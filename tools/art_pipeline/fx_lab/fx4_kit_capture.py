@@ -21,9 +21,9 @@ MODE = "fx4"
 FAMILY = "fx_kit"
 # event -> (tier, the beat's seconds at x1 as the fight schedules it, real|lab, one line)
 EVENTS = {
-    "attack": ("fx_punch", 550, "real", "a wedge lunges at its target and lands the impact_punch slam (FX4 seam)"),
-    "hit": ("fx_beat", 300, "real", "a hit lands: impact_punch flash and spray, the wedge's number stamps from before to after"),
-    "shield": ("fx_beat", 450, "real", "a tape strip drops and presses onto the shielded wedge (FX1a tape)"),
+    "attack": ("fx_punch", 550, "real", "FX5: the attacking wedge is picked up, swings round the wheel and rams its target; burst on the number"),
+    "hit": ("fx_beat", 300, "real", "FX5: a hit lands: flash, burst and spray on the wedge's number, the number stamps from before to after"),
+    "shield": ("fx_punch", 450, "real", "FX5: a corp seal rises: blue bits up the wedge, clear glass, a sheen, the SHIELD sticker drops on"),
     "shatter": ("fx_punch", 400, "real", "a corp seal breaks: glass_shatter, the halves split and tiny bits clear"),
     "shatter_ours": ("fx_punch", 400, "real", "our seal breaks: glass_shatter on paper and tape, no holo"),
     "card_play": ("fx_beat", 300, "real", "a program sticker slaps on its target wedge and sinks into it as code bits"),
@@ -34,6 +34,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--caps", default="D:/rc_tmp/critic/fx/fx4")
     ap.add_argument("--skip-run", action="store_true")
+    ap.add_argument("--events", default="", help="FX5: only these events (comma list; default all)")
     args = ap.parse_args()
     caps = Path(args.caps)
     raw = caps / "raw_kit"
@@ -42,7 +43,10 @@ def main() -> int:
     if not args.skip_run and fx1.run_lab(raw, MODE, logs) != 0:
         return 1
     rows = []
+    want = [e for e in args.events.split(",") if e]
     for ev, (tier, ms, kind, desc) in EVENTS.items():
+        if want and ev not in want:
+            continue
         fr = fx1.frames(raw, MODE, ev)
         if not fr:
             print("fx4_kit_capture: no frames for", ev)
@@ -52,7 +56,7 @@ def main() -> int:
         rows.append("\t".join([FAMILY, ev, tier, str(ms), webp, kind, desc]))
     (caps / "fx1b.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print("fx4_kit_capture: %d events" % len(rows))
-    return 0 if len(rows) == len(EVENTS) else 1
+    return 0 if len(rows) == (len(want) if want else len(EVENTS)) else 1
 
 
 if __name__ == "__main__":

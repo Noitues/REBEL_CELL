@@ -78,6 +78,9 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 		print("FAM_LAB no plan %s %s %s" % [fam_name, event, v])
 		return
 	var end: float = float(p["end"])
+	if fam == FxFamPressIn and ctx.has("core"):
+		await _film_send_it(dir, p, ctx)
+		return
 	var backing: Control = null
 	if ctx.has("lab_paper"):
 		backing = _paper_backing(ctx)
@@ -114,6 +117,28 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 	print("FAM_LAB %s %s %s frames=%d end=%.3f tier=%s ms=%d" % [fam_name, v, event, n, end, p["tier"], roundi(float(p["total"]) * 1000.0)])
 
 
+## FX5 (#71): SEND IT played live as build plays it (FxFamPressIn.send_it: the peel, flight and slap on the core, then
+## FxFamCodeBits gain_ram dissolving it on the core), filmed on the fixed clock until the bits are done.
+func _film_send_it(dir: String, p: Dictionary, ctx: Dictionary) -> void:
+	var view: Control = game.view
+	var done: Array[bool] = [false]
+	var bits_end: float = float(FxFamCodeBits.plan(&"gain_ram", {"seed": 1, "at": ctx["core"], "to": ctx["core"],
+		"size": ctx.get("size", Vector2.ZERO)}).get("end", 0.0))
+	var n: int = PAD_PRE + ceili((float(p["end"]) + bits_end + 0.3) * FPS) + PAD_POST
+	# the clip's box holds the sticker's spot and the wheel core it flies to (screen px)
+	var screen: Transform2D = view.get_global_transform_with_canvas()
+	var r := Rect2(screen * Vector2(ctx["at"]), Vector2.ZERO).expand(screen * Vector2(ctx["core"])).grow(130.0)
+	print("FAM_LAB box press_in send_it %d %d %d %d" % [int(r.position.x), int(r.position.y), int(r.end.x), int(r.end.y)])
+	for i in n:
+		if i == PAD_PRE:
+			FxFamPressIn.send_it(ctx, view, func() -> void: done[0] = true)
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % i), 0.9)
+	print("FAM_LAB press_in A send_it frames=%d end=%.3f tier=%s ms=%d done=%s" % [n, float(p["end"]) + bits_end,
+		p["tier"], roundi(float(p["total"]) * 1000.0), done[0]])
+
+
 ## The lab contexts of each family's events on `view`: {event: ctx}. Events that live elsewhere in the game (the raid
 ## city, the campaign screens) are shown on the fight's wheel as stand-ins (the capture manifest says "lab").
 func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Dictionary:
@@ -148,13 +173,18 @@ func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Diction
 			var card: Control = view.find_child("Card_0", true, false) as Control
 			var frame_poly := PackedVector2Array()
 			if card != null:
-				var cr: Rect2 = card.get_global_rect()
-				var o: Vector2 = view.get_global_rect().position
-				frame_poly = PackedVector2Array([cr.position - o, Vector2(cr.end.x, cr.position.y) - o, cr.end - o, Vector2(cr.position.x, cr.end.y) - o])
+				# FX5 (#55): in the view's own space (the fight view is scaled into the window), so the frame sits round the card
+				var xf: Transform2D = view.get_global_transform().affine_inverse() * card.get_global_transform()
+				var cs: Vector2 = card.size
+				frame_poly = PackedVector2Array([xf * Vector2.ZERO, xf * Vector2(cs.x, 0.0), xf * cs, xf * Vector2(0.0, cs.y)])
 			var pencil: PackedVector2Array = FxFamPrims.arc(centre, r_in - 26.0, -2.4, 3.4)
-			return {&"route": {"seed": hash(["route", ours, far]), "path": route, "at": route[route.size() - 1]},
+			# FX5 (#46): a route on the wheel runs radially, hub side to rim, along our wedge's spoke
+			return {&"route": {"seed": hash(["route", ours, far]), "center": centre, "at": view.call("seg_point", ours, r_out - 8.0),
+					"r_in": r_in + 6.0, "r_out": r_out - 8.0},
 				&"threat_route": {"seed": hash(["threat", far2, corp]), "path": threat, "at": threat[threat.size() - 1]},
-				&"ring": {"seed": hash(["ring", corp]), "at": corp_at, "poly": view.call("wedge_poly", corp, r_in, r_out)},
+				&"ring": {"seed": hash(["ring", corp]), "at": corp_at, "poly": view.call("wedge_poly", corp, r_in, r_out), "center": centre},
+				&"retaken": {"seed": hash(["retaken", ours]), "at": view.call("seg_point", ours, mid),
+					"poly": view.call("wedge_poly", ours, r_in, r_out), "center": centre},
 				&"outline": {"seed": hash(["outline", ours]), "at": view.call("seg_point", ours, mid), "poly": view.call("wedge_poly", ours, r_in, r_out)},
 				&"x_mark": {"seed": hash(["x", corp]), "at": corp_at, "r": 22.0},
 				&"strike": {"seed": hash(["strike", corp]), "at": corp_at + DMG_AT + Vector2(34, -8), "from": corp_at + DMG_AT + Vector2(-34, 8)},
@@ -210,7 +240,10 @@ func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Diction
 			if chip == null and not cards.is_empty():
 				chip = cards[0]
 			var stand: Callable = func(i: int) -> Control: return cards[mini(i, cards.size() - 1)] if not cards.is_empty() else chip
-			return {&"send_it": _press_ctx(view, send, "send_it"), &"chip": _press_ctx(view, chip, "chip"),
+			var send_ctx: Dictionary = _press_ctx(view, send, "send_it")
+			if not send_ctx.is_empty():
+				send_ctx["core"] = centre  # FX5 (#71): it slaps on the wheel core and dissolves there
+			return {&"send_it": send_ctx, &"chip": _press_ctx(view, chip, "chip"),
 				&"deploy": _press_ctx(view, stand.call(1), "deploy"), &"verb": _press_ctx(view, stand.call(2), "verb"),
 				&"continue": _press_ctx(view, stand.call(3), "continue"), &"menu_chip": _press_ctx(view, stand.call(0), "menu_chip")}
 	return {}

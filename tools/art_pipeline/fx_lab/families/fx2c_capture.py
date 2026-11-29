@@ -33,8 +33,8 @@ FAMILIES = {
         ("block_break", "real", "BLOCK tag rips in two along the crack, paper halves and ink bits, 50 ms stop"),
     ],
     "impact_punch": [
-        ("attack", "real", "corp wedge winds up and slams ours: flash, die-cut ink burst off the number, magenta spray"),
-        ("hit", "real", "a hit with no source: flash, small ink burst, spray and bits"),
+        ("attack", "real", "FX5: the corp wedge is picked up, swings round the wheel and rams ours: flash, die-cut burst and spray on the number"),
+        ("hit", "real", "FX5: a hit with no source: flash, small die-cut burst, spray and bits on the wedge's number"),
         ("health_change", "real", "run health loss at the hub: ink burst and pink bits, 2 px shake"),
         ("hq_damage", "lab", "HQ damage on a stand-in panel: pink flash, ink burst, spray, shake"),
     ],
@@ -54,7 +54,7 @@ FAMILIES = {
         ("spin", "real", "END TURN spin, 3 slots: hop per slot, a hard pawl tick each, lands by 300 ms, ink thunk"),
         ("spin2", "real", "the second spin, 1 slot: one hop, tick, thunk"),
         ("nudge", "real", "a nudge, 1 slot in its 160 ms: hop, tick, thunk"),
-        ("double_activation", "real", "a double activation: the pawl ticks twice at the wedge, no turn"),
+        ("double_activation", "real", "FX5: our wedge fires visibly twice (two pulses), x2 stamped with the second"),
     ],
 }
 FPS = 30

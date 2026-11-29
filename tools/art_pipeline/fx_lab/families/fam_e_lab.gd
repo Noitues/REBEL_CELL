@@ -295,7 +295,7 @@ func _notebook_open(gs: BCampaignSession) -> void:
 
 func _moment_outcome() -> void:
 	var view: Control = game.view
-	var words: Dictionary = {&"combat_loss": "LOST", &"raid_held": "HELD", &"raid_lost": "TARGET ACQUIRED", &"level_up": "LEVEL UP",
+	var words: Dictionary = {&"combat_loss": "LOST", &"raid_held": "STILL AT LARGE", &"raid_lost": "TARGET CAPTURED", &"level_up": "LEVEL UP",
 		&"campaign_end": "CAMPAIGN WON"}
 	var n: int = 0
 	for ev in FxMomentOutcome.options().event_names().slice(1):

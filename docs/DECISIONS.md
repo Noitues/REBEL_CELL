@@ -17192,3 +17192,23 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   header lists every call site and the resolver hooks build must add (crew_death, status expiry, seal / BULWARK /
   FIREWALL stops, countdowns, ...). Review media: D:/rc_tmp/critic/fx/review/<family>/<event>.webp + .png and
   index.json (animated WebP from the lab's frames, Pillow; ffmpeg is not installed, so no MP4).
+
+### FX5-1 (2026-11-28): designer reel notes round 1, combat wheel families (ART-FX1 FX5; FEEDBACK_R1.md)
+- Attack (#1): impact_punch `orbit_ram`: the attacking wedge lifts off the wheel, swings round the hub (the short way)
+  into its target, rams in RAM_INTO of a wedge, springs home; burst and spray land on the target's number (#81, #82:
+  FxFightCtx.of_beat adds `center` and `num_at`). Shield / BLOCK (#3, #8): sticker_slap `shield` and `block` grow a
+  crystal first (blue / clear bits rise from the hub, clear glass, one sheen) and the sticker drops once the glass is set
+  (budget stand-in `shield_hex`, tier punch). K_SHIELD beats play sticker_slap `shield` (FX5_1_seams.patch).
+- No motion lines, paper reaction, sparks or tear lines on stickers and presses (ss_lines and press_in's flash / shadow /
+  peel / ticks removed; the press release has no overshoot). SEND IT (#71): FxFamPressIn.send_it peels its top-right
+  corner, flies to the wheel core, slaps, hides it while FxFamCodeBits `gain_ram` dissolves it on the core, then calls
+  back: the view emits MOVE_END from that callback (seam), so the SEND IT sequence runs after the dissolve.
+- Removed: sticker_slap retaken (now pen_draw_on `retaken`, a green oval), stamp_thunk taken / saved, refuse
+  nothing_picked. stamp_thunk has no rubber block (#18); TURN stamps over the core (#29, caller's `at`); refuse's X covers
+  a box piece corner to corner and sits centred on a wedge (#39, #40). Pen: ring is an oval holding most of the wedge
+  (#48); wheel routes run radially when ctx.center is given (#46). double_activation (#98): `double_fire`, two pulses on
+  the wedge and an x2 stamp on the second (budget stand-in psa1_attack until build adds an entry).
+- Raid outcome voice (designer, supersedes #22): both are the corp speaking: STILL AT LARGE (we held) and TARGET
+  CAPTURED (we lost), the corp's holo print (stamp_thunk `st_holo`; moment_outcome part `holo`, owner colour the corp's).
+  NEEDS strings for build: STILL AT LARGE, TARGET CAPTURED, x2 (lab labels only here). Config edits are scripted in
+  tools/art_pipeline/fx_lab/families/fx5_tres_edit.py.

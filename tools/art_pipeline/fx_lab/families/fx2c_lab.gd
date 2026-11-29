@@ -23,7 +23,7 @@ const FILMS := {
 		["corp_plate", "panel", "", ""], ["screen_enter_raid", "screen", "", ""], ["screen_leave_raid", "screen", "", ""],
 		["hq_open", "panel", "", ""], ["loading_done", "screen", "", ""]],
 	"wheel_ratchet": [["spin", "wheel", "", ""], ["spin2", "wheel", "", ""], ["nudge", "wheel", "", ""],
-		["double_activation", "wedge", "", "corp"]],
+		["double_activation", "wedge", "", "ours"]],
 }
 ## The wheel's turn per event (slots) and the pulses of a double activation.
 const TURN := {"spin": 3, "spin2": 1, "nudge": 1, "double_activation": 0}
@@ -62,6 +62,16 @@ func _ctx(f: String, film: Array, ours: int, corp: int, budget: float) -> Dictio
 	var tgt: int = side[film[3]]
 	var ev: String = film[0]
 	var look: DefaceLook = DefaceLook.shared()
+	if ev == "attack":
+		# FX5 (#1): the attacker a few wedges off, so the swing round the wheel shows (within a third of the wheel)
+		var fs: TakeoverSession = v.get("fs")
+		var n: int = fs.s.segs.size()
+		var bd: int = 0
+		for i in n:
+			var dd: int = mini(absi(i - tgt), n - absi(i - tgt))
+			if not fs.s.segs[i].is_ours() and dd <= n / 3 and dd > bd:
+				bd = dd
+				src = i
 	var kind: String = "attack" if src >= 0 else ("shatter" if f == "glass_shatter" else "hit")
 	var ctx: Dictionary = {"seed": hash(["fx3c", ev]), "budget": budget, "shake": v}
 	if tgt >= 0:
@@ -106,6 +116,9 @@ func _ctx(f: String, film: Array, ours: int, corp: int, budget: float) -> Dictio
 		"wheel_ratchet":
 			ctx["amt"] = TURN[ev]
 			ctx["pulses"] = PULSES
+			if ev == "double_activation":
+				ctx["label"] = "x2"  # FX5 (#98): our wedge fires twice, x2 on the second (lab label)
+				ctx["poly_color"] = look.vinyl_ours
 			if TURN[ev] != 0:
 				ctx["turn"] = Callable(v, "set_spin_off")
 	return ctx

@@ -153,10 +153,18 @@ func _run() -> void:
 			ours = i
 		elif not fs.s.segs[i].is_ours() and corp < 0:
 			corp = i
+	# FX5 (#1): the attacker a few wedges off ours (within a third of the wheel), so its swing round the wheel shows
+	var far_corp: int = corp
+	var bd: int = 0
+	for i in fs.s.segs.size():
+		var dd: int = mini(absi(i - ours), fs.s.segs.size() - absi(i - ours))
+		if not fs.s.segs[i].is_ours() and dd <= fs.s.segs.size() / 3 and dd > bd:
+			bd = dd
+			far_corp = i
 	var secs: Dictionary = BFightPlay.secs_now()
 	for step in BEATS:
 		var kind: String = "shatter" if step == "shatter_ours" else step
-		var src: int = corp if kind == "attack" else -1
+		var src: int = far_corp if kind == "attack" else -1
 		var tgt: int = corp if step in ["shield", "shatter"] else ours
 		await _film(step, float(secs[kind]), _beat.bind(kind, src, tgt))
 		await _frames(10)

@@ -34,16 +34,17 @@ WHEEL = (370, 10, 910, 550)
 # when the fight's wheel stands in for a raid / campaign / notebook piece; and what it is
 EVENTS = {
     "pen_draw_on": [
-        ("route", "lab", "grease-pen route draws on round the rim and flicks an arrowhead, holds (raid / brief route)"),
+        ("route", "real", "FX5: a grease-pen route on the wheel runs radially, hub side to rim along the spoke, arrowhead at the rim"),
         ("threat_route", "lab", "the corp's threat route: six wax dashes in pink, held"),
-        ("ring", "lab", "ring round a wedge draws on and overshoots its start (site / post / pick ring)"),
+        ("ring", "real", "FX5: an oval ring round a wedge that holds most of it draws on and overshoots its start"),
+        ("retaken", "real", "FX5: RETAKEN is a green grease-pen oval round the wedge we took back (no sticker)"),
         ("outline", "real", "an outline round the acting wedge draws on, holds (forecast_acting_outline)"),
         ("x_mark", "lab", "pink pen X on a target: two strokes, borrowed from the felt marker"),
         ("strike", "lab", "grey strike through a number (stop banner fell, dead route)"),
         ("chain_link", "lab", "pen line between two chained wedges (chain_callout)"),
         ("reach_hatch", "lab", "reach hatch fills a circle in six strokes (hover_placed_reach)"),
         ("legal_cells", "lab", "pencil outlines round the legal cells, one after another"),
-        ("frame_select", "real", "a frame draws on round the selected hand card"),
+        ("frame_select", "lab", "FX5: the lime frame draws on round the selected card (a hand card stands in for the crew card on the map)"),
         ("ink_over_pencil", "lab", "ink line draws over a pencil line on paper (reward_ink_final)"),
     ],
     "code_bits": [
@@ -65,12 +66,12 @@ EVENTS = {
         ("counter", "real", "the hub's counter stamps over, neutral ink"),
     ],
     "press_in": [
-        ("send_it", "real", "SEND IT slaps flat: hit-stop, shake, white outline with dark rim, paper shadow, corner peel, short ticks"),
-        ("deploy", "lab", "a control slaps (Beat): outline, shadow, peel, ticks"),
-        ("verb", "lab", "a verb sticker slaps in paper ink"),
-        ("chip", "real", "a chip presses: the flash only"),
-        ("continue", "lab", "a continue chip presses: the flash only"),
-        ("menu_chip", "lab", "a menu chip presses: the flash only, 70 ms"),
+        ("send_it", "real", "FX5: SEND IT peels from its top-right corner, flies to the wheel core, slaps with a hard stop, dissolves into code bits"),
+        ("deploy", "lab", "FX5: a control presses: speed and a hard stop, nothing thrown (a hand card stands in for DEPLOY)"),
+        ("verb", "lab", "FX5: a verb sticker presses: speed and a hard stop, no paper reaction (a hand card stands in)"),
+        ("chip", "real", "FX5: a chip presses like a verb: speed and a hard stop"),
+        ("continue", "lab", "FX5: a continue chip presses: speed and a hard stop (a hand card stands in)"),
+        ("menu_chip", "lab", "FX5: a menu chip presses: speed and a hard stop (a hand card stands in)"),
     ],
 }
 BOXES = {

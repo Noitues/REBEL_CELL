@@ -24,16 +24,16 @@ const FAMILIES: Array[String] = ["sticker_slap", "stamp_thunk", "peel_away", "re
 ## box left of the wheel).
 const SPEC := {
 	"sticker_slap": {
-		"default": ["ours", "STICKER", false], "block": ["ours", "BLOCK", true], "retaken": ["corp", "RETAKEN", true],
+		"default": ["ours", "STICKER", false], "block": ["ours", "BLOCK", true], "shield": ["corp", "SHIELD", true],
 		"bought": ["rect", "BOUGHT", false], "sold": ["rect", "SOLD", false], "crew": ["rect", "CREW", false],
 		"brief_sticker": ["top", "RAID", false], "outcome_sticker": ["hub", "REPORT", false],
-		"crew_result": ["rect", "CREW +1", false], "go_stay": ["rect", "GO", false], "heat_tag": ["top", "HEAT +1", false],
+		"crew_result": ["rect", "CREW +1", false], "go_stay": ["rect", "GO", false], "heat_tag": ["heat", "+1", true],
 	},
 	"stamp_thunk": {
-		"default": ["corp", "STAMP", false], "taken": ["corp", "TAKEN", true], "lost": ["ours", "LOST", true],
-		"held": ["hub", "HELD", false], "target_acquired": ["hub", "TARGET ACQUIRED", false], "cleared": ["rect", "CLEARED", false],
+		"default": ["corp", "STAMP", false], "lost": ["ours", "LOST", true],
+		"held": ["hub", "STILL AT LARGE", false], "target_acquired": ["hub", "TARGET CAPTURED", false], "cleared": ["rect", "CLEARED", false],
 		"site_claimed": ["rect", "SITE CLAIMED", false], "incoming": ["rect", "INCOMING", false], "closed": ["rect", "CLOSED", false],
-		"saved": ["top", "SAVED", false], "level_up": ["hub", "LEVEL UP", false], "turn": ["top", "TURN 3", true],
+		"level_up": ["hub", "LEVEL UP", false], "turn": ["hub", "TURN 3", true],
 	},
 	"peel_away": {
 		"default": ["ours", "GUARD", false], "discard": ["card", "DEL", true], "expiry": ["ours", "GUARD", true],
@@ -42,12 +42,13 @@ const SPEC := {
 	},
 	"refuse": {
 		"default": ["card", "", false], "card": ["card", "", true], "wedge": ["corp", "", true], "place": ["rect", "", false],
-		"price": ["rect", "", false], "nothing_picked": ["hub", "", false], "disabled_reason": ["rect", "", false],
+		"price": ["rect", "", false], "disabled_reason": ["rect", "", false],
 		"move": ["corp", "", false],
 	},
 }
-const OWNER := {"retaken": "corp", "brief_sticker": "corp", "incoming": "corp", "lost": "alert", "target_acquired": "alert",
-	"heat_tag": "alert", "closed": "neutral", "saved": "neutral", "turn": "neutral", "sold": "neutral"}
+## FX5: the raid outcome stamps (held, target_acquired) are the corp's voice; the shield is the corp's seal.
+const OWNER := {"shield": "corp", "brief_sticker": "corp", "incoming": "corp", "lost": "alert", "target_acquired": "corp",
+	"held": "corp", "heat_tag": "alert", "closed": "neutral", "turn": "neutral", "sold": "neutral"}
 const BOX_MARGIN := 50.0
 const BOX_MIN := Vector2(300, 210)
 ## The families whose result stays on the board (a sticker, a print): after the take the lab holds the effect's last
@@ -138,6 +139,27 @@ func _hand_card(v: Control) -> Control:
 	return best
 
 
+## FX5: the HUD's HEAT gauge (shown for the take when the screen hides it) in `v`'s space; empty when there is none.
+func _heat_rect(v: Control) -> Rect2:
+	var stack: Array[Node] = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is HudBar and (n as HudBar).heat_gauge != null:
+			return _local_rect(v, (n as HudBar).heat_gauge)
+		stack.append_array(n.get_children())
+	return Rect2()
+
+
+func _show_heat() -> void:
+	var stack: Array[Node] = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is HudBar and (n as HudBar).heat_gauge != null and not (n as HudBar).heat_gauge.visible:
+			var marks: Array[int] = [3, 6, 9]
+			(n as HudBar).set_heat(4, 12, marks, false)
+		stack.append_array(n.get_children())
+
+
 func _rect_poly(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
@@ -164,10 +186,19 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 		"ours":
 			c["at"] = v.call("seg_point", ours, mid)
 			c["size"] = sticker
+			if family == "sticker_slap":  # FX5: the shield / block crystal grows up the wedge from the hub
+				c["poly"] = v.call("wedge_poly", ours, float(k["R_IN"]), float(k["R_OUT"]))
+				c["center"] = center
 		"corp":
 			c["at"] = v.call("seg_point", corp, mid)
 			c["size"] = sticker
 			c["poly"] = v.call("wedge_poly", corp, float(k["R_IN"]), float(k["R_OUT"]))
+			c["center"] = center
+		"heat":
+			# FX5 (#17): "+1" on the HUD's HEAT bar (the gauge shown for the take: the fight screen hides it)
+			var hr: Rect2 = _heat_rect(v)
+			c["at"] = Vector2(hr.end.x - hr.size.y * 0.6, hr.get_center().y) if hr.size != Vector2.ZERO else center
+			c["size"] = Vector2(maxf(hr.size.y * 1.3, 34.0), maxf(hr.size.y * 0.8, 22.0))
 		"top":
 			c["at"] = center + Vector2(0.0, -float(k["R_OUT"]) - 24.0)
 			c["size"] = sticker
@@ -193,7 +224,7 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 			c["poly_color"] = Palette.NOTE_YELLOW
 		if event == "expiry":
 			c["budget"] = EXPIRY_BUDGET
-	if event == "turn" or event == "saved":
+	if event == "turn":
 		c["budget"] = TURN_BUDGET
 	return c
 
@@ -272,6 +303,8 @@ func _run() -> void:
 				ours = i
 		elif corp < 0:
 			corp = i
+	_show_heat()
+	await _frames(4)
 	for family in FAMILIES:
 		if not only.is_empty() and not family in only:
 			continue

@@ -48,8 +48,8 @@ DESC = {
     "archive_tab": "an archive tab turns its page (shorter turn); back in reverse",
     "sheet_back": "a slap-stack sheet closes back like the cover (whisper)",
     "combat_loss": "LOST in magenta: stamp comes down, thunk, whole word with spray edge, drips, clears at 1.0 s",
-    "raid_held": "HELD in acid: ink stamp with stencil-spray print, clears at 1.0 s",
-    "raid_lost": "TARGET ACQUIRED in magenta: ink stamp with stencil-spray print, clears at 1.0 s",
+    "raid_held": "FX5: the corp's voice: STILL AT LARGE in its holo stamp (chromatic split, torn bands, scanlines), clears at 1.0 s",
+    "raid_lost": "FX5: the corp's voice: TARGET CAPTURED in its holo stamp (chromatic split, torn bands, scanlines), clears at 1.0 s",
     "level_up": "LEVEL UP in acid: shorter stamp (0.8 s)",
     "campaign_end": "campaign end stamp in acid: the longest Moment (1.2 s)",
 }
