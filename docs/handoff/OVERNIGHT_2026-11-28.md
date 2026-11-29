@@ -21,3 +21,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 
 ## Heartbeat
 - 21:58 PZ2E merged (73c3b8d57); art-pass pinged to re-frame PZ2L; FXW1 started.
+- 22:33 FXW1 merged (313c0681b), tests green; PHB1 started; art-pass fixing stop stamps + HUD crew / heat pops (art/fx-stops).
