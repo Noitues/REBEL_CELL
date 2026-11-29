@@ -627,14 +627,18 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 		top_share: float = NAN, min_w_m: float = 0.0) -> CityIsoCamera:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
+	var band_all: bool = not is_nan(top_share) and top_share >= 0.0
 	for r: Dictionary in rooms:
-		if float(r["x1"]) < x_win.x or float(r["x0"]) > x_win.y:
-			continue
-		lo.x = minf(lo.x, float(r["x0"]))
-		hi.x = maxf(hi.x, float(r["x1"]))
-		# PZ2C: every room up and down (the near plane, zr_pz2_near_m, cuts the ground away in front of the under section)
-		lo.y = minf(lo.y, float(r["y0"]))
-		hi.y = maxf(hi.y, float(r["y1"]))
+		var inside: bool = float(r["x1"]) >= x_win.x and float(r["x0"]) <= x_win.y
+		if inside:
+			lo.x = minf(lo.x, float(r["x0"]))
+			hi.x = maxf(hi.x, float(r["x1"]))
+		# PZ2C: every room up and down (the near plane, zr_pz2_near_m, cuts the ground away in front of the under section).
+		# PZ2L2: with a top share, the whole street's rows band (the neighbouring layers' rooms are in frame too, and the
+		# band holds still as the focus moves along)
+		if inside or band_all:
+			lo.y = minf(lo.y, float(r["y0"]))
+			hi.y = maxf(hi.y, float(r["y1"]))
 	if lo.x == INF:
 		lo.x = x_win.x
 		hi.x = x_win.y
@@ -661,6 +665,9 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 	var cy: float = maxf(lo.y - c.zr_pz2_floor_pad_m + h_m * 0.5, hi.y - h_m * 0.5 + (h_m - (hi.y - lo.y)) * FRAME_TOP_SHARE)
 	if top >= 0.0:  # PZ2L: the top room `top` of the height under the frame's top (the foot pad held by the width above)
 		cy = hi.y + h_m * top - h_m * 0.5
+		# PZ2L2: the frame's foot never past the section's (zr_pz2_under_pad_m under the deepest room, less the foot pad):
+		# no void under the street in a wide overview; the band moves down instead
+		cy = maxf(cy, lo.y - (c.zr_pz2_under_pad_m - c.zr_pz2_floor_pad_m) + h_m * 0.5)
 	cam.target = f.to_world(Vector3((lo.x + hi.x) * 0.5, cy, c.zr_pz2_aim_m))
 	cam.near_bu = near_of(c, f, cam)
 	return cam

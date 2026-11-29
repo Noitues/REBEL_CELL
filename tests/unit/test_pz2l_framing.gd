@@ -6,6 +6,9 @@ extends GutTest
 ## sliver of tower over it and the street / section under it (the plate's stack), every room in frame, rooms at least the
 ## plate's size. Overview (PZ2L.2): every column's rooms in frame, the rows band at the frame's foot (the towers over it
 ## recede: the dim and haze, test_kit_dim_reaches_the_facades and the sheet).
+## PZ2L2 (on PZ2E's shorter stretch, the layers' own spans): the overview's band mid-frame over the street (the run's
+## street, readable markers), the focus band in the same place at every step of a street (the whole rows band places it),
+## a step across a cross street (a passed lot) at least GAP_ROOM_PX (PZ2E's open designer question).
 
 const CAMPAIGNS: Array[int] = [7, 11, 5]
 const SCAN_STREETS := 120
@@ -16,11 +19,15 @@ const HUD_PX := 84.0
 ## Focus: the median rooms band share of the frame height at least this (PZ2D: 0.30).
 const FOCUS_BAND_MIN := 0.36
 ## Focus: the tower / sky over the top room (under the HUD) at most this share of the height (PZ2D: ~0.55).
-const FOCUS_ABOVE_MAX := 0.16
-## Focus: rooms at least the plate's size (px wide).
+const FOCUS_ABOVE_MAX := 0.22
+## Focus: rooms at least the plate's size (px wide); across a cross street (a passed lot) at least GAP_ROOM_PX.
 const MIN_ROOM_PX := 180.0
-## Overview: the rows band's foot at least this far down the frame (share of the height).
-const OVER_FOOT_MIN := 0.85
+const GAP_ROOM_PX := 120.0
+## Overview: the rows band's top at least this far down the frame, its foot at least OVER_FOOT_MIN (share of the height).
+const OVER_TOP_MIN := 0.3
+const OVER_FOOT_MIN := 0.55
+## Focus: the band's top moves at most this (px) between the steps of a street.
+const STEADY_PX := 2.0
 
 var _cfg: CityConfig = null
 var _kit: NetrunKitDef = null
@@ -76,6 +83,8 @@ func test_framings_rooms_lead() -> void:
 	var o_out: Array[String] = []
 	var out_frame: Array[String] = []
 	var small: Array[String] = []
+	var unsteady: Array[String] = []
+	var gap_w: Array[float] = []
 	for camp: int in CAMPAIGNS:
 		var cs: int = RngStreams.city_seed_for(camp)
 		var c: BCampaignState = BCampaignSession.new_campaign(camp).c
@@ -99,34 +108,48 @@ func test_framings_rooms_lead() -> void:
 				continue
 			done += 1
 			var f: NetrunLotFrame = lot["frame"]
-			var sp: Array[Vector2] = CityNetrunLot.column_spans(f, run["columns"])
+			var sp: Array[Vector2] = lot["spans"]  # PZ2E: the game's framing inputs (the layers' room spans)
+			var cols: Array = run["columns"]
+			var tops: Array[float] = []
 			var rooms: Array = (lot["slice"] as Dictionary).get("rooms", [])
 			var ex: Dictionary = lot["expect"]
 			var ocam: CityIsoCamera = CityNetrunLot.overview_cam(_cfg, f, rooms, sp, VIEW)
 			var ob: Rect2 = _band(ocam, f, ex, CityNetrunLot.hull(sp, 0, sp.size() - 1))["rect"]
 			o_band.append(ob.size.y / VIEW.y)
 			o_above.append((ob.position.y - HUD_PX) / VIEW.y)
-			if ob.position.x < -1.0 or ob.end.x > VIEW.x + 1.0 or ob.end.y > VIEW.y + 1.0 or ob.end.y < VIEW.y * OVER_FOOT_MIN:
+			if ob.position.x < -1.0 or ob.end.x > VIEW.x + 1.0 or ob.end.y > VIEW.y + 1.0 or ob.end.y < VIEW.y * OVER_FOOT_MIN \
+					or ob.position.y < VIEW.y * OVER_TOP_MIN:
 				o_out.append("%d/%d: %s" % [camp, i, str(ob)])
 			for cur in range(-1, sp.size()):
 				var cam: CityIsoCamera = CityNetrunLot.focus_cam(_cfg, f, rooms, sp, cur, VIEW)
 				var fc: Vector2i = CityNetrunLot.focus_cols(_cfg, sp.size(), cur)
 				var bd: Dictionary = _band(cam, f, ex, CityNetrunLot.hull(sp, fc.x, fc.y))
 				var r: Rect2 = bd["rect"]
-				band.append(r.size.y / VIEW.y)
-				above.append((r.position.y - HUD_PX) / VIEW.y)
-				below.append((VIEW.y - r.end.y) / VIEW.y)
+				# PZ2L2: the band up and down is the street's (every row of the neighbouring layers in frame too)
+				var rb: Rect2 = _band(cam, f, ex, Vector2(-INF, INF))["rect"]
+				band.append(rb.size.y / VIEW.y)
+				above.append((rb.position.y - HUD_PX) / VIEW.y)
+				below.append((VIEW.y - rb.end.y) / VIEW.y)
 				across.append(r.size.x / VIEW.x)
 				if r.position.y < HUD_PX - 1.0 or r.end.y > VIEW.y + 1.0 or r.position.x < -1.0 or r.end.x > VIEW.x + 1.0:
 					out_frame.append("%d/%d cur %d: %s" % [camp, i, cur, str(r)])
-				if float(bd["wmin"]) < MIN_ROOM_PX:
-					small.append("%d/%d cur %d: %.0f px" % [camp, i, cur, float(bd["wmin"])])
+				var gap: bool = int(cols[fc.y]) - int(cols[fc.x]) >= 2
+				if not gap:  # a step across a cross street frames wider (its band may sit lower: the section's foot)
+					tops.append((_band(cam, f, ex, Vector2(-INF, INF))["rect"] as Rect2).position.y)
+				if float(bd["wmin"]) < (GAP_ROOM_PX if gap else MIN_ROOM_PX):
+					small.append("%d/%d cur %d: %.0f px%s" % [camp, i, cur, float(bd["wmin"]), " (gap)" if gap else ""])
+				if gap:
+					gap_w.append(float(bd["wmin"]))
+			if not tops.is_empty() and tops.max() - tops.min() > STEADY_PX:
+				unsteady.append("%d/%d: band top %.0f .. %.0f px" % [camp, i, tops.min(), tops.max()])
 		assert_eq(done, FRAME_STREETS, "campaign %d: %d streets with a lot" % [camp, FRAME_STREETS])
 	gut.p("PZ2L focus (median share of 1080): rooms band %.2f (min %.2f), tower over it %.2f, street / section under it %.2f, rooms across %.2f of 1920; %d framings"
 		% [_median(band), band.min(), _median(above), _median(below), _median(across), band.size()])
 	gut.p("PZ2L overview (median share of 1080): rooms band %.2f, tower over it %.2f" % [_median(o_band), _median(o_above)])
 	assert_eq(out_frame, [], "every focus room in frame, under the HUD")
-	assert_eq(small, [], "every focus room at least the plate's size")
+	gut.p("PZ2L2 focus across a cross street: %d steps, room px min %.0f" % [gap_w.size(), gap_w.min() if not gap_w.is_empty() else 0.0])
+	assert_eq(small, [], "every focus room at least the plate's size (across a cross street GAP_ROOM_PX)")
+	assert_eq(unsteady, [], "focus: the rooms band holds still along the steps")
 	assert_gt(_median(band), FOCUS_BAND_MIN, "focus: the rooms band leads the frame's height")
 	assert_lt(_median(above), FOCUS_ABOVE_MAX, "focus: a sliver of tower over the rooms")
 	assert_eq(o_out, [], "overview: every column's rooms in frame, the rows band at the frame's foot")

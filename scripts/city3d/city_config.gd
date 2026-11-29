@@ -2679,7 +2679,8 @@ func tier_for(city_quality: int) -> int:
 ## column, moving along as the player advances): the focus framing holds this many columns, its frame width this share of
 ## their rooms' extent (the overview keeps zr_pz2_frame_k).
 @export var zr_pz2_focus_cols: int = 2
-@export var zr_pz2_focus_k: float = 1.3
+## PZ2L2 (the rooms lead: a step across a cross street keeps the rooms near the plate's size): 1.08, was 1.3 (PZ2E).
+@export var zr_pz2_focus_k: float = 1.08
 ## PZ2E (designer 2026-11-28: "the room size seems fine"; the stretch is shorter, several layers share a lot): the focus
 ## frame is at least this wide (m; parked_cam's min_w_m) and the kit's focus window as wide, so the focus framing keeps the
 ## PZ2D room size (a 9 m room ~188 px at 1080p) now that two layers can stand 15 m apart.
@@ -2688,7 +2689,9 @@ func tier_for(city_quality: int) -> int:
 ## over them): the share of the frame's height over the top room in the overview (.x) and the focus framing (.y), the
 ## HUD's strip included; the frame's foot stays at least zr_pz2_floor_pad_m under the deepest room (the frame widens when
 ## the rooms band needs it). Negative: the PZ2C stack (the frame stands on the deepest room, the towers over it).
-@export var zr_pz2_top_share: Vector2 = Vector2(-1.0, 0.2)
+## PZ2L2 (PZ2E's shorter stretch): the street's whole rows band places the frame (it holds still along the steps), the
+## frame's foot never past the section's; the overview's band mid-frame over the street (0.4), the focus band lower (0.26).
+@export var zr_pz2_top_share: Vector2 = Vector2(0.4, 0.26)
 ## PZ2L (the plate's facades: sparse, calm lit windows, so the rooms lead): the lot's facades light this share of the kit's
 ## lit windows (.x, times the kit's lit_share) at this share of its window emission (.y). (1, 1): the kit's own.
 @export var zr_pz2_facade_lit: Vector2 = Vector2(0.5, 0.75)

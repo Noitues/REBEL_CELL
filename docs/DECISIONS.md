@@ -17582,3 +17582,22 @@ jump starts and the bots never see it). Save format unchanged.
 - OVERNIGHT default, designer to confirm (PZ2E question): where two layers sit across a cross street or empty lot, the focus
   framing accepts smaller rooms there (option a; 14 of 270 focus steps, min 90 / median 153 px). Options b (focus on the next layer alone)
   and c (deeper under slots on small lots) stay open.
+
+## 2026-11-28 PZ2L2: the PZ2L look re-framed on PZ2E's shorter stretch (art-pass, flag off unchanged)
+Round PZ2L2 (branch art/pz2-look, build PZ2E 59c5db5d7 merged: its layout logic and PZ2L's look both kept; parked_cam takes
+top_share and min_w_m). Room size unchanged (designer "the room size seems fine": focus_min_m 92 m, rooms ~79 px tall / 180+ px wide).
+- The street's whole rows band places the lot cameras (not only the window's rooms): the band holds still along the focus steps
+  (before: a step whose two layers lacked the top row lifted the band under the HUD, top 0.07). The frame's foot never passes the
+  section's (zr_pz2_under_pad_m less the foot pad under the deepest room): no void under a wide overview.
+- zr_pz2_top_share (-1, 0.2) -> (0.4, 0.26): the overview's band mid-frame over the street (was at the frame's foot, foot cropped
+  at 0.99-1.02, towers ~0.6-0.8 of the frame); the focus band top at 0.27, street / section under it.
+- zr_pz2_focus_k 1.3 -> 1.08: a step across a cross street keeps its rooms near the plate's size (min 90 -> 131 px; PZ2E's open
+  designer question a/b/c unchanged).
+- Rooms-band share of the height (capture, seeds 7 / 11 / 5): focus 0.38 / 0.52 / 0.52 before and after (fixed by the room size:
+  3 rows on seed 7, 4 on 11 and 5); overview 0.19 / 0.39 / 0.39, band foot 0.84 / 0.82 / 0.82 (was 1.02 / 0.99 / 0.99).
+  Test sample (30 streets): focus median 0.44, tower over it 0.17, street under it 0.31. "Well over 0.5" (the plate's 0.55) needs
+  rooms ~1.4x larger on 3-row streets: Q for the designer (bigger focus rooms, or keep the PZ2D/PZ2E size).
+- Sheet D:/rc_tmp/critic/world/pz2l/pz2l2_sheet.png (plate | PZ2E build focus | PZ2L2 overview | focus first | focus later; seed 7
+  later = a cross-street step). Flag off: the plate capture matches PZ2L's (mean diff 0.23/255, traffic only).
+- Test: test_pz2l_framing (layer spans, the band steady along non-gap steps, overview band mid-frame, gap steps >= 120 px).
+  Capture tool pz2b_capture: --steps=1 (every focus step), --set=<key>=<var> (one-run CityConfig override), PZ2BAND lines.
