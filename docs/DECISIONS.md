@@ -4753,3 +4753,6 @@ _(Claude Code: add questions here instead of guessing on design.)_
 ## 2026-11-28 Designer: real-city netrun spacing (PZ2L sheet)
 - Verbatim: "So the room size seems fine, but we are having issues with the spacing making it hard to read. Then I suggest we adjust our netrun start point to be closer to the end point so each room is not as far apart. Also I don't think each netrun room needs to be aligned in the same columns."
 - Applied: room size stays (PZ2L). The netrun's stretch of street gets shorter (start point moved toward the target) so rooms sit closer together, and rooms no longer have to line up in shared columns (each room uses its real building's own position). Lot selection is build's (PZ2); art re-frames once it lands.
+
+## 2026-11-28 Designer: ship the effects (art-pass A-226)
+- Verbatim: "Ship to build". The effects (combat, HUD, notebook; reel rounds 1 and 2) go to build as one branch with one seam patch. Raid world effects stay paused and are left out of the seam patch.
