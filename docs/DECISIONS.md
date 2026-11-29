@@ -17301,3 +17301,35 @@ Designer 2026-11-28: "1. A 2. A 3. A, but not too much 4. A". Rulings:
 Contacts' pictures: "not reworking this yet, stop asking" (deferred; do not ask again until the designer raises it).
 City map markers for contacts: "Need more context" (explained again with an image before any choice).
 Fight notebook height: held until art-pass's FX5 notebook work lands; then the coordinator checks whether it answers it.
+
+## 2026-11-28 PZ2D: rows band on the final stretch, overview markers, tower dim, lot perf (designer answers on PZ2C, flag off)
+Round pz2d (branch port-b/pz2a, merged with port-campaign-b f5be13b67). Brief docs/handoff/playtest/briefs/PZ2D.md. `zr_pz2_on`
+stays false; flag off = the RC4b rooms bit for bit (every golden; place_final runs only on a final-stretch map, so the legacy
+goldens, proto_replay included, never see the band).
+- Rules (1A): BStreetRun.place_final keeps a column's rooms above grade on storeys 0 .. final_band_storeys - 1 (3) of its
+  building, the end room held in the band too (_in_band), and at most final_under_rooms (1) rooms under it, the shallowest
+  seated slot first (s / f / s2 each seated, sorted by their box's middle). Rows that fit neither take the column's deeper
+  slots ("deep", 2.0 % of 2880 columns on cities 7 / 11 / 5; never a storey over the band). Row order unchanged (top storey
+  down to the deepest): PNB1 holds (test_pz2a_lot, test_pz2b_final_stretch on 240 streets). Config BCityConfigData
+  final_band_storeys / final_under_rooms (b_city_config.tres; schema smoke check). Save format unchanged.
+- Lot: NetrunLotSlice.band_y seats a final-stretch room at its real level (the kit's own floor of its storey; under grade
+  centred on its seated slot). The plate's room box (BStreetStage.plate_room) composes the plate's taller storeys and deeper
+  slots: a storey-1 room stood 16-24 m up, a 1-4.6 m basement 37 m down; that, not the rows, made seed 11's 63 px rooms.
+  Focus framing, 30 streets (10 on each of cities 7, 11, 5), every room of the framed columns: min 186 px, median 187 px wide
+  at 1920 x 1080 (was min 74, median 151; plate ~190). Test test_pz2d_rows_band.
+- Overview (2A): with the lot's overview window built ("over"), each room's rect (pen box and sticker) is at least
+  zr_pz2_marker_px (64 x 44 px at 1920) on its centre (CityNetrunLot.marker_rect, BStreetView._lot_rects).
+- Towers (3A, light): under the lot the city's buildings over the kit's cap darken by zr_pz2_dim.x and desaturate by .y
+  (0.25 / 0.25 at the full band weight, eased over zr_pz2_dim_ramp_m under the cap; city_building.gdshader pz2_dim via
+  CityView3D.set_lot_band's new `dim`).
+- Perf (4): CityNetrunLot.merge_static (zr_pz2_merge): every facade's boxes as one MultiMesh per (material, shadow) and
+  every window pane as one MultiMesh on n3d_window_merged (its four instance uniforms in the instance colour / custom data:
+  one instance slot for all panes); parts on shaders with instance uniforms stay. Seed 7 focus window 6784 -> 2202 parts
+  (4.4-4.6k merged, ~70-100 ms). BStreetMotion.lot_cam: with the lot on, the street moves play everything but the camera
+  (the lot's overview / focus glide holds it).
+  perf_flow_probe seed 7 (jack to settled = map_to_street + street_settle frames; art-pass's headless tests ran beside, so
+  not a quiet machine): flag off 9.76 s, flag on 10.13 s (+3.8 %; target +10 %: met; PZ2C +13 %); street idle mean 31.5 ->
+  26.5 ms, draws 5.0k -> 6.8k (PZ2C 10.4k); "Too many instances" errors on the game flow: 0 (PZ2C 100-300 a run). The
+  capture tool's fast back-and-forth window switches still print some (open in STATE).
+- Sheet D:/rc_tmp/port_b/pz2d/pz2d_sheet.png (seeds 7, 11, 5: plate | overview with markers | focus 1-2 | focus 3-4; last row
+  seed 7 tower dim off | on, overview and focus).

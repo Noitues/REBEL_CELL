@@ -1,32 +1,24 @@
-# STATE city (PZ2A + PZ2B + PZ2C), branch port-b/pz2a
+# STATE city (PZ2A + PZ2B + PZ2C + PZ2D), branch port-b/pz2a
 
-Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md (plan PZ2_PLAN.md); PZ2C = coordinator review of the PZ2B sheet (items:
-grade, rooms visible, overview, perf, sheet). DECISIONS "PZ2A", "2026-11-28 Designer: the netrun is the final stretch ...",
-"PZ2B", "PZ2C". Temp: D:/rc_tmp/port_b/pz2a, pz2b, pz2c. Flag `zr_pz2_on` stays false.
+Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md, PZ2D.md (plan PZ2_PLAN.md); PZ2C = coordinator review of the PZ2B sheet.
+DECISIONS "PZ2A", "2026-11-28 Designer: the netrun is the final stretch ...", "PZ2B", "PZ2C", "2026-11-28 Designer answers on
+the PZ2C sheet", "PZ2D". Temp: D:/rc_tmp/port_b/pz2a .. pz2d. Flag `zr_pz2_on` stays false.
 
-## Done (PZ2B, merged port-campaign-b 5468fb818)
-- Rules: BCityMap.final_stretch + BStreetRun.place_final / final_columns (one lot per layer, rows top storey down); PNB1 holds.
-- Lot: NetrunLotSlice column x + stack_columns; CityNetrunLot overview_cam / focus_cam / glide / foreground; BStreetView wiring.
+## Done (PZ2B, PZ2C): see DECISIONS. Final-stretch rules, lot + cameras, grade, framings, window cut (focus / over).
 
-## Done (PZ2C)
-- Perf: CityNetrunLot.set_window(cols, mode): the kit in full over the focus window only ("focus", current + next column),
-  the overview's cheap kit over every column ("over": plain facades via dims.facade_plain, zr_pz2_over_drop keys dropped);
-  buildings clipped to the window + zr_pz2_clip_pad_m; the old window freed at once (shader instance slots); rooms built first.
-  BStreetView builds "over" at the jack-in, "focus" on every layer change. Seed 7: 27k parts / 7-33 s -> 2.8k over 0.3 s,
-  5.2k focus 0.4 s.
-- Grade: the city's screen post (its night grade washed the kit blue) off past the band's half; CityZoomDress (shop signs),
-  CityZoomRoad (wet road + reflection) and every chunk ground / lane mesh over the street in front of the window hidden under
-  the lot (rescanned every RESCAN_FRAMES: chunk rebuilds). Diag shots proved the post was the blue, the chunk ground (a sloped
-  street's terrain / ramp) was the slab across the frame.
-- Framing: near plane zr_pz2_near_m out from the facade at the aim's height (near_of; blend keeps the cut); every room up and
-  down framed; bottom-anchored (zr_pz2_floor_pad_m, FRAME_TOP_SHARE); kit on its columns' mean grade (seed 11 was under the
-  hill); kit street + section run zr_pz2_section_pad_m past the window. Test tests/unit/test_pz2c_lot_framing.gd (fast).
-- Capture: pz2b_capture.tscn prints PZ2BCAP roombox (same node in plate and focus), --diag=1 (env, ray hits, hide groups).
-  Sheet: `python D:/rc_tmp/port_b/pz2c/sheet.py D:/rc_tmp/port_b/pz2c/cap D:/rc_tmp/port_b/pz2c/pz2c_sheet.png 7 11 5`.
+## Done (PZ2D)
+- Rules: rows band (final_band_storeys 3, final_under_rooms 1, shallowest seat first, end room in band); "deep" fallback 2 %.
+- Lot: NetrunLotSlice.band_y (rooms at their real level, not the plate's box): focus room min 186 / median 187 px (30 streets).
+- Overview markers (CityNetrunLot.marker_rect via BStreetView._lot_rects, zr_pz2_marker_px); tower dim (zr_pz2_dim, shader pz2_dim).
+- Perf: CityNetrunLot.merge_static / merge_plan / mm_buffer (MultiMesh per material, panes on n3d_window_merged);
+  BStreetMotion.lot_cam. Tests: test_pz2d_rows_band, test_pz2d_lot (fast).
+- Captures: python D:/rc_tmp/port_b/pz2d/caps.py [seed,pz2,dim ...]; sheet: python D:/rc_tmp/port_b/pz2d/sheet.py
+  D:/rc_tmp/port_b/pz2d/cap D:/rc_tmp/port_b/pz2d/pz2d_sheet.png 7 7 11 5. Perf: python D:/rc_tmp/port_b/pz2d/perf.py off|on.
 
 ## Open (next agent)
-1. Rooms small where a column's rows span far vertically (seed 11: top storey to a deep drop, frame height-limited, room
-   ~63 px vs the plate's ~190): a placement question (compress the rows / cap the drop) for the designer.
-2. Overview of 8 columns (~430 m): rooms ~40 px; the city's towers above the kit read flat lavender without the post.
-3. Shader instance buffer still overflows a little (~100-300 errors a run) with city + 5-7k kit parts: merge the window panes.
-4. BStreetMotion moves / PCN1 cine still drive the city camera under the lot; pen / wall dissolve on 3D rooms = next slice.
+1. "Too many instances using shader instance variables" still shows in the capture tool's back-and-forth window switches
+   (over -> focus -> over ...; 300-900 lines a run), none on the plain game path of the capture. Not the panes (merged now):
+   suspects n3d_emit's `life` (every emit part takes a slot) and the city ground's class_rough; slots of freed parts may be
+   given back late. Next: count instance-uniform parts per layer in the trace; merge emit parts whose `life` is unset.
+2. PCN1 cine still drives the camera under the lot (out of scope of PZ2D); pen / wall dissolve on 3D rooms.
+3. Look match against today's plate goes to art-pass (designer 4A).

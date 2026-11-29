@@ -4,8 +4,8 @@ shader_type spatial;
 // gap, a lit blind band), never a figure (A-213); unlit: dark glass with the sky's sheen and a dim room behind. One material, per-window instance
 // uniforms (no material per window).
 
-// PZ2D (perf: the netrun lot merges a window's panes into one mesh, CityNetrunLot.merge_static): n3d_window.gdshader with
-// its four instance uniforms carried per vertex instead (CUSTOM0 = light_col as sRGB, lit; UV2 = curtain, vseed). Keep the
+// PZ2D (perf: the netrun lot draws a facade's panes as one MultiMesh, CityNetrunLot.merge_static): n3d_window.gdshader with
+// its four instance uniforms carried per instance instead (COLOR = light_col as sRGB; INSTANCE_CUSTOM = lit, curtain, vseed). Keep the
 // fragment in step with n3d_window.gdshader.
 varying vec3 light_col;
 varying float lit;
@@ -20,11 +20,11 @@ uniform float refl_k = 0.0;
 uniform float dim_k = 0.0;
 
 void vertex() {
-	vec3 c = CUSTOM0.rgb;  // sRGB, as the instance uniform's source_color took it
+	vec3 c = COLOR.rgb;  // sRGB, as the instance uniform's source_color took it
 	light_col = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
-	lit = CUSTOM0.a;
-	curtain = UV2.x;
-	vseed = UV2.y;
+	lit = INSTANCE_CUSTOM.x;
+	curtain = INSTANCE_CUSTOM.y;
+	vseed = INSTANCE_CUSTOM.z;
 }
 
 float h(float x) {

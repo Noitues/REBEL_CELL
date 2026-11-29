@@ -8,6 +8,7 @@ extends Node
 ##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1920x1080 --fixed-fps 30 \
 ##       res://tools/b_capture/pz2b_capture.tscn -- --out=<dir> [--seed=7] [--pz2=1]
 ## Saves <out>/s<seed>_plate.png (pz2=0) or _over.png, _focus12.png, _focus34.png (pz2=1); prints PZ2BCAP lines.
+## PZ2D: `--dim=0` (with --pz2=1) turns the towers' dim off; the shots carry a "_nodim" suffix.
 
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const StreetView := preload("res://scripts/ui/b/b_street_view.gd")
@@ -24,6 +25,8 @@ var game: BGame = null
 ## PZ2C: `--diag=1` also shoots the focus framing with the city's post, fog and adjustment switched off one at a time (the
 ## grade's sources), and prints the environment.
 var diag: bool = false
+## PZ2D: `--dim=0` shoots with the towers' dim off (zr_pz2_dim zero, this run only): the before / after pair.
+var dim_off: bool = false
 
 
 func _ready() -> void:
@@ -36,10 +39,14 @@ func _ready() -> void:
 			pz2 = a.substr(6) == "1"
 		elif a.begins_with("--diag="):
 			diag = a.substr(7) == "1"
+		elif a.begins_with("--dim="):
+			dim_off = a.substr(6) == "0"
 	CityNetrunLot.trace = true
 	if pz2:
 		var c: CityConfig = CityView3D.CONFIG
 		c.zr_pz2_on = true  # this run only (the tool's process); the shipped flag stays off
+		if dim_off:
+			c.zr_pz2_dim = Vector2.ZERO
 	print("PZ2BCAP args %s pz2 %s flag %s" % [str(OS.get_cmdline_user_args()), str(pz2), str((CityView3D.CONFIG as CityConfig).get("zr_pz2_on"))])
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
@@ -66,7 +73,7 @@ func _busy() -> bool:
 func _shot(name: String) -> void:
 	await _frames(SHOT_SETTLE)
 	await RenderingServer.frame_post_draw
-	var p: String = out_dir.path_join("s%d_%s.png" % [campaign_seed, name])
+	var p: String = out_dir.path_join("s%d_%s%s.png" % [campaign_seed, name, "_nodim" if dim_off else ""])
 	get_viewport().get_texture().get_image().save_png(p)
 	print("PZ2BCAP shot ", p)
 

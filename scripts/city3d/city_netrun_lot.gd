@@ -170,9 +170,10 @@ func set_window(cols: Vector2i, mode: String) -> void:
 				dio.remove_child(c)
 				c.free()
 		if cfg.zr_pz2_merge:
+			var tm: int = Time.get_ticks_usec()
 			var m0: int = merge_static(dio)
 			if trace:
-				build_log.append("merge %s %s: %d parts into meshes" % [mode, ly, m0])
+				build_log.append("merge %s %s: %d parts into multimeshes, %d ms" % [mode, ly, m0, (Time.get_ticks_usec() - tm) / 1000])
 		_content.add_child(dio)
 		var p0: int = parts
 		_layer_all(dio)
@@ -200,98 +201,156 @@ func set_window(cols: Vector2i, mode: String) -> void:
 		build_log.append("window %s cols %s: %d parts (was %d), %d ms" % [mode, str(cols), parts, n0, (Time.get_ticks_usec() - t0) / 1000])
 
 
-## PZ2D (perf): the static parts of every facade under `dio` (built, not in the tree) merged: one mesh per (material,
-## shadow) of the plain parts (box and quad meshes on a shader without instance uniforms, no script, no children), and
-## every window pane (NetrunModuleKit.WINDOW) into one mesh on n3d_window_merged with its instance uniforms per vertex.
-## The originals are freed. Returns how many parts went into the merged meshes.
+## PZ2D (perf): the static parts of every facade under `dio` (built, not in the tree) drawn as one MultiMesh per (material,
+## shadow, shape): every box (BoxMesh) as a scaled unit box, every window pane (NetrunModuleKit.WINDOW) as a scaled unit
+## quad on n3d_window_merged with its four instance uniforms in the instance's colour and custom data (one shader instance
+## slot for all of them), other quads as scaled unit quads. A part qualifies when it has no script and no children, on a
+## shader without instance uniforms (the panes aside). The originals are freed. Returns how many parts went into the
+## MultiMeshes.
 static func merge_static(dio: Node3D) -> int:
-	var groups: Dictionary = {}  # key -> [SurfaceTool, material, shadow]
+	var plan: Dictionary = merge_plan(dio)
+	var unit_box := BoxMesh.new()
+	unit_box.size = Vector3.ONE
+	var unit_quad := QuadMesh.new()
+	unit_quad.size = Vector2.ONE
+	var pane_mat: ShaderMaterial = null
+	for g: Dictionary in plan["groups"]:
+		var xfs: Array = g["xf"]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var pane: bool = String(g["shape"]) == "pane"
+		mm.use_colors = pane
+		mm.use_custom_data = pane
+		mm.mesh = unit_box if String(g["shape"]) == "box" else unit_quad
+		mm.instance_count = xfs.size()
+		mm.buffer = mm_buffer(xfs, g["col"] if pane else [], g["cust"] if pane else [])  # one upload (per-instance calls cost ~1 s)
+		var out := MultiMeshInstance3D.new()
+		out.name = "MergedPanes" if pane else "Merged"
+		out.multimesh = mm
+		var mat: ShaderMaterial = g["mat"]
+		if pane:
+			if pane_mat == null:
+				pane_mat = ShaderMaterial.new()
+				pane_mat.shader = PANES_SHADER
+				for u: String in ["emit_k", "glass", "refl", "refl_k", "dim_k"]:
+					pane_mat.set_shader_parameter(u, mat.get_shader_parameter(u))
+			mat = pane_mat
+		out.material_override = mat
+		out.cast_shadow = g["shadow"]
+		dio.add_child(out)
+	var gone: Array = plan["gone"]
+	for g2: Node in gone:
+		g2.get_parent().remove_child(g2)
+		g2.free()
+	return gone.size()
+
+
+## PZ2D: what merge_static draws for `dio`: {"groups": [{"mat", "shadow", "shape" ("box" / "quad" / "pane"), "xf" (each
+## instance's transform in dio's space: the part's, scaled from the unit shape), "col" / "cust" (a pane's light_col, and
+## lit, curtain, vseed)}] in first-seen order, "gone": the parts they replace}. Reads only.
+static func merge_plan(dio: Node3D) -> Dictionary:
+	var groups: Dictionary = {}  # key -> {"mat", "shadow", "shape" ("box" / "quad" / "pane"), "xf": Array[Transform3D], "col", "cust"}
 	var keys: Array[String] = []
-	var panes: SurfaceTool = null
-	var pane_src: ShaderMaterial = null
-	var pane_n: int = 0
 	var gone: Array[Node] = []
-	var st: Array = []
-	for c: Node in dio.get_children():
-		if c is Node3D and String(c.name).begins_with("Facade_"):
-			st.append([c, (c as Node3D).transform])
+	var iu: Dictionary = {}  # shader -> true when it has no instance uniforms
+	var st: Array = [[dio, Transform3D.IDENTITY, false]]  # node, its transform in dio's space, inside a facade
 	while not st.is_empty():
 		var e: Array = st.pop_back()
 		var n: Node3D = e[0]
 		var xf: Transform3D = e[1]
+		var in_f: bool = bool(e[2]) or String(n.name).begins_with("Facade_")
 		for ch: Node in n.get_children():
-			if not (ch is Node3D):
+			if not (ch is Node3D) or not (ch as Node3D).visible:
 				continue
 			var cx: Transform3D = xf * (ch as Node3D).transform
-			if not (ch is MeshInstance3D) or ch.get_child_count() > 0 or ch.get_script() != null or not (ch as Node3D).visible:
-				if not (ch is MeshInstance3D):
-					st.append([ch, cx])
+			if not (ch is MeshInstance3D):
+				st.append([ch, cx, in_f])
+				continue
+			if not in_f or ch.get_child_count() > 0 or ch.get_script() != null:
 				continue
 			var mi := ch as MeshInstance3D
 			var mat := mi.material_override as ShaderMaterial
-			if mat == null or mat.shader == null or not (mi.mesh is PrimitiveMesh):
+			if mat == null or mat.shader == null:
 				continue
-			if mat.shader == NetrunModuleKit.WINDOW:
-				if panes == null:
-					panes = SurfaceTool.new()
-					panes.begin(Mesh.PRIMITIVE_TRIANGLES)
-					panes.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
-					pane_src = mat
+			var shape: String = ""
+			var sc := Vector3.ONE
+			if mi.mesh is BoxMesh and (mi.mesh as BoxMesh).subdivide_width == 0 and (mi.mesh as BoxMesh).subdivide_height == 0 \
+					and (mi.mesh as BoxMesh).subdivide_depth == 0:
+				shape = "box"
+				sc = (mi.mesh as BoxMesh).size
+			elif mi.mesh is QuadMesh and (mi.mesh as QuadMesh).orientation == PlaneMesh.FACE_Z and (mi.mesh as QuadMesh).center_offset == Vector3.ZERO:
+				shape = "pane" if mat.shader == NetrunModuleKit.WINDOW else "quad"
+				sc = Vector3((mi.mesh as QuadMesh).size.x, (mi.mesh as QuadMesh).size.y, 1.0)
+			if shape == "" or sc.x <= 0.0 or sc.y <= 0.0 or sc.z <= 0.0:
+				continue
+			if shape != "pane":
+				if not iu.has(mat.shader):
+					iu[mat.shader] = _instance_uniforms(mat.shader).is_empty()
+				if not bool(iu[mat.shader]):
+					continue  # a shader with instance uniforms keeps its parts (each takes its own instance slots)
+			var key: String = "%d/%d/%s" % [mat.get_instance_id(), int(mi.cast_shadow), shape]
+			if not groups.has(key):
+				groups[key] = {"mat": mat, "shadow": mi.cast_shadow, "shape": shape, "xf": [], "col": [], "cust": []}
+				keys.append(key)
+			var g: Dictionary = groups[key]
+			(g["xf"] as Array).append(cx * Transform3D(Basis.from_scale(sc), Vector3.ZERO))
+			if shape == "pane":
 				var lc: Variant = mi.get_instance_shader_parameter(&"light_col")
 				var lv: Vector3 = lc if lc is Vector3 else Vector3(1.0, 0.7, 0.4)
 				var lit: Variant = mi.get_instance_shader_parameter(&"lit")
 				var cur: Variant = mi.get_instance_shader_parameter(&"curtain")
 				var vs: Variant = mi.get_instance_shader_parameter(&"vseed")
-				var arr: Array = (mi.mesh as PrimitiveMesh).get_mesh_arrays()
-				var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-				var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-				var uu: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-				var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-				var base: int = pane_n
-				for j in vv.size():
-					panes.set_normal((cx.basis * nn[j]).normalized())
-					panes.set_uv(uu[j])
-					panes.set_uv2(Vector2(float(cur) if cur != null else 0.5, float(vs) if vs != null else 0.0))
-					panes.set_custom(0, Color(lv.x, lv.y, lv.z, float(lit) if lit != null else 0.0))
-					panes.add_vertex(cx * vv[j])
-				for ix: int in ii:
-					panes.add_index(base + ix)
-				pane_n += vv.size()
-				gone.append(mi)
-				continue
-			if mat.shader.code.contains("instance uniform"):
-				continue
-			var key: String = "%d/%d" % [mat.get_instance_id(), int(mi.cast_shadow)]
-			if not groups.has(key):
-				var sft := SurfaceTool.new()
-				sft.begin(Mesh.PRIMITIVE_TRIANGLES)
-				groups[key] = [sft, mat, mi.cast_shadow]
-				keys.append(key)
-			(groups[key][0] as SurfaceTool).append_from(mi.mesh, 0, cx)
+				(g["col"] as Array).append(Color(lv.x, lv.y, lv.z, 1.0))
+				(g["cust"] as Array).append(Color(float(lit) if lit != null else 0.0, float(cur) if cur != null else 0.5,
+					float(vs) if vs != null else 0.0, 0.0))
 			gone.append(mi)
+	var out: Array[Dictionary] = []
 	for key: String in keys:
-		var g: Array = groups[key]
-		var out := MeshInstance3D.new()
-		out.name = "Merged"
-		out.mesh = (g[0] as SurfaceTool).commit()
-		out.material_override = g[1]
-		out.cast_shadow = g[2]
-		dio.add_child(out)
-	if panes != null:
-		var pm := ShaderMaterial.new()
-		pm.shader = PANES_SHADER
-		for u: String in ["emit_k", "glass", "refl", "refl_k", "dim_k"]:
-			pm.set_shader_parameter(u, pane_src.get_shader_parameter(u))
-		var po := MeshInstance3D.new()
-		po.name = "MergedPanes"
-		po.mesh = panes.commit()
-		po.material_override = pm
-		po.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		dio.add_child(po)
-	for g2: Node in gone:
-		g2.get_parent().remove_child(g2)
-		g2.free()
-	return gone.size()
+		out.append(groups[key])
+	return {"groups": out, "gone": gone}
+
+
+## PZ2D: a MultiMesh's buffer (TRANSFORM_3D: 12 floats a row-major 3x4 transform, then the colour's 4 and the custom
+## data's 4 when given) for transforms `xfs`, colours `cols` and custom data `custs` (empty: not used). Pure.
+static func mm_buffer(xfs: Array, cols: Array, custs: Array) -> PackedFloat32Array:
+	var stride: int = 12 + (4 if not cols.is_empty() else 0) + (4 if not custs.is_empty() else 0)
+	var buf := PackedFloat32Array()
+	buf.resize(xfs.size() * stride)
+	for j in xfs.size():
+		var t: Transform3D = xfs[j]
+		var o: int = j * stride
+		buf[o] = t.basis.x.x
+		buf[o + 1] = t.basis.y.x
+		buf[o + 2] = t.basis.z.x
+		buf[o + 3] = t.origin.x
+		buf[o + 4] = t.basis.x.y
+		buf[o + 5] = t.basis.y.y
+		buf[o + 6] = t.basis.z.y
+		buf[o + 7] = t.origin.y
+		buf[o + 8] = t.basis.x.z
+		buf[o + 9] = t.basis.y.z
+		buf[o + 10] = t.basis.z.z
+		buf[o + 11] = t.origin.z
+		o += 12
+		for extra: Array in [cols, custs]:
+			if extra.is_empty():
+				continue
+			var c: Color = extra[j]
+			buf[o] = c.r
+			buf[o + 1] = c.g
+			buf[o + 2] = c.b
+			buf[o + 3] = c.a
+			o += 4
+	return buf
+
+
+## PZ2D: the instance uniform names of shader `sh` (from its code). Pure.
+static func _instance_uniforms(sh: Shader) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var re := RegEx.create_from_string("instance\\s+uniform\\s+\\w+\\s+(\\w+)")
+	for m: RegExMatch in re.search_all(sh.code):
+		out.append(StringName(m.get_string(1)))
+	return out
 
 
 ## PZ2C: the rooms of every column (stage m; the slice's rooms over the whole run window), for the framings.
