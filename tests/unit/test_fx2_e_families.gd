@@ -191,7 +191,7 @@ func test_notebook_slides_parks_flips_and_closes_backwards() -> void:
 		var pe: Dictionary = FxNotebookOpen.pose(o, tl, total, park, spread)
 		assert_eq(pe["book"], half, "%s: the splay's right-hand page" % id)
 		assert_almost_eq(float(pe["angle"]), PI, EPS)
-	for id in FxNotebookOpen.options().event_ids():
+	for id in [&"roster", &"slap_stack", &"archive_door"]:
 		var o2: FxEventData = FxNotebookOpen.options().event_or_default(id)
 		var tl2: Dictionary = FxFamPrims.timeline(o2, -1.0, FxNotebookOpen.beats_of(o2))
 		var total2: float = float(tl2[&"total"])
@@ -219,6 +219,72 @@ func test_notebook_slides_parks_flips_and_closes_backwards() -> void:
 	assert_gt((ps2["book"] as Rect2).position.y, half.position.y, "the landing sinks a little")
 	assert_gt(float(ps2["fleck"]), 0.0)
 	assert_eq(float(FxNotebookOpen.pose(o3, tl3, FxFamPrims.phase_start(tl3, 2) + 0.01, park, spread)["fleck"]), 0.0)
+
+
+## FX5-3 (notes #126-#128): the page turns LEFT and RIGHT on the splayed spread: the sheet starts lying on the page it
+## turns (right of the spine for a left turn), lifts and bends (its free edge leading, then trailing), and lands flat on
+## the other page; a right turn is the left one mirrored; no turn has a slide or flecks.
+func test_page_turns_left_and_right() -> void:
+	var w: float = 520.0
+	var gap: float = 8.0
+	for id in [&"page_turn", &"archive_tab", &"sheet_back"]:
+		var o: FxEventData = FxNotebookOpen.options().event_or_default(id)
+		assert_true(FxNotebookOpen.is_turn(o), "%s is a page turn" % id)
+		assert_eq(FxNotebookOpen.beats_of(o), 1)
+		assert_null(FxFamilyData.part(o, &"fleck"), "%s: no flecks (no paper reaction)" % id)
+		var tl: Dictionary = FxFamPrims.timeline(o, -1.0, 1)
+		var total: float = float(tl[&"total"])
+		assert_eq(float(tl[&"ant"]), 0.0, "%s has no slide" % id)
+		for dir in [-1, 1]:
+			var side: float = -float(dir)
+			var t0: Dictionary = FxNotebookOpen.turn(o, tl, 0.0, gap, w, dir)
+			var t1: Dictionary = FxNotebookOpen.turn(o, tl, total, gap, w, dir)
+			for row in (t0["nodes"] as Array):
+				var r: PackedVector3Array = row
+				assert_almost_eq(r[0].x, side * gap, EPS, "%s %d starts at the spine" % [id, dir])
+				assert_almost_eq(r[r.size() - 1].x, side * (gap + w), 0.01, "%s %d starts flat on its page" % [id, dir])
+				assert_almost_eq(r[r.size() - 1].z, 0.0, 0.01)
+			for row in (t1["nodes"] as Array):
+				var r: PackedVector3Array = row
+				assert_almost_eq(r[r.size() - 1].x, -side * (gap + w), 0.01, "%s %d lands flat on the other page" % [id, dir])
+				assert_almost_eq(r[r.size() - 1].z, 0.0, 0.01)
+			# the middle of the turn: up off the page, over the spine's line
+			var mid: Dictionary = FxNotebookOpen.turn(o, tl, float(tl[&"imp"]) * 0.5, gap, w, dir)
+			var mr: PackedVector3Array = (mid["nodes"] as Array)[FxNotebookOpen.TURN_ROWS / 2]
+			assert_gt(mr[mr.size() - 1].z, w * 0.5, "%s %d stands up mid-turn" % [id, dir])
+			# lifting: the free edge leads the spine (bent); falling: it trails
+			var e_up: Dictionary = FxNotebookOpen.turn(o, tl, float(tl[&"imp"]) * 0.3, gap, w, dir)
+			var e_dn: Dictionary = FxNotebookOpen.turn(o, tl, float(tl[&"imp"]) * 0.75, gap, w, dir)
+			var au: PackedFloat32Array = (e_up["angles"] as Array)[FxNotebookOpen.TURN_ROWS / 2]
+			var ad: PackedFloat32Array = (e_dn["angles"] as Array)[FxNotebookOpen.TURN_ROWS / 2]
+			assert_gt(au[au.size() - 1], au[0], "%s %d: the free edge leads while it lifts" % [id, dir])
+			assert_lt(ad[ad.size() - 1], ad[0], "%s %d: the free edge trails while it falls" % [id, dir])
+			# the corner the hand takes (bottom) leads the top
+			var top_a: float = ((e_up["angles"] as Array)[0] as PackedFloat32Array)[FxNotebookOpen.TURN_COLS]
+			var bot_a: float = ((e_up["angles"] as Array)[FxNotebookOpen.TURN_ROWS] as PackedFloat32Array)[FxNotebookOpen.TURN_COLS]
+			assert_gt(bot_a, top_a, "%s %d: the bottom corner leads" % [id, dir])
+		# right = left mirrored, at every step
+		for k in STEPS + 1:
+			var at: float = total * k / STEPS
+			var l: Array = FxNotebookOpen.turn(o, tl, at, gap, w, -1)["nodes"]
+			var rr: Array = FxNotebookOpen.turn(o, tl, at, gap, w, 1)["nodes"]
+			var same: bool = true
+			for i in l.size():
+				for j in (l[i] as PackedVector3Array).size():
+					var a: Vector3 = (l[i] as PackedVector3Array)[j]
+					var b: Vector3 = (rr[i] as PackedVector3Array)[j]
+					same = same and is_equal_approx(a.x, -b.x) and is_equal_approx(a.z, b.z)
+			assert_true(same, "%s: the right turn mirrors the left at %.3f s" % [id, at])
+	# pages of two widths: the sheet leaves its own page and lands exactly on the other
+	var pt2: FxEventData = FxNotebookOpen.options().event_or_default(&"page_turn")
+	var tl2: Dictionary = FxFamPrims.timeline(pt2, -1.0, 1)
+	var a0: PackedVector3Array = (FxNotebookOpen.turn(pt2, tl2, 0.0, gap, w, -1, w - 60.0, gap + 4.0)["nodes"] as Array)[0]
+	var a1: PackedVector3Array = (FxNotebookOpen.turn(pt2, tl2, float(tl2[&"total"]), gap, w, -1, w - 60.0, gap + 4.0)["nodes"] as Array)[0]
+	assert_almost_eq(a0[a0.size() - 1].x, gap + w, 0.01)
+	assert_almost_eq(a1[0].x, -(gap + 4.0), 0.01)
+	assert_almost_eq(a1[a1.size() - 1].x, -(gap + 4.0 + w - 60.0), 0.01)
+	# the books still open with their slide
+	assert_false(FxNotebookOpen.is_turn(FxNotebookOpen.options().event_or_default(&"roster")))
 
 
 func test_headless_gives_no_player() -> void:
