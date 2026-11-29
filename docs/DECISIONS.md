@@ -17899,3 +17899,15 @@ new talents in `content/talent_wheel/` (game-owned BTalentData, outside import_b
   (4) no ECON / MEND / KIT enhancer (the act vocabulary has no additive econ / mend field; ECON builds still chain); (5) HQ moves only
   inside earned rings; (6) one new signature per class on top of the 9 class talents (one each, FIXER's MENDER moved to MAJOR as a
   BENCH talent); (7) W_CHAIN shows in the ARCHIVE talent list (it is content).
+
+## PZ2ON (2026-11-29, port-b/pz2on): the real-street netrun is on
+Designer 2026-11-29: "Turn it on". `CityConfig.zr_pz2_on` now defaults true: the netrun is the real 3D street with the netrun lot built into the
+city (PZ2A..PZ2L4), the final-stretch run placement (`BCitySource.map_for` follows the flag), no number tags (`zr_pz2_num_tags_on` off), so no
+edge pointers (PZ2L4 note 1). Six tests of the old path failed with it on; each was pinned, none papered over:
+- `test_b_street_run` (3): the rules are the RC4b run placement; its map is made with `stretch` 0 (the final stretch has `test_pz2b_final_stretch`).
+- `test_pz2b_final_stretch::test_seeded_the_default_is_the_final_stretch...`: the shipped default is now the final stretch (was: off).
+- `test_netrun_frame_fit`: checks the old street stage (`BStreetStage.plate_room` over the RC4b run): flag off in before_all, restored in after_all.
+  Under the final stretch that stage reports slot rooms 13 / 24 overlapping on screen (seed 1); the game no longer draws that stage with the lot
+  on (the lot is framed by `test_pz2c_lot_framing` / `test_pz2l_framing`), so it is not a lot-path bug, but the old stage's hit rects on a
+  final-stretch run are unverified if the flag is ever turned off with it.
+- `test_netrun_e_street::test_off_frame_options_get_edge_pointers`: the rule holds with the number tags on; a second check pins "no pointers on the lot".

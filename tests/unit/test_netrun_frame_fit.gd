@@ -23,8 +23,19 @@ var _tall: int = 0
 var _stacked: int = 0
 
 
+var _was_pz2_on: bool = true
+
+
+## PZ2ON: this checks the old street stage (BStreetStage.plate_room over the RC4b run placement); with the netrun lot on (the default since
+## PZ2ON) the game frames the lot instead (test_pz2c_lot_framing, test_pz2l_framing), so the flag is off here and restored after.
 func before_all() -> void:
 	_cfg = CityView3D.CONFIG
+	_was_pz2_on = _cfg.zr_pz2_on
+	_cfg.zr_pz2_on = false
+
+
+func after_all() -> void:
+	_cfg.zr_pz2_on = _was_pz2_on
 
 
 ## Campaign `s` on its city driven to the map, its first netrun launched on the first site whose street has a run (as the

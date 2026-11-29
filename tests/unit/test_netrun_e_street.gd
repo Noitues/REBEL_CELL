@@ -676,7 +676,22 @@ func test_overview_is_sized_by_the_current_room() -> void:
 	assert_eq(c2.ortho, BStreetStage.e_room_fit(cfg, c0, cur, safe, false, with_deep).ortho, "a section room never makes the frame bigger")
 
 
+## PZ2ON: the pointers carry the shown numbers, which are off on the real-street lot by design (PZ2L4 note 1: zr_pz2_num_tags_on), so
+## the rule is checked with the number tags on.
 func test_off_frame_options_get_edge_pointers() -> void:
+	var was: bool = cfg.zr_pz2_num_tags_on
+	cfg.zr_pz2_num_tags_on = true
+	_off_frame_pointers()
+	cfg.zr_pz2_num_tags_on = was
+	var s: StreetState = _street(11)
+	_walk(s, 2)
+	var below: Dictionary = {}
+	for n in s.next_nodes():
+		below[(n as StreetNodeState).id] = Rect2(400, 900, 100, 80)
+	assert_eq(NetrunB4Marks.edge_pointers(cfg, s, below, Rect2(0, 0, 1000, 600)).size(), 0, "lot default (no number tags): no edge pointers")
+
+
+func _off_frame_pointers() -> void:
 	var s: StreetState = _street(11)
 	_walk(s, 2)
 	var nx: Array = []

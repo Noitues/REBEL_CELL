@@ -26,7 +26,8 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
+		# PZ2ON: these rules are the old RC4b run placement (stretch 0); the final stretch (the default since PZ2ON) has test_pz2b_final_stretch.
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg, 0)
 	return _maps[seed]
 
 
