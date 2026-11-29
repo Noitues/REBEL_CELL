@@ -179,7 +179,7 @@ func _film_hud(item: String, change: Callable) -> void:
 		if i == TRIGGER_FRAME:
 			change.call()
 		get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % i), 0.85)
-		_csv.append("hud_%s,%d,%.3f,%s" % [item, i, float(_n) / 30.0, "hud_%s:0:%.2f" % [item, clampf(float(i - TRIGGER_FRAME) / float(HUD_FRAMES - TRIGGER_FRAME - 6), 0.0, 1.0)]])
+		_csv.append("hud_%s,%d,%.3f,%s" % [item, i, float(_n) / 30.0, "hud_%s:0:%.2f" % [item, clampf(float(i - TRIGGER_FRAME) / float(HUD_FRAMES - TRIGGER_FRAME - 22), 0.0, 1.0)]])
 		_n += 1
 	_flush()
 
@@ -235,6 +235,8 @@ func _run() -> void:
 	await _film_hud("crew", func() -> void:
 		if c.crew.size() > 1:
 			c.crew.pop_back()
+		else:
+			c.crew.append(c.crew[0])  # a one-member crew: show the +1 (the loss path is the same sticker)
 		game.refresh())
 	await _film_hud("heat", func() -> void:
 		c.heat += 1
