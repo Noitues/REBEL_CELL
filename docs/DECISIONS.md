@@ -17850,3 +17850,4 @@ core. Levels 3, 4, 5 = a sticker sheet each (3 sheets offered), a sheet = 1 MAJO
 places the three in the ring's segments, so which outer sticker overlaps which inner pair is the choice. Strength: SIGNATURE > MAJOR >
 MINOR. Synergy: a MINOR enhances each talent it overlaps / borders that shares its tag (the seam lights); overlapping talents whose
 raid roles form an existing chain fire that chain for this operative (part A). BENCH talents are MAJORs with the BENCH tag.
+- 2026-11-29 designer on the HQ sheet: "center the HQ wheel, and with the tabs moved to top right we should be good" -> /root wheel centered on the HQ screen (circuitry re-routed to it); HQ otherwise accepted. Routed to art-pass (HQ5).
