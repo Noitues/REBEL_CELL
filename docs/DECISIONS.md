@@ -4894,3 +4894,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Applied: art/ptt1 PTT1d: no synergy arrow or label; BENCH beside the icon on the segment sticker; black die-cut border on talent
   segment stickers (variant; HQ doctrine wedges unchanged); highlighter seam on the shared ring border kept. Then READY to build as the
   talent approach (option (b): core + 3 rings of 3 segments, half-segment offset), with a PTT2 handoff note.
+
+## 2026-11-29 Designer review of index tabs v2 (relayed by build) -> DOCK3
+- Verbatim: "on the tags at the top, good with those, but when pulling down, the tags should come with the book. It should be a fluid
+  motion of tags turning with the incoming book and then flipping open. Let's keep a touch of black marbling edge of the notebook above
+  the tabs like we are seeing the edge of the actual notebook (maybe actually position the notebook there?)"
+- Applied: DOCK3 on art/dock2: parked tabs unchanged; the parked dock is the real closed notebook just off the top-right edge, turned
+  sideways, a thin marbled edge above the tabs; open = one motion (drop, turn upright with the tabs, flip open), close = reverse; one kit
+  node with set_pose(t) for build (PHB5).
