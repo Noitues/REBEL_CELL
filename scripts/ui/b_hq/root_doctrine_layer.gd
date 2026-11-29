@@ -9,7 +9,7 @@ extends Control
 ## Stickers on even wedges sit nearer the hub, odd ones nearer the rim, so two touching stickers never overlap.
 const STICKER_R := 0.6
 const STICKER_R_ODD := 0.84
-const STICKER_SIZE := Vector2(0.3, 0.135)
+const STICKER_SIZE := Vector2(0.3, 0.115)
 const STRIP_SHARE := 0.32
 const FONT_SHARE := 0.04
 const COMBO_ARC_R := 1.04

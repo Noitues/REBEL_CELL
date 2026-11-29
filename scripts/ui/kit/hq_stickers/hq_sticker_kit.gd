@@ -79,7 +79,7 @@ static func plate(ci: CanvasItem, r: Rect2, tint: Color, a: float = 1.0) -> Rect
 
 ## A doctrine sticker: the plate in the doctrine tag's colour, its motif in a square at the left, the name (fitted to its room, two
 ## lines at most) and the tag word beside it. `off` greys it (a cracked wedge); returns the face rect.
-static func doctrine(ci: CanvasItem, r: Rect2, doctrine_id: String, words: String, tag_word: String, tint: Color, font: Font,
+static func doctrine(ci: CanvasItem, r: Rect2, doctrine_id: String, words: String, _tag_word: String, tint: Color, font: Font,
 		fs: int, off: bool = false) -> Rect2:
 	var a: float = 0.55 if off else 1.0
 	var face: Rect2 = plate(ci, r, Palette.DISABLED if off else tint, a)
@@ -91,14 +91,10 @@ static func doctrine(ci: CanvasItem, r: Rect2, doctrine_id: String, words: Strin
 	var px: int = fs
 	while px > 7 and _longest(font, words, px) > tw:
 		px -= 1
-	var lines: int = words.count(" ") + 1
+	var lines: int = 1 if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= tw else 2
 	var th: float = font.get_height(px)
-	var cy: float = face.get_center().y
-	var top: float = cy - (th * minf(2.0, float(lines)) + th * 0.5) * 0.5
+	var top: float = face.get_center().y - th * float(lines) * 0.5
 	ci.draw_multiline_string(font, Vector2(tx, top + font.get_ascent(px)), words, HORIZONTAL_ALIGNMENT_LEFT, tw, px, 2, Color(Palette.INK, a))
-	var tpx: int = maxi(6, px - 3)
-	ci.draw_string(font, Vector2(tx, face.end.y - face.size.y * 0.08), tag_word, HORIZONTAL_ALIGNMENT_LEFT, tw, tpx,
-		Color(Palette.INK, 0.7 * a))
 	return face
 
 

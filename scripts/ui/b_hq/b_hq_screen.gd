@@ -109,7 +109,7 @@ const REPAIR_RING := 34.0
 ## HQ1: the REPAIR pick sticker on the aimed wedge: its height in caption lines, the wrench's room at the left (share of the
 ## height), the padding (share), the wrench's share of the height.
 const NEXT_PICK_H := 2.0
-const NEXT_PICK_ICON := 1.15
+const NEXT_PICK_ICON := 1.5
 const NEXT_PICK_PAD := 0.3
 const NEXT_PICK_ICON_FILL := 0.9
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
