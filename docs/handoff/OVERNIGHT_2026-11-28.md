@@ -20,3 +20,4 @@ Resources: one agent at a time; one windowed Godot (art-pass may hold one); D: o
 Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" in DECISIONS.
 
 ## Heartbeat
+- 21:58 PZ2E merged (73c3b8d57); art-pass pinged to re-frame PZ2L; FXW1 started.
