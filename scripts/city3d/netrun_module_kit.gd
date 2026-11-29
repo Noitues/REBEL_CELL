@@ -1205,7 +1205,10 @@ func steam(parent: Node3D, at: Vector3, key: String, h: float) -> Node3D:
 
 ## The strata under grade: `layers` [{name, y0, y1, mat}] top down, from x0 to x1, their cut face at `zc` (toward the
 ## camera) and `back` m deep, with `voids` (rects x, y) cut through them. Value steps come from the swatches.
-func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: Array[Rect2]) -> Node3D:
+## PZ2L5 (designer "2A"): `seg` > 0: every `seg` m along x each stratum takes, by a hash of its segment, one of the existing
+## strata materials in `pool` (or keeps its own, a third of the segments): the ground alternates along the street.
+func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: Array[Rect2], seg: float = 0.0,
+		pool: PackedStringArray = PackedStringArray()) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Strata"
 	for i in layers.size():
@@ -1214,7 +1217,19 @@ func strata(layers: Array, x0: float, x1: float, zc: float, back: float, voids: 
 		var y1: float = float(l["y1"])
 		var m: ShaderMaterial = _solid(surface(String(l["mat"]), 0.0, 0.0, 10.0, float(i) * 3.7), String(l["mat"]))
 		for r: Rect2 in cut(Rect2(x0, minf(y0, y1), x1 - x0, absf(y1 - y0)), voids):
-			box_ab(root, "Stratum_" + String(l["name"]), Vector3(r.position.x, r.position.y, zc - back), Vector3(r.end.x, r.end.y, zc), m, false)
+			var xa: float = r.position.x
+			while xa < r.end.x - 0.001:
+				var xb: float = r.end.x
+				var mm: ShaderMaterial = m
+				if seg > 0.0 and not pool.is_empty() and String(l["mat"]) != "stratum_water":
+					var sk: int = int(floor(xa / seg))
+					xb = minf(r.end.x, (float(sk) + 1.0) * seg)
+					var hv: int = int(CityNetrunLot.hash01(sk, i + 5) * 65535.0)
+					if hv % 3 != 0:
+						var pn: String = String(pool[hv % pool.size()])
+						mm = _solid(surface(pn, 0.0, 0.0, 10.0, float(i) * 3.7), pn)
+				box_ab(root, "Stratum_" + String(l["name"]), Vector3(xa, r.position.y, zc - back), Vector3(xb, r.end.y, zc), mm, false)
+				xa = xb
 		# a thin darker seam at each boundary (the cut reads as slabs)
 		if i > 0:
 			for r2: Rect2 in cut(Rect2(x0, maxf(y0, y1) - 0.04, x1 - x0, 0.08), voids):

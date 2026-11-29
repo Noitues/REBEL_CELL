@@ -805,7 +805,8 @@ func _sync_lot(s: StreetState, vs: Vector2) -> bool:
 		if cur != _lot_cur:
 			_lot_cur = cur
 			# PZ2C (perf): the kit in full over the focus window only (current and next columns), rebuilt as it moves on
-			lot.set_window(CityNetrunLot.focus_cols(cfg, lot.spans.size(), cur), "focus")
+			lot.set_window(CityNetrunLot.focus_cols(cfg, lot.spans.size(), cur), "focus",
+				CityNetrunLot.focus_x_range(cfg, lot.frame, lot.rooms(), lot.spans, cur, rvs))
 			lot.glide(CityNetrunLot.focus_cam(cfg, lot.frame, lot.rooms(), lot.spans, cur, rvs))
 	return true
 

@@ -1240,6 +1240,10 @@
 		"res://tests/unit/test_hq4_right_stack.gd": {
 			"seconds": 6.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2l4_netrun_look.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
 		}
 	}
 }

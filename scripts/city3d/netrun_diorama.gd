@@ -267,13 +267,56 @@ func _build_sky() -> void:
 		var c: Color = def.sign_cols[int(kit.u(["farneon", i, "c"]) * 97.0) % def.sign_cols.size()]
 		var p := Vector3(lerpf(x0 - 20.0, x1 + 20.0, kit.u(["farneon", i, "x"])), lerpf(10.0, 30.0, kit.u(["farneon", i, "y"])), -38.0)
 		var w: float = lerpf(2.0, 6.0, kit.u(["farneon", i, "w"]))
-		NetrunModuleKit.quad(_content, "FarHolo", p, Vector2(w, w * 0.55), kit.emit(c, float(lv("far_neon_k", 3.0)), 3, c, Vector2(4, 1), float(i)))
-		NetrunModuleKit.quad(_content, "FarHalo", p + Vector3(0, 0, -0.1), Vector2(w * 2.4, w * 1.6), kit.glow_mat(c, 0.35, 1))
+		_far_holo(p, w, c, i)
 	for i in int(lv("lanes_n", 3)):
 		var c2: Color = def.sign_cols[(i * 3 + 1) % def.sign_cols.size()]
 		var y: float = lerpf(16.0, 28.0, kit.u(["lane", i]))
 		NetrunModuleKit.box_ab(_content, "SkyLane", Vector3(x0 - 60.0, y, -60.0 - 6.0 * float(i)),
 			Vector3(x1 + 60.0, y + 0.08, -59.9 - 6.0 * float(i)), kit.emit(c2, 2.5), false)
+
+
+## The kit's FarHolo billboard (a neon board and its halo) at `p`, `w` wide (the sky layer's, and PZ2L5's street level).
+func _far_holo(p: Vector3, w: float, c: Color, i: int) -> void:
+	NetrunModuleKit.quad(_content, "FarHolo", p, Vector2(w, w * 0.55), kit.emit(c, float(lv("far_neon_k", 3.0)), 3, c, Vector2(4, 1), float(i)))
+	NetrunModuleKit.quad(_content, "FarHalo", p + Vector3(0, 0, -0.1), Vector2(w * 2.4, w * 1.6), kit.glow_mat(c, 0.35, 1))
+
+
+## PZ2L5 (designer "3A"): the old flying car (assets/city/vehicles/flying_car.glb, nose +x) hovering at `c` {x, y, z, len, yaw}:
+## the model scaled to `len` along its longest side, centred on its box.
+func _hover_car(c: Dictionary, idx: int) -> void:
+	var scn: PackedScene = load("res://assets/city/vehicles/flying_car.glb") as PackedScene
+	if scn == null:
+		return
+	var inst: Node3D = scn.instantiate() as Node3D
+	var root := Node3D.new()
+	root.name = "HoverCar_%d" % idx
+	root.position = Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
+	root.rotation.y = deg_to_rad(float(c.get("yaw", 0.0)))
+	root.add_child(inst)
+	var box: AABB = NetrunDiorama.aabb_of(inst)
+	var k: float = float(c["len"]) / maxf(maxf(box.size.x, box.size.z), 0.001)
+	inst.scale = Vector3.ONE * k
+	inst.position = -(box.position + box.size * 0.5) * k
+	_content.add_child(root)
+
+
+## The box of every mesh under `n` in n's own space. Pure.
+static func aabb_of(n: Node3D) -> AABB:
+	var out := AABB()
+	var first: bool = true
+	var st: Array = [[n, Transform3D.IDENTITY]]
+	while not st.is_empty():
+		var e: Array = st.pop_back()
+		var nd: Node = e[0]
+		var xf: Transform3D = e[1]
+		if nd is MeshInstance3D and (nd as MeshInstance3D).mesh != null:
+			var a: AABB = xf * (nd as MeshInstance3D).mesh.get_aabb()
+			out = a if first else out.merge(a)
+			first = false
+		for ch: Node in nd.get_children():
+			if ch is Node3D:
+				st.append([ch, xf * (ch as Node3D).transform])
+	return out
 
 
 ## L1: the facades (rooms and shops cut open), shop fronts, signs, the street, its life and turmoil, the wet light, rain.
@@ -339,6 +382,16 @@ func _build_street() -> void:
 		_content.add_child(kit.stair_cut(float(sf2["x0"]), float(sf2["x1"]), float(sf2["open_z1"]), zc))
 	if s.has("lamp_x"):
 		_content.add_child(kit.lamp(float(s["lamp_x"]), walk - 0.4))
+	for lx: Variant in s.get("lamps", []):  # PZ2L4: more street lamps (the lot's lamp_xs)
+		kit.wet_streak(wet, float(lx), 2.2, walk + 0.3, zc, def.lamp_color, 1.2, "lamp%d" % int(float(lx) * 10.0))
+		_content.add_child(kit.lamp(float(lx), walk - 0.4))
+	for h: Dictionary in s.get("holos", []):  # PZ2L5 "1A": the kit's FarHolo billboard along the street
+		var hc: Color = def.sign_cols[int(h["ci"]) % def.sign_cols.size()]
+		_far_holo(Vector3(float(h["x"]), float(h["y"]) + float(h["w"]) * 0.275, float(h["z"])), float(h["w"]), hc, int(h["i"]))
+	var ci2: int = 0
+	for cr: Dictionary in s.get("cars", []):  # PZ2L5 "3A": the old flying car, hovering
+		_hover_car(cr, ci2)
+		ci2 += 1
 	for v: Dictionary in s.get("vehicles", []):
 		kit.vehicle(_content, float(v["x"]), float(v["z"]), String(v.get("id", "car")), bool(v.get("right", true)))
 	for dr: Dictionary in s.get("drones", []):
@@ -425,7 +478,8 @@ func _build_under() -> void:
 		var is_rail: bool = (def.dims.get("rail", {}).get("kinds", ["metro", "tunnel"]) as Array).has(String(ga.get("kind", "")))
 		NetrunRoomLife.attach(kit, gn, {"x0": float(ga["x0"]), "x1": float(ga["x1"]), "y0": float(ga["y0"]), "y1": float(ga["y1"]),
 			"zb": zc - float(ga.get("depth", 4.0)), "zf": zc}, "rail" if is_rail else "gallery", true, gn.name)  # PLU1 NR4
-	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids))
+	_content.add_child(kit.strata(s.get("strata", []), x0, x1, zc, float(def.dims.get("strata_back_m", 24.0)), voids,
+		float(s.get("ground_seg", 0.0)), s.get("ground_pool", PackedStringArray())))
 	var ug: Dictionary = s.get("under_dress", {})
 	for rb: Dictionary in ug.get("rubble", []):
 		kit.rubble(_content, float(rb["x0"]), float(rb["x1"]), float(rb["y0"]), float(rb["y1"]), zc, int(rb.get("n", 20)), String(rb["id"]))
