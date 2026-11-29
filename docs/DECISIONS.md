@@ -17832,3 +17832,21 @@ black-marbled book edge shows above the two tabs. Opening: one fluid motion, the
 flips open; closing reverses. The tabs never stay behind.
 Routing: art-pass DOCK3 (kit: parked book pose + one motion call covering book, tabs and edge); build PHB5 wires that call.
 - 2026-11-29 (via art-pass): the designer picked the talent sticker wheel (PTT1 option b); art-pass finishes it on art/ptt1, then build wires it as PTT2.
+
+## 2026-11-29 Designer answers: talent sticker wheel rules (PTT2)
+Designer (words kept):
+1. "I think C works but only partially. I want some picks stronger than others, and some as just sort of minor or enhancers. Keep the
+   level max down, but still fill a wheel. Goal is for the player to find combinations of talent placements that give good synergies"
+2. A: you choose any empty segment in the innermost ring that is not full.
+3. "C, but part of that design can be A": combos are designed fresh (C); reusing the raid role chains for overlapping talents can be
+   part of it (A).
+4. "A. We say ultimate, but can make it a signature ability to define their build. Can be first talent choice, then everything else
+   just plays off enhancing it, general abilities, or bench talents." -> the core = a signature talent, the first pick.
+5. A: implants off the operative page (they show in the ARCHIVE OUR CELL armory).
+6. A: stickers move freely between segments at HQ.
+7. A: BENCH tag at 7 px on the inner ring accepted.
+Coordinator proposal (designer to confirm before PTT2 builds): max level stays 5 (4 picks). Level 2 = signature pick (3 offered) ->
+core. Levels 3, 4, 5 = a sticker sheet each (3 sheets offered), a sheet = 1 MAJOR + 2 MINOR (enhancer) stickers = one ring; the player
+places the three in the ring's segments, so which outer sticker overlaps which inner pair is the choice. Strength: SIGNATURE > MAJOR >
+MINOR. Synergy: a MINOR enhances each talent it overlaps / borders that shares its tag (the seam lights); overlapping talents whose
+raid roles form an existing chain fire that chain for this operative (part A). BENCH talents are MAJORs with the BENCH tag.
