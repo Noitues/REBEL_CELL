@@ -4886,3 +4886,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   fix that?  Once fixed, send it over to build"
 - Applied: HQ4 (art/hq1 @ 23267ccff brief): merge build 3bc15d788, thinner combo seam, right-hand panel stack without crossing frames;
   then READY to build without another designer look (designer's go-ahead).
+
+## 2026-11-29 Designer: the talent sticker wheel is the talent approach (PTT1d -> build PTT2)
+- Verbatim: "1. drop the synergy arrow and synergy text tag 2. BENCH sticker would be beside the icon so we can still see it 3. The
+  sticker segment needs a black border instead of white I think 4. Good with the highlighter synergy bordering between rings. With those
+  fixes, send it to build as the talent approach"
+- Applied: art/ptt1 PTT1d: no synergy arrow or label; BENCH beside the icon on the segment sticker; black die-cut border on talent
+  segment stickers (variant; HQ doctrine wedges unchanged); highlighter seam on the shared ring border kept. Then READY to build as the
+  talent approach (option (b): core + 3 rings of 3 segments, half-segment offset), with a PTT2 handoff note.
