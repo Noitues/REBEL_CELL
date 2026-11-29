@@ -17792,3 +17792,9 @@ Designer (words kept, target states):
    view" -> the section cut opens only near underground rooms; elsewhere the road stays; foreground buildings may ghost if they do not
    cover rooms.
 Standing (designer, repeated): add nothing that was not approved; reuse existing approved pieces.
+
+## 2026-11-29 PTT1 (talent view prototypes) moved to art-pass
+- Designer (via art-pass): "Why have we not seen the operative talent tree rework set?" PTT1 (2026-11-28 review item 2.7) was never
+  started by build (coordinator slip). Now art-pass builds both views as a Godot picture sheet from the sticker kit on the ROSTER
+  operative spread: (a) netrun-style boxes and lines, (b) the talent sticker wheel with ring-on-ring combos (designer leans b), with a
+  BENCH-tag talent. Existing pieces only. After the designer picks, build wires the chosen view (PTT2).
