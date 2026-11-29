@@ -17752,3 +17752,11 @@ top_share and min_w_m). Room size unchanged (designer "the room size seems fine"
   later = a cross-street step). Flag off: the plate capture matches PZ2L's (mean diff 0.23/255, traffic only).
 - Test: test_pz2l_framing (layer spans, the band steady along non-gap steps, overview band mid-frame, gap steps >= 120 px).
   Capture tool pz2b_capture: --steps=1 (every focus step), --set=<key>=<var> (one-run CityConfig override), PZ2BAND lines.
+
+## 2026-11-29 art/pz2-look merged (b2371ee9a): real-city netrun look (still behind zr_pz2_on, OFF)
+- Designer to art-pass 2026-11-29: rooms "keep today's size"; vault beam "C" (removed: new config zr_b4_vault_beam_on, default off);
+  1A (smaller rooms across a cross street) as built. PZ2L lighting (kit lights 1.85x too bright, rooms on their own layer with a warm
+  key), band framing (top_share 0.4 / 0.26, focus_k 1.08), sea plane hidden on the lot (zr_pz2_air background).
+- Coordinator: project setting rendering/limits/global_shader_variables/buffer_size = 131072 (art-pass finding: ~2.5k city_ground
+  instances overflowed the instance-uniform buffer, ~3.9k "Too many instances" errors per run; look unchanged).
+- zr_pz2_on stays OFF until the designer approves turning the real-street netrun on.
