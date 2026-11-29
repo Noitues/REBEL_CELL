@@ -4902,3 +4902,8 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Applied: DOCK3 on art/dock2: parked tabs unchanged; the parked dock is the real closed notebook just off the top-right edge, turned
   sideways, a thin marbled edge above the tabs; open = one motion (drop, turn upright with the tabs, flip open), close = reverse; one kit
   node with set_pose(t) for build (PHB5).
+
+## 2026-11-29 Designer on the HQ final sheet (relayed by build) -> HQ5
+- Verbatim: "center the HQ wheel, and with the tabs moved to top right we should be good"
+- Applied: HQ5 on art/hq1 (fast-forwarded to build 423b633ee, PHB5 merged): /root wheel centred horizontally on the HQ screen, circuitry
+  re-routed by HqPcbRouter; READY with 1920x1080 and 1280x720 captures.
