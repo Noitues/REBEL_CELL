@@ -1,23 +1,22 @@
 extends Node
-## DOCK1 sketch tool (A-227 item C, designer pick: option 1, INDEX TABS): composites real screen captures (the map, a fight, the HQ)
-## with the dock kit (NbIndexTab / NbTabSlide) in four states (parked, hover, sliding in, open) and writes one 3 x 4 sheet.
+## DOCK1/DOCK2 sketch tool (A-227 item C): composites real screen captures (the map, a fight, the HQ) with the dock kit (NbIndexTab / NbTabSlide v2:
+## two overlapping tabs at the top right, the notebook dropping in) in four states (parked, hover, mid-drop, open) and writes one 3 x 4 sheet.
 ## Windowed only, two steps (`python tools/run_windowed.py --log <log> -- res://tools/b_capture/dock1_sketch.tscn -- <args>`):
 ##   1. `--grab --out=<dir> [--seed=N]`: plays a seeded campaign (b_hud1_capture) with the old parked dock hidden; its 03_map, 05_fight and
 ##      15_hq_disk_map PNGs are the backdrops.
-##   2. `--out=<dir> --base=<dir>`: the frames dock1_<row>_<state>.png and dock1_sheet.png.
+##   2. `--out=<dir> --base=<dir>`: the frames dock1_<row>_<state>.png and dock2_sheet.png.
 
 const Layer := preload("res://tools/b_capture/dock1/sketch_layer.gd")
 const FRAME := Vector2(1920.0, 1080.0)
 const ROWS: Array[Dictionary] = [
 	{"key": "03_map", "name": "map", "slot": 0},
 	{"key": "05_fight", "name": "fight", "slot": 1},
-	{"key": "15_hq_disk_map", "name": "HQ", "slot": 0, "avoid": [Rect2(1470.0, 100.0, 430.0, 940.0)]},
+	{"key": "15_hq_disk_map", "name": "HQ", "slot": 0},
 ]
-const STATES: Array[String] = ["parked", "hover", "sliding in", "open"]
+const STATES: Array[String] = ["parked", "hover", "mid-drop", "open"]
 const SRC_W := 1280.0
-const SLIDE_T := 0.2
+const SLIDE_T := 0.45
 const STREAKS := 6
-const GUTTER := Color("#070a1c")
 const SCRIM_A := 0.55
 const SETTLE := 5
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
@@ -30,13 +29,12 @@ const LABEL_H := 44
 const HEAD_H := 40
 const PAD := 10
 
-var out_dir: String = "user://dock1"
+var out_dir: String = "user://dock2"
 var base_dir: String = ""
 var grab: bool = false
 var game: BGame = null
 var seed_n: int = 7
 var open_rects: Dictionary = {}
-var _reserve: float = 0.0
 
 
 func _ready() -> void:
@@ -148,75 +146,62 @@ func _run() -> void:
 		rects = JSON.parse_string(FileAccess.get_file_as_string(jf))
 	var frames: Array[Image] = []
 	for row in ROWS:
-		var avoid: Array[Rect2] = []
-		for r in row.get("avoid", []):
-			avoid.append(r)
 		var closed: Image = Image.load_from_file(base_dir.path_join(row["key"] + ".png"))
 		var opened: Image = Image.load_from_file(base_dir.path_join(row["key"] + "_open.png"))
 		if closed == null or opened == null:
 			push_error("dock1: missing backdrop " + row["key"])
 			continue
-		var reserve: float = 0.0 if NbTabSlide.fits(FRAME, avoid) else NbTabSlide.reserve_px()
-		_reserve = reserve
 		for st in STATES.size():
 			for c in vp.get_children():
 				vp.remove_child(c)
 				c.free()
 			var img: Image = (opened if st == 3 else closed).duplicate()
-			img.resize(int(FRAME.x - reserve), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
-			var gut := ColorRect.new()  # the strip the host keeps free when no band is clear of its panels
-			gut.color = GUTTER
-			gut.size = FRAME
-			vp.add_child(gut)
+			img.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
 			var bg := TextureRect.new()
 			bg.texture = ImageTexture.create_from_image(img)
 			bg.size = Vector2(img.get_size())
 			vp.add_child(bg)
-			_dock(vp, int(row["slot"]), st, avoid, rects.get(row["key"], []) as Array)
+			_dock(vp, int(row["slot"]), st, rects.get(row["key"], []) as Array)
 			await _frames(SETTLE)
 			var f: Image = vp.get_texture().get_image()
-			f.save_png(out_dir.path_join("dock1_%s_%s.png" % [row["name"], STATES[st].replace(" ", "_")]))
+			f.save_png(out_dir.path_join("dock2_%s_%s.png" % [row["name"], STATES[st].replace(" ", "_")]))
 			frames.append(f)
 			print("dock1: ", row["name"], " ", STATES[st])
 	var sheet: Image = await _sheet(frames)
-	sheet.save_png(out_dir.path_join("dock1_sheet.png"))
+	sheet.save_png(out_dir.path_join("dock2_sheet.png"))
 	print("dock1: sheet done")
 	get_tree().quit(0)
 
 
 ## Builds the dock in state `st` (0 parked, 1 hover, 2 sliding in, 3 open) for the tab `slot` on `host`. `open_rect`: the real opened
 ## notebook's rect in the game's 1280 x 720 px (state 3).
-func _dock(host: Node, slot: int, st: int, avoid: Array[Rect2], open_rect: Array) -> void:
+func _dock(host: Node, slot: int, st: int, open_rect: Array) -> void:
 	var t: float = SLIDE_T if st == 2 else 0.0
 	var title: String = String(NbTabSlide.TABS[slot]["word"])
-	var rect: Rect2 = NbTabSlide.book_rect(FRAME, t)
+	var rest := Rect2()
+	if open_rect.size() == 4:
+		rest = Rect2(float(open_rect[0]) * FRAME.x / SRC_W, float(open_rect[1]) * FRAME.x / SRC_W, float(open_rect[2]) * FRAME.x / SRC_W, float(open_rect[3]) * FRAME.x / SRC_W)
 	if st == 2:
+		var pose: Dictionary = NbTabSlide.book_pose(FRAME, t, rest)
 		var scrim := ColorRect.new()
 		scrim.color = Color(0, 0, 0, SCRIM_A * t)
 		scrim.size = FRAME
 		host.add_child(scrim)
-		for i in STREAKS:  # speed streaks behind the book: it is moving
-			var y: float = rect.position.y + rect.size.y * (float(i) + 0.5) / float(STREAKS)
-			var ln := ColorRect.new()
-			ln.color = Color(Palette.PAPER, 0.18)
-			ln.position = Vector2(rect.position.x + rect.size.x * 0.1, y)
-			ln.size = Vector2(FRAME.x - rect.position.x, 3.0)
-			host.add_child(ln)
+		var psz: Vector2 = pose["size"]
 		var nb := ClosedNotebook.new(title, NotebookCoverArt.STYLE_ARCHIVE if slot == 1 else NotebookCoverArt.STYLE_ROSTER)
-		nb.fit(rect.size, 1.0)
-		nb.rotation_degrees = 0.0
-		nb.pivot_offset = Vector2.ZERO
-		nb.position = rect.position
+		nb.fit(psz, 1.0)
+		nb.pivot_offset = psz  # the bottom-right corner: it drops from the tabs' corner and turns upright about it
+		nb.position = (pose["pivot"] as Vector2) - psz
+		nb.rotation = pose["rot"]
 		host.add_child(nb)
-	for s in NbTabSlide.TABS.size():
+	for s in (0 if st == 3 else NbTabSlide.TABS.size()):  # the open frame is the real game capture: it carries the game's own tabs
 		var tab := NbIndexTab.new(s)
-		var mine: bool = s == slot
-		tab.hot = st == 1 and mine
-		var tr: Rect2 = NbTabSlide.tab_rect(s, FRAME, t if mine else 0.0, tab.hot, avoid)
-		if mine and st == 3 and open_rect.size() == 4:
-			tr = NbTabSlide.tab_riding(s, FRAME, float(open_rect[0]) * (FRAME.x - _reserve) / SRC_W, avoid)  # on the real book's left edge
-		tab.position = tr.position
+		tab.hot = st == 1 and s == slot
+		tab.position = NbTabSlide.tab_rect(s, FRAME, 0.0, tab.hot).position
 		host.add_child(tab)
+	if st == 0:
+		var dr: Rect2 = NbTabSlide.dock_rect(FRAME)
+		print("dock2: tab rect at ", FRAME, " = ", dr)
 
 
 ## One sheet: 3 rows (screens) x 4 columns (states), a header band with the state names and a caption band per row.
@@ -239,8 +224,6 @@ func _sheet(frames: Array[Image]) -> Image:
 	for i in ROWS.size():
 		var y: int = HEAD_H + i * (LABEL_H + CELL.y + PAD)
 		caps.text(font, Vector2(PAD, y + 28), "%s   (tab %s, key %s)" % [ROWS[i]["name"], NbTabSlide.TABS[ROWS[i]["slot"]]["word"], NbTabSlide.TABS[ROWS[i]["slot"]]["key"]], 22, Color("#5CE1FF"))
-		if ROWS[i].has("avoid"):
-			caps.text(font, Vector2(PAD + 520, y + 28), "HQ needs a %d px strip on the right (build's layout call)" % roundi(NbTabSlide.reserve_px()), 22, Color("#D4FF00"))
 		for c in STATES.size():
 			var k: int = i * STATES.size() + c
 			if k >= frames.size():

@@ -1,6 +1,5 @@
 extends GutTest
-## PHB4: BHudBooks shows the kit's R / V index tabs parked at the right edge (left where the right has no free band), a tab press opens
-## and closes its book, and the open book's tab rides its edge.
+## PHB4 / DOCK2: BHudBooks shows the kit's R / V index tabs parked at the top right, a tab press opens and closes its book.
 
 
 func _session() -> BCampaignSession:
@@ -29,27 +28,25 @@ func _wall(parent: Node, rect: Rect2) -> void:
 	wall.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
-func test_tabs_park_at_the_right_edge_by_peek() -> void:
+func test_tabs_park_at_the_top_right_by_peek() -> void:
 	var b: BHudBooks = _dock()
 	assert_eq(b.tabs.size(), 2)
 	assert_false(b.edge_left)
 	for i in 2:
-		assert_almost_eq(b.size.x - b.tabs[i].position.x, NbTabSlide.PEEK, 0.01)
+		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.PEEK, 0.01)
+		assert_almost_eq(b.tabs[i].position.x, NbTabSlide.tab_rect(i, b.size).position.x, 0.01)
 	assert_eq(b.reserve, 0.0)
 
 
-func test_a_wall_at_the_right_moves_the_dock_to_the_left_edge() -> void:
+## DOCK2: a wall at the right no longer moves the dock or keeps a strip: the top right stays where it is.
+func test_a_wall_at_the_right_does_not_move_the_dock() -> void:
 	var b: BHudBooks = _dock()
 	_wall(b.get_parent(), Rect2(b.size.x - 400.0, 60.0, 400.0, 600.0))
 	b._scan()
 	b._layout()
-	assert_true(b.edge_left, "the right has no free band")
-	assert_eq(b.reserve, 0.0)
-	assert_almost_eq(b.tabs[0].position.x, NbTabSlide.PEEK, 0.01, "mirrored: the tab sticks out of the left edge")
-	_wall(b.get_parent(), Rect2(0.0, 60.0, 400.0, 600.0))
-	b._scan()
 	assert_false(b.edge_left)
-	assert_gt(b.reserve, 0.0, "neither edge is free: the reserve strip")
+	assert_eq(b.reserve, 0.0)
+	assert_almost_eq(b.tabs[0].position.x, NbTabSlide.tab_rect(0, b.size).position.x, 0.01)
 
 
 func test_a_tab_press_opens_and_closes_its_book_and_the_tab_rides() -> void:
@@ -62,13 +59,13 @@ func test_a_tab_press_opens_and_closes_its_book_and_the_tab_rides() -> void:
 	await wait_frames(2)
 	b.stage.skip()
 	b._layout()
-	assert_lt(b.tabs[1].position.x, b.size.x - NbTabSlide.PEEK, "the open book's tab rides its edge")
+	assert_almost_eq(b.tabs[1].position.x, NbTabSlide.tab_rect(1, b.size).position.x, 0.01, "the tab stays at the corner while its book is open")
 	b.tabs[1].pressed.emit()
 	if b.stage != null:
 		b.stage.skip()
 	assert_eq(b.open_id, &"")
 	b._layout()
-	assert_almost_eq(b.size.x - b.tabs[1].position.x, NbTabSlide.PEEK, 0.01, "parked again")
+	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.PEEK, 0.01, "parked again")
 
 
 ## PHB4b: the HQ stage stops at the kit's reserve strip, so no HQ panel reaches the tabs' edge.
