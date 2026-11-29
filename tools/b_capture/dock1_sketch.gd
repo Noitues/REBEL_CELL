@@ -4,16 +4,18 @@ extends Node
 ## Windowed only, two steps (`python tools/run_windowed.py --log <log> -- res://tools/b_capture/dock1_sketch.tscn -- <args>`):
 ##   1. `--grab --out=<dir> [--seed=N]`: plays a seeded campaign (b_hud1_capture) with the old parked dock hidden; its 03_map, 05_fight and
 ##      15_hq_disk_map PNGs are the backdrops.
-##   2. `--out=<dir> --base=<dir>`: the frames dock1_<row>_<state>.png and dock2_sheet.png.
+##   2. `--out=<dir> --base=<dir>`: the frames dock1_<row>_<state>.png and dock3_sheet.png.
 
 const Layer := preload("res://tools/b_capture/dock1/sketch_layer.gd")
 const FRAME := Vector2(1920.0, 1080.0)
 const ROWS: Array[Dictionary] = [
 	{"key": "03_map", "name": "map", "slot": 0},
 	{"key": "05_fight", "name": "fight", "slot": 1},
-	{"key": "15_hq_disk_map", "name": "HQ", "slot": 0},
 ]
-const STATES: Array[String] = ["parked", "hover", "mid-drop", "open"]
+const STATES: Array[String] = ["parked", "mid-drop", "mid-turn", "flip", "open"]
+## DOCK3: the open progress t of each column, and the frames of the animated WebP.
+const STATE_T: Array[float] = [0.0, 0.2, 0.5, 0.8, 1.0]
+const ANIM_FRAMES := 40
 const SRC_W := 1280.0
 const SLIDE_T := 0.45
 const STREAKS := 6
@@ -81,13 +83,13 @@ func _grab() -> void:
 			break
 		var m: String = Driver.next_move(game.gs)
 		if m == "" or not bool(game.apply_intent(m)["ok"]):
-			print("dock1: driver stopped at ", m)
+			print("dock3: driver stopped at ", m)
 			break
 		await get_tree().process_frame
 	var f := FileAccess.open(out_dir.path_join("open_rects.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(open_rects))
 	f.close()
-	print("dock1: grab done")
+	print("dock3: grab done")
 	get_tree().quit(0)
 
 
@@ -97,7 +99,7 @@ func _open_shot(nm: String, roster: bool) -> void:
 	b.visible = true
 	var ok: bool = b.open_roster() if roster else b.open_archive()
 	if not ok:
-		print("dock1: open refused for ", nm)
+		print("dock3: open refused for ", nm)
 		b.visible = false
 		return
 	for i in MOTION_WAIT_CAP:
@@ -106,9 +108,13 @@ func _open_shot(nm: String, roster: bool) -> void:
 		await get_tree().process_frame
 	await _frames(CITY_SETTLE)
 	var rc: Rect2 = b.call("_book_rect")
+	for tb in b.tabs:
+		tb.visible = false  # the dock draws its own tabs
 	open_rects[nm] = [rc.position.x, rc.position.y, rc.size.x, rc.size.y]
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + "_open.png"))
-	print("dock1: open ", nm, " ", rc)
+	print("dock3: open ", nm, " ", rc)
+	for tb in b.tabs:
+		tb.visible = true
 	b.close_now()
 	b.visible = false
 	await _frames(SETTLE)
@@ -127,7 +133,7 @@ func _backdrop(nm: String) -> void:
 		game.books.visible = false  # the dock kit replaces the parked books
 	await _frames(CITY_SETTLE)
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + ".png"))
-	print("dock1: backdrop ", nm)
+	print("dock3: backdrop ", nm)
 
 
 func _frames(n: int) -> void:
@@ -149,59 +155,55 @@ func _run() -> void:
 		var closed: Image = Image.load_from_file(base_dir.path_join(row["key"] + ".png"))
 		var opened: Image = Image.load_from_file(base_dir.path_join(row["key"] + "_open.png"))
 		if closed == null or opened == null:
-			push_error("dock1: missing backdrop " + row["key"])
+			push_error("dock3: missing backdrop " + row["key"])
 			continue
 		for st in STATES.size():
-			for c in vp.get_children():
-				vp.remove_child(c)
-				c.free()
-			var img: Image = (opened if st == 3 else closed).duplicate()
-			img.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
-			var bg := TextureRect.new()
-			bg.texture = ImageTexture.create_from_image(img)
-			bg.size = Vector2(img.get_size())
-			vp.add_child(bg)
-			_dock(vp, int(row["slot"]), st, rects.get(row["key"], []) as Array)
-			await _frames(SETTLE)
+			await _pose_frame(vp, row, closed, opened, rects, STATE_T[st])
 			var f: Image = vp.get_texture().get_image()
-			f.save_png(out_dir.path_join("dock2_%s_%s.png" % [row["name"], STATES[st].replace(" ", "_")]))
+			f.save_png(out_dir.path_join("dock3_%s_%s.png" % [row["name"], STATES[st].replace(" ", "_")]))
 			frames.append(f)
-			print("dock1: ", row["name"], " ", STATES[st])
+			print("dock3: ", row["name"], " ", STATES[st])
+		if row["name"] == "map":
+			DirAccess.make_dir_recursive_absolute(out_dir.path_join("anim"))
+			for k in ANIM_FRAMES:
+				await _pose_frame(vp, row, closed, opened, rects, float(k) / float(ANIM_FRAMES - 1))
+				var af: Image = vp.get_texture().get_image()
+				af.resize(960, 540, Image.INTERPOLATE_LANCZOS)
+				af.save_png(out_dir.path_join("anim/f%02d.png" % k))
 	var sheet: Image = await _sheet(frames)
-	sheet.save_png(out_dir.path_join("dock2_sheet.png"))
-	print("dock1: sheet done")
+	sheet.save_png(out_dir.path_join("dock3_sheet.png"))
+	print("dock3: sheet done")
 	get_tree().quit(0)
 
 
-## Builds the dock in state `st` (0 parked, 1 hover, 2 sliding in, 3 open) for the tab `slot` on `host`. `open_rect`: the real opened
-## notebook's rect in the game's 1280 x 720 px (state 3).
-func _dock(host: Node, slot: int, st: int, open_rect: Array) -> void:
-	var t: float = SLIDE_T if st == 2 else 0.0
-	var title: String = String(NbTabSlide.TABS[slot]["word"])
-	var rest := Rect2()
+## One frame of the dock at open progress `t` over the row's backdrop, into `vp` (the real open capture supplies the spread's picture).
+func _pose_frame(vp: SubViewport, row: Dictionary, closed: Image, opened: Image, rects: Dictionary, t: float) -> void:
+	for c in vp.get_children():
+		vp.remove_child(c)
+		c.free()
+	var img: Image = closed.duplicate()
+	img.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
+	var bg := TextureRect.new()
+	bg.texture = ImageTexture.create_from_image(img)
+	bg.size = Vector2(img.get_size())
+	vp.add_child(bg)
+	var open_rect: Array = rects.get(row["key"], []) as Array
+	var rest: Rect2 = NbTabSlide.book_rest(FRAME)
 	if open_rect.size() == 4:
-		rest = Rect2(float(open_rect[0]) * FRAME.x / SRC_W, float(open_rect[1]) * FRAME.x / SRC_W, float(open_rect[2]) * FRAME.x / SRC_W, float(open_rect[3]) * FRAME.x / SRC_W)
-	if st == 2:
-		var pose: Dictionary = NbTabSlide.book_pose(FRAME, t, rest)
-		var scrim := ColorRect.new()
-		scrim.color = Color(0, 0, 0, SCRIM_A * t)
-		scrim.size = FRAME
-		host.add_child(scrim)
-		var psz: Vector2 = pose["size"]
-		var nb := ClosedNotebook.new(title, NotebookCoverArt.STYLE_ARCHIVE if slot == 1 else NotebookCoverArt.STYLE_ROSTER)
-		nb.fit(psz, 1.0)
-		nb.pivot_offset = psz  # the bottom-right corner: it drops from the tabs' corner and turns upright about it
-		nb.position = (pose["pivot"] as Vector2) - psz
-		nb.rotation = pose["rot"]
-		host.add_child(nb)
-	for s in (0 if st == 3 else NbTabSlide.TABS.size()):  # the open frame is the real game capture: it carries the game's own tabs
-		var tab := NbIndexTab.new(s)
-		tab.hot = st == 1 and s == slot
-		tab.position = NbTabSlide.tab_rect(s, FRAME, 0.0, tab.hot).position
-		host.add_child(tab)
-	if st == 0:
-		var dr: Rect2 = NbTabSlide.dock_rect(FRAME)
-		print("dock2: tab rect at ", FRAME, " = ", dr)
+		var k: float = FRAME.x / SRC_W
+		rest = Rect2(float(open_rect[0]) * k, float(open_rect[1]) * k, float(open_rect[2]) * k, float(open_rect[3]) * k)
+	var op: Image = opened.duplicate()
+	op.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0, 0, 0, SCRIM_A * clampf(t * 1.6, 0.0, 1.0))
+	scrim.size = FRAME
+	vp.add_child(scrim)
+	var dock := NbTabDock.new(FRAME, rest)
+	dock.set_slot(int(row["slot"]))
+	dock.spread = ImageTexture.create_from_image(op.get_region(Rect2i(Vector2i(rest.position), Vector2i(rest.size))))
+	vp.add_child(dock)
+	dock.set_pose(t)
+	await _frames(SETTLE)
 
 
 ## One sheet: 3 rows (screens) x 4 columns (states), a header band with the state names and a caption band per row.

@@ -27,6 +27,18 @@ const STEM_INSET := 14.0
 const BOOK_H_K := 0.78
 const BOOK_ASPECT := 0.72
 const BOOK_MARGIN := Vector2(40.0, 56.0)
+## DOCK3: the thin marbled edge of the parked notebook that shows above the tabs (px; the tabs sit this much lower), the band of marble
+## along the book's right edge, and the gap between the book's corner and the first tab.
+const EDGE_PEEK := 12.0
+## DOCK3: the dock lives below the HUD top bar (HudBar's band, the full width of every screen holds its MENU, heat, stat tags, theme chip,
+## loadout and daemon buttons): the book emerges from under the bar's lower edge, clipped there, and the tabs hang below it.
+const TOP_INSET := HudBar.BAND_HEIGHT
+const BOOK_PAD := 14.0
+## DOCK3: the phases of the open as [start, end] in t (they overlap, so the motion never stops between them): the book drops from the
+## corner, turns upright (the tabs turn with it), flips open (the cover swings over its spine).
+const DROP_SPAN := Vector2(0.0, 0.5)
+const TURN_SPAN := Vector2(0.25, 0.75)
+const FLIP_SPAN := Vector2(0.6, 1.0)
 ## The notebook's turn while parked, in degrees (clockwise): sideways, its body up and to the right of the corner, off screen.
 const PARK_ROT_DEG := 90.0
 ## The tab's look: key letter px, word px, the die-cut sticker's tilt and padding.
@@ -58,32 +70,48 @@ static func book_size(screen: Vector2) -> Vector2:
 	return Vector2(roundf(h * BOOK_ASPECT), roundf(h))
 
 
-## The book's rect when fully open (`t` = 1). The game passes its real opened rect to `book_pose` instead.
+## The open spread's rect when fully open (`t` = 1). The game passes its real opened rect instead.
 static func book_rest(screen: Vector2) -> Rect2:
 	var sz: Vector2 = book_size(screen)
 	return Rect2(Vector2(screen.x - sz.x - BOOK_MARGIN.x, (screen.y - sz.y) * 0.5), sz)
 
 
-## The fixed anchor: the top-right corner point the parked notebook's bottom-right corner sits on (above the middle of the tab pair).
+## The phase progress of `t` over `span` (eased in and out; 0 before the span, 1 after it).
+static func phase(t: float, span: Vector2) -> float:
+	return ease_io((t - span.x) / (span.y - span.x))
+
+
+## The fixed anchor: the point the parked notebook's bottom-right corner sits on: just left of the first tab, `EDGE_PEEK` below the top
+## edge, so the book's right edge runs along the top of the screen over the tabs and its marbled strip shows above them.
 static func anchor(screen: Vector2) -> Vector2:
 	var span: float = TAB_W * float(TABS.size()) - TAB_OVERLAP * float(TABS.size() - 1)
-	return Vector2(screen.x - RIGHT_MARGIN - span * 0.5, 0.0)
+	return Vector2(screen.x - RIGHT_MARGIN - span - BOOK_PAD, TOP_INSET + EDGE_PEEK)
 
 
-## The notebook's pose at drop progress `t` (0 = parked off screen at the corner, 1 = open and upright), for the book that ends in `rest`
-## (default `book_rest`). {"pivot": the book's bottom-right corner on screen, "rot": clockwise radians about it, "size": the book's size}.
-## The book is drawn at pivot - size, rotated by `rot` about the pivot. It falls (the corner drops) and turns upright (rot to 0).
+## The cover's flip angle at `t`, radians 0 (closed) to PI (open).
+static func flip_angle(t: float) -> float:
+	return PI * phase(t, FLIP_SPAN)
+
+
+## The notebook's pose at open progress `t` (0 = parked off screen at the corner, 1 = open and upright), for the closed book that ends
+## upright in `rest` (default: the right half of `book_rest`). {"pivot": the book's bottom-right corner on screen, "rot": clockwise radians
+## about it, "size": the book's size}. The book is drawn at pivot - size, rotated by `rot` about the pivot. It drops (the corner falls,
+## phase 1) and turns upright (rot to 0, phase 2) while the tabs, fixed in its frame, turn with it; the flip (phase 3) is `flip_angle`.
 static func book_pose(screen: Vector2, t: float, rest: Rect2 = Rect2()) -> Dictionary:
-	var r: Rect2 = rest if rest.size.x > 0.0 else book_rest(screen)
+	var r: Rect2 = rest if rest.size.x > 0.0 else closed_rest(book_rest(screen))
 	var a: Vector2 = anchor(screen)
-	var k: float = clampf(t, 0.0, 1.0)
-	var drop: float = ease_io(k)
-	var turn: float = ease_out(k)
+	var drop: float = phase(t, DROP_SPAN)
+	var turn: float = phase(t, TURN_SPAN)
 	return {
 		"pivot": Vector2(lerpf(a.x, r.end.x, turn), lerpf(a.y, r.end.y, drop)),
 		"rot": deg_to_rad(PARK_ROT_DEG) * (1.0 - turn),
 		"size": r.size,
 	}
+
+
+## The closed book's upright rect for an open spread `spread`: its right half (the spine is the spread's centre line).
+static func closed_rest(spread: Rect2) -> Rect2:
+	return Rect2(spread.position + Vector2(spread.size.x * 0.5, 0.0), Vector2(spread.size.x * 0.5, spread.size.y))
 
 
 ## The four corners of the book at `t` in screen px (top-left, top-right, bottom-right, bottom-left of the upright book, turned).
@@ -111,17 +139,23 @@ static func tab_rect(slot: int, screen: Vector2, _t: float = 0.0, hover: bool = 
 	var n: int = TABS.size()
 	var x: float = screen.x - RIGHT_MARGIN - TAB_W - float(n - 1 - slot) * (TAB_W - TAB_OVERLAP)
 	var hang: float = PEEK + (HOVER_PULL if hover else 0.0)
-	return Rect2(Vector2(x, hang - TAB_SIZE.y), TAB_SIZE)
+	return Rect2(Vector2(x, TOP_INSET + EDGE_PEEK + hang - TAB_SIZE.y), TAB_SIZE)
 
 
 ## The part of tab `slot` that shows on screen: what the dock takes of the top bar.
 static func visible_rect(slot: int, screen: Vector2, hover: bool = false) -> Rect2:
-	return tab_rect(slot, screen, 0.0, hover).intersection(Rect2(Vector2.ZERO, screen))
+	return tab_rect(slot, screen, 0.0, hover).intersection(Rect2(Vector2(0.0, TOP_INSET), screen - Vector2(0.0, TOP_INSET)))
 
 
 ## The rect both parked tabs take on screen together.
 static func dock_rect(screen: Vector2) -> Rect2:
 	return visible_rect(0, screen).merge(visible_rect(TABS.size() - 1, screen))
+
+
+## The marbled edge strip of the parked book on screen (above the tabs, along the bar's lower edge to the screen's right end).
+static func edge_rect(screen: Vector2) -> Rect2:
+	var x: float = anchor(screen).x
+	return Rect2(Vector2(x, TOP_INSET), Vector2(screen.x - x, EDGE_PEEK))
 
 
 ## v1 compatibility: the tab stays where it is parked while its book is open (the book drops from the corner instead).

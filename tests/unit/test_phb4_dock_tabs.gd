@@ -33,7 +33,7 @@ func test_tabs_park_at_the_top_right_by_peek() -> void:
 	assert_eq(b.tabs.size(), 2)
 	assert_false(b.edge_left)
 	for i in 2:
-		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.PEEK, 0.01)
+		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.TOP_INSET + NbTabSlide.PEEK + NbTabSlide.EDGE_PEEK, 0.01)
 		assert_almost_eq(b.tabs[i].position.x, NbTabSlide.tab_rect(i, b.size).position.x, 0.01)
 	assert_eq(b.reserve, 0.0)
 
@@ -65,7 +65,7 @@ func test_a_tab_press_opens_and_closes_its_book_and_the_tab_rides() -> void:
 		b.stage.skip()
 	assert_eq(b.open_id, &"")
 	b._layout()
-	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.PEEK, 0.01, "parked again")
+	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.TOP_INSET + NbTabSlide.PEEK + NbTabSlide.EDGE_PEEK, 0.01, "parked again")
 
 
 ## PHB4b: the HQ stage stops at the kit's reserve strip, so no HQ panel reaches the tabs' edge.
