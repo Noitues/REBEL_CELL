@@ -4769,3 +4769,10 @@ Logged by build on port-campaign-b at adfc271da ("2026-11-29 Designer review of 
   at a corner, 3 rubber-banded stack of spines, 4 bulldog clip. Sketches only; nothing built until the designer picks.
 - Also in that review, answer 1, verbatim: "A" = rooms shown smaller across a cross street (kept). This settles build's
   cross-street question for PZ2.
+
+## 2026-11-29 Designer picks the notebook dock: index tabs (art-pass A-227, relayed by build)
+- Relayed by the build coordinator (not the designer's own words): the designer picked option 1, INDEX TABS. Colored ROSTER / ARCHIVE
+  index tabs stick out of the screen edge; the comp book slides in from off screen when a tab is pressed. Options 2-4 dropped.
+  Keys: R = ROSTER, V = ARCHIVE (was A / Tab); tab letters R and V.
+- Applied: art/dock1 builds the tabs as a procedural kit (no BHudBooks edit; build wires it). Sheet: map, fight, HQ x parked /
+  hover / sliding in / open.
