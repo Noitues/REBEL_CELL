@@ -1,0 +1,72 @@
+class_name BTalentWheelConfigData
+extends Resource
+## PTT2a (designer 2026-11-29, "Yes, build it"): the talent sticker wheel's numbers. An operative's talents sit on a wheel: a core (the
+## SIGNATURE, the first pick) and rings of segments going outward; a level-up offers 3 signatures while the core is empty, else 3 sticker
+## sheets (1 MAJOR + 2 MINOR) for the next empty ring. The generated talents (content/b/talent, import_b's) stay untouched: their tier
+## and tag live in `pool` here (the PCW1 bench_talents pattern). Shipped values in `content/config/b_talent_wheel_config.tres`.
+## Read-only at runtime. Only a city-mode campaign (the game) plays the wheel; the prototype goldens keep the page's talent list.
+
+const CONFIG_PATH := "res://content/config/b_talent_wheel_config.tres"
+## Where the game-owned wheel talents live (new signatures, the enhancers, the chain seam's effect): not import_b's tree.
+const TALENT_DIR := "res://content/talent_wheel"
+
+static var _shipped: BTalentWheelConfigData = null
+
+## The wheel is on (city mode only).
+@export var wheel_on: bool = true
+## Signatures offered while the core is empty; sticker sheets offered for a ring.
+@export var offer_n: int = 3
+## MINOR stickers on one sheet (with its one MAJOR); a sheet fills one ring, so 1 + sheet_minors = segments of a ring.
+@export var sheet_minors: int = 2
+## Segments per ring, inner first (the art's wheel_geom COUNTS).
+@export var ring_counts: PackedInt32Array = PackedInt32Array([3, 3, 3])
+## Each ring's turn in compass degrees (wheel_geom OFFSETS): a half-step turn makes each segment straddle two inner ones.
+@export var ring_offsets: PackedFloat32Array = PackedFloat32Array([0.0, 60.0, 0.0])
+## The most talents one MINOR boosts (its effect counts once per boosted talent, up to this).
+@export var minor_max: int = 2
+## The most chain seams that add their effect on one operative.
+@export var chain_max: int = 3
+## The talent (proto id, in TALENT_DIR) whose ops one chain seam adds to the operative (the chain fires for it alone).
+@export var chain_talent: String = "W_CHAIN"
+## The enhancer tags a talent may carry.
+@export var tags: PackedStringArray = PackedStringArray()
+## The generated talents on the wheel: proto id -> {tier: BTalentData.TIERS, tag: one of `tags`}. A generated talent not listed is
+## never offered on the wheel.
+@export var pool: Dictionary = {}
+
+
+## The shipped config (loaded once).
+static func shipped() -> BTalentWheelConfigData:
+	if _shipped == null:
+		_shipped = load(CONFIG_PATH) as BTalentWheelConfigData
+	return _shipped
+
+
+## Segments in all rings.
+func segments() -> int:
+	var n: int = 0
+	for c in ring_counts:
+		n += c
+	return n
+
+
+## Problems with this config, empty when it is valid.
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if offer_n < 1:
+		errors.append("BTalentWheelConfigData: offer_n must be 1 or more")
+	if ring_counts.is_empty() or ring_counts.size() != ring_offsets.size():
+		errors.append("BTalentWheelConfigData: ring_counts and ring_offsets must be the same non-empty length")
+	for c in ring_counts:
+		if c != 1 + sheet_minors:
+			errors.append("BTalentWheelConfigData: a ring of %d segments does not fit a sheet of 1 + %d stickers" % [c, sheet_minors])
+	if minor_max < 0 or chain_max < 0:
+		errors.append("BTalentWheelConfigData: minor_max and chain_max must be 0 or more")
+	if chain_talent == "":
+		errors.append("BTalentWheelConfigData: chain_talent is empty")
+	for t in pool:
+		var e: Variant = pool[t]
+		if not e is Dictionary or not BTalentData.TIERS.has(String((e as Dictionary).get("tier", ""))) \
+				or not tags.has(String((e as Dictionary).get("tag", ""))):
+			errors.append("BTalentWheelConfigData: pool entry %s must be {tier: %s, tag: one of tags}" % [t, "/".join(BTalentData.TIERS)])
+	return errors

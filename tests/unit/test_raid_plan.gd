@@ -16,6 +16,10 @@ func before_all() -> void:
 	fix = BRaidState.normalize(JSON.parse_string(FileAccess.get_file_as_string(FIX)))
 
 
+func after_each() -> void:
+	TakeoverFightConfig.proto_replay = false
+
+
 static func _plain(s: BRaidState) -> Dictionary:
 	var d: Dictionary = BRaidState.normalize(s.to_page())
 	d.erase("lv")
@@ -91,6 +95,7 @@ func test_planning_moves_equal_the_page() -> void:
 
 ## Undo restores the state before the last planning move; a round clears the undo stack (a checkpoint).
 func test_undo_never_crosses_a_round() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTT2a: the golden moves were recorded under the prototype rules (as test_campaign_golden)
 	var r: Dictionary = preload("res://tests/unit/test_campaign_golden.gd").replay("01_seed2_won.json", [], 967)  # v45 seed-2: raid 1 round 2 (v44: 1016)
 	var gs: BCampaignSession = r["session"]
 	assert_eq(gs.c.screen, BCampaignState.SCREEN_RAID, "inside the first raid")
@@ -112,3 +117,4 @@ func test_undo_never_crosses_a_round() -> void:
 	var w: Dictionary = gs.move("undo")
 	assert_false(bool(w["ok"]), "undo never goes back past the round")
 	assert_eq(String(w["why"]), BCampaignRaid.WHY_UNDO)
+	TakeoverFightConfig.proto_replay = false

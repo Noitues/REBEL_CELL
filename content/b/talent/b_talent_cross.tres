@@ -14,5 +14,7 @@ ops = {
 "rule": "r_extra_trait"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_cross"
 proto_id = "CROSS"

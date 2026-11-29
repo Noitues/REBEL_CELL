@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BTalentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+display_name = "SANDBAGS"
+text = "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2)."
+class_id = ""
+ops = {
+"base": [
+{
+"field": "wall_hp",
+"mode": "add",
+"n": 1,
+"op": "r_aura",
+"radius": 1,
+"to": "walls"
+}
+]
+}
+tier = "MINOR"
+tag = "BLOCK"
+id = &"b_talent_w_sandbag"
+proto_id = "W_SANDBAG"

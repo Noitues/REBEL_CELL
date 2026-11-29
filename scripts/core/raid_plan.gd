@@ -330,11 +330,27 @@ static func why_talent(s: BRaidState, oid: int, i: int) -> Dictionary:
 
 ## Page `pickTalent(s, oid, i)`: the talent (and the extra-trait talent's trait) is learned; a later offer that now
 ## holds a talent the operative owns (and that does not stack) swaps it for the first free one.
-static func pick_talent(s: BRaidState, k: RaidContent, oid: int, i: int, norm: bool = true) -> Dictionary:
+## PTT2a: a wheel operative's pick places it (`place`: sticker j of a sheet on segment place[j] of its ring, "" = in order; a
+## signature goes on the core); no later offer can hold it (the wheel's offers never repeat a waiting talent).
+static func pick_talent(s: BRaidState, k: RaidContent, oid: int, i: int, norm: bool = true, place: String = "") -> Dictionary:
 	var why: Dictionary = why_talent(s, oid, i)
 	if not why.is_empty():
 		return why
 	var o: Dictionary = _o(s, oid)
+	if TalentWheel.on(o):
+		var e: Dictionary = o["offers"][0][i]
+		var wy: Dictionary = TalentWheel.why_pick(o, e, place)
+		if not wy.is_empty():
+			return _no(WHY_RULE, String(wy["text"]))
+		TalentWheel.pick(o, e, place)
+		if e.get("tr") != null and not (o["traits"] as Array).has(e["tr"]):
+			(o["traits"] as Array).append(e["tr"])
+		(o["offers"] as Array).remove_at(0)
+		if norm:
+			RaidPlacement.normalize(s, k)
+		return {"ok": true}
+	if place != "":
+		return _no(WHY_NO_SUCH, "%s has no talent wheel to place on." % String(o["cs"]))
 	apply_talent(o, o["offers"][0][i], k)
 	(o["offers"] as Array).remove_at(0)
 	var R: BRaidRulesData = k.raid_rules()
@@ -390,7 +406,7 @@ static func train(s: BRaidState, k: RaidContent, oid: int) -> Dictionary:
 	o["xp"] = int(o["xp"]) + s.lv.train_xp
 	while int(o["lv"]) < MAX_LV and int(o["xp"]) >= int(s.lv.get("xp%d" % (int(o["lv"]) + 1))):
 		o["lv"] = int(o["lv"]) + 1
-		(o["offers"] as Array).append(RaidRolls.roll_offer(s, k, o))
+		RaidRolls.level_up(s, k, o)
 	return {"ok": true}
 
 
@@ -601,7 +617,7 @@ static func set_clay(s: BRaidState, k: RaidContent, c: int) -> Dictionary:
 # ---------------------------------------------------------------- the move grammar (page doMove0, raid screen)
 
 ## One planning move by its page id: buy:I, reroll, sell:W, equip:W:O | pair:W@O, unequip:W | unpair:W, merge:K:ST,
-## place:O@CELL, bench:O, talent:O@I, rare, mbuy:I, mfit:M@W, mstrip:W, train:O, fort, dbuy:I, dplace:D@CELL, dpick:D,
+## place:O@CELL, bench:O, talent:O@I (PTT2a, a wheel sheet: talent:O@I@P, P = the segment of each sticker), rare, mbuy:I, mfit:M@W, mstrip:W, train:O, fort, dbuy:I, dplace:D@CELL, dpick:D,
 ## clay:CELL. A pending talent offer blocks every move but `talent`.
 static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Dictionary:
 	if s.d.get("result") != null:
@@ -648,7 +664,7 @@ static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Diction
 		"undock":
 			return RaidDock.undock(s, n1)
 		"talent":
-			return pick_talent(s, k, n1, n2)
+			return pick_talent(s, k, n1, n2, true, xy[2] if xy.size() > 2 else "")
 		"rare":
 			return buy_rare(s)
 		"mbuy":

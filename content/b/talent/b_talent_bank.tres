@@ -16,5 +16,7 @@ ops = {
 "rule": "r_interest_cap"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_bank"
 proto_id = "BANK"

@@ -16,5 +16,7 @@ ops = {
 "rule": "r_xp_team"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_trainer"
 proto_id = "TRAINER"

@@ -19,5 +19,7 @@ ops = {
 "to": "devices"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_overseer"
 proto_id = "OVERSEER"

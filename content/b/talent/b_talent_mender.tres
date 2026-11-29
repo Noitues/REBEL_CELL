@@ -17,5 +17,7 @@ ops = {
 "to": "walls"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_mender"
 proto_id = "MENDER"

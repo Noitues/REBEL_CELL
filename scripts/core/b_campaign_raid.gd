@@ -840,7 +840,35 @@ func op_record(o: BOperativeState) -> Dictionary:
 		r["sst"] = (o.sst as Array).duplicate()
 	if o.smod != null:
 		r["smod"] = (o.smod as Array).duplicate()
+	if g.wheel_on():
+		wheel_of(o)
+		r["wheel"] = o.wheel.duplicate(true)
 	return r
+
+
+## PTT2a: the talent wheel of `o`, given at first need (city mode): talents it already holds land as MAJORs, inner ring first
+## (TalentWheel.adopt, the old-save default).
+func wheel_of(o: BOperativeState) -> Dictionary:
+	if o.wheel.is_empty():
+		o.wheel = TalentWheel.adopt(Array(o.tal))
+	return o.wheel
+
+
+## PTT2a HQ move `tal:OPID@A@B`: the sticker on wheel segment A moves to segment B (a swap when B holds one); free between raids.
+func tal_move(b: String) -> Dictionary:
+	var C := _c()
+	var q: PackedStringArray = b.split("@")
+	if not g.wheel_on() or q.size() != 3 or not q[0].is_valid_int() or not q[1].is_valid_int() or not q[2].is_valid_int():
+		return g._no(WHY_TALENT, {"rule": "syntax"})
+	var o: BOperativeState = C.op(int(q[0]))
+	if o == null:
+		return g._no(BCampaignSession.WHY_NO_OP, {"op": int(q[0])})
+	var x: Dictionary = {"wheel": wheel_of(o), "offers": o.offers, "tal": Array(o.tal)}
+	var why: Dictionary = TalentWheel.why_move(x, int(q[1]), int(q[2]))
+	if not why.is_empty():
+		return g._no(WHY_TALENT, {"rule": String(why["why"])})
+	TalentWheel.move(x, int(q[1]), int(q[2]))
+	return g._ok()
 
 
 ## Page `raidCrew(C)`: the crew that fights (not the one away; with stations, the roster's fighters), each with its
@@ -1621,6 +1649,8 @@ func _settle_crew(s: BRaidState) -> Dictionary:
 		o.tal = PackedStringArray(x["tal"])
 		o.traits = PackedStringArray(x["traits"])
 		o.offers = (x.get("offers", []) as Array).duplicate(true)
+		if x.get("wheel") is Dictionary:
+			o.wheel = (x["wheel"] as Dictionary).duplicate(true)
 		o.home = x["spot"] if x.get("spot") != null else x.get("last")
 		var own: Array = []
 		for w in s.d["wpns"]:
@@ -1807,7 +1837,7 @@ func after_move(a: String, b: String) -> Dictionary:
 func after_talent(b: String) -> Dictionary:
 	var C := _c()
 	var xy: PackedStringArray = b.split("@")
-	if xy.size() != 2 or not xy[0].is_valid_int() or not xy[1].is_valid_int():
+	if (xy.size() != 2 and xy.size() != 3) or not xy[0].is_valid_int() or not xy[1].is_valid_int():
 		return g._no(WHY_TALENT, {"rule": "syntax"})
 	var o: BOperativeState = C.op(int(xy[0]))
 	if o == null:
@@ -1815,13 +1845,15 @@ func after_talent(b: String) -> Dictionary:
 	var s := BRaidState.new()
 	s.lv = g.RK.cfg
 	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
-	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false)
+	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false, xy[2] if xy.size() > 2 else "")
 	if not bool(r["ok"]):
 		return r
 	var x: Dictionary = s.d["ops"][0]
 	o.tal = PackedStringArray(x["tal"])
 	o.traits = PackedStringArray(x["traits"])
 	o.offers = x["offers"]
+	if x.get("wheel") is Dictionary:
+		o.wheel = x["wheel"]
 	return g._ok()
 
 

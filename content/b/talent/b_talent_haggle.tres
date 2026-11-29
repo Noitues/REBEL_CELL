@@ -14,5 +14,7 @@ ops = {
 "rule": "r_shop_discount"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_haggle"
 proto_id = "HAGGLE"

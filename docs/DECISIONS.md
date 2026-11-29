@@ -17854,3 +17854,48 @@ raid roles form an existing chain fire that chain for this operative (part A). B
 - 2026-11-29 designer: "Yes, build it" -> the PTT2 rules proposal above is approved; build brief docs/handoff/playtest/briefs/PTT2.md (PTT2a rules + content, then PTT2b view).
 - 2026-11-29 designer: "why are the tabs oversized? just size them to fit in the HUD area up there" -> parked tabs (and DOCK3 book edge) sized to fit inside the top HUD bar height in the 1280x720 logical frame; cause: kit sizes were written in 1920x1080 pixels (1.5x too big).
 - 2026-11-29 art/pz2l4 merged (4883d43f1): netrun review notes 1-8 done behind zr_pz2_on; designer to art-pass on room size: "Keep today's size. Stop changing decisions I made." (guard test on zr_pz2_focus_fit_min_m). Number tags off (zr_pz2_num_tags_on), old flying_car.glb only (max 2).
+
+## 2026-11-29 PTT2a: the talent sticker wheel, rules + content (round ptt2a, port-b/ptt2a)
+Brief docs/handoff/playtest/briefs/PTT2.md "PTT2a", items 1-6 (designer answers + approved proposal above). Rules in
+`scripts/core/talent_wheel.gd` (TalentWheel, pure), numbers in `content/config/b_talent_wheel_config.tres` (BTalentWheelConfigData),
+new talents in `content/talent_wheel/` (game-owned BTalentData, outside import_b's tree so check_import stays clean). City mode only
+(`BCampaignSession.wheel_on` = `paired()` and `wheel_on`): the prototype goldens keep the page's talent list and never get a wheel.
+- **Schema (minimal).** BTalentData + `tier` (SIGNATURE / MAJOR / MINOR, "" = not set) + `tag`. The generated talents stay untouched
+  (defaults; their tier / tag live in the config `pool`, the PCW1 bench_talents pattern). Schema smoke `_ptt2a_talent_wheel`.
+- **Offers.** A level-up (raid XP or paid training, same path `RaidRolls.level_up`) offers `offer_n` = 3 class-fitting SIGNATUREs while
+  the core is empty, else 3 sheets for the innermost empty ring (a waiting offer reserves its ring): a sheet = 1 MAJOR + `sheet_minors`
+  = 2 MINORs; MAJORs distinct (not held unless stacking, not waiting in another offer, the extra-trait talent below the trait cap, it
+  draws its trait as before), MINORs distinct within the offer and may repeat across rings. Draws on the raid stream, ids in id order.
+  Fresh operative: lv 2 core, lv 3 ring 0, lv 4 ring 1, lv 5 ring 2 (max level stays 5). A full wheel gets no offer (never an empty
+  one that would block).
+- **Geometry.** `ring_counts` 3/3/3, `ring_offsets` 0/60/0 degrees (the art's wheel_geom): each ring-1/2 segment overlaps 2 inner and 2
+  outer segments; the core overlaps ring 0; ring-mates border each other. Cells: core = -1, segments 0..8 ring after ring.
+- **Moves.** `talent:O@I` (raid and aftermath, unchanged: a signature onto the core; a sheet in order) and `talent:O@I@P` (P = the
+  segment of each sticker, MAJOR first, e.g. `201`). HQ: `tal:O@A@B` (segment A to B, a swap when B holds one) on the workshop screens,
+  only inside earned rings (up to the outermost ring holding a sticker), never while an offer waits; the core is fixed.
+- **Synergy** (`TalentWheel.synergies(wheel, content)`, the one function rules and view use): a MINOR boosts each MAJOR / SIGNATURE it
+  overlaps or borders with the same tag, up to `minor_max` = 2 (its ops apply once per boosted talent; a MINOR that boosts nothing does
+  nothing); two overlapping non-MINOR talents whose roles form a chain (each covers one group the other lacks; roles = role_tab "T",
+  else the tag when it is a chain role) give a chain seam, at most `chain_max` = 3 per operative; each seam adds the `chain_talent`
+  W_CHAIN's ops (+1 damage per hit) to that operative. `fx_ids` feeds op_calc and the aura ops; crew rules (rule_mod) and roles still
+  read the owned list, so ECON / XP / keep talents work exactly as before.
+- **Content.** 12 SIGNATUREs, 3 per class: SAPPER CQB, SHRAPNEL, WRECKING CREW (new: +1 dmg, +1 action tick 1); GUNNER RANGEFINDER,
+  VETHANDS, DEADSHOT (new: +2 far dmg, execute at 2 hp); HACKER STATIC, SWARMTAC, GHOST HAND (new: jam +1, +2 vs JAMMED); FIXER
+  OVERSEER, HAGGLE, FOREMAN (new: barricades within 2 +2 hp). 24 MAJORs: the rest of the pool (MENDER stays FIXER-only; BENCH talents
+  FAST LEARNER, BANKER, MENDER are MAJORs, PCW1 bench_talents unchanged). 8 MINORs (+1 each per boost): SHARP EDGE (DAMAGE, dmg),
+  HAIR TRIGGER (DAMAGE, tick-1 action), TRACER (SNIPE, far dmg), SHORT FUSE (BOMBARD, splash), ACID TIPS (SHRED, vs hurt), JAM SPIKE
+  (SLOW, jam dmg), SANDBAGS (BLOCK, barricade hp radius 1), RELAY (SUPPORT, reach). Tags: DAMAGE SNIPE BOMBARD SHRED SLOW BLOCK MEND
+  SUPPORT ECON KIT (pool tags in the config).
+- **Old saves / state.** Save format 7 (a format 6 save replays its level-ups under other rules: refused as older, the usual rule).
+  Default for an operative that holds talents but no wheel (state from a digest, a fixture): `TalentWheel.adopt`: its talents land as
+  MAJORs in order, inner ring first; the core stays empty until its next level-up, which offers the signatures (an operative already
+  at level 5 keeps an empty core). The wheel is given at first need (`op_record`, `tal_move`).
+- **Bots / goldens.** Bots and the jump pilot keep `talent:O@0` = the first offer placed in order (deterministic). Legacy goldens run
+  under proto_replay (no wheel): test_campaign_golden / test_street_golden digests unchanged, nothing re-pinned.
+- Tests: `tests/unit/test_ptt2a_talent_wheel.gd` (content counts, geometry, offer shapes + seeded repeat, placement, HQ moves, synergy,
+  raid applies it with preview = result and seeded replay, digest round-trip, adopt default, goldens untouched).
+- Defaults for the designer to confirm: (1) MINOR effect per boosted talent, max 2, nothing when unmatched; (2) chain seam = +1 damage
+  per hit for that operative (one generic effect, not the chain's own rule), max 3; (3) MINORs never boost or chain with MINORs;
+  (4) no ECON / MEND / KIT enhancer (the act vocabulary has no additive econ / mend field; ECON builds still chain); (5) HQ moves only
+  inside earned rings; (6) one new signature per class on top of the 9 class talents (one each, FIXER's MENDER moved to MAJOR as a
+  BENCH talent); (7) W_CHAIN shows in the ARCHIVE talent list (it is content).

@@ -33,6 +33,8 @@ static func pick(s: BRaidState, a: Array) -> Variant:
 ## talent not held unless it stacks; the extra-trait talent only below the trait cap; class talents of the class);
 ## the extra-trait talent also draws its trait.
 static func roll_offer(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
+	if TalentWheel.on(o):
+		return TalentWheel.roll(s, k, o)  # PTT2a: signatures for the core, else sticker sheets for the next ring
 	var R: BRaidRulesData = k.raid_rules()
 	var tal: Array = o.get("tal", [])
 	var traits: Array = o.get("traits", [])
@@ -63,6 +65,15 @@ static func roll_offer(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
 		out.append(e)
 		i += 1
 	return out
+
+
+## A level-up's offer joins `o.offers` (page: always). PTT2a: a wheel operative with a full wheel gets none (an empty offer would block
+## every move).
+static func level_up(s: BRaidState, k: RaidContent, o: Dictionary) -> void:
+	var off: Array = roll_offer(s, k, o)
+	if off.is_empty() and TalentWheel.on(o):
+		return
+	(o["offers"] as Array).append(off)
 
 
 ## The weapon pool of the shop (page wpool): the weapon order without rare weapons (a relic may add one) and bans.

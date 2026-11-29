@@ -2,12 +2,24 @@ class_name BTalentData
 extends BContentData
 ## A talent (talents.json): an operative level-up pick. Its numbers are in the text and in prototype
 ## functions until S1b; `class_id` "" = open to every class.
+## PTT2a (designer 2026-11-29, the talent sticker wheel): `tier` and `tag`. The generated talents (content/b/talent) keep both empty;
+## their wheel tier and tag come from BTalentWheelConfigData.pool. The game-owned wheel talents (content/talent_wheel) carry them.
+
+## Wheel tiers: SIGNATURE = the core (the first pick, it defines the build), MAJOR = the big sticker of a sheet, MINOR = an enhancer.
+const TIER_SIGNATURE := "SIGNATURE"
+const TIER_MAJOR := "MAJOR"
+const TIER_MINOR := "MINOR"
+const TIERS: Array[String] = [TIER_SIGNATURE, TIER_MAJOR, TIER_MINOR]
 
 @export var display_name: String = ""
 @export_multiline var text: String = ""
 @export var class_id: String = ""
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
+## PTT2a: the wheel tier (TIERS), "" = not set here (a generated talent: the wheel config's pool says).
+@export var tier: String = ""
+## PTT2a: the enhancer tag (a MINOR boosts the talents it touches that share it), "" = not set here.
+@export var tag: String = ""
 
 
 func kind_name() -> String:
@@ -18,5 +30,7 @@ func validate() -> PackedStringArray:
 	var errors := super.validate()
 	if display_name == "" or text == "":
 		errors.append("Talent %s: name or text missing." % id)
+	if tier != "" and not TIERS.has(tier):
+		errors.append("Talent %s: tier '%s' is not one of %s." % [id, tier, ", ".join(TIERS)])
 	errors.append_array(BOpData.check_row("Talent %s" % id, ops, ["base"]))
 	return errors

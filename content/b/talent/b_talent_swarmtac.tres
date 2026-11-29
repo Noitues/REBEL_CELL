@@ -25,5 +25,7 @@ ops = {
 "op": "r_act"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_swarmtac"
 proto_id = "SWARMTAC"

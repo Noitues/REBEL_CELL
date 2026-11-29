@@ -256,7 +256,7 @@ func op_calc(o: Dictionary, F: Array, T: Dictionary) -> Dictionary:
 	for t in live_traits(o):
 		trait_ops.append_array(_ops(k.traits.get(t)))
 	var tal_ops: Array = []
-	for t in o.get("tal", []):
+	for t in TalentWheel.fx_ids(o, k):  # PTT2a: a wheel's enhancer boosts and chain seams; the record's `tal` without a wheel
 		tal_ops.append_array(_ops(k.talents.get(String(t))))
 	rb += _sum_ops(trait_ops, "reach_bonus", o, null, true)
 	rb += _sum_ops(tal_ops, "reach_bonus", o, null, true)

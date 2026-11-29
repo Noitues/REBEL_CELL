@@ -14,5 +14,7 @@ ops = {
 "rule": "r_xp_mul"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_learn"
 proto_id = "LEARN"

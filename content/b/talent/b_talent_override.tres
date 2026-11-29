@@ -17,5 +17,7 @@ ops = {
 "op": "r_act"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_override"
 proto_id = "OVERRIDE"
