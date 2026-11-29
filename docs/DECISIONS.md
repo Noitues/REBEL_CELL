@@ -4853,3 +4853,19 @@ References: D:/rc_tmp/port_b/dock2_ref/avery_ultratabs.webp, notebook_tabs.jpg.
 Applied: brief DOCK2 (art/dock2 @ 560c5a8fa, base 3bc15d788): cyan R / magenta V tabs only, overlapping at a fixed top-right anchor;
 click drops the notebook from the corner and rotates it upright into the open book (reverse on close). Build removes the per-screen
 avoid / left-edge / HQ pull-in after READY (PHB5).
+
+## 2026-11-29 Designer: talent wheel shape (PTT1b)
+- Verbatim: "your renders of the wheel version are rough and difficult to say if the fit the ask.  Something like this reference.  We
+  have a Core (ultimate talent maybe?), we have concentric rings going outward, and each ring has multiple segments, where each is
+  positioned to overlap 2 inner ring segments.  Then that overlap created the synergies"
+- Reference (pasted image, described): glowing core; three concentric rings of separate rounded arc segments (inner 4, then 8, then 8)
+  in a brickwork offset, each segment straddling the gap between two inner segments.
+- Applied: art/ptt1 redoes option (b): core = ultimate talent slot; rings of segment-shaped talent stickers (wedge-sticker language,
+  icon only); a synergy shows on the shared arc border between an outer segment and an inner one it overlaps.
+
+## 2026-11-29 PZ2L4 result (art/pz2l4 @ 49b1ac494) and open picks for the designer
+- Done: numbered orange tags off (zr_pz2_num_tags_on); focus anchors the current room left (zr_pz2_focus_left 0.08); overview keeps
+  close LOD (zr_pz2_over_close); non-room scenery dims on reveal (lot face plane); signs 1.7x and a lamp every 18 m (existing kit
+  blade_sign / lamp); box car removed (no car); section cut only near underground rooms (zr_pz2_under_near_m 14 m).
+- Open, asked: street holograms (no street-level holo piece exists), ground variation (which existing material), the old flying car
+  (assets/city/vehicles/flying_car.glb) or none. Every seed scanned has underground rooms on all but the vault layer.
