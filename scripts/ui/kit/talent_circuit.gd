@@ -13,7 +13,7 @@ signal leaf_hovered(leaf: Dictionary, rect: Rect2)
 ## from the hub, the bend's step per pin, and the group's gap.
 const HUB := Vector2(104.0, 92.0)
 ## PCW1: the BENCH tag sticker on a leaf (font px, padding, ink border).
-const BENCH_PX := 11
+const BENCH_PX := 13
 const BENCH_PAD := Vector2(4.0, 2.0)
 const BENCH_BORDER := 1.5
 const PIN_GAP := 14.0

@@ -6,10 +6,12 @@ extends Control
 ## given (`show_doctrine`) and the platter's geometry; changes nothing.
 
 ## The sticker's centre, as a share of the platter radius; its size as a share of the platter side.
-const STICKER_R := 0.66
-const STICKER_SIZE := Vector2(0.15, 0.10)
+## Stickers on even wedges sit nearer the hub, odd ones nearer the rim, so two touching stickers never overlap.
+const STICKER_R := 0.6
+const STICKER_R_ODD := 0.84
+const STICKER_SIZE := Vector2(0.26, 0.13)
 const STRIP_SHARE := 0.32
-const FONT_SHARE := 0.026
+const FONT_SHARE := 0.04
 const COMBO_ARC_R := 1.04
 const COMBO_ARC_W := 0.018
 const COMBO_LABEL_R := 1.16
@@ -87,6 +89,11 @@ func _sorted_wedges() -> Array:
 	return ws
 
 
+## The radius share a sticker on wedge `w` sits at.
+static func _r_of(w: int) -> float:
+	return STICKER_R if w % 2 == 0 else STICKER_R_ODD
+
+
 func _point(deg: float, share: float, side: float) -> Vector2:
 	var a: float = deg_to_rad(deg)
 	return size * 0.5 + Vector2(sin(a), -cos(a)) * share * side * 0.5
@@ -112,14 +119,14 @@ func _draw() -> void:
 			var lp: Vector2 = _point(d0 + span, COMBO_LABEL_R, side)
 			_tab(font, fs + 4, lp, TextDb.t(d, "display_name"), Palette.NET_CYAN, Palette.TOON_INK, Vector2(side * 0.11, side * 0.05))
 	if hover_slot >= 0:
-		var hp: Vector2 = _point(platter.wedge_deg(hover_slot), STICKER_R, side)
+		var hp: Vector2 = _point(platter.wedge_deg(hover_slot), _r_of(hover_slot), side)
 		draw_arc(hp, side * 0.05, 0.0, TAU, 32, Palette.CELL_ACID, side * 0.006, true)
 	for w in _sorted_wedges():
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(doc[w]))
 		if d == null:
 			continue
 		var off: bool = dmg.has(int(w))
-		var c: Vector2 = _point(platter.wedge_deg(int(w)), STICKER_R, side)
+		var c: Vector2 = _point(platter.wedge_deg(int(w)), _r_of(int(w)), side)
 		var sz: Vector2 = STICKER_SIZE * side
 		var r := Rect2(c - sz * 0.5, sz)
 		var a: float = OFF_ALPHA if off else 1.0

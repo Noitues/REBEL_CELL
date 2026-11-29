@@ -38,7 +38,7 @@ const UNKNOWN_WORD_A := 0.85
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
 ## PCW1: the OUR CELL doctrine wheel's side (px, at most).
-const CELL_WHEEL_PX := 200.0
+const CELL_WHEEL_PX := 184.0
 const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
@@ -700,16 +700,18 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	rp.add_child(slot)
 	if not on:
 		return
-	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 2.0)
+	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 3.0)
 	var wheel := Control.new()
 	wheel.name = "CellWheel"
-	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 4.0)
+	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 22.0)
 	wheel.size = Vector2(side, side)
 	wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rp.add_child(wheel)
 	var pl := HqPlatter.new()
 	pl.name = "Platter"
 	pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pl.custom_minimum_size = Vector2.ZERO
+	wheel.clip_contents = false
 	wheel.add_child(pl)
 	pl.show_wedges(c.root_dmg, c.hq_max, -1)
 	var layer := RootDoctrineLayer.new()

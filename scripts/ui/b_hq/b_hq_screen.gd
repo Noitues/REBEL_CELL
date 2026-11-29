@@ -101,6 +101,10 @@ const REPAIR_ROW_H := 48.0
 ## PCW1: a doctrine pick button and its ink border.
 const DOC_PICK_SIZE := Vector2(132, 58)
 const DOC_PICK_BORDER := 3
+## PCW1: the pick panel's backing alpha, padding and its lift from the screen foot (over the workshop).
+const DOC_PICK_BG_A := 0.92
+const DOC_PICK_PAD := 12
+const DOC_PICK_LIFT := 180
 const REPAIR_RING := 34.0
 ## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
 ## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
@@ -451,6 +455,7 @@ func refresh() -> void:
 		var st := RubberStamp.new(tr("CLOSED  //  BETWEEN RAIDS"), Palette.CELL_PINK, UiTheme.DISPLAY, CLOSED_TILT)
 		st.name = "ClosedStamp"
 		cc.add_child(st)
+	_doctrine_pick(self)  # PCW1: the open milestone pick floats over the workshop (a decision waiting)
 	_build_toast()
 
 
@@ -1332,7 +1337,6 @@ func _build_root(col: VBoxContainer) -> void:
 	_mount_platter(c.hq_hp, c.hq_max)
 	# A-198: no CORRUPTED tapes (the pink glitch says it); A-200: the NEXT wedge in a bracket in the frames' language
 	_next_mark(disk)
-	_doctrine_pick(col)
 
 
 ## A-200 (B9a2): the NEXT wedge's highlight in the panel frames' language: a lime outline round the wedge (pad all
@@ -1597,14 +1601,28 @@ func _on_wedge(w: int) -> void:
 		refresh()
 
 
-## PCW1: the open milestone pick under the wheel: three doctrine stickers (click one, then a free wedge); refused moves never show.
+## PCW1: the open milestone pick, a framed panel over the workshop under the wheel: three doctrine stickers (click one, then a free
+## wedge on /root).
 func _doctrine_pick(col: Control) -> void:
 	var c: BCampaignState = gs.c
 	if gs.cell == null or c.doc_offer.is_empty():
 		return
+	var frame := PanelContainer.new()
+	frame.name = "DoctrinePickFrame"
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = Color(Palette.TOON_INK, DOC_PICK_BG_A)
+	fsb.border_color = Palette.CELL_ACID
+	fsb.set_border_width_all(DOC_PICK_BORDER)
+	fsb.set_content_margin_all(DOC_PICK_PAD)
+	frame.add_theme_stylebox_override(&"panel", fsb)
+	frame.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	frame.offset_bottom = -DOC_PICK_LIFT
+	col.add_child(frame)
 	var box := VBoxContainer.new()
 	box.name = "DoctrinePick"
-	col.add_child(box)
+	frame.add_child(box)
 	var head := Label.new()
 	head.text = tr("MILESTONE: PICK A DOCTRINE, THEN A WEDGE")
 	head.add_theme_font_override(&"font", Palette.display())
@@ -1627,7 +1645,7 @@ func _doctrine_pick(col: Control) -> void:
 		b.add_theme_color_override(&"font_color", Palette.TOON_INK)
 		b.add_theme_color_override(&"font_pressed_color", Palette.TOON_INK)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = RootDoctrineLayer.tag_color(d.tags[0]) if i != doc_sel else Palette.CELL_ACID
+		sb.bg_color = RootDoctrineLayer.tag_color(d.tags[0]) if i != doc_sel else Palette.CELL_PINK
 		sb.border_color = Palette.TOON_INK
 		sb.set_border_width_all(DOC_PICK_BORDER)
 		for st in [&"normal", &"hover", &"pressed", &"focus"]:
