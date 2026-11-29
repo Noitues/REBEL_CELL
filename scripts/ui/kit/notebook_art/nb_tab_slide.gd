@@ -12,7 +12,7 @@ const TABS: Array[Dictionary] = [
 ## A tab's size (w across the edge, h along it) and how far it sticks out parked / hovered (px; the rest is off screen).
 const TAB_SIZE := Vector2(76.0, 190.0)
 const PEEK := 46.0
-const HOVER_PULL := 22.0
+const HOVER_PULL := 34.0
 ## The gap between the two tabs, the tabs' top as a share of the screen height, and the book's margin to the screen's edges.
 const TAB_GAP := 14.0
 const TAB_TOP_K := 0.34

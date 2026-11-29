@@ -17,6 +17,11 @@ const STATES: Array[String] = ["parked", "hover", "sliding in", "open"]
 const SLIDE_T := 0.45
 const SCRIM_A := 0.55
 const SETTLE := 5
+const Driver := preload("res://tests/helpers/b_flow_driver.gd")
+const MAX_STEPS := 2000
+const START_WAIT_CAP := 1800
+const CITY_SETTLE := 90
+const MOTION_WAIT_CAP := 2400
 const CELL := Vector2i(640, 360)
 const LABEL_H := 44
 const HEAD_H := 40
@@ -25,7 +30,8 @@ const PAD := 10
 var out_dir: String = "user://dock1"
 var base_dir: String = ""
 var grab: bool = false
-var cap: Node = null
+var game: BGame = null
+var seed_n: int = 7
 
 
 func _ready() -> void:
@@ -34,22 +40,62 @@ func _ready() -> void:
 			out_dir = a.substr(6)
 		elif a.begins_with("--base="):
 			base_dir = a.substr(7)
+		elif a.begins_with("--seed="):
+			seed_n = int(a.substr(7))
 		elif a == "--grab":
 			grab = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	if grab:
-		cap = load("res://tools/b_capture/b_hud1_capture.tscn").instantiate()
-		add_child(cap)  # reads the same --out= / --seed= args
+		_grab.call_deferred()
 	else:
 		_run.call_deferred()
 
 
-func _process(_dt: float) -> void:
-	if cap == null:
-		return
-	var g: Object = cap.get("game")
-	if g != null and g.get("books") != null:
-		(g.get("books") as Control).visible = false  # the dock kit replaces the parked books
+## Step 1: the backdrops (the map, the HQ over it, a fight) with the old parked dock hidden.
+func _grab() -> void:
+	game = load("res://scenes/b/b_game.tscn").instantiate()
+	add_child(game)
+	await _frames(3)
+	game.new_campaign(seed_n)
+	for i in START_WAIT_CAP:
+		if game.gs != null:
+			break
+		await get_tree().process_frame
+	var have_map: bool = false
+	for n in MAX_STEPS:
+		var c: BCampaignState = game.gs.c
+		if c.screen == BCampaignState.SCREEN_MAP and not have_map:
+			have_map = true
+			await _backdrop("03_map")
+			game.open_hq()
+			await _backdrop("15_hq_disk_map")
+			game._close_overlay()
+		elif c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome == "":
+			await _backdrop("05_fight")
+			break
+		var m: String = Driver.next_move(game.gs)
+		if m == "" or not bool(game.apply_intent(m)["ok"]):
+			print("dock1: driver stopped at ", m)
+			break
+		await get_tree().process_frame
+	print("dock1: grab done")
+	get_tree().quit(0)
+
+
+func _backdrop(nm: String) -> void:
+	for i in MOTION_WAIT_CAP:
+		if not (game.jacking or game.fx.motion_running() or game.jack.motion_running()):
+			break
+		await get_tree().process_frame
+	for i in START_WAIT_CAP:
+		if game.view == null or not game.view.has_method("city_built") or bool(game.view.call("city_built")):
+			break
+		await get_tree().process_frame
+	if game.books != null:
+		game.books.visible = false  # the dock kit replaces the parked books
+	await _frames(CITY_SETTLE)
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + ".png"))
+	print("dock1: backdrop ", nm)
 
 
 func _frames(n: int) -> void:
@@ -151,9 +197,11 @@ func _sheet(frames: Array[Image]) -> Image:
 			if k >= frames.size():
 				continue
 			var im: Image = frames[k].duplicate()
+			im.convert(Image.FORMAT_RGBA8)
 			im.resize(CELL.x, CELL.y, Image.INTERPOLATE_LANCZOS)
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, CELL), Vector2i(PAD + c * (CELL.x + PAD), y + LABEL_H))
 	await _frames(4)
 	var cap_img: Image = lab_vp.get_texture().get_image()
+	cap_img.convert(Image.FORMAT_RGBA8)
 	sheet.blend_rect(cap_img, Rect2i(Vector2i.ZERO, cap_img.get_size()), Vector2i.ZERO)
 	return sheet
