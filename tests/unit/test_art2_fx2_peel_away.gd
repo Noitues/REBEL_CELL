@@ -2,8 +2,9 @@ extends GutTest
 ## FX3-A (ART-FX3) peel_away: the winner is the default; every event is configured and fits its budget and tier caps
 ## (length, hit-stop, shake, debris) at any speed and when squeezed, plans the same for the same seed, plays nothing
 ## headless, ends on a skip and draws through its life.
-## Family rules: the expiry smears one ghost; the torn fold edge is seeded; the streak holds the trajectory to the last frame;
-## nothing is left behind (the sticker at the end is gone).
+## Family rules: the expiry smears one ghost; nothing is left behind (the sticker at the end is gone).
+## FX5-2 (designer notes #30-#37): the peel starts at the top-right corner, the tag is die-cut like a sticker, the fold
+## is a clean crease (no torn edge, no streak), the undo is the discard backwards.
 
 const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
 const EVENTS: Array[StringName] = [&"default", &"discard", &"expiry", &"undo", &"toast_out", &"overlay_close", &"sell_tear_out", &"reward_skip"]
@@ -52,19 +53,32 @@ func test_expiry_has_one_ghost() -> void:
 	assert_true(float(FxPeelAway.plan(c, &"expiry")["end"]) <= 0.2 + EPS)
 
 
-func test_torn_edge_seeded_with_fibres() -> void:
-	var a: Array = FxPeelAway.torn_edge(Vector2(66, 30), Vector2(20, -5), Vector2(0.7, -0.7), 4)
-	var b: Array = FxPeelAway.torn_edge(Vector2(66, 30), Vector2(20, -5), Vector2(0.7, -0.7), 4)
-	assert_eq(a, b)
-	assert_ne(a, FxPeelAway.torn_edge(Vector2(66, 30), Vector2(20, -5), Vector2(0.7, -0.7), 5))
-	assert_eq((a[0] as PackedVector2Array).size(), FxPeelAway.TEETH + 1)
+func test_peel_starts_top_right_with_a_clean_crease() -> void:
+	for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2(-1, -1)]:
+		assert_eq(FxPeelAway.corner(Vector2(66, 30), dir), Vector2(33, -15), "top-right whichever way it goes")
+	assert_false((load("res://scripts/ui/kit/fx/families/fx_peel_away.gd") as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] in ["torn_edge", "streak"]), "no torn edge, no streak")
+	var sh: PackedVector2Array = FxPeelAway.shape_of(Vector2(66, 30), {})
+	assert_gt(sh.size(), 4, "the tag is die-cut, not a rectangle")
 
 
-func test_leaves_nothing_and_holds_the_trajectory() -> void:
+func test_undo_is_the_discard_backwards() -> void:
+	var dis: Dictionary = FxPeelAway.plan(_ctx(3), &"discard")
+	var und: Dictionary = FxPeelAway.plan(_ctx(3), &"undo")
+	assert_almost_eq(float(und["total"]), float(dis["total"]), EPS, "same length as the discard")
+	assert_true(bool(und["reverse"]))
+	assert_false(bool(dis["reverse"]))
+	var d: FxEffectData = und["fx"][0]["data"]
+	var start: Dictionary = FxPeelAway.flick_pose(d, und, FxPeelAway.clock(und, 0.0), _ctx(3))
+	var end: Dictionary = FxPeelAway.flick_pose(d, und, FxPeelAway.clock(und, float(und["total"])), _ctx(3))
+	assert_true(Vector2(start["pos"]).distance_to(Vector2(700, 200)) < 1.0, "it comes from where the discard sent it")
+	assert_true(Vector2(end["pos"]).distance_to(Vector2(400, 300)) < 1.0, "it lands on its spot")
+	assert_almost_eq(float(end["fold"]), 0.0, EPS, "its corner lays down last")
+
+
+func test_leaves_nothing() -> void:
 	var p: Dictionary = FxPeelAway.plan(_ctx(3), &"default")
 	var d: FxEffectData = p["fx"][0]["data"]
 	var end: Dictionary = FxPeelAway.flick_pose(d, p, float(p["total"]), _ctx(3))
 	assert_almost_eq(float(end["alpha"]), 0.0, EPS, "the sticker is gone")
 	assert_almost_eq(float(end["leave"]), 1.0, EPS)
 	assert_true(Vector2(end["pos"]).distance_to(Vector2(700, 200)) < 1.0, "it ends at its destination")
-	assert_gt(FxPeelAway.streak(Vector2(400, 300), Vector2(700, 200)).size(), 3, "the streak is drawn")

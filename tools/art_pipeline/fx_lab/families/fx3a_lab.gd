@@ -191,6 +191,12 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 			var gone: Control = v.find_child("DeletedTab", true, false) as Control
 			c["to"] = _local_rect(v, gone).get_center() if gone != null else Vector2(c["at"]) + Vector2(260, -40)
 			c["poly_color"] = Palette.NOTE_YELLOW
+			# FX5-2 (#31): the hand card's real sticker (its own die-cut) peels, not a paper rectangle
+			var cc: Dictionary = FxFightCtx.of_card(v, 0, -1)
+			if cc.has("paint"):
+				c["paint"] = cc["paint"]
+				c["at"] = cc["from"]
+				c["size"] = Vector2(k["CARD"]) * FxFightCtx.CARD_SHARE
 		if event == "expiry":
 			c["budget"] = EXPIRY_BUDGET
 	if event == "turn" or event == "saved":
