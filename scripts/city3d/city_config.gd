@@ -2719,6 +2719,15 @@ func tier_for(city_quality: int) -> int:
 ## bands, sills, piers ...) and every window pane into one mesh (n3d_window_merged: the panes' instance uniforms ride per
 ## vertex, so they no longer fill the shader instance buffer). false = one node per part (PZ2C).
 @export var zr_pz2_merge: bool = true
+## PZ2F (PZ2 plan S6; designer 2026-11-28 item 1: on park "the individual room walls between the camera and the interior of the
+## netrun room nodes dissolve away"): each room's wall plug (n3d_wall_plug) dissolves in bit cells `zr_pz2_wall_cell_m` (m)
+## wide with a burning edge `zr_pz2_wall_edge` (share); the rooms start one after another from the street's start to its
+## boss, each over `zr_pz2_wall_stagger` of the dissolve (1: all at once). The plug stands `zr_pz2_wall_lift_m` (m) in front
+## of the opening's face (no depth fight with the wall around it).
+@export var zr_pz2_wall_cell_m: float = 0.6
+@export var zr_pz2_wall_edge: float = 0.08
+@export var zr_pz2_wall_stagger: float = 0.45
+@export var zr_pz2_wall_lift_m: float = 0.03
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

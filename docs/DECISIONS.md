@@ -17615,3 +17615,29 @@ never see a doctrine, a milestone or a bench effect; their digests are unchanged
   "after a netrun" = a claimed netrun (the reward moment); (10) only listed combos combine (two same-tag stickers without a combo do
   nothing extra); (11) the BENCH talents are FAST LEARNER, BANKER, MENDER, with the concept's QUIET WORK effect on FAST LEARNER;
   (12) no skip for a milestone pick (it waits, never blocks other moves).
+## 2026-11-29 PZ2F: wall dissolve, pen and stickers on the netrun lot's 3D rooms (PZ2 plan S6-S7, flag on only)
+Round pz2f (branch port-b/pz2f from 12e5ab4ef). Brief docs/handoff/playtest/briefs/PZ2F.md. `zr_pz2_on` stays false; flag off unchanged
+(the cine's new `walls` is null there; PCN1 / PZ1 / PZ2A-E / street golden / jump starts green).
+- S6 walls: CityNetrunLot builds one wall plug per room of the built window (a QuadMesh over the opening: the facade hole above grade,
+  the section void on cut_z under grade, `plug_face`; zr_pz2_wall_lift_m in front), all on ONE material (n3d_wall_plug.gdshader:
+  instance `open`, `wall_col` = the room's building's wall swatch or the stratum fill, `glazed`; bit cells zr_pz2_wall_cell_m with a
+  NET_CYAN burning edge, the n3d_bits_dissolve rule in 3D). set_walls(k) staggers rooms by rank (layer / last layer: start to boss,
+  `wall_open`, each over zr_pz2_wall_stagger); the share survives window rebuilds. Built before the layers (instance slots first).
+- Cine on the lot: BStreetCine.walls (the lot). ARRIVE: hold (walls whole) -> dissolve (walls open) -> pen trace -> stickers; DEPART:
+  wipe + peel -> seal (walls close; no 2D rising walls) -> last beat nothing. One press / headless = end state (walls 1 / 0).
+  BStreetView: the walls start sealed when the lot is built during an animated dive, open at once otherwise (or when a press landed
+  the dive); depart() plays the lot's seal.
+- OVERNIGHT default, designer to confirm: the arrival plays on the parked OVERVIEW; the focus glide waits until it is done (was: the
+  focus glide started at landing, before the walls). The 2D BRoomFx bits off each room still fire with the 3D dissolve.
+- S7 pen: NetrunLotMarks.lay_of (pure given a projection) feeds a NetrunN3dMarks over the view: legs between open rooms by the
+  bridge's leg geometry and the street's state NOW (the slice's states were frozen at build), outlines = the rooms' hit rects, YOU /
+  pick stickers (pick_numbers). Rects come from each room's open face (facade line, or cut_z under grade: was z 0 for every room)
+  through the view's projection (_px_fn: unproject_position, CityIsoCamera.project headless); the pen stops at the outlines
+  (NetrunN3dMarks.clip_out, NB1W 2.1). Re-laid on every _place (each camera landing); hidden and hit tests off while the lot camera
+  glides (OVERNIGHT default). The B4 marks are off on the lot.
+- Tests: test_pz2f_walls_pen (new, fast), test_pcn1_jack (+2 lot-path beats). Capture tools/b_capture/pz2f_capture; sheet
+  D:/rc_tmp/port_b/pz2f/pz2f_sheet.png (seed 7: overview and focus, park -> walls 35 / 70 % -> pen -> stickers; live arrival,
+  settled, DEPART seal).
+- Open: the sealed plug reads as a darker panel with unlit panes next to the lit kit facade (look for art-pass); the overview's pick
+  stickers sit at the frame's right edge (NetrunN3dMarks placement on 64 px markers); the capture still prints ~260 "Too many
+  instances" errors (PZ2D open 2: the tool's window switches).

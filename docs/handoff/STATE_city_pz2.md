@@ -1,4 +1,4 @@
-# STATE city (PZ2A + PZ2B + PZ2C + PZ2D + PZ2E), branch port-b/pz2e (PZ2A-D on port-b/pz2a)
+# STATE city (PZ2A-PZ2F), branch port-b/pz2f (PZ2E on port-b/pz2e, PZ2A-D on port-b/pz2a)
 
 Briefs: docs/handoff/playtest/briefs/PZ2A.md, PZ2B.md, PZ2D.md, PZ2E.md (plan PZ2_PLAN.md); PZ2C = coordinator review of the PZ2B sheet.
 DECISIONS "PZ2A", "2026-11-28 Designer: the netrun is the final stretch ...", "PZ2B", "PZ2C", "2026-11-28 Designer answers on
@@ -20,5 +20,5 @@ the PZ2C sheet", "PZ2D", "2026-11-28 Designer: netrun spacing ...", "PZ2E". Temp
 1. Designer Q (DECISIONS PZ2E): focus steps across a cross street (5 %) frame rooms at 90-153 px: (a) accept, (b) focus the next
    layer alone across the gap, (c) deep slots on small lots.
 2. "Too many instances using shader instance variables" in the capture tool's window switches (PZ2D open 1).
-3. PCN1 cine still drives the camera under the lot; pen / wall dissolve on 3D rooms.
+3. DONE in PZ2F (DECISIONS "PZ2F"): wall plugs + dissolve, lot pen / stickers, cine on the lot. Next: S8 default on.
 4. Look match against today's plate: art-pass (art/pz2-look re-frames on top of PZ2E).

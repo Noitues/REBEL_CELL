@@ -54,6 +54,14 @@ var rooms_all: Array = []
 var built_cols: Vector2i = Vector2i(-9, -9)
 var built_mode: String = ""
 var _content: Node3D = null
+## PZ2F (S6): the walls' dissolve share now (0: every room's wall plug whole, 1: every one gone), each room's rank along the
+## street (id -> 0..1, the street's start to its boss; set_ranks), the plugs of the built window (id -> MeshInstance3D) and
+## their one shared material.
+var walls_k: float = 1.0
+var ranks: Dictionary = {}
+var plugs: Dictionary = {}
+var _plug_mat: ShaderMaterial = null
+const PLUG_SHADER := preload("res://shaders/netrun3d/n3d_wall_plug.gdshader")
 ## PZ2C: keeps the build timings in `build_log` (the capture and perf tools set it and print the lines).
 static var trace: bool = false
 var build_log: Array[String] = []
@@ -164,6 +172,7 @@ func set_window(cols: Vector2i, mode: String) -> void:
 	centre = frame.to_world(Vector3((win.x + win.y) * 0.5, 0.0, 0.0))
 	var n0: int = parts
 	parts = 0
+	_build_plugs(sl)  # PZ2F: before the layers (their instance uniforms take the buffer's slots first)
 	for ly: String in layers:
 		var t1: int = Time.get_ticks_usec()
 		var dio := NetrunDiorama.new()
@@ -355,6 +364,112 @@ static func _instance_uniforms(sh: Shader) -> Array[StringName]:
 	for m: RegExMatch in re.search_all(sh.code):
 		out.append(StringName(m.get_string(1)))
 	return out
+
+
+## PZ2F (S6): the opening wall plug `r` (a slice room, stage m) stands in front of, and its face's z: above grade the facade's
+## hole (the room's own rect, the facade line z 0), under grade the section's void (the room grown by the kit's wall and slab
+## thickness, as NetrunDiorama._build_under cuts it) on the section plane (cut_z). {"rect": Rect2 (x, y up), "z": float,
+## "up": bool}. Pure.
+static func plug_face(dims: Dictionary, r: Dictionary) -> Dictionary:
+	var up: bool = bool(r.get("up", false))
+	var rr := Rect2(float(r["x0"]), float(r["y0"]), float(r["x1"]) - float(r["x0"]), float(r["y1"]) - float(r["y0"]))
+	if up:
+		return {"rect": rr, "z": 0.0, "up": true}
+	var wt: float = float(dims.get("wall_m", 0.3))
+	var sl: float = float(dims.get("slab_m", 0.3))
+	return {"rect": Rect2(rr.position - Vector2(wt, sl), rr.size + Vector2(wt, sl) * 2.0), "z": float(dims.get("cut_z", 10.0)), "up": false}
+
+
+## PZ2F (S6): the open share of a room's wall at the walls' dissolve share `k`, the room's rank `rank` (0: the street's start,
+## 1: its boss) and each room's own share `window` of the dissolve (the stagger: a later rank starts later, the last one ends
+## at k 1). Pure.
+static func wall_open(k: float, rank: float, window: float) -> float:
+	if k >= 1.0 or k <= 0.0:
+		return clampf(k, 0.0, 1.0)  # the ends exact (the float share of the last rank lands a hair under 1)
+	var w: float = clampf(window, 0.01, 1.0)
+	return clampf((k - clampf(rank, 0.0, 1.0) * (1.0 - w)) / w, 0.0, 1.0)
+
+
+## PZ2F (S6): each room's rank along the street (id -> 0..1: the street's start to its boss), for the walls' stagger.
+func set_ranks(r: Dictionary) -> void:
+	ranks = r.duplicate()
+	set_walls(walls_k)
+
+
+## PZ2F (S6, PCN1 ARRIVE / DEPART on the lot): the walls between the camera and every room's interior dissolved to share
+## `k` (0: sealed, 1: open), staggered start to boss (wall_open by rank); a room with no rank goes by its x along the
+## window. The share stays over window rebuilds (the plugs of a new window take it).
+func set_walls(k: float) -> void:
+	walls_k = clampf(k, 0.0, 1.0)
+	var win_k: float = cfg.zr_pz2_wall_stagger if cfg != null else 1.0
+	for id: Variant in plugs:
+		var mi: MeshInstance3D = plugs[id]
+		if not is_instance_valid(mi):
+			continue
+		var o: float = wall_open(walls_k, float(ranks.get(id, mi.get_meta(&"x_rank", 0.0))), win_k)
+		mi.set_instance_shader_parameter(&"open", o)
+		mi.visible = o < 1.0
+		mi.set_meta(&"open", o)
+
+
+## PZ2F: the open share of room `id`'s wall now (-1: no plug in the built window).
+func wall_of(id: int) -> float:
+	var mi: Variant = plugs.get(id, null)
+	return float((mi as MeshInstance3D).get_meta(&"open", 0.0)) if mi != null and is_instance_valid(mi) else -1.0
+
+
+## PZ2F (S6): one wall plug per room of window slice `sl` (a quad over its opening, plug_face, zr_pz2_wall_lift_m in front),
+## all on the one shared n3d_wall_plug material, its wall the room's building's wall colour (above grade) or the section's
+## fill (under grade), seated at the walls' share now.
+func _build_plugs(sl: Dictionary) -> void:
+	plugs.clear()
+	if _plug_mat == null:
+		_plug_mat = ShaderMaterial.new()
+		_plug_mat.shader = PLUG_SHADER
+		_plug_mat.set_shader_parameter(&"cell_m", cfg.zr_pz2_wall_cell_m)
+		_plug_mat.set_shader_parameter(&"edge", cfg.zr_pz2_wall_edge)
+		_plug_mat.set_shader_parameter(&"edge_col", Palette.NET_CYAN)
+		_plug_mat.set_shader_parameter(&"grid_m", Vector2(float(def3d.dims.get("bay_m", 2.3)), float(def3d.dims.get("storey_m", 3.2))))
+		var g: Color = def3d.mat("glass").get("albedo", Color(0.05, 0.07, 0.12))
+		_plug_mat.set_shader_parameter(&"glass", g)
+	var root := Node3D.new()
+	root.name = "WallPlugs"
+	_content.add_child(root)
+	var bfam: Array = []
+	for b: Dictionary in sl.get("buildings", []):
+		bfam.append([float(b["x0"]), float(b["x1"]), String(b.get("family", "concrete"))])
+	var fill: Color = def3d.mat("stratum_fill").get("albedo", Color(0.2, 0.17, 0.2))
+	var rs: Array = sl.get("rooms", [])
+	var xs: Array = []
+	for r: Dictionary in rs:
+		xs.append(float(r["x0"]))
+	var lo: float = xs.min() if not xs.is_empty() else 0.0
+	var hi: float = xs.max() if not xs.is_empty() else 0.0
+	for r: Dictionary in rs:
+		var f: Dictionary = plug_face(def3d.dims, r)
+		var rr: Rect2 = f["rect"]
+		var col: Color = fill
+		if bool(f["up"]):
+			var cx: float = rr.get_center().x
+			for bf: Array in bfam:
+				if cx >= float(bf[0]) and cx <= float(bf[1]):
+					col = def3d.mat(String(bf[2])).get("albedo", col)
+					break
+		var q := QuadMesh.new()
+		q.size = rr.size
+		var mi := MeshInstance3D.new()
+		mi.name = "Plug_%d" % int(r["id"])
+		mi.mesh = q
+		mi.material_override = _plug_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3(rr.get_center().x, rr.get_center().y, float(f["z"]) + cfg.zr_pz2_wall_lift_m)
+		mi.layers = 1 << (KIT_LAYER_BIT - 1)
+		mi.set_instance_shader_parameter(&"wall_col", Vector3(col.r, col.g, col.b))
+		mi.set_instance_shader_parameter(&"glazed", 1.0 if bool(f["up"]) else 0.0)
+		mi.set_meta(&"x_rank", (float(r["x0"]) - lo) / maxf(hi - lo, 0.001))
+		root.add_child(mi)
+		plugs[int(r["id"])] = mi
+	set_walls(walls_k)
 
 
 ## PZ2C: the rooms of every column (stage m; the slice's rooms over the whole run window), for the framings.
