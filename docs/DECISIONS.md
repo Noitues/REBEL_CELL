@@ -4880,3 +4880,9 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Netrun, verbatim: "1A 2A 3A" = (1) street holograms reuse the existing sky billboard hologram (FarHolo) at street level; (2) ground
   varies by alternating existing ground / strata materials along the street; (3) the old flying car (assets/city/vehicles/flying_car.glb)
   hovers over the street. Applied: PZ2L5 on art/pz2l4.
+
+## 2026-11-29 Designer: HQ art pass, last fixes then ship (art-pass A-227)
+- Verbatim: "for the HQ build, thin out the synergy border on the wheel, and our UI panels are crossing eachother on the right, can you
+  fix that?  Once fixed, send it over to build"
+- Applied: HQ4 (art/hq1 @ 23267ccff brief): merge build 3bc15d788, thinner combo seam, right-hand panel stack without crossing frames;
+  then READY to build without another designer look (designer's go-ahead).
