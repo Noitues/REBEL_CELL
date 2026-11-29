@@ -206,7 +206,7 @@ func _k(fam: Script, name: String) -> Variant:
 # ---- FX3-B: the winners are the defaults, every event is configured, the listed fixes hold ----
 
 const EVENTS_B := {
-	"pen_draw_on": ["route", "threat_route", "ring", "outline", "x_mark", "strike", "chain_link", "reach_hatch", "legal_cells", "frame_select", "ink_over_pencil"],
+	"pen_draw_on": ["route", "threat_route", "ring", "outline", "x_mark", "strike", "chain_link", "reach_hatch", "legal_cells", "frame_select", "ink_over_pencil", "retaken"],
 	"code_bits": ["card_play", "gain_ram", "take_us", "reward_bits", "room_bits", "credits_flight"],
 	"number_pop": ["damage", "hp_dip", "credits_count", "charge_tick", "hud_tag", "heat_rail", "raid_hit", "counter"],
 	"press_in": ["send_it", "deploy", "verb", "chip", "continue", "menu_chip"],
@@ -288,32 +288,28 @@ func test_card_play_sticker_holds_on_the_target_and_bits_run_in_the_overlap() ->
 	assert_true(d.size_px >= 26.0, "bigger glyphs")
 
 
-func test_press_slap_is_visible_and_chips_are_flash_only() -> void:
+func test_fx5_send_it_peels_top_right_flies_to_the_core_and_presses_throw_nothing() -> void:
 	var ctx: Dictionary = _ctx(3)
 	ctx["at"] = Vector2(300, 300)
+	ctx["size"] = Vector2(90, 40)
+	ctx["core"] = Vector2(640, 280)
 	var p: Dictionary = FxFamPressIn.plan(&"send_it", ctx)
-	var t: float = float(p["a"]) + float(p["h"]) + float(p["i"]) * 0.5
-	var kinds: Dictionary = {}
-	var dark_rim: bool = false
-	for pr in FxFamPressIn.frame(p, t, ctx):
-		kinds[pr["k"]] = true
-		if pr["k"] == &"line" and Color(pr["c"]).is_equal_approx(Color(Palette.NIGHT_STREET, Color(pr["c"]).a)):
-			dark_rim = true
-	assert_true(dark_rim, "the white slap outline has a dark rim (shows on dark and on paper)")
-	assert_true(kinds.has(&"rect"), "paper shadow on the impact")
-	var late: Array = FxFamPressIn.frame(p, float(p["a"]) + float(p["h"]) + (float(p["i"]) + float(p["s"])) * 0.5, ctx)
-	var peel: bool = false
-	for pr in late:
-		if pr["k"] == &"poly":
-			peel = true
-	assert_true(peel, "a corner peels on the spring-back")
-	for event in [&"chip", &"continue", &"menu_chip"]:
-		var pc: Dictionary = FxFamPressIn.plan(event, ctx)
+	var wind: float = float(p["a"]) * (1.0 - float(p["strike"]))
+	var peel: Array = FxFamPressIn.frame(p, wind * 0.99, ctx)
+	assert_gt(peel.size(), 0, "the corner is peeled up before it lifts off")
+	var corner := Vector2(345, 280)
+	for pr in peel:
+		for q in pr["pts"]:
+			assert_true(Vector2(q).x >= 300.0 and Vector2(q).y <= 300.0, "FX5 #71: the peel is at the top-right corner")
+	var contact: Dictionary = FxFamPressIn.pose(p, float(p["a"]) + float(p["h"]) * 0.5, ctx)
+	assert_almost_eq(Vector2(contact["offset"]).distance_to(Vector2(340, -20)), 0.0, 0.5, "slapped on the core")
+	assert_eq(FxFamPressIn.frame(p, float(p["a"]) + float(p["h"]) + float(p["i"]) * 0.5, ctx).size(), 0,
+		"no outline, shadow, peel or ticks at the slap")
+	for event in FxFamPressIn.EVENTS:
+		var pc: Dictionary = FxFamPressIn.plan(event, _ctx(3))
 		for k in SAMPLES + 1:
-			for pr in FxFamPressIn.frame(pc, float(pc["end"]) * k / SAMPLES, ctx):
-				assert_true(pr["k"] == &"line", "%s is the flash only" % event)
-	var d: FxEffectData = FxFamPrims.data(p["fx"][0])
-	assert_true(d.size_px <= 6.0, "tape ticks are short")
+			assert_eq(FxFamPressIn.frame(pc, float(pc["end"]) * k / SAMPLES, _ctx(3)).size(), 0,
+				"FX5 #73: %s: speed and a stop, nothing thrown" % event)
 
 
 func test_pen_marks_have_grain_and_the_x_has_two_strokes() -> void:
@@ -342,3 +338,28 @@ func test_pen_marks_have_grain_and_the_x_has_two_strokes() -> void:
 	assert_lt(held_line.size(), ring_line.size(), "FX4: the overshoot tail is hidden once the mark holds (VERDICTS)")
 	var th: Dictionary = FxFamPenDrawOn.plan(&"threat_route", ctx)
 	assert_gt(FxFamPenDrawOn.strokes(th["fx"][0], ctx).size(), 1, "the threat route is dashed")
+
+
+func test_fx5_ring_is_an_oval_and_wheel_routes_run_radially() -> void:
+	var hub := Vector2(640, 280)
+	var wedge := PackedVector2Array()
+	for a in [-105.0, -75.0]:
+		wedge.append(hub + Vector2.from_angle(deg_to_rad(a)) * 80.0)
+	for a in [-75.0, -105.0]:
+		wedge.append(hub + Vector2.from_angle(deg_to_rad(a)) * 222.0)
+	var ctx: Dictionary = {"seed": 3, "poly": wedge, "center": hub, "at": hub + Vector2(0, -151)}
+	for ev in [&"ring", &"retaken"]:
+		var p: Dictionary = FxFamPenDrawOn.plan(ev, ctx)
+		var line: PackedVector2Array = FxFamPenDrawOn.strokes(p["fx"][0], ctx, true)[0]
+		var inside: int = 0
+		for k in 20:
+			var q: Vector2 = FxDrawKit.point_in(wedge, FxKit.h(9, k), FxKit.h(9, k, 1), FxKit.h(9, k, 2))
+			if Geometry2D.is_point_in_polygon(q, line):
+				inside += 1
+		assert_gt(inside, 14, "FX5 #48: %s holds most of the wedge" % ev)
+	assert_true(FxFamPenDrawOn.option(&"retaken").effects[0].color.is_equal_approx(Palette.GAIN), "FX5 #9: green pen")
+	var rctx: Dictionary = {"seed": 2, "center": hub, "at": hub + Vector2(0, -222), "r_in": 80.0}
+	var route: PackedVector2Array = FxFamPenDrawOn.route_line({"seed": 2}, rctx)
+	for q in route:
+		assert_almost_eq(q.x, hub.x, 0.01, "FX5 #46: the route runs along the spoke")
+	assert_almost_eq(route[0].distance_to(hub), 80.0, 0.01)

@@ -5,21 +5,26 @@ extends RefCounted
 ## One thick waxy pass per stroke that arrives fast and slows, tapers, grains (broken coverage, dry patches, a short
 ## drag-skip at the start of a stroke), crumbles at its edge and holds still once drawn (laid on twos, seeded, no boil).
 ## The geometry of an event is its effect's `anchor` (content/config/fx/families/pen_draw_on.tres):
-##   path     a route: ctx.path, else a bowed line ctx.from -> ctx.at; `count` > 0 breaks it into that many dashes;
+##   path     a route: ctx.path, else a bowed line ctx.from -> ctx.at (FX5 #46: on the wheel, ctx.center given, it
+##            runs radially: straight along the spoke through ctx.at, from ctx.r_in to ctx.r_out round the hub);
+##            `count` > 0 breaks it into that many dashes;
 ##            `cone_deg` > 0 flicks an arrowhead of that wing angle at its end
 ##   poly     a ring / outline / frame round ctx.poly pushed out (else a circle round ctx.at); `cone_deg` overshoots
 ##            the start while it draws on (FX4: the tail is hidden in the held mark, VERDICTS)
+##   oval     FX5 (#48, #9): an oval round ctx.poly that holds most of it (its long axis along the wedge's spoke from
+##            ctx.center, else its box's), `cone_deg` overshoot as `poly`; RETAKEN is this oval in green
 ##   x        an X on ctx.at (radius ctx.r, else 2.6 x size): two strokes (FX2-B's X, in wax)
 ##   strike   one straight stroke ctx.from -> ctx.at
 ##   hatch    `count` parallel diagonal strokes filling a circle of radius ctx.r round ctx.at
 ##   cells    ctx.polys (an Array of polygons) outlined one after another (else ctx.poly)
 ## Events: route, threat_route, ring, outline, x_mark, strike, chain_link, reach_hatch, legal_cells, frame_select,
-## ink_over_pencil. ctx.ink overrides the ink (the owner's colour). See each event's row in the config.
+## ink_over_pencil, retaken (FX5 #9: the green grease-pen oval round a wedge we took back). ctx.ink overrides the
+## ink (the owner's colour). See each event's row in the config.
 
 const PATH := "res://content/config/fx/families/pen_draw_on.tres"
 const FAMILY := "pen_draw_on"
 const EVENTS: Array[StringName] = [&"route", &"threat_route", &"ring", &"outline", &"x_mark", &"strike", &"chain_link",
-	&"reach_hatch", &"legal_cells", &"frame_select", &"ink_over_pencil"]
+	&"reach_hatch", &"legal_cells", &"frame_select", &"ink_over_pencil", &"retaken"]
 const VARIANTS: Array[StringName] = [&"A"]
 ## Shape constants (geometry): a route's bow (share of its length), a ring's offset off its poly (px), the share of a
 ## route a wax arrowhead takes, an X's arm (x size), a hatch's reach (x its circle) and fallback radius (x size), a
@@ -35,6 +40,10 @@ const DRY_SHARE := 0.22
 const DRY_ALPHA := 0.55
 ## A broken-coverage gap: a point where the wax missed the paper (share of points).
 const GAP_SHARE := 0.07
+## FX5 oval: its radii over the piece's half extents (along / across its axis) and its points.
+const OVAL_ALONG := 0.62
+const OVAL_ACROSS := 0.66
+const OVAL_POINTS := 40
 
 static var _data: FxFamilyData = null
 
@@ -97,6 +106,16 @@ static func route_line(f: Dictionary, ctx: Dictionary) -> PackedVector2Array:
 		return ctx["path"]
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var from: Vector2 = ctx.get("from", at)
+	if ctx.has("center"):
+		# FX5 (#46): on the wheel a route runs radially, hub side to rim, along the spoke through `at`
+		var hub: Vector2 = ctx["center"]
+		var dir: Vector2 = (at - hub).normalized() if at.distance_to(hub) > 0.5 else Vector2.UP
+		var r0: float = float(ctx.get("r_in", from.distance_to(hub)))
+		var r1: float = float(ctx.get("r_out", at.distance_to(hub)))
+		var spoke := PackedVector2Array()
+		for i in 17:
+			spoke.append(hub + dir * lerpf(r0, r1, float(i) / 16.0))
+		return spoke
 	var side: float = 1.0 if FxKit.h(seed, 2) > 0.5 else -1.0
 	var mid: Vector2 = (from + at) * 0.5 + (at - from).orthogonal() * ROUTE_BOW * side
 	var out := PackedVector2Array()
@@ -127,6 +146,33 @@ static func ring_line(f: Dictionary, poly: PackedVector2Array, at: Vector2, r: f
 	return path
 
 
+## FX5 (#48): an oval round `poly` holding most of it: centred on its centroid, its long axis along the spoke from
+## `hub` (when given; else the box's x), radii OVAL_ALONG / OVAL_ACROSS of the piece's extents along / across it;
+## started at a seeded angle; overshot by `over_deg` while it draws on.
+static func oval_line(f: Dictionary, poly: PackedVector2Array, hub: Vector2, over_deg: float, wob: float) -> PackedVector2Array:
+	var seed: int = int(f["seed"])
+	var c: Vector2 = FxFamPrims.centre(poly)
+	var ax: Vector2 = (c - hub).normalized() if hub.is_finite() and c.distance_to(hub) > 0.5 else Vector2.RIGHT
+	var side: Vector2 = ax.orthogonal()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q in poly:
+		var v := Vector2((q - c).dot(ax), (q - c).dot(side))
+		lo = lo.min(v)
+		hi = hi.max(v)
+	var ra: float = (hi.x - lo.x) * OVAL_ALONG
+	var rc: float = (hi.y - lo.y) * OVAL_ACROSS
+	var mid: Vector2 = c + ax * (hi.x + lo.x) * 0.5 + side * (hi.y + lo.y) * 0.5
+	var a0: float = FxKit.h(seed, 1) * TAU
+	var n: int = OVAL_POINTS + int(OVAL_POINTS * over_deg / 360.0)
+	var line := PackedVector2Array()
+	for i in n + 1:
+		var a: float = a0 + TAU * float(i) / OVAL_POINTS
+		var grow: float = 1.0 + maxf(0.0, float(i - OVAL_POINTS)) * 0.012
+		line.append(mid + (ax * cos(a) * ra + side * sin(a) * rc) * grow)
+	return FxFamPrims.wobble(line, seed, wob)
+
+
 ## The strokes of effect `f` (each wobbled; drawn one after another).
 ## `held`: the mark is whole and holds still (a ring's overshoot tail is hidden).
 static func strokes(f: Dictionary, ctx: Dictionary, held: bool = false) -> Array[PackedVector2Array]:
@@ -135,6 +181,12 @@ static func strokes(f: Dictionary, ctx: Dictionary, held: bool = false) -> Array
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
 	var out: Array[PackedVector2Array] = []
 	match d.anchor:
+		&"oval":
+			var op: PackedVector2Array = ctx.get("poly", PackedVector2Array())
+			if op.size() < 3:
+				out.append(ring_line(f, op, at, d.spread_px * 6.0, 0.0 if held else d.cone_deg, d.spread_px))
+			else:
+				out.append(oval_line(f, op, ctx.get("center", Vector2.INF), 0.0 if held else d.cone_deg, d.spread_px))
 		&"poly":
 			out.append(ring_line(f, ctx.get("poly", PackedVector2Array()), at, d.spread_px * 6.0, 0.0 if held else d.cone_deg, d.spread_px))
 		&"x":

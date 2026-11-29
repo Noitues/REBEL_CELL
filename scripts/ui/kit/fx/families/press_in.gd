@@ -8,7 +8,13 @@ extends RefCounted
 ## the impact; a corner peels up as it springs back; short tape-snap ticks fly off its edges. A chip (Whisper) is the
 ## flash only. Events (content/config/fx/families/press_in.tres): `send_it` (Punch: hit-stop, shake), `deploy`,
 ## `verb` (title / menu verbs), `chip`, `continue`, `menu_chip` (Whisper: no shake, no debris).
-## ctx: press (the Control), at (its centre, host px), size (its size), ink (overrides the ink: the owner).
+## FX5 round 1 (#71-#76): no paper reaction to a press: no outline flash, shadow, corner peel or ticks; the control
+## lifts a hair, slams flat with speed and stops hard (no spring past rest). SEND IT (#71, ctx.core = the wheel core):
+## the sticker's top-right corner peels up, it lifts off its spot, flies to the core and slaps flat there with a hard
+## stop; `send_it` (the helper) then hides it and dissolves it into code bits on the core (FxFamCodeBits `gain_ram`,
+## FX5-2's family, through its public play) and calls back when the bits are done, so the SEND IT sequence runs after.
+## ctx: press (the Control), at (its centre, host px), size (its size), core (SEND IT: the wheel core), ink (overrides
+## the ink: the owner; the bits' colour).
 ## Effect fields: `count` ticks, `size_px` a tick's length, `spread_px` how far they fly and the press's travel,
 ## `cone_deg` the peel (px at the corner; 0: no peel and no shadow).
 
@@ -16,14 +22,13 @@ const PATH := "res://content/config/fx/families/press_in.tres"
 const FAMILY := "press_in"
 const EVENTS: Array[StringName] = [&"send_it", &"deploy", &"verb", &"chip", &"continue", &"menu_chip"]
 const VARIANTS: Array[StringName] = [&"A"]
-## Shape constants (shares): the slap's lift scale and its contact squash (x, y); the outline's widths (px: dark rim,
-## white line), the paper shadow's share of the peel size and its alpha.
+## Shape constants (shares): the slap's lift scale and its contact squash (x, y).
 const LIFT_SCALE := 1.04
 const SLAP_SQUASH := Vector2(1.06, 0.88)
-const RIM_PX := 6.0
-const LINE_PX := 3.0
-const SHADOW_SHARE := 0.45
-const SHADOW_ALPHA := 0.4
+## SEND IT's peel: the share of the peel's part of the wind-up the corner takes to come fully up; the flap's fold line
+## width (px).
+const PEEL_UP := 1.0
+const FOLD_PX := 2.0
 
 static var _data: FxFamilyData = null
 
@@ -78,6 +83,8 @@ static func pose(p: Dictionary, t: float, _ctx: Dictionary) -> Dictionary:
 			continue
 		var lift_y: float = -d.spread_px * 0.25
 		var hit := {"offset": Vector2(0.0, d.spread_px * 0.15), "scale": SLAP_SQUASH}
+		if _ctx.has("core"):
+			return _fly_pose(p, b, a, su, Vector2(_ctx["core"]) - Vector2(_ctx.get("at", _ctx["core"])))
 		if b < a:
 			var ua: float = b / maxf(a, 0.0001)
 			var wind: float = 1.0 - float(p["strike"])
@@ -87,84 +94,93 @@ static func pose(p: Dictionary, t: float, _ctx: Dictionary) -> Dictionary:
 			var ku: float = FxFamPrims.in_cubic((ua - wind) / maxf(1.0 - wind, 0.0001))
 			return {"offset": Vector2(0.0, lerpf(lift_y, hit["offset"].y, ku)),
 				"scale": (Vector2.ONE * LIFT_SCALE).lerp(hit["scale"], ku)}
-		var e: float = FxFamPrims.back_out(su, 2.4)
+		var e: float = FxFamPrims.out_expo(su)  # FX5: a hard stop, no spring past rest
 		return {"offset": (hit["offset"] as Vector2).lerp(Vector2.ZERO, e), "scale": (hit["scale"] as Vector2).lerp(Vector2.ONE, e)}
 	return rest
 
 
-## The primitives of plan `p` at real time `t` (what the press throws; the control itself moves by `pose`).
+## SEND IT's pose: still while its corner peels (the first 1 - strike of the wind-up), then lifted and flown to the
+## core (`to_off` from its rest), accelerating into a hard stop; squashed flat through the hit-stop; back to its size
+## at the core with no spring.
+static func _fly_pose(p: Dictionary, b: float, a: float, su: float, to_off: Vector2) -> Dictionary:
+	if b < a:
+		var ua: float = b / maxf(a, 0.0001)
+		var wind: float = 1.0 - float(p["strike"])
+		if ua < wind:
+			return {"offset": Vector2.ZERO, "scale": Vector2.ONE * lerpf(1.0, LIFT_SCALE, ua / maxf(wind, 0.0001))}
+		var ku: float = FxFamPrims.in_cubic((ua - wind) / maxf(1.0 - wind, 0.0001))
+		return {"offset": to_off * ku, "scale": Vector2.ONE * LIFT_SCALE}
+	return {"offset": to_off, "scale": SLAP_SQUASH.lerp(Vector2.ONE, FxFamPrims.out_expo(su))}
+
+
+## The primitives of plan `p` at real time `t`: SEND IT's peeled corner (ctx.core); nothing for any other press (FX5:
+## speed and a hard stop are enough).
 static func frame(p: Dictionary, t: float, ctx: Dictionary) -> Array:
 	var out: Array[Dictionary] = []
+	if not ctx.has("core"):
+		return out
 	for f in p.get("fx", []):
 		if StringName(f["kind"]) == &"press_slap":
-			_slap(out, p, f, t, ctx)
+			_peel(out, p, f, t, ctx)
 	return out
 
 
-static func _ink(d: FxEffectData, ctx: Dictionary) -> Color:
-	return ctx.get("ink", d.color)
-
-
-static func _after(p: Dictionary, t: float) -> float:
+## How far SEND IT's top-right corner is folded back (0..1) at real time `t`: up through the wind-up's peel, held up
+## through the flight, flat at the contact.
+static func peel_u(p: Dictionary, t: float) -> float:
 	var a: float = float(p["a"])
-	return clampf((t - a) / maxf(float(p["end"]) - a, 0.0001), 0.0, 1.0) if t >= a else -1.0
+	if t >= a or a <= 0.0:
+		return 0.0
+	var wind: float = 1.0 - float(p["strike"])
+	return FxFamPrims.out_expo(clampf(t / maxf(a * wind * PEEL_UP, 0.0001), 0.0, 1.0))
 
 
-## The slap's outline (a dark rim, the second ink on top) flashes at the contact and fades fast; the paper shadow
-## along the right and bottom edges on the impact; a corner peels up (a folded triangle) on the spring-back; `count`
-## short tape-snap ticks fly off the edges (the ink), out `spread_px`.
-static func _slap(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
+## SEND IT's peel: the top-right corner folds back along a diagonal: the corner's place shows the board (a dark
+## triangle), the flap lies folded over the sticker (its paper back, a fold line); it moves with the sticker's pose.
+static func _peel(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
 	var d: FxEffectData = FxFamPrims.data(f)
-	var fu: float = _after(p, t)
-	if fu < 0.0:
+	var pu: float = peel_u(p, t)
+	if pu <= 0.0 or d.cone_deg <= 0.0:
 		return
-	var seed: int = int(f["seed"])
-	var at: Vector2 = ctx.get("at", Vector2.ZERO)
-	var size: Vector2 = ctx.get("size", Vector2(d.size_px * 4.0, d.size_px * 2.0))
-	var c: Color = _ink(d, ctx)
-	var flash: float = 1.0 - clampf(fu * 3.0, 0.0, 1.0)
-	var box_size: Vector2 = size * SLAP_SQUASH
-	if flash > 0.0:
-		var box := FxFamPrims.closed(FxFamPrims.quad(at, box_size + Vector2(6.0, 6.0) * (1.0 + fu * 4.0), 0.0))
-		out.append(FxFamPrims.line(box, FxFamPrims.fade(Palette.NIGHT_STREET, flash * 0.85), RIM_PX))
-		out.append(FxFamPrims.line(box, FxFamPrims.fade(d.color_2, flash), LINE_PX))
-	var peel: float = d.cone_deg
-	if peel > 0.0:
-		var rest: float = float(p["i"]) + float(p["s"])
-		var su: float = clampf((t - float(p["a"]) - float(p["h"])) / maxf(rest, 0.0001), 0.0, 1.0)
-		var sh: float = (1.0 - su) * SHADOW_ALPHA
-		var sw: float = peel * SHADOW_SHARE
-		if sh > 0.0:
-			out.append(FxFamPrims.rect(Rect2(at + Vector2(box_size.x * 0.5, -box_size.y * 0.5 + sw), Vector2(sw, box_size.y)), Color(Palette.PENCIL_SHADOW, sh)))
-			out.append(FxFamPrims.rect(Rect2(at + Vector2(-box_size.x * 0.5 + sw, box_size.y * 0.5), Vector2(box_size.x, sw)), Color(Palette.PENCIL_SHADOW, sh)))
-		var lift: float = sin(PI * su)
-		if lift > 0.02:
-			var corner: Vector2 = at + box_size * 0.5
-			var pk: float = peel * lift
-			var tri := PackedVector2Array([corner, corner + Vector2(-pk, 0.0), corner + Vector2(0.0, -pk)])
-			out.append(FxFamPrims.poly(tri, Palette.PAPER))
-			out.append(FxFamPrims.line(PackedVector2Array([corner + Vector2(-pk, 0.0), corner + Vector2(0.0, -pk)]), Palette.NIGHT_STREET, 2.0))
-	for k in int(f["count"]):
-		var side: int = k % 4
-		var s: float = FxKit.h(seed, k, 1) - 0.5
-		var o: Vector2
-		var n: Vector2
-		match side:
-			0:
-				o = Vector2(s * size.x, -size.y * 0.5)
-				n = Vector2.UP
-			1:
-				o = Vector2(s * size.x, size.y * 0.5)
-				n = Vector2.DOWN
-			2:
-				o = Vector2(-size.x * 0.5, s * size.y)
-				n = Vector2.LEFT
-			_:
-				o = Vector2(size.x * 0.5, s * size.y)
-				n = Vector2.RIGHT
-		n = n.rotated((FxKit.h(seed, k, 2) - 0.5) * 0.9)
-		var go: float = d.spread_px * FxFamPrims.out_expo(fu) * (0.5 + FxKit.h(seed, k, 3))
-		var p0: Vector2 = at + o + n * go
-		var len: float = d.size_px * (1.0 - fu)
-		if len > 0.5:
-			out.append(FxFamPrims.line(PackedVector2Array([p0, p0 + n * len]), FxFamPrims.fade(c, 1.0 - fu), 2.5, true))
+	var ps: Dictionary = pose(p, t, ctx)
+	var size: Vector2 = ctx.get("size", Vector2(d.size_px * 4.0, d.size_px * 2.0)) * Vector2(ps["scale"])
+	var at: Vector2 = Vector2(ctx.get("at", Vector2.ZERO)) + Vector2(ps["offset"])
+	var corner: Vector2 = at + Vector2(size.x * 0.5, -size.y * 0.5)
+	var pk: float = minf(d.cone_deg * pu, size.y * 0.9)
+	var ea: Vector2 = corner + Vector2(-pk, 0.0)
+	var eb: Vector2 = corner + Vector2(0.0, pk)
+	out.append(FxFamPrims.poly(PackedVector2Array([corner, ea, eb]), Palette.NIGHT_STREET))
+	out.append(FxFamPrims.poly(PackedVector2Array([ea, eb, corner + Vector2(-pk, pk)]), Palette.PAPER))
+	out.append(FxFamPrims.line(PackedVector2Array([ea, eb]), Palette.NIGHT_STREET, FOLD_PX))
+
+
+## FX5 (#71): SEND IT: the peel, flight and slap on the core (event `send_it`, ctx.core = the core), then the sticker
+## (ctx.press) hidden while it dissolves into code bits on the core (FxFamCodeBits `gain_ram`: at = to = the core, the
+## sticker's size and ink), then `done`. Motion off (no player): `done` at once. Returns the press player (or null).
+static func send_it(ctx: Dictionary, host: Control, done: Callable) -> FxPlayer:
+	var fp: FxPlayer = play(&"send_it", ctx, host)
+	if fp == null:
+		done.call()
+		return null
+	var press: Control = ctx.get("press") as Control
+	fp.finished.connect(func() -> void:
+		var keep: Color = press.modulate if press != null and is_instance_valid(press) else Color.WHITE
+		if press != null and is_instance_valid(press):
+			press.modulate = Color(keep, 0.0)
+		var core: Vector2 = ctx.get("core", ctx.get("at", Vector2.ZERO))
+		var bits_ctx: Dictionary = {"seed": int(ctx.get("seed", 0)), "at": core, "to": core,
+			"size": ctx.get("size", Vector2.ZERO), "shake": ctx.get("shake")}
+		if ctx.has("ink"):
+			bits_ctx["ink"] = ctx["ink"]
+		var end := func() -> void:
+			if press != null and is_instance_valid(press):
+				press.modulate = keep
+			done.call()
+		var bits: FxPlayer = FxFamCodeBits.play(&"gain_ram", bits_ctx, host) if is_instance_valid(host) else null
+		if bits == null:
+			end.call()
+		else:
+			bits.finished.connect(end))
+	return fp
+
+
