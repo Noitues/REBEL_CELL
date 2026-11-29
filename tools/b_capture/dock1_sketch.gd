@@ -7,7 +7,7 @@ extends Node
 ##   2. `--out=<dir> --base=<dir>`: the frames dock1_<row>_<state>.png and dock3_sheet.png.
 
 const Layer := preload("res://tools/b_capture/dock1/sketch_layer.gd")
-const FRAME := Vector2(1920.0, 1080.0)
+const FRAME := Vector2(1280.0, 720.0)
 const ROWS: Array[Dictionary] = [
 	{"key": "03_map", "name": "map", "slot": 0},
 	{"key": "05_fight", "name": "fight", "slot": 1},
@@ -34,6 +34,8 @@ const PAD := 10
 var out_dir: String = "user://dock2"
 var base_dir: String = ""
 var grab: bool = false
+## DOCK3: `--parked`: the parked-dock sheet (map, HQ, fight, shop, raid at 1280 x 720, each with a 3x crop of the top-right corner).
+var parked: bool = false
 var game: BGame = null
 var seed_n: int = 7
 var open_rects: Dictionary = {}
@@ -47,11 +49,15 @@ func _ready() -> void:
 			base_dir = a.substr(7)
 		elif a.begins_with("--seed="):
 			seed_n = int(a.substr(7))
+		elif a == "--parked":
+			parked = true
 		elif a == "--grab":
 			grab = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	if grab:
 		_grab.call_deferred()
+	elif parked:
+		_parked_sheet.call_deferred()
 	else:
 		_run.call_deferred()
 
@@ -67,6 +73,7 @@ func _grab() -> void:
 			break
 		await get_tree().process_frame
 	var have_map: bool = false
+	var got: Dictionary = {}
 	for n in MAX_STEPS:
 		var c: BCampaignState = game.gs.c
 		if c.screen == BCampaignState.SCREEN_MAP and not have_map:
@@ -77,9 +84,15 @@ func _grab() -> void:
 			await _backdrop("15_hq_disk_map")
 			await _open_shot("15_hq_disk_map", true)
 			game._close_overlay()
-		elif c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome == "":
+		elif c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome == "" and not got.has("05_fight"):
+			got["05_fight"] = true
 			await _backdrop("05_fight")
 			await _open_shot("05_fight", false)
+		elif c.screen == BCampaignState.SCREEN_SAFE and not got.has("07_shop"):
+			got["07_shop"] = true
+			await _backdrop("07_shop")
+		elif c.screen == BCampaignState.SCREEN_RAID and not got.has("09_raid"):
+			await _backdrop("09_raid")
 			break
 		var m: String = Driver.next_move(game.gs)
 		if m == "" or not bool(game.apply_intent(m)["ok"]):
@@ -239,3 +252,51 @@ func _sheet(frames: Array[Image]) -> Image:
 	cap_img.convert(Image.FORMAT_RGBA8)
 	sheet.blend_rect(cap_img, Rect2i(Vector2i.ZERO, cap_img.get_size()), Vector2i.ZERO)
 	return sheet
+
+
+const PARKED_ROWS: Array[Array] = [["03_map", "map"], ["15_hq_disk_map", "HQ"], ["05_fight", "fight"], ["07_shop", "shop"], ["09_raid", "raid"]]
+const CROP := Rect2(880.0, 0.0, 400.0, 80.0)
+const CROP_K := 3.0
+
+
+## DOCK3: the parked dock (NbTabDock at t = 0) over each backdrop at the 1280 x 720 frame, with a 3x crop of the top-right corner.
+func _parked_sheet() -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(FRAME)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var tile := Vector2i(640, 360)
+	var crop_px := Vector2i(CROP.size * CROP_K)
+	var sheet := Image.create(tile.x + crop_px.x + PAD * 3, (tile.y + PAD) * PARKED_ROWS.size() + PAD, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color("#0b0b10"))
+	for i in PARKED_ROWS.size():
+		var img: Image = Image.load_from_file(base_dir.path_join(PARKED_ROWS[i][0] + ".png"))
+		if img == null:
+			print("dock3: missing ", PARKED_ROWS[i][0])
+			continue
+		for c in vp.get_children():
+			vp.remove_child(c)
+			c.free()
+		img.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
+		var bg := TextureRect.new()
+		bg.texture = ImageTexture.create_from_image(img)
+		bg.size = FRAME
+		vp.add_child(bg)
+		var dock := NbTabDock.new(FRAME)
+		vp.add_child(dock)
+		dock.set_pose(0.0)
+		await _frames(SETTLE)
+		var f: Image = vp.get_texture().get_image()
+		f.convert(Image.FORMAT_RGBA8)
+		f.save_png(out_dir.path_join("dock3_parked_%s.png" % PARKED_ROWS[i][1]))
+		var y: int = PAD + i * (tile.y + PAD)
+		var small: Image = f.duplicate()
+		small.resize(tile.x, tile.y, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(small, Rect2i(Vector2i.ZERO, tile), Vector2i(PAD, y))
+		var crop: Image = f.get_region(Rect2i(Vector2i(CROP.position), Vector2i(CROP.size)))
+		crop.resize(crop_px.x, crop_px.y, Image.INTERPOLATE_NEAREST)
+		sheet.blit_rect(crop, Rect2i(Vector2i.ZERO, crop_px), Vector2i(tile.x + PAD * 2, y))
+		print("dock3: parked ", PARKED_ROWS[i][1])
+	sheet.save_png(out_dir.path_join("dock3_parked_sheet.png"))
+	print("dock3: parked sheet done")
+	get_tree().quit(0)
