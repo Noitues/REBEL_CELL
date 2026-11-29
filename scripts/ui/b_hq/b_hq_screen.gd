@@ -98,6 +98,9 @@ const NEXT_ARC_STEPS := 8
 const NEXT_TAG_SLANT := 8.0
 ## B9a2: REPAIR's service row (its least height, its ring).
 const REPAIR_ROW_H := 48.0
+## PCW1: a doctrine pick button and its ink border.
+const DOC_PICK_SIZE := Vector2(132, 58)
+const DOC_PICK_BORDER := 3
 const REPAIR_RING := 34.0
 ## The NEXT -> REPAIR connector (B4 / B5): the dash's width, its length and gap (px), its glow (steps, reach px, alpha),
 ## the dot on the NEXT wedge and the socket on the card (radius px), the arrowhead's length and half-width (px).
@@ -318,6 +321,9 @@ var note_refused: bool = false
 ## move id -> Button, rebuilt by `refresh` (tests and the flow find a control by its move).
 var buttons: Dictionary = {}
 var platter_slot: Control = null
+## PCW1 view state: the cracked /root wedge REPAIR aims at (-1 = the lowest) and the doctrine pick chosen (-1 = none).
+var repair_aim: int = -1
+var doc_sel: int = -1
 ## The crew file open on the CREW frame (operative id; -1 = the first).
 var picked_op: int = -1
 ## The weapon order's picks (the weapon sticker and the star stepper's value); "" = the waiting order's weapon, else the
@@ -1326,6 +1332,7 @@ func _build_root(col: VBoxContainer) -> void:
 	_mount_platter(c.hq_hp, c.hq_max)
 	# A-198: no CORRUPTED tapes (the pink glitch says it); A-200: the NEXT wedge in a bracket in the frames' language
 	_next_mark(disk)
+	_doctrine_pick(col)
 
 
 ## A-200 (B9a2): the NEXT wedge's highlight in the panel frames' language: a lime outline round the wedge (pad all
@@ -1403,11 +1410,15 @@ func _next_mark(stage: Control) -> void:
 ## (the one buy rule, a touch bolder). Refused, the reason stands as its tooltip and the pill says it.
 func _repair_card(row: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
-	var why: Dictionary = gs.ws_why("repair", "")
+	# PCW1: REPAIR mends the wedge picked on /root (the lowest cracked one until another is clicked)
+	var aim: String = str(repair_aim) if repair_aim >= 0 and gs.c.root_dmg.has(repair_aim) else ""
+	var why: Dictionary = gs.ws_why("repair", aim)
 	var pv := _frame(row, "REPAIR", tr("REPAIR"), PRIMARY, "", PRIMARY, "a")
 	# PNC1 (2.9): REPAIR is a small panel: the word and its icon (the wrench), nothing else but the price
 	(pv.get_child(0) as Control).visible = false
-	var b := _service(pv, tr("REPAIR"), "", &"", K.lv("repairCost"), "ws:repair", why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
+	var mv: String = "ws:repair" if aim == "" else "ws:repair:" + aim
+	var b := _service(pv, tr("REPAIR"), "", &"", K.lv("repairCost"), mv, why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
+	buttons["ws:repair"] = b
 	b.name = "RepairCard"
 	b.set_meta("words", tr("REPAIR"))
 	UiTip.note(b, tr("REPAIR") if why.is_empty() else BHqWhy.text(why))
@@ -1551,7 +1562,82 @@ func _mount_platter(p_integrity: int, p_max: int) -> void:
 		platter_slot.add_child(pl)
 		# A-198: the damaged arc faces REPAIR (a view rotation of the sector layout)
 		pl.set_facing(NEXT_FACE_DEG)
-	(platter_slot.get_child(0) as HqPlatter).show_integrity(p_integrity, p_max, p_integrity < p_max)
+		# PCW1: the wedges answer clicks (aim REPAIR at a cracked wedge, or put the picked doctrine on a free one)
+		pl.set_pickable(true)
+		pl.wedge_pressed.connect(_on_wedge)
+		var layer := RootDoctrineLayer.new()
+		layer.name = "DoctrineLayer"
+		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.platter = pl
+		platter_slot.add_child(layer)
+	var p := platter_slot.get_child(0) as HqPlatter
+	if gs == null or gs.cell == null or gs.c.root_dmg.size() != gs.c.hq_max - gs.c.hq_hp:
+		# a state the rules have not synced (a test fixture setting integrity by hand): the counted layout
+		p.show_integrity(p_integrity, p_max, p_integrity < p_max)
+		return
+	# PCW1: the damage sits on its own wedges; REPAIR aims at the picked one (the lowest cracked one until a wedge is clicked)
+	var c: BCampaignState = gs.c
+	if not c.root_dmg.has(repair_aim):
+		repair_aim = c.root_dmg[0] if not c.root_dmg.is_empty() else -1
+	p.show_wedges(c.root_dmg, p_max, repair_aim)
+	(platter_slot.get_node("DoctrineLayer") as RootDoctrineLayer).show_doctrine(c.doc, c.root_dmg, c.doc_combos, -1)
+
+
+## PCW1: a /root wedge was clicked: with a doctrine pick chosen, a free wedge takes it (`doc:pick:N@W`); a cracked wedge becomes the one
+## REPAIR mends (view state; the move carries it).
+func _on_wedge(w: int) -> void:
+	var c: BCampaignState = gs.c
+	if doc_sel >= 0 and doc_sel < c.doc_offer.size() and not c.doc.has(w):
+		var mv: String = "doc:pick:%d@%d" % [doc_sel, w]
+		doc_sel = -1
+		intent.emit(mv)
+		return
+	if c.root_dmg.has(w):
+		repair_aim = w
+		refresh()
+
+
+## PCW1: the open milestone pick under the wheel: three doctrine stickers (click one, then a free wedge); refused moves never show.
+func _doctrine_pick(col: Control) -> void:
+	var c: BCampaignState = gs.c
+	if gs.cell == null or c.doc_offer.is_empty():
+		return
+	var box := VBoxContainer.new()
+	box.name = "DoctrinePick"
+	col.add_child(box)
+	var head := Label.new()
+	head.text = tr("MILESTONE: PICK A DOCTRINE, THEN A WEDGE")
+	head.add_theme_font_override(&"font", Palette.display())
+	head.add_theme_color_override(&"font_color", Palette.CELL_ACID)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	for i in c.doc_offer.size():
+		var d: BCellDoctrineData = BCellDoctrine.doc_of(c.doc_offer[i])
+		if d == null:
+			continue
+		var b := Button.new()
+		b.name = "DocPick%d" % i
+		b.toggle_mode = true
+		b.button_pressed = i == doc_sel
+		b.text = "%s\n%s" % [tr(d.tags[0]), TextDb.t(d, "display_name")]
+		b.custom_minimum_size = DOC_PICK_SIZE
+		b.add_theme_color_override(&"font_color", Palette.TOON_INK)
+		b.add_theme_color_override(&"font_pressed_color", Palette.TOON_INK)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = RootDoctrineLayer.tag_color(d.tags[0]) if i != doc_sel else Palette.CELL_ACID
+		sb.border_color = Palette.TOON_INK
+		sb.set_border_width_all(DOC_PICK_BORDER)
+		for st in [&"normal", &"hover", &"pressed", &"focus"]:
+			b.add_theme_stylebox_override(st, sb)
+		UiTip.note(b, TextDb.t(d, "text"))
+		b.pressed.connect(func() -> void:
+			doc_sel = i
+			refresh())
+		buttons["doc:pick:%d" % i] = b
+		row.add_child(b)
 
 
 # ------------------------------------------------------------------ WORKSHOP (devices + NEXT RAID) and WEAPON ORDER

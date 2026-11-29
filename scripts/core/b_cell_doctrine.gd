@@ -308,6 +308,17 @@ func _no(rule: String, extra: Dictionary = {}) -> Dictionary:
 	return r
 
 
+## LEAK: the next queued raid's route as the raid will build it ({} = LEAK off; {queued: false} = no raid queued). Pure: the route
+## draws on its own seeded stream (raid_source_seed), nothing moves.
+func leak_route() -> Dictionary:
+	if fx(BCellDoctrineData.FX_ROUTE_PREVIEW) <= 0:
+		return {}
+	var C := _c()
+	if C.raid_q.is_empty():
+		return {"queued": false}
+	return {"queued": true, "route": g.raid.route_for(int(C.raid_q[0]))}
+
+
 # ------------------------------------------------------------------------------------------------ hooks
 
 ## After a completed (claimed) netrun: the count, then each benched operative's BENCH talents (crew order, talent order).

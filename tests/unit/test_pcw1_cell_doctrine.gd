@@ -153,6 +153,13 @@ func test_touching_same_tag_stickers_combine_and_a_cracked_wedge_switches_off() 
 	assert_eq(g.cell.fx(BCellDoctrineData.FX_REWARD_CARDS), 0, "its wedge is cracked: off")
 	assert_eq(g.c.doc_combos.size(), 0, "the combo needs both parts on")
 	assert_eq(g.cell.fx(BCellDoctrineData.FX_FIRST_FIGHT_WEDGE), 1, "the other part stays on")
+	assert_true(g.cell.leak_route().is_empty(), "LEAK off with its combo")
+	g.c.root_dmg = []
+	g.c.hq_hp = g.c.hq_max
+	g.cell_step()
+	var lk: Dictionary = g.cell.leak_route()
+	assert_false(lk.is_empty(), "LEAK on")
+	assert_eq(g.cell.leak_route(), lk, "reading the route moves nothing")
 
 
 func test_hardline_raises_the_raid_barricade_lever() -> void:
@@ -277,6 +284,50 @@ func test_a_save_replays_the_doctrine() -> void:
 	assert_eq(c2.doc, g.c.doc)
 	assert_eq(c2.doc_ms, g.c.doc_ms)
 	assert_eq(c2.doc_fx, g.c.doc_fx)
+
+
+## HQ flow: the /root view shows the cracked wedges where the state has them; a click on one aims REPAIR there; a chosen pick and a
+## free wedge send `doc:pick:N@W`.
+func test_hq_root_view_aims_repair_and_places_a_pick() -> void:
+	var g := _to_map()
+	if g == null:
+		fail_test("no map")
+		return
+	g.c.hq_hp -= 3
+	g.c.doc_runs = 5
+	g.cell_step()
+	g.c.credits = 999
+	var sent: Array[String] = []
+	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
+	var holder := Control.new()
+	holder.size = Vector2(1280, 720)
+	add_child_autofree(holder)
+	holder.add_child(screen)
+	screen.setup(g)
+	screen.intent.connect(func(m: String) -> void: sent.append(m))
+	await get_tree().process_frame
+	var pl := screen.platter_slot.get_child(0) as HqPlatter
+	for i in g.c.hq_max:
+		assert_eq(pl.wedge_state(i) != HqPlatter.Wedge.INTACT, g.c.root_dmg.has(i), "wedge %d drawn as the state has it" % i)
+	var w: int = g.c.root_dmg[2]
+	screen._on_wedge(w)
+	await get_tree().process_frame
+	pl = screen.platter_slot.get_child(0) as HqPlatter
+	assert_eq(pl.next_index(), w, "REPAIR aims at the clicked wedge")
+	(screen.buttons["ws:repair"] as Button).pressed.emit()
+	assert_eq(sent[-1], "ws:repair:%d" % w)
+	assert_not_null(screen.buttons.get("doc:pick:1"), "the milestone pick is shown")
+	screen.doc_sel = 1
+	var free: int = 0
+	while g.c.doc.has(free):
+		free += 1
+	screen._on_wedge(free)
+	assert_eq(sent[-1], "doc:pick:1@%d" % free)
+	BView.free_buried()
+	holder.remove_child(screen)
+	screen.free()
+	for i in 3:
+		await get_tree().process_frame
 
 
 func test_the_goldens_never_see_the_doctrine() -> void:

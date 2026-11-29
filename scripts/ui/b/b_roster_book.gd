@@ -388,10 +388,14 @@ func circuit_groups(o: BOperativeState) -> Array:
 	for id in ids:
 		var t: BTalentData = gs.RK.talents[id]
 		var taken: bool = o.tal.has(String(id))
+		# PCW1: a talent with a BENCH entry carries the BENCH tag sticker and its bench line (it works while the operative sits out)
+		var bench: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(String(id)) if gs.cell != null else {})
+		var leaf: Dictionary = {"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text") + ("\n" + bench if bench != "" else ""),
+			"taken": taken, "bench": bench != ""}
 		if t.class_id == o.cls:
-			own.append({"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text"), "taken": taken})
+			own.append(leaf)
 		elif t.class_id == "" and (taken or offered.has(String(id))):
-			any.append({"text": TextDb.t(t, "display_name").to_upper(), "tip": TextDb.t(t, "text"), "taken": taken})
+			any.append(leaf)
 	own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return bool(a["taken"]) and not bool(b["taken"]))
 	any.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return bool(a["taken"]) and not bool(b["taken"]))
 	var out: Array = []

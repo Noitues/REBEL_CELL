@@ -37,6 +37,8 @@ const SEEN_DARKEN := 0.2
 const UNKNOWN_WORD_A := 0.85
 ## The OUR CELL / INCIDENT REPORTS lines (px).
 const LINE_PX := 20
+## PCW1: the OUR CELL doctrine wheel's side (px, at most).
+const CELL_WHEEL_PX := 200.0
 const LINE_GAP := 8.0
 ## The page in the 1280 x 720 frame: the kind tabs' row, the book's corner and height (its width is the look's 1080).
 const TABS_AT := Vector2(160.0, 80.0)
@@ -681,10 +683,69 @@ func _cell_pages() -> void:
 	for ln in [tr("SLAP STACK: %d stickers") % stack, tr("ARMORY: %d weapons") % weapons, tr("TERRITORY: %d / %d sites") % [claimed, c.sites.size()],
 			"%s: %d" % [tr("HEAT"), c.heat], "%s: %d / %d" % [tr("HQ INTEGRITY"), c.hq_hp, c.hq_max], "%s: %d" % [tr("CREDITS"), c.credits]]:
 		ry = _line(rp, String(ln), ry)
-	var slot: Label = NotebookPieces.pen(tr("CELL-WIDE: nothing yet"), LINE_PX - 4, rp.size.x - PAGE_PAD.x * 2.0)
+	_cell_wide(rp, ry + 10.0)
+
+
+## PCW1 OUR CELL cell-wide: the doctrine wheel (/root as at HQ: stickers, combos, cracked wedges grayed; read only), the doctrine
+## lines and the crew's BENCH talents (lit while the operative sits on the bench).
+func _cell_wide(rp: Control, y0: float) -> void:
+	var c: BCampaignState = gs.c
+	var w: float = rp.size.x - PAGE_PAD.x * 2.0
+	var on: bool = gs.cell != null and gs.cell.on()
+	var head: String = tr("CELL-WIDE: nothing yet") if not on or (c.doc.is_empty() and c.doc_ms.is_empty()) else \
+		"%s %d / %d" % [tr("CELL-WIDE: DOCTRINE"), c.doc.size(), gs.cell.slots()]
+	var slot: Label = NotebookPieces.pen(head, LINE_PX - 4, w)
 	slot.name = "CellWideSlot"
-	slot.position = Vector2(PAGE_PAD.x + 8.0, ry + 10.0)
+	slot.position = Vector2(PAGE_PAD.x + 8.0, y0)
 	rp.add_child(slot)
+	if not on:
+		return
+	var side: float = minf(CELL_WHEEL_PX, rp.size.y - y0 - LINE_PX * 2.0)
+	var wheel := Control.new()
+	wheel.name = "CellWheel"
+	wheel.position = Vector2(PAGE_PAD.x + 8.0, y0 + LINE_PX + 4.0)
+	wheel.size = Vector2(side, side)
+	wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rp.add_child(wheel)
+	var pl := HqPlatter.new()
+	pl.name = "Platter"
+	pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wheel.add_child(pl)
+	pl.show_wedges(c.root_dmg, c.hq_max, -1)
+	var layer := RootDoctrineLayer.new()
+	layer.name = "DoctrineLayer"
+	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.platter = pl
+	wheel.add_child(layer)
+	layer.show_doctrine(c.doc, c.root_dmg, c.doc_combos)
+	var x: float = PAGE_PAD.x + 16.0 + side
+	var lw: float = rp.size.x - x - PAGE_PAD.x
+	var y: float = y0 + LINE_PX + 4.0
+	var ws: Array = c.doc.keys()
+	ws.sort()
+	for k in ws:
+		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(c.doc[k]))
+		if d != null:
+			y = _line_at(rp, "%s%s" % [TextDb.t(d, "display_name"), (" (" + tr("OFF") + ")") if c.root_dmg.has(int(k)) else ""], x, y, lw)
+	for cb in c.doc_combos:
+		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(cb["id"]))
+		if d != null:
+			y = _line_at(rp, "%s: %s" % [tr("COMBO"), TextDb.t(d, "display_name")], x, y, lw)
+	for o in c.crew:
+		for t in o.tal:
+			var bt: String = RootDoctrineLayer.bench_text(gs.cell.bench_of(t))
+			if bt != "":
+				var tal: BTalentData = gs.RK.talents.get(t, null)
+				var nm: String = TextDb.t(tal, "display_name").to_upper() if tal != null else t
+				y = _line_at(rp, "%s . %s%s" % [o.cs.to_upper(), nm, "" if gs.is_benched(o.id) else " (" + tr("ACTIVE") + ")"], x, y, lw)
+
+
+## A pen line at (x, y) `w` wide; returns the y under it.
+func _line_at(page: Control, words: String, x: float, y: float, w: float) -> float:
+	var l: Label = NotebookPieces.pen(words, LINE_PX - 6, w)
+	l.position = Vector2(x, y)
+	page.add_child(l)
+	return y + LINE_PX - 2.0
 
 
 ## PHB1 INCIDENT REPORTS: the left page lists the stolen documents in the order they were taken (a press lays one on the right page).

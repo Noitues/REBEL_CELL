@@ -15,6 +15,9 @@ render_mode blend_premul_alpha;
 uniform float px = 0.01;
 uniform int n = 20;
 uniform int intact = 20;
+// PCW1: /root damage on specific wedges: with use_mask, wedge i is damaged when bit i of dmg_mask is set (else i >= intact).
+uniform bool use_mask = false;
+uniform int dmg_mask = 0;
 uniform int next = -1;
 uniform float start_deg = 0.0;
 uniform float seed = 7.0;
@@ -164,7 +167,7 @@ void fragment() {
 	float w = floor(th / span);
 	float d = th - w * span;
 	int wi = int(w);
-	bool is_intact = wi < intact;
+	bool is_intact = use_mask ? ((dmg_mask >> wi) & 1) == 0 : wi < intact;
 	bool is_next = wi == next;
 	vec4 o = vec4(0.0);
 	// the disc base under everything

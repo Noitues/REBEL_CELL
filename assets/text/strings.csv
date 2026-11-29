@@ -330,6 +330,18 @@ BCardData.b_card_virus.display_name,VIRUS
 BCardData.b_card_warpath.display_name,WARPATH
 BCardData.b_card_weaken.display_name,WEAKEN
 BCardData.b_card_worm.display_name,WORM
+BCellDoctrineData.b_cell_doctrine_discipline.display_name,CELL DISCIPLINE
+BCellDoctrineData.b_cell_doctrine_discipline.text,"After a raid, each benched operative gains half the XP of the best active one."
+BCellDoctrineData.b_cell_doctrine_ghost.display_name,GHOST PROTOCOL
+BCellDoctrineData.b_cell_doctrine_ghost.text,The first fight of each netrun starts with one corp wedge already yours.
+BCellDoctrineData.b_cell_doctrine_hardline.display_name,HARDLINE
+BCellDoctrineData.b_cell_doctrine_hardline.text,Barricades +1 hp.
+BCellDoctrineData.b_cell_doctrine_leak.display_name,LEAK
+BCellDoctrineData.b_cell_doctrine_leak.text,Combo: the reward page also shows where the next raid comes from.
+BCellDoctrineData.b_cell_doctrine_open_source.display_name,OPEN SOURCE
+BCellDoctrineData.b_cell_doctrine_open_source.text,One extra card choice on every reward page.
+BCellDoctrineData.b_cell_doctrine_scorched.display_name,SCORCHED EARTH
+BCellDoctrineData.b_cell_doctrine_scorched.text,A site lost in a raid costs the corp HQ 1 integrity.
 BChainData.b_chain_block_mend.text,A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor).
 BChainData.b_chain_econ_combo.text,"A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits."
 BChainData.b_chain_held_bombard.text,"A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3)."
@@ -386,6 +398,9 @@ BDoctrineData.b_doctrine_standard.text,The plain column.
 BDoctrineData.b_doctrine_swarm.display_name,Swarm
 BDoctrineData.b_doctrine_swarm.text,Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.
 BENCH,BENCH
+BENCH: +%d credits after a netrun,BENCH: +%d credits after a netrun
+BENCH: each active operative +%d XP after a netrun,BENCH: each active operative +%d XP after a netrun
+BENCH: mends %d /root wedge after a netrun,BENCH: mends %d /root wedge after a netrun
 BImplantData.b_implant_acidtip.display_name,ACID TIP
 BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
 BImplantData.b_implant_antibody.display_name,ANTIBODY
@@ -1036,6 +1051,7 @@ CELL,CELL
 CELL %d    RETAKEN %d    - %d    (%d sites),CELL %d    RETAKEN %d    - %d    (%d sites)
 CELL HQ INTEGRITY,CELL HQ INTEGRITY
 CELL TERMINATED,CELL TERMINATED
+CELL-WIDE: DOCTRINE,CELL-WIDE: DOCTRINE
 CELL-WIDE: nothing yet,CELL-WIDE: nothing yet
 CENTRAL SERVER // EXPLOITS %d/%d,CENTRAL SERVER // EXPLOITS %d/%d
 CHAIN %s,CHAIN %s
@@ -1362,6 +1378,8 @@ KEEP GOING,KEEP GOING
 KILLED,KILLED
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
 LAYER %d OF %d,LAYER %d OF %d
+LEAK: no raid queued yet,LEAK: no raid queued yet
+LEAK: the next raid comes from %s,LEAK: the next raid comes from %s
 LEAKED,LEAKED
 LEAKED %d,LEAKED %d
 LEAVE,LEAVE
@@ -1771,6 +1789,7 @@ MENU,MENU
 MERGE,MERGE
 MERGE %s %s > %s,MERGE %s %s > %s
 MERGE %s%s,MERGE %s%s
+"MILESTONE: PICK A DOCTRINE, THEN A WEDGE","MILESTONE: PICK A DOCTRINE, THEN A WEDGE"
 MINI BOSS,MINI BOSS
 "MINOR every 10, MAJOR at 25/50/75, PURGE at 100. Bands: COOL, NOTICED, FLAGGED, HUNTED, PURGE. Events fire once, on first crossing. Modifiers apply while Heat is at or above the threshold.","MINOR every 10, MAJOR at 25/50/75, PURGE at 100. Bands: COOL, NOTICED, FLAGGED, HUNTED, PURGE. Events fire once, on first crossing. Modifiers apply while Heat is at or above the threshold."
 MORE,MORE

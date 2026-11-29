@@ -23,6 +23,13 @@ var look: HqPlatterLook = HqPlatterLook.shared()
 ## view-only rotation of the sector layout (the counts are the state's; which damaged wedge is drawn as the next one is
 ## not a rule). NAN: the look's own start, the next wedge the first damaged one.
 var face_deg: float = NAN
+## PCW1: a wedge was clicked (Signal Up; the screen decides what it means).
+signal wedge_pressed(i: int)
+## PCW1: the damage is drawn per wedge (`dmg`, from the state) instead of the first `integrity` intact; `aim` = the marked wedge.
+var masked: bool = false
+var dmg: Array[int] = []
+var aim: int = -1
+var pickable: bool = false
 ## The hub's word (the root partition's name).
 var hub_text: String = TextDb.mark("/root")
 var _disc: ColorRect = null
@@ -68,6 +75,46 @@ func show_integrity(p_integrity: int, p_max: int, p_next_repair: bool) -> void:
 	_apply()
 
 
+## PCW1: shows the /root damage on its own wedges (`damaged`, indices from the state) with `p_next` (a damaged wedge, -1 = none)
+## marked as the one the next REPAIR mends. The counts stay the state's; the layout follows the indices.
+func show_wedges(damaged: Array[int], p_max: int, p_next: int) -> void:
+	max_integrity = clampi(p_max, 0, look.max_wedges if look != null else p_max)
+	dmg = damaged.duplicate()
+	integrity = max_integrity - dmg.size()
+	aim = p_next if dmg.has(p_next) else -1
+	next_repair = aim >= 0
+	masked = true
+	_apply()
+
+
+## PCW1: the wedge under `local` (this control's coordinates), -1 = off the ring.
+func wedge_at(local: Vector2) -> int:
+	var side: float = minf(size.x, size.y)
+	var p: Vector2 = local - size * 0.5
+	var rho: float = p.length() / maxf(side * 0.5, 1.0)
+	if max_integrity <= 0 or (look != null and (rho < look.r_in or rho > look.rim_out)):
+		return -1
+	var th: float = fposmod(rad_to_deg(atan2(p.x, -p.y)) - start_deg(), 360.0)
+	return clampi(int(floor(th / (360.0 / float(max_integrity)))), 0, max_integrity - 1)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not pickable:
+		return
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		var w: int = wedge_at(mb.position)
+		if w >= 0:
+			wedge_pressed.emit(w)
+			accept_event()
+
+
+## Call Down (PCW1): wedges answer clicks (`wedge_pressed`).
+func set_pickable(on: bool) -> void:
+	pickable = on
+	mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+
+
 ## The wedges drawn (one per point of max integrity).
 func wedge_count() -> int:
 	return max_integrity
@@ -81,6 +128,8 @@ func intact_count() -> int:
 ## The wedge the next REPAIR restores (the first damaged one; facing: the damaged arc's middle one), or -1 when none
 ## is marked.
 func next_index() -> int:
+	if masked:
+		return aim
 	if next_repair and integrity < max_integrity:
 		if not is_nan(face_deg):
 			return integrity + (max_integrity - integrity - 1) / 2
@@ -111,6 +160,8 @@ func wedge_deg(i: int) -> float:
 
 ## Wedge `i`'s state as drawn.
 func wedge_state(i: int) -> Wedge:
+	if masked:
+		return Wedge.INTACT if not dmg.has(i) else (Wedge.NEXT if i == aim else Wedge.DAMAGED)
 	if i < integrity:
 		return Wedge.INTACT
 	if i == next_index():
@@ -159,6 +210,11 @@ func _apply() -> void:
 	_mat.set_shader_parameter(&"start_deg", start_deg())
 	_mat.set_shader_parameter(&"n", max_integrity)
 	_mat.set_shader_parameter(&"intact", integrity)
+	var mask: int = 0
+	for i in dmg:
+		mask |= 1 << i
+	_mat.set_shader_parameter(&"use_mask", masked)
+	_mat.set_shader_parameter(&"dmg_mask", mask)
 	_mat.set_shader_parameter(&"next", next_index())
 	_mat.set_shader_parameter(&"col_base", Palette.NET_BG_OUTER)
 	_mat.set_shader_parameter(&"col_glass", Color(PaletteSkins.chrome(Palette.TERMINAL_BG), 1.0))
