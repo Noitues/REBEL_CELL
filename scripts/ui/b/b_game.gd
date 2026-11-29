@@ -927,8 +927,12 @@ func _street_flow(sc: Script) -> bool:
 			# PCN2 NR13: the room sticker's bits fly to the wheel center while the camera moves into the room
 			# (the room's sticker, slapped on at the jack-in, is what dissolves into them)
 			var sp: Vector2 = street_bg.call("dissolve_room_sticker", c.street.cur) if street_bg.has_method("dissolve_room_sticker") else Vector2.INF
+			var bg_ref: Control = street_bg
 			var from_fn := func() -> Vector2:
-				return _room_px() if not sp.is_finite() else sp + street_bg.global_position - fx.global_position
+				# the street view is gone when a fast driver / skip leaves the screen mid-flight: fall back to the room's centre
+				if not sp.is_finite() or not is_instance_valid(bg_ref) or not is_instance_valid(fx):
+					return _room_px()
+				return sp + bg_ref.global_position - fx.global_position
 			fx.fly(from_fn, wc0["c"])
 		return true
 	var bmo: BStreetMotion = street_bg.get("motion")
@@ -967,7 +971,9 @@ func _street_flow(sc: Script) -> bool:
 	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
 		_view_script = sc
 		(view as BView).refresh(gs)
-		var back := func() -> void: bmo.play(CityZoomMotion.K_T4, bmo.room)
+		var back := func() -> void:
+			if is_instance_valid(bmo):  # freed when the street was left before the flight ended
+				bmo.play(CityZoomMotion.K_T4, bmo.room)
 		if page != null:
 			fx.close_page(page, at2, targets, back, sources)
 		else:
