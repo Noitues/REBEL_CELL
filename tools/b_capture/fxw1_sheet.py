@@ -14,8 +14,8 @@ BOARD_CROP = (390, 40, 890, 540)
 HUD_CROP = (560, 0, 1280, 110)
 HUD_CROPS = {"hud_heat": (100, 0, 580, 110)}  # the Heat gauge sits top-left, not with the stat tags
 SCALE = 0.56
-SHARES = (0.12, 0.45, 0.8)
-LANDED_AFTER = 3
+SHARES = (0.1, 0.3, 0.55)
+LANDED_AFTER = 0  # the beat's own last frame: the next beat starts right after it
 BOARD = ["seal", "bulwark", "firewall", "tick", "expire", "double"]
 HUD = ["hud_credits", "hud_crew", "hud_heat"]
 
