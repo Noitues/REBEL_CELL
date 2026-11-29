@@ -12,9 +12,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 BOARD_CROP = (390, 40, 890, 540)
 HUD_CROP = (560, 0, 1280, 110)
+HUD_CROPS = {"hud_heat": (100, 0, 580, 110)}  # the Heat gauge sits top-left, not with the stat tags
 SCALE = 0.56
-SHARES = (0.12, 0.45, 0.8)
-LANDED_AFTER = 3
+SHARES = (0.1, 0.3, 0.55)
+LANDED_AFTER = 0  # the beat's own last frame: the next beat starts right after it
 BOARD = ["seal", "bulwark", "firewall", "tick", "expire", "double"]
 HUD = ["hud_credits", "hud_crew", "hud_heat"]
 
@@ -36,7 +37,7 @@ def main(cap: str, out: str) -> None:
                 f["last"] = idx
     cw = int((BOARD_CROP[2] - BOARD_CROP[0]) * SCALE)
     kinds = [k for k in BOARD + HUD if k in found]
-    heights = {k: int((HUD_CROP[3] - HUD_CROP[1]) * cw / (HUD_CROP[2] - HUD_CROP[0])) if k in HUD else int((BOARD_CROP[3] - BOARD_CROP[1]) * SCALE) for k in kinds}
+    heights = {k: int((HUD_CROPS.get(k, HUD_CROP)[3] - HUD_CROPS.get(k, HUD_CROP)[1]) * cw / (HUD_CROPS.get(k, HUD_CROP)[2] - HUD_CROPS.get(k, HUD_CROP)[0])) if k in HUD else int((BOARD_CROP[3] - BOARD_CROP[1]) * SCALE) for k in kinds}
     sheet = Image.new("RGB", (cw * 4 + 10 * 5, sum(heights[k] + 26 for k in kinds) + 10), (18, 18, 24))
     d = ImageDraw.Draw(sheet)
     try:
@@ -53,7 +54,7 @@ def main(cap: str, out: str) -> None:
             picks.append((frames[best[0]]["i"], "u=%.2f" % best[1]))
         li = min(f["last"] + LANDED_AFTER, len(frames) - 1)
         picks.append((frames[li]["i"], "landed"))
-        crop = HUD_CROP if k in HUD else BOARD_CROP
+        crop = HUD_CROPS.get(k, HUD_CROP) if k in HUD else BOARD_CROP
         for col, (fi, lab) in enumerate(picks):
             p = os.path.join(cap, f["step"], "f_%04d.jpg" % int(fi))
             x = 10 + col * (cw + 10)

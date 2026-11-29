@@ -31,7 +31,7 @@ const PAD_SHARE := 0.45
 const MISREG_PX := 1.6
 ## FX5 holo print (geometry): the share of the wind-up before it glitches in, the chromatic split (px), the sideways
 ## tear (share of the width) and the scanline pitch (px).
-const HOLO_IN := 0.45
+const HOLO_IN := 0.15
 const HOLO_SPLIT := 3.0
 const HOLO_TEAR := 0.12
 const HOLO_SCAN_PX := 3.0
@@ -181,12 +181,12 @@ static func print_at(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vec
 ## FX5 round 2 (R1-stamp_thunk/turn: needs contrast): a print over a busy piece (the wheel core) carries `ctx.halo`, a
 ## colour laid round it: the print redrawn in it `HALO_PX` out in eight directions, under the print itself.
 static func print_halo(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
-		wmul: float) -> void:
+		wmul: float, alpha: float = 1.0) -> void:
 	if not ctx.has("halo"):
 		return
 	for k in 8:
 		var off: Vector2 = Vector2.from_angle(TAU * k / 8.0) * HALO_PX
-		print_at(ci, d, ctx, size, pos + off, rot, sc, ctx["halo"], 1.0, wmul)
+		print_at(ci, d, ctx, size, pos + off, rot, sc, ctx["halo"], alpha, wmul)
 
 
 ## The word's and inner rule's offset from the frame (px, seeded; never zero).
@@ -229,7 +229,7 @@ static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx:
 			if pose[1] < HOLO_IN:
 				return
 			var jit: float = (FxKit.h(seed, 70 + step) - 0.5) * size.x * HOLO_TEAR
-			var a: float = 0.25 + 0.35 * FxKit.h(seed, 90 + step)
+			var a: float = 0.75 + 0.25 * FxKit.h(seed, 90 + step)
 			holo_print(ci, d, ctx, size, at + Vector2(jit, 0.0), rot, 1.0 + float(p["reach"]) * (1.0 - eu), ink, a, HOLO_SPLIT * 2.0)
 		FxEffectData.Phase.IMPACT:
 			holo_print(ci, d, ctx, size, at, rot, 1.0 + float(p["knock"]) * 0.2 * (1.0 - eu), ink, 1.0, HOLO_SPLIT * (2.0 - eu))
@@ -242,13 +242,14 @@ static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx:
 static func holo_print(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
 		ink: Color, alpha: float, split: float) -> void:
 	var off: Vector2 = Vector2(split, 0.0).rotated(rot)
-	var ghost: float = alpha * 0.55 * clampf(split / (HOLO_SPLIT * 2.0), 0.15, 1.0)  # the ghosts fade as the split closes
+	print_halo(ci, d, ctx, size, pos, rot, sc, 1.0, alpha)  # FXSTOPS: a holo print over a busy piece (the wheel) carries a paper halo too
+	var ghost: float = alpha * 0.4 * clampf(split / (HOLO_SPLIT * 2.0), 0.15, 1.0)  # the ghosts fade as the split closes
 	print_at(ci, d, ctx, size, pos - off, rot, sc, Palette.NET_CYAN, ghost, 1.0)
 	print_at(ci, d, ctx, size, pos + off, rot, sc, Palette.CELL_PINK, ghost, 1.0)
 	print_at(ci, d, ctx, size, pos, rot, sc, ink, alpha, 1.0)
 	ci.draw_set_transform(pos, rot, Vector2.ONE * sc)
 	var y: float = -size.y * 0.5
 	while y < size.y * 0.5:
-		ci.draw_line(Vector2(-size.x * 0.5, y), Vector2(size.x * 0.5, y), _a(Palette.NIGHT_STREET, 0.35 * alpha), 1.0)
+		ci.draw_line(Vector2(-size.x * 0.5, y), Vector2(size.x * 0.5, y), _a(Palette.NIGHT_STREET, 0.2 * alpha), 1.0)
 		y += HOLO_SCAN_PX
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
