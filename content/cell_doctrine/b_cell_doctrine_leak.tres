@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "LEAK"
+text = "Combo: the reward page also shows where the next raid comes from."
+tags = PackedStringArray("INFO")
+effect = "route_preview"
+amount = 1
+lever = ""
+combo_of = PackedStringArray("b_cell_doctrine_ghost", "b_cell_doctrine_open_source")
+id = &"b_cell_doctrine_leak"
+proto_id = "LEAK"

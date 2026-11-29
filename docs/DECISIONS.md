@@ -17576,3 +17576,42 @@ jump starts and the bots never see it). Save format unchanged.
 - Right-click: ArchiveLookup meta tags (stickers, implants, weapons, traits, operative photos, dossier entries), `lookup_at` seams on BFightView (corp wedge, not while a program is held) and the raid corp card (unit icons).
 - OVERNIGHT default, designer to confirm: Tab is the screens' own on fight and raid (wedge cycling, order fold): there ARCHIVE is Ctrl+Tab. Map's own ROSTER tab hidden (dock carries it); HQ keeps its own ARCHIVE foot book as well as the dock's. Right-click on a held sticker still puts it back. Shop screen not captured (dock is global). `--base main` precommit fails in this worktree (arg list too long); used `--base 313c0681b`.
 - Sheet: D:/rc_tmp/port_b/phb1/phb1_sheet.png (tools/b_capture/phb1_capture + phb1_sheet.py). Test: test_phb1_archive_books.
+
+## 2026-11-28 PCW1: doctrine on /root, per-wedge /root damage with choosable repair, BENCH-tag talents (branch port-b/pcw1)
+Designer answers 2026-11-28 (B yes with /root damage on wedges and REPAIR choosing the wedge; 2A combos; 3A cracked wedge switches its
+doctrine off; C = talents with a BENCH tag). Built; rules in `scripts/core/b_cell_doctrine.gd`, numbers in
+`content/config/b_cell_config.tres` (BCellConfigData), stickers in `content/cell_doctrine/` (BCellDoctrineData, game-owned, outside the
+import_b tree so check_import stays clean). City mode only (`BCellDoctrine.on` = `paired()` and `doctrine_on`): the prototype goldens
+never see a doctrine, a milestone or a bench effect; their digests are unchanged (test_campaign_golden, test_street_golden green).
+- **/root damage.** HQ integrity is the /root wheel: hq_max wedges, `C.root_dmg` always holds hq_max - hq_hp of them (`sync` after every
+  move). New damage cracks a whole wedge picked on its own stream (seed = campaign seed x cracks so far, salt 0x0D0C7; candidates in
+  index order), so no campaign stream moves. `ws:repair:W` / `shop:hq:W` mend wedge W first (refused when W is not cracked); a repair
+  with no wedge (old saves, the raid's hqRepair, the reward "repair", MENDER on the bench) mends the lowest-index cracked wedge first.
+- **Doctrine.** Milestones in config order (`tier:1`, `held:1`, `hack:1`, `netruns:5`, `tier:2`, `netruns:10`): each reached opens a
+  slot (at most 6) and queues a pick of 3 pick stickers not on /root yet (own stream: seed x milestones reached, salt 0x0D0C8). Moves
+  `doc:pick:N@W` (sticker N of the pick onto free wedge W) and `doc:move:A@B` (free re-placement) on the map, the raid brief /
+  aftermath and the netrun-complete page. A combo (LEAK = GHOST PROTOCOL + OPEN SOURCE, both INFO) is on while its two parts sit on
+  touching whole wedges; it adds its own effect on top of its parts. A cracked wedge's sticker is off until repaired.
+- **Effects (values in content):** GHOST PROTOCOL: the first fight of each netrun starts with 1 corp wedge ours (the one opposite the
+  start, then clockwise; at flip hp; `TakeoverFightRequest.ghost` -> `cfg.ghost`, applied in `new_fight`). SCORCHED EARTH: a site lost
+  in a raid adds 1 to `C.scorch`; the Corp HQ boss fight's integrity bonus drops by it (never below 0). CELL DISCIPLINE: after a raid,
+  each benched operative gains 50 % of the best XP gain of an active one (rounded down). OPEN SOURCE: +1 card on every street reward
+  page. HARDLINE: raid lever devBarHp +1 (ws_lv). LEAK: the netrun-complete page names where the next queued raid comes from
+  (`route_for`, its own seeded stream; pure).
+- **BENCH talents** (designer: "nothing new, add to the talents"): existing talents carry the BENCH tag through
+  `BCellConfigData.bench_talents` (the generated talent .tres stay untouched): FAST LEARNER (each active operative +1 XP after a
+  netrun), BANKER (+4 credits after a netrun), MENDER (mends 1 /root wedge after a netrun). Applied after each claimed netrun while the
+  holder is benched. ROSTER: a BENCH tag sticker on the talent leaf, its bench line in the rule post-it.
+- **Views.** HQ /root: damage drawn per wedge (HqPlatter `show_wedges`, shader `use_mask` / `dmg_mask`), doctrine stickers on their
+  wedges (RootDoctrineLayer: tag strip, name, grayed + OFF on a cracked wedge, combo arc + name past the rim); a click on a cracked
+  wedge aims REPAIR there (the NEXT mark follows), the open milestone pick sits under the wheel (click a sticker, then a free wedge).
+  ARCHIVE OUR CELL: the cell-wide slot shows the doctrine wheel (read only), the stickers / combos and the crew's BENCH talents.
+- Save format unchanged (inputs replay; the new moves are ordinary inputs). Tests: `tests/unit/test_pcw1_cell_doctrine.gd`.
+- OVERNIGHT defaults, designer to confirm: (1) the two extra milestones (`tier:2`, `netruns:10`) so 6 slots can open; (2) "corp HQ hit"
+  = the first hack extracted; (3) "tier 1 cleared" = the first tier 1 site claimed; (4) a sticker goes on any free wedge (slots are a
+  count, not fixed places) and moves freely at HQ; (5) a cracked wedge can still take a sticker (it starts off); (6) GHOST PROTOCOL's
+  "pointer already placed" read as "one corp wedge already ours" (pointers are fixed in the current wheel); (7) SCORCHED EARTH lowers
+  the Corp HQ boss's integrity bonus only; (8) bench XP banked outside a raid levels the operative at its next raid's XP step; (9)
+  "after a netrun" = a claimed netrun (the reward moment); (10) only listed combos combine (two same-tag stickers without a combo do
+  nothing extra); (11) the BENCH talents are FAST LEARNER, BANKER, MENDER, with the concept's QUIET WORK effect on FAST LEARNER;
+  (12) no skip for a milestone pick (it waits, never blocks other moves).

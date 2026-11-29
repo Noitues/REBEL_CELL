@@ -37,6 +37,8 @@ var open_guard: int = 0
 var open_max: int = 0
 var open_tries: int = 0
 var open_hp_cap: int = 0
+## PCW1 GHOST PROTOCOL (city mode): corp wedges that start ours (0 = none; the goldens never set it).
+var ghost: int = 0
 ## The fight seed (page `fightSeed(C, node)`, `S.iseed`).
 var seed: int = 0
 

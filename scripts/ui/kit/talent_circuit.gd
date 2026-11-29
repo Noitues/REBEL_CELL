@@ -12,6 +12,10 @@ signal leaf_hovered(leaf: Dictionary, rect: Rect2)
 ## The hub chip's size (px), its pin spacing, the label's width share of the control, its height, the first bend's distance out
 ## from the hub, the bend's step per pin, and the group's gap.
 const HUB := Vector2(104.0, 92.0)
+## PCW1: the BENCH tag sticker on a leaf (font px, padding, ink border).
+const BENCH_PX := 13
+const BENCH_PAD := Vector2(4.0, 2.0)
+const BENCH_BORDER := 1.5
 const PIN_GAP := 14.0
 const LABEL_W := 0.36
 const LABEL_H := 30.0
@@ -153,6 +157,14 @@ func _draw() -> void:
 				NotebookPieces.PEN if taken else look.grey_pen)
 			if taken:
 				NotebookInk.underline(self, lr.position.x + 4.0, lr.position.x + 4.0 + tw, lr.get_center().y + px * 0.6, ink, look.mark_px * 0.8, seed, look)
+			if bool(leaf.get("bench", false)):
+				# PCW1: the BENCH tag sticker on the leaf's top right corner (yellow paper, ink border, the word)
+				var bw: String = tr("BENCH")
+				var bs: Vector2 = Palette.display().get_string_size(bw, HORIZONTAL_ALIGNMENT_LEFT, -1, BENCH_PX) + BENCH_PAD * 2.0
+				var br := Rect2(Vector2(lr.end.x - bs.x * 0.7, lr.position.y - bs.y * 0.6), bs)
+				draw_rect(br, NotebookPieces.PEN)
+				draw_rect(br.grow(-BENCH_BORDER), Palette.CRT_AMBER)
+				draw_string(Palette.display(), Vector2(br.position.x + BENCH_PAD.x, br.end.y - BENCH_PAD.y - 1.0), bw, HORIZONTAL_ALIGNMENT_LEFT, -1, BENCH_PX, NotebookPieces.PEN)
 		# the hub: a pen-drawn chip (a box in a box, pins down both sides), its name written inside
 		var hseed: int = gi * 101 + 3
 		NotebookInk.hand_box(self, hub, hub_ink, look.trace_px, hseed, look)

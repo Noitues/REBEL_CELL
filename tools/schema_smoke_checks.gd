@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -189,6 +189,27 @@ func _prs1_start_config() -> int:
 	bad = cfg.duplicate(true)
 	bad.reward_pools = PackedStringArray(["bogus"])
 	if not ",".join(bad.validate()).contains("bogus"): fails += 1
+	return fails
+
+
+## PCW1: BCellConfigData (doctrine slots, milestones, BENCH talents) and the BCellDoctrineData stickers validate; a bad milestone,
+## a bad bench entry and an unknown doctrine effect are refused by name (check_all also checks every combo shares a tag).
+func _pcw1_cell_config() -> int:
+	var fails := 0
+	var cfg: BCellConfigData = load(BCellConfigData.CONFIG_PATH)
+	print("PCW1 shipped cell config errors (expect 0): ", cfg.validate() if cfg != null else "missing", " doctrine: ", BCellDoctrine.check_all())
+	if cfg == null or cfg.validate().size() != 0 or BCellDoctrine.check_all().size() != 0: return fails + 1
+	var bad: BCellConfigData = cfg.duplicate(true)
+	bad.milestones = PackedStringArray(["bogus:1"])
+	if not ",".join(bad.validate()).contains("bogus"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.bench_talents = {"LEARN": {"effect": "nap", "n": 1}}
+	if not ",".join(bad.validate()).contains("LEARN"): fails += 1
+	var d := BCellDoctrineData.new()
+	d.id = &"b_cell_doctrine_x"
+	d.proto_id = "X"
+	d.effect = "nope"
+	if not ",".join(d.validate()).contains("nope"): fails += 1
 	return fails
 
 
