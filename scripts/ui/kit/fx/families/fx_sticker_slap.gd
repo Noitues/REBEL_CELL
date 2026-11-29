@@ -35,8 +35,8 @@ const CRYSTAL_RISE := 0.3
 const CRYSTAL_SET := 0.42
 const SHEEN_FROM := 0.42
 const SHEEN_TO := 0.6
-const GLASS_FILL_A := 0.22
-const GLASS_RIM_A := 0.75
+const GLASS_FILL_A := 0.38
+const GLASS_RIM_A := 0.9
 const SHEEN_W := 0.35
 const FACETS := 4
 
@@ -216,7 +216,7 @@ static func crystal(ci: CanvasItem, d: FxEffectData, u: float, seed: int, step: 
 	var glass: PackedVector2Array = FxDrawKit.clip_half(poly, hub + axis * front, axis)
 	if glass.size() >= 3:
 		ci.draw_colored_polygon(glass, _a(d.color_2, (GLASS_FILL_A * 0.5 + GLASS_FILL_A * 0.5 * set_u) * fade))
-		ci.draw_colored_polygon(glass, _a(d.color, 0.12 * (1.0 - set_u) * fade))
+		ci.draw_colored_polygon(glass, _a(d.color, 0.25 * (1.0 - set_u) * fade))
 	if set_u > 0.0:
 		ci.draw_polyline(poly + PackedVector2Array([poly[0]]), _a(d.color_2, GLASS_RIM_A * set_u * fade), 2.0, true)
 		for k in FACETS:
@@ -247,7 +247,7 @@ static func crystal(ci: CanvasItem, d: FxEffectData, u: float, seed: int, step: 
 		var band: PackedVector2Array = FxDrawKit.clip_half(poly, c0 + dirn * w, dirn)
 		band = FxDrawKit.clip_half(band, c0 - dirn * w, -dirn)
 		if band.size() >= 3:
-			ci.draw_colored_polygon(band, _a(Palette.WHITE_HOT, 0.3 * sin(su * PI) * fade))
+			ci.draw_colored_polygon(band, _a(Palette.WHITE_HOT, 0.45 * sin(su * PI) * fade))
 
 
 ## Half the wedge's width at distance `r` along `axis` from `hub` (along `side`): the widest point of the polygon's

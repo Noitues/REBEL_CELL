@@ -203,6 +203,9 @@ ease = 1'''
 
 def main() -> None:
     shield_events()
+    for ev in ("block", "shield"):  # round-1 look: bigger bits so they read on the acid vinyl
+        set_field("sticker_slap", ev, "size_px", "6", "ss_crystal")
+        set_field("sticker_slap", ev, "count", "18", "ss_crystal")
     pen_ovals()
     # #98: a double activation fires the wedge visibly twice, "x2" stamped with the second (stand-in budget: a wedge
     # acting, psa1_attack, until build adds its own entry)
