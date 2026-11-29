@@ -10,7 +10,12 @@ const Geom := preload("res://tools/b_capture/ptt1/wheel_geom.gd")
 const ARC_STEPS := 14
 const SEAM_PX := 13.0
 const SEAM_A := 0.8
-const PEN_SHARE := 0.8
+const ARC_DEG := 2.0
+const WOBBLE_PX := 0.5
+const WAVES := 3.0
+const PEN_PX := 2.5
+const PEN_A := 0.95
+const CORE_STEPS := 120
 const BENCH_FS := 11
 const MARGIN := 18.0
 
@@ -91,21 +96,40 @@ func _tint(leaf: Dictionary) -> Color:
 	return Palette.CRT_AMBER if bool(leaf["own"]) else Palette.CELL_ACID
 
 
-## A segment's shape: exactly the polygon its sticker's die-cut edge has.
+## A segment's shape: exactly the sticker's die-cut edge (HqStickerKit.wedge_outer's radii and span), sampled finely.
 func _shape(ring: int, idx: int) -> PackedVector2Array:
-	return HqStickerKit.wedge_outer(_c, Geom.RING_R0[ring] * _k, Geom.RING_R1[ring] * _k, Geom.mid_deg(ring, idx), Geom.pitch(ring) - Geom.GAP_DEG)
+	var r0: float = Geom.RING_R0[ring] * _k
+	var r1: float = Geom.RING_R1[ring] * _k
+	var span: float = Geom.pitch(ring) - Geom.GAP_DEG
+	return HqStickerKit.sector(_c, r0 + (r1 - r0) * HqStickerKit.W_INSET, r1 - (r1 - r0) * HqStickerKit.W_INSET, Geom.mid_deg(ring, idx),
+		span * (1.0 - HqStickerKit.W_INSET), maxi(2, ceili(span / ARC_DEG)))
 
 
-## An empty segment: a grease-pen outline on the paper (the notebook's strokes, wobble seeded so it holds still).
+## An empty segment: one confident ink line on the paper round the segment's shape. The wobble is a slow seeded wave that closes on
+## itself, so the line holds still and never kinks.
 func _pen_outline(poly: PackedVector2Array, seed: int) -> void:
-	for i in poly.size():
-		NotebookInk.stroke(self, poly[i], poly[(i + 1) % poly.size()], NotebookPieces.PEN, look.mark_px * PEN_SHARE, seed * 53 + i, look)
+	_pen_loop(poly, seed)
+
+
+func _pen_loop(poly: PackedVector2Array, seed: int) -> void:
+	var n: int = poly.size()
+	var pts := PackedVector2Array()
+	for i in n:
+		var t: float = float(i) / float(n)
+		var nrm: Vector2 = (poly[(i + 1) % n] - poly[(i - 1 + n) % n]).orthogonal().normalized()
+		var w: float = sin(TAU * (WAVES + seed % 3) * t + float(seed)) * WOBBLE_PX
+		pts.append(poly[i] + nrm * w)
+	pts.append(pts[0])
+	draw_polyline(pts, Color(Palette.INK, PEN_A), PEN_PX, true)
 
 
 ## The round core sticker (a disc die-cut like the wedges; its icon upright), or the empty outline.
 func _disc(c: Vector2, r: float, leaf: Dictionary) -> void:
 	if leaf.is_empty():
-		NotebookInk.circle(self, c, Vector2(r, r), NotebookPieces.PEN, look.mark_px * PEN_SHARE, 1.1, 7, look)
+		var ring := PackedVector2Array()
+		for i in CORE_STEPS:
+			ring.append(c + Vector2(cos(TAU * float(i) / float(CORE_STEPS)), sin(TAU * float(i) / float(CORE_STEPS))) * r)
+		_pen_loop(ring, 7)
 		return
 	var base: Color = Palette.CELL_PINK
 	var inner: float = 1.0 - HqStickerKit.DIE - HqStickerKit.KEYLINE
