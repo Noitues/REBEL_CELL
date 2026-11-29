@@ -2685,6 +2685,9 @@ func tier_for(city_quality: int) -> int:
 ## frame is at least this wide (m; parked_cam's min_w_m) and the kit's focus window as wide, so the focus framing keeps the
 ## PZ2D room size (a 9 m room ~188 px at 1080p) now that two layers can stand 15 m apart.
 @export var zr_pz2_focus_min_m: float = 92.0
+## PZ2L5 (designer: "little wasted space"): with the left anchor (zr_pz2_focus_left) the focus frame is at least this wide (m), not
+## zr_pz2_focus_min_m: the rooms of the current lot fill more of it (a cross street still takes its width from the columns).
+@export var zr_pz2_focus_fit_min_m: float = 70.0
 ## PZ2L (art-pass look match against today's plate: "rooms lead", a band of street under them and a sliver of tower / sky
 ## over them): the share of the frame's height over the top room in the overview (.x) and the focus framing (.y), the
 ## HUD's strip included; the frame's foot stays at least zr_pz2_floor_pad_m under the deepest room (the frame widens when
@@ -2772,6 +2775,25 @@ func tier_for(city_quality: int) -> int:
 ##    and a street lamp (the kit's lamp) stands every `zr_pz2_lamp_every_m` metres along the window (not across a stair shaft).
 @export var zr_pz2_sign_k: float = 1.7
 @export var zr_pz2_lamp_every_m: float = 18.0
+## PZ2L5 (designer 2026-11-29 "1A"): holograms along the netrun street = the kit's FarHolo billboard (netrun_diorama) at street
+##   level: one every `zr_pz2_holo_every_m` m over the window (seeded jitter, colours from the kit's sign colours), width
+##   in `zr_pz2_holo_w_m` (x..y), its foot `zr_pz2_holo_y_m` (x..y) m over grade and `zr_pz2_holo_z_m` m out from the facade; never
+##   in front of an above-grade room.
+@export var zr_pz2_holo_every_m: float = 26.0
+@export var zr_pz2_holo_w_m: Vector2 = Vector2(4.0, 7.0)
+@export var zr_pz2_holo_y_m: Vector2 = Vector2(5.0, 11.0)
+@export var zr_pz2_holo_z_m: float = 2.2
+## PZ2L5 ("3A"): the old flying car (assets/city/vehicles/flying_car.glb) hovers over the street: up to `zr_pz2_car_max` in the
+##   window, `zr_pz2_car_len_m` long, its centre `zr_pz2_car_y_m` over grade and `zr_pz2_car_z_m` out from the facade, in the
+##   gaps between above-grade rooms (never in front of one). 0: none.
+@export var zr_pz2_car_max: int = 2
+@export var zr_pz2_car_len_m: float = 5.5
+@export var zr_pz2_car_y_m: float = 7.0
+@export var zr_pz2_car_z_m: float = 6.5
+## PZ2L5 ("2A"): the ground alternates along the street: every `zr_pz2_ground_seg_m` m each stratum takes (seeded by its
+##   segment) one of these existing strata materials (the kit's stratum_*), or keeps its own (a third of the segments). 0: off.
+@export var zr_pz2_ground_seg_m: float = 22.0
+@export var zr_pz2_ground_pool: PackedStringArray = PackedStringArray(["stratum_fill", "stratum_clay", "stratum_shale", "stratum_rock"])
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

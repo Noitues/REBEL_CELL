@@ -208,6 +208,10 @@ func set_window(cols: Vector2i, mode: String, xr: Vector2 = Vector2.ZERO) -> voi
 		for bl: Variant in sl.get("blades", []):
 			(bl as Dictionary)["h"] = float((bl as Dictionary)["h"]) * cfg.zr_pz2_sign_k
 	sl["lamps"] = lamp_xs(cfg, win, sl.get("shafts", []))
+	sl["holos"] = holo_slots(cfg, win, sl.get("rooms", []))  # PZ2L5: FarHolo billboards on the street
+	sl["cars"] = car_slots(cfg, win, sl.get("rooms", []))  # PZ2L5: the old flying car, hovering
+	sl["ground_seg"] = cfg.zr_pz2_ground_seg_m  # PZ2L5: the ground alternates along the street
+	sl["ground_pool"] = cfg.zr_pz2_ground_pool
 	var under_span: Vector2 = under_span_of(cfg, sl.get("rooms", []))
 	def3d.slice = sl
 	centre = frame.to_world(Vector3((win.x + win.y) * 0.5, 0.0, 0.0))
@@ -674,6 +678,71 @@ static func lamp_xs(c: CityConfig, w: Vector2, shafts: Array) -> Array[float]:
 	return out
 
 
+## PZ2L5: a deterministic hash of two ints (0..1), for the seeded placements. Pure.
+static func hash01(a: int, b: int) -> float:
+	var h: int = ((a * 73856093) ^ (b * 19349663) ^ 83492791) & 0x7FFFFFFF
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7FFFFFFF
+	h = h ^ (h >> 16)
+	return float(h & 0xFFFF) / 65535.0
+
+
+## PZ2L5: true when no above-grade room of `rooms` (stage m; x0 x1 y0 y1, up) lies behind the screen box x .. x + w, y .. y + h
+## (grown `m` metres): a thing hung in front of the facade there would cover a room. Pure.
+static func clear_of_rooms(rooms: Array, x: float, w: float, y: float, h: float, m: float = 0.5) -> bool:
+	for r: Dictionary in rooms:
+		if not bool(r.get("up", false)):
+			continue
+		if float(r["x1"]) + m > x and float(r["x0"]) - m < x + w and float(r["y1"]) + m > y and float(r["y0"]) - m < y + h:
+			return false
+	return true
+
+
+## PZ2L5 (designer "1A"): the street holograms of window `w` over `rooms`: [{x (centre), y (foot), z, w, ci (colour index), i}],
+## one slot every zr_pz2_holo_every_m on a fixed grid of the stage, jittered by the slot's hash, dropped where it would cover
+## a room. Pure.
+static func holo_slots(c: CityConfig, w: Vector2, rooms: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if c.zr_pz2_holo_every_m <= 0.0:
+		return out
+	var k0: int = int(floor(w.x / c.zr_pz2_holo_every_m))
+	var k1: int = int(ceil(w.y / c.zr_pz2_holo_every_m))
+	for k in range(k0, k1 + 1):
+		var x: float = (float(k) + 0.25 + 0.5 * hash01(k, 1)) * c.zr_pz2_holo_every_m
+		if x < w.x or x > w.y:
+			continue
+		var hw: float = lerpf(c.zr_pz2_holo_w_m.x, c.zr_pz2_holo_w_m.y, hash01(k, 2))
+		var y: float = lerpf(c.zr_pz2_holo_y_m.x, c.zr_pz2_holo_y_m.y, hash01(k, 3))
+		if clear_of_rooms(rooms, x - hw * 0.5, hw, y, hw * 0.55):
+			out.append({"x": x, "y": y, "z": c.zr_pz2_holo_z_m, "w": hw, "ci": int(hash01(k, 4) * 97.0), "i": k})
+	return out
+
+
+## PZ2L5 (designer "3A"): the hovering flying cars of window `w` over `rooms`: [{x (centre), y, z, len, yaw (0: nose to +x, 180)}],
+## at most zr_pz2_car_max, one per even share of the window, in the nearest gap (1 m steps within the share) clear of every
+## above-grade room (the car's box, its length, a metre either side). Pure.
+static func car_slots(c: CityConfig, w: Vector2, rooms: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var n: int = maxi(c.zr_pz2_car_max, 0)
+	if n == 0 or w.y <= w.x:
+		return out
+	var share: float = (w.y - w.x) / float(n)
+	var len_m: float = c.zr_pz2_car_len_m
+	for j in n:
+		var mid: float = w.x + share * (float(j) + 0.25 + 0.5 * hash01(j, 11))
+		var found: bool = false
+		var step: float = 0.0
+		while step <= share * 0.5 and not found:
+			for sgn: float in [1.0, -1.0]:
+				var x: float = mid + sgn * step
+				if x - len_m * 0.5 >= w.x and x + len_m * 0.5 <= w.y \
+						and clear_of_rooms(rooms, x - len_m * 0.5, len_m, c.zr_pz2_car_y_m - 1.2, 2.4, 1.0):
+					out.append({"x": x, "y": c.zr_pz2_car_y_m, "z": c.zr_pz2_car_z_m, "len": len_m, "yaw": 0.0 if hash01(j, 12) < 0.5 else 180.0})
+					found = true
+					break
+			step += 1.0
+	return out
+
+
 ## PZ2L4 (note 8; designer: "if we have no underground and in areas not near an underground, we should not be revealing the
 ## underground"): the x span (m) the section under the street opens over: the underground rooms (up false) of `rooms` grown
 ## by zr_pz2_under_near_m each side. Vector2(INF, -INF) (x > y) when there is none. Pure.
@@ -946,7 +1015,7 @@ static func focus_cols(c: CityConfig, n: int, cur: int) -> Vector2i:
 ## PZ2B: the focus framing on columns focus_cols(cur): the parked pose over them, closer (zr_pz2_focus_k of the frame). Pure.
 static func focus_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], cur: int, viewport: Vector2) -> CityIsoCamera:
 	var fc: Vector2i = focus_cols(c, sp.size(), cur)
-	var cam: CityIsoCamera = parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, c.zr_pz2_focus_min_m)
+	var cam: CityIsoCamera = parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, (c.zr_pz2_focus_fit_min_m if c.zr_pz2_focus_left >= 0.0 else c.zr_pz2_focus_min_m))
 	if c.zr_pz2_focus_left < 0.0 or sp.is_empty():
 		return cam
 	# PZ2L4 (note 2; designer: "centering the current isn't the goal, but left side of the screen is the focus ... I don't want

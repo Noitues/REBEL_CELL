@@ -75,7 +75,7 @@ func test_focus_frame_anchors_the_current_column_left() -> void:
 		var fc0: Vector2i = CityNetrunLot.focus_cols(_cfg, sp.size(), cur)
 		var hw: Vector2 = CityNetrunLot.hull(sp, fc0.x, fc0.y)
 		if hw.y - hw.x < w * 0.7:  # (a step across a cross street needs the frame's width for both columns)
-			assert_true(at >= -0.001 and at <= 0.2, "step %d: the current column stands in the frame's left fifth (%.3f)" % [cur, at])
+			assert_true((at >= -0.001 and at <= 0.2) or absf(xr.x - hw.x) < 0.01, "step %d: the current column stands in the frame's left fifth (%.3f; xr %s hull %s)" % [cur, at, str(xr), str(hw)])
 		else:
 			assert_true(hw.x >= xr.x - 0.01 and hw.y <= xr.y + 0.01, "step %d: both columns stay in frame" % cur)
 	# the last steps: the frame holds at the street's end and still holds the focus columns
@@ -144,3 +144,52 @@ func test_more_lamps_clear_of_shafts() -> void:
 	for x: float in xs:
 		assert_false(x > 19.0 and x < 31.0, "none across a stair shaft")
 	assert_gt(_cfg.zr_pz2_sign_k, 1.0, "bigger signs")
+
+
+## PZ2L5 "1A": street holograms (the kit's FarHolo) on a fixed grid of the stage, seeded, never in front of an above-grade room.
+func test_street_holograms_seeded_and_clear_of_rooms() -> void:
+	var rooms: Array = [{"x0": 20.0, "x1": 40.0, "y0": 0.0, "y1": 20.0, "up": true}]
+	var a: Array[Dictionary] = CityNetrunLot.holo_slots(_cfg, Vector2(0.0, 120.0), rooms)
+	var b: Array[Dictionary] = CityNetrunLot.holo_slots(_cfg, Vector2(0.0, 120.0), rooms)
+	assert_eq(a, b, "seeded: the same window gives the same boards")
+	assert_gt(a.size(), 1, "more than one board along the street")
+	for h: Dictionary in a:
+		var hw: float = float(h["w"])
+		assert_true(CityNetrunLot.clear_of_rooms(rooms, float(h["x"]) - hw * 0.5, hw, float(h["y"]), hw * 0.55, 0.0), "none over a room")
+	var w2: Array[Dictionary] = CityNetrunLot.holo_slots(_cfg, Vector2(60.0, 120.0), rooms)
+	for h2: Dictionary in w2:
+		assert_true(a.any(func(e: Dictionary) -> bool: return is_equal_approx(float(e["x"]), float(h2["x"]))), "a window rebuild keeps the grid")
+
+
+## PZ2L5 "3A": the old flying car hovers in a gap, never in front of an above-grade room; the glb is the city's own.
+func test_hover_car_in_the_gaps() -> void:
+	var rooms: Array = [{"x0": 10.0, "x1": 30.0, "y0": 3.0, "y1": 15.0, "up": true}, {"x0": 60.0, "x1": 80.0, "y0": 3.0, "y1": 15.0, "up": true}]
+	var cars: Array[Dictionary] = CityNetrunLot.car_slots(_cfg, Vector2(0.0, 100.0), rooms)
+	assert_gt(cars.size(), 0, "a car")
+	assert_true(cars.size() <= _cfg.zr_pz2_car_max)
+	for c: Dictionary in cars:
+		var l: float = float(c["len"])
+		assert_true(CityNetrunLot.clear_of_rooms(rooms, float(c["x"]) - l * 0.5, l, float(c["y"]) - 1.2, 2.4, 0.0), "never covering a room")
+	assert_eq(cars, CityNetrunLot.car_slots(_cfg, Vector2(0.0, 100.0), rooms), "seeded")
+	assert_true(ResourceLoader.exists("res://assets/city/vehicles/flying_car.glb"), "the old model")
+	assert_true(CityNetrunLot.car_slots(_cfg, Vector2(0.0, 100.0), [{"x0": 0.0, "x1": 100.0, "y0": 0.0, "y1": 30.0, "up": true}]).is_empty(), "no gap, no car")
+
+
+## PZ2L5 "2A": the ground alternates along the street by existing strata materials, seeded by the segment.
+func test_ground_alternates_by_segment() -> void:
+	assert_gt(_cfg.zr_pz2_ground_seg_m, 0.0)
+	var seen: Dictionary = {}
+	for k in 40:
+		var hv: int = int(CityNetrunLot.hash01(k, 6) * 65535.0)
+		seen[hv % 3 != 0] = true
+	assert_eq(seen.size(), 2, "some segments keep their own material, some take another")
+	for m: String in _cfg.zr_pz2_ground_pool:
+		assert_true(m.begins_with("stratum_"), "an existing strata material")
+	assert_eq(CityNetrunLot.hash01(5, 6), CityNetrunLot.hash01(5, 6), "deterministic")
+	var kit: NetrunModuleKit = NetrunModuleKit.new(CityNetrunLot.game_def(), 1)
+	var layers: Array = [{"name": "paving", "mat": "stratum_paving", "y0": 0.0, "y1": -1.0}]
+	var plain: Node3D = kit.strata(layers, 0.0, 100.0, 10.0, 24.0, [])
+	var varied: Node3D = kit.strata(layers, 0.0, 100.0, 10.0, 24.0, [], _cfg.zr_pz2_ground_seg_m, _cfg.zr_pz2_ground_pool)
+	assert_gt(varied.get_child_count(), plain.get_child_count(), "the stratum is cut into segments")
+	plain.free()
+	varied.free()
