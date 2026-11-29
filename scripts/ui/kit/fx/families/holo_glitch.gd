@@ -43,6 +43,8 @@ const BITS_AHEAD := 1.2
 const BITS_BEHIND := 0.6
 const BITS_RIM := 3
 const BITS_ON := 0.75
+## The share of the clean end it takes to settle on the owner's own colour (the rest holds it plain).
+const SETTLE_SHARE := 0.5
 
 static var _cfg: FxFamilyData = null
 
@@ -154,7 +156,7 @@ static func glow(d: FxEffectData, ctx: Dictionary) -> Color:
 ## colour (ctx.poly_color) and its lines fade, so the owner's plain colour is what is left.
 static func settle_of(d: FxEffectData, p: Dictionary, ts: float) -> float:
 	var t0: float = clean_t(d, p)
-	return clampf((ts - t0) / maxf(0.001, float(p["total"]) - t0), 0.0, 1.0)
+	return clampf((ts - t0) / maxf(0.001, (float(p["total"]) - t0) * SETTLE_SHARE), 0.0, 1.0)
 
 
 ## When the sweep is done (s): the clean end state holds from here to the event's end (its last `fade_share`).
