@@ -55,3 +55,5 @@ run_stack_under = true
 run_seat_real_web = false
 final_band_storeys = 3
 final_under_rooms = 1
+final_lot_slots = 4
+final_slot_step_lots = 0.25

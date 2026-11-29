@@ -10,7 +10,10 @@ const CAMPAIGNS: Array[int] = [7, 11, 5]
 const BAND_STREETS := 120
 const FRAME_STREETS := 10
 const VIEW := Vector2(1920, 1080)
-const MIN_ROOM_PX := 120.0
+const MIN_ROOM_PX := 180.0
+## PZ2E: a focus step whose two layers stand on lots with a passed lot between them (a cross street or open lots too small
+## for the layer: the real gap) frames rooms smaller; counted and reported apart, held over this.
+const GAP_ROOM_PX := 80.0
 ## Deeper slots past the one underground level: at most this share of the columns (no band storey and no level left).
 const DEEP_SHARE_MAX := 0.03
 
@@ -34,6 +37,9 @@ func _street(c: BCampaignState, i: int) -> Array:
 func test_rows_band_and_focus_room_size() -> void:
 	var widths: Array[float] = []
 	var small: Array[String] = []
+	var gap_w: Array[float] = []
+	var gap_steps: int = 0
+	var steps: int = 0
 	var bad_band: Array[String] = []
 	var cols_n: int = 0
 	var deep_cols: int = 0
@@ -82,13 +88,17 @@ func test_rows_band_and_focus_room_size() -> void:
 				continue
 			done += 1
 			var f: NetrunLotFrame = lot["frame"]
-			var sp: Array[Vector2] = CityNetrunLot.column_spans(f, run["columns"])
+			var sp: Array[Vector2] = lot["spans"]  # PZ2E: the game's framing inputs (the layers' room spans)
 			var rooms: Array = (lot["slice"] as Dictionary).get("rooms", [])
 			var ex: Dictionary = lot["expect"]
 			for cur in range(-1, sp.size()):
 				var cam: CityIsoCamera = CityNetrunLot.focus_cam(_cfg, f, rooms, sp, cur, VIEW)
 				var fc: Vector2i = CityNetrunLot.focus_cols(_cfg, sp.size(), cur)
 				var x_win: Vector2 = CityNetrunLot.hull(sp, fc.x, fc.y)
+				var cols: Array = run["columns"]
+				var gap: bool = int(cols[fc.y]) - int(cols[fc.x]) >= 2
+				steps += 1
+				gap_steps += 1 if gap else 0
 				for nid: Variant in ex:
 					var r: Rect2 = ex[nid]
 					if r.end.x < x_win.x or r.position.x > x_win.y:
@@ -97,11 +107,19 @@ func test_rows_band_and_focus_room_size() -> void:
 					var a: Vector2 = cam.project(f.to_world(Vector3(r.position.x, mid_y, 0.0)))
 					var b: Vector2 = cam.project(f.to_world(Vector3(r.end.x, mid_y, 0.0)))
 					var w: float = absf(b.x - a.x)
+					if gap:
+						gap_w.append(w)
+						if w < GAP_ROOM_PX:
+							small.append("%d/%d cur %d room %d: %.0f px (gap)" % [camp, i, cur, int(nid), w])
+						continue
 					widths.append(w)
 					if w < MIN_ROOM_PX:
 						small.append("%d/%d cur %d room %d: %.0f px" % [camp, i, cur, int(nid), w])
 		assert_eq(done, FRAME_STREETS, "campaign %d: %d streets with a lot" % [camp, FRAME_STREETS])
 	widths.sort()
+	gap_w.sort()
+	gut.p("PZ2E focus: %d steps, %d across a passed lot (room px min %.0f median %.0f over %d rooms)" % [steps, gap_steps,
+		gap_w[0] if not gap_w.is_empty() else 0.0, gap_w[gap_w.size() / 2] if not gap_w.is_empty() else 0.0, gap_w.size()])
 	gut.p("PZ2D band: %d columns, %d over the one under level (%.1f %%); focus room px min %.0f median %.0f over %d rooms"
 		% [cols_n, deep_cols, 100.0 * float(deep_cols) / maxf(float(cols_n), 1.0), widths[0] if not widths.is_empty() else 0.0,
 		widths[widths.size() / 2] if not widths.is_empty() else 0.0, widths.size()])

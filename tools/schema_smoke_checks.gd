@@ -1114,6 +1114,12 @@ func _rc1_city_config() -> int:
 	var bad_fb := BCityConfigData.new()
 	bad_fb.final_band_storeys = 0
 	if bad_fb.validate().is_empty(): fails += 1
+	# PZ2E: the final stretch's sub-columns (designer 2026-11-28, shorter stretch, no shared columns).
+	print("PZ2E lot sub-columns (expect 4 0.25): ", c.final_lot_slots, " ", c.final_slot_step_lots)
+	if c.final_lot_slots != 4 or not is_equal_approx(c.final_slot_step_lots, 0.25): fails += 1
+	var bad_ls := BCityConfigData.new()
+	bad_ls.final_slot_step_lots = 0.5
+	if bad_ls.validate().is_empty(): fails += 1
 	# SY6b: a raid route's city-mode stops (claimed sites near the real walk to our HQ).
 	print("SY6b route pass lots (expect 4): ", c.route_pass_lots)
 	if c.route_pass_lots != 4: fails += 1

@@ -17348,3 +17348,33 @@ as far apart. Also I don't think each netrun room needs to be aligned in the sam
 Ruling: room size stays; the netrun stretch is shorter (it starts nearer the target) so rooms sit closer together; rooms no longer share
 columns: each sits in its real building on the stretch. Supersedes "one lot per netrun column" (2026-11-28 final-stretch default).
 Built in PZ2E (layout, build); art-pass re-frames its PZ2L look pass on top (art/pz2-look held until then).
+## 2026-11-28 PZ2E: shorter final stretch, layers on sub-columns of the real lots (designer "netrun spacing", flag off)
+Round pz2e (branch port-b/pz2e from port-campaign-b 2abbe69e6). Brief docs/handoff/playtest/briefs/PZ2E.md. `zr_pz2_on` stays false;
+flag off = the RC4b rooms bit for bit (place_final runs only on a final-stretch map: the legacy goldens, proto_replay included, the
+jump starts and the bots never see it). Save format unchanged.
+- Rules (items 1, 2): BStreetRun.place_final. Each run lot up to the end lot has `final_lot_slots` (4) sub-columns along its frontage,
+  `final_slot_step_lots` (0.25 = 15 m on the 60.6 m lot) apart, centred on the lot (BCityConfigData, b_city_config.tres, schema
+  smoke check). A layer takes one sub-column (one vertical line), so several layers share a lot; a sub-column's seats are the PZ2D
+  rows band at its own x: the lot's real frontage building's storeys 0-2 (never the site's own building) and the one underground
+  level (the shallowest seated of s / f / s2). Layers go back from the end lot (the end room on it) each to the first sub-column
+  that holds all its rooms (a lot too small for the layer, e.g. a cross street or open lots, is passed and stays empty): the fewest
+  lots. A lot's layers then take adjacent sub-columns placed so the widest step between two layers is the least (_justify). Inside
+  a sub-column the PZ2D share sends the last rows to the under level, the rest take the lowest band storeys, top seat down in row
+  order (ties by id): every layer one vertical line, layers strictly left to right, so PNB1 holds by construction. Deeper slots only
+  if nothing else is left (0 on 240 streets). street_run "columns" = each layer's lot (from its rooms; repeats allowed). Records
+  carry "sub"; x_along_bu = (lot + sub offset) x lot_bu.
+  Measured (campaign 7, 240 streets): lots used 8 / 8 / 8 (min / median / max) -> 2 / 3 / 7; run 485 m on every street -> 121 /
+  182 / 424 m; step between two layers median 0.25 lot (15 m), p95 1.25 lots; under 31 % (PZ2D 36 %); 0 street fallbacks, 0 short.
+  PNB1 on the real lot: 0 streets with crossed links, 0 rooms outside a building or the under band (test_pz2a_lot).
+- Lot / framings (item 3, the framings' inputs): NetrunLotSlice.stack_columns groups by (lot, sub-column); from_run returns "spans"
+  (each layer's rooms' hull, layer_spans), which CityNetrunLot.build uses instead of the column lots' spans. The focus frame is at
+  least zr_pz2_focus_min_m (92 m) wide (parked_cam's min_w_m) and the focus kit window as wide (focus_win), so two layers 15 m
+  apart keep the PZ2D room size. 30-street sample (10 each on 7, 11, 5): focus room px min 183 / median 184 (PZ2D 186 / 187) on
+  256 of 270 focus steps; the 14 steps (5 %) whose two layers stand across a passed lot (the real gap of a cross street or open
+  lots, 1.25-3.25 lots) frame rooms at min 90 / median 153 px (both layers held in frame, PZ2B camera ruling). Open below.
+- Tests: test_pz2e_stretch (new, fast: the stretch, one sub-column a layer, order, one room a seat, band, seeded, golden digest
+  tests/fixtures/pz2e/final_stretch_golden.json); test_pz2b_final_stretch (columns non-decreasing), test_pz2d_rows_band (180 px,
+  gap steps reported apart, >= 80 px), test_pz2c_lot_framing (the layer spans). The capture (pz2b_capture) prints PZ2EMAP.
+- Open for the designer: a focus step across a cross street (5 % of steps) cannot hold both layers at the room size: (a) accept the
+  smaller rooms there, (b) the focus frames the next layer alone across such a gap, (c) let a small lot take deeper under slots so
+  fewer lots are passed (measured: gaps over a lot 115 -> 96 of 1680 steps, 2.1 % of layers deep, the frames taller).

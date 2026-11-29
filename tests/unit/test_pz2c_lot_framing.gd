@@ -64,7 +64,7 @@ func test_framings_hold_their_rooms_and_cut_the_foreground() -> void:
 			continue
 		var f: NetrunLotFrame = lot["frame"]
 		var cols: Array = (lot["run"] as Dictionary)["columns"]
-		var sp: Array[Vector2] = CityNetrunLot.column_spans(f, cols)
+		var sp: Array[Vector2] = lot["spans"]  # PZ2E: the game's framing inputs (the layers' room spans)
 		var all_rooms: Array = _rooms_in(lot, CityNetrunLot.hull(sp, 0, sp.size() - 1))
 		var cams: Array = [[CityNetrunLot.overview_cam(_cfg, f, all_rooms, sp, VIEW), Vector2i(0, sp.size() - 1)]]
 		for cur: int in [-1, 2, sp.size() - 1]:
@@ -102,7 +102,7 @@ func test_glide_keeps_the_cut_at_the_facade_and_the_kit_stands_on_its_columns() 
 	var f: NetrunLotFrame = lot["frame"]
 	var run: Dictionary = lot["run"]
 	var cols: Array = run["columns"]
-	var sp: Array[Vector2] = CityNetrunLot.column_spans(f, cols)
+	var sp: Array[Vector2] = lot["spans"]  # PZ2E: the game's framing inputs (the layers' room spans)
 	var rooms: Array = (lot["slice"] as Dictionary).get("rooms", [])
 	var a: CityIsoCamera = CityNetrunLot.overview_cam(_cfg, f, rooms, sp, VIEW)
 	var b: CityIsoCamera = CityNetrunLot.focus_cam(_cfg, f, rooms, sp, -1, VIEW)

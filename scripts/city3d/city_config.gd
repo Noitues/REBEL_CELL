@@ -2680,6 +2680,10 @@ func tier_for(city_quality: int) -> int:
 ## their rooms' extent (the overview keeps zr_pz2_frame_k).
 @export var zr_pz2_focus_cols: int = 2
 @export var zr_pz2_focus_k: float = 1.3
+## PZ2E (designer 2026-11-28: "the room size seems fine"; the stretch is shorter, several layers share a lot): the focus
+## frame is at least this wide (m; parked_cam's min_w_m) and the kit's focus window as wide, so the focus framing keeps the
+## PZ2D room size (a 9 m room ~188 px at 1080p) now that two layers can stand 15 m apart.
+@export var zr_pz2_focus_min_m: float = 92.0
 ## PZ2B (STANDING_RULES: hide every obstacle between camera and subject): a prism whose centre stands more than this far (m)
 ## in front of the run's facade, within the lot's window grown by `zr_pz2_fg_pad_m` along the street, is flattened.
 @export var zr_pz2_fg_m: float = 6.0
