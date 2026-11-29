@@ -57,3 +57,13 @@ func test_right_stack_does_not_overlap_1920() -> void:
 
 func test_combo_seam_is_thin() -> void:
 	assert_lte(RootDoctrineLayer.SEAM_W, 0.015, "the combo seam is a thin line")
+
+
+## HQ5 (designer 2026-11-29): the /root wheel is centred on the screen horizontally.
+func test_wheel_is_centred_on_the_screen() -> void:
+	var r: Rect2 = BHqScreen.STAGE_RECTS["CORE"]
+	assert_almost_eq(r.position.x + r.size.x * 0.5, 0.5, 0.001, "the core's centre is the stage's centre")
+	var cr: Rect2 = BHqScreen.STAGE_RECTS["CREW"]
+	var rp: Rect2 = BHqScreen.STAGE_RECTS["REPAIR"]
+	assert_gte(r.position.x, cr.end.x, "the wheel clears the crew panel")
+	assert_lte(r.end.x, rp.position.x, "and the right stack")
