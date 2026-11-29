@@ -7,8 +7,8 @@ extends Control
 
 ## HQ2 (designer 2026-11-29): a sticker is the wedge it sits on (HqStickerKit.doctrine_wedge), icon only: the words are gone.
 ## HQ3: the combo seam's total width (share of the wheel's side) and the paper-white core's share of it.
-const SEAM_W := 0.016
-const SEAM_CORE := 0.35
+const SEAM_W := 0.034
+const SEAM_CORE := 0.4
 const HOVER_W := 0.006
 
 var platter: HqPlatter = null
@@ -136,11 +136,12 @@ func _seam(cb: Dictionary, side: float) -> void:
 	var perp := Vector2(-along.y, along.x)
 	var w: float = side * SEAM_W
 	var deg: float = seam_deg(cb)
+	draw_line(ends[0], ends[1], Color(Palette.TOON_INK, 0.85), w * 1.25, true)
 	for k in 2:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(doc.get(int(ws[k]), "")))
 		var col: Color = tag_color(d.tags[0]) if d != null else Palette.NET_CYAN
 		# the half toward wedge k: the side its centre lies on
 		var toward: float = signf(wrapf(platter.wedge_deg(int(ws[k])) - deg, -180.0, 180.0))
-		var off: Vector2 = perp * toward * w * 0.25
-		draw_line(ends[0] + off, ends[1] + off, col.lightened(0.25), w * 0.5, true)
+		var off: Vector2 = perp * toward * w * 0.22
+		draw_line(ends[0] + off, ends[1] + off, col.lightened(0.25), w * 0.46, true)
 	draw_line(ends[0], ends[1], Palette.PAPER, w * SEAM_CORE, true)
