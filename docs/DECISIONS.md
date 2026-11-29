@@ -4802,3 +4802,8 @@ Applied:
 - Index tabs (art/dock1) approved: READY to build.
 - Netrun: the blue beam is the vault marker beam (the netrun's goal room, NetrunB4Marks VaultBeam). Asked the designer what to do
   with it.
+
+## 2026-11-29 Designer: remove the netrun vault beam (art-pass PZ2L)
+- Verbatim: "C" (asked: the big blue beam marks the netrun's goal room; A shorter and thinner, B keep, C remove).
+- Applied: art/pz2-look, config `zr_b4_vault_beam_on` (default off) gates NetrunB4Marks' vault searchlight; the vault keeps its
+  ring and label. Test test_vault_beam_is_off. Netrun look (rooms at today's size, black block fixed, no beam) READY to build.
