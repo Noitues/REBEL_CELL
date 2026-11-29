@@ -25,7 +25,7 @@ func test_default_is_the_winner_with_every_event() -> void:
 	for ev in HoloGlitch.EVENTS:
 		var e: FxEventData = cfg.event_for(ev)
 		assert_not_null(e, String(ev))
-		assert_eq(e.effects.size(), 1, String(ev))
+		assert_eq(e.effects.size(), 2 if ev == &"take_corp" else 1, String(ev))  # FX5-2: take_corp carries holo_bits
 		assert_eq(e.effects[0].kind, &"holo_scan", String(ev))
 
 

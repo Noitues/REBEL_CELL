@@ -108,6 +108,8 @@ func _ctx(f: String, film: Array, ours: int, corp: int, budget: float) -> Dictio
 			if not ctx.has("from") or film[1] == "wedge":
 				ctx["from"] = center  # the corp reaches in from the hub
 			if ev == "take_corp":
+				# FX5-2 (#19): a corp take comes in from the rim toward the hub
+				ctx["from"] = v.call("seg_point", tgt, float(k["R_OUT"]) + 40.0)
 				ctx["was_color"] = look.vinyl_ours
 				ctx["under_color"] = look.enamel_corp  # the lab board does not land: paint the new owner under it
 			if ev in ["screen_enter_raid", "loading_done"]:

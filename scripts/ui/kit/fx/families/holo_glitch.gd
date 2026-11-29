@@ -14,13 +14,17 @@ extends RefCounted
 ## ctx.seed (FxKit.h only). Context: poly (the piece), at, from (where the corp reaches in from), poly_color (the
 ## corp's colour), was_color (the colour it replaces; nothing drawn ahead of the front without it), reveal, under_color
 ## (a lab whose board does not land: the new owner painted under all), budget, shake.
+## FX5-2 (designer reel notes round 1, #19 / #85): a corp take comes in from the rim toward the hub (ctx.from: a point
+## past the wedge's rim), corp-colour 0 / 1 bits riding the front (a `holo_bits` effect in the event: its count and
+## glyph size), and the clean end state is the new owner's own colour (ctx.poly_color: the corp's wedge) with the
+## holo lines fading off it, so the corp wedge is what is left underneath.
 
 const PATH := "res://content/config/fx/families/holo_glitch.tres"
 ## The game events (PATH's order; the first is the default).
 const EVENTS: Array[StringName] = [&"take_corp", &"corp_special_flash", &"corp_special_other", &"intent_reveal",
 	&"shield_wall", &"corp_plate", &"screen_enter_raid", &"screen_leave_raid", &"hq_open", &"loading_done"]
 ## The kinds this family draws itself.
-const KINDS: Array[StringName] = [&"holo_scan"]
+const KINDS: Array[StringName] = [&"holo_scan", &"holo_bits"]
 ## Shape constants (geometry, not tuning). Steps per drawn frame; the scanline pitch (px); the scan bar's width (px)
 ## and its tear slices; how many cells ahead of the front the blocks ride and the share of them flipped on a step;
 ## the share of a shred's life it spends peeling up before it flies.
@@ -33,6 +37,14 @@ const BLOCK_ON := 0.55
 const PEEL := 0.3
 ## How far the holo light leans from the new owner's own colour (ctx.poly_color) to the effect's ink (the corp's glow).
 const GLOW_MIX := 0.45
+## The bits riding the front (holo_bits): the band they ride in (glyphs ahead of / behind the front), their dark rim
+## (px) and the share of them lit on a step.
+const BITS_AHEAD := 1.2
+const BITS_BEHIND := 0.6
+const BITS_RIM := 3
+const BITS_ON := 0.75
+## The share of the clean end it takes to settle on the owner's own colour (the rest holds it plain).
+const SETTLE_SHARE := 0.5
 
 static var _cfg: FxFamilyData = null
 
@@ -81,7 +93,7 @@ static func step_i(p: Dictionary, t: float) -> int:
 ## Draws effect `f` (one of KINDS) of plan `p` at real time `t` on `ci`.
 static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
 	if StringName(f["kind"]) != &"holo_scan":
-		return
+		return  # holo_bits is drawn by the scan it rides
 	var u: float = FxKit.fx_u(p, f, t)
 	if u < 0.0 or u > 1.0:
 		return
@@ -140,6 +152,13 @@ static func glow(d: FxEffectData, ctx: Dictionary) -> Color:
 	return c
 
 
+## How far (0..1) the clean end state has settled at stepped time `ts`: the holo light eases to the new owner's own
+## colour (ctx.poly_color) and its lines fade, so the owner's plain colour is what is left.
+static func settle_of(d: FxEffectData, p: Dictionary, ts: float) -> float:
+	var t0: float = clean_t(d, p)
+	return clampf((ts - t0) / maxf(0.001, (float(p["total"]) - t0) * SETTLE_SHARE), 0.0, 1.0)
+
+
 ## When the sweep is done (s): the clean end state holds from here to the event's end (its last `fade_share`).
 static func clean_t(d: FxEffectData, p: Dictionary) -> float:
 	return float(p["total"]) * (1.0 - clampf(d.fade_share, 0.0, 1.0))
@@ -153,16 +172,19 @@ static func scan_front(d: FxEffectData, p: Dictionary, ts: float) -> float:
 
 
 ## The corp's fill: its colour scan-lined (lines of the second ink every SCAN_PX, offset by the step).
-static func holo_fill(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, tint: Color, step: int) -> void:
+static func holo_fill(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, tint: Color, step: int,
+		lines: float = 1.0) -> void:
 	if not drawable(poly):
 		return
-	ci.draw_colored_polygon(poly, _a(tint, 0.9))
+	ci.draw_colored_polygon(poly, _a(tint, lerpf(1.0, 0.9, lines)))
+	if lines <= 0.0:
+		return
 	var r: Rect2 = _bounds(poly)
 	var y: float = r.position.y + float(step % int(SCAN_PX))
 	while y < r.end.y:
 		for seg in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(r.position.x - 1.0, y),
 				Vector2(r.end.x + 1.0, y)]), poly):
-			ci.draw_polyline(seg, _a(d.color.lerp(d.color_2, 0.35), 0.6 * tint.a), 1.0)
+			ci.draw_polyline(seg, _a(d.color.lerp(d.color_2, 0.35), 0.6 * tint.a * lines), 1.0)
 		y += SCAN_PX
 
 
@@ -170,7 +192,11 @@ static func holo_fill(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array,
 ## passes; blocks of `size_px` ride ahead of it, displaced up to `spread_px`.
 static func holo_scan(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float, seed: int, count: int, ctx: Dictionary,
 		poly: PackedVector2Array) -> void:
+	var settle: float = settle_of(d, p, ts)
 	var tint: Color = glow(d, ctx)
+	if ctx.has("poly_color"):
+		var own: Color = ctx["poly_color"]
+		tint = tint.lerp(Color(own, tint.a), settle)
 	var dir: Vector2 = reach_dir(ctx, poly, seed)
 	var lo: float = INF
 	var hi: float = -INF
@@ -187,7 +213,7 @@ static func holo_scan(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float,
 	if ctx.has("was_color") and drawable(ahead):
 		ci.draw_colored_polygon(ahead, ctx["was_color"])
 	if not reveal:
-		holo_fill(ci, d, behind, tint, step)
+		holo_fill(ci, d, behind, tint, step, 1.0 - settle)
 	var a: float = p["a"]
 	var edge_on: bool = ts >= a * 0.5 or step % 2 == 0  # the corp's edge blinks on through the wind-up
 	if fu > 0.0 and fu < 1.0:
@@ -198,9 +224,13 @@ static func holo_scan(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float,
 			ci.draw_colored_polygon(bar, _a(d.color_2, 0.95))
 		if step == step_i(p, a) and not reveal:
 			_tear(ci, d, behind, tint, seed, step)
-	if edge_on and not reveal:
-		ci.draw_polyline(_closed(poly), _a(tint.lerp(d.color_2, 0.6), 1.0), 2.0, true)
+	if edge_on and not reveal and settle < 1.0:
+		ci.draw_polyline(_closed(poly), _a(tint.lerp(d.color_2, 0.6), 1.0 - settle), 2.0, true)
 	_shreds(ci, d, p, ts, seed, count, ctx, poly, dir, lo, hi)
+	if fu > 0.0 and fu < 1.0:
+		var bits: Dictionary = FxFamPrims.fx_of(p, &"holo_bits")
+		if not bits.is_empty():
+			holo_bits(ci, FxFamPrims.data(bits), poly, seed, step, dir, s_f)
 
 
 ## The blocks B lent: the piece's grid of `size_px` cells; those up to BLOCK_BAND cells ahead of the front flip, hard
@@ -277,3 +307,30 @@ static func _shreds(ci: CanvasItem, d: FxEffectData, p: Dictionary, ts: float, s
 		ci.draw_colored_polygon(piece, _a(ctx["was_color"], alpha))
 		ci.draw_polyline(_closed(piece), _a(Palette.INK, alpha), 1.0, true)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The corp's bits riding the front (holo_bits): `count` 0 / 1 glyphs of `size_px` in the effect's colour (the corp's),
+## a dark rim, spread across the front's line inside the piece from BITS_AHEAD glyphs ahead of it to BITS_BEHIND
+## behind; each is lit on a seeded share of the steps and flips 0 / 1 on its step (holo: stepped, no easing).
+static func holo_bits(ci: CanvasItem, d: FxEffectData, poly: PackedVector2Array, seed: int, step: int, dir: Vector2,
+		s_f: float) -> void:
+	var along: Vector2 = dir.orthogonal()
+	var lo: float = INF
+	var hi: float = -INF
+	for q in poly:
+		lo = minf(lo, q.dot(along))
+		hi = maxf(hi, q.dot(along))
+	var f: Font = Palette.mono()
+	var px: int = maxi(FxFamCodeBits.GLYPH_MIN_PX, int(d.size_px))
+	for k in d.count:
+		if FxKit.h(seed, k, 600 + step) > BITS_ON:
+			continue
+		var w: float = lerpf(lo, hi, (float(k) + FxKit.h(seed, k, 610)) / float(maxi(1, d.count)))
+		var dep: float = lerpf(-BITS_BEHIND, BITS_AHEAD, FxKit.h(seed, k, 620 + step)) * px
+		var q: Vector2 = dir * (s_f + dep) + along * w
+		if not Geometry2D.is_point_in_polygon(q, poly):
+			continue
+		var g: String = "1" if FxKit.h(seed, k, 630 + step) > 0.5 else "0"
+		var o: Vector2 = q + Vector2(-f.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, px * 0.36)
+		ci.draw_string_outline(f, o, g, HORIZONTAL_ALIGNMENT_LEFT, -1, px, BITS_RIM, Palette.INK)
+		ci.draw_string(f, o, g, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(d.color, 1.0))

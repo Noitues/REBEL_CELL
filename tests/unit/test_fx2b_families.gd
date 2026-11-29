@@ -207,8 +207,8 @@ func _k(fam: Script, name: String) -> Variant:
 
 const EVENTS_B := {
 	"pen_draw_on": ["route", "threat_route", "ring", "outline", "x_mark", "strike", "chain_link", "reach_hatch", "legal_cells", "frame_select", "ink_over_pencil", "retaken"],
-	"code_bits": ["card_play", "gain_ram", "take_us", "reward_bits", "room_bits", "credits_flight"],
-	"number_pop": ["damage", "hp_dip", "credits_count", "charge_tick", "hud_tag", "heat_rail", "raid_hit", "counter"],
+	"code_bits": ["card_play", "gain_ram", "take_us", "reward_bits", "room_bits", "credits_flight", "dissolve"],
+	"number_pop": ["credits_count", "charge_tick", "hud_tag", "heat_rail", "raid_hit", "counter"],
 	"press_in": ["send_it", "deploy", "verb", "chip", "continue", "menu_chip"],
 }
 
@@ -226,7 +226,7 @@ func test_the_winner_is_the_default_and_every_event_is_there() -> void:
 
 
 func test_number_reads_by_130_ms_and_the_whole_is_short() -> void:
-	for event in FxFamNumberPop.EVENTS:
+	for event in FxFamNumberPop.STAMP_EVENTS:
 		var ctx: Dictionary = _ctx(2)
 		var p: Dictionary = FxFamNumberPop.plan(event, ctx)
 		assert_true(float(p["total"]) <= 0.3 + EPS, "%s whole <= 300 ms" % event)
@@ -267,25 +267,26 @@ func test_card_play_sticker_holds_on_the_target_and_bits_run_in_the_overlap() ->
 	assert_almost_eq(float(bits["t0"]), float(p["total"]), EPS, "the bits start as the play ends")
 	assert_true(float(bits["t0"]) + float(bits["dur"]) <= float(p["end"]) + EPS, "the bits end inside the overlap")
 	assert_almost_eq(float(p["end"]) - float(p["total"]), 0.135, 0.002, "the overlap is 135 ms")
-	assert_lt(int(bits["count"]), 12, "fewer than 12 cells")
-	# the bits are one glyph size and the cells carry the sticker's colours with a die-cut edge
+	assert_lt(int(bits["count"]), 20, "fewer than 20 bits")
+	# FX5 (#57 / #58): the bits are glyphs in the owner's colour on nothing, one small size: no boxes, no circles
 	var seen: Dictionary = {}
-	var cells: int = 0
-	var rim: int = 0
+	var shapes: int = 0
+	var off_colour: int = 0
 	for k in 12:
 		var t: float = float(bits["t0"]) + float(bits["dur"]) * (k + 0.5) / 12.0
 		for pr in FxFamCodeBits.frame(p, t, ctx):
 			if pr["k"] == &"text" and pr["s"] in ["0", "1"]:
 				seen[int(pr["px"])] = true
-			if pr["k"] == &"rect":
-				cells += 1
-				if Color(pr["c"]).is_equal_approx(Palette.WHITE_HOT):
-					rim += 1
+				var c: Color = pr["c"]
+				if not Color(c, 1.0).is_equal_approx(Color(Palette.CELL_ACID, 1.0)):
+					off_colour += 1
+			if pr["k"] in [&"rect", &"circle"]:
+				shapes += 1
 	assert_eq(seen.size(), 1, "all glyphs one size")
-	assert_gt(cells, 0, "cells are drawn")
-	assert_gt(rim, 0, "cells have a die-cut edge")
+	assert_eq(shapes, 0, "no boxes or circles")
+	assert_eq(off_colour, 0, "glyphs in the owner's colour")
 	var d: FxEffectData = bits["data"]
-	assert_true(d.size_px >= 26.0, "bigger glyphs")
+	assert_true(d.size_px <= 18.0, "small glyphs")
 
 
 func test_fx5_send_it_peels_top_right_flies_to_the_core_and_presses_throw_nothing() -> void:

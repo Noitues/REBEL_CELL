@@ -8,6 +8,9 @@ extends Node
 ##   python tools/run_windowed.py --log <log> --timeout 900 -- --resolution 1280x720 --fixed-fps 30 \
 ##       res://tools/art_pipeline/fx_lab/families/fam_lab.tscn -- --out=<dir> [--families=pen_draw_on,...] [--seed=7]
 ## Dev tooling: no player text.
+## FX5-2: the HUD stickers (number_pop credits_count / hud_tag / heat_rail) are filmed on the map, on the real HUD
+## (FxFamNumberPop.hud_ctx, the player over the whole game); a family with `hooks()` draws through both its hooks;
+## take_us and dissolve hold their end a beat.
 
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const FPS := 30.0
@@ -85,7 +88,9 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 	if ctx.has("lab_paper"):
 		backing = _paper_backing(ctx)
 		view.add_child(backing)
-	var hold: float = HOLD_S if fam == FxFamPenDrawOn else 0.1
+	var holds: bool = fam == FxFamPenDrawOn or (fam == FxFamCodeBits and event == &"take_us")
+	var hold: float = HOLD_S if holds else 0.1
+	var host: Control = ctx.get("lab_host", view)
 	var n: int = PAD_PRE + ceili((end + hold) * FPS) + PAD_POST
 	var fp: FxPlayer = null
 	for i in n:
@@ -94,15 +99,19 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 			fp = FxPlayer.new()
 			fp.name = "FamLab"
 			fp.frame_fn = Callable(fam, &"frame")
+			if (fam as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "hooks"):
+				var hk: Dictionary = fam.call("hooks")
+				fp.frame_fn = hk.get("frame", fp.frame_fn)
+				fp.draw_fn = hk.get("draw", Callable())
 			if fam == FxFamPressIn:
 				fp.pose_fn = Callable(FxFamPressIn, &"pose")
-			view.add_child(fp)
+			host.add_child(fp)
 			fp.start(p, ctx)
 			fp.set_process(false)
 		if fp != null and is_instance_valid(fp):
 			if t < end:
 				fp.seek(t)
-			elif fam == FxFamPenDrawOn and t < end + hold:
+			elif holds and t < end + hold:
 				fp.seek(end - 0.0001)  # the mark as it holds (the view draws it from here on)
 			else:
 				fp.complete_motion()
@@ -200,28 +209,21 @@ func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Diction
 			card_ctx["poly"] = view.call("wedge_poly", corp, r_in, r_out)
 			return {&"card_play": card_ctx,
 				&"gain_ram": {"seed": hash(["ram", ours]), "at": view.call("seg_point", ours, mid), "to": centre, "shake": view},
-				&"take_us": {"seed": hash(["take", corp]), "at": centre, "to": view.call("seg_point", corp, mid), "size": Vector2(70, 46),
-					"poly": view.call("wedge_poly", corp, r_in, r_out)},
+				&"take_us": {"seed": hash(["take", corp]), "hub": centre, "at": view.call("seg_point", corp, mid),
+					"poly": view.call("wedge_poly", corp, r_in, r_out), "ink": DefaceLook.shared().vinyl_ours},
+				&"dissolve": {"seed": hash(["send", ours]), "at": centre, "to": centre, "size": Vector2(118, 46), "label": "SEND IT",
+					"sticker_color": Palette.CELL_PINK, "ink": Palette.CELL_ACID},
 				&"reward_bits": {"seed": hash(["reward", far]), "at": view.call("seg_point", far, r_out + 30.0), "to": centre + Vector2(0, 150)},
 				&"room_bits": {"seed": hash(["room", ours]), "at": centre + Vector2(0, -20), "to": centre + Vector2(0, -170), "size": Vector2(110, 60)},
-				&"credits_flight": {"seed": hash(["credits", ours]), "at": view.call("seg_point", ours, mid), "to": centre + Vector2(r_out + 40.0, -r_out)}}
+				&"credits_flight": {"seed": hash(["credits", ours]), "at": view.call("seg_point", ours, mid),
+					"to": _hud_point(view, &"credits", centre + Vector2(r_out + 40.0, -r_out))}}
 		"number_pop":
 			var hp: int = fs.s.segs[corp].hp
-			var ohp: int = fs.s.segs[ours].hp
 			var rhp: int = fs.s.rhp
 			var cover: Color = Palette.NIGHT_STREET
-			return {&"damage": {"seed": hash(["dmg", corp]), "at": view.call("seg_point", corp, mid) + DMG_AT,
-					"from_text": str(hp), "to_text": str(maxi(0, hp - LOSS)), "delta": "-%d" % LOSS, "cover": cover, "shake": view},
-				&"hp_dip": {"seed": hash(["hp", ours]), "at": view.call("seg_point", ours, mid) + DMG_AT, "from_text": str(ohp),
-					"to_text": str(maxi(0, ohp - LOSS)), "delta": "-%d" % LOSS, "cover": cover, "shake": view},
-				&"credits_count": {"seed": hash(["cr", rhp]), "at": centre + Vector2(0, -190), "from_text": "120", "to_text": "132",
-					"delta": "+12", "cover": cover},
-				&"charge_tick": {"seed": hash(["ch", rhp]), "at": centre + Vector2(150, -150), "from_text": "2", "to_text": "1",
-					"delta": "", "cover": cover, "ink": Palette.CELL_PINK},
-				&"hud_tag": {"seed": hash(["tag", rhp]), "at": centre + Vector2(-150, -150), "from_text": "7", "to_text": "8",
-					"delta": "", "cover": cover},
-				&"heat_rail": {"seed": hash(["heat", rhp]), "at": centre + Vector2(150, 170), "from_text": "29", "to_text": "31",
-					"delta": "+2", "cover": cover},
+			# FX5-2: charge_tick on a wedge's own number (a TIME BOMB / LOCK countdown); the HUD events are filmed on the map
+			return {&"charge_tick": {"seed": hash(["ch", rhp]), "at": view.call("seg_point", corp, mid) + DMG_AT,
+					"from_text": str(hp), "to_text": str(maxi(0, hp - 1)), "delta": "", "cover": cover, "ink": Palette.CELL_PINK},
 				&"raid_hit": {"seed": hash(["raid", far]), "at": view.call("seg_point", far, mid) + DMG_AT, "from_text": "9",
 					"to_text": "6", "delta": "-3", "cover": cover, "shake": view},
 				&"counter": {"seed": hash(["count", rhp]), "at": centre, "from_text": str(rhp), "to_text": str(maxi(0, rhp - LOSS)),
@@ -247,6 +249,27 @@ func _contexts(fam_name: String, view: Control, ours: int, corp: int) -> Diction
 				&"deploy": _press_ctx(view, stand.call(1), "deploy"), &"verb": _press_ctx(view, stand.call(2), "verb"),
 				&"continue": _press_ctx(view, stand.call(3), "continue"), &"menu_chip": _press_ctx(view, stand.call(0), "menu_chip")}
 	return {}
+
+
+## The centre of HUD item `item` in `view`'s space (`or_else` when the HUD does not show it).
+func _hud_point(view: Control, item: StringName, or_else: Vector2) -> Vector2:
+	var pl: Dictionary = FxFamNumberPop.hud_place(view, item)
+	return pl["at"] if not pl.is_empty() else or_else
+
+
+## FX5-2: the HUD sticker events on the map's real HUD: {event: ctx} (the player over the whole game).
+func _hud_contexts() -> Dictionary:
+	var out: Dictionary = {}
+	var spec := {&"credits_count": [&"credits", "+12"], &"hud_tag": [&"crew", "+1"], &"heat_rail": [&"heat", "+1"]}
+	for ev in spec:
+		var ink: Color = StatIcon.color_of(&"heat") if spec[ev][0] == &"heat" else Palette.CELL_ACID  # Heat in its own colour
+		var c: Dictionary = FxFamNumberPop.hud_ctx(game, spec[ev][0], spec[ev][1], hash(["hud", ev]), ink)
+		if c.is_empty():
+			print("FAM_LAB no hud item %s" % spec[ev][0])
+			continue
+		c["lab_host"] = game
+		out[ev] = c
+	return out
 
 
 ## A paper sheet with the pencil line on it (the lab's stand-in for the reward page under `ink_over_pencil`).
@@ -302,6 +325,11 @@ func _run() -> void:
 			break
 	game.refresh()
 	await _frames(MAP_SETTLE)
+	if only.is_empty() or only.has("number_pop"):
+		var hud: Dictionary = _hud_contexts()
+		for ev in hud:
+			await _film("number_pop", FxFamNumberPop, ev, &"A", hud[ev])
+			await _frames(4)
 	var pick: Dictionary = _first_launchable(gs)
 	if pick.is_empty():
 		print("FAM_LAB no launchable site")
@@ -332,6 +360,8 @@ func _run() -> void:
 		var ctxs: Dictionary = _contexts(fam_name, view, ours, corp)
 		for v in fam.get_script_constant_map()["VARIANTS"]:
 			for event in fam.get_script_constant_map()["EVENTS"]:
+				if fam == FxFamNumberPop and event in FxFamNumberPop.HUD_EVENTS:
+					continue  # filmed on the map
 				await _film(fam_name, fam, event, v, ctxs.get(event, {}))
 				await _frames(4)
 	print("FAM_LAB done")
