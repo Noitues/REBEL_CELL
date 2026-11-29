@@ -4756,3 +4756,16 @@ _(Claude Code: add questions here instead of guessing on design.)_
 
 ## 2026-11-28 Designer: ship the effects (art-pass A-226)
 - Verbatim: "Ship to build". The effects (combat, HUD, notebook; reel rounds 1 and 2) go to build as one branch with one seam patch. Raid world effects stay paused and are left out of the seam patch.
+
+## 2026-11-29 Designer review relayed by build (art-pass A-227: HQ art pass, dock sketches)
+Logged by build on port-campaign-b at adfc271da ("2026-11-29 Designer review of the overnight build"); art-pass items:
+- E, verbatim: "HQ updates need an art pass. New stickers, rework the circuitry lines to from the side panels, dont want those
+  just straight across. No directly line from repair to a wedge." Applied: brief HQ1 (art/hq1 @ 088c48b08): new stickers for
+  the six doctrines on /root, the REPAIR wedge pick and the BENCH tag; side-panel circuitry routed PCB-style around panels
+  (not straight across); no trace from REPAIR to a wedge.
+- C, verbatim: "The docked roster and archive look off. You matched my direction, just need a new design. Love the comp notebook
+  approach, but getting to it in a visual and thematic way is awkward. Open to ideas." Applied: the open comp notebook stays;
+  brief DOCK1 (art/dock1 @ 963696316) sketches four ways in on the map screen: 1 index tabs at the screen edge, 2 messenger bag
+  at a corner, 3 rubber-banded stack of spines, 4 bulldog clip. Sketches only; nothing built until the designer picks.
+- Also in that review, answer 1, verbatim: "A" = rooms shown smaller across a cross street (kept). This settles build's
+  cross-street question for PZ2.
