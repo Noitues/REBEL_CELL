@@ -4913,3 +4913,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Cause: kit sizes were written in 1920x1080 pixels; the game's logical frame is 1280x720 (stretch canvas_items), so they drew 1.5x.
 - Applied: DOCK3 first sizes the parked tabs and book edge inside the top bar's height, in its empty right end, in the 1280x720
   logical frame, covering none of its content on any screen; READY on sizing first, then the drop / turn / flip motion.
+
+## 2026-11-29 Designer: netrun close-up rooms keep today's size (second time)
+- Verbatim: "Keep today's size.  Stop changing decisions I made."
+- Context: PZ2L5 had lowered the focus frame's least width to 70 m (rooms ~1.3x) to cut empty space, against the 2026-11-29 ruling
+  "keep today's size". Reverted: zr_pz2_focus_fit_min_m = zr_pz2_focus_min_m (92 m), guard test test_focus_keeps_the_approved_room_size.
+- Process: a later note (e.g. "little wasted space") never overrides an earlier ruling; when two conflict, ask, and keep the ruling
+  until answered. Briefs name the standing rulings that constrain the work.
