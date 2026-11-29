@@ -190,7 +190,8 @@ func test_a8_repair_card_next_raid_and_polaroids() -> void:
 	assert_not_null(rpill.find_child(BCostPen.NODE_NAME, true, false), "PTC1 RW13: the buy is its price circled in pen, no plate")
 	assert_false(rpill.get_theme_stylebox("panel") is StyleBoxFlat, "no printed pill plate")
 	assert_not_null(screen.find_child("NextMark", true, false), "the NEXT wedge is bracketed")
-	assert_not_null(screen.find_child("NextTag", true, false), "with its NEXT tag")
+	assert_null(screen.find_child("NextTag", true, false), "HQ2: no REPAIR sticker on the wedge")
+	assert_null(screen.find_child("SectorsIntact", true, false), "HQ2: no 'N of M sectors intact' line")
 	assert_null(screen.find_child("Panel_NEXTRAID", true, false), "PTH1 HQ6: no NEXT RAID panel")
 	for o in gs.c.crew:
 		var pol: Control = screen.find_child("Crew_%d" % o.id, true, false) as Control

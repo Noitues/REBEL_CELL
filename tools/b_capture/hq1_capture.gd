@@ -74,6 +74,11 @@ func _run() -> void:
 		(hq as BHqScreen).repair_aim = 10
 		(hq as BHqScreen).refresh()
 	await _shot("hq_doctrine", 90)
+	if hq is BHqScreen:
+		# HQ2: REPAIR chosen, another cracked wedge aimed (no sticker, no line: the wedge highlight only)
+		(hq as BHqScreen).repair_aim = 4
+		(hq as BHqScreen).refresh()
+	await _shot("hq_repair", 60)
 	game._close_overlay()
 	await _frames(10)
 	var bo: BOperativeState = gs.c.crew[gs.c.crew.size() - 1]

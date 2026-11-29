@@ -1,125 +1,128 @@
 class_name HqPcbRouter
 extends RefCounted
-## HQ1 (designer 2026-11-29: the circuitry from the side panels is routed like a PCB, not straight across): a deterministic
-## trace router. A trace leaves a start point along a heading, runs in orthogonal and 45 degree legs (a bend turns by 45 degrees at
-## a time, never a hard right angle), keeps clear of the given rects (the other panels) and of the wheel's disc, and ends at
-## a goal. It is an A* over a coarse grid of (cell, heading) states; a cell's cost carries a hash of the cell and the panel's
-## seed, so every panel's trace wanders its own way and the same panel always draws the same one (no RNG stream, no
-## randomize()). Pure geometry: no node, no scene.
+## HQ2 (designer 2026-11-29): the circuitry from the side panels runs DOWN to the grouping point under the wheel (the bus: a row of
+## lanes just below the rim), then UP into the wheel. Each trace is straight runs with plain right-angle turns: from a panel's lead
+## it runs along to a drop column in the gap beside the wheel, down (or up) the column to its lane on the bus, along the lane to its
+## foot under the wheel and up into the rim. Columns nest (the outermost column takes the deepest lane and the foot nearest the
+## centre) so no two traces cross. Pure geometry: deterministic (no RNG, no hash), no node, no scene.
 
-## The grid's cell (px), the clearance kept round a rect and the wheel's disc (px).
-const CELL := 16.0
-const CLEAR := 8.0
-## A cell's cost wobble (share of its length, scaled by the hash), a 45 degree turn's cost (cells).
-const JITTER := 0.45
-const TURN_COST := 0.35
-## The diagonal's length in cells.
-const DIAG := 1.41421356
-## A via sits on a corner after a run at least this long (px) when the corner's hash is under VIA_SHARE.
-const VIA_RUN := 60.0
-const VIA_SHARE := 0.55
-## Headings, clockwise from east (grid y runs down).
-const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
-	Vector2i(0, -1), Vector2i(1, -1)]
+## The first lane's gap under the rim (px), the lanes' step (px), the gap kept to a rect (px), the gap kept to the wheel and the
+## columns' step (px).
+const LANE_GAP := 10.0
+const LANE_STEP := 9.0
+const CLEAR := 3.0
+const COL_GAP := 14.0
+const COL_STEP := 9.0
+## The feet's range under the wheel (shares of the radius from its centre line) and their widest step (share).
+const FOOT_MIN := 0.1
+const FOOT_MAX := 0.8
+const FOOT_STEP := 0.09
+## An entry whose normal points this far up (dot with up) rises straight into the wheel from the bus (no column, no lane).
+const RISE_DOT := 0.5
 
 
-## A stable seed from a panel's name.
-static func seed_of(id: String) -> int:
-	var h: int = 7
-	for b in id.to_utf8_buffer():
-		h = (h * 31 + int(b)) % 1000003
-	return h
+## The bus's first lane y: the grouping point's height under the wheel.
+static func bus_y(core: Vector2, r: float) -> float:
+	return core.y + r + LANE_GAP
 
 
-## The route from `start` (leaving along `heading`) to `goal`: the corner list, or empty when no clear route exists.
-## `rects` are kept clear by CLEAR, the disc at `disc_c` / `disc_r` likewise; `bounds` is the board.
-static func route(start: Vector2, heading: Vector2, goal: Vector2, bounds: Rect2, rects: Array[Rect2], disc_c: Vector2,
-		disc_r: float, seed: int) -> PackedVector2Array:
-	var cols: int = int(bounds.size.x / CELL) + 1
-	var rows: int = int(bounds.size.y / CELL) + 1
-	if cols < 2 or rows < 2:
-		return PackedVector2Array()
-	var org: Vector2 = start
-	var s_cell := Vector2i(0, 0)
-	# the grid is anchored on the start so the trace's first point is a cell centre: shift it so the board's origin is a multiple
-	var ox: float = fposmod(org.x - bounds.position.x, CELL)
-	var oy: float = fposmod(org.y - bounds.position.y, CELL)
-	var base: Vector2 = bounds.position + Vector2(ox, oy)
-	s_cell = Vector2i(roundi((org.x - base.x) / CELL), roundi((org.y - base.y) / CELL))
-	var g_cell := Vector2i(clampi(roundi((goal.x - base.x) / CELL), 0, cols - 1), clampi(roundi((goal.y - base.y) / CELL), 0, rows - 1))
-	var blocked := PackedByteArray()
-	blocked.resize(cols * rows)
-	for cy in rows:
-		for cx in cols:
-			var p: Vector2 = base + Vector2(float(cx), float(cy)) * CELL
-			var b: int = 0
-			if p.distance_to(disc_c) < disc_r + CLEAR:
-				b = 1
-			for r in rects:
-				if r.grow(CLEAR).has_point(p):
-					b = 1
+## The point on the rim's lower arc above x.
+static func rim_at(core: Vector2, r: float, x: float) -> Vector2:
+	var dx: float = clampf(x - core.x, -r * FOOT_MAX, r * FOOT_MAX)
+	return Vector2(core.x + dx, core.y + sqrt(r * r - dx * dx))
+
+
+## The routes of `entries` (each a Dictionary {at: Vector2, normal: Vector2, lead: float}: where the trace enters its panel, the
+## panel edge's outward normal and the lead's length), as corner lists from the rim to `at`, in the entries' order. `obstacles` are the
+## panels' rects, which no column crosses above the bus.
+static func routes(core: Vector2, r: float, entries: Array, obstacles: Array[Rect2]) -> Array:
+	var out: Array = []
+	out.resize(entries.size())
+	var groups: Array = [[], []]
+	for i in entries.size():
+		var e: Dictionary = entries[i]
+		var nrm: Vector2 = e["normal"]
+		var at: Vector2 = e["at"]
+		if nrm.dot(Vector2.UP) >= RISE_DOT:
+			out[i] = _rise(core, r, at, at + nrm * float(e["lead"]))
+		else:
+			(groups[0 if at.x < core.x else 1] as Array).append(i)
+	for g in 2:
+		var idx: Array = groups[g]
+		if idx.is_empty():
+			continue
+		var sgn: float = -1.0 if g == 0 else 1.0
+		# a trace that rises from a plug under the wheel on this side stands in the way of lanes above that plug: the lanes run below it
+		var y0: float = bus_y(core, r)
+		for i in entries.size():
+			var e2: Dictionary = entries[i]
+			if (e2["normal"] as Vector2).dot(Vector2.UP) >= RISE_DOT and ((e2["at"] as Vector2).x - core.x) * sgn >= 0.0:
+				y0 = maxf(y0, (e2["at"] as Vector2).y + LANE_GAP)
+		var cols: Array[float] = _columns(core, r, entries, idx, sgn, obstacles, y0)
+		# outermost column first: deepest lane, nearest foot
+		var order: Array = range(idx.size())
+		order.sort_custom(func(a: int, b: int) -> bool:
+			var ca: float = cols[a] * sgn
+			var cb: float = cols[b] * sgn
+			return ca > cb or (ca == cb and int(idx[a]) < int(idx[b])))
+		var n: int = idx.size()
+		var step: float = minf(FOOT_STEP, (FOOT_MAX - FOOT_MIN) / maxf(1.0, float(n - 1)))
+		for rank in n:
+			var k: int = int(order[rank])
+			var e: Dictionary = entries[int(idx[k])]
+			var at: Vector2 = e["at"]
+			var lead: Vector2 = at + (e["normal"] as Vector2) * float(e["lead"])
+			var lane_y: float = y0 + float(n - 1 - rank) * LANE_STEP
+			var foot_x: float = core.x + sgn * r * (FOOT_MIN + float(rank) * step)
+			var cx: float = cols[k]
+			var pts := PackedVector2Array([rim_at(core, r, foot_x), Vector2(foot_x, lane_y), Vector2(cx, lane_y), Vector2(cx, lead.y), lead, at])
+			out[int(idx[k])] = simplify(pts)
+	return out
+
+
+## The corner list of a trace that rises straight from `at` into the wheel (a jog at the lead's height when the rim is not above it).
+static func _rise(core: Vector2, r: float, at: Vector2, lead: Vector2) -> PackedVector2Array:
+	var rim: Vector2 = rim_at(core, r, at.x)
+	if absf(rim.x - at.x) < 0.5:
+		return simplify(PackedVector2Array([rim, at]))
+	return simplify(PackedVector2Array([rim, Vector2(rim.x, lead.y), Vector2(at.x, lead.y), at]))
+
+
+## The drop column of every entry of `idx` on side `sgn`: the first x from the wheel outward whose run along the lead's height and
+## whose climb to the bus are clear of the rects and of the other columns; the lead's own x when none is.
+static func _columns(core: Vector2, r: float, entries: Array, idx: Array, sgn: float, obstacles: Array[Rect2], y0: float) -> Array[float]:
+	var out: Array[float] = []
+	var taken: Array[float] = []
+	for i in idx:
+		var e: Dictionary = entries[int(i)]
+		var lead: Vector2 = (e["at"] as Vector2) + (e["normal"] as Vector2) * float(e["lead"])
+		var x_near: float = core.x + sgn * (r + COL_GAP)
+		var best: float = lead.x
+		var steps: int = int(absf(lead.x - x_near) / COL_STEP)
+		for s in steps + 1:
+			var x: float = x_near + sgn * float(s) * COL_STEP
+			if (x - lead.x) * sgn > 0.0:
+				break
+			var free: bool = true
+			for t in taken:
+				if absf(t - x) < COL_STEP * 0.99:
+					free = false
 					break
-			if not bounds.has_point(p):
-				b = 1
-			blocked[cy * cols + cx] = b
-	# the ends are always open
-	blocked[s_cell.y * cols + s_cell.x] = 0
-	blocked[g_cell.y * cols + g_cell.x] = 0
-	var d0: int = _dir_of(heading)
-	var n: int = cols * rows * 8
-	var g := PackedFloat32Array()
-	g.resize(n)
-	g.fill(INF)
-	var parent := PackedInt32Array()
-	parent.resize(n)
-	parent.fill(-1)
-	var heap_k := PackedFloat32Array()
-	var heap_v := PackedInt32Array()
-	var s0: int = (s_cell.y * cols + s_cell.x) * 8 + d0
-	g[s0] = 0.0
-	_push(heap_k, heap_v, _octile(s_cell, g_cell), s0)
-	var found: int = -1
-	while not heap_v.is_empty():
-		var cur: int = _pop(heap_k, heap_v)
-		var cd: int = cur % 8
-		var cc: int = cur / 8
-		var cell := Vector2i(cc % cols, cc / cols)
-		if cell == g_cell:
-			found = cur
-			break
-		for turn in [0, 1, -1]:
-			var nd: int = (cd + turn + 8) % 8
-			var nc: Vector2i = cell + DIRS[nd]
-			if nc.x < 0 or nc.y < 0 or nc.x >= cols or nc.y >= rows or blocked[nc.y * cols + nc.x] == 1:
-				continue
-			# a diagonal does not squeeze between two blocked neighbours
-			if nd % 2 == 1 and blocked[cell.y * cols + nc.x] == 1 and blocked[nc.y * cols + cell.x] == 1:
-				continue
-			var step: float = (DIAG if nd % 2 == 1 else 1.0) * (1.0 + JITTER * _hash(nc, seed)) + (TURN_COST if turn != 0 else 0.0)
-			var ns: int = (nc.y * cols + nc.x) * 8 + nd
-			var ng: float = g[cur] + step
-			if ng < g[ns]:
-				g[ns] = ng
-				parent[ns] = cur
-				_push(heap_k, heap_v, ng + _octile(nc, g_cell), ns)
-	if found < 0:
-		return PackedVector2Array()
-	var cells: Array[Vector2i] = []
-	var at: int = found
-	while at >= 0:
-		var cc2: int = at / 8
-		cells.push_front(Vector2i(cc2 % cols, cc2 / cols))
-		at = parent[at]
-	var pts := PackedVector2Array([start])
-	for k in range(1, cells.size()):
-		pts.append(base + Vector2(cells[k]) * CELL)
-	# the grid goal to the true goal: a 45 degree leg then an orthogonal one
-	var tail: Vector2 = goal - pts[pts.size() - 1]
-	var m: float = minf(absf(tail.x), absf(tail.y))
-	if m > 0.5 and absf(tail.x) > 0.5 and absf(tail.y) > 0.5:
-		pts.append(pts[pts.size() - 1] + Vector2(signf(tail.x), signf(tail.y)) * m)
-	pts.append(goal)
-	return simplify(pts)
+			if free and _clear(Vector2(x, lead.y), lead, obstacles) and _clear(Vector2(x, lead.y), Vector2(x, minf(y0, bus_y(core, r))), obstacles):
+				best = x
+				break
+		taken.append(best)
+		out.append(best)
+	return out
+
+
+## True when the axis-aligned run a-b keeps CLEAR off every rect.
+static func _clear(a: Vector2, b: Vector2, obstacles: Array[Rect2]) -> bool:
+	var box := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (a - b).abs()).grow(0.5)
+	for rc in obstacles:
+		if rc.grow(CLEAR).intersects(box):
+			return false
+	return true
 
 
 ## Drops the collinear and the repeated points.
@@ -139,77 +142,9 @@ static func simplify(pts: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-## The vias along a route: hollow pads on corners that follow a long run (a trace changing layers).
-static func vias(pts: PackedVector2Array, seed: int) -> PackedVector2Array:
+## The vias along a route: a hollow pad on the bus corner where a trace turns up into the wheel.
+static func vias(pts: PackedVector2Array, core: Vector2, r: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	for k in range(1, pts.size() - 1):
-		if pts[k - 1].distance_to(pts[k]) >= VIA_RUN and _hash(Vector2i(k, seed), seed) < VIA_SHARE:
-			out.append(pts[k])
+	if pts.size() >= 3 and pts[1].y >= bus_y(core, r) - 0.5:
+		out.append(pts[1])
 	return out
-
-
-static func _dir_of(v: Vector2) -> int:
-	var best: int = 0
-	var bd: float = -2.0
-	for i in 8:
-		var d: float = Vector2(DIRS[i]).normalized().dot(v.normalized())
-		if d > bd:
-			bd = d
-			best = i
-	return best
-
-
-static func _octile(a: Vector2i, b: Vector2i) -> float:
-	var dx: float = absf(float(a.x - b.x))
-	var dy: float = absf(float(a.y - b.y))
-	return maxf(dx, dy) + (DIAG - 1.0) * minf(dx, dy)
-
-
-static func _hash(c: Vector2i, seed: int) -> float:
-	return fposmod(sin(float(c.x) * 12.9898 + float(c.y) * 78.233 + float(seed) * 3.1337) * 43758.5453, 1.0)
-
-
-static func _push(hk: PackedFloat32Array, hv: PackedInt32Array, key: float, v: int) -> void:
-	hk.append(key)
-	hv.append(v)
-	var i: int = hk.size() - 1
-	while i > 0:
-		var p: int = (i - 1) / 2
-		if hk[p] < hk[i] or (hk[p] == hk[i] and hv[p] <= hv[i]):
-			break
-		var tk: float = hk[p]
-		hk[p] = hk[i]
-		hk[i] = tk
-		var tv: int = hv[p]
-		hv[p] = hv[i]
-		hv[i] = tv
-		i = p
-
-
-static func _pop(hk: PackedFloat32Array, hv: PackedInt32Array) -> int:
-	var top: int = hv[0]
-	var last: int = hk.size() - 1
-	hk[0] = hk[last]
-	hv[0] = hv[last]
-	hk.resize(last)
-	hv.resize(last)
-	var i: int = 0
-	var n: int = hk.size()
-	while true:
-		var l: int = i * 2 + 1
-		var r: int = l + 1
-		var m: int = i
-		if l < n and (hk[l] < hk[m] or (hk[l] == hk[m] and hv[l] < hv[m])):
-			m = l
-		if r < n and (hk[r] < hk[m] or (hk[r] == hk[m] and hv[r] < hv[m])):
-			m = r
-		if m == i:
-			break
-		var tk: float = hk[m]
-		hk[m] = hk[i]
-		hk[i] = tk
-		var tv: int = hv[m]
-		hv[m] = hv[i]
-		hv[i] = tv
-		i = m
-	return top

@@ -2,7 +2,7 @@ class_name HqStickerKit
 extends RefCounted
 ## HQ1 (designer 2026-11-29: new stickers for the PCW1 pieces): the HQ sticker kit, drawn procedurally on any CanvasItem. One plate
 ## (the hq_ig5 finish: a drop shadow, a white die-cut edge, an ink keyline, a bevelled field with a gloss and a sheen) and the
-## pictograms the PCW1 pieces wear: one motif for each of the six cell doctrines, the REPAIR pick's wrench and the BENCH tag's bench.
+## pictograms the PCW1 pieces wear: one motif for each of the six cell doctrines (HQ2: worn as a wedge-shaped sticker on the /root wheel) and the BENCH tag's bench.
 ## Stickers are paper, never holo: no shader, no new red, no faces. Pure drawing; changes nothing.
 
 ## The plate's finish (the screen's hq_ig5 values): drop shadow offset (share of the short side) and alpha, the die-cut edge and the
@@ -20,6 +20,11 @@ const GLOSS_A := 0.07
 const SHEEN_A := 0.17
 const SHEEN_W := 0.2
 const RIM_A := 0.85
+## HQ2: a wedge sticker's inset inside its wedge (share of the ring's depth), its arc's steps and its pictogram's share of the sticker's
+## short side.
+const W_INSET := 0.05
+const W_ARC_STEPS := 10
+const W_ICON := 0.8
 ## A pictogram's line width as a share of its square.
 const LINE := 0.085
 ## The doctrine ids the kit has a motif for (the suffix after `b_cell_doctrine_`).
@@ -77,48 +82,76 @@ static func plate(ci: CanvasItem, r: Rect2, tint: Color, a: float = 1.0) -> Rect
 	return face
 
 
-## A doctrine sticker: the plate in the doctrine tag's colour, its motif in a square at the left, the name (fitted to its room, two
-## lines at most) and the tag word beside it. `off` greys it (a cracked wedge); returns the face rect.
-static func doctrine(ci: CanvasItem, r: Rect2, doctrine_id: String, words: String, _tag_word: String, tint: Color, font: Font,
-		fs: int, off: bool = false) -> Rect2:
+## HQ2 (designer 2026-11-29): a doctrine sticker is the wedge itself: an annular sector from `r0` to `r1` around `c`, centred on compass
+## `deg_mid` and `span` degrees wide, die-cut like the plate (a drop shadow, a white edge, an ink keyline, a bevel, a gloss), the doctrine
+## colour filling it, its pictogram upright in the middle and no words. `off` greys it (a cracked wedge). Returns the polygon of the
+## sticker's outer edge (the die-cut).
+static func doctrine_wedge(ci: CanvasItem, c: Vector2, r0: float, r1: float, deg_mid: float, span: float, doctrine_id: String,
+		tint: Color, off: bool = false) -> PackedVector2Array:
 	var a: float = 0.55 if off else 1.0
-	var face: Rect2 = plate(ci, r, Palette.DISABLED if off else tint, a)
-	var m: float = face.size.y * 0.9
-	var mr := Rect2(face.position + Vector2(face.size.y * 0.06, (face.size.y - m) * 0.5), Vector2(m, m))
-	motif(ci, motif_key(doctrine_id), mr, Palette.INK, Palette.PAPER, a)
-	var tx: float = mr.end.x + face.size.y * 0.08
-	var tw: float = face.end.x - tx - 2.0
-	var px: int = fs
-	while px > 7 and _longest(font, words, px) > tw:
-		px -= 1
-	var lines: int = 1 if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= tw else 2
-	var th: float = font.get_height(px)
-	var top: float = face.get_center().y - th * float(lines) * 0.5
-	ci.draw_multiline_string(font, Vector2(tx, top + font.get_ascent(px)), words, HORIZONTAL_ALIGNMENT_LEFT, tw, px, 2, Color(Palette.INK, a))
-	return face
+	var base: Color = Palette.DISABLED if off else tint
+	var outer: PackedVector2Array = wedge_outer(c, r0, r1, deg_mid, span)
+	var s: float = minf(r1 - r0, (r0 + r1) * 0.5 * deg_to_rad(span))
+	_fill(ci, _shift(outer, DROP * s), Color(Palette.INK, DROP_A * a))
+	_fill(ci, outer, Color(Palette.STICKER_DIE_CUT, a))
+	var key: PackedVector2Array = shrink(outer, maxf(1.0, s * DIE))
+	_fill(ci, key, Color(Palette.INK, a))
+	var bev: PackedVector2Array = shrink(key, maxf(1.0, s * KEYLINE))
+	var bw: float = maxf(2.0, s * BEVEL)
+	_fill(ci, bev, Color(base.lightened(BEVEL_LIGHT), a))
+	for poly in Geometry2D.clip_polygons(bev, _shift(bev, Vector2(0.0, -bw))):
+		_fill(ci, poly, Color(base.darkened(BEVEL_DARK), a))
+	var face: PackedVector2Array = shrink(bev, bw * 0.8)
+	_fill(ci, face, Color(base, a))
+	var gloss: PackedVector2Array = sector(c, (r0 + r1) * 0.5, r1 + s, deg_mid, span + 4.0, W_ARC_STEPS)
+	for poly in Geometry2D.intersect_polygons(face, gloss):
+		_fill(ci, poly, Color(Palette.PAPER, GLOSS_A * a))
+	var mid: Vector2 = polar(c, (r0 + r1) * 0.5, deg_mid)
+	var m: float = s * W_ICON
+	motif(ci, motif_key(doctrine_id), Rect2(mid - Vector2(m, m) * 0.5, Vector2(m, m)), Palette.INK, Palette.PAPER, a)
+	return outer
 
 
-## The widest word of `words` at `px` (the fit test).
-static func _longest(font: Font, words: String, px: int) -> float:
-	var w: float = 0.0
-	for part in words.split(" "):
-		w = maxf(w, font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-	return w
+## The die-cut edge of a wedge sticker: the wedge's sector pulled in by the inset (inside the wedge on every side).
+static func wedge_outer(c: Vector2, r0: float, r1: float, deg_mid: float, span: float) -> PackedVector2Array:
+	return sector(c, r0 + (r1 - r0) * W_INSET, r1 - (r1 - r0) * W_INSET, deg_mid, span * (1.0 - W_INSET), W_ARC_STEPS)
 
 
-## The REPAIR pick (the sticker on the wedge REPAIR will mend): a pink plate, a wrench in a square at the left, the word. Returns
-## the width it wants for `h` tall at font `fs`.
-static func repair_pick_size(font: Font, words: String, fs: int, h: float) -> Vector2:
-	return Vector2(h + font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + h * 0.5, h)
+## The compass point (degrees clockwise from up) at radius `r` round `c`.
+static func polar(c: Vector2, r: float, deg: float) -> Vector2:
+	var t: float = deg_to_rad(deg)
+	return c + Vector2(sin(t), -cos(t)) * r
 
 
-## Draws the REPAIR pick in `r`.
-static func repair_pick(ci: CanvasItem, r: Rect2, words: String, font: Font, fs: int) -> void:
-	var face: Rect2 = plate(ci, r, Palette.CELL_PINK)
-	var m: float = face.size.y * 0.92
-	wrench(ci, Rect2(face.position + Vector2(face.size.y * 0.04, (face.size.y - m) * 0.5), Vector2(m, m)), Palette.INK)
-	ci.draw_string(font, Vector2(face.position.x + m + face.size.y * 0.12, face.get_center().y + font.get_ascent(fs) * 0.36), words,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Palette.INK)
+## The annular sector from `r0` to `r1`, centred on compass `deg_mid`, `span` degrees wide: the outer arc clockwise, then the inner back.
+static func sector(c: Vector2, r0: float, r1: float, deg_mid: float, span: float, steps: int) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in steps + 1:
+		pts.append(polar(c, r1, deg_mid - span * 0.5 + span * float(i) / float(steps)))
+	for i in steps + 1:
+		pts.append(polar(c, r0, deg_mid + span * 0.5 - span * float(i) / float(steps)))
+	return pts
+
+
+## `poly` pulled in by `d` px on every side (rounded corners), the largest piece when it splits.
+static func shrink(poly: PackedVector2Array, d: float) -> PackedVector2Array:
+	var best := PackedVector2Array()
+	for p in Geometry2D.offset_polygon(poly, -d, Geometry2D.JOIN_ROUND):
+		if Geometry2D.is_polygon_clockwise(p) == Geometry2D.is_polygon_clockwise(poly) and p.size() > best.size():
+			best = p
+	return best if best.size() >= 3 else poly
+
+
+static func _shift(poly: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in poly:
+		out.append(p + by)
+	return out
+
+
+static func _fill(ci: CanvasItem, poly: PackedVector2Array, col: Color) -> void:
+	if poly.size() >= 3 and not Geometry2D.triangulate_polygon(poly).is_empty():
+		ci.draw_colored_polygon(poly, col)
 
 
 ## The BENCH tag: an amber plate, a bench in a square at the left, the word.
@@ -204,15 +237,6 @@ static func motif(ci: CanvasItem, key: String, r: Rect2, ink: Color, hi: Color, 
 			ci.draw_colored_polygon(_pts(r, [[0.5, 0.5], [0.6, 0.7], [0.55, 0.84], [0.45, 0.84], [0.4, 0.7]]), h)
 		_:
 			ci.draw_arc(_p(r, 0.5, 0.5), r.size.x * 0.34, 0.0, TAU, 20, c, w, true)
-
-
-## A wrench: a slanted handle ending in an open jaw ring (ink on the plate).
-static func wrench(ci: CanvasItem, r: Rect2, ink: Color) -> void:
-	var w: float = maxf(2.0, r.size.x * 0.17)
-	ci.draw_line(_p(r, 0.2, 0.84), _p(r, 0.56, 0.48), ink, w, true)
-	var c: Vector2 = _p(r, 0.66, 0.38)
-	ci.draw_arc(c, r.size.x * 0.22, deg_to_rad(-20.0), deg_to_rad(250.0), 16, ink, w, true)
-	ci.draw_circle(_p(r, 0.2, 0.84), w * 0.7, ink)
 
 
 ## A bench: the seat, the backrest and two legs.

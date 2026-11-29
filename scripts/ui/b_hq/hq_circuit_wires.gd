@@ -160,18 +160,15 @@ func _board() -> Dictionary:
 	for i in TRACES:
 		var u: float = (float(i) + 0.5) / float(TRACES) * 2.0 - 1.0
 		(_cache["back"] as Array).append(_bend(_route(i, u, u * FOOT_SPREAD)))
-	for j in plugs.size():
-		# the trunks sit a little inside the back traces' arc, so the two tiers interleave along the rim
-		var u: float = (float(j) + 0.5) / float(plugs.size()) * 2.0 - 1.0
-		var a: float = u * FOOT_SPREAD * 0.92
-		if (plugs[j] as Array).size() > 5 and not is_nan(float(plugs[j][5])):
-			a = float(plugs[j][5])
-		var routed: PackedVector2Array = _trunk_routed(a, plugs[j])
-		if routed.size() >= 2:
-			(_cache["trunks"] as Array).append(routed)
-			(_cache["vias"] as Array).append_array(HqPcbRouter.vias(routed, _seed_of(plugs[j])))
-		else:
-			(_cache["trunks"] as Array).append(_bend(_trunk(a, plugs[j])))
+	# HQ2: the trunks run down to the bus under the wheel, then up into the rim (HqPcbRouter), straight runs, chamfered corners
+	var entries: Array = []
+	for pl in plugs:
+		entries.append({"at": pl[0], "normal": pl[1], "lead": PLUG.y})
+	var routed: Array = HqPcbRouter.routes(core, core_r, entries, obstacles)
+	for j in routed.size():
+		var raw: PackedVector2Array = routed[j]
+		(_cache["trunks"] as Array).append(_bend(raw))
+		(_cache["vias"] as Array).append_array(HqPcbRouter.vias(raw, core, core_r))
 	var n: int = 0
 	for i in TRACES:
 		var pts: PackedVector2Array = _cache["back"][i]
@@ -351,66 +348,6 @@ static func _at(pts: PackedVector2Array, lens: PackedFloat32Array, d: float) -> 
 			var seg: float = lens[k] - lens[k - 1]
 			return pts[k - 1].lerp(pts[k], 0.0 if seg <= 0.0 else (d - lens[k - 1]) / seg)
 	return pts[pts.size() - 1]
-
-
-## HQ1: the panel a plug serves (its name, plug slot 6; "" when none) as the router's seed.
-static func _seed_of(plug: Array) -> int:
-	return HqPcbRouter.seed_of(String(plug[6]) if plug.size() > 6 else "")
-
-
-## HQ1: the trunk to `plug` routed like a PCB (HqPcbRouter): out from the rim at `a`, orthogonal and 45 deg runs that keep clear of
-## the panels (`obstacles`) and the wheel, to the plug's lead, then straight into the plug along its normal. Empty when no route is
-## clear (the caller falls back to the lane trunk).
-func _trunk_routed(a: float, plug: Array) -> PackedVector2Array:
-	var at: Vector2 = plug[0]
-	var lead: Vector2 = at + (plug[1] as Vector2) * PLUG.y
-	var s: Vector2 = rim_point(a)
-	var dir := Vector2(sin(a), cos(a))
-	var mid: PackedVector2Array = HqPcbRouter.route(s + dir * RIM_STUB, dir, lead, Rect2(Vector2.ZERO, size), obstacles, core,
-		core_r, _seed_of(plug))
-	if mid.size() < 2:
-		return PackedVector2Array()
-	var out := PackedVector2Array([s])
-	out.append_array(mid)
-	out.append(at)
-	return HqPcbRouter.simplify(out)
-
-
-## A trunk: out from the rim at `a`, a 45 deg run to its drop column (if it has one), down or up to its lane, along the
-## lane to the plug's lead, then straight into the plug along its normal.
-func _trunk(a: float, plug: Array) -> PackedVector2Array:
-	var at: Vector2 = plug[0]
-	var nrm: Vector2 = plug[1]
-	var lead: Vector2 = at + nrm * PLUG.y
-	var lane: float = float(plug[2]) if plug.size() > 2 else lead.y
-	var via: float = float(plug[3]) if plug.size() > 3 else NAN
-	var s: Vector2 = rim_point(a)
-	var p: Vector2 = s + Vector2(sin(a), cos(a)) * RIM_STUB
-	var pts := PackedVector2Array([s, p])
-	if not is_nan(via):
-		p = Vector2(via, p.y + absf(via - p.x))
-		pts.append(p)
-	# NAN lane: the run stays at the stub's height (REPAIR's trunk runs straight across, then climbs into the foot)
-	if is_nan(lane):
-		lane = p.y
-	pts.append(Vector2(p.x, lane))
-	pts.append(Vector2(lead.x, lane))
-	pts.append(lead)
-	pts.append(at)
-	var out := PackedVector2Array([pts[0]])
-	for k in range(1, pts.size()):
-		if pts[k].distance_to(out[out.size() - 1]) <= 0.5:
-			continue
-		# a run that overshoots and doubles back (a lead past its plug) goes straight to the next point instead
-		if out.size() >= 2:
-			var qa: Vector2 = out[out.size() - 2]
-			var qb: Vector2 = out[out.size() - 1]
-			if (qb - qa).normalized().dot((pts[k] - qb).normalized()) < -0.99:
-				out.remove_at(out.size() - 1)
-				if pts[k].distance_to(out[out.size() - 1]) <= 0.5:
-					continue
-		out.append(pts[k])
-	return out
 
 
 ## One back trace's corners: it leaves the rim at `a`, drops, then walks toward its edge target in legs (vertical, 45

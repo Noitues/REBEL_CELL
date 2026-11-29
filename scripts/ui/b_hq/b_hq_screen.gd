@@ -106,12 +106,6 @@ const DOC_PICK_BG_A := 0.92
 const DOC_PICK_PAD := 12
 const DOC_PICK_LIFT := 180
 const REPAIR_RING := 34.0
-## HQ1: the REPAIR pick sticker on the aimed wedge: its height in caption lines, the wrench's room at the left (share of the
-## height), the padding (share), the wrench's share of the height.
-const NEXT_PICK_H := 2.0
-const NEXT_PICK_ICON := 1.5
-const NEXT_PICK_PAD := 0.3
-const NEXT_PICK_ICON_FILL := 0.9
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
 ## and how far over the BUILD plates' heads the CREW lane runs (px).
 const PLUG_COLS := 5
@@ -409,20 +403,7 @@ func refresh() -> void:
 		_body.add_child(_slots[nm])
 	_build_root(_slots["CORE"])
 	(_slots["TITLE"] as VBoxContainer).add_child(_title_tab())
-	# A-197: the wheel's integrity in words, under the title tab (real state)
-	var si := PanelContainer.new()
-	si.name = "SectorsIntact"
-	si.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ssb := StyleBoxFlat.new()
-	ssb.bg_color = Color(Palette.INK, WELL_A)
-	ssb.content_margin_left = UiTheme.SP_S
-	ssb.content_margin_right = UiTheme.SP_S
-	si.add_theme_stylebox_override("panel", ssb)
-	var sl := BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("%d of %d sectors intact"), [gs.c.hq_hp, gs.c.hq_max]), Palette.body_medium(),
-		UiTheme.font_px(UiTheme.BODY), Palette.TEXT_HI)
-	sl.name = "Words"
-	si.add_child(sl)
-	_body.add_child(si)
+	# HQ2 (designer 2026-11-29): no 'N of M sectors intact' line under the title tab
 	_repair_card(_slots["REPAIR"])
 	_build_partitions(_slots["BUILD"], _slots["BUILD_R"])
 	_build_workshop(_slots["WORKSHOP"])
@@ -553,12 +534,6 @@ func _layout() -> void:
 				(f as HqTiltFrame).set_vp(vp.y - slot.position.y - (f as Control).position.y)
 	_place_motes(vp, sz)
 	_place_archive()
-	var si: Control = _body.find_child("SectorsIntact", false, false) as Control
-	if si != null:
-		# under the title tab, clear of the wheel's rim
-		var tr_: Rect2 = Rect2((_slots["TITLE"] as Control).position, (_slots["TITLE"] as Control).get_combined_minimum_size())
-		si.size = si.get_combined_minimum_size()
-		si.position = Vector2(tr_.position.x, tr_.end.y + UiTheme.SP_XS).floor()
 	if _wires != null and _disk != null:
 		var k: float = _disk.scale.x
 		var to_w: Transform2D = _wires.get_global_transform().affine_inverse() * _body.get_global_transform()
@@ -1344,31 +1319,6 @@ func _next_mark(stage: Control) -> void:
 			mark.draw_polyline(l, Color(Palette.INK, WELL_A), NEXT_BRACKET_PX + NEXT_BED, true)
 			mark.draw_polyline(l, PICKED, NEXT_BRACKET_PX, true))
 	stage.add_child(mark)
-	var tag := PanelContainer.new()
-	tag.name = "NextTag"
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# HQ1: the REPAIR pick is a die-cut sticker (a pink plate, a wrench, the word; HqStickerKit)
-	var tag_fs: int = UiTheme.font_px(UiTheme.CAPTION)
-	var tag_h: float = float(tag_fs) * NEXT_PICK_H
-	var sb := StyleBoxEmpty.new()
-	sb.content_margin_left = tag_h * NEXT_PICK_ICON
-	sb.content_margin_right = tag_h * NEXT_PICK_PAD
-	sb.content_margin_top = tag_h * NEXT_PICK_PAD
-	sb.content_margin_bottom = tag_h * NEXT_PICK_PAD
-	tag.add_theme_stylebox_override(&"panel", sb)
-	tag.draw.connect(func() -> void:
-		HqStickerKit.plate(tag, Rect2(Vector2.ZERO, tag.size), Palette.CELL_PINK)
-		var m: float = tag.size.y * NEXT_PICK_ICON_FILL
-		HqStickerKit.wrench(tag, Rect2(Vector2(tag.size.y * NEXT_PICK_PAD, (tag.size.y - m) * 0.5), Vector2(m, m)), Palette.INK))
-	var tl := BHqLook.text(tr("REPAIR"), Palette.display(), tag_fs, Palette.INK)
-	tag.add_child(tl)
-	stage.add_child(tag)
-	tag.size = tag.get_combined_minimum_size()
-	# under the wedge's outer end, on its clockwise side (clear of the link)
-	var perp := Vector2(-dir.y, dir.x)
-	var chord: float = r1 * sin(deg_to_rad(half))
-	var foot: Vector2 = centre + dir * (r1 - tag.size.x * 0.5) + perp * (chord + NEXT_BED + tag.size.y * 0.5)
-	tag.position = (foot - tag.size * 0.5).clamp(Vector2.ZERO, STAGE_SIZE - tag.size).floor()
 
 
 ## B9a2 (A-198: REPAIR is one of the cell's assets, at a BUILD plate's size): REPAIR's panel right of the wheel, under
