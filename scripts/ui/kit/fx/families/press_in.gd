@@ -165,7 +165,7 @@ static func send_it(ctx: Dictionary, host: Control, done: Callable) -> FxPlayer:
 		return null
 	var press: Control = ctx.get("press") as Control
 	fp.finished.connect(func() -> void:
-		var keep: Color = press.modulate if press != null and is_instance_valid(press) else Color.WHITE
+		var keep: Color = press.modulate if press != null and is_instance_valid(press) else Palette.NO_TINT
 		if press != null and is_instance_valid(press):
 			press.modulate = Color(keep, 0.0)
 		var core: Vector2 = ctx.get("core", ctx.get("at", Vector2.ZERO))
