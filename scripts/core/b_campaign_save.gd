@@ -18,8 +18,10 @@ const KIND := "rebel_cell.campaign_b"
 ## planRule is refused the same way). 6 = SY6b (prototype v47: raids route through the claimed sites to our HQ; the
 ## raid context keeps the route's stops, stop index, fallen sites, used supporters, the carried units and waves and a
 ## record per fallen stop; the save says `route_rule` and, inside a raid, `route` = {stops, stopIdx, fell}, checked
-## after the replay; a format 5 save replays its raids under other rules).
-const VERSION: int = 6
+## after the replay; a format 5 save replays its raids under other rules). 7 = PTT2a (the talent sticker wheel: level-ups offer
+## signatures and sticker sheets, `talent:O@I@P` places a sheet, `tal:O@A@B` moves a sticker; a format 6 save replays its level-ups
+## under other rules).
+const VERSION: int = 7
 const WHY_PLAN := "plan_rule_differs"
 const WHY_ROUTE := "route_rule_differs"
 const WHY_DEV := "dev_save"

@@ -54,6 +54,11 @@ func load_all() -> void:
 	mods = _load_kind("mod")
 	traits = _load_kind("trait")
 	talents = _load_kind("talent")
+	# PTT2a: the game-owned wheel talents (new signatures, enhancers, the chain seam) join by proto id; the generated ones win a clash
+	var own: Dictionary = TalentWheel.own_talents()
+	for pk in own:
+		if not talents.has(pk):
+			talents[pk] = own[pk]
 	chains = _load_kind("chain")
 	roles = _load_kind("role")
 	var links: Dictionary = _load_kind("device_link")

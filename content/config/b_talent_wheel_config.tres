@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="BTalentWheelConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_talent_wheel_config_data.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+wheel_on = true
+offer_n = 3
+sheet_minors = 2
+ring_counts = PackedInt32Array(3, 3, 3)
+ring_offsets = PackedFloat32Array(0, 60, 0)
+minor_max = 2
+chain_max = 3
+chain_talent = "W_CHAIN"
+tags = PackedStringArray("DAMAGE", "SNIPE", "BOMBARD", "SHRED", "SLOW", "BLOCK", "MEND", "SUPPORT", "ECON", "KIT")
+pool = {
+"AP": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"BANK": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"COMBO": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"CQB": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+},
+"CROSS": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"DMG": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"EXEC": {
+"tag": "SNIPE",
+"tier": "MAJOR"
+},
+"FORT": {
+"tag": "BLOCK",
+"tier": "MAJOR"
+},
+"HAGGLE": {
+"tag": "ECON",
+"tier": "SIGNATURE"
+},
+"HEAD": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"HOLSTER": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"LEARN": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"MENDER": {
+"tag": "MEND",
+"tier": "MAJOR"
+},
+"OVERRIDE": {
+"tag": "SHRED",
+"tier": "MAJOR"
+},
+"OVERSEER": {
+"tag": "SUPPORT",
+"tier": "SIGNATURE"
+},
+"PACK": {
+"tag": "ECON",
+"tier": "MAJOR"
+},
+"PIERCE": {
+"tag": "BOMBARD",
+"tier": "MAJOR"
+},
+"QUICK": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"RANGEFINDER": {
+"tag": "SNIPE",
+"tier": "SIGNATURE"
+},
+"REACH": {
+"tag": "SUPPORT",
+"tier": "MAJOR"
+},
+"RESON": {
+"tag": "BOMBARD",
+"tier": "MAJOR"
+},
+"SCOPE": {
+"tag": "SNIPE",
+"tier": "MAJOR"
+},
+"SHOT": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"SHRAPNEL": {
+"tag": "BOMBARD",
+"tier": "SIGNATURE"
+},
+"SIGNAL": {
+"tag": "SLOW",
+"tier": "MAJOR"
+},
+"SKEET": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"STAR": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"STATIC": {
+"tag": "SHRED",
+"tier": "SIGNATURE"
+},
+"SWARMTAC": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+},
+"TANK": {
+"tag": "DAMAGE",
+"tier": "MAJOR"
+},
+"TRAINER": {
+"tag": "KIT",
+"tier": "MAJOR"
+},
+"VETHANDS": {
+"tag": "DAMAGE",
+"tier": "SIGNATURE"
+}
+}

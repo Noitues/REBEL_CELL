@@ -32,6 +32,8 @@ var home: Variant = null
 var sst: Variant = null
 var smod: Variant = null
 var keep: Array = []
+## PTT2a: the talent sticker wheel ({core, seg}, TalentWheel), {} = none (the prototype goldens; city mode gives one at the first raid).
+var wheel: Dictionary = {}
 
 
 ## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
@@ -53,6 +55,7 @@ func copy() -> BOperativeState:
 	o.sst = (sst as Array).duplicate() if sst is Array else null
 	o.smod = (smod as Array).duplicate() if smod is Array else null
 	o.keep = keep.duplicate(true)
+	o.wheel = wheel.duplicate(true)
 	return o
 
 
@@ -99,7 +102,10 @@ func digest() -> Dictionary:
 	IdSort.sort_ids(ks)
 	for k in ks:
 		u[k] = use[k]
-	return {"id": id, "cs": cs, "cls": cls, "lv": lv, "xp": xp, "traits": Array(traits), "tal": Array(tal), "deck": deck_tags(), "use": u}
+	var out: Dictionary = {"id": id, "cs": cs, "cls": cls, "lv": lv, "xp": xp, "traits": Array(traits), "tal": Array(tal), "deck": deck_tags(), "use": u}
+	if not wheel.is_empty():
+		out["wheel"] = wheel.duplicate(true)  # PTT2a: only a wheel operative writes it (the golden digests never hold one)
+	return out
 
 
 ## From the digest form (a deck tag `id:KEY`, `+`, `++`).
@@ -113,6 +119,8 @@ static func from_digest(d: Dictionary) -> BOperativeState:
 	o.traits = PackedStringArray(d.get("traits", []))
 	o.tal = PackedStringArray(d.get("tal", []))
 	o.deck = cards_from_tags(d["deck"])
+	if d.get("wheel") is Dictionary:
+		o.wheel = (d["wheel"] as Dictionary).duplicate(true)
 	var u: Dictionary = d.get("use", {})
 	for k in u.keys():
 		o.use[String(k)] = int(u[k])

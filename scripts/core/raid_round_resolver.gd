@@ -496,7 +496,7 @@ func _aura_ops(o: Dictionary, to: String, field: String) -> Array:
 	var srcs: Array = []
 	for t in A.live_traits(o):
 		srcs.append(k.traits.get(t))
-	for t in o.get("tal", []):
+	for t in TalentWheel.fx_ids(o, k):
 		srcs.append(k.talents.get(String(t)))
 	for res in srcs:
 		for op in RaidContent.ops_of(res, "base"):
@@ -1220,7 +1220,7 @@ func _round_end() -> void:
 		ev["xp"].append({"cs": o["cs"], "g": gx, "kills": os["kills"], "from": x0, "to": o["xp"], "lv0": l0, "need": next_xp(l0)})
 		while next_xp(int(o["lv"])) != null and int(o["xp"]) >= int(next_xp(int(o["lv"]))):
 			o["lv"] = int(o["lv"]) + 1
-			o["offers"].append(RaidRolls.roll_offer(s, k, o))
+			RaidRolls.level_up(s, k, o)
 			ev["lvUp"].append({"cs": o["cs"], "lv": o["lv"]})
 	for o in s.d["ops"]:
 		if o.get("spot") != null and ost.has(o["id"]):

@@ -24,5 +24,7 @@ ops = {
 "op": "r_act"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_combo"
 proto_id = "COMBO"

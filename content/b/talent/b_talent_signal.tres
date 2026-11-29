@@ -28,5 +28,7 @@ ops = {
 "op": "r_act"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_signal"
 proto_id = "SIGNAL"

@@ -20,5 +20,7 @@ ops = {
 "op": "r_act"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_vethands"
 proto_id = "VETHANDS"

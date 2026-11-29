@@ -14,5 +14,7 @@ ops = {
 "rule": "r_keep_extra"
 }]
 }
+tier = ""
+tag = ""
 id = &"b_talent_pack"
 proto_id = "PACK"

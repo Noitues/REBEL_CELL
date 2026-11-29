@@ -42,6 +42,8 @@ const WHY_WS := "workshop_refused"
 ## PCW1: screens where the doctrine moves (`doc:pick`, `doc:move`) are open: the map (HQ), the raid briefing and aftermath, the
 ## netrun-complete page (a milestone met on the run is picked there).
 const DOC_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_NRWARD]
+## PTT2a: the HQ move of a talent sticker (`tal:OPID@A@B`, segment A to B), open on the workshop screens.
+const TAL_MOVE := "tal"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
 
@@ -128,6 +130,11 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 ## PRS1: the game's rules apply (a city-mode campaign; the prototype goldens keep the page's start and recruit pool).
 func paired() -> bool:
 	return c != null and c.city_mode and not TakeoverFightConfig.proto_replay
+
+
+## PTT2a: operatives keep their talents on the sticker wheel (TalentWheel): the game's rules with the wheel config on.
+func wheel_on() -> bool:
+	return paired() and BTalentWheelConfigData.shipped().wheel_on
 
 
 ## PRS2: operatives the cell holds at most (bench included). The game: `roster_cap` (6); the prototype goldens: crewPlaces.
@@ -529,6 +536,8 @@ func move0(m: String) -> Dictionary:
 		return ws_move(b)
 	if a == "doc" and DOC_SCREENS.has(c.screen):
 		return cell.move(b)
+	if a == TAL_MOVE and WS_SCREENS.has(c.screen):
+		return raid.tal_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
 		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the

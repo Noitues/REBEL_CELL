@@ -249,7 +249,7 @@ func test_a_route_replays_and_saves_inside_a_later_stop() -> void:
 		runs.append(g0)
 	assert_eq(_canon((runs[0] as BCampaignSession).digest()), _canon((runs[1] as BCampaignSession).digest()), "same inputs, same campaign")
 	assert_eq(_canon((runs[0] as BCampaignSession).c.rctx["carry"]), _canon((runs[1] as BCampaignSession).c.rctx["carry"]), "same carry")
-	assert_eq(int(BCampaignSave.VERSION), 6, "save format 6 (v47 routes)")
+	assert_true(int(BCampaignSave.VERSION) >= 6, "save format 6 or later (v47 routes; 7 = PTT2a talent wheel)")
 	var ct: Array = _campaign_transition()
 	assert_false(ct.is_empty(), "a campaign golden moves a fallen stop on")
 	if ct.is_empty():

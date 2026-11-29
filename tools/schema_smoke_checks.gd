@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -210,6 +210,31 @@ func _pcw1_cell_config() -> int:
 	d.proto_id = "X"
 	d.effect = "nope"
 	if not ",".join(d.validate()).contains("nope"): fails += 1
+	return fails
+
+
+## PTT2a: BTalentWheelConfigData (the talent sticker wheel) and BTalentData's tier / tag validate; a bad pool entry, a ring that does not
+## fit a sheet and an unknown tier are refused by name.
+func _ptt2a_talent_wheel() -> int:
+	var fails := 0
+	var cfg: BTalentWheelConfigData = load(BTalentWheelConfigData.CONFIG_PATH)
+	print("PTT2a shipped talent wheel config errors (expect 0): ", cfg.validate() if cfg != null else "missing")
+	if cfg == null or cfg.validate().size() != 0: return fails + 1
+	for id in TalentWheel.own_talents():
+		if (TalentWheel.own_talents()[id] as BTalentData).validate().size() != 0: fails += 1
+	var bad: BTalentWheelConfigData = cfg.duplicate(true)
+	bad.pool = {"DMG": {"tier": "HUGE", "tag": "DAMAGE"}}
+	if not ",".join(bad.validate()).contains("DMG"): fails += 1
+	bad = cfg.duplicate(true)
+	bad.ring_counts = PackedInt32Array([4, 3, 3])
+	if not ",".join(bad.validate()).contains("4 segments"): fails += 1
+	var t := BTalentData.new()
+	t.id = &"b_talent_x"
+	t.proto_id = "X"
+	t.display_name = "X"
+	t.text = "X"
+	t.tier = "ULTRA"
+	if not ",".join(t.validate()).contains("ULTRA"): fails += 1
 	return fails
 
 
