@@ -157,8 +157,9 @@ func _layout() -> void:
 			r = NbTabSlide.tab_riding(i, size, ride, av)
 		else:
 			r = NbTabSlide.tab_rect(i, size, 0.0, tab.hot and open_id == &"", av)
+		tab.mirrored = edge_left
 		if edge_left:
-			tab.scale = Vector2(-1.0, 1.0)  # NEEDS (art): NbIndexTab.mirrored, so the letters do not flip
+			tab.scale = Vector2(-1.0, 1.0)  # mirrored art; NbIndexTab.mirrored keeps the letters readable
 			tab.position = Vector2(size.x - r.position.x, r.position.y)
 		else:
 			tab.scale = Vector2.ONE
