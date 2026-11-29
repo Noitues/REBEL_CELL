@@ -27,6 +27,10 @@ var game: BGame = null
 var diag: bool = false
 ## PZ2D: `--dim=0` shoots with the towers' dim off (zr_pz2_dim zero, this run only): the before / after pair.
 var dim_off: bool = false
+## PZ2L2: `--steps=1` also shoots the focus framing at every step (focus_s<cur>.png); `--set=<key>=<var>` overrides a
+## CityConfig value for this run only (look tuning).
+var steps: bool = false
+var sets: Dictionary = {}
 
 
 func _ready() -> void:
@@ -41,12 +45,19 @@ func _ready() -> void:
 			diag = a.substr(7) == "1"
 		elif a.begins_with("--dim="):
 			dim_off = a.substr(6) == "0"
+		elif a.begins_with("--steps="):
+			steps = a.substr(8) == "1"
+		elif a.begins_with("--set="):
+			var kv: PackedStringArray = a.substr(6).split("=", true, 1)
+			sets[kv[0]] = str_to_var(kv[1])
 	CityNetrunLot.trace = true
 	if pz2:
 		var c: CityConfig = CityView3D.CONFIG
 		c.zr_pz2_on = true  # this run only (the tool's process); the shipped flag stays off
 		if dim_off:
 			c.zr_pz2_dim = Vector2.ZERO
+		for k: String in sets:
+			c.set(k, sets[k])  # this run only
 	print("PZ2BCAP args %s pz2 %s flag %s" % [str(OS.get_cmdline_user_args()), str(pz2), str((CityView3D.CONFIG as CityConfig).get("zr_pz2_on"))])
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
@@ -76,6 +87,31 @@ func _shot(name: String) -> void:
 	var p: String = out_dir.path_join("s%d_%s%s.png" % [campaign_seed, name, "_nodim" if dim_off else ""])
 	get_viewport().get_texture().get_image().save_png(p)
 	print("PZ2BCAP shot ", p)
+	_band(name)
+
+
+## PZ2L2: prints the rooms band of the shot: the share of the view's height from the top of the highest on-screen room
+## rect to the foot of the lowest, and the mean room height (px).
+func _band(name: String) -> void:
+	var v: Control = game.view
+	if not (v is StreetView):
+		return
+	var sv := v as StreetView
+	var vh: float = sv.get_global_rect().size.y
+	var top: float = INF
+	var bot: float = -INF
+	var hs: float = 0.0
+	var n: int = 0
+	for id: Variant in sv._rects:
+		var r: Rect2 = sv._rects[id]
+		if r.end.y < 0.0 or r.position.y > vh or r.end.x < 0.0 or r.position.x > sv.get_global_rect().size.x:
+			continue
+		top = minf(top, r.position.y)
+		bot = maxf(bot, r.end.y)
+		hs += r.size.y
+		n += 1
+	if n > 0:
+		print("PZ2BAND s%d %s share %.3f top %.3f foot %.3f room_h %.0f n %d" % [campaign_seed, name, (bot - top) / vh, top / vh, bot / vh, hs / n, n])
 
 
 func _frame_on(sv: StreetView, cam: CityIsoCamera) -> void:
@@ -156,6 +192,14 @@ func _run() -> void:
 	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, 2), "focus")
 	_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, 2, vs))
 	await _shot("focus34")
+	if steps:
+		for cur in range(0, n):
+			lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, cur), "focus")
+			_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, cur, vs))
+			var fc: Vector2i = CityNetrunLot.focus_cols(lot.cfg, n, cur)
+			var h: Vector2 = CityNetrunLot.hull(lot.spans, fc.x, fc.y)
+			print("PZ2BSTEP s%d cur %d cols %s hull_m %.1f" % [campaign_seed, cur, str(fc), h.y - h.x])
+			await _shot("focus_s%d" % cur)
 	print("PZ2BCAP done")
 	for ln: String in lot.build_log:
 		print("PZ2T ", ln)

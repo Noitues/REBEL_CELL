@@ -214,7 +214,7 @@ func _still(c: Control, sz: Vector2) -> SubViewport:
 func _notebook_open(gs: BCampaignSession) -> void:
 	var view: Control = game.view
 	var book := BRosterBook.new().setup(gs, -1)
-	var spread_sz := Vector2(BRosterBook.BOOK_W, BRosterBook.BOOK_H)
+	var spread_sz := BRosterBook.book_size()
 	var book_vp: SubViewport = _still(book, spread_sz)
 	var covers: Dictionary = {}
 	var vps: Array[SubViewport] = [book_vp]

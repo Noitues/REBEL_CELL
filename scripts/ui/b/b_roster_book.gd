@@ -15,8 +15,10 @@ signal picked(op_id: int)
 ## PRS2: a crew move the player asked for (`bench:ID`, `field:ID`, `sell:ID`); the map view passes it up.
 signal intent(move: String)
 
-const BOOK_H := 576.0
-const BOOK_W := 1080.0
+## PHB2 (designer 2026-11-29, A): the ROSTER spread is the same size as the reward screen's deck page: the kit's one open-book size
+## (NotebookLook.book_rect), the same paper margins (its page_inset).
+static func book_size() -> Vector2:
+	return NotebookLook.shared().book_rect.size
 ## The crew page: a photo's width, one cell (px), the pen notes' offset beside the photo, the grid's top under the page header.
 const CREW_PHOTO_W := 100.0
 const CREW_CELL := Vector2(128.0, 300.0)
@@ -30,10 +32,10 @@ const NOTES_X := 252.0
 const WEAPON_POST := Vector2(112.0, 38.0)
 const WEAPONS_Y := 418.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
-const CIRCUIT_SIZE := Vector2(556.0, 296.0)
+const CIRCUIT_SIZE := Vector2(490.0, 296.0)
 const IMPLANTS_Y := 380.0
 const IMPLANT_DIE := 88.0
-const IMPLANT_CELL := Vector2(176.0, 150.0)
+const IMPLANT_CELL := Vector2(156.0, 150.0)
 ## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
 const TAG_H := 24.0
 ## PNC1 (2.6): the roster spread's implant post-it height in chip dies (the page is shorter than the archive's).
@@ -71,7 +73,7 @@ func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
 
 func _ready() -> void:
 	(func() -> void:
-		if is_inside_tree():  # PHB1: a book closed at once never takes focus
+		if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:  # PHB1: a book closed at once (or under a focus-disabled parent) never takes focus
 			grab_focus()).call_deferred()
 
 
@@ -137,7 +139,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _place() -> void:
 	if _stage == null:
 		return
-	_stage.position = ((size - Vector2(BOOK_W, BOOK_H)) * 0.5).round()
+	_stage.position = ((size - book_size()) * 0.5).round()
 
 
 func _rebuild() -> void:
@@ -154,10 +156,10 @@ func _rebuild() -> void:
 	add_child(scrim)
 	_stage = Control.new()
 	_stage.name = "Stage"
-	_stage.size = Vector2(BOOK_W, BOOK_H)
+	_stage.size = book_size()
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	_book = NotebookPieces.book(Vector2.ZERO, BOOK_H)
+	_book = NotebookPieces.book(Vector2.ZERO, book_size().y, true)  # PHB3: equal pages
 	_stage.add_child(_book)
 	if op_id >= 0 and gs.c.op(op_id) != null:
 		_spread(gs.c.op(op_id))
@@ -410,7 +412,7 @@ func _deck_and_back(o: BOperativeState) -> void:
 	_back_sticker(true)
 	var dk: VerbSticker = BVerb.sticker(tr("Slap Stack"), VerbSticker.Fill.YELLOW, 15.0, 0.0)
 	dk.name = "DeckSticker"
-	BVerb.seat(dk, Vector2(160.0, BOOK_H - 52.0), Vector2(140.0, 32.0))
+	BVerb.seat(dk, Vector2(160.0, book_size().y - 52.0), Vector2(140.0, 32.0))
 	var oid: int = o.id
 	dk.pressed.connect(func() -> void: deck_requested.emit(oid))
 	_stage.add_child(dk)
@@ -420,7 +422,7 @@ func _back_sticker(in_spread: bool) -> void:
 	var b: VerbSticker = BVerb.sticker(tr("BACK"), VerbSticker.Fill.WHITE, 15.0, 0.0)
 	b.name = "BackSticker"
 	b.set_meta(&"in_spread", in_spread)
-	BVerb.seat(b, Vector2(40.0, BOOK_H - 52.0), Vector2(100.0, 32.0))
+	BVerb.seat(b, Vector2(40.0, book_size().y - 52.0), Vector2(100.0, 32.0))
 	b.pressed.connect(func() -> void: back())
 	_stage.add_child(b)
 
@@ -450,8 +452,8 @@ func _show_rule(head: String, tip: String, at: Vector2, host: Control) -> void:
 	_rule = NotebookPieces.post_it(text, sz, 0, -2.0, px)
 	_rule.name = "RulePostIt"
 	var p: Vector2 = at + host.position
-	p.x = clampf(p.x, 10.0, BOOK_W - sz.x - 10.0)
-	p.y = clampf(p.y, 10.0, BOOK_H - sz.y - 10.0)
+	p.x = clampf(p.x, 10.0, book_size().x - sz.x - 10.0)
+	p.y = clampf(p.y, 10.0, book_size().y - sz.y - 10.0)
 	_rule.position = p
 	_rule.z_index = 5
 	_stage.add_child(_rule)

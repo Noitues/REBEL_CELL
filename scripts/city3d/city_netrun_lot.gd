@@ -14,6 +14,10 @@ extends Node3D
 const GLIDE_MOTION := &"map_camera_ease"
 ## The kit's own render layer (one of the 20; the city's world is 1, ground 2, life 3).
 const KIT_LAYER_BIT := 6
+## PZ2L (the plate's rooms: their own dim key, as the diorama's rooms layer): the rooms layer's render layer. The street key
+## lights the kit's layer only; the rooms key (layers.rooms) lights the rooms only; the rooms' own lamps light both (their
+## warm light spills out onto the street).
+const ROOMS_LAYER_BIT := 7
 ## PZ2D: the merged window panes' shader (merge_static).
 const PANES_SHADER := preload("res://shaders/netrun3d/n3d_window_merged.gdshader")
 ## PZ2C: the rooms first (the subject takes its shader instance slots before the facades' window panes).
@@ -81,6 +85,16 @@ static func game_def() -> NetrunKit3dDef:
 	d.dims["storey_m"] = c.zr_floor_bu * c.fr_m_per_bu
 	d.dims["ground_floor_m"] = c.zr_floor_bu * c.fr_m_per_bu
 	d.slice = {}
+	# PZ2L (the plate's facades: sparse, calm lit windows; the rooms lead): the lot's facades light fewer windows, dimmer
+	var fl: Vector2 = c.zr_pz2_facade_lit
+	var ls: Dictionary = (d.window_cols.get("lit_share", {}) as Dictionary).duplicate()
+	for k: Variant in ls.keys():
+		ls[k] = float(ls[k]) * fl.x
+	ls["default"] = float(ls.get("default", 0.5)) * fl.x  # a building type the kit lists no share for (NetrunModuleKit.facade)
+	d.window_cols = d.window_cols.duplicate(true)
+	d.window_cols["lit_share"] = ls
+	d.window_emit *= fl.y
+	d.room_light_k *= c.zr_pz2_room_light_k
 	return d
 
 
@@ -122,6 +136,19 @@ func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: 
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 120.0 / frame.mpb
 	add_child(key)
+	# PZ2L: the rooms' own key (the diorama's rooms layer: a dim fill, the room lamps lead)
+	var rl: Dictionary = def3d.layers.get("rooms", {})
+	var rkey := DirectionalLight3D.new()
+	rkey.name = "LotRoomsKey"
+	rkey.light_color = rl.get("key_color", def3d.key_color)
+	rkey.light_energy = float(rl.get("key_energy", def3d.key_energy))
+	var rka: Vector2 = rl.get("key_angle", def3d.key_angle)
+	rkey.rotation_degrees = Vector3(rka.x, rka.y, 0.0)
+	rkey.light_cull_mask = 1 << (ROOMS_LAYER_BIT - 1)
+	rkey.shadow_enabled = true
+	rkey.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	rkey.directional_shadow_max_distance = 120.0 / frame.mpb
+	add_child(rkey)
 	var gf: float = float(def3d.dims.get("ground_floor_m", 3.8))
 	var sm: float = float(def3d.dims.get("storey_m", 3.2))
 	var cap_m: float = float(lot.get("cap_m", gf + sm * float(maxi(cfg.zr_pz2_storeys, 2) - 1)))
@@ -189,7 +216,12 @@ func set_window(cols: Vector2i, mode: String) -> void:
 				build_log.append("merge %s %s: %d parts into multimeshes, %d ms" % [mode, ly, m0, (Time.get_ticks_usec() - tm) / 1000])
 		_content.add_child(dio)
 		var p0: int = parts
-		_layer_all(dio)
+		_layer_all(dio, ROOMS_LAYER_BIT if ly == "rooms" else KIT_LAYER_BIT)
+		# PZ2L: the facades (built on the rooms layer, as the diorama's) over the window's rows band recede
+		var kd: Vector4 = kit_dim(cfg, frame, sl.get("rooms", []))
+		var nd: int = _set_kit_dim(dio, kd)
+		if trace:
+			build_log.append("kit dim %s: %d materials, %s" % [ly, nd, str(kd)])
 		if trace:
 			build_log.append("layer %s %s cols %s: %d parts, %d ms" % [mode, ly, str(cols), parts - p0, (Time.get_ticks_usec() - t1) / 1000])
 	def3d.rain_n = rain0
@@ -477,19 +509,26 @@ func rooms() -> Array:
 	return rooms_all
 
 
-## Every geometry under `n` on the kit's layer only, every light lighting only it, light ranges in the world's BU.
-func _layer_all(n: Node) -> void:
+## Every geometry under `n` on render layer `bit` only (the kit's, or PZ2L the rooms'), every light lighting only the kit
+## (a rooms light: the rooms and the kit, its spill on the street), light ranges in the world's BU.
+func _layer_all(n: Node, bit: int = KIT_LAYER_BIT) -> void:
 	for c: Node in n.get_children():
 		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).layers = 1 << (KIT_LAYER_BIT - 1)
+			(c as GeometryInstance3D).layers = 1 << (bit - 1)
 			parts += 1
 		if c is Light3D:
-			(c as Light3D).light_cull_mask = 1 << (KIT_LAYER_BIT - 1)
+			(c as Light3D).light_cull_mask = (1 << (KIT_LAYER_BIT - 1)) | (1 << (bit - 1))
+			if bit == ROOMS_LAYER_BIT and not (c is DirectionalLight3D):  # PZ2L: the rooms' practicals run warm
+				(c as Light3D).light_color = (c as Light3D).light_color.lerp(cfg.zr_pz2_room_warm_col, clampf(cfg.zr_pz2_room_warm, 0.0, 1.0))
+			# PZ2L: Godot's falloff is pow(distance, -attenuation) in world units: in BU (1 / mpb of a metre) a kit light
+			# shone mpb^attenuation brighter than the diorama's (~1.85x: the washed-out rooms); the energy takes it back
 			if c is OmniLight3D:
 				(c as OmniLight3D).omni_range /= frame.mpb
+				(c as Light3D).light_energy *= pow(frame.mpb, -(c as OmniLight3D).omni_attenuation)
 			elif c is SpotLight3D:
 				(c as SpotLight3D).spot_range /= frame.mpb
-		_layer_all(c)
+				(c as Light3D).light_energy *= pow(frame.mpb, -(c as SpotLight3D).spot_attenuation)
+		_layer_all(c, bit)
 
 
 func _enter_tree() -> void:
@@ -500,7 +539,7 @@ func _enter_tree() -> void:
 	var sun: DirectionalLight3D = city.sun()
 	if sun != null:
 		_sun_mask0 = sun.light_cull_mask
-		sun.light_cull_mask = _sun_mask0 & ~(1 << (KIT_LAYER_BIT - 1))
+		sun.light_cull_mask = _sun_mask0 & ~(1 << (KIT_LAYER_BIT - 1)) & ~(1 << (ROOMS_LAYER_BIT - 1))
 	var env: Environment = city.environment()
 	if env != null:
 		for k: String in ["tonemap_mode", "tonemap_exposure", "glow_enabled", "glow_intensity", "glow_bloom", "glow_hdr_threshold",
@@ -553,7 +592,9 @@ func _apply(w: float) -> void:
 	weight = w
 	visible = w > 0.001
 	if city != null:
-		city.set_lot_band(w, _cap_y, dim_of(cfg, frame))
+		var dm: Vector3 = dim_of(cfg, frame)
+		city.set_lot_band(w, _cap_y, dm, cfg.zr_pz2_haze if dm.x + dm.y > 0.0 else Color(0, 0, 0, 0),
+			cfg.zr_pz2_air)  # PZ2L: the haze with the dim
 		_dress_visible(w < 0.5)
 		# PZ2C (the diorama's grade, designer: "look and feel like the diorama today"): the city's screen post (its night grade,
 		# haze, fog and rain wash the kit saturated blue; the plate has none of it) leaves past the band's half, as the tone mapper
@@ -578,11 +619,51 @@ static func dim_of(c: CityConfig, f: NetrunLotFrame) -> Vector3:
 	return Vector3(clampf(c.zr_pz2_dim.x, 0.0, 1.0), clampf(c.zr_pz2_dim.y, 0.0, 1.0), maxf(c.zr_pz2_dim_ramp_m, 0.0) / mpb)
 
 
+## PZ2L (brief PZ2L.4, designer 3A light: the rooms lead): the kit's own facades over the rows band recede with the city's
+## towers: the shader's lot_dim (world height of the band's top: the run's highest room, the ease zr_pz2_dim_ramp_m over it,
+## darken zr_pz2_dim.x, desaturate .y). Pure.
+static func kit_dim(c: CityConfig, f: NetrunLotFrame, rooms: Array) -> Vector4:
+	var top: float = -INF
+	for r: Dictionary in rooms:
+		top = maxf(top, float(r["y1"]))
+	if top == -INF or f == null:
+		return Vector4(0.0, 1.0, 0.0, 0.0)
+	var mpb: float = f.mpb if f.mpb > 0.0 else 1.0
+	return Vector4(f.to_world(Vector3(0.0, top, 0.0)).y, maxf(c.zr_pz2_dim_ramp_m, 0.01) / mpb, clampf(c.zr_pz2_dim.x, 0.0, 1.0),
+		clampf(c.zr_pz2_dim.y, 0.0, 1.0))
+
+
+## PZ2L: sets `d` (kit_dim) on every material under `n` whose shader has lot_dim (the kit's surfaces and merged panes).
+## Returns how many.
+static func _set_kit_dim(n: Node, d: Vector4) -> int:
+	var out: int = 0
+	var st: Array[Node] = [n]
+	var seen: Dictionary = {}
+	while not st.is_empty():
+		var c: Node = st.pop_back()
+		st.append_array(c.get_children())
+		if not (c is GeometryInstance3D):
+			continue
+		var mats: Array[Material] = [(c as GeometryInstance3D).material_override]
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+			for i in (c as MeshInstance3D).mesh.get_surface_count():
+				mats.append((c as MeshInstance3D).get_active_material(i))
+		for m: Material in mats:
+			if m is ShaderMaterial and not seen.has(m) and (m as ShaderMaterial).shader != null:
+				seen[m] = true
+				if (m as ShaderMaterial).shader.code.contains("uniform vec4 lot_dim"):
+					(m as ShaderMaterial).set_shader_parameter(&"lot_dim", d)
+					out += 1
+	return out
+
+
 ## PZ2C: the city pieces between the lot camera and the run that the near plane does not take, hidden under the lot (`on`
 ## false) or given back (`on` true, their own visibility): the street dress (CityZoomDress: its storefront band and fascia
 ## signs on the replaced facades stood in front of the kit), the wet road (CityZoomRoad: deck and reflection), and every
 ## chunk's ground and lane mesh over the street in front of the window (a sloped street's terrain and a highway ramp stood
 ## across the focus framing as a slab; the kit draws its own street and section). Chunks rebuilt meanwhile are rescanned.
+## PZ2L3: and the sea (CityWater): its night plane drew black through a gap between the towers (seed 7's overview showed a black block
+## where the camera looks past the last tower to the sea), and the lot's street is not on the shore; the background shows instead.
 func _dress_visible(on: bool) -> void:
 	if city == null or not is_instance_valid(city):
 		return
@@ -596,7 +677,7 @@ func _dress_visible(on: bool) -> void:
 		var st: Array[Node] = [city]
 		while not st.is_empty():
 			var n: Node = st.pop_back()
-			if n is CityZoomDress or n is CityZoomRoad:
+			if n is CityZoomDress or n is CityZoomRoad or n is CityWater:
 				_dress[n] = (n as Node3D).visible
 			st.append_array(n.get_children())
 	var box: AABB = _street_box()
@@ -657,17 +738,25 @@ func look(w: float) -> void:
 ## zr_pz2_aim_m (out from the facade, over grade). `viewport`: px. Pure.
 ## PZ2B: every room in the window counts across (a column whose rooms all lie under grade still frames), the rooms above
 ## grade up and down; `frame_k`: the frame's width share (NAN: zr_pz2_frame_k).
-static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Vector2, viewport: Vector2, frame_k: float = NAN, min_w_m: float = 0.0) -> CityIsoCamera:
+## PZ2L: `top_share` >= 0: that share of the frame's height over the top room (the rooms band high in the frame, the street
+## and section under it, as the plate), the frame wide enough for the band and its foot pad; NAN / < 0: the PZ2C stack.
+## PZ2E: `min_w_m`: the frame's least width (m).
+static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Vector2, viewport: Vector2, frame_k: float = NAN,
+		top_share: float = NAN, min_w_m: float = 0.0) -> CityIsoCamera:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
+	var band_all: bool = not is_nan(top_share) and top_share >= 0.0
 	for r: Dictionary in rooms:
-		if float(r["x1"]) < x_win.x or float(r["x0"]) > x_win.y:
-			continue
-		lo.x = minf(lo.x, float(r["x0"]))
-		hi.x = maxf(hi.x, float(r["x1"]))
-		# PZ2C: every room up and down (the near plane, zr_pz2_near_m, cuts the ground away in front of the under section)
-		lo.y = minf(lo.y, float(r["y0"]))
-		hi.y = maxf(hi.y, float(r["y1"]))
+		var inside: bool = float(r["x1"]) >= x_win.x and float(r["x0"]) <= x_win.y
+		if inside:
+			lo.x = minf(lo.x, float(r["x0"]))
+			hi.x = maxf(hi.x, float(r["x1"]))
+		# PZ2C: every room up and down (the near plane, zr_pz2_near_m, cuts the ground away in front of the under section).
+		# PZ2L2: with a top share, the whole street's rows band (the neighbouring layers' rooms are in frame too, and the
+		# band holds still as the focus moves along)
+		if inside or band_all:
+			lo.y = minf(lo.y, float(r["y0"]))
+			hi.y = maxf(hi.y, float(r["y1"]))
 	if lo.x == INF:
 		lo.x = x_win.x
 		hi.x = x_win.y
@@ -675,7 +764,11 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 		lo.y = 0.0
 		hi.y = c.zr_pz2_room_m.y
 	var aspect: float = viewport.x / maxf(viewport.y, 1.0)
-	var w_m: float = maxf(maxf(hi.x - lo.x, (hi.y - lo.y) * aspect) * (c.zr_pz2_frame_k if is_nan(frame_k) else frame_k), min_w_m)
+	var w_m: float = maxf(hi.x - lo.x, (hi.y - lo.y) * aspect) * (c.zr_pz2_frame_k if is_nan(frame_k) else frame_k)
+	var top: float = -1.0 if is_nan(top_share) else minf(top_share, 0.9)
+	if top >= 0.0:
+		w_m = maxf(w_m, (hi.y - lo.y + c.zr_pz2_floor_pad_m) / (1.0 - top) * aspect)
+	w_m = maxf(w_m, min_w_m)
 	var cam := CityIsoCamera.new()
 	cam.viewport = viewport
 	cam.yaw_deg = rad_to_deg(atan2(-f.look.y, f.look.x))
@@ -688,6 +781,11 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 	# the street, the rooms, then the city's towers above, as the plate stacks them), the top room always in frame
 	var h_m: float = w_m / maxf(aspect, 0.01)
 	var cy: float = maxf(lo.y - c.zr_pz2_floor_pad_m + h_m * 0.5, hi.y - h_m * 0.5 + (h_m - (hi.y - lo.y)) * FRAME_TOP_SHARE)
+	if top >= 0.0:  # PZ2L: the top room `top` of the height under the frame's top (the foot pad held by the width above)
+		cy = hi.y + h_m * top - h_m * 0.5
+		# PZ2L2: the frame's foot never past the section's (zr_pz2_under_pad_m under the deepest room, less the foot pad):
+		# no void under the street in a wide overview; the band moves down instead
+		cy = maxf(cy, lo.y - (c.zr_pz2_under_pad_m - c.zr_pz2_floor_pad_m) + h_m * 0.5)
 	cam.target = f.to_world(Vector3((lo.x + hi.x) * 0.5, cy, c.zr_pz2_aim_m))
 	cam.near_bu = near_of(c, f, cam)
 	return cam
@@ -728,7 +826,7 @@ static func hull(sp: Array[Vector2], a: int, b: int) -> Vector2:
 ## frame (the parked camera's diorama pose over the hull of the columns: every room in it across, the rooms above grade
 ## up and down). Pure.
 static func overview_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], viewport: Vector2) -> CityIsoCamera:
-	return parked_cam(c, f, rooms, hull(sp, 0, sp.size() - 1), viewport, c.zr_pz2_frame_k)
+	return parked_cam(c, f, rooms, hull(sp, 0, sp.size() - 1), viewport, c.zr_pz2_frame_k, c.zr_pz2_top_share.x)
 
 
 ## PZ2B (designer: "then a focus in on the current and next set of nodes as a closer zoom camera framing"): the columns in
@@ -743,7 +841,7 @@ static func focus_cols(c: CityConfig, n: int, cur: int) -> Vector2i:
 ## PZ2B: the focus framing on columns focus_cols(cur): the parked pose over them, closer (zr_pz2_focus_k of the frame). Pure.
 static func focus_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, sp: Array[Vector2], cur: int, viewport: Vector2) -> CityIsoCamera:
 	var fc: Vector2i = focus_cols(c, sp.size(), cur)
-	return parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_focus_min_m)
+	return parked_cam(c, f, rooms, hull(sp, fc.x, fc.y), viewport, c.zr_pz2_focus_k, c.zr_pz2_top_share.y, c.zr_pz2_focus_min_m)
 
 
 ## PZ2E: the kit's focus window (stage m) over columns `fc` (focus_cols) of spans `sp`: their hull, grown about its centre

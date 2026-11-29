@@ -81,6 +81,10 @@ func _map_city_built() -> bool:
 func _run() -> void:
 	await _shot("01_title")
 	game.new_campaign(seed_n)
+	for i in CITY_WAIT_CAP:  # new_campaign is async: the session exists a few frames later
+		if game.gs != null:
+			break
+		await get_tree().process_frame
 	game.apply_intent(Driver.next_move(game.gs))
 	await _shot("02_class_pick")
 	for n in MAX_STEPS:

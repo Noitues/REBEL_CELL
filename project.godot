@@ -159,6 +159,10 @@ open_settings={
 ]
 }
 
+[rendering]
+
+limits/global_shader_variables/buffer_size=131072
+
 [shader_globals]
 
 reduce_effects={

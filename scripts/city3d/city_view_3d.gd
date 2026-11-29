@@ -848,6 +848,7 @@ func set_night_share(n: float, day: Dictionary) -> void:
 	_post.set_shader_parameter(&"rain_on", bool(quality.get("rain", true)) and night and not whole_look)
 	_post.set_shader_parameter(&"fog_on", bool(quality.get("fog", true)) and (night or band == CityLod.Band.GRID))
 	_env.background_color = (day["sky"] as Color).lerp(cfg.whole_fog_night if whole_look else cfg.sky, night_share)
+	_lot_air_rebase()
 	var lm_night := bool(day.get("landmarks_night", night))
 	if lm_night != _landmarks_night:
 		_landmarks_night = lm_night
@@ -987,6 +988,7 @@ func set_look_blend(lb: float) -> void:
 	_env.tonemap_exposure = 1.0
 	NetrunShaderKitAaa.setup_post(_post, look_blend > 0.0, _aaa_exposure)
 	NetrunShaderKitAaa.apply_world(_env, _sun, look_blend, cfg.sky)
+	_lot_air_rebase()
 	NetrunShaderKit.dim_landmarks(landmark_mats, look_blend)
 	_whole_landmarks()
 	if not _compound_aaa.is_empty():  # the AAA-2 HQ page: a clean frame (no film grain over the fog and the skin)
@@ -3681,11 +3683,47 @@ static func hide_seed(z: float, on: bool) -> float:
 
 ## PZ2A: the netrun lot's band weight `k` (0..1: the replaced prisms dissolve out, Bayer) and its cap height `cap_y` (world
 ## BU: a replaced tower stands on above it) on the building material. PZ2D: `dim` (darken share, desaturate share, ramp BU
-## under the cap) steps the towers over the band back by the band weight (zero: off).
-func set_lot_band(k: float, cap_y: float, dim: Vector3 = Vector3.ZERO) -> void:
+## under the cap) steps the towers over the band back by the band weight (zero: off). PZ2L: `haze` (colour, share) the
+## depth haze they take with it.
+func set_lot_band(k: float, cap_y: float, dim: Vector3 = Vector3.ZERO, haze: Color = Color(0, 0, 0, 0),
+		air: Color = Color(0, 0, 0, 0)) -> void:
+	_lot_air(k, air)
 	if _building_mat != null:
 		_building_mat.set_shader_parameter(&"pz2_lot", Vector2(k, cap_y))
 		_building_mat.set_shader_parameter(&"pz2_dim", dim)
+		_building_mat.set_shader_parameter(&"pz2_haze", Vector4(haze.r, haze.g, haze.b, haze.a))
+
+
+## PZ2L3: the air a gap between the towers shows (a cross street's canyon, the edge of the built city: the camera sees past the last
+## tower to the background colour, which the tone mapper takes to black) eases from the city's background colour to `air` (alpha 0:
+## off) by the band weight `k`, as the towers recede into the haze. The city's own colour is kept and given back when the band closes.
+var _air_bg0: Color = Color(0, 0, 0, 0)
+var _air_on: bool = false
+var _air_k: float = 0.0
+var _air: Color = Color(0, 0, 0, 0)
+
+
+func _lot_air(k: float, air: Color) -> void:
+	_air_k = k
+	_air = air
+	if _env == null or whole_look:
+		return
+	var on: bool = k > 0.0 and air.a > 0.0
+	if on and not _air_on:
+		_air_bg0 = _env.background_color
+	if on:
+		_env.background_color = _air_bg0.lerp(Color(air.r, air.g, air.b), clampf(k, 0.0, 1.0))
+	elif _air_on:
+		_env.background_color = _air_bg0
+	_air_on = on
+
+
+## The look (night share, look blend) wrote the city's background colour again under an open lot band: the air over it again.
+func _lot_air_rebase() -> void:
+	if not _air_on or _env == null:
+		return
+	_air_bg0 = _env.background_color
+	_lot_air(_air_k, _air)
 
 
 ## The city's sun (the netrun lot keeps its own layer out of it).

@@ -17340,6 +17340,29 @@ goldens, proto_replay included, never see the band).
   capture tool's fast back-and-forth window switches still print some (open in STATE).
 - Sheet D:/rc_tmp/port_b/pz2d/pz2d_sheet.png (seeds 7, 11, 5: plate | overview with markers | focus 1-2 | focus 3-4; last row
   seed 7 tower dim off | on, overview and focus).
+## 2026-11-28 PZ2L: the real-city netrun's look against today's plate (art-pass, flag off unchanged)
+Round PZ2L (branch art/pz2-look, base 3a88625ec). Brief docs/handoff/art_pz2/briefs/PZ2L.md. `zr_pz2_on` stays false.
+- Focus framing (L.1): CityNetrunLot.parked_cam takes `top_share` (zr_pz2_top_share.y 0.2: the top room under the HUD with a
+  sliver of tower, the street and section under the band); zr_pz2_focus_k 1.3 -> 1.1; zr_pz2_room_m 9 x 4.8 -> 11 x 5.4 m
+  (the city's room box is two storeys); zr_pz2_under_pad_m 6 -> 24 (no black under the section). Test test_pz2l_framing,
+  30 streets on cities 7 / 11 / 5, median share of 1080: rooms band 0.29 -> 0.38, tower over it 0.52 -> 0.11, under it
+  0.11 -> 0.43; room px min 186 -> 233, median 187 -> 265. The plate's 60-70 % is out of reach with both columns in frame at
+  the real lot pitch (60.6 m): the band's height / the columns' spread caps it near 0.4 (rooms already 0.90 of the width).
+- Rooms (L.3): the kit's lights shone ~1.85x the diorama's (Godot's falloff pow(d, -attenuation) in BU, not m): energy now
+  x mpb^-attenuation. The rooms layer (rooms and facades, as the diorama) on its own render layer (7) with the diorama's rooms
+  key (layers.rooms, 0.15); room lights x zr_pz2_room_light_k 0.6, colours 30 % toward warm (zr_pz2_room_warm); facades light
+  half the windows at 0.75 emission (zr_pz2_facade_lit; NetrunModuleKit lit_share gets a "default" for unlisted types, the
+  lot's walls used 0.5 for every type). Plate room mean ~60/255 warm; PZ2D lot rooms ~140 blue-white; PZ2L ~100, warm.
+- Tower dim (L.4): zr_pz2_dim 0.25 -> 0.4 (darken, desaturate) on the city's towers over the cap plus a depth haze
+  (zr_pz2_haze, violet, 0.4; city_building pz2_haze), and on the kit's facades over the window's rows band (lot_dim on
+  n3d_surface / n3d_window_merged, CityNetrunLot.kit_dim).
+- Overview (L.2): kept standing on the deepest room (zr_pz2_top_share.x -1): every column in frame leaves the band ~0.09 of the
+  height and anything under it is unbuilt section; the towers recede by the dim and haze instead. Markers unchanged
+  (64 x 44 px): plate-size boxes overlap in a column at the overview's ~35 px room pitch. Open: a closer establishing shot
+  that drops the "every column in frame" rule is a designer call.
+- Sheet D:/rc_tmp/critic/world/pz2l/pz2l_sheet.png (seeds 7, 11, 5: plate | PZ2D focus | PZ2L overview | focus 1-2 | 3-4).
+  Flag off: seed 7 plate vs PZ2D's, mean abs diff < 0.7 / 255 (frame noise). All changes are commits on this branch (no
+  build-owned view touched; city_view_3d.set_lot_band gained a `haze` argument).
 
 ## 2026-11-28 Designer: netrun spacing (shorter stretch, no shared columns)
 Designer 2026-11-28 (to the art-pass session on its PZ2L sheet, relayed to build): "So the room size seems fine, but we are having issues
@@ -17667,3 +17690,131 @@ Answers to the 2026-11-28 overnight defaults:
 6. A: doctrine stickers placed on any free wedge, moved freely at HQ; a pick has no skip.
 7. A: walls dissolve on the overview first, then the camera moves in; pen hidden while moving.
 Routing: A, B, D, 2, 3, 4 -> build brief PHB2 (one agent); E and the C sketches -> art-pass.
+- 2026-11-29 follow-up (designer): "good point on the WASD. Let's do V for Archive" -> V opens / closes the ARCHIVE everywhere (replaces
+  the A default above; A and the raid WASD pan unchanged). V was the raid playback exec-view toggle: that moves to C (coordinator
+  default), its on-screen button kept. "Index Tabs" -> the parked dock becomes colored ROSTER (R) / ARCHIVE (V) index tabs at the screen
+  edge, the comp book slides in from off screen; art-pass designs it on art/dock1, build wires it into BHudBooks after READY.
+
+## 2026-11-29 PHB2: page sizes, stash box, HQ ARCHIVE, V key, doctrine slots
+1. One page size: the raid-setup / HUD ROSTER spread now takes `BRosterBook.book_size()` = `NotebookLook.book_rect.size` (1064 x 675, the
+   kit value the reward screen's deck page already used), the same page margins (`page_inset`); it fits at 1280 x 720 (675 < 720).
+2. Reward stash box drawn `STASH_SCALE` = 1.25 times larger about its centre (chip, page, kit and tag are its children and ride with it).
+3. HQ ARCHIVE book: full size (one page of the open ARCHIVE, `BDossierScreen.BOOK_W / 2` x `BOOK_H`), parked low, only
+   `NotebookCover.parked_visible_h` shows (title readable); a click opens it as before; the map's ROSTER tab stays hidden.
+4. KEY (coordinator change 2026-11-29: V, not A): V opens / closes the ARCHIVE on every screen (R the ROSTER); Tab and Ctrl+Tab no longer
+   do. A and the raid WASD pan are untouched. The raid playback's HOLO / CITY VIEW toggle moved from V to C (button hint updated, strings
+   edited). `KeyBind.attach` refuses V and R (`BOOK_KEYS`); the dock's keys rest while a menu or any confirm dialog is up.
+5. Doctrine: `BCellDoctrine.slots()` = every slot (`slots_max`, at most the wedges) from the start; milestones (same list) still queue a pick
+   of 3. Derived, so an old save loads with its slots open. The dossier's CELL-WIDE line reads "DOCTRINE n / slots" from the start.
+
+## 2026-11-29 Designer review of PHB2 (round phb3)
+Designer (words kept):
+1. "roster still shows different size pages for left vs right splayed page. need to be the same" -> the open ROSTER spread: left and
+   right pages the same size (same paper, same margins), not one big and one small page.
+2. "reward screen now has a random page overlaying the notebook. It should be a splayed page with same size pages, not an overlay" ->
+   the reward screen's deck book is an open spread of two equal pages; no loose page laid over the notebook.
+3. "HQ Archive book needs to go down a little, ok if the bottom of ARCHIVE words is clipped" -> the HQ foot ARCHIVE book sits lower;
+   the bottom of its ARCHIVE title may be cut by the screen edge.
+Routing: build brief PHB3 (one agent).
+
+## 2026-11-29 PHB3: equal pages on the ROSTER and the deck book, HQ ARCHIVE lower
+1. ROSTER (crew page and operative spread): `NotebookPieces.book(..., true)` (spine in the middle, both pages the same paper and margins);
+   the circuit box (490 px) and the implant cell (156 px) re-fit the narrower right page, notes get the wider left one.
+2. Reward deck book (Slap Stack): no loose `StickerSheet` over the notebook; the book is an equal-page spread (`STACK_BOOK_H` 580, centred,
+   whole on screen) and each page carries a flat sheet (`StickerSheet.setup_flat`: no paper of its own, one column of five; the left page
+   has the title and BACK, the right the page arrow; the arrow turns a SPREAD, `_stack_page` counts spreads). The reward page, crumb and
+   confirm are hidden while it is open. Stash box size untouched.
+3. HQ foot ARCHIVE book: `BHqScreen.ARCHIVE_SINK` (36 px) lower than its PHB2 peek; click unchanged.
+4. Test `test_phb3_spreads` (equal size, mirrored about the spine, nothing over the spread). Five golden-replaying tests
+   (raid_marks_flow, b7_end_screen, city_merge, raid_armory, s8b_hq_flow) set `TakeoverFightConfig.proto_replay` in before_all / after_all.
+
+## 2026-11-29 Index-tab dock approved (art/dock1, merged bffb285ba) + PHB4 wiring
+- Designer to art-pass: "Tabs are good" (sheet D:/rc_tmp/critic/hq/dock1/dock1_sheet.png). Kit NbIndexTab / NbTabSlide: R ROSTER and
+  V ARCHIVE tabs at the screen edge; the book slides in tab first and the tab rides the open book's left edge.
+- Coordinator default (designer to confirm): where a screen has no free band on the right edge (the HQ's full-height right panel), the
+  tabs take the left edge; only if neither edge fits does the screen reserve the kit's 156 px strip. Build brief PHB4 wires the kit
+  into BHudBooks on every screen.
+## 2026-11-28 PZ2L2: the PZ2L look re-framed on PZ2E's shorter stretch (art-pass, flag off unchanged)
+Round PZ2L2 (branch art/pz2-look, build PZ2E 59c5db5d7 merged: its layout logic and PZ2L's look both kept; parked_cam takes
+top_share and min_w_m). Room size unchanged (designer "the room size seems fine": focus_min_m 92 m, rooms ~79 px tall / 180+ px wide).
+- The street's whole rows band places the lot cameras (not only the window's rooms): the band holds still along the focus steps
+  (before: a step whose two layers lacked the top row lifted the band under the HUD, top 0.07). The frame's foot never passes the
+  section's (zr_pz2_under_pad_m less the foot pad under the deepest room): no void under a wide overview.
+- zr_pz2_top_share (-1, 0.2) -> (0.4, 0.26): the overview's band mid-frame over the street (was at the frame's foot, foot cropped
+  at 0.99-1.02, towers ~0.6-0.8 of the frame); the focus band top at 0.27, street / section under it.
+- zr_pz2_focus_k 1.3 -> 1.08: a step across a cross street keeps its rooms near the plate's size (min 90 -> 131 px; PZ2E's open
+  designer question a/b/c unchanged).
+- Rooms-band share of the height (capture, seeds 7 / 11 / 5): focus 0.38 / 0.52 / 0.52 before and after (fixed by the room size:
+  3 rows on seed 7, 4 on 11 and 5); overview 0.19 / 0.39 / 0.39, band foot 0.84 / 0.82 / 0.82 (was 1.02 / 0.99 / 0.99).
+  Test sample (30 streets): focus median 0.44, tower over it 0.17, street under it 0.31. "Well over 0.5" (the plate's 0.55) needs
+  rooms ~1.4x larger on 3-row streets: Q for the designer (bigger focus rooms, or keep the PZ2D/PZ2E size).
+- Sheet D:/rc_tmp/critic/world/pz2l/pz2l2_sheet.png (plate | PZ2E build focus | PZ2L2 overview | focus first | focus later; seed 7
+  later = a cross-street step). Flag off: the plate capture matches PZ2L's (mean diff 0.23/255, traffic only).
+- Test: test_pz2l_framing (layer spans, the band steady along non-gap steps, overview band mid-frame, gap steps >= 120 px).
+  Capture tool pz2b_capture: --steps=1 (every focus step), --set=<key>=<var> (one-run CityConfig override), PZ2BAND lines.
+
+## 2026-11-29 art/pz2-look merged (b2371ee9a): real-city netrun look (still behind zr_pz2_on, OFF)
+- Designer to art-pass 2026-11-29: rooms "keep today's size"; vault beam "C" (removed: new config zr_b4_vault_beam_on, default off);
+  1A (smaller rooms across a cross street) as built. PZ2L lighting (kit lights 1.85x too bright, rooms on their own layer with a warm
+  key), band framing (top_share 0.4 / 0.26, focus_k 1.08), sea plane hidden on the lot (zr_pz2_air background).
+- Coordinator: project setting rendering/limits/global_shader_variables/buffer_size = 131072 (art-pass finding: ~2.5k city_ground
+  instances overflowed the instance-uniform buffer, ~3.9k "Too many instances" errors per run; look unchanged).
+- zr_pz2_on stays OFF until the designer approves turning the real-street netrun on.
+
+
+## 2026-11-29 PHB4: index-tab dock wired into BHudBooks (round phb4, port-b/phb4)
+- BHudBooks now shows the art/dock1 kit's R (ROSTER) / V (ARCHIVE) index tabs (NbIndexTab, NbTabSlide) on every screen instead of the parked closed notebooks. A tab press or R / V opens its book (the closed cover slides in from the dock edge, tab riding its edge, then the stage's cover-open effect); ESC / the same key / the same tab closes. Raid playback still pauses (`books_open`). Motion off / headless: end state (NotebookStage).
+- Avoid rects: `BHudBooks.dock_avoid()` (a view may define its own `dock_avoid()`; default = every visible, mouse-taking, panel-sized control of the screen and its overlays touching either edge strip, rescanned every 20 frames). Edge choice: right if `NbTabSlide.fits`, else left (right-edge layout mirrored), else right with `reserve` = `NbTabSlide.reserve_px()` set for the host. What each screen got (seed 7, 1920 x 1080): map right/top 216; street right; fight right; reward right; shop RESERVE 156 (right panel + left sign); HQ RESERVE 156 (panels both sides); raid brief LEFT edge (letters mirrored, see NEEDS). Raid board/playback not reached in the capture.
+- Not done / NEEDS: (art) `NbIndexTab.mirrored` so a left-edge tab does not flip its letters (now `scale.x = -1`); (screens) HQ and shop do not yet keep the `reserve` strip free (their tabs overlay a panel edge) - a layout call per screen. HQ foot ARCHIVE book (PHB3) untouched.
+- Old dock removed (roster_nb / archive_nb, home_of, BOOK / EDGE); tests: test_phb4_dock_tabs. tools/b_capture/b_hud1_capture.gd waits for game.gs after the async new_campaign; b_phb4_capture.gd is the PHB4 sheet tool. Sheet: D:/rc_tmp/port_b/phb4/phb4_sheet.png.
+
+## 2026-11-29 Designer review of the real-street netrun look (PZ2L, art/pz2-look) -> art-pass round PZ2L4
+Designer (words kept, target states):
+1. "why are there orange boxes with numbers? That was never part of the design, don't add things that weren't approved." -> remove
+   them (likely the next-room number tags, NetrunB4Marks.pick_numbers from A-184 / E6; to be confirmed against the capture).
+2. "When framing the netrun for focus, centering the current isn't the goal, but left side of the screen is the focus. Generally I
+   don't want a ton of wasted space in any part of the view. For the full netrun view, that is difficult to accomplish, and can be
+   acceptable there as the temporary view." -> focus framing: current room at the left side, the next rooms filling the rest; little
+   empty space. Overview may keep some.
+3. "The zoom out view we lose the building window coloring and some of those details. We may want to break the zoom out rule for LOD
+   for full netrun looks to ensure a cohesive view of the netrun" -> the netrun overview keeps the close-LOD window colors / detail
+   (exception to the zoom-out LOD rule for the netrun).
+4. "the non-netrun room nodes scenery (building windows, facades, etc) need to be darkened when we reveal the netrun room nodes" ->
+   on reveal, everything that is not a room node dims.
+5. "I want more flavor showing up on my streets. Signs are tiny, few lamp posts, no holograms" -> bigger signs, more lamp posts,
+   holograms on the netrun street (existing kit pieces).
+6. "Where did the car model come from? Again, don't add things. We had a hover car model way back when, use that or not at all. Stop
+   inventing new things" -> use the old hover car model, or no car.
+7. "The underground flavor seems to be missing or maybe these seeds just show none. Some variation in the ground look would be useful."
+   -> underground dressing present where there are underground rooms; ground look varies.
+8. "if we have no underground and in areas not near an underground, we should not be revealing the underground, and just keep the road
+   and such view. If we have a ton of foreground, we can show the ghosted buildings as long as they don't interfere with the netrun room
+   view" -> the section cut opens only near underground rooms; elsewhere the road stays; foreground buildings may ghost if they do not
+   cover rooms.
+Standing (designer, repeated): add nothing that was not approved; reuse existing approved pieces.
+
+## 2026-11-29 PTT1 (talent view prototypes) moved to art-pass
+- Designer (via art-pass): "Why have we not seen the operative talent tree rework set?" PTT1 (2026-11-28 review item 2.7) was never
+  started by build (coordinator slip). Now art-pass builds both views as a Godot picture sheet from the sticker kit on the ROSTER
+  operative spread: (a) netrun-style boxes and lines, (b) the talent sticker wheel with ring-on-ring combos (designer leans b), with a
+  BENCH-tag talent. Existing pieces only. After the designer picks, build wires the chosen view (PTT2).
+## 2026-11-29 PHB4b: HQ and shop keep the index-tab strip free; raid tabs checked (round phb4b, port-b/phb4b)
+- HQ: the stage's right margin = `NbTabSlide.reserve_px()` (156) + SP_M (the tilted frames spill past the stage) instead of the safe margin; the right terminals pull in with it. Shop (b_offer_view): `_pull_in_from_dock` scales the pegboard, clerk window and LEAVE about BOARD.x so the right edge ends at FRAME.x - reserve_px (factor ~0.87; nothing re-laid inside). Dock scan after: HQ and shop edge=right reserve=0 (was 156 / 156), seed 7.
+- Raid (golden-style bot path to the first raid, tools/b_capture/b_phb4b_capture.gd --raid): brief edge=left (letters read correctly after art's `mirrored`, 865f17499), board edge=right top 180, playback edge=left top 228; reserve 0 on all, the scan finds free bands, so no `dock_avoid` was needed (tabs overlay no panel).
+- PHB4's b_game.gd :931 / :970 errors predate PHB4 (same lines at 8879faa5e): the transition lambdas (room-sticker fly source, `back`) ran after the street view / its motion were freed when a driver skipped the flight. Both now check `is_instance_valid`; the phb4b capture logs none.
+- Test: test_phb4_dock_tabs (HQ stage ends before the strip). Sheet D:/rc_tmp/port_b/phb4b/phb4b_sheet.png. Open: the shop's SLAP STACK book (16..1264) can still lie over the parked tabs while open (book is modal).
+
+## 2026-11-29 Designer: index tabs v2 (fixed top-right, two overlapping tabs, notebook drops and rotates in)
+Designer (words kept), references D:/rc_tmp/port_b/dock2_ref/avery_ultratabs.webp and notebook_tabs.jpg (repositionable index tabs
+sticking out of a notebook's edge):
+1. "Ditch the black marbling addition. Just the cyan and magenta tabs is enough." -> tabs only: a cyan tab and a magenta tab, no
+   marbled book edge.
+2. "they should be on the same part of the screen at all times. You don't seem to like the side so lets try a top right. Just two
+   overlapping tabs like the reference. It would be like the note book is turned sideways and we are only seeing the very bottom right of
+   the notebook where the tabs show. Then a click has the notebook drop down and rotate into view" -> the two tabs always at the top
+   right of the screen, overlapping like the reference, as if the notebook is off screen turned sideways with only its bottom-right
+   corner tabs peeking in; click: the notebook drops down and rotates into view (open).
+3. "This way the HUD uses the empty space, and the main screen is untouched." -> no screen re-layout for the dock: the per-screen
+   avoid rects / left-edge fallback / HQ and shop pull-in (PHB4, PHB4b) go away once v2 lands.
+Routing: art-pass owns the tab look and the drop-and-rotate motion (art/dock2, kit); build re-wires BHudBooks to the fixed top-right
+anchor and undoes the PHB4b panel pull-in (PHB5) after art READY.

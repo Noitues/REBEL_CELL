@@ -26,7 +26,7 @@ static var _shipped: BCellConfigData = null
 
 ## The doctrine layer is on (city mode only).
 @export var doctrine_on: bool = true
-## Doctrine slots on /root (one opens per milestone reached, up to this).
+## Doctrine slots on /root, all open from the start (PHB2); the milestones below each offer a pick.
 @export var slots_max: int = 6
 ## Doctrine stickers offered at a milestone (pick one).
 @export var pick_n: int = 3

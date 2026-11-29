@@ -78,7 +78,8 @@ const LOG_Y := 118.0
 const POCKET := Rect2(97, 190, 260, 160)
 ## PTH1 RW3: the left page's "Slap Stack" dog-ear and the deck's sticker sheet over the left page (LeftPage px).
 const STACK_TAB_AT := Vector2(8, 82)
-const STACK_SHEET := Rect2(8, 70, 700, 600)
+## PHB3: the open deck spread's height (px): short enough to clear the HUD dock's books at the screen's foot.
+const STACK_BOOK_H := 580.0
 const POCKET_TABS := 6
 const POCKET_TAB_H := 28.0
 const CHECK_Y := 372.0
@@ -92,6 +93,10 @@ const CONFIRM_STICKER_PLUS := 6.0
 ## local px: the offered chip's corner (from the mouth's) and its button, the torn page (corner, size, its sticker's height
 ## share), the kit (corner, size), the why's width; the deck picker's sheet (corner, size) and its target sticker.
 const STASH_AT := Vector2(150.0, 70.0)
+## PHB2 (designer 2026-11-29, B): the box drawn this many times larger about its centre, 1.15 (its chip, page, kit and tag ride with it).
+const STASH_SCALE := 1.15
+## PHB2: and nudged this much (frame px) so the box clears the HUD strip and the screen edge.
+const STASH_SHIFT := Vector2(40.0, 30.0)
 const STASH_ANCHOR := 40.0
 const STASH_CHIP_AT := Vector2(150.0, 14.0)
 const STASH_CHIP_BOX := 120.0
@@ -578,6 +583,9 @@ func _rebuild() -> void:
 		_right.position = Vector2(0, BNotebookLook.SHIFT)
 		_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_page.add_child(_right)
+		if _stack_open:  # PHB3: the deck is an open spread of two equal pages; the reward page is not laid under it
+			_left.visible = false
+			_right.visible = false
 		_build_pending_note()
 		_build_crumb(k)
 		if k == K_TERMINAL:
@@ -587,12 +595,17 @@ func _rebuild() -> void:
 		_dress_notebook()
 		# A2 art: marbled covers, cloth spine, ruled pages under one lamp. PTR1 RW12: the book is only as tall as its pages'
 		# content (the sticker sheet open: the whole book), so the pages do not look empty.
-		var book := NotebookBook.new(0.0 if _stack_open else _book_height())
+		var book := NotebookBook.new(STACK_BOOK_H if _stack_open else _book_height(), _stack_open)
 		_page.add_child(book)
 		_page.move_child(book, 0)
 		if _stack_open:
-			_build_stack_sheet(_runner())
+			_build_stack_sheet(_runner(), book)
+			book.position.x = roundf((REF_W - book.size.x) * 0.5)  # PHB3: the spread sits whole on the screen
 	_build_confirm(k)
+	if _stack_open:  # PHB3: nothing lies over the spread (crumb, heat note, confirm)
+		for ch in _page.get_children():
+			if ch is CanvasItem and not ch is NotebookBook:
+				(ch as CanvasItem).visible = false
 	if is_visible_in_tree():
 		_announce.call_deferred()
 
@@ -928,19 +941,29 @@ func close_stack() -> void:
 	_rebuild()
 
 
-func _build_stack_sheet(op: BOperativeState) -> void:
+func _build_stack_sheet(op: BOperativeState, book: NotebookBook) -> void:
 	var pairs: Array = []
 	if op != null:
 		for cs in op.deck:
 			pairs.append({"k": cs.k, "up": cs.up})
-	var sh := StickerSheet.new()
-	sh.position = STACK_SHEET.position
-	sh.size = STACK_SHEET.size
-	sh.setup(tr("Slap Stack"), StickerSheet.group(pairs, func(k: String) -> BCardData: return gs.K.card(k)), _stack_page)
-	sh.back_pressed.connect(close_stack)
-	sh.page_turned.connect(func(p: int) -> void: _stack_page = p)
-	_page.add_child(sh)  # over both pages
-	_stack_sheet = sh
+	var ents: Array[Dictionary] = StickerSheet.group(pairs, func(k: String) -> BCardData: return gs.K.card(k))
+	# PHB3: two equal pages of the book itself (no loose sheet over it); `_stack_page` counts spreads
+	var sides: Array[StickerSheet] = []
+	for side in 2:
+		var pg: Control = book.left_page if side == 0 else book.right_page
+		var sh := StickerSheet.new()
+		sh.name = "StackSheet" if side == 0 else "StackSheetRight"
+		sh.size = pg.size
+		sh.mouse_filter = Control.MOUSE_FILTER_PASS
+		_stack_page = clampi(_stack_page, 0, maxi(1, ceili(float(ents.size()) / float(StickerSheet.FLAT_COLS * StickerSheet.FLAT_ROWS * 2))) - 1)
+		sh.setup_flat(tr("Slap Stack"), ents, _stack_page * 2 + side, side == 0)
+		sh.back_pressed.connect(close_stack)
+		sh.page_turned.connect(func(sp: int) -> void:
+			_stack_page = sp
+			_rebuild())
+		pg.add_child(sh)
+		sides.append(sh)
+	_stack_sheet = sides[0]
 
 
 func _card_word(key: String) -> String:
@@ -1359,7 +1382,9 @@ func _build_terminal() -> void:
 	floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scene.add_child(floor_c)
 	var box: Control = BStashLook.box()
-	box.position = STASH_AT
+	box.pivot_offset = BStashLook.BOX_SIZE * 0.5
+	box.scale = Vector2.ONE * STASH_SCALE
+	box.position = STASH_AT + STASH_SHIFT + BStashLook.BOX_SIZE * 0.5 * (1.0 - STASH_SCALE)
 	scene.add_child(box)
 	var mouth: Rect2 = BStashLook.MOUTH
 	var letters := PackedStringArray()
@@ -1372,7 +1397,7 @@ func _build_terminal() -> void:
 	var anchor := Control.new()  # the deck's landing rect: the pack at the box's foot (nothing drawn)
 	anchor.name = "Deck"
 	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	anchor.position = STASH_AT + Vector2(BStashLook.BOX_SIZE.x * 0.5, BStashLook.BOX_SIZE.y)
+	anchor.position = STASH_AT + STASH_SHIFT + BStashLook.BOX_SIZE * 0.5 + Vector2(0.0, BStashLook.BOX_SIZE.y * 0.5 * STASH_SCALE)
 	anchor.size = Vector2(STASH_ANCHOR, STASH_ANCHOR)
 	scene.add_child(anchor)
 	_anchors["deck"] = anchor

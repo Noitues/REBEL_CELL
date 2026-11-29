@@ -434,3 +434,11 @@ func test_b9a2_frames_board_facing_buy_rule_and_hover() -> void:
 	svc_row.release_focus()
 	await get_tree().process_frame
 	assert_false(svc.focused, "and lets it go")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
