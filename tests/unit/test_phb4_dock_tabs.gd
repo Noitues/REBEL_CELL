@@ -1,5 +1,6 @@
 extends GutTest
-## PHB4 / DOCK2: BHudBooks shows the kit's R / V index tabs parked at the top right, a tab press opens and closes its book.
+## PHB4 / DOCK2 / PHB5: BHudBooks shows the kit's R / V index tabs parked at the fixed top-right anchor; a tab press drops the notebook in
+## (book_pose t 0 -> 1) and opens its book; a second press closes it (the drop in reverse).
 
 
 func _session() -> BCampaignSession:
@@ -20,36 +21,15 @@ func _dock() -> BHudBooks:
 	return books
 
 
-func _wall(parent: Node, rect: Rect2) -> void:
-	var wall := Control.new()
-	parent.add_child(wall)
-	wall.position = rect.position
-	wall.size = rect.size
-	wall.mouse_filter = Control.MOUSE_FILTER_STOP
-
-
 func test_tabs_park_at_the_top_right_by_peek() -> void:
 	var b: BHudBooks = _dock()
 	assert_eq(b.tabs.size(), 2)
-	assert_false(b.edge_left)
 	for i in 2:
 		assert_almost_eq(b.tabs[i].position.y + b.tabs[i].size.y, NbTabSlide.PEEK, 0.01)
 		assert_almost_eq(b.tabs[i].position.x, NbTabSlide.tab_rect(i, b.size).position.x, 0.01)
-	assert_eq(b.reserve, 0.0)
 
 
-## DOCK2: a wall at the right no longer moves the dock or keeps a strip: the top right stays where it is.
-func test_a_wall_at_the_right_does_not_move_the_dock() -> void:
-	var b: BHudBooks = _dock()
-	_wall(b.get_parent(), Rect2(b.size.x - 400.0, 60.0, 400.0, 600.0))
-	b._scan()
-	b._layout()
-	assert_false(b.edge_left)
-	assert_eq(b.reserve, 0.0)
-	assert_almost_eq(b.tabs[0].position.x, NbTabSlide.tab_rect(0, b.size).position.x, 0.01)
-
-
-func test_a_tab_press_opens_and_closes_its_book_and_the_tab_rides() -> void:
+func test_a_tab_press_opens_and_closes_its_book_and_the_tabs_stay() -> void:
 	var b: BHudBooks = _dock()
 	b.tabs[1].pressed.emit()
 	assert_eq(b.open_id, BHudBooks.ARCHIVE)
@@ -57,28 +37,34 @@ func test_a_tab_press_opens_and_closes_its_book_and_the_tab_rides() -> void:
 	b.tabs[0].pressed.emit()
 	assert_eq(b.open_id, BHudBooks.ARCHIVE, "one book at a time")
 	await wait_frames(2)
-	b.stage.skip()
+	b.complete_motion()
+	if b.stage != null:
+		b.stage.skip()
 	b._layout()
 	assert_almost_eq(b.tabs[1].position.x, NbTabSlide.tab_rect(1, b.size).position.x, 0.01, "the tab stays at the corner while its book is open")
 	b.tabs[1].pressed.emit()
 	if b.stage != null:
 		b.stage.skip()
+	b.complete_motion()
 	assert_eq(b.open_id, &"")
 	b._layout()
 	assert_almost_eq(b.tabs[1].position.y + b.tabs[1].size.y, NbTabSlide.PEEK, 0.01, "parked again")
 
 
-## PHB4b: the HQ stage stops at the kit's reserve strip, so no HQ panel reaches the tabs' edge.
-func test_hq_panels_keep_the_reserve_strip_free() -> void:
-	var g := _session()
-	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
-	var holder := Control.new()
-	holder.size = Vector2(1280, 720)
-	add_child_autofree(holder)
-	holder.add_child(screen)
-	screen.setup(g)
+## PHB5: the cover is posed by `NbTabSlide.book_pose` while it drops: mid-drop it is turned, at 1 it is upright on the open rect.
+func test_the_drop_poses_the_cover_by_the_kit() -> void:
+	var b: BHudBooks = _dock()
+	b.open_roster()
 	await wait_frames(2)
-	var stage: Control = screen.find_child("Stage", true, false) as Control
-	assert_not_null(stage)
-	assert_lte(stage.get_global_rect().end.x, 1280.0 - NbTabSlide.reserve_px() + 1.0, "the stage ends before the strip")
-	BView.free_buried()
+	if b.stage == null or b.stage.state != NotebookStage.State.PARKED:
+		pending("the headless open lands at once")
+		return
+	b.drop_dir = 1
+	b._drop_to(0.5)
+	var pose: Dictionary = NbTabSlide.book_pose(b.size, 0.5, b._rest)
+	assert_almost_eq(b.stage.cover.rotation, float(pose["rot"]), 0.001)
+	assert_gt(b.stage.cover.rotation, 0.0, "turned mid-drop")
+	assert_almost_eq(b.stage.cover.position.x, (pose["pivot"] as Vector2).x - b.stage.cover.size.x, 0.5)
+	b.complete_motion()
+	assert_almost_eq(b.stage.cover.rotation, 0.0, 0.001)
+	assert_false(b.motion_running())

@@ -1,10 +1,10 @@
 class_name BHudBooks
 extends Control
-## PHB1 (designer 2026-11-28): the HUD notebook dock. PHB4 (designer 2026-11-29): the dock is two index tabs (NbIndexTab, art/dock1: R =
-## ROSTER, V = ARCHIVE) sticking out of the screen's right edge on every Campaign B screen, or the left edge where the right has no free
-## band (`dock_avoid`, `NbTabSlide.stack_top`). A click on a tab or R / V opens its book through the notebook stage: the book slides in
-## from the edge tab first (the tab rides the book's edge), then opens (NotebookStage + the cover-open effect); ESC or the same key / tab
-## closes it. The
+## PHB1 (designer 2026-11-28): the HUD notebook dock. DOCK2 / PHB5 (designer 2026-11-29): the dock is two overlapping index tabs (NbIndexTab:
+## R = ROSTER, V = ARCHIVE) at the kit's fixed top-right anchor on every Campaign B screen (no per-screen avoid, no reserve strip). A click
+## on a tab or R / V opens its book: the notebook drops from the top right and turns upright (`NbTabSlide.book_pose`, t 0 -> 1), then opens
+## through the notebook stage (NotebookStage + the cover-open effect); ESC or the same key / tab closes it (the fold, then the drop in
+## reverse). Motion off or headless: the end state at once; MotionSkip lands it. The
 ## ARCHIVE's sections are in BDossierScreen (embedded). A right-click on anything tagged `ArchiveLookup` (a sticker, implant, weapon,
 ## trait, operative, enemy wedge, raid unit) opens the ARCHIVE on its entry page. While a book is open the raid playback waits
 ## (`books_open` on the view). A view: it changes no state; the ROSTER's crew moves go up as `intent`.
@@ -15,11 +15,6 @@ extends Control
 signal intent(move: String)
 
 const WORD_SCALE := 1.0
-## Frames between two scans of the screen for the HUD panels the tabs keep clear of.
-const SCAN_EVERY := 20
-## A panel counts as an obstacle when it is smaller than these shares of the screen (a full-screen layer does not) and at least MIN_PANEL px.
-const PANEL_MAX_K := Vector2(0.6, 0.9)
-const MIN_PANEL := 24.0
 const SCRIM_A := 0.6
 const ROSTER := &"roster"
 const ARCHIVE := &"archive"
@@ -31,12 +26,11 @@ var blocked_of: Callable = Callable()
 ## The open book (ROSTER / ARCHIVE; &"" none) and its parts.
 var open_id: StringName = &""
 var tabs: Array[NbIndexTab] = []
-## The dock's current layout: the edge it sits on (true = left), the avoid rects it was laid out against (screen px) and the strip the
-## host should keep free when neither edge has a free band (`NbTabSlide.reserve_px`; 0 when it fits).
-var edge_left: bool = false
-var avoid: Array[Rect2] = []
-var reserve: float = 0.0
-var _scan_in: int = 0
+## The drop of the notebook: its progress (0 = parked off screen at the corner, 1 = upright at its open rect), the way it is going
+## (+1 dropping in, -1 going back up, 0 at rest) and the open rect it ends on (this control's px).
+var drop_t: float = 0.0
+var drop_dir: int = 0
+var _rest: Rect2 = Rect2()
 var stage: NotebookStage = null
 var content: Control = null
 var dossier: BDossierScreen = null
@@ -54,6 +48,7 @@ func _init() -> void:
 		add_child(tab)
 		tabs.append(tab)
 	set_process(true)
+	MotionSkip.register(self)
 
 
 func _tab_pressed(slot: int) -> void:
@@ -66,104 +61,66 @@ func _tab_pressed(slot: int) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		_scan()
 		_layout()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
-	_scan_in -= 1
-	if _scan_in <= 0 and open_id == &"":
-		_scan()
+	if drop_dir != 0:
+		var secs: float = Motion.seconds(NotebookOpenMotion.SLIDE_ID) if Motion.live(NotebookOpenMotion.SLIDE_ID) else 0.0
+		_drop_to(drop_t + float(drop_dir) * (delta / secs if secs > 0.0 else 1.0))
 	_layout()
 
 
-## Call Down: the HUD panels' rects in this control's px the tabs keep clear of: the view's own `dock_avoid()` when it has one, else every
-## visible, mouse-taking control of the screen (and its overlays) that is panel-sized and touches either edge strip.
-func dock_avoid() -> Array[Rect2]:
-	var v: Object = view_of.call() if view_of.is_valid() else null
-	if v != null and v.has_method("dock_avoid"):
-		var r: Array[Rect2] = []
-		r.assign(v.call("dock_avoid"))
-		return r
-	var out: Array[Rect2] = []
-	var root: Node = get_parent() if get_parent() != null else self
-	var inv: Transform2D = get_global_transform().affine_inverse()
-	var strip: float = NbTabSlide.TAB_SIZE.x
-	for n in root.find_children("*", "Control", true, false):
-		var c := n as Control
-		if c == self or c.get_parent() == self or not c.is_visible_in_tree() or c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
-			continue
-		var gr: Rect2 = inv * c.get_global_rect()
-		if gr.size.x < MIN_PANEL or gr.size.y < MIN_PANEL or gr.size.x >= size.x * PANEL_MAX_K.x or gr.size.y >= size.y * PANEL_MAX_K.y:
-			continue
-		if gr.end.x > size.x - strip or gr.position.x < strip:
-			out.append(gr)
-	return out
-
-
-func _scan() -> void:
-	_scan_in = SCAN_EVERY
-	if size.x < 1.0:
-		return
-	avoid = dock_avoid()
-	if NbTabSlide.fits(size, avoid):
-		edge_left = false
-		reserve = 0.0
-	elif NbTabSlide.fits(size, _mirror_all(avoid)):
-		edge_left = true
-		reserve = 0.0
-	else:
-		edge_left = false
-		reserve = NbTabSlide.reserve_px()
-
-
-## `r` flipped across the vertical centre line of the screen (the left edge laid out as the right edge).
-func _mirror(r: Rect2) -> Rect2:
-	return Rect2(Vector2(size.x - r.end.x, r.position.y), r.size)
-
-
-func _mirror_all(rs: Array[Rect2]) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	for r in rs:
-		out.append(_mirror(r))
-	return out
-
-
-## The left edge (in the right-edge frame) of the open book's closed cover or pages: where the open slot's tab rides.
-func _book_edge_x() -> float:
-	var x: float = size.x
-	if stage != null and is_instance_valid(stage) and stage.cover != null and stage.cover.visible:
-		var cr := Rect2(stage.cover.position, stage.cover.size)
-		x = minf(x, (_mirror(cr) if edge_left else cr).position.x)
-	if content != null and is_instance_valid(content) and stage != null and is_instance_valid(stage) and stage.state != NotebookStage.State.PARKED:
-		var br: Rect2 = _book_rect()
-		x = minf(x, (_mirror(br) if edge_left else br).position.x)
-	return x
-
-
-## Places the tabs: parked (hover pulls one out), or riding the open book's edge. A left-edge dock is the right-edge layout mirrored.
+## Places the two tabs at the kit's fixed anchor (a hovered one is pulled out while no book is open).
 func _layout() -> void:
 	if tabs.is_empty() or size.x < 1.0:
 		return
-	var av: Array[Rect2] = _mirror_all(avoid) if edge_left else avoid
-	var ride: float = _book_edge_x()
 	for i in tabs.size():
 		var tab: NbIndexTab = tabs[i]
-		var which: StringName = NbTabSlide.TABS[i]["id"]
-		var r: Rect2
-		if open_id == which:
-			r = NbTabSlide.tab_riding(i, size, ride, av)
-		else:
-			r = NbTabSlide.tab_rect(i, size, 0.0, tab.hot and open_id == &"", av)
-		tab.mirrored = edge_left
-		if edge_left:
-			tab.scale = Vector2(-1.0, 1.0)  # mirrored art; NbIndexTab.mirrored keeps the letters readable
-			tab.position = Vector2(size.x - r.position.x, r.position.y)
-		else:
-			tab.scale = Vector2.ONE
-			tab.position = r.position
+		tab.position = NbTabSlide.tab_rect(i, size, 0.0, tab.hot and open_id == &"").position
+
+
+## The drop at progress `t` (clamped): poses the cover about its bottom-right corner (`NbTabSlide.book_pose`); reaching 1 hands the book
+## to the stage to open, reaching 0 (going up) ends the close.
+func _drop_to(t: float) -> void:
+	if stage == null or not is_instance_valid(stage) or stage.cover == null:
+		drop_dir = 0
+		return
+	drop_t = clampf(t, 0.0, 1.0)
+	var cover: ClosedNotebook = stage.cover
+	_pose_book(cover, drop_t)
+	if drop_dir > 0 and drop_t >= 1.0:
+		drop_dir = 0
+		cover.rotation = 0.0
+		cover.pivot_offset = Vector2.ZERO
+		cover.position = _rest.position
+		stage.open()
+	elif drop_dir < 0 and drop_t <= 0.0:
+		drop_dir = 0
+		_finish_close()
+
+
+## The ONE place the notebook's drop pose is applied (the seam for the art call that will carry the tabs with the book, DOCK3): the
+## cover posed about its bottom-right corner by `NbTabSlide.book_pose` at progress `t`.
+func _pose_book(cover: ClosedNotebook, t: float) -> void:
+	var pose: Dictionary = NbTabSlide.book_pose(size, t, _rest)
+	cover.pivot_offset = cover.size
+	cover.rotation = float(pose["rot"])
+	cover.position = (pose["pivot"] as Vector2) - cover.size
+	cover.visible = true
+
+
+## MotionSkip: the drop is running.
+func motion_running() -> bool:
+	return drop_dir != 0
+
+
+## MotionSkip: the drop ends at once (the book stands open, or is gone).
+func complete_motion() -> void:
+	if drop_dir != 0:
+		_drop_to(1.0 if drop_dir > 0 else 0.0)
 
 
 func _raise_tabs() -> void:
@@ -177,7 +134,6 @@ func set_session(p_gs: BCampaignSession) -> void:
 		close_now()
 	gs = p_gs
 	visible = gs != null
-	_scan()
 	_layout()
 
 
@@ -249,10 +205,11 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.focus_mode = Control.FOCUS_NONE
 	stage = NotebookStage.new()
-	stage.attach(cover, content, NotebookStage.style_of(ROSTER if which == ROSTER else ARCHIVE), Rect2(Vector2(-csz.x if edge_left else size.x, (size.y - csz.y) * 0.5), csz), Rect2())
+	stage.attach(cover, content, NotebookStage.style_of(ROSTER if which == ROSTER else ARCHIVE), Rect2(Vector2.ZERO, csz), Rect2())
 	stage.opened.connect(_set_books_open.bind(true))
-	stage.closed.connect(_finish_close)
+	stage.closed.connect(_folded)
 	add_child(stage)
+	cover.visible = false  # shown by the first drop pose
 	_raise_tabs()
 	_set_books_open(true)
 	(func() -> void:
@@ -260,8 +217,13 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 			return
 		var sp: Rect2 = _book_rect()
 		stage.spread_rect = sp
-		stage.park = Rect2(sp.position + (sp.size - cover.size) * 0.5, cover.size)
-		stage.open()).call_deferred()
+		_rest = Rect2(sp.position + (sp.size - cover.size) * 0.5, cover.size)
+		stage.park = _rest
+		stage.home = _rest
+		drop_dir = 1
+		_drop_to(0.0)
+		if not Motion.live(NotebookOpenMotion.SLIDE_ID):
+			_drop_to(1.0)).call_deferred()
 	return true
 
 
@@ -286,10 +248,13 @@ func _deck_requested(op_id: int) -> void:
 		v.call("open_stack")
 
 
-## Closes the open book through the stage (the fold and the slide home); no-op when none is open.
+## Closes the open book: the fold through the stage, then the drop in reverse; no-op when none is open. Pressed while the book is
+## still dropping in, it lands first.
 func close_book() -> void:
-	if open_id == &"" or stage == null or not is_instance_valid(stage):
+	if open_id == &"" or stage == null or not is_instance_valid(stage) or drop_dir < 0:
 		return
+	if drop_dir > 0:
+		complete_motion()
 	if stage.state == NotebookStage.State.OPEN:
 		if open_id == ROSTER and roster != null:
 			stage.content = roster.stage_node()
@@ -303,7 +268,18 @@ func close_book() -> void:
 func close_now() -> void:
 	if open_id == &"":
 		return
+	drop_dir = 0
 	_finish_close()
+
+
+## The stage folded the book shut: the notebook goes back up to the corner.
+func _folded() -> void:
+	if _scrim != null and is_instance_valid(_scrim):
+		_scrim.queue_free()
+		_scrim = null
+	drop_dir = -1
+	if not Motion.live(NotebookOpenMotion.SLIDE_ID):
+		_drop_to(0.0)
 
 
 func _finish_close() -> void:
@@ -317,6 +293,8 @@ func _finish_close() -> void:
 	roster = null
 	_scrim = null
 	open_id = &""
+	drop_t = 0.0
+	drop_dir = 0
 	_set_books_open(false)
 	_layout()
 

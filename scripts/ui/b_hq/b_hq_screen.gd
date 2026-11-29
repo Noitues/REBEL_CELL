@@ -397,8 +397,6 @@ func refresh() -> void:
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, UiTheme.SAFE_MARGIN)
-	# PHB4b: the right panels stop at the index tabs' strip (the kit's reserve), so the tabs overlay nothing
-	m.add_theme_constant_override("margin_right", maxi(UiTheme.SAFE_MARGIN, ceili(NbTabSlide.reserve_px()) + UiTheme.SP_M))  # + the tilted frames' spill past the stage
 	add_child(m)
 	_body = Control.new()
 	_body.name = "Stage"
