@@ -1108,6 +1108,12 @@ func _rc1_city_config() -> int:
 	var bad7 := BCityConfigData.new()
 	bad7.step_span_max_bu = -1.0
 	if bad7.validate().is_empty(): fails += 1
+	# PZ2D: the final stretch's rows band (designer 2026-11-28, 1A).
+	print("PZ2D rows band (expect 3 1): ", c.final_band_storeys, " ", c.final_under_rooms)
+	if c.final_band_storeys != 3 or c.final_under_rooms != 1: fails += 1
+	var bad_fb := BCityConfigData.new()
+	bad_fb.final_band_storeys = 0
+	if bad_fb.validate().is_empty(): fails += 1
 	# SY6b: a raid route's city-mode stops (claimed sites near the real walk to our HQ).
 	print("SY6b route pass lots (expect 4): ", c.route_pass_lots)
 	if c.route_pass_lots != 4: fails += 1

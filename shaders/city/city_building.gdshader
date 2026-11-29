@@ -340,6 +340,9 @@ int bayer4(ivec2 p) {
 // PZ2A: the netrun lot (CityNetrunLot) replaces its frontage prisms: their seed carries the hide bit as -(z + 1)
 // (CityView3D.hide_seed); pz2_lot = (band weight 0..1, cap height in world BU): under the cap they dissolve out (Bayer).
 uniform vec2 pz2_lot = vec2(0.0);
+// PZ2D (designer 2026-11-28, 3A "but not too much"): under the lot the city's towers over the rooms' band step back:
+// pz2_dim = (darken share, desaturate share, ramp BU under the cap), scaled by the band weight pz2_lot.x.
+uniform vec3 pz2_dim = vec3(0.0);
 
 float pz2_seed(float z) {
 	return z < -0.5 ? -z - 1.0 : z;
@@ -1073,6 +1076,12 @@ void fragment() {
 	if (bl_strength > 0.0 && !bit_on && !id_mode) {
 		float blf = bl_apply_street_w(v_world, 1.0 - abs(nw.y), ALBEDO, EMISSION);
 		v_pbr = vec3(mix(v_pbr.x, bl_rough, blf), v_pbr.y * (1.0 - blf), v_pbr.z * (1.0 - blf));
+	}
+	if (pz2_lot.x > 0.0 && pz2_dim.x + pz2_dim.y > 0.0 && !id_mode) {
+		float pk = pz2_lot.x * smoothstep(pz2_lot.y - pz2_dim.z, pz2_lot.y, v_world.y);
+		vec3 lw = vec3(0.299, 0.587, 0.114);
+		ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
+		EMISSION = mix(EMISSION, vec3(dot(EMISSION, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
 	}
 	if (bit_on) {
 		ALBEDO = vec3(0.0);

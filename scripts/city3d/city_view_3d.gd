@@ -3680,10 +3680,12 @@ static func hide_seed(z: float, on: bool) -> float:
 
 
 ## PZ2A: the netrun lot's band weight `k` (0..1: the replaced prisms dissolve out, Bayer) and its cap height `cap_y` (world
-## BU: a replaced tower stands on above it) on the building material.
-func set_lot_band(k: float, cap_y: float) -> void:
+## BU: a replaced tower stands on above it) on the building material. PZ2D: `dim` (darken share, desaturate share, ramp BU
+## under the cap) steps the towers over the band back by the band weight (zero: off).
+func set_lot_band(k: float, cap_y: float, dim: Vector3 = Vector3.ZERO) -> void:
 	if _building_mat != null:
 		_building_mat.set_shader_parameter(&"pz2_lot", Vector2(k, cap_y))
+		_building_mat.set_shader_parameter(&"pz2_dim", dim)
 
 
 ## The city's sun (the netrun lot keeps its own layer out of it).

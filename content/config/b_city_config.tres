@@ -53,3 +53,5 @@ tall_room_max_storey = 2
 run_stack_storeys = 1
 run_stack_under = true
 run_seat_real_web = false
+final_band_storeys = 3
+final_under_rooms = 1

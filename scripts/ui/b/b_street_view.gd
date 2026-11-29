@@ -782,6 +782,8 @@ func _sync_lot(s: StreetState, vs: Vector2) -> bool:
 		_lot_key = key
 		_lot_cur = -2
 		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, lot.rooms(), lot.spans, rvs), true)
+	if motion != null:
+		motion.lot_cam = true  # PZ2D: the lot's glide holds the camera (BStreetMotion plays the rest)
 	if not zooming() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
 		lot.hold = 1.0  # landed: the lot IS the street (its band eases the dive in only; the overview stands past the band)
 		var cur: int = BStreetStage.cur_layer(s)
@@ -800,6 +802,8 @@ func _drop_lot() -> void:
 			lot.get_parent().remove_child(lot)
 		lot.queue_free()
 	lot = null
+	if motion != null:
+		motion.lot_cam = false
 	_lot_key = ""
 	_lot_cur = -2
 	_lot_gliding = false
@@ -835,6 +839,10 @@ func _lot_rects(s: StreetState) -> void:
 		var rr: Rect2 = quad_rect(q)
 		if not rr.has_area():
 			continue
+		if lot.built_mode == "over":
+			# PZ2D (designer 2A): the overview's rooms are ~40 px; each one's pen box and sticker is sized for the overview
+			rr = CityNetrunLot.marker_rect(CityView3D.CONFIG, rr, _view_size().x / BStreetStage.REF_VIEW.x)
+			q = PackedVector2Array([rr.position, Vector2(rr.end.x, rr.position.y), rr.end, Vector2(rr.position.x, rr.end.y)])
 		_rects[nd.id] = rr
 		_open[nd.id] = rr
 		_quads[nd.id] = q

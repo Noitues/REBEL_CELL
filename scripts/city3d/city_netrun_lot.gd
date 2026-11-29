@@ -14,6 +14,8 @@ extends Node3D
 const GLIDE_MOTION := &"map_camera_ease"
 ## The kit's own render layer (one of the 20; the city's world is 1, ground 2, life 3).
 const KIT_LAYER_BIT := 6
+## PZ2D: the merged window panes' shader (merge_static).
+const PANES_SHADER := preload("res://shaders/netrun3d/n3d_window_merged.gdshader")
 ## PZ2C: the rooms first (the subject takes its shader instance slots before the facades' window panes).
 const LAYERS: Array[String] = ["rooms", "under", "street"]
 
@@ -167,6 +169,10 @@ func set_window(cols: Vector2i, mode: String) -> void:
 			if c is WorldEnvironment or c is Camera3D or c is DirectionalLight3D or (c is MeshInstance3D and c.name == "Ink3D"):
 				dio.remove_child(c)
 				c.free()
+		if cfg.zr_pz2_merge:
+			var m0: int = merge_static(dio)
+			if trace:
+				build_log.append("merge %s %s: %d parts into meshes" % [mode, ly, m0])
 		_content.add_child(dio)
 		var p0: int = parts
 		_layer_all(dio)
@@ -192,6 +198,100 @@ func set_window(cols: Vector2i, mode: String) -> void:
 				city.set_prism_hide(n, true)
 	if trace:
 		build_log.append("window %s cols %s: %d parts (was %d), %d ms" % [mode, str(cols), parts, n0, (Time.get_ticks_usec() - t0) / 1000])
+
+
+## PZ2D (perf): the static parts of every facade under `dio` (built, not in the tree) merged: one mesh per (material,
+## shadow) of the plain parts (box and quad meshes on a shader without instance uniforms, no script, no children), and
+## every window pane (NetrunModuleKit.WINDOW) into one mesh on n3d_window_merged with its instance uniforms per vertex.
+## The originals are freed. Returns how many parts went into the merged meshes.
+static func merge_static(dio: Node3D) -> int:
+	var groups: Dictionary = {}  # key -> [SurfaceTool, material, shadow]
+	var keys: Array[String] = []
+	var panes: SurfaceTool = null
+	var pane_src: ShaderMaterial = null
+	var pane_n: int = 0
+	var gone: Array[Node] = []
+	var st: Array = []
+	for c: Node in dio.get_children():
+		if c is Node3D and String(c.name).begins_with("Facade_"):
+			st.append([c, (c as Node3D).transform])
+	while not st.is_empty():
+		var e: Array = st.pop_back()
+		var n: Node3D = e[0]
+		var xf: Transform3D = e[1]
+		for ch: Node in n.get_children():
+			if not (ch is Node3D):
+				continue
+			var cx: Transform3D = xf * (ch as Node3D).transform
+			if not (ch is MeshInstance3D) or ch.get_child_count() > 0 or ch.get_script() != null or not (ch as Node3D).visible:
+				if not (ch is MeshInstance3D):
+					st.append([ch, cx])
+				continue
+			var mi := ch as MeshInstance3D
+			var mat := mi.material_override as ShaderMaterial
+			if mat == null or mat.shader == null or not (mi.mesh is PrimitiveMesh):
+				continue
+			if mat.shader == NetrunModuleKit.WINDOW:
+				if panes == null:
+					panes = SurfaceTool.new()
+					panes.begin(Mesh.PRIMITIVE_TRIANGLES)
+					panes.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+					pane_src = mat
+				var lc: Variant = mi.get_instance_shader_parameter(&"light_col")
+				var lv: Vector3 = lc if lc is Vector3 else Vector3(1.0, 0.7, 0.4)
+				var lit: Variant = mi.get_instance_shader_parameter(&"lit")
+				var cur: Variant = mi.get_instance_shader_parameter(&"curtain")
+				var vs: Variant = mi.get_instance_shader_parameter(&"vseed")
+				var arr: Array = (mi.mesh as PrimitiveMesh).get_mesh_arrays()
+				var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+				var uu: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+				var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				var base: int = pane_n
+				for j in vv.size():
+					panes.set_normal((cx.basis * nn[j]).normalized())
+					panes.set_uv(uu[j])
+					panes.set_uv2(Vector2(float(cur) if cur != null else 0.5, float(vs) if vs != null else 0.0))
+					panes.set_custom(0, Color(lv.x, lv.y, lv.z, float(lit) if lit != null else 0.0))
+					panes.add_vertex(cx * vv[j])
+				for ix: int in ii:
+					panes.add_index(base + ix)
+				pane_n += vv.size()
+				gone.append(mi)
+				continue
+			if mat.shader.code.contains("instance uniform"):
+				continue
+			var key: String = "%d/%d" % [mat.get_instance_id(), int(mi.cast_shadow)]
+			if not groups.has(key):
+				var sft := SurfaceTool.new()
+				sft.begin(Mesh.PRIMITIVE_TRIANGLES)
+				groups[key] = [sft, mat, mi.cast_shadow]
+				keys.append(key)
+			(groups[key][0] as SurfaceTool).append_from(mi.mesh, 0, cx)
+			gone.append(mi)
+	for key: String in keys:
+		var g: Array = groups[key]
+		var out := MeshInstance3D.new()
+		out.name = "Merged"
+		out.mesh = (g[0] as SurfaceTool).commit()
+		out.material_override = g[1]
+		out.cast_shadow = g[2]
+		dio.add_child(out)
+	if panes != null:
+		var pm := ShaderMaterial.new()
+		pm.shader = PANES_SHADER
+		for u: String in ["emit_k", "glass", "refl", "refl_k", "dim_k"]:
+			pm.set_shader_parameter(u, pane_src.get_shader_parameter(u))
+		var po := MeshInstance3D.new()
+		po.name = "MergedPanes"
+		po.mesh = panes.commit()
+		po.material_override = pm
+		po.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		dio.add_child(po)
+	for g2: Node in gone:
+		g2.get_parent().remove_child(g2)
+		g2.free()
+	return gone.size()
 
 
 ## PZ2C: the rooms of every column (stage m; the slice's rooms over the whole run window), for the framings.
@@ -275,7 +375,7 @@ func _apply(w: float) -> void:
 	weight = w
 	visible = w > 0.001
 	if city != null:
-		city.set_lot_band(w, _cap_y)
+		city.set_lot_band(w, _cap_y, dim_of(cfg, frame))
 		_dress_visible(w < 0.5)
 		# PZ2C (the diorama's grade, designer: "look and feel like the diorama today"): the city's screen post (its night grade,
 		# haze, fog and rain wash the kit saturated blue; the plate has none of it) leaves past the band's half, as the tone mapper
@@ -285,6 +385,19 @@ func _apply(w: float) -> void:
 				_post_vis0 = 1 if post.visible else 0
 			post.visible = _post_vis0 == 1 and w < 0.5
 	look(w)
+
+
+## PZ2D (designer 2A: "small rooms are fine as long as each room has a marker that stays readable"): room rect `r` (px) in
+## the overview grown to at least zr_pz2_marker_px (x `k`, the view's share of the 1920 reference), on its centre. Pure.
+static func marker_rect(c: CityConfig, r: Rect2, k: float) -> Rect2:
+	var sz := Vector2(maxf(r.size.x, c.zr_pz2_marker_px.x * k), maxf(r.size.y, c.zr_pz2_marker_px.y * k))
+	return Rect2(r.get_center() - sz * 0.5, sz)
+
+
+## PZ2D (designer 3A, light): the towers' dim under the lot for the building shader (darken, desaturate, ramp BU). Pure.
+static func dim_of(c: CityConfig, f: NetrunLotFrame) -> Vector3:
+	var mpb: float = f.mpb if f != null and f.mpb > 0.0 else 1.0
+	return Vector3(clampf(c.zr_pz2_dim.x, 0.0, 1.0), clampf(c.zr_pz2_dim.y, 0.0, 1.0), maxf(c.zr_pz2_dim_ramp_m, 0.0) / mpb)
 
 
 ## PZ2C: the city pieces between the lot camera and the run that the near plane does not take, hidden under the lot (`on`

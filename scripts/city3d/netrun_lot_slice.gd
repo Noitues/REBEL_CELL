@@ -143,6 +143,8 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 		if rec0.has("column"):
 			cx = frame.along_x(float(rec0.get("x_along_bu", 0.0)))  # PZ2B: a column's rooms on its own lot (a wide building spans several)
 		var y0: float = lo.y if up else minf((lo.y + hi.y) * 0.5 - rh * 0.5, -cfg.zr_pz2_grade_eps_m - rh)
+		if rec0.has("column"):
+			y0 = band_y(cfg, gf, sm, rec0, y0)
 		if cx < 0.0 or cx > frame.length_m:
 			off.append(int(id))  # the site's own building off the run's frontage: not on this lot
 			continue
@@ -187,6 +189,23 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 	var inp := {"street_id": String(run.get("run_id", "")), "rooms": rin, "buildings": px_blds, "links": links, "under": [], "bands": bands}
 	var sl: Dictionary = NetrunDioramaBridge.slice_from(res, inp, kit, def3d, {}, _vault_id(s), seed)
 	return {"slice": sl, "frame": frame, "hide": hide, "expect": expect, "res": res, "inp": inp, "cap_m": cap_m, "off": off}
+
+
+## PZ2D (designer 1A: the rows band near the street): a final-stretch room's floor (stage m over the curb grade) at its real
+## level, not the plate's box (BStreetStage.plate_room composes the plate's taller storeys and deeper slots: a storey-1 room
+## stood 16-24 m up, a 1-4.6 m basement 37 m down). Above grade: the kit's own floor of its storey (`gf`, `sm`: the kit's
+## ground floor and storey heights, the facades' floors); under grade: centred on its seated slot (metres under grade, kept at
+## least zr_pz2_grade_eps_m under it); no slot: `fallback`. Pure.
+static func band_y(cfg: CityConfig, gf: float, sm: float, rec: Dictionary, fallback: float) -> float:
+	var rh: float = cfg.zr_pz2_room_m.y
+	if not bool(rec.get("underground", false)):
+		var s: int = int(rec.get("storey", 0))
+		return 0.0 if s <= 0 else gf + sm * float(s - 1)
+	var sl: Dictionary = rec.get("slot", {})
+	if sl.is_empty():
+		return fallback
+	var zc: float = -(float(sl["z0"]) + float(sl["z1"])) * 0.5
+	return minf(zc - rh * 0.5, -cfg.zr_pz2_grade_eps_m - rh)
 
 
 ## PZ2B: the rooms of each final-stretch column (records carrying "column", BStreetRun.place_final) in row order, top to

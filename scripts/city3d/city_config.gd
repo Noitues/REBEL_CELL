@@ -2702,6 +2702,19 @@ func tier_for(city_quality: int) -> int:
 ## every column drops these slice keys (dressing, signs, vehicles, turmoil, rain) and the under layer.
 @export var zr_pz2_over_drop: PackedStringArray = PackedStringArray(["shops", "blades", "vehicles", "drones", "steam", "turmoil",
 	"neon_spill", "under_dress", "sewer", "sewers", "gallery", "galleries"])
+## PZ2D (designer 2026-11-28, 3A "but not too much": the rooms lead, the city still reads as the city): under the lot the
+## city's buildings over the kit's cap are darkened by `.x` and desaturated by `.y` (shares, at the full band weight), eased
+## in over `zr_pz2_dim_ramp_m` (m) under the cap. Zero: off.
+@export var zr_pz2_dim: Vector2 = Vector2(0.25, 0.25)
+@export var zr_pz2_dim_ramp_m: float = 6.0
+## PZ2D (designer 2026-11-28, 2A: "small rooms are fine as long as each room has a marker that stays readable"): in the lot's
+## overview each room's rect (the pen box and the sticker it carries) is at least this size (px at the 1920 reference),
+## centred on the room: the markers are sized for the overview, not scaled with the room.
+@export var zr_pz2_marker_px: Vector2 = Vector2(64.0, 44.0)
+## PZ2D (perf, jack-in to settled within +10 %): the lot merges its facades' static parts into one mesh per material (walls,
+## bands, sills, piers ...) and every window pane into one mesh (n3d_window_merged: the panes' instance uniforms ride per
+## vertex, so they no longer fill the shader instance buffer). false = one node per part (PZ2C).
+@export var zr_pz2_merge: bool = true
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the
