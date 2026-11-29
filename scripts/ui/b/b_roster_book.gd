@@ -32,10 +32,10 @@ const NOTES_X := 252.0
 const WEAPON_POST := Vector2(112.0, 38.0)
 const WEAPONS_Y := 418.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
-const CIRCUIT_SIZE := Vector2(556.0, 296.0)
+const CIRCUIT_SIZE := Vector2(490.0, 296.0)
 const IMPLANTS_Y := 380.0
 const IMPLANT_DIE := 88.0
-const IMPLANT_CELL := Vector2(176.0, 150.0)
+const IMPLANT_CELL := Vector2(156.0, 150.0)
 ## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
 const TAG_H := 24.0
 ## PNC1 (2.6): the roster spread's implant post-it height in chip dies (the page is shorter than the archive's).
@@ -159,7 +159,7 @@ func _rebuild() -> void:
 	_stage.size = book_size()
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
-	_book = NotebookPieces.book(Vector2.ZERO, book_size().y)
+	_book = NotebookPieces.book(Vector2.ZERO, book_size().y, true)  # PHB3: equal pages
 	_stage.add_child(_book)
 	if op_id >= 0 and gs.c.op(op_id) != null:
 		_spread(gs.c.op(op_id))

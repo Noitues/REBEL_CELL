@@ -286,3 +286,11 @@ func test_the_papers_keep_clear_of_the_hud_the_stamp_of_the_signature_and_the_cr
 			page = n
 	assert_not_null(page)
 	assert_false(mark.get_global_rect().intersects(page.get_global_rect()), "page 2 of 2 stays visible")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

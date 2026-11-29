@@ -212,3 +212,11 @@ func test_the_page_probes_match_over_the_campaign_goldens() -> void:
 	assert_eq(bad, 0, "\n".join(report))
 	assert_gt(int(_fx.get("cases", 0)), 50, "merge cases compared")
 	assert_gt(int(_fx.get("ok", 0)), 20, "legal merges applied")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

@@ -327,3 +327,11 @@ func test_the_page_probes_match_over_the_campaign_goldens() -> void:
 	assert_eq(bad, 0, "\n".join(report))
 	assert_gt(int(_fx.get("cases", 0)), 20, "armory cases compared")
 	assert_gt(int(_fx.get("resupply", 0)), 3, "Resupply shops compared")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false

@@ -54,6 +54,8 @@ const STAGE_RECTS := {
 const ARCHIVE_BOOK_W := BDossierScreen.BOOK_W * 0.5
 const ARCHIVE_BOOK_H := BDossierScreen.BOOK_H
 const ARCHIVE_WORD := 3.2
+## PHB3 (designer 2026-11-29, 3): the parked book sinks this many px lower still (the bottom of the title may be cut by the screen's edge).
+const ARCHIVE_SINK := 36.0
 ## The terminals and how each tilts (the far edge faces the core; the console pitches back), and the core's light on
 ## each side's far edge (the cell's pink on the crew's side, cyan on the build side).
 const TILTS := {
@@ -2409,7 +2411,7 @@ func _place_archive() -> void:
 	var cx: float = size.x * 0.5
 	if ws != null and _body != null:
 		cx = _body.position.x + ws.position.x + ws.size.x * 0.5
-	_archive_nb.position = Vector2(roundf(cx - ARCHIVE_BOOK_W * 0.5), size.y - archive_peek())
+	_archive_nb.position = Vector2(roundf(cx - ARCHIVE_BOOK_W * 0.5), size.y - archive_peek() + ARCHIVE_SINK)
 
 
 ## PTH1 HQ7: an empty crew place: a dotted outline the size of a polaroid with a BOT icon (a robot head) in it.
