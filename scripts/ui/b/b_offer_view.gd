@@ -182,7 +182,6 @@ func _shop(o: StreetOfferState, op: BOperativeState) -> void:
 	if _book_open:
 		_book(op)
 	ShopC2Dress.dress(self)  # art r5: the C2 stall's pieces on the seams
-	_pull_in_from_dock()
 	if _arming:
 		_dim_roll()
 
@@ -885,23 +884,6 @@ func _service(w: String, id: String, word: String, price: int, can_free: bool, _
 	_refuse(b, why)
 	b.pressed.connect(func() -> void: intent.emit("%s:%s" % [w, id]))
 	return b
-
-
-## PHB4b: the right-hand pieces (pegboard, clerk window, LEAVE) are drawn in the frame's x range BOARD.x .. LEAVE's right edge; they are
-## pulled in (position and scale, from BOARD.x) so the range ends where the index tabs' strip (`NbTabSlide.reserve_px`) begins.
-func _pull_in_from_dock() -> void:
-	var x1: float = FRAME.x - NbTabSlide.reserve_px()
-	var x0: float = BOARD.position.x
-	var right: float = LEAVE_AT.x + LEAVE_SIZE.x
-	if right <= x1:
-		return
-	var k: float = (x1 - x0) / (right - x0)
-	for nm in ["SeamPegboard", "SeamClerk", "Move_leave"]:
-		var c: Control = get_node_or_null(NodePath(nm)) as Control
-		if c == null:
-			continue
-		c.position.x = x0 + (c.position.x - x0) * k
-		c.scale = Vector2(k, k)
 
 
 ## The LEAVE sticker, bottom right of the counter.

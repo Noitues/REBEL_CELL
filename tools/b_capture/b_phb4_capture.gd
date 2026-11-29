@@ -3,13 +3,12 @@ extends "res://tools/b_capture/b_hud1_capture.gd"
 ## (a few frames after the press) and open. Prints what the dock got per screen (edge, free band, reserve) as "phb4: <name> edge=.. top=..
 ## reserve=..". Windowed only: `python tools/run_windowed.py --log <file> -- res://tools/b_capture/b_phb4_capture.tscn -- --out=<dir> [--seed=N]`.
 
-const SLIDE_FRAMES := 5
+const SLIDE_FRAMES := 9
 
 
 func _log_dock(name: String) -> void:
 	var b: BHudBooks = game.books
-	b._scan()
-	print("phb4: ", name, " edge=", "left" if b.edge_left else "right", " top=", NbTabSlide.stack_top(b.size, b._mirror_all(b.avoid) if b.edge_left else b.avoid), " avoid=", b.avoid.size(), " reserve=", b.reserve)
+	print("phb5: ", name, " dock_rect=", NbTabSlide.dock_rect(b.size), " size=", b.size)
 
 
 func _states(name: String, roster: bool) -> void:
@@ -22,7 +21,7 @@ func _states(name: String, roster: bool) -> void:
 		print("phb4: open refused ", name)
 		return
 	await _frames(SLIDE_FRAMES)
-	await _shot(name + "_b_sliding", 0)
+	await _shot(name + "_b_dropping", 0)
 	for i in MOTION_WAIT_CAP:
 		if b.stage != null and b.stage.state == NotebookStage.State.OPEN:
 			break

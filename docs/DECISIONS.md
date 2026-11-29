@@ -17818,3 +17818,8 @@ sticking out of a notebook's edge):
    avoid rects / left-edge fallback / HQ and shop pull-in (PHB4, PHB4b) go away once v2 lands.
 Routing: art-pass owns the tab look and the drop-and-rotate motion (art/dock2, kit); build re-wires BHudBooks to the fixed top-right
 anchor and undoes the PHB4b panel pull-in (PHB5) after art READY.
+
+### 2026-11-29 PHB5: index tabs v2 wired (fixed top-right, drop-and-rotate)
+- BHudBooks puts the two NbIndexTab tabs at the kit anchor on every screen; edge_left / reserve / avoid / dock_avoid and the scan are deleted. The PHB4b pull-in is undone (HQ right margin back to SAFE_MARGIN; shop pegboard / clerk / LEAVE at full scale).
+- Open/close: the cover is posed by NbTabSlide.book_pose (t 0 -> 1, pcn2_nb_rise seconds) behind one function, BHudBooks._pose_book (seam for the DOCK3 call that carries the tabs with the book), then NotebookStage opens; close = fold, then the drop in reverse. Motion off / headless: end state at once; MotionSkip lands it.
+- Top bar: the parked tabs cover the right end of the top bar on every screen at 1280x720 (see sheet D:/rc_tmp/port_b/phb5/phb5_sheet.png); reported, screen content not moved.
