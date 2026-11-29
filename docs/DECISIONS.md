@@ -17190,3 +17190,8 @@ Ruling:
   nodes, moving along as the player advances.
 - Rooms of a column still sit in their row order so the pen links never cross (PNB1 rule); room placement changes as needed (rules).
 Supersedes the compact-block option (A) and the follow-only option (B) of the PZ2A question. Built in PZ2B.
+
+### 2026-11-28 Raid effects paused (designer, via the art-pass session)
+Designer (art-pass session, relayed 2026-11-28): "Pause the raid effect work till we can rework Raid visuals at the basic level".
+Build does not wire any raid world FX seams. Combat / HUD / notebook effects continue: art-pass sends one READY with a single seam
+patch after the designer signs off FX5-1/2/3 (round-1 notes in art/fx4 docs/handoff/art_fx1/FEEDBACK_R1.md). art/fx4 is not merged until then.
