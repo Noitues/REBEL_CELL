@@ -4828,3 +4828,16 @@ Applied: brief PZ2L4 (art/pz2l4 @ 26db4979f, base 70deb14c0): remove the numbere
 left with the next rooms filling the rest; netrun overview keeps close-LOD windows; non-room scenery dims on reveal; bigger signs,
 more lamp posts, holograms from existing kit pieces; old hover car or none; underground dressing and ground variation; section cut
 only near underground rooms, foreground ghosts only where it does not cover rooms. Standing: nothing new that was not approved.
+
+## 2026-11-29 Designer notes on the HQ art pass round 2 (art-pass A-227)
+Verbatim:
+"1. ok with circuit lines running behind the headers and such
+2. Circuit lines running downard should be closer to their UI panels, not jutting out into space
+3. ditch the leak label
+4. ditch the blue arc next the leak label.  If you are trying to indicate adjacency synergy between doctrines, then do that at the
+   wedge shared borders, not as outside arcs
+5. Why have we not seen the operative talent tree rework set?"
+Applied: brief HQ3 (art/hq1 @ 84446c6be): lanes may run behind headers; drop columns hug their own panels; combo name tab and the
+outer combo arc removed; an adjacent doctrine combo shows as a bright seam on the two wedges' shared border only.
+Item 5: the talent-view prototypes (PTT1, routed to build on 2026-11-28: (a) netrun-style boxes, (b) talent sticker wheel) have not
+been run; raised with build.
