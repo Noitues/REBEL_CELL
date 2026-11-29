@@ -17851,3 +17851,4 @@ places the three in the ring's segments, so which outer sticker overlaps which i
 MINOR. Synergy: a MINOR enhances each talent it overlaps / borders that shares its tag (the seam lights); overlapping talents whose
 raid roles form an existing chain fire that chain for this operative (part A). BENCH talents are MAJORs with the BENCH tag.
 - 2026-11-29 designer on the HQ sheet: "center the HQ wheel, and with the tabs moved to top right we should be good" -> /root wheel centered on the HQ screen (circuitry re-routed to it); HQ otherwise accepted. Routed to art-pass (HQ5).
+- 2026-11-29 designer: "Yes, build it" -> the PTT2 rules proposal above is approved; build brief docs/handoff/playtest/briefs/PTT2.md (PTT2a rules + content, then PTT2b view).
