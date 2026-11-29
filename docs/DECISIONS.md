@@ -17522,3 +17522,7 @@ Designer 2026-11-28 approved the combat / HUD / notebook effects reel to ship (a
 docs/handoff/art_fx1/ANIMATION_PHILOSOPHY.md; notes FEEDBACK_R1.md; reel https://claude.ai/artifact/AUcYshqwcMadzWbbyJzt2E). Merged + FX_ship_seams
 applied. Raid FX stay out (paused). Build follow-up FXW1: strings (STILL AT LARGE, TARGET CAPTURED, CAPTURED, x2), HUD credits / crew / heat
 change hooks, crew_death, resolver events for seal / BULWARK / FIREWALL stops and countdowns (rules), notebook page turns (FxESeams).
+
+### 2026-11-28 Overnight run (designer: "heading to bed, please progress what you can")
+Plan: docs/handoff/OVERNIGHT_2026-11-28.md (PZ2E -> FXW1 -> PHB1 -> PCW1 -> PZ2 S6-S7; one agent at a time; defaults logged as "OVERNIGHT
+default, designer to confirm"; no push, no full suite).
