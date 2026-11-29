@@ -23,3 +23,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 21:58 PZ2E merged (73c3b8d57); art-pass pinged to re-frame PZ2L; FXW1 started.
 - 22:33 FXW1 merged (313c0681b), tests green; PHB1 started; art-pass fixing stop stamps + HUD crew / heat pops (art/fx-stops).
 - 23:19 fx-stops merged (8bedf8602); PHB1 merged (c0d13e863), tests green; PCW1 started.
+- 00:00 PCW1 merged (e5ee1cbe3); PZ2F (S6-S7) next.
