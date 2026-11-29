@@ -43,8 +43,8 @@ const STAGE_RECTS := {
 	"BUILD": Rect2(0.765, 0.115, 0.235, 0.205),
 	"BUILD_R": Rect2(0.765, 0.335, 0.235, 0.205),
 	"SERVICES": Rect2(0.765, 0.555, 0.235, 0.445),
-	"CORE": Rect2(0.25, 0.0, 0.34, 0.48),
-	"TITLE": Rect2(0.25, 0.0, 0.2, 0.06),
+	"CORE": Rect2(0.33, 0.0, 0.34, 0.48),
+	"TITLE": Rect2(0.33, 0.0, 0.2, 0.06),
 	"WORKSHOP": Rect2(0.245, 0.5, 0.505, 0.27),
 }
 ## PNC1 (2.9): the ARCHIVE book at the foot of the screen like the other closed notebooks (only its top shows: the title box and the
