@@ -241,6 +241,8 @@ func _sheet(frames: Array[Image]) -> Image:
 	for i in ROWS.size():
 		var y: int = HEAD_H + i * (LABEL_H + CELL.y + PAD)
 		caps.text(font, Vector2(PAD, y + 28), "%s   (tab %s, key %s)" % [ROWS[i]["name"], NbTabSlide.TABS[ROWS[i]["slot"]]["word"], NbTabSlide.TABS[ROWS[i]["slot"]]["key"]], 22, Color("#5CE1FF"))
+		if ROWS[i].has("avoid"):
+			caps.text(font, Vector2(PAD + 520, y + 28), "HQ needs a %d px strip on the right (build's layout call)" % roundi(NbTabSlide.reserve_px()), 22, Color("#D4FF00"))
 		for c in STATES.size():
 			var k: int = i * STATES.size() + c
 			if k >= frames.size():
