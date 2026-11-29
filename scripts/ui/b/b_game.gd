@@ -619,6 +619,44 @@ static func run_health(g: BCampaignSession) -> Dictionary:
 	return {"hp": g.c.street.hp, "max": g.c.street.max_hp}
 
 
+## FXW1: the HUD's last credits / crew / heat (and whose session they are), to see what changed on the next refresh.
+var _hud_prev: Dictionary = {}
+var _hud_prev_gs: int = 0
+
+
+## FXW1: a "+N" / "-N" sticker on the HUD item whose number just changed (credits, crew, heat), through the kit
+## (FxFamNumberPop; the Heat tag is a FxStickerSlap). `now` = {credits, crew, heat}. Nothing on the first look at a session, a new
+## session, or with motion off: the HUD's own number is the end state. The deltas are read off the session, never the other way.
+func _hud_changes(now: Dictionary, gs_id: int) -> void:
+	var prev: Dictionary = _hud_prev
+	var same: bool = gs_id == _hud_prev_gs
+	_hud_prev = now
+	_hud_prev_gs = gs_id
+	if not same or prev.is_empty() or not Motion.animating() or not is_inside_tree():
+		return
+	for item in [&"credits", &"crew", &"heat"]:
+		var d: int = int(now[item]) - int(prev[item])
+		if d != 0:
+			_hud_pop.call_deferred(item, d, int(now[item]))
+
+
+## The sticker of one HUD change (deferred: the bar has laid its items out).
+func _hud_pop(item: StringName, d: int, value: int) -> void:
+	if not is_inside_tree() or hud == null or not is_instance_valid(hud):
+		return
+	var word: String = ("+%d" if d > 0 else "%d") % d
+	var seed: int = hash(["hud", String(item), d, value])
+	var ink: Color = Palette.CELL_ACID if d > 0 else Palette.CELL_PINK
+	var c: Dictionary = FxFamNumberPop.hud_ctx(self, item, word, seed, ink)
+	if c.is_empty():
+		return
+	if item == &"heat":
+		c["poly_color"] = ink
+		FxStickerSlap.play(c, self, false, &"heat_tag")
+		return
+	FxFamNumberPop.play(&"credits_count" if item == &"credits" else &"hud_tag", c, self)
+
+
 ## Redraws the top bar, the log and the screen's view.
 func refresh() -> void:
 	if gs == null:
@@ -627,6 +665,7 @@ func refresh() -> void:
 	var c: BCampaignState = gs.c
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	fill_hud(hud, gs)
+	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
 	_top.visible = c.screen != BCampaignState.SCREEN_END  # ... and the dev strip would sit over it
 	fit_under_bar(_body, c.screen != BCampaignState.SCREEN_END)

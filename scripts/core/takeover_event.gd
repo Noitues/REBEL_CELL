@@ -78,7 +78,19 @@ var cause: Dictionary = {}
 ## The per-segment contribution trace (TakeoverForecast reads it): one entry per change, in resolution order:
 ## {n: "step.order", step, order, src, src_seg, label, target, kind (damage | heal | virus | flip | health), amount}.
 var trace: Array[Dictionary] = []
+## FXW1: the moments of the resolution that change no number, so `trace` (board changes only) never carries them: a hit stopped by a
+## seal / BULWARK, a FIREWALL's cut, a charge counting down, a status expiring. {at (index of the next trace entry: the stop
+## happened after trace[at - 1]), step, kind (STOP_*), seg (-1 = none), amount, id}. Recorded as the resolver runs, never read by it.
+var stops: Array[Dictionary] = []
 var _tr_order: Dictionary = {}
+
+const STOP_SEAL := "seal"
+const STOP_BULWARK := "bulwark"
+const STOP_FIREWALL := "firewall"
+const STOP_TICK := "tick"
+const STOP_EXPIRE := "expire"
+## A wedge's second (or later) firing in one pointer pass (PRP2 "x2"); `amount` = which firing it is.
+const STOP_DOUBLE := "double"
 
 const SPIN_NONE := -1000
 
@@ -140,6 +152,11 @@ func record(s: TakeoverState, b0: PackedInt32Array, step: int, src_kind: String,
 	var dr: int = b1[b1.size() - 1] - b0[b0.size() - 1]
 	if dr != 0:
 		_add(step, src_kind, src_seg, label, -1, "health", dr)
+
+
+## Records a stop (see `stops`) at the current place in the trace.
+func add_stop(step: int, kind: String, seg: int, amount: int = 0, id: String = "") -> void:
+	stops.append({"at": trace.size(), "step": step, "kind": kind, "seg": seg, "amount": amount, "id": id})
 
 
 func _add(step: int, src_kind: String, src_seg: int, label: String, target: int, kind: String, amount: int) -> void:

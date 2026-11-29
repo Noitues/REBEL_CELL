@@ -1189,6 +1189,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fxw1_stops.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_pz2e_stretch.gd": {
 			"seconds": 20.0,
 			"tier": "fast"

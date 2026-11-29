@@ -100,16 +100,21 @@ static func hit0(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: St
 	ev.blk = ""
 	if not mine and TakeoverEffects.is_sealed(s, i):
 		ev.blk = ST_SEALED
+		ev.add_stop(0, TakeoverEvent.STOP_SEAL, i, d)
 		return 0
 	if mine and d > 0 and is_ps(s, i) and (src == SRC_PRO or src == SRC_COUNTER or src == SRC_VIRUS):
 		ev.blk = ST_SEALED
+		ev.add_stop(0, TakeoverEvent.STOP_SEAL, i, d)
 		ps_pay(s, i)
 		return 0
 	if hostile and src == SRC_PRO:
 		d += s.esc_d
 		d = TakeoverHooks.damage(s, C, "hit0_protocol", d, i, src, false, x)
 	if src != SRC_VIRUS and src != SRC_TETHER and not (s.aoe and s.cfg.shield_aoe == 0):
+		var d_in: int = d
 		d = TakeoverHooks.damage(s, C, "hit0_shield", d, i, src, false, x)
+		if d < d_in:
+			ev.add_stop(0, TakeoverEvent.STOP_FIREWALL, i, d_in - d)
 	if hostile:
 		d = TakeoverHooks.damage(s, C, "hit0_ours", d, i, src, false, x)
 		if src == SRC_PRO and s.blackout:
@@ -138,6 +143,8 @@ static func hit0(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: St
 		d -= s.cfg.hack_spoof
 	if d <= 0:
 		ev.blk = BLK_BULWARK if s.bulwark > 0 and mine else BLK_ZERO
+		if ev.blk == BLK_BULWARK:
+			ev.add_stop(0, TakeoverEvent.STOP_BULWARK, i, s.bulwark)
 		return 0
 	if not mine:
 		var cl: String = dmg_class(s, x, src)

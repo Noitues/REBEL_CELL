@@ -32,14 +32,20 @@ const K_SHATTER := "shatter"
 const K_GAIN := "gain"
 const K_SPIN := "spin"
 const K_FLASH := "flash"
+## FXW1: moments that change no number (TakeoverEvent.stops): a hit a seal / BULWARK / FIREWALL stopped or cut, a charge's
+## countdown, a status that expired. They land nothing; the kit plays them (`_fx3c_start`).
+const K_STOP := "stop"
+const K_TICK := "tick"
+const K_EXPIRE := "expire"
 ## Each kind's ui_motion entry (its seconds).
 const MOTION := {K_ATTACK: &"psa1_attack", K_HIT: &"psa1_hit", K_TAKE_US: &"psa1_take", K_TAKE_CORP: &"psa1_take", K_HEAL: &"psa1_heal",
 	K_STATUS: &"psa1_status", K_HEALTH: &"psa1_health", K_BLOCK: &"psa1_block", K_SHIELD: &"psa1_shield", K_SHATTER: &"psa1_shatter",
-	K_GAIN: &"psa1_gain", K_SPIN: &"psa1_spin", K_FLASH: &"psa1_flash"}
+	K_GAIN: &"psa1_gain", K_SPIN: &"psa1_spin", K_FLASH: &"psa1_flash", K_STOP: &"psa1_block", K_TICK: &"psa1_block",
+	K_EXPIRE: &"psa1_status"}
 ## Where in its seconds a beat's change lands on the board (share): an attack at the bump, a take you make once filled, one the
 ## corp makes at once (the old color dissolves over the new), a heal once the bits arrive, the spin when the wheel stops.
 const LAND := {K_ATTACK: 0.4, K_HIT: 0.3, K_TAKE_US: 1.0, K_TAKE_CORP: 0.0, K_HEAL: 0.6, K_STATUS: 0.55, K_HEALTH: 0.7, K_BLOCK: 0.45,
-	K_SHIELD: 0.5, K_SHATTER: 0.0, K_GAIN: 0.8, K_SPIN: 1.0, K_FLASH: 0.3}
+	K_SHIELD: 0.5, K_SHATTER: 0.0, K_GAIN: 0.8, K_SPIN: 1.0, K_FLASH: 0.3, K_STOP: 0.4, K_TICK: 0.4, K_EXPIRE: 0.4}
 ## Beats that hold the whole wheel (nothing overlaps them).
 const WHOLE: Array[String] = [K_SPIN, K_FLASH]
 ## The hub's lane (health and gains go there; one at a time).
@@ -209,9 +215,13 @@ static func beats_of(before: TakeoverState, trace: Array, after: TakeoverState, 
 	var phase_done: bool = false
 	var spin2_done: bool = spin2 == 0
 	var tail_done: bool = false
+	var stop_beats: Array[Dictionary] = _stop_beats(ev, C)
 	for k in trace.size():
 		var e: Dictionary = trace[k]
 		var step: int = int(e["step"])
+		for sb in stop_beats:
+			if int(sb["at"]) == k:
+				out.append(sb)
 		if not phase_done and step >= TakeoverResolver.STEP_POINTERS:
 			out.append_array(phase)
 			phase_done = true
@@ -236,9 +246,50 @@ static func beats_of(before: TakeoverState, trace: Array, after: TakeoverState, 
 	if not tail_done:
 		_extras_left(out, extra)
 		out.append_array(tail)
+	for sb in stop_beats:
+		if int(sb["at"]) >= trace.size():
+			out.append(sb)
 	for b in out:
 		b.erase("placed")
+		b.erase("at")
 	return out
+
+
+## FXW1: the beats of the event's stops (TakeoverEvent.stops), each carrying its place in the trace (`at`).
+static func _stop_beats(ev: TakeoverEvent, C: TakeoverContent) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if ev == null:
+		return out
+	for st in ev.stops:
+		var kd: String = String(st["kind"])
+		var b: Dictionary
+		match kd:
+			TakeoverEvent.STOP_TICK:
+				b = _beat(K_TICK, -1, int(st["seg"]), int(st["amount"]), {"charge": String(st["id"])})
+				b["word"] = str(int(st["amount"]))
+			TakeoverEvent.STOP_EXPIRE:
+				b = _beat(K_EXPIRE, -1, int(st["seg"]), 0, {})
+				var d: BStatusData = C.statuses.get(String(st["id"]), null) if C != null else null
+				b["word"] = TextDb.t(d, "display_name") if d != null else String(st["id"])
+			_:
+				b = _beat(K_STOP, -1, int(st["seg"]), int(st["amount"]), {"why": kd})
+				b["word"] = _stop_word(kd, int(st["amount"]))
+		b["id"] = String(st["id"])
+		b["at"] = int(st["at"])
+		out.append(b)
+	return out
+
+
+## The word on a stop's stamp.
+static func _stop_word(kd: String, amount: int) -> String:
+	match kd:
+		TakeoverEvent.STOP_DOUBLE:
+			return FxWords.twice()
+		TakeoverEvent.STOP_BULWARK:
+			return TranslationServer.translate("BULWARK")
+		TakeoverEvent.STOP_FIREWALL:
+			return "%s -%d" % [TranslationServer.translate("FIREWALL"), amount]
+	return TranslationServer.translate("SEALED")
 
 
 static func _extras_left(out: Array[Dictionary], extra: Array[Dictionary]) -> void:
@@ -512,6 +563,8 @@ func _fx3c_start() -> void:
 					ctx["at"] = at
 					ctx["holo"] = false
 					fp = GlassShatter.play(&"block_break", ctx, self)
+			K_STOP, K_TICK, K_EXPIRE:
+				fp = _fx_stop(b, kd, ctx)
 			K_TAKE_US:
 				# FX5-2 (#19 / #59): our bits rise from the hub like water until the wedge is ours (the board lands at the end)
 				ctx["hub"] = center
@@ -529,6 +582,31 @@ func _fx3c_start() -> void:
 					ctx["was_color"] = look.vinyl_ours
 				fp = HoloGlitch.play(&"take_corp" if kd == K_TAKE_CORP else &"corp_special_flash", ctx, self)
 		b["fx_on"] = fp != null
+
+
+## FXW1: a stop / a countdown tick / an expiry through the kit: the stop a stamp_thunk `held` on its wedge (the glass wall
+## that did not break), the tick a `turn` stamp with the turns left, the expiry the status sticker `expiry` peel.
+func _fx_stop(b: Dictionary, kd: String, ctx: Dictionary) -> FxPlayer:
+	var tgt: int = int(b["tgt"])
+	if tgt < 0:
+		return null
+	var look: DefaceLook = DefaceLook.shared()
+	ctx["label"] = String(b["word"])
+	ctx["poly_color"] = look.enamel_corp if not _ours(tgt) else look.vinyl_ours
+	var sz: Vector2 = ctx.get("size", Vector2(64, 30))
+	ctx["size"] = Vector2(maxf(sz.x, 64.0), maxf(sz.y, 30.0))
+	match kd:
+		K_STOP:
+			if String((b["apply"] as Dictionary).get("why", "")) == TakeoverEvent.STOP_DOUBLE:
+				ctx["label"] = FxWords.twice()  # PRP2: the wedge a pointer is on acts twice; its second firing
+				return WheelRatchet.play(&"double_activation", ctx, self)
+			return FxStampThunk.play(ctx, self, false, &"held")
+		K_TICK:
+			return FxStampThunk.play(ctx, self, false, &"turn")
+		K_EXPIRE:
+			ctx["to"] = ctx["at"] + Vector2(0.0, -60.0)
+			return FxPeelAway.play(ctx, self, false, &"expiry")
+	return null
 
 
 ## FX3-C seam: the END TURN spin's curve is the ratchet's (WheelRatchet: a hop per slot, landed by 300 ms, then held
