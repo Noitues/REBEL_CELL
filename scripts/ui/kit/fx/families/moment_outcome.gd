@@ -168,12 +168,13 @@ func _holo_print(d: FxEffectData, px: int, rot: float, sd: int, a: float, i: int
 	var step: int = int(t * HOLO_STEP_FPS)
 	var tear: float = 0.0 if i == 3 else (FxKit.h(sd, 1000 + step) - 0.5) * px * 0.6
 	var fr: Rect2 = _frame(px, 1.0)
+	var ga: float = 0.5 * a * clampf(split / maxf(1.0, d.size_px), 0.15, 1.0)  # the ghosts fade as the split closes
 	var lw: float = maxf(4.0, px * 0.08)
-	_rough_frame(Rect2(fr.position - Vector2(split, 0.0), fr.size), Color(Palette.NET_CYAN, 0.5 * a), sd, lw)
-	_rough_frame(Rect2(fr.position + Vector2(split, 0.0), fr.size), Color(Palette.CELL_PINK, 0.5 * a), sd, lw)
+	_rough_frame(Rect2(fr.position - Vector2(split, 0.0), fr.size), Color(Palette.NET_CYAN, ga), sd, lw)
+	_rough_frame(Rect2(fr.position + Vector2(split, 0.0), fr.size), Color(Palette.CELL_PINK, ga), sd, lw)
 	_rough_frame(fr, Color(_col, a), sd, lw)
-	_word_at(_at + Vector2(tear - split, 0.0), px, Color(Palette.NET_CYAN, 0.5 * a), rot)
-	_word_at(_at + Vector2(tear + split, 0.0), px, Color(Palette.CELL_PINK, 0.5 * a), rot)
+	_word_at(_at + Vector2(tear - split, 0.0), px, Color(Palette.NET_CYAN, ga), rot)
+	_word_at(_at + Vector2(tear + split, 0.0), px, Color(Palette.CELL_PINK, ga), rot)
 	_word_at(_at + Vector2(tear, 0.0), px, Color(_col, a), rot)
 	if i < 3:
 		# torn bands: thin strips of the frame's height shifted sideways in the corp's colour (stepped)

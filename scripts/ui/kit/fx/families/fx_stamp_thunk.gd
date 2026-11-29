@@ -197,8 +197,9 @@ static func _thunk(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx
 
 ## FX5 (#22, #130, #131): the corp's holo stamp (the raid outcome stamps are the corporation speaking: STILL AT LARGE,
 ## TARGET CAPTURED). The print glitches in through the wind-up (stepped, torn sideways, faint), snaps on at the contact
-## with a chromatic split (NET_CYAN and CELL_PINK ghosts `knock` x HOLO_SPLIT px apart) that closes through the settle,
-## and holds in the corp's colour (ctx.poly_color) with scanlines across it. Stepped on the drawn clock (on twos).
+## with a chromatic split (NET_CYAN and CELL_PINK ghosts up to 2 x HOLO_SPLIT px apart, fading) that closes
+## through the settle, and holds in the corp's colour (ctx.poly_color) with scanlines across it. Stepped on the drawn
+## clock (on twos).
 static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx: Dictionary, size: Vector2, rot: float,
 		ink: Color) -> void:
 	var at: Vector2 = ctx.get("at", Vector2.ZERO)
@@ -225,8 +226,9 @@ static func _holo(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx:
 static func holo_print(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
 		ink: Color, alpha: float, split: float) -> void:
 	var off: Vector2 = Vector2(split, 0.0).rotated(rot)
-	print_at(ci, d, ctx, size, pos - off, rot, sc, Palette.NET_CYAN, alpha * 0.55, 1.0)
-	print_at(ci, d, ctx, size, pos + off, rot, sc, Palette.CELL_PINK, alpha * 0.55, 1.0)
+	var ghost: float = alpha * 0.55 * clampf(split / (HOLO_SPLIT * 2.0), 0.15, 1.0)  # the ghosts fade as the split closes
+	print_at(ci, d, ctx, size, pos - off, rot, sc, Palette.NET_CYAN, ghost, 1.0)
+	print_at(ci, d, ctx, size, pos + off, rot, sc, Palette.CELL_PINK, ghost, 1.0)
 	print_at(ci, d, ctx, size, pos, rot, sc, ink, alpha, 1.0)
 	ci.draw_set_transform(pos, rot, Vector2.ONE * sc)
 	var y: float = -size.y * 0.5
