@@ -108,6 +108,8 @@ var _top: HBoxContainer = null
 var _status: Label = null
 ## HUD1: the one HUD bar of every Campaign B screen (RUN | Heat | HQ | credits | CREW | MENU), built here from the session.
 var hud: HudBar = null
+## PHB1: the HUD notebook dock (ROSTER / ARCHIVE) over every screen.
+var books: BHudBooks = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
@@ -161,6 +163,7 @@ func _ready() -> void:
 	dev_strip = cc != null and cc.b_dev_strip
 	_build_top()
 	_build_log()
+	_build_books()
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
@@ -226,6 +229,18 @@ func set_dev_strip(on: bool) -> void:
 	refresh()
 
 
+## PHB1: the HUD notebook dock (ROSTER and ARCHIVE parked at the corner of every screen with a campaign; R / Tab / a click open them,
+## a right-click on an item looks it up). Above the screens and the HQ overlays, under the menu.
+func _build_books() -> void:
+	books = BHudBooks.new()
+	books.view_of = func() -> Object: return view
+	books.blocked_of = func() -> bool:
+		return (overlay != null and overlay.name == "MenuOverlay") or (_quit_dialog != null and is_instance_valid(_quit_dialog))
+	books.intent.connect(func(m: String) -> void: apply_intent(m))
+	books.visible = false
+	add_child(books)
+
+
 func _build_log() -> void:
 	_log_panel = PanelContainer.new()
 	_log_panel.name = "LogPanel"
@@ -280,6 +295,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
+	books.set_session(null)  # PHB1: no campaign, no books
 	fit_under_bar(_body, false)  # TITLE1: the title runs full bleed (no HUD bar over it)
 	view.call("setup", self)
 	_status.text = ""  # TITLE1: the sign is the title; no status words over it
@@ -664,6 +680,7 @@ func refresh() -> void:
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
+	books.set_session(gs if c.screen != BCampaignState.SCREEN_END else null)
 	fill_hud(hud, gs)
 	_hud_changes({&"credits": c.credits, &"crew": c.crew.size(), &"heat": c.heat}, gs.get_instance_id())
 	hud.visible = c.screen != BCampaignState.SCREEN_END  # the end screen carries its own bar (the same fill)
@@ -780,6 +797,7 @@ func open_menu() -> void:
 	menu.name = "MenuOverlay"
 	menu.set("save_path", save_path)
 	_open_overlay(menu, false)
+	move_child(menu, get_child_count() - 1)  # PHB1: the menu covers the HUD books
 	menu.call("setup", gs)
 	menu.connect("closed", _close_overlay)
 	menu.connect("new_campaign", func(sd: int) -> void:

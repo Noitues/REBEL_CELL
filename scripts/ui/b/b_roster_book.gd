@@ -70,7 +70,9 @@ func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
 
 
 func _ready() -> void:
-	grab_focus.call_deferred()
+	(func() -> void:
+		if is_inside_tree():  # PHB1: a book closed at once never takes focus
+			grab_focus()).call_deferred()
 
 
 func _notification(what: int) -> void:
@@ -217,6 +219,7 @@ func _crew_cell(o: BOperativeState, origin: Vector2, idx: int) -> Control:
 	hit.mouse_filter = Control.MOUSE_FILTER_STOP
 	hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var oid: int = o.id
+	ArchiveLookup.tag(hit, ArchiveLookup.OPERATIVES, o.cls)  # PHB1: right-click looks the class up
 	hit.gui_input.connect(func(e: InputEvent) -> void:
 		var mb := e as InputEventMouseButton
 		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -309,7 +312,7 @@ func _spread(o: BOperativeState) -> void:
 		strip.name = "Tag"
 		strip.position = Vector2(NOTES_X + 4.0, y)
 		L.add_child(strip)
-		L.add_child(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))))
+		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(strip.position, strip.size), _talent_text(String(k))), ArchiveLookup.TRAITS, String(k)))
 		y += TAG_H + 6.0
 		seed += 1
 	# weapons: post-its
@@ -334,7 +337,7 @@ func _spread(o: BOperativeState) -> void:
 		var at := Vector2(PAGE_PAD.x + (n % cols) * (WEAPON_POST.x + 6.0), WEAPONS_Y + (n / cols) * (WEAPON_POST.y + 8.0))
 		p.position = at
 		L.add_child(p)
-		L.add_child(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)))
+		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
 	_deck_and_back(o)
 	# the right page: the talent circuit, then the implants
 	var circuit := TalentCircuit.new()
@@ -360,6 +363,12 @@ func _spread(o: BOperativeState) -> void:
 		chip.name = "Implant_%d" % n
 		chip.position = Vector2(PAGE_PAD.x + (n % icols) * IMPLANT_CELL.x, IMPLANTS_Y + (n / icols) * IMPLANT_CELL.y)
 		R.add_child(chip)
+		var look_hit := Control.new()  # PHB1: the chip takes no press itself; a right-click on it looks the implant up
+		look_hit.name = "LookUp_%d" % n
+		look_hit.position = chip.position
+		look_hit.size = Vector2(IMPLANT_DIE, IMPLANT_DIE)
+		look_hit.mouse_filter = Control.MOUSE_FILTER_STOP
+		R.add_child(ArchiveLookup.tag(look_hit, ArchiveLookup.IMPLANTS, String(k)))
 		n += 1
 		if n >= icols:
 			break

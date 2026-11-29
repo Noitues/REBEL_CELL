@@ -40,6 +40,17 @@ var units: Array[Dictionary] = []
 ## The scale of the 1920 reference to this view's width.
 var u: float = 1.0
 var _xf := Transform2D.IDENTITY
+## PHB1: the drawn unit icons [[center (control px), radius, unit id]], for the look-up.
+var _unit_hits: Array = []
+
+
+## PHB1 look-up seam: [kind, id] of the unit icon under the global point `g`, empty when none.
+func lookup_at(g: Vector2) -> PackedStringArray:
+	var p: Vector2 = get_global_transform().affine_inverse() * g
+	for h in _unit_hits:
+		if p.distance_to(h[0] as Vector2) <= float(h[1]):
+			return PackedStringArray([ArchiveLookup.UNITS, String(h[2])])
+	return PackedStringArray()
 
 
 func _ready() -> void:
@@ -109,7 +120,9 @@ func _draw() -> void:
 	for e in units:
 		need += r * UNIT_STEP + fm.get_string_size("x%d" % int(e["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, upx).x + gap
 	var shrink: float = minf(1.0, avail / maxf(1.0, need))
+	_unit_hits.clear()
 	for e in units:
+		_unit_hits.append([_xf * Vector2(x + r, uy - upx * 0.35), r * shrink * 1.4, String(e["k"])])  # PHB1: where a right-click looks a unit up
 		RaidVehicle.draw(self, Vector2(x + r, uy - upx * 0.35), r * shrink, RaidLookMarks.unit_type(look, String(e["k"])), icon_corp if icon_corp != &"" else StringName(_corp_id()))
 		x += r * UNIT_STEP * shrink
 		x += _text(fm, Vector2(x, uy), "x%d" % int(e["n"]), maxi(10, roundi(upx * shrink)), Palette.TEXT_HI) + gap * shrink

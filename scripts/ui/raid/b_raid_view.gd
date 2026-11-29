@@ -416,6 +416,17 @@ func _ready() -> void:
 	resized.connect(_place)
 
 
+## PHB1: a HUD notebook (ROSTER / ARCHIVE) is open: the playback waits (set by the dock; the round resumes where it stood).
+var books_open: bool = false
+
+
+## PHB1 look-up seam: [kind, id] of the raid unit icon under the global point `g` (the corp card's unit row), empty when none.
+func lookup_at(g: Vector2) -> PackedStringArray:
+	if corp_card != null and is_instance_valid(corp_card):
+		return corp_card.lookup_at(g)
+	return PackedStringArray()
+
+
 func _process(delta: float) -> void:
 	_follow_held()
 	if holo_on():
@@ -428,7 +439,7 @@ func _process(delta: float) -> void:
 	if _city != null and not _grounded and _city.model != null:
 		_grounded = true
 		_place()
-	if playing and step() == STEP_PLAYBACK:
+	if playing and step() == STEP_PLAYBACK and not books_open:
 		_play_t += delta * Motion.speed * play_speed
 		var e: UiMotionEntryData = Motion.entry(PLAYBACK_MOTION)
 		if _play_t >= (e.duration if e != null else 0.5):
