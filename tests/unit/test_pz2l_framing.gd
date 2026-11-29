@@ -177,3 +177,17 @@ func test_kit_dim_reaches_the_facades() -> void:
 	assert_eq(k.z, 0.0, "no frame: off")
 	assert_eq(CityNetrunLot.kit_dim(_cfg, f, []).z, 0.0, "no rooms: off")
 	assert_between(_cfg.zr_pz2_dim.x, 0.15, 0.6, "light: the towers darken but never go black")
+
+
+## PZ2L3: a gap between the towers (a cross street's canyon: seed 7's overview) never shows a black block: the lot hides the sea
+## (its night plane drew black there) and eases the background colour to the night air, a visible violet (not under the tone
+## mapper's black).
+func test_gaps_between_towers_show_the_night_air() -> void:
+	assert_gt(_cfg.zr_pz2_air.a, 0.0, "the air is on")
+	assert_gt(_cfg.zr_pz2_air.r + _cfg.zr_pz2_air.g + _cfg.zr_pz2_air.b, 0.5, "lit enough to read as air, not black")
+	var src: String = FileAccess.get_file_as_string("res://scripts/city3d/city_netrun_lot.gd")
+	assert_true(src.contains("n is CityWater"), "the sea is hidden under the lot")
+	assert_true(src.contains("cfg.zr_pz2_air"), "the lot hands the air to the city")
+	var v := CityView3D.new()
+	v.set_lot_band(0.0, 0.0, Vector3.ZERO, Color(0, 0, 0, 0), _cfg.zr_pz2_air)  # no environment before the scene is built: a no-op
+	v.free()

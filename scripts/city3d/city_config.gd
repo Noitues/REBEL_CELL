@@ -2730,6 +2730,9 @@ func tier_for(city_quality: int) -> int:
 ## PZ2L (brief PZ2L.2 / .4: the towers recede, never black): with the dim, the towers take this share (.a) of a depth haze
 ## of this colour (the plate's night violet; a little of it glows).
 @export var zr_pz2_haze: Color = Color(0.09, 0.06, 0.17, 0.4)
+## PZ2L3 (seed 7 overview: a gap between the towers showed the background colour, which the street's tone mapper takes to a black
+## block): under the lot the background colour eases to this night air (rgb; alpha 0: off), as the towers recede into the haze.
+@export var zr_pz2_air: Color = Color(0.26, 0.2, 0.34, 1.0)
 ## PZ2D (designer 2026-11-28, 2A: "small rooms are fine as long as each room has a marker that stays readable"): in the lot's
 ## overview each room's rect (the pen box and the sticker it carries) is at least this size (px at the 1920 reference),
 ## centred on the room: the markers are sized for the overview, not scaled with the room.

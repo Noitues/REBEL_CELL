@@ -478,7 +478,8 @@ func _apply(w: float) -> void:
 	visible = w > 0.001
 	if city != null:
 		var dm: Vector3 = dim_of(cfg, frame)
-		city.set_lot_band(w, _cap_y, dm, cfg.zr_pz2_haze if dm.x + dm.y > 0.0 else Color(0, 0, 0, 0))  # PZ2L: the haze with the dim
+		city.set_lot_band(w, _cap_y, dm, cfg.zr_pz2_haze if dm.x + dm.y > 0.0 else Color(0, 0, 0, 0),
+			cfg.zr_pz2_air)  # PZ2L: the haze with the dim
 		_dress_visible(w < 0.5)
 		# PZ2C (the diorama's grade, designer: "look and feel like the diorama today"): the city's screen post (its night grade,
 		# haze, fog and rain wash the kit saturated blue; the plate has none of it) leaves past the band's half, as the tone mapper
@@ -546,6 +547,8 @@ static func _set_kit_dim(n: Node, d: Vector4) -> int:
 ## signs on the replaced facades stood in front of the kit), the wet road (CityZoomRoad: deck and reflection), and every
 ## chunk's ground and lane mesh over the street in front of the window (a sloped street's terrain and a highway ramp stood
 ## across the focus framing as a slab; the kit draws its own street and section). Chunks rebuilt meanwhile are rescanned.
+## PZ2L3: and the sea (CityWater): its night plane drew black through a gap between the towers (seed 7's overview showed a black block
+## where the camera looks past the last tower to the sea), and the lot's street is not on the shore; the background shows instead.
 func _dress_visible(on: bool) -> void:
 	if city == null or not is_instance_valid(city):
 		return
@@ -559,7 +562,7 @@ func _dress_visible(on: bool) -> void:
 		var st: Array[Node] = [city]
 		while not st.is_empty():
 			var n: Node = st.pop_back()
-			if n is CityZoomDress or n is CityZoomRoad:
+			if n is CityZoomDress or n is CityZoomRoad or n is CityWater:
 				_dress[n] = (n as Node3D).visible
 			st.append_array(n.get_children())
 	var box: AABB = _street_box()
