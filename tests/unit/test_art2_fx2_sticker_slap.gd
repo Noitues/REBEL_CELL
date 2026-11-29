@@ -2,11 +2,11 @@ extends GutTest
 ## FX3-A (ART-FX3) sticker_slap: the winner is the default; every event is configured and fits its budget and tier caps
 ## (length, hit-stop, shake, debris) at any speed and when squeezed, plans the same for the same seed, plays nothing
 ## headless, ends on a skip and draws through its life.
-## Family rules: six impact lines at most, none starting inside the tag (never over the label); the sticker lands flat at
-## ctx.at; the lifted corner and the gloss run in the settle.
+## Family rules: no impact lines (FX5 #7); the sticker lands flat at ctx.at; the lifted corner and the gloss run in the
+## settle; shield and block grow the crystal first and the sticker drops on only once the glass has set (FX5 #3, #8).
 
 const Checks := preload("res://tests/helpers/fx3a_family_checks.gd")
-const EVENTS: Array[StringName] = [&"default", &"block", &"retaken", &"bought", &"sold", &"crew", &"brief_sticker", &"outcome_sticker", &"crew_result", &"go_stay", &"heat_tag"]
+const EVENTS: Array[StringName] = [&"default", &"block", &"shield", &"bought", &"sold", &"crew", &"brief_sticker", &"outcome_sticker", &"crew_result", &"go_stay", &"heat_tag"]
 const EPS := 0.0001
 
 
@@ -43,18 +43,24 @@ func test_draws_every_frame() -> void:
 	await Checks.draws(self, FxStickerSlap, EVENTS, _ctx(8))
 
 
-func test_lines_cut_to_six_and_off_the_label() -> void:
-	var half := Vector2(33, 15)
+func test_no_lines_and_retaken_removed() -> void:
 	for n in EVENTS:
-		var pn: Dictionary = FxStickerSlap.plan(_ctx(7), n)
-		for f in pn["fx"]:
-			if f["kind"] != &"ss_lines":
-				continue
-			assert_true(int(f["count"]) <= 6, "%s six at most" % n)
-			for k in int(f["count"]):
-				var s: Array = FxStickerSlap.line_start(f["data"], k, int(f["count"]), int(f["seed"]), _ctx(7))
-				var rel: Vector2 = Vector2(s[0]) - Vector2(400, 300)
-				assert_true(absf(rel.x) >= half.x - EPS or absf(rel.y) >= half.y - EPS, "%s line %d outside the tag" % [n, k])
+		for f in FxStickerSlap.plan(_ctx(7), n)["fx"]:
+			assert_ne(f["kind"], &"ss_lines", "%s: no motion lines (FX5 #7)" % n)
+	assert_null(FxStickerSlap.event(&"retaken"), "FX5 #9: RETAKEN is a pen ring")
+
+
+func test_shield_crystal_sets_before_the_drop() -> void:
+	for n in [&"block", &"shield"]:
+		var p: Dictionary = FxStickerSlap.plan(_ctx(7), n)
+		var drop: Dictionary = p["fx"][0]
+		var crys: Dictionary = p["fx"][1]
+		assert_eq(drop["kind"], &"ss_drop")
+		assert_eq(crys["kind"], &"ss_crystal")
+		var set_t: float = float(crys["t0"]) + float(crys["dur"]) * FxStickerSlap.SHEEN_TO
+		assert_true(float(drop["t0"]) >= float(crys["t0"]) + float(crys["dur"]) * FxStickerSlap.CRYSTAL_SET - EPS,
+			"%s: the sticker starts falling once the glass has set" % n)
+		assert_true(set_t <= float(p["a"]) + EPS, "%s: the sheen is gone before the sticker lands" % n)
 
 
 func test_lands_where_it_is_aimed() -> void:
