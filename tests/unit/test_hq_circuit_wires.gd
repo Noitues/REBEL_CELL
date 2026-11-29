@@ -104,10 +104,10 @@ func test_b9a2_back_bits_trunk_colour_and_repair_route() -> void:
 	add_child_autofree(w)
 	var foot := Vector2(820, 280)
 	w.set_core(CORE, R, [[Vector2(480, 420), Vector2.RIGHT, 420.0, NAN, Palette.ROUTE_ELITE],
-		[foot, Vector2.DOWN, NAN, NAN, Palette.CELL_PINK, 0.6]])
+		[foot, Vector2.DOWN, NAN, NAN, Palette.CELL_PINK, NAN]])
 	assert_eq(w.trunk_colour(0), Palette.ROUTE_ELITE, "a trunk in its panel's colour")
 	var rep: PackedVector2Array = w.trunks()[1]
-	assert_almost_eq(rep[0].distance_to(CORE + Vector2(sin(0.6), cos(0.6)) * R), 0.0, 0.5, "REPAIR's trunk leaves the rim at its angle")
+	assert_true(_on_low_rim(rep[0]), "REPAIR's trunk leaves the rim's lower third (HQ2: the bus picks the foot)")
 	assert_eq(rep[rep.size() - 1], foot, "and ends in the panel's foot")
 	assert_lt(rep[rep.size() - 2].y, rep[rep.size() - 3].y, "climbing into it from under")
 	for i in w.traces().size():

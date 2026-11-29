@@ -17823,3 +17823,12 @@ anchor and undoes the PHB4b panel pull-in (PHB5) after art READY.
 - BHudBooks puts the two NbIndexTab tabs at the kit anchor on every screen; edge_left / reserve / avoid / dock_avoid and the scan are deleted. The PHB4b pull-in is undone (HQ right margin back to SAFE_MARGIN; shop pegboard / clerk / LEAVE at full scale).
 - Open/close: the cover is posed by NbTabSlide.book_pose (t 0 -> 1, pcn2_nb_rise seconds) behind one function, BHudBooks._pose_book (seam for the DOCK3 call that carries the tabs with the book), then NotebookStage opens; close = fold, then the drop in reverse. Motion off / headless: end state at once; MotionSkip lands it.
 - Top bar: the parked tabs cover the right end of the top bar on every screen at 1280x720 (see sheet D:/rc_tmp/port_b/phb5/phb5_sheet.png); reported, screen content not moved.
+## 2026-11-29 Designer review of index tabs v2 (art/dock2) -> art round DOCK3
+Designer (words kept): "on the tags at the top, good with those, but when pulling down, the tags should come with the book. It should
+be a fluid motion of tags turning with the incoming book and then flipping open. Let's keep a touch of black marbling edge of the
+notebook above the tabs like we are seeing the edge of the actual notebook (maybe actually position the notebook there?)"
+-> Parked tabs approved. Target: the parked dock IS the real notebook sitting just off the top-right edge, turned sideways: a thin
+black-marbled book edge shows above the two tabs. Opening: one fluid motion, the book (tabs attached) drops and turns upright, then
+flips open; closing reverses. The tabs never stay behind.
+Routing: art-pass DOCK3 (kit: parked book pose + one motion call covering book, tabs and edge); build PHB5 wires that call.
+- 2026-11-29 (via art-pass): the designer picked the talent sticker wheel (PTT1 option b); art-pass finishes it on art/ptt1, then build wires it as PTT2.
