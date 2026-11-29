@@ -17827,3 +17827,4 @@ notebook above the tabs like we are seeing the edge of the actual notebook (mayb
 black-marbled book edge shows above the two tabs. Opening: one fluid motion, the book (tabs attached) drops and turns upright, then
 flips open; closing reverses. The tabs never stay behind.
 Routing: art-pass DOCK3 (kit: parked book pose + one motion call covering book, tabs and edge); build PHB5 wires that call.
+- 2026-11-29 (via art-pass): the designer picked the talent sticker wheel (PTT1 option b); art-pass finishes it on art/ptt1, then build wires it as PTT2.
