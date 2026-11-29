@@ -17250,3 +17250,37 @@ Round pz2b (branch port-b/pz2a, merged with port-campaign-b 5468fb818). Brief do
   stacked, kit lit). NOT yet right: the overview (eye ~900 BU out: the near side is not flattened, the elevated road band
   crosses it) and seed 11 (camera on the ground plane: frame look / grade on that run, open). Perf A/B (perf_flow_probe --pz2)
   not run. Street settle 16 s -> 26-37 s with the lot (27k kit parts for 8 columns): needs the window cut to the focus.
+## 2026-11-28 PZ2C: the netrun lot's grade, framings and build budget (coordinator review of the PZ2B sheet, flag off)
+Round pz2c (branch port-b/pz2a). `zr_pz2_on` stays false; flag-off path unchanged (goldens green).
+- Grade (item 1): diag captures (post / fog / layers switched off one at a time) showed the blue wash is the city's screen
+  post (Post quad: its night grade, haze, fog, rain). Under the lot it leaves past the band's half (as the tone mapper);
+  the kit then reads the plate's palette (violet walls, amber / pink lit windows, neon). The city's towers above the kit
+  read lighter lavender without the post (open, see below).
+- Rooms visible (item 2): the old 27k-part window overflowed the shader instance buffer (5-30k "Too many instances"
+  errors a run: the rooms, built last, lost their instance params). Now the rooms layer is built first and the window is
+  cut (below). The framings aim at the rooms' bounds, every room up and down; the frame's foot sits zr_pz2_floor_pad_m
+  under the deepest room (FRAME_TOP_SHARE keeps the top room in when the rooms fill the height). The kit stands on the mean
+  curb grade of its columns (seed 11's kit was under the hill: the "camera on the ground"). The kit's street and section
+  run zr_pz2_section_pad_m past the window. Test test_pz2c_lot_framing (every room of the framed columns in frame on 24
+  streets, the cut, the glide, the grade, the foreground rule).
+- Obstacles (item 3, STANDING_RULES): the lot cameras' near plane stands zr_pz2_near_m (12 m) out from the facade at the
+  aim's height (CityNetrunLot.near_of; blend keeps the cut through the glide): near-side towers, roads and the ground in
+  front of the section's face are cut. What the near plane cannot take is hidden under the lot (rescanned every 20 frames
+  for chunk rebuilds): CityZoomDress (the shop signs that still stood in front of the kit), CityZoomRoad (wet road and its
+  reflection), and every chunk ground / lane mesh over the street in front of the window (a ray + hide-group diag found
+  the slab across the focus framings: the chunk ground of a sloped street). Foreground prisms count by any footprint
+  corner > zr_pz2_fg_m in front (was the centre).
+- Perf (item 4): CityNetrunLot.set_window(cols, mode): "focus" builds the kit in full over the current + next column only,
+  rebuilt on each layer change; "over" (the arrival's overview) builds every column cheap: dims.facade_plain (walls
+  without window holes / panes), zr_pz2_over_drop slice keys dropped, no rain. Buildings clipped to the window +
+  zr_pz2_clip_pad_m. Under the lot the plate's stage (NetrunN3dStage, four layer viewports) is no longer built.
+  Seed 7: 27k parts / 7-33 s a build -> over 2.8k parts 0.3 s, focus 5.2k parts 0.4 s.
+  perf_flow_probe seed 7 (jack to settled = map_to_street + street_settle frames): flag off 8.85 s, flag on 10.03 s
+  (+13 %; target +10 %: NOT met; was 26-37 s); street idle mean 25.5 -> 27.9 ms (draws 5.0k -> 10.4k: each kit part
+  is a draw; merging the window panes per material is the next cut), worst jack-in frame 1.12 s on vs 1.12 s off.
+- Sheet D:/rc_tmp/port_b/pz2c/pz2c_sheet.png (seeds 7, 11, 5): plate | overview | focus 1-2 | focus 3-4 | the same room
+  cropped from the plate and from the focus framing.
+- Open for the designer: (a) rooms of a column whose rows run from a high storey to a deep drop (seed 11) cannot be both
+  in frame and plate-sized at 16:9 (room ~63 px vs the plate's ~190): compress the rows / cap the drop on the final
+  stretch? (b) the overview of 8 columns (~430 m) shows rooms ~40 px wide. (c) the city's towers over the kit without
+  the post: give them a grade of their own under the lot?

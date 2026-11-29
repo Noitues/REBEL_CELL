@@ -603,6 +603,14 @@ static func stage_script(kit: bool, n3d: bool) -> GDScript:
 ## (overview or close); the rooms' rects, openings and quads come from the stage camera. Off: the stage's picture hides and
 ## the city's shows.
 func _place_stage(s: StreetState) -> void:
+	if lot_active():  # PZ2C (perf): the netrun lot draws the street; the plate's stage (four layer viewports) is never built
+		if stage != null and is_instance_valid(stage):
+			stage.queue_free()
+		stage = null
+		if _stage_tex != null and is_instance_valid(_stage_tex):
+			_stage_tex.queue_free()
+		_stage_tex = null
+		return
 	if not stage_on():
 		if _stage_tex != null:
 			_stage_tex.visible = false
