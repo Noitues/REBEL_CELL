@@ -4781,3 +4781,24 @@ Logged by build on port-campaign-b at adfc271da ("2026-11-29 Designer review of 
 - Verbatim: "keep today's size" (asked: make the netrun close-up rooms about 1.4x bigger, or keep the size?).
 - Applied: no 1.4x scale; PZ2L2 framing (art/pz2-look @ 57c35adde) stands. Remaining before READY: fix the black block in the
   seed 7 overview towers and recapture (brief PZ2L3).
+
+## 2026-11-29 Designer notes on the HQ art pass round 1; index tabs approved (art-pass A-227)
+Verbatim:
+"HQ art pass is still rough:
+1. Circuitry lines should run down through the lower grouping point then up to the wheel
+2. Stickers for the HQ wheel needs to be wedge shaped and take over the wedge on the wheel
+3. Those stickers should have no words, just the icons
+4. No repair sticker. We select repair and then select a wedge. No need for added line
+5. The odd roundabout yellow circuitry is odd, just dongenerally straight lines
+6. Remove the 17 of 20 sectors intact UI.
+Tabs are good
+On the nettun:
+1. Whats with the big blue spot light thing in several screenshots"
+Applied:
+- HQ round 2 (brief HQ2, art/hq1): side-panel traces run down to the bus point under the wheel, then up into the wheel; straight
+  runs with plain right-angle turns, no loops or roundabout detours (replaces HQ1's PCB router look). Doctrine stickers are wedge
+  shaped and fill their wedge, icon only, no words. No REPAIR sticker and no line: the player selects REPAIR, then a wedge. The
+  "N of 20 sectors intact" line under the HQ header is removed.
+- Index tabs (art/dock1) approved: READY to build.
+- Netrun: the blue beam is the vault marker beam (the netrun's goal room, NetrunB4Marks VaultBeam). Asked the designer what to do
+  with it.
