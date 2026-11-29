@@ -17683,3 +17683,13 @@ Routing: A, B, D, 2, 3, 4 -> build brief PHB2 (one agent); E and the C sketches 
    edited). `KeyBind.attach` refuses V and R (`BOOK_KEYS`); the dock's keys rest while a menu or any confirm dialog is up.
 5. Doctrine: `BCellDoctrine.slots()` = every slot (`slots_max`, at most the wedges) from the start; milestones (same list) still queue a pick
    of 3. Derived, so an old save loads with its slots open. The dossier's CELL-WIDE line reads "DOCTRINE n / slots" from the start.
+
+## 2026-11-29 Designer review of PHB2 (round phb3)
+Designer (words kept):
+1. "roster still shows different size pages for left vs right splayed page. need to be the same" -> the open ROSTER spread: left and
+   right pages the same size (same paper, same margins), not one big and one small page.
+2. "reward screen now has a random page overlaying the notebook. It should be a splayed page with same size pages, not an overlay" ->
+   the reward screen's deck book is an open spread of two equal pages; no loose page laid over the notebook.
+3. "HQ Archive book needs to go down a little, ok if the bottom of ARCHIVE words is clipped" -> the HQ foot ARCHIVE book sits lower;
+   the bottom of its ARCHIVE title may be cut by the screen edge.
+Routing: build brief PHB3 (one agent).
