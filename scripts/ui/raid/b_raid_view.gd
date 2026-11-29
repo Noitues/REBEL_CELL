@@ -2567,6 +2567,19 @@ func _panel(nm: String, r: Rect2) -> VBoxContainer:
 
 
 ## A move button: disabled with the short reason in red (full sentence on hover) when `why` refuses it.
+## PTT2b: the level-up pick as one button that opens the wheel (TalentPickPanel) for the operative record `rec`; the pick move it
+## confirms goes up as `intent`.
+func _pick_button(parent: Control, rec: Dictionary) -> void:
+	var b := Button.new()
+	b.text = tr("PICK TALENT")
+	b.name = "PickTalent_%d" % int(rec["id"])
+	b.pressed.connect(func() -> void:
+		TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+			func(m: String) -> void: intent.emit(m)))
+	_kit_chip(b)
+	parent.add_child(b)
+
+
 func _mv(parent: Control, text: String, move: String, why: Dictionary = {}, quiet: bool = false) -> Button:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
@@ -2961,6 +2974,9 @@ func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 			continue
 		_head(v, tr("%s: PICK A TALENT") % String(o["cs"]), Palette.CELL_ACID)
 		var first: Array = offers[0]
+		if gs.wheel_on() and o.get("wheel") is Dictionary:  # PTT2b: the pick is made on the wheel
+			_pick_button(v, o)
+			continue
 		for i in first.size():
 			var tk: String = String((first[i] as Dictionary).get("k", ""))
 			var tres: Resource = k.talents.get(tk)
@@ -3256,6 +3272,9 @@ func _build_after() -> void:
 		v.add_child(tr_row)
 		tr_row.add_child(make_label(tr("%s: talent") % o.cs, UiTheme.font_px(UiTheme.CAPTION), Palette.INK))
 		var first: Array = o.offers[0]
+		if gs.wheel_on():  # PTT2b: the pick is made on the wheel
+			_pick_button(tr_row, gs.raid.op_record(o))
+			continue
 		for i in first.size():
 			var tk: String = String((first[i] as Dictionary).get("k", ""))
 			var tres: Resource = gs.RK.talents.get(tk)

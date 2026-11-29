@@ -33,13 +33,10 @@ const WEAPON_POST := Vector2(112.0, 38.0)
 const WEAPONS_Y := 418.0
 const CIRCUIT_AT := Vector2(14.0, 22.0)
 const CIRCUIT_SIZE := Vector2(490.0, 296.0)
-const IMPLANTS_Y := 380.0
-const IMPLANT_DIE := 88.0
-const IMPLANT_CELL := Vector2(156.0, 150.0)
+## PTT2b: the wheel's top on the right page (under its heading).
+const WHEEL_TOP := 44.0
 ## PNC1 (2.7): a trait's tag sticker: the strip's height, the word's size and the strip's padding beside it (px).
 const TAG_H := 24.0
-## PNC1 (2.6): the roster spread's implant post-it height in chip dies (the page is shorter than the archive's).
-const ROSTER_NOTE_H_K := 0.95
 const TAG_PX := 17
 const TAG_PAD := 12.0
 const RULE_W := 210.0
@@ -341,39 +338,42 @@ func _spread(o: BOperativeState) -> void:
 		L.add_child(p)
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
 	_deck_and_back(o)
-	# the right page: the talent circuit, then the implants
-	var circuit := TalentCircuit.new()
-	circuit.name = "Circuit"
-	circuit.position = CIRCUIT_AT
-	circuit.size = CIRCUIT_SIZE
-	R.add_child(circuit.setup(circuit_groups(o)))
-	circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
-		_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
-	var ih: Label = NotebookPieces.pen(tr("IMPLANTS"), 18)
-	ih.position = Vector2(PAGE_PAD.x, IMPLANTS_Y - 30.0)
-	var isw: ColorRect = NotebookPieces.highlight(Vector2(ih.size.x + 16.0, ih.size.y * 0.7), 0, -1.0)
-	isw.position = ih.position + Vector2(-6.0, ih.size.y * 0.2)
-	R.add_child(isw)
-	R.add_child(ih)
-	var icols: int = maxi(1, floori((R.size.x - PAGE_PAD.x * 2.0) / IMPLANT_CELL.x))
-	var n: int = 0
-	for k in gs.c.imps:
-		var d: BImplantData = gs.K.implants.get(String(k)) as BImplantData
-		if d == null:
-			continue
-		var chip: Control = NotebookPieces.implant_big(d, IMPLANT_DIE, n, ROSTER_NOTE_H_K)
-		chip.name = "Implant_%d" % n
-		chip.position = Vector2(PAGE_PAD.x + (n % icols) * IMPLANT_CELL.x, IMPLANTS_Y + (n / icols) * IMPLANT_CELL.y)
-		R.add_child(chip)
-		var look_hit := Control.new()  # PHB1: the chip takes no press itself; a right-click on it looks the implant up
-		look_hit.name = "LookUp_%d" % n
-		look_hit.position = chip.position
-		look_hit.size = Vector2(IMPLANT_DIE, IMPLANT_DIE)
-		look_hit.mouse_filter = Control.MOUSE_FILTER_STOP
-		R.add_child(ArchiveLookup.tag(look_hit, ArchiveLookup.IMPLANTS, String(k)))
-		n += 1
-		if n >= icols:
-			break
+	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.
+	if gs.wheel_on():
+		_wheel_page(o, R)
+	else:
+		var circuit := TalentCircuit.new()
+		circuit.name = "Circuit"
+		circuit.position = CIRCUIT_AT
+		circuit.size = CIRCUIT_SIZE
+		R.add_child(circuit.setup(circuit_groups(o)))
+		circuit.leaf_hovered.connect(func(leaf: Dictionary, r: Rect2) -> void:
+			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
+
+
+## PTT2b: the operative's talent sticker wheel on the right page. Drag a sticker onto another segment to move it (`tal:OP@A@B`, up as
+## `intent`); a right-click on a sticker opens its ARCHIVE entry.
+func _wheel_page(o: BOperativeState, R: Control) -> void:
+	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
+	head.name = "WheelHeader"
+	head.position = Vector2(PAGE_PAD.x, PAGE_PAD.y)
+	var sw: ColorRect = NotebookPieces.highlight(Vector2(head.size.x + 16.0, head.size.y * 0.7), 0, -1.0)
+	sw.position = head.position + Vector2(-6.0, head.size.y * 0.2)
+	R.add_child(sw)
+	R.add_child(head)
+	var rec: Dictionary = gs.raid.op_record(o)
+	var wv := TalentWheelView.new()
+	wv.name = "Wheel"
+	wv.position = Vector2(0.0, WHEEL_TOP)
+	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
+	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
+	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.MOVE))
+	wv.move_requested.connect(func(m: String) -> void: intent.emit(m))
+	if not o.offers.is_empty():  # a level-up waits: the pick is made in the raid's plan or its aftermath
+		var n: Label = NotebookPieces.pen(BHqWhy.tr_fmt(TextDb.mark("%d talent offers wait for the next raid's aftermath."), [o.offers.size()]), 14, R.size.x - PAGE_PAD.x * 2.0)
+		n.name = "OffersWait"
+		n.position = Vector2(PAGE_PAD.x, R.size.y - n.size.y - 10.0)
+		R.add_child(n)
 
 
 ## The talent circuit's groups for `o`: one hub for the class's own talents, one for the any-class ones the operative has (and the

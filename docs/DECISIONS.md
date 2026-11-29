@@ -17922,3 +17922,34 @@ on the screens' bar. R / V, ESC, the raid playback pause (`books_open`), MotionS
 `FxNotebookOpen` cover-open effect (the dock's own flip replaces it) and the tab that stayed at the corner (the tabs now travel with the book).
 Note for art: the open book shows on the dock's `opened` moment as a cut from the plain-paper page to the real pages (the dock's `spread` takes
 a texture of the real open book, if art wants a cross-fade).
+
+## 2026-11-29 PTT2b: the talent sticker wheel on screen (round ptt2b, port-b/ptt2b)
+Brief docs/handoff/playtest/briefs/PTT2.md "PTT2b", items 1-3, on the PTT2a rules (the moves `talent:O@I@P` and `tal:O@A@B`, the seams
+`TalentWheel.synergies`). Views only; no rule or content changed.
+- **ROSTER right page (item 1).** `TalentWheelView` (scripts/ui/b/talent_wheel_view.gd) draws the art sketch's wheel for the operative's record
+  (`gs.raid.op_record`): a round pink core sticker, three rings of die-cut wedge stickers (`HqStickerKit.doctrine_wedge` with `die_col` =
+  `Palette.INK`, class talents amber, any-class acid), an empty segment as one wobbled pen outline, the BENCH tag beside the icon (the art's
+  tag rule), and a highlighter seam on every seam `TalentWheel.synergies` returns (boost, chain, core: the same function the raid reads).
+  Geometry: `TalentWheelGeom` (scripts/ui/b/talent_wheel_geom.gd), the art's wheel_geom ported view-side, counts and turns read from
+  `BTalentWheelConfigData` (the radii are the picture's, a view const). Implants are off the operative page (5A). The prototype (no wheel)
+  keeps its pen circuit, so the old goldens' pages are unchanged. Not-yet-picked offers show a pen note on the page (the pick is made in the
+  raid's plan or aftermath, where `talent:` is legal).
+- **Level-up (item 2).** `TalentPickPanel` (scripts/ui/b/talent_pick_panel.gd) opens from a PICK TALENT button where the offer's button rows
+  were (raid plan, aftermath, HQ aftermath screen; the rows stay for a game without the wheel). Tiles on the left are the 3 signatures or 3
+  sheets; the wheel on the right: a signature lies on the core at once, a sheet's 3 stickers lie in a tray and are dragged (or clicked, then the
+  segment clicked) onto the ring's segments; laid stickers can be swapped or lifted back; IN ORDER lays them in ring order; the seams of
+  the wheel as it would be (`preview_wheel()`, through `synergies`) show before CONFIRM; CONFIRM sends `talent:O@I` / `talent:O@I@PLACE`
+  (PLACE = the digits `placement_text()`); LATER / ESC closes. At HQ (ROSTER) a sticker is dragged onto another segment (swap when
+  occupied; the core is fixed) and the view sends `tal:O@A@B`; nothing moves while an offer waits, the rules decide the rest.
+- **Right-click (item 3).** Every sticker's hit area (`TalentWheelHit`, a polygon-shaped Control) carries the ARCHIVE tag
+  (`ArchiveLookup.TALENTS`, proto id); the HUD dock's existing right-click opens the entry. Offer tiles are tagged with their MAJOR / signature.
+  No tooltips on the wheel.
+- **Stand-ins (art NEEDS still open, PTT2_HANDOFF.md):** (1) talent icons: the kit's six doctrine pictograms by the talent's tag; (4) the round core
+  sticker: drawn in the view from the kit's constants (no kit change, so no patch file); (6) the rotated tag and the pen-polygon helper: local
+  copies in the view; (3) tier/segment data is the PTT2a content. New words (strings.csv): PICK TALENT, IN ORDER, LATER (CONFIRM, TALENT,
+  TALENTS, BENCH existed).
+- Tests: `tests/unit/test_ptt2b_wheel_view.gd` (hit geometry vs the rules' geometry, a seam line for every touching pair, the view draws
+  `synergies`, signature / sheet placement with preview == result, tray lift / swap, HQ drag moves, archive tags). Sheet:
+  D:/rc_tmp/port_b/ptt2/ptt2_sheet.png (tools/b_capture/ptt2b_capture.tscn).
+- Defaults for the designer to confirm: (1) the pick moved from button rows to the wheel panel in all three places; (2) a signature needs no
+  placement (it lies on the core when chosen); (3) the empty-segment highlight shows only where a sticker may go.
