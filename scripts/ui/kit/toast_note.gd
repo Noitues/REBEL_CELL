@@ -94,6 +94,7 @@ func _place() -> void:
 		# its first line only, "...has no f"): take the size again then.
 		_resize.call_deferred()
 	_put(host)
+	FxESeams.drop(host, self, &"toast_note", &"paper", get_index())  # FX3-E seam: the slip drops on tape
 
 
 func _resize() -> void:

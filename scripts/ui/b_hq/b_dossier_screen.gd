@@ -71,10 +71,17 @@ func _subtitle() -> String:
 func show_kind(k: String) -> bool:
 	if not KINDS.has(k):
 		return false
-	kind = k
-	spread = 0
-	picked = -1
-	refresh()
+	var dir: int = -1 if KINDS.find(k) > KINDS.find(kind) else 1
+	var same: bool = k == kind
+	var go: Callable = func() -> void:
+		kind = k
+		spread = 0
+		picked = -1
+		refresh()
+	if same:
+		go.call()
+	else:
+		_turned(&"archive_tab", dir, go)
 	return true
 
 
@@ -190,9 +197,26 @@ func spreads(k: String) -> int:
 
 ## Turns the book to spread `n` (clamped).
 func turn_to(n: int) -> void:
-	spread = clampi(n, 0, spreads(kind) - 1)
-	picked = -1
-	refresh()
+	var to: int = clampi(n, 0, spreads(kind) - 1)
+	var go: Callable = func() -> void:
+		spread = to
+		picked = -1
+		refresh()
+	if to == spread:
+		go.call()
+	else:
+		_turned(&"page_turn", -1 if to > spread else 1, go)
+
+
+## FX5-3 seam (notes #126-#128): runs `change` (it rebuilds the book) under page turn `ev`, LEFT (`dir` -1: on) or RIGHT
+## (+1: back): the still of the spread as it was, then the turn over the rebuilt one. Motion off: just the rebuild.
+func _turned(ev: StringName, dir: int, change: Callable) -> void:
+	var old: Texture2D = FxESeams.still(self)
+	change.call()
+	if old == null or _book == null:
+		return
+	var rs: Array[Rect2] = FxESeams.page_rects(self, _book)
+	FxESeams.turn(self, ev, dir, old, rs[0], rs[1])
 
 
 ## Lays entry `i` (of the whole kind) as the one whose rule shows.

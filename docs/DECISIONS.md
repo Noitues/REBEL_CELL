@@ -17516,3 +17516,9 @@ Built in PZ2E (layout, build); art-pass re-frames its PZ2L look pass on top (art
   merged), five files. Raid world effects are left out (the whole b_raid_view.gd set of FX_seams: world_kill_burst / world_spawn_tracer /
   place_snap, the playback-clock hit-stop) because the designer paused raid FX; the header lists them, the strings (STILL AT LARGE,
   TARGET CAPTURED, CAPTURED, x2) and the hooks build must add.
+
+### 2026-11-28 ART-FX1 shipped to build (designer "Ship to build")
+Designer 2026-11-28 approved the combat / HUD / notebook effects reel to ship (art-pass, art/fx4 298e62198; philosophy:
+docs/handoff/art_fx1/ANIMATION_PHILOSOPHY.md; notes FEEDBACK_R1.md; reel https://claude.ai/artifact/AUcYshqwcMadzWbbyJzt2E). Merged + FX_ship_seams
+applied. Raid FX stay out (paused). Build follow-up FXW1: strings (STILL AT LARGE, TARGET CAPTURED, CAPTURED, x2), HUD credits / crew / heat
+change hooks, crew_death, resolver events for seal / BULWARK / FIREWALL stops and countdowns (rules), notebook page turns (FxESeams).
