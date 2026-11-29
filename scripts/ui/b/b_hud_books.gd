@@ -1,8 +1,10 @@
 class_name BHudBooks
 extends Control
-## PHB1 (designer 2026-11-28): the HUD notebook dock. Two closed books, ROSTER and ARCHIVE, parked at the screen's bottom-right corner on
-## every Campaign B screen (only their top strip shows: the marble band and the title box). A click or R (ROSTER) / V (ARCHIVE) opens
-## one through the notebook stage (slide up, park, open: NotebookStage + the cover-open effect); ESC or the same key closes it. The
+## PHB1 (designer 2026-11-28): the HUD notebook dock. PHB4 (designer 2026-11-29): the dock is two index tabs (NbIndexTab, art/dock1: R =
+## ROSTER, V = ARCHIVE) sticking out of the screen's right edge on every Campaign B screen, or the left edge where the right has no free
+## band (`dock_avoid`, `NbTabSlide.stack_top`). A click on a tab or R / V opens its book through the notebook stage: the book slides in
+## from the edge tab first (the tab rides the book's edge), then opens (NotebookStage + the cover-open effect); ESC or the same key / tab
+## closes it. The
 ## ARCHIVE's sections are in BDossierScreen (embedded). A right-click on anything tagged `ArchiveLookup` (a sticker, implant, weapon,
 ## trait, operative, enemy wedge, raid unit) opens the ARCHIVE on its entry page. While a book is open the raid playback waits
 ## (`books_open` on the view). A view: it changes no state; the ROSTER's crew moves go up as `intent`.
@@ -12,10 +14,12 @@ extends Control
 
 signal intent(move: String)
 
-const BOOK := Vector2(120.0, 160.0)
-const EDGE := 14.0
-const GAP := 10.0
 const WORD_SCALE := 1.0
+## Frames between two scans of the screen for the HUD panels the tabs keep clear of.
+const SCAN_EVERY := 20
+## A panel counts as an obstacle when it is smaller than these shares of the screen (a full-screen layer does not) and at least MIN_PANEL px.
+const PANEL_MAX_K := Vector2(0.6, 0.9)
+const MIN_PANEL := 24.0
 const SCRIM_A := 0.6
 const ROSTER := &"roster"
 const ARCHIVE := &"archive"
@@ -26,8 +30,13 @@ var view_of: Callable = Callable()
 var blocked_of: Callable = Callable()
 ## The open book (ROSTER / ARCHIVE; &"" none) and its parts.
 var open_id: StringName = &""
-var roster_nb: ClosedNotebook = null
-var archive_nb: ClosedNotebook = null
+var tabs: Array[NbIndexTab] = []
+## The dock's current layout: the edge it sits on (true = left), the avoid rects it was laid out against (screen px) and the strip the
+## host should keep free when neither edge has a free band (`NbTabSlide.reserve_px`; 0 when it fits).
+var edge_left: bool = false
+var avoid: Array[Rect2] = []
+var reserve: float = 0.0
+var _scan_in: int = 0
 var stage: NotebookStage = null
 var content: Control = null
 var dossier: BDossierScreen = null
@@ -39,38 +48,126 @@ func _init() -> void:
 	name = "HudBooks"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	roster_nb = _strip("RosterDock", tr("ROSTER"), NotebookCoverArt.STYLE_ROSTER, open_roster)
-	archive_nb = _strip("ArchiveDock", tr("ARCHIVE"), NotebookCoverArt.STYLE_ARCHIVE, open_archive)
+	for i in NbTabSlide.TABS.size():
+		var tab := NbIndexTab.new(i)
+		tab.pressed.connect(_tab_pressed.bind(i))
+		add_child(tab)
+		tabs.append(tab)
+	set_process(true)
 
 
-func _strip(nm: String, word: String, style: int, on_press: Callable) -> ClosedNotebook:
-	var nb := ClosedNotebook.new(word, style)
-	nb.name = nm
-	nb.fit(BOOK, WORD_SCALE)
-	nb.rotation_degrees = 0.0
-	nb.pivot_offset = Vector2.ZERO
-	nb.pressed.connect(on_press)
-	add_child(nb)
-	return nb
+func _tab_pressed(slot: int) -> void:
+	var which: StringName = NbTabSlide.TABS[slot]["id"]
+	if open_id == which:
+		close_book()
+	elif open_id == &"":
+		_open(which)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		_place()
+		_scan()
+		_layout()
 
 
-## The rest rect of a strip: parked at the bottom, only its top peeks over the edge. `slot` 0 = ARCHIVE (the corner), 1 = ROSTER.
-func home_of(slot: int) -> Rect2:
-	var peek: float = NotebookCover.parked_visible_h(BOOK.y)
-	var x: float = size.x - EDGE - BOOK.x - float(slot) * (BOOK.x + GAP)
-	return Rect2(Vector2(roundf(x), size.y - peek), BOOK)
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	_scan_in -= 1
+	if _scan_in <= 0 and open_id == &"":
+		_scan()
+	_layout()
 
 
-func _place() -> void:
-	if open_id != ROSTER:
-		roster_nb.position = home_of(1).position
-	if open_id != ARCHIVE:
-		archive_nb.position = home_of(0).position
+## Call Down: the HUD panels' rects in this control's px the tabs keep clear of: the view's own `dock_avoid()` when it has one, else every
+## visible, mouse-taking control of the screen (and its overlays) that is panel-sized and touches either edge strip.
+func dock_avoid() -> Array[Rect2]:
+	var v: Object = view_of.call() if view_of.is_valid() else null
+	if v != null and v.has_method("dock_avoid"):
+		var r: Array[Rect2] = []
+		r.assign(v.call("dock_avoid"))
+		return r
+	var out: Array[Rect2] = []
+	var root: Node = get_parent() if get_parent() != null else self
+	var inv: Transform2D = get_global_transform().affine_inverse()
+	var strip: float = NbTabSlide.TAB_SIZE.x
+	for n in root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c == self or c.get_parent() == self or not c.is_visible_in_tree() or c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+			continue
+		var gr: Rect2 = inv * c.get_global_rect()
+		if gr.size.x < MIN_PANEL or gr.size.y < MIN_PANEL or gr.size.x >= size.x * PANEL_MAX_K.x or gr.size.y >= size.y * PANEL_MAX_K.y:
+			continue
+		if gr.end.x > size.x - strip or gr.position.x < strip:
+			out.append(gr)
+	return out
+
+
+func _scan() -> void:
+	_scan_in = SCAN_EVERY
+	if size.x < 1.0:
+		return
+	avoid = dock_avoid()
+	if NbTabSlide.fits(size, avoid):
+		edge_left = false
+		reserve = 0.0
+	elif NbTabSlide.fits(size, _mirror_all(avoid)):
+		edge_left = true
+		reserve = 0.0
+	else:
+		edge_left = false
+		reserve = NbTabSlide.reserve_px()
+
+
+## `r` flipped across the vertical centre line of the screen (the left edge laid out as the right edge).
+func _mirror(r: Rect2) -> Rect2:
+	return Rect2(Vector2(size.x - r.end.x, r.position.y), r.size)
+
+
+func _mirror_all(rs: Array[Rect2]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for r in rs:
+		out.append(_mirror(r))
+	return out
+
+
+## The left edge (in the right-edge frame) of the open book's closed cover or pages: where the open slot's tab rides.
+func _book_edge_x() -> float:
+	var x: float = size.x
+	if stage != null and is_instance_valid(stage) and stage.cover != null and stage.cover.visible:
+		var cr := Rect2(stage.cover.position, stage.cover.size)
+		x = minf(x, (_mirror(cr) if edge_left else cr).position.x)
+	if content != null and is_instance_valid(content) and stage != null and is_instance_valid(stage) and stage.state != NotebookStage.State.PARKED:
+		var br: Rect2 = _book_rect()
+		x = minf(x, (_mirror(br) if edge_left else br).position.x)
+	return x
+
+
+## Places the tabs: parked (hover pulls one out), or riding the open book's edge. A left-edge dock is the right-edge layout mirrored.
+func _layout() -> void:
+	if tabs.is_empty() or size.x < 1.0:
+		return
+	var av: Array[Rect2] = _mirror_all(avoid) if edge_left else avoid
+	var ride: float = _book_edge_x()
+	for i in tabs.size():
+		var tab: NbIndexTab = tabs[i]
+		var which: StringName = NbTabSlide.TABS[i]["id"]
+		var r: Rect2
+		if open_id == which:
+			r = NbTabSlide.tab_riding(i, size, ride, av)
+		else:
+			r = NbTabSlide.tab_rect(i, size, 0.0, tab.hot and open_id == &"", av)
+		if edge_left:
+			tab.scale = Vector2(-1.0, 1.0)  # NEEDS (art): NbIndexTab.mirrored, so the letters do not flip
+			tab.position = Vector2(size.x - r.position.x, r.position.y)
+		else:
+			tab.scale = Vector2.ONE
+			tab.position = r.position
+
+
+func _raise_tabs() -> void:
+	for t in tabs:
+		move_child(t, get_child_count() - 1)
 
 
 ## Call Down: the session the books read (null on the title screen: the dock hides).
@@ -79,7 +176,8 @@ func set_session(p_gs: BCampaignSession) -> void:
 		close_now()
 	gs = p_gs
 	visible = gs != null
-	_place()
+	_scan()
+	_layout()
 
 
 func is_open() -> bool:
@@ -114,7 +212,6 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 		return false
 	open_id = which
 	gs.archive.sweep(gs)
-	var nb: ClosedNotebook = roster_nb if which == ROSTER else archive_nb
 	_scrim = ColorRect.new()
 	_scrim.name = "BookScrim"
 	_scrim.color = Color(Palette.INK, SCRIM_A)
@@ -143,18 +240,19 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 		dossier.setup(gs)
 		if entry.size() == 2:
 			dossier.open_entry(entry[0], entry[1])
-	var cover := ClosedNotebook.new(nb.title, nb.style)
-	cover.fit(nb.size, nb.word_scale)
+	var cover := ClosedNotebook.new(tr("ROSTER") if which == ROSTER else tr("ARCHIVE"), NotebookCoverArt.STYLE_ROSTER if which == ROSTER else NotebookCoverArt.STYLE_ARCHIVE)
+	var csz: Vector2 = NbTabSlide.book_size(size)
+	cover.fit(csz, WORD_SCALE)
 	cover.rotation_degrees = 0.0
 	cover.pivot_offset = Vector2.ZERO
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover.focus_mode = Control.FOCUS_NONE
 	stage = NotebookStage.new()
-	stage.attach(cover, content, NotebookStage.style_of(ROSTER if which == ROSTER else ARCHIVE), Rect2(nb.position, nb.size), Rect2())
+	stage.attach(cover, content, NotebookStage.style_of(ROSTER if which == ROSTER else ARCHIVE), Rect2(Vector2(-csz.x if edge_left else size.x, (size.y - csz.y) * 0.5), csz), Rect2())
 	stage.opened.connect(_set_books_open.bind(true))
 	stage.closed.connect(_finish_close)
 	add_child(stage)
-	nb.visible = false
+	_raise_tabs()
 	_set_books_open(true)
 	(func() -> void:
 		if stage == null or not is_instance_valid(stage) or content == null:
@@ -208,8 +306,6 @@ func close_now() -> void:
 
 
 func _finish_close() -> void:
-	var nb: ClosedNotebook = roster_nb if open_id == ROSTER else archive_nb
-	nb.visible = true
 	for n in [stage, content, _scrim]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
@@ -221,7 +317,7 @@ func _finish_close() -> void:
 	_scrim = null
 	open_id = &""
 	_set_books_open(false)
-	_place()
+	_layout()
 
 
 func _set_books_open(on: bool) -> void:

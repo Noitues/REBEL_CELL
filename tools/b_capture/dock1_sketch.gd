@@ -106,14 +106,12 @@ func _open_shot(nm: String, roster: bool) -> void:
 		if b.stage != null and b.stage.state == NotebookStage.State.OPEN:
 			break
 		await get_tree().process_frame
-	(b.archive_nb if roster else b.roster_nb).visible = false  # the other parked strip is the old dock: not part of the sketch
 	await _frames(CITY_SETTLE)
 	var rc: Rect2 = b.call("_book_rect")
 	open_rects[nm] = [rc.position.x, rc.position.y, rc.size.x, rc.size.y]
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + "_open.png"))
 	print("dock1: open ", nm, " ", rc)
 	b.close_now()
-	(b.archive_nb if roster else b.roster_nb).visible = true
 	b.visible = false
 	await _frames(SETTLE)
 
