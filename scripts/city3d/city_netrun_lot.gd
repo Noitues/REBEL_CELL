@@ -14,7 +14,8 @@ extends Node3D
 const GLIDE_MOTION := &"map_camera_ease"
 ## The kit's own render layer (one of the 20; the city's world is 1, ground 2, life 3).
 const KIT_LAYER_BIT := 6
-const LAYERS: Array[String] = ["street", "under", "rooms"]
+## PZ2C: the rooms first (the subject takes its shader instance slots before the facades' window panes).
+const LAYERS: Array[String] = ["rooms", "under", "street"]
 
 var cfg: CityConfig = null
 var city: CityView3D = null
@@ -36,7 +37,24 @@ var _hidden: Array[int] = []
 var _cap_y: float = 0.0
 var _env0: Dictionary = {}
 var _sun_mask0: int = -1
+## PZ2C: the city's post quad's own visibility before the lot (1 / 0; -1: not taken).
+var _post_vis0: int = -1
+## PZ2C: the city's street dress nodes hidden under the lot -> their own visibility.
+var _dress: Dictionary = {}
+## PZ2C: every this many frames the street pieces under the lot are rescanned (chunk rebuilds).
+const RESCAN_FRAMES := 20
+## PZ2C: when the rooms fill the frame's height, this share of the spare height stays over the top room.
+const FRAME_TOP_SHARE := 0.25
 var parts: int = 0
+## PZ2C: the lot's input (NetrunLotSlice.from_run), the rooms of every column, the built columns and mode, the kit's node.
+var data: Dictionary = {}
+var rooms_all: Array = []
+var built_cols: Vector2i = Vector2i(-9, -9)
+var built_mode: String = ""
+var _content: Node3D = null
+## PZ2C: keeps the build timings in `build_log` (the capture and perf tools set it and print the lines).
+static var trace: bool = false
+var build_log: Array[String] = []
 
 
 ## The 3D look's def for the game's frame (content/netrun/netrun_3d_kit.tres duplicated, dims.game over the spike's module
@@ -67,28 +85,17 @@ static func band_weight(c: CityConfig, d: float) -> float:
 ## Builds the lot of `lot` (NetrunLotSlice.from_run's result, built with `p_def`) on city `p_city`: the stage window of
 ## the run's columns (PZ2B, `columns`: the run lot of each layer, BCityMap.street_run "columns"; empty: the run's first
 ## zr_pz2_lots lots, PZ2A), its frontage prisms hidden under the lot's cap. Call once, then add to the city.
-func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: Array = []) -> void:
+func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: Array = [], mode: String = "") -> void:
 	city = p_city
 	cfg = p_city.cfg if p_city != null else CityView3D.CONFIG
 	frame = lot["frame"]
 	def3d = p_def
+	data = lot
 	name = "NetrunLot"
 	spans = column_spans(frame, columns)
-	win = hull(spans, 0, spans.size() - 1) if not spans.is_empty() else frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
-	var sl: Dictionary = NetrunLotSlice.window(lot["slice"], win.x, win.y)
-	def3d.slice = sl
+	var all_x: Vector2 = hull(spans, 0, spans.size() - 1) if not spans.is_empty() else frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
+	rooms_all = (NetrunLotSlice.window(lot["slice"], all_x.x, all_x.y).get("rooms", []) as Array)
 	transform = frame.xform()
-	centre = frame.to_world(Vector3((win.x + win.y) * 0.5, 0.0, 0.0))
-	for ly: String in LAYERS:
-		var dio := NetrunDiorama.new()
-		dio.name = "Lot_" + ly
-		dio.build(def3d, ly)  # built out of the tree: its environment, camera and key never enter the city's world
-		for c: Node in dio.get_children():
-			if c is WorldEnvironment or c is Camera3D or c is DirectionalLight3D or (c is MeshInstance3D and c.name == "Ink3D"):
-				dio.remove_child(c)
-				c.free()
-		add_child(dio)
-	_layer_all(self)
 	# the kit's own key (the diorama's street key, its angle in stage terms), lighting only the kit
 	var key := DirectionalLight3D.new()
 	key.name = "LotKey"
@@ -105,11 +112,91 @@ func build(p_city: CityView3D, lot: Dictionary, p_def: NetrunKit3dDef, columns: 
 	var sm: float = float(def3d.dims.get("storey_m", 3.2))
 	var cap_m: float = float(lot.get("cap_m", gf + sm * float(maxi(cfg.zr_pz2_storeys, 2) - 1)))
 	_cap_y = frame.origin.y + (cap_m + float(def3d.dims.get("parapet_m", 1.0))) / frame.mpb
-	for n: int in lot["hide"]:
+	if spans.is_empty():
+		set_window(Vector2i(-1, -1), "full")
+	else:
+		set_window(Vector2i(0, spans.size() - 1) if mode == "over" else focus_cols(cfg, spans.size(), -1), mode if mode != "" else "focus")
+
+
+## PZ2C (perf: the kit built in full over the focus window only): (re)builds the kit over columns `cols` (x..y; (-1, -1): the
+## PZ2A window, the run's first zr_pz2_lots lots). `mode` "over": the overview's cheap version over those columns (no under
+## layer, the slice's zr_pz2_over_drop keys dropped); "focus" / "full": every layer in full. The frontage prisms under the
+## window hidden (given back as the window moves). No-op when the window and mode are already built.
+func set_window(cols: Vector2i, mode: String) -> void:
+	if cols == built_cols and mode == built_mode and _content != null:
+		return
+	var t0: int = Time.get_ticks_usec()
+	built_cols = cols
+	built_mode = mode
+	if cols.x < 0 or spans.is_empty():
+		win = frame.lots_x(0, maxi(cfg.zr_pz2_lots, 1) - 1)
+	else:
+		win = hull(spans, cols.x, cols.y)
+	if _content != null:
+		remove_child(_content)
+		_content.free()  # at once: its parts' shader instance slots are given back before the new window takes its own
+	_content = Node3D.new()
+	_content.name = "Kit"
+	var sl: Dictionary = NetrunLotSlice.window(data["slice"], win.x, win.y)
+	# PZ2C (perf): a wide real building is cut to the window grown by zr_pz2_clip_pad_m (its prisms past it stay the city's)
+	var pad: float = cfg.zr_pz2_clip_pad_m
+	for b: Dictionary in sl.get("buildings", []):
+		b["x0"] = maxf(float(b["x0"]), win.x - pad)
+		b["x1"] = minf(float(b["x1"]), win.y + pad)
+	# the street and the section under it run on across the frame (the near plane opens the ground there: no void beside it)
+	sl["x0"] = minf(float(sl.get("x0", win.x)), win.x) - cfg.zr_pz2_section_pad_m
+	sl["x1"] = maxf(float(sl.get("x1", win.y)), win.y) + cfg.zr_pz2_section_pad_m
+	var rain0: int = def3d.rain_n
+	var plain0: Variant = def3d.dims.get("facade_plain", false)
+	var layers: Array[String] = LAYERS
+	if mode == "over":
+		for k: String in cfg.zr_pz2_over_drop:
+			sl.erase(k)
+		def3d.rain_n = 0
+		def3d.dims["facade_plain"] = true
+	def3d.slice = sl
+	centre = frame.to_world(Vector3((win.x + win.y) * 0.5, 0.0, 0.0))
+	var n0: int = parts
+	parts = 0
+	for ly: String in layers:
+		var t1: int = Time.get_ticks_usec()
+		var dio := NetrunDiorama.new()
+		dio.name = "Lot_" + ly
+		dio.build(def3d, ly)  # built out of the tree: its environment, camera and key never enter the city's world
+		for c: Node in dio.get_children():
+			if c is WorldEnvironment or c is Camera3D or c is DirectionalLight3D or (c is MeshInstance3D and c.name == "Ink3D"):
+				dio.remove_child(c)
+				c.free()
+		_content.add_child(dio)
+		var p0: int = parts
+		_layer_all(dio)
+		if trace:
+			build_log.append("layer %s %s cols %s: %d parts, %d ms" % [mode, ly, str(cols), parts - p0, (Time.get_ticks_usec() - t1) / 1000])
+	def3d.rain_n = rain0
+	def3d.dims["facade_plain"] = plain0
+	add_child(_content)
+	# the frontage prisms the window replaces
+	var was: Array[int] = _hidden.duplicate()
+	_hidden.clear()
+	for n: int in data["hide"]:
 		var c2: Vector2 = city.model.prisms[n]["centre"] if city != null and city.model != null else Vector2.ZERO
 		var xs: float = frame.to_stage(Vector3(c2.x, 0.0, c2.y)).x
 		if xs >= win.x - cfg.lot_bu * frame.mpb * 0.5 and xs <= win.y + cfg.lot_bu * frame.mpb * 0.5:
 			_hidden.append(n)
+	if is_inside_tree() and city != null:
+		for n: int in was:
+			if not _hidden.has(n):
+				city.set_prism_hide(n, false)
+		for n: int in _hidden:
+			if not was.has(n):
+				city.set_prism_hide(n, true)
+	if trace:
+		build_log.append("window %s cols %s: %d parts (was %d), %d ms" % [mode, str(cols), parts, n0, (Time.get_ticks_usec() - t0) / 1000])
+
+
+## PZ2C: the rooms of every column (stage m; the slice's rooms over the whole run window), for the framings.
+func rooms() -> Array:
+	return rooms_all
 
 
 ## Every geometry under `n` on the kit's layer only, every light lighting only it, light ranges in the world's BU.
@@ -152,6 +239,11 @@ func _exit_tree() -> void:
 	for n: int in _hidden:
 		city.set_prism_hide(n, false)
 	city.set_lot_band(0.0, 0.0)
+	var post: Node3D = _post_node()
+	if post != null and _post_vis0 >= 0:
+		post.visible = _post_vis0 == 1
+	_post_vis0 = -1
+	_dress_visible(true)
 	var sun: DirectionalLight3D = city.sun()
 	if sun != null and _sun_mask0 >= 0:
 		sun.light_cull_mask = _sun_mask0
@@ -173,6 +265,8 @@ func _process(_dt: float) -> void:
 	var w: float = hold if hold >= 0.0 else band_weight(cfg, city.iso.eye().distance_to(centre))
 	if absf(w - weight) > 0.0005:
 		_apply(w)
+	elif weight >= 0.5 and Engine.get_process_frames() % RESCAN_FRAMES == 0:
+		_dress_visible(false)  # chunks the city rebuilt (a LOD step) come back with their ground over the street
 
 
 ## Sets the band weight `w`: the kit shows from the first step, the replaced prisms dissolve out (Bayer) below the cap, the
@@ -182,7 +276,66 @@ func _apply(w: float) -> void:
 	visible = w > 0.001
 	if city != null:
 		city.set_lot_band(w, _cap_y)
+		_dress_visible(w < 0.5)
+		# PZ2C (the diorama's grade, designer: "look and feel like the diorama today"): the city's screen post (its night grade,
+		# haze, fog and rain wash the kit saturated blue; the plate has none of it) leaves past the band's half, as the tone mapper
+		var post: Node3D = _post_node()
+		if post != null:
+			if _post_vis0 < 0:
+				_post_vis0 = 1 if post.visible else 0
+			post.visible = _post_vis0 == 1 and w < 0.5
 	look(w)
+
+
+## PZ2C: the city pieces between the lot camera and the run that the near plane does not take, hidden under the lot (`on`
+## false) or given back (`on` true, their own visibility): the street dress (CityZoomDress: its storefront band and fascia
+## signs on the replaced facades stood in front of the kit), the wet road (CityZoomRoad: deck and reflection), and every
+## chunk's ground and lane mesh over the street in front of the window (a sloped street's terrain and a highway ramp stood
+## across the focus framing as a slab; the kit draws its own street and section). Chunks rebuilt meanwhile are rescanned.
+func _dress_visible(on: bool) -> void:
+	if city == null or not is_instance_valid(city):
+		return
+	if on:
+		for n: Variant in _dress.keys():
+			if is_instance_valid(n):
+				(n as Node3D).visible = bool(_dress[n])
+		_dress.clear()
+		return
+	if _dress.is_empty():
+		var st: Array[Node] = [city]
+		while not st.is_empty():
+			var n: Node = st.pop_back()
+			if n is CityZoomDress or n is CityZoomRoad:
+				_dress[n] = (n as Node3D).visible
+			st.append_array(n.get_children())
+	var box: AABB = _street_box()
+	for g: Node3D in city.id_ground_nodes():
+		if _dress.has(g) or not (g is MeshInstance3D):
+			continue
+		var mi := g as MeshInstance3D
+		if mi.mesh != null and (mi.global_transform * mi.get_aabb()).intersects(box):
+			_dress[g] = mi.visible
+	for n: Variant in _dress.keys():
+		if is_instance_valid(n):
+			(n as Node3D).visible = false
+		else:
+			_dress.erase(n)
+
+
+## PZ2C: the street in front of the window (world BU): the window grown by zr_pz2_fg_pad_m along the street, from the facade
+## out to the near plane's clearance (zr_pz2_near_m), any height.
+func _street_box() -> AABB:
+	var box := AABB(frame.to_world(Vector3(win.x - cfg.zr_pz2_fg_pad_m, -1000.0, 0.0)), Vector3.ZERO)
+	for p: Vector3 in [Vector3(win.y + cfg.zr_pz2_fg_pad_m, 1000.0, 0.0), Vector3(win.x - cfg.zr_pz2_fg_pad_m, 0.0, cfg.zr_pz2_near_m),
+			Vector3(win.y + cfg.zr_pz2_fg_pad_m, 0.0, cfg.zr_pz2_near_m)]:
+		box = box.expand(frame.to_world(p))
+	return box
+
+
+func _post_node() -> Node3D:
+	if city == null or not is_instance_valid(city) or city.camera == null:
+		return null
+	return city.camera.get_node_or_null("Post") as Node3D
 
 
 ## The band-eased environment profile: the city's look at 0, the diorama's street layer's at 1 (exposure, glow, SSAO,
@@ -221,10 +374,9 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 			continue
 		lo.x = minf(lo.x, float(r["x0"]))
 		hi.x = maxf(hi.x, float(r["x1"]))
-		# above grade only until S5 cuts the city's ground open in front of the under section (it lids it today)
-		if bool(r.get("up", true)):
-			lo.y = minf(lo.y, float(r["y0"]))
-			hi.y = maxf(hi.y, float(r["y1"]))
+		# PZ2C: every room up and down (the near plane, zr_pz2_near_m, cuts the ground away in front of the under section)
+		lo.y = minf(lo.y, float(r["y0"]))
+		hi.y = maxf(hi.y, float(r["y1"]))
 	if lo.x == INF:
 		lo.x = x_win.x
 		hi.x = x_win.y
@@ -241,8 +393,21 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 	cam.shift_y = 0.0
 	cam.near_bu = c.zr_near
 	cam.ortho = w_m / f.mpb
-	cam.target = f.to_world(Vector3((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, c.zr_pz2_aim_m))
+	# PZ2C: the frame stands on the deepest room (its floor zr_pz2_floor_pad_m over the frame's foot: the section under it,
+	# the street, the rooms, then the city's towers above, as the plate stacks them), the top room always in frame
+	var h_m: float = w_m / maxf(aspect, 0.01)
+	var cy: float = maxf(lo.y - c.zr_pz2_floor_pad_m + h_m * 0.5, hi.y - h_m * 0.5 + (h_m - (hi.y - lo.y)) * FRAME_TOP_SHARE)
+	cam.target = f.to_world(Vector3((lo.x + hi.x) * 0.5, cy, c.zr_pz2_aim_m))
+	cam.near_bu = near_of(c, f, cam)
 	return cam
+
+
+## PZ2C (STANDING_RULES: hide every obstacle between camera and subject): the near plane (BU) of lot camera `cam`, aimed
+## zr_pz2_aim_m out from the facade: zr_pz2_near_m out from the facade at the aim's height (everything nearer the eye is cut:
+## the near-side towers, roads, hills and the ground in front of the section's face). At least the city's zr_near. Pure.
+static func near_of(c: CityConfig, f: NetrunLotFrame, cam: CityIsoCamera) -> float:
+	var d: float = cam.eye_distance() - (c.zr_pz2_near_m - c.zr_pz2_aim_m) * cos(deg_to_rad(cam.pitch_deg)) / f.mpb
+	return maxf(d, c.zr_near)
 
 
 # ---------------------------------------------------------------- PZ2B: the overview and focus framings
@@ -303,6 +468,9 @@ static func blend(a: CityIsoCamera, b: CityIsoCamera, k: float) -> CityIsoCamera
 	out.fov_deg = lerpf(a.fov_deg, b.fov_deg, t)
 	out.pitch_deg = lerpf(a.pitch_deg, b.pitch_deg, t)
 	out.yaw_deg = a.yaw_deg + wrapf(b.yaw_deg - a.yaw_deg, -180.0, 180.0) * t
+	if a.near_bu > 0.0 and b.near_bu > 0.0:  # PZ2C: the cut stays at the facade's distance all through the glide
+		var clear: float = lerpf(a.eye_distance() - a.near_bu, b.eye_distance() - b.near_bu, t)
+		out.near_bu = maxf(out.eye_distance() - clear, 1.0)
 	return out
 
 
@@ -348,6 +516,13 @@ static func foreground(c: CityConfig, f: NetrunLotFrame, prisms: Array, x_win: V
 		if ce == Vector2.INF:
 			continue
 		var p: Vector3 = f.to_stage(Vector3(ce.x, f.origin.y, ce.y))
-		if p.z > c.zr_pz2_fg_m and p.x >= x_win.x - c.zr_pz2_fg_pad_m and p.x <= x_win.y + c.zr_pz2_fg_pad_m:
+		if p.x < x_win.x - c.zr_pz2_fg_pad_m or p.x > x_win.y + c.zr_pz2_fg_pad_m:
+			continue
+		# PZ2C: any corner of its footprint that far in front (a tower set back from the facade line with a wing toward the
+		# street stood across the focus framing, a slab over the kit)
+		var zmax: float = p.z
+		for q: Vector2 in (prisms[n] as Dictionary).get("poly", PackedVector2Array()):
+			zmax = maxf(zmax, f.to_stage(Vector3(q.x, f.origin.y, q.y)).z)
+		if zmax > c.zr_pz2_fg_m:
 			out[n] = true
 	return out

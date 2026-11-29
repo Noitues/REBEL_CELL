@@ -2686,6 +2686,22 @@ func tier_for(city_quality: int) -> int:
 @export var zr_pz2_fg_pad_m: float = 60.0
 ## PZ2B: the least gap (m) between two rooms stacked in one column (NetrunLotSlice.stack_columns).
 @export var zr_pz2_room_gap_m: float = 0.8
+## PZ2C (STANDING_RULES: hide every obstacle between camera and subject; the plate's cut): the lot's cameras put their near
+## plane this far (m) out from the facade at the aim's height, past the kit's cut face (dims.cut_z): the near-side towers,
+## the elevated roads, the hills and the ground in front of the section are cut away, the section's face shows.
+@export var zr_pz2_near_m: float = 12.0
+## PZ2C (perf): the kit's buildings are cut to the built window grown by this much (m) each side (a real building can run
+## several lots past the columns; the replaced prisms within half a lot of the window are covered).
+@export var zr_pz2_clip_pad_m: float = 60.0
+## PZ2C: the kit's street and the section under it run this far (m) past the built window each side (the lot cameras' near
+## plane opens the city's ground in front: the section's face fills the frame's foot, no void beside it).
+@export var zr_pz2_section_pad_m: float = 200.0
+## PZ2C: the lot cameras keep the deepest room's floor this far (m) over the frame's foot (the section's strata under it).
+@export var zr_pz2_floor_pad_m: float = 4.0
+## PZ2C (perf): the kit is built in full only over the focus window (zr_pz2_focus_cols columns); the overview's version over
+## every column drops these slice keys (dressing, signs, vehicles, turmoil, rain) and the under layer.
+@export var zr_pz2_over_drop: PackedStringArray = PackedStringArray(["shops", "blades", "vehicles", "drones", "steam", "turmoil",
+	"neon_spill", "under_dress", "sewer", "sewers", "gallery", "galleries"])
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

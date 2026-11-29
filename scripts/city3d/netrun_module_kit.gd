@@ -267,7 +267,10 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 	var bay: float = d("bay_corp_m") if corp else d("bay_m")
 	var nb: int = maxi(1, int(floor((x1 - x0 - 0.6) / bay)))
 	var bw: float = (x1 - x0) / float(nb)
-	for s in range(1, n):
+	# PZ2C (perf: the netrun lot's overview, CityNetrunLot "over"): dims.facade_plain builds the wall without its window holes
+	# and panes (a few boxes a building instead of thousands of parts at a frame where a window is a pixel or two)
+	var plain: bool = bool(def.dims.get("facade_plain", false))
+	for s in range(1, 1 if plain else n):
 		var fy: float = gf + sm * float(s - 1)
 		if corp:
 			var r := Rect2(x0 + 0.35, fy + d("ribbon_sill_m"), x1 - x0 - 0.7, d("ribbon_h_m"))

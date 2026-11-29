@@ -66,7 +66,16 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 		faces.append_array(groups[pb]["face"])
 	faces.sort()
 	var facade_bu: float = float(faces[faces.size() / 2]) if not faces.is_empty() else NAN
-	var frame: NetrunLotFrame = NetrunLotFrame.of_run(cfg, run, facade_bu, float(grades[0]) if grades.size() > 0 else NAN, cfg.zr_pz2_pad_lots)
+	# PZ2C: the kit stands on the columns' own grade (the mean of their curb grades; the run's first lot on a PZ2A run). On a
+	# sloped street the run's first lot lies far off the final stretch (seed 11: the kit sat under the hill's ground).
+	var g_kit: float = float(grades[0]) if grades.size() > 0 else NAN
+	var cols: Array = run.get("columns", [])
+	if not cols.is_empty() and grades.size() > 0:
+		var sum: float = 0.0
+		for ci: Variant in cols:
+			sum += float(grades[clampi(int(ci), 0, grades.size() - 1)])
+		g_kit = sum / float(cols.size())
+	var frame: NetrunLotFrame = NetrunLotFrame.of_run(cfg, run, facade_bu, g_kit, cfg.zr_pz2_pad_lots)
 	var hide: Array[int] = []
 	var blds: Array = []
 	for pb: String in order:

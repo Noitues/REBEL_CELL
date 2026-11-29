@@ -21,6 +21,9 @@ var out_dir: String = "user://pz2b_capture"
 var campaign_seed: int = 7
 var pz2: bool = false
 var game: BGame = null
+## PZ2C: `--diag=1` also shoots the focus framing with the city's post, fog and adjustment switched off one at a time (the
+## grade's sources), and prints the environment.
+var diag: bool = false
 
 
 func _ready() -> void:
@@ -31,6 +34,9 @@ func _ready() -> void:
 			campaign_seed = int(a.substr(7))
 		elif a.begins_with("--pz2="):
 			pz2 = a.substr(6) == "1"
+		elif a.begins_with("--diag="):
+			diag = a.substr(7) == "1"
+	CityNetrunLot.trace = true
 	if pz2:
 		var c: CityConfig = CityView3D.CONFIG
 		c.zr_pz2_on = true  # this run only (the tool's process); the shipped flag stays off
@@ -117,6 +123,7 @@ func _run() -> void:
 	print("PZ2BCAP street settled after %d ms, site %s" % [Time.get_ticks_msec() - t_jack, pick["site"]])
 	if not pz2:
 		await _shot("plate")
+		_room_box(sv)
 		print("PZ2BCAP done")
 		get_tree().quit()
 		return
@@ -125,15 +132,103 @@ func _run() -> void:
 		get_tree().quit()
 		return
 	var lot: CityNetrunLot = sv.lot
-	var rooms: Array = (lot.def3d.slice as Dictionary).get("rooms", [])
+	var rooms: Array = lot.rooms()
 	var vs := Vector2(sv._city.size)
+	var n: int = lot.spans.size()
 	print("PZ2BCAP columns %s parts %d hidden %d rects %d" % [str(sv.run["columns"]), lot.parts, (lot.get("_hidden") as Array).size(), sv._rects.size()])
+	lot.set_window(Vector2i(0, n - 1), "over")
 	_frame_on(sv, CityNetrunLot.overview_cam(lot.cfg, lot.frame, rooms, lot.spans, vs))
 	await _shot("over")
+	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, -1), "focus")
 	_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, -1, vs))
 	await _shot("focus12")
+	_room_box(sv)
+	if diag:
+		await _diag(sv)
+	lot.set_window(CityNetrunLot.focus_cols(lot.cfg, n, 2), "focus")
 	_frame_on(sv, CityNetrunLot.focus_cam(lot.cfg, lot.frame, rooms, lot.spans, 2, vs))
 	await _shot("focus34")
 	print("PZ2BCAP done")
+	for ln: String in lot.build_log:
+		print("PZ2T ", ln)
 	await _frames(5)
 	get_tree().quit()
+
+
+## PZ2C: prints the window box (px) of the street's first room that has a rect (layer 0 first; the sheet crops it from the
+## plate and from the focus framing: the same node).
+func _room_box(sv: StreetView) -> void:
+	var s: StreetState = game.gs.c.street
+	var ids: Array = []
+	if s != null:
+		for layer: Array in s.layers:
+			for nd in layer:
+				ids.append((nd as StreetNodeState).id)
+	else:
+		ids = sv._rects.keys()
+		ids.sort()
+	var off: Vector2 = sv.get_global_rect().position
+	var k: float = sv.get_global_rect().size.x / 1920.0
+	for id: Variant in ids:
+		if sv._rects.has(id):
+			var r: Rect2 = sv._rects[id]
+			print("PZ2BCAP roombox s%d id %d %d %d %d %d" % [campaign_seed, int(id), int(off.x + r.position.x), int(off.y + r.position.y), int(r.size.x), int(r.size.y)])
+			return
+	print("PZ2BCAP roombox none (rects %d)" % sv._rects.size())
+
+
+func _diag(sv: StreetView) -> void:
+	var env: Environment = sv._city.environment()
+	var keys: Array = ["tonemap_mode", "tonemap_exposure", "fog_enabled", "fog_density", "fog_light_color", "volumetric_fog_enabled",
+		"volumetric_fog_density", "volumetric_fog_albedo", "ambient_light_source", "ambient_light_color", "ambient_light_energy",
+		"adjustment_enabled", "adjustment_saturation", "background_color", "glow_enabled", "glow_intensity"]
+	var line: String = ""
+	for k: String in keys:
+		line += "%s=%s " % [k, str(env.get(k))]
+	print("PZ2BCAP env ", line)
+	print("PZ2BCAP look_blend %s" % str(sv._city.look_blend))
+	var cam3: Camera3D = sv._city.camera
+	var off: Vector2 = sv._city.get_parent().get_global_rect().position if sv._city.get_parent() is Control else Vector2.ZERO
+	print("PZ2BCAP city offset %s" % str(off))
+	var groups: Dictionary = {"lanes": [], "chunkmesh": [], "neon": [], "kitfacade_wide": []}
+	var st: Array[Node] = [sv._city]
+	while not st.is_empty():
+		var nn: Node = st.pop_back()
+		st.append_array(nn.get_children())
+		if not (nn is GeometryInstance3D):
+			continue
+		var pth: String = str(nn.get_path())
+		if nn.name == &"Lanes":
+			groups["lanes"].append(nn)
+		elif nn.name.begins_with("Neon"):
+			groups["neon"].append(nn)
+		elif pth.contains("/Buildings/") and nn.name.begins_with("@MeshInstance3D"):
+			groups["chunkmesh"].append(nn)
+		elif pth.contains("Facade_-1") and (nn as GeometryInstance3D).get_aabb().size.length() > 60.0:
+			groups["kitfacade_wide"].append(nn)
+	for g: String in groups:
+		var ns: Array = groups[g]
+		for nd: Node3D in ns:
+			nd.visible = false
+		await _shot("d_hide_" + g)
+		for nd: Node3D in ns:
+			nd.visible = true
+		print("PZ2BCAP group %s %d" % [g, ns.size()])
+	print("PZ2BCAP camera near %.1f far %.1f eye %.1f post %s" % [cam3.near, cam3.far, sv._city.iso.eye_distance(), str((cam3.get_node_or_null("Post") as Node3D).visible if cam3.get_node_or_null("Post") != null else null)])
+	for ci: CanvasItem in [sv._life_tex, sv.fronts_fx, sv.cine]:
+		if ci == null or not ci.visible:
+			continue
+		ci.visible = false
+		await _shot("d_no_" + String(ci.name))
+		ci.visible = true
+	sv.lot.visible = false
+	await _shot("d_nolot")
+	sv.lot.visible = true
+	for ln: StringName in [&"network"]:
+		var l: Node3D = sv._city.layer(ln)
+		if l == null:
+			continue
+		var v0: bool = l.visible
+		l.visible = false
+		await _shot("d_no" + String(ln))
+		l.visible = v0

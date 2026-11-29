@@ -768,18 +768,20 @@ func _sync_lot(s: StreetState, vs: Vector2) -> bool:
 		if built.is_empty():
 			return false
 		lot = CityNetrunLot.new()
-		lot.build(_city, built, def3d, run["columns"])
+		lot.build(_city, built, def3d, run["columns"], "over")  # PZ2C: the overview's cheap kit over every column
 		lot.set_meta(&"expect", built["expect"])
 		_city.add_child(lot)
 		_lot_key = key
 		_lot_cur = -2
-		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, (def3d.slice as Dictionary).get("rooms", []), lot.spans, rvs), true)
+		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, lot.rooms(), lot.spans, rvs), true)
 	if not zooming() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
 		lot.hold = 1.0  # landed: the lot IS the street (its band eases the dive in only; the overview stands past the band)
 		var cur: int = BStreetStage.cur_layer(s)
 		if cur != _lot_cur:
 			_lot_cur = cur
-			lot.glide(CityNetrunLot.focus_cam(cfg, lot.frame, (lot.def3d.slice as Dictionary).get("rooms", []), lot.spans, cur, rvs))
+			# PZ2C (perf): the kit in full over the focus window only (current and next columns), rebuilt as it moves on
+			lot.set_window(CityNetrunLot.focus_cols(cfg, lot.spans.size(), cur), "focus")
+			lot.glide(CityNetrunLot.focus_cam(cfg, lot.frame, lot.rooms(), lot.spans, cur, rvs))
 	return true
 
 
