@@ -240,6 +240,7 @@ func _rebuild() -> void:
 	_stack_tab = ClosedNotebook.new(tr("ROSTER"))  # PTN1 CY8 / PNA1 NB1: the crew's roster, a sticker-bombed closed notebook on the crew dock
 	_stack_tab.name = "RosterNotebook"
 	_stack_tab.pressed.connect(open_roster)
+	_stack_tab.visible = false  # PHB1: the HUD dock carries the ROSTER on every screen now (this book stays for the map's own selection sync)
 	add_child(_stack_tab)
 	if stack_open:
 		_build_stack_sheet()

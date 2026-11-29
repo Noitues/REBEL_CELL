@@ -24,8 +24,10 @@ const SEC_FILES := "files"
 const SEC_REPORTS := "reports"
 const SECTIONS: Array[String] = [SEC_CELL, SEC_FILES, SEC_REPORTS]
 const SEC_FILLS := {SEC_CELL: VerbSticker.Fill.BLUE, SEC_FILES: VerbSticker.Fill.YELLOW, SEC_REPORTS: VerbSticker.Fill.PINK}
-const SEC_SLOT := Vector2(190.0, 34.0)
-const SEC_PX := 15.0
+const SEC_SLOT := Vector2(160.0, 42.0)
+const SEC_PX := 19.0
+const SEC_TOP := 150.0
+const SEC_LEFT_GAP := 2.0
 const SEC_GAP := 8.0
 const SEC_RAISE := 8.0
 ## The silhouette of a not-yet-met entry: its ink (the page's pen, dim), the word on it, and the tint of a SEEN-only entry.
@@ -612,17 +614,17 @@ func _silhouette(c: Vector2) -> Control:
 
 ## PHB1: the section tabs along the book's foot, each its own color; the shown one stands up.
 func _sections_row(p: Control) -> void:
-	var x: float = BOOK_AT.x + 40.0
-	var y: float = BOOK_AT.y + BOOK_H - 6.0
+	var x: float = BOOK_AT.x - SEC_SLOT.x - SEC_LEFT_GAP
+	var y: float = SEC_TOP
 	for sec in SECTIONS:
 		var on: bool = sec == section
 		var b: VerbSticker = BVerb.sticker(_section_word(sec), int(SEC_FILLS[sec]), SEC_PX, 0.0)
 		b.name = "Section_" + String(sec).to_upper()
-		BVerb.seat(b, Vector2(x, y - (SEC_RAISE if on else 0.0)), SEC_SLOT)
+		BVerb.seat(b, Vector2(x + (SEC_RAISE if on else 0.0), y), SEC_SLOT)
 		var ss: String = sec
 		b.pressed.connect(func() -> void: show_section(ss))
 		p.add_child(b)
-		x += SEC_SLOT.x + SEC_GAP
+		y += SEC_SLOT.y + SEC_GAP
 
 
 static func _section_word(sec: String) -> String:
