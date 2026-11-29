@@ -73,7 +73,7 @@ func setup(session: BCampaignSession, p_op: int = -1) -> BRosterBook:
 
 func _ready() -> void:
 	(func() -> void:
-		if is_inside_tree():  # PHB1: a book closed at once never takes focus
+		if is_inside_tree() and is_visible_in_tree() and get_focus_mode_with_override() != Control.FOCUS_NONE:  # PHB1: a book closed at once (or under a focus-disabled parent) never takes focus
 			grab_focus()).call_deferred()
 
 
