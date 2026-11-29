@@ -17818,3 +17818,12 @@ sticking out of a notebook's edge):
    avoid rects / left-edge fallback / HQ and shop pull-in (PHB4, PHB4b) go away once v2 lands.
 Routing: art-pass owns the tab look and the drop-and-rotate motion (art/dock2, kit); build re-wires BHudBooks to the fixed top-right
 anchor and undoes the PHB4b panel pull-in (PHB5) after art READY.
+
+## 2026-11-29 Designer review of index tabs v2 (art/dock2) -> art round DOCK3
+Designer (words kept): "on the tags at the top, good with those, but when pulling down, the tags should come with the book. It should
+be a fluid motion of tags turning with the incoming book and then flipping open. Let's keep a touch of black marbling edge of the
+notebook above the tabs like we are seeing the edge of the actual notebook (maybe actually position the notebook there?)"
+-> Parked tabs approved. Target: the parked dock IS the real notebook sitting just off the top-right edge, turned sideways: a thin
+black-marbled book edge shows above the two tabs. Opening: one fluid motion, the book (tabs attached) drops and turns upright, then
+flips open; closing reverses. The tabs never stay behind.
+Routing: art-pass DOCK3 (kit: parked book pose + one motion call covering book, tabs and edge); build PHB5 wires that call.
