@@ -127,11 +127,11 @@ func _film(fam_name: String, fam: Script, event: StringName, v: StringName, ctx:
 
 
 ## FX5 (#71): SEND IT played live as build plays it (FxFamPressIn.send_it: the peel, flight and slap on the core, then
-## FxFamCodeBits gain_ram dissolving it on the core), filmed on the fixed clock until the bits are done.
+## FxFamCodeBits dissolve on the core), filmed on the fixed clock until the bits are done.
 func _film_send_it(dir: String, p: Dictionary, ctx: Dictionary) -> void:
 	var view: Control = game.view
 	var done: Array[bool] = [false]
-	var bits_end: float = float(FxFamCodeBits.plan(&"gain_ram", {"seed": 1, "at": ctx["core"], "to": ctx["core"],
+	var bits_end: float = float(FxFamCodeBits.plan(&"dissolve", {"seed": 1, "at": ctx["core"], "to": ctx["core"],
 		"size": ctx.get("size", Vector2.ZERO)}).get("end", 0.0))
 	var n: int = PAD_PRE + ceili((float(p["end"]) + bits_end + 0.3) * FPS) + PAD_POST
 	# the clip's box holds the sticker's spot and the wheel core it flies to (screen px)

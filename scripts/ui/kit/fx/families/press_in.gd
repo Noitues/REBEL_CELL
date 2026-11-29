@@ -11,10 +11,11 @@ extends RefCounted
 ## FX5 round 1 (#71-#76): no paper reaction to a press: no outline flash, shadow, corner peel or ticks; the control
 ## lifts a hair, slams flat with speed and stops hard (no spring past rest). SEND IT (#71, ctx.core = the wheel core):
 ## the sticker's top-right corner peels up, it lifts off its spot, flies to the core and slaps flat there with a hard
-## stop; `send_it` (the helper) then hides it and dissolves it into code bits on the core (FxFamCodeBits `gain_ram`,
+## stop; `send_it` (the helper) then hides it and dissolves it into code bits on the core (FxFamCodeBits `dissolve`,
 ## FX5-2's family, through its public play) and calls back when the bits are done, so the SEND IT sequence runs after.
 ## ctx: press (the Control), at (its centre, host px), size (its size), core (SEND IT: the wheel core), ink (overrides
-## the ink: the owner; the bits' colour).
+## the ink: the owner; the bits' colour), label (SEND IT: the sticker's word for the dissolve, else the control's text),
+## sticker_color (SEND IT: its body colour for the dissolve).
 ## Effect fields: `count` ticks, `size_px` a tick's length, `spread_px` how far they fly and the press's travel,
 ## `cone_deg` the peel (px at the corner; 0: no peel and no shadow).
 
@@ -155,8 +156,8 @@ static func _peel(out: Array[Dictionary], p: Dictionary, f: Dictionary, t: float
 
 
 ## FX5 (#71): SEND IT: the peel, flight and slap on the core (event `send_it`, ctx.core = the core), then the sticker
-## (ctx.press) hidden while it dissolves into code bits on the core (FxFamCodeBits `gain_ram`: at = to = the core, the
-## sticker's size and ink), then `done`. Motion off (no player): `done` at once. Returns the press player (or null).
+## (ctx.press) hidden while it dissolves into code bits on the core (FxFamCodeBits `dissolve`: at = to = the core, the
+## sticker's size, word, body colour and ink), then `done`. Motion off (no player): `done` at once. Returns the press player (or null).
 static func send_it(ctx: Dictionary, host: Control, done: Callable) -> FxPlayer:
 	var fp: FxPlayer = play(&"send_it", ctx, host)
 	if fp == null:
@@ -168,15 +169,15 @@ static func send_it(ctx: Dictionary, host: Control, done: Callable) -> FxPlayer:
 		if press != null and is_instance_valid(press):
 			press.modulate = Color(keep, 0.0)
 		var core: Vector2 = ctx.get("core", ctx.get("at", Vector2.ZERO))
+		var word: Variant = ctx.get("label", press.get("text") if press != null and is_instance_valid(press) else "")
 		var bits_ctx: Dictionary = {"seed": int(ctx.get("seed", 0)), "at": core, "to": core,
-			"size": ctx.get("size", Vector2.ZERO), "shake": ctx.get("shake")}
-		if ctx.has("ink"):
-			bits_ctx["ink"] = ctx["ink"]
+			"size": ctx.get("size", Vector2.ZERO), "label": String(word if word != null else ""),
+			"sticker_color": ctx.get("sticker_color", Palette.CELL_PINK), "ink": ctx.get("ink", Palette.CELL_ACID)}
 		var end := func() -> void:
 			if press != null and is_instance_valid(press):
 				press.modulate = keep
 			done.call()
-		var bits: FxPlayer = FxFamCodeBits.play(&"gain_ram", bits_ctx, host) if is_instance_valid(host) else null
+		var bits: FxPlayer = FxFamCodeBits.play(&"dissolve", bits_ctx, host) if is_instance_valid(host) else null
 		if bits == null:
 			end.call()
 		else:

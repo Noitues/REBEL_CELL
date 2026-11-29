@@ -139,17 +139,6 @@ func _hand_card(v: Control) -> Control:
 	return best
 
 
-## FX5: the HUD's HEAT gauge (shown for the take when the screen hides it) in `v`'s space; empty when there is none.
-func _heat_rect(v: Control) -> Rect2:
-	var stack: Array[Node] = [get_tree().root]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is HudBar and (n as HudBar).heat_gauge != null:
-			return _local_rect(v, (n as HudBar).heat_gauge)
-		stack.append_array(n.get_children())
-	return Rect2()
-
-
 func _show_heat() -> void:
 	var stack: Array[Node] = [get_tree().root]
 	while not stack.is_empty():
@@ -196,7 +185,8 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 			c["center"] = center
 		"heat":
 			# FX5 (#17): "+1" on the HUD's HEAT bar (the gauge shown for the take: the fight screen hides it)
-			var hr: Rect2 = _heat_rect(v)
+			var hp: Dictionary = FxFamNumberPop.hud_place(v, &"heat")  # FX5-2's HUD placement helper
+			var hr: Rect2 = hp.get("rect", Rect2())
 			c["at"] = Vector2(hr.end.x - hr.size.y * 0.6, hr.get_center().y) if hr.size != Vector2.ZERO else center
 			c["size"] = Vector2(maxf(hr.size.y * 1.3, 34.0), maxf(hr.size.y * 0.8, 22.0))
 		"top":

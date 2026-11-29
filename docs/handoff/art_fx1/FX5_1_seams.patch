@@ -7,7 +7,7 @@ this). Needs art/fx5-1's families. Changes:
 Call sites for build (new): FxFamPenDrawOn.play(&"retaken", {poly, center, at}, host) on a wedge we take back (#9);
   WheelRatchet.play(&"double_activation", {poly, at, poly_color, label = tr("x2")}, host) on a pointer's second firing;
   FxStampThunk held / target_acquired and FxMomentOutcome raid_held / raid_lost with the corp's words STILL AT LARGE /
-  TARGET CAPTURED (strings to add); sticker_slap heat_tag at the HUD HEAT gauge with label "+1"; stamp turn at CENTER.
+  TARGET CAPTURED (strings to add); sticker_slap heat_tag at FxFamNumberPop.hud_place(host, &"heat") with label "+1"; stamp turn at CENTER.
 
 diff --git a/scripts/ui/b/b_fight_play.gd b/scripts/ui/b/b_fight_play.gd
 index 6546d9d9a..8746b195c 100644

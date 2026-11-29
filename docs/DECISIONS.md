@@ -17201,7 +17201,7 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   (budget stand-in `shield_hex`, tier punch). K_SHIELD beats play sticker_slap `shield` (FX5_1_seams.patch).
 - No motion lines, paper reaction, sparks or tear lines on stickers and presses (ss_lines and press_in's flash / shadow /
   peel / ticks removed; the press release has no overshoot). SEND IT (#71): FxFamPressIn.send_it peels its top-right
-  corner, flies to the wheel core, slaps, hides it while FxFamCodeBits `gain_ram` dissolves it on the core, then calls
+  corner, flies to the wheel core, slaps, hides it while FxFamCodeBits `dissolve` (FX5-2) dissolves it on the core, then calls
   back: the view emits MOVE_END from that callback (seam), so the SEND IT sequence runs after the dissolve.
 - Removed: sticker_slap retaken (now pen_draw_on `retaken`, a green oval), stamp_thunk taken / saved, refuse
   nothing_picked. stamp_thunk has no rubber block (#18); TURN stamps over the core (#29, caller's `at`); refuse's X covers

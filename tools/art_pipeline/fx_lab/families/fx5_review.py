@@ -47,7 +47,7 @@ NOTES = {
     ("pen_draw_on", "route"): ([46], "on the wheel the route runs radially, hub side to rim along the spoke"),
     ("pen_draw_on", "ring"): ([48], "an oval that holds most of the wedge (no longer the wedge outline)"),
     ("pen_draw_on", "frame_select"): ([55], "the frame now sits round the card (placed in the view's own space); a hand card stands in for the crew card on the map"),
-    ("press_in", "send_it"): ([71], "peels from its top-right corner, flies to the wheel core, slaps with a hard stop and dissolves into code bits (FX5-2's gain_ram); the SEND IT sequence runs after"),
+    ("press_in", "send_it"): ([71], "peels from its top-right corner, flies to the wheel core, slaps with a hard stop and dissolves into code bits (FX5-2's dissolve); the SEND IT sequence runs after"),
     ("press_in", "deploy"): ([72], "speed and a hard stop, nothing thrown"),
     ("press_in", "verb"): ([73], "no paper reaction, sparks or outline: speed and a hard stop"),
     ("press_in", "chip"): ([74], "same as verb: speed and a hard stop"),
