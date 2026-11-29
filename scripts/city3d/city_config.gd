@@ -2837,6 +2837,8 @@ func tier_for(city_quality: int) -> int:
 ## The vault's searchlight (B4 + golden plate street_overview, NetrunB4Marks): a screen-space beam from the vault's sticker
 ## up into the sky, `beam_tilt_deg` off vertical, `beam_len_px` long, `beam_w_px`.x wide at its foot to .y at its end, colour
 ## index `beam_col` of zr_beam_colors, alpha `beam_alpha` (additive, under the marks).
+## Designer 2026-11-29 ("C": remove the big blue beam): off; the vault keeps its ring and label.
+@export var zr_b4_vault_beam_on: bool = false
 @export var zr_b4_beam_tilt_deg: float = 12.0
 @export var zr_b4_beam_len_px: float = 1100.0
 @export var zr_b4_beam_w_px: Vector2 = Vector2(22.0, 180.0)

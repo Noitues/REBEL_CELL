@@ -191,3 +191,10 @@ func test_gaps_between_towers_show_the_night_air() -> void:
 	var v := CityView3D.new()
 	v.set_lot_band(0.0, 0.0, Vector3.ZERO, Color(0, 0, 0, 0), _cfg.zr_pz2_air)  # no environment before the scene is built: a no-op
 	v.free()
+
+
+## Designer 2026-11-29 ("C"): the vault's big blue searchlight is removed; the vault keeps its ring and label.
+func test_vault_beam_is_off() -> void:
+	assert_false(_cfg.zr_b4_vault_beam_on, "no vault beam by default")
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/b/netrun_b4_marks.gd")
+	assert_true(src.contains("cfg.zr_b4_vault_beam_on and"), "the beam draw is gated by the switch")
