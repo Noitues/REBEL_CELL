@@ -124,6 +124,10 @@ var _dock_key: String = ""  # R2b: the rooms and card the hover card was last do
 ## street's own city (CityNetrunLot on the run's columns), its build key, the layer its focus framing is on (-2: the
 ## arrival's overview), and whether its camera glide ran last frame (the rooms' rects follow when it lands).
 var lot: CityNetrunLot = null
+## PZ2F (S7): the pen, outlines and stickers over the lot's 3D rooms (NetrunN3dMarks fed by NetrunLotMarks through this view's
+## projection), and the bridge's leg gap (m) the pen's legs step out into.
+var lot_marks: NetrunN3dMarks = null
+var _lot_gap_m: float = 0.0
 var _lot_key: String = ""
 var _lot_cur: int = -2
 var _lot_gliding: bool = false
@@ -325,6 +329,8 @@ func _process(_d: float) -> void:
 		if _lot_gliding and not g:
 			_place()  # PZ2B: the focus framing landed: the rooms' rects and the pen follow it
 		_lot_gliding = g
+		if lot_marks != null and is_instance_valid(lot_marks):
+			lot_marks.visible = lot_active() and not g and not _plate_off  # PZ2F: laid again when the camera lands
 	_fade_snap(_d)
 	if not zooming() and _city != null and _city.zoom_street != null and _city.zoom_street.dive_hide:
 		# PZ1: the jack-out's dive back gives the corridor's buildings back before the map's picture comes over it
@@ -369,6 +375,10 @@ func _rebuild() -> void:
 	# art lane A (B4): the route marks over the street, under the top bar and the web's chrome
 	marks = NetrunB4Marks.new()
 	add_child(marks)
+	lot_marks = NetrunN3dMarks.new()  # PZ2F: laid only while the netrun lot draws the street
+	lot_marks.name = "LotMarks"
+	lot_marks.visible = false
+	add_child(lot_marks)
 	_web = Control.new()
 	_web.name = "RoomWeb"
 	_web.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -778,13 +788,18 @@ func _sync_lot(s: StreetState, vs: Vector2) -> bool:
 		lot = CityNetrunLot.new()
 		lot.build(_city, built, def3d, run["columns"], "over")  # PZ2C: the overview's cheap kit over every column
 		lot.set_meta(&"expect", built["expect"])
+		# PZ2F (S6): the walls sealed while the dive comes in (the arrival dissolves them), open at once otherwise; ranked by layer
+		lot.set_ranks(NetrunLotMarks.ranks_of(s))
+		lot.set_walls(0.0 if zooming() and BStreetMotion.animates() else 1.0)
+		_lot_gap_m = NetrunDioramaBridge.m(float((def3d.dims.get("bridge", {}) as Dictionary).get("gap_px", 120.0)), kit)
 		_city.add_child(lot)
 		_lot_key = key
 		_lot_cur = -2
 		lot.glide(CityNetrunLot.overview_cam(cfg, lot.frame, lot.rooms(), lot.spans, rvs), true)
 	if motion != null:
 		motion.lot_cam = true  # PZ2D: the lot's glide holds the camera (BStreetMotion plays the rest)
-	if not zooming() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
+	# PZ2F: the arrival (walls, pen, stickers) plays on the parked overview; the focus framing follows once it is done
+	if not zooming() and not cine_playing() and _zoomed_street == "%d/%d/%d" % [s.seed, s.st, s.layers.size()]:
 		lot.hold = 1.0  # landed: the lot IS the street (its band eases the dive in only; the overview stands past the band)
 		var cur: int = BStreetStage.cur_layer(s)
 		if cur != _lot_cur:
@@ -813,6 +828,8 @@ func _drop_lot() -> void:
 ## expected rooms, stage m, on the facade) through the city's camera, and the stage's picture stays off.
 func _lot_rects(s: StreetState) -> void:
 	if not lot_active() or _city == null:
+		if lot_marks != null and is_instance_valid(lot_marks):
+			lot_marks.visible = false
 		return
 	if _stage_tex != null:
 		_stage_tex.visible = false
@@ -824,16 +841,15 @@ func _lot_rects(s: StreetState) -> void:
 	_feet.clear()
 	_open.clear()
 	_quads.clear()
+	var ups: Dictionary = {}
+	for r0: Dictionary in (lot.data.get("slice", {}) as Dictionary).get("rooms", []):
+		ups[int(r0["id"])] = r0
 	for nd in s.nodes():
 		if not ex.has(nd.id):
 			continue
 		var r: Rect2 = ex[nd.id]
-		var q := PackedVector2Array()
-		for c: Vector2 in [Vector2(r.position.x, r.end.y), r.end, Vector2(r.end.x, r.position.y), r.position]:
-			var p: Vector2 = px.call(lot.frame.to_world(Vector3(c.x, c.y, 0.0)))
-			if p == Vector2.INF:
-				break
-			q.append(p)
+		# PZ2F (S7): the room's open face (the facade line above grade, the section plane under it), the pen's projection
+		var q: PackedVector2Array = NetrunLotMarks.face_quad(lot.frame, r, NetrunLotMarks.face_z(lot.def3d.dims, ups.get(nd.id, {"up": true})), px)
 		if q.size() != 4:
 			continue
 		var rr: Rect2 = quad_rect(q)
@@ -848,6 +864,26 @@ func _lot_rects(s: StreetState) -> void:
 		_quads[nd.id] = q
 		_feet[nd.id] = q
 	_street_px = PackedVector2Array()
+	_lay_lot_marks(s, px)
+
+
+## PZ2F (S7): the pen links, the rooms' outlines and the stickers over the lot's 3D rooms, through projection `px` (the one the
+## rooms' hover / click rects came from: each outline IS its room's rect; the pen stops at it, NetrunN3dMarks). Laid again
+## on every _place (each camera landing: the overview, the focus, the next focus); the arrival's cine drives its reveal.
+func _lay_lot_marks(s: StreetState, px: Callable) -> void:
+	if lot_marks == null or not is_instance_valid(lot_marks):
+		return
+	var vs: Vector2 = _view_size()
+	lot_marks.position = Vector2.ZERO
+	lot_marks.size = vs
+	var d: Dictionary = NetrunLotMarks.lay_of(s, lot.data.get("slice", {}), lot.def3d.dims, _lot_gap_m, lot.frame, px, _rects,
+		Rect2(Vector2.ZERO, vs))
+	lot_marks.lay(d["routes"], d["outlines"], d["tags"], Rect2(Vector2.ZERO, vs), d["rooms"])
+	lot_marks.visible = not lot.motion_running() and not _plate_off
+	if cine != null and cine.playing():
+		cine.stage = lot_marks
+		cine.walls = lot
+		cine.relay()
 
 
 ## PCN1: true while the netrun plate is (partly) off: the arrival or the departure plays, or the departure has dissolved it.
@@ -1744,11 +1780,15 @@ func _on_zoom_landed() -> void:
 	# PCN1 (CY5 beats 8-12): on the plate the swap itself is the reveal: the landed 3D street holds on its facades, they break into
 	# bits that reveal the plate's rooms, the pen traces them, the stickers slap on, then interaction (the LANDED street's
 	# K_ENTRY landed at once). Off the plate (no stage), the 3D street's own REVEAL / MARK / ZOOM.
-	var swap: bool = cine != null and BStreetMotion.animates() and stage_on() and motion != null \
+	var on_lot: bool = lot_active()
+	var swap: bool = cine != null and BStreetMotion.animates() and (stage_on() or on_lot) and motion != null \
 		and motion.mode == CityZoomMotion.Mode.LANDED and not (zoom != null and is_instance_valid(zoom) and zoom.skipped)
+	if on_lot and not swap:
+		lot.set_walls(1.0)  # PZ2F: no arrival (no animation, or a press landed the dive): the walls open at once
 	if swap:
 		cine.plate = null
-		cine.stage = null
+		cine.stage = lot_marks if on_lot else null
+		cine.walls = lot if on_lot else null
 		if not cine.done.is_connected(_on_cine_done):
 			cine.done.connect(_on_cine_done)
 		cine.arrive()  # before the layout, so the stage's first lay keeps the 3D street and the pen and stickers hidden
@@ -1777,6 +1817,19 @@ func _on_cine_done(k: StringName) -> void:
 ## rising bits, the plate breaks back into the 3D street. Returns true when a press skipped it (the caller lands the rest at
 ## once). Off the plate or with no animation: nothing plays (the plate just goes).
 func depart() -> bool:
+	if cine != null and lot_active():
+		# PZ2F (S6): on the netrun lot the pen wipes, the stickers peel and the rooms' walls seal back in the 3D street
+		cine.plate = null
+		cine.stage = lot_marks
+		cine.walls = lot
+		if not cine.done.is_connected(_on_cine_done):
+			cine.done.connect(_on_cine_done)
+		cine.depart()
+		if cine.playing():
+			await cine.done
+		return cine.skipped
+	if cine != null:
+		cine.walls = null
 	if cine == null or not stage_on() or _stage_tex == null:
 		_plate_off = true
 		_place()
@@ -1917,6 +1970,8 @@ func next_ids() -> Array[int]:
 ## The room under `p`: the next rooms first (the ones a click can take), then the rest; of those whose marker holds `p`,
 ## the nearest center (ties by id).
 func _room_at(p: Vector2) -> int:
+	if lot_active() and lot.motion_running():
+		return -1  # PZ2F: the lot camera glides; its rects are laid again (with the pen) once it lands
 	var nx: Array[int] = next_ids()
 	var rest: Array = []
 	for id in _rects.keys():
@@ -2106,7 +2161,8 @@ func _draw_web() -> void:
 	var full: Array[int] = BStreetStage.counted(s)
 	if marks != null:
 		# N3D spike 3: the 3D stage's overlay (pencil and stickers) is the route's marks there
-		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() and not (stage is NetrunN3dStage and stage_on()) else {})
+		# PZ2F: on the netrun lot the route's marks are the lot's (lot_marks)
+		marks.show_marks(_b4_marks(s) if look_3d() and b4_on() and not (stage is NetrunN3dStage and stage_on()) and not lot_active() else {})
 	if look_3d() and b4_on():
 		# Art lane A (B4): the rooms are lit by state in the city, the route is NetrunB4Marks' (no word chips on the rooms)
 		# SC5a merge: the legend / whole-street drawing moved to the HUD (BStreetHud), so the web draws nothing here

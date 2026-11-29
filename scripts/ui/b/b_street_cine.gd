@@ -10,6 +10,10 @@ extends Control
 ## with a line of bits (`pcn1_end_seal`); the plate breaks back into the 3D street (`pcn1_end_dissolve`); then `done` (the
 ## jack-out's zoom plays on the 3D city). One press (MotionSkip) lands the end state; no animation (headless, reduce effects):
 ## nothing plays, the end state at once.
+## PZ2F (PZ2 plan S6-S7, the netrun lot, zr_pz2_on): with `walls` set (CityNetrunLot: set_walls) there is no plate: ARRIVE's
+## dissolve beat opens the 3D walls in front of the rooms (their bit cells, start to boss), DEPART's seal closes them (no 2D
+## rising walls) and its last beat has nothing left to dissolve; `stage` is then the lot's NetrunN3dMarks (the same pen and
+## sticker calls).
 
 ## The sequence ended (played or skipped): its kind.
 signal done(kind: StringName)
@@ -39,6 +43,8 @@ var skipped: bool = false
 var plate: CanvasItem = null
 var stage: Object = null
 var fx: BRoomFx = null
+## PZ2F: the netrun lot whose room walls the beats open and seal (null: the plate path).
+var walls: Object = null
 ## Returns the rooms' rects in this overlay's px (Array[Rect2]).
 var rooms_of: Callable = Callable()
 var _beats: PackedFloat32Array = PackedFloat32Array()
@@ -171,17 +177,21 @@ func _lay() -> void:
 		match ph:
 			0:
 				_plate(0.0)
+				_walls(0.0)
 				_reveal(0.0, 0.0, false)
 			1:
 				_plate(k)
+				_walls(k)
 				_reveal(0.0, 0.0, false)
 				if entered:
 					_bits(false)
 			2:
 				_plate(1.0)
+				_walls(1.0)
 				_reveal(k, 0.0, false)
 			3:
 				_plate(1.0)
+				_walls(1.0)
 				if entered:
 					_reveal(1.0, 0.0, true)
 					if stage != null and stage.has_method("slap_stickers"):
@@ -191,16 +201,19 @@ func _lay() -> void:
 		match ph:
 			0:
 				_plate(1.0)
+				_walls(1.0)
 				_reveal(1.0, k, true)
 				if entered and stage != null and stage.has_method("peel_stickers"):
 					stage.call("peel_stickers")
 			1:
 				_plate(1.0)
+				_walls(1.0 - k)
 				_reveal(1.0, 1.0, true)
 				if entered:
 					_bits(true)
 			2:
 				_plate(1.0 - k)
+				_walls(0.0)
 	queue_redraw()
 
 
@@ -213,10 +226,12 @@ func _finish() -> void:
 		if stage != null and stage.has_method("land_stickers"):
 			stage.call("land_stickers")
 		_plate(1.0)
+		_walls(1.0)
 		_drop_mat()
 	elif k == K_DEPART:
 		_reveal(-1.0, 1.0, true)
 		_plate(0.0)
+		_walls(0.0)
 		_drop_mat()
 	queue_redraw()
 	done.emit(k)
@@ -245,6 +260,12 @@ func _plate(share: float) -> void:
 	_mat.set_shader_parameter(&"shown", share)
 
 
+## PZ2F: the lot's room walls opened to share `k` (no lot: nothing).
+func _walls(k: float) -> void:
+	if walls != null and is_instance_valid(walls) and walls.has_method("set_walls"):
+		walls.call("set_walls", k)
+
+
 func _drop_mat() -> void:
 	if plate != null and is_instance_valid(plate) and plate.material == _mat and _mat != null:
 		plate.material = null
@@ -267,8 +288,8 @@ func _bits(closing: bool) -> void:
 ## NR14 beat 2: during the seal every room's wall rises from its floor with a line of bits on its top edge; through the plate's
 ## dissolve the sealed walls go with it.
 func _draw() -> void:
-	if kind != K_DEPART or _phase < 1:
-		return
+	if kind != K_DEPART or _phase < 1 or (walls != null and is_instance_valid(walls)):
+		return  # PZ2F: on the lot the 3D walls seal themselves
 	var a: Vector2 = _at(t)
 	var rise: float = 1.0 if _phase > 1 else CityZoomMotion.eased(a.y, Tween.TRANS_QUAD, Tween.EASE_OUT)
 	var alpha: float = 1.0 - a.y if _phase == 2 else 1.0
