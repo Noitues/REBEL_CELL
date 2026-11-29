@@ -17667,3 +17667,7 @@ Answers to the 2026-11-28 overnight defaults:
 6. A: doctrine stickers placed on any free wedge, moved freely at HQ; a pick has no skip.
 7. A: walls dissolve on the overview first, then the camera moves in; pen hidden while moving.
 Routing: A, B, D, 2, 3, 4 -> build brief PHB2 (one agent); E and the C sketches -> art-pass.
+- 2026-11-29 follow-up (designer): "good point on the WASD. Let's do V for Archive" -> V opens / closes the ARCHIVE everywhere (replaces
+  the A default above; A and the raid WASD pan unchanged). V was the raid playback exec-view toggle: that moves to C (coordinator
+  default), its on-screen button kept. "Index Tabs" -> the parked dock becomes colored ROSTER (R) / ARCHIVE (V) index tabs at the screen
+  edge, the comp book slides in from off screen; art-pass designs it on art/dock1, build wires it into BHudBooks after READY.
