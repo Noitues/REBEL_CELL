@@ -62,14 +62,20 @@ func test_take_us_rises_like_water_until_the_wedge_is_full() -> void:
 	var u: float = FxFamPrims.smooth(p, f, t)
 	var lv2: float = FxFamCodeBits.level_of(poly, HUB, u)
 	var glyphs: int = 0
+	var floating: int = 0
 	for pr in FxFamCodeBits.frame(p, t, ctx):
 		assert_false(pr["k"] in [&"rect", &"circle"], "no boxes or circles")
 		if pr["k"] == &"text":
 			glyphs += 1
 			assert_true(Color(Color(pr["c"]), 1.0).is_equal_approx(Palette.CELL_ACID), "owner's colour")
 			assert_true(Geometry2D.is_point_in_polygon(pr["at"], FxFamPrims.inflate(poly, 3.0)), "inside the wedge")
-			assert_lt(absf(Vector2(pr["at"]).distance_to(HUB) - lv2), 40.0, "on the water line")
+			var above: float = Vector2(pr["at"]).distance_to(HUB) - lv2
+			assert_gt(above, -40.0, "never far under the surface")
+			assert_lt(above, 120.0, "within the floating rows")
+			if above > 14.0:
+				floating += 1
 	assert_gt(glyphs, 3, "a line of bits")
+	assert_gt(floating, 1, "FX5 round 2: bits float and rise above the surface")
 
 
 func test_dissolve_is_a_public_bits_event() -> void:

@@ -31,7 +31,7 @@ const SPEC := {
 	},
 	"stamp_thunk": {
 		"default": ["corp", "STAMP", false], "lost": ["ours", "LOST", true],
-		"held": ["hub", "STILL AT LARGE", false], "target_acquired": ["hub", "TARGET CAPTURED", false], "cleared": ["rect", "CLEARED", false],
+		"held": ["hub", "STILL AT LARGE", false], "target_acquired": ["hub", "CAPTURED", false], "cleared": ["rect", "CLEARED", false],
 		"site_claimed": ["rect", "SITE CLAIMED", false], "incoming": ["rect", "INCOMING", false], "closed": ["rect", "CLOSED", false],
 		"level_up": ["hub", "LEVEL UP", false], "turn": ["hub", "TURN 3", true],
 	},
@@ -48,7 +48,7 @@ const SPEC := {
 }
 ## FX5: the raid outcome stamps (held, target_acquired) are the corp's voice; the shield is the corp's seal.
 const OWNER := {"shield": "corp", "brief_sticker": "corp", "incoming": "corp", "lost": "alert", "target_acquired": "corp",
-	"held": "corp", "heat_tag": "alert", "closed": "neutral", "turn": "neutral", "sold": "neutral"}
+	"held": "corp", "heat_tag": "alert", "closed": "neutral", "turn": "ink", "sold": "neutral"}
 const BOX_MARGIN := 50.0
 const BOX_MIN := Vector2(300, 210)
 ## The families whose result stays on the board (a sticker, a print): after the take the lab holds the effect's last
@@ -167,10 +167,12 @@ func _ctx(family: String, event: String, v: Control, ours: int, corp: int) -> Di
 	var owner: String = OWNER.get(event, "ours")
 	# the owner's colour: ours = the acid vinyl, corp = a corp's own colour (the dark enamel would vanish on the board),
 	# alert = pink, neutral = paper; the pen X of refuse keeps its own pink
-	var inks := {"ours": look.vinyl_ours, "corp": Palette.CORP_MERIDIAN, "alert": Palette.CELL_PINK, "neutral": Palette.PAPER}
+	var inks := {"ours": look.vinyl_ours, "corp": Palette.CORP_MERIDIAN, "alert": Palette.CELL_PINK, "neutral": Palette.PAPER, "ink": Palette.INK}
 	if family != "refuse":
 		c["poly_color"] = inks[owner]
 		c["accent"] = inks[owner] if owner != "neutral" else Palette.PAPER
+		if event == "turn":  # FX5 round 2: dark print with a paper halo reads on any core, acid or corp
+			c["halo"] = Palette.PAPER
 	match spec[0]:
 		"ours":
 			c["at"] = v.call("seg_point", ours, mid)

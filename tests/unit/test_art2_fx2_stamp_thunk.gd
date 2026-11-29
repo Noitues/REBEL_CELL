@@ -73,3 +73,10 @@ func test_fx5_removed_events_and_corp_holo_outcomes() -> void:
 	for ev in [&"held", &"target_acquired"]:
 		assert_eq(FxStampThunk.event(ev).effects[0].kind, &"st_holo", "FX5 #130 / #131: the corp's holo stamp")
 	assert_eq(FxStampThunk.event(&"lost").effects[0].kind, &"st_thunk")
+
+
+func test_turn_with_a_halo_draws_every_frame() -> void:
+	var ctx: Dictionary = _ctx(9)
+	ctx["halo"] = Palette.PAPER
+	assert_gt(FxStampThunk.HALO_PX, 0.0, "FX5 round 2: the halo sits off the print")
+	await Checks.draws(self, FxStampThunk, [&"turn"], ctx)

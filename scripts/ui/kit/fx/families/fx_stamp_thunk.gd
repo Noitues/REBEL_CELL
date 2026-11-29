@@ -17,6 +17,8 @@ extends RefCounted
 ## the corp's voice (#130, #131: STILL AT LARGE / TARGET CAPTURED) in its holo print (`st_holo`); TURN stamps over the
 ## wheel core (#29, the caller's `at`).
 
+## FX5 round 2: how far (px) the halo's passes sit from the print.
+const HALO_PX := 2.0
 const PATH := "res://content/config/fx/families/stamp_thunk.tres"
 const FAMILY := "stamp_thunk"
 const KINDS: Array[StringName] = [&"st_thunk", &"st_holo", &"st_squeeze"]
@@ -176,6 +178,17 @@ static func print_at(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vec
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## FX5 round 2 (R1-stamp_thunk/turn: needs contrast): a print over a busy piece (the wheel core) carries `ctx.halo`, a
+## colour laid round it: the print redrawn in it `HALO_PX` out in eight directions, under the print itself.
+static func print_halo(ci: CanvasItem, d: FxEffectData, ctx: Dictionary, size: Vector2, pos: Vector2, rot: float, sc: float,
+		wmul: float) -> void:
+	if not ctx.has("halo"):
+		return
+	for k in 8:
+		var off: Vector2 = Vector2.from_angle(TAU * k / 8.0) * HALO_PX
+		print_at(ci, d, ctx, size, pos + off, rot, sc, ctx["halo"], 1.0, wmul)
+
+
 ## The word's and inner rule's offset from the frame (px, seeded; never zero).
 static func misregistration(seed: int) -> Vector2:
 	return Vector2.from_angle(FxKit.h(seed, 11) * TAU) * MISREG_PX
@@ -190,8 +203,11 @@ static func _thunk(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx
 	var eu: float = FxKit.ease_phase(p, int(pose[0]), pose[1])
 	match int(pose[0]):
 		FxEffectData.Phase.IMPACT:
-			print_at(ci, d, ctx, size, at, rot, 1.0 + float(p["knock"]) * (1.0 - eu), ink, 1.0, lerpf(1.6, 1.0, eu))
+			var sc: float = 1.0 + float(p["knock"]) * (1.0 - eu)
+			print_halo(ci, d, ctx, size, at, rot, sc, lerpf(1.6, 1.0, eu))
+			print_at(ci, d, ctx, size, at, rot, sc, ink, 1.0, lerpf(1.6, 1.0, eu))
 		FxEffectData.Phase.SETTLE:
+			print_halo(ci, d, ctx, size, at, rot, 1.0, 1.0)
 			print_at(ci, d, ctx, size, at, rot, 1.0, ink, 1.0, 1.0)
 
 

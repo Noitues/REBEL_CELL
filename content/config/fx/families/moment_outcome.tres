@@ -136,7 +136,7 @@ spread_px = 4
 [sub_resource type="Resource" id="e20"]
 script = ExtResource("1_fx")
 kind = &"owner"
-color = Color(1, 0.54902, 0.101961, 1)
+color = Color(0.482353, 0.878431, 0.482353, 1)
 
 [sub_resource type="Resource" id="v21"]
 script = ExtResource("2_ev")
@@ -178,7 +178,7 @@ spread_px = 4
 [sub_resource type="Resource" id="e27"]
 script = ExtResource("1_fx")
 kind = &"owner"
-color = Color(1, 0.54902, 0.101961, 1)
+color = Color(1, 0.266667, 0.2, 1)
 
 [sub_resource type="Resource" id="v28"]
 script = ExtResource("2_ev")

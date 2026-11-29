@@ -42,6 +42,11 @@ const LAND_SCALE := 0.35
 ## the level's disc, the glyphs per row (from `count`), the level's wave (shares of a glyph).
 const W_RISE := 0.8
 const W_SPRAY := 1.1
+## FX5 round 2 (R1-code_bits/take_us): rows of bits (the line is row 0) floating above the surface, each higher row
+## sparser; a floating bit drifts up `W_FLOAT` glyphs over `W_DRIFT` cycles of the effect, fading in and out of the cycle.
+const W_ROWS := 4
+const W_FLOAT := 2.2
+const W_DRIFT := 2.5
 const W_SEGMENTS := 48
 const W_WAVE := 0.25
 ## The water's alpha: the wedge's own lettering still shows through it until the board lands.
@@ -300,18 +305,23 @@ static func _water_line(out: Array[Dictionary], p: Dictionary, f: Dictionary, t:
 	var fps: float = float(p.get("drawn_fps", 0.0))
 	var tick: int = floori(t * fps) if fps > 0.0 else 0
 	var half: float = float(sp[3])
-	for row in 2:
-		var rn: int = n if row == 0 else maxi(1, n / 2)
+	for row in W_ROWS:
+		var rn: int = maxi(1, n * (W_ROWS - row) / W_ROWS)
 		for k in rn:
 			var key: int = k + row * 97
 			var s: float = (float(k) + 0.5 + (FxKit.h(seed, key, 5) - 0.5) * 0.6) / float(rn)
 			var ang: float = float(sp[2]) + lerpf(-half, half, s)
 			var bob: float = (FxKit.h(seed, key, 60 + tick) - 0.5) * 2.0 * W_WAVE * gpx
-			var r: float = level - gpx * 0.3 + bob + (gpx * W_SPRAY * (0.6 + 0.6 * FxKit.h(seed, key, 6)) if row == 1 else 0.0)
+			var r: float = level - gpx * 0.3 + bob
+			var a: float = 1.0
+			if row > 0:
+				var cyc: float = fposmod(u * W_DRIFT + FxKit.h(seed, key, 7), 1.0)
+				r += gpx * (W_SPRAY * float(row) * (0.5 + 0.7 * FxKit.h(seed, key, 6)) + W_FLOAT * cyc)
+				a = sin(PI * cyc)
+				if FxKit.h(seed, key, 80 + tick) < 0.25:
+					continue
 			var q: Vector2 = hub + Vector2.from_angle(ang) * r
 			if not Geometry2D.is_point_in_polygon(q, FxFamPrims.inflate(poly, 2.0)):
 				continue
-			if row == 1 and FxKit.h(seed, key, 80 + tick) < 0.4:
-				continue
-			out.append(FxFamPrims.text(q, glyph(p, seed, key, t), gpx, FxFamPrims.fade(c, fade), 0.0, 1.0,
-				FxFamPrims.fade(d.color_2, fade), OUTLINE_PX))
+			out.append(FxFamPrims.text(q, glyph(p, seed, key, t), gpx, FxFamPrims.fade(c, fade * a), 0.0, 1.0,
+				FxFamPrims.fade(d.color_2, fade * a), OUTLINE_PX))
