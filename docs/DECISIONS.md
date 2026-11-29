@@ -4807,3 +4807,24 @@ Applied:
 - Verbatim: "C" (asked: the big blue beam marks the netrun's goal room; A shorter and thinner, B keep, C remove).
 - Applied: art/pz2-look, config `zr_b4_vault_beam_on` (default off) gates NetrunB4Marks' vault searchlight; the vault keeps its
   ring and label. Test test_vault_beam_is_off. Netrun look (rooms at today's size, black block fixed, no beam) READY to build.
+
+## 2026-11-29 Designer review of the real-street netrun look (relayed by build) -> PZ2L4
+Logged by build on port-campaign-b at a6ab01425 with the designer's words; copied here. Verbatim:
+1. "why are there orange boxes with numbers? That was never part of the design, don't add things that weren't approved."
+2. "When framing the netrun for focus, centering the current isn't the goal, but left side of the screen is the focus. Generally I
+   don't want a ton of wasted space in any part of the view. For the full netrun view, that is difficult to accomplish, and can be
+   acceptable there as the temporary view."
+3. "The zoom out view we lose the building window coloring and some of those details. We may want to break the zoom out rule for LOD
+   for full netrun looks to ensure a cohesive view of the netrun"
+4. "the non-netrun room nodes scenery (building windows, facades, etc) need to be darkened when we reveal the netrun room nodes"
+5. "I want more flavor showing up on my streets. Signs are tiny, few lamp posts, no holograms"
+6. "Where did the car model come from? Again, don't add things. We had a hover car model way back when, use that or not at all. Stop
+   inventing new things"
+7. "The underground flavor seems to be missing or maybe these seeds just show none. Some variation in the ground look would be useful."
+8. "if we have no underground and in areas not near an underground, we should not be revealing the underground, and just keep the road
+   and such view. If we have a ton of foreground, we can show the ghosted buildings as long as they don't interfere with the netrun room
+   view"
+Applied: brief PZ2L4 (art/pz2l4 @ 26db4979f, base 70deb14c0): remove the numbered orange boxes; focus frame anchors the current room
+left with the next rooms filling the rest; netrun overview keeps close-LOD windows; non-room scenery dims on reveal; bigger signs,
+more lamp posts, holograms from existing kit pieces; old hover car or none; underground dressing and ground variation; section cut
+only near underground rooms, foreground ghosts only where it does not cover rooms. Standing: nothing new that was not approved.
