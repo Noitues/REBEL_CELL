@@ -11,6 +11,7 @@ varying vec3 light_col;
 varying float lit;
 varying float curtain;
 varying float vseed;
+varying float wy;
 uniform float emit_k = 2.0;
 uniform vec3 glass : source_color = vec3(0.05, 0.07, 0.12);
 // craft pass (A-220 panel: unlit panes read as pure-black voids): an unlit pane catches the street's sky in a soft
@@ -18,6 +19,9 @@ uniform vec3 glass : source_color = vec3(0.05, 0.07, 0.12);
 uniform vec3 refl : source_color = vec3(0.4, 0.5, 0.8);
 uniform float refl_k = 0.0;
 uniform float dim_k = 0.0;
+// PZ2L (the netrun lot, CityNetrunLot.kit_dim): over world height .x, eased in over .y, darkened by .z and desaturated by .w
+// (the facades over the rooms band recede behind the rooms). Zero: off (the plate).
+uniform vec4 lot_dim = vec4(0.0, 1.0, 0.0, 0.0);
 
 void vertex() {
 	vec3 c = COLOR.rgb;  // sRGB, as the instance uniform's source_color took it
@@ -25,6 +29,7 @@ void vertex() {
 	lit = INSTANCE_CUSTOM.x;
 	curtain = INSTANCE_CUSTOM.y;
 	vseed = INSTANCE_CUSTOM.z;
+	wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 float h(float x) {
@@ -63,4 +68,10 @@ void fragment() {
 	METALLIC = 0.2;
 	SPECULAR = 0.7;
 	EMISSION = e * emit_k;
+	if (lot_dim.z + lot_dim.w > 0.0) {  // PZ2L: the netrun lot's facades over the rooms band recede (CityNetrunLot.kit_dim)
+		float lk = smoothstep(lot_dim.x, lot_dim.x + lot_dim.y, wy);
+		vec3 lw = vec3(0.299, 0.587, 0.114);
+		ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, lw)), lot_dim.w * lk) * (1.0 - lot_dim.z * lk);
+		EMISSION = mix(EMISSION, vec3(dot(EMISSION, lw)), lot_dim.w * lk) * (1.0 - lot_dim.z * lk);
+	}
 }

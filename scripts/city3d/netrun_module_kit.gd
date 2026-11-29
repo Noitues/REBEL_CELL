@@ -316,7 +316,8 @@ func facade(b: Dictionary, open: Array[Rect2] = []) -> Node3D:
 	# the windows: a pane recessed in the hole, a sill under it, its light by A-208 shares
 	var wm: ShaderMaterial = window_mat()
 	var fams: Dictionary = def.window_cols.get(String(b.get("type", "walkup")), def.window_cols.get("walkup", {}))
-	var lit_share: float = float(def.window_cols.get("lit_share", {}).get(String(b.get("type", "walkup")), 0.5))
+	var ls_d: Dictionary = def.window_cols.get("lit_share", {})
+	var lit_share: float = float(ls_d.get(String(b.get("type", "walkup")), ls_d.get("default", 0.5)))
 	var sillm: ShaderMaterial = trim
 	for w: Dictionary in wins:
 		var r: Rect2 = w["r"]

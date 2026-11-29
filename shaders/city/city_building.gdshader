@@ -343,6 +343,9 @@ uniform vec2 pz2_lot = vec2(0.0);
 // PZ2D (designer 2026-11-28, 3A "but not too much"): under the lot the city's towers over the rooms' band step back:
 // pz2_dim = (darken share, desaturate share, ramp BU under the cap), scaled by the band weight pz2_lot.x.
 uniform vec3 pz2_dim = vec3(0.0);
+// PZ2L (brief PZ2L.2 / .4: the towers recede behind the rooms, never black): with the dim, the towers over the band take
+// this much (.a) of a depth haze (.rgb: the plate's night violet), a little of it glowing (they stay a lit silhouette).
+uniform vec4 pz2_haze = vec4(0.0);
 
 float pz2_seed(float z) {
 	return z < -0.5 ? -z - 1.0 : z;
@@ -1082,6 +1085,9 @@ void fragment() {
 		vec3 lw = vec3(0.299, 0.587, 0.114);
 		ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
 		EMISSION = mix(EMISSION, vec3(dot(EMISSION, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
+		float hk = pz2_haze.a * pk;
+		ALBEDO = mix(ALBEDO, pz2_haze.rgb, hk);
+		EMISSION = EMISSION * (1.0 - hk) + pz2_haze.rgb * hk * 0.35;
 	}
 	if (bit_on) {
 		ALBEDO = vec3(0.0);

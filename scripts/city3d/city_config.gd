@@ -2657,12 +2657,12 @@ func tier_for(city_quality: int) -> int:
 ## An underground room's roof stays at least this far (m) under grade (its lot's ground can lie over the run's curb grade).
 @export var zr_pz2_grade_eps_m: float = 0.25
 ## The section under the street reaches this far (m) under the deepest room, at least `zr_pz2_under_min_m`.
-@export var zr_pz2_under_pad_m: float = 6.0
+@export var zr_pz2_under_pad_m: float = 24.0
 @export var zr_pz2_under_min_m: float = 14.0
 ## The lot's frame reaches this many lots past each end of the run (the city seats rooms by the run's ends).
 @export var zr_pz2_pad_lots: int = 4
 ## The kit's room (m: width, height) on each real room's centre and floor (the city's room box is a whole lot wide).
-@export var zr_pz2_room_m: Vector2 = Vector2(9.0, 4.8)
+@export var zr_pz2_room_m: Vector2 = Vector2(11.0, 5.4)
 ## The lot built in the world: the run's first `zr_pz2_lots` lots (NetrunLotFrame.lots_x), where the netrun starts.
 @export var zr_pz2_lots: int = 3
 ## The polish LOD layer (designer: "one more layer of the procedural LOD, shown only past a zoom level"): the kit fades in as
@@ -2679,7 +2679,20 @@ func tier_for(city_quality: int) -> int:
 ## column, moving along as the player advances): the focus framing holds this many columns, its frame width this share of
 ## their rooms' extent (the overview keeps zr_pz2_frame_k).
 @export var zr_pz2_focus_cols: int = 2
-@export var zr_pz2_focus_k: float = 1.3
+@export var zr_pz2_focus_k: float = 1.1
+## PZ2L (art-pass look match against today's plate: "rooms lead", a band of street under them and a sliver of tower / sky
+## over them): the share of the frame's height over the top room in the overview (.x) and the focus framing (.y), the
+## HUD's strip included; the frame's foot stays at least zr_pz2_floor_pad_m under the deepest room (the frame widens when
+## the rooms band needs it). Negative: the PZ2C stack (the frame stands on the deepest room, the towers over it).
+@export var zr_pz2_top_share: Vector2 = Vector2(-1.0, 0.2)
+## PZ2L (the plate's facades: sparse, calm lit windows, so the rooms lead): the lot's facades light this share of the kit's
+## lit windows (.x, times the kit's lit_share) at this share of its window emission (.y). (1, 1): the kit's own.
+@export var zr_pz2_facade_lit: Vector2 = Vector2(0.5, 0.75)
+## PZ2L (the plate's rooms: dim, warm, the props lit by their practicals): the lot's room lights at this share of the kit's
+## (room_light_k), and every rooms-layer light's colour this share of the way to `zr_pz2_room_warm_col` (the warm spill).
+@export var zr_pz2_room_light_k: float = 0.6
+@export var zr_pz2_room_warm: float = 0.3
+@export var zr_pz2_room_warm_col: Color = Color(1.0, 0.72, 0.45)
 ## PZ2B (STANDING_RULES: hide every obstacle between camera and subject): a prism whose centre stands more than this far (m)
 ## in front of the run's facade, within the lot's window grown by `zr_pz2_fg_pad_m` along the street, is flattened.
 @export var zr_pz2_fg_m: float = 6.0
@@ -2705,8 +2718,11 @@ func tier_for(city_quality: int) -> int:
 ## PZ2D (designer 2026-11-28, 3A "but not too much": the rooms lead, the city still reads as the city): under the lot the
 ## city's buildings over the kit's cap are darkened by `.x` and desaturated by `.y` (shares, at the full band weight), eased
 ## in over `zr_pz2_dim_ramp_m` (m) under the cap. Zero: off.
-@export var zr_pz2_dim: Vector2 = Vector2(0.25, 0.25)
+@export var zr_pz2_dim: Vector2 = Vector2(0.4, 0.4)
 @export var zr_pz2_dim_ramp_m: float = 6.0
+## PZ2L (brief PZ2L.2 / .4: the towers recede, never black): with the dim, the towers take this share (.a) of a depth haze
+## of this colour (the plate's night violet; a little of it glows).
+@export var zr_pz2_haze: Color = Color(0.09, 0.06, 0.17, 0.4)
 ## PZ2D (designer 2026-11-28, 2A: "small rooms are fine as long as each room has a marker that stays readable"): in the lot's
 ## overview each room's rect (the pen box and the sticker it carries) is at least this size (px at the 1920 reference),
 ## centred on the room: the markers are sized for the overview, not scaled with the room.
