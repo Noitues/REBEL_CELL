@@ -2,17 +2,19 @@ extends GutTest
 ## DOCK2: the index-tab dock (NbTabSlide / NbIndexTab): two overlapping tabs at the top right of every screen, the notebook off screen at
 ## t = 0 and open and upright (the open rect) at t = 1, and no marbled book edge.
 
-const SCREENS: Array[Vector2] = [Vector2(1920.0, 1080.0), Vector2(1280.0, 720.0)]
+## The game's logical frame (project viewport; 1920 x 1080 is this scaled 1.5x by the stretch).
+const SCREENS: Array[Vector2] = [Vector2(1280.0, 720.0)]
 
 
 func test_anchor_is_top_right_on_both_screens() -> void:
 	for s in SCREENS:
 		var d: Rect2 = NbTabSlide.dock_rect(s)
-		assert_almost_eq(d.position.y, NbTabSlide.TOP_INSET, 0.001, "hangs from the HUD bar's lower edge")
+		assert_almost_eq(d.position.y, NbTabSlide.TOP_INSET, 0.001, "hangs from the screen's top edge, inside the bar")
 		assert_almost_eq(d.end.y, NbTabSlide.TOP_INSET + NbTabSlide.PEEK + NbTabSlide.EDGE_PEEK, 0.001, "parked peek under the marbled edge")
 		assert_almost_eq(d.end.x, s.x - NbTabSlide.RIGHT_MARGIN, 0.001, "right margin")
 		assert_gt(d.position.x, s.x * 0.5, "in the right half")
-		assert_lt(d.size.x, s.x * 0.3, "a small corner")
+		assert_lte(d.end.y, HudBar.BAND_HEIGHT, "the whole parked dock fits the bar's height")
+		assert_lt(d.size.x, s.x * 0.2, "a small corner")
 
 
 func test_tabs_overlap_and_hover_pulls_out() -> void:
@@ -23,6 +25,7 @@ func test_tabs_overlap_and_hover_pulls_out() -> void:
 		assert_almost_eq(a.end.x - b.position.x, NbTabSlide.TAB_OVERLAP, 0.001)
 		assert_lt(a.position.x, b.position.x, "roster left of archive")
 		assert_almost_eq(NbTabSlide.tab_rect(1, s, 0.0, true).end.y - b.end.y, NbTabSlide.HOVER_PULL, 0.001)
+		assert_lte(NbTabSlide.tab_rect(1, s, 0.0, true).end.y, HudBar.BAND_HEIGHT, "hovered it still fits the bar")
 
 
 func test_transform_off_screen_at_zero_and_open_rect_at_one() -> void:

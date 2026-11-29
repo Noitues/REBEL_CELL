@@ -2,7 +2,8 @@ extends GutTest
 ## DOCK3: NbTabDock: the book with its tabs and marbled edge. The tabs stay attached to the book through t, t = 0 is the parked dock, t = 1 is
 ## the open spread at its rest rect with the book upright, the marbled edge shows above the tabs when parked, and a headless open ends open.
 
-const SCREEN := Vector2(1920.0, 1080.0)
+## The game's logical frame (1920 x 1080 is this scaled 1.5x).
+const SCREEN := Vector2(1280.0, 720.0)
 
 
 func _dock() -> NbTabDock:
@@ -106,34 +107,70 @@ func test_a_tab_press_is_signalled_with_its_slot() -> void:
 	assert_eq(seen, [1])
 
 
-## DOCK3: the parked dock is clear of the HUD top bar's real content at both screen sizes: the bar (HudBar) is laid out at the screen's
-## width with its widest content on, and neither the tabs nor the marbled edge touch any visible control of it.
-func test_parked_dock_is_clear_of_the_hud_bar_at_both_sizes() -> void:
-	for s in [Vector2(1920.0, 1080.0), Vector2(1280.0, 720.0)]:
-		var host := Control.new()
-		host.size = s
-		add_child_autofree(host)
-		var bar := HudBar.new()
-		bar.size = Vector2(s.x, HudBar.BAND_HEIGHT)
-		host.add_child(bar)
-		bar.set_heat(10, 100, [25, 50, 75], false)
-		bar.set_stats([["HEAT", "12", "/100"], ["CREDITS", "20", ""], ["CREW", "1", "/6"]])
-		bar.loadout_button.visible = true
-		bar.daemon_button.visible = true
-		bar.set_theme_chip("THEME", "9", 0)
-		await wait_frames(2)
-		var dock := NbTabDock.new(s)
-		host.add_child(dock)
-		dock.set_pose(0.0)
-		var taken: Rect2 = NbTabSlide.dock_rect(s).merge(NbTabSlide.edge_rect(s))
-		assert_gte(taken.position.y, HudBar.BAND_HEIGHT, "the dock starts below the bar (%s)" % str(s))
-		assert_lte(taken.end.x, s.x, "inside the screen")
-		var bar_rect: Rect2 = bar.get_global_rect()
-		assert_false(taken.intersects(bar_rect), "the dock misses the bar's rect (%s)" % str(s))
-		for n in bar.find_children("*", "Control", true, false):
-			var c := n as Control
-			if c.is_visible_in_tree() and c.size.x > 0.0:
-				assert_false(taken.intersects(c.get_global_rect()), "the dock misses %s (%s)" % [c.name, str(s)])
-		# the book itself, off screen above, is clipped at the bar's lower edge
-		assert_true(dock._clip.clip_contents)
-		assert_almost_eq(dock._clip.position.y, HudBar.BAND_HEIGHT, 0.001)
+## DOCK3: the parked dock sits inside the HUD bar's height and covers none of the bar's real content at the game's 1280 x 720 frame: the
+## bar is laid out with the dock's reserve, its widest content on (stat tags, captions, theme chip, daemons), and every visible control of
+## the row and every stat tag / caption rect is checked against the dock's rect.
+func test_parked_dock_is_inside_the_bar_and_clear_of_its_content() -> void:
+	var s := Vector2(1280.0, 720.0)
+	var host := Control.new()
+	host.size = s
+	add_child_autofree(host)
+	var bar := HudBar.new()
+	bar.size = Vector2(s.x, HudBar.BAND_HEIGHT)
+	host.add_child(bar)
+	bar.dock_reserve = NbTabSlide.dock_reserve()
+	bar.set_heat(10, 100, [25, 50, 75], false)
+	bar.set_stats([["HEAT", "12", "/100"], ["CREDITS", "20", ""], ["CREW", "1", "/6"], ["COREDAMAGE", "3", "/30"], ["INTEGRITY", "30", "/30"]])
+	bar.daemon_button.visible = true
+	bar.set_theme_chip("THEME", "9", 0)
+	await wait_frames(3)
+	var dock := NbTabDock.new(s)
+	host.add_child(dock)
+	dock.set_pose(0.0)
+	var taken: Rect2 = NbTabSlide.dock_rect(s).merge(NbTabSlide.edge_rect(s))
+	assert_lte(taken.end.y, HudBar.BAND_HEIGHT, "entirely inside the bar's height")
+	assert_gte(taken.position.y, 0.0)
+	assert_lte(taken.end.x, s.x, "inside the screen")
+	var content: Array[Rect2] = []
+	for n in bar.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c == bar.stats or c is Container or c.name == "DockGap" or not c.is_visible_in_tree() or c.size.x <= 0.0 or c.size.x > s.x * 0.5:
+			continue
+		content.append(c.get_global_rect())
+	var xf: Transform2D = bar.stats.get_global_transform()
+	for r in bar.stats.tag_rects():
+		content.append(xf * r)
+	for r in bar.stats.caption_rects():
+		content.append(xf * r)
+	assert_gt(content.size(), 3, "the bar has content")
+	for r in content:
+		assert_false(taken.intersects(r), "the dock misses the bar's content %s" % str(r))
+	# the book's clip starts at the screen's top edge (it comes out from above the screen)
+	assert_true(dock._clip.clip_contents)
+	assert_almost_eq(dock._clip.position.y, 0.0, 0.001)
+
+
+## DOCK3: the parked dock also clears the HQ's right stack (REPAIR is the top panel): its real slot rects, laid out under the bar.
+func test_parked_dock_clears_the_hq_right_stack() -> void:
+	var s := Vector2(1280.0, 720.0)
+	var g := BCampaignSession.new_campaign(2)
+	g.move("op:" + g.cr.op_classes[0])
+	g.move("op:" + g.cr.op_classes[1])
+	g.move("start")
+	var screen := (load("res://scenes/b/b_hq.tscn") as PackedScene).instantiate() as BHqScreen
+	var holder := Control.new()
+	holder.position = Vector2(0.0, HudBar.BAND_HEIGHT)
+	holder.size = Vector2(s.x, s.y - HudBar.BAND_HEIGHT)
+	add_child_autofree(holder)
+	holder.add_child(screen)
+	screen.setup(g)
+	await wait_frames(3)
+	var taken: Rect2 = NbTabSlide.dock_rect(s).merge(NbTabSlide.edge_rect(s))
+	var seen: int = 0
+	for n in screen.find_children("Slot_*", "Control", true, false):
+		var c := n as Control
+		if c.get_global_rect().size.x > 1.0 and c.get_global_rect().size.y > 1.0:
+			seen += 1
+			assert_false(taken.intersects(c.get_global_rect()), "the dock misses %s %s" % [c.name, str(c.get_global_rect())])
+	assert_gt(seen, 4, "the HQ's panels were found")
+	BView.free_buried()

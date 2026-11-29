@@ -13,27 +13,31 @@ const TABS: Array[Dictionary] = [
 ]
 ## How far a tab's coloured head hangs below the top edge parked, and how much further a hovered tab is pulled out (px; the pale stem
 ## shows in that pull). A tab is TAB_W wide and PEEK + HOVER_PULL tall; the rest of it is above the screen.
-const PEEK := 104.0
-const HOVER_PULL := 40.0
-const TAB_W := 168.0
+const PEEK := 44.0
+const HOVER_PULL := 6.0
+const TAB_W := 112.0
 const TAB_SIZE := Vector2(TAB_W, PEEK + HOVER_PULL)
 ## The second tab overlaps the first by this many px; the gap from the screen's right edge to the last tab's right edge.
-const TAB_OVERLAP := 40.0
-const RIGHT_MARGIN := 56.0
+const TAB_OVERLAP := 24.0
+const RIGHT_MARGIN := 16.0
 ## Angled shoulders of the head (px cut off the free end's corners), the stem's inset from the head's sides.
-const SHOULDER := 22.0
-const STEM_INSET := 14.0
+const SHOULDER := 10.0
+const STEM_INSET := 6.0
 ## The open book as a share of the screen height (its width follows `BOOK_ASPECT`, w / h), and its margin from the screen's right/bottom.
 const BOOK_H_K := 0.78
 const BOOK_ASPECT := 0.72
-const BOOK_MARGIN := Vector2(40.0, 56.0)
+const BOOK_MARGIN := Vector2(27.0, 37.0)
 ## DOCK3: the thin marbled edge of the parked notebook that shows above the tabs (px; the tabs sit this much lower), the band of marble
 ## along the book's right edge, and the gap between the book's corner and the first tab.
-const EDGE_PEEK := 12.0
-## DOCK3: the dock lives below the HUD top bar (HudBar's band, the full width of every screen holds its MENU, heat, stat tags, theme chip,
-## loadout and daemon buttons): the book emerges from under the bar's lower edge, clipped there, and the tabs hang below it.
-const TOP_INSET := HudBar.BAND_HEIGHT
-const BOOK_PAD := 14.0
+const EDGE_PEEK := 6.0
+## DOCK3: every size here is in the game's logical frame, 1280 x 720 (project viewport; 1920 x 1080 is that frame scaled 1.5x by the stretch).
+## The parked dock sits entirely inside the HUD bar's height (`HudBar.BAND_HEIGHT` = 56): the marbled edge (EDGE_PEEK) plus the tab heads
+## (PEEK) fill y 0..50, a hovered tab pulls out to y 56 (the bar's lower edge). It takes the bar's empty right end: the bar keeps
+## `dock_reserve()` free there (`HudBar.dock_reserve`), so it covers none of the bar's content.
+const TOP_INSET := 0.0
+## The unit that turns a 1080p-authored pixel into a logical one (the tab art's small literals use it).
+const UNIT := 0.5
+const BOOK_PAD := 8.0
 ## DOCK3: the phases of the open as [start, end] in t (they overlap, so the motion never stops between them): the book drops from the
 ## corner, turns upright (the tabs turn with it), flips open (the cover swings over its spine).
 const DROP_SPAN := Vector2(0.0, 0.5)
@@ -42,10 +46,10 @@ const FLIP_SPAN := Vector2(0.6, 1.0)
 ## The notebook's turn while parked, in degrees (clockwise): sideways, its body up and to the right of the corner, off screen.
 const PARK_ROT_DEG := 90.0
 ## The tab's look: key letter px, word px, the die-cut sticker's tilt and padding.
-const KEY_PX := 50
-const LABEL_PX := 21
+const KEY_PX := 30
+const LABEL_PX := 13
 const STICKER_TILT_DEG := -3.0
-const STICKER_PAD := 9.0
+const STICKER_PAD := 4.0
 ## Legacy v1 constants (the strip a host used to keep free); v2 keeps no strip.
 const RESERVE_GAP := 0.0
 const TAB_GAP := 0.0
@@ -176,3 +180,8 @@ static func fits(_screen: Vector2, _avoid: Array[Rect2]) -> bool:
 ## v1 compatibility: no strip is kept free any more.
 static func reserve_px() -> float:
 	return 0.0
+
+
+## The width at the bar's right end the dock takes (the tab pair, the screen margin and the book's pad): what `HudBar.dock_reserve` keeps free.
+static func dock_reserve() -> float:
+	return TAB_W * float(TABS.size()) - TAB_OVERLAP * float(TABS.size() - 1) + RIGHT_MARGIN + BOOK_PAD
