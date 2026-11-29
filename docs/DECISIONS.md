@@ -17792,3 +17792,9 @@ Designer (words kept, target states):
    view" -> the section cut opens only near underground rooms; elsewhere the road stays; foreground buildings may ghost if they do not
    cover rooms.
 Standing (designer, repeated): add nothing that was not approved; reuse existing approved pieces.
+
+## 2026-11-29 PHB4b: HQ and shop keep the index-tab strip free; raid tabs checked (round phb4b, port-b/phb4b)
+- HQ: the stage's right margin = `NbTabSlide.reserve_px()` (156) + SP_M (the tilted frames spill past the stage) instead of the safe margin; the right terminals pull in with it. Shop (b_offer_view): `_pull_in_from_dock` scales the pegboard, clerk window and LEAVE about BOARD.x so the right edge ends at FRAME.x - reserve_px (factor ~0.87; nothing re-laid inside). Dock scan after: HQ and shop edge=right reserve=0 (was 156 / 156), seed 7.
+- Raid (golden-style bot path to the first raid, tools/b_capture/b_phb4b_capture.gd --raid): brief edge=left (letters read correctly after art's `mirrored`, 865f17499), board edge=right top 180, playback edge=left top 228; reserve 0 on all, the scan finds free bands, so no `dock_avoid` was needed (tabs overlay no panel).
+- PHB4's b_game.gd :931 / :970 errors predate PHB4 (same lines at 8879faa5e): the transition lambdas (room-sticker fly source, `back`) ran after the street view / its motion were freed when a driver skipped the flight. Both now check `is_instance_valid`; the phb4b capture logs none.
+- Test: test_phb4_dock_tabs (HQ stage ends before the strip). Sheet D:/rc_tmp/port_b/phb4b/phb4b_sheet.png. Open: the shop's SLAP STACK book (16..1264) can still lie over the parked tabs while open (book is modal).
