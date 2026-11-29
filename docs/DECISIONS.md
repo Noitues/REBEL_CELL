@@ -17704,3 +17704,10 @@ Routing: build brief PHB3 (one agent).
 3. HQ foot ARCHIVE book: `BHqScreen.ARCHIVE_SINK` (36 px) lower than its PHB2 peek; click unchanged.
 4. Test `test_phb3_spreads` (equal size, mirrored about the spine, nothing over the spread). Five golden-replaying tests
    (raid_marks_flow, b7_end_screen, city_merge, raid_armory, s8b_hq_flow) set `TakeoverFightConfig.proto_replay` in before_all / after_all.
+
+## 2026-11-29 Index-tab dock approved (art/dock1, merged bffb285ba) + PHB4 wiring
+- Designer to art-pass: "Tabs are good" (sheet D:/rc_tmp/critic/hq/dock1/dock1_sheet.png). Kit NbIndexTab / NbTabSlide: R ROSTER and
+  V ARCHIVE tabs at the screen edge; the book slides in tab first and the tab rides the open book's left edge.
+- Coordinator default (designer to confirm): where a screen has no free band on the right edge (the HQ's full-height right panel), the
+  tabs take the left edge; only if neither edge fits does the screen reserve the kit's 156 px strip. Build brief PHB4 wires the kit
+  into BHudBooks on every screen.
