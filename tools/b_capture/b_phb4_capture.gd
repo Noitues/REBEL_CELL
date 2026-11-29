@@ -3,7 +3,9 @@ extends "res://tools/b_capture/b_hud1_capture.gd"
 ## (a few frames after the press) and open. Prints what the dock got per screen (edge, free band, reserve) as "phb4: <name> edge=.. top=..
 ## reserve=..". Windowed only: `python tools/run_windowed.py --log <file> -- res://tools/b_capture/b_phb4_capture.tscn -- --out=<dir> [--seed=N]`.
 
-const SLIDE_FRAMES := 9
+## The dock progress held for the mid-drop shot (the book falling, still turned) and the mid-turn shot (upright, the cover flipping).
+const DROP_T := 0.3
+const TURN_T := 0.62
 
 
 func _log_dock(name: String) -> void:
@@ -20,13 +22,22 @@ func _states(name: String, roster: bool) -> void:
 	if not ok:
 		print("phb4: open refused ", name)
 		return
-	await _frames(SLIDE_FRAMES)
+	# PHB6: the dock is held at fixed progress for the mid-drop and mid-turn shots (frozen, then released to land open)
+	await _frames(2)
+	b.drop_dir = 0
+	b._drive(DROP_T)
+	await _frames(2)
 	await _shot(name + "_b_dropping", 0)
+	b._drive(TURN_T)
+	await _frames(2)
+	await _shot(name + "_c_turning", 0)
+	b.drop_dir = 1
 	for i in MOTION_WAIT_CAP:
-		if b.stage != null and b.stage.state == NotebookStage.State.OPEN:
+		if b.drop_dir == 0 and b.drop_t >= 1.0:
 			break
 		await get_tree().process_frame
-	await _shot(name + "_c_open", 20)
+	await _frames(2)
+	await _shot(name + "_d_open", 20)
 	b.close_now()
 	await _frames(SETTLE)
 

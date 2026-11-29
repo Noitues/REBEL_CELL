@@ -1,10 +1,10 @@
 class_name BHudBooks
 extends Control
-## PHB1 (designer 2026-11-28): the HUD notebook dock. DOCK2 / PHB5 (designer 2026-11-29): the dock is two overlapping index tabs (NbIndexTab:
-## R = ROSTER, V = ARCHIVE) at the kit's fixed top-right anchor on every Campaign B screen (no per-screen avoid, no reserve strip). A click
-## on a tab or R / V opens its book: the notebook drops from the top right and turns upright (`NbTabSlide.book_pose`, t 0 -> 1), then opens
-## through the notebook stage (NotebookStage + the cover-open effect); ESC or the same key / tab closes it (the fold, then the drop in
-## reverse). Motion off or headless: the end state at once; MotionSkip lands it. The
+## PHB1 (designer 2026-11-28): the HUD notebook dock. DOCK2 / PHB5 / PHB6 (designer 2026-11-29): the dock is art's NbTabDock (the parked
+## book's marbled edge over two overlapping index tabs, R = ROSTER, V = ARCHIVE) at the kit's fixed top-right anchor on every Campaign B
+## screen (the HUD bar keeps `NbTabSlide.dock_reserve()` free there). A click on a tab or R / V opens its book: the dock drops from the
+## top right, turns upright with its tabs and flips open (`NbTabDock.set_pose`, t 0 -> 1 over `hud_book_open` seconds), then the real
+## open book shows; ESC or the same key / tab closes it (the reverse). Motion off or headless: the end state at once; MotionSkip lands it. The
 ## ARCHIVE's sections are in BDossierScreen (embedded). A right-click on anything tagged `ArchiveLookup` (a sticker, implant, weapon,
 ## trait, operative, enemy wedge, raid unit) opens the ARCHIVE on its entry page. While a book is open the raid playback waits
 ## (`books_open` on the view). A view: it changes no state; the ROSTER's crew moves go up as `intent`.
@@ -16,6 +16,8 @@ signal intent(move: String)
 
 const WORD_SCALE := 1.0
 const SCRIM_A := 0.6
+## Motion id (ui_motion.tres): the full drop, turn and flip, in seconds.
+const OPEN_ID := &"hud_book_open"
 const ROSTER := &"roster"
 const ARCHIVE := &"archive"
 
@@ -25,13 +27,12 @@ var view_of: Callable = Callable()
 var blocked_of: Callable = Callable()
 ## The open book (ROSTER / ARCHIVE; &"" none) and its parts.
 var open_id: StringName = &""
+## The kit's tab dock (the parked book edge, the book that drops / turns / flips, the two tabs) and its tabs.
+var dock: NbTabDock = null
 var tabs: Array[NbIndexTab] = []
-## The drop of the notebook: its progress (0 = parked off screen at the corner, 1 = upright at its open rect), the way it is going
-## (+1 dropping in, -1 going back up, 0 at rest) and the open rect it ends on (this control's px).
+## The dock's open progress (0 = parked at the corner, 1 = open and upright) and the way it is going (+1 opening, -1 closing, 0 at rest).
 var drop_t: float = 0.0
 var drop_dir: int = 0
-var _rest: Rect2 = Rect2()
-var stage: NotebookStage = null
 var content: Control = null
 var dossier: BDossierScreen = null
 var roster: BRosterBook = null
@@ -42,13 +43,21 @@ func _init() -> void:
 	name = "HudBooks"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in NbTabSlide.TABS.size():
-		var tab := NbIndexTab.new(i)
-		tab.pressed.connect(_tab_pressed.bind(i))
-		add_child(tab)
-		tabs.append(tab)
 	set_process(true)
 	MotionSkip.register(self)
+
+
+## (Re)builds the dock for this control's size, its open spread at `p_rest` (empty: the kit's default), parked, above everything else.
+func _make_dock(p_rest: Rect2 = Rect2(), slot: int = 0) -> void:
+	if dock != null and is_instance_valid(dock):
+		remove_child(dock)
+		dock.queue_free()
+	dock = NbTabDock.new(size, p_rest)
+	dock.tab_pressed.connect(_tab_pressed)
+	add_child(dock)
+	if slot != 0:
+		dock.set_slot(slot)
+	tabs = dock.tabs
 
 
 func _tab_pressed(slot: int) -> void:
@@ -65,51 +74,53 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible:
+	if not visible or drop_dir == 0:
 		return
-	if drop_dir != 0:
-		var secs: float = Motion.seconds(NotebookOpenMotion.SLIDE_ID) if Motion.live(NotebookOpenMotion.SLIDE_ID) else 0.0
-		_drop_to(drop_t + float(drop_dir) * (delta / secs if secs > 0.0 else 1.0))
-	_layout()
+	var secs: float = Motion.seconds(OPEN_ID) if Motion.live(OPEN_ID) else 0.0
+	_drive(drop_t + float(drop_dir) * (delta / secs if secs > 0.0 else 1.0))
 
 
-## Places the two tabs at the kit's fixed anchor (a hovered one is pulled out while no book is open).
+## Keeps the dock built for this control's size while parked (a book that is open keeps its own).
 func _layout() -> void:
-	if tabs.is_empty() or size.x < 1.0:
+	if size.x < 1.0 or open_id != &"":
 		return
-	for i in tabs.size():
-		var tab: NbIndexTab = tabs[i]
-		tab.position = NbTabSlide.tab_rect(i, size, 0.0, tab.hot and open_id == &"").position
+	if dock == null or not is_instance_valid(dock) or dock.screen != size:
+		_make_dock()
 
 
-## The drop at progress `t` (clamped): poses the cover about its bottom-right corner (`NbTabSlide.book_pose`); reaching 1 hands the book
-## to the stage to open, reaching 0 (going up) ends the close.
-func _drop_to(t: float) -> void:
-	if stage == null or not is_instance_valid(stage) or stage.cover == null:
+## The dock at progress `t` (clamped): reaching 1 opening shows the real book, reaching 0 closing ends the close.
+func _drive(t: float) -> void:
+	if dock == null or not is_instance_valid(dock):
 		drop_dir = 0
 		return
 	drop_t = clampf(t, 0.0, 1.0)
-	var cover: ClosedNotebook = stage.cover
-	_pose_book(cover, drop_t)
+	dock.set_pose(drop_t)
 	if drop_dir > 0 and drop_t >= 1.0:
-		drop_dir = 0
-		cover.rotation = 0.0
-		cover.pivot_offset = Vector2.ZERO
-		cover.position = _rest.position
-		stage.open()
+		_land_open()
 	elif drop_dir < 0 and drop_t <= 0.0:
 		drop_dir = 0
 		_finish_close()
 
 
-## The ONE place the notebook's drop pose is applied (the seam for the art call that will carry the tabs with the book, DOCK3): the
-## cover posed about its bottom-right corner by `NbTabSlide.book_pose` at progress `t`.
-func _pose_book(cover: ClosedNotebook, t: float) -> void:
-	var pose: Dictionary = NbTabSlide.book_pose(size, t, _rest)
-	cover.pivot_offset = cover.size
-	cover.rotation = float(pose["rot"])
-	cover.position = (pose["pivot"] as Vector2) - cover.size
-	cover.visible = true
+## The dock stands open: its pages go clear (a blank spread) and the real open book shows under the tabs.
+func _land_open() -> void:
+	drop_dir = 0
+	drop_t = 1.0
+	if dock != null and is_instance_valid(dock):
+		dock.set_pose(1.0)
+		dock.spread = _clear_spread()
+	if content != null and is_instance_valid(content):
+		content.visible = true
+
+
+static var _clear_tex: ImageTexture = null
+
+
+## A blank (fully clear) 2x2 spread picture: the dock's pages draw nothing at rest, so the real book shows through.
+static func _clear_spread() -> Texture2D:
+	if _clear_tex == null:
+		_clear_tex = ImageTexture.create_from_image(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8))
+	return _clear_tex
 
 
 ## MotionSkip: the drop is running.
@@ -120,12 +131,12 @@ func motion_running() -> bool:
 ## MotionSkip: the drop ends at once (the book stands open, or is gone).
 func complete_motion() -> void:
 	if drop_dir != 0:
-		_drop_to(1.0 if drop_dir > 0 else 0.0)
+		_drive(1.0 if drop_dir > 0 else 0.0)
 
 
-func _raise_tabs() -> void:
-	for t in tabs:
-		move_child(t, get_child_count() - 1)
+func _raise_dock() -> void:
+	if dock != null and is_instance_valid(dock):
+		move_child(dock, get_child_count() - 1)
 
 
 ## Call Down: the session the books read (null on the title screen: the dock hides).
@@ -141,12 +152,12 @@ func is_open() -> bool:
 	return open_id != &""
 
 
-## Opens the ROSTER (the crew page) through the stage; false when a book is open already or there is no session.
+## Opens the ROSTER (the crew page); false when a book is open already or there is no session.
 func open_roster() -> bool:
 	return _open(ROSTER)
 
 
-## Opens the ARCHIVE (FILES, its last section) through the stage; `entry` = [kind, id] opens that entry's page.
+## Opens the ARCHIVE (FILES, its last section); `entry` = [kind, id] opens that entry's page.
 func open_archive(entry: PackedStringArray = PackedStringArray()) -> bool:
 	return _open(ARCHIVE, entry)
 
@@ -197,33 +208,18 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 		dossier.setup(gs)
 		if entry.size() == 2:
 			dossier.open_entry(entry[0], entry[1])
-	var cover := ClosedNotebook.new(tr("ROSTER") if which == ROSTER else tr("ARCHIVE"), NotebookCoverArt.STYLE_ROSTER if which == ROSTER else NotebookCoverArt.STYLE_ARCHIVE)
-	var csz: Vector2 = NbTabSlide.book_size(size)
-	cover.fit(csz, WORD_SCALE)
-	cover.rotation_degrees = 0.0
-	cover.pivot_offset = Vector2.ZERO
-	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cover.focus_mode = Control.FOCUS_NONE
-	stage = NotebookStage.new()
-	stage.attach(cover, content, NotebookStage.style_of(ROSTER if which == ROSTER else ARCHIVE), Rect2(Vector2.ZERO, csz), Rect2())
-	stage.opened.connect(_set_books_open.bind(true))
-	stage.closed.connect(_folded)
-	add_child(stage)
-	cover.visible = false  # shown by the first drop pose
-	_raise_tabs()
+	content.visible = false  # shown when the dock stands open
 	_set_books_open(true)
 	(func() -> void:
-		if stage == null or not is_instance_valid(stage) or content == null:
+		if open_id != which or content == null or not is_instance_valid(content):
 			return
-		var sp: Rect2 = _book_rect()
-		stage.spread_rect = sp
-		_rest = Rect2(sp.position + (sp.size - cover.size) * 0.5, cover.size)
-		stage.park = _rest
-		stage.home = _rest
+		_make_dock(_book_rect(), 0 if which == ROSTER else 1)
+		_raise_dock()
+		drop_t = 0.0
 		drop_dir = 1
-		_drop_to(0.0)
-		if not Motion.live(NotebookOpenMotion.SLIDE_ID):
-			_drop_to(1.0)).call_deferred()
+		dock.set_pose(0.0)
+		if not Motion.live(OPEN_ID):
+			_drive(1.0)).call_deferred()
 	return true
 
 
@@ -248,20 +244,25 @@ func _deck_requested(op_id: int) -> void:
 		v.call("open_stack")
 
 
-## Closes the open book: the fold through the stage, then the drop in reverse; no-op when none is open. Pressed while the book is
-## still dropping in, it lands first.
+## Closes the open book: the dock goes back up in reverse (the book turns shut, rises and parks); no-op when none is open. Pressed while the
+## book is still opening, it lands first.
 func close_book() -> void:
-	if open_id == &"" or stage == null or not is_instance_valid(stage) or drop_dir < 0:
+	if open_id == &"" or dock == null or not is_instance_valid(dock) or drop_dir < 0:
 		return
 	if drop_dir > 0:
 		complete_motion()
-	if stage.state == NotebookStage.State.OPEN:
-		if open_id == ROSTER and roster != null:
-			stage.content = roster.stage_node()
-		stage.close()
-	elif stage.moving():
-		stage.skip()
-		close_book()
+	if drop_t < 1.0:
+		close_now()  # never got to open (the deferred start has not run)
+		return
+	if content != null and is_instance_valid(content):
+		content.visible = false
+	dock.spread = null
+	if _scrim != null and is_instance_valid(_scrim):
+		_scrim.queue_free()
+		_scrim = null
+	drop_dir = -1
+	if not Motion.live(OPEN_ID):
+		_drive(0.0)
 
 
 ## Closes it at once (a lookup from another book, a new session).
@@ -272,22 +273,11 @@ func close_now() -> void:
 	_finish_close()
 
 
-## The stage folded the book shut: the notebook goes back up to the corner.
-func _folded() -> void:
-	if _scrim != null and is_instance_valid(_scrim):
-		_scrim.queue_free()
-		_scrim = null
-	drop_dir = -1
-	if not Motion.live(NotebookOpenMotion.SLIDE_ID):
-		_drop_to(0.0)
-
-
 func _finish_close() -> void:
-	for n in [stage, content, _scrim]:
+	for n in [content, _scrim]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			(n as Node).queue_free()
-	stage = null
 	content = null
 	dossier = null
 	roster = null
@@ -296,7 +286,7 @@ func _finish_close() -> void:
 	drop_t = 0.0
 	drop_dir = 0
 	_set_books_open(false)
-	_layout()
+	_make_dock()
 
 
 func _set_books_open(on: bool) -> void:

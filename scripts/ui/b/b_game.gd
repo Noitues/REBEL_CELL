@@ -185,6 +185,7 @@ func _build_top() -> void:
 	hud = HudBar.new()
 	hud.name = "HudBar"
 	hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud.dock_reserve = NbTabSlide.dock_reserve()  # PHB6: the bar keeps its right end free for the tab dock
 	hud.custom_minimum_size.y = HudBar.BAND_HEIGHT
 	hud.set_screen("", "")
 	hud.loadout_button.visible = false

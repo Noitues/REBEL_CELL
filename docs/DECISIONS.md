@@ -17911,3 +17911,13 @@ edge pointers (PZ2L4 note 1). Six tests of the old path failed with it on; each 
   on (the lot is framed by `test_pz2c_lot_framing` / `test_pz2l_framing`), so it is not a lot-path bug, but the old stage's hit rects on a
   final-stretch run are unverified if the flag is ever turned off with it.
 - `test_netrun_e_street::test_off_frame_options_get_edge_pointers`: the rule holds with the number tags on; a second check pins "no pointers on the lot".
+
+## PHB6 (2026-11-29, port-b/pz2on): the HUD book dock is art's NbTabDock
+`BHudBooks` hosts `NbTabDock` (DOCK3 d647b4f94) instead of its own `NbIndexTab`s, `NotebookStage` cover and `_pose_book`. `dock.set_pose(t)` is driven
+by the view (so the time is ours): t 0 -> 1 over `hud_book_open` (`content/config/ui_motion.tres`, 1.1 s: the kit's `OPEN_S` moved there, no kit edit
+needed), the tabs, book edge and cover drop, turn and flip together, the close is the reverse. At t = 1 the dock's pages are given a clear spread
+(its tabs and edge stay) and the real open book (ROSTER / ARCHIVE content) shows under the tabs. `HudBar.dock_reserve = NbTabSlide.dock_reserve()`
+on the screens' bar. R / V, ESC, the raid playback pause (`books_open`), MotionSkip and the right-click look-up are unchanged. Dropped: the
+`FxNotebookOpen` cover-open effect (the dock's own flip replaces it) and the tab that stayed at the corner (the tabs now travel with the book).
+Note for art: the open book shows on the dock's `opened` moment as a cut from the plain-paper page to the real pages (the dock's `spread` takes
+a texture of the real open book, if art wants a cross-fade).
