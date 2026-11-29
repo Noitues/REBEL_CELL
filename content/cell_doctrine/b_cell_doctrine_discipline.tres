@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "CELL DISCIPLINE"
+text = "After a raid, each benched operative gains half the XP of the best active one."
+tags = PackedStringArray("CREW")
+effect = "bench_xp_pct"
+amount = 50
+lever = ""
+combo_of = PackedStringArray()
+id = &"b_cell_doctrine_discipline"
+proto_id = "CELL_DISCIPLINE"

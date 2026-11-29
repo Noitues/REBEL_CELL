@@ -253,7 +253,13 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	if node_type == StreetNodeState.T_BOSS:
 		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + K.lv("bossHpBase") \
 			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0)
+	# PCW1 SCORCHED EARTH: the Corp HQ boss loses the integrity the cell's lost sites took (never below the street's own bonus of 0)
+	if node_type == StreetNodeState.T_BOSS and c.scorch > 0 and c.street != null and c.street.site_id == BCampaignState.HQ:
+		add -= mini(c.scorch, maxi(0, add))
 	q.hp_bonus_add = add
+	# PCW1 GHOST PROTOCOL: the first fight of each netrun starts with corp wedges already ours
+	if c.street != null and c.street.fight_n == 0:
+		q.ghost = int(c.doc_fx.get(BCellDoctrineData.FX_FIRST_FIGHT_WEDGE, 0))
 	# v42 opening rule (page streetCfg): the guard's levers on every street fight
 	q.open_set = true
 	q.open_guard = K.lv("openGuard")
@@ -371,7 +377,8 @@ func finish_fight() -> Dictionary:
 	o.for_cs = op.cs
 	o.for_cls = op.cls
 	o.rich = n.is_elite() or s.patrol
-	o.cards = RewardRules.roll_powers(c, OFFER_CARDS, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS, o.rich, K.lv("rewardClass"), K)
+	var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))  # PCW1 OPEN SOURCE
+	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K)
 	o.imps = RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray()
 	o.uq = uq
 	c.offer = o

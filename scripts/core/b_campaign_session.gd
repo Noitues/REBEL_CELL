@@ -39,6 +39,9 @@ const STREET_SCREENS: Array[String] = [BCampaignState.SCREEN_NETRUN, BCampaignSt
 const WS_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_SAFE, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER,
 	BCampaignState.SCREEN_RECRUIT]
 const WHY_WS := "workshop_refused"
+## PCW1: screens where the doctrine moves (`doc:pick`, `doc:move`) are open: the map (HQ), the raid briefing and aftermath, the
+## netrun-complete page (a milestone met on the run is picked there).
+const DOC_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_NRWARD]
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
 
@@ -61,6 +64,8 @@ var raid: BCampaignRaid = null
 var armory: BCampaignArmory = null
 ## City weapon merges (v46, mergeAnytime; slice SY6).
 var merge: BCampaignMerge = null
+## PCW1: /root wedge damage, the doctrine stickers and milestones, the BENCH talents.
+var cell: BCellDoctrine = null
 ## PHB1: what the cell has met (the ARCHIVE's seen / owned marks and its incident reports). Derived from the campaign by `sweep`
 ## after every move, so a replay rebuilds it; never part of the digest.
 var archive: BArchiveLog = BArchiveLog.new()
@@ -98,6 +103,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
+	g.cell = BCellDoctrine.make(g)
 	C.seed = maxi(1, p_seed)
 	C.rng = ProtoRng.from_state(ProtoRng.campaign_seed(C.seed))
 	C.orng = ProtoRng.from_state(ProtoRng.operatives_seed(C.seed))
@@ -415,6 +421,7 @@ func move(m: String) -> Dictionary:
 	var sc0: String = c.screen
 	var raids0: int = c.raids.size()
 	var r: Dictionary = move0(m)
+	cell_step()
 	archive.sweep(self)
 	inputs.append(m)
 	_log_move(m, r, sc0, raids0)
@@ -423,6 +430,13 @@ func move(m: String) -> Dictionary:
 	elif c.screen != BCampaignState.SCREEN_FIGHT and c.screen != BCampaignState.SCREEN_RAID:
 		restart_at = -1
 	return r
+
+
+## PCW1: after every move the /root wedges follow HQ integrity, the milestones are checked and the doctrine effects recomputed.
+func cell_step() -> void:
+	cell.sync()
+	cell.check_milestones()
+	cell.refresh()
 
 
 func _log_move(m: String, r: Dictionary, sc0: String, raids0: int) -> void:
@@ -513,6 +527,8 @@ func move0(m: String) -> Dictionary:
 		return dev_move(b)
 	if a == "ws" and WS_SCREENS.has(c.screen):
 		return ws_move(b)
+	if a == "doc" and DOC_SCREENS.has(c.screen):
+		return cell.move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
 		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the
@@ -633,7 +649,8 @@ func shop_why(w: String, x: String) -> Dictionary:
 		"hq":
 			if c.hq_hp >= c.hq_max:
 				return _no(WHY_WS, {"rule": "hq_full"})
-			return _lack(K.lv("shopHqCost"))
+			var aim: Dictionary = cell.repair_why(x)  # PCW1: `hq:W` mends the /root wedge W first
+			return aim if not aim.is_empty() else _lack(K.lv("shopHqCost"))
 		"remove", "upgrade":
 			var f: Dictionary = c.find_card(int(x)) if x.is_valid_int() else {}
 			if f.is_empty():
@@ -669,6 +686,7 @@ func shop_move(b: String) -> Dictionary:
 			c.safety_net = true
 		"hq":
 			c.credits -= K.lv("shopHqCost")
+			cell.repair_aim(x)
 			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("shopHq"))
 		"remove":
 			var f: Dictionary = c.find_card(int(x))
@@ -720,7 +738,10 @@ func ws_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_WS, {"rule": "no_device", "kind": k})
 			return _no(WHY_WS, {"rule": "star2_already"}) if (u["dev"] as Dictionary).has(k) else _lack(K.lv("buyDevStar"))
 		"repair":
-			return _no(WHY_WS, {"rule": "hq_full"}) if c.hq_hp >= c.hq_max else _lack(K.lv("repairCost"))
+			if c.hq_hp >= c.hq_max:
+				return _no(WHY_WS, {"rule": "hq_full"})
+			var aim: Dictionary = cell.repair_why(x)  # PCW1: `repair:W` mends the /root wedge W the player picked
+			return aim if not aim.is_empty() else _lack(K.lv("repairCost"))
 		"depot":
 			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(K.lv("buyDepot"))
 		"vault":
@@ -786,6 +807,7 @@ func ws_move(b: String) -> Dictionary:
 			(u["dev"] as Dictionary)[x.to_upper()] = true
 		"repair":
 			cost = K.lv("repairCost")
+			cell.repair_aim(x)
 			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("repairAmt"))
 		"depot":
 			cost = K.lv("buyDepot")
@@ -1115,6 +1137,8 @@ func _after_street(kind: String) -> void:
 		and String(s["state"]) == "claimed" and c.op(R.op) != null
 	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
 	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
+	if rewarded:
+		cell.after_netrun()  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents
 	if won and stationing():
 		to_city(true)
 		c.adv = {"op": R.op, "site": s["id"]}

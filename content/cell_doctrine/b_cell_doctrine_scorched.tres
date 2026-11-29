@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "SCORCHED EARTH"
+text = "A site lost in a raid costs the corp HQ 1 integrity."
+tags = PackedStringArray("WAR")
+effect = "scorch"
+amount = 1
+lever = ""
+combo_of = PackedStringArray()
+id = &"b_cell_doctrine_scorched"
+proto_id = "SCORCHED_EARTH"

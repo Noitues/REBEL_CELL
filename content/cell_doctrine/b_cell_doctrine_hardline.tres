@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "HARDLINE"
+text = "Barricades +1 hp."
+tags = PackedStringArray("WAR")
+effect = "raid_lever"
+amount = 1
+lever = "devBarHp"
+combo_of = PackedStringArray()
+id = &"b_cell_doctrine_hardline"
+proto_id = "HARDLINE"

@@ -160,6 +160,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_max = q.open_max
 	c.open_tries = q.open_tries
 	c.open_hp_cap = q.open_hp_cap
+	c.ghost = q.ghost
 	return c
 
 
@@ -254,6 +255,16 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 					var g: TakeoverSegmentState = s.segs[TakeoverState.N / 2]
 					g.owner = TakeoverSegmentState.OWNER_US
 					g.hp = cfg.flip_hp
+	# PCW1 GHOST PROTOCOL: `cfg.ghost` corp wedges start ours (from the one opposite the start, clockwise; at flip hp)
+	var gl: int = cfg.ghost
+	for k in TakeoverState.N - 1:
+		if gl <= 0:
+			break
+		var gs: TakeoverSegmentState = s.segs[(TakeoverState.N / 2 + k - 1) % (TakeoverState.N - 1) + 1]
+		if gs.owner == TakeoverSegmentState.OWNER_CORP:
+			gs.owner = TakeoverSegmentState.OWNER_US
+			gs.hp = cfg.flip_hp
+			gl -= 1
 	s.iseed = seed
 	s.flags["zd"] = true  # page newFight zd: true (ZERO DAY: the first card while it holds)
 	s.esc_order = plan.esc_order.duplicate() if plan != null else esc_order_of(seed, types)

@@ -141,6 +141,26 @@ var done: Array = []
 ## and the armory offers sold since the last raid resolved (page `C.armSold` {n: raids so far, STATION: {w: [i], d: [i]}}).
 var site_stock: Dictionary = {}
 var arm_sold: Dictionary = {}
+# ---- PCW1 (designer 2026-11-28): /root wedge damage, the doctrine stickers, the milestones (BCellDoctrine owns the rules)
+## The /root wedges cracked (indices 0..hq_max-1, ascending); always hq_max - hq_hp of them (BCellDoctrine.sync).
+var root_dmg: Array[int] = []
+## Cracks ever made (the seed of the next crack's pick).
+var root_hits: int = 0
+## Doctrine stickers on /root: wedge index -> doctrine content id.
+var doc: Dictionary = {}
+## Milestones reached (BCellConfigData.milestones entries, in the order they were reached).
+var doc_ms: PackedStringArray = PackedStringArray()
+## The open milestone pick (doctrine content ids; empty = none) and the picks still waiting behind it.
+var doc_offer: PackedStringArray = PackedStringArray()
+var doc_q: int = 0
+## Netruns completed (claimed), raids on a claimed site held, corp HQ integrity taken by SCORCHED EARTH.
+var doc_runs: int = 0
+var doc_held: int = 0
+var scorch: int = 0
+## Derived (BCellDoctrine.refresh, never saved): the active effect totals {effect or "lever:NAME": n} and the active combos
+## [{id, wedges: [a, b]}].
+var doc_fx: Dictionary = {}
+var doc_combos: Array[Dictionary] = []
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.

@@ -1,0 +1,371 @@
+class_name BCellDoctrine
+extends RefCounted
+## PCW1 (designer 2026-11-28, CELL_AND_ARCHIVE_PLAN Part 1 B and C): the cell-wide layer of a Campaign B campaign.
+## - /root damage: HQ integrity is the /root wheel's wedges (hq_max of them); each point lost cracks one wedge, picked on a stream of its
+##   own (the campaign seed and the cracks so far; ties by index), so no other stream moves. A repair mends the wedge the player picks
+##   (`ws:repair:W`, `shop:hq:W`), any other repair the lowest-index cracked wedge first (`sync`).
+## - Doctrine: milestones (BCellConfigData.milestones) each open a slot and offer a pick of doctrine stickers; a sticker goes on any free
+##   wedge; a combo turns on while its two parts (sharing a tag) sit on touching, uncracked wedges; a cracked wedge switches its sticker
+##   off until it is repaired.
+## - BENCH talents: a talent listed in BCellConfigData.bench_talents gives its effect after each netrun while its operative is benched.
+## Doctrine and bench rules apply in city mode only (`on`); the prototype goldens never see them. Every rule is a pure function of the
+## campaign state, so a replay of the inputs (the save) rebuilds it.
+
+const WHY_DOC := "doctrine_refused"
+const MOVE_PICK := "pick"
+const MOVE_MOVE := "move"
+## Stream salts (crack picks, milestone offers).
+const SALT_CRACK := 0x0D0C7
+const SALT_OFFER := 0x0D0C8
+
+static var _docs: Dictionary = {}
+static var _ids: Array = []
+
+var _w: WeakRef = null
+var g: BCampaignSession:
+	get:
+		return _w.get_ref() as BCampaignSession
+var cfg: BCellConfigData = null
+
+
+static func make(p_g: BCampaignSession) -> BCellDoctrine:
+	var d := BCellDoctrine.new()
+	d._w = weakref(p_g)
+	d.cfg = BCellConfigData.shipped()
+	return d
+
+
+## Every doctrine sticker (content id -> BCellDoctrineData), loaded once.
+static func docs() -> Dictionary:
+	if _docs.is_empty():
+		var names: Array = Array(DirAccess.get_files_at(BCellConfigData.DOCTRINE_DIR))
+		for f in names:
+			var fn: String = String(f).trim_suffix(".remap")
+			if fn.ends_with(".tres"):
+				var r: BCellDoctrineData = load(BCellConfigData.DOCTRINE_DIR.path_join(fn)) as BCellDoctrineData
+				if r != null:
+					_docs[String(r.id)] = r
+		_ids = _docs.keys()
+		_ids.sort()
+	return _docs
+
+
+## Content ids in id order.
+static func ids() -> Array:
+	docs()
+	return _ids
+
+
+## The doctrine sticker `id`, or null.
+static func doc_of(id: String) -> BCellDoctrineData:
+	return docs().get(id, null) as BCellDoctrineData
+
+
+## Problems across the stickers: each one's own, and every combo's parts exist, are pick stickers and share a tag.
+static func check_all() -> PackedStringArray:
+	var errors := PackedStringArray()
+	for id in ids():
+		var d: BCellDoctrineData = docs()[id]
+		errors.append_array(d.validate())
+		if d.is_combo():
+			var a: BCellDoctrineData = doc_of(d.combo_of[0])
+			var b: BCellDoctrineData = doc_of(d.combo_of[1]) if d.combo_of.size() > 1 else null
+			if a == null or b == null or a.is_combo() or b.is_combo():
+				errors.append("Cell doctrine %s: its parts must be two pick stickers." % id)
+			elif not _share_tag(a, b):
+				errors.append("Cell doctrine %s: its parts share no tag." % id)
+	return errors
+
+
+static func _share_tag(a: BCellDoctrineData, b: BCellDoctrineData) -> bool:
+	for t in a.tags:
+		if b.tags.has(t):
+			return true
+	return false
+
+
+func _c() -> BCampaignState:
+	return g.c
+
+
+## The doctrine and bench rules apply (a city-mode campaign with the layer on).
+func on() -> bool:
+	return g.paired() and cfg.doctrine_on
+
+
+# ------------------------------------------------------------------------------------------------ /root damage
+
+## The crack stream's seed: the campaign seed and the cracks so far.
+static func crack_seed(c_seed: int, hits: int) -> int:
+	return ProtoNum.to_int32(ProtoNum.imul(c_seed, ProtoNum.to_int32(0x9E3779B1)) ^ ProtoNum.imul(hits + 1, ProtoNum.to_int32(0x85EBCA6B)) ^ SALT_CRACK)
+
+
+## Keeps the cracked wedges equal to the integrity lost: new damage cracks seeded picks among the whole wedges (index order), a repair
+## nobody aimed mends the lowest-index cracked wedge first. Called after every move.
+func sync() -> void:
+	var C := _c()
+	var want: int = clampi(C.hq_max - C.hq_hp, 0, C.hq_max)
+	while C.root_dmg.size() > want:
+		C.root_dmg.remove_at(0)
+	while C.root_dmg.size() < want:
+		var whole: Array[int] = []
+		for i in C.hq_max:
+			if not C.root_dmg.has(i):
+				whole.append(i)
+		var rng := ProtoRng.from_state(crack_seed(C.seed, C.root_hits))
+		C.root_dmg.append(whole[rng.next_below(whole.size())])
+		C.root_hits += 1
+		C.root_dmg.sort()
+
+
+## The wedge `w` is cracked.
+func cracked(w: int) -> bool:
+	return _c().root_dmg.has(w)
+
+
+## Why a repair aimed at wedge `x` is refused ({} = legal; "" = no aim, the lowest-index wedge).
+func repair_why(x: String) -> Dictionary:
+	if x == "":
+		return {}
+	if not x.is_valid_int() or not cracked(int(x)):
+		return {"ok": false, "why": WHY_DOC, "rule": "wedge_not_cracked", "wedge": x}
+	return {}
+
+
+## A repair aimed at wedge `x` mends it first (the rest of the repair goes lowest index first at `sync`).
+func repair_aim(x: String) -> void:
+	if x != "" and x.is_valid_int():
+		_c().root_dmg.erase(int(x))
+
+
+## The wedges a repair of `n` aimed at `x` mends, in order (preview == result: `repair_aim` then `sync`).
+func repair_preview(x: String, n: int) -> Array[int]:
+	var out: Array[int] = []
+	var left: Array[int] = _c().root_dmg.duplicate()
+	if x != "" and x.is_valid_int() and left.has(int(x)) and n > 0:
+		out.append(int(x))
+		left.erase(int(x))
+	while out.size() < n and not left.is_empty():
+		out.append(left.pop_front())
+	return out
+
+
+# ------------------------------------------------------------------------------------------------ doctrine
+
+## Slots open on /root (one per milestone reached, at most slots_max).
+func slots() -> int:
+	return mini(_c().doc_ms.size(), cfg.slots_max)
+
+
+## Recomputes the active effects and combos (a cracked wedge's sticker is off; a combo needs both parts on touching whole wedges).
+func refresh() -> void:
+	var C := _c()
+	C.doc_fx = {}
+	C.doc_combos = []
+	if not on():
+		return
+	var on_at: Dictionary = {}
+	var ws: Array = C.doc.keys()
+	ws.sort()
+	for w in ws:
+		if cracked(int(w)):
+			continue
+		var d: BCellDoctrineData = doc_of(String(C.doc[w]))
+		if d == null:
+			continue
+		on_at[int(w)] = String(d.id)
+		_add_fx(C, d)
+	for id in ids():
+		var d: BCellDoctrineData = docs()[id]
+		if not d.is_combo():
+			continue
+		for w in ws:
+			var a: int = int(w)
+			var b: int = (a + 1) % maxi(1, C.hq_max)
+			if on_at.has(a) and on_at.has(b) and (
+					(on_at[a] == d.combo_of[0] and on_at[b] == d.combo_of[1]) or (on_at[a] == d.combo_of[1] and on_at[b] == d.combo_of[0])):
+				C.doc_combos.append({"id": String(id), "wedges": [a, b]})
+				_add_fx(C, d)
+				break
+
+
+static func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
+	var k: String = d.effect if d.effect != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever
+	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount
+
+
+## The active total of effect `k` (0 = off).
+func fx(k: String) -> int:
+	return int(_c().doc_fx.get(k, 0))
+
+
+## The milestone `m` ("kind:n") holds now.
+func milestone_met(m: String) -> bool:
+	var C := _c()
+	var q: PackedStringArray = m.split(":")
+	var n: int = int(q[1])
+	match q[0]:
+		BCellConfigData.MS_TIER:
+			for s in C.sites:
+				if int(s.get("tier", 0)) == n and String(s.get("state", "")) == "claimed":
+					return true
+			return false
+		BCellConfigData.MS_HELD:
+			return C.doc_held >= n
+		BCellConfigData.MS_HACK:
+			return C.hacks.size() >= n
+		BCellConfigData.MS_NETRUNS:
+			return C.doc_runs >= n
+	return false
+
+
+## Raises the milestones met (config order; never lowered); each queues a pick; opens the next pick when none is open.
+func check_milestones() -> void:
+	if not on():
+		return
+	var C := _c()
+	for m in cfg.milestones:
+		if not C.doc_ms.has(m) and C.doc_ms.size() < cfg.slots_max and milestone_met(m):
+			C.doc_ms.append(m)
+			C.doc_q += 1
+	while C.doc_offer.is_empty() and C.doc_q > 0:
+		C.doc_q -= 1
+		C.doc_offer = roll_offer()
+
+
+## The offer seed: the campaign seed and the milestones reached.
+static func offer_seed(c_seed: int, n: int) -> int:
+	return ProtoNum.to_int32(ProtoNum.imul(c_seed, ProtoNum.to_int32(0x9E3779B1)) ^ ProtoNum.imul(n + 1, ProtoNum.to_int32(0xC2B2AE35)) ^ SALT_OFFER)
+
+
+## A pick of up to pick_n pick stickers not on /root yet (id order shuffled on the offer stream).
+func roll_offer() -> PackedStringArray:
+	var C := _c()
+	var pool: Array = []
+	var placed: Array = C.doc.values()
+	for id in ids():
+		if not (docs()[id] as BCellDoctrineData).is_combo() and not placed.has(id):
+			pool.append(id)
+	ProtoRng.from_state(offer_seed(C.seed, C.doc_ms.size())).shuffle(pool)
+	return PackedStringArray(pool.slice(0, cfg.pick_n))
+
+
+## Why doctrine move `b` (`pick:N@W`, `move:A@B`) is refused ({} = legal). Pure (preview == result).
+func why(b: String) -> Dictionary:
+	if not on():
+		return _no("doctrine_off")
+	var C := _c()
+	var p: Dictionary = parse(b)
+	if p.is_empty():
+		return _no("not_a_doctrine_move", {"move": b})
+	var to: int = int(p["to"])
+	if to < 0 or to >= C.hq_max:
+		return _no("no_such_wedge", {"wedge": to})
+	if C.doc.has(to):
+		return _no("wedge_taken", {"wedge": to})
+	if String(p["k"]) == MOVE_PICK:
+		var i: int = int(p["i"])
+		if i < 0 or i >= C.doc_offer.size():
+			return _no("not_offered", {"pick": i})
+		return {}
+	if not C.doc.has(int(p["i"])):
+		return _no("no_sticker", {"wedge": p["i"]})
+	return {}
+
+
+## Parses `pick:N@W` / `move:A@B`: {k, i, to}; {} = not a doctrine move.
+static func parse(b: String) -> Dictionary:
+	var q: PackedStringArray = b.split(":")
+	if q.size() != 2 or (q[0] != MOVE_PICK and q[0] != MOVE_MOVE):
+		return {}
+	var r: PackedStringArray = q[1].split("@")
+	if r.size() != 2 or not r[0].is_valid_int() or not r[1].is_valid_int():
+		return {}
+	return {"k": q[0], "i": int(r[0]), "to": int(r[1])}
+
+
+## Doctrine move `b`: a pick goes on its wedge (the next waiting pick opens); a placed sticker moves to a free wedge (HQ only, free).
+func move(b: String) -> Dictionary:
+	var w: Dictionary = why(b)
+	if not w.is_empty():
+		return w
+	var C := _c()
+	var p: Dictionary = parse(b)
+	if String(p["k"]) == MOVE_PICK:
+		C.doc[int(p["to"])] = C.doc_offer[int(p["i"])]
+		C.doc_offer = PackedStringArray()
+		check_milestones()
+	else:
+		C.doc[int(p["to"])] = C.doc[int(p["i"])]
+		C.doc.erase(int(p["i"]))
+	refresh()
+	return {"ok": true}
+
+
+func _no(rule: String, extra: Dictionary = {}) -> Dictionary:
+	var r: Dictionary = {"ok": false, "why": WHY_DOC, "rule": rule}
+	r.merge(extra)
+	return r
+
+
+# ------------------------------------------------------------------------------------------------ hooks
+
+## After a completed (claimed) netrun: the count, then each benched operative's BENCH talents (crew order, talent order).
+## Returns the bench effects applied [{cs, tal, effect, n}] (the view's record).
+func after_netrun() -> Array:
+	var out: Array = []
+	if not on():
+		return out
+	var C := _c()
+	C.doc_runs += 1
+	for o in C.crew:
+		if not g.is_benched(o.id):
+			continue
+		for t in o.tal:
+			var e: Dictionary = bench_of(t)
+			if e.is_empty():
+				continue
+			var n: int = int(e["n"])
+			match String(e["effect"]):
+				BCellConfigData.BENCH_XP_ACTIVE:
+					for a in g.active_crew():
+						a.xp += n
+				BCellConfigData.BENCH_CREDITS:
+					C.credits += n
+				BCellConfigData.BENCH_REPAIR:
+					C.hq_hp = mini(C.hq_max, C.hq_hp + n)
+			out.append({"cs": o.cs, "tal": t, "effect": e["effect"], "n": n})
+	return out
+
+
+## The bench entry of talent `t` (proto id): {effect, n}, or {} when the talent has no BENCH tag.
+func bench_of(t: String) -> Dictionary:
+	var e: Variant = cfg.bench_talents.get(t, null)
+	return e as Dictionary if e is Dictionary else {}
+
+
+## After a raid's aftermath: a held raid on a claimed site counts; SCORCHED EARTH takes corp HQ integrity for a site lost;
+## CELL DISCIPLINE gives each benched operative `bench_xp_pct` percent of the best XP an active operative gained (`xp0`: id -> XP
+## before the raid). Returns {scorch: n, bench_xp: [{cs, xp}]}.
+func after_raid(site_raid: bool, held: bool, site_lost: bool, xp0: Dictionary) -> Dictionary:
+	var r: Dictionary = {"scorch": 0, "bench_xp": []}
+	if not on():
+		return r
+	var C := _c()
+	if site_raid and held:
+		C.doc_held += 1
+	if site_raid and site_lost and fx(BCellDoctrineData.FX_SCORCH) > 0:
+		C.scorch += fx(BCellDoctrineData.FX_SCORCH)
+		r["scorch"] = fx(BCellDoctrineData.FX_SCORCH)
+	var pct: int = fx(BCellDoctrineData.FX_BENCH_XP_PCT)
+	if pct > 0:
+		var best: int = 0
+		for o in g.active_crew():
+			best = maxi(best, o.xp - int(xp0.get(o.id, o.xp)))
+		var gain: int = best * pct / 100
+		if gain > 0:
+			for o in C.crew:
+				if g.is_benched(o.id):
+					o.xp += gain
+					(r["bench_xp"] as Array).append({"cs": o.cs, "xp": gain})
+	return r

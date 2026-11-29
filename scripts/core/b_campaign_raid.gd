@@ -765,6 +765,14 @@ func ws_lv() -> Dictionary:
 		if d.has(dk):
 			for pair in g.cr.device_stars[dk]:
 				o[String(pair[0])] = rl(String(pair[0])) + lv(String(pair[1]))
+	# PCW1: a doctrine's raid lever (HARDLINE: barricade hp) on top (empty outside city mode)
+	var fx: Dictionary = _c().doc_fx
+	var fk: Array = fx.keys()
+	fk.sort()
+	for k in fk:
+		if String(k).begins_with("lever:"):
+			var name: String = String(k).trim_prefix("lever:")
+			o[name] = int(o.get(name, rl(name))) + int(fx[k])
 	return o
 
 
@@ -1566,6 +1574,9 @@ func aftermath() -> void:
 	var kp: int = _settle_cash(s)
 	if dh != 0:
 		g.heat_add(dh)
+	var xp0: Dictionary = {}
+	for o in C.crew:
+		xp0[o.id] = o.xp
 	var settled: Dictionary = _settle_crew(s)
 	var lv0: Dictionary = settled["lv0"]
 	var crew_stats: Array = []
@@ -1573,6 +1584,9 @@ func aftermath() -> void:
 		crew_stats.append({"k": o["cs"], "cls": o["cls"], "kills": int(C.rstat["kills"].get(o["cs"], 0)), "lv": o["lv"],
 			"up": int(o["lv"]) - int(lv0[o["cs"]]) if lv0.has(o["cs"]) else 0})
 	_aftermath_tail(s, r, sr, s_site, s_lost, grade, h0, held, reached, hq_raw, hq_dmg, hq0, cred_clean, left, kp, crew_stats)
+	# PCW1: a held site raid counts toward a milestone, SCORCHED EARTH and CELL DISCIPLINE (city mode only; the record gains `cell`)
+	if g.cell.on():
+		C.after["cell"] = g.cell.after_raid(s_site, held, s_lost, xp0)
 
 
 ## Page `settleCash(C, s)`: the raid credits an operative did not spend come home (raidCreditsKeep, raidKeepMax), at the
