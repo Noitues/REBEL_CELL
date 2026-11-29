@@ -20,10 +20,10 @@ const FOOT_H := 70
 const PAD := 10
 const SETTLE := 6
 const FRAMES: Array[String] = ["empty", "mid", "combo"]
-const FRAME_WORDS: Array[String] = ["1  empty: nothing picked yet", "2  mid-campaign: some picks made", "3  one combo shown (hypothetical)"]
+const FRAME_WORDS: Array[String] = ["1  empty: nothing picked yet", "2  mid-campaign: some picks made", "3  one synergy shown (hypothetical)"]
 const OPTIONS: Array[String] = ["a", "b"]
 const OPTION_WORDS: Array[String] = ["(a)  boxes joined by lines", "(b)  talent sticker wheel"]
-const COMBO_WORDS := "COMBO: name hypothetical"
+const COMBO_WORDS := "SYNERGY: hypothetical"
 
 var out_dir: String = "user://ptt1"
 var seed_n: int = 5
@@ -114,11 +114,12 @@ func _boxes(pool: Array[Dictionary], fr: String) -> Control:
 		"combo":
 			v.picks.assign([0, 1, 2, 0])
 			v.combo = [[1, 1], [2, 2]]
-			v.combo_label = COMBO_WORDS
+			v.combo_label = "COMBO: name hypothetical"
 	return v
 
 
-## Option (b): the wheel; the BENCH talent goes in ring 2, and ring 2 wedge 0 stacks on ring 1 wedge 0 for the combo.
+## Option (b): the core + three rings. Mid: some segments filled; combo: ring 2 segment 0 (over ring 1 segments 0 and 1) and ring 1
+## segment 0 filled, so their shared border lights. The six kit pictograms are handed out in turn (there are no talent icons yet).
 func _wheel(pool: Array[Dictionary], fr: String) -> Control:
 	var v: Control = WheelView.new()
 	var b: Dictionary = {}
@@ -128,24 +129,27 @@ func _wheel(pool: Array[Dictionary], fr: String) -> Control:
 			b = l
 		else:
 			rest.append(l)
-	var tray: Array[Dictionary] = []
+	var all: Array[Dictionary] = [b]
+	all.append_array(rest)
+	for i in all.size():
+		all[i]["motif"] = HqStickerKit.MOTIFS[i % HqStickerKit.MOTIFS.size()]
+	var put := func(key: String, leaf: Dictionary) -> void: v.placed[key] = leaf
 	match fr:
-		"empty":
-			tray.append(b)
-			tray.append_array(rest.slice(0, 7))
-			v.hover = [0, 2]
 		"mid":
-			v.placed.assign([{0: rest[0], 2: rest[1], 3: rest[2]}, {2: b}, {}])
-			tray.append_array(rest.slice(3, 9))
-			v.held = rest[3]
-			v.hover = [1, 0]
-			tray.remove_at(0)
+			put.call("0:0", rest[0])
+			put.call("0:1", rest[1])
+			put.call("0:3", b)
+			put.call("1:1", rest[2])
+			put.call("2:4", rest[3])
 		"combo":
-			v.placed.assign([{0: rest[0], 2: rest[1], 3: rest[2]}, {0: rest[3], 2: b}, {}])
-			tray.append_array(rest.slice(4, 10))
-			v.combo = [[[0, 0], [1, 0]]]
-			v.combo_label = COMBO_WORDS
-	v.tray.assign(tray)
+			v.core = rest[4]
+			put.call("0:0", rest[0])
+			put.call("0:1", rest[1])
+			put.call("0:3", b)
+			put.call("1:0", rest[3])
+			put.call("2:4", rest[2])
+			v.synergy = [1, 0, 0]
+			v.synergy_words = COMBO_WORDS
 	return v
 
 
@@ -174,8 +178,8 @@ func _sheet(frames: Array[Image]) -> Image:
 			im.resize(CELL.x, CELL.y, Image.INTERPOLATE_LANCZOS)
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, CELL), Vector2i(PAD + c * (CELL.x + PAD), y + LABEL_H))
 	var fy: int = h - FOOT_H + 26
-	caps.text(font, Vector2(PAD, fy), "Same operative, same real talents (read from content). Left page = the game's own. The columns' links and the combo are hypothetical:", 20, Color("#FFFFFF"))
-	caps.text(font, Vector2(PAD, fy + 26), "no talent tier, prerequisite or combo rule exists in content. BENCH tag (PCW1) shown on one talent in each option.", 20, Color("#FFFFFF"))
+	caps.text(font, Vector2(PAD, fy), "Same operative, same real talents (read from content). Left page = the game's own. The columns' links and the synergy are hypothetical:", 20, Color("#FFFFFF"))
+	caps.text(font, Vector2(PAD, fy + 26), "no talent tier, prerequisite or combo rule exists in content. Wheel icons are placeholders. BENCH tag (PCW1) shown on one talent in each option.", 20, Color("#FFFFFF"))
 	await _frames(4)
 	var cap_img: Image = lab_vp.get_texture().get_image()
 	cap_img.convert(Image.FORMAT_RGBA8)
