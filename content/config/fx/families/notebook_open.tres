@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="FxFamilyEvents" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_effect_data.gd" id="1_fx"]
 [ext_resource type="Script" path="res://scripts/ui/kit/fx/fx_event_data.gd" id="2_ev"]
@@ -159,29 +159,20 @@ length_ms = 33
 size_px = 14
 color = Color(0, 0, 0, 0.5)
 
-[sub_resource type="Resource" id="e18"]
-script = ExtResource("1_fx")
-kind = &"fleck"
-count = 3
-size_px = 3
-spread_px = 16
-cone_deg = 100
-color = Color(1, 0.23922, 0.65882, 1)
-
 [sub_resource type="Resource" id="v19"]
 script = ExtResource("2_ev")
 id = &"notebook_open_page_turn"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
-impact_ms = 170
+impact_ms = 240
 settle_ms = 50
 anticipation_trans = 4
 anticipation_ease = 1
-impact_trans = 5
-impact_ease = 1
+impact_trans = 1
+impact_ease = 2
 reach_px = 0
-knock = 2
-effects = Array[ExtResource("1_fx")]([SubResource("e17"), SubResource("e18")])
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e17")])
 
 [sub_resource type="Resource" id="e20"]
 script = ExtResource("1_fx")
@@ -190,29 +181,20 @@ length_ms = 33
 size_px = 14
 color = Color(0, 0, 0, 0.5)
 
-[sub_resource type="Resource" id="e21"]
-script = ExtResource("1_fx")
-kind = &"fleck"
-count = 3
-size_px = 3
-spread_px = 16
-cone_deg = 100
-color = Color(1, 0.23922, 0.65882, 1)
-
 [sub_resource type="Resource" id="v22"]
 script = ExtResource("2_ev")
 id = &"notebook_open_archive_tab"
 budget_motion = &"page_flip"
 tier = &"fx_beat"
-impact_ms = 150
-settle_ms = 40
+impact_ms = 220
+settle_ms = 50
 anticipation_trans = 4
 anticipation_ease = 1
-impact_trans = 5
-impact_ease = 1
+impact_trans = 1
+impact_ease = 2
 reach_px = 0
-knock = 2
-effects = Array[ExtResource("1_fx")]([SubResource("e20"), SubResource("e21")])
+knock = 0
+effects = Array[ExtResource("1_fx")]([SubResource("e20")])
 
 [sub_resource type="Resource" id="e23"]
 script = ExtResource("1_fx")
@@ -225,15 +207,15 @@ color = Color(0, 0, 0, 0.5)
 script = ExtResource("2_ev")
 id = &"notebook_open_sheet_back"
 budget_motion = &"page_flip"
-tier = &"fx_whisper"
-impact_ms = 110
-settle_ms = 30
+tier = &"fx_beat"
+impact_ms = 220
+settle_ms = 50
 anticipation_trans = 4
 anticipation_ease = 1
-impact_trans = 5
-impact_ease = 1
+impact_trans = 1
+impact_ease = 2
 reach_px = 0
-knock = 1
+knock = 0
 effects = Array[ExtResource("1_fx")]([SubResource("e23")])
 
 [resource]
