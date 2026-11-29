@@ -44,3 +44,25 @@ func test_keys_are_r_and_v_and_no_red() -> void:
 	for t in NbTabSlide.TABS:
 		var c: Color = t["color"]
 		assert_false(c.r > 0.8 and c.g < 0.3 and c.b < 0.3, "no red tab")
+
+
+func test_stack_avoids_hud_panels_and_reports_when_no_band_is_free() -> void:
+	var s := Vector2(1920.0, 1080.0)
+	var none: Array[Rect2] = []
+	assert_almost_eq(NbTabSlide.stack_top(s, none), roundf(s.y * NbTabSlide.TAB_TOP_K), 0.001)
+	var low: Array[Rect2] = [Rect2(s.x - 400.0, 0.0, 400.0, 400.0)]
+	var top: float = NbTabSlide.stack_top(s, low)
+	assert_true(top >= 400.0 and top + NbTabSlide.stack_h() <= s.y, "stack moved below the panel")
+	assert_true(NbTabSlide.fits(s, low))
+	var wall: Array[Rect2] = [Rect2(s.x - 400.0, 100.0, 400.0, 900.0)]
+	assert_false(NbTabSlide.fits(s, wall), "no free band: the host keeps reserve_px free")
+	assert_true(NbTabSlide.reserve_px() >= NbTabSlide.PEEK + NbTabSlide.HOVER_PULL)
+
+
+func test_hover_pulls_out_and_lifts() -> void:
+	var s := Vector2(1920.0, 1080.0)
+	var a: Rect2 = NbTabSlide.tab_rect(0, s)
+	var b: Rect2 = NbTabSlide.tab_rect(0, s, 0.0, true)
+	assert_true(b.position.x < a.position.x - NbTabSlide.HOVER_PULL + 0.5)
+	assert_true(b.position.y < a.position.y)
+	assert_true(NbTabSlide.PEEK >= 90.0 and NbTabSlide.KEY_PX >= 28)

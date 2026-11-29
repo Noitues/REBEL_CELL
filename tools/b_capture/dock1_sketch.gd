@@ -11,10 +11,13 @@ const FRAME := Vector2(1920.0, 1080.0)
 const ROWS: Array[Dictionary] = [
 	{"key": "03_map", "name": "map", "slot": 0},
 	{"key": "05_fight", "name": "fight", "slot": 1},
-	{"key": "15_hq_disk_map", "name": "HQ", "slot": 0},
+	{"key": "15_hq_disk_map", "name": "HQ", "slot": 0, "avoid": [Rect2(1470.0, 100.0, 430.0, 940.0)]},
 ]
 const STATES: Array[String] = ["parked", "hover", "sliding in", "open"]
-const SLIDE_T := 0.45
+const SRC_W := 1280.0
+const SLIDE_T := 0.2
+const STREAKS := 6
+const GUTTER := Color("#070a1c")
 const SCRIM_A := 0.55
 const SETTLE := 5
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
@@ -32,6 +35,8 @@ var base_dir: String = ""
 var grab: bool = false
 var game: BGame = null
 var seed_n: int = 7
+var open_rects: Dictionary = {}
+var _reserve: float = 0.0
 
 
 func _ready() -> void:
@@ -67,19 +72,50 @@ func _grab() -> void:
 		if c.screen == BCampaignState.SCREEN_MAP and not have_map:
 			have_map = true
 			await _backdrop("03_map")
+			await _open_shot("03_map", true)
 			game.open_hq()
 			await _backdrop("15_hq_disk_map")
+			await _open_shot("15_hq_disk_map", true)
 			game._close_overlay()
 		elif c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome == "":
 			await _backdrop("05_fight")
+			await _open_shot("05_fight", false)
 			break
 		var m: String = Driver.next_move(game.gs)
 		if m == "" or not bool(game.apply_intent(m)["ok"]):
 			print("dock1: driver stopped at ", m)
 			break
 		await get_tree().process_frame
+	var f := FileAccess.open(out_dir.path_join("open_rects.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(open_rects))
+	f.close()
 	print("dock1: grab done")
 	get_tree().quit(0)
+
+
+## The real opened notebook (ROSTER or ARCHIVE) as the game shows it, over the backdrop `nm`; its rect (1280 x 720 px) is kept.
+func _open_shot(nm: String, roster: bool) -> void:
+	var b: BHudBooks = game.books
+	b.visible = true
+	var ok: bool = b.open_roster() if roster else b.open_archive()
+	if not ok:
+		print("dock1: open refused for ", nm)
+		b.visible = false
+		return
+	for i in MOTION_WAIT_CAP:
+		if b.stage != null and b.stage.state == NotebookStage.State.OPEN:
+			break
+		await get_tree().process_frame
+	(b.archive_nb if roster else b.roster_nb).visible = false  # the other parked strip is the old dock: not part of the sketch
+	await _frames(CITY_SETTLE)
+	var rc: Rect2 = b.call("_book_rect")
+	open_rects[nm] = [rc.position.x, rc.position.y, rc.size.x, rc.size.y]
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(nm + "_open.png"))
+	print("dock1: open ", nm, " ", rc)
+	b.close_now()
+	(b.archive_nb if roster else b.roster_nb).visible = true
+	b.visible = false
+	await _frames(SETTLE)
 
 
 func _backdrop(nm: String) -> void:
@@ -108,22 +144,37 @@ func _run() -> void:
 	vp.size = Vector2i(FRAME)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
+	var rects: Dictionary = {}
+	var jf: String = base_dir.path_join("open_rects.json")
+	if FileAccess.file_exists(jf):
+		rects = JSON.parse_string(FileAccess.get_file_as_string(jf))
 	var frames: Array[Image] = []
 	for row in ROWS:
-		var img: Image = Image.load_from_file(base_dir.path_join(row["key"] + ".png"))
-		if img == null:
+		var avoid: Array[Rect2] = []
+		for r in row.get("avoid", []):
+			avoid.append(r)
+		var closed: Image = Image.load_from_file(base_dir.path_join(row["key"] + ".png"))
+		var opened: Image = Image.load_from_file(base_dir.path_join(row["key"] + "_open.png"))
+		if closed == null or opened == null:
 			push_error("dock1: missing backdrop " + row["key"])
 			continue
-		img.resize(int(FRAME.x), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
+		var reserve: float = 0.0 if NbTabSlide.fits(FRAME, avoid) else NbTabSlide.reserve_px()
+		_reserve = reserve
 		for st in STATES.size():
 			for c in vp.get_children():
 				vp.remove_child(c)
 				c.free()
+			var img: Image = (opened if st == 3 else closed).duplicate()
+			img.resize(int(FRAME.x - reserve), int(FRAME.y), Image.INTERPOLATE_LANCZOS)
+			var gut := ColorRect.new()  # the strip the host keeps free when no band is clear of its panels
+			gut.color = GUTTER
+			gut.size = FRAME
+			vp.add_child(gut)
 			var bg := TextureRect.new()
 			bg.texture = ImageTexture.create_from_image(img)
-			bg.size = FRAME
+			bg.size = Vector2(img.get_size())
 			vp.add_child(bg)
-			_dock(vp, int(row["slot"]), st)
+			_dock(vp, int(row["slot"]), st, avoid, rects.get(row["key"], []) as Array)
 			await _frames(SETTLE)
 			var f: Image = vp.get_texture().get_image()
 			f.save_png(out_dir.path_join("dock1_%s_%s.png" % [row["name"], STATES[st].replace(" ", "_")]))
@@ -135,39 +186,37 @@ func _run() -> void:
 	get_tree().quit(0)
 
 
-## Builds the dock in state `st` (0 parked, 1 hover, 2 sliding in, 3 open) for the tab `slot` on `host`.
-func _dock(host: Node, slot: int, st: int) -> void:
-	var t: float = 0.0
+## Builds the dock in state `st` (0 parked, 1 hover, 2 sliding in, 3 open) for the tab `slot` on `host`. `open_rect`: the real opened
+## notebook's rect in the game's 1280 x 720 px (state 3).
+func _dock(host: Node, slot: int, st: int, avoid: Array[Rect2], open_rect: Array) -> void:
+	var t: float = SLIDE_T if st == 2 else 0.0
+	var title: String = String(NbTabSlide.TABS[slot]["word"])
+	var rect: Rect2 = NbTabSlide.book_rect(FRAME, t)
 	if st == 2:
-		t = SLIDE_T
-	elif st == 3:
-		t = 1.0
-	if t > 0.0:
 		var scrim := ColorRect.new()
 		scrim.color = Color(0, 0, 0, SCRIM_A * t)
 		scrim.size = FRAME
 		host.add_child(scrim)
-	var title: String = String(NbTabSlide.TABS[slot]["word"])
-	var rect: Rect2 = NbTabSlide.book_rect(FRAME, t)
-	if st == 2:
+		for i in STREAKS:  # speed streaks behind the book: it is moving
+			var y: float = rect.position.y + rect.size.y * (float(i) + 0.5) / float(STREAKS)
+			var ln := ColorRect.new()
+			ln.color = Color(Palette.PAPER, 0.18)
+			ln.position = Vector2(rect.position.x + rect.size.x * 0.1, y)
+			ln.size = Vector2(FRAME.x - rect.position.x, 3.0)
+			host.add_child(ln)
 		var nb := ClosedNotebook.new(title, NotebookCoverArt.STYLE_ARCHIVE if slot == 1 else NotebookCoverArt.STYLE_ROSTER)
 		nb.fit(rect.size, 1.0)
 		nb.rotation_degrees = 0.0
 		nb.pivot_offset = Vector2.ZERO
 		nb.position = rect.position
 		host.add_child(nb)
-	elif st == 3:
-		var bk: NotebookBook = NotebookPieces.book(Vector2.ZERO, rect.size.y)
-		bk.position = Vector2(FRAME.x - bk.size.x - NbTabSlide.BOOK_MARGIN.x, (FRAME.y - bk.size.y) * 0.5)
-		host.add_child(bk)
-		rect = Rect2(bk.position, bk.size)
 	for s in NbTabSlide.TABS.size():
 		var tab := NbIndexTab.new(s)
 		var mine: bool = s == slot
 		tab.hot = st == 1 and mine
-		var tr: Rect2 = NbTabSlide.tab_rect(s, FRAME, t if mine else 0.0, tab.hot)
-		if mine and st == 3:
-			tr.position.x = rect.position.x - NbTabSlide.TAB_SIZE.x + NbTabSlide.RIDE_OVERLAP
+		var tr: Rect2 = NbTabSlide.tab_rect(s, FRAME, t if mine else 0.0, tab.hot, avoid)
+		if mine and st == 3 and open_rect.size() == 4:
+			tr = NbTabSlide.tab_riding(s, FRAME, float(open_rect[0]) * (FRAME.x - _reserve) / SRC_W, avoid)  # on the real book's left edge
 		tab.position = tr.position
 		host.add_child(tab)
 
