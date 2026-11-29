@@ -17195,3 +17195,15 @@ Supersedes the compact-block option (A) and the follow-only option (B) of the PZ
 Designer (art-pass session, relayed 2026-11-28): "Pause the raid effect work till we can rework Raid visuals at the basic level".
 Build does not wire any raid world FX seams. Combat / HUD / notebook effects continue: art-pass sends one READY with a single seam
 patch after the designer signs off FX5-1/2/3 (round-1 notes in art/fx4 docs/handoff/art_fx1/FEEDBACK_R1.md). art/fx4 is not merged until then.
+
+## 2026-11-28 Designer answers on the PZ2C sheet; contacts art deferred
+Designer 2026-11-28: "1. A 2. A 3. A, but not too much 4. A". Rulings:
+1. A: a netrun column's rooms stay within a band of storeys near the street plus one underground level, so the focus framing stays
+   tight (room placement rule; band in config).
+2. A: the overview is a short establishing shot; small rooms are fine as long as each room has a marker that stays readable.
+3. A, "but not too much": the towers above the rooms' storeys are darkened / desaturated a little so the rooms stay the subject;
+   the city must still read as the city.
+4. A: once 1-3 are in, the look match against today's plate goes to the art-pass session; build keeps the systems.
+Contacts' pictures: "not reworking this yet, stop asking" (deferred; do not ask again until the designer raises it).
+City map markers for contacts: "Need more context" (explained again with an image before any choice).
+Fight notebook height: held until art-pass's FX5 notebook work lands; then the coordinator checks whether it answers it.
