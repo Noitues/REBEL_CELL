@@ -17214,3 +17214,4 @@ polaroid or pin look". Ruling: a claimed site with a contact shows a standing ho
 operative placement holograms (scripts/ui/raid/noir/raid_holo_draw.gd and the holo look of the raid plan), on the 3D city map. Not a
 polaroid, not a pin (PCW0 options A and B both rejected). Coordinator reading: the icon is the contact's icon drawn like an operative
 icon; to confirm with a capture before the build.
+- Confirmed 2026-11-28: the hologram carries the contact's own icon (designer: "Contact's icon"), drawn the way operative icons are.
