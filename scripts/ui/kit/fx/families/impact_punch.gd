@@ -36,6 +36,7 @@ const WINDUP_MAX := 0.35
 const LIFT_SHARE := 0.4
 const LIFT_SCALE := 0.1
 const LIFT_SHADOW := Vector2(8.0, 14.0)
+const RIM_PX := 3.0
 
 static var _cfg: FxFamilyData = null
 
@@ -190,7 +191,7 @@ static func ram_lift(p: Dictionary, t: float) -> float:
 
 ## orbit_ram (the body clock): the source wedge (ctx.src_poly) leaves its dark socket (color_2), lifted (scale, the
 ## shadow dropping away) and turned round the hub (ctx.center) by ram_angle into its target (ctx.poly), in its own
-## colour (ctx.src_color) with an ink edge.
+## colour (ctx.src_color) with an edge of the impact ink (color) on an ink rim.
 static func orbit_ram(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, ctx: Dictionary) -> void:
 	var src: PackedVector2Array = ctx.get("src_poly", PackedVector2Array())
 	if src.size() < 3:
@@ -210,7 +211,9 @@ static func orbit_ram(ci: CanvasItem, d: FxEffectData, p: Dictionary, t: float, 
 		shadow.append(q + Vector2(3.0, 4.0) + LIFT_SHADOW * lift)
 	ci.draw_colored_polygon(shadow, _a(Palette.PENCIL_SHADOW, 0.6 + 0.25 * (1.0 - lift)))
 	ci.draw_colored_polygon(moved, ctx.get("src_color", d.color))
-	ci.draw_polyline(moved + PackedVector2Array([moved[0]]), Palette.INK, 2.0, true)
+	# its edge in the impact ink over an ink rim: a dark corp wedge still reads in the air over the dark wheel
+	ci.draw_polyline(moved + PackedVector2Array([moved[0]]), Palette.INK, RIM_PX + 2.0, true)
+	ci.draw_polyline(moved + PackedVector2Array([moved[0]]), d.color, RIM_PX, true)
 
 
 static func _centroid(poly: PackedVector2Array) -> Vector2:
