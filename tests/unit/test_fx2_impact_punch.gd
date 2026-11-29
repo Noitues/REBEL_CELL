@@ -34,7 +34,7 @@ func test_default_is_the_winner_with_every_event() -> void:
 				burst += 1
 				assert_eq(d.fade_share, 0.0, "%s: the burst is cut off whole" % ev)
 		assert_eq(burst, 1, String(ev))
-	assert_eq(cfg.event_for(&"attack").effects[0].kind, &"lunge", "the attack keeps its slam")
+	assert_eq(cfg.event_for(&"attack").effects[0].kind, &"orbit_ram", "FX5 #1: the wedge swings round the wheel and rams")
 
 
 func test_every_event_in_budget_and_tier() -> void:
@@ -120,3 +120,34 @@ func test_one_skip_ends_it() -> void:
 	assert_false(fp.motion_running(), "one skip ends it")
 	assert_signal_emitted(fp, "finished")
 	assert_eq(shaken.position, Vector2(10, 20), "the shaken node is home")
+
+
+func test_fx5_burst_on_the_number() -> void:
+	var ctx: Dictionary = _ctx(3)
+	ctx["num_at"] = Vector2(ctx["at"]) + Vector2(4, -30)
+	var c: Dictionary = ImpactPunch.on_number(ctx)
+	assert_eq(c["at"], ctx["num_at"])
+	for k in [2]:
+		var d: FxEffectData = ImpactPunch.config().event_for(&"attack").effects[k]
+		assert_eq(ImpactPunch.burst_at(d, c, 3), ctx["num_at"], "FX5 #81: the burst sits on the number")
+
+
+func test_fx5_orbit_ram_swings_round_the_hub_into_the_target() -> void:
+	var hub := Vector2(640, 280)
+	var ctx: Dictionary = {"seed": 3, "center": hub, "src_poly": _wedge(hub, -90.0), "poly": _wedge(hub, 30.0)}
+	var p: Dictionary = ImpactPunch.plan(&"attack", ctx)
+	var contact: float = float(p["a"]) + float(p["h"]) * 0.5
+	var at_contact: float = ImpactPunch.ram_angle(p, contact, ctx)
+	assert_almost_eq(at_contact, deg_to_rad(120.0 - 30.0 * (1.0 - ImpactPunch.RAM_INTO)), 0.02, "swings the short way, rams in")
+	assert_almost_eq(ImpactPunch.ram_angle(p, float(p["total"]), ctx), 0.0, 0.01, "home at the end")
+	assert_almost_eq(ImpactPunch.ram_lift(p, contact), 1.0, 0.001, "lifted through the swing")
+	assert_almost_eq(ImpactPunch.ram_lift(p, float(p["total"])), 0.0, 0.01, "set down at the end")
+
+
+func _wedge(hub: Vector2, deg: float) -> PackedVector2Array:
+	var w := PackedVector2Array()
+	for a in [-15.0, 15.0]:
+		w.append(hub + Vector2.from_angle(deg_to_rad(deg + a)) * 80.0)
+	for a in [15.0, -15.0]:
+		w.append(hub + Vector2.from_angle(deg_to_rad(deg + a)) * 222.0)
+	return w

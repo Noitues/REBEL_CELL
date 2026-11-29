@@ -24,7 +24,7 @@ static func _k(view: Control) -> Dictionary:
 
 
 ## The context of a SEND IT beat `b` ({kind, src, tgt, k, ...}) on `view`, played in `dur` seconds (its scheduled
-## share of the turn: the kit fits into it).
+## share of the turn: the kit fits into it). FX5: with the hub (`center`) and the target's number (`num_at`).
 static func of_beat(view: Control, b: Dictionary, dur: float) -> Dictionary:
 	var k: Dictionary = _k(view)
 	var r_in: float = k["R_IN"]
@@ -34,7 +34,9 @@ static func of_beat(view: Control, b: Dictionary, dur: float) -> Dictionary:
 	var src: int = int(b.get("src", -1))
 	var at: Vector2 = view.call("seg_point", tgt, mid)
 	var ctx: Dictionary = {"seed": hash([String(b.get("kind", "")), src, tgt, int(b.get("k", -1))]), "at": at, "from": at,
-		"poly": view.call("wedge_poly", tgt, r_in, r_out), "budget": dur, "shake": shake_of(view)}
+		"poly": view.call("wedge_poly", tgt, r_in, r_out), "budget": dur, "shake": shake_of(view), "center": k["CENTER"]}
+	if tgt >= 0 and view.has_method("_num_at"):
+		ctx["num_at"] = view.call("_num_at", tgt)  # FX5 (#81, #82): the impact lands on the target's number
 	if src >= 0 and src != tgt:
 		ctx["from"] = view.call("seg_point", src, mid)
 		ctx["src_poly"] = view.call("wedge_poly", src, r_in, r_out)

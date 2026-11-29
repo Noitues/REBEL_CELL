@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="f1"]
 script = ExtResource("1_fx")
-kind = &"lunge"
+kind = &"orbit_ram"
 phase = 0
 clock = 0
 start = 0.0
@@ -30,7 +30,7 @@ kind = &"poly_flash"
 phase = 1
 clock = 1
 start = 0.0
-length_ms = 180.0
+length_ms = 100.0
 anchor = &"at"
 count = 0
 size_px = 3.0
@@ -102,10 +102,10 @@ id = &"impact_punch_attack"
 budget_motion = &"psa1_attack"
 overlap_motion = &""
 tier = &"fx_punch"
-anticipation_ms = 150.0
+anticipation_ms = 240.0
 hitstop_ms = 60.0
-impact_ms = 110.0
-settle_ms = 230.0
+impact_ms = 100.0
+settle_ms = 180.0
 anticipation_trans = 4
 anticipation_ease = 0
 impact_trans = 5
@@ -117,7 +117,7 @@ shake_hz = 28.0
 shake_decay = 18.0
 windup_px = 10.0
 reach_px = 34.0
-strike_share = 0.4
+strike_share = 0.65
 knock = 6.0
 effects = Array[ExtResource("1_fx")]([SubResource("f1"), SubResource("f2"), SubResource("f3"), SubResource("f4"), SubResource("f5")])
 
