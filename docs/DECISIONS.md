@@ -17767,3 +17767,28 @@ top_share and min_w_m). Room size unchanged (designer "the room size seems fine"
 - Avoid rects: `BHudBooks.dock_avoid()` (a view may define its own `dock_avoid()`; default = every visible, mouse-taking, panel-sized control of the screen and its overlays touching either edge strip, rescanned every 20 frames). Edge choice: right if `NbTabSlide.fits`, else left (right-edge layout mirrored), else right with `reserve` = `NbTabSlide.reserve_px()` set for the host. What each screen got (seed 7, 1920 x 1080): map right/top 216; street right; fight right; reward right; shop RESERVE 156 (right panel + left sign); HQ RESERVE 156 (panels both sides); raid brief LEFT edge (letters mirrored, see NEEDS). Raid board/playback not reached in the capture.
 - Not done / NEEDS: (art) `NbIndexTab.mirrored` so a left-edge tab does not flip its letters (now `scale.x = -1`); (screens) HQ and shop do not yet keep the `reserve` strip free (their tabs overlay a panel edge) - a layout call per screen. HQ foot ARCHIVE book (PHB3) untouched.
 - Old dock removed (roster_nb / archive_nb, home_of, BOOK / EDGE); tests: test_phb4_dock_tabs. tools/b_capture/b_hud1_capture.gd waits for game.gs after the async new_campaign; b_phb4_capture.gd is the PHB4 sheet tool. Sheet: D:/rc_tmp/port_b/phb4/phb4_sheet.png.
+
+## 2026-11-29 Designer review of the real-street netrun look (PZ2L, art/pz2-look) -> art-pass round PZ2L4
+Designer (words kept, target states):
+1. "why are there orange boxes with numbers? That was never part of the design, don't add things that weren't approved." -> remove
+   them (likely the next-room number tags, NetrunB4Marks.pick_numbers from A-184 / E6; to be confirmed against the capture).
+2. "When framing the netrun for focus, centering the current isn't the goal, but left side of the screen is the focus. Generally I
+   don't want a ton of wasted space in any part of the view. For the full netrun view, that is difficult to accomplish, and can be
+   acceptable there as the temporary view." -> focus framing: current room at the left side, the next rooms filling the rest; little
+   empty space. Overview may keep some.
+3. "The zoom out view we lose the building window coloring and some of those details. We may want to break the zoom out rule for LOD
+   for full netrun looks to ensure a cohesive view of the netrun" -> the netrun overview keeps the close-LOD window colors / detail
+   (exception to the zoom-out LOD rule for the netrun).
+4. "the non-netrun room nodes scenery (building windows, facades, etc) need to be darkened when we reveal the netrun room nodes" ->
+   on reveal, everything that is not a room node dims.
+5. "I want more flavor showing up on my streets. Signs are tiny, few lamp posts, no holograms" -> bigger signs, more lamp posts,
+   holograms on the netrun street (existing kit pieces).
+6. "Where did the car model come from? Again, don't add things. We had a hover car model way back when, use that or not at all. Stop
+   inventing new things" -> use the old hover car model, or no car.
+7. "The underground flavor seems to be missing or maybe these seeds just show none. Some variation in the ground look would be useful."
+   -> underground dressing present where there are underground rooms; ground look varies.
+8. "if we have no underground and in areas not near an underground, we should not be revealing the underground, and just keep the road
+   and such view. If we have a ton of foreground, we can show the ghosted buildings as long as they don't interfere with the netrun room
+   view" -> the section cut opens only near underground rooms; elsewhere the road stays; foreground buildings may ghost if they do not
+   cover rooms.
+Standing (designer, repeated): add nothing that was not approved; reuse existing approved pieces.
