@@ -17340,6 +17340,29 @@ goldens, proto_replay included, never see the band).
   capture tool's fast back-and-forth window switches still print some (open in STATE).
 - Sheet D:/rc_tmp/port_b/pz2d/pz2d_sheet.png (seeds 7, 11, 5: plate | overview with markers | focus 1-2 | focus 3-4; last row
   seed 7 tower dim off | on, overview and focus).
+## 2026-11-28 PZ2L: the real-city netrun's look against today's plate (art-pass, flag off unchanged)
+Round PZ2L (branch art/pz2-look, base 3a88625ec). Brief docs/handoff/art_pz2/briefs/PZ2L.md. `zr_pz2_on` stays false.
+- Focus framing (L.1): CityNetrunLot.parked_cam takes `top_share` (zr_pz2_top_share.y 0.2: the top room under the HUD with a
+  sliver of tower, the street and section under the band); zr_pz2_focus_k 1.3 -> 1.1; zr_pz2_room_m 9 x 4.8 -> 11 x 5.4 m
+  (the city's room box is two storeys); zr_pz2_under_pad_m 6 -> 24 (no black under the section). Test test_pz2l_framing,
+  30 streets on cities 7 / 11 / 5, median share of 1080: rooms band 0.29 -> 0.38, tower over it 0.52 -> 0.11, under it
+  0.11 -> 0.43; room px min 186 -> 233, median 187 -> 265. The plate's 60-70 % is out of reach with both columns in frame at
+  the real lot pitch (60.6 m): the band's height / the columns' spread caps it near 0.4 (rooms already 0.90 of the width).
+- Rooms (L.3): the kit's lights shone ~1.85x the diorama's (Godot's falloff pow(d, -attenuation) in BU, not m): energy now
+  x mpb^-attenuation. The rooms layer (rooms and facades, as the diorama) on its own render layer (7) with the diorama's rooms
+  key (layers.rooms, 0.15); room lights x zr_pz2_room_light_k 0.6, colours 30 % toward warm (zr_pz2_room_warm); facades light
+  half the windows at 0.75 emission (zr_pz2_facade_lit; NetrunModuleKit lit_share gets a "default" for unlisted types, the
+  lot's walls used 0.5 for every type). Plate room mean ~60/255 warm; PZ2D lot rooms ~140 blue-white; PZ2L ~100, warm.
+- Tower dim (L.4): zr_pz2_dim 0.25 -> 0.4 (darken, desaturate) on the city's towers over the cap plus a depth haze
+  (zr_pz2_haze, violet, 0.4; city_building pz2_haze), and on the kit's facades over the window's rows band (lot_dim on
+  n3d_surface / n3d_window_merged, CityNetrunLot.kit_dim).
+- Overview (L.2): kept standing on the deepest room (zr_pz2_top_share.x -1): every column in frame leaves the band ~0.09 of the
+  height and anything under it is unbuilt section; the towers recede by the dim and haze instead. Markers unchanged
+  (64 x 44 px): plate-size boxes overlap in a column at the overview's ~35 px room pitch. Open: a closer establishing shot
+  that drops the "every column in frame" rule is a designer call.
+- Sheet D:/rc_tmp/critic/world/pz2l/pz2l_sheet.png (seeds 7, 11, 5: plate | PZ2D focus | PZ2L overview | focus 1-2 | 3-4).
+  Flag off: seed 7 plate vs PZ2D's, mean abs diff < 0.7 / 255 (frame noise). All changes are commits on this branch (no
+  build-owned view touched; city_view_3d.set_lot_band gained a `haze` argument).
 
 ## 2026-11-28 Designer: netrun spacing (shorter stretch, no shared columns)
 Designer 2026-11-28 (to the art-pass session on its PZ2L sheet, relayed to build): "So the room size seems fine, but we are having issues
@@ -17711,3 +17734,21 @@ Routing: build brief PHB3 (one agent).
 - Coordinator default (designer to confirm): where a screen has no free band on the right edge (the HQ's full-height right panel), the
   tabs take the left edge; only if neither edge fits does the screen reserve the kit's 156 px strip. Build brief PHB4 wires the kit
   into BHudBooks on every screen.
+## 2026-11-28 PZ2L2: the PZ2L look re-framed on PZ2E's shorter stretch (art-pass, flag off unchanged)
+Round PZ2L2 (branch art/pz2-look, build PZ2E 59c5db5d7 merged: its layout logic and PZ2L's look both kept; parked_cam takes
+top_share and min_w_m). Room size unchanged (designer "the room size seems fine": focus_min_m 92 m, rooms ~79 px tall / 180+ px wide).
+- The street's whole rows band places the lot cameras (not only the window's rooms): the band holds still along the focus steps
+  (before: a step whose two layers lacked the top row lifted the band under the HUD, top 0.07). The frame's foot never passes the
+  section's (zr_pz2_under_pad_m less the foot pad under the deepest room): no void under a wide overview.
+- zr_pz2_top_share (-1, 0.2) -> (0.4, 0.26): the overview's band mid-frame over the street (was at the frame's foot, foot cropped
+  at 0.99-1.02, towers ~0.6-0.8 of the frame); the focus band top at 0.27, street / section under it.
+- zr_pz2_focus_k 1.3 -> 1.08: a step across a cross street keeps its rooms near the plate's size (min 90 -> 131 px; PZ2E's open
+  designer question a/b/c unchanged).
+- Rooms-band share of the height (capture, seeds 7 / 11 / 5): focus 0.38 / 0.52 / 0.52 before and after (fixed by the room size:
+  3 rows on seed 7, 4 on 11 and 5); overview 0.19 / 0.39 / 0.39, band foot 0.84 / 0.82 / 0.82 (was 1.02 / 0.99 / 0.99).
+  Test sample (30 streets): focus median 0.44, tower over it 0.17, street under it 0.31. "Well over 0.5" (the plate's 0.55) needs
+  rooms ~1.4x larger on 3-row streets: Q for the designer (bigger focus rooms, or keep the PZ2D/PZ2E size).
+- Sheet D:/rc_tmp/critic/world/pz2l/pz2l2_sheet.png (plate | PZ2E build focus | PZ2L2 overview | focus first | focus later; seed 7
+  later = a cross-street step). Flag off: the plate capture matches PZ2L's (mean diff 0.23/255, traffic only).
+- Test: test_pz2l_framing (layer spans, the band steady along non-gap steps, overview band mid-frame, gap steps >= 120 px).
+  Capture tool pz2b_capture: --steps=1 (every focus step), --set=<key>=<var> (one-run CityConfig override), PZ2BAND lines.

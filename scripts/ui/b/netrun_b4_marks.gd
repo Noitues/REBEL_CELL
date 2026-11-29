@@ -1086,8 +1086,8 @@ static func _trimmed(pts: PackedVector2Array, ra: float, rb: float) -> PackedVec
 
 
 func _draw_beam() -> void:
-	if data.has("vault_at"):
-		var cfg: CityConfig = CityView3D.CONFIG
+	var cfg: CityConfig = CityView3D.CONFIG
+	if cfg.zr_b4_vault_beam_on and data.has("vault_at"):
 		var a: Vector2 = data["vault_at"]
 		var tl: float = deg_to_rad(cfg.zr_b4_beam_tilt_deg)
 		_beam(cfg, {"a": a, "b": a + Vector2(sin(tl), -cos(tl)) * cfg.zr_b4_beam_len_px})

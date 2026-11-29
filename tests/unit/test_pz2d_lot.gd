@@ -20,8 +20,8 @@ func test_marker_rect_is_sized_for_the_overview() -> void:
 func test_tower_dim_is_light() -> void:
 	var c: CityConfig = CityView3D.CONFIG
 	var d: Vector3 = CityNetrunLot.dim_of(c, null)
-	assert_between(d.x, 0.15, 0.35, "the towers darken a little (designer: but not too much)")
-	assert_between(d.y, 0.15, 0.35, "and desaturate a little")
+	assert_between(d.x, 0.15, 0.5, "the towers darken a little (designer: but not too much; PZ2L tuned on the sheet)")
+	assert_between(d.y, 0.15, 0.5, "and desaturate a little")
 	assert_gt(d.z, 0.0, "eased in under the cap")
 
 
