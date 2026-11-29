@@ -17641,3 +17641,29 @@ Round pz2f (branch port-b/pz2f from 12e5ab4ef). Brief docs/handoff/playtest/brie
 - Open: the sealed plug reads as a darker panel with unlit panes next to the lit kit facade (look for art-pass); the overview's pick
   stickers sit at the frame's right edge (NetrunN3dMarks placement on 64 px markers); the capture still prints ~260 "Too many
   instances" errors (PZ2D open 2: the tool's window switches).
+
+## 2026-11-29 Designer review of the overnight build (HUD books, HQ, reward) + answers to the overnight defaults
+Designer (2026-11-29, words kept):
+- A. "Raid roster and deck reward have different sized pages" -> one page size for both notebooks (target: the same paper size and
+  margins on the raid-setup ROSTER and the reward-screen deck page; the larger of the two unless it no longer fits the screen).
+- B. "We can make the stash box bigger" -> the reward screen's stash box (BStashLook box, PTD1 ST2) drawn larger.
+- C. "The docked roster and archive look off. You matched my direction, just need a new design. Love the comp notebook approach, but
+  getting to it in a visual and thematic way is awkward. Open to ideas." -> the open notebook (comp book) stays; the parked dock gets a
+  new design. Coordinator proposed options to the designer (see the reply of 2026-11-29); art-pass sketches them; nothing built until
+  the designer picks.
+- D. "On the HQ we can make the Archive notebook full size only showing the top" -> the HQ's ARCHIVE book at the HQ foot is the full
+  size book, sitting low so only its top shows (with answer 3: "Yes but full size").
+- E. "HQ updates need an art pass. New stickers, rework the circuitry lines to from the side panels, dont want those just straight
+  across. No directly line from repair to a wedge." -> art-pass: new stickers for the HQ updates (doctrine, REPAIR, BENCH), the
+  circuitry from the side panels routed (not straight across), no line from REPAIR to a wedge.
+Answers to the 2026-11-28 overnight defaults:
+1. A: rooms shown smaller across a cross street (kept).
+2. "Use A key instead of ctrl tab": A opens / closes the ARCHIVE. Coordinator default (designer to confirm): A everywhere (R ROSTER,
+   A ARCHIVE; Tab no longer opens the ARCHIVE); in the raid view the camera pan keeps the arrow keys and W / S / D, A leaves the pan.
+3. "Yes but full size": the HQ keeps the ARCHIVE book at its foot, at full size (see D); the map's old ROSTER tab stays hidden.
+4. "Slots are always open but those milestones should be when doctrine rewards are offered": all 6 doctrine slots on /root are open
+   from the start; each milestone (same list) offers a doctrine pick of 3.
+5. A: GHOST PROTOCOL / SCORCHED EARTH effects kept.
+6. A: doctrine stickers placed on any free wedge, moved freely at HQ; a pick has no skip.
+7. A: walls dissolve on the overview first, then the camera moves in; pen hidden while moving.
+Routing: A, B, D, 2, 3, 4 -> build brief PHB2 (one agent); E and the C sketches -> art-pass.
