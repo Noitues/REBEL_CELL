@@ -17556,3 +17556,6 @@ jump starts and the bots never see it). Save format unchanged.
 - Open for the designer: a focus step across a cross street (5 % of steps) cannot hold both layers at the room size: (a) accept the
   smaller rooms there, (b) the focus frames the next layer alone across such a gap, (c) let a small lot take deeper under slots so
   fewer lots are passed (measured: gaps over a lot 115 -> 96 of 1680 steps, 2.1 % of layers deep, the frames taller).
+- OVERNIGHT default, designer to confirm (PZ2E question): where two layers sit across a cross street or empty lot, the focus
+  framing accepts smaller rooms there (option a; 14 of 270 focus steps, min 90 / median 153 px). Options b (focus on the next layer alone)
+  and c (deeper under slots on small lots) stay open.
