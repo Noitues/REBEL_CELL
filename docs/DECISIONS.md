@@ -4841,3 +4841,15 @@ Applied: brief HQ3 (art/hq1 @ 84446c6be): lanes may run behind headers; drop col
 outer combo arc removed; an adjacent doctrine combo shows as a bright seam on the two wedges' shared border only.
 Item 5: the talent-view prototypes (PTT1, routed to build on 2026-11-28: (a) netrun-style boxes, (b) talent sticker wheel) have not
 been run; raised with build.
+
+## 2026-11-29 Designer: index tabs v2 (relayed by build) -> DOCK2
+Logged by build on port-campaign-b ("2026-11-29 Designer: index tabs v2"); verbatim:
+1. "Ditch the black marbling addition. Just the cyan and magenta tabs is enough."
+2. "they should be on the same part of the screen at all times. You don't seem to like the side so lets try a top right. Just two
+   overlapping tabs like the reference. It would be like the note book is turned sideways and we are only seeing the very bottom right of
+   the notebook where the tabs show. Then a click has the notebook drop down and rotate into view"
+3. "This way the HUD uses the empty space, and the main screen is untouched."
+References: D:/rc_tmp/port_b/dock2_ref/avery_ultratabs.webp, notebook_tabs.jpg.
+Applied: brief DOCK2 (art/dock2 @ 560c5a8fa, base 3bc15d788): cyan R / magenta V tabs only, overlapping at a fixed top-right anchor;
+click drops the notebook from the corner and rotates it upright into the open book (reverse on close). Build removes the per-screen
+avoid / left-edge / HQ pull-in after READY (PHB5).
