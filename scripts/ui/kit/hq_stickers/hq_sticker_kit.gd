@@ -85,15 +85,15 @@ static func plate(ci: CanvasItem, r: Rect2, tint: Color, a: float = 1.0) -> Rect
 ## HQ2 (designer 2026-11-29): a doctrine sticker is the wedge itself: an annular sector from `r0` to `r1` around `c`, centred on compass
 ## `deg_mid` and `span` degrees wide, die-cut like the plate (a drop shadow, a white edge, an ink keyline, a bevel, a gloss), the doctrine
 ## colour filling it, its pictogram upright in the middle and no words. `off` greys it (a cracked wedge). Returns the polygon of the
-## sticker's outer edge (the die-cut).
+## sticker's outer edge (the die-cut). `die_col`: the die-cut edge's colour (white by default; PTT1d's talent wheel passes Palette.INK).
 static func doctrine_wedge(ci: CanvasItem, c: Vector2, r0: float, r1: float, deg_mid: float, span: float, doctrine_id: String,
-		tint: Color, off: bool = false) -> PackedVector2Array:
+		tint: Color, off: bool = false, die_col: Color = Palette.STICKER_DIE_CUT) -> PackedVector2Array:
 	var a: float = 0.55 if off else 1.0
 	var base: Color = Palette.DISABLED if off else tint
 	var outer: PackedVector2Array = wedge_outer(c, r0, r1, deg_mid, span)
 	var s: float = minf(r1 - r0, (r0 + r1) * 0.5 * deg_to_rad(span))
 	_fill(ci, _shift(outer, DROP * s), Color(Palette.INK, DROP_A * a))
-	_fill(ci, outer, Color(Palette.STICKER_DIE_CUT, a))
+	_fill(ci, outer, Color(die_col, a))
 	var key: PackedVector2Array = shrink(outer, maxf(1.0, s * DIE))
 	_fill(ci, key, Color(Palette.INK, a))
 	var bev: PackedVector2Array = shrink(key, maxf(1.0, s * KEYLINE))

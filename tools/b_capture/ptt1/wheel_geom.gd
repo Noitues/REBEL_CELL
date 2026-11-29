@@ -52,3 +52,34 @@ static func shared_arc(ring: int, idx: int, inner_idx: int) -> Array[float]:
 	if hi - lo <= EPS:
 		return []
 	return [m + lo, m + hi]
+
+
+## The reference scale of the sketch's wheel (px per unit of the radii above) and the gap kept between the icon and its tag (px).
+const REF_K := 0.93
+const TAG_GAP := 4.0
+## Room kept inside a sticker's edge (share of its depth) and the tallest a tag may be (share of its depth).
+const TAG_EDGE := 0.1
+const TAG_H_MAX := 0.62
+
+
+## The side of the pictogram square a sticker on ring `ring` wears (the kit's rule: W_ICON of the short side of the wedge), px at scale `k`.
+static func icon_size(ring: int, k: float) -> float:
+	var r0: float = RING_R0[ring] * k
+	var r1: float = RING_R1[ring] * k
+	var s: float = minf(r1 - r0, (r0 + r1) * 0.5 * deg_to_rad(pitch(ring) - GAP_DEG))
+	return s * HqStickerKit.W_ICON
+
+
+## Where a tag of `w` x `h` px lies on a sticker of ring `ring` at scale `k`: BESIDE the icon, on the segment's mid radius, turned
+## `off_deg` clockwise from the mid-angle (it never covers the icon), and whether it fits inside the sticker's edge.
+## {off_deg: float, ok: bool}.
+static func tag_slot(ring: int, k: float, w: float, h: float) -> Dictionary:
+	var r0: float = RING_R0[ring] * k
+	var r1: float = RING_R1[ring] * k
+	var rmid: float = (r0 + r1) * 0.5
+	var depth: float = r1 - r0
+	var dist: float = icon_size(ring, k) * 0.5 + TAG_GAP + w * 0.5
+	var off: float = rad_to_deg(dist / rmid)
+	var reach: float = off + rad_to_deg(w * 0.5 / rmid)
+	var room: float = (pitch(ring) - GAP_DEG) * (1.0 - HqStickerKit.W_INSET) * 0.5 - rad_to_deg(depth * TAG_EDGE / rmid)
+	return {"off_deg": off, "ok": reach <= room and h <= depth * TAG_H_MAX}

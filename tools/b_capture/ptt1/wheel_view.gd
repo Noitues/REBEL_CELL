@@ -17,12 +17,13 @@ const PEN_PX := 2.5
 const PEN_A := 0.95
 const CORE_STEPS := 120
 const BENCH_FS := 11
+const BENCH_FS_MIN := 7
 const MARGIN := 18.0
 
 ## placed["ring:idx"] -> leaf {name, tag, bench, own, motif}; core: the core's leaf ({} = empty).
 var placed: Dictionary = {}
 var core: Dictionary = {}
-## The synergy to mark: [ring, idx, inner_idx] or [] and its words.
+## The synergy to mark: [ring, idx, inner_idx] or []; the seam alone shows it (no arrow, no label).
 var synergy: Array = []
 var synergy_words: String = ""
 var look: NotebookLook = NotebookLook.shared()
@@ -48,7 +49,7 @@ func _draw() -> void:
 				_pen_outline(_shape(ring, idx), ring * 10 + idx)
 			else:
 				HqStickerKit.doctrine_wedge(self, _c, Geom.RING_R0[ring] * _k, Geom.RING_R1[ring] * _k, Geom.mid_deg(ring, idx),
-					Geom.pitch(ring) - Geom.GAP_DEG, "b_cell_doctrine_" + String(leaf["motif"]), _tint(leaf))
+					Geom.pitch(ring) - Geom.GAP_DEG, "b_cell_doctrine_" + String(leaf["motif"]), _tint(leaf), false, Palette.INK)
 	for key in placed.keys():  # the BENCH tag lies ON the sticker, turned to the segment's mid-angle, inside its edge
 		var leaf: Dictionary = placed[key]
 		if bool(leaf["bench"]):
@@ -67,28 +68,32 @@ func _draw() -> void:
 			# the seam in the zine's language: a highlighter swipe along the shared border, a pen line down its middle
 			draw_polyline(pts, Color(Palette.CELL_ACID, SEAM_A), _k * SEAM_PX, true)
 			draw_polyline(pts, Palette.CELL_PINK, _k * SEAM_PX * 0.3, true)
-			var tw: float = hand.get_string_size(synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16.0
-			var lr := Rect2(Vector2(size.x - tw - 10.0, 46.0), Vector2(tw, 28.0))
-			draw_rect(lr, Color(Palette.CELL_ACID, 0.75))
-			draw_string(hand, lr.position + Vector2(8.0, 20.0), synergy_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, NotebookPieces.PEN)
-			NotebookInk.arrow(self, lr.position + Vector2(tw * 0.3, 30.0), pts[ARC_STEPS / 2], 0.25, NotebookPieces.PEN, 2.2, 9.0)
 	draw_string(hand, Vector2(14.0, size.y - 22.0), "centre = the ultimate talent", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(NotebookPieces.PEN, 0.7))
 
 
-## The BENCH tag lying on segment (`ring`, `idx`)'s sticker: its text runs along the segment (turned to the mid-angle, never upside
-## down), centred near the outer edge, inside the sticker's keyline.
+## The BENCH tag lying on segment (`ring`, `idx`)'s sticker BESIDE the icon (WheelGeom.tag_slot), its text running along the segment
+## (turned to the tag's own angle, never upside down). The font shrinks until it fits inside the sticker's edge.
 func _bench_on(ring: int, idx: int) -> void:
 	var font: Font = Palette.display()
-	var sz: Vector2 = HqStickerKit.bench_tag_size(font, "BENCH", BENCH_FS)
-	var depth: float = (Geom.RING_R1[ring] - Geom.RING_R0[ring]) * _k
-	var mid: float = Geom.mid_deg(ring, idx)
-	var at: Vector2 = HqStickerKit.polar(_c, Geom.RING_R1[ring] * _k - depth * 0.14 - sz.y * 0.5 - 3.0, mid)
+	var fs: int = BENCH_FS
+	var slot: Dictionary = {}
+	var sz: Vector2 = Vector2.ZERO
+	while fs >= BENCH_FS_MIN:
+		sz = HqStickerKit.bench_tag_size(font, "BENCH", fs)
+		slot = Geom.tag_slot(ring, _k, sz.x, sz.y)
+		if bool(slot["ok"]):
+			break
+		fs -= 1
+	var mid: float = Geom.mid_deg(ring, idx) + float(slot["off_deg"])
+	var rmid: float = (Geom.RING_R0[ring] + Geom.RING_R1[ring]) * 0.5 * _k
+	var at: Vector2 = HqStickerKit.polar(_c, rmid, mid)
 	var rot: float = deg_to_rad(mid)
 	if mid > 90.0 and mid < 270.0:
 		rot += PI
 	draw_set_transform(at, rot, Vector2.ONE)
-	HqStickerKit.bench_tag(self, Rect2(-sz * 0.5, sz), "BENCH", font, BENCH_FS)
+	HqStickerKit.bench_tag(self, Rect2(-sz * 0.5, sz), "BENCH", font, fs)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	print("ptt1: bench tag ring ", ring, " seg ", idx, " fs ", fs, " fits ", slot["ok"])
 
 
 ## The sticker's colour: the class's own talents amber, the any-class ones acid (no blue).
@@ -134,7 +139,7 @@ func _disc(c: Vector2, r: float, leaf: Dictionary) -> void:
 	var base: Color = Palette.CELL_PINK
 	var inner: float = 1.0 - HqStickerKit.DIE - HqStickerKit.KEYLINE
 	draw_circle(c + HqStickerKit.DROP * r, r, Color(Palette.INK, HqStickerKit.DROP_A))
-	draw_circle(c, r, Palette.STICKER_DIE_CUT)
+	draw_circle(c, r, Palette.INK)
 	draw_circle(c, r * (1.0 - HqStickerKit.DIE), Palette.INK)
 	draw_circle(c, r * inner, base.lightened(HqStickerKit.BEVEL_LIGHT))
 	draw_circle(c + Vector2(0.0, r * HqStickerKit.BEVEL), r * (inner - HqStickerKit.BEVEL), base.darkened(HqStickerKit.BEVEL_DARK))

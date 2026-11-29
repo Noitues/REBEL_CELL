@@ -39,3 +39,14 @@ func test_three_segments_per_ring_turned_half_a_segment() -> void:
 		assert_eq(Geom.COUNTS[ring], 3, "ring %d has 3 segments" % ring)
 		if ring > 0:
 			assert_almost_eq(fposmod(Geom.OFFSETS[ring] - Geom.OFFSETS[ring - 1], Geom.pitch(ring)), Geom.pitch(ring) * 0.5, 0.001, "ring %d is turned half a segment" % ring)
+
+
+func test_bench_tag_sits_beside_the_icon_inside_the_sticker_on_every_ring() -> void:
+	for ring in Geom.COUNTS.size():
+		var w: float = 40.0  # about a BENCH tag at the smallest font the sketch lets it shrink to
+		var h: float = 14.0
+		var slot: Dictionary = Geom.tag_slot(ring, Geom.REF_K, w, h)
+		assert_true(bool(slot["ok"]), "ring %d: the tag fits inside the sticker's edge" % ring)
+		var rmid: float = (Geom.RING_R0[ring] + Geom.RING_R1[ring]) * 0.5 * Geom.REF_K
+		var gap: float = deg_to_rad(float(slot["off_deg"])) * rmid - w * 0.5 - Geom.icon_size(ring, Geom.REF_K) * 0.5
+		assert_gte(gap, Geom.TAG_GAP - 0.01, "ring %d: the tag never covers the icon" % ring)
