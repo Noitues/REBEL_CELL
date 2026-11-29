@@ -17212,3 +17212,10 @@ Designer 2026-11-28, after playing port-campaign-b 87f68b2cb:
   CAPTURED (we lost), the corp's holo print (stamp_thunk `st_holo`; moment_outcome part `holo`, owner colour the corp's).
   NEEDS strings for build: STILL AT LARGE, TARGET CAPTURED, x2 (lab labels only here). Config edits are scripted in
   tools/art_pipeline/fx_lab/families/fx5_tres_edit.py.
+
+- **FX-SHIP (2026-11-28, ART-FX1).** The designer approved shipping the effects ("Ship to build"). art/fx4 now holds art/fx5-1 (with
+  fx5-2 and the round-2 FX6) and art/fx5-3 merged, no conflicts. One seam patch for build: `docs/handoff/art_fx1/FX_ship_seams.patch` =
+  FX_seams + FX5_1 + FX5_2 + FX5_3 in sequence on port-campaign-b @ 2abbe69e6 (FX5_2 needs `git apply -C1`; it is exported already
+  merged), five files. Raid world effects are left out (the whole b_raid_view.gd set of FX_seams: world_kill_burst / world_spawn_tracer /
+  place_snap, the playback-clock hit-stop) because the designer paused raid FX; the header lists them, the strings (STILL AT LARGE,
+  TARGET CAPTURED, CAPTURED, x2) and the hooks build must add.
