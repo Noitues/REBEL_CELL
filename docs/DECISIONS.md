@@ -17803,3 +17803,18 @@ Standing (designer, repeated): add nothing that was not approved; reuse existing
 - Raid (golden-style bot path to the first raid, tools/b_capture/b_phb4b_capture.gd --raid): brief edge=left (letters read correctly after art's `mirrored`, 865f17499), board edge=right top 180, playback edge=left top 228; reserve 0 on all, the scan finds free bands, so no `dock_avoid` was needed (tabs overlay no panel).
 - PHB4's b_game.gd :931 / :970 errors predate PHB4 (same lines at 8879faa5e): the transition lambdas (room-sticker fly source, `back`) ran after the street view / its motion were freed when a driver skipped the flight. Both now check `is_instance_valid`; the phb4b capture logs none.
 - Test: test_phb4_dock_tabs (HQ stage ends before the strip). Sheet D:/rc_tmp/port_b/phb4b/phb4b_sheet.png. Open: the shop's SLAP STACK book (16..1264) can still lie over the parked tabs while open (book is modal).
+
+## 2026-11-29 Designer: index tabs v2 (fixed top-right, two overlapping tabs, notebook drops and rotates in)
+Designer (words kept), references D:/rc_tmp/port_b/dock2_ref/avery_ultratabs.webp and notebook_tabs.jpg (repositionable index tabs
+sticking out of a notebook's edge):
+1. "Ditch the black marbling addition. Just the cyan and magenta tabs is enough." -> tabs only: a cyan tab and a magenta tab, no
+   marbled book edge.
+2. "they should be on the same part of the screen at all times. You don't seem to like the side so lets try a top right. Just two
+   overlapping tabs like the reference. It would be like the note book is turned sideways and we are only seeing the very bottom right of
+   the notebook where the tabs show. Then a click has the notebook drop down and rotate into view" -> the two tabs always at the top
+   right of the screen, overlapping like the reference, as if the notebook is off screen turned sideways with only its bottom-right
+   corner tabs peeking in; click: the notebook drops down and rotates into view (open).
+3. "This way the HUD uses the empty space, and the main screen is untouched." -> no screen re-layout for the dock: the per-screen
+   avoid rects / left-edge fallback / HQ and shop pull-in (PHB4, PHB4b) go away once v2 lands.
+Routing: art-pass owns the tab look and the drop-and-rotate motion (art/dock2, kit); build re-wires BHudBooks to the fixed top-right
+anchor and undoes the PHB4b panel pull-in (PHB5) after art READY.
