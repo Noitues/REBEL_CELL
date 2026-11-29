@@ -92,18 +92,18 @@ func test_every_layer_on_its_column_in_row_order() -> void:
 	assert_eq(_bm.final_short, 0, "no run too short for its rooms")
 
 
-func test_seeded_and_the_flag_off_keeps_the_old_placement() -> void:
+func test_seeded_the_default_is_the_final_stretch_and_stretch_off_keeps_the_old_placement() -> void:
 	var again: BCityMap = BCitySource.map_for(_c, _cs, BCampaignSession.TIERS, null, 1)
 	var off: BCityMap = BCitySource.map_for(_c, _cs, BCampaignSession.TIERS, null, 0)
 	var dflt: BCityMap = BCitySource.map_for(_c, _cs, BCampaignSession.TIERS)
-	assert_false(dflt.final_stretch, "the shipped flag (zr_pz2_on) is off: the RC4b placement")
+	assert_true(dflt.final_stretch, "the shipped flag (zr_pz2_on, on since PZ2ON) is on: the final-stretch placement")
 	var moved: int = 0
 	for i in 24:
 		var sv: Array = _street(i)
 		var s: StreetState = sv[0]
 		var id: String = sv[1]
 		assert_eq(var_to_str(_bm.rooms(id, s)), var_to_str(again.rooms(id, s)), "same street, same rooms (street %d)" % i)
-		assert_eq(var_to_str(off.rooms(id, s)), var_to_str(dflt.rooms(id, s)), "off = the default (street %d)" % i)
+		assert_eq(var_to_str(dflt.rooms(id, s)), var_to_str(_bm.rooms(id, s)), "the default = stretch 1 (street %d)" % i)
 		for nid: Variant in off.rooms(id, s):
 			assert_false((off.rooms(id, s)[nid] as Dictionary).has("column"), "no column record off")
 		if var_to_str(off.rooms(id, s)) != var_to_str(_bm.rooms(id, s)):

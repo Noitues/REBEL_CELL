@@ -139,7 +139,7 @@ const REQUIRED_IDS: Array[StringName] = [
 	&"pcn1_wipe", &"pcn1_pulse_share", &"pcn1_pulse_fade", &"pcn1_end_slap", &"pcn1_land_hold",
 	&"pcn1_land_dissolve", &"pcn1_pen_trace", &"pcn1_sticker_stagger", &"pcn1_end_wipe", &"pcn1_end_seal", &"pcn1_end_dissolve", &"pcn1_end_fade",
 	# PCN2 (NR13 room to combat, CB27 win): the fight entry and the TAKEN slap.
-	&"pcn2_bits_fly", &"pcn2_unfold", &"pcn2_rim_run", &"pcn2_cascade", &"pcn2_nb_rise", &"pcn2_send_slap", &"pcn2_taken_slap", &"pcn2_taken_shake", &"pcn2_win_pause", &"pcn2_win_rise", &"pcn2_plate_zoom", &"pcn2_plate_pan",
+	&"pcn2_bits_fly", &"pcn2_unfold", &"pcn2_rim_run", &"pcn2_cascade", &"pcn2_nb_rise", &"hud_book_open", &"pcn2_send_slap", &"pcn2_taken_slap", &"pcn2_taken_shake", &"pcn2_win_pause", &"pcn2_win_rise", &"pcn2_plate_zoom", &"pcn2_plate_pan",
 	# PSA1 (CB20, CB30.7): SEND IT's playback, one entry per effect kind, the overlap share and the turn's budget.
 	&"psa1_attack", &"psa1_hit", &"psa1_take", &"psa1_heal", &"psa1_status", &"psa1_health", &"psa1_block", &"psa1_shield", &"psa1_shatter",
 	&"psa1_gain", &"psa1_spin", &"psa1_flash", &"psa1_overlap", &"psa1_budget",

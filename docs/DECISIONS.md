@@ -17900,3 +17900,25 @@ new talents in `content/talent_wheel/` (game-owned BTalentData, outside import_b
   inside earned rings; (6) one new signature per class on top of the 9 class talents (one each, FIXER's MENDER moved to MAJOR as a
   BENCH talent); (7) W_CHAIN shows in the ARCHIVE talent list (it is content).
 - 2026-11-29 designer: "Fine, no old saves" -> the PTT2a save format bump (6 -> 7) refusing older saves is accepted; no upgrade path.
+
+## PZ2ON (2026-11-29, port-b/pz2on): the real-street netrun is on
+Designer 2026-11-29: "Turn it on". `CityConfig.zr_pz2_on` now defaults true: the netrun is the real 3D street with the netrun lot built into the
+city (PZ2A..PZ2L4), the final-stretch run placement (`BCitySource.map_for` follows the flag), no number tags (`zr_pz2_num_tags_on` off), so no
+edge pointers (PZ2L4 note 1). Six tests of the old path failed with it on; each was pinned, none papered over:
+- `test_b_street_run` (3): the rules are the RC4b run placement; its map is made with `stretch` 0 (the final stretch has `test_pz2b_final_stretch`).
+- `test_pz2b_final_stretch::test_seeded_the_default_is_the_final_stretch...`: the shipped default is now the final stretch (was: off).
+- `test_netrun_frame_fit`: checks the old street stage (`BStreetStage.plate_room` over the RC4b run): flag off in before_all, restored in after_all.
+  Under the final stretch that stage reports slot rooms 13 / 24 overlapping on screen (seed 1); the game no longer draws that stage with the lot
+  on (the lot is framed by `test_pz2c_lot_framing` / `test_pz2l_framing`), so it is not a lot-path bug, but the old stage's hit rects on a
+  final-stretch run are unverified if the flag is ever turned off with it.
+- `test_netrun_e_street::test_off_frame_options_get_edge_pointers`: the rule holds with the number tags on; a second check pins "no pointers on the lot".
+
+## PHB6 (2026-11-29, port-b/pz2on): the HUD book dock is art's NbTabDock
+`BHudBooks` hosts `NbTabDock` (DOCK3 d647b4f94) instead of its own `NbIndexTab`s, `NotebookStage` cover and `_pose_book`. `dock.set_pose(t)` is driven
+by the view (so the time is ours): t 0 -> 1 over `hud_book_open` (`content/config/ui_motion.tres`, 1.1 s: the kit's `OPEN_S` moved there, no kit edit
+needed), the tabs, book edge and cover drop, turn and flip together, the close is the reverse. At t = 1 the dock's pages are given a clear spread
+(its tabs and edge stay) and the real open book (ROSTER / ARCHIVE content) shows under the tabs. `HudBar.dock_reserve = NbTabSlide.dock_reserve()`
+on the screens' bar. R / V, ESC, the raid playback pause (`books_open`), MotionSkip and the right-click look-up are unchanged. Dropped: the
+`FxNotebookOpen` cover-open effect (the dock's own flip replaces it) and the tab that stayed at the corner (the tabs now travel with the book).
+Note for art: the open book shows on the dock's `opened` moment as a cut from the plain-paper page to the real pages (the dock's `spread` takes
+a texture of the real open book, if art wants a cross-fade).

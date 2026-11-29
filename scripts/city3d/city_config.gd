@@ -2646,8 +2646,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_pz_lod_lock: bool = true
 ## PZ2A (designer 2026-11-28: the netrun IS the real 3D city street at netrun polish; option c, the diorama built on the run's
 ## real lot): `zr_pz2_on` builds the netrun lot (CityNetrunLot: NetrunLotSlice of the run's real frontage prisms and rooms,
-## the NetrunModuleKit content under NetrunLotFrame) into the street's own city. Off until S8 (the game path unchanged).
-@export var zr_pz2_on: bool = false
+## the NetrunModuleKit content under NetrunLotFrame) into the street's own city. On since PZ2ON (designer 2026-11-29).
+@export var zr_pz2_on: bool = true
 ## The kit's buildings stop at this many storeys (the city's prism carries a taller tower on above the lot's cap height).
 @export var zr_pz2_storeys: int = 12
 ## A frontage prism's front edge counts when its outward normal faces the street by at least this cosine.
