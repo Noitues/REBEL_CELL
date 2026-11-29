@@ -66,3 +66,29 @@ func test_hover_pulls_out_and_lifts() -> void:
 	assert_true(b.position.x < a.position.x - NbTabSlide.HOVER_PULL + 0.5)
 	assert_true(b.position.y < a.position.y)
 	assert_true(NbTabSlide.PEEK >= 90.0 and NbTabSlide.KEY_PX >= 28)
+
+
+## Build PHB4: a left-edge tab is the right-edge tab mirrored (scale.x = -1); `mirrored` counter-flips its text, so the
+## letter and the word are never drawn mirror-image, the letter tilts with the mirrored sticker, and the word reads top to bottom.
+func test_mirrored_tab_text_reads_the_right_way_round() -> void:
+	var flip := Transform2D(Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	var tilt: float = deg_to_rad(NbTabSlide.STICKER_TILT_DEG)
+	for rot: float in [tilt, tilt + PI * 0.5]:
+		var a: float = NbIndexTab.text_rot_mirrored(rot)
+		var local := Transform2D(a, Vector2(-1.0, 1.0), 0.0, Vector2.ZERO)
+		var total: Transform2D = flip * local
+		assert_gt(total.determinant(), 0.0, "text is not mirror-image (rot %.2f)" % rot)
+		# the text runs along the mirrored line of the right-edge text, in its reading direction (letter left to right,
+		# word top to bottom)
+		var right_edge: Vector2 = Vector2.RIGHT.rotated(rot)
+		var mirror_line := Vector2(-right_edge.x, right_edge.y)
+		var shown: Vector2 = total.basis_xform(Vector2.RIGHT)
+		assert_almost_eq(absf(shown.dot(mirror_line)), 1.0, 0.001, "along the mirrored line (rot %.2f)" % rot)
+		if absf(rot) < PI * 0.25:
+			assert_gt(shown.x, 0.0, "the letter reads left to right")
+		else:
+			assert_gt(shown.y, 0.0, "the word reads top to bottom")
+	var tab := NbIndexTab.new(1)
+	tab.mirrored = true
+	assert_true(tab.mirrored)
+	tab.free()
