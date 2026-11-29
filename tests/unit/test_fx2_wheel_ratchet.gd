@@ -23,7 +23,7 @@ func test_default_is_the_winner_with_every_event() -> void:
 	for ev in WheelRatchet.EVENTS:
 		var e: FxEventData = cfg.event_for(ev)
 		assert_not_null(e, String(ev))
-		assert_eq(e.effects[0].kind, &"ratchet_click", String(ev))
+		assert_eq(e.effects[0].kind, &"double_fire" if ev == &"double_activation" else &"ratchet_click", String(ev))
 		var thunks: int = 0
 		for d in e.effects:
 			assert_true(d.kind in FxDrawKit.KINDS or d.kind in WheelRatchet.KINDS, "%s kind %s" % [ev, d.kind])
@@ -126,3 +126,12 @@ func test_one_skip_ends_it() -> void:
 	assert_false(fp.motion_running(), "one skip ends it")
 	assert_signal_emitted(fp, "finished")
 	assert_eq(shaken.position, Vector2(10, 20), "the shaken node is home")
+
+
+func test_fx5_double_activation_fires_twice_with_x2_on_the_second() -> void:
+	var e: FxEventData = WheelRatchet.config().event_for(&"double_activation")
+	assert_eq(e.effects[0].kind, &"double_fire", "FX5 #98: the wedge fires, not the pawl")
+	assert_eq(WheelRatchet.pulses_at(0.05).size(), 1)
+	assert_eq(int(WheelRatchet.pulses_at(0.05)[0][0]), 0, "the first pulse at the start")
+	assert_eq(int(WheelRatchet.pulses_at(WheelRatchet.FIRE_2 + 0.01).back()[0]), 1, "the second pulse")
+	assert_true(WheelRatchet.FIRE_2 >= WheelRatchet.FIRE_LIFE, "two visibly separate pulses")

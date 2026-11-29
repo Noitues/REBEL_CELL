@@ -137,32 +137,32 @@ effects = Array[ExtResource("1_fx")]([SubResource("f5")])
 
 [sub_resource type="Resource" id="f7"]
 script = ExtResource("1_fx")
-kind = &"ratchet_click"
-phase = 0
+kind = &"double_fire"
+phase = 1
 clock = 1
 start = 0.0
-length_ms = 150.0
+length_ms = 550.0
 anchor = &"at"
 count = 0
-size_px = 6.0
-spread_px = 0.0
-cone_deg = 0.0
+size_px = 2.5
+spread_px = 30.0
+cone_deg = 6.0
 color = Color(0.94902, 0.933333, 0.894118, 1.0)
 color_2 = Color(0.831373, 1.0, 0.0, 1.0)
-fade_share = 0.35
+fade_share = 0.0
 trans = 4
 ease = 1
 
 [sub_resource type="Resource" id="e8"]
 script = ExtResource("2_ev")
 id = &"wheel_ratchet_double_activation"
-budget_motion = &"psa1_flash"
+budget_motion = &"psa1_attack"
 overlap_motion = &""
-tier = &"fx_whisper"
+tier = &"fx_punch"
 anticipation_ms = 0.0
 hitstop_ms = 0.0
-impact_ms = 100.0
-settle_ms = 50.0
+impact_ms = 250.0
+settle_ms = 300.0
 anticipation_trans = 4
 anticipation_ease = 0
 impact_trans = 5

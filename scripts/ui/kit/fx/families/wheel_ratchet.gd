@@ -9,18 +9,29 @@ extends RefCounted
 ## to the end: drawn on the real clock, because an ink_stamp on twos in an 80 ms settle never shows). The family owns the turn's curve
 ## (`spin_off`: how many slots the wheel has turned at a time; the wheel stays smooth at full frame rate) and draws the
 ## pawl and its ticks; ctx.turn (Callable(off)) is called with the curve each frame (the fight view's set_spin_off),
-## deferred; BFightPlay's K_SPIN beat reads `spin_off` itself (FX3_c_seams.patch). A double activation turns nothing:
-## the pawl ticks ctx.pulses times at the wedge. One FxEventData per game event in PATH. Deterministic from ctx.seed.
-## Context: center, r_out, slot_deg (the wheel), amt (slots, signed), pulses, at, turn, seed, budget, shake.
+## deferred; BFightPlay's K_SPIN beat reads `spin_off` itself (FX3_c_seams.patch). FX5 (#98): a double activation
+## (a pointer makes one of our wedges act twice in one SEND IT) turns nothing: the wedge (ctx.poly) fires visibly
+## twice, two pulses in its owner's colour (ctx.poly_color), and the second lands an "x2" stamp (ctx.label, already
+## translated; FxStampThunk's print) on it (`double_fire`). One FxEventData per game event in PATH. Deterministic
+## from ctx.seed. Context: center, r_out, slot_deg (the wheel), amt (slots, signed), pulses, at, poly, poly_color,
+## label, turn, seed, budget, shake.
 
 const PATH := "res://content/config/fx/families/wheel_ratchet.tres"
 ## The game events (PATH's order; the first is the default).
 const EVENTS: Array[StringName] = [&"spin", &"spin2", &"nudge", &"double_activation"]
 ## The kinds this family draws itself (it also owns the turn's curve).
-const KINDS: Array[StringName] = [&"ratchet_click"]
+const KINDS: Array[StringName] = [&"ratchet_click", &"double_fire"]
 ## Shape constants (geometry, not tuning). The pawl's gap past the rim and its size (px); the share of a slot's window
 ## spent hopping; the share of the effect a tick shows; the tick's size (share of the pawl) and its ink edge (px); the
 ## thunk's drop (its scale as it lands), the share of the effect it takes to land, its ring width (px) and broken arcs.
+## FX5 double_fire: the second pulse's start, a pulse's life, its outline's push (px) and fill alpha, the stamp's drop
+## (shares of the effect's life; px; scale) and its time to land (share).
+const FIRE_2 := 0.4
+const FIRE_LIFE := 0.3
+const FIRE_PUSH := 10.0
+const FIRE_FILL_A := 0.55
+const STAMP_DROP := 1.6
+const STAMP_LAND := 0.08
 const PAWL_GAP := 10.0
 const PAWL_PX := 9.0
 const HOP_SHARE := 0.6
@@ -119,6 +130,11 @@ static func ticks(p: Dictionary, amt: float, pulses: int = 0, steps: int = 120) 
 
 ## Draws effect `f` of plan `p` at real time `t` on `ci` (and sends the curve to ctx.turn).
 static func draw(ci: CanvasItem, p: Dictionary, f: Dictionary, t: float, ctx: Dictionary) -> void:
+	if StringName(f["kind"]) == &"double_fire":
+		var du: float = FxKit.fx_u(p, f, t)
+		if du >= 0.0 and du <= 1.0:
+			double_fire(ci, f["data"], du, ctx)
+		return
 	if StringName(f["kind"]) != &"ratchet_click":
 		return
 	var amt: float = float(ctx.get("amt", 0.0))
@@ -178,3 +194,37 @@ static func _tick(ci: CanvasItem, d: FxEffectData, at: Vector2, dir: float) -> v
 	ci.draw_colored_polygon(notch, d.color_2)
 	ci.draw_polyline(notch + PackedVector2Array([notch[0]]), Palette.INK, EDGE_PX, true)
 	ci.draw_line(at + Vector2(-d.size_px, PAWL_GAP), at + Vector2(d.size_px, PAWL_GAP), Palette.INK, 3.0)
+
+
+## The pulses of a double activation at `u` (0..1 of the effect): [[k, 0..1 through pulse k], ...] for the pulses
+## alive (pulse 0 at the start, pulse 1 at FIRE_2).
+static func pulses_at(u: float) -> Array:
+	var out: Array = []
+	for k in 2:
+		var pu: float = (u - FIRE_2 * k) / FIRE_LIFE
+		if pu >= 0.0 and pu <= 1.0:
+			out.append([k, pu])
+	return out
+
+
+## double_fire: the wedge flashes in its owner's colour and an outline pushes out from it, twice; with the second the
+## "x2" stamp drops onto the wedge's middle (ctx.at, else its centroid) and holds to the end. size_px = the print's
+## line, spread_px = its height.
+static func double_fire(ci: CanvasItem, d: FxEffectData, u: float, ctx: Dictionary) -> void:
+	var poly: PackedVector2Array = ctx.get("poly", PackedVector2Array())
+	var col: Color = ctx.get("poly_color", d.color_2)
+	var c: Vector2 = ctx.get("at", Vector2.ZERO)
+	if poly.size() >= 3:
+		for pp in pulses_at(u):
+			var pu: float = pp[1]
+			ci.draw_colored_polygon(poly, _a(col, FIRE_FILL_A * (1.0 - pu)))
+			var ring: PackedVector2Array = FxFamPrims.inflate(poly, FIRE_PUSH * pu)
+			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(col, 1.0 - pu), 3.0, true)
+			ci.draw_polyline(ring + PackedVector2Array([ring[0]]), _a(Palette.INK, 0.6 * (1.0 - pu)), 1.0, true)
+		if not ctx.has("at"):
+			c = FxFamPrims.centre(poly)
+	if u >= FIRE_2 and String(ctx.get("label", "")) != "":
+		var su: float = clampf((u - FIRE_2) / STAMP_LAND, 0.0, 1.0)
+		var size: Vector2 = FxStampThunk.frame_size(d, ctx)
+		FxStampThunk.print_at(ci, d, ctx, size, c, FxStampThunk.tilt(d, int(ctx.get("seed", 0))), lerpf(STAMP_DROP, 1.0, su),
+			col, 1.0, 1.0)
