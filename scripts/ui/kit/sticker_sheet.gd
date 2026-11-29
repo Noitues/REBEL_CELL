@@ -13,6 +13,9 @@ signal page_turned(page: int)
 const COLS := 2
 const ROWS := 3
 const PER_PAGE := COLS * ROWS
+## PHB3: a spread's page holds one column of five (the pages are narrower than the single sheet).
+const FLAT_COLS := 1
+const FLAT_ROWS := 5
 ## The page's inner margin (px): left of the first column, right of the last, below the title, above the foot.
 const MARGIN_X := 28.0
 const HEAD_H := 56.0
@@ -26,6 +29,15 @@ var title: String = ""
 ## The stickers: [{"k": content key, "up": upgrade, "d": BCardData, "count": copies}] in the order shown.
 var entries: Array[Dictionary] = []
 var page: int = 0
+## PHB3: one page of an open spread (the book's own paper under it): no paper, shadow or rules of its own, one column, five rows; the
+## spread's pages are told apart by `page` (0, 1 = the first spread, ...); the back dog-ear only on the left page, the page arrow only
+## on the right; the arrow asks for the next SPREAD (`page_turned` with the spread's index, the screen rebuilds).
+var flat: bool = false
+var cols: int = COLS
+var rows: int = ROWS
+var show_back: bool = true
+var show_next: bool = true
+var spreads: int = 1
 var _body: Control = null
 var _back: DogEarTab = null
 var _next: Control = null
@@ -46,15 +58,35 @@ func setup(p_title: String, p_entries: Array[Dictionary], p_page: int = 0) -> St
 	return self
 
 
+## PHB3: sets this sheet up as one page of an open spread: `p_page` is the page's index in the whole run (left pages are even).
+func setup_flat(p_title: String, p_entries: Array[Dictionary], p_page: int, p_left: bool) -> StickerSheet:
+	flat = true
+	cols = FLAT_COLS
+	rows = FLAT_ROWS
+	show_back = p_left
+	show_next = not p_left
+	title = p_title if p_left else ""
+	entries = p_entries
+	spreads = maxi(1, ceili(float(page_count()) / 2.0))
+	page = p_page
+	_build()
+	return self
+
+
 ## How many pages the entries need (at least one: an empty sheet is one blank page).
 func page_count() -> int:
-	return maxi(1, ceili(float(entries.size()) / float(PER_PAGE)))
+	return maxi(1, ceili(float(entries.size()) / float(per_page())))
+
+
+## The stickers one page holds.
+func per_page() -> int:
+	return cols * rows
 
 
 ## The entries on page `p`.
 func page_entries(p: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for i in range(p * PER_PAGE, mini(entries.size(), (p + 1) * PER_PAGE)):
+	for i in range(p * per_page(), mini(entries.size(), (p + 1) * per_page())):
 		out.append(entries[i])
 	return out
 
@@ -140,12 +172,13 @@ func _build() -> void:
 			x.add_theme_color_override("font_color", look.pen)
 			_body.add_child(x)
 		i += 1
-	_back = DogEarTab.new(tr("Back"), false)
-	_back.name = "Back"
-	_back.position = Vector2.ZERO
-	_back.pressed.connect(func() -> void: back_pressed.emit())
-	add_child(_back)
-	if page_count() > 1:
+	if show_back:
+		_back = DogEarTab.new(tr("Back"), false)
+		_back.name = "Back"
+		_back.position = Vector2.ZERO
+		_back.pressed.connect(func() -> void: back_pressed.emit())
+		add_child(_back)
+	if show_next and (spreads > 1 if flat else page_count() > 1):
 		_next = Control.new()
 		_next.name = "NextPage"
 		_next.size = ARROW_SIZE
@@ -155,14 +188,17 @@ func _build() -> void:
 		_next.gui_input.connect(func(e: InputEvent) -> void:
 			var mb := e as InputEventMouseButton
 			if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-				next_page())
+				if flat:
+					page_turned.emit((page / 2 + 1) % spreads)
+				else:
+					next_page())
 		_next.mouse_entered.connect(_next.queue_redraw)
 		_next.mouse_exited.connect(_next.queue_redraw)
 		add_child(_next)
 		_count_label = Label.new()
 		_count_label.name = "PageCount"
 		_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_count_label.text = tr("%d / %d") % [page + 1, page_count()]
+		_count_label.text = tr("%d / %d") % [(page / 2 if flat else page) + 1, spreads if flat else page_count()]
 		_count_label.position = _next.position + Vector2(-64.0, 0.0)
 		_count_label.add_theme_font_override("font", Palette.hand())
 		_count_label.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.BODY))
@@ -173,13 +209,13 @@ func _build() -> void:
 
 ## The room of one sticker cell (px).
 func cell_size() -> Vector2:
-	return Vector2((size.x - MARGIN_X * 2.0) / float(COLS), (size.y - HEAD_H - FOOT_H) / float(ROWS))
+	return Vector2((size.x - MARGIN_X * 2.0) / float(cols), (size.y - HEAD_H - FOOT_H) / float(rows))
 
 
 ## Cell `i`'s top-left corner (px).
 func cell_origin(i: int) -> Vector2:
 	var c: Vector2 = cell_size()
-	return Vector2(MARGIN_X + float(i % COLS) * c.x, HEAD_H + float(i / COLS) * c.y)
+	return Vector2(MARGIN_X + float(i % cols) * c.x, HEAD_H + float(i / cols) * c.y)
 
 
 ## Groups `cards` ([{"k", "up"}], one per copy) into sheet entries: one per (key, upgrade) with its copy count, ordered by key
@@ -215,6 +251,9 @@ func _draw_arrow() -> void:
 
 
 func _draw() -> void:
+	if flat:
+		_draw_title_only()
+		return
 	var r := Rect2(Vector2.ZERO, size)
 	for i in 3:  # the page's soft shadow on what it rises over
 		draw_rect(r.grow(float(i + 1) * 4.0), Color(look.hand_shadow, look.hand_shadow.a * 0.3), true)
@@ -233,3 +272,15 @@ func _draw() -> void:
 		var none: String = tr("Nothing here.")
 		draw_string(font, Vector2(size.x * 0.5 - font.get_string_size(none, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.5),
 			none, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look.pen, 0.6))
+
+
+## PHB3: the left page of a spread writes its title over the book's own paper (the rules and paper are the book's).
+func _draw_title_only() -> void:
+	if title == "":
+		return
+	var font: Font = Palette.hand()
+	var px: int = UiTheme.font_px(UiTheme.TITLE)
+	var w: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2(size.x * 0.5 - w * 0.5, HEAD_H * 0.62)
+	draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, px, look.pen)
+	NotebookInk.underline(self, at.x, at.x + w, at.y + 6.0, look.pen, 1.6, title.hash(), look)

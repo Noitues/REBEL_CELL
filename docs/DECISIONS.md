@@ -17693,3 +17693,14 @@ Designer (words kept):
 3. "HQ Archive book needs to go down a little, ok if the bottom of ARCHIVE words is clipped" -> the HQ foot ARCHIVE book sits lower;
    the bottom of its ARCHIVE title may be cut by the screen edge.
 Routing: build brief PHB3 (one agent).
+
+## 2026-11-29 PHB3: equal pages on the ROSTER and the deck book, HQ ARCHIVE lower
+1. ROSTER (crew page and operative spread): `NotebookPieces.book(..., true)` (spine in the middle, both pages the same paper and margins);
+   the circuit box (490 px) and the implant cell (156 px) re-fit the narrower right page, notes get the wider left one.
+2. Reward deck book (Slap Stack): no loose `StickerSheet` over the notebook; the book is an equal-page spread (`STACK_BOOK_H` 580, centred,
+   whole on screen) and each page carries a flat sheet (`StickerSheet.setup_flat`: no paper of its own, one column of five; the left page
+   has the title and BACK, the right the page arrow; the arrow turns a SPREAD, `_stack_page` counts spreads). The reward page, crumb and
+   confirm are hidden while it is open. Stash box size untouched.
+3. HQ foot ARCHIVE book: `BHqScreen.ARCHIVE_SINK` (36 px) lower than its PHB2 peek; click unchanged.
+4. Test `test_phb3_spreads` (equal size, mirrored about the spine, nothing over the spread). Five golden-replaying tests
+   (raid_marks_flow, b7_end_screen, city_merge, raid_armory, s8b_hq_flow) set `TakeoverFightConfig.proto_replay` in before_all / after_all.

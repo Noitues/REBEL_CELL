@@ -29,6 +29,7 @@ var game: BGame = null
 
 
 func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
 	if _saves.is_empty():
 		_saves = _record(LOST_FILE, [AT_REVIEW, AT_SITE_FELL, AT_HQ_PLAN, AT_LOST])
 		_saves.merge(_record(HELD_FILE, [AT_HELD]))
@@ -369,3 +370,7 @@ func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
 	city = v.get_node_or_null("RaidCity") as CityView3D
 	if city != null and city.building_material() != null:
 		assert_eq(city.building_quiet(), 1.0, "the buildings' material back to 1.0")
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
