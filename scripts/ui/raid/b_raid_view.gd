@@ -494,7 +494,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	elif k.keycode == KEY_SPACE and buttons.has("Primary") and not (buttons["Primary"] as Button).disabled:
 		(buttons["Primary"] as Button).pressed.emit()
 		accept_event()
-	elif k.keycode == KEY_V and holo_on() and step() == STEP_PLAYBACK:
+	elif k.keycode == KEY_C and holo_on() and step() == STEP_PLAYBACK:
 		toggle_exec_view()
 		accept_event()
 
@@ -1913,7 +1913,7 @@ func _holo_dress(r: Rect2) -> void:
 			vt.pressed.connect(toggle_exec_view)
 			_kit_chip(vt)
 			add_child(vt)
-		vt.text = tr("HOLO VIEW  [V]") if exec_city else tr("CITY VIEW  [V]")
+		vt.text = tr("HOLO VIEW  [C]") if exec_city else tr("CITY VIEW  [C]")
 		vt.position = Vector2(size.x - 600.0 * _u(), size.y - 96.0 * _u())
 		buttons["ViewToggle"] = vt
 	elif vt != null:

@@ -116,7 +116,7 @@ func test_a_milestone_opens_a_slot_with_a_seeded_pick_of_three() -> void:
 		g.c.doc_runs = 5
 		g.cell_step()
 	assert_true(a.c.doc_ms.has("netruns:5"))
-	assert_eq(a.cell.slots(), a.c.doc_ms.size())
+	assert_eq(a.cell.slots(), mini(BCellConfigData.shipped().slots_max, a.c.hq_max), "PHB2: every slot is open from the start")
 	assert_eq(a.c.doc_offer.size(), 3)
 	assert_eq(a.c.doc_offer, b.c.doc_offer, "seeded pick")
 	var id: String = a.c.doc_offer[1]

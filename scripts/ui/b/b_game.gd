@@ -229,7 +229,7 @@ func set_dev_strip(on: bool) -> void:
 	refresh()
 
 
-## PHB1: the HUD notebook dock (ROSTER and ARCHIVE parked at the corner of every screen with a campaign; R / Tab / a click open them,
+## PHB1: the HUD notebook dock (ROSTER and ARCHIVE parked at the corner of every screen with a campaign; R / V / a click open them,
 ## a right-click on an item looks it up). Above the screens and the HQ overlays, under the menu.
 func _build_books() -> void:
 	books = BHudBooks.new()

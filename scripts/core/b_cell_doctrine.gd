@@ -4,7 +4,7 @@ extends RefCounted
 ## - /root damage: HQ integrity is the /root wheel's wedges (hq_max of them); each point lost cracks one wedge, picked on a stream of its
 ##   own (the campaign seed and the cracks so far; ties by index), so no other stream moves. A repair mends the wedge the player picks
 ##   (`ws:repair:W`, `shop:hq:W`), any other repair the lowest-index cracked wedge first (`sync`).
-## - Doctrine: milestones (BCellConfigData.milestones) each open a slot and offer a pick of doctrine stickers; a sticker goes on any free
+## - Doctrine: every slot is open from the start (PHB2); milestones (BCellConfigData.milestones) each offer a pick of doctrine stickers; a sticker goes on any free
 ##   wedge; a combo turns on while its two parts (sharing a tag) sit on touching, uncracked wedges; a cracked wedge switches its sticker
 ##   off until it is repaired.
 ## - BENCH talents: a talent listed in BCellConfigData.bench_talents gives its effect after each netrun while its operative is benched.
@@ -152,9 +152,10 @@ func repair_preview(x: String, n: int) -> Array[int]:
 
 # ------------------------------------------------------------------------------------------------ doctrine
 
-## Slots open on /root (one per milestone reached, at most slots_max).
+## PHB2 (designer 2026-11-29): every doctrine slot on /root is open from the start (slots_max of them, never more than the wedges); the
+## milestones decide when a PICK is offered, not whether a wedge may hold one. Derived, so an old save loads with its slots open.
 func slots() -> int:
-	return mini(_c().doc_ms.size(), cfg.slots_max)
+	return mini(cfg.slots_max, maxi(1, _c().hq_max))
 
 
 ## Recomputes the active effects and combos (a cracked wedge's sticker is off; a combo needs both parts on touching whole wedges).

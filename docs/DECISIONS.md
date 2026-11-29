@@ -17667,3 +17667,15 @@ Answers to the 2026-11-28 overnight defaults:
 6. A: doctrine stickers placed on any free wedge, moved freely at HQ; a pick has no skip.
 7. A: walls dissolve on the overview first, then the camera moves in; pen hidden while moving.
 Routing: A, B, D, 2, 3, 4 -> build brief PHB2 (one agent); E and the C sketches -> art-pass.
+
+## 2026-11-29 PHB2: page sizes, stash box, HQ ARCHIVE, V key, doctrine slots
+1. One page size: the raid-setup / HUD ROSTER spread now takes `BRosterBook.book_size()` = `NotebookLook.book_rect.size` (1064 x 675, the
+   kit value the reward screen's deck page already used), the same page margins (`page_inset`); it fits at 1280 x 720 (675 < 720).
+2. Reward stash box drawn `STASH_SCALE` = 1.25 times larger about its centre (chip, page, kit and tag are its children and ride with it).
+3. HQ ARCHIVE book: full size (one page of the open ARCHIVE, `BDossierScreen.BOOK_W / 2` x `BOOK_H`), parked low, only
+   `NotebookCover.parked_visible_h` shows (title readable); a click opens it as before; the map's ROSTER tab stays hidden.
+4. KEY (coordinator change 2026-11-29: V, not A): V opens / closes the ARCHIVE on every screen (R the ROSTER); Tab and Ctrl+Tab no longer
+   do. A and the raid WASD pan are untouched. The raid playback's HOLO / CITY VIEW toggle moved from V to C (button hint updated, strings
+   edited). `KeyBind.attach` refuses V and R (`BOOK_KEYS`); the dock's keys rest while a menu or any confirm dialog is up.
+5. Doctrine: `BCellDoctrine.slots()` = every slot (`slots_max`, at most the wedges) from the start; milestones (same list) still queue a pick
+   of 3. Derived, so an old save loads with its slots open. The dossier's CELL-WIDE line reads "DOCTRINE n / slots" from the start.
