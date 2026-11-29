@@ -61,6 +61,9 @@ var _fade_t: float = 0.0
 ## The jack's walls last laid (id -> open), to tell when each passes half way.
 var _jack_open: Dictionary = {}
 var _dove: bool = false
+## PZ2D: the netrun lot frames the street (BStreetView.lot_active): its own overview / focus glide holds the city's camera,
+## so the moves play everything but the camera (the walls, look, chrome and beats still run).
+var lot_cam: bool = false
 
 
 func _init() -> void:
@@ -277,7 +280,7 @@ func _lay_state(s: Dictionary) -> void:
 	last = s
 	_jack_beats(s)
 	var roll: float = float(s["roll"])
-	if city != null and s["cam"] != null:
+	if city != null and s["cam"] != null and not lot_cam:
 		city.set_iso(s["cam"])
 	if picture != null:
 		picture.pivot_offset = picture.size * 0.5

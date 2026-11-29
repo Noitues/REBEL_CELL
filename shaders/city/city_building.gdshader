@@ -337,6 +337,17 @@ int bayer4(ivec2 p) {
 	return m[y * 4 + x];
 }
 
+// PZ2A: the netrun lot (CityNetrunLot) replaces its frontage prisms: their seed carries the hide bit as -(z + 1)
+// (CityView3D.hide_seed); pz2_lot = (band weight 0..1, cap height in world BU): under the cap they dissolve out (Bayer).
+uniform vec2 pz2_lot = vec2(0.0);
+// PZ2D (designer 2026-11-28, 3A "but not too much"): under the lot the city's towers over the rooms' band step back:
+// pz2_dim = (darken share, desaturate share, ramp BU under the cap), scaled by the band weight pz2_lot.x.
+uniform vec3 pz2_dim = vec3(0.0);
+
+float pz2_seed(float z) {
+	return z < -0.5 ? -z - 1.0 : z;
+}
+
 vec3 id_lin(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
@@ -411,6 +422,9 @@ void fragment() {
 	if (src_p == 1) {
 		discard;
 	}
+	if (pz2_lot.x > 0.0 && v_inst.z < -0.5 && v_world.y < pz2_lot.y && float(bayer4(ivec2(FRAGCOORD.xy))) < pz2_lot.x * 16.0) {
+		discard;
+	}
 	// INSTANCE_CUSTOM.w = crest + 2 * bits (NetrunInstancePack): cut 9, ghost 5, edge 3, dissolve 5 bits. Decoded here, not
 	// in vertex(): touching the vertex stage moves a few ink-edge pixels of the old page (parity at look_blend 0).
 	int iw = int(floor(v_inst.w + 0.5));
@@ -454,7 +468,7 @@ void fragment() {
 			vec2 cell_px = gh * BIT_CELL;
 			vec2 cell = vec2(dot(v_world - v_corner, tt), v_world.y) * ppb / cell_px;
 			vec2 ci = floor(cell);
-			float h = hash1(vec3(ci, v_inst.z * 13.0));
+			float h = hash1(vec3(ci, pz2_seed(v_inst.z) * 13.0));
 			float tc = clamp((bit_k - h * 0.6) / 0.4, 0.0, 1.0);
 			if (tc >= 1.0) {
 				discard;
@@ -510,7 +524,7 @@ void fragment() {
 	// NA-25b r3 (art-pass A-019): a ghosted building is see-through (7.1), so its inner walls keep the facade look; the flat poche is for a
 	// cut that is not ghosted (the section, a cut at full opacity). A ghost easing in or out was a solid black windowless prism.
 	bool poche_face = !FRONT_FACING && was_cut && !ghosted;
-	float seed = v_inst.z;
+	float seed = pz2_seed(v_inst.z);
 	// A-186: INSTANCE_CUSTOM.y = trim ink (0..15) + 16 * (facade spec index + 1) (FacadeRules.pack_index; 0 = no spec).
 	float fr_idx_f = floor(v_inst.y / 16.0 + 0.0001);
 	float trim_i = v_inst.y - 16.0 * fr_idx_f;
@@ -869,7 +883,7 @@ void fragment() {
 		// Neon roof trim in the building's ink: the rim of the roof fan.
 		float dist = (1.0 - v_rim) * v_half * v_inst.x;
 		float px = fwidth(v_rim) * v_half * v_inst.x;
-		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(v_inst.z * 17.0, 4.0, 9.0))), px * trim_px_min);
+		float tw = max(trim_bu * mix(0.5, 1.5, hash1(vec3(pz2_seed(v_inst.z) * 17.0, 4.0, 9.0))), px * trim_px_min);
 		if (dist < tw) {
 			int ii = clamp(int(trim_i + 0.5) - 1, 0, 15);
 			em = rcl_neon_hot(ink_colors[ii], abs(dist - tw * 0.5), tw * 0.5, neon_px, neon_hot, neon_core_share, neon_core_min_px, neon_core_col, neon_core_tint, neon_core_thin_px, neon_core_thin_hot) * neon_gain * trim_dim * mix(1.0, trim_emit, look_blend) * quiet;
@@ -1062,6 +1076,12 @@ void fragment() {
 	if (bl_strength > 0.0 && !bit_on && !id_mode) {
 		float blf = bl_apply_street_w(v_world, 1.0 - abs(nw.y), ALBEDO, EMISSION);
 		v_pbr = vec3(mix(v_pbr.x, bl_rough, blf), v_pbr.y * (1.0 - blf), v_pbr.z * (1.0 - blf));
+	}
+	if (pz2_lot.x > 0.0 && pz2_dim.x + pz2_dim.y > 0.0 && !id_mode) {
+		float pk = pz2_lot.x * smoothstep(pz2_lot.y - pz2_dim.z, pz2_lot.y, v_world.y);
+		vec3 lw = vec3(0.299, 0.587, 0.114);
+		ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
+		EMISSION = mix(EMISSION, vec3(dot(EMISSION, lw)), pz2_dim.y * pk) * (1.0 - pz2_dim.x * pk);
 	}
 	if (bit_on) {
 		ALBEDO = vec3(0.0);

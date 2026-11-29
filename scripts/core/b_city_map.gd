@@ -77,6 +77,13 @@ var base_ys: PackedFloat32Array = PackedFloat32Array()
 var run_widened: int = 0
 ## RC4b: rooms the straight run seated on a stacked floor (run_stack_storeys); read by the tests.
 var run_stacked: int = 0
+## PZ2B (designer 2026-11-28, "the netrun is the final stretch of real street before the target"): true = every netrun's
+## rooms stand on the run's final stretch, one lot per layer, a layer's rows top storey down to the deepest room
+## (BStreetRun.place_final); false = the RC4b placement (every golden). Set once, right after make() and before any room is
+## asked for (the caches do not key on it); BCitySource.map_for sets it from the view's zr_pz2_on. Never saved.
+var final_stretch: bool = false
+## PZ2B: final-stretch runs too short for one lot per layer (BStreetRun.final_columns "short"); read by the tests.
+var final_short: int = 0
 var home_rect: Rect2i = Rect2i()
 var corp_rect: Rect2i = Rect2i()
 var n_ch: int = 0
@@ -844,6 +851,8 @@ func _run_rooms(id: String, s: StreetState, ck: String) -> Dictionary:
 	run_widened += int(got["widened"])
 	step_fallbacks += int(got["street"])
 	run_stacked += int(got["stacked"])
+	if bool(got.get("short", false)):
+		final_short += 1
 	out = got["recs"]
 	for nid in out:
 		(out[nid] as Dictionary).erase("own")
@@ -908,6 +917,9 @@ func street_run(id: String, s: StreetState) -> Dictionary:
 	var out: Dictionary = {"cells": run["cells"], "dir": run["dir"], "frontage_side": run["frontage_side"], "frontage": run["frontage"],
 		"rooms": rooms_out, "links": links, "near_side": run["near_side"], "section": run["section"], "run_id": run["run_id"],
 		"center_lot": run["center_lot"], "junction": run["junction"]}
+	if final_stretch:
+		# PZ2B: the run lot of each layer (first layer first), what the view frames
+		out["columns"] = BStreetRun.final_columns(run, s.layers.size())["cols"]
 	_street_runs[ck] = out
 	return out
 

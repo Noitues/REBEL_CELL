@@ -17172,6 +17172,40 @@ Round pnc1 (branch port-b/pnc1, from bea11f823). Items 2.1, 2.4 (host structure)
 - 2.8 Netrun complete is the corporation's stolen documents: left sheet incident report (letterhead, redaction bars, site, corp voice, intercepted ledger, SKIP, the sells of a full roster); right sheet STOLEN GOODS (non-operative offers) and SUSPECTED CONSPIRATORS (the operative, photo). Moves and rules unchanged.
 - 2.9 HQ: right stack REPAIR (word + wrench only), BUILD, DEPOT / VAULT, CITY SERVICES; WORKSHOP moved up into the old BUILD spot; the ARCHIVE book is a closed notebook at the foot of the screen (title box + word). WEAPON ORDER has no screen entry; the `ws:order` rule stays in the session, unreachable from the HQ (its builder `_build_order` and consts are left unused in b_hq_screen.gd for a cleanup pass). test_s8b_hq_flow updated (order-page assertions replaced by a no-entry test).
 Open: the ARCHIVE cover art peek (title box + word at the foot) is sized by ARCHIVE_PEEK; the cover composition is ART-NB2's.
+## 2026-11-28 PZ2A: the netrun lot built into the real city (PZ2 S0-S2, first look pass)
+Round pz2a (branch port-b/pz2a, from 2dc5ed7d0). Brief docs/handoff/playtest/briefs/PZ2A.md; flag `zr_pz2_on` stays false (game path unchanged).
+- S0 NetrunLotFrame (scripts/city3d): stage metres <-> world BU on the run's frontage: x the viewer's right facing the frontage
+  (look x up, never a mirror), y from the run's first lot's curb grade, z out of the facade; origin on the facade line (the median
+  of the frontage prisms' street-facing front edges) at the run's left end, `zr_pz2_pad_lots` lots past each end. Round trip and
+  node transform tested (test_pz2a_lot).
+- S1 NetrunLotSlice.from_run: the bridge's input from the REAL run: one kit building per city building id on the frontage lots,
+  its span the projection of its base prisms' street-facing front edges (BStreetRooms.front_edge, normal within
+  `zr_pz2_face_min`), storeys from its tallest prism capped at `zr_pz2_storeys` but always two over the rooms cut into it; a
+  sliver under `zr_pz2_min_span_m` is closed by the left building. Rooms where the city put them (BStreetStage.plate_room): the
+  city's room box is a whole lot (60 m) wide, so the kit's room (`zr_pz2_room_m`, 9 x 4.8 m) stands on its centre and floor;
+  above / under grade by the city's placement (an underground room's roof at least `zr_pz2_grade_eps_m` under grade). Then
+  NetrunDioramaBridge.slice_from unchanged (looks, stairwells, shafts, strata, infill, dressing, wear, under dressing, lanes).
+  Rooms the city seats off the frame (only the site's own far building, record "end") are left out ("off").
+  240 streets (campaign 7): every room inside a building or under grade, every open leg truthful, no lane hits, room centres
+  within 0.1 m. **PNB1 order does NOT hold on the real lot: 237 of 240 streets cross** (BCityMap.rooms seats a layer's rows on
+  both lots by its anchor, odd rows a lot on, not in row order along the frontage). Test left `pending`; needs a ruling (seat
+  rows in order along the frontage = a rules change of room placement and its goldens).
+- S2 CityNetrunLot: the diorama's street / under / rooms layers (NetrunDiorama built out of the tree, its environment, camera,
+  key and ink dropped) under the frame's transform, on its own render layer (bit 6), its lights culled to it, the city's sun
+  culled off it, its own key. The replaced prisms: a per-instance bit, the sign of INSTANCE_CUSTOM.z (CityView3D.hide_seed /
+  set_prism_hide, kept over chunk rebuilds like the packed w); city_building.gdshader drops them under the lot's cap height,
+  Bayer by the band weight (`pz2_lot`). The band weight = smoothstep of the eye's distance to the lot over `zr_pz2_band_bu`
+  (the "one more LOD layer"): the kit shows from the first step, the prisms dissolve out.
+- Look pass: CityNetrunLot.parked_cam (square on, `zr_pz2_pitch_deg` 9, long lens `zr_pz2_fov_deg` 18, the window's rooms framed);
+  look() eases the city environment to the diorama street layer's exposure / glow / SSAO / ambient / saturation / contrast by
+  the band weight (tone mapper at the half). Built window: the run's first `zr_pz2_lots` (3) lots.
+- Scale finding (for the designer): the real run is 17 lots x 60 m (1 km), towers to 120+ storeys, one room per lot; the plate
+  composes the same rooms into a ~50 m street. On the real lot the parked camera framing three lots is ~180 m wide, so the
+  kit's metre-scale detail reads about 4-5x smaller than on the plate. Q: frame one or two lots around the current room (the
+  pen then pans), or compress the city's room seating along the street?
+- Not done here (later slices): wall dissolve, pen / stickers on 3D rooms, the ground cut in front of the under section (S5: the
+  under layer is built but the city's ground still lids it), per-lot grade (the kit is flat at the first lot's grade), neon of the
+  replaced prisms (still planned by the city), the ink pass, room life animation ticks.
 ## 2026-11-28 NB2: closed-notebook cover composition (designer items 2.2-2.4)
 NB2: `NotebookCover.LABEL_TOP_K` 0.14 -> 0.055 (a thin marble band above the title box; box size unchanged); the lettered title sits in the box's upper part (`TITLE_Y_K` 0.30, big book 0.28, via `title_baseline_y` / `title_band`); a parked book shows `parked_visible_h(cover_h, h_mul)` = band + 80 % of the box (`PARK_BOX_SHARE`), never the box bottom (strips: ROSTER dock 92x112 -> 34 px, SLAP STACK shop 360x222 -> 66 px, fight 752x99 -> 30 px, ARCHIVE door 72x34 -> 11 px; hosts use the helper). Pieces already keep clear of the label, so none touches the word (test_nb2_notebook_cover, 8 seeds x both book sizes). The one-line `ClosedNotebook` change that places the word with `title_baseline_y` is a seam for build (docs/handoff/art_nb2/NB2_seam.patch); until it lands the word sits at its old 0.42 height. Sheet D:/rc_tmp/critic/ui/nb2/nb2_sheet.png (NB1W | NB2, full and parked strip, host sizes; standalone ClosedNotebooks, not whole screens).
 
@@ -17190,6 +17224,66 @@ Ruling:
   nodes, moving along as the player advances.
 - Rooms of a column still sit in their row order so the pen links never cross (PNB1 rule); room placement changes as needed (rules).
 Supersedes the compact-block option (A) and the follow-only option (B) of the PZ2A question. Built in PZ2B.
+## 2026-11-28 PZ2B: the netrun on the final stretch of real street (rules + lot + cameras, flag off)
+Round pz2b (branch port-b/pz2a, merged with port-campaign-b 5468fb818). Brief docs/handoff/playtest/briefs/PZ2B.md. `zr_pz2_on` stays false.
+- Rules (item 1, 3): `BCityMap.final_stretch` (set by BCitySource.map_for from the view's zr_pz2_on, or its `stretch` argument;
+  never saved; the caches do not key on it, so it is set right after make). On: BStreetRun.place_final instead of the RC4b
+  placement: the run pick is unchanged (BStreetRun.pick, its seat check now on the final stretch), the columns are the run's
+  last D lots ending at the end lot (end slot, else the site's own frontage lot, else the walk's end; `final_columns`), one lot
+  per layer. A layer's rows (row order = the generator's idx order) go top to bottom: the column building's lowest free storeys
+  (cap as RC4: storey_max, tall buildings tall_room_max_storey), then under the column (road-level room, basement / plaza, lower
+  drop), sorted by the seated box's middle; the running underground share as before. The last layer's node is the end room
+  (_end_room) as before. Measured (campaign 7, 240 streets): 5265 rooms, 36 % under, 0 street fallbacks, 0 short runs, PNB1 no
+  crossing on the real lot (was 237 of 240 in PZ2A; test_pz2a_lot now asserts it, by 2D segment crossing). Flag off = the RC4b
+  rooms bit for bit (every golden; test_pz2b_final_stretch checks off == default). street_run gets "columns" only when on.
+- Lot (item 2): NetrunLotSlice puts a column's rooms on the column lot's x (a wide real building spans several lots) and
+  stacks them without overlap (`stack_columns`, gap zr_pz2_room_gap_m); still only the frontage lots' real prisms as buildings.
+  CityNetrunLot builds the window over all columns.
+- Cameras (item 4): CityNetrunLot.overview_cam (all columns) / focus_cam (current + next, zr_pz2_focus_cols, zr_pz2_focus_k),
+  `glide` eases between (map_camera_ease reused: no new motion entry), MotionSkip.register_passive lands it. BStreetView:
+  overview from the jack-in until the dive lands, then the focus, re-glided on every layer change; rects from the kit rooms.
+- Look (item 5): with the lot on, no shop band (plate cleared), no CityStreetRooms, CityNetrunLot.foreground (prisms > zr_pz2_fg_m
+  in front of the facade within the window + zr_pz2_fg_pad_m) added to the flatten set.
+- Finding: `CityView3D.CONFIG.x` is folded at compile time (a const resource): a tool that flips a config field at runtime
+  is only seen by code that reads it through a var (`var c: CityConfig = CityView3D.CONFIG`). The zr_pz2_on reads do so.
+- Sheet D:/rc_tmp/port_b/pz2b/pz2b_sheet.png (seeds 7, 11). Seed 7 focus framings read as the diorama (two columns, rooms
+  stacked, kit lit). NOT yet right: the overview (eye ~900 BU out: the near side is not flattened, the elevated road band
+  crosses it) and seed 11 (camera on the ground plane: frame look / grade on that run, open). Perf A/B (perf_flow_probe --pz2)
+  not run. Street settle 16 s -> 26-37 s with the lot (27k kit parts for 8 columns): needs the window cut to the focus.
+## 2026-11-28 PZ2C: the netrun lot's grade, framings and build budget (coordinator review of the PZ2B sheet, flag off)
+Round pz2c (branch port-b/pz2a). `zr_pz2_on` stays false; flag-off path unchanged (goldens green).
+- Grade (item 1): diag captures (post / fog / layers switched off one at a time) showed the blue wash is the city's screen
+  post (Post quad: its night grade, haze, fog, rain). Under the lot it leaves past the band's half (as the tone mapper);
+  the kit then reads the plate's palette (violet walls, amber / pink lit windows, neon). The city's towers above the kit
+  read lighter lavender without the post (open, see below).
+- Rooms visible (item 2): the old 27k-part window overflowed the shader instance buffer (5-30k "Too many instances"
+  errors a run: the rooms, built last, lost their instance params). Now the rooms layer is built first and the window is
+  cut (below). The framings aim at the rooms' bounds, every room up and down; the frame's foot sits zr_pz2_floor_pad_m
+  under the deepest room (FRAME_TOP_SHARE keeps the top room in when the rooms fill the height). The kit stands on the mean
+  curb grade of its columns (seed 11's kit was under the hill: the "camera on the ground"). The kit's street and section
+  run zr_pz2_section_pad_m past the window. Test test_pz2c_lot_framing (every room of the framed columns in frame on 24
+  streets, the cut, the glide, the grade, the foreground rule).
+- Obstacles (item 3, STANDING_RULES): the lot cameras' near plane stands zr_pz2_near_m (12 m) out from the facade at the
+  aim's height (CityNetrunLot.near_of; blend keeps the cut through the glide): near-side towers, roads and the ground in
+  front of the section's face are cut. What the near plane cannot take is hidden under the lot (rescanned every 20 frames
+  for chunk rebuilds): CityZoomDress (the shop signs that still stood in front of the kit), CityZoomRoad (wet road and its
+  reflection), and every chunk ground / lane mesh over the street in front of the window (a ray + hide-group diag found
+  the slab across the focus framings: the chunk ground of a sloped street). Foreground prisms count by any footprint
+  corner > zr_pz2_fg_m in front (was the centre).
+- Perf (item 4): CityNetrunLot.set_window(cols, mode): "focus" builds the kit in full over the current + next column only,
+  rebuilt on each layer change; "over" (the arrival's overview) builds every column cheap: dims.facade_plain (walls
+  without window holes / panes), zr_pz2_over_drop slice keys dropped, no rain. Buildings clipped to the window +
+  zr_pz2_clip_pad_m. Under the lot the plate's stage (NetrunN3dStage, four layer viewports) is no longer built.
+  Seed 7: 27k parts / 7-33 s a build -> over 2.8k parts 0.3 s, focus 5.2k parts 0.4 s.
+  perf_flow_probe seed 7 (jack to settled = map_to_street + street_settle frames): flag off 8.85 s, flag on 10.03 s
+  (+13 %; target +10 %: NOT met; was 26-37 s); street idle mean 25.5 -> 27.9 ms (draws 5.0k -> 10.4k: each kit part
+  is a draw; merging the window panes per material is the next cut), worst jack-in frame 1.12 s on vs 1.12 s off.
+- Sheet D:/rc_tmp/port_b/pz2c/pz2c_sheet.png (seeds 7, 11, 5): plate | overview | focus 1-2 | focus 3-4 | the same room
+  cropped from the plate and from the focus framing.
+- Open for the designer: (a) rooms of a column whose rows run from a high storey to a deep drop (seed 11) cannot be both
+  in frame and plate-sized at 16:9 (room ~63 px vs the plate's ~190): compress the rows / cap the drop on the final
+  stretch? (b) the overview of 8 columns (~430 m) shows rooms ~40 px wide. (c) the city's towers over the kit without
+  the post: give them a grade of their own under the lot?
 
 ### 2026-11-28 Raid effects paused (designer, via the art-pass session)
 Designer (art-pass session, relayed 2026-11-28): "Pause the raid effect work till we can rework Raid visuals at the basic level".
@@ -17215,3 +17309,34 @@ operative placement holograms (scripts/ui/raid/noir/raid_holo_draw.gd and the ho
 polaroid, not a pin (PCW0 options A and B both rejected). Coordinator reading: the icon is the contact's icon drawn like an operative
 icon; to confirm with a capture before the build.
 - Confirmed 2026-11-28: the hologram carries the contact's own icon (designer: "Contact's icon"), drawn the way operative icons are.
+## 2026-11-28 PZ2D: rows band on the final stretch, overview markers, tower dim, lot perf (designer answers on PZ2C, flag off)
+Round pz2d (branch port-b/pz2a, merged with port-campaign-b f5be13b67). Brief docs/handoff/playtest/briefs/PZ2D.md. `zr_pz2_on`
+stays false; flag off = the RC4b rooms bit for bit (every golden; place_final runs only on a final-stretch map, so the legacy
+goldens, proto_replay included, never see the band).
+- Rules (1A): BStreetRun.place_final keeps a column's rooms above grade on storeys 0 .. final_band_storeys - 1 (3) of its
+  building, the end room held in the band too (_in_band), and at most final_under_rooms (1) rooms under it, the shallowest
+  seated slot first (s / f / s2 each seated, sorted by their box's middle). Rows that fit neither take the column's deeper
+  slots ("deep", 2.0 % of 2880 columns on cities 7 / 11 / 5; never a storey over the band). Row order unchanged (top storey
+  down to the deepest): PNB1 holds (test_pz2a_lot, test_pz2b_final_stretch on 240 streets). Config BCityConfigData
+  final_band_storeys / final_under_rooms (b_city_config.tres; schema smoke check). Save format unchanged.
+- Lot: NetrunLotSlice.band_y seats a final-stretch room at its real level (the kit's own floor of its storey; under grade
+  centred on its seated slot). The plate's room box (BStreetStage.plate_room) composes the plate's taller storeys and deeper
+  slots: a storey-1 room stood 16-24 m up, a 1-4.6 m basement 37 m down; that, not the rows, made seed 11's 63 px rooms.
+  Focus framing, 30 streets (10 on each of cities 7, 11, 5), every room of the framed columns: min 186 px, median 187 px wide
+  at 1920 x 1080 (was min 74, median 151; plate ~190). Test test_pz2d_rows_band.
+- Overview (2A): with the lot's overview window built ("over"), each room's rect (pen box and sticker) is at least
+  zr_pz2_marker_px (64 x 44 px at 1920) on its centre (CityNetrunLot.marker_rect, BStreetView._lot_rects).
+- Towers (3A, light): under the lot the city's buildings over the kit's cap darken by zr_pz2_dim.x and desaturate by .y
+  (0.25 / 0.25 at the full band weight, eased over zr_pz2_dim_ramp_m under the cap; city_building.gdshader pz2_dim via
+  CityView3D.set_lot_band's new `dim`).
+- Perf (4): CityNetrunLot.merge_static (zr_pz2_merge): every facade's boxes as one MultiMesh per (material, shadow) and
+  every window pane as one MultiMesh on n3d_window_merged (its four instance uniforms in the instance colour / custom data:
+  one instance slot for all panes); parts on shaders with instance uniforms stay. Seed 7 focus window 6784 -> 2202 parts
+  (4.4-4.6k merged, ~70-100 ms). BStreetMotion.lot_cam: with the lot on, the street moves play everything but the camera
+  (the lot's overview / focus glide holds it).
+  perf_flow_probe seed 7 (jack to settled = map_to_street + street_settle frames; art-pass's headless tests ran beside, so
+  not a quiet machine): flag off 9.76 s, flag on 10.13 s (+3.8 %; target +10 %: met; PZ2C +13 %); street idle mean 31.5 ->
+  26.5 ms, draws 5.0k -> 6.8k (PZ2C 10.4k); "Too many instances" errors on the game flow: 0 (PZ2C 100-300 a run). The
+  capture tool's fast back-and-forth window switches still print some (open in STATE).
+- Sheet D:/rc_tmp/port_b/pz2d/pz2d_sheet.png (seeds 7, 11, 5: plate | overview with markers | focus 1-2 | focus 3-4; last row
+  seed 7 tower dim off | on, overview and focus).

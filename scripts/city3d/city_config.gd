@@ -2644,6 +2644,77 @@ func tier_for(city_quality: int) -> int:
 ## PZ1c (perf): the dive draws the city's buildings at the landed street's LOD level throughout (no LOD swap of every chunk
 ## mid-dive, which stalled 0.5-0.8 s per swap, and the street's detail is there before it lands).
 @export var zr_pz_lod_lock: bool = true
+## PZ2A (designer 2026-11-28: the netrun IS the real 3D city street at netrun polish; option c, the diorama built on the run's
+## real lot): `zr_pz2_on` builds the netrun lot (CityNetrunLot: NetrunLotSlice of the run's real frontage prisms and rooms,
+## the NetrunModuleKit content under NetrunLotFrame) into the street's own city. Off until S8 (the game path unchanged).
+@export var zr_pz2_on: bool = false
+## The kit's buildings stop at this many storeys (the city's prism carries a taller tower on above the lot's cap height).
+@export var zr_pz2_storeys: int = 12
+## A frontage prism's front edge counts when its outward normal faces the street by at least this cosine.
+@export var zr_pz2_face_min: float = 0.7
+## Building spans narrower than this (m) are dropped (the bridge's infill closes the gap).
+@export var zr_pz2_min_span_m: float = 2.0
+## An underground room's roof stays at least this far (m) under grade (its lot's ground can lie over the run's curb grade).
+@export var zr_pz2_grade_eps_m: float = 0.25
+## The section under the street reaches this far (m) under the deepest room, at least `zr_pz2_under_min_m`.
+@export var zr_pz2_under_pad_m: float = 6.0
+@export var zr_pz2_under_min_m: float = 14.0
+## The lot's frame reaches this many lots past each end of the run (the city seats rooms by the run's ends).
+@export var zr_pz2_pad_lots: int = 4
+## The kit's room (m: width, height) on each real room's centre and floor (the city's room box is a whole lot wide).
+@export var zr_pz2_room_m: Vector2 = Vector2(9.0, 4.8)
+## The lot built in the world: the run's first `zr_pz2_lots` lots (NetrunLotFrame.lots_x), where the netrun starts.
+@export var zr_pz2_lots: int = 3
+## The polish LOD layer (designer: "one more layer of the procedural LOD, shown only past a zoom level"): the kit fades in as
+## the camera's eye distance to the lot falls from `zr_pz2_band_bu.x` to `.y` BU (weight 0 -> 1), the replaced prisms out.
+@export var zr_pz2_band_bu: Vector2 = Vector2(900.0, 500.0)
+## The parked camera (the diorama's framing: its near-elevation tilt): pitch (deg), horizontal lens (deg, a long lens so
+## the dive can end on it without a projection change), the frame's width as a share of the rooms' extent, the aim (m) out
+## from the facade (the aim's height: the rooms' middle).
+@export var zr_pz2_pitch_deg: float = 9.0
+@export var zr_pz2_fov_deg: float = 18.0
+@export var zr_pz2_frame_k: float = 1.04
+@export var zr_pz2_aim_m: float = 4.0
+## PZ2B (designer 2026-11-28: an overview of the whole netrun on arrival, then a closer framing on the current and the next
+## column, moving along as the player advances): the focus framing holds this many columns, its frame width this share of
+## their rooms' extent (the overview keeps zr_pz2_frame_k).
+@export var zr_pz2_focus_cols: int = 2
+@export var zr_pz2_focus_k: float = 1.3
+## PZ2B (STANDING_RULES: hide every obstacle between camera and subject): a prism whose centre stands more than this far (m)
+## in front of the run's facade, within the lot's window grown by `zr_pz2_fg_pad_m` along the street, is flattened.
+@export var zr_pz2_fg_m: float = 6.0
+@export var zr_pz2_fg_pad_m: float = 60.0
+## PZ2B: the least gap (m) between two rooms stacked in one column (NetrunLotSlice.stack_columns).
+@export var zr_pz2_room_gap_m: float = 0.8
+## PZ2C (STANDING_RULES: hide every obstacle between camera and subject; the plate's cut): the lot's cameras put their near
+## plane this far (m) out from the facade at the aim's height, past the kit's cut face (dims.cut_z): the near-side towers,
+## the elevated roads, the hills and the ground in front of the section are cut away, the section's face shows.
+@export var zr_pz2_near_m: float = 12.0
+## PZ2C (perf): the kit's buildings are cut to the built window grown by this much (m) each side (a real building can run
+## several lots past the columns; the replaced prisms within half a lot of the window are covered).
+@export var zr_pz2_clip_pad_m: float = 60.0
+## PZ2C: the kit's street and the section under it run this far (m) past the built window each side (the lot cameras' near
+## plane opens the city's ground in front: the section's face fills the frame's foot, no void beside it).
+@export var zr_pz2_section_pad_m: float = 200.0
+## PZ2C: the lot cameras keep the deepest room's floor this far (m) over the frame's foot (the section's strata under it).
+@export var zr_pz2_floor_pad_m: float = 4.0
+## PZ2C (perf): the kit is built in full only over the focus window (zr_pz2_focus_cols columns); the overview's version over
+## every column drops these slice keys (dressing, signs, vehicles, turmoil, rain) and the under layer.
+@export var zr_pz2_over_drop: PackedStringArray = PackedStringArray(["shops", "blades", "vehicles", "drones", "steam", "turmoil",
+	"neon_spill", "under_dress", "sewer", "sewers", "gallery", "galleries"])
+## PZ2D (designer 2026-11-28, 3A "but not too much": the rooms lead, the city still reads as the city): under the lot the
+## city's buildings over the kit's cap are darkened by `.x` and desaturated by `.y` (shares, at the full band weight), eased
+## in over `zr_pz2_dim_ramp_m` (m) under the cap. Zero: off.
+@export var zr_pz2_dim: Vector2 = Vector2(0.25, 0.25)
+@export var zr_pz2_dim_ramp_m: float = 6.0
+## PZ2D (designer 2026-11-28, 2A: "small rooms are fine as long as each room has a marker that stays readable"): in the lot's
+## overview each room's rect (the pen box and the sticker it carries) is at least this size (px at the 1920 reference),
+## centred on the room: the markers are sized for the overview, not scaled with the room.
+@export var zr_pz2_marker_px: Vector2 = Vector2(64.0, 44.0)
+## PZ2D (perf, jack-in to settled within +10 %): the lot merges its facades' static parts into one mesh per material (walls,
+## bands, sills, piers ...) and every window pane into one mesh (n3d_window_merged: the panes' instance uniforms ride per
+## vertex, so they no longer fill the shader instance buffer). false = one node per part (PZ2C).
+@export var zr_pz2_merge: bool = true
 @export var zr_mm_over_lift_bu: float = 1.0
 @export var zr_mm_gain: float = 2.4
 ## B-106 pass 2: the marks float `zr_mm_float_bu` over the ground (over the roofs, as the advance plate's lime grid), so the

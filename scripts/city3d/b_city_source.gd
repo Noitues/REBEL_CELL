@@ -216,6 +216,11 @@ static func maker() -> Callable:
 
 
 ## The city map of campaign state `c` on the city of `city_seed` (the campaign's own) with the shipped city config.
-static func map_for(c: BCampaignState, city_seed: int, tiers: int, cfg: BCityConfigData = null) -> BCityMap:
+## PZ2B: `stretch` 1 / 0 puts the netruns on the final stretch or not (BCityMap.final_stretch); -1 (default) follows the
+## view's flag, CityConfig.zr_pz2_on (the netrun lot built into the city needs the final-stretch rooms).
+static func map_for(c: BCampaignState, city_seed: int, tiers: int, cfg: BCityConfigData = null, stretch: int = -1) -> BCityMap:
 	var cc: BCityConfigData = cfg if cfg != null else BCityConfigData.shipped()
-	return BCityMap.make(city(city_seed), BCityMap.graph_of(c, tiers), cc)
+	var m: BCityMap = BCityMap.make(city(city_seed), BCityMap.graph_of(c, tiers), cc)
+	var vc: CityConfig = CityView3D.CONFIG  # read through a var: a const resource's property folds at compile time (a tool flips it)
+	m.final_stretch = vc.zr_pz2_on if stretch < 0 else stretch == 1
+	return m

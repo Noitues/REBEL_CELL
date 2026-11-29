@@ -1089,6 +1089,26 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_pz2a_lot.gd": {
+			"seconds": 18.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2b_final_stretch.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2c_lot_framing.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2d_lot.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_pz2d_rows_band.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_city_zoom_segment.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

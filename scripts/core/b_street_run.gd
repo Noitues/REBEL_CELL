@@ -477,7 +477,10 @@ static func _end_room(m: BCityMap, run: Dictionary, end: Dictionary, l: int, dep
 ## counted in "stacked"). `bound`: apply the frame rule (clamps tier 2
 ## depths so tallest frontage room + deepest underground room stays within `frame_span_max_bu` per street frame).
 ## Returns {"recs": node id -> room record (BCityMap.room_lot's fields + the contract's), "widened", "street", "under"}.
+## PZ2B: on a map in final-stretch mode (BCityMap.final_stretch) the rooms go on the final stretch instead (place_final).
 static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool) -> Dictionary:
+	if m.final_stretch:
+		return place_final(m, run, layers, bound)
 	var cells: Array[Vector2i] = run["cells"]
 	var n: int = cells.size()
 	var depth: int = layers.size()
@@ -576,6 +579,196 @@ static func place_rooms(m: BCityMap, run: Dictionary, layers: Array, bound: bool
 	if bound:
 		_bound_frames(m, layers, recs, ug)
 	return {"recs": recs, "widened": widened, "street": street, "under": under_n, "stacked": stacked}
+
+
+## PZ2B (designer 2026-11-28, "the netrun is the final stretch of real street before the target"): the column lots of a
+## `depth`-layer netrun on `run`: one run lot per layer, the last `depth` lots leading up to the end lot (the end slot's
+## lot, else the site's own frontage lot, else the walk's last lot), first layer first. A run too short for them keeps
+## its first lots and the end lot ("short"). {"cols": Array[int], "end_i", "short"}. Pure.
+static func final_columns(run: Dictionary, depth: int) -> Dictionary:
+	var n: int = (run["cells"] as Array).size()
+	var e: int = mini(int(run.get("walk_n", n)), n) - 1
+	var end: Dictionary = run.get("end", {})
+	if not end.is_empty():
+		e = int(end["i"])
+	elif int(run.get("own_i", -1)) >= 0:
+		e = int(run["own_i"])
+	var short: bool = e - (depth - 1) < 0
+	var cols: Array[int] = []
+	for l in depth:
+		cols.append(mini(l, n - 1) if short else e - (depth - 1 - l))
+	if short and depth > 0:
+		cols[depth - 1] = e
+	return {"cols": cols, "end_i": e, "short": short}
+
+
+## PZ2B: the rooms of `layers` (per layer, [node id, row] pairs) on the final stretch of `run` (final_columns): layer l's
+## rooms all on its column lot, cut into that lot's real frontage building (its storeys) and under it (the road-level room
+## under the street lot, then the basement / plaza under the frontage lot, then the lower drop under the road), in row
+## order from the top room down to the deepest, so the generator's links (non-crossing in row order) never cross on screen
+## (PNB1). The running underground share (run_underground_share) sends a layer's last rows below grade, as place_rooms;
+## the building's rooms take its lowest free storeys (within min(floors - 1, storey_max; tall_room_max_storey on a tall
+## building)); rows that fit neither above nor under take the other kind, last the street lot (PLACE_STREET, counted in
+## "street"). The last layer's first node is the end room (_end_room; the site's own building when on the frontage) as in
+## place_rooms. `bound`: the frame rule. Returns place_rooms' record plus "columns" and "short".
+## PZ2D (designer 2026-11-28, 1A): the rows band. Above grade only storeys 0 .. band_top (final_band_storeys - 1; the end
+## room is held in it too), under grade at most final_under_rooms rooms a column, the shallowest seats first; rows that fit
+## neither take the column's deeper slots (counted in "deep"). Row order as before (top storey down to the deepest).
+static func place_final(m: BCityMap, run: Dictionary, layers: Array, bound: bool) -> Dictionary:
+	var cells: Array[Vector2i] = run["cells"]
+	var depth: int = layers.size()
+	var front_k: PackedInt32Array = run["front_k"]
+	var frontage: Array = run["frontage"]
+	var recs: Dictionary = {}
+	var street: int = 0
+	var under_n: int = 0
+	var seen_n: int = 0
+	var ug: Underground = m.underground_for(run)
+	var bu: float = m.lot_bu if m.lot_bu > 0.0 else 1.0
+	var fc: Dictionary = final_columns(run, depth)
+	var cols: Array[int] = fc["cols"]
+	var end: Dictionary = run.get("end", {})
+	var used_above: Dictionary = {}  # "k/storey" -> true
+	var used_under: Dictionary = {}  # "slot/i" -> true
+	var deep: int = 0
+	for l in depth:
+		var i: int = cols[l]
+		var nodes: Array = (layers[l] as Array).duplicate()
+		nodes.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) < int(b[1]) or (int(a[1]) == int(b[1]) and int(a[0]) < int(b[0])))
+		var own_id: int = -1
+		var own_rec: Dictionary = {}
+		if l == depth - 1 and not nodes.is_empty():
+			var first_id: int = int((layers[l] as Array)[0][0])
+			if not end.is_empty():
+				own_id = first_id
+				own_rec = _end_room(m, run, end, l, depth, ug)
+			elif int(run["own_i"]) >= 0 and int(run["own_i"]) == i:
+				own_id = first_id
+				var ok: int = int(run["own_k"])
+				own_rec = _above(m, run, i, ok, storey_of(m, l, depth, int(frontage[i]["floors"]), is_tall(m, ok)))
+				own_rec["own"] = true
+			own_rec = _in_band(m, run, own_rec)
+			if not own_rec.is_empty():
+				if bool(own_rec["underground"]):
+					used_under["f/%d" % int(own_rec["run_i"])] = true
+				else:
+					used_above["%d/%d" % [int(front_k[int(own_rec["run_i"])]), int(own_rec["storey"])]] = true
+		seen_n += nodes.size()
+		var rest: Array = nodes.filter(func(nd: Array) -> bool: return int(nd[0]) != own_id)
+		var k: int = front_k[i]
+		var free: Array[int] = []  # the column building's free storeys, lowest first
+		if k >= 0 and k != int(run["own_k"]) and room_ok(m, k):
+			var cap: int = mini(band_top(m), mini(maxi(int(frontage[i]["floors"]) - 1, 0), m.cfg.tall_room_max_storey if is_tall(m, k) else m.cfg.storey_max))
+			for s in cap + 1:
+				if not used_above.has("%d/%d" % [k, s]):
+					free.append(s)
+		# PZ2D: the column's free under slots, the shallowest seat first (ties: the slot order s, f, s2)
+		var cands: Array[Dictionary] = []
+		for sl: String in ["s", "f", "s2"]:
+			if sl == "f" and int(run["base"][i]) == 0 and int(run["plaza"][i]) == 0:
+				continue
+			if sl == "s2" and not bool(run.get("stack_under", m.cfg.run_stack_under)):
+				continue
+			if not used_under.has("%s/%d" % [sl, i]):
+				cands.append({"sl": sl, "rec": _under_at(m, run, i, sl, ug)})
+		cands.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return _under_mid(m, p["rec"]) < _under_mid(m, q["rec"]))
+		var u_cap: int = mini(maxi(m.cfg.final_under_rooms, 0), cands.size())
+		var u_want: int = clampi(roundi(float(seen_n) * m.cfg.run_underground_share) - under_n, 0, mini(rest.size(), u_cap))
+		var a: int = mini(rest.size() - u_want, free.size())
+		var u: int = mini(rest.size() - a, u_cap)
+		a = mini(rest.size() - u, free.size())
+		var extra: int = mini(rest.size() - a - u, cands.size() - u)  # no band storey and no level left: deeper slots
+		deep += extra
+		u += extra
+		var tops: Array[int] = free.slice(0, a)
+		tops.reverse()  # top first
+		var col: Array[Dictionary] = []
+		for s: int in tops:
+			used_above["%d/%d" % [k, s]] = true
+			col.append(_above(m, run, i, k, s))
+		var unders: Array[Dictionary] = []
+		for j in u:
+			used_under["%s/%d" % [String(cands[j]["sl"]), i]] = true
+			unders.append(cands[j]["rec"])
+		unders.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return _under_mid(m, p) < _under_mid(m, q))
+		col.append_array(unders)
+		while col.size() < rest.size():
+			street += 1
+			col.append({"lot": cells[i], "cell": Rect2i(cells[i], Vector2i.ONE), "pos": Vector2(cells[i]) + Vector2(0.5, 0.5),
+				"bid": "%d:%d" % [cells[i].x, cells[i].y], "building": false, "underground": false, "depth_bu": 0.0, "height_bu": 0.0,
+				"place": PLACE_STREET, "storey": 0, "under_kind": "", "tier": TIER_NONE, "run_i": i})
+		for j in rest.size():
+			recs[int(rest[j][0])] = col[j]
+		if own_id >= 0:
+			recs[own_id] = own_rec
+		for nd: Array in nodes:
+			var rec: Dictionary = recs[int(nd[0])]
+			if bool(rec["underground"]):
+				under_n += 1
+			rec["street"] = cells[i]
+			rec["along"] = i
+			rec["anchor"] = int(rec["run_i"])
+			rec["x_along_bu"] = float(int(rec["run_i"])) * bu
+			rec["run_cell"] = cells[int(rec["run_i"])]
+			rec["layer"] = l
+			rec["column"] = i
+			rec["slot_x_bu"] = null
+	if bound:
+		_bound_frames(m, layers, recs, ug)
+	return {"recs": recs, "widened": 0, "street": street, "under": under_n, "stacked": 0, "columns": cols, "short": bool(fc["short"]),
+		"deep": deep}
+
+
+## PZ2D: the highest storey a final-stretch room stands at (final_band_storeys - 1). Pure.
+static func band_top(m: BCityMap) -> int:
+	return maxi(m.cfg.final_band_storeys, 1) - 1
+
+
+## PZ2D: end room `rec` (_end_room or the site's own building) held inside the rows band: a frontage room on a storey over
+## band_top moves down to it (its other fields kept). The Solace HQ and underground rooms as they are. Pure.
+static func _in_band(m: BCityMap, run: Dictionary, rec: Dictionary) -> Dictionary:
+	if rec.is_empty() or bool(rec.get("underground", false)) or bool(rec.get("hq", false)) or int(rec.get("storey", 0)) <= band_top(m):
+		return rec
+	var k: int = m.cell_index_at((rec["cell"] as Rect2i).position)
+	if k < 0:
+		return rec
+	var out: Dictionary = _above(m, run, int(rec["run_i"]), k, band_top(m))
+	for key: String in ["own", "end", "slot", "unit"]:
+		if rec.has(key):
+			out[key] = rec[key]
+	out["bid"] = rec["bid"] if k == int(run["own_k"]) else out["bid"]
+	return out
+
+
+## PZ2B: how deep (BU) underground room `rec` stands for the row order: its seated box's middle (PG8a slot, metres), else
+## its depth.
+static func _under_mid(m: BCityMap, rec: Dictionary) -> float:
+	var sl: Dictionary = rec.get("slot", {})
+	if not sl.is_empty() and m.m_per_bu > 0.0:
+		return (float(sl["z0"]) + float(sl["z1"])) * 0.5 / m.m_per_bu
+	return float(rec["depth_bu"])
+
+
+## PZ2B: the underground room of slot `slot` under run lot `i` ("s": under the road, tier 0; "f": the basement / plaza under
+## the frontage lot, tier 1; "s2": the lower drop under the road, tier 1), seated in the planner's volumes when `ug` is given.
+static func _under_at(m: BCityMap, run: Dictionary, i: int, slot: String, ug: Underground) -> Dictionary:
+	var c: Vector2i = (run["cells"] as Array)[i]
+	var rec: Dictionary = {}
+	if slot == "f":
+		var f: Vector2i = run["frontage"][i]["lot"]
+		rec = {"lot": f, "cell": Rect2i(f, Vector2i.ONE), "pos": Vector2(f) + Vector2(0.5, 0.5), "bid": "u:%d:%d" % [f.x, f.y],
+			"building": false, "underground": true, "depth_bu": m.cfg.underground_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+			"storey": 0, "under_kind": UNDER_BASEMENT if int(run["base"][i]) == 1 else UNDER_PLAZA, "tier": TIER_LOWER, "run_i": i}
+	elif slot == "s2":
+		rec = {"lot": c, "cell": Rect2i(c, Vector2i.ONE), "pos": Vector2(c) + Vector2(0.5, 0.5), "bid": "s2:%d:%d" % [c.x, c.y],
+			"building": false, "underground": true, "depth_bu": m.cfg.underground_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+			"storey": 0, "under_kind": under_road_kind(m, c), "tier": TIER_LOWER, "run_i": i, "stacked": -1}
+	else:
+		rec = {"lot": c, "cell": Rect2i(c, Vector2i.ONE), "pos": Vector2(c) + Vector2(0.5, 0.5), "bid": "s:%d:%d" % [c.x, c.y],
+			"building": false, "underground": true, "depth_bu": m.cfg.under_street_depth_bu, "height_bu": 0.0, "place": PLACE_UNDERGROUND,
+			"storey": 0, "under_kind": under_road_kind(m, c), "tier": TIER_STREET, "run_i": i}
+	_seat_rec(m, ug, rec)
+	return rec
 
 
 ## The run indices within `r` of point `t` (at least the nearest), nearest first, ties: the lower index.

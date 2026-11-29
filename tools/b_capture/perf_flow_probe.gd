@@ -69,6 +69,9 @@ func _ready() -> void:
 		if a.begins_with("--life-focus="):
 			var lc2: CityConfig = CityView3D.CONFIG
 			lc2.life_cam_focus_bu = float(a.trim_prefix("--life-focus="))
+		if a == "--pz2":  # PZ2B: the netrun lot on the final stretch (zr_pz2_on) for the flag on / off A/B
+			var lc5: CityConfig = CityView3D.CONFIG
+			lc5.zr_pz2_on = true
 		if a == "--freeze-fight":
 			_freeze_fight = true
 		if a.begins_with("--seed="):

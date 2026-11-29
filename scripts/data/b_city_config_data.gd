@@ -170,6 +170,12 @@ const CUT_WHOLE_ROUTE := &"whole_route"
 ## RC4b candidate, measured (REAL_CITY.md RC4b): the run pick checks the seat on the real web (BStreetRun.pick's `web`)
 ## instead of the fullest web the generator can lay. Needs the web wherever a run is picked (run_of(id, layers, web)).
 @export var run_seat_real_web: bool = false
+## PZ2D (designer 2026-11-28, 1A: "a band of storeys near the street plus one underground level"): on the final stretch
+## (BStreetRun.place_final) a column's rooms above grade take storeys 0 .. final_band_storeys - 1 of its building only (the
+## end room too), and at most `final_under_rooms` rooms go under it (the shallowest seat first). Rows that fit neither
+## take the column's further underground slots (counted in "deep"), never a storey over the band.
+@export var final_band_storeys: int = 3
+@export var final_under_rooms: int = 1
 
 
 ## The shipped config.
@@ -222,6 +228,8 @@ func validate() -> PackedStringArray:
 		out.append("City config: run_stack_storeys must not be negative (0 = off).")
 	if run_end_adjacent_lots < 1 or run_end_across_lots < 1 or run_end_extend_lots < 0:
 		out.append("City config: run_end_adjacent_lots and run_end_across_lots must be at least 1, run_end_extend_lots at least 0.")
+	if final_band_storeys < 1 or final_under_rooms < 0:
+		out.append("City config: final_band_storeys must be at least 1 and final_under_rooms at least 0.")
 	if under_street_depth_bu <= 0.0 or under_street_depth_bu > underground_depth_bu:
 		out.append("City config: 0 < under_street_depth_bu <= underground_depth_bu.")
 	return out
