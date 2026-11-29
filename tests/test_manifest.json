@@ -1228,6 +1228,10 @@
 		"res://tests/unit/test_phb4_dock_tabs.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_ptt1_wheel_geom.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
 		}
 	}
 }
