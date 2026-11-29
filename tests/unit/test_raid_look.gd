@@ -297,3 +297,11 @@ func test_posts_and_held_verdict_are_protect() -> void:
 	assert_eq(nl.post_ink, Palette.PROTECT, "the crew post on the planning board (A-220b)")
 	var src: String = FileAccess.get_file_as_string("res://scripts/ui/raid/noir/raid_feed_layer.gd")
 	assert_false(src.contains("NOIR_NODE_CYAN"), "raid_feed_layer names no noir node cyan (its inks are look tokens)")
+
+
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PTB1 CB28: the golden moves were recorded under the prototype draw rule
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
