@@ -131,3 +131,43 @@ func _area(poly: PackedVector2Array) -> float:
 		var q: Vector2 = poly[(i + 1) % poly.size()]
 		a += p.x * q.y - q.x * p.y
 	return a * 0.5
+
+
+## HQ3 (designer 2026-11-29): a side panel's drop column runs right beside its own panel (its lead, less the nesting steps), not out in the open.
+func test_drop_column_stays_beside_its_panel() -> void:
+	var routes: Array = _routes()
+	var ents: Array = _entries()
+	var panels: Array[Rect2] = _panels()
+	for i in 5:
+		var pts: PackedVector2Array = routes[i]
+		var at: Vector2 = (ents[i] as Dictionary)["at"]
+		var cx: float = pts[2].x if pts.size() > 3 else pts[1].x
+		assert_lte(absf(cx - at.x), LEAD + HqPcbRouter.COL_STEP * 4.0, "trace %d: drop column %.0f px from its panel edge" % [i, absf(cx - at.x)])
+		assert_gt(panels.size(), 0)
+
+
+## HQ3: no combo tab, no outer arc; the combo is a seam on the shared radial edge of its two wedges, inside the wheel's rim.
+func test_combo_is_a_seam_on_the_shared_border_only() -> void:
+	var layer := RootDoctrineLayer.new()
+	add_child_autofree(layer)
+	layer.size = Vector2(600.0, 600.0)
+	var pl := HqPlatter.new()
+	add_child_autofree(pl)
+	pl.max_integrity = 20
+	layer.platter = pl
+	assert_eq(layer.texts().size(), 0, "no combo name")
+	if pl.wedge_count() <= 0 or pl.look == null:
+		pending("platter has no look in this harness")
+		return
+	var n: int = pl.wedge_count()
+	for w in [0, n - 1]:
+		var other: int = (w + 1) % n
+		var cb := {"id": "x", "wedges": [w, other]}
+		var ends: PackedVector2Array = layer.seam_ends(cb)
+		var c: Vector2 = layer.size * 0.5
+		assert_almost_eq(ends[0].distance_to(c), pl.look.r_in * 300.0, 0.5, "starts at the inner radius")
+		assert_almost_eq(ends[1].distance_to(c), pl.look.r_out * 300.0, 0.5, "ends at the outer radius (nothing past the rim)")
+		var q: Vector2 = ends[1] - c
+		var th: float = rad_to_deg(atan2(q.x, -q.y))
+		var edge: float = pl.wedge_deg(w) + 180.0 / float(n)
+		assert_almost_eq(absf(wrapf(th - edge, -180.0, 180.0)), 0.0, 0.01, "on the radial edge the two wedges share")

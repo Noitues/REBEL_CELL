@@ -88,21 +88,28 @@ static func _rise(core: Vector2, r: float, at: Vector2, lead: Vector2) -> Packed
 	return simplify(PackedVector2Array([rim, Vector2(rim.x, lead.y), Vector2(at.x, lead.y), at]))
 
 
-## The drop column of every entry of `idx` on side `sgn`: the first x from the wheel outward whose run along the lead's height and
-## whose climb to the bus are clear of the rects and of the other columns; the lead's own x when none is.
+## The drop column of every entry of `idx` on side `sgn` (HQ3, designer 2026-11-29: right beside its own panel, not out in the open
+## space): the lead's own x, or the first x from there toward the wheel (a COL_STEP at a time) whose run along the lead's height and
+## whose climb to the bus are clear of the rects and of the other columns. The lowest lead takes the column nearest its panel, so
+## the columns nest and no climb crosses a lower lead.
 static func _columns(core: Vector2, r: float, entries: Array, idx: Array, sgn: float, obstacles: Array[Rect2], y0: float) -> Array[float]:
 	var out: Array[float] = []
-	var taken: Array[float] = []
+	out.resize(idx.size())
+	var leads: Array[Vector2] = []
 	for i in idx:
 		var e: Dictionary = entries[int(i)]
-		var lead: Vector2 = (e["at"] as Vector2) + (e["normal"] as Vector2) * float(e["lead"])
-		var x_near: float = core.x + sgn * (r + COL_GAP)
+		leads.append((e["at"] as Vector2) + (e["normal"] as Vector2) * float(e["lead"]))
+	var order: Array = range(idx.size())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return leads[a].y > leads[b].y or (leads[a].y == leads[b].y and int(idx[a]) < int(idx[b])))
+	var taken: Array[float] = []
+	var x_near: float = core.x + sgn * (r + COL_GAP)
+	for k in order:
+		var lead: Vector2 = leads[int(k)]
 		var best: float = lead.x
 		var steps: int = int(absf(lead.x - x_near) / COL_STEP)
 		for s in steps + 1:
-			var x: float = x_near + sgn * float(s) * COL_STEP
-			if (x - lead.x) * sgn > 0.0:
-				break
+			var x: float = lead.x - sgn * float(s) * COL_STEP
 			var free: bool = true
 			for t in taken:
 				if absf(t - x) < COL_STEP * 0.99:
@@ -112,7 +119,7 @@ static func _columns(core: Vector2, r: float, entries: Array, idx: Array, sgn: f
 				best = x
 				break
 		taken.append(best)
-		out.append(best)
+		out[int(k)] = best
 	return out
 
 
