@@ -4776,3 +4776,8 @@ Logged by build on port-campaign-b at adfc271da ("2026-11-29 Designer review of 
   Keys: R = ROSTER, V = ARCHIVE (was A / Tab); tab letters R and V.
 - Applied: art/dock1 builds the tabs as a procedural kit (no BHudBooks edit; build wires it). Sheet: map, fight, HQ x parked /
   hover / sliding in / open.
+
+## 2026-11-29 Designer: netrun close-up rooms keep today's size (art-pass PZ2L)
+- Verbatim: "keep today's size" (asked: make the netrun close-up rooms about 1.4x bigger, or keep the size?).
+- Applied: no 1.4x scale; PZ2L2 framing (art/pz2-look @ 57c35adde) stands. Remaining before READY: fix the black block in the
+  seed 7 overview towers and recapture (brief PZ2L3).
