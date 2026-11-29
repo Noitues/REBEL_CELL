@@ -12,6 +12,12 @@ var hot: bool = false:
 	set(v):
 		hot = v
 		queue_redraw()
+## A left-edge tab: the host mirrors the whole tab (`scale.x = -1`) and sets this, so the card, the marble and the shadow
+## mirror while the R / V letter and the word are drawn counter-flipped and read the right way round.
+var mirrored: bool = false:
+	set(v):
+		mirrored = v
+		queue_redraw()
 
 
 func _init(p_slot: int = 0) -> void:
@@ -72,15 +78,32 @@ func _draw() -> void:
 	var font: Font = NotebookPieces.graffiti_font()
 	var key_px: int = NbTabSlide.KEY_PX
 	var kw: float = font.get_string_size(def["key"], HORIZONTAL_ALIGNMENT_LEFT, -1, key_px).x
+	_text_xf(st.get_center(), tilt)
 	draw_string(font, Vector2(-kw * 0.5, local.position.y + float(key_px) + 6.0), def["key"], HORIZONTAL_ALIGNMENT_LEFT, -1, key_px, Palette.INK)
 	# the word, turned along the sticker (reads top to bottom), under the letter
 	var lp: int = NbTabSlide.LABEL_PX
 	var ww: float = font.get_string_size(def["word"], HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
 	var wy: float = local.position.y + float(key_px) + 26.0
-	draw_set_transform(st.get_center(), tilt + PI * 0.5)
+	_text_xf(st.get_center(), tilt + PI * 0.5)
 	draw_string(font, Vector2(wy, float(lp) * 0.35), def["word"], HORIZONTAL_ALIGNMENT_LEFT, -1, lp, Palette.INK)
 	draw_line(Vector2(wy, float(lp) * 0.35 + 6.0), Vector2(wy + ww, float(lp) * 0.35 + 4.0), Color(Palette.INK, 0.6), 3.0)  # grease-pen underline
 	# tape on the card's top-right corner (shows when pulled out)
 	draw_set_transform(Vector2(r.size.x - 50.0, 6.0), 0.35)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(40.0, 14.0)), Palette.NOTE_TAPE)
 	draw_set_transform(Vector2.ZERO, 0.0)
+
+
+## The text's draw transform. Mirrored, the host's x flip is undone locally: under the flip, R(a) S(-1, 1) reads as R(-a)
+## unflipped, so the text is never mirrored; `text_rot_mirrored` picks `a` so the letter tilts with the mirrored sticker
+## and the word still reads top to bottom.
+func _text_xf(at: Vector2, rot: float) -> void:
+	if mirrored:
+		draw_set_transform(at, text_rot_mirrored(rot), Vector2(-1.0, 1.0))
+	else:
+		draw_set_transform(at, rot)
+
+
+## The local rotation a mirrored tab draws its text at, given the right-edge rotation `rot`. The letter (|rot| small) keeps
+## `rot` (it shows as -rot: the mirrored tilt). The word (rot near PI/2) uses rot - PI, so it shows as PI/2 - tilt: top to bottom.
+static func text_rot_mirrored(rot: float) -> float:
+	return rot - PI if absf(rot) > PI * 0.25 else rot
