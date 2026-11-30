@@ -18133,3 +18133,6 @@ Prototype session:
 - The content pools (K2).
 
 C7: a vision questions sheet first, then 5 HQ boss pitches.
+
+## 2026-11-30 PT5a
+Designer playtest (HQ boss) view fixes. (1) ARCHIVE and ROSTER: a CLOSE sticker (BHudBooks, over the open book's top-right corner) closes either book; Esc already closed the ARCHIVE, and the ROSTER keeps its own Esc / BACK. (2) The combat wheel draws no yellow (PLAN ink) grease-pen words: status values, wall words, hover-forecast words and step numbers in PLAN ink are dropped (`_pen_word`); loops, arrows and the red / green / blue / white words stay. (3) GLITCH is not a view element: it is the junk card kind GLITCH (`content/b/junk/b_junk_glitch.tres`, rules in b_takeover_rules.tres), so it is left alone and reported to the designer. (4) The pink "will act" outline on the player's own wedges is gone (every own wedge acts each turn, PRP2); the sealed / corp / "x2" states stay; `acting_outline*` look fields are now unused.

@@ -1466,13 +1466,9 @@ func _draw_wheel() -> void:
 		for t in TakeoverRules.armed_types(s.copy(), fs.C):
 			armed.append(String(t))
 	# PRP2 CB22: the segments that act this round (the forecast's fires of yours) and those a pointer makes act twice
-	var acting_set: Dictionary = {}
 	var twice_set: Dictionary = {}
 	if replay == null and s.outcome == "" and not fc.is_empty():
 		var fev: TakeoverEvent = fc["ev"]
-		for k in fev.fired:
-			if s.segs[int(k)].is_ours():
-				acting_set[int(k)] = true
 		if s.cfg.pointed_acts > 1:
 			for k in fev.pointed:
 				twice_set[int(k)] = true
@@ -1492,9 +1488,7 @@ func _draw_wheel() -> void:
 				cut.append(poly[0])
 				_wheel.draw_polyline(cut, look.die_cut, 4.0, true)
 				_wheel.draw_polyline(_wedge_outline(i, R_IN - 2, R_OUT + 2), look.keyline, look.keyline_px, true)
-				if acting_set.has(i):
-					_wheel.draw_polyline(_wedge_outline(i, R_IN - 2 - look.acting_outline_grow, R_OUT + 2 + look.acting_outline_grow),
-						look.acting_outline, look.acting_outline_px, true)
+				# PT5a: no "will act" outline: every wedge of yours acts each turn (PRP2), so it marked nothing
 				num_col = look.ink_on_vinyl
 			DefaceMarks.WEDGE_SEALED:
 				_wheel.draw_colored_polygon(poly, look.enamel_lid)
@@ -1672,6 +1666,14 @@ func _ink(k: String) -> GreasePencilMark.Ink:
 	return GreasePencilMark.Ink.THREAT if k == DefaceMarks.INK_THREAT else GreasePencilMark.Ink.PLAN
 
 
+## PT5a (designer 2026-11-30): no yellow grease-pen writing on the wheel. A PLAN-ink word is dropped here; the loops, arrows and the
+## red / green / blue / white words stay.
+func _pen_word(key: String, text: String, at: Vector2, step: int, ink: GreasePencilMark.Ink, alpha: float, pa: float) -> void:
+	if ink == GreasePencilMark.Ink.PLAN:
+		return
+	_pen.word(key, text, at, step, ink, alpha, pa)
+
+
 ## The pencil progress a mark is laid at: written on (AUTO) while motion animates; fully written (driven, 1.0) when
 ## nothing animates (headless, reduced motion), so a retired mark is freed at once instead of waiting on a wipe.
 func _pa() -> float:
@@ -1710,11 +1712,11 @@ func _lay_values(s: TakeoverState) -> void:
 				continue
 			var spot: Dictionary = sticker_spot(i, k, String(st["word"]))
 			var w: Vector2 = PencilSet.word_size(String(st["value"]), look.pencil_num_step)
-			_pen.word("val_%d_%s" % [i, st["id"]], String(st["value"]), (spot["value_at"] as Vector2) + (spot["tan"] as Vector2) * w.x * 0.5,
+			_pen_word("val_%d_%s" % [i, st["id"]], String(st["value"]), (spot["value_at"] as Vector2) + (spot["tan"] as Vector2) * w.x * 0.5,
 				look.pencil_num_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
 	for b in s.pw:
 		var a: float = boundary_angle(int(b))
-		_pen.word("wall_%d" % int(b), DefaceMarks.wall_text(), CENTER + Vector2.from_angle(a) * (R_OUT - look.status_inset),
+		_pen_word("wall_%d" % int(b), DefaceMarks.wall_text(), CENTER + Vector2.from_angle(a) * (R_OUT - look.status_inset),
 			look.pencil_num_step, GreasePencilMark.Ink.PLAN, 1.0, _pa())
 
 
@@ -1817,7 +1819,7 @@ func _lay_hover_forecast(s: TakeoverState) -> void:
 				at = CENTER + Vector2(-R_IN * 0.5, R_IN + look.step_circle_px + k * look.step_stagger * 1.6)
 				end = at
 				gap_b = PencilSet.word_size(wd, step).x * 0.5 + look.fc_arrow_head_px
-		_pen.word("fh_%d_w" % j, wd, at, step, ink, 1.0, _pa())
+		_pen_word("fh_%d_w" % j, wd, at, step, ink, 1.0, _pa())
 		if from >= 0 and from != to:
 			_arrow_between("fh_%d_a" % j, src, end, look.fc_icon_gap, gap_b, ink, j)
 
@@ -1842,7 +1844,7 @@ func _arrow(a: Vector2, b: Vector2) -> Array[PackedVector2Array]:
 func _lay_order(key: String, i: int, n: int) -> void:
 	var at: Vector2 = CENTER + Vector2.from_angle(seg_angle(i)) * (R_OUT + look.fc_order_gap)
 	at.y = maxf(at.y, look.fc_word_top)
-	_pen.word(key, "#%d" % n, at, look.pencil_step, GreasePencilMark.Ink.NOTE, 1.0, _pa())
+	_pen_word(key, "#%d" % n, at, look.pencil_step, GreasePencilMark.Ink.NOTE, 1.0, _pa())
 
 
 ## SEND IT hovered (PTK2 FC4/FC5/FC7): "#N" outside each acting wedge; each wedge whose integrity changes has its change ("-2") written
@@ -1860,7 +1862,7 @@ func _lay_send_forecast(s: TakeoverState) -> void:
 		var w: float = PencilSet.word_size(wd, look.fc_value_step).x
 		var at: Vector2 = _num_at(i) + Vector2(side * (look.fc_value_dx + w * 0.5), 0.0)
 		var good: bool = (delta < 0) != s.segs[i].is_ours()
-		_pen.word("fs_v%d" % i, wd, at, look.fc_value_step, GreasePencilMark.Ink.GAIN if good else GreasePencilMark.Ink.THREAT, 1.0, _pa())
+		_pen_word("fs_v%d" % i, wd, at, look.fc_value_step, GreasePencilMark.Ink.GAIN if good else GreasePencilMark.Ink.THREAT, 1.0, _pa())
 	for i in f["lose"]:
 		var a: float = seg_angle(int(i))
 		var h: float = deg_to_rad(SLOT_DEG / 2.0 - look.fc_x_inset.y)
@@ -1930,7 +1932,7 @@ func _lay_steps(steps: Array, prefix: String) -> void:
 		var ink: GreasePencilMark.Ink = _ink(String(st["ink"]))
 		var key: String = "%s_%s" % [prefix, st["n"]]
 		_pen.circle(key + "_c", c, Vector2.ONE * look.step_circle_px, ink, SEED_LOOP + k, _pa())
-		_pen.word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink, 1.0, _pa())
+		_pen_word(key + "_n", String(st["n"]), c, look.pencil_num_step, ink, 1.0, _pa())
 		# CO2-b6 (A-210): the effect word beside the ring (RETARG / TAKEN / 16.2) is the COMMIT FORECAST list's line; the numbered ring stays
 
 
