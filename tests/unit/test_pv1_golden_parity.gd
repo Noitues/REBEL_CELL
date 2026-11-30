@@ -43,11 +43,16 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 ## Raids: the same replay as test_raid_golden, on the V51 raid set and its fixtures (tools/proto_web/export/raid_fixture.js and
 ## route_fixture.js, written to tests/fixtures/b_raid_v51). Known-diff files: file -> reason.
 const KNOWN_DIFF_RAIDS := {}
-const _CAMPAIGN_WHY := "c/b: the first diff is move 1 `start` refused (pick_two): the page plays rosterRule 1 (live b_campaign_config roster_rule = 1, the same value), but the port keys its paired start / roster / bench / raid bots / doctrine / wheel on BCampaignSession.paired() = city_mode, so a campaign built without a city (the golden mode) starts the pre-V52 two-class pick. With paired() forced on (PV1 experiment, not kept) the replays reach 3 / 9 / 9 checkpoints and then diverge where the port's live street is the PNB1 branching street (StreetGenerator branch, street_branch.tres) that the page does not have: file 01 move 70 play refused, file 02 move 33 (go:21 opens an event, the page a fight), file 03 move 21 (the first fight's wheel differs: page swarm SPAWNER wheel, port FIREWALL / ICE)."
+## PV2: BCampaignSession.paired() = city_mode OR b_campaign_config roster_rule == 1, so the page's rosterRule 1 start / roster / bench /
+## raid bots / doctrine / wheel play without a city and all three replays pass `start` (9 checkpoints in all). They diverge where the
+## port's live street is the PNB1 branching street (StreetGenerator branch, street_branch.tres), which the page (a linear street) does not have.
+const _CAMPAIGN_WHY_01 := "c/b: diverges at move 70 `play:3@3` (play_refused): the branching street gives a different node / fight than the page's linear street, so the fight state and hand differ (PNB1)."
+const _CAMPAIGN_WHY_02 := "c/b: diverges at move 33 `play:0@1` (unknown_move): `go:21` opens an event on the PNB1 branching street where the page's linear street opens a fight, so there is no fight to play in."
+const _CAMPAIGN_WHY_03 := "c/b: diverges at move 21 `play:2@10` (play_refused): the first fight's wheel differs (page: swarm SPAWNER wheel; port: FIREWALL / ICE) because the PNB1 branching street picks another first node."
 const KNOWN_DIFF_CAMPAIGNS := {
-	"01_seed2_won.json": _CAMPAIGN_WHY,
-	"02_seed3_won.json": _CAMPAIGN_WHY,
-	"03_seed4_won.json": _CAMPAIGN_WHY,
+	"01_seed2_won.json": _CAMPAIGN_WHY_01,
+	"02_seed3_won.json": _CAMPAIGN_WHY_02,
+	"03_seed4_won.json": _CAMPAIGN_WHY_03,
 }
 const RG := preload("res://tests/unit/test_raid_golden.gd")
 const CG := preload("res://tests/unit/test_campaign_golden.gd")

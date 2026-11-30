@@ -50,11 +50,13 @@ func test_the_start_offers_three_distinct_pairs_and_the_golden_start_is_unchange
 	assert_eq(cls.size(), n, "distinct classes")
 	assert_eq(imp.size(), n, "distinct implants")
 	assert_eq(g.pick_n(), g.sc.start_pick_n)
+	BCampaignSession.roster_rule_override = 0  # PV2: a non-city campaign plays the paired rules under the live rosterRule 1
 	var plain := BCampaignSession.new_campaign(SEED)
-	assert_false(plain.paired(), "a non-city campaign is the page's start")
+	assert_false(plain.paired(), "a non-city campaign under rosterRule 0 is the page's start")
 	assert_eq(plain.c.cand.size(), plain.cr.op_classes.size())
 	assert_eq(plain.pick_n(), BCampaignSession.PICK_N)
 	assert_true(plain.c.cand_imp.is_empty())
+	BCampaignSession.roster_rule_override = -1
 
 
 ## The start pick golden: the pairs (class, callsign, traits, starter weapons, implant) four seeds offer. A change to the roll order, the

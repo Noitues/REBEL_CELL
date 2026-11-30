@@ -6,6 +6,14 @@ extends GutTest
 const STOP_AT_BRIEF := 963  # the v45 seed-2 golden: its first bot:brief_slots (v44: 1012)
 
 
+func before_all() -> void:
+	TakeoverFightConfig.proto_replay = true  # PV2: the legacy golden replays like test_campaign_golden (the page's start, no pairs)
+
+
+func after_all() -> void:
+	TakeoverFightConfig.proto_replay = false
+
+
 func _brief() -> BCampaignSession:
 	var r: Dictionary = preload("res://tests/unit/test_campaign_golden.gd").replay("01_seed2_won.json", [], STOP_AT_BRIEF)
 	return r["session"]
