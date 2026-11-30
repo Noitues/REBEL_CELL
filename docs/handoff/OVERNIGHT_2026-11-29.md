@@ -1,0 +1,16 @@
+# OVERNIGHT 2026-11-29 -> AM 2026-11-30 (designer: "Run all night. Hope everything is done by morning")
+
+Goal: VS1 route B. The browser prototype runs Monte Carlo balance on the game's own rules and on shared data files (pillar 5).
+Deliverable at 08:00: docs/design/v2/VS1_BALANCE.md (game-v2): tables, gap inventory and option sheets as artifact links.
+  Plus port-campaign-b: the importer reads the new tables, and the city grid dump JSON is committed.
+In scope: prototype V51-V55 (fight rules, roster/bench/bots, doctrine, talent wheel, city grids); RGD1 grid dump; importer
+  extension per schema as it lands; tuning of existing numbers (logged); the gap inventory; option sheets.
+Out of scope: building NEW content, enemies or mechanics (options only, designer picks); views and art; other corps; pillar changes.
+Order: RGD1 -> merge, send to the prototype -> importer for V52 / V53 / V54 schemas as each lands -> re-import + check_import
+  -> tables / inventory / sheets (prototype). If one blocks, skip to the next; never sit idle.
+Stop rules: any step stalled 2 h -> report its top 3 gaps; any limit (memory, disk, refusal, solver trip) -> stop that lane, report.
+Resources: one build agent at a time; prototype runs one agent at a time; solvers only via tools/run_solver.py; D: only.
+Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" in DECISIONS.
+
+## Heartbeat
+- 20:44 started: RGD1 agent running; prototype on V51.
