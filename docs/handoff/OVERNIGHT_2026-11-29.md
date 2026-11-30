@@ -1,7 +1,7 @@
 # MORNING REPORT 2026-11-30 (read first)
 Open: decision sheets https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j (4 sheets, 26 q, defaults = what the build does); game-v2 docs/design/v2/VS1_BALANCE.md, VS1_NEW_TONIGHT.md; art sheets D:/rc_tmp/critic/ptt3/ptt3_sheet.png, D:/rc_tmp/critic/ent1/ent1_sheet.png.
 Done: prototype V51-V57 mirrored into the port (SY7-SY11 merged); parity fights 62/62, raids 40/40, campaigns 7/7 (layout set), street 288/288; balance tables + 19-row gap inventory; gap content built (new_1129).
-Not done: SY12 (V57 rules into the port) still running; campaign goldens at gap1129 1 pending from the prototype; LEAVE sticker unchecked in a window; city-grid campaign set needs a city in the replay.
+Done since: SY12 + SY12F merged (V57 in the port; campaigns_layout 7/7 at gap1129 1; 32 replay/parity scripts green). Not done: LEAVE sticker unchecked in a window; city-grid campaign set needs a city in the replay.
 New tonight: ENTRENCH doctrine (6th sticker) + pictogram; TILL / PATCH / RIG wheel minors; 11 talent tag pictograms; stash LEAVE sticker; raid bot level adds weapon stars; HQ sticker move tal:O@A@B (no on-screen control); aimed /root repair removed; HQ boss HP 3->10; tier-3 / fire / site raid numbers up.
 Open question (art): Solace district has only 1-5 site buildings since the Central Park ruling; intended?
 
@@ -46,3 +46,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 2026-11-30 V57 landed (game-v2 6e624b57d): VS1 deliverables out (VS1_BALANCE.md, VS1_NEW_TONIGHT.md, sheets https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j); new_1129 = ENTRENCH doctrine + TILL/PATCH/RIG minors; ENTRENCH motif routed to art-pass; SY12 started.
 - 2026-11-30 art/entrench merged (880ec3bbd): ENTRENCH doctrine pictogram (sheet D:/rc_tmp/critic/ent1/ent1_sheet.png).
 - 2026-11-30 SY12 merged (704593d3c): V57 in the port; pre green (55 tests); replay set 2 reds (save/load loses the legacy lever pin: site raid HP 170 vs 140); SY12F fixing.
+- 2026-11-30 SY12F merged (7527f0f1b): loaded legacy sessions keep the v56 pin; replay + parity set green. Overnight lane complete; waiting on the designer's sheets.
