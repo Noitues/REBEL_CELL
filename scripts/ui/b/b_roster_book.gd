@@ -351,8 +351,7 @@ func _spread(o: BOperativeState) -> void:
 			_show_rule(String(leaf["text"]), String(leaf["tip"]), CIRCUIT_AT + r.position + Vector2(r.size.x * 0.2, r.size.y), R))
 
 
-## PTT2b: the operative's talent sticker wheel on the right page. Drag a sticker onto another segment to move it (`tal:OP@A@B`, up as
-## `intent`); a right-click on a sticker opens its ARCHIVE entry.
+## PTT2b: the operative's talent sticker wheel on the right page. Stickers are fixed (PK1 / T2: no drag-to-move); a right-click on a sticker opens its ARCHIVE entry.
 func _wheel_page(o: BOperativeState, R: Control) -> void:
 	var head: Label = NotebookPieces.pen(tr("TALENTS"), 20)
 	head.name = "WheelHeader"
@@ -367,8 +366,7 @@ func _wheel_page(o: BOperativeState, R: Control) -> void:
 	wv.position = Vector2(0.0, WHEEL_TOP)
 	wv.size = Vector2(R.size.x, R.size.y - WHEEL_TOP)
 	wv.bench_of = func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty()
-	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.MOVE))
-	wv.move_requested.connect(func(m: String) -> void: intent.emit(m))
+	R.add_child(wv.setup(gs.RK, rec, TalentWheelView.Mode.VIEW))
 	if not o.offers.is_empty():  # a level-up waits: the pick is made in the raid's plan or its aftermath
 		var n: Label = NotebookPieces.pen(BHqWhy.tr_fmt(TextDb.mark("%d talent offers wait for the next raid's aftermath."), [o.offers.size()]), 14, R.size.x - PAGE_PAD.x * 2.0)
 		n.name = "OffersWait"

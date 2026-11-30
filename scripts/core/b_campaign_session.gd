@@ -126,6 +126,8 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.city_seed = RngStreams.city_seed_for(C.seed)
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
+		if not TakeoverFightConfig.proto_replay:  # PK1 (K4 C): the game's own lever values (aimRepair 1); legacy goldens never see them
+			g.apply_levers(BPortLeversData.shipped().city_levers)
 	if g.paired():
 		g.roll_start_pairs()
 	else:

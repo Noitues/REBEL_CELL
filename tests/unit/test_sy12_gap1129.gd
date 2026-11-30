@@ -151,7 +151,7 @@ func test_entrench_raises_the_dug_damage_lever_of_the_raid() -> void:
 
 
 func test_an_aimed_repair_is_refused_unless_aim_is_on() -> void:
-	var off: BCampaignSession = _session({"gap1129": 1})
+	var off: BCampaignSession = _session({"gap1129": 1, "aimRepair": 0})  # PK1: the city game defaults aimRepair to 1
 	assert_false(off.cell.aim_on(), "gap1129 1, aimRepair 0")
 	off.c.root_dmg = [2, 3] as Array[int]
 	assert_false(off.cell.repair_why("2").is_empty(), "aimed repair refused")
