@@ -18,3 +18,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 
 ## Change 2026-11-29 late (designer): build new content without asking; art-pass makes its art; new mechanics / animations built and listed under "New tonight".
 - 21:02 prototype: V51-V55 strict mirrors first; gap content after V55, flagged new_1129 in the export; list at docs/design/v2/VS1_NEW_TONIGHT.md (game-v2).
+- 21:04 art-pass PTT3 started on art/ptt3 (talent pictograms per tag, core sticker, pen loop, BENCH tag into the kit + a small view seam).
