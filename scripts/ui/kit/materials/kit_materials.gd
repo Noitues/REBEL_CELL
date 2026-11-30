@@ -48,6 +48,10 @@ const ALL: Dictionary = {
 	&"fx_zine_grain": {"component": "FxPlayer", "tier": T2,
 		"shaders": ["res://shaders/kit/fx_zine_grain.gdshader"],
 		"motions": []},
+	# FX5-3: the notebook's page turn (FxNotebookOpen). Static shader (the turn is driven by geometry, no clock).
+	&"fx_page_turn": {"component": "FxPlayer", "tier": T2,
+		"shaders": ["res://shaders/kit/fx_page_turn.gdshader"],
+		"motions": []},
 }
 
 

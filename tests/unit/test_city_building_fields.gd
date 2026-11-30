@@ -162,7 +162,9 @@ func test_prisms_carry_the_building() -> void:
 		var pr: Dictionary = m.prisms[n]
 		var rec := CityBFieldImage.unpack(img, n)
 		if int(pr["bid"]) < 0:
-			assert_eq(rec["type"], 255)
+			# BASE3: a building the stack did not make (infill, Site, entrance, Solace) carries its own field record; only a prism with none is 255.
+			var fld: Dictionary = pr.get("fld", {})
+			assert_eq(rec["type"], 255 if fld.is_empty() else int(fld["type"]), "a non-stack prism reads its own field record, else none (255)")
 		else:
 			assert_eq(rec["type"], int(m.fields.buildings.type[pr["bid"]]), "texel 0 holds the type")
 			assert_almost_eq(float(rec["wealth"]), float(m.fields.wealth[pr["bid"]]), 0.0001, "texel 1 holds the wealth")

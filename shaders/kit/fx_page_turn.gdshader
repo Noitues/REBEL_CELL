@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 // FX5-3 (ART-FX1, notes #126-#128): the notebook's page turn (FxNotebookOpen). One canvas item draws the whole turn:
 // the sheet's front (the page as it was: a still of the screen taken before the book was rebuilt, the item's TEXTURE)
 // and its back (the page it lands as: the real, rebuilt book under this item, read from the screen copy). The vertex UV
