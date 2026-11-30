@@ -1,4 +1,35 @@
-# BASELINE (build v56-1 header over v55-2 raid tables, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
+# BASELINE (build v58-1 header; raid shield table and campaign table replaced at v58-1; every other table is carried and labelled with the build that produced it)
+
+v58 (2026-11-30, designer targets 2026-11-30): `siteShield` 1 (a fallen site lets every breaching unit go on to the next stop) and six corp-side raid numbers (siteRaidHp50 130, siteRaidWavePct50 90, siteRaidHp75 200, siteRaidWavePct75 100, siteRaidHp100 320, siteRaidRounds100 5; see docs/design/v2/VS1_BALANCE.md "V58b"). New table `node tools/proto_web/balance/bench.js shield` (30 seeds per cell). The `site`, `spread`, `role` and `route` tables below were NOT re-run at v58-1 (their Heat 50 / 75 / 100 columns move with the six numbers); they stay v55-2 / v57 numbers.
+
+## shield (build v58-1, defaults, 30 seeds per cell; run with siteRaidRounds100=5 = the defaults)
+
+Site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK, role line cycles through the five lines
+
+| defense | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| Site assets only (no operative at the site) | 50% | 23% | 13% | 0% |
+|   target | 50% | 25% | 0% | 0% |
+| One operative alone (no bots) | 87% | 57% | 50% | 17% |
+|   target | <=30% | <=30% | 0% | 0% |
+| One operative + 2-3 bots | 83% | 57% | 47% | 20% |
+|   target | 90% | 60% | 30% | 0% |
+| Reference crew of 3 (defender + 2 supporters), mixed roles | 100% | 83% | 50% | 37% |
+|   target | 95% | 85% | 50% | 15% |
+
+HQ integrity lost per raid: mean / median / share of raids with 0 HQ integrity lost / share of raids where a unit reached the HQ stop
+
+| defense | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| Site assets only (no operative at the site) | 0.2 / 0 / 93% / 7% | 0.3 / 0 / 90% / 10% | 1.4 / 0 / 63% / 37% | 1.4 / 0 / 57% / 43% |
+| One operative alone (no bots) | 0 / 0 / 100% / 0% | 0.7 / 0 / 83% / 17% | 0.9 / 0 / 77% / 23% | 1.9 / 0 / 53% / 47% |
+| One operative + 2-3 bots | 0 / 0 / 100% / 0% | 0.9 / 0 / 73% / 27% | 1.2 / 0 / 70% / 30% | 0.3 / 0 / 93% / 7% |
+| Reference crew of 3 (defender + 2 supporters), mixed roles | 0 / 0 / 100% / 0% | 0.1 / 0 / 97% / 3% | 0.7 / 0 / 83% / 17% | 1.5 / 0 / 63% / 37% |
+
+
+## campaign (build v58-1, siteShield 1, 27 seeds: 1-27)
+
+won 26 of 27; held 25 / 50 / 75 / 100: 6/27, 4/27, 4/27, 4/27; HQ damage 97 (3.6 per campaign); raids that reached HQ 25 of 108; sites lost on a route 120; operatives lost 50; no-legal-move states 0; launches 15-22 per campaign (seed 20 lost after 9). Full table files: D:/rc_tmp/v58b/camp (seeds 1-9) and camp2 (seeds 10-27), not in the repo.
 
 v57 (2026-11-30): gap content and second tuning (gap1129, see docs/design/v2/VS1_BALANCE.md V57); only the fight table (OK deck t3a 91 / t3b 89), the site raid table (alone 90 / 70 / 72 / 60, dormant 54 / 42 / 24 / 18) and the doctrine runs were re-run; every other table below is carried from v55-2 / v56 as labelled. v56 (2026-11-30): default `bossHpBase` 3 -> 10 (HQ boss integrity), new lever `botLevelStar` 1 (bot level adds weapon stars). Nothing else moved: the raid, campaign and v55 tables below are v55-2 numbers and still hold (a raid does not read the boss integrity; the campaign boss fight does, see docs/design/v2/VS1_BALANCE.md for the v56 fight, bot and 40-seed campaign tables, `cover.js`). Lever-old fingerprints need `bossHpBase 3` added.
 

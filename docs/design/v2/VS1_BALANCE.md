@@ -355,3 +355,61 @@ apply to every line, so it holds less now, but no number was measured). Heat 100
   reason. Fight and raid goldens are replayed by the export under the new defaults.
 - Fixtures: `cell_fixture.js` sets `aimRepair` 1 (it tests the v53 aimed rule); `wheel_fixture.js` counts 8 v54 + 3 new
   MINORs. Fuzz `cell_fuzz.js` 10 x 300: 0 throws, 0 no-legal-move, 0 wedge mismatches.
+
+## V58b Sites are a shield; raid and campaign targets (designer targets 2026-11-30)
+
+Page v58-1, lever `siteShield` (1; 0 = v57 exactly). Designer R1, R4, R5, R6, K1 (docs/DECISIONS.md, last section). Bench: `node tools/proto_web/balance/bench.js shield` (new table; 30 seeds per cell, the role line cycles through the five lines) and `bench.js campaign`.
+
+**The rule as built.** The route code of v47 (ENGINE_ORDER section I) already routes every raid at every Heat, not only Heat 100, so no second path was written. `siteShield` 1 changes one thing in it: when a site falls, EVERY corp unit that reached its core goes on to the next stop (v57: 30 % of them, `routeLeakCarry`). A held site costs the HQ nothing; the HQ stop is fought by whoever is stationed at HQ; each unit that reaches it costs HQ integrity as before (cap `hqRaidCapPct` 20 = 4 of 20 per raid, not touched). The raid screen shows "If this site falls: up to N units go on to <next stop or our HQ>."
+
+**Levers old -> new** (corp-side numbers, read through `lvg`; with `siteShield` 0 the v57 value is read):
+
+| lever | old (v57) | new |
+|---|---|---|
+| `siteShield` (campaign) | - | 1 (0 = v57) |
+| `siteRaidHp50` | 110 | 130 |
+| `siteRaidWavePct50` | 74 | 90 |
+| `siteRaidHp75` | 120 | 200 |
+| `siteRaidWavePct75` | 80 | 100 |
+| `siteRaidHp100` | 180 | 320 |
+| `siteRaidRounds100` | 0 (= 3 rounds) | 5 |
+
+Six corp-side numbers (limit 8). A first try with `siteRaidWavePct100` 140 and `siteRaidWavePct75` 110 did nothing (`smallTrim` only thins a wave; above 100 is inert) and was dropped. `siteRaidHp100` 320 alone moved Heat 100 holds little (3-round fight, as V57.5 found for Heat 75); `siteRaidRounds100` 5 is what moved Heat 100.
+
+**Table 1: site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK.** Heat 0 is NOT measured: the game has no raid below Heat 25 (the scenario builder reads heat 0 as 50). Rows are my reading of R4 to confirm ("reading to confirm": the designer listed "asset only, single operative, 2-3 bots" against one target line). "Assets only" = nobody at the site (the one operative waits at HQ, so the HQ stop is defended). "Bots" = the defender + 2 bots (even seeds) or 3 bots (odd). Reference crew of 3 = OVERNIGHT default, not from the designer.
+
+| defense (v57 `siteShield` 0 -> v58 default) | Heat 25 | Heat 50 | Heat 75 | Heat 100 | target 25 / 50 / 75 / 100 |
+|---|---|---|---|---|---|
+| assets only | 50 -> 50 | 27 -> 23 | 20 -> 13 | 17 -> 0 | 50 / 25 / 0 / 0 |
+| one operative alone | 87 -> 87 | 80 -> 57 | 63 -> 50 | 63 -> 17 | <= 30 / <= 30 / 0 / 0 |
+| operative + 2-3 bots | 83 -> 83 | 67 -> 57 | 50 -> 47 | 47 -> 20 | 90 / 60 / 30 / 0 |
+| reference crew of 3 | 100 -> 100 | 87 -> 83 | 67 -> 50 | 77 -> 37 | 95 / 85 / 50 / 15 |
+
+On target: assets Heat 25 / 50 / 75 (13 vs 0) / 100; bots Heat 50 (57 vs 60) and 25 (83 vs 90, near); crew Heat 25 / 50 / 75. Off target: alone at every Heat (87 / 57 / 50 / 17 vs <= 30 / <= 30 / 0 / 0), bots at Heat 75 / 100 (47, 20 vs 30, 0), crew at Heat 100 (37 vs 15). Cause (not corp-side): at Heat 25 and 50 the lone operative holds about as well as the whole crew (87 vs 100 and 57 vs 83), and the 2-3 bots add nothing over the operative alone (83 vs 87): the operative's own weapons and the site's emplacement decide the stop, so the "alone <= 30" row cannot be reached with corp numbers without also breaking the crew rows. The rule that blocks it is the dock slot rule (one operative fills the site's sockets; supporters and bots add few new slots). Not changed.
+
+**Table 2: HQ integrity lost per raid** (mean / median / share of raids with 0 lost = a clean defense / share of raids where a unit reached the HQ stop), 30 seeds per cell, v58 defaults. Heat 100 target: clean under 5 % for the reference crew.
+
+| defense | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| assets only | 0.2 / 0 / 93 / 7 | 0.3 / 0 / 90 / 10 | 1.4 / 0 / 63 / 37 | 1.4 / 0 / 57 / 43 |
+| one operative alone | 0 / 0 / 100 / 0 | 0.7 / 0 / 83 / 17 | 0.9 / 0 / 77 / 23 | 1.9 / 0 / 53 / 47 |
+| operative + 2-3 bots | 0 / 0 / 100 / 0 | 0.9 / 0 / 73 / 27 | 1.2 / 0 / 70 / 30 | 0.3 / 0 / 93 / 7 |
+| reference crew of 3 | 0 / 0 / 100 / 0 | 0.1 / 0 / 97 / 3 | 0.7 / 0 / 83 / 17 | 1.5 / 0 / 63 / 37 |
+
+(v57 values at Heat 100, mean / clean %: assets 0.7 / 77, alone 0.5 / 87, bots 0.3 / 93, crew 0.2 / 93.) Heat 100 clean share is 63 % for the crew, target < 5 %: OFF TARGET by far. The median is 0 in every cell. Blockers: (a) every scenario here leaves one operative at HQ, which kills most of what arrives (Heat 100 crew: 37 % reach the HQ stop); (b) the cap `hqRaidCapPct` 20 (4 of 20 per raid) and one integrity per unit (`routeHqDmg` 1); neither is a corp-side number, so they were not touched. A raid that reaches the HQ stop costs 4 at most.
+
+**Table 3: campaign (K1), bot campaigns, `siteShield` 1.** 27 campaigns (seeds 1-27, not the 40 asked: time), default bot:
+
+| | v58-1 (27 seeds) |
+|---|---|
+| won | 26 of 27 (96 %); seed 20 lost (end kind not recorded by the table) |
+| site raids held by tier 25 / 50 / 75 / 100 | 6/27, 4/27, 4/27, 4/27 (about 15 %) |
+| HQ integrity lost per campaign (of 20) | 97 over 27 = 3.6 |
+| raids that reached HQ | 25 of 108 |
+| sites lost on a route (all stops) | 120, 4.4 per campaign |
+| median netruns per campaign | 17 (launches per campaign 15-22) |
+| operatives lost per campaign | 50 over 27 = 1.9 |
+
+Where campaigns end: 26 won, 1 lost (seed 20 after 9 launches; HQ integrity 0 / no operatives / boss not split out by the bench). v57 reference (v55-2 numbers, 40 seeds, 100 % won, HQ damage 1.07 per campaign, 40 % of raids held): the shield raised HQ damage to 3.6 per campaign and lost sites to 4.4 per campaign, but the bots still win 96 %. Target 10-20 %: OFF TARGET, no tuning rounds run (the 3 rounds are not done: one 18-seed campaign pass is about 8 minutes at 3 jobs, and the hour went into the rule, the table and the goldens). Candidate levers for the next round: raid cadence (`heatRaid1..3`, how often Heat reaches a raid), `hqRaidCapPct`, `routeHqDmg`, `routeMaxStops`, and the raid numbers above; fights not touched.
+
+**Checks.** `replay_golden.js` main set 0 mismatches (109 files, 32567 steps), `campaigns_layout` 0 (7, 29110), `campaigns_gap0` 0 (7, 23375), `golden_port` 0 (107, 14811) at old values with `siteShield:0` added to the env line; `cell_fuzz.js 10 300` clean (10 campaigns, 2696 moves, 0 throws, 0 no-legal-move, 0 wedge mismatches); `lever_fingerprint.js`: the v57-1 page gives f30973ea (seeds 1-5 all won, 4178 / 3977 / 4428 / 5264 / 3620 moves); the v58-1 run at `{"siteShield":0}` was still running at hand-back and is NOT verified (the replays of the gap0, layout and golden_port sets at `siteShield` 0 are). Goldens changed: the six raid goldens 34-39 (armory, route hold / second / hq, heat 100, dock override) re-recorded under the new defaults; campaign goldens (main, layout, gap0 and their sources) carry `siteShield: 0` in their header levers instead of being re-recorded. Not done: a campaign golden recorded at `siteShield` 1.

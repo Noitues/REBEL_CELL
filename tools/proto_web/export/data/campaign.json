@@ -287,8 +287,8 @@
    "routeNextWavePct": 100,
    "routeRule": 1,
    "routeSupOnce": 1,
-   "siteRaidHp100": 180,
-   "siteRaidRounds100": 0,
+   "siteRaidHp100": 320,
+   "siteRaidRounds100": 5,
    "siteRaidWavePct100": 100
   },
   "dead_with_routeRule_1": [
@@ -495,21 +495,21 @@
     "purgeRecall": 1,
     "siteRaid": 1,
     "siteRaidCore": 8,
-    "siteRaidHp100": 180,
+    "siteRaidHp100": 320,
     "siteRaidHp25": 170,
-    "siteRaidHp50": 110,
-    "siteRaidHp75": 120,
+    "siteRaidHp50": 130,
+    "siteRaidHp75": 200,
     "siteRaidHqLanes": 2,
     "siteRaidIncomePct": 100,
     "siteRaidPad": 2,
     "siteRaidRadius": 6,
     "siteRaidRounds": 3,
-    "siteRaidRounds100": 0,
+    "siteRaidRounds100": 5,
     "siteRaidSupport": 1,
     "siteRaidWavePct100": 100,
     "siteRaidWavePct25": 100,
-    "siteRaidWavePct50": 74,
-    "siteRaidWavePct75": 80
+    "siteRaidWavePct50": 90,
+    "siteRaidWavePct75": 100
    },
    "raid_levers": {
     "stnSupSpread": 3

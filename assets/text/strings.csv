@@ -331,6 +331,8 @@ BCardData.b_card_weaken.display_name,WEAKEN
 BCardData.b_card_worm.display_name,WORM
 BCellDoctrineData.b_cell_doctrine_discipline.display_name,CELL DISCIPLINE
 BCellDoctrineData.b_cell_doctrine_discipline.text,"After a raid, each benched operative gains half the XP of the best active one."
+BCellDoctrineData.b_cell_doctrine_entrench.display_name,ENTRENCH
+BCellDoctrineData.b_cell_doctrine_entrench.text,DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).
 BCellDoctrineData.b_cell_doctrine_ghost.display_name,GHOST PROTOCOL
 BCellDoctrineData.b_cell_doctrine_ghost.text,The first fight of each netrun starts with one corp wedge already yours.
 BCellDoctrineData.b_cell_doctrine_hardline.display_name,HARDLINE
@@ -873,12 +875,18 @@ BTalentData.b_talent_w_fuse.display_name,SHORT FUSE
 BTalentData.b_talent_w_fuse.text,Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).
 BTalentData.b_talent_w_ghost.display_name,GHOST HAND
 BTalentData.b_talent_w_ghost.text,"Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
+BTalentData.b_talent_w_patch.display_name,PATCH KIT
+BTalentData.b_talent_w_patch.text,Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).
 BTalentData.b_talent_w_relay.display_name,RELAY
 BTalentData.b_talent_w_relay.text,Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).
+BTalentData.b_talent_w_rig.display_name,RIG
+BTalentData.b_talent_w_rig.text,Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).
 BTalentData.b_talent_w_sandbag.display_name,SANDBAGS
 BTalentData.b_talent_w_sandbag.text,Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).
 BTalentData.b_talent_w_spike.display_name,JAM SPIKE
 BTalentData.b_talent_w_spike.text,Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).
+BTalentData.b_talent_w_till.display_name,TILL
+BTalentData.b_talent_w_till.text,Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).
 BTalentData.b_talent_w_tracer.display_name,TRACER
 BTalentData.b_talent_w_tracer.text,Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).
 BTalentData.b_talent_w_trigger.display_name,HAIR TRIGGER
@@ -1391,6 +1399,8 @@ INVENTORY,INVENTORY
 ISSUE,ISSUE
 ITEMS %d,ITEMS %d
 "If the turn ends as planned, the next one starts with %d RAM.","If the turn ends as planned, the next one starts with %d RAM."
+If this site falls: up to %d unit goes on to %s.,If this site falls: up to %d unit goes on to %s.
+If this site falls: up to %d units go on to %s.,If this site falls: up to %d units go on to %s.
 Implant,Implant
 Implant already upgraded.,Implant already upgraded.
 Infection contained. Please remain calm while we sterilize your network.,Infection contained. Please remain calm while we sterilize your network.
@@ -2466,6 +2476,7 @@ The save could not be written (%s).,The save could not be written (%s).
 The save could not be written.,The save could not be written.
 The slot is that kind already.,The slot is that kind already.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
+The stash still offers something.,The stash still offers something.
 The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.,The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.
 The wheel with the lit rim is the one a nudge turns.,The wheel with the lit rim is the one a nudge turns.
 The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.,The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.
@@ -2722,4 +2733,3 @@ you were always a copy. the original sends its regards.,you were always a copy. 
 yours,yours
 {nudge_switch},{nudge_switch}
 "{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it.","{undo_how} or Esc takes back your last staged play or nudge. It stops at the last random event, like a Respin. Nudge your wheel, then undo it."
-The stash still offers something.,The stash still offers something.

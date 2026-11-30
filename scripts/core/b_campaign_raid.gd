@@ -1362,7 +1362,7 @@ func route_next() -> bool:
 		return false
 	var nxt: String = String(R["stops"][ni])
 	var evacd: bool = bool(R.get("evacd", false))
-	var units: Array = RaidRoute.carried_units(s, C.rev, lv("routeLeakCarry"), evacd)
+	var units: Array = RaidRoute.carried_units(s, C.rev, RaidRoute.leak_pct(g.cc.site_shield, lv("routeLeakCarry")), evacd)
 	var waves: Array = RaidRoute.waves_left(s, int(r["rounds"]))
 	var roster_now: Dictionary = roster_of()
 	_settle_cash(s)
@@ -1489,6 +1489,10 @@ func route_banner() -> Dictionary:
 						surv += 1
 				out["falls"] = {"next": String(R["stops"][nx]) if nx >= 0 else "", "units": surv, "waves": RaidRoute.wave_units((s.d["waves"] as Array).slice(int(f["round"]))),
 					"rounds": maxi(0, s.lv.rounds - int(f["round"]))}
+		if g.cc.site_shield != 0 and not bool(out["hq_stop"]):
+			var nx2: int = RaidRoute.next_index(R["stops"], int(R["stopIdx"]), snapshot())
+			if nx2 >= 0:  # V58b: what the site does not block goes on (the unit count is the most that can)
+				out["shield"] = {"units": RaidRoute.shield_units(s, g.RK), "next": String(R["stops"][nx2])}
 	return out
 
 

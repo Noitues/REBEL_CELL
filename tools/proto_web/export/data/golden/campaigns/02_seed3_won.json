@@ -2,6 +2,9 @@
  "kind": "campaign",
  "id": "campaign_seed3",
  "seed": 3,
+ "levers": {
+  "siteShield": 0
+ },
  "ops": "SAPPER+FIXER",
  "won": true,
  "end_kind": "won",

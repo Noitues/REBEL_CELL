@@ -286,6 +286,19 @@ static func _lane_name(nb: Dictionary, sd: String) -> String:
 	return "from the " + String(SIDE_WORD.get(sd, "?"))
 
 
+## V58b (page SHOLD / lvg): the six corp-side numbers siteShield moved read their v57 value while siteShield is 0 (the
+## gap1129 0 values, v56, are set by the legacy table and win, as the page's GAPOLD does). Keys are the config fields.
+const SHIELD_OFF: Dictionary = {"site_raid_hp50": 110, "site_raid_wave_pct50": 74, "site_raid_hp75": 120, "site_raid_wave_pct75": 80,
+	"site_raid_hp100": 180, "site_raid_rounds100": 0}
+
+
+## A site raid number (page lvg): the config's, or its v57 value under siteShield 0 (at gap1129 1).
+static func site_num(cc: BCampaignConfigData, field: String) -> int:
+	if cc.site_shield == 0 and cc.gap1129 != 0 and SHIELD_OFF.has(field):
+		return int(SHIELD_OFF[field])
+	return int(cc.get(field))
+
+
 ## The Heat tier of the per-tier levers (25 / 50 / 75).
 static func tier(heat: int, cc: BCampaignConfigData) -> int:
 	return TIERS[2] if heat >= cc.heat_raid3 else TIERS[1] if heat >= cc.heat_raid2 else TIERS[0]
@@ -301,7 +314,8 @@ static func small_tier(heat: int, cc: BCampaignConfigData, rr: int = -1) -> int:
 ## The raid levers of a site raid (page smallLv): rounds, core, income. v47 (routeRule 1): the Heat 100 raid plays
 ## siteRaidRounds100 rounds when that is set (0 = siteRaidRounds).
 static func levers(cc: BCampaignConfigData, raid_cfg: BRaidConfigData, heat: int = 0, rr: int = -1) -> Dictionary:
-	var rounds: int = cc.site_raid_rounds100 if (cc.route_rule if rr < 0 else rr) != 0 and heat >= cc.heat_purge and cc.site_raid_rounds100 > 0 else cc.site_raid_rounds
+	var r100: int = site_num(cc, "site_raid_rounds100")
+	var rounds: int = r100 if (cc.route_rule if rr < 0 else rr) != 0 and heat >= cc.heat_purge and r100 > 0 else cc.site_raid_rounds
 	return {"ROUNDS": rounds, "CORE": cc.site_raid_core, "INCOME": maxi(0, ProtoNum.js_round(float(raid_cfg.income) * cc.site_raid_income_pct / 100.0))}
 
 
@@ -322,7 +336,7 @@ static func trim(waves: Array, pct: int) -> Array:
 
 
 static func wave_pct(heat: int, cc: BCampaignConfigData, rr: int = -1) -> int:
-	return int(cc.get("site_raid_wave_pct%d" % small_tier(heat, cc, rr)))
+	return site_num(cc, "site_raid_wave_pct%d" % small_tier(heat, cc, rr))
 
 
 ## Unit health percent of a raid (page makeRaid after newState): street tier, Heat curve, the Heat 75 step, the PURGE,
@@ -340,7 +354,7 @@ static func hp_pct(base: int, snap: Dictionary, small: bool, cc: BCampaignConfig
 	var t: int = 100 if heat >= cc.heat_purge else tier(heat, cc)
 	hp = maxi(1, ProtoNum.js_round(float(hp * int(cc.get("raid_hp%d" % t))) / 100.0))
 	if small:
-		hp = maxi(1, ProtoNum.js_round(float(hp * int(cc.get("site_raid_hp%d" % small_tier(heat, cc, int(snap.get("routeRule", -1)))))) / 100.0))
+		hp = maxi(1, ProtoNum.js_round(float(hp * site_num(cc, "site_raid_hp%d" % small_tier(heat, cc, int(snap.get("routeRule", -1))))) / 100.0))
 	return hp
 
 

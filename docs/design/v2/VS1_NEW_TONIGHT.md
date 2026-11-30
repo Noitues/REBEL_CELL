@@ -32,3 +32,8 @@ None. Every new item reuses an existing effect kind (ENTRENCH = `raid_lever`, li
 | Bench-only bot policies `botBenchOne`, `botLoseFirst` | absent -> 0 (off; the bench turns them on) | campaign levers (no page rule) |
 
 Art needed tonight: a sticker for ENTRENCH and three minor icons (reuse is fine until the art pass). Nothing else.
+
+## V58b (2026-11-30, page v58-1): new tonight
+- `siteShield` (campaign lever, 1; 0 = v57): a fallen site passes EVERY unit that reached its core on to the next stop (v57: 30 %). Reads the designer's "sites are a shield" (K1). One planning line on the raid screen. ENGINE_ORDER section Q.
+- Six corp-side raid numbers moved behind it (designer R1, R4, R5, R6 targets): `siteRaidHp50` 130, `siteRaidWavePct50` 90, `siteRaidHp75` 200, `siteRaidWavePct75` 100, `siteRaidHp100` 320, `siteRaidRounds100` 5. These are my numbers, not the port's; the port has no matching values yet.
+- New bench table `shield` (balance/bench.js). Targets: see VS1_BALANCE.md "V58b" (several rows off target, with causes).

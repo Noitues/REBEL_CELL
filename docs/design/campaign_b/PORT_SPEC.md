@@ -514,3 +514,18 @@ Full list: GAME_DESIGN_NARRATIVE.md section 10. For the port:
   `BFightPlanData`), fight lever `planRule` 1 (0 = the v44 seeded fight, kept with the opening guard and its start
   table), `openLen` 3, `enrageTurn` 0; ENGINE_ORDER section H (the prototype's G). Save format 5.
 - The site-raid street is not lengthened and gets no extra slots.
+
+## 18. Corp HQ boss: core rules (designer 2026-11-30)
+Binding for every corp HQ boss design (Solace first). Designer's words in `docs/DECISIONS.md` "2026-11-30 Designer
+answers: Solace HQ boss vision".
+1. **Tier 3 sites weaken the boss (CORE RULE).** "This is the entire idea from the get go." Each tier 3 site the player
+   holds switches off one boss ability; the map shows which ability each site switches off. A site lost to a raid
+   switches its ability back on. The corp still never scales off the player's build.
+2. **One wheel, three phases.** The wheel transforms in place between phases; each phase tests a different thing
+   (the engine, endurance, a puzzle) and may carry its own rule or mechanic. The wheel stays the center.
+3. **One operative fights; each benched operative gives a one-time assist** the player triggers. Whether assists also
+   exist in regular fights is OPEN (answered in the pitches, then ruled).
+4. **Losing the boss fight starts an immediate, extra-tough Heat 100 raid.** Survive it and the player gets another
+   attempt at the boss; fail it and the campaign is lost. (The operative who lost the fight is lost, as in any netrun.)
+5. Solace fantasy: no single choice yet (sterile / smothering care / growth); pitches show a mix.
+The HQ boss in the prototype and the port stays the stub until a pitch is picked.

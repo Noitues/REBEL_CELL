@@ -661,6 +661,10 @@
 			"seconds": 120.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_site_shield.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_compact.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
