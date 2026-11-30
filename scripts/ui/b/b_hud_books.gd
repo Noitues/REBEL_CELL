@@ -16,6 +16,8 @@ signal intent(move: String)
 
 const WORD_SCALE := 1.0
 const SCRIM_A := 0.6
+## PT5a: the CLOSE sticker's inset from the book's top-right corner, in px.
+const CLOSE_INSET := 16.0
 ## Motion id (ui_motion.tres): the full drop, turn and flip, in seconds.
 const OPEN_ID := &"hud_book_open"
 const ROSTER := &"roster"
@@ -37,6 +39,8 @@ var content: Control = null
 var dossier: BDossierScreen = null
 var roster: BRosterBook = null
 var _scrim: ColorRect = null
+## PT5a: the CLOSE sticker over the open book's corner (both books; Esc closes too).
+var _close_sticker: VerbSticker = null
 
 
 func _init() -> void:
@@ -111,6 +115,26 @@ func _land_open() -> void:
 		dock.spread = _clear_spread()
 	if content != null and is_instance_valid(content):
 		content.visible = true
+	_add_close_sticker()
+
+
+## PT5a: a CLOSE sticker at the open book's top-right corner, above the book and the tabs.
+func _add_close_sticker() -> void:
+	_drop_close_sticker()
+	var r: Rect2 = _book_rect()
+	var b: VerbSticker = BVerb.sticker(tr("CLOSE"), VerbSticker.Fill.BLUE)
+	b.name = "CloseSticker"
+	b.position = Vector2(clampf(r.end.x - b.size.x - CLOSE_INSET, 0.0, maxf(0.0, size.x - b.size.x)), maxf(0.0, r.position.y + CLOSE_INSET))
+	b.pressed.connect(close_book)
+	add_child(b)
+	_close_sticker = b
+
+
+func _drop_close_sticker() -> void:
+	if _close_sticker != null and is_instance_valid(_close_sticker):
+		remove_child(_close_sticker)
+		_close_sticker.queue_free()
+	_close_sticker = null
 
 
 static var _clear_tex: ImageTexture = null
@@ -256,6 +280,7 @@ func close_book() -> void:
 		return
 	if content != null and is_instance_valid(content):
 		content.visible = false
+	_drop_close_sticker()
 	dock.spread = null
 	if _scrim != null and is_instance_valid(_scrim):
 		_scrim.queue_free()
@@ -274,6 +299,7 @@ func close_now() -> void:
 
 
 func _finish_close() -> void:
+	_drop_close_sticker()
 	for n in [content, _scrim]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)

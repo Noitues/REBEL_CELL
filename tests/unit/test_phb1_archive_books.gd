@@ -120,3 +120,25 @@ func test_the_dock_opens_and_closes_a_book_and_looks_up() -> void:
 	assert_false(books.open_roster())
 	await wait_frames(2)
 	BView.free_buried()
+
+
+## PT5a: each open book wears a CLOSE sticker that closes it.
+func test_an_open_book_has_a_close_sticker_that_closes_it() -> void:
+	var g: BCampaignSession = _session()
+	var host := Control.new()
+	host.size = Vector2(1280, 720)
+	add_child_autofree(host)
+	var books := BHudBooks.new()
+	host.add_child(books)
+	books.set_session(g)
+	for which in [BHudBooks.ROSTER, BHudBooks.ARCHIVE]:
+		assert_true(books.open_roster() if which == BHudBooks.ROSTER else books.open_archive())
+		await wait_frames(2)
+		books.complete_motion()
+		var cs: Node = books.get_node_or_null("CloseSticker")
+		assert_not_null(cs, "%s wears a CLOSE sticker" % which)
+		(cs as VerbSticker).pressed.emit()
+		books.complete_motion()
+		assert_eq(books.open_id, &"", "CLOSE shuts the %s" % which)
+		assert_null(books.get_node_or_null("CloseSticker"))
+	BView.free_buried()
