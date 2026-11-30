@@ -4920,3 +4920,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   "keep today's size". Reverted: zr_pz2_focus_fit_min_m = zr_pz2_focus_min_m (92 m), guard test test_focus_keeps_the_approved_room_size.
 - Process: a later note (e.g. "little wasted space") never overrides an earlier ruling; when two conflict, ask, and keep the ruling
   until answered. Briefs name the standing rulings that constrain the work.
+
+## 2026-11-29 Designer: art-pass makes the art for overnight new items (relayed by build, logged at 19024b6d5 on port-campaign-b)
+- Verbatim: "No need to consult me on new things, also engage the art pass for any new art you need for those new items.
+  We have a place for all things so new items should slot right in. If you find you need new things like new animations or mechanics,
+  implement them but note whats new to me in the AM brief"
+- Applied in art: new art goes into the existing kits and slots only (talent / card / weapon pictograms and stickers, boss pieces),
+  in the approved look. Earlier rulings still hold (see the PTT1d talent wheel rulings, stickers icon-only, no people, Solace only).
+  Everything new is listed for the AM brief.
+- First job (PTT3): the talent wheel stand-ins from PTT2_HANDOFF NEEDS 1, 4, 6: one talent pictogram per talent tag (the 10 tags in
+  b_talent_wheel_config.tres, so new talents slot in by tag), the round core sticker in HqStickerKit, and the rotated-tag and
+  pen-polygon helpers in the kit.
