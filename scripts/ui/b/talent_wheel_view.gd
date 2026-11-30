@@ -11,8 +11,8 @@ extends Control
 ## the placement is complete and `placement_text()` is the move's last part. Right-click on a sticker opens its ARCHIVE entry
 ## (ArchiveLookup tags on the hit areas). No tooltips.
 ##
-## Art NEEDS still stood in here (see docs/handoff/art_ptt1/PTT2_HANDOFF.md): talent icons (the kit's six doctrine pictograms, handed out
-## by the talent's tag), the round core sticker (drawn here from the kit's constants), the rotated tag and the pen-polygon helper (local).
+## Art (PTT3): the talent pictograms, the round core sticker, the rotated tag and the pen loop come from the kit (TalentPictograms,
+## HqStickerKit).
 
 signal move_requested(move: String)
 ## The placement (PLACE) changed: a sticker laid, lifted or swapped.
@@ -390,7 +390,7 @@ func _draw() -> void:
 		if id == "" or c == held:
 			if lit.has(c):
 				draw_colored_polygon(TalentWheelGeom.shape(_c, _k, c), Color(Palette.CELL_ACID, TARGET_A))
-			_pen_loop(TalentWheelGeom.shape(_c, _k, c), c)
+			HqStickerKit.pen_loop(self, TalentWheelGeom.shape(_c, _k, c), c)
 		if id != "":
 			_wedge(_c, _k, ri.x, TalentWheelGeom.mid_deg(ri.x, ri.y), id, c == held)
 	for c in (w["seg"] as Array).size():  # the BENCH tags lie on the stickers
@@ -434,15 +434,9 @@ func _wedge(c: Vector2, k: float, ring: int, deg_mid: float, id: String, off: bo
 		TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG, "b_cell_doctrine_" + _motif(id), _tint(id), off, Palette.INK)
 
 
-## STAND-IN icon: the kit's six doctrine pictograms by the talent's tag (no talent icons yet).
+## The talent's pictogram key: its tag's (TalentPictograms), or the neutral one for a talent with no tag.
 func _motif(id: String) -> String:
-	var tg: String = TalentWheel.tag_of(id, content)
-	var i: int = TalentWheel.cfg().tags.find(tg)
-	if i < 0:
-		i = 0
-		for ch in id:
-			i += ch.unicode_at(0)
-	return HqStickerKit.MOTIFS[i % HqStickerKit.MOTIFS.size()]
+	return TalentPictograms.key_of(TalentWheel.tag_of(id, content))
 
 
 ## The class's own talents amber, the any-class ones acid (the sketch's rule).
@@ -451,23 +445,13 @@ func _tint(id: String) -> Color:
 	return Palette.CRT_AMBER if t != null and t.class_id == String(rec.get("cls", "")) else Palette.CELL_ACID
 
 
-## The core: the round pink sticker (STAND-IN, drawn from the kit's constants), or its pen outline.
+## The core: the round pink sticker, or its pen outline.
 func _core(w: Dictionary, lit: Array[int]) -> void:
-	var r: float = TalentWheelGeom.CORE_R * _k
 	var id: String = TalentWheel.at(w, TalentWheel.CORE)
 	if id == "":
-		_pen_loop(TalentWheelGeom.shape(_c, _k, TalentWheel.CORE), 7)
+		HqStickerKit.pen_loop(self, TalentWheelGeom.shape(_c, _k, TalentWheel.CORE), 7)
 		return
-	var base: Color = Palette.CELL_PINK
-	var inner: float = 1.0 - HqStickerKit.DIE - HqStickerKit.KEYLINE
-	draw_circle(_c + HqStickerKit.DROP * r, r, Color(Palette.INK, HqStickerKit.DROP_A))
-	draw_circle(_c, r, Palette.INK)
-	draw_circle(_c, r * (1.0 - HqStickerKit.DIE), Palette.INK)
-	draw_circle(_c, r * inner, base.lightened(HqStickerKit.BEVEL_LIGHT))
-	draw_circle(_c + Vector2(0.0, r * HqStickerKit.BEVEL), r * (inner - HqStickerKit.BEVEL), base.darkened(HqStickerKit.BEVEL_DARK))
-	draw_circle(_c + Vector2(0.0, r * HqStickerKit.BEVEL * 0.4), r * (inner - HqStickerKit.BEVEL * 1.4), base)
-	var m: float = r * 1.15
-	HqStickerKit.motif(self, _motif(id), Rect2(_c - Vector2(m, m) * 0.5, Vector2(m, m)), Palette.INK, Palette.PAPER)
+	HqStickerKit.core_sticker(self, _c, TalentWheelGeom.CORE_R * _k, Palette.CELL_PINK, Palette.INK, _motif(id))
 
 
 ## The BENCH tag lying on segment (ring, idx)'s sticker BESIDE the icon, text along the segment, inside its edge (the font shrinks to fit).
@@ -487,21 +471,4 @@ func _bench_on(ring: int, idx: int) -> void:
 		return
 	var mid: float = TalentWheelGeom.mid_deg(ring, idx) + float(slot["off_deg"])
 	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k
-	var rot: float = deg_to_rad(mid)
-	if mid > 90.0 and mid < 270.0:
-		rot += PI
-	draw_set_transform(HqStickerKit.polar(_c, rmid, mid), rot, Vector2.ONE)
-	HqStickerKit.bench_tag(self, Rect2(-sz * 0.5, sz), words, font, maxi(fs, BENCH_FS_MIN))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## A closed pen loop round `poly`: one ink line with a slow seeded wobble that closes on itself (STAND-IN for the kit's pen helper).
-func _pen_loop(poly: PackedVector2Array, seed: int) -> void:
-	var n: int = poly.size()
-	var pts := PackedVector2Array()
-	for i in n:
-		var t: float = float(i) / float(n)
-		var nrm: Vector2 = (poly[(i + 1) % n] - poly[(i - 1 + n) % n]).orthogonal().normalized()
-		pts.append(poly[i] + nrm * sin(TAU * (WAVES + seed % 3) * t + float(seed)) * WOBBLE_PX)
-	pts.append(pts[0])
-	draw_polyline(pts, Color(Palette.INK, PEN_A), PEN_PX, true)
+	HqStickerKit.bench_tag_rot(self, HqStickerKit.polar(_c, rmid, mid), mid, sz, words, font, maxi(fs, BENCH_FS_MIN))
