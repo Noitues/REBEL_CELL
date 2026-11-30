@@ -18157,3 +18157,11 @@ Brief docs/handoff/playtest/briefs/PK1.md. Designer: T2 "make stickers fixed, an
 - Defaults, designer to confirm: (1) replace is reachable only by a sheet naming an occupied segment; an offer still targets the innermost wholly empty ring and a full wheel gets no offer (max level 5), so on a fresh operative replace never happens; it matters for adopted / extra level-ups. (2) Doctrine stickers on /root keep their PCW1 HQ move (`doc:move`); T2 names talent stickers only. (3) The replaced sticker leaves the owned list: its effects (crew rules, bench) stop with it.
 - Tests: `tests/unit/test_pk1_fixed_stickers.gd` (replace discards, no moves, session refusal, port lever on / legacy off, cracked sticker off until the aimed repair re-enables the chosen one with preview == result, bot order, save replay); test_ptt2a / test_ptt2b updated.
 - **For the prototype to mirror:** (a) talent wheel: no move move; a new sheet may be placed over occupied segments of its ring, replaced stickers are discarded with their effects. (b) a cracked /root wedge turns its doctrine sticker off; repair may aim at ANY cracked wedge (`aimRepair` 1 in the game's levers; page default stays 0 for old goldens); unaimed repair = lowest cracked wedge; amount = `repairAmt`, aimed wedge first then lowest index. (c) bot aim order: lowest-index cracked wedge holding a sticker, else lowest cracked.
+
+## 2026-11-30 V58b received (prototype, game-v2 1c3ee0146): sites are a shield
+Designer K1: "Think of the sites as a shield, and anything not blocked by it hits the HQ." Prototype lever siteShield 1:
+when a site falls every unit that breached its core goes on to the next stop / HQ (was 30% carry); Heat 50-100 site
+raids stronger (siteRaidHp50/75/100 130/200/320, wave pct 90/100, Heat 100 rounds 5). Prototype says balance targets are
+still far off (campaign 26/27 won vs 10-20%; lone operative 87/57/50/17 vs <=30; Heat 100 clean 53-93% vs <5%) and the
+blockers are structural (dock slot rule, HQ cap, 1 integrity per unit); more drops follow, the port does not tune to
+these numbers. Port: SY13 sync (brief docs/handoff/playtest/briefs/SY13.md). V58c (PK1 mirror + GLITCH removal) follows as SY14.
