@@ -17,7 +17,7 @@ const LIGHT := Vector2(-0.6, -0.8)
 const SHADOW_DIR := Vector2(0.45, 0.89)
 
 ## The dashed cut guide over the notebook (designer 2026-11-30): ink #111111 at 70 %, 2 px, dash 8 / gap 5 (frame px at 1x).
-const DASH_COL := Color(0.0666667, 0.0666667, 0.0666667, 0.7)
+const DASH_COL := Color(Palette.INK, 0.7)
 const DASH_PX := 2.0
 const DASH_ON := 8.0
 const DASH_OFF := 5.0
@@ -99,7 +99,7 @@ static func speck() -> ImageTexture:
 	for y in GRAIN_N:
 		for x in GRAIN_N:
 			var v: float = hash01(x, y, 23) * 0.6 + (hash01(x / 3, y / 3, 29)) * 0.4
-			im.set_pixel(x, y, Color(1, 1, 1, v))
+			im.set_pixel(x, y, Color(Palette.NO_TINT, v))
 	_speck = ImageTexture.create_from_image(im)
 	return _speck
 
@@ -114,7 +114,7 @@ static func dot() -> ImageTexture:
 	for y in DOT_N:
 		for x in DOT_N:
 			var d: float = Vector2(float(x) + 0.5 - c, float(y) + 0.5 - c).length()
-			im.set_pixel(x, y, Color(1, 1, 1, clampf(r - d + 0.5, 0.0, 1.0)))
+			im.set_pixel(x, y, Color(Palette.NO_TINT, clampf(r - d + 0.5, 0.0, 1.0)))
 	_dot = ImageTexture.create_from_image(im)
 	return _dot
 
@@ -256,7 +256,7 @@ static func body(ci: CanvasItem, outer: PackedVector2Array, s: float, tint: Colo
 	var face: PackedVector2Array = grow(outer, -(DIE_PX + KISS_PX))
 	fill_lit(ci, face, tint.lightened(FACE_LIFT), tint.darkened(FACE_SHADE), _centroid(face), s)
 	if not dots:
-		fill_tex(ci, face, speck(), float(GRAIN_N) * 0.5, 0.0, Color(1, 1, 1, INK_GRAIN_A * 2.0))
+		fill_tex(ci, face, speck(), float(GRAIN_N) * 0.5, 0.0, Color(Palette.NO_TINT, INK_GRAIN_A * 2.0))
 	elif tint == Palette.INK:
 		fill_tex(ci, face, dot(), DOT_PITCH, DOT_ANGLE, tint.lightened(DOT_DARK))
 	else:
