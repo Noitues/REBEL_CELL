@@ -4946,3 +4946,12 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Applied (PTT5): one critic pass over the five options (the in-game wheel and PTT4 A-D) with a palette review; each option is then
   re-rendered with the critic's changes (palette changes included, as sketches only); the 10 are shown side by side. Hard limits
   from earlier rulings stay (PTT4 brief); the game is untouched until a pick.
+
+## 2026-11-30 Designer: another talent wheel round, varied sticker colours
+- Verbatim: "Another round.  Give me each of the styles with a vareity of colors across the stickers (prefer pink, teal, dark neon
+  green, electric purple, black)"
+- Applied (PTT6): the five PTT5 revisions (NOW, A-D) re-coloured with a five-colour sticker set mapped by talent tag (default
+  below; the designer may remap): pink #FF3DA8 (cell_pink) DAMAGE, SHRED; electric purple #B04DFF (neon_violet) SNIPE, BOMBARD;
+  teal #00B3A4 (new) SLOW, SUPPORT; dark neon green #19C43A (new, darker than corp_solace #3DFF8B) MEND, ECON; black #111111
+  BLOCK, KIT, untagged. Core pink. Seam stays acid highlighter. Class-own talents keep the non-colour signal (halftone/marker).
+- Open question for the designer: the two new hex values (teal, dark neon green) and the tag mapping.
