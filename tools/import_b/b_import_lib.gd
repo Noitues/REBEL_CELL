@@ -158,6 +158,10 @@ const FILE_KEYS: Dictionary = {
 const WHEEL_FIELDS: Array = [["wheel_on", "bool"], ["offer_n", "int"], ["sheet_minors", "int"], ["ring_counts", "ints"], ["ring_offsets", "floats"],
 	["minor_max", "int"], ["chain_max", "int"], ["chain_talent", "str"], ["tags", "strs"], ["pool", "dict"]]
 const WHEEL_CONFIG_FILE := "b_talent_wheel_config.tres"
+## PTT8: the port-owned fields of the wheel config, not in the prototype's export (the art pass owns them): the tag -> Palette constant
+## name of each sticker colour (validated against `tags` by BTalentWheelConfigData). Written after `tags`, before `pool`.
+const WHEEL_PORT_FIELDS: Dictionary = {"tag_colors": {"BLOCK": "INK", "BOMBARD": "NEON_VIOLET", "DAMAGE": "CELL_PINK", "ECON": "TALENT_GREEN",
+	"KIT": "INK", "MEND": "TALENT_GREEN", "SHRED": "CELL_PINK", "SLOW": "TALENT_TEAL", "SNIPE": "NEON_VIOLET", "SUPPORT": "TALENT_TEAL"}}
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
 const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
 	["id", "id"], ["proto_id", "str"]]
@@ -481,6 +485,9 @@ func wheel_config_tres() -> String:
 	var s: String = "[gd_resource type=\"Resource\" script_class=\"BTalentWheelConfigData\" load_steps=2 format=3]\n\n"
 	s += "[ext_resource type=\"Script\" path=\"%s/b_talent_wheel_config_data.gd\" id=\"1_cfg\"]\n\n[resource]\nscript = ExtResource(\"1_cfg\")\n" % SCHEMA_DIR
 	for f in WHEEL_FIELDS:
+		if f[0] == "pool":
+			for k in WHEEL_PORT_FIELDS:
+				s += "%s = %s\n" % [k, var_to_str(WHEEL_PORT_FIELDS[k])]
 		s += "%s = %s\n" % [f[0], var_to_str(wheel_props[f[0]])]
 	return s
 

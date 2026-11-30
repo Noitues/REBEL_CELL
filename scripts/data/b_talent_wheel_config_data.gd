@@ -30,6 +30,9 @@ static var _shipped: BTalentWheelConfigData = null
 @export var chain_talent: String = "W_CHAIN"
 ## The enhancer tags a talent may carry.
 @export var tags: PackedStringArray = PackedStringArray()
+## PTT8: the sticker colour of each tag: tag -> a Palette constant name ("CELL_PINK", "NEON_VIOLET", "TALENT_TEAL", "TALENT_GREEN", "INK").
+## Every tag has one; a talent with no tag is INK (black) too.
+@export var tag_colors: Dictionary = {}
 ## The generated talents on the wheel: proto id -> {tier: BTalentData.TIERS, tag: one of `tags`}. A generated talent not listed is
 ## never offered on the wheel.
 @export var pool: Dictionary = {}
@@ -40,6 +43,18 @@ static func shipped() -> BTalentWheelConfigData:
 	if _shipped == null:
 		_shipped = load(CONFIG_PATH) as BTalentWheelConfigData
 	return _shipped
+
+
+## PTT8: the sticker colour of a talent tag (INK for a tag with none, and for "" / an unknown tag).
+func color_of(tag: String) -> Color:
+	return token_color(String(tag_colors.get(tag, "INK")))
+
+
+## PTT8: the Palette constant named `token` as a Color; INK when it is not one.
+static func token_color(token: String) -> Color:
+	var map: Dictionary = (Palette as GDScript).get_script_constant_map()
+	var v: Variant = map.get(token)
+	return v as Color if v is Color else Palette.INK
 
 
 ## Segments in all rings.
@@ -64,6 +79,15 @@ func validate() -> PackedStringArray:
 		errors.append("BTalentWheelConfigData: minor_max and chain_max must be 0 or more")
 	if chain_talent == "":
 		errors.append("BTalentWheelConfigData: chain_talent is empty")
+	var palette_map: Dictionary = (Palette as GDScript).get_script_constant_map()
+	for t in tags:
+		if not tag_colors.has(t):
+			errors.append("BTalentWheelConfigData: tag %s has no entry in tag_colors" % t)
+	for t in tag_colors:
+		if not tags.has(String(t)):
+			errors.append("BTalentWheelConfigData: tag_colors names %s, which is not in tags" % t)
+		elif not palette_map.get(String(tag_colors[t])) is Color:
+			errors.append("BTalentWheelConfigData: tag_colors[%s] = %s is not a Palette colour" % [t, tag_colors[t]])
 	for t in pool:
 		var e: Variant = pool[t]
 		if not e is Dictionary or not BTalentData.TIERS.has(String((e as Dictionary).get("tier", ""))) \

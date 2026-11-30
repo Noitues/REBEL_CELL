@@ -18165,3 +18165,10 @@ raids stronger (siteRaidHp50/75/100 130/200/320, wave pct 90/100, Heat 100 round
 still far off (campaign 26/27 won vs 10-20%; lone operative 87/57/50/17 vs <=30; Heat 100 clean 53-93% vs <5%) and the
 blockers are structural (dock slot rule, HQ cap, 1 integrity per unit); more drops follow, the port does not tune to
 these numbers. Port: SY13 sync (brief docs/handoff/playtest/briefs/SY13.md). V58c (PK1 mirror + GLITCH removal) follows as SY14.
+
+## PTT8: the approved talent wheel look (PTT7) is in the game (art-pass, designer 2026-11-30 "Ship it")
+D stickers straight on the notebook page (no card), dashed ink slot guides, bold one-colour icons, acid seam with an ink edge. Schema
+change (minimal): `BTalentWheelConfigData.tag_colors: Dictionary` (tag -> Palette constant name; every tag has one, validated against
+`tags` and Palette), `color_of(tag)` (INK for no tag / unknown). New Palette inks `TALENT_TEAL` #00B3A4 and `TALENT_GREEN` #19C43A. The
+tag map (DAMAGE SHRED pink; SNIPE BOMBARD purple; SLOW SUPPORT teal; MEND ECON green; BLOCK KIT black) is a port-owned field: the
+importer (`b_import_lib.gd` WHEEL_PORT_FIELDS) writes it, so a re-import from the prototype export keeps it. Check in tools/schema_smoke_checks.gd.

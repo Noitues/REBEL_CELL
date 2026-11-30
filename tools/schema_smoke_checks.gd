@@ -239,6 +239,11 @@ func _ptt2a_talent_wheel() -> int:
 	bad = cfg.duplicate(true)
 	bad.ring_counts = PackedInt32Array([4, 3, 3])
 	if not ",".join(bad.validate()).contains("4 segments"): fails += 1
+	# PTT8: every tag has a colour, a missing one and an unknown token are refused, an untagged talent is black
+	if cfg.color_of("DAMAGE") != Palette.CELL_PINK or cfg.color_of("SLOW") != Palette.TALENT_TEAL or cfg.color_of("") != Palette.INK: fails += 1
+	bad = cfg.duplicate(true)
+	bad.tag_colors = {"DAMAGE": "NOPE"}
+	if not ",".join(bad.validate()).contains("NOPE") or not ",".join(bad.validate()).contains("has no entry"): fails += 1
 	var t := BTalentData.new()
 	t.id = &"b_talent_x"
 	t.proto_id = "X"
