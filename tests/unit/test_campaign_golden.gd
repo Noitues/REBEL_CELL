@@ -112,6 +112,8 @@ static func replay(file: String, save_at: Array = [], stop_at: int = -1, on_move
 			cps[at] = []
 		(cps[at] as Array).append(ck)
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(g["seed"]))
+	if TakeoverFightConfig.proto_replay:  # SY12: the legacy goldens' campaign levers (v56 site raid numbers, gap1129 0)
+		gs.apply_levers(TakeoverContent.LEGACY_V56)
 	if g.has("levers"):  # SY8: a golden header may carry lever overrides (activeMax, botCellFirst)
 		var unknown: PackedStringArray = gs.apply_levers(g["levers"] as Dictionary)
 		if not unknown.is_empty():

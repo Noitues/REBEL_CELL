@@ -17,5 +17,6 @@ ops = {
 }
 tier = "MINOR"
 tag = "SUPPORT"
+new_1129 = false
 id = &"b_talent_w_relay"
 proto_id = "W_RELAY"

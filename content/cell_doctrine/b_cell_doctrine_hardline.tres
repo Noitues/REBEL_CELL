@@ -11,5 +11,6 @@ effect = "raid_lever"
 amount = 1
 lever = "devBarHp"
 combo_of = PackedStringArray()
+new_1129 = false
 id = &"b_cell_doctrine_hardline"
 proto_id = "HARDLINE"

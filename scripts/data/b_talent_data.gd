@@ -20,6 +20,8 @@ const TIERS: Array[String] = [TIER_SIGNATURE, TIER_MAJOR, TIER_MINOR]
 @export var tier: String = ""
 ## PTT2a: the enhancer tag (a MINOR boosts the talents it touches that share it), "" = not set here.
 @export var tag: String = ""
+## SY12 (prototype V57): a gap1129 talent, offered only while the campaign lever gap1129 is 1.
+@export var new_1129: bool = false
 
 
 func kind_name() -> String:

@@ -51,7 +51,7 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
 	assert_eq(int(summary["fight_plan"]["count"]), 337, "v45: one fight plan per wheel x strength row (SY5)")
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 606, "606 non-raid levers (v56: +1, botLevelStar; v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 612, "612 non-raid levers (v57: +6, gap1129, aimRepair, botBenchOne, botLoseFirst, t3aHp, t3bHp; v56: +1, botLevelStar; v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
 	assert_eq(int(summary["raid_config"]["count"]), 290, "290 raid levers (v54: wheelRule; v50: supOverride; v44: armoryRule, resupplyOffers, resupplyReroll, resupplyAuction; v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
@@ -91,8 +91,8 @@ func test_every_id_is_namespaced_and_collides_with_no_old_content() -> void:
 	var expected: int = Lib.CONFIGS.size()
 	for k in _lib.kinds.keys():
 		expected += _lib.kinds[k].size()
-	# port-authored Campaign B content outside the importer's kinds: content/talent_wheel (13) and content/cell_doctrine (6) are generated (SY8, SY9) but not kinds
-	expected += 19
+	# port-authored Campaign B content outside the importer's kinds: content/talent_wheel (16) and content/cell_doctrine (7) are generated (SY8, SY9, SY12) but not kinds
+	expected += 23
 	assert_eq(b_ids, expected, "every Campaign B resource is registered once")
 	registry.free()
 
@@ -117,7 +117,7 @@ func test_cell_config_and_doctrine_are_generated_and_equal_the_shipped_files() -
 	assert_eq(_lib.cell_props["pick_n"], shipped.pick_n)
 	assert_eq(_lib.cell_props["milestones"], shipped.milestones)
 	assert_eq(_lib.cell_props["bench_talents"], shipped.bench_talents)
-	assert_eq(_lib.cell_rows.size(), 6, "six doctrine rows")
+	assert_eq(_lib.cell_rows.size(), 7, "seven doctrine rows (V57: ENTRENCH)")
 	var dir: String = Lib.cell_doctrine_dir(Lib.DEFAULT_CONTENT)
 	for r in _lib.cell_rows:
 		var path: String = dir.path_join("%s.tres" % r["id"])
@@ -134,7 +134,7 @@ func test_talent_wheel_config_and_talents_are_generated_and_equal_the_shipped_fi
 	assert_eq(FileAccess.get_file_as_string(Lib.DEFAULT_CONFIG.path_join(Lib.WHEEL_CONFIG_FILE)).replace("
 ", "
 "), _lib.wheel_config_tres(), "b_talent_wheel_config.tres is what the importer writes")
-	assert_eq(_lib.wheel_rows.size(), 13, "13 wheel talents")
+	assert_eq(_lib.wheel_rows.size(), 16, "16 wheel talents (V57: TILL, PATCH KIT, RIG)")
 	var dir: String = Lib.wheel_talent_dir(Lib.DEFAULT_CONTENT)
 	for r in _lib.wheel_rows:
 		var path: String = dir.path_join("%s.tres" % r["id"])
@@ -155,7 +155,7 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("896 levers = 896 imported"), "all 896 levers are imported (v56: +1 botLevelStar; v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
+	assert_true(report.contains("902 levers = 902 imported"), "all 902 levers are imported (v57: +6; v56: +1 botLevelStar; v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
 	assert_eq(_lib.configs["raid"]["fields"].size(), 290, "290 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")

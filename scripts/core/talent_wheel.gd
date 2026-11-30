@@ -353,7 +353,7 @@ static func target(o: Dictionary) -> Variant:
 
 ## The wheel talents of tier `tier` open to `o`, in id order: class-fitting, not held (a stacking talent may repeat), not waiting in
 ## another offer, the extra-trait talent only below the trait cap.
-static func _pool(o: Dictionary, k: RaidContent, tier: String, waiting: Dictionary) -> Array:
+static func _pool(o: Dictionary, k: RaidContent, tier: String, waiting: Dictionary, gap: bool = false) -> Array:
 	var R: BRaidRulesData = k.raid_rules()
 	var tal: Array = o.get("tal", [])
 	var out: Array = []
@@ -362,6 +362,8 @@ static func _pool(o: Dictionary, k: RaidContent, tier: String, waiting: Dictiona
 	for id in ids:
 		var key: String = String(id)
 		var t: BTalentData = k.talents[id]
+		if t.new_1129 and not gap:  # SY12 (page wNewOff): the 1129 talents are offered only under the campaign lever gap1129
+			continue
 		if tier_of(key, k) != tier or (t.class_id != "" and t.class_id != String(o["cls"])):
 			continue
 		if tier != BTalentData.TIER_MINOR and ((tal.has(key) and not R.talent_stack.has(key)) or waiting.has(key)):
@@ -381,19 +383,20 @@ static func roll(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
 	if tg == null:
 		return out
 	var C := cfg()
+	var gap: bool = s.gap1129 != 0
 	var waiting: Dictionary = {}
 	for off in o.get("offers", []):
 		for e in off:
 			waiting[String(e["k"])] = true
 	if int(tg) == CORE:
-		var p: Array = _pool(o, k, BTalentData.TIER_SIGNATURE, waiting)
+		var p: Array = _pool(o, k, BTalentData.TIER_SIGNATURE, waiting, gap)
 		while out.size() < C.offer_n and not p.is_empty():
 			var idx: int = int(floor(RaidRolls.rnd(s) * p.size()))
 			out.append({"k": p[idx], "core": true})
 			p.remove_at(idx)
 		return out
-	var majors: Array = _pool(o, k, BTalentData.TIER_MAJOR, waiting)
-	var minors: Array = _pool(o, k, BTalentData.TIER_MINOR, waiting)
+	var majors: Array = _pool(o, k, BTalentData.TIER_MAJOR, waiting, gap)
+	var minors: Array = _pool(o, k, BTalentData.TIER_MINOR, waiting, gap)
 	var nm: int = C.ring_counts[int(tg)] - 1
 	while out.size() < C.offer_n and not majors.is_empty() and minors.size() >= nm:
 		var idx: int = int(floor(RaidRolls.rnd(s) * majors.size()))

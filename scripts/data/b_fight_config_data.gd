@@ -303,6 +303,8 @@ const PROTO_IDS: Dictionary = {
 	"draw_reshuffle": "drawReshuffle",
 	"pointed_acts": "pointedActs",
 	"all_act": "allAct",
+	"t3a_hp": "t3aHp",
+	"t3b_hp": "t3bHp",
 }
 
 @export_group("(no group)")
@@ -1142,6 +1144,12 @@ const PROTO_IDS: Dictionary = {
 @export_group("v51 PRP2 (port)")
 ## v51 PRP2 (port): 1 = at END TURN every wedge of yours acts once and a pointed wedge acts pointedActs times (separate full activations); 0 = v50: only a pointed wedge fires, once
 @export var all_act: int = 0
+
+@export_group("v57 (gap1129)")
+## v57 (gap1129): corp integrity added to every segment of a tier 3a fight (row 5)
+@export var t3a_hp: int = 0
+## v57 (gap1129): corp integrity added to every segment of a tier 3b fight (row 6)
+@export var t3b_hp: int = 0
 
 
 func kind_name() -> String:

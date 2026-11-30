@@ -11,5 +11,6 @@ effect = "bench_xp_pct"
 amount = 50
 lever = ""
 combo_of = PackedStringArray()
+new_1129 = false
 id = &"b_cell_doctrine_discipline"
 proto_id = "CELL_DISCIPLINE"

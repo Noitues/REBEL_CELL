@@ -496,9 +496,9 @@
     "siteRaid": 1,
     "siteRaidCore": 8,
     "siteRaidHp100": 180,
-    "siteRaidHp25": 140,
-    "siteRaidHp50": 90,
-    "siteRaidHp75": 80,
+    "siteRaidHp25": 170,
+    "siteRaidHp50": 110,
+    "siteRaidHp75": 120,
     "siteRaidHqLanes": 2,
     "siteRaidIncomePct": 100,
     "siteRaidPad": 2,
@@ -509,7 +509,7 @@
     "siteRaidWavePct100": 100,
     "siteRaidWavePct25": 100,
     "siteRaidWavePct50": 74,
-    "siteRaidWavePct75": 60
+    "siteRaidWavePct75": 80
    },
    "raid_levers": {
     "stnSupSpread": 3

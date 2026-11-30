@@ -15,7 +15,10 @@ var hand: int = 0
 var play_reshuffle: bool = true
 ## Test-only switch: replays of the prototype's recorded campaigns (tests that read the golden move lists) set it, so
 ## every fight they start keeps the prototype's draw rule (play_reshuffle false). The game never sets it.
-static var proto_replay: bool = false
+static var proto_replay: bool = false:
+	set(v):
+		proto_replay = v
+		TakeoverContent.pin_legacy_levers(v)  # SY12: the golden_port goldens were recorded at gap1129 0 (v56 numbers)
 ## PRP2 (CB22): every wedge of yours fires once each END TURN (the golden replays keep the old rule: only pointed wedges fire).
 var all_act: bool = false
 ## PRP2: activations of a wedge under a pointer (BPointerConfigData.pointed_acts; 1 in the golden replays).

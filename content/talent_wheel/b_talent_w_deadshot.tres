@@ -22,5 +22,6 @@ ops = {
 }
 tier = "SIGNATURE"
 tag = "SNIPE"
+new_1129 = false
 id = &"b_talent_w_deadshot"
 proto_id = "W_DEADSHOT"

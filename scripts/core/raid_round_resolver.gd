@@ -244,11 +244,22 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		walls[c]["hp0"] = walls[c]["hp"]
 		walls[c]["broke"] = 0
 	for o in F:
-		for op in _aura_ops(o, RaidActs.TO_WALLS, "wall_mend"):
+		# SY12 (page: hv = MENDER's menderHeal + tc(W_PATCH), walls within menderR): PATCH KIT is a talent act op, one per boost
+		var patch_ops: Array = []
+		for t in TalentWheel.fx_ids(o, k):
+			patch_ops.append_array(RaidActs._ops(k.talents.get(String(t))))
+		var patch: int = A._sum_ops(patch_ops, "wall_mend", o, null)
+		var mend_auras: Array = _aura_ops(o, RaidActs.TO_WALLS, "wall_mend")
+		for op in mend_auras:
 			for c in wall_order:
 				var w4: Dictionary = walls[c]
 				if _reach_from(o, int(w4["cell"]), _n(op.get("radius", 0))):
-					w4["mend"] = maxi(int(w4.get("mend", 0)), _n(op.get("n", 0)))
+					w4["mend"] = maxi(int(w4.get("mend", 0)), _n(op.get("n", 0)) + patch)
+		if patch > 0 and mend_auras.is_empty():
+			for c in wall_order:
+				var w6: Dictionary = walls[c]
+				if _reach_from(o, int(w6["cell"]), lv.mender_r):
+					w6["mend"] = maxi(int(w6.get("mend", 0)), patch)
 	for d in DV:
 		if int(d["hp"]) <= 0:
 			continue

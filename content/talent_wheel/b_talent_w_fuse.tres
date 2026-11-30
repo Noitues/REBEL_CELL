@@ -21,5 +21,6 @@ ops = {
 }
 tier = "MINOR"
 tag = "BOMBARD"
+new_1129 = false
 id = &"b_talent_w_fuse"
 proto_id = "W_FUSE"

@@ -17,5 +17,6 @@ ops = {
 }
 tier = "MINOR"
 tag = "DAMAGE"
+new_1129 = false
 id = &"b_talent_w_edge"
 proto_id = "W_EDGE"

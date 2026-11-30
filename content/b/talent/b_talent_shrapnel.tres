@@ -34,5 +34,6 @@ ops = {
 }
 tier = ""
 tag = ""
+new_1129 = false
 id = &"b_talent_shrapnel"
 proto_id = "SHRAPNEL"

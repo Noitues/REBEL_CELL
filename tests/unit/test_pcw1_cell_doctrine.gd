@@ -60,7 +60,7 @@ func _place(g: BCampaignSession, w: int, id: String) -> void:
 func test_the_shipped_content_and_config_validate() -> void:
 	assert_true(BCellConfigData.shipped().validate().is_empty(), str(BCellConfigData.shipped().validate()))
 	assert_true(BCellDoctrine.check_all().is_empty(), str(BCellDoctrine.check_all()))
-	assert_eq(BCellDoctrine.ids().size(), 6, "five pick stickers and the LEAK combo")
+	assert_eq(BCellDoctrine.ids().size(), 7, "six pick stickers (ENTRENCH is SY12) and the LEAK combo")
 	var leak: BCellDoctrineData = BCellDoctrine.doc_of("b_cell_doctrine_leak")
 	assert_true(leak.is_combo())
 
@@ -87,6 +87,7 @@ func test_repair_mends_the_picked_wedge_and_preview_equals_result() -> void:
 	assert_not_null(g)
 	if g == null:
 		return
+	g.apply_levers({"gap1129": 0})  # SY12: the aimed repair is the v56 rule (gap1129 1 offers none)
 	g.c.hq_hp -= 3
 	g.cell_step()
 	var pick: int = g.c.root_dmg[2]
@@ -294,6 +295,7 @@ func test_hq_root_view_aims_repair_and_places_a_pick() -> void:
 	if g == null:
 		fail_test("no map")
 		return
+	g.apply_levers({"gap1129": 0})  # SY12: the aimed repair is the v56 rule
 	g.c.hq_hp -= 3
 	g.c.doc_runs = 5
 	g.cell_step()

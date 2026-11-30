@@ -23,5 +23,6 @@ ops = {
 }
 tier = ""
 tag = ""
+new_1129 = false
 id = &"b_talent_static"
 proto_id = "STATIC"

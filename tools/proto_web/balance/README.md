@@ -67,3 +67,5 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## Response curves (v48)
 `node tools/proto_web/balance/reach.js` runs the route table's reading cell (target B2 alone, route [B2, HQ], one OK operative at HQ) for one lever setting: env `LEV='{"routeLeakCarry":0}'` (campaign levers) or `AMLEV` (raid levers), `SEEDS=6` = 30 raids per Heat, `HEATS`, `TWO=1` for [B2, C1, HQ], `CFG=alone|+1|+2`, `HQOP=0|1`. A curve is a loop of calls; BASELINE.md has the routeLeakCarry and hqRaidCapPct curves.
+
+`node tools/proto_web/balance/doc_runs.js --seeds 1-4 --cfg name=<json levers> [--cfg ...] [--jobs 4] [--out file.json]` (V57) plays several campaign configs (forced-first doctrine, bot policy variants) over seeds with at most 4 workers and prints one line per config: wins, mean HQ left, operatives lost, SCORCHED EARTH banked, benched runs, sticker coverage, aimed repairs, raids held %; raw rows go to `--out`.

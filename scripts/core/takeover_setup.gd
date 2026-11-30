@@ -14,6 +14,14 @@ const START_MOD_FIELDS: Array[String] = ["chain_energy", "esc_from", "hand", "en
 const OPEN_BROKE: int = 1000
 
 
+## SY12 (page startStreetFight, gap1129): corp integrity on every segment of a tier 3a (row 5) or 3b (row 6) fight. The legacy goldens
+## (proto_replay) were recorded at gap1129 0.
+static func _gap_hp(q: TakeoverFightRequest, F: BFightConfigData, C: TakeoverContent) -> int:
+	if q.node_type != "fight" or C.lv("gap1129") == 0 or TakeoverFightConfig.proto_replay:
+		return 0
+	return F.t3a_hp if q.row == 5 else (F.t3b_hp if q.row == 6 else 0)
+
+
 ## The fight config of a request (page `fightCfg(R, node)` and the street numbers after it).
 static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> TakeoverFightConfig:
 	var F: BFightConfigData = C.fight_config
@@ -35,7 +43,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.energy = F.energy
 	c.hand = F.hand + (1 if class_old and has_cls.call("FIXER") else 0)
 	c.counter = maxi(0, t.counter + F.counter_delta - F.counter_cut)
-	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0))
+	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0) + _gap_hp(q, F, C))
 	c.flip_hp = F.flip_hp + (tf.flip if tf != null else 0)
 	# v42 opening rule data (sequence_check start_bonus, page OPEN_START): extra start-segment integrity per wheel:row
 	c.start_hp = F.start_hp + int(C.rules.open_start.get("%s:%s" % [q.arch, "boss" if boss else ("elite" if elite else str(q.row))], 0))

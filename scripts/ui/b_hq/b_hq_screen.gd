@@ -1358,7 +1358,7 @@ func _next_mark(stage: Control) -> void:
 func _repair_card(row: VBoxContainer) -> void:
 	var K: TakeoverContent = gs.K
 	# PCW1: REPAIR mends the wedge picked on /root (the lowest cracked one until another is clicked)
-	var aim: String = str(repair_aim) if repair_aim >= 0 and gs.c.root_dmg.has(repair_aim) else ""
+	var aim: String = str(repair_aim) if repair_aim >= 0 and gs.c.root_dmg.has(repair_aim) and gs.cell.aim_on() else ""  # SY12: no aimed repair at gap1129 1 / aimRepair 0
 	var why: Dictionary = gs.ws_why("repair", aim)
 	var pv := _frame(row, "REPAIR", tr("REPAIR"), PRIMARY, "", PRIMARY, "a")
 	# PNC1 (2.9): REPAIR is a small panel: the word and its icon (the wrench), nothing else but the price

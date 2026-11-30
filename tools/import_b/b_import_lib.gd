@@ -159,7 +159,7 @@ const WHEEL_FIELDS: Array = [["wheel_on", "bool"], ["offer_n", "int"], ["sheet_m
 	["minor_max", "int"], ["chain_max", "int"], ["chain_talent", "str"], ["tags", "strs"], ["pool", "dict"]]
 const WHEEL_CONFIG_FILE := "b_talent_wheel_config.tres"
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
-const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"],
+const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
 	["id", "id"], ["proto_id", "str"]]
 const WHEEL_TALENT_DIR := "talent_wheel"
 
@@ -169,7 +169,7 @@ const CELL_FIELDS: Array = [["doctrine_on", "bool"], ["slots_max", "int"], ["pic
 const CELL_CONFIG_FILE := "b_cell_config.tres"
 ## One doctrine row's fields, in the .tres property order (id and proto_id last, like every per-row kind).
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
-	["lever", "str"], ["combo_of", "strs"], ["id", "id"], ["proto_id", "str"]]
+	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["id", "id"], ["proto_id", "str"]]
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -382,6 +382,7 @@ func _build_cell() -> void:
 	var seen: Dictionary = {}
 	for r in rows:
 		var row: Dictionary = r
+		row[NEW_FLAG] = (new_tagged.get("cell_doctrine.rows", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in DOCTRINE_FIELDS:
 			if not row.has(f[0]):
@@ -435,6 +436,7 @@ func _build_wheel() -> void:
 	var seen: Dictionary = {}
 	for r in rows:
 		var row: Dictionary = r
+		row[NEW_FLAG] = (new_tagged.get("talent_wheel.talents", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in WHEEL_TALENT_FIELDS:
 			if not row.has(f[0]):

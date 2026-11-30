@@ -17,5 +17,6 @@ ops = {
 }
 tier = ""
 tag = ""
+new_1129 = false
 id = &"b_talent_dmg"
 proto_id = "DMG"
