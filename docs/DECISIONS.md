@@ -17953,3 +17953,11 @@ Brief docs/handoff/playtest/briefs/PTT2.md "PTT2b", items 1-3, on the PTT2a rule
   D:/rc_tmp/port_b/ptt2/ptt2_sheet.png (tools/b_capture/ptt2b_capture.tscn).
 - Defaults for the designer to confirm: (1) the pick moved from button rows to the wheel panel in all three places; (2) a signature needs no
   placement (it lies on the core when chosen); (3) the empty-segment highlight shows only where a sticker may go.
+
+## 2026-11-29 Designer: balance pass + gap inventory (VS1) routed to the prototype session
+Designer (words kept): "Can you engage the vertical slice (or whatever makes sense) to balance pass combat, raids, campaigns and
+design options for all missing or placeholder items, gaps in cards, enemies, abilities, weapons, etc?"
+-> Routed to the prototype (rules) session local_67f81938 (owns tools/proto_web + balance). Brief: docs/handoff/playtest/briefs/VS1.md.
+Order: rules parity (port is the truth: PRP2, PRS2, PCW1, PTT2) -> balance tables -> gap inventory -> option sheets. Number tuning of
+existing content allowed and logged; new content / enemies / mechanics only as options for the designer to pick (no invented
+additions). Tuned numbers reach the port via export + tools/import_b; port-authored content (talent wheel, doctrine) as a value list.
