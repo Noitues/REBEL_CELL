@@ -105,6 +105,8 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.cr = load(RULES_PATH) as BCampaignRulesData
 	g.cc = load(CC_PATH) as BCampaignConfigData
 	g.sc = BStartConfigData.shipped()
+	if TakeoverFightConfig.proto_replay:  # SY12F: a legacy-golden session (a loaded save too) starts on the v56 campaign levers
+		g.apply_levers(TakeoverContent.LEGACY_V56)
 	var C := BCampaignState.new()
 	g.c = C
 	g.raid = BCampaignRaid.make(g)
