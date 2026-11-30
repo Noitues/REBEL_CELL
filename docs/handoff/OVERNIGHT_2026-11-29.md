@@ -35,3 +35,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 2026-11-30 V55 landed (game-v2 d34dc5aa9): branching street, city grids (bot HQ dmg 13->33, flagged), tal move, proc names. SY10 started.
 - 2026-11-30 SY10 merged (58ec3f137): street 288/288 bit-exact, RGD1 grids match, fights 62/62, raids 40/40; campaigns 0/7 only because the page plays city grids and the replay has no city. OVERNIGHT default: prototype also exports a gridSource 0 campaign golden set for end-to-end parity (grids covered by test_rgd1_city_grids).
 - 2026-11-30 V56 landed (game-v2 d073f69c0): VS1_BALANCE.md, campaigns_layout goldens, bossHpBase 3->10, new botLevelStar. SY11 started.
+- 2026-11-30 SY11 merged (de12755c2): bossHpBase 10, botLevelStar ported, campaigns_layout 7/7, fights 62/62, raids 40/40; 27 replay-dependent scripts 162 tests green. Waiting on V57 (gap content new_1129).
