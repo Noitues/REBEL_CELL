@@ -17970,3 +17970,10 @@ into tools/proto_web so Monte Carlo balance runs without Godot. One data source:
 exported data files (tools/proto_web/export/data); Godot reads them as resources through tools/import_b. Port-authored content
 today (content/talent_wheel, b_talent_wheel_config, doctrine wheel values) moves to the export: the prototype owns the values, the
 port extends the importer to generate them (never hand-edited after that).
+
+## 2026-11-29 RGD1: city raid grids exported to tools/proto_web/export/city_grids (VS1 route B)
+Tool `tools/raid/rgd1_grid_dump.gd` (+ .tscn) dumps `BCampaignRaid.stop_grid(i)` for every stop of the raids rb1_free_cells builds
+(seeds 1-12, street rows 0..4 x target columns 1..3, begin_raid at the first Heat mark) as JSON, one file per seed plus index.json,
+so the prototype (gridFromLayout / GR / LAYOUTS) can run raids on the port's real city grids without Godot. 433 grids, 12 seed
+files + index, about 2.5 MB. Measure/export only: no rule, config or content changed. Two full runs gave byte-identical files.
+Field mapping and rerun in the folder's README.md. Config the grids came from: raid_entry_gap 4, raid_stop_spacing_lots 9, grid 9x5.
