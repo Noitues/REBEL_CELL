@@ -45,3 +45,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 2026-11-30 SY11 merged (de12755c2): bossHpBase 10, botLevelStar ported, campaigns_layout 7/7, fights 62/62, raids 40/40; 27 replay-dependent scripts 162 tests green. Waiting on V57 (gap content new_1129).
 - 2026-11-30 V57 landed (game-v2 6e624b57d): VS1 deliverables out (VS1_BALANCE.md, VS1_NEW_TONIGHT.md, sheets https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j); new_1129 = ENTRENCH doctrine + TILL/PATCH/RIG minors; ENTRENCH motif routed to art-pass; SY12 started.
 - 2026-11-30 art/entrench merged (880ec3bbd): ENTRENCH doctrine pictogram (sheet D:/rc_tmp/critic/ent1/ent1_sheet.png).
+- 2026-11-30 SY12 merged (704593d3c): V57 in the port; pre green (55 tests); replay set 2 reds (save/load loses the legacy lever pin: site raid HP 170 vs 140); SY12F fixing.
