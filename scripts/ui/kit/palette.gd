@@ -53,6 +53,10 @@ const NIGHT_BLOCK := Color("#101832")
 const NIGHT_BLOCK_LIT := Color("#1C2A55")
 const NIGHT_STREET := Color("#0A0E22")
 const NEON_VIOLET := Color("#B04DFF")
+## PTT8: the talent wheel stickers' two extra tag inks (teal for SLOW / SUPPORT, dark neon green for MEND / ECON); pink is CELL_PINK,
+## purple NEON_VIOLET, black INK.
+const TALENT_TEAL := Color("#00B3A4")
+const TALENT_GREEN := Color("#19C43A")
 ## The cool street-light pool the raid city's grade lays on the stops still to come (critic r3 raid: diegetic world
 ## light, not interface chrome and not the net's cyan; the warm pool is CRT_AMBER).
 const NIGHT_LIGHT_COOL := Color("#6EC8FF")

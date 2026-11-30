@@ -10,8 +10,9 @@ extends Control
 ## the placement is complete and `placement_text()` is the move's last part. Right-click on a sticker opens its ARCHIVE entry
 ## (ArchiveLookup tags on the hit areas). No tooltips.
 ##
-## Art (PTT3): the talent pictograms, the round core sticker, the rotated tag and the pen loop come from the kit (TalentPictograms,
-## HqStickerKit).
+## Art (PTT8, the approved PTT7 look): D stickers laid straight on the notebook page, no card behind the wheel (TalentStickerKit): the
+## page's ruled lines show between them; an empty slot is a dashed ink cut guide; the icons are the bold silhouettes of
+## TalentPictograms, 36 / 40 / 44 px by ring and 40 in the core, at the polar centroid; the seam is an acid highlighter.
 
 ## The placement (PLACE) changed: a sticker laid, lifted or swapped.
 signal placement_changed
@@ -23,16 +24,19 @@ const TRAY_H := 92.0
 const TRAY_K := 0.5
 const TRAY_GAP := 22.0
 const DRAG_PX := 6.0
-const SEAM_PX := 13.0
-const SEAM_A := 0.8
-const WOBBLE_PX := 0.5
-const WAVES := 3.0
-const PEN_PX := 2.5
-const PEN_A := 0.95
+const SEAM_PX := 7.0
+const SEAM_A := 0.9
+## The core's bullseye ring: radius share and width (px).
+const BULL_AT := 0.62
+const BULL_PX := 4.0
+## Icon squares in px of the 1280x720 frame (divided by the canvas scale when drawn), inner to outer ring, and the core's.
+const ICON_PX: Array[float] = [36.0, 40.0, 44.0]
+const CORE_ICON_PX := 40.0
+## The least room (frame px) between an icon square and the sticker face's edge.
+const ICON_CLEAR := 2.0
 const BENCH_FS := 11
 const BENCH_FS_MIN := 7
 const TARGET_A := 0.28
-const HELD_A := 0.45
 const CORE_STEPS := 96
 
 var content: RaidContent = null
@@ -62,6 +66,7 @@ var _mouse: Vector2 = Vector2.ZERO
 func _init() -> void:
 	name = "TalentWheel"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # the stickers' halftone and grain tile
 	clip_contents = false
 
 
@@ -234,7 +239,8 @@ func _tray_shape(j: int) -> PackedVector2Array:
 	var ring: int = int(entry["ring"])
 	var r0: float = TalentWheelGeom.RING_R0[ring] * _k * TRAY_K
 	var r1: float = TalentWheelGeom.RING_R1[ring] * _k * TRAY_K
-	return HqStickerKit.wedge_outer(_tray_c(j), r0, r1, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG)
+	return TalentStickerKit.die_shape(HqStickerKit.wedge_outer(_tray_c(j), r0, r1, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG),
+		_short(ring, _k * TRAY_K))
 
 
 # ------------------------------------------------------------------ interaction
@@ -368,32 +374,46 @@ func _draw() -> void:
 		for c in (w["seg"] as Array).size():  # nothing in hand: the ring the sheet fills is marked
 			if _target_ok(c) and not placed.has(c):
 				lit.append(c)
-	_core(w, lit)
-	for c in (w["seg"] as Array).size():
+	var n: int = (w["seg"] as Array).size()
+	var core_id: String = TalentWheel.at(w, TalentWheel.CORE)
+	var dw: float = _px(TalentStickerKit.DASH_PX)
+	var don: float = _px(TalentStickerKit.DASH_ON)
+	var doff: float = _px(TalentStickerKit.DASH_OFF)
+	var laid: Array[int] = []
+	for c in n:  # the dashed guides of the empty slots (and of the one in hand), the lit targets over them
 		var id: String = TalentWheel.at(w, c)
-		var ri: Vector2i = TalentWheelGeom.ring_idx(c)
 		if id == "" or c == held:
 			if lit.has(c):
-				draw_colored_polygon(TalentWheelGeom.shape(_c, _k, c), Color(Palette.CELL_ACID, TARGET_A))
-			HqStickerKit.pen_loop(self, TalentWheelGeom.shape(_c, _k, c), c)
-		if id != "":
-			_wedge(_c, _k, ri.x, TalentWheelGeom.mid_deg(ri.x, ri.y), id, c == held)
-	for c in (w["seg"] as Array).size():  # the BENCH tags lie on the stickers
+				draw_colored_polygon(_slot_shape(c), Color(Palette.CELL_ACID, TARGET_A))
+			TalentStickerKit.dashed(self, _slot_shape(c), dw, don, doff)
+		else:
+			laid.append(c)
+	if core_id == "":
+		TalentStickerKit.dashed(self, _core_shape(), dw, don, doff)
+	else:
+		TalentStickerKit.shadow(self, _core_shape())
+	for c in laid:
+		TalentStickerKit.shadow(self, _sticker_shape(c))
+	for c in laid:
+		_sticker(c, TalentWheel.at(w, c))
+	if core_id != "":
+		_core(core_id)
+	for c in laid:  # the BENCH tags lie beside the icons
 		var id: String = TalentWheel.at(w, c)
-		if id != "" and c != held and bench_of.is_valid() and bool(bench_of.call(id)):
+		if bench_of.is_valid() and bool(bench_of.call(id)):
 			var ri: Vector2i = TalentWheelGeom.ring_idx(c)
 			_bench_on(ri.x, ri.y)
+	var i: int = 0
 	for s in seams():
 		var pts: PackedVector2Array = TalentWheelGeom.seam(_c, _k, int(s["a"]), int(s["b"]))
-		if pts.size() >= 2:
-			draw_polyline(pts, Color(Palette.CELL_ACID, SEAM_A), _k * SEAM_PX, true)
-			draw_polyline(pts, Palette.CELL_PINK, _k * SEAM_PX * 0.3, true)
+		TalentStickerKit.highlighter(self, pts, SEAM_PX, Color(Palette.CELL_ACID, SEAM_A), 31 + i)
+		i += 1
 	if _tray_h() > 0.0:
 		var st: Array = TalentWheel.stickers(entry)
 		for j in st.size():
 			if placed[j] == TalentWheelGeom.NONE and held != TalentWheelHit.TRAY + j:
 				var ring: int = int(entry["ring"])
-				_wedge(_tray_c(j), _k * TRAY_K, ring, 0.0, String(st[j]), false)
+				_loose(_tray_shape(j), _tray_c(j), ring, _k * TRAY_K, String(st[j]), TRAY_K)
 	if held != TalentWheelGeom.NONE:
 		_ghost()
 
@@ -411,12 +431,97 @@ func _ghost() -> void:
 	if id == "":
 		return
 	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k * 0.8
-	_wedge(_mouse + Vector2(0.0, rmid), _k * 0.8, ring, 0.0, id, false)
+	var o: Vector2 = _mouse + Vector2(0.0, rmid)
+	var kg: float = _k * 0.8
+	var poly: PackedVector2Array = TalentStickerKit.die_shape(HqStickerKit.wedge_outer(o, TalentWheelGeom.RING_R0[ring] * kg,
+		TalentWheelGeom.RING_R1[ring] * kg, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG), _short(ring, kg))
+	_loose(poly, o, ring, kg, id, 0.8)
 
 
-func _wedge(c: Vector2, k: float, ring: int, deg_mid: float, id: String, off: bool) -> void:
-	HqStickerKit.doctrine_wedge(self, c, TalentWheelGeom.RING_R0[ring] * k, TalentWheelGeom.RING_R1[ring] * k, deg_mid,
-		TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG, "b_cell_doctrine_" + _motif(id), _tint(id), off, Palette.INK)
+## A sticker off the wheel (the tray, the one in hand): shadow, body and icon at `kk` of the wheel's size, `origin` its polar centre.
+func _loose(poly: PackedVector2Array, origin: Vector2, ring: int, k: float, id: String, kk: float) -> void:
+	TalentStickerKit.shadow(self, poly, kk)
+	var tint: Color = _fill(id)
+	TalentStickerKit.body(self, poly, _short(ring, k), tint, _own(id))
+	var m: float = minf(_px(ICON_PX[ring]) * kk, _face_room(ring, k))
+	var at: Vector2 = _area_mid(poly, origin)
+	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
+
+
+## The slot (die-cut) outline of segment `c`: the wheel's shape, corners rounded.
+func _slot_shape(c: int) -> PackedVector2Array:
+	return TalentStickerKit.die_shape(TalentWheelGeom.shape(_c, _k, c), _short(TalentWheelGeom.ring_idx(c).x, _k))
+
+
+## The placed sticker's outline: the slot's shape as a hand laid it (a fraction of a degree and a pixel off).
+func _sticker_shape(c: int) -> PackedVector2Array:
+	var deg: float = (TalentStickerKit.hash01(c, 1, 17) - 0.5) * 2.0 * TalentStickerKit.JIT_DEG
+	var off := Vector2(TalentStickerKit.hash01(c, 2, 17) - 0.5, TalentStickerKit.hash01(c, 3, 17) - 0.5) * 2.0 * TalentStickerKit.JIT_PX
+	return TalentStickerKit.turn(_slot_shape(c), _c, deg, off)
+
+
+func _core_shape() -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in CORE_STEPS:
+		pts.append(_c + Vector2.from_angle(TAU * float(i) / float(CORE_STEPS)) * TalentWheelGeom.CORE_R * _k)
+	return pts
+
+
+## The short side of a sticker of `ring` at scale `k` (px).
+func _short(ring: int, k: float) -> float:
+	var r0: float = TalentWheelGeom.RING_R0[ring] * k
+	var r1: float = TalentWheelGeom.RING_R1[ring] * k
+	return minf(r1 - r0, (r0 + r1) * 0.5 * deg_to_rad(TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG))
+
+
+func _sticker(c: int, id: String) -> void:
+	var ri: Vector2i = TalentWheelGeom.ring_idx(c)
+	var tint: Color = _fill(id)
+	var poly: PackedVector2Array = _sticker_shape(c)
+	TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
+	var m: float = minf(_px(ICON_PX[ri.x]), _face_room(ri.x, _k))
+	var at: Vector2 = _area_mid(poly, _c)
+	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
+
+
+## The largest icon square (local px) that keeps ICON_CLEAR frame px inside the sticker face of `ring` at scale `k` (radially).
+func _face_room(ring: int, k: float) -> float:
+	var depth: float = (TalentWheelGeom.RING_R1[ring] - TalentWheelGeom.RING_R0[ring]) * k
+	return depth - 2.0 * (TalentStickerKit.DIE_PX + TalentStickerKit.KISS_PX + _px(ICON_CLEAR))
+
+
+## Frame px per local px.
+func _scale() -> float:
+	var s: float = get_global_transform().get_scale().x
+	return s if s > 0.0 else 1.0
+
+
+func _px(v: float) -> float:
+	return v / _scale()
+
+
+## The polar area centroid of a ring sticker: the area centroid's direction, at the radius that halves the sticker's area.
+static func _area_mid(poly: PackedVector2Array, c0: Vector2) -> Vector2:
+	var lo: float = INF
+	var hi: float = 0.0
+	for p in poly:
+		lo = minf(lo, p.distance_to(c0))
+		hi = maxf(hi, p.distance_to(c0))
+	var dir: Vector2 = (_area_centroid(poly) - c0).normalized()
+	return c0 + dir * sqrt((lo * lo + hi * hi) * 0.5)
+
+
+static func _area_centroid(poly: PackedVector2Array) -> Vector2:
+	var a: float = 0.0
+	var acc := Vector2.ZERO
+	var n: int = poly.size()
+	for i in n:
+		var p: Vector2 = poly[i]
+		var q: Vector2 = poly[(i + 1) % n]
+		var cr: float = p.cross(q)
+		a += cr
+		acc += (p + q) * cr
+	return acc / (3.0 * a) if absf(a) > 0.0001 else poly[0]
 
 
 ## The talent's pictogram key: its tag's (TalentPictograms), or the neutral one for a talent with no tag.
@@ -424,22 +529,25 @@ func _motif(id: String) -> String:
 	return TalentPictograms.key_of(TalentWheel.tag_of(id, content))
 
 
-## The class's own talents amber, the any-class ones acid (the sketch's rule).
-func _tint(id: String) -> Color:
+## The sticker fill by the talent's tag (the config's tag_colors; black for no tag).
+func _fill(id: String) -> Color:
+	return TalentStickerKit.tag_fill(TalentWheel.tag_of(id, content))
+
+
+## The operative's own class talent (marked by the halftone).
+func _own(id: String) -> bool:
 	var t: BTalentData = content.talents.get(id) as BTalentData
-	return Palette.CRT_AMBER if t != null and t.class_id == String(rec.get("cls", "")) else Palette.CELL_ACID
+	return t != null and t.class_id == String(rec.get("cls", ""))
 
 
-## The core: the round pink sticker, or its pen outline.
-func _core(w: Dictionary, lit: Array[int]) -> void:
-	var id: String = TalentWheel.at(w, TalentWheel.CORE)
-	if id == "":
-		HqStickerKit.pen_loop(self, TalentWheelGeom.shape(_c, _k, TalentWheel.CORE), 7)
-		return
-	HqStickerKit.core_sticker(self, _c, TalentWheelGeom.CORE_R * _k, Palette.CELL_PINK, Palette.INK, _motif(id))
+## The core: the round pink sticker (the empty one is a dashed guide, drawn with the slots).
+func _core(id: String) -> void:
+	var r: float = TalentWheelGeom.CORE_R * _k
+	var m: float = _px(CORE_ICON_PX)
+	TalentStickerKit.core(self, _c, r, _core_shape(), _motif(id), Rect2(_c - Vector2(m, m) * 0.5, Vector2(m, m)), BULL_AT, BULL_PX, _scale())
 
 
-## The BENCH tag lying on segment (ring, idx)'s sticker BESIDE the icon, text along the segment, inside its edge (the font shrinks to fit).
+## The BENCH tag on segment (ring, idx) BESIDE the icon, text along the segment, inside its edge (the font shrinks to fit), as a small paper sticker.
 func _bench_on(ring: int, idx: int) -> void:
 	var font: Font = Palette.display()
 	var words: String = tr("BENCH")
@@ -447,7 +555,7 @@ func _bench_on(ring: int, idx: int) -> void:
 	var slot: Dictionary = {}
 	var sz: Vector2 = Vector2.ZERO
 	while fs >= BENCH_FS_MIN:
-		sz = HqStickerKit.bench_tag_size(font, words, fs)
+		sz = TalentStickerKit.bench_size(font, words, fs) + Vector2(4.0, 4.0)
 		slot = TalentWheelGeom.tag_slot(ring, _k, sz.x, sz.y)
 		if bool(slot["ok"]):
 			break
@@ -456,4 +564,4 @@ func _bench_on(ring: int, idx: int) -> void:
 		return
 	var mid: float = TalentWheelGeom.mid_deg(ring, idx) + float(slot["off_deg"])
 	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k
-	HqStickerKit.bench_tag_rot(self, HqStickerKit.polar(_c, rmid, mid), mid, sz, words, font, maxi(fs, BENCH_FS_MIN))
+	TalentStickerKit.bench_tag(self, HqStickerKit.polar(_c, rmid, mid), mid, sz - Vector2(4.0, 4.0), words, font, maxi(fs, BENCH_FS_MIN))

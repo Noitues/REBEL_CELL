@@ -13,6 +13,18 @@ minor_max = 2
 chain_max = 3
 chain_talent = "W_CHAIN"
 tags = PackedStringArray("DAMAGE", "SNIPE", "BOMBARD", "SHRED", "SLOW", "BLOCK", "MEND", "SUPPORT", "ECON", "KIT")
+tag_colors = {
+"BLOCK": "INK",
+"BOMBARD": "NEON_VIOLET",
+"DAMAGE": "CELL_PINK",
+"ECON": "TALENT_GREEN",
+"KIT": "INK",
+"MEND": "TALENT_GREEN",
+"SHRED": "CELL_PINK",
+"SLOW": "TALENT_TEAL",
+"SNIPE": "NEON_VIOLET",
+"SUPPORT": "TALENT_TEAL"
+}
 pool = {
 "AP": {
 "tag": "SHRED",
