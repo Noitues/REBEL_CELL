@@ -17,3 +17,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 20:58 RGD1 merged ae30fc5a9 (433 grids, deterministic); sent to the prototype. Waiting on V52 schema.
 
 ## Change 2026-11-29 late (designer): build new content without asking; art-pass makes its art; new mechanics / animations built and listed under "New tonight".
+- 21:02 prototype: V51-V55 strict mirrors first; gap content after V55, flagged new_1129 in the export; list at docs/design/v2/VS1_NEW_TONIGHT.md (game-v2).
