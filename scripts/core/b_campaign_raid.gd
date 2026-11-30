@@ -910,12 +910,21 @@ func bot_records() -> Array:
 	for i in n:
 		var stars: Array = []
 		for w in g.sc.bot_weapons:
-			stars.append(g.sc.bot_weapon_star)
+			stars.append(bot_weapon_stars())
 		var r: Dictionary = {"id": -1 - i, "cs": "%s-%d" % [g.sc.bot_prefix, i + 1], "cls": g.sc.bot_class, "lv": g.sc.bot_level, "xp": 0, "traits": [], "tal": [],
 			"offers": [], "vet": false, "starters": Array(g.sc.bot_weapons), "home": null, "keep": [], "sst": stars, "bot": true, "spot": null, "xslot": 0}
 		r["stn"] = {"kind": KIND_SITE, "site": String((sr as Dictionary)["target"])} if sr != null else {"kind": KIND_HQ}
 		out.append(r)
 	return out
+
+
+## V56 botLevelStar: a bot weapon's star = bot_weapon_star, plus (bot_level - 1) when the lever is on, at most 3 (the page's literal,
+## read from the raid lever sellStarCap, also 3: the port has no separate cap field). Lever 0 = v55, the level changes nothing.
+func bot_weapon_stars() -> int:
+	var st: int = g.sc.bot_weapon_star
+	if g.cc.bot_level_star != 0:
+		st += maxi(0, g.sc.bot_level - 1)
+	return mini(rl("sellStarCap"), st)
 
 
 ## Page `dockActive(C)` (v40): this raid docks: stationing on, the campaign lever dockRule set, and the raid is a
@@ -949,6 +958,8 @@ func raid_cfg() -> Dictionary:
 		assets[k] = 0
 	assets.merge(raid_assets(), true)
 	var l: Dictionary = {"ROUNDS": lv("raidRounds2") if C.heat >= lv("heatRaid2") else lv("raidRounds")}
+	if g.wheel_on():  # page raidCfg: `...(C.wheelOn?{wheelRule:1}:{})` (SY11: first seen once the campaign goldens reach a deploy)
+		l["wheelRule"] = 1
 	if C.heat >= lv("heatRaid2"):
 		l.merge({"jamCap": lv("raidJamCap"), "tarCap": lv("raidTarCap"), "wallErode": lv("raidWallErode"), "wallErodeFrom": lv("raidWallErodeFrom")}, true)
 	if C.rctx.get("sr") != null:

@@ -10,6 +10,9 @@ extends RefCounted
 ## The claim, the city and the raid that may follow belong to slice S7 / S6: the street ends with `over` set.
 
 ## Refusal codes (the screen words them through TextDb).
+## SY11 (V56 raised bossHpBase 3 -> 10): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at
+## the old value (export README: replay env `bossHpBase:3`), so under proto_replay the HQ boss keeps it. The live game reads the lever.
+const PROTO_REPLAY_BOSS_HP_BASE := 3
 const WHY_UNKNOWN := "unknown_move"
 const WHY_SCREEN := "wrong_screen"
 const WHY_NODE := "not_next_node"
@@ -252,7 +255,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	if c.heat >= K.lv("heatRaid2"):
 		add += K.lv("heat50Hp")
 	if node_type == StreetNodeState.T_BOSS:
-		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + K.lv("bossHpBase") \
+		add += (c.heat / K.lv("heatUnit")) * K.lv("hqHeatHp") + (PROTO_REPLAY_BOSS_HP_BASE if TakeoverFightConfig.proto_replay else K.lv("bossHpBase")) \
 			+ K.lv("bossShortHp") * maxi(0, K.lv("crewPlaces") - c.crew.size()) - (K.lv("hackBossHp") if c.hacks.has(hack_of(HACK_ARMOR)) else 0)
 	# PCW1 SCORCHED EARTH: the Corp HQ boss loses the integrity the cell's lost sites took (never below the street's own bonus of 0)
 	if node_type == StreetNodeState.T_BOSS and c.scorch > 0 and c.street != null and c.street.site_id == BCampaignState.HQ:

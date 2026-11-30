@@ -29,9 +29,10 @@ function plain(v) {
 }
 const withGen = (rs, AMx) => { const st = plain(rs); if (!st.gspec.layout) { const cg = !!rs.gspec.cg, L = cg ? cgLayout(AMx, rs.gspec) : AMx.__export.genLayout(rs.gspec); st.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: cg ? L.noBuild : [], spur: cg ? L.spur : [] }) } return st };
 const crewRaid = C => C.crew.map(o => plain({ id: o.id, cs: o.cs, lv: o.lv, xp: o.xp, tal: o.tal, traits: o.traits, offers: o.offers || [], home: o.home === undefined ? null : o.home, sst: o.sst || null, smod: o.smod || null, keep: o.keep || null }));
-const CG = path.join(HERE, "data", "golden", "campaigns");
+/* SY11: env CG_DIR = another golden folder under data/golden (V56: campaigns_layout, the gridSource 0 set) */
+const CG = path.join(HERE, "data", "golden", process.env.CG_DIR || "campaigns");
 const out = [];
-for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
+for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json") && x !== "index.json").sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
   const c = RG.loadPage(); if (g.levers) VM.runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* V55: honor the golden header levers (as replay_golden.js) */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   const AM = c.AM, orig = AM.newState; let last = null;

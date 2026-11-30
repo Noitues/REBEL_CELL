@@ -28,6 +28,9 @@ static func plain_rs(s: BRaidState) -> Dictionary:
 	for o in d.get("ops", []):
 		(o as Dictionary).erase("deck")
 		(o as Dictionary).erase("use")
+		var w: Variant = (o as Dictionary).get("wheel")  # SY11: see page_rs
+		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+			(o as Dictionary).erase("wheel")
 	return d
 
 
@@ -50,6 +53,15 @@ static func no_decks(opt: Dictionary) -> Dictionary:
 	for o in d.get("roster", []):
 		(o as Dictionary).erase("deck")
 		(o as Dictionary).erase("use")
+		# SY11 (b, same behavior): the page gives an operative a wheel lazily (wRoll / wPick), so a roster record before its first
+		# level-up has none; the port adopts at op_record (TalentWheel.on needs the key). A wheel equal to the adopted default of
+		# the operative's talents is that same state, so both sides drop it; a wheel that differs from it still compares.
+		var w: Variant = (o as Dictionary).get("wheel")
+		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+			(o as Dictionary).erase("wheel")
+		# a bot record: the page's `last: null` is the port's absent key (nothing reads either)
+		if (o as Dictionary).get("last") == null:
+			(o as Dictionary).erase("last")
 	return d
 
 
@@ -62,6 +74,9 @@ static func page_rs(rec: Dictionary) -> Dictionary:
 	for o in d.get("ops", []):
 		(o as Dictionary).erase("deck")
 		(o as Dictionary).erase("use")
+		var w: Variant = (o as Dictionary).get("wheel")  # SY11: as no_decks, the adopted default wheel is the page's lazy "no wheel yet"
+		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+			(o as Dictionary).erase("wheel")
 	return d
 
 

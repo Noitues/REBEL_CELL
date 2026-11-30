@@ -33,7 +33,9 @@ static func pick(s: BRaidState, a: Array) -> Variant:
 ## talent not held unless it stacks; the extra-trait talent only below the trait cap; class talents of the class);
 ## the extra-trait talent also draws its trait.
 static func roll_offer(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
-	if TalentWheel.on(o):
+	if TalentWheel.on(o) or s.lv.wheel_rule != 0:
+		if not TalentWheel.on(o):  # page wRoll: `if(!o.wheel)o.wheel=wAdopt(o.tal)` under lv.wheelRule (SY11: a state injected from the page has none yet)
+			o["wheel"] = TalentWheel.adopt(Array(o.get("tal", [])))
 		return TalentWheel.roll(s, k, o)  # PTT2a: signatures for the core, else sticker sheets for the next ring
 	var R: BRaidRulesData = k.raid_rules()
 	var tal: Array = o.get("tal", [])

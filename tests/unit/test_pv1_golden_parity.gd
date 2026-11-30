@@ -62,6 +62,7 @@ var KNOWN_DIFF_CAMPAIGNS := {
 	"06_seed5_won.json": _WHY_GRID % [950, "rctx.gspec.cg missing in the port;"],
 	"07_seed6_won.json": _WHY_GRID % [792, "rctx.gspec.cg missing in the port;"],
 }
+const KNOWN_DIFF_CAMPAIGNS_LAYOUT := {}
 const RG := preload("res://tests/unit/test_raid_golden.gd")
 const CG := preload("res://tests/unit/test_campaign_golden.gd")
 
@@ -91,10 +92,20 @@ func test_every_new_golden_raid_replays_under_live_rules() -> void:
 
 
 func test_every_new_golden_campaign_replays_under_live_rules() -> void:
-	CG.GOLDEN = GOLDEN + "campaigns"
-	CG.FIX = "res://tests/fixtures/b_campaign_v51/campaign_raids.json"
+	_replay_campaigns("campaigns", "res://tests/fixtures/b_campaign_v51/campaign_raids.json", KNOWN_DIFF_CAMPAIGNS, "city-grid set (gridSource 1)")
+
+
+## SY11 (V56): the same seven campaigns recorded at gridSource 0 (data/golden/campaigns_layout, header levers {gridSource: 0} + each entry's):
+## the page plays the siteraid layout, which is what this replay (no city) builds, so none is class c any more (the list is empty).
+func test_every_layout_golden_campaign_replays_under_live_rules() -> void:
+	_replay_campaigns("campaigns_layout", "res://tests/fixtures/b_campaign_layout/campaign_raids.json", KNOWN_DIFF_CAMPAIGNS_LAYOUT, "layout set (gridSource 0)")
+
+
+func _replay_campaigns(dir: String, fix: String, known: Dictionary, label: String) -> void:
+	CG.GOLDEN = GOLDEN + dir
+	CG.FIX = fix
 	var files_before: Array[String] = CG.FILES
-	CG.FILES = _campaign_files()
+	CG.FILES = _campaign_files(dir)
 	var bad: Array[String] = []
 	var unexpected: Array[String] = []
 	var cks: int = 0
@@ -104,26 +115,26 @@ func test_every_new_golden_campaign_replays_under_live_rules() -> void:
 		var d: String = String(r["diff"])
 		if d != "":
 			bad.append("%s: %s" % [f, d])
-			if not KNOWN_DIFF_CAMPAIGNS.has(f):
+			if not known.has(f):
 				unexpected.append("%s: %s" % [f, d])
-		elif KNOWN_DIFF_CAMPAIGNS.has(f):
+		elif known.has(f):
 			unexpected.append("%s: listed as known-diff but now matches" % f)
 	var n_files: int = CG.FILES.size()
 	CG.FILES = files_before
 	CG.GOLDEN = "res://tools/proto_web/export/golden_port/campaigns"
 	CG.FIX = "res://tests/fixtures/b_campaign/campaign_raids.json"
-	gut.p("PV1 golden campaigns: %d / %d match; %d checkpoints" % [n_files - bad.size(), n_files, cks])
-	assert_eq(n_files, 7, "SY8: the 7 campaign goldens of the V53 set (two are seed-3 stress goldens whose header levers the replay applies)")
+	gut.p("PV1 golden campaigns, %s: %d / %d match; %d checkpoints" % [label, n_files - bad.size(), n_files, cks])
+	assert_eq(n_files, 7, "the 7 campaign goldens (two are seed-3 stress goldens whose header levers the replay applies)")
 	for b in bad:
 		gut.p("PV1 DIFF " + b)
 	assert_eq(unexpected, [], "unexpected differences:\n%s" % "\n".join(unexpected))
 
 
 ## SY8: every campaign golden file of the V53 set, in name order (the header `levers` of a stress golden are applied by the replay).
-func _campaign_files() -> Array[String]:
+func _campaign_files(dir: String) -> Array[String]:
 	var out: Array[String] = []
-	for f in DirAccess.get_files_at(GOLDEN + "campaigns"):
-		if f.get_extension() == "json":
+	for f in DirAccess.get_files_at(GOLDEN + dir):
+		if f.get_extension() == "json" and f != "index.json":
 			out.append(f)
 	out.sort()
 	return out
