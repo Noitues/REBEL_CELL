@@ -1280,6 +1280,10 @@
 		"res://tests/unit/test_sy12_gap1129.gd": {
 			"seconds": 10.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_pk1_fixed_stickers.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
 		}
 	}
 }

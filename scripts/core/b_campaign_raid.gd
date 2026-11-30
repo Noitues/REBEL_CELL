@@ -854,7 +854,7 @@ func wheel_of(o: BOperativeState) -> Dictionary:
 	return o.wheel
 
 
-## PTT2a HQ move `tal:OPID@A@B`: the sticker on wheel segment A moves to segment B (a swap when B holds one); free between raids.
+## PK1 (T2) HQ move `tal:OPID@A@B`: refused, rule `sticker_fixed` (a placed sticker never moves; a new sheet may replace one).
 func tal_move(b: String) -> Dictionary:
 	var C := _c()
 	var q: PackedStringArray = b.split("@")
@@ -867,8 +867,7 @@ func tal_move(b: String) -> Dictionary:
 	var why: Dictionary = TalentWheel.why_move(x, int(q[1]), int(q[2]))
 	if not why.is_empty():
 		return g._no(WHY_TALENT, {"rule": String(why["why"])})
-	TalentWheel.move(x, int(q[1]), int(q[2]))
-	return g._ok()
+	return g._no(WHY_TALENT, {"rule": TalentWheel.WHY_FIXED})
 
 
 ## Page `raidCrew(C)`: the crew that fights (not the one away; with stations, the roster's fighters), each with its

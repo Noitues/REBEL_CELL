@@ -3,7 +3,7 @@ extends GutTest
 ## (each outer segment overlaps 2 inner ones); a level-up offers 3 class signatures for the core, then 3 sheets (1 MAJOR + 2 MINOR)
 ## per ring; a placement puts each sticker on the segment the player names; a MINOR boosts the touching talents that share its tag and
 ## two overlapping talents whose roles form a chain fire it; the raid applies exactly what TalentWheel.synergies shows (preview =
-## result, seeded replays match); stickers move at HQ; the save digest round-trips; the prototype goldens never see a wheel.
+## result, seeded replays match); stickers are fixed at HQ (PK1); the save digest round-trips; the prototype goldens never see a wheel.
 
 const FIX := "res://tests/fixtures/b_campaign/raid_plan.json"
 
@@ -118,14 +118,9 @@ func test_placement_puts_each_sticker_where_named_and_refuses_bad_ones() -> void
 	assert_eq(TalentWheel.at(w, TalentWheel.cell(1, 0)), "W_EDGE")
 	assert_eq(TalentWheel.at(w, TalentWheel.cell(1, 1)), "W_TRIGGER")
 	assert_eq(o["tal"], ["DMG", "W_EDGE", "W_TRIGGER"], "the stickers are owned")
-	assert_false(TalentWheel.why_pick(o, e, "012").is_empty(), "taken segments refuse")
-	# HQ moves: free inside the earned rings, refused while an offer waits
-	assert_true(TalentWheel.why_move(o, 5, 0).is_empty(), "into an inner empty segment")
-	assert_false(TalentWheel.why_move(o, 5, 7).is_empty(), "ring 2 not earned")
-	TalentWheel.move(o, 5, 0)
-	assert_eq(TalentWheel.at(w, 0), "DMG")
-	o["offers"] = [[{"k": "W_GHOST", "core": true}]]
-	assert_false(TalentWheel.why_move(o, 0, 5).is_empty(), "an offer waits")
+	assert_true(TalentWheel.why_pick(o, e, "012").is_empty(), "PK1: a taken segment is replaced, not refused")
+	# PK1 (T2): HQ moves are gone (tests/unit/test_pk1_fixed_stickers.gd)
+	assert_eq(String(TalentWheel.why_move(o, 5, 0)["why"]), TalentWheel.WHY_FIXED)
 
 
 ## core W_DEADSHOT (SNIPE); ring 0: SCOPE (SNIPE), W_TRACER (SNIPE enhancer), SIGNAL (SLOW).

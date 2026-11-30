@@ -12,17 +12,16 @@ extends RefCounted
 ##   boosted talent, up to minor_max); two overlapping talents (not MINORs) whose raid roles form an existing chain fire that chain for
 ##   this operative alone (the chain talent's ops, once per chain seam, up to chain_max).
 ## - `fx_ids` is the talent list whose ops the raid applies (the record's `tal` when the operative has no wheel: the prototype goldens).
-## - Stickers move freely between segments at HQ (`why_move` / `move`), never while an offer waits.
+## - PK1 (designer 2026-11-30, T2): stickers are fixed; you live with your placement. HQ moves are refused (`why_move`, rule
+##   `sticker_fixed`). A sticker can be replaced, not moved: placing a sheet may take an occupied segment, the old sticker is discarded.
 
 const CORE := -1
 const KIND_BOOST := "boost"
 const KIND_CHAIN := "chain"
 const WHY_SYNTAX := "syntax"
-const WHY_SEGMENT := "segment"
 const WHY_TAKEN := "taken"
-const WHY_WAITING := "offer_waiting"
-const WHY_LOCKED := "ring_locked"
-const WHY_EMPTY := "nothing_to_move"
+## PK1 (T2): the HQ move of a placed sticker is refused outright.
+const WHY_FIXED := "sticker_fixed"
 ## The extra-trait talent's crew rule (it draws the trait it teaches, as the page's offer).
 const RULE_EXTRA_TRAIT := "r_extra_trait"
 ## Derived lists kept at most (cleared past it).
@@ -455,10 +454,7 @@ static func why_pick(o: Dictionary, e: Dictionary, place: String) -> Dictionary:
 	var cells: Array = placement(e, place)
 	if cells.is_empty():
 		return {"why": WHY_SYNTAX, "text": "Place the sheet's stickers on the ring's segments (one each)."}
-	for c in cells:
-		if at(w, int(c)) != "":
-			return {"why": WHY_TAKEN, "text": "That segment already holds a sticker."}
-	return {}
+	return {}  # PK1 (T2): an occupied segment may be taken, its sticker is replaced (discarded)
 
 
 ## Places offer entry `e` on the wheel of `o` (checked by why_pick) and adds its stickers to `tal` (placement order).
@@ -471,40 +467,15 @@ static func pick(o: Dictionary, e: Dictionary, place: String) -> void:
 	var cells: Array = placement(e, place)
 	var st: Array = stickers(e)
 	for j in st.size():
+		var old: String = String((w["seg"] as Array)[int(cells[j])])
+		if old != "":
+			(o["tal"] as Array).erase(old)  # PK1 (T2): the replaced sticker is discarded (no refund, no cost)
 		(w["seg"] as Array)[int(cells[j])] = st[j]
 		(o["tal"] as Array).append(st[j])
 
 
-## Rings a move may use: every ring up to the outermost one holding a sticker.
-static func open_rings(w: Dictionary) -> int:
-	var n: int = 0
-	for c in (w.get("seg", []) as Array).size():
-		if at(w, c) != "":
-			n = maxi(n, ring_of(c) + 1)
-	return n
-
-
-## Why moving the sticker of segment `a` to segment `b` of `o` (a swap when `b` holds one) is refused ({} = legal). The core is fixed.
+## PK1 (T2): a placed sticker never moves. Why moving the sticker of segment `a` to `b` is refused (never empty).
 static func why_move(o: Dictionary, a: int, b: int) -> Dictionary:
 	if not on(o):
 		return {"why": WHY_SYNTAX, "text": "This operative has no talent wheel."}
-	if not (o.get("offers", []) as Array).is_empty():
-		return {"why": WHY_WAITING, "text": "Pick the waiting talent first."}
-	var w: Dictionary = o["wheel"]
-	var n: int = (w["seg"] as Array).size()
-	if a == b or a < 0 or b < 0 or a >= n or b >= n:
-		return {"why": WHY_SEGMENT, "text": "Move between two segments of the wheel."}
-	var open: int = open_rings(w)
-	if ring_of(a) >= open or ring_of(b) >= open:
-		return {"why": WHY_LOCKED, "text": "That ring has not been earned yet."}
-	if at(w, a) == "" and at(w, b) == "":
-		return {"why": WHY_EMPTY, "text": "Both segments are empty."}
-	return {}
-
-
-## Moves (swaps) the stickers of segments `a` and `b` of `o` (checked by why_move).
-static func move(o: Dictionary, a: int, b: int) -> void:
-	var seg: Array = o["wheel"]["seg"]
-	var x: String = String(seg[a])
-	seg[a] = seg[b]
-	seg[b] = x
+	return {"why": WHY_FIXED, "text": "Stickers are fixed: you live with your placement. A new sticker may replace one, never move it."}

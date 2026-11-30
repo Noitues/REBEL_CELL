@@ -115,24 +115,13 @@ func test_a_laid_sticker_goes_back_to_the_tray_or_swaps() -> void:
 	assert_eq(w.placement_text(), "012")
 
 
-func test_at_hq_a_sticker_is_dragged_onto_another_segment() -> void:
+func test_at_hq_a_sticker_cannot_be_lifted() -> void:
 	var rec: Dictionary = _rec()
 	rec["wheel"] = _syn_wheel()
 	rec["tal"] = ["W_DEADSHOT", "SCOPE", "W_TRACER", "SIGNAL"]
-	var v: TalentWheelView = _view(rec, TalentWheelView.Mode.MOVE)
-	var sent: Array[String] = []
-	v.move_requested.connect(func(m: String) -> void: sent.append(m))
-	v._drop(0, 4)  # SCOPE to an empty ring-1 segment: ring 1 is not earned yet
-	assert_eq(sent, [] as Array[String], "an unearned ring refuses")
-	v._drop(0, 1)  # a swap inside the ring
-	assert_eq(sent, ["tal:1@0@1"] as Array[String])
+	var v: TalentWheelView = _view(rec, TalentWheelView.Mode.VIEW)  # PK1 (T2): stickers are fixed, no drag-to-move
 	assert_false(v._can_lift(TalentWheel.CORE), "the core is fixed")
-	assert_true(v._can_lift(0))
-	assert_false(v._can_lift(2 + 3), "an empty segment has nothing to lift")
-	rec["offers"] = [[{"k": "W_GHOST", "core": true}]]
-	sent.clear()
-	v._drop(0, 1)
-	assert_eq(sent, [] as Array[String], "nothing moves while an offer waits")
+	assert_false(v._can_lift(0), "a placed sticker does not lift at HQ")
 
 
 func test_every_sticker_has_its_archive_tag() -> void:

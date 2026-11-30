@@ -5,8 +5,7 @@ extends Control
 ## pen outline, a BENCH tag beside the icon, and a highlighter seam on every synergy `TalentWheel.synergies` reports (the one function the
 ## raid also reads, so the picture shows what the raid applies). A view: it changes no state.
 ##
-## Modes. VIEW draws only. MOVE (HQ): drag a sticker onto another segment (or click it, then click the segment) to move it; the move
-## goes up as `move_requested("tal:OP@A@B")`. PLACE (a level-up): the offer entry's stickers lie in a tray under the wheel; drag each (or
+## Modes. VIEW draws only (HQ: PK1 / T2, stickers are fixed, there is no move). PLACE (a level-up): the offer entry's stickers lie in a tray under the wheel; drag each (or
 ## click it, then click a segment) onto the ring; the seams of the wheel as it would be, `preview_wheel()`, show at once; `is_complete()` says
 ## the placement is complete and `placement_text()` is the move's last part. Right-click on a sticker opens its ARCHIVE entry
 ## (ArchiveLookup tags on the hit areas). No tooltips.
@@ -14,11 +13,10 @@ extends Control
 ## Art (PTT3): the talent pictograms, the round core sticker, the rotated tag and the pen loop come from the kit (TalentPictograms,
 ## HqStickerKit).
 
-signal move_requested(move: String)
 ## The placement (PLACE) changed: a sticker laid, lifted or swapped.
 signal placement_changed
 
-enum Mode { VIEW, MOVE, PLACE }
+enum Mode { VIEW, PLACE }
 
 const MARGIN := 18.0
 const TRAY_H := 92.0
@@ -45,7 +43,7 @@ var mode: Mode = Mode.VIEW
 var entry: Dictionary = {}
 ## PLACE: sticker j (TalentWheel.stickers(entry)) -> its cell, or NONE.
 var placed: Array[int] = []
-## The sticker in hand: a cell (MOVE, or a laid sticker in PLACE), a tray slot (TRAY + j) or NONE. `held` mirrors it for the HUD dock
+## The sticker in hand: a cell (a laid sticker in PLACE), a tray slot (TRAY + j) or NONE. `held` mirrors it for the HUD dock
 ## (a held sticker: a right-click puts it back).
 var held: int = TalentWheelGeom.NONE
 ## Is `id` a BENCH talent (it works while the operative sits out)? Set by the owner.
@@ -306,8 +304,6 @@ func _can_lift(cell: int) -> bool:
 		return mode == Mode.PLACE
 	if cell == TalentWheel.CORE:
 		return false  # the core is fixed
-	if mode == Mode.MOVE:
-		return TalentWheel.at(rec["wheel"], cell) != ""
 	return mode == Mode.PLACE and placed.has(cell)
 
 
@@ -323,10 +319,6 @@ func _cell_under(p: Vector2) -> int:
 
 func _drop(from: int, to: int) -> void:
 	if to == TalentWheelGeom.NONE or from == to:
-		return
-	if mode == Mode.MOVE:
-		if from >= 0 and to >= 0 and _move_legal(from, to):
-			move_requested.emit("tal:%d@%d@%d" % [int(rec["id"]), from, to])
 		return
 	if mode != Mode.PLACE:
 		return
@@ -346,16 +338,11 @@ func _drop(from: int, to: int) -> void:
 	placement_changed.emit()
 
 
-## Is segment `c` one the entry's stickers may take.
+## Is segment `c` one the entry's stickers may take (PK1 / T2: an occupied segment too, its sticker is replaced).
 func _target_ok(c: int) -> bool:
 	if entry.is_empty() or c < 0:
 		return false
-	return TalentWheel.ring_of(c) == int(entry.get("ring", -1)) and TalentWheel.at(rec["wheel"], c) == ""
-
-
-func _move_legal(a: int, b: int) -> bool:
-	var x: Dictionary = {"wheel": rec["wheel"], "offers": rec.get("offers", []), "tal": rec.get("tal", [])}
-	return TalentWheel.why_move(x, a, b).is_empty()
+	return TalentWheel.ring_of(c) == int(entry.get("ring", -1))
 
 
 ## Cells a held sticker may go to now (lit as targets).
@@ -365,9 +352,7 @@ func targets() -> Array[int]:
 		return out
 	var n: int = (rec["wheel"]["seg"] as Array).size()
 	for c in n:
-		if mode == Mode.MOVE and held >= 0 and c != held and _move_legal(held, c):
-			out.append(c)
-		elif mode == Mode.PLACE and _target_ok(c):
+		if mode == Mode.PLACE and _target_ok(c):
 			out.append(c)
 	return out
 

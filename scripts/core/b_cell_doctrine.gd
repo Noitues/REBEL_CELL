@@ -139,6 +139,16 @@ func repair_why(x: String) -> Dictionary:
 	return {}
 
 
+## PK1 (K4 C): the wedge a bot aims a repair at: the lowest-index cracked wedge that holds a doctrine sticker (that sticker is off until
+## it is mended), else the lowest cracked wedge; -1 when nothing is cracked. A fixed order, no valuation.
+func repair_target() -> int:
+	var C := _c()
+	for w in C.root_dmg:
+		if C.doc.has(w):
+			return int(w)
+	return int(C.root_dmg[0]) if not C.root_dmg.is_empty() else -1
+
+
 ## A repair aimed at wedge `x` mends it first (the rest of the repair goes lowest index first at `sync`).
 func repair_aim(x: String) -> void:
 	if x != "" and aim_on() and x.is_valid_int():
