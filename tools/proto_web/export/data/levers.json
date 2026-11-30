@@ -2298,6 +2298,14 @@
    "config": "campaign"
   },
   {
+   "id": "wheelRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v54 PTT2a (port)",
+   "description": "v54 PTT2a (port): 1 = the talent STICKER WHEEL: level 2 picks 1 of 3 class SIGNATURES for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on a ring; a MINOR boosts the same-tag talents it touches (up to minor_max), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to chain_max); 0 = v53 exactly (the flat pick 1 of 3)",
+   "config": "campaign"
+  },
+  {
    "id": "aegisDmg",
    "domain": "netrun",
    "default": 2,
@@ -7055,6 +7063,14 @@
    "default": 1,
    "group": null,
    "description": "Weapon cost +/-",
+   "config": "raid"
+  },
+  {
+   "id": "wheelRule",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v54 talent wheel (0/1, set by the campaign lever of the same name): 1 = a level-up offers signatures for the core (level 2) and sticker sheets for the rings (levels 3-5); 0 = the flat pick of 3 talents",
    "config": "raid"
   },
   {

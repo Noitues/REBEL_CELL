@@ -35,7 +35,7 @@ function campDigest(C){
   const deck=op=>({n:op.deck.length,h:hashS(op.deck.map(cardTag).join(","))});
   const o={screen:C.screen,heat:C.heat,hq:[C.hqHp,C.hqMax],credits:C.credits,step:C.step,result:C.result||null,end_kind:C.endKind||null,safety_net:C.safetyNet,imps:C.imps.slice().sort(),hacks:C.hacks.slice(),kit:sortedObj(C.kit),
     ops_unlocked:C.ops.slice(),lost_ops:C.lostOps.map(x=>x.cs),
-    crew:C.crew.map(x=>({cs:x.cs,cls:x.cls,lv:x.lv,xp:x.xp,traits:(x.traits||[]).slice(),tal:(x.tal||[]).slice(),deck:x.deck?deck(x):null})),
+    crew:C.crew.map(x=>({cs:x.cs,cls:x.cls,lv:x.lv,xp:x.xp,traits:(x.traits||[]).slice(),tal:(x.tal||[]).slice(),...(x.wheel?{wheel:x.wheel.core+"|"+x.wheel.seg.join(",")}:{}),deck:x.deck?deck(x):null})),
     sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves,
     /* v37 stationed cells (SY1): where every operative stands, the pin, paid moves, launch counts, the pending advance */
     stations:C.stn?{at:sortedObj(C.stn.at),last:C.stn.last,paid:C.stn.paid,launches:sortedObj(C.stn.launches),regroup:C.stn.regroup.slice().sort((x,y)=>x-y),adv:C.adv?{op:C.adv.op,site:C.adv.site}:null,n:sortedObj(C.stn.n)}:null};
