@@ -11990,3 +11990,15 @@ Talents:
 - T5 "When talents settle, we should ensure the bots consider them, for without them their power shouldn't scale fast enough"
 
 Source: port-campaign-b 8dd32903a (relayed by the port session; the designer answered there). Prototype session lane: C1-C6, R1-R6, K1, K2, K3, K5, K6, K7, T1, T3-T5, C7 vision sheet + 5 pitches. Port lane: T2, K4, playtest view fixes; the prototype mirrors T2 and K4 after the port lands them.
+
+## 2026-11-30 Designer answers: Solace HQ boss vision (C7 sheet B1-B7)
+Sheet: https://claude.ai/artifact/Fz51mZv1HdBBSNidhM28Sp. The option text is in brackets; the designer's words are in quotes.
+- B1 D [the boss tests all three, one per phase: the engine, then endurance, then a puzzle].
+- B2 A [one wheel that transforms between phases].
+- B3 B [one operative fights; each benched operative gives a one-time assist you trigger]. The designer asked: "I like this idea but do we carry this in regular fights too?" This is OPEN; the pitches answer it.
+- B4 B [each tier 3 site you hold switches off one boss ability, shown on the map]. The designer said: "This is the entire idea from the get go, it should be captured in our design docs, please remember this." This is a CORE DESIGN RULE: holding tier 3 sites weakens the corp HQ boss, one ability per site.
+- B5 "Kinda want it to just end the campaign, but our current design has the operative lost and boss restored have to re netrun back in with a new operative. I think we just have an immediate HEAT 100 raid extra tough and if you survive then you get another chance but odds are low."
+  The rule: losing the boss fight starts an immediate, extra-tough Heat 100 raid. If you survive it, you get another chance at the boss; if not, the campaign is lost.
+- B6 D [no preference on the Solace fantasy: show a mix of sterile, smothering care and growth].
+- B7 C [anything goes if the wheel stays the center]: "Open to different rules or mechanics for each boss phase too".
+Source: port-campaign-b 2bf2bf65c (the designer answered in the port session). Recorded in docs/design/campaign_b/PORT_SPEC.md section 18 and GAME_DESIGN_NARRATIVE.md.

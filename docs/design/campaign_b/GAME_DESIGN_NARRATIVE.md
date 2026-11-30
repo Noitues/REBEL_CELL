@@ -110,7 +110,10 @@ afterward. If the team gets through, it hits the safehouse and takes a tap back 
 4. **Three hacks** of five open the corp HQ. Which three you took shapes the last fight.
 5. **The BLOCK SERVER.** One operative runs the corp's own street and breaks the boss wheel. Win: the
    campaign is won. A short-handed cell faces a harder server.
-6. **Losing:** HQ integrity 0, the BLOCK SERVER run lost, or no operative left.
+   **Core rule (designer 2026-11-30):** each tier 3 site you hold switches off one boss ability, and the map shows
+   which. Lose the site to a raid and the ability is back. The benched operatives each give one assist in the fight.
+6. **Losing:** HQ integrity 0 or no operative left. A lost BLOCK SERVER run costs the operative and starts an
+   immediate, extra-tough Heat 100 raid: survive it for another attempt, fail it and the campaign is lost.
 
 ## 8. Why the two halves need each other
 
