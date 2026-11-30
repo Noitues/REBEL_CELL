@@ -4955,3 +4955,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   teal #00B3A4 (new) SLOW, SUPPORT; dark neon green #19C43A (new, darker than corp_solace #3DFF8B) MEND, ECON; black #111111
   BLOCK, KIT, untagged. Core pink. Seam stays acid highlighter. Class-own talents keep the non-colour signal (halftone/marker).
 - Open question for the designer: the two new hex values (teal, dark neon green) and the tag mapping.
+
+## 2026-11-30 Designer: talent wheel picks D's stickers; clearer icons; dashed lines on the notebook, no white fill
+- Verbatim: "D stickers, need clearer icons, and dashed lines against the actual composition notebook lines not filled white"
+- Read as (PTT7): stickers are D's (kiss-cut: raised, lip, shadow, black die-cut, printed surface) in the PTT6 tag colours.
+  Icons bigger and bolder so they read at 1x. No white backing card and no white fill: the wheel sits on the ruled notebook
+  page, and empty slots and the wheel's outlines are dashed ink lines over the notebook's own lines.
+- Not changed: wheel geometry and size, tag colours, pink core, acid seam with ink edge, BENCH beside the icon, icon only.
