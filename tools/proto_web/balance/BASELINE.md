@@ -1,10 +1,58 @@
-# BASELINE (build v51-1, defaults; `node tools/proto_web/balance/bench.js all` and `bench.js fights`)
+# BASELINE (build v52-1, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`)
 
-v51 (2026-11-29): port rules parity (VS1 step 0). Levers (old value = v50 exactly): `allAct` 1 / `pointedActs` 2 (PRP2: every own wedge acts once at END TURN, a pointed one twice), `drawReshuffle` 1 (CB28), `overCapPay` 0 (RW17: no credits for over-cap segments), `mfFreeMove` 0 and `stashUp` 1 (PTU1: no free mainframe action; the stash gives one free upgrade, not two random ones). With the five at their old values the 5-seed campaign and the 3-seed fights fingerprints equal v50-1, and the 20-seed campaign below ("before") equals the v50-1 numbers of the previous baseline. Not retuned.
+v52 (2026-11-29): roster, start pick, netrun-complete reward, bench, sell, raid bots (VS1 V52, port PRS1 / PRS2). Master lever `rosterRule` 1 (0 = v51): the start offers 3 class + implant pairs (pick 1), recruiting only through the netrun-complete reward page, roster 6 with 4 active and a bench, sell, and raid bots (count 2, level 1, GUNNER, PISTOL x1: the port placeholders, not tuned) fill empty active places. With `rosterRule=0` the 5-seed campaign fingerprint (cba3b135) and the 42-raid fingerprint (9c53c39c) equal v51-1, and the 20-seed campaign below ("before") equals the v51-1 numbers. Not retuned. The fights, site, route, spread and role tables below did not change inputs (fight rules, scenario raids; the scenario campaigns are built with rosterRule 0) and are copied from the v51-1 / v50-1 runs.
 
-HOW THIS FILE WAS MADE (2026-11-29): `fights` (20 seeds per wheel x 3 builds) and `campaign` (20 seeds) run twice on build v51-1, levers old ("before", `--lever allAct=0,pointedActs=2,drawReshuffle=0,overCapPay=1,mfFreeMove=1,stashUp=0`) and defaults ("after"); D:/rc_tmp/v51/c0, c1. The raid tables (`site`, `route`, `spread`, `role`, the carry-lever table) are copied from the v50-1 run (unchanged inputs: nothing a raid reads changed, the 41 raid goldens re-recorded byte-equal, the raid reference crews and weapons are fixed).
+HOW THIS FILE WAS MADE (2026-11-29): `campaign` (20 seeds) run on build v52-1 with `--lever rosterRule=0` ("before") and defaults ("after"); `bots.js` (10 seeds x 5 role lines per cell, curve 30 raids per cell) on v52-1.
 
-## fights (build v51-1, 20 seeds per wheel x 3 builds): before (levers old = v50) / after (defaults)
+## campaign (build v52-1, 20 campaign seeds): before (rosterRule 0 = v51) / after (defaults)
+
+Before (rosterRule 0):
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 4, 50: 0, 75: 10, 100: 8; raids that reached HQ (a unit got through) 6 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 69
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 5/20 | 5/20 | 4/20 | 4/19 / 0/0 | 22 | 69 | 18 | 1 | 3 (seed 3) | 304 | 0 | 40 | 0 | 32.4/56.5/79.8 |
+
+Per seed: 1:W/13l/0x 2:W/15l/0x 3:W/18l/3x 4:W/11l/0x 5:W/18l/1x 6:W/14l/0x 7:W/13l/1x 8:W/16l/1x 9:W/15l/0x 10:W/17l/2x 11:W/17l/2x 12:W/15l/0x 13:W/16l/1x 14:W/17l/3x 15:W/17l/2x 16:W/14l/0x 17:W/16l/1x 18:W/13l/0x 19:W/17l/1x 20:W/12l/0x
+
+
+After (defaults; the bot takes the offered operative while the cell has fewer than 4, then implants / upgrades / orders with 12 credits kept, benches nobody, sells a benched operative only to make room for a new class on a full roster):
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 4, 75: 16, 100: 4; raids that reached HQ (a unit got through) 7 of 77; HQ stops fought 28 (0 with nobody at HQ); sites lost on a route 56
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 19 | 7/20 | 10/20 | 8/20 | 7/17 / 0/0 | 24 | 56 | 29 | 1 | 6 (seed 18) | 289 | 0 | 45 | 0 | 31.6/54.9/81.3 |
+
+Per seed: 1:W/10l/0x 2:W/12l/0x 3:W/14l/1x 4:W/14l/1x 5:W/12l/0x 6:W/16l/2x 7:W/18l/3x 8:W/14l/1x 9:W/18l/3x 10:W/16l/3x 11:W/15l/0x 12:W/10l/0x 13:W/15l/1x 14:W/20l/2x 15:W/11l/0x 16:W/15l/0x 17:W/16l/2x 18:L/12l/6x 19:W/19l/4x 20:W/12l/0x
+
+
+Note: a campaign now starts with ONE operative (a pair pick) and recruits only after a completed netrun, so the early raids fight short-handed with bots filling the empty places.
+
+## Raid bots (build v52-1 (2026-11-29)): site raids, crew OK, short crew
+
+## With and without bots (10 raids per cell: seeds x the five role lines; default bots count 2, level 1, GUNNER, PISTOL x1)
+
+| crew | bots | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|---|
+| 1 operative | none | 8/10 (80%) | 6/10 (60%) | 4/10 (40%) | 7/10 (70%) |
+| 1 operative | 2 x L1 (fill 2) | 10/10 (100%) | 9/10 (90%) | 5/10 (50%) | 6/10 (60%) |
+| 2 operatives | none | 10/10 (100%) | 10/10 (100%) | 7/10 (70%) | 6/10 (60%) |
+| 2 operatives | 2 x L1 (fill 2) | 10/10 (100%) | 7/10 (70%) | 6/10 (60%) | 3/10 (30%) |
+
+## Curve: bot_count x bot_level, crew 1 operative (30 raids per cell; held / n, mean bots in the raid)
+
+| bot_count | bot_level | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|---|
+| 0 | - | 27/30 (90%) b0 | 19/30 (63%) b0 | 14/30 (47%) b0 | 17/30 (57%) b0 |
+| 1 | 1 | 29/30 (97%) b1 | 26/30 (87%) b1 | 15/30 (50%) b1 | 19/30 (63%) b1 |
+| 1 | 2 | 29/30 (97%) b1 | 26/30 (87%) b1 | 15/30 (50%) b1 | 19/30 (63%) b1 |
+| 2 | 1 | 30/30 (100%) b2 | 25/30 (83%) b2 | 14/30 (47%) b2 | 16/30 (53%) b2 |
+| 2 | 2 | 30/30 (100%) b2 | 25/30 (83%) b2 | 14/30 (47%) b2 | 16/30 (53%) b2 |
+
+
+## fights (v51-1 run, unchanged inputs, 20 seeds per wheel x 3 builds): before (levers old = v50) / after (defaults)
 
 | cell | before: won / health lost / turns | after: won / health lost / turns |
 |---|---|---|
@@ -58,56 +106,6 @@ Per wheel
 | boss | boss | 60 | 100% | 11.1 | 12.6 |
 
 wall time 116 s
-
-
-## campaign (build v51-1, 20 campaign seeds): after (defaults)
-
-
-Routed raids (routeRule 1): HQ damage by raid tier 25: 4, 50: 0, 75: 10, 100: 8; raids that reached HQ (a unit got through) 6 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 69
-
-| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 20 | 20 | 5/20 | 5/20 | 4/20 | 4/19 / 0/0 | 22 | 69 | 18 | 1 | 3 (seed 3) | 304 | 0 | 40 | 0 | 32.4/56.5/79.8 |
-
-Per seed: 1:W/13l/0x 2:W/15l/0x 3:W/18l/3x 4:W/11l/0x 5:W/18l/1x 6:W/14l/0x 7:W/13l/1x 8:W/16l/1x 9:W/15l/0x 10:W/17l/2x 11:W/17l/2x 12:W/15l/0x 13:W/16l/1x 14:W/17l/3x 15:W/17l/2x 16:W/14l/0x 17:W/16l/1x 18:W/13l/0x 19:W/17l/1x 20:W/12l/0x
-
-Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
-
-| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
-|---|---|---|---|---|---|---|---|
-| Heat 25 | 20 | 2.1 | 2.1 | 2.1 | 1 | 3 | 1 / 1 / 3 (1 operative) |
-| Heat 50 | 18 | 1.3 | 2.3 | 2.6 | 1.8 | 4.2 | 1 / 1.4 / 3 (1 operative) |
-| Heat 75 | 18 | 1.9 | 2.3 | 2.7 | 1.3 | 5.8 | 1 / 2.4 / 3 (1 operative) |
-| Heat 100 | 18 | 1.3 | 1.9 | 2.4 | 1.4 | 4.4 | - / - / - (1 operative) |
-
-Credits available before each raid: min 0, median 3, mean 4.3 (n 79)
-
-wall time 551 s
-
-
-Before (levers old = v50-1, identical to the v50-1 baseline):
-
-
-Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 0, 75: 7, 100: 5; raids that reached HQ (a unit got through) 4 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 56
-
-| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 20 | 20 | 10/20 | 10/20 | 8/20 | 7/19 / 0/0 | 12 | 56 | 42 | 2 | 6 (seed 3) | 317 | 0 | 62 | 0 | 31.2/56.7/82.1 |
-
-Per seed: 1:W/12l/0x 2:W/17l/0x 3:W/20l/6x 4:W/15l/2x 5:W/15l/1x 6:W/15l/0x 7:W/15l/3x 8:W/17l/4x 9:W/15l/0x 10:W/15l/3x 11:W/17l/2x 12:W/10l/0x 13:W/19l/4x 14:W/18l/3x 15:W/13l/1x 16:W/19l/4x 17:W/17l/2x 18:W/18l/2x 19:W/16l/3x 20:W/14l/2x
-
-Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
-
-| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
-|---|---|---|---|---|---|---|---|
-| Heat 25 | 20 | 2 | 2.3 | 2.5 | 1.2 | 9.9 | 1 / 1 / 3 (1 operative) |
-| Heat 50 | 17 | 1.5 | 2.2 | 2.7 | 1.6 | 9.4 | 1 / 1.4 / 3 (1 operative) |
-| Heat 75 | 20 | 1.7 | 2.3 | 3.3 | 1.4 | 9.6 | 1 / 2.4 / 3 (1 operative) |
-| Heat 100 | 18 | 1.6 | 2 | 3 | 1.3 | 7.5 | - / - / - (1 operative) |
-
-Credits available before each raid: min 0, median 8, mean 9.1 (n 79)
-
-wall time 475 s
 
 
 ## Against the designer targets (OK crew; the HQ rows are the route table, target alone, one OK operative at HQ)
