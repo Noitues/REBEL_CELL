@@ -62,7 +62,7 @@ const sigs={},majors=[],minors=[];for(const k of Object.keys(CFG.pool))if(CFG.po
 for(const r of ROWS){if(r.tier==="SIGNATURE")(sigs[r.class_id]=sigs[r.class_id]||[]).push(r.proto_id);if(r.tier==="MINOR")minors.push(r.proto_id)}
 for(const k of Object.keys(CFG.pool))if(CFG.pool[k].tier==="SIGNATURE")(sigs[X.AM.TALENTS[k].c]=sigs[X.AM.TALENTS[k].c]||[]).push(k);
 majors.sort();minors.sort();
-ck(Object.values(sigs).every(a=>a.length===3)&&Object.keys(sigs).length===4,"3 signatures per class (12)");ck(majors.length===24,"24 MAJORs, got "+majors.length);ck(minors.length===8,"8 MINORs");
+ck(Object.values(sigs).every(a=>a.length===3)&&Object.keys(sigs).length===4,"3 signatures per class (12)");ck(majors.length===24,"24 MAJORs, got "+majors.length);ck(minors.filter(k=>!["W_TILL","W_PATCH","W_RIG"].includes(k)).length===8,"8 MINORs (v54)");ck(minors.length===11,"11 MINORs with the 3 new_1129 ones");
 let nb=0,nc=0,nonempty=0;
 for(let t=0;t<N;t++){const cls=pickR(Object.keys(sigs));const w=W.empty();w.core=pickR(sigs[cls]);const perm=()=>{const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const used=new Set([w.core]);
