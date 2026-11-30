@@ -86,11 +86,11 @@ function runCampaignJob(p) {
 /* fights (v45): the netrun reference decks (OK band, builds BLOCK / CHAIN / VIRUS = FIXER / GUNNER / SAPPER) against a set of wheels at each strength cell, played by the page's fight search (TKB.best), seeds 1..N. Win % and run health lost per cell and per wheel. Use --lever planRule=0 for the v44 seeded fights. */
 const FCELLS = [["t1", 2], ["t2", 2], ["t3a", 3], ["t3b", 3], ["boss", 3]];
 const FWHEELS = { t1: ["firewall", "swarm", "gyro", "tracer", "berserk", "shatter"], t2: ["firewall", "swarm", "gyro", "tracer", "berserk", "shatter"], t3a: ["firewall", "gyro", "bunker", "noise", "piledriver", "tsunami"], t3b: ["firewall", "gyro", "bunker", "noise", "piledriver", "tsunami"], boss: ["boss"] };
-const FBUILDS = ["BLOCK", "CHAIN", "VIRUS"];
+const FBUILDS = (process.env.FBUILDS || "BLOCK,CHAIN,VIRUS").split(",");
 function fightBot(TK, TKB, s) { let n = 0; while (!s.outcome && s.turn < 200) { const [, p] = TKB.best(s); if (p.length && n < 30) { const [hi, tg] = p[0]; if (TK.play(s, hi, tg)) { n++; continue; } } n = 0; TK.endTurn(s); } return s; }
 function runFightsJob(p) {
   const X = require("./load.js"); applyLevers(X, p.levers); X.TKB.setCap(p.cap || 400);
-  const r = X.refDeck(p.build, "OK", p.cell); const lvl = FCELLS.find(c => c[0] === p.cell)[1]; const rows = [];
+  const r = X.refDeck(p.build, process.env.FBAND || "OK", p.cell); const lvl = FCELLS.find(c => c[0] === p.cell)[1]; const rows = [];
   /* v53: env CELLFX=ghost,scorched puts those cell doctrine stickers on /root for every fight (the fight-side effects: GHOST PROTOCOL, SCORCHED EARTH = the HQ boss integrity bonus drops by CELLSCORCH, default 2 sites lost) */
   const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); const cellSpec = cf.length ? { cellDoc: cf.map(x => "b_cell_doctrine_" + x), scorch: +(process.env.CELLSCORCH || 2) } : {};
   for (const arch of FWHEELS[p.cell].filter(a => !process.env.FW || process.env.FW.split(",").includes(a))) for (let k = 1; k <= p.seeds; k++) {
