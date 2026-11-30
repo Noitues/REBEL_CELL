@@ -17961,3 +17961,12 @@ design options for all missing or placeholder items, gaps in cards, enemies, abi
 Order: rules parity (port is the truth: PRP2, PRS2, PCW1, PTT2) -> balance tables -> gap inventory -> option sheets. Number tuning of
 existing content allowed and logged; new content / enemies / mechanics only as options for the designer to pick (no invented
 additions). Tuned numbers reach the port via export + tools/import_b; port-authored content (talent wheel, doctrine) as a value list.
+
+## 2026-11-29 Designer: VS1 route B (rebuild the port-only systems in the browser prototype; shared data files)
+Designer (words kept): "B. Because we want the lightweight non godot system to be able to run monte carlo balance passes without the
+overhead of godot. All of the data it acts on should be common to data files so godot can just use them as resources."
+-> The prototype session ports roster/bench (PRS1/PRS2, raid bots), doctrine (PCW1), the talent wheel (PTT2) and the city raid grids
+into tools/proto_web so Monte Carlo balance runs without Godot. One data source: every table those systems read lives in the
+exported data files (tools/proto_web/export/data); Godot reads them as resources through tools/import_b. Port-authored content
+today (content/talent_wheel, b_talent_wheel_config, doctrine wheel values) moves to the export: the prototype owns the values, the
+port extends the importer to generate them (never hand-edited after that).
