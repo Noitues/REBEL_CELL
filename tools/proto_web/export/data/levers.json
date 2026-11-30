@@ -2,6 +2,14 @@
  "note": "domain netrun = TK.LVDEF, raid = AM.LVDEF, campaign = CL0 (the live CL object may differ only by campaign-time overrides). An id can exist in two domains with different meaning. config = the generated Godot config the lever goes to: fight | street | raid | campaign. Rule: raid domain -> raid, campaign domain -> campaign; netrun domain -> street when every read of the lever (LV.id) sits in reward / offer / implant roll / upgrade price code (rollOffer, rollPowers, rollImps, classOffers, starterCards, up2Cost) or the id is a reward-weight family read by a computed name (rwC1.., iwU2..), else fight (card, status, unique, plan and wheel rules). The group field is the version label of the prototype (text before the colon of the description) and stays as is.",
  "levers": [
   {
+   "id": "activeMax",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v52 PRS2",
+   "description": "v52 PRS2: operatives that fight in one raid at most (also the crew size below which a recruit is free)",
+   "config": "campaign"
+  },
+  {
    "id": "archMax",
    "domain": "campaign",
    "default": 2,
@@ -63,6 +71,54 @@
    "default": 3,
    "group": "BLOCK SERVER",
    "description": "BLOCK SERVER: extra integrity per empty crew place (a short-handed cell faces a harder boss)",
+   "config": "campaign"
+  },
+  {
+   "id": "botClass",
+   "domain": "campaign",
+   "default": "GUNNER",
+   "group": "v52 PRS1 (port placeholder)",
+   "description": "v52 PRS1 (port placeholder): bot class",
+   "config": "campaign"
+  },
+  {
+   "id": "botCount",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v52 PRS1 (port placeholder)",
+   "description": "v52 PRS1 (port placeholder): raid bots at most; they fill empty active places (min of this and activeMax minus the active crew)",
+   "config": "campaign"
+  },
+  {
+   "id": "botLevel",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v52 PRS1 (port placeholder)",
+   "description": "v52 PRS1 (port placeholder): bot level",
+   "config": "campaign"
+  },
+  {
+   "id": "botPrefix",
+   "domain": "campaign",
+   "default": "BOT",
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: bot callsign prefix",
+   "config": "campaign"
+  },
+  {
+   "id": "botWeapons",
+   "domain": "campaign",
+   "default": "PISTOL",
+   "group": "v52 PRS1 (port placeholder)",
+   "description": "v52 PRS1 (port placeholder): bot weapons (comma list, no traits)",
+   "config": "campaign"
+  },
+  {
+   "id": "botWeaponStar",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v52 PRS1 (port placeholder)",
+   "description": "v52 PRS1 (port placeholder): bot weapon star",
    "config": "campaign"
   },
   {
@@ -1394,6 +1450,46 @@
    "config": "campaign"
   },
   {
+   "id": "rewardOfferN",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: entries on the netrun-complete reward page",
+   "config": "campaign"
+  },
+  {
+   "id": "rewardPools",
+   "domain": "campaign",
+   "default": "op,imp,impup,wpn,upg",
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: reward pools (comma list: op, imp, impup, wpn, upg), one entry each, in this order before the shuffle",
+   "config": "campaign"
+  },
+  {
+   "id": "rewardUpgrades",
+   "domain": "campaign",
+   "default": "slot,inv,depot,vault,repair",
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: workshop items the upg pool may offer (comma list: slot, inv, depot, vault, repair)",
+   "config": "campaign"
+  },
+  {
+   "id": "rosterCap",
+   "domain": "campaign",
+   "default": 6,
+   "group": "v52 PRS2",
+   "description": "v52 PRS2: operatives the cell holds at most, bench included",
+   "config": "campaign"
+  },
+  {
+   "id": "rosterRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v52 PRS1 / PRS2 (port)",
+   "description": "v52 PRS1 / PRS2 (port): 1 = the start offers startOfferN class + implant pairs (pick startPickN), recruiting only through the netrun-complete reward page (nreward: one entry per pool of rewardPools, cut to rewardOfferN, an operative always among them), roster rosterCap with at most activeMax fighting (the rest on the bench), sell an operative (sellPct % of the recruit price + sellPerLevel per level above 1, asks to confirm), raid bots fill empty active places; 0 = v51",
+   "config": "campaign"
+  },
+  {
    "id": "routeCarryPct",
    "domain": "campaign",
    "default": 100,
@@ -1535,6 +1631,22 @@
    "default": 1,
    "group": null,
    "description": "Held segments per asset unit (1 = one each)",
+   "config": "campaign"
+  },
+  {
+   "id": "sellPct",
+   "domain": "campaign",
+   "default": 50,
+   "group": "v52 PRS2",
+   "description": "v52 PRS2: percent of the recruit price paid for a sold operative",
+   "config": "campaign"
+  },
+  {
+   "id": "sellPerLevel",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v52 PRS2",
+   "description": "v52 PRS2: credits added per operative level above 1 when selling",
    "config": "campaign"
   },
   {
@@ -1807,6 +1919,22 @@
    "default": 1,
    "group": null,
    "description": "Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)",
+   "config": "campaign"
+  },
+  {
+   "id": "startOfferN",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: class + implant pairs offered at the start",
+   "config": "campaign"
+  },
+  {
+   "id": "startPickN",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v52 PRS1",
+   "description": "v52 PRS1: pairs the player picks at the start",
    "config": "campaign"
   },
   {
