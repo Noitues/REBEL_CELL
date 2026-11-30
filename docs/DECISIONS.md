@@ -11941,3 +11941,52 @@ Overnight, designer asleep; coordinator and designer decide. Every lever ships *
   workflow tools: "Yes, lift it". That session and its agents may run `tools/dev/*.py` (check.py, wait_for.py, logsum.py, godot_procs.py,
   parity_sheet.py) and `tools/git/merge_drivers.py`, as plain file commands. Still banned everywhere: Python from stdin (`python -`) and
   solvers outside `tools/run_solver.py`.
+
+## 2026-11-30 Designer playtest (HQ boss) + VS1 balance sheet answers
+Sheets: https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j. Letters: C = netrun fights, R = raids, K = campaign, T = talents. The designer's words are kept as written.
+
+### Playtest findings (designer)
+The designer played the HQ boss fight only so far ("still need to do the rest").
+1. "opening the archive or roster there is no Exit or close button"
+2. "get rid of all yellow grease writing on the combat wheel"
+3. "COuldn't play glitch and it had some illegible text underneath, don't bother with that, just remove it"
+4. "Why are our wedges outlined in pink? Because they activate? Doesn't every wedge activate? If so lets not outline wedges if they activate"
+
+### Sheet answers
+The option text is in brackets.
+
+Netrun fights:
+- C1 B [tier 3 harder: push toward 85% for a reference deck].
+- C2 B [HQ boss harder: aim for 85-90%].
+- C3 "C then A" [FIRE: first one new card or implant, then buff numbers until it wins 65%+].
+- C4 "A and B" [POWER / DISABLE: a counter corp wheel for each AND lower their card numbers].
+- C5 A [raise the four harmless tier 3 wheels one by one].
+- C6 C [tier 2 losable, about 95%].
+- C7 A [the HQ boss stays a stub], "but its the next thing I want to start design on. So ask my questions to define my vision, then you can pitch me 5 ideas for us to refine".
+
+Raids:
+- R1 "Those win rates are far too high at high heat levels. if you are not optimized by heat 75/100 then you should lose. I would expect a 2-3 bot breakdown to be 90 / 60 / 30 / 0 for target win rate (Heat 25/50/75/100)".
+- R2 A [bots are the one exception to "no hired guns"].
+- R3 "clearly support is doing too many roles well. Need to ensure each type has an identity like Rock paper scissors, only more than just the three types. No single type should be able to succeed, and a roster with only 2 role types should also expect to lose. A balance roster should be the target for success. Outliers will exist, that is ok, but in general balanced is our target."
+- R4 "Let me see if I understand raids. We place site assets (weapons, traps, blockades) on locations along the path. Their job is to attack, destroy, disable, impede, or reroute the enemy. We also place down operatives in non-path adjacent locations that have a radius of influence that provides a buff to nearby assets, could also directly influence the enemy waves. Is that right? If so, an asset only defense should be ok if properly typed against the oncoming enemy types. Maybe a HEAT 0/25/50/75/100 win rate of 75/50/25/0/0 for the asset only, single operative, 2-3 bots. Young campaigns are weak and the corporation won't care about them enough to dedicate real resources to remove them. Early raids are generally weak and unvaried in type. Later waves start to increase in numbers per wave, number of waves, and enemy type diversity, as well as special unique enemies for the big raids."
+- R5 "Lone oeprative defense should be very low, 30% or less per above comment".
+- R6 "Heat 100 Raids should be very strong and we should be targetting total HQ integrity loss numbers, not if its reached or not. a Clean HEAT 100 raid defense (0 HQ integrity lost) should be incredibly rare and reserved for the perfect build run and luck."
+- R7 A [accept tight city blocks as variety].
+
+Campaign:
+- K1 "Tune so average play (particularly your AI playtesters who should be weaker than a human) has a campaign WIN rate around 10-20%. How can losing 60% of raids end with only 1 HQ integrity lost and zero lost campaigns. I don't think you are understanding the point of raids. Its for the corporation to regain sites and if that happens and no defense afterwards, the HQ should be hit for integrity loss. Think of the sites as a shield, and anything not blocked by it hits the HQ. Player may need to consider adding defenses after a site to concede the site but protect the HQ."
+- K2 "What does Dug-in mean? I am ok with the concept. I think we need to have more than the minimum offering, so if a run can have 6 reward offers, we should have 30 options in the pool we randomly pull from. Seems we need to get brainstorming and building content."
+- K3 "SCORCHED Earth maybe needs a rework. Something like reclaiming lost sites are considered 1 tier lower for reclaim combat. Basically its easier to reclaim that site, less penalties. Or if that is too weak, just no reclaim action needed, automatically reclaim lost sites"
+- K4 C [aimed repair comes back; a cracked wedge switches off its sticker]: "This was the design, and not sure why it didn't get captured that way. Corrupted wedge disables the sticker on it, so player will want to choose what sticker is reactivated on the repair."
+- K5 "Likely just the bots undervaluing them. The bench effects need to be small 5-10% power gains vs the 50-100% power gains for active effect. They are order of magnitude weaker, but still could be big if it synergizes well with the active roster. I think force the bots to take them and see if the numbers change. If not, then let's tune the numbers up. Can we also do a general power growth synergy evaluation and report on it. I want to review what each tag does, how it interacts with other tags, how many elements utilize each tag, and where any gaps in those numbers exist."
+- K6 "Definitely not one pool, but I don't think its cut and dry rare at tier 2 unique at tier 3. If we make a common, uncommon, rare, epic, unique tier set for cards, then give each a percentage bias to show in card rewards, then we can have one pool and one table that goes Fight Type, Tier Netrun, Percent for Common, Uncommon, Rare, Epic, Unique. Then at each fight reward, all we do is look up the table, roll to see what card rarity we get, then look in the card rarity pool for that type and randomly choose one. Then we can tune the card rewards with a little more accuracy within netrun tiers."
+- K7 A: "I think we are better off developing a system that is formulaic for events, then we can tune and playtest them, and later we can add the narrative and dialog and all that fluff without touching the data. So we would need a list of things like Is it random, fixed; is it a decision or unknown, is there a cost or free, what is gained or lost, etc. Then we build a whole table of events of just data. We will then need to do a similar activity to the reward pool table but for events where we dictate what netrun tiers an event can occur in, are their any dependencies (event #43 must have been seen, or Must have item #123), etc."
+
+Talents:
+- T1 "I think we need to do that power growth audit from above. We need to find a clear identity for each power growth object, the bounds they should live in, and then revisit the built pieces of all of them to ensure they meet that criteria. Take talents for instance. We can look to make it as simple as Major's are Multipliers and Minors are additions to whatever the core talent is. Or we can have talents be big (major) and little (minor) rule breakers or changers."
+- T2 "I think I might want to make stickers fixed, and you live with your placement. You can replace a sticker, but not move." This supersedes PTT2 answer 6A (free moves at HQ).
+- T3 "No, I think we expand each class to 2-3 signatures each, and they start with nothing and level 2 gives the signture choice."
+- T4 "Implant need to be rarer, one operative should see 6-10 over their lifetime. Each netrun is 1-3 depending on if the player spends credits on implants instead of cards, healing, removal or upgrades. Implants should be the most expensive thing in the shop."
+- T5 "When talents settle, we should ensure the bots consider them, for without them their power shouldn't scale fast enough"
+
+Source: port-campaign-b 8dd32903a (relayed by the port session; the designer answered there). Prototype session lane: C1-C6, R1-R6, K1, K2, K3, K5, K6, K7, T1, T3-T5, C7 vision sheet + 5 pitches. Port lane: T2, K4, playtest view fixes; the prototype mirrors T2 and K4 after the port lands them.
