@@ -18,7 +18,7 @@
    "id": "b_cell_doctrine_ghost",
    "proto_id": "GHOST_PROTOCOL",
    "display_name": "GHOST PROTOCOL",
-   "text": "The first fight of each netrun starts with one corp segment already yours.",
+   "text": "The first fight of each netrun starts with one corp wedge already yours.",
    "tags": [
     "INFO"
    ],
@@ -60,7 +60,7 @@
    "id": "b_cell_doctrine_open_source",
    "proto_id": "OPEN_SOURCE",
    "display_name": "OPEN SOURCE",
-   "text": "One extra payload choice on every reward page.",
+   "text": "One extra card choice on every reward page.",
    "tags": [
     "INFO"
    ],

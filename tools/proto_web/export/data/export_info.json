@@ -40,10 +40,6 @@
   "scenarios.json": 2459,
   "ops_vocabulary.json": 65,
   "rng.json": 13,
-  "golden fights": 62,
-  "golden raids": 39,
-  "golden campaigns": 7,
-  "golden campaign checkpoints": 945,
   "code_only.json": 702
  },
  "warnings": [
@@ -54,7 +50,6 @@
   "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
   "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
   "known stale text: weapon COIL base 3: page WPN text says reach 3; the row reach is 2 (no reach offset: LANEG / PULSE / MORTAR / CROSS texts match their rows). Q designer: page text stale",
-  "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale",
-  "scripted fight sf-cordon dropped (script does not play under this page): scripted fight sf-cordon: no legal play for p:HIJACK (hand HIJACK,BULKHEAD,CORDON,CORDON)"
+  "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale"
  ]
 }
