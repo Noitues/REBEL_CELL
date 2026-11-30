@@ -5087,19 +5087,19 @@ const CMP_BOT=(function(){
   /* v9b workshop: the bot spends credits above a floor (a recruit price while one is still ahead, plus BOT_BRING for the raid shop) on permanent power: HQ repair when worn, the device stars it uses, inventory, then weapon slots for the best operatives */
   const BOT_BRING=8;const BOT_DEVS=["BARRICADE","MINE","DECOY","BEACON","TAR","SHOCK"];
   function botWs(C){let g=0;const keep=((C.crew.length<CL.crewPlaces&&!!C.rcand)?CL.recruitCost:0)+BOT_BRING;const can=(w,x)=>!wsWhy(C,w,x)&&C.credits-(w==="slot"?wsSlotCost(C):w==="inv"?CL.buyInv:w==="dev"?CL.buyDevStar:w==="depot"?CL.buyDepot:w==="vault"?CL.buyVault:CL.repairCost)>=keep;
-    while(g++<14){if(C.hqHp<=C.hqMax-3&&can("repair","")&&doMove(C,"ws:repair"))continue;
+    while(g++<14){if(C.hqHp<=C.hqMax-3&&can("repair","")&&doMove(C,botRepair(C,"ws:repair")))continue;
       const dk=BOT_DEVS.find(k=>!C.up.dev[k]&&can("dev",k));if(dk&&doMove(C,"ws:dev:"+dk))continue;
       if(can("inv","")&&doMove(C,"ws:inv"))continue;
       if(can("depot","")&&doMove(C,"ws:depot"))continue;
       if(can("vault","")&&doMove(C,"ws:vault"))continue;
       const op=C.crew.slice().sort((a,b)=>b.lv-a.lv||a.id-b.id).find(o=>can("slot",String(o.id)));if(op&&doMove(C,"ws:slot:"+op.id))continue;
-      if(C.hqHp<C.hqMax&&can("repair","")&&doMove(C,"ws:repair"))continue;break}}
+      if(C.hqHp<C.hqMax&&can("repair","")&&doMove(C,botRepair(C,"ws:repair")))continue;break}}
   function botShop(C){botWs(C);const keep=CL.recruitCost;let g=0;
     if(freeShop(C,"upgrade")){const c=botUp(botDeck(C));if(c)doMove(C,"shop:upgrade:"+c.id)}
     if(freeShop(C,"remove")){const rr=botRunner(C);const c=rr&&rr.deck.length>10?rr.deck.filter(c=>TKB.VAL[c.k]!=null).sort((a,b)=>TKB.VAL[a.k]-TKB.VAL[b.k]||b.id-a.id)[0]:null;if(c&&TKB.VAL[c.k]<=3)doMove(C,"shop:remove:"+c.id)}
     while(g++<6){
     if(!C.safetyNet&&C.credits-CL.shopNet>=keep&&doMove(C,"shop:net"))continue;
-    if(C.hqHp<=C.hqMax-CL.shopHq&&C.credits-CL.shopHqCost>=keep&&doMove(C,"shop:hq"))continue;
+    if(C.hqHp<=C.hqMax-CL.shopHq&&C.credits-CL.shopHqCost>=keep&&doMove(C,botRepair(C,"shop:hq")))continue;
     if(nextThr(C)&&nextThr(C).thr-C.heat<=BOT_HEAT_NEAR&&C.credits-shopHeatCost(C)>=keep&&doMove(C,"shop:heat"))continue;
     break}}
   /* the runner rule (v9a): the highest level, then the deck with the most cards beyond the starter (the developed one), then the lowest id; no forecast */
@@ -5115,6 +5115,8 @@ const CMP_BOT=(function(){
     doMove(C,pick>=0&&!nrWhy(C,pick)?"nr:take:"+pick:"nr:skip")}
   /** v53 bot doctrine (no hidden information): of the offered stickers take the first in the fixed order OPEN SOURCE, GHOST PROTOCOL, HARDLINE, CELL DISCIPLINE, SCORCHED EARTH; put it on the lowest-index free wedge that is not cracked (else the lowest free), so the first two picks touch and make LEAK */
   const BOT_DOC=["b_cell_doctrine_open_source","b_cell_doctrine_ghost","b_cell_doctrine_hardline","b_cell_doctrine_discipline","b_cell_doctrine_scorched"];
+  /** v53 bot repair: with the cell layer the repair is aimed at the lowest cracked /root wedge that holds a doctrine sticker (it switches that sticker back on first); no sticker cracked: the plain repair */
+  const botRepair=(C,base)=>{if(!cellOn(C))return base;const w=C.cell.rootDmg.find(x=>C.cell.doc[x]!=null);return w==null?base:base+":"+w};
   function botCell(C){const K=C.cell;const fo=CL.botCellFirst==="b_cell_doctrine_leak"?["b_cell_doctrine_ghost","b_cell_doctrine_open_source"]:CL.botCellFirst?[CL.botCellFirst]:[];const pk=fo.find(x=>K.offer.includes(x))||BOT_DOC.find(x=>K.offer.includes(x))||K.offer[0];const i=K.offer.indexOf(pk);let w=-1;for(let k=0;k<C.hqMax&&w<0;k++)if(K.doc[k]==null&&!K.rootDmg.includes(k))w=k;for(let k=0;k<C.hqMax&&w<0;k++)if(K.doc[k]==null)w=k;return w>=0&&doMove(C,`doc:pick:${i}@${w}`)}
   /** bot: an active place that is empty (a lost operative) is filled from the bench, the highest level first */
   function botField(C){while(rosterOn(C)&&activeCrew(C).length<activeMax(C)&&C.bench.length){const b=C.bench.map(id=>C.crew.find(o=>o.id===id)).sort((a,c)=>c.lv-a.lv||a.id-c.id)[0];if(!doMove(C,"field:"+b.id))break}}
