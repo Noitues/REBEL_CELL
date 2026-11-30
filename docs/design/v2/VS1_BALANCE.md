@@ -428,3 +428,40 @@ OK-deck reference fights (BLOCK / CHAIN / VIRUS, 30 seeds each = 90 per cell, fi
 Reading: removing GLITCH makes these fights slightly easier (+2 to +3 points won, up to 1.8 less health lost); the OK deck already won 96 to 98 % of them. No other table is affected: stickers and repair do not change the bench decks (the campaign bot never moved a sticker; its aimed repair differs from lowest-first only when a cracked wedge holds a sticker, as in V57 where it never changed a campaign). Not re-run: site / spread / role / route / campaign tables (inputs unchanged; the campaign bot's move lists changed only through the re-recorded goldens).
 
 **Checks.** See the hand-back report; recorded in ENGINE_ORDER section R: `replay_golden.js` main set, `campaigns_layout`, `campaigns_gap0`, `golden_port` at old values, `cell_fuzz.js 10 300`, `sticker_fixture.js`.
+
+## V58d (2026-11-30, page v58-3): what gets through hits the HQ, unit mix by Heat
+Designer R1, R3-R6, K1. Coordinator defaults, designer to confirm. UNFINISHED at hand-back (90 min): see "Not done".
+
+**Levers old -> new.** `hqRaidCapPct` 20 -> 100 (no per-raid cap); `routeHqDmg` 1 (measured 1; kept, Heat 100 reference-crew mean loss 7.4 of 20 at 30 seeds, 2 would overshoot the 4-8 band); NEW `mixRule` 1 (0 = v58-2 doctrine waves; the raid seed no longer rolls a doctrine for site raids); NEW `soloSplit` 0 (second lane from Heat 50; measured, no clear gain, left off); `siteRaidHp50` 130 -> 100, `siteRaidHp75` 200 -> 170, `siteRaidHp100` 320 -> 460 (read through `lvg`; `siteShield` 0 still returns the v57 values). `siteRaidRounds100` 5 kept (7 tried with `soloSplit`: Heat 100 crew 30 -> 30, no change).
+
+**Unit mix by Heat (`RAID_MIX`, page constant; unit i of a wave takes type i mod set size; wave sizes and rounds unchanged).** Heat 25 one type: T, B or H. Heat 50 two: H+B, R+D, B+S, H+W. Heat 75 three: H+B+S, R+D+W, H+D+M, R+B+F. Heat 100 four: H+B+S+D, R+D+W+M, R+B+S+F, H+D+W+E. The seed picks the set.
+
+**Unit -> countering role (`RAID_COUNTER`, first draft of the rock-paper-scissors chart).**
+| unit | counter role | why (page text) |
+|---|---|---|
+| T Trooper | any | no resistance |
+| B Bike | SLOW (then BOMBARD) | 2 cells a tick: tar / jams / block stop it mid-step |
+| H Heavy, R Riot | SHRED | armor 1 / 2, resists SNIPE until exposed |
+| D Drone | BOMBARD | swarm, flies over BLOCK / TAR / MINE |
+| S Sniper | SUPPORT (DECOY) | pins the nearest operator |
+| W Wrecker | BLOCK (+ MEND) | smashes devices |
+| M Mortar | SNIPE | kill early; punishes clumping |
+| F Flanker | SUPPORT (reach) | walks in from behind |
+| E EMP Drone | SNIPE (plain damage) | suppresses TECH first |
+
+**Measured (30 seeds per cell; assets / alone / bots / mixed crew rows; levers as above).**
+| defense | Heat 25 | 50 | 75 | 100 | target |
+|---|---|---|---|---|---|
+| assets only | 47 | 7 | 7 | 0 | 50 / 25 / 0 / 0 |
+| one operative alone | 77 | 37 | 23 | 10 | <=30 / <=30 / 0 / 0 |
+| operative + 2-3 bots | 67 | 40 | 17 | 10 | 90 / 60 / 30 / 0 |
+| crew of 3, mixed (3 role lines) | 97 | 73 | 40 | 30 | 95 / 85 / 50 / 15 |
+| crew of 3, two role lines | 100 | 60 | 33 | 33 | below mixed |
+| crew of 3, one role line | 97 | 63 | 33 | 33 | below mixed |
+HQ integrity lost per raid (mean / clean share), mixed crew: 0.5 / 97 %, 2.6 / 83 %, 5.9 / 63 %, 7.4 / 47 % (target at Heat 100: clean < 5 %, mean loss 4-8).
+
+**Cells still off, and the rule that blocks each.** (1) Alone <= 30 at Heat 25 / 50 contradicts assets-only 50 / 25 at the same Heat: one operative on top of the site assets cannot hold LESS than the assets alone; the targets cannot all hold (designer to resolve). (2) Bots do not beat alone (67 vs 77 at Heat 25): the bot is a level-1 GUNNER with a star-1 PISTOL (`botWeapons`, `botLevel`, port placeholders); `botWeapons=SMG` moved Heat 25 to 80 only. The raid bot places like every raid bot (forecast-driven); the "place more than BARRICADE" policy was not reached. (3) Heat 100 reference crew 30 vs 15 and clean share 47 vs < 5: raising the hp (320 -> 460) and rounds (5 -> 7) barely moves it; the front rule (a stop falls only when its core falls) and the HQ stop defended by the crew's own operative are the blockers. (4) Role-line gaps (mixed vs two vs one) are within noise at 30 seeds (+- 9 points): no clear gap measured.
+
+**Not done.** Campaign table (40 seeds, K1 10-20 %): a 12-seed run was started, see the hand-back report for its numbers if it finished; no campaign tuning rounds. Goldens are NOT re-recorded: `replay_golden.js` pins every golden recorded before v58-3 (no `mixRule` in its levers) to the v58-2 values of the six moved levers (`PIN58D`), 109 files / 32621 steps, 0 mismatches. `golden_port`, fuzz 10 x 300 and `lever_fingerprint.js` not re-run. Export (`raid_mix.json`), BASELINE.md replacement and the site / spread / role re-run not done. Bench: `bench.js shield` rows are now assets / alone / bots / mix3 / two3 / one3 (env `ROWS=a,b` limits them).
+
+**Campaign (K1), 12 seeds only, v58-3 defaults, default bot:** won 7 of 12 (58 %; v58-1 was 96 %); lost seeds 1, 3, 5, 7, 10 (ended after 4-9 launches). HQ integrity lost 112 over 12 campaigns (9.3 each; v58-1 3.6); 8 of 41 raids reached HQ; 41 sites lost on routes (3.4 each); 24 operatives lost (2 each); median launches 13. Site raids held at tiers 25 / 50 / 75 / 100: 3/12, 3/11, 3/11, 0/7. Still OFF target (58 vs 10-20 %); no tuning rounds run (candidates: `heatRaid1..3`, `routeMaxStops`, the Heat 25 / 50 hp).
