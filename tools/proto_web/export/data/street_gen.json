@@ -39,10 +39,13 @@
   "stTier4a": 5,
   "stTier4b": 6,
   "stTier4c": 6,
+  "streetBranch": 1,
   "streetDepth": 8,
   "streetMax": 4,
+  "streetMaxLinks": 2,
   "streetMin": 2,
   "streetSeedMul": 7919,
+  "streetStarts": 3,
   "streetsPerDistrict": 2,
   "termHeal": 5,
   "terminalPct": 25

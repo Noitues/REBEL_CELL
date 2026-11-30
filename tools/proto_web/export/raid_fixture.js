@@ -11,6 +11,7 @@
    The Godot test (tests/unit/test_raid_golden.gd) injects `start`, replays `moves` and compares the golden's own digests. */
 "use strict";
 const fs = require("fs"), path = require("path");
+const cgLayout = require("./cg_layout.js");
 const HERE = __dirname;
 const OUT = process.argv[2] || path.join(HERE, "..", "..", "..", "tests", "fixtures", "b_raid");
 let src = fs.readFileSync(path.join(HERE, "replay_golden.js"), "utf8").replace(/^#!.*\n/, "").replace(/const GOLD=[\s\S]*$/, "module.exports={loadPage,startRun,digestOf,canon};");
@@ -78,14 +79,14 @@ for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   const start = plain(C.rs);
   /* a raid without a library layout runs on the generator's layout (AM.genLayout of its gspec, ENGINE_ORDER E8): carried as gspec.generated so the
      Godot grid builds without the generator (its own test replays layouts.json generator samples) */
-  if (!start.gspec.layout) { const L = AM.__export.genLayout(C.rs.gspec); start.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: [], spur: [] }) }
+  if (!start.gspec.layout) { const cg = !!C.rs.gspec.cg, L = cg ? cgLayout(AM, C.rs.gspec) : AM.__export.genLayout(C.rs.gspec); start.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: cg ? L.noBuild : [], spur: cg ? L.spur : [] }) }
   const sr = C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
   out.push({ file: f, new_state: { seed: last.seed, opt: plain(last.opt), raw: last.raw }, start, site_raid: sr, moves: g.moves.slice(di + 1), deploy_step: di, dock: dockProbe(AM, C.rs, true), sup: supProbe(AM, C.rs), slot: slotProbe(AM, C.rs) });
 }
 /* the raid rounds inside the campaign goldens: the raid state right after each `bot:raid_setup` (the AMR_BOT setup the port does not port) and the
    page's raid digest after the `round` move that follows it */
 const campRounds = [];
-const withGen = (C, AMx) => { const st = plain(C.rs); if (!st.gspec.layout) { const L = AMx.__export.genLayout(C.rs.gspec); st.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: [], spur: [] }) } return st };
+const withGen = (C, AMx) => { const st = plain(C.rs); if (!st.gspec.layout) { const cg = !!C.rs.gspec.cg, L = cg ? cgLayout(AMx, C.rs.gspec) : AMx.__export.genLayout(C.rs.gspec); st.gspec.generated = plain({ id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths.map(p => ({ cells: p.cells })), sites: L.sites || [], noBuild: cg ? L.noBuild : [], spur: cg ? L.spur : [] }) } return st };
 const srOf = C => C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rctx.route.sr.kind, target: C.rctx.route.sr.target, why: C.rctx.route.sr.why, n: C.rctx.route.sr.n, core: C.rctx.route.sr.core, lanes: C.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null;
 const CG = path.join(HERE, "data", "golden", "campaigns");
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {

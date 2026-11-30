@@ -119,4 +119,25 @@ const mkState=(seed,lvRule)=>X.AM.newState(seed,{lv:{wheelRule:lvRule},roster:[{
  const sp=X.AM.rrefSpec("SHRED","ok",75);ck(sp.crew.every(c=>c.wheel&&c.wheel.core&&c.wheel.seg.slice(0,3).every(x=>x)&&c.wheel.seg.slice(3).every(x=>x==="")),"reference crews carry a lv-3 wheel (core + ring 0)");
  const sp2=X.AM.rrefSpec("SHRED","ok",25);ck(sp2.crew.every(c=>c.wheel&&c.wheel.core&&c.wheel.seg.every(x=>x==="")),"lv-2 reference crews: core only");
  ck(sp.crew.every(c=>c.talents.length===2)&&JSON.stringify(X.AM.rrefSpec("SHRED","ok",75))===JSON.stringify(sp),"the flat list stays, the policy is deterministic")}
+{/* V55: the HQ move tal:OPID@A@B against a transcription of talent_wheel.gd why_move / move (open_rings, ring_locked, offer_waiting, segment, nothing_to_move) */
+ const open_rings=w=>{let n=0;for(let c=0;c<w.seg.length;c++)if(w.seg[c]!=="")n=Math.max(n,ring_of(c)+1);return n};
+ const why_move=(o,a,b)=>{if((o.offers||[]).length)return"offer_waiting";const n=o.wheel.seg.length;if(a===b||a<0||b<0||a>=n||b>=n)return"segment";const op=open_rings(o.wheel);if(ring_of(a)>=op||ring_of(b)>=op)return"ring_locked";if(o.wheel.seg[a]===""&&o.wheel.seg[b]==="")return"nothing_to_move";return""};
+ let r=12345;const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};const ids=ROWS.map(x=>x.proto_id);
+ const C=X.newCampaign(7);X.setCUR(C);X.doMove(C,"op:SAPPER");X.doMove(C,"op:GUNNER");X.doMove(C,"start");const o=C.crew[0];
+ ck(C.wheelOn===1&&C.screen==="map","tal check starts on the map with wheelRule 1");let moved=0,refused=0,codes={};
+ for(let k=0;k<400;k++){const seg=Array(9).fill("");const rings=Math.floor(rnd()*4);for(let i=0;i<rings*3;i++)if(rnd()<0.7)seg[i]=ids[Math.floor(rnd()*ids.length)];
+  o.wheel={core:rnd()<0.5?ids[0]:"",seg:seg.slice()};o.offers=rnd()<0.15?[[{k:ids[0]}]]:[];const a=Math.floor(rnd()*13)-2,b=Math.floor(rnd()*13)-2;
+  const why=why_move(o,a,b);const before=JSON.stringify(o);const core=o.wheel.core;const exp=seg.slice();if(!why){const t=exp[a];exp[a]=exp[b];exp[b]=t}
+  const ok=X.doMove(C,"tal:"+o.id+"@"+a+"@"+b);codes[why||"ok"]=(codes[why||"ok"]||0)+1;
+  ck(ok===!why,"tal:"+a+"@"+b+" expected "+(why||"ok")+" got "+ok);
+  if(why){refused++;ck(JSON.stringify(o)===before,"a refused tal move changes nothing ("+why+")")}else{moved++;ck(o.wheel.seg.join()===exp.join(),"tal swap result")}
+  ck(o.wheel.core===core,"the core is fixed")}
+ ck(moved>30&&refused>50,"tal check covers both: "+moved+" moved, "+refused+" refused "+JSON.stringify(codes));
+ ck(X.doMove(C,"tal:"+o.id+"@x@1")===false&&X.doMove(C,"tal:99@0@1")===false&&X.doMove(C,"tal:"+o.id+"@0")===false,"syntax / unknown operative refused");
+ o.offers=[];o.wheel={core:"",seg:[ids[0],ids[1],"","","","","","",""]};const L=X.legal(C).filter(m=>/^tal:/.test(m.id));
+ ck(L.length>0,"legal lists tal moves");
+ {const C2=X.newCampaign(7);X.setCUR(C2);X.doMove(C2,"op:SAPPER");X.doMove(C2,"op:GUNNER");X.doMove(C2,"start");const o2=C2.crew[0];o2.wheel={core:"",seg:[ids[0],ids[1],"","","","","","",""]};o2.offers=[];
+  for(const m of X.legal(C2).filter(m=>/^tal:/.test(m.id))){const C3=JSON.parse(JSON.stringify(C2));X.setCUR(C3);ck(X.doMove(C3,m.id)===true,"every listed tal move is legal: "+m.id)}X.setCUR(C)}
+ const sc=C.screen;C.screen="ops";ck(X.doMove(C,"tal:"+o.id+"@0@1")===false,"tal refused off the workshop screens");C.screen=sc;
+ const C0=(()=>{const c=X.newCampaign(7);return c})();X.CL.wheelRule=0;const Cx=X.newCampaign(7);X.setCUR(Cx);X.doMove(Cx,"op:SAPPER");X.doMove(Cx,"op:GUNNER");X.doMove(Cx,"start");ck(X.doMove(Cx,"tal:"+Cx.crew[0].id+"@0@1")===false,"tal refused with wheelRule 0");X.CL.wheelRule=1}
 console.log(bad?`wheel fixture: ${bad} FAILED`:"wheel fixture: all checks hold");process.exit(bad?1:0);

@@ -50,6 +50,7 @@ function runRaidJob(p) {
     try {
       const spec = raidSpec(X, { ...p, k });
       const C = X.DEV.scenarioBuild(spec); const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
+      if (ok && C.rs && C.rs.ops && C.rs.ops.length) { const s0 = C.rs, o0 = s0.ops[0]; r.free = X.AM.allSpots(s0).filter(c => X.AM.spotFree(s0, c, o0)).length; r.grid = JSON.stringify(s0.gspec.cg || s0.gspec.layout || "gen"); } /* V55: free cells at stop 1 = the cells beside the road an operative may stand on (spotCells that are free for the first operative) */
       if (ok) {
         X.CMA_BOT.raid(C); if (C.screen === "raid" && C.rs && C.rs.result) X.doMove0(C, "continue");
         /* v47: a raid that falls moves on; every later stop is deployed with no campaign credits and played by the bot */
@@ -164,6 +165,8 @@ function buildJobs(tables, o) {
   return { jobs: [...jobs.values()], plan };
 }
 const cellOf = (res, keys) => { let n = 0, held = 0, hq = 0, err = 0, mism = 0; for (const k of keys) { const r = res.get(k); if (!r || !r.rows) { err++; continue; } for (const x of r.rows) { if (x.err || !x.ok) { err++; continue; } n++; held += x.held || 0; hq += x.hq || 0; mism += x.mism || 0; } } return { n, held, pct: pct(held, n), hq: n ? Math.round(10 * hq / n) / 10 : 0, err, mism }; };
+/* V55: held % by free cells at stop 1 (buckets 1-2, 3-4, 5+), per Heat, over every raid of the given job keys */
+const freeBuckets = (res, keys) => { const B = [[1, 2], [3, 4], [5, 1e9]].map(([a, b]) => ({ a, b, n: 0, held: 0 })); const all = []; for (const k of keys) { const r = res.get(k); if (!r || !r.rows) continue; for (const x of r.rows) { if (x.err || !x.ok || x.free == null) continue; all.push(x.free); const b = B.find(q => x.free >= q.a && x.free <= q.b); if (b) { b.n++; b.held += x.held || 0; } } } all.sort((p, q) => p - q); return { B, min: all[0], med: all[all.length >> 1], mean: all.length ? Math.round(100 * all.reduce((p, q) => p + q, 0) / all.length) / 100 : null, max: all[all.length - 1] }; };
 const routeCell = (res, keys) => { let n = 0, s1 = 0, later = 0, reach = 0, hq = 0, fell = 0, err = 0, mism = 0; for (const k of keys) { const r = res.get(k); if (!r || !r.rows) { err++; continue; } for (const x of r.rows) { if (x.err || !x.ok) { err++; continue; } n++; s1 += x.held || 0; later += x.later || 0; reach += x.reach || 0; hq += x.hq || 0; fell += x.fell || 0; mism += x.mism || 0; } } return { n, err, mism, s1: pct(s1, n), later: pct(later, n), reach: pct(reach, n), hq: n ? Math.round(100 * hq / n) / 100 : null, hqWhen: reach ? Math.round(10 * hq / reach) / 10 : null, fell: n ? Math.round(100 * fell / n) / 100 : null }; };
 const sub = (res, plan, filter) => plan.filter(k => filter(JSON.parse(k)));
 
@@ -183,6 +186,9 @@ function render(table, res, plan, o, build) {
       if (table === "site") rows.push(["target", ...[0, 1, 2].map(i => TARGETS.site.alone[i] + " / " + TARGETS.site["+1"][i] + " / " + TARGETS.site["+2"][i] + " / " + TARGETS.site.dormant[i] + " (alone/+1/+2/dormant)")]);
       md += `Held %, crew strength ${str.toUpperCase()}\n\n` + mdTable(["config", ...HEATS.map(x => "Heat " + x)], rows.map(r => r[0] === "target" ? [...r, ...HEATS.slice(3).map(() => "-")] : r)) + "\n";
     }
+    if (table === "site") { const rows = []; const lab = ["1-2", "3-4", "5+"]; const per = HEATS.map(h => freeBuckets(res, sub(res, plan, p => p.str === "ok" && p.heat === h))); for (let i = 0; i < 3; i++) rows.push([lab[i], ...per.map((c, hi) => { const b = c.B[i]; metrics[`site.free.${lab[i]}.${HEATS[hi]}`] = pct(b.held, b.n); return b.n ? `${b.held}/${b.n} (${pct(b.held, b.n)}%)` : "- (0 raids)"; })]);
+      rows.push(["free cells min / median / mean / max", ...per.map((c, hi) => { metrics[`site.freeMedian.${HEATS[hi]}`] = c.med; return `${c.min} / ${c.med} / ${c.mean} / ${c.max}`; })]);
+      md += "Held % by free cells at the stop (stop 1 of the raid; free cells = spot cells beside the road that are free for the first operative at the plan of round 1; every config and role line pooled)\n\n" + mdTable(["free cells", ...HEATS.map(x => "Heat " + x)], rows) + "\n"; }
   } else if (table === "role") {
     const rows = [];
     for (const line of LINES) for (const cn of ["alone", "+1"]) {

@@ -543,6 +543,15 @@
    "id": "dock-sup-override-50",
    "tag": "g:dock-sup-override-50",
    "cap": 60
+  },
+  {
+   "id": "dock-purge-4",
+   "tag": "g:dock-purge-4",
+   "cap": 60,
+   "levers": {
+    "routeRule": 0
+   },
+   "tal": 3
   }
  ],
  "coverage": {

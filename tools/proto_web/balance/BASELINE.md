@@ -1,8 +1,346 @@
-# BASELINE (build v54-1, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
+# BASELINE (build v55-2, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
 
-v54 (2026-11-30): the talent sticker wheel (VS1 V54, port PTT2a) and one parity fix. Item 0: DEAD MAN'S SWITCH now spends its once on a fresh lost wedge (port `takeover_hooks.gd`); it changed no lever-old fingerprint (5-seed campaign move lists + result, `export/lever_fingerprint.js`: 934a3a19 at `cellRule 0`, f4075135 with `rosterRule 0` too, equal to v53-1 on the v53 page, the item-0 page and the final page with `wheelRule 0`). Master lever `wheelRule` 1 (0 = v53): level 2 picks 1 of 3 class SIGNATUREs for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on the 3x3 rings; a MINOR boosts the same-tag talents it touches (up to 2), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to 3). With `wheelRule=0` the role table below ("before") equals the v50-1 role table digit for digit. Not tuned. The bot places by raid power (an index of my own: static damage per round + reach + wall-hp auras; see ENGINE_ORDER section N item 8), so every wheel number below is as good as that index.
+v55 (2026-11-30): raids on the port's real-city grids (VS1 V55, port RGD1 / RR1 / RS1b / RC1 / RB2), the branching netrun street (port PNB1), the HQ wheel move `tal:OPID@A@B` (port PTT2a) and the port's proc names for wheel-talent damage. Levers: `gridSource` 1 (0 = v54 generated site-raid layout), `streetBranch` 1 (0 = v54 street; `streetStarts` 3, `streetMaxLinks` 2). Lever-old fingerprints with `gridSource 0, streetBranch 0, wheelRule 0, cellRule 0`: 934a3a19 (default roster) and f4075135 (`rosterRule 0`), equal to v54-1. The page build is v55-2 (v55-1 was the street commit alone). Not tuned.
 
-HOW THIS FILE WAS MADE (2026-11-30): `role`, `spread`, `site` (10 seeds x 5 lines per cell) and `campaign` (20 seeds) on build v54-1, each with `--lever wheelRule=0` ("before" = v53) and defaults ("after"); `wheel_power.js 20` (raid power per level). The reference crews of the raid tables carry a wheel at `wheelRule 1` (level 2 core only, level 3 core + ring 0, policy in ENGINE_ORDER N item 9), so the raid tables move because the crews do. `route`, `fights`, the raid bots and the doctrine tables did not run again: their inputs are carried from v53-1 / v52-1 / v51-1 / v50-1 (item 0 can move a fight that holds DEAD MAN'S SWITCH: the one golden that does, `02_ref_fire_strong_boss`, moved at move 42; the fights table was not run again).
+HOW THIS FILE WAS MADE (2026-11-30): `site`, `spread`, `role`, `route` (10 seeds x 5 lines per cell) and `campaign` (20 seeds) on build v55-2, "before" with `--lever gridSource=0,streetBranch=0` (the v54 layouts and street), "after" with the defaults. The raid scenarios have campaign seeds 800 + 37 k, outside 1-12, so each hashes onto one of the 12 dumped seeds (ENGINE_ORDER section O item 1); target B2 = street row 1, column 2. `fights`, the raid bots, the doctrine tables and `wheel_power.js` did not run again (no input changed: fights do not read the street or the grids; carried below from the v54-1 file, labelled). The campaign bot now plays the branching street.
+
+FREE CELLS. The table "Held % by free cells" counts, at the plan of round 1 of stop 1, the cells beside the road that the first operative may stand on and that are free (`AM.allSpots` filtered by `spotFree`). The port's rb1 number (min 1 / median 5 / mean 5.34 / max 11 over 180 raids, DECISIONS DENSE6) is the plan screen's FREE CELLS chip, a different count (legal cells of every piece less the cells a piece or a post takes); the two are not the same measure, so no match is claimed. The grids themselves are the port's, cell for cell (433 of 433 reconstruct equal), so the geometry matches; only the count differs.
+
+## site (build v55-2): before (gridSource 0, streetBranch 0 = v54) / after (defaults)
+
+Before:
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 80% | 42% | 58% | 68% |
+| +1 | 98% | 76% | 64% | 64% |
+| +2 | 100% | 98% | 76% | 58% |
+| dormant | 44% | 0% | 0% | 0% |
+| target | 85 / 95 / 100 / <=50 (alone/+1/+2/dormant) | 65 / 85 / 92 / <=10 (alone/+1/+2/dormant) | 40 / 65 / 80 / 0 (alone/+1/+2/dormant) | - |
+
+Held % by free cells at the stop (stop 1 of the raid; free cells = spot cells beside the road that are free for the first operative at the plan of round 1; every config and role line pooled)
+
+| free cells | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| 1-2 | - (0 raids) | - (0 raids) | - (0 raids) | - (0 raids) |
+| 3-4 | - (0 raids) | - (0 raids) | - (0 raids) | - (0 raids) |
+| 5+ | 139/150 (93%) | 108/150 (72%) | 99/150 (66%) | 95/150 (63%) |
+| free cells min / median / mean / max | 15 / 16 / 15.9 / 16 | 17 / 18 / 17.9 / 18 | 17 / 18 / 17.9 / 18 | 17 / 18 / 17.9 / 18 |
+
+wall time 221 s
+
+After:
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 90% | 80% | 82% | 60% |
+| +1 | 98% | 80% | 82% | 64% |
+| +2 | 100% | 92% | 88% | 66% |
+| dormant | 80% | 38% | 26% | 18% |
+| target | 85 / 95 / 100 / <=50 (alone/+1/+2/dormant) | 65 / 85 / 92 / <=10 (alone/+1/+2/dormant) | 40 / 65 / 80 / 0 (alone/+1/+2/dormant) | - |
+
+Held % by free cells at the stop (stop 1 of the raid; free cells = spot cells beside the road that are free for the first operative at the plan of round 1; every config and role line pooled)
+
+| free cells | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| 1-2 | 28/30 (93%) | 24/30 (80%) | 23/30 (77%) | 16/30 (53%) |
+| 3-4 | - (0 raids) | - (0 raids) | - (0 raids) | - (0 raids) |
+| 5+ | 116/120 (97%) | 102/120 (85%) | 103/120 (86%) | 79/120 (66%) |
+| free cells min / median / mean / max | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 |
+
+wall time 245 s
+
+## spread (build v55-2): before (gridSource 0, streetBranch 0 = v54) / after (defaults)
+
+Before:
+
+Held %, crew strength WEAK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 44% | 24% | 32% | 12% |
+| +1 | 88% | 50% | 36% | 22% |
+| +2 | 94% | 74% | 58% | 44% |
+| dormant | 0% | 0% | 0% | 0% |
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 80% | 42% | 58% | 68% |
+| +1 | 98% | 76% | 64% | 64% |
+| +2 | 100% | 98% | 76% | 58% |
+| dormant | 44% | 0% | 0% | 0% |
+
+Held %, crew strength STRONG
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 74% | 78% | 88% | 80% |
+| +1 | 98% | 100% | 98% | 86% |
+| +2 | 100% | 98% | 96% | 80% |
+| dormant | 58% | 20% | 0% | 0% |
+
+wall time 619 s
+
+After:
+
+Held %, crew strength WEAK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 66% | 56% | 50% | 52% |
+| +1 | 94% | 58% | 58% | 52% |
+| +2 | 98% | 76% | 70% | 60% |
+| dormant | 10% | 0% | 0% | 0% |
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 90% | 80% | 82% | 60% |
+| +1 | 98% | 80% | 82% | 64% |
+| +2 | 100% | 92% | 88% | 66% |
+| dormant | 80% | 38% | 26% | 18% |
+
+Held %, crew strength STRONG
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 92% | 80% | 96% | 58% |
+| +1 | 100% | 96% | 94% | 72% |
+| +2 | 100% | 100% | 96% | 80% |
+| dormant | 78% | 54% | 38% | 22% |
+
+wall time 705 s
+
+## role (build v55-2): before (gridSource 0, streetBranch 0 = v54) / after (defaults)
+
+Before:
+
+Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)
+
+| role | config | Heat 25 | Heat 50 | Heat 75 |
+|---|---|---|---|---|
+| BOMBARD | alone | 3/10 (30%) | 1/10 (10%) | 3/10 (30%) |
+| BOMBARD | +1 | 9/10 (90%) | 4/10 (40%) | 6/10 (60%) |
+| SNIPE | alone | 7/10 (70%) | 1/10 (10%) | 6/10 (60%) |
+| SNIPE | +1 | 10/10 (100%) | 7/10 (70%) | 6/10 (60%) |
+| SHRED | alone | 10/10 (100%) | 7/10 (70%) | 4/10 (40%) |
+| SHRED | +1 | 10/10 (100%) | 9/10 (90%) | 5/10 (50%) |
+| REDIRECT | alone | 10/10 (100%) | 2/10 (20%) | 6/10 (60%) |
+| REDIRECT | +1 | 10/10 (100%) | 8/10 (80%) | 5/10 (50%) |
+| SUPPORT | alone | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+| SUPPORT | +1 | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+
+wall time 75 s
+
+After:
+
+Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)
+
+| role | config | Heat 25 | Heat 50 | Heat 75 |
+|---|---|---|---|---|
+| BOMBARD | alone | 5/10 (50%) | 5/10 (50%) | 8/10 (80%) |
+| BOMBARD | +1 | 9/10 (90%) | 6/10 (60%) | 10/10 (100%) |
+| SNIPE | alone | 10/10 (100%) | 7/10 (70%) | 9/10 (90%) |
+| SNIPE | +1 | 10/10 (100%) | 7/10 (70%) | 7/10 (70%) |
+| SHRED | alone | 10/10 (100%) | 9/10 (90%) | 5/10 (50%) |
+| SHRED | +1 | 10/10 (100%) | 8/10 (80%) | 8/10 (80%) |
+| REDIRECT | alone | 10/10 (100%) | 9/10 (90%) | 9/10 (90%) |
+| REDIRECT | +1 | 10/10 (100%) | 9/10 (90%) | 7/10 (70%) |
+| SUPPORT | alone | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+| SUPPORT | +1 | 10/10 (100%) | 10/10 (100%) | 9/10 (90%) |
+
+wall time 150 s
+
+## route (build v55-2): before (gridSource 0, streetBranch 0 = v54) / after (defaults)
+
+Before:
+
+Route [site, HQ] (B2, HQ): stopped at stop 1 (held), stopped later (fell, but no unit reached HQ), reached HQ (a unit got through), HQ damage per raid (mean), per raid that reached it, sites lost per raid
+
+| Heat | target | at HQ | raids | stopped at stop 1 | stopped later | reached HQ | HQ dmg / raid | HQ dmg when reached | sites lost |
+|---|---|---|---|---|---|---|---|---|---|
+| 25 | alone | empty | 50 | 66% | 0% | 34% | 1.28 | 3.8 | 0.34 |
+| 25 | alone | 1 OK | 50 | 66% | 22% | 12% | 0.3 | 2.5 | 0.34 |
+| 25 | +1 | empty | 50 | 90% | 0% | 10% | 0.36 | 3.6 | 0.1 |
+| 25 | +1 | 1 OK | 50 | 90% | 10% | 0% | 0 | - | 0.1 |
+| 25 | +2 | empty | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 25 | +2 | 1 OK | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 50 | alone | empty | 50 | 38% | 0% | 62% | 2.48 | 4 | 0.62 |
+| 50 | alone | 1 OK | 50 | 38% | 38% | 24% | 0.64 | 2.7 | 0.62 |
+| 50 | +1 | empty | 50 | 62% | 0% | 38% | 1.36 | 3.6 | 0.38 |
+| 50 | +1 | 1 OK | 50 | 62% | 24% | 14% | 0.26 | 1.9 | 0.38 |
+| 50 | +2 | empty | 50 | 92% | 0% | 8% | 0.26 | 3.3 | 0.08 |
+| 50 | +2 | 1 OK | 50 | 92% | 4% | 4% | 0.08 | 2 | 0.08 |
+| 75 | alone | empty | 50 | 46% | 0% | 54% | 2.08 | 3.9 | 0.54 |
+| 75 | alone | 1 OK | 50 | 46% | 30% | 24% | 0.8 | 3.3 | 0.54 |
+| 75 | +1 | empty | 50 | 56% | 0% | 44% | 1.62 | 3.7 | 0.44 |
+| 75 | +1 | 1 OK | 50 | 56% | 32% | 12% | 0.32 | 2.7 | 0.44 |
+| 75 | +2 | empty | 50 | 90% | 0% | 10% | 0.3 | 3 | 0.1 |
+| 75 | +2 | 1 OK | 50 | 90% | 8% | 2% | 0.08 | 4 | 0.1 |
+| 100 | alone | empty | 50 | 42% | 0% | 58% | 2.32 | 4 | 0.58 |
+| 100 | alone | 1 OK | 50 | 42% | 46% | 12% | 0.28 | 2.3 | 0.58 |
+| 100 | +1 | empty | 50 | 60% | 0% | 40% | 1.6 | 4 | 0.4 |
+| 100 | +1 | 1 OK | 50 | 60% | 36% | 4% | 0.04 | 1 | 0.4 |
+| 100 | +2 | empty | 50 | 60% | 0% | 40% | 1.6 | 4 | 0.4 |
+| 100 | +2 | 1 OK | 50 | 60% | 32% | 8% | 0.16 | 2 | 0.4 |
+
+Route [site, site, HQ] (B2, C1, HQ): stopped at stop 1 (held), stopped later (fell, but no unit reached HQ), reached HQ (a unit got through), HQ damage per raid (mean), per raid that reached it, sites lost per raid
+
+| Heat | target | at HQ | raids | stopped at stop 1 | stopped later | reached HQ | HQ dmg / raid | HQ dmg when reached | sites lost |
+|---|---|---|---|---|---|---|---|---|---|
+| 25 | alone | empty | 50 | 66% | 22% | 12% | 0.28 | 2.3 | 0.46 |
+| 25 | alone | 1 OK | 50 | 66% | 34% | 0% | 0 | - | 0.46 |
+| 25 | +1 | empty | 50 | 90% | 6% | 4% | 0.12 | 3 | 0.14 |
+| 25 | +1 | 1 OK | 50 | 90% | 10% | 0% | 0 | - | 0.14 |
+| 25 | +2 | empty | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 25 | +2 | 1 OK | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 50 | alone | empty | 50 | 38% | 42% | 20% | 0.72 | 3.6 | 0.84 |
+| 50 | alone | 1 OK | 50 | 38% | 60% | 2% | 0.02 | 1 | 0.84 |
+| 50 | +1 | empty | 50 | 62% | 26% | 12% | 0.4 | 3.3 | 0.5 |
+| 50 | +1 | 1 OK | 50 | 62% | 34% | 4% | 0.14 | 3.5 | 0.5 |
+| 50 | +2 | empty | 50 | 92% | 8% | 0% | 0 | - | 0.08 |
+| 50 | +2 | 1 OK | 50 | 92% | 8% | 0% | 0 | - | 0.08 |
+| 75 | alone | empty | 50 | 46% | 36% | 18% | 0.68 | 3.8 | 0.72 |
+| 75 | alone | 1 OK | 50 | 46% | 48% | 6% | 0.06 | 1 | 0.72 |
+| 75 | +1 | empty | 50 | 56% | 28% | 16% | 0.58 | 3.6 | 0.6 |
+| 75 | +1 | 1 OK | 50 | 56% | 42% | 2% | 0.02 | 1 | 0.6 |
+| 75 | +2 | empty | 50 | 90% | 8% | 2% | 0.06 | 3 | 0.12 |
+| 75 | +2 | 1 OK | 50 | 90% | 10% | 0% | 0 | - | 0.12 |
+| 100 | alone | empty | 50 | 42% | 12% | 46% | 1.78 | 3.9 | 1.04 |
+| 100 | alone | 1 OK | 50 | 42% | 18% | 40% | 1.42 | 3.6 | 1.04 |
+| 100 | +1 | empty | 50 | 60% | 4% | 36% | 1.38 | 3.8 | 0.76 |
+| 100 | +1 | 1 OK | 50 | 60% | 18% | 22% | 0.88 | 4 | 0.76 |
+| 100 | +2 | empty | 50 | 60% | 12% | 28% | 1.08 | 3.9 | 0.7 |
+| 100 | +2 | 1 OK | 50 | 60% | 20% | 20% | 0.7 | 3.5 | 0.7 |
+
+Targets (coordinator, provisional): stage 1 = the site table; HQ reached with one OK operative at HQ and the target alone about 5 / 15 / 25 / 40 % at Heat 25 / 50 / 75 / 100, damage when reached 1 to 4; never 100 % at any tier, never 0 % at Heat 75 / 100.
+
+wall time 942 s
+
+After:
+
+Route [site, HQ] (B2, HQ): stopped at stop 1 (held), stopped later (fell, but no unit reached HQ), reached HQ (a unit got through), HQ damage per raid (mean), per raid that reached it, sites lost per raid
+
+| Heat | target | at HQ | raids | stopped at stop 1 | stopped later | reached HQ | HQ dmg / raid | HQ dmg when reached | sites lost |
+|---|---|---|---|---|---|---|---|---|---|
+| 25 | alone | empty | 50 | 86% | 0% | 14% | 0.56 | 4 | 0.14 |
+| 25 | alone | 1 OK | 50 | 86% | 8% | 6% | 0.14 | 2.3 | 0.14 |
+| 25 | +1 | empty | 50 | 84% | 0% | 16% | 0.64 | 4 | 0.16 |
+| 25 | +1 | 1 OK | 50 | 84% | 16% | 0% | 0 | - | 0.16 |
+| 25 | +2 | empty | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 25 | +2 | 1 OK | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 50 | alone | empty | 50 | 64% | 0% | 36% | 1.44 | 4 | 0.36 |
+| 50 | alone | 1 OK | 50 | 64% | 20% | 16% | 0.4 | 2.5 | 0.36 |
+| 50 | +1 | empty | 50 | 68% | 0% | 32% | 1.22 | 3.8 | 0.32 |
+| 50 | +1 | 1 OK | 50 | 68% | 22% | 10% | 0.26 | 2.6 | 0.32 |
+| 50 | +2 | empty | 50 | 84% | 0% | 16% | 0.6 | 3.8 | 0.16 |
+| 50 | +2 | 1 OK | 50 | 84% | 12% | 4% | 0.1 | 2.5 | 0.16 |
+| 75 | alone | empty | 50 | 80% | 2% | 18% | 0.7 | 3.9 | 0.2 |
+| 75 | alone | 1 OK | 50 | 80% | 14% | 6% | 0.16 | 2.7 | 0.2 |
+| 75 | +1 | empty | 50 | 82% | 0% | 18% | 0.72 | 4 | 0.18 |
+| 75 | +1 | 1 OK | 50 | 82% | 12% | 6% | 0.22 | 3.7 | 0.18 |
+| 75 | +2 | empty | 50 | 86% | 0% | 14% | 0.46 | 3.3 | 0.14 |
+| 75 | +2 | 1 OK | 50 | 86% | 10% | 4% | 0.14 | 3.5 | 0.14 |
+| 100 | alone | empty | 50 | 76% | 0% | 24% | 0.96 | 4 | 0.24 |
+| 100 | alone | 1 OK | 50 | 76% | 24% | 0% | 0 | - | 0.24 |
+| 100 | +1 | empty | 50 | 80% | 0% | 20% | 0.8 | 4 | 0.2 |
+| 100 | +1 | 1 OK | 50 | 80% | 18% | 2% | 0.04 | 2 | 0.2 |
+| 100 | +2 | empty | 50 | 78% | 0% | 22% | 0.88 | 4 | 0.22 |
+| 100 | +2 | 1 OK | 50 | 78% | 22% | 0% | 0 | - | 0.22 |
+
+Route [site, site, HQ] (B2, C1, HQ): stopped at stop 1 (held), stopped later (fell, but no unit reached HQ), reached HQ (a unit got through), HQ damage per raid (mean), per raid that reached it, sites lost per raid
+
+| Heat | target | at HQ | raids | stopped at stop 1 | stopped later | reached HQ | HQ dmg / raid | HQ dmg when reached | sites lost |
+|---|---|---|---|---|---|---|---|---|---|
+| 25 | alone | empty | 50 | 86% | 12% | 2% | 0.06 | 3 | 0.24 |
+| 25 | alone | 1 OK | 50 | 86% | 14% | 0% | 0 | - | 0.24 |
+| 25 | +1 | empty | 50 | 84% | 12% | 4% | 0.12 | 3 | 0.2 |
+| 25 | +1 | 1 OK | 50 | 84% | 16% | 0% | 0 | - | 0.2 |
+| 25 | +2 | empty | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 25 | +2 | 1 OK | 50 | 100% | 0% | 0% | 0 | - | 0 |
+| 50 | alone | empty | 50 | 64% | 14% | 22% | 0.46 | 2.1 | 0.58 |
+| 50 | alone | 1 OK | 50 | 64% | 34% | 2% | 0.08 | 4 | 0.58 |
+| 50 | +1 | empty | 50 | 68% | 24% | 8% | 0.14 | 1.8 | 0.44 |
+| 50 | +1 | 1 OK | 50 | 68% | 32% | 0% | 0 | - | 0.44 |
+| 50 | +2 | empty | 50 | 84% | 12% | 4% | 0.06 | 1.5 | 0.2 |
+| 50 | +2 | 1 OK | 50 | 84% | 16% | 0% | 0 | - | 0.2 |
+| 75 | alone | empty | 50 | 80% | 12% | 8% | 0.18 | 2.3 | 0.32 |
+| 75 | alone | 1 OK | 50 | 80% | 18% | 2% | 0.08 | 4 | 0.32 |
+| 75 | +1 | empty | 50 | 82% | 12% | 6% | 0.16 | 2.7 | 0.3 |
+| 75 | +1 | 1 OK | 50 | 82% | 18% | 0% | 0 | - | 0.3 |
+| 75 | +2 | empty | 50 | 86% | 6% | 8% | 0.22 | 2.8 | 0.22 |
+| 75 | +2 | 1 OK | 50 | 86% | 14% | 0% | 0 | - | 0.22 |
+| 100 | alone | empty | 50 | 76% | 4% | 20% | 0.74 | 3.7 | 0.46 |
+| 100 | alone | 1 OK | 50 | 76% | 12% | 12% | 0.42 | 3.5 | 0.46 |
+| 100 | +1 | empty | 50 | 80% | 2% | 18% | 0.7 | 3.9 | 0.4 |
+| 100 | +1 | 1 OK | 50 | 80% | 12% | 8% | 0.26 | 3.3 | 0.4 |
+| 100 | +2 | empty | 50 | 78% | 4% | 18% | 0.7 | 3.9 | 0.4 |
+| 100 | +2 | 1 OK | 50 | 78% | 10% | 12% | 0.48 | 4 | 0.4 |
+
+Targets (coordinator, provisional): stage 1 = the site table; HQ reached with one OK operative at HQ and the target alone about 5 / 15 / 25 / 40 % at Heat 25 / 50 / 75 / 100, damage when reached 1 to 4; never 100 % at any tier, never 0 % at Heat 75 / 100.
+
+wall time 828 s
+
+## campaign (build v55-2): before (gridSource 0, streetBranch 0 = v54) / after (defaults)
+
+Before:
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 1, 75: 8, 100: 4; raids that reached HQ (a unit got through) 4 of 78; HQ stops fought 20 (0 with nobody at HQ); sites lost on a route 49
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 8/20 | 9/20 | 11/20 | 9/18 / 0/0 | 13 | 49 | 18 | 1 | 3 (seed 7) | 282 | 0 | 53 | 0 | 32.1/57.5/79.6 |
+
+Per seed: 1:W/10l/0x 2:W/11l/0x 3:W/15l/0x 4:W/11l/0x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/14l/0x 10:W/12l/1x 11:W/18l/0x 12:W/15l/1x 13:W/17l/3x 14:W/18l/2x 15:W/17l/3x 16:W/15l/0x 17:W/12l/0x 18:W/14l/2x 19:W/14l/1x 20:W/12l/0x
+
+Cell layer (cellRule 1): /root cracks per campaign (mean) 0.7, campaigns with a crack 4 of 20; netruns completed (mean) 11.4; milestones reached (mean) 5.8; stickers placed (mean) 5; site raids held 37; SCORCHED EARTH integrity banked 0. Doctrine picked (campaigns of 20 that placed it): discipline 20, ghost 20, hardline 20, open_source 20, scorched 20.
+
+Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
+
+| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
+|---|---|---|---|---|---|---|---|
+| Heat 25 | 20 | 1.9 | 2 | 2 | 1.1 | 2.4 | 1 / 1 / 3 (1 operative) |
+| Heat 50 | 19 | 1.6 | 2.2 | 2.5 | 1.4 | 3.9 | 1 / 1.4 / 3 (1 operative) |
+| Heat 75 | 18 | 1.7 | 2.2 | 2.8 | 1.4 | 5.6 | 1 / 2.4 / 3 (1 operative) |
+| Heat 100 | 17 | 1.6 | 2.1 | 2.5 | 1.4 | 5.4 | - / - / - (1 operative) |
+
+Credits available before each raid: min 0, median 3, mean 4.2 (n 78)
+
+wall time 473 s
+
+After:
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 0, 75: 20, 100: 13; raids that reached HQ (a unit got through) 10 of 78; HQ stops fought 27 (0 with nobody at HQ); sites lost on a route 58
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 7/20 | 8/20 | 6/20 | 6/18 / 0/0 | 33 | 58 | 16 | 0 | 4 (seed 18) | 291 | 0 | 44 | 0 | 30.8/56.8/79.4 |
+
+Per seed: 1:W/16l/3x 2:W/13l/0x 3:W/17l/1x 4:W/15l/1x 5:W/15l/0x 6:W/15l/1x 7:W/14l/0x 8:W/13l/0x 9:W/13l/1x 10:W/12l/1x 11:W/14l/0x 12:W/15l/0x 13:W/17l/2x 14:W/16l/0x 15:W/11l/0x 16:W/12l/0x 17:W/18l/2x 18:W/19l/4x 19:W/15l/0x 20:W/11l/0x
+
+Cell layer (cellRule 1): /root cracks per campaign (mean) 1.7, campaigns with a crack 7 of 20; netruns completed (mean) 12; milestones reached (mean) 5.6; stickers placed (mean) 5; site raids held 27; SCORCHED EARTH integrity banked 0. Doctrine picked (campaigns of 20 that placed it): discipline 20, ghost 20, hardline 20, open_source 20, scorched 20.
+
+Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
+
+| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
+|---|---|---|---|---|---|---|---|
+| Heat 25 | 20 | 2 | 2.1 | 2.1 | 1.1 | 2.6 | 1 / 1 / 3 (1 operative) |
+| Heat 50 | 19 | 1.6 | 2.1 | 2.3 | 1.3 | 4.9 | 1 / 1.4 / 3 (1 operative) |
+| Heat 75 | 17 | 2.1 | 2.4 | 2.9 | 1.2 | 5.5 | 1 / 2.4 / 3 (1 operative) |
+| Heat 100 | 17 | 1.6 | 2.2 | 2.9 | 1.4 | 5.5 | - / - / - (1 operative) |
+
+Credits available before each raid: min 0, median 4, mean 5 (n 78)
+
+wall time 537 s
+
+# Carried from the v54-1 file (inputs unchanged for the tables not rerun above; the raid tables below are the v54 layout numbers)
 
 ## role (build v54-1, 10 seeds x 5 lines per cell): before (wheelRule 0 = v53) / after (defaults)
 

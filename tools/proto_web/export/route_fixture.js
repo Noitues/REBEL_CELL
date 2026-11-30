@@ -13,6 +13,9 @@
    The Godot tests (tests/unit/test_raid_route.gd, test_raid_golden.gd) compare the port's RaidRoute against these. */
 "use strict";
 const fs = require("fs"), path = require("path"), VM = require("vm");
+const cgLayout = require("./cg_layout.js");
+/* SY10: a stop played on a city grid (gspec.cg) carries that grid as gspec.generated (cg_layout.js) so the Godot replay builds the same grid */
+const withCg = (st, AMx) => { if (st.gspec && st.gspec.cg) { const L = cgLayout(AMx, st.gspec); st.gspec.generated = { id: L.id, name: L.name, W: L.W, H: L.H, hq: L.hq, paths: L.paths, sites: L.sites, noBuild: L.noBuild, spur: L.spur } } return st };
 const HERE = __dirname;
 const OUT = process.argv[2] || path.join(HERE, "..", "..", "..", "tests", "fixtures", "b_raid", "routes.json");
 let src = fs.readFileSync(path.join(HERE, "replay_golden.js"), "utf8").replace(/^#!.*\n/, "").replace(/const GOLD=[\s\S]*$/, "module.exports={loadPage,startRun,digestOf,canon};");
@@ -57,7 +60,7 @@ function probeRun(c, label, moves, apply) {
       nexts.push({ label: label + " move " + i, lv: lvOf(c), pre: preRaid, carry: plain(C2.rctx.carry), slog: plain(C2.rctx.slog), sup_used: C2.rctx.supUsed.slice(), fell: C2.rctx.fell.slice(), stop_idx: C2.rctx.stopIdx, stops: C2.rctx.stops.slice(),
         snap: snapOf(c), target: C2.rctx.sr.target, kind: C2.rctx.sr.kind, sr_why: C2.rctx.sr.why });
     if (isDep && calls.length) { const last = calls[calls.length - 1];
-      stopRec = { label: label + " move " + i, file: label, at: i, raid_seed: raidSeed, stop_idx: C2.rctx.stopIdx, carry: plain(C2.rctx.carry), lv: lvOf(c), new_state: last, start: plain(C2.rs),
+      stopRec = { label: label + " move " + i, file: label, at: i, raid_seed: raidSeed, stop_idx: C2.rctx.stopIdx, carry: plain(C2.rctx.carry), lv: lvOf(c), new_state: last, start: withCg(plain(C2.rs), c.AM),
         site_raid: C2.rctx.route.sr ? plain({ kind: C2.rctx.route.sr.kind, target: C2.rctx.route.sr.target, why: C2.rctx.route.sr.why, n: C2.rctx.route.sr.n, core: C2.rctx.route.sr.core, lanes: C2.rctx.route.sr.lanes.map(l => [l.side, l.from, !!l.far]) }) : null };
       stops.push(stopRec) }
   }
