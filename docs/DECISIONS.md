@@ -17987,3 +17987,8 @@ fight plans, talents, weapons, implants, bosses) in the existing slots and data 
 makes the art each new item needs (icons, stickers, pictograms) in the existing kits. New animations or mechanics are built too.
 Everything new is listed in the AM brief (docs/handoff/OVERNIGHT_2026-11-29.md, "New tonight") for the designer to review.
 Standing rules still hold: Solace only, corp never scales off the player build, deterministic, no magic numbers.
+
+## 2026-11-29 OVERNIGHT default, designer to confirm: stash LEAVE when it offers nothing (V51 parity)
+The stash / terminal event (StreetSession._event_move) offers heal, implant and upgrade only; with full health, no implant and every sticker
+upgraded, no move is legal (soft lock). The prototype (V51) adds a "leave" move legal only when it offers nothing at all; the port
+mirrors it as move `leave` (same rule). Built with the V52 importer work.

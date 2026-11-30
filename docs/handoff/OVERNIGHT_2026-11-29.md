@@ -20,3 +20,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 21:02 prototype: V51-V55 strict mirrors first; gap content after V55, flagged new_1129 in the export; list at docs/design/v2/VS1_NEW_TONIGHT.md (game-v2).
 - 21:04 art-pass PTT3 started on art/ptt3 (talent pictograms per tag, core sticker, pen loop, BENCH tag into the kit + a small view seam).
 - 21:16 art/ptt3 merged 879414f86 (talent tests 18/18 green). New tonight: 11 talent pictograms, one per tag + neutral (ECON = coins, KIT = crate), first pass; sheet D:/rc_tmp/critic/ptt3/ptt3_sheet.png.
+- 21:20 V51 landed on game-v2 8eb5f8c98 (PRP2, CB28, RW17, PTU1 levers; fights t1 100 / t2 100 / t3a 95 / t3b 94 / boss 100, campaign bot 20/20, HQ damage 12 -> 22). Stash LEAVE soft-lock gap found; port fix queued with V52.
