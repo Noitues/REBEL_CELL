@@ -29,6 +29,7 @@ const WHY_NO_TRANSFORM := "no_transform_target"
 const WHY_FULL := "health_full"
 const WHY_POWER_PICK := "power_pick_no_reroll"
 const WHY_NO_IMPLANT := "no_implant"
+const WHY_STASH_OFFERS := "stash_offers_something"  # SLV1: the stash's LEAVE is legal only when it offers nothing
 ## Street end kinds.
 const OVER_CLEARED := "cleared"
 const OVER_DEAD := "dead"
@@ -778,9 +779,28 @@ func stash_upgrade_why(x: String) -> Dictionary:
 	return {}
 
 
+## SLV1 (DECISIONS 2026-11-29): why the stash's LEAVE is refused ({} = legal). Legal only when heal, implant and upgrade are all
+## refused (full health, no implant offered, every sticker upgraded): otherwise the soft lock cannot arise. Pure and free; the
+## stash view asks this same function.
+func stash_leave_why() -> Dictionary:
+	var o: StreetOfferState = c.offer
+	if c.street.hp < c.street.max_hp:
+		return _no(WHY_STASH_OFFERS, {"option": "heal"})
+	if o != null and o.imp != "":
+		return _no(WHY_STASH_OFFERS, {"option": "implant"})
+	if stash_upgrade_why("").is_empty():
+		return _no(WHY_STASH_OFFERS, {"option": "upgrade"})
+	return {}
+
+
 func _event_move(a: String, b: String = "") -> Dictionary:
 	var o: StreetOfferState = c.offer
 	match a:
+		"leave":
+			var lw: Dictionary = stash_leave_why()
+			if not lw.is_empty():
+				return lw
+			return next_floor()
 		"heal":
 			if c.street.hp >= c.street.max_hp:
 				return _no(WHY_FULL)

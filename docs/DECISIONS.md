@@ -17992,3 +17992,6 @@ Standing rules still hold: Solace only, corp never scales off the player build, 
 The stash / terminal event (StreetSession._event_move) offers heal, implant and upgrade only; with full health, no implant and every sticker
 upgraded, no move is legal (soft lock). The prototype (V51) adds a "leave" move legal only when it offers nothing at all; the port
 mirrors it as move `leave` (same rule). Built with the V52 importer work.
+
+## 2026-11-29 SLV1: stash LEAVE when it offers nothing
+The overnight default (stash LEAVE when it offers nothing) is built. `StreetSession._event_move` has a move `leave`, legal only when heal (health below max), implant (an implant offered) and upgrade (an un-upgraded sticker) are all refused; otherwise it is refused with `stash_offers_something` and the first legal option. The pure check is `StreetSession.stash_leave_why()`; the stash page (b_reward_screen) shows a LEAVE sticker only when it returns {}, and Enter accepts it. `leave` returns next_floor(). The jump driver leaves a stash with nothing to take. No numbers; legacy move vocabulary unchanged. Test: tests/unit/test_slv1_stash_leave.gd.

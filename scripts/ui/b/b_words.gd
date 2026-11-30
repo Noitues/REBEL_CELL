@@ -230,6 +230,7 @@ static func code_word(code: String) -> String:
 		"no_transform_target": return _t(TranslationServer.translate("Nothing to transform it into."))
 		"health_full": return _t(TranslationServer.translate("Health is full."))
 		"power_pick_no_reroll": return _t(TranslationServer.translate("A power pick cannot be rerolled."))
+		"stash_offers_something": return _t(TranslationServer.translate("The stash still offers something."))
 		"no_implant": return _t(TranslationServer.translate("No implant here."))
 		"fight_over": return _t(TranslationServer.translate("The fight is over."))
 		"no_target": return _t(TranslationServer.translate("No segment it can target."))

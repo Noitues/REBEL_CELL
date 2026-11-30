@@ -87,6 +87,8 @@ const CHECK_STEP := 28.0
 ## The confirm control at the book's foot right (with its [SPACE] hint under it).
 const CONFIRM_AT := Vector2(1046, 640)
 const CONFIRM_SIZE := Vector2(212, 56)
+## SLV1: the stash's LEAVE sticker sits left of TAKE IT (offset from CONFIRM_AT), shown only when StreetSession.stash_leave_why() is {}.
+const STASH_LEAVE_OFF := Vector2(-236.0, 0.0)
 ## CO2-b5: the confirm sticker's lettering is the old plate word's size plus this (px), the sticker being the page's verb.
 const CONFIRM_STICKER_PLUS := 6.0
 ## PTD1 ST2: the stash scene. The box's corner (frame px), the deck anchor's size; in the box's
@@ -278,7 +280,7 @@ func select_move(m: String) -> bool:
 		"uniq":
 			sel_uq = b
 			_pix = P_UNIQ if b != "skip" else _pix
-		"heal", "implant", "upgrade2": sel_term = a
+		"heal", "implant", "upgrade2", "leave": sel_term = a
 		"upgrade":
 			sel_term = a
 			if b.is_valid_int():
@@ -526,6 +528,21 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		if _confirm != null and not _confirm.disabled:
 			_press_continue()
 			accept_event()
+	elif k != null and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and is_visible_in_tree() and gs != null:
+		if _leave_legal():  # SLV1: Enter accepts the stash's only move
+			_press_leave()
+			accept_event()
+
+
+## SLV1: the stash's LEAVE is on offer (the same pure check the rules use).
+func _leave_legal() -> bool:
+	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and gs.ss.stash_leave_why().is_empty()
+
+
+## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
+func _press_leave() -> void:
+	sel_term = "leave"
+	confirm()
 
 
 func _rebuild() -> void:
@@ -1407,6 +1424,14 @@ func _build_terminal() -> void:
 		_stash_kit(box, s)  # offered only when hurt (the rules refuse it at full health)
 	if sel_term == "upgrade":
 		_stash_picker(scene)
+	if _leave_legal():
+		var lv: VerbSticker = BVerb.sticker(tr("LEAVE"), VerbSticker.Fill.WHITE, float(UiTheme.font_px(UiTheme.HEADING)))
+		lv.name = "Move_leave"
+		lv.set_meta("move", "leave")
+		lv.position = CONFIRM_AT + STASH_LEAVE_OFF + (CONFIRM_SIZE - lv.size) * 0.5
+		lv.pressed.connect(_press_leave)
+		scene.add_child(lv)
+		items["leave"] = lv
 
 
 ## The shared button of one stash choice over `r` (host px), turned `tilt` radians: its hover pen (loop + words), the press.

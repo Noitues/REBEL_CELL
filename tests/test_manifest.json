@@ -705,6 +705,10 @@
 			"seconds": 45.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_slv1_stash_leave.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ptu1_upgrade_sticker.gd": {
 			"seconds": 4.0,
 			"tier": "fast"
