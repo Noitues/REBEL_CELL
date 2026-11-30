@@ -1066,7 +1066,7 @@ function newEv(){return{pointed:[],fired:[],ptr:[],extra:[],flips:[],took:[],spi
 function arrow(ev,to,txt,k,from){if(ev&&ev.act)ev.act.arr.push({from:from!=null?from:ev.act.i,to,txt,k})}
 const snapOf=s=>({rot:s.rot,segs:s.segs.map(g=>({...g,st:{...g.st}}))});
 function flip(s,i,ev){const g=s.segs[i];const had=g.virus;if(g.owner==="us"&&isPS(s,i))return;if(g.owner==="us"&&pwr(s,"U_DEAD")&&!s.inDead){s.inDead=true;const a0=s.aoe;s.aoe=true;for(const j of nbx(s,i,"p"))if(s.segs[j].owner==="corp"&&s.segs[j].hp>0)hit(s,j,LV.uDeadHand,ev);s.aoe=a0;s.inDead=false}delete s.marks[i];s.charges=s.charges.filter(c=>c.i!==i);
-  if(g.owner==="us"&&s.ph==="end"&&s.cfg.imp.DEADMAN&&!ev.dm&&!ev.inSpk&&!ev.fresh.includes(i)){ev.dm=true;spikeFire(s,i,ev,"DEAD MAN'S SWITCH",true)}
+  if(g.owner==="us"&&s.ph==="end"&&s.cfg.imp.DEADMAN&&!ev.dm&&!ev.inSpk){ev.dm=true;spikeFire(s,i,ev,"DEAD MAN'S SWITCH",true)}
   g.owner=g.owner==="us"?"corp":"us";g.hp=s.cfg.flipHp+(g.owner==="corp"&&s.cfg.escFlip?s.cfg.escHp*(s.escSteps||0):0);g.virus=0;g.st={};
   if(g.owner==="us"){if(rsN(s,"FRAGILE")>0)g.hp=Math.max(1,g.hp-LV.stFragile);if(s.cs&&s.cs.REBOOTW>0&&s.cfg.rebootType===g.type)g.st.REBOOT=s.cs.REBOOTW}else if(rsN(s,"PLATING")>0){s.rs.PLATING--;if(!s.rs.PLATING)delete s.rs.PLATING}
   ev.flips.push(i);if(s.ph==="end")ev.fresh.push(i);
@@ -5387,7 +5387,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v53-1 (2026-11-29)";
+const BUILD_ID="v54-0 (2026-11-30)";
 if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
