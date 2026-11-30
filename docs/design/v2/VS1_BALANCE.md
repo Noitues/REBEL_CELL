@@ -413,3 +413,18 @@ On target: assets Heat 25 / 50 / 75 (13 vs 0) / 100; bots Heat 50 (57 vs 60) and
 Where campaigns end: 26 won, 1 lost (seed 20 after 9 launches; HQ integrity 0 / no operatives / boss not split out by the bench). v57 reference (v55-2 numbers, 40 seeds, 100 % won, HQ damage 1.07 per campaign, 40 % of raids held): the shield raised HQ damage to 3.6 per campaign and lost sites to 4.4 per campaign, but the bots still win 96 %. Target 10-20 %: OFF TARGET, no tuning rounds run (the 3 rounds are not done: one 18-seed campaign pass is about 8 minutes at 3 jobs, and the hour went into the rule, the table and the goldens). Candidate levers for the next round: raid cadence (`heatRaid1..3`, how often Heat reaches a raid), `hqRaidCapPct`, `routeHqDmg`, `routeMaxStops`, and the raid numbers above; fights not touched.
 
 **Checks.** `replay_golden.js` main set 0 mismatches (109 files, 32567 steps), `campaigns_layout` 0 (7, 29110), `campaigns_gap0` 0 (7, 23375), `golden_port` 0 (107, 14811) at old values with `siteShield:0` added to the env line; `cell_fuzz.js 10 300` clean (10 campaigns, 2696 moves, 0 throws, 0 no-legal-move, 0 wedge mismatches); `lever_fingerprint.js`: the v57-1 page gives f30973ea (seeds 1-5 all won, 4178 / 3977 / 4428 / 5264 / 3620 moves); the v58-1 run at `{"siteShield":0}` was still running at hand-back and is NOT verified (the replays of the gap0, layout and golden_port sets at `siteShield` 0 are). Goldens changed: the six raid goldens 34-39 (armory, route hold / second / hq, heat 100, dock override) re-recorded under the new defaults; campaign goldens (main, layout, gap0 and their sources) carry `siteShield: 0` in their header levers instead of being re-recorded. Not done: a campaign golden recorded at `siteShield` 1.
+
+## V58c (2026-11-30, page v58-2): fixed stickers, aimed repair, GLITCH removed
+Bench only, no tuning. Fights that used GLITCH: the NOISE wheel (plan stat, gl, stt) and the BLOCK SERVER phase 1 (wl, tcs, gl); LANDFILL (bn, gl, pg) has no bench cell (its golden `32_syn_landfill_5` is re-recorded). Steps: NOISE and boss phase 1 lose the dump (NO DUMP); LANDFILL dumps 2 more BURN.
+
+OK-deck reference fights (BLOCK / CHAIN / VIRUS, 30 seeds each = 90 per cell, fight search), `bench.js fights` with `FC=t3a,t3b,boss FW=noise,boss`, junkGlitch 1 (before) / 0 (after):
+
+| cell | wheel | won before | won after | health lost before | after | turns before | after |
+|---|---|---|---|---|---|---|---|
+| t3a | NOISE | 98 % | 100 % | 10.6 | 8.8 | 10.4 | 9.9 |
+| t3b | NOISE | 96 % | 98 % | 13.2 | 13.0 | 10.9 | 11.0 |
+| boss | BLOCK SERVER | 97 % | 100 % | 15.2 | 14.5 | 15.9 | 15.1 |
+
+Reading: removing GLITCH makes these fights slightly easier (+2 to +3 points won, up to 1.8 less health lost); the OK deck already won 96 to 98 % of them. No other table is affected: stickers and repair do not change the bench decks (the campaign bot never moved a sticker; its aimed repair differs from lowest-first only when a cracked wedge holds a sticker, as in V57 where it never changed a campaign). Not re-run: site / spread / role / route / campaign tables (inputs unchanged; the campaign bot's move lists changed only through the re-recorded goldens).
+
+**Checks.** See the hand-back report; recorded in ENGINE_ORDER section R: `replay_golden.js` main set, `campaigns_layout`, `campaigns_gap0`, `golden_port` at old values, `cell_fuzz.js 10 300`, `sticker_fixture.js`.

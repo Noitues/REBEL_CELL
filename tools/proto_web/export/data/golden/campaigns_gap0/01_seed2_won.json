@@ -4,6 +4,8 @@
  "seed": 2,
  "levers": {
   "siteShield": 0,
+  "stickerFixed": 0,
+  "junkGlitch": 1,
   "gap1129": 0
  },
  "ops": "SAPPER+GUNNER",
