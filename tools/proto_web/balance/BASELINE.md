@@ -1,8 +1,114 @@
-# BASELINE (build v50-1, defaults; `node tools/proto_web/balance/bench.js all` and `bench.js fights`)
+# BASELINE (build v51-1, defaults; `node tools/proto_web/balance/bench.js all` and `bench.js fights`)
 
-v50 (2026-11-16): lever `supOverride` 1 (a defender's full-strength weapon may be docked on a socket a supporter's weapon holds; the supporter's weapon goes back undocked) and the bot's dock order (the defender first, supporters fill what is left, override by the exact forecast). `supOverride` 0 + the old order = v49-1 (42-raid and 5-seed campaign fingerprints equal). Purchasing is unchanged.
+v51 (2026-11-29): port rules parity (VS1 step 0). Levers (old value = v50 exactly): `allAct` 1 / `pointedActs` 2 (PRP2: every own wedge acts once at END TURN, a pointed one twice), `drawReshuffle` 1 (CB28), `overCapPay` 0 (RW17: no credits for over-cap segments), `mfFreeMove` 0 and `stashUp` 1 (PTU1: no free mainframe action; the stash gives one free upgrade, not two random ones). With the five at their old values the 5-seed campaign and the 3-seed fights fingerprints equal v50-1, and the 20-seed campaign below ("before") equals the v50-1 numbers of the previous baseline. Not retuned.
 
-HOW THIS FILE WAS MADE (2026-11-16): every table except `fights` was run on build v50-1: `site`, `spread`, `role` 10 seeds (D:/rc_tmp/v50/b_site50, b_spread50, b_role50), `route` 6 seeds x 5 lines per cell (30 raids per cell: +-9 points; b_route50), `campaign` 20 seeds (b_camp50). `fights` (20 seeds per wheel x 3 builds) is the v48-1 run, unchanged inputs (no fight rule changed). The Heat 100 check with 30 seeds x 5 lines (150 raids per cell) is D:/rc_tmp/v50/h100_v50.txt against h100_v49.txt. `purge` was not run.
+HOW THIS FILE WAS MADE (2026-11-29): `fights` (20 seeds per wheel x 3 builds) and `campaign` (20 seeds) run twice on build v51-1, levers old ("before", `--lever allAct=0,pointedActs=2,drawReshuffle=0,overCapPay=1,mfFreeMove=1,stashUp=0`) and defaults ("after"); D:/rc_tmp/v51/c0, c1. The raid tables (`site`, `route`, `spread`, `role`, the carry-lever table) are copied from the v50-1 run (unchanged inputs: nothing a raid reads changed, the 41 raid goldens re-recorded byte-equal, the raid reference crews and weapons are fixed).
+
+## fights (build v51-1, 20 seeds per wheel x 3 builds): before (levers old = v50) / after (defaults)
+
+| cell | before: won / health lost / turns | after: won / health lost / turns |
+|---|---|---|
+| t1 | 100% / 0.4 / 5.4 | 100% / 0.1 / 4.5 |
+| t2 | 100% / 0.4 / 6.4 | 100% / 0.3 / 5.6 |
+| t3a | 94% / 11.2 / 9.4 | 95% / 7.8 / 8.1 |
+| t3b | 89% / 12.8 / 11.2 | 94% / 9.2 / 9.7 |
+| boss | 90% / 14.9 / 15.8 | 100% / 11.1 / 12.6 |
+
+After (defaults), full table:
+
+
+Reference decks (OK band; BLOCK / CHAIN / VIRUS) played by the fight search: win % and run health lost per strength cell
+
+| cell | fights | won | health lost (mean) | turns (mean) |
+|---|---|---|---|---|
+| t1 | 360 | 100% | 0.1 | 4.5 |
+| t2 | 360 | 100% | 0.3 | 5.6 |
+| t3a | 360 | 95% | 7.8 | 8.1 |
+| t3b | 360 | 94% | 9.2 | 9.7 |
+| boss | 60 | 100% | 11.1 | 12.6 |
+
+Per wheel
+
+| cell | wheel | fights | won | health lost | turns |
+|---|---|---|---|---|---|
+| t1 | firewall | 60 | 100% | 0.1 | 5.1 |
+| t1 | swarm | 60 | 100% | 0.1 | 4.6 |
+| t1 | gyro | 60 | 100% | 0.4 | 5.5 |
+| t1 | tracer | 60 | 100% | 0.1 | 3.9 |
+| t1 | berserk | 60 | 100% | 0.1 | 3.8 |
+| t1 | shatter | 60 | 100% | 0 | 4.2 |
+| t2 | firewall | 60 | 100% | 0.1 | 5.9 |
+| t2 | swarm | 60 | 100% | 0.2 | 5.9 |
+| t2 | gyro | 60 | 100% | 0.8 | 6.4 |
+| t2 | tracer | 60 | 100% | 0 | 5.1 |
+| t2 | berserk | 60 | 100% | 0.2 | 5.2 |
+| t2 | shatter | 60 | 100% | 0.2 | 5.4 |
+| t3a | firewall | 60 | 100% | 3.1 | 8.7 |
+| t3a | gyro | 60 | 100% | 5.5 | 8 |
+| t3a | bunker | 60 | 100% | 4 | 9.3 |
+| t3a | noise | 60 | 100% | 5.6 | 8.5 |
+| t3a | piledriver | 60 | 77% | 14.8 | 7.2 |
+| t3a | tsunami | 60 | 92% | 13.6 | 6.9 |
+| t3b | firewall | 60 | 100% | 4 | 10.9 |
+| t3b | gyro | 60 | 100% | 5.4 | 8.9 |
+| t3b | bunker | 60 | 98% | 6.9 | 11.8 |
+| t3b | noise | 60 | 100% | 8.9 | 9.5 |
+| t3b | piledriver | 60 | 73% | 18 | 8.8 |
+| t3b | tsunami | 60 | 93% | 11.9 | 8.3 |
+| boss | boss | 60 | 100% | 11.1 | 12.6 |
+
+wall time 116 s
+
+
+## campaign (build v51-1, 20 campaign seeds): after (defaults)
+
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 4, 50: 0, 75: 10, 100: 8; raids that reached HQ (a unit got through) 6 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 69
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 5/20 | 5/20 | 4/20 | 4/19 / 0/0 | 22 | 69 | 18 | 1 | 3 (seed 3) | 304 | 0 | 40 | 0 | 32.4/56.5/79.8 |
+
+Per seed: 1:W/13l/0x 2:W/15l/0x 3:W/18l/3x 4:W/11l/0x 5:W/18l/1x 6:W/14l/0x 7:W/13l/1x 8:W/16l/1x 9:W/15l/0x 10:W/17l/2x 11:W/17l/2x 12:W/15l/0x 13:W/16l/1x 14:W/17l/3x 15:W/17l/2x 16:W/14l/0x 17:W/16l/1x 18:W/13l/0x 19:W/17l/1x 20:W/12l/0x
+
+Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
+
+| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
+|---|---|---|---|---|---|---|---|
+| Heat 25 | 20 | 2.1 | 2.1 | 2.1 | 1 | 3 | 1 / 1 / 3 (1 operative) |
+| Heat 50 | 18 | 1.3 | 2.3 | 2.6 | 1.8 | 4.2 | 1 / 1.4 / 3 (1 operative) |
+| Heat 75 | 18 | 1.9 | 2.3 | 2.7 | 1.3 | 5.8 | 1 / 2.4 / 3 (1 operative) |
+| Heat 100 | 18 | 1.3 | 1.9 | 2.4 | 1.4 | 4.4 | - / - / - (1 operative) |
+
+Credits available before each raid: min 0, median 3, mean 4.3 (n 79)
+
+wall time 551 s
+
+
+Before (levers old = v50-1, identical to the v50-1 baseline):
+
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 0, 75: 7, 100: 5; raids that reached HQ (a unit got through) 4 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 56
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 10/20 | 10/20 | 8/20 | 7/19 / 0/0 | 12 | 56 | 42 | 2 | 6 (seed 3) | 317 | 0 | 62 | 0 | 31.2/56.7/82.1 |
+
+Per seed: 1:W/12l/0x 2:W/17l/0x 3:W/20l/6x 4:W/15l/2x 5:W/15l/1x 6:W/15l/0x 7:W/15l/3x 8:W/17l/4x 9:W/15l/0x 10:W/15l/3x 11:W/17l/2x 12:W/10l/0x 13:W/19l/4x 14:W/18l/3x 15:W/13l/1x 16:W/19l/4x 17:W/17l/2x 18:W/18l/2x 19:W/16l/3x 20:W/14l/2x
+
+Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
+
+| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
+|---|---|---|---|---|---|---|---|
+| Heat 25 | 20 | 2 | 2.3 | 2.5 | 1.2 | 9.9 | 1 / 1 / 3 (1 operative) |
+| Heat 50 | 17 | 1.5 | 2.2 | 2.7 | 1.6 | 9.4 | 1 / 1.4 / 3 (1 operative) |
+| Heat 75 | 20 | 1.7 | 2.3 | 3.3 | 1.4 | 9.6 | 1 / 2.4 / 3 (1 operative) |
+| Heat 100 | 18 | 1.6 | 2 | 3 | 1.3 | 7.5 | - / - / - (1 operative) |
+
+Credits available before each raid: min 0, median 8, mean 9.1 (n 79)
+
+wall time 475 s
+
 
 ## Against the designer targets (OK crew; the HQ rows are the route table, target alone, one OK operative at HQ)
 
@@ -32,7 +138,7 @@ Read (v50): see "v50 against v49" below. Heat 25 / 50 / 75 are where they were (
 
 Why: in v49 a supporter's weapon (25% damage) held one of the 4 sockets and the defender's full-strength weapons were pushed to worse sockets or off the map; now the defender docks first and may take any socket. The cost of a supporter is small: street pieces (devices) lose a socket to a supporter weapon (street devices per round 0.57 alone, 0.27 with +1 at Heat 100). Support still does not guarantee a hold (Heat 100 +2 is 54%, Heat 75 +2 76%).
 
-## site (build v50-1, 10 seeds x 5 lines per cell)
+## site (v50-1 run, unchanged inputs, 10 seeds x 5 lines per cell)
 
 Held %, crew strength OK
 
@@ -46,7 +152,7 @@ Held %, crew strength OK
 
 wall time 434 s
 
-## route (build v50-1, 6 seeds x 5 lines per cell)
+## route (v50-1 run, unchanged inputs, 6 seeds x 5 lines per cell)
 
 Route [site, HQ] (B2, HQ): stopped at stop 1 (held), stopped later (fell, but no unit reached HQ), reached HQ (a unit got through), HQ damage per raid (mean), per raid that reached it, sites lost per raid
 
@@ -110,7 +216,7 @@ Targets (coordinator, provisional): stage 1 = the site table; HQ reached with on
 
 wall time 2048 s
 
-## spread (build v50-1, 10 seeds x 5 lines per cell)
+## spread (v50-1 run, unchanged inputs, 10 seeds x 5 lines per cell)
 
 Held %, crew strength WEAK
 
@@ -141,7 +247,7 @@ Held %, crew strength STRONG
 
 wall time 1863 s
 
-## role (build v50-1, 10 seeds x 5 lines per cell)
+## role (v50-1 run, unchanged inputs, 10 seeds x 5 lines per cell)
 
 Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)
 
@@ -160,76 +266,6 @@ Held per role line (the line's weapons and operative; the table target: no role 
 
 wall time 285 s
 
-## fights (v48-1 run, unchanged inputs: no fight rule changed since; 20 seeds per wheel x 3 builds)
-
-Copied from the v48-1 run; the v49 change (`hqRaidCapPct` 60 -> 20) does not feed this table (stop-1 verdict / fights), and the bot and dock rules are the same.
-
-Reference decks (OK band; BLOCK / CHAIN / VIRUS) played by the fight search: win % and run health lost per strength cell
-
-| cell | fights | won | health lost (mean) | turns (mean) |
-|---|---|---|---|---|
-| t1 | 360 | 100% | 0.4 | 5.4 |
-| t2 | 360 | 100% | 0.4 | 6.4 |
-| t3a | 360 | 94% | 11.2 | 9.4 |
-| t3b | 360 | 89% | 12.8 | 11.2 |
-| boss | 60 | 90% | 14.9 | 15.8 |
-
-Per wheel
-
-| cell | wheel | fights | won | health lost | turns |
-|---|---|---|---|---|---|
-| t1 | firewall | 60 | 100% | 0.2 | 6 |
-| t1 | swarm | 60 | 100% | 0.3 | 5.7 |
-| t1 | gyro | 60 | 100% | 1.3 | 6.9 |
-| t1 | tracer | 60 | 100% | 0.3 | 4.6 |
-| t1 | berserk | 60 | 100% | 0.2 | 4.4 |
-| t1 | shatter | 60 | 100% | 0.1 | 4.9 |
-| t2 | firewall | 60 | 100% | 0.1 | 6.5 |
-| t2 | swarm | 60 | 100% | 0.2 | 6.7 |
-| t2 | gyro | 60 | 100% | 1 | 7.3 |
-| t2 | tracer | 60 | 100% | 0.1 | 5.9 |
-| t2 | berserk | 60 | 100% | 0.3 | 5.9 |
-| t2 | shatter | 60 | 100% | 0.6 | 6.2 |
-| t3a | firewall | 60 | 100% | 4.6 | 10 |
-| t3a | gyro | 60 | 100% | 8.3 | 9.7 |
-| t3a | bunker | 60 | 100% | 8.6 | 10.2 |
-| t3a | noise | 60 | 100% | 10 | 9.9 |
-| t3a | piledriver | 60 | 80% | 17.2 | 8.2 |
-| t3a | tsunami | 60 | 85% | 18.4 | 8.6 |
-| t3b | firewall | 60 | 97% | 7.1 | 13.5 |
-| t3b | gyro | 60 | 100% | 8 | 10.3 |
-| t3b | bunker | 60 | 93% | 10.6 | 13.4 |
-| t3b | noise | 60 | 97% | 13.2 | 10.5 |
-| t3b | piledriver | 60 | 70% | 20.7 | 10.1 |
-| t3b | tsunami | 60 | 80% | 17.3 | 9.7 |
-| boss | boss | 60 | 90% | 14.9 | 15.8 |
-
-wall time 211 s
-
-## campaign (build v50-1, 20 campaign seeds)
-
-Every number below equals the v49-1 campaign run (same seeds): the campaign bot never reached a state where a defender override changed a raid result (supporter and defender weapons rarely compete for a socket in its raids).  Not a proof that the rule is idle: the site tables above are the evidence.
-
-Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 0, 75: 7, 100: 5; raids that reached HQ (a unit got through) 4 of 79; HQ stops fought 30 (0 with nobody at HQ); sites lost on a route 56
-
-| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 20 | 20 | 10/20 | 10/20 | 8/20 | 7/19 / 0/0 | 12 | 56 | 42 | 2 | 6 (seed 3) | 317 | 0 | 62 | 0 | 31.2/56.7/82.1 |
-
-Per seed: 1:W/12l/0x 2:W/17l/0x 3:W/20l/6x 4:W/15l/2x 5:W/15l/1x 6:W/15l/0x 7:W/15l/3x 8:W/17l/4x 9:W/15l/0x 10:W/15l/3x 11:W/17l/2x 12:W/10l/0x 13:W/19l/4x 14:W/18l/3x 15:W/13l/1x 16:W/19l/4x 17:W/17l/2x 18:W/18l/2x 19:W/16l/3x 20:W/14l/2x
-
-Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
-
-| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
-|---|---|---|---|---|---|---|---|
-| Heat 25 | 20 | 2 | 2.3 | 2.5 | 1.2 | 9.9 | 1 / 1 / 3 (1 operative) |
-| Heat 50 | 17 | 1.5 | 2.2 | 2.7 | 1.6 | 9.4 | 1 / 1.4 / 3 (1 operative) |
-| Heat 75 | 20 | 1.7 | 2.3 | 3.3 | 1.4 | 9.6 | 1 / 2.4 / 3 (1 operative) |
-| Heat 100 | 18 | 1.6 | 2 | 3 | 1.3 | 7.5 | - / - / - (1 operative) |
-
-Credits available before each raid: min 0, median 8, mean 9.1 (n 79)
-
-wall time 1009 s
 
 ## Levers that would move HQ reach and damage-when-reached (not turned; n = 30 raids per point, route [B2, HQ], target alone, one OK operative at HQ)
 
@@ -262,3 +298,4 @@ HQ reached % (target about 5 / 15 / 25 / 40 at Heat 25 / 50 / 75 / 100) is moved
 | 60 (default): HQ damage per raid | 0.57 | 0.6 | 1.87 | 0.63 |
 
 Read: `routeLeakCarry` moves reach only at Heat 75 / 100 (3 to 10 at Heat 25, 7 to 23 at Heat 50, 23 to 37 at Heat 75, 13 to 20 at Heat 100 from 0 to 60) and damage when reached up with it; it cannot reach 40 at Heat 100 inside its range. `hqRaidCapPct` leaves reach unchanged and sets damage when reached: 20 puts every tier at 2.2 to 3.3 (inside 1 to 4), 10 at 1.6 to 2.0. The two together: raise `routeLeakCarry` for Heat 100 reach, set `hqRaidCapPct` 20 for the damage band. Nothing was changed.
+
