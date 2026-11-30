@@ -3722,7 +3722,7 @@ Object.assign(CLNAME,{routeRule:"v47 raid routes (0/1): 1 = a raid has a ROUTE: 
   siteRaidHp100:"v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)",
   siteRaidRounds100:"v47: rounds of the Heat 100 raid (0 = siteRaidRounds; routeRule 1 only)"});
 /* v53 cellRule (port PCW1, content/config/b_cell_config.tres): the cell-wide layer. 0 = v52 exactly. */
-Object.assign(CL0,{wheelRule:1});Object.assign(CLNAME,{wheelRule:"v54 PTT2a (port): 1 = the talent STICKER WHEEL: level 2 picks 1 of 3 class SIGNATURES for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on a ring; a MINOR boosts the same-tag talents it touches (up to minor_max), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to chain_max); 0 = v53 exactly (the flat pick 1 of 3)"});
+Object.assign(CL0,{wheelRule:1});Object.assign(CL0,{streetBranch:1,streetStarts:3,streetMaxLinks:2});Object.assign(CLNAME,{streetBranch:"v55 PNB1 (port): 1 = the netrun street is a branching map: streetStarts start rooms in layer 1, each room links forward to 1 to streetMaxLinks rooms, no two links cross, one boss / rack room at the end (port street_branch.tres, StreetGenerator._link_branching); 0 = v54 street",streetStarts:"v55 street_branch.tres starts: rooms in layer 1 (clamped to streetMax)",streetMaxLinks:"v55 street_branch.tres max_links: most links forward from one room"});Object.assign(CLNAME,{wheelRule:"v54 PTT2a (port): 1 = the talent STICKER WHEEL: level 2 picks 1 of 3 class SIGNATURES for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on a ring; a MINOR boosts the same-tag talents it touches (up to minor_max), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to chain_max); 0 = v53 exactly (the flat pick 1 of 3)"});
 Object.assign(CL0,{cellRule:1,cellSlots:6,cellPickN:3,cellMilestones:"tier:1,held:1,hack:1,netruns:5,tier:2,netruns:10",botCellFirst:""});
 Object.assign(CLNAME,{cellRule:"v53 PCW1 / PHB2 (port): 1 = HQ integrity is hqMax /root wedges (a hit cracks one whole wedge, a repair can aim at a wedge), the player's cell DOCTRINE (every slot open from the start, a pick of cellPickN stickers at each milestone, effects GHOST PROTOCOL / SCORCHED EARTH / CELL DISCIPLINE / OPEN SOURCE / HARDLINE / LEAK), and BENCH talents (BANKER, FAST LEARNER, MENDER work after a netrun while their operative is on the bench); 0 = v52 (state C.cellOn per campaign)",cellSlots:"Cell doctrine (port slots_max): doctrine slots on /root, all open from the start; also the most milestones that can offer a pick",cellPickN:"Cell doctrine (port pick_n): stickers offered at each milestone",botCellFirst:"Bench only (not in the port): the campaign bot takes this doctrine id first whenever it is offered (LEAK = GHOST PROTOCOL and OPEN SOURCE first); empty = the fixed bot order",cellMilestones:"Cell doctrine (port milestones): comma list kind:n, in order; kinds tier (a claimed site of tier n), held (raids held on a claimed site), hack (hacks extracted), netruns (claimed netruns completed)"});
 let CL={...CL0};
@@ -4269,13 +4269,26 @@ const isEliteNode=n=>n.type==="elite"||n.type==="rack";
 const streetTier=(st,l)=>CL["stTier"+st+(l<=3?"a":l<=6?"b":"c")];
 /** The street of one site visit: layers of nodes with links; seeded, ties by node id. */
 const routeAround=(layers,x)=>{let cur=layers[0].filter(n=>n.id!==x.id);for(let l=1;l<layers.length;l++){const nx=new Set(cur.flatMap(n=>n.links));cur=layers[l].filter(n=>nx.has(n.id)&&n.id!==x.id)}return cur.length>0};
+/** v55 PNB1 (port StreetGenerator._link_branching): between two layers the links are a monotone staircase over the rooms by row; steps H (next room behind, same ahead), D (both advance), V (same behind, next ahead = the extra link, taken with chance linkExtraPct). Every room has 1..streetMaxLinks links forward and one back, no crossings. */
+function streetLinkBranching(layers,D,ri,chance){const ML=CL.streetMaxLinks;const reach=(a,b,deg)=>a>=0&&b>=0&&b<=(ML-deg)+ML*a;
+  for(let l=0;l<D-1;l++){const A=layers[l],B=layers[l+1];const na=A.length,nb=B.length;let i=0,j=0,deg=1;const pairs=[[0,0]];
+    while(i<na-1||j<nb-1){const moves=[];
+      if(j<nb-1&&deg<ML&&reach(na-1-i,nb-1-(j+1),deg+1))moves.push("V");
+      if(i<na-1){if(reach(na-2-i,nb-1-j,1))moves.push("H");if(j<nb-1&&reach(na-2-i,nb-2-j,1))moves.push("D")}
+      let mv;if(moves.includes("V")&&chance(CL.linkExtraPct))mv="V";else{const rest=moves.filter(m=>m!=="V");mv=rest.length?rest[ri(0,rest.length-1)]:"V"}
+      if(mv==="V"){j++;deg++}else if(mv==="H"){i++;deg=1}else{i++;j++;deg=1}
+      pairs.push([i,j])}
+    for(const p of pairs)A[p[0]].links.push(B[p[1]].id)}}
 function streetGen(seed,st,opt){const r={rng:(Math.imul(seed|0,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593)|0};const gopt=opt||{};const D=gopt.depth||CL.streetDepth;
   const ri=(a,b)=>a+Math.floor(TK.rnd(r)*(Math.max(a,b)-a+1));const chance=p=>TK.rnd(r)*100<p;
   const mids=TK.shuffle(r,PLACES_MID.slice());const places=["street level"];for(let l=2;l<D;l++)places.push(mids[(l-2)%mids.length]);places.push("roof relay");
   const layers=[];const smax=Math.min(4,CL.streetMax),smin=Math.min(smax,CL.streetMin);
-  for(let l=1;l<=D;l++){let k=l===D?1:(l===1||l===D-1)?ri(smin,Math.min(3,smax)):ri(smin,smax);if(l===CL.rackMid)k=Math.max(k,Math.min(3,smax));
+  const BR=!!CL.streetBranch;let prevK=0;/* v55 PNB1 (port street_generator.gd): 3 start rooms, 1-2 links per room, no crossing */
+  for(let l=1;l<=D;l++){let k=l===D?1:(BR&&l===1)?Math.max(1,Math.min(smax,CL.streetStarts)):(l===1||l===D-1)?ri(smin,Math.min(3,smax)):ri(smin,smax);if(l===CL.rackMid)k=Math.max(k,Math.min(3,smax));
+    if(BR&&l>1&&l<D)k=Math.min(k,CL.streetMaxLinks*prevK);prevK=k;
     const rows=TK.shuffle(r,[0,1,2,3]).slice(0,k).sort((a,b)=>a-b);
     layers.push(rows.map((row,i)=>({id:l*10+i+1,layer:l,idx:i,row,type:"fight",arch:null,tier:streetTier(st,l),links:[],place:places[l-1]})))}
+  if(BR)streetLinkBranching(layers,D,ri,chance);else
   for(let l=0;l<D-1;l++){const A=layers[l],B=layers[l+1];
     if(B.length===1){A.forEach(n=>{n.links=[B[0].id]});continue}
     A.forEach((n,i)=>{const j0=A.length===1?ri(0,B.length-1):Math.round(i*(B.length-1)/(A.length-1));const set=new Set([j0]);for(const d of [-1,1])if(B[j0+d]&&set.size<3&&chance(CL.linkExtraPct))set.add(j0+d);n.links=[...set].sort((a,b)=>a-b).map(j=>B[j].id)});
@@ -5541,7 +5554,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v54-1 (2026-11-30)";
+const BUILD_ID="v55-1 (2026-11-30)";
 if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
