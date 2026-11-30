@@ -4,6 +4,7 @@
  "seed": 3,
  "levers": {
   "activeMax": 2,
+  "gap1129": 0,
   "gridSource": 0
  },
  "ops": "SAPPER+FIXER",

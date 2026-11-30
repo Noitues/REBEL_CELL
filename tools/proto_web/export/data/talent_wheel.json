@@ -157,6 +157,26 @@
    "tag": "SLOW"
   },
   {
+   "id": "b_talent_w_patch",
+   "proto_id": "W_PATCH",
+   "display_name": "PATCH KIT",
+   "text": "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "wall_mend",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "tag": "MEND",
+   "new_1129": true
+  },
+  {
    "id": "b_talent_w_relay",
    "proto_id": "W_RELAY",
    "display_name": "RELAY",
@@ -174,6 +194,26 @@
    },
    "tier": "MINOR",
    "tag": "SUPPORT"
+  },
+  {
+   "id": "b_talent_w_rig",
+   "proto_id": "W_RIG",
+   "display_name": "RIG",
+   "text": "Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "armor_sup",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "tag": "KIT",
+   "new_1129": true
   },
   {
    "id": "b_talent_w_sandbag",
@@ -218,6 +258,26 @@
    },
    "tier": "MINOR",
    "tag": "SLOW"
+  },
+  {
+   "id": "b_talent_w_till",
+   "proto_id": "W_TILL",
+   "display_name": "TILL",
+   "text": "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).",
+   "class_id": "",
+   "ops": {
+    "base": [
+     {
+      "field": "pay",
+      "mode": "add",
+      "n": 1,
+      "op": "r_act"
+     }
+    ]
+   },
+   "tier": "MINOR",
+   "tag": "ECON",
+   "new_1129": true
   },
   {
    "id": "b_talent_w_tracer",

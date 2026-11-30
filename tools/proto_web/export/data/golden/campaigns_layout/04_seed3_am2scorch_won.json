@@ -5,6 +5,7 @@
  "levers": {
   "activeMax": 2,
   "botCellFirst": "b_cell_doctrine_scorched",
+  "gap1129": 0,
   "gridSource": 0
  },
  "ops": "SAPPER+FIXER",

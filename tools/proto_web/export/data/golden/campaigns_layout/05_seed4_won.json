@@ -3,6 +3,7 @@
  "id": "campaign_seed4",
  "seed": 4,
  "levers": {
+  "gap1129": 0,
   "gridSource": 0
  },
  "ops": "HACKER+GUNNER",
