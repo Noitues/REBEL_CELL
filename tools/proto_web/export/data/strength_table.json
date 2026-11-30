@@ -129,7 +129,7 @@
   }
  },
  "selection_levers": {
-  "bossHpBase": 3,
+  "bossHpBase": 10,
   "bossShortHp": 3,
   "hqHeatHp": 1,
   "tierD1": "easy",

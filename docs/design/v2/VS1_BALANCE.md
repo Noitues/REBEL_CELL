@@ -1,0 +1,244 @@
+# VS1 balance: tables, gap inventory, first tuning (page build v56-1, 2026-11-30)
+
+Made by VS1 step V56 on the browser prototype (`tools/proto_web/campaign_auto.html`). Solace only. Designer targets used
+(rulings 2026-11-10 / 2026-11-12): the corp never scales off the player; a reference (OK) deck loses 10-20 %, an
+overpowered (STRONG) deck wins about always; every build winnable and every build countered; no forced health loss; raid
+slots never added; support must not guarantee a hold. All numbers below are bot play on the page (no Godot). Tools:
+`balance/bench.js fights|site|spread|role|route`, `balance/bots.js`, and the new `balance/cover.js` (40 campaigns,
+coverage). Raw tables of the v55-2 raid benches are in `tools/proto_web/balance/BASELINE.md` (inputs unchanged, not run
+again; see "What was not re-run").
+
+## 1. What was tuned
+
+All three are OVERNIGHT defaults, designer to confirm.
+
+| lever | old | new | what it does | rows that moved |
+|---|---|---|---|---|
+| `bossHpBase` (campaign lever; Solace HQ boss) | 3 | 10 | extra integrity on every wedge of the HQ boss server | boss row of the fight table: OK deck 100 % won / 11.1 health lost -> 95 % / 15.1; STRONG 100 % / 6.3 -> 100 % / 8.0; WEAK 68 % / 17.8 -> 63 % / 21.7 |
+| `botLevelStar` (new, campaign lever) | absent (bot level changed nothing) | 1 | a raid bot's level now adds (level - 1) weapon stars to its weapon (cap 3). With the default level 1 nothing changes | bots table below: level 2 and 3 now help a 1-operative crew |
+| `botCount` / `botLevel` / `botWeapons` | 2 / 1 / PISTOL | unchanged | kept (see below: already clearly below a 3-operative crew) | - |
+
+Bot decision (GAP_QUEUE item 4): the knob is kept and made real, not dropped. Evidence (raid scenarios, 1 fighting
+operative, 30 raids per cell, held %; v56-1 page with the lever on, city grids):
+
+| crew | bots | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|---|
+| 3 operatives (reference) | none | 100 | 100 | 87 | 67 |
+| 1 operative | none | 93 | 73 | 77 | 63 |
+| 1 operative | 1 bot, level 1 | 93 | 63 | 73 | 57 |
+| 1 operative | 1 bot, level 2 | 97 | 83 | 77 | 57 |
+| 1 operative | 1 bot, level 3 | 100 | 87 | 73 | 70 |
+| 1 operative | 2 bots, level 1 (the default) | 97 | 77 | 70 | 53 |
+| 1 operative | 2 bots, level 2 | 97 | 77 | 73 | 50 |
+| 1 operative | 2 bots, level 3 | 100 | 93 | 73 | 53 |
+
+Reading: the default bots (2 x level 1) do not guarantee a hold: a 1-operative crew with them holds 3 / 23 / 17 / 14 points
+below the 3-operative crew at Heat 25 / 50 / 75 / 100 (Heat 25 is at the ceiling for both). Level 3 bots lift a short crew to
+100 / 87-93 at Heat 25 / 50 but not at Heat 75 / 100 (73 / 53-70 vs 87 / 67). So the level knob is a real lever for a later
+"hired bots" rule, and the defaults stay. Before the lever the level 1, 2 and 3 rows were identical (v52 table).
+
+City grids and the campaign (the task asked for at most three number changes): none was made, because the reference
+crews are not what fell. On the scenario table (crew OK, grid of site B2) the page already holds 90 / 80 / 82 / 60 % alone
+at Heat 25 / 50 / 75 / 100 (target 85 / 65 / 40 / -; see BASELINE.md), i.e. at or above target. The campaign bot holds
+about 40 % at every Heat because its crews are small (1.8 fighting operatives against the 3 of the reference crew),
+and how often a grid is lost depends on the grid family, not on the free-cell count (table in section 2). The two grid
+families that always fall are listed in the gap inventory (item 1). No grid number was moved.
+
+Goldens: default `bossHpBase` changed, so every golden with a boss fight was re-recorded; see section 5.
+
+## 2. Tables (page v56-1 unless labelled v55-2)
+
+### 2a. Combat: reference decks against the corp (v55-2 run, 20 seeds per wheel and build; the boss row at v56-1 is in section 1)
+
+Win % / run health lost / turns, 3 reference builds (BLOCK, CHAIN, VIRUS) x 3 bands. Flag: reference OK target 80-90 %,
+STRONG about 100 %.
+
+| cell | WEAK | OK | STRONG | flag |
+|---|---|---|---|---|
+| t1 (tier 1 site) | 100 % / 0.1 / 5.1 | 100 % / 0.1 / 4.5 | 100 % / 0.1 / 3.4 | OK above target (cannot lose) |
+| t2 | 100 % / 0.9 / 8.3 | 100 % / 0.3 / 5.6 | 100 % / 0.1 / 4.3 | OK above target |
+| t3a | 73 % / 14.9 / 19.8 | 95 % / 7.8 / 8.1 | 99 % / 4.7 / 6.4 | OK above target (95) |
+| t3b | 45 % / 23.2 / 25.2 | 94 % / 9.2 / 9.7 | 96 % / 6.8 / 8.5 | OK above target (94) |
+| boss (v55-2) | 68 % / 17.8 / 26.3 | 100 % / 11.1 / 12.6 | 100 % / 6.3 / 10.8 | OK above target; tuned (section 1) |
+| boss (v56-1) | 63 % / 21.7 / 33.3 | 95 % / 15.1 / 16.0 | 100 % / 8.0 / 12.6 | OK 95 %, closer; still above 90 |
+
+Per wheel, OK band (60 fights each): every cell is 100 % except t3a piledriver 77 %, t3a tsunami 92 %, t3b piledriver 73 %,
+t3b tsunami 93 %, t3b bunker 98 %. Piledriver and tsunami carry all the losses; the other wheels cannot beat the OK deck.
+In the WEAK band the wheels bunker (53 % / 27 %), firewall (67 % / 52 %), gyro (68 % / 57 %) and piledriver (57 % / 30 %)
+are the losses (t3a / t3b). Health lost in OK t3 fights is 8-9 per fight; none of that is forced (the player chooses the
+fight).
+
+Reading: tier 1 and 2 are unlosable for an OK deck (by design, easy first fights, ruling 2026-11-03); tier 3 and the boss are
+5-10 points above the 80-90 % target; the gap sits in four wheels (firewall, gyro, bunker, noise) that never beat an OK deck.
+No further change made (budget; each would be a plan-row hp number in `fight_plans.json`, see gap 2).
+
+### 2b. Combat: the other nine builds, OK band, 20 seeds (v56-1; boss integrity 10)
+
+Win % / run health lost, 120 fights per tier cell (6 wheels x 20 seeds), boss 20. BLOCK, CHAIN and VIRUS are in 2a. Flag: under 80 % or over 95 %.
+
+| build | t1 | t2 | t3a | t3b | boss |
+|---|---|---|---|---|---|
+| DELAY | 100 % / 0.2 | 100 % / 0.1 | 99 % / 8.7 | 91 % / 10.7 | 100 % / 9.8 |
+| DISABLE | 100 % / 0.4 | 100 % / 0.3 | 100 % / 0.6 | 100 % / 0.3 | 100 % / 2.8 |
+| DRAW | 100 % / 0.5 | 100 % / 0.1 | 97 % / 10.5 | 100 % / 9 | 100 % / 8.1 |
+| ENERGY | 100 % / 0.2 | 100 % / 0.1 | 100 % / 4.5 | 98 % / 8.6 | 100 % / 6.7 |
+| FIRE | 100 % / 0.6 | 100 % / 1.4 | 43 % / 26.2 | 56 % / 23.2 | 100 % / 12.6 |
+| MARK | 100 % / 0.4 | 100 % / 0.3 | 99 % / 8 | 92 % / 12.1 | 100 % / 18.3 |
+| POINTER | 100 % / 0.3 | 100 % / 0.6 | 100 % / 7.2 | 95 % / 10.9 | 100 % / 7.4 |
+| POWER | 100 % / 0.1 | 100 % / 0 | 100 % / 0.3 | 100 % / 4.2 | 100 % / 0.3 |
+| SPLASH | 100 % / 0.2 | 100 % / 0.1 | 100 % / 7.2 | 100 % / 6.2 | 100 % / 12.7 |
+
+Flags: FIRE is the only build that loses in tier 3 (43 % t3a, 56 % t3b with 23-26 health lost) while its boss is 100 %: the build is weakest in the middle, a candidate for a card / implant fix, not a corp number. POWER and DISABLE are near-trivial (POWER loses 0.3 health to the boss, DISABLE 2.8, 100 % everywhere): too strong against the OK target. MARK and DELAY t3b (92 / 91 %) are on target; every other cell is above 95 %. No build is below 40 % in total.
+
+### 2c. Raids (v55-2 run, BASELINE.md; 10 seeds x 5 role lines per cell, city grids)
+
+Held %, crew OK (target alone 85 / 65 / 40 / -, +1 95 / 85 / 65, +2 100 / 92 / 80):
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 | flag |
+|---|---|---|---|---|---|
+| alone | 90 | 80 | 82 | 60 | Heat 50 / 75 above target (65 / 40) |
+| +1 | 98 | 80 | 82 | 64 | +1 adds nothing at Heat 50 / 75 / 100 |
+| +2 | 100 | 92 | 88 | 66 | Heat 100 low; ok |
+| dormant (target site has no defender) | 80 | 38 | 26 | 18 | target <= 50 / 10 / 0: far above (dormant too strong) |
+
+Spread (alone, held % at Heat 25 / 50 / 75 / 100): WEAK crew 66 / 56 / 50 / 52, OK 90 / 80 / 82 / 60, STRONG 92 / 80 / 96 / 58.
+A STRONG crew holds no better than OK at Heat 50 and 100: no spread at Heat 100 (flag).
+
+Per role line, alone, Heat 25 / 50 / 75 (10 seeds): BOMBARD 5 / 5 / 8, SNIPE 10 / 7 / 9, SHRED 10 / 9 / 5, REDIRECT 10 / 9 / 9,
+SUPPORT 10 / 10 / 10. Flags: SUPPORT alone holds every raid (10 / 10 / 10 at every Heat): support guarantees a hold when
+alone, which breaks "support must not guarantee a hold" (no change made: the bench's SUPPORT line brings the full
+reference weapons; see gap 19). No role never holds (floor target 2 of 10 at Heat 50 met by all).
+
+Free cells at stop 1 (scenario raids): min 1, median 7, mean 6.7, max 13 (v54 generated layouts: 15-18). Held by free
+cells: 1-2 cells 93 / 80 / 77 / 53 %, 5+ cells 97 / 85 / 86 / 66 %: the fewest-cell grids hold 5-10 points less.
+
+Route table (B2 then HQ; one OK operative at HQ), reached HQ per raid, target alone 5 / 15 / 25 / 40 %: 6 / 16 / 6 / 0 %
+(Heat 25 / 50 / 75 / 100). Heat 75 and 100 never reach HQ with an operative at HQ (target 25 / 40, never 0 at Heat 75 / 100:
+flag, Heat 100 = 0 %).
+
+### 2d. Campaign (40 seeds, v55-2 defaults except where stated; `balance/cover.js`)
+
+- Campaigns: 40; won 40 (100%); end kinds {"won":40}
+- netruns per campaign (all) min/median/max: 10/14/18; (won only) 10/14/18
+- operatives lost mean 0.93; HQ damage mean 1.07, campaigns with any HQ damage 11; /root wedges cracked mean 1.18, campaigns with a crack 11; credits at end mean 5.72 median 6
+- Raids by tier (Heat bucket at the raid: <50 -> 25, <75 -> 50, <100 -> 75, 100): n, held % (grade not overrun), sites taken %, HQ reached %, HQ dmg per raid
+- T25: n 40, held 33%, taken 68%, reached HQ 3%, HQ dmg/raid 0.1
+- T50: n 40, held 43%, taken 58%, reached HQ 0%, HQ dmg/raid 0
+- T75: n 40, held 40%, taken 60%, reached HQ 18%, HQ dmg/raid 0.57
+- T100: n 38, held 37%, taken 63%, reached HQ 16%, HQ dmg/raid 0.53
+- first Heat at which a site falls (campaigns with a fall 35 of 40): min 25, median 36, max 82
+- crew size at raid (fighting operatives) mean 1.77
+
+Held % by free cells at the plan of stop 1 (campaign raids; free cells = free spot cells beside the road for the first operative):
+
+- free 1-2: 17 raids, held 41%, HQ dmg/raid 0.35, sites taken 59%
+- free 3-4: 19 raids, held 32%, HQ dmg/raid 0.21, sites taken 68%
+- free 5-6: 33 raids, held 45%, HQ dmg/raid 0.12, sites taken 55%
+- free 7-9: 27 raids, held 44%, HQ dmg/raid 0.3, sites taken 56%
+- free 10-99: 36 raids, held 36%, HQ dmg/raid 0.39, sites taken 64%
+- free cells min/median/mean/max 0/6/5.97/20
+
+Compared with the v55 20-seed table (HQ damage 33 over 20 = 1.65 per campaign; held 7 / 8 / 6 of 20 at tiers 25 / 50 / 75):
+the 40-seed run gives HQ damage 1.07 per campaign and held 33 / 43 / 40 % at tiers 25 / 50 / 75 (same bot, more seeds).
+The per-campaign HQ damage is still above the 13 per 20 of v54 (0.65); the move came with the city grids and the
+branching street, as the BASELINE.md before / after shows, not from one number.
+
+Held % by grid (campaign raids with 5 or more on the same grid; the grid id is the port's `[family, row, column, stop]`):
+
+- [7,0,2,0] free 10: 6 raids, held 0%, HQ dmg 0
+- [12,0,1,0] free 7: 5 raids, held 0%, HQ dmg 0
+- [7,0,1,0] free 2: 8 raids, held 13%, HQ dmg 3
+- [2,0,1,0] free 5: 7 raids, held 14%, HQ dmg 0
+- [11,0,2,0] free 4: 5 raids, held 20%, HQ dmg 0
+- [6,0,1,0] free 3: 5 raids, held 40%, HQ dmg 8
+- [9,0,1,0] free 9: 5 raids, held 40%, HQ dmg 0
+- [10,0,1,0] free 6: 5 raids, held 40%, HQ dmg 0
+- [2,0,2,0] free 9: 7 raids, held 43%, HQ dmg 4
+- [11,0,1,0] free 2: 6 raids, held 50%, HQ dmg 4
+- distinct grids seen 59
+
+## 3. Coverage (40 bot campaigns, plus reference decks for cards)
+
+"Seen" = appeared in an operative's deck, talents, weapons, implants or relics at any time in a campaign, or fought
+(enemy wheels). "Never" = zero of 40 campaigns.
+
+- Shop upgrades bought (sum over campaigns): {"slot":0,"inv":5,"dev":17,"repair":4,"order":2,"depot":0,"vault":0}
+- Cards (non junk, in a campaign deck at any time): 174 in data; seen in bot play 162; never seen 12: ANCHOR ARCHIVE BROADCAST COUNTERMEASURE DATASPIKE MINDMELD MOMENTUM RECYCLE SCATTER SHOVE TWIN WARPATH; seen in 1-2 campaigns: BARBED:2 BARRAGE:2 DEADLOCK:2 EXPOSE:1 FALLOUT:2 SLEDGE:2 SLIPSTREAM:2 STALL:2 U_CHAIN:1 U_DEAD:2 U_KEY:1 U_PTR:2 U_TWICE:2
+- of the never-seen cards, in a reference deck: ANCHOR ARCHIVE BROADCAST COUNTERMEASURE DATASPIKE MINDMELD MOMENTUM RECYCLE SCATTER SHOVE WARPATH
+- cards seen per campaign mean 66.88
+- Talents (flat): 32 in data; seen in bot play 22; never seen 10: CQB CROSS HAGGLE OVERSEER RANGEFINDER SIGNAL STATIC SWARMTAC TANK VETHANDS; seen in 1-2 campaigns: AP:2 BANK:2 LEARN:2 MENDER:2 PACK:1 PIERCE:1 REACH:2 RESON:2 SCOPE:1 SHRAPNEL:1 STAR:2 TRAINER:1
+- Wheel talents: 13 in data; ids seen among operatives' talents: 12; seen keys sample W_FOREMAN W_GHOST W_RELAY W_SANDBAG W_EDGE W_TRACER W_WRECK W_TRIGGER W_DEADSHOT W_FUSE W_ACID W_SPIKE
+- Traits: 18 in data; seen in bot play 18; never seen 0: ; seen in 1-2 campaigns: CROSSFIRE:2
+- Weapons (held in a raid or as a starter): 25 in data; seen in bot play 25; never seen 0: ; seen in 1-2 campaigns: LONG:1
+- Weapon mods (fitted): 11 in data; seen in bot play 4; never seen 7: ANTIARM CHOKE OPENER SHRED SLOW SOLO SPLASH; seen in 1-2 campaigns: ANTIAIR:1 REACH:1
+- Implants: 53 in data; seen in bot play 47; never seen 6: DEADMAN LIVEWIRE LONGNUDGE OVERCHARGE PRIMED SNAPNUDGE; seen in 1-2 campaigns: 
+- Relics: 5 in data; seen in bot play 4; never seen 1: longrifle; seen in 1-2 campaigns: 
+- Cell doctrine stickers (placed): 6 in data; seen in bot play 5; never seen 1: leak; seen in 1-2 campaigns: 
+- Wheel talent procs fired in bot raids (campaigns that saw each): COVERING 25% 22, SHORT RANGE 20, DUG IN 26, HELD + BOMBARD 23, PIN + SNIPE 17, SUPPORT + REACH 12, LONG RANGE 9, BLACKOUT 9, OVERLOAD 6, ECON + COMBO 6, DEMOLITION 7, OVERRIDE 5, MORTAR 5, BEACON 5, COVER FIRE 5, SHRED + ANY 4, CHAIN RUNNER 4, KILL BOX 3, BOUNTY 3, LONG SHOT 2, DEADEYE 2, SECOND WIND 2, BREACHER 2, BULLET HOSE 2, PHANTOM 1, SCRAPPER 1, FOCUS FIRE 1.
+- Fight wheels: all 29 wheels were fought (failover in 14 of 40, quar 19, firebreak 21, defuse 21, the rest 23-40).
+- Raid corp assets placed per raid: TURRET, RELAY, NODE, SPAWNER, CACHE, FIREWALL in all 40 campaigns; player deployables: BARRICADE only (19 campaigns).
+
+Reward pools: all five pools (operative, implant, implant upgrade, weapon, upgrade) are offered on every netrun-complete
+page in all 40 campaigns. The bot's take order is implant, implant upgrade, upgrade, weapon, operative (operative first
+while the active crew is short), so implants are taken whenever affordable: the bot ends with about 47 of 53 implants.
+Pool pick counts were not logged (see "What was not measured").
+
+Dead items (never picked or never fires), by area: cards 12; flat talents 10; weapon mods 7 of 11 never fitted; raid
+deployables 10 of 11 never placed (only BARRICADE); implants 6; relic `longrifle`; doctrine sticker LEAK; wheel talent
+W_CHAIN is a seam effect and not a pick. Every enemy wheel (29) was fought; every weapon (25) and trait (18) was used.
+
+## 4. Gap inventory
+
+Size: S = a data number or a bot policy; M = a few rows or a rule; L = new content or a design decision.
+
+| # | area | what is missing or placeholder | where the slot is | size | proposed fill |
+|---|---|---|---|---|---|
+| 1 | Raid defense play | Bot raid crews are weak: campaign raids hold about 40 % at every Heat (reference crews 80-90 % at Heat 25-75); only BARRICADE is ever placed in raids (10 other deployables never used), 7 of 11 weapon mods never fitted | `export/data/devices.json`, `mods.json`; page `botDev`, `botSlots`, `AM.BOT.*` | M | Give the bot a policy for GATE / MINE / SENTRY / DECOY / TAR / SHOCK and the 7 unused mods (policy only, no new content) |
+| 2 | Combat tier 3 / boss | Reference OK deck wins 94-95 % of tier-3 fights and 100 % of boss fights at v55 (target 80-90 %); two wheels (piledriver, tsunami) carry all the losses | `fight_plans.json` (rows per wheel), `strength_table.json`, lever `bossHpBase` | S | Boss integrity raised (done, section 1); tier-3 rows: raise hp of the 4 wheels that never lose (firewall, gyro, bunker, noise) |
+| 3 | Cards | 12 of 174 non-junk cards never appear in 40 bot campaigns: ANCHOR ARCHIVE BROADCAST COUNTERMEASURE DATASPIKE MINDMELD MOMENTUM RECYCLE SCATTER SHOVE TWIN WARPATH (11 are in a reference deck, so a reference deck plays them); 13 more appear in only 1-2 campaigns | `cards.json` (`rarity`, `in_pool`, `price_credits`) | M | Check each is offered (pool weight, class pool) and that the bot's card score does not bury it; no new cards |
+| 4 | Cards per tier / class | 28 class cards per class, 61 neutral; 14 uniques (one per build, Tier 3 only); 6 junk. Tier 1 and 2 reward pages draw from the same pool as tier 3 (no tier-gated content) | `cards.json` (`rarity`, `classes`), the reward page code | L | Tier gating of rares and a second unique per build; needs designer ruling (new content) |
+| 5 | Talents (flat) | 10 of 32 never taken in 40 campaigns: CQB CROSS HAGGLE OVERSEER RANGEFINDER SIGNAL STATIC SWARMTAC TANK VETHANDS; 12 more in only 1-2 campaigns | `talents.json`, `talent_wheel_config.json` `pool` | M | Bot placement policy on the wheel for these tags; check each fires |
+| 6 | Wheel talents | 13 sticker talents, 4 class signatures (one per class); only MINOR rows exist for SHRED, DAMAGE, BOMBARD, BLOCK, SLOW, SNIPE, SUPPORT: no ECON / MEND / KIT minors although the wheel has those tags (majors only) | `talent_wheel.json` (`tier`, `tag`), `talent_wheel_config.json` `tags` | M | Three minors (one each ECON / MEND / KIT) from the port's list; new content, needs designer ruling |
+| 7 | Weapons | 25 weapons; DRONES, LANEG, PISTOL, SMG carry no role tag (PISTOL is the starter / bot gun); no weapon has the MEND or ECON role besides BOUNTYG | `weapons.json` (`roles`) | S | Tag the four, or mark them starters-only |
+| 8 | Implants | 53; 6 never held in 40 campaigns: DEADMAN LIVEWIRE LONGNUDGE OVERCHARGE PRIMED SNAPNUDGE; the bot ends with about 47 implants (it takes every one, price is no limit) | `implants.json`, bot `botNr` order | S | Price check; give the bot a spend limit so implants compete with weapons |
+| 9 | Relics | 5; `longrifle` never taken (bot preference list `RPREF`) | `campaign.json` `relics`, page `RPREF` | S | Vary the preference list |
+| 10 | Corp raid doctrines / units | 8 doctrines, 10 raid units; doctrine pick in campaigns not measured in this table (raid log has the id; add to `cover.js`) | `doctrines.json`, `units.json` | S | Add doctrine to the cover log; check each doctrine appears across Heat |
+| 11 | Corp fight plans | 29 wheels x 12 plan rows; all 29 wheels appear in bot campaigns (failover in 14 of 40, quar 19); the reference fight bench uses only 12 | `fight_plans.json`, `wheels.json` | S | Add the 17 other wheels to the reference bench |
+| 12 | Solace HQ boss | One boss wheel, one plan row (`boss`), 6 boss variants (sig a-f); the HQ fight is a stub of the corp-specific design | `plans.json` `boss_variants`, `fight_plans.json` `boss:1`, corp file `corporations/solace.tres` | L | Designer item: Solace HQ design (all corp HQ fights are stubbed by ruling 2026-11-18) |
+| 13 | Events | Street events have three outcomes only (heal, take an implant, upgrade a stash card) and no raid-side event | `campaign.json`, page `sc==="event"` | M | New event content, designer ruling |
+| 14 | `crew_death` | The port's raid resolver records no crew death; its effect hook exists only as a lab stand-in. In the page a lost operative is recorded in the raid result (`opsLost`) | port `world_kill_burst.tres` (`crew_death`), `RaidRoundResolver` | S | Port item: emit the hook from the resolver |
+| 15 | Bench passives | Benched operatives gain XP only through CELL DISCIPLINE; there is no bench passive or sticker that gives a benched operative an effect | `cell_doctrine.json`, `campaign.json` roster | M | Designer item |
+| 16 | Doctrine stickers | 6 milestones but 5 offerable stickers (LEAK is a combo of two), so the 6th milestone offers nothing; SCORCHED EARTH banks 0 integrity in every bot run; LEAK never occurs | `cell_doctrine.json`, GAP_QUEUE 1-2 | S | Sixth sticker (new content); bot policy that loses a site / benches to reach SCORCHED EARTH and LEAK |
+| 17 | Aimed repair | Aimed `/root` repair rarely matters (unaimed mends the lowest index first, stickers sit low) | page `botRepair`, `cellMove` | S | Table the aimed vs unaimed outcome, then drop the aim or make stickers sit high |
+| 18 | Builds with no win / no counter | Measured in 2b: FIRE wins only 43 / 56 % of tier 3 (OK band); POWER and DISABLE cannot lose (100 %, 0.3 / 2.8 health lost at the boss). Counters (a counter enemy per build) are not measured | `ref_decks.json`, `builds.json`, `fight_plans.json` (counter wheel per build) | M | Tune FIRE up (cards / implants) and POWER / DISABLE down; add a counter-per-build table |
+| 19 | Raid economy | Bots, weapons and credits: crews of 1 fighting operative are common (mean 1.8 at raid) while the table assumes 3 | `campaign.json` `raid_side`, page `botBring` | S | Bot brings more operatives / weapons |
+
+
+Port content marked placeholder / stub / TODO: none found in `content/` of the port worktree (the only matches are the
+word "stub" in a layout note and `proto_id` field names); the placeholders are the ones named above (Solace HQ boss,
+`crew_death` hook, bot knobs).
+
+Builds with no counter: not measured (needs a fight bench per counter enemy; gap 18). Builds with no win: see 2b.
+
+## 5. OVERNIGHT defaults list (designer to confirm each)
+
+1. `bossHpBase` 3 -> 10 (HQ boss integrity per wedge). Old value kept as the lever; replay with `bossHpBase 3` reproduces v55.
+2. `botLevelStar` 0 -> 1 (new): bot level adds weapon stars. No effect at the default bot level 1.
+3. Bot count (2), level (1), class (GUNNER), weapon (PISTOL, 1 star): kept; the table above shows a 1-operative crew
+   with them holds 14-23 points below a 3-operative crew.
+4. No grid number changed (reason in section 1).
+5. Aimed `/root` repair (GAP_QUEUE 3): not tabled this round; the default stays aimed.
+6. Lever-old fingerprints (5-seed campaign, `lever_fingerprint.js`) with `gridSource 0, streetBranch 0, wheelRule 0,
+   cellRule 0, bossHpBase 3`: 934a3a19 (default roster) and f4075135 (`rosterRule 0`), equal to v55-2.
+
+7. Goldens re-recorded for item 1: the 7 campaign goldens (`data/golden/campaigns`) and the boss fight goldens (11 files in `data/golden/fights`); raid goldens unchanged. New: `data/golden/campaigns_layout/` = the 7 campaigns at `gridSource 0`. `replay_golden.js`: 0 mismatches; `golden_port` at old lever values (plus `bossHpBase 3`): 107 files, 0 mismatches.
+
+## What was not re-run or not measured
+
+- Raid tables (site, spread, role, route, free cells) are the v55-2 numbers; the only default that changed is the HQ
+  boss integrity, which a raid does not read.
+- The 40-seed campaign table is v55-2 defaults; a v56-1 campaign table was not produced in time unless noted in the
+  commit log.
+- Pool pick counts per reward page, corp raid doctrine coverage, and builds-with-no-counter are not measured.
+- GAP_QUEUE items 1-3 (6th doctrine sticker, SCORCHED EARTH / LEAK reach, aimed repair) are new content or bot policy and are
+  listed as gaps 16 and 17; none was built.
