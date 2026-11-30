@@ -145,7 +145,20 @@ const FILE_KEYS: Dictionary = {
 	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "enrage_turn_by_turn", "rows_v44", "violations_v44", "check_v44"],
 	"fight_plans": ["note", "levers", "step_keys", "plans"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
+	"start_config": ["note", "lever", "rosterRule", "config", "page_levers", "moves", "state"],
 }
+
+## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
+## The fields in schema order, each with its type: "int", "str" or "strs" (PackedStringArray).
+const START_FIELDS: Array = [["start_offer_n", "int"], ["start_pick_n", "int"], ["reward_offer_n", "int"], ["reward_pools", "strs"],
+	["reward_upgrades", "strs"], ["roster_cap", "int"], ["active_max", "int"], ["sell_pct", "int"], ["sell_per_level", "int"],
+	["bot_count", "int"], ["bot_level", "int"], ["bot_class", "str"], ["bot_weapons", "strs"], ["bot_weapon_star", "int"],
+	["bot_prefix", "str"]]
+const START_CONFIG_FILE := "b_start_config.tres"
+## SY7: the prototype tags new content rows `new_1129: true`; the importer strips the tag and lists the ids here.
+const NEW_FLAG := "new_1129"
+const DEFAULT_OUT := "res://tools/import_b/out"
+const NEW_LIST_FILE := "new_1129.json"
 
 var errors: PackedStringArray = PackedStringArray()
 var report: PackedStringArray = PackedStringArray()
@@ -155,6 +168,10 @@ var export: Dictionary = {}
 var kinds: Dictionary = {}
 ## config name -> {"klass", "script", "fields": Array of {name, lever, type, group, desc, value}, "props": Dictionary}.
 var configs: Dictionary = {}
+## SY7: kind ("<file>.<first-level key>") -> ids of the rows tagged new_1129 in the export.
+var new_tagged: Dictionary = {}
+## SY7: the start config values (field name -> typed value), built from start_config.json.
+var start_props: Dictionary = {}
 var _info_cache: Dictionary = {}
 var _seen_ids: Dictionary = {}
 ## lever id -> Array of {config, value} over ALL configs (raid too: used only to cross-check grouped tables).
@@ -182,6 +199,7 @@ func load_export(dir: String = DEFAULT_EXPORT) -> bool:
 			_err("%s.json is not valid JSON" % n)
 			continue
 		export[n] = norm(parsed)
+		_collect_new(n, export[n], n, 0)
 	var known: Array[String] = []
 	known.append_array(FILE_KEYS.keys())
 	known.append_array(NON_CONTENT_FILES)
@@ -192,6 +210,79 @@ func load_export(dir: String = DEFAULT_EXPORT) -> bool:
 		if not export.has(n):
 			_err("export file %s.json is missing" % n)
 	return errors.is_empty()
+
+
+## Strips the new_1129 tag from `node` and records the tagged row ids by kind (file.first-level key).
+func _collect_new(kind: String, node: Variant, key: String, depth: int) -> void:
+	if node is Array:
+		for x in node:
+			_collect_new(kind, x, key, depth + 1)
+	elif node is Dictionary:
+		var d: Dictionary = node
+		if d.has(NEW_FLAG):
+			if d[NEW_FLAG] == true:
+				var ident: String = String(d.get("id", d.get("name", key)))
+				if not new_tagged.has(kind):
+					new_tagged[kind] = []
+				if not (new_tagged[kind] as Array).has(ident):
+					(new_tagged[kind] as Array).append(ident)
+			d.erase(NEW_FLAG)
+		for k in d.keys():
+			_collect_new(kind if depth > 0 else "%s.%s" % [kind, k], d[k], String(k), depth + 1)
+
+
+## The new_1129 list as canonical JSON text (kinds sorted, ids sorted).
+func new_list_text() -> String:
+	var out: Dictionary = {}
+	for k in new_tagged.keys():
+		var ids: Array = (new_tagged[k] as Array).duplicate()
+		IdSort.sort_ids(ids)
+		out[k] = ids
+	return JSON.stringify(out, " ", true) + "\n"
+
+
+## Builds start_props from start_config.json (unknown, missing or mistyped field = error).
+func _build_start_config() -> void:
+	start_props = {}
+	var cfg: Dictionary = export["start_config"]["config"]
+	var names: Array = []
+	for f in START_FIELDS:
+		names.append(f[0])
+		if not cfg.has(f[0]):
+			_err("start_config.json: field %s missing" % f[0])
+			continue
+		var v: Variant = cfg[f[0]]
+		match String(f[1]):
+			"int":
+				if not (v is int):
+					_err("start_config.json: %s must be an integer" % f[0])
+				start_props[f[0]] = v
+			"str":
+				if not (v is String):
+					_err("start_config.json: %s must be a string" % f[0])
+				start_props[f[0]] = v
+			_:
+				var a: PackedStringArray = PackedStringArray()
+				if not (v is Array):
+					_err("start_config.json: %s must be a list" % f[0])
+				else:
+					for x in v:
+						a.append(String(x))
+				start_props[f[0]] = a
+	for k in cfg.keys():
+		if not names.has(k):
+			_err("start_config.json: unknown field %s (add it to BStartConfigData and START_FIELDS)" % k)
+	if int(export["export_info"]["counts"].get("start_config.json", 1)) != 1:
+		_err("export_info start_config.json count is not 1")
+
+
+## The .tres text of the start config.
+func start_config_tres() -> String:
+	var s: String = "[gd_resource type=\"Resource\" script_class=\"BStartConfigData\" load_steps=2 format=3]\n\n"
+	s += "[ext_resource type=\"Script\" path=\"%s/b_start_config_data.gd\" id=\"1_cfg\"]\n\n[resource]\nscript = ExtResource(\"1_cfg\")\n" % SCHEMA_DIR
+	for f in START_FIELDS:
+		s += "%s = %s\n" % [f[0], var_to_str(start_props[f[0]])]
+	return s
 
 
 ## Builds every resource and config in memory. Returns false when any error was recorded.
@@ -209,6 +300,7 @@ func build() -> bool:
 		return false
 	_collect_levers()
 	_build_configs()
+	_build_start_config()
 	for spec in KIND_SPECS:
 		_build_kind(spec)
 	_build_singletons()
@@ -1483,7 +1575,9 @@ func _config_tres(cfg: String, entry: Dictionary) -> String:
 
 
 ## Writes everything. `scripts_dir` receives the generated config schemas. Stale files of a kind are removed.
-func write_all(content_dir: String, config_dir: String, scripts_dir: String) -> void:
+func write_all(content_dir: String, config_dir: String, scripts_dir: String, out_dir: String = DEFAULT_OUT) -> void:
+	_write(config_dir.path_join(START_CONFIG_FILE), start_config_tres())
+	_write(out_dir.path_join(NEW_LIST_FILE), new_list_text())
 	for cfg in CONFIGS:
 		_write(scripts_dir.path_join("b_%s_config_data.gd" % cfg), config_script_text(cfg))
 	var wanted: Dictionary = {}
@@ -1536,6 +1630,10 @@ func summary() -> Dictionary:
 		for f in configs[cfg]["fields"]:
 			lines2.append("%s\t%s\t%s" % [f["lever"], f["name"], canon(f["value"])])
 		out["%s_config" % cfg] = {"count": configs[cfg]["fields"].size(), "hash": "\n".join(lines2).sha256_text()}
+	var lines3: PackedStringArray = PackedStringArray()
+	for f in START_FIELDS:
+		lines3.append("%s\t%s" % [f[0], canon(start_props.get(f[0]))])
+	out["start_config"] = {"count": START_FIELDS.size(), "hash": "\n".join(lines3).sha256_text()}
 	return out
 
 
@@ -1566,4 +1664,10 @@ static func summary_of_written(content_dir: String, config_dir: String) -> Dicti
 			for fname in protos.keys():
 				lines2.append("%s\t%s\t%s" % [protos[fname], fname, canon(res2.get(String(fname)))])
 		out["%s_config" % cfg] = {"count": lines2.size(), "hash": "\n".join(lines2).sha256_text()}
+	var res3: Resource = ResourceLoader.load(config_dir.path_join(START_CONFIG_FILE), "", ResourceLoader.CACHE_MODE_IGNORE)
+	var lines3: PackedStringArray = PackedStringArray()
+	if res3 != null:
+		for f in START_FIELDS:
+			lines3.append("%s\t%s" % [f[0], canon(res3.get(f[0]))])
+	out["start_config"] = {"count": lines3.size(), "hash": "\n".join(lines3).sha256_text()}
 	return out

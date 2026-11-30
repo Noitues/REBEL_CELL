@@ -56,11 +56,11 @@ function digestOf(ctxx){const C=ctxx.CMA.C;if(!C)return null;let d;
 function movesOf(st){return st.moves.filter(l=>/^[a-z]/.test(l)&&!/[<>]|:N\b/.test(l.split(" — ")[0])).map(l=>({id:l.split(" — ")[0].trim().split(/\s+/)[0],line:l}))}
 function lcg(seed){let x=(seed>>>0)||1;return()=>{x=(Math.imul(x,1103515245)+12345)&0x7fffffff;return x/0x80000000}}
 function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
-function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
+function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);if(process.env.RC_LEVERS_CL)vm.runInContext("Object.assign(CL,"+process.env.RC_LEVERS_CL+")",c);if(process.env.RC_LEVERS_LV)vm.runInContext("Object.assign(TK.LV,"+process.env.RC_LEVERS_LV+")",c);return c}
 
-function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
+function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);if(process.env.RC_LEVERS_CL)vm.runInContext("Object.assign(CL,"+process.env.RC_LEVERS_CL+")",c);if(process.env.RC_LEVERS_LV)vm.runInContext("Object.assign(TK.LV,"+process.env.RC_LEVERS_LV+")",c);return c}
 function startRun(c,scn,lv){c.CMA.dev.exact(true);if(lv&&Object.keys(lv).length)vm.runInContext("Object.assign(CL,"+JSON.stringify(lv)+")",c);/* v47: a golden may carry lever overrides */const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed")}
-const GOLD=path.join(HERE,"data","golden");const filt=process.argv[2]||"";let bad=0,files=0,steps=0;
+const GOLD=process.env.GOLD||path.join(HERE,"data","golden");/* env GOLD = another golden folder; RC_LEVERS_CL / RC_LEVERS_LV = JSON lever overrides applied to every fresh page (parity checks against older rules) */const filt=process.argv[2]||"";let bad=0,files=0,steps=0;
 const index=JSON.parse(fs.readFileSync(path.join(GOLD,"index.json"),"utf8"));
 for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSON.parse(fs.readFileSync(path.join(GOLD,e.file),"utf8"));files++;
   if(g.kind==="campaign"){/* full campaign: new campaign at the seed, every move in order, digest compared at each checkpoint */

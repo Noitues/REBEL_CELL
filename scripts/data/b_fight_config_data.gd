@@ -300,6 +300,9 @@ const PROTO_IDS: Dictionary = {
 	"enrage_turn": "enrageTurn",
 	"open_len": "openLen",
 	"plan_rule": "planRule",
+	"draw_reshuffle": "drawReshuffle",
+	"pointed_acts": "pointedActs",
+	"all_act": "allAct",
 }
 
 @export_group("(no group)")
@@ -1127,6 +1130,18 @@ const PROTO_IDS: Dictionary = {
 @export_group("v45 fight plans (0/1)")
 ## v45 fight plans (0/1): 1 = every wheel x strength row has ONE authored plan (start wheel, an opening of openLen turns, a loop that repeats, then the enrage); a fight's corp side is a pure function of the plan and your moves, and the v42 opening guard is off. 0 = the v44 seeded fight
 @export var plan_rule: int = 0
+
+@export_group("v51 CB28 (port)")
+## v51 CB28 (port): 1 = a draw reshuffles the discard in every phase (also mid-turn); 0 = v50: only in the draw phase
+@export var draw_reshuffle: int = 0
+
+@export_group("v51 PRP2")
+## v51 PRP2: activations of a pointed wedge when allAct is 1 (the port: 2; with CROSSFIRE NEXUS the extra ones double)
+@export var pointed_acts: int = 0
+
+@export_group("v51 PRP2 (port)")
+## v51 PRP2 (port): 1 = at END TURN every wedge of yours acts once and a pointed wedge acts pointedActs times (separate full activations); 0 = v50: only a pointed wedge fires, once
+@export var all_act: int = 0
 
 
 func kind_name() -> String:

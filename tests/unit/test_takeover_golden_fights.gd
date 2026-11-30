@@ -8,7 +8,7 @@ extends GutTest
 ## Moves after the fight (the reward screen's `continue`) are the street's (slice S5) and are not replayed.
 
 const INPUTS := "res://tests/fixtures/b_golden_fights/inputs.json"
-const GOLDEN := "res://tools/proto_web/export/data/golden/"
+const GOLDEN := "res://tools/proto_web/export/golden_port/"
 const INPUTS_V44 := "res://tests/fixtures/b_golden_fights_v44/inputs.json"
 const GOLDEN_V44 := "res://tests/fixtures/b_golden_fights_v44/"
 const FIGHT_SCREEN := "fight"

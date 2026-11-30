@@ -8,7 +8,7 @@ extends GutTest
 const SCENE := "res://scenes/b/b_game.tscn"
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
 const Gen := preload("res://tests/unit/test_street_generator.gd")
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const FILE := "01_seed2_won.json"
 const VIEW := Rect2(0, 0, 1280, 720)
 

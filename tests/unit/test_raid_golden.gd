@@ -1,5 +1,5 @@
 extends GutTest
-## Slice S6 parity: every golden raid (tools/proto_web/export/data/golden/raids, 34 incl. 3 site raids and the docked PURGE) replays
+## Slice S6 parity: every golden raid (tools/proto_web/export/golden_port/raids, 34 incl. 3 site raids and the docked PURGE) replays
 ## exactly. The raid starts from the state the page had right after `deploy` (tests/fixtures/b_raid/raids.json,
 ## written by tools/proto_web/export/raid_fixture.js: the campaign side that builds it is slice S7), then the
 ## recorded moves run through the port (place / dplace / round), and the digest after every move must equal the
@@ -7,7 +7,7 @@ extends GutTest
 ## must equal the round it then plays.
 
 const FIX := "res://tests/fixtures/b_raid/raids.json"
-const GOLD := "res://tools/proto_web/export/data/golden/raids/"
+const GOLD := "res://tools/proto_web/export/golden_port/raids/"
 ## v47 routes: the raid state right after the deploy of every later stop (route_fixture.js), keyed "file@move".
 const ROUTES := "res://tests/fixtures/b_raid/routes.json"
 

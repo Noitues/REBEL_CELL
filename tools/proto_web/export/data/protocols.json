@@ -312,7 +312,7 @@
   ],
   "POINTER": [
    "pointer",
-   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you; a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
+   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (v51: every segment of yours also acts once at END TURN, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
   ],
   "PROTOCOL": [
    "protocol",

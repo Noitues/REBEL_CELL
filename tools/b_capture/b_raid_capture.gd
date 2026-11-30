@@ -5,7 +5,7 @@ extends Node
 ## Windowed only: `python tools/run_windowed.py --log <log> -- res://tools/b_capture/b_raid_capture.tscn -- --out=<dir>`.
 
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const FILE := "01_seed2_won.json"
 const SETTLE := 8
 const CITY_WAIT_CAP := 1800

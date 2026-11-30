@@ -6,7 +6,7 @@ extends GutTest
 
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
 const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 
 
 func _moves(file: String) -> Array:

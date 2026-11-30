@@ -11,7 +11,7 @@ const FILES: Array[String] = ["res://tests/fixtures/b_street/streets_seed2.json"
 const END_FIELDS: Array[String] = ["credits", "safety_net", "imps", "imp_up", "uid", "crew", "lost_ops", "fights_n", "uq", "power_picked"]
 
 const Gen := preload("res://tests/unit/test_street_generator.gd")
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 
 var K: TakeoverContent = null
 

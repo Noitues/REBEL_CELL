@@ -10,7 +10,7 @@ extends GutTest
 ##   replaces the port's; the port's raid state before it equals the page's (every field but the operatives' decks,
 ##   which the raid never reads and the port keeps in the campaign).
 
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const FIX := "res://tests/fixtures/b_campaign/campaign_raids.json"
 const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
 const Gen := preload("res://tests/unit/test_street_generator.gd")

@@ -8,7 +8,7 @@ extends GutTest
 
 const FIX := "res://tests/fixtures/b_raid/raids.json"
 const ROUNDS := "res://tests/fixtures/b_raid/campaign_rounds.json"
-const GOLDEN := "res://tools/proto_web/export/data/golden/index.json"
+const GOLDEN := "res://tools/proto_web/export/golden_port/index.json"
 
 var K: RaidContent = null
 
@@ -122,6 +122,6 @@ func test_the_page_golden_is_selected() -> void:
 	assert_eq(hit.size(), 1, "golden dock-sup-override-50 in the index")
 	if hit.is_empty():
 		return
-	var g: Dictionary = _json("res://tools/proto_web/export/data/golden/" + String(hit[0]["file"]))
+	var g: Dictionary = _json("res://tools/proto_web/export/golden_port/" + String(hit[0]["file"]))
 	var mv: Array = g["moves"]
 	assert_true(mv.has("dock:2@D3") and mv.has("dock:1@D3") and mv.find("dock:2@D3") < mv.find("dock:1@D3"), "the supporter docks on D3, then the defender overrides it")
