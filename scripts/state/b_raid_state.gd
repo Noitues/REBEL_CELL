@@ -12,6 +12,8 @@ extends RefCounted
 var d: Dictionary = {}
 var lv: BRaidConfigData = null
 var grid: RaidGrid = null
+## SY12: the campaign lever gap1129 for the level-up offers (the 1129 talents enter the pool at 1); 0 in a bare raid. Not part of `d`.
+var gap1129: int = 0
 
 
 ## A raid state from the page's record `rec` (a golden injection, a save). `base` = the raid config; the record's
@@ -54,6 +56,7 @@ func clone() -> BRaidState:
 	c.d = d.duplicate(true)
 	c.lv = lv
 	c.grid = grid
+	c.gap1129 = gap1129
 	return c
 
 

@@ -383,7 +383,7 @@ static func roll(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
 	if tg == null:
 		return out
 	var C := cfg()
-	var gap: bool = int(s.d.get("gap1129", 0)) != 0
+	var gap: bool = s.gap1129 != 0
 	var waiting: Dictionary = {}
 	for off in o.get("offers", []):
 		for e in off:

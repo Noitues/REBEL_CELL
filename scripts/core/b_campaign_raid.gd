@@ -981,8 +981,7 @@ func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
-	if g.cc.gap1129 != 0:  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
-		s.d["gap1129"] = 1
+	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
 	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
@@ -1254,6 +1253,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 	var s: BRaidState = C.rs
 	if s == null:
 		return g._no(WHY_NO_RAID)
+	s.gap1129 = g.cc.gap1129  # SY12: the campaign lever for the level-up offers (a state injected from the page has none)
 	if a == "continue":
 		if s.d.get("result") == null:
 			return g._no(WHY_NOT_OVER)
@@ -1857,6 +1857,7 @@ func after_talent(b: String) -> Dictionary:
 		return g._no(BCampaignSession.WHY_NO_OP, {"op": int(xy[0])})
 	var s := BRaidState.new()
 	s.lv = g.RK.cfg
+	s.gap1129 = g.cc.gap1129
 	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
 	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false, xy[2] if xy.size() > 2 else "")
 	if not bool(r["ok"]):

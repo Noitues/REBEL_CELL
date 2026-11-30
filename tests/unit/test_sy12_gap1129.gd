@@ -100,7 +100,7 @@ func _rng_state(seed: int, gap: bool) -> BRaidState:
 	s.lv = K.cfg
 	s.d = {"rng": seed, "ops": [], "result": null}
 	if gap:
-		s.d["gap1129"] = 1
+		s.gap1129 = 1
 	return s
 
 
@@ -164,3 +164,33 @@ func test_an_aimed_repair_is_refused_unless_aim_is_on() -> void:
 	assert_eq(v56.cell.repair_preview("3", 1), [3] as Array[int], "v56: the wedge the player picked")
 	var back: BCampaignSession = _session({"gap1129": 1, "aimRepair": 1})
 	assert_true(back.cell.aim_on(), "aimRepair 1 brings the aim back")
+
+
+## Tier 3a / 3b fights (rows 5 / 6) carry t3aHp / t3bHp more corp integrity under gap1129; row 4 and the other node types do not; gap1129 0 is v56.
+func test_tier_three_fights_gain_corp_integrity_only_under_gap1129() -> void:
+	var C := TakeoverContent.shared()
+	var q := TakeoverFightRequest.new()
+	q.arch = String(C.wheels.keys()[0])
+	var keep: Variant = C.levers["gap1129"]
+	var hp: Callable = func(row: int, type: String) -> int:
+		q.row = row
+		q.node_type = type
+		return TakeoverSetup.fight_config(q, C).hp_bonus
+	C.levers["gap1129"] = 0
+	var v56_4: int = hp.call(4, "fight")
+	var v56_5: int = hp.call(5, "fight")
+	var v56_6: int = hp.call(6, "fight")
+	C.levers["gap1129"] = 1
+	var f := C.fight_config
+	assert_eq(hp.call(4, "fight"), v56_4, "row 4 unchanged")
+	assert_eq(int(hp.call(5, "fight")) - v56_5, f.t3a_hp, "row 5: +t3aHp")
+	assert_eq(int(hp.call(6, "fight")) - v56_6, f.t3b_hp, "row 6: +t3bHp")
+	assert_eq(hp.call(5, "elite"), TakeoverSetup.fight_config(_q_of(q, 5, "elite"), C).hp_bonus)
+	C.levers["gap1129"] = keep
+	assert_gt(f.t3a_hp, 0)
+
+
+func _q_of(q: TakeoverFightRequest, row: int, type: String) -> TakeoverFightRequest:
+	q.row = row
+	q.node_type = type
+	return q

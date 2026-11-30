@@ -39,6 +39,28 @@ var levers: Dictionary = {}
 static var _shared: TakeoverContent = null
 
 
+## SY12 (V57): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at gap1129 0 (export README:
+## replay env gap1129:0). Their v56 values of the levers the gap pass moved; the live game never reads this table.
+const LEGACY_V56: Dictionary = {"gap1129": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
+	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60}
+static var _legacy_kept: Dictionary = {}
+
+
+## Test-only: pins (on) or restores (off) the v56 values of LEGACY_V56 on the shared content's levers.
+static func pin_legacy_levers(on: bool) -> void:
+	if _shared == null and not on:
+		return
+	shared()
+	if on and _legacy_kept.is_empty():
+		for k in LEGACY_V56:
+			_legacy_kept[k] = _shared.levers.get(k)
+			_shared.levers[k] = LEGACY_V56[k]
+	elif not on and not _legacy_kept.is_empty():
+		for k in _legacy_kept:
+			_shared.levers[k] = _legacy_kept[k]
+		_legacy_kept = {}
+
+
 ## The shipped content, loaded on first use.
 static func shared() -> TakeoverContent:
 	if _shared == null:

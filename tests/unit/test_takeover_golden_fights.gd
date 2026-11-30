@@ -14,6 +14,15 @@ const GOLDEN_V44 := "res://tests/fixtures/b_golden_fights_v44/"
 const FIGHT_SCREEN := "fight"
 
 
+func before_each() -> void:
+	TakeoverContent.shared()
+	TakeoverContent.pin_legacy_levers(true)  # SY12: these goldens were recorded at gap1129 0 (the V57 fights are test_pv1_golden_parity)
+
+
+func after_each() -> void:
+	TakeoverContent.pin_legacy_levers(false)
+
+
 func test_every_golden_fight_replays_to_its_end() -> void:
 	var rows: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS)) as Dictionary)["fights"]
 	var keys: Array = rows.keys()
