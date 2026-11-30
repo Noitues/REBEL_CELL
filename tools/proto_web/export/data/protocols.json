@@ -5,11 +5,30 @@
    "id": "CACHE",
    "hp": 2,
    "glyph": "C",
-   "fire_text": "Fires for you: draw 2 cards.",
+   "fire_text": "Fires for you: draw 2 payloads.",
    "protocol_name": "LOCKOUT",
-   "protocol_text": "You draw 1 fewer card next turn.",
+   "protocol_text": "You draw 1 fewer payload next turn.",
    "protocol_fn": "$fn:TK.PRO.CACHE.tx",
-   "raid_role": "+1 starting energy or a trap"
+   "raid_role": "+1 starting energy or a trap",
+   "ops": {
+    "proto": [
+     {
+      "op": "rule_mod",
+      "rule": "draw_pen_next",
+      "n": {
+       "cfg": "pro.cache"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "draw",
+      "n": 2,
+      "when": "now_or_next"
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "CORE",
@@ -19,7 +38,33 @@
    "protocol_name": "OVERRIDE",
    "protocol_text": "+1 integrity to every corp segment and 2 damage to each of your neighbors.",
    "protocol_fn": "$fn:TK.PRO.CORE.tx",
-   "raid_role": "server keys (the corp HQ route is shown)"
+   "raid_role": "server keys (the corp HQ route is shown)",
+   "ops": {
+    "proto": [
+     {
+      "op": "heal",
+      "sel": "corp_all",
+      "n": 1
+     },
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": 2,
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "corp_all",
+      "n": 1,
+      "src": "plain",
+      "snap": true,
+      "no_fire_out": true
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "FIREWALL",
@@ -29,7 +74,38 @@
    "protocol_name": "SCRUB",
    "protocol_text": "Clears all virus from itself and its corp neighbors; +1 integrity to each corp neighbor.",
    "protocol_fn": "$fn:TK.PRO.FIREWALL.tx",
-   "raid_role": "BARRICADE device (the column loses a street)"
+   "raid_role": "BARRICADE device (the column loses a street)",
+   "ops": {
+    "proto": [
+     {
+      "op": "clear_virus",
+      "sel": "self_and_corp_nb"
+     },
+     {
+      "op": "heal",
+      "sel": "self_corp_nb",
+      "n": {
+       "cfg": "pro.fw"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self_own_nb",
+      "n": 1
+     }
+    ],
+    "passive": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_shield",
+      "src": "any",
+      "sel": "corp_fw_nb",
+      "add": -1
+     }
+    ]
+   }
   },
   {
    "id": "ICE",
@@ -39,7 +115,27 @@
    "protocol_name": "INFECT",
    "protocol_text": "1 virus on each of your neighbors (it ticks 2 a turn).",
    "protocol_fn": "$fn:TK.PRO.ICE.tx",
-   "raid_role": "nothing (cold storage)"
+   "raid_role": "nothing (cold storage)",
+   "ops": {
+    "proto": [
+     {
+      "op": "virus",
+      "sel": "self_ours_nb_open",
+      "n": {
+       "cfg": "pro.ice"
+      },
+      "mode": "add"
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self",
+      "n": 1
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "NODE",
@@ -49,7 +145,33 @@
    "protocol_name": "TRACE",
    "protocol_text": "1 damage to each of your segments within 2.",
    "protocol_fn": "$fn:TK.PRO.NODE.tx",
-   "raid_role": "intel (see one hidden corp unit)"
+   "raid_role": "intel (see one hidden corp unit)",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_within",
+      "reach": {
+       "cfg": "pro.reach"
+      },
+      "n": {
+       "cfg": "pro.node"
+      },
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "self_foe_reach",
+      "n": {
+       "cfg": "nodeDmg"
+      },
+      "src": "plain"
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "RELAY",
@@ -59,7 +181,26 @@
    "protocol_name": "REPAIR",
    "protocol_text": "+2 integrity to each corp neighbor.",
    "protocol_fn": "$fn:TK.PRO.RELAY.tx",
-   "raid_role": "hacked junction (one free fork switch)"
+   "raid_role": "hacked junction (one free fork switch)",
+   "ops": {
+    "proto": [
+     {
+      "op": "heal",
+      "sel": "self_corp_nb",
+      "n": {
+       "cfg": "pro.relay"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "heal",
+      "sel": "self_own_nb",
+      "n": 2
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "SPAWNER",
@@ -69,7 +210,34 @@
    "protocol_name": "REINFORCE",
    "protocol_text": "2 damage to each of your neighbors, then takes back one of them with 3 or less integrity left (the weaker; ties: lower index): it becomes corp, but does nothing until the next END TURN.",
    "protocol_fn": "$fn:TK.PRO.SPAWNER.tx",
-   "raid_role": "one fewer reinforcement in the column"
+   "raid_role": "one fewer reinforcement in the column",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": {
+       "cfg": "pro.spawnDmg"
+      },
+      "src": "protocol"
+     },
+     {
+      "op": "retake",
+      "sel": "self_ours_nb_weakest",
+      "hp_max": {
+       "cfg": "pro.spawn"
+      }
+     }
+    ],
+    "fire": [
+     {
+      "op": "energy",
+      "n": 1,
+      "when": "now_or_next"
+     }
+    ],
+    "passive": []
+   }
   },
   {
    "id": "TURRET",
@@ -79,7 +247,30 @@
    "protocol_name": "VOLLEY",
    "protocol_text": "3 damage to each of your neighbors.",
    "protocol_fn": "$fn:TK.PRO.TURRET.tx",
-   "raid_role": "gun nest beside the route"
+   "raid_role": "gun nest beside the route",
+   "ops": {
+    "proto": [
+     {
+      "op": "hit",
+      "sel": "self_ours_nb",
+      "n": {
+       "cfg": "pro.turret"
+      },
+      "src": "protocol"
+     }
+    ],
+    "fire": [
+     {
+      "op": "hit",
+      "sel": "self_foe_reach",
+      "n": {
+       "cfg": "turretDmg"
+      },
+      "src": "plain"
+     }
+    ],
+    "passive": []
+   }
   }
  ],
  "kw": {
@@ -97,7 +288,7 @@
   ],
   "DRAW": [
    "draw",
-   "Take the top card of your draw pile. Cards drawn during your turn never reshuffle the discard."
+   "Take the top payload of your draw pile. Payloads drawn during your turn never reshuffle the discard."
   ],
   "ESCALATION": [
    "escalation",
@@ -105,7 +296,7 @@
   ],
   "EXHAUST": [
    "exhaust",
-   "After you play it, the card is gone for the rest of this fight."
+   "After you play it, the payload is gone for the rest of this fight."
   ],
   "FIRES": [
    "fires",
@@ -113,7 +304,7 @@
   ],
   "HQ": [
    "HQ integrity",
-   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the runner instead (the first time, the safety net saves them)."
+   "The cell's one life bar. Raids damage it for good (one raid takes at most 60% of it); only a safehouse repair heals it; 0 ends the campaign. A lost netrun fight loses the operative instead (the first time, the safety net saves them)."
   ],
   "NEXT": [
    "next to yours",
@@ -121,7 +312,7 @@
   ],
   "POINTER": [
    "pointer",
-   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (v51: every wedge of yours also acts once at END TURN, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
+   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (v51: every segment of yours also acts once at END TURN, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
   ],
   "PROTOCOL": [
    "protocol",
@@ -129,7 +320,7 @@
   ],
   "SHIELD": [
    "shield",
-   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, PAYLOAD or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
+   "A segment next to a FIREWALL of its own side takes 1 less from every single-target hit (not from virus, RUPTURE or area damage: OVERLOAD, DETONATE, SALVO, TIME BOMB; lever shieldAoe)."
   ],
   "TAKE": [
    "take over",
@@ -141,8 +332,19 @@
   ],
   "X": [
    "X",
-   "An X card spends all your energy; X is that amount."
+   "An X payload spends all your energy; X is that amount."
   ]
  },
- "pointer_levers": []
+ "pointer_levers": [],
+ "wheel_rows": {
+  "retake": [
+   {
+    "op": "retake",
+    "sel": "self_ours_nb_weakest",
+    "hp_max": {
+     "cfg": "retake.hp"
+    }
+   }
+  ]
+ }
 }

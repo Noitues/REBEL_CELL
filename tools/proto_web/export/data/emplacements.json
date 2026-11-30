@@ -47,7 +47,12 @@
   "slotRule": 1,
   "slotShare": 0
  },
- "turret_sites": null,
+ "turret_sites": [
+  11,
+  5,
+  17,
+  20
+ ],
  "levers": {
   "CLAYD": 4,
   "FWHP": 2,
@@ -57,5 +62,111 @@
   "fortMax": 3,
   "fortStep": 3,
   "turretReach": 2
+ },
+ "ops": {
+  "TURRET": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_turret",
+     "n": {
+      "lv": "turretReach"
+     }
+    }
+   ]
+  },
+  "RELAY": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_reroll",
+     "n": 1
+    }
+   ]
+  },
+  "NODE": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_peek",
+     "n": 1
+    }
+   ]
+  },
+  "SPAWNER": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_strike",
+     "n": 1
+    }
+   ]
+  },
+  "CACHE": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_credits",
+     "n": 2
+    }
+   ]
+  },
+  "FIREWALL": {
+   "asset": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "FWHP"
+     }
+    }
+   ],
+   "slot": [
+    {
+     "op": "rule_mod",
+     "rule": "r_asset_barricade",
+     "n": {
+      "lv": "dsBarHp"
+     }
+    }
+   ]
+  }
  }
 }

@@ -84,7 +84,36 @@
     }
    },
    "text": "A 6 hp barricade on its cell.",
-   "wall": 6
+   "wall": 6,
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "spikes",
+      "mode": "max",
+      "n": {
+       "lv": "s3Spikes"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "reflect",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BLADE",
@@ -109,9 +138,44 @@
    },
    "star4_rider": {
     "id": "lunge",
-    "tx": "$fn:AM.WPN.BLADE.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.BLADE.s4.tx",
+     "text": "★4 LUNGE: +2 reach, so the blade no longer has to stand on the road (partners: BRAWLER, KNOCKBACK)."
+    }
    },
-   "text": "A point-blank cut."
+   "text": "A point-blank cut.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": {
+       "lv": "s4Reach"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BOUNTYG",
@@ -133,10 +197,38 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "bounty2",
-    "tx": "$fn:AM.WPN.BOUNTYG.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.BOUNTYG.s4.tx",
+     "text": "★4 BLOOD MONEY: each kill pays 2 credits."
+    }
    },
    "text": "3 quiet shots at reach 2; each kill pays +1 credit. Build: BANK (stacks with SCRAPPER / BOUNTY / HEADHUNTER).",
-   "pay": 1
+   "pay": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "pay",
+      "mode": "set",
+      "n": {
+       "lv": "s4Bounty"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BULWARK",
@@ -157,10 +249,31 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "mend",
-    "tx": "$fn:AM.WPN.BULWARK.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.BULWARK.s4.tx",
+     "text": "★4 SELF-MENDING: its barricade mends 1 hp a tick."
+    }
    },
    "text": "A 10 hp barricade on its cell (no spikes). Build: FORTRESS; a Repair Drone and MENDER keep it standing.",
-   "wall": 10
+   "wall": 10,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "wall_mend",
+      "mode": "max",
+      "n": {
+       "lv": "s4Mend"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "CHARGE",
@@ -192,7 +305,23 @@
    },
    "text": "A 3 hp barricade that blows when smashed: 4 to every unit on it and the cell before.",
    "wall": 3,
-   "blast": 4
+   "blast": 4,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "blast_radius",
+      "mode": "max",
+      "n": 2,
+      "if": {
+       "c": "r_has",
+       "field": "blast"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "COIL",
@@ -222,7 +351,33 @@
     }
    },
    "text": "2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order).",
-   "vsJam": true
+   "vsJam": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "vs_jam_mul",
+      "mode": "set",
+      "n": 2
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "wired_hits",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "vs_jam_mul",
+      "mode": "set",
+      "n": 3
+     }
+    ]
+   }
   },
   {
    "id": "CROSS",
@@ -249,7 +404,28 @@
     }
    },
    "text": "1 shot at reach 3; +3 damage to a unit standing on a CROSSING cell. Put it where the paths meet. Build: NEST, KILLZONE.",
-   "xb": true
+   "xb": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "cross_dmg",
+      "mode": "set",
+      "n": {
+       "lv": "xBonus"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "cross_splash",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "DRONES",
@@ -276,7 +452,19 @@
      "text": "★4 HARDENED: its shots are never lost to suppression (Snipers, Mortars, EMP Drones, Flankers) - the answer to JAMMING."
     }
    },
-   "text": "2 shots at long reach."
+   "text": "2 shots at long reach.",
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "unpin",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "FLAK",
@@ -304,7 +492,40 @@
     }
    },
    "text": "1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE.",
-   "splash": true
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "FLAMER",
@@ -328,10 +549,34 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "napalm",
-    "tx": "$fn:AM.WPN.FLAMER.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.FLAMER.s4.tx",
+     "text": "★4 NAPALM: every unit its bursts hit skips its next 1 move (partners: DEMOLITION, RESONANCE, a TAR pile-up)."
+    }
    },
    "text": "2 bursts at reach 1; each hits every unit on the cell.",
-   "splash": true
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "max",
+      "n": {
+       "lv": "s4Slow"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "GL",
@@ -363,7 +608,51 @@
     }
    },
    "text": "Hits every unit on the target cell.",
-   "splash": true
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_radius",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "JAMMER",
@@ -389,10 +678,38 @@
    },
    "star4_rider": {
     "id": "static",
-    "tx": "$fn:AM.WPN.JAMMER.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.JAMMER.s4.tx",
+     "text": "★4 STATIC: every unit it jams also takes 2 (ignores armor); partners: BLACKOUT, OVERRIDE, a Coil."
+    }
    },
    "text": "Jams 2 units in reach: they skip that tick's move.",
-   "jam": 2
+   "jam": 2,
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 2
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "jam_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "s4JamDmg"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "jam"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "LANCE",
@@ -414,10 +731,34 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "shred",
-    "tx": "$fn:AM.WPN.LANCE.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.LANCE.s4.tx",
+     "text": "★4 SHRED: each hit strips 1 armor from the unit for the rest of the round, so the next shot from anyone does more (partners: WIDE, an SMG beside it)."
+    }
    },
    "text": "Ignores armor.",
-   "ap": true
+   "ap": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "shred",
+      "mode": "max",
+      "n": {
+       "lv": "s4Shred"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "LANEG",
@@ -437,10 +778,34 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "rowbarrage",
-    "tx": "$fn:AM.WPN.LANEG.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.LANEG.s4.tx",
+     "text": "★4 ROW BARRAGE: +3 reach along its row."
+    }
    },
    "text": "3 shots down its own ROW of the grid: reach 5 along the row, any path (stand level with the road; the shading shows the row). AUTO + TECH: a HACKER gets its class bonus, an EMP Drone hunts its holder. Build: WIDE, BANK.",
-   "shape": "row"
+   "shape": "row",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": {
+       "lv": "s4RowReach"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "LONG",
@@ -469,7 +834,42 @@
    },
    "text": "Shoots the toughest unit in reach. Rare: auction or relic.",
    "big": true,
-   "rare": true
+   "rare": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "big",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "band_pct",
+      "mode": "max",
+      "n": 0
+     }
+    ]
+   }
   },
   {
    "id": "MARKS",
@@ -494,9 +894,44 @@
    },
    "star4_rider": {
     "id": "pierce",
-    "tx": "$fn:AM.WPN.MARKS.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.MARKS.s4.tx",
+     "text": "★4 PIERCING SLUG: each shot also hits the next 1 unit behind its target on the same path, at full damage, if in reach (partners: a column, BEACON, UPLINK)."
+    }
    },
-   "text": "1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band."
+   "text": "1 quiet slug at reach 4; 1 more reach (STEADY, a Beacon) puts it in the LONG band.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "rng",
+      "mode": "add",
+      "n": 2
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "pierce_line",
+      "mode": "set",
+      "n": {
+       "lv": "s4Pierce"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "MORTAR",
@@ -524,7 +959,36 @@
    },
    "text": "A shell on a DIAMOND of reach 5 (columns + rows together), hits every unit on the target cell. Build: KILLZONE; a MORTAR synergy widens the splash.",
    "shape": "diamond",
-   "splash": true
+   "splash": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 2
+     },
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash_radius",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "NAIL",
@@ -548,10 +1012,27 @@
    "star3_rider": null,
    "star4_rider": {
     "id": "pin",
-    "tx": "$fn:AM.WPN.NAIL.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.NAIL.s4.tx",
+     "text": "★4 PIN DOWN: +2 damage to a unit held at a barricade (partners: any wall, BARRICADE, Razor Wire)."
+    }
    },
    "text": "Nails a 3 hp barricade on its cell, and fires 2 shots.",
-   "wall": 3
+   "wall": 3,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "vs_held_dmg",
+      "mode": "add",
+      "n": {
+       "lv": "s4VsHeld"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "PISTOL",
@@ -578,7 +1059,34 @@
      "text": "★4 ASSASSIN: the SILENT bonus is one higher (×3 on a unit not yet hurt; ×4 with PHANTOM)."
     }
    },
-   "text": "2 quiet shots."
+   "text": "2 quiet shots.",
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_tag",
+       "tag": "SILENT"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "silent_mul",
+      "mode": "add",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "silent_mul"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "PULSE",
@@ -607,7 +1115,32 @@
    },
    "text": "1 armor-ignoring beam along its ROW, reach 6, any path. Build: LOCKDOWN (a Hacker), NEST.",
    "shape": "row",
-   "ap": true
+   "ap": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "shape",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "wired_hits",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "RAIL",
@@ -633,9 +1166,45 @@
    },
    "star4_rider": {
     "id": "railbreak",
-    "tx": "$fn:AM.WPN.RAIL.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.RAIL.s4.tx",
+     "text": "★4 RAILBREAK: ignores armor, and every kill gives another shot, up to 5 a tick (partners: DEADEYE, a MASTER)."
+    }
    },
-   "text": "1 heavy slug at long reach."
+   "text": "1 heavy slug at long reach.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain_max",
+      "mode": "set",
+      "n": {
+       "lv": "s4Chain"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SHOTGUN",
@@ -664,7 +1233,26 @@
      "text": "★4 BUCKSHOT: each blast hits every unit on the target cell (a splash) - at a crossing, units of both paths."
     }
    },
-   "text": "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER."
+   "text": "2 blasts at reach 1 (SHORT band). A BRAWLER with it is a BREACHER.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "ap",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "SLICK",
@@ -690,11 +1278,56 @@
    },
    "star4_rider": {
     "id": "sticky",
-    "tx": "$fn:AM.WPN.SLICK.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.SLICK.s4.tx",
+     "text": "★4 STICKY: units it hits skip 1 more move (partners: TAR, MINE, SHOCK, a FENCE)."
+    }
    },
    "text": "Hits every unit on the target cell for 1 and slows each (it skips its next move).",
    "splash": true,
-   "slick": 1
+   "slick": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "splash",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "splash_behind",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "splash_ahead",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "splash"
+      }
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "slick",
+      "mode": "add",
+      "n": {
+       "lv": "s4Slow"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SMG",
@@ -719,9 +1352,39 @@
    },
    "star4_rider": {
     "id": "ricochet",
-    "tx": "$fn:AM.WPN.SMG.s4.tx"
+    "tx": {
+     "$fn": "$fn:AM.WPN.SMG.s4.tx",
+     "text": "★4 RICOCHET: every kill gives another shot, up to 5 extra a tick (partners: VOLLEY, BULLET HOSE, SCRAPPER)."
+    }
    },
-   "text": "3 quick shots."
+   "text": "3 quick shots.",
+   "ops": {
+    "base": [],
+    "star3": [
+     {
+      "op": "r_act",
+      "field": "hose",
+      "mode": "set",
+      "n": 1
+     }
+    ],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "chain_any",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "chain_max",
+      "mode": "set",
+      "n": {
+       "lv": "s4Chain"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "WIRE",
@@ -749,7 +1412,23 @@
    },
    "text": "A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor).",
    "wall": 2,
-   "spikes": 2
+   "spikes": 2,
+   "ops": {
+    "base": [],
+    "star3": [],
+    "star4": [
+     {
+      "op": "r_act",
+      "field": "crowd",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "wall"
+      }
+     }
+    ]
+   }
   }
  ]
 }

@@ -1,4 +1,16 @@
 {
+ "spins": [
+  1,
+  2,
+  3,
+  -1,
+  -2
+ ],
+ "spin_back": {
+  "min": 1,
+  "max": 3,
+  "rule": "second spin of a turn = -sign(first) * (min + floor(rnd * (max - min + 1))), one more draw on the same spin stream (spinAt)"
+ },
  "note": "layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",
  "wheels": [
   {
@@ -16,6 +28,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "BERSERKER [counters: POWER]",
    "counters": "POWER",
@@ -38,6 +52,8 @@
    "is_counter_wheel": false,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "BLOCK SERVER",
    "layout": "CORE:1,TURRET:3,FIREWALL:1,SPAWNER:2,ICE:1,RELAY:1,NODE:2",
    "rule": "Phases. At 4 owned: PURGE (every corp segment +3 integrity, a 4th pointer). At 8 owned: FINAL PROTOCOL (counterattack +1, the CORE fires every END TURN). Take the CORE: it hits every corp segment for 1 when it fires, and the corp type with the most segments left is disarmed for good. Plans by phase (a strike step hits for 2 per unit, a shield step gives +1): 1: wall, trace and strike, dump glitch; 2: shield up, summon, seal, purge; 3: wall, heavy strike, seal, heavy strike, throttle."
@@ -55,6 +71,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "BREACHER [counters: BLOCK]",
    "counters": "BLOCK",
    "layout": "TURRET:4,NODE:3,FIREWALL:1,ICE:1,RELAY:1,CACHE:1",
@@ -93,6 +111,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "BUNKER [counters: BLOCK]",
    "counters": "BLOCK",
@@ -120,6 +140,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "CITADEL [counters: SPLASH]",
    "counters": "SPLASH",
@@ -140,6 +162,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "DEFUSER [counters: DELAY]",
    "counters": "DELAY",
    "layout": "CACHE:3,NODE:3,TURRET:2,ICE:1,RELAY:1,SPAWNER:1",
@@ -172,6 +196,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "DRAIN [counters: ENERGY]",
    "counters": "ENERGY",
    "layout": "CACHE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,SPAWNER:1",
@@ -203,6 +229,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "FAILOVER [counters: DISABLE]",
    "counters": "DISABLE",
    "layout": "NODE:4,TURRET:3,ICE:2,RELAY:1,SPAWNER:1",
@@ -235,13 +263,15 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "FIREBREAK [counters: CHAIN]",
    "counters": "CHAIN",
    "layout": "FIREWALL:2,NODE:4,TURRET:2,ICE:1,SPAWNER:1,CACHE:1",
    "cnt": {
     "k": "firebreak"
    },
-   "rule": "FIREBREAK: while any corp FIREWALL stands, every hit your cards deal after the 2nd card you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs.",
+   "rule": "FIREBREAK: while any corp FIREWALL stands, every hit your payloads deal after the 2nd payload you play in a turn is capped at 2. Play the big hit first, let your segments fire (pointers, OVERCLOCK, SALVO), or take the FIREWALLs.",
    "how_to_beat": [
     {
      "build": "CHAIN",
@@ -250,7 +280,7 @@
       "LOCKON",
       "CROSSFIRE"
      ],
-     "weak": "Slow starts; FIREBREAK caps a long chain of cards."
+     "weak": "Slow starts; FIREBREAK caps a long chain of payloads."
     }
    ]
   },
@@ -271,10 +301,12 @@
    "is_counter_wheel": false,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "FIREWALL [counters: FIRE]",
    "retake": "FIREWALL",
    "layout": "NODE:3,FIREWALL:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",
-   "rule": "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, PAYLOAD and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign).",
+   "rule": "[SHIELD|Shield]: a segment next to a FIREWALL of its own side takes 1 less from every single-target hit. Viruses, RUPTURE and area damage (OVERLOAD, DETONATE, SALVO, TIME BOMB) ignore shields; take a FIREWALL and it shields your side. RETAKE: a corp FIREWALL that runs its protocol also takes back the weakest neighbor of yours with 2 or less integrity (off in your first fight of a campaign).",
    "counters": "FIRE",
    "how_to_beat": [
     {
@@ -303,6 +335,8 @@
    "is_counter_wheel": false,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": true,
+   "brood": false,
    "nm": "GYRO",
    "hp": 1,
    "retake": "NODE",
@@ -320,6 +354,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "GYRO-LOCK [counters: POINTER]",
    "counters": "POINTER",
    "layout": "SPAWNER:3,NODE:3,TURRET:2,ICE:1,RELAY:1,CACHE:1",
@@ -356,10 +392,12 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "IMMUNE SYSTEM [counters: VIRUS]",
    "counters": "VIRUS",
-   "how": "Use CORRODE, EXPOSED and card damage: a virus tick deals at most 1 here.",
+   "how": "Use CORRODE, EXPOSED and payload damage: a virus tick deals at most 1 here.",
    "wst": [
     "ANTIVIRUS"
    ],
@@ -381,6 +419,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "LANDFILL [counters: DRAW]",
    "counters": "DRAW",
@@ -406,15 +446,17 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "crush",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "MIMIC [counters: CHAIN]",
    "counters": "CHAIN",
-   "how": "Mix card, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other card; the answers SWEEP, DEFRAG and RECYCLE may go first.",
+   "how": "Mix payload, area, fire and virus damage: it resists whichever dealt the most last turn. Its plan also dumps a HANDSHAKE: play it (1 energy, no effect) before any other payload; the answers SWEEP, DEFRAG and RECYCLE may go first.",
    "wst": [
     "ADAPT"
    ],
    "layout": "NODE:4,ICE:2,TURRET:2,RELAY:2,CACHE:1,FIREWALL:1",
-   "rule": "ADAPT: the wheel resists the damage source that dealt the most last turn (card, area, fire or virus): hits of that source deal 1 less, at least 1. Plan: strike, charge, strike, big strike."
+   "rule": "ADAPT: the wheel resists the damage source that dealt the most last turn (payload, area, fire or virus): hits of that source deal 1 less, at least 1. Plan: strike, charge, strike, big strike."
   },
   {
    "id": "mirror",
@@ -427,6 +469,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "MIRROR [counters: SPLASH]",
    "counters": "SPLASH",
    "layout": "ICE:3,NODE:3,TURRET:2,FIREWALL:1,RELAY:1,CACHE:1",
@@ -461,13 +505,15 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "NOISE [counters: SPLASH]",
    "counters": "SPLASH",
    "how": "Clear STATIC with DEBUG, or lean on area damage and virus (not cut by STATIC); RECYCLE eats the glitches.",
    "wst": [],
    "layout": "CACHE:2,NODE:3,TURRET:3,ICE:2,RELAY:1,FIREWALL:1",
-   "rule": "Plan: STATIC BURST (your card damage -25% for 2 turns), dump 2 GLITCH into your deck, static then hit."
+   "rule": "Plan: STATIC BURST (your payload damage -25% for 2 turns), dump 2 GLITCH into your deck, static then hit."
   },
   {
    "id": "null",
@@ -480,6 +526,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "NULL FIELD [counters: POWER]",
    "counters": "POWER",
    "layout": "ICE:3,NODE:3,TURRET:2,RELAY:1,SPAWNER:1,CACHE:1",
@@ -487,7 +535,7 @@
     "k": "null",
     "type": "ICE"
    },
-   "rule": "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their cards stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them).",
+   "rule": "NULL FIELD (standing): while a corp ICE stands that is not scrambled or disarmed, your POWERs are switched off (their payloads stay in play). Kill the ICE (extra integrity, marked), SCRAMBLE or DISARM them (all of them).",
    "how_to_beat": [
     {
      "build": "POWER",
@@ -515,6 +563,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "PHOENIX [counters: FIRE]",
    "counters": "FIRE",
@@ -538,6 +588,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "PILEDRIVER [counters: BLOCK]",
    "counters": "BLOCK",
@@ -559,6 +611,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "PURGE DAEMON [counters: MARK]",
    "counters": "MARK",
    "layout": "RELAY:2,NODE:4,TURRET:2,ICE:1,CACHE:1,FIREWALL:1",
@@ -593,6 +647,8 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "QUARANTINE [counters: VIRUS]",
    "counters": "VIRUS",
    "layout": "FIREWALL:2,NODE:4,TURRET:2,ICE:2,RELAY:1",
@@ -601,7 +657,7 @@
     "type": "FIREWALL",
     "x": 4
    },
-   "rule": "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). PAYLOAD and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them.",
+   "rule": "QUARANTINE (standing): while a corp FIREWALL stands that is not scrambled or disarmed, the virus on EVERY corp segment is cleared at END TURN (after its tick). RUPTURE and NECROSIS cash virus in at once; kill the FIREWALLs (extra integrity, marked), SCRAMBLE or DISARM them.",
    "how_to_beat": [
     {
      "build": "VIRUS",
@@ -629,6 +685,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": "wave",
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "SHATTER [counters: POINTER]",
    "counters": "POINTER",
@@ -654,6 +712,8 @@
    "is_counter_wheel": false,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": true,
    "nm": "SWARM",
    "layout": "SPAWNER:4,NODE:4,TURRET:1,RELAY:1,CACHE:1",
    "rule": "[BROOD|Brood]: every 2nd END TURN from turn 4 (none before) the corp spawns after the pointers: every corp segment gets +(0.75 x the number of corp SPAWNERs, rounded down) integrity (take SPAWNERs to slow it). The brood adds at most +2 per SPAWNER the wheel started with over the whole fight. Its plan ends each cycle by dumping DEAD CODE into your draw pile (junk that does nothing: SWEEP, DEFRAG and RECYCLE exhaust it)."
@@ -669,13 +729,15 @@
    "is_counter_wheel": true,
    "is_new_kind": false,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "nm": "THROTTLE [counters: DRAW]",
    "counters": "DRAW",
    "layout": "CACHE:2,NODE:3,TURRET:3,ICE:1,RELAY:1,FIREWALL:1",
    "cnt": {
     "k": "throttle"
    },
-   "rule": "THROTTLE: while any corp CACHE stands, your cards draw at most 1 cards a turn in total. Take the CACHEs (2 integrity) first.",
+   "rule": "THROTTLE: while any corp CACHE stands, your payloads draw at most 1 payloads a turn in total. Take the CACHEs (2 integrity) first.",
    "how_to_beat": [
     {
      "build": "DRAW",
@@ -705,6 +767,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "TRACER [counters: ENERGY]",
    "counters": "ENERGY",
@@ -726,6 +790,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "TSUNAMI [counters: BLOCK]",
    "counters": "BLOCK",
@@ -749,6 +815,8 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "VAULT [counters: ENERGY]",
    "counters": "ENERGY",
@@ -773,10 +841,12 @@
    "is_counter_wheel": false,
    "is_new_kind": true,
    "crush_type": null,
+   "spins_back": false,
+   "brood": false,
    "hp": -1,
    "nm": "WARDEN [counters: DELAY]",
    "counters": "DELAY",
-   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other cards cost +1 (a second TOLL adds nothing).",
+   "how": "Burst it in one turn; slow plans meet shield, shield, heavy strike. Its plan also dumps a TOLL: while it is in your hand your other payloads cost +1 (a second TOLL adds nothing).",
    "wst": [
     "HARDEN"
    ],

@@ -4,8 +4,8 @@
   "name": "mulberry32 (variant, state advanced before mixing)",
   "add_constant": "0x6D2B79F5",
   "source": {
-   "TK.rnd": "function rnd(s){if(__XP.rng)__XP.rng(s);let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}",
-   "AM.rnd (module-internal, same text; checked)": "function rnd(s){if(__XP.rng)__XP.rng(s);let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}"
+   "TK.rnd": "function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}",
+   "AM.rnd (module-internal, same text; checked)": "function rnd(s){let t=(s.rng=(s.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}"
   },
   "shuffle": "function shuffle(s,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(s)*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}",
   "pick": "(s,a)=>a[Math.floor(rnd(s)*a.length)]"
@@ -338,6 +338,462 @@
      0.4219460531603545
     ]
    }
+  },
+  {
+   "name": "raid doctrine pick",
+   "used_for": "doctrineOf(C,tier): found by the S0b2 RNG audit (not in the first ten). Own stream r={rng:raidSeed(C)^0x3C6EF372} (the state is the XOR itself, NOT multiplied); two draws: u=rnd (compared with raidCounterPct once the raid number reaches raidCounterFrom) then floor(rnd*pool.length) picks the doctrine from ARMORED / SWARM / BLITZ (+ the four counter doctrines from raidCounterFrom); skipped (STANDARD) below the doctrineFrom tier or when a scenario forces the doctrine. raidSeed(C) = (imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0",
+   "seed_expr": "(raidSeed(C)^0x3C6EF372)|0",
+   "init": 1013744795,
+   "example": "campaign seed 1, rctx.seed 1, st 1",
+   "samples_seed_1": {
+    "initial_state": 1013744795,
+    "state_after": -1009644609,
+    "values": [
+     0.18460555793717504,
+     0.8762063886970282,
+     0.24903614190407097,
+     0.28753215610049665,
+     0.23486676905304193,
+     0.6868296971078962,
+     0.7378694268409163,
+     0.3820512390229851,
+     0.028584435349330306,
+     0.380177712533623,
+     0.6924181848298758,
+     0.8749031617771834,
+     0.2620920818299055,
+     0.8752540061250329,
+     0.744389888830483,
+     0.40299140592105687,
+     0.4026761131826788,
+     0.5083072483539581,
+     0.01987111521884799,
+     0.7281428351998329
+    ]
+   }
   }
- ]
+ ],
+ "draw_order": {
+  "armoryRoll": {
+   "streams": {
+    "city armory (per station and raid)": 9000
+   },
+   "draws": 9000,
+   "sites": [
+    {
+     "site": "2257:rnd",
+     "draws": 9000
+    }
+   ],
+   "first_sequence": [
+    "2257:rnd x9000"
+   ]
+  },
+  "doctrineOf": {
+   "streams": {
+    "raid doctrine pick": 258
+   },
+   "draws": 258,
+   "sites": [
+    {
+     "site": "4283:rnd",
+     "draws": 258
+    }
+   ],
+   "first_sequence": [
+    "4283:rnd x258"
+   ]
+  },
+  "draw": {
+   "streams": {
+    "fight": 3452
+   },
+   "draws": 3452,
+   "sites": [
+    {
+     "site": "1059:rnd",
+     "draws": 3452
+    }
+   ],
+   "first_sequence": [
+    "1059:rnd x3452"
+   ]
+  },
+  "drawN": {
+   "streams": {
+    "fight": 1565
+   },
+   "draws": 1565,
+   "sites": [
+    {
+     "site": "1058:rnd",
+     "draws": 1565
+    }
+   ],
+   "first_sequence": [
+    "1058:rnd x1565"
+   ]
+  },
+  "endTurn": {
+   "streams": {
+    "fight": 851
+   },
+   "draws": 851,
+   "sites": [
+    {
+     "site": "1274:rnd",
+     "draws": 851
+    }
+   ],
+   "first_sequence": [
+    "1274:rnd x851"
+   ]
+  },
+  "openAuction": {
+   "streams": {
+    "raid round state": 12
+   },
+   "draws": 12,
+   "sites": [
+    {
+     "site": "2241:rnd",
+     "draws": 6
+    },
+    {
+     "site": "2242:rnd",
+     "draws": 6
+    }
+   ],
+   "first_sequence": [
+    "2241:rnd",
+    "2242:rnd",
+    "2241:rnd",
+    "2242:rnd",
+    "2241:rnd",
+    "2242:rnd",
+    "2241:rnd",
+    "2242:rnd",
+    "2241:rnd",
+    "2242:rnd",
+    "2241:rnd",
+    "2242:rnd"
+   ]
+  },
+  "orand": {
+   "streams": {
+    "operatives (orng)": 30
+   },
+   "draws": 30,
+   "sites": [
+    {
+     "site": "3598:rnd",
+     "draws": 30
+    }
+   ],
+   "first_sequence": [
+    "3598:rnd x30"
+   ]
+  },
+  "rollDShop": {
+   "streams": {
+    "raid round state": 24
+   },
+   "draws": 24,
+   "sites": [
+    {
+     "site": "2251:rnd",
+     "draws": 24
+    }
+   ],
+   "first_sequence": [
+    "2251:rnd x24"
+   ]
+  },
+  "rollImps": {
+   "streams": {
+    "campaign": 237
+   },
+   "draws": 237,
+   "sites": [
+    {
+     "site": "1563:rnd",
+     "draws": 237
+    }
+   ],
+   "first_sequence": [
+    "1563:rnd x237"
+   ]
+  },
+  "rollOffer": {
+   "streams": {
+    "campaign": 1345,
+    "raid round state": 35
+   },
+   "draws": 1380,
+   "sites": [
+    {
+     "site": "1558:rnd",
+     "draws": 1345
+    },
+    {
+     "site": "2235:rnd",
+     "draws": 35
+    }
+   ],
+   "first_sequence": [
+    "1558:rnd x290",
+    "2235:rnd x3",
+    "1558:rnd x275",
+    "2235:rnd x6",
+    "1558:rnd x15",
+    "2235:rnd x7",
+    "1558:rnd x30",
+    "2235:rnd x3",
+    "1558:rnd x40",
+    "2235:rnd x9",
+    "1558:rnd x425",
+    "2235:rnd x4",
+    "1558:rnd x75",
+    "2235:rnd x3",
+    "1558:rnd x195"
+   ]
+  },
+  "rollOp": {
+   "streams": {
+    "operatives (orng)": 58
+   },
+   "draws": 58,
+   "sites": [
+    {
+     "site": "2230:rnd",
+     "draws": 17
+    },
+    {
+     "site": "2231:rnd",
+     "draws": 41
+    }
+   ],
+   "first_sequence": [
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x2",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x3",
+    "2230:rnd",
+    "2231:rnd x2"
+   ]
+  },
+  "rollPowers": {
+   "streams": {
+    "campaign": 100
+   },
+   "draws": 100,
+   "sites": [
+    {
+     "site": "1560:rnd",
+     "draws": 100
+    }
+   ],
+   "first_sequence": [
+    "1560:rnd x100"
+   ]
+  },
+  "rollWShop": {
+   "streams": {
+    "raid round state": 154
+   },
+   "draws": 154,
+   "sites": [
+    {
+     "site": "2250:rnd",
+     "draws": 154
+    }
+   ],
+   "first_sequence": [
+    "2250:rnd x154"
+   ]
+  },
+  "streetGen": {
+   "streams": {
+    "street (per site visit)": 4860
+   },
+   "draws": 4860,
+   "sites": [
+    {
+     "site": "3995:rnd",
+     "draws": 484
+    },
+    {
+     "site": "3997:rnd",
+     "draws": 274
+    },
+    {
+     "site": "3998:rnd",
+     "draws": 954
+    },
+    {
+     "site": "4002:rnd",
+     "draws": 834
+    },
+    {
+     "site": "4006:rnd",
+     "draws": 36
+    },
+    {
+     "site": "4007:rnd",
+     "draws": 273
+    },
+    {
+     "site": "4008:rnd",
+     "draws": 119
+    },
+    {
+     "site": "4010:rnd",
+     "draws": 346
+    },
+    {
+     "site": "4011:rnd",
+     "draws": 462
+    },
+    {
+     "site": "4013:rnd",
+     "draws": 684
+    },
+    {
+     "site": "4018:rnd",
+     "draws": 311
+    },
+    {
+     "site": "4019:rnd",
+     "draws": 83
+    }
+   ],
+   "first_sequence": [
+    "3995:rnd x11",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x6",
+    "4002:rnd x20",
+    "4006:rnd",
+    "4007:rnd x8",
+    "4008:rnd x3",
+    "4010:rnd x8",
+    "4011:rnd x12",
+    "4013:rnd x18",
+    "4018:rnd x2",
+    "4019:rnd",
+    "4018:rnd x2",
+    "4019:rnd",
+    "4018:rnd x3",
+    "4019:rnd",
+    "3995:rnd x11",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x3",
+    "3997:rnd",
+    "3998:rnd x6",
+    "4002:rnd x24",
+    "4006:rnd",
+    "4007:rnd x8",
+    "4008:rnd x3",
+    "4010:rnd x338"
+   ]
+  },
+  "uniqueRoll": {
+   "streams": {
+    "unique roll": 48
+   },
+   "draws": 48,
+   "sites": [
+    {
+     "site": "4259:rnd",
+     "draws": 9
+    },
+    {
+     "site": "4264:rnd",
+     "draws": 39
+    }
+   ],
+   "first_sequence": [
+    "4259:rnd x2",
+    "4264:rnd x13",
+    "4259:rnd x3",
+    "4264:rnd x13",
+    "4259:rnd x4",
+    "4264:rnd x13"
+   ]
+  }
+ },
+ "audit": {
+  "campaigns": [
+   2,
+   3,
+   4
+  ],
+  "total_draws": 73525,
+  "draws_per_stream": {
+   "operatives (orng)": 88,
+   "city armory (per station and raid)": 9000,
+   "street (per site visit)": 4860,
+   "fight (forecast copy)": 27474,
+   "fight": 5868,
+   "campaign": 1682,
+   "raid doctrine pick": 258,
+   "raid round state (forecast copy)": 24022,
+   "raid round state": 225,
+   "unique roll": 48
+  },
+  "unresolved": {},
+  "streams_beyond_the_ten": [
+   "raid doctrine pick (doctrineOf): one stream, two draws; now listed in streams (11th)"
+  ],
+  "note": "Site numbers are line numbers of campaign_auto.html (build in export_info.json). Every draw of TK.rnd / AM.rnd over the recorded campaigns was attributed to a stream by the state object it advanced or by the drawing function. 'campaign' and 'fight' / 'raid round state' are the state objects; draws on forecast copies are excluded from draw_order (the exact forecast and previews run the rules on a copy)."
+ }
 }

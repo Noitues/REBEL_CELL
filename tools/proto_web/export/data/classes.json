@@ -18,7 +18,7 @@
     "BATTERY",
     "OVERDRIVE"
    ],
-   "netrun_passive": "Block cards (GUARD, BULWARK) also give +1 integrity.",
+   "netrun_passive": "Block payloads (GUARD, BULWARK) also give +1 integrity.",
    "raid_role_text": "buys supplies before raids",
    "class_starter_deck": [
     "GUARD",
@@ -87,7 +87,7 @@
     "OVERCLOCK",
     "SALVO"
    ],
-   "netrun_passive": "The first CHAIN card (FOLLOW-UP, EXPLOIT, MOMENTUM) each turn counts its condition as met.",
+   "netrun_passive": "The first CHAIN payload (FOLLOW-UP, EXPLOIT, MOMENTUM) each turn counts its condition as met.",
    "raid_role_text": "mans gun nests in raids",
    "class_starter_deck": [
     "FOLLOWUP",
@@ -134,7 +134,7 @@
     "POINTMAN",
     "MASTER"
    ],
-   "takeover_note": "OVERCLOCK / SALVO cards in Takeover",
+   "takeover_note": "OVERCLOCK / SALVO payloads in Takeover",
    "run_hp": 30,
    "weapon_types": [
     "SMG",
@@ -155,7 +155,7 @@
     "SPLICE",
     "JAM"
    ],
-   "netrun_passive": "MARK cards (TAG, EXECUTE, DETONATE) cost 1 less.",
+   "netrun_passive": "MARK payloads (TAG, EXECUTE, DETONATE) cost 1 less.",
    "raid_role_text": "switches junctions in raids",
    "class_starter_deck": [
     "TAG",
@@ -203,7 +203,7 @@
     "SPOTTER",
     "OVERCLOCK"
    ],
-   "takeover_note": "SPLICE / JAM cards in Takeover",
+   "takeover_note": "SPLICE / JAM payloads in Takeover",
    "run_hp": 27,
    "weapon_types": [
     "JAMMER",
@@ -224,7 +224,7 @@
     "WORM",
     "VIRUS"
    ],
-   "netrun_passive": "DELAY cards (TIME BOMB, TIME LOCK) fire 1 END TURN sooner.",
+   "netrun_passive": "DELAY payloads (TIME BOMB, TIME LOCK) fire 1 END TURN sooner.",
    "raid_role_text": "lays traps in raids",
    "class_starter_deck": [
     "TIMEBOMB",
@@ -271,7 +271,7 @@
     "BRAWLER",
     "GHOST"
    ],
-   "takeover_note": "VIRUS cards in Takeover",
+   "takeover_note": "VIRUS payloads in Takeover",
    "run_hp": 30,
    "weapon_types": [
     "NAIL",

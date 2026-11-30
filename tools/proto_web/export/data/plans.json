@@ -10,7 +10,16 @@
      "n": 2
     }
    ],
-   "nm": "DUMP BURN"
+   "nm": "DUMP BURN",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "BURN",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "ca",
@@ -19,7 +28,15 @@
      "k": "aimc"
     }
    ],
-   "nm": "LOCK ON"
+   "nm": "LOCK ON",
+   "ops": {
+    "base": [
+     {
+      "op": "aim",
+      "kind": "crush"
+     }
+    ]
+   }
   },
   {
    "id": "ch",
@@ -28,7 +45,10 @@
      "k": "charge"
     }
    ],
-   "nm": "CHARGE"
+   "nm": "CHARGE",
+   "ops": {
+    "base": []
+   }
   },
   {
    "id": "cr",
@@ -37,7 +57,21 @@
      "k": "crush"
     }
    ],
-   "nm": "CRUSH"
+   "nm": "CRUSH",
+   "ops": {
+    "base": [
+     {
+      "op": "aim_land",
+      "kind": "crush",
+      "n": {
+       "cfg": "crushDmg"
+      },
+      "pen": {
+       "lv": "crushPen"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "dc",
@@ -48,7 +82,18 @@
      "n": 2
     }
    ],
-   "nm": "DUMP DEAD CODE"
+   "nm": "DUMP DEAD CODE",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "DEADCODE",
+      "n": {
+       "lv": "junkDead"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "fr2",
@@ -62,7 +107,24 @@
      "k": "retake"
     }
    ],
-   "nm": "FRACTURE AND SUMMON"
+   "nm": "FRACTURE AND SUMMON",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "FRAGILE",
+      "n": 2
+     },
+     {
+      "op": "retake",
+      "sel": "ours_weakest_any",
+      "hp_max": {
+       "lv": "seqRetakeHp"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "frg",
@@ -73,7 +135,17 @@
      "st": "FRAGILE"
     }
    ],
-   "nm": "FRACTURE"
+   "nm": "FRACTURE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "FRAGILE",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "gl",
@@ -84,7 +156,16 @@
      "n": 2
     }
    ],
-   "nm": "DUMP GLITCH"
+   "nm": "DUMP GLITCH",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "GLITCH",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "hs",
@@ -95,7 +176,18 @@
      "n": 1
     }
    ],
-   "nm": "DUMP HANDSHAKE"
+   "nm": "DUMP HANDSHAKE",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "HANDSHAKE",
+      "n": {
+       "lv": "junkHand"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "lk",
@@ -106,7 +198,18 @@
      "n": 1
     }
    ],
-   "nm": "DUMP LEAK"
+   "nm": "DUMP LEAK",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "LEAK",
+      "n": {
+       "lv": "junkLeak"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "pg",
@@ -115,7 +218,15 @@
      "k": "purge"
     }
    ],
-   "nm": "PURGE"
+   "nm": "PURGE",
+   "ops": {
+    "base": [
+     {
+      "op": "purge_marks",
+      "charges": true
+     }
+    ]
+   }
   },
   {
    "id": "rt",
@@ -124,7 +235,18 @@
      "k": "retake"
     }
    ],
-   "nm": "SUMMON"
+   "nm": "SUMMON",
+   "ops": {
+    "base": [
+     {
+      "op": "retake",
+      "sel": "ours_weakest_any",
+      "hp_max": {
+       "lv": "seqRetakeHp"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "sh",
@@ -134,7 +256,22 @@
      "m": 1
     }
    ],
-   "nm": "SHIELD UP"
+   "nm": "SHIELD UP",
+   "ops": {
+    "base": [
+     {
+      "op": "heal",
+      "sel": "corp_all",
+      "n": {
+       "lv": "seqShield",
+       "mul": 1,
+       "add": {
+        "cfg": "seqHp"
+       }
+      }
+     }
+    ]
+   }
   },
   {
    "id": "sig",
@@ -149,7 +286,29 @@
      "st": "TRACED"
     }
    ],
-   "nm": "SIGNATURE: CRUSH"
+   "nm": "SIGNATURE: CRUSH",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 2,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     },
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "sl",
@@ -158,7 +317,14 @@
      "k": "seal"
     }
    ],
-   "nm": "SEAL"
+   "nm": "SEAL",
+   "ops": {
+    "base": [
+     {
+      "op": "seal_corp"
+     }
+    ]
+   }
   },
   {
    "id": "sls",
@@ -171,7 +337,26 @@
      "m": 1
     }
    ],
-   "nm": "SEAL AND STRIKE"
+   "nm": "SEAL AND STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "seal_corp"
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "st1",
@@ -181,7 +366,23 @@
      "m": 1
     }
    ],
-   "nm": "STRIKE"
+   "nm": "STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "st2",
@@ -191,7 +392,23 @@
      "m": 2
     }
    ],
-   "nm": "BIG STRIKE"
+   "nm": "BIG STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 2,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "st3",
@@ -201,7 +418,23 @@
      "m": 3
     }
    ],
-   "nm": "HEAVY STRIKE"
+   "nm": "HEAVY STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 3,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "stat",
@@ -212,7 +445,17 @@
      "st": "STATIC"
     }
    ],
-   "nm": "STATIC BURST"
+   "nm": "STATIC BURST",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "STATIC",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "stt",
@@ -227,7 +470,29 @@
      "m": 1
     }
    ],
-   "nm": "STATIC THEN HIT"
+   "nm": "STATIC THEN HIT",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "STATIC",
+      "n": 2
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "tcs",
@@ -242,7 +507,29 @@
      "m": 1
     }
    ],
-   "nm": "TRACE AND STRIKE"
+   "nm": "TRACE AND STRIKE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     },
+     {
+      "op": "hit",
+      "sel": "ours_weakest_any",
+      "n": {
+       "lv": "seqStrike",
+       "mul": 1,
+       "add": {
+        "cfg": "seqPlus"
+       }
+      },
+      "src": "protocol"
+     }
+    ]
+   }
   },
   {
    "id": "thr",
@@ -253,7 +540,17 @@
      "st": "THROTTLED"
     }
    ],
-   "nm": "THROTTLE"
+   "nm": "THROTTLE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "THROTTLED",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "tl",
@@ -264,7 +561,18 @@
      "n": 1
     }
    ],
-   "nm": "DUMP TOLL"
+   "nm": "DUMP TOLL",
+   "ops": {
+    "base": [
+     {
+      "op": "junk_in",
+      "card": "TOLL",
+      "n": {
+       "lv": "junkToll"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "trc",
@@ -275,7 +583,17 @@
      "st": "TRACED"
     }
    ],
-   "nm": "TRACE"
+   "nm": "TRACE",
+   "ops": {
+    "base": [
+     {
+      "op": "status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "wa",
@@ -284,7 +602,15 @@
      "k": "aimw"
     }
    ],
-   "nm": "LOCK WAVE"
+   "nm": "LOCK WAVE",
+   "ops": {
+    "base": [
+     {
+      "op": "aim",
+      "kind": "wave"
+     }
+    ]
+   }
   },
   {
    "id": "wl",
@@ -293,7 +619,15 @@
      "k": "wall"
     }
    ],
-   "nm": "WALL"
+   "nm": "WALL",
+   "ops": {
+    "base": [
+     {
+      "op": "wall_corp",
+      "rule": "plan"
+     }
+    ]
+   }
   },
   {
    "id": "wv",
@@ -302,7 +636,18 @@
      "k": "wave"
     }
    ],
-   "nm": "WAVE"
+   "nm": "WAVE",
+   "ops": {
+    "base": [
+     {
+      "op": "aim_land",
+      "kind": "wave",
+      "pen": {
+       "lv": "wavePen"
+      }
+     }
+    ]
+   }
   }
  ],
  "plans": {
@@ -476,5 +821,116 @@
    "id": "waveStep",
    "default": 3
   }
- ]
+ ],
+ "boss_variants": {
+  "sig": {
+   "name": "SIGNATURE",
+   "every": 3,
+   "append_step": "sig",
+   "ops": []
+  },
+  "a": {
+   "name": "STERILIZE",
+   "every": 1,
+   "ops": [
+    {
+     "op": "scrub",
+     "n": {
+      "lv": "purgeAN"
+     }
+    }
+   ]
+  },
+  "b": {
+   "name": "STERILIZE ALL",
+   "every": {
+    "lv": "purgeBEvery"
+   },
+   "ops": [
+    {
+     "op": "scrub",
+     "all": true
+    }
+   ]
+  },
+  "c": {
+   "name": "AUTOCLAVE C",
+   "every": 0,
+   "ops": [
+    {
+     "op": "fight_flag",
+     "flag": "boss_scrub_fw"
+    },
+    {
+     "op": "start_mod",
+     "field": "corp_layout_fw",
+     "n": {
+      "lv": "purgeCFw"
+     }
+    }
+   ]
+  },
+  "d": {
+   "name": "DEFUSE",
+   "every": {
+    "lv": "defEvery"
+   },
+   "ops": [
+    {
+     "op": "defuse",
+     "n": {
+      "lv": "defN"
+     }
+    }
+   ]
+  },
+  "e": {
+   "name": "COMPARTMENTS",
+   "every": {
+    "lv": "compEvery"
+   },
+   "if": {
+    "c": "step_has_wall",
+    "n": 0
+   },
+   "ops": [
+    {
+     "op": "wall_corp",
+     "rule": "split",
+     "n": {
+      "lv": "compN"
+     }
+    }
+   ]
+  },
+  "f": {
+   "name": "BAFFLE",
+   "every": 0,
+   "ops": [
+    {
+     "op": "fight_flag",
+     "flag": "boss_damp"
+    },
+    {
+     "op": "damage_mod",
+     "stage": "hitmods_pre",
+     "src": "area",
+     "sel": "corp_damped",
+     "pct": {
+      "lv": "dampPct",
+      "mul": -1
+     },
+     "round": "none",
+     "min1": true
+    },
+    {
+     "op": "start_mod",
+     "field": "corp_layout_fw",
+     "n": {
+      "lv": "dampFw"
+     }
+    }
+   ]
+  }
+ }
 }

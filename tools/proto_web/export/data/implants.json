@@ -1,65 +1,288 @@
 {
- "note": "plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id).",
+ "note": "plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",
  "iupb": {
   "BLOCK": {
    "fn": "$fn:TK.IUPB.BLOCK.fn",
-   "tx": "start with PLATING 1"
+   "tx": "start with PLATING 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "PLATING",
+      "n": 1
+     }
+    ]
+   }
   },
   "CHAIN": {
    "fn": "$fn:TK.IUPB.CHAIN.fn",
-   "tx": "start with FOCUS 1"
+   "tx": "start with FOCUS 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "FOCUS",
+      "n": 1
+     }
+    ]
+   }
   },
   "DELAY": {
    "fn": "$fn:TK.IUPB.DELAY.fn",
-   "tx": "a TIME BOMB charge starts on the strongest corp segment"
+   "tx": "a TIME BOMB charge starts on the strongest corp segment",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "charge",
+        "sel": "corp_strongest",
+        "n_sel": 1,
+        "kind": "bomb",
+        "delay": {
+         "lv": "bombDelay",
+         "add": 1
+        },
+        "fixed": true,
+        "dmg": {
+         "lv": "bombDmg"
+        },
+        "splash": {
+         "lv": "bombSplash"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "DISABLE": {
    "fn": "$fn:TK.IUPB.DISABLE.fn",
-   "tx": "every corp segment starts WEAKENED 1"
+   "tx": "every corp segment starts WEAKENED 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "corp_all",
+      "st": "WEAKENED",
+      "n": 1
+     }
+    ]
+   }
   },
   "DRAW": {
    "fn": "$fn:TK.IUPB.DRAW.fn",
-   "tx": "draw 1 extra card in the opening hand"
+   "tx": "draw 1 extra payload in the opening hand",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "opening_draw",
+      "n": 1
+     }
+    ]
+   }
   },
   "ENERGY": {
    "fn": "$fn:TK.IUPB.ENERGY.fn",
-   "tx": "+1 energy on the first turn"
+   "tx": "+1 energy on the first turn",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "energy_turn1",
+      "n": 1
+     }
+    ]
+   }
   },
   "FIRE": {
    "fn": "$fn:TK.IUPB.FIRE.fn",
-   "tx": "start with THORNS 1"
+   "tx": "start with THORNS 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "THORNS",
+      "n": 1
+     }
+    ]
+   }
   },
   "MARK": {
    "fn": "$fn:TK.IUPB.MARK.fn",
-   "tx": "the weakest corp segment starts MARKED too"
+   "tx": "the weakest corp segment starts MARKED too",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "mark",
+        "sel": "corp_weakest",
+        "unmarked": true,
+        "n_sel": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   "POINTER": {
    "fn": "$fn:TK.IUPB.POINTER.fn",
-   "tx": "start with TEMPO (the first card each turn costs 1 less)"
+   "tx": "start with TEMPO (the first payload each turn costs 1 less)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "TEMPO",
+      "n": 1
+     }
+    ]
+   }
   },
   "POWER": {
    "fn": "$fn:TK.IUPB.POWER.fn",
-   "tx": "start with SHROUD 1"
+   "tx": "start with SHROUD 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "SHROUD",
+      "n": 1
+     }
+    ]
+   }
   },
   "SPLASH": {
    "fn": "$fn:TK.IUPB.SPLASH.fn",
-   "tx": "every corp segment starts EXPOSED 1"
+   "tx": "every corp segment starts EXPOSED 1",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "corp_all",
+      "st": "EXPOSED",
+      "n": 1
+     }
+    ]
+   }
   },
   "VIRUS": {
    "fn": "$fn:TK.IUPB.VIRUS.fn",
-   "tx": "every corp segment starts with 1 virus"
+   "tx": "every corp segment starts with 1 virus",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "virus",
+        "sel": "corp_all",
+        "n": 1,
+        "mode": "add"
+       }
+      ]
+     }
+    ]
+   }
   }
  },
+ "key_order": [
+  "HEATSINK",
+  "CHAINRX",
+  "GHOSTPTR",
+  "BACKDOOR",
+  "SLEEPER",
+  "CAPACITOR",
+  "ZERODAY",
+  "VIRALLOAD",
+  "FAILSAFE",
+  "LIVEWIRE",
+  "LONGNUDGE",
+  "SNAPNUDGE",
+  "DEADMAN",
+  "OVERCHARGE",
+  "PRIMED",
+  "FILTER",
+  "ANTIBODY",
+  "PLATED",
+  "CORTEX",
+  "LENS",
+  "EMITTER",
+  "THORNCOAT",
+  "TRACKER",
+  "HOTSTREAK",
+  "DEMOLITIONS",
+  "BLASTDOORS",
+  "PLAGUE",
+  "POWERCELL",
+  "PARALLAX",
+  "REGULATOR",
+  "ROOTACCESS",
+  "SHAPED",
+  "NEURAL",
+  "AUTOLOADER",
+  "IRONHIDE",
+  "HAIRTRIGGER",
+  "DOSSIERCHIP",
+  "DEEPWELL",
+  "BUFFERED",
+  "PYRE",
+  "OVERSEER",
+  "ETCHING",
+  "FUSEWIRE",
+  "GYROSTAB",
+  "CLUSTERPACK",
+  "SNARE",
+  "LEDGERCHIP",
+  "MOMCELL",
+  "OVERVOLT",
+  "MARKSMAN",
+  "AUTODOC",
+  "HOLLOWPOINT",
+  "ACIDTIP"
+ ],
  "implants": [
   {
    "id": "ACIDTIP",
    "name": "ACID TIP",
    "rarity": "uncommon",
    "price_credits": 16,
-   "text": "Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
+   "text": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
    "spike": false,
    "build": "VIRUS",
-   "plus": "every corp segment starts with 1 virus (VIRUS bonus)"
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "turn",
+      "if": {
+       "c": "card_targets_corp",
+       "arch": "virus"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "target",
+        "st": "CORRODE",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "ANTIBODY",
@@ -69,7 +292,19 @@
    "text": "Antibody: THROTTLED and JAMMED HAND never land on you.",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "status_block",
+      "sts": [
+       "THROTTLED",
+       "JAMMED"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "AUTODOC",
@@ -79,17 +314,48 @@
    "text": "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).",
    "spike": false,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 4,
+      "then": [
+       {
+        "op": "clear_debuffs",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "AUTOLOADER",
    "name": "AUTOLOADER",
    "rarity": "uncommon",
    "price_credits": 18,
-   "text": "Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal 1 more. Build: FIRE.",
+   "text": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
    "spike": false,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "fire_out",
+      "src": "fire_card",
+      "add": {
+       "lv": "fireAuto"
+      },
+      "if": {
+       "c": "phase_is",
+       "id": "play"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BACKDOOR",
@@ -99,7 +365,16 @@
    "text": "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
    "spike": false,
    "build": "VIRUS",
-   "plus": "every corp segment starts with 1 virus (VIRUS bonus)"
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "tag_target_virus",
+      "tag": "backdoor_ok"
+     }
+    ]
+   }
   },
   {
    "id": "BLASTDOORS",
@@ -109,17 +384,50 @@
    "text": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.",
    "spike": false,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "guard_extra",
+      "n": {
+       "lv": "blastDoors"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "BUFFERED",
    "name": "BUFFERED CACHE",
    "rarity": "uncommon",
    "price_credits": 15,
-   "text": "Buffered cache: the 4th card you play each turn draws 1 (DRAW).",
+   "text": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "nth_in_turn",
+       "n": {
+        "lv": "bufN"
+       }
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "bufDraw"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "CAPACITOR",
@@ -129,7 +437,16 @@
    "text": "Up to 2 unspent energy carries over to your next turn.",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "energy_carry",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "CHAINRX",
@@ -139,17 +456,49 @@
    "text": "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.",
    "spike": false,
    "build": "CHAIN",
-   "plus": "start with FOCUS 1 (CHAIN bonus)"
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "chain_energy",
+      "n": {
+       "lv": "chainImplant"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "CLUSTERPACK",
    "name": "CLUSTER PACK",
    "rarity": "uncommon",
    "price_credits": 16,
-   "text": "Cluster pack: the first area card you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
+   "text": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
    "spike": false,
    "build": "SPLASH",
-   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "turn",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "aoe"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "corp_all",
+        "st": "EXPOSED",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "CORTEX",
@@ -159,7 +508,18 @@
    "text": "Overclocked cortex: start every fight with FOCUS 1.",
    "spike": false,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "FOCUS",
+      "n": 1,
+      "mode": "set"
+     }
+    ]
+   }
   },
   {
    "id": "DEADMAN",
@@ -169,7 +529,28 @@
    "text": "Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN).",
    "spike": true,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "lose_seg",
+      "once": "end_turn",
+      "if": {
+       "c": "phase_is",
+       "id": "end"
+      },
+      "then": [
+       {
+        "op": "fire",
+        "sel": "self",
+        "times": 1,
+        "spike": true
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "DEEPWELL",
@@ -179,7 +560,18 @@
    "text": "Deep well: +1 energy on the first turn of every fight (ENERGY).",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "energy_turn1",
+      "n": {
+       "lv": "deepWell"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "DEMOLITIONS",
@@ -189,7 +581,18 @@
    "text": "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.",
    "spike": false,
    "build": "DELAY",
-   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "charge_dmg_add",
+      "n": {
+       "lv": "delayImpBonus"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "DOSSIERCHIP",
@@ -199,7 +602,22 @@
    "text": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).",
    "spike": false,
    "build": "MARK",
-   "plus": "the weakest corp segment starts MARKED too (MARK bonus)"
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "fight.start",
+      "then": [
+       {
+        "op": "mark",
+        "sel": "corp_weakest",
+        "n_sel": 2
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "EMITTER",
@@ -209,7 +627,18 @@
    "text": "Shroud emitter: start every fight with SHROUD 2.",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "SHROUD",
+      "n": 2,
+      "mode": "set"
+     }
+    ]
+   }
   },
   {
    "id": "ETCHING",
@@ -219,7 +648,19 @@
    "text": "Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, DELAY).",
    "spike": false,
    "build": "DELAY",
-   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "corrode_tick",
+      "src": "virus",
+      "add": {
+       "lv": "etchAdd"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "FAILSAFE",
@@ -229,17 +670,45 @@
    "text": "Corp escalation starts 1 turn later in every fight.",
    "spike": false,
    "build": "DISABLE",
-   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)"
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "esc_from",
+      "n": 1
+     }
+    ]
+   }
   },
   {
    "id": "FILTER",
    "name": "TRASH FILTER",
    "rarity": "common",
    "price_credits": 12,
-   "text": "Trash filter: the first junk card you draw each fight is exhausted instead of joining your hand (and you draw another card).",
+   "text": "Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload).",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "draw_junk",
+      "once": "fight",
+      "then": [
+       {
+        "op": "cancel",
+        "what": "draw"
+       },
+       {
+        "op": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "FUSEWIRE",
@@ -249,7 +718,16 @@
    "text": "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).",
    "spike": false,
    "build": "DELAY",
-   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
+   "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "delay_add",
+      "n": -1
+     }
+    ]
+   }
   },
   {
    "id": "GHOSTPTR",
@@ -259,17 +737,43 @@
    "text": "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
    "spike": false,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "ghost_pointer"
+     }
+    ]
+   }
   },
   {
    "id": "GYROSTAB",
    "name": "GYRO STABILIZER",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Gyro stabilizer: NUDGE draws 1 more card (POINTER).",
+   "text": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
    "spike": false,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "nudge"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "HAIRTRIGGER",
@@ -279,7 +783,25 @@
    "text": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE).",
    "spike": false,
    "build": "CHAIN",
-   "plus": "start with FOCUS 1 (CHAIN bonus)"
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "FOCUS",
+      "n": 2
+     },
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "TRACED",
+      "n": {
+       "lv": "hairTrace"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "HEATSINK",
@@ -289,17 +811,46 @@
    "text": "Every corp protocol hit and counterattack deals 1 less to your segments.",
    "spike": false,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hit0_ours",
+      "src": "hostile",
+      "add": -1
+     }
+    ]
+   }
   },
   {
    "id": "HOLLOWPOINT",
    "name": "HOLLOW POINT",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Hollow point: card hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
+   "text": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
    "spike": false,
    "build": "CHAIN",
-   "plus": "start with FOCUS 1 (CHAIN bonus)"
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "add": {
+       "lv": "hollowDmg"
+      },
+      "if": {
+       "c": "seg_hp_le",
+       "n": {
+        "lv": "hollowHp"
+       }
+      },
+      "prio": 2
+     }
+    ]
+   }
   },
   {
    "id": "HOTSTREAK",
@@ -309,17 +860,66 @@
    "text": "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.",
    "spike": false,
    "build": "CHAIN",
-   "plus": "start with FOCUS 1 (CHAIN bonus)"
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "if": {
+       "c": "nth_take_turn",
+       "n": {
+        "lv": "hotStreakN"
+       }
+      },
+      "then": [
+       {
+        "op": "energy",
+        "n": {
+         "lv": "hotStreakE"
+        },
+        "when": "now"
+       },
+       {
+        "op": "draw",
+        "n": {
+         "lv": "hotStreakD"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "IRONHIDE",
    "name": "IRON HIDE",
    "rarity": "rare",
    "price_credits": 22,
-   "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 card smaller (BLOCK).",
+   "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
    "spike": false,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "PLATING",
+      "n": {
+       "lv": "ironPlate"
+      }
+     },
+     {
+      "op": "start_mod",
+      "field": "hand",
+      "n": {
+       "lv": "ironHand",
+       "mul": -1
+      }
+     }
+    ]
+   }
   },
   {
    "id": "LEDGERCHIP",
@@ -329,7 +929,26 @@
    "text": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 3,
+      "if": {
+       "c": "energy_zero"
+      },
+      "then": [
+       {
+        "op": "energy",
+        "n": 1,
+        "when": "next"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "LENS",
@@ -339,7 +958,20 @@
    "text": "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.",
    "spike": false,
    "build": "SPLASH",
-   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "status_extend",
+      "sts": [
+       "EXPOSED",
+       "WEAKENED"
+      ],
+      "n": 1,
+      "side": "corp"
+     }
+    ]
+   }
   },
   {
    "id": "LIVEWIRE",
@@ -349,7 +981,28 @@
    "text": "Live wire: the first segment you take each turn fires once for you at once (only the first; its hits do not chain into another fire).",
    "spike": true,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "once": "turn",
+      "if": {
+       "c": "phase_is",
+       "id": "play"
+      },
+      "then": [
+       {
+        "op": "fire",
+        "sel": "taken",
+        "times": 1,
+        "spike": true
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "LONGNUDGE",
@@ -359,17 +1012,44 @@
    "text": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
    "spike": true,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "nudge_size",
+      "n": {
+       "lv": "spLongNudge"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "MARKSMAN",
    "name": "MARKSMAN CHIP",
    "rarity": "common",
    "price_credits": 10,
-   "text": "Marksman chip: card hits deal +1 on MARKED segments (MARK).",
+   "text": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
    "spike": false,
    "build": "MARK",
-   "plus": "the weakest corp segment starts MARKED too (MARK bonus)"
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_card",
+      "src": "card",
+      "add": {
+       "lv": "markCard"
+      },
+      "if": {
+       "c": "seg_marked"
+      },
+      "prio": 1
+     }
+    ]
+   }
   },
   {
    "id": "MOMCELL",
@@ -379,7 +1059,26 @@
    "text": "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).",
    "spike": false,
    "build": "CHAIN",
-   "plus": "start with FOCUS 1 (CHAIN bonus)"
+   "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take",
+      "every": {
+       "lv": "rageEvery"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "FOCUS",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "NEURAL",
@@ -389,7 +1088,18 @@
    "text": "Neural cache: hand size +1. Build: DRAW.",
    "spike": false,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "hand",
+      "n": {
+       "lv": "drawNeural"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "OVERCHARGE",
@@ -399,7 +1109,30 @@
    "text": "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.",
    "spike": true,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.energy_left",
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_weakest",
+        "n": {
+         "lv": "spOverHp",
+         "mul": {
+          "count": "energy_unspent",
+          "cap": {
+           "lv": "spOverMax"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "OVERSEER",
@@ -409,7 +1142,28 @@
    "text": "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER).",
    "spike": false,
    "build": "POWER",
-   "plus": "start with SHROUD 1 (POWER bonus)"
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.pre",
+      "prio": 1,
+      "then": [
+       {
+        "op": "heal",
+        "sel": "ours_weakest",
+        "n": {
+         "count": "powers_in_play",
+         "mul": {
+          "lv": "watchImp"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "OVERVOLT",
@@ -419,7 +1173,25 @@
    "text": "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY).",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "energy_turn",
+      "n": {
+       "lv": "voltEnergy"
+      }
+     },
+     {
+      "op": "start_mod",
+      "field": "counter",
+      "n": {
+       "lv": "voltCounter"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "PARALLAX",
@@ -429,7 +1201,28 @@
    "text": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
    "spike": false,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "pointer.lands_ours",
+      "prio": 1,
+      "if": {
+       "c": "seg_fresh_free"
+      },
+      "then": [
+       {
+        "op": "heal",
+        "sel": "self",
+        "n": {
+         "lv": "posParallaxHp"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "PLAGUE",
@@ -439,7 +1232,18 @@
    "text": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.",
    "spike": false,
    "build": "VIRUS",
-   "plus": "every corp segment starts with 1 virus (VIRUS bonus)"
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "virus_dmg",
+      "n": {
+       "lv": "plagueDmg"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "PLATED",
@@ -449,27 +1253,73 @@
    "text": "Plated chassis: start every fight with PLATING 1.",
    "spike": false,
    "build": "BLOCK",
-   "plus": "start with PLATING 1 (BLOCK bonus)"
+   "plus": "start with PLATING 1 (BLOCK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "PLATING",
+      "n": 1,
+      "mode": "set"
+     }
+    ]
+   }
   },
   {
    "id": "POWERCELL",
    "name": "POWER CELL",
    "rarity": "rare",
    "price_credits": 26,
-   "text": "Power cell: POWER cards cost 1 less (never below 0). Build: POWER.",
+   "text": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
    "spike": false,
    "build": "POWER",
-   "plus": "start with SHROUD 1 (POWER bonus)"
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "kind",
+      "kind": "POWER",
+      "add": {
+       "lv": "powerCostCut",
+       "mul": -1
+      },
+      "floor": 0
+     }
+    ]
+   }
   },
   {
    "id": "PRIMED",
    "name": "PRIMED",
    "rarity": "common",
    "price_credits": 9,
-   "text": "Primed: the first card you play each fight that takes a segment draws 2 cards.",
+   "text": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
    "spike": true,
    "build": "DRAW",
-   "plus": "draw 1 extra card in the opening hand (DRAW bonus)"
+   "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "once": "fight",
+      "prio": 10,
+      "if": {
+       "c": "card_took"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "spPrimedDraw"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "PYRE",
@@ -479,17 +1329,44 @@
    "text": "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).",
    "spike": false,
    "build": "VIRUS",
-   "plus": "every corp segment starts with 1 virus (VIRUS bonus)"
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "virus_tick",
+      "src": "virus",
+      "prio": 1,
+      "add": 1,
+      "if": {
+       "c": "seg_virus_ge",
+       "n": {
+        "lv": "pyreAt"
+       }
+      }
+     }
+    ]
+   }
   },
   {
    "id": "REGULATOR",
    "name": "REGULATOR",
    "rarity": "uncommon",
    "price_credits": 15,
-   "text": "Regulator: the free-card limit is gone (zero-cost cards stay free). Build: ENERGY.",
+   "text": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_mod",
+      "field": "free_per_turn",
+      "n": 0,
+      "mode": "set"
+     }
+    ]
+   }
   },
   {
    "id": "ROOTACCESS",
@@ -499,7 +1376,27 @@
    "text": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE.",
    "spike": false,
    "build": "DISABLE",
-   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)"
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "disabler"
+      },
+      "then": [
+       {
+        "op": "draw",
+        "n": {
+         "lv": "rootDraw"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "SHAPED",
@@ -509,7 +1406,19 @@
    "text": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH.",
    "spike": false,
    "build": "SPLASH",
-   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)"
+   "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "damage_mod",
+      "stage": "hitmods_area",
+      "src": "area",
+      "add": {
+       "lv": "shapedBonus"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SLEEPER",
@@ -519,7 +1428,15 @@
    "text": "Sleeper cell: start every fight also owning the segment opposite your beachhead.",
    "spike": false,
    "build": "FIRE",
-   "plus": "start with THORNS 1 (FIRE bonus)"
+   "plus": "start with THORNS 1 (FIRE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "start_owned_opposite"
+     }
+    ]
+   }
   },
   {
    "id": "SNAPNUDGE",
@@ -529,7 +1446,15 @@
    "text": "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.",
    "spike": true,
    "build": "POINTER",
-   "plus": "start with TEMPO (the first card each turn costs 1 less) (POINTER bonus)"
+   "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "nudge_snap"
+     }
+    ]
+   }
   },
   {
    "id": "SNARE",
@@ -539,7 +1464,31 @@
    "text": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE).",
    "spike": false,
    "build": "DISABLE",
-   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)"
+   "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "play.after",
+      "if": {
+       "c": "card_has_tag",
+       "tag": "disabler",
+       "sel": "target",
+       "side": "corp"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "target",
+        "st": "WEAKENED",
+        "n": {
+         "lv": "snareWeak"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "THORNCOAT",
@@ -549,7 +1498,18 @@
    "text": "Thorn coat: start every fight with THORNS 1.",
    "spike": false,
    "build": "POWER",
-   "plus": "start with SHROUD 1 (POWER bonus)"
+   "plus": "start with SHROUD 1 (POWER bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "start_status",
+      "sel": "runner",
+      "st": "THORNS",
+      "n": 1,
+      "mode": "set"
+     }
+    ]
+   }
   },
   {
    "id": "TRACKER",
@@ -559,7 +1519,25 @@
    "text": "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.",
    "spike": false,
    "build": "MARK",
-   "plus": "the weakest corp segment starts MARKED too (MARK bonus)"
+   "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.marks",
+      "then": [
+       {
+        "op": "hit",
+        "sel": "corp_marked_any",
+        "n": {
+         "lv": "markTrackDmg"
+        },
+        "src": "tick"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "VIRALLOAD",
@@ -569,17 +1547,43 @@
    "text": "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
    "spike": false,
    "build": "VIRUS",
-   "plus": "every corp segment starts with 1 virus (VIRUS bonus)"
+   "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "take_virus",
+      "then": [
+       {
+        "op": "virus",
+        "sel": "self_corp_nb",
+        "n": 1,
+        "mode": "add"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "ZERODAY",
    "name": "ZERO DAY",
    "rarity": "rare",
    "price_credits": 30,
-   "text": "Zero day: the first card you play each turn costs 1 less.",
+   "text": "Zero day: the first payload you play each turn costs 1 less.",
    "spike": false,
    "build": "ENERGY",
-   "plus": "+1 energy on the first turn (ENERGY bonus)"
+   "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "first_while_zd",
+      "add": -1,
+      "floor": 0
+     }
+    ]
+   }
   }
  ]
 }

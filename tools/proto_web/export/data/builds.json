@@ -97,7 +97,7 @@
     "RICOCHET",
     "RAMPAGE"
    ],
-   "plan": "Take a segment, then everything gets stronger: every takeover this turn feeds the next card.",
+   "plan": "Take a segment, then everything gets stronger: every takeover this turn feeds the next payload.",
    "scaling": [
     "WARPATH",
     "SNOWBALL",
@@ -111,7 +111,7 @@
    "tal": [
     "COMBO"
    ],
-   "weak": "Slow starts; FIREBREAK caps a long chain of cards."
+   "weak": "Slow starts; FIREBREAK caps a long chain of payloads."
   },
   {
    "answers": [
@@ -296,7 +296,7 @@
     "DISCHARGE",
     "SURGE"
    ],
-   "plan": "Ramp energy, then spend all of it in one SURGE or a stack of cards.",
+   "plan": "Ramp energy, then spend all of it in one SURGE or a stack of payloads.",
    "scaling": [
     "REACTOR",
     "GRIDTIE",

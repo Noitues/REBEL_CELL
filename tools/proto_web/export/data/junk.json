@@ -5,11 +5,30 @@
    "id": "BURN",
    "name": "BURN",
    "cost": 0,
-   "text": "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and cards.",
+   "text": "Junk. Cannot be played. If it is in your hand at END TURN you lose 1 health, then it goes to the discard. RECYCLE exhausts it for energy and payloads.",
    "why": "BURN: junk, cannot be played. It costs health while it is in your hand at END TURN.",
    "lever_burnHp": "burnHp",
    "levers": "burnHp",
-   "playable_junk": false
+   "playable_junk": false,
+   "exhaust_rank": 0,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.health",
+      "prio": 0,
+      "then": [
+       {
+        "op": "health_mod",
+        "mode": "add",
+        "n": {
+         "lv": "burnHp"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "DEADCODE",
@@ -19,27 +38,56 @@
    "why": "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again.",
    "lever_burnHp": null,
    "levers": "junkDead",
-   "playable_junk": false
+   "playable_junk": false,
+   "exhaust_rank": 4,
+   "ops": {
+    "base": []
+   }
   },
   {
    "id": "GLITCH",
    "name": "GLITCH",
    "cost": 0,
    "text": "Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.",
-   "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and cards.",
+   "why": "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and payloads.",
    "lever_burnHp": null,
    "levers": null,
-   "playable_junk": false
+   "playable_junk": false,
+   "exhaust_rank": 5,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.clean",
+      "then": [
+       {
+        "op": "junk_exhaust",
+        "n": 1,
+        "all": false
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "HANDSHAKE",
    "name": "HANDSHAKE",
    "cost": 1,
-   "text": "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other card this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played.",
-   "why": "HANDSHAKE: play it (1 energy, no effect) before any other card this turn.",
+   "text": "Junk. Costs 1 and does nothing, but while it is in your hand you must play it before any other payload this turn (the answers SWEEP, DEFRAG and RECYCLE may go first). Exhausted when played.",
+   "why": "HANDSHAKE: play it (1 energy, no effect) before any other payload this turn.",
    "lever_burnHp": null,
    "levers": "junkHand",
-   "playable_junk": true
+   "playable_junk": true,
+   "exhaust_rank": 2,
+   "ops": {
+    "base": [
+     {
+      "op": "play_lock",
+      "except_tag": "answer"
+     }
+    ]
+   }
   },
   {
    "id": "LEAK",
@@ -49,17 +97,56 @@
    "why": "LEAK: junk, cannot be played. While it is in your hand at END TURN your weakest segment loses integrity (never below the floor).",
    "lever_burnHp": null,
    "levers": "leakDmg, leakFloor, junkLeak",
-   "playable_junk": false
+   "playable_junk": false,
+   "exhaust_rank": 1,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.hand",
+      "then": [
+       {
+        "op": "spend_hp",
+        "sel": "ours_weakest_any",
+        "skip_sealed": true,
+        "hp_over": {
+         "lv": "leakFloor"
+        },
+        "keep": {
+         "lv": "leakFloor"
+        },
+        "max": {
+         "lv": "leakDmg"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "TOLL",
    "name": "TOLL",
    "cost": 0,
-   "text": "Junk. Cannot be played. While it is in your hand each of your other cards costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it.",
-   "why": "TOLL: junk, cannot be played. While it is in your hand every other card you play costs 1 more.",
+   "text": "Junk. Cannot be played. While it is in your hand each of your other payloads costs +1 (all TOLLs together add at most 1; the answers SWEEP, DEFRAG and RECYCLE are not taxed). SWEEP, DEFRAG and RECYCLE exhaust it.",
+   "why": "TOLL: junk, cannot be played. While it is in your hand every other payload you play costs 1 more.",
    "lever_burnHp": null,
    "levers": "tollMax, junkToll",
-   "playable_junk": false
+   "playable_junk": false,
+   "exhaust_rank": 3,
+   "ops": {
+    "base": [
+     {
+      "op": "cost_mod",
+      "which": "all_but_answers",
+      "add": 1,
+      "per_copy_in_hand": true,
+      "cap_total": {
+       "lv": "tollMax"
+      }
+     }
+    ]
+   }
   }
  ],
  "uqJunk": "$fn:TK.uqJunk"

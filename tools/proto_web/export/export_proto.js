@@ -8,6 +8,7 @@
 "use strict";
 const fs=require("fs"),vm=require("vm"),path=require("path");
 const HERE=__dirname;
+const {fixWords}=require("./player_words.js");
 const HTML=process.env.HTML||path.join(HERE,"..","campaign_auto.html");
 const OUT=path.join(HERE,"data");
 const NO_GOLDEN=process.argv.includes("--no-golden");
@@ -29,6 +30,8 @@ function ser(v,p){
   const o={};for(const k of Object.keys(v).sort())o[k]=ser(v[k],p+"."+k);return o}
 /* optional table: null + a warning when it lives inside a closure of the page (not reachable from outside) */
 function opt(expr){try{return ev(expr)}catch(e){WARN.push("not reachable from outside the page closure: "+expr);return null}}
+/* closure-internal tables and generators: the page exposes them as AM.__export (a read-only hook added for the port export, no behavior change); fails loudly if the hook is missing */
+function hook(name){let h;try{h=ev("AM.__export")}catch(e){h=null}if(!h||h[name]===undefined)throw new Error("EXPORT FAILED: page export hook AM.__export."+name+" missing");return h[name]}
 /* source text of a top-level declaration that sits inside a closure of the page (not reachable at run time): cut out of the script text.
    A function is cut by brace matching, a const to the end of its line; a function cut is compiled to prove it is whole. */
 function srcOf(name){
@@ -42,11 +45,36 @@ function srcOf(name){
   const m=new RegExp("(^|\\n)\\s*const "+name+"\\s*=").exec(code);if(!m)return null;
   const a=m.index+m[0].indexOf("const ");const e=code.indexOf("\n",a);return code.slice(a,e<0?code.length:e)}
 const sortById=a=>a.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id)));
-function write(rel,obj,count){const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(obj,null,1)+"\n");if(count!=null)COUNTS[rel]=count}
+const OUTS={};           /* rel -> the object written (the ops merge rewrites some) */
+function write(rel,obj,count){OUTS[rel]=obj;const f=path.join(OUT,rel);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(fixWords(rel,obj),null,1)+"\n");if(count!=null)COUNTS[rel]=count}
 const tryTx=(f,...a)=>{try{const r=f(...a);return typeof r==="string"?r:null}catch(e){return null}};
 const grp=d=>{const m=/^([^:]{2,40}):/.exec(d||"");return m?m[1]:null};
 
 /* ------------------------------------------------------------------ 1. levers */
+/* Lever descriptions the page does not carry (13 raid levers, 2 campaign levers); each is written from the code that reads the lever (S0b item 7). */
+const LEVER_DESC_FILL={
+  "raid.stepTicks":"Pace: the corp steps one cell every this many ticks (a round is TICKS ticks); read by resolveRound and the forecast",
+  "raid.mapMaxPx":"View only: maximum height in pixels of the raid map on a narrow screen",
+  "raid.gridW":"Raid grid width in cells (generated layouts)",
+  "raid.gridH":"Raid grid height in cells (generated layouts)",
+  "raid.gridMinPath":"Generated layouts: minimum path length in cells (1 or 2 paths)",
+  "raid.gridMinPath3":"Generated layouts: minimum path length in cells when there are 3 paths",
+  "raid.gridMaxRun":"Generated layouts: longest corridor, in cells, that paths may share",
+  "raid.spotBeside":"Operatives stand on open ground within this many cells of a road; turrets, sentries and beacons work by the same cell distance",
+  "raid.noGoCells":"No-go zone: open ground within this many cells of road the corp already holds (GHOST may stand there)",
+  "raid.flankBack":"A Flanker enters this many cells before the Safehouse",
+  "raid.mineSplashR":"Mine splash radius in cells (a mine hits units this close to the one that stepped on it)",
+  "raid.turretReach":"Reach in cells of a claimed-site turret (the Turret device and site turrets shoot this far)",
+  "raid.wallReach":"A BUILD weapon's barricade goes on the road cell within this many cells of its operator that the most paths cross",
+  "campaign.purgeBossPct":"Percent chance (a hash of the HQ street seed) that the Corp HQ boss is an AUTOCLAVE variant (purgeBossVar picks it); 0 = never, the default",
+  "campaign.blastBossPct":"Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default"};
+/* config domain of a netrun lever: where the code READS it. street = read only by reward / offer / implant roll / upgrade price code, or a reward-weight family read by a computed name
+   (rw..., iw...); fight = everything else (card, status, unique, plan and wheel rules). Raid levers are config raid, CL0 levers config campaign. */
+const STREET_FN=new Set(["rollOffer","rollPowers","rollImps","classOffers","starterCards","up2Cost"]);
+function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z0-9_])","g");const fns=new Set();let m;
+  const fnAt=p=>{const sub=code.slice(Math.max(0,p-8000),p);let best=null;const r2=/(?:^|[\n;{} ])(?:function\s+([A-Za-z0-9_$]+)\s*[(]|(?:const|let)\s+([A-Za-z0-9_$]+)\s*=\s*(?:[(]?[A-Za-z0-9_$,]*[)]?\s*=>|function))/g;let q;while((q=r2.exec(sub)))best=q[1]||q[2];return best||"?"};
+  while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
+function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -56,9 +84,11 @@ function exportLevers(){
   const LV_PAIRS={};{const m=code.match(/const LEVERS=\[([\s\S]*?)\];/);if(m)for(const x of m[1].matchAll(/\["(\w+)","([^"]+)"\]/g))LV_PAIRS[x[1]]=x[2]}
   for(const r of rows)if(r.domain==="raid"&&r.description==null&&LV_PAIRS[r.id]){r.description=LV_PAIRS[r.id]}
   for(const k of Object.keys(CL0))rows.push({id:k,domain:"campaign",default:CL0[k],group:grp(CLNAME[k]),description:CLNAME[k]||null});
+  for(const r of rows){const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
+    r.config=r.domain==="netrun"?netrunConfig(r.id):r.domain==="raid"?"raid":"campaign"}
   const undoc=rows.filter(r=>r.description==null).map(r=>r.domain+"."+r.id);if(undoc.length)WARN.push("levers without a description: "+undoc.join(","));
   rows.sort((a,b)=>a.domain.localeCompare(b.domain)||a.id.localeCompare(b.id));
-  write("levers.json",{note:"domain netrun = TK.LVDEF, raid = AM.LVDEF, campaign = CL0 (the live CL object may differ only by campaign-time overrides). An id can exist in two domains with different meaning.",levers:rows},rows.length);
+  write("levers.json",{note:"domain netrun = TK.LVDEF, raid = AM.LVDEF, campaign = CL0 (the live CL object may differ only by campaign-time overrides). An id can exist in two domains with different meaning. config = the generated Godot config the lever goes to: fight | street | raid | campaign. Rule: raid domain -> raid, campaign domain -> campaign; netrun domain -> street when every read of the lever (LV.id) sits in reward / offer / implant roll / upgrade price code (rollOffer, rollPowers, rollImps, classOffers, starterCards, up2Cost) or the id is a reward-weight family read by a computed name (rwC1.., iwU2..), else fight (card, status, unique, plan and wheel rules). The group field is the version label of the prototype (text before the colon of the description) and stays as is.",levers:rows},rows.length);
 }
 
 /* ------------------------------------------------------------------ 2. netrun content */
@@ -71,7 +101,7 @@ function exportNetrun(){
   const neutral=new Set(TK.NEUTRAL),pool=new Set(TK.POOL);
   const cards=[];
   for(const id of Object.keys(CARDS).sort()){const c=CARDS[id];const row={id,name:TK.cname(id),cost:c.cost,cost_up1:c.ucost!=null?c.ucost:c.cost,cost_up2:null,
-    target:c.t,archetype:c.a,archetype_name:TK.ARCH_C[c.a]||null,rarity:c.r,kind:c.kd||"ATTACK",exhaust:!!c.ex,junk:!!c.junk,unique:!!c.uq,inn:!!c.inn,
+    target:c.t,archetype:c.a,archetype_name:TK.ARCH_C[c.a]||null,rarity:c.r,kind:c.kd||"ATTACK",exhaust:!!c.ex,junk:!!c.junk,unique:!!c.uq,one_per_cell:!!c.uniq,inn:!!c.inn,
     classes:(classOf[id]||[]).slice().sort(),neutral:neutral.has(id),in_pool:pool.has(id),builds:(buildOf[id]||[]).slice().sort(),builds_v18:(v18of[id]||[]).slice().sort(),
     price_credits:price(id),text_base:tryTx(c.tx,false,null),text_up1:tryTx(c.tx,true,null),text_up2:tryTx(c.tx,2,null),
     has_ok_rule:typeof c.ok==="function",has_why:c.why!==undefined&&typeof c.why!=="undefined",nm:c.nm||null,
@@ -83,7 +113,7 @@ function exportNetrun(){
     if(typeof c.why==="function")CODE["TK.CARDS."+id+".why"]=c.why.toString();else if(typeof c.why==="string")row.why=c.why;
     cards.push(row)}
   write("cards.json",{note:"text_* are the page's own card texts (they hold the numbers). The numbers live in the hand-written fn of each card: see code_only.json (TK.CARDS.<id>.fn). up1 = '+', up2 = '++' (the ++ rider: cost cut or rider text inside text_up2).",
-    classes:Object.keys(TK.CLASSCARDS).sort().map(c=>({id:c,starter:TK.CLASSCARDS[c].starter,pool:TK.CLASSCARDS[c].pool})),neutral:TK.NEUTRAL,pool:TK.POOL,
+    classes:Object.keys(TK.CLASSCARDS).sort().map(c=>({id:c,starter:TK.CLASSCARDS[c].starter,pool:TK.CLASSCARDS[c].pool})),neutral:TK.NEUTRAL,pool:TK.POOL,key_order:Object.keys(TK.CARDS),
     up2_riders:ser(TK.UP2TX,"TK.UP2TX"),cards},cards.length);
   /* implants */
   const imps=[];const impBuild=ev("TK.impBuild"),irar=ev("TK.irar"),impUpTx=ev("TK.impUpTx");
@@ -93,7 +123,7 @@ function exportNetrun(){
     try{r.plus=ser(impUpTx(id),"TK.impUpTx."+id)}catch(e){}
     imps.push(r)}
   const iupb=ser(TK.IUPB,"TK.IUPB");
-  write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id).",iupb,implants:imps},imps.length);
+  write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",iupb,key_order:Object.keys(TK.IMPS),implants:imps},imps.length);
   /* uniques */
   for(const k of Object.keys(TK.UQTX))CODE["TK.UQTX."+k]=TK.UQTX[k].toString();
   const uq=TK.UNIQS.slice().sort().map(k=>({id:k,name:TK.cname(k),build:CARDS[k].ub,class:CARDS[k].ucls,cost_def:ser(TK.UQCOST[k],"TK.UQCOST."+k),effect_text:tryTx(TK.UQTX[k]),effect_fn:"$fn:TK.UQTX."+k,text_base:tryTx(CARDS[k].tx,false,null),text_up1:tryTx(CARDS[k].tx,true,null)}));
@@ -102,22 +132,40 @@ function exportNetrun(){
   /* statuses */
   const st=Object.keys(TK.ST).sort().map(k=>{const s=TK.ST[k];const o={id:k,holder:s.h,side:s.side,duration_rule:s.dur,icon:s.ic,name:s.nm,text:tryTx(s.tx,1,null)||tryTx(s.tx,1)||tryTx(s.tx),text_fn:"$fn:TK.ST."+k+".tx",levers:[]};
     for(const f of Object.keys(s))if(typeof s[f]==="function")CODE["TK.ST."+k+"."+f]=s[f].toString();else if(!["h","side","dur","ic","nm"].includes(f))o[f]=ser(s[f],"TK.ST."+k+"."+f);
-    if(o.text==null)WARN.push("status text not callable: "+k);return o});
+    if(typeof s.init==="function"){const src=s.init.toString().replace(/\s+/g,"");let m;
+      if((m=/^\(\)=>LV\.(\w+)$/.exec(src))){if(TK.LVDEF[m[1]]===undefined)throw new Error("EXPORT FAILED: status "+k+" init reads unknown lever "+m[1]);o.init={lv:m[1]}}
+      else if(src==="()=>0")o.init=0;else if(src==='()=>""')o.init="";
+      else throw new Error("EXPORT FAILED: status "+k+" init is not a lever, 0 or empty text: "+src)}
+    if(o.text==null)WARN.push("status text not callable: "+k);
+    /* levers a status uses: LV.id reads inside its own functions, the lever ids st<Name>*, and levers whose description starts with the status name */
+    const ls=new Set();for(const f of Object.keys(s))if(typeof s[f]==="function"){for(const m of s[f].toString().matchAll(/LV[.]([A-Za-z0-9_]+)/g))if(TK.LVDEF[m[1]]!==undefined)ls.add(m[1])}
+    const cap=k[0]+k.slice(1).toLowerCase();for(const id of Object.keys(TK.LVDEF)){if(id.startsWith("st"+cap)||(TK.LVNAME[id]&&TK.LVNAME[id].toUpperCase().startsWith(k+":")))ls.add(id)}
+    o.levers=[...ls].sort();return o});
   write("statuses.json",{note:"duration_rule: decay = loses 1 per tick/turn (see statusEnd in ENGINE_ORDER.md). DEBUFFS = the runner-side debuffs.",debuffs:TK.DEBUFFS,statuses:st},st.length);
   write("builds.json",{builds:ser(TK.BUILDS,"TK.BUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),v18b_map:ser(TK.V18B_MAP,"TK.V18B_MAP"),v18b_neutral:TK.V18B_NEUTRAL,v18b_imps:TK.V18B_IMPS,counterK:TK.COUNTERK,newK:TK.NEWK},TK.BUILDS.length);
-  const junk=Object.keys(CARDS).filter(k=>CARDS[k].junk).sort().map(k=>({id:k,name:TK.cname(k),cost:CARDS[k].cost,text:tryTx(CARDS[k].tx,false,null),why:typeof CARDS[k].why==="string"?CARDS[k].why:null,lever_burnHp:k==="BURN"?"burnHp":null,levers:({BURN:"burnHp",LEAK:"leakDmg, leakFloor, junkLeak",TOLL:"tollMax, junkToll",DEADCODE:"junkDead",HANDSHAKE:"junkHand"})[k]||null,playable_junk:!!CARDS[k].pl}));
+  /* JUNKPRI lives inside the TK closure: read from the page source (worst junk first, answers exhaust in this order) */
+  const JUNKPRI=JSON.parse(code.match(/const JUNKPRI=(\[[^\]]*\])/)[1]);
+  const junk=Object.keys(CARDS).filter(k=>CARDS[k].junk).sort().map(k=>({id:k,name:TK.cname(k),cost:CARDS[k].cost,text:tryTx(CARDS[k].tx,false,null),why:typeof CARDS[k].why==="string"?CARDS[k].why:null,lever_burnHp:k==="BURN"?"burnHp":null,levers:({BURN:"burnHp",LEAK:"leakDmg, leakFloor, junkLeak",TOLL:"tollMax, junkToll",DEADCODE:"junkDead",HANDSHAKE:"junkHand"})[k]||null,playable_junk:!!CARDS[k].pl,exhaust_rank:JUNKPRI.indexOf(k)}));
   write("junk.json",{note:"v35: six junk kinds. BURN costs burnHp health at END TURN for each BURN in hand (healthTick); LEAK takes leakDmg integrity from the weakest segment per LEAK in hand at END TURN (never below leakFloor, resolve()); TOLL adds +1 (cap tollMax) to the cost of every other non-answer card while in hand (cost0); HANDSHAKE (playable_junk) must be played before any other non-answer card (playable / why); DEAD CODE and GLITCH only fill the hand (GLITCH is exhausted at END TURN). Junk is dumped by plan steps (plans.json: dc, lk, tl, hs, gl, bn). Answers (CARDS with ans:true: RECYCLE, SWEEP, DEFRAG) exhaust junk worst-first (JUNKPRI); the implant FILTER exhausts the first junk drawn each fight (draw1).",junk,uqJunk:ser(TK.uqJunk,"TK.uqJunk")},junk.length);
 }
 
 /* ------------------------------------------------------------------ 3. netrun corp: wheels, plans, strength table, protocols */
 function exportCorp(){
   const TK=need("TK");const WS=TK.WSMAP,SEQS=TK.SEQS;
+  /* S4: the wheels with a second (back) spin and with the SPAWNER brood, read from spin2Now / broodNow's own source: fails loudly if the page changes the form */
+  const sb=/s\.cfg\.arch!=="([a-z0-9_]+)"/.exec((srcOf("spin2Now")||"").replace(/\s+/g,""));const bd=/s\.cfg\.arch==="([a-z0-9_]+)"/.exec((srcOf("broodNow")||"").replace(/\s+/g,""));
+  if(!sb||!bd||!TK.ARCHS[sb[1]]||!TK.ARCHS[bd[1]])throw new Error("EXPORT FAILED: spin2Now / broodNow no longer name one wheel by cfg.arch: update the spins_back / brood export");
+  const SPINBACK_ARCH=sb[1],BROOD_ARCH=bd[1];
   const wheels=Object.keys(TK.ARCHS).sort().map(k=>{const a=TK.ARCHS[k];const o={id:k,plan_id:SEQS[k]?k:null,plan_steps:SEQS[k]||null,wall_seal_rule:WS[k]||null,beaten_by_builds:TK.BUILDS.filter(b=>b.counter===k).map(b=>b.id),
-    is_counter_wheel:TK.COUNTERK.includes(k),is_new_kind:TK.NEWK.includes(k),crush_type:(TK.CRW[k]||null)};
+    is_counter_wheel:TK.COUNTERK.includes(k),is_new_kind:TK.NEWK.includes(k),crush_type:(TK.CRW[k]||null),spins_back:k===SPINBACK_ARCH,brood:k===BROOD_ARCH};
     for(const f of Object.keys(a)){if(typeof a[f]==="function"){CODE["TK.ARCHS."+k+"."+f]=a[f].toString();o[f]="$fn:TK.ARCHS."+k+"."+f;const t=tryTx(a[f]);if(t!=null)o[f+"_text"]=t}else o[f]=ser(a[f],"TK.ARCHS."+k+"."+f)}
     const hb=TK.BUILDS.filter(b=>b.counter===k).map(b=>b.weak);if(hb.length)o.how_to_beat=TK.BUILDS.filter(b=>b.counter===k).map(b=>({build:b.id,answers:b.answers,weak:b.weak}));
     return o});
-  write("wheels.json",{note:"layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",wheels},wheels.length);
+  /* the corp pointer spin table (page const SPINS) and the range of the second (back) spin, read from spinAt's own source: fails loudly if the page changes the form */
+  const spinSrc=(srcOf("spinAt")||"").replace(/\s+/g,"");const spinM=/\[a,-Math\.sign\(a\)\*\(1\+Math\.floor\(rnd\(r\)\*3\)\)\]/.exec(spinSrc);
+  if(!spinM)throw new Error("EXPORT FAILED: spinAt no longer has the form [a,-sign(a)*(1+floor(rnd*3))]: update the spin_back export");
+  const spinsM=/^constSPINS=(\[[-0-9,]+\]);?$/.exec((srcOf("SPINS")||"").replace(/\s+/g,""));const spins=spinsM?JSON.parse(spinsM[1]):null;if(!Array.isArray(spins)||!spins.length||!spins.every(Number.isInteger))throw new Error("EXPORT FAILED: SPINS is not an integer list");
+  write("wheels.json",{spins,spin_back:{min:1,max:3,rule:"second spin of a turn = -sign(first) * (min + floor(rnd * (max - min + 1))), one more draw on the same spin stream (spinAt)"},note:"layout = 12 starting segment types (type:count). rule = the wheel rule text. counters = the build the wheel is meant to counter... (see 'counters' and builds.json counter). plan_steps are ids into plans.json steps (SQ). wall_seal_rule is WSMAP (w=wall target rule, s=seal target rule).",wheels},wheels.length);
   const steps=Object.keys(TK.SQ).sort().map(k=>{const s=TK.SQ[k];return{id:k,...ser(s,"TK.SQ."+k)}});
   const bossPhases=ser(TK.BOSSSEQ,"TK.BOSSSEQ");
   write("plans.json",{note:"v45: with planRule 1 each fight uses the authored record of fight_plans.json instead of these cycles (the steps and their effects below stay the rule). SEQS: wheel id -> ordered list of plan step ids; the plan cycles (seqCycle / seqStepAt). WALL / SEAL / CRUSH / WAVE steps read the strength row (TIER wall, seal, crush, waveB/S/L) and the wheel's WSMAP rule. BOSSSEQ: boss phases (phase 1, phase 2 ...). Step behavior is hand-written in seqRun (code_only.json).",
@@ -136,6 +184,44 @@ function exportCorp(){
 }
 
 /* ------------------------------------------------------------------ 4. street, campaign, classes */
+/* v37 stationed cells (SY1): the campaign rule block as data + references. The numbers are levers (levers.json); the pin table is READ from the page by running pinOf / moveFree
+   for every pinRule (not typed), the move grammar and the hand-written functions go to code_only.json. */
+function exportStations(CL0,AM,pickL){
+  const lev=pickL(/^(stationing|stationCap|pinRule|restation|remoteHeat|raidToTrace|evacuate|reinforce)/);
+  const names={0:"A locked cells",1:"B paid restation",2:"C last runner fixed",3:"last runner fixed, the rest pay"};
+  const pin_rules=[0,1,2,3].map(r=>{const o=ev("(function(r){const sv=CL.pinRule,ss=CL.stationing;CL.pinRule=r;CL.stationing=1;try{const mk=reg=>({crew:[{id:1,cs:'X'}],stn:{at:{1:'HQ'},last:1,paid:0,launches:{},regroup:reg}});"+
+    "const pinned=pinOf(mk([]),{id:1,cs:'X'}),inRegroup=pinOf(mk([1]),{id:1,cs:'X'});const other=(function(){const C=mk([]);C.crew.push({id:2,cs:'Y'});C.stn.at[2]='HQ';return pinOf(C,{id:2,cs:'Y'})})();"+
+    "return{last_runner_pinned:!!pinned,others_pinned:!!other,regroup_unpins:!!pinned&&!inRegroup,restation_free:!!moveFree(null,null),pin_text:pinned||''}}finally{CL.pinRule=sv;CL.stationing=ss}})("+r+")");
+    return{id:r,name:names[r],last_runner_pinned:o.last_runner_pinned,others_pinned:o.others_pinned,regroup_unpins:o.regroup_unpins,restation_free:o.restation_free,pin_text:o.pin_text}});
+  const fns=["stn","stOf","nbrIds","claimedIds","reachInfo","runnable","noRun","pinOf","moveFree","restPrice","occupants","stationWhy","stationMove","stationMoves","advMoves","advanceMove","rosterOf","raidForecast","traceSite","traceRoad","evacWhy","evacMove","stnAfterRaid","stnAnchor","stnAutoPlace","enterSite","routeFor","raidCrew","makeRaid","stnOn","stnActive"];
+  /* v38 site raids (SY2): the target, the small layout, the rosters, the wave trim / health / round levers, the evacuated end */
+  const srFns=["siteRaidOn","isPurgeThr","siteRaidTarget","siteRaidRoute","siteNbr","siteRosterOf","recallRosterOf","smallTrim","smallHp","smallLv","srTier","smallEvacEnd"];
+  const srFlow={};for(const n of srFns){try{CODE["campaign."+n]=ev(n).toString();srFlow[n]="$fn:campaign."+n}catch(e){WARN.push("site raid fn missing "+n)}}
+  const srLev=pickL(/^(siteRaid|purgeRecall$)/);
+  const flow={};for(const n of fns){try{CODE["campaign."+n]=ev(n).toString();flow[n]="$fn:campaign."+n}catch(e){WARN.push("stations fn missing "+n)}}
+  return{note:"v37 stationed cells (designer 2026-11-14) and v38 site raids (designer 2026-11-15), docs/design/campaign_b/STATIONING_SPEC.md sections 3, 8, 9; IN the port scope (designer 2026-11-15, PORT_SPEC section 14). Stationing is behind lever stationing (0 = the v36 rules exactly), site raids behind lever siteRaid (0 = the v37 road raids exactly). Every operative is stationed at our HQ or at one claimed site (state C.stn.at). The numbers are levers (levers.json domain campaign, plus the raid levers stnSpread and stnHqSpread). pin_rules is computed from the page's own pinOf / moveFree, one row per pinRule value. Like the rest of the campaign flow (campaign.json flow_code) it is not content: no row needs an operation (ops are for content rows: cards, statuses, units, devices...). Behavior is hand-written campaign code (flow_code, code_only.json 'campaign.*'): the port hand-writes it like the other campaign flow.",
+    adjacency:"Sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",
+    state_fields:{"C.stn.at":"operative id -> station (HQ or claimed site id)","C.stn.last":"id of the operative who launched the most recent netrun (the pin under pinRule 2 and 3), cleared when the next raid has resolved","C.stn.paid":"paid restation moves since the last raid (raises the credit price by restationStep each)","C.stn.launches":"station id -> netruns launched from it since the last raid (the trace road)","C.stn.regroup":"operative ids that may still restation once for free (pinRule 0), set when a raid resolves, cleared at the next launch","C.stn.n":"cumulative counters for reports","C.adv":"pending advance choice after a won netrun: {op, site}"},
+    log_records:["launch","station","advance","evac"],
+    levers:lev,raid_levers:{stnSpread:AM.LVDEF.stnSpread,stnHqSpread:AM.LVDEF.stnHqSpread},pin_rules,
+    reach:{rule:"A netrun is launched by one operative at a site ADJACENT to their station. Adjacent = one step along a chain (tier 1 - 2 - 3 of one chain) or one step to the next chain at the same tier; our HQ is next to every tier 1 site; a tier 3 site is also next to the Corp HQ. An operative at HQ may run REMOTE at any open site next to a claimed site: Heat +remoteHeat at launch. A claimed site with nobody in it is a dormant tap.",code:"$fn:campaign.reachInfo",neighbors:"$fn:campaign.nbrIds"},
+    moves:[{id_form:"station:<opid>@<HQ|site id>:<heat|cr|free>",screen:"map",rule:"restation an operative; the price is Heat (restationHeat), credits (restationCost + restationStep x paid moves since the last raid) or free (pin rules A and C, the regroup, or the dead-end fallback)",code:"$fn:campaign.stationMove"},
+      {id_form:"advance:<yes|no>",screen:"map (after a won netrun, state C.adv)",rule:"the winner stays or moves into the site just taken, free whatever the pins",code:"$fn:campaign.advanceMove"},
+      {id_form:"evac:<opid>",screen:"brief (raid briefing)",rule:"an operative stationed on the raid's road gives the site up without a fight (the site becomes taken) and fights at HQ; needs lever evacuate",code:"$fn:campaign.evacMove"}],
+    raid:{roster:"$fn:campaign.rosterOf",forecast:"$fn:campaign.raidForecast",trace_road:"$fn:campaign.traceRoad",anchor:"$fn:campaign.stnAnchor",auto_place:"$fn:campaign.stnAutoPlace",after_raid:"$fn:campaign.stnAfterRaid",
+      rule:"Operatives stationed on the raid's road fight, each deployed within stnSpread cells of their own site; operatives at HQ fight at HQ within stnHqSpread cells; off-road operatives sit out (reinforce 0). With raidToTrace the road is the cheapest road home that passes the claimed site with the most netruns launched from it since the last raid (runs from HQ do not count)."},
+    site_raids:{levers:srLev,raid_levers:{stnSupSpread:AM.LVDEF.stnSupSpread},
+      rules:["The Heat 25 / 50 / 75 raids (not raid scenarios unless the spec has site) take routeFor -> siteRaidRoute; the PURGE (heatPurge) stays a road raid.",
+        "Target (siteRaidTarget): the claimed site with the most netruns launched from it since the last raid (traceSite; ties: smaller id), else the latest claimed site (largest claimedAt; ties: smaller id), else our HQ.",
+        "Layout (siteRaidRoute): a cross of lanes siteRaidRadius cells long (at least 3) meeting on the target cell, padded by siteRaidPad; the core cell sits one step behind the target on the side of the first neighbor that is ours (order W, N, S, E; none: W); one lane per other side whose neighbor is not ours; no such side: one lane from the nearest site not claimed (ties: smaller id). Target HQ: siteRaidHqLanes lanes (E, N, S).",
+        "Size (makeRaid): ROUNDS = siteRaidRounds, CORE = siteRaidCore, INCOME = round(INCOME x siteRaidIncomePct / 100) (smallLv); smallTrim keeps round(n x siteRaidWavePct<tier> / 100) units of each wave (at least 1, evenly spaced: unit floor(i x n / k)); smallHp scales unit health by siteRaidHp<tier> percent (at least 1). tier = the Heat tier 25 / 50 / 75 (srTier).",
+        "Roster (siteRosterOf): the target operative (kind site), with siteRaidSupport every operative at a claimed site next to the target (kind support, side = the direction of their site: W / E by column, else N / S by row; placed within stnSupSpread cells of the target); everyone else sits out (kind out); the operative away on a netrun (awayCs) is away. Target HQ: the operatives at HQ (kind hq). An empty roster is allowed (the slots defend alone).",
+        "Result (aftermath): lost (outcome lost, or the target contested) = the site is taken back, its operative falls back to HQ, no HQ damage, Heat as an overrun; held = Heat vents as held. Evacuate ends the raid at once as lost without a fight (smallEvacEnd).",
+        "PURGE with purgeRecall (recallRosterOf): every living operative is recalled to HQ (kind recall) and fights on the full road, placed freely; the road is the usual random road (no trace); HQ damage as in v36."],
+      state_fields:{"site.claimedAt":"claim order of a site (C.claimSeq + 1 at each claim): the latest claimed site is the fallback target","C.claimSeq":"claims so far","C.rctx.route.sr":"the site raid of the current raid: {small, kind site|hq, target, why launches|latest|hq, n, core, lanes [{side, from, far}], neighbors}","roster where[op]":"site | support {site, from, side} | hq | recall | out {at} | away"},
+      flow_code:srFlow},
+    flow_code:flow}}
+
 function exportCampaign(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0");
   const pickL=re=>Object.fromEntries(Object.keys(CL0).filter(k=>re.test(k)).sort().map(k=>[k,CL0[k]]));
@@ -145,7 +231,7 @@ function exportCampaign(){
   CODE["street.streetGen"]=streetGen.toString();CODE["street.enterNode"]=ev("enterNode").toString();CODE["street.finishFight"]=ev("finishFight").toString();CODE["street.rewardDone"]=ev("rewardDone").toString();CODE["street.nextNodes"]=ev("nextNodes").toString();CODE["street.nodeWheel"]=ev("nodeWheel").toString();
   write("street_gen.json",{note:"Street = CL.streetDepth layers of 1..4 nodes (rows 0-3), links forward; seed = Math.imul(seed,0x9E3779B1)^Math.imul(st+1,0x85EBCA6B)^0x1B873593 (stream 'street', see rng.json). The generation order (streetGen in code_only 'street.streetGen') is part of the contract: shuffles and chance() calls must happen in that order for identical streets. Node types: fight (ROUTER), elite, event (TERMINAL), shop (MAINFRAME), rack (SERVER RACK), boss. Rewards per node type: see the street flow in ENGINE_ORDER.md.",
     levers:pickL(/^(street|archMax|counterPct|counterAim|rack|elite|mf|terminal|linkExtra|stTier|hpLoss|patch|term|runHp|reward|heal)/),
-    node_labels:ser(ev("NODE_LBL"),"NODE_LBL"),room_labels:ser(ev("ROOM_LBL"),"ROOM_LBL"),story_labels:ev("STORY_LBL"),places_mid:ev("PLACES_MID"),arch_pool_tier1:ev("ARCHK"),arch_pool_tier2plus:[...ev("ARCHK"),...TK.NEWK],counter_wheels:TK.COUNTERK,
+    node_labels:ser(ev("NODE_LBL"),"NODE_LBL"),room_labels:ser(ev("ROOM_LBL"),"ROOM_LBL"),story_labels:ev("STORY_LBL"),places_mid:ev("PLACES_MID"),arch_pool_tier1:ev("ARCHK"),arch_pool_tier2plus:[...ev("ARCHK"),...TK.NEWK],counter_wheels:TK.COUNTERK,asset_keys:ev("AKEYS"),asset_cap:ev("ASSET_CAP"),implant_exclusive:[["LONGNUDGE","SNAPNUDGE"]],
     card_rarity_weights:Object.fromEntries(Object.keys(TK.LV).filter(k=>/^rw[CUR]\d$/.test(k)).sort().map(k=>[k,TK.LV[k]])),implant_rarity_weights:Object.fromEntries(Object.keys(TK.LV).filter(k=>/^iw[CUR]\d$/.test(k)).sort().map(k=>[k,TK.LV[k]])),
     offer_rules:"rollOffer(R,classes,n,rich,nClass): n cards, at least nClass from the class pools, rest neutral; weights rwC/rwU/rwR + tr where tr = 0 normal, 1 rich (street tier < 3) or 2 rich (tier 3); POWER kind only when rich. rollImps: weights iwC/U/R + 1 or 2 (tier 3).",
     samples},samples.length);
@@ -159,12 +245,28 @@ function exportCampaign(){
     prices:pickL(/^(price|shop|remove|upg|upg2|transform|reroll|buy|repair|order|impUp|unique|patch|depot|vault|credits)/),
     raid_routes:{note:"v47 (designer 2026-11-16): every raid routes through claimed sites and ends at our HQ; no special PURGE. Lever routeRule 1 (0 = v46: Heat 100 is the recalled PURGE). The order of resolution is ENGINE_ORDER.md section I. Route = [target, the claimed sites on its shortest street path to HQ (routeMaxStops counts the target; lowest site id breaks ties), HQ]. Stop 1 is exactly the v46 site raid; a stop that holds ends the raid; a stop that falls sends the surviving units (plus routeLeakCarry percent of the units that breached its core in the last round) and the waves not yet played to the next stop (rounds = max(routeMinRounds, rounds not yet played)); the HQ stop is fought by the operatives stationed at HQ when the raid began, HQ damage = routeHqDmg per unit that reaches it (routeHqPerUnit 1) capped by hqRaidCapPct.",levers:pickL(/^(route[A-Z]|siteRaid(WavePct|Hp|Rounds)100$)/),dead_with_routeRule_1:["purgePct","purgeRecall"],state_fields:{"C.rctx.stops":"route ids in order, last is HQ","C.rctx.stopIdx":"index of the stop being fought","C.rctx.fell":"ids of the sites that fell in this raid","C.rctx.supUsed":"operative ids that supported a fallen stop","C.rctx.carry":"{units:[{k,hp,lane}], waves:[[unit]], rounds, from} for the next stop, null at stop 1","C.rctx.slog":"one record per fallen stop","rec.fell, rec.stops":"raid record (aftermath)"},move_ids:"none added (continue, then deploy at the next stop)",log_records:"none added",golden_levers:"a golden entry may carry levers (selection.json raids[].levers); dock-purge-4 is recorded under routeRule 0",flow_code:["routeOn","routePath","routeStops","routeNext","applyCarry","routeLv","routeSeed","setupStop","settleCash","settleCrew","settleStock","stnFallback","routeFallTx","beginRaid","makeRaid","aftermath"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("routes fn missing "+n)}return o},{})},
     merge_anytime:{note:"v46 (designer 2026-11-16): weapon merges at any time. Lever mergeAnytime 1 (0 = v45: merges only in raid setup). NO raid scenario golden is needed: the rule is the raid-setup rule itself (AM.mergePlan / AM.mergeN, fee mergeFee = s4Fee when the result is star 4) run on a stand-in state of one operative's weapons. Where it lives in the page: lkState, lkPlan, lkWhy, lkApply, lkMove, lkMoves, armWhy (mg), armMove (:m), campaign_auto.html. Stand-in state order = raid start order (equipped locker entries, starters, spare locker entries, shared carry, the bought weapon last), so the survivor is the same weapon as in setup: a starter first, else the lowest id equipped copy, else the lowest id. The survivor is never a carry copy (a carry-only set does not merge); consumed carry copies leave C.carry. Mods: the survivor keeps its mod, else takes the first consumed mod, the rest are lost (setup puts them in the raid mod bag; the city has none). Only on the city map (screen map, not in a netrun, not an advance choice); refused in a raid.",levers:pickL(/^mergeAnytime$/),move_ids:["lmerge:OPID:KEY:STAR (merge one set of the operative's weapons of that kind and star; fee only when the result is star 4)","arm:w:STATION:I@OPID:m (buy the armory offer and merge it at once with the operative's copies; the bought weapon is never stored, so a full locker is no reason to refuse and the spare cap can never be exceeded)"],state_fields:"none added: a merge edits op.keep (st, mod), op.sst / op.smod (a starter that is the survivor) and C.carry; C.cSpent.merge counts the star 4 fee",bot:"botLkMerge: the city bot merges every legal set before its other city moves",view:"Armory panel: MERGE button per distinct weapon of each operative at a station (red no match / max star), and +MERGE on an armory offer that completes a set"},
-    stationing:{note:"v37 stationed cells (designer 2026-11-14). Every number is a lever (levers.json); stationing 0 = the v36 rules. Adjacency in this city: sites sit on a grid (column = tier 1..3, row = chain); adjacent = one step along a chain or one step to the next chain at the same tier; our HQ is next to every tier 1 site, the Corp HQ next to every tier 3 site. Station ids: HQ (our HQ) or a claimed site id.",levers:pickL(/^(stationing|stationCap|pinRule|restation|remoteHeat|raidToTrace|evacuate|reinforce)/),raid_levers:{stnSpread:AM.LVDEF.stnSpread,stnHqSpread:AM.LVDEF.stnHqSpread,CREW:AM.LVDEF.CREW},crew_places:CL0.crewPlaces,
-      state_fields:{"C.stn.at":"operative id -> station (HQ or claimed site id)","C.stn.last":"id of the operative who launched the most recent netrun (the pin under pinRule 2 and 3), cleared when the next raid has resolved","C.stn.paid":"paid restation moves since the last raid (raises the credit price by restationStep each)","C.stn.launches":"station id -> netruns launched from it since the last raid (the trace road)","C.stn.regroup":"operative ids that may still restation once for free (pinRule 0), set when a raid resolves, cleared at the next launch","C.stn.n":"cumulative counters for reports","C.adv":"pending advance choice after a won netrun: {op, site}"},
-      move_ids:["station:OPID@SITE|HQ:heat|cr|free","advance:yes|no","evac:OPID","site:SITE@OPID (a launch: reach is checked, a remote run adds remoteHeat)"],log_records:["launch","station","advance","evac"],
-      pin_rules:["0 A locked cells","1 B paid restation","2 C last runner pinned, the rest free","3 last runner pinned, the rest at the price (default)"],
-      flow_code:["stn","nbrIds","reachInfo","noRun","pinOf","stationWhy","stationMove","advMoves","advanceMove","rosterOf","raidForecast","traceSite","traceRoad","evacWhy","evacMove","stnAfterRaid","stnAnchor","stnAutoPlace"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("stationing fn missing "+n)}return o},{})},
     relics:ser(ev("RELIC"),"RELIC"),starter_weapon_bias:ser(ev("STARTER_BIAS"),"STARTER_BIAS"),
+    stations:exportStations(CL0,AM,pickL),
+    /* S7 (campaign from move 0): the closure literals a new campaign and a recruit roll read (page rollSet / rollOp / addOp / starterCards); read from the
+       script text, every literal must exist exactly as the page writes it, else the export fails */
+    crew_roll:(()=>{const lit=n=>{const ms=[...code.matchAll(new RegExp("const "+n+"=(\\[[^\\]]*\\])","g"))].map(m=>m[1]);if(!ms.length||ms.some(x=>x!==ms[0]))throw new Error("EXPORT FAILED: crew_roll literal "+n);return JSON.parse(ms[0])};
+      return{note:"callsigns = AM NAMES (rollOp picks a free one), op_classes = OPK (the new-campaign roll and the recruit pool walk it), class_order = Object.keys(AM.CLS) (rollOp's random class), starter_core = TK STARTER_CORE (starterCards: the first starterSize - class starters of it, then the class starters), workshop_devices = WS_DEVK (the device kinds ws:dev:K may star)",
+        callsigns:lit("NAMES"),op_classes:lit("OPK"),class_order:Object.keys(AM.CLS),starter_core:lit("STARTER_CORE"),workshop_devices:lit("WS_DEVK")}})(),
+    /* S7 part 2 (raids in the campaign): the closure literals the raid hand-over and the aftermath read (page RELK, carryOn, SLOTK, initSlots'
+       default kind, tierFor's TIERS, doctrineOf's two pools, AM RBUILDS order for buildOf); read from the script text, else the export fails */
+    raid_side:(()=>{const one=(re,nm)=>{const ms=[...code.matchAll(re)].map(m=>m[1]);if(!ms.length||ms.some(x=>x!==ms[0]))throw new Error("EXPORT FAILED: raid_side literal "+nm);return ms[0]};
+      const arr=(re,nm)=>JSON.parse(one(re,nm));const doc=ev("doctrineOf").toString();const dm=doc.match(/const k=(\[[^\]]*\]);const ctr=(\[[^\]]*\]);/);if(!dm)throw new Error("EXPORT FAILED: raid_side doctrine pools");
+      const carry=one(/const carryOn=C=>!!C\.kit\.(\w+);/g,"carryOn");const own=one(/const own=st&&AKEYS\.includes\(st\.kind\)\?st\.kind:"(\w+)";/g,"initSlots own");
+      const rb=code.match(/const RBUILDS=\[([\s\S]*?)\];\n/);if(!rb)throw new Error("EXPORT FAILED: raid_side RBUILDS");
+      return{note:"relic_order = RELK (the aftermath shuffles the relics not in the kit, in this order, on the operatives stream), carry_relic = the relic carryOn reads (the Quartermaster: the drafted weapons carry over), slot_kinds = SLOTK (the brief's slot: move), slot_default = the kind a slot of a site with no asset kind gets (initSlots), raid_tiers = tierFor's TIERS (the fight tier steps), doctrine_shape / doctrine_counter = doctrineOf's pools (the counter pool joins from raidCounterFrom), rbuild_order = AM RBUILDS ids in page order (buildOf: the first best build wins)",
+        relic_order:arr(/const RELK=(\[[^\]]*\])/g,"RELK"),carry_relic:carry,slot_kinds:arr(/const SLOTK=(\[[^\]]*\])/g,"SLOTK"),slot_default:own,raid_tiers:arr(/const TIERS=(\[[^\]]*\]);const TNAME/g,"TIERS"),
+        doctrine_shape:JSON.parse(dm[1]),doctrine_counter:JSON.parse(dm[2]),rbuild_order:[...rb[1].matchAll(/\{id:"(\w+)"/g)].map(m=>m[1]),
+        /* wsLv: a workshop device star raises raid levers by campaign levers (device -> [[raid lever, campaign lever], ...]) */
+        device_stars:(()=>{const w=ev("wsLv").toString();const o={};for(const m of w.matchAll(/if\(d\.(\w+)\)(\{[^}]*\}|o\.\w+=L\.\w+\+CL\.\w+;)/g)){o[m[1]]=[...m[2].matchAll(/o\.(\w+)=L\.(\w+)\+CL\.(\w+)/g)].map(x=>{if(x[1]!==x[2])throw new Error("EXPORT FAILED: raid_side wsLv "+x[0]);return[x[1],x[3]]})}
+          if(Object.keys(o).length<7)throw new Error("EXPORT FAILED: raid_side device stars");return o})(),
+        /* the HQ hacks' effects: the lever (or flag) each hasHack(C,"ID") check feeds -> the hack id */
+        hack_effects:(()=>{const o={};for(const m of code.matchAll(/hasHack\(C,"(\w+)"\)[^;]{0,80}?CL\.(hack\w+)/g))o[m[2]]=m[1];for(const m of code.matchAll(/(noElite):[^,]{0,20}hasHack\(C,"(\w+)"\)/g))o[m[1]]=m[2];
+          const ids=ev("HACKS").map(h=>h.id);if(Object.keys(o).length!==ids.length||Object.values(o).some(x=>!ids.includes(x)))throw new Error("EXPORT FAILED: raid_side hack effects "+JSON.stringify(o));return o})()}})(),
     flow_code:["maybeRaid","beginRaid","finishFight","aftermath","claimSite","heatAdd","nextThr","genCity2","newCampaign"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("campaign fn missing "+n)}return o},{})},Object.keys(CL0).length);
   /* classes */
   const classes=Object.keys(TK.OPS).sort().map(c=>({id:c,name:AM.CLS[c].n,netrun_archetype:TK.OPS[c].a,netrun_starter_cards:TK.OPS[c].cards,netrun_passive:TK.OPS[c].tx,raid_role_text:TK.OPS[c].raid,class_starter_deck:TK.CLASSCARDS[c].starter,class_pool:TK.CLASSCARDS[c].pool,
@@ -176,7 +278,7 @@ function exportCampaign(){
 /* ------------------------------------------------------------------ 5. raid content */
 /* like ser(), but a zero-argument function that returns a string becomes {text, $fn} */
 function serT(v,p){
-  if(typeof v==="function"){CODE[p]=v.toString();const t=tryTx(v);return t!=null?{"$fn":"$fn:"+p,text:t}:"$fn:"+p}
+  if(typeof v==="function"){CODE[p]=v.toString();const t=tryTx(v,need("AM").LVDEF);return t!=null?{"$fn":"$fn:"+p,text:t}:"$fn:"+p}
   if(v===null||typeof v!=="object")return v;
   if(Array.isArray(v))return v.map((x,i)=>serT(x,p+"["+i+"]"));
   const o={};for(const k of Object.keys(v).sort())o[k]=serT(v[k],p+"."+k);return o}
@@ -198,30 +300,47 @@ function exportRaid(){
   write("devices.json",{note:"hp / cost fields name raid levers (devHp, dcMine ...). Device behavior is hand-written (resolveRound / devAt).",link_effects:serT(AM.LINKFX,"AM.LINKFX"),devices:dev},dev.length);
   const slotLv=Object.fromEntries(Object.keys(CL0).filter(k=>/^ds[A-Z]|^raidWall|^slot/.test(k)).sort().map(k=>[k,CL0[k]]));
   write("emplacements.json",{note:"Asset kinds a claimed site can hold; slot kinds (SLOTK) are the defense slots a raid uses. Fortify levels: fortCost / fortify in code_only.",
-    kinds:Object.keys(AM.ASSETS),asset_text:ser(AM.ASSETS,"AM.ASSETS"),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX"),slot_levers:slotLv,turret_sites:ser(opt("TURRET_SITES"),"TURRET_SITES"),levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(FWHP|TURD|CLAYD|fort|devFort|turret|clay)/i.test(k)).sort().map(k=>[k,AL[k]]))},Object.keys(AM.ASSETS).length);
+    kinds:Object.keys(AM.ASSETS),asset_text:ser(AM.ASSETS,"AM.ASSETS"),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX"),slot_levers:slotLv,turret_sites:ser(hook("TURRET_SITES"),"TURRET_SITES"),levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(FWHP|TURD|CLAYD|fort|devFort|turret|clay)/i.test(k)).sort().map(k=>[k,AL[k]]))},Object.keys(AM.ASSETS).length);
   write("talents.json",{note:"A level-up offers 3 (rollOffer). Some talents stack (see pickTalent in code_only).",talents:byIdArr(AM.TALENTS,"AM.TALENTS"),xp_levers:[2,3,4,5].map(n=>AL["XP"+n])},Object.keys(AM.TALENTS).length);
   write("traits.json",{note:"A rolled operator gets 1 signature trait of its class (45% a second one at recruit, always for a veteran). synergies = trait x weapon-tag. pair_synergies = links between two classes.",traits:byIdArr(AM.TRAITS,"AM.TRAITS"),synergies:serT(AM.SYN,"AM.SYN"),class_signature:Object.fromEntries(Object.keys(AM.CLS).sort().map(c=>[c,AM.CLS[c].sig])),
-    pair_synergies:ser(opt("SYS"),"SYS")},Object.keys(AM.TRAITS).length);
+    pair_synergies:ser(hook("SYS"),"SYS")},Object.keys(AM.TRAITS).length);
   const units=Object.keys(AM.UNITS).sort().map(k=>{const u=AM.UNITS[k];return{id:k,...serT(u,"AM.UNITS."+k),hp_value:typeof u.hp==="string"?AL[u.hp]:u.hp,hp_lever:typeof u.hp==="string"?u.hp:null}});
   write("units.json",{note:"spd = cells per tick, br = barricade smash, armor = hits of that damage or less do nothing unless they ignore armor.",units},units.length);
   const doc=Object.keys(AM.DOCTRINES).sort().map(k=>({id:k,...serT(AM.DOCTRINES[k],"AM.DOCTRINES."+k)}));
-  write("doctrines.json",{note:"A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",order:AM.DOK,doctrines:doc,punish:ser(opt("DOCTRINE_PUN"),"DOCTRINE_PUN"),doctrine_synergy:ser(opt("DOCTRINE_SYN"),"DOCTRINE_SYN")},doc.length);
+  write("doctrines.json",{note:"A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",order:AM.DOK,doctrines:doc,punish:ser(hook("DOCTRINE_PUN"),"DOCTRINE_PUN"),doctrine_synergy:ser(hook("DOCTRINE_SYN"),"DOCTRINE_SYN")},doc.length);
   const hpPct=ev("heatPctOf");const hpTable={};for(const h of [0,10,25,26,50,51,75,76,100])hpTable[h]=hpPct(h);
   write("raid_levels.json",{note:"Raid length and strength by Heat. Unit health scales by heatPctOf(heat) (raidHp25..100); waves = AM.FIGHTS letters (T B H R D S W M F E = unit ids).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/^(raidRounds|raidHp|heat75Pct|purgePct|heat50Hp|raidCounter|raidJam|raidTar|raidWall|raidTakeBack|raidKeep|raidCredits|doctrineFrom|heatRaidPct)/.test(k)).sort().map(k=>[k,CL0[k]])),
     raid_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(ROUNDS|TICKS|stepTicks|ENTRY|GAP|FRONTDEAD|WALLSUM|CORE|START|INCOME|HP[A-Z]|ARMORY|SHOP|REROLL)/.test(k)).map(k=>[k,AL[k]])),heat_hp_pct_samples:hpTable,fights:ser(AM.FIGHTS,"AM.FIGHTS"),raid_heats:ev("AM.RREF_HEATS")},Object.keys(AM.FIGHTS).length);
-  const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
+  const ch=AM.CHAINS.map(c=>{if(typeof c.tx==="function")CODE["AM.CHAINS."+c.id+".tx"]=c.tx.toString();return{id:c.id,need:c.need,text:tryTx(c.tx,AL),fn:"$fn:AM.CHAINS."+c.id+".tx",extra:Object.fromEntries(Object.keys(c).filter(k=>!["id","need","tx"].includes(k)).map(k=>[k,ser(c[k],"AM.CHAINS."+c.id+"."+k)]))}});
   write("chains.json",{note:"A chain is ready when the crew holds a role from each 'need' group (crewRoles / chainsReady). The effect is hand-written in resolveRound.",chains:ch.sort((a,b)=>a.id.localeCompare(b.id))},ch.length);
-  write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES")},Object.keys(AM.ROLE_TAB).length);
-  write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(opt("RB19"),"RB19")},AM.RBUILDS.length);
+  /* slice S6: engine tables the raid round reads that the content rows do not carry (key orders of the page objects, which the rows lose when sorted by
+     id; unit letters the resolver tests inline; the class weapon synergy). Literals inside AM's closure are read from the page source and fail loudly. */
+  const pageLit=(rx,what)=>{const m=code.match(rx);if(!m)throw new Error("EXPORT FAILED: engine table "+what+" not found in the page source");return m};
+  const lettersOf=(rx,what)=>[...pageLit(rx,what)[1].matchAll(/u\.k==="([A-Z])"/g)].map(m=>m[1]);
+  const engineTables={weapon_order:AM.WK.slice(),device_order:AM.DEVK.slice(),mod_order:AM.MODK.slice(),trait_order:Object.keys(AM.TRAITS),talent_order:Object.keys(AM.TALENTS),
+    synergy_order:AM.SYN.map(y=>y.id),chain_order:AM.CHAINS.map(c=>c.id),
+    talent_stack:JSON.parse(pageLit(/const STACK=new Set\((\[[^\]]*\])\)/,"STACK")[1]),
+    unit_tags:{tank:lettersOf(/a\.tank&&\(([^)]*)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(([^)]*)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
+    strike_rank:JSON.parse(pageLit(/const rank=(\{[^}]*\})/,"SPAWNER rank")[1].replace(/([A-Z]):/g,'"$1":')),
+    relic_effects:(()=>{for(const lit of ['s.kit.fence?1:0','(k==="LONG"&&s.kit.longrifle)','s.kit.armorer?2:3','!s.kit.claymore'])if(!code.includes(lit))throw new Error("EXPORT FAILED: relic literal "+lit+" not in the page");
+      return{fence:{income:1},longrifle:{shop_weapon:"LONG"},armorer:{merge_n:2},claymore:{claymore:1}}})(),
+    auction:(()=>{const lit='const long=!s.ban.includes("LONG")&&rnd(s)<0.5;';if(!code.includes(lit))throw new Error("EXPORT FAILED: openAuction literal not in the page");return{weapon:"LONG",p:0.5,star_weapon:1,star_other:2}})(),
+    max_traits:(()=>{if(!code.includes('(k!=="CROSS"||o.traits.length<3)'))throw new Error("EXPORT FAILED: rollOffer trait cap literal not in the page");return 3})(),
+    link_default:(()=>{const m=pageLit(/const LINKDEF=\{id:"([^"]+)",k:"([^"]+)"/,"LINKDEF");return{id:m[1],k:m[2]}})(),
+    class_weapon_syn:Object.fromEntries(Object.keys(AM.CLS).sort().map(c=>[c,ev("CLASSSYN")[c]&&ev("CLASSSYN")[c].weapon?ev("CLASSSYN")[c].weapon.id:null])),
+    note:"slice S6: key orders of WPN / DEV / MODS / TRAITS / TALENTS (shop rolls, talent offers), STACK (stacking talents), unit letters the resolver tests inline (dmgOf tank / skeet, the Heavy SNIPE resist), the SPAWNER strike rank (newState), the class weapon synergy (CLASSSYN weapon id), the link of a pair without its own LINKFX (LINKDEF)"};
+  write("roles.json",{note:"ROLE_TAB: item -> roles for weapons (W), devices (D), mods (M), traits (T), talents (R).",roles:ser(AM.ROLES,"AM.ROLES"),role_order:AM.ROLEK,role_tab:ser(AM.ROLE_TAB,"AM.ROLE_TAB"),class_roles:ser(AM.CLASS_ROLES,"AM.CLASS_ROLES"),engine_tables:engineTables},Object.keys(AM.ROLE_TAB).length);
+  write("rbuilds.json",{note:"Raid builds: counter = the doctrine that counters them; answers = the pieces that beat that doctrine.",rbuilds:ser(AM.RBUILDS,"AM.RBUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),rb19:ser(hook("RB19"),"RB19")},AM.RBUILDS.length);
   const lay=AM.LAYOUT_ORDER.map(id=>{const L=AM.LAYOUTS[id];let errs=[];try{errs=AM.layoutErrors(L)}catch(e){errs=["(layoutErrors failed: "+e.message+")"]}return{...ser(L,"AM.LAYOUTS."+id),validator_errors:errs}});
+  const genL=hook("genLayout"),genSamples=[];for(const np of [1,2,3])for(const seed of [1,2,3,4])genSamples.push({spec:{seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]},layout:ser(genL({seed,np,sites:[{f:0.3},{f:0.6},{f:0.85}]}),"genLayout.sample")});
   const vsrc=AM.validateLayout.toString();CODE["AM.validateLayout"]=vsrc;
   const rules=[...vsrc.matchAll(/`([^`]*)`|"([^"]{12,})"/g)].map(m=>(m[1]||m[2]).replace(/\$\{[^}]*\}/g,"<x>"));
   write("layouts.json",{note:"Layout format: W,H grid (x right, y down), hq [x,y], paths [{cells:[[x,y],...]}] each ending at the HQ, sites = claimed-site cells on a path (defense slots), noBuild cells, spur. validator_rules are the error templates of validateLayout (a layout is legal when none fires); source: code_only AM.validateLayout. Order = LAYOUT_ORDER.",
-    validator_rules:[...new Set(rules)],validator_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(layout|grid|mapM|noGo|spot|flank)/.test(k)).sort().map(k=>[k,AL[k]])),order:AM.LAYOUT_ORDER,layouts:lay},lay.length);
+    validator_rules:[...new Set(rules)],validator_levers:Object.fromEntries(Object.keys(AL).filter(k=>/^(layout|grid|mapM|noGo|spot|flank)/.test(k)).sort().map(k=>[k,AL[k]])),order:AM.LAYOUT_ORDER,layouts:lay,generator:{note:"genLayout(spec) (source: code_only src.genLayout / src.genPaths) draws on the 'raid layout' stream per attempt (rng.json). Samples: spec {seed,np,sites:[{f}]} -> layout; sites f = place along the route 0..1 (spec.sites is optional).",samples:genSamples}},lay.length);
   write("site_slots.json",{note:"Defense slots on claimed sites: initSlots / slotCfg / supplyOf / refreshSlots / retakeRisk (code_only campaign.*).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/slot|supply|retake|reclaim|fort/i.test(k)).sort().map(k=>[k,CL0[k]])),slot_kinds:ev("SLOTK"),slot_text:ser(ev("SLOTTX"),"SLOTTX")},Object.keys(CL0).length);
-  for(const n of ["TURRET_SITES","SYS","DOCTRINE_PUN","DOCTRINE_SYN","RB19","doctrineWave","wCalc","genLayout","genPaths"]){const s=srcOf(n);if(s)CODE["src."+n]=s;else WARN.push("source not found: "+n)}
+  for(const n of ["TURRET_SITES","SYS","DOCTRINE_PUN","DOCTRINE_SYN","RB19","doctrineWave","wCalc","genLayout","genPaths"]){let s=null;try{const h=ev("AM.__export")[n];if(typeof h==="function")s=h.toString()}catch(e){}if(!s)s=srcOf(n);if(s)CODE["src."+n]=s;else WARN.push("source not found: "+n)}
   for(const n of ["initSlots","slotCfg","supplyOf","refreshSlots","retakeRisk","slotN","slotCostTotal","routeFor","raidCrew","raidCfg","makeRaid","doctrineOf","heatPctOf","nextStep","aftermath"]){try{CODE["campaign."+n]=ev(n).toString()}catch(e){WARN.push("campaign fn not reachable: "+n)}}
   for(const n of ["resolveRound","forecast","newState","rollOp","rollOffer","pickTalent","merge","buy","reroll","place","opCalc","gridFromLayout"]){const f=AM[n];if(typeof f==="function")CODE["AM."+n]=f.toString();else WARN.push("AM fn not reachable: "+n)}
 }
@@ -260,18 +379,38 @@ function exportRng(){
     {name:"raid source",used_for:"maybeRaid / routeFor: which frontier site the raid starts at (one draw, floor(rnd*cands.length)); thr = the Heat threshold index, C.raids.length = raids so far",seed_expr:"(imul(C.seed,0x9E3779B1)^imul(thr+1,0x85EBCA6B)^(C.raids.length*0x27D4EB2F))|0",init:(imul(seed,0x9E3779B1)^imul(0+1,0x85EBCA6B)^(0*0x27D4EB2F))|0,example:"seed 1, thr 0, no raid yet"},
     {name:"raid round state",used_for:"AM.newState: raid shop rolls (weapons, devices, mods), rarity picks, operative trait / talent rolls inside the raid, wave composition (doctrineWave); seed = raidSeed(C) = (imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0",seed_expr:"(imul(raidSeed,0x9E3779B1)^0x2C1B3A)|0",init:(imul(imul(seed,92821)+1*68917+1*31|0,0x9E3779B1)^0x2C1B3A)|0,example:"campaign seed 1, rctx.seed 1, st 1"},
     {name:"raid layout",used_for:"genLayout attempt loop: stream per attempt att (0..399)",seed_expr:"(imul((spec.seed|0)||1,0x9E3779B1)^imul(att+1,0x85EBCA6B))|0",init:(imul(1,0x9E3779B1)^imul(0+1,0x85EBCA6B))|0,example:"spec.seed 1, att 0"}
+  ,{name:"raid doctrine pick",used_for:"doctrineOf(C,tier): found by the S0b2 RNG audit (not in the first ten). Own stream r={rng:raidSeed(C)^0x3C6EF372} (the state is the XOR itself, NOT multiplied); two draws: u=rnd (compared with raidCounterPct once the raid number reaches raidCounterFrom) then floor(rnd*pool.length) picks the doctrine from ARMORED / SWARM / BLITZ (+ the four counter doctrines from raidCounterFrom); skipped (STANDARD) below the doctrineFrom tier or when a scenario forces the doctrine. raidSeed(C) = (imul(C.seed,92821)+C.rctx.seed*68917+C.rctx.st*31)|0",seed_expr:"(raidSeed(C)^0x3C6EF372)|0",init:((imul(imul(seed,92821)+1*68917+1*31|0,1))^0x3C6EF372)|0,example:"campaign seed 1, rctx.seed 1, st 1"}
   ].map(s=>({...s,samples_seed_1:samples(s.init,20)}));
+  const AUD=rngAudit();
   write("rng.json",{note:"Algorithm 'mulberry32 variant' (the same in TK.rnd and AM.rnd). state is an int32; next(): t=(state=(state+0x6D2B79F5)|0); t=imul(t^(t>>>15),t|1); t^=t+imul(t^(t>>>7),t|61); value=((t^(t>>>14))>>>0)/4294967296. shuffle (Fisher-Yates from the end): for i=len-1..1: j=floor(next()*(i+1)); swap(i,j). pick(a)=a[floor(next()*len)]. Streams are plain {rng:int32} objects; the port must keep each draw in the same ORDER for bit-identical results, or may use another PRNG as long as every system has its own stream (then golden digests that depend on a draw cannot be matched: use the move lists with the stated seeds only with this exact algorithm). 20 sample values per stream for seed 1 follow.",
-    algorithm:{name:"mulberry32 (variant, state advanced before mixing)",add_constant:"0x6D2B79F5",source:{"TK.rnd":ev("TK.rnd").toString(),"AM.rnd (module-internal, same text; checked)":(()=>{const m=code.match(/function rnd\(s\)\{[^\n]*/g);if(!m||m.length<2||m[0]!==m[1])WARN.push("TK.rnd and AM.rnd texts differ or are not both found");return m?m[m.length-1]:null})()},shuffle:ev("TK.shuffle").toString(),pick:ev("TK.pick").toString()},streams:S},S.length);
+    algorithm:{name:"mulberry32 (variant, state advanced before mixing)",add_constant:"0x6D2B79F5",source:{"TK.rnd":ev("TK.rnd").toString().replace("if(__XP.rng)__XP.rng(s);",""),"AM.rnd (module-internal, same text; checked)":(()=>{const m=code.match(/function rnd\(s\)\{[^\n]*/g);if(!m||m.length<2||m[0]!==m[1])WARN.push("TK.rnd and AM.rnd texts differ or are not both found");return m?m[m.length-1].replace("if(__XP.rng)__XP.rng(s);",""):null})()},shuffle:ev("TK.shuffle").toString(),pick:ev("TK.pick").toString()},streams:S,draw_order:AUD.draw_order,audit:AUD.verdict},S.length);
 }
 
+/* RNG audit (S0b item 5): replays the recorded bot campaigns with the export-only switch __XP.rng and logs stream + call site of every draw (rng_audit.js) */
+function rngAudit(){
+  const CS=JSON.parse(fs.readFileSync(path.join(HERE,"golden_sources","campaigns.json"),"utf8"));
+  const r=require("./rng_audit.js").audit(loadPage,CS.campaigns,(c,m)=>campMove(c,m),html.slice(0,html.indexOf("<script>")).split("\n").length-1);
+  const named=Object.keys(r.streams).filter(k=>k!=="UNRESOLVED"&&!/copy/.test(k)).sort();
+  const verdict={campaigns:CS.campaigns.map(x=>x.seed),total_draws:r.total,draws_per_stream:r.streams,unresolved:r.unknown,
+    streams_beyond_the_ten:Object.keys(r.unknown).length?Object.keys(r.unknown):["raid doctrine pick (doctrineOf): one stream, two draws; now listed in streams (11th)"],
+    note:"Site numbers are line numbers of campaign_auto.html (build in export_info.json). Every draw of TK.rnd / AM.rnd over the recorded campaigns was attributed to a stream by the state object it advanced or by the drawing function. 'campaign' and 'fight' / 'raid round state' are the state objects; draws on forecast copies are excluded from draw_order (the exact forecast and previews run the rules on a copy)."};
+  if(Object.keys(r.unknown).length)WARN.push("RNG audit: UNRESOLVED draws (possible eleventh stream): "+Object.keys(r.unknown).join(" | ").slice(0,300));
+  return{draw_order:r.draw_order,verdict}}
 /* ------------------------------------------------------------------ 6b. opening rule (v42) */
 /* v48: the escalation turn by turn past the caps: 6 plans of different rows, a player who plays nothing (the fight is kept alive: run health huge, the outcome cleared), the types the engine really armed on each END TURN */
 const ENR=ev("(function(){const keys=[\"bunker:1\",\"berserk:3\",\"berserk:e5\",\"breach:6\",\"defuse:2\",\"boss:boss\"];const TURNS=40;const out=[]; for(const key of keys){const [arch,row]=key.split(\":\");const node=arch===\"boss\"?{type:\"boss\",tier:6,f:6,arch,pv:\"\"}:row[0]===\"e\"?{type:\"elite\",tier:+row.slice(1),f:+row.slice(1),arch,pv:\"\"}:{type:\"fight\",tier:+row,f:+row,arch,pv:\"\"};  const C=newCampaign(1);doMove0(C,\"op:SAPPER\");doMove0(C,\"op:HACKER\");doMove0(C,\"start\");const op=C.crew[0];const cfg=streetCfg(C,node,op,runMaxHp(op),runMaxHp(op));cfg.rhp0=99999;cfg.rhpMax=99999;  const S=TK.newFight(cfg,5,op.deck.map(x=>({...x})));const turns=[];const e0=cfg.escFrom;  for(let t=0;t<TURNS+e0;t++){S.outcome=null;const turn=S.turn;const n=TK.escN(S);const dmg=TK.rampDmg(S,TK.rampN(S));const ev2=TK.endTurn(S);if(n>0&&n<=TURNS)turns.push({enrage_turn:n,fight_turn:turn,armed_types:(ev2.arm||[]).filter(a=>a.esc).map(a=>a.type),integrity_added_to_every_corp_segment_so_far:(S.escSteps||0)*cfg.escHp,damage_ramp_added_to_corp_hits:dmg})}  out.push({plan:key,enrage_turn:e0,escalation_order:S.escOrder.slice(),turns})}return out})()");
 {const oc=ev("openingCheck()"),START=ev("TK.OPEN_START"),PR=ev("TK.LV.planRule");
-  write("sequence_check.json",{note:"v45 opening rule check over the authored fight plans (designer 2026-11-16). DETERMINISTIC now: a fight plan has no seed, so there is one case per wheel x strength row x start state and no seeds column. The first END TURN with nothing played may cost at most max_loss run health and must not break the start segment, for every plan x 4 classes x 6 start implants x Heat 0 / 100. One row per plan (wheels x rows 1-6 and e1-e6 = an elite on that strength row; the boss wheel, boss variants off); cases = 4 x 6 x 2 = 48 per row. With planRule 0 (v44) the check is the v42 seeded one and start_bonus_v44 is the table it needed; with planRule 1 the table is not read (its bonuses are folded into each plan's setup.start).",
+  /* port export (SY4b, SY5): the check's own inputs, so the port's validator replays the same rows (openingRows' CLS / plan rows are local: read from its source, refused when they move); and the v44 seeded check (planRule 0) as rows_v44 / check_v44, run with planRule 0 for the call */
+  const orSrc=ev("openingRows.toString()"),clsM=orSrc.match(/CLS=(\[[^\]]*\])/);if(!clsM)throw new Error("sequence_check: openingRows has no CLS list");
+  const prM=orSrc.match(/PR\?(\[[^\]]*\]):OPEN_ROWS/);if(!prM)throw new Error("sequence_check: openingRows has no plan rows list");
+  const check_v44={classes:JSON.parse(clsM[1]),states:ev("OPEN_STATES").map(([nm,imps])=>({name:nm,imps:imps.slice()})),rows:ev("OPEN_ROWS").map(String),boss_variants:ev("OPEN_PV").slice(),heats:JSON.parse((orSrc.match(/heats=o.heats\|\|(\[[^\]]*\])/)||[0,"null"])[1]),seeds:10,seed0:1,campaign_seed:+((orSrc.match(/newCampaign\((\d+)\)/)||[0,"0"])[1])};
+  const check={...check_v44,rows:JSON.parse(prM[1]).map(String),boss_variants:[""],seeds:1};
+  if(!Array.isArray(check_v44.heats)||!check_v44.campaign_seed)throw new Error("sequence_check: openingRows heats / campaign seed moved");
+  const oc44=(()=>{const pr=ev("TK.LV.planRule");ev("TK.LV.planRule=0");try{return ev("openingCheck({seeds:10})")}finally{ev("TK.LV.planRule="+pr)}})();
+  write("sequence_check.json",{note:"v45 opening rule check over the authored fight plans (designer 2026-11-16). DETERMINISTIC now: a fight plan has no seed, so there is one case per wheel x strength row x start state and no seeds column. The first END TURN with nothing played may cost at most max_loss run health and must not break the start segment, for every plan x 4 classes x 6 start implants x Heat 0 / 100. One row per plan (wheels x rows 1-6 and e1-e6 = an elite on that strength row; the boss wheel, boss variants off); cases = 4 x 6 x 2 = 48 per row. With planRule 0 (v44) the check is the v42 seeded one and start_bonus_v44 is the table it needed (port export: rows_v44 / check_v44 = that seeded check over seeds 1..10, run with planRule 0; check = the inputs of the plan check above); with planRule 1 the table is not read (its bonuses are folded into each plan's setup.start).",
     levers:{planRule:PR,openMaxLoss:ev("CL.openMaxLoss"),openGuard:ev("CL.openGuard"),openTries:ev("CL.openTries"),openHpCap:ev("CL.openHpCap")},start_bonus_v44:ser(START,"sequence_check.start_bonus_v44"),
-    rows:oc.rows.map(r=>({plan:r.wheel+":"+r.row,wheel:r.wheel,row:r.row,cases:r.n,max_loss:r.maxLoss,mean_loss:r.meanLoss,start_segment_broke:r.broke,worst:r.worst})),violations:oc.violations.length,enrage_turn_by_turn:ENR},oc.rows.length)}
+    rows:oc.rows.map(r=>({plan:r.wheel+":"+r.row,wheel:r.wheel,row:r.row,cases:r.n,max_loss:r.maxLoss,mean_loss:r.meanLoss,start_segment_broke:r.broke,worst:r.worst})),violations:oc.violations.length,check,enrage_turn_by_turn:ENR,
+    rows_v44:oc44.rows.map(r=>({wheel:r.wheel,row:r.row,boss_variant:r.pv,cases:r.n,max_loss:r.maxLoss,mean_loss:r.meanLoss,start_segment_broke:r.broke,worst:r.worst})),violations_v44:oc44.violations.length,check_v44},oc.rows.length)}
 /* v45 fight plans: one record per wheel x strength row, named fields (the page stores arrays [spin, spin2, step, sig] per turn) */
 {const P=need("TK.PLANS");const turn=r=>({spin:r[0],spin2:r[1],step:r[2],signature:!!r[3]});const tl=t=>({opening:t.opening.map(turn),loop:t.loop.map(turn)});
   const plans=Object.keys(P).sort().map(k=>{const p=P[k];const [wheel,row]=k.split(":");const o={id:k,wheel,row:row==="boss"?"boss":row[0]==="e"?{elite_on_strength_row:+row.slice(1)}:+row,
@@ -290,46 +429,78 @@ const cardTag=c=>c.id+":"+c.k+(c.up===2?"++":c.up?"+":"");
 const stStr=o=>Object.keys(o||{}).sort().map(k=>k+"="+o[k]).join(",");
 function sortedObj(o){const r={};for(const k of Object.keys(o||{}).sort())r[k]=o[k];return r}
 function fightDigest(C,TKx){
-  const S=C.S;if(!S||C.screen!=="fight")return{screen:C.screen,last:C.last?C.last.outcome||null:null};
+  const S=C.S;if(!S)return null;
   let plan=null;try{const st=TKx.seqStepAt(S,S.turn);plan=st?st.nm:null}catch(e){}
   let ptr=null;try{ptr=TKx.ptrs(S)}catch(e){}
   return{screen:C.screen,turn:S.turn,rot:S.rot,energy:S.en,phase:S.ph,outcome:S.outcome,health:[S.rhp==null?null:S.rhp,S.rhpMax==null?null:S.rhpMax],
     segments:S.segs.map(g=>g.owner[0]+":"+g.type+":"+g.hp+":"+(g.virus||0)+":"+stStr(g.st)),
     pointers:ptr,intent:S.intent,intent2:S.intent2,hand:S.hand.map(cardTag),draw_pile:S.draw.map(c=>c.id),discard_pile:S.discard.map(c=>c.id),exhaust_pile:S.exh.map(c=>c.id),
-    runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
+    runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,player_walls:S.pw,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
     plan_step:plan,chain:S.chain,esc_steps:S.escSteps,powers:sortedObj(S.powers)}}
-function raidDigest(C){
+function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
+  let chainsReady=null;try{chainsReady=AMx.chainsReady(R).ready}catch(e){}
   const d={screen:C.screen,round:R.round,front:R.front,core:R.core,credits:R.credits,phase:R.phase,doctrine:R.doctrine,
-    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot]),weapons:R.wpns.map(w=>[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
-    slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
-  const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,
+    ops:R.ops.map(o=>[o.id,o.cls,o.lv,o.xp,o.spot,o.stn?(o.stn.kind==="site"?o.stn.site:o.stn.kind==="support"?"support:"+o.stn.from+":"+o.stn.side:"HQ"):null]),weapons:R.wpns.map(w=>AMx.dockOn(R)?[w.id,w.k,w.st,w.mod||"",w.hold||0,w.sock==null?null:w.sock]:[w.id,w.k,w.st,w.mod||"",w.hold||0]),devices:R.dev.map(x=>[x.id,x.k,x.cell,x.hp]),dev_inventory:R.dinv.map(x=>x.id),walls:R.walls,contested:sortedObj(R.contested),
+    chains_ready:chainsReady,slots:(R.slots||[]).map(x=>[x.id,x.cell,x.kind,!!x.match,x.units])};
+  const sr=C.rctx&&C.rctx.route&&C.rctx.route.sr;if(sr)d.site_raid={kind:sr.kind,target:sr.target,why:sr.why,n:sr.n,core:sr.core,lanes:sr.lanes.map(l=>[l.side,l.from,!!l.far]),rounds:R.lv.ROUNDS,core_max:R.lv.CORE,income:R.lv.INCOME,waves:R.waves.map(w=>w.length)};
+  const v=C.rev;if(v&&v.round===R.round-1||v&&R.phase==="result"||v&&v.round===R.round)d.last_round={round:v.round,from:v.from,to:v.to,core_from:v.coreFrom,core_to:v.coreTo,kills:v.kills,breaches:v.breaches,contested:v.contested,chains:sortedObj(v.chains),
     frames:v.frames.map(f=>({t:f.t,queued:f.queued,units:f.units.map(u=>[u.id,u.k,u.hp,u.pos,u.lane,u.cell,u.st]),walls:f.walls,pops:f.pops,fired:f.fired,calls:f.calls,kills:f.kills}))};
   return d}
-function digestOf(ctxx){const C=ctxx.CMA.C;if(!C)return null;const d=C.screen==="raid"?raidDigest(C):fightDigest(C,ctxx.TK);return JSON.parse(JSON.stringify(d))/* deep copy: the digest must not alias live state arrays */}
+const hashS=s=>{let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)};
+/* campaign-level state (every screen that is not a fight or a raid): enough to catch any drift in Heat, HQ, credits, crew, decks, sites */
+function campDigest(C){
+  const deck=op=>({n:op.deck.length,h:hashS(op.deck.map(cardTag).join(","))});
+  const o={screen:C.screen,heat:C.heat,hq:[C.hqHp,C.hqMax],credits:C.credits,step:C.step,result:C.result||null,end_kind:C.endKind||null,safety_net:C.safetyNet,imps:C.imps.slice().sort(),hacks:C.hacks.slice(),kit:sortedObj(C.kit),
+    ops_unlocked:C.ops.slice(),lost_ops:C.lostOps.map(x=>x.cs),
+    crew:C.crew.map(x=>({cs:x.cs,cls:x.cls,lv:x.lv,xp:x.xp,traits:(x.traits||[]).slice(),tal:(x.tal||[]).slice(),deck:x.deck?deck(x):null})),
+    sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves,
+    /* v37 stationed cells (SY1): where every operative stands, the pin, paid moves, launch counts, the pending advance */
+    stations:C.stn?{at:sortedObj(C.stn.at),last:C.stn.last,paid:C.stn.paid,launches:sortedObj(C.stn.launches),regroup:C.stn.regroup.slice().sort((x,y)=>x-y),adv:C.adv?{op:C.adv.op,site:C.adv.site}:null,n:sortedObj(C.stn.n)}:null};
+  return o}
+/* the raid aftermath (screen "after"): grade, Heat change, HQ damage, retake, take-back, credits, relic and recruit offer */
+function afterDigest(C){const a=C.after;if(!a)return{screen:C.screen};
+  return{screen:C.screen,aftermath:{grade:a.grade,tier:a.tier,doctrine:a.doctrine,rounds:a.rounds,reached:a.reached,killed:a.killed,leaked:a.leaked,front:a.front,core:a.core,core_max:a.coreMax,
+    heat_before:a.heat,heat_delta:a.dh,heat_after:a.heatAfter,hq_before:a.hq0,hq_damage:a.hqDmg,hq_raw:a.hqRaw,hq_capped:a.hqCapped,hq_after:a.hqAfter,
+    taken_back:a.taken&&!a.retaken?a.taken:null,retaken:a.retaken,retake_blocked_why:a.keptWhy,retake_heat:a.retakeHeat,contested:a.contested,route_sites:a.routeSites,route_fell:a.fell||[],route_stops:a.stops||null,
+    credits_clean:a.credClean,credits_kept:a.credKept,credits_now:a.credNow,recruit_offered:a.recruit,relics_offered:a.relics,relic_taken:a.relicTaken,crew:a.crew,crew_stats:a.crewStats,syn:a.syn,procs:sortedObj(a.procs)},
+    campaign:campDigest(C),recruit_pool:C.rcand?C.rcand.map(x=>x.cls||x.k||x):null}}
+/* every other screen: the last fight's full final state is kept (a lost or won fight is not collapsed to {screen,last}) */
+function otherDigest(C,ctxx){const o=campDigest(C);o.last=C.last?C.last.outcome||null:null;if(ctxx.__lf)o.last_fight=ctxx.__lf;return o}
+function digestOf(ctxx){const C=ctxx.CMA.C;if(!C)return null;let d;
+  if(C.screen==="raid")d=raidDigest(C,ctxx.AM);else if(C.screen==="fight"&&C.S){d=fightDigest(C,ctxx.TK);ctxx.__lf=JSON.parse(JSON.stringify(d))}
+  else if(C.screen==="after")d=afterDigest(C);else d=otherDigest(C,ctxx);
+  return JSON.parse(JSON.stringify(d))/* deep copy: the digest must not alias live state arrays */}
 function movesOf(st){return st.moves.filter(l=>/^[a-z]/.test(l)&&!/[<>]|:N\b/.test(l.split(" — ")[0])).map(l=>({id:l.split(" — ")[0].trim().split(/\s+/)[0],line:l}))}
 function lcg(seed){let x=(seed>>>0)||1;return()=>{x=(Math.imul(x,1103515245)+12345)&0x7fffffff;return x/0x80000000}}
 function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
-function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);return c}
+function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);c.__st=new Set();vm.runInContext("__XP",c).cov=(k,id)=>{if(k==="st")c.__st.add(id)};return c}
 /* ---- a recorded run: scenario (id or spec) + the ordered move ids; `driver` produces the moves, `replay` re-applies them */
 function startRun(c,scn,lv){c.CMA.dev.exact(true);if(lv&&Object.keys(lv).length)vm.runInContext("Object.assign(CL,"+JSON.stringify(lv)+")",c);/* v47: a golden may carry lever overrides (selection entry `levers`): they are applied after the page loads, before the scenario */const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed: "+JSON.stringify(scn).slice(0,80)+" "+(r.msg||""));}
 function applyMove(c,id){const r=c.CMA.move(id);return r}
+/* coverage of one fight run: everything a tag can name. Statuses count when applied (giveSt hook), not only when seen in a digest. */
+function newCov(){return{statuses:new Set(),plan:new Set(),cards:new Set(),ups:new Set(),segTypes:new Set(),arch:null,imps:new Set(),uniq:new Set(),outcome:null,bossvars:new Set(),junk:new Set()}}
+function noteFight(c,cov){const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);if(S.walls&&S.walls.length)cov.statuses.add("WALL");if(S.pw&&S.pw.length)cov.statuses.add("PWALL");for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
+  try{const st=c.TK.seqStepAt(S,S.turn);if(st){cov.plan.add(st.nm);if(S.cfg.sig&&S.turn%3===0)cov.plan.add("SIGNATURE: CRUSH")}}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome;
+  if(S.cfg.boss&&S.cfg.pv)for(const l of String(S.cfg.pv))cov.bossvars.add(l);
+  for(const pile of [S.hand,S.draw,S.discard,S.exh])for(const cd of pile)if(c.TK.CARDS[cd.k]&&c.TK.CARDS[cd.k].junk)cov.junk.add(cd.k)}
+function notePlay(c,cov,id){const C=c.CMA.C;const hc=C.S&&C.S.hand[+id.split(":")[1].split("@")[0]];if(!hc)return;cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}
+function finishCov(c,cov){for(const k of c.__st)cov.statuses.add(k)}
 function fightDriver(c,seedStr,cap){
   const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;
-  const cov={statuses:new Set(),plan:new Set(),cards:new Set(),ups:new Set(),segTypes:new Set(),arch:null,imps:new Set(),uniq:new Set(),outcome:null};
-  const note=()=>{const C=c.CMA.C;const S=C.S;if(!S)return;cov.arch=S.cfg.arch;for(const k of Object.keys(S.rs||{}))cov.statuses.add(k);for(const k of Object.keys(S.cs||{}))cov.statuses.add(k);for(const g of S.segs){cov.segTypes.add(g.type);for(const k of Object.keys(g.st||{}))cov.statuses.add(k)}
-    try{const st=c.TK.seqStepAt(S,S.turn);if(st)cov.plan.add(st.nm)}catch(e){}for(const k of Object.keys(S.cfg.imp||{}))if(S.cfg.imp[k])cov.imps.add(k);if(S.outcome)cov.outcome=S.outcome};
+  const cov=newCov();
+  const note=()=>noteFight(c,cov);
   note();
   while(n<cap){const C=c.CMA.C;const st=c.CMA.state();const mv=movesOf(st);let id=null,fc=null;
     if(C.screen==="fight"&&C.S&&!C.S.outcome){const plays=mv.filter(m=>/^play:/.test(m.id));const endM=mv.find(m=>m.id==="end");
-      if(plays.length&&rnd()<0.9){const wts=plays.map(m=>{const hc=C.S.hand[+m.id.split(":")[1].split("@")[0]];const d=hc?c.TK.CARDS[hc.k]:null;return d&&(d.uq||d.kd==="POWER")?4:1});let tot=0;for(const w of wts)tot+=w;let x=rnd()*tot,pi=0;for(;pi<plays.length-1;pi++){x-=wts[pi];if(x<0)break}const m=plays[pi];id=m.id;const hc=C.S.hand[+id.split(":")[1].split("@")[0]];if(hc){cov.cards.add(hc.k);cov.ups.add(hc.up===2?"++":hc.up?"+":"base");if(c.TK.CARDS[hc.k]&&c.TK.CARDS[hc.k].uq)cov.uniq.add(hc.k)}}
+      if(plays.length&&rnd()<0.9){const wts=plays.map(m=>{const hc=C.S.hand[+m.id.split(":")[1].split("@")[0]];const d=hc?c.TK.CARDS[hc.k]:null;return d&&(d.uq||d.kd==="POWER")?4:1});let tot=0;for(const w of wts)tot+=w;let x=rnd()*tot,pi=0;for(;pi<plays.length-1;pi++){x-=wts[pi];if(x<0)break}const m=plays[pi];id=m.id;notePlay(c,cov,id)}
       else{id="end";fc=endM?endM.line:null}}
     else{const cont=mv.find(m=>m.id==="continue");if(cont&&n>0){id="continue";steps.push(rec(c,id,null));n++}break}
     steps.push(rec(c,id,fc));n++;note();if(c.CMA.C.screen!=="fight"&&!c.CMA.C.S)break}
-  return{steps,cov}
+  finishCov(c,cov);return{steps,cov}
   function rec(c,id,fc){const r=applyMove(c,id);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;return{move:id,ok,forecast:fc,digest:digestOf(c)}}}
 function raidDriver(c,seedStr,cap){
-  const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;const cov={units:new Set(),devices:new Set(),doctrine:null,layout:null,weapons:new Set(),contested:0,retaken:0,rounds:0,chains:new Set()};
+  const rnd=lcg(hashStr(seedStr));const steps=[];let n=0;const cov={units:new Set(),devices:new Set(),doctrine:null,layout:null,weapons:new Set(),contested:0,retaken:0,rounds:0,chains:new Set(),aftermath:new Set()};
   const rec=(id,fc)=>{const r=applyMove(c,id);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;steps.push({move:id,ok,forecast:fc||null,digest:digestOf(c)});n++;return ok};
   const note=()=>{const C=c.CMA.C;const R=C.rs;if(!R)return;cov.doctrine=R.doctrine;if(R.gspec)cov.layout=R.gspec.layout||null;for(const w of R.wpns)cov.weapons.add(w.k);for(const d of R.dev)cov.devices.add(d.k);if(c.AM&&c.AM.dockOn(R)){cov.dock=1;if(R.lv.dockHq)cov.dockHq=1}const v=C.rev;if(v){for(const f of v.frames)for(const u of f.units)cov.units.add(u.k);if(v.contested&&Object.keys(v.contested).length)cov.contested++;if(v.chains)for(const k of Object.keys(v.chains))cov.chains.add(k)}};
   const shuf=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
@@ -344,22 +515,70 @@ function raidDriver(c,seedStr,cap){
   setupStop();
   while(n<cap){const C=c.CMA.C;if(C.screen!=="raid"){break}const st2=c.CMA.state();const mv=movesOf(st2);const rd=mv.find(m=>m.id==="round");const ct=mv.find(m=>m.id==="continue");
     if(rd&&!(C.rs&&C.rs.result)){rec("round",rd.line);cov.rounds++;note()}else if(ct){rec("continue");note();if(c.CMA.C.screen==="brief"){cov.stops=(cov.stops||0)+1;setupStop();if(c.CMA.C.screen!=="raid")break;continue}if(c.CMA.C.screen!=="raid")break}else break}
+  /* aftermath (v36-2): the raid's own continue runs aftermath(C) (screen "after"); take the first relic offered, continue, accept the first recruit offered else skip */
+  for(let g=0;g<4&&n<cap+8;g++){const C=c.CMA.C;if(C.screen==="after"&&C.after){const a=C.after;cov.aftermath.add("grade:"+a.grade);if(a.retaken)cov.aftermath.add("retaken");if(a.taken&&!a.retaken)cov.aftermath.add("takeback");if(a.reached)cov.aftermath.add("hq_reached");if(a.hqDmg>0)cov.aftermath.add("hq_damage");if(a.recruit)cov.aftermath.add("recruit_offer");
+      if(a.relics.length&&!a.relicTaken){cov.aftermath.add("relic_offer");rec("relic:"+a.relics[0])}rec("continue")}
+    else if(C.screen==="recruit"){const mv=movesOf(c.CMA.state()).filter(m=>/^recruit:/.test(m.id)&&m.id!=="recruit:skip");rec(mv.length?mv[0].id:"recruit:skip")}else break}
   return{steps,cov}}
-function runCandidate(kind,scn,tag,cap,lv){const c=loadPage();startRun(c,scn,lv);const out=kind==="fight"?fightDriver(c,tag,cap):raidDriver(c,tag,cap);return{c,...out}}
+function raidSeeds(c,spec){const C=c.CMA.C;let rs=null;try{rs=c.vm_raidSeed?c.vm_raidSeed():vm.runInContext("raidSeed(CMA.C)",c)}catch(e){}return{scenario_seed:spec&&spec.seed!=null?spec.seed:null,campaign_seed:C.seed,raid_context_seed:C.rctx?C.rctx.seed:null,raid_state_seed:rs}}
+function runCandidate(kind,scn,tag,cap,lv){const c=loadPage();startRun(c,scn,lv);const seeds=kind==="fight"?fightSeeds(c):raidSeeds(c,typeof scn==="object"?scn:null);const out=kind==="fight"?fightDriver(c,tag,cap):raidDriver(c,tag,cap);return{c,seeds,...out}}
 function replaySteps(c,scn,moves){startRun(c,scn);const dg=[];for(const m of moves){const r=applyMove(c,m);dg.push({ok:(r&&typeof r==="object")?r.ok!==false:!!r,digest:digestOf(c)})}return dg}
 
 const GOLD=path.join(OUT,"golden");
 const SEL_FILE=path.join(GOLD,"selection.json");
 const DESIGNER_SRC=path.join(HERE,"golden_sources","designer_logs.json");
+/* PORT_SPEC 13.1 (known prototype defect, designer 2026-11-14): an END TURN whose forecast line promises a health that the real turn then undercuts (the thrown-out turn that the
+   forecast reads as 0). Such a step is flagged `known_defect` and listed in the header: it is a recorded page defect, NOT a target, so S4's forecast test must not compare the
+   page's forecast there (the digests still compare: they are the page's real result). Detected from the data, not typed. */
+function markDefects(o){if(o.kind!=="fight")return;const out=[];
+  o.steps.forEach((st,i)=>{if(st.move!=="end"||typeof st.forecast!=="string")return;const m=/health (\d+)→(\d+)/.exec(st.forecast);if(!m)return;
+    const d=st.digest||{};const h=d.health||(d.last_fight&&d.last_fight.health);if(!h||h[0]==null)return;
+    if(h[0]<+m[2]){st.known_defect="forecast_vs_result";out.push({step:i,kind:"forecast_vs_result",forecast_health_after:+m[2],real_health_after:h[0],spec:"PORT_SPEC 13.1"})}});
+  o.known_defects=out}
 function fmtGolden(o){/* pretty header, one line per step */
-  const {steps,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+",\n \"steps\": [\n"+steps.map(x=>"  "+JSON.stringify(x)).join(",\n")+"\n ]\n}\n";return s}
-function tagsOfFight(cov){const t=[];for(const k of cov.statuses)t.push("st:"+k);for(const k of cov.plan)t.push("plan:"+k);for(const k of cov.cards)t.push("card:"+k);for(const k of cov.ups)t.push("up:"+k);for(const k of cov.segTypes)t.push("seg:"+k);for(const k of cov.imps)t.push("imp:"+k);for(const k of cov.uniq)t.push("uq:"+k);if(cov.arch)t.push("arch:"+cov.arch);if(cov.outcome)t.push("out:"+cov.outcome);return t}
-function tagsOfRaid(cov,c){const t=[];for(const k of cov.units)t.push("unit:"+k);for(const k of cov.devices)t.push("dev:"+k);for(const k of cov.weapons)t.push("wpn:"+k);if(cov.doctrine)t.push("doc:"+cov.doctrine);if(cov.layout)t.push("lay:"+cov.layout);if(cov.contested)t.push("contested");if(cov.dock)t.push("dock");if(cov.dockHq)t.push("dock:purge");if(cov.dock&&!cov.dockHq)t.push("dock:site");for(const k of (cov.chains||[]))t.push("chain:"+k);if(cov.retaken)t.push("retaken");return t}
-function greedy(cands,min,max){const have=new Set(),pick=[];const left=cands.slice();
+  markDefects(o);const {steps,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+",\n \"steps\": [\n"+steps.map(x=>"  "+JSON.stringify(x)).join(",\n")+"\n ]\n}\n";return s}
+const NL=String.fromCharCode(10);
+function fmtCamp(o){const {moves,checkpoints,...head}=o;let s=JSON.stringify(head,null,1);s=s.slice(0,s.length-2)+","+NL+' "moves": ['+NL+moves.map((m,i)=>(i%12===0?"  ":"")+JSON.stringify(m)+(i<moves.length-1?(i%12===11?","+NL:","):"")).join("")+NL+" ],"+NL+' "checkpoints": ['+NL+checkpoints.map(x=>"  "+JSON.stringify(x)).join(","+NL)+NL+" ]"+NL+"}"+NL;return s}
+function tagsOfFight(cov){const t=[];for(const k of cov.statuses)t.push("st:"+k);for(const k of cov.plan)t.push("plan:"+k);for(const k of cov.cards)t.push("card:"+k);for(const k of cov.ups)t.push("up:"+k);for(const k of cov.segTypes)t.push("seg:"+k);for(const k of cov.imps)t.push("imp:"+k);for(const k of cov.uniq)t.push("uq:"+k);if(cov.arch)t.push("arch:"+cov.arch);if(cov.outcome)t.push("out:"+cov.outcome);for(const k of cov.bossvars)t.push("bossvar:"+k);for(const k of cov.junk)t.push("junk:"+k);return t}
+function tagsOfRaid(cov,c){const t=[];for(const k of cov.units)t.push("unit:"+k);for(const k of cov.devices)t.push("dev:"+k);for(const k of cov.weapons)t.push("wpn:"+k);if(cov.doctrine)t.push("doc:"+cov.doctrine);if(cov.layout)t.push("lay:"+cov.layout);if(cov.contested)t.push("contested");if(cov.dock)t.push("dock");if(cov.dockHq)t.push("dock:purge");if(cov.dock&&!cov.dockHq)t.push("dock:site");for(const k of (cov.chains||[]))t.push("chain:"+k);if(cov.retaken)t.push("retaken");for(const k of (cov.aftermath||[]))t.push("after:"+k);return t}
+function greedy(cands,min,max,have0){const have=new Set(have0||[]),pick=[];const left=cands.slice();
   while(pick.length<max&&left.length){let bi=-1,bg=0;left.forEach((c,i)=>{let g=0;for(const t of c.tags)if(!have.has(t))g++;if(g>bg){bg=g;bi=i}});
     if(bi<0){if(pick.length>=min)break;bi=0}
     const c=left.splice(bi,1)[0];pick.push(c);for(const t of c.tags)have.add(t)}
   return{pick,have}}
+/* ---- hand-scripted fights (golden_sources/scripted_fights.json): fixed seeds + scripted moves, not the random policy.
+   script steps: "end" | "p:CARD" (first legal play of that card id) | "p:CARD#n" (the n-th legal target, 0-based) | "turn" (play every card first-legal in hand order, then end) | "turns:N" */
+const SCRIPT_SRC=path.join(HERE,"golden_sources","scripted_fights.json");
+function loadScripted(){return fs.existsSync(SCRIPT_SRC)?JSON.parse(fs.readFileSync(SCRIPT_SRC,"utf8")):{fights:[],unreachable:{}}}
+function fightSeeds(c){const S=c.CMA.C.S;return S?{fight_seed:S.iseed,fight_state_at_start:S.rng}:null}
+function scriptedFight(c,script,id){const steps=[];const cov=newCov();let n=0;
+  const rec=(mv,fc)=>{const r=applyMove(c,mv);const ok=(r&&typeof r==="object")?r.ok!==false:!!r;if(!ok)throw new Error("scripted fight "+id+": move refused: "+mv+" ("+(r&&r.msg)+")");steps.push({move:mv,forecast:fc||null,digest:digestOf(c)});n++;noteFight(c,cov)};
+  const plays=()=>movesOf(c.CMA.state()).filter(m=>/^play:/.test(m.id));
+  const cardOf=m=>{const hc=c.CMA.C.S.hand[+m.id.split(":")[1].split("@")[0]];return hc?hc.k:null};
+  const endLine=()=>{const m=movesOf(c.CMA.state()).find(x=>x.id==="end");return m?m.line:null};
+  noteFight(c,cov);
+  const live=()=>c.CMA.C.screen==="fight"&&c.CMA.C.S&&!c.CMA.C.S.outcome;
+  const playMove=(mv)=>{notePlay(c,cov,mv.id);rec(mv.id)};
+  const doStep=st=>{if(!live())return;
+    if(st==="end"){rec("end",endLine());return}
+    if(st==="turn"){for(let g=0;g<14&&live();g++){const pl=plays();if(!pl.length)break;playMove(pl[0])}if(live())rec("end",endLine());return}
+    let m=/^turns:([0-9]+)$/.exec(st);if(m){for(let i=0;i<+m[1];i++)doStep("turn");return}
+    m=/^p:([A-Z0-9_]+)(?:#([0-9]+))?$/.exec(st);if(!m)throw new Error("scripted fight "+id+": bad step "+st);
+    const cand=plays().filter(x=>cardOf(x)===m[1]);const k=m[2]?+m[2]:0;if(!cand[k])throw new Error("scripted fight "+id+": no legal play for "+st+" (hand "+c.CMA.C.S.hand.map(h=>h.k).join(",")+")");playMove(cand[k])};
+  for(const st of script){doStep(st)}
+  /* a fight not over is played out with END TURN so the file ends at an outcome; then one continue */
+  for(let g=0;g<400&&live();g++)rec("end",endLine());
+  if(c.CMA.C.screen==="fight"&&c.CMA.C.S&&c.CMA.C.S.outcome)rec("continue");
+  finishCov(c,cov);return{steps,cov}}
+/* --probe-scripted [id-substring]: runs the scripted fights only and prints, per fight, the tags it covers that the seeded policy never reached (node export_proto.js --probe-scripted) */
+function probeScripted(){const SCR=loadScripted();const filt=process.argv[process.argv.indexOf("--probe-scripted")+1];const want=new Set((process.env.WANT||"").split(",").filter(Boolean));
+  for(const f of SCR.fights){if(filt&&!filt.startsWith("--")&&!f.id.includes(filt))continue;try{const c=loadPage();startRun(c,f.spec);const r=scriptedFight(c,f.script,f.id);const t=tagsOfFight(r.cov).filter(x=>/^(card|plan|st|uq|bossvar|junk):/.test(x));const rare=t.filter(x=>!want.size||want.has(x));console.log(f.id,"steps",r.steps.length,"out",(r.cov.outcome||"-"),rare.join(" "))}catch(e){console.log(f.id,"ERROR",String(e.message).slice(0,200))}}}
+/* the coverage universe of the game itself (not of the candidates): every id a tag can name */
+function fightUniverse(c){const TK=c.TK,u=new Set();
+  for(const k of Object.keys(TK.CARDS)){const d=TK.CARDS[k];if(d.junk){u.add("junk:"+k);if(d.pl)u.add("card:"+k)}else u.add("card:"+k)}
+  for(const k of TK.UNIQS)u.add("uq:"+k);for(const k of Object.keys(TK.ST))u.add("st:"+k);for(const k of Object.values(TK.SQ))u.add("plan:"+k.nm);
+  for(const l of "abcdef")u.add("bossvar:"+l);for(const k of Object.keys(TK.IMPS))u.add("imp:"+k);for(const k of Object.keys(TK.TYPES))u.add("seg:"+k);for(const k of Object.keys(TK.ARCHS))u.add("arch:"+k);
+  for(const k of ["base","+","++"])u.add("up:"+k);u.add("out:won");u.add("out:lost");return u}
 function selectGolden(){
   ev("CMP.scenarios()");const L=ev("DEV.SCENARIOS"),meta={};for(const m of ev("CMP.scenarios()"))meta[m.id]=m;
   const fightIds=L.filter(x=>["fight","boss"].includes((meta[x.id]||{}).kind)).map(x=>x.id);
@@ -367,15 +586,16 @@ function selectGolden(){
   const fc=[];const items=[...nonRef,...ref].map(id=>({id}));{const archs=Object.keys(ev("TK.ARCHS")).filter(a=>a!=="boss").sort(),bl=ev("TK.BUILDS").map(b=>b.id);let k=0;for(const a of archs)for(const t of [3,5,6]){items.push({id:"syn:"+a+":"+t,scn:{kind:"fight",arch:a,build:bl[(k++)%bl.length],seed:700+k,tier:t}})}
     for(const u of ev("TK.UNIQS")){const b=ev("TK.CARDS")[u].ub;items.push({id:"syn:"+u,scn:{kind:"fight",arch:"firewall",build:b,seed:900+items.length,tier:5,unique:u}})}}
   for(const it of items){const id=it.id;try{const r=runCandidate("fight",it.scn||id,"g:"+id,70);fc.push({id,scn:it.scn,tags:tagsOfFight(r.cov),steps:r.steps.length})}catch(e){WARN.push("candidate fight "+id+": "+e.message.slice(0,60))}}
-  const fg=greedy(fc.filter(c=>c.steps>=3),44,90);
+  const SCR=loadScripted();const scrTags=new Set();for(const f of SCR.fights){const c=loadPage();startRun(c,f.spec);const r=scriptedFight(c,f.script,f.id);for(const t of tagsOfFight(r.cov))scrTags.add(t)}
+  const fg=greedy(fc.filter(c=>c.steps>=3),44,90,scrTags);const FU=fightUniverse(loadPage());for(const t of scrTags)fg.have.add(t);
   const prevSel=fs.existsSync(SEL_FILE)?JSON.parse(fs.readFileSync(SEL_FILE,"utf8")):null;const keepR=!!(process.env.KEEP_RAIDS&&prevSel);const raidIds=keepR?[]:L.filter(x=>(meta[x.id]||{}).kind==="raid").map(x=>x.id);const rc=[];
   for(const id of raidIds){try{const r=runCandidate("raid",id,"g:"+id,60);const cov=r.cov;rc.push({id,tags:tagsOfRaid(cov),steps:r.steps.length,rounds:cov.rounds})}catch(e){WARN.push("candidate raid "+id+": "+e.message.slice(0,60))}}
   const rg=greedy(rc.filter(c=>c.rounds>=1),32,45);
   const univ=(arr)=>[...new Set(arr.flatMap(c=>c.tags))].sort();
   const sel={note:"Chosen by 'node export_proto.js --select' (greedy coverage over the candidate scenarios). The export then only runs these. Re-run --select after a rules change.",
     fights:fg.pick.map(c=>({id:c.id,...(c.scn?{scn:c.scn}:{}),tag:"g:"+c.id,cap:70})),raids:keepR?prevSel.raids:rg.pick.map(c=>({id:c.id,tag:"g:"+c.id,cap:60})),
-    coverage:{fights_candidates:fc.length,fights_universe_tags:univ(fc).length,fights_covered_tags:fg.have.size,raids_candidates:keepR?prevSel.coverage.raids_candidates:rc.length,raids_universe_tags:keepR?prevSel.coverage.raids_universe_tags:univ(rc).length,raids_covered_tags:keepR?prevSel.coverage.raids_covered_tags:rg.have.size,
-      fights_uncovered:univ(fc).filter(t=>!fg.have.has(t)),raids_uncovered:keepR?prevSel.coverage.raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
+    coverage:{fights_candidates:fc.length,scripted_fights:SCR.fights.length,fights_universe_tags:FU.size,fights_covered_tags:[...FU].filter(t=>fg.have.has(t)).length,raids_candidates:keepR?prevSel.coverage.raids_candidates:rc.length,raids_universe_tags:keepR?prevSel.coverage.raids_universe_tags:univ(rc).length,raids_covered_tags:keepR?prevSel.coverage.raids_covered_tags:rg.have.size,
+      fights_uncovered:[...FU].filter(t=>!fg.have.has(t)).sort(),fights_uncovered_reasons:SCR.unreachable||{},raids_uncovered:keepR?prevSel.coverage.raids_uncovered:univ(rc).filter(t=>!rg.have.has(t))}};
   fs.mkdirSync(GOLD,{recursive:true});fs.writeFileSync(SEL_FILE,JSON.stringify(sel,null,1)+"\n");console.log("selection written:",sel.fights.length,"fights,",sel.raids.length,"raids");console.log(JSON.stringify(sel.coverage).slice(0,1500))}
 function exportGolden(){
   if(NO_GOLDEN)return;if(!fs.existsSync(SEL_FILE))throw new Error("EXPORT FAILED: golden/selection.json missing: run with --select first");
@@ -384,23 +604,66 @@ function exportGolden(){
   const index=[];const pad=(n,w)=>String(n).padStart(w,"0");let nf=0,nr=0;
   for(const s of sel.fights){const r=runCandidate("fight",s.scn||s.id,s.tag,s.cap);
     const o={kind:"fight",id:s.id,scenario:s.scn?null:s.id,name:s.id,spec:s.scn?ser(s.scn,"scn."+s.id):ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); each step: 90% a random legal play move (unique and POWER cards weighted x4), else END TURN; stop at the outcome; one continue after it"},
-      rng:{note:"fight stream seed iseed and initial state are in the first digest source: see rng.json (fight)",},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
-    const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length});}
+      rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:r.seeds,note:"fight_seed = S.iseed (spin and escalation streams derive from it), fight_state_at_start = S.rng; see rng.json"},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
+    const f="fights/"+pad(++nf,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:s.id,moves:o.moves.length,tags:o.coverage_tags.length,...(o.known_defects&&o.known_defects.length?{known_defects:o.known_defects.length}:{})});}
   /* the designer's two logged fights (recorded move lists, undo included) */
   if(fs.existsSync(DESIGNER_SRC)){const D=JSON.parse(fs.readFileSync(DESIGNER_SRC,"utf8"));
-    for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
-      const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},moves:g.moves,logged_end:g.logged_end,steps};
-      const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true})}}
+    for(const g of D.fights){const c=loadPage();startRun(c,g.spec);const dseeds=fightSeeds(c);const steps=[];for(const m of g.moves){const fc=(()=>{if(m!=="end")return null;const mv=movesOf(c.CMA.state()).find(x=>x.id==="end");return mv?mv.line:null})();const r=applyMove(c,m);steps.push({move:m,forecast:fc,digest:digestOf(c)})}
+      const o={kind:"fight",id:g.id,scenario:null,name:g.spec.name||g.id,spec:g.spec,driver:{recorded:true,source:g.source},rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:dseeds},moves:g.moves,logged_end:g.logged_end,steps};
+      const f="fights/"+pad(++nf,2)+"_"+g.id+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:g.moves.length,designer_log:true,...(o.known_defects&&o.known_defects.length?{known_defects:o.known_defects.length}:{})})}}
   else WARN.push("designer logs missing: "+DESIGNER_SRC);
+  const SCR=loadScripted();
+  for(const g of SCR.fights){const c=loadPage();startRun(c,g.spec);const sd=fightSeeds(c);let r;try{r=scriptedFight(c,g.script,g.id)}catch(e){/* ours (VS1 V52): a script recorded on the port page that no longer plays under this page's rules is dropped with a warning, never fatal */WARN.push("scripted fight "+g.id+" dropped (script does not play under this page): "+String(e.message).slice(0,100));continue}
+    const o={kind:"fight",id:g.id,scenario:null,name:g.name||g.id,spec:ser(g.spec,"scn."+g.id),driver:{scripted:true,script:g.script,purpose:g.purpose||null},rng:{streams:["fight","fight spin (per turn)","fight escalation order"],seeds:sd},moves:r.steps.map(x=>x.move),coverage_tags:tagsOfFight(r.cov).sort(),steps:r.steps};
+    const f="fights/"+pad(++nf,2)+"_scripted_"+g.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"fight",id:g.id,moves:o.moves.length,scripted:true,tags:o.coverage_tags.length})}
   for(const s of sel.raids){const r=runCandidate("raid",s.id,s.tag,s.cap,s.levers);
-    const o={kind:"raid",id:s.id,scenario:s.id,...(s.levers?{levers:s.levers}:{}),spec:ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); deploy, place each operative on the first accepted spot of a seeded permutation of 1..23, place each device on the first accepted node of a seeded permutation of 1..60, then round / continue"},
+    const o={kind:"raid",id:s.id,scenario:s.id,...(s.levers?{levers:s.levers}:{}),spec:ser(ev("DEV.SCENARIOS").find(x=>x.id===s.id).spec,"scn."+s.id),rng:{streams:["raid round state","raid layout (generated layouts only)","campaign (relic order)","operatives (orng)"],seeds:r.seeds,note:"raid_state_seed derives the raid round state stream (rng.json); aftermath draws the relic order from the campaign stream"},coverage_tags:tagsOfRaid(r.cov).sort(),driver:{seed_string:s.tag,cap:s.cap,policy:"lcg(fnv1a(seed_string)); deploy, place each operative on the first accepted spot of a seeded permutation of 1..23, place each device on the first accepted node of a seeded permutation of 1..60, then round / continue"},
       moves:r.steps.map(x=>x.move),steps:r.steps.map(x=>({move:x.move,forecast:x.forecast,digest:x.digest}))};
     const f="raids/"+pad(++nr,2)+"_"+s.id.replace(/[^a-z0-9]+/gi,"_")+".json";fs.writeFileSync(path.join(GOLD,f),fmtGolden(o));index.push({file:f,kind:"raid",id:s.id,moves:o.moves.length})}
-  write("golden/index.json",{fights:nf,raids:nr,coverage:sel.coverage,files:index});COUNTS["golden fights"]=nf;COUNTS["golden raids"]=nr}
+  /* full-campaign goldens: replay the recorded bot moves; a digest at every node end, raid end and the campaign end */
+  fs.mkdirSync(path.join(GOLD,"campaigns"),{recursive:true});for(const f of fs.readdirSync(path.join(GOLD,"campaigns")))if(f.endsWith(".json"))fs.unlinkSync(path.join(GOLD,"campaigns",f));
+  let nc=0,nck=0;if(fs.existsSync(CAMP_SRC)){const CS=JSON.parse(fs.readFileSync(CAMP_SRC,"utf8"));const want=sel.campaigns||CS.campaigns.map(x=>x.seed);
+    for(const e of CS.campaigns.filter(x=>want.includes(x.seed))){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(e.seed);const seeds={campaign_seed:e.seed,campaign_state:c.CMA.C.rng,operatives_state:c.CMA.C.orng};
+      const cks=[];const ARR=new Set(["netrun","map","after","recruit","end"]);let i=0;
+      for(const m of e.list){const pre=c.CMA.C.screen;if(!campMove(c,m))throw new Error("campaign "+e.seed+": move refused at "+i+": "+m);i++;const C=c.CMA.C;
+        const last=i===e.list.length;if(m==="bot:raid_setup")cks.push({at:i,move:m,kind:"raid_setup",screen:C.screen,digest:digestOf(c)});else if((C.screen!==pre&&ARR.has(C.screen))||last)cks.push({at:i,move:m,kind:C.screen==="after"?"raid_end":C.screen==="end"?"campaign_end":C.screen==="map"?"street_end":last?"campaign_end":"node_end",screen:C.screen,digest:digestOf(c)})}
+      const C=c.CMA.C;const o={kind:"campaign",id:"campaign_seed"+e.seed,seed:e.seed,ops:e.ops,won:C.result==="won",end_kind:C.endKind||"",final_screen:C.screen,driver:{bot:"CMA_BOT.runOne(seed,{C: page campaign}) after op: / start moves; the bot only makes moves, moves[] is authoritative",moves:e.list.length,checkpoints:cks.length},
+        rng:{streams:["campaign","operatives (orng)","street (per site visit)","fight","fight spin (per turn)","fight escalation order","unique roll","raid source","raid round state","raid layout (generated layouts only)","raid doctrine pick"],seeds,note:"all eleven streams derive from the campaign seed; see rng.json and draw_order"},
+        moves:e.list,checkpoints:cks};
+      const f="campaigns/"+pad(++nc,2)+"_seed"+e.seed+"_"+(o.won?"won":"lost")+".json";fs.writeFileSync(path.join(GOLD,f),fmtCamp(o));nck+=cks.length;index.push({file:f,kind:"campaign",id:o.id,moves:e.list.length,checkpoints:cks.length,won:o.won})}}
+  /* coverage recomputed from what the files actually hold */
+  const FU=fightUniverse(loadPage());const have=new Set();for(const x of index)if(x.kind==="fight"){const g=JSON.parse(fs.readFileSync(path.join(GOLD,x.file),"utf8"));for(const t of (g.coverage_tags||[]))have.add(t)}
+  const cov=Object.assign({},sel.coverage);cov.fights_universe_tags=FU.size;cov.fights_covered_tags=[...FU].filter(t=>have.has(t)).length;cov.fights_uncovered=[...FU].filter(t=>!have.has(t)).sort();cov.fights_uncovered_reasons=loadScripted().unreachable||{};cov.scripted_fights=loadScripted().fights.length;
+  write("golden/index.json",{fights:nf,raids:nr,campaigns:nc,coverage:cov,files:index});COUNTS["golden fights"]=nf;COUNTS["golden raids"]=nr;COUNTS["golden campaigns"]=nc;COUNTS["golden campaign checkpoints"]=nck}
+
+/* ---- full-campaign recording: the bot (CMA_BOT.runOne on the page campaign) only MAKES moves; every move id is captured through the session-log hook DEV.LOG.post.
+   node export_proto.js --record-campaigns 1,2,3 [ops=GUNNER+SAPPER]   appends/replaces entries in golden_sources/campaigns.json (about 70 s per campaign). */
+const CAMP_SRC=path.join(HERE,"golden_sources","campaigns.json");
+/* apply one campaign move: a page move, or a pseudo-move that runs the bot's direct raid edits through the page's own functions (same code as CMP_BOT.raid / runOne0) */
+function campMove(c,m){
+  if(m==="bot:brief_slots"){vm.runInContext("botSlots(CMA.C)",c);return true}
+  if(m==="bot:raid_setup"){const B=c.AM.BOT,s=c.CMA.C.rs;B.talents(s);B.auction(s);B.draft(s);B.devDraft(s);B.talents(s);B.setup(s);if(B.late(s)){B.talents(s);B.setup(s)}return true}
+  const r=c.CMA.move(m);return !(r&&r.ok===false)}
+function recordCampaigns(seeds){
+  let all={note:"Bot-played full campaigns (CMA_BOT.runOne on the page campaign; the bot makes moves, it never steers design). moves = every accepted move id in order. Regenerate with --record-campaigns; the export only replays these.",campaigns:[]};
+  if(fs.existsSync(CAMP_SRC))all=JSON.parse(fs.readFileSync(CAMP_SRC,"utf8"));
+  for(const seed of seeds){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(seed);const moves=[];const old=c.DEV.LOG.post;
+    c.DEV.LOG.post=function(C,id,ok,pre){if(ok)moves.push(id);return old.apply(this,arguments)};
+    /* the bot also changes the raid directly (AMR_BOT placement, drafting, slot kinds); those changes are not moves. They are recorded as the pseudo-moves bot:brief_slots (before deploy) and bot:raid_setup (before every round); replay runs the same page functions (campMove) */
+    const oldPre=c.DEV.LOG.pre;c.DEV.LOG.pre=function(C,id){if(C&&C.screen==="brief"&&/^deploy:/.test(id))moves.push("bot:brief_slots");if(C&&C.screen==="raid"&&id==="round")moves.push("bot:raid_setup");return oldPre.apply(this,arguments)};
+    const pair=ev("CMP_BOT.PAIRS")[(seed-1)%6];for(const m of ["op:"+pair[0],"op:"+pair[1],"start"])c.CMA.move(m);
+    const t=Date.now();const r=vm.runInContext("CMA_BOT.runOne("+seed+",{C:CMA.C})",c);const C=c.CMA.C;
+    const e={seed,ops:pair.join("+"),won:C.result==="won",end_kind:C.endKind||"",screen_end:C.screen,moves:moves.length,conceded:C.conceded||0,ms:Date.now()-t,list:moves};
+    all.campaigns=all.campaigns.filter(x=>x.seed!==seed);all.campaigns.push(e);all.campaigns.sort((x,y)=>x.seed-y.seed);
+    fs.mkdirSync(path.dirname(CAMP_SRC),{recursive:true});fs.writeFileSync(CAMP_SRC,JSON.stringify(all)+String.fromCharCode(10));console.log("seed",seed,"won",e.won,e.end_kind,"screen",e.screen_end,"moves",e.moves,"conceded",e.conceded,e.ms+"ms")}}
 
 /* ------------------------------------------------------------------ main (grows below) */
-const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportRng,exportGolden];
-function main(){fs.mkdirSync(OUT,{recursive:true});if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
+/* S1b: merge ops/*.ops.json into the rows (field ops), validated against ops/vocabulary.json, text staleness checked */
+function exportOps(){const {mergeOps,FILES}=require("./ops_merge.js");const D={};for(const f of FILES){if(!OUTS[f])throw new Error("EXPORT FAILED: ops merge needs "+f);D[f]=OUTS[f]}
+  const r=mergeOps(D);for(const f of FILES)if(f!=="levers.json")write(f,D[f]);for(const s of r.stale_known)WARN.push("known stale text: "+s);
+  write("ops_vocabulary.json",r.vocabulary,Object.keys(r.vocabulary.ops).length)}
+const STEPS=[exportLevers,exportNetrun,exportCorp,exportCampaign,exportRaid,exportRefs,exportOps,exportRng,exportGolden];
+function main(){fs.mkdirSync(OUT,{recursive:true});{const i=process.argv.indexOf("--record-campaigns");if(i>=0){recordCampaigns(process.argv[i+1].split(",").map(Number));return}}if(process.argv.includes("--probe-scripted")){probeScripted();return}if(process.argv.includes("--select")){selectGolden();for(const w of WARN)console.log("WARN",w);return}for(const f of STEPS)f();
   write("code_only.json",{note:"Hand-written behavior: function source text keyed by '<table>.<id>.<field>'. The Godot port must hand-write these (or generate from the rules in ENGINE_ORDER.md). Source is the page's own minified-ish JS.",count:Object.keys(CODE).length,functions:Object.fromEntries(Object.keys(CODE).sort().map(k=>[k,CODE[k]]))},Object.keys(CODE).length);
   const build=(html.match(/const BUILD_ID="([^"]+)"/)||[])[1];
   write("export_info.json",{build_id:build,source:"tools/proto_web/campaign_auto.html",counts:COUNTS,warnings:WARN});

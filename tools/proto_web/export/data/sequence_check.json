@@ -1,5 +1,5 @@
 {
- "note": "v45 opening rule check over the authored fight plans (designer 2026-11-16). DETERMINISTIC now: a fight plan has no seed, so there is one case per wheel x strength row x start state and no seeds column. The first END TURN with nothing played may cost at most max_loss run health and must not break the start segment, for every plan x 4 classes x 6 start implants x Heat 0 / 100. One row per plan (wheels x rows 1-6 and e1-e6 = an elite on that strength row; the boss wheel, boss variants off); cases = 4 x 6 x 2 = 48 per row. With planRule 0 (v44) the check is the v42 seeded one and start_bonus_v44 is the table it needed; with planRule 1 the table is not read (its bonuses are folded into each plan's setup.start).",
+ "note": "v45 opening rule check over the authored fight plans (designer 2026-11-16). DETERMINISTIC now: a fight plan has no seed, so there is one case per wheel x strength row x start state and no seeds column. The first END TURN with nothing played may cost at most max_loss run health and must not break the start segment, for every plan x 4 classes x 6 start implants x Heat 0 / 100. One row per plan (wheels x rows 1-6 and e1-e6 = an elite on that strength row; the boss wheel, boss variants off); cases = 4 x 6 x 2 = 48 per row. With planRule 0 (v44) the check is the v42 seeded one and start_bonus_v44 is the table it needed (port export: rows_v44 / check_v44 = that seeded check over seeds 1..10, run with planRule 0; check = the inputs of the plan check above); with planRule 1 the table is not read (its bonuses are folded into each plan's setup.start).",
  "levers": {
   "planRule": 1,
   "openMaxLoss": 4,
@@ -5513,6 +5513,74 @@
   }
  ],
  "violations": 0,
+ "check": {
+  "classes": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "states": [
+   {
+    "name": "none",
+    "imps": []
+   },
+   {
+    "name": "SLEEPER",
+    "imps": [
+     "SLEEPER"
+    ]
+   },
+   {
+    "name": "PLATED",
+    "imps": [
+     "PLATED"
+    ]
+   },
+   {
+    "name": "EMITTER",
+    "imps": [
+     "EMITTER"
+    ]
+   },
+   {
+    "name": "THORNCOAT",
+    "imps": [
+     "THORNCOAT"
+    ]
+   },
+   {
+    "name": "CORTEX",
+    "imps": [
+     "CORTEX"
+    ]
+   }
+  ],
+  "rows": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "e1",
+   "e2",
+   "e3",
+   "e4",
+   "e5",
+   "e6"
+  ],
+  "boss_variants": [
+   ""
+  ],
+  "heats": [
+   0,
+   100
+  ],
+  "seeds": 1,
+  "seed0": 1,
+  "campaign_seed": 1
+ },
  "enrage_turn_by_turn": [
   {
    "plan": "bunker:1",
@@ -8409,5 +8477,3325 @@
     }
    ]
   }
- ]
+ ],
+ "rows_v44": [
+  {
+   "wheel": "firewall",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firewall",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "swarm",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyro",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "purge",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "firebreak",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "defuse",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "breach",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "quar",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "null",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.1,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 4,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "gyrolock",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "drain",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "failover",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mirror",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.1,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 4,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "throttle",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "bunker",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.08,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.08,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "berserk",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.11,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "mimic",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.11,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "immune",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.09,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 5,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "phoenix",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.14,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.11,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.14,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 2,
+   "mean_loss": 0.33,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 2,
+   "mean_loss": 0.33,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tracer",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.11,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.14,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "noise",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 3,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "landfill",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "shatter",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "warden",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "citadel",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.14,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.16,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "vault",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.15,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "piledriver",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 1,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.11,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 2,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.14,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 3,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.13,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 4,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 5,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": 6,
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "tsunami",
+   "row": "elite",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.12,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 2,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "a",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "b",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "c",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "d",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "e",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  },
+  {
+   "wheel": "boss",
+   "row": "boss",
+   "boss_variant": "f",
+   "cases": 480,
+   "max_loss": 1,
+   "mean_loss": 0.17,
+   "start_segment_broke": 0,
+   "worst": {
+    "cls": "SAPPER",
+    "imp": "SLEEPER",
+    "heat": 0,
+    "seed": 1,
+    "broke": false
+   }
+  }
+ ],
+ "violations_v44": 0,
+ "check_v44": {
+  "classes": [
+   "SAPPER",
+   "HACKER",
+   "GUNNER",
+   "FIXER"
+  ],
+  "states": [
+   {
+    "name": "none",
+    "imps": []
+   },
+   {
+    "name": "SLEEPER",
+    "imps": [
+     "SLEEPER"
+    ]
+   },
+   {
+    "name": "PLATED",
+    "imps": [
+     "PLATED"
+    ]
+   },
+   {
+    "name": "EMITTER",
+    "imps": [
+     "EMITTER"
+    ]
+   },
+   {
+    "name": "THORNCOAT",
+    "imps": [
+     "THORNCOAT"
+    ]
+   },
+   {
+    "name": "CORTEX",
+    "imps": [
+     "CORTEX"
+    ]
+   }
+  ],
+  "rows": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "elite"
+  ],
+  "boss_variants": [
+   "",
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f"
+  ],
+  "heats": [
+   0,
+   100
+  ],
+  "seeds": 10,
+  "seed0": 1,
+  "campaign_seed": 1
+ }
 }

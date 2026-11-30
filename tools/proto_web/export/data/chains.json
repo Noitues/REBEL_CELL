@@ -11,9 +11,20 @@
      "MEND"
     ]
    ],
-   "text": null,
+   "text": "A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor).",
    "fn": "$fn:AM.CHAINS.BLOCK + MEND.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_block_mend",
+      "n": {
+       "lv": "chCounter"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "ECON + COMBO",
@@ -31,9 +42,20 @@
      "MEND"
     ]
    ],
-   "text": null,
+   "text": "A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits.",
    "fn": "$fn:AM.CHAINS.ECON + COMBO.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_econ_combo",
+      "n": {
+       "lv": "chEconPay"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "HELD + BOMBARD",
@@ -47,9 +69,20 @@
      "BOMBARD"
     ]
    ],
-   "text": null,
+   "text": "A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3).",
    "fn": "$fn:AM.CHAINS.HELD + BOMBARD.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_held_bombard",
+      "n": {
+       "lv": "chHeldMul"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "PIN + SNIPE",
@@ -63,9 +96,20 @@
      "SNIPE"
     ]
    ],
-   "text": null,
+   "text": "A SNIPE hit on the HELD front unit of a path deals +6. A Heavy resists SNIPE (-1) until it is exposed or stripped.",
    "fn": "$fn:AM.CHAINS.PIN + SNIPE.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_pin_snipe",
+      "n": {
+       "lv": "chPin"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "REDIRECT + HELD",
@@ -79,9 +123,20 @@
      "BLOCK"
     ]
    ],
-   "text": null,
+   "text": "A unit sent onto another path by a Gate loses 1 move, so it is HELD on the longer way (the chains above then apply).",
    "fn": "$fn:AM.CHAINS.REDIRECT + HELD.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_redirect_held",
+      "n": {
+       "lv": "chRedirSlow"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SHRED + ANY",
@@ -97,9 +152,20 @@
      "DAMAGE"
     ]
    ],
-   "text": null,
+   "text": "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it.",
    "fn": "$fn:AM.CHAINS.SHRED + ANY.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_shred_any",
+      "n": {
+       "lv": "chExposePct"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "SUPPORT + REACH",
@@ -112,9 +178,20 @@
      "BOMBARD"
     ]
    ],
-   "text": null,
+   "text": "A SNIPE or BOMBARD weapon whose reach (from a Spotter, Uplink, Beacon or Relay Mast) covers 2 paths it could not cover without it deals +1 a hit.",
    "fn": "$fn:AM.CHAINS.SUPPORT + REACH.tx",
-   "extra": {}
+   "extra": {},
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_ch_support_reach",
+      "n": {
+       "lv": "chSupDmg"
+      }
+     }
+    ]
+   }
   }
  ]
 }

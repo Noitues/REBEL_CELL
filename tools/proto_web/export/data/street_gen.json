@@ -118,6 +118,21 @@
   "mirror",
   "throttle"
  ],
+ "asset_keys": [
+  "TURRET",
+  "RELAY",
+  "NODE",
+  "SPAWNER",
+  "CACHE",
+  "FIREWALL"
+ ],
+ "asset_cap": 3,
+ "implant_exclusive": [
+  [
+   "LONGNUDGE",
+   "SNAPNUDGE"
+  ]
+ ],
  "card_rarity_weights": {
   "rwC0": 62,
   "rwC1": 40,

@@ -35,18 +35,23 @@
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2459,
-  "rng.json": 10,
-  "golden fights": 51,
+  "ops_vocabulary.json": 65,
+  "rng.json": 11,
+  "golden fights": 62,
   "golden raids": 39,
-  "code_only.json": 680
+  "golden campaigns": 3,
+  "golden campaign checkpoints": 402,
+  "code_only.json": 702
  },
  "warnings": [
-  "levers without a description: raid.stepTicks,raid.mapMaxPx,raid.gridW,raid.gridH,raid.gridMinPath,raid.gridMinPath3,raid.gridMaxRun,raid.spotBeside,raid.noGoCells,raid.flankBack,raid.mineSplashR,raid.turretReach,raid.wallReach,campaign.purgeBossPct,campaign.blastBossPct",
-  "not reachable from outside the page closure: TURRET_SITES",
-  "not reachable from outside the page closure: SYS",
-  "not reachable from outside the page closure: DOCTRINE_PUN",
-  "not reachable from outside the page closure: DOCTRINE_SYN",
-  "not reachable from outside the page closure: RB19",
-  "srcOf(genLayout) did not compile: Single function literal required"
+  "known stale text: protocol NODE fire_text 1: page TYPES text says 1; your NODE fires for cfg.nodeDmg = 1 + gunNodeAdd = 2 (fightCfg0 L796). Q designer: page text stale",
+  "known stale text: protocol TURRET fire_text 2: page TYPES text says 2; your TURRET fires for cfg.turretDmg = 2 + gunTurretAdd = 3 (fightCfg0 L796). Q designer: page text stale",
+  "known stale text: talent SCOPE base 2: page TALENTS text says +2; lever longShotDmg = 3 (dmgOf L2492). Q designer: page text stale",
+  "known stale text: talent SCOPE base 4: page TALENTS text says 4 or more nodes; lever longShotMin = 3. Q designer: page text stale",
+  "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
+  "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
+  "known stale text: weapon COIL base 3: page WPN text says reach 3; the row reach is 2 (no reach offset: LANEG / PULSE / MORTAR / CROSS texts match their rows). Q designer: page text stale",
+  "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale",
+  "scripted fight sf-cordon dropped (script does not play under this page): scripted fight sf-cordon: no legal play for p:HIJACK (hand HIJACK,BULKHEAD,CORDON,CORDON)"
  ]
 }
