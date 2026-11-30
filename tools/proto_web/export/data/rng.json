@@ -492,12 +492,12 @@
    "draws": 772,
    "sites": [
     {
-     "site": "4619:rnd",
+     "site": "4622:rnd",
      "draws": 772
     }
    ],
    "first_sequence": [
-    "4619:rnd x772"
+    "4622:rnd x772"
    ]
   },
   "draw": {
@@ -567,71 +567,71 @@
    "draws": 384,
    "sites": [
     {
-     "site": "4985:rnd",
-     "draws": 96
-    },
-    {
-     "site": "4987:rnd",
-     "draws": 96
-    },
-    {
      "site": "4988:rnd",
      "draws": 96
     },
     {
-     "site": "4989:rnd",
+     "site": "4990:rnd",
+     "draws": 96
+    },
+    {
+     "site": "4991:rnd",
+     "draws": 96
+    },
+    {
+     "site": "4992:rnd",
      "draws": 96
     }
    ],
    "first_sequence": [
-    "4985:rnd",
-    "4987:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd",
-    "4985:rnd",
-    "4987:rnd",
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd",
     "4988:rnd",
-    "4989:rnd x85"
+    "4990:rnd",
+    "4991:rnd",
+    "4992:rnd x85"
    ]
   },
   "openAuction": {
@@ -713,12 +713,12 @@
    "draws": 384,
    "sites": [
     {
-     "site": "4991:rnd",
+     "site": "4994:rnd",
      "draws": 384
     }
    ],
    "first_sequence": [
-    "4991:rnd x384"
+    "4994:rnd x384"
    ]
   },
   "rollOffer": {
@@ -839,99 +839,99 @@
    "draws": 10066,
    "sites": [
     {
-     "site": "4322:rnd",
+     "site": "4325:rnd",
      "draws": 1320
     },
     {
-     "site": "4325:rnd",
+     "site": "4328:rnd",
      "draws": 569
     },
     {
-     "site": "4327:rnd",
+     "site": "4330:rnd",
      "draws": 2427
     },
     {
-     "site": "4336:rnd",
+     "site": "4339:rnd",
      "draws": 87
     },
     {
-     "site": "4337:rnd",
+     "site": "4340:rnd",
      "draws": 659
     },
     {
-     "site": "4338:rnd",
+     "site": "4341:rnd",
      "draws": 319
     },
     {
-     "site": "4340:rnd",
+     "site": "4343:rnd",
      "draws": 830
     },
     {
-     "site": "4341:rnd",
+     "site": "4344:rnd",
      "draws": 1113
     },
     {
-     "site": "4343:rnd",
+     "site": "4346:rnd",
      "draws": 1786
     },
     {
-     "site": "4348:rnd",
+     "site": "4351:rnd",
      "draws": 759
     },
     {
-     "site": "4349:rnd",
+     "site": "4352:rnd",
      "draws": 197
     }
    ],
    "first_sequence": [
-    "4322:rnd x11",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x6",
-    "4336:rnd",
-    "4337:rnd x8",
-    "4338:rnd x3",
-    "4340:rnd x11",
-    "4341:rnd x12",
-    "4343:rnd x19",
-    "4348:rnd x2",
-    "4349:rnd",
-    "4348:rnd x2",
-    "4349:rnd",
-    "4348:rnd x2",
-    "4349:rnd",
-    "4348:rnd",
-    "4322:rnd x11",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x3",
-    "4325:rnd",
-    "4327:rnd x6",
-    "4336:rnd",
-    "4337:rnd x8",
-    "4338:rnd x3",
-    "4340:rnd x6",
-    "4341:rnd x10",
-    "4343:rnd x18",
-    "4348:rnd x752"
+    "4325:rnd x11",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x6",
+    "4339:rnd",
+    "4340:rnd x8",
+    "4341:rnd x3",
+    "4343:rnd x11",
+    "4344:rnd x12",
+    "4346:rnd x19",
+    "4351:rnd x2",
+    "4352:rnd",
+    "4351:rnd x2",
+    "4352:rnd",
+    "4351:rnd x2",
+    "4352:rnd",
+    "4351:rnd",
+    "4325:rnd x11",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x3",
+    "4328:rnd",
+    "4330:rnd x6",
+    "4339:rnd",
+    "4340:rnd x8",
+    "4341:rnd x3",
+    "4343:rnd x6",
+    "4344:rnd x10",
+    "4346:rnd x18",
+    "4351:rnd x752"
    ]
   },
   "streetLinkBranching": {
@@ -941,12 +941,12 @@
    "draws": 2454,
    "sites": [
     {
-     "site": "4316:rnd",
+     "site": "4319:rnd",
      "draws": 2454
     }
    ],
    "first_sequence": [
-    "4316:rnd x2454"
+    "4319:rnd x2454"
    ]
   },
   "uniqueRoll": {
@@ -956,30 +956,30 @@
    "draws": 112,
    "sites": [
     {
-     "site": "4593:rnd",
+     "site": "4596:rnd",
      "draws": 21
     },
     {
-     "site": "4598:rnd",
+     "site": "4601:rnd",
      "draws": 91
     }
    ],
    "first_sequence": [
-    "4593:rnd x2",
-    "4598:rnd x13",
-    "4593:rnd x3",
-    "4598:rnd x13",
-    "4593:rnd x3",
-    "4598:rnd x13",
-    "4593:rnd x3",
-    "4598:rnd x13",
-    "4593:rnd x4",
-    "4598:rnd x13",
-    "4593:rnd x2",
-    "4598:rnd x13",
-    "4593:rnd x3",
-    "4598:rnd x13",
-    "4593:rnd"
+    "4596:rnd x2",
+    "4601:rnd x13",
+    "4596:rnd x3",
+    "4601:rnd x13",
+    "4596:rnd x3",
+    "4601:rnd x13",
+    "4596:rnd x3",
+    "4601:rnd x13",
+    "4596:rnd x4",
+    "4601:rnd x13",
+    "4596:rnd x2",
+    "4601:rnd x13",
+    "4596:rnd x3",
+    "4601:rnd x13",
+    "4596:rnd"
    ]
   },
   "wRoll": {

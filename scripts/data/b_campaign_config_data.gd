@@ -53,6 +53,7 @@ const PROTO_IDS: Dictionary = {
 	"run_hp_per_lv": "runHpPerLv",
 	"seg_per_asset": "segPerAsset",
 	"site_raid_hq_lanes": "siteRaidHqLanes",
+	"site_shield": "siteShield",
 	"slot_share": "slotShare",
 	"st_tier1a": "stTier1a",
 	"st_tier1b": "stTier1b",
@@ -400,6 +401,8 @@ const PROTO_IDS: Dictionary = {
 @export var seg_per_asset: int = 0
 ## v38 small fight at HQ (no claimed site at all): lanes in
 @export var site_raid_hq_lanes: int = 0
+## v58 sites are a shield (0/1; designer 2026-11-30, K1): 1 = when a site falls, EVERY corp unit that reached its core goes on to the next stop (routeLeakCarry is read as 100 percent), so what the sites do not block hits the HQ stop; 0 = v57 exactly (routeLeakCarry percent). Needs routeRule 1.
+@export var site_shield: int = 0
 ## v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)
 @export var slot_share: int = 0
 ## Fight strength tier (1,2,4,5,6) site 1, layers 1-3

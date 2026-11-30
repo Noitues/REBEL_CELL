@@ -130,6 +130,12 @@ static func route_banner(b: Dictionary) -> String:
 		var nxt: String = String(fl["next"])
 		var where: String = _t(TranslationServer.translate("our HQ")) if nxt == RaidRoute.HQ or nxt == "" else nxt
 		line += "\n" + _t(TranslationServer.translate("This round the site falls: the raid moves on to %s with about %d units and %d still to come.")) % [where, int(fl["units"]), int(fl["waves"])]
+	if b.has("shield"):
+		var sh: Dictionary = b["shield"]
+		var n: int = int(sh["units"])
+		var to: String = _t(TranslationServer.translate("our HQ")) if String(sh["next"]) == RaidRoute.HQ else String(sh["next"])
+		line += "
+" + (_t(TranslationServer.translate("If this site falls: up to %d unit goes on to %s.")) if n == 1 else _t(TranslationServer.translate("If this site falls: up to %d units go on to %s."))) % [n, to]
 	return line
 
 

@@ -132,6 +132,22 @@ static func next_index(stops: Array, idx: int, snap: Dictionary) -> int:
 	return ni if ni < stops.size() else -1
 
 
+## V58b siteShield: the percent of the breachers that walk on from a fallen site: all of them (100) under siteShield 1
+## (the sites are a shield: what they do not block goes on), else the routeLeakCarry share (v57).
+static func leak_pct(site_shield: int, route_leak_carry: int) -> int:
+	return 100 if site_shield != 0 else route_leak_carry
+
+
+## V58b banner / preview: how many units go on if the stop falls: the units alive that are not flankers plus every unit
+## of the waves not yet played (page `nU`). `waves_left` is `waves_left(s, round)`.
+static func shield_units(s: BRaidState, K: RaidContent) -> int:
+	var n: int = 0
+	for u in s.d["corp"]:
+		if not K.units[String(u["k"])].flank:
+			n += 1
+	return n + wave_units(waves_left(s, int(s.d["round"])))
+
+
 ## Page routeNext (a): the corp units that walk on from a fallen stop: every unit alive, then `leak_pct` percent of the
 ## units that breached the core in the falling round (lowest ids first; none after an evacuation). {k, hp, lane}.
 static func carried_units(s: BRaidState, rev: Variant, leak_pct: int, evacd: bool) -> Array:

@@ -18073,6 +18073,17 @@ Merged game-v2 6e624b57d, then fc33fb185 (the campaign goldens re-recorded at ga
 - **Q designer:** none.
 - 2026-11-30 SY12F: a saved legacy-golden campaign lost the v56 campaign levers on load (BCampaignSave builds a fresh session; only Golden.replay applied LEGACY_V56), so the first raid deploy had siteRaidHp25 170 not 140. `BCampaignSession.new_campaign` now applies LEGACY_V56 itself under `proto_replay` (tests only), so a loaded session equals the no-save run. No save format change.
 
+## 2026-11-30 SY13: port synced to prototype V58b (sites are a shield, lever siteShield)
+Merged game-v2 1c3ee0146 into port-b/sy13. No conflicts; game-v2 touched nothing under scripts/ or content/.
+- **Importer:** levers 903 (+1 `siteShield`, campaign, 1; `b_campaign_config.tres` site_shield 1, schema regenerated), the six corp-side numbers at their V58b values (siteRaidHp50 130, WavePct50 90, Hp75 200, WavePct75 100, Hp100 320, Rounds100 5). `import_b` / `check_import` PASS; `test_import_b` counts 613 / 903.
+- **Rule:** under siteShield 1 a falling site carries every unit that breached its core to the next stop / our HQ (`RaidRoute.leak_pct`: 100 under the shield, routeLeakCarry under 0; read from the session's campaign config so a golden header `siteShield: 0` reaches it). The HQ stop damage rule and cap are unchanged. The six numbers read their v57 value under siteShield 0 (`RaidSiteBuilder.site_num`, table `SHIELD_OFF` = the page's SHOLD, gap1129 0 keeps the v56 legacy table, as the page's GAPOLD wins); `TakeoverContent.LEGACY_V56` gains siteShield 0 and the three numbers the shield moved that gap1129 did not (WavePct50 74, Hp100 180, Rounds100 0), so the legacy campaign goldens replay at v56 exactly.
+- **Banner:** the planning banner (`route_banner().shield`, `BWords.route_banner`) gains "If this site falls: up to N units go on to X / our HQ." (one text line, only at a site stop under siteShield 1 with a next stop). N = the page's `nU`: units alive that are not flankers plus every unit of the waves not yet played. It is the most that can go on (breachers of the falling round are counted when it falls). Two strings added to strings.csv.
+- **Tests:** new `test_site_shield` (leak share both lever values, carried units on every fixture transition at shield 1 / 0, banner N == what the move on carries at planning, banner absent at 0, the six numbers both ways). Fixtures regenerated: `b_raid_v51/raids.json`, `routes.json` (campaign fixtures unchanged).
+- **Parity (`test_pv1_golden_parity`):** fights 62 / 62, raids 40 / 40 (34-39 at the new numbers), campaigns layout set 7 / 7 at siteShield 0 (997 checkpoints), city-grid set 0 / 7 class c as before. golden_port (`test_takeover_golden_fights`, `test_raid_golden`, `test_campaign_golden`) green with the README env `siteShield:0`.
+- **lever_fingerprint at siteShield 0:** not run by the port (the prototype did not verify it either); the layout set replaying 7 / 7 at siteShield 0 is the port-side check that the six numbers and the leak share equal v57. No mismatch found.
+- `content/config/b_port_levers.tres` untouched (SY14 removes it). No save format change.
+- **Q designer:** none.
+
 ## 2026-11-30 Designer playtest (HQ boss) + VS1 balance sheet answers
 Sheets: https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j. Letters: C = netrun fights, R = raids, K = campaign, T = talents. The designer's words are kept as written.
 
@@ -18133,6 +18144,7 @@ Prototype session:
 - The content pools (K2).
 
 C7: a vision questions sheet first, then 5 HQ boss pitches.
+Source: port-campaign-b 8dd32903a (relayed by the port session; the designer answered there). Prototype session lane: C1-C6, R1-R6, K1, K2, K3, K5, K6, K7, T1, T3-T5, C7 vision sheet + 5 pitches. Port lane: T2, K4, playtest view fixes; the prototype mirrors T2 and K4 after the port lands them.
 
 ## 2026-11-30 Designer answers: Solace HQ boss vision (C7 sheet B1-B7)
 Sheet: https://claude.ai/artifact/Fz51mZv1HdBBSNidhM28Sp. The option text is in brackets; the designer's words are in quotes.
@@ -18180,3 +18192,4 @@ PK1 on the bot's repair aim (lowest cracked wedge holding a sticker); the port f
 designer: PLAGUE HEART and KINETIC WALL uniques still add 1 GLITCH to the player's own deck. Port: SY14 after SY13
 (brief docs/handoff/playtest/briefs/SY14.md); content/config/b_port_levers.tres removed there. Art: art/ptt8 talent
 wheel look merged 33109ee84.
+Source: port-campaign-b 2bf2bf65c (the designer answered in the port session). Recorded in docs/design/campaign_b/PORT_SPEC.md section 18 and GAME_DESIGN_NARRATIVE.md.

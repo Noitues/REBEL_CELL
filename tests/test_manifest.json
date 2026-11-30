@@ -1288,6 +1288,10 @@
 		"res://tests/unit/test_pk1_fixed_stickers.gd": {
 			"seconds": 8.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_site_shield.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
 		}
 	}
 }
