@@ -1,3 +1,10 @@
+# MORNING REPORT 2026-11-30 (read first)
+Open: decision sheets https://claude.ai/artifact/Wj1WNYYS2CXe2hGMP9WE6j (4 sheets, 26 q, defaults = what the build does); game-v2 docs/design/v2/VS1_BALANCE.md, VS1_NEW_TONIGHT.md; art sheets D:/rc_tmp/critic/ptt3/ptt3_sheet.png, D:/rc_tmp/critic/ent1/ent1_sheet.png.
+Done: prototype V51-V57 mirrored into the port (SY7-SY11 merged); parity fights 62/62, raids 40/40, campaigns 7/7 (layout set), street 288/288; balance tables + 19-row gap inventory; gap content built (new_1129).
+Not done: SY12 (V57 rules into the port) still running; campaign goldens at gap1129 1 pending from the prototype; LEAVE sticker unchecked in a window; city-grid campaign set needs a city in the replay.
+New tonight: ENTRENCH doctrine (6th sticker) + pictogram; TILL / PATCH / RIG wheel minors; 11 talent tag pictograms; stash LEAVE sticker; raid bot level adds weapon stars; HQ sticker move tal:O@A@B (no on-screen control); aimed /root repair removed; HQ boss HP 3->10; tier-3 / fire / site raid numbers up.
+Open question (art): Solace district has only 1-5 site buildings since the Central Park ruling; intended?
+
 # OVERNIGHT 2026-11-29 -> AM 2026-11-30 (designer: "Run all night. Hope everything is done by morning")
 
 Goal: VS1 route B. The browser prototype runs Monte Carlo balance on the game's own rules and on shared data files (pillar 5).
