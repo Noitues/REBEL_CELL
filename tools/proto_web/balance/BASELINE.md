@@ -1,10 +1,204 @@
-# BASELINE (build v53-1, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`)
+# BASELINE (build v54-1, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
 
-v53 (2026-11-29): the cell layer (VS1 V53, port PCW1 / PHB2): /root wedges (HQ integrity cracks whole wedges, a repair can aim at one), the player's cell DOCTRINE (6 slots open from the start, a pick of 3 at each of 6 milestones: GHOST PROTOCOL, SCORCHED EARTH, CELL DISCIPLINE, OPEN SOURCE, HARDLINE, and the LEAK combo) and BENCH talents (BANKER, FAST LEARNER, MENDER). Master lever `cellRule` 1 (0 = v52): with `cellRule=0` the 5-seed campaign fingerprint (move list + result, sha1 934a3a19 at the default roster, f4075135 with `rosterRule=0`) equals v52-1, the 20-seed campaign below ("before") equals the v52-1 "after" table digit for digit, and the fight and raid goldens replay unchanged. Not tuned; the numbers below are the port's values, the bot's doctrine policy is a placeholder (first of OPEN SOURCE, GHOST PROTOCOL, HARDLINE, CELL DISCIPLINE, SCORCHED EARTH that is offered; lowest free wedge).
+v54 (2026-11-30): the talent sticker wheel (VS1 V54, port PTT2a) and one parity fix. Item 0: DEAD MAN'S SWITCH now spends its once on a fresh lost wedge (port `takeover_hooks.gd`); it changed no lever-old fingerprint (5-seed campaign move lists + result, `export/lever_fingerprint.js`: 934a3a19 at `cellRule 0`, f4075135 with `rosterRule 0` too, equal to v53-1 on the v53 page, the item-0 page and the final page with `wheelRule 0`). Master lever `wheelRule` 1 (0 = v53): level 2 picks 1 of 3 class SIGNATUREs for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on the 3x3 rings; a MINOR boosts the same-tag talents it touches (up to 2), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to 3). With `wheelRule=0` the role table below ("before") equals the v50-1 role table digit for digit. Not tuned. The bot places by raid power (an index of my own: static damage per round + reach + wall-hp auras; see ENGINE_ORDER section N item 8), so every wheel number below is as good as that index.
 
-HOW THIS FILE WAS MADE (2026-11-29): `campaign` (20 seeds) on build v53-1 with `--lever cellRule=0` ("before") and defaults ("after"); `site` (10 seeds x 5 role lines) with `--lever devBarHp=7` (HARDLINE on: +1 barricade hp) and without; `fights` (20 seeds per wheel x 3 builds, all five cells) with and without `CELLFX=ghost,scorched CELLSCORCH=2` (env, bench only: GHOST PROTOCOL and SCORCHED EARTH on /root for every fight, two sites lost); `campaign --seeds 10 --lever botCellFirst=<id>` once per doctrine. The raid bots tables and the other carried tables did not change inputs (their scenarios are built with cellRule 0) and are copied from the v52-1 / v51-1 / v50-1 runs.
+HOW THIS FILE WAS MADE (2026-11-30): `role`, `spread`, `site` (10 seeds x 5 lines per cell) and `campaign` (20 seeds) on build v54-1, each with `--lever wheelRule=0` ("before" = v53) and defaults ("after"); `wheel_power.js 20` (raid power per level). The reference crews of the raid tables carry a wheel at `wheelRule 1` (level 2 core only, level 3 core + ring 0, policy in ENGINE_ORDER N item 9), so the raid tables move because the crews do. `route`, `fights`, the raid bots and the doctrine tables did not run again: their inputs are carried from v53-1 / v52-1 / v51-1 / v50-1 (item 0 can move a fight that holds DEAD MAN'S SWITCH: the one golden that does, `02_ref_fire_strong_boss`, moved at move 42; the fights table was not run again).
 
-## campaign (build v53-1, 20 campaign seeds): before (cellRule 0 = v52) / after (defaults)
+## role (build v54-1, 10 seeds x 5 lines per cell): before (wheelRule 0 = v53) / after (defaults)
+
+Before:
+
+Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)
+
+| role | config | Heat 25 | Heat 50 | Heat 75 |
+|---|---|---|---|---|
+| BOMBARD | alone | 5/10 (50%) | 1/10 (10%) | 3/10 (30%) |
+| BOMBARD | +1 | 10/10 (100%) | 5/10 (50%) | 4/10 (40%) |
+| SNIPE | alone | 8/10 (80%) | 8/10 (80%) | 5/10 (50%) |
+| SNIPE | +1 | 10/10 (100%) | 9/10 (90%) | 5/10 (50%) |
+| SHRED | alone | 10/10 (100%) | 7/10 (70%) | 4/10 (40%) |
+| SHRED | +1 | 10/10 (100%) | 10/10 (100%) | 5/10 (50%) |
+| REDIRECT | alone | 9/10 (90%) | 2/10 (20%) | 5/10 (50%) |
+| REDIRECT | +1 | 10/10 (100%) | 10/10 (100%) | 4/10 (40%) |
+| SUPPORT | alone | 10/10 (100%) | 10/10 (100%) | 7/10 (70%) |
+| SUPPORT | +1 | 10/10 (100%) | 10/10 (100%) | 9/10 (90%) |
+
+After:
+
+Held per role line (the line's weapons and operative; the table target: no role below 2 of 10 alone at Heat 50)
+
+| role | config | Heat 25 | Heat 50 | Heat 75 |
+|---|---|---|---|---|
+| BOMBARD | alone | 3/10 (30%) | 1/10 (10%) | 3/10 (30%) |
+| BOMBARD | +1 | 9/10 (90%) | 4/10 (40%) | 6/10 (60%) |
+| SNIPE | alone | 7/10 (70%) | 1/10 (10%) | 6/10 (60%) |
+| SNIPE | +1 | 10/10 (100%) | 7/10 (70%) | 6/10 (60%) |
+| SHRED | alone | 10/10 (100%) | 7/10 (70%) | 4/10 (40%) |
+| SHRED | +1 | 10/10 (100%) | 9/10 (90%) | 5/10 (50%) |
+| REDIRECT | alone | 10/10 (100%) | 2/10 (20%) | 6/10 (60%) |
+| REDIRECT | +1 | 10/10 (100%) | 8/10 (80%) | 5/10 (50%) |
+| SUPPORT | alone | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+| SUPPORT | +1 | 10/10 (100%) | 10/10 (100%) | 10/10 (100%) |
+
+## spread (build v54-1, 10 seeds x 5 lines per cell): before (wheelRule 0) / after (defaults)
+
+Before:
+
+Held %, crew strength WEAK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 58% | 24% | 30% | 8% |
+| +1 | 100% | 52% | 44% | 12% |
+| +2 | 100% | 82% | 58% | 32% |
+| dormant | 0% | 0% | 0% | 0% |
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 84% | 56% | 48% | 64% |
+| +1 | 100% | 88% | 54% | 58% |
+| +2 | 100% | 98% | 76% | 54% |
+| dormant | 44% | 0% | 0% | 0% |
+
+Held %, crew strength STRONG
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 80% | 84% | 92% | 68% |
+| +1 | 98% | 100% | 96% | 86% |
+| +2 | 100% | 100% | 96% | 58% |
+| dormant | 58% | 20% | 0% | 0% |
+
+After:
+
+Held %, crew strength WEAK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 44% | 24% | 32% | 12% |
+| +1 | 88% | 50% | 36% | 22% |
+| +2 | 94% | 74% | 58% | 44% |
+| dormant | 0% | 0% | 0% | 0% |
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 80% | 42% | 58% | 68% |
+| +1 | 98% | 76% | 64% | 64% |
+| +2 | 100% | 98% | 76% | 58% |
+| dormant | 44% | 0% | 0% | 0% |
+
+Held %, crew strength STRONG
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 74% | 78% | 88% | 80% |
+| +1 | 98% | 100% | 98% | 86% |
+| +2 | 100% | 98% | 96% | 80% |
+| dormant | 58% | 20% | 0% | 0% |
+
+## site (build v54-1, 10 seeds x 5 lines per cell): before (wheelRule 0) / after (defaults)
+
+Before:
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 84% | 56% | 48% | 64% |
+| +1 | 100% | 88% | 54% | 58% |
+| +2 | 100% | 98% | 76% | 54% |
+| dormant | 44% | 0% | 0% | 0% |
+| target | 85 / 95 / 100 / <=50 (alone/+1/+2/dormant) | 65 / 85 / 92 / <=10 (alone/+1/+2/dormant) | 40 / 65 / 80 / 0 (alone/+1/+2/dormant) | - |
+
+After:
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 80% | 42% | 58% | 68% |
+| +1 | 98% | 76% | 64% | 64% |
+| +2 | 100% | 98% | 76% | 58% |
+| dormant | 44% | 0% | 0% | 0% |
+| target | 85 / 95 / 100 / <=50 (alone/+1/+2/dormant) | 65 / 85 / 92 / <=10 (alone/+1/+2/dormant) | 40 / 65 / 80 / 0 (alone/+1/+2/dormant) | - |
+
+## campaign (build v54-1, 20 campaign seeds): before (wheelRule 0 = v53) / after (defaults)
+
+Before (wheelRule 0):
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 1, 75: 8, 100: 0; raids that reached HQ (a unit got through) 3 of 78; HQ stops fought 22 (0 with nobody at HQ); sites lost on a route 50
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 8/20 | 9/20 | 10/20 | 10/18 / 0/0 | 9 | 50 | 18 | 1 | 3 (seed 7) | 283 | 0 | 48 | 0 | 32.1/57.5/80.2 |
+
+Per seed: 1:W/10l/0x 2:W/12l/0x 3:W/16l/0x 4:W/11l/0x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/14l/0x 10:W/12l/1x 11:W/17l/1x 12:W/15l/1x 13:W/17l/3x 14:W/19l/1x 15:W/17l/3x 16:W/14l/0x 17:W/12l/0x 18:W/14l/2x 19:W/14l/1x 20:W/12l/0x
+
+Cell layer (cellRule 1): /root cracks per campaign (mean) 0.5, campaigns with a crack 3 of 20; netruns completed (mean) 11.5; milestones reached (mean) 5.7; stickers placed (mean) 5; site raids held 37; SCORCHED EARTH integrity banked 0. Doctrine picked (campaigns of 20 that placed it): discipline 20, ghost 20, hardline 20, open_source 20, scorched 20.
+
+After (defaults; the bot places every sheet by raid power):
+
+Routed raids (routeRule 1): HQ damage by raid tier 25: 0, 50: 1, 75: 8, 100: 4; raids that reached HQ (a unit got through) 4 of 78; HQ stops fought 20 (0 with nobody at HQ); sites lost on a route 49
+
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 20 | 8/20 | 9/20 | 11/20 | 9/18 / 0/0 | 13 | 49 | 18 | 1 | 3 (seed 7) | 282 | 0 | 53 | 0 | 32.1/57.5/79.6 |
+
+Per seed: 1:W/10l/0x 2:W/11l/0x 3:W/15l/0x 4:W/11l/0x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/14l/0x 10:W/12l/1x 11:W/18l/0x 12:W/15l/1x 13:W/17l/3x 14:W/18l/2x 15:W/17l/3x 16:W/15l/0x 17:W/12l/0x 18:W/14l/2x 19:W/14l/1x 20:W/12l/0x
+
+Cell layer (cellRule 1): /root cracks per campaign (mean) 0.7, campaigns with a crack 4 of 20; netruns completed (mean) 11.4; milestones reached (mean) 5.8; stickers placed (mean) 5; site raids held 37; SCORCHED EARTH integrity banked 0. Doctrine picked (campaigns of 20 that placed it): discipline 20, ghost 20, hardline 20, open_source 20, scorched 20.
+
+## Raid power per level 1-5, flat list against wheel (`wheel_power.js 20`)
+
+Raid power per level (AM.WH.power = static damage per round + reach + wall-hp auras of the operative's calcs; mean of 20 seeds; one operative, class starter weapon {"SAPPER":"SMG","HACKER":"LANCE","GUNNER":"RAIL","FIXER":"BARRIER"}, no traits)
+
+| class | level | flat list | wheel, bot placement | wheel, best placement | wheel (bot) - flat |
+|---|---|---|---|---|---|
+| SAPPER | 1 | 3.00 | 3.00 | 3.00 | +0.00 |
+| SAPPER | 2 | 3.85 | 8.00 | 8.10 | +4.15 |
+| SAPPER | 3 | 4.50 | 16.65 | 16.80 | +12.15 |
+| SAPPER | 4 | 5.55 | 27.15 | 27.35 | +21.60 |
+| SAPPER | 5 | 6.45 | 37.10 | 37.20 | +30.65 |
+| HACKER | 1 | 3.00 | 3.00 | 3.00 | +0.00 |
+| HACKER | 2 | 3.85 | 5.00 | 5.00 | +1.15 |
+| HACKER | 3 | 4.60 | 8.95 | 8.95 | +4.35 |
+| HACKER | 4 | 5.45 | 18.10 | 18.10 | +12.65 |
+| HACKER | 5 | 6.20 | 24.85 | 24.85 | +18.65 |
+| GUNNER | 1 | 4.00 | 4.00 | 4.00 | +0.00 |
+| GUNNER | 2 | 5.05 | 6.00 | 6.00 | +0.95 |
+| GUNNER | 3 | 6.00 | 11.10 | 11.10 | +5.10 |
+| GUNNER | 4 | 6.95 | 21.95 | 21.95 | +15.00 |
+| GUNNER | 5 | 7.90 | 30.05 | 30.05 | +22.15 |
+| FIXER | 1 | 8.00 | 8.00 | 8.00 | +0.00 |
+| FIXER | 2 | 8.70 | 10.00 | 10.30 | +1.30 |
+| FIXER | 3 | 9.40 | 12.95 | 13.25 | +3.55 |
+| FIXER | 4 | 10.15 | 13.95 | 14.25 | +3.80 |
+| FIXER | 5 | 10.90 | 14.45 | 14.45 | +3.55 |
+
+Reference crews (the 5 role lines pooled, sum of the 3 operatives' raid power; flat list -> wheel)
+
+| Heat | strength | flat | wheel | difference |
+|---|---|---|---|---|
+| 25 | weak | 15.80 | 20.00 | +4.20 |
+| 25 | ok | 15.80 | 20.00 | +4.20 |
+| 25 | strong | 19.20 | 23.40 | +4.20 |
+| 50 | weak | 15.80 | 20.00 | +4.20 |
+| 50 | ok | 19.20 | 23.40 | +4.20 |
+| 50 | strong | 34.00 | 38.60 | +4.60 |
+| 75 | weak | 20.60 | 40.80 | +20.20 |
+| 75 | ok | 39.40 | 72.20 | +32.80 |
+| 75 | strong | 58.00 | 107.00 | +49.00 |
+| 100 | weak | 25.60 | 46.20 | +20.60 |
+| 100 | ok | 43.00 | 77.80 | +34.80 |
+| 100 | strong | 58.00 | 107.00 | +49.00 |
+
+# Carried from the v53-1 BASELINE.md (not run again in v54; section titles name the build that produced them)
+
+## campaign (build v53-1, 20 campaign seeds): before (cellRule 0 = v52) / after (defaults) [v53-1 run, carried]
 
 Before (cellRule 0):
 
@@ -30,7 +224,7 @@ Cell layer (cellRule 1): /root cracks per campaign (mean) 0.5, campaigns with a 
 
 The cell layer rules are not the only change in the "after" run: OPEN SOURCE gives a fourth reward card, HARDLINE +1 barricade hp, GHOST PROTOCOL a free wedge in the first fight of every netrun, so the campaign moves (HQ damage 24 -> 9, operatives lost 29 -> 18, 19 -> 20 won). Chaotic per seed; read the table, not single seeds. Every campaign places all 5 pick stickers (the pool is 5 pick stickers for 6 milestones, so the 6th milestone offers nothing), so the order is the only thing the bot's policy decides.
 
-## Doctrine: how often the bot picked it, and the campaign with it forced first (10 seeds each; `botCellFirst`)
+## Doctrine: how often the bot picked it, and the campaign with it forced first (10 seeds each; `botCellFirst`) [v53-1 run, carried]
 
 Default policy (20 seeds): picked in 20 of 20 campaigns each: OPEN SOURCE, GHOST PROTOCOL, HARDLINE, CELL DISCIPLINE, SCORCHED EARTH (LEAK is a combo and is never offered; it is on while GHOST PROTOCOL and OPEN SOURCE sit on touching wedges, which the bot does by filling the lowest free wedge). "Forced first" = the bot takes that sticker at the first offer that contains it, else the default order; LEAK forced = GHOST PROTOCOL and OPEN SOURCE first.
 
@@ -47,7 +241,7 @@ Default (all five, order OPEN SOURCE first): see the 20-seed table above (20 won
 
 Per seed, forced first: OPEN 1:W/10l/0x 2:W/12l/0x 3:W/16l/0x 4:W/11l/0x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/14l/0x 10:W/12l/1x | GHOST 1:W/10l/0x 2:W/12l/0x 3:W/16l/0x 4:W/20l/3x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/15l/2x 10:W/14l/2x | HARDLINE 1:W/10l/0x 2:W/13l/0x 3:W/14l/0x 4:W/20l/3x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/15l/2x 10:W/12l/1x | CELL 1:W/10l/0x 2:W/13l/0x 3:W/16l/0x 4:W/16l/2x 5:W/14l/0x 6:W/16l/2x 7:W/18l/3x 8:W/14l/1x 9:W/12l/0x 10:W/12l/1x | SCORCHED 1:W/10l/0x 2:W/12l/0x 3:W/14l/0x 4:W/16l/2x 5:W/14l/0x 6:L/16l/2x 7:W/18l/3x 8:W/14l/1x 9:W/14l/0x 10:W/12l/1x | LEAK 1:W/10l/0x 2:W/12l/0x 3:W/16l/0x 4:W/20l/3x 5:W/12l/0x 6:W/13l/1x 7:W/18l/3x 8:W/14l/1x 9:W/15l/2x 10:W/14l/2x
 
-## site (build v53-1, 10 seeds x 5 lines per cell): HARDLINE off (devBarHp 6) / on (devBarHp 7)
+## site (build v53-1, 10 seeds x 5 lines per cell): HARDLINE off (devBarHp 6) / on (devBarHp 7) [v53-1 run, carried]
 
 Off:
 
@@ -75,7 +269,7 @@ Held %, crew strength OK
 
 Held rises where barricades matter: alone at Heat 50 56% -> 74%, +1 at Heat 75 54% -> 66%, +2 at Heat 100 54% -> 62%; the Heat 25 cells (84 / 100 / 100) do not move (noise of -2 points). 50 raids per cell.
 
-## fights (20 seeds per wheel x 3 builds, all five cells): cell effects off / on (GHOST PROTOCOL: one corp wedge ours at the start of the first fight; SCORCHED EARTH: the HQ boss integrity bonus drops by 2)
+## fights (20 seeds per wheel x 3 builds, all five cells): cell effects off / on (GHOST PROTOCOL: one corp wedge ours at the start of the first fight; SCORCHED EARTH: the HQ boss integrity bonus drops by 2) [v53-1 run, carried]
 
 Reference crew at the boss: OK band decks (BLOCK / CHAIN / VIRUS), the fight search. A real campaign has GHOST PROTOCOL in the first fight of each netrun only; this table puts it in every fight (the upper bound of its effect).
 
@@ -427,4 +621,5 @@ HQ reached % (target about 5 / 15 / 25 / 40 at Heat 25 / 50 / 75 / 100) is moved
 | 60 (default): HQ damage per raid | 0.57 | 0.6 | 1.87 | 0.63 |
 
 Read: `routeLeakCarry` moves reach only at Heat 75 / 100 (3 to 10 at Heat 25, 7 to 23 at Heat 50, 23 to 37 at Heat 75, 13 to 20 at Heat 100 from 0 to 60) and damage when reached up with it; it cannot reach 40 at Heat 100 inside its range. `hqRaidCapPct` leaves reach unchanged and sets damage when reached: 20 puts every tier at 2.2 to 3.3 (inside 1 to 4), 10 at 1.6 to 2.0. The two together: raise `routeLeakCarry` for Heat 100 reach, set `hqRaidCapPct` 20 for the damage band. Nothing was changed.
+
 

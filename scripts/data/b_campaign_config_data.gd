@@ -293,6 +293,7 @@ const PROTO_IDS: Dictionary = {
 	"sell_pct": "sellPct",
 	"sell_per_level": "sellPerLevel",
 	"cell_rule": "cellRule",
+	"wheel_rule": "wheelRule",
 }
 
 @export_group("(no group)")
@@ -1040,6 +1041,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v53 PCW1 / PHB2 (port)")
 ## v53 PCW1 / PHB2 (port): 1 = HQ integrity is hqMax /root wedges (a hit cracks one whole wedge, a repair can aim at a wedge), the player's cell DOCTRINE (every slot open from the start, a pick of cellPickN stickers at each milestone, effects GHOST PROTOCOL / SCORCHED EARTH / CELL DISCIPLINE / OPEN SOURCE / HARDLINE / LEAK), and BENCH talents (BANKER, FAST LEARNER, MENDER work after a netrun while their operative is on the bench); 0 = v52 (state C.cellOn per campaign)
 @export var cell_rule: int = 0
+
+@export_group("v54 PTT2a (port)")
+## v54 PTT2a (port): 1 = the talent STICKER WHEEL: level 2 picks 1 of 3 class SIGNATURES for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on a ring; a MINOR boosts the same-tag talents it touches (up to minor_max), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to chain_max); 0 = v53 exactly (the flat pick 1 of 3)
+@export var wheel_rule: int = 0
 
 
 func kind_name() -> String:

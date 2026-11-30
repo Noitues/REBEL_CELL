@@ -293,3 +293,4 @@ roster_cap = 6
 sell_pct = 50
 sell_per_level = 3
 cell_rule = 1
+wheel_rule = 1

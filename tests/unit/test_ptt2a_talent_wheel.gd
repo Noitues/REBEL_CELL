@@ -250,3 +250,28 @@ func test_the_goldens_never_see_a_wheel() -> void:
 	if not g.c.crew.is_empty():
 		assert_false(g.raid.op_record(g.c.crew[0]).has("wheel"))
 	TakeoverFightConfig.proto_replay = false
+
+## V54 (SY9): the campaign digest's crew entry carries the wheel "core|seg0,...,seg8" while the wheel is on, as the page's digest does;
+## an operative without a wheel reads as its adopted wheel and the digest never mutates the state; the prototype goldens see no field.
+func test_the_campaign_digest_writes_the_wheel_string_when_the_wheel_is_on() -> void:
+	TakeoverFightConfig.proto_replay = true
+	var legacy: BCampaignSession = BCampaignSession.new_campaign(2)
+	for e in legacy.digest()["crew"]:
+		assert_false((e as Dictionary).has("wheel"), "no wheel field in the prototype golden digests")
+	TakeoverFightConfig.proto_replay = false
+	var g: BCampaignSession = BCampaignSession.new_campaign(2)
+	BCampaignSession.roster_rule_override = 1
+	g.c.crew.clear()
+	var op := BOperativeState.new()
+	op.id = 1
+	op.cs = "X-1"
+	op.cls = "FIXER"
+	op.tal = PackedStringArray(["FORT", "BANK"])
+	g.c.crew.append(op)
+	assert_true(g.wheel_on(), "the paired rules play the wheel")
+	var e0: Dictionary = (g.digest()["crew"] as Array)[0]
+	assert_eq(e0["wheel"], "|FORT,BANK,,,,,,,", "no wheel yet: the adopted one, core empty")
+	assert_true(op.wheel.is_empty(), "the digest does not give the operative a wheel")
+	op.wheel = {"core": "W_DEADSHOT", "seg": ["DMG", "W_EDGE", "", "", "", "", "", "", ""]}
+	assert_eq(((g.digest()["crew"] as Array)[0] as Dictionary)["wheel"], "W_DEADSHOT|DMG,W_EDGE,,,,,,,", "core|seg0,...,seg8")
+	BCampaignSession.roster_rule_override = -1

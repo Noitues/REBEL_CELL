@@ -9,9 +9,7 @@ const INPUTS := "res://tests/fixtures/b_golden_fights_v51/inputs.json"
 const GOLDEN := "res://tools/proto_web/export/data/golden/"
 const FIGHT_SCREEN := "fight"
 ## file -> reason (class b). Empty = every new golden fight replays.
-const KNOWN_DIFF := {
-	"fights/02_ref_fire_strong_boss.json": "b: DEAD MAN'S SWITCH (move 42 END TURN). The page (campaign_auto.html flip(), `!ev.fresh.includes(i)` before `ev.dm = true`) spends the once-per-END-TURN only on a wedge that was not taken this END TURN; the port (TakeoverHooks.fire ONCE_END) spends it on the first lost wedge even when that one is fresh and so does not fire (seg 6 taken by CORE then retaken by SPAWNER), so the later loss of seg 3 never fires: seg 4 TURRET hp 7, page 5.",
-}
+const KNOWN_DIFF := {}
 
 
 func test_every_new_golden_fight_replays_under_live_rules() -> void:
@@ -42,7 +40,17 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 
 ## Raids: the same replay as test_raid_golden, on the V51 raid set and its fixtures (tools/proto_web/export/raid_fixture.js and
 ## route_fixture.js, written to tests/fixtures/b_raid_v51). Known-diff files: file -> reason.
-const KNOWN_DIFF_RAIDS := {}
+## V54: the page tags a proc in a frame's `fired` list only for the SCOPE / OVERRIDE / COMBO talents (a.scope, a.override, a.combo); the wheel
+## talents' effects (a.farAdd, a.vsJamAdd, a.vsHurt) add their damage untagged. The port's field names are shared (`far_dmg`, `vs_jam_dmg`,
+## `vs_hurt_dmg`; talent_wheel.json ops use them), so RaidRoundResolver tags every one of them. Damage, kills, chains and every other digest
+## field match (tried with the three tags off: only SCOPE's legitimate LONG SHOT then differs); only the NAME in `fired` differs.
+const _WHY_FIRED_TAG := "b: `fired` proc name (%s, %s): the page does not tag a wheel talent's %s, the port tags it (shared act field, RaidRoundResolver._dmg_of). Damage and every other digest field match."
+const KNOWN_DIFF_RAIDS := {
+	"12_rref_redirect_ok_50.json": _WHY_FIRED_TAG % ["step 14 round", "port LONG SHOT first", "far_dmg (W_DEADSHOT)"],
+	"31_dock_purge_4.json": _WHY_FIRED_TAG % ["step 15 round", "port LONG SHOT", "far_dmg (W_DEADSHOT)"],
+	"35_route_hold_25.json": _WHY_FIRED_TAG % ["step 9 round", "port OVERRIDE", "vs_jam_dmg"],
+	"38_route_heat100.json": _WHY_FIRED_TAG % ["step 8 round", "port CHAIN RUNNER", "vs_hurt_dmg"],
+}
 ## PV2: BCampaignSession.paired() = city_mode OR b_campaign_config roster_rule == 1, so the page's rosterRule 1 start / roster / bench /
 ## raid bots / doctrine / wheel play without a city and every replay passes `start` (SY8, V53: and the digest's `cell` block, which the
 ## port now writes, BCellDoctrine.digest; a stress golden's header levers are applied, BCampaignSession.apply_levers). All seven V53

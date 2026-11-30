@@ -8,8 +8,7 @@ display_name = "JAM SPIKE"
 text = "Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "jam_dmg",
 "if": {
 "c": "r_has",
@@ -18,8 +17,7 @@ ops = {
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "SLOW"

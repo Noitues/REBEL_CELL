@@ -1466,7 +1466,11 @@ func digest() -> Dictionary:
 	IdSort.sort_ids(imps)
 	var crew: Array = []
 	for o in c.crew:
-		crew.append({"cs": o.cs, "cls": o.cls, "lv": o.lv, "xp": o.xp, "traits": Array(o.traits), "tal": Array(o.tal), "deck": o.deck_hash()})
+		var entry: Dictionary = {"cs": o.cs, "cls": o.cls, "lv": o.lv, "xp": o.xp, "traits": Array(o.traits), "tal": Array(o.tal), "deck": o.deck_hash()}
+		if wheel_on():  # V54: the page digest carries the wheel "core|seg0,...,seg8" when the wheel is on (an operative not yet given one reads as its adopted wheel, what BCampaignRaid.wheel_of would set; a digest never mutates)
+			var w: Dictionary = o.wheel if not o.wheel.is_empty() else TalentWheel.adopt(Array(o.tal))
+			entry["wheel"] = "%s|%s" % [w.get("core", ""), ",".join(PackedStringArray(w.get("seg", [])))]
+		crew.append(entry)
 	var sp: PackedStringArray = PackedStringArray()
 	for s in c.sites:
 		sp.append("%s:%s:%d" % [s["id"], s["state"], int(s["takenCount"])])

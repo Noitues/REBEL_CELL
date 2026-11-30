@@ -18,7 +18,11 @@ spec = {
 "weapons": [{
 "k": "RAIL",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["REACH", "W_RELAY", "W_TRACER", "", "", "", "", "", ""]
+}
 }, {
 "cls": "SAPPER",
 "lv": 3,
@@ -26,7 +30,11 @@ spec = {
 "weapons": [{
 "k": "MORTAR",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "SHRAPNEL",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 3,
@@ -34,7 +42,11 @@ spec = {
 "weapons": [{
 "k": "MARKS",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["REACH", "W_RELAY", "W_TRACER", "", "", "", "", "", ""]
+}
 }],
 "devices": [],
 "doctrine": "STANDARD",

@@ -18,7 +18,11 @@ spec = {
 "k": "LANCE",
 "mod": "SHRED",
 "st": 3
-}]
+}],
+"wheel": {
+"core": "W_GHOST",
+"seg": ["OVERRIDE", "W_ACID", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 3,
@@ -27,7 +31,11 @@ spec = {
 "k": "RAIL",
 "mod": "BELT",
 "st": 2
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["SHOT", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "SAPPER",
 "lv": 3,
@@ -36,7 +44,11 @@ spec = {
 "k": "SMG",
 "mod": "BELT",
 "st": 2
-}]
+}],
+"wheel": {
+"core": "W_WRECK",
+"seg": ["DMG", "W_EDGE", "W_TRIGGER", "", "", "", "", "", ""]
+}
 }],
 "devices": ["SENTRY", "BEACON", "TAR"],
 "doctrine": "STANDARD",

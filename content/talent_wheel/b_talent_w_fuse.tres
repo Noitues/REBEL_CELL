@@ -8,8 +8,7 @@ display_name = "SHORT FUSE"
 text = "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "splash_add",
 "if": {
 "c": "r_has",
@@ -18,8 +17,7 @@ ops = {
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "BOMBARD"

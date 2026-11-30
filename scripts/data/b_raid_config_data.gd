@@ -77,6 +77,7 @@ const PROTO_IDS: Dictionary = {
 	"tar_mul": "tarMul",
 	"turret_reach": "turretReach",
 	"wall_reach": "wallReach",
+	"wheel_rule": "wheelRule",
 	"wreck_reach": "wreckReach",
 	"akimbo_dmg": "akimboDmg",
 	"bank_int": "bankInt",
@@ -440,6 +441,8 @@ const PROTO_IDS: Dictionary = {
 @export var turret_reach: int = 0
 ## A BUILD weapon's barricade goes on the road cell within this many cells of its operator that the most paths cross
 @export var wall_reach: int = 0
+## v54 talent wheel (0/1, set by the campaign lever of the same name): 1 = a level-up offers signatures for the core (level 2) and sticker sheets for the rings (levels 3-5); 0 = the flat pick of 3 talents
+@export var wheel_rule: int = 0
 ## Wrecker reach (nodes ahead)
 @export var wreck_reach: int = 0
 
