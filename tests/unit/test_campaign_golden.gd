@@ -12,7 +12,7 @@ extends GutTest
 
 static var GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"  # PV1: test_pv1_golden_parity points these at the V51 set
 static var FIX := "res://tests/fixtures/b_campaign/campaign_raids.json"
-const FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]
+static var FILES: Array[String] = ["01_seed2_won.json", "02_seed3_won.json", "03_seed4_won.json"]  # SY8: test_pv1_golden_parity points this at the V53 set (7 files)
 const Gen := preload("res://tests/unit/test_street_generator.gd")
 
 
@@ -97,6 +97,10 @@ static func replay(file: String, save_at: Array = [], stop_at: int = -1, on_move
 			cps[at] = []
 		(cps[at] as Array).append(ck)
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(g["seed"]))
+	if g.has("levers"):  # SY8: a golden header may carry lever overrides (activeMax, botCellFirst)
+		var unknown: PackedStringArray = gs.apply_levers(g["levers"] as Dictionary)
+		if not unknown.is_empty():
+			return {"diff": "header levers the port does not read: %s" % ", ".join(unknown), "moves": 0, "checkpoints": 0, "proofs": 0, "digest": {}, "session": gs}
 	var moves: Array = g["moves"]
 	var st: Dictionary = {"moves": 0, "checkpoints": 0, "proofs": 0, "gs": gs}
 	var ri: int = -1

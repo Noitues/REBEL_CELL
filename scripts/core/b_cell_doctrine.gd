@@ -195,6 +195,25 @@ static func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
 	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount
 
 
+## SY8: the page's digest `cell` block (replay_golden.js digestOf, V53): /root damage, stickers, milestones, effect totals, combos, bench.
+func digest() -> Dictionary:
+	var C := _c()
+	var ws: Array = C.doc.keys()
+	ws.sort()
+	var doc_parts: PackedStringArray = PackedStringArray()
+	for w in ws:
+		doc_parts.append("%d:%s" % [int(w), String(C.doc[w])])
+	var fxd: Dictionary = {}
+	for k in C.doc_fx.keys():
+		fxd[String(k)] = int(C.doc_fx[k])
+	var combos: Array = []
+	for cb in C.doc_combos:
+		combos.append("%s@%d-%d" % [cb["id"], int(cb["wedges"][0]), int(cb["wedges"][1])])
+	return {"root_dmg": Array(C.root_dmg), "root_hits": C.root_hits, "doc": ",".join(doc_parts), "doc_ms": Array(C.doc_ms),
+		"doc_offer": Array(C.doc_offer), "doc_q": C.doc_q, "doc_runs": C.doc_runs, "doc_held": C.doc_held, "scorch": C.scorch,
+		"fx": fxd, "combos": combos, "bench": Array(C.bench)}
+
+
 ## The active total of effect `k` (0 = off).
 func fx(k: String) -> int:
 	return int(_c().doc_fx.get(k, 0))

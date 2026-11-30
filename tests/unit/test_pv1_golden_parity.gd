@@ -44,15 +44,21 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 ## route_fixture.js, written to tests/fixtures/b_raid_v51). Known-diff files: file -> reason.
 const KNOWN_DIFF_RAIDS := {}
 ## PV2: BCampaignSession.paired() = city_mode OR b_campaign_config roster_rule == 1, so the page's rosterRule 1 start / roster / bench /
-## raid bots / doctrine / wheel play without a city and all three replays pass `start` (9 checkpoints in all). They diverge where the
-## port's live street is the PNB1 branching street (StreetGenerator branch, street_branch.tres), which the page (a linear street) does not have.
-const _CAMPAIGN_WHY_01 := "c/b: diverges at move 70 `play:3@3` (play_refused): the branching street gives a different node / fight than the page's linear street, so the fight state and hand differ (PNB1)."
-const _CAMPAIGN_WHY_02 := "c/b: diverges at move 33 `play:0@1` (unknown_move): `go:21` opens an event on the PNB1 branching street where the page's linear street opens a fight, so there is no fight to play in."
-const _CAMPAIGN_WHY_03 := "c/b: diverges at move 21 `play:2@10` (play_refused): the first fight's wheel differs (page: swarm SPAWNER wheel; port: FIREWALL / ICE) because the PNB1 branching street picks another first node."
-const KNOWN_DIFF_CAMPAIGNS := {
-	"01_seed2_won.json": _CAMPAIGN_WHY_01,
-	"02_seed3_won.json": _CAMPAIGN_WHY_02,
-	"03_seed4_won.json": _CAMPAIGN_WHY_03,
+## raid bots / doctrine / wheel play without a city and every replay passes `start` (SY8, V53: and the digest's `cell` block, which the
+## port now writes, BCellDoctrine.digest; a stress golden's header levers are applied, BCampaignSession.apply_levers). All seven V53
+## campaigns (5 + the 2 seed-3 stress goldens) diverge at the first street fight (21 checkpoints reached in all) because the port's
+## live street is the PNB1 branching street (StreetGenerator branch, street_branch.tres) and the page's is linear; the prototype's V55 /
+## V56 branching street closes them. Class c (a lever whose live config differs), never a re-pinned golden. Nothing else diverges first.
+const _WHY_PLAY_REFUSED := "c: diverges at move %d `%s` (play_refused): the PNB1 branching street gives another node / fight than the page's linear street, so the fight state and hand differ."
+const _WHY_NO_FIGHT := "c: diverges at move %d `%s` (unknown_move): `%s` opens an event on the PNB1 branching street where the page's linear street opens a fight, so there is no fight to play in."
+var KNOWN_DIFF_CAMPAIGNS := {
+	"01_seed2_won.json": _WHY_PLAY_REFUSED % [70, "play:3@3"],
+	"02_seed3_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"],
+	"03_seed3_am2_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"] + " Stress golden, header levers {activeMax: 2}; same seed and street as 02.",
+	"04_seed3_am2scorch_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"] + " Stress golden, header levers {activeMax: 2, botCellFirst: scorched}; same seed and street as 02.",
+	"05_seed4_won.json": _WHY_PLAY_REFUSED % [21, "play:2@10"] + " First fight's wheel differs (page: swarm SPAWNER; port: FIREWALL / ICE).",
+	"06_seed5_won.json": _WHY_NO_FIGHT % [69, "play:1@11", "go:32"],
+	"07_seed6_won.json": _WHY_PLAY_REFUSED % [8, "play:2@11"],
 }
 const RG := preload("res://tests/unit/test_raid_golden.gd")
 const CG := preload("res://tests/unit/test_campaign_golden.gd")
@@ -85,6 +91,8 @@ func test_every_new_golden_raid_replays_under_live_rules() -> void:
 func test_every_new_golden_campaign_replays_under_live_rules() -> void:
 	CG.GOLDEN = GOLDEN + "campaigns"
 	CG.FIX = "res://tests/fixtures/b_campaign_v51/campaign_raids.json"
+	var files_before: Array[String] = CG.FILES
+	CG.FILES = _campaign_files()
 	var bad: Array[String] = []
 	var unexpected: Array[String] = []
 	var cks: int = 0
@@ -98,12 +106,25 @@ func test_every_new_golden_campaign_replays_under_live_rules() -> void:
 				unexpected.append("%s: %s" % [f, d])
 		elif KNOWN_DIFF_CAMPAIGNS.has(f):
 			unexpected.append("%s: listed as known-diff but now matches" % f)
+	var n_files: int = CG.FILES.size()
+	CG.FILES = files_before
 	CG.GOLDEN = "res://tools/proto_web/export/golden_port/campaigns"
 	CG.FIX = "res://tests/fixtures/b_campaign/campaign_raids.json"
-	gut.p("PV1 golden campaigns: %d / %d match; %d checkpoints" % [CG.FILES.size() - bad.size(), CG.FILES.size(), cks])
+	gut.p("PV1 golden campaigns: %d / %d match; %d checkpoints" % [n_files - bad.size(), n_files, cks])
+	assert_eq(n_files, 7, "SY8: the 7 campaign goldens of the V53 set (two are seed-3 stress goldens whose header levers the replay applies)")
 	for b in bad:
 		gut.p("PV1 DIFF " + b)
 	assert_eq(unexpected, [], "unexpected differences:\n%s" % "\n".join(unexpected))
+
+
+## SY8: every campaign golden file of the V53 set, in name order (the header `levers` of a stress golden are applied by the replay).
+func _campaign_files() -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(GOLDEN + "campaigns"):
+		if f.get_extension() == "json":
+			out.append(f)
+	out.sort()
+	return out
 
 
 func _replay(f: String, row: Dictionary) -> Dictionary:
@@ -164,3 +185,15 @@ func _forecast_diff(s: TakeoverState, C: TakeoverContent, line: String) -> Strin
 
 func _json_round(v: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(v))
+
+
+## SY8: a golden header's levers change the session's own config copy and never the shipped resources; an unknown lever is reported.
+func test_apply_levers_uses_a_private_copy_and_reports_unknown_levers() -> void:
+	var gs: BCampaignSession = BCampaignSession.new_campaign(2)
+	var shipped_active: int = BStartConfigData.shipped().active_max
+	var unknown: PackedStringArray = gs.apply_levers({"activeMax": 2, "botCellFirst": "b_cell_doctrine_scorched", "noSuchLever": 1})
+	assert_eq(Array(unknown), ["noSuchLever"], "only the lever neither config holds is reported")
+	assert_eq(gs.sc.active_max, 2, "activeMax is set on the session")
+	assert_eq(gs.cc.bot_cell_first, "b_cell_doctrine_scorched", "botCellFirst is accepted (no effect: the moves carry the picks)")
+	assert_eq(BStartConfigData.shipped().active_max, shipped_active, "the shipped start config is untouched")
+	assert_eq((load(BCampaignSession.CC_PATH) as BCampaignConfigData).bot_cell_first, "", "the shipped campaign config is untouched")
