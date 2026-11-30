@@ -34,7 +34,7 @@ const PEN_A := 0.95
 ## A pictogram's line width as a share of its square.
 const LINE := 0.085
 ## The doctrine ids the kit has a motif for (the suffix after `b_cell_doctrine_`).
-const MOTIFS: PackedStringArray = ["discipline", "ghost", "hardline", "leak", "open_source", "scorched"]
+const MOTIFS: PackedStringArray = ["discipline", "ghost", "hardline", "leak", "open_source", "scorched", "entrench"]
 
 
 ## The motif key of a doctrine content id ("b_cell_doctrine_ghost" -> "ghost").
@@ -277,6 +277,22 @@ static func motif(ci: CanvasItem, key: String, r: Rect2, ink: Color, hi: Color, 
 			ci.draw_polyline(_pts(r, [[0.34, 0.26], [0.1, 0.5], [0.34, 0.74]]), c, w * 1.3, true)
 			ci.draw_polyline(_pts(r, [[0.66, 0.26], [0.9, 0.5], [0.66, 0.74]]), c, w * 1.3, true)
 			ci.draw_line(_p(r, 0.57, 0.2), _p(r, 0.43, 0.8), c, w * 1.1)
+		"entrench":
+			# a dug-in emplacement: a low parapet of stacked sandbags (three below, two offset above) on a ground line with a trench
+			# dip in front of it; each bag a pillow with a paper seam
+			for row in 2:
+				var ys: float = 0.66 - 0.22 * float(row)
+				var xs: Array = [0.22, 0.5, 0.78] if row == 0 else [0.36, 0.64]
+				for cx in xs:
+					var bag: Array = []
+					for i in 16:
+						var t: float = TAU * float(i) / 16.0
+						var ct: float = cos(t)
+						var st: float = sin(t)
+						bag.append([float(cx) + 0.13 * signf(ct) * pow(absf(ct), 0.6), ys + 0.1 * signf(st) * pow(absf(st), 0.8)])
+					ci.draw_colored_polygon(_pts(r, bag), c)
+					ci.draw_line(_p(r, float(cx) - 0.07, ys - 0.02), _p(r, float(cx) + 0.07, ys - 0.02), h, w * 0.5)
+			ci.draw_polyline(_pts(r, [[0.04, 0.9], [0.3, 0.9], [0.4, 0.96], [0.6, 0.96], [0.7, 0.9], [0.96, 0.9]]), c, w * 0.9, true)
 		"scorched":
 			# a flame with a hot core
 			var f: Array = [[0.5, 0.06], [0.64, 0.34], [0.74, 0.28], [0.82, 0.56], [0.7, 0.88], [0.5, 0.94], [0.3, 0.88], [0.18, 0.62],
