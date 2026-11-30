@@ -17,6 +17,12 @@ const SEAL_KEY := "key"
 const SEAL_PTR := "ptr"
 const AIM_CRUSH := "crush"
 const AIM_WAVE := "wave"
+## V58c junkGlitch 0: the plan step that dumped GLITCH, the junk it never adds, the op and size of the dump that replaces it.
+const STEP_GLITCH := "gl"
+const JUNK_GLITCH := "GLITCH"
+const OP_JUNK_IN := "junk_in"
+const GLITCH_DUMP_N := 2
+const NO_DUMP_NAME := "NO DUMP"
 ## The boss variant that splits the wheel into compartments (its walls replace the wheel's wall rule).
 const PV_SPLIT := "e"
 ## The variant condition: the step has no wall yet (vocabulary condition step_has_wall).
@@ -50,6 +56,10 @@ static func step_at(s: TakeoverState, t: int, C: TakeoverContent) -> Dictionary:
 	var st: BPlanStepData = C.plan_steps[k]
 	var nm: String = st.display_name
 	var ops: Array = (st.ops.get("base", []) as Array).duplicate()
+	if k == STEP_GLITCH and s.cfg.junk_glitch == 0:  # V58c: the GLITCH dump is gone (sqStep)
+		var dump: Dictionary = _glitch_step(_cycle_keys(s, plan, C), C)
+		nm = String(dump["name"])
+		ops = dump["ops"]
 	if sig_on:
 		var sg: BPlanStepData = C.plan_steps[TakeoverRules.STEP_SIGNATURE]
 		nm += " + " + sg.display_name
@@ -69,6 +79,32 @@ static func step_at(s: TakeoverState, t: int, C: TakeoverContent) -> Dictionary:
 			nm += " + " + String(v["name"])
 			ops.append_array(v["ops"])
 	return {"name": nm, "ops": ops}
+
+
+## Page `seqKeys(s)`: the plan steps of one cycle of the wheel (a fight plan: its opening then its loop; else the wheel's list).
+static func _cycle_keys(s: TakeoverState, plan: BFightPlanData, C: TakeoverContent) -> Array:
+	if plan == null:
+		return TakeoverRules.plan_list(s, C)
+	var tl: Dictionary = plan.timeline(s.bp - 1 if s.cfg.boss else 0)
+	var out: Array = []
+	for r in (tl["opening"] as Array) + (tl["loop"] as Array):
+		if String(r[BFightPlanData.T_STEP]) != "":
+			out.append(String(r[BFightPlanData.T_STEP]))
+	return out
+
+
+## Page `sqStep(k, keys)` at junkGlitch 0 (V58c): the plan step `gl` (DUMP GLITCH) becomes DUMP <kind> (2) for the FIRST other junk kind
+## among the steps of the same plan cycle (`keys`), else NO DUMP (no ops; the step still takes its turn, a signature on it still runs).
+## The one function names and runs the step, so the strip, the forecast and the result agree.
+static func _glitch_step(keys: Array, C: TakeoverContent) -> Dictionary:
+	for o in keys:
+		if String(o) == STEP_GLITCH or not C.plan_steps.has(String(o)):
+			continue
+		var st: BPlanStepData = C.plan_steps[String(o)]
+		for op in (st.ops.get("base", []) as Array):
+			if String(op.get("op", "")) == OP_JUNK_IN and String(op.get("card", "")) != JUNK_GLITCH:
+				return {"name": st.display_name, "ops": [{"card": String(op["card"]), "n": GLITCH_DUMP_N, "op": OP_JUNK_IN}]}
+	return {"name": NO_DUMP_NAME, "ops": []}
 
 
 ## Page `planPart(s, t)` (v45): which part of its fight plan the corp is in on turn `t`: {part: "opening" | "loop" |

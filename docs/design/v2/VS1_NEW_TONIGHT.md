@@ -37,3 +37,9 @@ Art needed tonight: a sticker for ENTRENCH and three minor icons (reuse is fine 
 - `siteShield` (campaign lever, 1; 0 = v57): a fallen site passes EVERY unit that reached its core on to the next stop (v57: 30 %). Reads the designer's "sites are a shield" (K1). One planning line on the raid screen. ENGINE_ORDER section Q.
 - Six corp-side raid numbers moved behind it (designer R1, R4, R5, R6 targets): `siteRaidHp50` 130, `siteRaidWavePct50` 90, `siteRaidHp75` 200, `siteRaidWavePct75` 100, `siteRaidHp100` 320, `siteRaidRounds100` 5. These are my numbers, not the port's; the port has no matching values yet.
 - New bench table `shield` (balance/bench.js). Targets: see VS1_BALANCE.md "V58b" (several rows off target, with causes).
+
+## V58c (2026-11-30, page v58-2): mirrors of the port's PK1 and one removal (no new content)
+- `stickerFixed` (campaign lever, 1; 0 = v58-1): talent stickers cannot be moved (`tal:` refused, reason `sticker_fixed`); a sheet may be placed over an occupied segment and replaces that sticker. Designer T2; port PK1.
+- `aimRepair` default 1 (the aimed /root repair is back; designer K4 C; port PK1). Old goldens keep 0.
+- `junkGlitch` (fight-plan junk, 0; 1 = v58-1): no corp plan step adds GLITCH. NOISE and the BLOCK SERVER phase 1 step become NO DUMP, LANDFILL dumps a second BURN. Designer playtest item 3: "Couldn't play glitch and it had some illegible text underneath ... just remove it".
+- Nothing else new; ENGINE_ORDER section R.

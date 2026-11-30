@@ -6,7 +6,6 @@ extends BContentData
 ## int unless the field says float: percents and multipliers are integers, as in the prototype.
 
 const PROTO_IDS: Dictionary = {
-	"aim_repair": "aimRepair",
 	"blast_boss_pct": "blastBossPct",
 	"credits_clean": "creditsClean",
 	"credits_fast": "creditsFast",
@@ -304,11 +303,12 @@ const PROTO_IDS: Dictionary = {
 	"bot_level_star": "botLevelStar",
 	"bot_bench_one": "botBenchOne",
 	"bot_lose_first": "botLoseFirst",
+	"junk_glitch": "junkGlitch",
+	"sticker_fixed": "stickerFixed",
+	"aim_repair": "aimRepair",
 }
 
 @export_group("(no group)")
-## v57 (gap1129 1 only; gap1129 0 = v56 = aimed): 1 = a repair can be aimed at a /root wedge (v53); 0 = a repair mends the lowest cracked wedge first, no aimed move is offered. The v57 table: aiming never changed a campaign (aimed repairs 1 in 16 campaigns, none differed from lowest first)
-@export var aim_repair: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
 ## Credits for a clean raid
@@ -1087,6 +1087,18 @@ const PROTO_IDS: Dictionary = {
 @export var bot_bench_one: int = 0
 ## v57 bench-only bot policy: the first N site raids are not defended (the bot places nothing), so the site falls
 @export var bot_lose_first: int = 0
+
+@export_group("v58c")
+## v58c: 1 = corp plan steps / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text
+@export var junk_glitch: int = 0
+
+@export_group("v58c T2 (port PK1)")
+## v58c T2 (port PK1): 1 = talent stickers are fixed (tal:OPID@A@B refused, reason sticker_fixed; a sheet may be placed over an occupied segment of its ring and replaces that sticker, no refund); 0 = v58-1 (stickers can be moved, a sheet needs empty segments)
+@export var sticker_fixed: int = 0
+
+@export_group("v58c default 1 (v57")
+## v58c default 1 (v57: 0; gap1129 0 = always aimed): 1 = a repair can be aimed at any cracked /root wedge (v53; designer K4 C, port PK1): the aimed wedge is mended first, then the lowest; 0 = a repair mends the lowest cracked wedge first, no aimed move is offered
+@export var aim_repair: int = 0
 
 
 func kind_name() -> String:

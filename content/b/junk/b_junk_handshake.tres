@@ -12,6 +12,8 @@ lever_burn_hp = ""
 levers = "junkHand"
 playable_junk = true
 exhaust_rank = 2
+removed_1130 = false
+removed_note = ""
 ops = {
 "base": [{
 "except_tag": "answer",

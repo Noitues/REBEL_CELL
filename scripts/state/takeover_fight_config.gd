@@ -6,6 +6,8 @@ extends RefCounted
 ## keyed by the page's own field names (they are what the `cfg` amounts of the op vocabulary address).
 
 var arch: String = ""
+## V58c (lever junkGlitch): 1 = the plan step `gl` (DUMP GLITCH) adds 2 GLITCH (v58-1); 0 = it dumps the next other junk of its plan cycle, else nothing.
+var junk_glitch: int = 0
 var elite: bool = false
 var boss: bool = false
 var energy: int = 0

@@ -12,9 +12,9 @@
   {
    "id": "aimRepair",
    "domain": "campaign",
-   "default": 0,
-   "group": null,
-   "description": "v57 (gap1129 1 only; gap1129 0 = v56 = aimed): 1 = a repair can be aimed at a /root wedge (v53); 0 = a repair mends the lowest cracked wedge first, no aimed move is offered. The v57 table: aiming never changed a campaign (aimed repairs 1 in 16 campaigns, none differed from lowest first)",
+   "default": 1,
+   "group": "v58c default 1 (v57",
+   "description": "v58c default 1 (v57: 0; gap1129 0 = always aimed): 1 = a repair can be aimed at any cracked /root wedge (v53; designer K4 C, port PK1): the aimed wedge is mended first, then the lowest; 0 = a repair mends the lowest cracked wedge first, no aimed move is offered",
    "config": "campaign"
   },
   {
@@ -967,6 +967,14 @@
    "default": 3,
    "group": "Implant upgrade",
    "description": "Implant upgrade: price added for each implant upgraded already",
+   "config": "campaign"
+  },
+  {
+   "id": "junkGlitch",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v58c",
+   "description": "v58c: 1 = corp plan steps / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text",
    "config": "campaign"
   },
   {
@@ -2055,6 +2063,14 @@
    "default": 1,
    "group": "v37 stationed cells (0/1)",
    "description": "v37 stationed cells (0/1): every operative is stationed at our HQ or a claimed site, netruns launch from the station, raids fight where they stand. 0 = the v36 rules exactly",
+   "config": "campaign"
+  },
+  {
+   "id": "stickerFixed",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v58c T2 (port PK1)",
+   "description": "v58c T2 (port PK1): 1 = talent stickers are fixed (tal:OPID@A@B refused, reason sticker_fixed; a sheet may be placed over an occupied segment of its ring and replaces that sticker, no refund); 0 = v58-1 (stickers can be moved, a sheet needs empty segments)",
    "config": "campaign"
   },
   {

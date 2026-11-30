@@ -141,6 +141,9 @@ func test_steps_follow_the_records_and_the_boss_phase() -> void:
 				if want == "":
 					assert_true(st.is_empty(), "%s phase %d turn %d: no step" % [k, bp, t])
 					continue
+				if want == TakeoverPlan.STEP_GLITCH and s.cfg.junk_glitch == 0:  # SY14: no GLITCH dump (test_sy14_junk_glitch)
+					assert_false(String(st.get("name", "")).contains("GLITCH"), "%s phase %d turn %d: no GLITCH step" % [k, bp, t])
+					continue
 				var nm: String = (K.plan_steps[want] as BPlanStepData).display_name
 				if int(rec[3]) != 0:
 					nm += " + " + (K.plan_steps[TakeoverRules.STEP_SIGNATURE] as BPlanStepData).display_name

@@ -5,7 +5,7 @@
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 349,
-  "fights_covered_tags": 332,
+  "fights_covered_tags": 331,
   "raids_candidates": 132,
   "raids_universe_tags": 82,
   "raids_covered_tags": 82,
@@ -25,6 +25,7 @@
    "junk:HANDSHAKE",
    "junk:TOLL",
    "plan:DUMP DEAD CODE",
+   "plan:DUMP GLITCH",
    "plan:DUMP HANDSHAKE",
    "plan:DUMP TOLL"
   ],
@@ -38,14 +39,14 @@
    "kind": "fight",
    "id": "boss-designer-deck",
    "moves": 62,
-   "tags": 66
+   "tags": 63
   },
   {
    "file": "fights/02_ref_fire_strong_boss.json",
    "kind": "fight",
    "id": "ref-fire-strong-boss",
    "moves": 70,
-   "tags": 57
+   "tags": 56
   },
   {
    "file": "fights/03_ref_mark_ok_t3b.json",
@@ -59,7 +60,7 @@
    "kind": "fight",
    "id": "ref-pointer-strong-boss",
    "moves": 70,
-   "tags": 45
+   "tags": 44
   },
   {
    "file": "fights/05_syn_shatter_6.json",
@@ -72,8 +73,8 @@
    "file": "fights/06_ref_chain_strong_boss.json",
    "kind": "fight",
    "id": "ref-chain-strong-boss",
-   "moves": 66,
-   "tags": 55
+   "moves": 70,
+   "tags": 53
   },
   {
    "file": "fights/07_fight_crusher.json",
@@ -87,7 +88,7 @@
    "kind": "fight",
    "id": "ref-disable-strong-boss",
    "moves": 70,
-   "tags": 45
+   "tags": 48
   },
   {
    "file": "fights/09_ref_energy_strong_t3b.json",
@@ -114,15 +115,15 @@
    "file": "fights/12_ref_splash_ok_boss.json",
    "kind": "fight",
    "id": "ref-splash-ok-boss",
-   "moves": 48,
-   "tags": 50
+   "moves": 36,
+   "tags": 45
   },
   {
    "file": "fights/13_ref_virus_strong_boss.json",
    "kind": "fight",
    "id": "ref-virus-strong-boss",
    "moves": 70,
-   "tags": 53
+   "tags": 51
   },
   {
    "file": "fights/14_ref_power_ok_t3b.json",
@@ -142,8 +143,8 @@
    "file": "fights/16_syn_noise_5.json",
    "kind": "fight",
    "id": "syn:noise:5",
-   "moves": 38,
-   "tags": 31
+   "moves": 39,
+   "tags": 28
   },
   {
    "file": "fights/17_fight_unique_chain.json",
@@ -255,7 +256,7 @@
    "kind": "fight",
    "id": "syn:landfill:5",
    "moves": 19,
-   "tags": 28
+   "tags": 26
   },
   {
    "file": "fights/33_syn_mimic_3.json",
@@ -296,7 +297,7 @@
    "file": "fights/38_ref_mark_ok_boss.json",
    "kind": "fight",
    "id": "ref-mark-ok-boss",
-   "moves": 48,
+   "moves": 54,
    "tags": 46
   },
   {
@@ -304,7 +305,7 @@
    "kind": "fight",
    "id": "ref-draw-strong-boss",
    "moves": 70,
-   "tags": 49
+   "tags": 48
   },
   {
    "file": "fights/40_ref_delay_weak_t3b.json",
@@ -318,28 +319,28 @@
    "kind": "fight",
    "id": "ref-virus-ok-boss",
    "moves": 70,
-   "tags": 46
+   "tags": 44
   },
   {
    "file": "fights/42_ref_energy_ok_boss.json",
    "kind": "fight",
    "id": "ref-energy-ok-boss",
    "moves": 70,
-   "tags": 53
+   "tags": 50
   },
   {
    "file": "fights/43_ref_disable_ok_boss.json",
    "kind": "fight",
    "id": "ref-disable-ok-boss",
    "moves": 70,
-   "tags": 40
+   "tags": 42
   },
   {
    "file": "fights/44_ref_fire_ok_boss.json",
    "kind": "fight",
    "id": "ref-fire-ok-boss",
    "moves": 70,
-   "tags": 52
+   "tags": 49
   },
   {
    "file": "fights/45_syn_bunker_3.json",
@@ -716,13 +717,13 @@
    "file": "raids/40_dock_purge_4_tal.json",
    "kind": "raid",
    "id": "dock-purge-4",
-   "moves": 24
+   "moves": 21
   },
   {
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 4002,
+   "moves": 4022,
    "checkpoints": 142,
    "won": true
   },
@@ -730,23 +731,23 @@
    "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 4456,
-   "checkpoints": 157,
+   "moves": 4196,
+   "checkpoints": 149,
    "won": true
   },
   {
    "file": "campaigns/03_seed3_am2_won.json",
    "kind": "campaign",
    "id": "campaign_seed3_am2",
-   "moves": 3250,
-   "checkpoints": 154,
+   "moves": 3434,
+   "checkpoints": 150,
    "won": true
   },
   {
    "file": "campaigns/04_seed3_am2scorch_won.json",
    "kind": "campaign",
    "id": "campaign_seed3_am2scorch",
-   "moves": 3935,
+   "moves": 3918,
    "checkpoints": 153,
    "won": true
   },
@@ -754,7 +755,7 @@
    "file": "campaigns/05_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 5287,
+   "moves": 5285,
    "checkpoints": 136,
    "won": true
   },
@@ -762,7 +763,7 @@
    "file": "campaigns/06_seed5_won.json",
    "kind": "campaign",
    "id": "campaign_seed5",
-   "moves": 3650,
+   "moves": 3656,
    "checkpoints": 157,
    "won": true
   },
@@ -770,8 +771,8 @@
    "file": "campaigns/07_seed6_won.json",
    "kind": "campaign",
    "id": "campaign_seed6",
-   "moves": 3847,
-   "checkpoints": 138,
+   "moves": 3974,
+   "checkpoints": 135,
    "won": true
   }
  ]
