@@ -4939,3 +4939,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   Kept as hard limits (earlier rulings): core + 3 rings of 3 segments, each ring turned 60°; segment-shaped stickers with a black
   die-cut border; icon only; BENCH beside the icon; highlighter seam for synergy, no arrow or label; our zine look, not the
   reference's blue shininess; stickers never holo; no people. The in-game view is untouched until a direction is picked.
+
+## 2026-11-30 Designer: art critic on the talent wheel looks, palette, revised versions of each
+- Verbatim: "run these optiosn through an art critic. Also look to have it comment on color pallette for this design.  THen render
+  me a version of each with the proposed changes from the art critic, and give me all 10 side by side"
+- Applied (PTT5): one critic pass over the five options (the in-game wheel and PTT4 A-D) with a palette review; each option is then
+  re-rendered with the critic's changes (palette changes included, as sketches only); the 10 are shown side by side. Hard limits
+  from earlier rulings stay (PTT4 brief); the game is untouched until a pick.
