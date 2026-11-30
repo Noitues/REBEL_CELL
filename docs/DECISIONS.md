@@ -4962,3 +4962,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   Icons bigger and bolder so they read at 1x. No white backing card and no white fill: the wheel sits on the ruled notebook
   page, and empty slots and the wheel's outlines are dashed ink lines over the notebook's own lines.
 - Not changed: wheel geometry and size, tag colours, pink core, acid seam with ink edge, BENCH beside the icon, icon only.
+
+## 2026-11-30 Designer: ship the PTT7 talent wheel (D stickers on the notebook)
+- Verbatim: "Ship it"
+- Approved look: PTT7 (art/ptt4-d @ 78c0dea2a; D:/rc_tmp/critic/ptt7/ptt7_sheet.png): D's raised die-cut stickers, coloured by
+  talent tag (pink #FF3DA8 DAMAGE SHRED; purple #B04DFF SNIPE BOMBARD; teal #00B3A4 SLOW SUPPORT; dark neon green #19C43A MEND ECON;
+  black #111111 BLOCK KIT untagged), pink core with ink bullseye, acid seam with 1.5 px ink edge, no white card or fill: the wheel
+  sits on the ruled notebook page; empty slots are dashed ink guides; 11 bold icons (36/40/44 px by ring, core 40).
+- The two new hex values and the tag-to-colour map are now approved with it. PTT8 ports it into the game (kit + view seam).
