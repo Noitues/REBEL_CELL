@@ -482,7 +482,7 @@
    "file": "raids/01_rref_snipe_strong_75.json",
    "kind": "raid",
    "id": "rref-snipe-strong-75",
-   "moves": 20
+   "moves": 17
   },
   {
    "file": "raids/02_raid75_brawler.json",
@@ -716,16 +716,16 @@
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 2142,
-   "checkpoints": 129,
+   "moves": 2115,
+   "checkpoints": 119,
    "won": true
   },
   {
    "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 2873,
-   "checkpoints": 145,
+   "moves": 3148,
+   "checkpoints": 139,
    "won": true
   },
   {
@@ -748,7 +748,7 @@
    "file": "campaigns/05_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 3493,
+   "moves": 3639,
    "checkpoints": 113,
    "won": true
   },
@@ -756,15 +756,15 @@
    "file": "campaigns/06_seed5_won.json",
    "kind": "campaign",
    "id": "campaign_seed5",
-   "moves": 2461,
-   "checkpoints": 124,
+   "moves": 2471,
+   "checkpoints": 126,
    "won": true
   },
   {
    "file": "campaigns/07_seed6_won.json",
    "kind": "campaign",
    "id": "campaign_seed6",
-   "moves": 3205,
+   "moves": 3206,
    "checkpoints": 132,
    "won": true
   }

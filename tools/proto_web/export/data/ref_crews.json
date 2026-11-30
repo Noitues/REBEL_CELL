@@ -127,7 +127,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -142,7 +156,21 @@
         "mod": "HOT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -157,7 +185,21 @@
         "mod": "SLOW",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -193,7 +235,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -206,7 +262,21 @@
         "k": "GL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -219,7 +289,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -255,7 +339,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -268,7 +366,21 @@
         "k": "GL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -281,7 +393,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -318,7 +444,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -332,7 +472,21 @@
         "k": "GL",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -346,7 +500,21 @@
         "k": "SLICK",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -386,7 +554,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -401,7 +583,21 @@
         "mod": "HOT",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -416,7 +612,21 @@
         "mod": "SLOW",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -452,7 +662,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -465,7 +689,21 @@
         "k": "GL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -478,7 +716,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -514,7 +766,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -528,7 +794,21 @@
         "mod": "HOT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -542,7 +822,21 @@
         "mod": "SLOW",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -581,7 +875,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -596,7 +904,21 @@
         "mod": "HOT",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -611,7 +933,21 @@
         "mod": "SLOW",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -648,7 +984,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -662,7 +1012,21 @@
         "k": "GL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -676,7 +1040,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -708,7 +1086,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -721,7 +1113,21 @@
         "k": "GL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -734,7 +1140,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -766,7 +1186,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -779,7 +1213,21 @@
         "k": "GL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -792,7 +1240,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -825,7 +1287,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -839,7 +1315,21 @@
         "k": "GL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -853,7 +1343,21 @@
         "k": "SLICK",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -886,7 +1390,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -901,7 +1419,21 @@
         "mod": "HOT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -916,7 +1448,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -952,7 +1498,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -965,7 +1525,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -978,7 +1552,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1014,7 +1602,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1027,7 +1629,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1040,7 +1656,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1077,7 +1707,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1091,7 +1735,21 @@
         "k": "RAIL",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1105,7 +1763,21 @@
         "k": "SMG",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1145,7 +1817,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1160,7 +1846,21 @@
         "mod": "HOT",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1175,7 +1875,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1211,7 +1925,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1224,7 +1952,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1237,7 +1979,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1273,7 +2029,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1287,7 +2057,21 @@
         "mod": "HOT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1301,7 +2085,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1340,7 +2138,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1355,7 +2167,21 @@
         "mod": "HOT",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1370,7 +2196,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1407,7 +2247,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1421,7 +2275,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1435,7 +2303,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -1467,7 +2349,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1480,7 +2376,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1493,7 +2403,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -1525,7 +2449,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1538,7 +2476,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1551,7 +2503,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -1584,7 +2550,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1598,7 +2578,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "HACKER",
@@ -1612,7 +2606,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -1646,7 +2654,21 @@
         "mod": "SHRED",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1661,7 +2683,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1676,7 +2712,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1712,7 +2762,21 @@
         "k": "LANCE",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1725,7 +2789,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1738,7 +2816,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1774,7 +2866,21 @@
         "k": "LANCE",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1787,7 +2893,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1800,7 +2920,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1837,7 +2971,21 @@
         "k": "LANCE",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1851,7 +2999,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1865,7 +3027,21 @@
         "k": "SMG",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1906,7 +3082,21 @@
         "mod": "SHRED",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1921,7 +3111,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1936,7 +3140,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -1972,7 +3190,21 @@
         "k": "LANCE",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -1985,7 +3217,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -1998,7 +3244,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2035,7 +3295,21 @@
         "mod": "SHRED",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2049,7 +3323,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2063,7 +3351,21 @@
         "mod": "BELT",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2103,7 +3405,21 @@
         "mod": "SHRED",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2118,7 +3434,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2133,7 +3463,21 @@
         "mod": "BELT",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2170,7 +3514,21 @@
         "k": "LANCE",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2184,7 +3542,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2198,7 +3570,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -2230,7 +3616,21 @@
         "k": "LANCE",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2243,7 +3643,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2256,7 +3670,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -2288,7 +3716,21 @@
         "k": "LANCE",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2301,7 +3743,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2314,7 +3770,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -2347,7 +3817,21 @@
         "k": "LANCE",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_GHOST",
+       "seg": [
+        "OVERRIDE",
+        "W_ACID",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2361,7 +3845,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SHOT",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -2375,7 +3873,21 @@
         "k": "SMG",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "DMG",
+        "W_EDGE",
+        "W_TRIGGER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -2408,7 +3920,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2423,7 +3949,21 @@
         "mod": "OPENER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2438,7 +3978,21 @@
         "mod": "REACH",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SCOPE",
+        "W_TRACER",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2474,7 +4028,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2487,7 +4055,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2500,7 +4082,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2536,7 +4132,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2549,7 +4159,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2562,7 +4186,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2599,7 +4237,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2613,7 +4265,21 @@
         "k": "RAIL",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2627,7 +4293,21 @@
         "k": "MARKS",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SCOPE",
+        "W_TRACER",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2667,7 +4347,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2682,7 +4376,21 @@
         "mod": "OPENER",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2697,7 +4405,21 @@
         "mod": "REACH",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "SCOPE",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2733,7 +4455,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2746,7 +4482,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2759,7 +4509,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2795,7 +4559,21 @@
         "k": "BARRIER",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2809,7 +4587,21 @@
         "mod": "OPENER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2823,7 +4615,21 @@
         "mod": "REACH",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2862,7 +4668,21 @@
         "k": "BARRIER",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2877,7 +4697,21 @@
         "mod": "OPENER",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2892,7 +4726,21 @@
         "mod": "REACH",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "SCOPE",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -2929,7 +4777,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2943,7 +4805,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -2957,7 +4833,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SCOPE",
+        "W_TRACER",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -2989,7 +4879,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3002,7 +4906,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3015,7 +4933,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3047,7 +4979,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3060,7 +5006,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3073,7 +5033,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3106,7 +5080,21 @@
         "k": "BARRIER",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_FOREMAN",
+       "seg": [
+        "MENDER",
+        "W_SANDBAG",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3120,7 +5108,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3134,7 +5136,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "SCOPE",
+        "W_TRACER",
+        "W_ACID",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3171,7 +5187,21 @@
         "mod": "REACH",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3185,7 +5215,21 @@
         "k": "MORTAR",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3199,7 +5243,21 @@
         "k": "MARKS",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3238,7 +5296,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3251,7 +5323,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3264,7 +5350,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3303,7 +5403,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3316,7 +5430,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3329,7 +5457,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3369,7 +5511,21 @@
         "k": "RAIL",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3383,7 +5539,21 @@
         "k": "MORTAR",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3397,7 +5567,21 @@
         "k": "MARKS",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3441,7 +5625,21 @@
         "mod": "REACH",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3455,7 +5653,21 @@
         "k": "MORTAR",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3469,7 +5681,21 @@
         "k": "MARKS",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3508,7 +5734,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3521,7 +5761,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3534,7 +5788,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3574,7 +5842,21 @@
         "mod": "REACH",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3587,7 +5869,21 @@
         "k": "MORTAR",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3600,7 +5896,21 @@
         "k": "MARKS",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3643,7 +5953,21 @@
         "mod": "REACH",
         "st": 4
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3657,7 +5981,21 @@
         "k": "MORTAR",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3671,7 +6009,21 @@
         "k": "MARKS",
         "st": 3
        }
-      ]
+      ],
+      "wheel": {
+       "core": "VETHANDS",
+       "seg": [
+        "REACH",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [
@@ -3711,7 +6063,21 @@
         "k": "RAIL",
         "st": 2
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3725,7 +6091,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3739,7 +6119,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3774,7 +6168,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3787,7 +6195,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3800,7 +6222,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3835,7 +6271,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3848,7 +6298,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_WRECK",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3861,7 +6325,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
@@ -3897,7 +6375,21 @@
         "k": "RAIL",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "SAPPER",
@@ -3911,7 +6403,21 @@
         "k": "MORTAR",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "SHRAPNEL",
+       "seg": [
+        "DMG",
+        "W_TRIGGER",
+        "W_EDGE",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      },
      {
       "cls": "GUNNER",
@@ -3925,7 +6431,21 @@
         "k": "MARKS",
         "st": 1
        }
-      ]
+      ],
+      "wheel": {
+       "core": "W_DEADSHOT",
+       "seg": [
+        "REACH",
+        "W_RELAY",
+        "W_TRACER",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      }
      }
     ],
     "devices": [],
