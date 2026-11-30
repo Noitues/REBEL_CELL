@@ -146,7 +146,18 @@ const FILE_KEYS: Dictionary = {
 	"fight_plans": ["note", "levers", "step_keys", "plans"],
 	"ops_vocabulary": OP_VOCABULARY_KEYS,
 	"start_config": ["note", "lever", "rosterRule", "config", "page_levers", "moves", "state"],
+	"cell_config": ["note", "lever", "cellRule", "config", "page_levers", "milestone_kinds", "streams", "moves", "state"],
+	"cell_doctrine": ["note", "rows"],
 }
+
+## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres
+## (BCellDoctrineData) from cell_doctrine.json; both schemas stay hand-written. Field name -> type ("int", "bool", "strs", "dict").
+const CELL_FIELDS: Array = [["doctrine_on", "bool"], ["slots_max", "int"], ["pick_n", "int"], ["milestones", "strs"], ["bench_talents", "dict"]]
+const CELL_CONFIG_FILE := "b_cell_config.tres"
+## One doctrine row's fields, in the .tres property order (id and proto_id last, like every per-row kind).
+const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
+	["lever", "str"], ["combo_of", "strs"], ["id", "id"], ["proto_id", "str"]]
+const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
 ## The fields in schema order, each with its type: "int", "str" or "strs" (PackedStringArray).
@@ -172,6 +183,9 @@ var configs: Dictionary = {}
 var new_tagged: Dictionary = {}
 ## SY7: the start config values (field name -> typed value), built from start_config.json.
 var start_props: Dictionary = {}
+## SY8: the cell config values (field name -> typed value) and the doctrine rows (Array of props, sorted by id).
+var cell_props: Dictionary = {}
+var cell_rows: Array = []
 var _info_cache: Dictionary = {}
 var _seen_ids: Dictionary = {}
 ## lever id -> Array of {config, value} over ALL configs (raid too: used only to cross-check grouped tables).
@@ -285,6 +299,101 @@ func start_config_tres() -> String:
 	return s
 
 
+## Reads one typed value of an export row (`what` names it in errors); a mismatch records an error.
+func _typed_value(what: String, v: Variant, type: String) -> Variant:
+	match type:
+		"int":
+			if not (v is int):
+				_err("%s must be an integer" % what)
+		"bool":
+			if not (v is bool):
+				_err("%s must be a boolean" % what)
+		"str", "id":
+			if not (v is String):
+				_err("%s must be a string" % what)
+		"dict":
+			if not (v is Dictionary):
+				_err("%s must be an object" % what)
+		_:
+			var a: PackedStringArray = PackedStringArray()
+			if not (v is Array):
+				_err("%s must be a list" % what)
+			else:
+				for x in v:
+					a.append(String(x))
+			return a
+	return v
+
+
+## Builds cell_props (cell_config.json `config`) and cell_rows (cell_doctrine.json `rows`): unknown, missing or mistyped field = error.
+func _build_cell() -> void:
+	cell_props = {}
+	cell_rows = []
+	var cfg: Dictionary = export["cell_config"]["config"]
+	var names: Array = []
+	for f in CELL_FIELDS:
+		names.append(f[0])
+		if not cfg.has(f[0]):
+			_err("cell_config.json: field %s missing" % f[0])
+			continue
+		cell_props[f[0]] = _typed_value("cell_config.json: " + String(f[0]), cfg[f[0]], String(f[1]))
+	for k in cfg.keys():
+		if not names.has(k):
+			_err("cell_config.json: unknown field %s (add it to BCellConfigData and CELL_FIELDS)" % k)
+	var rows: Array = export["cell_doctrine"]["rows"]
+	var dnames: Array = []
+	for f in DOCTRINE_FIELDS:
+		dnames.append(f[0])
+	var seen: Dictionary = {}
+	for r in rows:
+		var row: Dictionary = r
+		var props: Dictionary = {}
+		for f in DOCTRINE_FIELDS:
+			if not row.has(f[0]):
+				_err("cell_doctrine.json: row %s: field %s missing" % [row.get("id", "?"), f[0]])
+				continue
+			props[f[0]] = _typed_value("cell_doctrine.json: %s.%s" % [row.get("id", "?"), f[0]], row[f[0]], String(f[1]))
+		for k in row.keys():
+			if not dnames.has(k):
+				_err("cell_doctrine.json: row %s: unknown field %s (add it to BCellDoctrineData and DOCTRINE_FIELDS)" % [row.get("id", "?"), k])
+		if props.has("id"):
+			if seen.has(props["id"]):
+				_err("cell_doctrine.json: duplicate id %s" % props["id"])
+			seen[props["id"]] = true
+			cell_rows.append(props)
+	cell_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
+	for r in cell_rows:
+		for part in r["combo_of"]:
+			if not seen.has(String(part)):
+				_err("cell_doctrine.json: %s: combo part %s is not a doctrine id" % [r["id"], part])
+	var counts: Dictionary = export["export_info"]["counts"]
+	if int(counts.get("cell_config.json", 1)) != 1:
+		_err("export_info cell_config.json count is not 1")
+	if int(counts.get("cell_doctrine.json", -1)) != cell_rows.size():
+		_err("export_info cell_doctrine.json count %s != %d rows" % [counts.get("cell_doctrine.json", -1), cell_rows.size()])
+
+
+## The .tres text of the cell config.
+func cell_config_tres() -> String:
+	var s: String = "[gd_resource type=\"Resource\" script_class=\"BCellConfigData\" load_steps=2 format=3]\n\n"
+	s += "[ext_resource type=\"Script\" path=\"%s/b_cell_config_data.gd\" id=\"1_cfg\"]\n\n[resource]\nscript = ExtResource(\"1_cfg\")\n" % SCHEMA_DIR
+	for f in CELL_FIELDS:
+		s += "%s = %s\n" % [f[0], var_to_str(cell_props[f[0]])]
+	return s
+
+
+## The .tres text of one doctrine row (props from cell_rows).
+func cell_doctrine_tres(props: Dictionary) -> String:
+	var s: String = "[gd_resource type=\"Resource\" script_class=\"BCellDoctrineData\" load_steps=2 format=3]\n\n"
+	s += "[ext_resource type=\"Script\" path=\"%s/b_cell_doctrine_data.gd\" id=\"1_d\"]\n\n[resource]\nscript = ExtResource(\"1_d\")\n" % SCHEMA_DIR
+	for f in DOCTRINE_FIELDS:
+		if f[0] == "id":
+			s += "id = &%s\n" % JSON.stringify(String(props["id"]))
+		else:
+			s += "%s = %s\n" % [f[0], var_to_str(props[f[0]])]
+	return s
+
+
 ## Builds every resource and config in memory. Returns false when any error was recorded.
 func build() -> bool:
 	kinds = {}
@@ -301,6 +410,7 @@ func build() -> bool:
 	_collect_levers()
 	_build_configs()
 	_build_start_config()
+	_build_cell()
 	for spec in KIND_SPECS:
 		_build_kind(spec)
 	_build_singletons()
@@ -1574,9 +1684,24 @@ func _config_tres(cfg: String, entry: Dictionary) -> String:
 	return s
 
 
+## Where the doctrine rows live: next to the content root (content/cell_doctrine beside content/b).
+static func cell_doctrine_dir(content_dir: String) -> String:
+	return content_dir.get_base_dir().path_join(CELL_DOCTRINE_DIR)
+
+
 ## Writes everything. `scripts_dir` receives the generated config schemas. Stale files of a kind are removed.
 func write_all(content_dir: String, config_dir: String, scripts_dir: String, out_dir: String = DEFAULT_OUT) -> void:
 	_write(config_dir.path_join(START_CONFIG_FILE), start_config_tres())
+	_write(config_dir.path_join(CELL_CONFIG_FILE), cell_config_tres())
+	var cell_dir: String = cell_doctrine_dir(content_dir)
+	var cell_wanted: Dictionary = {}
+	for r in cell_rows:
+		var cp: String = cell_dir.path_join("%s.tres" % r["id"])
+		cell_wanted[cp] = true
+		_write(cp, cell_doctrine_tres(r))
+	for f in DirAccess.get_files_at(cell_dir):
+		if f.get_extension() == "tres" and not cell_wanted.has(cell_dir.path_join(f)):
+			DirAccess.remove_absolute(cell_dir.path_join(f))
 	_write(out_dir.path_join(NEW_LIST_FILE), new_list_text())
 	for cfg in CONFIGS:
 		_write(scripts_dir.path_join("b_%s_config_data.gd" % cfg), config_script_text(cfg))
@@ -1634,6 +1759,14 @@ func summary() -> Dictionary:
 	for f in START_FIELDS:
 		lines3.append("%s\t%s" % [f[0], canon(start_props.get(f[0]))])
 	out["start_config"] = {"count": START_FIELDS.size(), "hash": "\n".join(lines3).sha256_text()}
+	var lines4: PackedStringArray = PackedStringArray()
+	for f in CELL_FIELDS:
+		lines4.append("%s\t%s" % [f[0], canon(cell_props.get(f[0]))])
+	out["cell_config"] = {"count": CELL_FIELDS.size(), "hash": "\n".join(lines4).sha256_text()}
+	var lines5: PackedStringArray = PackedStringArray()
+	for r in cell_rows:
+		lines5.append("%s\t%s" % [r["id"], canon(r)])
+	out["cell_doctrine"] = {"count": cell_rows.size(), "hash": "\n".join(lines5).sha256_text()}
 	return out
 
 
@@ -1670,4 +1803,25 @@ static func summary_of_written(content_dir: String, config_dir: String) -> Dicti
 		for f in START_FIELDS:
 			lines3.append("%s\t%s" % [f[0], canon(res3.get(f[0]))])
 	out["start_config"] = {"count": lines3.size(), "hash": "\n".join(lines3).sha256_text()}
+	var res4: Resource = ResourceLoader.load(config_dir.path_join(CELL_CONFIG_FILE), "", ResourceLoader.CACHE_MODE_IGNORE)
+	var lines4: PackedStringArray = PackedStringArray()
+	if res4 != null:
+		for f in CELL_FIELDS:
+			lines4.append("%s\t%s" % [f[0], canon(res4.get(f[0]))])
+	out["cell_config"] = {"count": lines4.size(), "hash": "\n".join(lines4).sha256_text()}
+	var cdir: String = cell_doctrine_dir(content_dir)
+	var cids: Array[String] = []
+	for f in DirAccess.get_files_at(cdir):
+		if f.get_extension() == "tres":
+			cids.append(f)
+	IdSort.sort_ids(cids)
+	var lines5: PackedStringArray = PackedStringArray()
+	for f in cids:
+		var res5: Resource = ResourceLoader.load(cdir.path_join(f), "", ResourceLoader.CACHE_MODE_IGNORE)
+		if res5 == null or not res5 is BContent:
+			lines5.append("%s\t<unloadable>" % f)
+			continue
+		var props5: Dictionary = res5.to_canonical()
+		lines5.append("%s\t%s" % [props5["id"], canon(props5)])
+	out["cell_doctrine"] = {"count": cids.size(), "hash": "\n".join(lines5).sha256_text()}
 	return out

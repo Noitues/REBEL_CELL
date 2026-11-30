@@ -143,6 +143,39 @@ func roster_rule() -> int:
 	return cc.roster_rule if roster_rule_override < 0 else roster_rule_override
 
 
+## SY8: a golden header's `levers` (page lever id -> value, e.g. {activeMax: 2}) applied to THIS session: the start config and the
+## campaign config are replaced by private copies with the values set (the shipped resources are never written). A lever that sits in
+## neither config is returned in the result (the caller fails on it); `botCellFirst` is the page bot's choice (the moves carry the
+## picks), so it is accepted and has no effect here.
+func apply_levers(levers: Dictionary) -> PackedStringArray:
+	var unknown: PackedStringArray = PackedStringArray()
+	var sc_own: BStartConfigData = null
+	var cc_own: BCampaignConfigData = null
+	var proto_of: Dictionary = BCampaignConfigData.PROTO_IDS
+	for lv in levers.keys():
+		var page_id: String = String(lv)
+		var start_field: String = page_id.to_snake_case()
+		var done: bool = false
+		if sc.get(start_field) != null:
+			if sc_own == null:
+				sc_own = sc.duplicate() as BStartConfigData
+			sc_own.set(start_field, levers[lv])
+			done = true
+		for fname in proto_of.keys():
+			if String(proto_of[fname]) == page_id:
+				if cc_own == null:
+					cc_own = cc.duplicate() as BCampaignConfigData
+				cc_own.set(String(fname), levers[lv])
+				done = true
+		if not done:
+			unknown.append(page_id)
+	if sc_own != null:
+		sc = sc_own
+	if cc_own != null:
+		cc = cc_own
+	return unknown
+
+
 ## PTT2a: operatives keep their talents on the sticker wheel (TalentWheel): the game's rules with the wheel config on.
 func wheel_on() -> bool:
 	return paired() and BTalentWheelConfigData.shipped().wheel_on
@@ -1448,10 +1481,13 @@ func digest() -> Dictionary:
 	var kit: Dictionary = {}
 	for k in c.kit.keys():
 		kit[String(k)] = c.kit[k]
-	return {"screen": c.screen, "heat": c.heat, "hq": [c.hq_hp, c.hq_max], "credits": c.credits, "step": c.step,
+	var out: Dictionary = {"screen": c.screen, "heat": c.heat, "hq": [c.hq_hp, c.hq_max], "credits": c.credits, "step": c.step,
 		"result": c.result if c.result != "" else null, "end_kind": c.end_kind if c.end_kind != "" else null, "safety_net": c.safety_net,
 		"imps": imps, "hacks": Array(c.hacks), "kit": kit, "ops_unlocked": Array(c.ops), "lost_ops": Array(c.lost_ops), "crew": crew,
 		"sites": ",".join(sp), "fights_n": c.fights.size(), "raids_n": c.raids.size(), "moves": c.moves,
 		"stations": {"at": at, "last": c.stn_last if c.stn_last >= 0 else null, "paid": c.stn_paid, "launches": la, "regroup": rg,
 			"adv": {"op": c.adv["op"], "site": c.adv["site"]} if not c.adv.is_empty() else null, "n": c.stn_n.duplicate()},
 		"last": c.last.get("outcome") if not c.last.is_empty() else null}
+	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
+		out["cell"] = cell.digest()
+	return out

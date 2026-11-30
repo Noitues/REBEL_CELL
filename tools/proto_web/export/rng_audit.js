@@ -12,7 +12,9 @@ const BY_FN=[
   ["spinAt","fight spin (per turn)"],["escOrderOf","fight escalation order"],["streetGen","street (per site visit)"],["uniqueRoll","unique roll"],
   ["orand","operatives (orng)"],["rollSet","operatives (orng)"],["doctrineOf","raid doctrine pick"],["genLayout","raid layout"],["genPaths","raid layout"],["maybeRaid","raid source"],["routeFor","raid source"],
   /* SY4d (v44): the city armory roll, its own state per station and raid (armSeed), read-only: a stand-in raid state */
-  ["armoryRoll","city armory (per station and raid)"]];
+  ["armoryRoll","city armory (per station and raid)"],
+  /* V53 (v53-1): the cell layer, each draw on a fresh stream of its own */
+  ["cellSync","cell crack (per crack)"],["cellRollOffer","cell milestone offer (per offer)"]];
 
 function frames(stack){
   const out=[];for(const l of String(stack).split("\n").slice(1)){
@@ -24,7 +26,7 @@ function frames(stack){
 function audit(loadPage,campaigns,apply,lineOffset){const OFF=lineOffset||0;
   Error.stackTraceLimit=24;
   const streams={},unknown={},byFn={};let total=0;
-  for(const e of campaigns){const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(e.seed);
+  for(const e of campaigns){const c=loadPage();if(e.levers)vm.runInContext("Object.assign(CL,"+JSON.stringify(e.levers)+")",c);c.CMA.dev.exact(true);c.CMA.newCampaign(e.seed);
     const X=vm.runInContext("__XP",c);
     X.rng=s=>{total++;const C=c.CMA.C;const fr=frames(new Error().stack);const user=fr.filter(f=>!GENERIC.has(f.fn));const helper=fr.length&&fr[0].fn&&fr[0].fn!=="rnd"?fr[0].fn:(fr[1]?fr[1].fn:"rnd");
       /* the draw's own helper: the frame right above rnd (shuffle / pick / the function itself) */

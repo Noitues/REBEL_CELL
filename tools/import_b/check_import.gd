@@ -79,6 +79,11 @@ static func _validate_all(content_dir: String, config_dir: String) -> PackedStri
 	for cfg in Lib.CONFIGS:
 		paths.append(config_dir.path_join("b_%s_config.tres" % cfg))
 	paths.append(config_dir.path_join(Lib.START_CONFIG_FILE))
+	paths.append(config_dir.path_join(Lib.CELL_CONFIG_FILE))
+	var cdir: String = Lib.cell_doctrine_dir(content_dir)
+	for f in DirAccess.get_files_at(cdir):
+		if f.get_extension() == "tres":
+			paths.append(cdir.path_join(f))
 	IdSort.sort_ids(paths)
 	for p in paths:
 		var res: Resource = ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE)

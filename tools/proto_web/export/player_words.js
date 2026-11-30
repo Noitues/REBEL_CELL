@@ -22,5 +22,5 @@ function walk(v,key,all){
   if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=walk(v[k],k,all);if(o.id==="PAYLOAD"&&o.name==="PAYLOAD")o.name="RUPTURE";return o}
   return v}
 /* rel = the table's file name (relative to data/) */
-function fixWords(rel,obj){if(rel.startsWith("golden/")||rel==="code_only.json")return obj;return walk(obj,"",VALUE_TABLES.has(rel))}
+function fixWords(rel,obj){if(rel.startsWith("golden/")||rel==="code_only.json"||rel.startsWith("cell_"))return obj;/* V53: the cell tables keep the port's own words (card, wedge): they are the port's content text */return walk(obj,"",VALUE_TABLES.has(rel))}
 module.exports={fixWords,fixText};
