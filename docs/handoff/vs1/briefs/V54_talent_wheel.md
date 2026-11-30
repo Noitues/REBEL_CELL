@@ -6,6 +6,13 @@ Port: DECISIONS headings "PTT2a", "PTT2b" (about lines 17836-17902; 17926 is vie
 minor_max 2, chain_max 3, tier / tag pool), `content/talent_wheel/*.tres` (13 files: 12 signatures, 8 MINORs as the
 port has them), and the core code (grep `talent_wheel`, `W_CHAIN`, `sheet_minors` under scripts/core).
 
+## Item 0 (parity fix found by the port's PV1 replay @ b673c4e37; do it first, its own page commit)
+DEAD MAN'S SWITCH: the page's `flip()` (near line 1068) tests `!ev.fresh` before it sets `ev.dm`. The port
+(`scripts/core/.../takeover_hooks.gd`, ONCE_END about line 138) spends the once on a fresh lost wedge, which then does
+not fire. Mirror the port: drop the fresh test. No lever (it is a bug against the implant text). Re-record the goldens
+it changes and name them (the port expects `fights/02_ref_fire_strong_boss.json` move 42 to change); `golden_port` must
+still replay 0 mismatches.
+
 ## Items (master lever `wheelRule` 1; 0 = v53: the flat pick 1 of 3 list)
 1. Level 2: pick 1 of 3 signature cores. Levels 3-5: a sheet of 1 MAJOR + 2 MINOR each, placed on the 3x3 rings
    (geometry: ring counts and offsets from the config; adjacency and overlap exactly as the port computes them).
