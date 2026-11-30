@@ -177,8 +177,7 @@ func _event_move() -> String:
 		return "implant"
 	var targets: Array = gs.ss.upgrade_targets(gs.ss.runner())  # PTU1 ST2: the stash's UPGRADE sticker goes on the first un-upgraded sticker
 	if targets.is_empty():
-		failure = "a stash with nothing to take (no implant, full health, every sticker upgraded)"
-		return ""
+		return "leave"  # SLV1: a stash with nothing to take (full health, no implant, every sticker upgraded) is left
 	return "upgrade:%d" % (targets[0] as TakeoverCardState).id
 
 
