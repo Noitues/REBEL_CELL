@@ -25,6 +25,12 @@ const RIM_A := 0.85
 const W_INSET := 0.05
 const W_ARC_STEPS := 10
 const W_ICON := 0.8
+## PTT3: the core sticker's pictogram (share of the radius), the pen loop's wobble (px), waves, line width (px) and alpha.
+const CORE_ICON := 1.15
+const PEN_WOBBLE := 0.5
+const PEN_WAVES := 3.0
+const PEN_PX := 2.5
+const PEN_A := 0.95
 ## A pictogram's line width as a share of its square.
 const LINE := 0.085
 ## The doctrine ids the kit has a motif for (the suffix after `b_cell_doctrine_`).
@@ -154,6 +160,48 @@ static func _fill(ci: CanvasItem, poly: PackedVector2Array, col: Color) -> void:
 		ci.draw_colored_polygon(poly, col)
 
 
+## PTT3: the round core sticker of the talent wheel: a disc at `c`, radius `r`, die-cut like `doctrine_wedge` (a drop shadow, an edge in
+## `die_col`, an ink keyline, a bevel, the colour `tint`), the pictogram `key` (a `motif` key, e.g. "tal_DAMAGE") on it. `off` greys it.
+static func core_sticker(ci: CanvasItem, c: Vector2, r: float, tint: Color, die_col: Color = Palette.STICKER_DIE_CUT, key: String = "",
+		off: bool = false) -> void:
+	var a: float = 0.55 if off else 1.0
+	var base: Color = Palette.DISABLED if off else tint
+	var inner: float = 1.0 - DIE - KEYLINE
+	ci.draw_circle(c + DROP * r, r, Color(Palette.INK, DROP_A * a))
+	ci.draw_circle(c, r, Color(die_col, a))
+	ci.draw_circle(c, r * (1.0 - DIE), Color(Palette.INK, a))
+	ci.draw_circle(c, r * inner, Color(base.lightened(BEVEL_LIGHT), a))
+	ci.draw_circle(c + Vector2(0.0, r * BEVEL), r * (inner - BEVEL), Color(base.darkened(BEVEL_DARK), a))
+	ci.draw_circle(c + Vector2(0.0, r * BEVEL * 0.4), r * (inner - BEVEL * 1.4), Color(base, a))
+	var m: float = r * CORE_ICON
+	motif(ci, key, Rect2(c - Vector2(m, m) * 0.5, Vector2(m, m)), Palette.INK, Palette.PAPER, a)
+
+
+## PTT3: the BENCH tag drawn at compass angle `deg` (its text turned upright on the lower half), centred on `at`, `sz` big
+## (`bench_tag_size`).
+static func bench_tag_rot(ci: CanvasItem, at: Vector2, deg: float, sz: Vector2, words: String, font: Font, fs: int) -> void:
+	var rot: float = deg_to_rad(deg)
+	if deg > 90.0 and deg < 270.0:
+		rot += PI
+	ci.draw_set_transform(at, rot, Vector2.ONE)
+	bench_tag(ci, Rect2(-sz * 0.5, sz), words, font, fs)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## PTT3: a closed pen loop round `poly`: one ink line with a slow wobble (`seed` sets its phase) that closes on itself.
+static func pen_loop(ci: CanvasItem, poly: PackedVector2Array, seed: int) -> void:
+	var n: int = poly.size()
+	if n < 3:
+		return
+	var pts := PackedVector2Array()
+	for i in n:
+		var t: float = float(i) / float(n)
+		var nrm: Vector2 = (poly[(i + 1) % n] - poly[(i - 1 + n) % n]).orthogonal().normalized()
+		pts.append(poly[i] + nrm * sin(TAU * (PEN_WAVES + seed % 3) * t + float(seed)) * PEN_WOBBLE)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color(Palette.INK, PEN_A), PEN_PX, true)
+
+
 ## The BENCH tag: an amber plate, a bench in a square at the left, the word.
 static func bench_tag_size(font: Font, words: String, fs: int) -> Vector2:
 	var sz: Vector2 = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
@@ -236,7 +284,10 @@ static func motif(ci: CanvasItem, key: String, r: Rect2, ink: Color, hi: Color, 
 			ci.draw_colored_polygon(_pts(r, f), c)
 			ci.draw_colored_polygon(_pts(r, [[0.5, 0.5], [0.6, 0.7], [0.55, 0.84], [0.45, 0.84], [0.4, 0.7]]), h)
 		_:
-			ci.draw_arc(_p(r, 0.5, 0.5), r.size.x * 0.34, 0.0, TAU, 20, c, w, true)
+			if TalentPictograms.has_key(key):
+				TalentPictograms.draw(ci, key, r, ink, hi, a)
+			else:
+				ci.draw_arc(_p(r, 0.5, 0.5), r.size.x * 0.34, 0.0, TAU, 20, c, w, true)
 
 
 ## A bench: the seat, the backrest and two legs.
