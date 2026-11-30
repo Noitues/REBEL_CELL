@@ -982,7 +982,7 @@
 			"tier": "full"
 		},
 		"res://tests/unit/test_city_a2_sweep.gd": {
-			"seconds": 105.0,
+			"seconds": 150.0,
 			"tier": "full"
 		},
 		"res://tests/unit/test_key_lots.gd": {

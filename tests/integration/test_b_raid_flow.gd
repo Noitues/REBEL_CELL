@@ -10,7 +10,7 @@ extends GutTest
 const SCENE := "res://scenes/b/b_game.tscn"
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
 const SAVE := "user://gut_raid_b.save"
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const MAX_ROUNDS := 12
 
 var game: BGame = null

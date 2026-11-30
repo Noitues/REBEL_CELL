@@ -7,7 +7,7 @@ extends GutTest
 const SCENE := "res://scenes/b/b_game.tscn"
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const Gen := preload("res://tests/unit/test_street_generator.gd")
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const SAVE := "user://gut_ptr1.save"
 
 var game: BGame = null

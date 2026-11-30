@@ -1,6 +1,6 @@
 class_name TakeoverDigest
 extends RefCounted
-## The golden fight digest of a Takeover state (tools/proto_web/export/data/golden/README.md, "Fight digest";
+## The golden fight digest of a Takeover state (tools/proto_web/export/golden_port/README.md, "Fight digest";
 ## page replay_golden.js `fightDigest`), and a field-by-field comparison that names the first difference.
 
 

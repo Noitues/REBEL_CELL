@@ -89,3 +89,9 @@ is `code_only.json` -> `functions[<path>]`. Domain-qualified lever ids: the netr
 | Reference decks and crews, scenarios, golden runs | `content/b/ref_deck`, `ref_crew`; test fixtures under `tests/fixtures/b_*`; parity tests `test_takeover_golden_fights`, `test_street_golden`, `test_raid_golden`, `test_campaign_golden` |
 
 The mapping rules live in `docs/design/campaign_b/PORT_SPEC.md` section 4 (rules 4.1, data 4.2, views 4.3). Known gaps of this export: PORT_SPEC section 3.1.
+
+## VS1 notes (2026-11-29)
+- Scripts, `ops/` and fixtures are the port's versions (port-campaign-b); local changes: `replay_golden.js` env `GOLD` (another golden folder) and `RC_LEVERS_CL` / `RC_LEVERS_LV` (JSON lever overrides on every fresh page); `export_proto.js` drops a scripted fight that no longer plays (warning, not fatal: `sf-cordon` under V51 rules).
+- `golden_port/` = the port's own goldens (63 fights, 41 raids, 3 campaigns, recorded under its `proto_replay` old rules). They replay with 0 mismatches (107 files, 14811 steps) through this page with the V51 levers at their old values:
+  `GOLD=tools/proto_web/export/golden_port RC_LEVERS_CL='{overCapPay:1,mfFreeMove:1,stashUp:0}' RC_LEVERS_LV='{allAct:0,drawReshuffle:0}' node tools/proto_web/export/replay_golden.js`
+- V52: `data/start_config.json` (b_start_config.tres fields), `roster_fixture.js` (take / bench / field / sell checks, preview == paid), `--record-campaigns` uses `CMA_BOT.startMoves`.

@@ -269,6 +269,25 @@ const PROTO_IDS: Dictionary = {
 	"route_sup_once": "routeSupOnce",
 	"route_rule": "routeRule",
 	"sup_override": "supOverride",
+	"mf_free_move": "mfFreeMove",
+	"stash_up": "stashUp",
+	"over_cap_pay": "overCapPay",
+	"bot_prefix": "botPrefix",
+	"reward_offer_n": "rewardOfferN",
+	"reward_pools": "rewardPools",
+	"reward_upgrades": "rewardUpgrades",
+	"start_offer_n": "startOfferN",
+	"start_pick_n": "startPickN",
+	"bot_class": "botClass",
+	"bot_count": "botCount",
+	"bot_level": "botLevel",
+	"bot_weapon_star": "botWeaponStar",
+	"bot_weapons": "botWeapons",
+	"roster_rule": "rosterRule",
+	"active_max": "activeMax",
+	"roster_cap": "rosterCap",
+	"sell_pct": "sellPct",
+	"sell_per_level": "sellPerLevel",
 }
 
 @export_group("(no group)")
@@ -946,6 +965,56 @@ const PROTO_IDS: Dictionary = {
 @export_group("v50 dock (0/1)")
 ## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
 @export var sup_override: int = 0
+
+@export_group("v51 PTU1 (port)")
+## v51 PTU1 (port): 1 = the first mainframe card action of a street is free (v50); 0 = every card action costs credits
+@export var mf_free_move: int = 0
+## v51 PTU1 (port): 1 = the stash (terminal) gives ONE free upgrade of a chosen un-upgraded card, a pick among implant / upgrade / patch-up, no random cards; 0 = v50 'upgrade 2 random cards'
+@export var stash_up: int = 0
+
+@export_group("v51 RW17 (port)")
+## v51 RW17 (port): 1 = held segments past the per-type asset cap pay credits (v50); 0 = they pay and record nothing
+@export var over_cap_pay: int = 0
+
+@export_group("v52 PRS1")
+## v52 PRS1: bot callsign prefix
+@export var bot_prefix: String = ""
+## v52 PRS1: entries on the netrun-complete reward page
+@export var reward_offer_n: int = 0
+## v52 PRS1: reward pools (comma list: op, imp, impup, wpn, upg), one entry each, in this order before the shuffle
+@export var reward_pools: String = ""
+## v52 PRS1: workshop items the upg pool may offer (comma list: slot, inv, depot, vault, repair)
+@export var reward_upgrades: String = ""
+## v52 PRS1: class + implant pairs offered at the start
+@export var start_offer_n: int = 0
+## v52 PRS1: pairs the player picks at the start
+@export var start_pick_n: int = 0
+
+@export_group("v52 PRS1 (port placeholder)")
+## v52 PRS1 (port placeholder): bot class
+@export var bot_class: String = ""
+## v52 PRS1 (port placeholder): raid bots at most; they fill empty active places (min of this and activeMax minus the active crew)
+@export var bot_count: int = 0
+## v52 PRS1 (port placeholder): bot level
+@export var bot_level: int = 0
+## v52 PRS1 (port placeholder): bot weapon star
+@export var bot_weapon_star: int = 0
+## v52 PRS1 (port placeholder): bot weapons (comma list, no traits)
+@export var bot_weapons: String = ""
+
+@export_group("v52 PRS1 / PRS2 (port)")
+## v52 PRS1 / PRS2 (port): 1 = the start offers startOfferN class + implant pairs (pick startPickN), recruiting only through the netrun-complete reward page (nreward: one entry per pool of rewardPools, cut to rewardOfferN, an operative always among them), roster rosterCap with at most activeMax fighting (the rest on the bench), sell an operative (sellPct % of the recruit price + sellPerLevel per level above 1, asks to confirm), raid bots fill empty active places; 0 = v51
+@export var roster_rule: int = 0
+
+@export_group("v52 PRS2")
+## v52 PRS2: operatives that fight in one raid at most (also the crew size below which a recruit is free)
+@export var active_max: int = 0
+## v52 PRS2: operatives the cell holds at most, bench included
+@export var roster_cap: int = 0
+## v52 PRS2: percent of the recruit price paid for a sold operative
+@export var sell_pct: int = 0
+## v52 PRS2: credits added per operative level above 1 when selling
+@export var sell_per_level: int = 0
 
 
 func kind_name() -> String:

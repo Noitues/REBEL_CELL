@@ -300,3 +300,6 @@ wave_step = 3
 enrage_turn = 0
 open_len = 3
 plan_rule = 1
+draw_reshuffle = 1
+pointed_acts = 2
+all_act = 1

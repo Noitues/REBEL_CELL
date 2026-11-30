@@ -211,6 +211,9 @@
   "recruitFreeShort": 1,
   "relicOffer": 2,
   "rewardClass": 2,
+  "rewardOfferN": 3,
+  "rewardPools": "op,imp,impup,wpn,upg",
+  "rewardUpgrades": "slot,inv,depot,vault,repair",
   "starterMaxCost": 3,
   "starterSize": 10,
   "starterWeapons": 1

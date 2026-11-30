@@ -4,7 +4,7 @@ extends SceneTree
 ## (and per config). Also checks that the generated config schemas on disk equal what the export implies,
 ## and that every written resource passes validate(). Exits 1 on any difference.
 ##   godot --headless --path . -s tools/import_b/check_import.gd
-## Options after `--`: --export <dir> --content <dir> --config <dir> --scripts <dir>.
+## Options after `--`: --export <dir> --content <dir> --config <dir> --scripts <dir> --out <dir>.
 
 const Lib := preload("res://tools/import_b/b_import_lib.gd")
 const Importer := preload("res://tools/import_b/import_b.gd")
@@ -17,7 +17,7 @@ func _init() -> void:
 	if not (lib.load_export(String(opts["export"])) and lib.build()):
 		problems.append_array(lib.errors)
 	else:
-		problems.append_array(compare(lib, String(opts["content"]), String(opts["config"]), String(opts["scripts"])))
+		problems.append_array(compare(lib, String(opts["content"]), String(opts["config"]), String(opts["scripts"]), String(opts["out"])))
 	for line in lib.report:
 		print(line)
 	for p in problems:
@@ -27,7 +27,7 @@ func _init() -> void:
 
 
 ## The differences between the in-memory build of `lib` and what is on disk. Empty = equal.
-static func compare(lib: RefCounted, content_dir: String, config_dir: String, scripts_dir: String) -> PackedStringArray:
+static func compare(lib: RefCounted, content_dir: String, config_dir: String, scripts_dir: String, out_dir: String = Lib.DEFAULT_OUT) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	var want: Dictionary = lib.summary()
 	var got: Dictionary = Lib.summary_of_written(content_dir, config_dir)
@@ -54,6 +54,17 @@ static func compare(lib: RefCounted, content_dir: String, config_dir: String, sc
 			problems.append("%s: generated schema missing" % path)
 		elif f.get_as_text() != lib.config_script_text(cfg):
 			problems.append("%s: differs from the schema the levers imply (re-run import_b)" % path)
+	var list_path: String = out_dir.path_join(Lib.NEW_LIST_FILE)
+	var lf: FileAccess = FileAccess.open(list_path, FileAccess.READ) if FileAccess.file_exists(list_path) else null
+	if lf == null:
+		problems.append("%s: missing (re-run import_b)" % list_path)
+	elif lf.get_as_text() != lib.new_list_text():
+		problems.append("%s: differs from the ids tagged %s in the export (re-run import_b)" % [list_path, Lib.NEW_FLAG])
+	else:
+		var n_new: int = 0
+		for k in lib.new_tagged.keys():
+			n_new += (lib.new_tagged[k] as Array).size()
+		print("%-16s %4d ids tagged %s" % ["new_list", n_new, Lib.NEW_FLAG])
 	problems.append_array(_validate_all(content_dir, config_dir))
 	return problems
 
@@ -67,6 +78,7 @@ static func _validate_all(content_dir: String, config_dir: String) -> PackedStri
 				paths.append(content_dir.path_join(k).path_join(f))
 	for cfg in Lib.CONFIGS:
 		paths.append(config_dir.path_join("b_%s_config.tres" % cfg))
+	paths.append(config_dir.path_join(Lib.START_CONFIG_FILE))
 	IdSort.sort_ids(paths)
 	for p in paths:
 		var res: Resource = ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE)

@@ -26,7 +26,12 @@ const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig
 	"b_end_screen.gd": ["ARCHIVE"],  # A-136: the D1 memo's department label (tr), not the card
 	"b_raid_board.gd": ["REACH"],  # art world r3: the held weapon's REACH chip caption (tr), not the mod
 	"b_weapons_screen.gd": ["DMG", "REACH"],  # SC1b: the weapon card's stat-bar captions (tr), not the talent / mod
-	"b_hq_screen.gd": ["STAR"]}  # HQ A8: the work order's STAR stepper caption (tr), not the talent
+	"b_hq_screen.gd": ["STAR", "ARCHIVE"],
+	"b_street_run.gd": ["sl"],  # a local dictionary key (the under-street slot), not the plan step
+	"b_jump_driver.gd": ["cr"],  # the credits pay kind, as in b_campaign_session.gd
+	"b_fight_play.gd": ["BLOCK", "BULWARK", "SEALED", "VIRUS"],  # translated words / captions, not the ids
+	"b_game.gd": ["ARCHIVE"],  # the department label (tr)
+	"b_dossier_screen.gd": ["ARCHIVE", "COMBO"]}  # captions (tr)  # HQ A8: the work order's STAR stepper caption (tr), not the talent
 
 var _lib: RefCounted = null
 
@@ -46,7 +51,7 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
 	assert_eq(int(summary["fight_plan"]["count"]), 337, "v45: one fight plan per wheel x strength row (SY5)")
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 573, "573 non-raid levers (v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 595, "595 non-raid levers (v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
 	assert_eq(int(summary["raid_config"]["count"]), 289, "289 raid levers (v50: supOverride; v44: armoryRule, resupplyOffers, resupplyReroll, resupplyAuction; v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
@@ -86,8 +91,23 @@ func test_every_id_is_namespaced_and_collides_with_no_old_content() -> void:
 	var expected: int = Lib.CONFIGS.size()
 	for k in _lib.kinds.keys():
 		expected += _lib.kinds[k].size()
+	# port-authored Campaign B content outside the importer: content/talent_wheel (13) and content/cell_doctrine (6)
+	expected += 19
 	assert_eq(b_ids, expected, "every Campaign B resource is registered once")
 	registry.free()
+
+
+## SY7: the new_1129 tag is stripped from the rows and listed by kind; the start config is generated from start_config.json.
+func test_new_1129_tags_are_listed_and_stripped() -> void:
+	var lib: RefCounted = Lib.new()
+	var data: Dictionary = {"cards": [{"id": "A", "new_1129": true}, {"id": "B", "new_1129": false}, {"id": "C"}],
+		"weapons": {"ZED": {"new_1129": true, "x": 1}, "AXE": {"x": 2}}}
+	lib._collect_new("file", data, "file", 0)
+	assert_eq(lib.new_tagged, {"file.cards": ["A"], "file.weapons": ["ZED"]}, "tagged ids by kind")
+	assert_false(JSON.stringify(data).contains("new_1129"), "the tag is stripped before the rows are mapped")
+	assert_eq(lib.new_list_text(), JSON.stringify({"file.cards": ["A"], "file.weapons": ["ZED"]}, " ", true) + "\n")
+	var shipped: BStartConfigData = load("res://content/config/b_start_config.tres")
+	assert_eq(int(_lib.start_props["roster_cap"]), shipped.roster_cap, "b_start_config.tres equals start_config.json")
 
 
 func test_the_raid_kit_is_imported() -> void:
@@ -99,7 +119,7 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("862 levers = 862 imported"), "all 862 levers are imported (v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
+	assert_true(report.contains("884 levers = 884 imported"), "all 884 levers are imported (v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
 	assert_eq(_lib.configs["raid"]["fields"].size(), 289, "289 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")

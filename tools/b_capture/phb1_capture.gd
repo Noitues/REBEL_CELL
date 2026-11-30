@@ -6,7 +6,7 @@ extends Node
 
 const SCENE := "res://scenes/b/b_game.tscn"
 const Golden := preload("res://tests/unit/test_campaign_golden.gd")
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns"
 const SEED := 2
 const SETTLE := 40
 const MOVE_CAP := 3000

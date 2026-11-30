@@ -7,7 +7,7 @@ extends GutTest
 const SCENE := "res://scenes/b/b_menu.tscn"
 const VIEW := Vector2(1280, 720)
 const PATH := "user://s8b_menu_flow_test.save"
-const GOLDEN := "res://tools/proto_web/export/data/golden/campaigns/01_seed2_won.json"
+const GOLDEN := "res://tools/proto_web/export/golden_port/campaigns/01_seed2_won.json"
 
 var got: Array = []
 
