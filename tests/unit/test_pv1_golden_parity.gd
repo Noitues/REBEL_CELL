@@ -40,33 +40,27 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 
 ## Raids: the same replay as test_raid_golden, on the V51 raid set and its fixtures (tools/proto_web/export/raid_fixture.js and
 ## route_fixture.js, written to tests/fixtures/b_raid_v51). Known-diff files: file -> reason.
-## V54: the page tags a proc in a frame's `fired` list only for the SCOPE / OVERRIDE / COMBO talents (a.scope, a.override, a.combo); the wheel
-## talents' effects (a.farAdd, a.vsJamAdd, a.vsHurt) add their damage untagged. The port's field names are shared (`far_dmg`, `vs_jam_dmg`,
-## `vs_hurt_dmg`; talent_wheel.json ops use them), so RaidRoundResolver tags every one of them. Damage, kills, chains and every other digest
-## field match (tried with the three tags off: only SCOPE's legitimate LONG SHOT then differs); only the NAME in `fired` differs.
-const _WHY_FIRED_TAG := "b: `fired` proc name (%s, %s): the page does not tag a wheel talent's %s, the port tags it (shared act field, RaidRoundResolver._dmg_of). Damage and every other digest field match."
-const KNOWN_DIFF_RAIDS := {
-	"12_rref_redirect_ok_50.json": _WHY_FIRED_TAG % ["step 14 round", "port LONG SHOT first", "far_dmg (W_DEADSHOT)"],
-	"31_dock_purge_4.json": _WHY_FIRED_TAG % ["step 15 round", "port LONG SHOT", "far_dmg (W_DEADSHOT)"],
-	"35_route_hold_25.json": _WHY_FIRED_TAG % ["step 9 round", "port OVERRIDE", "vs_jam_dmg"],
-	"38_route_heat100.json": _WHY_FIRED_TAG % ["step 8 round", "port CHAIN RUNNER", "vs_hurt_dmg"],
-}
+## V54 had four (b) files (the page did not tag a wheel talent proc in `fired`); V55 names them as RaidRoundResolver._dmg_of does, so the list is empty.
+## A city-grid raid (gspec.cg, lever gridSource 1) replays on its grid through gspec.generated (export/cg_layout.js: W, H, hq, paths, sites, water, spur).
+const KNOWN_DIFF_RAIDS := {}
 ## PV2: BCampaignSession.paired() = city_mode OR b_campaign_config roster_rule == 1, so the page's rosterRule 1 start / roster / bench /
 ## raid bots / doctrine / wheel play without a city and every replay passes `start` (SY8, V53: and the digest's `cell` block, which the
-## port now writes, BCellDoctrine.digest; a stress golden's header levers are applied, BCampaignSession.apply_levers). All seven V53
-## campaigns (5 + the 2 seed-3 stress goldens) diverge at the first street fight (21 checkpoints reached in all) because the port's
-## live street is the PNB1 branching street (StreetGenerator branch, street_branch.tres) and the page's is linear; the prototype's V55 /
-## V56 branching street closes them. Class c (a lever whose live config differs), never a re-pinned golden. Nothing else diverges first.
-const _WHY_PLAY_REFUSED := "c: diverges at move %d `%s` (play_refused): the PNB1 branching street gives another node / fight than the page's linear street, so the fight state and hand differ."
-const _WHY_NO_FIGHT := "c: diverges at move %d `%s` (unknown_move): `%s` opens an event on the PNB1 branching street where the page's linear street opens a fight, so there is no fight to play in."
+## port now writes, BCellDoctrine.digest; a stress golden's header levers are applied, BCampaignSession.apply_levers).
+## SY10 (V55): the page's branching street (PNB1) now equals StreetGenerator (street_branch.json, test_street_generator), so all seven campaigns replay
+## their streets, fights and rewards up to the FIRST RAID BRIEFING (205 checkpoints reached, was 21). There they diverge, class c, one cause: the page's
+## lever gridSource 1 plays a site raid on the port's RGD1 city grid (golden `rctx.gspec.cg = [seed key, row, col, stop]`, prototype-only rules),
+## while this replay has no city (paired without city_mode), so the port builds its own `siteraid` layout (`rctx.gspec.layout`, the streets around the site).
+## Grid-dependent fields follow (05: `fwNodes[0]` port 15, golden 23). Not a port bug: in a city campaign the port's grid IS the dump
+## (test_rgd1_city_grids); the campaign goldens cannot be replayed with a city until they are re-recorded in city mode.
+const _WHY_GRID := "c: diverges at the first raid briefing (move %d `bot:brief_slots`): %s the page plays gridSource 1 (the RGD1 city grid, gspec.cg), this replay has no city so the port builds its siteraid layout."
 var KNOWN_DIFF_CAMPAIGNS := {
-	"01_seed2_won.json": _WHY_PLAY_REFUSED % [70, "play:3@3"],
-	"02_seed3_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"],
-	"03_seed3_am2_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"] + " Stress golden, header levers {activeMax: 2}; same seed and street as 02.",
-	"04_seed3_am2scorch_won.json": _WHY_NO_FIGHT % [33, "play:0@1", "go:21"] + " Stress golden, header levers {activeMax: 2, botCellFirst: scorched}; same seed and street as 02.",
-	"05_seed4_won.json": _WHY_PLAY_REFUSED % [21, "play:2@10"] + " First fight's wheel differs (page: swarm SPAWNER; port: FIREWALL / ICE).",
-	"06_seed5_won.json": _WHY_NO_FIGHT % [69, "play:1@11", "go:32"],
-	"07_seed6_won.json": _WHY_PLAY_REFUSED % [8, "play:2@11"],
+	"01_seed2_won.json": _WHY_GRID % [815, "rctx.gspec.cg missing in the port;"],
+	"02_seed3_won.json": _WHY_GRID % [664, "rctx.gspec.cg missing in the port;"],
+	"03_seed3_am2_won.json": _WHY_GRID % [664, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2}; same seed as 02.",
+	"04_seed3_am2scorch_won.json": _WHY_GRID % [675, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2, botCellFirst: scorched}; same seed as 02.",
+	"05_seed4_won.json": _WHY_GRID % [1106, "rctx.fwNodes[0] port 15, golden 23 (grid-dependent);"],
+	"06_seed5_won.json": _WHY_GRID % [950, "rctx.gspec.cg missing in the port;"],
+	"07_seed6_won.json": _WHY_GRID % [792, "rctx.gspec.cg missing in the port;"],
 }
 const RG := preload("res://tests/unit/test_raid_golden.gd")
 const CG := preload("res://tests/unit/test_campaign_golden.gd")
@@ -91,7 +85,7 @@ func test_every_new_golden_raid_replays_under_live_rules() -> void:
 	gut.p("PV1 golden raids: %d / %d match; %d digests, %d frames" % [rg.fix.size() - bad.size(), rg.fix.size(), rg.compared, rg.frames_compared])
 	for b in bad:
 		gut.p("PV1 DIFF " + b)
-	assert_eq(rg.fix.size(), 39, "all new golden raids have fixtures")
+	assert_eq(rg.fix.size(), 40, "all new golden raids have fixtures")
 	assert_eq(unexpected, [], "unexpected differences:\n%s" % "\n".join(unexpected))
 	rg.free()
 

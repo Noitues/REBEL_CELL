@@ -60,7 +60,7 @@ const inStreet = C => !!C.run && ["netrun", "fight", "reward", "safe", "event"].
 
 function campaignFile(file) {
   const g = JSON.parse(fs.readFileSync(path.join(HERE, "data", "golden", "campaigns", file), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  const c = RG.loadPage(); if (g.levers) vm.runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* V55: honor the golden header levers */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   const streets = []; let cur = null;
   for (let i = 0; i < g.moves.length; i++) {
     const m = g.moves[i];

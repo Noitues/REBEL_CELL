@@ -15,7 +15,7 @@ const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
@@ -1752,7 +1752,7 @@ func _report_counts() -> void:
 		lines.append("%s: imported %d (%s)" % [extra[1], by_file.get(extra[0], 0), extra[0]])
 	for s in SINGLETONS:
 		lines.append("singleton %s: 1" % s["kind"])
-	lines.append("not content (fixtures for later slices): code_only.json (S1b), rng.json (S2), scenarios.json, golden/")
+	lines.append("not content (fixtures for later slices): code_only.json (S1b), rng.json (S2), scenarios.json, street_branch.json (parity rows for test_street_generator), golden/")
 	report = lines
 
 

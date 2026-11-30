@@ -294,6 +294,10 @@ const PROTO_IDS: Dictionary = {
 	"sell_per_level": "sellPerLevel",
 	"cell_rule": "cellRule",
 	"wheel_rule": "wheelRule",
+	"street_branch": "streetBranch",
+	"grid_source": "gridSource",
+	"street_max_links": "streetMaxLinks",
+	"street_starts": "streetStarts",
 }
 
 @export_group("(no group)")
@@ -1045,6 +1049,22 @@ const PROTO_IDS: Dictionary = {
 @export_group("v54 PTT2a (port)")
 ## v54 PTT2a (port): 1 = the talent STICKER WHEEL: level 2 picks 1 of 3 class SIGNATURES for the core, levels 3-5 each pick 1 of 3 sticker sheets (1 MAJOR + 2 MINOR) and place them on a ring; a MINOR boosts the same-tag talents it touches (up to minor_max), overlapping talents whose roles form a chain add W_CHAIN (+1 damage a hit, up to chain_max); 0 = v53 exactly (the flat pick 1 of 3)
 @export var wheel_rule: int = 0
+
+@export_group("v55 PNB1 (port)")
+## v55 PNB1 (port): 1 = the netrun street is a branching map: streetStarts start rooms in layer 1, each room links forward to 1 to streetMaxLinks rooms, no two links cross, one boss / rack room at the end (port street_branch.tres, StreetGenerator._link_branching); 0 = v54 street
+@export var street_branch: int = 0
+
+@export_group("v55 port RGD1")
+## v55 port RGD1: 1 = a site raid stop is played on the port's real city grid (export/city_grids, key = campaign seed (seeds outside 1-12 hash onto them), the raid's target street row and column, the stop); 0 = v54 (the generated small layout)
+@export var grid_source: int = 0
+
+@export_group("v55 street_branch.tres max_links")
+## v55 street_branch.tres max_links: most links forward from one room
+@export var street_max_links: int = 0
+
+@export_group("v55 street_branch.tres starts")
+## v55 street_branch.tres starts: rooms in layer 1 (clamped to streetMax)
+@export var street_starts: int = 0
 
 
 func kind_name() -> String:

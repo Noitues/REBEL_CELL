@@ -294,3 +294,7 @@ sell_pct = 50
 sell_per_level = 3
 cell_rule = 1
 wheel_rule = 1
+street_branch = 1
+grid_source = 1
+street_max_links = 2
+street_starts = 3

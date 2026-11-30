@@ -5,6 +5,7 @@ extends GutTest
 ## every street the three campaign goldens generate (their snapshots); the boss wheel id exists in the data.
 
 const GEN := "res://tests/fixtures/b_street/street_gen.json"
+const BRANCH := "res://tools/proto_web/export/data/street_branch.json"
 const CAMPAIGNS: Array[String] = ["res://tests/fixtures/b_street/streets_seed2.json", "res://tests/fixtures/b_street/streets_seed3.json",
 	"res://tests/fixtures/b_street/streets_seed4.json"]
 
@@ -43,6 +44,29 @@ func test_generator_golden_matches_every_row() -> void:
 	assert_eq(bad, 0, "generator rows that differ (of %d)" % rows.size())
 	assert_eq(kinds.size(), 5, "street / heat / reclaim / hq / hq_plans")
 	assert_gt(rows.size(), 250)
+
+
+## SY10 (prototype V55 PNB1): StreetGenerator in its branching shape equals the page's streetGen at streetBranch 1 on every row of
+## the export's street_branch.json (288 rows: street / heat / reclaim / hq / hq_plans), bit for bit.
+func test_branching_generator_matches_the_page_export_on_every_row() -> void:
+	TakeoverFightConfig.proto_replay = false
+	var fx: Dictionary = read_json(BRANCH)
+	var bc: StreetBranchConfigData = StreetBranchConfigData.shipped()
+	assert_eq(int(fx["config"]["starts"]), bc.starts, "starts = the page's lever streetStarts")
+	assert_eq(int(fx["config"]["max_links"]), bc.max_links, "max_links = the page's lever streetMaxLinks")
+	var rows: Array = fx["rows"]
+	var bad: int = 0
+	for row in rows:
+		var o: Dictionary = row["opt"]
+		var opt: Dictionary = StreetGenerator.options(int(o["depth"]), bool(o["boss"]), PackedStringArray(), bool(o["no_elite"]), int(o["elite_pct"]))
+		var got: Dictionary = StreetGenerator.generate(int(row["seed"]), int(row["st"]), opt, C).street_digest()
+		var d: String = _diff(got, row["street"])
+		if d != "":
+			bad += 1
+			if bad <= 3:
+				fail_test("%s seed %d st %d: %s" % [row["kind"], int(row["seed"]), int(row["st"]), d])
+	assert_eq(bad, 0, "branching rows that differ (of %d)" % rows.size())
+	assert_eq(rows.size(), 288)
 
 
 func test_campaign_streets_generate_from_the_run_seed() -> void:
