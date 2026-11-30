@@ -51,7 +51,7 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
 	assert_eq(int(summary["fight_plan"]["count"]), 337, "v45: one fight plan per wheel x strength row (SY5)")
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 605, "605 non-raid levers (v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 606, "606 non-raid levers (v56: +1, botLevelStar; v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
 	assert_eq(int(summary["raid_config"]["count"]), 290, "290 raid levers (v54: wheelRule; v50: supOverride; v44: armoryRule, resupplyOffers, resupplyReroll, resupplyAuction; v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
@@ -155,7 +155,7 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("895 levers = 895 imported"), "all 895 levers are imported (v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
+	assert_true(report.contains("896 levers = 896 imported"), "all 896 levers are imported (v56: +1 botLevelStar; v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
 	assert_eq(_lib.configs["raid"]["fields"].size(), 290, "290 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")
@@ -219,6 +219,22 @@ func test_the_dock_levers_are_imported() -> void:
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(raid.dock_rule, 0, "a raid docks only when the campaign says so")
 	assert_eq(raid.dock_hq, 0, "set by the game for the PURGE")
+
+
+func test_v56_levers_reach_the_campaign_config_and_equal_the_export() -> void:
+	# SY11 (V56): bossHpBase 3 -> 10 (the HQ boss's integrity, read by StreetSession through K.lv) and the new botLevelStar 1;
+	# the values are the export's defaults (levers.json) and the strength table's selection lever
+	var camp: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
+	var levers: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export/data/levers.json")) as Dictionary).get("levers", [])
+	var want: Dictionary = {}
+	for l in levers:
+		want[String((l as Dictionary)["id"])] = (l as Dictionary)["default"]
+	assert_eq(camp.boss_hp_base, 10)
+	assert_eq(int(want["bossHpBase"]), camp.boss_hp_base, "the campaign config holds the export's default")
+	assert_eq(camp.bot_level_star, 1)
+	assert_eq(int(want["botLevelStar"]), camp.bot_level_star)
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export/data/strength_table.json"))
+	assert_eq(int((table["selection_levers"] as Dictionary)["bossHpBase"]), camp.boss_hp_base, "the strength table agrees")
 
 
 func test_the_site_raids_are_imported() -> void:

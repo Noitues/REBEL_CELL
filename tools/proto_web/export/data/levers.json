@@ -52,7 +52,7 @@
   {
    "id": "bossHpBase",
    "domain": "campaign",
-   "default": 3,
+   "default": 10,
    "group": "BLOCK SERVER",
    "description": "BLOCK SERVER: extra integrity on every segment (on top of Heat)",
    "config": "campaign"
@@ -103,6 +103,14 @@
    "default": 1,
    "group": "v52 PRS1 (port placeholder)",
    "description": "v52 PRS1 (port placeholder): bot level",
+   "config": "campaign"
+  },
+  {
+   "id": "botLevelStar",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v56",
+   "description": "v56: 1 = bot level adds (level - 1) weapon stars to every bot weapon (cap 3); 0 = v55, level changes nothing",
    "config": "campaign"
   },
   {

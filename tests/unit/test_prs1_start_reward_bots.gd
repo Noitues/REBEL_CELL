@@ -255,3 +255,27 @@ func test_full_crew_gets_no_bots_and_golden_campaigns_none() -> void:
 	g.sc = g.sc.duplicate(true)
 	g.sc.bot_count = 0
 	assert_true(g.raid.bot_records().is_empty(), "bot_count 0 = no bots")
+
+
+func test_bot_level_star_adds_level_minus_one_weapon_stars_capped_and_lever_off_is_old() -> void:
+	var d := BJumpDriver.new()
+	var g: BCampaignSession = d.run(BJumpDriver.RAID_INCOMING, _maker)
+	assert_not_null(g, d.failure)
+	if g == null:
+		return
+	assert_eq(g.apply_levers({"botWeaponStar": 1, "botLevel": 1, "botLevelStar": 1}), PackedStringArray())
+	for b in g.raid.bot_records():
+		for st in b["sst"]:
+			assert_eq(int(st), 1, "bot level 1 adds no star")
+	g.apply_levers({"botLevel": 3})
+	for b in g.raid.bot_records():
+		for st in b["sst"]:
+			assert_eq(int(st), 3, "level 3 adds 2 stars")
+	g.apply_levers({"botLevel": 9})
+	for b in g.raid.bot_records():
+		for st in b["sst"]:
+			assert_eq(int(st), g.raid.rl("sellStarCap"), "the star stops at the cap (3)")
+	g.apply_levers({"botLevelStar": 0})
+	for b in g.raid.bot_records():
+		for st in b["sst"]:
+			assert_eq(int(st), 1, "lever 0 = v55: the level changes nothing")

@@ -1,4 +1,6 @@
-# BASELINE (build v55-2, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
+# BASELINE (build v56-1 header over v55-2 raid tables, defaults; `node tools/proto_web/balance/bench.js all`, `bench.js fights`, `bench.js campaign`, `node tools/proto_web/balance/bots.js`, `node tools/proto_web/balance/wheel_power.js`)
+
+v56 (2026-11-30): default `bossHpBase` 3 -> 10 (HQ boss integrity), new lever `botLevelStar` 1 (bot level adds weapon stars). Nothing else moved: the raid, campaign and v55 tables below are v55-2 numbers and still hold (a raid does not read the boss integrity; the campaign boss fight does, see docs/design/v2/VS1_BALANCE.md for the v56 fight, bot and 40-seed campaign tables, `cover.js`). Lever-old fingerprints need `bossHpBase 3` added.
 
 v55 (2026-11-30): raids on the port's real-city grids (VS1 V55, port RGD1 / RR1 / RS1b / RC1 / RB2), the branching netrun street (port PNB1), the HQ wheel move `tal:OPID@A@B` (port PTT2a) and the port's proc names for wheel-talent damage. Levers: `gridSource` 1 (0 = v54 generated site-raid layout), `streetBranch` 1 (0 = v54 street; `streetStarts` 3, `streetMaxLinks` 2). Lever-old fingerprints with `gridSource 0, streetBranch 0, wheelRule 0, cellRule 0`: 934a3a19 (default roster) and f4075135 (`rosterRule 0`), equal to v54-1. The page build is v55-2 (v55-1 was the street commit alone). Not tuned.
 

@@ -298,6 +298,7 @@ const PROTO_IDS: Dictionary = {
 	"grid_source": "gridSource",
 	"street_max_links": "streetMaxLinks",
 	"street_starts": "streetStarts",
+	"bot_level_star": "botLevelStar",
 }
 
 @export_group("(no group)")
@@ -1065,6 +1066,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v55 street_branch.tres starts")
 ## v55 street_branch.tres starts: rooms in layer 1 (clamped to streetMax)
 @export var street_starts: int = 0
+
+@export_group("v56")
+## v56: 1 = bot level adds (level - 1) weapon stars to every bot weapon (cap 3); 0 = v55, level changes nothing
+@export var bot_level_star: int = 0
 
 
 func kind_name() -> String:

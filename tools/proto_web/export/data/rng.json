@@ -502,32 +502,32 @@
   },
   "draw": {
    "streams": {
-    "fight": 8140
+    "fight": 8188
    },
-   "draws": 8140,
+   "draws": 8188,
    "sites": [
     {
      "site": "1060:rnd",
-     "draws": 8140
+     "draws": 8188
     }
    ],
    "first_sequence": [
-    "1060:rnd x8140"
+    "1060:rnd x8188"
    ]
   },
   "drawN": {
    "streams": {
-    "fight": 3996
+    "fight": 4000
    },
-   "draws": 3996,
+   "draws": 4000,
    "sites": [
     {
      "site": "1059:rnd",
-     "draws": 3996
+     "draws": 4000
     }
    ],
    "first_sequence": [
-    "1059:rnd x3996"
+    "1059:rnd x4000"
    ]
   },
   "endTurn": {
@@ -547,17 +547,17 @@
   },
   "fn": {
    "streams": {
-    "fight": 883
+    "fight": 884
    },
-   "draws": 883,
+   "draws": 884,
    "sites": [
     {
      "site": "573:rnd",
-     "draws": 883
+     "draws": 884
     }
    ],
    "first_sequence": [
-    "573:rnd x883"
+    "573:rnd x884"
    ]
   },
   "nrEntry": {
@@ -1070,12 +1070,12 @@
    5,
    6
   ],
-  "total_draws": 179428,
+  "total_draws": 179561,
   "draws_per_stream": {
    "city armory (per station and raid)": 17070,
    "street (per site visit)": 11802,
-   "fight (forecast copy)": 73407,
-   "fight": 14689,
+   "fight (forecast copy)": 73487,
+   "fight": 14742,
    "campaign": 5586,
    "operatives (orng)": 432,
    "cell milestone offer (per offer)": 70,
