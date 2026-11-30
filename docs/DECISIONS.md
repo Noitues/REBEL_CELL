@@ -18172,3 +18172,11 @@ change (minimal): `BTalentWheelConfigData.tag_colors: Dictionary` (tag -> Palett
 `tags` and Palette), `color_of(tag)` (INK for no tag / unknown). New Palette inks `TALENT_TEAL` #00B3A4 and `TALENT_GREEN` #19C43A. The
 tag map (DAMAGE SHRED pink; SNIPE BOMBARD purple; SLOW SUPPORT teal; MEND ECON green; BLOCK KIT black) is a port-owned field: the
 importer (`b_import_lib.gd` WHEEL_PORT_FIELDS) writes it, so a re-import from the prototype export keeps it. Check in tools/schema_smoke_checks.gd.
+
+## 2026-11-30 V58c received (prototype, game-v2 4153e6650): PK1 mirror + GLITCH out
+Prototype levers stickerFixed 1, aimRepair 1 (export default), junkGlitch 0 (designer playtest item 3, "just remove it").
+GLITCH steps in a corp plan resolve to the cycle's next other junk kind, else no dump. Prototype default differs from
+PK1 on the bot's repair aim (lowest cracked wedge holding a sticker); the port follows the prototype (SY14). Open for the
+designer: PLAGUE HEART and KINETIC WALL uniques still add 1 GLITCH to the player's own deck. Port: SY14 after SY13
+(brief docs/handoff/playtest/briefs/SY14.md); content/config/b_port_levers.tres removed there. Art: art/ptt8 talent
+wheel look merged 33109ee84.
