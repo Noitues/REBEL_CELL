@@ -12,6 +12,8 @@ lever_burn_hp = "burnHp"
 levers = "burnHp"
 playable_junk = false
 exhaust_rank = 0
+removed_1130 = false
+removed_note = ""
 ops = {
 "base": [{
 "on": "end.health",

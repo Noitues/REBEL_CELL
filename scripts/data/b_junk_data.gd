@@ -15,6 +15,9 @@ extends BContentData
 @export var playable_junk: bool = false
 ## Rank when an answer card exhausts junk from hand (page JUNKPRI: 0 = exhausted first); -1 = unranked (after the ranked).
 @export var exhaust_rank: int = -1
+## V58c (designer 2026-11-30): the row stays but no corp plan step adds it while the lever junkGlitch is 0.
+@export var removed_1130: bool = false
+@export var removed_note: String = ""
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
 

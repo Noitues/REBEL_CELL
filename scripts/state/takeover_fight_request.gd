@@ -41,6 +41,8 @@ var open_hp_cap: int = 0
 var ghost: int = 0
 ## The fight seed (page `fightSeed(C, node)`, `S.iseed`).
 var seed: int = 0
+## V58c: the campaign's junkGlitch (-1 = the content lever, the golden fights and bare requests).
+var junk_glitch: int = -1
 
 
 ## A request from the golden-fight fixture row (tests/fixtures/b_golden_fights/inputs.json).

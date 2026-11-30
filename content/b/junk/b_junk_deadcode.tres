@@ -12,6 +12,8 @@ lever_burn_hp = ""
 levers = "junkDead"
 playable_junk = false
 exhaust_rank = 4
+removed_1130 = false
+removed_note = ""
 ops = {
 "base": []
 }

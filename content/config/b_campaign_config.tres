@@ -6,7 +6,6 @@
 script = ExtResource("1_b")
 id = &"b_campaign_config"
 proto_id = "campaign"
-aim_repair = 0
 blast_boss_pct = 0
 credits_clean = 6
 credits_fast = 0
@@ -304,3 +303,6 @@ street_starts = 3
 bot_level_star = 1
 bot_bench_one = 0
 bot_lose_first = 0
+junk_glitch = 0
+sticker_fixed = 1
+aim_repair = 1

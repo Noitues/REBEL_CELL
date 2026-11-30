@@ -94,12 +94,15 @@ func test_the_game_plays_the_aimed_repair_and_legacy_levers_do_not() -> void:
 		fail_test("no map")
 		return
 	assert_eq(g.cc.gap1129, 1, "the game plays gap1129 1")
-	assert_eq(g.cc.aim_repair, 1, "aimRepair 1 from the port levers")
+	assert_eq(g.cc.aim_repair, 1, "SY14: aimRepair 1 is the export's default (no port lever file)")
+	assert_eq(g.cc.sticker_fixed, 1, "stickerFixed 1 is the export's default")
 	assert_true(g.cell.aim_on())
-	var legacy := BCampaignSession.new()
-	legacy.cc = load(BCampaignSession.CC_PATH) as BCampaignConfigData
-	assert_eq(legacy.cc.aim_repair, 0, "the generated config stays the page's (check_import clean)")
-	assert_true(BPortLeversData.shipped().validate().is_empty())
+	TakeoverFightConfig.proto_replay = true
+	var legacy: BCampaignSession = BCampaignSession.new_campaign(SEED)
+	TakeoverFightConfig.proto_replay = false
+	assert_eq(legacy.cc.aim_repair, 0, "a legacy-golden session starts on LEGACY_V56: aimRepair 0, stickerFixed 0, junkGlitch 1")
+	assert_eq(legacy.cc.sticker_fixed, 0)
+	assert_eq(legacy.c.junk_glitch, 1)
 
 
 func test_a_cracked_wedge_switches_its_sticker_off_until_repaired_and_the_player_picks_which() -> void:
@@ -136,7 +139,7 @@ func test_the_bot_aims_at_the_cracked_wedge_holding_a_sticker_in_a_fixed_order()
 		fail_test("no map")
 		return
 	g.c.root_dmg = [1, 4, 8] as Array[int]
-	assert_eq(g.cell.repair_target(), 1, "no sticker on a cracked wedge: the lowest cracked")
+	assert_eq(g.cell.repair_target(), -1, "SY14: no sticker on a cracked wedge: a plain repair (the lowest cracked, no aimed move)")
 	g.c.doc[8] = OPEN
 	g.c.doc[4] = GHOST
 	assert_eq(g.cell.repair_target(), 4, "the lowest cracked wedge that holds a sticker")

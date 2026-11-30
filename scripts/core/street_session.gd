@@ -261,6 +261,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	if node_type == StreetNodeState.T_BOSS and c.scorch > 0 and c.street != null and c.street.site_id == BCampaignState.HQ:
 		add -= mini(c.scorch, maxi(0, add))
 	q.hp_bonus_add = add
+	q.junk_glitch = c.junk_glitch
 	# PCW1 GHOST PROTOCOL: the first fight of each netrun starts with corp wedges already ours
 	if c.street != null and c.street.fight_n == 0:
 		q.ghost = int(c.doc_fx.get(BCellDoctrineData.FX_FIRST_FIGHT_WEDGE, 0))

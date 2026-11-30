@@ -12,6 +12,8 @@ lever_burn_hp = ""
 levers = "leakDmg, leakFloor, junkLeak"
 playable_junk = false
 exhaust_rank = 1
+removed_1130 = false
+removed_note = ""
 ops = {
 "base": [{
 "on": "end.hand",

@@ -43,7 +43,8 @@ static var _shared: TakeoverContent = null
 ## replay env gap1129:0). Their v56 values of the levers the gap pass moved; the live game never reads this table.
 const LEGACY_V56: Dictionary = {"gap1129": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
 	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60,
-	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0}
+	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
+	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0}
 static var _legacy_kept: Dictionary = {}
 
 

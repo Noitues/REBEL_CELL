@@ -12,6 +12,8 @@ lever_burn_hp = ""
 levers = "tollMax, junkToll"
 playable_junk = false
 exhaust_rank = 3
+removed_1130 = false
+removed_note = ""
 ops = {
 "base": [{
 "add": 1,
