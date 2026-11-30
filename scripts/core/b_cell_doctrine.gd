@@ -123,10 +123,17 @@ func cracked(w: int) -> bool:
 	return _c().root_dmg.has(w)
 
 
+## SY12 (page `aimOn`): an aimed /root repair is offered at gap1129 0 (v56) and, at gap1129 1, only with the lever aimRepair.
+func aim_on() -> bool:
+	return g.cc.gap1129 == 0 or g.cc.aim_repair != 0
+
+
 ## Why a repair aimed at wedge `x` is refused ({} = legal; "" = no aim, the lowest-index wedge).
 func repair_why(x: String) -> Dictionary:
 	if x == "":
 		return {}
+	if not aim_on():
+		return {"ok": false, "why": WHY_DOC, "rule": "repair_not_aimed", "wedge": x}
 	if not x.is_valid_int() or not cracked(int(x)):
 		return {"ok": false, "why": WHY_DOC, "rule": "wedge_not_cracked", "wedge": x}
 	return {}
@@ -134,7 +141,7 @@ func repair_why(x: String) -> Dictionary:
 
 ## A repair aimed at wedge `x` mends it first (the rest of the repair goes lowest index first at `sync`).
 func repair_aim(x: String) -> void:
-	if x != "" and x.is_valid_int():
+	if x != "" and aim_on() and x.is_valid_int():
 		_c().root_dmg.erase(int(x))
 
 
@@ -142,7 +149,7 @@ func repair_aim(x: String) -> void:
 func repair_preview(x: String, n: int) -> Array[int]:
 	var out: Array[int] = []
 	var left: Array[int] = _c().root_dmg.duplicate()
-	if x != "" and x.is_valid_int() and left.has(int(x)) and n > 0:
+	if x != "" and aim_on() and x.is_valid_int() and left.has(int(x)) and n > 0:
 		out.append(int(x))
 		left.erase(int(x))
 	while out.size() < n and not left.is_empty():
@@ -258,12 +265,19 @@ static func offer_seed(c_seed: int, n: int) -> int:
 	return ProtoNum.to_int32(ProtoNum.imul(c_seed, ProtoNum.to_int32(0x9E3779B1)) ^ ProtoNum.imul(n + 1, ProtoNum.to_int32(0xC2B2AE35)) ^ SALT_OFFER)
 
 
+## SY12 (page `cellIds`): a sticker the 1129 gap pass added is offered only while the campaign lever gap1129 is on.
+func offered(id: String) -> bool:
+	return not (docs()[id] as BCellDoctrineData).new_1129 or g.cc.gap1129 != 0
+
+
 ## A pick of up to pick_n pick stickers not on /root yet (id order shuffled on the offer stream).
 func roll_offer() -> PackedStringArray:
 	var C := _c()
 	var pool: Array = []
 	var placed: Array = C.doc.values()
 	for id in ids():
+		if not offered(id):
+			continue
 		if not (docs()[id] as BCellDoctrineData).is_combo() and not placed.has(id):
 			pool.append(id)
 	ProtoRng.from_state(offer_seed(C.seed, C.doc_ms.size())).shuffle(pool)

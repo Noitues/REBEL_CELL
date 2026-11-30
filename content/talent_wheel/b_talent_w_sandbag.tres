@@ -19,5 +19,6 @@ ops = {
 }
 tier = "MINOR"
 tag = "BLOCK"
+new_1129 = false
 id = &"b_talent_w_sandbag"
 proto_id = "W_SANDBAG"

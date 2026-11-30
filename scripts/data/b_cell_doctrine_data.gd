@@ -27,6 +27,8 @@ const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 @export var lever: String = ""
 ## A combo: the two pick stickers (content ids) that make it; empty for a pick sticker.
 @export var combo_of: PackedStringArray = PackedStringArray()
+## SY12 (prototype V57): a gap1129 sticker, offered only while the campaign lever gap1129 is 1.
+@export var new_1129: bool = false
 
 
 func kind_name() -> String:

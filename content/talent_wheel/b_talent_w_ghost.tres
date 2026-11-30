@@ -26,5 +26,6 @@ ops = {
 }
 tier = "SIGNATURE"
 tag = "SLOW"
+new_1129 = false
 id = &"b_talent_w_ghost"
 proto_id = "W_GHOST"

@@ -11,5 +11,6 @@ effect = "scorch"
 amount = 1
 lever = ""
 combo_of = PackedStringArray()
+new_1129 = false
 id = &"b_cell_doctrine_scorched"
 proto_id = "SCORCHED_EARTH"

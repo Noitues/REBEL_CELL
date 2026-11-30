@@ -6,6 +6,7 @@ extends BContentData
 ## int unless the field says float: percents and multipliers are integers, as in the prototype.
 
 const PROTO_IDS: Dictionary = {
+	"aim_repair": "aimRepair",
 	"blast_boss_pct": "blastBossPct",
 	"credits_clean": "creditsClean",
 	"credits_fast": "creditsFast",
@@ -15,6 +16,7 @@ const PROTO_IDS: Dictionary = {
 	"credits_start": "creditsStart",
 	"energy_warn": "energyWarn",
 	"forecast": "forecast",
+	"gap1129": "gap1129",
 	"heat_hack": "heatHack",
 	"heat_minor_every": "heatMinorEvery",
 	"heat_raid_pct0": "heatRaidPct0",
@@ -299,9 +301,13 @@ const PROTO_IDS: Dictionary = {
 	"street_max_links": "streetMaxLinks",
 	"street_starts": "streetStarts",
 	"bot_level_star": "botLevelStar",
+	"bot_bench_one": "botBenchOne",
+	"bot_lose_first": "botLoseFirst",
 }
 
 @export_group("(no group)")
+## v57 (gap1129 1 only; gap1129 0 = v56 = aimed): 1 = a repair can be aimed at a /root wedge (v53); 0 = a repair mends the lowest cracked wedge first, no aimed move is offered. The v57 table: aiming never changed a campaign (aimed repairs 1 in 16 campaigns, none differed from lowest first)
+@export var aim_repair: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
 ## Credits for a clean raid
@@ -320,6 +326,8 @@ const PROTO_IDS: Dictionary = {
 @export var energy_warn: int = 0
 ## Forecast shown on the page and in the API (0 = partial: armed types, spins, direct card effects, raid waves and stats; 1 = exact: also the outcome of END TURN and of the raid round). The page toggle Exact forecast and CMA_BOT always use exact
 @export var forecast: int = 0
+## v57 master lever for the 1129 gap content (new sticker, 3 wheel minors, tier 3 and raid numbers): 1 = on; 0 = v56 exactly (nothing new is offered, every number below is back to its v56 value)
+@export var gap1129: int = 0
 ## Heat added when a T3 hack is extracted
 @export var heat_hack: int = 0
 ## MINOR complications every N Heat (0 = off; out of scope in v11, a lever stub)
@@ -1070,6 +1078,12 @@ const PROTO_IDS: Dictionary = {
 @export_group("v56")
 ## v56: 1 = bot level adds (level - 1) weapon stars to every bot weapon (cap 3); 0 = v55, level changes nothing
 @export var bot_level_star: int = 0
+
+@export_group("v57 bench-only bot policy")
+## v57 bench-only bot policy: 1 = the bot benches the operative that carries a BENCH talent (BANK / LEARN / MENDER) and keeps him on the bench
+@export var bot_bench_one: int = 0
+## v57 bench-only bot policy: the first N site raids are not defended (the bot places nothing), so the site falls
+@export var bot_lose_first: int = 0
 
 
 func kind_name() -> String:

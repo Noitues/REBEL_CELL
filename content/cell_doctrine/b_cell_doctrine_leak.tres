@@ -11,5 +11,6 @@ effect = "route_preview"
 amount = 1
 lever = ""
 combo_of = PackedStringArray("b_cell_doctrine_ghost", "b_cell_doctrine_open_source")
+new_1129 = false
 id = &"b_cell_doctrine_leak"
 proto_id = "LEAK"

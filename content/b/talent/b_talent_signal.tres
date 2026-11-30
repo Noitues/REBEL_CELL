@@ -30,5 +30,6 @@ ops = {
 }
 tier = ""
 tag = ""
+new_1129 = false
 id = &"b_talent_signal"
 proto_id = "SIGNAL"

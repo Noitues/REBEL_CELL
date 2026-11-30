@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BCellDoctrineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/b_cell_doctrine_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+display_name = "ENTRENCH"
+text = "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual)."
+tags = PackedStringArray("WAR")
+effect = "raid_lever"
+amount = 10
+lever = "dugDmg"
+combo_of = PackedStringArray()
+new_1129 = true
+id = &"b_cell_doctrine_entrench"
+proto_id = "ENTRENCH"

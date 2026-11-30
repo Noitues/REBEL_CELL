@@ -11,5 +11,6 @@ effect = "reward_cards"
 amount = 1
 lever = ""
 combo_of = PackedStringArray()
+new_1129 = false
 id = &"b_cell_doctrine_open_source"
 proto_id = "OPEN_SOURCE"

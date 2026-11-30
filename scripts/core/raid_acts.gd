@@ -307,7 +307,7 @@ func op_calc(o: Dictionary, F: Array, T: Dictionary) -> Dictionary:
 			if int(dv["hp"]) > 0 and k.device_has(String(dv["k"]), "r_dev_cover_armor") and g.cheb(int(dv["cell"]), int(spot)) <= s.lv.bar_armor_reach:
 				bc = s.lv.bar_armor
 				break
-	var stoic: int = _sum_ops(trait_ops, "armor_sup", o, null, true)
+	var stoic: int = _sum_ops(trait_ops, "armor_sup", o, null, true) + _sum_ops(tal_ops, "armor_sup", o, null, true)  # SY12: RIG (page tc W_RIG)
 	var armor: int = dug * s.lv.dug_armor + int(LK["armor"]) + bc + stoic
 	var X: Dictionary = {"dug": dug, "LK": LK, "sup_role": sup_role, "sup_rb": sup_rb}
 	var ws: Array = in_hand(o)
@@ -475,6 +475,9 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 			r["shape"] = row.shape
 		if row.pay > 0:
 			r["pay"] = row.pay
+	var tal_pay: int = _sum_ops(tal_ops, "pay", o, ctx)  # SY12: TILL (page `r.pay=(r.pay||0)+tc(W_TILL)`)
+	if tal_pay != 0:
+		r["pay"] = int(r.get("pay", 0)) + tal_pay
 	if w != null and st >= 4:
 		var s4: Array = []
 		for op in RaidContent.ops_of(row, "star4"):

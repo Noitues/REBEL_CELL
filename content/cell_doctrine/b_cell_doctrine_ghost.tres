@@ -11,5 +11,6 @@ effect = "first_fight_wedge"
 amount = 1
 lever = ""
 combo_of = PackedStringArray()
+new_1129 = false
 id = &"b_cell_doctrine_ghost"
 proto_id = "GHOST_PROTOCOL"

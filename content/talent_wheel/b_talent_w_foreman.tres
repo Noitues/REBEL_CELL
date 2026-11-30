@@ -19,5 +19,6 @@ ops = {
 }
 tier = "SIGNATURE"
 tag = "BLOCK"
+new_1129 = false
 id = &"b_talent_w_foreman"
 proto_id = "W_FOREMAN"

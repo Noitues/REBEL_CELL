@@ -17,5 +17,6 @@ ops = {
 }
 tier = "MINOR"
 tag = "SNIPE"
+new_1129 = false
 id = &"b_talent_w_tracer"
 proto_id = "W_TRACER"
