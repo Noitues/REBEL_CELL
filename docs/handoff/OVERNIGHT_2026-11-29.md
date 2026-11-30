@@ -34,3 +34,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 2026-11-30 SY9 merged (b8ca8ac17): V54 synced, talent wheel imported, fights 62/62, raids 35/39 (4 = fired-list proc NAME tags for wheel damage; prototype to mirror port), campaigns 0/7 until V55 street.
 - 2026-11-30 V55 landed (game-v2 d34dc5aa9): branching street, city grids (bot HQ dmg 13->33, flagged), tal move, proc names. SY10 started.
 - 2026-11-30 SY10 merged (58ec3f137): street 288/288 bit-exact, RGD1 grids match, fights 62/62, raids 40/40; campaigns 0/7 only because the page plays city grids and the replay has no city. OVERNIGHT default: prototype also exports a gridSource 0 campaign golden set for end-to-end parity (grids covered by test_rgd1_city_grids).
+- 2026-11-30 V56 landed (game-v2 d073f69c0): VS1_BALANCE.md, campaigns_layout goldens, bossHpBase 3->10, new botLevelStar. SY11 started.
