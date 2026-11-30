@@ -32,3 +32,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 01:53 SY8 merged (V53 synced: cell config + doctrine now generated, byte-identical; header levers in the replayer; parity fights 61/62, raids 39/39, campaigns 0/7 all on PNB1 until V55).
 - 02:37 V54 landed on game-v2 d853a21e3 (talent wheel; DEAD MAN mirrored; bots 20 seeds wheel off -> on: won 20 -> 20, HQ damage 9 -> 13, operatives lost 18 -> 18). Prototype to add the HQ move tal:O@A@B. SY9 (sync V54) started. V55 (PNB1 + city grids) running.
 - 2026-11-30 SY9 merged (b8ca8ac17): V54 synced, talent wheel imported, fights 62/62, raids 35/39 (4 = fired-list proc NAME tags for wheel damage; prototype to mirror port), campaigns 0/7 until V55 street.
+- 2026-11-30 V55 landed (game-v2 d34dc5aa9): branching street, city grids (bot HQ dmg 13->33, flagged), tal move, proc names. SY10 started.
