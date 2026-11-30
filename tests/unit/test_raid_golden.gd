@@ -6,10 +6,10 @@ extends GutTest
 ## golden's. A mismatch names the file, the move and the first differing field. The round's forecast (preview)
 ## must equal the round it then plays.
 
-const FIX := "res://tests/fixtures/b_raid/raids.json"
-const GOLD := "res://tools/proto_web/export/golden_port/raids/"
+var FIX := "res://tests/fixtures/b_raid/raids.json"  # PV1: test_pv1_golden_parity points these at the V51 set
+var GOLD := "res://tools/proto_web/export/golden_port/raids/"
 ## v47 routes: the raid state right after the deploy of every later stop (route_fixture.js), keyed "file@move".
-const ROUTES := "res://tests/fixtures/b_raid/routes.json"
+var ROUTES := "res://tests/fixtures/b_raid/routes.json"
 
 var K: RaidContent = null
 var fix: Array = []
