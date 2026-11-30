@@ -82,12 +82,13 @@ Win % / run health lost, 120 fights per tier cell (6 wheels x 20 seeds), boss 20
 | DISABLE | 100 % / 0.4 | 100 % / 0.3 | 100 % / 0.6 | 100 % / 0.3 | 100 % / 2.8 |
 | DRAW | 100 % / 0.5 | 100 % / 0.1 | 97 % / 10.5 | 100 % / 9 | 100 % / 8.1 |
 | ENERGY | 100 % / 0.2 | 100 % / 0.1 | 100 % / 4.5 | 98 % / 8.6 | 100 % / 6.7 |
-| FIRE | pending | | | | |
-| MARK | pending | | | | |
-| POINTER | pending | | | | |
-| POWER | pending | | | | |
-| SPLASH | pending | | | | |
+| FIRE | 100 % / 0.6 | 100 % / 1.4 | 43 % / 26.2 | 56 % / 23.2 | 100 % / 12.6 |
+| MARK | 100 % / 0.4 | 100 % / 0.3 | 99 % / 8 | 92 % / 12.1 | 100 % / 18.3 |
+| POINTER | 100 % / 0.3 | 100 % / 0.6 | 100 % / 7.2 | 95 % / 10.9 | 100 % / 7.4 |
+| POWER | 100 % / 0.1 | 100 % / 0 | 100 % / 0.3 | 100 % / 4.2 | 100 % / 0.3 |
+| SPLASH | 100 % / 0.2 | 100 % / 0.1 | 100 % / 7.2 | 100 % / 6.2 | 100 % / 12.7 |
 
+Flags: FIRE is the only build that loses in tier 3 (43 % t3a, 56 % t3b with 23-26 health lost) while its boss is 100 %: the build is weakest in the middle, a candidate for a card / implant fix, not a corp number. POWER and DISABLE are near-trivial (POWER loses 0.3 health to the boss, DISABLE 2.8, 100 % everywhere): too strong against the OK target. MARK and DELAY t3b (92 / 91 %) are on target; every other cell is above 95 %. No build is below 40 % in total.
 
 ### 2c. Raids (v55-2 run, BASELINE.md; 10 seeds x 5 role lines per cell, city grids)
 
@@ -209,7 +210,7 @@ Size: S = a data number or a bot policy; M = a few rows or a rule; L = new conte
 | 15 | Bench passives | Benched operatives gain XP only through CELL DISCIPLINE; there is no bench passive or sticker that gives a benched operative an effect | `cell_doctrine.json`, `campaign.json` roster | M | Designer item |
 | 16 | Doctrine stickers | 6 milestones but 5 offerable stickers (LEAK is a combo of two), so the 6th milestone offers nothing; SCORCHED EARTH banks 0 integrity in every bot run; LEAK never occurs | `cell_doctrine.json`, GAP_QUEUE 1-2 | S | Sixth sticker (new content); bot policy that loses a site / benches to reach SCORCHED EARTH and LEAK |
 | 17 | Aimed repair | Aimed `/root` repair rarely matters (unaimed mends the lowest index first, stickers sit low) | page `botRepair`, `cellMove` | S | Table the aimed vs unaimed outcome, then drop the aim or make stickers sit high |
-| 18 | Builds with no win / no counter | The fight bench plays 3 reference builds (BLOCK / CHAIN / VIRUS) only; the 9 other builds (DRAW, ENERGY, FIRE, SPLASH, MARK, DISABLE, POINTER, POWER, DELAY) have reference decks but no table | `ref_decks.json`, `builds.json` | M | Run `fights` over all 12 builds (bench builds list) and flag builds under 70 % |
+| 18 | Builds with no win / no counter | Measured in 2b: FIRE wins only 43 / 56 % of tier 3 (OK band); POWER and DISABLE cannot lose (100 %, 0.3 / 2.8 health lost at the boss). Counters (a counter enemy per build) are not measured | `ref_decks.json`, `builds.json`, `fight_plans.json` (counter wheel per build) | M | Tune FIRE up (cards / implants) and POWER / DISABLE down; add a counter-per-build table |
 | 19 | Raid economy | Bots, weapons and credits: crews of 1 fighting operative are common (mean 1.8 at raid) while the table assumes 3 | `campaign.json` `raid_side`, page `botBring` | S | Bot brings more operatives / weapons |
 
 
@@ -229,6 +230,8 @@ Builds with no counter: not measured (needs a fight bench per counter enemy; gap
 5. Aimed `/root` repair (GAP_QUEUE 3): not tabled this round; the default stays aimed.
 6. Lever-old fingerprints (5-seed campaign, `lever_fingerprint.js`) with `gridSource 0, streetBranch 0, wheelRule 0,
    cellRule 0, bossHpBase 3`: 934a3a19 (default roster) and f4075135 (`rosterRule 0`), equal to v55-2.
+
+7. Goldens re-recorded for item 1: the 7 campaign goldens (`data/golden/campaigns`) and the boss fight goldens (11 files in `data/golden/fights`); raid goldens unchanged. New: `data/golden/campaigns_layout/` = the 7 campaigns at `gridSource 0`. `replay_golden.js`: 0 mismatches; `golden_port` at old lever values (plus `bossHpBase 3`): 107 files, 0 mismatches.
 
 ## What was not re-run or not measured
 
