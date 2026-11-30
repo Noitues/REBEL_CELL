@@ -1,6 +1,6 @@
 {
  "fights": 62,
- "raids": 39,
+ "raids": 40,
  "campaigns": 7,
  "coverage": {
   "fights_candidates": 358,
@@ -530,7 +530,7 @@
    "file": "raids/09_siteraid_25_1.json",
    "kind": "raid",
    "id": "siteraid-25-1",
-   "moves": 21
+   "moves": 15
   },
   {
    "file": "raids/10_raid50_w_mortar.json",
@@ -680,19 +680,19 @@
    "file": "raids/34_raid50_armory.json",
    "kind": "raid",
    "id": "raid50-armory",
-   "moves": 14
+   "moves": 15
   },
   {
    "file": "raids/35_route_hold_25.json",
    "kind": "raid",
    "id": "route-hold-25",
-   "moves": 14
+   "moves": 24
   },
   {
    "file": "raids/36_route_second_25.json",
    "kind": "raid",
    "id": "route-second-25",
-   "moves": 18
+   "moves": 17
   },
   {
    "file": "raids/37_route_hq_75.json",
@@ -710,62 +710,68 @@
    "file": "raids/39_dock_sup_override_50.json",
    "kind": "raid",
    "id": "dock-sup-override-50",
-   "moves": 17
+   "moves": 18
+  },
+  {
+   "file": "raids/40_dock_purge_4_tal.json",
+   "kind": "raid",
+   "id": "dock-purge-4",
+   "moves": 24
   },
   {
    "file": "campaigns/01_seed2_won.json",
    "kind": "campaign",
    "id": "campaign_seed2",
-   "moves": 2115,
-   "checkpoints": 119,
+   "moves": 2396,
+   "checkpoints": 128,
    "won": true
   },
   {
    "file": "campaigns/02_seed3_won.json",
    "kind": "campaign",
    "id": "campaign_seed3",
-   "moves": 3148,
-   "checkpoints": 139,
+   "moves": 3310,
+   "checkpoints": 147,
    "won": true
   },
   {
    "file": "campaigns/03_seed3_am2_won.json",
    "kind": "campaign",
    "id": "campaign_seed3_am2",
-   "moves": 2891,
-   "checkpoints": 145,
+   "moves": 3017,
+   "checkpoints": 154,
    "won": true
   },
   {
    "file": "campaigns/04_seed3_am2scorch_won.json",
    "kind": "campaign",
    "id": "campaign_seed3_am2scorch",
-   "moves": 3014,
-   "checkpoints": 157,
+   "moves": 3032,
+   "checkpoints": 156,
    "won": true
   },
   {
    "file": "campaigns/05_seed4_won.json",
    "kind": "campaign",
    "id": "campaign_seed4",
-   "moves": 3639,
-   "checkpoints": 113,
+   "moves": 4531,
+   "checkpoints": 143,
    "won": true
   },
   {
    "file": "campaigns/06_seed5_won.json",
    "kind": "campaign",
    "id": "campaign_seed5",
-   "moves": 2471,
-   "checkpoints": 126,
+   "moves": 3189,
+   "checkpoints": 141,
    "won": true
   },
   {
    "file": "campaigns/07_seed6_won.json",
    "kind": "campaign",
    "id": "campaign_seed6",
-   "moves": 3206,
-   "checkpoints": 132,
+   "moves": 3845,
+   "checkpoints": 142,
    "won": true
   }
  ]

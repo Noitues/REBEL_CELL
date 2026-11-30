@@ -578,6 +578,14 @@
    "config": "campaign"
   },
   {
+   "id": "gridSource",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v55 port RGD1",
+   "description": "v55 port RGD1: 1 = a site raid stop is played on the port's real city grid (export/city_grids, key = campaign seed (seeds outside 1-12 hash onto them), the raid's target street row and column, the stop); 0 = v54 (the generated small layout)",
+   "config": "campaign"
+  },
+  {
    "id": "hackBossHp",
    "domain": "campaign",
    "default": 2,
@@ -2002,6 +2010,14 @@
    "config": "campaign"
   },
   {
+   "id": "streetBranch",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v55 PNB1 (port)",
+   "description": "v55 PNB1 (port): 1 = the netrun street is a branching map: streetStarts start rooms in layer 1, each room links forward to 1 to streetMaxLinks rooms, no two links cross, one boss / rack room at the end (port street_branch.tres, StreetGenerator._link_branching); 0 = v54 street",
+   "config": "campaign"
+  },
+  {
    "id": "streetDepth",
    "domain": "campaign",
    "default": 8,
@@ -2015,6 +2031,14 @@
    "default": 4,
    "group": "Street",
    "description": "Street: most nodes in a layer (at most 4: four stories)",
+   "config": "campaign"
+  },
+  {
+   "id": "streetMaxLinks",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v55 street_branch.tres max_links",
+   "description": "v55 street_branch.tres max_links: most links forward from one room",
    "config": "campaign"
   },
   {
@@ -2039,6 +2063,14 @@
    "default": 2,
    "group": null,
    "description": "Streets (netruns) a site gets before the raid on it",
+   "config": "campaign"
+  },
+  {
+   "id": "streetStarts",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v55 street_branch.tres starts",
+   "description": "v55 street_branch.tres starts: rooms in layer 1 (clamped to streetMax)",
    "config": "campaign"
   },
   {

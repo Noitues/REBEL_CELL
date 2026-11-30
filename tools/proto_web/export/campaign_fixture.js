@@ -32,7 +32,7 @@ const CG = path.join(HERE, "data", "golden", "campaigns");
 const out = [];
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  const c = RG.loadPage(); if (g.levers) VM.runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* V55: honor the golden header levers (as replay_golden.js) */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   const AM = c.AM, orig = AM.newState; let last = null;
   AM.newState = function (seed, opt) { const s = orig.call(this, seed, opt); last = { seed, opt: plain(JSON.parse(JSON.stringify(opt || {}))) }; return s };
   let cur = null, raidNo = 0;

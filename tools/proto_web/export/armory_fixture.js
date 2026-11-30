@@ -55,7 +55,7 @@ let nMaps = 0, nCases = 0, nShops = 0, nOk = 0, nBuyW = 0, nBuyD = 0;
 const rules = {};
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  const c = RG.loadPage(); if (g.levers) VM.runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* V55: honor the golden header levers (as replay_golden.js) */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   const maps = [], shops = []; const seen = new Set(); let lastShop = null;
   const shopProbe = (at, why) => { const C = c.CMA.C; if (C.screen !== "raid" || !C.rs || C.rs.result || C.rs.phase !== "plan") return;
     const key = C.rs.round + "|" + why; if (lastShop === key) return; lastShop = key; shops.push({ at, why, ...JSON.parse(VM.runInContext(PROBE_SHOP, c)) }) };
