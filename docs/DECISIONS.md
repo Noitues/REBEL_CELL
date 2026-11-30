@@ -4931,3 +4931,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - First job (PTT3): the talent wheel stand-ins from PTT2_HANDOFF NEEDS 1, 4, 6: one talent pictogram per talent tag (the 10 tags in
   b_talent_wheel_config.tres, so new talents slot in by tag), the round core sticker in HqStickerKit, and the rotated-tag and
   pen-polygon helpers in the kit.
+
+## 2026-11-30 Designer: talent wheel and stickers need a better look; show alternatives
+- Verbatim: "can you have several agents built better looking talent wheels and stickers?  I want to see alternatives, because this
+  version isn't cutting the visual threshold I want"
+- Applied: PTT4 builds four look directions as Godot sketches (same wheel state, same frame), shown side by side for a pick.
+  Kept as hard limits (earlier rulings): core + 3 rings of 3 segments, each ring turned 60°; segment-shaped stickers with a black
+  die-cut border; icon only; BENCH beside the icon; highlighter seam for synergy, no arrow or label; our zine look, not the
+  reference's blue shininess; stickers never holo; no people. The in-game view is untouched until a direction is picked.
