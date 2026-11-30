@@ -22,3 +22,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 21:16 art/ptt3 merged 879414f86 (talent tests 18/18 green). New tonight: 11 talent pictograms, one per tag + neutral (ECON = coins, KIT = crate), first pass; sheet D:/rc_tmp/critic/ptt3/ptt3_sheet.png.
 - 21:20 V51 landed on game-v2 8eb5f8c98 (PRP2, CB28, RW17, PTU1 levers; fights t1 100 / t2 100 / t3a 95 / t3b 94 / boss 100, campaign bot 20/20, HQ damage 12 -> 22). Stash LEAVE soft-lock gap found; port fix queued with V52.
 - 21:32 SLV1 merged 4eec16be9: stash LEAVE (new: a LEAVE sticker on the stash page, only when it offers nothing; Enter or click; placement unchecked in a window).
+- 22:23 V52 landed on game-v2 bc1374dfa (roster/bench/bots; port goldens replay 0 mismatches over 107 files / 14811 steps). SY7 agent syncing it + importer start_config + new_1129 collector. V53 doctrine running.
