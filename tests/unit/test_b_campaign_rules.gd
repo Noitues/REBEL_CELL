@@ -4,6 +4,14 @@ extends GutTest
 ## why (PORT_SPEC 13.2). Numbers come from the levers, never from the test.
 
 
+func before_all() -> void:
+	BCampaignSession.roster_rule_override = 0  # PV2: these rules are the page's rosterRule 0 start (two classes picked, a recruit pool)
+
+
+func after_all() -> void:
+	BCampaignSession.roster_rule_override = -1
+
+
 func _started() -> BCampaignSession:
 	var g: BCampaignSession = BCampaignSession.new_campaign(2)
 	assert_true(bool(g.move("op:%s" % g.cr.op_classes[0])["ok"]))

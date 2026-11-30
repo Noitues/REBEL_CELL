@@ -226,8 +226,20 @@ func _crew_id(g: BCampaignSession, cs: String) -> int:
 
 
 func test_golden_campaigns_have_no_bench() -> void:
+	BCampaignSession.roster_rule_override = 0  # PV2: only proto_replay or rosterRule 0 keeps the page's roster
 	var plain := BCampaignSession.new_campaign(SEED)
 	assert_false(plain.paired())
 	assert_eq(plain.roster_cap(), plain.K.lv("crewPlaces"))
 	assert_gte(plain.active_max(), plain.c.crew.size())
 	assert_true(plain.c.bench.is_empty())
+	BCampaignSession.roster_rule_override = -1
+
+
+## PV2: a campaign without a city plays the paired rules when the lever rosterRule is 1 (the live config), as the page does.
+func test_roster_rule_pairs_a_campaign_without_a_city() -> void:
+	var plain := BCampaignSession.new_campaign(SEED)
+	assert_false(plain.c.city_mode)
+	assert_eq(plain.cc.roster_rule, BCampaignSession.ROSTER_RULE_PAIRED)
+	assert_true(plain.paired())
+	assert_eq(plain.roster_cap(), plain.sc.roster_cap)
+	assert_eq(plain.c.cand.size(), plain.sc.start_offer_n)

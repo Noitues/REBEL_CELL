@@ -6,6 +6,11 @@ extends RefCounted
 ## and pins. Every move returns {ok: true} or {ok: false, why: <code>, ...} (PORT_SPEC 13.2). No content id in code:
 ## names, classes, asset kinds and hacks come from BCampaignRulesData / BStreetRulesData; numbers are levers.
 
+## PV2: the value of the page's lever rosterRule (b_campaign_config roster_rule) that plays the paired campaign rules.
+const ROSTER_RULE_PAIRED := 1
+## PV2 (tests only, like TakeoverFightConfig.proto_replay): >= 0 pins rosterRule for campaigns without a city (the page's
+## rosterRule 0 start for the legacy rules tests); -1 = the live config.
+static var roster_rule_override: int = -1
 const WHY_UNKNOWN := "unknown_move"
 const WHY_SCREEN := "wrong_screen"
 const WHY_NO_SITE := "no_such_site"
@@ -127,9 +132,15 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	return g
 
 
-## PRS1: the game's rules apply (a city-mode campaign; the prototype goldens keep the page's start and recruit pool).
+## PRS1 / PV2: the paired campaign rules apply: a city-mode campaign (the game) or the page's lever rosterRule 1
+## (b_campaign_config roster_rule, the V51 goldens without a city). The proto_replay goldens keep the page's start and recruit pool.
 func paired() -> bool:
-	return c != null and c.city_mode and not TakeoverFightConfig.proto_replay
+	return c != null and (c.city_mode or roster_rule() == ROSTER_RULE_PAIRED) and not TakeoverFightConfig.proto_replay
+
+
+## PV2: the lever rosterRule in force: the live `b_campaign_config` value, or `roster_rule_override` when a test pins it.
+func roster_rule() -> int:
+	return cc.roster_rule if roster_rule_override < 0 else roster_rule_override
 
 
 ## PTT2a: operatives keep their talents on the sticker wheel (TalentWheel): the game's rules with the wheel config on.

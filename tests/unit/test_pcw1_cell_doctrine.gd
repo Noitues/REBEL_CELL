@@ -19,6 +19,7 @@ func before_all() -> void:
 
 func after_each() -> void:
 	BCampaignSession.dev_allowed = false
+	BCampaignSession.roster_rule_override = -1
 
 
 ## A city campaign driven by the jump pilot to the map (null when it never gets there).
@@ -331,6 +332,7 @@ func test_hq_root_view_aims_repair_and_places_a_pick() -> void:
 
 
 func test_the_goldens_never_see_the_doctrine() -> void:
+	BCampaignSession.roster_rule_override = 0  # PV2: a campaign without a city plays the paired rules under the live rosterRule 1
 	var g: BCampaignSession = BCampaignSession.new_campaign(SEED)
 	assert_false(g.cell.on())
 	g.c.doc_runs = 99

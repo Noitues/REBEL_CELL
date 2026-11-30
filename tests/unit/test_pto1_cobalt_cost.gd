@@ -4,6 +4,10 @@ extends GutTest
 ## door (the city map's MARKET door opens that screen).
 
 
+func after_each() -> void:
+	BCampaignSession.roster_rule_override = -1
+
+
 func test_over_cap_pays_only_under_the_prototype_replay_flag() -> void:
 	assert_false(TakeoverFightConfig.proto_replay, "the game plays without the prototype rules")
 	var src := FileAccess.get_file_as_string("res://scripts/core/street_session.gd")
@@ -26,6 +30,7 @@ func test_cost_pen_is_the_cobalt_number_alone() -> void:
 
 
 func test_hq_crew_panel_has_no_stash_door() -> void:
+	BCampaignSession.roster_rule_override = 0  # PV2: the page's start keeps the RECRUIT door
 	var g := BCampaignSession.new_campaign(2)
 	g.move("op:" + g.cr.op_classes[0])
 	g.move("op:" + g.cr.op_classes[1])

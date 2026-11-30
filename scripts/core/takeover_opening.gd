@@ -69,10 +69,13 @@ static func crews(sp: Dictionary, K: TakeoverContent, RK: RaidContent) -> Dictio
 			if String(x) != String(cls):
 				other = String(x)
 				break
+		var keep: int = BCampaignSession.roster_rule_override
+		BCampaignSession.roster_rule_override = 0  # PV2: the page's newCampaign start (two classes picked), whatever the live rosterRule
 		var g: BCampaignSession = BCampaignSession.new_campaign(int(sp["campaign_seed"]), K, RK)
 		g.move0("op:" + String(cls))
 		g.move0("op:" + other)
 		g.move0("start")
+		BCampaignSession.roster_rule_override = keep
 		var op: BOperativeState = null
 		for o in g.c.crew:
 			if o.cls == String(cls):

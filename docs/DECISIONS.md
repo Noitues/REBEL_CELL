@@ -18016,3 +18016,7 @@ Merged game-v2 bc1374dfa (page build v52-1: V51 fight levers allAct 1, pointedAc
    port (`paired()` = city_mode or roster_rule), so the prototype's campaign goldens can replay in Godot; the real game is unchanged
    (city mode is always on).
 3. PNB1 branching street was missing from the prototype plan: added as V56 after V55, so campaign goldens can match end to end.
+
+## 2026-11-29 PV2: paired campaign rules key on rosterRule as well as city mode (PV1 parity call 2)
+`BCampaignSession.paired()` = (`city_mode` OR `b_campaign_config` `roster_rule` == `ROSTER_RULE_PAIRED` (1)) and not `proto_replay`. The real game is unchanged (city mode stays on). Callers checked (raid bots, doctrine, wheel, roster cap, active max, start pick, recruit pool, bench, reward page, `b_ops_view`, `b_hq_screen`): none reads a city-only structure behind `paired()`, so the non-city path works as is.
+- **Campaign goldens (V51, `test_pv1_golden_parity`):** all three now pass move 1 `start` (9 checkpoints in all) and stay known-diff, diverging on the PNB1 branching street (the page's street is linear): file 01 move 70 `play:3@3` refused, file 02 move 33 `play:0@1` (`go:21` opens an event, the page a fight), file 03 move 21 `play:2@10` refused (first fight's wheel differs). Known-diff reasons rewritten with these points; not re-pinned. The prototype's V56 branching street (PV1 call 3) closes them.
