@@ -3,6 +3,7 @@
  "id": "campaign_seed2",
  "seed": 2,
  "levers": {
+  "siteShield": 0,
   "gap1129": 0
  },
  "ops": "SAPPER+GUNNER",

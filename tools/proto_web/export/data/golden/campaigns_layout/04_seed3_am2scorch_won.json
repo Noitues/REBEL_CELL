@@ -3,6 +3,7 @@
  "id": "campaign_seed3_am2scorch",
  "seed": 3,
  "levers": {
+  "siteShield": 0,
   "activeMax": 2,
   "botCellFirst": "b_cell_doctrine_scorched",
   "gridSource": 0

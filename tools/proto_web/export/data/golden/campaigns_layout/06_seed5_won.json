@@ -3,6 +3,7 @@
  "id": "campaign_seed5",
  "seed": 5,
  "levers": {
+  "siteShield": 0,
   "gridSource": 0
  },
  "ops": "HACKER+FIXER",

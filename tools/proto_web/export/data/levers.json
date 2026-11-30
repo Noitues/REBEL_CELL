@@ -1820,7 +1820,7 @@
   {
    "id": "siteRaidHp100",
    "domain": "campaign",
-   "default": 180,
+   "default": 320,
    "group": "v47",
    "description": "v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)",
    "config": "campaign"
@@ -1836,7 +1836,7 @@
   {
    "id": "siteRaidHp50",
    "domain": "campaign",
-   "default": 110,
+   "default": 130,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: unit health percent (on top of the road raid's)",
    "config": "campaign"
@@ -1844,7 +1844,7 @@
   {
    "id": "siteRaidHp75",
    "domain": "campaign",
-   "default": 120,
+   "default": 200,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: unit health percent (on top of the road raid's)",
    "config": "campaign"
@@ -1892,7 +1892,7 @@
   {
    "id": "siteRaidRounds100",
    "domain": "campaign",
-   "default": 0,
+   "default": 5,
    "group": "v47",
    "description": "v47: rounds of the Heat 100 raid (0 = siteRaidRounds; routeRule 1 only)",
    "config": "campaign"
@@ -1924,7 +1924,7 @@
   {
    "id": "siteRaidWavePct50",
    "domain": "campaign",
-   "default": 74,
+   "default": 90,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: percent of the units of each wave",
    "config": "campaign"
@@ -1932,9 +1932,17 @@
   {
    "id": "siteRaidWavePct75",
    "domain": "campaign",
-   "default": 80,
+   "default": 100,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: percent of the units of each wave",
+   "config": "campaign"
+  },
+  {
+   "id": "siteShield",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v58 sites are a shield (0/1; designer 2026-11-30, K1): 1 = when a site falls, EVERY corp unit that reached its core goes on to the next stop (routeLeakCarry is read as 100 percent), so what the sites do not block hits the HQ stop; 0 = v57 exactly (routeLeakCarry percent). Needs routeRule 1.",
    "config": "campaign"
   },
   {

@@ -3,6 +3,7 @@
  "id": "campaign_seed6",
  "seed": 6,
  "levers": {
+  "siteShield": 0,
   "gridSource": 0
  },
  "ops": "GUNNER+FIXER",
