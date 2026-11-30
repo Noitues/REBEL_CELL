@@ -15,6 +15,20 @@
    "combo_of": []
   },
   {
+   "id": "b_cell_doctrine_entrench",
+   "proto_id": "ENTRENCH",
+   "display_name": "ENTRENCH",
+   "text": "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "raid_lever",
+   "amount": 10,
+   "lever": "dugDmg",
+   "combo_of": [],
+   "new_1129": true
+  },
+  {
    "id": "b_cell_doctrine_ghost",
    "proto_id": "GHOST_PROTOCOL",
    "display_name": "GHOST PROTOCOL",

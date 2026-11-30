@@ -242,3 +242,116 @@ Builds with no counter: not measured (needs a fight bench per counter enemy; gap
 - Pool pick counts per reward page, corp raid doctrine coverage, and builds-with-no-counter are not measured.
 - GAP_QUEUE items 1-3 (6th doctrine sticker, SCORCHED EARTH / LEAK reach, aimed repair) are new content or bot policy and are
   listed as gaps 16 and 17; none was built.
+
+# V57: gap content and second tuning (page build v57-1, 2026-11-30)
+
+All of it is an OVERNIGHT default, designer to confirm. Master lever `gap1129` (campaign, 1; 0 = v56: nothing new offered,
+every number below back to its v56 value). Every new id is `new_1129: true` in its export row and listed in
+`docs/design/v2/VS1_NEW_TONIGHT.md`. Rules as built: `tools/proto_web/export/ENGINE_ORDER.md` section P. Samples are small
+(a bot campaign takes about 3 minutes of CPU here): read the campaign lines as "does it break", not as a table.
+
+## V57.1 Doctrine (GAP_QUEUE 1-2)
+
+- 6th sticker ENTRENCH (`raid_lever` `dugDmg` +10, the same kind as HARDLINE). With it the 6th milestone has an offer: in
+  4 default-policy campaigns every one placed 5 or 6 stickers (v56: 5 offerable, the 6th milestone empty).
+- Bot policy variants for the bench (levers default 0, page rules unchanged): `botBenchOne` (bench the operative that holds
+  a BENCH talent; the lowest operative takes a BENCH-talent MAJOR when a sheet offers one) and `botLoseFirst` N (the first
+  N site raids at Heat 50 or more are not defended). Forced-first runs, 4 seeds each (`balance/doc_runs.js`):
+
+| run | campaigns | won | HQ left (mean) | operatives lost | raids held | stickers |
+|---|---|---|---|---|---|---|
+| default order (raid numbers still v56) | 4 | 4 | 18.0 | 1.5 | 44 % | GHOST, OPEN SOURCE, HARDLINE, ENTRENCH, DISCIPLINE, SCORCHED (3 of 4) |
+| LEAK first (GHOST + OPEN SOURCE touching) | 4 | 4 | 17.0 | 1.25 | 44 % | LEAK on in 3 of 4 (also on in 3 of 4 in the default order) |
+| SCORCHED EARTH first + 2 undefended raids (final raid numbers) | 4 | 4 | 19.0 | 2.5 | 31 % | SCORCHED placed 4 of 4 |
+| bench policy (final raid numbers) | 4 | 4 | 18.0 | 2.5 | 25 % | 6 stickers |
+
+  Every forced-first run wins 4 of 4, so they are within 1 win of each other and no sticker amount was retuned. LEAK is
+  reachable by the default order (the v56 "never" was a coverage-log gap: `combos` is now in the run record).
+  **Not reached:** SCORCHED EARTH still banks 0 (the rule banks only when the LAST stop of a routed raid is a claimed
+  site and falls; an undefended later stop still held in the runs, because the units that fall through from stop 1
+  arrive thinned), and no bot campaign took a BENCH talent (BANK, LEARN, MENDER) in 4 seeds, so BENCH effects did not
+  fire (`benchN` 0). Both need a rule-side change or a longer bench (not done).
+
+## V57.2 Aimed /root repair (GAP_QUEUE 3)
+
+Table: in 24 bot campaigns the bot aimed a repair once (it did not differ from lowest-first), and no result moved.
+Decision: drop the choice. `aimRepair` 0 (at `gap1129` 0 the aim stays on as in v53 to v56): `shop:hq:W` and `ws:repair:W`
+are not offered, a repair mends the lowest cracked wedge first. If the designer wants aiming to matter, stickers would
+have to sit on the high wedges (a new rule).
+
+## V57.3 Wheel talents
+
+Three MINORs from existing raid fields: TILL (ECON, +1 credit per kill per touched ECON talent, field `pay`), PATCH KIT
+(MEND, +1 barricade mend per tick, field `wall_mend`), RIG (KIT, +1 armor against suppression, field `armor_sup`). Every
+class already has a signature (4 classes, 4 SIGNATUREs, 3 offered per class), so none was added. `wheel_fixture.js`
+(200 random placements against the GDScript transcription) holds with 11 MINORs.
+
+## V57.4 Tier 3 fights (OK band, 20 seeds per wheel and build, pooled BLOCK / CHAIN / VIRUS)
+
+6 number changes, each a fight lever (`levers.json`), old value kept and read at `gap1129` 0:
+
+| lever | old | new |
+|---|---|---|
+| `t3aHp` (hp on every segment of a row 5 fight) | 0 | 5 |
+| `t3bHp` (row 6) | 0 | 6 |
+| `fireHardHp` (HARDPOINT) | 6 | 12 |
+| `fireSuppressN` (SUPPRESSION) | 6 | 10 |
+| `b18Focus` (FOCUSED FIRE) | 3 | 6 |
+| `b18Line` (GUN LINE) | 6 | 10 |
+
+| cell | v56 OK deck (win % / health lost) | v57 OK deck | target |
+|---|---|---|---|
+| t3a | 95 % / 7.8 | 91 % / 11.6 | 80-90: 1 point over |
+| t3b | 94 % / 9.2 | 89 % / 13 | in band |
+
+Other builds at tier 3 (v57; 8 seeds per wheel for the nine, 20 for FIRE; win % / health lost):
+
+| build | t3a | t3b | v56 t3a / t3b |
+|---|---|---|---|
+| nine builds pooled (DELAY DISABLE DRAW ENERGY FIRE MARK POINTER POWER SPLASH) | 91 % / 10.2 | 89 % / 11.1 | - |
+| FIRE | 43 % / 25.9 | 55 % / 22.4 | 43 % / 56 % |
+| POWER + DISABLE | 100 % / 0.7 | 100 % / 2.1 | 100 % |
+
+Tuning notes: raising hp alone puts FIRE at 10 % / 7 % (it is the most hp-sensitive build); the four FIRE card numbers
+bring it back to 43 % / 55 %, the same as v56, while the OK deck moves into band. Experiments (FIRE, t3a / t3b, 10 seeds):
+hp 4 / 6 with the four card numbers 60 % / 53 % (OK deck 92 % / 89 %); hp 6 / 8 with the card numbers 35 % / 43 %; hp
+9 / 12 with the old cards 10 % / 7 %. **Cells still off target:** FIRE (target >= 65 %: 43 / 55), POWER and DISABLE (cannot
+lose; the boss row is untouched, it needs a boss number and the budget of 6 is used). The four wheels firewall, gyro,
+bunker and noise now lose a few fights (97-100 %). Boss row: unchanged from V56.
+
+## V57.5 Raids (site table, crew OK, 10 seeds x 5 role lines, held %)
+
+4 corp-side numbers, campaign levers (read through `lvg`; the v56 value at `gap1129` 0):
+
+| lever | old | new |
+|---|---|---|
+| `siteRaidHp25` | 140 | 170 |
+| `siteRaidHp50` | 90 | 110 |
+| `siteRaidHp75` | 80 | 120 |
+| `siteRaidWavePct75` | 60 | 80 |
+
+| config | v57 Heat 25 / 50 / 75 / 100 | v56 (v55-2 table) | target |
+|---|---|---|---|
+| alone | 90 / 70 / 72 / 60 | 90 / 80 / 82 / 60 | 85 / 65 / 40 |
+| +1 | 96 / 72 / 70 / 64 | 98 / 80 / 82 / 64 | 95 / 85 / 65 |
+| +2 | 98 / 84 / 70 / 66 | 100 / 92 / 88 / 66 | 100 / 92 / 80 |
+| dormant | 54 / 42 / 24 / 18 | 80 / 38 / 26 / 18 | <= 50 / 10 / 0 |
+
+Heat 50 alone is now near target (70 vs 65). Heat 75 alone is still far above (72 vs 40) and does not respond to hp or
+wave size (alone, +1 and +2 all sit at 70-72: a limit of the 3-round small fight, not of unit strength), so +1 / +2 at
+Heat 75 are now under their targets. Dormant: Heat 25 54 (target 50), Heat 50 42 (target 10), Heat 75 24 (target 0):
+still high. The SUPPORT-alone, spread and role tables were NOT re-run (support alone held 100 % at v55-2; the lever moves
+apply to every line, so it holds less now, but no number was measured). Heat 100 and the route table are unchanged.
+
+## V57.6 Not done
+
+- Item 6 (a raid bot policy that places more than BARRICADE, a v57 40-seed campaign table): no time. The campaign bot
+  still places only BARRICADE.
+- BASELINE.md: header line only (tables not re-run are labelled as before).
+- Campaign goldens were NOT re-recorded under the new defaults (about 3 minutes each, 14 recordings): they keep their
+  moves and carry `gap1129 0` in their header levers, which also shows `gap1129` 0 = v56: `replay_golden.js` 109 files /
+  27509 steps, `campaigns_layout` 7 files / 22074 steps and `golden_port` 107 files / 14811 steps (old levers incl.
+  `gap1129:0`, `bossHpBase:3`) all replay with 0 mismatches. The 5-seed lever fingerprint was not repeated for the same
+  reason. Fight and raid goldens are replayed by the export under the new defaults.
+- Fixtures: `cell_fixture.js` sets `aimRepair` 1 (it tests the v53 aimed rule); `wheel_fixture.js` counts 8 v54 + 3 new
+  MINORs. Fuzz `cell_fuzz.js` 10 x 300: 0 throws, 0 no-legal-move, 0 wedge mismatches.

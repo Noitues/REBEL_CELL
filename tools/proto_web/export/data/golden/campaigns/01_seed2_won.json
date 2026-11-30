@@ -2,6 +2,9 @@
  "kind": "campaign",
  "id": "campaign_seed2",
  "seed": 2,
+ "levers": {
+  "gap1129": 0
+ },
  "ops": "SAPPER+GUNNER",
  "won": true,
  "end_kind": "won",

@@ -3,7 +3,8 @@
  "id": "campaign_seed3_am2",
  "seed": 3,
  "levers": {
-  "activeMax": 2
+  "activeMax": 2,
+  "gap1129": 0
  },
  "ops": "SAPPER+FIXER",
  "won": true,

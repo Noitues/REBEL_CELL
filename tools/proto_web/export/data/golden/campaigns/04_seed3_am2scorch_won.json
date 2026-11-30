@@ -4,7 +4,8 @@
  "seed": 3,
  "levers": {
   "activeMax": 2,
-  "botCellFirst": "b_cell_doctrine_scorched"
+  "botCellFirst": "b_cell_doctrine_scorched",
+  "gap1129": 0
  },
  "ops": "SAPPER+FIXER",
  "won": true,
