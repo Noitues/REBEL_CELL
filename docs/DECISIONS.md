@@ -17977,3 +17977,13 @@ Tool `tools/raid/rgd1_grid_dump.gd` (+ .tscn) dumps `BCampaignRaid.stop_grid(i)`
 so the prototype (gridFromLayout / GR / LAYOUTS) can run raids on the port's real city grids without Godot. 433 grids, 12 seed
 files + index, about 2.5 MB. Measure/export only: no rule, config or content changed. Two full runs gave byte-identical files.
 Field mapping and rerun in the folder's README.md. Config the grids came from: raid_entry_gap 4, raid_stop_spacing_lots 9, grid 9x5.
+
+## 2026-11-29 Designer: overnight VS1 builds new content without asking; art-pass makes its art
+Designer (words kept): "No need to consult me on new things, also engage the art pass for any new art you need for those new items.
+We have a place for all things so new items should slot right in. If you find you need new things like new animations or mechanics,
+implement them but note whats new to me in the AM brief"
+-> Supersedes the VS1 "options only" rule for this run: the prototype session fills the gaps it finds (cards, enemies, corp
+fight plans, talents, weapons, implants, bosses) in the existing slots and data files; the port imports and wires them; art-pass
+makes the art each new item needs (icons, stickers, pictograms) in the existing kits. New animations or mechanics are built too.
+Everything new is listed in the AM brief (docs/handoff/OVERNIGHT_2026-11-29.md, "New tonight") for the designer to review.
+Standing rules still hold: Solace only, corp never scales off the player build, deterministic, no magic numbers.

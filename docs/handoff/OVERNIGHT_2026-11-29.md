@@ -15,3 +15,5 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 ## Heartbeat
 - 20:44 started: RGD1 agent running; prototype on V51.
 - 20:58 RGD1 merged ae30fc5a9 (433 grids, deterministic); sent to the prototype. Waiting on V52 schema.
+
+## Change 2026-11-29 late (designer): build new content without asking; art-pass makes its art; new mechanics / animations built and listed under "New tonight".
