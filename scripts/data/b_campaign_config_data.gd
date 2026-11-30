@@ -79,7 +79,11 @@ const PROTO_IDS: Dictionary = {
 	"site_units3": "siteUnits3",
 	"boss_hp_base": "bossHpBase",
 	"boss_short_hp": "bossShortHp",
+	"bot_cell_first": "botCellFirst",
 	"boss_prep": "bossPrep",
+	"cell_milestones": "cellMilestones",
+	"cell_pick_n": "cellPickN",
+	"cell_slots": "cellSlots",
 	"city_chains": "cityChains",
 	"hacks_needed": "hacksNeeded",
 	"hq_heat_hp": "hqHeatHp",
@@ -288,6 +292,7 @@ const PROTO_IDS: Dictionary = {
 	"roster_cap": "rosterCap",
 	"sell_pct": "sellPct",
 	"sell_per_level": "sellPerLevel",
+	"cell_rule": "cellRule",
 }
 
 @export_group("(no group)")
@@ -446,9 +451,25 @@ const PROTO_IDS: Dictionary = {
 ## BLOCK SERVER: extra integrity per empty crew place (a short-handed cell faces a harder boss)
 @export var boss_short_hp: int = 0
 
+@export_group("Bench only (not in the port)")
+## Bench only (not in the port): the campaign bot takes this doctrine id first whenever it is offered (LEAK = GHOST PROTOCOL and OPEN SOURCE first); empty = the fixed bot order
+@export var bot_cell_first: String = ""
+
 @export_group("Boss preparation (0/1)")
 ## Boss preparation (0/1): the map shows the boss wheel and its protocols from district 3; both district-3 choices offer a safehouse, which gives one free card upgrade and one free card removal; the last district-3 fight gives a guaranteed POWER card pick
 @export var boss_prep: int = 0
+
+@export_group("Cell doctrine (port milestones)")
+## Cell doctrine (port milestones): comma list kind:n, in order; kinds tier (a claimed site of tier n), held (raids held on a claimed site), hack (hacks extracted), netruns (claimed netruns completed)
+@export var cell_milestones: String = ""
+
+@export_group("Cell doctrine (port pick_n)")
+## Cell doctrine (port pick_n): stickers offered at each milestone
+@export var cell_pick_n: int = 0
+
+@export_group("Cell doctrine (port slots_max)")
+## Cell doctrine (port slots_max): doctrine slots on /root, all open from the start; also the most milestones that can offer a pick
+@export var cell_slots: int = 0
 
 @export_group("City")
 ## City: tier chains (each is a T1, T2 and T3 site; the corp HQ opens with hacksNeeded hacks)
@@ -1015,6 +1036,10 @@ const PROTO_IDS: Dictionary = {
 @export var sell_pct: int = 0
 ## v52 PRS2: credits added per operative level above 1 when selling
 @export var sell_per_level: int = 0
+
+@export_group("v53 PCW1 / PHB2 (port)")
+## v53 PCW1 / PHB2 (port): 1 = HQ integrity is hqMax /root wedges (a hit cracks one whole wedge, a repair can aim at a wedge), the player's cell DOCTRINE (every slot open from the start, a pick of cellPickN stickers at each milestone, effects GHOST PROTOCOL / SCORCHED EARTH / CELL DISCIPLINE / OPEN SOURCE / HARDLINE / LEAK), and BENCH talents (BANKER, FAST LEARNER, MENDER work after a netrun while their operative is on the bench); 0 = v52 (state C.cellOn per campaign)
+@export var cell_rule: int = 0
 
 
 func kind_name() -> String:

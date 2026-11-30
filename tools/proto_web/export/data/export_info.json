@@ -1,10 +1,10 @@
 {
- "build_id": "v52-1 (2026-11-29)",
+ "build_id": "v53-1 (2026-11-29)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
   "sequence_check.json": 337,
   "fight_plans.json": 337,
-  "levers.json": 884,
+  "levers.json": 889,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -16,9 +16,11 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 282,
+  "campaign.json": 287,
   "classes.json": 4,
   "start_config.json": 1,
+  "cell_config.json": 1,
+  "cell_doctrine.json": 6,
   "weapons.json": 25,
   "mods.json": 11,
   "devices.json": 11,
@@ -32,16 +34,12 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 282,
+  "site_slots.json": 287,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2459,
   "ops_vocabulary.json": 65,
-  "rng.json": 11,
-  "golden fights": 62,
-  "golden raids": 39,
-  "golden campaigns": 3,
-  "golden campaign checkpoints": 401,
+  "rng.json": 13,
   "code_only.json": 702
  },
  "warnings": [
@@ -52,7 +50,6 @@
   "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
   "known stale text: trait TINKER base 2: page TRAITS text says within 2 cells; lever tinkReach = 1 (OVERSEER text says 1). Q designer: page text stale",
   "known stale text: weapon COIL base 3: page WPN text says reach 3; the row reach is 2 (no reach offset: LANEG / PULSE / MORTAR / CROSS texts match their rows). Q designer: page text stale",
-  "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale",
-  "scripted fight sf-cordon dropped (script does not play under this page): scripted fight sf-cordon: no legal play for p:HIJACK (hand HIJACK,BULKHEAD,CORDON,CORDON)"
+  "known stale text: weapon MARKS base 4: page WPN text says reach 4; the row reach is 2 (no reach offset). Q designer: page text stale"
  ]
 }

@@ -1049,6 +1049,7 @@ function newFight(cfg,seed,deck){
   while(types.length<N-1)types.push("NODE");types.length=N-1;shuffle(s,types);const PL=planOf(cfg);if(PL){types.length=0;types.push(...PL.setup.types)}/* v45: the plan's wheel; the shuffle above still runs so your deck order is the v44 one */
   s.broodSp=types.filter(t=>t==="SPAWNER").length;s.broodGiven=0;s.segs.push({owner:"us",type:"NODE",hp:cfg.startHp,virus:0,st:{}});types.forEach((t,ti)=>s.segs.push({owner:"corp",type:t,hp:PL?PL.setup.hp[ti]+(cfg.hpBonus-PL.setup.hpBonus0)-(cfg.soft?cfg.soft.hp:0):TYPES[t].hp+cfg.hpBonus-(cfg.soft?cfg.soft.hp:0)+(cfg.cnt&&cfg.cnt.type===t?LV.cntKeyHp+(cfg.cnt.x||0):0),virus:0,st:{}}));
   if(cfg.imp.SLEEPER){const g=s.segs[N/2];g.owner="us";g.hp=cfg.flipHp}
+  {let gl=cfg.ghost|0;for(let k=0;k<N-1&&gl>0;k++){const gs=s.segs[(N/2+k-1)%(N-1)+1];if(gs.owner==="corp"){gs.owner="us";gs.hp=cfg.flipHp;gl--}}}/* v53 GHOST PROTOCOL (cfg.ghost corp wedges start ours, from the one opposite the start, clockwise) */
   s.iseed=seed;s.escOrder=PL?PL.setup.escOrder.slice():escOrderOf(seed,types);intentTo(s,8);for(const k of cfg.wst||[])s.cs[k]=ST[k].init();if(cfg.imp.PLATED)s.rs.PLATING=1;if(cfg.imp.CORTEX)s.rs.FOCUS=1;if(cfg.imp.EMITTER)s.rs.SHROUD=2;if(cfg.imp.THORNCOAT)s.rs.THORNS=1;
   if(cntKey(s,"drain"))s.en=Math.min(s.en,LV.cntDrainCap);
   s.draw=shuffle(s,deck.map(c=>({...c})));s.draw.sort((a,b)=>(CARDS[a.k].inn?1:0)-(CARDS[b.k].inn?1:0));draw(s);startImps(s,cfg);openGuard(s,cfg);return s}
@@ -3567,6 +3568,9 @@ Object.assign(CLNAME,{routeRule:"v47 raid routes (0/1): 1 = a raid has a ROUTE: 
   siteRaidWavePct100:"v47: percent of each wave of the Heat 100 raid (the fourth tier of the 25 / 50 / 75 family; routeRule 1 only)",
   siteRaidHp100:"v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)",
   siteRaidRounds100:"v47: rounds of the Heat 100 raid (0 = siteRaidRounds; routeRule 1 only)"});
+/* v53 cellRule (port PCW1, content/config/b_cell_config.tres): the cell-wide layer. 0 = v52 exactly. */
+Object.assign(CL0,{cellRule:1,cellSlots:6,cellPickN:3,cellMilestones:"tier:1,held:1,hack:1,netruns:5,tier:2,netruns:10",botCellFirst:""});
+Object.assign(CLNAME,{cellRule:"v53 PCW1 / PHB2 (port): 1 = HQ integrity is hqMax /root wedges (a hit cracks one whole wedge, a repair can aim at a wedge), the player's cell DOCTRINE (every slot open from the start, a pick of cellPickN stickers at each milestone, effects GHOST PROTOCOL / SCORCHED EARTH / CELL DISCIPLINE / OPEN SOURCE / HARDLINE / LEAK), and BENCH talents (BANKER, FAST LEARNER, MENDER work after a netrun while their operative is on the bench); 0 = v52 (state C.cellOn per campaign)",cellSlots:"Cell doctrine (port slots_max): doctrine slots on /root, all open from the start; also the most milestones that can offer a pick",cellPickN:"Cell doctrine (port pick_n): stickers offered at each milestone",botCellFirst:"Bench only (not in the port): the campaign bot takes this doctrine id first whenever it is offered (LEAK = GHOST PROTOCOL and OPEN SOURCE first); empty = the fixed bot order",cellMilestones:"Cell doctrine (port milestones): comma list kind:n, in order; kinds tier (a claimed site of tier n), held (raids held on a claimed site), hack (hacks extracted), netruns (claimed netruns completed)"});
 let CL={...CL0};
 const OPK=["SAPPER","HACKER","GUNNER","FIXER"];
 const ROLE={GUNNER:"leans TWO-GUN / COOL HAND / POINT MAN",SAPPER:"leans DEMO / BRAWLER / GHOST",HACKER:"leans WIRED / SPOTTER / OVERCLOCK",FIXER:"leans SCAVENGER / STEADY / DEMO"};
@@ -3619,14 +3623,124 @@ const csv=t=>String(t||"").split(",").map(x=>x.trim()).filter(x=>x);
 const sellPrice=(C,o)=>Math.floor(CL.recruitCost*CL.sellPct/100)+Math.max(0,o.lv-1)*CL.sellPerLevel;
 /** v52 PRS1 start: startOfferN operatives of distinct random classes (operatives stream), each paired with a distinct random implant (campaign stream) */
 function startOffer(C){const o={rng:C.orng};const cls=TK.shuffle(o,OPK.slice());C.orng=o.rng;const list=rollSet(C,cls.slice(0,Math.min(CL.startOfferN,cls.length)));C.candImp=TK.rollImps(C,list.length);return list}
+/* ===================== v53 CELL (port PCW1 / PHB2, scripts/core/b_cell_doctrine.gd; lever cellRule, per campaign C.cellOn) =====================
+   Pure functions of the campaign state (no stream is shared with any other rule: crack picks and milestone offers draw on seeds of their own).
+   - /root: HQ integrity is the wheel's hqMax wedges; C.cell.rootDmg always holds hqMax - hqHp of them (cellSync after every move). New damage cracks a whole wedge
+     chosen on a stream of the campaign seed and the cracks so far; a repair aimed at wedge W (ws:repair:W, shop:hq:W) mends W first, any other repair the lowest-index cracked wedge first.
+   - Doctrine (the PLAYER's cell doctrine; the corp's raid doctrine on the page is C.rctx / doctrineOf and is a different thing): every slot is open from the start; each milestone queues a pick of
+     cellPickN stickers (move doc:pick:N@W puts sticker N of the pick on free wedge W); doc:move:A@B moves a placed sticker to a free wedge. A cracked wedge's sticker is off until repaired.
+     A combo (LEAK = GHOST PROTOCOL + OPEN SOURCE) is on while its two parts sit on touching whole wedges.
+   - BENCH talents (CELL_BENCH): after a claimed netrun, each benched operative's listed talents give their effect (crew order, talent order). */
+const CELL_SC=["map","brief","after","nreward"];
+const CELLDOC={
+  b_cell_doctrine_discipline:{proto_id:"CELL_DISCIPLINE",display_name:"CELL DISCIPLINE",text:"After a raid, each benched operative gains half the XP of the best active one.",tags:["CREW"],effect:"bench_xp_pct",amount:50,lever:"",combo_of:[]},
+  b_cell_doctrine_ghost:{proto_id:"GHOST_PROTOCOL",display_name:"GHOST PROTOCOL",text:"The first fight of each netrun starts with one corp wedge already yours.",tags:["INFO"],effect:"first_fight_wedge",amount:1,lever:"",combo_of:[]},
+  b_cell_doctrine_hardline:{proto_id:"HARDLINE",display_name:"HARDLINE",text:"Barricades +1 hp.",tags:["WAR"],effect:"raid_lever",amount:1,lever:"devBarHp",combo_of:[]},
+  b_cell_doctrine_leak:{proto_id:"LEAK",display_name:"LEAK",text:"Combo: the reward page also shows where the next raid comes from.",tags:["INFO"],effect:"route_preview",amount:1,lever:"",combo_of:["b_cell_doctrine_ghost","b_cell_doctrine_open_source"]},
+  b_cell_doctrine_open_source:{proto_id:"OPEN_SOURCE",display_name:"OPEN SOURCE",text:"One extra card choice on every reward page.",tags:["INFO"],effect:"reward_cards",amount:1,lever:"",combo_of:[]},
+  b_cell_doctrine_scorched:{proto_id:"SCORCHED_EARTH",display_name:"SCORCHED EARTH",text:"A site lost in a raid costs the corp HQ 1 integrity.",tags:["WAR"],effect:"scorch",amount:1,lever:"",combo_of:[]}};
+const CELL_BENCH={BANK:{effect:"credits",n:4},LEARN:{effect:"xp_active",n:1},MENDER:{effect:"repair",n:1}};
+let CELL_SEL=null;/* view only: the sticker picked up ({k:"pick"|"move",i}) */
+const cellOn=C=>!!(C&&C.cellOn&&C.cell);
+const cellIds=()=>Object.keys(CELLDOC).sort();
+const cellNew=()=>({rootDmg:[],rootHits:0,doc:{},ms:[],offer:[],q:0,runs:0,held:0,scorch:0,fx:{},combos:[]});
+const cellFx=(C,k)=>cellOn(C)?(C.cell.fx[k]||0):0;
+const cellSlots=C=>Math.min(CL.cellSlots,Math.max(1,C.hqMax));
+const cellCrackSeed=(seed,hits)=>(Math.imul(seed,0x9E3779B1|0)^Math.imul(hits+1,0x85EBCA6B|0)^0x0D0C7)|0;
+const cellOfferSeed=(seed,n)=>(Math.imul(seed,0x9E3779B1|0)^Math.imul(n+1,0xC2B2AE35|0)^0x0D0C8)|0;
+/** keeps the cracked wedges equal to the integrity lost: new damage cracks seeded picks among the whole wedges (index order); a repair nobody aimed mends the lowest-index cracked wedge first */
+function cellSync(C){const K=C.cell,want=clamp(C.hqMax-C.hqHp,0,C.hqMax);
+  while(K.rootDmg.length>want)K.rootDmg.shift();
+  while(K.rootDmg.length<want){const whole=[];for(let i=0;i<C.hqMax;i++)if(!K.rootDmg.includes(i))whole.push(i);
+    const r={rng:cellCrackSeed(C.seed,K.rootHits)};K.rootDmg.push(whole[Math.floor(TK.rnd(r)*whole.length)]);K.rootHits++;K.rootDmg.sort((a,b)=>a-b)}}
+/** why a repair aimed at wedge x is refused (null = legal; "" = no aim) */
+function cellRepairWhy(C,x){if(!cellOn(C)||x===""||x==null)return null;return /^[+-]?\d+$/.test(x)&&C.cell.rootDmg.includes(+x)?null:`/root wedge ${x} is not cracked.`}
+function cellRepairAim(C,x){if(cellOn(C)&&x!==""&&x!=null&&/^[+-]?\d+$/.test(x)){const i=C.cell.rootDmg.indexOf(+x);if(i>=0)C.cell.rootDmg.splice(i,1)}}
+/** the wedges a repair of n aimed at x mends, in order (preview == result) */
+function cellRepairPreview(C,x,n){const out=[],left=C.cell.rootDmg.slice();if(x!==""&&x!=null&&/^[+-]?\d+$/.test(x)&&left.includes(+x)&&n>0){out.push(+x);left.splice(left.indexOf(+x),1)}while(out.length<n&&left.length)out.push(left.shift());return out}
+function cellAddFx(K,id){const d=CELLDOC[id];const k=d.effect!=="raid_lever"?d.effect:"lever:"+d.lever;K.fx[k]=(K.fx[k]||0)+d.amount}
+/** recomputes the active effects and combos (a cracked wedge's sticker is off; a combo needs both parts on touching whole wedges) */
+function cellRefresh(C){const K=C.cell;K.fx={};K.combos=[];const onAt={};const ws=Object.keys(K.doc).map(Number).sort((a,b)=>a-b);
+  for(const w of ws){if(K.rootDmg.includes(w))continue;const id=K.doc[w];if(!CELLDOC[id])continue;onAt[w]=id;cellAddFx(K,id)}
+  for(const id of cellIds()){const d=CELLDOC[id];if(!d.combo_of.length)continue;
+    for(const a of ws){const b=(a+1)%Math.max(1,C.hqMax);if(onAt[a]!=null&&onAt[b]!=null&&((onAt[a]===d.combo_of[0]&&onAt[b]===d.combo_of[1])||(onAt[a]===d.combo_of[1]&&onAt[b]===d.combo_of[0]))){K.combos.push({id,wedges:[a,b]});cellAddFx(K,id);break}}}}
+function cellMsMet(C,m){const q=m.split(":"),n=+q[1];
+  if(q[0]==="tier")return C.city.sites.some(s=>s.tier===n&&s.state==="claimed");
+  if(q[0]==="held")return C.cell.held>=n;
+  if(q[0]==="hack")return C.hacks.length>=n;
+  if(q[0]==="netruns")return C.cell.runs>=n;
+  return false}
+/** a pick of up to cellPickN pick stickers not on /root yet (id order shuffled on the offer stream: seed x milestones reached) */
+function cellRollOffer(C){const K=C.cell,placed=Object.values(K.doc);const pool=cellIds().filter(id=>!CELLDOC[id].combo_of.length&&!placed.includes(id));TK.shuffle({rng:cellOfferSeed(C.seed,K.ms.length)},pool);return pool.slice(0,CL.cellPickN)}
+/** raises the milestones met (config order; never lowered); each queues a pick; opens the next pick when none is open */
+function cellCheckMs(C){const K=C.cell;for(const m of csv(CL.cellMilestones)){if(!K.ms.includes(m)&&K.ms.length<CL.cellSlots&&cellMsMet(C,m)){K.ms.push(m);K.q++}}
+  while(!K.offer.length&&K.q>0){K.q--;K.offer=cellRollOffer(C)}}
+function cellStep(C){cellSync(C);cellCheckMs(C);cellRefresh(C)}
+/** why doctrine move b (pick:N@W, move:A@B) is refused (null = legal) */
+function cellWhy(C,b){if(!cellOn(C))return"The cell doctrine is off (cellRule 0).";const K=C.cell;const m=/^(pick|move):(-?\d+)@(-?\d+)$/.exec(String(b));if(!m)return`Not a doctrine move: ${b}. Use doc:pick:N@W or doc:move:A@B.`;
+  const i=+m[2],to=+m[3];if(to<0||to>=C.hqMax)return`No such /root wedge: ${to}.`;if(K.doc[to]!=null)return`Wedge ${to} already holds a sticker.`;
+  if(m[1]==="pick")return i<0||i>=K.offer.length?`Nothing at ${i} in the open pick.`:null;
+  return K.doc[i]==null?`No sticker on wedge ${i}.`:null}
+function cellMove(C,b){if(cellWhy(C,b))return false;const K=C.cell;const m=/^(pick|move):(-?\d+)@(-?\d+)$/.exec(String(b));const i=+m[2],to=+m[3];
+  if(m[1]==="pick"){K.doc[to]=K.offer[i];K.offer=[];cellCheckMs(C)}else{K.doc[to]=K.doc[i];delete K.doc[i]}
+  cellRefresh(C);return true}
+/** after a claimed netrun: the count (milestones), then each benched operative's BENCH talents (crew order, talent order); returns the effects applied */
+function cellAfterNetrun(C){const K=C.cell,out=[];K.runs++;
+  for(const o of C.crew){if(!isBenched(C,o.id))continue;for(const t of o.tal||[]){const e=CELL_BENCH[t];if(!e)continue;
+    if(e.effect==="xp_active"){for(const a of activeCrew(C))a.xp+=e.n}else if(e.effect==="credits"){C.credits+=e.n;C.cEarn.bench=(C.cEarn.bench||0)+e.n}else if(e.effect==="repair")C.hqHp=Math.min(C.hqMax,C.hqHp+e.n);
+    out.push({cs:o.cs,tal:t,effect:e.effect,n:e.n})}}
+  K.benchLast=out;return out}
+/** after a raid's aftermath: a held raid on a claimed site counts; SCORCHED EARTH banks corp HQ integrity for a site lost; CELL DISCIPLINE gives each benched operative bench_xp_pct percent of the best XP an active operative gained (xp0: id -> XP before the raid) */
+function cellAfterRaid(C,siteRaid,held,siteLost,xp0){const K=C.cell,r={scorch:0,bench_xp:[]};
+  if(siteRaid&&held)K.held++;
+  const sc=cellFx(C,"scorch");if(siteRaid&&siteLost&&sc>0){K.scorch+=sc;r.scorch=sc}
+  const pct=cellFx(C,"bench_xp_pct");if(pct>0){let best=0;for(const o of activeCrew(C))best=Math.max(best,o.xp-(xp0[o.id]!=null?xp0[o.id]:o.xp));const gain=Math.floor(best*pct/100);
+    if(gain>0)for(const o of C.crew)if(isBenched(C,o.id)){o.xp+=gain;r.bench_xp.push({cs:o.cs,xp:gain})}}
+  return r}
+/** LEAK: the next queued raid's route as the raid will build it (null = LEAK off; {queued:false} = none queued); pure */
+function cellLeak(C){if(cellFx(C,"route_preview")<=0)return null;if(!C.raidQ.length)return{queued:false};try{return{queued:true,route:routeFor(C,C.raidQ[0])}}catch(e){return{queued:false}}}
+function cellMoves(C,M){if(!CELL_SC.includes(C.screen))return;const K=C.cell;
+  M.push({hdr:true,tx:`— CELL DOCTRINE: ${Object.keys(K.doc).length}/${cellSlots(C)} stickers on /root (${C.hqMax} wedges, cracked: ${K.rootDmg.join(",")||"none"}). Moves are free:`});
+  K.offer.forEach((id,i)=>{for(let w=0;w<C.hqMax;w++)if(!cellWhy(C,`pick:${i}@${w}`))M.push({id:`doc:pick:${i}@${w}`,tx:`Put ${CELLDOC[id].display_name} on /root wedge ${w}: ${CELLDOC[id].text}`})});
+  const free=[];for(let w=0;w<C.hqMax;w++)if(K.doc[w]==null)free.push(w);
+  for(const a of Object.keys(K.doc).map(Number).sort((x,y)=>x-y)){const to=[free[0],free[free.length-1]].filter((w,j,ar)=>w!=null&&ar.indexOf(w)===j);for(const w of to)M.push({id:`doc:move:${a}@${w}`,tx:`Move ${CELLDOC[K.doc[a]].display_name} from wedge ${a} to wedge ${w} (any placed A to any free B: doc:move:A@B)`})}}
+function cellTx(C){const K=C.cell;const L=[];const pl=Object.keys(K.doc).map(Number).sort((a,b)=>a-b);
+  L.push(`CELL DOCTRINE: ${pl.length}/${cellSlots(C)} stickers on /root (${C.hqMax} wedges; cracked ${K.rootDmg.length}: ${K.rootDmg.join(",")||"none"}). ${pl.map(w=>`wedge ${w} ${CELLDOC[K.doc[w]].display_name}${K.rootDmg.includes(w)?" (OFF, cracked)":""}`).join("; ")||"No stickers yet."}${K.combos.length?" Combos on: "+K.combos.map(x=>CELLDOC[x.id].display_name).join(", ")+".":""}`);
+  if(K.offer.length)L.push(`  A pick is open (doc:pick:N@W puts sticker N on a free wedge W): ${K.offer.map((id,i)=>`${i} ${CELLDOC[id].display_name} (${CELLDOC[id].text})`).join(" | ")}. Milestones reached ${K.ms.length}/${csv(CL.cellMilestones).length}: ${K.ms.join(", ")||"none"}${K.q?`; ${K.q} more pick${K.q>1?"s":""} waiting`:""}.`);
+  else L.push(`  No pick open. Milestones reached ${K.ms.length}/${csv(CL.cellMilestones).length}: ${K.ms.join(", ")||"none"}; next: ${csv(CL.cellMilestones).find(m=>!K.ms.includes(m))||"none"}. Netruns done ${K.runs}, raids held ${K.held}, scorch ${K.scorch}.`);
+  if(C.screen==="nreward"){const lk=cellLeak(C);if(lk)L.push(lk.queued?`  LEAK: the next raid comes from ${lk.route&&lk.route.names?lk.route.names.join(" > "):"?"}.`:"  LEAK: no raid is queued.")}
+  return L.join("\n")}
+/** the doctrine control: the /root ring (click a free wedge to put the picked-up sticker on it, a placed sticker's wedge to pick it up, a cracked wedge to aim a repair) and, while a pick is open, one button per offered sticker */
+function cellPanel(C){const K=C.cell,esc=TK.esc,n=C.hqMax;
+  if(K.offer.length&&!(CELL_SEL&&((CELL_SEL.k==="pick"&&K.offer[CELL_SEL.i]!=null)||(CELL_SEL.k==="move"&&K.doc[CELL_SEL.i]!=null))))CELL_SEL={k:"pick",i:0};
+  if(!K.offer.length&&CELL_SEL&&CELL_SEL.k==="pick")CELL_SEL=null;
+  if(CELL_SEL&&CELL_SEL.k==="move"&&K.doc[CELL_SEL.i]==null)CELL_SEL=null;
+  const cx=70,cy=70,R=62,r=36;const P=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+  let svg=`<svg viewBox="0 0 140 140" width="140" height="140" style="flex:none">`;
+  for(let w=0;w<n;w++){const a0=2*Math.PI*w/n-Math.PI/2+0.02,a1=2*Math.PI*(w+1)/n-Math.PI/2-0.02;const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
+    const cr=K.rootDmg.includes(w),st=K.doc[w];const fill=cr?"#5a2430":st?(cr?"#5a2430":"#1f6f66"):"#1d3b44";const stroke=st?(cr?"#ff7a59":"#36d6c3"):"#2f5f6b";
+    let act="",tip=`wedge ${w}`;
+    if(st!=null){tip+=`: ${CELLDOC[st].display_name}${cr?" (OFF, cracked)":""}`;if(!(CELL_SEL&&CELL_SEL.k==="move"&&CELL_SEL.i===w))act=` data-cellsel="m${w}"`}
+    else if(CELL_SEL&&!cellWhy(C,CELL_SEL.k+":"+CELL_SEL.i+"@"+w)){act=` data-move="doc:${CELL_SEL.k}:${CELL_SEL.i}@${w}"`;tip+=" (free: click to place)"}
+    else if(cr){act=` data-move="ws:repair:${w}"`;tip+=" (cracked: click to repair it first)"}
+    else tip+=" (free)";
+    if(st!=null&&CELL_SEL&&CELL_SEL.k==="move"&&CELL_SEL.i===w){act=` data-cellsel=""`;tip+=" (picked up: click a free wedge, or here to drop)"}
+    svg+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z" fill="${fill}" stroke="${stroke}" stroke-width="${CELL_SEL&&CELL_SEL.k==="move"&&CELL_SEL.i===w?3:1.2}"${act}${act?' style="cursor:pointer"':""}><title>${esc(tip)}</title></path>`;
+    if(st!=null){const [tx,ty]=P((a0+a1)/2,(R+r)/2);svg+=`<text x="${tx.toFixed(1)}" y="${(ty+3).toFixed(1)}" text-anchor="middle" font-size="8" fill="${cr?"#ff9a85":"#d9fffb"}" pointer-events="none">${esc(CELLDOC[st].proto_id.split("_")[0].slice(0,3))}</text>`}}
+  svg+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="11" fill="#cfe">/root</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="11" fill="#cfe">${C.hqHp}/${n}</text></svg>`;
+  const offer=K.offer.map((id,i)=>`<div><button data-cellsel="p${i}" class="${CELL_SEL&&CELL_SEL.k==="pick"&&CELL_SEL.i===i?"end":""}" title="${esc(CELLDOC[id].text)}">${esc(CELLDOC[id].display_name)}</button> <span class="note">${esc(CELLDOC[id].text)}</span></div>`).join("");
+  const placed=Object.keys(K.doc).map(Number).sort((a,b)=>a-b).map(w=>`<span class="chip${K.rootDmg.includes(w)?"":" imp"}" title="${esc(CELLDOC[K.doc[w]].text)}">${w}: ${esc(CELLDOC[K.doc[w]].display_name)}${K.rootDmg.includes(w)?" OFF":""}</span>`).join(" ");
+  const lk=C.screen==="nreward"?cellLeak(C):null;
+  return `<div class="panel" style="margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">${svg}<div style="flex:1 1 260px"><b>Cell doctrine ${Object.keys(K.doc).length} of ${cellSlots(C)}</b> <span class="note">on the /root wheel: cracked wedges (HQ damage) switch their sticker off until repaired</span><div style="margin-top:4px">${placed||'<span class="note">no stickers yet: the first milestone is a claimed tier 1 site</span>'}${K.combos.length?` <span class="chip imp">combo ${K.combos.map(x=>esc(CELLDOC[x.id].display_name)).join(", ")}</span>`:""}</div>${K.offer.length?`<div style="margin-top:6px"><b>Pick a sticker, then click a free wedge</b>${offer}</div>`:`<div class="note" style="margin-top:4px">Next milestone: ${esc(csv(CL.cellMilestones).find(m=>!K.ms.includes(m))||"none")}</div>`}${lk?`<div class="note" style="margin-top:4px">LEAK: ${lk.queued?"the next raid comes from "+esc(lk.route&&lk.route.names?lk.route.names.join(" > "):"?"):"no raid queued"}</div>`:""}</div></div>`}
+
 /** a campaign built with the old rules (scenarios, the opening table): rosterRule 0 only while it is made */
-function newCampaignOld(seed){const r=CL.rosterRule;CL.rosterRule=0;try{return newCampaign(seed)}finally{CL.rosterRule=r}}
+function newCampaignOld(seed){const r=CL.rosterRule,r2=CL.cellRule;CL.rosterRule=0;CL.cellRule=0;try{return newCampaign(seed)}finally{CL.rosterRule=r;CL.cellRule=r2}}
 function newCampaign(seed){seed=Math.max(1,Math.floor(+seed)||1);
   const C={seed,rng:(Math.imul(seed,48271)+12345)|0,ops:[],pick:[],uid:1,imps:[],impUp:[],uq:{found:null,sites:[],log:[]},ban:new Set(),hqHp:CL.hqStart,hqMax:CL.hqStart,credits:CL.creditsStart,runner:null,fighter:null,safetyNet:true,streetLog:[],lostOps:[],oidN:1,endKind:"",cEarn:{start:CL.creditsStart,over:0,clean:0,skip:0,fast:0},cSpent:{raid:0,recruit:0,wasted:0,shop:0},cKept:0,up:{slots:{},slotsBought:0,inv:0,depot:0,vault:0,dev:{},order:null,buys:{slot:0,inv:0,dev:0,repair:0,order:0,depot:0,vault:0}},hqLog:[],hacks:[],cityMsg:"",rcand:null,claimLog:[],fired:{},raidQ:[],rctx:null,RD:null,heat:0,step:0,
     screen:"ops",city:null,D:null,S:null,fundo:[],flog:[],flash:"",fturns:0,rs:null,rcfg:null,rundo:[],rlog:[],snaps:null,offer:null,after:null,last:null,
     fights:[],raids:[],done:[],heatLog:[{at:"start",heat:0}],result:"",died:"",moves:0,
     crew:[],cand:null,orng:(Math.imul(seed,0x85EBCA6B)^0x27D4EB2F)|0,kit:{},carry:[],siteStock:{},armSold:{},rstat:null,rev:null,rpre:null,stn:{at:{},last:null,paid:0,launches:{},regroup:[]},adv:null};
-  C.city=genCity2(C);C.rosterOn=CL.rosterRule?1:0;C.bench=[];C.nr=[];C.sellArm=null;C.cand=C.rosterOn?startOffer(C):rollSet(C,OPK);return C}
+  C.city=genCity2(C);C.rosterOn=CL.rosterRule?1:0;C.cellOn=CL.cellRule?1:0;C.cell=C.cellOn?cellNew():null;C.bench=[];C.nr=[];C.sellArm=null;C.cand=C.rosterOn?startOffer(C):rollSet(C,OPK);return C}
 function genCity(C){const ds=TK.shuffle(C,[...Array(12).keys()].map(i=>i+1));const steps=[];let k=0;
   for(let st=1;st<=3;st++){const pat=TK.rnd(C)<0.5?0:1;const row=[];
     for(let x=0;x<2;x++){const seed=ds[k++];const g={name:distName(seed)};const a=TK.shuffle(C,ARCHK.slice());const patrol=x===pat;
@@ -4074,7 +4188,11 @@ function enterNode(C,n){const R=C.run;R.path.push(n.id);R.pos=n.id;C.D.cur=n;R.h
   if(n.type==="shop"){C.offer={mf:true,buy:TK.rollOffer(C,[runOp(C).cls],3,true,CL.rewardClass),freeUsed:false,freeOk:!!CL.mfFreeMove&&C.D.st===1&&!(C.D.streetNo>0),impSale:TK.rollImps(C,1)[0]||null,patches:0,free:null};C.screen="safe";return true}
   const op=runOp(C);const imp=TK.rollImps(C,1)[0];const ups=CL.stashUp?[]:TK.shuffle(C,op.deck.filter(c=>!c.up)).slice(0,2).map(c=>c.id);C.offer={imp,ups,street:true};C.screen="event";return true}
 /** v42: the config of a street fight (shared by the real fight and the opening check) */
-function streetCfg(C,n,op,hp,maxHp){const cfg=TK.fightCfg({imps:C.imps,ops:[op.cls],crew:[op],first:C.fights.length===0},{type:n.type==="rack"?"elite":n.type,f:n.tier,arch:n.arch,pv:n.pv});cfg.rhp0=hp;cfg.rhpMax=maxHp;cfg.openGuard=CL.openGuard;cfg.openMax=CL.openMaxLoss;cfg.openTries=CL.openTries;cfg.openHpCap=CL.openHpCap;cfg.hpPerLoss=hpLossOf(C);if(C.heat>=CL.heatRaid2)cfg.hpBonus+=CL.heat50Hp;if(n.type==="boss"){cfg.hpBonus+=Math.floor(C.heat/CL.heatUnit)*CL.hqHeatHp+CL.bossHpBase+CL.bossShortHp*Math.max(0,CL.crewPlaces-C.crew.length)-(hasHack(C,"ARMOR")?CL.hackBossHp:0);if(hasHack(C,"KILL")&&cfg.escFrom>0)cfg.escFrom+=CL.hackEsc}return cfg}
+function streetCfg(C,n,op,hp,maxHp){const cfg=TK.fightCfg({imps:C.imps,ops:[op.cls],crew:[op],first:C.fights.length===0},{type:n.type==="rack"?"elite":n.type,f:n.tier,arch:n.arch,pv:n.pv});cfg.rhp0=hp;cfg.rhpMax=maxHp;cfg.openGuard=CL.openGuard;cfg.openMax=CL.openMaxLoss;cfg.openTries=CL.openTries;cfg.openHpCap=CL.openHpCap;cfg.hpPerLoss=hpLossOf(C);if(C.heat>=CL.heatRaid2)cfg.hpBonus+=CL.heat50Hp;if(n.type==="boss"){cfg.hpBonus+=Math.floor(C.heat/CL.heatUnit)*CL.hqHeatHp+CL.bossHpBase+CL.bossShortHp*Math.max(0,CL.crewPlaces-C.crew.length)-(hasHack(C,"ARMOR")?CL.hackBossHp:0);if(hasHack(C,"KILL")&&cfg.escFrom>0)cfg.escFrom+=CL.hackEsc}
+  if(cellOn(C)){/* v53 SCORCHED EARTH: the Corp HQ boss loses the integrity bonus the lost sites took (never below 0); GHOST PROTOCOL: wedges of the first fight of each netrun start ours */
+    if(n.type==="boss"&&C.cell.scorch>0&&C.D&&C.D.boss){const add=(C.heat>=CL.heatRaid2?CL.heat50Hp:0)+Math.floor(C.heat/CL.heatUnit)*CL.hqHeatHp+CL.bossHpBase+CL.bossShortHp*Math.max(0,CL.crewPlaces-C.crew.length)-(hasHack(C,"ARMOR")?CL.hackBossHp:0);cfg.hpBonus-=Math.min(C.cell.scorch,Math.max(0,add))}
+    if(C.run&&C.run.fightN===0)cfg.ghost=cellFx(C,"first_fight_wedge")}
+  return cfg}
 /* ===== v42 OPENING RULE (designer 2026-11-15): every enemy keeps a set sequence so the player can learn it, and a sequence must not open with a killing blow. The first END TURN with nothing played may cost at most openMaxLoss run health and must not break the start segment (the runner thrown out). The validator plays that END TURN for every wheel x strength row (1-6, elite; the boss wheel with each variant) x every start state the campaign can produce (4 classes x the start implants x Heat 0 / 100) x a fixed seed list, and reports the loss and whether the start segment broke. ===== */
 const OPEN_STATES=[["none",[]],["SLEEPER",["SLEEPER"]],["PLATED",["PLATED"]],["EMITTER",["EMITTER"]],["THORNCOAT",["THORNCOAT"]],["CORTEX",["CORTEX"]]];
 const OPEN_ROWS=[1,2,3,4,5,6,"elite"];const OPEN_PV=["","a","b","c","d","e","f"];
@@ -4095,7 +4213,7 @@ function startStreetFight(C,n){const op=runOp(C);const R=C.run;C.runner=op.id;C.
   const cfg=streetCfg(C,n,op,R.hp,R.maxHp);
   C.S=TK.newFight(cfg,fightSeed(C,n),fightDeck(C,op));C.fundo=[];C.flash="";C.fturns=0;C.flog=[`${where(C)}, layer ${n.layer} (${n.place}): ${NODE_LBL[n.type]} vs the ${TK.ARCHS[n.arch].nm} wheel. Runner ${op.cs} (${op.cls}). Your beachhead is under the top pointer.`];C.screen="fight";return true}
 /* the street is over (won or lost): the next street of this site, or the raid briefing */
-function streetOver(C){{const R=C.run;if(R){const pn=R.pos!=null?streetNode(R.sg,R.pos):null;C.streetLog.push({st:R.st,no:R.no,op:(C.crew.find(o=>o.id===R.op)||C.lostOps[C.lostOps.length-1]||{cs:"?"}).cs,out:R.dead?"dead":"cleared",layer:pn?pn.layer:0,hpAt:{...R.hpAt},hpEnd:R.hp,maxHp:R.maxHp,fights:R.fightN,moves:C.moves-R.m0,mid:!!R.midTaken,racks:R.racks,lostCr:R.lostCr||0,lostFights:R.lostFights||0,bankedCr:R.bankedCr||0,bankedFights:R.bankedFights||0})}}if(C.run&&C.run.done&&!C.run.dead&&C.D&&C.D.site)claimSite(C,C.D.site);else if(C.run&&C.run.dead&&C.D&&C.D.site)C.cityMsg=`Netrun ${C.D.site.id} failed: the runner is out; the site stays open (another operative can retry it).`;{const won=C.run&&C.run.done&&!C.run.dead&&C.D&&C.D.site&&C.D.site.id!=="HQ"&&C.D.site.state==="claimed"&&C.crew.some(o=>o.id===C.run.op);const aop=won?C.run.op:null,asite=won?C.D.site.id:null;const rewarded=rosterOn(C)&&!!C.run&&C.run.done&&!C.run.dead&&!!C.D&&!!C.D.site&&C.D.site.id!=="HQ";if(won&&stnOn()){const r=toCity(C,true);C.adv={op:aop,site:asite};if(rewarded)openNr(C);return r}if(rewarded){toCity(C,true);openNr(C);return true}}return toCity(C)}
+function streetOver(C){{const R=C.run;if(R){const pn=R.pos!=null?streetNode(R.sg,R.pos):null;C.streetLog.push({st:R.st,no:R.no,op:(C.crew.find(o=>o.id===R.op)||C.lostOps[C.lostOps.length-1]||{cs:"?"}).cs,out:R.dead?"dead":"cleared",layer:pn?pn.layer:0,hpAt:{...R.hpAt},hpEnd:R.hp,maxHp:R.maxHp,fights:R.fightN,moves:C.moves-R.m0,mid:!!R.midTaken,racks:R.racks,lostCr:R.lostCr||0,lostFights:R.lostFights||0,bankedCr:R.bankedCr||0,bankedFights:R.bankedFights||0})}}if(C.run&&C.run.done&&!C.run.dead&&C.D&&C.D.site)claimSite(C,C.D.site);if(cellOn(C)&&C.run&&C.run.done&&!C.run.dead&&C.D&&C.D.site&&C.D.site.id!=="HQ")cellAfterNetrun(C);if(false);else if(C.run&&C.run.dead&&C.D&&C.D.site)C.cityMsg=`Netrun ${C.D.site.id} failed: the runner is out; the site stays open (another operative can retry it).`;{const won=C.run&&C.run.done&&!C.run.dead&&C.D&&C.D.site&&C.D.site.id!=="HQ"&&C.D.site.state==="claimed"&&C.crew.some(o=>o.id===C.run.op);const aop=won?C.run.op:null,asite=won?C.D.site.id:null;const rewarded=rosterOn(C)&&!!C.run&&C.run.done&&!C.run.dead&&!!C.D&&!!C.D.site&&C.D.site.id!=="HQ";if(won&&stnOn()){const r=toCity(C,true);C.adv={op:aop,site:asite};if(rewarded)openNr(C);return r}if(rewarded){toCity(C,true);openNr(C);return true}}return toCity(C)}
 /* abandoning the run (pause menu, confirmed): the runner is out exactly as if their health ran out; nothing unbanked comes home */
 function abandonRun(C){const R=C.run,op=runOp(C);if(!R||!op)return false;const n=R.pos!=null?streetNode(R.sg,R.pos):{layer:0,type:"fight",place:"the street entrance",id:0};C.D.cur=n;
   const rec={st:C.D.st,dist:C.D.name,node:n.id,layer:n.layer,sno:R.no,type:n.type,arch:n.arch||"",outcome:"lost",turns:0,owned:0,held:{},heat:0,heatAfter:C.heat,runner:op.cs,runnerCls:op.cls,over:0,credOver:0,fast:false,credFast:0,esc:0,runnerLost:false,netUsed:false,banked:false,abandoned:true,hpAfter:0};
@@ -4244,7 +4362,7 @@ function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.c
   if(street&&n.type==="rack"&&n.layer===R.sg.depth){R.done=true}
   const pp=won&&CL.bossPrep>0&&!C.D.hq&&C.D.st===3&&n.type==="rack"&&n.layer===R.sg.depth&&!C.D.reclaim&&!C.powerPicked;if(pp)C.powerPicked=true;
   const uq=won&&street&&uniqueSite(C,n)?uniqueRoll(C,op):null;
-  C.offer={powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3):TK.rollOffer(C,[op.cls],3,isEliteNode(n)||!!C.D.patrol,CL.rewardClass),imps:isEliteNode(n)?TK.rollImps(C,2):[],cardTaken:false,impTaken:false,rich:isEliteNode(n)||!!C.D.patrol,rerolls:0,uq:uq};
+  C.offer={powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3+cellFx(C,"reward_cards")):TK.rollOffer(C,[op.cls],3+cellFx(C,"reward_cards"),isEliteNode(n)||!!C.D.patrol,CL.rewardClass),imps:isEliteNode(n)?TK.rollImps(C,2):[],cardTaken:false,impTaken:false,rich:isEliteNode(n)||!!C.D.patrol,rerolls:0,uq:uq};
   C.screen="reward";return true}
 /* the runner is out: the street ends, the unbanked loot is gone; the safety net (once) or the permanent loss of the operative */
 function streetDeath(C,op,rec,n){const R=C.run;const u=R.unb;rec.lostCredits=u.credits;rec.lostFights=u.fights.length-1;rec.lostLayer=n.layer;C.run.dead=true;R.lostCr=u.credits;R.lostFights=u.fights.length-1;
@@ -4423,7 +4541,7 @@ function aftermath(C){const keeps=C.rs.ops.map(x=>({cs:x.cs,list:AM.keptOf(C.rs,
   const reached=r.core<r.coreMax;const mul=0;const hqRaw=reached&&!sSite?(routeOn(C)&&sr&&sr.kind==='hq'&&CL.routeHqPerUnit?CL.routeHqDmg*Math.max(1,r.leaked):hqHitOf0(s.fight)):0;const hqDmg=Math.min(hqRaw,hqCapOf(C));const rep0=held?CL.hqRepair:0;
   const hq0=C.hqHp;C.hqHp=clamp(C.hqHp-hqDmg+rep0,0,C.hqMax);const credClean=held?CL.creditsClean:0;C.credits+=credClean;C.cEarn.clean+=credClean;settleCash(C,s);if(dh)heatAdd(C,dh,`${C.rctx.name} ${g}`);
   /* the crew keeps what it learned: level, XP, talents (and a CROSS-TRAINED trait); never its spot or its weapons */
-  const {lv0,lkTaken}=settleCrew(C,s);
+  const xp0=cellOn(C)?Object.fromEntries(C.crew.map(o=>[o.id,o.xp])):null;const {lv0,lkTaken}=settleCrew(C,s);
   const crewStats=s.ops.map((o,i)=>({k:o.cs,cls:o.cls,kills:C.rstat.kills[o.cs]||0,lv:o.lv,up:lv0[o.cs]!=null?o.lv-lv0[o.cs]:0}));
   let takenId=null;if(sSite&&sLost){const ts=siteOf(C,sr.target);if(ts&&ts.state==='claimed'){ts.state='taken';ts.lostAssets=ts.assets;ts.assets=null;ts.takenCount++;ts.retook=true;takenId=ts.id}else if(C.rctx.evacd)takenId=sr.target}
   if(!sr&&reached&&CL.raidTakeBack&&C.rctx.route){const cl=C.rctx.route.sites.filter(x=>x.claimed);const last=cl[cl.length-1];const ts=last?siteOf(C,last.id):null;if(ts&&ts.state==="claimed"){ts.state="taken";ts.lostAssets=ts.assets;ts.assets=null;ts.takenCount++;takenId=ts.id}}
@@ -4438,7 +4556,7 @@ function aftermath(C){const keeps=C.rs.ops.map(x=>({cs:x.cs,list:AM.keptOf(C.rs,
     crew:s.ops.map(o=>`${o.cs} L${o.lv}`),assets:{...C.rcfg.assets},held:{...C.rcfg.assets},keeps,left0:s.credits,cBefore:C.rcredBefore==null?null:C.rcredBefore,wHeld:s.wpns.filter(w=>w.hold!==null).length,wStars:s.wpns.filter(w=>w.hold!==null).reduce((a,w)=>a+w.st,0),intTot:s.intTot||0,bank:s.bank||0,dt:AM.clone(s.dt||{}),slot2:s.ops.filter(o=>o.lv>=s.lv.slot2Lv).length,twoHeld:s.ops.filter(o=>AM.heldW(s,o).length>=2).length,keptStart:C.rcfg.roster.reduce((a,o)=>a+(o.keep||[]).length,0),keptN:keeps.reduce((a,k)=>a+k.list.length,0),sstar:C.crew.map(o=>(o.sst||[]).join("/")).join(","),crewStats,syn:Object.keys(C.rstat.syn),procs:{...C.rstat.procs},
     hq0,hqDmg,hqRaw,reached,hqCapped:hqRaw>hqDmg,hqAfter:C.hqHp,mul,credClean,left:s.credits,credKept:CL.raidCreditsKeep?(CL.raidKeepMax>0?Math.min(s.credits,CL.raidKeepMax):s.credits):0,credNow:C.credits,bring:C.bring||0,dh:C.heat-h0,heatAfter:C.heat,recruit:g!=="overrun"||(!!CL.recruitAfterOverrun&&C.crew.length<rosterCap(C)),units:s.waves.reduce((a,w)=>a+w.filter(x=>!x.cut).length,0),relics:[],relicTaken:false};
   if(held&&CL.relicOffer>0){const pool=RELK.filter(k=>!C.kit[k]);for(let i=pool.length-1;i>0;i--){const j=Math.floor(orand(C)*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}rec.relics=pool.slice(0,CL.relicOffer)}
-  stnAfterRaid(C);C.raids.push(rec);C.heatLog.push({at:`${C.rctx.name} (${g})`,heat:C.heat});C.done.push({st:C.rctx.st,name:C.rctx.name,grade:g});
+  stnAfterRaid(C);if(cellOn(C))rec.cell=cellAfterRaid(C,sSite,held,sLost,xp0);C.raids.push(rec);C.heatLog.push({at:`${C.rctx.name} (${g})`,heat:C.heat});C.done.push({st:C.rctx.st,name:C.rctx.name,grade:g});
   C.rdocks=[];C.after=rec;C.rs=null;C.rcfg=null;C.rundo=[];C.rev=null;C.rpre=null;C.screen="after";return true}
 const payTx=(st,long)=>st.map(x=>`${x.k}${long?` (Lv ${x.lv}${x.up?`, +${x.up}`:""})`:""} ${x.kills} kill${x.kills===1?"":"s"}`).join(", ");
 function nextStep(C){C.step++;C.D=null;C.offer=null;if(C.step>=3)enterHQ(C);else C.screen="map";return true}
@@ -4468,7 +4586,9 @@ const wkey=q=>{const x=String(q==null?"":q).trim();if(AM.WPN[x])return x;if(AM.W
 /* ---- v9b workshop: permanent power bought with campaign credits (safehouse shop AND the map / briefing screens) ---- */
 const WSK=["slot","inv","dev","repair","order","depot","vault"];const WSSC=["map","safe","brief","after","recruit"];/* screens where the workshop is open: between raids (the page shows it on the map, safehouse and briefing) */
 function wsLv(C){const o={},up=C.up||{};o.ARMORY=AM.LVDEF.ARMORY+(up.inv||0);const d=up.dev||{},L=AM.LVDEF;o.SHOP=L.SHOP+(up.depot||0);if(up.vault)o.interestMax=L.interestMax+up.vault*CL.vaultInt;if(d.SENTRY)o.devSentryDmg=L.devSentryDmg+CL.dsSentry;
-  if(d.BARRICADE)o.devBarHp=L.devBarHp+CL.dsBarHp;if(d.MINE){o.devMineDmg=L.devMineDmg+CL.dsMineDmg;o.devMineSplash=L.devMineSplash+CL.dsMineSplash}if(d.TAR)o.tarTurns=L.tarTurns+CL.dsTarTurns;if(d.SHOCK)o.devShockDmg=L.devShockDmg+CL.dsShockDmg;if(d.DECOY)o.devDecoyHp=L.devDecoyHp+CL.dsDecoyHp;if(d.BEACON){o.devBeaconDmg=L.devBeaconDmg+CL.dsBeaconDmg;o.beaconReach=L.beaconReach+CL.dsBeaconReach}return o}
+  if(d.BARRICADE)o.devBarHp=L.devBarHp+CL.dsBarHp;if(d.MINE){o.devMineDmg=L.devMineDmg+CL.dsMineDmg;o.devMineSplash=L.devMineSplash+CL.dsMineSplash}if(d.TAR)o.tarTurns=L.tarTurns+CL.dsTarTurns;if(d.SHOCK)o.devShockDmg=L.devShockDmg+CL.dsShockDmg;if(d.DECOY)o.devDecoyHp=L.devDecoyHp+CL.dsDecoyHp;if(d.BEACON){o.devBeaconDmg=L.devBeaconDmg+CL.dsBeaconDmg;o.beaconReach=L.beaconReach+CL.dsBeaconReach}
+  if(cellOn(C)){const fx=C.cell.fx;for(const k of Object.keys(fx).sort())if(k.startsWith("lever:")){const nm=k.slice(6);o[nm]=(o[nm]!=null?o[nm]:L[nm])+fx[k]}}/* v53 HARDLINE: a doctrine raid lever on top */
+  return o}
 const wsSlotCost=C=>CL.buySlot+CL.buySlotStep*C.up.slotsBought;
 const wsOrderCost=(st)=>Math.round(CL.orderCost*Math.pow(CL.orderStarMul,Math.max(1,st)-1));
 function wsParse(C,w,x){if(w==="slot"){const id=+x;return{id,op:C.crew.find(o=>o.id===id)}}if(w==="dev")return{k:String(x||"").toUpperCase()};if(w==="order"){const q=String(x||"").split(":");const k=wkey(q[0]);return{k,st:q[1]==null||q[1]===""?1:Math.floor(+q[1])}}return{}}
@@ -4477,7 +4597,7 @@ function wsWhy(C,w,x){const cr=C.credits,u=C.up,lack=(c,t)=>cr<c?lackTx(C,c,t):n
   if(w==="slot"){if(!p.op)return"No such operative: ws:slot:ID with ID a crew number.";if((u.slots[p.op.id]||0)>=CL.buySlotMax)return`${p.op.cs} has bought the most extra weapon slots allowed (${CL.buySlotMax}).`;return lack(wsSlotCost(C),`a weapon slot for ${p.op.cs}`)}
   if(w==="inv"){if(u.inv>=CL.buyInvMax)return`The inventory has all ${CL.buyInvMax} bought slots.`;return lack(CL.buyInv,"an inventory slot")}
   if(w==="dev"){if(!AM.DEV[p.k]||!WS_DEVK.includes(p.k))return`No such device kind: ws:dev:K with K one of ${WS_DEVK.join(", ")}.`;if(u.dev[p.k])return`${AM.DEV[p.k].n} is star 2 already.`;return lack(CL.buyDevStar,`the ${AM.DEV[p.k].n} star`)}
-  if(w==="repair"){if(C.hqHp>=C.hqMax)return`HQ is at full integrity (${C.hqHp}/${C.hqMax}).`;return lack(CL.repairCost,`repairing HQ (+${CL.repairAmt})`)}
+  if(w==="repair"){if(C.hqHp>=C.hqMax)return`HQ is at full integrity (${C.hqHp}/${C.hqMax}).`;{const a=cellRepairWhy(C,x);if(a)return a}return lack(CL.repairCost,`repairing HQ (+${CL.repairAmt})`)}
   if(w==="order"){if(u.order)return`An order is waiting already (${AM.WPN[u.order.k].n}${AM.stars(u.order.st)}); it is delivered in the next raid.`;if(!AM.WPN[p.k]||AM.WPN[p.k].rare&&!(p.k==="LONG"&&C.kit.longrifle))return`Not a weapon you can order: ws:order:KEY or ws:order:KEY:STAR with KEY one of ${AM.WK.filter(k=>!AM.WPN[k].rare||(k==="LONG"&&C.kit.longrifle)).join(", ")}.`;if(!(p.st>=1&&p.st<=CL.orderStarMax))return`Star 1 to ${CL.orderStarMax} only.`;return lack(wsOrderCost(p.st),`a ${AM.WPN[p.k].n}${AM.stars(p.st)} order`)}
   if(w==="depot"){if((u.depot||0)>=CL.depotMax)return`The raid shop already has all ${CL.depotMax} bought slots.`;return lack(CL.buyDepot,"a raid shop slot")}
   if(w==="vault"){if((u.vault||0)>=CL.vaultMax)return`The Vault is built (raid interest cap +${CL.vaultInt}).`;return lack(CL.buyVault,"the Vault")}
@@ -4486,7 +4606,7 @@ function wsMove(C,b){const [w,...r]=String(b).split(":");const x=r.join(":");if(
   if(w==="slot"){pay(wsSlotCost(C));u.slots[p.op.id]=(u.slots[p.op.id]||0)+1;u.slotsBought++;return true}
   if(w==="inv"){pay(CL.buyInv);u.inv++;return true}
   if(w==="dev"){pay(CL.buyDevStar);u.dev[p.k]=true;return true}
-  if(w==="repair"){pay(CL.repairCost);C.hqHp=Math.min(C.hqMax,C.hqHp+CL.repairAmt);return true}
+  if(w==="repair"){pay(CL.repairCost);cellRepairAim(C,x);C.hqHp=Math.min(C.hqMax,C.hqHp+CL.repairAmt);return true}
   if(w==="order"){pay(wsOrderCost(p.st));u.order={k:p.k,st:p.st};return true}
   if(w==="depot"){pay(CL.buyDepot);u.depot=(u.depot||0)+1;return true}
   if(w==="vault"){pay(CL.buyVault);u.vault=(u.vault||0)+1;return true}
@@ -4499,6 +4619,7 @@ function wsMoves(C){const M=[];const u=C.up;M.push({hdr:true,tx:`— WORKSHOP, p
   one("ws:depot","depot","",`A permanent extra slot in the weapon shop (${AM.LVDEF.SHOP+(u.depot||0)} now, max ${AM.LVDEF.SHOP+CL.depotMax}) for ${CL.buyDepot}c: more chances at the piece your build needs`);
   one("ws:vault","vault","",`The Vault for ${CL.buyVault}c: the raid interest cap goes from ${AM.LVDEF.interestMax} to ${AM.LVDEF.interestMax+CL.vaultInt} for the campaign (more with a BANKER), so a saved-up raid pays more`);
   one("ws:repair","repair","",`Repair HQ ${C.hqHp} -> ${Math.min(C.hqMax,C.hqHp+CL.repairAmt)} of ${C.hqMax} for ${CL.repairCost}c (here, any time between raids; the safehouse bundle stays)`);
+  if(cellOn(C))for(const w of C.cell.rootDmg)one(`ws:repair:${w}`,"repair",String(w),`Repair HQ and mend /root wedge ${w} first for ${CL.repairCost}c`);
   one("ws:order:<KEY>","order",AM.WK[0],`Order a weapon into the next raid shop: ws:order:KEY (star 1, ${wsOrderCost(1)}c), ws:order:KEY:2 (arrives in your inventory, ${wsOrderCost(2)}c), ws:order:KEY:3 (${wsOrderCost(3)}c). KEY one of ${AM.WK.filter(k=>!AM.WPN[k].rare||(k==="LONG"&&C.kit.longrifle)).join(", ")}${u.order?`. Waiting: ${AM.WPN[u.order.k].n}${AM.stars(u.order.st)}`:""}`);
   return M.map(m=>m.id==="ws:order:<KEY>"?{...m,id:"ws:order:KEY"}:m)}
 const starTx2=k=>({BARRICADE:`+${CL.dsBarHp} hp`,MINE:`+${CL.dsMineDmg} damage, +${CL.dsMineSplash} splash`,TAR:`+${CL.dsTarTurns} skipped move`,SHOCK:`+${CL.dsShockDmg} damage`,DECOY:`+${CL.dsDecoyHp} hp`,BEACON:`+${CL.dsBeaconDmg} damage, +${CL.dsBeaconReach} reach`,SENTRY:`+${CL.dsSentry} damage a shot`}[k]||"");
@@ -4510,7 +4631,7 @@ const lackTx=(C,c,what)=>`Not enough credits: ${what} costs ${c}c, you have ${C.
 function shopWhy(C,w,id){const cr=C.credits;if(WSK.includes(w))return wsWhy(C,w,id==null?"":String(id));
   if(w==="heat"){const c=shopHeatCost(C);if(C.heat<=0)return"Heat is already 0.";return cr<c?lackTx(C,c,`lying low (${CL.shopHeat}c, +${CL.shopHeatStep}c for each buy this visit)`):null}
   if(w==="net"){if(C.safetyNet)return"The safety net is ready already.";return cr<CL.shopNet?lackTx(C,CL.shopNet,"restoring the safety net"):null}
-  if(w==="hq"){if(C.hqHp>=C.hqMax)return`HQ is at full integrity (${C.hqHp}/${C.hqMax}).`;return cr<CL.shopHqCost?lackTx(C,CL.shopHqCost,`repairing HQ (+${CL.shopHq})`):null}
+  if(w==="hq"){if(C.hqHp>=C.hqMax)return`HQ is at full integrity (${C.hqHp}/${C.hqMax}).`;{const a=cellRepairWhy(C,id==null?"":String(id));if(a)return a}return cr<CL.shopHqCost?lackTx(C,CL.shopHqCost,`repairing HQ (+${CL.shopHq})`):null}
   if(w==="remove"){if(!removable(C).length)return"No deck can lose a card: every operative's deck is at the minimum of 6.";if(id!=null){const f=findCard(C,id);if(!f)return"No such card in any deck.";if(f.o.deck.length<=6)return`${f.o.cs}'s deck cannot go below 6 cards.`}{const rp=id!=null?remP(C,findCard(C,id).o):remPAny(C);return !freeShop(C,"remove")&&cr<rp?lackTx(C,rp,"removing a card"):null}}
   if(w==="upgrade"){if(id!=null){const f=findCard(C,id);if(!f)return"No such card in any deck.";if(f.c.up>=maxUp(f.c))return"That card is upgraded already."}else if(!cardsOf(C).some(c=>c.up<maxUp(c)))return"Every card is upgraded already.";return !freeShop(C,"upgrade")&&cr<upgP(C,id)?lackTx(C,upgP(C,id),"upgrading a card"):null}
   return"Not a shop item: shop:heat, shop:net, shop:hq, shop:remove:ID or shop:upgrade:ID."}
@@ -4531,7 +4652,7 @@ function shopMove(C,b){const [w,x]=b.split(":");if(WSK.includes(w))return wsMove
   const pay=c=>{C.credits-=c;C.cSpent.shop+=c};
   if(w==="heat"){pay(shopHeatCost(C));C.heat=clamp(C.heat-CL.shopHeatDown,0,CL.heatMax);C.offer.heatBuys=(C.offer.heatBuys||0)+1;C.heatLog.push({at:`${C.D?C.D.name:"HQ"} shop: deflect heat`,heat:C.heat});return true}
   if(w==="net"){pay(CL.shopNet);C.safetyNet=true;return true}
-  if(w==="hq"){pay(CL.shopHqCost);C.hqHp=Math.min(C.hqMax,C.hqHp+CL.shopHq);return true}
+  if(w==="hq"){pay(CL.shopHqCost);cellRepairAim(C,id==null?"":String(id));C.hqHp=Math.min(C.hqMax,C.hqHp+CL.shopHq);return true}
   if(w==="remove"){if(id==null)return false;if(freeShop(C,"remove"))C.offer.free.remove=false;else pay(remP(C,findCard(C,id).o));const f=findCard(C,id);bumpUse(f.o,"rem");f.o.deck.splice(f.o.deck.indexOf(f.c),1);return true}
   if(w==="upgrade"){if(id==null)return false;if(freeShop(C,"upgrade"))C.offer.free.upgrade=false;else pay(upgP(C,id));{const cc=findCard(C,id).c;bumpUp(C,cc);cc.up=(cc.up?1:0)+1}return true}
   return false}
@@ -4550,15 +4671,18 @@ function shopMoves(C){const M=[];M.push({hdr:true,tx:`— SHOP, paid in credits 
   one("shop:heat","heat",undefined,`Deflect heat: Heat ${C.heat} -> ${clamp(C.heat-CL.shopHeatDown,0,CL.heatMax)} for ${shopHeatCost(C)}c (each buy this visit adds ${CL.shopHeatStep}c)`);
   one("shop:net","net",undefined,`Restore the safety net for ${CL.shopNet}c (no Heat)`);
   one("shop:hq","hq",undefined,`Repair HQ: ${C.hqHp} -> ${Math.min(C.hqMax,C.hqHp+CL.shopHq)} of ${C.hqMax} for ${CL.shopHqCost}c`);
+  if(cellOn(C))for(const w of C.cell.rootDmg)one(`shop:hq:${w}`,"hq",w,`Repair HQ and mend /root wedge ${w} first for ${CL.shopHqCost}c`);
   for(const w of ["remove","upgrade"]){const why=shopWhy(C,w,undefined);if(why){M.push({hdr:true,tx:`  (unavailable) shop:${w}:ID: ${why}`});continue}
     for(const o of C.crew){if(w==="remove"&&o.deck.length<=6)continue;M.push({hdr:true,tx:`  ${o.cs} (${o.cls}), ${o.deck.length} cards:`});const seen=new Set();for(const c of o.deck){if(w==="upgrade"&&c.up>=maxUp(c))continue;const key=c.k+c.up;if(seen.has(key))continue;seen.add(key);M.push({id:`shop:${w}:${c.id}`,tx:w==="remove"?`Remove ${cardTx(c)} (${o.cs}) for ${freeShop(C,"remove")?"FREE (boss preparation)":CL.shopRemove+"c"}`:`Upgrade ${cardTx(c)} -> ${TK.kwp(TK.CARDS[c.k].tx(c.up?2:true))} for ${freeShop(C,"upgrade")?"FREE (boss preparation)":upgPriceOf(C,c)+"c"}`})}}}
   for(const m of wsMoves(C))M.push(m.id?{...m,id:m.id.replace(/^ws:/,"shop:")}:m);
   return M}
 /* ---- one entry point for every input (UI clicks, keys, window.CMP.move and CMP_BOT) ---- */
-function doMove0(C,id){if(!C||typeof id!=="string")return false;if(/[<>]/.test(id))return false;/* a template such as play:0@<seg> is not a move */const parts=id.split(":");const a=parts[0];const b=parts.slice(1).join(":");const sc=C.screen;let ok=false;C.moves++;
+function doMove0(C,id){const r=doMove00(C,id);if(C&&C.cellOn)cellStep(C);return r}
+function doMove00(C,id){if(!C||typeof id!=="string")return false;if(/[<>]/.test(id))return false;/* a template such as play:0@<seg> is not a move */const parts=id.split(":");const a=parts[0];const b=parts.slice(1).join(":");const sc=C.screen;let ok=false;C.moves++;
   if(a==="new")return false;
   if(a==="ws"&&WSSC.includes(sc))return wsMove(C,b);
   if(C.sellArm&&a!=="sell")C.sellArm=null;
+  if(a==="doc"&&cellOn(C)&&CELL_SC.includes(sc))return cellMove(C,b);
   if(rosterOn(C)&&(a==="bench"||a==="field"||a==="sell")&&(sc==="map"||sc==="brief"||sc==="nreward"))return crewMove(C,a,b);
   if(sc==="nreward")return nrMove(C,a,b);
   if(sc==="ops"){const pn=rosterOn(C)?CL.startPickN:2;if(a==="op"&&OPK.includes(b)){if(C.pick.includes(b))C.pick=C.pick.filter(x=>x!==b);else if(!C.cand.some(o=>o.cls===b))return false;else if(C.pick.length<pn)C.pick.push(b);else return false;return true}
@@ -4820,7 +4944,7 @@ function incomingText(s){const out=[];const last=Math.min(s.lv.ROUNDS,s.round+1+
 function crewMoves(C){const M=[];for(const o of C.crew){const bn=isBenched(C,o.id);if(bn){if(!crewWhy(C,"field",o.id))M.push({id:`field:${o.id}`,tx:`Put ${o.cs} back on the active crew (at most ${activeMax(C)} fight in a raid)`})}else if(!crewWhy(C,"bench",o.id))M.push({id:`bench:${o.id}`,tx:`Bench ${o.cs}: sits out every raid and does not defend ${stOf(C,o)}`});
     if(!crewWhy(C,"sell",o.id)){if(C.sellArm===o.id)M.push({id:`sell:${o.id}:confirm`,tx:`CONFIRM: sell ${o.cs} (Lv ${o.lv}) for ${sellPrice(C,o)}c; the operative leaves for good, their weapons go to the stash (any other move cancels)`});else M.push({id:`sell:${o.id}`,tx:`Sell ${o.cs} (Lv ${o.lv}) for ${sellPrice(C,o)}c (asks to confirm first)`})}}return M}
 function nrTx(e){return e.kind==="op"?opTx(e.roll):e.kind==="imp"?TK.INAME[e.id]+": "+TK.IMPS[e.id]:e.kind==="impup"?"upgrade "+TK.INAME[e.id]+" ("+TK.impUpTx(e.id)+")":e.kind==="wpn"?"order a "+AM.WPN[e.id].n+" into the next raid shop":"workshop "+e.id}
-function legal(C){const M=legal0(C);if(rosterOn(C)&&C.screen==="nreward"){C.nr.forEach((e,i)=>{const w=nrWhy(C,i);M.push(w?{hdr:true,tx:`  (unavailable) nr:take:${i}: ${w}`}:{id:`nr:take:${i}`,tx:`Take (${e.price?e.price+"c":"free"}) ${e.kind}: ${nrTx(e)}`})});M.push({id:"nr:skip",tx:"Skip: take nothing"})}
+function legal(C){const M=legal0(C);if(cellOn(C))cellMoves(C,M);if(rosterOn(C)&&C.screen==="nreward"){C.nr.forEach((e,i)=>{const w=nrWhy(C,i);M.push(w?{hdr:true,tx:`  (unavailable) nr:take:${i}: ${w}`}:{id:`nr:take:${i}`,tx:`Take (${e.price?e.price+"c":"free"}) ${e.kind}: ${nrTx(e)}`})});M.push({id:"nr:skip",tx:"Skip: take nothing"})}
   if(rosterOn(C)&&(C.screen==="map"||C.screen==="brief"||C.screen==="nreward"))for(const m of crewMoves(C))M.push(m);if((C.screen==="fight"||C.screen==="raid")&&DEV.RST[C.screen])M.push({id:"restart",tx:`Restart this ${C.screen} from its start (dev option): the same ${C.screen==="fight"?"wheel and deck order":"wave and shop"}, an exact retry`});return M}
 function legal0(C){const sc=C.screen,M=[];
   if(sc==="ops"){for(const k of OPK.filter(k=>!rosterOn(C)||C.cand.some(o=>o.cls===k)))M.push({id:`op:${k}`,tx:`${C.pick.includes(k)?"Unpick":"Pick"} ${k} ${opTx(C.cand.find(o=>o.cls===k))}: starter deck of ${CL.starterSize} (core + ${TK.CLASSCARDS[k].starter.map(TK.cname).join(", ")}); offered from ${TK.classOffers(k).length} cards built around ${CLASSSYN[k].card}; netrun: ${TK.OPS[k].tx} Raid: traits ${trTx(C.cand.find(o=>o.cls===k))} (rolled now, kept for the campaign).`});if(C.pick.length===(rosterOn(C)?CL.startPickN:2))M.push({id:"start",tx:`Start the campaign with ${C.pick.join(" + ")}`})}
@@ -4849,7 +4973,8 @@ function lieLowTx(C){const h=clamp(C.heat-CL.lieLowHeat,0,5);return `Lie low: He
 function roomTx(C,n){if(n.type==="safe")return"SAFEHOUSE: lie low (−Heat), buy, upgrade or remove a card, or restore the safety net (Heat +"+CL.netRestoreHeat+")";if(n.type==="event")return"EVENT: an implant or two card upgrades";
   const t=n.type==="boss"?"BOSS":n.type==="elite"?`ELITE (win Heat +${CL.heatWinElite}, loss +${CL.heatLossElite}; an implant)`:"FIGHT";return `${t} vs ${TK.ARCHS[n.arch].nm} wheel (segments ${wheelAssets(n.arch)||"CORE"}): ${TK.kwp(TK.ARCHS[n.arch].rule)}`}
 function statusTx(C){const ov=C.screen==="fight"&&C.S&&C.S.outcome?overInfo(C):null;const hr=heatRule(C.heat,C.D&&!C.D.hq?C.D.st:C.step+1);return `HQ ${C.hqHp}/${C.hqMax} · Credits ${C.credits} · Heat ${ov&&ov.heat!==C.heat?C.heat+"/100 -> "+ov.heat+"/100 after Continue":C.heat+"/100"} (${nextRaidTx(C)}${C.raidQ.length?"; "+C.raidQ.length+" raid queued":""}) · decks (one per operative) ${deckSizes(C)} · safety net ${ov&&ov.net?"USED NOW (after Continue)":C.safetyNet?"ready":"used"} · ${C.run&&!C.D.hq?`runner health ${C.S&&C.S.rhp!=null?Math.max(0,C.S.rhp):C.run.hp}/${C.run.maxHp}, unbanked ${C.run.unb.credits}c + ${C.run.unb.fights.length} fights, racks ${C.run.racks} · `:""}lost operatives ${C.lostOps.map(o=>o.cs).join(", ")||"none"} · crew ${C.crew.map(o=>{const x=liveOp(C,o);return`${o.cs} L${x.lv} ${o.cls} [${starTx(o)}]${x.offers.length?" (talent pending)":""}`}).join(", ")||"-"} · relics ${RELK.filter(k=>C.kit[k]).map(k=>RELIC[k].n).join(", ")||"none"} · implants ${C.imps.map(k=>TK.INAME[k]).join(", ")||"none"} · ${stnOn()?"stations "+C.crew.map(o=>o.cs+"@"+stOf(C,o)).join(", ")+" · ":""}hacks ${C.hacks.length}/${CL.hacksNeeded} · sites claimed ${C.city.sites.filter(s=>s.state==="claimed").length} · taken back ${C.city.sites.filter(s=>s.state==="taken").length} · territory assets ${assetStr(terrTally(C))}`}
-function screenTx(C){const sc=C.screen,L=[];
+function screenTx(C){const t=screenTx0(C);return cellOn(C)&&CELL_SC.includes(C.screen)?t+"\n"+cellTx(C):t}
+function screenTx0(C){const sc=C.screen,L=[];
   if(sc==="ops"){L.push(`Pick 2 of 4 operatives (picked: ${C.pick.join(", ")||"none"}). Each adds 2 cards and a netrun passive, and is a raid operator whose traits were rolled now: levels and talents grow over the campaign.`);for(const o of C.cand)L.push(`  ${o.cls}: ${opTx(o)}. ${o.traits.map(t=>AM.tn(t)+": "+AM.TRAITS[t].tx).join(" ")}`)}
   else if(sc==="map"){L.push(...cityTx(C));if(stnOn())L.push(...stnTx(C));L.push(`Pick a site and a runner: site:ID@OPID. Between netruns: recruit:K, the shop (shop:heat, shop:net, shop:hq, shop:upgrade:ID, shop:remove:ID) and the workshop (ws:...).${C.cityMsg?" LAST: "+C.cityMsg:""}`);const bi=bossInfo(false);L.push(`Boss: ${bi.title}. ${bi.rule} Protocols: ${bi.protocols.join(" ")} ${bi.esc}`)}
   else if(false){L.push(`City map, step ${C.step+1} of 3 toward Corp HQ. Pick one district: you netrun it (2 fights + 1 room), then the corp raids it. Done: ${C.done.map(d=>`${d.name} (${d.grade})`).join(", ")||"none"}.`);if(CL.bossPrep>0&&C.step>=2){const b=bossInfo(false);L.push(`Boss preparation: ${b.title}. ${b.rule} Protocols: ${b.protocols.join(" ")} ${b.esc} Each district-3 choice offers a SAFEHOUSE (one free card upgrade and one free removal); the last district-3 fight gives one guaranteed POWER pick.`)}}
@@ -4962,19 +5087,19 @@ const CMP_BOT=(function(){
   /* v9b workshop: the bot spends credits above a floor (a recruit price while one is still ahead, plus BOT_BRING for the raid shop) on permanent power: HQ repair when worn, the device stars it uses, inventory, then weapon slots for the best operatives */
   const BOT_BRING=8;const BOT_DEVS=["BARRICADE","MINE","DECOY","BEACON","TAR","SHOCK"];
   function botWs(C){let g=0;const keep=((C.crew.length<CL.crewPlaces&&!!C.rcand)?CL.recruitCost:0)+BOT_BRING;const can=(w,x)=>!wsWhy(C,w,x)&&C.credits-(w==="slot"?wsSlotCost(C):w==="inv"?CL.buyInv:w==="dev"?CL.buyDevStar:w==="depot"?CL.buyDepot:w==="vault"?CL.buyVault:CL.repairCost)>=keep;
-    while(g++<14){if(C.hqHp<=C.hqMax-3&&can("repair","")&&doMove(C,"ws:repair"))continue;
+    while(g++<14){if(C.hqHp<=C.hqMax-3&&can("repair","")&&doMove(C,botRepair(C,"ws:repair")))continue;
       const dk=BOT_DEVS.find(k=>!C.up.dev[k]&&can("dev",k));if(dk&&doMove(C,"ws:dev:"+dk))continue;
       if(can("inv","")&&doMove(C,"ws:inv"))continue;
       if(can("depot","")&&doMove(C,"ws:depot"))continue;
       if(can("vault","")&&doMove(C,"ws:vault"))continue;
       const op=C.crew.slice().sort((a,b)=>b.lv-a.lv||a.id-b.id).find(o=>can("slot",String(o.id)));if(op&&doMove(C,"ws:slot:"+op.id))continue;
-      if(C.hqHp<C.hqMax&&can("repair","")&&doMove(C,"ws:repair"))continue;break}}
+      if(C.hqHp<C.hqMax&&can("repair","")&&doMove(C,botRepair(C,"ws:repair")))continue;break}}
   function botShop(C){botWs(C);const keep=CL.recruitCost;let g=0;
     if(freeShop(C,"upgrade")){const c=botUp(botDeck(C));if(c)doMove(C,"shop:upgrade:"+c.id)}
     if(freeShop(C,"remove")){const rr=botRunner(C);const c=rr&&rr.deck.length>10?rr.deck.filter(c=>TKB.VAL[c.k]!=null).sort((a,b)=>TKB.VAL[a.k]-TKB.VAL[b.k]||b.id-a.id)[0]:null;if(c&&TKB.VAL[c.k]<=3)doMove(C,"shop:remove:"+c.id)}
     while(g++<6){
     if(!C.safetyNet&&C.credits-CL.shopNet>=keep&&doMove(C,"shop:net"))continue;
-    if(C.hqHp<=C.hqMax-CL.shopHq&&C.credits-CL.shopHqCost>=keep&&doMove(C,"shop:hq"))continue;
+    if(C.hqHp<=C.hqMax-CL.shopHq&&C.credits-CL.shopHqCost>=keep&&doMove(C,botRepair(C,"shop:hq")))continue;
     if(nextThr(C)&&nextThr(C).thr-C.heat<=BOT_HEAT_NEAR&&C.credits-shopHeatCost(C)>=keep&&doMove(C,"shop:heat"))continue;
     break}}
   /* the runner rule (v9a): the highest level, then the deck with the most cards beyond the starter (the developed one), then the lowest id; no forecast */
@@ -4988,11 +5113,17 @@ const CMP_BOT=(function(){
     if(pick<0&&C.crew.length>=rosterCap(C)){const bi=L.findIndex(e=>e.kind==="op"&&!C.ops.includes(e.id));const wk=C.bench.map(id=>C.crew.find(o=>o.id===id)).sort((a,b)=>a.lv-b.lv||a.id-b.id)[0];if(bi>=0&&wk&&doMove(C,"sell:"+wk.id)&&doMove(C,"sell:"+wk.id+":confirm"))pick=L.findIndex(e=>e.kind==="op"&&!C.ops.includes(e.id)&&ok(e,0))}
     for(const kd of ["imp","impup","upg","wpn","op"]){if(pick>=0)break;pick=L.findIndex(e=>e.kind===kd&&ok(e,BOT_KEEP)&&!nrWhy(C,L.indexOf(e)))}
     doMove(C,pick>=0&&!nrWhy(C,pick)?"nr:take:"+pick:"nr:skip")}
+  /** v53 bot doctrine (no hidden information): of the offered stickers take the first in the fixed order OPEN SOURCE, GHOST PROTOCOL, HARDLINE, CELL DISCIPLINE, SCORCHED EARTH; put it on the lowest-index free wedge that is not cracked (else the lowest free), so the first two picks touch and make LEAK */
+  const BOT_DOC=["b_cell_doctrine_open_source","b_cell_doctrine_ghost","b_cell_doctrine_hardline","b_cell_doctrine_discipline","b_cell_doctrine_scorched"];
+  /** v53 bot repair: with the cell layer the repair is aimed at the lowest cracked /root wedge that holds a doctrine sticker (it switches that sticker back on first); no sticker cracked: the plain repair */
+  const botRepair=(C,base)=>{if(!cellOn(C))return base;const w=C.cell.rootDmg.find(x=>C.cell.doc[x]!=null);return w==null?base:base+":"+w};
+  function botCell(C){const K=C.cell;const fo=CL.botCellFirst==="b_cell_doctrine_leak"?["b_cell_doctrine_ghost","b_cell_doctrine_open_source"]:CL.botCellFirst?[CL.botCellFirst]:[];const pk=fo.find(x=>K.offer.includes(x))||BOT_DOC.find(x=>K.offer.includes(x))||K.offer[0];const i=K.offer.indexOf(pk);let w=-1;for(let k=0;k<C.hqMax&&w<0;k++)if(K.doc[k]==null&&!K.rootDmg.includes(k))w=k;for(let k=0;k<C.hqMax&&w<0;k++)if(K.doc[k]==null)w=k;return w>=0&&doMove(C,`doc:pick:${i}@${w}`)}
   /** bot: an active place that is empty (a lost operative) is filled from the bench, the highest level first */
   function botField(C){while(rosterOn(C)&&activeCrew(C).length<activeMax(C)&&C.bench.length){const b=C.bench.map(id=>C.crew.find(o=>o.id===id)).sort((a,c)=>c.lv-a.lv||a.id-c.id)[0];if(!doMove(C,"field:"+b.id))break}}
   function runOne0(seed,opt){opt=opt||{};const C=opt.C||newCampaign(seed);const pair=opt.ops||PAIRS[(seed-1)%PAIRS.length];
     if(!opt.C){for(const m of startMoves(C,pair))doMove(C,m)}let g=0;/* v16: opt.C = play an existing campaign (a scenario or a loaded save) from where it stands; opt.stop(C) ends the run early */
     while(C.screen!=="end"&&g++<4000&&!(opt.stop&&opt.stop(C))){const sc=C.screen;
+      if(cellOn(C)&&C.cell.offer.length&&CELL_SC.includes(sc)&&botCell(C))continue;
       if(sc==="map")botCity(C);
       else if(sc==="netrun"&&!C.D.hq)doMove(C,"go:"+botRoute(C).id);
       else if(sc==="netrun"){const ns=C.D.nodes[C.D.floor];const has=t=>ns.find(n=>n.type===t);let n=ns[0];
@@ -5256,7 +5387,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v52-1 (2026-11-29)";
+const BUILD_ID="v53-1 (2026-11-29)";
 if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
@@ -5405,6 +5536,7 @@ Object.assign(DEV,(function(){
     setHeat(C,spec.heat!=null?spec.heat:(kind==="boss"?50:0));
     if(spec.hq!=null)C.hqHp=Math.max(1,Math.min(C.hqMax,Math.floor(spec.hq)));
     if(spec.credits!=null)C.credits=Math.floor(spec.credits);
+    if(spec.cellDoc){/* v53 bench: the cell layer on for this scenario: spec.cellDoc = doctrine ids on wedges 0.., spec.scorch = integrity taken by lost sites */C.cellOn=1;C.cell=cellNew();spec.cellDoc.forEach((id,i)=>{if(!CELLDOC[id])err(`Unknown doctrine "${id}". Valid: ${cellIds().join(", ")}.`);C.cell.doc[i]=id});C.cell.scorch=Math.floor(+spec.scorch||0);cellStep(C)}
     if(kind==="boss"){const hs=(spec.hacks||["KILL","ARMOR","VOLT"]).map(h=>inSet("hack",String(h).toUpperCase(),Object.fromEntries(HACKS.map(x=>[x.id,1]))));C.hacks=hs.slice();while(C.hacks.length<CL.hacksNeeded)C.hacks.push(HACKS.find(h=>!C.hacks.includes(h.id)).id)}
     const tier=spec.tier!=null?spec.tier:3;if(kind!=="boss"&&!TK.TIER[tier])err(`Unknown strength tier "${tier}". Valid: ${Object.keys(TK.TIER).join(", ")}.`);
     const sid=kind==="boss"?"HQ":(spec.site||"A"+Math.min(3,Math.max(1,spec.siteTier||3)));const st=siteOf(C,sid);if(!st)err(`Unknown site "${sid}". Valid: ${C.city.sites.map(s=>s.id).join(", ")}.`);
@@ -6254,6 +6386,7 @@ function refresh(id,prev){if(id==="restart"||id==="load")id="new";if(typeof DEV!
   if(sc==="fight"){if(prev==="fight"&&last==="fight"&&id!=="new")TK.ui.show(CUR.S,CUR.flash);else rFight()}
   else if(sc==="raid"){if(prev==="raid"&&last==="raid"&&id!=="new"){if(id==="round"&&CUR.rev)AM.ui.animate(CUR.rs,CUR.rpre,CUR.rev);else AM.ui.show(CUR.rs)}else rRaid();raidInfo()}
   else({ops:rOps,map:rMap,netrun:rNetrun,runner:rRunner,reward:rReward,safe:rSafe,event:rEvent,brief:rBrief,after:rAfter,recruit:rRecruit,nreward:rNreward,end:rEnd}[sc]||rOps)();
+  if(cellOn(CUR)&&CELL_SC.includes(sc))$("screen").insertAdjacentHTML("beforeend",cellPanel(CUR));
   last=sc;if(id&&id!=="new"&&prev!==sc){window.scrollTo({top:Math.min(window.scrollY,$("screen").offsetTop-60)})}}
 function newGame(){CUR=newCampaign(+$("seed").value||1);last=null;DEV.onNew();refresh("new")}
 function legends(){$("kwOut").innerHTML=Object.values(TK.KW).map(([w,t])=>`<b>${w}</b><span>${t}</span>`).join("")+`<b>Heat</b><span>0-${CL.heatMax}. A netrun completed +${CL.heatWin}, a T3 hack +${CL.heatHack}, each elite or mid rack +${CL.heatElite}, a runner out +${CL.heatDeath} (+ tier); a heat objective site −${CL.heatScrub}, a held raid −${CL.raidVent}, deflect heat (shop) −${CL.shopHeatDown}. A raid fires the first time Heat crosses ${CL.heatRaid1}, ${CL.heatRaid2} and ${CL.heatRaid3}, ${CL.routeRule?"the strongest raid at ":"the purge at "}${CL.heatPurge}. From ${CL.heatRaid1} elites are more frequent, from ${CL.heatRaid2} corp integrity +${CL.heat50Hp}, from ${CL.heatRaid3} raid strength +${CL.heat75Pct}%; the boss gets +${CL.hqHeatHp} integrity per ${CL.heatUnit} Heat.</span><b>HQ integrity</b><span>The one campaign life bar (${CL.hqStart}). A raid damages it for good only if corp units reach the Safehouse: Easy −${CL.hqHitEasy}, Medium −${CL.hqHitMed}, Hard −${CL.hqHitHard}, flat (one raid takes at most ${CL.hqRaidCapPct}% of the max). Only a safehouse repair (${CL.shopHqCost}c for +${CL.shopHq}) heals it. 0 = campaign lost.</span><b>Runner</b><span>The one operative you jack into a fight with. Lose the fight and they are lost for good (the first time, the safety net saves them); no operative left = the cell is gone.</span><b>Safety net</b><span>Once per campaign: the first netrun fight lost still counts as lost (no reward, Heat as a lost fight) but its runner survives. Restore it at a safehouse for Heat +${CL.netRestoreHeat}.</span><b>Credits</b><span>Over-cap segments +${CL.creditsPerSeg} each (at most ${CL.creditsOverCap} a fight)${CL.creditsFast>0?", a win before the corp escalates +"+CL.creditsFast:""}, clean raid +${CL.creditsClean}, skipped recruit +${CL.creditsSkip}. Spent as extra raid shop credits, on recruits (${CL.recruitCost}) and in the safehouse shop (deflect heat ${CL.shopHeat}c +${CL.shopHeatStep} per buy, safety net ${CL.shopNet}c, HQ +${CL.shopHq} for ${CL.shopHqCost}c, remove a card ${CL.shopRemove}c, upgrade a card from ${CL["shopUpgrade"]}c, rising ${CL.upgStep}c for every ${CL.upgEvery} upgraded cards you own).</span><b>Forecast</b><span>Partial by default: spins, armed corp types and what each protocol does, a card's direct effect, raid waves, doctrine and operator numbers. The outcome of END TURN and of the raid round is hidden until it happens; the page toggle "Exact forecast" or the lever <code>forecast</code> shows it. CMA_BOT always uses exact.</span>`;
@@ -6268,7 +6401,7 @@ function buildLevers(){const b=$("levers");b.innerHTML="";const add=(k,name,val,
 function applyLevers(){for(const i of $("levers").querySelectorAll("input")){const k=i.dataset.k;if(i.dataset.src==="cl"){const v=typeof CL0[k]==="number"?+i.value:i.value.trim();CL[k]=typeof CL0[k]==="number"?(isNaN(v)?CL0[k]:v):(AM.FIGHTS[v]?v:CL0[k])}else if(i.dataset.src==="am"){const v=+i.value;AM.LVDEF[k]=isNaN(v)?AM_LV0[k]:v}else{const v=+i.value;TK.LV[k]=isNaN(v)?TK.LVDEF[k]:v}}buildLevers();legends();newGame()}
 function init(){UIH={refresh,levers:()=>{buildLevers();legends()}};
   document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-stn]");if(!t)return;const k=t.dataset.stn,v=+t.value;if(isNaN(v))return;if(k==="crew"){CL.crewPlaces=v;AM.LVDEF.CREW=v}else CL[k]=v;if(DEV.LOG&&DEV.LOG.rec)DEV.LOG.rec({k:"lever",id:k,v});buildLevers();legends();refresh()});
-  document.addEventListener("click",e=>{const os=e.target.closest&&e.target.closest("[data-opsel]");if(os){const id=+os.dataset.opsel;STN_SEL=STN_SEL===id?null:id;if(CUR&&CUR.screen==="map"&&!CUR.adv)rMap();else if(CUR&&CUR.screen==="brief")rBrief();return}const sm=e.target.closest("[data-smode]");if(sm){if(sm.disabled)return;safeMode=sm.dataset.smode;rSafe();return}const b=e.target.closest("[data-move]");if(!b||b.disabled)return;const id=b.dataset.move;if(id==="new"){$("seed").value=(+$("seed").value||1)+1;newGame();return}CMP.move(id)});
+  document.addEventListener("click",e=>{const cs=e.target.closest&&e.target.closest("[data-cellsel]");if(cs){const v=cs.dataset.cellsel;CELL_SEL=v===""?null:{k:v[0]==="p"?"pick":"move",i:+v.slice(1)};if(CUR&&CELL_SC.includes(CUR.screen))refresh();return}const os=e.target.closest&&e.target.closest("[data-opsel]");if(os){const id=+os.dataset.opsel;STN_SEL=STN_SEL===id?null:id;if(CUR&&CUR.screen==="map"&&!CUR.adv)rMap();else if(CUR&&CUR.screen==="brief")rBrief();return}const sm=e.target.closest("[data-smode]");if(sm){if(sm.disabled)return;safeMode=sm.dataset.smode;rSafe();return}const b=e.target.closest("[data-move]");if(!b||b.disabled)return;const id=b.dataset.move;if(id==="new"){$("seed").value=(+$("seed").value||1)+1;newGame();return}CMP.move(id)});
   document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(!CUR)return;const sc=CUR.screen;
     if(k==="d"){$("deckBtn").click();return}
     if(sc==="fight"&&TK.ui.key(e,k))return;if(sc==="raid"&&AM.ui.key(e,k))return;

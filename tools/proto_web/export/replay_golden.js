@@ -39,6 +39,8 @@ function campDigest(C){
     sites:C.city?C.city.sites.map(s=>s.id+":"+s.state+":"+(s.takenCount||0)).join(","):null,fights_n:C.fights?C.fights.length:0,raids_n:C.raids?C.raids.length:0,moves:C.moves,
     /* v37 stationed cells (SY1): where every operative stands, the pin, paid moves, launch counts, the pending advance */
     stations:C.stn?{at:sortedObj(C.stn.at),last:C.stn.last,paid:C.stn.paid,launches:sortedObj(C.stn.launches),regroup:C.stn.regroup.slice().sort((x,y)=>x-y),adv:C.adv?{op:C.adv.op,site:C.adv.site}:null,n:sortedObj(C.stn.n)}:null};
+  /* v53 cell layer (cellRule 1 campaigns only; absent otherwise, so older goldens compare unchanged) */
+  if(C.cellOn&&C.cell){const K=C.cell;o.cell={root_dmg:K.rootDmg.slice(),root_hits:K.rootHits,doc:Object.keys(K.doc).map(Number).sort((x,y)=>x-y).map(w=>w+":"+K.doc[w]).join(","),doc_ms:K.ms.slice(),doc_offer:K.offer.slice(),doc_q:K.q,doc_runs:K.runs,doc_held:K.held,scorch:K.scorch,fx:sortedObj(K.fx),combos:K.combos.map(x=>x.id+"@"+x.wedges.join("-")),bench:C.bench.slice()}}
   return o}
 /* the raid aftermath (screen "after"): grade, Heat change, HQ damage, retake, take-back, credits, relic and recruit offer */
 function afterDigest(C){const a=C.after;if(!a)return{screen:C.screen};
@@ -64,7 +66,7 @@ const GOLD=process.env.GOLD||path.join(HERE,"data","golden");/* env GOLD = anoth
 const index=JSON.parse(fs.readFileSync(path.join(GOLD,"index.json"),"utf8"));
 for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSON.parse(fs.readFileSync(path.join(GOLD,e.file),"utf8"));files++;
   if(g.kind==="campaign"){/* full campaign: new campaign at the seed, every move in order, digest compared at each checkpoint */
-    const c=loadPage();c.CMA.dev.exact(true);c.CMA.newCampaign(g.seed);let fileBad=0,k=0;
+    const c=loadPage();if(g.levers)vm.runInContext("Object.assign(CL,"+JSON.stringify(g.levers)+")",c);/* V53: a stress golden carries CL overrides */c.CMA.dev.exact(true);c.CMA.newCampaign(g.seed);let fileBad=0,k=0;
     for(let i=0;i<g.moves.length;i++){const m=g.moves[i];let ok=true;if(m==="bot:brief_slots")vm.runInContext("botSlots(CMA.C)",c);else if(m==="bot:raid_setup"){const B=c.AM.BOT,s=c.CMA.C.rs;B.talents(s);B.auction(s);B.draft(s);B.devDraft(s);B.talents(s);B.setup(s);if(B.late(s)){B.talents(s);B.setup(s)}}else{const r=c.CMA.move(m);ok=!(r&&r.ok===false)}steps++;if(!ok){fileBad++;console.log("MISMATCH",e.file,"move",i,g.moves[i],"refused");break}
       while(k<g.checkpoints.length&&g.checkpoints[k].at===i+1){const ck=g.checkpoints[k++];const d=digestOf(c);if(canon(d)!==canon(ck.digest)){fileBad++;if(fileBad===1)console.log("MISMATCH",e.file,"checkpoint at move",ck.at,ck.kind,canon(d).slice(0,200),"vs",canon(ck.digest).slice(0,200))}}}
     if(k!==g.checkpoints.length){fileBad++;console.log("MISMATCH",e.file,"unreached checkpoints",g.checkpoints.length-k)}

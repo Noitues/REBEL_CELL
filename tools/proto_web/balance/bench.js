@@ -76,6 +76,7 @@ function runCampaignJob(p) {
     out.push({
       seed, won: !!r.won, endKind: r.endKind, opsLost: r.opsLost, hqLeft: r.hqLeft, takenN: r.takenN, noLegal: nl0, ms: Date.now() - t,
       raids: r.raids.map(x => ({ heat: x.heat, grade: x.grade, hqDmg: x.hqDmg, taken: !!x.taken, retaken: !!x.retaken, small: !!x.small, rr: x.rr || 0, fell: x.fell || 0, nStops: x.nStops || 1, hqStop: x.hqStop || 0, hqReach: x.hqReach || 0, hqOps: x.hqOps == null ? null : x.hqOps, wHeld: x.wHeld, wStars: x.wStars, nCrew: (x.crew || '').split('+').filter(Boolean).length, bring: x.bring, cBefore: x.cBefore })),
+      cell: C.cellOn ? { docs: Object.keys(C.cell.doc).map(Number).sort((a, b) => a - b).map(w => C.cell.doc[w].replace('b_cell_doctrine_', '')), cracks: C.cell.rootHits, scorch: C.cell.scorch, held: C.cell.held, runs: C.cell.runs, ms: C.cell.ms.length } : null,
       launch: n.launch || 0, remote: n.remote || 0, moves: (n.moveHeat || 0) + (n.moveCr || 0) + (n.moveFree || 0), moveHeat: n.moveHeat || 0, advance: n.advance || 0, fallback: n.fallback || 0
     });
   }
@@ -89,10 +90,12 @@ function fightBot(TK, TKB, s) { let n = 0; while (!s.outcome && s.turn < 200) { 
 function runFightsJob(p) {
   const X = require("./load.js"); applyLevers(X, p.levers); X.TKB.setCap(p.cap || 400);
   const r = X.refDeck(p.build, "OK", p.cell); const lvl = FCELLS.find(c => c[0] === p.cell)[1]; const rows = [];
+  /* v53: env CELLFX=ghost,scorched puts those cell doctrine stickers on /root for every fight (the fight-side effects: GHOST PROTOCOL, SCORCHED EARTH = the HQ boss integrity bonus drops by CELLSCORCH, default 2 sites lost) */
+  const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); const cellSpec = cf.length ? { cellDoc: cf.map(x => "b_cell_doctrine_" + x), scorch: +(process.env.CELLSCORCH || 2) } : {};
   for (const arch of FWHEELS[p.cell].filter(a => !process.env.FW || process.env.FW.split(",").includes(a))) for (let k = 1; k <= p.seeds; k++) {
     const row = { arch, k };
     try {
-      const spec = p.cell === "boss" ? { kind: "boss", seed: 3000 + k, cls: r.cls, level: lvl, deck: r.deck, implants: r.implants } : { kind: "fight", seed: 3000 + k, arch, tier: r.tier, cls: r.cls, level: lvl, deck: r.deck, implants: r.implants };
+      const spec = p.cell === "boss" ? { kind: "boss", seed: 3000 + k, cls: r.cls, level: lvl, deck: r.deck, implants: r.implants, ...cellSpec } : { kind: "fight", seed: 3000 + k, arch, tier: r.tier, cls: r.cls, level: lvl, deck: r.deck, implants: r.implants, ...cellSpec };
       const C = X.DEV.scenarioBuild(spec); const S = C.S; const h0 = S.rhp; fightBot(X.TK, X.TKB, S);
       row.won = S.outcome === "won" ? 1 : 0; row.turns = S.turn; row.lost = h0 - Math.max(0, S.rhp); row.plan = S.cfg.planKey || "";
     } catch (e) { row.err = String(e.stack).split("\n").slice(0, 2).join(" / "); }
@@ -226,6 +229,9 @@ function render(table, res, plan, o, build) {
     md += mdTable(["campaigns", "won", "held 25 (held/raids)", "held 50", "held 75", "held 100 (routed) / PURGE held", "HQ damage", "sites taken back", "operatives lost", "median", "max seed", "launches", "remote launches", "restation moves", "no-legal-move states", "mean Heat at raid 25/50/75"],
       [[row.campaigns, row.won, row.held25, row.held50, row.held75, row.held100 + " / " + row.purge, row.hqDamage, row.taken, row.opsLost, row.opsLostMedian, row.opsLostMax, row.launches, row.remoteLaunches, row.restationMoves, row.noLegalMove, row.heatAtRaid]]) + "\n";
     md += "Per seed: " + all.map(r => `${r.seed}:${r.won ? "W" : "L"}/${r.launch}l/${r.opsLost}x`).join(" ") + "\n\n";
+    {/* v53 cell layer: /root cracks, doctrine stickers picked (the bot's picks), held site raids, scorch */ const cs = all.filter(r => r.cell); if (cs.length) { const ids = [...new Set(cs.flatMap(r => r.cell.docs))].sort(); const sm2 = a => a.length ? Math.round(10 * a.reduce((x, y) => x + y, 0) / a.length) / 10 : 0;
+      Object.assign(metrics, { "campaign.cell.cracks": cs.reduce((a, r) => a + r.cell.cracks, 0), "campaign.cell.scorch": cs.reduce((a, r) => a + r.cell.scorch, 0), "campaign.cell.held": cs.reduce((a, r) => a + r.cell.held, 0) }); for (const id of ids) metrics["campaign.cell.pick." + id] = cs.filter(r => r.cell.docs.includes(id)).length;
+      md += `Cell layer (cellRule 1): /root cracks per campaign (mean) ${sm2(cs.map(r => r.cell.cracks))}, campaigns with a crack ${cs.filter(r => r.cell.cracks > 0).length} of ${cs.length}; netruns completed (mean) ${sm2(cs.map(r => r.cell.runs))}; milestones reached (mean) ${sm2(cs.map(r => r.cell.ms))}; stickers placed (mean) ${sm2(cs.map(r => r.cell.docs.length))}; site raids held ${cs.reduce((a, r) => a + r.cell.held, 0)}; SCORCHED EARTH integrity banked ${cs.reduce((a, r) => a + r.cell.scorch, 0)}. Doctrine picked (campaigns of ${cs.length} that placed it): ${ids.map(id => id + " " + cs.filter(r => r.cell.docs.includes(id)).length).join(", ")}.\n\n`; } }
     {/* crew strength at each raid vs the OK reference crew (v43): weapons held and stars at the end of the raid, per fighting operative; credits available before the raid (min / median over every raid) */
       const XR = require("./load.js"); const roles = ["BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT"]; const sm = (a) => a.length ? Math.round(10 * a.reduce((x, y) => x + y, 0) / a.length) / 10 : 0; const med = (a) => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
       const rows = []; for (const k of [25, 50, 75, 100]) { const rs = []; for (const r of all) for (const x of r.raids) { const t = x.heat >= 100 ? 100 : x.heat >= 75 ? 75 : x.heat >= 50 ? 50 : 25; if (t === k && x.nCrew) rs.push(x); }
