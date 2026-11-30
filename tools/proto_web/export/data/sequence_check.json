@@ -797,12 +797,12 @@
    "row": "e1",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -813,12 +813,12 @@
    "row": "e2",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -829,12 +829,12 @@
    "row": "e3",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -988,12 +988,12 @@
    "wheel": "firebreak",
    "row": "e1",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1004,12 +1004,12 @@
    "wheel": "firebreak",
    "row": "e2",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1020,12 +1020,12 @@
    "wheel": "firebreak",
    "row": "e3",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1373,12 +1373,12 @@
    "row": "e1",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1389,12 +1389,12 @@
    "row": "e2",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1405,12 +1405,12 @@
    "row": "e3",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1565,12 +1565,12 @@
    "row": "e1",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1581,12 +1581,12 @@
    "row": "e2",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1597,12 +1597,12 @@
    "row": "e3",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -1756,12 +1756,12 @@
    "wheel": "null",
    "row": "e1",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1772,12 +1772,12 @@
    "wheel": "null",
    "row": "e2",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1788,12 +1788,12 @@
    "wheel": "null",
    "row": "e3",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1948,12 +1948,12 @@
    "wheel": "gyrolock",
    "row": "e1",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1964,12 +1964,12 @@
    "wheel": "gyrolock",
    "row": "e2",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -1980,12 +1980,12 @@
    "wheel": "gyrolock",
    "row": "e3",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -2428,12 +2428,12 @@
    "wheel": "mirror",
    "row": 1,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -2765,12 +2765,12 @@
    "row": "e4",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -2909,12 +2909,12 @@
    "row": "e1",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -2925,12 +2925,12 @@
    "row": "e2",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -2941,12 +2941,12 @@
    "row": "e3",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -3004,12 +3004,12 @@
    "wheel": "berserk",
    "row": 1,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -3404,12 +3404,12 @@
    "wheel": "immune",
    "row": 2,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -3596,12 +3596,12 @@
    "wheel": "phoenix",
    "row": 2,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -3612,13 +3612,13 @@
    "wheel": "phoenix",
    "row": 3,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.08,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
-    "heat": 100,
+    "imp": "none",
+    "heat": 0,
     "seed": 1,
     "broke": false
    }
@@ -3741,12 +3741,12 @@
    "row": "e5",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -3757,12 +3757,12 @@
    "row": "e6",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -3804,12 +3804,12 @@
    "wheel": "tracer",
    "row": 3,
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -3965,12 +3965,12 @@
    "row": 1,
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -4061,12 +4061,12 @@
    "row": "e1",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -4077,12 +4077,12 @@
    "row": "e2",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -4093,12 +4093,12 @@
    "row": "e3",
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }
@@ -4444,12 +4444,12 @@
    "wheel": "shatter",
    "row": "e1",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -4460,12 +4460,12 @@
    "wheel": "shatter",
    "row": "e2",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -4476,12 +4476,12 @@
    "wheel": "shatter",
    "row": "e3",
    "cases": 48,
-   "max_loss": 1,
-   "mean_loss": 0.17,
+   "max_loss": 0,
+   "mean_loss": 0,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
-    "imp": "SLEEPER",
+    "imp": "none",
     "heat": 0,
     "seed": 1,
     "broke": false
@@ -5117,12 +5117,12 @@
    "row": 1,
    "cases": 48,
    "max_loss": 1,
-   "mean_loss": 0.17,
+   "mean_loss": 0.08,
    "start_segment_broke": 0,
    "worst": {
     "cls": "SAPPER",
     "imp": "SLEEPER",
-    "heat": 0,
+    "heat": 100,
     "seed": 1,
     "broke": false
    }

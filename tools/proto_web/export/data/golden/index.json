@@ -16,7 +16,7 @@
    "file": "fights/01_boss_designer_deck.json",
    "kind": "fight",
    "id": "boss-designer-deck",
-   "moves": 57,
+   "moves": 50,
    "tags": 60
   },
   {
@@ -30,50 +30,50 @@
    "file": "fights/03_ref_mark_ok_t3b.json",
    "kind": "fight",
    "id": "ref-mark-ok-t3b",
-   "moves": 50,
-   "tags": 34
+   "moves": 70,
+   "tags": 35
   },
   {
    "file": "fights/04_ref_pointer_strong_boss.json",
    "kind": "fight",
    "id": "ref-pointer-strong-boss",
    "moves": 70,
-   "tags": 42
+   "tags": 49
   },
   {
    "file": "fights/05_syn_shatter_6.json",
    "kind": "fight",
    "id": "syn:shatter:6",
-   "moves": 55,
-   "tags": 30
+   "moves": 70,
+   "tags": 29
   },
   {
    "file": "fights/06_ref_chain_strong_boss.json",
    "kind": "fight",
    "id": "ref-chain-strong-boss",
-   "moves": 66,
-   "tags": 50
+   "moves": 59,
+   "tags": 49
   },
   {
    "file": "fights/07_fight_crusher.json",
    "kind": "fight",
    "id": "fight-crusher",
-   "moves": 56,
-   "tags": 32
+   "moves": 70,
+   "tags": 30
   },
   {
    "file": "fights/08_ref_disable_strong_boss.json",
    "kind": "fight",
    "id": "ref-disable-strong-boss",
    "moves": 70,
-   "tags": 44
+   "tags": 46
   },
   {
    "file": "fights/09_ref_energy_strong_t3b.json",
    "kind": "fight",
    "id": "ref-energy-strong-t3b",
-   "moves": 70,
-   "tags": 36
+   "moves": 54,
+   "tags": 37
   },
   {
    "file": "fights/10_ref_delay_ok_t3b.json",
@@ -86,15 +86,15 @@
    "file": "fights/11_ref_draw_ok_t3a.json",
    "kind": "fight",
    "id": "ref-draw-ok-t3a",
-   "moves": 57,
-   "tags": 33
+   "moves": 70,
+   "tags": 32
   },
   {
    "file": "fights/12_ref_splash_ok_boss.json",
    "kind": "fight",
    "id": "ref-splash-ok-boss",
-   "moves": 53,
-   "tags": 45
+   "moves": 36,
+   "tags": 42
   },
   {
    "file": "fights/13_ref_virus_strong_boss.json",
@@ -122,77 +122,77 @@
    "kind": "fight",
    "id": "syn:noise:5",
    "moves": 38,
-   "tags": 29
+   "tags": 28
   },
   {
    "file": "fights/17_fight_unique_chain.json",
    "kind": "fight",
    "id": "fight-unique-chain",
-   "moves": 43,
+   "moves": 70,
    "tags": 23
   },
   {
    "file": "fights/18_fight_unique_plague.json",
    "kind": "fight",
    "id": "fight-unique-plague",
-   "moves": 43,
-   "tags": 21
+   "moves": 70,
+   "tags": 20
   },
   {
    "file": "fights/19_fight_unique_echo.json",
    "kind": "fight",
    "id": "fight-unique-echo",
-   "moves": 64,
+   "moves": 56,
    "tags": 26
   },
   {
    "file": "fights/20_fight_unique_ptr.json",
    "kind": "fight",
    "id": "fight-unique-ptr",
-   "moves": 51,
-   "tags": 23
+   "moves": 70,
+   "tags": 22
   },
   {
    "file": "fights/21_fight_unique_mark.json",
    "kind": "fight",
    "id": "fight-unique-mark",
-   "moves": 62,
-   "tags": 24
+   "moves": 70,
+   "tags": 23
   },
   {
    "file": "fights/22_fight_unique_double.json",
    "kind": "fight",
    "id": "fight-unique-double",
-   "moves": 51,
+   "moves": 22,
    "tags": 22
   },
   {
    "file": "fights/23_fight_unique_twice.json",
    "kind": "fight",
    "id": "fight-unique-twice",
-   "moves": 70,
-   "tags": 25
+   "moves": 67,
+   "tags": 26
   },
   {
    "file": "fights/24_fight_unique_energy.json",
    "kind": "fight",
    "id": "fight-unique-energy",
-   "moves": 50,
+   "moves": 43,
    "tags": 23
   },
   {
    "file": "fights/25_fight_unique_splash.json",
    "kind": "fight",
    "id": "fight-unique-splash",
-   "moves": 30,
-   "tags": 23
+   "moves": 25,
+   "tags": 22
   },
   {
    "file": "fights/26_fight_unique_disable.json",
    "kind": "fight",
    "id": "fight-unique-disable",
-   "moves": 50,
-   "tags": 20
+   "moves": 70,
+   "tags": 21
   },
   {
    "file": "fights/27_syn_phoenix_3.json",
@@ -205,7 +205,7 @@
    "file": "fights/28_fight_unique_fire.json",
    "kind": "fight",
    "id": "fight-unique-fire",
-   "moves": 44,
+   "moves": 26,
    "tags": 23
   },
   {
@@ -219,21 +219,21 @@
    "file": "fights/30_syn_berserk_3.json",
    "kind": "fight",
    "id": "syn:berserk:3",
-   "moves": 27,
-   "tags": 21
+   "moves": 20,
+   "tags": 20
   },
   {
    "file": "fights/31_syn_immune_3.json",
    "kind": "fight",
    "id": "syn:immune:3",
-   "moves": 22,
-   "tags": 20
+   "moves": 15,
+   "tags": 18
   },
   {
    "file": "fights/32_syn_landfill_5.json",
    "kind": "fight",
    "id": "syn:landfill:5",
-   "moves": 24,
+   "moves": 19,
    "tags": 26
   },
   {
@@ -247,15 +247,15 @@
    "file": "fights/34_syn_tracer_5.json",
    "kind": "fight",
    "id": "syn:tracer:5",
-   "moves": 24,
-   "tags": 25
+   "moves": 43,
+   "tags": 26
   },
   {
    "file": "fights/35_syn_vault_5.json",
    "kind": "fight",
    "id": "syn:vault:5",
-   "moves": 35,
-   "tags": 23
+   "moves": 70,
+   "tags": 22
   },
   {
    "file": "fights/36_fight_wave.json",
@@ -275,50 +275,50 @@
    "file": "fights/38_ref_mark_ok_boss.json",
    "kind": "fight",
    "id": "ref-mark-ok-boss",
-   "moves": 30,
-   "tags": 40
+   "moves": 41,
+   "tags": 39
   },
   {
    "file": "fights/39_ref_draw_strong_boss.json",
    "kind": "fight",
    "id": "ref-draw-strong-boss",
-   "moves": 50,
-   "tags": 40
+   "moves": 70,
+   "tags": 46
   },
   {
    "file": "fights/40_ref_delay_weak_t3b.json",
    "kind": "fight",
    "id": "ref-delay-weak-t3b",
    "moves": 70,
-   "tags": 23
+   "tags": 24
   },
   {
    "file": "fights/41_ref_virus_ok_boss.json",
    "kind": "fight",
    "id": "ref-virus-ok-boss",
-   "moves": 68,
-   "tags": 41
+   "moves": 70,
+   "tags": 44
   },
   {
    "file": "fights/42_ref_energy_ok_boss.json",
    "kind": "fight",
    "id": "ref-energy-ok-boss",
-   "moves": 61,
-   "tags": 47
+   "moves": 64,
+   "tags": 52
   },
   {
    "file": "fights/43_ref_disable_ok_boss.json",
    "kind": "fight",
    "id": "ref-disable-ok-boss",
    "moves": 70,
-   "tags": 41
+   "tags": 42
   },
   {
    "file": "fights/44_ref_fire_ok_boss.json",
    "kind": "fight",
    "id": "ref-fire-ok-boss",
    "moves": 70,
-   "tags": 48
+   "tags": 47
   },
   {
    "file": "fights/45_syn_bunker_3.json",
@@ -331,15 +331,15 @@
    "file": "fights/46_syn_citadel_3.json",
    "kind": "fight",
    "id": "syn:citadel:3",
-   "moves": 21,
-   "tags": 19
+   "moves": 17,
+   "tags": 18
   },
   {
    "file": "fights/47_syn_drain_5.json",
    "kind": "fight",
    "id": "syn:drain:5",
    "moves": 23,
-   "tags": 23
+   "tags": 22
   },
   {
    "file": "fights/48_syn_swarm_3.json",

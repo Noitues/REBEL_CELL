@@ -1,10 +1,10 @@
 {
- "build_id": "v50-1 (2026-11-16)",
+ "build_id": "v51-1 (2026-11-29)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
   "sequence_check.json": 337,
   "fight_plans.json": 337,
-  "levers.json": 862,
+  "levers.json": 868,
   "cards.json": 180,
   "implants.json": 53,
   "uniques.json": 14,
@@ -16,7 +16,7 @@
   "strength_table.json": 8,
   "protocols.json": 8,
   "street_gen.json": 10,
-  "campaign.json": 263,
+  "campaign.json": 266,
   "classes.json": 4,
   "weapons.json": 25,
   "mods.json": 11,
@@ -31,14 +31,14 @@
   "roles.json": 5,
   "rbuilds.json": 9,
   "layouts.json": 16,
-  "site_slots.json": 263,
+  "site_slots.json": 266,
   "ref_decks.json": 180,
   "ref_crews.json": 60,
   "scenarios.json": 2459,
   "rng.json": 10,
   "golden fights": 51,
   "golden raids": 39,
-  "code_only.json": 679
+  "code_only.json": 680
  },
  "warnings": [
   "levers without a description: raid.stepTicks,raid.mapMaxPx,raid.gridW,raid.gridH,raid.gridMinPath,raid.gridMinPath3,raid.gridMaxRun,raid.spotBeside,raid.noGoCells,raid.flankBack,raid.mineSplashR,raid.turretReach,raid.wallReach,campaign.purgeBossPct,campaign.blastBossPct",
@@ -47,6 +47,6 @@
   "not reachable from outside the page closure: DOCTRINE_PUN",
   "not reachable from outside the page closure: DOCTRINE_SYN",
   "not reachable from outside the page closure: RB19",
-  "source not found: genLayout"
+  "srcOf(genLayout) did not compile: Single function literal required"
  ]
 }

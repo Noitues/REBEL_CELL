@@ -10,6 +10,7 @@
   "hpLossT1": 2,
   "linkExtraPct": 45,
   "mfExtraPct": 10,
+  "mfFreeMove": 0,
   "mfFrom": 3,
   "mfTo": 5,
   "patchCost": 6,

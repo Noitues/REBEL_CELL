@@ -779,6 +779,13 @@
    "description": "Street: chance (percent) that another free node in layers 3 to depth-1 is also a MAINFRAME"
   },
   {
+   "id": "mfFreeMove",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v51 PTU1 (port)",
+   "description": "v51 PTU1 (port): 1 = the first mainframe card action of a street is free (v50); 0 = every card action costs credits"
+  },
+  {
    "id": "mfFrom",
    "domain": "campaign",
    "default": 3,
@@ -856,6 +863,13 @@
    "description": "Workshop: price multiplier per star of an ordered weapon"
   },
   {
+   "id": "overCapPay",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v51 RW17 (port)",
+   "description": "v51 RW17 (port): 1 = held segments past the per-type asset cap pay credits (v50); 0 = they pay and record nothing"
+  },
+  {
    "id": "patchCost",
    "domain": "campaign",
    "default": 6,
@@ -887,8 +901,8 @@
    "id": "pinRule",
    "domain": "campaign",
    "default": 3,
-   "group": null,
-   "description": "v37 pins until the next raid has resolved: 0 = A locked cells (no move but advance on a win and one free regroup after each raid), 1 = B paid restation (anyone, any time), 2 = C last runner pinned (the rest move free), 3 = the last runner is pinned and the rest move at the price"
+   "group": "v37",
+   "description": "v37: pins until the next raid has resolved: 0 = A locked cells (no move but advance on a win and one free regroup after each raid), 1 = B paid restation (anyone, any time), 2 = C last runner pinned (the rest move free), 3 = the last runner is pinned and the rest move at the price"
   },
   {
    "id": "priceCardC",
@@ -1570,6 +1584,13 @@
    "description": "Starter weapons per operator (persistent, never sold; counts toward a merge and survives it)"
   },
   {
+   "id": "stashUp",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v51 PTU1 (port)",
+   "description": "v51 PTU1 (port): 1 = the stash (terminal) gives ONE free upgrade of a chosen un-upgraded card, a pick among implant / upgrade / patch-up, no random cards; 0 = v50 'upgrade 2 random cards'"
+  },
+  {
    "id": "stationCap",
    "domain": "campaign",
    "default": 1,
@@ -1855,6 +1876,13 @@
    "default": 2,
    "group": "v12 build lever",
    "description": "v12 build lever: aegis hp"
+  },
+  {
+   "id": "allAct",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v51 PRP2 (port)",
+   "description": "v51 PRP2 (port): 1 = at END TURN every wedge of yours acts once and a pointed wedge acts pointedActs times (separate full activations); 0 = v50: only a pointed wedge fires, once"
   },
   {
    "id": "anchorBonus",
@@ -2599,6 +2627,13 @@
    "description": "v12 build lever: draw recur"
   },
   {
+   "id": "drawReshuffle",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v51 CB28 (port)",
+   "description": "v51 CB28 (port): 1 = a draw reshuffles the discard in every phase (also mid-turn); 0 = v50: only in the draw phase"
+  },
+  {
    "id": "drawSkim",
    "domain": "netrun",
    "default": 2,
@@ -3171,6 +3206,13 @@
    "default": 1,
    "group": "v45 fight plans (0/1)",
    "description": "v45 fight plans (0/1): 1 = every wheel x strength row has ONE authored plan (start wheel, an opening of openLen turns, a loop that repeats, then the enrage); a fight's corp side is a pure function of the plan and your moves, and the v42 opening guard is off. 0 = the v44 seeded fight"
+  },
+  {
+   "id": "pointedActs",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v51 PRP2",
+   "description": "v51 PRP2: activations of a pointed wedge when allAct is 1 (the port: 2; with CROSSFIRE NEXUS the extra ones double)"
   },
   {
    "id": "posCalibE",
