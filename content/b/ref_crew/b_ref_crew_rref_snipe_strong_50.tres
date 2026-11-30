@@ -17,7 +17,11 @@ spec = {
 "weapons": [{
 "k": "BARRIER",
 "st": 2
-}]
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 2,
@@ -26,7 +30,11 @@ spec = {
 "k": "RAIL",
 "mod": "OPENER",
 "st": 3
-}]
+}],
+"wheel": {
+"core": "VETHANDS",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 2,
@@ -35,7 +43,11 @@ spec = {
 "k": "MARKS",
 "mod": "REACH",
 "st": 2
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["", "", "", "", "", "", "", "", ""]
+}
 }],
 "devices": ["DRONE", "SENTRY", "TAR"],
 "doctrine": "STANDARD",

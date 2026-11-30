@@ -8,14 +8,12 @@ display_name = "TRACER"
 text = "Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "far_dmg",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "SNIPE"

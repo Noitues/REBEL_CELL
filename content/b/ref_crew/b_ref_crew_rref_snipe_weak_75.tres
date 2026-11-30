@@ -17,7 +17,11 @@ spec = {
 "weapons": [{
 "k": "BARRIER",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["MENDER", "W_SANDBAG", "W_ACID", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 3,
@@ -25,7 +29,11 @@ spec = {
 "weapons": [{
 "k": "RAIL",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 3,
@@ -33,7 +41,11 @@ spec = {
 "weapons": [{
 "k": "MARKS",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_DEADSHOT",
+"seg": ["SCOPE", "W_TRACER", "W_ACID", "", "", "", "", "", ""]
+}
 }],
 "devices": [],
 "doctrine": "STANDARD",

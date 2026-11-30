@@ -90,7 +90,7 @@ const srOf = C => C.rctx && C.rctx.route && C.rctx.route.sr ? plain({ kind: C.rc
 const CG = path.join(HERE, "data", "golden", "campaigns");
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed); let pending = null, raidNo = 0, lastRaids = 0;
+  const c = RG.loadPage(); if (g.levers) require("vm").runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* SY9: a stress golden carries CL overrides in its header (as campaign_fixture.js, SY8) */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed); let pending = null, raidNo = 0, lastRaids = 0;
   for (let i = 0; i < g.moves.length; i++) {
     const m = g.moves[i];
     if (m === "bot:brief_slots") { require("vm").runInContext("botSlots(CMA.C)", c); continue }
@@ -137,7 +137,7 @@ for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
   if (siteDeploy(c, f, { g, list: g.moves }, di)) { c.CMA.move("deploy"); siteOut[siteOut.length - 1].deploy() } }
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  const c = RG.loadPage(); if (g.levers) require("vm").runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* SY9: header levers of a stress golden */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   for (let i = 0; i < g.moves.length; i++) { const m = g.moves[i];
     if (m === "bot:brief_slots") { VM.runInContext("botSlots(CMA.C)", c); continue }
     if (m === "bot:raid_setup") { const B = c.AM.BOT, s = c.CMA.C.rs; B.talents(s); B.auction(s); B.draft(s); B.devDraft(s); B.talents(s); B.setup(s); if (B.late(s)) { B.talents(s); B.setup(s) } continue }

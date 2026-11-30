@@ -8,20 +8,17 @@ display_name = "DEADSHOT"
 text = "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it."
 class_id = "GUNNER"
 ops = {
-"base": [
-{
+"base": [{
 "field": "far_dmg",
 "mode": "add",
 "n": 2,
 "op": "r_act"
-},
-{
+}, {
 "field": "exec",
 "mode": "set",
 "n": 2,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "SIGNATURE"
 tag = "SNIPE"

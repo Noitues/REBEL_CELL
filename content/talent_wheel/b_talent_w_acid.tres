@@ -8,14 +8,12 @@ display_name = "ACID TIPS"
 text = "Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "vs_hurt_dmg",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "SHRED"

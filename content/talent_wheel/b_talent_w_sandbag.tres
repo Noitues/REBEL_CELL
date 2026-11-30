@@ -8,16 +8,14 @@ display_name = "SANDBAGS"
 text = "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "wall_hp",
 "mode": "add",
 "n": 1,
 "op": "r_aura",
 "radius": 1,
 "to": "walls"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "BLOCK"

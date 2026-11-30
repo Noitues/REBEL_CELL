@@ -73,7 +73,7 @@ for (const f of fs.readdirSync(GOLD).filter(x => x.endsWith(".json")).sort()) {
 const CG = path.join(HERE, "data", "golden", "campaigns");
 for (const f of fs.readdirSync(CG).filter(x => x.endsWith(".json")).sort()) {
   const g = JSON.parse(fs.readFileSync(path.join(CG, f), "utf8"));
-  const c = RG.loadPage(); c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
+  const c = RG.loadPage(); if (g.levers) require("vm").runInContext("Object.assign(CL," + JSON.stringify(g.levers) + ")", c); /* SY9: header levers of a stress golden */ c.CMA.dev.exact(true); c.CMA.newCampaign(g.seed);
   probeRun(c, f, g.moves, i => { const m = g.moves[i];
     if (m === "bot:brief_slots") { VM.runInContext("botSlots(CMA.C)", c); return true }
     if (m === "bot:raid_setup") { const B = c.AM.BOT, s = c.CMA.C.rs; B.talents(s); B.auction(s); B.draft(s); B.devDraft(s); B.talents(s); B.setup(s); if (B.late(s)) { B.talents(s); B.setup(s) } return true }

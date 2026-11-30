@@ -8,8 +8,7 @@ display_name = "GHOST HAND"
 text = "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
 class_id = "HACKER"
 ops = {
-"base": [
-{
+"base": [{
 "field": "jam",
 "if": {
 "c": "r_has",
@@ -18,14 +17,12 @@ ops = {
 "mode": "add",
 "n": 1,
 "op": "r_act"
-},
-{
+}, {
 "field": "vs_jam_dmg",
 "mode": "add",
 "n": 2,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "SIGNATURE"
 tag = "SLOW"

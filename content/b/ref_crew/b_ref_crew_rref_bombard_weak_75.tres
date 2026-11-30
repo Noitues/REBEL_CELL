@@ -17,7 +17,11 @@ spec = {
 "weapons": [{
 "k": "BARRIER",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["MENDER", "W_SANDBAG", "W_ACID", "", "", "", "", "", ""]
+}
 }, {
 "cls": "SAPPER",
 "lv": 3,
@@ -25,7 +29,11 @@ spec = {
 "weapons": [{
 "k": "GL",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "SHRAPNEL",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "HACKER",
 "lv": 3,
@@ -33,7 +41,11 @@ spec = {
 "weapons": [{
 "k": "SLICK",
 "st": 1
-}]
+}],
+"wheel": {
+"core": "W_GHOST",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }],
 "devices": [],
 "doctrine": "STANDARD",

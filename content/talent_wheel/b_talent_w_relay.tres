@@ -8,14 +8,12 @@ display_name = "RELAY"
 text = "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "reach_bonus",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "SUPPORT"

@@ -148,7 +148,20 @@ const FILE_KEYS: Dictionary = {
 	"start_config": ["note", "lever", "rosterRule", "config", "page_levers", "moves", "state"],
 	"cell_config": ["note", "lever", "cellRule", "config", "page_levers", "milestone_kinds", "streams", "moves", "state"],
 	"cell_doctrine": ["note", "rows"],
+	"talent_wheel_config": ["note", "lever", "wheelRule", "config", "page_levers", "rules", "moves", "state"],
+	"talent_wheel": ["note", "talents"],
 }
+
+## SY9: content/config/b_talent_wheel_config.tres (BTalentWheelConfigData) is generated from talent_wheel_config.json and
+## content/talent_wheel/<id>.tres (BTalentData, the game-owned wheel talents) from talent_wheel.json; both schemas stay hand-written.
+## The `pool` (generated talent proto id -> {tier, tag}) is a field of the config: the port reads the wheel tier and tag from there.
+const WHEEL_FIELDS: Array = [["wheel_on", "bool"], ["offer_n", "int"], ["sheet_minors", "int"], ["ring_counts", "ints"], ["ring_offsets", "floats"],
+	["minor_max", "int"], ["chain_max", "int"], ["chain_talent", "str"], ["tags", "strs"], ["pool", "dict"]]
+const WHEEL_CONFIG_FILE := "b_talent_wheel_config.tres"
+## One wheel talent row's fields, in the .tres property order (id and proto_id last).
+const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"],
+	["id", "id"], ["proto_id", "str"]]
+const WHEEL_TALENT_DIR := "talent_wheel"
 
 ## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres
 ## (BCellDoctrineData) from cell_doctrine.json; both schemas stay hand-written. Field name -> type ("int", "bool", "strs", "dict").
@@ -183,6 +196,8 @@ var configs: Dictionary = {}
 var new_tagged: Dictionary = {}
 ## SY7: the start config values (field name -> typed value), built from start_config.json.
 var start_props: Dictionary = {}
+var wheel_props: Dictionary = {}
+var wheel_rows: Array = []
 ## SY8: the cell config values (field name -> typed value) and the doctrine rows (Array of props, sorted by id).
 var cell_props: Dictionary = {}
 var cell_rows: Array = []
@@ -314,6 +329,26 @@ func _typed_value(what: String, v: Variant, type: String) -> Variant:
 		"dict":
 			if not (v is Dictionary):
 				_err("%s must be an object" % what)
+		"ints":
+			var ia: PackedInt32Array = PackedInt32Array()
+			if not (v is Array):
+				_err("%s must be a list" % what)
+			else:
+				for x in v:
+					if not (x is int):
+						_err("%s must hold integers" % what)
+					ia.append(int(x))
+			return ia
+		"floats":
+			var fa: PackedFloat32Array = PackedFloat32Array()
+			if not (v is Array):
+				_err("%s must be a list" % what)
+			else:
+				for x in v:
+					if not (x is int or x is float):
+						_err("%s must hold numbers" % what)
+					fa.append(float(x))
+			return fa
 		_:
 			var a: PackedStringArray = PackedStringArray()
 			if not (v is Array):
@@ -373,6 +408,93 @@ func _build_cell() -> void:
 		_err("export_info cell_doctrine.json count %s != %d rows" % [counts.get("cell_doctrine.json", -1), cell_rows.size()])
 
 
+## Builds wheel_props (talent_wheel_config.json `config`) and wheel_rows (talent_wheel.json `talents`): unknown, missing or mistyped field = error.
+func _build_wheel() -> void:
+	wheel_props = {}
+	wheel_rows = []
+	var cfg: Dictionary = export["talent_wheel_config"]["config"]
+	var names: Array = []
+	for f in WHEEL_FIELDS:
+		names.append(f[0])
+		if not cfg.has(f[0]):
+			_err("talent_wheel_config.json: field %s missing" % f[0])
+			continue
+		wheel_props[f[0]] = _typed_value("talent_wheel_config.json: " + String(f[0]), cfg[f[0]], String(f[1]))
+	for k in cfg.keys():
+		if not names.has(k):
+			_err("talent_wheel_config.json: unknown field %s (add it to BTalentWheelConfigData and WHEEL_FIELDS)" % k)
+	var tags: Array = cfg.get("tags", [])
+	for pid in (cfg.get("pool", {}) as Dictionary).keys():
+		var e: Dictionary = cfg["pool"][pid]
+		if not tags.has(e.get("tag", "")):
+			_err("talent_wheel_config.json: pool %s tag %s is not in tags" % [pid, e.get("tag", "")])
+	var rows: Array = export["talent_wheel"]["talents"]
+	var rnames: Array = []
+	for f in WHEEL_TALENT_FIELDS:
+		rnames.append(f[0])
+	var seen: Dictionary = {}
+	for r in rows:
+		var row: Dictionary = r
+		var props: Dictionary = {}
+		for f in WHEEL_TALENT_FIELDS:
+			if not row.has(f[0]):
+				_err("talent_wheel.json: row %s: field %s missing" % [row.get("id", "?"), f[0]])
+				continue
+			props[f[0]] = _typed_value("talent_wheel.json: %s.%s" % [row.get("id", "?"), f[0]], row[f[0]], String(f[1]))
+		for k in row.keys():
+			if not rnames.has(k):
+				_err("talent_wheel.json: row %s: unknown field %s (add it to WHEEL_TALENT_FIELDS)" % [row.get("id", "?"), k])
+		if props.has("id"):
+			if seen.has(props["id"]):
+				_err("talent_wheel.json: duplicate id %s" % props["id"])
+			seen[props["id"]] = true
+			if String(props.get("tier", "")) != "" and not BTalentData.TIERS.has(String(props["tier"])):
+				_err("talent_wheel.json: %s: tier %s is not a talent tier" % [props["id"], props["tier"]])
+			wheel_rows.append(props)
+	wheel_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
+	var generated: Dictionary = {}
+	for t in export["talents"]["talents"]:
+		generated[String(t["id"])] = true
+	for pid in (cfg.get("pool", {}) as Dictionary).keys():
+		if not generated.has(String(pid)):
+			_err("talent_wheel_config.json: pool talent %s is not a generated talent (talents.json)" % pid)
+	if cfg.get("chain_talent", "") != "" and not _wheel_has_proto(String(cfg["chain_talent"])):
+		_err("talent_wheel_config.json: chain_talent %s is not a wheel talent" % cfg["chain_talent"])
+	var counts: Dictionary = export["export_info"]["counts"]
+	if int(counts.get("talent_wheel_config.json", 1)) != 1:
+		_err("export_info talent_wheel_config.json count is not 1")
+	if int(counts.get("talent_wheel.json", -1)) != wheel_rows.size():
+		_err("export_info talent_wheel.json count %s != %d rows" % [counts.get("talent_wheel.json", -1), wheel_rows.size()])
+
+
+func _wheel_has_proto(pid: String) -> bool:
+	for r in wheel_rows:
+		if String(r["proto_id"]) == pid:
+			return true
+	return false
+
+
+## The .tres text of the talent wheel config.
+func wheel_config_tres() -> String:
+	var s: String = "[gd_resource type=\"Resource\" script_class=\"BTalentWheelConfigData\" load_steps=2 format=3]\n\n"
+	s += "[ext_resource type=\"Script\" path=\"%s/b_talent_wheel_config_data.gd\" id=\"1_cfg\"]\n\n[resource]\nscript = ExtResource(\"1_cfg\")\n" % SCHEMA_DIR
+	for f in WHEEL_FIELDS:
+		s += "%s = %s\n" % [f[0], var_to_str(wheel_props[f[0]])]
+	return s
+
+
+## The .tres text of one wheel talent row (props from wheel_rows).
+func wheel_talent_tres(props: Dictionary) -> String:
+	var s: String = "[gd_resource type=\"Resource\" script_class=\"BTalentData\" load_steps=2 format=3]\n\n"
+	s += "[ext_resource type=\"Script\" path=\"%s/b_talent_data.gd\" id=\"1_b\"]\n\n[resource]\nscript = ExtResource(\"1_b\")\n" % SCHEMA_DIR
+	for f in WHEEL_TALENT_FIELDS:
+		if f[0] == "id":
+			s += "id = &%s\n" % JSON.stringify(String(props["id"]))
+		else:
+			s += "%s = %s\n" % [f[0], var_to_str(props[f[0]])]
+	return s
+
+
 ## The .tres text of the cell config.
 func cell_config_tres() -> String:
 	var s: String = "[gd_resource type=\"Resource\" script_class=\"BCellConfigData\" load_steps=2 format=3]\n\n"
@@ -411,6 +533,7 @@ func build() -> bool:
 	_build_configs()
 	_build_start_config()
 	_build_cell()
+	_build_wheel()
 	for spec in KIND_SPECS:
 		_build_kind(spec)
 	_build_singletons()
@@ -1684,6 +1807,11 @@ func _config_tres(cfg: String, entry: Dictionary) -> String:
 	return s
 
 
+## Where the wheel talents live: next to the content root (content/talent_wheel beside content/b).
+static func wheel_talent_dir(content_dir: String) -> String:
+	return content_dir.get_base_dir().path_join(WHEEL_TALENT_DIR)
+
+
 ## Where the doctrine rows live: next to the content root (content/cell_doctrine beside content/b).
 static func cell_doctrine_dir(content_dir: String) -> String:
 	return content_dir.get_base_dir().path_join(CELL_DOCTRINE_DIR)
@@ -1702,6 +1830,16 @@ func write_all(content_dir: String, config_dir: String, scripts_dir: String, out
 	for f in DirAccess.get_files_at(cell_dir):
 		if f.get_extension() == "tres" and not cell_wanted.has(cell_dir.path_join(f)):
 			DirAccess.remove_absolute(cell_dir.path_join(f))
+	_write(config_dir.path_join(WHEEL_CONFIG_FILE), wheel_config_tres())
+	var wheel_dir: String = wheel_talent_dir(content_dir)
+	var wheel_wanted: Dictionary = {}
+	for r in wheel_rows:
+		var wp: String = wheel_dir.path_join("%s.tres" % r["id"])
+		wheel_wanted[wp] = true
+		_write(wp, wheel_talent_tres(r))
+	for f in DirAccess.get_files_at(wheel_dir):
+		if f.get_extension() == "tres" and not wheel_wanted.has(wheel_dir.path_join(f)):
+			DirAccess.remove_absolute(wheel_dir.path_join(f))
 	_write(out_dir.path_join(NEW_LIST_FILE), new_list_text())
 	for cfg in CONFIGS:
 		_write(scripts_dir.path_join("b_%s_config_data.gd" % cfg), config_script_text(cfg))
@@ -1767,6 +1905,14 @@ func summary() -> Dictionary:
 	for r in cell_rows:
 		lines5.append("%s\t%s" % [r["id"], canon(r)])
 	out["cell_doctrine"] = {"count": cell_rows.size(), "hash": "\n".join(lines5).sha256_text()}
+	var lines6: PackedStringArray = PackedStringArray()
+	for f in WHEEL_FIELDS:
+		lines6.append("%s\t%s" % [f[0], canon(wheel_props.get(f[0]))])
+	out["talent_wheel_config"] = {"count": WHEEL_FIELDS.size(), "hash": "\n".join(lines6).sha256_text()}
+	var lines7: PackedStringArray = PackedStringArray()
+	for r in wheel_rows:
+		lines7.append("%s\t%s" % [r["id"], canon(r)])
+	out["talent_wheel"] = {"count": wheel_rows.size(), "hash": "\n".join(lines7).sha256_text()}
 	return out
 
 
@@ -1824,4 +1970,25 @@ static func summary_of_written(content_dir: String, config_dir: String) -> Dicti
 		var props5: Dictionary = res5.to_canonical()
 		lines5.append("%s\t%s" % [props5["id"], canon(props5)])
 	out["cell_doctrine"] = {"count": cids.size(), "hash": "\n".join(lines5).sha256_text()}
+	var res6: Resource = ResourceLoader.load(config_dir.path_join(WHEEL_CONFIG_FILE), "", ResourceLoader.CACHE_MODE_IGNORE)
+	var lines6: PackedStringArray = PackedStringArray()
+	if res6 != null:
+		for f in WHEEL_FIELDS:
+			lines6.append("%s\t%s" % [f[0], canon(res6.get(f[0]))])
+	out["talent_wheel_config"] = {"count": lines6.size(), "hash": "\n".join(lines6).sha256_text()}
+	var wdir: String = wheel_talent_dir(content_dir)
+	var wids: Array[String] = []
+	for f in DirAccess.get_files_at(wdir):
+		if f.get_extension() == "tres":
+			wids.append(f)
+	IdSort.sort_ids(wids)
+	var lines7: PackedStringArray = PackedStringArray()
+	for f in wids:
+		var res7: Resource = ResourceLoader.load(wdir.path_join(f), "", ResourceLoader.CACHE_MODE_IGNORE)
+		if res7 == null or not res7 is BContent:
+			lines7.append("%s\t<unloadable>" % f)
+			continue
+		var props7: Dictionary = res7.to_canonical()
+		lines7.append("%s\t%s" % [props7["id"], canon(props7)])
+	out["talent_wheel"] = {"count": wids.size(), "hash": "\n".join(lines7).sha256_text()}
 	return out

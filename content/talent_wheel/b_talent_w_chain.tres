@@ -8,14 +8,12 @@ display_name = "CHAIN SEAM"
 text = "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "dmg",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = ""
 tag = ""

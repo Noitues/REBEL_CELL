@@ -8,20 +8,17 @@ display_name = "WRECKING CREW"
 text = "Sapper signature: +1 damage per hit and one more action on tick 1."
 class_id = "SAPPER"
 ops = {
-"base": [
-{
+"base": [{
 "field": "dmg",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-},
-{
+}, {
 "field": "t1extra",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "SIGNATURE"
 tag = "DAMAGE"

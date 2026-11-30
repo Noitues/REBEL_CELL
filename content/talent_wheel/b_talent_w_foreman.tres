@@ -8,16 +8,14 @@ display_name = "FOREMAN"
 text = "Fixer signature: barricades on nodes within 2 of its spot +2 hp."
 class_id = "FIXER"
 ops = {
-"base": [
-{
+"base": [{
 "field": "wall_hp",
 "mode": "add",
 "n": 2,
 "op": "r_aura",
 "radius": 2,
 "to": "walls"
-}
-]
+}]
 }
 tier = "SIGNATURE"
 tag = "BLOCK"

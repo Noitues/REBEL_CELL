@@ -84,6 +84,11 @@ static func _validate_all(content_dir: String, config_dir: String) -> PackedStri
 	for f in DirAccess.get_files_at(cdir):
 		if f.get_extension() == "tres":
 			paths.append(cdir.path_join(f))
+	paths.append(config_dir.path_join(Lib.WHEEL_CONFIG_FILE))
+	var wdir: String = Lib.wheel_talent_dir(content_dir)
+	for f in DirAccess.get_files_at(wdir):
+		if f.get_extension() == "tres":
+			paths.append(wdir.path_join(f))
 	IdSort.sort_ids(paths)
 	for p in paths:
 		var res: Resource = ResourceLoader.load(p, "", ResourceLoader.CACHE_MODE_IGNORE)

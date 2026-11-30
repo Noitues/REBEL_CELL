@@ -17,7 +17,11 @@ spec = {
 "weapons": [{
 "k": "BARRIER",
 "st": 3
-}]
+}],
+"wheel": {
+"core": "W_FOREMAN",
+"seg": ["MENDER", "W_SANDBAG", "W_ACID", "", "", "", "", "", ""]
+}
 }, {
 "cls": "GUNNER",
 "lv": 3,
@@ -26,7 +30,11 @@ spec = {
 "k": "RAIL",
 "mod": "HOT",
 "st": 4
-}]
+}],
+"wheel": {
+"core": "VETHANDS",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }, {
 "cls": "HACKER",
 "lv": 3,
@@ -35,7 +43,11 @@ spec = {
 "k": "SMG",
 "mod": "BELT",
 "st": 3
-}]
+}],
+"wheel": {
+"core": "W_GHOST",
+"seg": ["DMG", "W_TRIGGER", "W_EDGE", "", "", "", "", "", ""]
+}
 }],
 "devices": ["GATE", "LURE", "SENTRY"],
 "doctrine": "STANDARD",

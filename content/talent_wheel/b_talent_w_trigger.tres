@@ -8,14 +8,12 @@ display_name = "HAIR TRIGGER"
 text = "Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "t1extra",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "DAMAGE"

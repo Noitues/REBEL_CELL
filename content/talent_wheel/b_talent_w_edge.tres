@@ -8,14 +8,12 @@ display_name = "SHARP EDGE"
 text = "Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2)."
 class_id = ""
 ops = {
-"base": [
-{
+"base": [{
 "field": "dmg",
 "mode": "add",
 "n": 1,
 "op": "r_act"
-}
-]
+}]
 }
 tier = "MINOR"
 tag = "DAMAGE"
