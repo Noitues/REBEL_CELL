@@ -4,6 +4,7 @@
   "buySlot": 30,
   "buySlotMax": 2,
   "buySlotStep": 15,
+  "cellSlots": 6,
   "reclaimDepth": 3,
   "slotRule": 1,
   "slotShare": 0

@@ -1,0 +1,86 @@
+{
+ "note": "Port BCellDoctrineData (content/cell_doctrine/*.tres), one row per .tres in content id order; id is the .tres id (a StringName in the port). A pick sticker is offered at a milestone; a combo (combo_of = two pick sticker ids sharing a tag) is never offered and is on while its parts sit on touching uncracked wedges, adding its own effect. effect is one of first_fight_wedge (corp wedges that start ours in the first fight of each netrun), scorch (corp HQ boss integrity bonus drops by the total taken, never below 0), bench_xp_pct (percent of the best active operative's XP gain after a raid, rounded down, to each benched operative), reward_cards (extra cards on every street reward page), raid_lever (raises the raid lever named in lever by amount), route_preview (the reward page shows where the next queued raid comes from).",
+ "rows": [
+  {
+   "id": "b_cell_doctrine_discipline",
+   "proto_id": "CELL_DISCIPLINE",
+   "display_name": "CELL DISCIPLINE",
+   "text": "After a raid, each benched operative gains half the XP of the best active one.",
+   "tags": [
+    "CREW"
+   ],
+   "effect": "bench_xp_pct",
+   "amount": 50,
+   "lever": "",
+   "combo_of": []
+  },
+  {
+   "id": "b_cell_doctrine_ghost",
+   "proto_id": "GHOST_PROTOCOL",
+   "display_name": "GHOST PROTOCOL",
+   "text": "The first fight of each netrun starts with one corp segment already yours.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "first_fight_wedge",
+   "amount": 1,
+   "lever": "",
+   "combo_of": []
+  },
+  {
+   "id": "b_cell_doctrine_hardline",
+   "proto_id": "HARDLINE",
+   "display_name": "HARDLINE",
+   "text": "Barricades +1 hp.",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "raid_lever",
+   "amount": 1,
+   "lever": "devBarHp",
+   "combo_of": []
+  },
+  {
+   "id": "b_cell_doctrine_leak",
+   "proto_id": "LEAK",
+   "display_name": "LEAK",
+   "text": "Combo: the reward page also shows where the next raid comes from.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "route_preview",
+   "amount": 1,
+   "lever": "",
+   "combo_of": [
+    "b_cell_doctrine_ghost",
+    "b_cell_doctrine_open_source"
+   ]
+  },
+  {
+   "id": "b_cell_doctrine_open_source",
+   "proto_id": "OPEN_SOURCE",
+   "display_name": "OPEN SOURCE",
+   "text": "One extra payload choice on every reward page.",
+   "tags": [
+    "INFO"
+   ],
+   "effect": "reward_cards",
+   "amount": 1,
+   "lever": "",
+   "combo_of": []
+  },
+  {
+   "id": "b_cell_doctrine_scorched",
+   "proto_id": "SCORCHED_EARTH",
+   "display_name": "SCORCHED EARTH",
+   "text": "A site lost in a raid costs the corp HQ 1 integrity.",
+   "tags": [
+    "WAR"
+   ],
+   "effect": "scorch",
+   "amount": 1,
+   "lever": "",
+   "combo_of": []
+  }
+ ]
+}

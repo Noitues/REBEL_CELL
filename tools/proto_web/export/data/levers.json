@@ -74,6 +74,14 @@
    "config": "campaign"
   },
   {
+   "id": "botCellFirst",
+   "domain": "campaign",
+   "default": "",
+   "group": "Bench only (not in the port)",
+   "description": "Bench only (not in the port): the campaign bot takes this doctrine id first whenever it is offered (LEAK = GHOST PROTOCOL and OPEN SOURCE first); empty = the fixed bot order",
+   "config": "campaign"
+  },
+  {
    "id": "botClass",
    "domain": "campaign",
    "default": "GUNNER",
@@ -183,6 +191,38 @@
    "default": 18,
    "group": "Workshop",
    "description": "Workshop: the Vault (raid interest cap up for the campaign), price (credits)",
+   "config": "campaign"
+  },
+  {
+   "id": "cellMilestones",
+   "domain": "campaign",
+   "default": "tier:1,held:1,hack:1,netruns:5,tier:2,netruns:10",
+   "group": "Cell doctrine (port milestones)",
+   "description": "Cell doctrine (port milestones): comma list kind:n, in order; kinds tier (a claimed site of tier n), held (raids held on a claimed site), hack (hacks extracted), netruns (claimed netruns completed)",
+   "config": "campaign"
+  },
+  {
+   "id": "cellPickN",
+   "domain": "campaign",
+   "default": 3,
+   "group": "Cell doctrine (port pick_n)",
+   "description": "Cell doctrine (port pick_n): stickers offered at each milestone",
+   "config": "campaign"
+  },
+  {
+   "id": "cellRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v53 PCW1 / PHB2 (port)",
+   "description": "v53 PCW1 / PHB2 (port): 1 = HQ integrity is hqMax /root wedges (a hit cracks one whole wedge, a repair can aim at a wedge), the player's cell DOCTRINE (every slot open from the start, a pick of cellPickN stickers at each milestone, effects GHOST PROTOCOL / SCORCHED EARTH / CELL DISCIPLINE / OPEN SOURCE / HARDLINE / LEAK), and BENCH talents (BANKER, FAST LEARNER, MENDER work after a netrun while their operative is on the bench); 0 = v52 (state C.cellOn per campaign)",
+   "config": "campaign"
+  },
+  {
+   "id": "cellSlots",
+   "domain": "campaign",
+   "default": 6,
+   "group": "Cell doctrine (port slots_max)",
+   "description": "Cell doctrine (port slots_max): doctrine slots on /root, all open from the start; also the most milestones that can offer a pick",
    "config": "campaign"
   },
   {
