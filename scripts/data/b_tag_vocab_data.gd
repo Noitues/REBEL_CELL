@@ -27,6 +27,8 @@ extends BContentData
 @export var filters: Array = []
 @export var scalers: Array = []
 @export var verbs: Array = []
+## SY19 (A2): the count ids PER_COUNT may name beyond the page counts: [{id, modes[], args}].
+@export var counts: Array = []
 ## Object type ASSIST and corp axis boss_ability: schema (field names) and rows (empty until their gap drops).
 @export var assist_schema: PackedStringArray = PackedStringArray()
 @export var assist_rows: Array = []
@@ -40,7 +42,7 @@ const FIELD_AXIS: Dictionary = {
 	"card_target": ["card_target", "*"], "lifetime": ["lifetime", "*"], "origin": ["origin", "*"], "enters": ["enters", "*"],
 	"fire_pattern": ["fire_pattern", "[]"], "damage_type": ["damage_type", "*?"], "damage_tags": ["damage_tags", "[]"],
 	"delivery": ["delivery", "*"], "range_band": ["range_band", "*"], "strong_vs": ["strong_vs", "[]"], "applies": ["applies", "[]"],
-	"applies_to": ["applies_to", "[]"], "campaign_tag": ["campaign_tag", "*"], "state_id": ["state_id", "*?"],
+	"applies_to": ["applies_to", "[]"], "campaign_tag": ["campaign_tag", "*"], "state_id": ["state_id", "*?"], "state_holder": ["holder", "*?"],
 	"answered_by_family": ["family", "[]"], "answered_by_damage_type": ["damage_type", "[]"], "answered_by_damage_tag": ["damage_tags", "[]"],
 }
 
@@ -78,4 +80,6 @@ func validate() -> PackedStringArray:
 	for list_name in ["triggers", "filters", "scalers", "verbs"]:
 		if hook_ids(list_name).is_empty():
 			errors.append("Tag vocabulary: %s is empty." % list_name)
+	if counts.is_empty():
+		errors.append("Tag vocabulary: counts is empty.")
 	return errors

@@ -701,7 +701,7 @@ func transform_pool(op: BOperativeState, card: TakeoverCardState) -> Array:
 		var e: BCardData = K.card(k)
 		if k == card.k or c.ban.has(k) or e.rarity != d.rarity or e.unique:
 			continue
-		if (e.kind == RewardRules.KIND_POWER) != (d.kind == RewardRules.KIND_POWER):
+		if TagReads.kind_named(e.kind, RewardRules.KIND_POWER, K.lv("tagHooks")) != TagReads.kind_named(d.kind, RewardRules.KIND_POWER, K.lv("tagHooks")):
 			continue
 		if e.one_per_cell and op.deck.any(func(x: TakeoverCardState) -> bool: return x.k == k):
 			continue

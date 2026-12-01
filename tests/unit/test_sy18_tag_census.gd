@@ -51,10 +51,21 @@ func test_tagged_rows_equal_the_export_census() -> void:
 		n += 1
 	n += _rows["status"].size() + _rows["raid_counter"].size()  # tagged by state_id / answered_by_*, no object type
 	assert_eq(n, TAGGED_ROWS, "445 tagged rows (tag_check.js)")
-	var with_state: int = 0
+	# SY19 (A2): every status has a state word and a state holder (the 12 null state_ids are mapped).
+	var v: BTagVocabData = TagVocab.vocab()
+	var holders: Dictionary = {}
+	var statuses_json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export/data/statuses.json"))
+	for s in statuses_json["statuses"]:
+		holders[String(s["id"])] = s
 	for r in _rows["status"]:
-		with_state += 1 if (r as BStatusData).state_id != "" else 0
-	assert_eq(with_state, 13, "13 of 25 statuses map to a template state, 12 have none (state_id null in the export)")
+		var st: BStatusData = r
+		assert_ne(st.state_id, "", "%s has a state_id (A2 maps all 25)" % st.id)
+		assert_true(v.words("state_id").has(st.state_id), "%s state_id %s in the vocabulary" % [st.id, st.state_id])
+		assert_true(v.words("holder").has(st.state_holder), "%s state_holder '%s' in the holder axis" % [st.id, st.state_holder])
+		var src: Dictionary = holders[st.proto_id]
+		assert_eq(st.state_holder, String(src["state_holder"]), "%s state_holder equals the export" % st.id)
+		assert_eq(st.holder, String(src["holder"]), "%s keeps the old holder the port reads" % st.id)
+	assert_eq(_rows["status"].size(), 25)
 	var src: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export/data/raid_counter.json"))
 	for i in _rows["raid_counter"].size():
 		var c: BRaidCounterData = _rows["raid_counter"][i]
@@ -95,6 +106,29 @@ func test_every_shipped_row_is_inside_the_closed_vocabulary() -> void:
 	assert_eq(problems.size(), 0, "no unknown tag on any row: %s" % "; ".join(problems.slice(0, 5)))
 	assert_eq(v.families.size(), int(_export_counts()["tags.json"]), "13 family entries (12 + colorless)")
 	assert_eq(v.triggers.size() + v.filters.size() + v.scalers.size() + v.verbs.size(), int(_export_counts()["hooks.json"]), "76 hook words")
+
+
+func test_sy19_the_v1_1_vocabulary_is_imported() -> void:
+	TagVocab.reset()
+	var v: BTagVocabData = TagVocab.vocab()
+	var h: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export/data/hooks.json"))
+	assert_eq(v.hook_ids("verbs").size(), 17, "17 verbs (A2: + CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE)")
+	assert_eq(v.hook_ids("triggers").size(), (h["triggers"] as Array).size(), "every trigger of hooks.json is imported")
+	assert_eq(v.triggers.size() + v.filters.size() + v.scalers.size() + v.verbs.size(), 85, "85 hook words (export_info hooks.json)")
+	for verb in ["CLEAR", "PREVENT", "CAPTURE", "MOVE_CARD", "ADVANCE"]:
+		assert_true(v.hook_ids("verbs").has(verb), verb)
+	for trig in ["ON_ENEMY_ACTS", "ON_TICK", "ON_RAID_END", "ON_FIGHT_END"]:
+		assert_true(v.hook_ids("triggers").has(trig), trig)
+	assert_eq(v.counts.size(), (h["counts"] as Array).size(), "the counts list is imported whole")
+	var ids: Array = v.counts.map(func(c: Dictionary) -> String: return String(c["id"]))
+	for want in ["kills", "shots", "armed_traps", "charges", "LEFT"]:
+		assert_true(ids.has(want), "count %s" % want)
+	for st in ["EMPOWERED", "HASTED", "DRAINED", "RESISTANT"]:
+		assert_true(v.words("state_id").has(st), st)
+	assert_eq(v.words("state_id").size(), 26, "26 state words")
+	assert_eq(v.words("holder"), ["YOU", "YOURS", "CORP", "UNIT", "THEIRS"])
+	assert_true((v.legacy_map["trigger_approx"] as Dictionary).is_empty() and (v.legacy_map["op_no_word"] as Dictionary).is_empty(), "no legacy approximation left")
+	assert_eq(v.template_sha, "d1e51e68c", "template v1.1 sha")
 
 
 func test_an_unknown_tag_is_refused() -> void:

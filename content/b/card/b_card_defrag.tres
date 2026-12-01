@@ -94,7 +94,7 @@ tag_hook = {
 "filters": ["IF_COUNT"],
 "scaler": "EQUAL_TO",
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "MOVE_CARD"
 }
 id = &"b_card_defrag"
 proto_id = "DEFRAG"

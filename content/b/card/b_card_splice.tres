@@ -74,7 +74,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "DAMAGE"
+"verb": "CAPTURE"
 }
 id = &"b_card_splice"
 proto_id = "SPLICE"

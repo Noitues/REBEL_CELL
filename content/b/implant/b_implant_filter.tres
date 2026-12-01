@@ -35,7 +35,7 @@ tag_hook = {
 "filters": ["IF_COUNT"],
 "scaler": null,
 "trigger": "ON_DRAW",
-"verb": "MODIFY_RULE"
+"verb": "PREVENT"
 }
 id = &"b_implant_filter"
 proto_id = "FILTER"

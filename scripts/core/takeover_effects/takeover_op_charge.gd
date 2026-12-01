@@ -17,10 +17,10 @@ func apply(op: Dictionary, x: TakeoverOpContext) -> int:
 	for i in TakeoverEffects.select(op, x):
 		if bool(op.get("skip_charged", false)) and _charged(s, i):
 			continue
-		if kind == "bomb":
-			s.charges.append({"i": i, "left": left, "dmg": int(TakeoverAmt.value(op["dmg"], x, C)), "sp": int(TakeoverAmt.value(op.get("splash", 0), x, C)), "k": kind})
+		if kind == TakeoverCharge.KIND_BOMB:
+			TakeoverCharge.set_charge(s, x, i, left, int(TakeoverAmt.value(op["dmg"], x, C)), int(TakeoverAmt.value(op.get("splash", 0), x, C)), kind)
 		else:
-			s.charges.append({"i": i, "left": left, "hp": int(TakeoverAmt.value(op["hp"], x, C)), "k": kind})
+			TakeoverCharge.set_charge(s, x, i, left, int(TakeoverAmt.value(op["hp"], x, C)), 0, kind)
 		n += 1
 	return n
 

@@ -370,11 +370,11 @@ static func cond(c: Variant, x: TakeoverOpContext) -> bool:
 		"has_charges":
 			return not s.charges.is_empty()
 		"played_kind":
-			return int(s.kinds.get(String(d["kind"]), 0)) > 0 or (bool(d.get("or_chain_free", false)) and s.flags.get("chainFree", false))
+			return TagReads.kind_played(s.kinds, String(d["kind"]), s.cfg.tag_hooks) > 0 or (bool(d.get("or_chain_free", false)) and s.flags.get("chainFree", false))
 		"chain_active":
 			if s.chain > 0 or s.flags.get("chainFree", false):
 				return true
-			return d.has("or_kind") and int(s.kinds.get(String(d["or_kind"]), 0)) > 0
+			return d.has("or_kind") and TagReads.kind_played(s.kinds, String(d["or_kind"]), s.cfg.tag_hooks) > 0
 		"prev_gt0":
 			return x.prev > 0
 		"wheel_enrage_or_adapt":

@@ -116,7 +116,7 @@ func synergies_of(o: Dictionary, wk: Variant) -> Array:
 	var out: Array = []
 	for y in k.synergies:
 		var sy: BTraitSynergyData = y
-		if (o.get("traits", []) as Array).has(sy.trait_id) and w.type_tags.has(sy.weapon_group):
+		if (o.get("traits", []) as Array).has(sy.trait_id) and TagReads.weapon_has(w.type_tags, sy.weapon_group, s.tag_hooks):
 			out.append(sy)
 	return out
 
@@ -393,7 +393,7 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		_apply(r, RaidContent.ops_of(row, "base"), ctx, ["silent_mul"])
 	if int(r["silent_mul"]) > 1:
 		_apply(r, syn_ops, ctx, ["silent_mul"])
-	r["heavy"] = tags.has(TAG_HEAVY)
+	r["heavy"] = TagReads.weapon_has(tags, TAG_HEAVY, s.tag_hooks)
 	r["chain"] = _set_ops(syn_ops, "chain", o, ctx)
 	r["knock"] = _set_ops(syn_ops, "knock", o, ctx)
 	r["breacher"] = _set_ops(syn_ops, "breacher", o, ctx)
@@ -410,7 +410,7 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		xr += _sum_ops(_ops(k.mods.get(String(w["mod"]))), "rng", o, ctx)
 	if w != null and st >= 4:
 		xr += _sum_ops(RaidContent.ops_of(row, "star4"), "rng", o, ctx)
-	var auto_on: bool = tags.has(TAG_AUTO) and not bool(s.d.get("noSyn", false)) and not bool(s.d.get("noTraits", false))
+	var auto_on: bool = TagReads.weapon_has(tags, TAG_AUTO, s.tag_hooks) and not bool(s.d.get("noSyn", false)) and not bool(s.d.get("noTraits", false))
 	if d_shots > 0:
 		var vol: int = 0
 		if auto_on:
@@ -451,7 +451,7 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 	elif cw == CSYN_LONG and d_shots > 0 and int(r.get("band_pct", 0)) < 0:
 		r["band_pct"] = mini(0, int(r["band_pct"]) + s.lv.syn_long_pct)
 		r["csyn"] = true
-	elif cw == CSYN_TECH and tags.has(TAG_TECH):
+	elif cw == CSYN_TECH and TagReads.weapon_has(tags, TAG_TECH, s.tag_hooks):
 		if d_shots > 0:
 			r["band_pct"] = int(r.get("band_pct", 0)) + s.lv.syn_tech_pct
 		if d_jam > 0:
@@ -548,12 +548,12 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 			rl.append_array(_roles("M", String(w["mod"])))
 	r["roles"] = rl
 	if d_shots > 0:
-		r["snipe"] = rl.has(ROLE_SNIPE)
+		r["snipe"] = TagReads.roles_have(rl, TagReads.FAM_HUNT, ROLE_SNIPE, s.tag_hooks)
 		r["bombard"] = int(r.get("splash", 0)) != 0
-		r["shredder"] = rl.has(ROLE_SHRED)
+		r["shredder"] = TagReads.roles_have(rl, TagReads.FAM_CORRODE, ROLE_SHRED, s.tag_hooks)
 	if d_jam > 0 and int(r.get("jam_dmg", 0)) > 0:
 		r["shredder"] = true
-	r["econ"] = rl.has(ROLE_ECON) or _crew_role(o, ROLE_ECON)
+	r["econ"] = TagReads.roles_have(rl, TagReads.FAM_FLOW, ROLE_ECON, s.tag_hooks) or _crew_role(o, ROLE_ECON)
 	if d_shots > 0 and int(X["sup_rb"]) > 0 and r["cell"] != null and (bool(r.get("snipe", false)) or bool(r.get("bombard", false))):
 		var shape: String = String(r.get("shape", ""))
 		if _paths_covered(int(r["cell"]), int(r["rng"]), shape) >= 2 and _paths_covered(int(r["cell"]), maxi(0, int(r["rng"]) - int(X["sup_rb"])), shape) < 2:
@@ -706,7 +706,7 @@ func _count(kind: String, dn: Dictionary, o: Dictionary, ctx: Variant) -> int:
 				if p == o or p.get("spot") == null or g.cheb(int(p["spot"]), int(o["spot"])) > rad:
 					continue
 				for w in in_hand(p):
-					if (k.weapons[String(w["k"])] as BWeaponData).type_tags.has(TAG_AUTO):
+					if TagReads.weapon_has((k.weapons[String(w["k"])] as BWeaponData).type_tags, TAG_AUTO, s.tag_hooks):
 						n += 1
 						break
 			return n

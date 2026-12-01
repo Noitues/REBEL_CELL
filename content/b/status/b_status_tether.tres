@@ -32,6 +32,7 @@ init_lever = ""
 init_text = false
 runner_debuff = false
 state_id = "MARKED"
+state_holder = "THEIRS"
 object_type = ""
 scope = ""
 family = PackedStringArray()

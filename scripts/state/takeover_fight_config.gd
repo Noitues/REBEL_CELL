@@ -8,6 +8,9 @@ extends RefCounted
 var arch: String = ""
 ## V58c (lever junkGlitch): 1 = the plan step `gl` (DUMP GLITCH) adds 2 GLITCH (v58-1); 0 = it dumps the next other junk of its plan cycle, else nothing.
 var junk_glitch: int = 0
+## SY19 (prototype TS-B): the levers tagHooks and chargeState of this fight (1 = tag reads / one CHARGED state; 0 = v59-2). Result-neutral.
+var tag_hooks: int = 0
+var charge_state: int = 0
 var elite: bool = false
 var boss: bool = false
 var energy: int = 0

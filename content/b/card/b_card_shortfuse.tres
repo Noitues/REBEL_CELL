@@ -93,7 +93,7 @@ tag_hook = {
 "filters": ["IF_CHARGED"],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "ADVANCE"
 }
 id = &"b_card_shortfuse"
 proto_id = "SHORTFUSE"

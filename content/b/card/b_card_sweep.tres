@@ -97,7 +97,7 @@ tag_hook = {
 "filters": ["IF_COUNT"],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "MOVE_CARD"
 }
 id = &"b_card_sweep"
 proto_id = "SWEEP"

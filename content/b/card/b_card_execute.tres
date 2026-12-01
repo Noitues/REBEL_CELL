@@ -147,7 +147,7 @@ tag_hook = {
 "filters": ["IF_TARGET_STATE", "IF_LOW"],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "CLEAR"
 }
 id = &"b_card_execute"
 proto_id = "EXECUTE"

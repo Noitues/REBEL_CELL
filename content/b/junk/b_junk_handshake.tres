@@ -36,7 +36,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_TURN_END",
-"verb": "MODIFY_RULE"
+"verb": "PREVENT"
 }
 id = &"b_junk_handshake"
 proto_id = "HANDSHAKE"
