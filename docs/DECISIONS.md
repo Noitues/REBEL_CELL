@@ -18730,3 +18730,10 @@ Prototype session's rework after these (mine, shown on the sheet as round 3, bui
 "the first POWER payload you play in each fight costs 0" (POWER is a real payload tag); the four class assists
 (SAPPER a free TIME BOMB / a mine; HACKER disable a wedge / jam a node; GUNNER 4 damage to a wedge / one shot of 4;
 FIXER 4 GUARD on a wedge / fully mend a barricade).
+
+## 2026-12-01 SY27: port synced to prototype FX2 (game-v2 8bf53e419): FAST tag, SKEET / Flak Rounds hit the Bike again (tagReads2)
+Merged game-v2 8bf53e419 exactly (not the tip) into port-b/sy27 (no conflict). Brief docs/handoff/playtest/briefs/SY27.md; game-v2 brief docs/handoff/vs1/briefs/FX2_fast_tag_skeet.md. Designer: "Add a FAST tag so SKEET keeps the Bike".
+- **Rule (TagReads.is_skeet_target):** inside `tagReads2` 1, SKEET (talent) and Flak Rounds (ANTIAIR mod) hit a unit that is FLYING (`air`) or FAST (`fast`) per `unit_tags.skeet_tags` ["FLYING","FAST"]: B, D, E (+2 each). At 0 the letters of `unit_tags.skeet` (B, D), unchanged. Only the Bike is FAST. No lever added (levers 674 / 998 unchanged), no golden changed, env line unchanged.
+- **Schema (rule 8, minimal):** `BUnitData.fast: bool` (units.json `fast`, the Bike); `unit_tags.skeet_tags` is validated non-empty in `BRaidRulesData`. Smoke check `_sy27_fast_tag` (only B is FAST; skeet_tags = [FLYING, FAST]). `tag_colors` of `b_talent_wheel_config.tres` survived the re-import.
+- **Text:** SKEET and Flak Rounds read "+2 damage on flying and fast units" (strings.csv re-exported; the talent's `what` line "damage vs Bikes and Drones" is the page's own generated text, not touched).
+- **Tests:** `test_sy25_tag_reads2` skeet test now covers both values over every unit (1: B, D, E; 0: B, D) and the tag list; `test_import_b` counts unchanged (no new row).

@@ -14,6 +14,8 @@ extends BTaggedData
 @export var armor: int = 0
 @export var air: bool = false
 @export var flank: bool = false
+## SY27 (FX2, rule 8): the FAST tag (the Bike). With tagReads2 1, SKEET and Flak Rounds hit a unit that flies or is fast.
+@export var fast: bool = false
 @export var wreck: bool = false
 ## Ranged attack kind ("" = melee / none): "emp", "flank", ...
 @export var rng: String = ""

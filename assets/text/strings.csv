@@ -585,7 +585,7 @@ BLayoutData.b_layout_tjunction.display_name,T junction
 BLayoutData.b_layout_wide.display_name,Wide and flat
 BLayoutData.b_layout_winding.display_name,Winding street
 BModData.b_mod_antiair.display_name,Flak Rounds
-BModData.b_mod_antiair.text,"+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
+BModData.b_mod_antiair.text,"+2 damage on flying and fast units. Partners: WIDE, BANK (cheap shots), a swarm answer."
 BModData.b_mod_antiarm.display_name,Tungsten Rounds
 BModData.b_mod_antiarm.text,"+2 damage on Heavies and Riots. Partners: WIDE vs Armored, BRAWLER."
 BModData.b_mod_belt.display_name,Belt Feed
@@ -894,7 +894,7 @@ BTalentData.b_talent_shrapnel.text,"Sapper: its splash and blast damage +2. Part
 BTalentData.b_talent_signal.display_name,SIGNAL BOOST
 BTalentData.b_talent_signal.text,Jams +1 and jam reach +1. Netrun: fights open with WEAKENED on every corp segment.
 BTalentData.b_talent_skeet.display_name,SKEET
-BTalentData.b_talent_skeet.text,+2 damage on Bikes and Drones. Netrun: fights open with the weakest corp segment MARKED.
+BTalentData.b_talent_skeet.text,+2 damage on flying and fast units. Netrun: fights open with the weakest corp segment MARKED.
 BTalentData.b_talent_star.display_name,STAR POWER
 BTalentData.b_talent_star.text,Its weapons count one star higher. Netrun: fights open with SHROUD.
 BTalentData.b_talent_static.display_name,STATIC BURST

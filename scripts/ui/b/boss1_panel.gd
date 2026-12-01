@@ -58,7 +58,7 @@ static func ids_text(ids: Array) -> String:
 	if ids.is_empty():
 		return "-"
 	var l: Array = ids.duplicate()
-	l.sort()
+	IdSort.sort_ids(l)
 	var parts: PackedStringArray = []
 	for i in l:
 		parts.append(str(int(i)))
@@ -91,7 +91,7 @@ static func lines(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, ref
 		for k in range(1, outs.size()):
 			out.append(TranslationServer.translate("THEN +%d  wedges %s") % [k, ids_text(outs[k])])
 	var sealed: Array = s.sealed.duplicate()
-	sealed.sort()
+	IdSort.sort_ids(sealed)
 	for i in sealed:
 		var who: String = TextDb.ui_text("B_B1_QUARANTINED") if s.segs[int(i)].is_ours() else TextDb.ui_text("B_WEDGE_SEALED")
 		out.append(TranslationServer.translate("%s  wedge %d, %s") % [who, int(i), DefaceMarks.value_text(DefaceMarks.MODE_TURNS, Boss1Pen.life_of(s, int(i)))])

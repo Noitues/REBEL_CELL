@@ -14,6 +14,7 @@ smash = 3
 armor = 1
 air = false
 flank = false
+fast = false
 wreck = false
 rng = ""
 shield = ""

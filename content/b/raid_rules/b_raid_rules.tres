@@ -537,6 +537,7 @@ synergy_order = PackedStringArray("DEADEYE", "KNOCKBACK", "DEMOLITION", "KILL BO
 chain_order = PackedStringArray("HELD + BOMBARD", "BLOCK + MEND", "PIN + SNIPE", "SHRED + ANY", "REDIRECT + HELD", "SUPPORT + REACH", "ECON + COMBO")
 unit_tags = {
 "skeet": ["B", "D"],
+"skeet_tags": ["FLYING", "FAST"],
 "snipe_resist": ["H"],
 "tank": ["H", "R"]
 }
