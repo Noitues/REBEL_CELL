@@ -5,7 +5,8 @@
  "source": {
   "new": "art-pass docs/concepts/raid_v3/icons/raid_*.png (commit 23688ca2), drawn by docs/concepts/raid_v3/src/raid_icons.py; proposals, see raid_v3/NOTES.md 'Icons: the LOCKED glyph set first' and icons_key.png",
   "reused": "art-pass docs/concepts/round17_slice_system/glyphs/*.png (commit d76ff3a6b), the LOCKED glyph set (index.txt there)",
-  "hq": "art-pass docs/concepts/glyphs_hq/src/glyphs_hq.py (the missing weapon / device pictograms, same grammar as raid_icons.py); review sheet docs/concepts/glyphs_hq/glyph_sheet.png"
+  "hq": "art-pass docs/concepts/glyphs_hq/src/glyphs_hq.py (the missing weapon / device pictograms, same grammar as raid_icons.py); review sheet docs/concepts/glyphs_hq/glyph_sheet.png",
+  "rw1": "tools/art_pipeline/raid/glyphs_c6.py (RW1, the eight C6 weapons; same grammar as glyphs_hq.py)"
  },
  "files": {
   "raid_smg.png": "new: weapon SMG",
@@ -59,6 +60,14 @@
   "raid_lure.png": "new (hq): device LURE, Lure: fish hook",
   "raid_mast.png": "new (hq): device MAST, Relay Mast: lattice mast with waves both ways",
   "raid_shock.png": "new (hq): device SHOCK, Shock Fence: two posts, wires, bolt",
-  "raid_tar.png": "new (hq): device TAR, Tar: dripping goo"
+  "raid_tar.png": "new (hq): device TAR, Tar: dripping goo",
+  "raid_emp.png": "rw1: weapon Arc Disruptor: dish on a tripod, crackling arcs",
+  "raid_wormp.png": "rw1: weapon Worm Projector: bulky projector, glowing port, cable",
+  "raid_gauss.png": "rw1: weapon Gauss Railgun: twin rails between two capacitor banks",
+  "raid_sonic.png": "rw1: weapon Sonic Resonator: ring of speaker cones on a pole",
+  "raid_cryo.png": "rw1: weapon Cryo Projector: coolant tank, wide nozzle, frost cut",
+  "raid_therm.png": "rw1: weapon Thermite Trap: flat plate, powder canister, spark",
+  "raid_tesla.png": "rw1: weapon Tesla Coil: ribbed spire ringed with arcs",
+  "raid_prism.png": "rw1: weapon Prism Laser: prism on a gimbal splitting a beam"
  }
 }
