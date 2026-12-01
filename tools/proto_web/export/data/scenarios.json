@@ -47124,12 +47124,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47166,12 +47166,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47208,55 +47208,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
-    ],
-    "kind": "boss",
-    "level": 3,
-    "seed": 900
-   }
-  },
-  {
-   "id": "ref-fire-ok-boss",
-   "name": "Reference: FIRE OK deck, BOSS",
-   "kind": "boss",
-   "group": "ref",
-   "desc": "FIRE (GUNNER) OK reference deck of 19 cards and 6 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: do ok. Use the Wheel selector on the fight screen to swap the archetype.",
-   "spec": {
-    "cls": "GUNNER",
-    "deck": [
-     "BREACH",
-     "BREACH",
-     "BREACH",
-     "BURST+",
-     "BURST+",
-     "CALIBRATION",
-     "COVERING FIRE",
-     "CROSSFIRE+",
-     "FOCUSED FIRE+",
-     "GUN LINE++",
-     "HARDPOINT",
-     "KILLZONE++",
-     "LOCK-ON",
-     "OVERCLOCK+",
-     "OVERLOAD",
-     "REDLINE+",
-     "SALVO+",
-     "SHRAPNEL",
-     "SUPPRESSION++"
-    ],
-    "heat": 10,
-    "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE",
-     "HEATSINK",
-     "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47294,12 +47251,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47337,12 +47294,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47380,12 +47337,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47423,12 +47380,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47466,12 +47423,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47509,12 +47466,12 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47552,12 +47509,55 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-ok-boss",
+   "name": "Reference: FIRE OK deck, BOSS",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) OK reference deck of 19 cards and 6 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: do ok. Use the Wheel selector on the fight screen to swap the archetype.",
+   "spec": {
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47595,12 +47595,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47638,12 +47638,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47681,12 +47681,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47724,12 +47724,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47767,12 +47767,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47810,12 +47810,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "boss",
     "level": 3,
@@ -47847,8 +47847,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -47881,8 +47881,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -47915,8 +47915,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -47949,8 +47949,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -47983,8 +47983,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48017,8 +48017,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48051,8 +48051,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48085,8 +48085,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48119,8 +48119,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48153,8 +48153,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48187,8 +48187,8 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR"
+     "PILOTLIGHT",
+     "AUTOLOADER"
     ],
     "kind": "fight",
     "level": 2,
@@ -48222,9 +48222,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48259,9 +48259,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48296,9 +48296,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48333,9 +48333,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48370,9 +48370,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48407,9 +48407,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48444,9 +48444,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48481,9 +48481,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48518,9 +48518,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48555,9 +48555,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48592,9 +48592,9 @@
      "SUPPRESSION+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -48630,9 +48630,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48669,9 +48669,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48708,9 +48708,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48747,9 +48747,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48786,9 +48786,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48825,9 +48825,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48864,9 +48864,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48903,9 +48903,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48942,9 +48942,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -48981,9 +48981,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -49020,9 +49020,9 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -49061,12 +49061,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49103,12 +49103,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49145,12 +49145,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49187,12 +49187,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49229,12 +49229,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49271,12 +49271,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49313,12 +49313,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49355,12 +49355,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49397,12 +49397,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49439,12 +49439,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49481,12 +49481,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 3,
@@ -49522,16 +49522,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49566,16 +49566,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49610,61 +49610,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
-    ],
-    "kind": "boss",
-    "level": 3,
-    "seed": 900
-   }
-  },
-  {
-   "id": "ref-fire-strong-boss",
-   "name": "Reference: FIRE STRONG deck, BOSS",
-   "kind": "boss",
-   "group": "ref",
-   "desc": "FIRE (GUNNER) STRONG reference deck of 17 cards and 10 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: win easily. Use the Wheel selector on the fight screen to swap the archetype.",
-   "spec": {
-    "cls": "GUNNER",
-    "deck": [
-     "BREACH+",
-     "BREACH+",
-     "BURST+",
-     "BURST++",
-     "COVERING FIRE+",
-     "CROSSFIRE++",
-     "FOCUSED FIRE++",
-     "GUN LINE++",
-     "HARDPOINT+",
-     "KILLZONE++",
-     "LOCK-ON+",
-     "OVERCLOCK++",
-     "OVERLOAD+",
-     "REDLINE+",
-     "SALVO++",
-     "SHRAPNEL+",
-     "SUPPRESSION++"
-    ],
-    "heat": 10,
-    "implants": [
-     "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE",
-     "HEATSINK",
-     "FAILSAFE",
-     "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49700,16 +49655,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49745,16 +49700,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49790,16 +49745,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49835,16 +49790,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49880,16 +49835,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49925,16 +49880,16 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -49970,16 +49925,61 @@
     ],
     "heat": 10,
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-strong-boss",
+   "name": "Reference: FIRE STRONG deck, BOSS",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) STRONG reference deck of 17 cards and 10 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: win easily. Use the Wheel selector on the fight screen to swap the archetype.",
+   "spec": {
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50015,16 +50015,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50060,16 +50060,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50105,16 +50105,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50150,16 +50150,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50195,16 +50195,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50240,16 +50240,16 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
      "HAIRTRIGGER",
-     "CORTEX",
-     "PLATED"
+     "CORTEX"
     ],
     "kind": "boss",
     "level": 3,
@@ -50276,9 +50276,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50306,9 +50306,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50336,9 +50336,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50366,9 +50366,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50396,9 +50396,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50426,9 +50426,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50456,9 +50456,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50486,9 +50486,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50516,9 +50516,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50546,9 +50546,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50576,9 +50576,9 @@
      "SALVO+"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
-     "GHOSTPTR",
-     "LIVEWIRE"
+     "GHOSTPTR"
     ],
     "kind": "fight",
     "level": 2,
@@ -50609,12 +50609,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50645,12 +50645,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50681,12 +50681,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50717,12 +50717,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50753,12 +50753,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50789,12 +50789,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50825,12 +50825,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50861,12 +50861,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50897,12 +50897,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50933,12 +50933,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -50969,12 +50969,12 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
-     "DEADMAN"
+     "LIVEWIRE"
     ],
     "kind": "fight",
     "level": 2,
@@ -51009,14 +51009,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51051,14 +51051,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51093,14 +51093,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51135,14 +51135,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51177,14 +51177,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51219,14 +51219,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51261,14 +51261,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51303,14 +51303,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51345,14 +51345,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51387,14 +51387,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51429,14 +51429,14 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
-     "SLEEPER",
-     "HAIRTRIGGER"
+     "SLEEPER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51472,15 +51472,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51516,15 +51516,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51560,15 +51560,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51604,15 +51604,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51648,15 +51648,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51692,15 +51692,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51736,15 +51736,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51780,15 +51780,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51824,15 +51824,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51868,15 +51868,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51912,15 +51912,15 @@
      "SUPPRESSION++"
     ],
     "implants": [
+     "PILOTLIGHT",
      "AUTOLOADER",
      "GHOSTPTR",
-     "LIVEWIRE",
      "HEATSINK",
      "FAILSAFE",
+     "LIVEWIRE",
      "DEADMAN",
      "SLEEPER",
-     "HAIRTRIGGER",
-     "CORTEX"
+     "HAIRTRIGGER"
     ],
     "kind": "fight",
     "level": 3,
@@ -51952,7 +51952,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -51985,7 +51985,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52018,41 +52018,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
-     "HEATSINK",
-     "FAILSAFE"
-    ],
-    "kind": "boss",
-    "level": 3,
-    "seed": 900
-   }
-  },
-  {
-   "id": "ref-fire-weak-boss",
-   "name": "Reference: FIRE WEAK deck, BOSS",
-   "kind": "boss",
-   "group": "ref",
-   "desc": "FIRE (GUNNER) WEAK reference deck of 13 cards and 3 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: struggle. Use the Wheel selector on the fight screen to swap the archetype.",
-   "spec": {
-    "cls": "GUNNER",
-    "deck": [
-     "BREACH",
-     "BREACH",
-     "BREACH",
-     "DAISY CHAIN",
-     "FOCUSED FIRE+",
-     "FOLLOW-UP",
-     "FORTIFY",
-     "FORTIFY",
-     "LOCK-ON",
-     "NUDGE",
-     "OVERCLOCK",
-     "PINCER",
-     "SALVO+"
-    ],
-    "heat": 10,
-    "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52086,7 +52052,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52120,7 +52086,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52154,7 +52120,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52188,7 +52154,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52222,7 +52188,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52256,7 +52222,7 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52290,7 +52256,41 @@
     ],
     "heat": 10,
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
+     "HEATSINK",
+     "FAILSAFE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "ref-fire-weak-boss",
+   "name": "Reference: FIRE WEAK deck, BOSS",
+   "kind": "boss",
+   "group": "ref",
+   "desc": "FIRE (GUNNER) WEAK reference deck of 13 cards and 3 implants vs a neutral FIREWALL wheel at strength row BOSS. Target: struggle. Use the Wheel selector on the fight screen to swap the archetype.",
+   "spec": {
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN",
+     "FOCUSED FIRE+",
+     "FOLLOW-UP",
+     "FORTIFY",
+     "FORTIFY",
+     "LOCK-ON",
+     "NUDGE",
+     "OVERCLOCK",
+     "PINCER",
+     "SALVO+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52324,7 +52324,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52358,7 +52358,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52392,7 +52392,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52426,7 +52426,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52460,7 +52460,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52494,7 +52494,7 @@
      "SALVO+"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK",
      "FAILSAFE"
     ],
@@ -52526,7 +52526,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52557,7 +52557,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52588,7 +52588,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52619,7 +52619,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52650,7 +52650,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52681,7 +52681,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52712,7 +52712,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52743,7 +52743,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52774,7 +52774,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52805,7 +52805,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52836,7 +52836,7 @@
      "PINCER"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52868,7 +52868,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52900,7 +52900,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52932,7 +52932,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52964,7 +52964,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -52996,7 +52996,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53028,7 +53028,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53060,7 +53060,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53092,7 +53092,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53124,7 +53124,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53156,7 +53156,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53188,7 +53188,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER"
+     "PILOTLIGHT"
     ],
     "kind": "fight",
     "level": 2,
@@ -53220,7 +53220,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53253,7 +53253,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53286,7 +53286,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53319,7 +53319,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53352,7 +53352,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53385,7 +53385,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53418,7 +53418,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53451,7 +53451,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53484,7 +53484,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53517,7 +53517,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53550,7 +53550,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53584,7 +53584,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53618,7 +53618,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53652,7 +53652,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53686,7 +53686,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53720,7 +53720,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53754,7 +53754,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53788,7 +53788,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53822,7 +53822,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53856,7 +53856,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53890,7 +53890,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",
@@ -53924,7 +53924,7 @@
      "SALVO"
     ],
     "implants": [
-     "AUTOLOADER",
+     "PILOTLIGHT",
      "HEATSINK"
     ],
     "kind": "fight",

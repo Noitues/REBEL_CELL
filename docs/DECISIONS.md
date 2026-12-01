@@ -12002,3 +12002,14 @@ Sheet: https://claude.ai/artifact/Fz51mZv1HdBBSNidhM28Sp. The option text is in 
 - B6 D [no preference on the Solace fantasy: show a mix of sterile, smothering care and growth].
 - B7 C [anything goes if the wheel stays the center]: "Open to different rules or mechanics for each boss phase too".
 Source: port-campaign-b 2bf2bf65c (the designer answered in the port session). Recorded in docs/design/campaign_b/PORT_SPEC.md section 18 and GAME_DESIGN_NARRATIVE.md.
+
+## 2026-11-30 Designer: tag template before depth (relayed by the port session; full entry in the port's DECISIONS)
+- "Talents and Doctrines should affect raids and netruns. Implants can also have raid impacts, not just netrun impacts."
+- "stop and think about all the tags and ensure we design and engineer the template breadth of it so we can then build
+  our depth ... if we had just planned the system first, we would have less churn."
+- "I will not be evaluating the Power Growth Audit v1 further." It is reworked after the template exists.
+- Raid weapon ideas (auto-turret, sniper nest, flak, mortar, mines, cryo, EMP, tesla and others) are suggestions; they
+  enter the template first, then content.
+- Effect on the prototype session: V59a (fight targets) is finished and landed; then NO further balance or content
+  drops and no K6 / K7 data systems until the tag template (session "Power-grower tag template", branch tag-template,
+  docs/design/power_template/) lands. That session reads tools/proto_web/export/data read-only.

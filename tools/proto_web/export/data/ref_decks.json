@@ -3364,12 +3364,12 @@
    ],
    "deck_size": 19,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
-    "DEADMAN"
+    "LIVEWIRE"
    ]
   },
   {
@@ -3397,8 +3397,8 @@
    ],
    "deck_size": 13,
    "implants": [
-    "AUTOLOADER",
-    "GHOSTPTR"
+    "PILOTLIGHT",
+    "AUTOLOADER"
    ]
   },
   {
@@ -3427,9 +3427,9 @@
    ],
    "deck_size": 14,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK"
    ]
   },
@@ -3460,9 +3460,9 @@
    ],
    "deck_size": 15,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE"
    ]
@@ -3496,12 +3496,12 @@
    ],
    "deck_size": 17,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
-    "DEADMAN"
+    "LIVEWIRE"
    ]
   },
   {
@@ -3533,16 +3533,16 @@
    ],
    "deck_size": 17,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
+    "LIVEWIRE",
     "DEADMAN",
     "SLEEPER",
     "HAIRTRIGGER",
-    "CORTEX",
-    "PLATED"
+    "CORTEX"
    ]
   },
   {
@@ -3565,9 +3565,9 @@
    ],
    "deck_size": 8,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
-    "GHOSTPTR",
-    "LIVEWIRE"
+    "GHOSTPTR"
    ]
   },
   {
@@ -3593,12 +3593,12 @@
    ],
    "deck_size": 11,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
-    "DEADMAN"
+    "LIVEWIRE"
    ]
   },
   {
@@ -3628,14 +3628,14 @@
    ],
    "deck_size": 15,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
+    "LIVEWIRE",
     "DEADMAN",
-    "SLEEPER",
-    "HAIRTRIGGER"
+    "SLEEPER"
    ]
   },
   {
@@ -3666,15 +3666,15 @@
    ],
    "deck_size": 16,
    "implants": [
+    "PILOTLIGHT",
     "AUTOLOADER",
     "GHOSTPTR",
-    "LIVEWIRE",
     "HEATSINK",
     "FAILSAFE",
+    "LIVEWIRE",
     "DEADMAN",
     "SLEEPER",
-    "HAIRTRIGGER",
-    "CORTEX"
+    "HAIRTRIGGER"
    ]
   },
   {
@@ -3702,7 +3702,7 @@
    ],
    "deck_size": 13,
    "implants": [
-    "AUTOLOADER",
+    "PILOTLIGHT",
     "HEATSINK",
     "FAILSAFE"
    ]
@@ -3730,7 +3730,7 @@
    ],
    "deck_size": 11,
    "implants": [
-    "AUTOLOADER"
+    "PILOTLIGHT"
    ]
   },
   {
@@ -3757,7 +3757,7 @@
    ],
    "deck_size": 12,
    "implants": [
-    "AUTOLOADER"
+    "PILOTLIGHT"
    ]
   },
   {
@@ -3784,7 +3784,7 @@
    ],
    "deck_size": 12,
    "implants": [
-    "AUTOLOADER",
+    "PILOTLIGHT",
     "HEATSINK"
    ]
   },
@@ -3813,7 +3813,7 @@
    ],
    "deck_size": 13,
    "implants": [
-    "AUTOLOADER",
+    "PILOTLIGHT",
     "HEATSINK"
    ]
   },

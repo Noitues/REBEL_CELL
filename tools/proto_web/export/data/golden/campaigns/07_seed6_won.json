@@ -2,6 +2,9 @@
  "kind": "campaign",
  "id": "campaign_seed6",
  "seed": 6,
+ "levers": {
+  "gap1130": 0
+ },
  "ops": "GUNNER+FIXER",
  "won": true,
  "end_kind": "won",

@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320};
+const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -86,7 +86,7 @@ function exportLevers(){
   const LV_PAIRS={};{const m=code.match(/const LEVERS=\[([\s\S]*?)\];/);if(m)for(const x of m[1].matchAll(/\["(\w+)","([^"]+)"\]/g))LV_PAIRS[x[1]]=x[2]}
   for(const r of rows)if(r.domain==="raid"&&r.description==null&&LV_PAIRS[r.id]){r.description=LV_PAIRS[r.id]}
   for(const k of Object.keys(CL0))rows.push({id:k,domain:"campaign",default:CL0[k],group:grp(CLNAME[k]),description:CLNAME[k]||null});
-  for(const r of rows){if(r.domain==="campaign"&&LEVER_OLD[r.id]!==undefined)r.old_value=LEVER_OLD[r.id];const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
+  for(const r of rows){if((r.domain==="campaign"||r.domain==="netrun")&&LEVER_OLD[r.id]!==undefined)r.old_value=LEVER_OLD[r.id];const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
     r.config=r.domain==="netrun"?netrunConfig(r.id):r.domain==="raid"?"raid":"campaign"}
   const undoc=rows.filter(r=>r.description==null).map(r=>r.domain+"."+r.id);if(undoc.length)WARN.push("levers without a description: "+undoc.join(","));
   rows.sort((a,b)=>a.domain.localeCompare(b.domain)||a.id.localeCompare(b.id));
@@ -123,6 +123,7 @@ function exportNetrun(){
     text:typeof TK.IMPS[id]==="string"?TK.IMPS[id]:tryTx(TK.IMPS[id]),spike:TK.SPIKES.includes(id),build:null,plus:null};
     try{r.build=impBuild(id)||null}catch(e){}
     try{r.plus=ser(impUpTx(id),"TK.impUpTx."+id)}catch(e){}
+    if(id==="PILOTLIGHT")r.new_1130=true;/* V59a: offered only with gap1130 1 */
     imps.push(r)}
   const iupb=ser(TK.IUPB,"TK.IUPB");
   write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",iupb,key_order:Object.keys(TK.IMPS),implants:imps},imps.length);

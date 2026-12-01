@@ -250,7 +250,8 @@
   "MARKSMAN",
   "AUTODOC",
   "HOLLOWPOINT",
-  "ACIDTIP"
+  "ACIDTIP",
+  "PILOTLIGHT"
  ],
  "implants": [
   {
@@ -1218,6 +1219,35 @@
         "n": {
          "lv": "posParallaxHp"
         }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "PILOTLIGHT",
+   "name": "PILOT LIGHT",
+   "rarity": "uncommon",
+   "price_credits": 16,
+   "text": "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once).",
+   "spike": false,
+   "build": null,
+   "plus": "no bonus",
+   "new_1130": true,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "turn.start",
+      "then": [
+       {
+        "op": "lockon",
+        "sel": "ours_type",
+        "types": [
+         "TURRET",
+         "NODE"
+        ]
        }
       ]
      }

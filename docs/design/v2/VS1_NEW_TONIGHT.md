@@ -43,3 +43,10 @@ Art needed tonight: a sticker for ENTRENCH and three minor icons (reuse is fine 
 - `aimRepair` default 1 (the aimed /root repair is back; designer K4 C; port PK1). Old goldens keep 0.
 - `junkGlitch` (fight-plan junk, 0; 1 = v58-1): no corp plan step adds GLITCH. NOISE and the BLOCK SERVER phase 1 step become NO DUMP, LANDFILL dumps a second BURN. Designer playtest item 3: "Couldn't play glitch and it had some illegible text underneath ... just remove it".
 - Nothing else new; ENGINE_ORDER section R.
+
+## 2026-11-30 (V59a, page v59-1, master lever `gap1130`: 1; 0 = v58-3, nothing new offered or rolled)
+| id | name | what the player sees | slot | art needed | new mechanic? |
+|---|---|---|---|---|---|
+| PILOTLIGHT (`new_1130: true`) | PILOT LIGHT | implant, FIRE build, uncommon, 16 credits: "every TURRET and NODE you own also fires at END TURN, like a pointer" (fires `pilotN` = 2 times) | implant pool (`implants.json`), FIRE reference deck first implant | an implant icon | no: it reuses the lock-on END TURN fire loop; only `pilotN` is a new lever |
+
+No new corp wheel: the counter wheels of POWER and DISABLE are the existing NULL FIELD (`null`) and FAILOVER wheels, now rolled at tier 3 with the fixed share `cnt3Pct` (not a new id, not a new mechanic). Levers added: `t2Hp`, `t2Pro`, `t2Ctr`, `bossHpAdd`, `fwHp`, `gyHp`, `bkHp`, `nzHp`, `cnt3Pct`, `pilotN` (all read 0 / unused at `gap1130` 0).

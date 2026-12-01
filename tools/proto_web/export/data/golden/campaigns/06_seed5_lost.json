@@ -2,6 +2,9 @@
  "kind": "campaign",
  "id": "campaign_seed5",
  "seed": 5,
+ "levers": {
+  "gap1130": 0
+ },
  "ops": "HACKER+FIXER",
  "won": false,
  "end_kind": "hq",

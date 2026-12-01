@@ -117,6 +117,8 @@ function runCampaignJob(p) {
 /* fights (v45): the netrun reference decks (OK band, builds BLOCK / CHAIN / VIRUS = FIXER / GUNNER / SAPPER) against a set of wheels at each strength cell, played by the page's fight search (TKB.best), seeds 1..N. Win % and run health lost per cell and per wheel. Use --lever planRule=0 for the v44 seeded fights. */
 const FCELLS = [["t1", 2], ["t2", 2], ["t3a", 3], ["t3b", 3], ["boss", 3]];
 const FWHEELS = { t1: ["firewall", "swarm", "gyro", "tracer", "berserk", "shatter"], t2: ["firewall", "swarm", "gyro", "tracer", "berserk", "shatter"], t3a: ["firewall", "gyro", "bunker", "noise", "piledriver", "tsunami"], t3b: ["firewall", "gyro", "bunker", "noise", "piledriver", "tsunami"], boss: ["boss"] };
+/* v59: env FX=null,failover adds those wheels to the tier 3 cells (the counter wheels of POWER / DISABLE, rolled at lever cnt3Pct; the headline rows of a table leave them out unless FX is set) */
+if (process.env.FX) for (const c of ["t3a", "t3b"]) FWHEELS[c] = FWHEELS[c].concat(process.env.FX.split(",").filter(Boolean));
 const FBUILDS = (process.env.FBUILDS || "BLOCK,CHAIN,VIRUS").split(",");
 function fightBot(TK, TKB, s) { let n = 0; while (!s.outcome && s.turn < 200) { const [, p] = TKB.best(s); if (p.length && n < 30) { const [hi, tg] = p[0]; if (TK.play(s, hi, tg)) { n++; continue; } } n = 0; TK.endTurn(s); } return s; }
 function runFightsJob(p) {
