@@ -87,7 +87,7 @@ static func kind_count(kinds: Dictionary, fam: String, old: String, on: int) -> 
 		return int(kinds.get(old, 0))
 	var n: int = 0
 	var keys: Array = kinds.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k in keys:
 		if fight_family(String(k)) == fam:
 			n += int(kinds[k])

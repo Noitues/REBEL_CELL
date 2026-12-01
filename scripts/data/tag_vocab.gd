@@ -41,7 +41,7 @@ static func check_hook(v: BTagVocabData, where: String, hook: Dictionary) -> Pac
 	if hook.is_empty():
 		return errors
 	var keys: Array = hook.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	if keys != ["filters", "scaler", "trigger", "verb"]:
 		errors.append("%s: hook keys must be trigger, filters, verb, scaler." % where)
 		return errors
@@ -120,13 +120,13 @@ static func check_all(content_root: String = CONTENT_ROOT) -> PackedStringArray:
 		dirs.append(content_root.path_join("b").path_join(k))
 	for k in EXTRA_DIRS:
 		dirs.append(content_root.path_join(k))
-	dirs.sort()
+	IdSort.sort_ids(dirs)
 	for d in dirs:
 		var files: Array[String] = []
 		for f in DirAccess.get_files_at(d):
 			if f.get_extension() == "tres":
 				files.append(f)
-		files.sort()
+		IdSort.sort_ids(files)
 		for f in files:
 			var res: Resource = ResourceLoader.load(d.path_join(f), "", ResourceLoader.CACHE_MODE_IGNORE)
 			if res == null or not res is BContentData or res is BTagVocabData:
