@@ -4990,3 +4990,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Art plan (DV1, brief 2c3c0accb): three mock-up directions, each differing from talents in material, edge and colour logic:
   A spray stencil, B embroidered patch, C photocopied zine clipping. Each shows the /root wheel (healthy, one doctrine
   corrupted) and the doctrine reward page beside today's talent reward page. Designer picks; nothing ships before that.
+
+## 2026-12-01 Designer: iterate doctrine looks C and B, add "Doctrine"-themed directions (DV2)
+- Verbatim (user, art-pass session): "Iterate the C zine clipping, ok if instead of a literal tear off its just a
+  deactivated subwedge dotted lines. Iterate the B patch idea as well but make it more like rebel jacket patches with
+  embroidered outer line edges. Then consider a couple ideas where we lean into the word Doctrine. LIke Warhammer 40k
+  influence and whatever else you come up with"
+- Read as: C2 = zine clipping, a corrupted sub-wedge shows as an empty dotted-line outline (no literal tear needed);
+  B2 = punk/rebel jacket patches (bold, sewn-on look) with a raised embroidered border line, not muted military twill;
+  A (stencil) dropped from this round. New: D = WRIT & SEAL (grimdark-liturgical influence: wax seals, parchment strips,
+  blackletter; influence only, no copied iconography, no skulls or people), E = ROSE WINDOW (the /root wheel as a
+  cathedral rose window, doctrines as leaded glass lights). No red (reserved). Designer picks; nothing ships before that.
