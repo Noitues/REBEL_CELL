@@ -80,10 +80,17 @@ func test_chain_groups_read_the_same_both_ways_and_the_diff_groups_stay_on_names
 
 ## U1: TANK reads armor above 0 (Heavy 1, Riot 2) = the old unit letters H, R.
 func test_u1_tank_by_armor_is_the_old_letter_list() -> void:
+	# SY23: the C5 units (A, Z, K, N) postdate the old letter list. Crawler K has armor 1, so it is a TANK by armor
+	# (tagHooks 1, as the page) and not by the old letters (tagHooks 0). The equality holds for the pre-C5 units only.
 	var tank: Array = K.raid_rules().unit_tags["tank"]
+	var c5: Array = ["A", "Z", "K", "N"]
 	for uid in K.units.keys():
 		var u: BUnitData = K.units[uid]
+		if c5.has(u.proto_id):
+			continue
 		assert_eq(TagReads.is_tank(u.armor, u.proto_id, tank, 1), TagReads.is_tank(u.armor, u.proto_id, tank, 0), "unit %s" % u.proto_id)
+	var k: BUnitData = K.units["K"]
+	assert_true(TagReads.is_tank(k.armor, k.proto_id, tank, 1), "Crawler is a tank by armor")
 
 
 ## K1: every card kind of the content against the three read kinds, and the played-count of a family.
