@@ -20,7 +20,7 @@ tag = "DAMAGE"
 new_1129 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray()
+family = PackedStringArray("SURGE")
 tag_hook = {
 "filters": [],
 "scaler": null,

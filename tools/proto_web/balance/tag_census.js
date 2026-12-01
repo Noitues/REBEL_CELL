@@ -132,7 +132,7 @@ P("| object type | objects | no build | which |");
 P("|---|---|---|---|");
 for (const t of TYPES) { const os = O.filter(o => o.type === t); const nb = noBuild.filter(o => o.type === t); P("| " + t + " | " + os.length + " | " + nb.length + " | " + (nb.map(o => o.id).join(", ") || "-") + " |"); }
 P("");
-P("**Objects with no build: " + noBuild.length + "** (template GAPS.md: 6 = five doctrines and W_CHAIN; HARDLINE was linked there by a judgment table and ENTRENCH was standalone). Here every doctrine counts because `family` is [] on all 7 and no ops row exists to read one.");
+P("**Objects with no build: " + noBuild.length + "** (template GAPS.md: 6 = five doctrines and W_CHAIN; HARDLINE was linked there by a judgment table and ENTRENCH was standalone). At `gapC1` 0 every doctrine counts because `family` is [] on all 7 and no ops row exists to read one; at `gapC1` 1 (C1 + C3, page v62) each carries one family and scope BOTH, and the 8 other objects of the old list carry a family (tag only).");
 P("");
 
 /* ---------- 4. enemy behaviors ---------- */

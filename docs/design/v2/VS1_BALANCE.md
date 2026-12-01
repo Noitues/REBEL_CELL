@@ -532,3 +532,81 @@ OK deck (BLOCK / CHAIN / VIRUS, 30 seeds per wheel and build, fight search; won 
 | boss | 88 % / 20.3 | 90 % / 19.6 |
 
 Reading: GLITCH moves nothing beyond noise on the OK deck (only the NOISE wheel and boss phase 1 plan use it; 30 seeds per wheel and build is 90 fights per wheel). Not retuned. The t2 per-wheel after the opening fix: firewall 98, swarm 89, gyro 82, tracer 98, berserk 97, shatter 100.
+
+## C1 + C3 (2026-12-01, page v62-1): every object a build, the cell doctrines act in both modes (master lever `gapC1`: 1; 0 = v61-1)
+No retuning. Each doctrine now has one family and two faces (table in `VS1_NEW_TONIGHT.md`, "2026-12-01 C1 + C3"); the netrun faces reuse the opening bonuses an upgraded implant of that build already gives, the raid faces reuse existing raid levers. A doctrine that moves a table by more than 5 points is listed with a halved number as the suggested fix; nothing was iterated.
+
+Method. Fights: OK reference decks (BLOCK / CHAIN / VIRUS), 8 seeds per wheel and build at t2 / t3a / t3b (144 fights per cell), 20 seeds per build at the boss (60 fights), the page's fight search, one sticker on /root through `CELLFX=<id>` (the bench's scenario cell layer). "gapC1 0" for a doctrine = the same sticker at lever 0 (its old effect: GHOST's wedge, SCORCHED EARTH's 2 banked sites at the boss; every other sticker has no fight effect at 0, so its lever 0 row is the no-sticker row). Shield: `bench.js shield` (6 rows x 4 Heats, 10 seeds), the sticker put on /root with `CELLFX` (new in the bench; a raid scenario has no cell layer). Campaign: `bench.js campaign` 20 seeds, the bot takes stickers in its fixed order (no valuation: it takes OPEN SOURCE, GHOST, HARDLINE, ENTRENCH, CELL DISCIPLINE, SCORCHED EARTH in that order from what is offered, so the new faces are valued only by being on the wedge, as the old effects always were).
+
+### Fights (OK deck, won % / health lost; delta = gapC1 1 minus gapC1 0 for the same sticker)
+| doctrine | cell | won % gapC1 0 | won % gapC1 1 | delta | health lost 0 | health lost 1 |
+|---|---|---|---|---|---|---|
+| hardline | t2 | 95 | 96 | +1 | 7.2 | 6.4 |
+| hardline | t3a | 84 | 84 | 0 | 14.1 | 13.1 |
+| hardline | t3b | 90 | 91 | +1 | 14.1 | 13.1 |
+| hardline | boss | 88 | 87 | -1 | 19.7 | 18.6 |
+| entrench | t2 | 95 | 96 | +1 | 7.2 | 7.3 |
+| entrench | t3a | 84 | 89 | +5 | 14.1 | 13.5 |
+| entrench | t3b | 90 | 91 | +1 | 14.1 | 14 |
+| entrench | boss | 88 | 88 | 0 | 19.7 | 19.3 |
+| ghost | t2 | 99 | 99 | 0 | 6.6 | 6.6 |
+| ghost | t3a | 90 | 90 | 0 | 13.5 | 13.5 |
+| ghost | t3b | 91 | 91 | 0 | 13.8 | 13.8 |
+| ghost | boss | 100 | 100 | 0 | 18 | 18 |
+| open_source | t2 | 95 | 95 | 0 | 7.2 | 7.2 |
+| open_source | t3a | 84 | 84 | 0 | 14.1 | 14.1 |
+| open_source | t3b | 90 | 90 | 0 | 14.1 | 14.1 |
+| open_source | boss | 88 | 88 | 0 | 19.7 | 19.7 |
+| discipline | t2 | 95 | 95 | 0 | 7.2 | 6.6 |
+| discipline | t3a | 84 | 85 | +1 | 14.1 | 13.6 |
+| discipline | t3b | 90 | 92 | +2 | 14.1 | 13.5 |
+| discipline | boss | 88 | 90 | +2 | 19.7 | 19.5 |
+| scorched | t2 | 95 | 100 | +5 | 7.2 | 3.5 |
+| scorched | t3a | 84 | 94 | +10 | 14.1 | 11.4 |
+| scorched | t3b | 90 | 94 | +4 | 14.1 | 12.3 |
+| scorched | boss | 88 | 98 | +10 | 19.8 | 16.3 |
+| leak | t2 | 99 | 99 | 0 | 6.6 | 6.6 |
+| leak | t3a | 90 | 90 | 0 | 13.5 | 13.5 |
+| leak | t3b | 91 | 91 | 0 | 13.8 | 13.8 |
+| leak | boss | 100 | 100 | 0 | 18 | 18 |
+| none | t2 / t3a / t3b / boss | 95 / 84 / 90 / 88 | (same at gapC1 1: no sticker, no face) | | 7.2 / 14.1 / 14.1 / 19.7 | |
+
+### Shield (site hold %, mean of the 24 cells; the base no-sticker mean is 40.4 at both levers)
+| doctrine | held % over the 24 cells (6 rows x Heat 25 / 50 / 75 / 100), gapC1 0 | gapC1 1 | largest cell change |
+|---|---|---|---|
+| hardline | mean 41.7 | mean 41.7 | 0 () |
+| entrench | mean 40.8 | mean 40.8 | 0 () |
+| ghost | not run | | |
+| open_source | mean 40.4 | mean 42.5 | +20 (alone Heat 50) |
+| scorched | mean 40.4 | mean 40.4 | +10 (bots Heat 50) |
+| leak | not run | | |
+
+No sticker: gapC1 0 and gapC1 1 give identical hold tables (24 cells).
+
+### Campaign (20 seeds; the two right columns are the face-group ablations)
+| metric | gapC1 0 | gapC1 1 | 1, raid faces off (c1Raid 0) | 1, netrun faces off (c1Net 0) |
+|---|---|---|---|---|
+| won | 11 | 9 | 9 | 9 |
+| held25 | 45 | 40 | 45 | 40 |
+| held50 | 21 | 21 | 21 | 21 |
+| held75 | 21 | 17 | 11 | 17 |
+| held100 | 23 | 14 | 23 | 21 |
+| hqDamage | 195 | 276 | 243 | 254 |
+| taken | 69 | 73 | 74 | 72 |
+| opsLost | 30 | 21 | 26 | 28 |
+| launches | 247 | 230 | 237 | 230 |
+| noLegal | 0 | 0 | 0 | 0 |
+| cell.cracks | 174 | 252 | 217 | 232 |
+| cell.held | 20 | 17 | 18 | 18 |
+
+Over 5 points: fights: scorched t3a +10; fights: scorched boss +10; campaign: won 11 -> 9 of 20 (-10 points).
+
+Reading.
+- Fights: the fights table moves only where a doctrine has a netrun face that touches the fight. HARDLINE (PLATING 1) +0 to +1, CELL DISCIPLINE (SHROUD 1) +0 to +2, ENTRENCH (a TIME BOMB set at the start) +5 at t3a and 0 to +1 elsewhere (health lost down 0.1 to 0.6), GHOST / OPEN SOURCE / LEAK: 0 (their netrun effect is unchanged; the sticker's first wedge is already in the lever 0 column). One doctrine is over the 5-point line: **SCORCHED EARTH (proposal)**, 1 virus on every corp wedge: t2 +5, t3a +10, t3b +4, boss +10 (health lost 3.5 / 11.4 / 12.3 / 16.3 against 7.2 / 14.1 / 14.1 / 19.8). Suggested halved number, not tried: the virus on every second corp wedge (6 of 11), or on the first fight of each netrun only (as GHOST PROTOCOL's wedge). ENTRENCH t3a +5 sits on the line (8 seeds per wheel: one more fight is 0.7 points): the suggested halved number is the bomb at 4 (`bombDmg` 8 is the card's number; the doctrine would need its own).
+- Raid (shield, 10 seeds per cell): HARDLINE 41.7 and ENTRENCH 40.8 are identical at both levers (the raid face is the sticker's old effect, kept), against 40.4 with no sticker. OPEN SOURCE (a third Resupply offer) 40.4 -> 42.5, the largest cell +20 (alone, Heat 50: one to two raids of ten). SCORCHED EARTH (exposed units take 10 % more; needs a SHRED + ANY chain) 40.4 -> 40.4, largest cell +10. No doctrine moves the shield mean by more than 5 points. GHOST (Flankers one round later) and LEAK (the Resupply can be rerolled) were not run in the shield rows: both act from raid 2 / round 2 on and only the campaign table can show them.
+- Campaign (20 seeds, the bot): won 11 -> 9, HQ damage 195 -> 276 at `gapC1` 1. Not a doctrine effect we can name: with only the netrun faces on (`c1Raid` 0) it is also 9 of 20, and with only the raid faces on (`c1Net` 0) also 9 of 20. A change of two wins in 20 seeds is inside the noise of the table (one standard deviation is about 2.2 wins), and any change that alters a random stream reshuffles which seeds the bot loses; the table cannot say which doctrine moves it. Listed as over the line (more than 5 points) with every doctrine's number halved as the suggested fix; not iterated, as told. To attribute it, run the campaign bench 3 more times at lever 0 with a no-op change (a noise band) before any retune.
+- Stickers the bot placed over the 20 seeds (lever 0 / 1): CELL DISCIPLINE 14 / 14, ENTRENCH 16 / 17, GHOST 19 / 20, HARDLINE 18 / 18, OPEN SOURCE 20 / 20, SCORCHED EARTH 8 / 9 (it banked 0 at lever 0, so its lever 0 effect was never live in bot play; at lever 1 it is live in every fight).
+- Known limits: the fight cells have 144 fights (60 at the boss), so a cell moves 0.7 points (1.7 at the boss) per fight; the shield bench puts the sticker on /root by hand (no milestone), one raid per row.
+
+
+Checks (page v62-1). Census (`TAG_CENSUS.md`, regenerated): objects with no build 15 -> 0; cell doctrines in both modes 0 of 7 -> 7 of 7; ORPHAN tag values 23 and UNANSWERED enemy values 6 unchanged (not part of C1 / C3). `replay_golden.js`: 112 files, 23028 steps, 0 mismatches (main, `campaigns_layout`, `campaigns_gap0`, designer logs, scripted fights, the fight and raid goldens: none re-recorded, only the campaign headers gain `gapC1: 0`); the base commit's goldens replay clean with `RC_LEVERS_CL='{gapC1:0}'` (112 files, 0 mismatches). `golden_port` has 5 files with mismatches under its V58e env line, identical on the base page (a stale snapshot, not from this change). Fixtures: `c1_fixture.js` (new), `cell_fixture.js` (pinned `gapC1` 0, the v53 rules), cell and wheel fuzzers 10 x 300 (0 throws, 0 no-legal-move), `tag_check.js`, `tag_reads_check.js`, `sequence_check.json` violations 0, the campaign / armory / roster / sticker / sheetfull / street fixtures green; `route_fixture.js` fails at the same move on the base page (pre-existing).

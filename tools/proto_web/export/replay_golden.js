@@ -18,7 +18,7 @@ function fightDigest(C,TKx){
     segments:S.segs.map(g=>g.owner[0]+":"+g.type+":"+g.hp+":"+(g.virus||0)+":"+stStr(g.st)),
     pointers:ptr,intent:S.intent,intent2:S.intent2,hand:S.hand.map(cardTag),draw_pile:S.draw.map(c=>c.id),discard_pile:S.discard.map(c=>c.id),exhaust_pile:S.exh.map(c=>c.id),
     runner_status:sortedObj(S.rs),corp_status:sortedObj(S.cs),marks:sortedObj(S.marks),charges:S.charges,walls:S.walls,player_walls:S.pw,sealed:S.sealed,disarm:S.disarm,perm_disarm:S.permDis,
-    plan_step:plan,chain:S.chain,esc_steps:S.escSteps,powers:sortedObj(S.powers)}}
+    plan_step:plan,chain:S.chain,esc_steps:S.escSteps,powers:sortedObj(S.powers),/* v61 BOSS1: only a fight with a boss1 spec carries this key, so every older digest is unchanged */...(S.b1?{boss1:{held:Object.keys(S.b1.held).sort(),outline:S.b1.out,seal_life:sortedObj(S.b1.life),cursor:S.b1.q,phase3_at:S.b1.p3at,barriers:TKx.b1Barriers(S),abilities_on:TKx.B1ABIL.map((a,k)=>TKx.b1On(S,k)?a.id:null).filter(Boolean)}}:{})}}
 function raidDigest(C,AMx){
   const R=C.rs;if(!R||C.screen!=="raid")return{screen:C.screen};
   let chainsReady=null;try{chainsReady=AMx.chainsReady(R).ready}catch(e){}

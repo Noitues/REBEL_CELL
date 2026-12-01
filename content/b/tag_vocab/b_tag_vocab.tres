@@ -199,9 +199,9 @@ carries = {
 "CELL_DOCTRINE": {
 "deferred": [],
 "must": ["object_type", "scope", "family", "campaign_tag"],
-"note": "ruling B wants BOTH; scope is the doctrine's effect today (gap C3); family [] until the depth pass",
+"note": "ruling B: BOTH (gap C3, page v62 gapC1 1: one family, a netrun face and a raid face); at gapC1 0 scope is the doctrine's effect and family []",
 "optional": [],
-"scope": ["NETRUN", "RAID", "CAMPAIGN"]
+"scope": ["NETRUN", "RAID", "CAMPAIGN", "BOTH"]
 },
 "CHAIN_SEAM": {
 "deferred": ["reads: two role groups (`need`)"],
@@ -1191,7 +1191,97 @@ counts = [{
 }]
 assist_schema = PackedStringArray("id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock", "hook")
 assist_rows = []
-boss_ability_schema = PackedStringArray("id", "boss", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp", "damage_type", "target_state", "segment_state", "punishes_family", "switched_off_by")
-boss_ability_rows = []
+boss_ability_schema = PackedStringArray("id", "boss", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp", "damage_type", "target_state", "segment_state", "punishes_family", "switched_off_by", "site_name", "text", "levers", "hook")
+boss_ability_rows = [{
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CLEAR"
+},
+"id": "AC_BARRIER2",
+"levers": ["boss1B2"],
+"name": "SECOND BARRIER",
+"punishes_family": ["CORRODE", "HUNT", "GUARD"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": ["INFECTED", "EXPOSED", "MARKED", "WEAKENED", "CORRODE", "STUN", "GUARDED"],
+"text": "a second barrier at 9 o'clock from the first turn"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+},
+"id": "AC_LONGSEAL",
+"levers": ["boss1LongSeal"],
+"name": "LONG SEALS",
+"punishes_family": [],
+"segment_state": ["SEALED"],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": [],
+"text": "quarantine seals last one turn longer"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": "MULTIPLY",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "AC_REGROW",
+"levers": ["boss1Regain"],
+"name": "REGROWTH",
+"punishes_family": ["CORRODE", "FUSE"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "a corp segment that crosses a barrier regains half its integrity"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "MULTIPLY",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "AC_FASTMEND",
+"levers": ["boss1RepX"],
+"name": "FAST MENDING",
+"punishes_family": [],
+"segment_state": [],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": ["SEALED"],
+"text": "sealed corp segments mend twice as fast"
+}, {
+"boss": "AUTOCLAVE",
+"damage_type": null,
+"hook": {
+"filters": ["IF_CHARGED"],
+"scaler": null,
+"trigger": "ON_DETONATE",
+"verb": "PREVENT"
+},
+"id": "AC_DEFUSE",
+"levers": [],
+"name": "DEFUSING BARRIER",
+"punishes_family": ["FUSE"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": ["CHARGED"],
+"text": "a barrier defuses the delayed charges on a segment that crosses it"
+}]
 id = &"b_tag_vocab"
 proto_id = "tag_vocab"

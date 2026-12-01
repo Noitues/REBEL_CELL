@@ -5805,13 +5805,16 @@
    "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "INTEL"
+   ],
    "card_kind": "ATTACK",
    "keywords": [],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
+   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -18568,13 +18571,16 @@
    "scope": "NETRUN",
    "rarity5": "COMMON",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "INTEL"
+   ],
    "card_kind": "ATTACK",
    "keywords": [],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
+   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -20082,7 +20088,9 @@
    "scope": "NETRUN",
    "rarity5": "UNIQUE",
    "class": "SAPPER",
-   "family": [],
+   "family": [
+    "BLAST"
+   ],
    "card_kind": "POWER",
    "keywords": [
     "EXHAUST"
@@ -20091,6 +20099,7 @@
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
+   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],

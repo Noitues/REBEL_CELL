@@ -74,6 +74,14 @@
    "config": "campaign"
   },
   {
+   "id": "bossProto",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs",
+   "config": "campaign"
+  },
+  {
    "id": "bossShortHp",
    "domain": "campaign",
    "default": 3,
@@ -223,6 +231,22 @@
    "default": 18,
    "group": "Workshop",
    "description": "Workshop: the Vault (raid interest cap up for the campaign), price (credits)",
+   "config": "campaign"
+  },
+  {
+   "id": "c1Net",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v62 (with gapC1 1)",
+   "description": "v62 (with gapC1 1): 1 = the new NETRUN faces of the cell doctrines are on (the fight opening bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
+   "id": "c1Raid",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v62 (with gapC1 1)",
+   "description": "v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)",
    "config": "campaign"
   },
   {
@@ -632,6 +656,15 @@
    "default": 1,
    "group": null,
    "description": "v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "gapC1",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v62 master lever for the C1 + C3 gap drop (2026-12-01): 1 = the 8 objects that had no build carry a family (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER, W_WRECK) and each of the 7 cell doctrines acts in both modes (a netrun face and a raid face on one family; SCORCHED EARTH is the K3 rework PROPOSAL); 0 = v61-1 exactly (every doctrine does what it did)",
    "old_value": 0,
    "config": "campaign"
   },
@@ -2875,6 +2908,190 @@
    "default": 2,
    "group": "TIME BOMB",
    "description": "TIME BOMB: damage to its corp neighbors",
+   "config": "fight"
+  },
+  {
+   "id": "boss1B1",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE (HQ boss prototype)",
+   "description": "v61 AUTOCLAVE (HQ boss prototype): the first barrier, the boundary after screen slot N of 12 (2 = between the 2 and the 3 o'clock wedge: '3 o'clock')",
+   "config": "fight"
+  },
+  {
+   "id": "boss1B2",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: the second barrier (9 o'clock = 8), from the start with ability 1 (site A3 not held) and in phase 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss1B3",
+   "domain": "netrun",
+   "default": 11,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: the third barrier (12 o'clock = 11), boss1P3Turns turns into phase 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss1CoreEvery",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: in phase 3 every Nth outline starts with the CORE (0 = never)",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Hp",
+   "domain": "netrun",
+   "default": 0,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: integrity added to every corp wedge at the start (a tuning lever)",
+   "config": "fight"
+  },
+  {
+   "id": "boss1LongSeal",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "v61 AUTOCLAVE ability 2 (site B3 not held): turns added to every seal",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Look",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: END TURNS of the outline order shown in phases 2 and 3 (phase 1 shows the coming one)",
+   "config": "fight"
+  },
+  {
+   "id": "boss1MinOpen",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: the quarantine leaves at least this many corp wedges open beside the seals that stand",
+   "config": "fight"
+  },
+  {
+   "id": "boss1P2",
+   "domain": "netrun",
+   "default": 4,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: phase 2 starts when you own this many wedges (checked at END TURN)",
+   "config": "fight"
+  },
+  {
+   "id": "boss1P3",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: phase 3 starts when you own this many wedges",
+   "config": "fight"
+  },
+  {
+   "id": "boss1P3Turns",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: turns into phase 3 before the third barrier and the larger quarantine arrive",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Q1",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: wedges quarantined per END TURN in phase 1",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Q2",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: wedges quarantined per END TURN in phase 2",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Q3a",
+   "domain": "netrun",
+   "default": 4,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: wedges quarantined per END TURN in phase 3, first stage",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Q3b",
+   "domain": "netrun",
+   "default": 6,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: wedges quarantined per END TURN in phase 3, second stage",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Regain",
+   "domain": "netrun",
+   "default": 50,
+   "group": null,
+   "description": "v61 AUTOCLAVE ability 3 (site C3 not held): percent of its starting integrity a corp wedge regains when it crosses a barrier",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Rep",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: integrity a sealed corp wedge mends each END TURN from phase 2",
+   "config": "fight"
+  },
+  {
+   "id": "boss1RepX",
+   "domain": "netrun",
+   "default": 2,
+   "group": null,
+   "description": "v61 AUTOCLAVE ability 4 (site D3 not held): multiplier of the mending",
+   "config": "fight"
+  },
+  {
+   "id": "boss1S1",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: turns a seal lasts in phase 1",
+   "config": "fight"
+  },
+  {
+   "id": "boss1S2",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: turns a seal lasts in phase 2",
+   "config": "fight"
+  },
+  {
+   "id": "boss1S3",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: turns a seal lasts in phase 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Step",
+   "domain": "netrun",
+   "default": 5,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: the fixed quarantine order steps this many wedges around the ring",
+   "config": "fight"
+  },
+  {
+   "id": "boss1Stub",
+   "domain": "netrun",
+   "default": 0,
+   "group": "v61 AUTOCLAVE",
+   "description": "v61 AUTOCLAVE: 1 = the BLOCK SERVER's own phase effects stay on (PURGE integrity, 4th pointer, FINAL PROTOCOL); 0 = the AUTOCLAVE phases replace them",
    "config": "fight"
   },
   {

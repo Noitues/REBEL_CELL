@@ -83,6 +83,7 @@ function runShieldJob(p) {
       if (CREWLINES[p.row]) { const cl = CREWLINES[p.row].map(o => X.AM.rrefSpec(LINES[(k + o) % LINES.length], "ok", p.heat)); spec.crew = cl.map((s, i) => JSON.parse(JSON.stringify(s.crew[i]))); spec.devices = cl.map((s, i) => s.devices[i]); }
       X.CL.botCount = p.row === "bots" ? 2 + (k % 2) : 0;
       const C = X.DEV.scenarioBuild(spec); C.rosterOn = true;
+      { const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); if (cf.length) { C.cellOn = 1; C.cell = X.cellNew(); cf.forEach((id, w) => { C.cell.doc[w] = "b_cell_doctrine_" + id; }); X.cellRefresh(C); } }   /* v62: env CELLFX puts those cell doctrine stickers on /root for every raid (a raid scenario has no cell layer of its own): wsLv then adds their raid levers */
       const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
       if (ok) {
         X.CMA_BOT.raid(C); if (C.screen === "raid" && C.rs && C.rs.result) X.doMove0(C, "continue");

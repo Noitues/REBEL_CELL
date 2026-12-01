@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "HARDLINE"
-text = "Barricades +1 hp."
+text = "GUARD. Fights open with PLATING 1. Barricades +1 hp."
 tags = PackedStringArray("WAR")
 effect = "raid_lever"
 amount = 1
@@ -13,8 +13,23 @@ lever = "devBarHp"
 combo_of = PackedStringArray()
 new_1129 = false
 object_type = "CELL_DOCTRINE"
-scope = "RAID"
-family = PackedStringArray()
+scope = "BOTH"
+family = PackedStringArray("GUARD")
 campaign_tag = "WAR"
+text_old = "Barricades +1 hp."
+effects = [{
+"amount": 1,
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "BLOCK"
+}, {
+"amount": 1,
+"effect": "raid_lever",
+"face": "RAID",
+"kept": true,
+"lever": "devBarHp"
+}]
+proposal = ""
+replaces_effect = false
 id = &"b_cell_doctrine_hardline"
 proto_id = "HARDLINE"

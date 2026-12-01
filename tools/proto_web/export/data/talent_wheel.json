@@ -55,7 +55,10 @@
    "object_type": "TALENT",
    "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "RIG"
+   ],
+   "new_1201": true,
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -123,7 +126,10 @@
    "object_type": "TALENT",
    "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "new_1201": true,
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -504,7 +510,10 @@
    "object_type": "TALENT",
    "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "new_1201": true,
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -540,7 +549,10 @@
    "object_type": "TALENT",
    "scope": "RAID",
    "class": "SAPPER",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "new_1201": true,
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],

@@ -6,7 +6,8 @@
   "activeMax": 2,
   "gap1130": 0,
   "junkGlitch": 0,
-  "sheetFull": 0
+  "sheetFull": 0,
+  "gapC1": 0
  },
  "ops": "SAPPER+FIXER",
  "won": false,

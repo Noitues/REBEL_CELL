@@ -265,6 +265,12 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	# PCW1 GHOST PROTOCOL: the first fight of each netrun starts with corp wedges already ours
 	if c.street != null and c.street.fight_n == 0:
 		q.ghost = int(c.doc_fx.get(BCellDoctrineData.FX_FIRST_FIGHT_WEDGE, 0))
+	# SY20 (C1 + C3, page streetCfg): the doctrines' opening bonuses (doc_fx carries `open:` keys only at gapC1 1)
+	var ok: Array = c.doc_fx.keys()
+	IdSort.sort_ids(ok)
+	for k in ok:
+		if String(k).begins_with("open:") and int(c.doc_fx[k]) > 0:
+			q.cell_open.append(String(k).substr(5))
 	# v42 opening rule (page streetCfg): the guard's levers on every street fight
 	q.open_set = true
 	q.open_guard = K.lv("openGuard")

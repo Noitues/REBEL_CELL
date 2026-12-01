@@ -35,6 +35,18 @@ const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 @export var scope: String = ""
 @export var family: PackedStringArray = PackedStringArray()
 @export var campaign_tag: String = ""
+## SY20 (prototype C1 + C3): the v53 text (shown at gapC1 0; `text` is the one-line text of both faces), the effects of both faces
+## ({face NETRUN / RAID, effect, amount, lever or open_tag, kept}; `kept` = the sticker's old effect), and the K3 proposal flag
+## (SCORCHED EARTH: its new faces are NOT ported, the old effect stays at both lever values until the designer rules).
+@export var text_old: String = ""
+@export var effects: Array[Dictionary] = []
+@export var proposal: String = ""
+@export var replaces_effect: bool = false
+## The fight opening bonus tags a doctrine face may name (a build's implant rider; VIRUS is the held SCORCHED EARTH proposal).
+const OPEN_TAGS: Array[String] = ["BLOCK", "POWER", "DELAY"]
+const FACE_NETRUN := "NETRUN"
+const FACE_RAID := "RAID"
+const FX_OPEN := "open"
 
 
 func kind_name() -> String:

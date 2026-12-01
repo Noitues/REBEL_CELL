@@ -207,9 +207,45 @@ func refresh() -> void:
 				break
 
 
-static func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
-	var k: String = d.effect if d.effect != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever
+## The effect key of one sticker (the v53 single effect).
+static func fx_key(d: BCellDoctrineData) -> String:
+	return d.effect if d.effect != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever
+
+
+## SY20 (page `c1Key`): the effect key of one face effect: `lever:<raid lever>`, `open:<build tag>` or the old effect id.
+static func face_key(e: Dictionary) -> String:
+	var eff: String = String(e["effect"])
+	if eff == BCellDoctrineData.FX_RAID_LEVER:
+		return "lever:" + String(e["lever"])
+	if eff == BCellDoctrineData.FX_OPEN:
+		return "open:" + String(e["open_tag"])
+	return eff
+
+
+## SY20 (page `cellAddFx`): at gapC1 1 a sticker adds EVERY effect of its two faces (a new face only while its switch c1Net / c1Raid is
+## on; the kept face is the sticker's old effect); SCORCHED EARTH (the K3 proposal, not ported) keeps its v61 effect at both values.
+## At gapC1 0 the old single effect, as before.
+func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
+	if g.cc.gap_c1 != 0 and d.proposal == "":
+		for e in d.effects:
+			var net: bool = String(e["face"]) == BCellDoctrineData.FACE_NETRUN
+			if not bool(e.get("kept", false)) and (g.cc.c1_net == 0 if net else g.cc.c1_raid == 0):
+				continue
+			var fk: String = face_key(e)
+			C.doc_fx[fk] = int(C.doc_fx.get(fk, 0)) + int(e["amount"])
+		return
+	var k: String = fx_key(d)
 	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount
+
+
+## SY20 (page `text` getter): the one-line text of both faces at gapC1 1, the v53 text at 0 (and for the held proposal).
+func text_of(d: BCellDoctrineData) -> String:
+	return d.text if g.cc.gap_c1 != 0 and d.proposal == "" else d.text_old
+
+
+## The TextDb field a view reads for the doctrine line (`text` at gapC1 1, `text_old` at 0).
+func text_field(d: BCellDoctrineData) -> String:
+	return "text" if g.cc.gap_c1 != 0 and d.proposal == "" else "text_old"
 
 
 ## SY8: the page's digest `cell` block (replay_golden.js digestOf, V53): /root damage, stickers, milestones, effect totals, combos, bench.

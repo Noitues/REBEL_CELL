@@ -75,7 +75,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray()
+family = PackedStringArray("BLAST")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -1855,10 +1855,13 @@
    "object_type": "IMPLANT",
    "scope": "NETRUN",
    "rarity5": "UNCOMMON",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
    "applies_to": [
     "NETRUN"
    ],
+   "new_1201": true,
    "hook": {
     "trigger": "ON_TURN_START",
     "filters": [],

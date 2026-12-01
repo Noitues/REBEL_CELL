@@ -199,6 +199,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_tries = q.open_tries
 	c.open_hp_cap = q.open_hp_cap
 	c.ghost = q.ghost
+	c.cell_open = q.cell_open.duplicate()
 	c.junk_glitch = q.junk_glitch if q.junk_glitch >= 0 else C.lv("junkGlitch")
 	c.tag_hooks = C.lv("tagHooks")
 	c.charge_state = C.lv("chargeState")
@@ -471,6 +472,22 @@ static func _start_imps(s: TakeoverState, C: TakeoverContent) -> void:
 	# Upgraded implants: the data is in BBuildData.implant_up_ops (one rider per build); no golden uses them yet, the
 	# handlers for their rows (charge, virus, start_mod opening_draw) come with the slice that needs them.
 	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB): their rows have no handlers yet")
+	_cell_open(s, C)
+
+
+## SY20 (page `startImps`, `cfg.cellOpen`): each cell doctrine opening tag runs the one-rule bonus of that build's implant rider
+## (BLOCK PLATING 1, POWER SHROUD 1, DELAY a TIME BOMB on the strongest corp wedge), after the implants; nothing is drawn.
+static func _cell_open(s: TakeoverState, C: TakeoverContent) -> void:
+	for tag in s.cfg.cell_open:
+		var b: BBuildData = C.builds.get(tag, null)
+		if b == null:
+			continue
+		for op in b.implant_up_ops.get("base", []):
+			if String(op["op"]) == "start_status":
+				var st: String = String(op["st"])
+				s.rs[st] = int(s.rs.get(st, 0)) + TakeoverAmt.static_int(op["n"], C)
+			elif String(op["op"]) == "trigger" and String(op["on"]) == "fight.start":
+				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
 
 
 ## Page `applyUq(c, deck)`: the costs of the uniques in the runner's deck, in deck order.
