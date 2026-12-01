@@ -2,6 +2,39 @@
  "note": "spd = cells per tick, br = barricade smash, armor = hits of that damage or less do nothing unless they ignore armor.",
  "units": [
   {
+   "id": "A",
+   "br": 2,
+   "col": "#4dd0e1",
+   "hp": "HPA",
+   "n": "Aegis Walker",
+   "new_1201": true,
+   "shield": "shA",
+   "smash": 2,
+   "spd": 1,
+   "tx": "A two-legged walker under a field emitter: a shield pool soaks hits before its hp (ENERGY is absorbed twice; PIERCE passes, SONIC and DISRUPT break it). It does not regrow. Smashes a barricade for 2.",
+   "hp_value": 10,
+   "hp_lever": "HPA",
+   "shield_value": 5,
+   "shield_lever": "shA",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_shield",
+      "n": {
+       "lv": "shA"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "B",
    "br": 2,
    "col": "#ffb547",
@@ -148,6 +181,38 @@
    }
   },
   {
+   "id": "K",
+   "armor": 1,
+   "br": 4,
+   "col": "#a1887f",
+   "hp": "HPK",
+   "n": "Crawler",
+   "new_1201": true,
+   "slowN": 1,
+   "smash": 3,
+   "spd": 1,
+   "tx": "A siege tracked hauler: moves on every 2nd step only. Armor 1. Smashes a barricade for 3.",
+   "hp_value": 16,
+   "hp_lever": "HPK",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_slow",
+      "n": {
+       "lv": "slowEvery"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "M",
    "br": 2,
    "col": "#b388ff",
@@ -167,6 +232,37 @@
       "rule": "r_unit_ranged",
       "n": 1,
       "tag": "mortar"
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "N",
+   "br": 1,
+   "col": "#ffd6a5",
+   "hp": "HPN",
+   "n": "Scrap Swarm",
+   "new_1201": true,
+   "smash": 1,
+   "spd": 1,
+   "swarm": 1,
+   "tx": "One wave entry brings a pack of 3 scuttling bodies with 3 hp each. Splash and mines kill several at once. Smashes a barricade for 1.",
+   "hp_value": 3,
+   "hp_lever": "HPN",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_swarm",
+      "n": {
+       "lv": "swarmPack"
+      }
      }
     ]
    },
@@ -271,6 +367,37 @@
       "rule": "r_unit_wreck",
       "n": {
        "lv": "wreckDmg"
+      }
+     }
+    ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "Z",
+   "br": 2,
+   "col": "#8d99ae",
+   "hp": "HPZ",
+   "n": "Shade Rover",
+   "new_1201": true,
+   "smash": 2,
+   "spd": 1,
+   "stealth": 1,
+   "tx": "A low rover with a dampened hull: hidden (no weapon or jam picks it) until it is within 3 cells of an operative or a BEACON, or is hit (area, mine, fence). Smashes a barricade for 2.",
+   "hp_value": 8,
+   "hp_lever": "HPZ",
+   "ops": {
+    "base": [
+     {
+      "op": "rule_mod",
+      "rule": "r_unit_stealth",
+      "n": {
+       "lv": "stealthR"
       }
      }
     ]

@@ -567,6 +567,10 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		var reach_tal: int = 1 if _sum_ops(tal_ops, "reach_bonus", o, ctx, true) > 0 else 0
 		var reach_mod: int = 1 if xr_mod(w, o, ctx) > 0 else 0
 		r["supRb"] = int(X["sup_role"]) + reach_tal + reach_mod
+	if row != null and row.damage_type != "" and (s.lv.r_dmg_type != 0 or s.lv.r_shield != 0):
+		# SY23 (C5, page `r.dt` / `r.dtg`): the weapon's damage type and tags ride on its action
+		r["dt"] = row.damage_type
+		r["dtg"] = Array(row.damage_tags)
 	return r
 
 

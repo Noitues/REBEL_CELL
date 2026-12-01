@@ -25,6 +25,10 @@ var link_effects: Dictionary = {}
 ## SY15 (v58d): the corp unit mix sets of a site raid, Heat tier (25 / 50 / 75 / 100) -> Array of unit-id Arrays in set order;
 ## the counter chart by unit (data only, no rule reads it).
 var mix_sets: Dictionary = {}
+## SY23 (C5, raid_mix.json sets_c5): the same, only where a C5 set exists: Heat tier -> {set_index: unit-id Array} (behaviorRule 1 reads it).
+var mix_sets_c5: Dictionary = {}
+## SY23 (C5): the unit's template row (enemies.json) by unit letter: the body the damage type table reads.
+var enemies: Dictionary = {}
 var counters: Dictionary = {}
 ## Raid strength tiers (page FIGHTS: easy / medium / hard) and corp doctrines, by proto id.
 var levels: Dictionary = {}
@@ -75,9 +79,15 @@ func load_all() -> void:
 	sets.sort_custom(func(a: BRaidMixSetData, b: BRaidMixSetData) -> bool:
 		return a.heat_tier < b.heat_tier or (a.heat_tier == b.heat_tier and a.set_index < b.set_index))
 	for st in sets:
+		if not st.replaces.is_empty():
+			var c5: Dictionary = mix_sets_c5.get(st.heat_tier, {})
+			c5[st.set_index] = Array(st.units)
+			mix_sets_c5[st.heat_tier] = c5
+			continue
 		var tier_sets: Array = mix_sets.get(st.heat_tier, [])
 		tier_sets.append(Array(st.units))
 		mix_sets[st.heat_tier] = tier_sets
+	enemies = _load_kind("enemy")
 	counters = _load_kind("raid_counter")
 	var syn: Dictionary = _load_kind("trait_synergy")
 	for k in rules.synergy_order:

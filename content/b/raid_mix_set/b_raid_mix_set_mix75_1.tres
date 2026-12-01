@@ -7,5 +7,6 @@ script = ExtResource("1_b")
 heat_tier = 75
 set_index = 1
 units = PackedStringArray("R", "D", "W")
+replaces = []
 id = &"b_raid_mix_set_mix75_1"
 proto_id = "mix75_1"

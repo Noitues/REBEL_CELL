@@ -5,9 +5,9 @@ extends GutTest
 ## the port-owned tag_colors of the wheel config survive a re-import.
 
 const CONTENT := "res://content"
-## tag_check.js (tools/proto_web/export): "ok (445 tagged rows, 468 rows with ops, 468 hooked)".
-const TAGGED_ROWS := 445
-const HOOKED_ROWS := 468
+## tag_check.js (tools/proto_web/export): "ok (449 tagged rows, 472 rows with ops, 472 hooked)".
+const TAGGED_ROWS := 449
+const HOOKED_ROWS := 472
 ## Folders of content/b whose rows count as tagged (they carry an object_type), besides the wheel talents and doctrines.
 const OBJECT_KINDS: Array[String] = ["card", "junk", "unique", "implant", "weapon", "mod", "device", "trait", "trait_synergy", "chain",
 	"talent", "class", "relic"]
@@ -50,7 +50,7 @@ func test_tagged_rows_equal_the_export_census() -> void:
 		assert_eq(String(a["object_type"]), "SITE_ASSET")
 		n += 1
 	n += _rows["status"].size() + _rows["raid_counter"].size()  # tagged by state_id / answered_by_*, no object type
-	assert_eq(n, TAGGED_ROWS, "445 tagged rows (tag_check.js)")
+	assert_eq(n, TAGGED_ROWS, "449 tagged rows (tag_check.js; SY23: +4 units)")
 	# SY19 (A2): every status has a state word and a state holder (the 12 null state_ids are mapped).
 	var v: BTagVocabData = TagVocab.vocab()
 	var holders: Dictionary = {}
@@ -91,7 +91,7 @@ func test_hooked_rows_equal_the_export_census() -> void:
 				hooked += 1
 	var raid_rules: BRaidRulesData = load("%s/b/raid_rules/b_raid_rules.tres" % CONTENT)
 	hooked += raid_rules.emplacement_hooks.size()
-	assert_eq(hooked, HOOKED_ROWS, "468 hooked rows (tag_check.js)")
+	assert_eq(hooked, HOOKED_ROWS, "472 hooked rows (tag_check.js; SY23: +4 units)")
 	var counts: Dictionary = _export_counts()
 	assert_eq(hooked, int(counts["tags.hook_rows"]), "export_info tags.hook_rows")
 	assert_eq(null_rows, int(counts["tags.hook_null_rows"]), "export_info tags.hook_null_rows")
@@ -145,7 +145,7 @@ func test_an_unknown_tag_is_refused() -> void:
 
 func test_enemy_rows_take_the_behavior_defaults() -> void:
 	var v: BTagVocabData = TagVocab.vocab()
-	assert_eq(_rows["enemy"].size(), 10, "10 raid units")
+	assert_eq(_rows["enemy"].size(), 14, "14 raid units (SY23: +A, Z, K, N)")
 	var pairs: Dictionary = v.axes["enemy_behavior"]
 	var fresh := BEnemyData.new()
 	for pair in pairs.keys():

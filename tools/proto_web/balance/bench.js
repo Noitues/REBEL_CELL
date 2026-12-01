@@ -82,6 +82,8 @@ function runShieldJob(p) {
       spec.crew = spec.crew.slice(0, 1 + sup);
       if (CREWLINES[p.row]) { const cl = CREWLINES[p.row].map(o => X.AM.rrefSpec(LINES[(k + o) % LINES.length], "ok", p.heat)); spec.crew = cl.map((s, i) => JSON.parse(JSON.stringify(s.crew[i]))); spec.devices = cl.map((s, i) => s.devices[i]); }
       X.CL.botCount = p.row === "bots" ? 2 + (k % 2) : 0;
+      /* v65 (C5): env ALONE=<unit id> makes every site raid set of every tier that one unit (behaviorRule 1): the unit alone against each defense row */
+      if (process.env.ALONE) { X.CL.behaviorRule = 1; for (const t of [25, 50, 75, 100]) { X.RAID_MIX_C5[t] = X.RAID_MIX_C5[t] || {}; for (let i = 0; i < X.RAID_MIX[t].length; i++) X.RAID_MIX_C5[t][i] = [process.env.ALONE]; } }
       const C = X.DEV.scenarioBuild(spec); C.rosterOn = true;
       /* v64 (C4): env SHIMP=line gives each fielded operative the raid-half implant of its role line (BOMBARD SHAPED, SNIPE MARKSMAN, SHRED ACIDTIP, SUPPORT NEURAL; REDIRECT has none; a line already carried is skipped); nothing with implantRaid 0 */
       if (process.env.SHIMP === "line" && X.CL.implantRaid) { const LI = { BOMBARD: "SHAPED", SNIPE: "MARKSMAN", SHRED: "ACIDTIP", SUPPORT: "NEURAL" }; C.impOwn = {}; C.imps = C.imps || []; C.crew.forEach((o, i) => { const ln = CREWLINES[p.row] ? LINES[(k + CREWLINES[p.row][i]) % LINES.length] : LINES[k % LINES.length]; const im = LI[ln]; if (im && !C.imps.includes(im)) { C.imps.push(im); C.impOwn[im] = o.id; } }); }
@@ -91,7 +93,7 @@ function runShieldJob(p) {
         X.CMA_BOT.raid(C); if (C.screen === "raid" && C.rs && C.rs.result) X.doMove0(C, "continue");
         let g = 0; while (C.screen === "brief" && g++ < 8) { if (!X.doMove0(C, "deploy:0")) break; X.CMA_BOT.raid(C); if (C.screen === "raid" && C.rs && C.rs.result) X.doMove0(C, "continue"); }
         const rec = C.raids[C.raids.length - 1];
-        if (rec) { r.held = rec.stops ? (rec.stops[0].lost ? 0 : 1) : (rec.grade !== "overrun" ? 1 : 0); r.hq = rec.hqDmg || 0; r.fell = (rec.fell || []).length; r.nstops = rec.stops ? rec.stops.length : 1; r.reach = rec.stops && rec.stops.some(s => s.kind === "hq" && s.leaked > 0) ? 1 : 0; r.units = rec.stops ? rec.stops[0].units : rec.units; }
+        if (rec) { r.held = rec.stops ? (rec.stops[0].lost ? 0 : 1) : (rec.grade !== "overrun" ? 1 : 0); r.hq = rec.hqDmg || 0; r.fell = (rec.fell || []).length; r.nstops = rec.stops ? rec.stops.length : 1; r.reach = rec.stops && rec.stops.some(s => s.kind === "hq" && s.leaked > 0) ? 1 : 0; r.units = rec.stops ? rec.stops[0].units : rec.units; r.killed = rec.stops ? rec.stops[0].killed : rec.killed; }
       }
     } catch (e) { r.err = String(e.stack).split("\n").slice(0, 3).join(" / "); }
     rows.push(r);
@@ -247,14 +249,15 @@ function render(table, res, plan, o, build) {
     const f1 = x => Math.round(10 * x) / 10;
     const T = { assets: [50, 25, 0, 0], alone: ["<=30", "<=30", 0, 0], bots: [90, 60, 30, 0], mix3: [95, 85, 50, 15], two3: ["< mix", "< mix", "< mix", "< mix"], one3: ["< mix", "< mix", "< mix", "< mix"] };
     const NM = { assets: "Site assets only (no operative at the site)", alone: "One operative alone (no bots)", bots: "One operative + 2-3 bots", mix3: "Crew of 3, mixed roles (3 role lines)", two3: "Crew of 3, two role lines", one3: "Crew of 3, one role line" };
-    const heats = [25, 50, 75, 100]; const rowsH = [], rowsQ = [];
+    const heats = [25, 50, 75, 100]; const rowsH = [], rowsQ = [], rowsK = [];
     for (const row of SHIELD_ROWS.filter(r => !process.env.ROWS || process.env.ROWS.split(",").includes(r))) {
-      const cs = heats.map(h => { const ks = sub(res, plan, p => p.row === row && p.heat === h); const rr = []; for (const k of ks) { const r = res.get(k); if (r && r.rows) rr.push(...r.rows); } const ok = rr.filter(x => !x.err && x.ok && x.held != null); return { n: ok.length, err: rr.length - ok.length, held: pct(ok.filter(x => x.held).length, ok.length), hq: f1(ok.reduce((a, x) => a + x.hq, 0) / Math.max(1, ok.length)), hqMed: med(ok.map(x => x.hq)), clean: pct(ok.filter(x => x.hq === 0).length, ok.length), cleanSite: pct(ok.filter(x => x.hq === 0 && x.held).length, ok.length), reach: pct(ok.filter(x => x.reach).length, ok.length), fell: f1(ok.reduce((a, x) => a + x.fell, 0) / Math.max(1, ok.length)) }; });
-      cs.forEach((c, i) => { const m = `shield.${row}.${heats[i]}.`; Object.assign(metrics, { [m + "held"]: c.held, [m + "hq"]: c.hq, [m + "hqMed"]: c.hqMed, [m + "clean"]: c.clean, [m + "reach"]: c.reach }); });
+      const cs = heats.map(h => { const ks = sub(res, plan, p => p.row === row && p.heat === h); const rr = []; for (const k of ks) { const r = res.get(k); if (r && r.rows) rr.push(...r.rows); } const ok = rr.filter(x => !x.err && x.ok && x.held != null); return { n: ok.length, err: rr.length - ok.length, kill: (() => { const u = ok.reduce((a, x) => a + (x.units || 0), 0); return u ? Math.round(100 * ok.reduce((a, x) => a + (x.killed || 0), 0) / u) : null; })(), killedAny: ok.filter(x => x.killed > 0).length, held: pct(ok.filter(x => x.held).length, ok.length), hq: f1(ok.reduce((a, x) => a + x.hq, 0) / Math.max(1, ok.length)), hqMed: med(ok.map(x => x.hq)), clean: pct(ok.filter(x => x.hq === 0).length, ok.length), cleanSite: pct(ok.filter(x => x.hq === 0 && x.held).length, ok.length), reach: pct(ok.filter(x => x.reach).length, ok.length), fell: f1(ok.reduce((a, x) => a + x.fell, 0) / Math.max(1, ok.length)) }; });
+      cs.forEach((c, i) => { const m = `shield.${row}.${heats[i]}.`; Object.assign(metrics, { [m + "held"]: c.held, [m + "hq"]: c.hq, [m + "hqMed"]: c.hqMed, [m + "clean"]: c.clean, [m + "reach"]: c.reach, [m + "kill"]: c.kill }); });
       rowsH.push([NM[row], ...cs.map(c => (c.held === null ? "-" : c.held + "%") + (c.err ? " (err " + c.err + ")" : ""))]); rowsH.push(["  target", ...T[row].map(x => x === "-" ? "-" : (typeof x === "number" ? x : x) + (x === "-" ? "" : "%"))]);
+      rowsK.push([NM[row], ...cs.map(c => (c.kill === null ? "-" : c.kill + "%") + " (" + c.killedAny + "/" + c.n + ")")]);
       rowsQ.push([NM[row], ...cs.map(c => `${c.hq} / ${c.hqMed} / ${c.clean}% / ${c.reach}%`)]);
     }
-    md += "Site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK, role line cycles through the five lines\n\n" + mdTable(["defense", ...heats.map(h => "Heat " + h)], rowsH) + "\nHQ integrity lost per raid: mean / median / share of raids with 0 HQ integrity lost / share of raids where a unit reached the HQ stop\n\n" + mdTable(["defense", ...heats.map(h => "Heat " + h)], rowsQ) + "\n";
+    md += "Site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK, role line cycles through the five lines\n\n" + mdTable(["defense", ...heats.map(h => "Heat " + h)], rowsH) + "\nHQ integrity lost per raid: mean / median / share of raids with 0 HQ integrity lost / share of raids where a unit reached the HQ stop\n\n" + mdTable(["defense", ...heats.map(h => "Heat " + h)], rowsQ) + "\n" + (process.env.ALONE ? "Unit " + process.env.ALONE + " alone: share of its bodies killed (raids in which at least one was killed / raids)\n\n" + mdTable(["defense", ...heats.map(h => "Heat " + h)], rowsK) + "\n" : "");
   } else if (table === "purge") {
     const rows = [];
     for (const n of [4, 3, 2]) { const c = cellOf(res, sub(res, plan, p => p.n === n)); metrics[`purge.${n}.held`] = c.pct; metrics[`purge.${n}.hq`] = c.hq; rows.push([n + " recalled", show(c), String(c.hq), TARGETS.purge[[4, 3, 2].indexOf(n)] + "%"]); }

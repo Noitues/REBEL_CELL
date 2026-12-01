@@ -62,6 +62,22 @@ const FX_OVERRUN := "overrun"
 ## A Sentry's end-of-round record: it hit something this round (page "fired: N hits", counted as acted) or it did not.
 const FX_SENTRY_FIRED := "fired"
 const FX_SENTRY_HELD := "held fire"
+## SY23 (C5, the page's type table, closed enumeration of the rules): damage types, the tags the pipeline reads, the bodies, the SPOTTER trait,
+## and the unit-state keys of a shield pool.
+const DT_KINETIC := "KINETIC"
+const DT_ENERGY := "ENERGY"
+const DT_BURN := "BURN"
+const DT_CRYO := "CRYO"
+const DT_SONIC := "SONIC"
+const DT_VIRUS := "VIRUS"
+const TG_PIERCE := "PIERCE"
+const TG_DISRUPT := "DISRUPT"
+const BODY_INFANTRY := "INFANTRY"
+const BODY_ROBOT := "ROBOT"
+const BODY_VEHICLE := "VEHICLE"
+const TRAIT_SPOTTER := "SPOTTER"
+const K_SH := "sh"
+const K_SHMAX := "shMax"
 
 var s: BRaidState = null
 var k: RaidContent = null
@@ -142,8 +158,15 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 			var ln: int = mini(int(s.d["lanes"]), int(x.get("lane", 1)) if x.get("lane") != null else 1)
 			var urow: BUnitData = k.units[String(x["k"])]
 			var pos: int = maxi(1, g.paths[ln - 1].n - lv.flank_back) if urow.flank else int(s.d["lf"][ln - 1])
-			s.d["corp"].append({"id": s.d["uid"], "k": x["k"], "hp": unit_hp(String(x["k"])), "pos": pos, "lane": ln, "fresh": true})
-			s.d["uid"] = int(s.d["uid"]) + 1
+			# SY23 (C5, rBehavior): a SWARM wave entry brings swarmPack bodies (own ids, in order)
+			var pack: int = lv.swarm_pack if lv.r_behavior != 0 and urow.swarm != 0 else 1
+			for _q in pack:
+				var nu: Dictionary = {"id": s.d["uid"], "k": x["k"], "hp": unit_hp(String(x["k"])), "pos": pos, "lane": ln, "fresh": true}
+				if lv.r_shield != 0 and urow.shield != "":
+					nu[K_SH] = shield_of(s, k, String(x["k"]))
+					nu[K_SHMAX] = nu[K_SH]
+				s.d["corp"].append(nu)
+				s.d["uid"] = int(s.d["uid"]) + 1
 	U = s.d["corp"]
 	for u in U:
 		if u.get("lane") == null or int(u["lane"]) == 0:
@@ -173,6 +196,9 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		u["cn"] = null
 		u["tar"] = false
 		u["rdr"] = false
+		if lv.r_behavior != 0:
+			u["rev"] = false
+			u["sp"] = 0
 	# 2. entry order
 	var order: Array = U.duplicate()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -279,12 +305,12 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 	IdSort.sort_ids(tur)
 	for n in tur:
 		acts.append({"label": "Turret@" + RaidLayout.cell_name(int(n), g.w), "cell": n, "shots": 1, "dmg": lv.turd, "rng": lv.turret_reach,
-			"silent_mul": 1, "syn": [], "t1extra": 0, "opId": null, "blackout": T["blackout"]})
+			"silent_mul": 1, "syn": [], "t1extra": 0, "opId": null, "blackout": T["blackout"]}.merged(_kinetic()))
 	for d in DV:
 		if k.device_has(String(d["k"]), "r_dev_sentry") and int(d["hp"]) > 0:
 			acts.append({"label": "Sentry@" + RaidLayout.cell_name(int(d["cell"]), g.w), "cell": d["cell"], "shots": 1,
 				"dmg": lv.dev_sentry_dmg + (lv.dev_tink_sentry if _tink(d) else 0), "rng": lv.sentry_reach, "silent_mul": 1, "syn": [],
-				"t1extra": 0, "opId": null, "blackout": T["blackout"], "devId": d["id"], "snipe": true})
+				"t1extra": 0, "opId": null, "blackout": T["blackout"], "devId": d["id"], "snipe": true}.merged(_kinetic()))
 	clay = {"cell": s.d["clay"], "used": 0} if s.d.get("clay") != null else null
 	# 5. the ticks
 	for t in range(1, lv.ticks + 1):
@@ -294,6 +320,8 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for u in U:
 			if int(u["enter"]) == t:
 				u["on"] = true
+		if lv.r_behavior != 0:
+			_reveal_phase()
 		_ranged_phase(t)
 		_acts_phase(t)
 		if t % lv.step_ticks == 0:
@@ -406,7 +434,105 @@ func _is_front(u: Dictionary) -> bool:
 
 
 func _in_r(a: Dictionary, u: Dictionary) -> bool:
-	return g.in_shape(int(a["cell"]), _uc(u), int(a["rng"]), _shape(a))
+	return not _hid(u) and g.in_shape(int(a["cell"]), _uc(u), int(a["rng"]), _shape(a))
+
+
+## SY23 (C5, page `hid`): a STEALTH unit nobody has revealed this round (behaviorRule): no weapon or jam picks it.
+func _hid(u: Dictionary) -> bool:
+	return lv.r_behavior != 0 and _urow(u).stealth != 0 and not bool(u.get("rev", false))
+
+
+## SY23 (C5): the damage type of a shot that has no weapon (turret, sentry, mine, shock fence); {} while both type levers are 0.
+func _kinetic(ty: String = DT_KINETIC) -> Dictionary:
+	if lv.r_dmg_type != 0 or lv.r_shield != 0:
+		return {"dt": ty, "dtg": []}
+	return {}
+
+
+## SY23 (C5): the body of unit `u` (enemies.json) the type table reads.
+func _body_of(u: Dictionary) -> String:
+	return (k.enemies[String(u["k"])] as BEnemyData).body
+
+
+## SY23 (C5, page `shOf`): the shield pool of unit type `key` at this raid's hp scale (0 = none).
+static func shield_of(st: BRaidState, content: RaidContent, key: String) -> int:
+	var row: BUnitData = content.units[key]
+	if row.shield == "":
+		return 0
+	var pct: int = int(st.d.get("hpPct", 100)) if st.d.get("hpPct") != null and int(st.d["hpPct"]) != 0 else 100
+	return maxi(1, ProtoNum.js_round(float(content.lever(st.lv, row.shield)) * float(pct) / 100.0))
+
+
+## SY23 (C5, page `dtAdj`, TYPE step): STRONG adds floor(d x (dtStrongPct - 100) / 100), WEAK cuts floor(d x (100 - dtWeakPct) / 100)
+## but never below 1; a hit with no type, or a type with no pairing, is unchanged.
+func _dt_adj(ty: Variant, u: Dictionary, d: int) -> int:
+	if ty == null or d <= 0:
+		return d
+	var row: BUnitData = _urow(u)
+	var body: String = _body_of(u)
+	var strong: bool = false
+	var weak: bool = false
+	match String(ty):
+		DT_KINETIC:
+			strong = body == BODY_INFANTRY and row.armor == 0
+		DT_ENERGY:
+			pass
+		DT_BURN:
+			strong = body == BODY_INFANTRY
+			weak = body == BODY_ROBOT
+		DT_CRYO:
+			strong = row.spd > 1
+			weak = body == BODY_VEHICLE
+		DT_SONIC:
+			strong = row.rng != "" or row.swarm != 0
+			weak = row.armor != 0
+		DT_VIRUS:
+			strong = body == BODY_ROBOT or body == BODY_VEHICLE
+			weak = body == BODY_INFANTRY
+		_:
+			return d
+	if strong:
+		return d + floori(float(d * (lv.dt_strong_pct - 100)) / 100.0)
+	if weak:
+		return maxi(1, d - floori(float(d * (100 - lv.dt_weak_pct)) / 100.0))
+	return d
+
+
+## SY23 (C5, page `shAbs`, SHIELD step): PIERCE passes the pool; SONIC and DISRUPT empty it and the whole hit lands; otherwise the pool
+## takes min(d, ceil(pool / m)) damage (m = shEnergyMul for an ENERGY hit, else 1) and loses m points for each. Returns what reaches hp.
+func _sh_abs(a: Dictionary, u: Dictionary, d: int) -> int:
+	var tg: Array = a.get("dtg", [])
+	if tg.has(TG_PIERCE):
+		return d
+	if a.get("dt") == DT_SONIC or tg.has(TG_DISRUPT):
+		u[K_SH] = 0
+		return d
+	var m: int = lv.sh_energy_mul if a.get("dt") == DT_ENERGY else 1
+	var pool: int = int(u[K_SH])
+	var ab: int = mini(d, (pool + m - 1) / m)
+	u[K_SH] = maxi(0, pool - ab * m)
+	return d - ab
+
+
+## SY23 (C5, page STEALTH reveal): at the start of a tick a hidden unit becomes visible when an operative (any of its sockets with the
+## dock rule) is within stealthR cells (+ stealthSpot with the SPOTTER trait) or a live BEACON device is within beaconReach.
+func _reveal_phase() -> void:
+	for u in _live():
+		if _urow(u).stealth == 0 or bool(u.get("rev", false)):
+			continue
+		var cu: int = _uc(u)
+		var seen: bool = false
+		for o in F:
+			if _reach_from(o, cu, lv.stealth_r + (lv.stealth_spot if A.has_trait(o, TRAIT_SPOTTER) else 0)):
+				seen = true
+				break
+		if not seen:
+			for d in DV:
+				if k.device_has(String(d["k"]), "r_dev_beacon") and int(d["hp"]) > 0 and g.cheb(int(d["cell"]), cu) <= lv.beacon_reach:
+					seen = true
+					break
+		if seen:
+			u["rev"] = true
 
 
 static func _shape(a: Dictionary) -> String:
@@ -698,8 +824,15 @@ func _dmg_of(a: Dictionary, u: Dictionary, base: int, main: bool, cool: bool, li
 		m *= int(a["opener_mul"])
 		tags.append(P_HAIR)
 	d *= m
-	if not (bool(a.get("ap", false)) or (pin_hit and lv.ch_pin_ap != 0) or brk):
-		d -= maxi(0, row.armor - int(u["shred"]))
+	if lv.r_dmg_type != 0:
+		d = _dt_adj(a.get("dt"), u, d)  # SY23 (C5): the type step comes before armor
+	var arm: int = maxi(0, row.armor - int(u["shred"]))
+	var energy: bool = lv.r_dmg_type != 0 and a.get("dt") == DT_ENERGY
+	var pn: bool = (pin_hit and lv.ch_pin_ap != 0) or brk
+	if not (bool(a.get("ap", false)) or pn or energy):
+		d -= arm
+	elif lv.r_dmg_type != 0 and bool(a.get("ap", false)) and not pn and not energy and lv.dt_ap_pct < 100:
+		d -= int(ceil(float(arm * (100 - lv.dt_ap_pct)) / 100.0 - 1e-9))  # dtApPct below 100: an AP hit ignores only that percent of the armor
 	# v41 dockSupPct: a supporter's docked gun in a neighbor's fight deals this percent of the final hit (at least 1)
 	if a.get("supPct") != null and d > 0:
 		var sp: int = int(a["supPct"])
@@ -732,8 +865,17 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 			if int(a.get("impP", 0)) != 0 and ex > 0: tags.append(P_IMPLANT)
 		if d <= 0:
 			return false
-	u["hp"] = int(u["hp"]) - d
-	u["hurt"] = true
+	var d_int: int = d
+	var sh_on: bool = lv.r_shield != 0 and int(u.get(K_SH, 0)) > 0
+	if sh_on:
+		d_int = _sh_abs(a, u, d)
+	u["hp"] = int(u["hp"]) - d_int
+	if not sh_on or d_int > 0:
+		u["hurt"] = true
+	if lv.r_behavior != 0:
+		u["rev"] = true  # any hit shows a STEALTH unit
+	if lv.r_dmg_type != 0 and (a.get("dtg", []) as Array).has(TG_DISRUPT) and _body_of(u) != BODY_INFANTRY:
+		u["jam"] = true  # DISRUPT jams a ROBOT or VEHICLE
 	if CH and bool(a.get("shredder", false)):
 		u["exp"] = true
 		if lv.ch_expose_spread != 0:
@@ -1042,6 +1184,10 @@ func _move_phase(t: int) -> void:
 			u["slow"] = int(u["slow"]) - 1
 			u["tt"] = int(u["tt"]) + 1
 			continue
+		if lv.r_behavior != 0 and d.slow_n != 0:  # SY23 (C5): a SLOW unit moves on every slowEvery-th step only
+			u["sp"] = int(u.get("sp", 0)) + 1
+			if int(u["sp"]) % lv.slow_every != 0:
+				continue
 		for _step in d.spd:
 			var nx: int = int(u["pos"]) + 1
 			var tarred: bool = bool(u.get("tar", false))
@@ -1081,7 +1227,7 @@ func _move_phase(t: int) -> void:
 				var dk: String = String(dv["k"])
 				if k.device_has(dk, "r_dev_mine"):
 					dv["hp"] = 0
-					var ma: Dictionary = {"label": "MINE@" + RaidLayout.cell_name(nc, g.w), "cell": null, "syn": []}
+					var ma: Dictionary = {"label": "MINE@" + RaidLayout.cell_name(nc, g.w), "cell": null, "syn": []}.merged(_kinetic())
 					_hit(ma, u, (lv.dev_mine_dmg + (lv.dev_tink_mine if _tink(dv) else 0)) * tm, t, null, "")
 					for v in _live():
 						if v != u and not _urow(v).air and g.cheb(_uc(v), nc) <= lv.mine_splash_r:
@@ -1100,7 +1246,7 @@ func _move_phase(t: int) -> void:
 					if d.spd > 1:
 						break
 				elif k.device_has(dk, "r_dev_shock"):
-					var sa: Dictionary = {"label": "SHOCK@" + RaidLayout.cell_name(nc, g.w), "cell": null, "syn": []}
+					var sa: Dictionary = {"label": "SHOCK@" + RaidLayout.cell_name(nc, g.w), "cell": null, "syn": []}.merged(_kinetic(DT_ENERGY))
 					_hit(sa, u, (lv.dev_shock_dmg + (lv.dev_tink_shock if _tink(dv) else 0)) * tm, t, null, "")
 					_dfx(dv, "shocks")
 					if bool(u["dead"]):
@@ -1200,7 +1346,11 @@ func _round_end() -> void:
 	var corp: Array = []
 	for u in U:
 		if not bool(u["dead"]) and not _urow(u).flank:
-			corp.append({"id": u["id"], "k": u["k"], "hp": u["hp"], "pos": nlf[int(u["lane"]) - 1], "lane": u["lane"]})
+			var cu: Dictionary = {"id": u["id"], "k": u["k"], "hp": u["hp"], "pos": nlf[int(u["lane"]) - 1], "lane": u["lane"]}
+			if u.get("shMax") != null:
+				cu[K_SH] = u[K_SH]
+				cu[K_SHMAX] = u[K_SHMAX]
+			corp.append(cu)
 	s.d["corp"] = corp
 	for p in g.np:
 		var ks: Array = []

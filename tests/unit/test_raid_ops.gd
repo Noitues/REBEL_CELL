@@ -17,7 +17,9 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 ## `pierce_behind` (the star-4 Marksman pierce; it came only from the v41 campaigns). Left for a crafted case.
 const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind"]
 ## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
-const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait"]
+## SY23 (C5): the four new unit rules fire only at the levers 1, in the re-recorded V51 goldens (test_pv1_golden_parity) and test_sy23_raid_c5; this
+## test replays the legacy set (levers 0, no new unit).
+const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait", "r_unit_shield", "r_unit_slow", "r_unit_stealth", "r_unit_swarm"]
 const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"
 
 var K: RaidContent = null

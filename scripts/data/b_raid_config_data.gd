@@ -64,6 +64,9 @@ const PROTO_IDS: Dictionary = {
 	"mine_splash_r": "mineSplashR",
 	"mortar_reach": "mortarReach",
 	"no_go_cells": "noGoCells",
+	"r_behavior": "rBehavior",
+	"r_dmg_type": "rDmgType",
+	"r_shield": "rShield",
 	"raid_lanes": "raidLanes",
 	"raid_lanes1": "raidLanes1",
 	"raid_lanes3": "raidLanes3",
@@ -298,6 +301,19 @@ const PROTO_IDS: Dictionary = {
 	"resupply_reroll": "resupplyReroll",
 	"sup_override": "supOverride",
 	"imx_pct": "imxPct",
+	"hpa": "HPA",
+	"hpk": "HPK",
+	"hpn": "HPN",
+	"hpz": "HPZ",
+	"dt_ap_pct": "dtApPct",
+	"dt_strong_pct": "dtStrongPct",
+	"dt_weak_pct": "dtWeakPct",
+	"sh_a": "shA",
+	"sh_energy_mul": "shEnergyMul",
+	"slow_every": "slowEvery",
+	"stealth_r": "stealthR",
+	"stealth_spot": "stealthSpot",
+	"swarm_pack": "swarmPack",
 }
 
 @export_group("(no group)")
@@ -417,6 +433,12 @@ const PROTO_IDS: Dictionary = {
 @export var mortar_reach: int = 0
 ## No-go zone: open ground within this many cells of road the corp already holds (GHOST may stand there)
 @export var no_go_cells: int = 0
+## v65 (C5, set from the campaign lever behaviorRule): 1 = the STEALTH, SLOW and SWARM unit rules run (the four C5 units are in the site raid sets only through the campaign lever)
+@export var r_behavior: int = 0
+## v65 (C5, set from the campaign lever dmgTypeRule by wsLv, 0 in a scenario): 1 = a weapon's damage_type and damage_tags change a hit by the target's body and defense (type table: ENGINE_ORDER.md section Y)
+@export var r_dmg_type: int = 0
+## v65 (C5, set from the campaign lever shieldRule): 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it; ENERGY is absorbed shEnergyMul times; SONIC and DISRUPT break it); no regrow unless the unit says so
+@export var r_shield: int = 0
 ## Raid lanes in district 2
 @export var raid_lanes: int = 0
 ## Parallel lanes in district 1 raids
@@ -1057,6 +1079,34 @@ const PROTO_IDS: Dictionary = {
 @export_group("v64 (C4)")
 ## v64 (C4): percent damage one raid-half implant of the percent kind (IMPCT) gives its carrier's hits (fractions carry, as DUG IN)
 @export var imx_pct: int = 0
+
+@export_group("v65 (C5)")
+## v65 (C5): Aegis Walker hp
+@export var hpa: int = 0
+## v65 (C5): Crawler hp
+@export var hpk: int = 0
+## v65 (C5): Scrap Swarm body hp (each of swarmPack bodies)
+@export var hpn: int = 0
+## v65 (C5): Shade Rover hp
+@export var hpz: int = 0
+## v65 (C5): percent of the target's armor an AP hit ignores (100 = all, the template and the old engine; the brief's 'AP halves armor' reading is 50)
+@export var dt_ap_pct: int = 0
+## v65 (C5): percent of a hit a STRONG type pairing deals (the bonus is floor(damage x (pct - 100) / 100), never a fraction)
+@export var dt_strong_pct: int = 0
+## v65 (C5): percent of a hit a WEAK type pairing deals (the cut is floor(damage x (100 - pct) / 100); a hit never drops below 1)
+@export var dt_weak_pct: int = 0
+## v65 (C5): Aegis Walker shield pool
+@export var sh_a: int = 0
+## v65 (C5): shield points an ENERGY hit removes per point of damage (1 = the same as every other type)
+@export var sh_energy_mul: int = 0
+## v65 (C5): a SLOW unit moves on every this-many-th step (steps it would move)
+@export var slow_every: int = 0
+## v65 (C5): a STEALTH unit is hidden (no weapon or jam targets it) until it is within this many cells of an operative or a BEACON, or has been hit
+@export var stealth_r: int = 0
+## v65 (C5): extra reveal cells around an operative with the SPOTTER trait
+@export var stealth_spot: int = 0
+## v65 (C5): bodies one SWARM wave entry brings
+@export var swarm_pack: int = 0
 
 
 func kind_name() -> String:

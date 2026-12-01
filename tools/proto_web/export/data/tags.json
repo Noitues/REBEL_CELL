@@ -1084,14 +1084,18 @@
   "unit_body": {
    "T": "INFANTRY",
    "B": "VEHICLE",
-   "D": "ROBOT",
-   "E": "ROBOT",
-   "F": "INFANTRY",
    "H": "INFANTRY",
    "R": "INFANTRY",
+   "D": "ROBOT",
    "S": "INFANTRY",
+   "W": "VEHICLE",
    "M": "VEHICLE",
-   "W": "VEHICLE"
+   "F": "INFANTRY",
+   "E": "ROBOT",
+   "A": "ROBOT",
+   "Z": "VEHICLE",
+   "K": "VEHICLE",
+   "N": "ROBOT"
   },
   "answer_by": {
    "FAST": {

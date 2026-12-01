@@ -875,16 +875,20 @@ legacy_map = {
 "turn.energy": "ON_TURN_END + PER_COUNT(LEFT energy)"
 },
 "unit_body": {
+"A": "ROBOT",
 "B": "VEHICLE",
 "D": "ROBOT",
 "E": "ROBOT",
 "F": "INFANTRY",
 "H": "INFANTRY",
+"K": "VEHICLE",
 "M": "VEHICLE",
+"N": "ROBOT",
 "R": "INFANTRY",
 "S": "INFANTRY",
 "T": "INFANTRY",
-"W": "VEHICLE"
+"W": "VEHICLE",
+"Z": "VEHICLE"
 },
 "v1_1": "TS-A2: template v1.1 (addendum d1e51e68c): verbs CLEAR PREVENT CAPTURE MOVE_CARD ADVANCE; triggers ON_HIT (both modes) ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END; states EMPOWERED HASTED DRAINED RESISTANT; axis holder; count ids in hooks.json counts",
 "weapon_damage_type": {

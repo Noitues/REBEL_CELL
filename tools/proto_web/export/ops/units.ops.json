@@ -133,6 +133,72 @@
      "tag": "emp"
     }
    ]
+  },
+  "A": {
+   "engine": [
+    "UNITS.A; hit: shAbs (shield pool before hp)"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_shield",
+     "n": {
+      "lv": "shA"
+     }
+    }
+   ]
+  },
+  "Z": {
+   "engine": [
+    "UNITS.Z; tick start: reveal; inR: hidden units are no target"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_stealth",
+     "n": {
+      "lv": "stealthR"
+     }
+    }
+   ],
+   "text_levers": [
+    "stealthR"
+   ]
+  },
+  "K": {
+   "engine": [
+    "UNITS.K; move: every slowEvery-th step"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_slow",
+     "n": {
+      "lv": "slowEvery"
+     }
+    }
+   ],
+   "text_levers": [
+    "slowEvery"
+   ]
+  },
+  "N": {
+   "engine": [
+    "UNITS.N; round setup: swarmPack bodies a wave entry"
+   ],
+   "ops": [
+    {
+     "op": "rule_mod",
+     "rule": "r_unit_swarm",
+     "n": {
+      "lv": "swarmPack"
+     }
+    }
+   ],
+   "text_levers": [
+    "swarmPack",
+    "HPN"
+   ]
   }
  }
 }
