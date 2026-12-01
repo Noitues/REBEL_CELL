@@ -12055,3 +12055,14 @@ Sheet: https://claude.ai/artifact/KV3bRN2sUwrRBN3wA3mTkt (`docs/handoff/vs1/shee
    tactical, and thematic. Nice job on this."
 Rule: the Solace boss set is AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT and HELIX. Autoclave is prototyped first,
 after the tag template. Designs of record: `docs/design/campaign_b/HQ_BOSSES.md`; core rules: PORT_SPEC section 18.
+
+## 2026-11-30 Designer: boss readings confirmed + Helix round 3 calls (typed in the prototype session)
+Sheet: https://claude.ai/artifact/GPMw3eamBWNZn7LqX7CJLX (`docs/handoff/vs1/sheets/hq_boss_helix_r3.html`).
+- "Bloom: Bud is exactly like a timebomb, does a set value damage and if it overcomes our wedge, then take it over.
+  Defense and Wedge HP is the counter"
+- "Triage: Yes good with switch off" (the switch-off "one triage card fewer in the deck").
+- "Informed Consent: Yes." (fewer than three live conditions = that many offers).
+- Helix: "1. A" (pairs the player owns get the same bonus), "2. A" (the letter decides the action: A attack, T toxin,
+  C cure, G guard), "3. Mutation cards added at each phase transition to the player discard", "4. A" (in phase 3 the
+  corp rewrites one letter a turn, shown a turn ahead).
+Recorded in `docs/design/campaign_b/HQ_BOSSES.md`.
