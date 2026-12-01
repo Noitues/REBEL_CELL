@@ -502,7 +502,8 @@ answers: Solace HQ boss vision".
    Ruled 2026-11-30 (P3): the retry raid is the Heat 100 raid with one more wave AND more units in each wave.
 5. Solace fantasy: no single choice yet (sterile / smothering care / growth); pitches show a mix.
 6. **A set of bosses, one per campaign (P1).** The goal is 3 or more finished HQ bosses per corp; one is picked at
-   random (seeded) at campaign start. All pitches are carried another round; none is picked yet.
-The HQ boss in the prototype and the port stays the stub until the set is picked. Pitch rounds:
+   random (seeded) at campaign start. Ruled 2026-11-30 (round 2): the Solace set is AUTOCLAVE, THE BLOOM, TRIAGE,
+   INFORMED CONSENT and HELIX; THE CAREGIVER is dropped. Designs of record: `HQ_BOSSES.md` in this folder.
+The HQ boss in the prototype and the port stays the stub until AUTOCLAVE is prototyped (after the tag template). Pitch rounds:
 `docs/handoff/vs1/sheets/hq_boss_pitches.html` (round 1), `hq_boss_pitches_r2.html` (round 2). Designer's words:
 `docs/DECISIONS.md` "2026-11-30 Designer: HQ boss pitches round 1 feedback (P1-P3)".

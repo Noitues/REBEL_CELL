@@ -12036,3 +12036,22 @@ Routing: the prototype writes pitch round 2 (all six; the Caregiver keeps only i
 - Replace sheets: "yes still offered sticker sheets, and we choose to either place them or discard them."
   Rule: a sticker sheet is still offered when its ring or the whole wheel is full. The player places it (replacing a sticker, per T2) or discards it. Prototype first, port syncs.
 (Mirrored from port-campaign-b docs/DECISIONS.md. Prototype drop: docs/handoff/vs1/briefs/V59b_glitch_back_sheets_full.md.)
+
+## 2026-11-30 Designer: HQ boss pitches round 2 calls (1-7) (relayed by the port session; its DECISIONS holds the entry of record)
+Sheet: https://claude.ai/artifact/KV3bRN2sUwrRBN3wA3mTkt (`docs/handoff/vs1/sheets/hq_boss_pitches_r2.html`).
+1. Autoclave barrier: A (it cleans everything on the wedge, both sides, corp buffs included).
+2. Bloom phase 3: "Buds act like our delayed timebombs".
+3. Triage cards: B (shuffled into the deck for the fight). "Change the matching severity to triage card to if you
+   block all triage patients it does double damage. I don't like the stopped movign and cards move, ditch that."
+4. Informed Consent offers: B (revealed when offered). "also don't determine the conditions lifted till fight start,
+   since potentially half are pruned away with Tier 3 takes."
+5. Helix: C (keep brainstorming). "I like the pairing. With every wedge acting each round, we just have paired wedged
+   enhanced by the pairing, and then again by the pointers doubling their action. I think endurance could be adding
+   pointers and your mutations, but mutations permanently change a wedge's letter type. Guessing phase 3 just
+   continues the escalation to more pointers and more mutations. Now should the player owns pairs of wedges also be
+   enhanced here?"
+6. Caregiver: B (dropped as a boss; the nurse marker is kept for a regular tier 3 wheel).
+7. First prototype: A (Autoclave). "I really like all 5. Distinct from eachother, unique mechanics, memorable,
+   tactical, and thematic. Nice job on this."
+Rule: the Solace boss set is AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT and HELIX. Autoclave is prototyped first,
+after the tag template. Designs of record: `docs/design/campaign_b/HQ_BOSSES.md`; core rules: PORT_SPEC section 18.
