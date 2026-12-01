@@ -75,3 +75,6 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## boss1 (v61, BOSS1)
 `node tools/proto_web/balance/boss1.js [--seeds 30] [--jobs 4] [--bands OK,STRONG] [--held 0,3,5] [--builds BLOCK,...] [--lever boss1Q1=3,...] [--out f.md] [--json f.json]`: every reference build's deck (OK and STRONG) against the AUTOCLAVE HQ boss prototype at 0, 3 (A3 B3 C3) and 5 tier 3 sites held, played by the fight search (seeds 3001..3000+N, Heat 10). Prints win % per build and held, turns and run health lost at 3 held, and the all-builds row. About 15 minutes for 2160 fights on 4 workers. Not part of `all`.
+
+## C1 + C3 (page v62-1)
+`CELLFX=<ids>` puts those cell doctrine stickers on /root for `fights` (a scenario cell layer; `CELLSCORCH` = integrity taken by lost sites, set it to 0 to isolate a sticker from the boss integrity bonus) and for `shield` (new: the sticker is placed after the raid scenario is built, so `wsLv` adds its raid levers). `--lever gapC1=0|1` (and `c1Net=0` / `c1Raid=0`, the face-group switches) compares a sticker before and after. Results of the C1 + C3 pass: `docs/design/v2/VS1_BALANCE.md`, section "C1 + C3".

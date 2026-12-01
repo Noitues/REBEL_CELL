@@ -6,7 +6,7 @@
 "use strict";
 const path=require("path");
 const X=require(path.join(__dirname,"..","balance","load.js"));
-X.CL.aimRepair=1;/* v57: the fixture checks the v53 aimed repair rule, which stays available with the lever on */
+X.CL.gapC1=0;/* v62: this fixture checks the v53 doctrine rules (each sticker one effect); the C1 + C3 faces are checked by c1_fixture.js */X.CL.aimRepair=1;/* v57: the fixture checks the v53 aimed repair rule, which stays available with the lever on */
 X.FCS.bot=1;
 const seed=+process.argv[2]||2;let bad=0;
 const ck=(c,m)=>{if(!c){bad++;console.log("FAIL",m)}};

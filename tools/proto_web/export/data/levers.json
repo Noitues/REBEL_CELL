@@ -234,6 +234,22 @@
    "config": "campaign"
   },
   {
+   "id": "c1Net",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v62 (with gapC1 1)",
+   "description": "v62 (with gapC1 1): 1 = the new NETRUN faces of the cell doctrines are on (the fight opening bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
+   "id": "c1Raid",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v62 (with gapC1 1)",
+   "description": "v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
    "id": "cellMilestones",
    "domain": "campaign",
    "default": "tier:1,held:1,hack:1,netruns:5,tier:2,netruns:10",
@@ -640,6 +656,15 @@
    "default": 1,
    "group": null,
    "description": "v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "gapC1",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v62 master lever for the C1 + C3 gap drop (2026-12-01): 1 = the 8 objects that had no build carry a family (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER, W_WRECK) and each of the 7 cell doctrines acts in both modes (a netrun face and a raid face on one family; SCORCHED EARTH is the K3 rework PROPOSAL); 0 = v61-1 exactly (every doctrine does what it did)",
    "old_value": 0,
    "config": "campaign"
   },

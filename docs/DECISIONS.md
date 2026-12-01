@@ -12086,3 +12086,16 @@ Default for all ten: unchanged, they keep reading names, so nothing plays differ
 5. The list of area cards: a BLAST-family read would drop DETONATE, ORBITAL, DOMINO, BROADCAST and GUNLINE (area
    cards of other families). Default: the list stays; the fix is an AREA damage tag on cards, not the family.
 6. The stacked-status sum: a state read would add TRACED. Default: not added.
+
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C1 + C3 (page v62-1, lever `gapC1`)
+Taken by the prototype session during the overnight run; each is off at `gapC1` 0.
+1. SCORCHED EARTH rework (K3) is a PROPOSAL: netrun face "fights open with 1 virus on every corp wedge", raid face
+   "exposed units take +10 %". It replaces the old scorch effect while the lever is on. Measured too strong in fights
+   (t3a +10, boss +10 points of win rate); suggested fix, not applied: virus on every second corp wedge.
+2. The other six doctrines keep today's effect as one face and gain the other: HARDLINE opens fights with PLATING 1;
+   ENTRENCH opens fights with a TIME BOMB on the strongest corp wedge; GHOST PROTOCOL delays flankers one round;
+   OPEN SOURCE adds one Resupply offer; LEAK lets Resupply be rerolled; CELL DISCIPLINE opens fights with SHROUD 1.
+3. Families given to the objects that had none: DEFRAG, SWEEP = INTEL; U_DEAD = BLAST; PILOTLIGHT = SURGE; W_EDGE,
+   W_TRIGGER, W_WRECK = SURGE; W_CHAIN = RIG. Tags only, no rule changed.
+4. Talent framing for drop C2: MAJOR talents multiply one number, MINOR talents add a flat amount, SIGNATURE talents
+   change one rule.

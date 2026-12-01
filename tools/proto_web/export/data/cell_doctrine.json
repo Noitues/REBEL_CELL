@@ -5,7 +5,7 @@
    "id": "b_cell_doctrine_discipline",
    "proto_id": "CELL_DISCIPLINE",
    "display_name": "CELL DISCIPLINE",
-   "text": "After a raid, each benched operative gains half the XP of the best active one.",
+   "text": "RIG. Fights open with SHROUD 1. After a raid, each benched operative gains half the best XP.",
    "tags": [
     "CREW"
    ],
@@ -13,16 +13,34 @@
    "amount": 50,
    "lever": "",
    "combo_of": [],
+   "text_old": "After a raid, each benched operative gains half the XP of the best active one.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "amount": 1,
+     "open_tag": "POWER"
+    },
+    {
+     "face": "RAID",
+     "effect": "bench_xp_pct",
+     "amount": 50,
+     "kept": true
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "CAMPAIGN",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "RIG"
+   ],
    "campaign_tag": "CREW"
   },
   {
    "id": "b_cell_doctrine_entrench",
    "proto_id": "ENTRENCH",
    "display_name": "ENTRENCH",
-   "text": "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).",
+   "text": "FUSE. Fights open with a TIME BOMB set on the strongest corp wedge. DUG IN steps +10 % damage.",
    "tags": [
     "WAR"
    ],
@@ -31,16 +49,35 @@
    "lever": "dugDmg",
    "combo_of": [],
    "new_1129": true,
+   "text_old": "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "amount": 1,
+     "open_tag": "DELAY"
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 10,
+     "lever": "dugDmg",
+     "kept": true
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "RAID",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "FUSE"
+   ],
    "campaign_tag": "WAR"
   },
   {
    "id": "b_cell_doctrine_ghost",
    "proto_id": "GHOST_PROTOCOL",
    "display_name": "GHOST PROTOCOL",
-   "text": "The first fight of each netrun starts with one corp wedge already yours.",
+   "text": "INTEL. The first fight of a netrun starts with one corp wedge yours. Flankers arrive 1 round later.",
    "tags": [
     "INFO"
    ],
@@ -48,16 +85,34 @@
    "amount": 1,
    "lever": "",
    "combo_of": [],
+   "text_old": "The first fight of each netrun starts with one corp wedge already yours.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "first_fight_wedge",
+     "amount": 1,
+     "kept": true
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 1,
+     "lever": "flankFrom"
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "NETRUN",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "INTEL"
+   ],
    "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_hardline",
    "proto_id": "HARDLINE",
    "display_name": "HARDLINE",
-   "text": "Barricades +1 hp.",
+   "text": "GUARD. Fights open with PLATING 1. Barricades +1 hp.",
    "tags": [
     "WAR"
    ],
@@ -65,16 +120,35 @@
    "amount": 1,
    "lever": "devBarHp",
    "combo_of": [],
+   "text_old": "Barricades +1 hp.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "amount": 1,
+     "open_tag": "BLOCK"
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 1,
+     "lever": "devBarHp",
+     "kept": true
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "RAID",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "GUARD"
+   ],
    "campaign_tag": "WAR"
   },
   {
    "id": "b_cell_doctrine_leak",
    "proto_id": "LEAK",
    "display_name": "LEAK",
-   "text": "Combo: the reward page also shows where the next raid comes from.",
+   "text": "INTEL. Combo: the reward page shows where the next raid comes from. The Resupply can be rerolled.",
    "tags": [
     "INFO"
    ],
@@ -85,16 +159,34 @@
     "b_cell_doctrine_ghost",
     "b_cell_doctrine_open_source"
    ],
+   "text_old": "Combo: the reward page also shows where the next raid comes from.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "route_preview",
+     "amount": 1,
+     "kept": true
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 1,
+     "lever": "resupplyReroll"
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "CAMPAIGN",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "INTEL"
+   ],
    "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_open_source",
    "proto_id": "OPEN_SOURCE",
    "display_name": "OPEN SOURCE",
-   "text": "One extra card choice on every reward page.",
+   "text": "INTEL. One extra card choice on every reward page. One extra offer in the Resupply.",
    "tags": [
     "INFO"
    ],
@@ -102,16 +194,34 @@
    "amount": 1,
    "lever": "",
    "combo_of": [],
+   "text_old": "One extra card choice on every reward page.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "reward_cards",
+     "amount": 1,
+     "kept": true
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 1,
+     "lever": "resupplyOffers"
+    }
+   ],
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "CAMPAIGN",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "INTEL"
+   ],
    "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_scorched",
    "proto_id": "SCORCHED_EARTH",
    "display_name": "SCORCHED EARTH",
-   "text": "A site lost in a raid costs the corp HQ 1 integrity.",
+   "text": "CORRODE (PROPOSAL, K3 rework). Fights open with 1 virus on every corp wedge. Exposed units take 10 % more.",
    "tags": [
     "WAR"
    ],
@@ -119,9 +229,29 @@
    "amount": 1,
    "lever": "",
    "combo_of": [],
+   "text_old": "A site lost in a raid costs the corp HQ 1 integrity.",
+   "effects": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "amount": 1,
+     "open_tag": "VIRUS"
+    },
+    {
+     "face": "RAID",
+     "effect": "raid_lever",
+     "amount": 10,
+     "lever": "chExposePct"
+    }
+   ],
+   "replaces_effect": true,
+   "proposal": "K3",
+   "new_1201": true,
    "object_type": "CELL_DOCTRINE",
-   "scope": "CAMPAIGN",
-   "family": [],
+   "scope": "BOTH",
+   "family": [
+    "CORRODE"
+   ],
    "campaign_tag": "WAR"
   }
  ]
