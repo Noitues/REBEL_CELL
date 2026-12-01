@@ -18266,3 +18266,12 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   HAND / EXHAUST). Bloom buds act like the player's timebombs (designer: "a set value damage and if it overcomes our
   wedge, then take it over. Defense and Wedge HP is the counter") → delayed charges are a FUSE mechanic both sides
   use: state CHARGED(turns, value, owner), ON_DETONATE, answered by GUARD (TAG_TEMPLATE 2E).
+
+## 2026-11-30 Tag template v1.1 addendum (answers the prototype's TS-A gaps, game-v2 247427d14)
+- Vocabulary calls (no designer question: wording only, CLAUDE.md "pick the simplest, log it"):
+  `docs/design/power_template/ADDENDUM_v1_1.md` + `data/tag_template_v1_1.json`. New verbs CLEAR, PREVENT, CAPTURE,
+  MOVE_CARD, ADVANCE (the rest of op_no_word maps to existing words); new triggers ON_ENEMY_ACTS, ON_TICK, ON_RAID_END,
+  ON_FIGHT_END, ON_HIT widened to both modes; every state gets a holder; new states EMPOWERED (FOCUS), HASTED (TEMPO),
+  DRAINED (THROTTLED), RESISTANT (ADAPT, ANTIVIRUS); REBOOT maps to a corp-held CHARGED that resolves by CAPTURE.
+- Families with no reader (FUSE both modes, MOMENTUM both, SURGE raid): census rule widened (charges, takes, kills,
+  shots, AUTO-near counts and the new states count as family readers) plus reader shapes for the depth pass.
