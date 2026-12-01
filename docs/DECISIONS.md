@@ -5055,3 +5055,13 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   our six doctrine motifs replace its religious icons, no people/angels/hands/skulls, no red (reserved).
 - Still open from earlier sheets: holo or not; the lost-part rule stays the designer's "remove a writ on the wedge and
   gray it out" (here: that paper strip torn off, the doctrine greys).
+
+## 2026-12-01 Designer: iterate W2 wedge looks and animations through 5 art-critic rounds before build (NW3)
+- Verbatim (user, art-pass session, answering "hand the netrun wedge look (W2) to build now?"): "no, iterate the W2
+  animations and such more. Utilize art critics for 5 rounds of their suggested fixes, as long as we don't violate our
+  design principles"
+- Plan (NW3): 5 rounds of judge (read-only Sonnet critic; rubric = type read at 1x without hue, animation cause -> target
+  -> effect clarity, ours vs corp, timing, zine/sticker/grease-pen fit) -> fix by the W2 agent on art/nw1-w2. The
+  orchestrator drops any suggestion that breaks docs/DESIGN_PILLARS.md, the standing rules (no people, no red, stickers
+  never holo, no walls of text, mouse and keyboard) or STYLE_GUIDE §5 motion rulings, and lists what was dropped.
+  No hand-off to build until after round 5 and the designer's review.
