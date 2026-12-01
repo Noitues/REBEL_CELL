@@ -33,7 +33,8 @@
    with 3 sites held). A: a hard counter is fine, other bosses favor BLOCK (default) | B: the cleanse spares the player's guard.
 7. Autoclave readings (barrier position, what the cleanse removes, quarantine, phase at 4 / 8 wedges): see the
    prototype sheet; default = as built.
-Answer format: `1A 2A 3C 4A 5A 6A 7 ok`. Unanswered = defaults stay.
+8. Implants in raids (C4, syncing as SY22): 18 implants now also act in raids (reusing raid talent effects or +15 % damage), with new prices. The prototype gives each implant a CARRIER (the runner who earned it; only carriers get the raid effect; a lost carrier's implants pass on). A: carriers as the prototype (adds campaign state) | B: cell-wide like today (port default tonight, carrier rule not ported).
+Answer format: `1A 2A 3C 4A 5A 6A 7 ok 8B`. Unanswered = defaults stay.
 
 ## 4. Next
 Keep syncing C4..C8 one at a time as the prototype lands them (implants in raids, enemy axes, new weapons with art asks
