@@ -923,6 +923,7 @@ legacy_map = {
 "BUILD": "fire_pattern",
 "EXPLOSIVE": "damage_tags",
 "HEAVY": "fire_pattern",
+"RAMP": "fire_pattern",
 "SILENT": "damage_tags",
 "TECH": "fire_pattern"
 }
