@@ -86,7 +86,7 @@
    "kind": "fight",
    "id": "ref-disable-strong-boss",
    "moves": 70,
-   "tags": 46
+   "tags": 44
   },
   {
    "file": "fights/09_ref_energy_strong_t3b.json",
@@ -331,7 +331,7 @@
    "kind": "fight",
    "id": "ref-disable-ok-boss",
    "moves": 70,
-   "tags": 39
+   "tags": 40
   },
   {
    "file": "fights/44_ref_fire_ok_boss.json",
@@ -490,7 +490,7 @@
    "kind": "fight",
    "id": "boss1-block-ok-h0",
    "moves": 70,
-   "tags": 36,
+   "tags": 37,
    "boss1": true
   },
   {

@@ -11,6 +11,8 @@ var junk_glitch: int = 0
 ## SY19 (prototype TS-B): the levers tagHooks and chargeState of this fight (1 = tag reads / one CHARGED state; 0 = v59-2). Result-neutral.
 var tag_hooks: int = 0
 var charge_state: int = 0
+## SY25 (prototype FX1, lever tagReads2): 1 = ROOT ACCESS / SNARE read the JAM family of the card's fight tag; 0 = the `disabler` name tag.
+var tag_reads2: int = 0
 var elite: bool = false
 var boss: bool = false
 var energy: int = 0

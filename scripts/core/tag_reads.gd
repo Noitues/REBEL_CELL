@@ -17,6 +17,9 @@ const FAM_RIG := "RIG"
 ## The raid role families of R1.
 const FAM_CORRODE := "CORRODE"
 const FAM_FLOW := "FLOW"
+## SY25 (FX1): the family BLOCK and MEND share, and the fight family the JAM payoffs read.
+const FAM_GUARD := "GUARD"
+const FAM_JAM := "JAM"
 
 static var _legacy: Dictionary = {}
 
@@ -106,12 +109,14 @@ static func roles_have(roles: Array, fam: String, old: String, on: int) -> bool:
 
 ## C (8 chain groups): a role group is read by family only when it is family-exact (every role of a family it names is in
 ## the group); GUARD holds BLOCK and MEND, DAMAGE has no family, so a group naming one alone is not.
-static func group_exact(group: Array) -> bool:
+static func group_exact(group: Array, reads2: int = 0) -> bool:
 	var rf: Dictionary = _map("raid_role_to_family")
 	for r in group:
 		var f: String = role_family(String(r))
 		if f == "":
 			return false
+		if reads2 != 0 and f == FAM_GUARD:  # SY25 (FX1, tagReads2): GUARD is exempt, BLOCK and MEND are one group
+			continue
 		for q in rf.keys():
 			if role_family(String(q)) == f and not group.has(q):
 				return false
@@ -120,8 +125,8 @@ static func group_exact(group: Array) -> bool:
 
 ## C: does the crew's role set `have` (role -> true) meet the chain group `group`: by family for an exact group (on 1),
 ## by role name for the others and at 0.
-static func group_met(have: Dictionary, group: Array, on: int) -> bool:
-	if on == 0 or not group_exact(group):
+static func group_met(have: Dictionary, group: Array, on: int, reads2: int = 0) -> bool:
+	if on == 0 or not group_exact(group, reads2):
 		for r in group:
 			if have.has(String(r)):
 				return true
@@ -138,3 +143,17 @@ static func group_met(have: Dictionary, group: Array, on: int) -> bool:
 ## U1 (TANK talent): an enemy is a tank when its armor is above 0 (on 1), or its unit letter is in the tank list (0).
 static func is_tank(armor: int, unit_letter: String, tank_letters: Array, on: int) -> bool:
 	return armor > 0 if on != 0 else tank_letters.has(unit_letter)
+
+
+## SY25 / U2 (SKEET talent, ANTIAIR mod; FX1 tagReads2): an enemy is hit when it flies (`air`, the FLYING layer) at 1, or its
+## unit letter is in the skeet list (the Bike and the Drone) at 0.
+static func is_skeet_target(air: bool, unit_letter: String, skeet_letters: Array, reads2: int) -> bool:
+	return air if reads2 != 0 else skeet_letters.has(unit_letter)
+
+
+## SY25 / K2 (ROOT ACCESS draw, SNARE weak; FX1 tagReads2): a card is a disabler when its fight tag is in family JAM (1), or
+## its row carries the name tag `named` (0). Any tag other than `disabler` is read by name at both values.
+static func is_disabler(kind: String, ops_tags: PackedStringArray, named: String, reads2: int) -> bool:
+	if reads2 != 0 and named == "disabler":
+		return fight_family(kind) == FAM_JAM
+	return ops_tags.has(named)

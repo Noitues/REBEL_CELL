@@ -21,6 +21,8 @@ var stop_starts: Dictionary = {}
 var stops_compared: int = 0
 ## SY19 (TS-B): the tagHooks value the replay runs at (a bare raid reads names; 1 = the tag tables). Both replay every golden the same.
 var tag_hooks: int = 0
+## SY25 (FX1): the tagReads2 value the replay runs at (0 = names; the legacy goldens). The V51 set (test_pv1_golden_parity) replays at 1.
+var tag_reads2: int = 0
 
 
 func before_all() -> void:
@@ -38,6 +40,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 	var gold: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLD + String(r["file"])))
 	var s: BRaidState = start if start != null else BRaidState.from_page(r["start"], K.cfg, K)
 	s.tag_hooks = tag_hooks
+	s.tag_reads2 = tag_reads2
 	var steps: Array = gold["steps"]
 	var di: int = int(r["deploy_step"])
 	var first: String = RaidDigest.first_diff(RaidDigest.of(s, K, null, r.get("site_raid")), steps[di]["digest"], "")
@@ -56,6 +59,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 			var rec: Dictionary = stop_starts[key]
 			s = BRaidState.from_page(rec["start"], K.cfg, K)
 			s.tag_hooks = tag_hooks
+			s.tag_reads2 = tag_reads2
 			cur_sr = rec.get("site_raid")
 			ev = null
 			stops_compared += 1

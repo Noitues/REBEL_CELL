@@ -74,6 +74,15 @@
    "config": "campaign"
   },
   {
+   "id": "boss1Ruled",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v67 (FX1, designer 2026-12-01, with bossProto): 1 = AUTOCLAVE as ruled: the quarantine picks from ALL wedges in its fixed order (yours too; a sealed wedge of yours does not fire, cannot be targeted or hurt, holds its statuses), no corp wedge is kept open, no CORE rule; the win is owning every wedge; 0 = v66-1 exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "bossHpBase",
    "domain": "campaign",
    "default": 10,
@@ -2420,6 +2429,15 @@
    "default": 1,
    "group": "v60 (TS-B, tag template drop B)",
    "description": "v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "tagReads2",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v67 (FX1, designer 2026-12-01 B5)",
+   "description": "v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET hits every FLYING enemy (the EMP Drone too, no Bikes), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly",
    "old_value": 0,
    "config": "campaign"
   },

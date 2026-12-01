@@ -817,7 +817,7 @@ func _dmg_of(a: Dictionary, u: Dictionary, base: int, main: bool, cool: bool, li
 		d += int(a.get("near_dmg", 0))
 	if int(a.get("tank_dmg", 0)) > 0 and TagReads.is_tank(row.armor, String(u["k"]), ut.get("tank", []) as Array, s.tag_hooks):  # SY19 (U1, tagHooks): armor above 0
 		d += int(a["tank_dmg"])
-	if int(a.get("skeet_dmg", 0)) > 0 and (ut.get("skeet", []) as Array).has(String(u["k"])):
+	if int(a.get("skeet_dmg", 0)) > 0 and TagReads.is_skeet_target(row.air, String(u["k"]), ut.get("skeet", []) as Array, s.tag_reads2):
 		d += int(a["skeet_dmg"])
 	if int(a.get("far_dmg", 0)) > 0 and a.get("cell") != null and g.cheb(int(a["cell"]), _uc(u)) >= lv.long_shot_min:
 		d += int(a["far_dmg"])

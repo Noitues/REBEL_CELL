@@ -1011,6 +1011,7 @@ func make_raid() -> Dictionary:
 	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
 	s.sheet_full = sheet_full_on()
 	s.tag_hooks = g.cc.tag_hooks
+	s.tag_reads2 = g.cc.tag_reads2
 	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
@@ -1285,6 +1286,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 	s.gap1129 = g.cc.gap1129  # SY12: the campaign lever for the level-up offers (a state injected from the page has none)
 	s.sheet_full = sheet_full_on()
 	s.tag_hooks = g.cc.tag_hooks
+	s.tag_reads2 = g.cc.tag_reads2
 	if a == "continue":
 		if s.d.get("result") == null:
 			return g._no(WHY_NOT_OVER)
@@ -1901,6 +1903,7 @@ func after_talent(b: String) -> Dictionary:
 	s.gap1129 = g.cc.gap1129
 	s.sheet_full = sheet_full_on()
 	s.tag_hooks = g.cc.tag_hooks
+	s.tag_reads2 = g.cc.tag_reads2
 	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
 	var r: Dictionary
 	if skip:  # SY17: the sheet of a full ring is discarded

@@ -18,6 +18,8 @@ var gap1129: int = 0
 var sheet_full: int = 0
 ## SY19 (prototype TS-B, lever tagHooks): 1 = the SAME-verdict payoff reads go through the tag tables (TagReads); 0 = names (a bare raid and the legacy goldens). Both give the same results. Not part of `d`.
 var tag_hooks: int = 0
+## SY25 (prototype FX1, lever tagReads2): 1 = BLOCK and MEND are one GUARD chain group and SKEET / ANTIAIR read the FLYING layer; 0 = SY24 (names). Not part of `d`.
+var tag_reads2: int = 0
 
 
 ## A raid state from the page's record `rec` (a golden injection, a save). `base` = the raid config; the record's
@@ -63,6 +65,7 @@ func clone() -> BRaidState:
 	c.gap1129 = gap1129
 	c.sheet_full = sheet_full
 	c.tag_hooks = tag_hooks
+	c.tag_reads2 = tag_reads2
 	return c
 
 
