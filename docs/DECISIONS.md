@@ -5043,3 +5043,15 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Next (NW2, art pass): develop W2: make TURRET / FIREWALL / SPAWNER edge profiles clearly different at 1x (today all
   notched), add the corp-side protocol animations, render on the real BFightView via the FX lab, list the seams for
   build's port (edge polygon + rim headroom, per-type FX families, ui_motion timing ids). W1 toppers parked.
+
+## 2026-12-01 Designer: doctrine wheel on a composition-notebook cover, "ritual sticker bomb" art on paper cutouts (DV5)
+- Verbatim (user, art-pass session, with a Gemini concept board saved at
+  docs/handoff/art_dv5/ref/designer_gemini_doctrine_concepts.webp): "I mocked up some ideas with Gemini. I am likeing the
+  idea of a composition notebook with the wheel on the front and use the art style of the bottom middle option but on
+  the paper cutouts of the top right option. Think you could mock that up?"
+- Read as: the /root doctrine wheel sits on the front of a marbled composition-notebook cover; each doctrine wedge is a
+  cut/torn paper cutout (board "Concept 3", top right) carrying the "Ritual Sticker Bomb" art (bottom middle: neon spray
+  fills, graffiti-line motif, drips, overspray, small sticker-bomb scraps, scratched metal rim). The board is mood only:
+  our six doctrine motifs replace its religious icons, no people/angels/hands/skulls, no red (reserved).
+- Still open from earlier sheets: holo or not; the lost-part rule stays the designer's "remove a writ on the wedge and
+  gray it out" (here: that paper strip torn off, the doctrine greys).
