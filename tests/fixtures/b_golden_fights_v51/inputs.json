@@ -369,6 +369,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -811,6 +812,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -1236,6 +1238,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -1667,6 +1670,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -2068,6 +2072,7 @@
    },
    "page_cfg": {
     "arch": "shatter",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -2495,6 +2500,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -2932,6 +2938,7 @@
    },
    "page_cfg": {
     "arch": "piledriver",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -3347,6 +3354,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -3764,6 +3772,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -4180,6 +4189,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -4572,6 +4582,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -5000,6 +5011,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -5424,6 +5436,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -5819,6 +5832,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -6237,6 +6251,7 @@
    },
    "page_cfg": {
     "arch": "breach",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -6632,6 +6647,7 @@
    },
    "page_cfg": {
     "arch": "noise",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -7031,6 +7047,7 @@
    },
    "page_cfg": {
     "arch": "firebreak",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -7447,6 +7464,7 @@
    },
    "page_cfg": {
     "arch": "quar",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -7852,6 +7870,7 @@
    },
    "page_cfg": {
     "arch": "null",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -8255,6 +8274,7 @@
    },
    "page_cfg": {
     "arch": "gyrolock",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -8662,6 +8682,7 @@
    },
    "page_cfg": {
     "arch": "purge",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -9074,6 +9095,7 @@
    },
    "page_cfg": {
     "arch": "defuse",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -9478,6 +9500,7 @@
    },
    "page_cfg": {
     "arch": "throttle",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -9885,6 +9908,7 @@
    },
    "page_cfg": {
     "arch": "drain",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -10288,6 +10312,7 @@
    },
    "page_cfg": {
     "arch": "mirror",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -10690,6 +10715,7 @@
    },
    "page_cfg": {
     "arch": "failover",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -11081,6 +11107,7 @@
    },
    "page_cfg": {
     "arch": "phoenix",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -11486,6 +11513,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -11889,6 +11917,7 @@
    },
    "page_cfg": {
     "arch": "failover",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -12286,6 +12315,7 @@
    },
    "page_cfg": {
     "arch": "berserk",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -12684,6 +12714,7 @@
    },
    "page_cfg": {
     "arch": "immune",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -13079,6 +13110,7 @@
    },
    "page_cfg": {
     "arch": "landfill",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -13468,6 +13500,7 @@
    },
    "page_cfg": {
     "arch": "mimic",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -13863,6 +13896,7 @@
    },
    "page_cfg": {
     "arch": "tracer",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -14252,6 +14286,7 @@
    },
    "page_cfg": {
     "arch": "vault",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -14674,6 +14709,7 @@
    },
    "page_cfg": {
     "arch": "tsunami",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -15250,6 +15286,7 @@
    },
    "page_cfg": {
     "arch": "gyro",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -15721,6 +15758,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -16131,6 +16169,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -16500,6 +16539,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -16923,6 +16963,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -17353,6 +17394,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -17783,6 +17825,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -18215,6 +18258,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -18611,6 +18655,7 @@
    },
    "page_cfg": {
     "arch": "bunker",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -19006,6 +19051,7 @@
    },
    "page_cfg": {
     "arch": "citadel",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -19395,6 +19441,7 @@
    },
    "page_cfg": {
     "arch": "drain",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -19787,6 +19834,7 @@
    },
    "page_cfg": {
     "arch": "swarm",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -20176,6 +20224,7 @@
    },
    "page_cfg": {
     "arch": "warden",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -20750,6 +20799,7 @@
    },
    "page_cfg": {
     "arch": "gyro",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -21356,6 +21406,7 @@
    },
    "page_cfg": {
     "arch": "boss",
+    "b1": null,
     "boss": true,
     "bulwark": 1,
     "cardHeal": 1,
@@ -21737,6 +21788,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -22079,6 +22131,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -22421,6 +22474,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -22783,6 +22837,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -23097,6 +23152,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -23495,6 +23551,7 @@
    },
    "page_cfg": {
     "arch": "piledriver",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -23781,6 +23838,7 @@
    },
    "page_cfg": {
     "arch": "firewall",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -24055,6 +24113,7 @@
    },
    "page_cfg": {
     "arch": "mimic",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -24450,6 +24509,7 @@
    },
    "page_cfg": {
     "arch": "tracer",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -24838,6 +24898,7 @@
    },
    "page_cfg": {
     "arch": "citadel",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -25138,6 +25199,7 @@
    },
    "page_cfg": {
     "arch": "berserk",
+    "b1": null,
     "boss": false,
     "bulwark": 1,
     "cardHeal": 1,
@@ -25326,6 +25388,1367 @@
      "c:RELAY:4:0:",
      "c:NODE:4:0:",
      "c:NODE:4:0:"
+    ],
+    "turn": 1,
+    "walls": []
+   }
+  },
+  "fights/63_boss1_chain_ok_h3.json": {
+   "R": {
+    "crew": [
+     {
+      "cls": "GUNNER",
+      "deck": [
+       {
+        "id": 21,
+        "k": "BREACH",
+        "up": 0
+       },
+       {
+        "id": 22,
+        "k": "BREACH",
+        "up": 0
+       },
+       {
+        "id": 23,
+        "k": "BREACH",
+        "up": 0
+       },
+       {
+        "id": 24,
+        "k": "DAISY",
+        "up": 1
+       },
+       {
+        "id": 25,
+        "k": "DAISY",
+        "up": 1
+       },
+       {
+        "id": 26,
+        "k": "DOMINO",
+        "up": 2
+       },
+       {
+        "id": 27,
+        "k": "FOLLOWUP",
+        "up": 1
+       },
+       {
+        "id": 28,
+        "k": "FOLLOWUP",
+        "up": 1
+       },
+       {
+        "id": 29,
+        "k": "FRACTURE",
+        "up": 0
+       },
+       {
+        "id": 30,
+        "k": "LOCKON",
+        "up": 0
+       },
+       {
+        "id": 31,
+        "k": "MOMENTUM",
+        "up": 0
+       },
+       {
+        "id": 32,
+        "k": "OPPORTUNIST",
+        "up": 1
+       },
+       {
+        "id": 33,
+        "k": "OPPORTUNIST",
+        "up": 1
+       },
+       {
+        "id": 34,
+        "k": "RAMPAGE",
+        "up": 2
+       },
+       {
+        "id": 35,
+        "k": "RICOCHET",
+        "up": 1
+       },
+       {
+        "id": 36,
+        "k": "RICOCHET",
+        "up": 2
+       },
+       {
+        "id": 37,
+        "k": "SALVO",
+        "up": 0
+       },
+       {
+        "id": 38,
+        "k": "SLEDGE",
+        "up": 0
+       },
+       {
+        "id": 39,
+        "k": "SNOWBALL",
+        "up": 0
+       },
+       {
+        "id": 40,
+        "k": "WARPATH",
+        "up": 0
+       }
+      ],
+      "tal": []
+     }
+    ],
+    "first": false,
+    "impUp": [],
+    "imps": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "ops": [
+     "GUNNER"
+    ]
+   },
+   "deck": [
+    {
+     "id": 21,
+     "k": "BREACH",
+     "up": 0
+    },
+    {
+     "id": 22,
+     "k": "BREACH",
+     "up": 0
+    },
+    {
+     "id": 23,
+     "k": "BREACH",
+     "up": 0
+    },
+    {
+     "id": 24,
+     "k": "DAISY",
+     "up": 1
+    },
+    {
+     "id": 25,
+     "k": "DAISY",
+     "up": 1
+    },
+    {
+     "id": 26,
+     "k": "DOMINO",
+     "up": 2
+    },
+    {
+     "id": 27,
+     "k": "FOLLOWUP",
+     "up": 1
+    },
+    {
+     "id": 28,
+     "k": "FOLLOWUP",
+     "up": 1
+    },
+    {
+     "id": 29,
+     "k": "FRACTURE",
+     "up": 0
+    },
+    {
+     "id": 30,
+     "k": "LOCKON",
+     "up": 0
+    },
+    {
+     "id": 31,
+     "k": "MOMENTUM",
+     "up": 0
+    },
+    {
+     "id": 32,
+     "k": "OPPORTUNIST",
+     "up": 1
+    },
+    {
+     "id": 33,
+     "k": "OPPORTUNIST",
+     "up": 1
+    },
+    {
+     "id": 34,
+     "k": "RAMPAGE",
+     "up": 2
+    },
+    {
+     "id": 35,
+     "k": "RICOCHET",
+     "up": 1
+    },
+    {
+     "id": 36,
+     "k": "RICOCHET",
+     "up": 2
+    },
+    {
+     "id": 37,
+     "k": "SALVO",
+     "up": 0
+    },
+    {
+     "id": 38,
+     "k": "SLEDGE",
+     "up": 0
+    },
+    {
+     "id": 39,
+     "k": "SNOWBALL",
+     "up": 0
+    },
+    {
+     "id": 40,
+     "k": "WARPATH",
+     "up": 0
+    }
+   ],
+   "node": {
+    "arch": "boss",
+    "b1": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "f": 6,
+    "pv": "",
+    "type": "boss"
+   },
+   "page_cfg": {
+    "arch": "boss",
+    "b1": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "boss": true,
+    "bulwark": 1,
+    "cardHeal": 1,
+    "chainEnergy": 1,
+    "cmDmg": 3,
+    "cnt": null,
+    "counter": 2,
+    "crushDmg": 8,
+    "ctrlDraw": 0,
+    "elite": false,
+    "energy": 3,
+    "escArm": 1,
+    "escArmMax": 2,
+    "escCapTurns": 20,
+    "escDmg": 1,
+    "escDmgEvery": 4,
+    "escDmgFrom": 21,
+    "escDmgMax": 2,
+    "escFlip": 1,
+    "escFrom": 21,
+    "escHp": 1,
+    "escHpMax": 4,
+    "fixStart": 0,
+    "flipHp": 4,
+    "freePerTurn": 2,
+    "guardHits": 1,
+    "guardRefund": 1,
+    "gunFirst": 0,
+    "hackSpoof": 0,
+    "hand": 5,
+    "hitRunner": 0,
+    "hpBonus": 36,
+    "hpPerLoss": 1,
+    "hpWipe": 8,
+    "imp": {
+     "CHAINRX": true,
+     "FAILSAFE": true,
+     "HAIRTRIGGER": true,
+     "HEATSINK": true,
+     "HOTSTREAK": true,
+     "MOMCELL": true
+    },
+    "impUp": [],
+    "nodeDmg": 2,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "p4": false,
+    "planKey": "boss:autoclave",
+    "pro": {
+     "broodEvery": 2,
+     "broodFrom": 4,
+     "broodHp": 0.75,
+     "broodMax": 2,
+     "cache": 1,
+     "fw": 1,
+     "ice": 1,
+     "node": 2,
+     "reach": 2,
+     "relay": 2,
+     "spawn": 3,
+     "spawnDmg": 2,
+     "turret": 4,
+     "virus": 2
+    },
+    "proPlus": 1,
+    "purge": 3,
+    "pv": "",
+    "rare": null,
+    "rareOn": false,
+    "rebootType": null,
+    "retake": null,
+    "rhp0": 42,
+    "rhpMax": 42,
+    "sapFirstHp": 0,
+    "sealN": 2,
+    "seqHp": 0,
+    "seqOn": true,
+    "seqPlus": 0,
+    "shieldAoe": 0,
+    "sig": true,
+    "soft": null,
+    "sp": {
+     "longNudge": 2,
+     "overHp": 1,
+     "overMax": 2,
+     "primed": 2
+    },
+    "startHp": 7,
+    "synBlockHp": 0,
+    "synChain": 1,
+    "synDelay": 0,
+    "synMarkCost": 0,
+    "turretDmg": 3,
+    "virusDmg": 2,
+    "wallN": 2,
+    "waveB": 3,
+    "waveL": 4,
+    "waveS": 3,
+    "wst": [],
+    "wstScale": []
+   },
+   "post": {
+    "escFromAdd": 4,
+    "hpBonusAdd": 14,
+    "hpPerLoss": 1,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "rhp0": 42,
+    "rhpMax": 42
+   },
+   "seed": 178189120,
+   "setup_digest": {
+    "chain": 0,
+    "charges": [],
+    "corp_status": {},
+    "disarm": [],
+    "discard_pile": [],
+    "draw_pile": [
+     23,
+     34,
+     22,
+     32,
+     27,
+     36,
+     39,
+     26,
+     24,
+     37,
+     33,
+     38,
+     35,
+     25,
+     21
+    ],
+    "energy": 3,
+    "esc_steps": 0,
+    "exhaust_pile": [],
+    "hand": [
+     "40:WARPATH",
+     "29:FRACTURE",
+     "30:LOCKON",
+     "28:FOLLOWUP+",
+     "31:MOMENTUM"
+    ],
+    "health": [
+     42,
+     42
+    ],
+    "intent": [
+     3,
+     -2,
+     1,
+     -2,
+     3,
+     2,
+     -2,
+     3
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marks": {},
+    "outcome": "",
+    "perm_disarm": [],
+    "phase": "play",
+    "plan_step": "STRIKE",
+    "player_walls": [],
+    "pointers": [
+     0,
+     4,
+     8
+    ],
+    "powers": {},
+    "rng_state": -1718861823,
+    "rot": 0,
+    "runner_status": {
+     "FOCUS": 2,
+     "TRACED": 1
+    },
+    "screen": "fight",
+    "sealed": [],
+    "segments": [
+     "u:NODE:7:0:",
+     "c:NODE:40:0:",
+     "c:CORE:44:0:",
+     "c:NODE:40:0:",
+     "c:TURRET:41:0:",
+     "c:SPAWNER:41:0:",
+     "c:FIREWALL:40:0:",
+     "c:SPAWNER:41:0:",
+     "c:ICE:42:0:",
+     "c:TURRET:41:0:",
+     "c:TURRET:41:0:",
+     "c:RELAY:40:0:"
+    ],
+    "turn": 1,
+    "walls": []
+   }
+  },
+  "fights/64_boss1_block_ok_h0.json": {
+   "R": {
+    "crew": [
+     {
+      "cls": "FIXER",
+      "deck": [
+       {
+        "id": 21,
+        "k": "AEGIS",
+        "up": 2
+       },
+       {
+        "id": 22,
+        "k": "BASTION",
+        "up": 0
+       },
+       {
+        "id": 23,
+        "k": "BASTION",
+        "up": 0
+       },
+       {
+        "id": 24,
+        "k": "BASTION",
+        "up": 1
+       },
+       {
+        "id": 25,
+        "k": "BREACH",
+        "up": 0
+       },
+       {
+        "id": 26,
+        "k": "BREACH",
+        "up": 0
+       },
+       {
+        "id": 27,
+        "k": "COUNTERMEASURE",
+        "up": 1
+       },
+       {
+        "id": 28,
+        "k": "COUNTERMEASURE",
+        "up": 2
+       },
+       {
+        "id": 29,
+        "k": "DISARM",
+        "up": 0
+       },
+       {
+        "id": 30,
+        "k": "FORTIFY",
+        "up": 1
+       },
+       {
+        "id": 31,
+        "k": "FORTIFY",
+        "up": 1
+       },
+       {
+        "id": 32,
+        "k": "GUARD",
+        "up": 1
+       },
+       {
+        "id": 33,
+        "k": "IRONCURTAIN",
+        "up": 2
+       },
+       {
+        "id": 34,
+        "k": "LEECH",
+        "up": 0
+       },
+       {
+        "id": 35,
+        "k": "LEECH",
+        "up": 0
+       },
+       {
+        "id": 36,
+        "k": "SANDBAG",
+        "up": 1
+       },
+       {
+        "id": 37,
+        "k": "SANDBAG",
+        "up": 1
+       },
+       {
+        "id": 38,
+        "k": "SCRAMBLE",
+        "up": 0
+       },
+       {
+        "id": 39,
+        "k": "SPILLWAY",
+        "up": 0
+       },
+       {
+        "id": 40,
+        "k": "SPILLWAY",
+        "up": 0
+       },
+       {
+        "id": 41,
+        "k": "SPILLWAY",
+        "up": 0
+       }
+      ],
+      "tal": []
+     }
+    ],
+    "first": false,
+    "impUp": [],
+    "imps": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "ops": [
+     "FIXER"
+    ]
+   },
+   "deck": [
+    {
+     "id": 21,
+     "k": "AEGIS",
+     "up": 2
+    },
+    {
+     "id": 22,
+     "k": "BASTION",
+     "up": 0
+    },
+    {
+     "id": 23,
+     "k": "BASTION",
+     "up": 0
+    },
+    {
+     "id": 24,
+     "k": "BASTION",
+     "up": 1
+    },
+    {
+     "id": 25,
+     "k": "BREACH",
+     "up": 0
+    },
+    {
+     "id": 26,
+     "k": "BREACH",
+     "up": 0
+    },
+    {
+     "id": 27,
+     "k": "COUNTERMEASURE",
+     "up": 1
+    },
+    {
+     "id": 28,
+     "k": "COUNTERMEASURE",
+     "up": 2
+    },
+    {
+     "id": 29,
+     "k": "DISARM",
+     "up": 0
+    },
+    {
+     "id": 30,
+     "k": "FORTIFY",
+     "up": 1
+    },
+    {
+     "id": 31,
+     "k": "FORTIFY",
+     "up": 1
+    },
+    {
+     "id": 32,
+     "k": "GUARD",
+     "up": 1
+    },
+    {
+     "id": 33,
+     "k": "IRONCURTAIN",
+     "up": 2
+    },
+    {
+     "id": 34,
+     "k": "LEECH",
+     "up": 0
+    },
+    {
+     "id": 35,
+     "k": "LEECH",
+     "up": 0
+    },
+    {
+     "id": 36,
+     "k": "SANDBAG",
+     "up": 1
+    },
+    {
+     "id": 37,
+     "k": "SANDBAG",
+     "up": 1
+    },
+    {
+     "id": 38,
+     "k": "SCRAMBLE",
+     "up": 0
+    },
+    {
+     "id": 39,
+     "k": "SPILLWAY",
+     "up": 0
+    },
+    {
+     "id": 40,
+     "k": "SPILLWAY",
+     "up": 0
+    },
+    {
+     "id": 41,
+     "k": "SPILLWAY",
+     "up": 0
+    }
+   ],
+   "node": {
+    "arch": "boss",
+    "b1": {
+     "held": []
+    },
+    "f": 6,
+    "pv": "",
+    "type": "boss"
+   },
+   "page_cfg": {
+    "arch": "boss",
+    "b1": {
+     "held": []
+    },
+    "boss": true,
+    "bulwark": 1,
+    "cardHeal": 1,
+    "chainEnergy": 0,
+    "cmDmg": 3,
+    "cnt": null,
+    "counter": 2,
+    "crushDmg": 8,
+    "ctrlDraw": 0,
+    "elite": false,
+    "energy": 3,
+    "escArm": 1,
+    "escArmMax": 2,
+    "escCapTurns": 20,
+    "escDmg": 1,
+    "escDmgEvery": 4,
+    "escDmgFrom": 21,
+    "escDmgMax": 2,
+    "escFlip": 1,
+    "escFrom": 21,
+    "escHp": 1,
+    "escHpMax": 4,
+    "fixStart": 0,
+    "flipHp": 4,
+    "freePerTurn": 2,
+    "guardHits": 1,
+    "guardRefund": 1,
+    "gunFirst": 0,
+    "hackSpoof": 0,
+    "hand": 4,
+    "hitRunner": 0,
+    "hpBonus": 36,
+    "hpPerLoss": 1,
+    "hpWipe": 8,
+    "imp": {
+     "AUTODOC": true,
+     "BLASTDOORS": true,
+     "FAILSAFE": true,
+     "HEATSINK": true,
+     "IRONHIDE": true,
+     "OVERCHARGE": true
+    },
+    "impUp": [],
+    "nodeDmg": 2,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "p4": false,
+    "planKey": "boss:autoclave",
+    "pro": {
+     "broodEvery": 2,
+     "broodFrom": 4,
+     "broodHp": 0.75,
+     "broodMax": 2,
+     "cache": 1,
+     "fw": 1,
+     "ice": 1,
+     "node": 2,
+     "reach": 2,
+     "relay": 2,
+     "spawn": 3,
+     "spawnDmg": 2,
+     "turret": 4,
+     "virus": 2
+    },
+    "proPlus": 1,
+    "purge": 3,
+    "pv": "",
+    "rare": null,
+    "rareOn": false,
+    "rebootType": null,
+    "retake": null,
+    "rhp0": 45,
+    "rhpMax": 45,
+    "sapFirstHp": 0,
+    "sealN": 2,
+    "seqHp": 0,
+    "seqOn": true,
+    "seqPlus": 0,
+    "shieldAoe": 0,
+    "sig": true,
+    "soft": null,
+    "sp": {
+     "longNudge": 2,
+     "overHp": 1,
+     "overMax": 2,
+     "primed": 2
+    },
+    "startHp": 7,
+    "synBlockHp": 1,
+    "synChain": 0,
+    "synDelay": 0,
+    "synMarkCost": 0,
+    "turretDmg": 3,
+    "virusDmg": 2,
+    "wallN": 2,
+    "waveB": 3,
+    "waveL": 4,
+    "waveS": 3,
+    "wst": [],
+    "wstScale": []
+   },
+   "post": {
+    "escFromAdd": 4,
+    "hpBonusAdd": 14,
+    "hpPerLoss": 1,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "rhp0": 45,
+    "rhpMax": 45
+   },
+   "seed": 178189120,
+   "setup_digest": {
+    "chain": 0,
+    "charges": [],
+    "corp_status": {},
+    "disarm": [],
+    "discard_pile": [],
+    "draw_pile": [
+     39,
+     33,
+     35,
+     23,
+     22,
+     38,
+     32,
+     25,
+     27,
+     24,
+     40,
+     34,
+     37,
+     36,
+     26,
+     21,
+     31
+    ],
+    "energy": 3,
+    "esc_steps": 0,
+    "exhaust_pile": [],
+    "hand": [
+     "41:SPILLWAY",
+     "29:DISARM",
+     "30:FORTIFY+",
+     "28:COUNTERMEASURE++"
+    ],
+    "health": [
+     45,
+     45
+    ],
+    "intent": [
+     3,
+     -2,
+     1,
+     -2,
+     3,
+     2,
+     -2,
+     3
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marks": {},
+    "outcome": "",
+    "perm_disarm": [],
+    "phase": "play",
+    "plan_step": "STRIKE",
+    "player_walls": [],
+    "pointers": [
+     0,
+     4,
+     8
+    ],
+    "powers": {},
+    "rng_state": 112703990,
+    "rot": 0,
+    "runner_status": {
+     "PLATING": 3
+    },
+    "screen": "fight",
+    "sealed": [],
+    "segments": [
+     "u:NODE:7:0:",
+     "c:NODE:40:0:",
+     "c:CORE:44:0:",
+     "c:NODE:40:0:",
+     "c:TURRET:41:0:",
+     "c:SPAWNER:41:0:",
+     "c:FIREWALL:40:0:",
+     "c:SPAWNER:41:0:",
+     "c:ICE:42:0:",
+     "c:TURRET:41:0:",
+     "c:TURRET:41:0:",
+     "c:RELAY:40:0:"
+    ],
+    "turn": 1,
+    "walls": []
+   }
+  },
+  "fights/65_boss1_delay_strong_h3.json": {
+   "R": {
+    "crew": [
+     {
+      "cls": "SAPPER",
+      "deck": [
+       {
+        "id": 21,
+        "k": "ACIDCHARGE",
+        "up": 2
+       },
+       {
+        "id": 22,
+        "k": "ACIDCHARGE",
+        "up": 2
+       },
+       {
+        "id": 23,
+        "k": "BREACH",
+        "up": 1
+       },
+       {
+        "id": 24,
+        "k": "BREACH",
+        "up": 1
+       },
+       {
+        "id": 25,
+        "k": "CLUSTER",
+        "up": 1
+       },
+       {
+        "id": 26,
+        "k": "CLUSTER",
+        "up": 2
+       },
+       {
+        "id": 27,
+        "k": "DEADLINE",
+        "up": 2
+       },
+       {
+        "id": 28,
+        "k": "RUSTBOMB",
+        "up": 1
+       },
+       {
+        "id": 29,
+        "k": "SCRAMBLE",
+        "up": 1
+       },
+       {
+        "id": 30,
+        "k": "SHORTFUSE",
+        "up": 1
+       },
+       {
+        "id": 31,
+        "k": "SLOWBURN",
+        "up": 2
+       },
+       {
+        "id": 32,
+        "k": "SLOWBURN",
+        "up": 2
+       },
+       {
+        "id": 33,
+        "k": "TIMEBOMB",
+        "up": 1
+       },
+       {
+        "id": 34,
+        "k": "TIMEBOMB",
+        "up": 2
+       },
+       {
+        "id": 35,
+        "k": "TIMELOCK",
+        "up": 1
+       },
+       {
+        "id": 36,
+        "k": "TIMELOCK",
+        "up": 2
+       },
+       {
+        "id": 37,
+        "k": "TRIPWIRE",
+        "up": 1
+       },
+       {
+        "id": 38,
+        "k": "VIRUS",
+        "up": 1
+       }
+      ],
+      "tal": []
+     }
+    ],
+    "first": false,
+    "impUp": [],
+    "imps": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "ops": [
+     "SAPPER"
+    ]
+   },
+   "deck": [
+    {
+     "id": 21,
+     "k": "ACIDCHARGE",
+     "up": 2
+    },
+    {
+     "id": 22,
+     "k": "ACIDCHARGE",
+     "up": 2
+    },
+    {
+     "id": 23,
+     "k": "BREACH",
+     "up": 1
+    },
+    {
+     "id": 24,
+     "k": "BREACH",
+     "up": 1
+    },
+    {
+     "id": 25,
+     "k": "CLUSTER",
+     "up": 1
+    },
+    {
+     "id": 26,
+     "k": "CLUSTER",
+     "up": 2
+    },
+    {
+     "id": 27,
+     "k": "DEADLINE",
+     "up": 2
+    },
+    {
+     "id": 28,
+     "k": "RUSTBOMB",
+     "up": 1
+    },
+    {
+     "id": 29,
+     "k": "SCRAMBLE",
+     "up": 1
+    },
+    {
+     "id": 30,
+     "k": "SHORTFUSE",
+     "up": 1
+    },
+    {
+     "id": 31,
+     "k": "SLOWBURN",
+     "up": 2
+    },
+    {
+     "id": 32,
+     "k": "SLOWBURN",
+     "up": 2
+    },
+    {
+     "id": 33,
+     "k": "TIMEBOMB",
+     "up": 1
+    },
+    {
+     "id": 34,
+     "k": "TIMEBOMB",
+     "up": 2
+    },
+    {
+     "id": 35,
+     "k": "TIMELOCK",
+     "up": 1
+    },
+    {
+     "id": 36,
+     "k": "TIMELOCK",
+     "up": 2
+    },
+    {
+     "id": 37,
+     "k": "TRIPWIRE",
+     "up": 1
+    },
+    {
+     "id": 38,
+     "k": "VIRUS",
+     "up": 1
+    }
+   ],
+   "node": {
+    "arch": "boss",
+    "b1": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "f": 6,
+    "pv": "",
+    "type": "boss"
+   },
+   "page_cfg": {
+    "arch": "boss",
+    "b1": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "boss": true,
+    "bulwark": 1,
+    "cardHeal": 1,
+    "chainEnergy": 0,
+    "cmDmg": 3,
+    "cnt": null,
+    "counter": 2,
+    "crushDmg": 8,
+    "ctrlDraw": 0,
+    "elite": false,
+    "energy": 3,
+    "escArm": 1,
+    "escArmMax": 2,
+    "escCapTurns": 20,
+    "escDmg": 1,
+    "escDmgEvery": 4,
+    "escDmgFrom": 21,
+    "escDmgMax": 2,
+    "escFlip": 1,
+    "escFrom": 21,
+    "escHp": 1,
+    "escHpMax": 4,
+    "fixStart": 0,
+    "flipHp": 4,
+    "freePerTurn": 2,
+    "guardHits": 1,
+    "guardRefund": 1,
+    "gunFirst": 0,
+    "hackSpoof": 0,
+    "hand": 5,
+    "hitRunner": 0,
+    "hpBonus": 36,
+    "hpPerLoss": 1,
+    "hpWipe": 8,
+    "imp": {
+     "ANTIBODY": true,
+     "BLASTDOORS": true,
+     "CAPACITOR": true,
+     "DEMOLITIONS": true,
+     "ETCHING": true,
+     "FAILSAFE": true,
+     "FUSEWIRE": true,
+     "HEATSINK": true,
+     "PLATED": true,
+     "ZERODAY": true
+    },
+    "impUp": [],
+    "nodeDmg": 2,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "p4": false,
+    "planKey": "boss:autoclave",
+    "pro": {
+     "broodEvery": 2,
+     "broodFrom": 4,
+     "broodHp": 0.75,
+     "broodMax": 2,
+     "cache": 1,
+     "fw": 1,
+     "ice": 1,
+     "node": 2,
+     "reach": 2,
+     "relay": 2,
+     "spawn": 3,
+     "spawnDmg": 2,
+     "turret": 4,
+     "virus": 2
+    },
+    "proPlus": 1,
+    "purge": 3,
+    "pv": "",
+    "rare": null,
+    "rareOn": false,
+    "rebootType": null,
+    "retake": null,
+    "rhp0": 42,
+    "rhpMax": 42,
+    "sapFirstHp": 0,
+    "sealN": 2,
+    "seqHp": 0,
+    "seqOn": true,
+    "seqPlus": 0,
+    "shieldAoe": 0,
+    "sig": true,
+    "soft": null,
+    "sp": {
+     "longNudge": 2,
+     "overHp": 1,
+     "overMax": 2,
+     "primed": 2
+    },
+    "startHp": 7,
+    "synBlockHp": 0,
+    "synChain": 0,
+    "synDelay": 1,
+    "synMarkCost": 0,
+    "turretDmg": 3,
+    "virusDmg": 2,
+    "wallN": 2,
+    "waveB": 3,
+    "waveL": 4,
+    "waveS": 3,
+    "wst": [],
+    "wstScale": []
+   },
+   "post": {
+    "escFromAdd": 4,
+    "hpBonusAdd": 14,
+    "hpPerLoss": 1,
+    "openGuard": 1,
+    "openHpCap": 12,
+    "openMax": 4,
+    "openTries": 24,
+    "rhp0": 42,
+    "rhpMax": 42
+   },
+   "seed": 178189120,
+   "setup_digest": {
+    "chain": 0,
+    "charges": [],
+    "corp_status": {},
+    "disarm": [],
+    "discard_pile": [],
+    "draw_pile": [
+     22,
+     24,
+     26,
+     30,
+     37,
+     32,
+     23,
+     35,
+     31,
+     34,
+     33,
+     25,
+     21
+    ],
+    "energy": 3,
+    "esc_steps": 0,
+    "exhaust_pile": [],
+    "hand": [
+     "38:VIRUS+",
+     "28:RUSTBOMB+",
+     "29:SCRAMBLE+",
+     "27:DEADLINE++",
+     "36:TIMELOCK++"
+    ],
+    "health": [
+     42,
+     42
+    ],
+    "intent": [
+     3,
+     -2,
+     1,
+     -2,
+     3,
+     2,
+     -2,
+     3
+    ],
+    "intent2": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marks": {},
+    "outcome": "",
+    "perm_disarm": [],
+    "phase": "play",
+    "plan_step": "STRIKE",
+    "player_walls": [],
+    "pointers": [
+     0,
+     4,
+     8
+    ],
+    "powers": {},
+    "rng_state": -1087026153,
+    "rot": 0,
+    "runner_status": {
+     "PLATING": 1
+    },
+    "screen": "fight",
+    "sealed": [],
+    "segments": [
+     "u:NODE:7:0:",
+     "c:NODE:40:0:",
+     "c:CORE:44:0:",
+     "c:NODE:40:0:",
+     "c:TURRET:41:0:",
+     "c:SPAWNER:41:0:",
+     "c:FIREWALL:40:0:",
+     "c:SPAWNER:41:0:",
+     "c:ICE:42:0:",
+     "c:TURRET:41:0:",
+     "c:TURRET:41:0:",
+     "c:RELAY:40:0:"
     ],
     "turn": 1,
     "walls": []

@@ -35,6 +35,11 @@ var street_rules: BStreetRulesData = null
 var classes: Dictionary = {}
 ## Lever id (page name) -> value.
 var levers: Dictionary = {}
+## SY26 (ENGINE_ORDER W): the AUTOCLAVE abilities in the page's B1ABIL order, {id, site} (tag vocabulary boss_ability_rows,
+## `switched_off_by` = the tier 3 site that switches it off), and its fight plan (page B1PLAN: the BLOCK SERVER's plan with the
+## WALL / SEAL steps replaced; a copy, the loaded plan is never changed).
+var boss1_abilities: Array[Dictionary] = []
+var boss1_plan: BFightPlanData = null
 
 static var _shared: TakeoverContent = null
 
@@ -45,7 +50,7 @@ const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "gapC1": 0, "fireHar
 	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60,
 	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
 	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0, "sheetFull": 0, "talentBoth": 0, "implantRaid": 0,
-	"dmgTypeRule": 0, "shieldRule": 0, "behaviorRule": 0, "weaponC6": 0, "boss1Ruled": 0, "tagReads2": 0}
+	"dmgTypeRule": 0, "shieldRule": 0, "behaviorRule": 0, "weaponC6": 0, "boss1Ruled": 0, "tagReads2": 0, "bossProto": 0}
 static var _legacy_kept: Dictionary = {}
 
 
@@ -92,6 +97,8 @@ func load_all() -> void:
 	var sr: Dictionary = _load_kind("street_rules")
 	street_rules = sr.values()[0] if not sr.is_empty() else null
 	classes = _load_kind("class")
+	boss1_abilities = TakeoverBoss1.abilities_of(load(TagVocab.VOCAB_PATH) as BTagVocabData)
+	boss1_plan = TakeoverBoss1.plan_from(fight_plans.get(TakeoverBoss1.BASE_PLAN_KEY, null))
 	for path in CONFIG_PATHS:
 		var res: Resource = load(path)
 		var ids: Dictionary = res.get_script().get_script_constant_map().get("PROTO_IDS", {})

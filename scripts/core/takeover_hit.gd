@@ -323,9 +323,9 @@ static func give_status(s: TakeoverState, h: int, st: String, n: int, x: Takeove
 	return false
 
 
-## Page `isPS(s, i)`: your segment is under your own SEAL.
+## Page `isPS(s, i)`: your segment is under your own SEAL, or (SY26, W2 qSealed) under the AUTOCLAVE quarantine.
 static func is_ps(s: TakeoverState, i: int) -> bool:
-	return (s.flags.get("ps", []) as Array).has(i)
+	return (s.flags.get("ps", []) as Array).has(i) or TakeoverBoss1.q_sealed(s, i)
 
 
 ## Page `psPay`: a seal with a pay rider gives its energy for an absorbed hit.

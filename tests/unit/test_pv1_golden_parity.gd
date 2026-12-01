@@ -34,7 +34,7 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 	gut.p("PV1 golden fights: %d / %d match; %d moves, %d forecasts" % [keys.size() - bad.size(), keys.size(), moves, fc])
 	for b in bad:
 		gut.p("PV1 DIFF " + b)
-	assert_eq(keys.size(), 62, "all new golden fights have inputs")
+	assert_eq(keys.size(), 65, "all new golden fights have inputs (SY26: + 63-65, the AUTOCLAVE boss1 fights)")
 	assert_eq(unexpected, [], "unexpected differences:\n%s" % "\n".join(unexpected))
 
 

@@ -54,7 +54,7 @@ static func soft_on(s: TakeoverState) -> bool:
 
 ## Page `ptrs(s)`: the pointer positions.
 static func ptrs(s: TakeoverState) -> Array:
-	if (s.cfg.p4 and not soft_on(s)) or s.bp >= 2:
+	if (s.cfg.p4 and not soft_on(s)) or (s.bp >= 2 and TakeoverBoss1.stub_on(s)):
 		return [0, 3, 6, 9]
 	return [0, 4, 8]
 

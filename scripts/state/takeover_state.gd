@@ -78,6 +78,9 @@ var flags: Dictionary = {}
 var aoe: bool = false
 ## True while draw() runs (the page's `s.drawing`: an empty pile reshuffles only then or at END TURN).
 var drawing: bool = false
+## SY26 (page `s.b1`): the AUTOCLAVE state, {} on every other fight (see TakeoverBoss1). `held` may be changed by a dev
+## panel between END TURNs (not a move).
+var b1: Dictionary = {}
 
 
 ## Number of segments the runner owns.

@@ -186,6 +186,10 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.pv = q.pv if boss else ""
 	if c.pv.contains("c") or c.pv.contains("f"):
 		c.layout_ov = _variant_layout(c.pv, C)
+	# SY26 (page fightCfg, ENGINE_ORDER W): a boss node with a boss1 spec is the AUTOCLAVE; bossProto 0 runs none of it
+	if boss and not q.b1.is_empty() and C.lv("bossProto") > 0:
+		c.b1 = TakeoverBoss1.spec_of(q.b1.get("held"), C)
+	c.b1_stub = C.lv("boss1Stub") > 0
 	_attach_plan(c, q, C)
 	# startStreetFight: the street's numbers
 	c.rhp0 = q.rhp0
@@ -217,6 +221,8 @@ static func plan_key_of(q: TakeoverFightRequest) -> String:
 
 ## The fight plan of a config, or null (planRule 0 or no plan: the v44 seeded fight).
 static func plan_of(cfg: TakeoverFightConfig, C: TakeoverContent) -> BFightPlanData:
+	if cfg != null and cfg.plan_key == TakeoverBoss1.PLAN_KEY:
+		return C.boss1_plan  # SY26: page planOf reads B1PLAN for an AUTOCLAVE config
 	return C.fight_plans.get(cfg.plan_key, null) if cfg != null and cfg.plan_key != "" else null
 
 
@@ -228,8 +234,8 @@ static func plan_of(cfg: TakeoverFightConfig, C: TakeoverContent) -> BFightPlanD
 static func _attach_plan(c: TakeoverFightConfig, q: TakeoverFightRequest, C: TakeoverContent) -> void:
 	if C.lv("planRule") == 0 or c.layout_ov != "" or c.pv != "":
 		return
-	var key: String = plan_key_of(q)
-	var p: BFightPlanData = C.fight_plans.get(key, null)
+	var key: String = TakeoverBoss1.PLAN_KEY if not c.b1.is_empty() else plan_key_of(q)
+	var p: BFightPlanData = C.boss1_plan if not c.b1.is_empty() else C.fight_plans.get(key, null)
 	if p == null:
 		return
 	c.plan_key = key
@@ -341,6 +347,8 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 	TakeoverRules.draw(s, 0, C)
 	_start_imps(s, C)
 	open_guard(s, C)
+	if not cfg.b1.is_empty():
+		TakeoverBoss1.start(s, C)  # SY26: page b1New, the last step of newFight
 	return s
 
 
