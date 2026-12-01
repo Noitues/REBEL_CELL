@@ -587,6 +587,12 @@ func dev_move(b: String) -> Dictionary:
 		if c.screen == BCampaignState.SCREEN_MAP:
 			maybe_raid()
 		return _ok()
+	if b.begins_with("b1held:") and ss != null and ss.fs != null and ss.fs.s != null and TakeoverBoss1.on(ss.fs.s):
+		# BV1: the AUTOCLAVE dev panel (page b1panel): `b1held:<site>:<0|1>` = that site held or not, between END TURNs
+		var p: PackedStringArray = b.split(":")
+		if p.size() == 3:
+			TakeoverBoss1.set_held(ss.fs.s, p[1], p[2] == "1", K)
+			return _ok()
 	return _no(WHY_UNKNOWN, {"move": "dev:" + b})
 
 

@@ -10,8 +10,13 @@ const GROUP := "boss1"
 
 ## The boss1 scenarios {id, name, desc, spec} in file order; [] at bossProto 0 or without the export.
 static func list(C: TakeoverContent) -> Array[Dictionary]:
+	return list_any() if C.lv("bossProto") > 0 else ([] as Array[Dictionary])
+
+
+## BV1: the same rows whatever the lever says (the dev menu lists them, then sets bossProto 1 to start one).
+static func list_any() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if C.lv("bossProto") <= 0 or not FileAccess.file_exists(SCENARIOS):
+	if not FileAccess.file_exists(SCENARIOS):
 		return out
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCENARIOS))
 	if not d is Dictionary:

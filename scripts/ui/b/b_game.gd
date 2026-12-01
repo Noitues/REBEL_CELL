@@ -169,7 +169,10 @@ func _ready() -> void:
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
 	if CityView3D.can_render():
 		warm_covers()  # NB1w: the notebook covers are painted while the game loads, not on the first open
-	if jump != "":
+	var boss1: String = boss1_of_args(OS.get_cmdline_user_args())
+	if boss1 != "":
+		start_boss1(boss1)  # BV1: `godot --path . -- --boss1=<scenario id>` opens straight into that AUTOCLAVE fight
+	elif jump != "":
 		start_jump(jump)  # JS1: `godot --path . -- --jump=<state>` opens straight into the state
 	else:
 		show_title()
@@ -208,6 +211,9 @@ func _build_top() -> void:
 		b.pressed.connect(func() -> void: f.call())
 		_top.add_child(b)
 		_dev_nodes.append(b)
+	var b1menu: OptionButton = _boss1_menu()
+	_top.add_child(b1menu)
+	_dev_nodes.append(b1menu)
 	_msg = Label.new()
 	_msg.name = "Refusal"
 	_msg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -320,6 +326,52 @@ func new_campaign(p_seed: int) -> void:
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
 	_msg.text = ""
 	refresh()
+
+
+const BOSS1_ARG := "--boss1="
+
+
+## BV1: the scenario id named by `--boss1=<id>` among `args`, or "".
+static func boss1_of_args(args: PackedStringArray) -> String:
+	for a in args:
+		if a.begins_with(BOSS1_ARG):
+			return a.substr(BOSS1_ARG.length())
+	return ""
+
+
+## BV1 (dev): opens an AUTOCLAVE boss fight of the dev scenario `id` (BBoss1Scenarios): a campaign at its HQ boss fight (the jump
+## start), the fight replaced by the scenario's deck, implants, heat and held sites. Sets the campaign lever bossProto 1 for this
+## process. False (and a note) when the scenario or the jump is missing.
+func start_boss1(id: String) -> bool:
+	TakeoverContent.shared().levers["bossProto"] = 1
+	if not start_jump(BJumpDriver.CAMPAIGN_BOSS):
+		return false
+	if not BBoss1Builder.swap(gs, id):
+		_msg.text = "no boss1 scenario '%s'" % id  # a dev tool's words, not game text
+		return false
+	_msg.text = ""
+	refresh()
+	return true
+
+
+## BV1: the dev strip's scenario list (BOSS1): choosing a row starts that AUTOCLAVE fight.
+func _boss1_menu() -> OptionButton:
+	var ob := OptionButton.new()
+	ob.name = "Menu_BOSS1"
+	ob.add_item("BOSS1 (dev)")
+	var rows: Array = []
+	# the export is read when the list first opens (BuildB starts a BGame often; the file is large)
+	ob.get_popup().about_to_popup.connect(func() -> void:
+		if rows.is_empty():
+			rows.append_array(BBoss1Scenarios.list_any())
+			for r in rows:
+				ob.add_item(String(r["name"]).replace("HQ boss AUTOCLAVE: ", ""))
+			ob.select(0))
+	ob.item_selected.connect(func(k: int) -> void:
+		if k > 0 and k - 1 < rows.size():
+			start_boss1(String(rows[k - 1]["id"]))
+		ob.select(0))
+	return ob
 
 
 ## JS1: opens the campaign straight into jump state `state` (BJumpDriver plays the current rules to it from its seed), writes it to
