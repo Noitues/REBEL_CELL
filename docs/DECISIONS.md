@@ -18234,3 +18234,9 @@ Pitches: https://claude.ai/artifact/RP8aFXnYEKBTXmpVM6Crss. Designer's words, ve
 - P3: "A but not only another wave, but also tune each wave to maybe have more in it"
   Rule: after a lost boss fight, the extra-tough Heat 100 retry raid adds one more wave AND bigger waves.
 Routing: the prototype writes pitch round 2 (all six; the Caregiver keeps only its exact-value-damage idea if any) and records P1-P3 in the v2 GDD. The bench-assist rule (P2) goes to the tag-template session as an object type.
+
+## 2026-11-30 Designer: GLITCH kept, sheets offered on a full wheel
+- GLITCH: "I don't mind glitches, just didn't understand what it was and why the odd tooltip was there. Keep them, just remove the odd grease pen tooltip on it. Also, maybe color it gray and an energy cost of \"-\""
+  Supersedes the playtest item 3 reading ("just remove it") that V58c / SY14 applied as junkGlitch 0. Rules: the corp keeps slipping GLITCH into the deck (junkGlitch back to 1 as the default, prototype first, port syncs). View: the GLITCH card is gray, its cost shows "-", and the grease-pen note under it is removed (PT5b).
+- Replace sheets: "yes still offered sticker sheets, and we choose to either place them or discard them."
+  Rule: a sticker sheet is still offered when its ring or the whole wheel is full. The player places it (replacing a sticker, per T2) or discards it. Prototype first, port syncs.
