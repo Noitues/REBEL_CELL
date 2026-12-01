@@ -12,7 +12,8 @@
   "hqRaidCapPct": 20,
   "siteRaidHp50": 130,
   "siteRaidHp75": 200,
-  "siteRaidHp100": 320
+  "siteRaidHp100": 320,
+  "sheetFull": 0
  },
  "ops": "HACKER+GUNNER",
  "won": true,

@@ -3,7 +3,9 @@
  "id": "campaign_seed6",
  "seed": 6,
  "levers": {
-  "gap1130": 0
+  "gap1130": 0,
+  "junkGlitch": 0,
+  "sheetFull": 0
  },
  "ops": "GUNNER+FIXER",
  "won": true,
