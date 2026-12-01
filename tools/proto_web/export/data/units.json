@@ -14,7 +14,8 @@
    "hp_lever": "HPB",
    "ops": {
     "base": []
-   }
+   },
+   "hook": null
   },
   {
    "id": "D",
@@ -36,6 +37,12 @@
       "n": 1
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -66,6 +73,12 @@
       "tag": "emp"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -98,6 +111,12 @@
       "tag": "flank"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -120,6 +139,12 @@
       "n": 1
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -144,6 +169,12 @@
       "tag": "mortar"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -166,6 +197,12 @@
       "n": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -190,6 +227,12 @@
       "tag": "snipe"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -205,7 +248,8 @@
    "hp_lever": "HPT",
    "ops": {
     "base": []
-   }
+   },
+   "hook": null
   },
   {
    "id": "W",
@@ -230,6 +274,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

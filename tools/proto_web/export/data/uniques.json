@@ -44,6 +44,28 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_DAMAGE_TYPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -70,6 +92,26 @@
       }
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -108,6 +150,24 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -143,6 +203,26 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -167,6 +247,26 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -193,6 +293,26 @@
       }
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -220,6 +340,27 @@
       }
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST",
+    "INNATE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -255,6 +396,26 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -309,6 +470,26 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -343,6 +524,26 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -389,6 +590,28 @@
       }
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -425,6 +648,26 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -469,6 +712,26 @@
       ]
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -507,6 +770,26 @@
       "free": true
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ],

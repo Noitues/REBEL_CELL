@@ -14,6 +14,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -29,6 +39,16 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -49,6 +69,18 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_RANGE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -88,6 +120,18 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -109,6 +153,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -125,6 +179,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -156,6 +220,18 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -176,6 +252,18 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -193,6 +281,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -208,6 +306,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "HACKER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -223,6 +331,16 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -238,6 +356,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "FIXER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -255,6 +383,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "HACKER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -270,6 +408,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "FIXER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -287,6 +435,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -306,6 +464,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "FIXER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -321,6 +489,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -346,6 +524,18 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT",
+   "scope": "RAID",
+   "class": "HACKER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ],
@@ -370,6 +560,14 @@
       "n": 3
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -386,6 +584,14 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -436,6 +642,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -466,6 +682,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -482,6 +708,14 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -500,6 +734,14 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -518,6 +760,14 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -534,6 +784,14 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -560,6 +818,16 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -576,6 +844,14 @@
       "n": 3
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -592,6 +868,14 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -628,6 +912,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -656,6 +950,16 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -674,6 +978,14 @@
       }
      }
     ]
+   },
+   "object_type": "TRAIT_SYNERGY",
+   "scope": "RAID",
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ],

@@ -644,7 +644,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "ACIDCHARGE",
@@ -739,7 +758,26 @@
       "sel": "corp_with_bomb"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "ACIDRAIN",
@@ -861,7 +899,26 @@
       "sel": "corp_all"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "AEGIS",
@@ -975,7 +1032,31 @@
       "id": "AEGIS"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "GUARD",
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "ANCHOR",
@@ -1092,6 +1173,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -1196,7 +1296,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "AUDIT",
@@ -1310,7 +1429,28 @@
       }
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
+   }
   },
   {
    "id": "BARBED",
@@ -1396,7 +1536,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "BARRAGE",
@@ -1490,7 +1649,26 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "BARRICADE",
@@ -1600,7 +1778,26 @@
       "sel": "ours_weakest_unguarded"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
   },
   {
    "id": "BASTION",
@@ -1696,6 +1893,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1763,6 +1979,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": null
    }
   },
   {
@@ -1856,7 +2091,26 @@
       "flag": "blackout"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "BOOTSTRAP",
@@ -1918,6 +2172,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -1988,7 +2261,26 @@
    "ops_tags": [
     "breach",
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "STARTER",
+   "class": "NEUTRAL",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "BREAKWATER",
@@ -2083,7 +2375,26 @@
       "c": "seg_not_psealed"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
   },
   {
    "id": "BROADCAST",
@@ -2190,7 +2501,26 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "BUFFER",
@@ -2292,7 +2622,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "BULKHEAD",
@@ -2413,7 +2762,26 @@
       "c": "seg_wall_bound_free"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
   },
   {
    "id": "BULWARK",
@@ -2520,7 +2888,26 @@
       "flag": "bulwark"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "BURN",
@@ -2578,7 +2965,23 @@
       "c": "never"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
   },
   {
    "id": "BURST",
@@ -2673,6 +3076,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
    }
   },
   {
@@ -2770,6 +3192,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "DIR",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -2875,7 +3316,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "CASCADE",
@@ -2992,7 +3454,26 @@
       ]
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "MULTIPLY"
+   }
   },
   {
    "id": "CATALYST",
@@ -3096,7 +3577,30 @@
       "id": "CATALYST"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "CLUSTER",
@@ -3206,7 +3710,28 @@
       "c": "seg_no_charge"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "COLLECTOR",
@@ -3304,7 +3829,26 @@
       "sel": "corp_marked"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "CONTAGION",
@@ -3431,7 +3975,26 @@
       "sel": "corp_infected"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "SPREAD",
+    "scaler": "PER_STACK"
+   }
   },
   {
    "id": "CONVERGENCE",
@@ -3525,7 +4088,30 @@
       "id": "CONVERGENCE"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "CORDON",
@@ -3613,7 +4199,26 @@
       "sel": "own_bound_free"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
   },
   {
    "id": "COUNTERMEASURE",
@@ -3712,7 +4317,26 @@
       "c": "seg_no_cm"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "COVERFIRE",
@@ -3840,7 +4464,26 @@
       ]
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
+   }
   },
   {
    "id": "CROSSFIRE",
@@ -3959,7 +4602,26 @@
       "c": "seg_not_lockon"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
+   }
   },
   {
    "id": "CROSSHAIR",
@@ -4093,7 +4755,26 @@
       "sel": "corp_ptr_now"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "DAISY",
@@ -4185,7 +4866,28 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "DATASPIKE",
@@ -4279,7 +4981,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "DEADCODE",
@@ -4337,7 +5058,23 @@
       "c": "never"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
   },
   {
    "id": "DEADLINE",
@@ -4417,7 +5154,28 @@
       "c": "has_charges"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "DEADLOCK",
@@ -4515,7 +5273,26 @@
       "sel": "corp_switched_off"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "DEATHWARRANT",
@@ -4662,7 +5439,28 @@
       "c": "seg_marked"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "DEBUG",
@@ -4756,7 +5554,28 @@
       "c": "runner_debuffed_or_our_virus"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "DEEPSCAN",
@@ -4863,7 +5682,26 @@
       "sel": "corp_all"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "DEFRAG",
@@ -4962,7 +5800,26 @@
    ],
    "ops_tags": [
     "answer"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "EQUAL_TO"
+   }
   },
   {
    "id": "DETONATE",
@@ -5076,7 +5933,27 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "BLAST",
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "DISARM",
@@ -5162,7 +6039,26 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "DISCHARGE",
@@ -5283,7 +6179,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "X_COST"
+   }
   },
   {
    "id": "DISSOLVE",
@@ -5420,7 +6335,28 @@
       "or_virus": true
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
+   }
   },
   {
    "id": "DOMINO",
@@ -5518,7 +6454,28 @@
    },
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "DOSSIER",
@@ -5628,7 +6585,26 @@
       "unmarked": true
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "DYNAMO",
@@ -5725,6 +6701,27 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": null
    }
   },
   {
@@ -5888,7 +6885,29 @@
       "c": "seg_marked"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE",
+     "IF_LOW"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "EXPLOIT",
@@ -6014,7 +7033,29 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT",
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "EXPOSE",
@@ -6085,6 +7126,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -6185,7 +7245,28 @@
       "c": "wheel_enrage_or_adapt"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "FALLOUT",
@@ -6327,7 +7408,26 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "FALSEFLAG",
@@ -6424,7 +7524,28 @@
       "c": "seg_opposite_corp"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "FEEDBACK",
@@ -6525,7 +7646,30 @@
       "id": "FEEDBACK"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "FEINT",
@@ -6615,7 +7759,26 @@
       "sel": "corp_adj_ours"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "FIELDREPAIR",
@@ -6708,6 +7871,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -6795,7 +7977,26 @@
       "sel": "ours_touching_corp"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
   },
   {
    "id": "FIRESTORM",
@@ -6905,7 +8106,28 @@
    },
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "FLATLINE",
@@ -7011,7 +8233,26 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "FLYWHEEL",
@@ -7092,6 +8333,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -7207,7 +8467,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "FOLLOWUP",
@@ -7326,7 +8605,28 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "FOOTHOLD",
@@ -7418,7 +8718,30 @@
       "id": "FOOTHOLD"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "FORTIFY",
@@ -7512,6 +8835,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "STARTER",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -7601,7 +8943,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "FUSION",
@@ -7689,7 +9050,32 @@
       "id": "FUSION"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "FLOW",
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST",
+    "ONE_PER_CELL"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "GLITCH",
@@ -7747,7 +9133,26 @@
       "c": "never"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [
+    "U_BLOCK",
+    "U_PLAGUE"
+   ],
+   "hook": null
   },
   {
    "id": "GRIDTIE",
@@ -7832,6 +9237,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -7954,7 +9378,28 @@
       "c": "seg_unguarded"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "GUNLINE",
@@ -8080,7 +9525,28 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "HANDSHAKE",
@@ -8138,7 +9604,23 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST",
+    "JUNK"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
   },
   {
    "id": "HARDPOINT",
@@ -8266,7 +9748,28 @@
       "c": "seg_not_lockon"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_SEGMENT_TYPE"
+    ],
+    "verb": "BLOCK",
+    "scaler": null
+   }
   },
   {
    "id": "HIJACK",
@@ -8378,7 +9881,30 @@
       }
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE",
+     "IF_POSITION",
+     "IF_LOW"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "HOTBOOT",
@@ -8492,7 +10018,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
+   }
   },
   {
    "id": "HUNTER",
@@ -8604,7 +10151,29 @@
       }
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE",
+     "IF_LOW"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "INCUBATE",
@@ -8688,6 +10257,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORPV",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -8797,7 +10385,26 @@
       "sel": "ours_all"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
   },
   {
    "id": "JAM",
@@ -8895,7 +10502,26 @@
       "flag": "jam"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "KILLLIST",
@@ -9007,7 +10633,26 @@
       "sel": "corp_marked_any"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "KILLZONE",
@@ -9116,7 +10761,26 @@
       ]
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "LASERSIGHT",
@@ -9202,7 +10866,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "LEAK",
@@ -9260,7 +10945,23 @@
       "c": "never"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
   },
   {
    "id": "LEECH",
@@ -9352,7 +11053,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "LOCKDOWN",
@@ -9448,7 +11168,26 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "LOCKON",
@@ -9531,7 +11270,26 @@
       "c": "seg_not_lockon"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "METRONOME",
@@ -9629,7 +11387,30 @@
       "id": "METRONOME"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "MINDMELD",
@@ -9739,7 +11520,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
+   }
   },
   {
    "id": "MIRRORPLATE",
@@ -9845,7 +11647,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "MOMENTUM",
@@ -9966,6 +11787,27 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -10044,6 +11886,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORPV",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -10129,7 +11990,26 @@
    },
    "ops_tags": [
     "nudge"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "STARTER",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "DIR",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
+   }
   },
   {
    "id": "OPENWIDE",
@@ -10218,7 +12098,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "OPPORTUNIST",
@@ -10357,7 +12256,28 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "ORBITAL",
@@ -10430,7 +12350,26 @@
    },
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "OUTBREAK",
@@ -10519,7 +12458,26 @@
       "sel": "corp_infected"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "SPREAD",
+    "scaler": null
+   }
   },
   {
    "id": "OVERCLOCK",
@@ -10600,6 +12558,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
    }
   },
   {
@@ -10667,6 +12644,27 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": null
    }
   },
   {
@@ -10753,7 +12751,31 @@
       "id": "OVERFLOW"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL",
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "OVERLOAD",
@@ -10817,7 +12839,26 @@
    "ops_tags": [
     "aoe",
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "OVERWATCH",
@@ -10917,7 +12958,30 @@
       "id": "OVERWATCH"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "FIXER",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "PANDEMIC",
@@ -11030,7 +13094,26 @@
       "sel": "corp_infected"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "PATCH",
@@ -11106,6 +13189,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -11178,6 +13280,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -11297,7 +13418,28 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "PINPOINT",
@@ -11397,7 +13539,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "PROBE",
@@ -11485,6 +13646,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -11601,7 +13781,26 @@
       "unmarked": true
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "RAMPAGE",
@@ -11696,7 +13895,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "REACTOR",
@@ -11809,7 +14027,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": null
+   }
   },
   {
    "id": "RECURSION",
@@ -11889,6 +14128,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -11998,7 +14256,28 @@
    ],
    "ops_tags": [
     "answer"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "EQUAL_TO"
+   }
   },
   {
    "id": "REDLINE",
@@ -12102,7 +14381,28 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "REVERSE",
@@ -12185,7 +14485,26 @@
       "flag": "rev"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "RICOCHET",
@@ -12283,7 +14602,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "ROOTKIT",
@@ -12355,6 +14693,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -12445,6 +14802,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -12517,6 +14893,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -12649,7 +15044,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "SALVO",
@@ -12731,7 +15145,27 @@
    },
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "BLAST",
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
+   }
   },
   {
    "id": "SANCTUARY",
@@ -12820,7 +15254,26 @@
       "c": "seg_not_psealed"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
+   }
   },
   {
    "id": "SANDBAG",
@@ -12935,7 +15388,28 @@
       "c": "seg_unguarded"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "BLOCK",
+    "scaler": null
+   }
   },
   {
    "id": "SCATTER",
@@ -13033,7 +15507,26 @@
    "ops_tags": [
     "aoe",
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SCRAMBLE",
@@ -13116,7 +15609,26 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "SHOCK",
@@ -13204,7 +15716,28 @@
       "c": "seg_stun_free"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "SHOCKWAVE",
@@ -13321,7 +15854,26 @@
    ],
    "ops_tags": [
     "aoe"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
+   }
   },
   {
    "id": "SHORTFUSE",
@@ -13416,7 +15968,28 @@
       "c": "charge_left_gt1"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "SHOVE",
@@ -13499,6 +16072,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "DIR",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -13602,7 +16194,26 @@
    "ops_tags": [
     "aoe",
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SHRED",
@@ -13700,7 +16311,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SIGHTLINE",
@@ -13821,7 +16451,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SIGNALLOSS",
@@ -13926,7 +16575,26 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "SIPHON",
@@ -14002,6 +16670,25 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -14073,6 +16760,27 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -14189,7 +16897,28 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SLIPSTREAM",
@@ -14285,7 +17014,30 @@
       "id": "SLIPSTREAM"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "SLOWBURN",
@@ -14439,7 +17191,28 @@
       "c": "seg_no_charge"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "SNOWBALL",
@@ -14520,6 +17293,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -14639,7 +17431,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "SPILLWAY",
@@ -14794,7 +17605,28 @@
       "c": "seg_spill_ok"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": "EQUAL_TO"
+   }
   },
   {
    "id": "SPLICE",
@@ -14869,7 +17701,26 @@
     3,
     4,
     4
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
+   }
   },
   {
    "id": "SPOOF",
@@ -14966,7 +17817,28 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "SPORE",
@@ -15076,6 +17948,27 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -15166,7 +18059,26 @@
       "sel": "corp_marked"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "STALL",
@@ -15252,7 +18164,28 @@
    ],
    "ops_tags": [
     "disabler"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "SUPPRESSION",
@@ -15371,7 +18304,26 @@
       ]
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "REPEAT",
+    "scaler": null
+   }
   },
   {
    "id": "SURGE",
@@ -15490,7 +18442,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "X_COST"
+   }
   },
   {
    "id": "SWEEP",
@@ -15592,7 +18563,26 @@
    ],
    "ops_tags": [
     "answer"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "SYSCALL",
@@ -15666,6 +18656,26 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL",
+    "RIG"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -15756,7 +18766,28 @@
       "c": "seg_unmarked"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "TEMPOENGINE",
@@ -15857,7 +18888,30 @@
       "id": "TEMPOENGINE"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "TETHERLINE",
@@ -15945,7 +18999,28 @@
       "c": "seg_opposite_corp"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "TIMEBOMB",
@@ -16062,7 +19137,29 @@
       "c": "seg_no_charge"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST",
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "TIMELOCK",
@@ -16170,7 +19267,28 @@
       "c": "seg_no_charge"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "TOLL",
@@ -16228,7 +19346,23 @@
       "c": "never"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": null
   },
   {
    "id": "TOXIN",
@@ -16320,6 +19454,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORPV",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -16416,7 +19569,26 @@
    },
    "ops_tags": [
     "backdoor_ok"
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POS",
+   "keywords": [],
+   "card_target": "ADJ",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "TRIPWIRE",
@@ -16522,7 +19694,26 @@
       "sel": "corp_exposed_no_charge"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
+   }
   },
   {
    "id": "TWIN",
@@ -16620,7 +19811,30 @@
       "id": "TWIN"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "CREATE",
+    "scaler": null
+   }
   },
   {
    "id": "U_BLOCK",
@@ -16685,6 +19899,27 @@
       "id": "U_BLOCK"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -16753,6 +19988,27 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -16821,6 +20077,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "SAPPER",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -16885,6 +20160,27 @@
       "id": "U_DISABLE"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -16949,6 +20245,27 @@
       "id": "U_DOUBLE"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "SAPPER",
+   "family": [
+    "FUSE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17013,6 +20330,27 @@
       "id": "U_ECHO"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "FIXER",
+   "family": [
+    "RIG"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17106,6 +20444,28 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST",
+    "INNATE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17170,6 +20530,27 @@
       "id": "U_FIRE"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "GUNNER",
+   "family": [
+    "SURGE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17239,6 +20620,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "HACKER",
+   "family": [],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17304,6 +20704,27 @@
       "id": "U_MARK"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "HACKER",
+   "family": [
+    "HUNT"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17369,6 +20790,27 @@
       "id": "U_PLAGUE"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17433,6 +20875,27 @@
       "id": "U_PTR"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "GUNNER",
+   "family": [
+    "STEER"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17497,6 +20960,27 @@
       "id": "U_SPLASH"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17567,6 +21051,27 @@
       "when": "now"
      }
     ]
+   },
+   "object_type": "UNIQUE",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "card_kind": "POWER",
+   "keywords": [
+    "EXHAUST"
+   ],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -17654,6 +21159,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -17776,7 +21300,26 @@
       "c": "always"
      }
     ]
-   ]
+   ],
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "class": "GUNNER",
+   "family": [
+    "MOMENTUM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "NONE",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "PER_COUNT"
+   }
   },
   {
    "id": "WEAKEN",
@@ -17862,6 +21405,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -17949,6 +21511,25 @@
       }
      }
     ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "CORRODE"
+   ],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "CORP",
+   "lifetime": "DECK",
+   "origin": "STARTER",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   }
  ]

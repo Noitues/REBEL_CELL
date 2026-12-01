@@ -19,6 +19,12 @@
       "n": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -36,6 +42,12 @@
       "kind": "crush"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -48,7 +60,8 @@
    "nm": "CHARGE",
    "ops": {
     "base": []
-   }
+   },
+   "hook": null
   },
   {
    "id": "cr",
@@ -71,6 +84,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -93,6 +112,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -124,6 +149,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -145,6 +176,12 @@
       "n": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -165,6 +202,12 @@
       "n": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -187,6 +230,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -209,6 +258,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -226,6 +281,12 @@
       "charges": true
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -246,6 +307,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -271,6 +338,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -308,6 +381,12 @@
       "n": 1
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -324,6 +403,12 @@
       "op": "seal_corp"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
    }
   },
   {
@@ -356,6 +441,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
    }
   },
   {
@@ -382,6 +473,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -408,6 +505,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -434,6 +537,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -455,6 +564,12 @@
       "n": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -492,6 +607,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -529,6 +650,12 @@
       "src": "protocol"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -550,6 +677,12 @@
       "n": 1
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -572,6 +705,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
    }
   },
   {
@@ -593,6 +732,12 @@
       "n": 1
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -610,6 +755,12 @@
       "kind": "wave"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   },
   {
@@ -627,6 +778,12 @@
       "rule": "plan"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "PLACE",
+    "scaler": null
    }
   },
   {
@@ -647,6 +804,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE",
+    "scaler": null
    }
   }
  ],
