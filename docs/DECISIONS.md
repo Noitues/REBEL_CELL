@@ -18273,3 +18273,6 @@ Merged game-v2 2c7250621 (exactly) into port-b/sy16. No conflicts. Brief docs/ha
 - **Parity:** `test_pv1_golden_parity` fights 62 / 62, raids 40 / 40, campaigns 7 / 7, layout 7 / 7; fixture regenerated: `b_golden_fights_v51/inputs.json`. The `golden_port` README env ends `gap1130:0`.
 - **Tests:** new `test_sy16_fight_targets` (levers by master lever, hp rows per type / wheel, t2Pro / t2Ctr, counter wheels by hash, PILOTLIGHT offer gate and shots, locked-on once, forecast == END TURN, seeded replay); `test_import_b` (918 / 628 levers, new_1130 list); schema smoke (an implant needs no build under new_1130).
 - Open for the designer: PILOTLIGHT has no build tag, so the implant chip shows no build line; the tag template decides its tags.
+
+## 2026-11-30 SY16 follow-up: row 4 opening relaxation is a bug
+The prototype rules that the tier 2 (row 4) start-segment break at the first END TURN under V59a is a bug. The opening rule (designer 2026-11-16: the first END TURN with nothing played costs at most openMaxLoss and never breaks the start segment) stays binding. V59b fixes it behind gap1130. The SY16 relaxations for row 4 in tools/import_b/b_import_lib.gd and tools/validate_content.gd are temporary and are reverted in the V59b sync (SY17). PILOTLIGHT build tag (FIRE) waits for the tag template.
