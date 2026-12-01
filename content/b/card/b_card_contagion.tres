@@ -104,5 +104,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "SPREAD"
+}
 id = &"b_card_contagion"
 proto_id = "CONTAGION"

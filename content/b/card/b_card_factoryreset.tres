@@ -71,5 +71,23 @@ ops_tgt_hp_max = []
 why = "the wheel has no ENRAGE or ADAPT to reset"
 up2_rider = "draw"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_factoryreset"
 proto_id = "FACTORYRESET"

@@ -16,5 +16,14 @@ ops = {
 "rule": "r_ch_support_reach"
 }]
 }
+object_type = "CHAIN_SEAM"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_chain_support_reach"
 proto_id = "SUPPORT + REACH"

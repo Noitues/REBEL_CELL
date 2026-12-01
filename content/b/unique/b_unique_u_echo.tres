@@ -24,5 +24,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. COST: your max health is 4 lower on every street while it is in your deck."
 text_up1 = "UNIQUE POWER (lasts the fight): every POWER's numbers count double (FOOTHOLD, SLIPSTREAM, CONVERGENCE, FUSION, FEEDBACK, OVERFLOW). Partners: every POWER payload. Costs 1. COST: your max health is 4 lower on every street while it is in your deck."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("RIG")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_echo"
 proto_id = "U_ECHO"

@@ -29,5 +29,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FAMILY", "IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
 id = &"b_implant_clusterpack"
 proto_id = "CLUSTERPACK"

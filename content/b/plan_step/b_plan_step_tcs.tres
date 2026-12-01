@@ -36,5 +36,14 @@ ops = {
 "src": "protocol"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "APPLY"
+}
 id = &"b_plan_step_tcs"
 proto_id = "tcs"

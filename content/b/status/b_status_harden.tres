@@ -30,5 +30,15 @@ duration_rule = ""
 init_lever = "stHarden"
 init_text = false
 runner_debuff = false
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_STATE_EXPIRES",
+"verb": "BLOCK"
+}
 id = &"b_status_harden"
 proto_id = "HARDEN"

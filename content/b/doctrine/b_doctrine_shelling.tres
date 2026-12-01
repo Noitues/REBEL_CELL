@@ -17,5 +17,14 @@ ops = {
 "to": "M"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_doctrine_shelling"
 proto_id = "SHELLING"

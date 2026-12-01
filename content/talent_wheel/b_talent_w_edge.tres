@@ -18,5 +18,16 @@ ops = {
 tier = "MINOR"
 tag = "DAMAGE"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_edge"
 proto_id = "W_EDGE"

@@ -65,5 +65,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
 id = &"b_card_lockon"
 proto_id = "LOCKON"

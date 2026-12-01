@@ -22,5 +22,15 @@ duration_rule = ""
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "BLOCK"
+}
 id = &"b_status_pwall"
 proto_id = "PWALL"

@@ -23,5 +23,14 @@ ops = {
 "to": "T"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_ROUND_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_doctrine_armored"
 proto_id = "ARMORED"

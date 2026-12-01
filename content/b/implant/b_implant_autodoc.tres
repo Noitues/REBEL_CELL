@@ -23,5 +23,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_autodoc"
 proto_id = "AUTODOC"

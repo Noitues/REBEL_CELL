@@ -49,5 +49,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY", "TECH")
+damage_type = "ENERGY"
+damage_tags = PackedStringArray("AP")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("EXPOSED")
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_lance"
 proto_id = "LANCE"

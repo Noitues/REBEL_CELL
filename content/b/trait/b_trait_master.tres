@@ -20,5 +20,15 @@ ops = {
 "op": "r_act"
 }]
 }
+tag_class = "GUNNER"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_trait_master"
 proto_id = "MASTER"

@@ -20,5 +20,15 @@ duration_rule = "seal"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "SEALED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_sealed"
 proto_id = "SEALED"

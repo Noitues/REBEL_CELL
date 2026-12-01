@@ -43,5 +43,15 @@ duration_rule = "decay"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "EXPOSED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_exposed"
 proto_id = "EXPOSED"

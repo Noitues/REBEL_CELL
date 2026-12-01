@@ -19,5 +19,16 @@ ops = {
 tier = ""
 tag = ""
 new_1129 = false
+tag_class = "NEUTRAL"
+grower_tier = "MAJOR"
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_talent_bank"
 proto_id = "BANK"

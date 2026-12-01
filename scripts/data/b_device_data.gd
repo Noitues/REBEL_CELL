@@ -1,5 +1,5 @@
 class_name BDeviceData
-extends BContentData
+extends BTaggedData
 ## A raid device (devices.json `devices`). `cost_lever` and `hp_lever` are the NAMES of raid levers
 ## (BRaidConfigData.PROTO_IDS values), not numbers. Behavior is its `ops` (the raid operations slice).
 
@@ -17,6 +17,21 @@ extends BContentData
 
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template rarity: STARTER, COMMON, UNCOMMON, RARE, EPIC or UNIQUE ("" = none).
+@export var rarity5: String = ""
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
+## DIRECT, PLACED or AURA.
+@export var delivery: String = ""
+## Template damage type ("" = the row deals no damage).
+@export var damage_type: String = ""
+## Enemy words this is strong against.
+@export var strong_vs: PackedStringArray = PackedStringArray()
+## States this applies (template state words).
+@export var applies: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

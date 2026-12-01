@@ -80,5 +80,23 @@ ops_tgt_hp_max = []
 why = "no corp segment is corroding or exposed"
 up2_rider = "vir"
 unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": [],
+"scaler": "MULTIPLY",
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_cascade"
 proto_id = "CASCADE"

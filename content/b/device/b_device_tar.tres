@@ -23,5 +23,20 @@ ops = {
 "rule": "r_dev_tar"
 }]
 }
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_device_tar"
 proto_id = "TAR"

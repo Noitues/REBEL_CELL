@@ -95,5 +95,23 @@ ops_tgt_hp_max = []
 why = "no corp segment carries a status"
 up2_rider = "draw"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "PER_STACK",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
 id = &"b_card_audit"
 proto_id = "AUDIT"

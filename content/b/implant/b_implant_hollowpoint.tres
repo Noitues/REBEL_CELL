@@ -29,5 +29,16 @@ ops = {
 "stage": "hitmods_card"
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": ["IF_LOW"],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_hollowpoint"
 proto_id = "HOLLOWPOINT"

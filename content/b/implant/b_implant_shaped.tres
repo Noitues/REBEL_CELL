@@ -22,5 +22,16 @@ ops = {
 "stage": "hitmods_area"
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_shaped"
 proto_id = "SHAPED"

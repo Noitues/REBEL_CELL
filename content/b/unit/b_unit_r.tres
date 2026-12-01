@@ -25,5 +25,14 @@ ops = {
 "rule": "r_unit_armor"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unit_r"
 proto_id = "R"

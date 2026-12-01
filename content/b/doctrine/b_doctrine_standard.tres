@@ -11,5 +11,9 @@ punish = ""
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_doctrine_standard"
 proto_id = "STANDARD"

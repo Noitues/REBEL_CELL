@@ -106,5 +106,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}
+rarity5 = "RARE"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": "X_COST",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
 id = &"b_card_discharge"
 proto_id = "DISCHARGE"

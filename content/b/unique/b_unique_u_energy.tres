@@ -25,5 +25,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight), INNATE: +12 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
 text_up1 = "UNIQUE POWER (lasts the fight), INNATE: +15 energy now, then 2 energy per turn. Spend the flood on turn 1. Partners: DISCHARGE, SURGE, REACTOR. COST: your max health is 3 lower on every street while it is in your deck."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST", "INNATE")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_energy"
 proto_id = "U_ENERGY"

@@ -29,5 +29,14 @@ ops = {
 }]
 }
 raid_role = "gun nest beside the route"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "DAMAGE"
+}
 id = &"b_protocol_turret"
 proto_id = "TURRET"

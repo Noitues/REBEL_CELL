@@ -32,5 +32,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). COST: you start every fight TRACED (the first segment the corp takes costs double health)."
 text_up1 = "UNIQUE POWER (lasts the fight): hand size 4; the first 3 payloads a turn that cost 1 or more happen twice (the second time free). Costs 0. COST: you start every fight TRACED (the first segment the corp takes costs double health)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_twice"
 proto_id = "U_TWICE"

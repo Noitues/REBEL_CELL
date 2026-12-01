@@ -26,5 +26,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_DRAW",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_filter"
 proto_id = "FILTER"

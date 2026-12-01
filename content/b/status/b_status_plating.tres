@@ -45,5 +45,15 @@ duration_rule = "perm"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "GUARDED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_STATE_EXPIRES",
+"verb": "BLOCK"
+}
 id = &"b_status_plating"
 proto_id = "PLATING"

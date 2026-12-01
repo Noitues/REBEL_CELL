@@ -12,7 +12,11 @@
    "effect": "bench_xp_pct",
    "amount": 50,
    "lever": "",
-   "combo_of": []
+   "combo_of": [],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "CREW"
   },
   {
    "id": "b_cell_doctrine_entrench",
@@ -26,7 +30,11 @@
    "amount": 10,
    "lever": "dugDmg",
    "combo_of": [],
-   "new_1129": true
+   "new_1129": true,
+   "object_type": "CELL_DOCTRINE",
+   "scope": "RAID",
+   "family": [],
+   "campaign_tag": "WAR"
   },
   {
    "id": "b_cell_doctrine_ghost",
@@ -39,7 +47,11 @@
    "effect": "first_fight_wedge",
    "amount": 1,
    "lever": "",
-   "combo_of": []
+   "combo_of": [],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "NETRUN",
+   "family": [],
+   "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_hardline",
@@ -52,7 +64,11 @@
    "effect": "raid_lever",
    "amount": 1,
    "lever": "devBarHp",
-   "combo_of": []
+   "combo_of": [],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "RAID",
+   "family": [],
+   "campaign_tag": "WAR"
   },
   {
    "id": "b_cell_doctrine_leak",
@@ -68,7 +84,11 @@
    "combo_of": [
     "b_cell_doctrine_ghost",
     "b_cell_doctrine_open_source"
-   ]
+   ],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_open_source",
@@ -81,7 +101,11 @@
    "effect": "reward_cards",
    "amount": 1,
    "lever": "",
-   "combo_of": []
+   "combo_of": [],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "INFO"
   },
   {
    "id": "b_cell_doctrine_scorched",
@@ -94,7 +118,11 @@
    "effect": "scorch",
    "amount": 1,
    "lever": "",
-   "combo_of": []
+   "combo_of": [],
+   "object_type": "CELL_DOCTRINE",
+   "scope": "CAMPAIGN",
+   "family": [],
+   "campaign_tag": "WAR"
   }
  ]
 }

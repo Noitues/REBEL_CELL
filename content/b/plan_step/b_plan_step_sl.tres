@@ -14,5 +14,14 @@ ops = {
 "op": "seal_corp"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "PLACE"
+}
 id = &"b_plan_step_sl"
 proto_id = "sl"

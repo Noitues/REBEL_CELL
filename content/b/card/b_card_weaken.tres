@@ -76,5 +76,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "CORP"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
 id = &"b_card_weaken"
 proto_id = "WEAKEN"

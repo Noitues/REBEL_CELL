@@ -18,5 +18,16 @@ ops = {
 tier = "MINOR"
 tag = "KIT"
 new_1129 = true
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("RIG")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_rig"
 proto_id = "W_RIG"

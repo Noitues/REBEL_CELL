@@ -21,5 +21,9 @@ tell = ""
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_unit_b"
 proto_id = "B"

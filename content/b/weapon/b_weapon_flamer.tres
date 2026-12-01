@@ -49,5 +49,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "COMMON"
+tag_class = "SAPPER"
+fire_pattern = PackedStringArray("AUTO")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_flamer"
 proto_id = "FLAMER"

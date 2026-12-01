@@ -22,5 +22,16 @@ ops = {
 tier = "MINOR"
 tag = "SLOW"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_spike"
 proto_id = "W_SPIKE"

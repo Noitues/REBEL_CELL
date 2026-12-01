@@ -112,5 +112,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_opportunist"
 proto_id = "OPPORTUNIST"

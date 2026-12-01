@@ -9,5 +9,9 @@ text = "plain damage: no role of its own"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_damage"
 proto_id = "DAMAGE"

@@ -14,6 +14,12 @@
       "tag": "wind"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   "FIXER+HACKER": {
@@ -29,6 +35,12 @@
       "tag": "armor"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   "FIXER+SAPPER": {
@@ -44,6 +56,12 @@
       "tag": "dug"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   "GUNNER+HACKER": {
@@ -59,6 +77,12 @@
       "tag": "focus"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   "GUNNER+SAPPER": {
@@ -74,6 +98,12 @@
       "tag": "first"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   "HACKER+SAPPER": {
@@ -89,6 +119,12 @@
       "tag": "reach"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  },
@@ -129,6 +165,25 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [
+    "HELD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -172,6 +227,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "INTEL"
+   ],
+   "delivery": "AURA",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -203,6 +275,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "INTEL"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -237,6 +326,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -264,6 +370,25 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "STEER"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [
+    "PULLED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -294,6 +419,26 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM",
+    "STEER"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [
+    "PULLED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -328,6 +473,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "delivery": "AURA",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -359,6 +521,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "delivery": "PLACED",
+   "damage_type": "KINETIC",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -388,6 +567,23 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "delivery": "PLACED",
+   "damage_type": "KINETIC",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -417,6 +613,25 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "delivery": "PLACED",
+   "damage_type": "ENERGY",
+   "strong_vs": [],
+   "applies": [
+    "STUNNED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -446,6 +661,25 @@
       }
      }
     ]
+   },
+   "object_type": "DEVICE",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "delivery": "PLACED",
+   "damage_type": null,
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

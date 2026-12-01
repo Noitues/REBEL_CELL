@@ -283,6 +283,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -305,6 +322,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "INTEL"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -330,6 +362,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -356,6 +403,23 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -375,6 +439,21 @@
       "tag": "backdoor_ok"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -396,6 +475,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -428,6 +522,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "INTEL"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -447,6 +558,21 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -468,6 +594,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MOMENTUM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -499,6 +640,24 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY",
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -520,6 +679,21 @@
       "mode": "set"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -551,6 +725,24 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT",
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
+    "scaler": null
    }
   },
   {
@@ -572,6 +764,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -593,6 +800,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FUSE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -618,6 +840,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HUNT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -639,6 +876,21 @@
       "mode": "set"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -661,6 +913,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "FUSE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -680,6 +947,21 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -709,6 +991,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "INTEL"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_DRAW",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -728,6 +1027,21 @@
       "n": -1
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FUSE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -746,6 +1060,21 @@
       "rule": "ghost_pointer"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -774,6 +1103,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "STEER"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -802,6 +1148,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MOMENTUM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -822,6 +1183,21 @@
       "add": -1
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -851,6 +1227,23 @@
       "prio": 2
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "MOMENTUM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -890,6 +1283,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MOMENTUM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": null
    }
   },
   {
@@ -920,6 +1330,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -949,6 +1374,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": null
    }
   },
   {
@@ -972,6 +1414,21 @@
       "side": "corp"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1003,6 +1460,24 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT",
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
+    "scaler": null
    }
   },
   {
@@ -1024,6 +1499,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "STEER"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1050,6 +1540,23 @@
       "prio": 1
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "HUNT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1079,6 +1586,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "MOMENTUM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1100,6 +1624,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "INTEL"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1133,6 +1672,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -1164,6 +1718,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "RIG"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -1192,6 +1761,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1223,6 +1807,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "STEER"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -1252,6 +1851,19 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1273,6 +1885,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1294,6 +1921,21 @@
       "mode": "set"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "GUARD"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1318,6 +1960,21 @@
       "floor": 0
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "RIG"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1349,6 +2006,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "INTEL"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -1376,6 +2050,23 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1396,6 +2087,21 @@
       "mode": "set"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1426,6 +2132,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": null
    }
   },
   {
@@ -1448,6 +2171,21 @@
       }
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "BLAST"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1466,6 +2204,21 @@
       "rule": "start_owned_opposite"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "SURGE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1484,6 +2237,21 @@
       "rule": "nudge_snap"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "STEER"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1518,6 +2286,23 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "JAM"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1539,6 +2324,21 @@
       "mode": "set"
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "RIG"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1567,6 +2367,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HUNT"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": null
    }
   },
   {
@@ -1593,6 +2408,21 @@
       ]
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -1613,6 +2443,21 @@
       "floor": 0
      }
     ]
+   },
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "RARE",
+   "family": [
+    "FLOW"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

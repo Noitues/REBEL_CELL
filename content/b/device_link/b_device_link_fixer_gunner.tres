@@ -15,5 +15,14 @@ ops = {
 "tag": "wind"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_device_link_fixer_gunner"
 proto_id = "FIXER+GUNNER"

@@ -1,5 +1,5 @@
 class_name BProtocolData
-extends BContentData
+extends BTaggedData
 ## A segment type and its protocol (protocols.json `types`): what the segment does for its owner when a
 ## pointer lands on it (`fire_text`) and what the corp protocol does when armed. Eight types.
 

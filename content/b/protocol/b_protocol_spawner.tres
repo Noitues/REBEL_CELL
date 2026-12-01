@@ -32,5 +32,14 @@ ops = {
 }]
 }
 raid_role = "one fewer reinforcement in the column"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "DAMAGE"
+}
 id = &"b_protocol_spawner"
 proto_id = "SPAWNER"

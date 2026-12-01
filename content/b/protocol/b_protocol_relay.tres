@@ -25,5 +25,14 @@ ops = {
 }]
 }
 raid_role = "hacked junction (one free fork switch)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "BLOCK"
+}
 id = &"b_protocol_relay"
 proto_id = "RELAY"

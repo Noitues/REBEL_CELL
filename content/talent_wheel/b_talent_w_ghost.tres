@@ -27,5 +27,16 @@ ops = {
 tier = "SIGNATURE"
 tag = "SLOW"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "HACKER"
+grower_tier = "SIGNATURE"
 id = &"b_talent_w_ghost"
 proto_id = "W_GHOST"

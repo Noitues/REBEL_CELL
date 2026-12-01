@@ -56,5 +56,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray()
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE", "INDIRECT")
+delivery = "DIRECT"
+range_band = "FAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_mortar"
 proto_id = "MORTAR"

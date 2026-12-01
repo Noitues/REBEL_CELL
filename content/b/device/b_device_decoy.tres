@@ -23,5 +23,20 @@ ops = {
 "rule": "r_dev_decoy"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_device_decoy"
 proto_id = "DECOY"

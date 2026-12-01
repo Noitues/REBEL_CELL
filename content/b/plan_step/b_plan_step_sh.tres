@@ -24,5 +24,14 @@ ops = {
 "sel": "corp_all"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "BLOCK"
+}
 id = &"b_plan_step_sh"
 proto_id = "sh"

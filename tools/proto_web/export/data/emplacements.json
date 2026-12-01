@@ -168,5 +168,99 @@
     }
    ]
   }
+ },
+ "asset_rows": [
+  {
+   "id": "TURRET",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "SURGE"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "RELAY",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "INTEL"
+   ],
+   "delivery": "AURA"
+  },
+  {
+   "id": "NODE",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "INTEL"
+   ],
+   "delivery": "AURA"
+  },
+  {
+   "id": "SPAWNER",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "HUNT"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "CACHE",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "FLOW"
+   ],
+   "delivery": "PLACED"
+  },
+  {
+   "id": "FIREWALL",
+   "object_type": "SITE_ASSET",
+   "scope": "RAID",
+   "family": [
+    "GUARD"
+   ],
+   "delivery": "PLACED"
+  }
+ ],
+ "hooks": {
+  "TURRET": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "RELAY": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "NODE": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "SPAWNER": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "CACHE": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  },
+  "FIREWALL": {
+   "trigger": "ON_RAID_START",
+   "filters": [],
+   "verb": "MODIFY_RULE",
+   "scaler": null
+  }
  }
 }

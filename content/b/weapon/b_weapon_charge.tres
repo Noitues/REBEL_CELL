@@ -46,5 +46,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "SAPPER"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("GUARD", "BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_charge"
 proto_id = "CHARGE"

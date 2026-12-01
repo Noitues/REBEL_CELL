@@ -1,5 +1,5 @@
 class_name BStatusData
-extends BContentData
+extends BTaggedData
 ## A Takeover status (statuses.json). Holder = who carries it; duration_rule = how it ends. The behavior
 ## is a closed set of handlers in rule code (slice S3); the numbers it uses are config levers named here.
 
@@ -24,6 +24,11 @@ const DURATION_RULES: Array[String] = ["", "count", "decay", "perm", "seal", "us
 @export var init_text: bool = false
 ## True for the five runner-side debuffs the corp inflicts on the runner (statuses.json `debuffs`).
 @export var runner_debuff: bool = false
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template state word this status is ("" = no template word).
+@export var state_id: String = ""
 
 
 func kind_name() -> String:

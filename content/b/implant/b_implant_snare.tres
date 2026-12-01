@@ -32,5 +32,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
 id = &"b_implant_snare"
 proto_id = "SNARE"

@@ -1,5 +1,5 @@
 class_name BClassData
-extends BContentData
+extends BTaggedData
 ## One of the four operative classes (classes.json, plus the class card lists of cards.json `classes`).
 ## Weapon types and raid roles are plain strings: the raid kit is on hold (RAID HOLD 2026-11-14).
 
@@ -19,6 +19,13 @@ extends BContentData
 @export var class_roles: PackedStringArray = PackedStringArray()
 ## cards.json `classes[i].starter`: the starter card ids (must equal class_starter_deck).
 @export var starter_cards: PackedStringArray = PackedStringArray()
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
+## Template fire patterns: AUTO, HEAVY, RAMP, ALPHA, BUILD, TECH.
+@export var fire_pattern: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

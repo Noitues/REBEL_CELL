@@ -31,5 +31,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). COST: your first implant is switched off in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): 2 damage at END TURN to each corp segment whose protocol you switched off one by one (a blanket JAM does not count). Costs 1. COST: your first implant is switched off in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("JAM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "DAMAGE"
+}
 id = &"b_unique_u_disable"
 proto_id = "U_DISABLE"

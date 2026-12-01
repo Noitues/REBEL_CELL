@@ -34,5 +34,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. COST: playing it costs you 1 health."
 text_up1 = "UNIQUE POWER (lasts the fight): when the corp takes one of your segments it first deals 6 (area) to both corp neighbors. Costs 0. COST: playing it costs you 1 health."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_LOSE",
+"verb": "DAMAGE"
+}
 id = &"b_unique_u_dead"
 proto_id = "U_DEAD"

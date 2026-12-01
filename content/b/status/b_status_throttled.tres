@@ -34,5 +34,15 @@ duration_rule = "used"
 init_lever = ""
 init_text = false
 runner_debuff = true
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_throttled"
 proto_id = "THROTTLED"

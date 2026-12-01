@@ -9,5 +9,9 @@ text = "pays for kills and savings"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_econ"
 proto_id = "ECON"

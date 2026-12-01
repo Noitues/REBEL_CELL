@@ -53,5 +53,15 @@ duration_rule = "count"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_POSITION", "IF_LOW"],
+"scaler": null,
+"trigger": "ON_STATE_EXPIRES",
+"verb": "APPLY"
+}
 id = &"b_status_reboot"
 proto_id = "REBOOT"

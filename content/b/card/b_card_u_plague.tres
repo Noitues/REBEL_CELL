@@ -62,5 +62,23 @@ unique_def = {
 "tx": "adds 1 GLITCH junk payload to your deck when you take it"
 }
 }
+rarity5 = "UNIQUE"
+tag_class = "SAPPER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
 id = &"b_card_u_plague"
 proto_id = "U_PLAGUE"

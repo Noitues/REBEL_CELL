@@ -64,5 +64,23 @@ unique_def = {
 "tx": "the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)"
 }
 }
+rarity5 = "UNIQUE"
+tag_class = "GUNNER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
 id = &"b_card_u_chain"
 proto_id = "U_CHAIN"

@@ -69,5 +69,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("INTEL", "RIG")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
 id = &"b_card_syscall"
 proto_id = "SYSCALL"

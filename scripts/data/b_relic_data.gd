@@ -1,5 +1,5 @@
 class_name BRelicData
-extends BContentData
+extends BTaggedData
 ## A relic (campaign.json `relics`): a raid reward kept for the campaign. Its effect is a rule in the raid
 ## slice; only the name and text are data here.
 

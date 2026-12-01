@@ -58,5 +58,23 @@ ops_tgt_hp_max = [3, 4, 4]
 why = ""
 up2_rider = "exp"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
 id = &"b_card_splice"
 proto_id = "SPLICE"

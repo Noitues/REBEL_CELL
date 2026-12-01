@@ -31,5 +31,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_TURN_END",
+"verb": "BLOCK"
+}
 id = &"b_implant_overcharge"
 proto_id = "OVERCHARGE"

@@ -182,6 +182,81 @@ emplacement_ops = {
 }]
 }
 }
+site_asset_rows = [{
+"delivery": "PLACED",
+"family": ["SURGE"],
+"id": "TURRET",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "AURA",
+"family": ["INTEL"],
+"id": "RELAY",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "AURA",
+"family": ["INTEL"],
+"id": "NODE",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["HUNT"],
+"id": "SPAWNER",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["FLOW"],
+"id": "CACHE",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}, {
+"delivery": "PLACED",
+"family": ["GUARD"],
+"id": "FIREWALL",
+"object_type": "SITE_ASSET",
+"scope": "RAID"
+}]
+emplacement_hooks = {
+"CACHE": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"FIREWALL": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"NODE": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"RELAY": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"SPAWNER": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+},
+"TURRET": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+}
 site_slot_levers = {
 "buySlot": 30,
 "buySlotMax": 2,

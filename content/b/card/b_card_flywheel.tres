@@ -72,5 +72,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "GAIN"
+}
 id = &"b_card_flywheel"
 proto_id = "FLYWHEEL"

@@ -1,5 +1,5 @@
 class_name BRoleData
-extends BContentData
+extends BTaggedData
 ## A raid role (roles.json `roles`): the tag weapons, devices, mods, traits and talents carry, which chains
 ## read. Which item holds which role is BRaidRulesData.role_tab.
 

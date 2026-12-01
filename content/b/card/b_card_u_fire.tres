@@ -61,5 +61,23 @@ unique_def = {
 "tx": "the corp retakes 1 more segment a turn in every fight"
 }
 }
+rarity5 = "UNIQUE"
+tag_class = "GUNNER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
 id = &"b_card_u_fire"
 proto_id = "U_FIRE"

@@ -46,5 +46,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
 text_up1 = "UNIQUE POWER (lasts the fight): SPLICE takes a corp segment of any integrity, costs 0 and draws 1. Costs 0. COST: you start every fight FRAGILE 2 (segments you take enter with less integrity for 2 turns)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_key"
 proto_id = "U_KEY"

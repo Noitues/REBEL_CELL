@@ -29,5 +29,20 @@ ops = {
 "rule": "r_dev_cover_armor"
 }]
 }
+rarity5 = "COMMON"
+tag_class = "FIXER"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray("HELD")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_device_barricade"
 proto_id = "BARRICADE"

@@ -131,5 +131,23 @@ ops_tgt_hp_max = []
 why = "needs one of your segments next to a corp segment with integrity above the floor"
 up2_rider = "plate"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": "EQUAL_TO",
+"trigger": "ON_PLAY",
+"verb": "GAIN"
+}
 id = &"b_card_spillway"
 proto_id = "SPILLWAY"

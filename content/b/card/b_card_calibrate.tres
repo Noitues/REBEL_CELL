@@ -89,5 +89,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+card_kind = "POS"
+keywords = PackedStringArray()
+card_target = "DIR"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MOVE"
+}
 id = &"b_card_calibrate"
 proto_id = "CALIBRATE"

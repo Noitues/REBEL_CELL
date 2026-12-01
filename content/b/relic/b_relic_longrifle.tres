@@ -6,5 +6,9 @@
 script = ExtResource("1_b")
 display_name = "Long Rifle schematics"
 text = "The Long Rifle joins the shop."
+object_type = "RAID_RELIC"
+scope = "RAID"
+family = PackedStringArray("HUNT")
+tag_hook = {}
 id = &"b_relic_longrifle"
 proto_id = "longrifle"

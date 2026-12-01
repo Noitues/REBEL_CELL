@@ -41,6 +41,9 @@ const ENUM_LISTS: Array[String] = ["hooks", "rules", "flags", "named_ops", "powe
 @export var hook_doc: Dictionary = {}
 ## Statuses the engine uses that are not rows of statuses.json: id -> description.
 @export var internal_statuses: Dictionary = {}
+## SY18 (prototype TS-A): the nearest template word of each page id: {hooks: id -> trigger, conditions: id -> filter, counts: id -> scaler};
+## null = none. (Each `ops` entry also carries its `template_word`, the verb.)
+@export var template_words: Dictionary = {}
 
 
 func kind_name() -> String:

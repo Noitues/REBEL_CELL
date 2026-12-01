@@ -1,5 +1,5 @@
 class_name BDeviceLinkData
-extends BContentData
+extends BTaggedData
 ## A link effect (devices.json `link_effects`): what two operatives of the classes in the pair id (for example
 ## "FIXER+GUNNER") get while linked. `effect_key` is the prototype's effect code (`k`).
 

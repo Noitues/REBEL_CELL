@@ -29,5 +29,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": ["IF_COUNT", "IF_SCOPE"],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "REPEAT"
+}
 id = &"b_implant_livewire"
 proto_id = "LIVEWIRE"

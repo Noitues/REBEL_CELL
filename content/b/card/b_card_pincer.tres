@@ -100,5 +100,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "GUNNER"
+card_kind = "POS"
+keywords = PackedStringArray()
+card_target = "ADJ"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": ["IF_POSITION"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
 id = &"b_card_pincer"
 proto_id = "PINCER"

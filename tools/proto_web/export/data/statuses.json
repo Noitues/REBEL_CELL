@@ -33,6 +33,13 @@
       "min1": true
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -60,6 +67,13 @@
       }
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -89,6 +103,13 @@
       ]
      }
     ]
+   },
+   "state_id": "WEAKENED",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
    }
   },
   {
@@ -126,6 +147,13 @@
       ]
      }
     ]
+   },
+   "state_id": "CORRODE",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -167,6 +195,13 @@
       }
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -212,6 +247,15 @@
       }
      }
     ]
+   },
+   "state_id": "EXPOSED",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -238,6 +282,13 @@
       }
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -263,6 +314,13 @@
       }
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -298,6 +356,13 @@
       ]
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -334,6 +399,13 @@
       ]
      }
     ]
+   },
+   "state_id": "JAMMED",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -385,6 +457,13 @@
       ]
      }
     ]
+   },
+   "state_id": "GUARDED",
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -408,6 +487,13 @@
       "turns": 1
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -471,6 +557,16 @@
       ]
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_STATE_EXPIRES",
+    "filters": [
+     "IF_POSITION",
+     "IF_LOW"
+    ],
+    "verb": "APPLY",
+    "scaler": null
    }
   },
   {
@@ -509,6 +605,13 @@
       ]
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "APPLY",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -538,6 +641,13 @@
       ]
      }
     ]
+   },
+   "state_id": "SEALED",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -570,6 +680,13 @@
       ]
      }
     ]
+   },
+   "state_id": "GUARDED",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -603,6 +720,15 @@
       }
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -646,6 +772,13 @@
       ]
      }
     ]
+   },
+   "state_id": "STUN",
+   "hook": {
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -667,6 +800,13 @@
       "floor": 0
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -701,6 +841,13 @@
       ]
      }
     ]
+   },
+   "state_id": "MARKED",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
    }
   },
   {
@@ -737,6 +884,13 @@
       ]
      }
     ]
+   },
+   "state_id": "GUARDED",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "DAMAGE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -773,6 +927,13 @@
       ]
      }
     ]
+   },
+   "state_id": null,
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STACK"
    }
   },
   {
@@ -808,6 +969,15 @@
       ]
      }
     ]
+   },
+   "state_id": "MARKED",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -834,6 +1004,13 @@
       "turns": 1
      }
     ]
+   },
+   "state_id": "GUARDED",
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
    }
   },
   {
@@ -861,6 +1038,13 @@
       }
      }
     ]
+   },
+   "state_id": "WEAKENED",
+   "hook": {
+    "trigger": "ON_DAMAGE_TAKEN",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

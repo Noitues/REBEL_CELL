@@ -16,5 +16,15 @@ ops = {
 "rule": "r_interest_cap"
 }]
 }
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_trait_investor"
 proto_id = "INVESTOR"

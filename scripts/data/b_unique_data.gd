@@ -1,5 +1,5 @@
 class_name BUniqueData
-extends BContentData
+extends BTaggedData
 ## A unique power card (uniques.json): a power that lasts the fight, paid for with a cost kind. The cost
 ## and effect numbers are inside prototype functions until S1b; `cost_n` and the texts are data.
 
@@ -24,6 +24,23 @@ const COST_KINDS: Array[String] = ["corphp", "counter", "esc", "harden", "implan
 @export var ops: Dictionary = {}
 @export_multiline var text_base: String = ""
 @export_multiline var text_up1: String = ""
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template rarity: STARTER, COMMON, UNCOMMON, RARE, EPIC or UNIQUE ("" = none).
+@export var rarity5: String = ""
+## Template card kind: ATTACK, POWER or POS (the old `kind` stays).
+@export var card_kind: String = ""
+## Template keywords: EXHAUST, INNATE, ONE_PER_CELL, JUNK, UNPLAYABLE.
+@export var keywords: PackedStringArray = PackedStringArray()
+## Template target word (the old `target` in upper case).
+@export var card_target: String = ""
+## How long a copy lives: DECK, FIGHT or TURN.
+@export var lifetime: String = ""
+## Where a copy comes from: REWARD, STARTER, CREATED or CORP.
+@export var origin: String = ""
+## The zone a copy enters: DRAW, DISCARD, HAND or EXHAUST.
+@export var enters: String = ""
 
 
 func kind_name() -> String:

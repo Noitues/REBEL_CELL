@@ -29,5 +29,16 @@ ops = {
 "op": "start_mod"
 }]
 }
+rarity5 = "RARE"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "APPLY"
+}
 id = &"b_implant_ironhide"
 proto_id = "IRONHIDE"

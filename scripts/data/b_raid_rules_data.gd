@@ -19,6 +19,10 @@ extends BContentData
 @export var turret_sites: PackedInt32Array = PackedInt32Array()
 ## Emplacement kind -> {"asset": [ops], "slot": [ops]} (what an asset / a defense slot of that kind does).
 @export var emplacement_ops: Dictionary = {}
+## SY18 (prototype TS-A tag schema, data only): the claimed-site asset kinds as template rows ({id, object_type SITE_ASSET, scope, family[],
+## delivery}) and the hook of each kind's ops ({trigger, filters, verb, scaler}) by kind.
+@export var site_asset_rows: Array = []
+@export var emplacement_hooks: Dictionary = {}
 @export var site_slot_levers: Dictionary = {}
 ## Raid length / strength tables: lever copies, the Heat -> unit health percent samples, the Heat marks of a raid.
 @export var raid_level_levers: Dictionary = {}

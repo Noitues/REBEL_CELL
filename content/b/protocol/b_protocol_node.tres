@@ -32,5 +32,14 @@ ops = {
 }]
 }
 raid_role = "intel (see one hidden corp unit)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "DAMAGE"
+}
 id = &"b_protocol_node"
 proto_id = "NODE"

@@ -33,5 +33,15 @@ duration_rule = "used"
 init_lever = ""
 init_text = false
 runner_debuff = true
+state_id = "MARKED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_traced"
 proto_id = "TRACED"

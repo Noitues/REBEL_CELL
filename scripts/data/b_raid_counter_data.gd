@@ -10,6 +10,15 @@ extends BContentData
 @export_multiline var why: String = ""
 
 
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## Families that answer this unit (template).
+@export var answered_by_family: PackedStringArray = PackedStringArray()
+## Damage types that answer this unit.
+@export var answered_by_damage_type: PackedStringArray = PackedStringArray()
+## Damage tags that answer this unit.
+@export var answered_by_damage_tag: PackedStringArray = PackedStringArray()
+
+
 func kind_name() -> String:
 	return "raid_counter"
 
