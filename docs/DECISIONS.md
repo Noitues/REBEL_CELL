@@ -12013,3 +12013,19 @@ Source: port-campaign-b 2bf2bf65c (the designer answered in the port session). R
 - Effect on the prototype session: V59a (fight targets) is finished and landed; then NO further balance or content
   drops and no K6 / K7 data systems until the tag template (session "Power-grower tag template", branch tag-template,
   docs/design/power_template/) lands. That session reads tools/proto_web/export/data read-only.
+
+## 2026-11-30 Designer: HQ boss pitches round 1 feedback (P1-P3)
+Pitches: https://claude.ai/artifact/RP8aFXnYEKBTXmpVM6Crss. Designer's words, verbatim:
+1. Autoclave: "I like this idea, but I would tweak it." "Have a fixed barrier sitting between two wedges (at 3'o'clock) and any slice passing through it is cleansed." "Quarantine is a set set of wedges (shown beforehand) and when turn ends, those are sealed off" "Phase 3 to me would see the quarantine fields expand and the number of sterilization barrier increase"
+2. Caregiver: "Didn't love this idea. seems very frustrating with very little puzzle." "I did like the exact value damage, but this is very difficult to control as a player and would be quite frustrating"
+3. The Bloom: "I like this idea" "Player starts with a small little wedge vs the large combined wedge of the boss. A turn pattern of something like divide -> attack (feed) -> rest -> repeat" "I think change roots to something that absorbs your wedges, and you need to fend it off or it becomes part of that wedge. Turn pattern becomes divide -> consume/absorb -> rest -> repeat" "Puzzle: Not sure we need the heart part. Doesn't fit here. Any other phase 3 ideas for escalating? Or is it escalated enough?"
+4. The Ward: "THis idea sounds cool, but your details don't fulfill that coolness. Harvest this one for micro detail ideas and lets rework the idea to be more akin to an ER we are triaging incoming issues. Something like we own all the wedges except a couple (our current patients) and on the outside coming in is a set of new patients. On turn end they will take over those spots. We are given triage cards that target one of our own wedges and will block an incoming patient. Each block does damage to the Enemy HQ. Escalate by the waves of incoming patients and how the patients spread virus when on the wheel"
+5. Informed Consent: "I like this idea, but I think first we need to punish the player, and have the Boss provide trade offs to reduce the punishment but at the cost the final phase is stronger" "Make sure we get 5+ punishments, and only ever get 3 helps (randomly from the 5+ list)"
+6. New: "DNA idea: The whole building is a double-helix DNA strand, so why don't we give the boss phases based ont he nucleotides, or different behaviors based on the active necleotide pair, or something. Brainstorm this idea."
+- P1: "Carry all of them another round. In the end I want a set of 3+ bosses that could be the HQ and we randomly select at campaign start time"
+- P2: "I think bneched players for every fight. Guessing it plays like a set of potions in Slay the Spire, one time use, pay to regain their use at a shop"
+  Rule: benched operatives give one-time assists in EVERY fight (not only the boss); a used assist is restored by paying at a shop. A new power-grower type for the tag template.
+- P3: "A but not only another wave, but also tune each wave to maybe have more in it"
+  Rule: after a lost boss fight, the extra-tough Heat 100 retry raid adds one more wave AND bigger waves.
+Routing: the prototype writes pitch round 2 (all six; the Caregiver keeps only its exact-value-damage idea if any) and records P1-P3 in the v2 GDD. The bench-assist rule (P2) goes to the tag-template session as an object type.
+(Mirrored from port-campaign-b docs/DECISIONS.md. Rules recorded in docs/design/campaign_b/PORT_SPEC.md section 18; pitch round 2: docs/handoff/vs1/sheets/hq_boss_pitches_r2.html.)

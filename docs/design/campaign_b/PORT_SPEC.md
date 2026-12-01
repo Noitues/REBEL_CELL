@@ -494,9 +494,15 @@ answers: Solace HQ boss vision".
    switches its ability back on. The corp still never scales off the player's build.
 2. **One wheel, three phases.** The wheel transforms in place between phases; each phase tests a different thing
    (the engine, endurance, a puzzle) and may carry its own rule or mechanic. The wheel stays the center.
-3. **One operative fights; each benched operative gives a one-time assist** the player triggers. Whether assists also
-   exist in regular fights is OPEN (answered in the pitches, then ruled).
+3. **One operative fights; each benched operative gives a one-time assist** the player triggers. Ruled 2026-11-30
+   (P2): assists exist in EVERY fight, not only the boss. They work like potions: one use, and a used assist is
+   bought back at a shop. This is a new power-grower type; its data shape belongs to the tag template.
 4. **Losing the boss fight starts an immediate, extra-tough Heat 100 raid.** Survive it and the player gets another
    attempt at the boss; fail it and the campaign is lost. (The operative who lost the fight is lost, as in any netrun.)
+   Ruled 2026-11-30 (P3): the retry raid is the Heat 100 raid with one more wave AND more units in each wave.
 5. Solace fantasy: no single choice yet (sterile / smothering care / growth); pitches show a mix.
-The HQ boss in the prototype and the port stays the stub until a pitch is picked.
+6. **A set of bosses, one per campaign (P1).** The goal is 3 or more finished HQ bosses per corp; one is picked at
+   random (seeded) at campaign start. All pitches are carried another round; none is picked yet.
+The HQ boss in the prototype and the port stays the stub until the set is picked. Pitch rounds:
+`docs/handoff/vs1/sheets/hq_boss_pitches.html` (round 1), `hq_boss_pitches_r2.html` (round 2). Designer's words:
+`docs/DECISIONS.md` "2026-11-30 Designer: HQ boss pitches round 1 feedback (P1-P3)".
