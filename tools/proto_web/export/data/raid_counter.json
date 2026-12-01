@@ -1,0 +1,65 @@
+{
+ "note": "Draft rock-paper-scissors chart (first draft, designer to confirm): unit id (units.json) -> the role (roles.json) that counters it. Data only: no rule reads it yet (the bench and the view text use it); 'any' = no counter needed. alt_role = a second role that also answers it.",
+ "counters": [
+  {
+   "unit": "B",
+   "counter_role": "SLOW",
+   "alt_role": "BOMBARD",
+   "why": "2 cells a tick: tar / jams / block stop it mid-step"
+  },
+  {
+   "unit": "D",
+   "counter_role": "BOMBARD",
+   "alt_role": null,
+   "why": "swarm, flies over BLOCK / TAR / MINE"
+  },
+  {
+   "unit": "E",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "suppresses TECH first"
+  },
+  {
+   "unit": "F",
+   "counter_role": "SUPPORT",
+   "alt_role": null,
+   "why": "walks in from behind"
+  },
+  {
+   "unit": "H",
+   "counter_role": "SHRED",
+   "alt_role": null,
+   "why": "armor 1, resists SNIPE until exposed"
+  },
+  {
+   "unit": "M",
+   "counter_role": "SNIPE",
+   "alt_role": null,
+   "why": "kill early; punishes clumping"
+  },
+  {
+   "unit": "R",
+   "counter_role": "SHRED",
+   "alt_role": null,
+   "why": "armor 2, resists SNIPE until exposed"
+  },
+  {
+   "unit": "S",
+   "counter_role": "SUPPORT",
+   "alt_role": "DECOY",
+   "why": "pins the nearest operator"
+  },
+  {
+   "unit": "T",
+   "counter_role": "any",
+   "alt_role": null,
+   "why": "no resistance"
+  },
+  {
+   "unit": "W",
+   "counter_role": "BLOCK",
+   "alt_role": "MEND",
+   "why": "smashes devices"
+  }
+ ]
+}

@@ -66,7 +66,9 @@ function runRaidJob(p) {
 }
 /* v58: the shield table. One cell = one defense row x one Heat, p.seeds raids on B2 (seed 800 + 37 k, the role line cycles through the five lines, so a crew row is mixed roles). Rows: assets (no operative at the site; the one operative waits at HQ),
    alone (the defender, no bots), bots (the defender + 2 bots on even k, 3 on odd k), crew3 (defender + 2 supporters from A2 and B3, no bots). The Heat 0 column of the designer table is not measured: the game has no raid below Heat 25 (the scenario builder reads heat 0 as 50). */
-const SHIELD_ROWS = ["assets", "alone", "bots", "crew3"];
+const SHIELD_ROWS = ["assets", "alone", "bots", "mix3", "two3", "one3"];
+/* v58-3: crew rows. mix3 = three operatives from three different role lines, two3 = from two lines, one3 = the three of one line (the v58 crew3). Devices: device i comes from the line of operative i. */
+const CREWLINES = { mix3: [0, 1, 2], two3: [0, 1, 0], one3: [0, 0, 0] };
 function runShieldJob(p) {
   const X = require("./load.js"); X.FCS.bot = 1; applyLevers(X, p.levers);
   const rows = [];
@@ -75,9 +77,10 @@ function runShieldJob(p) {
     try {
       const line = LINES[k % LINES.length];
       const sp = X.AM.rrefSpec(line, "ok", p.heat === 0 ? 25 : p.heat);
-      const sup = p.row === "crew3" ? 2 : 0;
+      const sup = CREWLINES[p.row] ? 2 : 0;
       const spec = { kind: "raid", seed: 800 + 37 * k, heat: p.heat === 0 ? 1 : p.heat, doctrine: "STANDARD", site: { target: "B2", claimNeighbors: ["A2", "B3"], defender: p.row === "assets" ? 0 : 1, supporters: sup }, ...JSON.parse(JSON.stringify(sp)) };
       spec.crew = spec.crew.slice(0, 1 + sup);
+      if (CREWLINES[p.row]) { const cl = CREWLINES[p.row].map(o => X.AM.rrefSpec(LINES[(k + o) % LINES.length], "ok", p.heat)); spec.crew = cl.map((s, i) => JSON.parse(JSON.stringify(s.crew[i]))); spec.devices = cl.map((s, i) => s.devices[i]); }
       X.CL.botCount = p.row === "bots" ? 2 + (k % 2) : 0;
       const C = X.DEV.scenarioBuild(spec); C.rosterOn = true;
       const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
@@ -186,7 +189,7 @@ function buildJobs(tables, o) {
   if (tables.includes("spread")) raidSet("spread", ["weak", "ok", "strong"], ["alone", "+1", "+2", "dormant"]);
   if (tables.includes("role")) raidSet("role", ["ok"], ["alone", "+1"], HEATS3);
   if (tables.includes("route")) { plan.route = []; for (const heat of [25, 50, 75, 100]) for (const cfg of ["alone", "+1", "+2"]) for (const two of [0, 1]) for (const hqOp of [0, 1]) for (const line of LINES) plan.route.push(add({ kind: "route", heat, cfg, two, hqOp, line, str: "ok", seeds: S })); }
-  if (tables.includes("shield")) { plan.shield = []; for (const row of SHIELD_ROWS) for (const heat of [25, 50, 75, 100]) plan.shield.push(add({ kind: "shield", row, heat, seeds: o.seeds || 30 })); }
+  if (tables.includes("shield")) { plan.shield = []; for (const row of SHIELD_ROWS.filter(r => !process.env.ROWS || process.env.ROWS.split(",").includes(r))) for (const heat of [25, 50, 75, 100]) plan.shield.push(add({ kind: "shield", row, heat, seeds: o.seeds || 30 })); }
   if (tables.includes("purge")) { plan.purge = []; for (const n of [4, 3, 2]) for (const line of LINES) plan.purge.push(add({ kind: "purge", n, line, str: "ok", heat: 100, seeds: S })); }
   if (tables.includes("fights")) { plan.fights = []; for (const [cell] of FCELLS.filter(c => !process.env.FC || process.env.FC.split(",").includes(c[0]))) for (const b of FBUILDS) plan.fights.push(add({ kind: "fights", cell, build: b, seeds: o.seeds || 20 })); }
   if (tables.includes("campaign") && o.seedlist) { plan.campaign = o.seedlist.map(sd => add({ kind: "campaign", s0: sd, s1: sd })); }
@@ -235,10 +238,10 @@ function render(table, res, plan, o, build) {
   } else if (table === "shield") {
     const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
     const f1 = x => Math.round(10 * x) / 10;
-    const T = { assets: [50, 25, 0, 0], alone: ["<=30", "<=30", 0, 0], bots: [90, 60, 30, 0], crew3: [95, 85, 50, 15] };
-    const NM = { assets: "Site assets only (no operative at the site)", alone: "One operative alone (no bots)", bots: "One operative + 2-3 bots", crew3: "Reference crew of 3 (defender + 2 supporters), mixed roles" };
+    const T = { assets: [50, 25, 0, 0], alone: ["<=30", "<=30", 0, 0], bots: [90, 60, 30, 0], mix3: [95, 85, 50, 15], two3: ["< mix", "< mix", "< mix", "< mix"], one3: ["< mix", "< mix", "< mix", "< mix"] };
+    const NM = { assets: "Site assets only (no operative at the site)", alone: "One operative alone (no bots)", bots: "One operative + 2-3 bots", mix3: "Crew of 3, mixed roles (3 role lines)", two3: "Crew of 3, two role lines", one3: "Crew of 3, one role line" };
     const heats = [25, 50, 75, 100]; const rowsH = [], rowsQ = [];
-    for (const row of SHIELD_ROWS) {
+    for (const row of SHIELD_ROWS.filter(r => !process.env.ROWS || process.env.ROWS.split(",").includes(r))) {
       const cs = heats.map(h => { const ks = sub(res, plan, p => p.row === row && p.heat === h); const rr = []; for (const k of ks) { const r = res.get(k); if (r && r.rows) rr.push(...r.rows); } const ok = rr.filter(x => !x.err && x.ok && x.held != null); return { n: ok.length, err: rr.length - ok.length, held: pct(ok.filter(x => x.held).length, ok.length), hq: f1(ok.reduce((a, x) => a + x.hq, 0) / Math.max(1, ok.length)), hqMed: med(ok.map(x => x.hq)), clean: pct(ok.filter(x => x.hq === 0).length, ok.length), cleanSite: pct(ok.filter(x => x.hq === 0 && x.held).length, ok.length), reach: pct(ok.filter(x => x.reach).length, ok.length), fell: f1(ok.reduce((a, x) => a + x.fell, 0) / Math.max(1, ok.length)) }; });
       cs.forEach((c, i) => { const m = `shield.${row}.${heats[i]}.`; Object.assign(metrics, { [m + "held"]: c.held, [m + "hq"]: c.hq, [m + "hqMed"]: c.hqMed, [m + "clean"]: c.clean, [m + "reach"]: c.reach }); });
       rowsH.push([NM[row], ...cs.map(c => (c.held === null ? "-" : c.held + "%") + (c.err ? " (err " + c.err + ")" : ""))]); rowsH.push(["  target", ...T[row].map(x => x === "-" ? "-" : (typeof x === "number" ? x : x) + (x === "-" ? "" : "%"))]);

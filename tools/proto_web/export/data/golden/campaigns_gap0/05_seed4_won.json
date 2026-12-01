@@ -6,7 +6,12 @@
   "siteShield": 0,
   "stickerFixed": 0,
   "junkGlitch": 1,
-  "gap1129": 0
+  "gap1129": 0,
+  "mixRule": 0,
+  "hqRaidCapPct": 20,
+  "siteRaidHp50": 130,
+  "siteRaidHp75": 200,
+  "siteRaidHp100": 320
  },
  "ops": "HACKER+GUNNER",
  "won": true,
