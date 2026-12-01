@@ -12189,3 +12189,22 @@ Designer's words, typed in the prototype session. These replace the matching "OV
   tests until we have the content in place. We will be getting false positives and negatives till we have all the
   pieces in place". Consequence: content drops stop running the campaign / fight win-rate benches; they keep the
   correctness checks (replays, fuzzers, fixtures, preview = result).
+
+### 2026-12-01: Designer rulings on the wheels summary (`docs/handoff/vs1/sheets/growth_summary_2026-12-01.html`)
+Designer's words, typed in the prototype session.
+- **1A: two wheels stay** (talents on the operative's wheel, doctrines on the cell's /root wheel).
+- **2A: the design shape stands**: signature = the operative's ability with a netrun form and a raid form; major
+  talents change it; minor talents are passives or bench effects; doctrines are rules about how tags interact;
+  implants are single unique triggers.
+- **3:** "Give me all the things organized by Class. Recall only signatures are class specific, rest are common
+  (though open to a small set of class specific)".
+- **/root wheel redesign:** "Doctrines, while I had envisioned one per /root wedge, that would result in a huge
+  amount of things, so I am ok if we have the smaller set. I think the design change this drives though is we divide
+  the full /root wheel into the 6-8 doctrine wedges (whatever number divides well), and then we subdivide each
+  doctrine wedge into the integrity set. So if we have 36 integrity, each of the 6 doctinre wedges is divided into 6
+  sub-wedges. If any subwedge is corrupted, then the whole doctrine is disabled. Make repair and targetted repair
+  very valuable."
+- **Doctrine look:** "We also need to think about visual distinction between the reward that gives talent options
+  and the reward that gives doctrines, to ensure its not confused. The shapes are different which help, but we should
+  engage the art pass session to mock up some doctrine visuals that are distinct from talents but still thematic to
+  our art bibile." Routed to art-pass through the port session (the prototype session does not contact art-pass).
