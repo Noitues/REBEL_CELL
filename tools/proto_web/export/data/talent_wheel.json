@@ -18,7 +18,19 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "SHRED"
+   "tag": "SHRED",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_chain",
@@ -36,8 +48,18 @@
      }
     ]
    },
-   "tier": "",
-   "tag": ""
+   "tier": "SEAM",
+   "tag": "",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_deadshot",
@@ -62,7 +84,19 @@
     ]
    },
    "tier": "SIGNATURE",
-   "tag": "SNIPE"
+   "tag": "SNIPE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "GUNNER",
+   "family": [
+    "HUNT"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_edge",
@@ -81,7 +115,17 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "DAMAGE"
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_foreman",
@@ -102,7 +146,19 @@
     ]
    },
    "tier": "SIGNATURE",
-   "tag": "BLOCK"
+   "tag": "BLOCK",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "FIXER",
+   "family": [
+    "GUARD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_fuse",
@@ -125,7 +181,21 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "BOMBARD"
+   "tag": "BOMBARD",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_ghost",
@@ -154,7 +224,21 @@
     ]
    },
    "tier": "SIGNATURE",
-   "tag": "SLOW"
+   "tag": "SLOW",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_patch",
@@ -174,7 +258,19 @@
    },
    "tier": "MINOR",
    "tag": "MEND",
-   "new_1129": true
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_relay",
@@ -193,7 +289,19 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "SUPPORT"
+   "tag": "SUPPORT",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_rig",
@@ -213,7 +321,19 @@
    },
    "tier": "MINOR",
    "tag": "KIT",
-   "new_1129": true
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_sandbag",
@@ -234,7 +354,19 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "BLOCK"
+   "tag": "BLOCK",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_spike",
@@ -257,7 +389,21 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "SLOW"
+   "tag": "SLOW",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_till",
@@ -277,7 +423,19 @@
    },
    "tier": "MINOR",
    "tag": "ECON",
-   "new_1129": true
+   "new_1129": true,
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_tracer",
@@ -296,7 +454,19 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "SNIPE"
+   "tag": "SNIPE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_trigger",
@@ -315,7 +485,17 @@
     ]
    },
    "tier": "MINOR",
-   "tag": "DAMAGE"
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   },
   {
    "id": "b_talent_w_wreck",
@@ -340,7 +520,17 @@
     ]
    },
    "tier": "SIGNATURE",
-   "tag": "DAMAGE"
+   "tag": "DAMAGE",
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
   }
  ]
 }

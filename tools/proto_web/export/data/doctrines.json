@@ -34,6 +34,12 @@
       "at": 0
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -56,6 +62,12 @@
       "to": "B"
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -74,6 +86,12 @@
       }
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -99,6 +117,12 @@
       "at": 0
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -117,6 +141,12 @@
       "at": 2
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -142,6 +172,12 @@
       "at": 0
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -151,7 +187,8 @@
    "tx": "The plain column.",
    "ops": {
     "base": []
-   }
+   },
+   "hook": null
   },
   {
    "id": "SWARM",
@@ -176,6 +213,12 @@
       "at": 0
      }
     ]
+   },
+   "hook": {
+    "trigger": "ON_ROUND_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ],

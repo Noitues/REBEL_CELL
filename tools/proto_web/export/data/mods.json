@@ -19,6 +19,22 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [
+    "FAST",
+    "FLYING"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -39,6 +55,21 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [
+    "ARMOR"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -61,6 +92,19 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -86,6 +130,21 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_RANGE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -108,6 +167,19 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -130,6 +202,21 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [
+    "HUNT"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -150,6 +237,21 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [
+    "INTEL"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -172,6 +274,23 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "CORRODE"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [
+    "EXPOSED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -194,6 +313,23 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "family": [
+    "JAM"
+   ],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -219,6 +355,21 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [],
+   "damage_tags": [],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_POSITION"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -249,6 +400,25 @@
       }
      }
     ]
+   },
+   "object_type": "MOD",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "family": [
+    "BLAST"
+   ],
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

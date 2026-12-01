@@ -342,23 +342,48 @@
  "relics": {
   "armorer": {
    "n": "Armorer",
-   "tx": "Weapons merge at 2 copies instead of 3."
+   "tx": "Weapons merge at 2 copies instead of 3.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "RIG"
+   ]
   },
   "claymore": {
    "n": "Claymore",
-   "tx": "Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."
+   "tx": "Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "FUSE"
+   ]
   },
   "fence": {
    "n": "Fence",
-   "tx": "+1 credit every round."
+   "tx": "+1 credit every round.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "FLOW"
+   ]
   },
   "longrifle": {
    "n": "Long Rifle schematics",
-   "tx": "The Long Rifle joins the shop."
+   "tx": "The Long Rifle joins the shop.",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "HUNT"
+   ]
   },
   "quarter": {
    "n": "Quartermaster",
-   "tx": "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots). With weapon lockers: the unequipped ones carry too (the equipped ones stay in their operative's locker)."
+   "tx": "Every drafted weapon you end a raid with (equipped or not) carries into the next raid's inventory (up to its slots). With weapon lockers: the unequipped ones carry too (the equipped ones stay in their operative's locker).",
+   "object_type": "RAID_RELIC",
+   "scope": "RAID",
+   "family": [
+    "RIG"
+   ]
   }
  },
  "starter_weapon_bias": {

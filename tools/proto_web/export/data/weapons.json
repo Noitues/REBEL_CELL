@@ -113,6 +113,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -175,6 +199,32 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -228,6 +278,32 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -273,6 +349,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -321,6 +421,33 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "SAPPER",
+   "family": [
+    "GUARD",
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -377,6 +504,28 @@
       "n": 3
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -425,6 +574,28 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -464,6 +635,27 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -525,6 +717,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -576,6 +792,32 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -652,6 +894,28 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "FIXER",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -709,6 +973,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "HACKER",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "JAMMED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -758,6 +1046,33 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "fire_pattern": [
+    "HEAVY",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "EXPOSED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -805,6 +1120,27 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -869,6 +1205,33 @@
       "n": 0
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP",
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -931,6 +1294,33 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "LINE",
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -988,6 +1378,29 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "INDIRECT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1032,6 +1445,29 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "SAPPER",
+   "family": [
+    "GUARD"
+   ],
+   "fire_pattern": [
+    "AUTO",
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1086,6 +1522,28 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "SILENT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1140,6 +1598,31 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1204,6 +1687,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "GUNNER",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1252,6 +1759,30 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "AP"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1327,6 +1858,33 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM",
+    "BLAST"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [
+    "SLOWED"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1384,6 +1942,26 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "fire_pattern": [
+    "AUTO"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -1428,6 +2006,30 @@
       }
      }
     ]
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "KINETIC",
+   "damage_tags": [],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   }
  ]

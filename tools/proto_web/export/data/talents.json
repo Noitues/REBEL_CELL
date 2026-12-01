@@ -14,6 +14,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -30,6 +43,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -55,6 +81,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "BOTH",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -73,6 +112,17 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "SAPPER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -87,6 +137,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -102,6 +165,17 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -117,6 +191,19 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -134,6 +221,19 @@
       "n": 3
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -149,6 +249,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "FIXER",
+   "family": [
+    "FLOW"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -164,6 +277,19 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -179,6 +305,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -193,6 +332,19 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -211,6 +363,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "GUARD"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -228,6 +393,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -248,6 +426,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "FIXER",
+   "family": [
+    "INTEL"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -262,6 +453,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "FLOW"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -277,6 +481,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -292,6 +509,17 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -308,6 +536,19 @@
       "n": 0
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "GUNNER",
+   "family": [
+    "HUNT"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -323,6 +564,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "INTEL"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -338,6 +592,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -355,6 +622,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -370,6 +650,17 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -404,6 +695,21 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "SAPPER",
+   "family": [
+    "BLAST"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -433,6 +739,21 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -448,6 +769,17 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -463,6 +795,19 @@
       "n": 1
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -485,6 +830,21 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "HACKER",
+   "family": [
+    "CORRODE"
+   ],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -511,6 +871,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "HACKER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_COUNT"
    }
   },
   {
@@ -526,6 +899,17 @@
       "n": 2
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -542,6 +926,19 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "MAJOR",
+   "class": "NEUTRAL",
+   "family": [
+    "RIG"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
    }
   },
   {
@@ -563,6 +960,17 @@
       }
      }
     ]
+   },
+   "object_type": "TALENT",
+   "scope": "RAID",
+   "tier": "SIGNATURE",
+   "class": "GUNNER",
+   "family": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": "PER_STAR"
    }
   }
  ],

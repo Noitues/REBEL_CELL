@@ -1,0 +1,15 @@
+{
+ "note": "TS-A: object type ASSIST (template section 9, designer P2): a benched operative's one-time help in every fight, restocked by paying at a shop. Schema only; rows arrive with gap drop C7.",
+ "schema": [
+  "id",
+  "object_type",
+  "scope",
+  "class",
+  "family",
+  "rarity5",
+  "uses",
+  "restock",
+  "hook"
+ ],
+ "rows": []
+}

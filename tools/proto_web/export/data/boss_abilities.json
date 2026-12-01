@@ -1,0 +1,25 @@
+{
+ "note": "TS-A: corp-side axis boss_ability (template section 9): each HQ boss ability carries the same tags as everything else; growers read the tags, never a boss by name. Schema only; the five bosses of HQ_BOSSES.md come later.",
+ "schema": [
+  "id",
+  "boss",
+  "name",
+  "body",
+  "speed",
+  "layer",
+  "reach",
+  "approach",
+  "entry",
+  "focus",
+  "group",
+  "armor",
+  "shield",
+  "hp",
+  "damage_type",
+  "target_state",
+  "segment_state",
+  "punishes_family",
+  "switched_off_by"
+ ],
+ "rows": []
+}
