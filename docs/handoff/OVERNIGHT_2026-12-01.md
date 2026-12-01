@@ -71,3 +71,4 @@ included).
 - 04:02 C2 landed (game-v2 7f8133c10). SY21 brief committed; SY21 agent launched.
 - 04:47 SY21 merged (ff7f2d4e4): 48 talents both modes behind talentBoth, bench points, raid bench fraction. Fast tier re-run started.
 - 05:09 fast tier at ff7f2d4e4: 2555 tests, 0 failing. Morning report written at the top.
+- 05:54 C4 landed (game-v2 e7e0e1881). SY22 brief committed (carrier rule held, raid halves cell-wide); SY22 agent launched.
