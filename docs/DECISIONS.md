@@ -5018,3 +5018,12 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Scope: only the PRISM weapon's beam in raids. Red stays reserved everywhere else (glyphs, statuses, doctrines unchanged).
 - Art pass proposes Palette SIGN_RED #FF2A2A (neon red) for the beam, not PENCIL_THREAT #FF1C2C, so the beam does not
   read as the grease-pencil threat mark. No beam colour field exists yet (RW1 handoff); wiring is build's.
+
+## 2026-12-01 Designer: concepts to tell netrun combat-wheel wedge types apart, with per-type action animations (NW1)
+- Verbatim (user, art-pass session): "in parallel to all of this, can you develop some concepts for distinguishing the
+  type of wedges on the netrun combat wheel? Right now its just a letter, and that letter dictates the whole behavior of
+  it. In addition it would be nice to have unique animations for the wedge types...for instance a Turret wedge doing a
+  damage attack doesn't do the rotate slam, but instead lifts and fires bullets around the wheel at the target."
+- Art plan (NW1): concept mock-ups only, for designer review: a few directions for per-type wedge looks (shape, material,
+  icon, not only the letter) and a per-type action animation set (e.g. Turret lifts and fires rounds around the wheel at
+  the target instead of the rotate slam). Nothing ships before a pick; rules/state code unchanged.
