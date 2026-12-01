@@ -18339,3 +18339,63 @@ All five HQ boss designs ruled at pitch level: docs/design/campaign_b/HQ_BOSSES.
   HAND / EXHAUST). Bloom buds act like the player's timebombs (designer: "a set value damage and if it overcomes our
   wedge, then take it over. Defense and Wedge HP is the counter") → delayed charges are a FUSE mechanic both sides
   use: state CHARGED(turns, value, owner), ON_DETONATE, answered by GUARD (TAG_TEMPLATE 2E).
+## 2026-11-30 Designer: HQ boss pitches round 1 feedback (P1-P3)
+Pitches: https://claude.ai/artifact/RP8aFXnYEKBTXmpVM6Crss. Designer's words, verbatim:
+1. Autoclave: "I like this idea, but I would tweak it." "Have a fixed barrier sitting between two wedges (at 3'o'clock) and any slice passing through it is cleansed." "Quarantine is a set set of wedges (shown beforehand) and when turn ends, those are sealed off" "Phase 3 to me would see the quarantine fields expand and the number of sterilization barrier increase"
+2. Caregiver: "Didn't love this idea. seems very frustrating with very little puzzle." "I did like the exact value damage, but this is very difficult to control as a player and would be quite frustrating"
+3. The Bloom: "I like this idea" "Player starts with a small little wedge vs the large combined wedge of the boss. A turn pattern of something like divide -> attack (feed) -> rest -> repeat" "I think change roots to something that absorbs your wedges, and you need to fend it off or it becomes part of that wedge. Turn pattern becomes divide -> consume/absorb -> rest -> repeat" "Puzzle: Not sure we need the heart part. Doesn't fit here. Any other phase 3 ideas for escalating? Or is it escalated enough?"
+4. The Ward: "THis idea sounds cool, but your details don't fulfill that coolness. Harvest this one for micro detail ideas and lets rework the idea to be more akin to an ER we are triaging incoming issues. Something like we own all the wedges except a couple (our current patients) and on the outside coming in is a set of new patients. On turn end they will take over those spots. We are given triage cards that target one of our own wedges and will block an incoming patient. Each block does damage to the Enemy HQ. Escalate by the waves of incoming patients and how the patients spread virus when on the wheel"
+5. Informed Consent: "I like this idea, but I think first we need to punish the player, and have the Boss provide trade offs to reduce the punishment but at the cost the final phase is stronger" "Make sure we get 5+ punishments, and only ever get 3 helps (randomly from the 5+ list)"
+6. New: "DNA idea: The whole building is a double-helix DNA strand, so why don't we give the boss phases based ont he nucleotides, or different behaviors based on the active necleotide pair, or something. Brainstorm this idea."
+- P1: "Carry all of them another round. In the end I want a set of 3+ bosses that could be the HQ and we randomly select at campaign start time"
+- P2: "I think bneched players for every fight. Guessing it plays like a set of potions in Slay the Spire, one time use, pay to regain their use at a shop"
+  Rule: benched operatives give one-time assists in EVERY fight (not only the boss); a used assist is restored by paying at a shop. A new power-grower type for the tag template.
+- P3: "A but not only another wave, but also tune each wave to maybe have more in it"
+  Rule: after a lost boss fight, the extra-tough Heat 100 retry raid adds one more wave AND bigger waves.
+Routing: the prototype writes pitch round 2 (all six; the Caregiver keeps only its exact-value-damage idea if any) and records P1-P3 in the v2 GDD. The bench-assist rule (P2) goes to the tag-template session as an object type.
+(Mirrored from port-campaign-b docs/DECISIONS.md. Rules recorded in docs/design/campaign_b/PORT_SPEC.md section 18; pitch round 2: docs/handoff/vs1/sheets/hq_boss_pitches_r2.html.)
+
+## 2026-11-30 Designer: GLITCH kept, sheets offered on a full wheel
+- GLITCH: "I don't mind glitches, just didn't understand what it was and why the odd tooltip was there. Keep them, just remove the odd grease pen tooltip on it. Also, maybe color it gray and an energy cost of \"-\""
+  Supersedes the playtest item 3 reading ("just remove it") that V58c / SY14 applied as junkGlitch 0. Rules: the corp keeps slipping GLITCH into the deck (junkGlitch back to 1 as the default, prototype first, port syncs). View: the GLITCH card is gray, its cost shows "-", and the grease-pen note under it is removed (PT5b).
+- Replace sheets: "yes still offered sticker sheets, and we choose to either place them or discard them."
+  Rule: a sticker sheet is still offered when its ring or the whole wheel is full. The player places it (replacing a sticker, per T2) or discards it. Prototype first, port syncs.
+(Mirrored from port-campaign-b docs/DECISIONS.md. Prototype drop: docs/handoff/vs1/briefs/V59b_glitch_back_sheets_full.md.)
+
+## 2026-11-30 Designer: HQ boss pitches round 2 calls (1-7) (relayed by the port session; its DECISIONS holds the entry of record)
+Sheet: https://claude.ai/artifact/KV3bRN2sUwrRBN3wA3mTkt (`docs/handoff/vs1/sheets/hq_boss_pitches_r2.html`).
+1. Autoclave barrier: A (it cleans everything on the wedge, both sides, corp buffs included).
+2. Bloom phase 3: "Buds act like our delayed timebombs".
+3. Triage cards: B (shuffled into the deck for the fight). "Change the matching severity to triage card to if you
+   block all triage patients it does double damage. I don't like the stopped movign and cards move, ditch that."
+4. Informed Consent offers: B (revealed when offered). "also don't determine the conditions lifted till fight start,
+   since potentially half are pruned away with Tier 3 takes."
+5. Helix: C (keep brainstorming). "I like the pairing. With every wedge acting each round, we just have paired wedged
+   enhanced by the pairing, and then again by the pointers doubling their action. I think endurance could be adding
+   pointers and your mutations, but mutations permanently change a wedge's letter type. Guessing phase 3 just
+   continues the escalation to more pointers and more mutations. Now should the player owns pairs of wedges also be
+   enhanced here?"
+6. Caregiver: B (dropped as a boss; the nurse marker is kept for a regular tier 3 wheel).
+7. First prototype: A (Autoclave). "I really like all 5. Distinct from eachother, unique mechanics, memorable,
+   tactical, and thematic. Nice job on this."
+Rule: the Solace boss set is AUTOCLAVE, THE BLOOM, TRIAGE, INFORMED CONSENT and HELIX. Autoclave is prototyped first,
+after the tag template. Designs of record: `docs/design/campaign_b/HQ_BOSSES.md`; core rules: PORT_SPEC section 18.
+
+## 2026-11-30 Designer: boss readings confirmed + Helix round 3 calls (typed in the prototype session)
+Sheet: https://claude.ai/artifact/GPMw3eamBWNZn7LqX7CJLX (`docs/handoff/vs1/sheets/hq_boss_helix_r3.html`).
+- "Bloom: Bud is exactly like a timebomb, does a set value damage and if it overcomes our wedge, then take it over.
+  Defense and Wedge HP is the counter"
+- "Triage: Yes good with switch off" (the switch-off "one triage card fewer in the deck").
+- "Informed Consent: Yes." (fewer than three live conditions = that many offers).
+- Helix: "1. A" (pairs the player owns get the same bonus), "2. A" (the letter decides the action: A attack, T toxin,
+  C cure, G guard), "3. Mutation cards added at each phase transition to the player discard", "4. A" (in phase 3 the
+  corp rewrites one letter a turn, shown a turn ahead).
+Recorded in `docs/design/campaign_b/HQ_BOSSES.md`.
+
+## 2026-11-30 SY17: port synced to prototype V59b (GLITCH back, sheets on a full wheel, row 4 opening fix)
+Merged game-v2 04c21e95a (exactly; not the tip, drop A is in progress there) into port-b/sy17. No conflicts. Brief docs/handoff/playtest/briefs/SY17.md; spec ENGINE_ORDER.md section U.
+- **Importer:** levers 919 (+1 `sheetFull`; `junkGlitch` moves to default 1). `b_junk_glitch` lost `removed_1130`. `b_campaign_config.tres` / `b_takeover_rules.tres` regenerated (`sequence_check` row 4 now 0 violations). `tag_colors` of `b_talent_wheel_config.tres` untouched. The SY16 row 4 relaxations in `tools/import_b/b_import_lib.gd` and `tools/validate_content.gd` are reverted: the opening check binds every row again, 0 violations. `import_b` / `check_import` PASS.
+- **Rules:** `TalentWheel.target(o, sheet_full)`: no fully empty ring and sheetFull on -> ring (lv + k) % ring count for the first k with no waiting offer (no draw); `roll` reads `BRaidState.sheet_full` (set from `TalentWheel.sheet_full_of(cc)` = sheetFull with stickerFixed), same calls on the raid stream as an empty-ring offer, no stream moves at 0. New move `talent:OID@skip` (`RaidPlan.skip_talent`, raid and aftermath via `after_talent`): legal only for a sheet whose ring has no empty segment (`TalentWheel.why_skip`, rule text, `no_skip`); drops the whole offer. Place = the existing `talent:OID@I@P`. `TakeoverFightConfig.t2_open_ctr/pro` (page `cfg.t2Open`, set for a row 4 fight): `TakeoverResolver.resolve` subtracts t2Ctr and the t2Pro TURRET / NODE damage on turn 1 only (preview == result: the forecast runs the same resolve). `LEGACY_V56` gains `sheetFull` 0. The port has no talent bot (the golden replays carry the bot moves), so the page bot rule (best sticker by raid power, discard when not above the current power) has no port code.
+- **View:** the talent pick panel shows DISCARD (existing kit sticker and string) while the rules allow it; it sends `talent:OID@skip`.
+- **Tests:** new `test_sy17_sheet_full` (target rotation, empty ring first, same draws as an empty-ring offer, no stream at 0, discard legality, place replaces / discard leaves the wheel, raid move, lever needs stickerFixed, defaults, legacy pins, turn 1 t2 exemption); `test_sy14_junk_glitch` default 1; `test_import_b` 919 / 629. No save format change.
+- Open for the designer: none new.

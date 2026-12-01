@@ -172,7 +172,26 @@ static func _exhausts_at_end(C: TakeoverContent, k: String) -> bool:
 
 
 ## Page `resolve(s)`: END TURN in A3 order. Returns the event (its trace holds every change).
+## SY17 (V59b, the page's wrapper): on turn 1 a tier 2 fight (cfg.t2_open_*) plays without its t2Ctr counter and t2Pro TURRET / NODE
+## protocol damage (the opening rule: the first END TURN never breaks the start segment); they are restored after that one resolve.
 static func resolve(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
+	var cf: TakeoverFightConfig = s.cfg
+	if s.turn != 1 or cf == null or (cf.t2_open_ctr == 0 and cf.t2_open_pro == 0) or cf.pro.is_empty():
+		return _resolve0(s, C)
+	var k0: int = cf.counter
+	var t0: int = int(cf.pro["turret"])
+	var n0: int = int(cf.pro["node"])
+	cf.counter -= cf.t2_open_ctr
+	cf.pro["turret"] = t0 - cf.t2_open_pro
+	cf.pro["node"] = n0 - cf.t2_open_pro
+	var ev: TakeoverEvent = _resolve0(s, C)
+	cf.counter = k0
+	cf.pro["turret"] = t0
+	cf.pro["node"] = n0
+	return ev
+
+
+static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	var ev := TakeoverEvent.new()
 	if s.outcome != "":
 		return ev

@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320};
+const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -148,7 +148,7 @@ function exportNetrun(){
   write("builds.json",{builds:ser(TK.BUILDS,"TK.BUILDS").slice().sort((a,b)=>a.id.localeCompare(b.id)),v18b_map:ser(TK.V18B_MAP,"TK.V18B_MAP"),v18b_neutral:TK.V18B_NEUTRAL,v18b_imps:TK.V18B_IMPS,counterK:TK.COUNTERK,newK:TK.NEWK},TK.BUILDS.length);
   /* JUNKPRI lives inside the TK closure: read from the page source (worst junk first, answers exhaust in this order) */
   const JUNKPRI=JSON.parse(code.match(/const JUNKPRI=(\[[^\]]*\])/)[1]);
-  const junk=Object.keys(CARDS).filter(k=>CARDS[k].junk).sort().map(k=>({id:k,name:TK.cname(k),cost:CARDS[k].cost,text:tryTx(CARDS[k].tx,false,null),why:typeof CARDS[k].why==="string"?CARDS[k].why:null,lever_burnHp:k==="BURN"?"burnHp":null,levers:({BURN:"burnHp",LEAK:"leakDmg, leakFloor, junkLeak",TOLL:"tollMax, junkToll",DEADCODE:"junkDead",HANDSHAKE:"junkHand"})[k]||null,playable_junk:!!CARDS[k].pl,exhaust_rank:JUNKPRI.indexOf(k),...(k==="GLITCH"?{removed_1130:true,removed_note:"V58c (designer 2026-11-30): no corp plan step adds GLITCH while the campaign lever junkGlitch is 0 (default); the row stays"}:{})}));
+  const junk=Object.keys(CARDS).filter(k=>CARDS[k].junk).sort().map(k=>({id:k,name:TK.cname(k),cost:CARDS[k].cost,text:tryTx(CARDS[k].tx,false,null),why:typeof CARDS[k].why==="string"?CARDS[k].why:null,lever_burnHp:k==="BURN"?"burnHp":null,levers:({BURN:"burnHp",LEAK:"leakDmg, leakFloor, junkLeak",TOLL:"tollMax, junkToll",DEADCODE:"junkDead",HANDSHAKE:"junkHand"})[k]||null,playable_junk:!!CARDS[k].pl,exhaust_rank:JUNKPRI.indexOf(k)}));
   write("junk.json",{note:"v35: six junk kinds. BURN costs burnHp health at END TURN for each BURN in hand (healthTick); LEAK takes leakDmg integrity from the weakest segment per LEAK in hand at END TURN (never below leakFloor, resolve()); TOLL adds +1 (cap tollMax) to the cost of every other non-answer card while in hand (cost0); HANDSHAKE (playable_junk) must be played before any other non-answer card (playable / why); DEAD CODE and GLITCH only fill the hand (GLITCH is exhausted at END TURN). Junk is dumped by plan steps (plans.json: dc, lk, tl, hs, gl, bn). Answers (CARDS with ans:true: RECYCLE, SWEEP, DEFRAG) exhaust junk worst-first (JUNKPRI); the implant FILTER exhausts the first junk drawn each fight (draw1).",junk,uqJunk:ser(TK.uqJunk,"TK.uqJunk")},junk.length);
 }
 

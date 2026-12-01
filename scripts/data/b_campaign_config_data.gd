@@ -306,9 +306,10 @@ const PROTO_IDS: Dictionary = {
 	"bot_bench_one": "botBenchOne",
 	"bot_lose_first": "botLoseFirst",
 	"solo_split": "soloSplit",
-	"junk_glitch": "junkGlitch",
 	"sticker_fixed": "stickerFixed",
 	"aim_repair": "aimRepair",
+	"sheet_full": "sheetFull",
+	"junk_glitch": "junkGlitch",
 }
 
 @export_group("(no group)")
@@ -1099,10 +1100,6 @@ const PROTO_IDS: Dictionary = {
 ## v58-3 (0/1): 1 = from Heat 50 the units of a site raid come in on two lanes (even waves positions on lane 2), so one operative cannot cover both; 0 = off
 @export var solo_split: int = 0
 
-@export_group("v58c")
-## v58c: 1 = corp plan steps / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text
-@export var junk_glitch: int = 0
-
 @export_group("v58c T2 (port PK1)")
 ## v58c T2 (port PK1): 1 = talent stickers are fixed (tal:OPID@A@B refused, reason sticker_fixed; a sheet may be placed over an occupied segment of its ring and replaces that sticker, no refund); 0 = v58-1 (stickers can be moved, a sheet needs empty segments)
 @export var sticker_fixed: int = 0
@@ -1110,6 +1107,14 @@ const PROTO_IDS: Dictionary = {
 @export_group("v58c default 1 (v57")
 ## v58c default 1 (v57: 0; gap1129 0 = always aimed): 1 = a repair can be aimed at any cracked /root wedge (v53; designer K4 C, port PK1): the aimed wedge is mended first, then the lowest; 0 = a repair mends the lowest cracked wedge first, no aimed move is offered
 @export var aim_repair: int = 0
+
+@export_group("v59b (designer 2026-11-30)")
+## v59b (designer 2026-11-30): 1 = a talent sticker sheet is offered even when its ring (or the whole wheel) is full (needs stickerFixed 1): place it on an occupied ring (replaces the stickers, no refund, move talent:OID@I@P) or discard the offer (move talent:OID@skip); the ring comes from the level (no rng); 0 = v59-1 (no offer when no ring is empty)
+@export var sheet_full: int = 0
+
+@export_group("v59b default 1 (v58c")
+## v59b default 1 (v58c: 0): 1 = corp plan steps / boss variants / events add GLITCH junk again (designer 2026-11-30: kept; the card is gray, cost -, no pen note); 0 = v59-1: GLITCH is never added (a step that only added GLITCH adds nothing); v58c: it could not be played and had illegible text / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text
+@export var junk_glitch: int = 0
 
 
 func kind_name() -> String:

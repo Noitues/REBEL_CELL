@@ -26,6 +26,9 @@ var all_act: bool = false
 ## PRP2: activations of a wedge under a pointer (BPointerConfigData.pointed_acts; 1 in the golden replays).
 var pointed_acts: int = 1
 var counter: int = 0
+## SY17 (V59b, page `cfg.t2Open`): the tier 2 (row 4 fight) counter and TURRET / NODE protocol damage of t2Ctr / t2Pro, which turn 1 does not play (the opening rule).
+var t2_open_ctr: int = 0
+var t2_open_pro: int = 0
 var hp_bonus: int = 0
 var flip_hp: int = 0
 var start_hp: int = 0
@@ -153,6 +156,8 @@ func to_page_dict() -> Dictionary:
 		"rebootType": reboot_type if reboot_type != "" else null, "impUp": Array(imp_up), "pv": pv,
 		"rhp0": rhp0, "rhpMax": rhp_max,
 	}
+	if t2_open_ctr != 0 or t2_open_pro != 0:
+		d["t2Open"] = {"pro": t2_open_pro, "ctr": t2_open_ctr}
 	if not start_rs.is_empty():
 		d["startRs"] = start_rs.duplicate()
 	if not play_hp.is_empty():

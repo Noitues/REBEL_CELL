@@ -22,6 +22,8 @@ const WHY_SYNTAX := "syntax"
 const WHY_TAKEN := "taken"
 ## PK1 (T2): the HQ move of a placed sticker is refused outright.
 const WHY_FIXED := "sticker_fixed"
+## SY17: the front offer cannot be discarded (move `talent:OID@skip`).
+const WHY_NO_SKIP := "no_skip"
 ## The extra-trait talent's crew rule (it draws the trait it teaches, as the page's offer).
 const RULE_EXTRA_TRAIT := "r_extra_trait"
 ## Derived lists kept at most (cleared past it).
@@ -327,8 +329,9 @@ static func fx_ids(o: Dictionary, k: RaidContent) -> Array:
 # ------------------------------------------------------------------------------------------------ offers
 
 ## Where the next offer of `o` goes: CORE (signatures), a ring index (a sheet), or null (the wheel is full). Offers already waiting
-## hold their targets.
-static func target(o: Dictionary) -> Variant:
+## hold their targets. SY17 (page `wTarget`, lever sheetFull `sheet_full` 1): when no ring is fully empty, the ring (lv + k) % ring count
+## for the first k (0, 1, 2) with no offer waiting on it (no random draw picks it); at 0 the wheel is full = null.
+static func target(o: Dictionary, sheet_full: int = 0) -> Variant:
 	var w: Dictionary = o["wheel"]
 	var held: Dictionary = {}
 	for off in o.get("offers", []):
@@ -347,6 +350,12 @@ static func target(o: Dictionary) -> Variant:
 				free = false
 		if free:
 			return r
+	if sheet_full != 0:
+		var n: int = cfg().ring_counts.size()
+		for k in n:
+			var rr: int = (int(o.get("lv", 0)) + k) % n
+			if not held.has(rr):
+				return rr
 	return null
 
 
@@ -375,9 +384,10 @@ static func _pool(o: Dictionary, k: RaidContent, tier: String, waiting: Dictiona
 
 ## The level-up offer of `o` on the raid stream (RaidRolls.rnd): `offer_n` signatures {k, core: true} for an empty core, else
 ## `offer_n` sheets {k: MAJOR, m: [MINOR...], ring} for the next empty ring (MAJORs distinct, MINORs distinct within the offer; the
-## extra-trait MAJOR draws its trait `tr`); [] when the wheel is full.
+## extra-trait MAJOR draws its trait `tr`); [] when the wheel is full. SY17: at sheetFull 1 a full wheel still offers sheets for the ring
+## `target` names, on the same stream with the same calls as an empty-ring offer; at 0 no stream moves.
 static func roll(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
-	var tg: Variant = target(o)
+	var tg: Variant = target(o, s.sheet_full)
 	var out: Array = []
 	if tg == null:
 		return out
@@ -472,6 +482,31 @@ static func pick(o: Dictionary, e: Dictionary, place: String) -> void:
 			(o["tal"] as Array).erase(old)  # PK1 (T2): the replaced sticker is discarded (no refund, no cost)
 		(w["seg"] as Array)[int(cells[j])] = st[j]
 		(o["tal"] as Array).append(st[j])
+
+
+## SY17 (page `sheetFullOn`): the campaign lever sheetFull as the rules read it: live only with stickerFixed (a legacy golden pins both at 0).
+static func sheet_full_of(cc: BCampaignConfigData) -> int:
+	return 1 if cc.sheet_full != 0 and cc.sticker_fixed != 0 else 0
+
+
+## SY17 (page `wSkipOk`): why the front offer of `o` cannot be discarded ({} = it can): only at sheetFull 1, only a sheet whose ring has
+## no empty segment (a sheet for a ring with room, and a signature, must be placed).
+static func why_skip(o: Dictionary, sheet_full: int) -> Dictionary:
+	var offers: Array = o.get("offers", [])
+	if sheet_full == 0 or offers.is_empty() or (offers[0] as Array).is_empty() or not o.get("wheel") is Dictionary:
+		return {"why": WHY_NO_SKIP, "text": "There is no sticker sheet to discard."}
+	var e: Dictionary = offers[0][0]
+	if bool(e.get("core", false)) or e.get("ring") == null:
+		return {"why": WHY_NO_SKIP, "text": "A signature must be placed."}
+	for i in cfg().ring_counts[int(e["ring"])]:
+		if at(o["wheel"], cell(int(e["ring"]), i)) == "":
+			return {"why": WHY_NO_SKIP, "text": "The ring has room: place the sheet."}
+	return {}
+
+
+## SY17 (page `skipTalent`): drops the whole front offer (checked by why_skip); the wheel is untouched, nothing is paid or refunded.
+static func skip(o: Dictionary) -> void:
+	(o["offers"] as Array).remove_at(0)
 
 
 ## PK1 (T2): a placed sticker never moves. Why moving the sticker of segment `a` to `b` is refused (never empty).

@@ -54,8 +54,6 @@
    "levers": null,
    "playable_junk": false,
    "exhaust_rank": 5,
-   "removed_1130": true,
-   "removed_note": "V58c (designer 2026-11-30): no corp plan step adds GLITCH while the campaign lever junkGlitch is 0 (default); the row stays",
    "ops": {
     "base": [
      {
