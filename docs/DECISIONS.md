@@ -4979,3 +4979,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Art plan (RU1, brief 42567fe8f on art/ru1): four new types in the approved v4 raid icon grammar (shape = type, Solace fill
   draining with hp, dashed corp ring), baked by the existing pipeline; state variants: walker shield up/down, rover
   hidden/revealed, swarm 3/2/1 bodies. Existing icons unchanged. Designer review of the sheet before it is final.
+
+## 2026-12-01 Designer: doctrine visuals must be distinct from talents (DV1 mock-ups)
+- Verbatim (game-v2 docs/DECISIONS.md "2026-12-01: Designer rulings on the wheels summary", relayed by the port session,
+  checked there): "We also need to think about visual distinction between the reward that gives talent options and the
+  reward that gives doctrines, to ensure its not confused. The shapes are different which help, but we should engage the art
+  pass session to mock up some doctrine visuals that are distinct from talents but still thematic to our art bibile."
+- Context from the same entry: /root becomes 6-8 doctrine wedges, each split into integrity sub-wedges (e.g. 6 x 6); one
+  corrupted sub-wedge disables its doctrine. Numbers not ruled: mock-ups keep them parametric.
+- Art plan (DV1, brief 2c3c0accb): three mock-up directions, each differing from talents in material, edge and colour logic:
+  A spray stencil, B embroidered patch, C photocopied zine clipping. Each shows the /root wheel (healthy, one doctrine
+  corrupted) and the doctrine reward page beside today's talent reward page. Designer picks; nothing ships before that.
