@@ -18240,3 +18240,17 @@ Routing: the prototype writes pitch round 2 (all six; the Caregiver keeps only i
   Supersedes the playtest item 3 reading ("just remove it") that V58c / SY14 applied as junkGlitch 0. Rules: the corp keeps slipping GLITCH into the deck (junkGlitch back to 1 as the default, prototype first, port syncs). View: the GLITCH card is gray, its cost shows "-", and the grease-pen note under it is removed (PT5b).
 - Replace sheets: "yes still offered sticker sheets, and we choose to either place them or discard them."
   Rule: a sticker sheet is still offered when its ring or the whole wheel is full. The player places it (replacing a sticker, per T2) or discards it. Prototype first, port syncs.
+
+## 2026-11-30 Designer: HQ boss pitches round 2 calls (1-7)
+Sheet: https://claude.ai/artifact/KV3bRN2sUwrRBN3wA3mTkt. Designer's words, verbatim:
+- 1A [Autoclave barrier cleans everything on a wedge, both sides].
+- 2 "Buds act like our delayed timebombs" (Bloom phase 3: a bud left alive behaves like the player's delayed charges).
+- 3B [triage cards shuffled into the deck for this fight] "Change the matching severity to triage card to if you block all triage patients it does double damage. I don't like the stopped movign and cards move, ditch that."
+  Rule: no exact-match bonus; blocking ALL incoming patients of a wave deals double damage. The card-stepped wheel in phase 3 is dropped; the wheel keeps spinning.
+- 4B [each offer revealed when offered] "also don't determine the conditions lifted till fight start, since potentially half are pruned away with Tier 3 takes."
+  Rule: the liftable conditions are drawn at fight start, from the conditions left after held tier 3 sites remove theirs.
+- 5C [keep brainstorming] "I like the pairing. With every wedge acting each round, we just have paired wedged enhanced by the pairing, and then again by the pointers doubling their action. I think endurance could be adding pointers and your mutations, but mutations permanently change a wedge's letter type. Guessing phase 3 just continues the escalation to more pointers and more mutations. Now should the player owns pairs of wedges also be enhanced here?"
+  Open question back to the prototype: whether player-owned pairs are enhanced too.
+- 6B [drop the Caregiver as a boss; keep the nurse marker for a regular tier 3 wheel].
+- 7A [Autoclave gets the first playable prototype, after the tag template] "I really like all 5. Distinct from eachother, unique mechanics, memorable, tactical, and thematic. Nice job on this."
+  Boss set = Autoclave, Bloom, Triage, Informed Consent, Helix.
