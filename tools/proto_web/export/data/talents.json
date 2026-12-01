@@ -17,7 +17,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
@@ -46,7 +46,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
@@ -84,7 +84,7 @@
    },
    "object_type": "TALENT",
    "scope": "BOTH",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
@@ -115,7 +115,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "SAPPER",
    "family": [],
    "hook": {
@@ -140,7 +140,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
@@ -168,7 +168,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [],
    "hook": {
@@ -194,7 +194,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "HUNT"
@@ -224,7 +224,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
@@ -252,7 +252,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "FIXER",
    "family": [
     "FLOW"
@@ -280,7 +280,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
@@ -308,7 +308,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
@@ -335,7 +335,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
@@ -366,7 +366,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
@@ -396,7 +396,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
@@ -429,7 +429,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "FIXER",
    "family": [
     "INTEL"
@@ -456,7 +456,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
@@ -484,7 +484,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "BLAST"
@@ -512,7 +512,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [],
    "hook": {
@@ -539,7 +539,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "GUNNER",
    "family": [
     "HUNT"
@@ -567,7 +567,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "INTEL"
@@ -595,7 +595,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "BLAST"
@@ -625,7 +625,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "HUNT"
@@ -653,7 +653,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [],
    "hook": {
@@ -698,7 +698,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "SAPPER",
    "family": [
     "BLAST"
@@ -742,7 +742,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "JAM"
@@ -772,7 +772,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [],
    "hook": {
@@ -798,7 +798,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
@@ -833,7 +833,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "HACKER",
    "family": [
     "CORRODE"
@@ -874,7 +874,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "HACKER",
    "family": [],
    "hook": {
@@ -902,7 +902,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [],
    "hook": {
@@ -929,7 +929,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "MAJOR",
+   "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
@@ -963,7 +963,7 @@
    },
    "object_type": "TALENT",
    "scope": "RAID",
-   "tier": "SIGNATURE",
+   "grower_tier": "SIGNATURE",
    "class": "GUNNER",
    "family": [],
    "hook": {

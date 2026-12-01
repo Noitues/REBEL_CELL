@@ -584,7 +584,7 @@
    "must": [
     "object_type",
     "scope",
-    "tier",
+    "grower_tier",
     "class",
     "family"
    ],

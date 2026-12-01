@@ -11,7 +11,7 @@ const TD = require("./tags_derive.js");
 
 /* tag field -> the vocabulary list of tags.json axes it draws from ("*" scalar, "[]" array) */
 const FIELD_AXIS = {
-  object_type: ["object_type", "*"], scope: ["scope", "*"], rarity5: ["rarity5", "*"], tier: ["tier", "*"], class: ["class", "*"], family: ["family", "[]"], card_kind: ["card_kind", "*"], keywords: ["keywords", "[]"],
+  object_type: ["object_type", "*"], scope: ["scope", "*"], rarity5: ["rarity5", "*"], grower_tier: ["tier", "*"], class: ["class", "*"], family: ["family", "[]"], card_kind: ["card_kind", "*"], keywords: ["keywords", "[]"],
   card_target: ["card_target", "*"], lifetime: ["lifetime", "*"], origin: ["origin", "*"], enters: ["enters", "*"], fire_pattern: ["fire_pattern", "[]"], damage_type: ["damage_type", "*?"], damage_tags: ["damage_tags", "[]"],
   delivery: ["delivery", "*"], range_band: ["range_band", "*"], strong_vs: ["strong_vs", "[]"], applies: ["applies", "[]"], applies_to: ["applies_to", "[]"], campaign_tag: ["campaign_tag", "*"],
   state_id: ["state_id", "*?"], answered_by_family: ["family", "[]"], answered_by_damage_type: ["damage_type", "[]"], answered_by_damage_tag: ["damage_tags", "[]"],

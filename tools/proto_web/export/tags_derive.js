@@ -391,12 +391,12 @@ function deriveTags(D, env) {
     const p = poolOf(t.id);
     if (!p) throw new Error("EXPORT FAILED: tags: talent " + t.id + " has no talent_wheel_config pool row");
     const both = /Netrun:/.test(t.tx || "");
-    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", tier: p.tier, class: p.tier === "SIGNATURE" ? (t.c && CLASSES.includes(t.c) ? t.c : classInText(t.tx) || "NEUTRAL") : "NEUTRAL", family: famList([famOfRole(p.tag)]) });
+    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: p.tier, class: p.tier === "SIGNATURE" ? (t.c && CLASSES.includes(t.c) ? t.c : classInText(t.tx) || "NEUTRAL") : "NEUTRAL", family: famList([famOfRole(p.tag)]) });
     if (p.tier === "SIGNATURE" && t.class === "NEUTRAL") note("talent", t.id, "signature with no class in `c` or text: class NEUTRAL");
   }
   for (const t of whJ.talents) {
     const both = /Netrun:/.test(t.text || "");
-    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: famList([famOfRole(t.tag)]) });
+    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: famList([famOfRole(t.tag)]) });
     if (!t.tag) note("talent", t.proto_id, "the chain seam effect carries no tag: family []");
   }
   /* ---- cell doctrines, classes */
@@ -482,7 +482,7 @@ function buildFiles(D, enemies, REPORT) {
     CARD: carriesOf(["NETRUN"], ["object_type", "scope", ...CARD_AXES], ["created_by"], ["applies (segment_state)", "damage_tags (target)", "cost"], "junk rows are cards with keyword JUNK, origin CORP, lifetime FIGHT; rarity5 COMMON (never offered)"),
     UNIQUE: carriesOf(["NETRUN"], ["object_type", "scope", ...CARD_AXES], [], [], "rarity5 UNIQUE; carries the card axes (a unique is a card): a deviation from the template matrix"),
     IMPLANT: carriesOf(["NETRUN", "BOTH"], ["object_type", "scope", "rarity5", "family", "applies_to"], [], ["class (reads)"], "applies_to today always [NETRUN]"),
-    TALENT: carriesOf(["BOTH", "RAID"], ["object_type", "scope", "tier", "class", "family"], [], [], "ruling B wants BOTH; today only talents whose text names a Netrun face are BOTH, the rest RAID (the gap C2 closes); class NEUTRAL unless a SIGNATURE"),
+    TALENT: carriesOf(["BOTH", "RAID"], ["object_type", "scope", "grower_tier", "class", "family"], [], [], "ruling B wants BOTH; today only talents whose text names a Netrun face are BOTH, the rest RAID (the gap C2 closes); class NEUTRAL unless a SIGNATURE"),
     CELL_DOCTRINE: carriesOf(["NETRUN", "RAID", "CAMPAIGN"], ["object_type", "scope", "family", "campaign_tag"], [], [], "ruling B wants BOTH; scope is the doctrine's effect today (gap C3); family [] until the depth pass"),
     WEAPON: carriesOf(["RAID"], ["object_type", "scope", "rarity5", "class", "family", "fire_pattern", "damage_type", "damage_tags", "delivery", "range_band", "strong_vs", "applies"], [], []),
     MOD: carriesOf(["RAID"], ["object_type", "scope", "rarity5", "family", "damage_tags", "strong_vs", "applies"], [], ["damage_type (convert)", "range_band"]),

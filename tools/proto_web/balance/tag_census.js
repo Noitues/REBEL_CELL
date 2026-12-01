@@ -38,7 +38,7 @@ for (const c of cls.classes) add("CLASS", c.id, c);
 const modesOf = o => (o.scope === "BOTH" ? ["NETRUN", "RAID"] : o.scope === "CAMPAIGN" ? ["CAMPAIGN"] : [o.scope]);
 for (const o of O) {
   const r = TD.readsOf(o.ops);
-  if (o.type === "TALENT" && o.row.tier === "MINOR") for (const f of o.family) r.family.add(f);   /* wheel rule: a MINOR boosts the same-family talents it touches */
+  if (o.type === "TALENT" && o.row.grower_tier === "MINOR") for (const f of o.family) r.family.add(f);   /* wheel rule: a MINOR boosts the same-family talents it touches */
   o.reads = r;
 }
 const TYPES = ["CARD", "UNIQUE", "IMPLANT", "TALENT", "CELL_DOCTRINE", "WEAPON", "MOD", "DEVICE", "TRAIT", "TRAIT_SYNERGY", "CHAIN_SEAM", "RAID_RELIC", "SITE_ASSET", "CLASS"];
