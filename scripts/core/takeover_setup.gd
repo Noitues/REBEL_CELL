@@ -200,6 +200,8 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_hp_cap = q.open_hp_cap
 	c.ghost = q.ghost
 	c.junk_glitch = q.junk_glitch if q.junk_glitch >= 0 else C.lv("junkGlitch")
+	c.tag_hooks = C.lv("tagHooks")
+	c.charge_state = C.lv("chargeState")
 	return c
 
 

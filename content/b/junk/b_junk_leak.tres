@@ -48,7 +48,7 @@ scope = "NETRUN"
 family = PackedStringArray()
 tag_hook = {
 "filters": [],
-"scaler": null,
+"scaler": "PER_COUNT",
 "trigger": "ON_TURN_END",
 "verb": "GAIN"
 }

@@ -358,6 +358,7 @@ static func fire_charges(s: TakeoverState, list: Array, x: TakeoverOpContext) ->
 		for r in reps:
 			var i: int = int(c["i"])
 			var g: TakeoverSegmentState = s.segs[i]
+			TakeoverCharge.detonate(s, x, c)  # SY19 (chargeState): hook charge.detonate
 			var pa: Array = ev.push_act(TakeoverEvent.SIDE_US, i, g.type)
 			if String(c["k"]) == "bomb" and g.owner == TakeoverSegmentState.OWNER_CORP:
 				var a0: bool = s.aoe

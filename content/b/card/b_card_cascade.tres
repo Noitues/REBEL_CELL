@@ -96,7 +96,7 @@ tag_hook = {
 "filters": [],
 "scaler": "MULTIPLY",
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "APPLY"
 }
 id = &"b_card_cascade"
 proto_id = "CASCADE"

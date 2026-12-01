@@ -43,7 +43,7 @@ static func _offerable(c: BCampaignState, k: String, rich: bool, K: TakeoverCont
 			for x in o.deck:
 				if x.k == k:
 					return false
-	return rich or d.kind != KIND_POWER
+	return rich or not TagReads.kind_named(d.kind, KIND_POWER, K.lv("tagHooks"))
 
 
 ## The rich tier of the weights: 0 normal, 1 rich, 2 rich on a tier 3+ street.
@@ -126,7 +126,7 @@ static func _imp_w(k: String, tr: int, K: TakeoverContent) -> int:
 static func roll_powers(c: BCampaignState, n: int, K: TakeoverContent) -> PackedStringArray:
 	var L: Array = []
 	for k in K.rules.card_order:
-		if K.card(k).kind == KIND_POWER and not c.ban.has(k):
+		if TagReads.kind_named(K.card(k).kind, KIND_POWER, K.lv("tagHooks")) and not c.ban.has(k):
 			L.append(k)
 	c.rng.shuffle(L)
 	return PackedStringArray(L.slice(0, n))

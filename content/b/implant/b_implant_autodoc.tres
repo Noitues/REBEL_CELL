@@ -32,7 +32,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_TURN_END",
-"verb": "MODIFY_RULE"
+"verb": "CLEAR"
 }
 id = &"b_implant_autodoc"
 proto_id = "AUTODOC"

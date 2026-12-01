@@ -235,7 +235,7 @@ static func _cost_applies(s: TakeoverState, C: TakeoverContent, r: Dictionary, d
 		"first_while_zd":
 			return bool(s.flags.get("zd", false))
 		"kind":
-			return def.kind == String(r["kind"])
+			return TagReads.kind_named(def.kind, String(r["kind"]), s.cfg.tag_hooks)
 		"tag":
 			return def.ops_tags.has(String(r["tag"]))
 		"all_but_answers":

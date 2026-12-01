@@ -104,7 +104,7 @@ tag_hook = {
 "filters": ["IF_TARGET_STATE", "IF_POSITION", "IF_LOW"],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "DAMAGE"
+"verb": "CAPTURE"
 }
 id = &"b_card_hijack"
 proto_id = "HIJACK"

@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0};
+const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -339,7 +339,7 @@ function exportRaid(){
   const engineTables={weapon_order:AM.WK.slice(),device_order:AM.DEVK.slice(),mod_order:AM.MODK.slice(),trait_order:Object.keys(AM.TRAITS),talent_order:Object.keys(AM.TALENTS).filter(k=>!AM.TALENTS[k].w),
     synergy_order:AM.SYN.map(y=>y.id),chain_order:AM.CHAINS.map(c=>c.id),
     talent_stack:JSON.parse(pageLit(/const STACK=new Set\((\[[^\]]*\])\)/,"STACK")[1]),
-    unit_tags:{tank:lettersOf(/a\.tank&&\(([^)]*)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(([^)]*)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
+    unit_tags:{tank:lettersOf(/a\.tank&&\(tagHooksOn\(\)\?\(UNITS\[u\.k\]\.armor\|\|0\)>0:\(([^)]*)\)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(([^)]*)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
     strike_rank:JSON.parse(pageLit(/const rank=(\{[^}]*\})/,"SPAWNER rank")[1].replace(/([A-Z]):/g,'"$1":')),
     relic_effects:(()=>{for(const lit of ['s.kit.fence?1:0','(k==="LONG"&&s.kit.longrifle)','s.kit.armorer?2:3','!s.kit.claymore'])if(!code.includes(lit))throw new Error("EXPORT FAILED: relic literal "+lit+" not in the page");
       return{fence:{income:1},longrifle:{shop_weapon:"LONG"},armorer:{merge_n:2},claymore:{claymore:1}}})(),

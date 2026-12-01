@@ -43,6 +43,29 @@ func test_every_golden_fight_replays_to_its_end() -> void:
 	assert_eq(bad, [], "first differences:\n%s" % "\n".join(bad))
 
 
+## SY19 (prototype TS-B): tagHooks and chargeState are result-neutral. Every golden fight replays to its end with both levers at 1
+## (tag reads, one CHARGED state) and at 0 (name reads, per-card charges) with the same digests.
+func test_every_golden_fight_replays_at_both_ts_b_lever_values() -> void:
+	var C := TakeoverContent.shared()
+	var keep: Array = [C.levers["tagHooks"], C.levers["chargeState"]]
+	var rows: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS)) as Dictionary)["fights"]
+	var keys: Array = rows.keys()
+	keys.sort()
+	for v in [0, 1]:
+		C.levers["tagHooks"] = v
+		C.levers["chargeState"] = v
+		var bad: Array[String] = []
+		for f in keys:
+			var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(TakeoverFightRequest.from_fixture(rows[f]), C)
+			assert_eq([cfg.tag_hooks, cfg.charge_state], [v, v], "%s: the fight takes the levers" % f)
+			var r: Dictionary = _replay(String(f), rows[f])
+			if String(r["diff"]) != "":
+				bad.append("%s: %s" % [f, r["diff"]])
+		assert_eq(bad, [], "at tagHooks / chargeState %d, first differences:\n%s" % [v, "\n".join(bad)])
+	C.levers["tagHooks"] = keep[0]
+	C.levers["chargeState"] = keep[1]
+
+
 ## SY5 (v45 fight plans): planRule 0 is the v44 seeded fight exactly. A frozen slice of the v44 goldens (plain fights,
 ## an elite, GYRO, the junk dump, the boss; tests/fixtures/b_golden_fights_v44) replays to its end with planRule 0.
 func test_plan_rule_0_replays_the_v44_goldens() -> void:

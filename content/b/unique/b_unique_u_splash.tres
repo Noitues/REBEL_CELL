@@ -52,7 +52,7 @@ family = PackedStringArray("BLAST")
 tag_hook = {
 "filters": [],
 "scaler": null,
-"trigger": "ON_DAMAGE_TAKEN",
+"trigger": "ON_HIT",
 "verb": "APPLY"
 }
 id = &"b_unique_u_splash"

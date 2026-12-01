@@ -90,7 +90,7 @@ tag_hook = {
 "filters": ["IF_TARGET_STATE"],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "MODIFY_RULE"
+"verb": "CLEAR"
 }
 id = &"b_card_debug"
 proto_id = "DEBUG"

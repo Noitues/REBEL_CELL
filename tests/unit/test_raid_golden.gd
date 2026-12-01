@@ -19,6 +19,8 @@ var hq_checked: int = 0
 var CC: BCampaignConfigData = load("res://content/config/b_campaign_config.tres")
 var stop_starts: Dictionary = {}
 var stops_compared: int = 0
+## SY19 (TS-B): the tagHooks value the replay runs at (a bare raid reads names; 1 = the tag tables). Both replay every golden the same.
+var tag_hooks: int = 0
 
 
 func before_all() -> void:
@@ -35,6 +37,7 @@ func before_all() -> void:
 func replay(r: Dictionary, start: BRaidState = null) -> String:
 	var gold: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLD + String(r["file"])))
 	var s: BRaidState = start if start != null else BRaidState.from_page(r["start"], K.cfg, K)
+	s.tag_hooks = tag_hooks
 	var steps: Array = gold["steps"]
 	var di: int = int(r["deploy_step"])
 	var first: String = RaidDigest.first_diff(RaidDigest.of(s, K, null, r.get("site_raid")), steps[di]["digest"], "")
@@ -52,6 +55,7 @@ func replay(r: Dictionary, start: BRaidState = null) -> String:
 			# v47: a later stop of the route starts from the page's state after its deploy (the port's carry: test_raid_route)
 			var rec: Dictionary = stop_starts[key]
 			s = BRaidState.from_page(rec["start"], K.cfg, K)
+			s.tag_hooks = tag_hooks
 			cur_sr = rec.get("site_raid")
 			ev = null
 			stops_compared += 1
@@ -131,6 +135,21 @@ func test_golden_raids_replay_exactly() -> void:
 	for b in bad:
 		gut.p("  " + b)
 	assert_eq(bad.size(), 0, "every golden raid replays exactly (%d / %d)" % [good, fix.size()])
+
+
+## SY19 (prototype TS-B, lever tagHooks): the SAME-verdict raid reads (weapon type tags, role families, chain groups by family, TANK by
+## armor) go through the tag tables; every golden raid replays exactly at tagHooks 1 as it does at 0 (the acceptance of TS-B).
+func test_golden_raids_replay_exactly_with_tag_hooks() -> void:
+	tag_hooks = 1
+	var bad: Array[String] = []
+	for r in fix:
+		var why: String = replay(r)
+		if why != "":
+			bad.append(why)
+	tag_hooks = 0
+	for b in bad:
+		gut.p("  " + b)
+	assert_eq(bad.size(), 0, "every golden raid replays exactly at tagHooks 1 (%d / %d)" % [fix.size() - bad.size(), fix.size()])
 
 
 ## Slice S6b: the raid starts from the port's own opening state (RaidSetup.new_state on the page's seed and option

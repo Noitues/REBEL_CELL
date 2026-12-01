@@ -310,6 +310,8 @@ const PROTO_IDS: Dictionary = {
 	"aim_repair": "aimRepair",
 	"sheet_full": "sheetFull",
 	"junk_glitch": "junkGlitch",
+	"charge_state": "chargeState",
+	"tag_hooks": "tagHooks",
 }
 
 @export_group("(no group)")
@@ -1115,6 +1117,12 @@ const PROTO_IDS: Dictionary = {
 @export_group("v59b default 1 (v58c")
 ## v59b default 1 (v58c: 0): 1 = corp plan steps / boss variants / events add GLITCH junk again (designer 2026-11-30: kept; the card is gray, cost -, no pen note); 0 = v59-1: GLITCH is never added (a step that only added GLITCH adds nothing); v58c: it could not be played and had illegible text / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text
 @export var junk_glitch: int = 0
+
+@export_group("v60 (TS-B, tag template drop B)")
+## v60 (TS-B, tag template drop B): 1 = every delayed charge the player sets (TIME BOMB, TIME LOCK) is one CHARGED state {turns, value, owner} set by hook charge.set and detonated by hook charge.detonate; 0 = v59-2 (per-card timers). Results are identical
+@export var charge_state: int = 0
+## v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values
+@export var tag_hooks: int = 0
 
 
 func kind_name() -> String:

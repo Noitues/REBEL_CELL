@@ -164,7 +164,7 @@ const FILE_KEYS: Dictionary = {
 	"talent_wheel": ["note", "talents"],
 	# SY18 (TS-A): the tag vocabulary (one resource, b_tag_vocab), the unit rows in template words, and the two schema-only tables
 	"tags": ["note", "template_sha", "families", "axes", "damage_types", "damage_tag_text", "carries", "bounds", "hook_ref", "legacy_map"],
-	"hooks": ["note", "template_sha", "triggers", "filters", "scalers", "verbs"],
+	"hooks": ["note", "template_sha", "triggers", "filters", "scalers", "verbs", "counts"],
 	"enemies": ["note", "schema", "rows"],
 	"assists": ["note", "schema", "rows"],
 	"boss_abilities": ["note", "schema", "rows"],
@@ -1310,7 +1310,7 @@ func _build_tag_vocab() -> void:
 		"tags_note": t["note"], "hooks_note": h["note"], "template_sha": t["template_sha"], "families": t["families"], "axes": t["axes"],
 		"damage_types": t["damage_types"], "damage_tag_text": t["damage_tag_text"], "carries": t["carries"], "bounds": t["bounds"],
 		"hook_ref": t["hook_ref"], "legacy_map": t["legacy_map"],
-		"triggers": h["triggers"], "filters": h["filters"], "scalers": h["scalers"], "verbs": h["verbs"],
+		"triggers": h["triggers"], "filters": h["filters"], "scalers": h["scalers"], "verbs": h["verbs"], "counts": h["counts"],
 		"assist_schema": a["schema"], "assist_rows": a["rows"], "boss_ability_schema": b["schema"], "boss_ability_rows": b["rows"],
 	})
 	for k in (export["emplacements"]["hooks"] as Dictionary).keys():

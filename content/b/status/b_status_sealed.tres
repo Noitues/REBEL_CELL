@@ -21,6 +21,7 @@ init_lever = ""
 init_text = false
 runner_debuff = false
 state_id = "SEALED"
+state_holder = "YOURS"
 object_type = ""
 scope = ""
 family = PackedStringArray()
@@ -28,7 +29,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_TURN_END",
-"verb": "MODIFY_RULE"
+"verb": "PREVENT"
 }
 id = &"b_status_sealed"
 proto_id = "SEALED"

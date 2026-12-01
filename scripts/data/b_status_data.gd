@@ -29,6 +29,9 @@ const DURATION_RULES: Array[String] = ["", "count", "decay", "perm", "seal", "us
 ## SY18 (prototype TS-A tag schema, data only): the template tag fields.
 ## The template state word this status is ("" = no template word).
 @export var state_id: String = ""
+## SY19 (prototype A2): who holds the state, template axis `holder` (YOU / YOURS / CORP / UNIT / THEIRS). The old `holder`
+## (runner / wheel / seg) stays and is the one the port reads.
+@export var state_holder: String = ""
 
 
 func kind_name() -> String:

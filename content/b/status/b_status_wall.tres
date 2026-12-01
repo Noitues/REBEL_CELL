@@ -23,6 +23,7 @@ init_lever = ""
 init_text = false
 runner_debuff = false
 state_id = "GUARDED"
+state_holder = "CORP"
 object_type = ""
 scope = ""
 family = PackedStringArray()

@@ -14,7 +14,7 @@ const FIELD_AXIS = {
   object_type: ["object_type", "*"], scope: ["scope", "*"], rarity5: ["rarity5", "*"], grower_tier: ["tier", "*"], class: ["class", "*"], family: ["family", "[]"], card_kind: ["card_kind", "*"], keywords: ["keywords", "[]"],
   card_target: ["card_target", "*"], lifetime: ["lifetime", "*"], origin: ["origin", "*"], enters: ["enters", "*"], fire_pattern: ["fire_pattern", "[]"], damage_type: ["damage_type", "*?"], damage_tags: ["damage_tags", "[]"],
   delivery: ["delivery", "*"], range_band: ["range_band", "*"], strong_vs: ["strong_vs", "[]"], applies: ["applies", "[]"], applies_to: ["applies_to", "[]"], campaign_tag: ["campaign_tag", "*"],
-  state_id: ["state_id", "*?"], answered_by_family: ["family", "[]"], answered_by_damage_type: ["damage_type", "[]"], answered_by_damage_tag: ["damage_tags", "[]"],
+  state_id: ["state_id", "*?"], state_holder: ["holder", "*"], answered_by_family: ["family", "[]"], answered_by_damage_type: ["damage_type", "[]"], answered_by_damage_tag: ["damage_tags", "[]"],
 };
 const TAG_FIELDS = Object.keys(FIELD_AXIS);
 const MAX_ARRAY = { family: 2 };
@@ -54,7 +54,7 @@ function check(D) {
     for (const r of rows) {
       nRows++;
       const id = label + " " + (r.id != null ? r.id : r.proto_id != null ? r.proto_id : "?");
-      if (label === "statuses.json statuses" || label === "raid_counter.json counters") { for (const f of TAG_FIELDS) if (f in r) checkValue(id, f, r[f]); if (label === "statuses.json statuses" && !("state_id" in r)) errors.push(id + ": state_id missing"); if (label.startsWith("raid_counter")) for (const f of ["answered_by_family", "answered_by_damage_type", "answered_by_damage_tag"]) if (!(f in r)) errors.push(id + ": " + f + " missing"); continue; }
+      if (label === "statuses.json statuses" || label === "raid_counter.json counters") { for (const f of TAG_FIELDS) if (f in r) checkValue(id, f, r[f]); if (label === "statuses.json statuses" && !("state_id" in r)) errors.push(id + ": state_id missing"); if (label === "statuses.json statuses" && !("state_holder" in r)) errors.push(id + ": state_holder missing"); if (label.startsWith("raid_counter")) for (const f of ["answered_by_family", "answered_by_damage_type", "answered_by_damage_tag"]) if (!(f in r)) errors.push(id + ": " + f + " missing"); continue; }
       const ot = r.object_type;
       if (!ot) { errors.push(id + ": no object_type"); continue; }
       if (!T.carries[ot]) { errors.push(id + ": object_type " + ot + " has no carries row"); continue; }

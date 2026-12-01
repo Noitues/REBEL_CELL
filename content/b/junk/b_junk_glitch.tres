@@ -41,7 +41,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_TURN_END",
-"verb": "MODIFY_RULE"
+"verb": "MOVE_CARD"
 }
 id = &"b_junk_glitch"
 proto_id = "GLITCH"

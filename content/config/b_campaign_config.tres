@@ -310,3 +310,5 @@ sticker_fixed = 1
 aim_repair = 1
 sheet_full = 1
 junk_glitch = 1
+charge_state = 1
+tag_hooks = 1

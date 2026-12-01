@@ -728,7 +728,7 @@
    "origin": "REWARD",
    "enters": "DRAW",
    "hook": {
-    "trigger": "ON_DAMAGE_TAKEN",
+    "trigger": "ON_HIT",
     "filters": [],
     "verb": "APPLY",
     "scaler": null

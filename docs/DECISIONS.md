@@ -18429,3 +18429,28 @@ Merged game-v2 1f4f55c39 (exactly; not the tip) into port-b/sy18. No conflicts. 
 - **Tests:** new `test_sy18_tag_census` (445 tagged rows, 468 hooked rows, the export_info census, the closed vocabulary, enemy defaults, tag_colors kept); `test_import_b` raid-kit table gains enemy 10 / tag_vocab 1. Parity fights 62, raids 40, campaigns 7, golden_port unchanged. No save format change.
 - Notes: the export README says 11 statuses have a null `state_id`; the data has 12 (13 mapped). The README also says W_CHAIN `tier` becomes SEAM; the data keeps `tier` "" and adds `grower_tier` SEAM (the port reads `tier`, so nothing moves).
 - Open for the designer: none new.
+## 2026-12-01 SY19: port synced to prototype TS-B + A2 (tags read in the prototype engine, one CHARGED state, v1.1 vocabulary)
+Merged game-v2 3e6cf0fe0 exactly (not the tip) into port-b/sy19 (no conflicts; brief docs/handoff/playtest/briefs/SY19.md; export README "TS-B" and "TS-A2"; template sha d1e51e68c). Export build v60-1.
+- **TS-B (levers `tagHooks`, `chargeState`, both 1 in the shipped config; 0 = names, v59-2).** The prototype proves every golden replay byte-identical at 1 and at 0 (16 fight goldens changed bytes only, from the charge-record key order). Port: new `TagReads` (scripts/core/tag_reads.gd, tables = the vocabulary legacy_map) holds the 13 SAME reads, each taking the lever value: W1 weapon type tags (raid_acts: HEAVY, AUTO x3, TECH, trait synergy weapon group), R1/R1b role families HUNT / CORRODE / FLOW (raid_acts), 8 family-exact chain groups (`raid_digest.chains_ready`), U1 TANK = enemy armor > 0 (raid resolver), K1 card kinds MARK / CHAIN / POWER as HUNT / MOMENTUM / RIG (takeover_session, takeover_hooks cost rows, takeover_effects played_kind / chain_active, reward_rules, street_session). The lever reaches the code as `BRaidState.tag_hooks` (set by BCampaignRaid from the campaign config; 0 in a bare raid) and `TakeoverFightConfig.tag_hooks` / `charge_state` (from the content levers); `RewardRules` reads the content lever. The 10 DIFF reads stay on names at both values (OVERNIGHT default above). `chargeState`: `TakeoverCharge` (scripts/core/takeover_charge.gd) builds one CHARGED record {state_id, wedge, turns, value, owner "us", kind}, fires the named hook points `charge.set` / `charge.detonate` (already in the ops vocabulary; no content row uses them yet) and pushes the projection into `s.charges` (page shape and key order, digests unchanged); the record is transient (no new saved field). Tests: `test_sy19_tag_reads` (one proof per read group over every object), `test_raid_golden` (all golden raids at tagHooks 1) and `test_takeover_golden_fights` (all golden fights at both levers 0 and 1). No save format change.
+- **A2 data (rule 8):** `BStatusData.state_holder` (template axis `holder`; the old `holder` runner / wheel / seg stays and is what the port reads; every status has a `state_id` now, the 12 nulls are mapped); `BTagVocabData.counts` (the count ids PER_COUNT may name: kills, shots, armed_traps, charges, LEFT) and the new `holder` axis; hooks.json 85 words (17 verbs: + CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE; triggers: + ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END; ON_HIT and ON_DETONATE in both modes); 26 state words (+ EMPOWERED HASTED DRAINED RESISTANT). `FIELD_AXIS` gains `state_holder` -> `holder`, so `TagVocab.check_all` (validate_content) accepts the v1.1 words and refuses an unknown holder. Importer: hooks.json key `counts` allowed and written; `tag_colors` of `b_talent_wheel_config.tres` unchanged by the re-import. Smoke check `_sy19_tag_v1_1`.
+- **Tests:** `test_sy18_tag_census` extended: every status has a state_id and state_holder in the vocabulary (the old "13 mapped, 12 null" assertion is gone), `test_sy19_the_v1_1_vocabulary_is_imported` (verbs 17, 85 hook words, counts, 26 states, holder axis, empty legacy approximations). No save format change.
+- Open for the designer: none new.
+## 2026-11-30 Overnight run (designer via the port: "progress as much as you can"; "Feel free to work the autoclave boss prototype as well overnight")
+Scope tonight, one agent at a time, nothing pushed: tag drop B, drop A2 (template v1.1 words), the AUTOCLAVE boss
+prototype (dev fight scenario, brief `docs/handoff/vs1/briefs/BOSS1_autoclave_proto.md`), then gap drops C1.. in the
+order of `docs/design/v2/TAG_SCHEMA_PLAN.md`. Stop rules: any solver or memory limit, a red replay that two attempts
+do not fix, or a call that changes play with no safe default. Morning sheet:
+`docs/handoff/vs1/sheets/MORNING_2026-12-01.md`.
+
+### OVERNIGHT default, designer to confirm: drop B reads that stay on names
+Ten reads would select a different set of objects by tag than by name (`docs/design/v2/TAG_READS.md`, DIFF rows).
+Default for all ten: unchanged, they keep reading names, so nothing plays differently. To rule in the morning:
+1. Raid chain groups that name BLOCK or MEND (5 groups): the template puts both in the GUARD family. Default: BLOCK
+   and MEND stay two separate sub-roles for these combos (a repair drone does not count as a blocker).
+2. The raid chain group that counts plain guns (DAMAGE, no family): default keeps counting them by name.
+3. SKEET talent (hits Bikes and Drones): a "fast or flying" read would add the EMP Drone. Default: not added.
+4. The list of disable cards read by payoffs: a JAM-family read would add SOFTSPOT, DEADLOCK and CORDON. Default: not
+   added.
+5. The list of area cards: a BLAST-family read would drop DETONATE, ORBITAL, DOMINO, BROADCAST and GUNLINE (area
+   cards of other families). Default: the list stays; the fix is an AREA damage tag on cards, not the family.
+6. The stacked-status sum: a state read would add TRACED. Default: not added.

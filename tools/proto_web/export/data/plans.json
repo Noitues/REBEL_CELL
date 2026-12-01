@@ -285,7 +285,7 @@
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -311,7 +311,7 @@
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
-    "verb": "MOVE",
+    "verb": "CAPTURE",
     "scaler": null
    }
   },

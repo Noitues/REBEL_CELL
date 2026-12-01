@@ -56,6 +56,18 @@ Not in drop A: the K6 offer table, any new content, any mechanic.
 Every case where the tag read gives a different answer than the name list is listed for a ruling before it is switched
 on (expected: few; the 37 orphan tags have no reader either way). Goldens re-recorded only for those cases.
 
+## Drop A2: template v1.1 vocabulary (data only; after drop B lands, same files)
+Source: `ADDENDUM_v1_1.md` and `data/tag_template_v1_1.json` on claude/tag-template-9cb5a5 @ d1e51e68c (answers the
+TS-A gaps). `tags.json` `template_sha` moves to it. Applied by the derivation tables only:
+- Verbs CLEAR, PREVENT, CAPTURE, MOVE_CARD, ADVANCE; the mapped ops (stack_mul, spend_hp, power, turn_flag,
+  fight_flag, health_mod, r_wave, r_wave_append) take their v1.1 words; `legacy_map.op_no_word` should end empty.
+- Triggers: ON_HIT in both modes, ON_ENEMY_ACTS, ON_TICK, ON_RAID_END, ON_FIGHT_END; end-of-turn leftovers as
+  ON_TURN_END + PER_COUNT(LEFT ...); `legacy_map.trigger_approx` should end empty.
+- States: every state gets a `holder` (YOU, YOURS, CORP, UNIT, THEIRS); new EMPOWERED, HASTED, DRAINED, RESISTANT;
+  the 12 statuses with `state_id` null get their v1.1 mapping.
+- Census readers: FUSE, MOMENTUM and SURGE readers that exist but were unmapped are counted (addendum section 4).
+No rule, number or golden moves. New field: `holder` on statuses rows (told to the port with the sha).
+
 ## Gap drops (content; each behind its own master lever, new ids tagged, listed in VS1_NEW_TONIGHT.md)
 | drop | fills | mechanics levers it needs |
 |---|---|---|

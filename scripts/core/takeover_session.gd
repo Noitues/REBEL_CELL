@@ -120,7 +120,7 @@ func cost0(c: TakeoverCardState) -> int:
 	if bool(r["set"]):
 		return int(r["v"])
 	var v: int = int(r["v"])
-	if d.kind == KIND_MARK and s.cfg.syn_mark_cost > 0:
+	if TagReads.kind_named(d.kind, KIND_MARK, s.cfg.tag_hooks) and s.cfg.syn_mark_cost > 0:
 		v = maxi(0, v - s.cfg.syn_mark_cost)
 	if not s.cfg.cost_kd.is_empty() and d.kind == String(s.cfg.cost_kd.get("kd", "")):
 		v += int(s.cfg.cost_kd.get("n", 0))
@@ -315,7 +315,7 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 		if s.rhp <= 0:
 			s.flags["dead"] = true
 			s.outcome = "lost"
-	var chain_free: bool = d.kind == KIND_CHAIN and s.cfg.syn_chain > 0 and not s.flags.get("synChainUsed", false)
+	var chain_free: bool = TagReads.kind_named(d.kind, KIND_CHAIN, s.cfg.tag_hooks) and s.cfg.syn_chain > 0 and not s.flags.get("synChainUsed", false)
 	s.flags["chainFree"] = chain_free
 	if chain_free:
 		s.flags["synChainUsed"] = true
@@ -394,7 +394,7 @@ func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: 
 			var i: int = int(k)
 			if not s.marks.has(i) and s.segs[i].owner == TakeoverSegmentState.OWNER_CORP and s.segs[i].hp > 0:
 				s.marks[i] = 1
-	if d.kind == KIND_POWER:
+	if TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks):
 		TakeoverHooks.fire(s, "power_played", x)
 	TakeoverHooks.fire(s, "play.after", x)
 

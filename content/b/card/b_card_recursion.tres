@@ -88,7 +88,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_PLAY",
-"verb": "DRAW"
+"verb": "MOVE_CARD"
 }
 id = &"b_card_recursion"
 proto_id = "RECURSION"

@@ -5,7 +5,7 @@
    multi-value, `id` is the join key of every new file, no nesting deeper than one dict level. Old fields are never renamed or removed. */
 "use strict";
 
-const TEMPLATE_SHA = "0308cf96f";
+const TEMPLATE_SHA = "d1e51e68c";   /* v1.1 (ADDENDUM_v1_1.md, data/tag_template_v1_1.json of branch claude/tag-template-9cb5a5); TS-A was 0308cf96f */
 const MODES = ["NETRUN", "RAID", "CAMPAIGN"];
 
 /* ------------------------------------------------------------------ vocabulary (template sections 2, 3, 5, 9) */
@@ -25,8 +25,16 @@ const FAMILIES = {
   RIG: { netrun_face: "POWER", raid_face: ["KIT"], scaler: "powers in play / stars / slots" },
 };
 /* derivation tables (plan "Derivation tables"; listed in tags.json legacy_map) */
-const FIGHT_TAG_FAMILY = { BLOCK: "GUARD", DISABLE: "JAM", VIRUS: "CORRODE", SPLASH: "BLAST", MARK: "HUNT", DELAY: "FUSE", POINTER: "STEER", ENERGY: "FLOW", DRAW: "INTEL", FIRE: "SURGE", CHAIN: "MOMENTUM", POWER: "RIG" };
-const RAID_ROLE_FAMILY = { BLOCK: "GUARD", MEND: "GUARD", SLOW: "JAM", SHRED: "CORRODE", BOMBARD: "BLAST", SNIPE: "HUNT", REDIRECT: "STEER", ECON: "FLOW", SUPPORT: "INTEL", KIT: "RIG", DAMAGE: null /* colorless */, TRAP: "FUSE", RATE: "SURGE" };
+/* TS-B: these four tables (fight tag -> family, raid role -> family, weapon type -> axis, status -> state_id) live in the PAGE (TAGDATA in campaign_auto.html), so the export and the engine cannot disagree */
+const PAGE_TAGS = (() => {
+  const fs = require("fs"), vm = require("vm"), path = require("path");
+  const html = fs.readFileSync(process.env.HTML || path.join(__dirname, "..", "campaign_auto.html"), "utf8");
+  const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);
+  vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")), ctx);
+  return JSON.parse(vm.runInContext("JSON.stringify(TAGDATA)", ctx));
+})();
+const FIGHT_TAG_FAMILY = PAGE_TAGS.fight_tag_family;
+const RAID_ROLE_FAMILY = PAGE_TAGS.raid_role_family;
 const RARITY_MAP = { start: "STARTER", common: "COMMON", uncommon: "UNCOMMON", rare: "RARE", unique: "UNIQUE", junk: "COMMON" /* junk is never offered: no template value for "none" */ };
 const RAR_NUM = { 1: "COMMON", 2: "UNCOMMON", 3: "RARE" };   /* mods / devices keep AM.RAR's index; checked against AM.RAR by the exporter */
 const FIRE_PATTERNS = ["AUTO", "HEAVY", "RAMP", "ALPHA", "BUILD", "TECH"];
@@ -45,6 +53,8 @@ const DAMAGE_TAGS = {
 };
 const ENEMY_BODY = ["INFANTRY", "VEHICLE", "ROBOT", "BOSS"];
 const ENEMY_BEHAVIOR = { speed: ["NORMAL", "FAST", "SLOW"], layer: ["GROUND", "FLYING"], reach: ["MELEE", "RANGED"], approach: ["DIRECT", "STEALTH"], entry: ["FRONT", "FLANK"], focus: ["OBJECTIVE", "OPERATIVES", "DEVICES"], group: ["SOLO", "SWARM"] };
+const STATE_V1_1 = ["EMPOWERED", "HASTED", "DRAINED", "RESISTANT"];   /* TS-A2: new state words (FOCUS, TEMPO, THROTTLED, ADAPT / ANTIVIRUS) */
+const HOLDERS = ["YOU", "YOURS", "CORP", "UNIT", "THEIRS"];            /* TS-A2: who holds a state: the runner / cell, your segment or operative, the wheel / corp side, a raid enemy, a corp segment */
 const TARGET_STATE = ["JAMMED", "SLOWED", "FROZEN", "HELD", "BURNING", "CORRUPTED", "EXPOSED", "MARKED", "PULLED", "KNOCKED", "DISRUPTED", "STUNNED", "REVEALED", "HURT", "LOW_HP"];
 const SEGMENT_STATE = ["MARKED", "INFECTED", "CORRODE", "EXPOSED", "WEAKENED", "STUN", "SEALED", "CHARGED", "GUARDED", "JAMMED"];
 const SEGMENT_TYPE = ["CACHE", "CORE", "FIREWALL", "ICE", "NODE", "RELAY", "SPAWNER", "TURRET"];
@@ -57,7 +67,7 @@ const AXES = {
   fire_pattern: FIRE_PATTERNS, damage_type: Object.keys(DAMAGE_TYPES), damage_tags: Object.keys(DAMAGE_TAGS), delivery: ["DIRECT", "PLACED", "AURA"], range_band: ["NEAR", "MID", "FAR"],
   position: ["CROSSING", "ALONE", "LINKED", "DUG_IN", "NO_GO", "FRONT"],
   strong_vs: [...ENEMY_BODY, ...[].concat(...Object.values(ENEMY_BEHAVIOR)).filter((v, i, a) => a.indexOf(v) === i), "ARMOR", "SHIELD"],
-  applies: [...new Set([...TARGET_STATE, ...SEGMENT_STATE])], applies_to: ["NETRUN", "RAID", "ASSIST"], state_id: [...new Set([...TARGET_STATE, ...SEGMENT_STATE])],
+  applies: [...new Set([...TARGET_STATE, ...SEGMENT_STATE, ...STATE_V1_1])], applies_to: ["NETRUN", "RAID", "ASSIST"], state_id: [...new Set([...TARGET_STATE, ...SEGMENT_STATE, ...STATE_V1_1])], holder: HOLDERS,
   campaign_tag: ["CREW", "INFO", "WAR"], run_event: ["REWARD", "SHOP", "REST", "NETRUN_START", "NETRUN_END", "RAID_START", "RAID_END", "SITE_CLAIMED", "SITE_LOST", "LEVEL_UP", "MERGE"],
   segment_type: SEGMENT_TYPE, zone: ["HAND", "DRAW", "DISCARD", "EXHAUST"],
   enemy_body: ENEMY_BODY, enemy_behavior: ENEMY_BEHAVIOR,
@@ -71,8 +81,9 @@ const HOOK_TRIGGERS = [
   ["ON_FIRST", ["NETRUN", "RAID"]], ["ON_EVERY_NTH", ["NETRUN", "RAID"]], ["ON_APPLY", ["NETRUN", "RAID"]], ["ON_STATE_EXPIRES", ["NETRUN", "RAID"]], ["ON_DAMAGE_TAKEN", ["NETRUN", "RAID"]],
   ["ON_BLOCKED", ["NETRUN", "RAID"]], ["ON_LOSE", ["NETRUN", "RAID"]],
   ["ON_PLAY", ["NETRUN"]], ["ON_TAKE", ["NETRUN"]], ["ON_DRAW", ["NETRUN"]], ["ON_EXHAUST", ["NETRUN"]], ["ON_DISCARD", ["NETRUN"]], ["ON_SHUFFLE", ["NETRUN"]], ["ON_POINTER_LANDS", ["NETRUN"]],
-  ["ON_FIRE", ["NETRUN"]], ["ON_CARD_ENTERS", ["NETRUN"]], ["ON_CHARGE_SET", ["NETRUN"]], ["ON_DETONATE", ["NETRUN"]],
-  ["ON_PLACE", ["RAID"]], ["ON_SHOT", ["RAID"]], ["ON_FIRST_SHOT", ["RAID"]], ["ON_HIT", ["RAID"]], ["ON_KILL", ["RAID"]], ["ON_SMASH", ["RAID"]], ["ON_UNIT_ENTERS", ["RAID"]], ["ON_REDIRECT", ["RAID"]],
+  ["ON_FIRE", ["NETRUN"]], ["ON_CARD_ENTERS", ["NETRUN"]], ["ON_CHARGE_SET", ["NETRUN"]], ["ON_DETONATE", ["NETRUN", "RAID"]],
+  ["ON_ENEMY_ACTS", ["NETRUN", "RAID"]], ["ON_TICK", ["RAID"]], ["ON_RAID_END", ["RAID"]], ["ON_FIGHT_END", ["NETRUN"]],
+  ["ON_PLACE", ["RAID"]], ["ON_SHOT", ["RAID"]], ["ON_FIRST_SHOT", ["RAID"]], ["ON_HIT", ["NETRUN", "RAID"]], ["ON_KILL", ["RAID"]], ["ON_SMASH", ["RAID"]], ["ON_UNIT_ENTERS", ["RAID"]], ["ON_REDIRECT", ["RAID"]],
   ["ON_ASSIST_USED", ["CAMPAIGN"]], ["ON_REWARD", ["CAMPAIGN"]], ["ON_SHOP", ["CAMPAIGN"]], ["ON_LEVEL_UP", ["CAMPAIGN"]], ["ON_MERGE", ["CAMPAIGN"]], ["ON_SITE_CLAIMED", ["CAMPAIGN"]],
   ["ON_SITE_LOST", ["CAMPAIGN"]], ["ON_HEAT", ["CAMPAIGN"]],
 ];
@@ -84,47 +95,55 @@ const HOOK_SCALERS = [
   ["PER_COUNT", MODES], ["PER_STACK", ["NETRUN", "RAID"]], ["PER_STAR", ["RAID"]], ["PER_LEVEL", MODES], ["EQUAL_TO", MODES], ["X_COST", ["NETRUN"]], ["RAMP", ["RAID"]], ["MULTIPLY", MODES], ["PERMANENT", MODES],
 ];
 const HOOK_VERBS = [
-  ["DAMAGE", MODES], ["APPLY", MODES], ["GAIN", MODES], ["DRAW", ["NETRUN"]], ["CREATE", MODES], ["MOVE", ["NETRUN", "RAID"]], ["BLOCK", MODES], ["PLACE", ["NETRUN", "RAID"]], ["REPEAT", MODES],
-  ["CONVERT", MODES], ["MODIFY_RULE", MODES], ["SPREAD", MODES],
+  ["DAMAGE", MODES], ["APPLY", MODES], ["CLEAR", MODES], ["PREVENT", MODES], ["GAIN", MODES], ["DRAW", ["NETRUN"]], ["CREATE", MODES], ["MOVE", ["NETRUN", "RAID"]], ["MOVE_CARD", ["NETRUN"]], ["BLOCK", MODES], ["PLACE", ["NETRUN", "RAID"]], ["REPEAT", MODES],
+  ["CONVERT", MODES], ["CAPTURE", MODES], ["ADVANCE", MODES], ["MODIFY_RULE", MODES], ["SPREAD", MODES],
 ];
+
+/* TS-A2: count ids the scaler PER_COUNT may name beyond the page counts (addendum section 4): [id, modes, arguments] */
+const HOOK_COUNTS = [["kills", ["RAID"], "round | tick"], ["shots", ["RAID"], "tick | round"], ["armed_traps", ["RAID"], "reach"], ["charges", ["NETRUN", "RAID"], "wheel | ours | theirs"], ["LEFT", ["NETRUN"], "energy | marks | hand (at END TURN)"]];
 
 /* page hook id (ops vocabulary `hooks`) -> template trigger. `approx` = no exact template word (reported as a candidate for a ruling). */
 const HOOK_TRIGGER = {
   "play.before": "ON_PLAY", "play.after": "ON_PLAY", "take": "ON_TAKE", "take_first_turn": "ON_FIRST", "lose_seg": "ON_LOSE", "guard_block": "ON_BLOCKED", "power_played": "ON_PLAY",
   "card_played": "ON_PLAY", "draw_junk": "ON_DRAW", "fight.start": "ON_FIGHT_START", "turn.start": "ON_TURN_START", "end.pre": "ON_TURN_END", "end.energy_left": "ON_TURN_END",
-  "end.marks": "ON_TURN_END", "end.after_ticks": "ON_TURN_END", "end.draw": "ON_TURN_END", "give_status": "ON_APPLY", "draw_card": "ON_DRAW", "proto.run": "ON_POINTER_LANDS",
-  "fire.ours": "ON_FIRE", "pointer.lands_corp": "ON_POINTER_LANDS", "pointer.lands_ours": "ON_POINTER_LANDS", "hit.after": "ON_DAMAGE_TAKEN", "hit.overkill": "ON_DAMAGE_TAKEN",
-  "hit.taken": "ON_DAMAGE_TAKEN", "hit.protocol_on_ours": "ON_DAMAGE_TAKEN", "area_hit": "ON_DAMAGE_TAKEN", "end.ticks": "ON_TURN_END", "end.pre_charges": "ON_TURN_END",
+  "end.marks": "ON_TURN_END", "end.after_ticks": "ON_TURN_END", "end.draw": "ON_TURN_END", "give_status": "ON_APPLY", "draw_card": "ON_DRAW", "proto.run": "ON_ENEMY_ACTS",
+  "fire.ours": "ON_FIRE", "pointer.lands_corp": "ON_POINTER_LANDS", "pointer.lands_ours": "ON_POINTER_LANDS", "hit.after": "ON_HIT", "hit.overkill": "ON_TAKE",
+  "hit.taken": "ON_DAMAGE_TAKEN", "hit.protocol_on_ours": "ON_DAMAGE_TAKEN", "area_hit": "ON_HIT", "end.ticks": "ON_TURN_END", "end.pre_charges": "ON_TURN_END", "charge.set": "ON_CHARGE_SET", "charge.detonate": "ON_DETONATE",
   "end.status": "ON_STATE_EXPIRES", "end.hand": "ON_TURN_END", "end.clean": "ON_TURN_END", "end.health": "ON_TURN_END", "turn.energy": "ON_TURN_END", "take_virus": "ON_TAKE",
-  "r.round_start": "ON_ROUND_START", "r.tick_start": "ON_ROUND_START", "r.shot": "ON_SHOT", "r.hit": "ON_HIT", "r.kill": "ON_KILL", "r.move": "ON_UNIT_ENTERS", "r.wall_press": "ON_BLOCKED",
-  "r.wall_break": "ON_SMASH", "r.tick_end": "ON_ROUND_END", "r.round_end": "ON_ROUND_END", "r.aftermath": "ON_ROUND_END",
+  "r.round_start": "ON_ROUND_START", "r.tick_start": "ON_TICK", "r.shot": "ON_SHOT", "r.hit": "ON_HIT", "r.kill": "ON_KILL", "r.move": "ON_UNIT_ENTERS", "r.wall_press": "ON_BLOCKED",
+  "r.wall_break": "ON_SMASH", "r.tick_end": "ON_TICK", "r.round_end": "ON_ROUND_END", "r.aftermath": "ON_RAID_END",
 };
 /* page hooks with no exact template word: the nearest word is used and the hook is listed (a ruling decides whether to add a word) */
-const HOOK_APPROX = {
-  "hit.after": "a hit DEALT by us (netrun ON_HIT does not exist; ON_HIT is raid only)", "hit.overkill": "a hit that took a segment below 0 (no ON_OVERKILL)", "area_hit": "an area hit that did damage (no netrun ON_HIT)",
-  "proto.run": "a corp protocol runs before its type effect (no ON_PROTOCOL; nearest ON_POINTER_LANDS)", "r.tick_start": "per tick (the template has rounds, no tick trigger)",
-  "r.tick_end": "per tick (the template has rounds, no tick trigger)", "r.aftermath": "raid end: no ON_RAID_END (ON_SITE_LOST / ON_SITE_CLAIMED cover only the outcome)",
-  "end.energy_left": "unspent energy at END TURN", "end.marks": "TRACKER mark ticks at END TURN", "end.hand": "cards in hand at END TURN", "turn.energy": "the END TURN energy line",
+const HOOK_APPROX = {};   /* TS-A2: empty (every page hook has a v1.1 trigger word; the arguments are in HOOK_ARGS) */
+/* TS-A2: the argument a v1.1 trigger word takes for a page hook (the hook record names the word only) */
+const HOOK_ARGS = {
+  "hit.after": "ON_HIT (a hit dealt by us)", "area_hit": "ON_HIT(AREA)", "hit.overkill": "ON_TAKE + EQUAL_TO(overkill)", "proto.run": "ON_ENEMY_ACTS(protocol)", "r.tick_start": "ON_TICK(start)", "r.tick_end": "ON_TICK(end)",
+  "r.aftermath": "ON_RAID_END", "end.energy_left": "ON_TURN_END + PER_COUNT(LEFT energy)", "end.marks": "ON_TURN_END + PER_COUNT(LEFT marks)", "end.hand": "ON_TURN_END + PER_COUNT(LEFT hand)", "turn.energy": "ON_TURN_END + PER_COUNT(LEFT energy)",
 };
+/* hooks whose END TURN leftover is a count argument: the hook record gets scaler PER_COUNT when the row names no count itself */
+const LEFT_HOOKS = ["end.energy_left", "end.marks", "end.hand", "turn.energy"];
 const OP_VERB = {
-  hit: "DAMAGE", status: "APPLY", stack_mul: "MODIFY_RULE", virus: "APPLY", virus_spread: "SPREAD", virus_purge_hit: "DAMAGE", heal: "BLOCK", clear_virus: "MODIFY_RULE", clear_debuffs: "MODIFY_RULE",
+  hit: "DAMAGE", status: "APPLY", stack_mul: "APPLY", virus: "APPLY", virus_spread: "SPREAD", virus_purge_hit: "DAMAGE", heal: "BLOCK", clear_virus: "CLEAR", clear_debuffs: "CLEAR",
   runner_heal: "GAIN", draw: "DRAW", draw_to: "DRAW", draw_until_kind: "DRAW", energy: "GAIN", guard: "BLOCK", fire: "REPEAT", lockon: "APPLY", charge: "APPLY", charges_detonate: "DAMAGE",
-  charges_advance: "MODIFY_RULE", mark: "APPLY", unmark: "MODIFY_RULE", take: "DAMAGE", power: "CREATE", turn_flag: "MODIFY_RULE", scramble: "APPLY", disarm_type: "APPLY", nudge: "MOVE",
-  wall_own: "PLACE", seal_own: "PLACE", wheel_status_reset: "MODIFY_RULE", junk_exhaust: "MODIFY_RULE", shuffle_discard: "DRAW", spend_hp: "GAIN", branch: "MODIFY_RULE", trigger: "MODIFY_RULE",
-  damage_mod: "MODIFY_RULE", start_status: "APPLY", start_mod: "MODIFY_RULE", named: "MODIFY_RULE", retake: "MOVE", cancel: "MODIFY_RULE", status_set: "APPLY", status_extend: "MODIFY_RULE",
-  cost_mod: "MODIFY_RULE", rule_mod: "MODIFY_RULE", barrier: "BLOCK", immune: "MODIFY_RULE", replay_card: "REPEAT", junk_in: "CREATE", aim: "MOVE", aim_land: "MOVE", wall_corp: "PLACE",
-  seal_corp: "PLACE", scrub: "MODIFY_RULE", defuse: "MODIFY_RULE", purge_marks: "MODIFY_RULE", mark_spread: "SPREAD", fight_flag: "MODIFY_RULE", health_mod: "MODIFY_RULE", play_lock: "MODIFY_RULE",
-  r_act: "MODIFY_RULE", r_aura: "MODIFY_RULE", r_wave: "MODIFY_RULE", r_wave_append: "CREATE",
+  charges_advance: "ADVANCE", mark: "APPLY", unmark: "CLEAR", take: "CAPTURE", power: "CREATE", turn_flag: "MODIFY_RULE", scramble: "APPLY", disarm_type: "APPLY", nudge: "MOVE",
+  wall_own: "PLACE", seal_own: "PLACE", wheel_status_reset: "CLEAR", junk_exhaust: "MOVE_CARD", shuffle_discard: "MOVE_CARD", spend_hp: "GAIN", branch: "MODIFY_RULE", trigger: "MODIFY_RULE",
+  damage_mod: "MODIFY_RULE", start_status: "APPLY", start_mod: "MODIFY_RULE", named: "MODIFY_RULE", retake: "CAPTURE", cancel: "PREVENT", status_set: "APPLY", status_extend: "MODIFY_RULE",
+  cost_mod: "MODIFY_RULE", rule_mod: "MODIFY_RULE", barrier: "BLOCK", immune: "PREVENT", replay_card: "REPEAT", junk_in: "CREATE", aim: "MOVE", aim_land: "MOVE", wall_corp: "PLACE",
+  seal_corp: "PLACE", scrub: "CLEAR", defuse: "CLEAR", purge_marks: "CLEAR", mark_spread: "SPREAD", fight_flag: "MODIFY_RULE", health_mod: "MODIFY_RULE", play_lock: "PREVENT",
+  r_act: "MODIFY_RULE", r_aura: "MODIFY_RULE", r_wave: "CONVERT", r_wave_append: "CREATE",
 };
 /* ops whose effect has no exact verb in the template (they are expressed as MODIFY_RULE or the nearest verb): candidates for a ruling */
-const OP_NO_WORD = {
-  clear_virus: "removes a state (CLEAR / REMOVE_STATE)", clear_debuffs: "removes states (CLEAR / REMOVE_STATE)", unmark: "removes a state (CLEAR / REMOVE_STATE)", purge_marks: "removes states (CLEAR / REMOVE_STATE)",
-  scrub: "removes a state (CLEAR / REMOVE_STATE)", defuse: "removes a charge (CLEAR / REMOVE_STATE)", cancel: "cancels an incoming effect (PREVENT)", immune: "grants immunity (PREVENT)",
-  play_lock: "forbids plays (LOCK)", stack_mul: "multiplies stacks of a state (MULTIPLY exists only as a scaler)", charges_advance: "moves a countdown (ADVANCE / DELAY)", wheel_status_reset: "resets a state (CLEAR)",
-  junk_exhaust: "moves cards between zones (MOVE_CARD)", shuffle_discard: "returns the discard to the draw pile (MOVE_CARD)", spend_hp: "pays health (GAIN with a negative amount)", take: "takes a segment (CAPTURE)",
-  retake: "takes a segment back (CAPTURE)", power: "a power card is played (CREATE is for cards in zones)", r_wave: "reshapes a corp wave (corp-side verb)", r_wave_append: "adds units to a wave (corp-side verb)",
-  turn_flag: "sets a turn flag (no template word)", fight_flag: "sets a fight flag (no template word)", health_mod: "changes a health rule (MODIFY_RULE, approximate)",
+const OP_NO_WORD = {};   /* TS-A2: empty (every op has a v1.1 verb; arguments and tags in OP_ARGS) */
+/* TS-A2: how an op maps onto its v1.1 verb (arguments the hook record does not carry) */
+const OP_ARGS = {
+  clear_virus: "CLEAR(VIRUS)", clear_debuffs: "CLEAR(debuffs)", unmark: "CLEAR(MARKED)", purge_marks: "CLEAR(MARKED)", scrub: "CLEAR(state)", defuse: "CLEAR(CHARGED)", wheel_status_reset: "CLEAR(state, CORP)",
+  cancel: "PREVENT(damage | state)", immune: "PREVENT(state)", play_lock: "PREVENT(play)", take: "CAPTURE(segment, YOU)", retake: "CAPTURE(segment, CORP)", junk_exhaust: "MOVE_CARD(junk, HAND, EXHAUST)",
+  shuffle_discard: "MOVE_CARD(all, DISCARD, DRAW)", charges_advance: "ADVANCE(CHARGED, -n)", stack_mul: "APPLY(state, PER_STACK x MULTIPLY)", spend_hp: "GAIN(HP, -n) tag COST", power: "MODIFY_RULE lifetime FIGHT",
+  turn_flag: "MODIFY_RULE lifetime TURN", fight_flag: "MODIFY_RULE lifetime FIGHT", health_mod: "MODIFY_RULE", r_wave: "CONVERT(unit A -> unit B)", r_wave_append: "CREATE(unit)",
 };
+/* the hook-record tag the addendum asks for (the hook shape is frozen at 4 keys: the tag is told here, not carried on the row) */
+const OP_TAG = { spend_hp: "COST" };
+const OP_LIFETIME = { power: "FIGHT", turn_flag: "TURN", fight_flag: "FIGHT" };
 /* page condition -> template filter (null = a state test of the engine with no template filter) */
 const COND_FILTER = {
   seg_taken_now: "IF_TARGET_STATE", seg_landing: null, seg_guarded: "IF_TARGET_STATE", seg_has_status: "IF_TARGET_STATE", seg_infected_or_marked: "IF_TARGET_STATE", seg_both_nb_ours: "IF_POSITION",
@@ -150,20 +169,22 @@ const COUNT_SCALER = {
 
 /* ------------------------------------------------------------------ states (statuses.json) */
 /* status id -> template state word (segment_state / target_state). null = the status has no template state word (listed in the report). */
-const STATUS_STATE = {
-  CORRODE: "CORRODE", EXPOSED: "EXPOSED", STUN: "STUN", WEAKENED: "WEAKENED", SEALED: "SEALED", JAMMED: "JAMMED", TETHER: "MARKED", TRACED: "MARKED", BRITTLE: "WEAKENED",
-  PLATING: "GUARDED", THORNS: "GUARDED", SHROUD: "GUARDED", WALL: "GUARDED",
-};
+const STATUS_STATE = PAGE_TAGS.status_state;
 /* status / segment state -> the family that makes it and counts it (readers: census) */
 const STATE_FAMILY = {
   CORRODE: "CORRODE", EXPOSED: "CORRODE", INFECTED: "CORRODE", BURNING: "CORRODE", CORRUPTED: "CORRODE", JAMMED: "JAM", STUN: "JAM", STUNNED: "JAM", WEAKENED: "JAM", BRITTLE: "JAM", SLOWED: "JAM", FROZEN: "JAM",
-  HELD: "JAM", PLATING: "GUARD", THORNS: "GUARD", SHROUD: "GUARD", GUARDED: "GUARD", WALL: "GUARD", MARKED: "HUNT", TETHER: "HUNT", TRACED: "HUNT", CHARGED: "FUSE", FOCUS: "SURGE", TEMPO: "MOMENTUM",
+  HELD: "JAM", PLATING: "GUARD", THORNS: "GUARD", SHROUD: "GUARD", GUARDED: "GUARD", WALL: "GUARD", MARKED: "HUNT", TETHER: "HUNT", TRACED: "HUNT", CHARGED: "FUSE", FOCUS: "SURGE", TEMPO: "MOMENTUM", EMPOWERED: "SURGE", HASTED: "MOMENTUM", DRAINED: "FLOW",
   PULLED: "STEER", KNOCKED: "STEER",
 };
 
+/* TS-A2: who holds a status (axis `holder`, field `state_holder` on statuses.json rows; the old `holder` field runner / wheel / seg is untouched). Rule: old holder runner -> YOU,
+   wheel -> CORP, seg -> THEIRS (a corp segment); the addendum's rows and the segments you hold are the exceptions below. */
+const OLD_HOLDER = { runner: "YOU", wheel: "CORP", seg: "THEIRS" };
+const STATE_HOLDER_EXC = { REBOOT: "YOURS", PWALL: "YOURS", SEALED: "YOURS" };   /* a key segment you took; a bar between your own segments; your quarantined segment */
+
 /* ------------------------------------------------------------------ weapons, mods, devices */
 const WEAPON_DAMAGE_TYPE = { PULSE: "ENERGY", LANCE: "ENERGY" };                       /* "Pulse weapons ENERGY" (plan); everything else KINETIC */
-const WEAPON_TYPE_TAG = { EXPLOSIVE: "EXPLOSIVE", SILENT: "SILENT" };                  /* weapon types EXPLOSIVE and SILENT become damage_tags */
+const WEAPON_TYPE_TAG = Object.fromEntries(Object.keys(PAGE_TAGS.weapon_type_axis).filter(k => PAGE_TAGS.weapon_type_axis[k] === "damage_tags").map(k => [k, k]));   /* weapon types EXPLOSIVE and SILENT become damage_tags */
 const FIELD_TAG = { ap: "AP", pierce_line: "LINE", knock: "KNOCKBACK" };   /* a row field / op field -> damage tag */
 const FIELD_APPLIES = { shred: "EXPOSED", jam: "JAMMED", jam_dmg: "JAMMED", slick: "SLOWED", knock: "KNOCKED" };  /* a row field -> state it applies */
 const FIELD_STRONG = { skeet_dmg: ["FAST", "FLYING"], tank_dmg: ["ARMOR"], vs_jam_dmg: [], vs_hurt_dmg: [], vs_held_dmg: [] };
@@ -219,7 +240,7 @@ function hookOf(row, kind, stats) {
   if (op.op === "trigger") { trigger = HOOK_TRIGGER[op.on] !== undefined ? HOOK_TRIGGER[op.on] : null; if (op.on in HOOK_APPROX && stats) stats.triggerApprox[op.on] = (stats.triggerApprox[op.on] || 0) + 1; if (trigger === null && stats) stats.noTrigger[op.on] = (stats.noTrigger[op.on] || 0) + 1; inner = Array.isArray(op.then) && op.then[0] ? op.then[0] : op; }
   else if (kind === "CARD" || kind === "UNIQUE") trigger = "ON_PLAY";
   else if (op.op === "start_status" || op.op === "start_mod" || kind === "IMPLANT") trigger = "ON_FIGHT_START";
-  else if (kind === "PROTOCOL") trigger = "ON_POINTER_LANDS";
+  else if (kind === "PROTOCOL") trigger = "ON_ENEMY_ACTS";
   else if (kind === "PLAN_STEP") trigger = "ON_TURN_END";
   else if (kind === "STATUS") trigger = op.op === "damage_mod" ? "ON_DAMAGE_TAKEN" : "ON_TURN_END";
   else if (kind === "DOCTRINE_WAVE") trigger = "ON_ROUND_START";
@@ -237,6 +258,7 @@ function hookOf(row, kind, stats) {
   if (op.op === "trigger" && (op.once || op.nth || op.every)) fl.add("IF_COUNT");
   walkNodes(ops, n => { if (!scaler && typeof n.count === "string" && n.count in COUNT_SCALER) scaler = COUNT_SCALER[n.count]; });
   if (!scaler) walkNodes(ops, n => { if (!scaler && n.op === "stack_mul") scaler = "MULTIPLY"; });
+  if (!scaler && op.op === "trigger" && LEFT_HOOKS.includes(op.on)) scaler = "PER_COUNT";
   return { trigger, filters: sortBy([...fl], HOOK_FILTERS.map(x => x[0])), verb, scaler };
 }
 
@@ -330,6 +352,7 @@ function deriveTags(D, env) {
   /* ---- statuses */
   for (const s of stJ.statuses) {
     s.state_id = STATUS_STATE[s.id] !== undefined ? STATUS_STATE[s.id] : NO_STATE_WORD;
+    s.state_holder = STATE_HOLDER_EXC[s.id] || OLD_HOLDER[s.holder] || null;
     if (s.state_id === null) note("status", s.id, "no template state word (" + s.holder + " " + s.side + "): state_id null");
   }
 
@@ -346,7 +369,7 @@ function deriveTags(D, env) {
     for (const f of fields) { if (FIELD_APPLIES[f]) applies.push(FIELD_APPLIES[f]); for (const s of FIELD_STRONG[f] || []) strong.push(s); }
     Object.assign(w, {
       object_type: "WEAPON", scope: "RAID", rarity5: RARITY_MAP[w.rarity], class: classOf(w.starter_bias_classes), family: roleFam(w.roles),
-      fire_pattern: sortBy(w.type_tags.filter(t => FIRE_PATTERNS.includes(t)), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
+      fire_pattern: sortBy(w.type_tags.filter(t => PAGE_TAGS.weapon_type_axis[t] === "fire_pattern"), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
       delivery: w.type_tags.includes("BUILD") ? "PLACED" : "DIRECT", range_band: bandOf(w.reach), strong_vs: sortBy(uniq(strong), AXES.strong_vs), applies: sortBy(uniq(applies), AXES.applies),
     });
     if (!w.fire_pattern.length) note("weapon", w.id, "no fire pattern in type_tags (" + w.type_tags.join("+") + "): fire_pattern []");
@@ -397,6 +420,7 @@ function deriveTags(D, env) {
   for (const t of whJ.talents) {
     const both = /Netrun:/.test(t.text || "");
     Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: famList([famOfRole(t.tag)]) });
+    { const e = Object.entries(t); const g = e.splice(e.findIndex(x => x[0] === "grower_tier"), 1)[0]; e.splice(e.findIndex(x => x[0] === "tier") + 1, 0, g); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, Object.fromEntries(e)); }   /* TS-B: key order as committed in 1f4f55c39 (grower_tier right after tier) */
     if (!t.tag) note("talent", t.proto_id, "the chain seam effect carries no tag: family []");
   }
   /* ---- cell doctrines, classes */
@@ -531,14 +555,17 @@ function buildFiles(D, enemies, REPORT) {
       relic_family: RELIC_FAMILY, site_asset_family: SITE_ASSET_FAMILY, site_asset_delivery: SITE_ASSET_DELIVERY, cell_doctrine_scope_by_effect: DOC_SCOPE,
       talent_scope: "BOTH when the talent text names a Netrun face (the 'Netrun:' marker), else RAID", status_to_state_id: Object.fromEntries(Object.keys(STATUS_STATE).map(k => [k, STATUS_STATE[k]])),
       state_to_family: STATE_FAMILY, unit_body: UNIT_BODY, answer_by: ANSWER_BY,
-      trigger_approx: HOOK_APPROX, op_no_word: OP_NO_WORD,
+      trigger_approx: HOOK_APPROX, op_no_word: OP_NO_WORD, trigger_args: HOOK_ARGS, op_args: OP_ARGS, op_tag: OP_TAG, op_lifetime: OP_LIFETIME,
+      status_holder: Object.fromEntries(D["statuses.json"].statuses.map(x => [x.id, x.state_holder])), status_holder_rule: "old holder runner -> YOU, wheel -> CORP, seg -> THEIRS; exceptions REBOOT, PWALL, SEALED -> YOURS (addendum section 3)",
+      v1_1: "TS-A2: template v1.1 (addendum d1e51e68c): verbs CLEAR PREVENT CAPTURE MOVE_CARD ADVANCE; triggers ON_HIT (both modes) ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END; states EMPOWERED HASTED DRAINED RESISTANT; axis holder; count ids in hooks.json counts",
       hook_trigger: Object.fromEntries(Object.keys(HOOK_TRIGGER).map(k => [k, HOOK_TRIGGER[k]])), op_verb: OP_VERB, cond_filter: Object.fromEntries(Object.keys(COND_FILTER).map(k => [k, COND_FILTER[k]])), count_scaler: COUNT_SCALER,
     },
   };
   /* hooks.json */
   const lst = rows => rows.map(([id, modes]) => ({ id, modes: modes.slice() }));
-  files["hooks.json"] = { note: "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments).",
-    template_sha: TEMPLATE_SHA, triggers: lst(HOOK_TRIGGERS), filters: lst(HOOK_FILTERS), scalers: lst(HOOK_SCALERS), verbs: lst(HOOK_VERBS) };
+  files["hooks.json"] = { note: "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. TS-A2 (template v1.1): + verbs CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE, triggers ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END (ON_HIT and ON_DETONATE in both modes); `counts` = the count ids PER_COUNT names beyond the page counts. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments).",
+    template_sha: TEMPLATE_SHA, triggers: lst(HOOK_TRIGGERS), filters: lst(HOOK_FILTERS), scalers: lst(HOOK_SCALERS), verbs: lst(HOOK_VERBS),
+    counts: HOOK_COUNTS.map(([id, modes, args]) => ({ id, modes: modes.slice(), args })) };
   /* enemies.json */
   files["enemies.json"] = { note: "TS-A: the 10 raid units re-described in template words (section D): one body + the non-default value of each behavior pair + defense numbers. A pair that is not on the row takes its default (the first value of tags.json axes.enemy_behavior[pair]). id = the unit id of units.json (rows and goldens of units.json are untouched). armor / shield / hp are flat; shield 0 until gap C5; hp = the lever default of the unit (units.json hp_value).",
     schema: ["id", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp"], rows: enemies };
@@ -549,6 +576,13 @@ function buildFiles(D, enemies, REPORT) {
   return files;
 }
 
+/* TS-A2 census reader rule (addendum section 4 and 5): what names MOMENTUM / FUSE / SURGE although the TS-A table did not map it */
+const MOM_COUNTS = ["taken_this_turn", "takes_in_turn", "takes_in_fight"];
+const MOM_CONDS = ["chain_active"];
+const MOM_FIELDS = ["chain", "chain_any", "kill_pay", "knock"];                   /* raid ON_KILL chains */
+const FUSE_CONDS = ["seg_no_charge", "has_charges", "charge_left_gt1"];
+const FUSE_OPS = ["charges_advance", "charges_detonate", "defuse"];               /* ADVANCE, DAMAGE of charges, CLEAR(CHARGED) */
+const SURGE_FIELDS = ["hose", "vol_shots", "ramp"];
 /** the reads of one row (for the census; NOT a schema field): {family[], state[], damage_tag[], fire_pattern[], class[], keyword[]} */
 function readsOf(row, D) {
   const r = { family: new Set(), state: new Set(), damage_tag: new Set(), fire_pattern: new Set(), class: new Set(), segment_type: new Set(), damage_type: new Set(), keyword: new Set(), card_kind: new Set() };
@@ -569,6 +603,14 @@ function readsOf(row, D) {
     if (typeof n.sel === "string") { if (/virus/.test(n.sel)) r.family.add("CORRODE"); if (/mark/.test(n.sel)) r.family.add("HUNT"); }
     if (n.op === "mark_spread" || n.op === "detonate_marks") r.family.add("HUNT");
     if (n.count === "marks_held" || n.count === "marks_held_corp") r.family.add("HUNT");
+    if (typeof n.count === "string" && MOM_COUNTS.includes(n.count)) r.family.add("MOMENTUM");
+    if (typeof n.c === "string" && MOM_CONDS.includes(n.c)) r.family.add("MOMENTUM");
+    if (n.count === "r_auto_ops_near") r.family.add("SURGE");
+    if (typeof n.c === "string" && FUSE_CONDS.includes(n.c)) r.family.add("FUSE");
+    if (typeof n.op === "string" && FUSE_OPS.includes(n.op)) r.family.add("FUSE");
+    if (n.on === "charge.set" || n.on === "charge.detonate") r.family.add("FUSE");
+    if (n.op === "r_act" && typeof n.field === "string") { if (MOM_FIELDS.includes(n.field)) r.family.add("MOMENTUM"); if (SURGE_FIELDS.includes(n.field)) r.family.add("SURGE"); }
+    if (typeof n.op === "string" && OP_VERB[n.op] === "REPEAT") r.family.add("SURGE");
     if (n.count === "powers_in_play" || n.count === "other_powers") { r.family.add("RIG"); r.card_kind.add("POWER"); }
     if (n.count === "seg_virus" || n.count === "virus_on_seg") r.family.add("CORRODE");
     if (n.count === "disabled_n") r.family.add("JAM");

@@ -258,6 +258,15 @@
    "config": "campaign"
   },
   {
+   "id": "chargeState",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v60 (TS-B, tag template drop B)",
+   "description": "v60 (TS-B, tag template drop B): 1 = every delayed charge the player sets (TIME BOMB, TIME LOCK) is one CHARGED state {turns, value, owner} set by hook charge.set and detonated by hook charge.detonate; 0 = v59-2 (per-card timers). Results are identical",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "cityChains",
    "domain": "campaign",
    "default": 5,
@@ -2280,6 +2289,15 @@
    "default": 1,
    "group": "v50 dock (0/1)",
    "description": "v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything",
+   "config": "campaign"
+  },
+  {
+   "id": "tagHooks",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v60 (TS-B, tag template drop B)",
+   "description": "v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values",
+   "old_value": 0,
    "config": "campaign"
   },
   {

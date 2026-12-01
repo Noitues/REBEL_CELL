@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1698,5 +1698,29 @@ func _sy18_tag_schema() -> int:
 	e.proto_id = "X"
 	if e.validate().size() != 2:
 		print("SY18 enemy: expected 2 problems (no body, no hp), got ", e.validate())
+		fails += 1
+	return fails
+
+
+## SY19 (prototype A2, template v1.1, data only): the vocabulary carries the `counts` list and the `holder` axis, the new hook words
+## are accepted, and a status row's state_holder is checked against the holder axis.
+func _sy19_tag_v1_1() -> int:
+	var fails := 0
+	TagVocab.reset()
+	var v: BTagVocabData = TagVocab.vocab()
+	if v == null or v.counts.is_empty() or not v.words("holder").has("THEIRS") or not v.words("state_id").has("HASTED"):
+		print("SY19 the vocabulary lacks the v1.1 counts / holder axis / state words")
+		return fails + 1
+	for w in [["verbs", "CAPTURE"], ["triggers", "ON_TICK"], ["triggers", "ON_FIGHT_END"]]:
+		if not v.hook_ids(String(w[0])).has(String(w[1])):
+			print("SY19 v1.1 hook word missing: ", w)
+			fails += 1
+	var row: Dictionary = {"state_id": "EMPOWERED", "state_holder": "YOU"}
+	if not TagVocab.check_row(v, "status", row).is_empty():
+		print("SY19 a good status row was refused: ", TagVocab.check_row(v, "status", row))
+		fails += 1
+	row["state_holder"] = "NOBODY"
+	if TagVocab.check_row(v, "status", row).is_empty():
+		print("SY19 a status with an unknown state_holder was accepted")
 		fails += 1
 	return fails

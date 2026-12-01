@@ -16,6 +16,8 @@ var grid: RaidGrid = null
 var gap1129: int = 0
 ## SY17 (V59b): the sheetFull lever as the page reads it (sheetFull and stickerFixed both on): a sheet is offered for a full ring too, and may be discarded; 0 in a bare raid. Not part of `d`.
 var sheet_full: int = 0
+## SY19 (prototype TS-B, lever tagHooks): 1 = the SAME-verdict payoff reads go through the tag tables (TagReads); 0 = names (a bare raid and the legacy goldens). Both give the same results. Not part of `d`.
+var tag_hooks: int = 0
 
 
 ## A raid state from the page's record `rec` (a golden injection, a save). `base` = the raid config; the record's
@@ -60,6 +62,7 @@ func clone() -> BRaidState:
 	c.grid = grid
 	c.gap1129 = gap1129
 	c.sheet_full = sheet_full
+	c.tag_hooks = tag_hooks
 	return c
 
 

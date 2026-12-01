@@ -35,6 +35,7 @@ init_lever = ""
 init_text = false
 runner_debuff = true
 state_id = "JAMMED"
+state_holder = "YOU"
 object_type = ""
 scope = ""
 family = PackedStringArray()

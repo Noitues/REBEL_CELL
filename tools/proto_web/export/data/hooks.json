@@ -1,6 +1,6 @@
 {
- "note": "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments).",
- "template_sha": "0308cf96f",
+ "note": "TS-A: the hook vocabulary (template section 5). A row's effect is [trigger] [filter*] verb [scaler]; `modes` = the modes the word is defined in. A new word needs a ruling. TS-A2 (template v1.1): + verbs CLEAR PREVENT MOVE_CARD CAPTURE ADVANCE, triggers ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END (ON_HIT and ON_DETONATE in both modes); `counts` = the count ids PER_COUNT names beyond the page counts. Rows carry `hook` {trigger, filters[], verb, scaler} in these words (names without arguments).",
+ "template_sha": "d1e51e68c",
  "triggers": [
   {
    "id": "ON_FIGHT_START",
@@ -150,6 +150,32 @@
   {
    "id": "ON_DETONATE",
    "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_ENEMY_ACTS",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_TICK",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_RAID_END",
+   "modes": [
+    "RAID"
+   ]
+  },
+  {
+   "id": "ON_FIGHT_END",
+   "modes": [
     "NETRUN"
    ]
   },
@@ -174,6 +200,7 @@
   {
    "id": "ON_HIT",
    "modes": [
+    "NETRUN",
     "RAID"
    ]
   },
@@ -439,6 +466,22 @@
    ]
   },
   {
+   "id": "CLEAR",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "PREVENT",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
    "id": "GAIN",
    "modes": [
     "NETRUN",
@@ -465,6 +508,12 @@
    "modes": [
     "NETRUN",
     "RAID"
+   ]
+  },
+  {
+   "id": "MOVE_CARD",
+   "modes": [
+    "NETRUN"
    ]
   },
   {
@@ -499,6 +548,22 @@
    ]
   },
   {
+   "id": "CAPTURE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
+   "id": "ADVANCE",
+   "modes": [
+    "NETRUN",
+    "RAID",
+    "CAMPAIGN"
+   ]
+  },
+  {
    "id": "MODIFY_RULE",
    "modes": [
     "NETRUN",
@@ -513,6 +578,44 @@
     "RAID",
     "CAMPAIGN"
    ]
+  }
+ ],
+ "counts": [
+  {
+   "id": "kills",
+   "modes": [
+    "RAID"
+   ],
+   "args": "round | tick"
+  },
+  {
+   "id": "shots",
+   "modes": [
+    "RAID"
+   ],
+   "args": "tick | round"
+  },
+  {
+   "id": "armed_traps",
+   "modes": [
+    "RAID"
+   ],
+   "args": "reach"
+  },
+  {
+   "id": "charges",
+   "modes": [
+    "NETRUN",
+    "RAID"
+   ],
+   "args": "wheel | ours | theirs"
+  },
+  {
+   "id": "LEFT",
+   "modes": [
+    "NETRUN"
+   ],
+   "args": "energy | marks | hand (at END TURN)"
   }
  ]
 }

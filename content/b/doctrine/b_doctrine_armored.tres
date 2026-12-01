@@ -30,7 +30,7 @@ tag_hook = {
 "filters": [],
 "scaler": null,
 "trigger": "ON_ROUND_START",
-"verb": "MODIFY_RULE"
+"verb": "CONVERT"
 }
 id = &"b_doctrine_armored"
 proto_id = "ARMORED"

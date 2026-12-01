@@ -32,7 +32,7 @@ family = PackedStringArray()
 tag_hook = {
 "filters": [],
 "scaler": null,
-"trigger": "ON_POINTER_LANDS",
+"trigger": "ON_ENEMY_ACTS",
 "verb": "APPLY"
 }
 id = &"b_protocol_ice"
