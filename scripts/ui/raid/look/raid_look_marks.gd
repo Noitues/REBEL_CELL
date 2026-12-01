@@ -164,6 +164,24 @@ static func unit_type(look: RaidLook, kind: String) -> String:
 	return String(look.unit_types.get(kind, RaidVehicle.HEAVY))
 
 
+## The icon type of a frame unit `u` ({k, sh, hid, bodies}): the base type of its kind, swapped for the state variant
+## (RU1: walker_shield while its shield pool holds, rover_hidden while STEALTH hides it, swarm / swarm2 / swarm1 by
+## bodies left). Any other type, and a unit with none of those states, keeps the base icon.
+static func unit_icon_type(look: RaidLook, u: Dictionary) -> String:
+	var t: String = unit_type(look, String(u.get("k", "")))
+	if t == RaidVehicle.WALKER and int(u.get("sh", 0)) > 0:
+		return RaidVehicle.WALKER_SHIELD
+	if t == RaidVehicle.ROVER and bool(u.get("hid", false)):
+		return RaidVehicle.ROVER_HIDDEN
+	if t == RaidVehicle.SWARM:
+		match clampi(int(u.get("bodies", 0)), 0, 3):
+			2:
+				return RaidVehicle.SWARM2
+			1:
+				return RaidVehicle.SWARM1
+	return t
+
+
 ## A frame unit's status letters `st` ("H", "S", "J": held, slowed, jammed) as {ring: the baked ring statuses (the
 ## first one draws), pips: the letters with no baked ring}, in the letters' order.
 static func unit_statuses(look: RaidLook, st: String) -> Dictionary:

@@ -23,6 +23,8 @@ const ROVER := "rover"
 const ROVER_HIDDEN := "rover_hidden"
 const CRAWLER := "crawler"
 const SWARM := "swarm"
+const SWARM2 := "swarm2"
+const SWARM1 := "swarm1"
 ## Statuses a threat can carry in the current rules (ICE Lock / a stationed Ghost's hold).
 const STATUS_FROZEN := "frozen"
 const STATUS_SLOWED := "slowed"

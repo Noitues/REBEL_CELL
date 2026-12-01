@@ -509,6 +509,10 @@
 			"seconds": 5.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_ru1w_raid_unit_states.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_look.gd": {
 			"seconds": 15.0,
 			"tier": "fast"
