@@ -183,6 +183,26 @@ P("| UNANSWERED enemy values | " + un.length + " | 4 |");
 P("");
 P("Why a number differs from GAPS.md: ORPHAN counts values of the template axes (family, damage tag, fire pattern, damage type, card kind, class, keyword, campaign tag, state); the old count was over the old tag set (card kinds, archetypes, defenses, ...). Implants are " + imps.length + " now (PILOTLIGHT, new_1130). Objects with no build counts the 7 doctrines because their family is [] in the data; GAPS.md linked HARDLINE through a judgment table. UNANSWERED counts enemy values, GAPS.md counted behaviors.");
 P("");
+/* ---------- 7. v1.1 (TS-A2) ---------- */
+const famRow = f => famRows.find(r => r.f === f);
+const sm = x => (x === 0 ? "0" : String(x));
+P("## 7. v1.1 (template d1e51e68c, TS-A2): before -> after");
+P("");
+P("v1.1 census rule (addendum section 5): a hook or ops row reads family F when it names F's state words (the four new states EMPOWERED, HASTED, DRAINED, RESISTANT included), F's verbs (ADVANCE and CLEAR CHARGED -> FUSE; REPEAT -> SURGE), or F's counts (takes_in_turn, taken_this_turn, takes_in_fight, chain_active -> MOMENTUM; seg_no_charge, has_charges, charge_left_gt1, charge.set / charge.detonate hooks -> FUSE; r_auto_ops_near, hose, vol_shots, ramp -> SURGE; chain, chain_any, kill_pay, knock (ON_KILL chains) -> MOMENTUM). Makers (the `family` field) are unchanged: no object was re-tagged.");
+P("");
+P("| measure | TS-A (0308cf96f) | v1.1 (d1e51e68c) |");
+P("|---|---|---|");
+P("| FUSE readers netrun / raid | 0 / 0 | " + famRow("FUSE").rn + " / " + famRow("FUSE").rr + " |");
+P("| MOMENTUM readers netrun / raid | 0 / 0 | " + famRow("MOMENTUM").rn + " / " + famRow("MOMENTUM").rr + " |");
+P("| SURGE readers netrun / raid | 3 / 0 | " + famRow("SURGE").rn + " / " + famRow("SURGE").rr + " |");
+P("| families with no reader in a mode | 5 (FUSE n, MOMENTUM n, FUSE r, SURGE r, MOMENTUM r) | " + (famRows.filter(r => r.rn === 0).length + famRows.filter(r => r.rr === 0).length) + " (" + (famRows.filter(r => r.rn === 0).map(r => r.f + " n").concat(famRows.filter(r => r.rr === 0).map(r => r.f + " r")).join(", ") || "none") + ") |");
+P("| ORPHAN tag values | 20 | " + orphans.length + " (family 2 -> " + orphans.filter(x => x.axis === "family").length + "; the +5 are new state words that statuses carry and no reader names yet) |");
+P("| ops with no exact verb (`legacy_map.op_no_word`) | 23 | " + Object.keys(tags.legacy_map.op_no_word).length + " |");
+P("| page hooks with no exact trigger (`legacy_map.trigger_approx`) | 11 | " + Object.keys(tags.legacy_map.trigger_approx).length + " |");
+P("| statuses with no `state_id` | 12 of 25 | " + D("statuses").statuses.filter(x => x.state_id === null).length + " of " + D("statuses").statuses.length + " |");
+P("");
+P("SURGE netrun rose because REPEAT (the `fire` and `replay_card` ops) now counts as a SURGE reader by the addendum's verb rule; it was not a gap in that mode.");
+P("");
 const text = out.join("\n") + "\n";
 console.log(text);
 if (WRITE) { const f = path.join(__dirname, "..", "..", "..", "docs", "design", "v2", "TAG_CENSUS.md"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); console.log("wrote " + f); }
