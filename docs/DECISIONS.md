@@ -12150,3 +12150,42 @@ Taken by the prototype session during the overnight run; all three at 0 = page v
    231 -> 120; outside the noise band). Cause: KINETIC +50 % on infantry, and the new units are softer than the ones
    they replace. Suggested: strong pairing +25 %, Aegis Walker integrity 10 -> 18, Scrap Swarm bodies 3 -> 5.
 5. Defenses with no operative cannot see a Shade Rover (turrets do not reveal); a turret reveal is in drop C6.
+
+### 2026-12-01: Designer rulings on the morning sheet (`docs/handoff/vs1/sheets/morning_2026-12-01.html`)
+Designer's words, typed in the prototype session. These replace the matching "OVERNIGHT default" entries above.
+- **A1 (talents in a netrun): the family opening-bonus track is REJECTED.** "Signature abilities have affects on
+  netruns, and talents should either enhance that signature effect on netruns, modify it, change it, do a passive
+  effect, or benched effect. They shouldn't all be on the same family bonus track and it just progresses that. I
+  don't want that anywhere. I want each talent, implant, and such to have a unique effect on the game."
+  Consequence: the C2 netrun faces (`talentBoth`), the doctrine opening bonuses of C1 + C3 (`gapC1`) and the C4
+  implant halves that reuse one shared effect (`implantRaid`) are all the rejected pattern; they stay behind their
+  levers as scaffolding only and get redesigned with one unique effect per object.
+- **A2: A** (the twelve signature talents stand). **A3: A** (an implant belongs to one operative). **A4: A** (raise
+  all implants above every other shop item, about 32-45 by value, then re-measure).
+- **A5 (SCORCHED EARTH):** "What are the tags associated with SCORCHED EARTH? Scorched earth is a talent or signature
+  ability? You are thinking to linearly along a family progression bar, and need to come up with new ideas for
+  effects things can take. Generally we should find ways to enhance a tags effect, extends a tags effect, change a
+  tags effect, include more tags, change the way tags interact, and other ideas like that." The proposal is dropped;
+  a new one comes with the unique-effect pass.
+- **A6:** "Wait. You call out talents and doctrines separately. Aren't they the same thing? We have the
+  talent/doctrine wheel on the operative page, and we slot in doctrines into that wheel. There is no talent tree or
+  anything anymore, just the wheel. I am confused. Can we do a summary view of the talents, doctrines, wheels, and
+  how they all are expected to interact with eachother, with netruns, and with raids?" Summary view owed; the six
+  doctrine halves are not confirmed.
+- **B1: B** (AUTOCLAVE keeps the hard counter of BLOCK).
+- **B2:** readings 1, 3, 4 stand. "#2 can quarantine yours, and does not need to leave two open. Players should plan
+  on quarantining their own so the corp ones are open. #5 So there are two schools of thought for HQ battles, treat
+  it like a normal battle and taking all wedge's win or we give the HQ a health and have a way to cause HQ HP damage
+  (like with triage). So for autoclave its just a take over the wheel wins. So core can only be hit in the open part
+  means I can only damage/take the non-quaratined wedges, and when I take them all we win."
+- **B3: B** (leave raid tuning until the weapons exist). "Open to tuning things from a Strong pairing = normal
+  damage, normal pairing is 75% of normal and weak is 50% of normal. You tune as needed to reach targets once we have
+  the breadth of the weapons. I also think we can look at tweaking the enemy numbers and the enemy formations".
+- **B4: A** (build up to ten new raid weapons now, hole-fillers first).
+- **B5: B** (the three name reads follow the tag: BLOCK and MEND chain together as GUARD, SKEET hits the EMP Drone,
+  SOFTSPOT / DEADLOCK / CORDON count as disable cards). "If we are getting interactions we don't want, we should
+  consider new tags".
+- **B6: B** (keep building in plan order, tune at the end). "We don't need to continue to rerun all the win rate
+  tests until we have the content in place. We will be getting false positives and negatives till we have all the
+  pieces in place". Consequence: content drops stop running the campaign / fight win-rate benches; they keep the
+  correctness checks (replays, fuzzers, fixtures, preview = result).
