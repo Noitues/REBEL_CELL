@@ -1200,6 +1200,8 @@
    "area_hit": "ON_DAMAGE_TAKEN",
    "end.ticks": "ON_TURN_END",
    "end.pre_charges": "ON_TURN_END",
+   "charge.set": "ON_CHARGE_SET",
+   "charge.detonate": "ON_DETONATE",
    "end.status": "ON_STATE_EXPIRES",
    "end.hand": "ON_TURN_END",
    "end.clean": "ON_TURN_END",

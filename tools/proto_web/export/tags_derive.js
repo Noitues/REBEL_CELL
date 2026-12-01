@@ -25,8 +25,16 @@ const FAMILIES = {
   RIG: { netrun_face: "POWER", raid_face: ["KIT"], scaler: "powers in play / stars / slots" },
 };
 /* derivation tables (plan "Derivation tables"; listed in tags.json legacy_map) */
-const FIGHT_TAG_FAMILY = { BLOCK: "GUARD", DISABLE: "JAM", VIRUS: "CORRODE", SPLASH: "BLAST", MARK: "HUNT", DELAY: "FUSE", POINTER: "STEER", ENERGY: "FLOW", DRAW: "INTEL", FIRE: "SURGE", CHAIN: "MOMENTUM", POWER: "RIG" };
-const RAID_ROLE_FAMILY = { BLOCK: "GUARD", MEND: "GUARD", SLOW: "JAM", SHRED: "CORRODE", BOMBARD: "BLAST", SNIPE: "HUNT", REDIRECT: "STEER", ECON: "FLOW", SUPPORT: "INTEL", KIT: "RIG", DAMAGE: null /* colorless */, TRAP: "FUSE", RATE: "SURGE" };
+/* TS-B: these four tables (fight tag -> family, raid role -> family, weapon type -> axis, status -> state_id) live in the PAGE (TAGDATA in campaign_auto.html), so the export and the engine cannot disagree */
+const PAGE_TAGS = (() => {
+  const fs = require("fs"), vm = require("vm"), path = require("path");
+  const html = fs.readFileSync(process.env.HTML || path.join(__dirname, "..", "campaign_auto.html"), "utf8");
+  const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);
+  vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")), ctx);
+  return JSON.parse(vm.runInContext("JSON.stringify(TAGDATA)", ctx));
+})();
+const FIGHT_TAG_FAMILY = PAGE_TAGS.fight_tag_family;
+const RAID_ROLE_FAMILY = PAGE_TAGS.raid_role_family;
 const RARITY_MAP = { start: "STARTER", common: "COMMON", uncommon: "UNCOMMON", rare: "RARE", unique: "UNIQUE", junk: "COMMON" /* junk is never offered: no template value for "none" */ };
 const RAR_NUM = { 1: "COMMON", 2: "UNCOMMON", 3: "RARE" };   /* mods / devices keep AM.RAR's index; checked against AM.RAR by the exporter */
 const FIRE_PATTERNS = ["AUTO", "HEAVY", "RAMP", "ALPHA", "BUILD", "TECH"];
@@ -94,7 +102,7 @@ const HOOK_TRIGGER = {
   "card_played": "ON_PLAY", "draw_junk": "ON_DRAW", "fight.start": "ON_FIGHT_START", "turn.start": "ON_TURN_START", "end.pre": "ON_TURN_END", "end.energy_left": "ON_TURN_END",
   "end.marks": "ON_TURN_END", "end.after_ticks": "ON_TURN_END", "end.draw": "ON_TURN_END", "give_status": "ON_APPLY", "draw_card": "ON_DRAW", "proto.run": "ON_POINTER_LANDS",
   "fire.ours": "ON_FIRE", "pointer.lands_corp": "ON_POINTER_LANDS", "pointer.lands_ours": "ON_POINTER_LANDS", "hit.after": "ON_DAMAGE_TAKEN", "hit.overkill": "ON_DAMAGE_TAKEN",
-  "hit.taken": "ON_DAMAGE_TAKEN", "hit.protocol_on_ours": "ON_DAMAGE_TAKEN", "area_hit": "ON_DAMAGE_TAKEN", "end.ticks": "ON_TURN_END", "end.pre_charges": "ON_TURN_END",
+  "hit.taken": "ON_DAMAGE_TAKEN", "hit.protocol_on_ours": "ON_DAMAGE_TAKEN", "area_hit": "ON_DAMAGE_TAKEN", "end.ticks": "ON_TURN_END", "end.pre_charges": "ON_TURN_END", "charge.set": "ON_CHARGE_SET", "charge.detonate": "ON_DETONATE",
   "end.status": "ON_STATE_EXPIRES", "end.hand": "ON_TURN_END", "end.clean": "ON_TURN_END", "end.health": "ON_TURN_END", "turn.energy": "ON_TURN_END", "take_virus": "ON_TAKE",
   "r.round_start": "ON_ROUND_START", "r.tick_start": "ON_ROUND_START", "r.shot": "ON_SHOT", "r.hit": "ON_HIT", "r.kill": "ON_KILL", "r.move": "ON_UNIT_ENTERS", "r.wall_press": "ON_BLOCKED",
   "r.wall_break": "ON_SMASH", "r.tick_end": "ON_ROUND_END", "r.round_end": "ON_ROUND_END", "r.aftermath": "ON_ROUND_END",
@@ -150,10 +158,7 @@ const COUNT_SCALER = {
 
 /* ------------------------------------------------------------------ states (statuses.json) */
 /* status id -> template state word (segment_state / target_state). null = the status has no template state word (listed in the report). */
-const STATUS_STATE = {
-  CORRODE: "CORRODE", EXPOSED: "EXPOSED", STUN: "STUN", WEAKENED: "WEAKENED", SEALED: "SEALED", JAMMED: "JAMMED", TETHER: "MARKED", TRACED: "MARKED", BRITTLE: "WEAKENED",
-  PLATING: "GUARDED", THORNS: "GUARDED", SHROUD: "GUARDED", WALL: "GUARDED",
-};
+const STATUS_STATE = PAGE_TAGS.status_state;
 /* status / segment state -> the family that makes it and counts it (readers: census) */
 const STATE_FAMILY = {
   CORRODE: "CORRODE", EXPOSED: "CORRODE", INFECTED: "CORRODE", BURNING: "CORRODE", CORRUPTED: "CORRODE", JAMMED: "JAM", STUN: "JAM", STUNNED: "JAM", WEAKENED: "JAM", BRITTLE: "JAM", SLOWED: "JAM", FROZEN: "JAM",
@@ -163,7 +168,7 @@ const STATE_FAMILY = {
 
 /* ------------------------------------------------------------------ weapons, mods, devices */
 const WEAPON_DAMAGE_TYPE = { PULSE: "ENERGY", LANCE: "ENERGY" };                       /* "Pulse weapons ENERGY" (plan); everything else KINETIC */
-const WEAPON_TYPE_TAG = { EXPLOSIVE: "EXPLOSIVE", SILENT: "SILENT" };                  /* weapon types EXPLOSIVE and SILENT become damage_tags */
+const WEAPON_TYPE_TAG = Object.fromEntries(Object.keys(PAGE_TAGS.weapon_type_axis).filter(k => PAGE_TAGS.weapon_type_axis[k] === "damage_tags").map(k => [k, k]));   /* weapon types EXPLOSIVE and SILENT become damage_tags */
 const FIELD_TAG = { ap: "AP", pierce_line: "LINE", knock: "KNOCKBACK" };   /* a row field / op field -> damage tag */
 const FIELD_APPLIES = { shred: "EXPOSED", jam: "JAMMED", jam_dmg: "JAMMED", slick: "SLOWED", knock: "KNOCKED" };  /* a row field -> state it applies */
 const FIELD_STRONG = { skeet_dmg: ["FAST", "FLYING"], tank_dmg: ["ARMOR"], vs_jam_dmg: [], vs_hurt_dmg: [], vs_held_dmg: [] };
@@ -346,7 +351,7 @@ function deriveTags(D, env) {
     for (const f of fields) { if (FIELD_APPLIES[f]) applies.push(FIELD_APPLIES[f]); for (const s of FIELD_STRONG[f] || []) strong.push(s); }
     Object.assign(w, {
       object_type: "WEAPON", scope: "RAID", rarity5: RARITY_MAP[w.rarity], class: classOf(w.starter_bias_classes), family: roleFam(w.roles),
-      fire_pattern: sortBy(w.type_tags.filter(t => FIRE_PATTERNS.includes(t)), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
+      fire_pattern: sortBy(w.type_tags.filter(t => PAGE_TAGS.weapon_type_axis[t] === "fire_pattern"), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
       delivery: w.type_tags.includes("BUILD") ? "PLACED" : "DIRECT", range_band: bandOf(w.reach), strong_vs: sortBy(uniq(strong), AXES.strong_vs), applies: sortBy(uniq(applies), AXES.applies),
     });
     if (!w.fire_pattern.length) note("weapon", w.id, "no fire pattern in type_tags (" + w.type_tags.join("+") + "): fire_pattern []");
@@ -397,6 +402,7 @@ function deriveTags(D, env) {
   for (const t of whJ.talents) {
     const both = /Netrun:/.test(t.text || "");
     Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: famList([famOfRole(t.tag)]) });
+    { const e = Object.entries(t); const g = e.splice(e.findIndex(x => x[0] === "grower_tier"), 1)[0]; e.splice(e.findIndex(x => x[0] === "tier") + 1, 0, g); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, Object.fromEntries(e)); }   /* TS-B: key order as committed in 1f4f55c39 (grower_tier right after tier) */
     if (!t.tag) note("talent", t.proto_id, "the chain seam effect carries no tag: family []");
   }
   /* ---- cell doctrines, classes */
