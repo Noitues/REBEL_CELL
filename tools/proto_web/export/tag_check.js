@@ -77,6 +77,13 @@ function check(D) {
     for (const f of Object.keys(e)) if (!E.schema.includes(f)) errors.push(w + ": field " + f + " is not in the schema list");
   }
   for (const f of ["assists.json", "boss_abilities.json"]) { const X = D[f]; if (!X || !Array.isArray(X.schema) || !Array.isArray(X.rows)) errors.push(f + ": schema / rows missing"); else if (X.rows.length) for (const r of X.rows) for (const k of Object.keys(r)) if (!X.schema.includes(k)) errors.push(f + " " + r.id + ": field " + k + " not in the schema"); }
+  {const X = D["boss_abilities.json"]; if (X && Array.isArray(X.rows)) for (const r of X.rows) { const w = "boss_abilities.json " + r.id;
+    for (const f of ["target_state", "segment_state"]) if (r[f] !== undefined && (!Array.isArray(r[f]) || r[f].some(v => !T.axes.state_id.includes(v)))) errors.push(w + "." + f + " " + JSON.stringify(r[f]) + " not state_id words");
+    if (r.punishes_family !== undefined && (!Array.isArray(r.punishes_family) || r.punishes_family.some(v => !T.axes.family.includes(v)))) errors.push(w + ".punishes_family " + JSON.stringify(r.punishes_family) + " not families");
+    if (r.damage_type !== null && r.damage_type !== undefined && !T.axes.damage_type.includes(r.damage_type)) errors.push(w + ".damage_type not in damage_type");
+    if (r.switched_off_by !== undefined && !/^[A-E]3$/.test(r.switched_off_by)) errors.push(w + ".switched_off_by must be a tier 3 site id");
+    if (r.hook !== undefined) { const h = r.hook, tg = new Set(H.triggers.map(x => x.id)), fl = new Set(H.filters.map(x => x.id)), sc = new Set(H.scalers.map(x => x.id)), vb = new Set(H.verbs.map(x => x.id));
+      if (!tg.has(h.trigger) || h.filters.some(x => !fl.has(x)) || !vb.has(h.verb) || (h.scaler !== null && !sc.has(h.scaler))) errors.push(w + ".hook not in hooks.json words " + JSON.stringify(h)); } } }
   /* 3: hooks */
   const trig = new Set(H.triggers.map(x => x.id)), fil = new Set(H.filters.map(x => x.id)), sca = new Set(H.scalers.map(x => x.id)), ver = new Set(H.verbs.map(x => x.id));
   const checkHook = (where, h) => {

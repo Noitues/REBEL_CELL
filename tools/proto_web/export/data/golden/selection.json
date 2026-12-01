@@ -554,6 +554,23 @@
    "tal": 3
   }
  ],
+ "boss1": [
+  {
+   "id": "boss1-chain-ok-h3",
+   "tag": "g:boss1-chain-ok-h3",
+   "cap": 70
+  },
+  {
+   "id": "boss1-block-ok-h0",
+   "tag": "g:boss1-block-ok-h0",
+   "cap": 70
+  },
+  {
+   "id": "boss1-delay-strong-h3",
+   "tag": "g:boss1-delay-strong-h3",
+   "cap": 70
+  }
+ ],
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,

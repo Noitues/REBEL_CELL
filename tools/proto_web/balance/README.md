@@ -72,3 +72,6 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## shield (v58)
 `node tools/proto_web/balance/bench.js shield [--seeds 30] [--jobs N] [--lever k=v]`: site raid on B2 at Heat 25 / 50 / 75 / 100 for four defenses (assets only, one operative alone, operative + 2-3 bots, reference crew of 3), the role line cycling through the five lines. Prints site hold % (stop 1) per cell with the designer targets, and HQ integrity lost per raid (mean / median / clean share / share that reached the HQ stop). Heat 0 is not run (the game has no raid below Heat 25).
+
+## boss1 (v61, BOSS1)
+`node tools/proto_web/balance/boss1.js [--seeds 30] [--jobs 4] [--bands OK,STRONG] [--held 0,3,5] [--builds BLOCK,...] [--lever boss1Q1=3,...] [--out f.md] [--json f.json]`: every reference build's deck (OK and STRONG) against the AUTOCLAVE HQ boss prototype at 0, 3 (A3 B3 C3) and 5 tier 3 sites held, played by the fight search (seeds 3001..3000+N, Heat 10). Prints win % per build and held, turns and run health lost at 3 held, and the all-builds row. About 15 minutes for 2160 fights on 4 workers. Not part of `all`.

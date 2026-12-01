@@ -1,5 +1,5 @@
 {
- "note": "TS-A: corp-side axis boss_ability (template section 9): each HQ boss ability carries the same tags as everything else; growers read the tags, never a boss by name. Schema only; the five bosses of HQ_BOSSES.md come later.",
+ "note": "Corp-side axis boss_ability (template section 9): each HQ boss ability carries the same tags as everything else; growers read the tags, never a boss by name. v61 (BOSS1): the five AUTOCLAVE abilities, one per tier 3 site (switched_off_by = the site; a HELD site switches its ability OFF). hook = {trigger, filters, verb, scaler} in hooks.json words; target_state / segment_state = state_id words; punishes_family = template families the ability works against. The other four bosses of HQ_BOSSES.md come later.",
  "schema": [
   "id",
   "boss",
@@ -19,7 +19,142 @@
   "target_state",
   "segment_state",
   "punishes_family",
-  "switched_off_by"
+  "switched_off_by",
+  "site_name",
+  "text",
+  "levers",
+  "hook"
  ],
- "rows": []
+ "rows": [
+  {
+   "id": "AC_BARRIER2",
+   "boss": "AUTOCLAVE",
+   "name": "SECOND BARRIER",
+   "damage_type": null,
+   "target_state": [
+    "INFECTED",
+    "EXPOSED",
+    "MARKED",
+    "WEAKENED",
+    "CORRODE",
+    "STUN",
+    "GUARDED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "CORRODE",
+    "HUNT",
+    "GUARD"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "a second barrier at 9 o'clock from the first turn",
+   "levers": [
+    "boss1B2"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AC_LONGSEAL",
+   "boss": "AUTOCLAVE",
+   "name": "LONG SEALS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "quarantine seals last one turn longer",
+   "levers": [
+    "boss1LongSeal"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "AC_REGROW",
+   "boss": "AUTOCLAVE",
+   "name": "REGROWTH",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "CORRODE",
+    "FUSE"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "a corp segment that crosses a barrier regains half its integrity",
+   "levers": [
+    "boss1Regain"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "MULTIPLY"
+   }
+  },
+  {
+   "id": "AC_FASTMEND",
+   "boss": "AUTOCLAVE",
+   "name": "FAST MENDING",
+   "damage_type": null,
+   "target_state": [
+    "SEALED"
+   ],
+   "segment_state": [],
+   "punishes_family": [],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "sealed corp segments mend twice as fast",
+   "levers": [
+    "boss1RepX"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": "MULTIPLY"
+   }
+  },
+  {
+   "id": "AC_DEFUSE",
+   "boss": "AUTOCLAVE",
+   "name": "DEFUSING BARRIER",
+   "damage_type": null,
+   "target_state": [
+    "CHARGED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "FUSE"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "a barrier defuses the delayed charges on a segment that crosses it",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [
+     "IF_CHARGED"
+    ],
+    "verb": "PREVENT",
+    "scaler": null
+   }
+  }
+ ]
 }
