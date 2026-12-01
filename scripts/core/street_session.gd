@@ -271,6 +271,8 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	for k in ok:
 		if String(k).begins_with("open:") and int(c.doc_fx[k]) > 0:
 			q.cell_open.append(String(k).substr(5))
+	# SY21 (C2, page streetCfg): the runner's talents open the fight with their family's build bonus (talentBoth 1)
+	q.tal_open = BTalentBoth.net_tags(c, op, K.talents, RaidContent.shared())
 	# v42 opening rule (page streetCfg): the guard's levers on every street fight
 	q.open_set = true
 	q.open_guard = K.lv("openGuard")
@@ -283,6 +285,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 ## Page `startStreetFight(C, n)`.
 func start_fight(n: StreetNodeState) -> Dictionary:
 	var q: TakeoverFightRequest = fight_request(n)
+	q.tal_open = BTalentBoth.with_bench(c, q.tal_open, K.talents)  # SY21 (C2, page startStreetFight): the bench points of THIS fight start
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
 	if n.type == StreetNodeState.T_BOSS and c.hacks.has(hack_of(HACK_KILL)) and cfg.esc_from > 0:
 		cfg.esc_from += K.lv("hackEsc")

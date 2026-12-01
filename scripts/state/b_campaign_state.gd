@@ -31,6 +31,15 @@ var credits: int = 0
 var heat: int = 0
 ## V58c: the session's campaign lever junkGlitch handed to its fights (-1 = the content lever; set by BCampaignSession, a runtime copy of its config).
 var junk_glitch: int = -1
+## SY21 (prototype C2, page CL.talentBoth / c2Net / c2StackMax / benchTalentPct / talentBand): the session's talent levers handed to its fights
+## (set by BCampaignSession from its config, like junk_glitch). `tal_net` = talentBoth AND c2Net (the netrun face is on); 0 = SY20 exactly.
+var tal_net: int = 0
+var tal_stack_max: int = 3
+var tal_bench_pct: int = 0
+var tal_band: int = 0
+## SY21 (page `C.c2pts`): the bench points {build tag: points} the benched operatives' talents have earned toward a fight-opening stack
+## (100 points = one stack at the next fight started). Part of the replayed state (a save is its inputs).
+var c2pts: Dictionary = {}
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true

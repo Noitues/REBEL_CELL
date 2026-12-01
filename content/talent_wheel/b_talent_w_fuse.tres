@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "SHORT FUSE"
-text = "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2)."
+text = "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2). Netrun: fights open with EXPOSED on every corp segment."
 class_id = ""
 ops = {
 "base": [{
@@ -23,7 +23,7 @@ tier = "MINOR"
 tag = "BOMBARD"
 new_1129 = false
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("BLAST")
 tag_hook = {
 "filters": ["IF_FIRE_PATTERN"],
@@ -33,5 +33,35 @@ tag_hook = {
 }
 tag_class = "NEUTRAL"
 grower_tier = "MINOR"
+text_old = "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2)."
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "SPLASH",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one SPLASH opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 2,
+"base_key": "dmg",
+"in_band": true,
+"netrun_in_band": true,
+"netrun_pct": 100,
+"netrun_proposal": 1,
+"pct": 50,
+"proposal": 1,
+"proposal_lever": null,
+"value": 1,
+"what": "splash damage"
+}
 id = &"b_talent_w_fuse"
 proto_id = "W_FUSE"

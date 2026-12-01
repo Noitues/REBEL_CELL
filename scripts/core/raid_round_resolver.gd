@@ -44,6 +44,7 @@ const P_REFLECT := "REFLECT"
 const P_STATIC := "STATIC"
 const P_DUG := "DUG IN"
 const P_SHORT := "SHORT RANGE"
+const P_BENCH := "BENCH"
 const P_LONG := "LONG RANGE"
 const P_EXEC := "EXECUTIONER"
 ## Chain rules (vocabulary `r_ch_*`).
@@ -712,7 +713,7 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 		return false
 	if a.get("devId") != null:
 		dh[a["devId"]] = int(dh.get(a["devId"], 0)) + 1
-	var pct: int = int(a.get("dugP", 0)) + int(a.get("band_pct", 0))
+	var pct: float = float(int(a.get("dugP", 0)) + int(a.get("band_pct", 0))) + float(a.get("talP", 0.0))
 	if pct != 0 and a.get("opId") != null:
 		var os: Dictionary = ost[a["opId"]]
 		os["frac"] = float(os["frac"]) + float(d) * pct / 100.0
@@ -726,6 +727,7 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 			if int(a.get("dugP", 0)) > 0 and ex > 0: tags.append(P_DUG)
 			if int(a.get("band_pct", 0)) > 0 and ex > 0: tags.append(P_SHORT)
 			if int(a.get("band_pct", 0)) < 0 and ex < 0: tags.append(P_LONG)
+			if float(a.get("talP", 0.0)) != 0.0 and ex > 0: tags.append(P_BENCH)
 		if d <= 0:
 			return false
 	u["hp"] = int(u["hp"]) - d

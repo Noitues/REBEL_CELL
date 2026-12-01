@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "OVERSEER"
-text = "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
+text = "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE. Netrun: fights open with one more payload in hand (twice)."
 class_id = "FIXER"
 ops = {
 "base": [{
@@ -24,8 +24,38 @@ tag = ""
 new_1129 = false
 tag_class = "FIXER"
 grower_tier = "SIGNATURE"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "DRAW",
+"stacks": 2
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one DRAW opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 8,
+"base_key": "mine",
+"in_band": false,
+"netrun_in_band": false,
+"netrun_pct": 40,
+"netrun_proposal": 3,
+"pct": 38,
+"proposal": 4,
+"proposal_lever": null,
+"value": 3,
+"what": "mine damage (as a TINKER)"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("INTEL")
 tag_hook = {
 "filters": [],

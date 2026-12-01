@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "AP ROUNDS"
-text = "Its hits ignore armor."
+text = "Its hits ignore armor. Netrun: fights open with a virus on every corp segment."
 class_id = ""
 ops = {
 "base": [{
@@ -20,8 +20,38 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "VIRUS",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one VIRUS opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 2,
+"base_key": "armor",
+"in_band": true,
+"netrun_in_band": true,
+"netrun_pct": 50,
+"netrun_proposal": 1,
+"pct": 50,
+"proposal": 1,
+"proposal_lever": null,
+"value": 1,
+"what": "armor ignored"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("CORRODE")
 tag_hook = {
 "filters": [],

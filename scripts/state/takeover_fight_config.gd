@@ -125,6 +125,8 @@ var open_hp_cap: int = 0
 var ghost: int = 0
 ## SY20 (C1 + C3): the build opening bonus tags of the cell doctrines (page `cfg.cellOpen`; each runs that build's implant rider once at the start).
 var cell_open: PackedStringArray = PackedStringArray()
+## SY21 (C2, page `cfg.talOpen`): the talents' opening tags, run after cell_open (empty at talentBoth 0).
+var tal_open: PackedStringArray = PackedStringArray()
 ## v45 fight plan (fight lever planRule 1; page cfg.planKey): the "wheel:row" key of the plan this fight plays, "" =
 ## none (planRule 0, a boss variant, a layout override or a key without a plan: the v44 seeded fight).
 var plan_key: String = ""

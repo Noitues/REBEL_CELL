@@ -183,7 +183,7 @@ const WHEEL_PORT_FIELDS: Dictionary = {"tag_colors": {"BLOCK": "INK", "BOMBARD":
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
 const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
 	["object_type", "str"], ["scope", "str"], ["family", "strs"], ["tag_hook", "dict"], ["tag_class", "str"], ["grower_tier", "str"],
-	["id", "id"], ["proto_id", "str"]]
+	["text_old", "str"], ["faces", "dicts"], ["grows", "dict"], ["id", "id"], ["proto_id", "str"]]
 const WHEEL_TALENT_DIR := "talent_wheel"
 
 ## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres

@@ -15,7 +15,8 @@
   "siteRaidHp75": 200,
   "siteRaidHp100": 320,
   "sheetFull": 0,
-  "gapC1": 0
+  "gapC1": 0,
+  "talentBoth": 0
  },
  "ops": "SAPPER+FIXER",
  "won": true,

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "SANDBAGS"
-text = "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2)."
+text = "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2). Netrun: fights open with PLATING."
 class_id = ""
 ops = {
 "base": [{
@@ -21,7 +21,7 @@ tier = "MINOR"
 tag = "BLOCK"
 new_1129 = false
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("GUARD")
 tag_hook = {
 "filters": [],
@@ -31,5 +31,35 @@ tag_hook = {
 }
 tag_class = "NEUTRAL"
 grower_tier = "MINOR"
+text_old = "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2)."
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "BLOCK",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one BLOCK opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 6,
+"base_key": "wall",
+"in_band": false,
+"netrun_in_band": true,
+"netrun_pct": 50,
+"netrun_proposal": 1,
+"pct": 17,
+"proposal": 3,
+"proposal_lever": null,
+"value": 1,
+"what": "barricade hp"
+}
 id = &"b_talent_w_sandbag"
 proto_id = "W_SANDBAG"

@@ -610,3 +610,44 @@ Reading.
 
 
 Checks (page v62-1). Census (`TAG_CENSUS.md`, regenerated): objects with no build 15 -> 0; cell doctrines in both modes 0 of 7 -> 7 of 7; ORPHAN tag values 23 and UNANSWERED enemy values 6 unchanged (not part of C1 / C3). `replay_golden.js`: 112 files, 23028 steps, 0 mismatches (main, `campaigns_layout`, `campaigns_gap0`, designer logs, scripted fights, the fight and raid goldens: none re-recorded, only the campaign headers gain `gapC1: 0`); the base commit's goldens replay clean with `RC_LEVERS_CL='{gapC1:0}'` (112 files, 0 mismatches). `golden_port` has 5 files with mismatches under its V58e env line, identical on the base page (a stale snapshot, not from this change). Fixtures: `c1_fixture.js` (new), `cell_fixture.js` (pinned `gapC1` 0, the v53 rules), cell and wheel fuzzers 10 x 300 (0 throws, 0 no-legal-move), `tag_check.js`, `tag_reads_check.js`, `sequence_check.json` violations 0, the campaign / armory / roster / sticker / sheetfull / street fixtures green; `route_fixture.js` fails at the same move on the base page (pre-existing).
+
+## C2 (2026-12-01, page v63-1): talents act in both modes (master lever `talentBoth`: 1; 0 = v62-1)
+Nothing is retuned: the new numbers are the faces themselves (1 stack of the family opening bonus per talent, SIGNATURE 2; bench 10 percent of the active value). Lever 0 is the v62-1 build exactly (5-seed campaign fingerprint b23dd036 = the base page's).
+
+### Noise band (campaign, lever 0, two different seed sets of 20)
+| metric | seeds 1..20 | seeds 21..40 |
+|---|---|---|
+| won | 9 | 10 |
+| held25 / held50 / held75 / held100 | 8 / 4 / 3 / 2 | 8 / 7 / 5 / 4 |
+| HQ damage | 276 | 240 |
+| sites taken back | 73 | 69 |
+| operatives lost | 21 | 16 |
+| launches | 230 | 227 |
+So a campaign table moves by about +-1 won, +-3 held at one tier and +-40 HQ damage between seed sets with nothing changed.
+
+### Campaign (seeds 1..20; the two right columns are the face-group ablations)
+| metric | talentBoth 0 | talentBoth 1 | 1, netrun faces off (c2Net 0) | 1, raid bench face off (c2Raid 0) |
+|---|---|---|---|---|
+| won | 9 | 9 | 9 | 9 |
+| held25 / 50 / 75 / 100 | 8 / 4 / 3 / 2 | 8 / 5 / 4 / 2 | 8 / 4 / 3 / 2 | 8 / 5 / 4 / 2 |
+| HQ damage | 276 | 239 | 276 | 239 |
+| sites taken back | 73 | 71 | 73 | 71 |
+| operatives lost | 21 | 19 | 21 | 19 |
+| launches | 230 | 226 | 230 | 226 |
+| no-legal | 0 | 0 | 0 | 0 |
+Reading: every change is inside the noise band. `c2Net 0` equals lever 0 to the digit and `c2Raid 0` equals lever 1 to the digit: the whole campaign effect is the netrun face of the runner's talents; the raid bench face does not change a bot campaign (`botBenchOne` is 0, so an operative sits out only when the roster is over `activeMax`), so it is covered by `c2_fixture.js` only. Only seeds 1 and 18 differ in their per-seed line (15 -> 14 and 16 -> 13 in the second figure); no seed changed won / lost.
+
+### Fights (OK decks, BLOCK / CHAIN / VIRUS, 20 seeds per wheel; the runner carries no talent in a reference deck)
+| cell | talentBoth 0 | talentBoth 1 | 1, runner holds FORT + AP + DMG | FORT | AP | DMG |
+|---|---|---|---|---|---|---|
+| t2 | 93 % / 8.1 lost | 93 % / 8.1 | 100 % / 2.9 | 94 % / 6.7 | 100 % / 4.1 | 99 % / 6.5 |
+| t3a | 86 % / 13.9 | 86 % / 13.9 | 97 % / 9.2 | 87 % / 12.7 | 96 % / 11.1 | 89 % / 13.3 |
+| t3b | 88 % / 14.6 | 88 % / 14.6 | 96 % / 10.6 | 89 % / 13.5 | 95 % / 11.9 | 88 % / 14.2 |
+| boss | 88 % / 19.7 | 88 % / 19.7 | 100 % / 12.5 | 87 % / 18.6 | 98 % / 16.3 | 88 % / 19.7 |
+(t1 is 100 % everywhere.) Lever 1 with no talent on the runner is identical to lever 0 (a reference deck has no talents). The three-talent row is the bench's `TALS=` switch (new: env `TALS=FORT,AP,DMG`, the runner's talents in every fight).
+Talents over 5 points: AP (CORRODE MAJOR, a virus on every corp wedge: t2 +7, t3a +10, t3b +7, boss +10) and DMG (SURGE MAJOR, THORNS: t2 +6, t3b 0). Suggested fix (number halved): AP's virus on every second corp wedge (half of 11), and DMG's THORNS 1 stack worth half (one stack for every two DMG / SHOT / QUICK talents). FORT (PLATING) moves 1 to 2 points. Not applied: no retuning in this drop.
+
+### Shield (site hold %, 24 cells)
+Identical at lever 0 and lever 1 (every cell): no operative on the bench, no benched talent, and a scenario raid reads no campaign lever. The raid bench face is exercised by `c2_fixture.js` (tenths of a percent = 10 x percent x value / base, and the carry pays whole points).
+
+Checks (page v63-1). Census (`TAG_CENSUS.md`, regenerated): talents in both modes 1 of 48 -> 48 of 48; colorless objects 36 -> 28 (8 talents took a family); ORPHAN and UNANSWERED unchanged. `replay_golden.js`: main 112 files 23028 steps, campaigns_layout 7, campaigns_gap0 7, golden_port 107 files 14811 steps (env line with `talentBoth:0,bossProto:0,gapC1:0`), 0 mismatches each; the v62-1 goldens replay clean with `RC_LEVERS_CL='{talentBoth:0}'`. Fixtures: c2_fixture, c1_fixture, boss1_fixture, charge_fixture, tag_check, tag_reads_check exit 0; cell_fuzz 10 x 300 clean, wheel_fuzz 10 x 300 clean; `sequence_check.json` violations 0. No fight or raid golden changed (the campaign sets are pinned `talentBoth: 0`).

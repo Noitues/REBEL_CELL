@@ -1,5 +1,7 @@
 # BASELINE (build v58-3 header; shield, campaign (40 seeds) and site tables run at v58-3; spread, role and route are carried and labelled with the build that produced them)
 
+C2 (v63-1, 2026-12-01): the `fights`, `shield` and `campaign` tables of this file are unchanged at `talentBoth` 1 (fights and shield identical to the digit; the campaign inside the noise band of two seed sets); the C2 tables are in docs/design/v2/VS1_BALANCE.md. The tables below are carried and labelled with the build that produced them.
+
 v58e (2026-11-30): the v58-3 tables (V58d levers: hqRaidCapPct 100, mixRule 1, soloSplit 0, siteRaidHp50 / 75 / 100 = 100 / 170 / 460). `shield`, `campaign` (40 seeds, default bot) and `site` (10 seeds x 5 lines) were re-run at v58-3. `spread`, `role` and `route` were NOT re-run (not enough time in V58e): they stay the v55-2 / v57 numbers below, whose Heat 50 / 75 / 100 columns do not reflect v58 or v58-3.
 
 v58 (2026-11-30, designer targets 2026-11-30): `siteShield` 1 (a fallen site lets every breaching unit go on to the next stop) and six corp-side raid numbers (siteRaidHp50 130, siteRaidWavePct50 90, siteRaidHp75 200, siteRaidWavePct75 100, siteRaidHp100 320, siteRaidRounds100 5; see docs/design/v2/VS1_BALANCE.md "V58b"). New table `node tools/proto_web/balance/bench.js shield` (30 seeds per cell). The `site`, `spread`, `role` and `route` tables below were NOT re-run at v58-1 (their Heat 50 / 75 / 100 columns move with the six numbers); they stay v55-2 / v57 numbers.

@@ -18479,3 +18479,30 @@ Merged game-v2 0d07e222f exactly (not the tip) into port-b/sy20 (one conflict, g
 - **C1 tags:** families on DEFRAG, SWEEP (INTEL), U_DEAD (BLAST), PILOTLIGHT, W_EDGE, W_TRIGGER, W_WRECK (SURGE), W_CHAIN (RIG); FIRE build lists PILOTLIGHT. No rule reads them. tag_check numbers unchanged (445 tagged, 468 hooked), so the SY18 census test needed no re-pin; `test_import_b` lever counts 631 -> 658 non-raid, 921 -> 948 total.
 - **Tests:** new `test_sy20_cell_doctrines` (rows, effects per doctrine at both gap values, switches, raid levers, fight opening preview == result, SCORCHED unchanged at 0 and 1, text line, family census); smoke check `_sy20_doctrine_faces`. Parity (golden_port env gapC1:0): fights 62, raids 40, campaigns 7 green; no save format change.
 - Open for the designer: rule K3 (SCORCHED EARTH CORRODE rework).
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C2 (page v63-1, lever `talentBoth`)
+Taken by the prototype session during the overnight run; each is off at `talentBoth` 0.
+1. Every talent keeps its old effect as its raid face. Its netrun face: the runner's talents open each fight with
+   the opening bonus of the talent's family (the same bonus implant upgrades give): CORRODE a virus on every corp
+   wedge, FLOW +1 energy, BLAST EXPOSED on every wedge, RIG SHROUD, SURGE THORNS, HUNT the weakest wedge MARKED,
+   GUARD PLATING, INTEL +1 card, JAM WEAKENED on every wedge, MOMENTUM FOCUS. A signature talent gives 2 stacks, any
+   other 1, at most 3 per family (`c2StackMax`).
+2. Signature talents (3 per class, picked from what exists): SAPPER CQB, SHRAPNEL, W_WRECK; HACKER STATIC, SWARMTAC,
+   W_GHOST; GUNNER RANGEFINDER, VETHANDS, W_DEADSHOT; FIXER HAGGLE, OVERSEER, W_FOREMAN.
+3. A signature's netrun face is 2 stacks (a number), not a rule change; the "signature changes one rule" framing is
+   not built in the netrun.
+4. Benched operatives' talents count 10 % (`benchTalentPct`) in both modes.
+5. K5 band (active talent worth 50-100 % of the number it grows): 23 of 48 talents sit outside it; the proposals are
+   listed in VS1_NEW_TONIGHT and applied only at `talentBand` 1 (default 0). The per-talent bases are the agent's
+   reading.
+6. Families given to 8 talents that had none: DMG, SHOT, QUICK = SURGE; SKEET, TANK = HUNT; CQB = BLAST; SWARMTAC =
+   MOMENTUM; VETHANDS = RIG.
+Measured: campaign bot unchanged inside the noise band (won 9 -> 9 of 20). In fights with three talents forced on
+the runner the win rate rises 7-11 points; AP (virus on every wedge) is the strong one (+7 to +10 alone).
+
+## 2026-12-01 SY21: port synced to prototype C2 (every talent acts in both modes)
+Merged game-v2 7f8133c10 exactly (not the tip) into port-b/sy21 (one conflict, golden_port/README.md replay env line: the SY20 line kept, `talentBoth:0` added once). Brief docs/handoff/playtest/briefs/SY21.md; export README "C2"; ENGINE_ORDER.md section Y. All of C2 is an overnight default the designer has not seen: mirrored behind the lever, not ruled design.
+- **Levers:** `talentBoth` (master, 1 shipped; 0 = SY20 exactly), `c2Net`, `c2Raid` (1), `benchTalentPct` 10, `talentBand` 0, `c2StackMax` 3, raid lever `talBenchTenths` 0 (set by `ws_lv`). `TakeoverContent.LEGACY_V56` gains `talentBoth` 0. Levers: 658 -> 664 non-raid, raid 290 -> 291, total 948 -> 955 (`test_import_b` re-pinned).
+- **Importer / schema:** BTalentData gains `text_old`, `faces` (dicts), `grows` (dict) (the generated talents leave `text_old` empty); `WHEEL_TALENT_FIELDS` carries them; `new_1201` stripped like new_1129; `tag_colors` of `b_talent_wheel_config.tres` survived the re-import. 8 talents gained a family (DMG, SHOT, QUICK SURGE; SKEET, TANK HUNT; CQB BLAST; SWARMTAC MOMENTUM; VETHANDS RIG). Smoke check `_sy21_talent_faces`.
+- **Rules (BTalentBoth):** netrun face = the family's build opening bonus at fight start (SIGNATURE 2 stacks, others 1, at most `c2StackMax` of a family; the runner's effective talents, a wheel MINOR once per MAJOR it touches; CHAIN RUNNER keeps its energy face): `StreetSession.street_request` sets `tal_open`, `TakeoverSetup._open_tags` runs the build implant rider after the cell doctrines. The rider now has handlers for every build (EXPOSED / WEAKENED on all corp wedges, ENERGY first-turn, DRAW opening hand, runner statuses, MARK / VIRUS / DELAY triggers), not only BLOCK / POWER / DELAY. Bench: `StreetSession.start_fight` (never a preview) adds `benchTalentPct` x stacks points per benched operative's owned talent to `BCampaignState.c2pts` (100 = one stack, carried across fights; the save is its inputs, so no save format change); raid = `ws_lv` sets `talBenchTenths` and the attack record carries `talP` through the DUG IN fraction carry (tag BENCH). `talentBand` 1 reads the band proposal from the row (`grows.proposal`, `netrun_proposal`; the raid levers longShotDmg, swarmTacMax, trainerXp).
+- **Tests:** new `test_sy21_talents_both` (rows, stacks and cap, wheel list, band, bench points to a stack, with_bench cap, raid bench tenths, `ws_lv` at both lever values, raid carry via the act record, fight opening per family preview == result, c2Net 0). Parity (golden_port env talentBoth:0): fights, raids, campaigns green; no save format change.
+- Open for the designer: the netrun face = the family's implant-upgrade opening bonus at fight start is the agent's reading (SIGNATURE 2 stacks, others 1); rule it or replace it.

@@ -78,3 +78,6 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## C1 + C3 (page v62-1)
 `CELLFX=<ids>` puts those cell doctrine stickers on /root for `fights` (a scenario cell layer; `CELLSCORCH` = integrity taken by lost sites, set it to 0 to isolate a sticker from the boss integrity bonus) and for `shield` (new: the sticker is placed after the raid scenario is built, so `wsLv` adds its raid levers). `--lever gapC1=0|1` (and `c1Net=0` / `c1Raid=0`, the face-group switches) compares a sticker before and after. Results of the C1 + C3 pass: `docs/design/v2/VS1_BALANCE.md`, section "C1 + C3".
+
+## C2 (v63-1)
+`TALS=FORT,AP,DMG node tools/proto_web/balance/bench.js fights --lever talentBoth=1` gives the runner those talents in every fight (their fight-opening bonuses, `cfg.talOpen`); without `TALS` a reference deck has no talent and `talentBoth` 0 / 1 give identical fights. `--lever talentBoth=1,c2Net=0` / `c2Raid=0` are the campaign ablations. Results: `docs/design/v2/VS1_BALANCE.md` section C2.

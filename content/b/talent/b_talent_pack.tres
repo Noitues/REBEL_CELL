@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "PACK RAT"
-text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
+text = "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare. Netrun: fights open with one more energy."
 class_id = ""
 ops = {
 "base": [{
@@ -19,8 +19,38 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "ENERGY",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one ENERGY opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 1,
+"base_key": "keep",
+"in_band": true,
+"netrun_in_band": false,
+"netrun_pct": 33,
+"netrun_proposal": 2,
+"pct": 100,
+"proposal": 1,
+"proposal_lever": null,
+"value": 1,
+"what": "weapons kept"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("FLOW")
 tag_hook = {
 "filters": [],
