@@ -11,6 +11,7 @@ text = "Trash filter: the first junk payload you draw each fight is exhausted in
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+new_1130 = false
 ops = {
 "base": [{
 "on": "draw_junk",

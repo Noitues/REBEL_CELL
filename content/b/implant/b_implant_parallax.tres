@@ -11,6 +11,7 @@ text = "Parallax: a pointer that lands on one of your segments gives it +1 integ
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = false
 build = "POINTER"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

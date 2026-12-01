@@ -11,6 +11,7 @@ text = "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAI
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+new_1130 = false
 ops = {
 "base": [{
 "every": {

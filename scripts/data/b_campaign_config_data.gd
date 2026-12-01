@@ -16,6 +16,7 @@ const PROTO_IDS: Dictionary = {
 	"energy_warn": "energyWarn",
 	"forecast": "forecast",
 	"gap1129": "gap1129",
+	"gap1130": "gap1130",
 	"heat_hack": "heatHack",
 	"heat_minor_every": "heatMinorEvery",
 	"heat_raid_pct0": "heatRaidPct0",
@@ -331,6 +332,8 @@ const PROTO_IDS: Dictionary = {
 @export var forecast: int = 0
 ## v57 master lever for the 1129 gap content (new sticker, 3 wheel minors, tier 3 and raid numbers): 1 = on; 0 = v56 exactly (nothing new is offered, every number below is back to its v56 value)
 @export var gap1129: int = 0
+## v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)
+@export var gap1130: int = 0
 ## Heat added when a T3 hack is extracted
 @export var heat_hack: int = 0
 ## MINOR complications every N Heat (0 = off; out of scope in v11, a lever stub)

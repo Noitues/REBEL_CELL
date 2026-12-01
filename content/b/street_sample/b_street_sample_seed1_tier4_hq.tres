@@ -41,7 +41,7 @@ layers = [[{
 "tier": 5,
 "type": "event"
 }, {
-"arch": "tsunami",
+"arch": "null",
 "id": 22,
 "layer": 2,
 "links": [32, 33],
@@ -129,7 +129,7 @@ layers = [[{
 "tier": 6,
 "type": "fight"
 }], [{
-"arch": "bunker",
+"arch": "failover",
 "id": 61,
 "layer": 6,
 "links": [71],

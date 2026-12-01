@@ -145,7 +145,7 @@ layers = [[{
 "tier": 6,
 "type": "elite"
 }, {
-"arch": "swarm",
+"arch": "null",
 "id": 63,
 "layer": 6,
 "links": [72, 73],

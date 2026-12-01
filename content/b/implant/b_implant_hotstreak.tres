@@ -11,6 +11,7 @@ text = "Hot streak: when you take your 3rd segment in one turn: +2 energy and dr
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

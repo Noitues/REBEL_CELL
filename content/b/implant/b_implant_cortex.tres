@@ -11,6 +11,7 @@ text = "Overclocked cortex: start every fight with FOCUS 1."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
+new_1130 = false
 ops = {
 "base": [{
 "mode": "set",

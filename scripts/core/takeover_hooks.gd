@@ -31,6 +31,9 @@ const ONCE_END := "end_turn"
 ## card's numbers on these trigger hooks and damage stages count x echo. The page multiplies FOOTHOLD and SLIPSTREAM in
 ## flip (L1072-1073) and CONVERGENCE in hitMods (L759); AEGIS, CATALYST, OVERWATCH, TEMPOENGINE and TWIN are not
 ## multiplied (their hooks are not listed). FUSION / FEEDBACK / OVERFLOW are TakeoverResolver's and TakeoverRules.draw.
+## SY16: implants whose effect is the engine's (implants.ops.json PILOTLIGHT: the ops row models only the first fire as a lock-on at
+## turn start; the page fires every TURRET / NODE you own pilotN times at END TURN, TakeoverResolver.end_turn). Their rows never run here.
+const ENGINE_ONLY_IMPLANTS: Array[String] = ["PILOTLIGHT"]
 const ECHO_HOOKS: Array[String] = ["take"]
 const ECHO_STAGES: Array[String] = ["hitmods_card"]
 
@@ -55,7 +58,7 @@ static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, 
 				add.call(RANK_VARIANT, letter, v.get("ops", []))
 	for k in _sorted(Array(s.cfg.imps)):
 		var imp: BImplantData = C.implants.get(k, null)
-		if imp != null:
+		if imp != null and not ENGINE_ONLY_IMPLANTS.has(k):
 			add.call(RANK_IMPLANT, k, imp.ops.get("base", []))
 	for k in _sorted(s.rs.keys()):
 		if int(s.rs[k]) > 0 and C.statuses.has(k):

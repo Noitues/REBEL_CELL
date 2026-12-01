@@ -11,6 +11,7 @@ text = "Zero day: the first payload you play each turn costs 1 less."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "add": -1,

@@ -305,6 +305,16 @@ const PROTO_IDS: Dictionary = {
 	"all_act": "allAct",
 	"t3a_hp": "t3aHp",
 	"t3b_hp": "t3bHp",
+	"bk_hp": "bkHp",
+	"boss_hp_add": "bossHpAdd",
+	"cnt3_pct": "cnt3Pct",
+	"fw_hp": "fwHp",
+	"gy_hp": "gyHp",
+	"nz_hp": "nzHp",
+	"pilot_n": "pilotN",
+	"t2_ctr": "t2Ctr",
+	"t2_hp": "t2Hp",
+	"t2_pro": "t2Pro",
 }
 
 @export_group("(no group)")
@@ -1150,6 +1160,28 @@ const PROTO_IDS: Dictionary = {
 @export var t3a_hp: int = 0
 ## v57 (gap1129): corp integrity added to every segment of a tier 3b fight (row 6)
 @export var t3b_hp: int = 0
+
+@export_group("v59 (gap1130)")
+## v59 (gap1130): extra integrity on every segment of a BUNKER wheel in tier 3 fights (rows 5 and 6)
+@export var bk_hp: int = 0
+## v59 (gap1130): corp integrity added to every segment of the HQ boss fight
+@export var boss_hp_add: int = 0
+## v59 (gap1130): percent of tier 3 street fights (tier 3 sites, not the boss) that become a counter wheel for POWER or DISABLE (NULL FIELD or FAILOVER, alternating by hash)
+@export var cnt3_pct: int = 0
+## v59 (gap1130): extra integrity on every segment of a FIREWALL wheel in tier 3 fights (rows 5 and 6)
+@export var fw_hp: int = 0
+## v59 (gap1130): extra integrity on every segment of a GYRO wheel in tier 3 fights (rows 5 and 6)
+@export var gy_hp: int = 0
+## v59 (gap1130): extra integrity on every segment of a NOISE wheel in tier 3 fights (rows 5 and 6)
+@export var nz_hp: int = 0
+## v59 (gap1130): PILOT LIGHT implant: times each TURRET and NODE you own fires at END TURN (when not already locked on)
+@export var pilot_n: int = 0
+## v59 (gap1130): counterattack damage added in tier 2 fights (row 4)
+@export var t2_ctr: int = 0
+## v59 (gap1130): corp integrity added to every segment of a tier 2 fight (row 4)
+@export var t2_hp: int = 0
+## v59 (gap1130): protocol TURRET and NODE damage added in tier 2 fights (row 4)
+@export var t2_pro: int = 0
 
 
 func kind_name() -> String:

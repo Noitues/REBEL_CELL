@@ -12,6 +12,6 @@ strength_row = 3
 boss = false
 deck = PackedStringArray("BREACH", "BREACH", "BREACH", "BURST", "CROSSFIRE", "DAISY CHAIN", "FOCUSED FIRE", "FOLLOW-UP", "FORTIFY", "GUN LINE+", "NUDGE", "OVERCLOCK", "PINCER")
 deck_size = 13
-implants = PackedStringArray("AUTOLOADER", "GHOSTPTR")
+implants = PackedStringArray("PILOTLIGHT", "AUTOLOADER")
 id = &"b_ref_deck_fire_ok_t1"
 proto_id = "FIRE/OK/t1"

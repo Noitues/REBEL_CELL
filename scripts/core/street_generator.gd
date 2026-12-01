@@ -10,6 +10,8 @@ const ROWS := 4
 const MF_EXTRA_FROM := 3
 const TERMINAL_FROM := 2
 const COUNTER_MIN_TIER := 2
+## V59a (page `n.tier>=5`): the strength rows of the tier 3 fights, which the cnt3Pct counter wheels replace.
+const CNT3_MIN_TIER := 5
 const PLACE_FIRST := "street level"
 const PLACE_LAST := "roof relay"
 const PURGE_VARIANTS: Array[String] = ["", "a", "b", "c"]
@@ -286,6 +288,7 @@ static func _wheels(s: StreetState, r: ProtoRng, st: int, C: TakeoverContent, R:
 			last.pv = BLAST_VARIANTS[clampi(C.lv("blastBossVar"), 1, 3)]
 	var counter_pct: int = C.lv("counterPct")
 	if counter_pct <= 0:
+		_counter_tier3(s, seed, C)
 		return
 	var aim_pct: int = C.lv("counterAimPct")
 	# The aimed counter (counterAimPct > 0) is not ported: the lever is 0 and the page picks from Object.keys(TK.ARCHS)
@@ -312,6 +315,28 @@ static func _wheels(s: StreetState, r: ProtoRng, st: int, C: TakeoverContent, R:
 		else:
 			cnt[keep] = int(cnt.get(keep, 0)) - 1
 			cnt[x.arch] = int(cnt.get(x.arch, 0)) + 1
+	_counter_tier3(s, seed, C)
+
+
+## V59a (SY16; page streetGen, lever cnt3Pct, 0 at gap1130 0): a fixed share of the tier 3 fights (rows 5 and 6; type fight, so no elite,
+## rack or boss) become the counter wheel of POWER (NULL FIELD) or DISABLE (FAILOVER): a hash of the street seed and the node id picks the
+## fights, a second hash bit the wheel; no stream is touched. A fight that would be the only way through keeps its wheel.
+static func _counter_tier3(s: StreetState, seed: int, C: TakeoverContent) -> void:
+	var pct: int = C.lv("cnt3Pct")
+	if pct <= 0 or C.lv("gap1130") == 0:
+		return
+	for L in s.layers:
+		for n in L:
+			var nd: StreetNodeState = n
+			if nd.type != StreetNodeState.T_FIGHT or nd.tier < CNT3_MIN_TIER:
+				continue
+			var pick: int = ProtoNum.to_uint32(ProtoNum.imul(seed ^ ProtoNum.imul(nd.id, 0x9E3779B1), 0x85EBCA6B)) % 100
+			if pick >= pct:
+				continue
+			var keep: String = nd.arch
+			nd.arch = "null" if (ProtoNum.to_uint32(ProtoNum.imul(seed + nd.id, 0x27D4EB2F)) >> 16) & 1 == 1 else "failover"
+			if not route_around(s, nd):
+				nd.arch = keep
 
 
 ## Page `routeAround(layers, x)`: a route from layer 1 to the last layer avoids node x.

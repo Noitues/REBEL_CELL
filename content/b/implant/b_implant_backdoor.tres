@@ -11,6 +11,7 @@ text = "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+new_1130 = false
 ops = {
 "base": [{
 "op": "rule_mod",

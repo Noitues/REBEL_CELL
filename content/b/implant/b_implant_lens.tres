@@ -11,6 +11,7 @@ text = "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer."
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+new_1130 = false
 ops = {
 "base": [{
 "n": 1,

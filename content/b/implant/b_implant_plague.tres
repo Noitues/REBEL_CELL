@@ -11,6 +11,7 @@ text = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIR
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+new_1130 = false
 ops = {
 "base": [{
 "field": "virus_dmg",

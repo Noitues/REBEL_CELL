@@ -11,6 +11,7 @@ text = "Viral load: when you take a segment that had virus, each of its corp nei
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+new_1130 = false
 ops = {
 "base": [{
 "on": "take_virus",

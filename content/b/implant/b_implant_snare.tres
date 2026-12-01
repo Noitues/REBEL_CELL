@@ -11,6 +11,7 @@ text = "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

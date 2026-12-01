@@ -11,6 +11,7 @@ text = "Iron hide: start every fight with PLATING 3, but your hand is 1 payload 
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+new_1130 = false
 ops = {
 "base": [{
 "n": {

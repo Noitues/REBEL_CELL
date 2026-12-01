@@ -65,6 +65,17 @@ static func compare(lib: RefCounted, content_dir: String, config_dir: String, sc
 		for k in lib.new_tagged.keys():
 			n_new += (lib.new_tagged[k] as Array).size()
 		print("%-16s %4d ids tagged %s" % ["new_list", n_new, Lib.NEW_FLAG])
+	var list_path30: String = out_dir.path_join(Lib.NEW_LIST_FILE_1130)
+	var lf30: FileAccess = FileAccess.open(list_path30, FileAccess.READ) if FileAccess.file_exists(list_path30) else null
+	if lf30 == null:
+		problems.append("%s: missing (re-run import_b)" % list_path30)
+	elif lf30.get_as_text() != lib.new_list_text(lib.new_tagged_1130):
+		problems.append("%s: differs from the ids tagged %s in the export (re-run import_b)" % [list_path30, Lib.NEW_FLAG_1130])
+	else:
+		var n_new30: int = 0
+		for k in lib.new_tagged_1130.keys():
+			n_new30 += (lib.new_tagged_1130[k] as Array).size()
+		print("%-16s %4d ids tagged %s" % ["new_list_1130", n_new30, Lib.NEW_FLAG_1130])
 	problems.append_array(_validate_all(content_dir, config_dir))
 	return problems
 

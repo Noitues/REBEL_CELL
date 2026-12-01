@@ -11,6 +11,7 @@ text = "Up to 2 unspent energy carries over to your next turn."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "n": 2,

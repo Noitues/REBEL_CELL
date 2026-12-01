@@ -11,6 +11,7 @@ text = "Thorn coat: start every fight with THORNS 1."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+new_1130 = false
 ops = {
 "base": [{
 "mode": "set",

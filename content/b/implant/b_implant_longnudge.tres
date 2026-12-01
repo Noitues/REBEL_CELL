@@ -11,6 +11,7 @@ text = "Long nudge: NUDGE shifts the corp spin by 2 instead of 1."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = true
 build = "POINTER"
+new_1130 = false
 ops = {
 "base": [{
 "n": {

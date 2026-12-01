@@ -11,6 +11,7 @@ text = "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity pe
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = true
 build = "BLOCK"
+new_1130 = false
 ops = {
 "base": [{
 "on": "end.energy_left",

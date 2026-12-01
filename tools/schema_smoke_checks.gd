@@ -927,6 +927,17 @@ func _s1_campaign_b_schemas() -> int:
 	if mix.validate().size() != 1:
 		print("SY15 raid mix set: expected 1 problem (no units), got ", mix.validate())
 		fails += 1
+	var pilot := BImplantData.new()
+	pilot.id = &"b_implant_x"
+	pilot.proto_id = "X"
+	pilot.text = "t"
+	if not ", ".join(pilot.validate()).contains("no build"):
+		print("SY16 implant: a build-less implant must be refused unless new_1130, got ", pilot.validate())
+		fails += 1
+	pilot.new_1130 = true
+	if ", ".join(pilot.validate()).contains("no build"):
+		print("SY16 implant: a new_1130 implant needs no build, got ", pilot.validate())
+		fails += 1
 	var counter := BRaidCounterData.new()
 	counter.id = &"b_raid_counter_x"
 	counter.proto_id = "x"

@@ -42,13 +42,25 @@ func _opening_errors() -> PackedStringArray:
 	if K.rules.open_check_rows.is_empty() or K.rules.open_check.is_empty():
 		errors.append("Opening rule: the prototype's sequence check (sequence_check rows / check) is missing.")
 		return errors
+	# SY16 (V59a, designer C6 "tier 2 losable"): while t2Ctr / t2Pro are on, the tier 2 fights (row 4, not elites) cost health on the
+	# first END TURN by design; every other row still has to meet the rule.
+	var t2_by_design: bool = K.lv("t2Ctr") > 0 or K.lv("t2Pro") > 0
+	var t2_skipped: int = 0
 	for v in TakeoverOpening.violations(K.rules.open_check_rows, mx):
+		if t2_by_design and str((v["row"] as Dictionary)["row"]) == "4":
+			t2_skipped += 1
+			continue
 		errors.append("Opening rule (prototype check): " + String(v["text"]))
 	var sp: Dictionary = K.rules.open_check
 	var opts := {"states": [sp["states"][0]], "heats": [sp["heats"][0]], "seeds": int(sp["seeds"]) if TakeoverOpening.planned(K) else K.lv("openSeeds")}
 	var chk: Dictionary = TakeoverOpening.check(K, RaidContent.shared(), opts)
 	for v in chk["violations"]:
+		if t2_by_design and str((v["row"] as Dictionary)["row"]) == "4":
+			t2_skipped += 1
+			continue
 		errors.append("Opening rule: " + String(v["text"]))
+	if t2_skipped > 0:
+		print("Opening rule: %d tier 2 (row 4) violations accepted by design (V59a C6)." % t2_skipped)
 	var cases: int = 0
 	for r in chk["rows"]:
 		cases += int(r["cases"])

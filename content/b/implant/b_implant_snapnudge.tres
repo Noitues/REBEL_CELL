@@ -11,6 +11,7 @@ text = "Snap nudge: NUDGE moves the spin to the next stop in that direction that
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = true
 build = "POINTER"
+new_1130 = false
 ops = {
 "base": [{
 "op": "rule_mod",
