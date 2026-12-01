@@ -34,8 +34,10 @@ static func pick(s: BRaidState, a: Array) -> Variant:
 ## the extra-trait talent also draws its trait.
 static func roll_offer(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
 	if TalentWheel.on(o) or s.lv.wheel_rule != 0:
-		if not TalentWheel.on(o):  # page wRoll: `if(!o.wheel)o.wheel=wAdopt(o.tal)` under lv.wheelRule (SY11: a state injected from the page has none yet)
-			o["wheel"] = TalentWheel.adopt(Array(o.get("tal", [])))
+		if not TalentWheel.on(o):  # page wRoll: `if(!o.wheel)o.wheel=wAdopt(o.tal,!!s.lv.wheel2)` under lv.wheelRule (SY11: a state injected from the page has none yet)
+			o["wheel"] = TalentWheel2.adopt(Array(o.get("tal", []))) if s.lv.wheel2 != 0 else TalentWheel.adopt(Array(o.get("tal", [])))
+		if TalentWheel2.is_w2(o["wheel"]):  # SY28 (page `if(o.wheel.w2)return g1Roll(s,o)`)
+			return TalentWheel2.roll(s, o)
 		return TalentWheel.roll(s, k, o)  # PTT2a: signatures for the core, else sticker sheets for the next ring
 	var R: BRaidRulesData = k.raid_rules()
 	var tal: Array = o.get("tal", [])

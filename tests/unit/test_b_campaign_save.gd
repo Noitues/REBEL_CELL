@@ -52,7 +52,7 @@ func _short() -> BCampaignSession:
 func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
 	var sv: Dictionary = BCampaignSave.save(_short())
 	var old: Dictionary = sv.duplicate(true)
-	old["version"] = BCampaignSave.VERSION - 1
+	old["version"] = BCampaignSave.MIGRATE_FROM - 1
 	var newer: Dictionary = sv.duplicate(true)
 	newer["version"] = BCampaignSave.VERSION + 1
 	var foreign: Dictionary = sv.duplicate(true)
@@ -66,6 +66,36 @@ func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
 		assert_true(r is Dictionary and String(r.get("text", "")) != "", "%s has a reason in words" % why)
 	assert_true(BCampaignSave.load_save("not a save") is Dictionary, "a string is not a save")
 	assert_true(BCampaignSave.load_save(sv) is BCampaignSession, "the save itself loads")
+
+
+func test_sy28_a_format_7_save_migrates_to_wheel2_0() -> void:
+	var sv: Dictionary = BCampaignSave.save(_short())
+	assert_eq(BCampaignSave.VERSION, 8, "SY28 bumped the save format to 8 (the save says wheel2)")
+	assert_true(sv.has("wheel2"), "a format 8 save says the campaign's wheel2")
+	var old: Dictionary = sv.duplicate(true)
+	old["version"] = 7
+	old.erase("wheel2")
+	old["wheel2"] = 1  # a format 7 save never carries it; even a stray flag is read as wheel2 0
+	var r: Variant = BCampaignSave.load_save(old)
+	assert_true(r is BCampaignSession, "a format 7 save still loads: %s" % str(r))
+	if r is BCampaignSession:
+		assert_eq((r as BCampaignSession).c.w2, 0, "and replays at wheel2 0")
+
+
+func test_sy28_a_wheel2_wheel_survives_the_operative_round_trip() -> void:
+	var o := BOperativeState.new()
+	o.id = 1
+	o.cls = "STRIKER"
+	o.wheel = TalentWheel2.empty()
+	o.wheel["core"] = "CQB"
+	(o.wheel["seg"] as Array)[0] = "HEAD"
+	(o.wheel["seg"] as Array)[3] = "SHOT"
+	var txt: String = JSON.stringify(o.digest())
+	var back: BOperativeState = BOperativeState.from_digest(JSON.parse_string(txt))
+	assert_true(TalentWheel2.is_w2(back.wheel), "the w2 flag survives JSON")
+	assert_eq(String(back.wheel["core"]), "CQB")
+	assert_eq(TalentWheel2.sig_n({"wheel": back.wheel}, "CQB", TalentWheel2.MODE_NETRUN), TalentWheel2.sig_n({"wheel": o.wheel}, "CQB", TalentWheel2.MODE_NETRUN),
+		"the signature number reads the same after the round trip")
 
 
 func test_a_format_1_save_from_before_the_weapon_lockers_is_refused() -> void:

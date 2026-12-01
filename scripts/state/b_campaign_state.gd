@@ -34,6 +34,9 @@ var junk_glitch: int = -1
 ## SY21 (prototype C2, page CL.talentBoth / c2Net / c2StackMax / benchTalentPct / talentBand): the session's talent levers handed to its fights
 ## (set by BCampaignSession from its config, like junk_glitch). `tal_net` = talentBoth AND c2Net (the netrun face is on); 0 = SY20 exactly.
 var tal_net: int = 0
+## SY28 (prototype G1, page `C.w2`): 1 = the campaign plays the wheel2 talent wheel (wheel on AND lever wheel2, set at creation by
+## BCampaignSession; a format 7 save loads at 0). Level-ups adopt wheel2 wheels, street fights build `cfg.g1`, HAGGLER prices, bench majors pay after a raid.
+var w2: int = 0
 var tal_stack_max: int = 3
 var tal_bench_pct: int = 0
 var tal_band: int = 0

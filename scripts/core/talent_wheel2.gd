@@ -51,6 +51,15 @@ static func empty() -> Dictionary:
 	return {"core": "", "seg": seg, "w2": 1}
 
 
+## Page `wAdopt(tal, true)`: a wheel2 wheel holding `tal` in cell order (an operative that reaches its first level-up with talents and no wheel).
+static func adopt(tal: Array) -> Dictionary:
+	var w: Dictionary = empty()
+	var seg: Array = w["seg"]
+	for i in mini(tal.size(), seg.size()):
+		seg[i] = String(tal[i])
+	return w
+
+
 ## How many stickers `id` the wheel's cells hold.
 static func count(w: Dictionary, id: String) -> int:
 	var n: int = 0
@@ -282,6 +291,25 @@ static func places(w: Dictionary, sticker_fixed: int) -> Array:
 		for pr in pairs:
 			out.append("%d%d%d" % [m, pr[0], pr[1]])
 	return out
+
+
+## The wheel cannot take a whole sheet (page g1Full): no free MAJOR slot, or fewer free MINOR slots than a sheet holds.
+static func full(w: Dictionary) -> bool:
+	return free_cells(w, cfg().major_slots).size() < 1 or free_cells(w, cfg().minor_slots).size() < cfg().sheet_minors
+
+
+## Why the front offer of `o` cannot be discarded ({} = it can; page wSkipOk for a wheel2 wheel): only at sheetFull 1, only a sheet,
+## only when the wheel cannot take it whole.
+static func why_skip(o: Dictionary, sheet_full: int) -> Dictionary:
+	var offers: Array = o.get("offers", [])
+	if sheet_full == 0 or offers.is_empty() or (offers[0] as Array).is_empty() or not is_w2(o.get("wheel")):
+		return {"why": TalentWheel.WHY_NO_SKIP, "text": "There is no sticker sheet to discard."}
+	var e: Dictionary = offers[0][0]
+	if bool(e.get("core", false)) or e.get("ring") == null:
+		return {"why": TalentWheel.WHY_NO_SKIP, "text": "A signature must be placed."}
+	if not full(o["wheel"]):
+		return {"why": TalentWheel.WHY_NO_SKIP, "text": "The wheel has room: place the sheet."}
+	return {}
 
 
 ## The effect ids the raid engine reads for wheel `w` (page g1Fx): the core, then every sticker once; a sticker whose raid effect

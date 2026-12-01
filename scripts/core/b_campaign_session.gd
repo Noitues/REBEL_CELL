@@ -207,7 +207,14 @@ func active_max() -> int:
 
 ## SY21 (C2): hands the talent levers of the campaign config to the state its street fights read (BTalentBoth).
 func sync_talent_levers() -> void:
-	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 else 0
+	c.w2 = 1 if wheel_on() and cc.wheel2 != 0 else 0  # SY28 (page `C.w2 = CL.wheelRule && CL.wheel2` at creation; levers apply right after it)
+	sync_w2()
+
+
+## SY28: hands the talent levers to the state under the campaign's `c.w2` (with wheel2 the C2 netrun and bench faces are off; page
+## `CL.c2Net && !C.w2`). Called again when a format 7 save is loaded at wheel2 0.
+func sync_w2() -> void:
+	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 and c.w2 == 0 else 0
 	c.tal_stack_max = cc.c2_stack_max
 	c.tal_bench_pct = cc.bench_talent_pct
 	c.tal_band = cc.talent_band
@@ -741,10 +748,10 @@ func shop_why(w: String, x: String) -> Dictionary:
 			if w == "remove":
 				if o.deck.size() <= StreetSession.DECK_MIN:
 					return _no(StreetSession.WHY_DECK_MIN, {"min": StreetSession.DECK_MIN, "operative": o.cs})
-				return _lack(PriceRules.remove_price(o, K))
+				return _lack(PriceRules.hag(c, PriceRules.remove_price(o, K)))
 			if cd.up >= PriceRules.max_up(cd, K):
 				return _no(StreetSession.WHY_MAX_UP, {"card": x})
-			return _lack(PriceRules.upgrade_price(cd, o, K))
+			return _lack(PriceRules.hag(c, PriceRules.upgrade_price(cd, o, K)))
 	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
 
 
@@ -772,13 +779,13 @@ func shop_move(b: String) -> Dictionary:
 		"remove":
 			var f: Dictionary = c.find_card(int(x))
 			var o: BOperativeState = f["o"]
-			c.credits -= PriceRules.remove_price(o, K)
+			c.credits -= PriceRules.hag(c, PriceRules.remove_price(o, K))
 			o.bump_use(BOperativeState.USE_REMOVE)
 			o.deck.erase(f["c"])
 		"upgrade":
 			var f: Dictionary = c.find_card(int(x))
 			var cd: TakeoverCardState = f["c"]
-			c.credits -= PriceRules.upgrade_price(cd, f["o"], K)
+			c.credits -= PriceRules.hag(c, PriceRules.upgrade_price(cd, f["o"], K))
 			PriceRules.bump_up(cd, f["o"])
 			cd.up = (1 if cd.up > 0 else 0) + 1
 	return _ok()
@@ -1289,7 +1296,7 @@ func _nr_entry(pool: String) -> Dictionary:
 			return {"kind": "op", "id": pk, "price": recruit_cost(), "roll": rolls[0]}
 		"imp":
 			var got: PackedStringArray = RewardRules.roll_imps(c, 1, K)
-			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.implant_price(got[0], K)}
+			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.hag(c, PriceRules.implant_price(got[0], K))}
 		"impup":
 			var held: Array = []
 			for k in c.imps:
@@ -1298,7 +1305,7 @@ func _nr_entry(pool: String) -> Dictionary:
 			IdSort.sort_ids(held)
 			if held.is_empty():
 				return {}
-			return {"kind": "impup", "id": String(c.rng.pick(held)), "price": PriceRules.implant_up_price(c, K)}
+			return {"kind": "impup", "id": String(c.rng.pick(held)), "price": PriceRules.hag(c, PriceRules.implant_up_price(c, K))}
 		"wpn":
 			if c.up.get("order") is Dictionary and not (c.up["order"] as Dictionary).is_empty():
 				return {}

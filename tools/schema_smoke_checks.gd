@@ -1838,7 +1838,7 @@ func _sy28_wheel2() -> int:
 				var t: BTalentData = load(d.path_join(f)) as BTalentData
 				if t != null and t.retired_wheel2:
 					retired.append(String(t.proto_id))
-	retired.sort()
+	IdSort.sort_ids(retired)
 	if retired != ["CROSS", "W_CHAIN"]:
 		print("SY28: retired_wheel2 talents %s, want CROSS and W_CHAIN" % [retired])
 		fails += 1

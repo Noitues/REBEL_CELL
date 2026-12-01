@@ -409,6 +409,13 @@ func after_netrun() -> Array:
 		return out
 	var C := _c()
 	C.doc_runs += 1
+	return bench_pay()
+
+
+## Page `cellBenchPay(C)`: each benched operative's BENCH talents pay (crew order, talent order). Returns [{cs, tal, effect, n}].
+func bench_pay() -> Array:
+	var out: Array = []
+	var C := _c()
 	for o in C.crew:
 		if not g.is_benched(o.id):
 			continue
@@ -437,12 +444,14 @@ func bench_of(t: String) -> Dictionary:
 
 ## After a raid's aftermath: a held raid on a claimed site counts; SCORCHED EARTH takes corp HQ integrity for a site lost;
 ## CELL DISCIPLINE gives each benched operative `bench_xp_pct` percent of the best XP an active operative gained (`xp0`: id -> XP
-## before the raid). Returns {scorch: n, bench_xp: [{cs, xp}]}.
+## before the raid). Returns {scorch: n, bench_xp: [{cs, xp}]} (+ `bench` [{cs, tal, effect, n}] in a wheel2 campaign).
 func after_raid(site_raid: bool, held: bool, site_lost: bool, xp0: Dictionary) -> Dictionary:
 	var r: Dictionary = {"scorch": 0, "bench_xp": []}
 	if not on():
 		return r
 	var C := _c()
+	if C.w2 != 0:  # SY28 (G1b, page `if(C.w2)r.bench=cellBenchPay(C)`): the bench majors pay after a raid too
+		r["bench"] = bench_pay()
 	if site_raid and held:
 		C.doc_held += 1
 	if site_raid and site_lost and fx(BCellDoctrineData.FX_SCORCH) > 0:

@@ -531,7 +531,7 @@ func _reward_move(a: String, b: String) -> Dictionary:
 	if a == "reroll":
 		if o.card_taken or o.power_pick or o.kind == StreetOfferState.K_LOST:
 			return _no(WHY_POWER_PICK if o.power_pick else WHY_TAKEN)
-		var pr: int = PriceRules.reroll_price(o.rerolls, K)
+		var pr: int = PriceRules.hag(c, PriceRules.reroll_price(o.rerolls, K))
 		if c.purse() < pr:
 			return _no(WHY_CREDITS, {"price": pr, "have": c.purse()})
 		c.spend(pr)
@@ -612,7 +612,7 @@ func upgrade_sticker_why() -> Dictionary:
 	var op: BOperativeState = runner()
 	if upgrade_targets(op).is_empty():
 		return _no(WHY_MAX_UP, {"rule": "all_upgraded"})
-	var price: int = PriceRules.upgrade_sticker_price(op, K)
+	var price: int = PriceRules.hag(c, PriceRules.upgrade_sticker_price(op, K))
 	if c.purse() < price:
 		return _no(WHY_CREDITS, {"price": price, "have": c.purse()})
 	return {}
@@ -637,16 +637,16 @@ func shop_why(w: String, x: String) -> Dictionary:
 		"buy":
 			if not o.buy.has(x):
 				return _no(WHY_NOT_OFFERED, {"card": x})
-			if not _mf_free() and c.purse() < PriceRules.card_price(x, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.card_price(x, K), "have": c.purse()})
+			if not _mf_free() and c.purse() < PriceRules.hag(c, PriceRules.card_price(x, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.card_price(x, K)), "have": c.purse()})
 			return {}
 		"buyimp":
 			if o.imp_sale != x or x == "":
 				return _no(WHY_NOT_OFFERED, {"implant": x})
 			if c.imps.has(x):
 				return _no(WHY_CARRIED, {"implant": x})
-			if c.purse() < PriceRules.implant_price(x, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.implant_price(x, K), "have": c.purse()})
+			if c.purse() < PriceRules.hag(c, PriceRules.implant_price(x, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.implant_price(x, K)), "have": c.purse()})
 			return {}
 		"upgrade":
 			if x == "" and not TakeoverFightConfig.proto_replay:
@@ -656,16 +656,16 @@ func shop_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_NO_CARD, {"card": x})
 			if cu.up >= PriceRules.max_up(cu, K) or (cu.up > 0 and not TakeoverFightConfig.proto_replay):
 				return _no(WHY_MAX_UP, {"card": x, "unique": K.card(cu.k).unique})  # PTU1: the sticker upgrades an un-upgraded card only
-			if not _mf_free() and c.purse() < PriceRules.upgrade_price(cu, op, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.upgrade_price(cu, op, K), "have": c.purse()})
+			if not _mf_free() and c.purse() < PriceRules.hag(c, PriceRules.upgrade_price(cu, op, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.upgrade_price(cu, op, K)), "have": c.purse()})
 			return {}
 		"impup":
 			if not c.imps.has(x):
 				return _no(WHY_NOT_CARRIED, {"implant": x})
 			if c.imp_up.has(x):
 				return _no(WHY_IMP_UP, {"implant": x})
-			if c.purse() < PriceRules.implant_up_price(c, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.implant_up_price(c, K), "have": c.purse()})
+			if c.purse() < PriceRules.hag(c, PriceRules.implant_up_price(c, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.implant_up_price(c, K)), "have": c.purse()})
 			return {}
 		"transform":
 			var ct: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
@@ -675,8 +675,8 @@ func shop_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_UNIQUE, {"card": x})
 			if transform_pool(op, ct).is_empty():
 				return _no(WHY_NO_TRANSFORM, {"card": x})
-			if c.purse() < PriceRules.transform_price(op, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.transform_price(op, K), "have": c.purse()})
+			if c.purse() < PriceRules.hag(c, PriceRules.transform_price(op, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.transform_price(op, K)), "have": c.purse()})
 			return {}
 		"remove":
 			var cr: TakeoverCardState = op.card(int(x)) if x.is_valid_int() else null
@@ -684,8 +684,8 @@ func shop_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_NO_CARD, {"card": x})
 			if op.deck.size() <= DECK_MIN:
 				return _no(WHY_DECK_MIN, {"min": DECK_MIN, "operative": op.cs})
-			if not _mf_free() and c.purse() < PriceRules.remove_price(op, K):
-				return _no(WHY_CREDITS, {"price": PriceRules.remove_price(op, K), "have": c.purse()})
+			if not _mf_free() and c.purse() < PriceRules.hag(c, PriceRules.remove_price(op, K)):
+				return _no(WHY_CREDITS, {"price": PriceRules.hag(c, PriceRules.remove_price(op, K)), "have": c.purse()})
 			return {}
 		"patch":
 			if c.street.hp >= c.street.max_hp:
@@ -733,11 +733,11 @@ func shop_move(w: String, x: String) -> Dictionary:
 			if _mf_free():
 				o.free_used = true
 			else:
-				c.spend(PriceRules.card_price(x, K))
+				c.spend(PriceRules.hag(c, PriceRules.card_price(x, K)))
 			op.deck.append(TakeoverCardState.make(_uid(), x, 0))
 			o.buy.remove_at(o.buy.find(x))
 		"buyimp":
-			c.spend(PriceRules.implant_price(x, K))
+			c.spend(PriceRules.hag(c, PriceRules.implant_price(x, K)))
 			c.imps.append(x)
 			o.imp_sale = ""
 		"upgrade":
@@ -745,17 +745,17 @@ func shop_move(w: String, x: String) -> Dictionary:
 				return _no(WHY_NO_CARD, {"card": x})  # a target is needed; the preview above only says the sticker is usable
 			var cu: TakeoverCardState = op.card(int(x))
 			if not _mf_free():
-				c.spend(PriceRules.upgrade_price(cu, op, K))
+				c.spend(PriceRules.hag(c, PriceRules.upgrade_price(cu, op, K)))
 			else:
 				o.free_used = true
 			PriceRules.bump_up(cu, op)
 			cu.up = (1 if cu.up > 0 else 0) + 1
 		"impup":
-			c.spend(PriceRules.implant_up_price(c, K))
+			c.spend(PriceRules.hag(c, PriceRules.implant_up_price(c, K)))
 			c.imp_up.append(x)
 		"transform":
 			var ct: TakeoverCardState = op.card(int(x))
-			c.spend(PriceRules.transform_price(op, K))
+			c.spend(PriceRules.hag(c, PriceRules.transform_price(op, K)))
 			op.bump_use(BOperativeState.USE_TRANSFORM)
 			var L: Array = transform_pool(op, ct)
 			var nk: String = String(L[ProtoNum.js_floor(c.rng.next_float() * float(L.size()))])
@@ -764,7 +764,7 @@ func shop_move(w: String, x: String) -> Dictionary:
 		"remove":
 			var cr: TakeoverCardState = op.card(int(x))
 			if not _mf_free():
-				c.spend(PriceRules.remove_price(op, K))
+				c.spend(PriceRules.hag(c, PriceRules.remove_price(op, K)))
 			else:
 				o.free_used = true
 			op.bump_use(BOperativeState.USE_REMOVE)

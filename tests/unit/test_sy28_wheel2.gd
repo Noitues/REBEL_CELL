@@ -124,3 +124,47 @@ func test_haggler_on_the_street() -> void:
 	assert_eq(TalentWheel2.hag_off(_op("FIXER", "HAGGLE", {3: "SHOT"})), 3)
 	assert_eq(TalentWheel2.hag_off(_op("SAPPER", "CQB", {0: "CT_HAGGLE"})), 1)
 	assert_eq(TalentWheel2.hag_off(_op("SAPPER", "CQB")), 0)
+
+
+func test_haggler_prices_only_in_a_wheel2_street_run() -> void:
+	var c := BCampaignState.new()
+	var o := BOperativeState.new()
+	o.id = 1
+	o.cls = "FIXER"
+	o.wheel = _op("FIXER", "HAGGLE", {3: "SHOT"})["wheel"]
+	c.crew.append(o)
+	assert_eq(PriceRules.hag(c, 10), 10, "wheel2 0: no discount")
+	c.w2 = 1
+	assert_eq(PriceRules.hag(c, 10), 10, "no street run open: no discount")
+	c.street = StreetState.new()
+	c.street.op = 1
+	assert_eq(PriceRules.hag(c, 10), 7, "HAGGLER 2 + 1 EXTRA MAG off the price")
+	assert_eq(PriceRules.hag(c, 2), 0, "never below 0")
+
+
+func _w2_state(seed: int, w2: int) -> BRaidState:
+	var s := _state(seed)
+	s.lv = RaidContent.shared().cfg.duplicate()
+	s.lv.wheel_rule = 1
+	s.lv.wheel2 = w2
+	return s
+
+
+func test_a_wheel2_raid_level_up_adopts_and_rolls_the_wheel2_wheel() -> void:
+	var RK: RaidContent = RaidContent.shared()
+	var s := _w2_state(4242, 1)
+	var o: Dictionary = {"id": 1, "cs": "T-1", "cls": "FIXER", "lv": 2, "xp": 0, "traits": [], "tal": [], "offers": []}
+	var off: Array = RaidRolls.roll_offer(s, RK, o)
+	assert_true(TalentWheel2.is_w2(o.get("wheel")), "the wheel is adopted as a wheel2 wheel")
+	assert_false(off.is_empty(), "an empty core is offered signatures")
+	for e in off:
+		assert_eq(TalentWheel2.kind_of(String(e["k"])), TalentWheel2.KIND_SIGNATURE, "signature offer %s" % str(e))
+	o["offers"] = [off]
+	s.d["ops"] = [o]
+	var r: Dictionary = RaidPlan.pick_talent(s, RK, 1, 0, false)
+	assert_true(bool(r["ok"]), "talent:1@0 places the signature: %s" % str(r))
+	assert_eq(String(o["wheel"]["core"]), String(off[0]["k"]), "on the core")
+	assert_eq(String(TalentWheel.fx_ids(o, RK)[0]), String(off[0]["k"]), "the raid reads the wheel2 effect ids, core first")
+	var o0: Dictionary = {"id": 1, "cs": "T-1", "cls": "FIXER", "lv": 2, "xp": 0, "traits": [], "tal": [], "offers": []}
+	RaidRolls.roll_offer(_w2_state(4242, 0), RK, o0)
+	assert_false(TalentWheel2.is_w2(o0.get("wheel")), "wheel2 0: the v54 wheel")
