@@ -4970,3 +4970,12 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   black #111111 BLOCK KIT untagged), pink core with ink bullseye, acid seam with 1.5 px ink edge, no white card or fill: the wheel
   sits on the ruled notebook page; empty slots are dashed ink guides; 11 bold icons (36/40/44 px by ring, core 40).
 - The two new hex values and the tag-to-colour map are now approved with it. PTT8 ports it into the game (kit + view seam).
+
+## 2026-12-01 Raid unit looks for the four new Solace units (RU1), routed by build
+- Relayed by the port session (designer's answer "A" = route now, 2026-12-01), under the standing ruling "engage the art pass
+  for any new art you need for those new items. We have a place for all things so new items should slot right in".
+- Units: A Aegis Walker (robot, shield pool), Z Shade Rover (vehicle, stealth: hidden + revealed), K Crawler (vehicle, slow,
+  armored), N Scrap Swarm (robot, 3 small bodies). Machines only, no people.
+- Art plan (RU1, brief 42567fe8f on art/ru1): four new types in the approved v4 raid icon grammar (shape = type, Solace fill
+  draining with hp, dashed corp ring), baked by the existing pipeline; state variants: walker shield up/down, rover
+  hidden/revealed, swarm 3/2/1 bodies. Existing icons unchanged. Designer review of the sheet before it is final.
