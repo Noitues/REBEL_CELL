@@ -12274,3 +12274,8 @@ Prototype session's rework after these (mine, shown on the sheet as round 3, bui
 "the first POWER payload you play in each fight costs 0" (POWER is a real payload tag); the four class assists
 (SAPPER a free TIME BOMB / a mine; HACKER disable a wedge / jam a node; GUNNER 4 damage to a wedge / one shot of 4;
 FIXER 4 GUARD on a wedge / fully mend a barricade).
+
+### 2026-12-01: Designer confirms the G1 wheel readings
+Designer: "Those readings are fine, keep going". Confirmed: LONG ARM does nothing for a signature with no reach
+(WRECKER, GHOST, RANGE FINDER, VETERAN HANDS, DEADSHOT, HAGGLER); EXTRA MAG and LONG ARM feed only the core
+signature, not a CROSS-TRAINED one; half strength rounds up, at least 1.
