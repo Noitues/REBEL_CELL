@@ -517,3 +517,18 @@ Per wheel after (OK, 30 seeds x 3 builds): t3a piledriver 71, tsunami 77 (unchan
 Builds that moved more than 3 points (OK, 8 seeds): DISABLE t3b 100 -> 85, POINTER t3b 92 -> 79 and t2 100 -> 92, DRAW t3a 94 -> 88, SPLASH t2 90, FIRE t2 100 -> 63 (tier 2 hit FIRE hardest: below the C6 intent for that build), FIRE t3a / t3b 42 -> 65 and 50 -> 63. The tier 2 and the four-wheel changes cause these, not the counter wheels.
 
 Goldens: the fight and raid goldens were re-recorded by the export; the seven main campaign goldens (golden_sources) and `campaigns_layout` are PINNED at `gap1130: 0` (not re-recorded). `replay_golden.js` on the new goldens: 109 files, 22801 steps, 0 mismatches. The OLD (HEAD) goldens at `gap1130:0` replay with 2 mismatching FIRE fight files (`fights/02_ref_fire_strong_boss` step 0, `fights/44_ref_fire_ok_boss` step 8): NOT RESOLVED, cause not found; `gap1130` 0 is therefore not proven exact for FIRE decks. Not run in this round: `campaigns_gap0` header pin, `golden_port` replay (README env line gains `gap1130:0`), fuzz 10 x 300, `lever_fingerprint` f30973ea.
+
+## V59b (2026-11-30, page v59-2): GLITCH back, sticker sheets offered on a full wheel, tier 2 opening rule
+
+Levers (old -> new): `junkGlitch` 0 -> 1, `sheetFull` 0 -> 1 (new). No number retuned. Item 3: the tier 2 extras `t2Ctr` / `t2Pro` (gap1130) do not apply on turn 1 (cfg `t2Open`, read in `resolve`); `sequence_check.json` violations 28 -> 0 (V59a left row 4 breaking the start segment, 9-10 health lost on the first empty END TURN).
+
+OK deck (BLOCK / CHAIN / VIRUS, 30 seeds per wheel and build, fight search; won % / health lost). Before = `junkGlitch` 0 (v59-1 rules), after = v59-2 defaults:
+
+| cell | before | after (GLITCH back) |
+|---|---|---|
+| t2 | 94 % / 9.1 | 94 % / 9.1 (before the opening fix; with it: 94 % / 7.6, still in 93-97, `t2Hp` unchanged at 11) |
+| t3a | 86 % / 13.7 | 86 % / 13.8 |
+| t3b | 86 % / 15.0 | 86 % / 14.8 |
+| boss | 88 % / 20.3 | 90 % / 19.6 |
+
+Reading: GLITCH moves nothing beyond noise on the OK deck (only the NOISE wheel and boss phase 1 plan use it; 30 seeds per wheel and build is 90 fights per wheel). Not retuned. The t2 per-wheel after the opening fix: firewall 98, swarm 89, gyro 82, tracer 98, berserk 97, shatter 100.

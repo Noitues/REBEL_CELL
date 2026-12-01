@@ -5,7 +5,7 @@
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 350,
-  "fights_covered_tags": 333,
+  "fights_covered_tags": 334,
   "raids_candidates": 132,
   "raids_universe_tags": 82,
   "raids_covered_tags": 82,
@@ -24,7 +24,6 @@
    "junk:HANDSHAKE",
    "junk:TOLL",
    "plan:DUMP DEAD CODE",
-   "plan:DUMP GLITCH",
    "plan:DUMP HANDSHAKE",
    "plan:DUMP TOLL"
   ],
@@ -38,14 +37,14 @@
    "kind": "fight",
    "id": "boss-designer-deck",
    "moves": 70,
-   "tags": 62
+   "tags": 63
   },
   {
    "file": "fights/02_ref_fire_strong_boss.json",
    "kind": "fight",
    "id": "ref-fire-strong-boss",
    "moves": 70,
-   "tags": 55
+   "tags": 56
   },
   {
    "file": "fights/03_ref_mark_ok_t3b.json",
@@ -59,7 +58,7 @@
    "kind": "fight",
    "id": "ref-pointer-strong-boss",
    "moves": 70,
-   "tags": 44
+   "tags": 46
   },
   {
    "file": "fights/05_syn_shatter_6.json",
@@ -73,7 +72,7 @@
    "kind": "fight",
    "id": "ref-chain-strong-boss",
    "moves": 70,
-   "tags": 48
+   "tags": 49
   },
   {
    "file": "fights/07_fight_crusher.json",
@@ -87,7 +86,7 @@
    "kind": "fight",
    "id": "ref-disable-strong-boss",
    "moves": 70,
-   "tags": 49
+   "tags": 46
   },
   {
    "file": "fights/09_ref_energy_strong_t3b.json",
@@ -114,15 +113,15 @@
    "file": "fights/12_ref_splash_ok_boss.json",
    "kind": "fight",
    "id": "ref-splash-ok-boss",
-   "moves": 45,
-   "tags": 44
+   "moves": 47,
+   "tags": 45
   },
   {
    "file": "fights/13_ref_virus_strong_boss.json",
    "kind": "fight",
    "id": "ref-virus-strong-boss",
    "moves": 70,
-   "tags": 51
+   "tags": 49
   },
   {
    "file": "fights/14_ref_power_ok_t3b.json",
@@ -143,7 +142,7 @@
    "kind": "fight",
    "id": "syn:noise:5",
    "moves": 32,
-   "tags": 28
+   "tags": 30
   },
   {
    "file": "fights/17_fight_unique_chain.json",
@@ -255,7 +254,7 @@
    "kind": "fight",
    "id": "syn:landfill:5",
    "moves": 19,
-   "tags": 26
+   "tags": 28
   },
   {
    "file": "fights/33_syn_mimic_3.json",
@@ -296,8 +295,8 @@
    "file": "fights/38_ref_mark_ok_boss.json",
    "kind": "fight",
    "id": "ref-mark-ok-boss",
-   "moves": 54,
-   "tags": 45
+   "moves": 48,
+   "tags": 44
   },
   {
    "file": "fights/39_ref_draw_strong_boss.json",
@@ -317,8 +316,8 @@
    "file": "fights/41_ref_virus_ok_boss.json",
    "kind": "fight",
    "id": "ref-virus-ok-boss",
-   "moves": 49,
-   "tags": 39
+   "moves": 70,
+   "tags": 45
   },
   {
    "file": "fights/42_ref_energy_ok_boss.json",
@@ -339,7 +338,7 @@
    "kind": "fight",
    "id": "ref-fire-ok-boss",
    "moves": 70,
-   "tags": 52
+   "tags": 53
   },
   {
    "file": "fights/45_syn_bunker_3.json",
