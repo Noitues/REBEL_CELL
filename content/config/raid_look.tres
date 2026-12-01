@@ -36,9 +36,12 @@ weapon_glyphs = {
 "CHARGE": "raid_charge",
 "COIL": "raid_coil",
 "CROSS": "raid_cross",
+"CRYO": "raid_cryo",
 "DRONES": "raid_drones",
+"EMP": "raid_emp",
 "FLAK": "raid_flak",
 "FLAMER": "raid_flamer",
+"GAUSS": "raid_gauss",
 "GL": "raid_gl",
 "JAMMER": "raid_jammer",
 "LANCE": "raid_lance",
@@ -48,20 +51,17 @@ weapon_glyphs = {
 "MORTAR": "raid_mortar",
 "NAIL": "raid_nail",
 "PISTOL": "raid_pistol",
+"PRISM": "raid_prism",
 "PULSE": "raid_pulse",
 "RAIL": "raid_rail",
 "SHOTGUN": "raid_shotgun",
 "SLICK": "raid_slick",
 "SMG": "raid_smg",
+"SONIC": "raid_sonic",
+"TESLA": "raid_tesla",
+"THERM": "raid_therm",
 "WIRE": "raid_wire",
-"EMP": "placeholder_c6_emp",
-"WORMP": "placeholder_c6_wormp",
-"GAUSS": "placeholder_c6_gauss",
-"SONIC": "placeholder_c6_sonic",
-"CRYO": "placeholder_c6_cryo",
-"THERM": "placeholder_c6_therm",
-"TESLA": "placeholder_c6_tesla",
-"PRISM": "placeholder_c6_prism"
+"WORMP": "raid_wormp"
 }
 role_glyphs = {}
 device_glyphs = {

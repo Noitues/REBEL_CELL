@@ -28,6 +28,13 @@ const SWARM1 := "swarm1"
 ## Statuses a threat can carry in the current rules (ICE Lock / a stationed Ghost's hold).
 const STATUS_FROZEN := "frozen"
 const STATUS_SLOWED := "slowed"
+## RW1 (tools/art_pipeline/raid/statuses_c6.py): the C6 weapons' unit statuses, baked for every type.
+const STATUS_BURNING := "burning"
+const STATUS_CORRUPTED := "corrupted"
+const STATUS_DISRUPTED := "disrupted"
+const STATUS_STUNNED := "stunned"
+## Every status the ring can carry (the file name part; "" = none).
+const STATUSES: Array[String] = [STATUS_SLOWED, STATUS_FROZEN, STATUS_BURNING, STATUS_CORRUPTED, STATUS_DISRUPTED, STATUS_STUNNED]
 
 const DIR := "res://assets/raid/icons/"
 ## The baked icon's shape radius and image size (px; manifest.json: icons22 `size` 56).
