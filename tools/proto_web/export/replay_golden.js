@@ -63,8 +63,7 @@ function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}
 function loadPage(){const c={structuredClone,console:{log(){},warn(){},error(){}},Math,setTimeout};vm.createContext(c);vm.runInContext(code+"\n;this.CMA=CMA;this.TK=TK;this.AM=AM;this.DEV=DEV;",c);if(process.env.RC_LEVERS_CL)vm.runInContext("Object.assign(CL,"+process.env.RC_LEVERS_CL+")",c);if(process.env.RC_LEVERS_LV)vm.runInContext("Object.assign(TK.LV,"+process.env.RC_LEVERS_LV+")",c);return c}
 function startRun(c,scn,lv){c.CMA.dev.exact(true);if(lv&&Object.keys(lv).length)vm.runInContext("Object.assign(CL,"+JSON.stringify(lv)+")",c);/* v47: a golden may carry lever overrides */const r=vm.runInContext("CMA.scenario("+JSON.stringify(scn)+")",c);if(r&&r.ok===false)throw new Error("scenario failed")}
 const GOLD=process.env.GOLD||path.join(HERE,"data","golden");/* env GOLD = another golden folder; RC_LEVERS_CL / RC_LEVERS_LV = JSON lever overrides applied to every fresh page (parity checks against older rules) */const filt=process.argv[2]||"";let bad=0,files=0,steps=0;
-/* v58-3: goldens recorded before v58-3 carry no mixRule: they replay with the v58-2 values of the levers v58-3 moved (not yet re-recorded) */
-const PIN58D={mixRule:0,hqRaidCapPct:20,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320};const lvOf=g=>(g.levers&&g.levers.mixRule!==undefined)?g.levers:{...PIN58D,...(g.levers||{})};
+/* goldens carry their own header levers (V58e: the PIN58D shim is gone) */const lvOf=g=>g.levers||{};
 const index=JSON.parse(fs.readFileSync(path.join(GOLD,"index.json"),"utf8"));
 for(const e of index.files){if(filt&&!e.file.includes(filt))continue;const g=JSON.parse(fs.readFileSync(path.join(GOLD,e.file),"utf8"));files++;
   if(g.kind==="campaign"){/* full campaign: new campaign at the seed, every move in order, digest compared at each checkpoint */

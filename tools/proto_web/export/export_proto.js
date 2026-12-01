@@ -75,6 +75,8 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   const fnAt=p=>{const sub=code.slice(Math.max(0,p-8000),p);let best=null;const r2=/(?:^|[\n;{} ])(?:function\s+([A-Za-z0-9_$]+)\s*[(]|(?:const|let)\s+([A-Za-z0-9_$]+)\s*=\s*(?:[(]?[A-Za-z0-9_$,]*[)]?\s*=>|function))/g;let q;while((q=r2.exec(sub)))best=q[1]||q[2];return best||"?"};
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
+/* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
+const LEVER_OLD={hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -84,7 +86,7 @@ function exportLevers(){
   const LV_PAIRS={};{const m=code.match(/const LEVERS=\[([\s\S]*?)\];/);if(m)for(const x of m[1].matchAll(/\["(\w+)","([^"]+)"\]/g))LV_PAIRS[x[1]]=x[2]}
   for(const r of rows)if(r.domain==="raid"&&r.description==null&&LV_PAIRS[r.id]){r.description=LV_PAIRS[r.id]}
   for(const k of Object.keys(CL0))rows.push({id:k,domain:"campaign",default:CL0[k],group:grp(CLNAME[k]),description:CLNAME[k]||null});
-  for(const r of rows){const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
+  for(const r of rows){if(r.domain==="campaign"&&LEVER_OLD[r.id]!==undefined)r.old_value=LEVER_OLD[r.id];const k=r.domain+"."+r.id;if(r.description==null&&LEVER_DESC_FILL[k])r.description=LEVER_DESC_FILL[k];
     r.config=r.domain==="netrun"?netrunConfig(r.id):r.domain==="raid"?"raid":"campaign"}
   const undoc=rows.filter(r=>r.description==null).map(r=>r.domain+"."+r.id);if(undoc.length)WARN.push("levers without a description: "+undoc.join(","));
   rows.sort((a,b)=>a.domain.localeCompare(b.domain)||a.id.localeCompare(b.id));
@@ -315,6 +317,14 @@ function exportRaid(){
   write("units.json",{note:"spd = cells per tick, br = barricade smash, armor = hits of that damage or less do nothing unless they ignore armor.",units},units.length);
   const doc=Object.keys(AM.DOCTRINES).sort().map(k=>({id:k,...serT(AM.DOCTRINES[k],"AM.DOCTRINES."+k)}));
   write("doctrines.json",{note:"A doctrine reshapes the waves (doctrineWave) and says what counters it (ctr, pun). Order = DOK. Unlocked from Heat per CL.doctrineFrom.",order:AM.DOK,doctrines:doc,punish:ser(hook("DOCTRINE_PUN"),"DOCTRINE_PUN"),doctrine_synergy:ser(hook("DOCTRINE_SYN"),"DOCTRINE_SYN")},doc.length);
+  /* V58d: corp unit mix by Heat (lever mixRule) and the unit -> countering role chart; page constants RAID_MIX / RAID_COUNTER */
+  {const MIX=need("RAID_MIX"),CTR=need("RAID_COUNTER");
+   const WHY={T:"no resistance",B:"2 cells a tick: tar / jams / block stop it mid-step",H:"armor 1, resists SNIPE until exposed",R:"armor 2, resists SNIPE until exposed",D:"swarm, flies over BLOCK / TAR / MINE",S:"pins the nearest operator",W:"smashes devices",M:"kill early; punishes clumping",F:"walks in from behind",E:"suppresses TECH first"};
+   const ALT={B:"BOMBARD",W:"MEND",S:"DECOY"};
+   const mix=[];for(const t of Object.keys(MIX).map(Number).sort((x,y)=>x-y))MIX[t].forEach((set,i)=>mix.push({id:"mix"+t+"_"+i,heat_tier:t,set_index:i,units:set.slice()}));
+   write("raid_mix.json",{note:"v58-3 (lever mixRule 1; 0 = v58-2 doctrine waves). Applies to SITE raids only (mixApply, after the waves are built and trimmed): the raid seed picks set (raidSeed(C)>>>4) % sets.length of the Heat tier (mixTier: heat >= heatPurge 100, >= heatRaid3 75, >= heatRaid2 50, else 25); unit i of every wave takes type units[i % units.length]; wave sizes, rounds and hp are unchanged. No rng stream: the pick is a hash of the raid seed. With lever soloSplit 1 (default 0) and tier >= 50 and lanes > 1, unit i also moves to lane 1 + (i % lanes). Order: ENGINE_ORDER.md section S.",levers:["mixRule","soloSplit"],tiers:Object.keys(MIX).map(Number).sort((x,y)=>x-y),sets:mix},mix.length);
+   const ctr=Object.keys(CTR).sort().map(k=>({unit:k,counter_role:CTR[k],alt_role:ALT[k]||null,why:WHY[k]||null}));
+   write("raid_counter.json",{note:"Draft rock-paper-scissors chart (first draft, designer to confirm): unit id (units.json) -> the role (roles.json) that counters it. Data only: no rule reads it yet (the bench and the view text use it); 'any' = no counter needed. alt_role = a second role that also answers it.",counters:ctr},ctr.length)}
   const hpPct=ev("heatPctOf");const hpTable={};for(const h of [0,10,25,26,50,51,75,76,100])hpTable[h]=hpPct(h);
   write("raid_levels.json",{note:"Raid length and strength by Heat. Unit health scales by heatPctOf(heat) (raidHp25..100); waves = AM.FIGHTS letters (T B H R D S W M F E = unit ids).",
     levers:Object.fromEntries(Object.keys(CL0).filter(k=>/^(raidRounds|raidHp|heat75Pct|purgePct|heat50Hp|raidCounter|raidJam|raidTar|raidWall|raidTakeBack|raidKeep|raidCredits|doctrineFrom|heatRaidPct)/.test(k)).sort().map(k=>[k,CL0[k]])),
