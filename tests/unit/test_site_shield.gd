@@ -10,15 +10,19 @@ var K: RaidContent = null
 var fx: Dictionary = {}
 
 
+var _route_rule0: Variant = null
+
+
 func before_all() -> void:
 	K = RaidContent.shared()
 	fx = JSON.parse_string(FileAccess.get_file_as_string(FIX))
 	TakeoverFightConfig.proto_replay = true
+	_route_rule0 = TakeoverContent.shared().levers.get("routeRule")
 
 
 func after_all() -> void:
 	TakeoverFightConfig.proto_replay = false
-	TakeoverContent.shared().levers["routeRule"] = 0
+	TakeoverContent.shared().levers["routeRule"] = _route_rule0  # restore the shared lever (was set to 0, not its default 1: broke later scripts in a shard)
 
 
 func _breachers(rev: Variant) -> int:
