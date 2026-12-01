@@ -22,3 +22,4 @@ included).
 - 23:35 Autoclave boss prototype published (game-v2 0b3e98db1, page v61-1): https://claude.ai/artifact/RShW7PB5uKDDg17s6TLrQs -> Dev tools > Scenarios > "HQ boss: AUTOCLAVE"; five site checkboxes on the fight screen. Untuned: OK deck 7/87/93% at 0/3/5 sites held, STRONG 48/96/100; BLOCK countered (40% at 3). Not built: bench assists, losing, retry raid. Prototype morning sheet: docs/handoff/vs1/sheets/MORNING_2026-12-01.md (game-v2). Port: not ported (awaits the designer); later syncs carry it behind bossProto.
 - 23:48 SY19 merged a08d112e0 (engine reads tags, CHARGED state, v1.1 words). Fast tier re-run started on it. Waiting for the C1+C3 drop.
 - 00:17 fast tier on a08d112e0: 2536 tests, 1 red (bare sorts in SY19 tag_reads / tag_vocab) -> fixed with IdSort.
+- 01:54 C1 + C3 landed on game-v2 (0d07e222f). SY20 brief committed (533db9c00); SY20 agent launched (SCORCHED EARTH K3 held for the designer).

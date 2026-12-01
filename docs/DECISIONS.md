@@ -18454,3 +18454,6 @@ Default for all ten: unchanged, they keep reading names, so nothing plays differ
 5. The list of area cards: a BLAST-family read would drop DETONATE, ORBITAL, DOMINO, BROADCAST and GUNLINE (area
    cards of other families). Default: the list stays; the fix is an AREA damage tag on cards, not the family.
 6. The stacked-status sum: a state read would add TRACED. Default: not added.
+
+### 2026-12-01 SCORCHED EARTH K3 held (OVERNIGHT default, designer to confirm)
+Prototype C3 proposes SCORCHED EARTH CORRODE (1 virus on every corp wedge | exposed units +10 %), measured too strong (t3a +10, boss +10). The port keeps its v61 effect at both gapC1 values until the designer rules on K3.
