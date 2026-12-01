@@ -913,6 +913,7 @@
    "HEAVY": "fire_pattern",
    "BUILD": "fire_pattern",
    "TECH": "fire_pattern",
+   "RAMP": "fire_pattern",
    "EXPLOSIVE": "damage_tags",
    "SILENT": "damage_tags"
   },

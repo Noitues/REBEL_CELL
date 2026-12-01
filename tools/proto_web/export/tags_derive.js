@@ -575,7 +575,7 @@ function buildFiles(D, enemies, REPORT) {
       card_kind: "kind ATTACK / POWER / POS stay; the ten family-named kinds (DELAY DRAW SPLASH BLOCK FIRE MARK VIRUS DISABLE ENERGY CHAIN) fold into `family` and the card_kind is ATTACK (the page default: `kd` absent)",
       card_family: "family = families of the card's builds (the 12 fight tags) plus the family of a family-named kind (EXPLOIT kind CHAIN, SYSCALL kind DRAW add a second family); uniques: the family of the unique's build; class builds (CLASS) have no family",
       class_rule: "exactly one class gate -> that class; no gate or several -> NEUTRAL (the old arrays `classes` / `starter_bias_classes` / `signature_for_classes` keep the list)",
-      weapon_type_to_axis: { AUTO: "fire_pattern", HEAVY: "fire_pattern", BUILD: "fire_pattern", TECH: "fire_pattern", EXPLOSIVE: "damage_tags", SILENT: "damage_tags" },
+      weapon_type_to_axis: { AUTO: "fire_pattern", HEAVY: "fire_pattern", BUILD: "fire_pattern", TECH: "fire_pattern", RAMP: "fire_pattern", EXPLOSIVE: "damage_tags", SILENT: "damage_tags" },
       weapon_damage_type: WEAPON_DAMAGE_TYPE, weapon_damage_type_default: "KINETIC", weapon_field_to_damage_tag: FIELD_TAG, field_to_applies: FIELD_APPLIES, field_to_strong_vs: FIELD_STRONG, weapon_extra_damage_tags: WEAPON_TAG_EXTRA,
       range_band_rule: RANGE_BAND_RULE, device_delivery: DEVICE_DELIVERY, device_delivery_default: "PLACED", device_damage_type: DEVICE_DAMAGE_TYPE, device_applies: DEVICE_APPLIES,
       relic_family: RELIC_FAMILY, site_asset_family: SITE_ASSET_FAMILY, site_asset_delivery: SITE_ASSET_DELIVERY, cell_doctrine_scope_by_effect: DOC_SCOPE,
