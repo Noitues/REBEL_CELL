@@ -5012,3 +5012,9 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Three new directions (art pass's own ideas, for review only): F WAR BANNER (hanging cloth standards with tassels),
   G CREED CARD (tarot-like arched cards), H TATTOO FLASH (the cell's creed as a flash sheet on paper; no skin, no people).
   No red; no talent colours.
+
+## 2026-12-01 Designer: the Prism Laser beam is red (exception to the red reservation)
+- Verbatim (user, art-pass session): "prism laser beam is red.  Ok to bypass the red restriction here"
+- Scope: only the PRISM weapon's beam in raids. Red stays reserved everywhere else (glyphs, statuses, doctrines unchanged).
+- Art pass proposes Palette SIGN_RED #FF2A2A (neon red) for the beam, not PENCIL_THREAT #FF1C2C, so the beam does not
+  read as the grease-pencil threat mark. No beam colour field exists yet (RW1 handoff); wiring is build's.
