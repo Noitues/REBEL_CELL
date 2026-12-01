@@ -79,3 +79,98 @@ Tag-only (no rule change; `family` in the export, the id listed so the port can 
 | W_EDGE | SHARP EDGE | SURGE | +1 damage per hit per DAMAGE talent touched (the template's RATE role came out of DAMAGE) | none | no |
 | W_TRIGGER | HAIR TRIGGER | SURGE | one more action on tick 1 per DAMAGE talent touched | none | no |
 | W_WRECK | WRECKING CREW | SURGE | Sapper signature: +1 damage and one more action on tick 1 | none | no |
+
+## 2026-12-01 C2 (page v63-1, master lever `talentBoth`: 1; 0 = v62-1, every talent does what it did)
+Every row below carries `new_1201: true` in its export row (`talents.json`, `talent_wheel.json`). All 48 talents are now scope BOTH with one family. Today's effect is the RAID face (kept, unchanged); the NETRUN face is the fight-opening bonus of the talent's family (the same one-rule opening bonus an upgraded implant of that build gives: PLATING, a virus on every corp wedge, a TIME BOMB, ... = the `IUPB` table; no new rule); the BENCH face is `benchTalentPct` (10) percent of the active value in both modes. Overnight default (designer to confirm): MAJOR talents multiply, MINOR add, SIGNATURE change a rule: the netrun face keeps that shape only as stacks (SIGNATURE 2 stacks, MAJOR / MINOR / SEAM 1; a wheel MINOR counts once per MAJOR it touches, at most `c2StackMax` 3 of a family); the raid effects keep the form they had. Eight talents had no family and take one (DMG, SHOT, QUICK SURGE; SKEET, TANK HUNT; CQB BLAST; SWARMTAC MOMENTUM; VETHANDS RIG). CHAIN RUNNER keeps its own netrun face (+1 energy per segment) and opens nothing.
+
+Netrun-face text on every row (US English, one short line): "Netrun: fights open with <opening>." (SIGNATURE: "(twice)").
+
+| id | name | family | tier | netrun face | raid face | new mechanic? |
+|---|---|---|---|---|---|---|
+| AP | AP ROUNDS | CORRODE | MAJOR | fights open with a virus on every corp wedge | Its hits ignore armor. (kept) | no |
+| BANK | BANKER | FLOW | MAJOR | fights open with one more energy | Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop. (kept) | no |
+| COMBO | CHAIN RUNNER | CORRODE | MAJOR | +1 energy per segment taken (kept) | Raid: +1 damage on every hit against a unit that was already hit this round. (kept) | no |
+| CQB | CLOSE QUARTERS | BLAST | SIGNATURE (SAPPER) | fights open with EXPOSED on every corp wedge (twice) | Sapper: +2 damage on hits within 1 cell of its own cell. (kept) | no |
+| CROSS | CROSS-TRAINED | RIG | MAJOR | fights open with SHROUD | Learns one more trait (named on the offer). (kept) | no |
+| DMG | HOLLOW POINTS | SURGE | MAJOR | fights open with THORNS | +1 damage per hit. (kept) | no |
+| EXEC | EXECUTIONER | HUNT | MAJOR | fights open with the weakest corp wedge MARKED | A hit that leaves a unit at 2 hp or less kills it. (kept) | no |
+| FORT | FORTIFIER | GUARD | MAJOR | fights open with PLATING | Barricades on nodes within 1 of its spot +3 hp. (kept) | no |
+| HAGGLE | HAGGLER | FLOW | SIGNATURE (FIXER) | fights open with one more energy (twice) | Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. (kept) | no |
+| HEAD | HEADHUNTER | FLOW | MAJOR | fights open with one more energy | Its first kill each round pays 2 credits. (kept) | no |
+| HOLSTER | SECOND HOLSTER | RIG | MAJOR | fights open with SHROUD | Holds one more weapon. (kept) | no |
+| LEARN | FAST LEARNER | RIG | MAJOR | fights open with SHROUD | Earns double XP. (kept) | no |
+| MENDER | MENDER | GUARD | MAJOR | fights open with PLATING | Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). (kept) | no |
+| OVERRIDE | OVERRIDE | CORRODE | MAJOR | fights open with a virus on every corp wedge | +1 damage to a JAMMED unit, every hit. (kept) | no |
+| OVERSEER | OVERSEER | INTEL | SIGNATURE (FIXER) | fights open with one more card in hand (twice) | Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. (kept) | no |
+| PACK | PACK RAT | FLOW | MAJOR | fights open with one more energy | Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare. (kept) | no |
+| PIERCE | OVERPENETRATION | BLAST | MAJOR | fights open with EXPOSED on every corp wedge | Each hit also deals 1 to every unit on the node behind the target. (kept) | no |
+| QUICK | QUICK DRAW | SURGE | MAJOR | fights open with THORNS | One more action on tick 1. (kept) | no |
+| RANGEFINDER | RANGE FINDER | HUNT | SIGNATURE (GUNNER) | fights open with the weakest corp wedge MARKED (twice) | Gunner: no LONG-band damage penalty at any reach. (kept) | no |
+| REACH | LONG ARM | INTEL | MAJOR | fights open with one more card in hand | +1 reach. (kept) | no |
+| RESON | RESONANCE | BLAST | MAJOR | fights open with EXPOSED on every corp wedge | Its splash hits deal +1 for each other unit on the node (up to +3). (kept) | no |
+| SCOPE | LONG SHOT | HUNT | MAJOR | fights open with the weakest corp wedge MARKED | +2 damage on hits at 4 or more nodes from the target. (kept) | no |
+| SHOT | EXTRA MAG | SURGE | MAJOR | fights open with THORNS | +1 shot for each shooting weapon. (kept) | no |
+| SHRAPNEL | SHRAPNEL | BLAST | SIGNATURE (SAPPER) | fights open with EXPOSED on every corp wedge (twice) | Sapper: its splash and blast damage +2. (kept) | no |
+| SIGNAL | SIGNAL BOOST | JAM | MAJOR | fights open with WEAKENED on every corp wedge | Jams +1 and jam reach +1. (kept) | no |
+| SKEET | SKEET | HUNT | MAJOR | fights open with the weakest corp wedge MARKED | +2 damage on Bikes and Drones. (kept) | no |
+| STAR | STAR POWER | RIG | MAJOR | fights open with SHROUD | Its weapons count one star higher. (kept) | no |
+| STATIC | STATIC BURST | CORRODE | SIGNATURE (HACKER) | fights open with a virus on every corp wedge (twice) | Hacker: each unit its jam hits also takes 2 (ignores armor). (kept) | no |
+| SWARMTAC | SWARM TACTICS | MOMENTUM | SIGNATURE (HACKER) | fights open with FOCUS (twice) | Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). (kept) | no |
+| TANK | TANK BUSTER | HUNT | MAJOR | fights open with the weakest corp wedge MARKED | +2 damage on Heavies and Riots. (kept) | no |
+| TRAINER | TRAINER | RIG | MAJOR | fights open with SHROUD | Every fielded operator earns +1 XP a round. (kept) | no |
+| VETHANDS | VETERAN HANDS | RIG | SIGNATURE (GUNNER) | fights open with SHROUD (twice) | Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). (kept) | no |
+| W_ACID | ACID TIPS | CORRODE | MINOR | fights open with a virus on every corp wedge | Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2). (kept) | no |
+| W_CHAIN | CHAIN SEAM | RIG | SEAM | fights open with SHROUD | Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains). (kept) | no |
+| W_DEADSHOT | DEADSHOT | HUNT | SIGNATURE (GUNNER) | fights open with the weakest corp wedge MARKED (twice) | Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it. (kept) | no |
+| W_EDGE | SHARP EDGE | SURGE | MINOR | fights open with THORNS | Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2). (kept) | no |
+| W_FOREMAN | FOREMAN | GUARD | SIGNATURE (FIXER) | fights open with PLATING (twice) | Fixer signature: barricades on nodes within 2 of its spot +2 hp. (kept) | no |
+| W_FUSE | SHORT FUSE | BLAST | MINOR | fights open with EXPOSED on every corp wedge | Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2). (kept) | no |
+| W_GHOST | GHOST HAND | JAM | SIGNATURE (HACKER) | fights open with WEAKENED on every corp wedge (twice) | Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit. (kept) | no |
+| W_PATCH | PATCH KIT | GUARD | MINOR | fights open with PLATING | Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2). (kept) | no |
+| W_RELAY | RELAY | INTEL | MINOR | fights open with one more card in hand | Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2). (kept) | no |
+| W_RIG | RIG | RIG | MINOR | fights open with SHROUD | Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2). (kept) | no |
+| W_SANDBAG | SANDBAGS | GUARD | MINOR | fights open with PLATING | Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2). (kept) | no |
+| W_SPIKE | JAM SPIKE | JAM | MINOR | fights open with WEAKENED on every corp wedge | Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2). (kept) | no |
+| W_TILL | TILL | FLOW | MINOR | fights open with one more energy | Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2). (kept) | no |
+| W_TRACER | TRACER | HUNT | MINOR | fights open with the weakest corp wedge MARKED | Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2). (kept) | no |
+| W_TRIGGER | HAIR TRIGGER | SURGE | MINOR | fights open with THORNS | Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2). (kept) | no |
+| W_WRECK | WRECKING CREW | SURGE | SIGNATURE (SAPPER) | fights open with THORNS (twice) | Sapper signature: +1 damage per hit and one more action on tick 1. (kept) | no |
+
+Measuring switches `c2Net` / `c2Raid` (default 1, read only with `talentBoth` 1): 0 drops the NEW netrun faces (active opening and bench points) / the NEW raid face (the bench damage). `benchTalentPct` 10 (designer 5 to 10), `talentBand` 0 (the K5 proposals below, applied only at 1), `c2StackMax` 3.
+
+SIGNATURE talents (T3: the class core; the existing ones, kept, 3 per class):
+| class | signatures | why (one line each) |
+|---|---|---|
+| SAPPER | CQB, SHRAPNEL, W_WRECK | CQB: the close-in hit is the BRAWLER line; SHRAPNEL: the splash / blast line; W_WRECK: the one that adds rate (damage + a tick-1 action) |
+| HACKER | STATIC, SWARMTAC, W_GHOST | STATIC: jam damage ignoring armor; SWARMTAC: the AUTO volley; W_GHOST: jam stronger + a jammed unit takes more |
+| GUNNER | RANGEFINDER, VETHANDS, W_DEADSHOT | RANGEFINDER: no long-range penalty; VETHANDS: the merge sink (damage per star); W_DEADSHOT: far damage plus the execute |
+| FIXER | HAGGLE, OVERSEER, W_FOREMAN | HAGGLE: the shop discount; OVERSEER: the device boost; W_FOREMAN: the barricade aura |
+
+K5 band (active value 50 to 100 percent of the number it grows; the numbers are the page's tables `TAGDATA.c2_base`, listed so the designer / port can correct a base). Talents outside the band, old -> proposal (the proposal is applied only at `talentBand` 1: netrun stacks and the three raid levers; "listed" = a hard-coded raid number, not moved):
+| id | tier | grows | raid now -> proposal | netrun now -> proposal |
+|---|---|---|---|---|
+| BANK | MAJOR | interest cap | 2/3 = 67 % | 33 % -> 2 stack(s) |
+| CQB | SIGNATURE | damage within 1 cell | 2/2 = 100 % | 200 % -> 1 stack(s) |
+| CROSS | MAJOR | traits learned | 1/3 = 33 % -> 2 (listed, hard-coded) | 50 % |
+| EXEC | MAJOR | kill threshold hp | 2/7 = 29 % -> 4 (listed, hard-coded) | 100 % |
+| HAGGLE | SIGNATURE | shop cost | 1/3 = 33 % -> 2 (listed, hard-coded) | 67 % |
+| HEAD | MAJOR | first kill pay | 2/2 = 100 % | 33 % -> 2 stack(s) |
+| MENDER | MAJOR | barricade mend a tick | 1/6 = 17 % -> 3 (listed, hard-coded) | 50 % |
+| OVERSEER | SIGNATURE | mine damage (as a TINKER) | 3/8 = 38 % -> 4 (listed, hard-coded) | 40 % -> 3 stack(s) |
+| PACK | MAJOR | weapons kept | 1/1 = 100 % | 33 % -> 2 stack(s) |
+| RANGEFINDER | SIGNATURE | damage kept at long range | 1/2 = 50 % | 200 % -> 1 stack(s) |
+| REACH | MAJOR | reach | 1/2 = 50 % | 20 % -> 3 stack(s) |
+| SCOPE | MAJOR | damage at 4+ nodes | 3/2 = 150 % -> 2 (lever longShotDmg) | 100 % |
+| SHRAPNEL | SIGNATURE | splash damage | 2/2 = 100 % | 200 % -> 1 stack(s) |
+| STAR | MAJOR | weapon star | 1/3 = 33 % -> 2 (listed, hard-coded) | 50 % |
+| SWARMTAC | SIGNATURE | extra shots (most) | 3/2 = 150 % -> 2 (lever swarmTacMax) | 100 % |
+| TRAINER | MAJOR | xp a round | 1/3 = 33 % -> 2 (lever trainerXp) | 50 % |
+| W_DEADSHOT | SIGNATURE | damage at 4+ nodes | 2/2 = 100 % | 200 % -> 1 stack(s) |
+| W_FOREMAN | SIGNATURE | barricade hp | 2/6 = 33 % -> 3 (listed, hard-coded) | 100 % |
+| W_GHOST | SIGNATURE | damage vs a jammed unit | 2/2 = 100 % | 200 % -> 1 stack(s) |
+| W_PATCH | MINOR | barricade mend a tick | 1/6 = 17 % -> 3 (listed, hard-coded) | 50 % |
+| W_RELAY | MINOR | reach | 1/2 = 50 % | 20 % -> 3 stack(s) |
+| W_SANDBAG | MINOR | barricade hp | 1/6 = 17 % -> 3 (listed, hard-coded) | 50 % |
+| W_TILL | MINOR | kill pay | 1/2 = 50 % | 33 % -> 2 stack(s) |
+
+Bench face: a talent on a BENCHED operative gives `benchTalentPct` percent of its active value. Netrun: that many points a fight started toward one stack of the family opening bonus (100 points = one stack at the next fight, carried in `C.c2pts`), so a MAJOR on the bench opens one fight in ten; raid: that percent of the active damage-equivalent (100 x value / base) as percent damage to every fielded operative (e.g. a benched DMG: 10 % of 50 % = 5 % damage). New mechanic: none (the opening bonuses are the implant ones, the percent damage is the DUG IN carry). Bots: nothing changed (they pick talents by raid power as before; the new faces apply when the operative is the runner / on the bench).

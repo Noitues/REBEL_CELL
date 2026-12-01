@@ -12099,3 +12099,23 @@ Taken by the prototype session during the overnight run; each is off at `gapC1` 
    W_TRIGGER, W_WRECK = SURGE; W_CHAIN = RIG. Tags only, no rule changed.
 4. Talent framing for drop C2: MAJOR talents multiply one number, MINOR talents add a flat amount, SIGNATURE talents
    change one rule.
+
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C2 (page v63-1, lever `talentBoth`)
+Taken by the prototype session during the overnight run; each is off at `talentBoth` 0.
+1. Every talent keeps its old effect as its raid face. Its netrun face: the runner's talents open each fight with
+   the opening bonus of the talent's family (the same bonus implant upgrades give): CORRODE a virus on every corp
+   wedge, FLOW +1 energy, BLAST EXPOSED on every wedge, RIG SHROUD, SURGE THORNS, HUNT the weakest wedge MARKED,
+   GUARD PLATING, INTEL +1 card, JAM WEAKENED on every wedge, MOMENTUM FOCUS. A signature talent gives 2 stacks, any
+   other 1, at most 3 per family (`c2StackMax`).
+2. Signature talents (3 per class, picked from what exists): SAPPER CQB, SHRAPNEL, W_WRECK; HACKER STATIC, SWARMTAC,
+   W_GHOST; GUNNER RANGEFINDER, VETHANDS, W_DEADSHOT; FIXER HAGGLE, OVERSEER, W_FOREMAN.
+3. A signature's netrun face is 2 stacks (a number), not a rule change; the "signature changes one rule" framing is
+   not built in the netrun.
+4. Benched operatives' talents count 10 % (`benchTalentPct`) in both modes.
+5. K5 band (active talent worth 50-100 % of the number it grows): 23 of 48 talents sit outside it; the proposals are
+   listed in VS1_NEW_TONIGHT and applied only at `talentBand` 1 (default 0). The per-talent bases are the agent's
+   reading.
+6. Families given to 8 talents that had none: DMG, SHOT, QUICK = SURGE; SKEET, TANK = HUNT; CQB = BLAST; SWARMTAC =
+   MOMENTUM; VETHANDS = RIG.
+Measured: campaign bot unchanged inside the noise band (won 9 -> 9 of 20). In fights with three talents forced on
+the runner the win rate rises 7-11 points; AP (virus on every wedge) is the strong one (+7 to +10 alone).
