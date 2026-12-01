@@ -38,6 +38,7 @@
    "id": "B",
    "br": 2,
    "col": "#ffb547",
+   "fast": true,
    "hp": "HPB",
    "n": "Bike",
    "smash": 1,

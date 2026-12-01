@@ -18665,3 +18665,68 @@ Brief docs/handoff/playtest/briefs/SY26.md (designer "Yes, port it"). New `Takeo
 - **Dev scenarios:** the port never loaded scenarios.json; `BBoss1Scenarios` (scripts/dev) lists the boss1 group from the export at bossProto 1 and gives a scenario's `b1` spec; `TakeoverBoss1.set_held` is the dev panel toggle (state between END TURNs, not a move). Starting a fight from a scenario spec (deck / implants / heat -> request) is not built: the port has no scenario-to-campaign builder.
 - **Tests:** new `test_sy26_autoclave` (plan == boss_autoclave.json phases, bossProto 0, crossing geometry, cleanse once and seal skip, AC_REGROW / AC_DEFUSE on and off, barriers by ability and phase, outline order, seal life, FAST MENDING, unruled min-open, a quarantined wedge of yours, phases without the stub, the win, dev list and held toggle, forecast == result over seeded random-legal fights from the three boss1 fixtures at boss1Ruled 0 and 1).
 - **Not ported (not in the prototype):** bench assists, losing the boss fight, the Heat 100 retry raid. The campaign HQ fight stays the stub.
+### 2026-12-01: Designer review of the effects-by-class sheet, round 1 (`docs/handoff/vs1/sheets/effects_by_class_2026-12-01.html`)
+Designer's words, typed in the prototype session.
+- **SKEET:** "Add a FAST tag so SKEET keeps the Bike".
+- **1. Fixer signatures:** "Rework the netrun effects for the signature, I don't like it. 2 credits a turn seems too
+  much, what does an upgraded wedge even mean, and guard affecting neighbors isn't bad (so maybe keep that)".
+- **2. Majors:** "extra mag, long arm, star power are good". Cross-trained: "Does it choose the ability or its baked
+  into the major talent sticker? I think I am good with the bake in, cause then we have a vareity of flavors of this
+  to match each of the signature abilities". Quick draw: "I think for netrun its pointers trigger your wedge three
+  times instead of twice, and raid its you raid tick 0 action. Something. Doesn't enhance the signature ability
+  though. Not sure here." Trainer: "How about netrun: benched units can be used twice instead of once, and raid:
+  gain one additional option when choosing upgrades. I don't know the raid doesn't feel right yet." Chain runner:
+  "for raid: after killing a unit activate once immediately". Executioner netrun: "make it like Gunner deadshot
+  ability. And if they ever have both, the threshold raises to 3." Override netrun: "feels strong, but playtest
+  balance can catch that". Pack rat netrun: "No. Just have normal fights have a second payload reward (like a normal
+  offer just again with a new set of payloads rolled)". Overpenetration netrun: "Not across the wheel just next
+  wedge behind it. Across the wheel would be counter intuitive for the human". Long shot netrun: "This seems dead for
+  all but the gunner or some specific synergies. How about payloads can target one range further". "benched majors
+  have no netrun effect, but likely should get one applied to that operative's benched helper ability in netrun
+  combats." Mender: "please put the new descriptions as if the old one didn't exist. I think I read the whole new
+  description as: Repair 1 /root integrity of your choice after a netrun. That right? Seems weak, may want to extend
+  to after any netrun or raid."
+- **3. Minors and the wheel:** "All your minors feel like majors just slightly weaker. I thought they were meant to
+  be modifiers to the majors around them. So Minors are the +1 ranges, +1 damages, +tag. And the Majors are rule
+  changing." "Let's take another pass at majors and minors. Group "+" somethings in minors and free text rule chagnes
+  to the signature ability in Majors". "I am thinking our wheel design with adjacency doesn't make sense anymore.
+  Maybe it shifts to all just empower the signature ability (or operative itself) and we just designate the three
+  rings as 2 minor rings and 1 major ring meaning we can only ever have 3 majors and 6 minors on our signature
+  ability talent wheel. Then its just a matter of all those combos. Likely we can resize the rings to indicate a
+  thicker major talent vs a thinning minor talent."
+- **4. Doctrines and the scope of each power source:** "you only have 7 here, but couldnt' we have one for every
+  combination of tags?" and then: "I think having all of the power generators affect all of the aspects of the game
+  is a mistake. I think we should designate them something like: 1. Cards + Upgrades: Netrun combat only 2.
+  Implants: Netruns (combat, benched combat, and general netrun rules) 3. Talents: Operative abilities like the
+  signature ability, their behavior in raids, their behavior in netruns, their behavior on the bench. 4. Doctrine:
+  Campaign wide how the rebel cell operates. More operatives can be active, bigger bench, HQ actions cost less, all
+  operatives gain a payload reward at the start of a netrun, has more raid intel, etc 5. Goal of all this is to
+  ensure I don't need to see 4 different places to understand how my netrun combat payload play this turn is going
+  to work. I should be able to see my card, the implants active, and worst case open my operative page to see if my
+  talent applies. For that we could have a list of buffs/debuffs that apply during the combat from the talent page
+  visible. Same when I do a raid, I can see the units, where to place, and if need be look at operative for what I
+  might need in the moment. THe doctrine stuff has already happened and is just what it is."
+  This SUPERSEDES the earlier "Talents and Doctrines should affect raids and netruns" for doctrines and "Implants
+  may have raid impacts" for implants: doctrines are campaign rules, implants are netrun-only.
+- **5. /root wheel:** "I like your /root wheel redesign if that is matching the tearaway paper approach. Let's let
+  the art settle a little, then we can revist the wheel redesign". Parked.
+- "Incorporate these updates, then rerun the effects by class, then I can rereview".
+
+### 2026-12-01: Designer review of the effects-by-class sheet, round 2 (rulings; build may start)
+Designer's words, typed in the prototype session. Sheet: `docs/handoff/vs1/sheets/effects_by_class_2026-12-01.html`.
+- "Fixer Overseer: What is a turret or node payload? we don't tag our cards that way. Rework."
+- "Scorched Earth: Doesn't make sense since we don't hit the enemy HQ in raids. Let's make it, netruns can still
+  start from disabled sites, as if you owned it."
+- **1B** (FIXER signatures: change OVERSEER as above; HAGGLER and FOREMAN stand).
+- **2B**: each class has ONE fixed bench assist, the same for all its operatives.
+- **3B**: TRAINER in a raid = one more option when choosing upgrades.
+- **4A**: majors on the thick inner ring next to the signature, minors on two thin outer rings.
+- **5A**: tag-pair rules dropped for now; doctrines are campaign rules only.
+- **6A**: the fight / raid effects of HARDLINE, ENTRENCH and GHOST PROTOCOL are gone; the names keep the campaign
+  rules of the sheet.
+- **7A**, "but with the comments above": build to the lists (17 majors with twelve CROSS-TRAINED flavors, 18 minors,
+  12 doctrines).
+Prototype session's rework after these (mine, shown on the sheet as round 3, built behind levers): OVERSEER netrun =
+"the first POWER payload you play in each fight costs 0" (POWER is a real payload tag); the four class assists
+(SAPPER a free TIME BOMB / a mine; HACKER disable a wedge / jam a node; GUNNER 4 damage to a wedge / one shot of 4;
+FIXER 4 GUARD on a wedge / fully mend a barricade).
