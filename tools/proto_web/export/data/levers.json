@@ -618,6 +618,15 @@
    "config": "campaign"
   },
   {
+   "id": "gap1130",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "gridSource",
    "domain": "campaign",
    "default": 1,
@@ -2784,6 +2793,15 @@
    "config": "fight"
   },
   {
+   "id": "bkHp",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): extra integrity on every segment of a BUNKER wheel in tier 3 fights (rows 5 and 6)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
    "id": "blastBossVar",
    "domain": "netrun",
    "default": 1,
@@ -2845,6 +2863,15 @@
    "default": 16,
    "group": "Corp escalation",
    "description": "Corp escalation: first turn (boss)",
+   "config": "fight"
+  },
+  {
+   "id": "bossHpAdd",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): corp integrity added to every segment of the HQ boss fight",
+   "old_value": 0,
    "config": "fight"
   },
   {
@@ -3072,6 +3099,15 @@
    "config": "fight"
   },
   {
+   "id": "cnt3Pct",
+   "domain": "netrun",
+   "default": 20,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): percent of tier 3 street fights (tier 3 sites, not the boss) that become a counter wheel for POWER or DISABLE (NULL FIELD or FAILOVER, alternating by hash)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
    "id": "cntDrainCap",
    "domain": "netrun",
    "default": 3,
@@ -3250,17 +3286,19 @@
   {
    "id": "disWindowMax",
    "domain": "netrun",
-   "default": 4,
+   "default": 3,
    "group": "v12 build lever",
    "description": "v12 build lever: dis window max",
+   "old_value": 4,
    "config": "fight"
   },
   {
    "id": "disWindowPer",
    "domain": "netrun",
-   "default": 4,
+   "default": 3,
    "group": "v12 build lever",
    "description": "v12 build lever: dis window per",
+   "old_value": 4,
    "config": "fight"
   },
   {
@@ -3560,6 +3598,15 @@
    "config": "fight"
   },
   {
+   "id": "fwHp",
+   "domain": "netrun",
+   "default": 7,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): extra integrity on every segment of a FIREWALL wheel in tier 3 fights (rows 5 and 6)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
    "id": "guardHits",
    "domain": "netrun",
    "default": 1,
@@ -3597,6 +3644,15 @@
    "default": 1,
    "group": "v21",
    "description": "v21: extra damage a TURRET of yours does to each neighbor when it fires",
+   "config": "fight"
+  },
+  {
+   "id": "gyHp",
+   "domain": "netrun",
+   "default": 9,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): extra integrity on every segment of a GYRO wheel in tier 3 fights (rows 5 and 6)",
+   "old_value": 0,
    "config": "fight"
   },
   {
@@ -3912,6 +3968,15 @@
    "config": "fight"
   },
   {
+   "id": "nzHp",
+   "domain": "netrun",
+   "default": 6,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): extra integrity on every segment of a NOISE wheel in tier 3 fights (rows 5 and 6)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
    "id": "openLen",
    "domain": "netrun",
    "default": 3,
@@ -3925,6 +3990,14 @@
    "default": 1,
    "group": "v12 build lever",
    "description": "v12 build lever: pack exp",
+   "config": "fight"
+  },
+  {
+   "id": "pilotN",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): PILOT LIGHT implant: times each TURRET and NODE you own fires at END TURN (when not already locked on)",
    "config": "fight"
   },
   {
@@ -4018,9 +4091,10 @@
   {
    "id": "powerConvMax",
    "domain": "netrun",
-   "default": 3,
+   "default": 1,
    "group": "v12 build lever",
    "description": "v12 build lever: power conv max",
+   "old_value": 3,
    "config": "fight"
   },
   {
@@ -4672,6 +4746,33 @@
    "config": "fight"
   },
   {
+   "id": "t2Ctr",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): counterattack damage added in tier 2 fights (row 4)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
+   "id": "t2Hp",
+   "domain": "netrun",
+   "default": 11,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): corp integrity added to every segment of a tier 2 fight (row 4)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
+   "id": "t2Pro",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v59 (gap1130)",
+   "description": "v59 (gap1130): protocol TURRET and NODE damage added in tier 2 fights (row 4)",
+   "old_value": 0,
+   "config": "fight"
+  },
+  {
    "id": "t3aHp",
    "domain": "netrun",
    "default": 5,
@@ -4682,9 +4783,10 @@
   {
    "id": "t3bHp",
    "domain": "netrun",
-   "default": 6,
+   "default": 5,
    "group": "v57 (gap1129)",
    "description": "v57 (gap1129): corp integrity added to every segment of a tier 3b fight (row 6)",
+   "old_value": 6,
    "config": "fight"
   },
   {

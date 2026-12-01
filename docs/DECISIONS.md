@@ -18219,3 +18219,13 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   Applied: the prototype finishes V59a (in flight) and then holds further balance / content drops until the tag template lands; data-system work (K6 rarity table, K7 event table) waits for the template too.
 - D: weapon suggestions for the raid lineup ("not to be taken verbatim, only as suggestions"): direct fire (auto-turret, sniper nest, flak cannon, railgun battery, shotgun barricade), explosives / area denial (siege mortar, micro-missile pod, thermite launcher, cluster bomb dropper, proximity mine layer), crowd control (cryo-sprayer, sonic disruptor, EMP emitter, gravity well, riot foam cannon), energy (tesla coil, prism laser, microwave array, plasma repeater, orbital laser beacon). Feeds the template's raid axes (target type, armor / penetration, area, status).
 - "I will not be evaluating the Power Growth Audit v1 further. We should do the above effort, then rework the Audit afterwards to design gaps and changes."
+## 2026-11-30 Designer: tag template before depth (relayed by the port session; full entry in the port's DECISIONS)
+- "Talents and Doctrines should affect raids and netruns. Implants can also have raid impacts, not just netrun impacts."
+- "stop and think about all the tags and ensure we design and engineer the template breadth of it so we can then build
+  our depth ... if we had just planned the system first, we would have less churn."
+- "I will not be evaluating the Power Growth Audit v1 further." It is reworked after the template exists.
+- Raid weapon ideas (auto-turret, sniper nest, flak, mortar, mines, cryo, EMP, tesla and others) are suggestions; they
+  enter the template first, then content.
+- Effect on the prototype session: V59a (fight targets) is finished and landed; then NO further balance or content
+  drops and no K6 / K7 data systems until the tag template (session "Power-grower tag template", branch tag-template,
+  docs/design/power_template/) lands. That session reads tools/proto_web/export/data read-only.

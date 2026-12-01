@@ -47,6 +47,7 @@
   "REGULATOR": {"ops": [{"op": "start_mod", "field": "free_per_turn", "n": 0, "mode": "set"}], "engine": ["fightCfg L788 (freePerTurn = 0)"]},
   "ROOTACCESS": {"ops": [{"op": "trigger", "on": "play.after", "if": {"c": "card_has_tag", "tag": "disabler"}, "then": [{"op": "draw", "n": {"lv": "rootDraw"}}]}], "engine": ["play L1155 (DISABLERS: drawN rootDraw)"]},
   "SHAPED": {"ops": [{"op": "damage_mod", "stage": "hitmods_area", "src": "area", "add": {"lv": "shapedBonus"}}], "engine": ["hitMods L749"]},
+  "PILOTLIGHT": {"ops": [{"op": "trigger", "on": "turn.start", "then": [{"op": "lockon", "sel": "ours_type", "types": ["TURRET", "NODE"]}]}], "engine": ["endTurn lock-on loop (V59a, new_1130): every TURRET / NODE you own not already locked on fires lever pilotN (3) times at END TURN; the ops row models the first fire (a lock-on); the port repeats it pilotN times"]},
   "SLEEPER": {"ops": [{"op": "rule_mod", "rule": "start_owned_opposite"}], "engine": ["newFight L1027 (segment N/2 is yours at flipHp)"]},
   "SNAPNUDGE": {"ops": [{"op": "rule_mod", "rule": "nudge_snap"}], "engine": ["nudgeInfo (snap to the next stop arming a new type)", "fightText L1581"]},
   "SNARE": {"ops": [{"op": "trigger", "on": "play.after", "if": {"c": "card_has_tag", "tag": "disabler", "sel": "target", "side": "corp"}, "then": [{"op": "status", "sel": "target", "st": "WEAKENED", "n": {"lv": "snareWeak"}}]}], "engine": ["afterPlay L1499 (DISABLERS incl. SIGNALLOSS, FLATLINE: tag disabler; corp target: WEAKENED snareWeak)"]},
