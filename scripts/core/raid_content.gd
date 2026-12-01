@@ -22,6 +22,10 @@ var talents: Dictionary = {}
 var chains: Dictionary = {}
 var roles: Dictionary = {}
 var link_effects: Dictionary = {}
+## SY15 (v58d): the corp unit mix sets of a site raid, Heat tier (25 / 50 / 75 / 100) -> Array of unit-id Arrays in set order;
+## the counter chart by unit (data only, no rule reads it).
+var mix_sets: Dictionary = {}
+var counters: Dictionary = {}
 ## Raid strength tiers (page FIGHTS: easy / medium / hard) and corp doctrines, by proto id.
 var levels: Dictionary = {}
 var doctrines: Dictionary = {}
@@ -67,6 +71,14 @@ func load_all() -> void:
 		link_effects[l.proto_id] = l
 	levels = _load_kind("raid_level")
 	doctrines = _load_kind("doctrine")
+	var sets: Array = _load_kind("raid_mix_set").values()
+	sets.sort_custom(func(a: BRaidMixSetData, b: BRaidMixSetData) -> bool:
+		return a.heat_tier < b.heat_tier or (a.heat_tier == b.heat_tier and a.set_index < b.set_index))
+	for st in sets:
+		var tier_sets: Array = mix_sets.get(st.heat_tier, [])
+		tier_sets.append(Array(st.units))
+		mix_sets[st.heat_tier] = tier_sets
+	counters = _load_kind("raid_counter")
 	var syn: Dictionary = _load_kind("trait_synergy")
 	for k in rules.synergy_order:
 		synergies.append(syn[k])

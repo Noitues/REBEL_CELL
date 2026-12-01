@@ -645,7 +645,7 @@ func _s1_campaign_b_schemas() -> int:
 		[BWeaponData, "weapon"], [BModData, "mod"], [BDeviceData, "device"], [BDeviceLinkData, "device_link"], [BUnitData, "unit"],
 		[BDoctrineData, "doctrine"], [BRaidLevelData, "raid_level"], [BChainData, "chain"], [BRoleData, "role"], [BRBuildData, "rbuild"],
 		[BLayoutData, "layout"], [BLayoutSampleData, "layout_sample"], [BRefCrewData, "ref_crew"], [BRaidRulesData, "raid_rules"],
-		[BRaidConfigData, "raid_config"],
+		[BRaidConfigData, "raid_config"], [BRaidMixSetData, "raid_mix_set"], [BRaidCounterData, "raid_counter"],
 	]
 	for pair in kinds:
 		var r: BContentData = (pair[0] as GDScript).new()
@@ -920,6 +920,18 @@ func _s1_campaign_b_schemas() -> int:
 	chain.text = "t"
 	if chain.validate().size() != 1:
 		print("S1r chain: expected 1 problem (empty role group), got ", chain.validate())
+		fails += 1
+	var mix := BRaidMixSetData.new()
+	mix.id = &"b_raid_mix_set_x"
+	mix.proto_id = "x"
+	if mix.validate().size() != 1:
+		print("SY15 raid mix set: expected 1 problem (no units), got ", mix.validate())
+		fails += 1
+	var counter := BRaidCounterData.new()
+	counter.id = &"b_raid_counter_x"
+	counter.proto_id = "x"
+	if counter.validate().size() != 1:
+		print("SY15 raid counter: expected 1 problem (no unit or role), got ", counter.validate())
 		fails += 1
 	var crew := BRefCrewData.new()
 	crew.id = &"b_ref_crew_x"

@@ -111,7 +111,7 @@ const VM = require("vm");
 const snapOf = c => { const C = c.CMA.C, S = VM.runInContext("stn(CMA.C)", c);
   return plain({ heat: C.heat, st: C.rctx.st, purge: !!C.rctx.purge, raidNo: (C.rctx && C.rctx.raidNo) || C.raids.length + 1, away: C.rctx.awayCs || null,
     city: { nCh: C.city.nCh, ourRow: C.city.ourRow, sites: C.city.sites.map(s => ({ id: s.id, col: s.col, row: s.row, state: s.state, claimedAt: s.claimedAt || 0 })) },
-    launches: S.launches, at: S.at, crew: C.crew.map(o => ({ id: o.id, cs: o.cs })) }) };
+    launches: S.launches, at: S.at, crew: C.crew.map(o => ({ id: o.id, cs: o.cs })), raidSeed: VM.runInContext("raidSeed(CMA.C)", c) }) };
 const expectOf = c => { const C = c.CMA.C, rt = C.rctx.route;
   return plain({ route: { layout: rt.layout, sr: rt.sr, lanes: rt.lanes, names: rt.names, sites: rt.sites }, roster: VM.runInContext("siteRosterOf(CMA.C,CMA.C.rctx.route.sr.target,CMA.C.rctx.awayCs)", c) }) };
 const siteOut = [];

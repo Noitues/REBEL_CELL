@@ -111,7 +111,7 @@ func test_the_banner_names_the_units_and_the_next_stop_and_equals_what_moves_on(
 
 func test_the_six_numbers_read_their_v57_value_under_siteshield_0() -> void:
 	var cc: BCampaignConfigData = (load(BCampaignSession.CC_PATH) as BCampaignConfigData).duplicate() as BCampaignConfigData
-	var want_on: Dictionary = {"site_raid_hp50": 130, "site_raid_wave_pct50": 90, "site_raid_hp75": 200, "site_raid_wave_pct75": 100, "site_raid_hp100": 320, "site_raid_rounds100": 5}
+	var want_on: Dictionary = {"site_raid_hp50": 100, "site_raid_wave_pct50": 90, "site_raid_hp75": 170, "site_raid_wave_pct75": 100, "site_raid_hp100": 460, "site_raid_rounds100": 5}
 	cc.site_shield = 1
 	for f in want_on:
 		assert_eq(RaidSiteBuilder.site_num(cc, f), int(want_on[f]), "%s at siteShield 1 is the config's" % f)

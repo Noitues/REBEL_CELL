@@ -92,6 +92,9 @@ const KIND_SPECS: Array = [
 	{"kind": "layout_sample", "file": "layouts", "path": "generator.samples", "script": "b_layout_sample_data", "klass": "BLayoutSampleData", "rename": {}},
 	{"kind": "ref_crew", "file": "ref_crews", "path": "crews", "script": "b_ref_crew_data", "klass": "BRefCrewData",
 		"rename": {"name": "display_name", "kind": "crew_kind", "desc": "text"}},
+	# --- SY15 (V58d): the per-Heat corp unit mix and the counter chart (data only for now) ---
+	{"kind": "raid_mix_set", "file": "raid_mix", "path": "sets", "script": "b_raid_mix_set_data", "klass": "BRaidMixSetData", "rename": {}},
+	{"kind": "raid_counter", "file": "raid_counter", "path": "counters", "script": "b_raid_counter_data", "klass": "BRaidCounterData", "rename": {}},
 ]
 ## The singleton resources (one per file group): kind, script, class.
 const SINGLETONS: Array = [
@@ -141,6 +144,8 @@ const FILE_KEYS: Dictionary = {
 	"rbuilds": ["note", "rbuilds", "rb19"],
 	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
 	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
+	"raid_mix": ["note", "levers", "tiers", "sets"],
+	"raid_counter": ["note", "counters"],
 	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
 	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "enrage_turn_by_turn", "rows_v44", "violations_v44", "check_v44"],
 	"fight_plans": ["note", "levers", "step_keys", "plans"],
@@ -914,6 +919,8 @@ func _proto_of(kind: String, row: Dictionary) -> String:
 			_err("layout sample: no spec {seed, np}")
 			return ""
 		return "seed%d_np%d" % [int(sp["seed"]), int(sp["np"])]
+	if kind == "raid_counter":
+		return String(row.get("unit", ""))
 	if not row.has("id"):
 		_err("%s: a row has no id" % kind)
 		return ""
@@ -1497,6 +1504,7 @@ func _cross_checks() -> void:
 			if not hit:
 				_err("%s: lever '%s' = %s differs from levers.json" % [label, lid, str(grouped[label][lid])])
 	_cross_checks_fight_plans()
+	_cross_checks_mix()
 	for lid in export["statuses"]["statuses"].map(func(s: Dictionary) -> Array: return s["levers"]).reduce(func(a: Array, b: Array) -> Array: return a + b, []):
 		if not _lever_values.has(lid):
 			_err("status lever '%s' is not in levers.json" % lid)
@@ -1554,6 +1562,35 @@ func _cross_checks() -> void:
 
 
 ## The raid kit's references between its own files (and to the classes): every id named must exist.
+## SY15: raid_mix.json sets name existing units and tiers; raid_counter.json names existing units and roles.
+func _cross_checks_mix() -> void:
+	var unit_ids: Array = export["units"]["units"].map(func(x: Dictionary) -> String: return String(x["id"]))
+	var role_ids: Array = Array(export["roles"]["role_order"]) + ["any"]  # role_order lists every role incl. DECOY; "any" = no counter needed
+	var tiers: Array = export["raid_mix"]["tiers"]
+	for st in export["raid_mix"]["sets"]:
+		if not tiers.has(st.get("heat_tier")):
+			_err("raid_mix set %s: heat_tier %s is not in tiers" % [st.get("id"), str(st.get("heat_tier"))])
+		if (st["units"] as Array).is_empty():
+			_err("raid_mix set %s: no units" % st.get("id"))
+		_expect_in(unit_ids, st["units"], "raid_mix set %s units" % st.get("id"))
+	for lid in export["raid_mix"]["levers"]:
+		if not _lever_values.has(String(lid)):
+			_err("raid_mix.json: lever '%s' is not in levers.json" % lid)
+	for t in tiers:
+		var n: int = 0
+		for st in export["raid_mix"]["sets"]:
+			if st["heat_tier"] == t:
+				n += 1
+		if n == 0:
+			_err("raid_mix.json: tier %s has no set" % str(t))
+	for c in export["raid_counter"]["counters"]:
+		_expect_in(unit_ids, [c["unit"]], "raid_counter unit")
+		_expect_in(role_ids, [c["counter_role"]], "raid_counter %s counter_role" % c["unit"])
+		if c.get("alt_role") != null:
+			# the draft chart names a device (DECOY) as an alternative answer: a role or a device id
+			_expect_in(role_ids + export["devices"]["devices"].map(func(x: Dictionary) -> String: return String(x["id"])), [c["alt_role"]], "raid_counter %s alt_role" % c["unit"])
+
+
 func _cross_checks_raid() -> void:
 	var weapon_ids: Array = export["weapons"]["weapons"].map(func(x: Dictionary) -> String: return String(x["id"]))
 	var mod_ids: Array = export["mods"]["mods"].map(func(x: Dictionary) -> String: return String(x["id"]))
@@ -1740,7 +1777,8 @@ func _report_counts() -> void:
 			["classes.json", "class"], ["talents.json", "talent"], ["traits.json", "trait"], ["ref_decks.json", "ref_deck"],
 			["weapons.json", "weapon"], ["mods.json", "mod"], ["devices.json", "device"], ["units.json", "unit"],
 			["doctrines.json", "doctrine"], ["raid_levels.json", "raid_level"], ["chains.json", "chain"], ["rbuilds.json", "rbuild"],
-			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"]]:
+			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"],
+			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"]]:
 		var want: int = int(counts[pair[0]])
 		var got: int = int(by_file.get(pair[1], 0))
 		lines.append("%s: export %d, imported %d (%s)" % [pair[0], want, got, pair[1]])

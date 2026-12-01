@@ -54,13 +54,13 @@ const KNOWN_DIFF_RAIDS := {}
 ## (test_rgd1_city_grids); the campaign goldens cannot be replayed with a city until they are re-recorded in city mode.
 const _WHY_GRID := "c: diverges at the first raid briefing (move %d `bot:brief_slots`): %s the page plays gridSource 1 (the RGD1 city grid, gspec.cg), this replay has no city so the port builds its siteraid layout."
 var KNOWN_DIFF_CAMPAIGNS := {
-	"01_seed2_won.json": _WHY_GRID % [815, "rctx.gspec.cg missing in the port;"],
-	"02_seed3_won.json": _WHY_GRID % [664, "rctx.gspec.cg missing in the port;"],
-	"03_seed3_am2_won.json": _WHY_GRID % [664, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2}; same seed as 02.",
-	"04_seed3_am2scorch_won.json": _WHY_GRID % [675, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2, botCellFirst: scorched}; same seed as 02.",
-	"05_seed4_won.json": _WHY_GRID % [1106, "rctx.fwNodes[0] port 15, golden 23 (grid-dependent);"],
-	"06_seed5_won.json": _WHY_GRID % [950, "rctx.gspec.cg missing in the port;"],
-	"07_seed6_won.json": _WHY_GRID % [792, "rctx.gspec.cg missing in the port;"],
+	"01_seed2_won.json": _WHY_GRID % [865, "rctx.gspec.cg missing in the port;"],
+	"02_seed3_lost.json": _WHY_GRID % [552, "rctx.gspec.cg missing in the port;"],
+	"03_seed3_am2_lost.json": _WHY_GRID % [552, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2}; same seed as 02.",
+	"04_seed3_am2scorch_lost.json": _WHY_GRID % [547, "rctx.gspec.cg missing in the port;"] + " Stress golden, header levers {activeMax: 2, botCellFirst: scorched}; same seed as 02.",
+	"05_seed4_won.json": _WHY_GRID % [1033, "rctx.fwNodes[0] port 15, golden 23 (grid-dependent);"],
+	"06_seed5_lost.json": _WHY_GRID % [935, "rctx.gspec.cg missing in the port;"],
+	"07_seed6_won.json": _WHY_GRID % [780, "rctx.gspec.cg missing in the port;"],
 }
 const KNOWN_DIFF_CAMPAIGNS_LAYOUT := {}
 const RG := preload("res://tests/unit/test_raid_golden.gd")
