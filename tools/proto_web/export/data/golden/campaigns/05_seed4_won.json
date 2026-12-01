@@ -5,7 +5,8 @@
  "levers": {
   "gap1130": 0,
   "junkGlitch": 0,
-  "sheetFull": 0
+  "sheetFull": 0,
+  "gapC1": 0
  },
  "ops": "HACKER+GUNNER",
  "won": true,

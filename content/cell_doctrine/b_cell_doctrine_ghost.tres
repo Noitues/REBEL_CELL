@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "GHOST PROTOCOL"
-text = "The first fight of each netrun starts with one corp wedge already yours."
+text = "INTEL. The first fight of a netrun starts with one corp wedge yours. Flankers arrive 1 round later."
 tags = PackedStringArray("INFO")
 effect = "first_fight_wedge"
 amount = 1
@@ -13,8 +13,22 @@ lever = ""
 combo_of = PackedStringArray()
 new_1129 = false
 object_type = "CELL_DOCTRINE"
-scope = "NETRUN"
-family = PackedStringArray()
+scope = "BOTH"
+family = PackedStringArray("INTEL")
 campaign_tag = "INFO"
+text_old = "The first fight of each netrun starts with one corp wedge already yours."
+effects = [{
+"amount": 1,
+"effect": "first_fight_wedge",
+"face": "NETRUN",
+"kept": true
+}, {
+"amount": 1,
+"effect": "raid_lever",
+"face": "RAID",
+"lever": "flankFrom"
+}]
+proposal = ""
+replaces_effect = false
 id = &"b_cell_doctrine_ghost"
 proto_id = "GHOST_PROTOCOL"

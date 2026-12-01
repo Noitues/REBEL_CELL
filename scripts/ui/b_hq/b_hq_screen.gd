@@ -1593,7 +1593,7 @@ func _doctrine_pick(col: Control) -> void:
 		sb.set_border_width_all(DOC_PICK_BORDER)
 		for st in [&"normal", &"hover", &"pressed", &"focus"]:
 			b.add_theme_stylebox_override(st, sb)
-		UiTip.note(b, TextDb.t(d, "text"))
+		UiTip.note(b, TextDb.t(d, gs.cell.text_field(d)))
 		b.pressed.connect(func() -> void:
 			doc_sel = i
 			refresh())

@@ -27,7 +27,7 @@ rarity5 = "UNCOMMON"
 applies_to = PackedStringArray("NETRUN")
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray()
+family = PackedStringArray("SURGE")
 tag_hook = {
 "filters": [],
 "scaler": null,

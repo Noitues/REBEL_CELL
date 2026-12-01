@@ -7,6 +7,7 @@ extends BContentData
 
 const PROTO_IDS: Dictionary = {
 	"blast_boss_pct": "blastBossPct",
+	"boss_proto": "bossProto",
 	"credits_clean": "creditsClean",
 	"credits_fast": "creditsFast",
 	"credits_over_cap": "creditsOverCap",
@@ -17,6 +18,7 @@ const PROTO_IDS: Dictionary = {
 	"forecast": "forecast",
 	"gap1129": "gap1129",
 	"gap1130": "gap1130",
+	"gap_c1": "gapC1",
 	"heat_hack": "heatHack",
 	"heat_minor_every": "heatMinorEvery",
 	"heat_raid_pct0": "heatRaidPct0",
@@ -312,11 +314,15 @@ const PROTO_IDS: Dictionary = {
 	"junk_glitch": "junkGlitch",
 	"charge_state": "chargeState",
 	"tag_hooks": "tagHooks",
+	"c1_net": "c1Net",
+	"c1_raid": "c1Raid",
 }
 
 @export_group("(no group)")
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
+## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
+@export var boss_proto: int = 0
 ## Credits for a clean raid
 @export var credits_clean: int = 0
 ## Credits for winning a fight before the escalation turn (0 = a win is a win, the default; the lever stays for tests)
@@ -337,6 +343,8 @@ const PROTO_IDS: Dictionary = {
 @export var gap1129: int = 0
 ## v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)
 @export var gap1130: int = 0
+## v62 master lever for the C1 + C3 gap drop (2026-12-01): 1 = the 8 objects that had no build carry a family (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER, W_WRECK) and each of the 7 cell doctrines acts in both modes (a netrun face and a raid face on one family; SCORCHED EARTH is the K3 rework PROPOSAL); 0 = v61-1 exactly (every doctrine does what it did)
+@export var gap_c1: int = 0
 ## Heat added when a T3 hack is extracted
 @export var heat_hack: int = 0
 ## MINOR complications every N Heat (0 = off; out of scope in v11, a lever stub)
@@ -1123,6 +1131,12 @@ const PROTO_IDS: Dictionary = {
 @export var charge_state: int = 0
 ## v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values
 @export var tag_hooks: int = 0
+
+@export_group("v62 (with gapC1 1)")
+## v62 (with gapC1 1): 1 = the new NETRUN faces of the cell doctrines are on (the fight opening bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)
+@export var c1_net: int = 0
+## v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)
+@export var c1_raid: int = 0
 
 
 func kind_name() -> String:

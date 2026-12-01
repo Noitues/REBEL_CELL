@@ -1,5 +1,5 @@
 {
- "fights": 62,
+ "fights": 65,
  "raids": 40,
  "campaigns": 7,
  "coverage": {
@@ -476,6 +476,30 @@
    "moves": 35,
    "scripted": true,
    "tags": 17
+  },
+  {
+   "file": "fights/63_boss1_chain_ok_h3.json",
+   "kind": "fight",
+   "id": "boss1-chain-ok-h3",
+   "moves": 70,
+   "tags": 46,
+   "boss1": true
+  },
+  {
+   "file": "fights/64_boss1_block_ok_h0.json",
+   "kind": "fight",
+   "id": "boss1-block-ok-h0",
+   "moves": 70,
+   "tags": 36,
+   "boss1": true
+  },
+  {
+   "file": "fights/65_boss1_delay_strong_h3.json",
+   "kind": "fight",
+   "id": "boss1-delay-strong-h3",
+   "moves": 70,
+   "tags": 48,
+   "boss1": true
   },
   {
    "file": "raids/01_rref_snipe_strong_75.json",

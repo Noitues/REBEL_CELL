@@ -15,7 +15,7 @@ const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
@@ -193,7 +193,10 @@ const CELL_CONFIG_FILE := "b_cell_config.tres"
 ## One doctrine row's fields, in the .tres property order (id and proto_id last, like every per-row kind).
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
 	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["object_type", "str"], ["scope", "str"], ["family", "strs"],
-	["campaign_tag", "str"], ["id", "id"], ["proto_id", "str"]]
+	["campaign_tag", "str"], ["text_old", "str"], ["effects", "dicts"], ["proposal", "str"], ["replaces_effect", "bool"],
+	["id", "id"], ["proto_id", "str"]]
+## SY20 (C1 + C3): doctrine fields a row may leave out (only SCORCHED EARTH carries `proposal` / `replaces_effect`), with their default.
+const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false}
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -288,6 +291,8 @@ func _collect_new(kind: String, node: Variant, key: String, depth: int) -> void:
 				if not (new_tagged[kind] as Array).has(ident):
 					(new_tagged[kind] as Array).append(ident)
 			d.erase(NEW_FLAG)
+		# SY20 (C1 + C3): `new_1201` marks a row that only gained a tag (a family) or a doctrine face; no rule gates on it.
+		d.erase("new_1201")
 		if d.has(NEW_FLAG_1130):
 			if d[NEW_FLAG_1130] == true:
 				var ident30: String = String(d.get("id", d.get("name", key)))
@@ -369,6 +374,13 @@ func _typed_value(what: String, v: Variant, type: String) -> Variant:
 		"dict":
 			if not (v is Dictionary):
 				_err("%s must be an object" % what)
+		"dicts":
+			if not (v is Array):
+				_err("%s must be a list" % what)
+			else:
+				for x in v:
+					if not (x is Dictionary):
+						_err("%s must hold objects" % what)
 		"ints":
 			var ia: PackedInt32Array = PackedInt32Array()
 			if not (v is Array):
@@ -425,6 +437,8 @@ func _build_cell() -> void:
 		row[NEW_FLAG] = (new_tagged.get("cell_doctrine.rows", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in DOCTRINE_FIELDS:
+			if not row.has(f[0]) and DOCTRINE_OPTIONAL.has(f[0]):
+				row[f[0]] = DOCTRINE_OPTIONAL[f[0]]
 			if not row.has(f[0]):
 				_err("cell_doctrine.json: row %s: field %s missing" % [row.get("id", "?"), f[0]])
 				continue

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "ENTRENCH"
-text = "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual)."
+text = "FUSE. Fights open with a TIME BOMB set on the strongest corp wedge. DUG IN steps +10 % damage."
 tags = PackedStringArray("WAR")
 effect = "raid_lever"
 amount = 10
@@ -13,8 +13,23 @@ lever = "dugDmg"
 combo_of = PackedStringArray()
 new_1129 = true
 object_type = "CELL_DOCTRINE"
-scope = "RAID"
-family = PackedStringArray()
+scope = "BOTH"
+family = PackedStringArray("FUSE")
 campaign_tag = "WAR"
+text_old = "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual)."
+effects = [{
+"amount": 1,
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "DELAY"
+}, {
+"amount": 10,
+"effect": "raid_lever",
+"face": "RAID",
+"kept": true,
+"lever": "dugDmg"
+}]
+proposal = ""
+replaces_effect = false
 id = &"b_cell_doctrine_entrench"
 proto_id = "ENTRENCH"

@@ -18454,3 +18454,26 @@ Default for all ten: unchanged, they keep reading names, so nothing plays differ
 5. The list of area cards: a BLAST-family read would drop DETONATE, ORBITAL, DOMINO, BROADCAST and GUNLINE (area
    cards of other families). Default: the list stays; the fix is an AREA damage tag on cards, not the family.
 6. The stacked-status sum: a state read would add TRACED. Default: not added.
+
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C1 + C3 (page v62-1, lever `gapC1`)
+Taken by the prototype session during the overnight run; each is off at `gapC1` 0.
+1. SCORCHED EARTH rework (K3) is a PROPOSAL: netrun face "fights open with 1 virus on every corp wedge", raid face
+   "exposed units take +10 %". It replaces the old scorch effect while the lever is on. Measured too strong in fights
+   (t3a +10, boss +10 points of win rate); suggested fix, not applied: virus on every second corp wedge.
+2. The other six doctrines keep today's effect as one face and gain the other: HARDLINE opens fights with PLATING 1;
+   ENTRENCH opens fights with a TIME BOMB on the strongest corp wedge; GHOST PROTOCOL delays flankers one round;
+   OPEN SOURCE adds one Resupply offer; LEAK lets Resupply be rerolled; CELL DISCIPLINE opens fights with SHROUD 1.
+3. Families given to the objects that had none: DEFRAG, SWEEP = INTEL; U_DEAD = BLAST; PILOTLIGHT = SURGE; W_EDGE,
+   W_TRIGGER, W_WRECK = SURGE; W_CHAIN = RIG. Tags only, no rule changed.
+4. Talent framing for drop C2: MAJOR talents multiply one number, MINOR talents add a flat amount, SIGNATURE talents
+   change one rule.
+
+## 2026-12-01 SY20: port synced to prototype C1 + C3 (every object a build, cell doctrines act in both modes)
+Merged game-v2 0d07e222f exactly (not the tip) into port-b/sy20 (one conflict, golden_port/README.md replay env line: both lever sets kept, gapC1:0 added). Brief docs/handoff/playtest/briefs/SY20.md; export README "C1 + C3"; ENGINE_ORDER.md section X. Export build v62-1.
+- **Levers:** `gapC1` (master, 1 shipped; 0 = SY19 behavior), `c1Net` / `c1Raid` (1; read only with gapC1 1; 0 drops the new netrun / raid faces and keeps each sticker old effect), plus `bossProto` and 23 `boss1*` levers that arrived with the merge (importer picks them up; the port does not play the AUTOCLAVE prototype, boss_autoclave.json is classified non-content, goldens 63-65 stay out). `TakeoverContent.LEGACY_V56` gains `gapC1` 0.
+- **Importer:** `new_1201` is stripped like new_1129 (tag-only marker, no list, no rule gates on it). BCellDoctrineData gains `text_old`, `effects` (faces), `proposal`, `replaces_effect`; `tag_colors` of `b_talent_wheel_config.tres` untouched. `TextDb.TEXT_FIELDS` gains `text_old`; strings.csv re-exported.
+- **Rules (BCellDoctrine):** at gapC1 1 a sticker adds every effect of its two faces to `doc_fx` (`lever:<raid lever>`, `open:<build tag>` or the old effect id); at 0 the old single effect. Netrun face: street fight requests carry `cell_open` (the `open:` tags, sorted) and `TakeoverSetup._cell_open` runs that build implant rider after the implants (BLOCK PLATING 1, POWER SHROUD 1, DELAY a TIME BOMB on the strongest corp wedge; nothing drawn). Raid faces go through the existing `ws_lv` path (devBarHp, dugDmg, flankFrom, resupplyOffers, resupplyReroll). `text_of` / `text_field` choose `text` (1) or `text_old` (0); the doctrine pick tooltip reads it.
+- **SCORCHED EARTH held:** the K3 proposal (VIRUS opening, chExposePct raid face) is imported (`proposal: "K3"`, `replaces_effect`) and flagged but NOT ported: its effect stays the v61 scorch (site lost = corp HQ 1 integrity) at gapC1 0 and 1; its text shows the old line. Designer to rule K3.
+- **C1 tags:** families on DEFRAG, SWEEP (INTEL), U_DEAD (BLAST), PILOTLIGHT, W_EDGE, W_TRIGGER, W_WRECK (SURGE), W_CHAIN (RIG); FIRE build lists PILOTLIGHT. No rule reads them. tag_check numbers unchanged (445 tagged, 468 hooked), so the SY18 census test needed no re-pin; `test_import_b` lever counts 631 -> 658 non-raid, 921 -> 948 total.
+- **Tests:** new `test_sy20_cell_doctrines` (rows, effects per doctrine at both gap values, switches, raid levers, fight opening preview == result, SCORCHED unchanged at 0 and 1, text line, family census); smoke check `_sy20_doctrine_faces`. Parity (golden_port env gapC1:0): fights 62, raids 40, campaigns 7 green; no save format change.
+- Open for the designer: rule K3 (SCORCHED EARTH CORRODE rework).

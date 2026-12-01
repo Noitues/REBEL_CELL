@@ -13,7 +13,8 @@
   "siteRaidHp50": 130,
   "siteRaidHp75": 200,
   "siteRaidHp100": 320,
-  "sheetFull": 0
+  "sheetFull": 0,
+  "gapC1": 0
  },
  "ops": "HACKER+GUNNER",
  "won": true,

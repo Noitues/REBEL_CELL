@@ -7,6 +7,9 @@ extends BContentData
 
 const PROTO_IDS: Dictionary = {
 	"blast_boss_var": "blastBossVar",
+	"boss1_long_seal": "boss1LongSeal",
+	"boss1_regain": "boss1Regain",
+	"boss1_rep_x": "boss1RepX",
 	"card_heal": "cardHeal",
 	"chain_energy": "chainEnergy",
 	"class_old": "classOld",
@@ -315,11 +318,37 @@ const PROTO_IDS: Dictionary = {
 	"t2_ctr": "t2Ctr",
 	"t2_hp": "t2Hp",
 	"t2_pro": "t2Pro",
+	"boss1_b2": "boss1B2",
+	"boss1_b3": "boss1B3",
+	"boss1_core_every": "boss1CoreEvery",
+	"boss1_hp": "boss1Hp",
+	"boss1_look": "boss1Look",
+	"boss1_min_open": "boss1MinOpen",
+	"boss1_p2": "boss1P2",
+	"boss1_p3": "boss1P3",
+	"boss1_p3_turns": "boss1P3Turns",
+	"boss1_q1": "boss1Q1",
+	"boss1_q2": "boss1Q2",
+	"boss1_q3a": "boss1Q3a",
+	"boss1_q3b": "boss1Q3b",
+	"boss1_rep": "boss1Rep",
+	"boss1_s1": "boss1S1",
+	"boss1_s2": "boss1S2",
+	"boss1_s3": "boss1S3",
+	"boss1_step": "boss1Step",
+	"boss1_stub": "boss1Stub",
+	"boss1_b1": "boss1B1",
 }
 
 @export_group("(no group)")
 ## The blast-counter boss in the campaign boss roll (only when CL.blastBossPct > 0): 1 = D, 2 = E, 3 = F
 @export var blast_boss_var: int = 0
+## v61 AUTOCLAVE ability 2 (site B3 not held): turns added to every seal
+@export var boss1_long_seal: int = 0
+## v61 AUTOCLAVE ability 3 (site C3 not held): percent of its starting integrity a corp wedge regains when it crosses a barrier
+@export var boss1_regain: int = 0
+## v61 AUTOCLAVE ability 4 (site D3 not held): multiplier of the mending
+@export var boss1_rep_x: int = 0
 ## PATCH heals the runner this much health (double when upgraded); 0 = no card heals
 @export var card_heal: int = 0
 ## Energy per takeover (baseline; 0 = only CHAIN REACTOR / CHAIN RUNNER)
@@ -1182,6 +1211,50 @@ const PROTO_IDS: Dictionary = {
 @export var t2_hp: int = 0
 ## v59 (gap1130): protocol TURRET and NODE damage added in tier 2 fights (row 4)
 @export var t2_pro: int = 0
+
+@export_group("v61 AUTOCLAVE")
+## v61 AUTOCLAVE: the second barrier (9 o'clock = 8), from the start with ability 1 (site A3 not held) and in phase 3
+@export var boss1_b2: int = 0
+## v61 AUTOCLAVE: the third barrier (12 o'clock = 11), boss1P3Turns turns into phase 3
+@export var boss1_b3: int = 0
+## v61 AUTOCLAVE: in phase 3 every Nth outline starts with the CORE (0 = never)
+@export var boss1_core_every: int = 0
+## v61 AUTOCLAVE: integrity added to every corp wedge at the start (a tuning lever)
+@export var boss1_hp: int = 0
+## v61 AUTOCLAVE: END TURNS of the outline order shown in phases 2 and 3 (phase 1 shows the coming one)
+@export var boss1_look: int = 0
+## v61 AUTOCLAVE: the quarantine leaves at least this many corp wedges open beside the seals that stand
+@export var boss1_min_open: int = 0
+## v61 AUTOCLAVE: phase 2 starts when you own this many wedges (checked at END TURN)
+@export var boss1_p2: int = 0
+## v61 AUTOCLAVE: phase 3 starts when you own this many wedges
+@export var boss1_p3: int = 0
+## v61 AUTOCLAVE: turns into phase 3 before the third barrier and the larger quarantine arrive
+@export var boss1_p3_turns: int = 0
+## v61 AUTOCLAVE: wedges quarantined per END TURN in phase 1
+@export var boss1_q1: int = 0
+## v61 AUTOCLAVE: wedges quarantined per END TURN in phase 2
+@export var boss1_q2: int = 0
+## v61 AUTOCLAVE: wedges quarantined per END TURN in phase 3, first stage
+@export var boss1_q3a: int = 0
+## v61 AUTOCLAVE: wedges quarantined per END TURN in phase 3, second stage
+@export var boss1_q3b: int = 0
+## v61 AUTOCLAVE: integrity a sealed corp wedge mends each END TURN from phase 2
+@export var boss1_rep: int = 0
+## v61 AUTOCLAVE: turns a seal lasts in phase 1
+@export var boss1_s1: int = 0
+## v61 AUTOCLAVE: turns a seal lasts in phase 2
+@export var boss1_s2: int = 0
+## v61 AUTOCLAVE: turns a seal lasts in phase 3
+@export var boss1_s3: int = 0
+## v61 AUTOCLAVE: the fixed quarantine order steps this many wedges around the ring
+@export var boss1_step: int = 0
+## v61 AUTOCLAVE: 1 = the BLOCK SERVER's own phase effects stay on (PURGE integrity, 4th pointer, FINAL PROTOCOL); 0 = the AUTOCLAVE phases replace them
+@export var boss1_stub: int = 0
+
+@export_group("v61 AUTOCLAVE (HQ boss prototype)")
+## v61 AUTOCLAVE (HQ boss prototype): the first barrier, the boundary after screen slot N of 12 (2 = between the 2 and the 3 o'clock wedge: '3 o'clock')
+@export var boss1_b1: int = 0
 
 
 func kind_name() -> String:

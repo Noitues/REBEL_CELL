@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1723,4 +1723,24 @@ func _sy19_tag_v1_1() -> int:
 	if TagVocab.check_row(v, "status", row).is_empty():
 		print("SY19 a status with an unknown state_holder was accepted")
 		fails += 1
+	return fails
+
+
+## SY20 (C1 + C3): every cell doctrine states both faces, an opening face names a build the port can open with, SCORCHED EARTH is the held proposal.
+func _sy20_doctrine_faces() -> int:
+	var fails := 0
+	for id in BCellDoctrine.ids():
+		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(id))
+		var faces: Dictionary = {}
+		for e in d.effects:
+			faces[String(e.get("face", ""))] = true
+			if String(e.get("effect", "")) == BCellDoctrineData.FX_OPEN and not BCellDoctrineData.OPEN_TAGS.has(String(e.get("open_tag", ""))) and d.proposal == "":
+				print("SY20 doctrine %s opens with a tag the port has no rider for" % id)
+				fails += 1
+		if d.text_old == "" or faces.size() != 2 or d.scope != "BOTH":
+			print("SY20 doctrine %s lacks a face, text_old or scope BOTH" % id)
+			fails += 1
+		if (d.proposal != "") != (String(id) == "b_cell_doctrine_scorched"):
+			print("SY20 doctrine %s: only SCORCHED EARTH is the held proposal" % id)
+			fails += 1
 	return fails

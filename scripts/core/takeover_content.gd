@@ -41,7 +41,7 @@ static var _shared: TakeoverContent = null
 
 ## SY12 (V57): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at gap1129 0 (export README:
 ## replay env gap1129:0). Their v56 values of the levers the gap pass moved; the live game never reads this table.
-const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
+const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "gapC1": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
 	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60,
 	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
 	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0, "sheetFull": 0}
