@@ -422,6 +422,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -439,7 +440,9 @@
    ],
    "delivery": "PLACED",
    "range_band": "NEAR",
-   "strong_vs": [],
+   "strong_vs": [
+    "SWARM"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_SHOT",
@@ -575,6 +578,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -589,7 +593,9 @@
    "damage_tags": [],
    "delivery": "DIRECT",
    "range_band": "MID",
-   "strong_vs": [],
+   "strong_vs": [
+    "SLOW"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_SHOT",
@@ -1206,6 +1212,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "RARE",
@@ -1223,7 +1230,10 @@
    ],
    "delivery": "DIRECT",
    "range_band": "MID",
-   "strong_vs": [],
+   "strong_vs": [
+    "RANGED",
+    "OPERATIVES"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_SHOT",
@@ -1379,6 +1389,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -1394,7 +1405,9 @@
    ],
    "delivery": "DIRECT",
    "range_band": "FAR",
-   "strong_vs": [],
+   "strong_vs": [
+    "SLOW"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_RAID_START",

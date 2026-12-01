@@ -200,7 +200,9 @@ const RELIC_SCOPE = "RAID";
 const SITE_ASSET_FAMILY = { TURRET: "SURGE", RELAY: "INTEL", NODE: "INTEL", SPAWNER: "HUNT", CACHE: "FLOW", FIREWALL: "GUARD" };
 const SITE_ASSET_DELIVERY = { TURRET: "PLACED", RELAY: "AURA", NODE: "AURA", SPAWNER: "PLACED", CACHE: "PLACED", FIREWALL: "PLACED" };
 const DOC_SCOPE = { bench_xp_pct: "CAMPAIGN", raid_lever: "RAID", first_fight_wedge: "NETRUN", route_preview: "CAMPAIGN", reward_cards: "CAMPAIGN", scorch: "CAMPAIGN" };
-const UNIT_BODY = { T: "INFANTRY", B: "VEHICLE", D: "ROBOT", E: "ROBOT", F: "INFANTRY", H: "INFANTRY", R: "INFANTRY", S: "INFANTRY", M: "VEHICLE", W: "VEHICLE" };
+const UNIT_BODY = PAGE_TAGS.unit_body || { T: "INFANTRY", B: "VEHICLE", D: "ROBOT", E: "ROBOT", F: "INFANTRY", H: "INFANTRY", R: "INFANTRY", S: "INFANTRY", M: "VEHICLE", W: "VEHICLE" };   /* v65 (C5): the page table (the four C5 units are in it) */
+/* v65 (C5): which EXISTING objects answer which enemy value, by an engine rule that exists (the census reads strong_vs): a DECOY takes ranged fire first; the Long Rifle reaches the Sniper first; a SENTRY covers the rear; TAR and GATE hold a Wrecker before it reaches a device; BEACON reveals a STEALTH unit, MINE and SHOCK hit it unseen; burst weapons (HEAVY) kill SLOW units in reach; MINE and CHARGE blasts hit every body of a SWARM. ROBOT, VEHICLE and SHIELD stay open for the weapon drop C6 (EMP, VIRUS weapon, railgun / sonic). */
+const OBJECT_STRONG = { weapon: { LONG: ["OPERATIVES", "RANGED"], CROSS: ["SLOW"], MORTAR: ["SLOW"], CHARGE: ["SWARM"] }, device: { DECOY: ["OPERATIVES", "RANGED", "FLANK"], SENTRY: ["FLANK"], TAR: ["DEVICES"], GATE: ["DEVICES"], BEACON: ["STEALTH"], MINE: ["STEALTH", "SWARM"], SHOCK: ["STEALTH"] } };
 /* what the template says each enemy value invites (section D "the answer it invites" + section C strong-vs): used for raid_counter answered_by_* */
 const ANSWER_BY = {
   FAST: { damage_type: ["CRYO"], damage_tag: [] }, FLYING: { damage_type: [], damage_tag: ["EXPLOSIVE", "SPLIT"] }, RANGED: { damage_type: ["SONIC"], damage_tag: [] },
@@ -374,6 +376,8 @@ function deriveTags(D, env) {
     for (const t of WEAPON_TAG_EXTRA[w.id] || []) tags.push(t);
     const applies = [], strong = [];
     for (const f of fields) { if (FIELD_APPLIES[f]) applies.push(FIELD_APPLIES[f]); for (const s of FIELD_STRONG[f] || []) strong.push(s); }
+    for (const s of OBJECT_STRONG.weapon[w.id] || []) strong.push(s);
+    if (OBJECT_STRONG.weapon[w.id]) w.new_1201 = true;   /* v65 (C5): strong_vs changed on this existing weapon */
     Object.assign(w, {
       object_type: "WEAPON", scope: "RAID", rarity5: RARITY_MAP[w.rarity], class: classOf(w.starter_bias_classes), family: roleFam(w.roles),
       fire_pattern: sortBy(w.type_tags.filter(t => PAGE_TAGS.weapon_type_axis[t] === "fire_pattern"), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
@@ -397,6 +401,8 @@ function deriveTags(D, env) {
   for (const d of devJ.devices) {
     const fields = fieldsOf(d), strong = [];
     for (const f of fields) for (const s of FIELD_STRONG[f] || []) strong.push(s);
+    for (const s of OBJECT_STRONG.device[d.id] || []) strong.push(s);
+    if (OBJECT_STRONG.device[d.id]) d.new_1201 = true;   /* v65 (C5): strong_vs changed on this existing device */
     Object.assign(d, { object_type: "DEVICE", scope: "RAID", rarity5: RAR_NUM[d.rar], class: classOf(d.signature_for_classes), family: roleFam(d.roles), delivery: DEVICE_DELIVERY[d.id] || "PLACED", damage_type: DEVICE_DAMAGE_TYPE[d.id] || null,
       strong_vs: sortBy(uniq(strong), AXES.strong_vs), applies: DEVICE_APPLIES[d.id] || [] });
     if (!d.damage_type) REPORT.choices.push("device " + d.id + ": deals no damage: damage_type null");
@@ -499,12 +505,15 @@ function enemyRows(units) {
   return units.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(u => {
     const e = { id: u.id, name: u.n, body: UNIT_BODY[u.id] };
     if (!e.body) throw new Error("EXPORT FAILED: tags: unit " + u.id + " has no body in UNIT_BODY");
-    if (u.spd > 1) e.speed = "FAST";
+    if (u.spd > 1) e.speed = "FAST"; else if (u.slowN) e.speed = "SLOW";
     if (u.air) e.layer = "FLYING";
+    if (u.stealth) e.approach = "STEALTH";
+    if (u.swarm) e.group = "SWARM";
     if (u.rng) e.reach = "RANGED";
     if (u.flank) e.entry = "FLANK";
     if (u.wreck) e.focus = "DEVICES"; else if (u.rng) e.focus = "OPERATIVES";
-    e.armor = u.armor || 0; e.shield = 0; e.hp = u.hp_value;
+    e.armor = u.armor || 0; e.shield = u.shield_value || 0; e.hp = u.hp_value;
+    if (u.new_1201) e.new_1201 = true;
     return e;
   });
 }
@@ -581,7 +590,7 @@ function buildFiles(D, enemies, REPORT) {
     counts: HOOK_COUNTS.map(([id, modes, args]) => ({ id, modes: modes.slice(), args })) };
   /* enemies.json */
   files["enemies.json"] = { note: "TS-A: the 10 raid units re-described in template words (section D): one body + the non-default value of each behavior pair + defense numbers. A pair that is not on the row takes its default (the first value of tags.json axes.enemy_behavior[pair]). id = the unit id of units.json (rows and goldens of units.json are untouched). armor / shield / hp are flat; shield 0 until gap C5; hp = the lever default of the unit (units.json hp_value).",
-    schema: ["id", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp"], rows: enemies };
+    schema: ["id", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp", "new_1201"], rows: enemies };
   files["assists.json"] = { note: "TS-A: object type ASSIST (template section 9, designer P2): a benched operative's one-time help in every fight, restocked by paying at a shop. Schema only; rows arrive with gap drop C7.",
     schema: ["id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock", "hook"], rows: [] };
   files["boss_abilities.json"] = { note: "TS-A: corp-side axis boss_ability (template section 9): each HQ boss ability carries the same tags as everything else; growers read the tags, never a boss by name. Schema only; the five bosses of HQ_BOSSES.md come later.",

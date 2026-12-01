@@ -12136,3 +12136,17 @@ builds on: "Implants may have raid impacts".
    netrun) already sit inside the 6-10 / 1-3 ruling, so offer counts are unchanged.
 4. The +1 reach, +1 jam, +1 splash and +1 armor effects are about 50 % of their base number: "one rule", above the
    10-25 % guide. Nothing moved a table (all benches inside noise).
+
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C5 (page v65-1, levers `dmgTypeRule`, `shieldRule`, `behaviorRule`)
+Taken by the prototype session during the overnight run; all three at 0 = page v64-1 exactly.
+1. Damage types matter in raids (template section 2): a strong pairing is +50 % (`dtStrongPct` 150), a weak one
+   -50 % (`dtWeakPct` 50). KINETIC is strong against unarmored infantry and cut by armor; ENERGY ignores armor and
+   is absorbed twice as much by shields; AP ignores armor (the template's reading, `dtApPct` 100).
+2. Shields: a pool that takes hits before integrity and does not regrow; PIERCE passes it, SONIC and DISRUPT empty it.
+3. Four new Solace units (machines), swapped one for one into the fixed site raid sets at Heat 50 / 75 / 100: Aegis
+   Walker (shield 5), Shade Rover (STEALTH: hidden until 3 cells from an operative), Crawler (SLOW, armor 1, 16
+   integrity), Scrap Swarm (3 bodies of 3 integrity).
+4. Measured, NOT tuned: the three rules together make raids easier (campaign bot 10 -> 14 wins of 20, HQ damage
+   231 -> 120; outside the noise band). Cause: KINETIC +50 % on infantry, and the new units are softer than the ones
+   they replace. Suggested: strong pairing +25 %, Aegis Walker integrity 10 -> 18, Scrap Swarm bodies 3 -> 5.
+5. Defenses with no operative cannot see a Shade Rover (turrets do not reveal); a turret reveal is in drop C6.

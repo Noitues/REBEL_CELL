@@ -91,7 +91,12 @@ const units = {
   W: { engine: ["UNITS.W L1778; move L2540"], ops: [RM("r_unit_wreck", LV("wreckDmg"))] },
   M: rangedUnit("mortar", "UNITS.M L1779"),
   F: { engine: ["UNITS.F L1780; round setup L2462-2464, move L2539; rangedPhase L2514-2520"], ops: [RM("r_unit_flank", LV("flankBack")), RM("r_unit_ranged", 1, { tag: "flank" })] },
-  E: { engine: ["UNITS.E L1781; move L2543; rangedPhase L2514-2520"], ops: [RM("r_unit_air", 1), RM("r_unit_ranged", 1, { tag: "emp" })] }
+  E: { engine: ["UNITS.E L1781; move L2543; rangedPhase L2514-2520"], ops: [RM("r_unit_air", 1), RM("r_unit_ranged", 1, { tag: "emp" })] },
+  /* v65 (C5, new_1201): the four units of the template's empty cells */
+  A: { engine: ["UNITS.A; hit: shAbs (shield pool before hp)"], ops: [RM("r_unit_shield", LV("shA"))] },
+  Z: { engine: ["UNITS.Z; tick start: reveal; inR: hidden units are no target"], ops: [RM("r_unit_stealth", LV("stealthR"))], text_levers: ["stealthR"] },
+  K: { engine: ["UNITS.K; move: every slowEvery-th step"], ops: [RM("r_unit_slow", LV("slowEvery"))], text_levers: ["slowEvery"] },
+  N: { engine: ["UNITS.N; round setup: swarmPack bodies a wave entry"], ops: [RM("r_unit_swarm", LV("swarmPack"))], text_levers: ["swarmPack", "HPN"] }
 };
 
 /* ---------- doctrines: doctrineWave L2031 (letters: T trooper, B bike, H heavy, R riot, D drone, S sniper, W wrecker, M mortar, E emp) */

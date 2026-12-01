@@ -661,3 +661,40 @@ Bench files: D:/rc_tmp/c4/bench (`shield_ir0/1`, `fights_ir0/1`, `campaign_ir0/1
 **fights** (OK deck, t2 / t3a / t3b / boss, 10 seeds per wheel): lever 0 and lever 1 tables identical (the netrun effect of every implant is untouched; nothing in a fight reads `implantRaid`).
 **campaign** (20 seeds): lever 0: won 9, HQ damage 239, sites taken back 71, operatives lost 19, no-legal-move 0. Lever 1: won 10, HQ damage 231, sites taken back 63, operatives lost 20, no-legal-move 0. `c4Price` 0: identical to lever 1 (the bot's buys do not change at +4). Inside the noise band (+-1 won, +-40 HQ damage): no change.
 T4 after (lever 1, seeds 2-8): 25.4 implants per campaign, 2.6 per netrun, 5.7 per operative lifetime mean (before 26.9 / 2.5 / 6.3): the bot's +1 valuation of a raid-half implant does not move the counts. Implant valuation path: `TKB.IVAL` did not see the raid half; it now adds `c4Val` (1) for an implant that has one, in the reward pick. In the raid the bots read the half through the effect list their power estimate already reads.
+
+## C5 (2026-12-01, page v65-1): damage types, shields and the four behavior units (master levers `dmgTypeRule`, `shieldRule`, `behaviorRule`: 1; all three 0 = v64-1)
+Bench files: D:/rc_tmp/c5/bench (`shield_000 / 111 / 100 / 010 / 001 / 111h`, `shield_aloneA / Z / K / N`, `campaign_000 / 111 / 100 / 001 / 111h`, `fights_111`, `fights_base`). No retuning: numbers as built (dtStrongPct 150, dtWeakPct 50, shEnergyMul 2, stealthR 3, shA 5, HPA 10, ...). The levers are written as three digits, `dmgTypeRule shieldRule behaviorRule`. 20 seeds per shield cell is 5 points a raid: a move of 10 is two raids.
+
+**shield** (20 seeds x 5 lines per cell, site hold %, Heat 25 / 50 / 75 / 100):
+
+| defense | 000 (= v64-1) | 100 types only | 010 shield only | 001 units only | 111 all | 111, dtStrongPct 125 |
+|---|---|---|---|---|---|---|
+| assets | 55 / 10 / 10 / 0 | 55 / 10 / 10 / 0 | 55 / 10 / 10 / 0 | 55 / 15 / 10 / 0 | 55 / 15 / 10 / 0 | 55 / 15 / 10 / 0 |
+| alone | 80 / 35 / 20 / 10 | 80 / 40 / 20 / 10 | 80 / 35 / 20 / 10 | 80 / 50 / 20 / 15 | 80 / 55 / 20 / 15 | 80 / 50 / 20 / 15 |
+| bots | 70 / 40 / 15 / 15 | 70 / 50 / 15 / 10 | 70 / 40 / 15 / 15 | 70 / 35 / 20 / 15 | 70 / 45 / 20 / 15 | 70 / 40 / 20 / 15 |
+| mix3 | 95 / 70 / 30 / 35 | 95 / 75 / 30 / 35 | 95 / 70 / 30 / 35 | 95 / 75 / 35 / 40 | 95 / 80 / 35 / 40 | 95 / 75 / 35 / 40 |
+| two3 | 100 / 55 / 40 / 35 | 100 / 55 / 40 / 40 | 100 / 55 / 40 / 35 | 100 / 60 / 40 / 40 | 100 / 60 / 40 / 40 | 100 / 60 / 40 / 40 |
+| one3 | 95 / 65 / 40 / 35 | 95 / 70 / 40 / 35 | 95 / 65 / 40 / 35 | 95 / 80 / 40 / 45 | 95 / 80 / 40 / 45 | 95 / 75 / 40 / 45 |
+
+Reading it: `shieldRule` alone moves nothing (no shield unit enters a wave without `behaviorRule`, and no existing unit has a pool): identical to the digit. `dmgTypeRule` alone moves Heat 50 by 5 to 10 (bots +10, the rest 5): the one real effect on today's weapons is KINETIC strong vs unarmored INFANTRY (Troopers, Flankers, Snipers) at +50 percent, rounded down (a 1-damage hit stays 1; a 2 becomes 3; a 4 becomes 6) and ENERGY / AP unchanged (they already ignored armor). `behaviorRule` alone moves Heat 50 most (alone 35 -> 50, one3 65 -> 80), by 5 to 10 at Heat 75 / 100 (one3 Heat 100 35 -> 45) and nothing at Heat 25 (no new unit in the Heat 25 sets).
+**Cells that move by more than 10 points at 1 / 1 / 1** (lever 0 -> 1): alone Heat 50 35 -> 55, one3 Heat 50 65 -> 80. Cause by lever: the Heat 50 site sets 0 and 1 (A in place of H: shield 5 + hp 10 = 15 against hp 18 and armor 1; N in place of D: a pack of 3 x 3 hp = 9 against hp 5, but on the ground, so a barricade and a mine take it). The Aegis Walker is SOFTER than the Heavy it replaces (one for one by count, not by hp), and the Scrap Swarm is on the ground where a barricade, a mine or a splash takes a whole pack: the fix for these two cells is to raise the units, not to halve them (suggested: HPA 10 -> 18; HPN 3 -> 5; not applied). The halved TYPE number (dtStrongPct 125) is the 111h column: it takes the two cells to 50 and 75 (5 points each) and the campaign back part of the way (below).
+**Units alone** (`ALONE=<id>`, 10 seeds x 5 lines per cell, share of the unit's bodies killed, Heat 25 / 50 / 75 / 100; in brackets raids in which at least one body was killed, of 10; N counts bodies against wave entries, divide by 3):
+A: assets 10 (10) / 3 (4) / 1 (5) / 0 (3); alone 45 / 25 / 5 / 3 (10, 10, 6, 5 raids); bots 62 / 37 / 4 / 2; mix3 72 / 47 / 14 / 10; two3 70 / 51 / 10 / 8; one3 71 / 54 / 7 / 8.
+Z: assets 3 (4) / 0 (0) / 0 (0) / 0 (0); alone 75 / 57 / 12 / 7 (10, 10, 8, 7); bots 84 / 61 / 11 / 6; mix3 94 / 70 / 29 / 17; two3 93 / 76 / 28 / 19; one3 91 / 75 / 18 / 14.
+K: assets 1 (1) / 0 (1) / 0 (0) / 0 (0); alone 16 (8) / 9 (4) / 2 (4) / 3 (4); bots 33 / 13 / 1 / 1; mix3 36 / 25 / 6 / 8; two3 43 / 27 / 9 / 9; one3 45 / 23 / 7 / 8.
+N (bodies divided by 3): every row kills bodies at every Heat (7 to 10 raids of 10 with a kill); alone 63 / 55 / 17 / 13, mix3 87 / 76 / 31 / 21, one3 90 / 75 / 26 / 18.
+**Defense rows that cannot kill a new unit at all (0 raids of 10 with a kill):** the assets-only row (no operative at the site: a turret emplacement fires, it does not reveal) against Z at Heat 50, 75 and 100 and against K at Heat 75 and 100. Every row with an operative kills every unit at every Heat in at least 3 of 10 raids (the five role lines are pooled inside a row, so a single line is not isolated). Suggested fix, not applied: a TURRET emplacement reveals a STEALTH unit within `stealthR` (it is an "observer" the way an operative is).
+**fights** (OK decks, 20 seeds per wheel): `fights_111` equals `fights_base` (the v64-1 page, same seeds) on all 65 metrics. The pipeline of a netrun never reads a raid lever.
+**campaign** (20 seeds, bot, noise band about +-1 won, +-40 HQ damage):
+
+| levers | won | HQ damage | sites taken back | operatives lost | held 25 / 50 / 75 / 100 (routed) | raids that reached HQ |
+|---|---|---|---|---|---|---|
+| 000 (= v64-1: 10 / 231, the same as the C4 table) | 10 | 231 | 63 | 20 | 9/20, 6/19, 5/18, 5/13 | 14 of 70 |
+| 100 types only | 13 | 171 | 60 | 18 | 11/20, 5/19, 5/18, 6/14 | 12 of 71 |
+| 001 units only | 11 | 193 | 60 | 20 | 9/20, 8/19, 3/17, 5/13 | 14 of 69 |
+| 111 all | 14 | 120 | 51 | 19 | 11/20, 7/19, 4/17, 8/13 | 10 of 69 |
+| 111, dtStrongPct 125 | 13 | 158 | 56 | 22 | 9/20, 8/19, 3/17, 6/13 | 13 of 69 |
+
+0 no-legal-move states in every run. The three levers together are outside the noise band (+4 won, -111 HQ damage): the type step (+3 won, -60 HQ damage alone) is the main mover, the units alone are inside it. With the halved number (dtStrongPct 125) the campaign is +3 won / -73 HQ damage: still outside the band on HQ damage. Reported, not tuned. If the designer wants the old balance back with the types on, the suggested numbers are `dtStrongPct` 125 (halved) and the unit numbers above.
+
+**Bots:** the raid placement bot scores every placement with the exact forecast (`score(ev)` of `AM.forecast`), so it reads strong / weak types through the same estimate it always used: the type step, the shield pool, hidden units and packs are inside the forecast and nothing in the bot changed. The campaign bot and the shop value nothing new.
