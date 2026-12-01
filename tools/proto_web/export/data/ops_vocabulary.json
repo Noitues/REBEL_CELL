@@ -219,7 +219,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "multiply existing stacks (CASCADE); virus_if: +1 virus on segments that had that status",
-   "template_word": "MODIFY_RULE"
+   "template_word": "APPLY"
   },
   "virus": {
    "params": {
@@ -269,7 +269,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "virus = 0",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "clear_debuffs": {
    "params": {
@@ -279,7 +279,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "remove runner debuffs (statuses.json debuffs order); n 0 = all, else the first n present; our_virus clears virus on your segments",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "runner_heal": {
    "params": {
@@ -395,7 +395,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "left = max(floor, left - n)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "ADVANCE"
   },
   "mark": {
    "params": {
@@ -413,7 +413,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "clear marks (all when sel corp_marked)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "take": {
    "params": {
@@ -423,7 +423,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "flip the segment to you whatever its integrity; + energy now",
-   "template_word": "DAMAGE"
+   "template_word": "CAPTURE"
   },
   "power": {
    "params": {
@@ -501,7 +501,7 @@
    "hook": "play",
    "rng": "none",
    "desc": "ENRAGE to 0, ADAPT forgets",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "junk_exhaust": {
    "params": {
@@ -513,14 +513,14 @@
    "hook": "play",
    "rng": "none",
    "desc": "exhaust junk from hand, worst first (junk.json order); result = count",
-   "template_word": "MODIFY_RULE"
+   "template_word": "MOVE_CARD"
   },
   "shuffle_discard": {
    "params": {},
    "hook": "play",
    "rng": "fight stream: one shuffle of the draw pile followed by the discard sorted by id (only the discard is sorted)",
    "desc": "RECURSION",
-   "template_word": "DRAW"
+   "template_word": "MOVE_CARD"
   },
   "spend_hp": {
    "params": {
@@ -619,7 +619,7 @@
    "hook": "as parent (protocol, plan step, REBOOT tick)",
    "rng": "none",
    "desc": "the corp takes the selected segment of yours back whatever its integrity (flip): it does nothing until the next END TURN; records the cause",
-   "template_word": "MOVE"
+   "template_word": "CAPTURE"
   },
   "cancel": {
    "params": {
@@ -628,7 +628,7 @@
    "hook": "inside a trigger on the event it cancels",
    "rng": "none",
    "desc": "the hooked event does not happen (STUN / SCRAMBLE / SEALED skip a protocol; ANTIBODY refuses a status; FILTER refuses a drawn junk card)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "PREVENT"
   },
   "status_set": {
    "params": {
@@ -701,7 +701,7 @@
    "hook": "isSealed / isPS checks",
    "rng": "none",
    "desc": "the holder is immune to the listed things while the status lasts (SEALED)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "PREVENT"
   },
   "replay_card": {
    "params": {
@@ -771,7 +771,7 @@
    "hook": "plan step (after the A3.5 ticks)",
    "rng": "none",
    "desc": "remove up to n virus (all = every virus) from every corp segment (scrubVirus)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "defuse": {
    "params": {
@@ -780,7 +780,7 @@
    "hook": "end.pre_charges (before A3.6)",
    "rng": "none",
    "desc": "remove n of your TIME BOMB charges, oldest first, before charges tick (DEMINER)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "purge_marks": {
    "params": {
@@ -789,7 +789,7 @@
    "hook": "plan step",
    "rng": "none",
    "desc": "clear every mark (and every charge when charges)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CLEAR"
   },
   "mark_spread": {
    "params": {},
@@ -825,7 +825,7 @@
    "hook": "play.before (playable / why)",
    "rng": "none",
    "desc": "while the holder card is in hand, no other card can be played except cards with except_tag (HANDSHAKE)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "PREVENT"
   },
   "r_act": {
    "params": {
@@ -863,7 +863,7 @@
    "hook": "doctrineWave L2031 (makeRaid)",
    "rng": "none",
    "desc": "rewrite wave letters: letter from at index i with i % every == at (every 1 = all) becomes the string to (one or more unit letters)",
-   "template_word": "MODIFY_RULE"
+   "template_word": "CONVERT"
   },
   "r_wave_append": {
    "params": {
@@ -904,6 +904,8 @@
   "area_hit",
   "end.ticks",
   "end.pre_charges",
+  "charge.set",
+  "charge.detonate",
   "end.status",
   "end.hand",
   "end.clean",
@@ -1153,6 +1155,8 @@
   "end.marks": "A3.4 TRACKER mark ticks (resolve L1206)",
   "end.ticks": "A3.5 virus / CORRODE ticks (resolve L1207-1208)",
   "end.pre_charges": "A3.6 before chargesTick (DEFUSE)",
+  "charge.set": "TS-B (chargeState 1): a delayed charge is set on a wedge (chargeSet): the class and implant cut of its turns (template ON_CHARGE_SET)",
+  "charge.detonate": "TS-B (chargeState 1): a charge goes off (fireCharges A3.6): the implant bonus of its value (template ON_DETONATE)",
   "end.after_ticks": "after A3.5-6",
   "pointer.lands_corp": "A3.8 a pointer lands on a corp segment (firePointers L1184)",
   "pointer.lands_ours": "A3.8 a pointer lands on your segment (firePointers L1185)",
@@ -1529,17 +1533,19 @@
    "end.draw": "ON_TURN_END",
    "give_status": "ON_APPLY",
    "draw_card": "ON_DRAW",
-   "proto.run": "ON_POINTER_LANDS",
+   "proto.run": "ON_ENEMY_ACTS",
    "fire.ours": "ON_FIRE",
    "pointer.lands_corp": "ON_POINTER_LANDS",
    "pointer.lands_ours": "ON_POINTER_LANDS",
-   "hit.after": "ON_DAMAGE_TAKEN",
-   "hit.overkill": "ON_DAMAGE_TAKEN",
+   "hit.after": "ON_HIT",
+   "hit.overkill": "ON_TAKE",
    "hit.taken": "ON_DAMAGE_TAKEN",
    "hit.protocol_on_ours": "ON_DAMAGE_TAKEN",
-   "area_hit": "ON_DAMAGE_TAKEN",
+   "area_hit": "ON_HIT",
    "end.ticks": "ON_TURN_END",
    "end.pre_charges": "ON_TURN_END",
+   "charge.set": "ON_CHARGE_SET",
+   "charge.detonate": "ON_DETONATE",
    "end.status": "ON_STATE_EXPIRES",
    "end.hand": "ON_TURN_END",
    "end.clean": "ON_TURN_END",
@@ -1548,16 +1554,16 @@
    "take_virus": "ON_TAKE",
    "play.before": "ON_PLAY",
    "r.round_start": "ON_ROUND_START",
-   "r.tick_start": "ON_ROUND_START",
+   "r.tick_start": "ON_TICK",
    "r.shot": "ON_SHOT",
    "r.hit": "ON_HIT",
    "r.kill": "ON_KILL",
    "r.move": "ON_UNIT_ENTERS",
    "r.wall_press": "ON_BLOCKED",
    "r.wall_break": "ON_SMASH",
-   "r.tick_end": "ON_ROUND_END",
+   "r.tick_end": "ON_TICK",
    "r.round_end": "ON_ROUND_END",
-   "r.aftermath": "ON_ROUND_END"
+   "r.aftermath": "ON_RAID_END"
   },
   "conditions": {
    "seg_taken_now": "IF_TARGET_STATE",

@@ -34,7 +34,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "RESISTANT",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],
@@ -68,7 +69,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "RESISTANT",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],
@@ -105,8 +107,9 @@
     ]
    },
    "state_id": "WEAKENED",
+   "state_holder": "THEIRS",
    "hook": {
-    "trigger": "ON_DAMAGE_TAKEN",
+    "trigger": "ON_TAKE",
     "filters": [],
     "verb": "DAMAGE",
     "scaler": "EQUAL_TO"
@@ -149,6 +152,7 @@
     ]
    },
    "state_id": "CORRODE",
+   "state_holder": "THEIRS",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -196,7 +200,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "EMPOWERED",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],
@@ -249,6 +254,7 @@
     ]
    },
    "state_id": "EXPOSED",
+   "state_holder": "THEIRS",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [
@@ -283,7 +289,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "EMPOWERED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],
@@ -315,7 +322,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "EXPOSED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -357,7 +365,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "GUARDED",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_STATE_EXPIRES",
     "filters": [],
@@ -401,6 +410,7 @@
     ]
    },
    "state_id": "JAMMED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -459,6 +469,7 @@
     ]
    },
    "state_id": "GUARDED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_STATE_EXPIRES",
     "filters": [],
@@ -488,7 +499,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "GUARDED",
+   "state_holder": "YOURS",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -558,7 +570,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "CHARGED",
+   "state_holder": "YOURS",
    "hook": {
     "trigger": "ON_STATE_EXPIRES",
     "filters": [
@@ -606,7 +619,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "CHARGED",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_TAKE",
     "filters": [],
@@ -643,10 +657,11 @@
     ]
    },
    "state_id": "SEALED",
+   "state_holder": "YOURS",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "PREVENT",
     "scaler": null
    }
   },
@@ -682,6 +697,7 @@
     ]
    },
    "state_id": "GUARDED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -721,7 +737,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "WEAKENED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [
@@ -774,10 +791,11 @@
     ]
    },
    "state_id": "STUN",
+   "state_holder": "THEIRS",
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "PREVENT",
     "scaler": null
    }
   },
@@ -801,7 +819,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "HASTED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -843,6 +862,7 @@
     ]
    },
    "state_id": "MARKED",
+   "state_holder": "THEIRS",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],
@@ -886,6 +906,7 @@
     ]
    },
    "state_id": "GUARDED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],
@@ -928,7 +949,8 @@
      }
     ]
    },
-   "state_id": null,
+   "state_id": "DRAINED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -971,6 +993,7 @@
     ]
    },
    "state_id": "MARKED",
+   "state_holder": "YOU",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [
@@ -1006,6 +1029,7 @@
     ]
    },
    "state_id": "GUARDED",
+   "state_holder": "CORP",
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
@@ -1040,6 +1064,7 @@
     ]
    },
    "state_id": "WEAKENED",
+   "state_holder": "THEIRS",
    "hook": {
     "trigger": "ON_DAMAGE_TAKEN",
     "filters": [],

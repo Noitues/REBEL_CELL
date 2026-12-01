@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+/* TS-B: proves every SAME row of docs/design/v2/TAG_READS.md and lists the DIFF rows with the objects that would enter or leave.
+     node tools/proto_web/export/tag_reads_check.js        exit 0 = every SAME row selects exactly the same objects by tag as by name
+   Loads the page in a vm. A SAME row is checked by evaluating the name read (CL.tagHooks 0) and the tag read (1) over EVERY object the row can see. */
+"use strict";
+const fs = require("fs"), vm = require("vm"), path = require("path");
+const HTML = process.env.HTML || path.join(__dirname, "..", "campaign_auto.html");
+const html = fs.readFileSync(HTML, "utf8");
+const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);
+vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")), ctx);
+const ev = e => vm.runInContext(e, ctx);
+const hooks = v => ev("CL.tagHooks=" + v);
+const AM = ev("AM"), TK = ev("TK"), TD = ev("TAGDATA");
+let bad = 0; const rows = [];
+const row = (id, kind, what, detail) => { rows.push({ id, kind, what, detail }); if (kind === "SAME" && detail.length) { bad++; } };
+const subsets = a => { const o = []; for (let m = 0; m < (1 << a.length); m++) o.push(a.filter((_, i) => m >> i & 1)); return o; };
+
+/* W1 weapon type tags: every weapon x every tag the page knows */
+{ const diff = []; const all = new Set(); for (const k of Object.keys(AM.WPN)) for (const t of AM.WPN[k].tags) all.add(t);
+  for (const k of Object.keys(AM.WPN)) for (const t of all) { hooks(0); const a = ev("wHas(AM.WPN." + k + ".tags," + JSON.stringify(t) + ")"); hooks(1); const b = ev("wHas(AM.WPN." + k + ".tags," + JSON.stringify(t) + ")"); if (a !== b) diff.push(k + ":" + t); }
+  row("W1", "SAME", "weapon type tags (AUTO HEAVY BUILD TECH EXPLOSIVE SILENT) -> fire_pattern / damage_tags, " + Object.keys(AM.WPN).length + " weapons x " + all.size + " tags", diff); }
+/* R1 item roles -> family: every item row of the role tables, plus every subset of roles */
+{ const diff = []; const roles = Object.keys(TD.raid_role_family); const pairs = [["HUNT", "SNIPE"], ["CORRODE", "SHRED"], ["FLOW", "ECON"]];
+  for (const rl of subsets(roles.filter(r => r !== "KIT" && r !== "TRAP" && r !== "RATE"))) for (const [f, o] of pairs) { hooks(0); const a = ev("rolesFam(" + JSON.stringify(rl) + ",'" + f + "','" + o + "')"); hooks(1); const b = ev("rolesFam(" + JSON.stringify(rl) + ",'" + f + "','" + o + "')"); if (a !== b) diff.push(o + ":" + rl.join("+")); }
+  row("R1", "SAME", "item role SNIPE / SHRED / ECON -> family HUNT / CORRODE / FLOW (every subset of the 10 roles)", diff); }
+/* R1b econ line of an operative (traits SCAVENGER INVESTOR, talents HEAD BANK HAGGLE PACK vs the roles of the traits and talents) */
+{ const diff = []; const T = AM.ROLE_TAB;
+  const nameSet = { R: ["SCAVENGER", "INVESTOR"], T: ["HEAD", "BANK", "HAGGLE", "PACK"] };
+  for (const kind of ["R", "T"]) for (const k of new Set([...Object.keys(T[kind]), ...nameSet[kind]])) { const byName = nameSet[kind].includes(k); const byTag = ((T[kind][k]) || []).some(r => TD.raid_role_family[r] === "FLOW"); if (byName !== byTag) diff.push(kind + ":" + k); }
+  row("R1b", "SAME", "operative econ: trait / talent names -> the FLOW family of their roles (" + Object.keys(T.R).length + " traits, " + Object.keys(T.T).length + " talents)", diff); }
+/* R2 chain groups: every group of every chain, every subset of the crew's roles */
+{ const roles = ["SLOW", "BLOCK", "MEND", "BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT", "ECON", "DAMAGE"];
+  for (const c of AM.CHAINS) c.need.forEach((gr, gi) => { const exact = AM.grpFamExact(gr); const enter = [], leave = [];
+    for (const rl of subsets(roles)) { const have = {}; for (const r of rl) have[r] = 1; const rf = TD.raid_role_family; const hf = new Set(Object.keys(have).map(r => rf[r]).filter(Boolean)); const b = gr.filter(r => rf[r]).some(r => hf.has(rf[r])); const a = gr.some(r => have[r]); if (a !== b) (b ? enter : leave).push(rl.join("+")); }
+    const items = [];
+    if (enter.length) { const gf = new Set(gr.map(r => TD.raid_role_family[r])); const extra = roles.filter(r => !gr.includes(r) && gf.has(TD.raid_role_family[r]));
+      for (const kind of Object.keys(AM.ROLE_TAB)) for (const k of Object.keys(AM.ROLE_TAB[kind])) if (AM.ROLE_TAB[kind][k].some(r => extra.includes(r))) items.push(kind + ":" + k); }
+    const id = "C:" + c.id + "#" + (gi + 1);
+    if (exact) row(id, "SAME", "chain group " + JSON.stringify(gr) + " -> family (exact), 1024 role sets", [...enter, ...leave]);
+    else rows.push({ id, kind: "DIFF", what: "chain group " + JSON.stringify(gr) + " stays on role names (" + (gr.includes("DAMAGE") ? "DAMAGE has no family" : "GUARD holds BLOCK and MEND") + "); a tag read would let " + (items.join(" ") || "no item") + " enter (" + enter.length + " role sets of 1024 gain it, " + leave.length + " lose it)", detail: items }); }); }
+/* U1 tank talent: enemy armor > 0 vs units H, R */
+{ const diff = []; for (const k of Object.keys(AM.UNITS)) { const a = k === "H" || k === "R"; const b = (AM.UNITS[k].armor || 0) > 0; if (a !== b) diff.push(k); } row("U1", "SAME", "tank talent: units H and R -> enemy armor > 0 (" + Object.keys(AM.UNITS).length + " units)", diff); }
+/* U2 skeet talent: units B, D -> speed FAST or layer FLYING */
+{ const by = ["B", "D"], tag = Object.keys(AM.UNITS).filter(k => AM.UNITS[k].spd > 1 || AM.UNITS[k].air); const enter = tag.filter(k => !by.includes(k)), leave = by.filter(k => !tag.includes(k)); rows.push({ id: "U2", kind: "DIFF", what: "skeet talent: units B, D -> speed FAST or layer FLYING: enters " + (enter.join(",") || "-") + ", leaves " + (leave.join(",") || "-"), detail: [...enter, ...leave] }); }
+/* K1 fight card families: every card, MARK / CHAIN / POWER */
+{ const diff = []; for (const [fam, old] of [["HUNT", "MARK"], ["MOMENTUM", "CHAIN"], ["RIG", "POWER"]]) for (const k of Object.keys(TK.CARDS)) { const kd = TK.CARDS[k].kd; hooks(0); const a = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); hooks(1); const b = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); if (a !== b) diff.push(old + ":" + k); }
+  row("K1", "SAME", "fight card kind MARK / CHAIN / POWER -> family HUNT / MOMENTUM / RIG (" + Object.keys(TK.CARDS).length + " cards)", diff); }
+/* K2 DISABLERS and AOE_CARDS: name sets vs the family JAM / BLAST of the card kind */
+for (const [id, set, fam, nm] of [["K2", TK.DISABLERS, "JAM", "DISABLERS (ROOT ACCESS draw, SNARE)"], ["K3", TK.AOE_CARDS, "BLAST", "AOE_CARDS (shield cut, CLUSTER PACK)"]]) {
+  const byName = Object.keys(set), byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === fam);
+  const enter = byTag.filter(k => !byName.includes(k)), leave = byName.filter(k => !byTag.includes(k));
+  rows.push({ id, kind: "DIFF", what: nm + " -> family " + fam + ": enters " + (enter.join(",") || "-") + "; leaves " + leave.join(",") + (leave.filter(k => !TK.CARDS[k]).length ? " (" + leave.filter(k => !TK.CARDS[k]).join(",") + " have no card row)" : ""), detail: [...enter, ...leave] }); }
+/* S1 stackSum status names vs state_id */
+{ const SS = TD.status_state, set = ["EXPOSED", "WEAKENED", "CORRODE", "TETHER", "BRITTLE"], sid = new Set(set.map(k => SS[k])); const enter = Object.keys(TK.ST).filter(k => sid.has(SS[k]) && !set.includes(k));
+  rows.push({ id: "S1", kind: "DIFF", what: "stackSum status names " + set.join(",") + " -> state_id in " + [...sid].join(",") + ": enters " + (enter.join(",") || "-"), detail: enter }); }
+for (const r of rows) console.log((r.kind === "SAME" && r.detail.length ? "FAIL " : "") + r.kind + " " + r.id + " " + r.what + (r.kind === "SAME" && r.detail.length ? " DIFFERS: " + r.detail.slice(0, 6).join(" ") : ""));
+console.log("SAME rows " + rows.filter(r => r.kind === "SAME").length + ", DIFF rows " + rows.filter(r => r.kind === "DIFF").length + ", failing " + bad);
+process.exit(bad ? 1 : 0);

@@ -375,7 +375,7 @@
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -1006,7 +1006,7 @@
     "filters": [
      "IF_COUNT"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "PREVENT",
     "scaler": null
    }
   },
@@ -2381,7 +2381,7 @@
     "trigger": "ON_TURN_END",
     "filters": [],
     "verb": "DAMAGE",
-    "scaler": null
+    "scaler": "PER_COUNT"
    }
   },
   {

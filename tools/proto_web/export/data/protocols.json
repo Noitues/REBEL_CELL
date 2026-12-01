@@ -30,7 +30,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "MODIFY_RULE",
     "scaler": null
@@ -72,7 +72,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "BLOCK",
     "scaler": null
@@ -119,9 +119,9 @@
     ]
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -155,7 +155,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "APPLY",
     "scaler": null
@@ -197,7 +197,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "DAMAGE",
     "scaler": null
@@ -232,7 +232,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "BLOCK",
     "scaler": null
@@ -275,7 +275,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "DAMAGE",
     "scaler": null
@@ -314,7 +314,7 @@
     "passive": []
    },
    "hook": {
-    "trigger": "ON_POINTER_LANDS",
+    "trigger": "ON_ENEMY_ACTS",
     "filters": [],
     "verb": "DAMAGE",
     "scaler": null

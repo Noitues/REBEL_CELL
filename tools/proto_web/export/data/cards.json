@@ -3471,7 +3471,7 @@
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],
-    "verb": "MODIFY_RULE",
+    "verb": "APPLY",
     "scaler": "MULTIPLY"
    }
   },
@@ -5458,7 +5458,7 @@
     "filters": [
      "IF_TARGET_STATE"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -5573,7 +5573,7 @@
     "filters": [
      "IF_TARGET_STATE"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -5817,7 +5817,7 @@
     "filters": [
      "IF_COUNT"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "MOVE_CARD",
     "scaler": "EQUAL_TO"
    }
   },
@@ -6905,7 +6905,7 @@
      "IF_TARGET_STATE",
      "IF_LOW"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -7264,7 +7264,7 @@
     "filters": [
      "IF_TARGET_STATE"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "CLEAR",
     "scaler": null
    }
   },
@@ -9902,7 +9902,7 @@
      "IF_POSITION",
      "IF_LOW"
     ],
-    "verb": "DAMAGE",
+    "verb": "CAPTURE",
     "scaler": null
    }
   },
@@ -10171,7 +10171,7 @@
      "IF_TARGET_STATE",
      "IF_LOW"
     ],
-    "verb": "DAMAGE",
+    "verb": "CAPTURE",
     "scaler": null
    }
   },
@@ -14145,7 +14145,7 @@
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],
-    "verb": "DRAW",
+    "verb": "MOVE_CARD",
     "scaler": null
    }
   },
@@ -14275,7 +14275,7 @@
     "filters": [
      "IF_COUNT"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "MOVE_CARD",
     "scaler": "EQUAL_TO"
    }
   },
@@ -15987,7 +15987,7 @@
     "filters": [
      "IF_CHARGED"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "ADVANCE",
     "scaler": null
    }
   },
@@ -17718,7 +17718,7 @@
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],
-    "verb": "DAMAGE",
+    "verb": "CAPTURE",
     "scaler": null
    }
   },
@@ -18580,7 +18580,7 @@
     "filters": [
      "IF_COUNT"
     ],
-    "verb": "MODIFY_RULE",
+    "verb": "MOVE_CARD",
     "scaler": null
    }
   },

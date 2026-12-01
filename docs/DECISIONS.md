@@ -18429,3 +18429,22 @@ Merged game-v2 1f4f55c39 (exactly; not the tip) into port-b/sy18. No conflicts. 
 - **Tests:** new `test_sy18_tag_census` (445 tagged rows, 468 hooked rows, the export_info census, the closed vocabulary, enemy defaults, tag_colors kept); `test_import_b` raid-kit table gains enemy 10 / tag_vocab 1. Parity fights 62, raids 40, campaigns 7, golden_port unchanged. No save format change.
 - Notes: the export README says 11 statuses have a null `state_id`; the data has 12 (13 mapped). The README also says W_CHAIN `tier` becomes SEAM; the data keeps `tier` "" and adds `grower_tier` SEAM (the port reads `tier`, so nothing moves).
 - Open for the designer: none new.
+## 2026-11-30 Overnight run (designer via the port: "progress as much as you can"; "Feel free to work the autoclave boss prototype as well overnight")
+Scope tonight, one agent at a time, nothing pushed: tag drop B, drop A2 (template v1.1 words), the AUTOCLAVE boss
+prototype (dev fight scenario, brief `docs/handoff/vs1/briefs/BOSS1_autoclave_proto.md`), then gap drops C1.. in the
+order of `docs/design/v2/TAG_SCHEMA_PLAN.md`. Stop rules: any solver or memory limit, a red replay that two attempts
+do not fix, or a call that changes play with no safe default. Morning sheet:
+`docs/handoff/vs1/sheets/MORNING_2026-12-01.md`.
+
+### OVERNIGHT default, designer to confirm: drop B reads that stay on names
+Ten reads would select a different set of objects by tag than by name (`docs/design/v2/TAG_READS.md`, DIFF rows).
+Default for all ten: unchanged, they keep reading names, so nothing plays differently. To rule in the morning:
+1. Raid chain groups that name BLOCK or MEND (5 groups): the template puts both in the GUARD family. Default: BLOCK
+   and MEND stay two separate sub-roles for these combos (a repair drone does not count as a blocker).
+2. The raid chain group that counts plain guns (DAMAGE, no family): default keeps counting them by name.
+3. SKEET talent (hits Bikes and Drones): a "fast or flying" read would add the EMP Drone. Default: not added.
+4. The list of disable cards read by payoffs: a JAM-family read would add SOFTSPOT, DEADLOCK and CORDON. Default: not
+   added.
+5. The list of area cards: a BLAST-family read would drop DETONATE, ORBITAL, DOMINO, BROADCAST and GUNLINE (area
+   cards of other families). Default: the list stays; the fix is an AREA damage tag on cards, not the family.
+6. The stacked-status sum: a state read would add TRACED. Default: not added.
