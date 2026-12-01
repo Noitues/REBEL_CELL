@@ -505,6 +505,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_ru1_raid_unit_icons.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_raid_look.gd": {
 			"seconds": 15.0,
 			"tier": "fast"

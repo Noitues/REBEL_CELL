@@ -86,7 +86,7 @@ func test_every_class_has_its_colour_glyph_shape_and_beacon() -> void:
 func test_every_unit_kind_has_a_v4_icon_and_status_ring() -> void:
 	var look: RaidLook = RaidLook.shared()
 	var k: RaidContent = RaidContent.shared()
-	var types: Array[String] = [RaidVehicle.FAST, RaidVehicle.HEAVY, RaidVehicle.SPECIAL, RaidVehicle.FLYING]
+	var types: Array[String] = [RaidVehicle.FAST, RaidVehicle.HEAVY, RaidVehicle.SPECIAL, RaidVehicle.FLYING, RaidVehicle.WALKER, RaidVehicle.ROVER, RaidVehicle.CRAWLER, RaidVehicle.SWARM]
 	for kind in k.units:
 		var t: String = RaidLookMarks.unit_type(look, String(kind))
 		assert_true(look.unit_types.has(kind), "unit %s is mapped" % kind)

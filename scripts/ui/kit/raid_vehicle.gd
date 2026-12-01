@@ -15,6 +15,14 @@ const FAST := "fast"
 const HEAVY := "heavy"
 const SPECIAL := "special"
 const FLYING := "flying"
+## RU1 (C5 units, tools/art_pipeline/raid/icons_c5.py): walker (shield down) / walker_shield (up), rover (revealed) /
+## rover_hidden (stealth, dashed outline), crawler, swarm / swarm2 / swarm1 (bodies left).
+const WALKER := "walker"
+const WALKER_SHIELD := "walker_shield"
+const ROVER := "rover"
+const ROVER_HIDDEN := "rover_hidden"
+const CRAWLER := "crawler"
+const SWARM := "swarm"
 ## Statuses a threat can carry in the current rules (ICE Lock / a stationed Ghost's hold).
 const STATUS_FROZEN := "frozen"
 const STATUS_SLOWED := "slowed"
@@ -47,6 +55,8 @@ static func hp_step(hp: float) -> int:
 
 ## The concept icon's path for corp `corporation_id`, `type`, `status` ("" none) and health.
 static func path_of(type: String, corporation_id: StringName, hp: float = 1.0, status: String = "", upgraded: bool = false) -> String:
+	if type == ROVER_HIDDEN:
+		return DIR + "%s_rover_hidden.png" % corporation_id
 	if upgraded:
 		return DIR + "%s_%s_up_hp100.png" % [corporation_id, type]
 	return DIR + "%s_%s_%s_hp%03d.png" % [corporation_id, type, status if status != "" else "none", hp_step(hp)]

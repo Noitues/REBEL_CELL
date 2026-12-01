@@ -130,20 +130,20 @@ doc_pad = 14.0
 open_z = 20
 paper_tilt_deg = -1.2
 unit_types = {
-"A": "special",
+"A": "walker",
 "B": "fast",
 "D": "flying",
 "E": "flying",
 "F": "fast",
 "H": "heavy",
-"K": "heavy",
+"K": "crawler",
 "M": "special",
-"N": "fast",
+"N": "swarm",
 "R": "heavy",
 "S": "heavy",
 "T": "heavy",
 "W": "special",
-"Z": "fast"
+"Z": "rover"
 }
 unit_corp = "solace"
 unit_r_share = 0.2
