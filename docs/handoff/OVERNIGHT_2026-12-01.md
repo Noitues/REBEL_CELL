@@ -1,3 +1,47 @@
+# MORNING REPORT 2026-12-01 (port coordinator) - read first
+
+## 1. What to open
+- Autoclave HQ boss prototype: https://claude.ai/artifact/RShW7PB5uKDDg17s6TLrQs -> Dev tools > Scenarios >
+  "HQ boss: AUTOCLAVE" > Load. Five checkboxes on the fight screen = tier 3 sites held (ticked = that ability off).
+- Prototype's own defaults sheet (more detail, Autoclave readings 1-7): docs/handoff/vs1/sheets/MORNING_2026-12-01.md on game-v2.
+
+## 2. Done / not done against the plan
+- Done: RF1 (17 fast-tier reds fixed), SY18 (tag schema), SY19 (engine reads tags, CHARGED state, v1.1 words),
+  SY20 (C1 + C3: every object a build, 7 doctrines in both modes), SY21 (C2: 48 talents in both modes).
+- port-campaign-b at the SY21 merge (ff7f2d4e4): fast tier 2555 tests, 0 failing. Parity with the prototype held at
+  every sync (fights, raids, campaigns, layout, golden_port). Nothing pushed.
+- Not ported on purpose: the Autoclave boss (waits for your play), SCORCHED EARTH's proposed effect (waits for 3 below).
+- Not done: C4..C8 (prototype still producing them; C4 implants-in-raids was running at 04:30), the Power Growth Audit
+  rework and balance (after the gap drops), art asks for new rows (none needed yet: no new rows through C2).
+- Open gate: a city change (PTN1 CY7) was re-pinned in a test but never checked against the plate census (art-pass).
+
+## 3. Decisions to confirm (defaults are live behind levers; off = yesterday's game)
+1. Talents in a netrun: each talent opens every fight with its family's opening bonus (a virus on each wedge, +1 energy,
+   PLATING...), signature talents 2 stacks, others 1, max 3 per family. A: keep (default, cheap, readable) | B: talents
+   do something during the fight instead | C: netrun face only for signatures.
+2. Benched operatives' talents count 10 % in both modes. A: keep (default) | B: 0 % | C: other number.
+3. SCORCHED EARTH rework (fights open with 1 virus on every corp wedge | raids: exposed units +10 %), measured too
+   strong (+10 points win rate). A: keep at half strength (prototype default) | B: first fight of a netrun only |
+   C: drop it, keep the old effect (port default tonight).
+4. Doctrines' new second faces (HARDLINE fights open PLATING 1; ENTRENCH TIME BOMB on the strongest corp wedge; GHOST
+   PROTOCOL raid flankers 1 round late; OPEN SOURCE +1 Resupply offer; LEAK Resupply reroll; CELL DISCIPLINE SHROUD 1).
+   A: keep all (default) | B: list the ones to change.
+5. Three tag rules kept on old names: BLOCK and MEND stay separate for raid combos; SKEET does not hit the flying EMP
+   Drone; SOFTSPOT / DEADLOCK / CORDON do not count as disable cards. A: keep (default, no result changes) | B: follow
+   the template (results change, re-tune).
+6. Autoclave counters BLOCK hard (its barrier cleanse strips guard and plating: BLOCK wins 40 % vs ~85 % for others
+   with 3 sites held). A: a hard counter is fine, other bosses favor BLOCK (default) | B: the cleanse spares the player's guard.
+7. Autoclave readings (barrier position, what the cleanse removes, quarantine, phase at 4 / 8 wedges): see the
+   prototype sheet; default = as built.
+Answer format: `1A 2A 3C 4A 5A 6A 7 ok`. Unanswered = defaults stay.
+
+## 4. Next
+Keep syncing C4..C8 one at a time as the prototype lands them (implants in raids, enemy axes, new weapons with art asks
+to art-pass, bench assists, rarity / events / pools). Then rework the Power Growth Audit on the template, then a
+balance pass to the reference decks (campaign win is 20 of 40 vs your 10-20 % loss target). Play the Autoclave when you
+can: its port starts on your word.
+
+---
 # Overnight 2026-12-01 (port coordinator)
 
 Goal: get the port onto the tag template and fix every fast-tier red, so the gap drops (C1-C8) land on a clean, tagged base.
@@ -25,3 +69,5 @@ included).
 - 01:54 C1 + C3 landed on game-v2 (0d07e222f). SY20 brief committed (533db9c00); SY20 agent launched (SCORCHED EARTH K3 held for the designer).
 - 02:47 SY20 merged (28e94b219): C1 + C3 doctrines both modes behind gapC1, SCORCHED held. Fast tier at 28e94b219: 2544 tests, 0 failing, 26 pending.
 - 04:02 C2 landed (game-v2 7f8133c10). SY21 brief committed; SY21 agent launched.
+- 04:47 SY21 merged (ff7f2d4e4): 48 talents both modes behind talentBoth, bench points, raid bench fraction. Fast tier re-run started.
+- 05:09 fast tier at ff7f2d4e4: 2555 tests, 0 failing. Morning report written at the top.
