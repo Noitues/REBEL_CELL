@@ -117,14 +117,27 @@ def _details(icons22, t, corp_key, size):
         d.line([P(-0.62, 0.1), P(-0.3, 0.1)], fill=ink, width=lw)             # hip joints
         d.line([P(0.62, 0.1), P(0.3, 0.1)], fill=ink, width=lw)
     if t == "WALKER_SHIELD":
+        # a bold translucent crescent in front (top) of the walker, 140 deg, over its upper half: corp tint ~45 %,
+        # ink edge, brighter rim; inside the ring (1.78 r)
         col = icons22.CORP_RGB[corp_key]
-        box = [c[0] - SHIELD_R * r, c[1] - SHIELD_R * r, c[0] + SHIELD_R * r, c[1] + SHIELD_R * r]
-        band = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-        bd = ImageDraw.Draw(band)
-        bd.arc(box, 212, 328, fill=col + (120,), width=int(SHIELD_BAND * r))
-        outer = [box[0] - SHIELD_BAND * r / 2, box[1] - SHIELD_BAND * r / 2, box[2] + SHIELD_BAND * r / 2, box[3] + SHIELD_BAND * r / 2]
-        bd.arc(outer, 212, 328, fill=icons22.RIM + (230,), width=lw)
-        im.alpha_composite(band)
+        lo, hi = 0.8 * r, 1.45 * r
+        a0, a1 = 200, 340
+        edge = lw * 2                       # the 2 px ink edge at game size (the bake is 2x, drawn 4x)
+        tint = tuple(int(v * 0.6 + 255 * 0.4) for v in col)
+        shield = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shield)
+
+        def band(rad, width, fill):
+            sd.arc([c[0] - rad, c[1] - rad, c[0] + rad, c[1] + rad], a0, a1, fill=fill, width=int(width))
+
+        band(hi, hi - lo, tint + (115,))
+        band(hi, lw, (235, 255, 225, 255))                 # the brighter rim
+        band(hi + edge, edge, ink)                         # ink edge outside
+        for ang in (a0, a1):
+            x0, y0 = c[0] + lo * math.cos(math.radians(ang)), c[1] + lo * math.sin(math.radians(ang))
+            x1, y1 = c[0] + hi * math.cos(math.radians(ang)), c[1] + hi * math.sin(math.radians(ang))
+            sd.line([(x0, y0), (x1, y1)], fill=ink, width=edge)
+        im.alpha_composite(shield)
     if t == "ROVER":
         d.polygon([P(-0.18, -0.5), P(0.18, -0.5), P(0.12, -0.2), P(-0.12, -0.2)], fill=ink)   # canopy slit
     if t == "CRAWLER":
@@ -187,6 +200,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, help="root holding round22_raid_world/ and round17_slice_system/")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--only", default="", help="re-bake just this type (the manifest is left alone)")
     args = ap.parse_args()
     sys.path.insert(0, str(Path(args.src) / "round22_raid_world" / "scripts"))
     import icons22  # noqa: E402
@@ -195,7 +209,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     files = []
     for corp in CORPS:
-        for t in NEW_TYPES:
+        for t in [x for x in NEW_TYPES if not args.only or x == args.only]:
             for st, sts in STATUSES.items():
                 for hp in HP:
                     name = "%s_%s_%s_hp%03d.png" % (corp, t, st, round(hp * 100))
@@ -204,9 +218,14 @@ def main() -> int:
             name = "%s_%s_up_hp100.png" % (corp, t)
             icon_c5(icons22, t, corp, up=True).save(out / name)
             files.append(name)
+        if args.only:
+            continue
         name = "%s_rover_hidden.png" % corp
         _hidden(icons22, CORP_KEY[corp], SIZE).save(out / name)
         files.append(name)
+    if args.only:
+        print("re-baked %d %s icons" % (len(files), args.only))
+        return 0
     manifest = {
         "schema": "rebel_cell.art_export/1",
         "asset": "raid_vehicle_icons_c5",
