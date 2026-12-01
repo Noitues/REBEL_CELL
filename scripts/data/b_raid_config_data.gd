@@ -297,6 +297,7 @@ const PROTO_IDS: Dictionary = {
 	"resupply_offers": "resupplyOffers",
 	"resupply_reroll": "resupplyReroll",
 	"sup_override": "supOverride",
+	"imx_pct": "imxPct",
 }
 
 @export_group("(no group)")
@@ -1052,6 +1053,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v50 dock (0/1)")
 ## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
 @export var sup_override: int = 0
+
+@export_group("v64 (C4)")
+## v64 (C4): percent damage one raid-half implant of the percent kind (IMPCT) gives its carrier's hits (fractions carry, as DUG IN)
+@export var imx_pct: int = 0
 
 
 func kind_name() -> String:

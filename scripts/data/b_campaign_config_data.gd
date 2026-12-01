@@ -36,6 +36,7 @@ const PROTO_IDS: Dictionary = {
 	"hq_raid_cap_pct": "hqRaidCapPct",
 	"hq_repair": "hqRepair",
 	"hq_start": "hqStart",
+	"implant_raid": "implantRaid",
 	"mask_types": "maskTypes",
 	"mix_rule": "mixRule",
 	"patrol_heat": "patrolHeat",
@@ -322,6 +323,9 @@ const PROTO_IDS: Dictionary = {
 	"c2_raid": "c2Raid",
 	"c2_stack_max": "c2StackMax",
 	"bench_talent_pct": "benchTalentPct",
+	"c4_price": "c4Price",
+	"c4_val": "c4Val",
+	"c4_price_add": "c4PriceAdd",
 }
 
 @export_group("(no group)")
@@ -385,6 +389,8 @@ const PROTO_IDS: Dictionary = {
 @export var hq_repair: int = 0
 ## HQ integrity at the start (the one campaign life bar; 0 = lost)
 @export var hq_start: int = 0
+## v64 master lever for the C4 gap drop (2026-12-01): 1 = 18 of the 54 implants carry a RAID half (scope BOTH, applies_to NETRUN + RAID): the operative that carries the implant gets one existing raid effect (the same number a minor talent of the family grows, or imxPct percent damage) while it is in the raid; the netrun effect is untouched; 0 = v63-1 exactly
+@export var implant_raid: int = 0
 ## Dev switch (v32, designer 2026-11-13; 0 = off while testing): 1 = street maps show only FIGHT / ELITE / RACK / BOSS for combat nodes (no wheel name, no counters tag); the wheel is revealed when the fight opens
 @export var mask_types: int = 0
 ## v58-3 corp unit mix by Heat (0/1; designer 2026-11-30, R3 / R4 / R5): 1 = a site raid's waves are rebuilt from a per-Heat set of unit types (RAID_MIX: Heat 25 one type, 50 two, 75 three, 100 four) whose counters are different roles, and the random doctrine is not used for site raids; 0 = v58-2 exactly (doctrine waves).
@@ -1159,6 +1165,16 @@ const PROTO_IDS: Dictionary = {
 @export_group("v63 K5 bench face")
 ## v63 K5 bench face: a talent on a BENCHED operative gives this percent (designer: 5 to 10) of its active value, in both modes (netrun: that many points a fight started toward one fight-opening stack, 100 points = one stack at the next fight; raid: that percent of the active damage-equivalent as percent damage)
 @export var bench_talent_pct: int = 0
+
+@export_group("v64 (with implantRaid 1)")
+## v64 (with implantRaid 1): 1 = an implant with a raid half costs c4PriceAdd more (priced by value); 0 = today's prices with the raid halves on (a measuring switch)
+@export var c4_price: int = 0
+## v64 (with implantRaid 1): points the campaign bot adds to the value of an implant that has a raid half when it picks one (the valuation path: TKB.IVAL)
+@export var c4_val: int = 0
+
+@export_group("v64 (with implantRaid 1, c4Price 1)")
+## v64 (with implantRaid 1, c4Price 1): credits added to the price of every implant that has a raid half
+@export var c4_price_add: int = 0
 
 
 func kind_name() -> String:

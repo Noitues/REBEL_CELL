@@ -17,7 +17,7 @@ static func card_price(k: String, K: TakeoverContent) -> int:
 
 ## Page `impP(k)`: the implant's own price (the export resolves priceImpDefault).
 static func implant_price(k: String, K: TakeoverContent) -> int:
-	return (K.implants[k] as BImplantData).price_credits
+	return BImplantRaid.price(K.implants[k] as BImplantData, K)  # SY22 (C4): + c4PriceAdd for an implant with a raid half
 
 
 ## Page `impUpPrice(C)`: impUpPrice + impUpStep x implants upgraded so far.

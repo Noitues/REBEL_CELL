@@ -347,9 +347,12 @@ function deriveTags(D, env) {
   }
 
   /* ---- implants */
+  const C4R = env.c4rows ? Object.fromEntries(env.c4rows.map(r => [r.id, r])) : {};
   for (const i of impJ.implants) {
     if (!FIGHT_TAG_FAMILY[i.build]) note("implant", i.id, "no build tag: family []");
     Object.assign(i, { object_type: "IMPLANT", scope: "NETRUN", rarity5: RARITY_MAP[i.rarity], family: C1_FAMILY[i.id] && env.gapC1 ? famList(C1_FAMILY[i.id].slice()) : famList([famOfFight(i.build)]), applies_to: ["NETRUN"], ...(C1_FAMILY[i.id] && env.gapC1 ? { new_1201: true } : {}) });
+    /* v64 (implantRaid, C4): an implant with a raid half is scope BOTH, applies_to NETRUN + RAID, on the SAME family; its raid hook fires at the start of the raid */
+    { const r = C4R[i.id]; if (env.implantRaid && r && r.raid_half) { const f0 = (i.family || [])[0]; if (f0 && f0 !== r.family) throw new Error("EXPORT FAILED: C4 family of " + i.id + " is " + f0 + " in the tag derivation, " + r.family + " in the page table"); i.family = famList([r.family]); i.scope = "BOTH"; i.applies_to = ["NETRUN", "RAID"]; i.raid_hook = { trigger: "ON_RAID_START", filters: [], verb: "MODIFY_RULE", scaler: null }; i.new_1201 = true; } }
   }
   if (impJ.iupb) { /* the build upgrade riders are text of the implants' '+' version: no tag fields */ }
 

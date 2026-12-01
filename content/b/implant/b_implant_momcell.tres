@@ -29,6 +29,10 @@ ops = {
 }
 rarity5 = "UNCOMMON"
 applies_to = PackedStringArray("NETRUN")
+raid_half = {}
+raid_hook = {}
+price_credits_old = 0
+text_full = ""
 object_type = "IMPLANT"
 scope = "NETRUN"
 family = PackedStringArray("MOMENTUM")

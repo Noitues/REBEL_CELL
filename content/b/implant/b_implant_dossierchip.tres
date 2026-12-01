@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "DOSSIER CHIP"
 rarity = "uncommon"
-price_credits = 15
+price_credits = 19
 text = "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK)."
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
@@ -24,9 +24,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "HUNT",
+"lever": null,
+"percent": null,
+"talent_effect": "W_TRACER",
+"text": "+1 damage on hits at 4 or more nodes from the target"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 15
+text_full = "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK). Raid: +1 damage on hits at 4 or more nodes from the target."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("HUNT")
 tag_hook = {
 "filters": [],

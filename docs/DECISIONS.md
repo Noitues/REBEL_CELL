@@ -18509,3 +18509,28 @@ Merged game-v2 7f8133c10 exactly (not the tip) into port-b/sy21 (one conflict, g
 
 ### 2026-12-01 Implant carrier rule held (OVERNIGHT default, designer to confirm)
 Prototype C4 gives each implant a carrier operative; only carriers get the raid half. The port does not port the carrier rule until the designer rules; the raid half applies cell-wide (implants are cell-wide today). Goldens run at implantRaid 0, so parity holds.
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C4 (page v64-1, lever `implantRaid`)
+Taken by the prototype session during the overnight run; each is off at `implantRaid` 0. Designer ruling it
+builds on: "Implants may have raid impacts".
+1. 18 of 54 implants gain a raid effect on their own family, each reusing an existing raid talent effect: PLATED,
+   BLASTDOORS (barricades near the carrier); SNARE, ROOTACCESS (+1 jam damage); ACIDTIP, PLAGUE (+1 damage to a unit
+   already hit); SHAPED, CLUSTERPACK (splash +1); MARKSMAN, DOSSIERCHIP (+1 damage at 4+ nodes); LEDGERCHIP (+1
+   credit per kill); NEURAL (+1 reach); AUTOLOADER, CORTEX, HOLLOWPOINT, HAIRTRIGGER, POWERCELL (+15 % damage);
+   THORNCOAT (+1 armor against suppression). FUSE and STEER implants get none (no raid number exists for them).
+2. Implants now have a carrier (they were cell-wide): the runner that earned it, else the operative with the
+   fewest implants. The raid effect counts only while the carrier is in the raid; a lost carrier's implants pass to
+   another operative.
+3. Implant prices: measured 9-30 credits (mean 16), not the dearest shop item on average (a slot is 30+). Proposal
+   applied behind `c4Price`: +4 for an implant with a raid effect. Counts (6.3 per operative lifetime, 2.5 per
+   netrun) already sit inside the 6-10 / 1-3 ruling, so offer counts are unchanged.
+4. The +1 reach, +1 jam, +1 splash and +1 armor effects are about 50 % of their base number: "one rule", above the
+   10-25 % guide. Nothing moved a table (all benches inside noise).
+
+## 2026-12-01 SY22: port synced to prototype C4 (implants with a raid half; carrier rule HELD)
+Merged game-v2 e7e0e1881 exactly (not the tip) into port-b/sy22 (one conflict, golden_port/README.md replay env line: the SY21 line kept, `implantRaid:0` added once). Brief docs/handoff/playtest/briefs/SY22.md; export README "C4"; ENGINE_ORDER.md section Z. All of C4 is an overnight default the designer has not seen: mirrored behind the lever, not ruled design.
+- **Levers:** `implantRaid` (master, 1 shipped; 0 = SY21 exactly), `c4Price` 1, `c4PriceAdd` 4, `c4Val` 1 (bench bot only, unused by the port), raid lever `imxPct` 15. `TakeoverContent.LEGACY_V56` gains `implantRaid` 0; the session passes `implantRaid`, `c4Price`, `c4PriceAdd` to its K copy like gap1129 / gap1130 (the shop price reads K). Levers: 664 -> 668 non-raid, raid 291 -> 292, total 955 -> 960 (`test_import_b` re-pinned). `tag_colors` of `b_talent_wheel_config.tres` survived the re-import.
+- **Schema (rule 8):** BImplantData gains `raid_half` (dict), `raid_hook` (dict), `price_credits_old` (int), `text_full` (string); smoke check `_sy22_implant_halves` (18 halves, scope BOTH, applies_to RAID, token an existing raid talent or IMPCT). `text_full` joined TextDb.TEXT_FIELDS; `assets/text/strings.csv` re-exported (this also picks up the SY21 talent `text` / `text_old` lines the SY21 slice had not exported).
+- **Rules (BImplantRaid):** the half is one existing raid effect. `TalentWheel.fx_ids` (the page's fxOf) appends the record's `imx` effect ids after the talent list (IMPCT is not a talent row and is left out); `RaidActs.w_calc` sets `impP` = count of IMPCT x `imxPct`; `RaidRoundResolver._hit` adds it to the percent carry after DUG IN, band and bench (tag IMPLANT). Price: `PriceRules.implant_price` = `price_credits_old` + `c4PriceAdd` at implantRaid 1 and c4Price 1 for an implant with a half (equals the data's `price_credits` at the shipped 4), else `price_credits_old`. Text: the shop offer and the implant chip show `text_full` at implantRaid 1, `text` at 0.
+- **HELD, carrier rule NOT ported (needs a designer ruling):** the page lets one operative carry each implant (the runner that earned it, else the one with the fewest; a lost carrier's implants pass to the lowest id) and only carriers fielded in the raid get the half. Port default: implants are cell-wide, so `BCampaignRaid.raid_crew` gives every real operative fielded the halves of every owned implant with one (`imx` effect ids, `imxI` implant ids, sorted by implant id; a raid bot carries none). With four operatives this is stronger than the page (four copies of a barricade-hp half, for example) and the `text_full` line still says "its carrier". Parity holds because every golden runs at implantRaid 0 (golden_port env `implantRaid:0`). No save format change (no owner record is kept).
+- **Tests:** new `test_sy22_implant_raid` (18 halves over IMPCT and nine talent kinds, each half reads exactly like the talent through op_calc, IMPCT stacks and lands through the carry and follows `imxPct`, price switch at implantRaid 0 / 1 and c4Price 0 / 1, tooltip text, roster cell-wide and empty at lever 0, a session lever moves the shop price). Parity (fights, raids, campaigns, golden_port): green at implantRaid 0.
+- Open for the designer: the carrier rule (page) vs cell-wide halves (port default); text_full wording ("its carrier").
