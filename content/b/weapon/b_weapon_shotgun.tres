@@ -47,5 +47,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("AP")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_shotgun"
 proto_id = "SHOTGUN"

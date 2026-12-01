@@ -6,5 +6,9 @@
 script = ExtResource("1_b")
 display_name = "Armorer"
 text = "Weapons merge at 2 copies instead of 3."
+object_type = "RAID_RELIC"
+scope = "RAID"
+family = PackedStringArray("RIG")
+tag_hook = {}
 id = &"b_relic_armorer"
 proto_id = "armorer"

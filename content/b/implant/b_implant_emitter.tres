@@ -21,5 +21,16 @@ ops = {
 "st": "SHROUD"
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "APPLY"
+}
 id = &"b_implant_emitter"
 proto_id = "EMITTER"

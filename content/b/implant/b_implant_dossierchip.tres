@@ -23,5 +23,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "APPLY"
+}
 id = &"b_implant_dossierchip"
 proto_id = "DOSSIERCHIP"

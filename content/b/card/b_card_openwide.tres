@@ -71,5 +71,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "vir"
 unique_def = {}
+rarity5 = "RARE"
+tag_class = "SAPPER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "APPLY"
+}
 id = &"b_card_openwide"
 proto_id = "OPENWIDE"

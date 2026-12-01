@@ -1,5 +1,5 @@
 class_name BDoctrineData
-extends BContentData
+extends BTaggedData
 ## A raid doctrine (doctrines.json `doctrines`): how the corp reshapes the waves, what counters it
 ## (`counter_text`) and which raid build it punishes (`punish`, "" for STANDARD). The order of the doctrines is
 ## BRaidRulesData.doctrine_order.

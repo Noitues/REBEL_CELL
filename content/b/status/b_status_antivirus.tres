@@ -24,5 +24,15 @@ duration_rule = ""
 init_lever = "stAntivirus"
 init_text = false
 runner_debuff = false
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_antivirus"
 proto_id = "ANTIVIRUS"

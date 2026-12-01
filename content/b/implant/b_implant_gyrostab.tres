@@ -26,5 +26,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "DRAW"
+}
 id = &"b_implant_gyrostab"
 proto_id = "GYROSTAB"

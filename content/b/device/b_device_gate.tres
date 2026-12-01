@@ -21,5 +21,20 @@ ops = {
 "rule": "r_dev_gate"
 }]
 }
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+delivery = "PLACED"
+damage_type = ""
+strong_vs = PackedStringArray()
+applies = PackedStringArray("PULLED")
+object_type = "DEVICE"
+scope = "RAID"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_device_gate"
 proto_id = "GATE"

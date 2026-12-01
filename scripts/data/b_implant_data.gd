@@ -1,5 +1,5 @@
 class_name BImplantData
-extends BContentData
+extends BTaggedData
 ## A Takeover implant (implants.json). `plus` is the text of its upgraded (+) version; the numbers are in
 ## the texts until S1b.
 
@@ -16,6 +16,13 @@ extends BContentData
 @export var new_1130: bool = false
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template rarity: STARTER, COMMON, UNCOMMON, RARE, EPIC or UNIQUE ("" = none).
+@export var rarity5: String = ""
+## The modes the implant works in (today NETRUN).
+@export var applies_to: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

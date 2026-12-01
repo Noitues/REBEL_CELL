@@ -9,5 +9,9 @@ text = "changes where units walk (gate, lure)"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_redirect"
 proto_id = "REDIRECT"

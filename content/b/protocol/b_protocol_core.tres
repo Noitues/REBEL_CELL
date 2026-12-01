@@ -31,5 +31,14 @@ ops = {
 }]
 }
 raid_role = "server keys (the corp HQ route is shown)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "BLOCK"
+}
 id = &"b_protocol_core"
 proto_id = "CORE"

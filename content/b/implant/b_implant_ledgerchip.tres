@@ -27,5 +27,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+}
 id = &"b_implant_ledgerchip"
 proto_id = "LEDGERCHIP"

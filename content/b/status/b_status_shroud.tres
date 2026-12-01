@@ -31,5 +31,15 @@ duration_rule = "used"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "GUARDED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_shroud"
 proto_id = "SHROUD"

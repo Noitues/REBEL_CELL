@@ -18,6 +18,7 @@ func _init() -> void:
 	errors.append_array(RoofPropAssetChecks.errors())  # ART-5 5e
 	errors.append_array(_letterhead_errors(registry))  # M14 FOLLOW-UP
 	errors.append_array(_opening_errors())  # SY4b: the opening rule over every fight sequence
+	errors.append_array(TagVocab.check_all())  # SY18: closed tag vocabulary, an unknown tag on any row is an error
 	for e in errors:
 		printerr("  - ", e)
 	print("Content: %d resources, %d ids, config %s, motion %s." % [

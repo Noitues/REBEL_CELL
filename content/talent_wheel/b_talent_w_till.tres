@@ -18,5 +18,16 @@ ops = {
 tier = "MINOR"
 tag = "ECON"
 new_1129 = true
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_till"
 proto_id = "W_TILL"

@@ -36,5 +36,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "GAIN"
+}
 id = &"b_implant_hotstreak"
 proto_id = "HOTSTREAK"

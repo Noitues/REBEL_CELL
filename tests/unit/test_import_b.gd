@@ -31,6 +31,7 @@ const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig
 	"b_jump_driver.gd": ["cr"],  # the credits pay kind, as in b_campaign_session.gd
 	"b_fight_play.gd": ["BLOCK", "BULWARK", "SEALED", "VIRUS"],  # translated words / captions, not the ids
 	"b_game.gd": ["ARCHIVE"],  # the department label (tr)
+	"b_enemy_data.gd": ["SOLO"],  # SY18: the enemy group axis word SOLO (tags.json enemy_behavior), not the mod
 	"b_dossier_screen.gd": ["ARCHIVE", "COMBO"]}  # captions (tr)  # HQ A8: the work order's STAR stepper caption (tr), not the talent
 
 var _lib: RefCounted = null
@@ -160,7 +161,7 @@ func test_talent_wheel_config_and_talents_are_generated_and_equal_the_shipped_fi
 
 func test_the_raid_kit_is_imported() -> void:
 	var want: Dictionary = {"weapon": 25, "mod": 11, "device": 11, "device_link": 6, "unit": 10, "doctrine": 8, "raid_level": 3, "chain": 7,
-		"role": 10, "rbuild": 9, "layout": 16, "layout_sample": 12, "ref_crew": 60, "raid_rules": 1, "raid_mix_set": 15, "raid_counter": 10}
+		"role": 10, "rbuild": 9, "layout": 16, "layout_sample": 12, "ref_crew": 60, "raid_rules": 1, "raid_mix_set": 15, "raid_counter": 10, "enemy": 10, "tag_vocab": 1}
 	for kind in want.keys():
 		assert_eq(_lib.kinds[kind].size(), int(want[kind]), "%s rows imported" % kind)
 		assert_true(DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(Lib.DEFAULT_CONTENT).path_join(kind)), "content/b/%s exists" % kind)

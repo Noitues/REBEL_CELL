@@ -23,5 +23,16 @@ ops = {
 tier = "SIGNATURE"
 tag = "DAMAGE"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "SAPPER"
+grower_tier = "SIGNATURE"
 id = &"b_talent_w_wreck"
 proto_id = "W_WRECK"

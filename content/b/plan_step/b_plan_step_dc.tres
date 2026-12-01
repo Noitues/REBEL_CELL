@@ -21,5 +21,14 @@ ops = {
 "op": "junk_in"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CREATE"
+}
 id = &"b_plan_step_dc"
 proto_id = "dc"

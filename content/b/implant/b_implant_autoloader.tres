@@ -26,5 +26,16 @@ ops = {
 "stage": "fire_out"
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": ["IF_SCOPE"],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_autoloader"
 proto_id = "AUTOLOADER"

@@ -32,5 +32,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. COST: playing it costs you 1 health."
 text_up1 = "UNIQUE POWER (lasts the fight): each pointer that lands on a corp segment also hits it for 5. Costs 1. COST: playing it costs you 1 health."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "DAMAGE"
+}
 id = &"b_unique_u_ptr"
 proto_id = "U_PTR"

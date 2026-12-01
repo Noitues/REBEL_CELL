@@ -1,5 +1,5 @@
 class_name BPlanStepData
-extends BContentData
+extends BTaggedData
 ## One corp plan step (plans.json `steps`): a display name and a list of effects, each as data
 ## `{kind, params}`. The kinds are the closed vocabulary below (the plan step runner, slice S4, has one
 ## handler per kind); an unknown kind fails the importer. The plan step WAVE of the prototype is the

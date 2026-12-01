@@ -1,5 +1,5 @@
 class_name BUnitData
-extends BContentData
+extends BTaggedData
 ## A raid unit (units.json `units`). `hp_lever` names the raid lever that holds its health, `hp_value` is that
 ## lever's value in the export (the importer checks they agree). spd = cells per tick, br = barricade smash
 ## taken to break, smash = barricade damage it deals; armor = hits of that damage or less do nothing.

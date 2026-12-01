@@ -54,5 +54,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "COMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("AUTO")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_smg"
 proto_id = "SMG"

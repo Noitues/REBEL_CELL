@@ -18,5 +18,16 @@ ops = {
 "rule": "nudge_snap"
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("STEER")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_snapnudge"
 proto_id = "SNAPNUDGE"

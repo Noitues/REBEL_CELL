@@ -18,5 +18,16 @@ ops = {
 tier = "MINOR"
 tag = "SNIPE"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_tracer"
 proto_id = "W_TRACER"

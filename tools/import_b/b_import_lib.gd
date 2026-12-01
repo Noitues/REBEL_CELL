@@ -95,7 +95,12 @@ const KIND_SPECS: Array = [
 	# --- SY15 (V58d): the per-Heat corp unit mix and the counter chart (data only for now) ---
 	{"kind": "raid_mix_set", "file": "raid_mix", "path": "sets", "script": "b_raid_mix_set_data", "klass": "BRaidMixSetData", "rename": {}},
 	{"kind": "raid_counter", "file": "raid_counter", "path": "counters", "script": "b_raid_counter_data", "klass": "BRaidCounterData", "rename": {}},
+	# --- SY18 (TS-A tag schema): the 10 raid units in template words (the id is the unit id of units.json) ---
+	{"kind": "enemy", "file": "enemies", "path": "rows", "script": "b_enemy_data", "klass": "BEnemyData", "rename": {"name": "display_name"}},
 ]
+## SY18: export keys that are GDScript keywords or taken, by the property that holds them on every schema class (a kind's own
+## `rename` wins): the template axis `class` and the row's `hook` ({trigger, filters, verb, scaler}, null = a row with no ops).
+const TAG_RENAME: Dictionary = {"class": "tag_class", "hook": "tag_hook"}
 ## The singleton resources (one per file group): kind, script, class.
 const SINGLETONS: Array = [
 	{"kind": "takeover_rules", "script": "b_takeover_rules_data", "klass": "BTakeoverRulesData"},
@@ -103,10 +108,12 @@ const SINGLETONS: Array = [
 	{"kind": "campaign_rules", "script": "b_campaign_rules_data", "klass": "BCampaignRulesData"},
 	{"kind": "op_vocabulary", "script": "b_op_vocabulary_data", "klass": "BOpVocabularyData"},
 	{"kind": "raid_rules", "script": "b_raid_rules_data", "klass": "BRaidRulesData"},
+	{"kind": "tag_vocab", "script": "b_tag_vocab_data", "klass": "BTagVocabData"},
 ]
 ## Top-level keys of ops_vocabulary.json; each becomes a field of BOpVocabularyData.
 const OP_VOCABULARY_KEYS: Array[String] = ["amt_forms", "cfg_values", "cond_params", "conditions", "count_params", "counts", "flags",
-	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors"]
+	"hook_doc", "hooks", "internal_statuses", "named_ops", "note", "op_mods", "ops", "raid_fields", "rules", "sel_params", "selectors",
+	"template_words"]
 ## Top-level keys of each imported export file (anything else fails; `note` is prose, not imported).
 ## campaign.json `stations` (v37 stationed cells, v38 site raids; in the port scope, designer 2026-11-15): the keys the importer
 ## knows; anything else fails (a `held` marker included: nothing in the block is held any more).
@@ -135,7 +142,7 @@ const FILE_KEYS: Dictionary = {
 	"weapons": ["note", "reach_shape_levers", "weapon_levers", "weapons"],
 	"mods": ["note", "mods"],
 	"devices": ["note", "link_effects", "devices"],
-	"emplacements": ["note", "kinds", "asset_text", "slot_kinds", "slot_text", "slot_levers", "turret_sites", "levers", "ops"],
+	"emplacements": ["note", "kinds", "asset_text", "slot_kinds", "slot_text", "slot_levers", "turret_sites", "levers", "ops", "asset_rows", "hooks"],
 	"units": ["note", "units"],
 	"doctrines": ["note", "order", "doctrines", "punish", "doctrine_synergy"],
 	"raid_levels": ["note", "levers", "raid_levers", "heat_hp_pct_samples", "fights", "raid_heats"],
@@ -155,6 +162,12 @@ const FILE_KEYS: Dictionary = {
 	"cell_doctrine": ["note", "rows"],
 	"talent_wheel_config": ["note", "lever", "wheelRule", "config", "page_levers", "rules", "moves", "state"],
 	"talent_wheel": ["note", "talents"],
+	# SY18 (TS-A): the tag vocabulary (one resource, b_tag_vocab), the unit rows in template words, and the two schema-only tables
+	"tags": ["note", "template_sha", "families", "axes", "damage_types", "damage_tag_text", "carries", "bounds", "hook_ref", "legacy_map"],
+	"hooks": ["note", "template_sha", "triggers", "filters", "scalers", "verbs"],
+	"enemies": ["note", "schema", "rows"],
+	"assists": ["note", "schema", "rows"],
+	"boss_abilities": ["note", "schema", "rows"],
 }
 
 ## SY9: content/config/b_talent_wheel_config.tres (BTalentWheelConfigData) is generated from talent_wheel_config.json and
@@ -169,6 +182,7 @@ const WHEEL_PORT_FIELDS: Dictionary = {"tag_colors": {"BLOCK": "INK", "BOMBARD":
 	"KIT": "INK", "MEND": "TALENT_GREEN", "SHRED": "CELL_PINK", "SLOW": "TALENT_TEAL", "SNIPE": "NEON_VIOLET", "SUPPORT": "TALENT_TEAL"}}
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
 const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
+	["object_type", "str"], ["scope", "str"], ["family", "strs"], ["tag_hook", "dict"], ["tag_class", "str"], ["grower_tier", "str"],
 	["id", "id"], ["proto_id", "str"]]
 const WHEEL_TALENT_DIR := "talent_wheel"
 
@@ -178,7 +192,8 @@ const CELL_FIELDS: Array = [["doctrine_on", "bool"], ["slots_max", "int"], ["pic
 const CELL_CONFIG_FILE := "b_cell_config.tres"
 ## One doctrine row's fields, in the .tres property order (id and proto_id last, like every per-row kind).
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
-	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["id", "id"], ["proto_id", "str"]]
+	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["object_type", "str"], ["scope", "str"], ["family", "strs"],
+	["campaign_tag", "str"], ["id", "id"], ["proto_id", "str"]]
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -221,6 +236,9 @@ var _seen_ids: Dictionary = {}
 var _lever_values: Dictionary = {}
 ## op id -> uses at the top level of every ops list (set by build()).
 var ops_used: Dictionary = {}
+## SY18: rows with a hook dictionary / a null hook over every imported table (the export's tags.hook_rows / tags.hook_null_rows).
+var hook_rows: int = 0
+var hook_null_rows: int = 0
 
 
 ## Parses every export file under `dir`. Returns false (with errors) when a file is missing or unreadable.
@@ -431,6 +449,14 @@ func _build_cell() -> void:
 		_err("export_info cell_doctrine.json count %s != %d rows" % [counts.get("cell_doctrine.json", -1), cell_rows.size()])
 
 
+## SY18: the export's key of schema property `name` (TAG_RENAME inverted: tag_class -> class, tag_hook -> hook).
+static func export_key(name: String) -> String:
+	for k in TAG_RENAME.keys():
+		if TAG_RENAME[k] == name:
+			return String(k)
+	return name
+
+
 ## Builds wheel_props (talent_wheel_config.json `config`) and wheel_rows (talent_wheel.json `talents`): unknown, missing or mistyped field = error.
 func _build_wheel() -> void:
 	wheel_props = {}
@@ -454,17 +480,20 @@ func _build_wheel() -> void:
 	var rows: Array = export["talent_wheel"]["talents"]
 	var rnames: Array = []
 	for f in WHEEL_TALENT_FIELDS:
-		rnames.append(f[0])
+		rnames.append(export_key(String(f[0])))
 	var seen: Dictionary = {}
 	for r in rows:
 		var row: Dictionary = r
 		row[NEW_FLAG] = (new_tagged.get("talent_wheel.talents", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in WHEEL_TALENT_FIELDS:
-			if not row.has(f[0]):
-				_err("talent_wheel.json: row %s: field %s missing" % [row.get("id", "?"), f[0]])
+			var key: String = export_key(String(f[0]))
+			if not row.has(key):
+				_err("talent_wheel.json: row %s: field %s missing" % [row.get("id", "?"), key])
 				continue
-			props[f[0]] = _typed_value("talent_wheel.json: %s.%s" % [row.get("id", "?"), f[0]], row[f[0]], String(f[1]))
+			if key == "hook":
+				_count_hook(row[key])
+			props[f[0]] = _typed_value("talent_wheel.json: %s.%s" % [row.get("id", "?"), key], row[key] if row[key] != null else {}, String(f[1]))
 		for k in row.keys():
 			if not rnames.has(k):
 				_err("talent_wheel.json: row %s: unknown field %s (add it to WHEEL_TALENT_FIELDS)" % [row.get("id", "?"), k])
@@ -549,6 +578,8 @@ func build() -> bool:
 	configs = {}
 	_seen_ids = {}
 	_info_cache = {}
+	hook_rows = 0
+	hook_null_rows = 0
 	report = PackedStringArray()
 	if not errors.is_empty():
 		return false
@@ -842,6 +873,14 @@ func _coerce(v: Variant, type: int, default_v: Variant, where: String) -> Varian
 	return default_v
 
 
+## SY18: counts one row's `hook` (a dictionary, or null for a row with no ops) for the census against export_info `tags.hook_rows`.
+func _count_hook(v: Variant) -> void:
+	if v is Dictionary:
+		hook_rows += 1
+	elif v == null:
+		hook_null_rows += 1
+
+
 ## Maps one export row (already shaped by a hook) to a full property dictionary: every schema property
 ## present (explicit defaults), unknown keys an error.
 func _map_row(spec: Dictionary, row: Dictionary, where: String) -> Dictionary:
@@ -854,7 +893,9 @@ func _map_row(spec: Dictionary, row: Dictionary, where: String) -> Dictionary:
 		var k: String = String(key)
 		if k == "id":
 			continue
-		var pname: String = String(rename[k]) if rename.has(k) else snake(k)
+		var pname: String = String(rename[k]) if rename.has(k) else (String(TAG_RENAME[k]) if TAG_RENAME.has(k) else snake(k))
+		if k == "hook":
+			_count_hook(row[k])
 		if pname == "id" or pname == "proto_id" or not info["types"].has(pname):
 			_err("%s: unknown field '%s' (-> '%s') for %s" % [where, k, pname, spec["klass"]])
 			continue
@@ -1256,6 +1297,26 @@ func _single(kind: String, fields: Dictionary) -> void:
 	_add(kind, spec["klass"], spec["script"], kind, props, kind)
 
 
+## SY18 (TS-A): the one tag vocabulary resource from tags.json + hooks.json (+ the schema and rows of assists.json / boss_abilities.json).
+## The two files carry the template sha; they must agree. The emplacement hooks count as hooked rows (export_info tags.hook_rows).
+func _build_tag_vocab() -> void:
+	var t: Dictionary = export["tags"]
+	var h: Dictionary = export["hooks"]
+	if String(t["template_sha"]) != String(h["template_sha"]):
+		_err("tags.json / hooks.json: template sha differs (%s, %s)" % [t["template_sha"], h["template_sha"]])
+	var a: Dictionary = export["assists"]
+	var b: Dictionary = export["boss_abilities"]
+	_single("tag_vocab", {
+		"tags_note": t["note"], "hooks_note": h["note"], "template_sha": t["template_sha"], "families": t["families"], "axes": t["axes"],
+		"damage_types": t["damage_types"], "damage_tag_text": t["damage_tag_text"], "carries": t["carries"], "bounds": t["bounds"],
+		"hook_ref": t["hook_ref"], "legacy_map": t["legacy_map"],
+		"triggers": h["triggers"], "filters": h["filters"], "scalers": h["scalers"], "verbs": h["verbs"],
+		"assist_schema": a["schema"], "assist_rows": a["rows"], "boss_ability_schema": b["schema"], "boss_ability_rows": b["rows"],
+	})
+	for k in (export["emplacements"]["hooks"] as Dictionary).keys():
+		_count_hook(export["emplacements"]["hooks"][k])
+
+
 func _build_singletons() -> void:
 	var cards: Dictionary = export["cards"]
 	var st: Dictionary = export["strength_table"]
@@ -1310,6 +1371,7 @@ func _build_singletons() -> void:
 	for k in OP_VOCABULARY_KEYS:
 		vocab_fields[k] = export["ops_vocabulary"][k]
 	_single("op_vocabulary", vocab_fields)
+	_build_tag_vocab()
 	var weapons: Dictionary = export["weapons"]
 	var emp: Dictionary = export["emplacements"]
 	var rl: Dictionary = export["raid_levels"]
@@ -1328,6 +1390,8 @@ func _build_singletons() -> void:
 		"emplacement_levers": emp["levers"],
 		"turret_sites": emp["turret_sites"],
 		"emplacement_ops": emp["ops"],
+		"site_asset_rows": emp["asset_rows"],
+		"emplacement_hooks": emp["hooks"],
 		"site_slot_levers": export["site_slots"]["levers"],
 		"raid_level_levers": rl["levers"],
 		"raid_round_levers": rl["raid_levers"],
@@ -1792,12 +1856,24 @@ func _report_counts() -> void:
 			["weapons.json", "weapon"], ["mods.json", "mod"], ["devices.json", "device"], ["units.json", "unit"],
 			["doctrines.json", "doctrine"], ["raid_levels.json", "raid_level"], ["chains.json", "chain"], ["rbuilds.json", "rbuild"],
 			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"],
-			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"]]:
+			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"], ["enemies.json", "enemy"]]:
 		var want: int = int(counts[pair[0]])
 		var got: int = int(by_file.get(pair[1], 0))
 		lines.append("%s: export %d, imported %d (%s)" % [pair[0], want, got, pair[1]])
 		if want != got:
 			_err("%s: export_info counts %d rows, %d imported" % [pair[0], want, got])
+	# SY18 (TS-A): the vocabulary files, the two schema-only tables and the hook census (export_info tags.hook_rows / hook_null_rows)
+	var vp: Dictionary = kinds["tag_vocab"][0]["props"] if kinds.has("tag_vocab") else {}
+	var n_hooks: int = 0
+	for hl in ["triggers", "filters", "scalers", "verbs"]:
+		n_hooks += (vp.get(hl, []) as Array).size()
+	for tv in [["tags.json", (vp.get("families", {}) as Dictionary).size(), "families"], ["hooks.json", n_hooks, "hook words"],
+			["assists.json", (vp.get("assist_rows", []) as Array).size(), "assist rows"],
+			["boss_abilities.json", (vp.get("boss_ability_rows", []) as Array).size(), "boss ability rows"],
+			["tags.hook_rows", hook_rows, "hooked rows"], ["tags.hook_null_rows", hook_null_rows, "rows with a null hook"]]:
+		lines.append("%s: export %d, imported %d (%s)" % [tv[0], int(counts[tv[0]]), tv[1], tv[2]])
+		if int(counts[tv[0]]) != int(tv[1]):
+			_err("%s: export_info counts %d, %d imported (%s)" % [tv[0], int(counts[tv[0]]), tv[1], tv[2]])
 	# export_info counts that are not a row kind of their own: emplacements = asset kinds, roles = role_tab groups
 	var emp_kinds: int = (export["emplacements"]["kinds"] as Array).size()
 	var role_groups: int = (export["roles"]["role_tab"] as Dictionary).size()

@@ -1,5 +1,5 @@
 class_name BTalentData
-extends BContentData
+extends BTaggedData
 ## A talent (talents.json): an operative level-up pick. Its numbers are in the text and in prototype
 ## functions until S1b; `class_id` "" = open to every class.
 ## PTT2a (designer 2026-11-29, the talent sticker wheel): `tier` and `tag`. The generated talents (content/b/talent) keep both empty;
@@ -22,6 +22,13 @@ const TIERS: Array[String] = [TIER_SIGNATURE, TIER_MAJOR, TIER_MINOR]
 @export var tag: String = ""
 ## SY12 (prototype V57): a gap1129 talent, offered only while the campaign lever gap1129 is 1.
 @export var new_1129: bool = false
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
+## The template tier: SIGNATURE, MAJOR, MINOR or SEAM (the old `tier` stays what the port reads).
+@export var grower_tier: String = ""
 
 
 func kind_name() -> String:

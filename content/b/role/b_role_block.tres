@@ -9,5 +9,9 @@ text = "stops the front (barricades, walls, bulwark)"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_block"
 proto_id = "BLOCK"

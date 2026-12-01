@@ -20,5 +20,16 @@ ops = {
 tier = "SIGNATURE"
 tag = "BLOCK"
 new_1129 = false
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "FIXER"
+grower_tier = "SIGNATURE"
 id = &"b_talent_w_foreman"
 proto_id = "W_FOREMAN"

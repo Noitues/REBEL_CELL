@@ -86,5 +86,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": ["IF_POSITION"],
+"scaler": "PER_COUNT",
+"trigger": "ON_PLAY",
+"verb": "DAMAGE"
+}
 id = &"b_card_domino"
 proto_id = "DOMINO"

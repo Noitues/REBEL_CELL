@@ -9,5 +9,9 @@ text = "keeps blocks standing (repair drone, mender)"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_mend"
 proto_id = "MEND"

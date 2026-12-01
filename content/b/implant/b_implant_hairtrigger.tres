@@ -27,5 +27,16 @@ ops = {
 "st": "TRACED"
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "APPLY"
+}
 id = &"b_implant_hairtrigger"
 proto_id = "HAIRTRIGGER"

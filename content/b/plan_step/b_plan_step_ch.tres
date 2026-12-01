@@ -12,5 +12,9 @@ effects = [{
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_plan_step_ch"
 proto_id = "ch"

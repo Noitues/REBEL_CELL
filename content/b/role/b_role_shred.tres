@@ -9,5 +9,9 @@ text = "exposes targets: every other source then deals more"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_shred"
 proto_id = "SHRED"

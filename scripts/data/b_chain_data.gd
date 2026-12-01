@@ -1,5 +1,5 @@
 class_name BChainData
-extends BContentData
+extends BTaggedData
 ## A role chain (chains.json `chains`): ready when the crew holds a role from each `need` group. `need` is an
 ## Array of role-id lists. The effect is its `ops` (rule_mod r_ch_*); `extra` is the row's parameters (empty in v36).
 

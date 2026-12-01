@@ -84,5 +84,23 @@ ops_tgt_hp_max = []
 why = "no junk payload in your hand"
 up2_rider = "en"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": "EQUAL_TO",
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_recycle"
 proto_id = "RECYCLE"

@@ -33,5 +33,15 @@ duration_rule = ""
 init_lever = "stRebootTurns"
 init_text = false
 runner_debuff = false
+state_id = ""
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_TAKE",
+"verb": "APPLY"
+}
 id = &"b_status_rebootw"
 proto_id = "REBOOTW"

@@ -1,5 +1,5 @@
 class_name BWeaponData
-extends BContentData
+extends BTaggedData
 ## A raid weapon (weapons.json `weapons`): shooting, jamming, building or support gear an operative holds.
 ## Stars: 1 = base, 2 = merged numbers (code, not data), 3 = star3 rider, 4 = star4 rider. Numeric columns
 ## the export leaves null (shots, damage, reach of a building weapon) are -1 = none. A flag the row does not
@@ -42,6 +42,27 @@ const RARITIES: Array[String] = ["common", "uncommon", "rare"]
 
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template rarity: STARTER, COMMON, UNCOMMON, RARE, EPIC or UNIQUE ("" = none).
+@export var rarity5: String = ""
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
+## Template fire patterns: AUTO, HEAVY, RAMP, ALPHA, BUILD, TECH.
+@export var fire_pattern: PackedStringArray = PackedStringArray()
+## Template damage type ("" = the row deals no damage).
+@export var damage_type: String = ""
+## Template damage tags (PIERCE, AP, EXPLOSIVE, LINE ...).
+@export var damage_tags: PackedStringArray = PackedStringArray()
+## DIRECT, PLACED or AURA.
+@export var delivery: String = ""
+## NEAR, MID or FAR.
+@export var range_band: String = ""
+## Enemy words this is strong against.
+@export var strong_vs: PackedStringArray = PackedStringArray()
+## States this applies (template state words).
+@export var applies: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

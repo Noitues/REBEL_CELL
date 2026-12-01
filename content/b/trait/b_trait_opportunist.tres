@@ -17,5 +17,15 @@ ops = {
 "op": "r_act"
 }]
 }
+tag_class = "NEUTRAL"
+object_type = "TRAIT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_trait_opportunist"
 proto_id = "OPPORTUNIST"

@@ -15,5 +15,14 @@ ops = {
 "op": "purge_marks"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+}
 id = &"b_plan_step_pg"
 proto_id = "pg"

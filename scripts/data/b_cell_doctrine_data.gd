@@ -29,6 +29,12 @@ const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 @export var combo_of: PackedStringArray = PackedStringArray()
 ## SY12 (prototype V57): a gap1129 sticker, offered only while the campaign lever gap1129 is 1.
 @export var new_1129: bool = false
+## SY18 (prototype TS-A tag schema, data only): CELL_DOCTRINE, the scope of the effect (NETRUN / RAID / CAMPAIGN), families (empty until
+## the depth pass) and the campaign tag (CREW, INFO or WAR).
+@export var object_type: String = ""
+@export var scope: String = ""
+@export var family: PackedStringArray = PackedStringArray()
+@export var campaign_tag: String = ""
 
 
 func kind_name() -> String:

@@ -26,5 +26,14 @@ ops = {
 }]
 }
 raid_role = "nothing (cold storage)"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "APPLY"
+}
 id = &"b_protocol_ice"
 proto_id = "ICE"

@@ -24,5 +24,16 @@ ops = {
 }]
 }]
 }
+rarity5 = "COMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "APPLY"
+}
 id = &"b_implant_viralload"
 proto_id = "VIRALLOAD"

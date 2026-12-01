@@ -33,5 +33,15 @@ duration_rule = "perm"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "GUARDED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "PER_STACK",
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "DAMAGE"
+}
 id = &"b_status_thorns"
 proto_id = "THORNS"

@@ -102,5 +102,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "en"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": ["IF_COUNT"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_momentum"
 proto_id = "MOMENTUM"

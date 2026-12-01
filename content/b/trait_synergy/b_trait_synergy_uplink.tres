@@ -18,5 +18,14 @@ ops = {
 "to": "all_ops"
 }]
 }
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_trait_synergy_uplink"
 proto_id = "UPLINK"

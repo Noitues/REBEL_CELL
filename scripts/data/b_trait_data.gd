@@ -1,5 +1,5 @@
 class_name BTraitData
-extends BContentData
+extends BTaggedData
 ## An operative trait (traits.json), rolled at recruit. `signature_for` lists the classes whose signature
 ## set holds it (traits.json `class_signature`).
 
@@ -8,6 +8,11 @@ extends BContentData
 @export var signature_for: PackedStringArray = PackedStringArray()
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
 
 
 func kind_name() -> String:

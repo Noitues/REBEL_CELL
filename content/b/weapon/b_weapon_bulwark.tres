@@ -48,5 +48,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("BUILD")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "PLACED"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_bulwark"
 proto_id = "BULWARK"

@@ -1,5 +1,5 @@
 class_name BTraitSynergyData
-extends BContentData
+extends BTaggedData
 ## A trait x weapon-tag synergy (traits.json `synergies`, with the short text of `pair_synergies`).
 
 ## The weapon tag group (HEAVY, EXPLOSIVE, ...).

@@ -95,5 +95,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}
+rarity5 = "UNCOMMON"
+tag_class = "GUNNER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": ["IF_SEGMENT_TYPE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "BLOCK"
+}
 id = &"b_card_hardpoint"
 proto_id = "HARDPOINT"

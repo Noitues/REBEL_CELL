@@ -24,5 +24,16 @@ ops = {
 tier = ""
 tag = ""
 new_1129 = false
+tag_class = "HACKER"
+grower_tier = "SIGNATURE"
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("CORRODE")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_talent_static"
 proto_id = "STATIC"

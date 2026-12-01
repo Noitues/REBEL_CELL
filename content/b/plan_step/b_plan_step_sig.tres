@@ -36,5 +36,14 @@ ops = {
 "st": "TRACED"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "DAMAGE"
+}
 id = &"b_plan_step_sig"
 proto_id = "sig"

@@ -25,5 +25,14 @@ ops = {
 }]
 }
 raid_role = "+1 starting energy or a trap"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "MODIFY_RULE"
+}
 id = &"b_protocol_cache"
 proto_id = "CACHE"

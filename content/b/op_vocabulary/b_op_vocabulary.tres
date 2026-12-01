@@ -77,7 +77,8 @@ ops = {
 "params": {
 "kind": "enum:crush,wave"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MOVE"
 },
 "aim_land": {
 "desc": "the locked CRUSH hits for n ignoring GUARD / BULWARK, or the WAVE runs its path (wavePath); each segment it takes costs pen health (ev.crushPen)",
@@ -87,7 +88,8 @@ ops = {
 "n": "amt",
 "pen": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MOVE"
 },
 "barrier": {
 "desc": "a bar between two neighboring segments: the listed crossings do not pass it for the given side's turn (WALL, PWALL)",
@@ -97,7 +99,8 @@ ops = {
 "for": "enum:runner,corp",
 "turns": "int"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "BLOCK"
 },
 "branch": {
 "desc": "conditional op list; with sel: run then / else once per selected segment (selector 'it' inside)",
@@ -108,7 +111,8 @@ ops = {
 "sel": "sel",
 "then": "ops"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "cancel": {
 "desc": "the hooked event does not happen (STUN / SCRAMBLE / SEALED skip a protocol; ANTIBODY refuses a status; FILTER refuses a drawn junk card)",
@@ -116,7 +120,8 @@ ops = {
 "params": {
 "what": "enum:protocol,status_land,draw,hit"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "charge": {
 "desc": "push a DELAYED charge; delay through delayOf (FUSEWIRE hook) unless fixed",
@@ -131,7 +136,8 @@ ops = {
 "skip_charged": "bool",
 "splash": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "charges_advance": {
 "desc": "left = max(floor, left - n)",
@@ -140,13 +146,15 @@ ops = {
 "floor": "int",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "charges_detonate": {
 "desc": "every charge goes off now (fireCharges), list emptied first",
 "hook": "play",
 "params": {},
-"rng": "none"
+"rng": "none",
+"template_word": "DAMAGE"
 },
 "clear_debuffs": {
 "desc": "remove runner debuffs (statuses.json debuffs order); n 0 = all, else the first n present; our_virus clears virus on your segments",
@@ -155,7 +163,8 @@ ops = {
 "n": "int",
 "our_virus": "bool"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "clear_virus": {
 "desc": "virus = 0",
@@ -163,7 +172,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "cost_mod": {
 "desc": "change a card's cost: add (negative = cheaper) or set, floor 0; per_copy_in_hand multiplies add by the copies of the holder junk card in hand, capped by cap_total (TOLL)",
@@ -178,7 +188,8 @@ ops = {
 "tag": "str",
 "which": "enum:first_in_turn,kind,tag,all_but_answers,first_while_zd"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "damage_mod": {
 "desc": "add or percent change to a hit, in E1 order; cap = the hit deals at most cap (ANTIVIRUS); sel = only hits on these segments",
@@ -196,7 +207,8 @@ ops = {
 "src": "enum:card,area,virus,protocol,counter,any,fire_card,hostile,dominant_prev,charge,tether",
 "stage": "enum:hitmods_pre,hitmods_card,hitmods_area,gun_first,hit0_protocol,hit0_shield,hit0_ours,hit0_corp,virus_tick,corrode_tick,fire_out,proto_out,charge_out"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "defuse": {
 "desc": "remove n of your TIME BOMB charges, oldest first, before charges tick (DEMINER)",
@@ -204,7 +216,8 @@ ops = {
 "params": {
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "disarm_type": {
 "desc": "disarm the type of the target",
@@ -212,7 +225,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "draw": {
 "desc": "drawN; ctrl adds ctrlDraw (CONTROL build bonus); nudge marks a NUDGE draw (GYROSTAB hook); when now_or_next: drawN in play, bonusD at END TURN (your CACHE fire)",
@@ -223,7 +237,8 @@ ops = {
 "nudge": "bool",
 "when": "enum:now,now_or_next"
 },
-"rng": "fight stream: one shuffle of the discard (sorted by card id) when the draw pile empties"
+"rng": "fight stream: one shuffle of the discard (sorted by card id) when the draw pile empties",
+"template_word": "DRAW"
 },
 "draw_to": {
 "desc": "draw until the hand holds n",
@@ -231,7 +246,8 @@ ops = {
 "params": {
 "n": "amt"
 },
-"rng": "as draw"
+"rng": "as draw",
+"template_word": "DRAW"
 },
 "draw_until_kind": {
 "desc": "draw one at a time up to max, stop after drawing a card of kind or when nothing is drawn",
@@ -240,7 +256,8 @@ ops = {
 "kind": "kind",
 "max": "amt"
 },
-"rng": "as draw"
+"rng": "as draw",
+"template_word": "DRAW"
 },
 "energy": {
 "desc": "now: s.en += n; next: bonusE += n; now_or_next = now in the play phase, bonusE at END TURN (your SPAWNER fire)",
@@ -249,7 +266,8 @@ ops = {
 "n": "amt",
 "when": "enum:now,next,now_or_next"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "GAIN"
 },
 "fight_flag": {
 "desc": "a yes / no fight rule switched on by content (the flags table)",
@@ -257,7 +275,8 @@ ops = {
 "params": {
 "flag": "enum:flags"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "fire": {
 "desc": "the segment fires for you (E2 fire); repeats re-check ownership; sel snapshotted first; order round_robin cycles the list (SUPPRESSION); spike = a one-off fire whose hits do not chain into another fire (LIVE WIRE, DEAD MAN'S SWITCH: spikeFire)",
@@ -268,7 +287,8 @@ ops = {
 "spike": "bool",
 "times": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "REPEAT"
 },
 "guard": {
 "desc": "GUARD hits on the segment; imp_bonus lets guard-bonus hooks (BLASTDOORS) add",
@@ -279,7 +299,8 @@ ops = {
 "n": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "BLOCK"
 },
 "heal": {
 "desc": "+n integrity",
@@ -288,7 +309,8 @@ ops = {
 "n": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "BLOCK"
 },
 "health_mod": {
 "desc": "change this END TURN's health cost: add n, double it, or absorb up to n (consume = the stacks absorbed are used up)",
@@ -298,7 +320,8 @@ ops = {
 "mode": "enum:add,double,absorb",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "hit": {
 "desc": "damage through hit() (E1 order: hitMods, hit0, flip at 0). src card = a card hit; virus = ignores shields, counts as virus; nb_sel / nb_n: the listed neighbors (taken before the main hit) are hit for nb_n after it (SCATTER); ignore_block: GUARD and BULWARK do not apply (CRUSH); no_fire_out: a fire hit (src plain) that takes no fire_out modifiers (CORE: page fire L1126 hits for 1, aut is only in the NODE / TURRET branches); no_jam: selector corp_switched_off without the JAM clause (U_DISABLE); live_if: a segment condition re-checked as the hit reaches each listed segment (GUNLINE, DOMINO: a segment taken by an earlier hit of the op counts), the fight-wide counts of n read once before the first; src plain = an unattributed hit outside the play phase (no card modifiers); cm = COUNTERMEASURE-class reflect",
@@ -315,7 +338,8 @@ ops = {
 "src": "enum:card,virus,area,protocol,counter,tick,tether,plan,cm,plain",
 "wall": "bool"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "DAMAGE"
 },
 "immune": {
 "desc": "the holder is immune to the listed things while the status lasts (SEALED)",
@@ -323,7 +347,8 @@ ops = {
 "params": {
 "to": "list:enum:damage,status,take,target,protocol,counter,tick,expire,reseal"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "junk_exhaust": {
 "desc": "exhaust junk from hand, worst first (junk.json order); result = count",
@@ -334,7 +359,8 @@ ops = {
 "n": "amt",
 "self": "bool"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "junk_in": {
 "desc": "n junk cards (ids 9001..) appended to the draw pile, then the pile is shuffled",
@@ -343,7 +369,8 @@ ops = {
 "card": "card",
 "n": "amt"
 },
-"rng": "fight stream: one shuffle of the draw pile after the cards are added (junkIn)"
+"rng": "fight stream: one shuffle of the draw pile after the cards are added (junkIn)",
+"template_word": "CREATE"
 },
 "lockon": {
 "desc": "add to s.lockon (skips those already locked)",
@@ -351,7 +378,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "mark": {
 "desc": "mark()",
@@ -359,13 +387,15 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "mark_spread": {
 "desc": "each mark held (index order snapshot) marks its corp neighbors (nbx 'p') that are unmarked (U_MARK)",
 "hook": "end.pre",
 "params": {},
-"rng": "none"
+"rng": "none",
+"template_word": "SPREAD"
 },
 "named": {
 "desc": "a behavior that fits no shared op; each listed in named_ops with its reason",
@@ -374,7 +404,8 @@ ops = {
 "args": "dict",
 "id": "enum:named_ops"
 },
-"rng": "per named op"
+"rng": "per named op",
+"template_word": "MODIFY_RULE"
 },
 "nudge": {
 "desc": "spin +/- n in the chosen direction; snap_ok lets nudge hooks (LONGNUDGE, SNAPNUDGE) change it",
@@ -383,7 +414,8 @@ ops = {
 "n": "amt",
 "snap_ok": "bool"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MOVE"
 },
 "play_lock": {
 "desc": "while the holder card is in hand, no other card can be played except cards with except_tag (HANDSHAKE)",
@@ -391,7 +423,8 @@ ops = {
 "params": {
 "except_tag": "str"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "power": {
 "desc": "s.powers[id] = 1; the power's own trigger / modifier rows say what it does",
@@ -399,7 +432,8 @@ ops = {
 "params": {
 "id": "enum:powers"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "CREATE"
 },
 "purge_marks": {
 "desc": "clear every mark (and every charge when charges)",
@@ -407,7 +441,8 @@ ops = {
 "params": {
 "charges": "bool"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "r_act": {
 "desc": "set / add / max / multiply one field of the act (or the operator calc for scope op fields); n = 1 for a flag",
@@ -418,7 +453,8 @@ ops = {
 "mode": "enum:set,add,max,mul",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "r_aura": {
 "desc": "change a field of every target within radius (Chebyshev from the holder's spot or the device cell); all_ops ignores radius",
@@ -431,7 +467,8 @@ ops = {
 "radius": "amt",
 "to": "enum:ops,ops_other,all_ops,walls,devices,acts_auto"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "r_wave": {
 "desc": "rewrite wave letters: letter from at index i with i % every == at (every 1 = all) becomes the string to (one or more unit letters)",
@@ -442,7 +479,8 @@ ops = {
 "from": "enum:T,B,H,R,D,S,W,M,F,E",
 "to": "str"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "r_wave_append": {
 "desc": "append unit letters to every wave string",
@@ -450,7 +488,8 @@ ops = {
 "params": {
 "to": "str"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "CREATE"
 },
 "replay_card": {
 "desc": "the card just played happens a second time (target re-checked), free, up to max_turn times a turn (U_TWICE); times = repeat it n times in a row, each only while its corp target is alive (TWIN BREACH, via a trigger with once turn and card_is)",
@@ -462,7 +501,8 @@ ops = {
 "skip_kinds": "list:kind",
 "times": "amt"
 },
-"rng": "as the card"
+"rng": "as the card",
+"template_word": "REPEAT"
 },
 "retake": {
 "desc": "the corp takes the selected segment of yours back whatever its integrity (flip): it does nothing until the next END TURN; records the cause",
@@ -470,7 +510,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MOVE"
 },
 "rule_mod": {
 "desc": "change one named engine rule number (the rules table lists each with its engine place); content supplies the number, the engine owns the rule",
@@ -483,7 +524,8 @@ ops = {
 "tag": "str",
 "types": "list:type"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "runner_heal": {
 "desc": "runner health + n x cardHeal, capped at max (only when cardHeal > 0)",
@@ -491,7 +533,8 @@ ops = {
 "params": {
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "GAIN"
 },
 "scramble": {
 "desc": "add to s.scram",
@@ -499,7 +542,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "scrub": {
 "desc": "remove up to n virus (all = every virus) from every corp segment (scrubVirus)",
@@ -508,13 +552,15 @@ ops = {
 "all": "bool",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "seal_corp": {
 "desc": "the corp SEALs the segments sealPick chooses, for your next turn",
 "hook": "plan step",
 "params": {},
-"rng": "none"
+"rng": "none",
+"template_word": "PLACE"
 },
 "seal_own": {
 "desc": "sealMine; pay = energy per absorbed hit (x sealPay), up to pay_n hits",
@@ -524,13 +570,15 @@ ops = {
 "pay_n": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "PLACE"
 },
 "shuffle_discard": {
 "desc": "RECURSION",
 "hook": "play",
 "params": {},
-"rng": "fight stream: one shuffle of the draw pile followed by the discard sorted by id (only the discard is sorted)"
+"rng": "fight stream: one shuffle of the draw pile followed by the discard sorted by id (only the discard is sorted)",
+"template_word": "DRAW"
 },
 "spend_hp": {
 "desc": "take min(max, hp - keep) integrity from the segment; result = spent",
@@ -540,7 +588,8 @@ ops = {
 "max": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "GAIN"
 },
 "stack_mul": {
 "desc": "multiply existing stacks (CASCADE); virus_if: +1 virus on segments that had that status",
@@ -551,7 +600,8 @@ ops = {
 "sts": "list:st",
 "virus_if": "st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "start_mod": {
 "desc": "a fight-config number changed by content; per holder = once per crew operative holding the talent",
@@ -562,7 +612,8 @@ ops = {
 "n": "amt",
 "per": "enum:none,holder"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "start_status": {
 "desc": "a status at fight start (runner or every corp segment)",
@@ -573,7 +624,8 @@ ops = {
 "sel": "sel",
 "st": "st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "status": {
 "desc": "giveSt: add n stacks of st (runner or segment; LENS / ANTIBODY hooks apply)",
@@ -583,7 +635,8 @@ ops = {
 "sel": "sel",
 "st": "st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "status_extend": {
 "desc": "a status of sts given by you to that side lands with n more stacks (LENS)",
@@ -593,7 +646,8 @@ ops = {
 "side": "enum:corp,runner,any",
 "sts": "list:st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "status_set": {
 "desc": "set the stacks of st to n (0 removes, unless keep: the status stays at 0 as the page's STUN does; STUN -> STUNCD, TRACED cleared after doubling, REBOOT waits at 1)",
@@ -604,7 +658,8 @@ ops = {
 "sel": "sel",
 "st": "st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "take": {
 "desc": "flip the segment to you whatever its integrity; + energy now",
@@ -613,7 +668,8 @@ ops = {
 "energy": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "DAMAGE"
 },
 "trigger": {
 "desc": "run ops when the hook fires (powers, implants, uniques, build riders); prio orders rows on the same hook (prototype code order)",
@@ -626,7 +682,8 @@ ops = {
 "prio": "int",
 "then": "ops"
 },
-"rng": "as the ops"
+"rng": "as the ops",
+"template_word": "MODIFY_RULE"
 },
 "turn_flag": {
 "desc": "a this-END-TURN switch; bulwark n = cfg.bulwark x n; countermeasure n on the target",
@@ -636,7 +693,8 @@ ops = {
 "n": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "unmark": {
 "desc": "clear marks (all when sel corp_marked)",
@@ -644,7 +702,8 @@ ops = {
 "params": {
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 },
 "virus": {
 "desc": "virus on segments: add n; double; seed1 = set 1 where 0; add_up_to_own = add min(n, own virus)",
@@ -654,7 +713,8 @@ ops = {
 "n": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "APPLY"
 },
 "virus_purge_hit": {
 "desc": "remove all virus from the segment, then hit it for per x removed (src virus)",
@@ -663,7 +723,8 @@ ops = {
 "per": "amt",
 "sel": "sel"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "DAMAGE"
 },
 "virus_spread": {
 "desc": "every listed infected corp segment gives n virus to each corp neighbor (nbx 'p'); list snapshotted first",
@@ -672,7 +733,8 @@ ops = {
 "from": "sel",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "SPREAD"
 },
 "wall_corp": {
 "desc": "the corp raises WALL bars (wallPick; split = n walls cutting the corp segments into equal groups, CAISSON)",
@@ -681,7 +743,8 @@ ops = {
 "n": "amt",
 "rule": "enum:plan,split"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "PLACE"
 },
 "wall_own": {
 "desc": "PWALL bars between two of your segments",
@@ -690,7 +753,8 @@ ops = {
 "mode": "enum:beside_target,lowest",
 "n": "amt"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "PLACE"
 },
 "wheel_status_reset": {
 "desc": "ENRAGE to 0, ADAPT forgets",
@@ -698,7 +762,8 @@ ops = {
 "params": {
 "sts": "list:st"
 },
-"rng": "none"
+"rng": "none",
+"template_word": "MODIFY_RULE"
 }
 }
 hooks = PackedStringArray("play.after", "take", "take_first_turn", "lose_seg", "guard_block", "power_played", "card_played", "draw_junk", "fight.start", "turn.start", "end.pre", "end.energy_left", "end.marks", "end.after_ticks", "end.draw", "give_status", "draw_card", "proto.run", "fire.ours", "pointer.lands_corp", "pointer.lands_ours", "hit.after", "hit.overkill", "hit.taken", "hit.protocol_on_ours", "area_hit", "end.ticks", "end.pre_charges", "end.status", "end.hand", "end.clean", "end.health", "turn.energy", "take_virus", "play.before", "r.round_start", "r.tick_start", "r.shot", "r.hit", "r.kill", "r.move", "r.wall_press", "r.wall_break", "r.tick_end", "r.round_end", "r.aftermath")
@@ -1240,6 +1305,173 @@ hook_doc = {
 }
 internal_statuses = {
 "STUNCD": "STUN cooldown counter on a segment (proto L1094; decays at statusEnd L987)"
+}
+template_words = {
+"conditions": {
+"always": null,
+"card_archetype": "IF_FAMILY",
+"card_cost_ge": "IF_COUNT",
+"card_has_tag": "IF_FAMILY",
+"card_is": "IF_FAMILY",
+"card_is_answer": null,
+"card_is_not": "IF_FAMILY",
+"card_kind_is": "IF_FAMILY",
+"card_targets_corp": null,
+"card_took": "IF_COUNT",
+"chain_active": "IF_COUNT",
+"charge_left_gt1": "IF_CHARGED",
+"energy_zero": "IF_COUNT",
+"exists": null,
+"first_in_fight": "IF_COUNT",
+"first_in_turn": "IF_COUNT",
+"flag_unset": null,
+"hand_has_card": "IF_COUNT",
+"has_charges": "IF_CHARGED",
+"has_junk": "IF_COUNT",
+"never": null,
+"never_nested": null,
+"nth_in_fight": "IF_COUNT",
+"nth_in_turn": "IF_COUNT",
+"nth_take_fight": "IF_COUNT",
+"nth_take_turn": "IF_COUNT",
+"phase_is": "IF_SCOPE",
+"played_kind": "IF_FAMILY",
+"played_turn_ge": "IF_COUNT",
+"power_absent": "IF_COUNT",
+"prev_gt0": "IF_COUNT",
+"ptr_lands_ours": null,
+"r_alone": "IF_POSITION",
+"r_has": "IF_FIRE_PATTERN",
+"r_home": "IF_POSITION",
+"r_near_x": "IF_RANGE",
+"r_solo_weapon": "IF_COUNT",
+"r_tag": "IF_FAMILY",
+"runner_debuffed_or_our_virus": "IF_TARGET_STATE",
+"runner_has_status": "IF_TARGET_STATE",
+"seg_adj_ours": "IF_POSITION",
+"seg_armed_type_free": null,
+"seg_both_nb_ours": "IF_POSITION",
+"seg_fresh_free": null,
+"seg_guarded": "IF_TARGET_STATE",
+"seg_has_status": "IF_TARGET_STATE",
+"seg_hp_le": "IF_LOW",
+"seg_infected": "IF_TARGET_STATE",
+"seg_infected_or_marked": "IF_TARGET_STATE",
+"seg_landing": null,
+"seg_marked": "IF_TARGET_STATE",
+"seg_next_to_gun": "IF_POSITION",
+"seg_no_charge": "IF_CHARGED",
+"seg_no_cm": null,
+"seg_not_lockon": null,
+"seg_not_psealed": null,
+"seg_not_scrambled": null,
+"seg_opposite_corp": "IF_POSITION",
+"seg_overkill": "IF_LOW",
+"seg_owner_corp": null,
+"seg_owner_us": null,
+"seg_ptr_fresh_free": null,
+"seg_rebootable": null,
+"seg_spill_ok": null,
+"seg_stack_sum_gt0": "IF_TARGET_STATE",
+"seg_status_le": "IF_LOW",
+"seg_stun_free": "IF_TARGET_STATE",
+"seg_taken_now": "IF_TARGET_STATE",
+"seg_type_in": "IF_SEGMENT_TYPE",
+"seg_unguarded": "IF_TARGET_STATE",
+"seg_unmarked": "IF_TARGET_STATE",
+"seg_virus_ge": "IF_TARGET_STATE",
+"seg_wall_bound_free": null,
+"src_is": "IF_DAMAGE_TYPE",
+"step_has_wall": null,
+"taken_gt0": "IF_COUNT",
+"turn_mod": "IF_COUNT",
+"wheel_enrage_or_adapt": "IF_TARGET_STATE",
+"wheel_has_status": "IF_TARGET_STATE"
+},
+"counts": {
+"cards_played_turn": "PER_COUNT",
+"disabled_n": "PER_COUNT",
+"discard_size": "PER_COUNT",
+"drawn_this_turn": "PER_COUNT",
+"energy_left": "PER_COUNT",
+"energy_unspent": "PER_COUNT",
+"guns_owned": "PER_COUNT",
+"hand_room": "PER_COUNT",
+"hand_size": "PER_COUNT",
+"hit_dmg": "EQUAL_TO",
+"marks_held": "PER_COUNT",
+"marks_held_corp": "PER_COUNT",
+"other_powers": "PER_COUNT",
+"overkill": "EQUAL_TO",
+"owned": "PER_COUNT",
+"owned_minus_1": "PER_COUNT",
+"owned_spawner_cache": "PER_COUNT",
+"powers_in_play": "PER_COUNT",
+"prev": "EQUAL_TO",
+"ptrs_near_target": "PER_COUNT",
+"r_auto_ops_near": "PER_COUNT",
+"r_star_above_1": "PER_STAR",
+"seg_corrode": "PER_STACK",
+"seg_exposed": "PER_STACK",
+"seg_stack_sum": "PER_STACK",
+"seg_virus": "PER_STACK",
+"status_stacks": "PER_STACK",
+"taken_this_turn": "PER_COUNT",
+"takes_in_fight": "PER_COUNT",
+"takes_in_turn": "PER_COUNT",
+"target_hp": "EQUAL_TO",
+"virus_on_seg": "PER_STACK",
+"x": "X_COST"
+},
+"hooks": {
+"area_hit": "ON_DAMAGE_TAKEN",
+"card_played": "ON_PLAY",
+"draw_card": "ON_DRAW",
+"draw_junk": "ON_DRAW",
+"end.after_ticks": "ON_TURN_END",
+"end.clean": "ON_TURN_END",
+"end.draw": "ON_TURN_END",
+"end.energy_left": "ON_TURN_END",
+"end.hand": "ON_TURN_END",
+"end.health": "ON_TURN_END",
+"end.marks": "ON_TURN_END",
+"end.pre": "ON_TURN_END",
+"end.pre_charges": "ON_TURN_END",
+"end.status": "ON_STATE_EXPIRES",
+"end.ticks": "ON_TURN_END",
+"fight.start": "ON_FIGHT_START",
+"fire.ours": "ON_FIRE",
+"give_status": "ON_APPLY",
+"guard_block": "ON_BLOCKED",
+"hit.after": "ON_DAMAGE_TAKEN",
+"hit.overkill": "ON_DAMAGE_TAKEN",
+"hit.protocol_on_ours": "ON_DAMAGE_TAKEN",
+"hit.taken": "ON_DAMAGE_TAKEN",
+"lose_seg": "ON_LOSE",
+"play.after": "ON_PLAY",
+"play.before": "ON_PLAY",
+"pointer.lands_corp": "ON_POINTER_LANDS",
+"pointer.lands_ours": "ON_POINTER_LANDS",
+"power_played": "ON_PLAY",
+"proto.run": "ON_POINTER_LANDS",
+"r.aftermath": "ON_ROUND_END",
+"r.hit": "ON_HIT",
+"r.kill": "ON_KILL",
+"r.move": "ON_UNIT_ENTERS",
+"r.round_end": "ON_ROUND_END",
+"r.round_start": "ON_ROUND_START",
+"r.shot": "ON_SHOT",
+"r.tick_end": "ON_ROUND_END",
+"r.tick_start": "ON_ROUND_START",
+"r.wall_break": "ON_SMASH",
+"r.wall_press": "ON_BLOCKED",
+"take": "ON_TAKE",
+"take_first_turn": "ON_FIRST",
+"take_virus": "ON_TAKE",
+"turn.energy": "ON_TURN_END",
+"turn.start": "ON_TURN_START"
+},
+"note": "TS-A: the nearest template word of each page id (template section 5). null = no template word (a state test of the engine, or a trigger the template does not name). hooks: see tags.json legacy_map.trigger_approx for the inexact ones; ops: tags.json legacy_map.op_no_word for the ones with no exact verb."
 }
 id = &"b_op_vocabulary"
 proto_id = "op_vocabulary"

@@ -61,5 +61,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "RARE"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("HEAVY")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("AP", "SILENT")
+delivery = "DIRECT"
+range_band = "MID"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("HUNT")
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_long"
 proto_id = "LONG"

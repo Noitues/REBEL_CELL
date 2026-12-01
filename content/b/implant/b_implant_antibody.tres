@@ -19,5 +19,16 @@ ops = {
 "sts": ["THROTTLED", "JAMMED"]
 }]
 }
+rarity5 = "UNCOMMON"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_antibody"
 proto_id = "ANTIBODY"

@@ -18,5 +18,16 @@ ops = {
 tier = "MINOR"
 tag = "MEND"
 new_1129 = true
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+tag_class = "NEUTRAL"
+grower_tier = "MINOR"
 id = &"b_talent_w_patch"
 proto_id = "W_PATCH"

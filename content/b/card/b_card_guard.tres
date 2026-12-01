@@ -101,5 +101,23 @@ ops_tgt_hp_max = []
 why = ""
 up2_rider = "plate"
 unique_def = {}
+rarity5 = "COMMON"
+tag_class = "FIXER"
+card_kind = "ATTACK"
+keywords = PackedStringArray()
+card_target = "OURS"
+lifetime = "DECK"
+origin = "STARTER"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "CARD"
+scope = "NETRUN"
+family = PackedStringArray("GUARD")
+tag_hook = {
+"filters": ["IF_TARGET_STATE"],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_card_guard"
 proto_id = "GUARD"

@@ -35,5 +35,16 @@ ops = {
 tier = ""
 tag = ""
 new_1129 = false
+tag_class = "SAPPER"
+grower_tier = "SIGNATURE"
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_talent_shrapnel"
 proto_id = "SHRAPNEL"

@@ -67,5 +67,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "NEUTRAL"
+fire_pattern = PackedStringArray("TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray("EXPLOSIVE")
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray("SLOWED")
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray("JAM", "BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_slick"
 proto_id = "SLICK"

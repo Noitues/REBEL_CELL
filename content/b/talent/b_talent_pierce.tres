@@ -18,5 +18,16 @@ ops = {
 tier = ""
 tag = ""
 new_1129 = false
+tag_class = "NEUTRAL"
+grower_tier = "MAJOR"
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_talent_pierce"
 proto_id = "PIERCE"

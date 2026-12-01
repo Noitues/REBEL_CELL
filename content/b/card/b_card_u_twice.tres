@@ -66,5 +66,23 @@ unique_def = {
 "tx": "you start every fight TRACED (the first segment the corp takes costs double health)"
 }
 }
+rarity5 = "UNIQUE"
+tag_class = "HACKER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("INTEL")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
 id = &"b_card_u_twice"
 proto_id = "U_TWICE"

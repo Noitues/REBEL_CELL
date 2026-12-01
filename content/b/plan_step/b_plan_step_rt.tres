@@ -18,5 +18,14 @@ ops = {
 "sel": "ours_weakest_any"
 }]
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MOVE"
+}
 id = &"b_plan_step_rt"
 proto_id = "rt"

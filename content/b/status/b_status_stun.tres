@@ -38,5 +38,15 @@ duration_rule = "used"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "STUN"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_POINTER_LANDS",
+"verb": "MODIFY_RULE"
+}
 id = &"b_status_stun"
 proto_id = "STUN"

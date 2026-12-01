@@ -22,5 +22,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. COST: the corp escalation starts 1 turn earlier in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): every DELAYED charge goes off twice. Partners: TIME BOMB, SLOW BURN, DEADLINE. Costs 1. COST: the corp escalation starts 1 turn earlier in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("FUSE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_double"
 proto_id = "U_DOUBLE"

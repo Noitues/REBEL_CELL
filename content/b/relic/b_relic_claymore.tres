@@ -6,5 +6,9 @@
 script = ExtResource("1_b")
 display_name = "Claymore"
 text = "Each round, mine one track node: CLAYD damage to every ground unit on it when the first one steps there."
+object_type = "RAID_RELIC"
+scope = "RAID"
+family = PackedStringArray("FUSE")
+tag_hook = {}
 id = &"b_relic_claymore"
 proto_id = "claymore"

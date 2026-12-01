@@ -9,5 +9,9 @@ text = "buffs neighbors and reach (relay, spotter, beacon, decoy)"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_support"
 proto_id = "SUPPORT"

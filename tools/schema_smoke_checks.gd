@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -646,6 +646,7 @@ func _s1_campaign_b_schemas() -> int:
 		[BDoctrineData, "doctrine"], [BRaidLevelData, "raid_level"], [BChainData, "chain"], [BRoleData, "role"], [BRBuildData, "rbuild"],
 		[BLayoutData, "layout"], [BLayoutSampleData, "layout_sample"], [BRefCrewData, "ref_crew"], [BRaidRulesData, "raid_rules"],
 		[BRaidConfigData, "raid_config"], [BRaidMixSetData, "raid_mix_set"], [BRaidCounterData, "raid_counter"],
+		[BEnemyData, "enemy"], [BTagVocabData, "tag_vocab"],
 	]
 	for pair in kinds:
 		var r: BContentData = (pair[0] as GDScript).new()
@@ -1650,5 +1651,52 @@ func _b_live_schemas() -> int:
 	var p := ProfileState.new()
 	p.record_usage("class", &"rigger", 3)
 	if ProfileState.from_dict(p.to_dict()).top_used("class", 1) != [&"rigger"]:
+		fails += 1
+	return fails
+
+
+## SY18 (prototype TS-A tag schema): the shipped vocabulary validates, every shipped row is inside it, and the closed-vocabulary check
+## refuses an unknown word, a hook word outside hooks.json, a scope the carries matrix does not give the object type, and a bad enemy.
+func _sy18_tag_schema() -> int:
+	var fails := 0
+	TagVocab.reset()
+	var v: BTagVocabData = TagVocab.vocab()
+	if v == null or not v.validate().is_empty():
+		print("SY18 tag vocabulary missing or invalid: ", v.validate() if v != null else "missing")
+		return fails + 1
+	var all_errors: PackedStringArray = TagVocab.check_all()
+	if not all_errors.is_empty():
+		print("SY18 shipped rows outside the vocabulary (expect 0): ", all_errors.size(), " first ", all_errors[0])
+		fails += 1
+	var good: Dictionary = {"object_type": "CARD", "scope": "NETRUN", "family": ["GUARD"], "rarity5": "COMMON", "tag_class": "NEUTRAL",
+		"card_kind": "ATTACK", "keywords": [], "card_target": "NONE", "lifetime": "DECK", "origin": "REWARD", "enters": "DRAW",
+		"tag_hook": {"trigger": "ON_PLAY", "filters": [], "verb": "DAMAGE", "scaler": null}}
+	if not TagVocab.check_row(v, "good", good).is_empty():
+		print("SY18 a good card row was refused: ", TagVocab.check_row(v, "good", good))
+		fails += 1
+	for bad in [["family", ["NOPE"]], ["scope", "RAID"], ["rarity5", "LEGENDARY"], ["card_kind", "SPELL"],
+			["tag_hook", {"trigger": "ON_NOPE", "filters": [], "verb": "DAMAGE", "scaler": null}],
+			["tag_hook", {"trigger": "ON_PLAY", "filters": [], "verb": "NOPE", "scaler": null}],
+			["tag_hook", {"trigger": "ON_PLAY", "filters": ["IF_NOPE"], "verb": "DAMAGE", "scaler": null}],
+			["family", ["GUARD", "JAM", "HUNT"]]]:
+		var row: Dictionary = good.duplicate(true)
+		row[bad[0]] = bad[1]
+		if TagVocab.check_row(v, "bad", row).is_empty():
+			print("SY18 a bad ", bad[0], " was accepted: ", bad[1])
+			fails += 1
+	var enemy: Dictionary = {"body": "INFANTRY", "speed": "NORMAL", "layer": "GROUND", "reach": "MELEE", "approach": "DIRECT", "entry": "FRONT",
+		"focus": "OBJECTIVE", "group": "SOLO"}
+	if not TagVocab.check_enemy(v, "enemy", enemy).is_empty():
+		print("SY18 a good enemy was refused")
+		fails += 1
+	enemy["speed"] = "WARP"
+	if TagVocab.check_enemy(v, "enemy", enemy).is_empty():
+		print("SY18 an enemy with an unknown speed was accepted")
+		fails += 1
+	var e := BEnemyData.new()
+	e.id = &"b_enemy_x"
+	e.proto_id = "X"
+	if e.validate().size() != 2:
+		print("SY18 enemy: expected 2 problems (no body, no hp), got ", e.validate())
 		fails += 1
 	return fails

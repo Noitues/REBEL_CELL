@@ -28,5 +28,15 @@ duration_rule = "decay"
 init_lever = ""
 init_text = false
 runner_debuff = false
+state_id = "WEAKENED"
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": "EQUAL_TO",
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "DAMAGE"
+}
 id = &"b_status_brittle"
 proto_id = "BRITTLE"

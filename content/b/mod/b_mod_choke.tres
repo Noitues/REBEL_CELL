@@ -21,5 +21,18 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_RANGE"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_mod_choke"
 proto_id = "CHOKE"

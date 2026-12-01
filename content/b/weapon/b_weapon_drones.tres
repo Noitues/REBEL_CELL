@@ -42,5 +42,23 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "UNCOMMON"
+tag_class = "HACKER"
+fire_pattern = PackedStringArray("AUTO", "TECH")
+damage_type = "KINETIC"
+damage_tags = PackedStringArray()
+delivery = "DIRECT"
+range_band = "NEAR"
+strong_vs = PackedStringArray()
+applies = PackedStringArray()
+object_type = "WEAPON"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_weapon_drones"
 proto_id = "DRONES"

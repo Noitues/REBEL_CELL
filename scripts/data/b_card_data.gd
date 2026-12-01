@@ -1,5 +1,5 @@
 class_name BCardData
-extends BContentData
+extends BTaggedData
 ## A Takeover card (cards.json: 174 playable, 14 unique, 6 junk rows). The numbers of a card's effect are
 ## are in `ops` (by tier); the three texts hold them as text and are checked against the ops by the export.
 
@@ -61,6 +61,27 @@ const UP2_RIDERS: Array[String] = ["", "draw", "en", "exp", "plate", "vir"]
 @export var up2_rider: String = ""
 ## For unique cards: the unique's own definition (the same data as the BUniqueData row).
 @export var unique_def: Dictionary = {}
+
+
+## SY18 (prototype TS-A tag schema, data only): the template tag fields.
+## The template rarity: STARTER, COMMON, UNCOMMON, RARE, EPIC or UNIQUE ("" = none).
+@export var rarity5: String = ""
+## The template class gate: one class, else NEUTRAL (export key `class`).
+@export var tag_class: String = ""
+## Template card kind: ATTACK, POWER or POS (the old `kind` stays).
+@export var card_kind: String = ""
+## Template keywords: EXHAUST, INNATE, ONE_PER_CELL, JUNK, UNPLAYABLE.
+@export var keywords: PackedStringArray = PackedStringArray()
+## Template target word (the old `target` in upper case).
+@export var card_target: String = ""
+## How long a copy lives: DECK, FIGHT or TURN.
+@export var lifetime: String = ""
+## Where a copy comes from: REWARD, STARTER, CREATED or CORP.
+@export var origin: String = ""
+## The zone a copy enters: DRAW, DISCARD, HAND or EXHAUST.
+@export var enters: String = ""
+## Junk only: the uniques whose cost puts a copy in the deck for good (those copies are origin CREATED, lifetime DECK).
+@export var created_by: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

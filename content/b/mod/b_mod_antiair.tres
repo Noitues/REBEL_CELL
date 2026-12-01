@@ -16,5 +16,18 @@ ops = {
 "op": "r_act"
 }]
 }
+rarity5 = "COMMON"
+damage_tags = PackedStringArray()
+strong_vs = PackedStringArray("FAST", "FLYING")
+applies = PackedStringArray()
+object_type = "MOD"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_mod_antiair"
 proto_id = "ANTIAIR"

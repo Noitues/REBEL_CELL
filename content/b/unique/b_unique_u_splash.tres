@@ -39,5 +39,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. COST: every corp segment has 1 more integrity in every fight."
 text_up1 = "UNIQUE POWER (lasts the fight): area hits leave EXPOSED 3 and CORRODE 2. Costs 1. COST: every corp segment has 1 more integrity in every fight."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("BLAST")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_DAMAGE_TAKEN",
+"verb": "APPLY"
+}
 id = &"b_unique_u_splash"
 proto_id = "U_SPLASH"

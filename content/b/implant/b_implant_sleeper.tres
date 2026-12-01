@@ -18,5 +18,16 @@ ops = {
 "rule": "start_owned_opposite"
 }]
 }
+rarity5 = "RARE"
+applies_to = PackedStringArray("NETRUN")
+object_type = "IMPLANT"
+scope = "NETRUN"
+family = PackedStringArray("SURGE")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+}
 id = &"b_implant_sleeper"
 proto_id = "SLEEPER"

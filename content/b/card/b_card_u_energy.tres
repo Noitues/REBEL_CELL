@@ -86,5 +86,23 @@ unique_def = {
 "tx": "your max health is 3 lower on every street while it is in your deck"
 }
 }
+rarity5 = "UNIQUE"
+tag_class = "FIXER"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST", "INNATE")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+created_by = PackedStringArray()
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("FLOW")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "CREATE"
+}
 id = &"b_card_u_energy"
 proto_id = "U_ENERGY"

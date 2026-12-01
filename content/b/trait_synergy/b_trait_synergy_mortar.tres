@@ -34,5 +34,14 @@ ops = {
 "op": "r_act"
 }]
 }
+object_type = "TRAIT_SYNERGY"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FIRE_PATTERN"],
+"scaler": null,
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_trait_synergy_mortar"
 proto_id = "MORTAR"

@@ -28,5 +28,16 @@ ops = {
 tier = ""
 tag = ""
 new_1129 = false
+tag_class = "HACKER"
+grower_tier = "SIGNATURE"
+object_type = "TALENT"
+scope = "RAID"
+family = PackedStringArray()
+tag_hook = {
+"filters": ["IF_FAMILY"],
+"scaler": "PER_COUNT",
+"trigger": "ON_SHOT",
+"verb": "MODIFY_RULE"
+}
 id = &"b_talent_swarmtac"
 proto_id = "SWARMTAC"

@@ -24,5 +24,21 @@ ops = {
 }
 text_base = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)."
 text_up1 = "UNIQUE POWER (lasts the fight): CHAIN keeps up to 8 between turns. Costs 0. COST: the corp wheel has HARDEN (untouched corp segments gain integrity at END TURN)."
+rarity5 = "UNIQUE"
+card_kind = "POWER"
+keywords = PackedStringArray("EXHAUST")
+card_target = "NONE"
+lifetime = "DECK"
+origin = "REWARD"
+enters = "DRAW"
+object_type = "UNIQUE"
+scope = "NETRUN"
+family = PackedStringArray("MOMENTUM")
+tag_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_PLAY",
+"verb": "MODIFY_RULE"
+}
 id = &"b_unique_u_chain"
 proto_id = "U_CHAIN"

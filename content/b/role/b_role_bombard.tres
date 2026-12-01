@@ -9,5 +9,9 @@ text = "area damage: weak per target, strong on a bunched or held group"
 ops = {
 "base": []
 }
+object_type = ""
+scope = ""
+family = PackedStringArray()
+tag_hook = {}
 id = &"b_role_bombard"
 proto_id = "BOMBARD"
