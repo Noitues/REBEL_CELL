@@ -10,7 +10,9 @@ Verdict: SAME = the tag read selects exactly the objects the name read selects t
 DIFF = a different set (NOT switched at either lever value; the objects that enter or leave are listed for a ruling). NO TAG = no tag of the schema selects the
 set (the name IS the object, a text-only partner list, or a bot value): not a read of another object's tag, listed so the next drop knows.
 
-Counts: SAME 13 rows (W1, R1, R1b, 8 chain groups, U1, K1), DIFF 10 rows (6 chain groups, U2, K2, K3, S1), NO TAG 12 rows (H1 to H12).
+Counts (FX1, page v67-1): SAME 13 rows (W1, R1, R1b, 8 chain groups, U1, K1), SAME2 7 rows (switched by lever `tagReads2`: 5 chain groups naming BLOCK or MEND, U2, K2), DIFF 4 rows (SHRED + ANY, U1b, K3, S1), NO TAG 12 rows (H1 to H12).
+
+**FX1 (designer 2026-12-01, B5 "B. If we are getting interactions we don't want, we should consider new tags")**: three name reads moved to the tag, lever `tagReads2` (campaign, 1; 0 = the name reads of v66-1). The SAME2 rows below are the rows that moved; their "side effects" column lists every OTHER object whose behavior changes, so an unwanted interaction can be answered with a new tag.
 
 ## SAME (switched by `tagHooks` 1)
 | id | where (function) | reads today | tag read that replaces it | objects |
@@ -22,14 +24,17 @@ Counts: SAME 13 rows (W1, R1, R1b, 8 chain groups, U1, K1), DIFF 10 rows (6 chai
 | U1 | `resolveRound` `dmgOf` (TANK talent) | `u.k === "H" \|\| u.k === "R"` | enemy `armor > 0` (`enemies.json` `armor`; Heavy 1, Riot 2) | 10 units |
 | K1 | `TK` `cost0` / `costNote` (HACKER class synergy: MARK cards cost less), `play` (GUNNER: first CHAIN card), EXPLOIT / MOMENTUM (`s.kinds`), POWER reads in `cost0`, `why`, `play`, `up2Cost`, `afterPlay`, `rollOffer`, `rollPowers`, `transformPool`, SYSCALL | `kd === "MARK" / "CHAIN" / "POWER"` and `s.kinds.MARK / CHAIN` | `famIs(kd, family)`: `TAGDATA.fight_tag_family` (MARK -> HUNT, CHAIN -> MOMENTUM, POWER -> RIG; one fight tag per family) | 180 cards |
 
+## SAME2 (FX1: switched by `tagReads2` 1; 0 = the name read; a ruled move, so the tag read selects a DIFFERENT set than the name and the side effects are listed)
+| id | where (function) | name read (lever 0) | tag read (lever 1, the engine) | side effects: every other object whose behavior changes (name: before -> after) |
+|---|---|---|---|---|
+| C: BLOCK + MEND (5 groups) | `chainsReady` -> `grpHas` via `grpFamExact`: groups `[BLOCK]`, `[MEND]` (chain BLOCK + MEND), `[SLOW, BLOCK, REDIRECT]` (HELD + BOMBARD, PIN + SNIPE), `[BOMBARD, SNIPE, BLOCK]` (REDIRECT + HELD) | the role names BLOCK / MEND | family GUARD: BLOCK and MEND are one group (GUARD is exempt from "every role of the family is in the group") | `[BLOCK]`, `[SLOW,BLOCK,REDIRECT]`, `[BOMBARD,SNIPE,BLOCK]` groups: DRONE (device, role MEND) and MENDER (talent, MEND) now count as a block: HELD + BOMBARD, PIN + SNIPE, REDIRECT + HELD and BLOCK + MEND are met by a crew with a mender and no block (64 / 64 / 64 / 256 of 1024 role sets gain it, none lose it). `[MEND]` group (BLOCK + MEND): NAIL, CHARGE, BARRIER, WIRE, BULWARK (weapons), BARRICADE (device), FORT (talent), DEMO (trait) now count as a mender (256 role sets gain it). Result in play: the chain bonus (`chainsReady`, raid result) fires for those crews; 38 raid goldens differ only in `chains_ready`. NOT moved: group `[SNIPE, BOMBARD, SLOW, BLOCK, DAMAGE, TRAP, RATE]` (SHRED + ANY) stays on names (DAMAGE has no family), so a mender does not count there. |
+| U2 | `resolveRound` `dmgOf` (SKEET talent; the ANTIAIR mod "Flak Rounds" sets the same read) | `u.k === "B" \|\| "D"` (Bike, Drone) | enemy layer FLYING (`enemies.json` `layer`, page `UNITS[k].air`) | ENTERS E (EMP Drone, flying). LEAVES B (Bike: speed FAST, not flying): the talent SKEET and the mod ANTIAIR no longer add +2 against Bikes. The talent / mod text still says "Bikes and Drones" (not changed). A new tag (for example FAST) would restore the Bike if wanted. Units added by C5 (A, Z, K, N, ...) have no flying layer: unchanged. |
+| K2 | `isDisabler` (was the name list `TK.DISABLERS`): implant ROOT ACCESS (draw) and implant SNARE (weak) | SCRAMBLE DISARM SPOOF LOCKDOWN STALL SIGNALLOSS FLATLINE | family JAM (fight tag DISABLE) | ENTERS SOFT SPOT, DEADLOCK, CORDON (ROOT ACCESS now draws and SNARE now weakens after them). LEAVES SCRAMBLE, DISARM, STALL (names with no card row: inert). 4 fight goldens re-recorded (08, 26, 29, 43). |
+
 ## DIFF (stay on the name read at both lever values; ruling needed)
 | id | where | name read | tag read would be | enters / leaves |
 |---|---|---|---|---|
-| C: HELD group x3 | `chainsReady`: HELD + BOMBARD, PIN + SNIPE (group `[SLOW, BLOCK, REDIRECT]`), REDIRECT + HELD (group `[BOMBARD, SNIPE, BLOCK]`) | role BLOCK | family GUARD | ENTER: DRONE (device, MEND), MENDER (talent, MEND): a mender would count as a block |
-| C: BLOCK + MEND | `chainsReady` groups `[BLOCK]` and `[MEND]` | roles BLOCK, MEND (two roles) | one family GUARD for both | `[BLOCK]` gains DRONE, MENDER; `[MEND]` gains NAIL, CHARGE, BARRIER, WIRE, BULWARK, BARRICADE, FORT, DEMO: the chain would fire with a block and no mender (the chain is defined by the two roles) |
 | C: SHRED + ANY | `chainsReady` group `[SNIPE, BOMBARD, SLOW, BLOCK, DAMAGE]` | role DAMAGE (a plain gun) | DAMAGE has no family (colorless) | LEAVES: every crew whose only matching item is a plain gun; ENTERS DRONE, MENDER via GUARD |
-| U2 | `dmgOf` (SKEET talent) | `u.k === "B" \|\| "D"` | speed FAST or layer FLYING | ENTERS: E (EMP Drone, flying) |
-| K2 | `TK.DISABLERS` (ROOT ACCESS draw, SNARE weak) | SCRAMBLE DISARM SPOOF LOCKDOWN STALL SIGNALLOSS FLATLINE | family JAM (fight tag DISABLE) | ENTERS SOFTSPOT, DEADLOCK, CORDON; LEAVES SCRAMBLE, DISARM, STALL (names with no card row) |
 | K3 | `TK.AOE_CARDS` (shield cut, CLUSTER PACK) | OVERLOAD SALVO DETONATE SHRAPNEL BARRAGE FIRESTORM ORBITAL SCATTER SHOCKWAVE FALLOUT DOMINO BROADCAST GUNLINE | family BLAST (fight tag SPLASH) | ENTERS none; LEAVES OVERLOAD, SALVO (no card row), DETONATE (MARK), ORBITAL (POS), DOMINO (CHAIN), BROADCAST (DRAW), GUNLINE (FIRE) |
 | S1 | `stackSum` (EXPOSED, WEAKENED, CORRODE, TETHER, BRITTLE) | five status names | state_id in {CORRODE, EXPOSED, WEAKENED, MARKED} | ENTERS TRACED (state_id MARKED, like TETHER) |
 

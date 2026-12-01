@@ -12,7 +12,9 @@
   "dmgTypeRule": 0,
   "shieldRule": 0,
   "behaviorRule": 0,
-  "weaponC6": 0
+  "weaponC6": 0,
+  "boss1Ruled": 0,
+  "tagReads2": 0
  },
  "ops": "GUNNER+FIXER",
  "won": true,
