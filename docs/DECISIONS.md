@@ -18408,3 +18408,6 @@ Merged game-v2 04c21e95a (exactly; not the tip, drop A is in progress there) int
   DRAINED (THROTTLED), RESISTANT (ADAPT, ANTIVIRUS); REBOOT maps to a corp-held CHARGED that resolves by CAPTURE.
 - Families with no reader (FUSE both modes, MOMENTUM both, SURGE raid): census rule widened (charges, takes, kills,
   shots, AUTO-near counts and the new states count as family readers) plus reader shapes for the depth pass.
+
+## 2026-12-01 Designer: Autoclave prototype overnight
+"Feel free to work the autoclave boss prototype as well overnight". The prototype session builds the Autoclave HQ boss as a browser prototype (design of record: docs/design/campaign_b/HQ_BOSSES.md on game-v2), published as an artifact for the designer to play; it may start before the gap drops finish.
