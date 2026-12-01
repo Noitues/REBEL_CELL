@@ -1324,6 +1324,10 @@
 		"res://tests/unit/test_sy21_talents_both.gd": {
 			"seconds": 40.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_sy22_implant_raid.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
 		}
 	}
 }

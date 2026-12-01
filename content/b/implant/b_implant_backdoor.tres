@@ -21,6 +21,10 @@ ops = {
 }
 rarity5 = "COMMON"
 applies_to = PackedStringArray("NETRUN")
+raid_half = {}
+raid_hook = {}
+price_credits_old = 0
+text_full = ""
 object_type = "IMPLANT"
 scope = "NETRUN"
 family = PackedStringArray("CORRODE")

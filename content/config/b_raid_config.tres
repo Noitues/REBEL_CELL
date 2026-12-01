@@ -297,3 +297,4 @@ resupply_auction = 1
 resupply_offers = 2
 resupply_reroll = 0
 sup_override = 0
+imx_pct = 15

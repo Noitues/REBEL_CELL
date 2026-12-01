@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "THORN COAT"
 rarity = "uncommon"
-price_credits = 14
+price_credits = 18
 text = "Thorn coat: start every fight with THORNS 1."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
@@ -22,9 +22,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "RIG",
+"lever": null,
+"percent": null,
+"talent_effect": "W_RIG",
+"text": "+1 armor against suppression"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 14
+text_full = "Thorn coat: start every fight with THORNS 1. Raid: +1 armor against suppression."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("RIG")
 tag_hook = {
 "filters": [],

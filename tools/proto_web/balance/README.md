@@ -81,3 +81,6 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## C2 (v63-1)
 `TALS=FORT,AP,DMG node tools/proto_web/balance/bench.js fights --lever talentBoth=1` gives the runner those talents in every fight (their fight-opening bonuses, `cfg.talOpen`); without `TALS` a reference deck has no talent and `talentBoth` 0 / 1 give identical fights. `--lever talentBoth=1,c2Net=0` / `c2Raid=0` are the campaign ablations. Results: `docs/design/v2/VS1_BALANCE.md` section C2.
+
+## C4 (v64-1)
+`SHIMP=line node tools/proto_web/balance/bench.js shield` (with `implantRaid` 1) gives each fielded operative of a shield row the raid-half implant of its role line (BOMBARD SHAPED, SNIPE MARKSMAN, SHRED ACIDTIP, SUPPORT NEURAL; REDIRECT has none; a line already carried by an earlier operative of the row is skipped); nothing at `implantRaid` 0 or without `SHIMP`. `--lever implantRaid=0` is the v63-1 column, `--lever c4Price=0` keeps today's implant prices with the halves on. The campaign bot picks and buys implants as before (valuation `c4Val` for a raid-half implant).

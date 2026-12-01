@@ -373,3 +373,11 @@ Three hook points, no new rule. `TAGDATA.c2_talent` (id -> family and the number
 - Raid face (bench): `wsLv` sets `lv.talBenchTenths` = round(10 x `benchTalentPct` x value / base summed over the benched operatives' talents); the attack record gets `talP` (= tenths / 10, percent) beside `dugP`, and the damage carry (`os.frac`, same place as DUG IN / band percent) pays whole points.
 - `talentBand` 1 (proposal): `c2Clamp` moves each stack count and each raid value to the nearest edge of 50 to 100 percent of what it grows; the raid levers `longShotDmg`, `swarmTacMax`, `trainerXp` go through `wsLv`; hard-coded raid numbers are only listed in the data (`grows.proposal`).
 Nothing is drawn from a stream; forecasts read the same cfg / lv. Checks: `c2_fixture.js`.
+
+## Z. C4: implants with a raid half (v64-1, master lever `implantRaid` 1, campaign; 0 = the v63-1 build exactly)
+One hook point, no new rule. `C4H` (implant id -> family, the existing raid effect it gives, its line) is the one table; the export and the engine read it.
+- Ownership: `giveImp(C, id)` is the only place `C.imps` grows in play (reward pick, event, route shop, city shop, the pair's start implant); with `implantRaid` it records `C.impOwn[id]` = the runner (`C.run.op`) that earned it, else the operative with the fewest implants (lowest id). `c4Carrier` falls back to the lowest crew id when the recorded carrier left the crew.
+- Raid roster: `raidCrew` sets `r.imx` (effect ids, implant ids sorted) and `r.imxI` on each operative that is IN the raid and carries implants with a half. A benched carrier is not in the roster: its half is gone.
+- Raid engine: `fxOf(o)` = the talent list + `o.imx`, so every existing `tc(o, "W_...")` read (reach, armor against suppression, damage to a hit unit, damage at 4+ nodes, kill pay, splash damage, jam damage, barricade hp, barricade mend) and the forecast (same code) see the half. `IMPCT` is read in `wCalc` as `r.impP` = count x `imxPct`; `hit` adds it to the percent carry (`os.frac`, after DUG IN, band and bench percent; tag "IMPLANT"). The talent wheel's touch rules and caps do not apply (each half counts once; two of a kind stack).
+- Price: `impP` adds `c4PriceAdd` when `c4Price` 1 and the implant has a half. Bot: the reward pick adds `c4Val` to `TKB.IVAL`.
+Nothing is drawn from a stream. Checks: `c4_fixture.js`.

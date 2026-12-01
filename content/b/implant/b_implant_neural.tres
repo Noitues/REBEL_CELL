@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "NEURAL CACHE"
 rarity = "uncommon"
-price_credits = 20
+price_credits = 24
 text = "Neural cache: hand size +1. Build: DRAW."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false
@@ -22,9 +22,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "INTEL",
+"lever": null,
+"percent": null,
+"talent_effect": "W_RELAY",
+"text": "+1 reach"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 20
+text_full = "Neural cache: hand size +1. Build: DRAW. Raid: +1 reach."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("INTEL")
 tag_hook = {
 "filters": [],

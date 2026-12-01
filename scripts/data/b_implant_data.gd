@@ -23,6 +23,14 @@ extends BTaggedData
 @export var rarity5: String = ""
 ## The modes the implant works in (today NETRUN).
 @export var applies_to: PackedStringArray = PackedStringArray()
+## SY22 (prototype C4, page CL.implantRaid): the 18 implants with a raid half. `raid_half` = {effect "talent_effect" | "percent_damage",
+## talent_effect (the existing raid talent effect id, else null), percent (the imxPct value, else null), lever, family, text}; empty = no
+## raid half. `raid_hook` = the template words of the half. `price_credits_old` = the price before C4 (price_credits is the new price,
+## lever c4Price); `text` stays the netrun text and `text_full` adds the raid line (the tooltip at implantRaid 1). 0 / "" = none.
+@export var raid_half: Dictionary = {}
+@export var raid_hook: Dictionary = {}
+@export var price_credits_old: int = 0
+@export var text_full: String = ""
 
 
 func kind_name() -> String:

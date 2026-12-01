@@ -293,6 +293,20 @@ static func _covers(need: Array, roles: Array) -> bool:
 ## The talents whose ops the raid applies for `o`: the record's `tal` without a wheel; with one, the core and every MAJOR once, each
 ## MINOR once per talent it boosts, and the chain talent once per chain seam.
 static func fx_ids(o: Dictionary, k: RaidContent) -> Array:
+	var base: Array = _wheel_fx(o, k)
+	# SY22 (C4, page fxOf): the raid halves of the implants (record `imx`: existing talent ids, or IMPCT which no talent row backs) follow.
+	var imx: Array = o.get("imx", [])
+	if imx.is_empty():
+		return base
+	var out: Array = base.duplicate()
+	for t in imx:
+		if String(t) != BImplantRaid.TOKEN_PERCENT:
+			out.append(t)
+	return out
+
+
+## The talent list without the implants' raid halves (the wheel's effective list, cached per wheel).
+static func _wheel_fx(o: Dictionary, k: RaidContent) -> Array:
 	if not on(o):
 		return o.get("tal", [])
 	var w: Dictionary = o["wheel"]

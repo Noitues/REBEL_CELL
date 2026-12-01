@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "PLAGUE VECTOR"
 rarity = "uncommon"
-price_credits = 17
+price_credits = 21
 text = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS."
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
@@ -22,9 +22,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "CORRODE",
+"lever": null,
+"percent": null,
+"talent_effect": "W_ACID",
+"text": "+1 damage to a unit already hit this round"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 17
+text_full = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS. Raid: +1 damage to a unit already hit this round."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("CORRODE")
 tag_hook = {
 "filters": [],

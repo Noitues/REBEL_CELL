@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "PLATED CHASSIS"
 rarity = "uncommon"
-price_credits = 15
+price_credits = 19
 text = "Plated chassis: start every fight with PLATING 1."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
@@ -22,9 +22,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "GUARD",
+"lever": null,
+"percent": null,
+"talent_effect": "W_SANDBAG",
+"text": "barricades on nodes within 1 of its carrier +1 hp"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 15
+text_full = "Plated chassis: start every fight with PLATING 1. Raid: barricades on nodes within 1 of its carrier +1 hp."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("GUARD")
 tag_hook = {
 "filters": [],

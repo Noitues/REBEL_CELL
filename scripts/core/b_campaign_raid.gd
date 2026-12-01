@@ -903,6 +903,7 @@ func raid_crew() -> Array:
 		var r: Dictionary = op_record(o)
 		r["spot"] = null
 		r["xslot"] = int((C.up["slots"] as Dictionary).get(o.id, 0))
+		r.merge(BImplantRaid.roster_fields(Array(C.imps), g.K))  # SY22 (C4): the raid halves of the implants (cell-wide, carrier rule held)
 		if R != null:
 			var w: Dictionary = (R as Dictionary)["where"].get(str(o.id), {})
 			if [KIND_HQ, KIND_SITE, KIND_SUPPORT].has(String(w.get("kind", ""))):

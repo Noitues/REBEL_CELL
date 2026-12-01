@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "HAIR TRIGGER"
 rarity = "uncommon"
-price_credits = 16
+price_credits = 20
 text = "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE)."
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
@@ -28,9 +28,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "percent_damage",
+"family": "MOMENTUM",
+"lever": "imxPct",
+"percent": 15,
+"talent_effect": null,
+"text": "+15% damage on every hit"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 16
+text_full = "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE). Raid: +15% damage on every hit."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("MOMENTUM")
 tag_hook = {
 "filters": [],

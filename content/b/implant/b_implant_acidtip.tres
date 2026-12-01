@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "ACID TIP"
 rarity = "uncommon"
-price_credits = 16
+price_credits = 20
 text = "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS)."
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
@@ -30,9 +30,25 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN")
+applies_to = PackedStringArray("NETRUN", "RAID")
+raid_half = {
+"effect": "talent_effect",
+"family": "CORRODE",
+"lever": null,
+"percent": null,
+"talent_effect": "W_ACID",
+"text": "+1 damage to a unit already hit this round"
+}
+raid_hook = {
+"filters": [],
+"scaler": null,
+"trigger": "ON_RAID_START",
+"verb": "MODIFY_RULE"
+}
+price_credits_old = 16
+text_full = "Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS). Raid: +1 damage to a unit already hit this round."
 object_type = "IMPLANT"
-scope = "NETRUN"
+scope = "BOTH"
 family = PackedStringArray("CORRODE")
 tag_hook = {
 "filters": ["IF_COUNT"],
