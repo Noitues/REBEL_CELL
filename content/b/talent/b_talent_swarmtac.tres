@@ -60,6 +60,7 @@ grows = {
 "value": 3,
 "what": "extra shots (most)"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("MOMENTUM")

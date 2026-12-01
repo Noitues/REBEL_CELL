@@ -8,7 +8,7 @@
    then a random-move fuzz is run by wheel_fuzz.js.   Exit 0 = all checks hold.     node tools/proto_web/export/wheel_fixture.js [placements=200] */
 "use strict";
 const path=require("path"),fs=require("fs");
-const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;X.CL.stickerFixed=0;/* V58c: this fixture checks the V54 / V55 rules (moves, taken segments refused); sticker_fixture.js checks stickerFixed 1 */
+const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;X.CL.wheel2=0;X.CL.stickerFixed=0;/* V58c: this fixture checks the V54 / V55 rules (moves, taken segments refused); sticker_fixture.js checks stickerFixed 1 */
 const D=n=>JSON.parse(fs.readFileSync(path.join(__dirname,"data",n),"utf8"));
 const CFG=D("talent_wheel_config.json").config,ROWS=D("talent_wheel.json").talents,CH=D("chains.json").chains,ROLE_T=D("roles.json").role_tab.T;
 const CHAIN_ORDER=["HELD + BOMBARD","BLOCK + MEND","PIN + SNIPE","SHRED + ANY","REDIRECT + HELD","SUPPORT + REACH","ECON + COMBO"];/* b_raid_rules.tres chain_order */

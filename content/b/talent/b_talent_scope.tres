@@ -52,6 +52,7 @@ grows = {
 "value": 3,
 "what": "damage at 4+ nodes"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("HUNT")

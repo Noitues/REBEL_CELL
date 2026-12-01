@@ -16,6 +16,26 @@
    60,
    0
   ],
+  "ring_kinds": [
+   "MAJOR",
+   "MINOR",
+   "MINOR"
+  ],
+  "major_slots": [
+   0,
+   1,
+   2
+  ],
+  "minor_slots": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "sheet_majors": 1,
+  "wheel2_ring_note": "G1 (lever wheel2 1): ring 0 is the thick MAJOR ring (cells 0-2), rings 1 and 2 are the thin MINOR rings (cells 3-5 and 6-8); no adjacency: minor_max, chain_max, chain_talent and the touches() geometry are NOT read; a sticker goes in any free slot of its kind; talent_wheel2.json holds the stickers",
   "minor_max": 2,
   "chain_max": 3,
   "chain_talent": "W_CHAIN",

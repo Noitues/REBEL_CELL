@@ -49,6 +49,7 @@ grows = {
 "value": 1,
 "what": "traits learned"
 }
+retired_wheel2 = true
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("RIG")

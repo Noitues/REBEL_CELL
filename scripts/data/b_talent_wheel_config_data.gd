@@ -33,6 +33,19 @@ static var _shipped: BTalentWheelConfigData = null
 ## PTT8: the sticker colour of each tag: tag -> a Palette constant name ("CELL_PINK", "NEON_VIOLET", "TALENT_TEAL", "TALENT_GREEN", "INK").
 ## Every tag has one; a talent with no tag is INK (black) too.
 @export var tag_colors: Dictionary = {}
+## SY28 (G1, lever wheel2 1): the kind of each ring, inner first ("MAJOR" = the thick ring, "MINOR" = the thin rings).
+@export var ring_kinds: PackedStringArray = PackedStringArray()
+## SY28: the wheel2 cells that take a MAJOR sticker (0-2) and a MINOR sticker (3-8); position has no effect.
+@export var major_slots: PackedInt32Array = PackedInt32Array()
+@export var minor_slots: PackedInt32Array = PackedInt32Array()
+## SY28: MAJOR stickers on one wheel2 sheet (with `sheet_minors` MINORs).
+@export var sheet_majors: int = 1
+## SY28: the wheel2 stickers (talent_wheel2.json rows by id, without the id): kind SIGNATURE / MAJOR / MINOR, display_name,
+## text_netrun, text_raid; a signature also class_id, sig_n / sig_reach {netrun, raid}, sig_reach_applies; a bench major bench_major.
+## The CROSS-TRAINED flavors (CT_<signature>) are listed as MAJORs whose `cross_of` names the signature.
+@export var w2_talents: Dictionary = {}
+## SY28: old wheel talent id -> the wheel2 ids it became ([] = retired).
+@export var w2_id_map: Dictionary = {}
 ## The generated talents on the wheel: proto id -> {tier: BTalentData.TIERS, tag: one of `tags`}. A generated talent not listed is
 ## never offered on the wheel.
 @export var pool: Dictionary = {}
@@ -88,6 +101,23 @@ func validate() -> PackedStringArray:
 			errors.append("BTalentWheelConfigData: tag_colors names %s, which is not in tags" % t)
 		elif not palette_map.get(String(tag_colors[t])) is Color:
 			errors.append("BTalentWheelConfigData: tag_colors[%s] = %s is not a Palette colour" % [t, tag_colors[t]])
+	if not major_slots.is_empty() or not minor_slots.is_empty():
+		var seen: Dictionary = {}
+		for c in major_slots + minor_slots:
+			if seen.has(c) or c < 0 or c >= segments():
+				errors.append("BTalentWheelConfigData: wheel2 slot %d repeats or is off the wheel" % c)
+			seen[c] = true
+		if sheet_majors < 1 or minor_slots.size() < sheet_minors or major_slots.size() < sheet_majors:
+			errors.append("BTalentWheelConfigData: a wheel2 sheet does not fit the MAJOR / MINOR slots")
+	for id in w2_talents:
+		var r: Dictionary = w2_talents[id]
+		var kind: String = String(r.get("kind", ""))
+		if not ["SIGNATURE", "MAJOR", "MINOR"].has(kind):
+			errors.append("BTalentWheelConfigData: w2 talent %s kind %s" % [id, kind])
+		if kind == "SIGNATURE" and (not r.get("sig_n") is Dictionary or String(r.get("class_id", "")) == ""):
+			errors.append("BTalentWheelConfigData: w2 signature %s needs class_id and sig_n" % id)
+		if r.has("cross_of") and kind != "SIGNATURE" and not w2_talents.has(String(r["cross_of"])):
+			errors.append("BTalentWheelConfigData: w2 talent %s cross_of %s is not a signature" % [id, r["cross_of"]])
 	for t in pool:
 		var e: Variant = pool[t]
 		if not e is Dictionary or not BTalentData.TIERS.has(String((e as Dictionary).get("tier", ""))) \

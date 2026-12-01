@@ -52,6 +52,7 @@ grows = {
 "value": 1,
 "what": "barricade mend a tick"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("GUARD")

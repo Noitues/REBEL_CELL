@@ -163,6 +163,8 @@ const FILE_KEYS: Dictionary = {
 	"cell_doctrine": ["note", "rows"],
 	"talent_wheel_config": ["note", "lever", "wheelRule", "config", "page_levers", "rules", "moves", "state"],
 	"talent_wheel": ["note", "talents"],
+	# SY28 (G1, lever wheel2): the wheel2 sticker rows and the old -> new id map, imported into the wheel config (w2_talents, w2_id_map)
+	"talent_wheel2": ["note", "lever", "wheel2", "rows", "id_map"],
 	# SY18 (TS-A): the tag vocabulary (one resource, b_tag_vocab), the unit rows in template words, and the two schema-only tables
 	"tags": ["note", "template_sha", "families", "axes", "damage_types", "damage_tag_text", "carries", "bounds", "hook_ref", "legacy_map"],
 	"hooks": ["note", "template_sha", "triggers", "filters", "scalers", "verbs", "counts"],
@@ -175,7 +177,13 @@ const FILE_KEYS: Dictionary = {
 ## content/talent_wheel/<id>.tres (BTalentData, the game-owned wheel talents) from talent_wheel.json; both schemas stay hand-written.
 ## The `pool` (generated talent proto id -> {tier, tag}) is a field of the config: the port reads the wheel tier and tag from there.
 const WHEEL_FIELDS: Array = [["wheel_on", "bool"], ["offer_n", "int"], ["sheet_minors", "int"], ["ring_counts", "ints"], ["ring_offsets", "floats"],
-	["minor_max", "int"], ["chain_max", "int"], ["chain_talent", "str"], ["tags", "strs"], ["pool", "dict"]]
+	["minor_max", "int"], ["chain_max", "int"], ["chain_talent", "str"], ["tags", "strs"],
+	["ring_kinds", "strs"], ["major_slots", "ints"], ["minor_slots", "ints"], ["sheet_majors", "int"],
+	["w2_talents", "dict"], ["w2_id_map", "dict"], ["pool", "dict"]]
+## SY28: the wheel config fields that come from talent_wheel2.json (rows keyed by id, and id_map), not from talent_wheel_config.json.
+const WHEEL2_FIELDS: Array[String] = ["w2_talents", "w2_id_map"]
+## SY28: talent_wheel_config.json `config` keys that are notes (prose, not imported).
+const WHEEL_NOTE_KEYS: Array[String] = ["wheel2_ring_note"]
 const WHEEL_CONFIG_FILE := "b_talent_wheel_config.tres"
 ## PTT8: the port-owned fields of the wheel config, not in the prototype's export (the art pass owns them): the tag -> Palette constant
 ## name of each sticker colour (validated against `tags` by BTalentWheelConfigData). Written after `tags`, before `pool`.
@@ -184,7 +192,9 @@ const WHEEL_PORT_FIELDS: Dictionary = {"tag_colors": {"BLOCK": "INK", "BOMBARD":
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
 const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
 	["object_type", "str"], ["scope", "str"], ["family", "strs"], ["tag_hook", "dict"], ["tag_class", "str"], ["grower_tier", "str"],
-	["text_old", "str"], ["faces", "dicts"], ["grows", "dict"], ["id", "id"], ["proto_id", "str"]]
+	["text_old", "str"], ["faces", "dicts"], ["grows", "dict"], ["retired_wheel2", "bool"], ["id", "id"], ["proto_id", "str"]]
+## SY28: wheel talent fields a row may leave out (only W_CHAIN carries `retired_wheel2`), with their default.
+const WHEEL_TALENT_OPTIONAL: Dictionary = {"retired_wheel2": false}
 const WHEEL_TALENT_DIR := "talent_wheel"
 
 ## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres
@@ -478,14 +488,18 @@ func _build_wheel() -> void:
 	wheel_rows = []
 	var cfg: Dictionary = export["talent_wheel_config"]["config"]
 	var names: Array = []
+	var w2: Dictionary = export.get("talent_wheel2", {})
 	for f in WHEEL_FIELDS:
 		names.append(f[0])
+		if WHEEL2_FIELDS.has(String(f[0])):
+			wheel_props[f[0]] = _wheel2_value(w2, String(f[0]))
+			continue
 		if not cfg.has(f[0]):
 			_err("talent_wheel_config.json: field %s missing" % f[0])
 			continue
 		wheel_props[f[0]] = _typed_value("talent_wheel_config.json: " + String(f[0]), cfg[f[0]], String(f[1]))
 	for k in cfg.keys():
-		if not names.has(k):
+		if not names.has(k) and not WHEEL_NOTE_KEYS.has(String(k)):
 			_err("talent_wheel_config.json: unknown field %s (add it to BTalentWheelConfigData and WHEEL_FIELDS)" % k)
 	var tags: Array = cfg.get("tags", [])
 	for pid in (cfg.get("pool", {}) as Dictionary).keys():
@@ -503,6 +517,9 @@ func _build_wheel() -> void:
 		var props: Dictionary = {}
 		for f in WHEEL_TALENT_FIELDS:
 			var key: String = export_key(String(f[0]))
+			if not row.has(key) and WHEEL_TALENT_OPTIONAL.has(key):
+				props[f[0]] = WHEEL_TALENT_OPTIONAL[key]
+				continue
 			if not row.has(key):
 				_err("talent_wheel.json: row %s: field %s missing" % [row.get("id", "?"), key])
 				continue
@@ -533,6 +550,31 @@ func _build_wheel() -> void:
 		_err("export_info talent_wheel_config.json count is not 1")
 	if int(counts.get("talent_wheel.json", -1)) != wheel_rows.size():
 		_err("export_info talent_wheel.json count %s != %d rows" % [counts.get("talent_wheel.json", -1), wheel_rows.size()])
+
+
+## SY28: w2_talents (talent_wheel2.json rows keyed by id, each row without its id) or w2_id_map (old id -> [new ids], [] = gone).
+func _wheel2_value(w2: Dictionary, field: String) -> Dictionary:
+	var out: Dictionary = {}
+	if field == "w2_id_map":
+		for k in (w2.get("id_map", {}) as Dictionary).keys():
+			var v: Variant = w2["id_map"][k]
+			out[String(k)] = v if v is Array else []
+		return out
+	var counts: Dictionary = export.get("export_info", {}).get("counts", {})
+	var rows: Array = w2.get("rows", [])
+	for r in rows:
+		var row: Dictionary = (r as Dictionary).duplicate(true)
+		var id: String = String(row.get("id", ""))
+		row.erase("id")
+		if id == "" or out.has(id):
+			_err("talent_wheel2.json: row id %s empty or duplicate" % id)
+			continue
+		if not ["SIGNATURE", "MAJOR", "MINOR"].has(String(row.get("kind", ""))):
+			_err("talent_wheel2.json: %s: kind %s is not SIGNATURE / MAJOR / MINOR" % [id, row.get("kind", "")])
+		out[id] = row
+	if int(counts.get("talent_wheel2.json", -1)) != out.size():
+		_err("export_info talent_wheel2.json count %s != %d rows" % [counts.get("talent_wheel2.json", -1), out.size()])
+	return out
 
 
 func _wheel_has_proto(pid: String) -> bool:

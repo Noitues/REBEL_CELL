@@ -59,5 +59,6 @@ grows = {
 "value": 1,
 "what": "barricade mend a tick"
 }
+retired_wheel2 = false
 id = &"b_talent_w_patch"
 proto_id = "W_PATCH"

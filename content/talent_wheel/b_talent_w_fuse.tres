@@ -63,5 +63,6 @@ grows = {
 "value": 1,
 "what": "splash damage"
 }
+retired_wheel2 = false
 id = &"b_talent_w_fuse"
 proto_id = "W_FUSE"

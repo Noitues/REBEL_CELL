@@ -59,5 +59,6 @@ grows = {
 "value": 1,
 "what": "damage at 4+ nodes"
 }
+retired_wheel2 = false
 id = &"b_talent_w_tracer"
 proto_id = "W_TRACER"

@@ -50,6 +50,7 @@ grows = {
 "value": 1,
 "what": "actions on tick 1"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("SURGE")

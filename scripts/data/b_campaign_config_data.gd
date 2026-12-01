@@ -332,6 +332,7 @@ const PROTO_IDS: Dictionary = {
 	"c4_val": "c4Val",
 	"c4_price_add": "c4PriceAdd",
 	"tag_reads2": "tagReads2",
+	"wheel2": "wheel2",
 }
 
 @export_group("(no group)")
@@ -1195,6 +1196,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v67 (FX1, designer 2026-12-01 B5)")
 ## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
 @export var tag_reads2: int = 0
+
+@export_group("v68 G1 master lever (2026-12-01)")
+## v68 G1 master lever (2026-12-01): 1 = the talent wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots (no adjacency, no chain seam), every talent has a netrun and a raid line (sheet effects_by_class_2026-12-01), the C2 faces (c2Net, c2Raid, benchTalentPct) are off; 0 = the v67-2 build exactly
+@export var wheel2: int = 0
 
 
 func kind_name() -> String:

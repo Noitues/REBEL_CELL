@@ -18737,3 +18737,7 @@ Merged game-v2 8bf53e419 exactly (not the tip) into port-b/sy27 (no conflict). B
 - **Schema (rule 8, minimal):** `BUnitData.fast: bool` (units.json `fast`, the Bike); `unit_tags.skeet_tags` is validated non-empty in `BRaidRulesData`. Smoke check `_sy27_fast_tag` (only B is FAST; skeet_tags = [FLYING, FAST]). `tag_colors` of `b_talent_wheel_config.tres` survived the re-import.
 - **Text:** SKEET and Flak Rounds read "+2 damage on flying and fast units" (strings.csv re-exported; the talent's `what` line "damage vs Bikes and Drones" is the page's own generated text, not touched).
 - **Tests:** `test_sy25_tag_reads2` skeet test now covers both values over every unit (1: B, D, E; 0: B, D) and the tag list; `test_import_b` counts unchanged (no new row).
+### 2026-12-01: Designer confirms the G1 wheel readings
+Designer: "Those readings are fine, keep going". Confirmed: LONG ARM does nothing for a signature with no reach
+(WRECKER, GHOST, RANGE FINDER, VETERAN HANDS, DEADSHOT, HAGGLER); EXTRA MAG and LONG ARM feed only the core
+signature, not a CROSS-TRAINED one; half strength rounds up, at least 1.

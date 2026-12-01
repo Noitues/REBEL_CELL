@@ -82,6 +82,7 @@ tal_bench_tenths = 0
 tar_mul = 2
 turret_reach = 2
 wall_reach = 1
+wheel2 = 0
 wheel_rule = 0
 wreck_reach = 1
 akimbo_dmg = 1
