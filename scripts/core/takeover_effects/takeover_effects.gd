@@ -401,7 +401,9 @@ static func cond(c: Variant, x: TakeoverOpContext) -> bool:
 		"card_is_not":
 			return x.card == null or x.card.k != String(d["id"])
 		"card_has_tag":
-			if x.card == null or not C.card(x.card.k).ops_tags.has(String(d["tag"])):
+			if x.card == null:
+				return false
+			if not TagReads.is_disabler(C.card(x.card.k).kind, C.card(x.card.k).ops_tags, String(d["tag"]), s.cfg.tag_reads2):
 				return false
 			if d.has("side"):
 				return x.target >= 0 and s.segs[x.target].owner == String(d["side"])

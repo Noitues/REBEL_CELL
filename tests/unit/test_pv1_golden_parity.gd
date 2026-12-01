@@ -72,6 +72,8 @@ func test_every_new_golden_raid_replays_under_live_rules() -> void:
 	rg.FIX = "res://tests/fixtures/b_raid_v51/raids.json"
 	rg.GOLD = GOLDEN + "raids/"
 	rg.ROUTES = "res://tests/fixtures/b_raid_v51/routes.json"
+	rg.tag_hooks = 1  # SY25: the V51 set was recorded at the page defaults tagHooks 1, tagReads2 1 (chains_ready by family, BLOCK and MEND one group)
+	rg.tag_reads2 = 1
 	rg.before_all()
 	var bad: Array[String] = []
 	var unexpected: Array[String] = []

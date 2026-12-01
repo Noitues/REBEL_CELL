@@ -76,7 +76,7 @@ static func chains_ready(s: BRaidState, k: RaidContent) -> Array:
 		var c: BChainData = k.chains.get(cid)
 		var ok: bool = true
 		for grp in c.need:
-			if not TagReads.group_met(have, grp, s.tag_hooks):  # SY19 (C, tagHooks): a family-exact group is read by family
+			if not TagReads.group_met(have, grp, s.tag_hooks, s.tag_reads2):  # SY19 (C, tagHooks): a family-exact group is read by family
 				ok = false
 		if ok:
 			out.append(cid)

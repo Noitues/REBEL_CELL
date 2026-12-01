@@ -6,7 +6,8 @@
    3 the quarantine order: the outline sequence of a fresh fight, the seal = the outline of the turn before, seal life 1 / 2 / +1 (LONG SEALS), mending from phase 2 (x2 with FAST MENDING), never the last corp wedge;
    4 the phases: bp 1 -> 2 -> 3 at boss1P2 / boss1P3 owned, barriers 1 / 1 / 2 then 3, quarantine counts, the CORE first on every boss1CoreEvery-th outline, the CORE immune while sealed;
    5 preview == result: the forecast clone's segments, sealed list, outline and crossing wedges equal the real END TURN over seeded random fights at 0 / 3 / 5 sites held;
-   6 nothing runs without boss1: a fight with no boss1 spec has no b1 state, and bossProto 0 refuses the spec. */
+   6 nothing runs without boss1: a fight with no boss1 spec has no b1 state, and bossProto 0 refuses the spec.
+   7 FX1 (lever boss1Ruled 1): the quarantine picks from ALL wedges (yours too), a sealed player wedge does nothing / cannot be targeted or hurt / holds its statuses, no two-open and no last-wedge rule, no CORE rule, forecast == result, no dead end over 30 seeds x 6 builds with a random-legal-move player. */
 "use strict";
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const html = fs.readFileSync(process.env.HTML || path.join(__dirname, "..", "campaign_auto.html"), "utf8");
@@ -14,6 +15,7 @@ const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx
 vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")) + "\n;this.TK=TK;this.DEV=DEV;this.CL=CL;this.REFDECK=REFDECK;this.refDeck=refDeck;this.getCUR=()=>CUR;", ctx);
 const TK = ctx.TK, CL = ctx.CL, LV = TK.LV; let n = 0, bad = 0;
 const ck = (c, m) => { n++; if (!c) { bad++; console.log("FAIL " + m); } };
+CL.boss1Ruled = 0; /* sections 1-6 are the v61-1 rules (the lever at 0 = the base page); section 7 turns the FX1 ruling on */
 const SITES = ["A3", "B3", "C3", "D3", "E3"];
 function mk(build, held, seed) { const r = ctx.refDeck(build || "CHAIN", "OK", "boss"); const C = ctx.DEV.scenarioBuild({ kind: "boss", seed: seed || 3001, cls: r.cls, level: 3, deck: r.deck, implants: r.implants, heat: ctx.REFDECK.BOSS_HEAT, boss1: { held } }); return C.S; }
 const mod = a => ((a % 12) + 12) % 12;
@@ -128,4 +130,64 @@ ck(ends > 100 && mism === 0, "forecast == result over " + ends + " END TURNS (" 
   ck(/bossProto 0/.test(msg), "bossProto 0 refuses a boss1 spec: " + msg.slice(0, 60));
   ck(ctx.DEV.scenarios().filter(s => s.grp === "boss1").length > 70, "the scenarios are listed at bossProto 1");
 }
+/* 7 FX1: AUTOCLAVE as ruled */
+CL.boss1Ruled = 1;
+function lcg7(seed) { let x = (seed >>> 0) || 1; return () => { x = (Math.imul(x, 1103515245) + 12345) & 0x7fffffff; return x / 0x80000000; }; }
+{
+  const S = mk("CHAIN", ["A3", "B3", "C3"]);
+  ck(S.b1.r === 1, "the fight records the lever at its start (b1.r)");
+  ck(JSON.stringify(S.b1.out) === "[0,5]", "fixed order unchanged (your wedge 0 comes first now): " + JSON.stringify(S.b1.out));
+  /* a player wedge in the outline is sealed */
+  const T0 = mk("CHAIN", ["A3", "B3", "C3"]); T0.hand = [];
+  T0.segs[5].owner = "us"; T0.segs[5].hp = 40; T0.b1.out = [5, 10];
+  const f = TK.cloneS(T0); TK.resolve(f); TK.endTurn(T0);
+  ck(T0.sealed.includes(5) && T0.segs[5].owner === "us" && T0.segs[5].st && T0.segs[5].st.SEALED === 1, "a player wedge is sealed by the quarantine: " + JSON.stringify(T0.sealed));
+  ck(JSON.stringify(f.sealed) === JSON.stringify(T0.sealed), "forecast seals the same wedges");
+  ck(TK.isPS(T0, 5), "a quarantined player wedge counts as sealed (isPS)");
+  ck(!TK.canTarget(T0, { k: "SANCTUARY" }, 5), "a sealed player wedge cannot be targeted by an own card");
+  const hp5 = T0.segs[5].hp, ev2 = TK.newEv(); const dd = TK.hit(T0, 5, 6, ev2, "pro"); const d2 = TK.hit(T0, 5, 6, ev2, "counter"); const d3 = TK.hit(T0, 5, 3, ev2, "virus");
+  ck(dd === 0 && d2 === 0 && d3 === 0 && T0.segs[5].hp === hp5, "the corp cannot hurt a sealed player wedge (protocol, counterattack, virus)");
+  const ev3 = TK.newEv(); TK.fire(T0, 5, ev3); ck(!ev3.fired.includes(5), "a sealed player wedge does not fire");
+  const st0 = JSON.stringify(T0.segs[5].st); TK.giveSt(T0, 5, "EXPOSED", 1, TK.newEv()); ck(JSON.stringify(T0.segs[5].st) === st0, "no status lands on a sealed player wedge");
+  const V = mk("CHAIN", ["A3", "B3", "C3"]); V.hand = []; V.segs[4].owner = "us"; V.segs[4].hp = 40; V.segs[4].virus = 2; TK.sealSet(V, [4]); V.b1.life[4] = 3; V.b1.out = [];
+  TK.endTurn(V); ck(V.segs[4].virus === 2 && V.sealed.includes(4), "a standing seal on your wedge holds its virus (no tick) and the seal stays");
+  /* no two-open rule, no last-wedge rule */
+  const W = mk("CHAIN", ["A3", "B3", "C3"]); W.hand = []; W.segs.forEach((g, i) => { if (i !== 1 && i !== 5) { g.owner = "us"; g.hp = 30; } else { g.hp = 99; } }); W.b1.out = [1, 5];
+  TK.endTurn(W); ck(W.sealed.includes(1) && W.sealed.includes(5), "both of the last two corp wedges can be sealed (no two-open rule): " + JSON.stringify(W.sealed));
+  const W1 = mk("CHAIN", ["A3", "B3", "C3"]); W1.hand = []; W1.segs.forEach((g, i) => { if (i !== 1) { g.owner = "us"; g.hp = 30; } else g.hp = 99; }); W1.b1.out = [1];
+  TK.endTurn(W1); ck(W1.sealed.includes(1), "the last corp wedge can be sealed (no last-wedge rule)");
+  ck(!W1.outcome && W1.segs.every((g, i) => g.owner !== "corp" || TK.isSealed(W1, i)), "every corp wedge sealed: the fight is not over");
+  ck(W1.segs.every((g, i) => g.owner !== "corp" || !TK.canTarget(W1, { k: "BREACH" }, i)), "nothing to target while every corp wedge is sealed");
+  TK.endTurn(W1); ck(!W1.sealed.includes(1), "waiting (END TURN) lets the seal fall: " + JSON.stringify(W1.sealed));
+  /* no CORE rule in phase 3 */
+  const C = mk("CHAIN", ["A3", "B3", "C3"]); C.bp = 3; C.b1.p3at = C.turn - 2; let anyCore = false; for (let t = 0; t < 12; t++) if (TK.b1CoreT(C, C.turn + t)) anyCore = true;
+  ck(!anyCore, "no turn of phase 3 starts its outline with the CORE");
+  C.segs.forEach(g => { g.owner = "corp"; g.hp = 10; }); C.b1.q = 0; const nx = TK.b1Look(C, 4).slice(1); ck(nx.every(L => L.length === LV.boss1Q3a || L.length === LV.boss1Q3b), "the outline counts are plain: " + JSON.stringify(nx.map(L => L.length)));
+  const ord = TK.b1Pick(C, 0, 3, true); ck(JSON.stringify(ord.pick) === JSON.stringify([0, 5, 10]), "b1Pick ignores a core flag: " + JSON.stringify(ord.pick));
+}
+/* 7 forecast == result, and no dead end, over 30 seeds x 6 builds with a random-legal-move player */
+{
+  let ends = 0, mism = 0, pl = 0, endedN = 0, noEnd = 0, maxWait = 0, waitTurns = 0, noMove = 0, fights = 0, pSealTurns = 0, wins = 0;
+  for (const build of ["CHAIN", "DELAY", "VIRUS", "BLOCK", "MARK", "FIRE"]) for (let k = 0; k < 30; k++) {
+    const held = [[], ["A3", "B3", "C3"], SITES][k % 3]; const S = mk(build, held, 7000 + k * 11), rnd = lcg7(500 + k * 17 + build.length); let guard = 0, wait = 0; fights++;
+    while (!S.outcome && S.turn < 200 && guard++ < 6000) {
+      const plays = []; S.hand.forEach((c, hi) => { if (!TK.playable(S, c)) return; const d = TK.CARDS[c.k]; if (d.t === "none") plays.push([hi, {}]); else if (d.t === "dir") plays.push([hi, { dir: 1 }]); else for (let i = 0; i < 12; i++) if (TK.canTarget(S, c, i)) plays.push([hi, { seg: i }]); });
+      const allSealed = S.segs.every((g, i) => g.owner !== "corp" || TK.isSealed(S, i));
+      if (allSealed) { wait++; waitTurns++; maxWait = Math.max(maxWait, wait); } else wait = 0;
+      if (!plays.length) noMove++;
+      if (plays.length && rnd() < 0.8) { const [hi, tg] = plays[Math.floor(rnd() * plays.length)]; TK.play(S, hi, tg); pl++; continue; }
+      const f = TK.cloneS(S); TK.resolve(f); TK.endTurn(S); ends++; pSealTurns += (S.sealed || []).filter(i => S.segs[i].owner === "us").length;
+      const key = X => JSON.stringify([X.segs.map(g => g.owner + g.hp + ":" + g.virus + JSON.stringify(g.st)), X.sealed, X.b1.out, X.bp, X.rot, X.outcome]);
+      if (key(f) !== key(S)) { mism++; if (mism < 4) console.log("MISMATCH ruled forecast build " + build + " k " + k + " turn " + S.turn); }
+    }
+    if (S.outcome) { endedN++; if (S.outcome === "won") wins++; } else noEnd++;
+  }
+  console.log("ruled: " + fights + " fights, " + ends + " END TURNS, " + pl + " plays, " + endedN + " ended (" + wins + " won), " + noEnd + " not ended, " + pSealTurns + " sealed-player-wedge turns, waits (all corp wedges sealed) " + waitTurns + " turns, longest run " + maxWait + ", " + mism + " mismatches, " + noMove + " states with no card move (END TURN stays legal)");
+  ck(mism === 0 && ends > 300, "ruled: forecast == result on every END TURN (" + ends + ", " + mism + " mismatches)");
+  ck(pSealTurns > 0, "ruled: player wedges do get sealed in the random fights");
+  ck(noEnd === 0, "ruled: every fight ends (" + noEnd + " fights hit the 200-turn cap with no outcome)");
+  ck(maxWait <= 3, "ruled: the corp wedges are never all sealed for more than 3 turns in a row (longest " + maxWait + ")");
+}
+CL.boss1Ruled = 0;
+
 console.log(n + " checks, " + bad + " failing"); process.exit(bad ? 1 : 0);

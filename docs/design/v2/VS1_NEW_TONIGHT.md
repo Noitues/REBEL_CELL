@@ -312,3 +312,8 @@ PRISM	2	2	1	2	4	0	2	0	0	0	2	2	1	4
 * = the most kills among the eight new weapons on that unit (ties starred)
 columns each new weapon is best on: EMP 0, WORMP 3, GAUSS 8, SONIC 1, CRYO 0, THERM 1, TESLA 1, PRISM 0
 ```
+
+## 2026-12-01 FX1 (page v67-1, levers `boss1Ruled` and `tagReads2`: each 1; both 0 = v66-1)
+No new content id. Rule changes only (designer rulings B1, B2, B5):
+- `boss1Ruled`: the AUTOCLAVE quarantine seals ANY wedge (yours too) in its fixed order; a sealed wedge of yours does nothing, cannot be targeted or hurt, holds its statuses; no "two corp wedges stay open", no "never the last corp wedge", no CORE rule; the win is owning every wedge. Dev scenarios only (lever `bossProto`); not in the campaign.
+- `tagReads2`: raid chains read BLOCK and MEND as one GUARD group; SKEET (and the ANTIAIR mod) hits every FLYING enemy (EMP Drone in, Bike out); "disable" payoffs (ROOT ACCESS draw, SNARE weak) read the JAM family (SOFT SPOT, DEADLOCK, CORDON in). Side effects: `TAG_READS.md` SAME2 rows.

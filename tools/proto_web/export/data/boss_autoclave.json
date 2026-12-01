@@ -3,6 +3,7 @@
  "id": "AUTOCLAVE",
  "corp": "SOLACE",
  "master_lever": "bossProto",
+ "ruling_lever": "boss1Ruled",
  "wheel_base": "boss (the BLOCK SERVER's wheel, setup and enrage; PLANS['boss:boss'].setup)",
  "geometry": {
   "slots": 12,
@@ -51,7 +52,7 @@
   }
  },
  "quarantine": {
-  "rule": "the outline s.b1.out = the next n corp segments in the fixed order from the cursor (not corp, dead or already sealed: skipped); it is announced at the END TURN before (turn 1: at the start) and sealed at the END TURN (the engine's SEALED: immune, not targetable, does nothing); a seal falls at the start of an END TURN when its life reaches 0. No rng.",
+  "rule": "FX1 (lever boss1Ruled 1, designer 2026-12-01): the outline s.b1.out = the next n segments of ANY owner, yours too, in the fixed order from the cursor (dead or already sealed segments are skipped); it is announced at the END TURN before (turn 1: at the start) and sealed at the END TURN (the engine's SEALED: the segment does nothing, nobody can target or hurt it, its statuses hold); a seal falls at the start of an END TURN when its life reaches 0. There is no 'leave two corp segments open' rule, no 'never the last corp segment' rule and no CORE rule: the win is owning every segment and only a segment that is not sealed can be damaged or taken; when every corp segment is sealed the player ends the turn and waits. No rng.",
   "order_step": 5,
   "order": [
    0,
@@ -67,13 +68,25 @@
    2,
    7
   ],
-  "min_open": 2,
-  "never_the_last_corp_wedge": true,
-  "core_first": "in phase 3 every boss1CoreEvery-th outline (turns since phase 3 began) starts with the CORE when it is corp and open",
+  "picks": "ANY wedge (lever boss1Ruled 1)",
+  "player_wedge_sealed": {
+   "fires": false,
+   "targetable_by_either_side": false,
+   "takes_damage": false,
+   "statuses": "hold (no tick, no decay, none lands)"
+  },
+  "win": "own every wedge",
   "phase_look": {
    "1": 1,
    "2": 3,
    "3": 3
+  },
+  "lever_0_boss1Ruled": {
+   "note": "boss1Ruled 0 = v66-1: corp wedges only",
+   "picks": "corp wedges only",
+   "min_open": 2,
+   "never_the_last_corp_wedge": true,
+   "core_first": "in phase 3 every boss1CoreEvery-th outline (turns since phase 3 began) starts with the CORE when it is corp and open"
   }
  },
  "phases": [
@@ -493,6 +506,7 @@
   "boss1Stub": 0
  },
  "levers_campaign": {
-  "bossProto": 1
+  "bossProto": 1,
+  "boss1Ruled": 1
  }
 }

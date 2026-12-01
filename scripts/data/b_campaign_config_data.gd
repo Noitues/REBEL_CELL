@@ -8,6 +8,7 @@ extends BContentData
 const PROTO_IDS: Dictionary = {
 	"behavior_rule": "behaviorRule",
 	"blast_boss_pct": "blastBossPct",
+	"boss1_ruled": "boss1Ruled",
 	"boss_proto": "bossProto",
 	"credits_clean": "creditsClean",
 	"credits_fast": "creditsFast",
@@ -330,6 +331,7 @@ const PROTO_IDS: Dictionary = {
 	"c4_price": "c4Price",
 	"c4_val": "c4Val",
 	"c4_price_add": "c4PriceAdd",
+	"tag_reads2": "tagReads2",
 }
 
 @export_group("(no group)")
@@ -337,6 +339,8 @@ const PROTO_IDS: Dictionary = {
 @export var behavior_rule: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
+## v67 (FX1, designer 2026-12-01, with bossProto): 1 = AUTOCLAVE as ruled: the quarantine picks from ALL wedges in its fixed order (yours too; a sealed wedge of yours does not fire, cannot be targeted or hurt, holds its statuses), no corp wedge is kept open, no CORE rule; the win is owning every wedge; 0 = v66-1 exactly
+@export var boss1_ruled: int = 0
 ## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
 @export var boss_proto: int = 0
 ## Credits for a clean raid
@@ -1187,6 +1191,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("v64 (with implantRaid 1, c4Price 1)")
 ## v64 (with implantRaid 1, c4Price 1): credits added to the price of every implant that has a raid half
 @export var c4_price_add: int = 0
+
+@export_group("v67 (FX1, designer 2026-12-01 B5)")
+## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET hits every FLYING enemy (the EMP Drone too, no Bikes), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
+@export var tag_reads2: int = 0
 
 
 func kind_name() -> String:

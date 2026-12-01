@@ -10,9 +10,10 @@ const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx
 vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")), ctx);
 const ev = e => vm.runInContext(e, ctx);
 const hooks = v => ev("CL.tagHooks=" + v);
+const t2 = v => ev("CL.tagReads2=" + v); /* FX1 (page v67-1): lever tagReads2 1 moves three name reads to the tag (SAME2 rows) */
 const AM = ev("AM"), TK = ev("TK"), TD = ev("TAGDATA");
 let bad = 0; const rows = [];
-const row = (id, kind, what, detail) => { rows.push({ id, kind, what, detail }); if (kind === "SAME" && detail.length) { bad++; } };
+const row = (id, kind, what, detail, side) => { rows.push({ id, kind, what, detail, side }); if ((kind === "SAME" || kind === "SAME2") && detail.length) { bad++; } };
 const subsets = a => { const o = []; for (let m = 0; m < (1 << a.length); m++) o.push(a.filter((_, i) => m >> i & 1)); return o; };
 
 /* W1 weapon type tags: every weapon x every tag the page knows */
@@ -30,29 +31,36 @@ const subsets = a => { const o = []; for (let m = 0; m < (1 << a.length); m++) o
   row("R1b", "SAME", "operative econ: trait / talent names -> the FLOW family of their roles (" + Object.keys(T.R).length + " traits, " + Object.keys(T.T).length + " talents)", diff); }
 /* R2 chain groups: every group of every chain, every subset of the crew's roles */
 { const roles = ["SLOW", "BLOCK", "MEND", "BOMBARD", "SNIPE", "SHRED", "REDIRECT", "SUPPORT", "ECON", "DAMAGE"];
-  for (const c of AM.CHAINS) c.need.forEach((gr, gi) => { const exact = AM.grpFamExact(gr); const enter = [], leave = [];
+  for (const c of AM.CHAINS) c.need.forEach((gr, gi) => { t2(0); const exact = AM.grpFamExact(gr); t2(1); const exact1 = AM.grpFamExact(gr); const enter = [], leave = [];
     for (const rl of subsets(roles)) { const have = {}; for (const r of rl) have[r] = 1; const rf = TD.raid_role_family; const hf = new Set(Object.keys(have).map(r => rf[r]).filter(Boolean)); const b = gr.filter(r => rf[r]).some(r => hf.has(rf[r])); const a = gr.some(r => have[r]); if (a !== b) (b ? enter : leave).push(rl.join("+")); }
     const items = [];
     if (enter.length) { const gf = new Set(gr.map(r => TD.raid_role_family[r])); const extra = roles.filter(r => !gr.includes(r) && gf.has(TD.raid_role_family[r]));
       for (const kind of Object.keys(AM.ROLE_TAB)) for (const k of Object.keys(AM.ROLE_TAB[kind])) if (AM.ROLE_TAB[kind][k].some(r => extra.includes(r))) items.push(kind + ":" + k); }
     const id = "C:" + c.id + "#" + (gi + 1);
     if (exact) row(id, "SAME", "chain group " + JSON.stringify(gr) + " -> family (exact), 1024 role sets", [...enter, ...leave]);
+    else if (exact1) { /* FX1: BLOCK and MEND are one GUARD group. The engine at tagReads2 1 (AM.grpHas) must equal the family read; what enters / leaves against the name read is the ruled side effect */ hooks(1); const eng = []; for (const rl of subsets(roles)) { const have = {}; for (const r of rl) have[r] = 1; const rf = TD.raid_role_family; const hf = new Set(Object.keys(have).map(r => rf[r]).filter(Boolean)); const b = gr.filter(r => rf[r]).some(r => hf.has(rf[r])); if (AM.grpHas(have, gr) !== b) eng.push(rl.join("+")); } t2(0); for (const rl of subsets(roles)) { const have = {}; for (const r of rl) have[r] = 1; if (AM.grpHas(have, gr) !== gr.some(r => have[r])) eng.push("lever0:" + rl.join("+")); } t2(1);
+      row(id, "SAME2", "chain group " + JSON.stringify(gr) + " -> family GUARD (BLOCK and MEND one group), 1024 role sets, engine at tagReads2 1 = the family read, at 0 = the name read", eng, { enter: enter.length, leave: leave.length, items }); }
     else rows.push({ id, kind: "DIFF", what: "chain group " + JSON.stringify(gr) + " stays on role names (" + (gr.includes("DAMAGE") ? "DAMAGE has no family" : "GUARD holds BLOCK and MEND") + "); a tag read would let " + (items.join(" ") || "no item") + " enter (" + enter.length + " role sets of 1024 gain it, " + leave.length + " lose it)", detail: items }); }); }
 /* U1 tank talent: enemy armor > 0 vs units H, R */
 { const diff = []; for (const k of Object.keys(AM.UNITS).filter(k => !AM.UNITS[k].new_1201)) { const a = k === "H" || k === "R"; const b = (AM.UNITS[k].armor || 0) > 0; if (a !== b) diff.push(k); } row("U1", "SAME", "tank talent: units H and R -> enemy armor > 0 (" + Object.keys(AM.UNITS).filter(k => !AM.UNITS[k].new_1201).length + " units)", diff); const nw = Object.keys(AM.UNITS).filter(k => AM.UNITS[k].new_1201 && AM.UNITS[k].armor > 0); rows.push({ id: "U1b", kind: "DIFF", what: "tank talent, v65 (C5) units with armor (new_1201, behaviorRule): the tag read applies to " + nw.join(",") + "; a name list H, R would not (the C5 Crawler K has armor 1)", detail: nw }); }
 /* U2 skeet talent: units B, D -> speed FAST or layer FLYING */
-{ const by = ["B", "D"], tag = Object.keys(AM.UNITS).filter(k => AM.UNITS[k].spd > 1 || AM.UNITS[k].air); const enter = tag.filter(k => !by.includes(k)), leave = by.filter(k => !tag.includes(k)); rows.push({ id: "U2", kind: "DIFF", what: "skeet talent: units B, D -> speed FAST or layer FLYING: enters " + (enter.join(",") || "-") + ", leaves " + (leave.join(",") || "-"), detail: [...enter, ...leave] }); }
+{ const by = ["B", "D"], enemies = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "enemies.json"), "utf8")).rows; const fly = enemies.filter(r => r.layer === "FLYING" || r.body === "FLYING").map(r => r.id); const eng = Object.keys(AM.UNITS).filter(k => AM.UNITS[k].air); const enter = fly.filter(k => !by.includes(k)), leave = by.filter(k => !fly.includes(k)); const bad2 = [...eng.filter(k => !fly.includes(k)), ...fly.filter(k => !eng.includes(k))];
+  row("U2", "SAME2", "skeet talent (and the ANTIAIR mod): units B, D -> body / behavior FLYING (enemies.json layer), engine read UNITS[k].air at tagReads2 1 = the tag; side effect: enters " + (enter.join(",") || "-") + ", leaves " + (leave.join(",") || "-") + " (the page source is read by the fixture-free check below)", [...bad2, ...(/tagReads2On\(\)\?UNITS\[u\.k\]\.air:\(u\.k==="B"\|\|u\.k==="D"\)/.test(html) ? [] : ["dmgOf source does not read UNITS[u.k].air under tagReads2"])], { enter, leave }); }
 /* K1 fight card families: every card, MARK / CHAIN / POWER */
 { const diff = []; for (const [fam, old] of [["HUNT", "MARK"], ["MOMENTUM", "CHAIN"], ["RIG", "POWER"]]) for (const k of Object.keys(TK.CARDS)) { const kd = TK.CARDS[k].kd; hooks(0); const a = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); hooks(1); const b = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); if (a !== b) diff.push(old + ":" + k); }
   row("K1", "SAME", "fight card kind MARK / CHAIN / POWER -> family HUNT / MOMENTUM / RIG (" + Object.keys(TK.CARDS).length + " cards)", diff); }
 /* K2 DISABLERS and AOE_CARDS: name sets vs the family JAM / BLAST of the card kind */
-for (const [id, set, fam, nm] of [["K2", TK.DISABLERS, "JAM", "DISABLERS (ROOT ACCESS draw, SNARE)"], ["K3", TK.AOE_CARDS, "BLAST", "AOE_CARDS (shield cut, CLUSTER PACK)"]]) {
+{ const byName = Object.keys(TK.DISABLERS), byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === "JAM"); const eng = [];
+  t2(1); for (const k of new Set([...byName, ...Object.keys(TK.CARDS)])) if (TK.isDisabler(k) !== byTag.includes(k)) eng.push("1:" + k); t2(0); for (const k of new Set([...byName, ...Object.keys(TK.CARDS)])) if (TK.isDisabler(k) !== byName.includes(k)) eng.push("0:" + k); t2(1);
+  const enter = byTag.filter(k => !byName.includes(k)), leave = byName.filter(k => !byTag.includes(k));
+  row("K2", "SAME2", "disable payoffs (ROOT ACCESS draw, SNARE weak): DISABLERS names -> family JAM (fight tag DISABLE), " + Object.keys(TK.CARDS).length + " cards, engine isDisabler at tagReads2 1 = the tag, at 0 = the name list; side effect: enters " + (enter.join(",") || "-") + "; leaves " + (leave.join(",") || "-") + " (no card row: inert)", eng, { enter, leave }); }
+for (const [id, set, fam, nm] of [["K3", TK.AOE_CARDS, "BLAST", "AOE_CARDS (shield cut, CLUSTER PACK)"]]) {
   const byName = Object.keys(set), byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === fam);
   const enter = byTag.filter(k => !byName.includes(k)), leave = byName.filter(k => !byTag.includes(k));
   rows.push({ id, kind: "DIFF", what: nm + " -> family " + fam + ": enters " + (enter.join(",") || "-") + "; leaves " + leave.join(",") + (leave.filter(k => !TK.CARDS[k]).length ? " (" + leave.filter(k => !TK.CARDS[k]).join(",") + " have no card row)" : ""), detail: [...enter, ...leave] }); }
 /* S1 stackSum status names vs state_id */
 { const SS = TD.status_state, set = ["EXPOSED", "WEAKENED", "CORRODE", "TETHER", "BRITTLE"], sid = new Set(set.map(k => SS[k])); const enter = Object.keys(TK.ST).filter(k => sid.has(SS[k]) && !set.includes(k));
   rows.push({ id: "S1", kind: "DIFF", what: "stackSum status names " + set.join(",") + " -> state_id in " + [...sid].join(",") + ": enters " + (enter.join(",") || "-"), detail: enter }); }
-for (const r of rows) console.log((r.kind === "SAME" && r.detail.length ? "FAIL " : "") + r.kind + " " + r.id + " " + r.what + (r.kind === "SAME" && r.detail.length ? " DIFFERS: " + r.detail.slice(0, 6).join(" ") : ""));
-console.log("SAME rows " + rows.filter(r => r.kind === "SAME").length + ", DIFF rows " + rows.filter(r => r.kind === "DIFF").length + ", failing " + bad);
+for (const r of rows) console.log(((r.kind === "SAME" || r.kind === "SAME2") && r.detail.length ? "FAIL " : "") + r.kind + " " + r.id + " " + r.what + ((r.kind === "SAME" || r.kind === "SAME2") && r.detail.length ? " DIFFERS: " + r.detail.slice(0, 6).join(" ") : "") + (r.side ? " | side effects: enter " + JSON.stringify(r.side.enter) + (r.side.items ? " items " + r.side.items.join(" ") : "") + " leave " + JSON.stringify(r.side.leave) : ""));
+console.log("SAME rows " + rows.filter(r => r.kind === "SAME").length + ", SAME2 rows (tagReads2) " + rows.filter(r => r.kind === "SAME2").length + ", DIFF rows " + rows.filter(r => r.kind === "DIFF").length + ", failing " + bad);
 process.exit(bad ? 1 : 0);
