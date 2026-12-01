@@ -12119,3 +12119,20 @@ Taken by the prototype session during the overnight run; each is off at `talentB
    MOMENTUM; VETHANDS = RIG.
 Measured: campaign bot unchanged inside the noise band (won 9 -> 9 of 20). In fights with three talents forced on
 the runner the win rate rises 7-11 points; AP (virus on every wedge) is the strong one (+7 to +10 alone).
+
+### 2026-12-01: OVERNIGHT defaults, designer to confirm: gap drop C4 (page v64-1, lever `implantRaid`)
+Taken by the prototype session during the overnight run; each is off at `implantRaid` 0. Designer ruling it
+builds on: "Implants may have raid impacts".
+1. 18 of 54 implants gain a raid effect on their own family, each reusing an existing raid talent effect: PLATED,
+   BLASTDOORS (barricades near the carrier); SNARE, ROOTACCESS (+1 jam damage); ACIDTIP, PLAGUE (+1 damage to a unit
+   already hit); SHAPED, CLUSTERPACK (splash +1); MARKSMAN, DOSSIERCHIP (+1 damage at 4+ nodes); LEDGERCHIP (+1
+   credit per kill); NEURAL (+1 reach); AUTOLOADER, CORTEX, HOLLOWPOINT, HAIRTRIGGER, POWERCELL (+15 % damage);
+   THORNCOAT (+1 armor against suppression). FUSE and STEER implants get none (no raid number exists for them).
+2. Implants now have a carrier (they were cell-wide): the runner that earned it, else the operative with the
+   fewest implants. The raid effect counts only while the carrier is in the raid; a lost carrier's implants pass to
+   another operative.
+3. Implant prices: measured 9-30 credits (mean 16), not the dearest shop item on average (a slot is 30+). Proposal
+   applied behind `c4Price`: +4 for an implant with a raid effect. Counts (6.3 per operative lifetime, 2.5 per
+   netrun) already sit inside the 6-10 / 1-3 ruling, so offer counts are unchanged.
+4. The +1 reach, +1 jam, +1 splash and +1 armor effects are about 50 % of their base number: "one rule", above the
+   10-25 % guide. Nothing moved a table (all benches inside noise).

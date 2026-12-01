@@ -282,6 +282,31 @@
    "config": "campaign"
   },
   {
+   "id": "c4Price",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v64 (with implantRaid 1)",
+   "description": "v64 (with implantRaid 1): 1 = an implant with a raid half costs c4PriceAdd more (priced by value); 0 = today's prices with the raid halves on (a measuring switch)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "c4PriceAdd",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v64 (with implantRaid 1, c4Price 1)",
+   "description": "v64 (with implantRaid 1, c4Price 1): credits added to the price of every implant that has a raid half",
+   "config": "campaign"
+  },
+  {
+   "id": "c4Val",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v64 (with implantRaid 1)",
+   "description": "v64 (with implantRaid 1): points the campaign bot adds to the value of an implant that has a raid half when it picks one (the valuation path: TKB.IVAL)",
+   "config": "campaign"
+  },
+  {
    "id": "cellMilestones",
    "domain": "campaign",
    "default": "tier:1,held:1,hack:1,netruns:5,tier:2,netruns:10",
@@ -1035,6 +1060,15 @@
    "default": 20,
    "group": null,
    "description": "HQ integrity at the start (the one campaign life bar; 0 = lost)",
+   "config": "campaign"
+  },
+  {
+   "id": "implantRaid",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v64 master lever for the C4 gap drop (2026-12-01): 1 = 18 of the 54 implants carry a RAID half (scope BOTH, applies_to NETRUN + RAID): the operative that carries the implant gets one existing raid effect (the same number a minor talent of the family grows, or imxPct percent damage) while it is in the raid; the netrun effect is untouched; 0 = v63-1 exactly",
+   "old_value": 0,
    "config": "campaign"
   },
   {
@@ -6369,6 +6403,14 @@
    "default": 12,
    "group": null,
    "description": "Wrecker hp",
+   "config": "raid"
+  },
+  {
+   "id": "imxPct",
+   "domain": "raid",
+   "default": 15,
+   "group": "v64 (C4)",
+   "description": "v64 (C4): percent damage one raid-half implant of the percent kind (IMPCT) gives its carrier's hits (fractions carry, as DUG IN)",
    "config": "raid"
   },
   {

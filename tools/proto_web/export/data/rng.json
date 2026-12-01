@@ -447,12 +447,12 @@
    "draws": 12135,
    "sites": [
     {
-     "site": "2540:rnd",
+     "site": "2541:rnd",
      "draws": 12135
     }
    ],
    "first_sequence": [
-    "2540:rnd x12135"
+    "2541:rnd x12135"
    ]
   },
   "cellRollOffer": {
@@ -462,12 +462,12 @@
    "draws": 90,
    "sites": [
     {
-     "site": "4008:rnd",
+     "site": "4032:rnd",
      "draws": 90
     }
    ],
    "first_sequence": [
-    "4008:rnd x90"
+    "4032:rnd x90"
    ]
   },
   "cellSync": {
@@ -477,12 +477,12 @@
    "draws": 80,
    "sites": [
     {
-     "site": "3989:rnd",
+     "site": "4013:rnd",
      "draws": 80
     }
    ],
    "first_sequence": [
-    "3989:rnd x80"
+    "4013:rnd x80"
    ]
   },
   "draw": {
@@ -552,71 +552,71 @@
    "draws": 228,
    "sites": [
     {
-     "site": "5150:rnd",
+     "site": "5174:rnd",
      "draws": 57
     },
     {
-     "site": "5152:rnd",
+     "site": "5176:rnd",
      "draws": 57
     },
     {
-     "site": "5153:rnd",
+     "site": "5177:rnd",
      "draws": 57
     },
     {
-     "site": "5154:rnd",
+     "site": "5178:rnd",
      "draws": 57
     }
    ],
    "first_sequence": [
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd",
-    "5150:rnd",
-    "5152:rnd",
-    "5153:rnd",
-    "5154:rnd x46"
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd",
+    "5174:rnd",
+    "5176:rnd",
+    "5177:rnd",
+    "5178:rnd x46"
    ]
   },
   "openAuction": {
@@ -626,24 +626,24 @@
    "draws": 9,
    "sites": [
     {
-     "site": "2524:rnd",
+     "site": "2525:rnd",
      "draws": 5
     },
     {
-     "site": "2525:rnd",
+     "site": "2526:rnd",
      "draws": 4
     }
    ],
    "first_sequence": [
-    "2524:rnd",
     "2525:rnd",
-    "2524:rnd",
+    "2526:rnd",
     "2525:rnd",
-    "2524:rnd",
+    "2526:rnd",
     "2525:rnd",
-    "2524:rnd",
+    "2526:rnd",
     "2525:rnd",
-    "2524:rnd"
+    "2526:rnd",
+    "2525:rnd"
    ]
   },
   "orand": {
@@ -653,12 +653,12 @@
    "draws": 68,
    "sites": [
     {
-     "site": "3897:rnd",
+     "site": "3898:rnd",
      "draws": 68
     }
    ],
    "first_sequence": [
-    "3897:rnd x68"
+    "3898:rnd x68"
    ]
   },
   "rollDShop": {
@@ -668,12 +668,12 @@
    "draws": 38,
    "sites": [
     {
-     "site": "2534:rnd",
+     "site": "2535:rnd",
      "draws": 38
     }
    ],
    "first_sequence": [
-    "2534:rnd x38"
+    "2535:rnd x38"
    ]
   },
   "rollImps": {
@@ -698,12 +698,12 @@
    "draws": 228,
    "sites": [
     {
-     "site": "5156:rnd",
+     "site": "5180:rnd",
      "draws": 228
     }
    ],
    "first_sequence": [
-    "5156:rnd x228"
+    "5180:rnd x228"
    ]
   },
   "rollOffer": {
@@ -728,63 +728,63 @@
    "draws": 196,
    "sites": [
     {
-     "site": "2513:rnd",
+     "site": "2514:rnd",
      "draws": 57
     },
     {
-     "site": "2514:rnd",
+     "site": "2515:rnd",
      "draws": 139
     }
    ],
    "first_sequence": [
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x2",
-    "2513:rnd",
-    "2514:rnd x3",
-    "2513:rnd",
-    "2514:rnd x83"
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x2",
+    "2514:rnd",
+    "2515:rnd x3",
+    "2514:rnd",
+    "2515:rnd x83"
    ]
   },
   "rollPowers": {
@@ -809,12 +809,12 @@
    "draws": 293,
    "sites": [
     {
-     "site": "2533:rnd",
+     "site": "2534:rnd",
      "draws": 293
     }
    ],
    "first_sequence": [
-    "2533:rnd x293"
+    "2534:rnd x293"
    ]
   },
   "streetGen": {
@@ -824,99 +824,99 @@
    "draws": 6514,
    "sites": [
     {
-     "site": "4481:rnd",
+     "site": "4505:rnd",
      "draws": 825
     },
     {
-     "site": "4484:rnd",
+     "site": "4508:rnd",
      "draws": 371
     },
     {
-     "site": "4486:rnd",
+     "site": "4510:rnd",
      "draws": 1563
     },
     {
-     "site": "4495:rnd",
+     "site": "4519:rnd",
      "draws": 58
     },
     {
-     "site": "4496:rnd",
+     "site": "4520:rnd",
      "draws": 427
     },
     {
-     "site": "4497:rnd",
+     "site": "4521:rnd",
      "draws": 206
     },
     {
-     "site": "4499:rnd",
+     "site": "4523:rnd",
      "draws": 551
     },
     {
-     "site": "4500:rnd",
+     "site": "4524:rnd",
      "draws": 728
     },
     {
-     "site": "4502:rnd",
+     "site": "4526:rnd",
      "draws": 1143
     },
     {
-     "site": "4507:rnd",
+     "site": "4531:rnd",
      "draws": 504
     },
     {
-     "site": "4508:rnd",
+     "site": "4532:rnd",
      "draws": 138
     }
    ],
    "first_sequence": [
-    "4481:rnd x11",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x6",
-    "4495:rnd",
-    "4496:rnd x8",
-    "4497:rnd x3",
-    "4499:rnd x11",
-    "4500:rnd x12",
-    "4502:rnd x19",
-    "4507:rnd x2",
+    "4505:rnd x11",
+    "4510:rnd x3",
     "4508:rnd",
-    "4507:rnd x2",
+    "4510:rnd x3",
     "4508:rnd",
-    "4507:rnd x2",
+    "4510:rnd x3",
     "4508:rnd",
-    "4507:rnd",
-    "4481:rnd x11",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x3",
-    "4484:rnd",
-    "4486:rnd x6",
-    "4495:rnd",
-    "4496:rnd x8",
-    "4497:rnd x3",
-    "4499:rnd x6",
-    "4500:rnd x10",
-    "4502:rnd x18",
-    "4507:rnd x497"
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x6",
+    "4519:rnd",
+    "4520:rnd x8",
+    "4521:rnd x3",
+    "4523:rnd x11",
+    "4524:rnd x12",
+    "4526:rnd x19",
+    "4531:rnd x2",
+    "4532:rnd",
+    "4531:rnd x2",
+    "4532:rnd",
+    "4531:rnd x2",
+    "4532:rnd",
+    "4531:rnd",
+    "4505:rnd x11",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x3",
+    "4508:rnd",
+    "4510:rnd x6",
+    "4519:rnd",
+    "4520:rnd x8",
+    "4521:rnd x3",
+    "4523:rnd x6",
+    "4524:rnd x10",
+    "4526:rnd x18",
+    "4531:rnd x497"
    ]
   },
   "streetLinkBranching": {
@@ -926,12 +926,12 @@
    "draws": 1600,
    "sites": [
     {
-     "site": "4475:rnd",
+     "site": "4499:rnd",
      "draws": 1600
     }
    ],
    "first_sequence": [
-    "4475:rnd x1600"
+    "4499:rnd x1600"
    ]
   },
   "uniqueRoll": {
@@ -941,22 +941,22 @@
    "draws": 48,
    "sites": [
     {
-     "site": "4755:rnd",
+     "site": "4779:rnd",
      "draws": 9
     },
     {
-     "site": "4760:rnd",
+     "site": "4784:rnd",
      "draws": 39
     }
    ],
    "first_sequence": [
-    "4755:rnd x2",
-    "4760:rnd x13",
-    "4755:rnd x4",
-    "4760:rnd x13",
-    "4755:rnd x2",
-    "4760:rnd x13",
-    "4755:rnd"
+    "4779:rnd x2",
+    "4784:rnd x13",
+    "4779:rnd x4",
+    "4784:rnd x13",
+    "4779:rnd x2",
+    "4784:rnd x13",
+    "4779:rnd"
    ]
   },
   "wRoll": {
@@ -966,71 +966,71 @@
    "draws": 103,
    "sites": [
     {
-     "site": "2188:rnd",
+     "site": "2189:rnd",
      "draws": 39
     },
     {
-     "site": "2190:rnd",
+     "site": "2191:rnd",
      "draws": 21
     },
     {
-     "site": "2191:rnd",
+     "site": "2192:rnd",
      "draws": 42
     },
     {
-     "site": "2192:rnd",
+     "site": "2193:rnd",
      "draws": 1
     }
    ],
    "first_sequence": [
-    "2188:rnd x9",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2188:rnd x3",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2188:rnd x12",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2188:rnd x9",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2188:rnd x6",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2190:rnd",
-    "2191:rnd x2",
-    "2192:rnd",
-    "2190:rnd",
-    "2191:rnd x2"
+    "2189:rnd x9",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2189:rnd x3",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2189:rnd x12",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2189:rnd x9",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2189:rnd x6",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2191:rnd",
+    "2192:rnd x2",
+    "2193:rnd",
+    "2191:rnd",
+    "2192:rnd x2"
    ]
   }
  },

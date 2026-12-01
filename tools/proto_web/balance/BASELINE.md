@@ -1,5 +1,7 @@
 # BASELINE (build v58-3 header; shield, campaign (40 seeds) and site tables run at v58-3; spread, role and route are carried and labelled with the build that produced them)
 
+
+C4 (v64-1, 2026-12-01): `implantRaid` 1. `fights` unchanged to the digit; `shield` (20 seeds) moves at most 5 points of site hold (noise); `campaign` (20 seeds): won 9 -> 10, HQ damage 239 -> 231, inside the noise band; `c4Price` 0 gives the same campaign table. Tables in docs/design/v2/VS1_BALANCE.md (section C4). Every other table below is carried and labelled with the build that produced it.
 C2 (v63-1, 2026-12-01): the `fights`, `shield` and `campaign` tables of this file are unchanged at `talentBoth` 1 (fights and shield identical to the digit; the campaign inside the noise band of two seed sets); the C2 tables are in docs/design/v2/VS1_BALANCE.md. The tables below are carried and labelled with the build that produced them.
 
 v58e (2026-11-30): the v58-3 tables (V58d levers: hqRaidCapPct 100, mixRule 1, soloSplit 0, siteRaidHp50 / 75 / 100 = 100 / 170 / 460). `shield`, `campaign` (40 seeds, default bot) and `site` (10 seeds x 5 lines) were re-run at v58-3. `spread`, `role` and `route` were NOT re-run (not enough time in V58e): they stay the v55-2 / v57 numbers below, whose Heat 50 / 75 / 100 columns do not reflect v58 or v58-3.

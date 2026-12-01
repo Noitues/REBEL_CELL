@@ -83,6 +83,8 @@ function runShieldJob(p) {
       if (CREWLINES[p.row]) { const cl = CREWLINES[p.row].map(o => X.AM.rrefSpec(LINES[(k + o) % LINES.length], "ok", p.heat)); spec.crew = cl.map((s, i) => JSON.parse(JSON.stringify(s.crew[i]))); spec.devices = cl.map((s, i) => s.devices[i]); }
       X.CL.botCount = p.row === "bots" ? 2 + (k % 2) : 0;
       const C = X.DEV.scenarioBuild(spec); C.rosterOn = true;
+      /* v64 (C4): env SHIMP=line gives each fielded operative the raid-half implant of its role line (BOMBARD SHAPED, SNIPE MARKSMAN, SHRED ACIDTIP, SUPPORT NEURAL; REDIRECT has none; a line already carried is skipped); nothing with implantRaid 0 */
+      if (process.env.SHIMP === "line" && X.CL.implantRaid) { const LI = { BOMBARD: "SHAPED", SNIPE: "MARKSMAN", SHRED: "ACIDTIP", SUPPORT: "NEURAL" }; C.impOwn = {}; C.imps = C.imps || []; C.crew.forEach((o, i) => { const ln = CREWLINES[p.row] ? LINES[(k + CREWLINES[p.row][i]) % LINES.length] : LINES[k % LINES.length]; const im = LI[ln]; if (im && !C.imps.includes(im)) { C.imps.push(im); C.impOwn[im] = o.id; } }); }
       { const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); if (cf.length) { C.cellOn = 1; C.cell = X.cellNew(); cf.forEach((id, w) => { C.cell.doc[w] = "b_cell_doctrine_" + id; }); X.cellRefresh(C); } }   /* v62: env CELLFX puts those cell doctrine stickers on /root for every raid (a raid scenario has no cell layer of its own): wsLv then adds their raid levers */
       const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
       if (ok) {
