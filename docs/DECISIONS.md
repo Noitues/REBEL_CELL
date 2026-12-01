@@ -5001,3 +5001,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   A (stencil) dropped from this round. New: D = WRIT & SEAL (grimdark-liturgical influence: wax seals, parchment strips,
   blackletter; influence only, no copied iconography, no skulls or people), E = ROSE WINDOW (the /root wheel as a
   cathedral rose window, doctrines as leaded glass lights). No red (reserved). Designer picks; nothing ships before that.
+
+## 2026-12-01 Designer: writ & seal round 2 (stickers, binary) and three more doctrine ideas (DV3)
+- Verbatim (user, art-pass session, after the DV2 comparison sheet): "can I see the writ and seal, but make the wax seals
+  stickers, and make the writs have binary on them. Then for missing health, remove a writ on the wedge and gray it out.
+  Any other doctrine related ideas? try 3 more"
+- Read as: D2 = writ & seal where each wax seal is a die-cut sticker (wax-blob outline) instead of a painted seal; the
+  parchment streamers carry binary (0/1) lines instead of fake verse; a lost sub-wedge = that streamer is gone from the
+  wedge (removed, not dotted) and the whole doctrine greys. No designer pick yet among C2 / B2 / D / E.
+- Three new directions (art pass's own ideas, for review only): F WAR BANNER (hanging cloth standards with tassels),
+  G CREED CARD (tarot-like arched cards), H TATTOO FLASH (the cell's creed as a flash sheet on paper; no skin, no people).
+  No red; no talent colours.
