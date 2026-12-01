@@ -595,7 +595,7 @@
    "file": "raids/16_raid50_w_cross.json",
    "kind": "raid",
    "id": "raid50-w-cross",
-   "moves": 15
+   "moves": 16
   },
   {
    "file": "raids/17_raid50_w_bulwark.json",
@@ -637,7 +637,7 @@
    "file": "raids/23_raid50_map_corner.json",
    "kind": "raid",
    "id": "raid50-map-corner",
-   "moves": 13
+   "moves": 12
   },
   {
    "file": "raids/24_raid50_map_winding.json",
@@ -655,7 +655,7 @@
    "file": "raids/26_raid50_map_split.json",
    "kind": "raid",
    "id": "raid50-map-split",
-   "moves": 13
+   "moves": 12
   },
   {
    "file": "raids/27_raid50_map_downtown.json",
@@ -673,7 +673,7 @@
    "file": "raids/29_raid50_map_wide.json",
    "kind": "raid",
    "id": "raid50-map-wide",
-   "moves": 13
+   "moves": 11
   },
   {
    "file": "raids/30_raid50_map_siege.json",
@@ -685,7 +685,7 @@
    "file": "raids/31_dock_purge_4.json",
    "kind": "raid",
    "id": "dock-purge-4",
-   "moves": 21
+   "moves": 17
   },
   {
    "file": "raids/32_raid50_nest.json",
@@ -697,7 +697,7 @@
    "file": "raids/33_raid50_locker.json",
    "kind": "raid",
    "id": "raid50-locker",
-   "moves": 14
+   "moves": 15
   },
   {
    "file": "raids/34_raid50_armory.json",
@@ -739,7 +739,7 @@
    "file": "raids/40_dock_purge_4_tal.json",
    "kind": "raid",
    "id": "dock-purge-4",
-   "moves": 21
+   "moves": 17
   },
   {
    "file": "campaigns/01_seed2_won.json",

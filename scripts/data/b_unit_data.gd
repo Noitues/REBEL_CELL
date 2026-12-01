@@ -17,6 +17,15 @@ extends BTaggedData
 @export var wreck: bool = false
 ## Ranged attack kind ("" = melee / none): "emp", "flank", ...
 @export var rng: String = ""
+## SY23 (prototype C5, page UNITS): `shield` = the raid lever naming the shield pool ("" = none), `shield_lever` / `shield_value` the
+## same lever and its value in the export (the importer checks they agree); `stealth`, `slow_n`, `swarm` = 1 on the behavior units
+## (rules r_unit_stealth / r_unit_slow / r_unit_swarm, read only behind the raid levers rShield / rBehavior).
+@export var shield: String = ""
+@export var shield_lever: String = ""
+@export var shield_value: int = 0
+@export var stealth: int = 0
+@export var slow_n: int = 0
+@export var swarm: int = 0
 @export_multiline var text: String = ""
 @export_multiline var tell: String = ""
 

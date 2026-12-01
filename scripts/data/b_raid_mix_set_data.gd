@@ -7,6 +7,9 @@ extends BContentData
 @export var set_index: int = 0
 ## Unit ids (units.json), in the order they are dealt along a wave.
 @export var units: PackedStringArray = PackedStringArray()
+## SY23 (prototype C5, raid_mix.json `sets_c5`): non-empty = this is a C5 set (one-for-one swaps [{from, to, at}] of the set of the same
+## tier and index); used instead of that set only while the campaign lever behaviorRule is 1.
+@export var replaces: Array = []
 
 
 func kind_name() -> String:

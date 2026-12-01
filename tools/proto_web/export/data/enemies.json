@@ -13,9 +13,19 @@
   "group",
   "armor",
   "shield",
-  "hp"
+  "hp",
+  "new_1201"
  ],
  "rows": [
+  {
+   "id": "A",
+   "name": "Aegis Walker",
+   "body": "ROBOT",
+   "armor": 0,
+   "shield": 5,
+   "hp": 10,
+   "new_1201": true
+  },
   {
    "id": "B",
    "name": "Bike",
@@ -65,6 +75,16 @@
    "hp": 18
   },
   {
+   "id": "K",
+   "name": "Crawler",
+   "body": "VEHICLE",
+   "speed": "SLOW",
+   "armor": 1,
+   "shield": 0,
+   "hp": 16,
+   "new_1201": true
+  },
+  {
    "id": "M",
    "name": "Mortar",
    "body": "VEHICLE",
@@ -73,6 +93,16 @@
    "armor": 0,
    "shield": 0,
    "hp": 10
+  },
+  {
+   "id": "N",
+   "name": "Scrap Swarm",
+   "body": "ROBOT",
+   "group": "SWARM",
+   "armor": 0,
+   "shield": 0,
+   "hp": 3,
+   "new_1201": true
   },
   {
    "id": "R",
@@ -108,6 +138,16 @@
    "armor": 0,
    "shield": 0,
    "hp": 12
+  },
+  {
+   "id": "Z",
+   "name": "Shade Rover",
+   "body": "VEHICLE",
+   "approach": "STEALTH",
+   "armor": 0,
+   "shield": 0,
+   "hp": 8,
+   "new_1201": true
   }
  ]
 }

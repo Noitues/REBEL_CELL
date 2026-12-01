@@ -44,7 +44,8 @@ static var _shared: TakeoverContent = null
 const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "gapC1": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
 	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60,
 	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
-	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0, "sheetFull": 0, "talentBoth": 0, "implantRaid": 0}
+	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0, "sheetFull": 0, "talentBoth": 0, "implantRaid": 0,
+	"dmgTypeRule": 0, "shieldRule": 0, "behaviorRule": 0}
 static var _legacy_kept: Dictionary = {}
 
 

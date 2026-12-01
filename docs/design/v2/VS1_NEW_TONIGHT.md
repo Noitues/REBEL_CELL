@@ -201,3 +201,35 @@ Text: tooltip = the old text + " Raid: <one line>."; the operative's raid card s
 | SNARE | SNARE | JAM | Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE). | Raid: each unit its carrier's jam hits takes 1 more. (existing: JAM SPIKE jam damage (W_SPIKE)) | 10 -> 14 | no |
 | THORNCOAT | THORN COAT | RIG | Thorn coat: start every fight with THORNS 1. | Raid: +1 armor against suppression. (existing: RIG armor against suppression (W_RIG)) | 14 -> 18 | no |
 
+
+## 2026-12-01 C5 (page v65-1, master levers `dmgTypeRule`, `shieldRule`, `behaviorRule`: each 1; all three 0 = v64-1, every hit and every wave is what it was)
+Raid side only. The corp never scales off the player's build: the four units sit in FIXED wave sets by Heat band, the raid seed picks the set as before. Order of one hit: type multiplier, armor, shield, integrity (ENGINE_ORDER.md section AA). Machines only, no people.
+
+| id | name | one-line look | body | behaviors | defense | enters (replaces, one for one; same wave size) | `new_1201` |
+|---|---|---|---|---|---|---|---|
+| A | Aegis Walker | two-legged walker under a humming field emitter | ROBOT | defaults | SHIELD 5 (the pool; no regrow), hp 10 | Heat 50 set 0 (H becomes A: A, B); Heat 100 set 3 (H becomes A: A, D, W, E) | yes |
+| Z | Shade Rover | low rover with a dampened hull, no lights | VEHICLE | approach STEALTH (hidden until 3 cells from an operative, 5 with a SPOTTER; a BEACON within 2 reveals it; any hit reveals it) | hp 8 | Heat 75 set 0 (S becomes Z: H, B, Z); Heat 100 set 0 (S becomes Z: H, B, Z, D) | yes |
+| K | Crawler | siege tracked hauler, slabs of plate | VEHICLE | speed SLOW (moves on every 2nd step) | armor 1, hp 16 (breach 4, smash 3 as the Heavy) | Heat 75 set 2 (H becomes K: K, D, M); Heat 100 set 1 (R becomes K: K, D, W, M) | yes |
+| N | Scrap Swarm | a shoal of scuttling scrap bodies | ROBOT | group SWARM (one wave entry = a pack of 3 bodies) | hp 3 a body | Heat 50 set 1 (D becomes N: R, N); Heat 100 set 2 (B becomes N: R, N, S, F) | yes |
+
+Lever rows (`levers.json`): campaign `dmgTypeRule`, `shieldRule`, `behaviorRule` (1, `old_value` 0); raid `rDmgType`, `rShield`, `rBehavior` (0; `wsLv` sets them from the campaign levers), `dtStrongPct` 150, `dtWeakPct` 50, `dtApPct` 100, `shEnergyMul` 2, `stealthR` 3, `stealthSpot` 2, `slowEvery` 2, `swarmPack` 3, `HPA` 10, `shA` 5, `HPZ` 8, `HPK` 16, `HPN` 3, `shRegrow` 0.
+
+The type x defense table as built (STRONG = +`dtStrongPct`-100 percent of the hit, rounded down; WEAK = -(100-`dtWeakPct`) percent, rounded down, never below 1; armor and shield are their own steps): KINETIC strong vs unarmored INFANTRY, armor cuts it; ENERGY ignores armor, a shield absorbs it `shEnergyMul` times; BURN strong INFANTRY / weak ROBOT; CRYO strong FAST / weak VEHICLE; SONIC strong RANGED, SWARM, breaks a SHIELD / weak ARMOR; VIRUS strong ROBOT, VEHICLE / weak INFANTRY; PIERCE passes a shield; DISRUPT breaks it and jams a machine; AP = the existing armor-ignoring flag (`dtApPct` 100; 50 is the brief's "AP halves armor" reading, listed not chosen). No existing weapon carries BURN, CRYO, SONIC, VIRUS, PIERCE or DISRUPT: those rows are exercised by the fixture and wait for the weapon drop C6.
+
+Text: a weapon card shows its type line ("ENERGY: ignores armor, shields absorb it twice"); the unit sheet shows the unit's type pairings in one line; the unit lines name shield, hidden, slow and pack.
+
+Existing objects whose `strong_vs` gained values (exporter table `OBJECT_STRONG`; each carries `new_1201: true` in `weapons.json` / `devices.json`; no number or rule of the object changed; the engine rule behind each is in the census method note):
+
+| id | type | family | strong_vs added | why (the rule that exists) |
+|---|---|---|---|---|
+| LONG | weapon | HUNT | OPERATIVES, RANGED | reach 4: it hits the Sniper / Mortar before they close |
+| CROSS | weapon | HUNT | SLOW | burst: a SLOW unit stays in reach twice as long |
+| MORTAR | weapon | BLAST | SLOW | burst on the node a SLOW unit still stands on |
+| CHARGE | weapon | GUARD, BLAST | SWARM | the wall blast hits every body on the node |
+| DECOY | device | INTEL | OPERATIVES, RANGED, FLANK | the ranged phase aims at a DECOY in reach first |
+| SENTRY | device | HUNT | FLANK | a device at the back shoots a Flanker |
+| TAR | device | JAM | DEVICES | a slowed Wrecker does not reach the devices |
+| GATE | device | STEER | DEVICES | a redirected Wrecker leaves the devices behind |
+| BEACON | device | INTEL | STEALTH | reveals a STEALTH unit within beaconReach |
+| MINE | device | BLAST | STEALTH, SWARM | hits a hidden unit unseen; the splash hits every body of a pack |
+| SHOCK | device | BLAST | STEALTH | the fence hits a hidden unit |

@@ -180,12 +180,18 @@ static func wave_units(waves: Array) -> int:
 ## Page `applyCarry(C, s)`: a later stop's raid state starts with the carried units (health x carry_pct / 100, at least
 ## 1, at the start of their lane; the lane folded onto this stop's lanes) and the carried waves (each thinned to
 ## wave_pct percent, evenly picked; none left = one empty wave).
-static func apply_carry(s: BRaidState, carry: Dictionary, carry_pct: int, wave_pct: int) -> void:
+static func apply_carry(s: BRaidState, carry: Dictionary, carry_pct: int, wave_pct: int, K: RaidContent = null) -> void:
 	var L2: int = maxi(1, int(s.d["lanes"]) if s.d.get("lanes") != null else 1)
 	var corp: Array = []
 	for u in carry["units"]:
 		var ln: int = fold_lane(u.get("lane"), L2)
-		corp.append({"id": s.d["uid"], "k": u["k"], "hp": maxi(1, ProtoNum.js_round(float(u["hp"]) * carry_pct / 100.0)), "pos": s.d["lf"][ln - 1], "lane": ln})
+		var cu: Dictionary = {"id": s.d["uid"], "k": u["k"], "hp": maxi(1, ProtoNum.js_round(float(u["hp"]) * carry_pct / 100.0)), "pos": s.d["lf"][ln - 1], "lane": ln}
+		if K != null and s.lv.r_shield != 0 and (K.units[String(u["k"])] as BUnitData).shield != "":
+			# SY23 (C5, page applyCarry): a unit with a pool enters the next stop with it full
+			var pool: int = RaidRoundResolver.shield_of(s, K, String(u["k"]))
+			cu[RaidRoundResolver.K_SH] = pool
+			cu[RaidRoundResolver.K_SHMAX] = pool
+		corp.append(cu)
 		s.d["uid"] = int(s.d["uid"]) + 1
 	s.d["corp"] = corp
 	var W: Array = []

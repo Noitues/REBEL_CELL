@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1772,6 +1772,43 @@ func _sy21_talent_faces() -> int:
 ## SY22 (prototype C4): the 18 implants with a raid half state scope BOTH, applies_to NETRUN + RAID, a raid hook, the old price, the
 ## full text and a half whose effect the raid engine reads (an existing raid talent id, or the percent-damage token); every other
 ## implant carries none of it.
+## SY23 (prototype C5, rule 8): the unit fields of the four new raid units (A shield, Z stealth, K slow, N swarm) and the C5 mix sets.
+func _sy23_unit_behaviors() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	var want: Dictionary = {"A": "shield", "Z": "stealth", "K": "slow_n", "N": "swarm"}
+	for uid in want:
+		var u: BUnitData = K.units.get(uid) as BUnitData
+		if u == null:
+			print("SY23: unit %s missing" % uid)
+			fails += 1
+			continue
+		if int(u.get(String(want[uid]))) == 0 and String(u.get(String(want[uid]))) == "":
+			print("SY23 unit %s: field %s is empty" % [uid, want[uid]])
+			fails += 1
+		if not K.enemies.has(uid):
+			print("SY23 unit %s: no enemies.json row (body)" % uid)
+			fails += 1
+	var a: BUnitData = K.units["A"] as BUnitData
+	if a != null and (a.shield != a.shield_lever or K.lever(K.cfg, a.shield) != a.shield_value):
+		print("SY23 unit A: shield lever and value disagree with the raid config")
+		fails += 1
+	var n5: int = 0
+	for tier in K.mix_sets_c5:
+		for si in K.mix_sets_c5[tier]:
+			n5 += 1
+			if not (K.mix_sets.get(tier, []) as Array).size() > int(si):
+				print("SY23: C5 set %s/%s has no base set" % [tier, si])
+				fails += 1
+			elif (K.mix_sets_c5[tier][si] as Array).size() != (K.mix_sets[tier][si] as Array).size():
+				print("SY23: C5 set %s/%s differs in length from its base set" % [tier, si])
+				fails += 1
+	if n5 != 8:
+		print("SY23: %d C5 mix sets, want 8" % n5)
+		fails += 1
+	return fails
+
+
 func _sy22_implant_halves() -> int:
 	var fails := 0
 	var K: TakeoverContent = TakeoverContent.shared()

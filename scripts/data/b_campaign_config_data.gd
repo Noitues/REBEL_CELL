@@ -6,6 +6,7 @@ extends BContentData
 ## int unless the field says float: percents and multipliers are integers, as in the prototype.
 
 const PROTO_IDS: Dictionary = {
+	"behavior_rule": "behaviorRule",
 	"blast_boss_pct": "blastBossPct",
 	"boss_proto": "bossProto",
 	"credits_clean": "creditsClean",
@@ -14,6 +15,7 @@ const PROTO_IDS: Dictionary = {
 	"credits_per_seg": "creditsPerSeg",
 	"credits_skip": "creditsSkip",
 	"credits_start": "creditsStart",
+	"dmg_type_rule": "dmgTypeRule",
 	"energy_warn": "energyWarn",
 	"forecast": "forecast",
 	"gap1129": "gap1129",
@@ -56,6 +58,7 @@ const PROTO_IDS: Dictionary = {
 	"reward_class": "rewardClass",
 	"run_hp_per_lv": "runHpPerLv",
 	"seg_per_asset": "segPerAsset",
+	"shield_rule": "shieldRule",
 	"site_raid_hq_lanes": "siteRaidHqLanes",
 	"site_shield": "siteShield",
 	"slot_share": "slotShare",
@@ -329,6 +332,8 @@ const PROTO_IDS: Dictionary = {
 }
 
 @export_group("(no group)")
+## v65 master lever for the C5 gap drop, behaviors: 1 = four new Solace units (Aegis Walker SHIELD, Shade Rover STEALTH, Crawler SLOW, Scrap Swarm SWARM) replace existing units one for one in the site raid sets at the stated Heat bands, and the STEALTH / SLOW / SWARM unit rules run; 0 = v64-1 exactly
+@export var behavior_rule: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
 ## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
@@ -345,6 +350,8 @@ const PROTO_IDS: Dictionary = {
 @export var credits_skip: int = 0
 ## Campaign credits at the start
 @export var credits_start: int = 0
+## v65 master lever for the C5 gap drop (2026-12-01), damage types: 1 = a weapon's damage_type (KINETIC, ENERGY, BURN, CRYO, SONIC, VIRUS) and damage_tags (AP, PIERCE, DISRUPT, EXPLOSIVE ...) change a hit by the target's body and defense, and the unit and weapon lines show it; 0 = v64-1 exactly
+@export var dmg_type_rule: int = 0
 ## Log energy overflow from this much unspent with an empty hand
 @export var energy_warn: int = 0
 ## Forecast shown on the page and in the API (0 = partial: armed types, spins, direct card effects, raid waves and stats; 1 = exact: also the outcome of END TURN and of the raid round). The page toggle Exact forecast and CMA_BOT always use exact
@@ -429,6 +436,8 @@ const PROTO_IDS: Dictionary = {
 @export var run_hp_per_lv: int = 0
 ## Held segments per asset unit (1 = one each)
 @export var seg_per_asset: int = 0
+## v65 master lever for the C5 gap drop, shields: 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it, ENERGY is absorbed twice, SONIC and DISRUPT break it, no regrow); 0 = v64-1 exactly
+@export var shield_rule: int = 0
 ## v38 small fight at HQ (no claimed site at all): lanes in
 @export var site_raid_hq_lanes: int = 0
 ## v58 sites are a shield (0/1; designer 2026-11-30, K1): 1 = when a site falls, EVERY corp unit that reached its core goes on to the next stop (routeLeakCarry is read as 100 percent), so what the sites do not block hits the HQ stop; 0 = v57 exactly (routeLeakCarry percent). Needs routeRule 1.

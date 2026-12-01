@@ -777,6 +777,13 @@ func ws_lv() -> Dictionary:
 			o[name] = int(o.get(name, rl(name))) + int(fx[k])
 	# SY21 (C2, page wsLv): the benched operatives' talents pay a percent of their active value as percent damage (talBenchTenths);
 	# talentBand moves the three raid levers the band proposal names
+	# SY23 (C5, page wsLv): the three unit and damage rules reach the raid engine as raid levers
+	if g.cc.dmg_type_rule != 0:
+		o["rDmgType"] = 1
+	if g.cc.shield_rule != 0:
+		o["rShield"] = 1
+	if g.cc.behavior_rule != 0:
+		o["rBehavior"] = 1
 	if g.cc.talent_both != 0:
 		var talents: Dictionary = g.RK.talents
 		if g.cc.c2_raid != 0:
@@ -1011,7 +1018,7 @@ func make_raid() -> Dictionary:
 			RaidSiteBuilder.auto_place(s, g.RK)
 		s.d["hpPct"] = RaidSiteBuilder.hp_pct(int(s.d["hpPct"]), snap, false, g.cc)
 	if later_stop() and C.rctx.get("carry") is Dictionary:
-		RaidRoute.apply_carry(s, C.rctx["carry"], lv("routeCarryPct"), lv("routeNextWavePct"))
+		RaidRoute.apply_carry(s, C.rctx["carry"], lv("routeCarryPct"), lv("routeNextWavePct"), g.RK)
 	return {"cfg": cfg, "s": s}
 
 

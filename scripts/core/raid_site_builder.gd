@@ -357,7 +357,10 @@ static func mix_apply(s: BRaidState, k: RaidContent, raid_seed: int, heat: int, 
 	if sets.is_empty():
 		push_error("RaidSiteBuilder: no corp unit mix set for Heat tier %d" % tier)
 		return
-	var set: Array = sets[(ProtoNum.to_uint32(raid_seed) >> 4) % sets.size()]
+	var si: int = (ProtoNum.to_uint32(raid_seed) >> 4) % sets.size()
+	var set: Array = sets[si]
+	if cc.behavior_rule != 0 and (k.mix_sets_c5.get(tier, {}) as Dictionary).has(si):  # SY23 (C5, page RAID_MIX_C5): one new unit in place of one old one
+		set = (k.mix_sets_c5[tier] as Dictionary)[si]
 	for w in s.d["waves"]:
 		for i in (w as Array).size():
 			w[i]["k"] = String(set[i % set.size()])

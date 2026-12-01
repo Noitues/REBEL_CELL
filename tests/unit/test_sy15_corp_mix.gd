@@ -19,6 +19,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	cc = (load(BCampaignSession.CC_PATH) as BCampaignConfigData).duplicate() as BCampaignConfigData
+	cc.behavior_rule = 0  # SY23 (C5): this file tests the base sets (test_sy23_raid_c5 reads the C5 sets)
 
 
 func _state(r: Dictionary) -> BRaidState:
@@ -52,7 +53,7 @@ func test_the_sets_are_the_export_in_order() -> void:
 			n += 1
 		assert_eq((got[0] as Array).size(), [25, 50, 75, 100].find(tier) + 1, "Heat %d deals %d type(s)" % [tier, [25, 50, 75, 100].find(tier) + 1])
 	assert_eq(n, 15)
-	assert_eq(K.counters.size(), 10, "the counter chart is imported (data only)")
+	assert_eq(K.counters.size(), 14, "the counter chart is imported (data only)")
 
 
 func test_the_tier_follows_the_heat_marks() -> void:

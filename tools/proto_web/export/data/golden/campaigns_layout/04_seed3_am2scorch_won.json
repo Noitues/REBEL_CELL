@@ -18,7 +18,10 @@
   "sheetFull": 0,
   "gapC1": 0,
   "talentBoth": 0,
-  "implantRaid": 0
+  "implantRaid": 0,
+  "dmgTypeRule": 0,
+  "shieldRule": 0,
+  "behaviorRule": 0
  },
  "ops": "SAPPER+FIXER",
  "won": true,

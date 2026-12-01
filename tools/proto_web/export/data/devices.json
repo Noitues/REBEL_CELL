@@ -228,6 +228,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -237,7 +238,9 @@
    ],
    "delivery": "AURA",
    "damage_type": null,
-   "strong_vs": [],
+   "strong_vs": [
+    "STEALTH"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -276,6 +279,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -285,7 +289,11 @@
    ],
    "delivery": "PLACED",
    "damage_type": null,
-   "strong_vs": [],
+   "strong_vs": [
+    "RANGED",
+    "FLANK",
+    "OPERATIVES"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -371,6 +379,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "RARE",
@@ -380,7 +389,9 @@
    ],
    "delivery": "PLACED",
    "damage_type": null,
-   "strong_vs": [],
+   "strong_vs": [
+    "DEVICES"
+   ],
    "applies": [
     "PULLED"
    ],
@@ -522,6 +533,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "COMMON",
@@ -531,7 +543,10 @@
    ],
    "delivery": "PLACED",
    "damage_type": "KINETIC",
-   "strong_vs": [],
+   "strong_vs": [
+    "STEALTH",
+    "SWARM"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -568,6 +583,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -577,7 +593,9 @@
    ],
    "delivery": "PLACED",
    "damage_type": "KINETIC",
-   "strong_vs": [],
+   "strong_vs": [
+    "FLANK"
+   ],
    "applies": [],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -614,6 +632,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
@@ -623,7 +642,9 @@
    ],
    "delivery": "PLACED",
    "damage_type": "ENERGY",
-   "strong_vs": [],
+   "strong_vs": [
+    "STEALTH"
+   ],
    "applies": [
     "STUNNED"
    ],
@@ -662,6 +683,7 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "DEVICE",
    "scope": "RAID",
    "rarity5": "COMMON",
@@ -671,7 +693,9 @@
    ],
    "delivery": "PLACED",
    "damage_type": null,
-   "strong_vs": [],
+   "strong_vs": [
+    "DEVICES"
+   ],
    "applies": [
     "SLOWED"
    ],

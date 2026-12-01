@@ -94,6 +94,7 @@ const KIND_SPECS: Array = [
 		"rename": {"name": "display_name", "kind": "crew_kind", "desc": "text"}},
 	# --- SY15 (V58d): the per-Heat corp unit mix and the counter chart (data only for now) ---
 	{"kind": "raid_mix_set", "file": "raid_mix", "path": "sets", "script": "b_raid_mix_set_data", "klass": "BRaidMixSetData", "rename": {}},
+	{"kind": "raid_mix_set", "file": "raid_mix", "path": "sets_c5", "script": "b_raid_mix_set_data", "klass": "BRaidMixSetData", "rename": {}},
 	{"kind": "raid_counter", "file": "raid_counter", "path": "counters", "script": "b_raid_counter_data", "klass": "BRaidCounterData", "rename": {}},
 	# --- SY18 (TS-A tag schema): the 10 raid units in template words (the id is the unit id of units.json) ---
 	{"kind": "enemy", "file": "enemies", "path": "rows", "script": "b_enemy_data", "klass": "BEnemyData", "rename": {"name": "display_name"}},
@@ -151,7 +152,7 @@ const FILE_KEYS: Dictionary = {
 	"rbuilds": ["note", "rbuilds", "rb19"],
 	"layouts": ["note", "validator_rules", "validator_levers", "order", "layouts", "generator"],
 	"site_slots": ["note", "levers", "slot_kinds", "slot_text"],
-	"raid_mix": ["note", "levers", "tiers", "sets"],
+	"raid_mix": ["note", "levers", "tiers", "sets", "c5_note", "sets_c5"],
 	"raid_counter": ["note", "counters"],
 	"ref_crews": ["note", "lines", "heats", "budget", "strength", "star", "crews"],
 	"sequence_check": ["note", "levers", "start_bonus_v44", "rows", "violations", "check", "enrage_turn_by_turn", "rows_v44", "violations_v44", "check_v44"],
@@ -1872,6 +1873,8 @@ func _report_counts() -> void:
 			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"],
 			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"], ["enemies.json", "enemy"]]:
 		var want: int = int(counts[pair[0]])
+		if pair[0] == "raid_mix.json":
+			want += (export["raid_mix"]["sets_c5"] as Array).size()  # SY23: the C5 sets are imported beside the 15 counted
 		var got: int = int(by_file.get(pair[1], 0))
 		lines.append("%s: export %d, imported %d (%s)" % [pair[0], want, got, pair[1]])
 		if want != got:

@@ -50,6 +50,14 @@
    "config": "campaign"
   },
   {
+   "id": "behaviorRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v65 master lever for the C5 gap drop, behaviors: 1 = four new Solace units (Aegis Walker SHIELD, Shade Rover STEALTH, Crawler SLOW, Scrap Swarm SWARM) replace existing units one for one in the site raid sets at the stated Heat bands, and the STEALTH / SLOW / SWARM unit rules run; 0 = v64-1 exactly",
+   "config": "campaign"
+  },
+  {
    "id": "benchTalentPct",
    "domain": "campaign",
    "default": 10,
@@ -441,6 +449,14 @@
    "default": 100,
    "group": "Raid",
    "description": "Raid: corp unit hp +% per district after the first (0 = the tier alone)",
+   "config": "campaign"
+  },
+  {
+   "id": "dmgTypeRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v65 master lever for the C5 gap drop (2026-12-01), damage types: 1 = a weapon's damage_type (KINETIC, ENERGY, BURN, CRYO, SONIC, VIRUS) and damage_tags (AP, PIERCE, DISRUPT, EXPLOSIVE ...) change a hit by the target's body and defense, and the unit and weapon lines show it; 0 = v64-1 exactly",
    "config": "campaign"
   },
   {
@@ -1880,6 +1896,14 @@
    "group": "v59b (designer 2026-11-30)",
    "description": "v59b (designer 2026-11-30): 1 = a talent sticker sheet is offered even when its ring (or the whole wheel) is full (needs stickerFixed 1): place it on an occupied ring (replaces the stickers, no refund, move talent:OID@I@P) or discard the offer (move talent:OID@skip); the ring comes from the level (no rng); 0 = v59-1 (no offer when no ring is empty)",
    "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "shieldRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v65 master lever for the C5 gap drop, shields: 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it, ENERGY is absorbed twice, SONIC and DISRUPT break it, no regrow); 0 = v64-1 exactly",
    "config": "campaign"
   },
   {
@@ -6070,6 +6094,30 @@
    "config": "raid"
   },
   {
+   "id": "dtApPct",
+   "domain": "raid",
+   "default": 100,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): percent of the target's armor an AP hit ignores (100 = all, the template and the old engine; the brief's 'AP halves armor' reading is 50)",
+   "config": "raid"
+  },
+  {
+   "id": "dtStrongPct",
+   "domain": "raid",
+   "default": 150,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): percent of a hit a STRONG type pairing deals (the bonus is floor(damage x (pct - 100) / 100), never a fraction)",
+   "config": "raid"
+  },
+  {
+   "id": "dtWeakPct",
+   "domain": "raid",
+   "default": 50,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): percent of a hit a WEAK type pairing deals (the cut is floor(damage x (100 - pct) / 100); a hit never drops below 1)",
+   "config": "raid"
+  },
+  {
    "id": "dugArmor",
    "domain": "raid",
    "default": 1,
@@ -6326,6 +6374,14 @@
    "config": "raid"
   },
   {
+   "id": "HPA",
+   "domain": "raid",
+   "default": 10,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): Aegis Walker hp",
+   "config": "raid"
+  },
+  {
    "id": "HPB",
    "domain": "raid",
    "default": 7,
@@ -6366,11 +6422,27 @@
    "config": "raid"
   },
   {
+   "id": "HPK",
+   "domain": "raid",
+   "default": 16,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): Crawler hp",
+   "config": "raid"
+  },
+  {
    "id": "HPM",
    "domain": "raid",
    "default": 10,
    "group": null,
    "description": "Mortar hp",
+   "config": "raid"
+  },
+  {
+   "id": "HPN",
+   "domain": "raid",
+   "default": 3,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): Scrap Swarm body hp (each of swarmPack bodies)",
    "config": "raid"
   },
   {
@@ -6403,6 +6475,14 @@
    "default": 12,
    "group": null,
    "description": "Wrecker hp",
+   "config": "raid"
+  },
+  {
+   "id": "HPZ",
+   "domain": "raid",
+   "default": 8,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): Shade Rover hp",
    "config": "raid"
   },
   {
@@ -6806,6 +6886,22 @@
    "config": "raid"
   },
   {
+   "id": "rBehavior",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v65 (C5, set from the campaign lever behaviorRule): 1 = the STEALTH, SLOW and SWARM unit rules run (the four C5 units are in the site raid sets only through the campaign lever)",
+   "config": "raid"
+  },
+  {
+   "id": "rDmgType",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v65 (C5, set from the campaign lever dmgTypeRule by wsLv, 0 in a scenario): 1 = a weapon's damage_type and damage_tags change a hit by the target's body and defense (type table: ENGINE_ORDER.md section Y)",
+   "config": "raid"
+  },
+  {
    "id": "reachDiamond",
    "domain": "raid",
    "default": 0,
@@ -6923,6 +7019,14 @@
    "default": 5,
    "group": null,
    "description": "Rounds",
+   "config": "raid"
+  },
+  {
+   "id": "rShield",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v65 (C5, set from the campaign lever shieldRule): 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it; ENERGY is absorbed shEnergyMul times; SONIC and DISRUPT break it); no regrow unless the unit says so",
    "config": "raid"
   },
   {
@@ -7142,6 +7246,22 @@
    "config": "raid"
   },
   {
+   "id": "shA",
+   "domain": "raid",
+   "default": 5,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): Aegis Walker shield pool",
+   "config": "raid"
+  },
+  {
+   "id": "shEnergyMul",
+   "domain": "raid",
+   "default": 2,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): shield points an ENERGY hit removes per point of damage (1 = the same as every other type)",
+   "config": "raid"
+  },
+  {
    "id": "SHOP",
    "domain": "raid",
    "default": 5,
@@ -7318,6 +7438,14 @@
    "config": "raid"
   },
   {
+   "id": "slowEvery",
+   "domain": "raid",
+   "default": 2,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): a SLOW unit moves on every this-many-th step (steps it would move)",
+   "config": "raid"
+  },
+  {
    "id": "snipeDmg",
    "domain": "raid",
    "default": 2,
@@ -7371,6 +7499,22 @@
    "default": 2,
    "group": "STATIC BURST talent",
    "description": "STATIC BURST talent: damage to each unit its jam hits",
+   "config": "raid"
+  },
+  {
+   "id": "stealthR",
+   "domain": "raid",
+   "default": 3,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): a STEALTH unit is hidden (no weapon or jam targets it) until it is within this many cells of an operative or a BEACON, or has been hit",
+   "config": "raid"
+  },
+  {
+   "id": "stealthSpot",
+   "domain": "raid",
+   "default": 2,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): extra reveal cells around an operative with the SPOTTER trait",
    "config": "raid"
   },
   {
@@ -7435,6 +7579,14 @@
    "default": 2,
    "group": "v23",
    "description": "v23: every this many claimed sites OFF the route add one SUPPLY unit of every kind to the raid (0 = no supply; only when the route has a slot)",
+   "config": "raid"
+  },
+  {
+   "id": "swarmPack",
+   "domain": "raid",
+   "default": 3,
+   "group": "v65 (C5)",
+   "description": "v65 (C5): bodies one SWARM wave entry brings",
    "config": "raid"
   },
   {
