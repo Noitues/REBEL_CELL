@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "SKEET"
-text = "+2 damage on Bikes and Drones. Netrun: fights open with the weakest corp segment MARKED."
+text = "+2 damage on flying and fast units. Netrun: fights open with the weakest corp segment MARKED."
 class_id = ""
 ops = {
 "base": [{

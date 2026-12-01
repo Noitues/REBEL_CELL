@@ -78,20 +78,27 @@ func test_the_raid_state_carries_tag_reads2() -> void:
 	assert_eq(BRaidState.new().tag_reads2, 0, "a bare raid reads names")
 
 
-## (2) SKEET / ANTIAIR: the flying layer at 1 (EMP Drone in, Bike out), the letters B and D at 0.
-func test_skeet_reads_flying_not_the_bike_letter() -> void:
+## (2) SKEET / ANTIAIR (SY27, FX2): FLYING or FAST at 1 (B, D, E), the letters B and D at 0.
+func test_skeet_reads_flying_or_fast() -> void:
 	var letters: Array = K.raid_rules().unit_tags["skeet"]
+	var tags: Array = K.raid_rules().unit_tags["skeet_tags"]
 	assert_eq(letters, ["B", "D"], "the name list survives the import (the Bike and the Drone)")
-	var flying: Array = []
+	assert_eq(tags, ["FLYING", "FAST"], "the tag list survives the import")
+	var hit1: Array = []
+	var hit0: Array = []
 	for uid in K.units.keys():
 		var u: BUnitData = K.units[uid]
 		var l: String = String(u.proto_id)
-		assert_eq(TagReads.is_skeet_target(u.air, l, letters, 0), letters.has(l), "%s at 0" % l)
-		assert_eq(TagReads.is_skeet_target(u.air, l, letters, 1), u.air, "%s at 1" % l)
-		if u.air:
-			flying.append(l)
-	assert_true(flying.has("D"), "the EMP Drone flies")
-	assert_false(flying.has("B"), "the Bike does not: it leaves SKEET at tagReads2 1")
+		assert_eq(TagReads.is_skeet_target(u.air, u.fast, l, letters, tags, 0), letters.has(l), "%s at 0" % l)
+		if TagReads.is_skeet_target(u.air, u.fast, l, letters, tags, 1):
+			hit1.append(l)
+		if TagReads.is_skeet_target(u.air, u.fast, l, letters, tags, 0):
+			hit0.append(l)
+	hit1.sort()
+	hit0.sort()
+	assert_eq(hit1, ["B", "D", "E"], "at tagReads2 1 the Bike is back (FAST), the two flyers stay")
+	assert_eq(hit0, ["B", "D"], "at 0 the names, unchanged")
+	assert_false(TagReads.is_skeet_target(false, true, "B", letters, ["FLYING"], 1), "FAST alone needs FAST in the list")
 
 
 ## (3) ROOT ACCESS / SNARE: the JAM family of the fight tag at 1 (SOFT SPOT, DEADLOCK, CORDON in), the `disabler` name tag at 0.

@@ -145,10 +145,12 @@ static func is_tank(armor: int, unit_letter: String, tank_letters: Array, on: in
 	return armor > 0 if on != 0 else tank_letters.has(unit_letter)
 
 
-## SY25 / U2 (SKEET talent, ANTIAIR mod; FX1 tagReads2): an enemy is hit when it flies (`air`, the FLYING layer) at 1, or its
-## unit letter is in the skeet list (the Bike and the Drone) at 0.
-static func is_skeet_target(air: bool, unit_letter: String, skeet_letters: Array, reads2: int) -> bool:
-	return air if reads2 != 0 else skeet_letters.has(unit_letter)
+## SY25 / SY27 / U2 (SKEET talent, ANTIAIR mod "Flak Rounds"; FX1 / FX2 tagReads2): an enemy is hit when it carries one of the
+## `skeet_tags` (FLYING = `air`, FAST = `fast`) at 1, or its unit letter is in the skeet list (the Bike and the Drone) at 0.
+static func is_skeet_target(air: bool, fast: bool, unit_letter: String, skeet_letters: Array, skeet_tags: Array, reads2: int) -> bool:
+	if reads2 == 0:
+		return skeet_letters.has(unit_letter)
+	return (air and skeet_tags.has("FLYING")) or (fast and skeet_tags.has("FAST"))
 
 
 ## SY25 / K2 (ROOT ACCESS draw, SNARE weak; FX1 tagReads2): a card is a disabler when its fight tag is in family JAM (1), or

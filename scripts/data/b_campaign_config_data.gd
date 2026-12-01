@@ -1193,7 +1193,7 @@ const PROTO_IDS: Dictionary = {
 @export var c4_price_add: int = 0
 
 @export_group("v67 (FX1, designer 2026-12-01 B5)")
-## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET hits every FLYING enemy (the EMP Drone too, no Bikes), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
+## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
 @export var tag_reads2: int = 0
 
 

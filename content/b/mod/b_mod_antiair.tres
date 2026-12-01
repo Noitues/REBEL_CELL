@@ -7,7 +7,7 @@ script = ExtResource("1_b")
 display_name = "Flak Rounds"
 cost = 2
 rar = 1
-text = "+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
+text = "+2 damage on flying and fast units. Partners: WIDE, BANK (cheap shots), a swarm answer."
 ops = {
 "base": [{
 "field": "skeet_dmg",

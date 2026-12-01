@@ -8,7 +8,7 @@
    "rar": 1,
    "tx": {
     "$fn": "$fn:AM.MODS.ANTIAIR.tx",
-    "text": "+2 damage on Bikes and Drones. Partners: WIDE, BANK (cheap shots), a swarm answer."
+    "text": "+2 damage on flying and fast units. Partners: WIDE, BANK (cheap shots), a swarm answer."
    },
    "ops": {
     "base": [

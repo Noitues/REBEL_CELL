@@ -92,7 +92,7 @@ func validate() -> PackedStringArray:
 			errors.append("Raid rules: no reference crew budget for Heat %d." % h)
 	if weapon_order.is_empty() or device_order.is_empty() or mod_order.is_empty() or trait_order.is_empty() or talent_order.is_empty():
 		errors.append("Raid rules: an engine key order is empty.")
-	for tag in ["tank", "skeet", "snipe_resist"]:
+	for tag in ["tank", "skeet", "skeet_tags", "snipe_resist"]:
 		if not unit_tags.get(tag) is Array or (unit_tags[tag] as Array).is_empty():
 			errors.append("Raid rules: unit tag %s lists no unit." % tag)
 	if strike_rank.is_empty():

@@ -14,6 +14,7 @@ smash = 2
 armor = 0
 air = false
 flank = false
+fast = false
 wreck = false
 rng = ""
 shield = "shA"
