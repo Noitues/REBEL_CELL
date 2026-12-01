@@ -69,7 +69,7 @@ selectors = {
 "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
 "wheel": "the corp wheel (wheel statuses: cs)"
 }
-conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "card_took", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_next_to_gun", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon")
+conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "card_took", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_next_to_gun", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon", "r_unit_state")
 ops = {
 "aim": {
 "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)",
@@ -943,10 +943,25 @@ raid_fields = {
 "hook": "dmgOf armor L2504",
 "scope": "act"
 },
+"arc_jumps": {
+"engine": "TESLA (C6)",
+"hook": "shot loop: other units each shot also hits, nearest first",
+"scope": "act"
+},
+"arc_range": {
+"engine": "TESLA (C6)",
+"hook": "cells from the shot's target an arc can reach",
+"scope": "act"
+},
 "armor_sup": {
 "engine": "opCalc L2369 armor (DUG IN, LINK, BARRICADE COVER, STOIC)",
 "hook": "rangedPhase L2519",
 "scope": "op"
+},
+"aura": {
+"engine": "SONIC (C6)",
+"hook": "act loop: hits every visible unit in reach, no aim",
+"scope": "act"
 },
 "band_pct": {
 "engine": "wCalc L2379, class SHORT / LONG / TECH, RANGEFINDER and LONG s4 floor 0",
@@ -978,6 +993,11 @@ raid_fields = {
 "hook": "dmgOf L2503-2504 (x2 + ap within 1, HEAVY)",
 "scope": "act"
 },
+"burn_ticks": {
+"engine": "THERM (C6)",
+"hook": "a unit stepping onto the trap gets u.brn for this many ticks",
+"scope": "act"
+},
 "chain": {
 "engine": "DEADEYE, RAIL / BLADE s3, RAIL s4",
 "hook": "r.kill L2536 (HEAVY kill: another shot)",
@@ -998,6 +1018,26 @@ raid_fields = {
 "hook": "first shot x2 + toughest L2526-2528, dmgOf L2502",
 "scope": "act"
 },
+"corrupt_dot": {
+"engine": "WORMP (C6)",
+"hook": "tick-start DOT of CORRUPTED (VIRUS type, no armor step, x star)",
+"scope": "act"
+},
+"corrupt_spread": {
+"engine": "WORMP (C6)",
+"hook": "kill(): a CORRUPTED unit that dies passes the corruption to the nearest unit within corSpreadR cells",
+"scope": "act"
+},
+"corrupt_spread_r": {
+"engine": "WORMP (C6)",
+"hook": "cells a dying CORRUPTED unit can pass the corruption",
+"scope": "act"
+},
+"corrupt_ticks": {
+"engine": "WORMP (C6)",
+"hook": "hit(): u.cor (CORRUPTED), tick-start DOT, spread in kill()",
+"scope": "act"
+},
 "cross_dmg": {
 "engine": "CROSS (xBonus)",
 "hook": "dmgOf L2493 (xb: target on a crossing)",
@@ -1011,6 +1051,11 @@ raid_fields = {
 "crowd": {
 "engine": "WIRE s4",
 "hook": "r.wall_press L2546",
+"scope": "act"
+},
+"disrupt_ticks": {
+"engine": "EMP (C6)",
+"hook": "hit(): a ROBOT or VEHICLE hit gets u.dis (DISRUPTED)",
 "scope": "act"
 },
 "dmg": {
@@ -1028,9 +1073,19 @@ raid_fields = {
 "hook": "dmgOf L2492 (scope: distance >= longShotMin)",
 "scope": "act"
 },
+"freeze_ticks": {
+"engine": "CRYO (C6)",
+"hook": "hit(): a unit hit while SLOWED gets u.frz (FROZEN: no move)",
+"scope": "act"
+},
 "head_pay": {
 "engine": "HEAD",
 "hook": "r.kill L2488 (+2 once a round)",
+"scope": "act"
+},
+"held": {
+"engine": "EMP, SONIC, CRYO (C6)",
+"hook": "heldU: DISRUPTED, STUNNED and FROZEN units count as HELD for the HELD chains",
 "scope": "act"
 },
 "hose": {
@@ -1088,9 +1143,24 @@ raid_fields = {
 "hook": "L2532 pline",
 "scope": "act"
 },
+"pierce_shield": {
+"engine": "GAUSS (C6)",
+"hook": "shAbs: PIERCE passes the shield pool (the weapon's WDT damage tag)",
+"scope": "act"
+},
 "pointman": {
 "engine": "POINTMAN",
 "hook": "dmgOf L2492 (+n on the lead)",
+"scope": "act"
+},
+"ramp_max": {
+"engine": "PRISM (C6)",
+"hook": "dmgOf: most ramp steps counted",
+"scope": "act"
+},
+"ramp_step": {
+"engine": "PRISM (C6)",
+"hook": "dmgOf: extra damage for each earlier hit on the same unit this round",
 "scope": "act"
 },
 "reach_bonus": {
@@ -1148,6 +1218,11 @@ raid_fields = {
 "hook": "slots L2232",
 "scope": "op"
 },
+"slow_ticks": {
+"engine": "CRYO (C6)",
+"hook": "hit(): a hit unit gets u.cry (SLOWED: moves every slowEvery-th step)",
+"scope": "act"
+},
 "spikes": {
 "engine": "row spikes x st, KILL BOX 2, BARRIER s3 s3Spikes (max)",
 "hook": "r.wall_press L2545",
@@ -1188,6 +1263,11 @@ raid_fields = {
 "hook": "wCalc L2372 st",
 "scope": "act"
 },
+"stun_ticks": {
+"engine": "SONIC (C6)",
+"hook": "aura hit: a RANGED unit gets u.stn (STUNNED: no move, no ranged fire)",
+"scope": "act"
+},
 "sup_order_last": {
 "engine": "GHOST picked last",
 "hook": "rangedPhase L2516 gh",
@@ -1207,6 +1287,16 @@ raid_fields = {
 "engine": "TINKER, OVERSEER",
 "hook": "tink L2465 (device bonuses)",
 "scope": "device"
+},
+"trap_burn_dot": {
+"engine": "THERM (C6)",
+"hook": "tick-start DOT of BURNING (BURN type, no armor step, x star)",
+"scope": "act"
+},
+"trap_uses": {
+"engine": "THERM (C6)",
+"hook": "setup: a TRAP on the weapon's wall cell; move step: fires once for each unit that steps onto it",
+"scope": "act"
 },
 "unpin": {
 "engine": "DRONES s4",
@@ -1352,6 +1442,7 @@ template_words = {
 "r_near_x": "IF_RANGE",
 "r_solo_weapon": "IF_COUNT",
 "r_tag": "IF_FAMILY",
+"r_unit_state": "IF_TARGET_STATE",
 "runner_debuffed_or_our_virus": "IF_TARGET_STATE",
 "runner_has_status": "IF_TARGET_STATE",
 "seg_adj_ours": "IF_POSITION",

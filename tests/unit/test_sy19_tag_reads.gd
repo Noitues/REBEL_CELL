@@ -38,7 +38,8 @@ func test_w1_weapon_type_tags_read_the_same_both_ways() -> void:
 	for wid in K.weapons.keys():
 		var w: BWeaponData = K.weapons[wid]
 		for t in w.type_tags:
-			var axis: String = String(TagVocab.vocab().legacy_map["weapon_type_to_axis"][t])
+			# SY24 (C6): PRISM's type word RAMP is in no legacy map entry (the page map has the six old words); its row carries it as the fire pattern
+			var axis: String = String((TagVocab.vocab().legacy_map["weapon_type_to_axis"] as Dictionary).get(t, "fire_pattern"))
 			assert_true((w.get(axis) as Array).has(t), "%s: %s sits in its %s" % [wid, t, axis])
 
 

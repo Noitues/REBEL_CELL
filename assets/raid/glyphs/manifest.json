@@ -59,6 +59,14 @@
   "raid_lure.png": "new (hq): device LURE, Lure: fish hook",
   "raid_mast.png": "new (hq): device MAST, Relay Mast: lattice mast with waves both ways",
   "raid_shock.png": "new (hq): device SHOCK, Shock Fence: two posts, wires, bolt",
-  "raid_tar.png": "new (hq): device TAR, Tar: dripping goo"
+  "raid_tar.png": "new (hq): device TAR, Tar: dripping goo",
+  "placeholder_c6_emp.png": "placeholder (SY24, C6): weapon EMP, a copy of raid_jammer.png until art RU2 draws its own pictogram",
+  "placeholder_c6_wormp.png": "placeholder (SY24, C6): weapon WORMP, a copy of raid_drones.png until art RU2 draws its own pictogram",
+  "placeholder_c6_gauss.png": "placeholder (SY24, C6): weapon GAUSS, a copy of raid_cross.png until art RU2 draws its own pictogram",
+  "placeholder_c6_sonic.png": "placeholder (SY24, C6): weapon SONIC, a copy of raid_flak.png until art RU2 draws its own pictogram",
+  "placeholder_c6_cryo.png": "placeholder (SY24, C6): weapon CRYO, a copy of raid_flamer.png until art RU2 draws its own pictogram",
+  "placeholder_c6_therm.png": "placeholder (SY24, C6): weapon THERM, a copy of raid_charge.png until art RU2 draws its own pictogram",
+  "placeholder_c6_tesla.png": "placeholder (SY24, C6): weapon TESLA, a copy of raid_coil.png until art RU2 draws its own pictogram",
+  "placeholder_c6_prism.png": "placeholder (SY24, C6): weapon PRISM, a copy of raid_lance.png until art RU2 draws its own pictogram"
  }
 }

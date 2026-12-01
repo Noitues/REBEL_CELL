@@ -67,6 +67,7 @@ const PROTO_IDS: Dictionary = {
 	"r_behavior": "rBehavior",
 	"r_dmg_type": "rDmgType",
 	"r_shield": "rShield",
+	"r_weapon6": "rWeapon6",
 	"raid_lanes": "raidLanes",
 	"raid_lanes1": "raidLanes1",
 	"raid_lanes3": "raidLanes3",
@@ -314,6 +315,21 @@ const PROTO_IDS: Dictionary = {
 	"stealth_r": "stealthR",
 	"stealth_spot": "stealthSpot",
 	"swarm_pack": "swarmPack",
+	"burn_dot": "burnDot",
+	"burn_ticks": "burnTicks",
+	"cor_dot": "corDot",
+	"cor_spread_r": "corSpreadR",
+	"cor_ticks": "corTicks",
+	"disrupt_ticks": "disruptTicks",
+	"frz_ticks": "frzTicks",
+	"gauss_line": "gaussLine",
+	"ramp_max": "rampMax",
+	"ramp_step": "rampStep",
+	"slow_ticks": "slowTicks",
+	"stun_ticks": "stunTicks",
+	"tesla_jumps": "teslaJumps",
+	"tesla_r": "teslaR",
+	"trap_uses": "trapUses",
 }
 
 @export_group("(no group)")
@@ -439,6 +455,8 @@ const PROTO_IDS: Dictionary = {
 @export var r_dmg_type: int = 0
 ## v65 (C5, set from the campaign lever shieldRule): 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it; ENERGY is absorbed shEnergyMul times; SONIC and DISRUPT break it); no regrow unless the unit says so
 @export var r_shield: int = 0
+## v66 (C6, set from the campaign lever weaponC6 by wsLv, 0 in a scenario): 1 = a TURRET asset reveals STEALTH units within stealthR cells, and the roles TRAP and RATE count in crews and chains
+@export var r_weapon6: int = 0
 ## Raid lanes in district 2
 @export var raid_lanes: int = 0
 ## Parallel lanes in district 1 raids
@@ -1107,6 +1125,60 @@ const PROTO_IDS: Dictionary = {
 @export var stealth_spot: int = 0
 ## v65 (C5): bodies one SWARM wave entry brings
 @export var swarm_pack: int = 0
+
+@export_group("v66 BURNING")
+## v66 BURNING: damage a tick at star 1 (BURN type; no armor step; star multiplies)
+@export var burn_dot: int = 0
+
+@export_group("v66 BURNING (Thermite Trap)")
+## v66 BURNING (Thermite Trap): ticks a unit that stepped on the trap burns
+@export var burn_ticks: int = 0
+
+@export_group("v66 CORRUPTED")
+## v66 CORRUPTED: damage a tick (VIRUS type; no armor step)
+@export var cor_dot: int = 0
+## v66 CORRUPTED: a corrupted unit that dies passes the corruption to the nearest unit within this many cells
+@export var cor_spread_r: int = 0
+
+@export_group("v66 CORRUPTED (Worm Projector)")
+## v66 CORRUPTED (Worm Projector): ticks the corruption lasts
+@export var cor_ticks: int = 0
+
+@export_group("v66 DISRUPTED (Arc Disruptor)")
+## v66 DISRUPTED (Arc Disruptor): ticks a hit ROBOT or VEHICLE cannot move or fire
+@export var disrupt_ticks: int = 0
+
+@export_group("v66 FROZEN (Cryo Projector)")
+## v66 FROZEN (Cryo Projector): ticks a unit hit while SLOWED cannot move
+@export var frz_ticks: int = 0
+
+@export_group("v66 Gauss Railgun")
+## v66 Gauss Railgun: units behind its target on the same path that its slug also hits
+@export var gauss_line: int = 0
+
+@export_group("v66 Prism Laser")
+## v66 Prism Laser: most ramp steps counted
+@export var ramp_max: int = 0
+## v66 Prism Laser: extra damage for each earlier hit on the same unit this round
+@export var ramp_step: int = 0
+
+@export_group("v66 SLOWED (Cryo Projector)")
+## v66 SLOWED (Cryo Projector): ticks a hit unit moves only every slowEvery-th step
+@export var slow_ticks: int = 0
+
+@export_group("v66 STUNNED (Sonic Resonator)")
+## v66 STUNNED (Sonic Resonator): ticks a RANGED unit it hits cannot fire or move
+@export var stun_ticks: int = 0
+
+@export_group("v66 Tesla Coil")
+## v66 Tesla Coil: other units each shot arcs to
+@export var tesla_jumps: int = 0
+## v66 Tesla Coil: cells a shot can arc from its target
+@export var tesla_r: int = 0
+
+@export_group("v66 Thermite Trap")
+## v66 Thermite Trap: units it can ignite in one round
+@export var trap_uses: int = 0
 
 
 func kind_name() -> String:

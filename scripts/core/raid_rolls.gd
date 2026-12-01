@@ -90,7 +90,7 @@ static func weapon_pool(s: BRaidState, k: RaidContent) -> Array:
 	var out: Array = []
 	for key in R.weapon_order:
 		var w: BWeaponData = k.weapons[key]
-		if (not w.rare or unlocked.has(key)) and not ban.has(key):
+		if (not w.rare or unlocked.has(key)) and not ban.has(key) and (not w.n6 or s.lv.r_weapon6 != 0):  # SY24 (C6): the eight only with rWeapon6
 			out.append(key)
 	return out
 

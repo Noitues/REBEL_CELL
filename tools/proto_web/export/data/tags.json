@@ -918,7 +918,15 @@
   },
   "weapon_damage_type": {
    "PULSE": "ENERGY",
-   "LANCE": "ENERGY"
+   "LANCE": "ENERGY",
+   "EMP": "ENERGY",
+   "WORMP": "VIRUS",
+   "GAUSS": "ENERGY",
+   "SONIC": "SONIC",
+   "CRYO": "CRYO",
+   "THERM": "BURN",
+   "TESLA": "ENERGY",
+   "PRISM": "ENERGY"
   },
   "weapon_damage_type_default": "KINETIC",
   "weapon_field_to_damage_tag": {
@@ -948,6 +956,23 @@
   "weapon_extra_damage_tags": {
    "MORTAR": [
     "INDIRECT"
+   ],
+   "EMP": [
+    "DISRUPT"
+   ],
+   "WORMP": [
+    "DOT"
+   ],
+   "GAUSS": [
+    "PIERCE",
+    "LINE"
+   ],
+   "THERM": [
+    "TRAP",
+    "DOT"
+   ],
+   "TESLA": [
+    "CHAIN"
    ]
   },
   "range_band_rule": {
@@ -1437,6 +1462,7 @@
    "seg_status_le": "IF_LOW",
    "r_tag": "IF_FAMILY",
    "r_has": "IF_FIRE_PATTERN",
+   "r_unit_state": "IF_TARGET_STATE",
    "r_alone": "IF_POSITION",
    "r_near_x": "IF_RANGE",
    "r_home": "IF_POSITION",

@@ -416,14 +416,17 @@ role_tab = {
 "W": {
 "BARRIER": ["BLOCK"],
 "BLADE": ["SNIPE"],
-"BOUNTYG": ["ECON"],
+"BOUNTYG": ["ECON", "RATE"],
 "BULWARK": ["BLOCK"],
 "CHARGE": ["BLOCK", "BOMBARD"],
 "COIL": ["SNIPE"],
 "CROSS": ["SNIPE"],
+"CRYO": ["SLOW"],
 "DRONES": [],
+"EMP": ["SLOW"],
 "FLAK": ["BOMBARD"],
 "FLAMER": ["BOMBARD"],
+"GAUSS": ["SNIPE"],
 "GL": ["BOMBARD"],
 "JAMMER": ["SLOW"],
 "LANCE": ["SHRED"],
@@ -433,12 +436,17 @@ role_tab = {
 "MORTAR": ["BOMBARD"],
 "NAIL": ["BLOCK"],
 "PISTOL": [],
+"PRISM": ["SNIPE"],
 "PULSE": ["SNIPE"],
 "RAIL": ["SNIPE"],
 "SHOTGUN": ["SNIPE"],
 "SLICK": ["SLOW", "BOMBARD"],
 "SMG": [],
-"WIRE": ["BLOCK"]
+"SONIC": ["SLOW"],
+"TESLA": ["RATE"],
+"THERM": ["TRAP"],
+"WIRE": ["BLOCK", "TRAP"],
+"WORMP": ["SHRED"]
 }
 }
 class_roles = {
@@ -519,7 +527,7 @@ ref_crew_star = {
 "strong": [[2, 1], [3, 2], [4, 3], [4, 3]],
 "weak": [[1, 1], [1, 1], [1, 1], [2, 1]]
 }
-weapon_order = PackedStringArray("SMG", "RAIL", "GL", "FLAMER", "NAIL", "CHARGE", "BARRIER", "JAMMER", "DRONES", "LANCE", "PISTOL", "BLADE", "LONG", "SHOTGUN", "MARKS", "COIL", "WIRE", "SLICK", "LANEG", "PULSE", "MORTAR", "CROSS", "BULWARK", "FLAK", "BOUNTYG")
+weapon_order = PackedStringArray("SMG", "RAIL", "GL", "FLAMER", "NAIL", "CHARGE", "BARRIER", "JAMMER", "DRONES", "LANCE", "PISTOL", "BLADE", "LONG", "SHOTGUN", "MARKS", "COIL", "WIRE", "SLICK", "LANEG", "PULSE", "MORTAR", "CROSS", "BULWARK", "FLAK", "BOUNTYG", "EMP", "WORMP", "GAUSS", "SONIC", "CRYO", "THERM", "TESLA", "PRISM")
 device_order = PackedStringArray("BARRICADE", "MINE", "TAR", "SHOCK", "DECOY", "BEACON", "SENTRY", "MAST", "DRONE", "LURE", "GATE")
 mod_order = PackedStringArray("REACH", "SLOW", "ANTIAIR", "ANTIARM", "SHRED", "CHOKE", "SPLASH", "OPENER", "SOLO", "BELT", "HOT")
 trait_order = PackedStringArray("COOLHAND", "POINTMAN", "DEMO", "TWOGUN", "SPOTTER", "WIRED", "OVERCLOCK", "GHOST", "SCAVENGER", "BRAWLER", "STEADY", "TINKER", "MASTER", "LONER", "CROSSFIRE", "STOIC", "INVESTOR", "OPPORTUNIST")

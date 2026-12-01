@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_b")
-need = [["ECON"], ["SLOW", "BLOCK", "SNIPE", "BOMBARD", "SHRED", "REDIRECT", "MEND"]]
+need = [["ECON"], ["SLOW", "BLOCK", "SNIPE", "BOMBARD", "SHRED", "REDIRECT", "MEND", "TRAP", "RATE"]]
 text = "A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits."
 extra = {}
 ops = {

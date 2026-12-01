@@ -17,6 +17,7 @@ run_hp = 30
 weapon_types = PackedStringArray("NAIL", "BARRIER", "FLAMER", "CHARGE")
 raid_lean = "leans DEMO / BRAWLER / GHOST"
 class_roles = PackedStringArray("BOMBARD", "BLOCK")
+class_roles_c6 = PackedStringArray("TRAP")
 starter_cards = PackedStringArray("TIMEBOMB", "TIMELOCK", "WORM", "VIRUS")
 tag_class = "SAPPER"
 fire_pattern = PackedStringArray("AUTO", "BUILD")

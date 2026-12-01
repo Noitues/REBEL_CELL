@@ -818,6 +818,280 @@
    "text_levers": [
     "s4Bounty"
    ]
+  },
+  "EMP": {
+   "engine": [
+    "WPN.EMP disrupt (C6): hit() u.dis, DISRUPT tag breaks a shield pool"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "disrupt_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "disruptTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "DISRUPTED"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "WORMP": {
+   "engine": [
+    "WPN.WORMP corrupt (C6): hit() u.cor, tick-start DOT, kill() spread"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "corrupt_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "corTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_dot",
+     "mode": "set",
+     "n": {
+      "lv": "corDot"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_spread",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "CORRUPTED"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "corrupt_spread_r",
+     "mode": "set",
+     "n": {
+      "lv": "corSpreadR"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "corrupt_dot"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "GAUSS": {
+   "engine": [
+    "WPN.GAUSS pline (C6), PIERCE tag in WDT"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "pierce_shield",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_has",
+      "field": "pierce_line"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "pierce_line",
+     "mode": "set",
+     "n": {
+      "lv": "gaussLine"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "SONIC": {
+   "engine": [
+    "WPN.SONIC aura (C6): act loop"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "aura",
+     "mode": "set",
+     "n": 1
+    },
+    {
+     "op": "r_act",
+     "field": "stun_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "stunTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "STUNNED"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "CRYO": {
+   "engine": [
+    "WPN.CRYO cryo (C6): hit() u.cry then u.frz"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "slow_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "slowTicks"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "freeze_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "frzTicks"
+     },
+     "if": {
+      "c": "r_unit_state",
+      "tag": "SLOWED"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "held",
+     "mode": "set",
+     "n": 1,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "FROZEN"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "THERM": {
+   "engine": [
+    "WPN.THERM trap (C6): setup trap, move-step trigger, tick-start DOT"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "trap_uses",
+     "mode": "set",
+     "n": {
+      "lv": "trapUses"
+     },
+     "if": {
+      "c": "r_tag",
+      "tag": "TRAP"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "trap_burn_dot",
+     "mode": "set",
+     "n": 2,
+     "if": {
+      "c": "r_unit_state",
+      "tag": "BURNING"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "burn_ticks",
+     "mode": "set",
+     "n": {
+      "lv": "burnTicks"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "trap_uses"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "TESLA": {
+   "engine": [
+    "WPN.TESLA jump (C6): shot loop arc"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "arc_jumps",
+     "mode": "set",
+     "n": {
+      "lv": "teslaJumps"
+     },
+     "if": {
+      "c": "r_tag",
+      "tag": "RATE"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "arc_range",
+     "mode": "set",
+     "n": {
+      "lv": "teslaR"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "PRISM": {
+   "engine": [
+    "WPN.PRISM ramp (C6): dmgOf"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "ramp_step",
+     "mode": "set",
+     "n": {
+      "lv": "rampStep"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "ramp_max",
+     "mode": "set",
+     "n": {
+      "lv": "rampMax"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "ramp_step"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
   }
  }
 }

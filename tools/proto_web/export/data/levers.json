@@ -2593,6 +2593,15 @@
    "config": "campaign"
   },
   {
+   "id": "weaponC6",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v66 master lever for the C6 gap drop (2026-12-01), weapons on the axes: 1 = eight new raid weapons (Arc Disruptor, Worm Projector, Gauss Railgun, Sonic Resonator, Cryo Projector, Thermite Trap, Tesla Coil, Prism Laser) enter the weapon shop, the order list and the reward pool, the roles TRAP and RATE count, and a turret reveals STEALTH units; 0 = v65-1 exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "wheelRule",
    "domain": "campaign",
    "default": 1,
@@ -5502,6 +5511,22 @@
    "config": "raid"
   },
   {
+   "id": "burnDot",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 BURNING",
+   "description": "v66 BURNING: damage a tick at star 1 (BURN type; no armor step; star multiplies)",
+   "config": "raid"
+  },
+  {
+   "id": "burnTicks",
+   "domain": "raid",
+   "default": 4,
+   "group": "v66 BURNING (Thermite Trap)",
+   "description": "v66 BURNING (Thermite Trap): ticks a unit that stepped on the trap burns",
+   "config": "raid"
+  },
+  {
    "id": "campGap",
    "domain": "raid",
    "default": 2,
@@ -5718,11 +5743,35 @@
    "config": "raid"
   },
   {
+   "id": "corDot",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 CORRUPTED",
+   "description": "v66 CORRUPTED: damage a tick (VIRUS type; no armor step)",
+   "config": "raid"
+  },
+  {
    "id": "CORE",
    "domain": "raid",
    "default": 8,
    "group": null,
    "description": "Safehouse core hp",
+   "config": "raid"
+  },
+  {
+   "id": "corSpreadR",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 CORRUPTED",
+   "description": "v66 CORRUPTED: a corrupted unit that dies passes the corruption to the nearest unit within this many cells",
+   "config": "raid"
+  },
+  {
+   "id": "corTicks",
+   "domain": "raid",
+   "default": 4,
+   "group": "v66 CORRUPTED (Worm Projector)",
+   "description": "v66 CORRUPTED (Worm Projector): ticks the corruption lasts",
    "config": "raid"
   },
   {
@@ -5947,6 +5996,14 @@
    "default": 1,
    "group": "TINKER",
    "description": "TINKER: extra TAR skipped moves",
+   "config": "raid"
+  },
+  {
+   "id": "disruptTicks",
+   "domain": "raid",
+   "default": 3,
+   "group": "v66 DISRUPTED (Arc Disruptor)",
+   "description": "v66 DISRUPTED (Arc Disruptor): ticks a hit ROBOT or VEHICLE cannot move or fire",
    "config": "raid"
   },
   {
@@ -6294,6 +6351,14 @@
    "config": "raid"
   },
   {
+   "id": "frzTicks",
+   "domain": "raid",
+   "default": 3,
+   "group": "v66 FROZEN (Cryo Projector)",
+   "description": "v66 FROZEN (Cryo Projector): ticks a unit hit while SLOWED cannot move",
+   "config": "raid"
+  },
+  {
    "id": "FWHP",
    "domain": "raid",
    "default": 2,
@@ -6307,6 +6372,14 @@
    "default": 2,
    "group": null,
    "description": "No-go nodes ahead of the front",
+   "config": "raid"
+  },
+  {
+   "id": "gaussLine",
+   "domain": "raid",
+   "default": 1,
+   "group": "v66 Gauss Railgun",
+   "description": "v66 Gauss Railgun: units behind its target on the same path that its slug also hits",
    "config": "raid"
   },
   {
@@ -6878,6 +6951,22 @@
    "config": "raid"
   },
   {
+   "id": "rampMax",
+   "domain": "raid",
+   "default": 4,
+   "group": "v66 Prism Laser",
+   "description": "v66 Prism Laser: most ramp steps counted",
+   "config": "raid"
+  },
+  {
+   "id": "rampStep",
+   "domain": "raid",
+   "default": 1,
+   "group": "v66 Prism Laser",
+   "description": "v66 Prism Laser: extra damage for each earlier hit on the same unit this round",
+   "config": "raid"
+  },
+  {
    "id": "RARE_COST",
    "domain": "raid",
    "default": 8,
@@ -7059,6 +7148,14 @@
    "default": 6,
    "group": "v19",
    "description": "v19: weight of EACH COMMON weapon, device and mod in the shop in the PURGE (0 = never offered; a bigger weight = offered more often)",
+   "config": "raid"
+  },
+  {
+   "id": "rWeapon6",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v66 (C6, set from the campaign lever weaponC6 by wsLv, 0 in a scenario): 1 = a TURRET asset reveals STEALTH units within stealthR cells, and the roles TRAP and RATE count in crews and chains",
    "config": "raid"
   },
   {
@@ -7446,6 +7543,14 @@
    "config": "raid"
   },
   {
+   "id": "slowTicks",
+   "domain": "raid",
+   "default": 4,
+   "group": "v66 SLOWED (Cryo Projector)",
+   "description": "v66 SLOWED (Cryo Projector): ticks a hit unit moves only every slowEvery-th step",
+   "config": "raid"
+  },
+  {
    "id": "snipeDmg",
    "domain": "raid",
    "default": 2,
@@ -7555,6 +7660,14 @@
    "default": 1,
    "group": "STOIC trait",
    "description": "STOIC trait: armor against suppression",
+   "config": "raid"
+  },
+  {
+   "id": "stunTicks",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 STUNNED (Sonic Resonator)",
+   "description": "v66 STUNNED (Sonic Resonator): ticks a RANGED unit it hits cannot fire or move",
    "config": "raid"
   },
   {
@@ -7670,6 +7783,22 @@
    "config": "raid"
   },
   {
+   "id": "teslaJumps",
+   "domain": "raid",
+   "default": 1,
+   "group": "v66 Tesla Coil",
+   "description": "v66 Tesla Coil: other units each shot arcs to",
+   "config": "raid"
+  },
+  {
+   "id": "teslaR",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 Tesla Coil",
+   "description": "v66 Tesla Coil: cells a shot can arc from its target",
+   "config": "raid"
+  },
+  {
    "id": "TICKS",
    "domain": "raid",
    "default": 8,
@@ -7723,6 +7852,14 @@
    "default": 6,
    "group": "v19",
    "description": "v19: XP a training gives (it can level the operative up; it is kept)",
+   "config": "raid"
+  },
+  {
+   "id": "trapUses",
+   "domain": "raid",
+   "default": 2,
+   "group": "v66 Thermite Trap",
+   "description": "v66 Thermite Trap: units it can ignite in one round",
    "config": "raid"
   },
   {

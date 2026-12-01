@@ -17,6 +17,7 @@ run_hp = 30
 weapon_types = PackedStringArray("SMG", "RAIL", "PISTOL")
 raid_lean = "leans TWO-GUN / COOL HAND / POINT MAN"
 class_roles = PackedStringArray("SNIPE", "SUPPORT")
+class_roles_c6 = PackedStringArray()
 starter_cards = PackedStringArray("FOLLOWUP", "OVERCLOCK", "DAISY", "PINCER")
 tag_class = "GUNNER"
 fire_pattern = PackedStringArray("AUTO", "HEAVY")

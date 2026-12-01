@@ -41,6 +41,14 @@
    },
    "hook": null
   },
+  "RATE": {
+   "ic": "»",
+   "tx": "a fast low-damage weapon: many shots and arcs a tick (tesla, bounty carbine); needs the weapon C6 lever",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
   "REDIRECT": {
    "ic": "⤳",
    "tx": "changes where units walk (gate, lure)",
@@ -76,6 +84,14 @@
   "SUPPORT": {
    "ic": "✦",
    "tx": "buffs neighbors and reach (relay, spotter, beacon, decoy)",
+   "ops": {
+    "base": []
+   },
+   "hook": null
+  },
+  "TRAP": {
+   "ic": "⌖",
+   "tx": "a placed thing that fires when a unit steps onto it (thermite, razor wire); needs the weapon C6 lever",
    "ops": {
     "base": []
    },
@@ -247,7 +263,8 @@
     "SNIPE"
    ],
    "BOUNTYG": [
-    "ECON"
+    "ECON",
+    "RATE"
    ],
    "BULWARK": [
     "BLOCK"
@@ -262,12 +279,21 @@
    "CROSS": [
     "SNIPE"
    ],
+   "CRYO": [
+    "SLOW"
+   ],
    "DRONES": [],
+   "EMP": [
+    "SLOW"
+   ],
    "FLAK": [
     "BOMBARD"
    ],
    "FLAMER": [
     "BOMBARD"
+   ],
+   "GAUSS": [
+    "SNIPE"
    ],
    "GL": [
     "BOMBARD"
@@ -292,6 +318,9 @@
     "BLOCK"
    ],
    "PISTOL": [],
+   "PRISM": [
+    "SNIPE"
+   ],
    "PULSE": [
     "SNIPE"
    ],
@@ -306,8 +335,21 @@
     "BOMBARD"
    ],
    "SMG": [],
+   "SONIC": [
+    "SLOW"
+   ],
+   "TESLA": [
+    "RATE"
+   ],
+   "THERM": [
+    "TRAP"
+   ],
    "WIRE": [
-    "BLOCK"
+    "BLOCK",
+    "TRAP"
+   ],
+   "WORMP": [
+    "SHRED"
    ]
   }
  },
@@ -355,7 +397,15 @@
    "CROSS",
    "BULWARK",
    "FLAK",
-   "BOUNTYG"
+   "BOUNTYG",
+   "EMP",
+   "WORMP",
+   "GAUSS",
+   "SONIC",
+   "CRYO",
+   "THERM",
+   "TESLA",
+   "PRISM"
   ],
   "device_order": [
    "BARRICADE",

@@ -784,6 +784,8 @@ func ws_lv() -> Dictionary:
 		o["rShield"] = 1
 	if g.cc.behavior_rule != 0:
 		o["rBehavior"] = 1
+	if g.cc.weapon_c6 != 0:  # SY24 (C6, page wsLv): the new weapons are offered, a turret reveals STEALTH units, the roles TRAP and RATE count
+		o["rWeapon6"] = 1
 	if g.cc.talent_both != 0:
 		var talents: Dictionary = g.RK.talents
 		if g.cc.c2_raid != 0:

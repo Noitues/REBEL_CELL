@@ -86,6 +86,7 @@ const PROTO_IDS: Dictionary = {
 	"tier_hq": "tierHQ",
 	"unique_per_campaign": "uniquePerCampaign",
 	"upg2_add": "upg2Add",
+	"weapon_c6": "weaponC6",
 	"site_units1": "siteUnits1",
 	"site_units2": "siteUnits2",
 	"site_units3": "siteUnits3",
@@ -492,6 +493,8 @@ const PROTO_IDS: Dictionary = {
 @export var unique_per_campaign: int = 0
 ## Mainframe / shop second upgrade tier (NAME++): credits added to the first-tier upgrade price
 @export var upg2_add: int = 0
+## v66 master lever for the C6 gap drop (2026-12-01), weapons on the axes: 1 = eight new raid weapons (Arc Disruptor, Worm Projector, Gauss Railgun, Sonic Resonator, Cryo Projector, Thermite Trap, Tesla Coil, Prism Laser) enter the weapon shop, the order list and the reward pool, the roles TRAP and RATE count, and a turret reveals STEALTH units; 0 = v65-1 exactly
+@export var weapon_c6: int = 0
 
 @export_group("A claimed T1 site")
 ## A claimed T1 site: units of its own asset kind

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -985,7 +985,7 @@ func _s1_campaign_b_schemas() -> int:
 func _s1b_ops_checks() -> int:
 	var fails := 0
 	var vocab: BOpVocabularyData = load("res://content/b/op_vocabulary/b_op_vocabulary.tres")
-	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 65 or vocab.raid_fields.size() != 65:
+	if vocab == null or not vocab.validate().is_empty() or vocab.ops.size() != 65 or vocab.raid_fields.size() != 83:
 		print("S1b vocabulary missing or invalid: ", vocab.validate() if vocab != null else "null")
 		return fails + 1
 	var good := BOpData.from_dict({"op": "status", "sel": "runner", "st": "PLATING", "n": 1})
@@ -1809,6 +1809,38 @@ func _sy23_unit_behaviors() -> int:
 	return fails
 
 
+## SY24 (prototype C6, rule 8): the eight weapons offered only with the lever (n6), each with exactly one effect flag; the class roles at the lever.
+func _sy24_weapon_c6() -> int:
+	var fails := 0
+	var K: RaidContent = RaidContent.shared()
+	var want: Dictionary = {"EMP": "disrupt", "WORMP": "corrupt", "GAUSS": "pline", "SONIC": "aura", "CRYO": "cryo", "THERM": "trap", "TESLA": "jump", "PRISM": "ramp"}
+	var flags: Array = ["disrupt", "corrupt", "pline", "aura", "cryo", "trap", "jump", "ramp"]
+	for wid in want:
+		var w: BWeaponData = K.weapons.get(wid) as BWeaponData
+		if w == null:
+			print("SY24: weapon %s missing" % wid)
+			fails += 1
+			continue
+		var n: int = 0
+		for f in flags:
+			if bool(w.get(f)):
+				n += 1
+		if not w.n6 or n != 1 or not bool(w.get(String(want[wid]))):
+			print("SY24 weapon %s: n6 / its one effect flag %s wrong" % [wid, want[wid]])
+			fails += 1
+	var th: BWeaponData = K.weapons.get("THERM") as BWeaponData
+	if th != null and th.tdmg <= 0:
+		print("SY24: THERM has no trap damage")
+		fails += 1
+	var cc: Dictionary = {"SAPPER": "TRAP", "HACKER": "RATE"}
+	for cid in cc:
+		var c: BClassData = TakeoverContent.shared().classes.get(cid) as BClassData
+		if c == null or not c.class_roles_c6.has(String(cc[cid])):
+			print("SY24 class %s: class_roles_c6 lacks %s" % [cid, cc[cid]])
+			fails += 1
+	return fails
+
+
 func _sy22_implant_halves() -> int:
 	var fails := 0
 	var K: TakeoverContent = TakeoverContent.shared()
@@ -1833,3 +1865,5 @@ func _sy22_implant_halves() -> int:
 		print("SY22: %d implants with a raid half, want 18" % n)
 		fails += 1
 	return fails
+
+

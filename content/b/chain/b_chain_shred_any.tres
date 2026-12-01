@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_b")
-need = [["SHRED"], ["SNIPE", "BOMBARD", "SLOW", "BLOCK", "DAMAGE"]]
+need = [["SHRED"], ["SNIPE", "BOMBARD", "SLOW", "BLOCK", "DAMAGE", "TRAP", "RATE"]]
 text = "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it."
 extra = {}
 ops = {

@@ -18569,3 +18569,71 @@ Designer asked whether the four new raid units (Aegis Walker, Shade Rover, Crawl
 
 ### 2026-12-01 Designer: wheels summary rulings (port follow-ups)
 Per game-v2 DECISIONS "Designer rulings on the wheels summary": two wheels stay (talent wheel per operative, doctrine wheel on /root). Art ask relayed to art-pass: doctrine visuals and reward page distinct from talents (designer: "mock up some doctrine visuals that are distinct from talents but still thematic to our art bibile"). Coming: /root wheel = 6-8 doctrine wedges each split into integrity sub-wedges; one corrupted sub-wedge disables the doctrine; repair made valuable. The port's PCW1 cell layer is NOT rebuilt until the prototype sends the ruled size and lever.
+### 2026-12-01: Designer rulings on the morning sheet (`docs/handoff/vs1/sheets/morning_2026-12-01.html`)
+Designer's words, typed in the prototype session. These replace the matching "OVERNIGHT default" entries above.
+- **A1 (talents in a netrun): the family opening-bonus track is REJECTED.** "Signature abilities have affects on
+  netruns, and talents should either enhance that signature effect on netruns, modify it, change it, do a passive
+  effect, or benched effect. They shouldn't all be on the same family bonus track and it just progresses that. I
+  don't want that anywhere. I want each talent, implant, and such to have a unique effect on the game."
+  Consequence: the C2 netrun faces (`talentBoth`), the doctrine opening bonuses of C1 + C3 (`gapC1`) and the C4
+  implant halves that reuse one shared effect (`implantRaid`) are all the rejected pattern; they stay behind their
+  levers as scaffolding only and get redesigned with one unique effect per object.
+- **A2: A** (the twelve signature talents stand). **A3: A** (an implant belongs to one operative). **A4: A** (raise
+  all implants above every other shop item, about 32-45 by value, then re-measure).
+- **A5 (SCORCHED EARTH):** "What are the tags associated with SCORCHED EARTH? Scorched earth is a talent or signature
+  ability? You are thinking to linearly along a family progression bar, and need to come up with new ideas for
+  effects things can take. Generally we should find ways to enhance a tags effect, extends a tags effect, change a
+  tags effect, include more tags, change the way tags interact, and other ideas like that." The proposal is dropped;
+  a new one comes with the unique-effect pass.
+- **A6:** "Wait. You call out talents and doctrines separately. Aren't they the same thing? We have the
+  talent/doctrine wheel on the operative page, and we slot in doctrines into that wheel. There is no talent tree or
+  anything anymore, just the wheel. I am confused. Can we do a summary view of the talents, doctrines, wheels, and
+  how they all are expected to interact with eachother, with netruns, and with raids?" Summary view owed; the six
+  doctrine halves are not confirmed.
+- **B1: B** (AUTOCLAVE keeps the hard counter of BLOCK).
+- **B2:** readings 1, 3, 4 stand. "#2 can quarantine yours, and does not need to leave two open. Players should plan
+  on quarantining their own so the corp ones are open. #5 So there are two schools of thought for HQ battles, treat
+  it like a normal battle and taking all wedge's win or we give the HQ a health and have a way to cause HQ HP damage
+  (like with triage). So for autoclave its just a take over the wheel wins. So core can only be hit in the open part
+  means I can only damage/take the non-quaratined wedges, and when I take them all we win."
+- **B3: B** (leave raid tuning until the weapons exist). "Open to tuning things from a Strong pairing = normal
+  damage, normal pairing is 75% of normal and weak is 50% of normal. You tune as needed to reach targets once we have
+  the breadth of the weapons. I also think we can look at tweaking the enemy numbers and the enemy formations".
+- **B4: A** (build up to ten new raid weapons now, hole-fillers first).
+- **B5: B** (the three name reads follow the tag: BLOCK and MEND chain together as GUARD, SKEET hits the EMP Drone,
+  SOFTSPOT / DEADLOCK / CORDON count as disable cards). "If we are getting interactions we don't want, we should
+  consider new tags".
+- **B6: B** (keep building in plan order, tune at the end). "We don't need to continue to rerun all the win rate
+  tests until we have the content in place. We will be getting false positives and negatives till we have all the
+  pieces in place". Consequence: content drops stop running the campaign / fight win-rate benches; they keep the
+  correctness checks (replays, fuzzers, fixtures, preview = result).
+
+### 2026-12-01: Designer rulings on the wheels summary (`docs/handoff/vs1/sheets/growth_summary_2026-12-01.html`)
+Designer's words, typed in the prototype session.
+- **1A: two wheels stay** (talents on the operative's wheel, doctrines on the cell's /root wheel).
+- **2A: the design shape stands**: signature = the operative's ability with a netrun form and a raid form; major
+  talents change it; minor talents are passives or bench effects; doctrines are rules about how tags interact;
+  implants are single unique triggers.
+- **3:** "Give me all the things organized by Class. Recall only signatures are class specific, rest are common
+  (though open to a small set of class specific)".
+- **/root wheel redesign:** "Doctrines, while I had envisioned one per /root wedge, that would result in a huge
+  amount of things, so I am ok if we have the smaller set. I think the design change this drives though is we divide
+  the full /root wheel into the 6-8 doctrine wedges (whatever number divides well), and then we subdivide each
+  doctrine wedge into the integrity set. So if we have 36 integrity, each of the 6 doctinre wedges is divided into 6
+  sub-wedges. If any subwedge is corrupted, then the whole doctrine is disabled. Make repair and targetted repair
+  very valuable."
+- **Doctrine look:** "We also need to think about visual distinction between the reward that gives talent options
+  and the reward that gives doctrines, to ensure its not confused. The shapes are different which help, but we should
+  engage the art pass session to mock up some doctrine visuals that are distinct from talents but still thematic to
+  our art bibile." Routed to art-pass through the port session (the prototype session does not contact art-pass).
+
+
+## 2026-12-01 SY24: port synced to prototype C6 (eight new raid weapons, six unit states, roles TRAP / RATE; numbers NOT final)
+Merged game-v2 6bb08d3d0 exactly (not the tip) into port-b/sy24 (one conflict, golden_port/README.md replay env line: the V59a line kept, `weaponC6:0` added once after `behaviorRule:0`). Brief docs/handoff/playtest/briefs/SY24.md; export README "C6"; ENGINE_ORDER.md section AB. All of C6 is untuned (designer ruling): mirrored behind the master lever, not ruled design; every number is a lever and may move.
+- **Lever:** campaign `weaponC6` (shipped 1; 0 = SY23 exactly). It reaches the raid as `rWeapon6` through `BCampaignRaid.ws_lv` (page wsLv), read at raid start. Raid levers `disruptTicks` 3, `stunTicks` 2, `slowTicks` 4, `frzTicks` 3, `burnTicks` 4, `burnDot` 2, `corTicks` 4, `corDot` 2, `corSpreadR` 2, `teslaJumps` 1, `teslaR` 2, `rampStep` 1, `rampMax` 4, `trapUses` 2, `gaussLine` 1. `TakeoverContent.LEGACY_V56` gains `weaponC6` 0 (legacy goldens, golden_port env; no raid, fight or campaign golden changed, the campaign headers pin weaponC6 0). Levers 672 non-raid (+1), raid 324 (+16), total 996; weapons 33 (+8). `tag_colors` of `b_talent_wheel_config.tres` survived the re-import.
+- **Schema (rule 8):** `BWeaponData` gains `n6` (offered only with the lever) and the effect flags `disrupt`, `corrupt`, `pline`, `aura`, `cryo`, `trap` (+ `tdmg`), `jump`, `ramp`; a `n6` weapon needs no star 3 / star 4 rider (the prototype rows carry none). `BClassData` gains `class_roles_c6` (SAPPER TRAP, HACKER RATE; `class_roles` keeps its two). Smoke check `_sy24_weapon_c6` (the eight rows: n6 and exactly one effect flag each, THERM tdmg, the two class roles).
+- **Rules (RaidRoundResolver, the page's order):** the effect rides on the weapon's act in `RaidActs.w_calc` (it works whenever a weapon is held, as on the page; the lever only gates what is offered). Six unit states, per unit and one round, never carried (erased at round start and end), each living N ticks counting the tick it lands (`_age_states` after the move step, before the frame): DISRUPTED (EMP: a ROBOT or VEHICLE hit does not move or fire; the old jam of the DISRUPT tag is skipped), STUNNED (SONIC aura: no aim, every visible unit in reach is hit in lead order, a RANGED unit left alive is stunned), SLOWED then FROZEN (CRYO: a second hit on a SLOWED unit freezes it; a slowed unit moves on every `slowEvery`-th step with its own counter `cp`), BURNING (THERM places a trap on its wall cell, `trapUses` a round; each non-flying unit that steps onto it burns, proc THERMITE; `burnDot` x star a tick from the tick after), CORRUPTED (WORMP: `corDot` x star a tick, VIRUS type with dmgTypeRule, no armor step; passes to the nearest uncorrupted unit within `corSpreadR` when its carrier dies, ties by id, proc CORRUPTED SPREAD). Held (PIN + SNIPE, HELD + BOMBARD) while DISRUPTED, STUNNED or FROZEN. RAMP (PRISM: +`rampStep` per earlier hit on the same unit this round, max `rampMax`), ARC (TESLA: the nearest other visible units within `teslaR`, ties by id), GAUSS (`pierce_line` = `gaussLine`, PIERCE passes a pool). Frame letters D U F L B C. A TURRET reveals STEALTH units within `stealthR` with rWeapon6 (C5 leftover). Roles TRAP and RATE count in `RaidDigest.crew_roles` only with rWeapon6 (WIRE and BOUNTYG re-roled in the export, chains SHRED + ANY and ECON + COMBO name them); `RaidDigest.class_roles_for` adds CLASS_ROLES6. Offers: `RaidRolls.weapon_pool` (shop, auction, armory), `BCampaignSession.orderable` (campaign lever) and `pick_starters` (never) list an n6 weapon only at the lever. Nothing draws from a stream.
+- **Placeholder look:** each new weapon has its own glyph in `raid_look.tres` (`placeholder_c6_<key>.png`, a copy of an existing weapon pictogram, named in the glyph manifest) so `test_raid_look` holds; art RU2 replaces them.
+- **Not ported:** the wave preview / legend text for the six states and the kill-table balance sheet (view work); the weapon card text beyond the row `text`.
+- **Tests:** new `test_sy24_raid_c6` (the act flags per weapon, the shipped numbers, each state and its tick count, DISRUPTED, STUNNED + no fire, SLOWED then FROZEN, BURNING from a trap once per unit, CORRUPTED dot and spread, SONIC / TESLA / GAUSS / PRISM in a round and direct, EMP and WORMP at both lever values, the pool, the roles, CLASS_ROLES6, the turret reveal, forecast == round and a seeded replay with each weapon). Re-pinned: `test_import_b` (672 / 324 / 996 / 33 weapons; `"sh"` is now also a plan step id, so the round resolver's frame key is allowed). Parity: fights, raids, campaigns and layout goldens as recorded (they pin weaponC6 0 / hold the old weapons).
+- Open for the designer: all numbers; art for the eight weapons (RU2); the legend and wave-preview text for the six states.

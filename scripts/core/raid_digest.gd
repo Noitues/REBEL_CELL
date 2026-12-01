@@ -83,6 +83,20 @@ static func chains_ready(s: BRaidState, k: RaidContent) -> Array:
 	return out
 
 
+## SY24 (C6, page NEW_ROLES6): the roles that count in a crew only with the raid lever rWeapon6.
+const NEW_ROLES6: Array[String] = ["TRAP", "RATE"]
+
+
+## SY24 (C6, page CLASS_ROLES6): the class's roles at the lever: `class_roles` plus the C6 role (SAPPER TRAP, HACKER RATE) when `r_weapon6` is 1.
+static func class_roles_for(cls: String, r_weapon6: int) -> Array:
+	var out: Array = Array(RaidContent.shared().raid_rules().class_roles.get(cls, []))
+	if r_weapon6 != 0:
+		var c: BClassData = TakeoverContent.shared().classes.get(cls) as BClassData
+		if c != null:
+			out.append_array(Array(c.class_roles_c6))
+	return out
+
+
 ## The roles the fielded crew and the live devices bring (page crewRoles): role -> true.
 static func crew_roles(s: BRaidState, k: RaidContent) -> Dictionary:
 	var A := RaidActs.make(s, k)
@@ -94,7 +108,8 @@ static func crew_roles(s: BRaidState, k: RaidContent) -> Dictionary:
 			if wr.is_empty() and (k.weapons[String(w["k"])] as BWeaponData).shots > 0:
 				have[RaidActs.ROLE_DAMAGE] = true
 			for r in wr:
-				have[String(r)] = true
+				if s.lv.r_weapon6 != 0 or not NEW_ROLES6.has(String(r)):  # SY24 (C6): TRAP and RATE count in a crew only with rWeapon6
+					have[String(r)] = true
 			if w.get("mod") != null:
 				for r in (tab.get("M", {}) as Dictionary).get(String(w["mod"]), []):
 					have[String(r)] = true

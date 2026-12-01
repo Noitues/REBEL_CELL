@@ -77,6 +77,19 @@ const BODY_ROBOT := "ROBOT"
 const BODY_VEHICLE := "VEHICLE"
 const TRAIT_SPOTTER := "SPOTTER"
 const K_SH := "sh"
+## SY24 (C6): the six unit states (ticks left, per unit, one round) and the acts that carry the last burn / corruption.
+const ST_DIS := "dis"
+const ST_STN := "stn"
+const ST_CRY := "cry"
+const ST_FRZ := "frz"
+const ST_BRN := "brn"
+const ST_COR := "cor"
+const C6_KEYS: Array[String] = ["dis", "stn", "cry", "frz", "brn", "cor", "cp", "brnA", "corA"]
+const P_THERMITE := "THERMITE"
+const P_COR_SPREAD := "CORRUPTED SPREAD"
+const P_RAMP := "RAMP"
+const TG_ARC := "ARC"
+const TG_DOT := "DOT"
 const K_SHMAX := "shMax"
 ## The id of a swarm pack's first body (view: bodies left = live units sharing it).
 const K_PACK := "pk"
@@ -104,6 +117,7 @@ var pops: Array = []
 var fired: Array = []
 var tcalls: Array = []
 var ramp_n: Dictionary = {}
+var traps: Dictionary = {}
 var CH: bool = true
 var chain_ids: Dictionary = {}
 var _lbl: Dictionary = {}
@@ -201,6 +215,8 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		u["cn"] = null
 		u["tar"] = false
 		u["rdr"] = false
+		for ck in C6_KEYS:
+			u.erase(ck)  # SY24 (C6): the states are per unit and one round; none is carried
 		if lv.r_behavior != 0:
 			u["rev"] = false
 			u["sp"] = 0
@@ -250,6 +266,14 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 						w["crowd"] = true
 					if int(c.get("wall_mend", 0)) > 0:
 						w["mend"] = maxi(int(w.get("mend", 0)), int(c["wall_mend"]))
+			if c.get("trap") != null:  # SY24 (C6): THERM places a trap on its wall cell, trapUses uses a round
+				var tc: Variant = wall_cell_for(int(c["cell"]) if c.get("cell") != null else int(o["spot"]))
+				if tc == null:
+					ev["noWall"].append(o["cs"])
+				else:
+					var tr: Dictionary = traps.get(int(tc), {"cell": int(tc), "n": 0, "a": c})
+					tr["n"] = int(tr["n"]) + int((c["trap"] as Dictionary)["n"])
+					traps[int(tc)] = tr
 			if int(c.get("shots", 0)) > 0 or int(c.get("jam", 0)) > 0:
 				acts.append(c)
 	for d in DV:
@@ -327,6 +351,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				u["on"] = true
 		if lv.r_behavior != 0:
 			_reveal_phase()
+		_dot_phase(t)
 		_ranged_phase(t)
 		_acts_phase(t)
 		if t % lv.step_ticks == 0:
@@ -359,6 +384,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for u in U:
 			if bool(u["jam"]) and bool(u["dead"]):
 				u["jam"] = false
+		_age_states()
 		var fu: Array = []
 		var queued: int = 0
 		for u in U:
@@ -366,7 +392,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				queued += 1
 			if not bool(u["dead"]) and bool(u["on"]):
 				fu.append({"id": u["id"], "k": u["k"], "hp": u["hp"], "pos": u["pos"], "lane": u["lane"], "cell": _uc(u),
-					"st": ("H" if _held(u) else "") + ("S" if int(u["slow"]) > 0 else "") + ("J" if bool(u["jam"]) else ""),
+					"st": ("H" if _held(u) else "") + ("S" if int(u["slow"]) > 0 else "") + ("J" if bool(u["jam"]) else "") + _c6_letters(u),
 					"sh": int(u.get(K_SH, 0)), "hid": _hid(u), "bodies": bodies_left(U, u)})
 		var fw: Array = []
 		for c in wall_order:
@@ -377,6 +403,9 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				nk += 1
 		ev["frames"].append({"t": t, "queued": queued, "units": fu, "walls": fw, "pops": pops, "fired": fired, "calls": tcalls, "kills": nk})
 	_round_end()
+	for cu in U:
+		for ck in C6_KEYS:
+			cu.erase(ck)  # SY24 (C6): no state or state source is carried to the next round
 	return ev
 
 
@@ -429,7 +458,21 @@ func _lead_id() -> Variant:
 
 
 func _held(u: Dictionary) -> bool:
-	return int(u["bt"]) > 0 or int(u["slow"]) > 0 or bool(u["jam"])
+	return int(u["bt"]) > 0 or int(u["slow"]) > 0 or bool(u["jam"]) or int(u.get(ST_DIS, 0)) > 0 or int(u.get(ST_STN, 0)) > 0 or int(u.get(ST_FRZ, 0)) > 0
+
+
+## SY24 (C6, page end of tick): every state loses one tick; the tick it landed counts, so a state of N ticks shows on N - 1 frames.
+func _age_states() -> void:
+	for u in U:
+		for sk in [ST_DIS, ST_STN, ST_CRY, ST_FRZ, ST_BRN, ST_COR]:
+			if int(u.get(sk, 0)) > 0:
+				u[sk] = int(u[sk]) - 1
+
+
+## SY24 (C6): the frame letters of the six states: D DISRUPTED, U STUNNED, F FROZEN, L SLOWED, B BURNING, C CORRUPTED.
+func _c6_letters(u: Dictionary) -> String:
+	return ("D" if int(u.get(ST_DIS, 0)) > 0 else "") + ("U" if int(u.get(ST_STN, 0)) > 0 else "") + ("F" if int(u.get(ST_FRZ, 0)) > 0 else "") \
+		+ ("L" if int(u.get(ST_CRY, 0)) > 0 else "") + ("B" if int(u.get(ST_BRN, 0)) > 0 else "") + ("C" if int(u.get(ST_COR, 0)) > 0 else "")
 
 
 func _is_front(u: Dictionary) -> bool:
@@ -546,6 +589,11 @@ func _reveal_phase() -> void:
 		if not seen:
 			for d in DV:
 				if k.device_has(String(d["k"]), "r_dev_beacon") and int(d["hp"]) > 0 and g.cheb(int(d["cell"]), cu) <= lv.beacon_reach:
+					seen = true
+					break
+		if not seen and lv.r_weapon6 != 0:  # SY24 (C6): a TURRET asset reveals STEALTH units within stealthR cells
+			for n in s.d["turrets"]:
+				if g.cheb(int(n), cu) <= lv.stealth_r:
 					seen = true
 					break
 		if seen:
@@ -690,6 +738,23 @@ func _chn(nm: String, u: Variant, n: int = 1, cell_at: Variant = null) -> void:
 
 func _kill(u: Dictionary, t: int, a: Variant, how: String) -> void:
 	u["dead"] = true
+	if int(u.get(ST_COR, 0)) > 0:  # SY24 (C6): CORRUPTED passes to the nearest unit within corSpreadR cells when its carrier dies
+		var cu: int = _uc(u)
+		var cands: Array = []
+		for x in _live():
+			if x != u and not (int(x.get(ST_COR, 0)) > 0) and g.cheb(_uc(x), cu) <= lv.cor_spread_r:
+				cands.append(x)
+		cands.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+			var dx: int = g.cheb(_uc(x), cu)
+			var dy: int = g.cheb(_uc(y), cu)
+			return dx < dy or (dx == dy and int(x["id"]) < int(y["id"])))
+		if not cands.is_empty():
+			var nx: Dictionary = cands[0]
+			var ca: Variant = u.get("corA")
+			nx[ST_COR] = int((ca as Dictionary)["cor"]) if ca != null else lv.cor_ticks
+			nx["corA"] = ca
+			if ca != null:
+				_proc(ca, P_COR_SPREAD)
 	if CH and a != null and bool(a.get("snipe", false)) and _held(u) and _is_front(u):
 		var ln: int = _ulane(u)
 		ramp_n[ln] = int(ramp_n.get(ln, 0)) + 1
@@ -772,6 +837,9 @@ func _dmg_of(a: Dictionary, u: Dictionary, base: int, main: bool, cool: bool, li
 	if int(a.get("vs_held_dmg", 0)) > 0 and int(u["bt"]) > 0:
 		d += int(a["vs_held_dmg"])
 		if tg: tags.append(P_PIN_DOWN)
+	if bool(a.get("ramp", false)) and a.get("rampU") != null and int(a["rampU"]) == int(u["id"]) and int(a["rampN"]) > 0:
+		d += mini(lv.ramp_max, int(a["rampN"])) * lv.ramp_step  # SY24 (C6): the Prism Laser grows on the same unit
+		if tg: tags.append(P_RAMP)
 	if CH:
 		if bool(a.get("supChain", false)):
 			d += lv.ch_sup_dmg
@@ -891,8 +959,23 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 		u["hurt"] = true
 	if lv.r_behavior != 0:
 		u["rev"] = true  # any hit shows a STEALTH unit
-	if lv.r_dmg_type != 0 and (a.get("dtg", []) as Array).has(TG_DISRUPT) and _body_of(u) != BODY_INFANTRY:
+	if int(a.get("dis", 0)) > 0:
+		if _body_of(u) != BODY_INFANTRY:
+			u[ST_DIS] = maxi(int(u.get(ST_DIS, 0)), int(a["dis"]))  # SY24 (C6): DISRUPTED (the old jam of the tag is skipped)
+	elif lv.r_dmg_type != 0 and (a.get("dtg", []) as Array).has(TG_DISRUPT) and _body_of(u) != BODY_INFANTRY:
 		u["jam"] = true  # DISRUPT jams a ROBOT or VEHICLE
+	if int(u["hp"]) > 0:
+		if int(a.get("cor", 0)) > 0:  # SY24 (C6): CORRUPTED
+			u[ST_COR] = maxi(int(u.get(ST_COR, 0)), int(a["cor"]))
+			u["corA"] = a
+		if bool(a.get("cryo", false)):  # SLOWED, then a second hit FREEZES
+			if int(u.get(ST_FRZ, 0)) > 0:
+				pass
+			elif int(u.get(ST_CRY, 0)) > 0:
+				u[ST_FRZ] = lv.frz_ticks
+				u[ST_CRY] = 0
+			else:
+				u[ST_CRY] = lv.slow_ticks
 	if CH and bool(a.get("shredder", false)):
 		u["exp"] = true
 		if lv.ch_expose_spread != 0:
@@ -930,10 +1013,34 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 
 # --- the tick phases ---------------------------------------------------------------------------------------
 
+## SY24 (C6, page tick start): BURNING and CORRUPTED units take their damage at the start of every tick after the one they landed (no armor
+## step), in unit id order; BURN / VIRUS go through the type step with dmgTypeRule.
+func _dot_phase(t: int) -> void:
+	var us: Array = _live()
+	us.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	for u in us:
+		if bool(u["dead"]):
+			continue
+		if int(u.get(ST_BRN, 0)) > 0 and u.get("brnA") != null:
+			var A0: Dictionary = u["brnA"]
+			var a2: Dictionary = {"label": String(A0["label"]) + " (BURNING)", "cell": null, "syn": [], "opId": A0.get("opId"), "dt": DT_BURN, "dtg": [TG_DOT]}
+			var d: int = int((A0["trap"] as Dictionary)["dot"])
+			if lv.r_dmg_type != 0:
+				d = _dt_adj(DT_BURN, u, d)
+			_hit(a2, u, d, t, null, "burn")
+		if not bool(u["dead"]) and int(u.get(ST_COR, 0)) > 0 and u.get("corA") != null:
+			var A1: Dictionary = u["corA"]
+			var a3: Dictionary = {"label": String(A1["label"]) + " (CORRUPTED)", "cell": null, "syn": [], "opId": A1.get("opId"), "dt": DT_VIRUS, "dtg": [TG_DOT]}
+			var d2: int = lv.cor_dot * int(A1["st"])
+			if lv.r_dmg_type != 0:
+				d2 = _dt_adj(DT_VIRUS, u, d2)
+			_hit(a3, u, d2, t, null, "corrupt")
+
+
 func _ranged_phase(t: int) -> void:
 	var rs: Array = []
 	for u in _live():
-		if _urow(u).rng != "":
+		if _urow(u).rng != "" and int(u.get(ST_STN, 0)) <= 0 and int(u.get(ST_DIS, 0)) <= 0:  # SY24 (C6): a stunned or disrupted unit does not fire
 			rs.append(u)
 	rs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	for u in rs:
@@ -1045,6 +1152,27 @@ func _acts_phase(t: int) -> void:
 					if int(a.get("jam_dmg", 0)) > 0:
 						_hit(a, u, int(a["jam_dmg"]), t, [P_STATIC], "static")
 				continue
+			if bool(a.get("aura", false)):
+				# SY24 (C6): the Sonic Resonator hits every visible unit in reach, no aim; a RANGED unit it hits is STUNNED
+				var os1: Variant = ost.get(a["opId"]) if a.get("opId") != null else null
+				if os1 != null and int(os1["sup"]) > 0 and int(a.get("unpin", 0)) == 0:
+					os1["sup"] = int(os1["sup"]) - 1
+					os1["lost"] = int(os1["lost"]) + 1
+					continue
+				var lid1: Variant = _lead_id()
+				var av: Array = []
+				for u in _live():
+					if _in_r(a, u):
+						av.append(u)
+				av.sort_custom(_ld)
+				for v in av:
+					var tg1: Array = []
+					var d1: int = _dmg_of(a, v, int(a["dmg"]), false, false, lid1, tg1)
+					if d1 > 0:
+						_hit(a, v, d1, t, tg1, "aura")
+					if not bool(v["dead"]) and _urow(v).rng != "":
+						v[ST_STN] = maxi(int(v.get(ST_STN, 0)), lv.stun_ticks)
+				continue
 			var shots: int = int(a["shots"])
 			var chain: int = 0
 			if a.get("opId") != null and ost.has(a["opId"]):
@@ -1117,6 +1245,27 @@ func _acts_phase(t: int) -> void:
 						killed = true
 					if int(a.get("slick", 0)) > 0 and not bool(tg["dead"]):
 						tg["slow"] = maxi(int(tg["slow"]), int(a["slick"]))
+					if bool(a.get("ramp", false)):  # SY24 (C6): the count restarts at 1 on a new target
+						if a.get("rampU") != null and int(a["rampU"]) == int(tg["id"]):
+							a["rampN"] = int(a["rampN"]) + 1
+						else:
+							a["rampU"] = tg["id"]
+							a["rampN"] = 1
+					if int(a.get("jump", 0)) > 0:  # SY24 (C6): TESLA arcs to the nearest other visible units within teslaR cells of the target
+						var tc0: int = _uc(tg)
+						var arc: Array = []
+						for y in _live():
+							if y != tg and not _hid(y) and g.cheb(_uc(y), tc0) <= lv.tesla_r:
+								arc.append(y)
+						arc.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+							var dx: int = g.cheb(_uc(x), tc0)
+							var dy: int = g.cheb(_uc(y), tc0)
+							return dx < dy or (dx == dy and int(x["id"]) < int(y["id"])))
+						for x in arc.slice(0, int(a["jump"])):
+							var tg2: Array = [TG_ARC]
+							var d2a: int = _dmg_of(a, x, int(a["dmg"]), false, false, lid, tg2)
+							if d2a > 0:
+								_hit(a, x, d2a, t, tg2, "arc")
 					if int(a.get("pierce_line", 0)) > 0:
 						var nn: int = 0
 						var line: Array = []
@@ -1171,6 +1320,12 @@ func _move_phase(t: int) -> void:
 			u["jam"] = false
 			u["jt"] = int(u["jt"]) + 1
 			continue
+		if int(u.get(ST_DIS, 0)) > 0 or int(u.get(ST_STN, 0)) > 0 or int(u.get(ST_FRZ, 0)) > 0:
+			continue  # SY24 (C6): DISRUPTED, STUNNED and FROZEN units do not move
+		if int(u.get(ST_CRY, 0)) > 0:  # SLOWED moves on every slowEvery-th step (its own counter)
+			u["cp"] = int(u.get("cp", 0)) + 1
+			if int(u["cp"]) % lv.slow_every != 0:
+				continue
 		var d: BUnitData = _urow(u)
 		var pp: RaidGrid.Path = g.paths[_ulane(u)]
 		if d.flank:
@@ -1238,6 +1393,12 @@ func _move_phase(t: int) -> void:
 				break
 			u["pos"] = nx
 			u["max"] = maxi(int(u["max"]), nx)
+			if not d.air and traps.has(nc) and int((traps[nc] as Dictionary)["n"]) > 0:  # SY24 (C6): a THERM trap fires once for each unit that steps onto its cell
+				var trp: Dictionary = traps[nc]
+				trp["n"] = int(trp["n"]) - 1
+				u[ST_BRN] = int((trp["a"]["trap"] as Dictionary)["ticks"])
+				u["brnA"] = trp["a"]
+				_proc(trp["a"], P_THERMITE)
 			var dv0: Variant = _dev_at(nc) if not d.air else null
 			var dv: Variant = dv0 if dv0 != null and k.device_on_road(String(dv0["k"])) else null
 			if dv != null:

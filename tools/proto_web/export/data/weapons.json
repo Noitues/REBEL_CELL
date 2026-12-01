@@ -241,7 +241,8 @@
    "damage": 1,
    "reach": 2,
    "roles": [
-    "ECON"
+    "ECON",
+    "RATE"
    ],
    "starter_bias_classes": [],
    "star3_rider": null,
@@ -279,12 +280,14 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "FLOW"
+    "FLOW",
+    "SURGE"
    ],
    "fire_pattern": [
     "AUTO"
@@ -605,6 +608,94 @@
    }
   },
   {
+   "id": "CRYO",
+   "name": "Cryo Projector",
+   "abbr": "CRY",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "CRYO round: a hit unit is SLOWED; a second hit on a SLOWED unit FREEZES it (it cannot move).",
+   "cryo": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "slow_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "slowTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "freeze_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "frzTicks"
+      },
+      "if": {
+       "c": "r_unit_state",
+       "tag": "SLOWED"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "FROZEN"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "CRYO",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "FAST"
+   ],
+   "applies": [
+    "SLOWED",
+    "FROZEN"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "DRONES",
    "name": "Drone Swarm",
    "abbr": "DRN",
@@ -660,6 +751,85 @@
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "EMP",
+   "name": "Arc Disruptor",
+   "abbr": "EMP",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY arc: a ROBOT or VEHICLE it hits cannot move or fire for a few ticks, and a shield pool is emptied.",
+   "disrupt": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "disrupt_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "disruptTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "DISRUPTED"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "DISRUPT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "VEHICLE",
+    "ROBOT",
+    "SHIELD"
+   ],
+   "applies": [
+    "DISRUPTED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
     "verb": "MODIFY_RULE",
     "scaler": null
    }
@@ -822,6 +992,83 @@
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "GAUSS",
+   "name": "Gauss Railgun",
+   "abbr": "GSS",
+   "type_tags": [
+    "HEAVY"
+   ],
+   "rarity": "rare",
+   "cost": 4,
+   "shots": 1,
+   "damage": 4,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY slug that passes shield pools and also hits the unit behind its target on the same path.",
+   "pline": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "pierce_shield",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_has",
+       "field": "pierce_line"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "pierce_line",
+      "mode": "set",
+      "n": {
+       "lv": "gaussLine"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "RARE",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "HEAVY"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "PIERCE",
+    "LINE"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "ARMOR",
+    "SHIELD"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_SHOT",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
     "verb": "MODIFY_RULE",
     "scaler": null
    }
@@ -1560,6 +1807,82 @@
    }
   },
   {
+   "id": "PRISM",
+   "name": "Prism Laser",
+   "abbr": "PRM",
+   "type_tags": [
+    "RAMP"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 2,
+   "reach": 3,
+   "roles": [
+    "SNIPE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY beam: every hit on the same unit this round deals one more than the last (RAMP), up to four more.",
+   "ramp": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "ramp_step",
+      "mode": "set",
+      "n": {
+       "lv": "rampStep"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "ramp_max",
+      "mode": "set",
+      "n": {
+       "lv": "rampMax"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "ramp_step"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "HUNT"
+   ],
+   "fire_pattern": [
+    "RAMP"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "BOSS",
+    "SLOW"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "PULSE",
    "name": "Pulse Beam",
    "abbr": "PLS",
@@ -1978,6 +2301,267 @@
    }
   },
   {
+   "id": "SONIC",
+   "name": "Sonic Resonator",
+   "abbr": "SNC",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SLOW"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "AURA: every visible unit in reach is hit each tick with no aim, and a RANGED unit it hits is STUNNED; shields break.",
+   "aura": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "aura",
+      "mode": "set",
+      "n": 1
+     },
+     {
+      "op": "r_act",
+      "field": "stun_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "stunTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "held",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "STUNNED"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "JAM"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "SONIC",
+   "damage_tags": [],
+   "delivery": "AURA",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "RANGED",
+    "SWARM",
+    "SHIELD"
+   ],
+   "applies": [
+    "STUNNED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TESLA",
+   "name": "Tesla Coil",
+   "abbr": "TSL",
+   "type_tags": [
+    "TECH",
+    "AUTO"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "RATE"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "ENERGY arcs: each shot also arcs to the nearest other unit within two cells of its target.",
+   "jump": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "arc_jumps",
+      "mode": "set",
+      "n": {
+       "lv": "teslaJumps"
+      },
+      "if": {
+       "c": "r_tag",
+       "tag": "RATE"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "arc_range",
+      "mode": "set",
+      "n": {
+       "lv": "teslaR"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "SURGE"
+   ],
+   "fire_pattern": [
+    "AUTO",
+    "TECH"
+   ],
+   "damage_type": "ENERGY",
+   "damage_tags": [
+    "CHAIN"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "ROBOT",
+    "SWARM"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "THERM",
+   "name": "Thermite Trap",
+   "abbr": "THM",
+   "type_tags": [
+    "BUILD"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": null,
+   "damage": null,
+   "reach": null,
+   "roles": [
+    "TRAP"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "A TRAP on the track: each unit that steps onto its cell starts BURNING (BURN damage each tick), for two units a round.",
+   "trap": true,
+   "tdmg": 2,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "trap_uses",
+      "mode": "set",
+      "n": {
+       "lv": "trapUses"
+      },
+      "if": {
+       "c": "r_tag",
+       "tag": "TRAP"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "trap_burn_dot",
+      "mode": "set",
+      "n": 2,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "BURNING"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "burn_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "burnTicks"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "trap_uses"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "FUSE"
+   ],
+   "fire_pattern": [
+    "BUILD"
+   ],
+   "damage_type": "BURN",
+   "damage_tags": [
+    "TRAP",
+    "DOT"
+   ],
+   "delivery": "PLACED",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "INFANTRY",
+    "SWARM"
+   ],
+   "applies": [
+    "BURNING"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FAMILY",
+     "IF_TARGET_STATE",
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "WIRE",
    "name": "Razor Wire",
    "abbr": "WIRE",
@@ -1990,7 +2574,8 @@
    "damage": null,
    "reach": null,
    "roles": [
-    "BLOCK"
+    "BLOCK",
+    "TRAP"
    ],
    "starter_bias_classes": [],
    "star3_rider": null,
@@ -2020,12 +2605,14 @@
      }
     ]
    },
+   "new_1201": true,
    "object_type": "WEAPON",
    "scope": "RAID",
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "GUARD",
+    "FUSE"
    ],
    "fire_pattern": [
     "BUILD"
@@ -2039,6 +2626,105 @@
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WORMP",
+   "name": "Worm Projector",
+   "abbr": "WRM",
+   "type_tags": [
+    "TECH"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 2,
+   "damage": 1,
+   "reach": 2,
+   "roles": [
+    "SHRED"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "VIRUS code: every unit hit is CORRUPTED (damage each tick, armor ignored); it passes to the nearest unit when its carrier dies.",
+   "corrupt": true,
+   "n6": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "corrupt_ticks",
+      "mode": "set",
+      "n": {
+       "lv": "corTicks"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_dot",
+      "mode": "set",
+      "n": {
+       "lv": "corDot"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_spread",
+      "mode": "set",
+      "n": 1,
+      "if": {
+       "c": "r_unit_state",
+       "tag": "CORRUPTED"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "corrupt_spread_r",
+      "mode": "set",
+      "n": {
+       "lv": "corSpreadR"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "corrupt_dot"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "CORRODE"
+   ],
+   "fire_pattern": [
+    "TECH"
+   ],
+   "damage_type": "VIRUS",
+   "damage_tags": [
+    "DOT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "NEAR",
+   "strong_vs": [
+    "VEHICLE",
+    "ROBOT"
+   ],
+   "applies": [
+    "CORRUPTED"
+   ],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_TARGET_STATE",
      "IF_FIRE_PATTERN"
     ],
     "verb": "MODIFY_RULE",
