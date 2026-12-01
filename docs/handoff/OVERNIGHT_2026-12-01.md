@@ -24,3 +24,4 @@ included).
 - 00:17 fast tier on a08d112e0: 2536 tests, 1 red (bare sorts in SY19 tag_reads / tag_vocab) -> fixed with IdSort.
 - 01:54 C1 + C3 landed on game-v2 (0d07e222f). SY20 brief committed (533db9c00); SY20 agent launched (SCORCHED EARTH K3 held for the designer).
 - 02:47 SY20 merged (28e94b219): C1 + C3 doctrines both modes behind gapC1, SCORCHED held. Fast tier at 28e94b219: 2544 tests, 0 failing, 26 pending.
+- 04:02 C2 landed (game-v2 7f8133c10). SY21 brief committed; SY21 agent launched.
