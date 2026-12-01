@@ -73,5 +73,16 @@ boss mean win rate about equal across reference builds. Balance tables re-run ea
 ## Calls I am making unless told otherwise
 1. Talent tier framing (T1, left to this session): majors multiply, minors add.
 2. `rarity5` EPIC stays empty until C8; nothing is re-priced in drop A.
-3. GLITCH is `origin CORP`, `lifetime DECK` (it stays in the deck after the fight, as today).
+3. GLITCH dumped by a corp plan is `origin CORP`, `lifetime FIGHT` (it lives in that fight's piles and is gone after
+   the fight; the drop A agent verifies this on the page). GLITCH added by a unique's cost (PLAGUE HEART, KINETIC
+   WALL) is `origin CREATED`, `lifetime DECK`.
 4. Old field names (`kd`, `role`, `r`) are kept through drops A and B and removed in one later drop on the port's word.
+
+## Port answers (2026-11-30, no objection to the plan)
+- snake_case, arrays for multi-value, enum values UPPER_CASE strings, `id` is the join key in every new file, no
+  nesting deeper than one dict level. Field names are frozen once drop A lands.
+- `enemies.json` is a new file keyed by the existing unit ids (unit rows and their goldens stay untouched).
+- The talent wheel's sticker colors are a port field keyed by the talent tag (`tag_colors`: BLOCK, BOMBARD, DAMAGE,
+  ECON, KIT, MEND, SHRED, SLOW, SNIPE, SUPPORT). Drop A adds `family` beside the tag and renames nothing; any later
+  rename lists old -> new in its drop note so art can recolor.
+- Each drop's sha is sent as it lands; the port syncs one at a time. C6 weapon art is routed by the port.
