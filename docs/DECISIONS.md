@@ -18399,3 +18399,12 @@ Merged game-v2 04c21e95a (exactly; not the tip, drop A is in progress there) int
 - **View:** the talent pick panel shows DISCARD (existing kit sticker and string) while the rules allow it; it sends `talent:OID@skip`.
 - **Tests:** new `test_sy17_sheet_full` (target rotation, empty ring first, same draws as an empty-ring offer, no stream at 0, discard legality, place replaces / discard leaves the wheel, raid move, lever needs stickerFixed, defaults, legacy pins, turn 1 t2 exemption); `test_sy14_junk_glitch` default 1; `test_import_b` 919 / 629. No save format change.
 - Open for the designer: none new.
+
+## 2026-11-30 Tag template v1.1 addendum (answers the prototype's TS-A gaps, game-v2 247427d14)
+- Vocabulary calls (no designer question: wording only, CLAUDE.md "pick the simplest, log it"):
+  `docs/design/power_template/ADDENDUM_v1_1.md` + `data/tag_template_v1_1.json`. New verbs CLEAR, PREVENT, CAPTURE,
+  MOVE_CARD, ADVANCE (the rest of op_no_word maps to existing words); new triggers ON_ENEMY_ACTS, ON_TICK, ON_RAID_END,
+  ON_FIGHT_END, ON_HIT widened to both modes; every state gets a holder; new states EMPOWERED (FOCUS), HASTED (TEMPO),
+  DRAINED (THROTTLED), RESISTANT (ADAPT, ANTIVIRUS); REBOOT maps to a corp-held CHARGED that resolves by CAPTURE.
+- Families with no reader (FUSE both modes, MOMENTUM both, SURGE raid): census rule widened (charges, takes, kills,
+  shots, AUTO-near counts and the new states count as family readers) plus reader shapes for the depth pass.
