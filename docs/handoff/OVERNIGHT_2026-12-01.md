@@ -8,6 +8,7 @@
 ## 2. Done / not done against the plan
 - Done: RF1 (17 fast-tier reds fixed), SY18 (tag schema), SY19 (engine reads tags, CHARGED state, v1.1 words),
   SY20 (C1 + C3: every object a build, 7 doctrines in both modes), SY21 (C2: 48 talents in both modes).
+- SY22 (C4: 18 implants act in raids, new prices) merged e6997bfdf; fast tier re-run in progress.
 - port-campaign-b at the SY21 merge (ff7f2d4e4): fast tier 2555 tests, 0 failing. Parity with the prototype held at
   every sync (fights, raids, campaigns, layout, golden_port). Nothing pushed.
 - Not ported on purpose: the Autoclave boss (waits for your play), SCORCHED EARTH's proposed effect (waits for 3 below).
@@ -33,7 +34,7 @@
    with 3 sites held). A: a hard counter is fine, other bosses favor BLOCK (default) | B: the cleanse spares the player's guard.
 7. Autoclave readings (barrier position, what the cleanse removes, quarantine, phase at 4 / 8 wedges): see the
    prototype sheet; default = as built.
-8. Implants in raids (C4, syncing as SY22): 18 implants now also act in raids (reusing raid talent effects or +15 % damage), with new prices. The prototype gives each implant a CARRIER (the runner who earned it; only carriers get the raid effect; a lost carrier's implants pass on). A: carriers as the prototype (adds campaign state) | B: cell-wide like today (port default tonight, carrier rule not ported).
+8. Implants in raids (C4, syncing as SY22): 18 implants now also act in raids (reusing raid talent effects or +15 % damage), with new prices. The prototype gives each implant a CARRIER (the runner who earned it; only carriers get the raid effect; a lost carrier's implants pass on). A: carriers as the prototype (adds campaign state) | B: cell-wide like today (port default tonight, carrier rule not ported; stronger than the prototype since every fielded operative gets every half, and the implant text still says "its carrier").
 Answer format: `1A 2A 3C 4A 5A 6A 7 ok 8B`. Unanswered = defaults stay.
 
 ## 4. Next
@@ -73,3 +74,4 @@ included).
 - 04:47 SY21 merged (ff7f2d4e4): 48 talents both modes behind talentBoth, bench points, raid bench fraction. Fast tier re-run started.
 - 05:09 fast tier at ff7f2d4e4: 2555 tests, 0 failing. Morning report written at the top.
 - 05:54 C4 landed (game-v2 e7e0e1881). SY22 brief committed (carrier rule held, raid halves cell-wide); SY22 agent launched.
+- 06:26 SY22 merged (e6997bfdf): implant raid halves cell-wide, prices. Fast tier re-run started. Note: raid-card implant chips not drawn yet (view work).
