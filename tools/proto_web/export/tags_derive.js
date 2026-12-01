@@ -509,7 +509,7 @@ function enemyRows(units) {
   return units.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map(u => {
     const e = { id: u.id, name: u.n, body: UNIT_BODY[u.id] };
     if (!e.body) throw new Error("EXPORT FAILED: tags: unit " + u.id + " has no body in UNIT_BODY");
-    if (u.spd > 1) e.speed = "FAST"; else if (u.slowN) e.speed = "SLOW";
+    if (u.spd > 1 || u.fast) e.speed = "FAST"; else if (u.slowN) e.speed = "SLOW";
     if (u.air) e.layer = "FLYING";
     if (u.stealth) e.approach = "STEALTH";
     if (u.swarm) e.group = "SWARM";

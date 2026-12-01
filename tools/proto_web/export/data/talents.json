@@ -1618,7 +1618,7 @@
    "id": "SKEET",
    "n": "SKEET",
    "new_1201": true,
-   "tx": "+2 damage on Bikes and Drones. Netrun: fights open with the weakest corp segment MARKED.",
+   "tx": "+2 damage on flying and fast units. Netrun: fights open with the weakest corp segment MARKED.",
    "ops": {
     "base": [
      {

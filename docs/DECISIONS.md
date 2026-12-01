@@ -12255,3 +12255,22 @@ Designer's words, typed in the prototype session.
 - **5. /root wheel:** "I like your /root wheel redesign if that is matching the tearaway paper approach. Let's let
   the art settle a little, then we can revist the wheel redesign". Parked.
 - "Incorporate these updates, then rerun the effects by class, then I can rereview".
+
+### 2026-12-01: Designer review of the effects-by-class sheet, round 2 (rulings; build may start)
+Designer's words, typed in the prototype session. Sheet: `docs/handoff/vs1/sheets/effects_by_class_2026-12-01.html`.
+- "Fixer Overseer: What is a turret or node payload? we don't tag our cards that way. Rework."
+- "Scorched Earth: Doesn't make sense since we don't hit the enemy HQ in raids. Let's make it, netruns can still
+  start from disabled sites, as if you owned it."
+- **1B** (FIXER signatures: change OVERSEER as above; HAGGLER and FOREMAN stand).
+- **2B**: each class has ONE fixed bench assist, the same for all its operatives.
+- **3B**: TRAINER in a raid = one more option when choosing upgrades.
+- **4A**: majors on the thick inner ring next to the signature, minors on two thin outer rings.
+- **5A**: tag-pair rules dropped for now; doctrines are campaign rules only.
+- **6A**: the fight / raid effects of HARDLINE, ENTRENCH and GHOST PROTOCOL are gone; the names keep the campaign
+  rules of the sheet.
+- **7A**, "but with the comments above": build to the lists (17 majors with twelve CROSS-TRAINED flavors, 18 minors,
+  12 doctrines).
+Prototype session's rework after these (mine, shown on the sheet as round 3, built behind levers): OVERSEER netrun =
+"the first POWER payload you play in each fight costs 0" (POWER is a real payload tag); the four class assists
+(SAPPER a free TIME BOMB / a mine; HACKER disable a wedge / jam a node; GUNNER 4 damage to a wedge / one shot of 4;
+FIXER 4 GUARD on a wedge / fully mend a barricade).
