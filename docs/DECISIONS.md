@@ -18284,3 +18284,58 @@ Given directly in the prototype session; record of entry game-v2 2a01c9daa docs/
 - Informed Consent: "Yes." (fewer than three live conditions = that many offers).
 - Helix: "1. A" (player-owned pairs get the same bonus), "2. A" (letter decides the action: A attack, T toxin, C cure, G guard), "3. Mutation cards added at each phase transition to the player discard", "4. A" (corp rewrites one letter a turn in phase 3, shown ahead).
 All five HQ boss designs ruled at pitch level: docs/design/campaign_b/HQ_BOSSES.md on game-v2.
+## 2026-11-30 Designer rulings A-D: tag template before more content (relayed by the port coordinator)
+- **A.** Build the TAG TEMPLATE for every power grower before any more content or balance work: an StS 1/2 audit of
+  power-grower types, tag axes and hooks (reference only, never copied), our inventory, a proposed schema, a gap
+  evaluation (vs StS and our own interconnectedness; every card, implant, doctrine, talent and weapon gets a viable
+  build, two or more where possible).
+- **B.** Talents and doctrines must affect both raids and netruns. Implants can have raid effects too, not just netrun
+  effects.
+- **C.** Design the template breadth of all tags first, then build depth; otherwise the set and its balance keep churning.
+- **D.** Raid weapon suggestions (ideas, not verbatim): direct fire (auto-turret, sniper nest, flak cannon, railgun,
+  shotgun barricade), explosives / area denial (siege mortar, micro-missile pod, thermite, cluster bombs, proximity
+  mines), crowd control (cryo, sonic, EMP, gravity well, riot foam), energy (tesla, prism laser, microwave, plasma,
+  orbital beacon). The template must cover the axes they imply: target type (infantry, air, vehicle, robot, shielded,
+  boss), armor / penetration, area, status effects.
+- The designer will not review Power Growth Audit v1 (V58a); it is reworked only after the template is done.
+- **Done (proposal, branch claude/tag-template-9cb5a5):** `docs/design/power_template/` (STS_AUDIT, OUR_INVENTORY,
+  TAG_TEMPLATE, GAPS, QUESTIONS, data/*.csv + tag_template.json, scripts/). Spire Codex export is StS2 only; StS1 is
+  covered at axis level. Key findings: 246 card "Partners:" name links vs 78 tag filters; 37 orphan tags; 4 enemy tags
+  nobody answers (air beyond Bike / Drone, ranged, flanker, wrecker); scope today 0 of 7 doctrines and 1 of 48 talents
+  act in both modes, 0 of 53 implants in raids; 6 objects with no build (5 doctrines, W_CHAIN). Template default: 12
+  cross-mode families (netrun tag + raid role), damage kind / shape / delivery, target kind / defense / state axes,
+  a fixed hook vocabulary. Open: QUESTIONS.md 1-7 (defaults A). Implementation is routed by the port coordinator to
+  the prototype session.
+- **Folded in (coordinator relay of "2026-11-30 Designer: HQ boss pitches round 1 feedback", P2):** benched operatives
+  give one-time assists in every fight, like StS potions (one use, pay at a shop to get it back): **ASSIST** is a
+  power-grower object type in the template (TAG_TEMPLATE section 9; replaces the draft's consumable slot and old
+  question 7). 3+ HQ bosses, one at random at campaign start, each held tier 3 site switches off one ability: new
+  corp-side `boss_ability` tags; builds read tags, never a boss by name (new question 7). Summary artifact:
+  https://claude.ai/artifact/Gz1K8VZPavn5Y5NUmGCwms
+
+## 2026-11-30 Designer answers: tag template questions 1-7 (QUESTIONS.md)
+- **1 A** [12 cross-mode families, each with a netrun face and a raid face].
+- **2** "List the enemy types. Rework the behaviors as they should be pairs and work as groups to define enemies:
+  fast/slow + melee/ranged + direct/stealth + flying/ground. Something like that, so any combination of those (default
+  for unlisted) will define a units behavior. massage the concept as you think makes sense".
+- **3** "Damage types need a rework. pierce is how damage is affected by shields, so more like a damage tag. Energy,
+  Normal, Burn, Cryo, Sonic I think make sense, but maybe missing Virus/Corruption. Others? Explosive doesn't seem a
+  damage type but a weapon TAG for giving it AOE on impact. Either way, rework this whole part."
+- **4 A** "Yes exactly like A! Want synergies to naturally fall out of shared tags and such" [payoffs read families and
+  states; "Partners:" stays a hint; card kinds shrink to attack / power / move].
+- **5 A** [one family effect that reads in both modes; two lines only where needed].
+- **6 A** [about a third of implants get a raid half on the same family], "and let's also consider implants that affect
+  combat sideline helping as well. I think implants give us a flexible way to offer power that the player can choose to
+  spend credits/reward to defer power from this netrun to a future something (raid or helper, or whatever)."
+- **7 A** [boss abilities carry ordinary tags; no boss names]. "I don't know if every family has to have an answer to
+  every boss. See slay the spire doesn't encourage you to have a singular family in your build but a primary family and
+  some supplemental cards to help deal with some of the fights that counter your family. So don't want equality in the
+  game. I want each boss to be defeatable on average across all builds equally, but not by every build equally."
+- Applied in `docs/design/power_template/TAG_TEMPLATE.md` (sections 2C-2D enemy and damage rework, 6 implants, 9 boss
+  target), `data/tag_template.json`, QUESTIONS.md (answered) and the summary artifact.
+- **Folded in (coordinator relay, HQ_BOSSES.md game-v2 2a01c9daa):** fight-scoped card sources (Triage boss: triage
+  cards shuffled into the deck at fight start; Helix boss: mutation cards added to the discard at each phase change) →
+  card axes `lifetime` (DECK / FIGHT / TURN), `origin` (REWARD / STARTER / CREATED / CORP), `enters` (DRAW / DISCARD /
+  HAND / EXHAUST). Bloom buds act like the player's timebombs (designer: "a set value damage and if it overcomes our
+  wedge, then take it over. Defense and Wedge HP is the counter") → delayed charges are a FUSE mechanic both sides
+  use: state CHARGED(turns, value, owner), ON_DETONATE, answered by GUARD (TAG_TEMPLATE 2E).
