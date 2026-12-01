@@ -5065,3 +5065,23 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   orchestrator drops any suggestion that breaks docs/DESIGN_PILLARS.md, the standing rules (no people, no red, stickers
   never holo, no walls of text, mouse and keyboard) or STYLE_GUIDE §5 motion rulings, and lists what was dropped.
   No hand-off to build until after round 5 and the designer's review.
+
+## 2026-12-01 Designer review of the notebook doctrine wheel (DV5 -> DV6)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv5/dv5_sheet.png): "should say "/root" in a stylized way like
+  the image. I think you missed the art ask here: 1. the art target is a like colored layering of splattered paint. They
+  should be in roughly complementary or similar shades of colors 2. The icons are stencil spray painted on not rigid
+  lines 3. We should apply the drip shader pass to the icons and the bottom part of all wedges matching the color at that
+  specific pixel 4. Need clearer divisions between the wedges 5. Marbling effect of the notebook needs to be smaller, like
+  we took your image zoomed out and replicated that scale 6. Ditch the comp notebook title white box 7. center the wheel
+  on the comp notebook marbled area, don't overlap the black binding 8. Change the wedge backgrounds to be torn pieces of
+  paper, some as if they were torn from a spiral notebook 9. No individual sub segments, I want to rethink how we capture
+  that, just the base wedge art. 10. Leave off the upgrade stickers (circle and stars) we can addresst hat later 11. Make
+  all the icons black, no white"
+- Target states (art pass restatement): hub = "/root" in sprayed graffiti lettering with drips (board's DOCTRINE hub
+  style), not a font label. Each wedge = a torn paper piece (some with spiral-notebook perforation holes on one edge)
+  covered in layered splattered spray paint, several tones of one hue family or close/complementary hues per wedge (not
+  a flat fill). Icons = black stencil spray (soft overspray edges, stencil bridges), never white, never crisp vector
+  lines. One drip pass over the icons and the bottom edge of every wedge; each drip takes the colour of the pixel it
+  starts from. Clear gaps/edges between wedges. Notebook marble at a much finer scale (the earlier cover zoomed out);
+  no white title box; wheel centred on the marbled area, clear of the black spine. No sub-wedge strips, no upgrade
+  stickers. Sub-wedge integrity display is reopened by the designer (open question, not drawn this round).
