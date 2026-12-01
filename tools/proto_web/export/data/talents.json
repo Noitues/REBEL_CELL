@@ -267,6 +267,7 @@
    "id": "CROSS",
    "n": "CROSS-TRAINED",
    "new_1201": true,
+   "retired_wheel2": true,
    "tx": "Learns one more trait (named on the offer). Netrun: fights open with SHROUD.",
    "ops": {
     "base": [

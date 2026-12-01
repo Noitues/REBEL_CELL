@@ -87,6 +87,7 @@
    "tier": "",
    "grower_tier": "SEAM",
    "tag": "",
+   "retired_wheel2": true,
    "object_type": "TALENT",
    "scope": "BOTH",
    "class": "NEUTRAL",

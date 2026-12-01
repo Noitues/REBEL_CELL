@@ -2620,6 +2620,15 @@
    "config": "campaign"
   },
   {
+   "id": "wheel2",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v68 G1 master lever (2026-12-01)",
+   "description": "v68 G1 master lever (2026-12-01): 1 = the talent wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots (no adjacency, no chain seam), every talent has a netrun and a raid line (sheet effects_by_class_2026-12-01), the C2 faces (c2Net, c2Raid, benchTalentPct) are off; 0 = the v67-2 build exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "wheelRule",
    "domain": "campaign",
    "default": 1,
@@ -7950,6 +7959,14 @@
    "default": 1,
    "group": null,
    "description": "Weapon cost +/-",
+   "config": "raid"
+  },
+  {
+   "id": "wheel2",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v68 G1 (0/1, set by the campaign lever of the same name; needs wheelRule 1): 1 = an operative with a wheel2 wheel (signature core, 3 MAJOR slots, 6 MINOR slots, no adjacency) acts by the sheet lines: signature numbers and reach (sig_n, sig_reach), CROSS-TRAINED at half strength; 0 = the v54 wheel",
    "config": "raid"
   },
   {
