@@ -5036,3 +5036,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   holograms; if one is picked, doctrines become a logged exception to the holo rule. Stickers elsewhere still never holo.
 - Art plan (DV4): one shared holo projection treatment (Godot shader) applied to each concept so far: C2 zine clipping,
   B2 jacket patch, E rose window, D2 writ & seal v2, F war banner, G creed card, H tattoo flash.
+
+## 2026-12-01 Designer picks W2 (edge profile + pattern) for netrun wedge types (NW1 -> NW2)
+- Verbatim (user, art-pass session, answering "1. Netrun wedges: A W1 toppers / B W2 edge and pattern / C a mix; 2.
+  Doctrine look"): "1B". Item 2 (doctrine look) not answered; the hologram pass (DV4) is still running.
+- Next (NW2, art pass): develop W2: make TURRET / FIREWALL / SPAWNER edge profiles clearly different at 1x (today all
+  notched), add the corp-side protocol animations, render on the real BFightView via the FX lab, list the seams for
+  build's port (edge polygon + rim headroom, per-type FX families, ui_motion timing ids). W1 toppers parked.
