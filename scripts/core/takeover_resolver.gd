@@ -642,10 +642,10 @@ static func _own_acts(s: TakeoverState, x: TakeoverOpContext, n_pass: int, lande
 	for i in landed:
 		if not ev.pointed.has(int(i)):
 			fresh_marks.append(int(i))
-	fresh_marks.sort()
+	IdSort.sort_ids(fresh_marks)
 	for i in fresh_marks:
 		ev.pointed.append(i)
-	ev.pointed.sort()
+	IdSort.sort_ids(ev.pointed)
 	if n_pass == 1:
 		for i in s.segs.size():
 			var n: int = 1 + (extra if fresh_marks.has(i) else 0)

@@ -72,7 +72,7 @@ static func all() -> Array:
 			var stem: String = base.get_basename()
 			if not names.has(stem):
 				names.append(stem)
-	names.sort()
+	IdSort.sort_ids(names)
 	for stem in names:
 		var scr: Script = load(DIR + stem + ".gd")
 		if scr == null or not scr.can_instantiate():

@@ -128,7 +128,10 @@ func test_quiet_reaches_the_emissive_quads_and_is_put_back() -> void:
 		mats.append(m)
 	var other := MeshInstance3D.new()
 	var om := ShaderMaterial.new()
-	om.shader = load("res://shaders/city/city_map_grade.gdshader")
+	# RF1: a spatial stand-in; city_map_grade is a canvas_item shader (since ptn2 it hands TEXTURE to a helper), which errors on a 3D mesh
+	var other_shader := Shader.new()
+	other_shader.code = "shader_type spatial; void fragment() { ALBEDO = vec3(1.0); }"
+	om.shader = other_shader
 	other.material_override = om
 	cv.add_child(other)
 	var look: RaidLook = RaidLook.shared()

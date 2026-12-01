@@ -91,7 +91,7 @@ static func plan(life_cfg: Dictionary, kind: String, under: bool, key: String) -
 	var names: Array[String] = []
 	for i: Variant in ids:
 		names.append(String(i))
-	names.sort()
+	IdSort.sort_ids(names)
 	var out: Array[Dictionary] = []
 	for fx in names:
 		out.append({"fx": fx, "h": hash_of("%s|%s" % [key, fx])})

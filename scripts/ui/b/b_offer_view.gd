@@ -318,7 +318,7 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	box.position = BOX_AT - BStashLook.BOX_SIZE * 0.5
 	var letters := PackedStringArray()
 	var ids: Array = gs.K.implants.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for k in ids:
 		var dk: BImplantData = gs.K.implants[k] as BImplantData
 		if dk != null and dk.build != "" and not letters.has(dk.build.substr(0, 1).to_upper()):

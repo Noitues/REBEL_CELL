@@ -240,7 +240,7 @@ func _room_box(sv: StreetView) -> void:
 				ids.append((nd as StreetNodeState).id)
 	else:
 		ids = sv._rects.keys()
-		ids.sort()
+		IdSort.sort_ids(ids)
 	var off: Vector2 = sv.get_global_rect().position
 	var k: float = sv.get_global_rect().size.x / 1920.0
 	for id: Variant in ids:

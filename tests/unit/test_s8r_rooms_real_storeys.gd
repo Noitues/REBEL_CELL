@@ -26,7 +26,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg, 0)  # RF1 (PZ2ON, pz2b..e): the old RC4b run placement (stretch 0); the final stretch has test_pz2b_final_stretch
 	return _maps[seed]
 
 
@@ -167,7 +167,7 @@ func test_subway_rooms_only_on_metro_lots() -> void:
 func test_preview_equals_result_and_replays() -> void:
 	for seed in [1, 2]:
 		var m := _map(seed)
-		var again := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
+		var again := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg, 0)
 		for id in _ids(_state(seed)):
 			var st := _street(_state(seed), id)
 			var sr: Dictionary = m.street_run(id, st)

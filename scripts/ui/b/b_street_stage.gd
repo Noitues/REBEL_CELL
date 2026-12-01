@@ -1590,7 +1590,7 @@ static func _near_keys(prisms: Array[Dictionary], cells: Array) -> Dictionary:
 	var hits: Array[int] = []
 	for n: int in seen:
 		hits.append(n)
-	hits.sort()
+	IdSort.sort_ids(hits)
 	for n: int in hits:
 		if not bool(prisms[n].get("hq", false)):
 			out[n] = true
@@ -1672,7 +1672,7 @@ static func _foreground_keys(cfg: CityConfig, pose: Dictionary, prisms: Array[Di
 	if with_hq:
 		for h: int in grid.hq_prisms():
 			cand.append(h)
-		cand.sort()
+		IdSort.sort_ids(cand)
 	var last := -1
 	for n: int in cand:
 		if n == last:

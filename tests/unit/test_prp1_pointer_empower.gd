@@ -16,6 +16,11 @@ func before_all() -> void:
 	rows = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS)) as Dictionary)["fights"]
 	keys = rows.keys()
 	keys.sort()
+	TakeoverContent.pin_legacy_levers(true)  # RF1: the fixture is the legacy golden set (gap1129 0); the V57-V59 junk / sticker levers move the digest
+
+
+func after_all() -> void:
+	TakeoverContent.pin_legacy_levers(false)
 
 
 func _fight(f: String) -> TakeoverState:
@@ -145,7 +150,8 @@ func test_a_pointed_wedge_lost_between_activations_does_not_fire_again() -> void
 
 
 ## The golden of the rule: the first fixture fight, three END TURNs with no card played, under the shipped rule.
-const GOLDEN_MD5 := "a483b3e49bd5c665a96cca66d7156b00"
+## RF1 re-pin (was a483b3e4...): SY14 (V58c) resolves the GLITCH junk steps to the next junk kind, a meant sync change (DECISIONS RF1).
+const GOLDEN_MD5 := "72b7a7e6b1888b34a37013f916b4a006"
 
 
 func test_golden_three_empty_end_turns() -> void:

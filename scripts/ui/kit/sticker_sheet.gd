@@ -226,7 +226,7 @@ static func group(cards: Array, lookup: Callable) -> Array[Dictionary]:
 		var id: String = "%s|%d" % [String(c["k"]), int(c["up"])]
 		counts[id] = int(counts.get(id, 0)) + 1
 	var ids: Array = counts.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var out: Array[Dictionary] = []
 	for id in ids:
 		var parts: PackedStringArray = String(id).split("|")

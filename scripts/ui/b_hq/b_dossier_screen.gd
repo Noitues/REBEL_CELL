@@ -724,7 +724,7 @@ func _cell_wide(rp: Control, y0: float) -> void:
 	var lw: float = rp.size.x - x - PAGE_PAD.x
 	var y: float = y0 + LINE_PX + 4.0
 	var ws: Array = c.doc.keys()
-	ws.sort()
+	IdSort.sort_ids(ws)
 	for k in ws:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(c.doc[k]))
 		if d != null:

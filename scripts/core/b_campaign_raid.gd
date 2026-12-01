@@ -770,7 +770,7 @@ func ws_lv() -> Dictionary:
 	# PCW1: a doctrine's raid lever (HARDLINE: barricade hp) on top (empty outside city mode)
 	var fx: Dictionary = _c().doc_fx
 	var fk: Array = fx.keys()
-	fk.sort()
+	IdSort.sort_ids(fk)
 	for k in fk:
 		if String(k).begins_with("lever:"):
 			var name: String = String(k).trim_prefix("lever:")

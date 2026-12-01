@@ -130,7 +130,7 @@ static func fill(polys: Array[PackedVector2Array], mask: PackedByteArray, bottom
 				(rows[r] as Array).append(Vector2(x, dir))
 	for r in rows:
 		var xs: Array = rows[r]
-		xs.sort()
+		IdSort.sort_ids(xs)
 		var wind: int = 0
 		for k in xs.size() - 1:
 			wind += int((xs[k] as Vector2).y)

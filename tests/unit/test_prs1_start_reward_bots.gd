@@ -61,7 +61,8 @@ func test_the_start_offers_three_distinct_pairs_and_the_golden_start_is_unchange
 
 ## The start pick golden: the pairs (class, callsign, traits, starter weapons, implant) four seeds offer. A change to the roll order, the
 ## pools or the streams moves it; re-record it (and say why in DECISIONS) when that is meant.
-const GOLDEN_START_MD5 := "1ca632dd32e960e89a907da623bc167e"
+## RF1 re-pin (was 1ca632dd...): SY16 (6819e6e5c) added the PILOTLIGHT implant to the pool the start offers draw from, a meant sync change (DECISIONS RF1).
+const GOLDEN_START_MD5 := "bbe9e4563b0c8b2dffa6c854c256175f"
 
 
 func _start_line(seed: int) -> String:

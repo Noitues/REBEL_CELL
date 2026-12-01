@@ -15,7 +15,7 @@ func _init() -> void:
 	TakeoverResolver.register()
 	var rows: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(INPUTS)) as Dictionary)["fights"]
 	var keys: Array = rows.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	var won: int = 0
 	var won_turns: int = 0
 	var all_turns: int = 0

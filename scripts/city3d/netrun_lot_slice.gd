@@ -64,7 +64,7 @@ static func from_run(cfg: CityConfig, kit: NetrunKitDef, def3d: NetrunKit3dDef, 
 	var faces: Array = []
 	for pb: String in order:
 		faces.append_array(groups[pb]["face"])
-	faces.sort()
+	IdSort.sort_ids(faces)
 	var facade_bu: float = float(faces[faces.size() / 2]) if not faces.is_empty() else NAN
 	# PZ2C: the kit stands on the columns' own grade (the mean of their curb grades; the run's first lot on a PZ2A run). On a
 	# sloped street the run's first lot lies far off the final stretch (seed 11: the kit sat under the hill's ground).

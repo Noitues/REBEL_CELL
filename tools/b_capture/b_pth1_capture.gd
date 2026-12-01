@@ -58,7 +58,7 @@ func _on_intent(m: String) -> void:
 
 func _key_with_target(fs: TakeoverSession, target: String) -> String:
 	var keys: Array = fs.C.cards.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for key in keys:
 		var d: BCardData = fs.C.card(String(key))
 		if d != null and d.target == target and d.kind != "JUNK":
@@ -128,7 +128,7 @@ func _run() -> void:
 	_drop()
 	await _frames(SETTLE)
 	var keys: Array = fs.C.cards.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for i in EXTRA_DELETED:
 		fs.s.deck.exh.append(TakeoverCardState.make(800 + i, String(keys[i % keys.size()]), 0))
 	fs.s.deck.exh.append(TakeoverCardState.make(850, String(keys[0]), 0))
