@@ -74,6 +74,7 @@ slot_share = 0
 snipe_reach = 3
 spot_beside = 2
 step_ticks = 2
+tal_bench_tenths = 0
 tar_mul = 2
 turret_reach = 2
 wall_reach = 1

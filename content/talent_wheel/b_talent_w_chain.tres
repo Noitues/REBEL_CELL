@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "CHAIN SEAM"
-text = "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains)."
+text = "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains). Netrun: fights open with SHROUD."
 class_id = ""
 ops = {
 "base": [{
@@ -19,7 +19,7 @@ tier = ""
 tag = ""
 new_1129 = false
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("RIG")
 tag_hook = {
 "filters": [],
@@ -29,5 +29,35 @@ tag_hook = {
 }
 tag_class = "NEUTRAL"
 grower_tier = "SEAM"
+text_old = "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains)."
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "POWER",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one POWER opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 2,
+"base_key": "dmg",
+"in_band": true,
+"netrun_in_band": true,
+"netrun_pct": 50,
+"netrun_proposal": 1,
+"pct": 50,
+"proposal": 1,
+"proposal_lever": null,
+"value": 1,
+"what": "damage per hit"
+}
 id = &"b_talent_w_chain"
 proto_id = "W_CHAIN"

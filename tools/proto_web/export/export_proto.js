@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0};
+const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,talentBoth:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -723,7 +723,7 @@ function exportWheel(){const CLv=ev("CL"),WH=ev("AM.WH");
 /* TS-A (tag template drop A, DATA ONLY): the derived tag fields on existing rows, the new files tags / hooks / enemies / assists / boss_abilities, tag_check. Tables: tags_derive.js. */
 const TAG_TOUCHED=["cards.json","junk.json","uniques.json","implants.json","statuses.json","weapons.json","mods.json","devices.json","traits.json","chains.json","campaign.json","emplacements.json","talents.json","talent_wheel.json","cell_doctrine.json","classes.json","raid_counter.json","ops_vocabulary.json","protocols.json","plans.json","units.json","doctrines.json","roles.json"];
 function exportTags(){const TD=require("./tags_derive.js");const AM_RAR=opt("AM.RAR");
-  const r=TD.deriveTags(OUTS,{WARN,AM_RAR,gapC1:!!ev("CL.gapC1")});
+  const r=TD.deriveTags(OUTS,{WARN,AM_RAR,gapC1:!!ev("CL.gapC1"),talentBoth:!!ev("CL.talentBoth"),c2rows:ev("c2Rows()")});
   for(const f of TAG_TOUCHED){if(!OUTS[f])throw new Error("EXPORT FAILED: tags: "+f+" was not written before the tag step");write(f,OUTS[f])}
   write("tags.json",r.files["tags.json"],Object.keys(r.files["tags.json"].families).length);
   write("hooks.json",r.files["hooks.json"],r.files["hooks.json"].triggers.length+r.files["hooks.json"].filters.length+r.files["hooks.json"].scalers.length+r.files["hooks.json"].verbs.length);

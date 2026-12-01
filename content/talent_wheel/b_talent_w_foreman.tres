@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "FOREMAN"
-text = "Fixer signature: barricades on nodes within 2 of its spot +2 hp."
+text = "Fixer signature: barricades on nodes within 2 of its spot +2 hp. Netrun: fights open with PLATING (twice)."
 class_id = "FIXER"
 ops = {
 "base": [{
@@ -21,7 +21,7 @@ tier = "SIGNATURE"
 tag = "BLOCK"
 new_1129 = false
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("GUARD")
 tag_hook = {
 "filters": [],
@@ -31,5 +31,35 @@ tag_hook = {
 }
 tag_class = "FIXER"
 grower_tier = "SIGNATURE"
+text_old = "Fixer signature: barricades on nodes within 2 of its spot +2 hp."
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "BLOCK",
+"stacks": 2
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one BLOCK opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 6,
+"base_key": "wall",
+"in_band": false,
+"netrun_in_band": true,
+"netrun_pct": 100,
+"netrun_proposal": 2,
+"pct": 33,
+"proposal": 3,
+"proposal_lever": null,
+"value": 2,
+"what": "barricade hp"
+}
 id = &"b_talent_w_foreman"
 proto_id = "W_FOREMAN"

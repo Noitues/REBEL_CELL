@@ -34,6 +34,7 @@ const PAGE_TAGS = (() => {
   return JSON.parse(vm.runInContext("JSON.stringify(TAGDATA)", ctx));
 })();
 const FIGHT_TAG_FAMILY = PAGE_TAGS.fight_tag_family;
+const C2_TALENT = PAGE_TAGS.c2_talent || {}, C2_OPEN = PAGE_TAGS.c2_open || {};   /* v63 (talentBoth, C2): family + the number each talent grows; family -> fight-opening bonus */
 const C1_FAMILY = PAGE_TAGS.c1_family || {};   /* v62 (gapC1, C1): per-object family for the 8 objects that had no build; the page table, read only when the export runs at gapC1 1 */
 const RAID_ROLE_FAMILY = PAGE_TAGS.raid_role_family;
 const RARITY_MAP = { start: "STARTER", common: "COMMON", uncommon: "UNCOMMON", rare: "RARE", unique: "UNIQUE", junk: "COMMON" /* junk is never offered: no template value for "none" */ };
@@ -412,18 +413,24 @@ function deriveTags(D, env) {
   for (const k of Object.keys(camJ.relics)) Object.assign(camJ.relics[k], { object_type: "RAID_RELIC", scope: RELIC_SCOPE, family: famList([RELIC_FAMILY[k]]) });
   emJ.asset_rows = emJ.kinds.map(k => ({ id: k, object_type: "SITE_ASSET", scope: "RAID", family: famList([SITE_ASSET_FAMILY[k]]), delivery: SITE_ASSET_DELIVERY[k] }));
   /* ---- talents (raid list + wheel) */
+  const C2R = env.c2rows ? Object.fromEntries(env.c2rows.map(r => [r.id, r])) : {};
+  const c2Face = (t, id) => { const r = C2R[id]; if (!env.talentBoth || !C2_TALENT[id] || !r) return; const old = t.family.slice(); if (old.length && old[0] !== r.family) throw new Error("EXPORT FAILED: C2 family of " + id + " is " + old[0] + " in the tag derivation, " + r.family + " in the page table"); t.family = famList([r.family]); t.scope = "BOTH"; t.new_1201 = true; if (t.proto_id && t.text !== undefined) { t.text_old = t.text; if (r.net_text) t.text += " " + r.net_text; }
+    const o = C2_OPEN[r.family]; t.faces = [ id === "COMBO" ? { face: "NETRUN", effect: "start_mod", field: "chain_energy", kept: 1 } : { face: "NETRUN", effect: "open", open_tag: o.k, stacks: r.netrun_stacks }, { face: "RAID", effect: "ops", kept: 1 }, { face: "BENCH", effect: "bench_pct", lever: "benchTalentPct", netrun: "points toward one " + o.k + " opening stack a fight", raid: "percent damage = lever x value / base" } ];
+    t.grows = { what: r.grows, value: r.raid_value, base_key: r.base_key, base: r.raid_base, pct: r.raid_pct, in_band: r.raid_in_band, proposal: r.raid_proposal, proposal_lever: r.raid_proposal_lever, netrun_pct: r.net_pct, netrun_in_band: r.net_in_band, netrun_proposal: r.net_proposal }; };
   const classInText = t => { const m = /\b(FIXER|GUNNER|HACKER|SAPPER)\b/i.exec(t || ""); return m ? m[1].toUpperCase() : null; };
   for (const t of talJ.talents) {
     const p = poolOf(t.id);
     if (!p) throw new Error("EXPORT FAILED: tags: talent " + t.id + " has no talent_wheel_config pool row");
     const both = /Netrun:/.test(t.tx || "");
     Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: p.tier, class: p.tier === "SIGNATURE" ? (t.c && CLASSES.includes(t.c) ? t.c : classInText(t.tx) || "NEUTRAL") : "NEUTRAL", family: famList([famOfRole(p.tag)]) });
+    c2Face(t, t.id);
     if (p.tier === "SIGNATURE" && t.class === "NEUTRAL") note("talent", t.id, "signature with no class in `c` or text: class NEUTRAL");
   }
   for (const t of whJ.talents) {
     const both = /Netrun:/.test(t.text || "");
     Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: C1_FAMILY[t.proto_id] && env.gapC1 ? famList(C1_FAMILY[t.proto_id].slice()) : famList([famOfRole(t.tag)]), ...(C1_FAMILY[t.proto_id] && env.gapC1 ? { new_1201: true } : {}) });
     { const e = Object.entries(t); const g = e.splice(e.findIndex(x => x[0] === "grower_tier"), 1)[0]; e.splice(e.findIndex(x => x[0] === "tier") + 1, 0, g); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, Object.fromEntries(e)); }   /* TS-B: key order as committed in 1f4f55c39 (grower_tier right after tier) */
+    c2Face(t, t.proto_id);
     if (!t.tag) note("talent", t.proto_id, "the chain seam effect carries no tag: family []");
   }
   /* ---- cell doctrines, classes */

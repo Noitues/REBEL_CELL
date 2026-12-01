@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1742,5 +1742,28 @@ func _sy20_doctrine_faces() -> int:
 			fails += 1
 		if (d.proposal != "") != (String(id) == "b_cell_doctrine_scorched"):
 			print("SY20 doctrine %s: only SCORCHED EARTH is the held proposal" % id)
+			fails += 1
+	return fails
+
+
+## SY21 (prototype C2): every talent row states both faces (scope BOTH, one family, a netrun open face with a build rider the port runs, a
+## raid face, a bench face) and the number it grows; the wheel talents also keep the pre-C2 text.
+func _sy21_talent_faces() -> int:
+	var fails := 0
+	var talents: Dictionary = RaidContent.shared().talents
+	if talents.size() != 48:
+		print("SY21: %d talents, want 48" % talents.size())
+		fails += 1
+	for id in talents:
+		var t: BTalentData = talents[id] as BTalentData
+		var tag: String = BTalentBoth.open_tag(t)
+		if t.scope != "BOTH" or t.family.size() != 1 or t.faces.size() != 3 or t.grows.is_empty():
+			print("SY21 talent %s lacks scope BOTH, one family, three faces or grows" % id)
+			fails += 1
+		if tag == "" and id != "COMBO":
+			print("SY21 talent %s has no netrun open face" % id)
+			fails += 1
+		if tag != "" and not TakeoverContent.shared().builds.has(tag):
+			print("SY21 talent %s opens with a tag the port has no rider for" % id)
 			fails += 1
 	return fails

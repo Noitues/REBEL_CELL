@@ -127,6 +127,8 @@ function runFightsJob(p) {
   const r = X.refDeck(p.build, process.env.FBAND || "OK", p.cell); const lvl = FCELLS.find(c => c[0] === p.cell)[1]; const rows = [];
   /* v53: env CELLFX=ghost,scorched puts those cell doctrine stickers on /root for every fight (the fight-side effects: GHOST PROTOCOL, SCORCHED EARTH = the HQ boss integrity bonus drops by CELLSCORCH, default 2 sites lost) */
   const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); const cellSpec = cf.length ? { cellDoc: cf.map(x => "b_cell_doctrine_" + x), scorch: +(process.env.CELLSCORCH || 2) } : {};
+  /* v63 (C2): env TALS=FORT,DMG gives the runner those talents in every fight (the netrun face of talentBoth: their fight-opening bonuses; nothing with talentBoth 0) */
+  { const tl = (process.env.TALS || "").split(",").map(x => x.trim()).filter(Boolean); if (tl.length && X.CL.talentBoth) { const f0 = X.streetCfg; const keys = require("vm").runInContext("c2Keys(c2Open([{tal:" + JSON.stringify(tl) + "}]))", X); X.streetCfg = function () { const cfg = f0.apply(this, arguments); cfg.talOpen = keys.slice(); return cfg; }; } }
   for (const arch of FWHEELS[p.cell].filter(a => !process.env.FW || process.env.FW.split(",").includes(a))) for (let k = 1; k <= p.seeds; k++) {
     const row = { arch, k };
     try {

@@ -29,6 +29,36 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "start_mod",
+"face": "NETRUN",
+"field": "chain_energy",
+"kept": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one VIRUS opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 2,
+"base_key": "dmg",
+"in_band": true,
+"netrun_in_band": true,
+"netrun_pct": null,
+"netrun_proposal": 1,
+"pct": 50,
+"proposal": 1,
+"proposal_lever": null,
+"value": 1,
+"what": "damage vs a hit unit"
+}
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("CORRODE")

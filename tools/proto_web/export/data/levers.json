@@ -50,6 +50,14 @@
    "config": "campaign"
   },
   {
+   "id": "benchTalentPct",
+   "domain": "campaign",
+   "default": 10,
+   "group": "v63 K5 bench face",
+   "description": "v63 K5 bench face: a talent on a BENCHED operative gives this percent (designer: 5 to 10) of its active value, in both modes (netrun: that many points a fight started toward one fight-opening stack, 100 points = one stack at the next fight; raid: that percent of the active damage-equivalent as percent damage)",
+   "config": "campaign"
+  },
+  {
    "id": "blastBossPct",
    "domain": "campaign",
    "default": 0,
@@ -247,6 +255,30 @@
    "default": 1,
    "group": "v62 (with gapC1 1)",
    "description": "v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
+   "id": "c2Net",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v63 (with talentBoth 1)",
+   "description": "v63 (with talentBoth 1): 1 = the new NETRUN faces (the opening bonus of each talent's family for the runner, the bench points of the benched operatives); 0 = no talent acts in a netrun beyond CHAIN RUNNER (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
+   "id": "c2Raid",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v63 (with talentBoth 1)",
+   "description": "v63 (with talentBoth 1): 1 = the new RAID face (a benched operative's talents pay benchTalentPct percent of their active value as percent damage to every fielded operative); 0 = none (a measuring switch, nothing else reads it)",
+   "config": "campaign"
+  },
+  {
+   "id": "c2StackMax",
+   "domain": "campaign",
+   "default": 3,
+   "group": "v63 (with talentBoth 1)",
+   "description": "v63 (with talentBoth 1): most stacks of one family's fight-opening bonus from talents (active plus bench)",
    "config": "campaign"
   },
   {
@@ -2330,6 +2362,23 @@
    "default": 1,
    "group": "v60 (TS-B, tag template drop B)",
    "description": "v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "talentBand",
+   "domain": "campaign",
+   "default": 0,
+   "group": null,
+   "description": "v63 K5 band proposal (0 = the numbers as they stand; 1 = each talent whose active value lies outside 50 to 100 percent of the number it grows is moved to the nearest edge: netrun stacks, and the raid levers longShotDmg / swarmTacMax / trainerXp; the hard-coded raid numbers are only listed)",
+   "config": "campaign"
+  },
+  {
+   "id": "talentBoth",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v63 master lever for the C2 gap drop (2026-12-01): 1 = every talent acts in both modes (scope BOTH: one family, today's effect as one face, a NETRUN face = the family's fight-opening bonus, a BENCH face of benchTalentPct percent of the active value in both modes); 0 = v62-1 exactly",
    "old_value": 0,
    "config": "campaign"
   },
@@ -7392,6 +7441,14 @@
    "default": 2,
    "group": "FIXER class",
    "description": "FIXER class: extra barricade hp on BUILD weapons",
+   "config": "raid"
+  },
+  {
+   "id": "talBenchTenths",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v63 (C2, set from the campaign by wsLv, 0 in a scenario): tenths of a percent of damage every fielded operative's hits gain from the talents of the BENCHED operatives (benchTalentPct of each talent's active value, as percent damage; the per-operative fraction carry of DUG IN pays it out)",
    "config": "raid"
   },
   {

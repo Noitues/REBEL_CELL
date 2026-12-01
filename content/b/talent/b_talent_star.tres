@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "STAR POWER"
-text = "Its weapons count one star higher."
+text = "Its weapons count one star higher. Netrun: fights open with SHROUD."
 class_id = ""
 ops = {
 "base": [{
@@ -20,8 +20,38 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "POWER",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one POWER opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 3,
+"base_key": "star",
+"in_band": false,
+"netrun_in_band": true,
+"netrun_pct": 50,
+"netrun_proposal": 1,
+"pct": 33,
+"proposal": 2,
+"proposal_lever": null,
+"value": 1,
+"what": "weapon star"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("RIG")
 tag_hook = {
 "filters": [],

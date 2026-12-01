@@ -74,6 +74,8 @@ const PROTO_IDS: Dictionary = {
 	"starter_weapons": "starterWeapons",
 	"street_seed_mul": "streetSeedMul",
 	"streets_per_district": "streetsPerDistrict",
+	"talent_band": "talentBand",
+	"talent_both": "talentBoth",
 	"tier_d1": "tierD1",
 	"tier_d2": "tierD2",
 	"tier_d3": "tierD3",
@@ -316,6 +318,10 @@ const PROTO_IDS: Dictionary = {
 	"tag_hooks": "tagHooks",
 	"c1_net": "c1Net",
 	"c1_raid": "c1Raid",
+	"c2_net": "c2Net",
+	"c2_raid": "c2Raid",
+	"c2_stack_max": "c2StackMax",
+	"bench_talent_pct": "benchTalentPct",
 }
 
 @export_group("(no group)")
@@ -455,6 +461,10 @@ const PROTO_IDS: Dictionary = {
 @export var street_seed_mul: int = 0
 ## Streets (netruns) a site gets before the raid on it
 @export var streets_per_district: int = 0
+## v63 K5 band proposal (0 = the numbers as they stand; 1 = each talent whose active value lies outside 50 to 100 percent of the number it grows is moved to the nearest edge: netrun stacks, and the raid levers longShotDmg / swarmTacMax / trainerXp; the hard-coded raid numbers are only listed)
+@export var talent_band: int = 0
+## v63 master lever for the C2 gap drop (2026-12-01): 1 = every talent acts in both modes (scope BOTH: one family, today's effect as one face, a NETRUN face = the family's fight-opening bonus, a BENCH face of benchTalentPct percent of the active value in both modes); 0 = v62-1 exactly
+@export var talent_both: int = 0
 ## Raid tier, district 1 (easy / medium / hard)
 @export var tier_d1: String = ""
 ## Raid tier, district 2
@@ -1137,6 +1147,18 @@ const PROTO_IDS: Dictionary = {
 @export var c1_net: int = 0
 ## v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)
 @export var c1_raid: int = 0
+
+@export_group("v63 (with talentBoth 1)")
+## v63 (with talentBoth 1): 1 = the new NETRUN faces (the opening bonus of each talent's family for the runner, the bench points of the benched operatives); 0 = no talent acts in a netrun beyond CHAIN RUNNER (a measuring switch, nothing else reads it)
+@export var c2_net: int = 0
+## v63 (with talentBoth 1): 1 = the new RAID face (a benched operative's talents pay benchTalentPct percent of their active value as percent damage to every fielded operative); 0 = none (a measuring switch, nothing else reads it)
+@export var c2_raid: int = 0
+## v63 (with talentBoth 1): most stacks of one family's fight-opening bonus from talents (active plus bench)
+@export var c2_stack_max: int = 0
+
+@export_group("v63 K5 bench face")
+## v63 K5 bench face: a talent on a BENCHED operative gives this percent (designer: 5 to 10) of its active value, in both modes (netrun: that many points a fight started toward one fight-opening stack, 100 points = one stack at the next fight; raid: that percent of the active damage-equivalent as percent damage)
+@export var bench_talent_pct: int = 0
 
 
 func kind_name() -> String:

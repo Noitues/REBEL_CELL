@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "LONG SHOT"
-text = "+2 damage on hits at 4 or more nodes from the target."
+text = "+2 damage on hits at 4 or more nodes from the target. Netrun: fights open with the weakest corp segment MARKED."
 class_id = ""
 ops = {
 "base": [{
@@ -22,8 +22,38 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "MARK",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one MARK opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 2,
+"base_key": "dmg",
+"in_band": false,
+"netrun_in_band": true,
+"netrun_pct": 100,
+"netrun_proposal": 1,
+"pct": 150,
+"proposal": 2,
+"proposal_lever": "longShotDmg",
+"value": 3,
+"what": "damage at 4+ nodes"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("HUNT")
 tag_hook = {
 "filters": [],

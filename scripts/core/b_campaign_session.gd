@@ -127,6 +127,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 		C.corp = g.city_cfg.corp
 		g.city = p_city_maker.call(C) as BCityMap
 	C.junk_glitch = g.cc.junk_glitch  # V58c: the fights of this session play its junkGlitch (apply_levers keeps it in step)
+	g.sync_talent_levers()
 	if g.paired():
 		g.roll_start_pairs()
 	else:
@@ -178,6 +179,7 @@ func apply_levers(levers: Dictionary) -> PackedStringArray:
 		cc = cc_own
 		if c != null:
 			c.junk_glitch = cc.junk_glitch
+			sync_talent_levers()
 		# SY16: the master levers (page CL.gap1129 / CL.gap1130) also gate the fight, street and reward numbers read through K.
 		var master: Dictionary = {}
 		for mk in ["gap1129", "gap1130"]:
@@ -201,6 +203,14 @@ func roster_cap() -> int:
 ## PRS2: operatives that fight in one raid at most. The game: `active_max` (4); the prototype goldens: everyone.
 func active_max() -> int:
 	return sc.active_max if paired() else maxi(K.lv("crewPlaces"), c.crew.size())
+
+
+## SY21 (C2): hands the talent levers of the campaign config to the state its street fights read (BTalentBoth).
+func sync_talent_levers() -> void:
+	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 else 0
+	c.tal_stack_max = cc.c2_stack_max
+	c.tal_bench_pct = cc.bench_talent_pct
+	c.tal_band = cc.talent_band
 
 
 ## PRS2: the operative `id` is on the bench (does not fight in a raid).

@@ -775,6 +775,22 @@ func ws_lv() -> Dictionary:
 		if String(k).begins_with("lever:"):
 			var name: String = String(k).trim_prefix("lever:")
 			o[name] = int(o.get(name, rl(name))) + int(fx[k])
+	# SY21 (C2, page wsLv): the benched operatives' talents pay a percent of their active value as percent damage (talBenchTenths);
+	# talentBand moves the three raid levers the band proposal names
+	if g.cc.talent_both != 0:
+		var talents: Dictionary = g.RK.talents
+		if g.cc.c2_raid != 0:
+			var tenths: int = BTalentBoth.bench_tenths(_c(), talents, g.cc.bench_talent_pct, g.cc.talent_band)
+			if tenths > 0:
+				o["talBenchTenths"] = tenths
+		if g.cc.talent_band != 0:
+			var tids: Array = talents.keys()
+			IdSort.sort_ids(tids)
+			for tid in tids:
+				var t: BTalentData = talents[tid] as BTalentData
+				var lever_id: String = String(t.grows.get("proposal_lever", "")) if t.grows.get("proposal_lever") != null else ""
+				if lever_id != "":
+					o[lever_id] = BTalentBoth.raid_value(t, g.cc.talent_band)
 	return o
 
 

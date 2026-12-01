@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "TRAINER"
-text = "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build."
+text = "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build. Netrun: fights open with SHROUD."
 class_id = ""
 ops = {
 "base": [{
@@ -21,8 +21,38 @@ tag = ""
 new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
+text_old = ""
+faces = [{
+"effect": "open",
+"face": "NETRUN",
+"open_tag": "POWER",
+"stacks": 1
+}, {
+"effect": "ops",
+"face": "RAID",
+"kept": 1
+}, {
+"effect": "bench_pct",
+"face": "BENCH",
+"lever": "benchTalentPct",
+"netrun": "points toward one POWER opening stack a fight",
+"raid": "percent damage = lever x value / base"
+}]
+grows = {
+"base": 3,
+"base_key": "xpr",
+"in_band": false,
+"netrun_in_band": true,
+"netrun_pct": 50,
+"netrun_proposal": 1,
+"pct": 33,
+"proposal": 2,
+"proposal_lever": "trainerXp",
+"value": 1,
+"what": "xp a round"
+}
 object_type = "TALENT"
-scope = "RAID"
+scope = "BOTH"
 family = PackedStringArray("RIG")
 tag_hook = {
 "filters": [],

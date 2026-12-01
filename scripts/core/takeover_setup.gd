@@ -200,6 +200,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_hp_cap = q.open_hp_cap
 	c.ghost = q.ghost
 	c.cell_open = q.cell_open.duplicate()
+	c.tal_open = q.tal_open.duplicate()
 	c.junk_glitch = q.junk_glitch if q.junk_glitch >= 0 else C.lv("junkGlitch")
 	c.tag_hooks = C.lv("tagHooks")
 	c.charge_state = C.lv("chargeState")
@@ -472,21 +473,34 @@ static func _start_imps(s: TakeoverState, C: TakeoverContent) -> void:
 	# Upgraded implants: the data is in BBuildData.implant_up_ops (one rider per build); no golden uses them yet, the
 	# handlers for their rows (charge, virus, start_mod opening_draw) come with the slice that needs them.
 	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB): their rows have no handlers yet")
-	_cell_open(s, C)
+	_open_tags(s, C, s.cfg.cell_open)
+	_open_tags(s, C, s.cfg.tal_open)  # SY21 (C2): the talents' opening bonuses after the cell doctrines (page startImps)
 
 
-## SY20 (page `startImps`, `cfg.cellOpen`): each cell doctrine opening tag runs the one-rule bonus of that build's implant rider
+## SY20 (page `startImps`, `cfg.cellOpen`; SY21 `cfg.talOpen`): each opening tag (cell doctrine or talent) runs the one-rule bonus of that build's implant rider
 ## (BLOCK PLATING 1, POWER SHROUD 1, DELAY a TIME BOMB on the strongest corp wedge), after the implants; nothing is drawn.
-static func _cell_open(s: TakeoverState, C: TakeoverContent) -> void:
-	for tag in s.cfg.cell_open:
+static func _open_tags(s: TakeoverState, C: TakeoverContent, tags: PackedStringArray) -> void:
+	for tag in tags:
 		var b: BBuildData = C.builds.get(tag, null)
 		if b == null:
 			continue
 		for op in b.implant_up_ops.get("base", []):
-			if String(op["op"]) == "start_status":
+			var kind: String = String(op["op"])
+			if kind == "start_status" and String(op.get("sel", "runner")) == "runner":
 				var st: String = String(op["st"])
 				s.rs[st] = int(s.rs.get(st, 0)) + TakeoverAmt.static_int(op["n"], C)
-			elif String(op["op"]) == "trigger" and String(op["on"]) == "fight.start":
+			elif kind == "start_status":  # SY21 (C2): EXPOSED / WEAKENED on every corp segment (page giveSt)
+				var as_status: Dictionary = op.duplicate()
+				as_status["op"] = "status"
+				TakeoverEffects.run(s, [as_status], TakeoverOpContext.make(s, C))
+			elif kind == "start_mod" and String(op["field"]) == "energy_turn1":
+				s.en += TakeoverAmt.static_int(op["n"], C)
+			elif kind == "start_mod" and String(op["field"]) == "opening_draw":  # SY21 (C2): one extra card in the opening hand
+				for i in TakeoverAmt.static_int(op["n"], C):
+					s.drawing = true
+					TakeoverRules.draw1(s, C)
+					s.drawing = false
+			elif kind == "trigger" and String(op["on"]) == "fight.start":
 				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
 
 

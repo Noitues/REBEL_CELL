@@ -4,7 +4,8 @@
   {
    "id": "AP",
    "n": "AP ROUNDS",
-   "tx": "Its hits ignore armor.",
+   "new_1201": true,
+   "tx": "Its hits ignore armor. Netrun: fights open with a virus on every corp segment.",
    "ops": {
     "base": [
      {
@@ -16,12 +17,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "VIRUS",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one VIRUS opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "armor ignored",
+    "value": 1,
+    "base_key": "armor",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -32,7 +66,8 @@
   {
    "id": "BANK",
    "n": "BANKER",
-   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop.",
+   "new_1201": true,
+   "tx": "Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop. Netrun: fights open with one more energy.",
    "ops": {
     "base": [
      {
@@ -45,12 +80,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "ENERGY",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one ENERGY opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "interest cap",
+    "value": 2,
+    "base_key": "cap",
+    "base": 3,
+    "pct": 67,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 33,
+    "netrun_in_band": false,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -61,6 +129,7 @@
   {
    "id": "COMBO",
    "n": "CHAIN RUNNER",
+   "new_1201": true,
    "tx": "Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round.",
    "ops": {
     "base": [
@@ -89,6 +158,39 @@
    "family": [
     "CORRODE"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "start_mod",
+     "field": "chain_energy",
+     "kept": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one VIRUS opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage vs a hit unit",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": null,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -100,7 +202,8 @@
    "id": "CQB",
    "c": "SAPPER",
    "n": "CLOSE QUARTERS",
-   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER.",
+   "new_1201": true,
+   "tx": "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER. Netrun: fights open with EXPOSED on every corp segment (twice).",
    "ops": {
     "base": [
      {
@@ -114,10 +217,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "SAPPER",
-   "family": [],
+   "family": [
+    "BLAST"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "SPLASH",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one SPLASH opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage within 1 cell",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 200,
+    "netrun_in_band": false,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -128,7 +266,8 @@
   {
    "id": "CROSS",
    "n": "CROSS-TRAINED",
-   "tx": "Learns one more trait (named on the offer).",
+   "new_1201": true,
+   "tx": "Learns one more trait (named on the offer). Netrun: fights open with SHROUD.",
    "ops": {
     "base": [
      {
@@ -139,12 +278,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "traits learned",
+    "value": 1,
+    "base_key": "traits",
+    "base": 3,
+    "pct": 33,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -155,7 +327,8 @@
   {
    "id": "DMG",
    "n": "HOLLOW POINTS",
-   "tx": "+1 damage per hit.",
+   "new_1201": true,
+   "tx": "+1 damage per hit. Netrun: fights open with THORNS.",
    "ops": {
     "base": [
      {
@@ -167,10 +340,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "FIRE",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one FIRE opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage per hit",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -181,7 +389,8 @@
   {
    "id": "EXEC",
    "n": "EXECUTIONER",
-   "tx": "A hit that leaves a unit at 2 hp or less kills it.",
+   "new_1201": true,
+   "tx": "A hit that leaves a unit at 2 hp or less kills it. Netrun: fights open with the weakest corp segment MARKED.",
    "ops": {
     "base": [
      {
@@ -193,12 +402,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "HUNT"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "MARK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one MARK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "kill threshold hp",
+    "value": 2,
+    "base_key": "hp",
+    "base": 7,
+    "pct": 29,
+    "in_band": false,
+    "proposal": 4,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -209,7 +451,8 @@
   {
    "id": "FORT",
    "n": "FORTIFIER",
-   "tx": "Barricades on nodes within 1 of its spot +3 hp.",
+   "new_1201": true,
+   "tx": "Barricades on nodes within 1 of its spot +3 hp. Netrun: fights open with PLATING.",
    "ops": {
     "base": [
      {
@@ -223,12 +466,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "BLOCK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one BLOCK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "barricade hp",
+    "value": 3,
+    "base_key": "wall",
+    "base": 6,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 3,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -240,7 +516,8 @@
    "id": "HAGGLE",
    "c": "FIXER",
    "n": "HAGGLER",
-   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys).",
+   "new_1201": true,
+   "tx": "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys). Netrun: fights open with one more energy (twice).",
    "ops": {
     "base": [
      {
@@ -251,12 +528,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "FIXER",
    "family": [
     "FLOW"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "ENERGY",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one ENERGY opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "shop cost",
+    "value": 1,
+    "base_key": "cost",
+    "base": 3,
+    "pct": 33,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 67,
+    "netrun_in_band": true,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -267,7 +577,8 @@
   {
    "id": "HEAD",
    "n": "HEADHUNTER",
-   "tx": "Its first kill each round pays 2 credits.",
+   "new_1201": true,
+   "tx": "Its first kill each round pays 2 credits. Netrun: fights open with one more energy.",
    "ops": {
     "base": [
      {
@@ -279,12 +590,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "ENERGY",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one ENERGY opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "first kill pay",
+    "value": 2,
+    "base_key": "pay",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 33,
+    "netrun_in_band": false,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -295,7 +639,8 @@
   {
    "id": "HOLSTER",
    "n": "SECOND HOLSTER",
-   "tx": "Holds one more weapon.",
+   "new_1201": true,
+   "tx": "Holds one more weapon. Netrun: fights open with SHROUD.",
    "ops": {
     "base": [
      {
@@ -307,12 +652,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "weapon slots",
+    "value": 1,
+    "base_key": "slots",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -323,7 +701,8 @@
   {
    "id": "LEARN",
    "n": "FAST LEARNER",
-   "tx": "Earns double XP.",
+   "new_1201": true,
+   "tx": "Earns double XP. Netrun: fights open with SHROUD.",
    "ops": {
     "base": [
      {
@@ -334,12 +713,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "xp earned (x2)",
+    "value": 1,
+    "base_key": "xpmul",
+    "base": 1,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -351,7 +763,8 @@
    "id": "MENDER",
    "c": "FIXER",
    "n": "MENDER",
-   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER.",
+   "new_1201": true,
+   "tx": "Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER. Netrun: fights open with PLATING.",
    "ops": {
     "base": [
      {
@@ -365,12 +778,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "BLOCK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one BLOCK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "barricade mend a tick",
+    "value": 1,
+    "base_key": "wall",
+    "base": 6,
+    "pct": 17,
+    "in_band": false,
+    "proposal": 3,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -381,7 +827,8 @@
   {
    "id": "OVERRIDE",
    "n": "OVERRIDE",
-   "tx": "+1 damage to a JAMMED unit, every hit.",
+   "new_1201": true,
+   "tx": "+1 damage to a JAMMED unit, every hit. Netrun: fights open with a virus on every corp segment.",
    "ops": {
     "base": [
      {
@@ -395,12 +842,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "VIRUS",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one VIRUS opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage vs a jammed unit",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -412,7 +892,8 @@
    "id": "OVERSEER",
    "c": "FIXER",
    "n": "OVERSEER",
-   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE.",
+   "new_1201": true,
+   "tx": "Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE. Netrun: fights open with one more payload in hand (twice).",
    "ops": {
     "base": [
      {
@@ -428,12 +909,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "FIXER",
    "family": [
     "INTEL"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "DRAW",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one DRAW opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "mine damage (as a TINKER)",
+    "value": 3,
+    "base_key": "mine",
+    "base": 8,
+    "pct": 38,
+    "in_band": false,
+    "proposal": 4,
+    "proposal_lever": null,
+    "netrun_pct": 40,
+    "netrun_in_band": false,
+    "netrun_proposal": 3
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -444,7 +958,8 @@
   {
    "id": "PACK",
    "n": "PACK RAT",
-   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare.",
+   "new_1201": true,
+   "tx": "Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare. Netrun: fights open with one more energy.",
    "ops": {
     "base": [
      {
@@ -455,12 +970,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "ENERGY",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one ENERGY opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "weapons kept",
+    "value": 1,
+    "base_key": "keep",
+    "base": 1,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 33,
+    "netrun_in_band": false,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -471,7 +1019,8 @@
   {
    "id": "PIERCE",
    "n": "OVERPENETRATION",
-   "tx": "Each hit also deals 1 to every unit on the node behind the target.",
+   "new_1201": true,
+   "tx": "Each hit also deals 1 to every unit on the node behind the target. Netrun: fights open with EXPOSED on every corp segment.",
    "ops": {
     "base": [
      {
@@ -483,12 +1032,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "BLAST"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "SPLASH",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one SPLASH opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage behind the target",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -499,7 +1081,8 @@
   {
    "id": "QUICK",
    "n": "QUICK DRAW",
-   "tx": "One more action on tick 1.",
+   "new_1201": true,
+   "tx": "One more action on tick 1. Netrun: fights open with THORNS.",
    "ops": {
     "base": [
      {
@@ -511,10 +1094,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "FIRE",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one FIRE opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "actions on tick 1",
+    "value": 1,
+    "base_key": "act",
+    "base": 1,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -526,7 +1144,8 @@
    "id": "RANGEFINDER",
    "c": "GUNNER",
    "n": "RANGE FINDER",
-   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT.",
+   "new_1201": true,
+   "tx": "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT. Netrun: fights open with the weakest corp segment MARKED (twice).",
    "ops": {
     "base": [
      {
@@ -538,12 +1157,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "GUNNER",
    "family": [
     "HUNT"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "MARK",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one MARK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage kept at long range",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 200,
+    "netrun_in_band": false,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -554,7 +1206,8 @@
   {
    "id": "REACH",
    "n": "LONG ARM",
-   "tx": "+1 reach.",
+   "new_1201": true,
+   "tx": "+1 reach. Netrun: fights open with one more payload in hand.",
    "ops": {
     "base": [
      {
@@ -566,12 +1219,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "INTEL"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "DRAW",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one DRAW opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "reach",
+    "value": 1,
+    "base_key": "reach",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 20,
+    "netrun_in_band": false,
+    "netrun_proposal": 3
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -582,7 +1268,8 @@
   {
    "id": "RESON",
    "n": "RESONANCE",
-   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3).",
+   "new_1201": true,
+   "tx": "Its splash hits deal +1 for each other unit on the node (up to +3). Netrun: fights open with EXPOSED on every corp segment.",
    "ops": {
     "base": [
      {
@@ -594,12 +1281,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "BLAST"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "SPLASH",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one SPLASH opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "splash damage",
+    "value": 1,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -610,7 +1330,8 @@
   {
    "id": "SCOPE",
    "n": "LONG SHOT",
-   "tx": "+2 damage on hits at 4 or more nodes from the target.",
+   "new_1201": true,
+   "tx": "+2 damage on hits at 4 or more nodes from the target. Netrun: fights open with the weakest corp segment MARKED.",
    "ops": {
     "base": [
      {
@@ -624,12 +1345,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "HUNT"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "MARK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one MARK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage at 4+ nodes",
+    "value": 3,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 150,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": "longShotDmg",
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -640,7 +1394,8 @@
   {
    "id": "SHOT",
    "n": "EXTRA MAG",
-   "tx": "+1 shot for each shooting weapon.",
+   "new_1201": true,
+   "tx": "+1 shot for each shooting weapon. Netrun: fights open with THORNS.",
    "ops": {
     "base": [
      {
@@ -652,10 +1407,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "SURGE"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "FIRE",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one FIRE opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "shots",
+    "value": 1,
+    "base_key": "shots",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -667,7 +1457,8 @@
    "id": "SHRAPNEL",
    "c": "SAPPER",
    "n": "SHRAPNEL",
-   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION.",
+   "new_1201": true,
+   "tx": "Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION. Netrun: fights open with EXPOSED on every corp segment (twice).",
    "ops": {
     "base": [
      {
@@ -697,12 +1488,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "SAPPER",
    "family": [
     "BLAST"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "SPLASH",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one SPLASH opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "splash damage",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 200,
+    "netrun_in_band": false,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [
@@ -715,7 +1539,8 @@
   {
    "id": "SIGNAL",
    "n": "SIGNAL BOOST",
-   "tx": "Jams +1 and jam reach +1.",
+   "new_1201": true,
+   "tx": "Jams +1 and jam reach +1. Netrun: fights open with WEAKENED on every corp segment.",
    "ops": {
     "base": [
      {
@@ -741,12 +1566,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "JAM"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "DISABLE",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one DISABLE opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "jam",
+    "value": 1,
+    "base_key": "jam",
+    "base": 2,
+    "pct": 50,
+    "in_band": true,
+    "proposal": 1,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [
@@ -759,7 +1617,8 @@
   {
    "id": "SKEET",
    "n": "SKEET",
-   "tx": "+2 damage on Bikes and Drones.",
+   "new_1201": true,
+   "tx": "+2 damage on Bikes and Drones. Netrun: fights open with the weakest corp segment MARKED.",
    "ops": {
     "base": [
      {
@@ -771,10 +1630,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "HUNT"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "MARK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one MARK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage vs Bikes and Drones",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -785,7 +1679,8 @@
   {
    "id": "STAR",
    "n": "STAR POWER",
-   "tx": "Its weapons count one star higher.",
+   "new_1201": true,
+   "tx": "Its weapons count one star higher. Netrun: fights open with SHROUD.",
    "ops": {
     "base": [
      {
@@ -797,12 +1692,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "weapon star",
+    "value": 1,
+    "base_key": "star",
+    "base": 3,
+    "pct": 33,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -814,7 +1742,8 @@
    "id": "STATIC",
    "c": "HACKER",
    "n": "STATIC BURST",
-   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE.",
+   "new_1201": true,
+   "tx": "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE. Netrun: fights open with a virus on every corp segment (twice).",
    "ops": {
     "base": [
      {
@@ -832,12 +1761,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "HACKER",
    "family": [
     "CORRODE"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "VIRUS",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one VIRUS opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "jam damage",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [
@@ -851,7 +1813,8 @@
    "id": "SWARMTAC",
    "c": "HACKER",
    "n": "SWARM TACTICS",
-   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER.",
+   "new_1201": true,
+   "tx": "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER. Netrun: fights open with FOCUS (twice).",
    "ops": {
     "base": [
      {
@@ -873,10 +1836,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "HACKER",
-   "family": [],
+   "family": [
+    "MOMENTUM"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "CHAIN",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one CHAIN opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "extra shots (most)",
+    "value": 3,
+    "base_key": "shots",
+    "base": 2,
+    "pct": 150,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": "swarmTacMax",
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [
@@ -889,7 +1887,8 @@
   {
    "id": "TANK",
    "n": "TANK BUSTER",
-   "tx": "+2 damage on Heavies and Riots.",
+   "new_1201": true,
+   "tx": "+2 damage on Heavies and Riots. Netrun: fights open with the weakest corp segment MARKED.",
    "ops": {
     "base": [
      {
@@ -901,10 +1900,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
-   "family": [],
+   "family": [
+    "HUNT"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "MARK",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one MARK opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage vs Heavies and Riots",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -915,7 +1949,8 @@
   {
    "id": "TRAINER",
    "n": "TRAINER",
-   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build.",
+   "new_1201": true,
+   "tx": "Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build. Netrun: fights open with SHROUD.",
    "ops": {
     "base": [
      {
@@ -928,12 +1963,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "MAJOR",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 1
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "xp a round",
+    "value": 1,
+    "base_key": "xpr",
+    "base": 3,
+    "pct": 33,
+    "in_band": false,
+    "proposal": 2,
+    "proposal_lever": "trainerXp",
+    "netrun_pct": 50,
+    "netrun_in_band": true,
+    "netrun_proposal": 1
+   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -945,7 +2013,8 @@
    "id": "VETHANDS",
    "c": "GUNNER",
    "n": "VETERAN HANDS",
-   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink.",
+   "new_1201": true,
+   "tx": "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink. Netrun: fights open with SHROUD (twice).",
    "ops": {
     "base": [
      {
@@ -962,10 +2031,45 @@
     ]
    },
    "object_type": "TALENT",
-   "scope": "RAID",
+   "scope": "BOTH",
    "grower_tier": "SIGNATURE",
    "class": "GUNNER",
-   "family": [],
+   "family": [
+    "RIG"
+   ],
+   "faces": [
+    {
+     "face": "NETRUN",
+     "effect": "open",
+     "open_tag": "POWER",
+     "stacks": 2
+    },
+    {
+     "face": "RAID",
+     "effect": "ops",
+     "kept": 1
+    },
+    {
+     "face": "BENCH",
+     "effect": "bench_pct",
+     "lever": "benchTalentPct",
+     "netrun": "points toward one POWER opening stack a fight",
+     "raid": "percent damage = lever x value / base"
+    }
+   ],
+   "grows": {
+    "what": "damage per star above 1",
+    "value": 2,
+    "base_key": "dmg",
+    "base": 2,
+    "pct": 100,
+    "in_band": true,
+    "proposal": 2,
+    "proposal_lever": null,
+    "netrun_pct": 100,
+    "netrun_in_band": true,
+    "netrun_proposal": 2
+   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
