@@ -6,7 +6,7 @@ const html = fs.readFileSync(F, "utf8");
 const code = html.match(/<script>([\s\S]*)<\/script>/)[1];
 const ctx = { structuredClone, console, Math, setTimeout };
 vm.createContext(ctx);
-const names = ("openingRows openingCheck streetCfg runMaxHp siteRaidTarget siteRaidRoute siteRosterOf siteRaidOn smallEvacEnd stnActive evacWhy evacMove stationMove advMoves recallRosterOf " +
+const names = ("openingRows openingCheck streetCfg g1NetCfg g1NetApply g1FightList remP hag hagOff cardP impP upgPriceOf transformP impUpPrice rerollPrice runMaxHp siteRaidTarget siteRaidRoute siteRosterOf siteRaidOn smallEvacEnd stnActive evacWhy evacMove stationMove advMoves recallRosterOf " +
   "CMA_BOT AM TK TKB CL CMA newCampaign doMove legal apiState stn stOf raidForecast rosterOf routeFor beginRaid maybeRaid noRun reachInfo siteOf claimedIds pinOf nbrIds thrList nextThr " +
   "heatAdd makeRaid raidCfg claimSite stationWhy CL0 deploy aftermath afterDone traceRoad restPrice doMove0 stnState BUILD_ID addOp toCity nextFloor streetDeath streetOver clearHeat " +
   "raidCrew occupants siteState runOp OPK loseRunner FCS DEV lockerOf lockTx wsLv CELLDOC CELL_BENCH cellOn cellStep cellMove cellWhy cellSync cellRefresh cellFx cellAfterNetrun cellAfterRaid cellLeak cellNew cellIds cellRollOffer cellRepairPreview isBenched activeCrew impP C4H c4Has c4Ln c4Carried RAID_MIX RAID_MIX_C5 mixApply mixTier raidSeed").split(" ");

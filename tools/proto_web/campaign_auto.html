@@ -762,12 +762,70 @@ const throttled=s=>!!s.cfg.cnt&&s.cfg.cnt.k==="throttle"&&s.ph==="play"&&!s.draw
 function aegis(s,i,ev){if(!pwr(s,"AEGIS"))return;s.segs[i].hp+=LV.aegisHp;arrow(ev,i,"+"+LV.aegisHp,"h");const a=ev&&ev.act;if(a&&a.side==="corp"&&a.i>=0&&s.segs[a.i].owner==="corp"&&s.segs[a.i].hp>0){const b=ev.blk;hit0(s,a.i,LV.aegisDmg,ev,"cm");ev.blk=b}}
 /** BAFFLE (v36): a corp segment that is not a FIREWALL and stands next to a corp FIREWALL (a DAMPER) */
 const damped=(s,i)=>s.segs[i].type!=="FIREWALL"&&nb(i).some(j=>s.segs[j].type==="FIREWALL"&&s.segs[j].owner==="corp"&&s.segs[j].hp>0);
-function hitMods(s,i,d,ev,src){const g=s.segs[i];if(g.owner!=="corp"||d<=0)return d;if(s.aoe&&pvHas(s.cfg.pv,"f")&&damped(s,i)){const d2=Math.max(1,Math.ceil(d*(100-LV.dampPct)/100));s.dampTot=(s.dampTot||0)+(d-d2);d=d2}const card=!src&&s.ph==="play"&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1;if(src==="virus"&&pwr(s,"U_PLAGUE")){d+=rsN(s,"FOCUS")*LV.uPlagueFocus;if(stSegN(g,"EXPOSED")>0)d+=Math.ceil(d*LV.stExposedPct/100)}if(card&&s.cfg.imp.MARKSMAN&&s.marks[i])d+=LV.markCard;if(card&&s.cfg.imp.HOLLOWPOINT&&g.hp<=LV.hollowHp)d+=LV.hollowDmg;
+/* ===== v68-2 G1b: talents in the fight (lever wheel2; cfg.g1 is built when the street fight starts from the RUNNER's wheel, never at page load; absent = every rule below is skipped and the fight is the v68-1 fight exactly).
+   cfg.g1 = plain numbers (see g1NetCfg in the campaign layer). Every hook changes the real play / END TURN and the forecast (which resolves a clone) through the same function. ===== */
+const g1Dis=(s,i)=>{const g=s.segs[i];return g.owner==="corp"&&(s.scram.includes(i)||stSegN(g,"STUN")>0||isSealed(s,i)||s.disarm.includes(g.type))};
+/** a corp wedge i is within r steps (either way round the ring) of a wedge of ours */
+const g1Within=(s,i,r)=>{for(let k=1;k<=r;k++)if(s.segs[mod(i-k)].owner==="us"||s.segs[mod(i+k)].owner==="us")return true;return false};
+/** the target rule of a payload that needs a wedge next to yours: RANGE FINDER = any corp wedge (CROSS-TRAINED: within 2), LONG SHOT = one more step */
+const g1Adj=(s,i)=>{const g=s.cfg.g1;if(!g)return adjOurs(s,i);if(g.any)return true;return g1Within(s,i,1+g.tr)};
+/** the status / mark tags the CORE signature leaves on a corp wedge it hit (STAR POWER, TRACER, ACID, SPIKE) */
+function g1Tag(s,i,ev){const g=s.cfg.g1,t=g&&g.tags;if(!t)return;const w=s.segs[i];if(w.owner!=="corp"||w.hp<=0)return;
+  if(t.exp>0)giveSt(s,i,"EXPOSED",t.exp,ev);if(t.mark>0)s.marks[i]=1;if(t.acid>0){w.virus+=t.acid;arrow(ev,i,"v+"+t.acid,"v")}if(t.spike>0)giveSt(s,i,"WEAKENED",t.spike,ev)}
+/** damage added to a payload hit on a corp wedge (hitMods, card hits only). s.g1sig = a CORE-signature rule added or changed this hit (its tags follow in hit()) */
+function g1Mods(s,i,d,ev){const g=s.cfg.g1,w=s.segs[i];let x=0;
+  if(g.cqb&&g1Within(s,i,g.cqbR)){x+=g.cqb;if(g.cqbCore)s.g1sig=true}
+  if(g.vet&&s.g1card&&(s.g1card.up|0)>0){x+=g.vet*(s.g1card.up|0);if(g.vetCore)s.g1sig=true}
+  if(g.hollow&&s.dmgSeg&&s.dmgSeg[i]>0)x+=g.hollow;
+  if(g.edge&&!s.g1edge){s.g1edge=true;x+=g.edge}
+  if(g.skeet&&(w.type==="TURRET"||w.type==="NODE"))x+=g.skeet;
+  if(g.tank&&(w.type==="FIREWALL"||shielded(s,i)))x+=g.tank;
+  if(g.rfCore&&!g1Within(s,i,1))s.g1sig=true;
+  return d+x}
+/** after a payload hit that did damage: the takeover threshold, the SWARM spread, OVERPENETRATION, the area list for RESONANCE, the core signature's tags */
+function g1After(s,i,r,ev,gx){const g=s.cfg.g1,w=s.segs[i];
+  if(s.aoe)s.g1ag.push(i);
+  if(gx.sig||s.g1wrNow)g1Tag(s,i,ev);
+  if(g.swarm&&gx.mk){for(const j of Object.keys(s.marks).map(Number).sort((a,b)=>a-b))if(j!==i&&s.segs[j].owner==="corp"&&s.segs[j].hp>0){hit(s,j,g.swarm,ev,"g1");if(g.swarmCore)g1Tag(s,j,ev)}}
+  if(g.pierce){const a=g1Back(s,i);if(a>=0)hit(s,a,g.pierce,ev,"g1")}
+  if(g.thr>0&&w.owner==="corp"&&w.hp>0&&w.hp<=g.thr){ev.tcause[i]="your payload (takeover threshold "+g.thr+")";flip(s,i,ev)}}
+/** OVERPENETRATION: the next corp wedge on the far side of the target from the nearest wedge you own (a tie: clockwise); -1 when there is none */
+function g1Back(s,i){let dc=-1,da=-1;for(let k=1;k<N;k++){if(dc<0&&s.segs[mod(i+k)].owner==="us")dc=k;if(da<0&&s.segs[mod(i-k)].owner==="us")da=k}
+  if(dc<0&&da<0)return -1;const away=dc<0?1:da<0?-1:dc<da?-1:1;
+  for(let k=1;k<N;k++){const j=mod(i+away*k);if(s.segs[j].owner==="corp"&&s.segs[j].hp>0)return j;if(s.segs[j].owner==="us")return -1}return -1}
+/** the payload cost under the talents: OVERSEER (first POWER payload of the fight costs 0; CROSS-TRAINED 1 less), CHAIN RUNNER (after a take, the next payload this turn costs 1 less) */
+function g1Cost(s,c,d,v){const g=s.cfg.g1;if(g.ov&&(s.g1ov|0)<g.ov&&famIs(d.kd,"RIG","POWER"))v=g.ovFull?0:Math.max(0,v-1);if(g.chain&&s.g1cd>0)v=Math.max(0,v-1);return v}
+/** state snapshot before a payload (disabled wedges, GUARD, scrambles) so the after-play rules (STATIC BURST, FOREMAN, SIGNAL BOOST) see what the payload changed */
+const g1Snap=s=>({dis:s.segs.map((g,i)=>g1Dis(s,i)),guard:{...s.guard},scram:s.scram.slice()});
+function g1AfterPlay(s,c,d,ev,sn){const g=s.cfg.g1;
+  if(g.stat)for(let i=0;i<N;i++)if(g1Dis(s,i)&&!sn.dis[i]){const sh=s.g1ign;s.g1ign=true;hit(s,i,g.stat,ev,"g1");s.g1ign=sh;if(g.statCore)g1Tag(s,i,ev)}
+  if(g.signal)for(const i of s.scram)if(!sn.scram.includes(i))s.g1sx[i]=g.signal;
+  if(g.fore){const add=[];for(let i=0;i<N;i++){const x=(s.guard[i]||0)-(sn.guard[i]||0);if(x>0&&s.segs[i].owner==="us")for(let k=1;k<=g.foreR;k++)for(const j of [mod(i-k),mod(i+k)])if(j!==i&&s.segs[j].owner==="us"&&(s.guard[j]||0)===(sn.guard[j]||0))add.push([j,Math.max(1,Math.ceil(x/g.fore))])}
+    for(const [j,x] of add)s.guard[j]=(s.guard[j]||0)+x}}
+/** fight start: the talent state on the fight (only when cfg.g1), SECOND HOLSTER moves one copy of the chosen payload to the top of the draw pile */
+function g1Init(s,cfg){Object.assign(s,{g1ag:[],g1sx:{},g1headDone:false,g1cr:0,g1ov:0,g1cd:0,g1edge:false,g1sig:false,g1card:null,g1ign:false,g1wrNow:false});
+  if(cfg.g1.holster){for(let q=s.draw.length-1;q>=0;q--)if(s.draw[q].k===cfg.g1.holster){const [x]=s.draw.splice(q,1);s.draw.push(x);break}}}
+/** a payload is about to resolve: OVERSEER / CHAIN RUNNER discounts are used up; returns the snapshot the after-play rules read */
+function g1PlayStart(s,c,d){const g=s.cfg.g1;s.g1card=c;s.g1ag=[];if(g.ov&&(s.g1ov|0)<g.ov&&famIs(d.kd,"RIG","POWER"))s.g1ov=(s.g1ov|0)+1;if(g.chain&&s.g1cd>0)s.g1cd=0;return g1Snap(s)}
+/** after a payload: WRECKER (the first payload of turn 1 is played again), RESONANCE (area bonus per wedge beyond the first), the disable / GUARD rules, CHAIN RUNNER (a take earns the discount) */
+function g1PostPlay(s,c,d,tg,t2,ev,sn){const g=s.cfg.g1;
+  if(g.wr>1&&s.turn===1&&s.nPlayed===1&&!s.outcome){for(let r=1;r<g.wr;r++){const okT=d.t==="none"?(!d.ok||d.ok(s)):d.t==="dir"?true:(tg.seg!=null&&canTarget(s,c,tg.seg));if(!okT||s.outcome)break;
+    s.aoe=!!AOE_CARDS[c.k];s.g1wrNow=!!g.wrCore;try{d.fn(s,c,t2,ev)}finally{s.aoe=false;s.g1wrNow=false}ev.spk.push({k:"WRECKER",txt:"WRECKER: the first payload of the fight happens again ("+cname(c.k)+")"})}}
+  if(g.res){const u=[...new Set(s.g1ag)].sort((a,b)=>a-b);if(u.length>1){const b=Math.min(3,u.length-1);for(const i of u)if(s.segs[i].owner==="corp"&&s.segs[i].hp>0)hit(s,i,b,ev,"g1");ev.spk.push({k:"RESONANCE",txt:"RESONANCE: an area payload hit "+u.length+" wedges: +"+b+" each"})}}
+  g1AfterPlay(s,c,d,ev,sn);if(g.chain&&ev.took.length>0)s.g1cd=1;s.g1card=null}
+/** SHRAPNEL: when a delayed charge goes off, the wedges next to the target take part of it */
+function g1Bomb(s,c,ev,dmg){const g=s.cfg.g1;if(!g.shrap)return;const x=Math.max(1,Math.ceil(dmg/g.shrap))+(g.shrapAdd|0);for(let k=1;k<=g.shrapR;k++)for(const j of [mod(c.i-k),mod(c.i+k)])if(j!==c.i&&s.segs[j].owner==="corp"&&s.segs[j].hp>0){hit(s,j,x,ev,"g1");if(g.shrapCore)g1Tag(s,j,ev)}}
+/** END TURN clean-up: OVERRIDE (a disable that wears off a corp wedge hurts it) */
+function g1Wear(s,ev){const g=s.cfg.g1;if(!g.over)return;const keep=Object.keys(s.g1sx).map(Number).filter(i=>s.g1sx[i]>0);for(const i of s.scram.slice().sort((a,b)=>a-b))if(!keep.includes(i)&&s.segs[i].owner==="corp"&&s.segs[i].hp>0)hit(s,i,g.over,ev,"g1")}
+/** the scrambles SIGNAL BOOST keeps one more turn */
+function g1Carry(s){const o=[],nx={};for(const k of Object.keys(s.g1sx).map(Number).sort((a,b)=>a-b)){if(s.g1sx[k]>0&&s.segs[k].owner==="corp"){o.push(k);if(s.g1sx[k]>1)nx[k]=s.g1sx[k]-1}}s.g1sx=nx;return o}
+function hitMods(s,i,d,ev,src){const g=s.segs[i];if(g.owner!=="corp"||d<=0)return d;if(s.aoe&&pvHas(s.cfg.pv,"f")&&damped(s,i)&&!(s.cfg.g1&&s.cfg.g1.ap&&!src&&s.ph==="play"&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1)){const d2=Math.max(1,Math.ceil(d*(100-LV.dampPct)/100));s.dampTot=(s.dampTot||0)+(d-d2);d=d2}const card=!src&&s.ph==="play"&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1;if(src==="virus"&&pwr(s,"U_PLAGUE")){d+=rsN(s,"FOCUS")*LV.uPlagueFocus;if(stSegN(g,"EXPOSED")>0)d+=Math.ceil(d*LV.stExposedPct/100)}if(card&&s.cfg.imp.MARKSMAN&&s.marks[i])d+=LV.markCard;if(card&&s.cfg.imp.HOLLOWPOINT&&g.hp<=LV.hollowHp)d+=LV.hollowDmg;
   if(card){d+=rsN(s,"FOCUS");if(rsN(s,"STATIC")>0)d=Math.max(1,d-Math.ceil(d*LV.stStaticPct/100))}
   if((card||(s.aoe&&!src))&&stSegN(g,"EXPOSED")>0)d+=Math.ceil(d*LV.stExposedPct/100);
   if(card&&pwr(s,"CONVERGENCE"))d+=LV.powerConvDmg*echo(s)*Math.min(LV.powerConvMax,Object.keys(s.powers).length-1);
   if(s.aoe&&s.cfg.imp.SHAPED)d+=LV.shapedBonus;
   if(card&&s.cfg.cnt&&s.cfg.cnt.k==="firebreak"&&(s.nPlayed||0)>LV.cntFbAfter&&s.segs.some(x=>x.owner==="corp"&&x.type==="FIREWALL"))d=Math.min(d,LV.cntFbCap);
+  if(card&&s.cfg.g1)d=g1Mods(s,i,d,ev);
   return d}
 /* ===== v12 build table (designer 2026-11-10): the 12 netrun builds. Every card, implant and netrun talent is listed under at least one build (a test checks it); nothing is cut. ===== */
 const BUILDS=[
@@ -1131,9 +1189,9 @@ function newFight(cfg,seed,deck){
   {let gl=cfg.ghost|0;for(let k=0;k<N-1&&gl>0;k++){const gs=s.segs[(N/2+k-1)%(N-1)+1];if(gs.owner==="corp"){gs.owner="us";gs.hp=cfg.flipHp;gl--}}}/* v53 GHOST PROTOCOL (cfg.ghost corp wedges start ours, from the one opposite the start, clockwise) */
   s.iseed=seed;s.escOrder=PL?PL.setup.escOrder.slice():escOrderOf(seed,types);intentTo(s,8);for(const k of cfg.wst||[])s.cs[k]=ST[k].init();if(cfg.imp.PLATED)s.rs.PLATING=1;if(cfg.imp.CORTEX)s.rs.FOCUS=1;if(cfg.imp.EMITTER)s.rs.SHROUD=2;if(cfg.imp.THORNCOAT)s.rs.THORNS=1;
   if(cntKey(s,"drain"))s.en=Math.min(s.en,LV.cntDrainCap);
-  s.draw=shuffle(s,deck.map(c=>({...c})));s.draw.sort((a,b)=>(CARDS[a.k].inn?1:0)-(CARDS[b.k].inn?1:0));draw(s);startImps(s,cfg);openGuard(s,cfg);if(cfg.b1)b1New(s,cfg.b1);return s}
+  s.draw=shuffle(s,deck.map(c=>({...c})));s.draw.sort((a,b)=>(CARDS[a.k].inn?1:0)-(CARDS[b.k].inn?1:0));if(cfg.g1)g1Init(s,cfg);draw(s);if(cfg.g1)for(let q=0;q<(cfg.g1.relay|0);q++)draw1(s);startImps(s,cfg);openGuard(s,cfg);if(cfg.b1)b1New(s,cfg.b1);return s}
 function cloneS(s){const o=cloneS0(s);if(s.b1)o.b1=b1Clone(s.b1);return o}
-function cloneS0(s){return{...s,rs:{...s.rs},cs:{...s.cs},hitT:{...s.hitT},dmgBy:{...s.dmgBy},dmgSeg:{...s.dmgSeg},sealSnap:{...s.sealSnap},segs:s.segs.map(g=>({...g,st:{...g.st}})),hand:s.hand.slice(),draw:s.draw.slice(),discard:s.discard.slice(),exh:s.exh.slice(),lockon:s.lockon.slice(),guard:{...s.guard},gpaid:{...s.gpaid},permDis:s.permDis.slice(),cm:{...s.cm},marks:{...s.marks},charges:s.charges.map(c=>({...c})),powers:{...s.powers},kinds:{...s.kinds},scram:s.scram.slice(),disarm:s.disarm.slice(),last:null}}
+function cloneS0(s){return{...s,...(s.cfg.g1?{g1ag:s.g1ag.slice(),g1sx:{...s.g1sx}}:null),rs:{...s.rs},cs:{...s.cs},hitT:{...s.hitT},dmgBy:{...s.dmgBy},dmgSeg:{...s.dmgSeg},sealSnap:{...s.sealSnap},segs:s.segs.map(g=>({...g,st:{...g.st}})),hand:s.hand.slice(),draw:s.draw.slice(),discard:s.discard.slice(),exh:s.exh.slice(),lockon:s.lockon.slice(),guard:{...s.guard},gpaid:{...s.gpaid},permDis:s.permDis.slice(),cm:{...s.cm},marks:{...s.marks},charges:s.charges.map(c=>({...c})),powers:{...s.powers},kinds:{...s.kinds},scram:s.scram.slice(),disarm:s.disarm.slice(),last:null}}
 /* Cards drawn during your turn never reshuffle the discard (so free cards cannot loop); END TURN draws do. */
 function draw1(s){if(!s.draw.length){if(!s.discard.length||!LV.drawReshuffle&&s.ph==="play"&&!s.drawing)return false;s.discard.sort((a,b)=>a.id-b.id);s.draw=shuffle(s,s.discard);s.discard=[]}const dc=s.draw.pop();if(s.cfg.imp.FILTER&&!s.filtered&&CARDS[dc.k]&&CARDS[dc.k].junk){s.filtered=true;s.exh.push(dc);return draw1(s)}s.hand.push(dc);return true}
 function drawN(s,n){for(let i=0;i<n;i++){if(throttled(s))break;if(s.ph==="play"&&!s.drawing&&(s.drawnT||0)>=LV.drawCeil)break;if(s.ph==="play"&&!s.drawing)s.drawnT=(s.drawnT||0)+1;draw1(s)}}
@@ -1150,7 +1208,7 @@ function flip(s,i,ev){const g=s.segs[i];const had=g.virus;if(g.owner==="us"&&isP
   g.owner=g.owner==="us"?"corp":"us";g.hp=s.cfg.flipHp+(g.owner==="corp"&&s.cfg.escFlip?s.cfg.escHp*(s.escSteps||0):0);g.virus=0;g.st={};
   if(g.owner==="us"){if(rsN(s,"FRAGILE")>0)g.hp=Math.max(1,g.hp-LV.stFragile);if(s.cs&&s.cs.REBOOTW>0&&s.cfg.rebootType===g.type)g.st.REBOOT=s.cs.REBOOTW}else if(rsN(s,"PLATING")>0){s.rs.PLATING--;if(!s.rs.PLATING)delete s.rs.PLATING}
   ev.flips.push(i);if(s.ph==="end")ev.fresh.push(i);
-  if(g.owner==="us"){ev.took.push(i);if(s.cfg.imp.MOMCELL){s.tkF=(s.tkF||0)+1;if(s.tkF%LV.rageEvery===0)giveSt(s,"runner","FOCUS",1,ev)}
+  if(g.owner==="us"){ev.took.push(i);if(s.cfg.g1&&s.cfg.g1.head&&!s.g1headDone){s.g1headDone=true;s.g1cr=(s.g1cr|0)+s.cfg.g1.head}if(s.cfg.imp.MOMCELL){s.tkF=(s.tkF||0)+1;if(s.tkF%LV.rageEvery===0)giveSt(s,"runner","FOCUS",1,ev)}
     if(pwr(s,"FOOTHOLD")){let w=-1;for(let j=0;j<N;j++)if(s.segs[j].owner==="us"&&(w<0||s.segs[j].hp<s.segs[w].hp))w=j;if(w>=0){s.segs[w].hp+=LV.powerFoothold*echo(s);ev.spk.push({k:"FOOTHOLD",txt:`FOOTHOLD: +${LV.powerFoothold} integrity on your ${s.segs[w].type}@${w}`})}}
     if(pwr(s,"SLIPSTREAM")&&s.ph==="play"&&!s.slipUsed){s.slipUsed=true;const n0=s.hand.length;drawN(s,LV.powerSlipDraw*echo(s));ev.spk.push({k:"SLIPSTREAM",txt:`SLIPSTREAM: the first segment taken this turn draws ${s.hand.length-n0}`})}
     if(s.cfg.sapFirstHp>0&&!s.sapDone){s.sapDone=true;g.hp+=s.cfg.sapFirstHp;ev.spk.push({k:"SAPPER",txt:`SAPPER: the first segment taken this fight starts with +${s.cfg.sapFirstHp} integrity`})}
@@ -1170,22 +1228,22 @@ function spikeFire(s,i,ev,lab,before){const n0=ev.acts.length;const pa=ev.act;co
   ev.spk.push({k:lab,txt:`${lab}: your ${ty}@${i} fires${a&&a.arr.length?" ("+a.arr.map(r=>"@"+r.to+" "+r.txt).join(", ")+")":" (no effect)"}`})}
 /* src: "virus" (ignores shields) | "pro" (a corp protocol: HEATSINK and BLACKOUT cut it on yours) | "counter" | none (cards, your segments). Returns the damage dealt. */
 /* a hit: the wrapper adds COUNTERMEASURE (a protocol hit on a segment that has one hurts the protocol's source); hit0 is the damage pipeline: ramp, GUARD, shield, HEATSINK / BLACKOUT, BULWARK */
-function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;d=hitMods(s,i,d,ev,src);const mir=s.aoe&&g.owner==="corp"&&g.type==="ICE"&&!!s.cfg.cnt&&s.cfg.cnt.k==="mirror";
+function hit(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;const g1x=s.cfg.g1&&!src&&s.ph==="play"&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1&&g.owner==="corp"?{mk:!!s.marks[i],sig:false}:null;if(g1x)s.g1sig=false;d=hitMods(s,i,d,ev,src);const mir=s.aoe&&g.owner==="corp"&&g.type==="ICE"&&!!s.cfg.cnt&&s.cfg.cnt.k==="mirror";
   if(s.cfg.gunFirst>0&&!s.gunUsed&&!src&&g.owner==="corp"&&s.ph==="play"&&d>0&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1){s.gunUsed=true;d+=s.cfg.gunFirst;ev.spk.push({k:"GUNNER",txt:`GUNNER: the first damaging card each turn deals +${s.cfg.gunFirst}`})}
   const sv=g.owner==="us"&&src==="pro"&&ev&&ev.act&&ev.act.side==="corp"&&ev.act.i>=0&&s.cm[i]?ev.act.i:-1;
-  const r=hit0(s,i,d,ev,src);if(s.aoe&&r>0&&pwr(s,"U_SPLASH")&&g.owner==="corp"&&g.hp>0){giveSt(s,i,"EXPOSED",LV.uWildExp,ev);giveSt(s,i,"CORRODE",LV.uWildCor,ev)}if(mir&&ev&&d>0)for(const j of nb(i))if(s.segs[j].owner==="us"){const b=ev.blk;hit0(s,j,LV.cntMirrorDmg,ev,"cm");ev.blk=b}
+  const r=hit0(s,i,d,ev,src);if(g1x&&r>0){g1x.sig=s.g1sig;g1After(s,i,r,ev,g1x)}if(s.aoe&&r>0&&pwr(s,"U_SPLASH")&&g.owner==="corp"&&g.hp>0){giveSt(s,i,"EXPOSED",LV.uWildExp,ev);giveSt(s,i,"CORRODE",LV.uWildCor,ev)}if(mir&&ev&&d>0)for(const j of nb(i))if(s.segs[j].owner==="us"){const b=ev.blk;hit0(s,j,LV.cntMirrorDmg,ev,"cm");ev.blk=b}
   if(sv>=0&&s.segs[sv].owner==="corp"&&s.segs[sv].hp>0){const blk=ev.blk;const pa=ev.act;const act={i,side:"us",type:s.segs[i].type,label:"COUNTERMEASURE",arr:[]};ev.acts.push(act);ev.act=act;hit0(s,sv,s.cm[i],ev,"cm");ev.act=pa;ev.blk=blk;if(s.snap)act.snap=snapOf(s)}
   return r}
 function hit0(s,i,d,ev,src){const g=s.segs[i];if(g.hp<=0)return 0;const mine=g.owner==="us";const hostile=mine&&(src==="pro"||src==="counter");if(ev)ev.blk="";if(!mine&&isSealed(s,i)){arrow(ev,i,"sealed","b");if(ev)ev.blk="SEALED";return 0}
   if(mine&&d>0&&isPS(s,i)&&(src==="pro"||src==="counter"||src==="virus")){arrow(ev,i,"sealed","b");if(ev)ev.blk="SEALED";psPay(s,i,ev);return 0}
   if(hostile&&src==="pro")d+=(s.escD||0)+((s.cs&&s.cs.ENRAGE)||0);
-  if(src!=="virus"&&src!=="tether"&&!(s.aoe&&!s.cfg.shieldAoe)&&shielded(s,i))d-=1;
+  const g1ap=s.cfg.g1&&s.cfg.g1.ap&&!src&&s.ph==="play"&&ev&&ev.act&&ev.act.side==="us"&&ev.act.i===-1;if(src!=="virus"&&src!=="tether"&&!(s.aoe&&!s.cfg.shieldAoe)&&!s.g1ign&&!g1ap&&shielded(s,i))d-=1;
   if(hostile){if(s.cfg.imp.HEATSINK)d-=1;if(src==="pro"&&s.blackout)d-=1}
   if(mine&&s.bulwark>0&&!s.ignoreBlock&&!cntKey(s,"breach"))d-=s.bulwark;
   /* GUARD blocks a hit that would do damage (a hit already cut to 0 does not use it up) and returns guardRefund energy next turn, once per guarded segment */
   if(hostile&&s.guard[i]>0&&d>0&&!s.ignoreBlock&&!cntKey(s,"breach")){s.guard[i]--;if(ev){ev.blk="GUARD";ev.gb.push({i,d,src:ev.src||(src==="counter"?"the counterattack":"the corp")})}arrow(ev,i,"GUARD","b");guardEcho(s,i,ev);if(s.cfg.guardRefund>0&&!s.gpaid[i]){s.gpaid[i]=true;s.bonusE+=s.cfg.guardRefund}aegis(s,i,ev);return 0}
   if(hostile&&src==="pro"&&s.cfg.hackSpoof>0&&!s.spoofUsed&&d>0){s.spoofUsed=true;d-=s.cfg.hackSpoof;if(ev)ev.spk.push({k:"HACKER",txt:`HACKER: the first protocol hit this END TURN is spoofed (−${s.cfg.hackSpoof})`})}
-  if(d<=0){if(ev)ev.blk=s.bulwark>0&&mine?"BULWARK":"cut to 0";arrow(ev,i,"0","b");return 0}if(!mine){const cl=dmgClass(s,ev,src);if(cl&&s.cs&&s.cs.ADAPT===cl)d=Math.max(1,d-LV.stAdaptCut);if(cl){s.dmgBy=s.dmgBy||{};s.dmgBy[cl]=(s.dmgBy[cl]||0)+d}s.hitT=s.hitT||{};s.hitT[i]=1;s.dmgSeg=s.dmgSeg||{};s.dmgSeg[i]=(s.dmgSeg[i]||0)+d}
+  if(d<=0){if(ev)ev.blk=s.bulwark>0&&mine?"BULWARK":"cut to 0";arrow(ev,i,"0","b");return 0}if(!mine){const cl=dmgClass(s,ev,src);if(cl&&s.cs&&s.cs.ADAPT===cl&&!g1ap)d=Math.max(1,d-LV.stAdaptCut);if(cl){s.dmgBy=s.dmgBy||{};s.dmgBy[cl]=(s.dmgBy[cl]||0)+d}s.hitT=s.hitT||{};s.hitT[i]=1;s.dmgSeg=s.dmgSeg||{};s.dmgSeg[i]=(s.dmgSeg[i]||0)+d}
   g.hp-=d;arrow(ev,i,"−"+d,"d");
   if(!mine&&!s.inTe){if(stSegN(g,"TETHER")>0){const p=mod(i+LV.stTetherLink);if(s.segs[p].owner==="corp"&&s.segs[p].hp>0&&!wlBlocked(s.walls,i,LV.stTetherLink>0?1:-1,Math.abs(LV.stTetherLink))){s.inTe=true;hit0(s,p,d,ev,"tether");s.inTe=false}}
     if(g.hp<0&&stSegN(g,"BRITTLE")>0){const t=nbx(s,i,"p").filter(j=>s.segs[j].owner==="corp"&&s.segs[j].hp>0).sort((a,b)=>a-b)[0];if(t!=null){s.inTe=true;hit0(s,t,-g.hp,ev,"tether");s.inTe=false}}}
@@ -1236,11 +1294,11 @@ const cardBase=c=>{const d=CARDS[c.k];return d.cost==="X"?"X":cardU(c)};
 /* the free-card limit (critic pass 3): after freePerTurn zero-cost cards in a turn, the next zero-cost cards cost 1 */
 function limNote(s,c){return CARDS[c.k].cost!=="X"&&cardCost(s,c)>cost0(s,c)?`Free-card limit: at most ${s.cfg.freePerTurn} zero-cost cards a turn, so this one costs 1`:""}
 function costNote(s,c){const b=cardBase(c);const l=limNote(s,c);if(l)return l;return b!=="X"&&cardCost(s,c)<b?(famIs(CARDS[c.k].kd,"HUNT","MARK")&&s.cfg.synMarkCost>0&&!(s.zd&&s.cfg.imp.ZERODAY)?`HACKER: MARK cards cost ${s.cfg.synMarkCost} less (${b} -> ${cardCost(s,c)})`:(rsN(s,"TEMPO")>0&&!s.nPlayed&&!(s.zd&&s.cfg.imp.ZERODAY)?`TEMPO: ${b} -> ${cardCost(s,c)} for the first card this turn`:`ZERO DAY: ${b} -> ${cardCost(s,c)} for the first card this turn`)):""}
-const cost0=(s,c)=>{const d=CARDS[c.k];if(d.cost==="X")return s.en;let v=cardU(c);if(c.k==="SPLICE"&&pwr(s,"U_KEY"))return 0;if(s.zd&&s.cfg.imp.ZERODAY)v=Math.max(0,v-1);if(famIs(d.kd,"HUNT","MARK")&&s.cfg.synMarkCost>0)v=Math.max(0,v-s.cfg.synMarkCost);if(famIs(d.kd,"RIG","POWER")&&s.cfg.imp.POWERCELL)v=Math.max(0,v-LV.powerCostCut);if(rsN(s,"TEMPO")>0&&!s.nPlayed)v=Math.max(0,v-1);if(s.cfg.costKd&&d.kd===s.cfg.costKd.kd)v+=s.cfg.costKd.n;if(!d.junk&&!d.ans){const tn=Math.min(LV.tollMax,s.hand.reduce((a,h)=>a+(h.k==="TOLL"?1:0),0));if(tn>0)v+=tn}return v};
+const cost0=(s,c)=>{const d=CARDS[c.k];if(d.cost==="X")return s.en;let v=cardU(c);if(c.k==="SPLICE"&&pwr(s,"U_KEY"))return 0;if(s.zd&&s.cfg.imp.ZERODAY)v=Math.max(0,v-1);if(famIs(d.kd,"HUNT","MARK")&&s.cfg.synMarkCost>0)v=Math.max(0,v-s.cfg.synMarkCost);if(famIs(d.kd,"RIG","POWER")&&s.cfg.imp.POWERCELL)v=Math.max(0,v-LV.powerCostCut);if(rsN(s,"TEMPO")>0&&!s.nPlayed)v=Math.max(0,v-1);if(s.cfg.costKd&&d.kd===s.cfg.costKd.kd)v+=s.cfg.costKd.n;if(!d.junk&&!d.ans){const tn=Math.min(LV.tollMax,s.hand.reduce((a,h)=>a+(h.k==="TOLL"?1:0),0));if(tn>0)v+=tn}if(s.cfg.g1)v=g1Cost(s,c,d,v);return v};
 const cardCost=(s,c)=>{const v=cost0(s,c);return v===0&&CARDS[c.k].cost!=="X"&&s.cfg.freePerTurn>0&&(s.freeN||0)>=s.cfg.freePerTurn?1:v};
 const spliceMax=c=>c.up?4:3;
 function canTarget(s,c,i){const g=s.segs[i];const d=CARDS[c.k];const t=d.t;if((g.owner==="corp"||qSealed(s,i))&&isSealed(s,i))return false;
-  if(t==="adj"){if(g.owner!=="corp")return false;if(!(adjOurs(s,i)||(s.cfg.imp.BACKDOOR&&g.virus>0)))return false;return c.k!=="SPLICE"||pwr(s,"U_KEY")||g.hp<=spliceMax(c)}
+  if(t==="adj"){if(g.owner!=="corp")return false;if(!(g1Adj(s,i)||(s.cfg.imp.BACKDOOR&&g.virus>0)))return false;return c.k!=="SPLICE"||pwr(s,"U_KEY")||g.hp<=spliceMax(c)}
   if(t==="ours")return g.owner==="us"&&(!d.ok||d.ok(s,i));if(t==="corp")return g.owner==="corp"&&(!d.ok||d.ok(s,i));if(t==="corpv")return g.owner==="corp"&&g.virus>0;return false}
 function playable(s,c){const d=CARDS[c.k];if(d.junk&&!d.pl)return false;if(c.k!=="HANDSHAKE"&&!d.ans&&s.hand.some(h=>h.k==="HANDSHAKE"))return false;if(s.cfg.playHp&&s.cfg.playHp[c.k]&&s.rhp!=null&&s.rhp<=s.cfg.playHp[c.k])return false;if(d.cost==="X"?s.en<1:cardCost(s,c)>s.en)return false;if(d.t==="none"&&d.ok&&!d.ok(s))return false;return true}
 /* why a card cannot be played now (null = it can): energy, an active-this-turn card, or no legal target */
@@ -1254,10 +1312,10 @@ function why(s,c){const d=CARDS[c.k];if(d.junk&&!d.pl)return d.why;if(c.k!=="HAN
 function play(s,hi,tg){const c=s.hand[hi];if(!c||s.outcome)return false;const d=CARDS[c.k];if(!playable(s,c))return false;tg=tg||{};
   if(["adj","ours","corp","corpv"].includes(d.t)){if(tg.seg==null||!canTarget(s,c,tg.seg))return false}
   if(d.t==="dir"&&tg.dir!==1&&tg.dir!==-1)return false;
-  const ev=newEv();const cost=cardCost(s,c);if(d.cost!=="X"&&cost0(s,c)===0)s.freeN=(s.freeN||0)+1;const t2={...tg,x:d.cost==="X"?s.en:0};s.en-=cost;s.zd=false;s.hand.splice(hi,1);(d.ex?s.exh:s.discard).push(c);if(s.cfg.playHp&&s.cfg.playHp[c.k]&&s.rhp!=null){s.rhp=Math.max(0,s.rhp-s.cfg.playHp[c.k]);ev.uqHp=s.cfg.playHp[c.k];if(s.rhp<=0){s.dead=true;s.outcome="lost"}}
+  const ev=newEv();const cost=cardCost(s,c);const g1sn=s.cfg.g1?g1PlayStart(s,c,d):null;if(d.cost!=="X"&&cost0(s,c)===0)s.freeN=(s.freeN||0)+1;const t2={...tg,x:d.cost==="X"?s.en:0};s.en-=cost;s.zd=false;s.hand.splice(hi,1);(d.ex?s.exh:s.discard).push(c);if(s.cfg.playHp&&s.cfg.playHp[c.k]&&s.rhp!=null){s.rhp=Math.max(0,s.rhp-s.cfg.playHp[c.k]);ev.uqHp=s.cfg.playHp[c.k];if(s.rhp<=0){s.dead=true;s.outcome="lost"}}
   const act={i:-1,side:"us",label:cname(c.k),arr:[]};ev.acts.push(act);ev.act=act;
   s.chainFree=famIs(d.kd,"MOMENTUM","CHAIN")&&s.cfg.synChain>0&&!s.synChainUsed;if(s.chainFree){s.synChainUsed=true;ev.spk.push({k:"GUNNER",txt:"GUNNER: the first CHAIN card each turn counts its condition as met"})}
-  s.nPlayed=(s.nPlayed||0)+1;s.aoe=!!AOE_CARDS[c.k];const mk0=pwr(s,"U_MARK")?Object.keys(s.marks):null;try{d.fn(s,c,t2,ev)}finally{s.aoe=false}afterPlay(s,c,d,tg,t2,ev,mk0);sealFix(s);if(famIs(d.kd,"RIG","POWER")&&s.cs&&s.cs.ENRAGE!=null){s.cs.ENRAGE+=LV.stEnrage;ev.spk.push({k:"ENRAGE",txt:`ENRAGE: the corp's protocols deal +${s.cs.ENRAGE} now (you played a POWER)`})}if(s.cfg.imp.ROOTACCESS&&isDisabler(c.k)&&!s.outcome)drawN(s,LV.rootDraw);
+  s.nPlayed=(s.nPlayed||0)+1;s.aoe=!!AOE_CARDS[c.k];const mk0=pwr(s,"U_MARK")?Object.keys(s.marks):null;try{d.fn(s,c,t2,ev)}finally{s.aoe=false}afterPlay(s,c,d,tg,t2,ev,mk0);sealFix(s);if(g1sn)g1PostPlay(s,c,d,tg,t2,ev,g1sn);if(famIs(d.kd,"RIG","POWER")&&s.cs&&s.cs.ENRAGE!=null){s.cs.ENRAGE+=LV.stEnrage;ev.spk.push({k:"ENRAGE",txt:`ENRAGE: the corp's protocols deal +${s.cs.ENRAGE} now (you played a POWER)`})}if(s.cfg.imp.ROOTACCESS&&isDisabler(c.k)&&!s.outcome)drawN(s,LV.rootDraw);
   if(c.k==="BREACH"&&pwr(s,"TWIN")&&!s.twinUsed){s.twinUsed=true;let n=0;for(let r=0;r<LV.powerTwin;r++)if(tg.seg!=null&&s.segs[tg.seg].owner==="corp"&&s.segs[tg.seg].hp>0){d.fn(s,c,t2,ev);n++}if(n)ev.spk.push({k:"TWIN BREACH",txt:"TWIN BREACH: the first BREACH each turn hits "+(n+1)+" times"})}
   s.chainFree=false;if(d.kd)s.kinds[d.kd]=(s.kinds[d.kd]||0)+1;ev.act=null;
   if(s.cfg.imp.PRIMED&&!s.primedUsed&&ev.took.length>0){s.primedUsed=true;const n0=s.hand.length;drawN(s,s.cfg.sp.primed);ev.spk.push({k:"PRIMED",txt:`PRIMED: the first takeover this fight draws ${s.hand.length-n0}`})}
@@ -1286,7 +1344,7 @@ function nudgeInfo(s,dir){const im=s.cfg.imp,sg=dir>0?"+":"−";
 function spinNow(s){intentTo(s,s.turn);if(s.jam||s.stall)return 0;if(lockOn(s))return s.intent[s.turn-1];return (s.rev?-s.intent[s.turn-1]:s.intent[s.turn-1])+s.nudge}/* v9a: the NUDGE is added after REVERSE, so a NUDGE +1 is +1 on the wheel whether or not the spin is reversed (it used to flip sign with REVERSE: the preview said +1 and the wheel went -1) */
 function spin2Now(s){if(s.cfg.arch!=="gyro"||softOn(s))return null;intentTo(s,s.turn);return s.jam||s.stall?0:s.intent2[s.turn-1]}
 /* v51 PRP2 (port TakeoverResolver._own_acts): with allAct every wedge of yours acts in an END TURN. Pass 1: each wedge still yours fires once in ascending segment id; a wedge a pointer (or the GHOST pointer) landed on this pass fires pointedActs times (x2 with CROSSFIRE NEXUS for the extra ones), the extra activations directly after the first, each a full activation (no number is doubled). A wedge taken this END TURN (fresh) or sealed does not fire (fire() checks), and one that falls to the corp between its activations stops. Pass 2 (GYRO): only a wedge a pass-2 pointer lands on that no pass-1 pointer marked fires the extra activations; the marks (ev.pointed) stand. Corp protocols run after, as before. */
-function ownActs(s,ev,pass,landed){const times=pwr(s,"U_FIRE")?2:1,extra=Math.max(0,LV.pointedActs-1)*times;const fm=landed.filter(i=>!ev.pointed.includes(i)).sort((a,b)=>a-b);for(const i of fm)ev.pointed.push(i);ev.pointed.sort((a,b)=>a-b);
+function ownActs(s,ev,pass,landed){const times=pwr(s,"U_FIRE")?2:1,extra=Math.max(0,LV.pointedActs-1)*times+(s.cfg.g1?s.cfg.g1.quick|0:0);const fm=landed.filter(i=>!ev.pointed.includes(i)).sort((a,b)=>a-b);for(const i of fm)ev.pointed.push(i);ev.pointed.sort((a,b)=>a-b);
   if(pass===1){for(let i=0;i<N;i++){const n=1+(fm.includes(i)?extra:0);for(let t=0;t<n;t++){if(s.segs[i].owner!=="us")break;fire(s,i,ev)}}}
   else for(const i of fm)for(let t=0;t<extra;t++){if(s.segs[i].owner!=="us")break;fire(s,i,ev)}}
 /* each pointer: your segment fires for you; a corp segment ARMS its type (unless JAM). Then every corp segment of each armed type runs its protocol, in arming order. */
@@ -1309,7 +1367,7 @@ function healthTick(s,ev,own0){if(!own0||s.rhp==null)return;let lost=0;ev.hpSegs
   if(s.rhp<=0){s.rhp=0;ev.dead=true;s.dead=true;s.outcome="lost"}ev.hp1=s.rhp}
 /** v59b (opening rule, designer 2026-11-16): the tier 2 extras t2Ctr / t2Pro (gap1130) do not apply on turn 1, so the first END TURN with nothing played obeys the opening check */
 function resolve(s){const c=s.cfg,o=c.t2Open;if(!o||s.turn!==1||!c.pro)return resolve0(s);const k0=c.counter,t0=c.pro.turret,n0=c.pro.node;c.counter-=o.ctr;c.pro.turret-=o.pro;c.pro.node-=o.pro;try{return resolve0(s)}finally{c.counter=k0;c.pro.turret=t0;c.pro.node=n0}}
-function resolve0(s){const ev=newEv();if(s.outcome)return ev;ev.t0=s.turn;s.ph="end";sealDrop(s,ev);preResolve(s,ev);const own0=s.rhp!=null?s.segs.map(g=>g.owner):null;const n0=escN(s),m0=rampN(s);ev.esc=s.stall?Math.max(0,n0-1):n0;ev.escStep=!s.stall&&n0>0;ev.ramp=s.stall?Math.max(0,m0-1):m0;s.escD=rampDmg(s,ev.ramp);
+function resolve0(s){const ev=newEv();if(s.outcome)return ev;ev.t0=s.turn;s.ph="end";if(s.cfg.g1&&s.cfg.g1.sand)for(let i=0;i<N;i++)if(s.segs[i].owner==="us"&&!((s.guard[i]||0)>=s.cfg.g1.sand))s.guard[i]=s.cfg.g1.sand;sealDrop(s,ev);preResolve(s,ev);const own0=s.rhp!=null?s.segs.map(g=>g.owner):null;const n0=escN(s),m0=rampN(s);ev.esc=s.stall?Math.max(0,n0-1):n0;ev.escStep=!s.stall&&n0>0;ev.ramp=s.stall?Math.max(0,m0-1):m0;s.escD=rampDmg(s,ev.ramp);
   if(s.cfg.imp.OVERCHARGE&&s.en>0){let w=-1;for(let i=0;i<N;i++){const g=s.segs[i];if(g.owner==="us"&&(w<0||g.hp<s.segs[w].hp))w=i}
     if(w>=0){const used=Math.min(s.en,s.cfg.sp.overMax),add=used*s.cfg.sp.overHp;s.segs[w].hp+=add;ev.oc=used;const act={i:-1,side:"us",label:"OVERCHARGE",arr:[{from:-1,to:w,txt:"+"+add,k:"h"}]};ev.acts.push(act);if(s.snap)act.snap=snapOf(s);
       ev.spk.push({k:"OVERCHARGE",txt:`OVERCHARGE: ${used} unspent energy -> +${add} on your ${s.segs[w].type}@${w}`})}}
@@ -1336,25 +1394,25 @@ function resolve0(s){const ev=newEv();if(s.outcome)return ev;ev.t0=s.turn;s.ph="
   for(const i of lk)if(s.segs[i].owner==="us"){ev.extra.push(i);fire(s,i,ev);if(s.cfg.imp.PILOTLIGHT&&!s.lockon.includes(i)&&s.segs[i].owner==="us")for(let q=1;q<LV.pilotN;q++)fire(s,i,ev)}}
   if(s.cfg.cnt&&s.cfg.cnt.k==="failover")failover(s,ev);
   {const per=s.blackout?0:Math.max(0,s.cfg.counter+(s.bp===3&&stubOn(s)?1:0));const dmg=Array(N).fill(0),nbc=Array(N).fill(0);ev.counter=per+(s.escD||0);
-    for(let i=0;i<N;i++)if(s.segs[i].owner==="corp"&&!isSealed(s,i))for(const j of nb(i))if(s.segs[j].owner==="us"){dmg[j]+=per+(s.escD||0);nbc[j]++}
-    const ca={i:-1,side:"corp",type:"COUNTER",label:"COUNTERATTACK",arr:[]};if(per+(s.escD||0)>0)for(let i=0;i<N;i++)if(s.segs[i].owner==="corp"&&!isSealed(s,i))for(const j of nb(i))if(s.segs[j].owner==="us")ca.arr.push({from:i,to:j,txt:"−"+(per+(s.escD||0)),k:"d"});ev.acts.push(ca);
+    for(let i=0;i<N;i++)if(s.segs[i].owner==="corp"&&!isSealed(s,i)&&!(s.cfg.g1&&s.cfg.g1.ghost&&g1Dis(s,i)))for(const j of nb(i))if(s.segs[j].owner==="us"){dmg[j]+=per+(s.escD||0);nbc[j]++}
+    const ca={i:-1,side:"corp",type:"COUNTER",label:"COUNTERATTACK",arr:[]};if(per+(s.escD||0)>0)for(let i=0;i<N;i++)if(s.segs[i].owner==="corp"&&!isSealed(s,i)&&!(s.cfg.g1&&s.cfg.g1.ghost&&g1Dis(s,i)))for(const j of nb(i))if(s.segs[j].owner==="us")ca.arr.push({from:i,to:j,txt:"−"+(per+(s.escD||0)),k:"d"});ev.acts.push(ca);
     for(let j=0;j<N;j++)if(dmg[j]>0&&s.segs[j].owner==="us")hit(s,j,dmg[j],ev,"counter");if(s.snap)ca.snap=snapOf(s)}
   bossCheck(s,ev);
   if(ev.escStep&&s.cfg.escHp>0&&(capOff(s)||(s.escSteps||0)*s.cfg.escHp<s.cfg.escHpMax)){s.escSteps=(s.escSteps||0)+1;let n=0;for(const g of s.segs)if(g.owner==="corp"){g.hp+=s.cfg.escHp;n++}ev.acts.push({i:-1,side:"corp",type:"ESC",label:`ESCALATION ${ev.esc}: every corp segment +${s.cfg.escHp}`,arr:[],snap:s.snap?snapOf(s):null})}
   if(s.cfg.soft&&s.turn===s.cfg.soft.turns&&s.cfg.soft.hp>0){for(const g of s.segs)if(g.owner==="corp")g.hp+=s.cfg.soft.hp;ev.acts.push({i:-1,side:"corp",type:"ESC",label:`SOFT OPENING ENDS: every corp segment +${s.cfg.soft.hp}`,arr:[],snap:s.snap?snapOf(s):null})}
   for(const i of s.ps||[])if(s.segs[i]&&s.segs[i].st&&!isSealed(s,i))delete s.segs[i].st.SEALED;s.pw=[];s.ps=[];s.psPay={};statusEnd(s,ev);
-  s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.lockon=[];s.guard=pwr(s,"U_BLOCK")?keepGuard(s):{};s.cm={};s.bulwark=0;s.scram=[];s.disarm=[];s.gpaid={};s.spoofUsed=false;if(s.stall)s.escDelay=(s.escDelay||0)+1;s.stall=false;s.escD=0;s.turn++;s.ph="play";healthTick(s,ev,own0);check(s);if(s.b1&&!s.outcome)b1Next(s);return ev}
+  s.jam=false;s.nudge=0;s.rev=false;s.blackout=false;s.lockon=[];if(s.cfg.g1)g1Wear(s,ev);{const kg=pwr(s,"U_BLOCK")?keepGuard(s):{};if(s.cfg.g1&&s.cfg.g1.fort&&(s.guard[0]||0)>0&&s.segs[0].owner==="us")kg[0]=Math.max(kg[0]||0,s.guard[0]);s.guard=kg}s.cm={};s.bulwark=0;s.scram=s.cfg.g1?g1Carry(s):[];s.disarm=[];s.gpaid={};s.spoofUsed=false;if(s.stall)s.escDelay=(s.escDelay||0)+1;s.stall=false;s.escD=0;s.turn++;s.ph="play";healthTick(s,ev,own0);check(s);if(s.b1&&!s.outcome)b1Next(s);return ev}
 /* DELAYED charges (v8a): each END TURN counts a charge down; at 0 it fires (a TIME BOMB hits its segment and the corp neighbors, a TIME LOCK mends yours). A segment that changes hands loses its charges. */
 function chargesTick(s,ev){if(!s.charges.length)return;const cur=s.charges.map(c=>({...c}));s.charges=s.charges.map(c=>({...c,left:c.left-1}));const fireNow=s.charges.filter(c=>c.left<=0);s.charges=s.charges.filter(c=>c.left>0);
   fireCharges(s,ev,fireNow)}
 function fireCharges(s,ev,fireNow){const db=chargeOn()?0:(s.cfg.imp.DEMOLITIONS?LV.delayImpBonus:0);
   for(const c of (pwr(s,"U_DOUBLE")?fireNow.flatMap(x=>[x,x]):fireNow)){const g=s.segs[c.i];const pa=ev.act;const act={i:c.i,side:"us",type:g.type,label:c.k==="bomb"?"TIME BOMB":"TIME LOCK",arr:[]};ev.acts.push(act);ev.act=act;
-    if(c.k==="bomb"&&g.owner==="corp"){s.aoe=true;hit(s,c.i,chargeValue(s,c)+db,ev);if(c.sp>0)for(const j of nbx(s,c.i,"p"))if(s.segs[j].owner==="corp")hit(s,j,c.sp,ev);s.aoe=false;ev.spk.push({k:"TIME BOMB",txt:`TIME BOMB on ${g.type}@${c.i} goes off (${c.dmg}, neighbors ${c.sp})`})}
+    if(c.k==="bomb"&&g.owner==="corp"){s.aoe=true;const g1f=s.cfg.g1?s.cfg.g1.fuse|0:0;hit(s,c.i,chargeValue(s,c)+db+g1f,ev);if(s.cfg.g1)g1Bomb(s,c,ev,chargeValue(s,c)+db+g1f);if(c.sp>0)for(const j of nbx(s,c.i,"p"))if(s.segs[j].owner==="corp")hit(s,j,c.sp,ev);s.aoe=false;ev.spk.push({k:"TIME BOMB",txt:`TIME BOMB on ${g.type}@${c.i} goes off (${c.dmg}, neighbors ${c.sp})`})}
     else if(c.k==="lock"&&g.owner==="us"){{const hv=chargeValue(s,c)+db;g.hp+=hv;g.virus=0;arrow(ev,c.i,"+"+hv,"h")}ev.spk.push({k:"TIME LOCK",txt:`TIME LOCK on your ${g.type}@${c.i}: +${c.hp} integrity`})}
     ev.act=pa;if(s.snap)act.snap=snapOf(s)}}
 function endTurn(s){const left=s.en;const ev=resolve(s);for(const c of s.hand)(c.k==="GLITCH"?s.exh:s.discard).push(c);s.hand=[];
   s.en=s.cfg.energy-(pwr(s,"U_ENERGY")?LV.uEnergyCut:0)+s.bonusE+(s.cfg.imp.CAPACITOR?Math.min(2,left-(ev.oc||0)):0);s.bonusE=0;if(pwr(s,"FUSION"))s.en+=LV.energyFusion*echo(s);if(pwr(s,"FEEDBACK"))s.en+=echo(s)*Math.min(LV.powerFeedbackMax,Object.keys(s.powers).length-1);if(s.drainOn||cntKey(s,"drain")){s.en=Math.min(s.en,LV.cntDrainCap);s.drainOn=false}if(rsN(s,"THROTTLED")>0){s.en=Math.max(0,s.en-s.rs.THROTTLED);delete s.rs.THROTTLED}if(rsN(s,"JAMMED")>0){s.drawPen+=s.rs.JAMMED;delete s.rs.JAMMED}
-  s.nPlayed=0;s.drawnT=0;s.twiceN=0;s.chain=pwr(s,"U_CHAIN")?Math.min(s.chain,LV.uChainCap):0;s.chainE=0;s.zd=true;s.cpUsed=false;s.atUsed=false;s.lw=false;s.freeN=0;s.gunUsed=false;s.kinds={};s.twinUsed=false;s.slipUsed=false;s.synChainUsed=false;
+  s.nPlayed=0;s.drawnT=0;s.twiceN=0;if(s.cfg.g1){s.g1edge=false;s.g1cd=0}s.chain=pwr(s,"U_CHAIN")?Math.min(s.chain,LV.uChainCap):0;s.chainE=0;s.zd=true;s.cpUsed=false;s.atUsed=false;s.lw=false;s.freeN=0;s.gunUsed=false;s.kinds={};s.twinUsed=false;s.slipUsed=false;s.synChainUsed=false;
   if(!s.outcome){draw(s,s.drawPen);s.drawing=true;for(let k=0;k<s.bonusD;k++)draw1(s);s.drawing=false}s.bonusD=0;s.drawPen=0;return ev}
 /* ---------- run (pure) ---------- */
 /* ---------- v18a: status cards. DEBUFFS = what a cleanse removes ---------- */
@@ -4260,7 +4318,11 @@ function cellAfterNetrun(C){const K=C.cell,out=[];K.runs++;
     out.push({cs:o.cs,tal:t,effect:e.effect,n:e.n})}}
   K.benchLast=out;K.benchN=(K.benchN||0)+out.length;return out}
 /** after a raid's aftermath: a held raid on a claimed site counts; SCORCHED EARTH banks corp HQ integrity for a site lost; CELL DISCIPLINE gives each benched operative bench_xp_pct percent of the best XP an active operative gained (xp0: id -> XP before the raid) */
-function cellAfterRaid(C,siteRaid,held,siteLost,xp0){const K=C.cell,r={scorch:0,bench_xp:[]};
+/** v68-2 G1b (wheel2): the three bench majors (BANKER, FAST LEARNER, MENDER) pay after a RAID too ("after any netrun or raid"); the same table and order as cellAfterNetrun */
+function cellBenchPay(C){const out=[];for(const o of C.crew){if(!isBenched(C,o.id))continue;for(const t of o.tal||[]){const e=CELL_BENCH[t];if(!e)continue;
+    if(e.effect==="xp_active"){for(const a of activeCrew(C))a.xp+=e.n}else if(e.effect==="credits"){C.credits+=e.n;C.cEarn.bench=(C.cEarn.bench||0)+e.n}else if(e.effect==="repair")C.hqHp=Math.min(C.hqMax,C.hqHp+e.n);
+    out.push({cs:o.cs,tal:t,effect:e.effect,n:e.n})}}return out}
+function cellAfterRaid(C,siteRaid,held,siteLost,xp0){const K=C.cell,r={scorch:0,bench_xp:[]};if(C.w2)r.bench=cellBenchPay(C);
   if(siteRaid&&held)K.held++;
   const sc=cellFx(C,"scorch");if(siteRaid&&siteLost&&sc>0){K.scorch+=sc;r.scorch=sc}
   const pct=cellFx(C,"bench_xp_pct");if(pct>0){let best=0;for(const o of activeCrew(C))best=Math.max(best,o.xp-(xp0[o.id]!=null?xp0[o.id]:o.xp));const gain=Math.floor(best*pct/100);
@@ -4759,17 +4821,20 @@ const maxUp=c=>TK.CARDS[c.k].uq?1:2;
 /* v26 prices: a RISING action costs base + step x the times that operative has used it (per deck); a card costs a flat price by rarity; an implant has its own fixed price */
 const useOf=(o,k)=>(o&&o.use&&o.use[k])||0;const bumpUse=(o,k)=>{if(o){o.use=o.use||{};o.use[k]=(o.use[k]||0)+1}};
 const ownerOf=(C,c)=>C.crew.find(o=>o.deck.includes(c));
-const remP=(C,o)=>CL.shopRemove+CL.removeStep*useOf(o,"rem");
-const remPAny=C=>Math.min(...C.crew.filter(o=>o.deck.length>6).map(o=>remP(C,o)),CL.shopRemove+CL.removeStep*99);
-const upgPriceOf=(C,c)=>{const o=(c&&ownerOf(C,c))||runOp(C);return c&&c.up?CL.shopUpgrade+CL.upg2Add+CL.upg2Step*useOf(o,"up2"):CL.shopUpgrade+CL.upgStep*useOf(o,"up1")};
+/** v68-2 G1b HAGGLER (netrun form, lever wheel2): the street runner's signature takes credits off every street purchase (shops, removals, upgrades, transforms, rerolls, implants); never below 0 */
+const hagOff=C=>{C=C||CUR;if(!C||!C.w2||!C.run||!C.crew)return 0;const op=C.crew.find(o=>o.id===C.run.op);return op&&op.wheel&&op.wheel.w2?AM.WH.g1.sigN(op,"HAGGLE","netrun"):0};
+const hag=(C,p)=>Math.max(0,p-hagOff(C));
+const remP=(C,o)=>hag(C,CL.shopRemove+CL.removeStep*useOf(o,"rem"));
+const remPAny=C=>Math.min(...C.crew.filter(o=>o.deck.length>6).map(o=>remP(C,o)),hag(C,CL.shopRemove+CL.removeStep*99));
+const upgPriceOf=(C,c)=>{const o=(c&&ownerOf(C,c))||runOp(C);return hag(C,c&&c.up?CL.shopUpgrade+CL.upg2Add+CL.upg2Step*useOf(o,"up2"):CL.shopUpgrade+CL.upgStep*useOf(o,"up1"))};
 const bumpUp=(C,c)=>{bumpUse(ownerOf(C,c),c.up?"up2":"up1")};
-const transformP=(C,o)=>CL.transformPrice+CL.transformStep*useOf(o,"tr");
-const cardP=k=>CL["priceCard"+({common:"C",uncommon:"U",rare:"R"}[TK.CARDS[k].r]||"C")];
-const impP=k=>(TK.IMPPRICE[k]!=null?TK.IMPPRICE[k]:CL.priceImpDefault)+(c4Has(k)&&CL.c4Price?CL.c4PriceAdd:0);
+const transformP=(C,o)=>hag(C,CL.transformPrice+CL.transformStep*useOf(o,"tr"));
+const cardP=k=>hag(null,CL["priceCard"+({common:"C",uncommon:"U",rare:"R"}[TK.CARDS[k].r]||"C")]);
+const impP=k=>hag(null,(TK.IMPPRICE[k]!=null?TK.IMPPRICE[k]:CL.priceImpDefault)+(c4Has(k)&&CL.c4Price?CL.c4PriceAdd:0));
 const upgP=(C,id)=>{const f=id!=null?findCard(C,id):null;return f?upgPriceOf(C,f.c):upgPrice(C)};
-const impUpPrice=C=>CL.impUpPrice+CL.impUpStep*C.impUp.length;
-const rerollPrice=o=>CL.rerollBase+CL.rerollStep*(o.rerolls||0);
-const upgPrice=C=>CL.shopUpgrade+CL.upgStep*Math.min(...C.crew.map(o=>useOf(o,"up1")));
+const impUpPrice=C=>hag(C,CL.impUpPrice+CL.impUpStep*C.impUp.length);
+const rerollPrice=o=>hag(null,CL.rerollBase+CL.rerollStep*(o.rerolls||0));
+const upgPrice=C=>hag(C,CL.shopUpgrade+CL.upgStep*Math.min(...C.crew.map(o=>useOf(o,"up1"))));
 function newRun(C,op){const D=C.D;const sg=streetGen((Math.imul(C.seed,40503)+D.seed*977+D.streetNo*CL.streetSeedMul)|0,D.st,{depth:D.boss?CL.hqDepth:D.reclaim?CL.reclaimDepth:CL.streetDepth,boss:D.boss,dom:D.boss?[]:domBuilds(op.deck),noElite:D.boss&&hasHack(C,"PLANS"),elitePct:CL.elitePct+(C.heat>=CL.heatRaid1?CL.heatElitePlus:0)});const hb=D.boss&&hasHack(C,"VOLT")?CL.hackRunHp:0;
   return{sg,st:D.st,no:D.streetNo,op:op.id,pos:null,path:[],unb:{credits:0,fights:[]},deck0:cloneDeck(op.deck),racks:0,done:false,banked:{},maxHp:runMaxHp(op)+hb,hp:runMaxHp(op)+hb,hpAt:{},m0:C.moves,fightN:0}}
 const runOp=C=>C.run?C.crew.find(o=>o.id===C.run.op):null;
@@ -4796,7 +4861,43 @@ function streetCfg(C,n,op,hp,maxHp){const cfg=TK.fightCfg({imps:C.imps,ops:[op.c
     if(n.type==="boss"&&C.cell.scorch>0&&C.D&&C.D.boss){const add=(C.heat>=CL.heatRaid2?CL.heat50Hp:0)+Math.floor(C.heat/CL.heatUnit)*CL.hqHeatHp+CL.bossHpBase+CL.bossShortHp*Math.max(0,CL.crewPlaces-C.crew.length)-(hasHack(C,"ARMOR")?CL.hackBossHp:0);cfg.hpBonus-=Math.min(C.cell.scorch,Math.max(0,add))}
     if(C.run&&C.run.fightN===0)cfg.ghost=cellFx(C,"first_fight_wedge");if(CL.gapC1){const op=Object.keys(C.cell.fx).filter(k=>k.startsWith("open:")&&C.cell.fx[k]>0).sort().map(k=>k.slice(5));if(op.length)cfg.cellOpen=op}}
   if(CL.talentBoth&&CL.c2Net&&!C.w2){const k=c2Keys(c2Open([op]));if(k.length)cfg.talOpen=k}
+  if(C.w2)g1NetApply(cfg,op);
   return cfg}
+/** v68-2 G1b (lever wheel2): the RUNNER's talents as plain numbers on the fight cfg, built when the fight starts (never at page load); the fight engine (TK) reads cfg.g1 at its existing hook points. Null when the wheel holds nothing.
+    Readings: BEHIND = the next corp wedge away from the nearest wedge you own (tie: clockwise); the beachhead is wedge 0; a CROSS-TRAINED signature without a number is held in the half form named in ENGINE_ORDER AD. */
+function g1NetCfg(op){const w=op&&op.wheel;if(!w||!w.w2||!(w.core||w.seg.some(x=>x)))return null;const W=AM.WH.g1;
+  const cnt=id=>w.seg.filter(x=>x===id).length,own=id=>w.seg.includes(id),sn=id=>W.sigN(op,id,"netrun"),sr=id=>W.sigR(op,id,"netrun"),has=id=>W.has(op,id),core=id=>w.core===id;
+  const g={};
+  if(has("CQB")){g.cqb=sn("CQB");g.cqbR=sr("CQB");g.cqbCore=core("CQB")}
+  if(has("SHRAPNEL")){g.shrap=core("SHRAPNEL")?2:4;g.shrapAdd=sn("SHRAPNEL");g.shrapR=sr("SHRAPNEL");g.shrapCore=core("SHRAPNEL")}
+  if(has("W_WRECK")){g.wr=sn("W_WRECK");g.wrCore=core("W_WRECK")}
+  if(has("STATIC")){g.stat=sn("STATIC");g.statCore=core("STATIC")}
+  if(has("SWARMTAC")){g.swarm=sn("SWARMTAC");g.swarmCore=core("SWARMTAC")}
+  if(has("W_GHOST"))g.ghost=1;
+  g.any=core("RANGEFINDER");g.tr=(own("SCOPE")?1:0)+(has("RANGEFINDER")&&!core("RANGEFINDER")?1:0);g.rfCore=core("RANGEFINDER");
+  if(has("VETHANDS")){g.vet=sn("VETHANDS");g.vetCore=core("VETHANDS")}
+  {const dn=has("W_DEADSHOT")?sn("W_DEADSHOT"):0,en=own("EXEC")?2:0;g.thr=dn&&en?Math.max(dn,en)+1:Math.max(dn,en)}
+  if(has("OVERSEER")){g.ov=sn("OVERSEER");g.ovFull=core("OVERSEER")?1:0}
+  if(has("W_FOREMAN")){g.fore=core("W_FOREMAN")?2:4;g.foreR=sr("W_FOREMAN")}
+  if(own("HEAD"))g.head=3;if(own("QUICK"))g.quick=1;if(own("COMBO"))g.chain=1;if(own("OVERRIDE"))g.over=3;if(own("PIERCE"))g.pierce=1;if(own("AP"))g.ap=1;if(own("RESON"))g.res=1;if(own("FORT"))g.fort=1;
+  g.hollow=cnt("DMG");g.edge=cnt("W_EDGE");g.signal=cnt("SIGNAL");g.skeet=2*cnt("SKEET");g.tank=2*cnt("TANK");g.fuse=cnt("W_FUSE");g.sand=cnt("W_SANDBAG");g.relay=cnt("W_RELAY");
+  /* STAR POWER / TRACER / ACID / SPIKE: only what the CORE signature hits (a signature with no hit in a netrun, GHOST / HAGGLER / OVERSEER / FOREMAN, gets no tags) */
+  if(["CQB","SHRAPNEL","W_WRECK","STATIC","SWARMTAC","RANGEFINDER","VETHANDS"].includes(w.core)){const t={exp:cnt("STAR"),mark:cnt("W_TRACER"),acid:cnt("W_ACID"),spike:cnt("W_SPIKE")};if(t.exp||t.mark||t.acid||t.spike)g.tags=t}
+  if(own("HOLSTER")){const dk=(op.deck||[]).filter(c=>CARDS_ALL_OK(c)).slice().sort((a,b)=>a.id-b.id);g.holster=op.holster&&dk.some(c=>c.k===op.holster)?op.holster:(dk[0]?dk[0].k:"")}
+  return g}
+/** v68-2 G1b: the "active from talents" list of a fight: the runner's stickers whose NETRUN line is in force in a fight right now (name + the short line); a sticker with nothing to act on (a tag minor under a signature that hits nothing, a signature held at half that rounds to no effect) is not listed. Street-only lines (HAGGLER, PACK RAT, TILL pays after the fight) are listed in the street list, not here. */
+const G1_FIGHT_ON={CQB:g=>!!g.cqb,SHRAPNEL:g=>!!g.shrap,W_WRECK:g=>g.wr>1,STATIC:g=>!!g.stat,SWARMTAC:g=>!!g.swarm,W_GHOST:g=>!!g.ghost,RANGEFINDER:g=>g.any||g.tr>0,VETHANDS:g=>!!g.vet,W_DEADSHOT:g=>g.thr>0,OVERSEER:g=>!!g.ov,W_FOREMAN:g=>!!g.fore,
+  QUICK:g=>!!g.quick,COMBO:g=>!!g.chain,EXEC:g=>g.thr>0,OVERRIDE:g=>!!g.over,PIERCE:g=>!!g.pierce,SCOPE:g=>g.tr>0,AP:g=>!!g.ap,RESON:g=>!!g.res,FORT:g=>!!g.fort,HEAD:g=>!!g.head,HOLSTER:g=>!!g.holster,
+  SHOT:(g,w)=>["CQB","SHRAPNEL","W_WRECK","STATIC","SWARMTAC","VETHANDS","W_DEADSHOT","OVERSEER"].includes(w.core)&&(w.core!=="W_WRECK"||true),REACH:(g,w)=>["CQB","SHRAPNEL","W_FOREMAN"].includes(w.core),
+  STAR:g=>!!(g.tags&&g.tags.exp),W_TRACER:g=>!!(g.tags&&g.tags.mark),W_ACID:g=>!!(g.tags&&g.tags.acid),W_SPIKE:g=>!!(g.tags&&g.tags.spike),
+  DMG:g=>!!g.hollow,W_EDGE:g=>!!g.edge,W_TRIGGER:(g,w)=>true,SIGNAL:g=>!!g.signal,SKEET:g=>!!g.skeet,TANK:g=>!!g.tank,W_FUSE:g=>!!g.fuse,W_SANDBAG:g=>!!g.sand,W_PATCH:(g,w)=>true,W_RELAY:g=>!!g.relay,W_RIG:(g,w)=>true,W_TILL:(g,w)=>true};
+function g1FightList(op){const w=op&&op.wheel;if(!w||!w.w2)return[];const g=g1NetCfg(op)||{},T=AM.WH.g1.T,out=[];
+  for(const id of [w.core,...w.seg]){if(!id)continue;const base=T[id]&&T[id].ct?T[id].ct:id;const on=G1_FIGHT_ON[base];if(!on||!on(g,w))continue;out.push({id,n:T[id].n,line:T[id].nl,raid:T[id].rl})}
+  return out}
+const CARDS_ALL_OK=c=>{const d=TK.CARDS[c.k];return !!d&&!d.junk&&!d.ans};
+function g1ActiveHtml(op){const L=g1FightList(op);if(!L.length)return "";return '<div class="panel" style="margin:6px 0;font-size:12px"><b>Active from talents ('+esc(op.cs)+')</b>'+L.map(e=>'<div><b>'+esc(e.n)+'</b>: '+esc(e.line)+' <span style="opacity:.55">Raid: '+esc(e.raid)+'</span></div>').join("")+'</div>'}
+function g1NetApply(cfg,op){const g=g1NetCfg(op);if(!g)return;cfg.g1=g;const w=op.wheel,cnt=id=>w.seg.filter(x=>x===id).length;
+  cfg.fixStart=(cfg.fixStart||0)+cnt("W_TRIGGER");cfg.guardHits=(cfg.guardHits||0)+cnt("W_PATCH");const rig=cnt("W_RIG");if(rig)cfg.startRs={...(cfg.startRs||{}),PLATING:((cfg.startRs&&cfg.startRs.PLATING)||0)+rig}}
 /* ===== v42 OPENING RULE (designer 2026-11-15): every enemy keeps a set sequence so the player can learn it, and a sequence must not open with a killing blow. The first END TURN with nothing played may cost at most openMaxLoss run health and must not break the start segment (the runner thrown out). The validator plays that END TURN for every wheel x strength row (1-6, elite; the boss wheel with each variant) x every start state the campaign can produce (4 classes x the start implants x Heat 0 / 100) x a fixed seed list, and reports the loss and whether the start segment broke. ===== */
 const OPEN_STATES=[["none",[]],["SLEEPER",["SLEEPER"]],["PLATED",["PLATED"]],["EMITTER",["EMITTER"]],["THORNCOAT",["THORNCOAT"]],["CORTEX",["CORTEX"]]];
 const OPEN_ROWS=[1,2,3,4,5,6,"elite"];const OPEN_PV=["","a","b","c","d","e","f"];
@@ -4956,7 +5057,9 @@ function overCap(C,held){const prior=tally(C.D).t;let n=0;for(const k of AKEYS){
 function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.cur;const held=heldOf(S);const o=S.outcome;const won=o==="won";const turns=C.fturns||S.turn;const R=C.run;const street=!!R&&!C.D.hq;
   const esc=S.cfg.escFrom;const fast=CL.creditsFast>0&&won&&n.type!=="boss"&&isFast(turns,esc);const dh=street?0:fightHeat(o,n.type);if(dh)heatAdd(C,dh,"fight");const op=C.crew.find(q=>q.id===C.fighter);
   const over=won&&n.type!=="boss"&&CL.overCapPay?overCap(C,held):0;const credOver=Math.min(over*CL.creditsPerSeg,CL.creditsOverCap);const credFast=fast?CL.creditsFast:0;
-  if(street){R.unb.credits+=credOver+credFast}else{C.credits+=credOver;C.cEarn.over+=credOver;C.credits+=credFast;C.cEarn.fast+=credFast}
+  /* v68-2 G1b (wheel2): TILL (+1 credit per fight won) and HEADHUNTER (the first wedge taken in the fight paid 3), both on the runner's wheel */
+  const credG=op&&op.wheel&&op.wheel.w2?(won?op.wheel.seg.filter(x=>x==="W_TILL").length:0)+(S.g1cr|0):0;
+  if(street){R.unb.credits+=credOver+credFast+credG}else{C.credits+=credOver;C.cEarn.over+=credOver;C.credits+=credFast;C.cEarn.fast+=credFast;C.credits+=credG;C.cEarn.talent=(C.cEarn.talent||0)+credG}
   const rec={st:C.D.st,dist:C.D.name,node:n.id,layer:n.layer||0,sno:C.D.streetNo||0,type:n.type,arch:n.arch,outcome:o,turns,owned:TK.owned(S),held,heat:dh,heatAfter:C.heat,runner:op?op.cs:"?",runnerCls:op?op.cls:"",over,credOver,fast,credFast,esc,runnerLost:false,netUsed:false,banked:!street,hpAfter:S.rhp!=null?Math.max(0,S.rhp):null};C.fights.push(rec);
   if(street){R.unb.fights.push(rec);R.hp=Math.max(0,S.rhp);R.fightN++}else C.D.fights.push(rec);
   if(dh)C.heatLog.push({at:`${C.D.name} ${n.type} (${o}, ${turns} turns)`,heat:C.heat});C.S=null;C.fundo=[];C.last=rec;C.fighter=null;
@@ -4966,7 +5069,7 @@ function finishFight(C){const S=C.S;if(!S||!S.outcome)return false;const n=C.D.c
   if(street&&n.type==="rack"&&n.layer===R.sg.depth){R.done=true}
   const pp=won&&CL.bossPrep>0&&!C.D.hq&&C.D.st===3&&n.type==="rack"&&n.layer===R.sg.depth&&!C.D.reclaim&&!C.powerPicked;if(pp)C.powerPicked=true;
   const uq=won&&street&&uniqueSite(C,n)?uniqueRoll(C,op):null;
-  C.offer={powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3+cellFx(C,"reward_cards")):TK.rollOffer(C,[op.cls],3+cellFx(C,"reward_cards"),isEliteNode(n)||!!C.D.patrol,CL.rewardClass),imps:isEliteNode(n)?TK.rollImps(C,2):[],cardTaken:false,impTaken:false,rich:isEliteNode(n)||!!C.D.patrol,rerolls:0,uq:uq};
+  C.offer={powerPick:pp,forOp:op?op.id:0,forCs:op?op.cs:"?",forCls:op?op.cls:"",cards:pp?TK.rollPowers(C,3+cellFx(C,"reward_cards")):TK.rollOffer(C,[op.cls],3+cellFx(C,"reward_cards"),isEliteNode(n)||!!C.D.patrol,CL.rewardClass),imps:isEliteNode(n)?TK.rollImps(C,2):[],cardTaken:false,impTaken:false,rich:isEliteNode(n)||!!C.D.patrol,rerolls:0,uq:uq};if(won&&op&&op.wheel&&op.wheel.w2&&op.wheel.seg.includes("PACK")&&n.type==="fight"&&!pp)C.offer.packN=1;
   C.screen="reward";return true}
 /* the runner is out: the street ends, the unbanked loot is gone; the safety net (once) or the permanent loss of the operative */
 function streetDeath(C,op,rec,n){const R=C.run;const u=R.unb;rec.lostCredits=u.credits;rec.lostFights=u.fights.length-1;rec.lostLayer=n.layer;C.run.dead=true;R.lostCr=u.credits;R.lostFights=u.fights.length-1;
@@ -4981,7 +5084,7 @@ function nextFloor(C){const R=C.run;if(!R||C.D.hq){C.offer=null;C.screen="netrun
   const n=C.D.cur;if(n&&n.type==="rack"&&R.pos===n.id&&!R.banked[n.id]){R.banked[n.id]=true;R.racks++;bankRun(C);if(n.layer<R.sg.depth){R.rackHealed=healRun(C,CL.rackHeal);R.midTaken=true}}
   if(R.done){heatAdd(C,clearHeat(C,C.D.site),`${C.D.name} cleared`);return streetOver(C)}
   C.offer=null;C.screen="netrun";maybeRaid(C);return true}
-function rewardDone(C){const o=C.offer;if(o.cardTaken&&(o.impTaken||!o.imps.length)&&(!o.uq||o.uq.done))nextFloor(C);return true}
+function rewardDone(C){const o=C.offer;if(o.cardTaken&&o.packN>0){/* v68-2 G1b PACK RAT (wheel2): a normal fight gives a second payload reward, a full offer newly rolled */o.packN--;o.cardTaken=false;o.cards=TK.rollOffer(C,[o.forCls],3+cellFx(C,"reward_cards"),o.rich,CL.rewardClass);return true}if(o.cardTaken&&(o.impTaken||!o.imps.length)&&(!o.uq||o.uq.done))nextFloor(C);return true}
 /* v18b tier 3 unique cards: the final node of a tier 3 site rolls (lever uniquePct1..3 by the site's place among the campaign's tier 3 sites), never more than uniquePerCampaign a campaign */
 const uniqueSite=(C,n)=>!C.D.hq&&!C.D.reclaim&&C.D.st===3&&n.type==="rack"&&n.layer===C.run.sg.depth&&!C.uq.sites.includes(C.D.name);
 const uniquePct=idx=>CL["uniquePct"+Math.min(3,idx+1)];
@@ -6009,7 +6112,7 @@ if(typeof window!=="undefined"){window.CMA=CMA;window.CMP=CMA;window.CMA_BOT=CMA
    (CMP.scenario), and a session log (CMP.log, CMP.logText) that is kept in memory, in localStorage and, when the platform grants
    the db capability, in the Artifact database. No rule of the game is touched: this block only reads and replaces the campaign
    object, and every call is guarded so the game runs identically without storage, without window.claude and without a DOM. */
-const BUILD_ID="v68-1 (2026-12-01)";
+const BUILD_ID="v68-2 (2026-12-01)";
 if(typeof innerWidth!=="undefined"&&innerWidth<760){for(const id of["howtoBox","bridgeBox"]){const e=document.getElementById(id);if(e)e.open=false}}/* v31: the text walls start closed on a phone */
 const DEV=(function(){
   const RST={fight:null,raid:null};/* the snapshot taken when the fight / raid on screen began: {lv,C} */
@@ -6847,7 +6950,8 @@ function fightHooks(){return{move:id=>CMP.move(id),takeReplay(){const r=CUR.repl
     if(n.type!=="boss"&&!S.outcome)t=`This fight: ${heatSched(n.type,S.cfg.escFrom)} ${TK.escSched(S.cfg,S.escDelay)} A win is a win: it pays the same on any turn${CL.creditsFast>0&&isFast(S.turn,S.cfg.escFrom)?` (a win this turn pays +${CL.creditsFast}c)`:""}. Held segments past the asset cap pay ${CL.creditsPerSeg}c each, at most ${CL.creditsOverCap}c a fight. No way out: it ends won (all 12) or lost.`;
     if(n.type==="boss"&&!S.outcome)t=`This fight: no Heat. ${TK.escSched(S.cfg,S.escDelay)}`;
     $("fightFc").innerHTML=t;{let top=$("hpTop");if(!top){top=document.createElement("div");top.id="hpTop";$("screen").prepend(top)}top.innerHTML=healthPanel(C,st,t)}$("fightAssets").innerHTML=n.type==="boss"?`<b>Corp HQ.</b> Every boss segment started +${CL.bossHpBase} (base) +${C.heat*CL.hqHeatHp} (Heat ${C.heat}) integrity.`:assetsPanel(C.D,"This block's raid assets so far").replace(/^<div class="panel assets">|<\/div>$/g,"");renderPile()}}}
-function rFight(){const C=CUR,n=C.D.cur;const rn=runnerOf(C);if(!window._howClosed){window._howClosed=true;$("howtoBox").open=false;$("bridgeBox").open=false}TK.ui.mount($("screen"),C.S,{title:`${where(C)} · ${ROOM_LBL[n.type]} · ${TK.ARCHS[n.arch].nm} · runner ${rn?rn.cs:"?"}${C.S.cfg.soft&&TK.softOn(C.S)?` · SOFT OPENING: reduced power through turn ${C.S.cfg.soft.turns} (corp -${C.S.cfg.soft.hp} integrity, ${C.S.cfg.soft.arm} armed type max, 3 pointers), then full power`:""}`},fightHooks())}
+function rFight(){rFight0();const C=CUR,rn0=runnerOf(C);if(C.w2&&rn0){const h=g1ActiveHtml(rn0);if(h)$("screen").insertAdjacentHTML("afterbegin",h)}}
+function rFight0(){const C=CUR,n=C.D.cur;const rn=runnerOf(C);if(!window._howClosed){window._howClosed=true;$("howtoBox").open=false;$("bridgeBox").open=false}TK.ui.mount($("screen"),C.S,{title:`${where(C)} · ${ROOM_LBL[n.type]} · ${TK.ARCHS[n.arch].nm} · runner ${rn?rn.cs:"?"}${C.S.cfg.soft&&TK.softOn(C.S)?` · SOFT OPENING: reduced power through turn ${C.S.cfg.soft.turns} (corp -${C.S.cfg.soft.hp} integrity, ${C.S.cfg.soft.arm} armed type max, 3 pointers), then full power`:""}`},fightHooks())}
 function rRunnerStreet(){const C=CUR;
   $("screen").innerHTML='<h2>Pick the runner: '+esc(where(C))+' &middot; street '+(C.D.streetNo+1)+' of '+CL.streetsPerDistrict+'</h2><p class="note">One operative runs the <b>whole street</b> (8 layers, about 5 fights) with their own deck; their health is for the whole netrun and does not refill between fights. <b style="color:var(--bad)">If the runner is out: '+(C.safetyNet?'the SAFETY NET saves them this once (the street ends, the unbanked loot and the run\'s deck changes are lost).':'they are lost for good with their whole deck, and the street ends with the unbanked loot lost.')+'</b> Space keeps the preselected runner (the last one).</p>'
   +'<div class="opgrid">'+C.crew.map((o,i)=>{const t=TK.OPS[o.cls];return '<button class="op'+(o.id===C.runner?' sel':'')+'" data-move="runner:'+o.id+'"><span class="nm">'+(i+1)+'. '+esc(o.cs)+' &middot; '+o.cls+' &middot; Lv '+o.lv+(o.id===C.runner?' (last runner)':'')+' &middot; health '+runMaxHp(o)+' <span class="a-'+t.a+'" style="font-size:11px">'+TK.ARCH_C[t.a]+'</span></span><span><b>Netrun passive:</b> '+t.tx+'</span><span class="note"><b>'+esc(o.cs)+"'s deck: "+o.deck.length+' cards</b> &middot; '+deckArchTx(o)+' &middot; key cards: '+deckKeys(o)+'.</span><span class="note">Traits: '+trTx(o)+'. Talents: '+talTx(o)+(o.tal.includes("COMBO")?' (CHAIN RUNNER counts only when this operative runs)':'')+'.</span></button>'}).join('')+'</div>'}

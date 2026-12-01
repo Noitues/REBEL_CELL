@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* G1 fixture (v68-1, master lever wheel2; sheet effects_by_class_2026-12-01.html): the wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots, no adjacency.
+/* G1 + G1b fixture (v68-2, master lever wheel2; sheet effects_by_class_2026-12-01.html): the wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots, no adjacency.
    node tools/proto_web/export/g1_fixture.js     Exit 0 = all checks hold. Env BASE=<previous page> adds the lever-0 identity check against the old page. */
 "use strict";
 const path=require("path"),fs=require("fs");
@@ -89,4 +89,6 @@ const mk=(cls,lv,wheel2)=>AM.newState(7,{lv:{wheelRule:1,...(wheel2===0?{}:{whee
  {const s=AM.newState(7,{lv:{wheelRule:1,wheel2:1},roster:[{cs:"Aa",cls:"FIXER",traits:["STEADY"],lv:5,xp:0,tal:[],offers:[],starters:["RAIL"],sst:[1],smod:[null]}]});const o=s.ops[0];
   o.wheel={core:"HAGGLE",seg:Array(9).fill(""),w2:1};o.tal=["HAGGLE"];ck2(AM.haggleOf?AM.haggleOf(s)===1:true,"HAGGLER: 1 credit less in the raid shops")}
 }
+/* G1b (v68-2): the talents in the real fight engine, the lever-0 identity (env BASE = the page of commit 8bf53e419), the active list */
+require("./g1b_fight_checks.js")(X,ck);
 console.log(n+" checks, "+bad+" failed");process.exit(bad?1:0);

@@ -447,12 +447,12 @@
    "draws": 12135,
    "sites": [
     {
-     "site": "2709:rnd",
+     "site": "2767:rnd",
      "draws": 12135
     }
    ],
    "first_sequence": [
-    "2709:rnd x12135"
+    "2767:rnd x12135"
    ]
   },
   "cellRollOffer": {
@@ -462,12 +462,12 @@
    "draws": 90,
    "sites": [
     {
-     "site": "4243:rnd",
+     "site": "4301:rnd",
      "draws": 90
     }
    ],
    "first_sequence": [
-    "4243:rnd x90"
+    "4301:rnd x90"
    ]
   },
   "cellSync": {
@@ -477,12 +477,12 @@
    "draws": 80,
    "sites": [
     {
-     "site": "4224:rnd",
+     "site": "4282:rnd",
      "draws": 80
     }
    ],
    "first_sequence": [
-    "4224:rnd x80"
+    "4282:rnd x80"
    ]
   },
   "draw": {
@@ -492,12 +492,12 @@
    "draws": 8244,
    "sites": [
     {
-     "site": "1140:rnd",
+     "site": "1198:rnd",
      "draws": 8244
     }
    ],
    "first_sequence": [
-    "1140:rnd x8244"
+    "1198:rnd x8244"
    ]
   },
   "drawN": {
@@ -507,12 +507,12 @@
    "draws": 3699,
    "sites": [
     {
-     "site": "1139:rnd",
+     "site": "1197:rnd",
      "draws": 3699
     }
    ],
    "first_sequence": [
-    "1139:rnd x3699"
+    "1197:rnd x3699"
    ]
   },
   "endTurn": {
@@ -522,12 +522,12 @@
    "draws": 1508,
    "sites": [
     {
-     "site": "1358:rnd",
+     "site": "1416:rnd",
      "draws": 1508
     }
    ],
    "first_sequence": [
-    "1358:rnd x1508"
+    "1416:rnd x1508"
    ]
   },
   "fn": {
@@ -552,71 +552,71 @@
    "draws": 228,
    "sites": [
     {
-     "site": "5389:rnd",
+     "site": "5492:rnd",
      "draws": 57
     },
     {
-     "site": "5391:rnd",
+     "site": "5494:rnd",
      "draws": 57
     },
     {
-     "site": "5392:rnd",
+     "site": "5495:rnd",
      "draws": 57
     },
     {
-     "site": "5393:rnd",
+     "site": "5496:rnd",
      "draws": 57
     }
    ],
    "first_sequence": [
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd",
-    "5389:rnd",
-    "5391:rnd",
-    "5392:rnd",
-    "5393:rnd x46"
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd",
+    "5492:rnd",
+    "5494:rnd",
+    "5495:rnd",
+    "5496:rnd x46"
    ]
   },
   "openAuction": {
@@ -626,24 +626,24 @@
    "draws": 9,
    "sites": [
     {
-     "site": "2693:rnd",
+     "site": "2751:rnd",
      "draws": 5
     },
     {
-     "site": "2694:rnd",
+     "site": "2752:rnd",
      "draws": 4
     }
    ],
    "first_sequence": [
-    "2693:rnd",
-    "2694:rnd",
-    "2693:rnd",
-    "2694:rnd",
-    "2693:rnd",
-    "2694:rnd",
-    "2693:rnd",
-    "2694:rnd",
-    "2693:rnd"
+    "2751:rnd",
+    "2752:rnd",
+    "2751:rnd",
+    "2752:rnd",
+    "2751:rnd",
+    "2752:rnd",
+    "2751:rnd",
+    "2752:rnd",
+    "2751:rnd"
    ]
   },
   "orand": {
@@ -653,12 +653,12 @@
    "draws": 68,
    "sites": [
     {
-     "site": "4108:rnd",
+     "site": "4166:rnd",
      "draws": 68
     }
    ],
    "first_sequence": [
-    "4108:rnd x68"
+    "4166:rnd x68"
    ]
   },
   "rollDShop": {
@@ -668,12 +668,12 @@
    "draws": 38,
    "sites": [
     {
-     "site": "2703:rnd",
+     "site": "2761:rnd",
      "draws": 38
     }
    ],
    "first_sequence": [
-    "2703:rnd x38"
+    "2761:rnd x38"
    ]
   },
   "rollImps": {
@@ -683,12 +683,12 @@
    "draws": 393,
    "sites": [
     {
-     "site": "1648:rnd",
+     "site": "1706:rnd",
      "draws": 393
     }
    ],
    "first_sequence": [
-    "1648:rnd x393"
+    "1706:rnd x393"
    ]
   },
   "rollNr": {
@@ -698,12 +698,12 @@
    "draws": 228,
    "sites": [
     {
-     "site": "5395:rnd",
+     "site": "5498:rnd",
      "draws": 228
     }
    ],
    "first_sequence": [
-    "5395:rnd x228"
+    "5498:rnd x228"
    ]
   },
   "rollOffer": {
@@ -713,12 +713,12 @@
    "draws": 2551,
    "sites": [
     {
-     "site": "1643:rnd",
+     "site": "1701:rnd",
      "draws": 2551
     }
    ],
    "first_sequence": [
-    "1643:rnd x2551"
+    "1701:rnd x2551"
    ]
   },
   "rollOp": {
@@ -728,63 +728,63 @@
    "draws": 196,
    "sites": [
     {
-     "site": "2682:rnd",
+     "site": "2740:rnd",
      "draws": 57
     },
     {
-     "site": "2683:rnd",
+     "site": "2741:rnd",
      "draws": 139
     }
    ],
    "first_sequence": [
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x2",
-    "2682:rnd",
-    "2683:rnd x3",
-    "2682:rnd",
-    "2683:rnd x83"
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x2",
+    "2740:rnd",
+    "2741:rnd x3",
+    "2740:rnd",
+    "2741:rnd x83"
    ]
   },
   "rollPowers": {
@@ -794,12 +794,12 @@
    "draws": 100,
    "sites": [
     {
-     "site": "1645:rnd",
+     "site": "1703:rnd",
      "draws": 100
     }
    ],
    "first_sequence": [
-    "1645:rnd x100"
+    "1703:rnd x100"
    ]
   },
   "rollWShop": {
@@ -809,12 +809,12 @@
    "draws": 293,
    "sites": [
     {
-     "site": "2702:rnd",
+     "site": "2760:rnd",
      "draws": 293
     }
    ],
    "first_sequence": [
-    "2702:rnd x293"
+    "2760:rnd x293"
    ]
   },
   "streetGen": {
@@ -824,99 +824,99 @@
    "draws": 6514,
    "sites": [
     {
-     "site": "4718:rnd",
+     "site": "4780:rnd",
      "draws": 825
     },
     {
-     "site": "4721:rnd",
+     "site": "4783:rnd",
      "draws": 371
     },
     {
-     "site": "4723:rnd",
+     "site": "4785:rnd",
      "draws": 1563
     },
     {
-     "site": "4732:rnd",
+     "site": "4794:rnd",
      "draws": 58
     },
     {
-     "site": "4733:rnd",
+     "site": "4795:rnd",
      "draws": 427
     },
     {
-     "site": "4734:rnd",
+     "site": "4796:rnd",
      "draws": 206
     },
     {
-     "site": "4736:rnd",
+     "site": "4798:rnd",
      "draws": 551
     },
     {
-     "site": "4737:rnd",
+     "site": "4799:rnd",
      "draws": 728
     },
     {
-     "site": "4739:rnd",
+     "site": "4801:rnd",
      "draws": 1143
     },
     {
-     "site": "4744:rnd",
+     "site": "4806:rnd",
      "draws": 504
     },
     {
-     "site": "4745:rnd",
+     "site": "4807:rnd",
      "draws": 138
     }
    ],
    "first_sequence": [
-    "4718:rnd x11",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x6",
-    "4732:rnd",
-    "4733:rnd x8",
-    "4734:rnd x3",
-    "4736:rnd x11",
-    "4737:rnd x12",
-    "4739:rnd x19",
-    "4744:rnd x2",
-    "4745:rnd",
-    "4744:rnd x2",
-    "4745:rnd",
-    "4744:rnd x2",
-    "4745:rnd",
-    "4744:rnd",
-    "4718:rnd x11",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x3",
-    "4721:rnd",
-    "4723:rnd x6",
-    "4732:rnd",
-    "4733:rnd x8",
-    "4734:rnd x3",
-    "4736:rnd x6",
-    "4737:rnd x10",
-    "4739:rnd x18",
-    "4744:rnd x497"
+    "4780:rnd x11",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x6",
+    "4794:rnd",
+    "4795:rnd x8",
+    "4796:rnd x3",
+    "4798:rnd x11",
+    "4799:rnd x12",
+    "4801:rnd x19",
+    "4806:rnd x2",
+    "4807:rnd",
+    "4806:rnd x2",
+    "4807:rnd",
+    "4806:rnd x2",
+    "4807:rnd",
+    "4806:rnd",
+    "4780:rnd x11",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x3",
+    "4783:rnd",
+    "4785:rnd x6",
+    "4794:rnd",
+    "4795:rnd x8",
+    "4796:rnd x3",
+    "4798:rnd x6",
+    "4799:rnd x10",
+    "4801:rnd x18",
+    "4806:rnd x497"
    ]
   },
   "streetLinkBranching": {
@@ -926,12 +926,12 @@
    "draws": 1600,
    "sites": [
     {
-     "site": "4712:rnd",
+     "site": "4774:rnd",
      "draws": 1600
     }
    ],
    "first_sequence": [
-    "4712:rnd x1600"
+    "4774:rnd x1600"
    ]
   },
   "uniqueRoll": {
@@ -941,22 +941,22 @@
    "draws": 48,
    "sites": [
     {
-     "site": "4992:rnd",
+     "site": "5095:rnd",
      "draws": 9
     },
     {
-     "site": "4997:rnd",
+     "site": "5100:rnd",
      "draws": 39
     }
    ],
    "first_sequence": [
-    "4992:rnd x2",
-    "4997:rnd x13",
-    "4992:rnd x4",
-    "4997:rnd x13",
-    "4992:rnd x2",
-    "4997:rnd x13",
-    "4992:rnd"
+    "5095:rnd x2",
+    "5100:rnd x13",
+    "5095:rnd x4",
+    "5100:rnd x13",
+    "5095:rnd x2",
+    "5100:rnd x13",
+    "5095:rnd"
    ]
   },
   "wRoll": {
@@ -966,71 +966,71 @@
    "draws": 103,
    "sites": [
     {
-     "site": "2229:rnd",
+     "site": "2287:rnd",
      "draws": 39
     },
     {
-     "site": "2231:rnd",
+     "site": "2289:rnd",
      "draws": 21
     },
     {
-     "site": "2232:rnd",
+     "site": "2290:rnd",
      "draws": 42
     },
     {
-     "site": "2233:rnd",
+     "site": "2291:rnd",
      "draws": 1
     }
    ],
    "first_sequence": [
-    "2229:rnd x9",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2229:rnd x3",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2229:rnd x12",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2229:rnd x9",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2229:rnd x6",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2231:rnd",
-    "2232:rnd x2",
-    "2233:rnd",
-    "2231:rnd",
-    "2232:rnd x2"
+    "2287:rnd x9",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2287:rnd x3",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2287:rnd x12",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2287:rnd x9",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2287:rnd x6",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2289:rnd",
+    "2290:rnd x2",
+    "2291:rnd",
+    "2289:rnd",
+    "2290:rnd x2"
    ]
   }
  },
