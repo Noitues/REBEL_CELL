@@ -187,6 +187,23 @@ func test_fight_screen_forecast_hold_and_cannot_stick() -> void:
 	pass_test("no aimed program with an illegal wedge in this hand")
 
 
+func test_pt5b_glitch_is_grey_with_a_dash_cost() -> void:
+	_new()
+	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_FIGHT)
+	var v: Control = game.view
+	var fs: TakeoverSession = game.gs.ss.fs
+	if not fs.C.junk.has("GLITCH") or fs.s.deck.hand.is_empty():
+		pass_test("no GLITCH row or empty hand")
+		return
+	fs.s.deck.hand[0].k = "GLITCH"
+	v.call("_rebuild")
+	assert_true(v.call("_never_playable", fs.s.deck.hand[0]), "GLITCH never plays")
+	var words: Array = []
+	for n in v.find_children("*", "GreasePencilWord", true, false):
+		words.append((n as GreasePencilWord).text)
+	assert_true(words.has("-"), "its cost pen reads a dash")
+
+
 func test_hover_step_list_matches_the_trace() -> void:
 	_new()
 	_play_until(func() -> bool: return game.gs.c.screen == BCampaignState.SCREEN_FIGHT)
