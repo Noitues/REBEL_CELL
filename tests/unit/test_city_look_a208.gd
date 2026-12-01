@@ -36,17 +36,17 @@ func test_recipe_values_are_pinned() -> void:
 	assert_almost_eq(_look.corp_tint, 0.18, 1e-6)
 	assert_almost_eq(_look.terr_tint, 0.12, 1e-6)
 	assert_almost_eq(_look.corp_wealth, 0.8, 1e-6)
-	assert_almost_eq(_look.grime_age, 1.1, 1e-6)
+	assert_almost_eq(_look.grime_age, 0.01, 1e-6)  # RF1 re-pin: WIP look1 e40d37720 (designer 2026-11-23, title-plate look: clean city, grime nearly off)
 	assert_almost_eq(_look.splash_dark, 0.45, 1e-6)
 	assert_almost_eq(_look.streak_per_10m, 1.4, 1e-6)
 	assert_almost_eq(_look.crown_dark, 0.18, 1e-6)
 	assert_almost_eq(_look.patch_share, 0.14, 1e-6)
 	assert_eq(Array(_look.patch_land), [&"informal", &"residential_low", &"mixed"])
 	# fill3 (art): the ramp leans mauve-violet against the game's cool district grade (the keyframe's ramp208 is neutral; DECISIONS).
-	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.13, 0.10, 0.20)), "fill3 ramp shadow")
-	assert_true(_look.ramp_mid.is_equal_approx(Color(0.34, 0.27, 0.42)), "fill3 ramp mid")
-	assert_true(_look.ramp_lit.is_equal_approx(Color(0.66, 0.54, 0.66)), "fill3 ramp lit")
-	assert_almost_eq(_look.albedo_glow, 0.10, 1e-6)
+	assert_true(_look.ramp_shadow.is_equal_approx(Color(0.12, 0.09, 0.145)), "look1 ramp shadow (RF1 re-pin, e40d37720)")
+	assert_true(_look.ramp_mid.is_equal_approx(Color(0.235, 0.208, 0.298)), "look1 ramp mid")
+	assert_true(_look.ramp_lit.is_equal_approx(Color(0.39, 0.333, 0.455)), "look1 ramp lit")
+	assert_almost_eq(_look.albedo_glow, 0.0, 1e-6)  # RF1 re-pin: look1 e40d37720
 	assert_almost_eq(_look.floor_reroll, 0.30, 1e-6)
 	assert_almost_eq(_look.crest_red_share, 0.20, 1e-6)
 	assert_eq(_look.curtain_k, Vector2(0.55, 1.0))
@@ -77,9 +77,9 @@ func test_wealth_bands_look_distinct() -> void:
 	assert_eq(rich["family"], &"glass", "the rich keep the curtain wall")
 	assert_true((rich["roof"] as Color).is_equal_approx(_look.roof_clean), "a rich roof is clean")
 	assert_false((poor["roof"] as Color).is_equal_approx(_look.roof_clean), "a poor roof is tar")
-	assert_gt(float(poor["grime"]), 0.6, "poor and old reads grimy")
+	assert_gte(float(poor["grime"]), float(rich["grime"]), "poor is never cleaner than rich (look1: grime nearly off, RF1 re-pin)")
 	assert_lt(float(rich["grime"]), 0.05, "rich and new reads clean")
-	assert_gt(float(poor["jitter"]), float(rich["jitter"]) + 0.1, "grimy facets are rougher")
+	assert_gte(float(poor["jitter"]), float(rich["jitter"]), "facets are never smoother on the rich (look1 facet_jitter 0, RF1 re-pin)")
 	var dc := (poor["facade"] as Color)
 	var dr := (rich["facade"] as Color)
 	assert_gt(Vector3(dc.r - dr.r, dc.g - dr.g, dc.b - dr.b).length(), 0.1, "the facade colours differ")
@@ -87,7 +87,7 @@ func test_wealth_bands_look_distinct() -> void:
 	var last := 2.0
 	for w: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
 		var g := CityLook208.grime(_look, w, 0.4)
-		assert_lt(g, last, "grime falls with wealth (%.1f)" % w)
+		assert_lte(g, last, "grime never rises with wealth (%.1f)" % w)
 		last = g
 
 
@@ -100,8 +100,8 @@ func test_window_mix_and_lit_share() -> void:
 	for k: Variant in CityLook208.window_mix(_look, &"walkup", 0.5):
 		s += float(CityLook208.window_mix(_look, &"walkup", 0.5)[k])
 	assert_almost_eq(s, 1.0, 1e-5, "a lerped mix still sums to 1")
-	assert_almost_eq(CityLook208.lit_share(_look, &"walkup", 0.0), 0.5 * 1.15, 1e-6, "lit_base x age_k")
-	assert_almost_eq(CityLook208.lit_share(_look, &"corp_tower", 1.0), 0.35 * 1.1, 1e-6)
+	assert_almost_eq(CityLook208.lit_share(_look, &"walkup", 0.0), minf(0.5 * 1.15, _look.lit_max), 1e-6, "lit_base x age_k, capped at lit_max (look1 0.25, RF1 re-pin)")
+	assert_almost_eq(CityLook208.lit_share(_look, &"corp_tower", 1.0), minf(0.35 * 1.1, _look.lit_max), 1e-6)
 
 
 func test_pack_fills_the_shader_layout() -> void:
@@ -162,11 +162,11 @@ func test_fill2_window_grid_and_landmark_ramp() -> void:
 
 func test_fill3_body_keep_and_window_factor() -> void:
 	# fill3 / fill4: 60 % of the game's own per-building hue is kept under the swatch; the look's window emission is halved.
-	assert_almost_eq(_look.body_keep, 0.6, 1e-6)
-	assert_almost_eq(_look.win_emit_k, 0.5, 1e-6)
+	assert_almost_eq(_look.body_keep, 0.65, 1e-6)  # RF1 re-pin: COV1+COV2 723ce4535 (0.4 at look1)
+	assert_almost_eq(_look.win_emit_k, 0.3, 1e-6)  # RF1 re-pin: look1 e40d37720
 	var u := CityLookApply.pack(_look, 1.667)
-	assert_almost_eq(float(u[&"lk_body_keep"]), 0.6, 1e-6)
-	assert_almost_eq(float(u[&"lk_win_k"]), 0.5, 1e-6)
+	assert_almost_eq(float(u[&"lk_body_keep"]), 0.65, 1e-6)
+	assert_almost_eq(float(u[&"lk_win_k"]), 0.3, 1e-6)
 	var off := CityLookConfigData.new()
 	assert_almost_eq(off.body_keep, 0.0, 1e-6, "default keeps none of the body (fill2 picture)")
 	assert_almost_eq(off.win_emit_k, 1.0, 1e-6, "default window factor is identity")

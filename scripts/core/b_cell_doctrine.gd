@@ -46,7 +46,7 @@ static func docs() -> Dictionary:
 				if r != null:
 					_docs[String(r.id)] = r
 		_ids = _docs.keys()
-		_ids.sort()
+		IdSort.sort_ids(_ids)
 	return _docs
 
 
@@ -115,7 +115,7 @@ func sync() -> void:
 		var rng := ProtoRng.from_state(crack_seed(C.seed, C.root_hits))
 		C.root_dmg.append(whole[rng.next_below(whole.size())])
 		C.root_hits += 1
-		C.root_dmg.sort()
+		IdSort.sort_ids(C.root_dmg)
 
 
 ## The wedge `w` is cracked.
@@ -184,7 +184,7 @@ func refresh() -> void:
 		return
 	var on_at: Dictionary = {}
 	var ws: Array = C.doc.keys()
-	ws.sort()
+	IdSort.sort_ids(ws)
 	for w in ws:
 		if cracked(int(w)):
 			continue
@@ -216,7 +216,7 @@ static func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
 func digest() -> Dictionary:
 	var C := _c()
 	var ws: Array = C.doc.keys()
-	ws.sort()
+	IdSort.sort_ids(ws)
 	var doc_parts: PackedStringArray = PackedStringArray()
 	for w in ws:
 		doc_parts.append("%d:%s" % [int(w), String(C.doc[w])])

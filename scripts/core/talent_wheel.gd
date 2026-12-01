@@ -180,7 +180,7 @@ static func overlaps(c: int) -> Array[int]:
 		for j in cfg().ring_counts[r + 1]:
 			if inner_of(r + 1, j).has(idx):
 				out.append(cell(r + 1, j))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -196,7 +196,7 @@ static func borders(c: int) -> Array[int]:
 		var j: int = cell(r, posmod(idx + d, n))
 		if j != c and not out.has(j):
 			out.append(j)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -206,7 +206,7 @@ static func touches(c: int) -> Array[int]:
 	for j in borders(c):
 		if not out.has(j):
 			out.append(j)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

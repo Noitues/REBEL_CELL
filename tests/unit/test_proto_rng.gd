@@ -47,7 +47,7 @@ func _stream_row(name_prefix: String) -> Dictionary:
 
 func test_every_stream_matches_its_20_samples_bit_for_bit() -> void:
 	var streams: Array = _rng_doc["streams"]
-	assert_eq(streams.size(), 11)
+	assert_eq(streams.size(), 13, "11 + the cell crack and cell offer streams (V53 export, e5899b1da)")
 	for s in streams:
 		var smp: Dictionary = s["samples_seed_1"]
 		var r := ProtoRng.from_state(_i(smp["initial_state"]))

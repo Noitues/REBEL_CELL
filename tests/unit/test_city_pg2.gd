@@ -10,7 +10,8 @@ const SEEDS: Array[int] = [1, 2, 3]
 ## earlier value is kept; the baseline copy pins the PG0 corridors (highway 90, rail 30, wall 70 m, no deck-footprint road band).
 ## DENSE5 (2026-11-21): re-taken: the wider sprawl fade / streets (campaign_config) move the switches-off city too.
 ## COV2 (2026-11-23): re-pinned; the switches-off city moved with the WIP metropolis density and the coverage-first build (DECISIONS "COV2").
-const TODAY_GOLDEN: Dictionary = {1: "1a1599c016756007281712bafd08a755e3218ac265cb23162dc382cc490bb6e5", 2: "03d38b86eaf8ebecaab661f1a434a23577268a42030f0ceab54985423625134f", 3: "03db4dcb29fa5c60e4f687f9ad0be498f5d6009a3b11888860b38dacf29c5076"}
+## RF1 re-pin: PTN1 CY7 (281d9f47e, designer review 2026-11-25) cut the sprawl onto the hills (city_a2_sprawl_fade 12..50 -> 1..2, streets 40 -> 4), which moves the city hash on purpose (DECISIONS PTN1).
+const TODAY_GOLDEN: Dictionary = {1: "c1dc24f450bf8a9ccfcfd69d18a456ab18fd8184dca2b6a323595bd366112166", 2: "466153995f3d97338d63295951089bc5e0d27fcfb47ddef43bbed35bb538b94d", 3: "1e5116faab09e5848c3ec5dfeadeee3ffeb4095e35529e7b9a893b5e853607ab"}
 ## Pinned 12-hex prefixes of the digests of the zone map and the density field (a rule change moves them on purpose: re-pin with the DECISIONS entry).
 ## DENSE3 (designer 2026-11-20): seed 1 zone and density re-pinned, the elevated roads take the deck footprint lots only (the zone map reads the road raster) and the rail / wall clearances are narrowed.
 const ZONE_DIGESTS: Dictionary = {1: "3be7a6d8b98a", 2: "fb1cd112ad3e", 3: "a04e9dd13159"}  # COV1 (2026-11-23): plan parks and cemeteries built over (metropolis density), re-pinned

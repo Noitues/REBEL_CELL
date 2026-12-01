@@ -34,6 +34,7 @@ const ALLOWED: Array[String] = [
 	"wheel_state.gd:status_ints", "result_chip_model.gd:seen_statuses",
 	"halcyon_hq_graph.gd:picks",   # Halcyon v2: next-layer column indices (ints)
 	"raid_search.gd:out", "raid_search.gd:vs",   # RB1 raid bot: sealed A indexes (ints) / option values (floats)
+	"b_reward_screen.gd:letters", "nb_painter.gd:xs",   # RF1: a PackedStringArray of single letters (text order is its natural order) / PackedFloat32Array x positions (IdSort takes an Array, a packed one would not sort in place)
 	"city_netrun_plate.gd:out",   # RC3 plate view: prisms_on, an Array[int] of prism indices (numeric)
 ]
 

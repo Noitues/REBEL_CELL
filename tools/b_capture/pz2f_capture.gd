@@ -92,7 +92,7 @@ func _arrival(sv: StreetView, tag: String) -> void:
 func _walls(sv: StreetView) -> String:
 	var out: Array = []
 	var ids: Array = sv.lot.plugs.keys()
-	ids.sort()
+	IdSort.sort_ids(ids)
 	for id: Variant in ids:
 		out.append("%d:%.2f" % [int(id), sv.lot.wall_of(int(id))])
 	return " ".join(out)

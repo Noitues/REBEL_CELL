@@ -17,9 +17,11 @@ func before_each() -> void:
 	_saved = {"lockerRule": K.levers["lockerRule"], "lockerPackSpare": K.levers["lockerPackSpare"], "armoryRule": K.levers["armoryRule"]}
 	# v44 (SY4d): these are the v43 locker cases; the armory's raid-end spares (test_raid_armory) are off here
 	K.levers["armoryRule"] = 0
+	BCampaignSession.roster_rule_override = 0  # RF1 (PV2 55a8f59e5): these are the page's rosterRule 0 starts (two classes picked), not the paired start
 
 
 func after_each() -> void:
+	BCampaignSession.roster_rule_override = -1
 	var K: TakeoverContent = TakeoverContent.shared()
 	for k in _saved:
 		K.levers[k] = _saved[k]

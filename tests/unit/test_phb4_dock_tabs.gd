@@ -45,7 +45,10 @@ func test_a_tab_press_opens_and_closes_its_book_and_the_tabs_travel() -> void:
 	assert_eq(b.open_id, BHudBooks.ARCHIVE)
 	await wait_frames(2)
 	b.complete_motion()
-	assert_eq(b.get_child(b.get_child_count() - 1), b.dock, "the dock stays above the book")
+	# PT5a: the CLOSE sticker stands above the book and the tabs, so the dock is the top child below it
+	var top: int = b.get_child_count() - 1
+	assert_eq(b.get_child(top).name, &"CloseSticker", "the CLOSE sticker is the top child of the open book")
+	assert_eq(b.get_child(top - 1), b.dock, "the dock stays above the book, under the CLOSE sticker")
 	assert_eq(b.dock.t, 1.0, "open: the dock stands at t 1")
 	b.tabs[0].pressed.emit()
 	assert_eq(b.open_id, BHudBooks.ARCHIVE, "one book at a time")

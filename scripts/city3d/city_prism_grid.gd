@@ -153,7 +153,7 @@ func in_lot_box(lo: Vector2i, hi: Vector2i) -> Array[int]:
 	var out: Array[int] = []
 	for n: int in seen:
 		out.append(n)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -166,5 +166,5 @@ func covering(lots: Dictionary) -> Array[int]:
 	var out: Array[int] = []
 	for n: int in seen:
 		out.append(n)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out

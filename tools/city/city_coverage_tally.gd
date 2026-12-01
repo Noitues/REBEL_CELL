@@ -63,7 +63,7 @@ func _ready() -> void:
 				cs.class_at(l.x, l.y) if cs != null else -1]
 			by[key] = int(by.get(key, 0)) + 1
 		var keys: Array = by.keys()
-		keys.sort()
+		IdSort.sort_ids(keys)
 		for key: String in keys:
 			print("  WHY seed=%d n=%d %s" % [s, by[key], key])
 		for i in mini(list_n, un.size()):

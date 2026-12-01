@@ -28,7 +28,8 @@ func test_the_mix_has_variety_and_follows_the_district() -> void:
 			cyl_orbital += 1 if o["kind"] == CityShapeKit.Kind.CYL else 0
 		cyl_meridian += 1 if (not m.is_empty() and m["kind"] == CityShapeKit.Kind.CYL) else 0
 	assert_gte(kinds.size(), 6, "setbacks, podiums, cylinders, chamfers, rounds, slants ... all appear")
-	assert_gt(cyl_orbital, cyl_meridian, "orbital towers are rounder than meridian blocks")
+	# RF1 re-pin: the plate look (WIP look1 e40d37720, designer 2026-11-23) gives every district one weight row, so no district is rounder
+	assert_eq(cyl_orbital, cyl_meridian, "every district draws the same shape mix (look1 shape_weights)")
 
 
 func test_tall_only_kinds_never_on_low_buildings() -> void:

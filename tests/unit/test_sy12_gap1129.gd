@@ -172,6 +172,8 @@ func test_tier_three_fights_gain_corp_integrity_only_under_gap1129() -> void:
 	var q := TakeoverFightRequest.new()
 	q.arch = String(C.wheels.keys()[0])
 	var keep: Variant = C.levers["gap1129"]
+	var keep30: Variant = C.levers["gap1130"]  # RF1: this is the V57 rule (gap1129 alone); the V59 netrun targets (gap1130) have their own tests
+	C.levers["gap1130"] = 0
 	var hp: Callable = func(row: int, type: String) -> int:
 		q.row = row
 		q.node_type = type
@@ -183,10 +185,11 @@ func test_tier_three_fights_gain_corp_integrity_only_under_gap1129() -> void:
 	C.levers["gap1129"] = 1
 	var f := C.fight_config
 	assert_eq(hp.call(4, "fight"), v56_4, "row 4 unchanged")
-	assert_eq(int(hp.call(5, "fight")) - v56_5, f.t3a_hp, "row 5: +t3aHp")
-	assert_eq(int(hp.call(6, "fight")) - v56_6, f.t3b_hp, "row 6: +t3bHp")
+	assert_eq(int(hp.call(5, "fight")) - v56_5, C.lv("t3aHp"), "row 5: +t3aHp (the V57 lever values at gap1130 0: 5 / 6; the live config carries the V59 5 / 5)")
+	assert_eq(int(hp.call(6, "fight")) - v56_6, C.lv("t3bHp"), "row 6: +t3bHp")
 	assert_eq(hp.call(5, "elite"), TakeoverSetup.fight_config(_q_of(q, 5, "elite"), C).hp_bonus)
 	C.levers["gap1129"] = keep
+	C.levers["gap1130"] = keep30
 	assert_gt(f.t3a_hp, 0)
 
 

@@ -69,7 +69,9 @@ func test_roster_book_opens_an_operative_and_goes_back() -> void:
 	assert_true(rb.open_op(first))
 	assert_eq(rb.op_id, first)
 	assert_eq(picked, [first])
-	assert_not_null(rb.find_child("Circuit", true, false), "the spread carries the talent circuit")
+	# PTT2b: the live rule shows the talent sticker wheel; the pen circuit is the prototype's (wheel off) page
+	var talents_at: String = "Wheel" if g.wheel_on() else "Circuit"
+	assert_not_null(rb.find_child(talents_at, true, false), "the spread carries the talent %s" % talents_at)
 	assert_false(rb.open_op(-5), "an unknown operative opens nothing")
 	assert_true(rb.back(), "BACK from a spread goes to the crew page")
 	assert_eq(rb.op_id, -1)

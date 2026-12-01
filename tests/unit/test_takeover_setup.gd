@@ -13,6 +13,11 @@ var _rows: Dictionary = {}
 func before_all() -> void:
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(INPUTS))
 	_rows = (j as Dictionary)["fights"]
+	TakeoverContent.pin_legacy_levers(true)  # RF1: these goldens were recorded at gap1129 0 (SY12 / SY16 levers), like test_takeover_golden_fights
+
+
+func after_all() -> void:
+	TakeoverContent.pin_legacy_levers(false)
 
 
 func test_every_golden_fight_config_equals_the_page() -> void:

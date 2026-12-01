@@ -28,7 +28,7 @@ func _state(seed: int) -> BCampaignState:
 
 func _map(seed: int) -> BCityMap:
 	if not _maps.has(seed):
-		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
+		_maps[seed] = BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg, 0)  # RF1 (PZ2ON, pz2b..e): the old RC4b run placement (stretch 0); the final stretch has test_pz2b_final_stretch
 	return _maps[seed]
 
 
@@ -218,7 +218,7 @@ func test_plan_is_deterministic() -> void:
 	assert_eq(Underground.slots_along(edge, ucfg, 7), Underground.make(edge, ucfg, 7).slots())
 	for seed in SEEDS:
 		var a := _map(seed)
-		var b := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg)
+		var b := BCitySource.map_for(_state(seed), RngStreams.city_seed_for(seed), TIERS, ccfg, 0)
 		var id: String = _ids(_state(seed))[0]
 		var st := _street(_state(seed), id)
 		assert_eq(a.underground_of(id, st).digest(), b.underground_of(id, st).digest(), "seed %d: the same strata from two maps" % seed)

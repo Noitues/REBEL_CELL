@@ -84,7 +84,7 @@ func seam_ends(combo: Dictionary) -> PackedVector2Array:
 
 func _sorted_wedges() -> Array:
 	var ws: Array = doc.keys()
-	ws.sort()
+	IdSort.sort_ids(ws)
 	return ws
 
 

@@ -112,10 +112,15 @@ func test_party_walls_carry_no_windows() -> void:
 
 
 func test_the_window_to_wall_ratio_of_each_type_is_in_its_band() -> void:
+	# RF1: the bands belong to the rule's own window widths (the schema's 0.8 / 0.6); the plate look (WIP look1 e40d37720, designer
+	# 2026-11-23) narrows the shipped windows to 0.4 / 0.3 on purpose, which is a look value, not the rule.
+	var rule_cfg: CityConfig = cfg.duplicate()
+	rule_cfg.fr_one_win_k = 0.8
+	rule_cfg.fr_two_win_k = 0.6
 	for type in 4:
 		var band: Vector2 = cfg.fr_wwr_bands[type]
 		for two in 2:
-			var r: float = FacadeRules.wwr(cfg, _spec(type, FacadeRules.FACE_FRONT, false, two), 30.0, 60.0 if type != FacadeRules.TYPE_IND else 8.0)
+			var r: float = FacadeRules.wwr(rule_cfg, _spec(type, FacadeRules.FACE_FRONT, false, two), 30.0, 60.0 if type != FacadeRules.TYPE_IND else 8.0)
 			assert_between(r, band.x, band.y, "type %d (two windows %d): window-to-wall %.3f in %s" % [type, two, r, band])
 
 

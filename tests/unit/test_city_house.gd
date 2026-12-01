@@ -117,7 +117,7 @@ func test_other_landmark_grounds_stay_as_authored() -> void:
 func test_no_roof_rims_in_the_city_config() -> void:
 	var cfg: CityConfig = CITY_CONFIG
 	assert_eq(cfg.corp_neon_roof_share, 0.0, "no corp-colour roof outline")
-	assert_eq(cfg.roof_trim_share, 0.0, "no neon roof trim")
+	assert_eq(cfg.roof_trim_share, 0.08, "the plate look keeps a thin neon roof trim (WIP look1 e40d37720, designer 2026-11-23: cyan / pink only on roof trim; RF1 re-pin)")
 	assert_eq(cfg.neon_edge_share, 0.0, "no lit stepped-roof edges")
 
 
