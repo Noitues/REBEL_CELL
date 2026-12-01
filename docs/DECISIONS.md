@@ -18566,3 +18566,6 @@ Merged game-v2 d46ba65aa exactly (not the tip) into port-b/sy23 (one conflict, g
 
 ### 2026-12-01 Designer: art for the four C5 raid units now
 Designer asked whether the four new raid units (Aegis Walker, Shade Rover, Crawler, Scrap Swarm) get art now or after playing the new raids: "A" (route now). Sent to the art-pass session; placeholders (existing machine looks) stay until art hands back.
+
+### 2026-12-01 Designer: wheels summary rulings (port follow-ups)
+Per game-v2 DECISIONS "Designer rulings on the wheels summary": two wheels stay (talent wheel per operative, doctrine wheel on /root). Art ask relayed to art-pass: doctrine visuals and reward page distinct from talents (designer: "mock up some doctrine visuals that are distinct from talents but still thematic to our art bibile"). Coming: /root wheel = 6-8 doctrine wedges each split into integrity sub-wedges; one corrupted sub-wedge disables the doctrine; repair made valuable. The port's PCW1 cell layer is NOT rebuilt until the prototype sends the ruled size and lever.
