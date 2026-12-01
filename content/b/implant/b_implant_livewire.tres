@@ -11,6 +11,7 @@ text = "Live wire: the first segment you take each turn fires once for you at on
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = true
 build = "FIRE"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

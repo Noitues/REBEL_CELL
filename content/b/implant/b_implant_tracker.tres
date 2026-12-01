@@ -11,6 +11,7 @@ text = "Tracker: every MARKED corp segment takes 1 damage at the start of each E
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+new_1130 = false
 ops = {
 "base": [{
 "on": "end.marks",

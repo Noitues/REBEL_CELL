@@ -16,6 +16,7 @@ credits_start = 0
 energy_warn = 3
 forecast = 1
 gap1129 = 1
+gap1130 = 1
 heat_hack = 3
 heat_minor_every = 0
 heat_raid_pct0 = -15

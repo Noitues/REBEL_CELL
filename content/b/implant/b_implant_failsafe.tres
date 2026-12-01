@@ -11,6 +11,7 @@ text = "Corp escalation starts 1 turn later in every fight."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+new_1130 = false
 ops = {
 "base": [{
 "field": "esc_from",

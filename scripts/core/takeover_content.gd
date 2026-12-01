@@ -41,7 +41,7 @@ static var _shared: TakeoverContent = null
 
 ## SY12 (V57): the legacy goldens (golden_port, TakeoverFightConfig.proto_replay, tests only) were recorded at gap1129 0 (export README:
 ## replay env gap1129:0). Their v56 values of the levers the gap pass moved; the live game never reads this table.
-const LEGACY_V56: Dictionary = {"gap1129": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
+const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "fireHardHp": 6, "fireSuppressN": 6, "b18Focus": 3, "b18Line": 6,
 	"siteRaidHp25": 140, "siteRaidHp50": 90, "siteRaidHp75": 80, "siteRaidWavePct75": 60,
 	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
 	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0}
@@ -104,9 +104,37 @@ func load_all() -> void:
 			fight_config = res
 
 
+## SY16 (page GAPLV / GAP30): the levers the V59a pass moved or added read their old value while the master lever is off.
+## v56 values (gap1129 0): the new levers 0, powerConvMax 3, disWindowPer / Max 4 (t3aHp / t3bHp are not read at gap1129 0).
+const GAP1129_OFF: Dictionary = {"t2Hp": 0, "t2Pro": 0, "t2Ctr": 0, "bossHpAdd": 0, "fwHp": 0, "gyHp": 0, "bkHp": 0, "nzHp": 0, "cnt3Pct": 0,
+	"powerConvMax": 3, "disWindowPer": 4, "disWindowMax": 4, "t3aHp": 0, "t3bHp": 0}
+## v58-3 values (gap1130 0, gap1129 1): the same, with the tier 3a / 3b integrity of V57 (5 / 6).
+const GAP1130_OFF: Dictionary = {"t2Hp": 0, "t2Pro": 0, "t2Ctr": 0, "bossHpAdd": 0, "fwHp": 0, "gyHp": 0, "bkHp": 0, "nzHp": 0, "cnt3Pct": 0,
+	"powerConvMax": 3, "disWindowPer": 4, "disWindowMax": 4, "t3aHp": 5, "t3bHp": 6}
+
+
+## SY16: a copy of this content with some lever values replaced (the tables are shared, the lever table is its own). A session whose
+## header levers set the master levers gap1129 / gap1130 plays its fights, street and rewards on this copy (page CL.gap1130).
+func with_levers(over: Dictionary) -> TakeoverContent:
+	var k := TakeoverContent.new()
+	for p in get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0:
+			k.set(String(p["name"]), get(String(p["name"])))
+	k.levers = levers.duplicate()
+	for id in over.keys():
+		if k.levers.has(id):
+			k.levers[id] = over[id]
+	return k
+
+
 ## A lever value by its page id; fails loudly on an unknown id (the importer guarantees every op lever exists).
 func lever(id: String) -> Variant:
 	assert(levers.has(id), "unknown lever %s" % id)
+	if GAP1130_OFF.has(id):
+		if int(levers.get("gap1129", 1)) == 0:
+			return GAP1129_OFF[id]
+		if int(levers.get("gap1130", 1)) == 0:
+			return GAP1130_OFF[id]
 	return levers.get(id, 0)
 
 

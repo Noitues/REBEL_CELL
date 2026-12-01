@@ -11,6 +11,7 @@ text = "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). 
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false
 build = "DELAY"
+new_1130 = false
 ops = {
 "base": [{
 "n": {

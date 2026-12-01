@@ -51,7 +51,7 @@ func test_shipped_resources_equal_the_export_counts_and_hash() -> void:
 	var summary: Dictionary = _lib.summary()
 	assert_eq(int(summary["card"]["count"]), 180)
 	assert_eq(int(summary["fight_plan"]["count"]), 337, "v45: one fight plan per wheel x strength row (SY5)")
-	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 617, "617 non-raid levers (v58d: +2 mixRule, soloSplit; v58c: +2, junkGlitch, stickerFixed; v58: +1 siteShield; v57: +6, gap1129, aimRepair, botBenchOne, botLoseFirst, t3aHp, t3bHp; v56: +1, botLevelStar; v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
+	assert_eq(int(summary["fight_config"]["count"]) + int(summary["street_config"]["count"]) + int(summary["campaign_config"]["count"]), 628, "628 non-raid levers (v59a: +11, gap1130, t2Hp, t2Pro, t2Ctr, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct, pilotN; v58d: +2 mixRule, soloSplit; v58c: +2, junkGlitch, stickerFixed; v58: +1 siteShield; v57: +6, gap1129, aimRepair, botBenchOne, botLoseFirst, t3aHp, t3bHp; v56: +1, botLevelStar; v55: +4, streetBranch, gridSource, streetStarts, streetMaxLinks; v54: +1, wheelRule; v53: +5, cellRule, cellSlots, cellPickN, cellMilestones, botCellFirst; v52: +22 over v50, the v51 / v52 levers; v50: supOverride; v47: 13 route levers; v46: mergeAnytime; v45: planRule, openLen, enrageTurn; v44: armoryRule, armoryCityOffers, armoryCityDevices, lockerMax, siteStockMax; v40: 10 campaign dock levers; v41: 5 supporter levers; v42: slotRule, slotShare, remoteReach, 5 opening levers; v43: lockerRule, lockerPackSpare)")
 	assert_eq(int(summary["raid_config"]["count"]), 290, "290 raid levers (v54: wheelRule; v50: supOverride; v44: armoryRule, resupplyOffers, resupplyReroll, resupplyAuction; v40: 11 dock levers incl. dockHq; v41: 5 supporter levers; v42: slotRule, slotShare)")
 	assert_eq(int(summary["weapon"]["count"]), 25)
 	assert_eq(int(summary["ref_crew"]["count"]), 60)
@@ -95,6 +95,18 @@ func test_every_id_is_namespaced_and_collides_with_no_old_content() -> void:
 	expected += 23
 	assert_eq(b_ids, expected, "every Campaign B resource is registered once")
 	registry.free()
+
+
+## SY16: the V59a rows carry new_1130; the ids are listed apart (new_1130.json) and the flag stays on the row for BImplantData.new_1130.
+func test_new_1130_tags_are_listed_apart() -> void:
+	var lib: RefCounted = Lib.new()
+	var data: Dictionary = {"implants": [{"id": "P", "new_1130": true}, {"id": "Q"}, {"id": "R", "new_1129": true}]}
+	lib._collect_new("file", data, "file", 0)
+	assert_eq(lib.new_tagged_1130, {"file.implants": ["P"]}, "new_1130 ids by kind")
+	assert_eq(lib.new_tagged, {"file.implants": ["R"]}, "new_1129 list unchanged")
+	assert_true(JSON.stringify(data).contains("new_1130"), "the flag stays on the row")
+	assert_eq(_lib.new_tagged_1130.get("implants.implants", []), ["PILOTLIGHT"], "the export's only new_1130 row")
+	assert_true((load("res://content/b/implant/b_implant_pilotlight.tres") as BImplantData).new_1130)
 
 
 ## SY7: the new_1129 tag is stripped from the rows and listed by kind; the start config is generated from start_config.json.
@@ -155,7 +167,7 @@ func test_the_raid_kit_is_imported() -> void:
 	var report: String = "
 ".join(_lib.report)
 	assert_false(report.contains("skipped"), "nothing is skipped any more")
-	assert_true(report.contains("907 levers = 907 imported"), "all 907 levers are imported (v58d: +2 mixRule, soloSplit; v58c: +2 junkGlitch, stickerFixed; v58: +1 siteShield; v57: +6; v56: +1 botLevelStar; v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
+	assert_true(report.contains("918 levers = 918 imported"), "all 918 levers are imported (v59a: +11; v58d: +2 mixRule, soloSplit; v58c: +2 junkGlitch, stickerFixed; v58: +1 siteShield; v57: +6; v56: +1 botLevelStar; v55: +4; v54: +2 wheelRule; v53: +5; v52: +22; v50: +2; v43: +2; v44: +9; v45: +3; v46: +1; v47: +13)")
 	assert_eq(_lib.configs["raid"]["fields"].size(), 290, "290 raid levers in BRaidConfigData")
 	var raid: BRaidConfigData = load("res://content/config/b_raid_config.tres")
 	assert_eq(typeof(raid.bot_slot_tie), TYPE_FLOAT, "a float raid lever is typed float")

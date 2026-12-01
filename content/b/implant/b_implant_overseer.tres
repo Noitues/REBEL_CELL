@@ -11,6 +11,7 @@ text = "Overseer: at every END TURN your weakest segment gains 1 integrity per P
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+new_1130 = false
 ops = {
 "base": [{
 "on": "end.pre",

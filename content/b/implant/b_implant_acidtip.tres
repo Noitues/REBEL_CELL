@@ -11,6 +11,7 @@ text = "Acid tip: the first payload each turn that puts virus on a corp segment 
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

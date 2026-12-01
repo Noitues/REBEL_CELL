@@ -11,6 +11,7 @@ text = "Gyro stabilizer: NUDGE draws 1 more payload (POINTER)."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = false
 build = "POINTER"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

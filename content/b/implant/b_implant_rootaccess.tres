@@ -11,6 +11,7 @@ text = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: 
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
 build = "DISABLE"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

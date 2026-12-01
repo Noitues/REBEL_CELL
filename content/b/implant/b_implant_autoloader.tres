@@ -11,6 +11,7 @@ text = "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) d
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
+new_1130 = false
 ops = {
 "base": [{
 "add": {

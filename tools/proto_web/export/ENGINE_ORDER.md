@@ -307,3 +307,15 @@ Old values (= the v58-2 page): `mixRule` 0, `hqRaidCapPct` 20, `soloSplit` 0, `s
 4. **HQ cap.** `hqRaidCapPct` is read by `hqCapOf(C)` (section I): at 100 the cap is the whole HQ, no per-raid cap.
 5. `RAID_COUNTER` (unit -> countering role) is data only: no rule reads it.
 Lever off: all six at the old values reproduce v58-2 (`golden_port` env line; `campaigns_layout` and `campaigns_gap0` carry the old values in their header levers). Tests: `replay_golden.js` (main set re-recorded under the v58-3 defaults, raid goldens re-recorded), `lever_fingerprint.js`.
+
+## T. Netrun fight targets C1-C6 (v59a, master lever `gap1130`, 1 default; 0 = the v58-3 build exactly)
+
+Designer 2026-11-30 (C1-C6). Corp-side integrity per fight row, read in `fightCfg0` `hpBonus` (the plan setup adds `cfg.hpBonus - PL.setup.hpBonus0` to every authored segment, so one lever moves every wheel of the row):
+1. **Row 4 (tier 2)**: `t2Hp` +11 integrity on every segment, `t2Pro` +2 TURRET / NODE protocol damage, `t2Ctr` +1 base counterattack (fights only, not elites).
+2. **Boss**: `bossHpAdd` +8 integrity on every segment.
+3. **Four tier 3 wheels** (rows 5 and 6): `archHp5(arch)` adds `fwHp` 7 (FIREWALL), `gyHp` 9 (GYRO), `bkHp` 3 (BUNKER), `nzHp` 6 (NOISE).
+4. `t3bHp` 6 -> 5 (the four wheel numbers move row 6 up).
+5. **Counter wheels at tier 3** (`cnt3Pct`): a hash of (street seed, node id) turns that share of tier 3 street fights (`n.tier >= 5`, type fight, not elite / rack / boss) into NULL FIELD (counters POWER) or FAILOVER (counters DISABLE), chosen by a second hash bit; skipped when it would be the only way through (`routeAround`). No stream is touched. Existing wheels, no new rule.
+6. **PILOT LIGHT** (new implant, FIRE; `new_1130`; offered only with `gap1130` 1): at END TURN every TURRET and NODE you own that is not already locked on fires `pilotN` times, after the pointers and the lock-ons (`endTurn`, the lock-on loop).
+7. POWER / DISABLE card numbers: `powerConvMax` 3 -> 1, `disWindowPer` 4 -> 3, `disWindowMax` 4 -> 3.
+Lever off: `gap1130` 0 reproduces v58-3 (the new levers read 0, `t3bHp` 6, the three card levers 3 / 4 / 4; PILOT LIGHT is never rolled). Tests: `replay_golden.js`, `lever_fingerprint.js '{"gap1130":0}'`, the bench `fights` table.

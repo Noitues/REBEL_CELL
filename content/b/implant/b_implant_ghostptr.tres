@@ -11,6 +11,7 @@ text = "Ghost pointer: a teal pointer at the upper right also fires at END TURN,
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
+new_1130 = false
 ops = {
 "base": [{
 "op": "rule_mod",

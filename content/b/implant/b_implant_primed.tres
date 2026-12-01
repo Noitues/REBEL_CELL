@@ -11,6 +11,7 @@ text = "Primed: the first payload you play each fight that takes a segment draws
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = true
 build = "DRAW"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

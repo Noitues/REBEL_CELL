@@ -11,6 +11,7 @@ text = "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SH
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+new_1130 = false
 ops = {
 "base": [{
 "add": {

@@ -11,6 +11,7 @@ text = "Antibody: THROTTLED and JAMMED HAND never land on you."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+new_1130 = false
 ops = {
 "base": [{
 "op": "rule_mod",

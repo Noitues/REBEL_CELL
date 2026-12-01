@@ -11,6 +11,7 @@ text = "Dossier chip: the 2 corp segments with the least integrity start every f
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+new_1130 = false
 ops = {
 "base": [{
 "on": "fight.start",

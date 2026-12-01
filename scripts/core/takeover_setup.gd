@@ -19,7 +19,33 @@ const OPEN_BROKE: int = 1000
 static func _gap_hp(q: TakeoverFightRequest, F: BFightConfigData, C: TakeoverContent) -> int:
 	if q.node_type != "fight" or C.lv("gap1129") == 0 or TakeoverFightConfig.proto_replay:
 		return 0
-	return F.t3a_hp if q.row == 5 else (F.t3b_hp if q.row == 6 else 0)
+	return C.lv("t3aHp") if q.row == 5 else (C.lv("t3bHp") if q.row == 6 else 0)
+
+
+## SY16 (page archHp5): extra integrity of four tier 3 wheels (C5; 0 for every other wheel and at gap1130 0).
+static func _arch_hp5(arch: String, C: TakeoverContent) -> int:
+	match arch:
+		"firewall":
+			return C.lv("fwHp")
+		"gyro":
+			return C.lv("gyHp")
+		"bunker":
+			return C.lv("bkHp")
+		"noise":
+			return C.lv("nzHp")
+	return 0
+
+
+## SY16 (page fightCfg0, V59a): the corp-side integrity of rows 4 (t2Hp), the boss (bossHpAdd) and the four tier 3 wheels (rows 5 and up).
+## The levers read 0 at gap1130 0 (TakeoverContent.lever), so this is 0 for the v58-3 build (and for the legacy goldens, which pin it).
+static func _v59_hp(q: TakeoverFightRequest, C: TakeoverContent) -> int:
+	if q.node_type == "boss":
+		return C.lv("bossHpAdd")
+	if q.node_type != "fight":
+		return 0
+	if q.row == 4:
+		return C.lv("t2Hp")
+	return _arch_hp5(q.arch, C) if q.row >= 5 else 0
 
 
 ## The fight config of a request (page `fightCfg(R, node)` and the street numbers after it).
@@ -42,8 +68,8 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.boss = boss
 	c.energy = F.energy
 	c.hand = F.hand + (1 if class_old and has_cls.call("FIXER") else 0)
-	c.counter = maxi(0, t.counter + F.counter_delta - F.counter_cut)
-	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0) + _gap_hp(q, F, C))
+	c.counter = maxi(0, t.counter + F.counter_delta - F.counter_cut + (C.lv("t2Ctr") if q.node_type == "fight" and q.row == 4 else 0))
+	c.hp_bonus = maxi(-2, t.hp + F.hp_delta + (C.lv("cntHp") if not wheel.cnt.is_empty() else 0) + wheel.hp + (F.early_hp if early else 0) + _gap_hp(q, F, C) + _v59_hp(q, C))
 	c.flip_hp = F.flip_hp + (tf.flip if tf != null else 0)
 	# v42 opening rule data (sequence_check start_bonus, page OPEN_START): extra start-segment integrity per wheel:row
 	c.start_hp = F.start_hp + int(C.rules.open_start.get("%s:%s" % [q.arch, "boss" if boss else ("elite" if elite else str(q.row))], 0))
@@ -124,8 +150,9 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.seq_plus = T.plan if T != null else 0
 	c.seq_hp = T.shield if T != null else 0
 	var tpro: int = T.pro if T != null else 0
-	c.pro["turret"] = int(c.pro["turret"]) + tpro
-	c.pro["node"] = int(c.pro["node"]) + tpro
+	var t2pro: int = C.lv("t2Pro") if q.node_type == "fight" and q.row == 4 else 0  # SY16 (V59a C6): tier 2 protocol damage, not in pro_plus
+	c.pro["turret"] = int(c.pro["turret"]) + tpro + t2pro
+	c.pro["node"] = int(c.pro["node"]) + tpro + t2pro
 	c.pro_plus = tpro
 	c.hit_runner = T.hit if T != null else 0
 	c.wall_n = T.wall if T != null else 0

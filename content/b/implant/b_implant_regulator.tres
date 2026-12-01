@@ -11,6 +11,7 @@ text = "Regulator: the free-payload limit is gone (zero-cost payloads stay free)
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "field": "free_per_turn",

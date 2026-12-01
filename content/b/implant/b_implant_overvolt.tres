@@ -11,6 +11,7 @@ text = "Overvolt: +1 energy every turn, but the counterattack is +1 in every fig
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "field": "energy_turn",

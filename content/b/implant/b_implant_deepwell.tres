@@ -11,6 +11,7 @@ text = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "field": "energy_turn1",

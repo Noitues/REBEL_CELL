@@ -11,6 +11,7 @@ text = "Every corp protocol hit and counterattack deals 1 less to your segments.
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+new_1130 = false
 ops = {
 "base": [{
 "add": -1,

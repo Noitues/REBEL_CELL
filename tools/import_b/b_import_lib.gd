@@ -192,6 +192,9 @@ const START_CONFIG_FILE := "b_start_config.tres"
 const NEW_FLAG := "new_1129"
 const DEFAULT_OUT := "res://tools/import_b/out"
 const NEW_LIST_FILE := "new_1129.json"
+## SY16: the V59a rows are tagged `new_1130: true` (offered only while the campaign lever gap1130 is 1); their ids go to their own list.
+const NEW_FLAG_1130 := "new_1130"
+const NEW_LIST_FILE_1130 := "new_1130.json"
 
 var errors: PackedStringArray = PackedStringArray()
 var report: PackedStringArray = PackedStringArray()
@@ -203,6 +206,8 @@ var kinds: Dictionary = {}
 var configs: Dictionary = {}
 ## SY7: kind ("<file>.<first-level key>") -> ids of the rows tagged new_1129 in the export.
 var new_tagged: Dictionary = {}
+## SY16: the same for the rows tagged new_1130.
+var new_tagged_1130: Dictionary = {}
 ## SY7: the start config values (field name -> typed value), built from start_config.json.
 var start_props: Dictionary = {}
 var wheel_props: Dictionary = {}
@@ -265,15 +270,23 @@ func _collect_new(kind: String, node: Variant, key: String, depth: int) -> void:
 				if not (new_tagged[kind] as Array).has(ident):
 					(new_tagged[kind] as Array).append(ident)
 			d.erase(NEW_FLAG)
+		if d.has(NEW_FLAG_1130):
+			if d[NEW_FLAG_1130] == true:
+				var ident30: String = String(d.get("id", d.get("name", key)))
+				if not new_tagged_1130.has(kind):
+					new_tagged_1130[kind] = []
+				if not (new_tagged_1130[kind] as Array).has(ident30):
+					(new_tagged_1130[kind] as Array).append(ident30)
+			# The flag stays on the row: BImplantData.new_1130 reads it (the lever gap1130 gates the offer).
 		for k in d.keys():
 			_collect_new(kind if depth > 0 else "%s.%s" % [kind, k], d[k], String(k), depth + 1)
 
 
 ## The new_1129 list as canonical JSON text (kinds sorted, ids sorted).
-func new_list_text() -> String:
+func new_list_text(tagged: Dictionary = new_tagged) -> String:
 	var out: Dictionary = {}
-	for k in new_tagged.keys():
-		var ids: Array = (new_tagged[k] as Array).duplicate()
+	for k in tagged.keys():
+		var ids: Array = (tagged[k] as Array).duplicate()
 		IdSort.sort_ids(ids)
 		out[k] = ids
 	return JSON.stringify(out, " ", true) + "\n"
@@ -1289,8 +1302,18 @@ func _build_singletons() -> void:
 		"open_check_rows_v44": export["sequence_check"]["rows_v44"],
 		"open_check_v44": export["sequence_check"]["check_v44"],
 	})
+	# SY16 (V59a, designer C6 "tier 2 losable"): the tier 2 plans (row 4) now cost run health on the first END TURN by design
+	# (t2Ctr, t2Pro), so the prototype's own check reports them; a violation on any other row is still an error.
+	var open_max: int = int(export["sequence_check"]["levers"]["openMaxLoss"])
+	var tier2_viol: int = 0
+	for crow in export["sequence_check"]["rows"]:
+		if (int(crow["max_loss"]) > open_max or int(crow["start_segment_broke"]) > 0) and String(crow["plan"]).ends_with(":4"):
+			tier2_viol += 1
+	if tier2_viol > 0:
+		report.append("sequence_check.json: %d tier 2 (row 4) plans exceed the opening rule by design (V59a C6)" % tier2_viol)
 	for vk in ["violations", "violations_v44"]:
-		if int(export["sequence_check"][vk]) != 0:
+		var allowed: int = tier2_viol if vk == "violations" else 0
+		if int(export["sequence_check"][vk]) != allowed:
 			_err("sequence_check.json: the prototype's opening check reports %d %s" % [int(export["sequence_check"][vk]), vk])
 	var vocab_fields: Dictionary = {}
 	for k in OP_VOCABULARY_KEYS:
@@ -1888,6 +1911,7 @@ func write_all(content_dir: String, config_dir: String, scripts_dir: String, out
 		if f.get_extension() == "tres" and not wheel_wanted.has(wheel_dir.path_join(f)):
 			DirAccess.remove_absolute(wheel_dir.path_join(f))
 	_write(out_dir.path_join(NEW_LIST_FILE), new_list_text())
+	_write(out_dir.path_join(NEW_LIST_FILE_1130), new_list_text(new_tagged_1130))
 	for cfg in CONFIGS:
 		_write(scripts_dir.path_join("b_%s_config_data.gd" % cfg), config_script_text(cfg))
 	var wanted: Dictionary = {}

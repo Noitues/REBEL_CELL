@@ -11,6 +11,7 @@ text = "Marksman chip: payload hits deal +1 on MARKED segments (MARK)."
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false
 build = "MARK"
+new_1130 = false
 ops = {
 "base": [{
 "add": {

@@ -4,6 +4,51 @@ v58e (2026-11-30): the v58-3 tables (V58d levers: hqRaidCapPct 100, mixRule 1, s
 
 v58 (2026-11-30, designer targets 2026-11-30): `siteShield` 1 (a fallen site lets every breaching unit go on to the next stop) and six corp-side raid numbers (siteRaidHp50 130, siteRaidWavePct50 90, siteRaidHp75 200, siteRaidWavePct75 100, siteRaidHp100 320, siteRaidRounds100 5; see docs/design/v2/VS1_BALANCE.md "V58b"). New table `node tools/proto_web/balance/bench.js shield` (30 seeds per cell). The `site`, `spread`, `role` and `route` tables below were NOT re-run at v58-1 (their Heat 50 / 75 / 100 columns move with the six numbers); they stay v55-2 / v57 numbers.
 
+## fights (build v59-1, defaults, 30 seeds per wheel x 3 builds; V59a; replaces the earlier fights tables as the current one, older ones below stay as history)
+
+Reference decks (OK band; BLOCK / CHAIN / VIRUS) played by the fight search: win % and run health lost per strength cell
+
+| cell | fights | won | health lost (mean) | turns (mean) |
+|---|---|---|---|---|
+| t1 | 540 | 100% | 0.1 | 4.5 |
+| t2 | 540 | 94% | 9.1 | 13 |
+| t3a | 540 | 86% | 13.7 | 11.6 |
+| t3b | 540 | 86% | 15 | 13.7 |
+| boss | 90 | 88% | 20.3 | 19.5 |
+
+Per wheel
+
+| cell | wheel | fights | won | health lost | turns |
+|---|---|---|---|---|---|
+| t1 | firewall | 90 | 100% | 0.1 | 5 |
+| t1 | swarm | 90 | 100% | 0.1 | 4.6 |
+| t1 | gyro | 90 | 100% | 0.4 | 5.5 |
+| t1 | tracer | 90 | 100% | 0.1 | 3.8 |
+| t1 | berserk | 90 | 100% | 0.1 | 3.8 |
+| t1 | shatter | 90 | 100% | 0.1 | 4.3 |
+| t2 | firewall | 90 | 97% | 5.1 | 13.3 |
+| t2 | swarm | 90 | 89% | 7.7 | 13.6 |
+| t2 | gyro | 90 | 87% | 14 | 14.5 |
+| t2 | tracer | 90 | 98% | 10.6 | 12.3 |
+| t2 | berserk | 90 | 96% | 9.3 | 13.1 |
+| t2 | shatter | 90 | 100% | 8.1 | 11.2 |
+| t3a | firewall | 90 | 91% | 9.9 | 15.7 |
+| t3a | gyro | 90 | 92% | 15.5 | 12.9 |
+| t3a | bunker | 90 | 98% | 8.9 | 12.8 |
+| t3a | noise | 90 | 87% | 11.6 | 11.9 |
+| t3a | piledriver | 90 | 71% | 18.7 | 8 |
+| t3a | tsunami | 90 | 77% | 17.6 | 8.2 |
+| t3b | firewall | 90 | 96% | 8.9 | 17.9 |
+| t3b | gyro | 90 | 98% | 13.2 | 13.9 |
+| t3b | bunker | 90 | 86% | 14.9 | 19.2 |
+| t3b | noise | 90 | 92% | 16 | 12.2 |
+| t3b | piledriver | 90 | 68% | 20.4 | 9.7 |
+| t3b | tsunami | 90 | 78% | 16.7 | 9.6 |
+| boss | boss | 90 | 88% | 20.3 | 19.5 |
+
+
+Before (v58-3, same seeds): t1 100 / t2 100 / t3a 91 / t3b 89 / boss 100 (win %). Tables 2a / 2b before and after: docs/design/v2/VS1_BALANCE.md section V59a.
+
 ## shield (build v58-3, defaults, 30 seeds per cell; 5 role lines pooled; siteRaidRounds100 5)
 
 Site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK, role line cycles through the five lines

@@ -12,6 +12,8 @@ extends BContentData
 @export var spike: bool = false
 ## The build tag the implant belongs to.
 @export var build: String = ""
+## SY16 (prototype V59a): a gap1130 implant (PILOTLIGHT), offered only while the campaign lever gap1130 is 1. It has no build tag.
+@export var new_1130: bool = false
 ## Operations by slot ({slot: [{"op": id, ...params}]}), see BOpData / BOpVocabularyData.
 @export var ops: Dictionary = {}
 
@@ -24,7 +26,7 @@ func validate() -> PackedStringArray:
 	var errors := super.validate()
 	if not ["common", "uncommon", "rare"].has(rarity):
 		errors.append("Implant %s: unknown rarity '%s'." % [id, rarity])
-	if build == "":
+	if build == "" and not new_1130:
 		errors.append("Implant %s: no build." % id)
 	if text == "":
 		errors.append("Implant %s: no text." % id)

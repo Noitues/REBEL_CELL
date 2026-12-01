@@ -11,6 +11,7 @@ text = "Cluster pack: the first area payload you play each turn also leaves EXPO
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false
 build = "SPLASH"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

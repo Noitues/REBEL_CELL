@@ -469,3 +469,51 @@ HQ integrity lost per raid (mean / clean share), mixed crew: 0.5 / 97 %, 2.6 / 8
 **Shield table (v58-3, 30 seeds per cell, 5 role lines pooled)**, hold % at Heat 25 / 50 / 75 / 100: assets only 47 / 7 / 7 / 0; one operative alone 77 / 37 / 23 / 10; operative + 2-3 bots 67 / 40 / 17 / 10; crew of 3 mixed 97 / 73 / 40 / 30; two role lines 100 / 60 / 33 / 33; one role line 97 / 63 / 33 / 33. HQ integrity lost per raid, mixed crew: 0.5 / 2.6 / 5.9 / 7.4. Same numbers as the V58d measurement table above (reproduced exactly at V58e).
 
 **V58e (finish).** Export `raid_mix.json`, `raid_counter.json`, `old_value` on six lever rows, ENGINE_ORDER.md section S; main set (7 campaigns: seeds 3, 5 and both seed-3 variants now end lost) and raid goldens re-recorded under the v58-3 defaults; `PIN58D` shim removed; `campaigns_layout` / `campaigns_gap0` pinned in their headers. Spread, role and route tables not re-run.
+
+## V59a (2026-11-30, page v59-1): netrun fight targets C1-C6 (master lever `gap1130`: 1; 0 = v58-3)
+
+Levers (old -> new; 13 number changes, plus the new implant's own `pilotN` 3): `t2Hp` 0 -> 11, `t2Pro` 0 -> 2, `t2Ctr` 0 -> 1 (row 4 = tier 2), `bossHpAdd` 0 -> 8, `fwHp` 0 -> 7, `gyHp` 0 -> 9, `bkHp` 0 -> 3, `nzHp` 0 -> 6 (the four tier 3 wheels, rows 5 and 6), `t3bHp` 6 -> 5, `cnt3Pct` 0 -> 20 (share of tier 3 street fights that are NULL FIELD / FAILOVER), `powerConvMax` 3 -> 1, `disWindowPer` 4 -> 3, `disWindowMax` 4 -> 3. New id: implant PILOTLIGHT (`new_1130`; FIRE; every TURRET and NODE fires `pilotN` 3 times at END TURN). No new wheel: NULL FIELD and FAILOVER are the existing counter wheels of POWER and DISABLE. FIRE card numbers (`fireHardHp` 16, `fireSuppressN` 14) were tried and moved nothing (33 / 48 -> 31 / 48), so they stay 12 / 10.
+
+Target status (OK deck, 30 seeds per wheel and build, BLOCK / CHAIN / VIRUS pooled):
+
+| target | before | after | status |
+|---|---|---|---|
+| C6 tier 1 / tier 2 | 100 / 100 (health lost 0.1 / 0.2) | 100 / 94 (0.1 / 9.1) | tier 2 in 93-97, real health loss |
+| C1 t3a / t3b | 91 / 89 | 86 / 86 | in 83-88 |
+| C2 boss (OK / STRONG) | 100 / 100 | 88 / 100 | in 85-90, STRONG holds |
+| C5 per wheel, t3a / t3b | firewall 100/100, gyro 100/100, bunker 100/92, noise 100/98 | firewall 91/96, gyro 92/98, bunker 98/86, noise 87/92 | each loses 5 % or more over t3a + t3b (bunker t3a only 2 %); none above 25 % |
+| C3 FIRE t3a / t3b (OK, 8 seeds x 6 wheels) | 42 / 50 | 65 / 63 | t3b 2 points short of 65 |
+| C4 POWER, DISABLE at tier 3 | POWER 100 / 100, DISABLE 100 / 100 (t3a / t3b) | POWER 100 / 100, DISABLE 96 / 85 on the six regular wheels; with the counter wheels at 10 % each: POWER t3b about 90 (NULL FIELD t3b 0 %), DISABLE FAILOVER t3b 70 %, t3a 100 | DISABLE loses 5-15 %; POWER about 5 %; POWER at the boss still loses only 0.1 health (NOT met), DISABLE 5 |
+
+Cells still off: FIRE t3b 63 (target 65); POWER at the boss (0.1 health lost; `powerConvMax` 3 -> 1 moved nothing there; needs a boss-side or POWER card change, the budget of 16 numbers is nearly used); bunker t3a only 2 %. The counter wheels were measured on POWER, DISABLE and FIRE only (20 seeds, `FX=null,failover`), not on the other six builds: the check "no other build drops more than 3 points because of the counter wheels" is NOT done.
+
+### Tables 2a and 2b before -> after (page v58-3 -> v59-1)
+| cell | WEAK before | WEAK after | OK before | OK after | STRONG before | STRONG after |
+|---|---|---|---|---|---|---|
+| t1 | 100 % / 0.1 | 100 % / 0.1 | 100 % / 0.1 | 100 % / 0.1 | 100 % / 0.1 | 100 % / 0.1 |
+| t2 | 100 % / 0.9 | 36 % / 21.2 | 100 % / 0.2 | 94 % / 9.1 | 100 % / 0.1 | 100 % / 4.2 |
+| t3a | 46 % / 21.8 | 32 % / 26.1 | 91 % / 11.3 | 86 % / 13.7 | 97 % / 6.6 | 97 % / 8 |
+| t3b | 26 % / 27.7 | 19 % / 29.9 | 89 % / 13.1 | 86 % / 15 | 94 % / 8.5 | 94 % / 9.4 |
+| boss | 63 % / 21 | 53 % / 28.1 | 100 % / 14.5 | 88 % / 20.3 | 100 % / 8.1 | 100 % / 10.3 |
+
+### 2b before / after (OK band, 8 seeds per wheel, boss 8; win % / run health lost; before -> after)
+
+| build | t1 | t2 | t3a | t3b | boss |
+|---|---|---|---|---|---|
+| DELAY | 100 % / 0.1 -> 100 % / 0.1 | 100 % / 0.1 -> 100 % / 5.6 | 94 % / 10.9 -> 94 % / 12.3 | 88 % / 11.4 -> 88 % / 11.9 | 100 % / 10.9 -> 100 % / 10.3 |
+| DISABLE | 100 % / 0.4 -> 100 % / 0.4 | 100 % / 0.3 -> 100 % / 8.6 | 100 % / 1.4 -> 96 % / 2.6 | 100 % / 0.4 -> 85 % / 4.9 | 100 % / 1.1 -> 100 % / 5 |
+| DRAW | 100 % / 0.6 -> 100 % / 0.6 | 100 % / 0.1 -> 100 % / 6.3 | 94 % / 11.9 -> 88 % / 14.3 | 96 % / 13.3 -> 94 % / 13.3 | 100 % / 8.5 -> 100 % / 15.1 |
+| ENERGY | 100 % / 0.3 -> 100 % / 0.3 | 100 % / 0.2 -> 100 % / 2 | 100 % / 6.4 -> 100 % / 7.5 | 96 % / 8.6 -> 96 % / 10.3 | 100 % / 6.5 -> 100 % / 5.8 |
+| FIRE | 100 % / 0.4 -> 100 % / 0.1 | 100 % / 1.3 -> 63 % / 15 | 42 % / 25.7 -> 65 % / 18.4 | 50 % / 22.4 -> 63 % / 20.2 | 100 % / 9.6 -> 100 % / 6.5 |
+| MARK | 100 % / 0.6 -> 100 % / 0.6 | 100 % / 0.3 -> 100 % / 4.6 | 94 % / 10.2 -> 92 % / 14.5 | 85 % / 15.3 -> 88 % / 17.1 | 100 % / 18.8 -> 100 % / 21.4 |
+| POINTER | 100 % / 0.3 -> 100 % / 0.3 | 100 % / 0.6 -> 92 % / 7.9 | 100 % / 9.4 -> 96 % / 13.5 | 92 % / 12.3 -> 79 % / 16.8 | 100 % / 7.8 -> 100 % / 6.8 |
+| POWER | - -> 100 % / 0.1 | - -> 100 % / 0.5 | - -> 100 % / 0 | - -> 100 % / 3 | - -> 100 % / 0.3 |
+| SPLASH | - -> 100 % / 0.1 | - -> 90 % / 12.5 | - -> 88 % / 18 | - -> 98 % / 13.2 | - -> 100 % / 15.9 |
+
+POWER and SPLASH "before" cells are not measured on v58-3 in this run (the before run was stopped at the time limit): use section 2b above (v56-1) and V57.4. The 2a OK column is 30 seeds per wheel and build (540 fights per tier cell, 90 at the boss); WEAK / STRONG are 10 seeds and 2b is 8 seeds, so one fight = 1.7-2 points of noise.
+
+Per wheel after (OK, 30 seeds x 3 builds): t3a piledriver 71, tsunami 77 (unchanged), t3b piledriver 68, tsunami 78.
+
+Builds that moved more than 3 points (OK, 8 seeds): DISABLE t3b 100 -> 85, POINTER t3b 92 -> 79 and t2 100 -> 92, DRAW t3a 94 -> 88, SPLASH t2 90, FIRE t2 100 -> 63 (tier 2 hit FIRE hardest: below the C6 intent for that build), FIRE t3a / t3b 42 -> 65 and 50 -> 63. The tier 2 and the four-wheel changes cause these, not the counter wheels.
+
+Goldens: the fight and raid goldens were re-recorded by the export; the seven main campaign goldens (golden_sources) and `campaigns_layout` are PINNED at `gap1130: 0` (not re-recorded). `replay_golden.js` on the new goldens: 109 files, 22801 steps, 0 mismatches. The OLD (HEAD) goldens at `gap1130:0` replay with 2 mismatching FIRE fight files (`fights/02_ref_fire_strong_boss` step 0, `fights/44_ref_fire_ok_boss` step 8): NOT RESOLVED, cause not found; `gap1130` 0 is therefore not proven exact for FIRE decks. Not run in this round: `campaigns_gap0` header pin, `golden_port` replay (README env line gains `gap1130:0`), fuzz 10 x 300, `lever_fingerprint` f30973ea.

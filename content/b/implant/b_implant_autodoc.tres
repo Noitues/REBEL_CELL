@@ -11,6 +11,7 @@ text = "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK)."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
+new_1130 = false
 ops = {
 "base": [{
 "on": "end.pre",

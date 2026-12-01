@@ -11,6 +11,7 @@ text = "Neural cache: hand size +1. Build: DRAW."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
+new_1130 = false
 ops = {
 "base": [{
 "field": "hand",

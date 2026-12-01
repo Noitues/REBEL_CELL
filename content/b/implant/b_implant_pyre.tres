@@ -11,6 +11,7 @@ text = "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
+new_1130 = false
 ops = {
 "base": [{
 "add": 1,

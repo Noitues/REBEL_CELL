@@ -11,6 +11,7 @@ text = "Dead man's switch: when the corp takes one of your segments at END TURN,
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = true
 build = "FIRE"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

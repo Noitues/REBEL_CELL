@@ -87,6 +87,8 @@ static func roll_imps(c: BCampaignState, n: int, K: TakeoverContent) -> PackedSt
 			continue
 		if not spikes and (K.implants[k] as BImplantData).spike:
 			continue
+		if (K.implants[k] as BImplantData).new_1130 and K.lv("gap1130") == 0:  # SY16: PILOTLIGHT is never offered at gap1130 0
+			continue
 		var excl: bool = false
 		for pair in K.street_rules.implant_exclusive:
 			if (k == pair[0] and c.imps.has(pair[1])) or (k == pair[1] and c.imps.has(pair[0])):

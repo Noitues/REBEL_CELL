@@ -11,6 +11,7 @@ text = "Ledger chip: end a turn with 0 energy left and you get +1 energy next tu
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "if": {

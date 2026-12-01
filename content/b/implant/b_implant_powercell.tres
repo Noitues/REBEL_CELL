@@ -11,6 +11,7 @@ text = "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false
 build = "POWER"
+new_1130 = false
 ops = {
 "base": [{
 "add": {

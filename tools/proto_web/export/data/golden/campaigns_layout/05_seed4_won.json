@@ -3,6 +3,7 @@
  "id": "campaign_seed4",
  "seed": 4,
  "levers": {
+  "gap1130": 0,
   "siteShield": 0,
   "stickerFixed": 0,
   "junkGlitch": 1,

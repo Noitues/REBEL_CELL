@@ -11,6 +11,7 @@ text = "Chain reactor: +1 energy for each segment you take (the lever chainImpla
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
+new_1130 = false
 ops = {
 "base": [{
 "field": "chain_energy",

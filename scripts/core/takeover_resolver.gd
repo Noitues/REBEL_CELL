@@ -11,6 +11,8 @@ extends RefCounted
 ## A3 step numbers of the trace (ENGINE_ORDER A3).
 ## Corp status keys the engine itself reads (closed enumeration of the engine; slice S5 moved them out of the lines).
 const ST_WALL := "WALL"
+## V59a (SY16): the implant that makes every TURRET / NODE you own fire at END TURN (page `cfg.imp.PILOTLIGHT`).
+const IMP_PILOTLIGHT := "PILOTLIGHT"
 const ST_ADAPT := "ADAPT"
 const STEP_PRE := 1
 const STEP_ESC := 3
@@ -248,10 +250,20 @@ static func resolve(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 					ev.extra.append(i)
 					_act_fire(s, x, i, STEP_EXTRA, SRC_PROTOCOL)
 				break
-	for i in s.lockon.duplicate():
+	# V59a PILOT LIGHT (SY16, gap1130): every TURRET and NODE you own that is not locked on also fires here, pilotN times in all.
+	var pilot: bool = s.cfg.has_imp(IMP_PILOTLIGHT)
+	var lk: Array = s.lockon.duplicate()
+	if pilot:
+		for i in s.segs.size():
+			if TakeoverEffects.is_gun(s.segs[i]) and not lk.has(i):
+				lk.append(i)
+	for i in lk:
 		if s.segs[int(i)].is_ours():
 			ev.extra.append(int(i))
 			_act_fire(s, x, int(i), STEP_EXTRA, SRC_POINTER)
+			if pilot and not s.lockon.has(i) and s.segs[int(i)].is_ours():
+				for _n in range(1, C.lv("pilotN")):
+					_act_fire(s, x, int(i), STEP_EXTRA, SRC_POINTER)
 	if String(s.cfg.cnt.get("k", "")) == "failover":
 		b = TakeoverEvent.board(s)
 		_failover(s, C)

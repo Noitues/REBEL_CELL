@@ -11,6 +11,7 @@ text = "Shroud emitter: start every fight with SHROUD 2."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
+new_1130 = false
 ops = {
 "base": [{
 "mode": "set",
