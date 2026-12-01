@@ -76,3 +76,4 @@ included).
 - 05:54 C4 landed (game-v2 e7e0e1881). SY22 brief committed (carrier rule held, raid halves cell-wide); SY22 agent launched.
 - 06:26 SY22 merged (e6997bfdf): implant raid halves cell-wide, prices. Fast tier re-run started. Note: raid-card implant chips not drawn yet (view work).
 - 06:52 fast tier at e6997bfdf: 2562 tests, 0 failing. Waiting for C5.
+- 08:45 C5 landed (game-v2 d46ba65aa; raid goldens re-recorded). SY23 brief committed; SY23 agent launched. C6 held by the designer.
