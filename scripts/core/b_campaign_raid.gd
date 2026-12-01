@@ -308,7 +308,7 @@ func snapshot() -> Dictionary:
 	var rc: Dictionary = C.rctx
 	return {"heat": C.heat, "st": rc.get("st", 1), "purge": bool(rc.get("purge", false)), "raidNo": rc.get("raidNo", C.raids.size() + 1),
 		"away": rc.get("awayCs"), "city": {"nCh": C.n_ch, "ourRow": C.our_row, "sites": sites}, "launches": C.stn_launches.duplicate(),
-		"at": at, "crew": crew, "routeRule": lv("routeRule"), "supUsed": (rc.get("supUsed", []) as Array).duplicate() if route_on() and lv("routeSupOnce") != 0 else []}
+		"at": at, "crew": crew, "routeRule": lv("routeRule"), "raidSeed": raid_seed() if rc.has("seed") else 0, "supUsed": (rc.get("supUsed", []) as Array).duplicate() if route_on() and lv("routeSupOnce") != 0 else []}
 
 
 func _site_at(col: int, row: int) -> Dictionary:
@@ -737,6 +737,8 @@ func build_of(ops: Array) -> BRBuildData:
 ## (the counter doctrines join from raidCounterFrom); the counter of the crew's build with raidCounterPct.
 func doctrine_of(tier: String) -> String:
 	var C := _c()
+	if g.cc.mix_rule != 0 and C.rctx.get("sr") != null:  # SY15 (v58-3): a site raid plays its unit mix; no doctrine, no stream draw
+		return RaidSetup.DEFAULT_DOCTRINE
 	var tiers: PackedStringArray = g.cr.raid_tiers
 	if tiers.find(tier) < tiers.find(String(g.K.lever("doctrineFrom"))):
 		return RaidSetup.DEFAULT_DOCTRINE

@@ -932,9 +932,10 @@
   {
    "id": "hqRaidCapPct",
    "domain": "campaign",
-   "default": 20,
+   "default": 100,
    "group": null,
    "description": "Most HQ integrity one raid can take, as % of the max HQ",
+   "old_value": 20,
    "config": "campaign"
   },
   {
@@ -1063,6 +1064,15 @@
    "default": 5,
    "group": "Street",
    "description": "Street: last layer of the guaranteed MAINFRAME window",
+   "config": "campaign"
+  },
+  {
+   "id": "mixRule",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v58-3 corp unit mix by Heat (0/1; designer 2026-11-30, R3 / R4 / R5): 1 = a site raid's waves are rebuilt from a per-Heat set of unit types (RAID_MIX: Heat 25 one type, 50 two, 75 three, 100 four) whose counters are different roles, and the random doctrine is not used for site raids; 0 = v58-2 exactly (doctrine waves).",
+   "old_value": 0,
    "config": "campaign"
   },
   {
@@ -1828,9 +1838,10 @@
   {
    "id": "siteRaidHp100",
    "domain": "campaign",
-   "default": 320,
+   "default": 460,
    "group": "v47",
    "description": "v47: corp unit health percent of the Heat 100 raid on top of raidHp100 (routeRule 1 only)",
+   "old_value": 320,
    "config": "campaign"
   },
   {
@@ -1844,17 +1855,19 @@
   {
    "id": "siteRaidHp50",
    "domain": "campaign",
-   "default": 130,
+   "default": 100,
    "group": "v38 small fight at Heat 50",
    "description": "v38 small fight at Heat 50: unit health percent (on top of the road raid's)",
+   "old_value": 130,
    "config": "campaign"
   },
   {
    "id": "siteRaidHp75",
    "domain": "campaign",
-   "default": 200,
+   "default": 170,
    "group": "v38 small fight at Heat 75",
    "description": "v38 small fight at Heat 75: unit health percent (on top of the road raid's)",
+   "old_value": 200,
    "config": "campaign"
   },
   {
@@ -1999,6 +2012,15 @@
    "default": 0,
    "group": null,
    "description": "v42 slot sharing (0/1/2; with slotRule 1): 0 = no street device (barricade, mine, tar, shock fence, gate) and no BUILD wall shares a cell with a weapon; 1 = only blocking pieces (barricade, BUILD wall, the site FIREWALL's barricades) exclude weapons, the others (mine, tar, shock fence, gate) may share; 2 = v41 sharing (everything may share)",
+   "config": "campaign"
+  },
+  {
+   "id": "soloSplit",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v58-3 (0/1)",
+   "description": "v58-3 (0/1): 1 = from Heat 50 the units of a site raid come in on two lanes (even waves positions on lane 2), so one operative cannot cover both; 0 = off",
+   "old_value": 0,
    "config": "campaign"
   },
   {

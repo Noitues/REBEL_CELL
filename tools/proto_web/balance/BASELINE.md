@@ -1,35 +1,82 @@
-# BASELINE (build v58-1 header; raid shield table and campaign table replaced at v58-1; every other table is carried and labelled with the build that produced it)
+# BASELINE (build v58-3 header; shield, campaign (40 seeds) and site tables run at v58-3; spread, role and route are carried and labelled with the build that produced them)
+
+v58e (2026-11-30): the v58-3 tables (V58d levers: hqRaidCapPct 100, mixRule 1, soloSplit 0, siteRaidHp50 / 75 / 100 = 100 / 170 / 460). `shield`, `campaign` (40 seeds, default bot) and `site` (10 seeds x 5 lines) were re-run at v58-3. `spread`, `role` and `route` were NOT re-run (not enough time in V58e): they stay the v55-2 / v57 numbers below, whose Heat 50 / 75 / 100 columns do not reflect v58 or v58-3.
 
 v58 (2026-11-30, designer targets 2026-11-30): `siteShield` 1 (a fallen site lets every breaching unit go on to the next stop) and six corp-side raid numbers (siteRaidHp50 130, siteRaidWavePct50 90, siteRaidHp75 200, siteRaidWavePct75 100, siteRaidHp100 320, siteRaidRounds100 5; see docs/design/v2/VS1_BALANCE.md "V58b"). New table `node tools/proto_web/balance/bench.js shield` (30 seeds per cell). The `site`, `spread`, `role` and `route` tables below were NOT re-run at v58-1 (their Heat 50 / 75 / 100 columns move with the six numbers); they stay v55-2 / v57 numbers.
 
-## shield (build v58-1, defaults, 30 seeds per cell; run with siteRaidRounds100=5 = the defaults)
+## shield (build v58-3, defaults, 30 seeds per cell; 5 role lines pooled; siteRaidRounds100 5)
 
 Site hold % (stop 1: the site was not lost), 30 seeds per cell, crew OK, role line cycles through the five lines
 
 | defense | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
 |---|---|---|---|---|
-| Site assets only (no operative at the site) | 50% | 23% | 13% | 0% |
+| Site assets only (no operative at the site) | 47% | 7% | 7% | 0% |
 |   target | 50% | 25% | 0% | 0% |
-| One operative alone (no bots) | 87% | 57% | 50% | 17% |
+| One operative alone (no bots) | 77% | 37% | 23% | 10% |
 |   target | <=30% | <=30% | 0% | 0% |
-| One operative + 2-3 bots | 83% | 57% | 47% | 20% |
+| One operative + 2-3 bots | 67% | 40% | 17% | 10% |
 |   target | 90% | 60% | 30% | 0% |
-| Reference crew of 3 (defender + 2 supporters), mixed roles | 100% | 83% | 50% | 37% |
+| Crew of 3, mixed roles (3 role lines) | 97% | 73% | 40% | 30% |
 |   target | 95% | 85% | 50% | 15% |
+| Crew of 3, two role lines | 100% | 60% | 33% | 33% |
+|   target | < mix% | < mix% | < mix% | < mix% |
+| Crew of 3, one role line | 97% | 63% | 33% | 33% |
+|   target | < mix% | < mix% | < mix% | < mix% |
 
 HQ integrity lost per raid: mean / median / share of raids with 0 HQ integrity lost / share of raids where a unit reached the HQ stop
 
 | defense | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
 |---|---|---|---|---|
-| Site assets only (no operative at the site) | 0.2 / 0 / 93% / 7% | 0.3 / 0 / 90% / 10% | 1.4 / 0 / 63% / 37% | 1.4 / 0 / 57% / 43% |
-| One operative alone (no bots) | 0 / 0 / 100% / 0% | 0.7 / 0 / 83% / 17% | 0.9 / 0 / 77% / 23% | 1.9 / 0 / 53% / 47% |
-| One operative + 2-3 bots | 0 / 0 / 100% / 0% | 0.9 / 0 / 73% / 27% | 1.2 / 0 / 70% / 30% | 0.3 / 0 / 93% / 7% |
-| Reference crew of 3 (defender + 2 supporters), mixed roles | 0 / 0 / 100% / 0% | 0.1 / 0 / 97% / 3% | 0.7 / 0 / 83% / 17% | 1.5 / 0 / 63% / 37% |
+| Site assets only (no operative at the site) | 0.3 / 0 / 93% / 7% | 4.7 / 0 / 73% / 27% | 3.5 / 0 / 67% / 33% | 7.4 / 4 / 33% / 67% |
+| One operative alone (no bots) | 1.3 / 0 / 90% / 10% | 4.7 / 0 / 67% / 33% | 6 / 0 / 63% / 37% | 8.7 / 8 / 30% / 70% |
+| One operative + 2-3 bots | 0.9 / 0 / 93% / 7% | 5.4 / 0 / 57% / 43% | 7.1 / 0 / 53% / 47% | 1.9 / 0 / 83% / 17% |
+| Crew of 3, mixed roles (3 role lines) | 0.5 / 0 / 97% / 3% | 2.6 / 0 / 83% / 17% | 5.9 / 0 / 63% / 37% | 7.4 / 2.5 / 47% / 53% |
+| Crew of 3, two role lines | 0 / 0 / 100% / 0% | 2.9 / 0 / 80% / 20% | 5.9 / 0 / 63% / 37% | 5.6 / 1 / 50% / 50% |
+| Crew of 3, one role line | 0.5 / 0 / 97% / 3% | 2.6 / 0 / 83% / 17% | 5.9 / 0 / 63% / 37% | 4.9 / 0 / 53% / 47% |
 
+## campaign (build v58-3, 40 campaign seeds)
 
-## campaign (build v58-1, siteShield 1, 27 seeds: 1-27)
+Routed raids (routeRule 1): HQ damage by raid tier 25: 72, 50: 60, 75: 276, 100: 103; raids that reached HQ (a unit got through) 37 of 139; HQ stops fought 76 (2 with nobody at HQ); sites lost on a route 144
 
-won 26 of 27; held 25 / 50 / 75 / 100: 6/27, 4/27, 4/27, 4/27; HQ damage 97 (3.6 per campaign); raids that reached HQ 25 of 108; sites lost on a route 120; operatives lost 50; no-legal-move states 0; launches 15-22 per campaign (seed 20 lost after 9). Full table files: D:/rc_tmp/v58b/camp (seeds 1-9) and camp2 (seeds 10-27), not in the repo.
+| campaigns | won | held 25 (held/raids) | held 50 | held 75 | held 100 (routed) / PURGE held | HQ damage | sites taken back | operatives lost | median | max seed | launches | remote launches | restation moves | no-legal-move states | mean Heat at raid 25/50/75 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 40 | 20 | 10/40 | 14/38 | 8/37 | 0/24 / 0/0 | 511 | 144 | 57 | 1 | 5 (seed 27) | 500 | 0 | 80 | 0 | 31.6/56.6/81.1 |
+
+Per seed: 1:L/9l/4x 2:W/17l/1x 3:L/8l/2x 4:W/16l/2x 5:L/4l/0x 6:W/18l/3x 7:L/7l/1x 8:W/18l/3x 9:W/18l/3x 10:L/7l/2x 11:W/19l/3x 12:W/15l/0x 13:L/7l/2x 14:W/17l/1x 15:W/17l/3x 16:L/8l/0x 17:L/7l/1x 18:W/18l/4x 19:W/17l/2x 20:W/18l/3x 21:L/14l/0x 22:L/8l/0x 23:L/3l/0x 24:W/16l/0x 25:W/17l/1x 26:W/15l/1x 27:W/21l/5x 28:W/17l/1x 29:L/8l/1x 30:L/11l/0x 31:L/8l/0x 32:L/7l/0x 33:L/9l/2x 34:W/17l/2x 35:W/17l/1x 36:L/10l/0x 37:W/15l/1x 38:L/7l/1x 39:L/8l/0x 40:L/7l/1x
+
+Cell layer (cellRule 1): /root cracks per campaign (mean) 11.5, campaigns with a crack 28 of 40; netruns completed (mean) 9.6; milestones reached (mean) 4.9; stickers placed (mean) 4.9; site raids held 32; SCORCHED EARTH integrity banked 0. Doctrine picked (campaigns of 40 that placed it): discipline 27, entrench 35, ghost 40, hardline 36, open_source 40, scorched 17.
+
+Crew strength at each raid (bot) against the OK reference crew (one fighting operative alone: weapons / stars / raid credits)
+
+| raids at | n | mean fighting operatives | mean weapons held | mean stars held | weapons per operative | mean raid credits brought | OK reference |
+|---|---|---|---|---|---|---|---|
+| Heat 25 | 40 | 2.3 | 2.5 | 2.5 | 1.1 | 2.2 | 1 / 1 / 3 (1 operative) |
+| Heat 50 | 37 | 1.9 | 2.2 | 2.5 | 1.2 | 4.9 | 1 / 1.4 / 3 (1 operative) |
+| Heat 75 | 32 | 2.3 | 2.8 | 3.3 | 1.2 | 6.5 | 1 / 2.4 / 3 (1 operative) |
+| Heat 100 | 21 | 2.1 | 2.4 | 3.1 | 1.2 | 6.5 | - / - / - (1 operative) |
+
+Credits available before each raid: min 0, median 3, mean 4.7 (n 139)
+
+## site (build v58-3 run; the v55-2 site table further down is the old one, 10 seeds x 5 lines per cell)
+
+Held %, crew strength OK
+
+| config | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| alone | 76% | 38% | 20% | 12% |
+| +1 | 84% | 46% | 26% | 8% |
+| +2 | 88% | 62% | 46% | 26% |
+| dormant | 46% | 2% | 8% | 0% |
+| target | 85 / 95 / 100 / <=50 (alone/+1/+2/dormant) | 65 / 85 / 92 / <=10 (alone/+1/+2/dormant) | 40 / 65 / 80 / 0 (alone/+1/+2/dormant) | - |
+
+Held % by free cells at the stop (stop 1 of the raid; free cells = spot cells beside the road that are free for the first operative at the plan of round 1; every config and role line pooled)
+
+| free cells | Heat 25 | Heat 50 | Heat 75 | Heat 100 |
+|---|---|---|---|---|
+| 1-2 | 8/30 (27%) | 9/30 (30%) | 17/30 (57%) | 4/30 (13%) |
+| 3-4 | - (0 raids) | - (0 raids) | - (0 raids) | - (0 raids) |
+| 5+ | 116/120 (97%) | 64/120 (53%) | 29/120 (24%) | 19/120 (16%) |
+| free cells min / median / mean / max | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 | 1 / 7 / 6.7 / 13 |
 
 v57 (2026-11-30): gap content and second tuning (gap1129, see docs/design/v2/VS1_BALANCE.md V57); only the fight table (OK deck t3a 91 / t3b 89), the site raid table (alone 90 / 70 / 72 / 60, dormant 54 / 42 / 24 / 18) and the doctrine runs were re-run; every other table below is carried from v55-2 / v56 as labelled. v56 (2026-11-30): default `bossHpBase` 3 -> 10 (HQ boss integrity), new lever `botLevelStar` 1 (bot level adds weapon stars). Nothing else moved: the raid, campaign and v55 tables below are v55-2 numbers and still hold (a raid does not read the boss integrity; the campaign boss fight does, see docs/design/v2/VS1_BALANCE.md for the v56 fight, bot and 40-seed campaign tables, `cover.js`). Lever-old fingerprints need `bossHpBase 3` added.
 

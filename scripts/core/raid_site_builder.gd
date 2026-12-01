@@ -339,6 +339,34 @@ static func wave_pct(heat: int, cc: BCampaignConfigData, rr: int = -1) -> int:
 	return site_num(cc, "site_raid_wave_pct%d" % small_tier(heat, cc, rr))
 
 
+## SY15 (page mixTier): the Heat tier of the corp unit mix: 100 from heatPurge, 75 from heatRaid3, 50 from heatRaid2, else 25
+## (no routeRule test, unlike small_tier).
+static func mix_tier(heat: int, cc: BCampaignConfigData) -> int:
+	return TIER_100 if heat >= cc.heat_purge else 75 if heat >= cc.heat_raid3 else 50 if heat >= cc.heat_raid2 else 25
+
+
+## SY15 (page mixApply, v58-3): the corp unit mix of a site raid, after the wave cut and before the unit health. With
+## mixRule 1 the raid seed picks set (raidSeed >>> 4) % n of the Heat tier (no rng stream) and unit i of every wave takes
+## type set[i % set.size()]; every other unit field is kept. soloSplit (tier >= 50, lanes > 1): unit i also goes to lane
+## 1 + i % lanes. `raid_seed` = the page's raidSeed(C) (the campaign raid's, not the stop seed).
+static func mix_apply(s: BRaidState, k: RaidContent, raid_seed: int, heat: int, cc: BCampaignConfigData) -> void:
+	if cc.mix_rule == 0:
+		return
+	var tier: int = mix_tier(heat, cc)
+	var sets: Array = k.mix_sets.get(tier, [])
+	if sets.is_empty():
+		push_error("RaidSiteBuilder: no corp unit mix set for Heat tier %d" % tier)
+		return
+	var set: Array = sets[(ProtoNum.to_uint32(raid_seed) >> 4) % sets.size()]
+	for w in s.d["waves"]:
+		for i in (w as Array).size():
+			w[i]["k"] = String(set[i % set.size()])
+	if cc.solo_split != 0 and tier >= 50 and int(s.d["lanes"]) > 1:
+		for w in s.d["waves"]:
+			for i in (w as Array).size():
+				w[i]["lane"] = 1 + (i % int(s.d["lanes"]))
+
+
 ## Unit health percent of a raid (page makeRaid after newState): street tier, Heat curve, the Heat 75 step, the PURGE,
 ## the Heat tier's raidHp, then the site raid's siteRaidHp when `small`.
 static func hp_pct(base: int, snap: Dictionary, small: bool, cc: BCampaignConfigData) -> int:
@@ -405,6 +433,7 @@ static func auto_place(s: BRaidState, k: RaidContent) -> void:
 static func apply(s: BRaidState, k: RaidContent, snap: Dictionary, cc: BCampaignConfigData) -> void:
 	auto_place(s, k)
 	s.d["waves"] = trim(s.d["waves"], wave_pct(int(snap["heat"]), cc, int(snap.get("routeRule", -1))))
+	mix_apply(s, k, int(snap.get("raidSeed", 0)), int(snap["heat"]), cc)
 	s.d["hpPct"] = hp_pct(int(s.d["hpPct"]), snap, true, cc)
 
 

@@ -8,7 +8,12 @@
   "junkGlitch": 1,
   "activeMax": 2,
   "botCellFirst": "b_cell_doctrine_scorched",
-  "gap1129": 0
+  "gap1129": 0,
+  "mixRule": 0,
+  "hqRaidCapPct": 20,
+  "siteRaidHp50": 130,
+  "siteRaidHp75": 200,
+  "siteRaidHp100": 320
  },
  "ops": "SAPPER+FIXER",
  "won": true,

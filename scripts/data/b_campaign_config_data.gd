@@ -34,6 +34,7 @@ const PROTO_IDS: Dictionary = {
 	"hq_repair": "hqRepair",
 	"hq_start": "hqStart",
 	"mask_types": "maskTypes",
+	"mix_rule": "mixRule",
 	"patrol_heat": "patrolHeat",
 	"purge_boss_pct": "purgeBossPct",
 	"raid_counter_from": "raidCounterFrom",
@@ -303,6 +304,7 @@ const PROTO_IDS: Dictionary = {
 	"bot_level_star": "botLevelStar",
 	"bot_bench_one": "botBenchOne",
 	"bot_lose_first": "botLoseFirst",
+	"solo_split": "soloSplit",
 	"junk_glitch": "junkGlitch",
 	"sticker_fixed": "stickerFixed",
 	"aim_repair": "aimRepair",
@@ -365,6 +367,8 @@ const PROTO_IDS: Dictionary = {
 @export var hq_start: int = 0
 ## Dev switch (v32, designer 2026-11-13; 0 = off while testing): 1 = street maps show only FIGHT / ELITE / RACK / BOSS for combat nodes (no wheel name, no counters tag); the wheel is revealed when the fight opens
 @export var mask_types: int = 0
+## v58-3 corp unit mix by Heat (0/1; designer 2026-11-30, R3 / R4 / R5): 1 = a site raid's waves are rebuilt from a per-Heat set of unit types (RAID_MIX: Heat 25 one type, 50 two, 75 three, 100 four) whose counters are different roles, and the random doctrine is not used for site raids; 0 = v58-2 exactly (doctrine waves).
+@export var mix_rule: int = 0
 ## Heat on entering a patrolled district
 @export var patrol_heat: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is an AUTOCLAVE variant (purgeBossVar picks it); 0 = never, the default
@@ -1087,6 +1091,10 @@ const PROTO_IDS: Dictionary = {
 @export var bot_bench_one: int = 0
 ## v57 bench-only bot policy: the first N site raids are not defended (the bot places nothing), so the site falls
 @export var bot_lose_first: int = 0
+
+@export_group("v58-3 (0/1)")
+## v58-3 (0/1): 1 = from Heat 50 the units of a site raid come in on two lanes (even waves positions on lane 2), so one operative cannot cover both; 0 = off
+@export var solo_split: int = 0
 
 @export_group("v58c")
 ## v58c: 1 = corp plan steps / boss variants / events may add GLITCH junk (v58-1); 0 = GLITCH is never added (a step that only added GLITCH adds nothing); designer 2026-11-30: it could not be played and had illegible text

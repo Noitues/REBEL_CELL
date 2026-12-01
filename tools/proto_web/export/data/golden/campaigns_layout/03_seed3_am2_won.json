@@ -7,7 +7,12 @@
   "stickerFixed": 0,
   "junkGlitch": 1,
   "activeMax": 2,
-  "gridSource": 0
+  "gridSource": 0,
+  "mixRule": 0,
+  "hqRaidCapPct": 20,
+  "siteRaidHp50": 130,
+  "siteRaidHp75": 200,
+  "siteRaidHp100": 320
  },
  "ops": "SAPPER+FIXER",
  "won": true,

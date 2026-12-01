@@ -14,7 +14,13 @@ var fix: Array = []
 
 func before_all() -> void:
 	K = RaidContent.shared()
-	cc = load(CCFG)
+	cc = (load(CCFG) as BCampaignConfigData).duplicate() as BCampaignConfigData
+	# these fixtures are the legacy v56 raids of golden_port (proto_replay): the v56 campaign levers, doctrine waves (mixRule 0), no raidSeed in the snapshot;
+	# the mix is tested in test_sy15_corp_mix
+	for page_id in TakeoverContent.LEGACY_V56:
+		for fname in BCampaignConfigData.PROTO_IDS:
+			if String(BCampaignConfigData.PROTO_IDS[fname]) == String(page_id):
+				cc.set(String(fname), TakeoverContent.LEGACY_V56[page_id])
 	fix = BRaidState.normalize((JSON.parse_string(FileAccess.get_file_as_string(FIX)) as Dictionary)["raids"])
 
 
