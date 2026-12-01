@@ -18276,3 +18276,11 @@ Merged game-v2 2c7250621 (exactly) into port-b/sy16. No conflicts. Brief docs/ha
 
 ## 2026-11-30 SY16 follow-up: row 4 opening relaxation is a bug
 The prototype rules that the tier 2 (row 4) start-segment break at the first END TURN under V59a is a bug. The opening rule (designer 2026-11-16: the first END TURN with nothing played costs at most openMaxLoss and never breaks the start segment) stays binding. V59b fixes it behind gap1130. The SY16 relaxations for row 4 in tools/import_b/b_import_lib.gd and tools/validate_content.gd are temporary and are reverted in the V59b sync (SY17). PILOTLIGHT build tag (FIRE) waits for the tag template.
+
+## 2026-11-30 Designer: boss readings confirmed + Helix round 3 calls (mirror)
+Given directly in the prototype session; record of entry game-v2 2a01c9daa docs/DECISIONS.md (verbatim there). Sheet: https://claude.ai/artifact/GPMw3eamBWNZn7LqX7CJLX.
+- Bloom: "Bud is exactly like a timebomb, does a set value damage and if it overcomes our wedge, then take it over. Defense and Wedge HP is the counter"
+- Triage: "Yes good with switch off" (held site switch-off = one triage card fewer in the deck).
+- Informed Consent: "Yes." (fewer than three live conditions = that many offers).
+- Helix: "1. A" (player-owned pairs get the same bonus), "2. A" (letter decides the action: A attack, T toxin, C cure, G guard), "3. Mutation cards added at each phase transition to the player discard", "4. A" (corp rewrites one letter a turn in phase 3, shown ahead).
+All five HQ boss designs ruled at pitch level: docs/design/campaign_b/HQ_BOSSES.md on game-v2.
