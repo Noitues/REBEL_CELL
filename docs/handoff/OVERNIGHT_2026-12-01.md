@@ -78,3 +78,4 @@ included).
 - 06:52 fast tier at e6997bfdf: 2562 tests, 0 failing. Waiting for C5.
 - 08:45 C5 landed (game-v2 d46ba65aa; raid goldens re-recorded). SY23 brief committed; SY23 agent launched. C6 held by the designer.
 - 10:11 fast tier at 1712efece: 2 reds (test_raid_look: the four C5 units unmapped; test_sy19_tag_reads: Crawler K is a tank by armor, not by the old letters). Fixed: placeholder looks A special, K heavy, N fast, Z fast in raid_look.tres until art RU1; tank test checks pre-C5 units both ways and K by armor.
+- 13:26 Synced through C6 (SY24 + art RU1 / RW1) and FX1 (SY25) plus game-v2 759768d09. Fast tier at 3fbef6907: 2619 tests, 0 failing (one order-dependent red fixed: test_site_shield restores routeRule).
