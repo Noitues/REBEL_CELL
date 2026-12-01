@@ -158,7 +158,7 @@ const COND_FILTER = {
   src_is: "IF_DAMAGE_TYPE", card_kind_is: "IF_FAMILY", card_has_tag: "IF_FAMILY", card_cost_ge: "IF_COUNT", card_targets_corp: null, card_archetype: "IF_FAMILY", first_in_turn: "IF_COUNT",
   first_in_fight: "IF_COUNT", nth_take_turn: "IF_COUNT", nth_take_fight: "IF_COUNT", energy_zero: "IF_COUNT", seg_fresh_free: null, phase_is: "IF_SCOPE", seg_virus_ge: "IF_TARGET_STATE",
   hand_has_card: "IF_COUNT", card_is_answer: null, seg_rebootable: null, seg_ptr_fresh_free: null, step_has_wall: null, turn_mod: "IF_COUNT", never_nested: null, seg_status_le: "IF_LOW",
-  r_tag: "IF_FAMILY", r_has: "IF_FIRE_PATTERN", r_alone: "IF_POSITION", r_near_x: "IF_RANGE", r_home: "IF_POSITION", r_solo_weapon: "IF_COUNT",
+  r_tag: "IF_FAMILY", r_has: "IF_FIRE_PATTERN", r_unit_state: "IF_TARGET_STATE", r_alone: "IF_POSITION", r_near_x: "IF_RANGE", r_home: "IF_POSITION", r_solo_weapon: "IF_COUNT",
 };
 /* page count id -> scaler */
 const COUNT_SCALER = {
@@ -185,12 +185,15 @@ const OLD_HOLDER = { runner: "YOU", wheel: "CORP", seg: "THEIRS" };
 const STATE_HOLDER_EXC = { REBOOT: "YOURS", PWALL: "YOURS", SEALED: "YOURS" };   /* a key segment you took; a bar between your own segments; your quarantined segment */
 
 /* ------------------------------------------------------------------ weapons, mods, devices */
-const WEAPON_DAMAGE_TYPE = { PULSE: "ENERGY", LANCE: "ENERGY" };                       /* "Pulse weapons ENERGY" (plan); everything else KINETIC */
+const WEAPON_DAMAGE_TYPE = { PULSE: "ENERGY", LANCE: "ENERGY", EMP: "ENERGY", WORMP: "VIRUS", GAUSS: "ENERGY", SONIC: "SONIC", CRYO: "CRYO", THERM: "BURN", TESLA: "ENERGY", PRISM: "ENERGY" };                       /* "Pulse weapons ENERGY" (plan); everything else KINETIC */
 const WEAPON_TYPE_TAG = Object.fromEntries(Object.keys(PAGE_TAGS.weapon_type_axis).filter(k => PAGE_TAGS.weapon_type_axis[k] === "damage_tags").map(k => [k, k]));   /* weapon types EXPLOSIVE and SILENT become damage_tags */
 const FIELD_TAG = { ap: "AP", pierce_line: "LINE", knock: "KNOCKBACK" };   /* a row field / op field -> damage tag */
 const FIELD_APPLIES = { shred: "EXPOSED", jam: "JAMMED", jam_dmg: "JAMMED", slick: "SLOWED", knock: "KNOCKED" };  /* a row field -> state it applies */
 const FIELD_STRONG = { skeet_dmg: ["FAST", "FLYING"], tank_dmg: ["ARMOR"], vs_jam_dmg: [], vs_hurt_dmg: [], vs_held_dmg: [] };
-const WEAPON_TAG_EXTRA = { MORTAR: ["INDIRECT"] };                                      /* template: INDIRECT = Mortar Tube */
+const WEAPON_TAG_EXTRA = { MORTAR: ["INDIRECT"], EMP: ["DISRUPT"], WORMP: ["DOT"], GAUSS: ["PIERCE", "LINE"], THERM: ["TRAP", "DOT"], TESLA: ["CHAIN"] };   /* v66 (C6): the damage tags of the new weapons (the page's WDT is the same table; c5_fixture / c6_fixture compare) */
+const WEAPON_APPLIES_EXTRA = { EMP: ["DISRUPTED"], WORMP: ["CORRUPTED"], SONIC: ["STUNNED"], CRYO: ["SLOWED", "FROZEN"], THERM: ["BURNING"] };   /* v66 (C6): the state each new weapon applies (page: u.dis, u.cor, u.stn, u.cry / u.frz, u.brn) */
+const WEAPON_DELIVERY_EXTRA = { SONIC: "AURA" };
+const WEAPON_REROLED = { WIRE: true, BOUNTYG: true };   /* v66 (C6): existing weapons that gained a role (TRAP, RATE): family follows the role */                                      /* template: INDIRECT = Mortar Tube */
 const RANGE_BAND_RULE = { NEAR: [0, 2], MID: [3, 4], FAR: [5, 99] };                    /* reach in cells; a weapon with no reach (BUILD) is NEAR */
 const DEVICE_DELIVERY = { BEACON: "AURA", MAST: "AURA" };                               /* every other device is PLACED */
 const DEVICE_DAMAGE_TYPE = { MINE: "KINETIC", SENTRY: "KINETIC", SHOCK: "ENERGY" };
@@ -202,7 +205,7 @@ const SITE_ASSET_DELIVERY = { TURRET: "PLACED", RELAY: "AURA", NODE: "AURA", SPA
 const DOC_SCOPE = { bench_xp_pct: "CAMPAIGN", raid_lever: "RAID", first_fight_wedge: "NETRUN", route_preview: "CAMPAIGN", reward_cards: "CAMPAIGN", scorch: "CAMPAIGN" };
 const UNIT_BODY = PAGE_TAGS.unit_body || { T: "INFANTRY", B: "VEHICLE", D: "ROBOT", E: "ROBOT", F: "INFANTRY", H: "INFANTRY", R: "INFANTRY", S: "INFANTRY", M: "VEHICLE", W: "VEHICLE" };   /* v65 (C5): the page table (the four C5 units are in it) */
 /* v65 (C5): which EXISTING objects answer which enemy value, by an engine rule that exists (the census reads strong_vs): a DECOY takes ranged fire first; the Long Rifle reaches the Sniper first; a SENTRY covers the rear; TAR and GATE hold a Wrecker before it reaches a device; BEACON reveals a STEALTH unit, MINE and SHOCK hit it unseen; burst weapons (HEAVY) kill SLOW units in reach; MINE and CHARGE blasts hit every body of a SWARM. ROBOT, VEHICLE and SHIELD stay open for the weapon drop C6 (EMP, VIRUS weapon, railgun / sonic). */
-const OBJECT_STRONG = { weapon: { LONG: ["OPERATIVES", "RANGED"], CROSS: ["SLOW"], MORTAR: ["SLOW"], CHARGE: ["SWARM"] }, device: { DECOY: ["OPERATIVES", "RANGED", "FLANK"], SENTRY: ["FLANK"], TAR: ["DEVICES"], GATE: ["DEVICES"], BEACON: ["STEALTH"], MINE: ["STEALTH", "SWARM"], SHOCK: ["STEALTH"] } };
+const OBJECT_STRONG = { weapon: { LONG: ["OPERATIVES", "RANGED"], CROSS: ["SLOW"], MORTAR: ["SLOW"], CHARGE: ["SWARM"], EMP: ["ROBOT", "VEHICLE", "SHIELD"], WORMP: ["ROBOT", "VEHICLE"], GAUSS: ["ARMOR", "SHIELD"], SONIC: ["RANGED", "SHIELD", "SWARM"], CRYO: ["FAST"], THERM: ["INFANTRY", "SWARM"], TESLA: ["SWARM", "ROBOT"], PRISM: ["BOSS", "SLOW"] }, device: { DECOY: ["OPERATIVES", "RANGED", "FLANK"], SENTRY: ["FLANK"], TAR: ["DEVICES"], GATE: ["DEVICES"], BEACON: ["STEALTH"], MINE: ["STEALTH", "SWARM"], SHOCK: ["STEALTH"] } };
 /* what the template says each enemy value invites (section D "the answer it invites" + section C strong-vs): used for raid_counter answered_by_* */
 const ANSWER_BY = {
   FAST: { damage_type: ["CRYO"], damage_tag: [] }, FLYING: { damage_type: [], damage_tag: ["EXPLOSIVE", "SPLIT"] }, RANGED: { damage_type: ["SONIC"], damage_tag: [] },
@@ -377,11 +380,12 @@ function deriveTags(D, env) {
     const applies = [], strong = [];
     for (const f of fields) { if (FIELD_APPLIES[f]) applies.push(FIELD_APPLIES[f]); for (const s of FIELD_STRONG[f] || []) strong.push(s); }
     for (const s of OBJECT_STRONG.weapon[w.id] || []) strong.push(s);
-    if (OBJECT_STRONG.weapon[w.id]) w.new_1201 = true;   /* v65 (C5): strong_vs changed on this existing weapon */
+    for (const s of WEAPON_APPLIES_EXTRA[w.id] || []) applies.push(s);
+    if (OBJECT_STRONG.weapon[w.id] || WEAPON_REROLED[w.id]) w.new_1201 = true;   /* v65 (C5): strong_vs changed on this existing weapon; v66 (C6): or its roles (WIRE + TRAP, BOUNTYG + RATE) */
     Object.assign(w, {
       object_type: "WEAPON", scope: "RAID", rarity5: RARITY_MAP[w.rarity], class: classOf(w.starter_bias_classes), family: roleFam(w.roles),
       fire_pattern: sortBy(w.type_tags.filter(t => PAGE_TAGS.weapon_type_axis[t] === "fire_pattern"), FIRE_PATTERNS), damage_type: WEAPON_DAMAGE_TYPE[w.id] || "KINETIC", damage_tags: sortBy(uniq(tags), AXES.damage_tags),
-      delivery: w.type_tags.includes("BUILD") ? "PLACED" : "DIRECT", range_band: bandOf(w.reach), strong_vs: sortBy(uniq(strong), AXES.strong_vs), applies: sortBy(uniq(applies), AXES.applies),
+      delivery: WEAPON_DELIVERY_EXTRA[w.id] || (w.type_tags.includes("BUILD") ? "PLACED" : "DIRECT"), range_band: bandOf(w.reach), strong_vs: sortBy(uniq(strong), AXES.strong_vs), applies: sortBy(uniq(applies), AXES.applies),
     });
     if (!w.fire_pattern.length) note("weapon", w.id, "no fire pattern in type_tags (" + w.type_tags.join("+") + "): fire_pattern []");
     if (!w.roles.length) REPORT.choices.push("weapon " + w.id + ": no raid role: family [] (colorless, role DAMAGE)");
@@ -622,6 +626,8 @@ function readsOf(row, D) {
     if (n.c === "r_tag" && n.tag) { const f = RAID_ROLE_FAMILY[n.tag]; if (f) r.family.add(f); }
     if (n.c === "r_has" && typeof n.field === "string") { if (FIELD_TAG[n.field]) r.damage_tag.add(FIELD_TAG[n.field]); if (/splash|blast/.test(n.field)) r.damage_tag.add("EXPLOSIVE"); if (n.field === "silent_mul") r.damage_tag.add("SILENT"); if (n.field === "wall") r.fire_pattern.add("BUILD"); }
     if (n.c === "src_is" && n.src === "virus") r.damage_type.add("VIRUS");
+    if (n.c === "r_unit_state") addState(n.tag);   /* v66 (C6): a raid unit state read (SLOWED / DISRUPTED / STUNNED / FROZEN / BURNING / CORRUPTED) */
+    if (n.c === "r_has" && typeof n.field === "string") { if (n.field === "trap_uses") r.damage_tag.add("TRAP"); if (n.field === "trap_burn_dot" || n.field === "corrupt_dot") r.damage_tag.add("DOT"); if (n.field === "ramp_step") r.fire_pattern.add("RAMP"); }
     if (typeof n.sel === "string") { if (/virus/.test(n.sel)) r.family.add("CORRODE"); if (/mark/.test(n.sel)) r.family.add("HUNT"); }
     if (n.op === "mark_spread" || n.op === "detonate_marks") r.family.add("HUNT");
     if (n.count === "marks_held" || n.count === "marks_held_corp") r.family.add("HUNT");

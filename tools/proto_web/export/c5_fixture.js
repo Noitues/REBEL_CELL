@@ -27,7 +27,7 @@ const L = { rDmgType: 1, rShield: 1, rBehavior: 1 }; const NOSUP = { snipeSup: 0
 const popsOf = ev => [].concat(...ev.frames.map(f => f.pops.map(p => p.d)));
 /* 1. the tables equal the exported data */
 { const W = D("weapons.json").weapons, E = D("enemies.json").rows;
-  ck(W.length === 25 && W.every(w => AM.WDT[w.id] && AM.WDT[w.id][0] === w.damage_type && AM.WDT[w.id][1].slice().sort().join() === w.damage_tags.slice().sort().join()), "WDT = weapons.json damage_type / damage_tags for all 25 weapons");
+  ck(W.length === Object.keys(AM.WPN).length && W.every(w => AM.WDT[w.id] && AM.WDT[w.id][0] === w.damage_type && AM.WDT[w.id][1].slice().sort().join() === w.damage_tags.slice().sort().join()), "WDT = weapons.json damage_type / damage_tags for all weapons (25 + the 8 of C6)");
   ck(E.length === 14 && E.every(e => AM.UBODY[e.id] === e.body), "UBODY = enemies.json body for all 14 units");
   const nw = E.filter(e => e.new_1201).map(e => e.id).sort().join(); ck(nw === "A,K,N,Z", "the four new rows carry new_1201 (" + nw + ")");
   const rowOf = id => E.find(e => e.id === id);
@@ -37,7 +37,7 @@ const popsOf = ev => [].concat(...ev.frames.map(f => f.pops.map(p => p.d)));
 function loadBase(p) { const html = fs.readFileSync(p, "utf8"); const code = html.match(/<script>([\s\S]*)<\/script>/)[1]; const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx); vm.runInContext(code + "\n;this.AM=AM;", ctx); return ctx; }
 const BASE = process.env.BASE ? loadBase(process.env.BASE) : null;
 const OLD = ["T", "B", "H", "R", "D", "S", "W", "M", "F", "E"], NEW = ["A", "Z", "K", "N"];
-const WK = Object.keys(AM.WPN);
+const WK = Object.keys(AM.WPN).filter(k => !AM.WPN[k].n6);   /* the 25 weapons of the base page (the eight of C6 are in c6_fixture.js) */
 function randRaid(Am, units, lvo) { const wk = WK[ri(WK.length)], sp = [27, 18, 19, 28, 21, 30][ri(6)];
   const s = Am.newState(1 + ri(9999), { roster: [{ cs: "Ref", cls: ["GUNNER", "SAPPER", "HACKER", "FIXER"][ri(4)], traits: [], lv: 3, xp: 0, tal: [], offers: [], starters: [wk, WK[ri(WK.length)]], sst: [1, 1], smod: [null, null] }], lv: { TICKS: 8, ...(lvo || {}) } });
   s.hpPct = 100; s.ops[0].spot = sp; s.ops[0].last = sp; const n = 2 + ri(5); s.waves[0] = []; for (let i = 0; i < n; i++) s.waves[0].push({ k: units[ri(units.length)], cut: false, lane: 1 });

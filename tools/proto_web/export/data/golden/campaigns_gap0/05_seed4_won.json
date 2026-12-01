@@ -19,7 +19,8 @@
   "implantRaid": 0,
   "dmgTypeRule": 0,
   "shieldRule": 0,
-  "behaviorRule": 0
+  "behaviorRule": 0,
+  "weaponC6": 0
  },
  "ops": "HACKER+GUNNER",
  "won": true,

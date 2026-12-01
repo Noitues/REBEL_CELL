@@ -47,7 +47,9 @@
      "BOMBARD",
      "SHRED",
      "REDIRECT",
-     "MEND"
+     "MEND",
+     "TRAP",
+     "RATE"
     ]
    ],
    "text": "A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits.",
@@ -189,7 +191,9 @@
      "BOMBARD",
      "SLOW",
      "BLOCK",
-     "DAMAGE"
+     "DAMAGE",
+     "TRAP",
+     "RATE"
     ]
    ],
    "text": "A unit hit by a SHRED source is EXPOSED for the round: every OTHER source deals +75% (rounded up) to it.",

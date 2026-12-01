@@ -236,6 +236,9 @@
     "SLOW",
     "SHRED"
    ],
+   "class_roles_c6": [
+    "RATE"
+   ],
    "object_type": "CLASS",
    "scope": "BOTH",
    "class": "HACKER",
@@ -315,6 +318,9 @@
    "class_roles": [
     "BOMBARD",
     "BLOCK"
+   ],
+   "class_roles_c6": [
+    "TRAP"
    ],
    "object_type": "CLASS",
    "scope": "BOTH",

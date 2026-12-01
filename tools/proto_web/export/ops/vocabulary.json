@@ -177,7 +177,8 @@
   "r_alone",
   "r_near_x",
   "r_home",
-  "r_solo_weapon"
+  "r_solo_weapon",
+  "r_unit_state"
  ],
  "ops": {
   "hit": {
@@ -1451,6 +1452,96 @@
    "scope": "op",
    "hook": "rangedPhase L2516 gh",
    "engine": "GHOST picked last"
+  },
+  "disrupt_ticks": {
+   "scope": "act",
+   "hook": "hit(): a ROBOT or VEHICLE hit gets u.dis (DISRUPTED)",
+   "engine": "EMP (C6)"
+  },
+  "corrupt_ticks": {
+   "scope": "act",
+   "hook": "hit(): u.cor (CORRUPTED), tick-start DOT, spread in kill()",
+   "engine": "WORMP (C6)"
+  },
+  "corrupt_dot": {
+   "scope": "act",
+   "hook": "tick-start DOT of CORRUPTED (VIRUS type, no armor step, x star)",
+   "engine": "WORMP (C6)"
+  },
+  "pierce_shield": {
+   "scope": "act",
+   "hook": "shAbs: PIERCE passes the shield pool (the weapon's WDT damage tag)",
+   "engine": "GAUSS (C6)"
+  },
+  "aura": {
+   "scope": "act",
+   "hook": "act loop: hits every visible unit in reach, no aim",
+   "engine": "SONIC (C6)"
+  },
+  "stun_ticks": {
+   "scope": "act",
+   "hook": "aura hit: a RANGED unit gets u.stn (STUNNED: no move, no ranged fire)",
+   "engine": "SONIC (C6)"
+  },
+  "slow_ticks": {
+   "scope": "act",
+   "hook": "hit(): a hit unit gets u.cry (SLOWED: moves every slowEvery-th step)",
+   "engine": "CRYO (C6)"
+  },
+  "freeze_ticks": {
+   "scope": "act",
+   "hook": "hit(): a unit hit while SLOWED gets u.frz (FROZEN: no move)",
+   "engine": "CRYO (C6)"
+  },
+  "trap_uses": {
+   "scope": "act",
+   "hook": "setup: a TRAP on the weapon's wall cell; move step: fires once for each unit that steps onto it",
+   "engine": "THERM (C6)"
+  },
+  "trap_burn_dot": {
+   "scope": "act",
+   "hook": "tick-start DOT of BURNING (BURN type, no armor step, x star)",
+   "engine": "THERM (C6)"
+  },
+  "burn_ticks": {
+   "scope": "act",
+   "hook": "a unit stepping onto the trap gets u.brn for this many ticks",
+   "engine": "THERM (C6)"
+  },
+  "arc_jumps": {
+   "scope": "act",
+   "hook": "shot loop: other units each shot also hits, nearest first",
+   "engine": "TESLA (C6)"
+  },
+  "arc_range": {
+   "scope": "act",
+   "hook": "cells from the shot's target an arc can reach",
+   "engine": "TESLA (C6)"
+  },
+  "ramp_step": {
+   "scope": "act",
+   "hook": "dmgOf: extra damage for each earlier hit on the same unit this round",
+   "engine": "PRISM (C6)"
+  },
+  "ramp_max": {
+   "scope": "act",
+   "hook": "dmgOf: most ramp steps counted",
+   "engine": "PRISM (C6)"
+  },
+  "held": {
+   "scope": "act",
+   "hook": "heldU: DISRUPTED, STUNNED and FROZEN units count as HELD for the HELD chains",
+   "engine": "EMP, SONIC, CRYO (C6)"
+  },
+  "corrupt_spread": {
+   "scope": "act",
+   "hook": "kill(): a CORRUPTED unit that dies passes the corruption to the nearest unit within corSpreadR cells",
+   "engine": "WORMP (C6)"
+  },
+  "corrupt_spread_r": {
+   "scope": "act",
+   "hook": "cells a dying CORRUPTED unit can pass the corruption",
+   "engine": "WORMP (C6)"
   }
  }
 }
