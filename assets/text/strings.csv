@@ -28,6 +28,7 @@ $%d,$%d
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
 %s  //  SECURITY OPS  //  INTRUSION TRACE,%s  //  SECURITY OPS  //  INTRUSION TRACE
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
+"%s  wedge %d, %s","%s  wedge %d, %s"
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
 %s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
@@ -124,6 +125,7 @@ AT HQ,AT HQ
 ATTACHMENT A,ATTACHMENT A
 ATTACHMENTS,ATTACHMENTS
 AUTHORIZED,AUTHORIZED
+AUTOCLAVE  PHASE %d,AUTOCLAVE  PHASE %d
 Abandon campaign,Abandon campaign
 Abandon run,Abandon run
 Abandon the campaign?,Abandon the campaign?
@@ -149,6 +151,7 @@ BACK,BACK
 BACKUP,BACKUP
 BANKED,BANKED
 BARRICADE,BARRICADE
+BARRIERS  %d: a wedge carried across one is wiped clean.,BARRIERS  %d: a wedge carried across one is wiped clean.
 BCardData.b_card_ablative.display_name,ABLATIVE
 BCardData.b_card_acidcharge.display_name,ACID CHARGE
 BCardData.b_card_acidrain.display_name,ACID RAIN
@@ -409,16 +412,20 @@ BENCH,BENCH
 BENCH: +%d credits after a netrun,BENCH: +%d credits after a netrun
 BENCH: each active operative +%d XP after a netrun,BENCH: each active operative +%d XP after a netrun
 BENCH: mends %d /root wedge after a netrun,BENCH: mends %d /root wedge after a netrun
+BEnemyData.b_enemy_a.display_name,Aegis Walker
 BEnemyData.b_enemy_b.display_name,Bike
 BEnemyData.b_enemy_d.display_name,Drone
 BEnemyData.b_enemy_e.display_name,EMP Drone
 BEnemyData.b_enemy_f.display_name,Flanker
 BEnemyData.b_enemy_h.display_name,Heavy
+BEnemyData.b_enemy_k.display_name,Crawler
 BEnemyData.b_enemy_m.display_name,Mortar
+BEnemyData.b_enemy_n.display_name,Scrap Swarm
 BEnemyData.b_enemy_r.display_name,Riot
 BEnemyData.b_enemy_s.display_name,Sniper
 BEnemyData.b_enemy_t.display_name,Trooper
 BEnemyData.b_enemy_w.display_name,Wrecker
+BEnemyData.b_enemy_z.display_name,Shade Rover
 BImplantData.b_implant_acidtip.display_name,ACID TIP
 BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
 BImplantData.b_implant_acidtip.text_full,Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS). Raid: +1 damage to a unit already hit this round.
@@ -779,11 +786,13 @@ BRoleData.b_role_bombard.text,"area damage: weak per target, strong on a bunched
 BRoleData.b_role_damage.text,plain damage: no role of its own
 BRoleData.b_role_econ.text,pays for kills and savings
 BRoleData.b_role_mend.text,"keeps blocks standing (repair drone, mender)"
+BRoleData.b_role_rate.text,"a fast low-damage weapon: many shots and arcs a tick (tesla, bounty carbine); needs the weapon C6 lever"
 BRoleData.b_role_redirect.text,"changes where units walk (gate, lure)"
 BRoleData.b_role_shred.text,exposes targets: every other source then deals more
 BRoleData.b_role_slow.text,"holds units in the kill zone (tar, jams, stun, sticky rounds, lure)"
 BRoleData.b_role_snipe.text,high single-target damage; full value on a pinned front unit
 BRoleData.b_role_support.text,"buffs neighbors and reach (relay, spotter, beacon, decoy)"
+BRoleData.b_role_trap.text,"a placed thing that fires when a unit steps onto it (thermite, razor wire); needs the weapon C6 lever"
 BStatusData.b_status_adapt.display_name,ADAPT
 BStatusData.b_status_adapt.text,"The wheel resists the damage source that dealt the most last turn (sticker, area, fire or virus): hits of that source deal 1 less (at least 1). Mix your damage."
 BStatusData.b_status_antivirus.display_name,ANTIVIRUS
@@ -1016,6 +1025,8 @@ BUniqueData.b_unique_u_plague.display_name,PLAGUE HEART
 BUniqueData.b_unique_u_ptr.display_name,TARGETING SUITE
 BUniqueData.b_unique_u_splash.display_name,WILDFIRE
 BUniqueData.b_unique_u_twice.display_name,TWIN SOUL
+BUnitData.b_unit_a.display_name,Aegis Walker
+BUnitData.b_unit_a.text,"A two-legged walker under a field emitter: a shield pool soaks hits before its hp (ENERGY is absorbed twice; PIERCE passes, SONIC and DISRUPT break it). It does not regrow. Smashes a barricade for 2."
 BUnitData.b_unit_b.display_name,Bike
 BUnitData.b_unit_b.text,2 cells a tick. Smashes a barricade for 1.
 BUnitData.b_unit_d.display_name,Drone
@@ -1026,8 +1037,12 @@ BUnitData.b_unit_f.display_name,Flanker
 BUnitData.b_unit_f.text,"Enters 4 cells before the Safehouse on a path in round 3+ (round 2+ in your first raid) and walks back toward the entrance, shooting the operator nearest to it in reach every tick (it loses shots). It never reaches the core and leaves at round end. A DECOY in reach takes its fire."
 BUnitData.b_unit_h.display_name,Heavy
 BUnitData.b_unit_h.text,Armor 1: every hit does 1 less unless it ignores armor. Smashes a barricade for 3.
+BUnitData.b_unit_k.display_name,Crawler
+BUnitData.b_unit_k.text,A siege tracked hauler: moves on every 2nd step only. Armor 1. Smashes a barricade for 3.
 BUnitData.b_unit_m.display_name,Mortar
 BUnitData.b_unit_m.text,Walks 1 cell a tick and shells the operator NEAREST to it in reach and every operator within 1 cell of it (a DECOY first). Smashes a barricade for 1.
+BUnitData.b_unit_n.display_name,Scrap Swarm
+BUnitData.b_unit_n.text,One wave entry brings a pack of 3 scuttling bodies with 3 hp each. Splash and mines kill several at once. Smashes a barricade for 1.
 BUnitData.b_unit_r.display_name,Riot
 BUnitData.b_unit_r.text,Armor 2: 1- and 2-damage hits do nothing unless they ignore armor. Smashes for 2.
 BUnitData.b_unit_s.display_name,Sniper
@@ -1036,6 +1051,8 @@ BUnitData.b_unit_t.display_name,Trooper
 BUnitData.b_unit_t.text,Walks 1 cell a tick. Smashes a barricade for 1.
 BUnitData.b_unit_w.display_name,Wrecker
 BUnitData.b_unit_w.text,Smashes ONE device within 1 cell each tick (3 damage) and must stop to do it: it does not move on until no device is left in reach. Smashes a barricade for 2.
+BUnitData.b_unit_z.display_name,Shade Rover
+BUnitData.b_unit_z.text,"A low rover with a dampened hull: hidden (no weapon or jam picks it) until it is within 3 cells of an operative or a BEACON, or is hit (area, mine, fence). Smashes a barricade for 2."
 BWeaponData.b_weapon_barrier.display_name,Barrier Kit
 BWeaponData.b_weapon_barrier.text,A 6 hp barricade on its cell.
 BWeaponData.b_weapon_blade.display_name,Monoblade
@@ -1050,12 +1067,18 @@ BWeaponData.b_weapon_coil.display_name,Overload Coil
 BWeaponData.b_weapon_coil.text,2 shots at reach 3; x2 on a JAMMED unit (place it after the Jammer in cell order).
 BWeaponData.b_weapon_cross.display_name,Crossroads Cannon
 BWeaponData.b_weapon_cross.text,"1 shot at reach 3; +3 damage to a unit standing on a CROSSING cell. Put it where the paths meet. Build: NEST, KILLZONE."
+BWeaponData.b_weapon_cryo.display_name,Cryo Projector
+BWeaponData.b_weapon_cryo.text,CRYO round: a hit unit is SLOWED; a second hit on a SLOWED unit FREEZES it (it cannot move).
 BWeaponData.b_weapon_drones.display_name,Drone Swarm
 BWeaponData.b_weapon_drones.text,2 shots at long reach.
+BWeaponData.b_weapon_emp.display_name,Arc Disruptor
+BWeaponData.b_weapon_emp.text,"ENERGY arc: a ROBOT or VEHICLE it hits cannot move or fire for a few ticks, and a shield pool is emptied."
 BWeaponData.b_weapon_flak.display_name,Flak Cannon
 BWeaponData.b_weapon_flak.text,"1 heavy shell, hits every unit on the target cell. Rare. Build: TALL (a MASTER or STAR POWER carry), KILLZONE."
 BWeaponData.b_weapon_flamer.display_name,Flamer
 BWeaponData.b_weapon_flamer.text,2 bursts at reach 1; each hits every unit on the cell.
+BWeaponData.b_weapon_gauss.display_name,Gauss Railgun
+BWeaponData.b_weapon_gauss.text,ENERGY slug that passes shield pools and also hits the unit behind its target on the same path.
 BWeaponData.b_weapon_gl.display_name,Grenade Launcher
 BWeaponData.b_weapon_gl.text,Hits every unit on the target cell.
 BWeaponData.b_weapon_jammer.display_name,Jammer Rig
@@ -1074,6 +1097,8 @@ BWeaponData.b_weapon_nail.display_name,Nail Gun
 BWeaponData.b_weapon_nail.text,"Nails a 3 hp barricade on its cell, and fires 2 shots."
 BWeaponData.b_weapon_pistol.display_name,Suppressed Pistol
 BWeaponData.b_weapon_pistol.text,2 quiet shots.
+BWeaponData.b_weapon_prism.display_name,Prism Laser
+BWeaponData.b_weapon_prism.text,"ENERGY beam: every hit on the same unit this round deals one more than the last (RAMP), up to four more."
 BWeaponData.b_weapon_pulse.display_name,Pulse Beam
 BWeaponData.b_weapon_pulse.text,"1 armor-ignoring beam along its ROW, reach 6, any path. Build: LOCKDOWN (a Hacker), NEST."
 BWeaponData.b_weapon_rail.display_name,Rail Rifle
@@ -1084,8 +1109,16 @@ BWeaponData.b_weapon_slick.display_name,Slick Grenade
 BWeaponData.b_weapon_slick.text,Hits every unit on the target cell for 1 and slows each (it skips its next move).
 BWeaponData.b_weapon_smg.display_name,SMG
 BWeaponData.b_weapon_smg.text,3 quick shots.
+BWeaponData.b_weapon_sonic.display_name,Sonic Resonator
+BWeaponData.b_weapon_sonic.text,"AURA: every visible unit in reach is hit each tick with no aim, and a RANGED unit it hits is STUNNED; shields break."
+BWeaponData.b_weapon_tesla.display_name,Tesla Coil
+BWeaponData.b_weapon_tesla.text,ENERGY arcs: each shot also arcs to the nearest other unit within two cells of its target.
+BWeaponData.b_weapon_therm.display_name,Thermite Trap
+BWeaponData.b_weapon_therm.text,"A TRAP on the track: each unit that steps onto its cell starts BURNING (BURN damage each tick), for two units a round."
 BWeaponData.b_weapon_wire.display_name,Razor Wire
 BWeaponData.b_weapon_wire.text,"A 2 hp barricade that deals 2 to every unit smashing it, each tick (ignores armor)."
+BWeaponData.b_weapon_wormp.display_name,Worm Projector
+BWeaponData.b_weapon_wormp.text,"VIRUS code: every unit hit is CORRUPTED (damage each tick, armor ignored); it passes to the nearest unit when its carrier dies."
 BWheelData.b_wheel_berserk.display_name,BERSERKER [counters: POWER]
 BWheelData.b_wheel_boss.display_name,BLOCK SERVER
 BWheelData.b_wheel_breach.display_name,BREACHER [counters: BLOCK]
@@ -1115,6 +1148,12 @@ BWheelData.b_wheel_tracer.display_name,TRACER [counters: ENERGY]
 BWheelData.b_wheel_tsunami.display_name,TSUNAMI [counters: BLOCK]
 BWheelData.b_wheel_vault.display_name,VAULT [counters: ENERGY]
 BWheelData.b_wheel_warden.display_name,WARDEN [counters: DELAY]
+B_B1_AC_BARRIER2,SECOND BARRIER
+B_B1_AC_DEFUSE,DEFUSING BARRIER
+B_B1_AC_FASTMEND,FAST MENDING
+B_B1_AC_LONGSEAL,LONG SEALS
+B_B1_AC_REGROW,REGROWTH
+B_B1_QUARANTINED,QUARANTINED
 B_WEDGE_SEALED,SEALED
 Back,Back
 Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.,Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.
@@ -1239,6 +1278,7 @@ DEFENSE,DEFENSE
 DEFLECT HEAT,DEFLECT HEAT
 DEPOT,DEPOT
 DEPOT / VAULT,DEPOT / VAULT
+DEV: SITES HELD (a held site switches its ability off),DEV: SITES HELD (a held site switches its ability off)
 DEVICE,DEVICE
 DISCARD,DISCARD
 DISCHARGED,DISCHARGED
@@ -1300,6 +1340,7 @@ Ends the street.,Ends the street.
 Evacuate only at the briefing.,Evacuate only at the briefing.
 "Event: a choice, and its price","Event: a choice, and its price"
 "Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out.","Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out."
+Every corp wedge is sealed: END TURN is your only move.,Every corp wedge is sealed: END TURN is your only move.
 Everything of value in the building has been taken. The inventory is attached.,Everything of value in the building has been taken. The inventory is attached.
 Exploit,Exploit
 Exploit Site,Exploit Site
@@ -1466,6 +1507,7 @@ KEEP,KEEP
 KEEP GOING,KEEP GOING
 KILLED,KILLED
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
+LAST END TURN  wedges %s crossed a barrier and were wiped.,LAST END TURN  wedges %s crossed a barrier and were wiped.
 LATER,LATER
 LAYER %d OF %d,LAYER %d OF %d
 LEAK: no raid queued yet,LEAK: no raid queued yet
@@ -2061,6 +2103,7 @@ Press NEXT to go on.,Press NEXT to go on.
 "Press a key, then press the new one. Cards stay on 1-9.","Press a key, then press the new one. Cards stay on 1-9."
 Protan (red-weak),Protan (red-weak)
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
+"QUARANTINE COMING  wedges %s, sealed at END TURN.","QUARANTINE COMING  wedges %s, sealed at END TURN."
 QUIT,QUIT
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
@@ -2170,6 +2213,7 @@ SCHEDULE: loop,SCHEDULE: loop
 SCHEDULE: opening %d/%d,SCHEDULE: opening %d/%d
 SCREEN: %s,SCREEN: %s
 SEALED,SEALED
+SEALS,SEALS
 SEARCH: %d FOUND,SEARCH: %d FOUND
 SECURITY OPERATIONS,SECURITY OPERATIONS
 SEED,SEED
@@ -2448,6 +2492,7 @@ THE TAGS,THE TAGS
 THE VAULT,THE VAULT
 THE WHEEL,THE WHEEL
 THEN,THEN
+THEN +%d  wedges %s,THEN +%d  wedges %s
 THIS PAGE,THIS PAGE
 THREAT ASSESSMENT,THREAT ASSESSMENT
 THREAT NEUTRALIZED,THREAT NEUTRALIZED
@@ -2575,10 +2620,12 @@ WEAPONS,WEAPONS
 WEAPONS KEPT,WEAPONS KEPT
 WHEEL,WHEEL
 WHEEL TAKEN,WHEEL TAKEN
+WIPED,WIPED
 WORK ORDER,WORK ORDER
 WORKSHOP,WORKSHOP
 Weapon order,Weapon order
 Weapons: %s,Weapons: %s
+Wedge %d is sealed by the quarantine: nothing touches it for %s. END TURN lets it fall.,Wedge %d is sealed by the quarantine: nothing touches it for %s. END TURN lets it fall.
 Wedge %d: nothing changes it.,Wedge %d: nothing changes it.
 "White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it.","White bolt: DOWN, your node hit 0 integrity. No bonus and no power to its links until you repair it."
 White ring: not reachable yet. Clear a linked Site first.,White ring: not reachable yet. Clear a linked Site first.
@@ -2595,11 +2642,14 @@ YOUR CELL HAS BEEN PROCESSED,YOUR CELL HAS BEEN PROCESSED
 YOUR CELL HAS BEEN TREATED,YOUR CELL HAS BEEN TREATED
 You are here.,You are here.
 You can move here now.,You can move here now.
+You hold %d wedges.,You hold %d wedges.
+You hold %d wedges. Phase %d begins at %d.,You hold %d wedges. Phase %d begins at %d.
 Your campaign is saved: BREACH on the title picks it up.,Your campaign is saved: BREACH on the title picks it up.
 Your home server Site,Your home server Site
 Your run is saved where it is: BREACH on the title picks it up.,Your run is saved where it is: BREACH on the title picks it up.
 Your stats and achievements stay.,Your stats and achievements stay.
 Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink has been reassigned to the commons. Burn-up in progress.
+Yours: %s.,Yours: %s.
 Z,Z
 [ENTER],[ENTER]
 a POWER payload can appear,a POWER sticker can appear

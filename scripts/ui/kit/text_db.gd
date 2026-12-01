@@ -266,6 +266,13 @@ const UI_TEXT := {
 	"ui.raid_intro": "The corp is raiding your HOME SERVER. Place defenses to cut the damage, then START DEFENSE.",
 	# S8a / S8c: the Deface wheel's sealed-wedge stamp (a key: the word is also a status id the content scan watches).
 	"B_WEDGE_SEALED": "SEALED",
+	# BV1: the AUTOCLAVE boss's abilities (its dev panel's toggles) and the words of its marks.
+	"B_B1_AC_BARRIER2": "SECOND BARRIER",
+	"B_B1_AC_LONGSEAL": "LONG SEALS",
+	"B_B1_AC_REGROW": "REGROWTH",
+	"B_B1_AC_FASTMEND": "FAST MENDING",
+	"B_B1_AC_DEFUSE": "DEFUSING BARRIER",
+	"B_B1_QUARANTINED": "QUARANTINED",
 }
 
 

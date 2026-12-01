@@ -149,6 +149,8 @@ var _pencil_dirty: bool = false
 var _enter_hold: Dictionary = {}
 var _win_slap: float = 1.0
 var _cine: BFightCine = null
+## BV1: the AUTOCLAVE readout and dev panel (kept across rebuilds; null outside a boss1 fight).
+var _b1panel: Boss1Panel = null
 
 
 func _rebuild() -> void:
@@ -165,7 +167,7 @@ func _rebuild() -> void:
 	# SC7a: a new hand drawn flips the page: the old page's pixels are taken before its nodes go
 	var still: Image = _page_still(s)
 	for ch in get_children():
-		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
+		if ch != _pencil and ch != _commit and ch != _flip and ch != _cine and ch != _b1panel and not (ch is BFightPlay) and not (ch is FxPlayer):  # PSA1 / FX1a: they free themselves
 			bury(ch)
 	_faces.clear()
 	_page = null
@@ -1497,6 +1499,11 @@ func _draw_wheel() -> void:
 				_wheel.draw_polyline(_wedge_outline(i, R_IN - 2, R_OUT + 2), look.keyline, look.keyline_px, true)
 				# PT5a: no "will act" outline: every wedge of yours acts each turn (PRP2), so it marked nothing
 				num_col = look.ink_on_vinyl
+				if TakeoverBoss1.on(s) and TakeoverEffects.is_sealed(s, i):
+					# BV1: your own wedge under the quarantine: the enamel lid's steel frame over the vinyl and its own word
+					_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 3.0, true)
+					_wheel.draw_string(mono, mid + Vector2(-40, -30), TextDb.ui_text("B_B1_QUARANTINED"), HORIZONTAL_ALIGNMENT_CENTER, 80,
+						UiTheme.font_px(UiTheme.CAPTION), look.ink_on_vinyl)
 			DefaceMarks.WEDGE_SEALED:
 				_wheel.draw_colored_polygon(poly, look.enamel_lid)
 				_wheel.draw_polyline(_wedge_outline(i, R_IN + 6, R_OUT - 6), look.enamel_steel, 2.0, true)
@@ -1694,10 +1701,12 @@ func _lay_pencil() -> void:
 	var s: TakeoverState = shown_state()
 	_pen.begin()
 	if fs.s.outcome == "won" and replay == null:
+		_sync_boss1(s)
 		_lay_win()
 		_pen.end()
 		return
 	_lay_values(s)
+	_sync_boss1(s)
 	if replay != null:
 		_lay_replay()
 	elif held >= 0:
@@ -1706,7 +1715,30 @@ func _lay_pencil() -> void:
 		_lay_hub()
 	else:
 		_lay_forecast(s)
+	if replay == null:
+		Boss1Pen.lay(self, _pen, s, fs.C, fc, _send_hot, _pa())
 	_pen.end()
+
+
+## BV1: the AUTOCLAVE panel for the state now (made on the first boss1 pass, gone with the fight's end); the refusal of a sealed
+## wedge is worded in it while a program is held over that wedge.
+func _sync_boss1(s: TakeoverState) -> void:
+	if not TakeoverBoss1.on(s) or s.outcome != "":
+		if _b1panel != null and is_instance_valid(_b1panel):
+			bury(_b1panel)
+		_b1panel = null
+		return
+	if _b1panel == null or not is_instance_valid(_b1panel):
+		_b1panel = Boss1Panel.new()
+		_b1panel.intent.connect(func(m: String) -> void: intent.emit(m))
+	if _b1panel.get_parent() != self:
+		add_child(_b1panel)
+	var refuse: String = ""
+	if held >= 0 and hover >= 0 and held < s.deck.hand.size() and replay == null:
+		var why: Dictionary = fs.target_why(s.deck.hand[held], hover)
+		if String(why.get("code", "")) == TakeoverSession.TW_SEALED:
+			refuse = Boss1Panel.sealed_why(s, hover)
+	_b1panel.sync(s, fs.C, fs.last_end, refuse)
 
 
 ## Status values beside their stickers, "1 turn" by your walls.
