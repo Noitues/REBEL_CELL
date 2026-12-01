@@ -132,6 +132,10 @@ var tal_open: PackedStringArray = PackedStringArray()
 ## v45 fight plan (fight lever planRule 1; page cfg.planKey): the "wheel:row" key of the plan this fight plays, "" =
 ## none (planRule 0, a boss variant, a layout override or a key without a plan: the v44 seeded fight).
 var plan_key: String = ""
+## SY26 (page `cfg.b1`, ENGINE_ORDER W): the AUTOCLAVE spec {held: [sites]} of a boss fight from a boss1 scenario ({} = none,
+## and always {} at bossProto 0), and lever boss1Stub (the BLOCK SERVER's own phase effects stay on that wheel).
+var b1: Dictionary = {}
+var b1_stub: bool = false
 
 
 ## True when the runner has this implant.

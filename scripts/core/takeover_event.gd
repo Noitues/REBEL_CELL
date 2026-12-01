@@ -71,6 +71,10 @@ var walls_up: Array = []
 var seals_down: Array = []
 var seals_up: Array = []
 var purge: bool = false
+## SY26 (page ev.b1x / ev.b1): the wedges an AUTOCLAVE barrier crossing took this END TURN (ascending, per spin) and what each
+## lost: {i, own, virus, st, mark, guard, cm, charges, regain} (only wedges that lost something).
+var b1x: Array = []
+var b1: Array[Dictionary] = []
 var p3: bool = false
 ## The source label of the act in progress (page ev.src) and why each segment was retaken: index -> label.
 var src: String = ""

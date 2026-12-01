@@ -16,7 +16,7 @@ static func of(s: TakeoverState, C: TakeoverContent) -> Dictionary:
 	for k in s.marks.keys():
 		marks[str(k)] = s.marks[k]
 	var plan: String = TakeoverRules.plan_step_name(s, s.turn, C)
-	return {
+	var out: Dictionary = {
 		"screen": "fight", "turn": s.turn, "rot": s.rot, "energy": s.en, "phase": s.ph, "outcome": s.outcome,
 		"health": [s.rhp, s.rhp_max], "segments": segs, "pointers": TakeoverRules.ptrs(s),
 		"intent": Array(s.intent), "intent2": Array(s.intent2), "hand": hand,
@@ -26,6 +26,9 @@ static func of(s: TakeoverState, C: TakeoverContent) -> Dictionary:
 		"sealed": s.sealed.duplicate(), "disarm": s.disarm.duplicate(), "perm_disarm": s.perm_dis.duplicate(),
 		"plan_step": plan if plan != "" else null, "chain": s.chain, "esc_steps": s.esc_steps, "powers": s.powers.duplicate(),
 	}
+	if TakeoverBoss1.on(s):
+		out["boss1"] = TakeoverBoss1.digest(s, C)  # SY26: only an AUTOCLAVE fight carries the key
+	return out
 
 
 ## "" when `got` equals `want` (numbers compare by value, dictionaries by key set), else the path of the

@@ -58,6 +58,8 @@ const OP_DEFUSE := "defuse"
 ## line, page L1583 intentTo(s, s.turn + 3)), and the digest's intents include them.
 const NEXT_SPINS_SHOWN := 3
 const OUTCOME_LOST := "lost"
+## SY26: the trace label of an AUTOCLAVE barrier crossing.
+const LABEL_B1_CROSS := "b1.cross"
 
 
 ## Registers the armed-types reader of card play (TakeoverRules.armed_types_fn: DISARM, SNAP NUDGE).
@@ -202,7 +204,7 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	s.ph = "end"
 	# 1. seals drop, preResolve
 	var b: PackedInt32Array = TakeoverEvent.board(s)
-	_seal_drop(s, ev)
+	_seal_drop(s, ev, C)
 	_pre_resolve(s, x)
 	ev.record(s, b, STEP_PRE, SRC_HOOK, -1, "end.pre")
 	# 2. own0
@@ -246,12 +248,16 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 		s.cs.erase(ST_WALL)
 	# 8. spin + pointers
 	ev.spin = TakeoverRules.spin_now(s, C)
+	if TakeoverBoss1.on(s):
+		_b1_cross(s, ev, ev.spin, C)
 	s.rot = TakeoverState.wrap(s.rot + ev.spin)
 	_fire_pointers(s, x, 1)
 	# 9. second spin
 	var s2: Variant = spin2_now(s, C)
 	if s2 != null:
 		ev.spin2 = int(s2)
+		if TakeoverBoss1.on(s):
+			_b1_cross(s, ev, int(s2), C)
 		s.rot = TakeoverState.wrap(s.rot + int(s2))
 		_fire_pointers(s, x, 2)
 	# 10. brood
@@ -260,8 +266,10 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	ev.record(s, b, STEP_BROOD, SRC_PROTOCOL, -1, "BROOD")
 	# 11. plan step
 	_plan_run(s, step, x)
+	if TakeoverBoss1.on(s):
+		TakeoverBoss1.seal(s, ev, C)  # SY26: the quarantine takes hold where a plan step would seal (W.4)
 	# 12. boss CORE, LOCK ON, FAILOVER
-	if s.cfg.boss and s.bp == 3:
+	if s.cfg.boss and s.bp == 3 and TakeoverBoss1.stub_on(s):
 		for i in s.segs.size():
 			if s.segs[i].type == TYPE_CORE and s.segs[i].owner == TakeoverSegmentState.OWNER_CORP:
 				if not ev.ran.has(TYPE_CORE):
@@ -305,7 +313,7 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	# 15. clean-up
 	b = TakeoverEvent.board(s)
 	for i in s.flags.get("ps", []):
-		if int(i) < s.segs.size():
+		if int(i) < s.segs.size() and not TakeoverEffects.is_sealed(s, int(i)):
 			s.segs[int(i)].st.erase(TakeoverHit.ST_SEALED)
 	s.pw = []
 	s.flags["ps"] = []
@@ -339,6 +347,8 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 		s.outcome = "won"
 	elif o == 0:
 		s.outcome = OUTCOME_LOST
+	if TakeoverBoss1.on(s) and s.outcome == "":
+		TakeoverBoss1.next_outline(s, C)  # SY26: page b1Next, the outline for the coming END TURN
 	return ev
 
 
@@ -391,7 +401,17 @@ static func spin2_now(s: TakeoverState, C: TakeoverContent) -> Variant:
 
 # ------------------------------------------------------------------------------------------- steps
 
-static func _seal_drop(s: TakeoverState, ev: TakeoverEvent) -> void:
+## SY26 (ENGINE_ORDER W.3): the AUTOCLAVE barrier crossing of spin `d`, before the rotation changes (a trace act of the pointer step).
+static func _b1_cross(s: TakeoverState, ev: TakeoverEvent, d: int, C: TakeoverContent) -> void:
+	var b: PackedInt32Array = TakeoverEvent.board(s)
+	TakeoverBoss1.cross(s, ev, s.rot, d, C)
+	ev.record(s, b, STEP_POINTERS, SRC_PROTOCOL, -1, LABEL_B1_CROSS)
+
+
+static func _seal_drop(s: TakeoverState, ev: TakeoverEvent, C: TakeoverContent) -> void:
+	if TakeoverBoss1.on(s):
+		TakeoverBoss1.seal_drop(s, ev, C)
+		return
 	var prev: Array = s.sealed.duplicate()
 	for i in prev:
 		s.segs[int(i)].st.erase(TakeoverHit.ST_SEALED)
@@ -490,7 +510,7 @@ static func _ticks(s: TakeoverState, x: TakeoverOpContext) -> void:
 			ev.record(s, b, STEP_TICKS, SRC_STATUS, i, "end.ticks")
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
-		if g.is_ours() and g.virus > 0:
+		if g.is_ours() and g.virus > 0 and not TakeoverBoss1.q_sealed(s, i):
 			var b: PackedInt32Array = TakeoverEvent.board(s)
 			g.virus -= 1
 			ev.src = "virus"
@@ -777,7 +797,7 @@ static func _failover(s: TakeoverState, C: TakeoverContent) -> void:
 ## the hits on one segment are summed (BLACKOUT: no counter, the ramp still adds).
 static func _counterattack(s: TakeoverState, x: TakeoverOpContext) -> void:
 	var ev: TakeoverEvent = x.ev
-	var per: int = 0 if s.blackout else maxi(0, s.cfg.counter + (1 if s.bp == 3 else 0))
+	var per: int = 0 if s.blackout else maxi(0, s.cfg.counter + (1 if s.bp == 3 and TakeoverBoss1.stub_on(s) else 0))
 	var dmg: Array = []
 	dmg.resize(TakeoverState.N)
 	dmg.fill(0)
@@ -796,17 +816,10 @@ static func _counterattack(s: TakeoverState, x: TakeoverOpContext) -> void:
 
 
 static func _boss_check(s: TakeoverState, ev: TakeoverEvent, C: TakeoverContent) -> void:
-	if not s.cfg.boss or s.outcome != "":
-		return
-	var o: int = s.owned()
-	if s.bp == 1 and o >= C.lv("bossP2"):
-		s.bp = 2
+	var r: Array = TakeoverBoss1.boss_check(s, C)
+	if bool(r[0]):
 		ev.purge = true
-		for g in s.segs:
-			if g.owner == TakeoverSegmentState.OWNER_CORP:
-				g.hp += s.cfg.purge
-	if s.bp == 2 and o >= C.lv("bossP3"):
-		s.bp = 3
+	if bool(r[1]):
 		ev.p3 = true
 
 

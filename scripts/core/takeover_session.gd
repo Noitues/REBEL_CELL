@@ -139,7 +139,7 @@ func card_cost(c: TakeoverCardState) -> int:
 func can_target(c: TakeoverCardState, i: int) -> bool:
 	var g: TakeoverSegmentState = s.segs[i]
 	var d: BCardData = C.card(c.k)
-	if g.owner == TakeoverSegmentState.OWNER_CORP and TakeoverEffects.is_sealed(s, i):
+	if (g.owner == TakeoverSegmentState.OWNER_CORP or TakeoverBoss1.q_sealed(s, i)) and TakeoverEffects.is_sealed(s, i):
 		return false
 	match d.target:
 		T_ADJ:
@@ -180,7 +180,7 @@ func target_why(c: TakeoverCardState, i: int) -> Dictionary:
 	if not TARGETED.has(d.target):
 		return {"code": TW_UNTARGETED, "text": ""}
 	var g: TakeoverSegmentState = s.segs[i]
-	if g.owner == TakeoverSegmentState.OWNER_CORP and TakeoverEffects.is_sealed(s, i):
+	if (g.owner == TakeoverSegmentState.OWNER_CORP or TakeoverBoss1.q_sealed(s, i)) and TakeoverEffects.is_sealed(s, i):
 		return {"code": TW_SEALED, "text": ""}
 	match d.target:
 		T_ADJ:
@@ -356,16 +356,7 @@ func check() -> void:
 
 ## Page `bossCheck(s, ev)`: the boss phase moves to 2 (every corp segment gains `purge`) and 3 by owned count.
 func boss_check() -> void:
-	if not s.cfg.boss or s.outcome != "":
-		return
-	var o: int = s.owned()
-	if s.bp == 1 and o >= C.lv("bossP2"):
-		s.bp = 2
-		for g in s.segs:
-			if g.owner == TakeoverSegmentState.OWNER_CORP:
-				g.hp += s.cfg.purge
-	if s.bp == 2 and o >= C.lv("bossP3"):
-		s.bp = 3
+	TakeoverBoss1.boss_check(s, C)
 
 
 ## Page `sealFix(s)`: a corp segment the corp sealed keeps the virus, statuses and mark it had when sealed.

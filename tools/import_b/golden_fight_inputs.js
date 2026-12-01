@@ -34,6 +34,7 @@ for(const e of index.files){if(!e.file.startsWith("fights/"))continue;const g=JS
   const fc=T.fightCfg,nf=T.newFight;
   T.fightCfg=function(R,node){const r=fc.apply(this,arguments);args={R:{imps:R.imps.slice(),ops:R.ops.slice(),first:!!R.first,impUp:(R.impUp||[]).slice(),
       crew:R.crew.map(o=>({cls:o.cls,tal:(o.tal||[]).slice(),deck:o.deck.map(x=>({id:x.id,k:x.k,up:x.up===2?2:x.up?1:0}))}))},node:{type:node.type,f:node.f,arch:node.arch,pv:node.pv||""}};
+    if(node.b1)args.node.b1={held:(node.b1.held||[]).slice()};/* SY26: the AUTOCLAVE spec (page n.b1, ENGINE_ORDER W) */
     cfg0=JSON.parse(JSON.stringify(r));return r};
   T.newFight=function(cfg,seed,deck){fin={seed,deck:deck.map(x=>({id:x.id,k:x.k,up:x.up===2?2:x.up?1:0})),cfg:JSON.parse(JSON.stringify(cfg))};const S=nf.apply(this,arguments);fin.setup_digest=fightDigest(S,T);return S};
   vm.runInContext("CMA.scenario("+JSON.stringify(g.scenario||g.spec)+")",c);

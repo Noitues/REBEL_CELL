@@ -47,6 +47,8 @@ var tal_open: PackedStringArray = PackedStringArray()
 var seed: int = 0
 ## V58c: the campaign's junkGlitch (-1 = the content lever, the golden fights and bare requests).
 var junk_glitch: int = -1
+## SY26 (page `node.b1`): the AUTOCLAVE spec of a boss1 dev scenario, {held: [sites]} ({} = none; the campaign never sets it).
+var b1: Dictionary = {}
 
 
 ## A request from the golden-fight fixture row (tests/fixtures/b_golden_fights/inputs.json).
@@ -57,6 +59,8 @@ static func from_fixture(row_d: Dictionary) -> TakeoverFightRequest:
 	q.row = int(nd["f"])
 	q.arch = String(nd["arch"])
 	q.pv = String(nd["pv"])
+	if nd.get("b1") is Dictionary:
+		q.b1 = (nd["b1"] as Dictionary).duplicate(true)
 	var r: Dictionary = row_d["R"]
 	q.imps = PackedStringArray(r["imps"])
 	q.imp_up = PackedStringArray(r["impUp"])
