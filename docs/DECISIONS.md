@@ -5027,3 +5027,12 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Art plan (NW1): concept mock-ups only, for designer review: a few directions for per-type wedge looks (shape, material,
   icon, not only the letter) and a per-type action animation set (e.g. Turret lifts and fires rounds around the wheel at
   the target instead of the rotate slam). Nothing ships before a pick; rules/state code unchanged.
+
+## 2026-12-01 Designer: doctrines may be projected holograms (exception to "holo = stolen corp intel"); mock up every concept as holo (DV4)
+- Verbatim (user, art-pass session): "what about a projected hologram for doctrine wedges? Can you try each of our
+  concepts over the several passes as the hologram effect?"
+- Conflict raised: ART_BIBLE.md (Decrypted holo row) keeps holo for hacked corp intel, never for anything the Cell owns.
+  Designer's answer to that question: "Exception for doctrines (Recommended)" = mock up all doctrine concepts as projected
+  holograms; if one is picked, doctrines become a logged exception to the holo rule. Stickers elsewhere still never holo.
+- Art plan (DV4): one shared holo projection treatment (Godot shader) applied to each concept so far: C2 zine clipping,
+  B2 jacket patch, E rose window, D2 writ & seal v2, F war banner, G creed card, H tattoo flash.
