@@ -154,6 +154,9 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.pro["turret"] = int(c.pro["turret"]) + tpro + t2pro
 	c.pro["node"] = int(c.pro["node"]) + tpro + t2pro
 	c.pro_plus = tpro
+	if q.node_type == "fight" and q.row == 4 and (C.lv("t2Pro") != 0 or C.lv("t2Ctr") != 0):  # SY17 (V59b): turn 1 does not play them
+		c.t2_open_ctr = C.lv("t2Ctr")
+		c.t2_open_pro = C.lv("t2Pro")
 	c.hit_runner = T.hit if T != null else 0
 	c.wall_n = T.wall if T != null else 0
 	c.seal_n = T.seal if T != null else 0

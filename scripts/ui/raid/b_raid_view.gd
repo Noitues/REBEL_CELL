@@ -2574,7 +2574,7 @@ func _pick_button(parent: Control, rec: Dictionary) -> void:
 	b.text = tr("PICK TALENT")
 	b.name = "PickTalent_%d" % int(rec["id"])
 	b.pressed.connect(func() -> void:
-		TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+		TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(), TalentWheel.sheet_full_of(gs.cc),
 			func(m: String) -> void: intent.emit(m)))
 	_kit_chip(b)
 	parent.add_child(b)

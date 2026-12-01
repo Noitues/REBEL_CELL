@@ -328,6 +328,23 @@ static func why_talent(s: BRaidState, oid: int, i: int) -> Dictionary:
 	return {}
 
 
+## SY17 (page `skipTalent`, move `talent:OID@skip`): discards the waiting sheet offer of a full ring (the whole offer; the wheel is untouched,
+## nothing is paid or refunded). Legal only at sheetFull 1 (`s.sheet_full`) for a sheet whose ring has no empty segment.
+static func skip_talent(s: BRaidState, k: RaidContent, oid: int, norm: bool = true) -> Dictionary:
+	var o: Variant = _o(s, oid)
+	if o == null:
+		return _no(WHY_NO_SUCH, "No such operative.")
+	if s.d.get("result") != null:
+		return _no(WHY_PHASE, "The raid is over.")
+	var wy: Dictionary = TalentWheel.why_skip(o, s.sheet_full)
+	if not wy.is_empty():
+		return _no(WHY_RULE, String(wy["text"]))
+	TalentWheel.skip(o)
+	if norm:
+		RaidPlacement.normalize(s, k)
+	return {"ok": true}
+
+
 ## Page `pickTalent(s, oid, i)`: the talent (and the extra-trait talent's trait) is learned; a later offer that now
 ## holds a talent the operative owns (and that does not stack) swaps it for the first free one.
 ## PTT2a: a wheel operative's pick places it (`place`: sticker j of a sheet on segment place[j] of its ring, "" = in order; a
@@ -617,7 +634,7 @@ static func set_clay(s: BRaidState, k: RaidContent, c: int) -> Dictionary:
 # ---------------------------------------------------------------- the move grammar (page doMove0, raid screen)
 
 ## One planning move by its page id: buy:I, reroll, sell:W, equip:W:O | pair:W@O, unequip:W | unpair:W, merge:K:ST,
-## place:O@CELL, bench:O, talent:O@I (PTT2a, a wheel sheet: talent:O@I@P, P = the segment of each sticker), rare, mbuy:I, mfit:M@W, mstrip:W, train:O, fort, dbuy:I, dplace:D@CELL, dpick:D,
+## place:O@CELL, bench:O, talent:O@I (PTT2a, a wheel sheet: talent:O@I@P, P = the segment of each sticker; SY17: talent:O@skip discards the sheet of a full ring), rare, mbuy:I, mfit:M@W, mstrip:W, train:O, fort, dbuy:I, dplace:D@CELL, dpick:D,
 ## clay:CELL. A pending talent offer blocks every move but `talent`.
 static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Dictionary:
 	if s.d.get("result") != null:
@@ -664,6 +681,8 @@ static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Diction
 		"undock":
 			return RaidDock.undock(s, n1)
 		"talent":
+			if xy.size() == 2 and xy[1] == "skip":
+				return skip_talent(s, k, n1)
 			return pick_talent(s, k, n1, n2, true, xy[2] if xy.size() > 2 else "")
 		"rare":
 			return buy_rare(s)

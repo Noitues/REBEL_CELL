@@ -64,9 +64,9 @@ func _junk_count(s: TakeoverState, kind: String) -> int:
 	return n
 
 
-func test_the_content_default_is_glitch_out() -> void:
-	assert_eq(K.lv("junkGlitch"), 0, "the export's default")
-	assert_true(bool(K.junk["GLITCH"].removed_1130), "the row stays, marked removed_1130")
+func test_the_content_default_is_glitch_back() -> void:  # SY17 (V59b) reverses SY14: junkGlitch 1 is the default again
+	assert_eq(K.lv("junkGlitch"), 1, "the export's default (V59b: GLITCH is back)")
+	assert_false(bool(K.junk["GLITCH"].removed_1130), "the row lost removed_1130")
 
 
 func test_noise_dumps_nothing_and_landfill_dumps_burn_where_glitch_was() -> void:

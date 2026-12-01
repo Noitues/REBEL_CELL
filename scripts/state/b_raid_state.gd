@@ -14,6 +14,8 @@ var lv: BRaidConfigData = null
 var grid: RaidGrid = null
 ## SY12: the campaign lever gap1129 for the level-up offers (the 1129 talents enter the pool at 1); 0 in a bare raid. Not part of `d`.
 var gap1129: int = 0
+## SY17 (V59b): the sheetFull lever as the page reads it (sheetFull and stickerFixed both on): a sheet is offered for a full ring too, and may be discarded; 0 in a bare raid. Not part of `d`.
+var sheet_full: int = 0
 
 
 ## A raid state from the page's record `rec` (a golden injection, a save). `base` = the raid config; the record's
@@ -57,6 +59,7 @@ func clone() -> BRaidState:
 	c.lv = lv
 	c.grid = grid
 	c.gap1129 = gap1129
+	c.sheet_full = sheet_full
 	return c
 
 

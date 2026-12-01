@@ -402,14 +402,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "firewall:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "firewall",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -582,14 +582,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "swarm:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "swarm",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -762,14 +762,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "gyro:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "gyro",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -942,14 +942,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "purge:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "purge",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -1122,14 +1122,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "firebreak:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "firebreak",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -1302,14 +1302,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "defuse:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "defuse",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -1482,14 +1482,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "breach:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "breach",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -1662,14 +1662,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "quar:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "quar",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -1842,14 +1842,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "null:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "null",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2022,14 +2022,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "gyrolock:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "gyrolock",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2202,14 +2202,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "drain:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "drain",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2382,14 +2382,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "failover:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "failover",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2562,14 +2562,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "mirror:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "mirror",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2742,14 +2742,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "throttle:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "throttle",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -2922,14 +2922,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "bunker:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "bunker",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -3102,14 +3102,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "berserk:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "berserk",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -3282,14 +3282,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "mimic:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "mimic",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -3462,14 +3462,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "immune:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "immune",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -3642,14 +3642,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "phoenix:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "phoenix",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -3822,14 +3822,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "tracer:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "tracer",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4002,14 +4002,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "noise:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "noise",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4182,14 +4182,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "landfill:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "landfill",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4362,14 +4362,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "shatter:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "shatter",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4542,14 +4542,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "warden:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "warden",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4722,14 +4722,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "citadel:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "citadel",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -4902,14 +4902,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "vault:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "vault",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -5082,14 +5082,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "piledriver:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "piledriver",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -5262,14 +5262,14 @@ open_check_rows = [{
 }
 }, {
 "cases": 48,
-"max_loss": 10,
-"mean_loss": 9,
+"max_loss": 1,
+"mean_loss": 0.17,
 "plan": "tsunami:4",
 "row": 4,
-"start_segment_broke": 48,
+"start_segment_broke": 0,
 "wheel": "tsunami",
 "worst": {
-"broke": true,
+"broke": false,
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
@@ -6328,7 +6328,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "null",
@@ -6748,7 +6748,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "mirror",
@@ -6958,7 +6958,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "bunker",
@@ -7273,7 +7273,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "immune",
@@ -7903,7 +7903,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "warden",
@@ -8008,7 +8008,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": 4,
 "start_segment_broke": 0,
 "wheel": "citadel",

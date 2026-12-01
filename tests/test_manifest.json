@@ -1304,6 +1304,10 @@
 		"res://tests/unit/test_sy16_fight_targets.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_sy17_sheet_full.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
 		}
 	}
 }

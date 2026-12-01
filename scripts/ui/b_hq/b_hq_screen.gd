@@ -2637,7 +2637,7 @@ func _build_talents(col: VBoxContainer, o: BOperativeState) -> void:
 		pb.add_theme_font_override("font", Palette.display())
 		pb.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
 		pb.pressed.connect(func() -> void:
-			TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(),
+			TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(), TalentWheel.sheet_full_of(gs.cc),
 				func(m: String) -> void: intent.emit(m)))
 		col.add_child(pb)
 		return

@@ -23,6 +23,8 @@ var choice: int = -1
 var _tiles: Array[Control] = []
 var _confirm: VerbSticker = null
 var _bench: Callable = Callable()
+## SY17: the campaign lever sheetFull as the rules read it; at 1 the sheet of a full ring offers DISCARD (`talent:OP@skip`).
+var sheet_full: int = 0
 
 
 func _init() -> void:
@@ -32,10 +34,11 @@ func _init() -> void:
 
 
 ## Call Down: the content, the operative's raid record (id, cs, cls, wheel, offers, tal) and the BENCH test of a talent id.
-func setup(k: RaidContent, p_rec: Dictionary, bench_of: Callable = Callable()) -> TalentPickPanel:
+func setup(k: RaidContent, p_rec: Dictionary, bench_of: Callable = Callable(), p_sheet_full: int = 0) -> TalentPickPanel:
 	content = k
 	rec = p_rec
 	_bench = bench_of
+	sheet_full = p_sheet_full
 	_build()
 	if not (rec["offers"] as Array).is_empty() and not ((rec["offers"] as Array)[0] as Array).is_empty():
 		select(0)
@@ -43,11 +46,11 @@ func setup(k: RaidContent, p_rec: Dictionary, bench_of: Callable = Callable()) -
 
 
 ## Opens the pick over `host` (one at a time): `send` is called with the pick move, then the panel closes. Returns the panel.
-static func open(host: Control, k: RaidContent, p_rec: Dictionary, bench_of: Callable, send: Callable) -> TalentPickPanel:
+static func open(host: Control, k: RaidContent, p_rec: Dictionary, bench_of: Callable, sheet_full: int, send: Callable) -> TalentPickPanel:
 	var old: Node = host.get_node_or_null("TalentPickPanel")
 	if old != null:
 		return old as TalentPickPanel
-	var p := TalentPickPanel.new().setup(k, p_rec, bench_of)
+	var p := TalentPickPanel.new().setup(k, p_rec, bench_of, sheet_full)
 	host.add_child(p)
 	p.intent.connect(func(m: String) -> void:
 		p.queue_free()
@@ -79,6 +82,11 @@ func move_text() -> String:
 		return ""
 	var pl: String = wheel.placement_text()
 	return "talent:%d@%d%s" % [int(rec["id"]), choice, ("@" + pl) if pl != "" else ""]
+
+
+## SY17: the discard move (`talent:OP@skip`) while the rules allow it (a sheet whose ring is full, sheetFull 1), else "".
+func skip_move() -> String:
+	return "talent:%d@skip" % int(rec["id"]) if TalentWheel.why_skip(rec, sheet_full).is_empty() else ""
 
 
 func _build() -> void:
@@ -132,6 +140,11 @@ func _build() -> void:
 		if m != "":
 			intent.emit(m))
 	left.add_child(_confirm)
+	if skip_move() != "":  # SY17: a sheet for a full ring may be thrown away (the whole offer; the wheel stays as it is)
+		var discard: VerbSticker = BVerb.sticker(tr("DISCARD"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+		discard.name = "DiscardSticker"
+		discard.pressed.connect(func() -> void: intent.emit(skip_move()))
+		left.add_child(discard)
 	var later: VerbSticker = BVerb.sticker(tr("LATER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	later.name = "LaterSticker"
 	later.pressed.connect(func() -> void: closed.emit())

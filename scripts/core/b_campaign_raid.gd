@@ -983,6 +983,7 @@ func make_raid() -> Dictionary:
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
 	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
+	s.sheet_full = sheet_full_on()
 	g.armory.stock_into(s)
 	var snap: Dictionary = snapshot()
 	if C.rctx.get("sr") != null:
@@ -1255,6 +1256,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 	if s == null:
 		return g._no(WHY_NO_RAID)
 	s.gap1129 = g.cc.gap1129  # SY12: the campaign lever for the level-up offers (a state injected from the page has none)
+	s.sheet_full = sheet_full_on()
 	if a == "continue":
 		if s.d.get("result") == null:
 			return g._no(WHY_NOT_OVER)
@@ -1851,11 +1853,17 @@ func after_move(a: String, b: String) -> Dictionary:
 	return g._no(BCampaignSession.WHY_UNKNOWN, {"move": a})
 
 
-## Page after `talent:OPID@I` (AM.pickTalent on a stand-in raid of the crew): a talent offer left from the raid.
+## SY17 (page `sheetFullOn`): the campaign lever sheetFull, live only with stickerFixed (a legacy golden pins both at 0).
+func sheet_full_on() -> int:
+	return TalentWheel.sheet_full_of(g.cc)
+
+
+## Page after `talent:OPID@I`(AM.pickTalent on a stand-in raid of the crew): a talent offer left from the raid.
 func after_talent(b: String) -> Dictionary:
 	var C := _c()
 	var xy: PackedStringArray = b.split("@")
-	if (xy.size() != 2 and xy.size() != 3) or not xy[0].is_valid_int() or not xy[1].is_valid_int():
+	var skip: bool = xy.size() == 2 and xy[1] == "skip"
+	if (xy.size() != 2 and xy.size() != 3) or not xy[0].is_valid_int() or (not xy[1].is_valid_int() and not skip):
 		return g._no(WHY_TALENT, {"rule": "syntax"})
 	var o: BOperativeState = C.op(int(xy[0]))
 	if o == null:
@@ -1863,8 +1871,13 @@ func after_talent(b: String) -> Dictionary:
 	var s := BRaidState.new()
 	s.lv = g.RK.cfg
 	s.gap1129 = g.cc.gap1129
+	s.sheet_full = sheet_full_on()
 	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}
-	var r: Dictionary = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false, xy[2] if xy.size() > 2 else "")
+	var r: Dictionary
+	if skip:  # SY17: the sheet of a full ring is discarded
+		r = RaidPlan.skip_talent(s, g.RK, o.id, false)
+	else:
+		r = RaidPlan.pick_talent(s, g.RK, o.id, int(xy[1]), false, xy[2] if xy.size() > 2 else "")
 	if not bool(r["ok"]):
 		return r
 	var x: Dictionary = s.d["ops"][0]

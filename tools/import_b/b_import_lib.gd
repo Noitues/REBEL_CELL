@@ -1302,18 +1302,9 @@ func _build_singletons() -> void:
 		"open_check_rows_v44": export["sequence_check"]["rows_v44"],
 		"open_check_v44": export["sequence_check"]["check_v44"],
 	})
-	# SY16 (V59a, designer C6 "tier 2 losable"): the tier 2 plans (row 4) now cost run health on the first END TURN by design
-	# (t2Ctr, t2Pro), so the prototype's own check reports them; a violation on any other row is still an error.
-	var open_max: int = int(export["sequence_check"]["levers"]["openMaxLoss"])
-	var tier2_viol: int = 0
-	for crow in export["sequence_check"]["rows"]:
-		if (int(crow["max_loss"]) > open_max or int(crow["start_segment_broke"]) > 0) and String(crow["plan"]).ends_with(":4"):
-			tier2_viol += 1
-	if tier2_viol > 0:
-		report.append("sequence_check.json: %d tier 2 (row 4) plans exceed the opening rule by design (V59a C6)" % tier2_viol)
+	# SY17 (V59b): the opening rule binds every row again (t2Ctr / t2Pro do not apply on turn 1): 0 violations.
 	for vk in ["violations", "violations_v44"]:
-		var allowed: int = tier2_viol if vk == "violations" else 0
-		if int(export["sequence_check"][vk]) != allowed:
+		if int(export["sequence_check"][vk]) != 0:
 			_err("sequence_check.json: the prototype's opening check reports %d %s" % [int(export["sequence_check"][vk]), vk])
 	var vocab_fields: Dictionary = {}
 	for k in OP_VOCABULARY_KEYS:
