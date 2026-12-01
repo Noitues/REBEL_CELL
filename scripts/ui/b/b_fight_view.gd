@@ -888,7 +888,7 @@ func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> voi
 	var curl: float = StickerCorner.share(look, live and hi == _card_hot and fs.why_not(c).is_empty(), 0.0)  # PTH1 CB10: hover dog-ears the corner
 	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, curl, live)
 	# PRT1 item 2 (no tooltips): a refused sticker under the pointer says why in one short pencil word at its foot
-	if live and hi == _card_hot:
+	if live and hi == _card_hot and not _never_playable(c):  # PT5b: junk that can never be played has no pencil note
 		var why: Dictionary = fs.why_not(c)
 		if not why.is_empty():
 			var word: String = BWords.short(why)
@@ -904,7 +904,7 @@ func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> voi
 func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCardState, hi: int, tilt_deg: float, lift: float,
 		curl: float = 0.0, live: bool = true) -> void:
 	var d: BCardData = fs.C.card(c.k)
-	var greyed: bool = live and not fs.why_not(c).is_empty()
+	var greyed: bool = (live and not fs.why_not(c).is_empty()) or _never_playable(c)  # PT5b: never-playable junk is always grey
 	var body: Vector2 = size * 0.8
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind), body)
 	ci.draw_set_transform(at, deg_to_rad(tilt_deg), Vector2.ONE)
@@ -942,11 +942,18 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCar
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## PT5b: junk that no rule ever lets the player play (GLITCH, BURN, ...): grey, cost "-", no pencil reason.
+func _never_playable(c: TakeoverCardState) -> bool:
+	var j: BJunkData = fs.C.junk.get(c.k, null)
+	return fs.C.card(c.k).junk and (j == null or not j.playable_junk)
+
+
 ## PTS1 RW13: payload `c`'s RAM cost circled in grease pen over the top-left corner of its sticker in a box of `box`
 ## (turned `tilt_deg` with it), on `host`.
 func _cost_pen(host: Control, c: TakeoverCardState, box: Vector2, tilt_deg: float) -> void:
 	var corner: Vector2 = -box * 0.8 * 0.5 + Vector2.ONE * look.cost_dot_px * 0.4
-	BCostPen.attach(host, "X" if fs.is_x(c) else str(fs.card_cost(c)), box * 0.5 + corner.rotated(deg_to_rad(tilt_deg)), look.cost_dot_px + 2.0)
+	var word: String = "-" if _never_playable(c) else ("X" if fs.is_x(c) else str(fs.card_cost(c)))  # PT5b: junk has no cost
+	BCostPen.attach(host, word, box * 0.5 + corner.rotated(deg_to_rad(tilt_deg)), look.cost_dot_px + 2.0)
 
 
 ## A sticker's resting tilt from `h` (deterministic, within ± tilt_max_deg).
