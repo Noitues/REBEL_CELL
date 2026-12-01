@@ -65,7 +65,7 @@ func units() -> Array[Dictionary]:
 		if c < 0 or c >= board.centers.size():
 			continue
 		var stt: Dictionary = RaidLookMarks.unit_statuses(look, String(u.get("st", "")))
-		out.append({"id": int(u["id"]), "k": String(u["k"]), "type": RaidLookMarks.unit_type(look, String(u["k"])), "cell": c,
+		out.append({"id": int(u["id"]), "k": String(u["k"]), "type": RaidLookMarks.unit_icon_type(look, u), "cell": c,
 			"hp": RaidLookMarks.unit_hp(k, board.rs.lv if board.rs != null else null, String(u["k"]), int(u.get("hp", 0))),
 			"ring": stt["ring"], "pips": stt["pips"]})
 	return out

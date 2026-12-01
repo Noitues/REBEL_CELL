@@ -78,6 +78,8 @@ const BODY_VEHICLE := "VEHICLE"
 const TRAIT_SPOTTER := "SPOTTER"
 const K_SH := "sh"
 const K_SHMAX := "shMax"
+## The id of a swarm pack's first body (view: bodies left = live units sharing it).
+const K_PACK := "pk"
 
 var s: BRaidState = null
 var k: RaidContent = null
@@ -160,8 +162,11 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 			var pos: int = maxi(1, g.paths[ln - 1].n - lv.flank_back) if urow.flank else int(s.d["lf"][ln - 1])
 			# SY23 (C5, rBehavior): a SWARM wave entry brings swarmPack bodies (own ids, in order)
 			var pack: int = lv.swarm_pack if lv.r_behavior != 0 and urow.swarm != 0 else 1
+			var pack_id: int = int(s.d["uid"])
 			for _q in pack:
 				var nu: Dictionary = {"id": s.d["uid"], "k": x["k"], "hp": unit_hp(String(x["k"])), "pos": pos, "lane": ln, "fresh": true}
+				if pack > 1:
+					nu[K_PACK] = pack_id
 				if lv.r_shield != 0 and urow.shield != "":
 					nu[K_SH] = shield_of(s, k, String(x["k"]))
 					nu[K_SHMAX] = nu[K_SH]
@@ -361,7 +366,8 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				queued += 1
 			if not bool(u["dead"]) and bool(u["on"]):
 				fu.append({"id": u["id"], "k": u["k"], "hp": u["hp"], "pos": u["pos"], "lane": u["lane"], "cell": _uc(u),
-					"st": ("H" if _held(u) else "") + ("S" if int(u["slow"]) > 0 else "") + ("J" if bool(u["jam"]) else "")})
+					"st": ("H" if _held(u) else "") + ("S" if int(u["slow"]) > 0 else "") + ("J" if bool(u["jam"]) else ""),
+					"sh": int(u.get(K_SH, 0)), "hid": _hid(u), "bodies": bodies_left(U, u)})
 		var fw: Array = []
 		for c in wall_order:
 			fw.append({"cell": walls[c]["cell"], "hp": walls[c]["hp"]})
@@ -435,6 +441,17 @@ func _is_front(u: Dictionary) -> bool:
 
 func _in_r(a: Dictionary, u: Dictionary) -> bool:
 	return not _hid(u) and g.in_shape(int(a["cell"]), _uc(u), int(a["rng"]), _shape(a))
+
+
+## The bodies of unit `u`'s swarm pack still alive (0 for a unit with no pack). View read only (the icon's swarm / swarm2 / swarm1).
+static func bodies_left(units: Array, u: Dictionary) -> int:
+	if u.get(K_PACK) == null:
+		return 0
+	var n: int = 0
+	for o in units:
+		if o.get(K_PACK) == u[K_PACK] and not bool(o.get("dead", false)):
+			n += 1
+	return maxi(1, n)
 
 
 ## SY23 (C5, page `hid`): a STEALTH unit nobody has revealed this round (behaviorRule): no weapon or jam picks it.
@@ -1350,6 +1367,8 @@ func _round_end() -> void:
 			if u.get("shMax") != null:
 				cu[K_SH] = u[K_SH]
 				cu[K_SHMAX] = u[K_SHMAX]
+			if u.get(K_PACK) != null:
+				cu[K_PACK] = u[K_PACK]
 			corp.append(cu)
 	s.d["corp"] = corp
 	for p in g.np:
