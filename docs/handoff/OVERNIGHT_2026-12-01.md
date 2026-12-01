@@ -8,7 +8,7 @@
 ## 2. Done / not done against the plan
 - Done: RF1 (17 fast-tier reds fixed), SY18 (tag schema), SY19 (engine reads tags, CHARGED state, v1.1 words),
   SY20 (C1 + C3: every object a build, 7 doctrines in both modes), SY21 (C2: 48 talents in both modes).
-- SY22 (C4: 18 implants act in raids, new prices) merged e6997bfdf; fast tier re-run in progress.
+- SY22 (C4: 18 implants act in raids, new prices) merged e6997bfdf; fast tier 2562 tests, 0 failing (port-campaign-b green at the newest sync).
 - port-campaign-b at the SY21 merge (ff7f2d4e4): fast tier 2555 tests, 0 failing. Parity with the prototype held at
   every sync (fights, raids, campaigns, layout, golden_port). Nothing pushed.
 - Not ported on purpose: the Autoclave boss (waits for your play), SCORCHED EARTH's proposed effect (waits for 3 below).
@@ -75,3 +75,4 @@ included).
 - 05:09 fast tier at ff7f2d4e4: 2555 tests, 0 failing. Morning report written at the top.
 - 05:54 C4 landed (game-v2 e7e0e1881). SY22 brief committed (carrier rule held, raid halves cell-wide); SY22 agent launched.
 - 06:26 SY22 merged (e6997bfdf): implant raid halves cell-wide, prices. Fast tier re-run started. Note: raid-card implant chips not drawn yet (view work).
+- 06:52 fast tier at e6997bfdf: 2562 tests, 0 failing. Waiting for C5.
