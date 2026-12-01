@@ -53,7 +53,15 @@ weapon_glyphs = {
 "SHOTGUN": "raid_shotgun",
 "SLICK": "raid_slick",
 "SMG": "raid_smg",
-"WIRE": "raid_wire"
+"WIRE": "raid_wire",
+"EMP": "placeholder_c6_emp",
+"WORMP": "placeholder_c6_wormp",
+"GAUSS": "placeholder_c6_gauss",
+"SONIC": "placeholder_c6_sonic",
+"CRYO": "placeholder_c6_cryo",
+"THERM": "placeholder_c6_therm",
+"TESLA": "placeholder_c6_tesla",
+"PRISM": "placeholder_c6_prism"
 }
 role_glyphs = {}
 device_glyphs = {

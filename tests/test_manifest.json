@@ -1340,6 +1340,10 @@
 		"res://tests/unit/test_sy23_raid_c5.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_sy24_raid_c6.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
 		}
 	}
 }

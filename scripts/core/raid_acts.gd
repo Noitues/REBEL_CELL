@@ -567,6 +567,26 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		var reach_tal: int = 1 if _sum_ops(tal_ops, "reach_bonus", o, ctx, true) > 0 else 0
 		var reach_mod: int = 1 if xr_mod(w, o, ctx) > 0 else 0
 		r["supRb"] = int(X["sup_role"]) + reach_tal + reach_mod
+	if w != null and row != null and row.n6:
+		# SY24 (C6, page `wCalc`): the one unique effect of each new weapon rides on its action
+		if row.disrupt:
+			r["dis"] = s.lv.disrupt_ticks
+		if row.corrupt:
+			r["cor"] = s.lv.cor_ticks
+		if row.aura:
+			r["aura"] = true
+		if row.cryo:
+			r["cryo"] = true
+		if row.ramp:
+			r["ramp"] = true
+			r["rampU"] = null
+			r["rampN"] = 0
+		if row.jump:
+			r["jump"] = s.lv.tesla_jumps
+		if row.pline:
+			r["pierce_line"] = s.lv.gauss_line
+		if row.trap:
+			r["trap"] = {"n": s.lv.trap_uses, "dot": row.tdmg * st, "ticks": s.lv.burn_ticks}
 	if row != null and row.damage_type != "" and (s.lv.r_dmg_type != 0 or s.lv.r_shield != 0):
 		# SY23 (C5, page `r.dt` / `r.dtg`): the weapon's damage type and tags ride on its action
 		r["dt"] = row.damage_type

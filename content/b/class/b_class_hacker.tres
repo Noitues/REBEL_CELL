@@ -17,6 +17,7 @@ run_hp = 27
 weapon_types = PackedStringArray("JAMMER", "DRONES", "PISTOL")
 raid_lean = "leans WIRED / SPOTTER / OVERCLOCK"
 class_roles = PackedStringArray("SLOW", "SHRED")
+class_roles_c6 = PackedStringArray("RATE")
 starter_cards = PackedStringArray("TAG", "DETONATE", "SPLICE", "JAM")
 tag_class = "HACKER"
 fire_pattern = PackedStringArray("AUTO", "TECH")

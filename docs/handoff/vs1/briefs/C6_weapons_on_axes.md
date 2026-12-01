@@ -39,13 +39,12 @@ one short line per effect; US English. AP reading: the template's (AP ignores ar
 Every new or changed id carries `new_1201: true` and a row in `VS1_NEW_TONIGHT.md` under "2026-12-01 C6", and the
 REPORT lists every new weapon as: id | name | one-line look (machines and devices only, no people) for art routing.
 
-## Measure (no retuning beyond the new numbers themselves)
-`bench.js shield` six rows x four Heats at lever 0 and 1 (20 seeds; a cell is 5 points per raid); each new weapon
-alone on the reference line against each of the 14 units (kills / 10) as one table, so every weapon has a job and
-none is best against everything; `bench.js campaign` 20 seeds at 0 and 1 (noise: +-1 won, +-40 HQ damage; the base
-is already 14 won with C5 on, above the 10-20 % target: report, do not tune). A weapon that beats the best existing
-weapon of its role by more than 25 % against 8 or more of the 14 units is listed with its number cut as the suggested
-fix. ONE bench process at a time.
+## Measure (designer 2026-12-01, B6: NO win-rate benches until the content is in place)
+Do NOT run `bench.js shield` / `campaign` / `fights` tables. Only: each new weapon alone on the reference line
+against each of the 14 units (kills / 10) as one table, as a sanity check that every weapon has a job and none is
+best against everything. No tuning (designer B3: pairing numbers, enemy numbers and formations are tuned once, after
+the weapons exist). Designer A1 binds the new weapons too: each weapon has ONE unique effect on the game (what it
+does that no other weapon does), not a bigger number on a shared track; say it in its row. ONE process at a time.
 
 ## Checks and output
 Own worktree under `D:/rc_tmp/c6` (branch `c6` off the base sha in the prompt); do not commit; `git add -N` new files;

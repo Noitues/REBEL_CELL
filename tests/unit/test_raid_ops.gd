@@ -15,11 +15,14 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 ## talent's `skeet_dmg` (it came only from the v40 campaigns). Left for a crafted case, like vs_hurt_dmg.
 ## SY4b: the v42 re-recorded bot campaigns (route slots, new site-raid sizes) no longer reach a round with
 ## `pierce_behind` (the star-4 Marksman pierce; it came only from the v41 campaigns). Left for a crafted case.
-const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind"]
+## SY24 (C6): the eight new weapons carry their effect as ops rows the census reads, but the port evaluates the effect from the weapon flags in RaidActs.w_calc / the resolver (as the page does); the goldens hold weaponC6 0 and no new weapon, so these fields are never read from a row here (test_sy24_raid_c6 runs each effect).
+const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind", "arc_jumps", "arc_range", "aura", "burn_ticks", "corrupt_dot", "corrupt_spread", "corrupt_spread_r", "corrupt_ticks", "disrupt_ticks", "freeze_ticks", "held", "pierce_shield", "ramp_max", "ramp_step", "slow_ticks", "stun_ticks", "trap_burn_dot", "trap_uses"]
 ## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
 ## SY23 (C5): the four new unit rules fire only at the levers 1, in the re-recorded V51 goldens (test_pv1_golden_parity) and test_sy23_raid_c5; this
 ## test replays the legacy set (levers 0, no new unit).
 const NOT_YET_LIVE_RULES := ["r_keep_extra", "r_extra_trait", "r_unit_shield", "r_unit_slow", "r_unit_stealth", "r_unit_swarm"]
+## SY24 (C6): TRAP and RATE count in a crew only with the raid lever rWeapon6 (the goldens hold weaponC6 0); test_sy24_raid_c6 reads them.
+const NOT_YET_LIVE_ROLES := ["RATE", "TRAP"]
 const CRAFTED := "res://tests/fixtures/b_raid/crafted.json"
 
 var K: RaidContent = null
@@ -165,7 +168,7 @@ func test_coverage_report() -> void:
 	gut.p("raid rules live: uncovered: %s" % ", ".join(_uncovered("rule:", rules)))
 	gut.p("roles live: uncovered: %s" % ", ".join(_uncovered("role:", K.roles.keys())))
 	gut.p("chains live: uncovered: %s" % ", ".join(_uncovered("chain:", K.chains.keys())))
-	assert_eq(_uncovered("role:", K.roles.keys()).size(), 0, "every role is live in some golden round")
+	assert_eq(_uncovered("role:", K.roles.keys()).filter(func(r: String) -> bool: return not NOT_YET_LIVE_ROLES.has(r)).size(), 0, "every role is live in some golden round (TRAP and RATE: SY24, behind rWeapon6)")
 	assert_eq(_uncovered("chain:", K.chains.keys()).size(), 0, "every chain is live in some golden round")
 	for f in _uncovered("field:", fields):
 		assert_true(NOT_YET_LIVE_FIELDS.has(f), "act field %s went unexercised (it was live before)" % f)

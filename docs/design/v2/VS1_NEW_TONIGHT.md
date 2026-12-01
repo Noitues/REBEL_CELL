@@ -233,3 +233,82 @@ Existing objects whose `strong_vs` gained values (exporter table `OBJECT_STRONG`
 | BEACON | device | INTEL | STEALTH | reveals a STEALTH unit within beaconReach |
 | MINE | device | BLAST | STEALTH, SWARM | hits a hidden unit unseen; the splash hits every body of a pack |
 | SHOCK | device | BLAST | STEALTH | the fence hits a hidden unit |
+
+## 2026-12-01 C6 (page v66-1, master lever `weaponC6`: 1; 0 = v65-1, no new weapon is offered and no new state exists)
+Raid side. Eight weapons of the template's 20 ideas (section 7) plus the VIRUS weapon the list lacks, placed on the axes; each has ONE unique effect (what it does that no other weapon does). Machines and devices only, no people. Numbers are levers (`levers.json` raid rows, defaults below); none is tuned (designer B3: pairing numbers are tuned once, after the weapons exist). Rules: ENGINE_ORDER.md section AB; checks: `c6_fixture.js`.
+
+The 21-row mapping (idea -> what is it):
+
+| # | idea | the weapon that is it | tags match? |
+|---|---|---|---|
+| 1 | auto-turret | existing: the TURRET asset and the SMG (AUTO, KINETIC) | yes; no row added |
+| 2 | sniper nest | existing LONG (HUNT, HEAVY, KINETIC, AP at star 4; strong_vs OPERATIVES, RANGED from C5) | all but the MARKED state (no engine rule for it): not added |
+| 3 | flak cannon | existing FLAK (BLAST, HEAVY, EXPLOSIVE) | yes |
+| 4 | railgun (ENERGY, LINE, PIERCE) | NEW GAUSS (the Rail Rifle is the KINETIC AP rifle; nothing passed a shield) | n/a |
+| 5 | shotgun barricade | existing SHOTGUN (HEAVY) and NAIL (BUILD); the KNOCKBACK synergy exists | KNOCKBACK tag not added (the engine reads it from the synergy) |
+| 6 | siege mortar | existing MORTAR (EXPLOSIVE, INDIRECT) | yes |
+| 7 | micro-missile pod | not built (needs SPLIT and a FLYING rule; budget) | - |
+| 8 | thermite | NEW THERM | n/a |
+| 9 | cluster bombs | existing GL (its star-4 CLUSTER) | yes |
+| 10 | proximity mines | existing MINE device; CHARGE and WIRE already fire on contact (WIRE is re-roled TRAP) | yes |
+| 11 | cryo | NEW CRYO | n/a |
+| 12 | sonic | NEW SONIC | n/a |
+| 13 | EMP | NEW EMP | n/a |
+| 14 | gravity well | existing devices GATE and LURE (PULLED); not a weapon | - |
+| 15 | riot foam | existing TAR device and SLICK (SLOWED); HELD comes from a block | - |
+| 16 | tesla | NEW TESLA | n/a |
+| 17 | prism laser | NEW PRISM | n/a |
+| 18 | microwave | existing PULSE (ENERGY, row beam) | LINE tag not added |
+| 19 | plasma | existing LANCE (ENERGY, AP, EXPOSED at star 4) | yes |
+| 20 | orbital beacon | not built (DELAYED needs a charge state on a cell; budget) | - |
+| 21 | VIRUS weapon | NEW WORMP | n/a |
+
+New weapons (every row `new_1201: true`, `n6: true` on the page; stats beside the sibling of the same role at the same star, damage a tick before the type step: EMP 2 = Pulse Beam 2, WORMP 2 = Drone Swarm 2, GAUSS 4 = Rail Rifle 4, SONIC 1 a unit = Slick Grenade 1, CRYO 2 = Pulse Beam 2, TESLA 2 = Drone Swarm 2, PRISM 2 up to 6 = Marksman Rifle 3 / Rail Rifle 4, THERM 2 a tick for 3 ticks = Shaped Charge 4):
+
+| id | name | one-line look | axes | its ONE unique effect |
+|---|---|---|---|---|
+| EMP | Arc Disruptor | a squat emitter dish on a tripod with crackling coils | JAM, TECH, ENERGY + DISRUPT; cost 3, 1 shot 2, reach 2; strong vs ROBOT, VEHICLE, SHIELD; applies DISRUPTED; role SLOW | the only weapon that stops a ROBOT or VEHICLE cold: it cannot move or fire for `disruptTicks` 3 ticks, and a shield pool is emptied |
+| WORMP | Worm Projector | a bulky cable-fed projector with a glowing green port | CORRODE, TECH, VIRUS + DOT; cost 3, 2 shots 1, reach 2; strong vs ROBOT, VEHICLE; applies CORRUPTED; role SHRED | the only weapon whose damage is carried by the target and jumps: CORRUPTED ticks `corDot` 2 for `corTicks` 4 (armor ignored) and passes to the nearest unit within 2 cells when its carrier dies |
+| GAUSS | Gauss Railgun | a long rail barrel between two heavy capacitor banks | HUNT, HEAVY, ENERGY + PIERCE + LINE; cost 4, 1 shot 4, reach 3; strong vs ARMOR, SHIELD; role SNIPE (rarity 3) | the only weapon that passes a shield pool whole, and its slug also hits the unit behind its target |
+| SONIC | Sonic Resonator | a ring of stacked speaker cones on a pole | JAM, TECH, SONIC, delivery AURA; cost 3, 1 hit 1 on every visible unit in reach 2 a tick; strong vs RANGED, SHIELD, SWARM; applies STUNNED; role SLOW | the only weapon with no aim: it hits EVERY visible unit in reach each tick, breaks shields, and a RANGED unit it hits is STUNNED (`stunTicks` 2: cannot fire or move) |
+| CRYO | Cryo Projector | a frosted coolant tank with a wide nozzle | JAM, TECH, CRYO; cost 3, 1 shot 2, reach 2; strong vs FAST; applies SLOWED, FROZEN; role SLOW | the only weapon that stacks a slow into a stop: a hit SLOWS (`slowTicks` 4, every 2nd step), a second hit on a SLOWED unit FREEZES it (`frzTicks` 3, no move) |
+| THERM | Thermite Trap | a flat ground plate with a canister of white powder | FUSE, BUILD, BURN + TRAP + DOT, PLACED; cost 3, `trapUses` 2 a round, burn 2 a tick (x star); strong vs INFANTRY, SWARM; applies BURNING; role TRAP | the only placed thing that sets a unit alight when it steps on: BURNING ticks `burnDot` for `burnTicks` 4 (BURN: +50 percent on infantry, half on a ROBOT) |
+| TESLA | Tesla Coil | a ribbed spire with a ring of blue arcs | SURGE, TECH + AUTO, ENERGY + CHAIN; cost 3, 2 shots 1, reach 2; strong vs SWARM, ROBOT; role RATE | the only weapon that hits a second cell with one shot: each shot arcs to the nearest other unit within 2 cells of its target |
+| PRISM | Prism Laser | a glass prism on a gimbal splitting a thin red beam | HUNT, RAMP, ENERGY; cost 3, 1 shot 2, reach 3; strong vs BOSS, SLOW; role SNIPE | the only weapon whose damage grows: +1 for every earlier hit on the same unit this round, up to +4 |
+
+States (all `state_holder` UNIT, one rule each, never carried into the next round; lifetime counts the tick the state lands, so N ticks show on N-1 frames; shown on the unit by a frame letter D, U, F, L, B, C; DISRUPTED, STUNNED and FROZEN make a unit HELD for the chains):
+
+| state | letter | lifetime lever | rule | answered by / read by |
+|---|---|---|---|---|
+| DISRUPTED | D | `disruptTicks` 3 | a ROBOT or VEHICLE cannot move or fire | `answered_by_damage_tag` DISRUPT for ROBOT and VEHICLE (C5 table); read by the HELD chains |
+| STUNNED | U | `stunTicks` 2 | a RANGED unit cannot fire or move | SONIC answers RANGED (C5 table); read by the HELD chains |
+| SLOWED | L | `slowTicks` 4 | moves only every `slowEvery`-th step | CRYO answers FAST (C5 table); read by the CRYO second-hit rule |
+| FROZEN | F | `frzTicks` 3 | cannot move | read by the HELD chains |
+| BURNING | B | `burnTicks` 4 | `burnDot` x star a tick, BURN type, no armor step | THERM answers INFANTRY |
+| CORRUPTED | C | `corTicks` 4 | `corDot` x star a tick, VIRUS type, no armor step; spreads on death | WORMP answers ROBOT, VEHICLE |
+
+Roles: TRAP (THERM, WIRE re-roled) and RATE (TESLA, BOUNTYG re-roled) exist as weapon roles; both are partners in the SHRED + ANY and ECON + COMBO chain groups and count in a crew only with the lever (the re-roles are inert labels at lever 0); the class table gains `CLASS_ROLES6` (SAPPER TRAP, HACKER RATE; the exported class family stays the two old roles: the schema allows two).
+
+Offers (dilution, numbers from `c6_fixture.js`): the new weapons enter the same rarity-weighted shop, Resupply, armory, order list and reward pool with their rarity (seven uncommon, GAUSS rare); the old weapons are 100 percent of the weapon slots without the lever and 75.9 / 75.4 / 73.7 / 72.1 percent in raids 1 / 2 / 3 / 4 with it (one old weapon: 4.2 percent of a slot at the average weight, 3.0 to 3.2 with the lever).
+
+Bots: the placement bot reads the exact forecast, so nothing changed; the draft bot values a weapon by its `WV` entry (new rows added) plus its synergy bonus and buys it through the same shop code (the random-move campaigns of `cell_fuzz.js` / `wheel_fuzz.js` run with the lever on). C5 leftover (lever `rWeapon6`): a TURRET asset reveals a STEALTH unit within `stealthR` cells (the assets-only defense could not touch a Shade Rover or a Crawler).
+
+Existing rows touched (data only): WIRE roles + TRAP, BOUNTYG roles + RATE; no number of an old weapon changed.
+
+Census (`TAG_CENSUS.md`, regenerated): UNANSWERED enemy values 3 -> 0 (ROBOT: EMP, TESLA, WORMP; VEHICLE: EMP, WORMP; SHIELD: EMP, GAUSS, SONIC); ORPHAN tag values 23 -> 20 (damage tags PIERCE, CHAIN, DISRUPT, DOT, TRAP and the types BURN, CRYO, SONIC, VIRUS and the fire pattern RAMP are carried and read; the damage tag LINE is read through GAUSS; the states DISRUPTED, FROZEN, BURNING, CORRUPTED, and the old SLOWED and STUNNED are read by the new ops condition `r_unit_state`; INDIRECT stays orphan); FUSE raid readers 0 -> 3 and raid makers 2 -> 4; SURGE raid readers 6 -> 9; JAM raid makers 11 -> 14; the MOMENTUM raid maker line is NOT filled (no C6 weapon pays on a kill). The weapon x unit kill table (`balance/c6_kill_table.js`, ten entries of one unit, one level-3 GUNNER on the reference spot, eight ticks, kills; the Scrap Swarm is 30 bodies):
+
+```
+weapon	T	B	H	R	D	S	W	M	F	E	A	Z	K	N
+SMG	3	2	0	0	4	0	1	0	0	0	1	3	0	12
+PULSE	0	1	0	0	0	0	0	0	2	0	0	0	0	1
+EMP	2	2	0	1	0	0	0	0	0	0	0	0	0	4
+WORMP	2	5*	0	0	8	0	3	0	0	0	2	6*	0	30*
+GAUSS	6*	5*	2*	4*	6	0	4*	0	0	0	4*	6*	2*	14
+SONIC	4	0	0	0	10*	0	0	0	0	0	0	4	0	24
+CRYO	0	2	0	0	0	0	0	0	0	0	0	0	0	4
+THERM	2	0	0	0	0	2*	0	0	0	0	0	0	0	2
+TESLA	4	2	0	2	6	0	2	0	0	0	2	4	2*	10
+PRISM	2	2	1	2	4	0	2	0	0	0	2	2	1	4
+* = the most kills among the eight new weapons on that unit (ties starred)
+columns each new weapon is best on: EMP 0, WORMP 3, GAUSS 8, SONIC 1, CRYO 0, THERM 1, TESLA 1, PRISM 0
+```

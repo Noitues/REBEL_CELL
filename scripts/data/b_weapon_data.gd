@@ -65,6 +65,22 @@ const RARITIES: Array[String] = ["common", "uncommon", "rare"]
 @export var applies: PackedStringArray = PackedStringArray()
 
 
+## SY24 (prototype C6, raid lever rWeapon6): offered only with the lever (export key `n6`).
+@export var n6: bool = false
+## The one effect flag a C6 weapon carries (export keys): EMP disrupt, WORMP corrupt, GAUSS pline, SONIC aura,
+## CRYO cryo, THERM trap (+ tdmg), TESLA jump, PRISM ramp.
+@export var disrupt: bool = false
+@export var corrupt: bool = false
+@export var pline: bool = false
+@export var aura: bool = false
+@export var cryo: bool = false
+@export var trap: bool = false
+@export var jump: bool = false
+@export var ramp: bool = false
+## THERM: the trap's burn damage per use (0 = none).
+@export var tdmg: int = 0
+
+
 func kind_name() -> String:
 	return "weapon"
 
@@ -79,9 +95,10 @@ func validate() -> PackedStringArray:
 		errors.append("Weapon %s: negative cost." % id)
 	if (shots >= 0) != (damage >= 0):
 		errors.append("Weapon %s: shots and damage go together." % id)
-	if star4_rider_id == "":
+	# SY24 (C6): the eight n6 weapons carry no star 3 / star 4 rider (the prototype row has none)
+	if not n6 and star4_rider_id == "":
 		errors.append("Weapon %s: no star 4 rider." % id)
-	if star4_rider_text == "":
+	if not n6 and star4_rider_text == "":
 		errors.append("Weapon %s: star 4 rider has no text." % id)
 	if star3_rider_id != "" and star3_rider_text == "":
 		errors.append("Weapon %s: star 3 rider has no text." % id)

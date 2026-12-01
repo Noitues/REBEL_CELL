@@ -17,6 +17,8 @@ extends BTaggedData
 @export var weapon_types: PackedStringArray = PackedStringArray()
 @export var raid_lean: String = ""
 @export var class_roles: PackedStringArray = PackedStringArray()
+## SY24 (C6): the roles a class gains with the raid lever rWeapon6 (SAPPER TRAP, HACKER RATE).
+@export var class_roles_c6: PackedStringArray = PackedStringArray()
 ## cards.json `classes[i].starter`: the starter card ids (must equal class_starter_deck).
 @export var starter_cards: PackedStringArray = PackedStringArray()
 

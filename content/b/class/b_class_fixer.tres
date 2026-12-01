@@ -17,6 +17,7 @@ run_hp = 33
 weapon_types = PackedStringArray("SMG", "GL", "BARRIER")
 raid_lean = "leans SCAVENGER / STEADY / DEMO"
 class_roles = PackedStringArray("BLOCK", "MEND")
+class_roles_c6 = PackedStringArray()
 starter_cards = PackedStringArray("GUARD", "BATTERY", "SURGE", "BASTION")
 tag_class = "FIXER"
 fire_pattern = PackedStringArray("AUTO", "BUILD")

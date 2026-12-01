@@ -444,6 +444,7 @@ legacy_map = {
 "r_near_x": "IF_RANGE",
 "r_solo_weapon": "IF_COUNT",
 "r_tag": "IF_FAMILY",
+"r_unit_state": "IF_TARGET_STATE",
 "runner_debuffed_or_our_virus": "IF_TARGET_STATE",
 "runner_has_status": "IF_TARGET_STATE",
 "seg_adj_ours": "IF_POSITION",
@@ -892,12 +893,25 @@ legacy_map = {
 },
 "v1_1": "TS-A2: template v1.1 (addendum d1e51e68c): verbs CLEAR PREVENT CAPTURE MOVE_CARD ADVANCE; triggers ON_HIT (both modes) ON_ENEMY_ACTS ON_TICK ON_RAID_END ON_FIGHT_END; states EMPOWERED HASTED DRAINED RESISTANT; axis holder; count ids in hooks.json counts",
 "weapon_damage_type": {
+"CRYO": "CRYO",
+"EMP": "ENERGY",
+"GAUSS": "ENERGY",
 "LANCE": "ENERGY",
-"PULSE": "ENERGY"
+"PRISM": "ENERGY",
+"PULSE": "ENERGY",
+"SONIC": "SONIC",
+"TESLA": "ENERGY",
+"THERM": "BURN",
+"WORMP": "VIRUS"
 },
 "weapon_damage_type_default": "KINETIC",
 "weapon_extra_damage_tags": {
-"MORTAR": ["INDIRECT"]
+"EMP": ["DISRUPT"],
+"GAUSS": ["PIERCE", "LINE"],
+"MORTAR": ["INDIRECT"],
+"TESLA": ["CHAIN"],
+"THERM": ["TRAP", "DOT"],
+"WORMP": ["DOT"]
 },
 "weapon_field_to_damage_tag": {
 "ap": "AP",

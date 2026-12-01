@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,talentBoth:0,implantRaid:0,c4Price:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0};
+const LEVER_OLD={t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,talentBoth:0,implantRaid:0,c4Price:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0,weaponC6:0};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -282,7 +282,7 @@ function exportCampaign(){
     flow_code:["maybeRaid","beginRaid","finishFight","aftermath","claimSite","heatAdd","nextThr","genCity2","newCampaign"].reduce((o,n)=>{try{CODE["campaign."+n]=ev(n).toString();o[n]="$fn:campaign."+n}catch(e){WARN.push("campaign fn missing "+n)}return o},{})},Object.keys(CL0).length);
   /* classes */
   const classes=Object.keys(TK.OPS).sort().map(c=>({id:c,name:AM.CLS[c].n,netrun_archetype:TK.OPS[c].a,netrun_starter_cards:TK.OPS[c].cards,netrun_passive:TK.OPS[c].tx,raid_role_text:TK.OPS[c].raid,class_starter_deck:TK.CLASSCARDS[c].starter,class_pool:TK.CLASSCARDS[c].pool,
-    raid_signature_traits:AM.CLS[c].sig,takeover_note:AM.CLS[c].tk,run_hp:CL0["runHp"+c],weapon_types:ev("STARTER_BIAS")[c],raid_lean:ev("ROLE")[c]||null,class_roles:ser(AM.CLASS_ROLES[c],"AM.CLASS_ROLES."+c)}));
+    raid_signature_traits:AM.CLS[c].sig,takeover_note:AM.CLS[c].tk,run_hp:CL0["runHp"+c],weapon_types:ev("STARTER_BIAS")[c],raid_lean:ev("ROLE")[c]||null,class_roles:ser(AM.CLASS_ROLES[c],"AM.CLASS_ROLES."+c),...(AM.CLASS_ROLES6[c]?{class_roles_c6:ser(AM.CLASS_ROLES6[c],"AM.CLASS_ROLES6."+c)}:{})}));
   write("classes.json",{note:"starter_deck = TK.starterCards(class,CL.starterSize) takes the first CL.starterSize of class_starter_deck (plus core). run_hp = runHp<class> + runHpPerLv x level. Talents: level-ups offer 3 of talents.json (rollOffer in raid module, code_only 'AM.rollOffer'); XP thresholds XP2..XP5 (raid levers).",
     levels:{runHpPerLv:CL0.runHpPerLv,xp:[2,3,4,5].map(n=>AM.LVDEF["XP"+n])},classes,talents_file:"talents.json"},classes.length);
 }
