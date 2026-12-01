@@ -341,7 +341,7 @@ function exportRaid(){
   const engineTables={weapon_order:AM.WK.slice(),device_order:AM.DEVK.slice(),mod_order:AM.MODK.slice(),trait_order:Object.keys(AM.TRAITS),talent_order:Object.keys(AM.TALENTS).filter(k=>!AM.TALENTS[k].w),
     synergy_order:AM.SYN.map(y=>y.id),chain_order:AM.CHAINS.map(c=>c.id),
     talent_stack:JSON.parse(pageLit(/const STACK=new Set\((\[[^\]]*\])\)/,"STACK")[1]),
-    unit_tags:{tank:lettersOf(/a\.tank&&\(tagHooksOn\(\)\?\(UNITS\[u\.k\]\.armor\|\|0\)>0:\(([^)]*)\)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(([^)]*)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
+    unit_tags:{tank:lettersOf(/a\.tank&&\(tagHooksOn\(\)\?\(UNITS\[u\.k\]\.armor\|\|0\)>0:\(([^)]*)\)\)/,"tank targets"),skeet:lettersOf(/a\.skeet&&\(tagReads2On\(\)\?UNITS\[u\.k\]\.air:\(([^)]*)\)\)/,"skeet targets"),snipe_resist:lettersOf(/if\((u\.k==="[A-Z]")&&!u\.exp&&!\(u\.shred>0\)/,"snipe resist")},
     strike_rank:JSON.parse(pageLit(/const rank=(\{[^}]*\})/,"SPAWNER rank")[1].replace(/([A-Z]):/g,'"$1":')),
     relic_effects:(()=>{for(const lit of ['s.kit.fence?1:0','(k==="LONG"&&s.kit.longrifle)','s.kit.armorer?2:3','!s.kit.claymore'])if(!code.includes(lit))throw new Error("EXPORT FAILED: relic literal "+lit+" not in the page");
       return{fence:{income:1},longrifle:{shop_weapon:"LONG"},armorer:{merge_n:2},claymore:{claymore:1}}})(),

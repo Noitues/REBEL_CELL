@@ -522,7 +522,10 @@
     "H",
     "R"
    ],
-   "skeet": [],
+   "skeet": [
+    "B",
+    "D"
+   ],
    "snipe_resist": [
     "H"
    ]
