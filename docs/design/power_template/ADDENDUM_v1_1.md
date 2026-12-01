@@ -78,6 +78,14 @@ gaps are partly mapping misses; each family also gets reader *shapes* for the de
 New count ids for PER_COUNT: `kills` (round / tick), `shots` (tick / round), `armed_traps` (reach), `charges`
 (wheel / ours / theirs), `LEFT` (energy / marks / hand at END TURN).
 
+## 4b. Field name in the export
+
+The template's talent `tier` (SIGNATURE / MAJOR / MINOR / SEAM) is exported as **`grower_tier`** (prototype TS-A): the
+old `tier` field is already read by the port. Read the template's `tier` as `grower_tier` wherever it meets data.
+Status (prototype, 2026-11-30): v1.1 is queued as data drop A2 in game-v2 `docs/design/v2/TAG_SCHEMA_PLAN.md`, after
+drop B; target `op_no_word` and `trigger_approx` empty, all 12 statuses with a state_id, FUSE / MOMENTUM / SURGE
+readers counted.
+
 ## 5. Census rule change (for TAG_CENSUS.md)
 
 A hook counts as a reader of family F when it names: F's family tag, F's state words (TS-A `state_to_family` plus the
