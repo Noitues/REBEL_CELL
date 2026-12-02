@@ -17,3 +17,4 @@ lane; never sit idle while a drop is waiting.
 Resources: one build agent at a time; one windowed Godot; D: only; solvers only via tools/run_solver.py.
 Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in DECISIONS.
 - 00:07 Power Growth Audit v2 merged (docs only, 3f5d0f2b6): POWER_GROWTH_AUDIT_v2.md, 335 objects, 89 gaps, 7 questions (defaults 1B 2A 3A 4B 5A 6A 7A). BOT1 running. Art census CEN1 running.
+- 00:14 Art census CEN1 on 1253de009: MATCH (0 below floor; 27 drops 11-20 % from the PTN1 sprawl removal; look-flags: neon_blade at district pose -27 to -67 %, hq_neon_orbital seed 7 map -17 %). RF1 re-pin of test_city_pg2 legitimate. Grade / lighting / rock hills / zoom road visual plate check running in art next. Report D:/rc_tmp/critic/cen1/CEN1_REPORT.md.
