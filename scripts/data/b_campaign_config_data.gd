@@ -6,6 +6,7 @@ extends BContentData
 ## int unless the field says float: percents and multipliers are integers, as in the prototype.
 
 const PROTO_IDS: Dictionary = {
+	"assist2": "assist2",
 	"behavior_rule": "behaviorRule",
 	"blast_boss_pct": "blastBossPct",
 	"boss1_ruled": "boss1Ruled",
@@ -341,9 +342,21 @@ const PROTO_IDS: Dictionary = {
 	"deep_bench_add": "deepBenchAdd",
 	"early_warn_rounds": "earlyWarnRounds",
 	"safehouse_add": "safehouseAdd",
+	"assist_act": "assistAct",
+	"assist_bank_off": "assistBankOff",
+	"assist_draw": "assistDraw",
+	"assist_guard": "assistGuard",
+	"assist_hit": "assistHit",
+	"assist_jam": "assistJam",
+	"assist_mend": "assistMend",
+	"assist_raid_hit": "assistRaidHit",
+	"assist_trainer": "assistTrainer",
+	"assist_uses": "assistUses",
 }
 
 @export_group("(no group)")
+## v70 G3 master lever (designer 2026-12-01, effects-by-class sheet round 3, ruling 2B): 1 = every BENCHED operative (alive, on the roster, not the runner in a netrun, not in the raid) offers its class's bench assist once per fight / raid stop, a free move (no energy, no credits, no turn end): SAPPER a TIME BOMB / a mine, HACKER disable a wedge / jam a node, GUNNER 4 damage / one shot of 4, FIXER 4 GUARD / mend a barricade; the three bench majors add a rider; TRAINER (the runner) lets each assist be used twice in a netrun; 0 = v69-1 exactly
+@export var assist2: int = 0
 ## v65 master lever for the C5 gap drop, behaviors: 1 = four new Solace units (Aegis Walker SHIELD, Shade Rover STEALTH, Crawler SLOW, Scrap Swarm SWARM) replace existing units one for one in the site raid sets at the stated Heat bands, and the STEALTH / SLOW / SWARM unit rules run; 0 = v64-1 exactly
 @export var behavior_rule: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
@@ -1236,6 +1249,28 @@ const PROTO_IDS: Dictionary = {
 @export_group("v69 G2 SAFEHOUSE")
 ## v69 G2 SAFEHOUSE: operatives that may be active (fight in a raid) more; no raid slot is added
 @export var safehouse_add: int = 0
+
+@export_group("v70 G3")
+## v70 G3: FAST LEARNER rider (raid), extra tick-1 actions for one operative
+@export var assist_act: int = 0
+## v70 G3: BANKER rider (raid), credits off the next Resupply buy
+@export var assist_bank_off: int = 0
+## v70 G3: FAST LEARNER rider, payloads drawn (netrun)
+@export var assist_draw: int = 0
+## v70 G3: FIXER netrun assist GUARD (hits blocked) put on one of your wedges
+@export var assist_guard: int = 0
+## v70 G3: GUNNER netrun assist damage to a corp wedge (a card-class single-target hit)
+@export var assist_hit: int = 0
+## v70 G3: HACKER raid assist, ticks of the next round the units on the node stay jammed
+@export var assist_jam: int = 0
+## v70 G3: MENDER rider, integrity on your weakest wedge (netrun) / hp on the weakest barricade (raid)
+@export var assist_mend: int = 0
+## v70 G3: GUNNER raid assist, damage of the one shot
+@export var assist_raid_hit: int = 0
+## v70 G3: uses of each bench assist per fight when the runner holds TRAINER (wheel2)
+@export var assist_trainer: int = 0
+## v70 G3: uses of each bench assist per fight (a raid: 1)
+@export var assist_uses: int = 0
 
 
 func kind_name() -> String:

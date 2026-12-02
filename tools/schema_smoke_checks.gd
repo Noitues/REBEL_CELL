@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _sy28_wheel2() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1938,4 +1938,32 @@ func _sy22_implant_halves() -> int:
 	if K.implants.size() != 54 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
 		print("SY29: %d implants priced %d..%d, want 54 priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
 		fails += 1
+	return fails
+
+
+## SY30 (G3, ENGINE_ORDER AG): the class bench assists (4 rows + the TRAINER row, tag vocabulary) and the lever numbers.
+func _sy30_assists() -> int:
+	var fails := 0
+	var v: BTagVocabData = load("res://content/b/tag_vocab/b_tag_vocab.tres") as BTagVocabData
+	var classes: Array = []
+	for r in v.assist_rows:
+		classes.append(String((r as Dictionary)["class"]))
+		if (r as Dictionary)["object_type"] != "ASSIST" or (r as Dictionary)["lever"] != "assist2" or (r as Dictionary)["riders"].size() != 3:
+			print("SY30: assist row %s is not an ASSIST on lever assist2 with 3 riders" % [(r as Dictionary)["id"]])
+			fails += 1
+	classes.sort()
+	if classes != ["FIXER", "GUNNER", "HACKER", "SAPPER"]:
+		print("SY30: assist classes %s" % [classes])
+		fails += 1
+	if String(v.assist_trainer.get("major", "")) != "TRAINER":
+		print("SY30: assist_trainer row missing")
+		fails += 1
+	var cc: BCampaignConfigData = load("res://content/config/b_campaign_config.tres") as BCampaignConfigData
+	var rc: BRaidConfigData = load("res://content/config/b_raid_config.tres") as BRaidConfigData
+	var got: Array = [cc.assist2, cc.assist_uses, cc.assist_trainer, cc.assist_hit, cc.assist_guard, cc.assist_mend, cc.assist_draw, cc.assist_jam,
+		cc.assist_raid_hit, cc.assist_bank_off, cc.assist_act, rc.as_jam, rc.as_shot, rc.as_bank, rc.as_mend, rc.as_act]
+	if got != [1, 1, 2, 4, 4, 2, 1, 2, 4, 2, 1, 2, 4, 2, 2, 1]:
+		print("SY30: assist levers %s" % [got])
+		fails += 1
+	print("SY30 assists schema fails (expect 0): ", fails)
 	return fails
