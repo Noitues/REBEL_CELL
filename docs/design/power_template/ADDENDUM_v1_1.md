@@ -91,3 +91,18 @@ readers counted.
 A hook counts as a reader of family F when it names: F's family tag, F's state words (TS-A `state_to_family` plus the
 four new states), F's verbs (ADVANCE and CLEAR CHARGED → FUSE; CAPTURE → MOMENTUM maker; REPEAT → SURGE), or F's
 counts (takes → MOMENTUM, charges / armed traps → FUSE, shots / AUTO operators near → SURGE, kills → MOMENTUM).
+
+## 6. v1.2: designer rulings on the Power Growth Audit v2 (2026-12-02)
+
+DECISIONS 2f80e6784 (port-campaign-b). Q1 (majors vs the signature) and Q2 (opening-bonus minors) are **open**: the
+designer reviews them first, so their defaults are withdrawn and the template does not change for them.
+
+| ruling | template change |
+|---|---|
+| Q3 A: opening-bonus implants become triggers | implants are NETRUN only and act in fights, on the bench and on the street. **ON_ASSIST_USED** moves from Campaign to Netrun triggers (the bench). New netrun street triggers: **ON_NODE_ENTER(node kind)** and **ON_STREET_REWARD(take \| skip)**. Campaign ON_REWARD now means campaign rewards only. |
+| Q4 B: no signature for every class build | none: signatures stay class flavor; cards and assists carry builds (W_WRECK, W_GHOST and the GUNNER assist changes stand) |
+| Q5 A: name reads become tag reads | new card keyword **AREA** on area payloads; combos read tags or keywords, never card names |
+| Q6 A: raid lures, spotting, kit stay with devices | none |
+| Q7 A: scaffolding removed | implant `applies_to` drops RAID (C4 `implantRaid`); no talent netrun faces from `talentBoth`, no doctrine openings from `gapC1` |
+
+Assists are NETRUN (designer 2026-12-01), so their `scope` row in TAG_TEMPLATE section 9 now says so.

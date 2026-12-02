@@ -4,6 +4,11 @@ This replaces V58a (game-v2 `docs/design/v2/POWER_GROWTH_AUDIT.md`). The designe
 the above effort, then rework the Audit afterwards to design gaps and changes"). Design doc only: no game code, no
 content and no numbers have changed.
 
+**Designer rulings (2026-12-02, DECISIONS 2f80e6784):** `3A 4B 5A 6A 7A`. **Q1 and Q2 are open**: the designer reviews them
+first, so their defaults are withdrawn and the proposals that depend on them (COMBO, W_RIG, W_TRIGGER, W_RELAY) are on hold.
+The template is updated to the rulings as v1.2 (`ADDENDUM_v1_1.md` section 6). The prototype session implements Q3, Q5
+and Q7.
+
 **Data:** game-v2 at a9f790849 (page v71-2). That build has these drops in:
 - tag drops A, B and A2
 - gap drops C1 to C6
@@ -139,7 +144,7 @@ engine; scalers in brackets). Today's numbers are in the verdict where they diff
 | WIDE | SMG, PISTOL, DRONES, FLAMER, NAIL, LANEG, BOUNTYG | SONIC, TESLA | OK |
 | **TRAPLINE (new)** | - | THERM, WIRE, CHARGE, mines; the W_FUSE raid line | **proposed.** TRAP and DOT weapons had no raid build. The raid FUSE family now has a home. |
 
-Raid family holes that stay: no weapon makes STEER (lures), INTEL (spotting) or RIG (kit) in raids. Devices cover all three: LURE and GATE, BEACON, and the workshop. See Q6.
+Raid family holes that stay: no weapon makes STEER (lures), INTEL (spotting) or RIG (kit) in raids. Devices cover all three: LURE and GATE, BEACON, and the workshop. Q6 ruled A: they stay with devices.
 
 Damage types with one carrier each:
 - BURN: THERM (FLAMER becomes the second, DATA)
@@ -169,7 +174,7 @@ Class builds with no signature after the proposals:
 - GUNNER: FIRE (carried by the GUNNER assist instead)
 - FIXER: ENERGY
 
-See Q4.
+Q4 ruled B: signatures stay class flavor; cards and assists carry these builds.
 
 ### 2D. The wheel (majors and minors) against the ruled shape
 
@@ -181,7 +186,7 @@ See Q4.
 - COMBO's two faces do different things, so its netrun face becomes "after you take a wedge, the signature acts once more".
 - CT_W_WRECK has no netrun face.
 
-See Q1 for whether the operative-wide majors should all move onto the signature.
+Q1 (whether the operative-wide majors should all move onto the signature) is open; the COMBO change waits for it.
 
 **Minors (18):**
 - 6 are "+" on the signature: REACH, SHOT, STAR, W_ACID, W_SPIKE, W_TRACER.
@@ -197,7 +202,7 @@ See Q1 for whether the operative-wide majors should all move onto the signature.
   - W_TRIGGER becomes +DELAYED
   - W_RELAY becomes +SPLIT
 
-  See Q2.
+  Q2 is open: these three changes are on hold until the designer has reviewed them.
 - W_FUSE's raid face (splash +1) serves BLAST while its netrun face serves FUSE. Its raid face becomes "traps and delayed hits +1", which fits the new TRAPLINE build.
 
 ### 2E. Cell doctrines as campaign strategies
@@ -221,12 +226,12 @@ Fixes:
 
 1. **The rejected opening-bonus pattern is still in the data (10 objects plus the levers).**
    - Implants: CORTEX, PLATED, EMITTER, THORNCOAT, DEEPWELL and DOSSIERCHIP each CHANGE or BRIDGE into one trigger. IRONHIDE and HAIRTRIGGER keep their bonus because it has a cost, which makes it a choice.
-   - Minors: W_RIG, W_TRIGGER and W_RELAY become +tag.
-   - The scaffolding levers `talentBoth`, `gapC1` and `implantRaid` hold the pattern the designer rejected (A1). See Q7.
+   - Minors: W_RIG, W_TRIGGER and W_RELAY would become +tag (on hold, Q2 open).
+   - The scaffolding levers `talentBoth`, `gapC1` and `implantRaid` hold the pattern the designer rejected (A1). Q7 ruled A: the prototype removes them.
 2. **Implants miss two of their three ruled scopes.**
    - All 54 act in fights. None acts on the bench or on the netrun's own rules (street, rewards).
    - Proposals: PLATED moves to the bench (fires when an assist is used). DEEPWELL moves to the street (fires when you skip a reward).
-   - Template vocabulary: ON_ASSIST_USED is listed as a CAMPAIGN trigger; it becomes NETRUN. A street trigger (ON_NODE_ENTER, ON_REWARD in the netrun) is needed.
+   - Template vocabulary (done in v1.2, Q3 A): ON_ASSIST_USED moves from Campaign to Netrun; new street triggers ON_NODE_ENTER(node kind) and ON_STREET_REWARD(take | skip).
 3. **Payoff-starved families and unread states.**
    - JAM has 13 makers to 2 payoffs: HIJACK changes and SHRED extends.
    - FLOW has 9 to 2: BATTERY and BUFFER bridge to leftover energy.
@@ -247,7 +252,7 @@ Fixes:
    - FUSE: "carries a charge" is not counted.
    - BLAST and CORRODE share EXPOSED.
    - Misfamilied rows: LASERSIGHT, ETCHING, SLEEPER, U_KEY, the 4 assists, GHOST PROTOCOL and FLAMER's damage type.
-   - The AREA keyword is missing.
+   - The AREA keyword is missing (added to the template in v1.2, Q5 A).
 
    These change no play, and they make the census tell the truth, so the prototype can run them in one tag drop.
 5. **Name reads (9 objects).** TWIN, U_KEY, BACKDOOR, GYROSTAB, LONGNUDGE, SNAPNUDGE, ROOTACCESS, SNARE and SHAPED / CLUSTERPACK (by AREA) each become a tag read, so a new card of the same tag joins its combo with no edit.
@@ -263,54 +268,54 @@ Fixes:
    - 2 signatures overlap (STATIC and W_GHOST).
    - 1 signature asks for no choice (CQB in netruns).
    - Fixes: W_WRECK, W_GHOST and CQB change, and the GUNNER assist carries FIRE.
-   - DRAW and ENERGY stay without a signature. See Q4.
+   - DRAW and ENERGY stay without a signature (Q4 B).
 8. **Raid.**
    - 8 new C6 weapons sat in no build; they are assigned.
    - A TRAPLINE build is proposed.
    - BURN gets a second carrier.
-   - Raid STEER, INTEL and RIG stay with devices (Q6).
+   - Raid STEER, INTEL and RIG stay with devices (Q6 A).
 
 ## 4. Questions for the designer
 
-Each question gives options and my default. Anything not answered by the evening of 2026-12-03 takes the default.
+Answered 2026-12-02 (DECISIONS 2f80e6784): **1 open, 2 open, 3A, 4B, 5A, 6A, 7A**. Each ruling is under its question.
 
 1. **Majors and the signature.** Today 9 majors change the operative's own rules (AP, PIERCE, RESON, SCOPE, QUICK, FORT, HOLSTER, OVERRIDE, COMBO) rather than its signature.
    - A: rewrite all 9 as changes to the signature ("the signature ignores shields", "the signature also hits the wedge behind").
    - B: keep them operative-wide, as you approved the lists (7A), and fix only COMBO's mismatched faces.
 
-   **Default B.** You allowed "the signature ability (or operative itself)".
+   **Open.** The designer reviews it first; no default is taken. (Suggested B: you allowed "the signature ability (or operative itself)".)
 2. **Opening-bonus minors.** W_RIG, W_TRIGGER and W_RELAY start each fight with a small bonus, which is the pattern you rejected.
    - A: turn them into "+tag" minors that add a damage tag to the signature: +DOT (burns), +DELAYED (leaves a charge), +SPLIT (splits its number between two targets).
    - B: other ideas.
 
-   **Default A.** These are the "+tag" you asked minors to be.
+   **Open.** The designer reviews it first; no default is taken. (Suggested A: these are the "+tag" you asked minors to be.)
 3. **Opening-bonus implants.** Six implants grant a status at fight start: CORTEX, PLATED, EMITTER, THORNCOAT, DEEPWELL, DOSSIERCHIP.
    - A: each becomes one trigger. Two of them reach the bench and the street, which no implant does today (PLATED: "when a bench assist is used, PLATING 1"; DEEPWELL: "skip a reward, next fight +2 energy").
    - B: keep them.
 
-   **Default A.** IRONHIDE and HAIRTRIGGER stay as they are, because their cost makes them a choice.
+   **Ruled A** (2026-12-02). IRONHIDE and HAIRTRIGGER stay as they are, because their cost makes them a choice. The bench and street triggers are in template v1.2.
 4. **A signature for every class build?** HACKER DRAW, GUNNER FIRE and FIXER ENERGY have none, and SAPPER VIRUS has none today.
    - A: give each one. This needs 3 more reworks on top of W_WRECK, W_GHOST and the GUNNER assist.
    - B: signatures are class flavor; cards and assists carry builds.
 
-   **Default B**, with the three changes above (W_WRECK → VIRUS, W_GHOST → JAM x HUNT, the GUNNER assist → FIRE).
+   **Ruled B** (2026-12-02), with the three changes above (W_WRECK → VIRUS, W_GHOST → JAM x HUNT, the GUNNER assist → FIRE).
 5. **Name reads become tag reads**, including an AREA keyword on area payloads: TWIN, U_KEY, the three NUDGE implants, ROOTACCESS, SNARE, BACKDOOR, SHAPED, CLUSTERPACK. A new card with the tag then joins the combo by itself.
    - A: yes.
    - B: keep the names.
 
-   **Default A.** It matches your "combos key on tags, not names".
+   **Ruled A** (2026-12-02). The AREA keyword is in template v1.2.
 6. **Raid lures, spotting and kit.** No weapon makes them; the LURE / GATE and BEACON devices and the workshop do.
    - A: leave them to devices.
    - B: three more hole-filler weapons (a lure launcher, a spotter drone, an armorer kit).
 
-   **Default A.** The ten new weapons (B4) are built.
+   **Ruled A** (2026-12-02).
 7. **The rejected scaffolding.** C2 netrun faces (`talentBoth`), C1/C3 doctrine openings (`gapC1`) and C4 implant raid halves (`implantRaid`) are still in the data behind levers set to 0.
    - A: the prototype removes them in its next drop.
    - B: leave them off.
 
-   **Default A.** "I don't want that anywhere."
+   **Ruled A** (2026-12-02): the prototype removes them.
 
-Answer format: `1B 2A 3A 4B 5A 6A 7A` (or free text per number).
+Still open: Q1 and Q2 (no default is taken; answer format `1A|1B 2A|2B`, or free text).
 
 ## 5. Not in this audit
 

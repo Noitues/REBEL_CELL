@@ -18932,3 +18932,11 @@ Designer: "1A 2A 3 I want to review, so no action here yet 4 I want to review, s
 - Audit Q6 (raid lures, spotting, kit): A. Left to devices (LURE / GATE, BEACON) and the workshop; no hole-filler weapons.
 - Audit Q7 (rejected scaffolding talentBoth / gapC1 / implantRaid): A. The prototype removes them in its next drop; the port
   drops the levers on the following sync.
+## 2026-12-02 Power Growth Audit v2: designer rulings applied to the tag template (v1.2)
+- Designer (logged in DECISIONS 2f80e6784 on port-campaign-b, relayed by the port coordinator): Q1 and Q2 NO ACTION yet
+  (the designer reviews them first; defaults withdrawn); Q3 A, Q4 B, Q5 A, Q6 A, Q7 A.
+- Template v1.2 (`docs/design/power_template/ADDENDUM_v1_1.md` section 6): ON_ASSIST_USED is a netrun trigger (was
+  campaign); new netrun street triggers ON_NODE_ENTER(node kind) and ON_STREET_REWARD(take | skip); card keyword AREA;
+  implants NETRUN only (fights, bench, street; raid halves removed); assists scope NETRUN.
+- Audit v2 doc and object table updated: rulings under each question; COMBO, W_RIG, W_TRIGGER, W_RELAY proposals on hold
+  until Q1 / Q2 are answered. The prototype session implements Q3, Q5, Q7.
