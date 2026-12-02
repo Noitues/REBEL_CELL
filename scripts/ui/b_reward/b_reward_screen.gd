@@ -109,6 +109,9 @@ const STASH_KIT_AT := Vector2(4.0, 136.0)
 const STASH_KIT := Vector2(112.0, 92.0)
 const STASH_WHY_W := 220.0
 const STASH_PICKER_AT := Vector2(640.0, 70.0)
+## EV1: where a data event's page stands (frame px), and the page itself.
+const EVENT_PAGE_AT := Vector2(330.0, 110.0)
+var _event_page: BEventPage = null
 const STASH_PICKER := Vector2(340.0, 440.0)
 const STASH_TARGET := Vector2(88, 64)
 ## The hand stamp's foot under the page head's top (px), clear of the head's note.
@@ -206,6 +209,11 @@ func kind() -> StringName:
 
 
 ## The page under the frame (art's bloom drives it).
+## EV1: the data event's page (null on any other screen).
+func event_page() -> BEventPage:
+	return _event_page
+
+
 func page_root() -> Control:
 	return _page
 
@@ -536,7 +544,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## SLV1: the stash's LEAVE is on offer (the same pure check the rules use).
 func _leave_legal() -> bool:
-	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and gs.ss.stash_leave_why().is_empty()
+	return kind() == K_TERMINAL and not _flying and gs.c.offer != null and not gs.c.offer.ev_new and gs.ss.stash_leave_why().is_empty()
 
 
 ## SLV1: LEAVE picks the `leave` move and sends it at once (it is the only move the stash has then).
@@ -551,6 +559,7 @@ func _rebuild() -> void:
 	items.clear()
 	_anchors.clear()
 	_printout = null
+	_event_page = null
 	_confirm = null
 	_pocket = null
 	_peel = null
@@ -618,7 +627,8 @@ func _rebuild() -> void:
 		if _stack_open:
 			_build_stack_sheet(_runner(), book)
 			book.position.x = roundf((REF_W - book.size.x) * 0.5)  # PHB3: the spread sits whole on the screen
-	_build_confirm(k)
+	if _event_page == null:  # EV1: a data event takes its moves from its own rows, no TAKE IT
+		_build_confirm(k)
 	if _stack_open:  # PHB3: nothing lies over the spread (crumb, heat note, confirm)
 		for ch in _page.get_children():
 			if ch is CanvasItem and not ch is NotebookBook:
@@ -1414,6 +1424,12 @@ func _build_terminal() -> void:
 	var floor_c: Control = BStashLook.floor_tile(Vector2(REF_W, REF_H))
 	floor_c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scene.add_child(floor_c)
+	if o.ev_new:  # EV1 (C8): a data event is one torn page of icon rows, not the box
+		_event_page = BEventPage.new().setup(gs.ss)
+		_event_page.position = EVENT_PAGE_AT
+		_event_page.chosen.connect(func(m: String) -> void: intent.emit(m))
+		scene.add_child(_event_page)
+		return
 	var box: Control = BStashLook.box()
 	box.pivot_offset = BStashLook.BOX_SIZE * 0.5
 	box.scale = Vector2.ONE * STASH_SCALE

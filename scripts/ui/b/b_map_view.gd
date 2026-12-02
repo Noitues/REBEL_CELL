@@ -672,6 +672,16 @@ func _chain(s: Dictionary, step: int) -> String:
 	return ", ".join(out)
 
 
+## EV1 (C8, page uqChanceTx): at rarity5Rule 1 a tier 3 site (not the HQ) says whether its final rack's card offer can show a unique card
+## ("" = no line: another tier, the HQ, or the old unique roll).
+func unique_line(s: Dictionary) -> String:
+	if gs.K.lv("rarity5Rule") != 1 or int(s["tier"]) != 3 or String(s["id"]) == "HQ":
+		return ""
+	if gs.c.uq_found != "":
+		return tr("Unique card: already found")
+	return tr("Unique card: the final rack's card offer can show one")
+
+
 func _fill_card(s: Dictionary) -> void:
 	var st: String = gs.site_state(s)
 	var col: Color = BMapLook.state_color(st)
@@ -713,6 +723,13 @@ func _fill_card(s: Dictionary) -> void:
 	v.add_child(grid)
 	var after: int = clampi(gs.c.heat + gs.clear_heat(s), 0, gs.K.lv("heatMax"))
 	v.add_child(_txt(tr("Heat after the run: %d") % after, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true))
+	var uq: String = unique_line(s)
+	if uq != "":
+		var ul: Label = _txt(uq, UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID, true)
+		ul.name = "UniqueLine"
+		ul.autowrap_mode = TextServer.AUTOWRAP_WORD
+		ul.custom_minimum_size.x = BMapLook.HOVER_W - 2.0 * UiTheme.SP_S
+		v.add_child(ul)
 	_hover_card.custom_minimum_size.x = BMapLook.HOVER_W
 
 

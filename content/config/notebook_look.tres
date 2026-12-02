@@ -67,6 +67,8 @@ cyan = Color(0.361, 0.882, 1, 1)
 rarity_inks = {
 "common": Color(0.431, 0.455, 0.51, 1),
 "rare": Color(0.745, 0.51, 0, 1),
+"epic": Color(0.42, 0.3, 0.78, 1),
+"unique": Color(0.09, 0.5, 0.36, 1),
 "uncommon": Color(0.078, 0.51, 0.667, 1)
 }
 head_px = 23

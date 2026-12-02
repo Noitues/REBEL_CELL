@@ -281,6 +281,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_ev1_event_page.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_sc3_reward_screens.gd": {
 			"seconds": 60.0,
 			"tier": "fast"
