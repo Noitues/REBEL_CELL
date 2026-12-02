@@ -12371,3 +12371,29 @@ Measured, nothing tuned (20 seeds x 12 builds): OK decks 68 / 100 / 100 % at 0 /
 held (10-15 %). Not tuned (B6).
 Not proven: no bot campaign reached the Bloom (the campaign hook is proven by forced fights only).
 Next: BOSS3 (THE WARD: TRIAGE).
+
+### 2026-12-02: BOSS3 landed (THE WARD: TRIAGE prototype); overnight defaults
+Page v76-1, lever `boss3Proto` 1 (0 = v75-1); `bossPick` "boss3" = the campaign HQ fight (default still "boss1").
+Dev scenarios "HQ boss: TRIAGE". Every reading is the prototype's (OVERNIGHT DEFAULT; HQ_BOSSES.md section 3):
+- You own all 12 wedges but 2 patients. The HQ has 60 health; win = HQ at 0; loss = run health 0. A patient never
+  lands on your last wedge. A landed patient is a corp wedge (8 integrity): it costs territory, not health.
+- 6 triage cards join the deck for the fight only (5 with that ability on). Each blocked patient deals 5 to the HQ at
+  END TURN, doubled when every arriving patient is blocked. Discharging a patient returns the wedge and does NOT
+  damage the HQ, so only the triage cards hurt the HQ.
+- Phases by HQ health (66 % / 33 %): one patient a turn; quiet turns then a rush of 3 every third turn (patients
+  spread virus); three patients a turn.
+Measured, nothing tuned: every deck wins 100 % at 0 / 3 / 5 sites held (the search loses 0.6 health on average).
+Flag: far too easy; the fight needs a real threat before it is worth the designer's time. Not tuned (B6).
+View not checked in a browser.
+
+### 2026-12-02: Power Growth Audit v2 answers (designer, relayed by the port session; entry of record: port-campaign-b DECISIONS 2f80e6784, checked there)
+Designer: "1A 2A 3 I want to review, so no action here yet 4 I want to review, so no action here yet 5 A 6 B 7 A 8
+A 9 A" (port sheet numbering; audit Q = sheet number - 2).
+- Autoclave as the HQ fight stays ON. C8 and C6b numbers are kept as shipped.
+- Audit Q1 (majors vs signature) and Q2 (minors W_RIG / W_TRIGGER / W_RELAY): NO ACTION, the designer reviews first.
+- Q3 A: CORTEX, PLATED, EMITTER, THORNCOAT, DEEPWELL, DOSSIERCHIP each become one trigger (PLATED to the bench,
+  DEEPWELL to the street). Q4 B: signatures are class flavor. Q5 A: the 9 name reads become tag reads, plus an AREA
+  keyword. Q6 A: lures, spotting and kit stay with devices and the workshop. Q7 A: remove the `talentBoth` / `gapC1`
+  / `implantRaid` scaffolding.
+Queue change: PGA2 (Q3, Q5, Q7; brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`) runs before BOSS4
+(INFORMED CONSENT), because a ruling outranks an overnight default.

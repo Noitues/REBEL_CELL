@@ -862,6 +862,13 @@
   "r.aftermath"
  ],
  "named_ops": {
+  "triage_block": {
+   "params": {},
+   "reason": "BOSS3 (v76-1): the fight-only TRIAGE card on a wedge of yours: block the patient heading for it (s.b3.blk) and count one triage card played (s.b3.tri); the HQ damage is dealt at END TURN by the boss's own step (ENGINE_ORDER.md section AM), so a generic damage op does not fit",
+   "replaces": [
+    "TK.CARDS.TRIAGE.fn"
+   ]
+  },
   "bastion": {
    "params": {
     "per": "amt",

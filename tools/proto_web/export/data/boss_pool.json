@@ -65,6 +65,35 @@
    "fight_data": "boss_bloom.json",
    "in_pool": false,
    "campaign_lever": "bossPick boss2"
+  },
+  "boss3": {
+   "id": "THE WARD: TRIAGE",
+   "ability_sites": {
+    "A3": {
+     "ability": "WD_MOREPATIENT",
+     "name": "ONE MORE PATIENT"
+    },
+    "B3": {
+     "ability": "WD_WIDESPREAD",
+     "name": "WIDE SPREAD"
+    },
+    "C3": {
+     "ability": "WD_FEWERTRIAGE",
+     "name": "FEWER TRIAGE"
+    },
+    "D3": {
+     "ability": "WD_SHIELDEDPATIENT",
+     "name": "SHIELDED PATIENTS"
+    },
+    "E3": {
+     "ability": "WD_READMIT",
+     "name": "READMISSION"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_triage.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss3"
   }
  },
  "held_rule": {

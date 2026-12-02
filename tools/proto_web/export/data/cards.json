@@ -450,6 +450,7 @@
   "CROSSFIRE",
   "HARDPOINT",
   "SUPPRESSION",
+  "TRIAGE",
   "DEBUG",
   "FACTORYRESET",
   "EXPOSE",
@@ -19478,6 +19479,89 @@
     "trigger": "ON_PLAY",
     "filters": [],
     "verb": "APPLY",
+    "scaler": null
+   }
+  },
+  {
+   "id": "TRIAGE",
+   "name": "TRIAGE",
+   "cost": 1,
+   "cost_up1": 1,
+   "cost_up2": null,
+   "target": "ours",
+   "archetype": "control",
+   "archetype_name": "Control",
+   "rarity": "unique",
+   "kind": "ATTACK",
+   "exhaust": false,
+   "junk": false,
+   "unique": false,
+   "one_per_cell": false,
+   "inn": false,
+   "classes": [],
+   "neutral": false,
+   "in_pool": false,
+   "builds": [],
+   "builds_v18": [],
+   "price_credits": 8,
+   "text_base": "THE WARD fight only. Play it on a segment of yours that a patient is heading for this END TURN: the patient is turned away and the HQ takes 5 at END TURN (x2 on a turn when EVERY arriving patient is blocked).",
+   "text_up1": "THE WARD fight only. Play it on a segment of yours that a patient is heading for this END TURN: the patient is turned away and the HQ takes 5 at END TURN (x2 on a turn when EVERY arriving patient is blocked).",
+   "text_up2": "THE WARD fight only. Play it on a segment of yours that a patient is heading for this END TURN: the patient is turned away and the HQ takes 5 at END TURN (x2 on a turn when EVERY arriving patient is blocked). ++: +2 integrity to the target.",
+   "has_ok_rule": true,
+   "has_why": true,
+   "nm": "TRIAGE",
+   "code": {
+    "fn": "$fn:TK.CARDS.TRIAGE.fn",
+    "tx": "$fn:TK.CARDS.TRIAGE.tx",
+    "ok": "$fn:TK.CARDS.TRIAGE.ok"
+   },
+   "up2_rider": "plate",
+   "why": "TRIAGE needs a segment of yours that a patient is heading for this END TURN",
+   "ops": {
+    "base": [
+     {
+      "op": "named",
+      "id": "triage_block",
+      "args": {}
+     }
+    ],
+    "up1": [
+     {
+      "op": "named",
+      "id": "triage_block",
+      "args": {}
+     }
+    ],
+    "up2": [
+     {
+      "op": "named",
+      "id": "triage_block",
+      "args": {}
+     },
+     {
+      "op": "heal",
+      "sel": "target",
+      "n": {
+       "lv": "up2Plate"
+      }
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "UNIQUE",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [],
+   "card_target": "OURS",
+   "lifetime": "DECK",
+   "origin": "REWARD",
+   "enters": "DRAW",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
     "scaler": null
    }
   },

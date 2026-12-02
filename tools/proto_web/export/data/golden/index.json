@@ -1,11 +1,11 @@
 {
- "fights": 68,
+ "fights": 71,
  "raids": 40,
  "campaigns": 7,
  "coverage": {
   "fights_candidates": 358,
-  "fights_universe_tags": 350,
-  "fights_covered_tags": 334,
+  "fights_universe_tags": 351,
+  "fights_covered_tags": 335,
   "raids_candidates": 132,
   "raids_universe_tags": 82,
   "raids_covered_tags": 82,
@@ -524,6 +524,30 @@
    "moves": 119,
    "tags": 53,
    "boss2": true
+  },
+  {
+   "file": "fights/69_boss3_block_strong_h3.json",
+   "kind": "fight",
+   "id": "boss3-block-strong-h3",
+   "moves": 32,
+   "tags": 33,
+   "boss3": true
+  },
+  {
+   "file": "fights/70_boss3_energy_strong_h3.json",
+   "kind": "fight",
+   "id": "boss3-energy-strong-h3",
+   "moves": 42,
+   "tags": 38,
+   "boss3": true
+  },
+  {
+   "file": "fights/71_boss3_delay_ok_h0.json",
+   "kind": "fight",
+   "id": "boss3-delay-ok-h0",
+   "moves": 28,
+   "tags": 28,
+   "boss3": true
   },
   {
    "file": "raids/01_rref_snipe_strong_75.json",

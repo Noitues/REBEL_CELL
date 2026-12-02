@@ -207,6 +207,15 @@
    "config": "campaign"
   },
   {
+   "id": "boss3Proto",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v76 master lever for the BOSS3 drop (2026-12-02): 1 = THE WARD: TRIAGE (third HQ boss) exists: the dev scenario group 'HQ boss: TRIAGE', spec.boss3, and bossPick boss3 in the campaign; 0 = v75-1 exactly (no Ward state, no triage card in a fight, no scenario)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "bossHpBase",
    "domain": "campaign",
    "default": 10,
@@ -3679,6 +3688,182 @@
    "default": 1,
    "group": "v75 BLOOM ability 4 (site D3 not held)",
    "description": "v75 BLOOM ability 4 (site D3 not held): 1 = a new bud is sealed for the player turn it appears in",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Ahead",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD phase 2",
+   "description": "v76 WARD phase 2: extra turns of warning a rush is shown ahead (a turn's patients are always shown during that turn)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Cards",
+   "domain": "netrun",
+   "default": 6,
+   "group": "v76 WARD",
+   "description": "v76 WARD: triage cards shuffled into your deck for this fight only (the fight's own deck copy; the campaign deck is untouched)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3CardsFewer",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD ability 3 (site C3 not held)",
+   "description": "v76 WARD ability 3 (site C3 not held): triage cards fewer in the deck",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Discharge",
+   "domain": "netrun",
+   "default": 0,
+   "group": "v76 WARD (reading mine)",
+   "description": "v76 WARD (reading mine): HQ damage when you discharge (kill) a patient on the wheel; 0 = a discharge only returns the wedge",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Double",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v76 WARD",
+   "description": "v76 WARD: multiplier on a turn's HQ damage when EVERY patient arriving that END TURN is blocked",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Extra",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD ability 1 (site A3 not held)",
+   "description": "v76 WARD ability 1 (site A3 not held): patients added to every rush (phase 2) and every phase 3 END TURN",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Hp",
+   "domain": "netrun",
+   "default": 60,
+   "group": "v76 WARD",
+   "description": "v76 WARD: the HQ's health (win = 0); only triage cards damage it (boss3Discharge adds the discharge)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3KeepLast",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD",
+   "description": "v76 WARD: 1 = a patient never lands on your LAST wedge (turned away; the wheel's wipe rule would cost run health); 0 = it lands",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Mass",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v76 WARD phase 3 (mass casualty)",
+   "description": "v76 WARD phase 3 (mass casualty): patients arriving at every END TURN",
+   "config": "fight"
+  },
+  {
+   "id": "boss3P2",
+   "domain": "netrun",
+   "default": 66,
+   "group": "v76 WARD (HQ boss prototype)",
+   "description": "v76 WARD (HQ boss prototype): phase 2 starts when the HQ is at or under this percent of its health (checked at END TURN)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3P3",
+   "domain": "netrun",
+   "default": 33,
+   "group": "v76 WARD",
+   "description": "v76 WARD: phase 3 starts when the HQ is at or under this percent of its health",
+   "config": "fight"
+  },
+  {
+   "id": "boss3PatHp",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v76 WARD",
+   "description": "v76 WARD: integrity of a patient wedge (the start patients and every landing)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Readmit",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD ability 5 (site E3 not held)",
+   "description": "v76 WARD ability 5 (site E3 not held): 1 = a discharged patient comes back once, as an arriving patient on its wedge the next END TURN",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Rush",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v76 WARD phase 2",
+   "description": "v76 WARD phase 2: patients in a rush",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Shield",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD ability 4 (site D3 not held)",
+   "description": "v76 WARD ability 4 (site D3 not held): 1 = a landing patient is SEALED for the player turn it lands in",
+   "config": "fight"
+  },
+  {
+   "id": "boss3SpreadWide",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v76 WARD ability 2 (site B3 not held)",
+   "description": "v76 WARD ability 2 (site B3 not held): wedges each side of a patient the virus reaches (1 without it)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Start",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v76 WARD",
+   "description": "v76 WARD: patients on the wheel at the start (the rest of the wheel is yours); ids 3 and then every N / this wedges",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Step",
+   "domain": "netrun",
+   "default": 5,
+   "group": "v76 WARD",
+   "description": "v76 WARD: the fixed order steps this many wedges around the ring between patients (coprime to 12 visits every wedge)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3TriageDmg",
+   "domain": "netrun",
+   "default": 5,
+   "group": "v76 WARD",
+   "description": "v76 WARD: HQ damage of one triage card played on a wedge a patient is heading for (dealt at END TURN)",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Trickle",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD phase 1",
+   "description": "v76 WARD phase 1: patients arriving at every END TURN",
+   "config": "fight"
+  },
+  {
+   "id": "boss3Virus",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v76 WARD phase 2 and 3",
+   "description": "v76 WARD phase 2 and 3: virus stacks a patient on the wheel puts on each of your wedges within reach every END TURN",
+   "config": "fight"
+  },
+  {
+   "id": "boss3WaveLen",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v76 WARD phase 2",
+   "description": "v76 WARD phase 2: a rush every this-many-th END TURN after the phase began (the turns between are quiet)",
    "config": "fight"
   },
   {

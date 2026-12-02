@@ -8,6 +8,7 @@
   "vir": [{"op": "named", "id": "rider_virus", "args": {"n": 1}}]
  },
  "cards": {
+  "TRIAGE": {"ok_note": "BOSS3 fight-only card: legal on a wedge of yours that a patient is heading for this END TURN and has not been blocked yet (s.b3 plan); no generic condition names the plan", "ops": [{"op": "named", "id": "triage_block", "args": {}}], "text_levers": ["boss3TriageDmg", "boss3Double"]},
   "ABLATIVE": {"ok": [{"c": "always"}], "ops": [{"op": "status", "sel": "runner", "st": "PLATING", "n": [1, 2]}], "text_levers": ["stPlating"]},
   "ACIDCHARGE": {"ops": [{"op": "status", "sel": "corp_with_bomb", "st": "CORRODE", "n": [2, 3]}], "ok": [{"c": "exists", "sel": "corp_with_bomb"}]},
   "ACIDRAIN": {"ops": [{"op": "status", "sel": "corp_all", "st": "CORRODE", "n": {"lv": "b18Rain", "add": [0, 1]}}, {"op": "virus", "sel": "corp_with_status", "st": "EXPOSED", "n": 1, "mode": "add"}], "ok": [{"c": "exists", "sel": "corp_all"}], "note": "CORRODE then virus per segment in one pass (index order)"},

@@ -273,6 +273,129 @@
     "verb": "CAPTURE",
     "scaler": null
    }
+  },
+  {
+   "id": "WD_MOREPATIENT",
+   "boss": "THE WARD",
+   "name": "ONE MORE PATIENT",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "GUARD"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "one more patient per wave",
+   "levers": [
+    "boss3Extra"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_WIDESPREAD",
+   "boss": "THE WARD",
+   "name": "WIDE SPREAD",
+   "damage_type": null,
+   "target_state": [
+    "INFECTED"
+   ],
+   "segment_state": [],
+   "punishes_family": [
+    "CORRODE",
+    "MOMENTUM"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "virus spreads two segments",
+   "levers": [
+    "boss3SpreadWide"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "SPREAD",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_FEWERTRIAGE",
+   "boss": "THE WARD",
+   "name": "FEWER TRIAGE",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "FLOW"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "one triage payload fewer in the deck",
+   "levers": [
+    "boss3CardsFewer"
+   ],
+   "hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_SHIELDEDPATIENT",
+   "boss": "THE WARD",
+   "name": "SHIELDED PATIENTS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [
+    "BLAST",
+    "FUSE"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "patients arrive with a shield",
+   "levers": [
+    "boss3Shield"
+   ],
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "WD_READMIT",
+   "boss": "THE WARD",
+   "name": "READMISSION",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "SURGE"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "a discharged patient is readmitted once",
+   "levers": [
+    "boss3Readmit"
+   ],
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
   }
  ]
 }
