@@ -18940,3 +18940,9 @@ Designer: "1A 2A 3 I want to review, so no action here yet 4 I want to review, s
   implants NETRUN only (fights, bench, street; raid halves removed); assists scope NETRUN.
 - Audit v2 doc and object table updated: rulings under each question; COMBO, W_RIG, W_TRIGGER, W_RELAY proposals on hold
   until Q1 / Q2 are answered. The prototype session implements Q3, Q5, Q7.
+
+## 2026-12-02 Designer (via art-pass): jack-in tilt
+Designer: "do your 12 degree tilt". The tilt alone left the kit strata cut face over the bottom third, so art's CY10
+(art/cy8-city-look) tilts the jack-in camera 12 degrees and lowers or hides the strata under the street at the jack-in
+zoom only; the netrun room poses stay as they are. Map grade goes halfway between CY8 and CY9. CY10 also tries the TR1 traffic
+in a scratch copy. Review only: the port merges on art's READY with seams, after the designer sees it; TR1 resumes then.
