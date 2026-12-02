@@ -12336,3 +12336,20 @@ Page v73-1, lever `weaponC6b` 1 (0 = v72-1). Both raid weapons C6 left out, as O
 Next: BOSS1b (Autoclave as the campaign HQ fight, losing it, the Heat 100 retry raid with one more wave and waves at
 125 %, bench assists in the boss fight). Defaults in that brief (mine): the runner is lost on a boss loss like in any
 lost netrun; the retry raid does not grow on repeated losses; no operative left = campaign lost.
+
+### 2026-12-02: BOSS1b landed (Autoclave is the campaign HQ fight; loss, retry raid, assists); overnight defaults
+Page v74-1, lever `boss1Camp` 1 (0 = v73-1, the stub). Built on rulings B4, B5, P2, P3. OVERNIGHT DEFAULTS awaiting
+the designer:
+- Held sites = tier 3 sites in state "claimed" when the fight starts, re-read each attempt (a retaken site does not
+  count). A3 SECOND BARRIER, B3 LONG SEALS, C3 REGROWTH, D3 FAST MENDING, E3 DEFUSING BARRIER switch off. Same
+  reading as the port's `bossHq` (which the port retires for this).
+- Losing: the runner is lost for good (the one-time safety net still saves once), the boss is restored, and a retry
+  raid on our HQ starts: Heat 100 during it (restored after), one more wave, every wave at 125 % units rounded up
+  (example seed 4: 15 16 18 19 22 -> 19 20 23 24 28 + a sixth wave of 28). It comes after any raid already queued
+  and does not grow on repeated losses (`retryStack` 0). Held = another attempt; HQ at 0 or no operative left =
+  campaign lost.
+- Open: one raid's HQ damage is capped at 20 % (`hqRaidCapPct`), so the retry raid rarely ends a campaign by itself,
+  against B5's "odds are low". Left as is (raid tuning deferred, B3); flagged for the designer.
+- Boss pool is data (`boss_pool.json`, ["boss1"]); one entry draws nothing. A 2+ pick would be one draw on a "boss"
+  stream at campaign start (not built).
+Next: BOSS2 (THE BLOOM as a dev fight scenario, and as the campaign HQ fight only behind `bossPick` "boss2").
