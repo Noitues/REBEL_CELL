@@ -1521,7 +1521,7 @@ func _orb_mark(a: Dictionary, t: int) -> void:
 		if g.in_shape(int(a["cell"]), int(u["cell"]), int(a["rng"]), _shape(a)):
 			hp_at[int(u["cell"])] = int(hp_at.get(int(u["cell"]), 0)) + int(u["hp"])
 	var cells: Array = hp_at.keys()
-	cells.sort()
+	IdSort.sort_ids(cells)  # cell ids are ints: natural order, lowest first
 	var best: Variant = null
 	for c in cells:
 		if best == null or int(hp_at[c]) > int(hp_at[best]):
