@@ -422,7 +422,7 @@ func test_a_campaign_at_the_shipped_levers_plays_to_the_end_and_replays() -> voi
 
 
 func test_save_format_13_migrates_older_saves_to_the_v71_rules() -> void:
-	assert_eq(BCampaignSave.VERSION, 13)
+	assert_gte(BCampaignSave.VERSION, 13)  # SY34 raised the format to 14; this test covers the format-13 migration
 	var gs := BCampaignSession.new_campaign(SEED)
 	var sv: Dictionary = BCampaignSave.save(gs)
 	assert_eq([sv["rarity5Rule"], sv["eventData"], sv["eventNew"]], [1, 1, 1], "a new save says the C8 levers")
