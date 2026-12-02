@@ -23,7 +23,7 @@
   landed and is mirrored: SY34 1002fcf18, the port setting retired).
 - Caveats: the bots still pass fights and raids with dev wins (no real play); the RV1 sheet lacks OVERRIDE / FORTIFIER /
   RELAY frames; event option labels are English data, not translatable yet.
-- port-campaign-b: fast tier at f0b5291d5 had 3 bookkeeping reds from C6b (tag census +2 weapons, two Strike Marker / Pod fields live only behind their lever), fixed and re-run green; full fast tier before that at cb7f3f1b8: 2773 tests, 0 failing. Nothing pushed, nothing merged into main.
+- port-campaign-b: final fast tier at 7494025cd: 2802 tests, 0 failing (every red found overnight was fixed and re-run).
 
 ## 3. Decisions (defaults are live; unanswered = defaults stay)
 1. Autoclave as the campaign HQ fight: the prototype's BOSS1b (loss + Heat 100 retry raid) landed with it ON by default; the port mirrors it (SY34).
@@ -78,3 +78,4 @@ Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in 
 - 05:23 BOSS1b landed (game-v2 a099d8d4d: boss1Camp 1, loss -> Heat 100 retry raid); SY34 launched (retires the port-only bossHq).
 - 06:48 SY34 (BOSS1b) merged 1002fcf18; fast tier 2802 tests: 2 reds fixed (version pin; the opening check's boss row now builds the AUTOCLAVE like the page, cb5af6df9), affected tests re-run green.
 - 07:40 BOSS2 THE BLOOM landed in the prototype (game-v2 97388c102, page v75-1), not ported: waits for the designer to play it. BOSS3 (THE WARD: TRIAGE) running there. Final fast tier started on 091d161df.
+- 08:05 Final fast tier at 7494025cd: 2802 tests, 0 failing. Port idle; waiting for the designer.
