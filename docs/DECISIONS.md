@@ -18801,3 +18801,8 @@ Merged game-v2 68fede831 exactly (not the tip) into port-b/sy31; clean merge (no
 - **Legacy pins**: `LEGACY_V56` gains `implFree2: 0, assistRaid: 0` (the goldens' env); both are master levers read through K.
 - **Save format 11** says `assistRaid` and `implFree2`; a format 7 to 10 save replays at assistRaid 1 / implFree2 0 (the rules it was played on).
 - Counts: 1035 levers (696 non-raid, 339 raid). Tests: `test_sy31_g4` (both values of each lever, legacy pins, save + migration); `test_import_b`, `test_b_campaign_save`, `test_sy30_g3_campaign` re-pinned.
+### 2026-12-01: Implant prices a bit cheaper (after the G4 counts)
+G4 counts: with free implants capped at two per netrun, operatives average 1.6 implants per lifetime (ruled 6-10) and
+the bot buys none at 32-45 credits. Designer: "Make it a bit cheaper then move on". Built: `implPriceLo` 32 -> 24,
+`implPriceHi` 45 -> 36 (my numbers; same value order; page v71-2). Not re-measured (ruling B6: counts and win rates
+wait for content). Next drop: C8 (offer table, events as data, pool sizes).

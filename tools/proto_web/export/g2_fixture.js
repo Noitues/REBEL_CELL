@@ -122,10 +122,10 @@ CL.scope2 = 0; ck(X.cellIds().length === 7 && X.CELLDOC[doc("leak")].combo_of.le
   void impsOf;
   const lost = C.crew.shift(); const rest = C.crew[0]; ck(X.runImps(C, rest).length === C.imps.length, "a lost carrier's implants pass to the lowest id (as C4 built it)"); C.crew.unshift(lost);
   /* prices */ const keys = Object.keys(X.TK.IMPS), base = k => X.TK.IMPPRICE[k] != null ? X.TK.IMPPRICE[k] : CL.priceImpDefault; const sorted = keys.slice().sort((p, q) => base(p) - base(q) || (p < q ? -1 : 1));
-  const p2 = sorted.map(k => X.impPrice2(k)); ck(keys.length === 54 && p2[0] === 32 && p2[53] === 45 && p2.every((v, i) => i === 0 || v >= p2[i - 1]), "prices run 32 to 45 in the old value order (monotone, 54 implants)");
+  const p2 = sorted.map(k => X.impPrice2(k)); ck(keys.length === 54 && p2[0] === X.CL.implPriceLo && p2[53] === X.CL.implPriceHi && p2.every((v, i) => i === 0 || v >= p2[i - 1]), "prices run 32 to 45 in the old value order (monotone, 54 implants)");
   CL.implPrice2 = 1; ck(keys.every(k => X.impP(k) === X.hag(null, X.impPrice2(k))), "implPrice2 1: the price is the new table (through the same haggle rule)");
   CL.implPrice2 = 0; ck(keys.every(k => X.impP(k) === X.hag(null, base(k))), "implPrice2 0: the old prices (no raid add: the halves are off)"); CL.implPrice2 = 1;
-  const rows = X.c4Rows(); ck(rows.every(r => r.raid_half === false || true) && rows.every(r => r.price_g2 >= 32 && r.price_g2 <= 45 && r.price_pre >= 9), "c4Rows carries the old and the new price"); }
+  const rows = X.c4Rows(); ck(rows.every(r => r.raid_half === false || true) && rows.every(r => r.price_g2 >= X.CL.implPriceLo && r.price_g2 <= X.CL.implPriceHi && r.price_pre >= 9), "c4Rows carries the old and the new price"); }
 /* 12. lever-0 identity against the base page (random moves on both pages, a state hash after every move) */
 function loadBase() { let file = process.env.G2_BASE; let html; if (file) html = fs.readFileSync(file, "utf8"); else { try { html = cp.execFileSync("git", ["show", "HEAD:tools/proto_web/campaign_auto.html"], { cwd: path.join(__dirname, "..", ".."), maxBuffer: 1 << 28 }).toString("utf8"); } catch (e) { return null; } }
   const code = html.match(/<script>([\s\S]*)<\/script>/)[1]; const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);
