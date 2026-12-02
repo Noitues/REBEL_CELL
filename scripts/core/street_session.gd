@@ -69,6 +69,8 @@ var K: TakeoverContent = null
 ## The raid content (the inventory size a lost operative's weapon locker is cut to); null = RaidContent.shared().
 var RK: RaidContent = null
 var fs: TakeoverSession = null
+## SY31 (G4): the cell doctrine rules, for the boss that pays a doctrine pick instead of an implant (null = the layer is off).
+var cell: BCellDoctrine = null
 ## "" while the street runs; cleared / dead once it is over (S7 claims the site / goes back to the city).
 var over: String = ""
 
@@ -210,7 +212,7 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 		return _ok()
 	o.kind = StreetOfferState.K_EVENT
 	var imp: PackedStringArray = RewardRules.roll_imps(c, 1, K)
-	o.imp = imp[0] if not imp.is_empty() else ""
+	o.imp = free_imp_event(imp[0] if not imp.is_empty() else "")
 	if TakeoverFightConfig.proto_replay:  # the page's two random payloads; PTU1 ST2: the stash upgrade is the player's pick
 		var plain: Array = []
 		for x in op.deck:
@@ -419,7 +421,7 @@ func finish_fight() -> Dictionary:
 	o.rich = n.is_elite() or s.patrol
 	var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))  # PCW1 OPEN SOURCE
 	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K)
-	o.imps = RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray()
+	o.imps = free_imps_fight(n, RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray())
 	o.uq = uq
 	# SY28 PACK RAT (wheel2): a won normal fight (not elite / boss / power pick) gives a second payload reward
 	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel) and (op.wheel["seg"] as Array).has(PACK_RAT) \
@@ -428,6 +430,50 @@ func finish_fight() -> Dictionary:
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
 	return _ok()
+
+
+## SY31 (G4, page `freeImpEvent`, lever implFree2): the implant an event / stash offers. At most one per netrun: the first offer that shows an
+## implant keeps it, later ones drop it. The roll was made already (the streams do not move).
+func free_imp_event(imp: String) -> String:
+	if K.lv("implFree2") == 0 or imp == "":
+		return imp
+	if c.street.fi_s != 0:
+		return ""
+	c.street.fi_s = 1
+	return imp
+
+
+## SY31 (G4, page `bossPaysDoctrine`): clearing this street claims a site whose tier is a doctrine milestone ("tier:N") not yet reached, with
+## a free slot, and no site of that tier is claimed yet: `check_milestones` will queue a doctrine pick for it.
+func boss_pays_doctrine() -> bool:
+	if cell == null or not cell.on():
+		return false
+	var site: Dictionary = c.site(c.street.site_id)
+	if site.is_empty():
+		return false
+	var t: int = int(site["tier"])
+	for m in cell.cfg.milestones:
+		var q: PackedStringArray = m.split(":")
+		if q[0] != BCellConfigData.MS_TIER or int(q[1]) != t or c.doc_ms.has(m) or c.doc_ms.size() >= cell.cfg.slots_max:
+			continue
+		for x in c.sites:
+			if int(x["tier"]) == t and String(x["state"]) == "claimed":
+				return false
+		return true
+	return false
+
+
+## SY31 (G4, page `freeImpsFight`, lever implFree2): the implant offer of a won street fight. Elites and mid-street racks pay their cards only;
+## the final rack (the street's boss) offers its pair once, unless its clear pays a doctrine pick.
+func free_imps_fight(n: StreetNodeState, imps: PackedStringArray) -> PackedStringArray:
+	if K.lv("implFree2") == 0 or imps.is_empty():
+		return imps
+	if not (n.type == StreetNodeState.T_RACK and n.layer == c.street.depth):
+		return PackedStringArray()
+	if c.street.fi_b != 0 or boss_pays_doctrine():
+		return PackedStringArray()
+	c.street.fi_b = 1
+	return imps
 
 
 ## SY29 (G2 SUPPLY LINES, page `supplyOffer`): the runner takes one payload before the first node, on the ordinary reward page (card:K /

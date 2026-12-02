@@ -13,6 +13,7 @@ X.FCS.bot = 1;
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };
 const TK = X.TK, AM = X.AM, CL = X.CL, LV = TK.LV;
+CL.assistRaid = 1; CL.implFree2 = 0;/* G4 (v71-1): this fixture checks the G3 build as it was, raid assists included (assistRaid 1); the assistRaid 0 checks are at the end */
 /** a bench operative: a copy of the first crew member with another class and callsign (only class and callsign matter for an assist); the campaign starts with one operative */
 const addB = (C, cls) => { const o = structuredClone(C.crew[0]); o.id = C.oidN++; o.cs = "Bn" + o.id; o.cls = cls; o.spot = null; delete o.wheel; o.tal = []; C.crew.push(o); if (C.ops && !C.ops.includes(cls)) C.ops.push(cls); return o; };
 const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
@@ -214,14 +215,14 @@ const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], i: C.imps, n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), of: C.offer ? [C.offer.cards, C.offer.imps] : null, st: C.stn ? C.stn.at : null, cm: C.cityMsg, S: C.S ? [C.S.turn, C.S.en, C.S.segs.map(g => [g.owner, g.hp]), C.S.hand.map(h => h.k)] : null, R: C.rs ? [C.rs.round, C.rs.front, C.rs.core, C.rs.credits] : null });
   B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, fights = 0, raids = 0;
-  for (const sd of [seed, seed + 1, seed + 2]) { CL.assist2 = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
+  for (const sd of [seed, seed + 1, seed + 2]) { CL.assist2 = 0; B.CL.assist2 = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m); addB(A, "HACKER"); addB(Bc, "HACKER");
     const rnd = lcg(sd); let ok = true;
     for (let i = 0; i < 300 && A.screen !== "end" && ok; i++) { const LA = X.legal(A).filter(m => m.id && m.id !== "restart" && m.id !== "new"), LB = B.legal(Bc).filter(m => m.id && m.id !== "restart" && m.id !== "new");
       if (JSON.stringify(LA.map(m => m.id)) !== JSON.stringify(LB.map(m => m.id))) { ok = false; console.log("legal lists differ", sd, i); break; }
       if (!LA.length) break; const id = LA[Math.floor(rnd() * LA.length)].id; X.setCUR(A); const ra = X.doMove0(A, id); B.setCUR(Bc); const rb = B.doMove0(Bc, id); moves++; if (A.screen === "fight") fights++; if (A.screen === "raid") raids++;
       if (ra !== rb || hashOf(A) !== hashOf(Bc)) { ok = false; console.log("state differs", sd, i, id); break; } }
-    ok ? same++ : diff++; CL.assist2 = 1; }
+    ok ? same++ : diff++; CL.assist2 = 1; B.CL.assist2 = 1; }
   ck(diff === 0 && same === 3, "lever 0 (assist2 0): " + moves + " random moves on 3 campaigns (" + fights + " in a fight, " + raids + " in a raid) hash the same on the base page (" + B.BUILD_ID + ")"); }
 /* ================= 10 random-move campaigns x 300 moves, the assist moves reachable ================= */
 { let throws = 0, nolegal = 0, fa = 0, ra = 0, fOffered = 0, rOffered = 0; const kinds = {};
@@ -236,4 +237,17 @@ else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits
   const cnt = { f: 0, r: 0 }; const old = X.DEV.LOG.post; X.DEV.LOG.post = function (Cc, id, ok, pre) { if (ok && /^assist:/.test(id)) { if (pre && pre.screen === "raid") cnt.r++; else cnt.f++ } return old.apply(this, arguments) };
   let thrown = null; try { X.CMA_BOT.runOne(sd, { C }) } catch (e) { thrown = String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" | ") } X.DEV.LOG.post = old;
   ck(!thrown, "bot campaign (seed " + sd + ", 5 operatives): no throw" + (thrown ? " " + thrown : "")); ck(cnt.f > 0 && cnt.r > 0, "the bots use the assists: " + cnt.f + " in fights, " + cnt.r + " in raids (" + C.raids.length + " raids, result " + C.result + ")"); }
+/* ================= G4 lever assistRaid 0: netrun-only assists ================= */
+{ CL.assistRaid = 0; const sd = 1; const C = X.newCampaign(sd); X.setCUR(C); for (const m of X.CMA_BOT.startMoves(C, X.CMA_BOT.PAIRS[(sd - 1) % 6])) X.doMove(C, m); for (const k of ["HACKER", "GUNNER", "FIXER", "SAPPER"]) addB(C, k);
+  const cnt = { f: 0, r: 0 }; let seen = 0, legalBad = 0, rowsBad = 0, digestSame = 0, digestBad = 0, cfgBad = 0; const old = X.DEV.LOG.post;
+  X.DEV.LOG.post = function (Cc, id, ok, pre) { if (ok && /^assist:/.test(id)) { if (pre && pre.screen === "raid") cnt.r++; else cnt.f++ }
+    if (Cc.screen === "raid" && Cc.rs && seen < 40) { seen++; if (X.legal(Cc).some(m => m.id && /^assist:/.test(m.id))) legalBad++; if (Cc.rs.asB || X.asRowsRaid(Cc).length) rowsBad++; if (Cc.rs.lv.assist2) cfgBad++;
+      if (seen === 1 || seen === 20) { try { const a1 = X.makeRaid(structuredClone(Cc)).s; CL.assistRaid = 1; CL.assist2 = 0; const a0 = X.makeRaid(structuredClone(Cc)).s; CL.assist2 = 1; CL.assistRaid = 0; const strip = z => JSON.stringify(z, (k, v) => k === "asB" || k === "lv" ? undefined : v); strip(a1) === strip(a0) ? digestSame++ : digestBad++ } catch (e) { digestBad++; CL.assist2 = 1; CL.assistRaid = 0 } } }
+    return old.apply(this, arguments) };
+  let thrown = null; try { X.CMA_BOT.runOne(sd, { C }) } catch (e) { thrown = String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" | ") } X.DEV.LOG.post = old;
+  ck(!thrown, "assistRaid 0: bot campaign (5 operatives) no throw" + (thrown ? " " + thrown : "")); ck(cnt.r === 0 && cnt.f > 0, "assistRaid 0: no raid assist was used, the fights still use them (" + cnt.f + " in fights, " + cnt.r + " in raids; " + C.raids.length + " raids)");
+  ck(seen > 0 && legalBad === 0 && rowsBad === 0 && cfgBad === 0, "assistRaid 0: on " + seen + " raid screens no assist move is legal, no bench rows, no raid assist lever (legal " + legalBad + ", rows " + rowsBad + ", cfg " + cfgBad + ")");
+  ck(digestSame > 0 && digestBad === 0, "assistRaid 0: the raid state built by makeRaid equals the assist2 0 one (" + digestSame + " checked)");
+  ck(!/Its bench assist/.test(X.AM.WH.g1.T.MENDER.rl) && !/Its bench assist/.test(X.AM.WH.g1.T.BANK.rl) && !/Its bench assist/.test(X.AM.WH.g1.T.LEARN.rl) && /Its bench assist/.test(X.AM.WH.g1.T.MENDER.nl) && /Its bench assist/.test(X.AM.WH.g1.T.BANK.nl) && /Its bench assist/.test(X.AM.WH.g1.T.LEARN.nl), "assistRaid 0: the raid text of MENDER / BANKER / FAST LEARNER loses the rider clause, the netrun text keeps it");
+  CL.assistRaid = 1; ck(/Its bench assist/.test(X.AM.WH.g1.T.MENDER.rl) && /Its bench assist/.test(X.AM.WH.g1.T.LEARN.rl), "assistRaid 1: the old raid text is back"); CL.assistRaid = 0; }
 console.log(bad ? "g3 fixture: " + bad + " failures" : "g3 fixture: all checks hold (seed " + seed + ")"); process.exit(bad ? 1 : 0);

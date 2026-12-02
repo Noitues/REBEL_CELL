@@ -1004,7 +1004,7 @@ func raid_cfg() -> Dictionary:
 		l["wheelRule"] = 1
 		if C.w2 != 0:  # SY28 (page raidCfg: `lv.wheel2` from C.w2)
 			l["wheel2"] = 1
-	if g.cc.assist2 != 0:  # SY30 (G3, page raidCfg): the bench assists of the raid, the campaign numbers onto the raid's own copy
+	if g.cc.assist2 != 0 and g.cc.assist_raid != 0:  # SY31 (G4: lever assistRaid) + SY30 (G3, page raidCfg): the bench assists of the raid, the campaign numbers onto the raid's own copy
 		l.merge({"assist2": 1, "asJam": g.cc.assist_jam, "asShot": g.cc.assist_raid_hit, "asBank": g.cc.assist_bank_off, "asMend": g.cc.assist_mend,
 			"asAct": g.cc.assist_act}, true)
 	if C.heat >= lv("heatRaid2"):
@@ -1028,7 +1028,7 @@ func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
-	if g.cc.assist2 != 0:  # SY30 (G3, page makeRaid): the crew that is not in the raid and not away offers its class assist
+	if g.cc.assist2 != 0 and g.cc.assist_raid != 0:  # SY31 (G4: lever assistRaid) + SY30 (G3, page makeRaid): the crew that is not in the raid and not away offers its class assist
 		var roster_cs: Array = []
 		for r in cfg["roster"]:
 			roster_cs.append(String((r as Dictionary)["cs"]))

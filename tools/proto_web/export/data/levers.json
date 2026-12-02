@@ -115,6 +115,15 @@
    "config": "campaign"
   },
   {
+   "id": "assistRaid",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v71 G4 (with assist2 1)",
+   "description": "v71 G4 (with assist2 1): 1 = the bench assists are also offered in raids (G3 as built: the assist move, the raid panel rows, the bot use and the raid halves of the three bench-major riders); 0 = netrun combats only (designer 2026-12-01: no active bench actions in raids); the raid lines move to raid_old in assists.json",
+   "old_value": 1,
+   "config": "campaign"
+  },
+  {
    "id": "assistRaidHit",
    "domain": "campaign",
    "default": 4,
@@ -1206,6 +1215,15 @@
    "default": 1,
    "group": null,
    "description": "v64 master lever for the C4 gap drop (2026-12-01): 1 = 18 of the 54 implants carry a RAID half (scope BOTH, applies_to NETRUN + RAID): the operative that carries the implant gets one existing raid effect (the same number a minor talent of the family grows, or imxPct percent damage) while it is in the raid; the netrun effect is untouched; 0 = v63-1 exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "implFree2",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v71 G4 (designer 2026-12-01)",
+   "description": "v71 G4 (designer 2026-12-01): 1 = a netrun (one street) hands out at most TWO free implants: ONE from an event or stash (the first such offer that shows one) and ONE from the street's final boss (a pick of two; no implant where that boss's clear pays a doctrine pick: the first claimed site of a milestone tier); elites and mid-street racks pay their card offer only; raids pay no implant; shops, paid offers and the recruit pair are untouched; 0 = the v70-1 page exactly",
    "old_value": 0,
    "config": "campaign"
   },

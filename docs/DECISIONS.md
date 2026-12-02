@@ -18777,3 +18777,27 @@ Merged game-v2 6ffcdecd6 exactly (not the tip) into port-b/sy30 (one conflict, g
 
 ### 2026-12-01 Designer: 3A visual pass on text-heavy panels, 4A one Scrap Swarm icon
 Designer answered "3A 4A". 3A: the fight / raid "Active from talents" lists, the bench assists panel and the Autoclave boss panel get a visual pass: an icon (existing talent pictograms / kit) with one short line each instead of blocks of small text. 4A: a Scrap Swarm pack draws as ONE icon that counts down 3 / 2 / 1 (art RU1 swarm / swarm2 / swarm1), not three stacked icons. Queued as slice VP1 after AV1 (same panels).
+### 2026-12-01: Designer rulings on the wheel / doctrine / implant / assist readings (after G1c, G2, G3)
+Twelve readings were listed; the designer answered five, the rest stay as built.
+- **5 SAFEHOUSE**: "I meant that one more operative can be put out to defend raids". As built (active crew in a raid
+  +1; raid slots untouched).
+- **8 free implants**: "Only free implants should be two per netrun, one potential event or stash and the final boss.
+  But we replace the boss reward implant for some tier levels with doctrines or talent sheets". Rule: a netrun gives at
+  most two free implants: one from an event or a stash (may not appear), one from the final boss; at the tiers where
+  the boss pays a doctrine or a talent sheet, that replaces the implant. Every other implant is bought. To build (G4).
+- **10 raid assists**: "I dont think I want active bench actions for raids, only in netrun combats". Bench assists
+  are netrun-only; the raid assists and the raid side of the bench-major riders go off. To build (G4).
+- **11 TRAINER**: "Wait why? Just because the trainer has no nenched effect? I am ok if they dont". Stays as built:
+  TRAINER's netrun line acts when the TRAINER is the runner; benched it does nothing.
+- **12 netrun bench**: "Yes." Everyone except the runner can assist, operatives stationed at a site included.
+- Not answered, stay as built (my statement: "anything you skip stays as built"): QUICK DRAW tick 0, TRAINER raid
+  offers, TRACER's MARKED state, OVERSEER's netrun line, SCORCHED EARTH = a taken site, BLACK BUDGET = workshop buys,
+  the four class assist lines (netrun side).
+
+## 2026-12-01 SY31: port synced to prototype G4 (game-v2 68fede831): bench assists are netrun-only, at most two free implants per netrun
+Merged game-v2 68fede831 exactly (not the tip) into port-b/sy31; clean merge (no conflict). `tag_colors` of `b_talent_wheel_config.tres` survived the re-import. Brief docs/handoff/playtest/briefs/SY31.md; spec ENGINE_ORDER.md AH; export README "G4"; designer record game-v2 DECISIONS "Designer rulings on the wheel / doctrine / implant / assist readings (after G1c, G2, G3)", items 8 and 10.
+- **`assistRaid` (campaign, default 0; 1 = SY30's raid side as built).** SY30's raid code is gated, not removed: `BCampaignRaid.raid_cfg` does not set the raid `assist2` (so `RaidAssist.bench` is empty and `price_off` is 0) and `make_raid` builds no `asB`; hence no raid assist move, order, rider or BANKER discount. The raid text of MENDER / BANKER / FAST LEARNER loses its "Its bench assist also ..." clause (strings `w2.*.raid`; the old text is in `text_old.text_raid`). The raid planning screen draws no assist UI (AV1 put none there); nothing leaks.
+- **`implFree2` (campaign, default 1; 0 = v70-1).** `StreetState.fi_s` / `fi_b` are the netrun's ledger (not in the digest; a save replays its moves). `StreetSession.free_imp_event` (event / stash: the first offer that shows an implant keeps it) and `free_imps_fight` (elites and mid racks pay cards only; the final rack pays its pair once, unless `boss_pays_doctrine`: the clear claims the first site of a `tier:N` milestone with a free slot). Rolls are made as before (streams do not move). The cell rules reach the street through `StreetSession.cell`. The Corp HQ rooms (page `enterRoom`, `C.D.fi`) are stubbed in the port, so there is no HQ-room ledger.
+- **Legacy pins**: `LEGACY_V56` gains `implFree2: 0, assistRaid: 0` (the goldens' env); both are master levers read through K.
+- **Save format 11** says `assistRaid` and `implFree2`; a format 7 to 10 save replays at assistRaid 1 / implFree2 0 (the rules it was played on).
+- Counts: 1035 levers (696 non-raid, 339 raid). Tests: `test_sy31_g4` (both values of each lever, legacy pins, save + migration); `test_import_b`, `test_b_campaign_save`, `test_sy30_g3_campaign` re-pinned.

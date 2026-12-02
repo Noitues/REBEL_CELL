@@ -103,6 +103,7 @@ func test_a_raid_of_a_campaign_carries_the_crew_that_is_not_in_it() -> void:
 	if g == null:
 		fail_test("no raid brief")
 		return
+	g.apply_levers({"assistRaid": 1})  # SY31: the G3 raid side is behind the lever (default 0)
 	var spare: BOperativeState = _two(g, "HACKER")
 	var made: Dictionary = g.raid.make_raid()
 	var s: BRaidState = made["s"]
@@ -131,8 +132,8 @@ func test_a_save_says_assist2_and_replays_the_assist_moves() -> void:
 	var tg: Array = TakeoverAssist.targets(f, two.id)
 	assert_true(bool(g.move("assist:%d@%d" % [two.id, tg[0]])["ok"]))
 	var sv: Dictionary = BCampaignSave.save(g)
-	assert_eq([int(sv["version"]), int(sv["assist2"])], [10, 1], "format 10 says assist2")
-	assert_eq(BCampaignSave.VERSION, 10)
+	assert_eq([int(sv["version"]), int(sv["assist2"])], [11, 1], "format 11 says assist2")
+	assert_eq(BCampaignSave.VERSION, 11)
 
 
 func test_a_format_9_save_migrates_to_assist2_0() -> void:
