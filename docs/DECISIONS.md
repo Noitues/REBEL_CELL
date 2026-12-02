@@ -5144,3 +5144,8 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Right-side notebook name: open. Art pass answer: inventory = more ARMORY slots in raids, depot = more raid SHOP slots,
   vault = higher raid interest cap, Repair HQ = heals HQ integrity (raids damage it), Deflect heat = Heat -5; the
   safety net is the once-per-campaign netrun save (not raid). Name proposed in the reply; waits for the designer.
+
+## 2026-12-01 HQ raid notebook name: WAR CHEST
+- Verbatim (user, art-pass session): "I like war chest"
+- The notebook-table HQ's right-side notebook (inventory, depot, vault, Repair HQ, Deflect heat) is titled WAR CHEST.
+- Art-pass proposal, not ruled: the safety net indicator moves into the ROSTER notebook (it saves an operative in a netrun).
