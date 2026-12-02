@@ -313,6 +313,17 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		# B5: the letter on the token itself (dark on its warm-white body), no glyph box
 		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
+		# RV1: one pip per C6 state the unit is in (DISRUPTED, STUNNED, SLOWED, FROZEN, BURNING, CORRUPTED), round the token from its top right
+		var rl: RaidLook = RaidLook.shared()
+		var pips: Array[Dictionary] = RaidLookMarks.status_pips(rl, String(un.get("st", "")))
+		for pi in pips.size():
+			var pc: Vector2 = p + Vector2.from_angle(-PI * 0.25 + rl.status_pip_step * pi) * (fr_r + 2.0 * s)
+			var pr: float = fr_r * rl.status_pip_share
+			draw_circle(pc, pr + 1.5 * s, look.tac_plate)
+			draw_circle(pc, pr, pips[pi]["color"])
+			var pf: int = maxi(8, int(pr * 1.3))
+			var pw: float = disp.get_string_size(String(pips[pi]["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, pf).x
+			draw_string(disp, pc + Vector2(-pw * 0.5, pf * 0.36), String(pips[pi]["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, pf, look.tac_plate)
 	# the tracking boxes: markers within box_group_px share one box (single link)
 	var gp: float = look.box_group_px * s * _unit_k()  # pass 8: the group radius grows with the units
 	var group: Dictionary = {}
@@ -508,10 +519,15 @@ func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font
 				var a: Vector2 = b.position + b.centers[fc]
 				var d: Vector2 = (z - a).normalized() if a != z else Vector2.RIGHT
 				var e: Vector2 = z - d * 6.0 * s
-				draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
-				draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
-				draw_line(a, e, Palette.NOIR_STRAND_CORE, look.tracer_core_w * s, true)
-				draw_circle(e, 5.0 * s, Palette.NOIR_STRAND_CORE)
+				# RV1: a weapon with a beam colour (PRISM: red) lights its tracer in it, glow, mid and core
+				var bk: String = RaidLookMarks.weapon_key_at(b.model, fc)
+				var bc: Color = RaidLookMarks.beam_color(RaidLook.shared(), bk, Palette.CLEAR)
+				var lit: bool = bc != Palette.CLEAR
+				var core: Color = bc if lit else Palette.NOIR_STRAND_CORE
+				draw_line(a, e, Color(bc if lit else ink, 0.3), look.tracer_glow_w * s, true)
+				draw_line(a, e, Color(bc if lit else ink, 0.92), look.tracer_mid_w * s, true)
+				draw_line(a, e, core, look.tracer_core_w * s, true)
+				draw_circle(e, 5.0 * s, core)
 			draw_arc(z, look.foe_r_px * s * _unit_k() + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
 			_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s, fade)
 

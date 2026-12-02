@@ -25,6 +25,8 @@ var k: RaidContent = null
 var rows: Array = []
 var round_now: int = 0
 var target: String = ""
+## RV1: the raid's config for the unit legend's numbers (null = no legend).
+var lv: BRaidConfigData = null
 ## Unfolded (Tab held).
 var open: bool = false:
 	set(v):
@@ -66,8 +68,12 @@ func doc_rect() -> Rect2:
 		lines += 1
 		for ln in r["lanes"]:
 			lines += maxi(1, int(unit_rows(look, ln["kinds"], _doc_units_w())["rows"]))
-	var h: float = look.title_px * 2.0 + look.doc_pad * 3.0 + look.doc_line * lines
-	return Rect2(Vector2(size.x - look.doc_width - look.doc_pad, look.doc_pad), Vector2(look.doc_width, h))
+	var h: float = look.title_px * 2.0 + look.doc_pad * 3.0 + look.doc_line * lines + look.legend_line * RaidLegend.line_count(rows, lv)
+	var top: float = look.doc_pad
+	if is_inside_tree():  # RV1: the unfolded order stays on the screen (the legend makes it tall): lifted off the bottom edge, never above the top
+		var vp: float = get_viewport_rect().size.y
+		top = maxf(look.doc_pad - global_position.y, minf(top, vp - look.doc_pad - h - global_position.y))
+	return Rect2(Vector2(size.x - look.doc_width - look.doc_pad, top), Vector2(look.doc_width, h))
 
 
 func _draw() -> void:
@@ -247,6 +253,7 @@ func _draw_doc() -> void:
 				look.number_px, look.stamp_red)
 			var n_rows: int = _units(ln["kinds"], lc.x + look.number_px, y, r.end.x - look.doc_pad)
 			y += look.doc_line + look.doc_line * maxi(0, n_rows - 1)
+	y = _legend(fm, x, y, r)
 	y += look.doc_line * 0.5
 	var aw: float = _text(fm, Vector2(x, y), tr("AUTHORIZED"), look.doc_px, look.paper_faint)
 	var sig := PackedVector2Array()
@@ -262,6 +269,31 @@ func _draw_doc() -> void:
 	draw_rect(Rect2(Vector2(-6.0, -look.head_px * 1.05), Vector2(sw + 12.0, look.head_px * 1.35)), look.stamp_red, false, 2.5)
 	draw_string(fd, Vector2.ZERO, st, HORIZONTAL_ALIGNMENT_LEFT, -1, look.head_px, look.stamp_red)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## RV1: the unit legend under the rounds: UNITS (one icon and line per C5 kind that comes) and UNIT STATES (the six C6
+## states with their ticks), at `legend_px`. Returns the baseline y after it.
+func _legend(fm: Font, x: float, y: float, r: Rect2) -> float:
+	if lv == null:
+		return y
+	var px: int = look.legend_px
+	var ir: float = look.legend_line * look.legend_icon_share
+	var kinds: Array[String] = RaidLegend.kinds_in(rows)
+	if not kinds.is_empty():
+		_text(fm, Vector2(x, y), tr("UNITS"), px, look.paper_faint)
+		y += look.legend_line
+		for kd in kinds:
+			RaidVehicle.draw(self, Vector2(x + ir, y - px * 0.35), ir, RaidLookMarks.unit_type(look, kd), StringName(corp_id()))
+			_text(fm, Vector2(x + ir * 2.6, y), RaidLegend.unit_line(kd, lv), px, look.paper_ink)
+			y += look.legend_line
+	if RaidLegend.states_on(lv):
+		_text(fm, Vector2(x, y), tr("UNIT STATES"), px, look.paper_faint)
+		y += look.legend_line
+		for st in RaidLegend.state_rows(lv):
+			RaidVehicle.draw(self, Vector2(x + ir, y - px * 0.35), ir, RaidVehicle.FAST, StringName(corp_id()), 1.0, [String(st["status"])])
+			_text(fm, Vector2(x + ir * 2.6, y), String(st["line"]), px, look.paper_ink)
+			y += look.legend_line
+	return y
 
 
 ## The corp this look draws: the raid's (`corp`), else the look's default.

@@ -7,6 +7,9 @@ extends RefCounted
 ## this returns, so every rule here has a test (test_raid_look.gd). Reads state; never changes it.
 
 ## Roster states: on the map (a pencil tick under the sticker), fielded but not placed, not in this raid (grey).
+## RV1: the procs the raid shows as a notice on the post that earned them (the frame's `fired` ids).
+const NOTICE_PROCS: Array[String] = [RaidRoundResolver.P_CHAIN_RUNNER, RaidRoundResolver.P_OVERRIDE]
+
 const PLACED := "placed"
 const BENCH := "bench"
 const AWAY := "away"
@@ -102,6 +105,33 @@ static func weapon_glyph(look: RaidLook, k: RaidContent, key: String) -> String:
 		for r in w.roles:
 			if look.role_glyphs.has(String(r)):
 				return String(look.role_glyphs[String(r)])
+	return ""
+
+
+## RV1: the live feed's pips of a unit's frame letters `st`: [{letter, color}] for each of the six C6 states (the letters with a
+## RaidLook.status_colors entry), in the letters' order.
+static func status_pips(look: RaidLook, st: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in st.length():
+		var ch: String = st[i]
+		if look.status_colors.has(ch):
+			out.append({"letter": ch, "color": Color(look.status_colors[ch])})
+	return out
+
+
+## RV1: the beam colour of weapon `key` (RaidLook.beam_colors), `fallback` for a weapon with none (every beam but PRISM).
+static func beam_color(look: RaidLook, key: String, fallback: Color) -> Color:
+	return look.beam_colors[key] if look.beam_colors.has(key) else fallback
+
+
+## RV1: the key of the weapon docked on cell `cell` (the shooter of a pop: its `from`), "" when none is (a device, an
+## operative's own shot, or a raid without dock sockets).
+static func weapon_key_at(model: BRaidPlaceModel, cell: int) -> String:
+	if model == null or cell < 0:
+		return ""
+	for p in model.pieces():
+		if String(p["kind"]) == BRaidPlaceModel.WEAPON and int(p["at"]) == cell:
+			return String(p["key"])
 	return ""
 
 

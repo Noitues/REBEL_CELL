@@ -71,6 +71,12 @@ func units() -> Array[Dictionary]:
 	return out
 
 
+## RV1: the beam colour of pop `p` (its shooter's weapon: RaidLook.beam_colors, else the white-hot tracer).
+func beam_of(p: Dictionary) -> Color:
+	var key: String = RaidLookMarks.weapon_key_at(board.model if board != null else null, int(p.get("from", -1)))
+	return RaidLookMarks.beam_color(look, key, Palette.WHITE_HOT)
+
+
 ## The pixel offset of unit `id` in a shared cell (the board's own stagger).
 func unit_offset(id: int) -> Vector2:
 	return Vector2(float(id % 3 - 1), float(id / 3 % 3 - 1)) * maxf(cell_px() * look.unit_stack_share, unit_r() * look.unit_stack_r)
@@ -98,14 +104,16 @@ func _draw() -> void:
 			continue
 		var fa: Vector2 = board.cell_center(int(p["from"]))
 		var fz: Vector2 = board.cell_center(int(p["cell"]))
+		# RV1: the beam colour of the weapon that fired (RaidLook.beam_colors; only PRISM is not white-hot)
+		var beam: Color = beam_of(p)
 		if board.noir:
 			# A-196 story: on the noir stage a shot is light, a warm core over a glow in the corp leg's ink
 			var nl: RaidNoirStageLook = board.noir_look
-			draw_line(fa, fz, Color(nl.unit_glow_ink, nl.tracer_glow_alpha), nl.tracer_glow_px, true)
-			draw_line(fa, fz, Color(Palette.NOIR_STRAND_CORE, TRACER_ALPHA), look.tracer_px, true)
+			draw_line(fa, fz, Color(beam if beam != Palette.WHITE_HOT else nl.unit_glow_ink, nl.tracer_glow_alpha), nl.tracer_glow_px, true)
+			draw_line(fa, fz, Color(beam if beam != Palette.WHITE_HOT else Palette.NOIR_STRAND_CORE, TRACER_ALPHA), look.tracer_px, true)
 			continue
 		draw_line(fa, fz, Color(Palette.INK, TRACER_ALPHA), look.tracer_ink_px, true)
-		draw_line(fa, fz, Color(Palette.WHITE_HOT, TRACER_ALPHA), look.tracer_px, true)
+		draw_line(fa, fz, Color(beam, TRACER_ALPHA), look.tracer_px, true)
 	var r: float = unit_r()
 	for u in units():
 		var c: Vector2 = board.cell_center(int(u["cell"])) + unit_offset(int(u["id"]))
