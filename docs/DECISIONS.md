@@ -18917,3 +18917,18 @@ Merged game-v2 a099d8d4d exactly (not the tip) into port-b/sy34 (one conflict, g
 
 ### 2026-12-02 Designer (via art-pass): jack-in camera tilt to try, hills approved, map sharper
 Designer on the jack-in zoom road: "Let's try the camera tilt and see how it all looks". Art tries a config-driven tilt of the zoom camera (CY9, art/cy8-city-look), 2-3 values for review, nothing merged before the designer sees it. Hills approved. Map: a little sharper at the same brightness (CY9). TR1 traffic shows only at the tilted pose; TR1 (port-b/tr1) stays held until the tilt is approved.
+
+## 2026-12-02 Designer: morning answers (port sheet + Power Growth Audit v2)
+Designer: "1A 2A 3 I want to review, so no action here yet 4 I want to review, so no action here yet 5 A 6 B 7 A 8 A 9 A".
+- Autoclave as the HQ fight: keep ON (A). Overnight default confirmed.
+- C8 rarity odds / events / pools and the C6b weapons (Micro-Missile Pod, Strike Marker): keep the prototype numbers (A).
+  Untuned until the balance pass.
+- Audit Q1 (9 majors vs the signature): NO ACTION; the designer reviews it first. The evening-of-12-03 default is withdrawn.
+- Audit Q2 (opening-bonus minors W_RIG / W_TRIGGER / W_RELAY): NO ACTION; the designer reviews it first. Default withdrawn.
+- Audit Q3 (opening-bonus implants): A. CORTEX, PLATED, EMITTER, THORNCOAT, DEEPWELL, DOSSIERCHIP each become one trigger;
+  PLATED reaches the bench, DEEPWELL the street. Prototype first, then the port.
+- Audit Q4 (a signature per class build): B. Signatures are class flavor; cards and assists carry builds. No new reworks.
+- Audit Q5 (name reads): A. The 9 name reads become tag reads, with an AREA keyword on area payloads.
+- Audit Q6 (raid lures, spotting, kit): A. Left to devices (LURE / GATE, BEACON) and the workshop; no hole-filler weapons.
+- Audit Q7 (rejected scaffolding talentBoth / gapC1 / implantRaid): A. The prototype removes them in its next drop; the port
+  drops the levers on the following sync.
