@@ -17,6 +17,8 @@ const PAD := 14.0
 const SEAL_R := 17.0
 const HEAD_PX := 24
 const ROUND_PX := 26
+## AV1: the smallest the ROUND line shrinks to (screen px) when the EARLY WARNING words would run off the card.
+const MIN_ROUND_PX := 8
 const UNIT_PX := 34
 const STAMP_PX := 15
 ## RS1b pass 9: the INTERCEPTED badge's room round its word (1920 reference px).
@@ -109,7 +111,11 @@ func _draw() -> void:
 	# row 2: ROUND r / R
 	var rpx: int = _px(ROUND_PX)
 	var ry: float = sc.y + SEAL_R * u + fd.get_ascent(rpx) + 4.0 * u
-	_text(fd, Vector2(q.position.x + pad, ry), (tr("ROUND %d / %d") % [round_now, rounds]) + ((tr("  .  EARLY WARNING: to round %d") % early_to) if early_to > 0 else ""), rpx, Palette.TEXT_HI)
+	var round_line: String = (tr("ROUND %d / %d") % [round_now, rounds]) + ((tr("  .  EARLY WARNING: to round %d") % early_to) if early_to > 0 else "")
+	var line_w: float = q.end.x - q.position.x - pad * 2.0
+	while rpx > MIN_ROUND_PX and fd.get_string_size(round_line, HORIZONTAL_ALIGNMENT_LEFT, -1, rpx).x > line_w:  # AV1: the EARLY WARNING words never run off the card
+		rpx -= 1
+	_text(fd, Vector2(q.position.x + pad, ry), round_line, rpx, Palette.TEXT_HI)
 	# row 3: every unit kind of the round with xN (squeezed to fit, never cut)
 	var upx: int = _px(UNIT_PX)
 	var uy: float = q.end.y - pad * 0.7
