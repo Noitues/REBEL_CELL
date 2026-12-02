@@ -758,6 +758,10 @@ func _build_rig(s: TakeoverState) -> void:
 	var tl: Control = _talent_list()
 	if tl != null:
 		v.add_child(tl)
+	if not BFightAssistPanel.data(s).is_empty():  # AV1: the bench assists (lever assist2), one free move each
+		var ap: BFightAssistPanel = BFightAssistPanel.new().setup(s, fs.C)
+		ap.intent.connect(func(m: String) -> void: intent.emit(m))
+		v.add_child(_plaque(ap))
 	_build_undo()
 
 

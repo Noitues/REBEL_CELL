@@ -337,6 +337,15 @@ func _spread(o: BOperativeState) -> void:
 		p.position = at
 		L.add_child(p)
 		L.add_child(ArchiveLookup.tag(_tip_area(Rect2(at, WEAPON_POST), _weapon_text(k)), ArchiveLookup.WEAPONS, k))
+	# AV1 (SV1): the implants this operative carries (they work when it runs the street), one pen line under the weapons
+	var carry: String = BCarrierLine.carries(gs, o.id, func(k: String) -> String:
+		var d: Resource = gs.K.implants.get(k, null)
+		return TextDb.t(d, "display_name") if d != null else k)
+	if carry != "":
+		var cl: Label = NotebookPieces.pen(carry, 14, L.size.x - PAGE_PAD.x * 2.0)
+		cl.name = "CarriesLine"
+		cl.position = Vector2(PAGE_PAD.x, WEAPONS_Y + 2.0 * (WEAPON_POST.y + 8.0) + 4.0)
+		L.add_child(cl)
 	_deck_and_back(o)
 	# the right page: the talent wheel (PTT2b; the implants are not on the operative page, 5A). The prototype keeps its pen circuit.
 	if gs.wheel_on():

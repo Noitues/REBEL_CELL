@@ -421,6 +421,7 @@ BDoctrineData.b_doctrine_standard.text,The plain column.
 BDoctrineData.b_doctrine_swarm.display_name,Swarm
 BDoctrineData.b_doctrine_swarm.text,Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.
 BENCH,BENCH
+BENCH ASSISTS,BENCH ASSISTS
 BENCH: +%d credits after a netrun,BENCH: +%d credits after a netrun
 BENCH: each active operative +%d XP after a netrun,BENCH: each active operative +%d XP after a netrun
 BENCH: mends %d /root wedge after a netrun,BENCH: mends %d /root wedge after a netrun
@@ -1163,6 +1164,7 @@ CANNOT UNDO,CANNOT UNDO
 CAPTURED,CAPTURED
 CARDS,CARDS
 CARGO RECLAIMED,CARGO RECLAIMED
+CARRIES: %s,CARRIES: %s
 CASE CLOSED,CASE CLOSED
 CASE SB-2210/QUARANTINE,CASE SB-2210/QUARANTINE
 CAUSE,CAUSE
@@ -1304,6 +1306,7 @@ Do it in the fight to go on (or press NEXT).,Do it in the fight to go on (or pre
 Done: %s.,Done: %s.
 Down with the Oligarchy!,Down with the Oligarchy!
 "Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards.","Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards."
+Draws %d.,Draws %d.
 ECHO,ECHO
 EFFECTS & MOTION,EFFECTS & MOTION
 ELITE,ELITE
@@ -1463,6 +1466,7 @@ HeatThresholdData.heat_75.event_text,"A raid is queued. While Heat stays at 75 o
 HeatThresholdData.heat_80.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_90.event_text,An extra elite patrols the next netrun.
 "High contrast (opaque panels, 7:1 text and thick edges)","High contrast (opaque panels, 7:1 text and thick edges)"
+Hits a corp wedge for %d.,Hits a corp wedge for %d.
 Hover a site.,Hover a site.
 Hover or right-click,Hover or right-click
 ICE,ICE
@@ -1931,6 +1935,7 @@ Mainframe: the cyber shop,Mainframe: the cyber shop
 Manifest closed: every node repossessed under freight lien.,Manifest closed: every node repossessed under freight lien.
 Map legend on the city views,Map legend on the city views
 Master volume,Master volume
+Mends %d on your weakest wedge.,Mends %d on your weakest wedge.
 "Merges are open in the CITY view, between raids.","Merges are open in the CITY view, between raids."
 Merging in the city is off.,Merging in the city is off.
 More on the next page: press NEXT.,More on the next page: press NEXT.
@@ -1982,6 +1987,7 @@ No segment it can target.,No segment it can target.
 No such payload.,No such sticker.
 No such site.,No such site.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
+No wedge to use it on.,No wedge to use it on.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
 Nobody evacuates in this raid.,Nobody evacuates in this raid.
@@ -1990,6 +1996,7 @@ Not a slot: slots are the street cells within reach of where the operative is pi
 Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
 Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no piece.
 Not an armory item.,Not an armory item.
+Not available.,Not available.
 Not carried.,Not carried.
 Not enough copies: %d of %d at this star (a starter counts and stays).,Not enough copies: %d of %d at this star (a starter counts and stays).
 Not enough credits.,Not enough credits.
@@ -2050,6 +2057,7 @@ Only a room linked to where you stand.,Only a room linked to where you stand.
 Only a segment at %d integrity or less.,Only a segment at %d integrity or less.
 Only next to a segment you own.,Only next to a segment you own.
 Only the operative at the raided site can evacuate.,Only the operative at the raided site can evacuate.
+Only while you are playing.,Only while you are playing.
 Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.,Open the key to show every Site; unselectable regular Sites are hidden to keep the map clear.
 Operatives,Operatives
 Options,Options
@@ -2093,6 +2101,7 @@ Pick the talent on offer first.,Pick the talent on offer first.
 Pick two operatives.,Pick two operatives.
 Pick up the saved campaign.,Pick up the saved campaign.
 "Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site.","Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site."
+Plants a TIME BOMB on a corp wedge.,Plants a TIME BOMB on a corp wedge.
 PlayStation,PlayStation
 Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.,Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.
 Press %s on,Press %s on
@@ -2100,6 +2109,7 @@ Press FINISH to close the tutorial.,Press FINISH to close the tutorial.
 Press NEXT to go on.,Press NEXT to go on.
 "Press a key, then press the new one. Cards stay on 1-9.","Press a key, then press the new one. Cards stay on 1-9."
 Protan (red-weak),Protan (red-weak)
+Puts %d GUARD on a wedge of yours.,Puts %d GUARD on a wedge of yours.
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 "QUARANTINE COMING  wedges %s, sealed at END TURN.","QUARANTINE COMING  wedges %s, sealed at END TURN."
 QUIT,QUIT
@@ -2277,6 +2287,7 @@ Saved.,Saved.
 "Saved: seed %d, move %d.","Saved: seed %d, move %d."
 Schematics,Schematics
 Schematics already banked at a Server Rack stay banked.,Schematics already banked at a Server Rack stay banked.
+Scrambles a corp wedge: it skips its protocol this END TURN.,Scrambles a corp wedge: it skips its protocol this END TURN.
 Sealed: nothing touches it.,Sealed: nothing touches it.
 "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.","Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point."
 Sell %s for %d CR?,Sell %s for %d CR?
@@ -2523,6 +2534,8 @@ TRY THIS,TRY THIS
 TURN %d    ESCALATION from turn %d,TURN %d    ESCALATION from turn %d
 TUTORIAL,TUTORIAL
 TYPE,TYPE
+Takes %d wedge now.,Takes %d wedge now.
+Takes %d wedges now.,Takes %d wedges now.
 Talent picks are taken at a raid's aftermath.,Talent picks are taken at a raid's aftermath.
 Talents: %s,Talents: %s
 Terminal,Terminal
@@ -2582,6 +2595,7 @@ The white needle points at a slice. That slice is what the wheel does when you S
 The workshop does not build that device.,The workshop does not build that device.
 "The workshop opens between raids, back in the city.","The workshop opens between raids, back in the city."
 The workshop refuses that.,The workshop refuses that.
+"Then END TURN: %d taken, %d health lost.","Then END TURN: %d taken, %d health lost."
 "There is more further down this page: scroll, or press this.","There is more further down this page: scroll, or press this."
 "There is more further up this page: scroll, or press this.","There is more further up this page: scroll, or press this."
 This operative has every weapon slot the workshop sells.,This operative has every weapon slot the workshop sells.
@@ -2608,6 +2622,8 @@ UPGRADES %d,UPGRADES %d
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
+Use on wedge %d,Use on wedge %d
+Used up this fight.,Used up this fight.
 V-sync,V-sync
 VAULT,VAULT
 VIEW LOADOUT,VIEW LOADOUT
@@ -2647,6 +2663,7 @@ You hold %d wedges.,You hold %d wedges.
 You hold %d wedges. Phase %d begins at %d.,You hold %d wedges. Phase %d begins at %d.
 Your campaign is saved: BREACH on the title picks it up.,Your campaign is saved: BREACH on the title picks it up.
 Your home server Site,Your home server Site
+Your next sticker is free.,Your next sticker is free.
 Your run is saved where it is: BREACH on the title picks it up.,Your run is saved where it is: BREACH on the title picks it up.
 Your stats and achievements stay.,Your stats and achievements stay.
 Your uplink has been reassigned to the commons. Burn-up in progress.,Your uplink has been reassigned to the commons. Burn-up in progress.

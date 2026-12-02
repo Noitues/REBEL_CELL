@@ -362,6 +362,14 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	var sub := BRewardLook.text("%s . %s" % [rarity, d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	sub.position = Vector2(BOX_COL_X, nm.get_minimum_size().y + UiTheme.SP_XS)
 	host.add_child(sub)
+	var carrier: String = BCarrierLine.offered(gs)  # AV1 (SV1): who would carry it
+	if carrier != "":
+		var cl := BRewardLook.text(carrier, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
+		cl.name = "ImplantCarrier"
+		cl.position = Vector2(BOX_COL_X, sub.position.y + sub.get_minimum_size().y + UiTheme.SP_XS)
+		cl.size = Vector2(host.size.x - BOX_COL_X, 0.0)
+		cl.clip_text = true
+		host.add_child(cl)
 	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.implant_price(id, gs.K)), false, why, o.buy.size())
 	var bw: float = host.size.x - BOX_COL_X - tag.size.x - UiTheme.SP_S
 	var b: Button = _issue_button("buyimp", id, bw, why)
@@ -567,7 +575,8 @@ func _up_row(k: String, w: float) -> Control:
 	var nm := BRewardLook.text(implant_name(k), Palette.display(), UiTheme.font_px(UiTheme.CAPTION) + 1, Palette.TEXT_HI)
 	nm.position = Vector2(tx, 0)
 	row.add_child(nm)
-	var bonus := BRewardLook.text(TextDb.t(d, "plus") if d != null else "", Palette.mono(), UiTheme.font_px(UiTheme.CAPTION) - 2, Palette.TEXT_MID)
+	var carrier: String = BCarrierLine.owned(gs, k)  # AV1 (SV1): the carrier under the bonus
+	var bonus := BRewardLook.text((TextDb.t(d, "plus") if d != null else "") + ("\n" + carrier if carrier != "" else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION) - 2, Palette.TEXT_MID)
 	# CO2-b2: the bonus wraps whole in the room left of the button (it ran under the price tag); the row grows to fit
 	var bw: float = w - tx - UP_BTN_W - UiTheme.SP_S
 	var bpx: int = UiTheme.font_px(UiTheme.CAPTION) - 2

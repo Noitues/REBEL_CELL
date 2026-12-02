@@ -2648,23 +2648,25 @@ func _build_order(st: BRaidState) -> void:
 	# SC4c: art's folded card and its unfold key hang below the control's own height: the column starts under them
 	var foot: float = lk.doc_pad + lk.corner_size.y + lk.glyph_px * 1.6
 	var h: float = maxf(minf(order.needed_height(), ORDER_MAX_H), foot)
-	order.position = Vector2(_vs().x - RIGHT_W, 0)
+	var top: float = _build_talent_panels(st)  # AV1 (PTT2): the talent panels sit at the top of the raid info, the work order under them
+	order.position = Vector2(_vs().x - RIGHT_W, top)
 	order.size = Vector2(RIGHT_W, h)
 	add_child(order)
-	_build_talent_panels(st, h)
 
 
-## PTT2 (wheel2): one "active from talents" panel per stationed operative, hung under the work order in the raid info column.
-func _build_talent_panels(st: BRaidState, order_h: float) -> void:
+## PTT2 (wheel2): one "active from talents" panel per stationed operative, at the top of the raid info column. Returns the y the
+## column's next block starts at (0 when there are no panels).
+func _build_talent_panels(st: BRaidState) -> float:
 	if gs.c.w2 == 0:
-		return
+		return 0.0
 	var rows: Array = BRaidTalentPanels.data(st, gs.RK)
 	if rows.is_empty():
-		return
+		return 0.0
 	var tp := BRaidTalentPanels.new().setup(rows, TEAL, GlassPanel.FILL)
-	tp.position = Vector2(_vs().x - RIGHT_W, order_h + 6.0)
+	tp.position = Vector2(_vs().x - RIGHT_W, 0.0)
 	tp.custom_minimum_size = Vector2(RIGHT_W, 0.0)
 	add_child(tp)
+	return tp.get_combined_minimum_size().y + 6.0
 
 
 ## The crew seam (art's RaidCrewLook sits in it: shown on the aftermath, where its LEVEL UP chips and salvage live). While
