@@ -119,12 +119,12 @@ static func rows(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refu
 	if s.bp < 3:
 		var need: int = int(at[s.bp - 1])
 		hold_tip = TranslationServer.translate("You hold %d wedges. Phase %d begins at %d.") % [s.owned(), s.bp + 1, need]
-		out.append({"key": TalentPictograms.key_of("KIT"), "line": TranslationServer.translate("Hold %d of %d") % [s.owned(), need],
+		out.append({"key": "pnl_held", "line": TranslationServer.translate("Hold %d of %d") % [s.owned(), need],
 			"tip": hold_tip, "pips": [mini(s.owned(), need), need]})
 	else:
-		out.append({"key": TalentPictograms.key_of("KIT"), "line": TranslationServer.translate("Hold %d") % s.owned(), "tip": hold_tip, "pips": []})
+		out.append({"key": "pnl_held", "line": TranslationServer.translate("Hold %d") % s.owned(), "tip": hold_tip, "pips": []})
 	var bars: Array = Boss1Pen.barrier_slots(s, C)
-	out.append({"key": TalentPictograms.key_of("BLOCK"), "line": TranslationServer.translate("Barriers"),
+	out.append({"key": "pnl_barrier", "line": TranslationServer.translate("Barriers"),
 		"tip": TranslationServer.translate("BARRIERS  %d: a wedge carried across one is wiped clean.") % bars.size(), "pips": [bars.size(), bars.size()]})
 	var outs: Array = Boss1Pen.outlines(s, C)
 	if not outs.is_empty():
@@ -135,20 +135,20 @@ static func rows(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refu
 			then.append(TranslationServer.translate("THEN +%d  wedges %s") % [k, ids_text(outs[k])])
 		if not then.is_empty():
 			tip += "\n" + "\n".join(then)
-		out.append({"key": TalentPictograms.key_of("SLOW"), "line": TranslationServer.translate("Quarantine: %s") % ids_text(now), "tip": tip, "pips": []})
+		out.append({"key": "pnl_quarantine", "line": TranslationServer.translate("Quarantine: %s") % ids_text(now), "tip": tip, "pips": []})
 	var sealed: Array = s.sealed.duplicate()
 	IdSort.sort_ids(sealed)
 	for i in sealed:
 		var life: int = Boss1Pen.life_of(s, int(i))
 		var who: String = TextDb.ui_text("B_B1_QUARANTINED") if s.segs[int(i)].is_ours() else TextDb.ui_text("B_WEDGE_SEALED")
-		out.append({"key": TalentPictograms.key_of("BLOCK"), "line": TranslationServer.translate("Sealed: wedge %d") % int(i),
+		out.append({"key": "pnl_sealed", "line": TranslationServer.translate("Sealed: wedge %d") % int(i),
 			"tip": TranslationServer.translate("%s  wedge %d, %s") % [who, int(i), DefaceMarks.value_text(DefaceMarks.MODE_TURNS, life)],
 			"pips": [life, life]})
 	if last != null and not last.b1x.is_empty():
-		out.append({"key": TalentPictograms.key_of("SHRED"), "line": TranslationServer.translate("Wiped: %s") % ids_text(last.b1x),
+		out.append({"key": "pnl_wiped", "line": TranslationServer.translate("Wiped: %s") % ids_text(last.b1x),
 			"tip": TranslationServer.translate("LAST END TURN  wedges %s crossed a barrier and were wiped.") % ids_text(last.b1x), "pips": []})
 	if Boss1Pen.all_corp_sealed(s) and s.outcome == "":
-		out.append({"key": TalentPictograms.NEUTRAL, "line": TranslationServer.translate("Only move: END TURN"),
+		out.append({"key": "pnl_endturn", "line": TranslationServer.translate("Only move: END TURN"),
 			"tip": TranslationServer.translate("Every corp wedge is sealed: END TURN is your only move."), "pips": []})
 	return out
 

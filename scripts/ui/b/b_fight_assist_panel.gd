@@ -56,17 +56,9 @@ static func line_of(a: Dictionary, as_cfg: Dictionary) -> String:
 	return t
 
 
-## VP1: the pictogram of a bench class (the talent kit's family: no class pictograms exist yet, so the nearest tag's).
+## VP1P: the pictogram of a bench class (art's panel pictograms).
 static func class_key(cls: String) -> String:
-	match cls:
-		BenchAssist.CLS_SAPPER:
-			return TalentPictograms.key_of("BOMBARD")
-		BenchAssist.CLS_HACKER:
-			return TalentPictograms.key_of("SLOW")
-		BenchAssist.CLS_GUNNER:
-			return TalentPictograms.key_of("DAMAGE")
-		_:
-			return TalentPictograms.key_of("BLOCK")
+	return PanelPictograms.class_key(cls)
 
 
 ## VP1: the effect in a few words (`line_of`, the full line, is the hover).

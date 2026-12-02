@@ -274,6 +274,9 @@ static func _centroid(poly: PackedVector2Array) -> Vector2:
 ## The printed icon `key` in square `r` on a face of `field`: a bold solid silhouette (TalentPictograms) in `icon_ink(field)`, knock-outs in the
 ## field. `px_scale` = frame px per local px.
 static func icon(ci: CanvasItem, key: String, r: Rect2, field: Color, px_scale: float = 1.0) -> void:
+	if PanelPictograms.has_key(key):  # VP1P: the panel pictograms (class assists, Autoclave rows)
+		PanelPictograms.draw(ci, key, r, icon_ink(field), field, 1.0, px_scale)
+		return
 	TalentPictograms.draw(ci, key, r, icon_ink(field), field, 1.0, px_scale)
 
 
