@@ -239,9 +239,9 @@ TALENT,W_DEADSHOT,DEADSHOT,GUNNER,SIGNATURE,-,"CHAIN, NEST",CORE,GUNNER's FIRE b
 TALENT,HAGGLE,HAGGLER,FIXER,SIGNATURE,FLOW,BANK,CORE,no fight effect (street prices only),KEEP,KEEP (designer 1B)
 TALENT,OVERSEER,OVERSEER,FIXER,SIGNATURE,INTEL,"POWER, ENGINEER",CORE,-,KEEP,KEEP
 TALENT,W_FOREMAN,FOREMAN,FIXER,SIGNATURE,-,"BLOCK, FORTRESS",CORE,-,KEEP,KEEP
-TALENT,AP,AP ROUNDS,ANY,MAJOR,CORRODE,"NEST, TALL",OP+,"an operative-wide rule, not a change to the signature",KEEP,KEEP (Q1)
+TALENT,AP,AP ROUNDS,ANY,MAJOR,CORRODE,"NEST, TALL",OP+,"an operative-wide rule, not a change to the signature",KEEP,KEEP (Q1 open: the designer reviews it first)
 TALENT,BANK,BANKER,ANY,MAJOR,FLOW,BANK,BENCH,-,KEEP,KEEP
-TALENT,COMBO,CHAIN RUNNER,ANY,MAJOR,CORRODE,CHAIN,OP+,the two faces do different things (netrun: next payload costs 1 less; raid: acts once more),CHANGE,"CHANGE netrun: ""after you take a wedge, the signature acts once more"" (one rule in both modes, and it is a signature change)"
+TALENT,COMBO,CHAIN RUNNER,ANY,MAJOR,CORRODE,CHAIN,OP+,the two faces do different things (netrun: next payload costs 1 less; raid: acts once more),CHANGE,"CHANGE netrun: ""after you take a wedge, the signature acts once more"" (one rule in both modes, and it is a signature change). ON HOLD: Q1 open"
 TALENT,EXEC,EXECUTIONER,ANY,MAJOR,HUNT,"BRAWLER, CHAIN, NEST",SIG,-,KEEP,KEEP (DEADSHOT threshold rule as ruled)
 TALENT,FORT,FORTIFIER,ANY,MAJOR,GUARD,"FORTRESS, BLOCK",OP+,-,KEEP,KEEP
 TALENT,HEAD,HEADHUNTER,ANY,MAJOR,FLOW,BANK,ECON,-,KEEP,KEEP
@@ -282,9 +282,9 @@ TALENT,W_FUSE,FUSE,ANY,MINOR,-,-,OP+,"the faces serve different families (netrun
 TALENT,W_PATCH,PATCH,ANY,MINOR,-,-,OP+,-,KEEP,KEEP
 TALENT,W_SANDBAG,SANDBAG,ANY,MINOR,-,-,OP+,-,KEEP,KEEP
 TALENT,W_TILL,TILL,ANY,MINOR,-,-,ECON,-,KEEP,KEEP
-TALENT,W_RIG,RIG,ANY,MINOR,-,-,START,opening bonus: PLATING 1 at fight start (same as the PLATED implant),ADD,"ADD TAG: ""+DOT: what the signature hits burns 1 a turn / a tick for 2"" (a damage tag on the signature)"
-TALENT,W_TRIGGER,TRIGGER,ANY,MINOR,-,-,START,opening bonus: +1 energy on turn 1 (same as the DEEPWELL implant),ADD,"ADD TAG: ""+DELAYED: the signature also leaves a charge that goes off in 2 for its number (raid: a trap on the cell)"" (FUSE bridge)"
-TALENT,W_RELAY,RELAY,ANY,MINOR,-,-,START,opening bonus: draw +1 on turn 1,ADD,"ADD TAG: ""+SPLIT: the signature's number is split between its target and one more in reach"""
+TALENT,W_RIG,RIG,ANY,MINOR,-,-,START,opening bonus: PLATING 1 at fight start (same as the PLATED implant),ADD,"ADD TAG: ""+DOT: what the signature hits burns 1 a turn / a tick for 2"" (a damage tag on the signature). ON HOLD: Q2 open, the designer reviews it first"
+TALENT,W_TRIGGER,TRIGGER,ANY,MINOR,-,-,START,opening bonus: +1 energy on turn 1 (same as the DEEPWELL implant),ADD,"ADD TAG: ""+DELAYED: the signature also leaves a charge that goes off in 2 for its number (raid: a trap on the cell)"" (FUSE bridge). ON HOLD: Q2 open, the designer reviews it first"
+TALENT,W_RELAY,RELAY,ANY,MINOR,-,-,START,opening bonus: draw +1 on turn 1,ADD,"ADD TAG: ""+SPLIT: the signature's number is split between its target and one more in reach"". ON HOLD: Q2 open, the designer reviews it first"
 CELL_DOCTRINE,BLACK_BUDGET,BLACK BUDGET,,,-,WAR CHEST,STRATEGY,-,KEEP,KEEP
 CELL_DOCTRINE,DEEP_BENCH,DEEP BENCH,,,-,BENCH,STRATEGY,-,KEEP,KEEP (more benched operatives = more assists)
 CELL_DOCTRINE,CELL_DISCIPLINE,CELL DISCIPLINE,,,-,BENCH,STRATEGY,-,KEEP,KEEP

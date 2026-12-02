@@ -263,9 +263,9 @@ HAGGLE | CORE | no fight effect (street prices only) | KEEP (designer 1B) | BANK
 OVERSEER | CORE | - | KEEP | POWER,ENGINEER
 W_FOREMAN | CORE | - | KEEP | BLOCK,FORTRESS
 ## TALENTS: MAJORS (thick ring, 3 slots)
-AP | OP+ | an operative-wide rule, not a change to the signature | KEEP (Q1) |
+AP | OP+ | an operative-wide rule, not a change to the signature | KEEP (Q1 open: the designer reviews it first) |
 BANK | BENCH | - | KEEP | BANK
-COMBO | OP+ | the two faces do different things (netrun: next payload costs 1 less; raid: acts once more) | CHANGE netrun: "after you take a wedge, the signature acts once more" (one rule in both modes, and it is a signature change) |
+COMBO | OP+ | the two faces do different things (netrun: next payload costs 1 less; raid: acts once more) | CHANGE netrun: "after you take a wedge, the signature acts once more" (one rule in both modes, and it is a signature change). ON HOLD: Q1 open |
 EXEC | SIG | - | KEEP (DEADSHOT threshold rule as ruled) | CHAIN,NEST
 FORT | OP+ | - | KEEP | BLOCK,FORTRESS
 HEAD | ECON | - | KEEP | BANK
@@ -307,9 +307,9 @@ W_FUSE | OP+ | the faces serve different families (netrun FUSE charges, raid BLA
 W_PATCH | OP+ | - | KEEP |
 W_SANDBAG | OP+ | - | KEEP |
 W_TILL | ECON | - | KEEP |
-W_RIG | START | opening bonus: PLATING 1 at fight start (same as the PLATED implant) | ADD TAG: "+DOT: what the signature hits burns 1 a turn / a tick for 2" (a damage tag on the signature) |
-W_TRIGGER | START | opening bonus: +1 energy on turn 1 (same as the DEEPWELL implant) | ADD TAG: "+DELAYED: the signature also leaves a charge that goes off in 2 for its number (raid: a trap on the cell)" (FUSE bridge) |
-W_RELAY | START | opening bonus: draw +1 on turn 1 | ADD TAG: "+SPLIT: the signature's number is split between its target and one more in reach" |
+W_RIG | START | opening bonus: PLATING 1 at fight start (same as the PLATED implant) | ADD TAG: "+DOT: what the signature hits burns 1 a turn / a tick for 2" (a damage tag on the signature). ON HOLD: Q2 open, the designer reviews it first |
+W_TRIGGER | START | opening bonus: +1 energy on turn 1 (same as the DEEPWELL implant) | ADD TAG: "+DELAYED: the signature also leaves a charge that goes off in 2 for its number (raid: a trap on the cell)" (FUSE bridge). ON HOLD: Q2 open, the designer reviews it first |
+W_RELAY | START | opening bonus: draw +1 on turn 1 | ADD TAG: "+SPLIT: the signature's number is split between its target and one more in reach". ON HOLD: Q2 open, the designer reviews it first |
 
 ## CELL DOCTRINES (campaign rules only, ruling 5A; "build" = the campaign strategy)
 BLACK_BUDGET | STRATEGY | - | KEEP | WAR CHEST

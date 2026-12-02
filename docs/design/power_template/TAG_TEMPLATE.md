@@ -157,7 +157,7 @@ SWARM doctrine splits Heavies), FLYING + SWARM, ROBOT + FLANK, any SHIELD unit.
 | axis | values | change |
 |---|---|---|
 | `card_kind` | keep ATTACK, POWER, POS (move); fold the 10 family-named kinds into `family` | kinds that only restate the family go (designer: A) |
-| `keyword` | EXHAUST, INNATE, RETAIN, ONE_PER_CELL, JUNK, UNPLAYABLE | add readers: "whenever you exhaust", "per exhausted payload" |
+| `keyword` | EXHAUST, INNATE, RETAIN, ONE_PER_CELL, JUNK, UNPLAYABLE, AREA (v1.2: area payloads; combos read it, not card names) | add readers: "whenever you exhaust", "per exhausted payload" |
 | `target` | none, corp, corp+virus, ours, adjacent, direction | as today |
 | `cost` | 0, 1, 2, 3, X | X exists; 0-cost becomes hookable |
 | zone | hand, draw, discard, exhaust | add exhaust-zone and draw-zone readers |
@@ -211,7 +211,7 @@ designer's own numbers are marked (designer); the rest are proposals for the pro
 |---|---|---|
 | card | one family action for energy; the deck is the build | 50-100 % of the starter attack; a rare may pay for a setup, ≤ 150 % |
 | unique | the capstone rule of one family, with a cost (junk) | one rule change; at most 1 per campaign today |
-| implant | one trigger or one rule on a family; NETRUN, or BOTH with a raid half on the same family | 6-10 per operative lifetime, 1-3 per netrun, the most expensive shop item (designer T4) |
+| implant | one trigger or one rule on a family; NETRUN only (fights, bench, street; raid halves removed, Q7 2026-12-02) | 6-10 per operative lifetime, 1-3 per netrun, the most expensive shop item (designer T4) |
 | talent | an operative's growth on its family; works in both modes | active 50-100 %, bench 5-10 % (designer K5); signature = class core (T3: 2-3 per class) |
 | cell doctrine | a cell-wide rule on a family or campaign tag, both modes, placed once | 10-25 % on one number, or one rule |
 | weapon | the raid damage source: type x kind x shape x delivery, strong vs 1-2 target kinds | 50-150 % of the median shooter by cost; star step 50-100 % |
@@ -233,8 +233,8 @@ Every effect is `[trigger] [filter*] verb [scaler]`. New content must use these;
 ON_ROUND_END, ON_FIRST (first N per turn / round / fight), ON_EVERY_NTH, ON_APPLY(state), ON_STATE_EXPIRES(state),
 ON_DAMAGE_TAKEN, ON_BLOCKED (guard blocks / barricade smashed), ON_LOSE (segment lost / site lost / operative down).
 Netrun: ON_PLAY(family | kind | keyword | cost), ON_TAKE, ON_DRAW, ON_EXHAUST, ON_DISCARD, ON_SHUFFLE, ON_POINTER_LANDS,
-ON_FIRE. Raid: ON_PLACE, ON_SHOT / ON_FIRST_SHOT, ON_HIT(damage type | tag), ON_KILL(body | behavior), ON_SMASH, ON_UNIT_ENTERS
-(range | cell), ON_REDIRECT. Campaign: ON_REWARD, ON_SHOP, ON_LEVEL_UP, ON_MERGE, ON_SITE_CLAIMED / LOST, ON_HEAT.
+ON_FIRE, ON_ASSIST_USED (bench; v1.2, was campaign). Netrun street (v1.2): ON_NODE_ENTER(node kind), ON_STREET_REWARD(take | skip). Raid: ON_PLACE, ON_SHOT / ON_FIRST_SHOT, ON_HIT(damage type | tag), ON_KILL(body | behavior), ON_SMASH, ON_UNIT_ENTERS
+(range | cell), ON_REDIRECT. Campaign: ON_REWARD (campaign rewards only), ON_SHOP, ON_LEVEL_UP, ON_MERGE, ON_SITE_CLAIMED / LOST, ON_HEAT.
 
 **Filters (only if).** IF_FAMILY(x) of the source; IF_TARGET(body | behavior)(x); IF_TARGET_STATE(x); IF_DEFENSE(armor >= n,
 shielded); IF_SEGMENT_TYPE(x); IF_CLASS(x) (holder or crew); IF_WEAPON_TYPE(x); IF_DAMAGE_TYPE(x) / IF_DAMAGE_TAG(x);
@@ -262,6 +262,8 @@ a `target_state`; `raid_counter` rows become "enemy body or behavior x answered 
   implants may also power **assists** (sideline help). The implant is the flexible "defer power" object: the player
   spends credits or a reward now to get power later in a raid, an assist, or a future netrun. Template slot:
   `implant.applies_to` = NETRUN, RAID, ASSIST (one or more), plus the triggers ON_ASSIST_USED and ON_RAID_START.
+  **Superseded (2026-12-01 scope, 2026-12-02 Q3 / Q7):** implants are NETRUN only, acting in fights, on the bench
+  (ON_ASSIST_USED) and on the street (ON_NODE_ENTER, ON_STREET_REWARD); raid halves are removed. See ADDENDUM_v1_1 section 6.
 - Bench effects (K5) are BOTH too: 5-10 % in either mode.
 
 ## 7. Ruling D in the template
@@ -303,12 +305,12 @@ like a potion in Slay the Spire: one use, and you pay at a shop to get it back.
 | axis | value for an assist |
 |---|---|
 | `object_type` | ASSIST |
-| `scope` | BOTH (every fight: netrun fights and raids); one face per mode, as for talents (section 6) |
+| `scope` | NETRUN (designer 2026-12-01; was BOTH) |
 | `class` | the benched operative's class (its family pair sets which assists it can give) |
 | `family` | 1 (the hook other items read: "when you use a JAM assist ...") |
 | `rarity` | as K6; it may grow with the operative's level |
 | `uses` | 1 per fight; restock trigger `ON_SHOP` (paid) |
-| hooks it can read / be read by | ON_ASSIST_USED (new trigger), PER_COUNT(assists left), IF_BENCHED (filter) |
+| hooks it can read / be read by | ON_ASSIST_USED (netrun trigger, v1.2), PER_COUNT(assists left), IF_BENCHED (filter) |
 
 This replaces the "consumable" slot of the first draft (old question 7). Bound: one card-sized burst (50-100 % of the
 starter attack, or one rule for one turn / round); bench passives stay at K5's 5-10 %.
