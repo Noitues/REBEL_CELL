@@ -38,6 +38,10 @@ func setup(view: CityView3D) -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = ROAD
 	_mat.set_shader_parameter(&"lot_bu", _cfg.lot_bu)
+	_mat.set_shader_parameter(&"asphalt", Vector3(_cfg.zr_asphalt.r, _cfg.zr_asphalt.g, _cfg.zr_asphalt.b))
+	_mat.set_shader_parameter(&"paint_white", Vector3(_cfg.zr_paint_white.r, _cfg.zr_paint_white.g, _cfg.zr_paint_white.b))
+	_mat.set_shader_parameter(&"paint_yellow", Vector3(_cfg.zr_paint_yellow.r, _cfg.zr_paint_yellow.g, _cfg.zr_paint_yellow.b))
+	_mat.set_shader_parameter(&"sheen", Vector3(_cfg.zr_sheen.r, _cfg.zr_sheen.g, _cfg.zr_sheen.b))
 	_mat.set_shader_parameter(&"wet_period", _cfg.zr_wet_period)
 	_mat.set_shader_parameter(&"wet_thresh", _cfg.zr_wet_thresh)
 	_mat.set_shader_parameter(&"gutter", _cfg.zr_gutter_bu)

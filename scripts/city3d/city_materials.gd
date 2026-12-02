@@ -83,6 +83,10 @@ static func ground(cfg: CityConfig, lane: bool) -> ShaderMaterial:
 	ramp(cfg, m)
 	m.set_shader_parameter("lane", lane)
 	m.set_shader_parameter("tag_rough", CityGradeLook.park_class())
+	# CY8: the hills past the city, dark cool rock with ridge relief (the lane strips and the street beds do not use it)
+	m.set_shader_parameter("hills", cfg.r6_hills_from)
+	m.set_shader_parameter("hills_mul", _v3(cfg.r6_hills_mul))
+	m.set_shader_parameter("relief", cfg.r6_hills_relief)
 	return m
 
 

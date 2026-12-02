@@ -16,6 +16,12 @@ uniform vec3 ground_mul = vec3(1.0);
 // Round 34: the bay. xyz = the open water's colour, w = strength (0 = off): the OuterLand expanse drawn as opaque deep water with a slow value variation and a faint ripple line.
 uniform vec4 bay = vec4(0.0);
 uniform vec2 bay_var = vec2(0.35, 0.05);
+// CY8 (hills): ground above world y `hills.x` .. `hills.y` (smoothstep, BU; 0, 0 = off) is the hills past the city: its albedo times
+// `hills_mul` (dark cool rock) with ridge relief: world noise `relief_bu` BU a blob bends the normal by `relief.x` (the toon bands carve
+// the ridges) and swings the albedo by `relief.y`. Street beds and tagged surfaces (vertex alpha under 1) are left alone.
+uniform vec2 hills = vec2(0.0);
+uniform vec3 hills_mul = vec3(1.0);
+uniform vec3 relief = vec3(0.0, 0.0, 26.0);
 instance uniform float class_rough : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 ramp_shadow;
 uniform vec3 ramp_mid;
@@ -78,6 +84,19 @@ void fragment() {
 		EMISSION = COLOR.rgb * lane_gain;
 	} else {
 		ALBEDO = COLOR.a < 0.99 ? COLOR.rgb : COLOR.rgb * ground_mul;
+		float land_k = (hills.y > hills.x && COLOR.a >= 0.99) ? smoothstep(hills.x, hills.y, v_world.y) : 0.0;
+		if (land_k > 0.0) {
+			vec2 q = v_world.xz / relief.z;
+			vec2 qx = q + vec2(0.15, 0.0);
+			vec2 qz = q + vec2(0.0, 0.15);
+			float r0 = 0.6 * rcl_vnoise2_sin(q) + 0.3 * rcl_vnoise2_sin(q * 2.3 + 4.1) + 0.1 * rcl_vnoise2_sin(q * 5.1 + 1.3);
+			float rx = 0.6 * rcl_vnoise2_sin(qx) + 0.3 * rcl_vnoise2_sin(qx * 2.3 + 4.1) + 0.1 * rcl_vnoise2_sin(qx * 5.1 + 1.3);
+			float rz = 0.6 * rcl_vnoise2_sin(qz) + 0.3 * rcl_vnoise2_sin(qz * 2.3 + 4.1) + 0.1 * rcl_vnoise2_sin(qz * 5.1 + 1.3);
+			vec3 nw = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+			nw = normalize(nw - relief.x * land_k * vec3(rx - r0, 0.0, rz - r0) / 0.15);
+			NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+			ALBEDO *= mix(vec3(1.0), hills_mul * (1.0 + relief.y * (r0 - 0.5)), land_k);
+		}
 		// Light spill on the streets (1B's banded spill, the key light's bands).
 		vec3 spill = toon_spill(v_world, vec3(0.0, 1.0, 0.0), ramp_edges.x, ramp_edges.y, spill_mid, spill_low);
 		EMISSION = COLOR.rgb * spill * spill_gain;

@@ -741,7 +741,7 @@ func _init() -> void:
 ## LOOK L5 (hybrid port of the Blender plate's `terrain_col`, CityTerrainColor): the land's palette (Blender day TCOL), the
 ## rule's thresholds (Blender BU; heights x terrain_h_scale for r2's lower mountains), and the share of `ground` mixed in.
 @export var terrain_colors: Dictionary = {"forest": Color(0.10, 0.17, 0.07), "meadow": Color(0.25, 0.33, 0.13),
-	"rock": Color(0.22, 0.20, 0.27), "snow": Color(0.72, 0.74, 0.78), "beach": Color(0.55, 0.50, 0.40)}
+	"rock": Color(0.16, 0.16, 0.21), "snow": Color(0.30, 0.31, 0.38), "beach": Color(0.55, 0.50, 0.40)}
 @export var terrain_rule: Dictionary = {"forest_from": 0.35, "forest_h": 90.0, "forest_noise": 0.7, "rock_slope": 0.10,
 	"rock_slope_span": 0.35, "rock_h": 150.0, "rock_h_span": 120.0, "snow_h": 215.0, "snow_span": 40.0, "beach_h": 3.0,
 	"beach_k": 0.7, "noise_lo": 0.92, "noise_span": 0.16, "curv_k": 0.14, "curv_lots": 3}
@@ -1159,6 +1159,10 @@ func _init() -> void:
 @export var r6_bay_on: bool = true
 @export var r6_bay: Color = Color(0.07, 0.19, 0.47)
 @export var r6_bay_var: Vector2 = Vector2(0.22, 0.05)
+## CY8 (CEN3: the hills read as lit lavender): the ground above world y x..y (BU, smoothstep) is the hills past the city, drawn as dark cool rock (its albedo times `r6_hills_mul`) with ridge relief (`r6_hills_relief` x = normal bend, y = albedo swing, z = BU a blob).
+@export var r6_hills_from: Vector2 = Vector2(12.0, 60.0)
+@export var r6_hills_mul: Color = Color(0.28, 0.32, 0.42)
+@export var r6_hills_relief: Vector3 = Vector3(1.3, 0.8, 26.0)
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
 @export var r6_seabed_from: float = 0.4
 @export var r6_seabed_span: float = 1.2
@@ -1687,6 +1691,11 @@ func _init() -> void:
 @export var zr_wet_thresh: float = 0.62
 @export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
 @export var zr_fade_road: Vector2 = Vector2(5.0, 6.0)
+## CY8 (CEN3: the asphalt read near black, luma 5): the wet road's base asphalt (linear; the shader's value, noise and wear scale it), the lane paint (white, yellow) and the wet sheen's tint.
+@export var zr_asphalt: Color = Color(0.17, 0.16, 0.23)
+@export var zr_paint_white: Color = Color(0.85, 0.82, 0.92)
+@export var zr_paint_yellow: Color = Color(0.95, 0.72, 0.2)
+@export var zr_sheen: Color = Color(0.06, 0.04, 0.12)
 @export var zr_refl_scale: float = 0.25
 @export var zr_refl_gain: float = 1.6
 @export var zr_refl_smear: float = 3.0
