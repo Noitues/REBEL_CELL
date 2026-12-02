@@ -256,7 +256,7 @@ func refresh() -> void:
 
 ## The effect key of one sticker (the v53 single effect).
 static func fx_key(d: BCellDoctrineData) -> String:
-	return d.effect if d.effect != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever
+	return d.effect_v53 if d.effect_v53 != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever_v53
 
 
 ## SY35 (page `cellAddFx`): at scope2 1 the sticker's one campaign rule (`d:<proto id>` or its effect id); at scope2 0 its v53 effect
@@ -269,8 +269,8 @@ func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
 	if String(d.id) == ID_SCORCHED:  # the K3 proposal is not ported: its v61 effect
 		C.doc_fx[BCellDoctrineData.FX_SCORCH] = int(C.doc_fx.get(BCellDoctrineData.FX_SCORCH, 0)) + 1
 		return
-	var k: String = ("lever:" + d.lever) if d.effect == BCellDoctrineData.FX_RAID_LEVER else d.effect
-	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount
+	var k: String = ("lever:" + d.lever_v53) if d.effect_v53 == BCellDoctrineData.FX_RAID_LEVER else d.effect_v53  # SY35: the page's CELLDOC effect
+	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount_v53
 
 
 ## SY20 (page `text` getter): the G2 text at scope2 1, the v53 text at 0.

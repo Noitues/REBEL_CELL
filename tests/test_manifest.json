@@ -1397,6 +1397,18 @@
 			"seconds": 30.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_sy35_corpact.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy35_impl_trig2.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy35_tag_reads.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_bv1_boss_view.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

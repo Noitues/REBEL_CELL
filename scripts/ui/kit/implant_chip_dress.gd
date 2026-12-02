@@ -47,7 +47,7 @@ static func tags(d: BImplantData) -> PackedStringArray:
 static func description(d: BImplantData) -> String:
 	if d == null:
 		return ""
-	var txt: String = TextDb.t(d, "text")
+	var txt: String = TextDb.t(d, TakeoverTrig2.text_field(d, TakeoverContent.shared()))
 	var nm: String = TextDb.t(d, "display_name")
 	if nm != "" and txt.to_lower().begins_with(nm.to_lower() + ":"):
 		return txt.substr(nm.length() + 1).strip_edges()

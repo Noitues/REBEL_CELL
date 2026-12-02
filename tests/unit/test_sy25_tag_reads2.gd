@@ -107,8 +107,8 @@ func test_disabler_reads_the_jam_family() -> void:
 	var left: Array[String] = []
 	for k in C.cards.keys():
 		var def: BCardData = C.card(String(k))
-		var old: bool = TagReads.is_disabler(def.kind, def.ops_tags, "disabler", 0)
-		var now: bool = TagReads.is_disabler(def.kind, def.ops_tags, "disabler", 1)
+		var old: bool = TagReads.is_disabler(def.kind, def.tags, "disabler", 0)
+		var now: bool = TagReads.is_disabler(def.kind, def.tags, "disabler", 1)
 		assert_eq(old, def.ops_tags.has("disabler"), "%s at 0 is the name tag" % k)
 		if now and not old:
 			entered.append(String(k))

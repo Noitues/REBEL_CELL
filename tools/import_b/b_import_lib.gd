@@ -213,10 +213,13 @@ const CELL_CONFIG_FILE := "b_cell_config.tres"
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
 	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["object_type", "str"], ["scope", "str"], ["family", "strs"],
 	["campaign_tag", "str"], ["text_old", "str"], ["effects", "dicts"], ["proposal", "str"], ["replaces_effect", "bool"],
-	["page_rule", "str"], ["id", "id"], ["proto_id", "str"]]
+	["page_rule", "str"], ["effect_v53", "str"], ["amount_v53", "int"], ["lever_v53", "str"], ["id", "id"], ["proto_id", "str"]]
 ## SY20 (C1 + C3): doctrine fields a row may leave out (only SCORCHED EARTH carries `proposal` / `replaces_effect`), with their default.
 ## SY29 (G2): `page_rule` is on every G2 row; SY35 (PGA2): `effects_old` is gone from the export.
-const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false, "page_rule": ""}
+## SY35: `effect_v53` / `amount_v53` / `lever_v53` = the page's CELLDOC row (campaign_auto.html), the sticker's v53 single effect that scope2 0 still
+## adds (`cellAddFx`); the export lost `effects_old` in PGA2, the page keeps the table, so it is read from the page (the five G2 stickers have none).
+const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false, "page_rule": "", "effect_v53": "", "amount_v53": 0, "lever_v53": ""}
+const CELLDOC_PAGE := "res://tools/proto_web/campaign_auto.html"
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -453,8 +456,13 @@ func _build_cell() -> void:
 	for f in DOCTRINE_FIELDS:
 		dnames.append(f[0])
 	var seen: Dictionary = {}
+	var v53: Dictionary = _celldoc_v53()
 	for r in rows:
 		var row: Dictionary = r
+		if v53.has(row.get("id", "")):
+			row["effect_v53"] = v53[row["id"]][0]
+			row["amount_v53"] = v53[row["id"]][1]
+			row["lever_v53"] = v53[row["id"]][2]
 		row[NEW_FLAG] = (new_tagged.get("cell_doctrine.rows", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in DOCTRINE_FIELDS:
@@ -625,6 +633,19 @@ func cell_config_tres() -> String:
 	for f in CELL_FIELDS:
 		s += "%s = %s\n" % [f[0], var_to_str(cell_props[f[0]])]
 	return s
+
+
+## SY35: the page's CELLDOC rows {id: [effect, amount, lever]} (the v53 single effect of each pick sticker).
+func _celldoc_v53() -> Dictionary:
+	var out: Dictionary = {}
+	var src: String = FileAccess.get_file_as_string(CELLDOC_PAGE)
+	var rx := RegEx.new()
+	rx.compile("(b_cell_doctrine_[a-z_0-9]+):\\{proto_id:\"[A-Z_]+\",display_name:\"[^\"]*\",text:\"[^\"]*\",tags:\\[[^\\]]*\\],effect:\"([a-z_]+)\",amount:(\\d+),lever:\"([A-Za-z0-9_]*)\"")
+	for m in rx.search_all(src):
+		out[m.get_string(1)] = [m.get_string(2), int(m.get_string(3)), m.get_string(4)]
+	if out.is_empty():
+		_err("campaign_auto.html: the CELLDOC rows were not found (SY35)")
+	return out
 
 
 ## The .tres text of one doctrine row (props from cell_rows).

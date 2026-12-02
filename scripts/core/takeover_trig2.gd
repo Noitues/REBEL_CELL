@@ -16,18 +16,23 @@ const T_POINTER := "ON_POINTER_LANDS"
 const FLAG_FIRES := "t2fire"
 const FLAG_CORTEX := "t2cortex"
 const FLAG_DOSSIER := "t2dossier"
-## trigger -> [runner status, lever of its old start-of-fight number] (implTrig2 0).
-const LEGACY_STATUS: Dictionary = {T_FIRE: ["FOCUS", "implStartFocus"], T_ASSIST: ["PLATING", "implStartPlating"],
-	T_LOSE: ["SHROUD", "implStartShroud"], T_BLOCK: ["THORNS", "implStartThorns"]}
 const ST_THORNS := "THORNS"
 const ST_FOCUS := "FOCUS"
 const ST_PLATING := "PLATING"
 const ST_SHROUD := "SHROUD"
+## trigger -> [runner status, lever of its old start-of-fight number] (implTrig2 0).
+const LEGACY_STATUS: Dictionary = {T_FIRE: [ST_FOCUS, "implStartFocus"], T_ASSIST: [ST_PLATING, "implStartPlating"],
+	T_LOSE: [ST_SHROUD, "implStartShroud"], T_BLOCK: [ST_THORNS, "implStartThorns"]}
 const LEVER_FOCUS := "trigFocus"
 const LEVER_PLATING := "trigPlating"
 const LEVER_SHROUD := "trigShroud"
 const LEVER_THORNS := "trigThorns"
 const LEVER_THORNS_MAX := "trigThornsMax"
+
+
+## The TextDb field the player reads for an implant: its old start-of-fight text (`text_old`) at implTrig2 0 when it has one, else `text`.
+static func text_field(d: BImplantData, C: TakeoverContent) -> String:
+	return "text_old" if d != null and d.text_old != "" and C.lv("implTrig2") == 0 else "text"
 
 
 ## True when the fight carries trigger `trig` live: `cfg.trig2` and one of the runner's implants states it.

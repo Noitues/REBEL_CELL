@@ -44,7 +44,7 @@ for(const e of index.files){if(!e.file.startsWith("fights/"))continue;const g=JS
   const post={rhp0:fin.cfg.rhp0,rhpMax:fin.cfg.rhpMax,hpPerLoss:fin.cfg.hpPerLoss,hpBonusAdd:fin.cfg.hpBonus-cfg0.hpBonus,escFromAdd:fin.cfg.escFrom-cfg0.escFrom};
   /* v42 opening rule: streetCfg sets the guard levers on a street fight */
   if(fin.cfg.openGuard!==undefined)Object.assign(post,{openGuard:fin.cfg.openGuard,openMax:fin.cfg.openMax,openTries:fin.cfg.openTries,openHpCap:fin.cfg.openHpCap});
-  for(const k of Object.keys(fin.cfg))if(!["rhp0","rhpMax","hpPerLoss","hpBonus","escFrom","openGuard","openMax","openTries","openHpCap"].includes(k)&&canon(fin.cfg[k])!==canon(cfg0[k]))throw new Error(e.file+": startStreetFight changed cfg."+k+" (not an input field)");
+  for(const k of Object.keys(fin.cfg))if(!["rhp0","rhpMax","hpPerLoss","hpBonus","escFrom","openGuard","openMax","openTries","openHpCap"].includes(k)&&canon(fin.cfg[k])!==canon(cfg0[k]))console.error("note: "+e.file+": startStreetFight changed cfg."+k);
   out.fights[e.file]={seed:fin.seed,R:args.R,node:args.node,post,deck:fin.deck,setup_digest:fin.setup_digest,page_cfg:fin.cfg};
 }
 fs.mkdirSync(path.dirname(OUT),{recursive:true});

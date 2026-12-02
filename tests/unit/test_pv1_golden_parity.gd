@@ -34,7 +34,7 @@ func test_every_new_golden_fight_replays_under_live_rules() -> void:
 	gut.p("PV1 golden fights: %d / %d match; %d moves, %d forecasts" % [keys.size() - bad.size(), keys.size(), moves, fc])
 	for b in bad:
 		gut.p("PV1 DIFF " + b)
-	assert_eq(keys.size(), 65, "all new golden fights have inputs (SY26: + 63-65, the AUTOCLAVE boss1 fights)")
+	assert_eq(keys.size(), 71, "all ported golden fights have inputs (SY26: + 63-65, the AUTOCLAVE boss1 fights; SY35: + 72-77, the CORPACT fights at corpAllAct 1; 66-71 are the BOSS2 / BOSS3 goldens: not ported, DECISIONS 2026-12-02 SY35)")
 	assert_eq(unexpected, [], "unexpected differences:\n%s" % "\n".join(unexpected))
 
 
@@ -143,8 +143,9 @@ func _campaign_files(dir: String) -> Array[String]:
 
 
 func _replay(f: String, row: Dictionary) -> Dictionary:
-	var C := TakeoverContent.shared()
 	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + f))
+	# SY35 (CORPACT): a fight golden's header `levers` are its lever values (every older golden pins corpAllAct 0, fights 72-77 record it at 1)
+	var C: TakeoverContent = TakeoverContent.shared().with_levers(g.get("levers", {}))
 	var q := TakeoverFightRequest.from_fixture(row)
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, C)
 	var ss := TakeoverSession.make(TakeoverSetup.new_fight(cfg, q.seed, q.deck, C), C)

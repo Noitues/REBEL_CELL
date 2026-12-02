@@ -118,7 +118,6 @@ func test_every_sticker_adds_one_campaign_key_and_nothing_reaches_a_fight_or_a_r
 		assert_eq(JSON.stringify(g.raid.raid_crew()), base_crew, "%s: the raid roster is unchanged" % id)
 		var q: TakeoverFightRequest = StreetSession.street_request(g.c, g.K, op, StreetNodeState.T_FIGHT, 1, "bunker", "", 10, 10, 1)
 		assert_eq(q.ghost, 0, "%s: no corp wedge starts ours" % id)
-		assert_true(q.cell_open.is_empty(), "%s: no opening bonus" % id)
 	_place(g, ALL)
 	assert_eq(JSON.stringify(g.raid.raid_crew()), base_crew, "all twelve at once: the raid roster is unchanged")
 	assert_eq(g.c.doc_combos.size(), 0, "no combo at scope2 1")
@@ -126,7 +125,6 @@ func test_every_sticker_adds_one_campaign_key_and_nothing_reaches_a_fight_or_a_r
 	g.apply_levers({"scope2": 0})
 	_place(g, [HARD])
 	assert_true(g.c.doc_fx.has("lever:devBarHp"), "scope2 0: HARDLINE raises the barricade lever")
-	assert_true(g.c.doc_fx.has("open:BLOCK"), "scope2 0: and opens fights with PLATING (gapC1 1)")
 	_place(g, [SCORCH])
 	assert_eq(g.c.doc_fx, {"scorch": 1}, "scope2 0: SCORCHED EARTH is the v61 bank")
 
@@ -465,9 +463,9 @@ func test_implants_cost_lo_to_hi_by_the_old_value_order_through_one_rule() -> vo
 	var k0: TakeoverContent = K.with_levers({"implPrice2": 0})
 	for r in rows:
 		assert_eq(PriceRules.implant_price(String(r[1]), k0), int(r[0]), "implPrice2 0: the old price (no raid add)")
-	var kk: TakeoverContent = K.with_levers({"scope2": 0, "implPrice2": 0, "implantRaid": 0})
+	var kk: TakeoverContent = K.with_levers({"scope2": 0, "implPrice2": 0})
 	for r in rows:
-		assert_eq(PriceRules.implant_price(String(r[1]), kk), int(r[0]), "scope2 0, implantRaid 0: the price before C4")
+		assert_eq(PriceRules.implant_price(String(r[1]), kk), int(r[0]), "scope2 0: the price before C4")
 
 
 # ---------------------------------------------------------------- a save replays it

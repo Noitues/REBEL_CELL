@@ -438,7 +438,7 @@ func _read_of(w: String, x: String) -> Dictionary:
 			var di: BImplantData = K.implants.get(x) as BImplantData
 			if di == null:
 				return {}
-			return {"name": implant_name(x), "sub": "%s . %s" % [di.rarity, di.build], "text": TextDb.t(di, "text"),
+			return {"name": implant_name(x), "sub": "%s . %s" % [di.rarity, di.build], "text": TextDb.t(di, TakeoverTrig2.text_field(di, K)),
 				"price": PriceRules.hag(gs.c, PriceRules.implant_price(x, K)), "free": false, "need": _need(gs.ss.shop_why("buyimp", x))}
 		"impup":
 			var du: BImplantData = K.implants.get(x) as BImplantData

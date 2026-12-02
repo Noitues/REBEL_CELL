@@ -256,7 +256,7 @@ static func _cost_applies(s: TakeoverState, C: TakeoverContent, r: Dictionary, d
 		"kind":
 			return TagReads.kind_named(def.kind, String(r["kind"]), s.cfg.tag_hooks)
 		"tag":
-			return def.ops_tags.has(String(r["tag"]))
+			return TagReads.card_has(def, String(r["tag"]))
 		"all_but_answers":
 			return not def.junk and not def.ops_tags.has(TakeoverEffects.TAG_ANSWER)
 	assert(false, "cost_mod which %s has no rule" % str(r.get("which")))

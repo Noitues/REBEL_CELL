@@ -25,5 +25,8 @@ effects = [{
 proposal = ""
 replaces_effect = false
 page_rule = "campaign: C.offer cards = 3 + cellFx(reward_cards) on every reward page (rewardOffer in finishFight)"
+effect_v53 = "reward_cards"
+amount_v53 = 1
+lever_v53 = ""
 id = &"b_cell_doctrine_open_source"
 proto_id = "OPEN_SOURCE"
