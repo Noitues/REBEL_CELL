@@ -1,11 +1,11 @@
-# STATE — rules (SY28, part 2) — 2026-12-01
+# STATE — rules (SY28, part 3) — 2026-12-01
 
 | | |
 |---|---|
-| Session | SY28b rules agent (Opus) |
-| Branch / commit | port-b/sy28b (from 8c358445f; launch base f3ab69765) (pushed: no) |
+| Session | SY28c rules agent (Opus) |
+| Branch / commit | port-b/sy28c (from b0c8904f2; launch base f3ab69765) (pushed: no) |
 | Context at handoff | ~60 % of the window |
-| Reason | threshold (brief stop rule) |
+| Reason | part 3 scope done (fight hooks only; the raid form is a later part) |
 
 ## Current goal
 SY28 (docs/handoff/playtest/briefs/SY28.md): sync prototype G1 + G1b (wheel2) rules, no view. Done when `check.py pre --base f3ab69765`
@@ -13,6 +13,7 @@ is green and test_pv1_golden_parity, test_import_b, test_raid_golden, test_campa
 test_b_campaign_save, test_sy21_talents_both, test_sy26_autoclave, test_no_bare_id_sort and the new tests pass (one --select each).
 
 ## Done
+Part 3 (port-b/sy28c): the fight hook layer cfg.g1 (see DECISIONS SY28 "Part 3"; tests test_sy28_g1_fight).
 Part 1 (8c358445f): merge game-v2 a6b979404, import (w2_talents / w2_id_map / ring_kinds / major_slots / minor_slots / sheet_majors),
 smoke `_sy28_wheel2`, levers re-pinned, LEGACY_V56 wheel2 0, TalentWheel2 pure rules + test_sy28_wheel2, DECISIONS SY28.
 Part 2 (this branch):
@@ -34,13 +35,7 @@ Part 2 (this branch):
    when TalentWheel2.is_w2(o.wheel)) and to dmgOf in raid_round_resolver.gd. Also: BANKER interest (page imaxOf: `!(o.wheel.w2)`),
    FAST LEARNER double XP, TRAINER +1 XP off for a w2 operative; HAGGLER shop discount (RaidRolls.haggle ~218: largest sig_n raid
    over the crew); OVERSEER sr; FOREMAN wall hp.
-2. Fight hooks (AD 1-8): TakeoverFightConfig gains `g1: Dictionary` (built in the street fight config when c.w2: TalentWheel2.net_cfg
-   + cfg_adds -> fix_start / guard_hits / start PLATING; never in a preview build); TakeoverState gains g1ag g1sx g1ov g1cd g1edge
-   g1sig g1card g1ign g1wrNow g1headDone g1cr (copied in the clone). Read points: new_fight (takeover_setup.gd ~263), can_target adj,
-   cost0, play (g1PlayStart / g1PostPlay), hit / hit_mods / hit0 (takeover_hit.gd ~37/56/92), resolve0 SANDBAG (takeover_resolver.gd
-   ~196), _own_acts QUICK (~657), counterattack GHOST, fire_charges FUSE + g1Bomb (takeover_hit.gd ~352), END TURN g1Wear / FORT /
-   g1Carry, flip HEADHUNTER (takeover_hit.gd ~195), finishFight TILL + g1cr, PACK RAT. Test: forecast == result over a seeded subset of
-   tools/proto_web/export/g1b_fight_checks.js.
+2. Fight hooks (AD 1-8): DONE in part 3 (port-b/sy28c): TakeoverG1 + read points, test_sy28_g1_fight; DECISIONS SY28 part 3 line.
 3. View NEEDS (PTT2, unchanged plus): views that show a price call PriceRules.hag(gs.c, <price>) (b_offer_view, b_reward_screen);
    the fight list = TalentWheel2.fight_list(op record).
 4. Parity: fights 65/65, raids 40/40, campaigns 7/7, layout 7/7, golden_port; each listed test with its own --select. DECISIONS SY28

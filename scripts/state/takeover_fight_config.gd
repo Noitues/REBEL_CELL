@@ -129,6 +129,9 @@ var ghost: int = 0
 var cell_open: PackedStringArray = PackedStringArray()
 ## SY21 (C2, page `cfg.talOpen`): the talents' opening tags, run after cell_open (empty at talentBoth 0).
 var tal_open: PackedStringArray = PackedStringArray()
+## SY28 (G1b, page `cfg.g1`, lever wheel2): the runner's talents as plain numbers (TalentWheel2.net_cfg); {} = none: every talent
+## hook of the fight engine (TakeoverG1) is skipped.
+var g1: Dictionary = {}
 ## v45 fight plan (fight lever planRule 1; page cfg.planKey): the "wheel:row" key of the plan this fight plays, "" =
 ## none (planRule 0, a boss variant, a layout override or a key without a plan: the v44 seeded fight).
 var plan_key: String = ""
@@ -181,6 +184,8 @@ func to_page_dict() -> Dictionary:
 		d["layoutOv"] = layout_ov
 	if plan_key != "":
 		d["planKey"] = plan_key
+	if not g1.is_empty():
+		d["g1"] = g1.duplicate(true)
 	if open_set:
 		d["openGuard"] = open_guard
 		d["openMax"] = open_max

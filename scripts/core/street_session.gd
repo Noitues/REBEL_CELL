@@ -55,6 +55,9 @@ static func hack_of(effect: String) -> String:
 const UQ_COST_MAXHP := "maxhp"
 ## Page deck floor of a removal (the MAINFRAME refuses below it).
 const DECK_MIN := 6
+## SY28 (G1b) street minors read after a fight: TILL (+1 credit per fight won), PACK RAT (a second payload reward).
+const TILL := "W_TILL"
+const PACK_RAT := "PACK"
 ## The node type a rack fight is configured as.
 const RACK_FIGHT_TYPE := "elite"
 ## Cards offered after a won fight, and implants offered after an elite or rack fight (page: pick 1 of each).
@@ -273,6 +276,8 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 			q.cell_open.append(String(k).substr(5))
 	# SY21 (C2, page streetCfg): the runner's talents open the fight with their family's build bonus (talentBoth 1)
 	q.tal_open = BTalentBoth.net_tags(c, op, K.talents, RaidContent.shared())
+	if c.w2 != 0:  # SY28 (G1b, page g1NetApply): the runner's wheel as fight numbers, built when the fight starts
+		g1_request(q, op, K)
 	# v42 opening rule (page streetCfg): the guard's levers on every street fight
 	q.open_set = true
 	q.open_guard = K.lv("openGuard")
@@ -280,6 +285,22 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	q.open_tries = K.lv("openTries")
 	q.open_hp_cap = K.lv("openHpCap")
 	return q
+
+
+## SY28 (page g1NetCfg + g1NetApply): the runner's talent numbers on request `q` ({} when the wheel holds nothing). SECOND HOLSTER
+## takes the first payload of the deck by id that is neither junk nor an answer (the pick move is not built).
+static func g1_request(q: TakeoverFightRequest, op: BOperativeState, K: TakeoverContent) -> void:
+	var o: Dictionary = {"wheel": op.wheel}
+	var deck: Array = []
+	var skip: Dictionary = {}
+	for cd in op.deck:
+		deck.append({"k": cd.k, "id": cd.id})
+		var d: BCardData = K.card(cd.k)
+		if d == null or d.junk or d.ops_tags.has(TakeoverEffects.TAG_ANSWER):
+			skip[cd.k] = true
+	q.g1 = TalentWheel2.net_cfg(o, deck, skip)
+	if not q.g1.is_empty():
+		q.g1_adds = TalentWheel2.cfg_adds(o)
 
 
 ## Page `startStreetFight(C, n)`.
@@ -353,7 +374,11 @@ func finish_fight() -> Dictionary:
 	var over_n: int = over_cap(held) if TakeoverFightConfig.proto_replay and won and n.type != StreetNodeState.T_BOSS else 0
 	var cred_over: int = mini(over_n * K.lv("creditsPerSeg"), K.lv("creditsOverCap"))
 	var cred_fast: int = K.lv("creditsFast") if fast else 0
-	s.unb_credits += cred_over + cred_fast
+	# SY28 (G1b, wheel2): TILL (+1 per fight won) and HEADHUNTER (the talents' fight credits), both on the runner's wheel
+	var cred_g: int = 0
+	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
+		cred_g = (TalentWheel2.count(op.wheel, TILL) if won else 0) + f.g1cr
+	s.unb_credits += cred_over + cred_fast + cred_g
 	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": f.outcome, "turns": turns,
 		"held": held, "heat": 0, "over": over_n, "credOver": cred_over, "fast": fast, "credFast": cred_fast, "netUsed": false, "runnerLost": false}
 	c.fights.append(rec)
@@ -395,6 +420,10 @@ func finish_fight() -> Dictionary:
 	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K)
 	o.imps = RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray()
 	o.uq = uq
+	# SY28 PACK RAT (wheel2): a won normal fight (not elite / boss / power pick) gives a second payload reward
+	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel) and (op.wheel["seg"] as Array).has(PACK_RAT) \
+			and n.type == StreetNodeState.T_FIGHT and not pp:
+		o.pack_n = 1
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
 	return _ok()
@@ -593,6 +622,12 @@ func _uniq_move(o: StreetOfferState, b: String) -> Dictionary:
 ## Page `rewardDone(C)`: on when the card is settled, the implant too (or none was offered) and the unique offer.
 func _reward_done() -> Dictionary:
 	var o: StreetOfferState = c.offer
+	if o.card_taken and o.pack_n > 0:  # SY28 PACK RAT: a full payload offer newly rolled (the campaign stream), once
+		o.pack_n -= 1
+		o.card_taken = false
+		var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))
+		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n_cards, o.rich, K.lv("rewardClass"), K)
+		return _ok()
 	if o.card_taken and (o.imp_taken or o.imps.is_empty()) and (o.uq.is_empty() or bool(o.uq["done"])):
 		return next_floor()
 	return _ok()

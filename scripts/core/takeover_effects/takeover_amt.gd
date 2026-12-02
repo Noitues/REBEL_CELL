@@ -5,6 +5,10 @@ extends RefCounted
 ## a lever that is a float (broodHp) is returned as written by `value()`.
 
 
+## SY28 (G1b PATCH): the lever the page reads from the fight config in a fight (cfg.guardHits = the lever, + PATCH stickers).
+const LV_GUARD_HITS := "guardHits"
+
+
 ## An amount that needs no fight state (setup: literals, levers, tier arrays at tier 0).
 static func static_int(v: Variant, C: TakeoverContent) -> int:
 	return int(value(v, null, C, 0))
@@ -21,6 +25,8 @@ static func value(v: Variant, x: TakeoverOpContext, C: TakeoverContent, tier: in
 	if v is Dictionary:
 		var d: Dictionary = v
 		if d.has("lv"):
+			if x != null and String(d["lv"]) == LV_GUARD_HITS:
+				return _lin(x.s.cfg.guard_hits, d, x, C, t)  # SY28: the page reads s.cfg.guardHits (PATCH adds to it)
 			return _lin(C.lever(String(d["lv"])), d, x, C, t)
 		if d.has("cfg"):
 			assert(x != null, "a cfg amount needs a fight")

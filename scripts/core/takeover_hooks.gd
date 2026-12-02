@@ -153,15 +153,27 @@ static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int
 	return ran
 
 
+## SY28: the stage of the FIREWALL shield and the selector of the BAFFLE dampening (the rows AP ROUNDS skips).
+const STAGE_SHIELD := "hit0_shield"
+const SEL_DAMPED := "corp_damped"
+
+
 ## The damage `d` after the `damage_mod` rows of `stage` that match the hit (page src `src`: "" for a card or a
 ## fire, "virus", "pro", "counter", "tether", "cm"; `is_card` / `is_area` as hitMods works them out) on segment `i`.
 ## `cls` is the hit's damage class (TakeoverHit.dmg_class) for the rows with src "dominant_prev" (ADAPT: the class
 ## the wheel status holds).
+
 static func damage(s: TakeoverState, C: TakeoverContent, stage: String, d: int, i: int, src: String, is_card: bool, x: TakeoverOpContext, cls: String = "") -> int:
 	var applied: Dictionary = {}
+	# SY28 (G1b): AP ROUNDS (a payload hit) skips the FIREWALL shield, the ADAPT cut and the dampening; STATIC BURST skips the shield
+	var g1ap: bool = TakeoverG1.ap(s, src, x)
+	if stage == STAGE_SHIELD and (g1ap or s.g1ign):
+		return d
 	for e in rows(s, C, "damage_mod", stage, i):
 		var r: Dictionary = e["row"]
 		var want: String = String(r.get("src", "any"))
+		if g1ap and (want == "dominant_prev" or String(r.get("sel", "")) == SEL_DAMPED):
+			continue
 		if want == "dominant_prev":
 			if cls == "" or str(s.cs.get(e["src"], "")) != cls:
 				continue
