@@ -6394,6 +6394,70 @@
    "config": "raid"
   },
   {
+   "id": "g1AcidShred",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c ACID (raid, wheel2)",
+   "description": "v68-3 G1c ACID (raid, wheel2): armor a unit hit by the signature loses (the SHRED state), per ACID sticker",
+   "config": "raid"
+  },
+  {
+   "id": "g1EdgeDmg",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c EDGE (raid, wheel2)",
+   "description": "v68-3 G1c EDGE (raid, wheel2): extra damage on the operative's first hit each round, per EDGE sticker",
+   "config": "raid"
+  },
+  {
+   "id": "g1FortFloor",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c FORTIFIER (raid, wheel2)",
+   "description": "v68-3 G1c FORTIFIER (raid, wheel2): integrity a barricade next to the operative stops at while it is protected",
+   "config": "raid"
+  },
+  {
+   "id": "g1FortRounds",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c FORTIFIER (raid, wheel2)",
+   "description": "v68-3 G1c FORTIFIER (raid, wheel2): the barricade cannot be broken in rounds up to this one",
+   "config": "raid"
+  },
+  {
+   "id": "g1MarkDmg",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c TRACER (raid, wheel2)",
+   "description": "v68-3 G1c TRACER (raid, wheel2): damage the next hit on a MARKED unit adds, per TRACER sticker",
+   "config": "raid"
+  },
+  {
+   "id": "g1OvrDmg",
+   "domain": "raid",
+   "default": 3,
+   "group": "v68-3 G1c OVERRIDE (raid, wheel2)",
+   "description": "v68-3 G1c OVERRIDE (raid, wheel2): damage a unit takes when a jam of this operative wears off it (flat, no armor step)",
+   "config": "raid"
+  },
+  {
+   "id": "g1RelayReach",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c RELAY (raid, wheel2)",
+   "description": "v68-3 G1c RELAY (raid, wheel2): reach added to each device the operative stands next to, per RELAY sticker",
+   "config": "raid"
+  },
+  {
+   "id": "g1TrainerExtra",
+   "domain": "raid",
+   "default": 1,
+   "group": "v68-3 G1c TRAINER (raid, wheel2)",
+   "description": "v68-3 G1c TRAINER (raid, wheel2): extra options on every Resupply roll and every level-up sheet offer while a stationed operative holds TRAINER",
+   "config": "raid"
+  },
+  {
    "id": "GAP",
    "domain": "raid",
    "default": 2,
