@@ -624,6 +624,7 @@ func _process(_dt: float) -> void:
 		if glide_k >= 1.0:
 			glide_k = -1.0
 	var w: float = hold if hold >= 0.0 else band_weight(cfg, city.iso.eye().distance_to(centre))
+	_sync_road_cars()  # TR1b: the motion layers may arrive after the road
 	if absf(w - weight) > 0.0005:
 		_apply(w)
 	elif weight >= 0.5 and Engine.get_process_frames() % RESCAN_FRAMES == 0:

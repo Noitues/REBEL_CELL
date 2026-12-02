@@ -152,12 +152,13 @@ func _street_shots(gs: BCampaignSession) -> void:
 ## TR1b: three frames 8 apart at the jack-in zoom (the lot's road plane from above): the moving fast traffic. The mean abs RGB diff over the lower 40 % is printed.
 func _traffic_frames(v: StreetView) -> void:
 	var cvw: Node = v._city
+	await _until_view(func() -> bool: return cvw.find_child("CityMotion", false, false) != null and cvw.find_child("CityMotion", false, false).get("layers") != null, 1800)
 	var cmn: Node = cvw.find_child("CityMotion", false, false)
 	var ml: CityMotionLayers = cmn.get("layers") as CityMotionLayers if cmn != null else null
 	if ml != null:
 		print("tr1_capture: zoom lanes ", ml.has_zoom_lanes(), " cars ", ml._zoom_mmi.multimesh.instance_count if ml._zoom_mmi != null else 0, " clock ", ml.layer_time(CityMotionClock.Layer.STREET_CARS), " paused ", ml.paused())
 	else:
-		print("tr1_capture: no motion layers")
+		print("tr1_capture: no motion layers; CityMotion node ", cmn, " layers ", cmn.get("layers") if cmn != null else "-", " children ", cvw.get_children().map(func(n: Node) -> String: return n.name))
 	var prev: Image = get_viewport().get_texture().get_image()
 	for i in 3:
 		await _shot("zoom_f%d" % i, 8)
