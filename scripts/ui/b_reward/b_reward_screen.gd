@@ -1266,8 +1266,11 @@ func _build_reward(k: StringName) -> void:
 	elif o.rich:
 		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
 	# SV1 (SY29 SUPPLY LINES): the page before the first node says who takes the payload; the ordinary moves (card:K / card:skip / reroll) stand
-	var sub: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs if o.supply else ""
-	_page_head(pg, tr("PAYLOADS"), sub, k, note)  # PTS1 RW1: no "peel 1 of N" line
+	# AV1: the sentence sits on the note line under the head (on the head's own line it ran off the page)
+	if o.supply:
+		var supply: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs
+		note = supply if note == "" else supply + "  -  " + note
+	_page_head(pg, tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
 		_build_reroll(pg, o)

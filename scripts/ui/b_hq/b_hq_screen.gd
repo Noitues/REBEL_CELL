@@ -118,7 +118,7 @@ const DOC_PICK_PAD := 12
 const DOC_PICK_LIFT := 180
 ## PTT2: the wheel2 picks panel's inset from the left edge and lift from the screen foot.
 const WHEEL2_PICK_INSET := 16.0
-const WHEEL2_PICK_LIFT := 60.0
+const WHEEL2_PICK_W_SHARE := 0.42
 const REPAIR_RING := 34.0
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
 ## and how far over the BUILD plates' heads the CREW lane runs (px).
@@ -1554,10 +1554,13 @@ func _wheel2_pickers() -> void:
 	if not BWheel2Pickers.needed(gs):
 		return
 	var p := BWheel2Pickers.new().setup(gs)
+	# AV1 (PTT2 leftover): the panel sits in the free band under the workshop, right of the CREW plate (it covered the crew slots at the left)
 	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	p.offset_left = WHEEL2_PICK_INSET
-	p.offset_bottom = -WHEEL2_PICK_LIFT
+	var stage_w: float = size.x - 2.0 * float(UiTheme.SAFE_MARGIN)
+	p.offset_left = float(UiTheme.SAFE_MARGIN) + stage_w * (STAGE_RECTS["CREW"] as Rect2).end.x + WHEEL2_PICK_INSET
+	p.offset_bottom = -float(UiTheme.SAFE_MARGIN)  # over the parked ARCHIVE book's top while a pick waits (it is on top)
+	p.custom_minimum_size.x = size.x * WHEEL2_PICK_W_SHARE
 	p.intent.connect(func(m: String) -> void: intent.emit(m))
 	add_child(p)
 	buttons["wheel2_pickers"] = p

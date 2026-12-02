@@ -42,6 +42,8 @@ const NUDGE_GAP := 24.0
 const UNDO_POS := Vector2(40, 580)
 const SEND_POS := Vector2(1030, 552)
 const LEFT_W := 290.0
+## AV1: the top of the bench assists plaque in the right column.
+const ASSIST_Y := 64.0
 ## The dropped sticker's end scale as it dissolves into its target.
 const DISSOLVE_SCALE := 0.4
 ## The runner status row's height.
@@ -758,7 +760,22 @@ func _build_rig(s: TakeoverState) -> void:
 	var tl: Control = _talent_list()
 	if tl != null:
 		v.add_child(tl)
+	_build_assists(s)
 	_build_undo()
+
+
+## AV1: the "Bench assists" plaque (lever assist2, one free move each) in the right column, clear of the left column's talent list, the
+## sticker page and UNDO. Not built when the fight has no bench or is over.
+func _build_assists(s: TakeoverState) -> void:
+	if s.outcome != "" or BFightAssistPanel.data(s).is_empty():
+		return
+	var ap: BFightAssistPanel = BFightAssistPanel.new().setup(s, fs.C)
+	ap.intent.connect(func(m: String) -> void: intent.emit(m))
+	var pl: PanelContainer = _plaque(ap)
+	pl.name = "AssistPlaque"
+	pl.position = Vector2(RIGHT_X, ASSIST_Y)
+	pl.custom_minimum_size = Vector2(LEFT_W, 0.0)
+	add_child(pl)
 
 
 ## PTT2 (wheel2): the "active from talents" list of the runner in this fight (TalentWheel2.fight_list: only the stickers whose netrun
