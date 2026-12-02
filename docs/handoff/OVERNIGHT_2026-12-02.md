@@ -14,13 +14,13 @@
   (or F3 > BOSS1 (dev)).
 
 ## 2. Done / not done against the plan
-- Done: G4 sync (assists netrun-only, two free implants per netrun), cheaper implants (24-36), BOT1 (bots answer every
+- Done: BOSS1b sync (Autoclave is the campaign HQ fight, ON as the prototype ships it; boss loss -> Heat 100 retry raid with one more, bigger wave; save format 14) + the opening-check boss row fix (cb5af6df9), G4 sync (assists netrun-only, two free implants per netrun), cheaper implants (24-36), BOT1 (bots answer every
   new choice; 6/6 seeded campaigns finish), RV1 (raid legend, state pips, Prism beam red), HQB1 (Autoclave as the
   campaign HQ fight behind a setting, default OFF), C8 sync (rarity table, events as data), EV1 (event page, rarity tags),
   C6b sync (Micro-Missile Pod, Strike Marker) with art's icons, Power Growth Audit v2 (docs), city element census MATCH.
 - Not done / parked: TR1 traffic at the jack-in zoom (parked on port-b/tr1: the camera sees the road edge-on; your call,
   item 3); art's city look fixes wait for your OK; Autoclave loss + Heat 100 retry raid (the prototype's BOSS1b is
-  building it; the port mirrors it when it lands and retires its own setting).
+  landed and is mirrored: SY34 1002fcf18, the port setting retired).
 - Caveats: the bots still pass fights and raids with dev wins (no real play); the RV1 sheet lacks OVERRIDE / FORTIFIER /
   RELAY frames; event option labels are English data, not translatable yet.
 - port-campaign-b: fast tier at f0b5291d5 had 3 bookkeeping reds from C6b (tag census +2 weapons, two Strike Marker / Pod fields live only behind their lever), fixed and re-run green; full fast tier before that at cb7f3f1b8: 2773 tests, 0 failing. Nothing pushed, nothing merged into main.
@@ -76,3 +76,4 @@ Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in 
 - 03:30 EV1 merged d65e9b0e0 (data event page, rarity tags, tier 3 unique line). C6b landed (game-v2 21d854ab2); SY33 launched.
 - 04:40 SY33 (C6b) merged 6133f0cc3, art RW2 glyphs merged f0b5291d5; fast tier 3 bookkeeping reds fixed (census +2, not-yet-live fields). Morning report written at the top.
 - 05:23 BOSS1b landed (game-v2 a099d8d4d: boss1Camp 1, loss -> Heat 100 retry raid); SY34 launched (retires the port-only bossHq).
+- 06:48 SY34 (BOSS1b) merged 1002fcf18; fast tier 2802 tests: 2 reds fixed (version pin; the opening check's boss row now builds the AUTOCLAVE like the page, cb5af6df9), affected tests re-run green.
