@@ -24,3 +24,16 @@ shaders/city/city_zr_road.gdshader, tools/b_capture/cy8/*.
 - Zoom road: find which pass paints the lower third of the street-pose frame (change to zr_asphalt has no effect); then the lift applies.
 - Traffic on the road at this zoom is build's.
 - Hills: if darker is wanted, lower the map grade contrast floor for the hills only (a mask in city_map_grade) or lower r6_hills_mul.
+
+## CY8B (zoom road under the netrun section; sheet D:/rc_tmp/critic/cy8/cy8b_sheet.png; capture `--street_only --probe_earth`)
+Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Zoom frames 025/070/200 unchanged (lower-third luma 3.3).
+- The section earth is not the painter: in this pose `rooms3d._earth` is null (no SectionEarth node). ZoomRoad (visible, fade 1.0) is a ground plane
+  seen edge-on by the level zoom camera, so it can only show as a line at grade.
+- Painter of the lower third: the netrun kit's under-layer cut face, `NetrunLot/Kit/*/Layer_under/Strata/Stratum_*` (NetrunModuleKit.strata,
+  netrun_module_kit.gd:1213; two kit instances). Hiding only those meshes: lower-third luma 3.3 -> 42.0, showing the purple outer ground
+  (not the road) with floating debris cubes. So the band is the designed cut-section rock, vertical, camera-facing.
+- Making it read as road is a netrun kit/section decision (strata materials, or a road-coloured top stratum / the strata starting lower), which the
+  brief excludes ("no change to netrun rooms behaviour"). Options for the designer: (a) darker-but-lit strata luma 25-35 via solid_k / stratum material
+  albedo (kit side), (b) a tilted zoom pose so the ZoomRoad plane is seen from above, (c) accept the cut face as the street's foreground.
+- Item 5 (TR1 traffic): not tried; lane traffic would run on the ZoomRoad plane, which this camera sees edge-on, so it will not show here until (b).
+- Capture tool: cy8_capture.gd gained `--probe_earth` (earth toggle + per-node hide probe, writes zoom_nostrata.png).

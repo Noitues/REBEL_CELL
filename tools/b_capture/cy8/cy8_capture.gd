@@ -24,6 +24,7 @@ var soften: float = -1.0
 var map_only: bool = false
 var hills: bool = false
 var probe: bool = false
+var probe_earth: bool = false
 var hills_cam: String = ""
 var legacy: bool = false  # PNB1: the page's street shape (the "before" of the branching street)
 var street_only: bool = false  # PNB1: the map shots are skipped; the street and street_mid only
@@ -53,6 +54,8 @@ func _ready() -> void:
 		elif a == "--probe":
 			probe = true
 			hills = true
+		elif a == "--probe_earth":
+			probe_earth = true
 		elif a == "--map_only":
 			map_only = true
 		elif a == "--legacy":
@@ -176,6 +179,13 @@ func _street_shots(gs: BCampaignSession) -> void:
 		return
 	await _frames(STREET_SETTLE)
 	await _shot("street", 20)
+	if probe_earth:
+		var ea: Node3D = v.rooms3d.get("_earth") as Node3D
+		print("cy8_capture: earth ", ea, " vis ", ea.visible if ea != null else false)
+		if ea != null:
+			ea.visible = false
+			await _shot("street_noearth", 3)
+			ea.visible = true
 	await _shot("zoom_f000", 1)
 	v.wheel_zoom(false)
 	var last: int = 0
@@ -183,6 +193,8 @@ func _street_shots(gs: BCampaignSession) -> void:
 		await _frames(int(f) - last)
 		last = int(f)
 		await _shot("zoom_f%03d" % f, 0)
+	if probe_earth:
+		await _hide_probe(v)
 	print("cy8_capture: after wheel mode ", v.motion.mode, " playing ", v.motion.playing(), " kind ", v.motion.kind)
 	var lnd: Node = v._city.find_child("OuterLand", true, false)
 	if lnd != null:
@@ -196,6 +208,48 @@ func _street_shots(gs: BCampaignSession) -> void:
 		print("cy8_capture: no ZoomRoad node")
 	print("cy8_capture: city view ", v.in_city_view())
 	get_tree().quit()
+
+
+## CY8B: hide each visible mesh / node group under the street view in turn, report the lower-third luma and keep a frame per hit.
+func _hide_probe(v: Node) -> void:
+	var base: float = _lower_luma()
+	var lot: Node = v.find_child("NetrunLot", true, false)
+	if lot != null:
+		for st in lot.find_children("Strata", "Node3D", true, false):
+			(st as Node3D).visible = false
+		await _frames(4)
+		get_viewport().get_texture().get_image().save_png(out_dir.path_join("zoom_nostrata.png"))
+		for st in lot.find_children("Strata", "Node3D", true, false):
+			(st as Node3D).visible = true
+		await _frames(4)
+	print("cy8_capture: probe base luma ", snappedf(base, 0.1))
+	var seen: int = 0
+	for ch in v.find_children("*", "Node3D", true, false):
+		var n3 := ch as Node3D
+		if not n3.is_visible_in_tree() or String(n3.get_path()).contains("/Buildings/") or n3 is Light3D or n3 is Camera3D:
+			continue
+		if n3.get_child_count() == 0 and not (n3 is MeshInstance3D):
+			continue
+		n3.visible = false
+		await _frames(3)
+		var l: float = _lower_luma()
+		n3.visible = true
+		if absf(l - base) > 0.4:
+			seen += 1
+			print("cy8_capture: probe hide ", n3.get_path(), " luma ", snappedf(l, 0.1))
+	print("cy8_capture: probe hits ", seen)
+
+
+func _lower_luma() -> float:
+	var im: Image = get_viewport().get_texture().get_image()
+	var sum: float = 0.0
+	var px: int = 0
+	for yy in range(500, 700, 4):
+		for xx in range(0, 1280, 8):
+			var col: Color = im.get_pixel(xx, yy)
+			sum += 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b
+			px += 1
+	return sum / float(px) * 255.0
 
 
 func _street_move(gs: BCampaignSession) -> String:
