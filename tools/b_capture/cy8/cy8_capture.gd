@@ -26,6 +26,7 @@ var black_pt: float = -1.0
 var near_m: float = -1.0
 var road_m: float = -1.0
 var tilt: float = -1.0  # CY10: -1 = the config's value
+var sets: Array[String] = []  # CY11: --set=name=value (CityConfig property, floats / colours as r,g,b), repeatable
 var zoom_dense: bool = false
 var map_only: bool = false
 var hills: bool = false
@@ -60,6 +61,8 @@ func _ready() -> void:
 			near_m = float(a.substr(7))
 		elif a.begins_with("--road="):
 			road_m = float(a.substr(7))
+		elif a.begins_with("--set="):
+			sets.append(a.substr(6))
 		elif a.begins_with("--tilt="):
 			tilt = float(a.substr(7))
 		elif a == "--zoom_dense":
@@ -88,6 +91,19 @@ func _ready() -> void:
 		cy9_cfg.zr_cy10_road_m = road_m
 	if tilt >= 0.0:
 		cy9_cfg.zr_cy9_tilt_deg = tilt
+	for kv in sets:
+		var parts: PackedStringArray = kv.split("=")
+		var cur: Variant = cy9_cfg.get(parts[0])
+		if cur is Color:
+			var c3: PackedStringArray = parts[1].split(",")
+			cy9_cfg.set(parts[0], Color(float(c3[0]), float(c3[1]), float(c3[2])))
+		elif cur is int:
+			cy9_cfg.set(parts[0], int(parts[1]))
+		elif cur is bool:
+			cy9_cfg.set(parts[0], parts[1] == "true")
+		else:
+			cy9_cfg.set(parts[0], float(parts[1]))
+		print("cy8_capture: set ", parts[0], " = ", cy9_cfg.get(parts[0]))
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)

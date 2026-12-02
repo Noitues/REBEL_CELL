@@ -22,6 +22,8 @@ const P_RING := "MarkRing_"
 var cfg: CityConfig = null
 var _mat_depth: ShaderMaterial = null
 var _mat_over: ShaderMaterial = null
+## CY11: the link lines' own material (a lower gain and a smaller white core than the footprints').
+var _mat_link: ShaderMaterial = null
 ## The called raid's route as world points at the stops' float (`zr_mm_stop_float_bu`), source first: with
 ## `zr_mm_route_screen` the map draws it in screen space over the marks (its 2D red line) instead of as 3D dots.
 var route_world: PackedVector3Array = PackedVector3Array()
@@ -41,6 +43,8 @@ func _init(p_cfg: CityConfig = null) -> void:
 	_mat_depth = _material(false, cfg.zr_mm_gain)
 	_mat_over = _material(true, cfg.zr_mm_gain)
 	_mat_route = _material(true, cfg.zr_mm_route_gain)
+	_mat_link = _material(false, cfg.zr_cy11_link_gain)
+	_mat_link.set_shader_parameter(&"core_white", cfg.zr_cy11_link_core)
 
 
 static func _material(over: bool, gain: float) -> ShaderMaterial:
@@ -129,7 +133,7 @@ func show_marks(m: Dictionary, ground: Callable, bpp: float = 1.0) -> void:
 			parts.clear()
 			parts.append(pts)
 		for p in parts:
-			_add_data(P_LINK + str(k), _ribbon_data(p, cfg.zr_mm_link_w_px * bpp, col2), false)
+			_add_data(P_LINK + str(k), _ribbon_data(p, cfg.zr_cy11_link_w_px * bpp, col2), false)
 			k += 1
 	var route: PackedVector2Array = m.get("route", PackedVector2Array())
 	var stop_lift: float = cfg.zr_mm_lift_bu + cfg.zr_mm_stop_float_bu + cfg.zr_mm_over_lift_bu
@@ -255,7 +259,7 @@ func _flush() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = key
 		mi.mesh = _mesh(g["v"], g["c"], g["i"])
-		mi.material_override = _mat_route if key == P_ROUTE else (_mat_over if bool(g["over"]) else _mat_depth)
+		mi.material_override = _mat_route if key == P_ROUTE else (_mat_link if key == P_LINK.get_slice("_", 0) else (_mat_over if bool(g["over"]) else _mat_depth))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 

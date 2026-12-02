@@ -10,6 +10,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float gain = 1.6;
 uniform float dash = 0.0;
 uniform float neon_tag = 0.42;
+// CY11: how white the line's core burns (the street keeps 0.35; the map's links use less so they do not blow out)
+uniform float core_white = 0.35;
 
 void vertex() {
 	ep_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -24,6 +26,6 @@ void fragment() {
 	}
 	// the line's core burns whiter than its edge (UV.y is 0 .. 1 across it)
 	float core = 1.0 - abs(UV.y * 2.0 - 1.0);
-	ALBEDO = mix(COLOR.rgb, vec3(1.0), core * core * 0.35) * gain;
+	ALBEDO = mix(COLOR.rgb, vec3(1.0), core * core * core_white) * gain;
 	ROUGHNESS = neon_tag;
 }

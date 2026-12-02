@@ -1,23 +1,256 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
-// CY10: the jack-in street's road strip (stage metres: x along the street, z out from the cut face): asphalt, a dashed yellow
-// centre, white edge lines and a wet sheen that fades away from the kerb. Unshaded: the strip's luma is set by the config.
+render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+// CY11: the jack-in street's road (kit metres: x along the street, z out from the cut face). Lit wet asphalt: grime, patches,
+// cracks, tyre wear and a dark gutter at world-space noise scales (no tiling), worn broken lane paint, puddles that mirror the
+// facade and its neon by a screen-space reflection march (the screen and depth textures; ripple-free, hard-edged mirrors), and a
+// faint blurred wet reflection elsewhere. The section cut is in screen space: the road is removed between the screen x of each
+// hole's edges (projected at the cut face's top), so the cut reads as one vertical line at any camera.
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 asphalt = vec3(0.1, 0.1, 0.15);
 uniform vec3 paint_white = vec3(0.85, 0.82, 0.92);
 uniform vec3 paint_yellow = vec3(0.95, 0.72, 0.2);
-uniform vec3 sheen = vec3(0.06, 0.04, 0.12);
-uniform float width_m = 6.0;
-uniform float paint_k = 0.3;
-uniform float dash_m = 3.0;
+uniform vec3 sky_col = vec3(0.02, 0.02, 0.05);
+uniform float width_m = 40.0;
+uniform vec2 org = vec2(0.0);          // the mesh's position in kit space (x, z): noise runs on kit coordinates
+uniform vec2 anchor = vec2(0.0);       // mesh-local (y, z) of the cut face's top edge: where the holes' edges are projected
+uniform int hole_n = 0;
+uniform vec2 holes[8];                 // mesh-local x ranges of the cut-open columns
+uniform float edge_m = 3.2;            // the edge line's distance from the cut face (m)
+uniform float lane_m = 3.5;
+uniform float dash_m = 9.0;
+uniform float paint_k = 0.55;          // paint opacity (worn, faded)
+uniform float wear_k = 0.55;           // how much of the paint is gone
+uniform float grime_k = 1.0;
+uniform float crack_k = 0.8;
+uniform float gutter_k = 1.0;
+uniform float puddle_thr = 0.60;       // fbm level above which water stands (higher = fewer)
+uniform float refl_k = 1.0;            // puddle mirror strength
+uniform float wet_refl_k = 0.1;        // the damp asphalt's blurred reflection
+uniform float rough_dry = 0.5;
+uniform float lift_k = 0.0;            // self-lit share of the surface colour (the lamps and neon the kit does not light)
+uniform int ssr_steps = 40;
+uniform float ssr_step_m = 0.5;
+uniform float ssr_grow = 1.09;
 varying vec3 lp;
-void vertex() { lp = VERTEX; }
+
+float h21(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+vec2 h22(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.xx + p3.yz) * p3.zy);
+}
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float a = 0.5;
+	float s = 0.0;
+	for (int i = 0; i < 4; i++) {
+		s += a * vn(p);
+		p = p * 2.03 + vec2(17.1, 9.2);
+		a *= 0.5;
+	}
+	return s / 0.9375;
+}
+// cellular crack network: F2 - F1 is small along the cell borders
+float crack(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 o = h22(i + g);
+			float d = length(g + o - f);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return d2 - d1;
+}
+// tyre wear along the street: two tracks per lane, stretched along x
+float tracks(vec2 w, float rz) {
+	float lz = mod(rz, lane_m) - lane_m * 0.5;
+	float dw = min(abs(lz - 0.8), abs(lz + 0.8));
+	float t = 1.0 - smoothstep(0.05, 0.55, dw);
+	return t * (0.55 + 0.45 * fbm(vec2(w.x * 0.18, rz * 1.7)));
+}
+// the road's height field (m): grit and the ruts
+float height(vec2 w, float rz) {
+	return vn(w * 9.0) * 0.3 + vn(w * 31.0) * 0.12 - tracks(w, rz) * 0.25;
+}
+
+void vertex() {
+	lp = VERTEX;
+}
+
 void fragment() {
-	float z = clamp(lp.z / width_m + 0.5, 0.0, 1.0);
-	vec3 c = asphalt;
-	c += sheen * (1.0 - z) * (0.6 + 0.4 * sin(lp.x * 0.45));
-	float edge = step(abs(z - 0.08), 0.02) + step(abs(z - 0.92), 0.02);
-	float dash = step(fract(lp.x / dash_m), 0.55) * step(abs(z - 0.5), 0.02);
-	c = mix(c, paint_white, edge * paint_k);
-	c = mix(c, paint_yellow, dash * paint_k);
-	ALBEDO = c;
+	// ---- the section cut, in screen space ----
+	float cut_a = 1.0;
+	if (hole_n > 0) {
+		mat4 mvp = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX;
+		float u = SCREEN_UV.x;
+		float e = fwidth(u) * 1.2;
+		float inside = 0.0;
+		for (int i = 0; i < 8; i++) {
+			if (i >= hole_n) {
+				break;
+			}
+			vec4 c0 = mvp * vec4(holes[i].x, anchor.x, anchor.y, 1.0);
+			vec4 c1 = mvp * vec4(holes[i].y, anchor.x, anchor.y, 1.0);
+			float s0 = c0.x / c0.w * 0.5 + 0.5;
+			float s1 = c1.x / c1.w * 0.5 + 0.5;
+			inside = max(inside, smoothstep(s0 - e, s0 + e, u) * (1.0 - smoothstep(s1 - e, s1 + e, u)));
+		}
+		cut_a = 1.0 - inside;
+		if (cut_a < 0.01) {
+			discard;
+		}
+	}
+
+	vec2 w = lp.xz + org;
+	float rz = lp.z + width_m * 0.5;
+	// ---- surface ----
+	float n_lo = fbm(w * 0.07 + 3.0);
+	float n_mid = fbm(w * 0.33 + 11.0);
+	float n_hi = vn(w * 2.3);
+	float grit = vn(w * 17.0);
+	vec3 col = asphalt * (0.6 + 0.8 * n_mid) * (0.85 + 0.3 * n_hi) * (0.9 + 0.2 * grit);
+	col *= 0.8 + 0.4 * n_lo;
+	// patches: repaired rectangles, darker and smoother, some lighter
+	vec2 pc = vec2(w.x / 6.5, rz / 3.6);
+	vec2 pid = floor(pc);
+	vec2 pf = fract(pc);
+	float ph = h21(pid + 3.0);
+	vec2 psz = vec2(0.35 + 0.5 * h21(pid + 8.0), 0.25 + 0.5 * h21(pid + 13.0));
+	vec2 pq = abs(pf - vec2(0.5)) - psz * 0.5;
+	float patch_m = step(0.8, ph) * (1.0 - smoothstep(0.0, 0.02, max(pq.x, pq.y)));
+	col = mix(col, col * (ph > 0.9 ? 1.5 : 0.55), patch_m);
+	// a utility trench along the street
+	float trench = (1.0 - smoothstep(0.12, 0.25, abs(rz - 9.6 - 2.0 * vn(vec2(w.x * 0.05, 1.0))))) * step(0.35, fbm(vec2(w.x * 0.06, 4.0)));
+	col *= 1.0 - 0.45 * trench;
+	// cracks, clustered where the noise is high
+	float cl = smoothstep(0.42, 0.62, fbm(w * 0.18 + 40.0));
+	float cr1 = 1.0 - smoothstep(0.0, 0.05, crack(w * 0.5));
+	float cr2 = 1.0 - smoothstep(0.0, 0.06, crack(w * 1.3 + 7.0));
+	float cracks = clamp(cr1 * cl + cr2 * cl * 0.5, 0.0, 1.0) * crack_k;
+	col *= 1.0 - 0.7 * cracks;
+	// tyre wear
+	float tr = tracks(w, rz);
+	col *= 1.0 - 0.28 * tr;
+	// oil stains and grime
+	float oil = smoothstep(0.66, 0.78, fbm(w * 0.9 + 21.0)) * grime_k;
+	col *= 1.0 - 0.5 * oil;
+	// gutter at the curb (the cut face side), a lighter one at the near side
+	float gut = (1.0 - smoothstep(0.2, 2.6, rz)) + 0.5 * smoothstep(width_m - 3.0, width_m, rz);
+	gut = clamp(gut * gutter_k, 0.0, 1.0);
+	col *= 1.0 - 0.55 * gut;
+	col *= 1.0 - 0.3 * grime_k * smoothstep(0.5, 1.0, fbm(w * vec2(0.5, 1.2) + 70.0));
+	// ---- paint: worn, faded, broken ----
+	float wear = smoothstep(wear_k - 0.2, wear_k + 0.2, fbm(w * vec2(3.0, 5.0) + 5.0));  // 1 where the paint is gone
+	float edge_l = 1.0 - smoothstep(0.18, 0.28, abs(rz - edge_m));
+	float broken = step(0.18, fbm(vec2(w.x * 0.22, 2.0)));
+	float edge_p = edge_l * broken;
+	float di = floor(w.x / dash_m);
+	float dpos = fract(w.x / dash_m) * dash_m;
+	float dlen = dash_m * (0.35 + 0.2 * h21(vec2(di, 5.0)));
+	float dash_on = step(dpos, dlen) * step(0.12, h21(vec2(di, 9.0)));
+	float centre_l = (1.0 - smoothstep(0.22, 0.32, abs(rz - width_m * 0.5))) * dash_on;
+	float lane_dash = 0.0;
+	for (int k = 1; k < 6; k++) {
+		float zc = edge_m + lane_m * float(k);
+		if (zc < width_m * 0.5 - 1.0) {
+			float lx = (w.x + 2.0 * float(k)) / (dash_m * 0.6);
+			lane_dash = max(lane_dash, (1.0 - smoothstep(0.14, 0.22, abs(rz - zc))) * step(fract(lx), 0.4) * step(0.2, h21(vec2(floor(lx), float(k)))));
+		}
+	}
+	float pa_w = max(edge_p, lane_dash) * (1.0 - wear) * paint_k;
+	float pa_y = centre_l * (1.0 - wear) * paint_k;
+	col = mix(col, paint_white * 0.7 * (0.8 + 0.4 * grit), pa_w);
+	col = mix(col, paint_yellow * 0.7 * (0.8 + 0.4 * grit), pa_y);
+	float paint_m = max(pa_w, pa_y);
+	// ---- water ----
+	float pn = fbm(w * vec2(0.11, 0.2) + 5.0) * 0.62 + fbm(w * 0.85 + 11.0) * 0.22 + tr * 0.16 + gut * 0.12 + n_lo * 0.05;
+	float pud = smoothstep(puddle_thr, puddle_thr + 0.022, pn) * (1.0 - paint_m * 0.6);
+	float damp = 0.75 + 0.25 * (1.0 - n_mid);
+	col *= mix(damp, 0.4, pud);
+	// ---- shading inputs ----
+	float rough = rough_dry * (0.75 + 0.5 * grit) * (1.0 - 0.45 * tr) * (1.0 + 0.4 * cracks + 0.3 * gut);
+	rough = mix(clamp(rough, 0.18, 0.95), 0.04, pud);
+	rough = mix(rough, 0.8, paint_m);
+	ALBEDO = col;
+	ROUGHNESS = rough;
+	SPECULAR = 0.5;
+	// grit normal (the puddles lie flat)
+	float hc = height(w, rz);
+	vec3 nl = normalize(vec3(-(height(w + vec2(0.06, 0.0), rz) - hc) * 1.2, 1.0, -(height(w + vec2(0.0, 0.06), rz + 0.06) - hc) * 1.2));
+	nl = normalize(mix(nl, vec3(0.0, 1.0, 0.0), pud));
+	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(MODEL_NORMAL_MATRIX * nl), 0.0)).xyz);
+	// ---- reflection: a screen-space march along the mirrored view ray ----
+	vec3 vdir = normalize(VERTEX);
+	vec3 R = reflect(vdir, NORMAL);
+	float sc = length(MODEL_MATRIX[0].xyz);
+	float stepl = ssr_step_m * sc;
+	vec3 p = VERTEX;
+	vec3 p_prev = VERTEX;
+	vec3 rc = sky_col;
+	float conf = 0.0;
+	float wgt_p = pud * refl_k;
+	float wgt_w = wet_refl_k * (1.0 - pud) * smoothstep(0.7, 0.2, rough);
+	if (wgt_p + wgt_w > 0.004) {
+		float lod = pud > 0.5 ? 0.0 : 3.0;
+		for (int i = 0; i < 64; i++) {
+			if (i >= ssr_steps) {
+				break;
+			}
+			p_prev = p;
+			p += R * stepl;
+			stepl *= ssr_grow;
+			vec4 cp = PROJECTION_MATRIX * vec4(p, 1.0);
+			vec2 uv = cp.xy / cp.w * 0.5 + 0.5;
+			if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0 || cp.w <= 0.0) {
+				break;
+			}
+			float d = textureLod(depth_tex, uv, 0.0).x;
+			vec4 sp = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, d, 1.0);
+			float sz = -sp.z / sp.w;
+			float diff = -p.z - sz;
+			if (diff > 0.0 && diff < stepl * 2.5 + 0.5 * sc) {
+				for (int j = 0; j < 6; j++) {  // bisect the hit between the last two samples
+					vec3 pm = (p_prev + p) * 0.5;
+					vec4 cm = PROJECTION_MATRIX * vec4(pm, 1.0);
+					vec2 um = cm.xy / cm.w * 0.5 + 0.5;
+					vec4 sm = INV_PROJECTION_MATRIX * vec4(um * 2.0 - 1.0, textureLod(depth_tex, um, 0.0).x, 1.0);
+					if (-pm.z - (-sm.z / sm.w) > 0.0) {
+						p = pm;
+					} else {
+						p_prev = pm;
+					}
+				}
+				cp = PROJECTION_MATRIX * vec4(p, 1.0);
+				uv = cp.xy / cp.w * 0.5 + 0.5;
+				conf = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+				rc = textureLod(screen_tex, uv, lod).rgb;
+				break;
+			}
+		}
+	}
+	float ndv = clamp(dot(NORMAL, -vdir), 0.0, 1.0);
+	float fres = mix(0.5, 1.0, pow(1.0 - ndv, 3.0));
+	vec3 refl = mix(sky_col, rc, conf);
+	EMISSION = refl * (wgt_p * fres + wgt_w) + col * lift_k;
+	ALPHA = cut_a;
 }

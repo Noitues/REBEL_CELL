@@ -65,3 +65,19 @@ Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Z
    (hold 1), so no zoom plays. Not shown: a map -> jack-in transition (needs the dive, which the capture does not drive).
 4. Room pose: before/after crop on the sheet. The framing differs because the CY9 "before" has tilt 0 and CY10 tilt 12 (ruled), not because of the road; the rooms, stickers and holes read the same.
 5. TR1 traffic: not merged (no time in this round). Lane traffic would run on the lot's road plane (stage x along the street, z 0..road_m), not the world ZoomRoad.
+
+## CY11 (sheet D:/rc_tmp/critic/cy11/cy11_sheet.png; capture flags `--set=<CityConfig prop>=<value>` (repeatable), `--road=0` = no road)
+1. Road: shaders/city/city_cy10_road.gdshader rewritten, lit (kit layer: LotKey + lamps), blend_mix. World-space (kit metre) noise at several scales: grit, patches,
+   utility trench, clustered cracks (cellular), tyre ruts (2 per 3.5 m lane), oil, a dark gutter at the curb; worn/broken edge, lane and centre paint; puddles (fbm threshold, hard
+   edge, flat normal, roughness .04) mirror the facade by a screen-space march on hint_screen/depth textures (40 steps, bisect refine), faint blurred wet reflection elsewhere.
+   Config zr_cy11_* (+ zr_cy10_asphalt 0.03). Road luma (x380..1280, y440..590): CY10 37.3 -> CY11 34.2. Self-lit share zr_cy11_lift_k 1.0 (the key alone left the road ~5).
+   Known: reflections of windows streak horizontally where the march hits at grazing angles; the SSR sees only what is on screen.
+2. Cut: the road is ONE plane; the hole edges are projected in the shader at the cut face's top and the road is removed between those SCREEN x (vertical line at any camera).
+   Measured (rows y440..580): CY10 hole edge x 369 -> 347 (slant); CY11 373 at every row. Room outline x (orange) 196..374 with the cut off (--road=0), CY10 and CY11: equal.
+   The brief's "cut shifts the rooms" was not reproduced: the rooms never moved, the slanted road hole edge read as the bend.
+3. Map capture IS the real in-game map view: tools/b_capture/cy8 runs res://scenes/b/b_game.tscn, game.new_campaign(seed 7), BMapView at the project's 1280x720 canvas,
+   through BMapView._apply_grade (BMapLook grade, city_map_grade shader). Park: solace_park_lawn_tones (6 muted greens: dark/mid/light/yellow-green/blue-green/olive, lot-sized
+   patches, CitySolaceParkKit.lawn_tone) and 19 tree colours (16 greens, 3 accents: blossom, autumn orange, red). Park crop luma 142 -> 101, saturation 0.46 -> 0.38.
+   DIFFERS: the blossom/autumn trees do not show at the map zoom (trees render as ~15 % of albedo through the toon ramp: a pure red test tree shows dark red); a visible accent needs
+   a tree-shading change (not colour only).
+4. Links (white heavy lines, 3D CityMapMarks MarkLink; no hover variant exists): own material, zr_cy11_link_gain 0.7 (was 2.4), width 4.5 px (7), white core 0.05 (shader uniform core_white, default 0.35 so the street is unchanged). Station footprints and the 2D red raid route unchanged.

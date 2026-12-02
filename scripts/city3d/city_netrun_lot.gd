@@ -50,6 +50,8 @@ var _dress: Dictionary = {}
 ## CY10: the road strip under the jack-in street (null when off).
 var _road: Node3D = null
 const ROAD_SHADER := preload("res://shaders/city/city_cy10_road.gdshader")
+## CY11: the road shader's hole slots.
+const MAX_ROAD_HOLES := 8
 ## PZ2C: every this many frames the street pieces under the lot are rescanned (chunk rebuilds).
 const RESCAN_FRAMES := 20
 ## PZ2C: when the rooms fill the frame's height, this share of the spare height stays over the top room.
@@ -672,37 +674,70 @@ func _make_road() -> void:
 	m.set_shader_parameter(&"asphalt", Vector3(cfg.zr_cy10_asphalt.r, cfg.zr_cy10_asphalt.g, cfg.zr_cy10_asphalt.b))
 	m.set_shader_parameter(&"paint_white", Vector3(cfg.zr_paint_white.r, cfg.zr_paint_white.g, cfg.zr_paint_white.b))
 	m.set_shader_parameter(&"paint_yellow", Vector3(cfg.zr_paint_yellow.r, cfg.zr_paint_yellow.g, cfg.zr_paint_yellow.b))
-	m.set_shader_parameter(&"sheen", Vector3(cfg.zr_sheen.r, cfg.zr_sheen.g, cfg.zr_sheen.b) * cfg.zr_cy10_sheen_k)
+	m.set_shader_parameter(&"sky_col", Vector3(cfg.zr_cy11_sky.r, cfg.zr_cy11_sky.g, cfg.zr_cy11_sky.b))
 	m.set_shader_parameter(&"width_m", cfg.zr_cy10_road_m)
-	# the road runs over the whole section but the under rooms' columns (grown by zr_cy10_hole_m): there the cut face and its rooms show
+	for k: Array in [[&"grime_k", cfg.zr_cy11_grime_k], [&"crack_k", cfg.zr_cy11_crack_k], [&"gutter_k", cfg.zr_cy11_gutter_k],
+			[&"paint_k", cfg.zr_cy11_paint_k], [&"wear_k", cfg.zr_cy11_wear_k], [&"puddle_thr", cfg.zr_cy11_puddle_thr],
+			[&"refl_k", cfg.zr_cy11_refl_k], [&"wet_refl_k", cfg.zr_cy11_wet_refl_k], [&"rough_dry", cfg.zr_cy11_rough_dry],
+			[&"lift_k", cfg.zr_cy11_lift_k], [&"edge_m", cfg.zr_cy11_edge_m], [&"ssr_steps", cfg.zr_cy11_ssr_steps],
+			[&"ssr_step_m", cfg.zr_cy11_ssr_step_m], [&"ssr_grow", cfg.zr_cy11_ssr_grow]]:
+		m.set_shader_parameter(k[0] as StringName, k[1])
+	# the road is one plane over the whole section; the under rooms' columns (grown by zr_cy10_hole_m) are cut out of it in SCREEN space
+	# (CY11): the shader removes the road between the screen x of each hole's edges, so the cut is one vertical line on screen
 	var holes: Array[Vector2] = []
 	for r: Dictionary in rooms_all:
 		if float(r["y0"]) < 0.0:
 			holes.append(Vector2(float(r["x0"]) - cfg.zr_cy10_hole_m, float(r["x1"]) + cfg.zr_cy10_hole_m))
-	holes.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-	var spans2: Array[Vector2] = []
-	var x: float = box.position.x
-	for h: Vector2 in holes:
-		if h.x > x:
-			spans2.append(Vector2(x, minf(h.x, box.end.x)))
-		x = maxf(x, h.y)
-	if x < box.end.x:
-		spans2.append(Vector2(x, box.end.x))
+	var merged: Array[Vector2] = merge_holes(holes, MAX_ROAD_HOLES)
+	var cx: float = (box.position.x + box.end.x) * 0.5
+	var cz: float = box.end.z + cfg.zr_cy10_road_m * 0.5
+	var cy: float = box.end.y - cfg.zr_cy10_road_drop_m
+	var hl := PackedVector2Array()
+	hl.resize(MAX_ROAD_HOLES)
+	for i in merged.size():
+		hl[i] = Vector2(merged[i].x - cx, merged[i].y - cx)
+	m.set_shader_parameter(&"holes", hl)
+	m.set_shader_parameter(&"hole_n", merged.size())
+	m.set_shader_parameter(&"org", Vector2(cx, cz))
+	m.set_shader_parameter(&"anchor", Vector2(cfg.zr_cy10_road_drop_m, -cfg.zr_cy10_road_m * 0.5))
 	var road := Node3D.new()
 	road.name = "CY10Road"
-	for sp: Vector2 in spans2:
-		var q := PlaneMesh.new()
-		q.size = Vector2(sp.y - sp.x, cfg.zr_cy10_road_m)
-		var mi2 := MeshInstance3D.new()
-		mi2.name = "Road"
-		mi2.mesh = q
-		mi2.material_override = m
-		mi2.position = Vector3((sp.x + sp.y) * 0.5, box.end.y - cfg.zr_cy10_road_drop_m, box.end.z + cfg.zr_cy10_road_m * 0.5)
-		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		road.add_child(mi2)
+	var q := PlaneMesh.new()
+	q.size = Vector2(box.end.x - box.position.x, cfg.zr_cy10_road_m)
+	var mi2 := MeshInstance3D.new()
+	mi2.name = "Road"
+	mi2.mesh = q
+	mi2.material_override = m
+	mi2.position = Vector3(cx, cy, cz)
+	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi2.layers = 1 << (KIT_LAYER_BIT - 1)  # lit by the kit's own key and lamps, as the rest of the kit
+	road.add_child(mi2)
 	_content.add_child(road)
 	_road = road
 	_road.visible = weight >= 0.5
+
+
+## CY11: the x ranges `holes` merged where they overlap, and, past `cap` of them, across the narrowest gaps. Sorted by x. Pure.
+static func merge_holes(holes: Array[Vector2], cap: int) -> Array[Vector2]:
+	var hs: Array[Vector2] = holes.duplicate()
+	hs.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var out: Array[Vector2] = []
+	for h: Vector2 in hs:
+		if not out.is_empty() and h.x <= out[out.size() - 1].y:
+			out[out.size() - 1].y = maxf(out[out.size() - 1].y, h.y)
+		else:
+			out.append(h)
+	while out.size() > maxi(cap, 1):
+		var at: int = 0
+		var gap: float = INF
+		for i in out.size() - 1:
+			var g: float = out[i + 1].x - out[i].y
+			if g < gap:
+				gap = g
+				at = i
+		out[at].y = out[at + 1].y
+		out.remove_at(at + 1)
+	return out
 
 
 ## PZ2D (designer 2A: "small rooms are fine as long as each room has a marker that stays readable"): room rect `r` (px) in

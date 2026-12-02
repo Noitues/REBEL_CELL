@@ -104,8 +104,20 @@ static func _lawn(st: SurfaceTool, cfg: CityConfig, park: Dictionary, terrain: C
 				var q := Vector2(l) + Vector2(vi, vj) * s
 				var t := CityMeshKit.hash01(SALT_LAWN + l.x * 7, l.y * nd + vj, vi + l.x * nd)
 				var col := cfg.solace_park_lawn_a.lerp(cfg.solace_park_lawn_b, t)
+				if not cfg.solace_park_lawn_tones.is_empty():  # CY11: several greens, in lot-sized patches broken by the cell hash
+					var tl: float = CityMeshKit.hash01(SALT_LAWN + 91, l.x, l.y)
+					col = lawn_tone(cfg.solace_park_lawn_tones, tl * cfg.solace_park_lawn_lot_mix + t * (1.0 - cfg.solace_park_lawn_lot_mix))
 				_quad(st, _w(cfg, q, terrain, lift), _w(cfg, q + Vector2(0, s), terrain, lift), _w(cfg, q + Vector2(s, s), terrain, lift),
 					_w(cfg, q + Vector2(s, 0), terrain, lift), col, PART_LAWN)
+
+
+## CY11: the colour at `t` (0..1) along `tones`, blended between neighbours. Pure.
+static func lawn_tone(tones: Array[Color], t: float) -> Color:
+	if tones.is_empty():
+		return Color.BLACK
+	var f: float = clampf(t, 0.0, 1.0) * float(tones.size() - 1)
+	var i: int = mini(int(f), tones.size() - 1)
+	return tones[i].lerp(tones[mini(i + 1, tones.size() - 1)], f - float(i))
 
 
 static func _ribbon(st: SurfaceTool, cfg: CityConfig, pts: PackedVector2Array, width_bu: float, lift: float, col: Color, part: float,
