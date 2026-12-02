@@ -5131,3 +5131,16 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   comp notebook title white box") -> the /root cover has a title box again; DV7 hub "/root" -> hub reads DOCTRINE and
   "/root" moves to the title box.
 - DV9 (paint look on the existing neon HQ) keeps running as the comparison; the designer picks between the two.
+
+## 2026-12-01 HQ direction: the notebook table (DV10 review)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv10/dv10_sheet.png): "1. Notebook table 2. Ok with the lable
+  stickers for HUD. A change to those should see a new sticker slap fown on the old, not just update the value in the
+  sticker 3. Slide to center 4. What is the purpose of those UI panles on the right again? All raid and Heat related? If
+  so could we just make it something like Battle Stash or something"
+- HQ direction = the table of composition notebooks (DV10), not the neon HQ with painted notebooks (DV9).
+- HUD = label-maker stickers. Any value change slaps a NEW label sticker down on top of the old one (the old stays
+  under it), never an in-place number update.
+- Opening a notebook slides it to the centre of the screen (picked up), not opened in place.
+- Right-side notebook name: open. Art pass answer: inventory = more ARMORY slots in raids, depot = more raid SHOP slots,
+  vault = higher raid interest cap, Repair HQ = heals HQ integrity (raids damage it), Deflect heat = Heat -5; the
+  safety net is the once-per-campaign netrun save (not raid). Name proposed in the reply; waits for the designer.
