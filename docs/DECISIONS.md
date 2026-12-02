@@ -12323,3 +12323,16 @@ awaiting the designer:
 Open readings: a run = one netrun and an offer = one 3-card page; the first tier 3 final rack pays the boss-prep
 POWER pick, so a UNIQUE can only show from the second tier 3 site; HQ table rows are unused under the street layout;
 safehouse and shop are service nodes, not events.
+
+### 2026-12-02: C6b landed (micro-missile pod, strike marker); overnight defaults
+Page v73-1, lever `weaponC6b` 1 (0 = v72-1). Both raid weapons C6 left out, as OVERNIGHT DEFAULTS awaiting the designer:
+- POD "Micro-Missile Pod": one salvo of 3 missiles a tick, 1 damage each, each on a DIFFERENT unit (nearest first,
+  spare missiles lost); +2 per missile against flying units through the existing anti-air rule. Stats beside the
+  Grenade Launcher. Reading: armored units take 0 from a 1-damage missile, so it is an anti-swarm / anti-flyer weapon.
+- ORBIT "Strike Marker" (the BEACON device keeps its name): marks the cell in its reach that the forecast says holds
+  the most corp hp when the strike lands; 3 ticks later 3 damage on that cell and its neighbours, whoever stands
+  there. Never retargets; still lands if the carrier is gone; can land in the next round; kept by save / load.
+  Readings: two markers may pick the same cell; the mark is limited to the marker's reach.
+Next: BOSS1b (Autoclave as the campaign HQ fight, losing it, the Heat 100 retry raid with one more wave and waves at
+125 %, bench assists in the boss fight). Defaults in that brief (mine): the runner is lost on a boss loss like in any
+lost netrun; the retry raid does not grow on repeated losses; no operative left = campaign lost.

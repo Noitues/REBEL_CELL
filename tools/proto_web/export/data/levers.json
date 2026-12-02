@@ -2828,6 +2828,15 @@
    "config": "campaign"
   },
   {
+   "id": "weaponC6b",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v73 master lever for the C6b drop (2026-12-02), the two raid weapons C6 left out: 1 = the Micro-Missile Pod (SPLIT: one salvo, each missile on a different unit) and the Strike Marker (DELAYED: a charge on a cell, the strike lands a few ticks later) enter the weapon shop, the order list and the reward pool; 0 = v72-1 exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "wheel2",
    "domain": "campaign",
    "default": 1,
@@ -5754,6 +5763,22 @@
    "config": "raid"
   },
   {
+   "id": "beaconDelay",
+   "domain": "raid",
+   "default": 3,
+   "group": "v73 Strike Marker",
+   "description": "v73 Strike Marker: ticks between the mark and the strike (the tick of the mark counts as 0; the strike lands at the start of tick mark + delay, across a round end if need be)",
+   "config": "raid"
+  },
+  {
+   "id": "beaconRadius",
+   "domain": "raid",
+   "default": 1,
+   "group": "v73 Strike Marker",
+   "description": "v73 Strike Marker: cells around the marked cell the strike also hits (Chebyshev, any path)",
+   "config": "raid"
+  },
+  {
    "id": "beaconReach",
    "domain": "raid",
    "default": 2,
@@ -7274,6 +7299,14 @@
    "config": "raid"
   },
   {
+   "id": "podMissiles",
+   "domain": "raid",
+   "default": 3,
+   "group": "v73 Micro-Missile Pod",
+   "description": "v73 Micro-Missile Pod: small missiles in one salvo, each on a different unit in reach (nearest first, ties by unit id); with fewer targets the spare missiles are lost",
+   "config": "raid"
+  },
+  {
    "id": "raidLanes",
    "domain": "raid",
    "default": 2,
@@ -7503,6 +7536,14 @@
    "default": 0,
    "group": null,
    "description": "v66 (C6, set from the campaign lever weaponC6 by wsLv, 0 in a scenario): 1 = a TURRET asset reveals STEALTH units within stealthR cells, and the roles TRAP and RATE count in crews and chains",
+   "config": "raid"
+  },
+  {
+   "id": "rWeapon6b",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v73 (C6b, set from the campaign lever weaponC6b by wsLv, 0 in a scenario): 1 = the Micro-Missile Pod and the Strike Marker are offered; read when the raid starts",
    "config": "raid"
   },
   {

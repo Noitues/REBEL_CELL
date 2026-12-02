@@ -190,7 +190,7 @@ const WEAPON_TYPE_TAG = Object.fromEntries(Object.keys(PAGE_TAGS.weapon_type_axi
 const FIELD_TAG = { ap: "AP", pierce_line: "LINE", knock: "KNOCKBACK" };   /* a row field / op field -> damage tag */
 const FIELD_APPLIES = { shred: "EXPOSED", jam: "JAMMED", jam_dmg: "JAMMED", slick: "SLOWED", knock: "KNOCKED" };  /* a row field -> state it applies */
 const FIELD_STRONG = { skeet_dmg: ["FAST", "FLYING"], tank_dmg: ["ARMOR"], vs_jam_dmg: [], vs_hurt_dmg: [], vs_held_dmg: [] };
-const WEAPON_TAG_EXTRA = { MORTAR: ["INDIRECT"], EMP: ["DISRUPT"], WORMP: ["DOT"], GAUSS: ["PIERCE", "LINE"], THERM: ["TRAP", "DOT"], TESLA: ["CHAIN"] };   /* v66 (C6): the damage tags of the new weapons (the page's WDT is the same table; c5_fixture / c6_fixture compare) */
+const WEAPON_TAG_EXTRA = { MORTAR: ["INDIRECT"], POD: ["SPLIT"], ORBIT: ["DELAYED"], EMP: ["DISRUPT"], WORMP: ["DOT"], GAUSS: ["PIERCE", "LINE"], THERM: ["TRAP", "DOT"], TESLA: ["CHAIN"] };   /* v66 (C6): the damage tags of the new weapons (the page's WDT is the same table; c5_fixture / c6_fixture compare) */
 const WEAPON_APPLIES_EXTRA = { EMP: ["DISRUPTED"], WORMP: ["CORRUPTED"], SONIC: ["STUNNED"], CRYO: ["SLOWED", "FROZEN"], THERM: ["BURNING"] };   /* v66 (C6): the state each new weapon applies (page: u.dis, u.cor, u.stn, u.cry / u.frz, u.brn) */
 const WEAPON_DELIVERY_EXTRA = { SONIC: "AURA" };
 const WEAPON_REROLED = { WIRE: true, BOUNTYG: true };   /* v66 (C6): existing weapons that gained a role (TRAP, RATE): family follows the role */                                      /* template: INDIRECT = Mortar Tube */

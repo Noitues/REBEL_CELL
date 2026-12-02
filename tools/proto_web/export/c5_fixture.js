@@ -37,7 +37,7 @@ const popsOf = ev => [].concat(...ev.frames.map(f => f.pops.map(p => p.d)));
 function loadBase(p) { const html = fs.readFileSync(p, "utf8"); const code = html.match(/<script>([\s\S]*)<\/script>/)[1]; const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx); vm.runInContext(code + "\n;this.AM=AM;", ctx); return ctx; }
 const BASE = process.env.BASE ? loadBase(process.env.BASE) : null;
 const OLD = ["T", "B", "H", "R", "D", "S", "W", "M", "F", "E"], NEW = ["A", "Z", "K", "N"];
-const WK = Object.keys(AM.WPN).filter(k => !AM.WPN[k].n6);   /* the 25 weapons of the base page (the eight of C6 are in c6_fixture.js) */
+const WK = Object.keys(AM.WPN).filter(k => !AM.WPN[k].n6 && !AM.WPN[k].n6b);   /* the 25 weapons of the base page (the eight of C6 are in c6_fixture.js) */
 function randRaid(Am, units, lvo) { const wk = WK[ri(WK.length)], sp = [27, 18, 19, 28, 21, 30][ri(6)];
   const s = Am.newState(1 + ri(9999), { roster: [{ cs: "Ref", cls: ["GUNNER", "SAPPER", "HACKER", "FIXER"][ri(4)], traits: [], lv: 3, xp: 0, tal: [], offers: [], starters: [wk, WK[ri(WK.length)]], sst: [1, 1], smod: [null, null] }], lv: { TICKS: 8, ...(lvo || {}) } });
   s.hpPct = 100; s.ops[0].spot = sp; s.ops[0].last = sp; const n = 2 + ri(5); s.waves[0] = []; for (let i = 0; i < n; i++) s.waves[0].push({ k: units[ri(units.length)], cut: false, lane: 1 });
