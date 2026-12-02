@@ -171,6 +171,8 @@ func _reward_move() -> String:
 
 func _event_move() -> String:
 	var c: BCampaignState = gs.c
+	if c.offer.ev_new:
+		return "ev:%s" % EventRules.LEAVE  # SY32 (C8): a data event is left (BCampaignBot plays its options)
 	if c.street.hp < c.street.max_hp:
 		return "heal"
 	if c.offer.imp != "":

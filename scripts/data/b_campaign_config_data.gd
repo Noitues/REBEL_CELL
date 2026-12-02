@@ -354,6 +354,10 @@ const PROTO_IDS: Dictionary = {
 	"assist_uses": "assistUses",
 	"impl_free2": "implFree2",
 	"assist_raid": "assistRaid",
+	"epic_retag": "epicRetag",
+	"event_new": "eventNew",
+	"rarity5_rule": "rarity5Rule",
+	"event_data": "eventData",
 }
 
 @export_group("(no group)")
@@ -1281,6 +1285,20 @@ const PROTO_IDS: Dictionary = {
 @export_group("v71 G4 (with assist2 1)")
 ## v71 G4 (with assist2 1): 1 = the bench assists are also offered in raids (G3 as built: the assist move, the raid panel rows, the bot use and the raid halves of the three bench-major riders); 0 = netrun combats only (designer 2026-12-01: no active bench actions in raids); the raid lines move to raid_old in assists.json
 @export var assist_raid: int = 0
+
+@export_group("v72 C8")
+## v72 C8: 1 = the cards listed in EPIC_RETAG carry EPIC in the offer table pools (the table's EPIC column is 0, so no offer changes until ruled); 0 = none
+@export var epic_retag: int = 0
+## v72 C8: 1 = the new_1201 event rows are eligible (black market, sealed crate, a fixer's favor); 0 = only the rows that re-express today's events (the page then plays as with eventData 0)
+@export var event_new: int = 0
+
+@export_group("v72 C8 (designer K6)")
+## v72 C8 (designer K6): 1 = every payload reward offer (fight, supply, pack, reroll) rolls each card through ONE offer table (fight type x netrun tier -> % common / uncommon / rare / epic / unique), then picks a card of that rarity from the class / neutral pool; the tier 3 unique roll is replaced by the UNIQUE column; shops and the safehouse keep the old draw; 0 = the v71-2 page exactly
+@export var rarity5_rule: int = 0
+
+@export_group("v72 C8 (designer K7)")
+## v72 C8 (designer K7): 1 = an event node draws its event from the EVENTS data table (tier, weight, requires, once; EV_STASH is today's dead drop / stash, unchanged); 0 = the v71-2 page exactly
+@export var event_data: int = 0
 
 
 func kind_name() -> String:

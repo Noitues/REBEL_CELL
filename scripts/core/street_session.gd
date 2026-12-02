@@ -32,6 +32,7 @@ const WHY_NO_TRANSFORM := "no_transform_target"
 const WHY_FULL := "health_full"
 const WHY_POWER_PICK := "power_pick_no_reroll"
 const WHY_NO_IMPLANT := "no_implant"
+const WHY_EVENT := "event_option_refused"  # SY32: an ev: option cannot be taken now (extra: reason)
 const WHY_STASH_OFFERS := "stash_offers_something"  # SLV1: the stash's LEAVE is legal only when it offers nothing
 ## Street end kinds.
 const OVER_CLEARED := "cleared"
@@ -211,6 +212,15 @@ func enter_node(n: StreetNodeState) -> Dictionary:
 		c.screen = BCampaignState.SCREEN_SAFE
 		return _ok()
 	o.kind = StreetOfferState.K_EVENT
+	# SY32 (C8, lever eventData): the event of the node is a data row; one eligible row = no draw, else one draw on the campaign stream
+	var evr: BEventData = EventRules.pick(c, K) if K.lv("eventData") != 0 else null
+	if evr != null:
+		o.ev = evr.proto_id
+		if evr.proto_id != EventRules.EV_STASH:
+			o.ev_new = true
+			c.offer = o
+			c.screen = BCampaignState.SCREEN_EVENT
+			return _ok()
 	var imp: PackedStringArray = RewardRules.roll_imps(c, 1, K)
 	o.imp = free_imp_event(imp[0] if not imp.is_empty() else "")
 	if TakeoverFightConfig.proto_replay:  # the page's two random payloads; PTU1 ST2: the stash upgrade is the player's pick
@@ -413,7 +423,9 @@ func finish_fight() -> Dictionary:
 	if pp:
 		c.power_picked = true
 	var uq: Dictionary = {}
-	if not s.reclaim and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth and not c.uq_sites.has(s.name):
+	# SY32 (C8): at rarity5Rule 1 the separate tier 3 unique roll is skipped; the UNIQUE column of the offer table replaces it
+	if K.lv("rarity5Rule") == 0 and not s.reclaim and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth \
+			and not c.uq_sites.has(s.name):
 		uq = RewardRules.unique_roll(c, op, s.name, K)
 	var o := StreetOfferState.new()
 	o.kind = StreetOfferState.K_REWARD
@@ -423,7 +435,8 @@ func finish_fight() -> Dictionary:
 	o.for_cls = op.cls
 	o.rich = n.is_elite() or s.patrol
 	var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))  # PCW1 OPEN SOURCE
-	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K)
+	o.tbl = RewardRules.offer_ctx(c, n, K)
+	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K, o.tbl)
 	o.imps = free_imps_fight(n, RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray())
 	o.uq = uq
 	# SY28 PACK RAT (wheel2): a won normal fight (not elite / boss / power pick) gives a second payload reward
@@ -488,8 +501,10 @@ func supply_offer(op: BOperativeState) -> void:
 	o.for_op = op.id
 	o.for_cs = op.cs
 	o.for_cls = op.cls
+	if K.lv("rarity5Rule") != 0:
+		o.tbl = {"type": RewardRules.OFFER_SUPPLY, "tier": RewardRules.tier_of(c)}
 	o.cards = RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0)), false,
-		K.lv("rewardClass"), K)
+		K.lv("rewardClass"), K, o.tbl)
 	o.imp_taken = true
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
@@ -641,7 +656,7 @@ func _reward_move(a: String, b: String) -> Dictionary:
 			return _no(WHY_CREDITS, {"price": pr, "have": c.purse()})
 		c.spend(pr)
 		o.rerolls += 1
-		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), 3, o.rich, K.lv("rewardClass"), K)
+		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), 3, o.rich, K.lv("rewardClass"), K, o.tbl)
 		return _ok()
 	if a == "card":
 		if o.card_taken:
@@ -653,6 +668,10 @@ func _reward_move(a: String, b: String) -> Dictionary:
 			if ro == null:
 				return _no(WHY_NOT_OFFERED)
 			ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
+			if K.lv("rarity5Rule") != 0 and K.card(b).unique:  # SY32: a unique taken from the table adds its junk cost and counts as the campaign's unique
+				for j in RewardRules.unique_junk(b, K):
+					ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
+				c.uq_found = b
 		o.card_taken = true
 		return _reward_done()
 	if a == "imp":
@@ -707,7 +726,7 @@ func _reward_done() -> Dictionary:
 		o.pack_n -= 1
 		o.card_taken = false
 		var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))
-		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n_cards, o.rich, K.lv("rewardClass"), K)
+		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n_cards, o.rich, K.lv("rewardClass"), K, o.tbl)
 		return _ok()
 	if o.card_taken and (o.imp_taken or o.imps.is_empty()) and (o.uq.is_empty() or bool(o.uq["done"])):
 		return next_floor()
@@ -922,8 +941,34 @@ func stash_leave_why() -> Dictionary:
 	return {}
 
 
+## SY32 (page `evMove`): ev:OPTION[:CARDID] on a data event. `leave` goes on; an option that cannot be taken is refused with its reason;
+## else cost, loss and gain apply (`EventRules.apply`) and the street goes on, except a CARD_OFFER, which opens the card page first.
+func _ev_move(a: String, b: String) -> Dictionary:
+	if a != "ev":
+		return _no(WHY_UNKNOWN, {"move": a})
+	var ev: BEventData = K.events.get(c.offer.ev, null)
+	var q: PackedStringArray = b.split(":")
+	var opt: Dictionary = ev.option(q[0]) if ev != null else {}
+	if opt.is_empty():
+		return _no(WHY_UNKNOWN, {"move": a + ":" + b})
+	if q[0] == EventRules.LEAVE:
+		return next_floor()
+	var why: String = EventRules.why(self, opt, q[1] if q.size() > 1 else "")
+	if why != "":
+		return _no(WHY_EVENT, {"reason": why})
+	var res: Dictionary = EventRules.apply(self, opt, q[1] if q.size() > 1 else "")
+	for g in res["gain"]:
+		if String((g as Dictionary)["verb"]) == EventRules.V_CARD_OFFER:
+			return _ok()
+	return next_floor()
+
+
 func _event_move(a: String, b: String = "") -> Dictionary:
 	var o: StreetOfferState = c.offer
+	if o.ev_new:  # SY32 (C8): a data event plays through ev:OPTION[:CARDID] only
+		return _ev_move(a, b)
+	if a == "ev":
+		return _no(WHY_UNKNOWN, {"move": a})
 	match a:
 		"leave":
 			var lw: Dictionary = stash_leave_why()

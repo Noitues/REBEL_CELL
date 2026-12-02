@@ -8,6 +8,8 @@ extends BJumpDriver
 ##   - mend:W        when c.mend_q > 0: the lowest cracked wedge (page `mend:` + rootDmg[0]; the port keeps root_dmg sorted ascending).
 ##   - doc:pick:I@W  when a doctrine offer waits: the first offered sticker in BOT_DOC order, on the lowest free uncracked wedge (else the
 ##                   lowest free).
+##   - ev:OPTION[:CARD]  on a data event (SY32, page evBot): scrub at Heat 40+, pry with 20+ credits, buy with 30+, sell above 14 cards, a
+##                   dirty job at low Heat and credits, else leave.
 ##   - holster:      the default (first payload by id) is kept: no move.
 ##   - SUPPLY LINES: one reroll when credits allow, then the first offered card by id (page: best card score; the port has no TKB score).
 ##   - assist:OID@W  each bench assist with a target, on the wedge whose position scores best after it (our wedge hp minus the corp's,
@@ -75,6 +77,9 @@ func _choice_move() -> String:
 		return _nr_op_move()
 	if c.screen == BCampaignState.SCREEN_REWARD and c.offer != null and c.offer.supply and not c.offer.card_taken:
 		return _supply_move()
+	if c.screen == BCampaignState.SCREEN_EVENT and c.offer != null and c.offer.ev_new:  # SY32 (C8, page evBot)
+		_count("ev")
+		return EventRules.bot_move(gs.ss)
 	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "":
 		return _assist_move()
 	return ""

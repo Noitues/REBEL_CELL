@@ -65,6 +65,8 @@ var uq_sites: PackedStringArray = PackedStringArray()
 var uq_found: String = ""
 var uq_skips: int = 0
 var uq_force: bool = false
+## SY32 (C8, page `C.evSeen`): the event ids picked this campaign (the `once` / `requires.seen` conditions). Not in the digest; a save replays its moves.
+var ev_seen: PackedStringArray = PackedStringArray()
 var power_picked: bool = false
 var screen: String = SCREEN_MAP
 var result: String = ""

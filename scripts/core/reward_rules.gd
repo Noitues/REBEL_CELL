@@ -12,11 +12,24 @@ const RARITY_LETTER: Dictionary = {"common": "C", "uncommon": "U", "rare": "R"}
 const DRAW_GUARD := 200
 ## The unique cost kind that adds junk cards to the deck.
 const UQ_COST_JUNK := "junk"
+## SY32 (C8): the five table rarities in column order, the unique one, the offer contexts (fight types) and the HQ tier word.
+const RAR5: PackedStringArray = ["common", "uncommon", "rare", "epic", "unique"]
+const RAR_UNIQUE := "unique"
+const OFFER_NORMAL := "normal"
+const OFFER_PATROL := "patrol"
+const OFFER_ELITE := "elite"
+const OFFER_RACK_MID := "rack_mid"
+const OFFER_RACK_FINAL := "rack_final"
+const OFFER_SUPPLY := "supply"
+const TIER_HQ := "HQ"
 
 
 ## Page `rollOffer(R, classes, n, rich, nClass)` on the campaign stream: n cards, nClass of them from the class
 ## pools first, then neutral, then class again; POWER cards only when rich; shuffled at the end.
-static func roll_offer(c: BCampaignState, classes: PackedStringArray, n: int, rich: bool, n_class: int, K: TakeoverContent) -> PackedStringArray:
+## SY32 (C8): with an offer-table context `tbl` ({type, tier}) and lever rarity5Rule on, the cards come from the table (`roll_offer_tbl`).
+static func roll_offer(c: BCampaignState, classes: PackedStringArray, n: int, rich: bool, n_class: int, K: TakeoverContent, tbl: Dictionary = {}) -> PackedStringArray:
+	if not tbl.is_empty() and K.lv("rarity5Rule") != 0:
+		return roll_offer_tbl(c, classes, n, rich, n_class, tbl, K)
 	var cp: Array = []
 	for cls in classes:
 		for k in (K.classes[cls] as BClassData).class_pool:
@@ -32,6 +45,121 @@ static func roll_offer(c: BCampaignState, classes: PackedStringArray, n: int, ri
 	_draw_from(c, cp, n, rich, out, K)
 	c.rng.shuffle(out)
 	return PackedStringArray(out)
+
+
+## SY32 (page `tierOf(C)`): the netrun tier of a reward / event: "HQ" on the Corp HQ's street, else the district tier 1..3.
+static func tier_of(c: BCampaignState) -> Variant:
+	var s: StreetState = c.street
+	if s == null:
+		return 1
+	if s.site_id == BCampaignState.HQ:
+		return TIER_HQ
+	return clampi(s.d_st, 1, 3)
+
+
+## SY32 (page `offerCtx(C, n)`): the offer-table context of the reward after a fight at node `n`: {} at rarity5Rule 0, else {type, tier}
+## with type elite / rack_final (the street's last layer) / rack_mid / patrol (a patrolled district) / normal.
+static func offer_ctx(c: BCampaignState, n: StreetNodeState, K: TakeoverContent) -> Dictionary:
+	if K.lv("rarity5Rule") == 0:
+		return {}
+	var type: String = OFFER_NORMAL
+	if n.type == StreetNodeState.T_ELITE:
+		type = OFFER_ELITE
+	elif n.type == StreetNodeState.T_RACK:
+		type = OFFER_RACK_FINAL if n.layer == c.street.depth else OFFER_RACK_MID
+	elif c.street.patrol:
+		type = OFFER_PATROL
+	return {"type": type, "tier": tier_of(c)}
+
+
+## SY32 (page `offerRow(ctx)`): the table row of a context: the tier is 1..3 or "HQ" (anything above 3 reads HQ); a type with no row at
+## that tier uses its `normal` row.
+static func offer_row(K: TakeoverContent, ctx: Dictionary) -> BOfferRowData:
+	var tv: Variant = ctx["tier"]
+	var t: String = TIER_HQ if (tv is String and tv == TIER_HQ) or (tv is int and int(tv) >= 4) else str(clampi(int(tv), 1, 3))
+	var row: BOfferRowData = K.offer_rows.get("%s_%s" % [ctx["type"], t], null)
+	return row if row != null else K.offer_rows.get("%s_%s" % [OFFER_NORMAL, t], null)
+
+
+## SY32 (page `rollRarity(row, x)`): the rarity a draw `x` (0 <= x < 1) gives on a table row: the first of RAR5 whose running percent passes
+## x * 100; past the end, the last rarity with a share.
+static func roll_rarity(row: BOfferRowData, x: float) -> String:
+	var a: float = x * 100.0
+	var pc: PackedInt32Array = row.percents()
+	for i in RAR5.size():
+		a -= float(pc[i])
+		if a < 0.0:
+			return RAR5[i]
+	for i in range(RAR5.size() - 1, -1, -1):
+		if pc[i] > 0:
+			return RAR5[i]
+	return RAR5[0]
+
+
+## SY32 (page `rollOfferTbl`, lever rarity5Rule 1): per card ONE rarity draw (`roll_rarity`) and ONE card draw (floor(next * n) over the
+## cards of that rarity in the slot's pool sorted by id); an empty rarity falls to the next lower one (same draw), then upward. Slots: the
+## first min(n_class, n) from the class pool, then neutral, then class, then neutral again; shuffled at the end. UNIQUE = the tier 3
+## uniques of the runner's class: rich offers, class slots only, uniquePerCampaign a campaign, never two in one offer.
+static func roll_offer_tbl(c: BCampaignState, classes: PackedStringArray, n: int, rich: bool, n_class: int, ctx: Dictionary, K: TakeoverContent) -> PackedStringArray:
+	var row: BOfferRowData = offer_row(K, ctx)
+	var cp: Array = []
+	for cls in classes:
+		for k in (K.classes[cls] as BClassData).class_pool:
+			if not cp.has(k) and _offerable(c, k, rich, K):
+				cp.append(k)
+	var np: Array = []
+	for k in K.rules.neutral_cards:
+		if not cp.has(k) and _offerable(c, k, rich, K):
+			np.append(k)
+	var out: Array = []
+	_fill_tbl(c, row, cp, true, classes, rich, mini(n_class, n), out, K)
+	_fill_tbl(c, row, np, false, classes, rich, n, out, K)
+	_fill_tbl(c, row, cp, true, classes, rich, n, out, K)
+	_fill_tbl(c, row, np, false, classes, rich, n, out, K)
+	c.rng.shuffle(out)
+	return PackedStringArray(out)
+
+
+static func _fill_tbl(c: BCampaignState, row: BOfferRowData, pool: Array, is_class: bool, classes: PackedStringArray, rich: bool, target: int,
+		out: Array, K: TakeoverContent) -> void:
+	while out.size() < target and _slot_tbl(c, row, pool, is_class, classes, rich, out, K):
+		pass
+
+
+## One slot: the rarity draw, then the card draw over the first non-empty rarity (lower first, then upward). False = nothing left.
+static func _slot_tbl(c: BCampaignState, row: BOfferRowData, pool: Array, is_class: bool, classes: PackedStringArray, rich: bool, out: Array,
+		K: TakeoverContent) -> bool:
+	var rk: int = RAR5.find(roll_rarity(row, c.rng.next_float()))
+	var order: Array[int] = []
+	for i in range(rk, -1, -1):
+		order.append(i)
+	for i in range(rk + 1, RAR5.size()):
+		order.append(i)
+	for i in order:
+		var cands: Array = _cands_tbl(c, pool, is_class, RAR5[i], classes, rich, out, K)
+		if not cands.is_empty():
+			out.append(cands[c.rng.next_below(cands.size())])
+			return true
+	return false
+
+
+static func _cands_tbl(c: BCampaignState, pool: Array, is_class: bool, rar: String, classes: PackedStringArray, rich: bool, out: Array,
+		K: TakeoverContent) -> Array:
+	var cands: Array = []
+	if rar == RAR_UNIQUE:
+		var per: int = K.lv("uniquePerCampaign")
+		var have: int = (1 if c.uq_found != "" else 0) + out.filter(func(k: String) -> bool: return K.card(k).unique).size()
+		if not (rich and is_class and per > 0 and have < per):
+			return cands
+		for k in K.rules.card_order:
+			if K.card(k).unique and not c.ban.has(k) and classes.has(String(K.card(k).unique_def.get("class", ""))) and not out.has(k):
+				cands.append(k)
+	else:
+		for k in pool:
+			if not out.has(k) and K.card(k).rarity == rar:
+				cands.append(k)
+	IdSort.sort_ids(cands)
+	return cands
 
 
 static func _offerable(c: BCampaignState, k: String, rich: bool, K: TakeoverContent) -> bool:

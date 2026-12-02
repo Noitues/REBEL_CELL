@@ -27,6 +27,9 @@ var pack_n: int = -1
 ## The unique offer {opts, chance, roll, idx, done} or {} (no unique this time).
 var uq: Dictionary = {}
 var saved: bool = false
+## SY32 (C8, page `offer.tbl`): the offer-table context {type, tier} of a payload reward (lever rarity5Rule); a reroll and a second
+## PACK RAT offer roll the same row. {} = the old weighted draw.
+var tbl: Dictionary = {}
 # shop
 var buy: PackedStringArray = PackedStringArray()
 var free_used: bool = false
@@ -38,6 +41,10 @@ var transformed: Array = []
 # event
 var imp: String = ""
 var ups: Array[int] = []
+## SY32 (C8, page `offer.ev` / `offer.evNew`): the event row of this node (lever eventData); `ev_new` = a row other than EV_STASH, played
+## through the ev:OPTION[:CARDID] moves (EV_STASH keeps the TERMINAL moves above).
+var ev: String = ""
+var ev_new: bool = false
 
 
 ## The page's offer object for the digest (only the keys the page's offer of this kind has).
@@ -52,7 +59,12 @@ func digest() -> Dictionary:
 				d["transformed"] = transformed.duplicate(true)
 			return d
 		K_EVENT:
-			return {"imp": imp if imp != "" else null, "ups": ups.duplicate(), "street": true}
+			if ev_new:
+				return {"ev": ev, "evNew": true, "street": true}
+			var e: Dictionary = {"imp": imp if imp != "" else null, "ups": ups.duplicate(), "street": true}
+			if ev != "":
+				e["ev"] = ev
+			return e
 	var r: Dictionary = {"powerPick": power_pick, "forOp": for_op, "forCs": for_cs, "forCls": for_cls, "cards": Array(cards), "imps": Array(imps),
 		"cardTaken": card_taken, "impTaken": imp_taken, "rich": rich, "rerolls": rerolls,
 		"uq": {"opts": uq["opts"], "chance": uq["chance"], "roll": uq["roll"], "idx": uq["idx"], "done": uq["done"]} if not uq.is_empty() else null}
@@ -60,4 +72,6 @@ func digest() -> Dictionary:
 		r["packN"] = pack_n
 	if supply:
 		r["supply"] = true
+	if not tbl.is_empty():
+		r["tbl"] = tbl.duplicate()
 	return r

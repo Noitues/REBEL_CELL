@@ -186,7 +186,7 @@ func apply_levers(levers: Dictionary) -> PackedStringArray:
 			sync_talent_levers()
 		# SY16: the master levers (page CL.gap1129 / CL.gap1130) also gate the fight, street and reward numbers read through K.
 		var master: Dictionary = {}
-		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid"]:  # SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
+		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid", "rarity5Rule", "eventData", "eventNew"]:  # SY32: the C8 levers gate the reward draws (K) too; SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
 			if levers.has(mk) and K.levers.has(mk) and int(K.levers[mk]) != int(levers[mk]):
 				master[mk] = levers[mk]
 		if not master.is_empty():
