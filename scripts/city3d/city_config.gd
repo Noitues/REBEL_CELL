@@ -2980,10 +2980,10 @@ func tier_for(city_quality: int) -> int:
 @export var zr_cy11_grime_k: float = 1.0
 @export var zr_cy11_crack_k: float = 0.8
 @export var zr_cy11_gutter_k: float = 1.0
-@export var zr_cy11_paint_k: float = 0.85
-@export var zr_cy11_wear_k: float = 0.3
-@export var zr_cy11_puddle_thr: float = 0.55
-@export var zr_cy11_refl_k: float = 1.0
+@export var zr_cy11_paint_k: float = 0.7
+@export var zr_cy11_wear_k: float = 0.55
+@export var zr_cy11_puddle_thr: float = 0.575
+@export var zr_cy11_refl_k: float = 1.4
 @export var zr_cy11_wet_refl_k: float = 0.04
 @export var zr_cy11_rough_dry: float = 0.5
 @export var zr_cy11_lift_k: float = 1.0
@@ -2992,6 +2992,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_cy11_ssr_steps: int = 40
 @export var zr_cy11_ssr_step_m: float = 0.5
 @export var zr_cy11_ssr_grow: float = 1.09
+## CY12 (designer: dry asphalt, scattered reflecting puddles): the road is dry and rough; only inside the puddles (zr_cy11_puddle_thr = their level, higher = fewer) do the neon and windows reflect. 1 = debug view of the puddle mask (red = puddle, green = damp rim), for measuring the coverage.
+@export var zr_cy12_debug: int = 0
 ## CY11 map: the link lines (CityMapMarks) burned white (gain 2.4 and a white core): a lower gain, a thinner ribbon and a smaller white core.
 @export var zr_cy11_link_gain: float = 0.7
 @export var zr_cy11_link_w_px: float = 4.5

@@ -28,6 +28,7 @@ uniform float puddle_thr = 0.60;       // fbm level above which water stands (hi
 uniform float refl_k = 1.0;            // puddle mirror strength
 uniform float wet_refl_k = 0.1;        // the damp asphalt's blurred reflection
 uniform float rough_dry = 0.5;
+uniform int debug_mode = 0;
 uniform float lift_k = 0.0;            // self-lit share of the surface colour (the lamps and neon the kit does not light)
 uniform int ssr_steps = 40;
 uniform float ssr_step_m = 0.5;
@@ -127,7 +128,9 @@ void fragment() {
 	float n_lo = fbm(w * 0.07 + 3.0);
 	float n_mid = fbm(w * 0.33 + 11.0);
 	float n_hi = vn(w * 2.3);
-	float grit = vn(w * 17.0);
+	vec2 fp2 = fwidth(w);
+	float fpx = max(fp2.x, fp2.y);
+	float grit = mix(0.5, vn(w * 17.0), 1.0 - smoothstep(0.15, 0.4, 17.0 * fpx));  // fades to its mean where a pixel spans a cycle (the grazing view)
 	vec3 col = asphalt * (0.6 + 0.8 * n_mid) * (0.85 + 0.3 * n_hi) * (0.9 + 0.2 * grit);
 	col *= 0.8 + 0.4 * n_lo;
 	// patches: repaired rectangles, darker and smoother, some lighter
@@ -141,7 +144,7 @@ void fragment() {
 	col = mix(col, col * (ph > 0.9 ? 1.5 : 0.55), patch_m);
 	// a utility trench along the street
 	float trench = (1.0 - smoothstep(0.12, 0.25, abs(rz - 9.6 - 2.0 * vn(vec2(w.x * 0.05, 1.0))))) * step(0.35, fbm(vec2(w.x * 0.06, 4.0)));
-	col *= 1.0 - 0.45 * trench;
+	col *= 1.0 - 0.2 * trench;
 	// cracks, clustered where the noise is high
 	float cl = smoothstep(0.42, 0.62, fbm(w * 0.18 + 40.0));
 	float cr1 = 1.0 - smoothstep(0.0, 0.05, crack(w * 0.5));
@@ -150,7 +153,7 @@ void fragment() {
 	col *= 1.0 - 0.7 * cracks;
 	// tyre wear
 	float tr = tracks(w, rz);
-	col *= 1.0 - 0.28 * tr;
+	col *= 1.0 - 0.15 * tr;
 	// oil stains and grime
 	float oil = smoothstep(0.66, 0.78, fbm(w * 0.9 + 21.0)) * grime_k;
 	col *= 1.0 - 0.5 * oil;
@@ -160,43 +163,47 @@ void fragment() {
 	col *= 1.0 - 0.55 * gut;
 	col *= 1.0 - 0.3 * grime_k * smoothstep(0.5, 1.0, fbm(w * vec2(0.5, 1.2) + 70.0));
 	// ---- paint: worn, faded, broken ----
-	float wear = smoothstep(wear_k - 0.2, wear_k + 0.2, fbm(w * vec2(3.0, 5.0) + 5.0));  // 1 where the paint is gone
-	float edge_l = 1.0 - smoothstep(0.18, 0.28, abs(rz - edge_m));
+	float wear = smoothstep(wear_k - 0.2, wear_k + 0.2, fbm(w * vec2(0.45, 0.8) + 5.0));  // 1 where the paint is gone
+	float edge_l = 1.0 - smoothstep(0.36, 0.5, abs(rz - edge_m));
 	float broken = step(0.18, fbm(vec2(w.x * 0.22, 2.0)));
 	float edge_p = edge_l * broken;
 	float di = floor(w.x / dash_m);
 	float dpos = fract(w.x / dash_m) * dash_m;
 	float dlen = dash_m * (0.35 + 0.2 * h21(vec2(di, 5.0)));
 	float dash_on = step(dpos, dlen) * step(0.12, h21(vec2(di, 9.0)));
-	float centre_l = (1.0 - smoothstep(0.22, 0.32, abs(rz - width_m * 0.5))) * dash_on;
+	float centre_l = (1.0 - smoothstep(0.34, 0.5, abs(rz - width_m * 0.5))) * dash_on;
 	float lane_dash = 0.0;
 	for (int k = 1; k < 6; k++) {
 		float zc = edge_m + lane_m * float(k);
 		if (zc < width_m * 0.5 - 1.0) {
 			float lx = (w.x + 2.0 * float(k)) / (dash_m * 0.6);
-			lane_dash = max(lane_dash, (1.0 - smoothstep(0.14, 0.22, abs(rz - zc))) * step(fract(lx), 0.4) * step(0.2, h21(vec2(floor(lx), float(k)))));
+			lane_dash = max(lane_dash, (1.0 - smoothstep(0.28, 0.4, abs(rz - zc))) * step(fract(lx), 0.4) * step(0.2, h21(vec2(floor(lx), float(k)))));
 		}
 	}
 	float pa_w = max(edge_p, lane_dash) * (1.0 - wear) * paint_k;
 	float pa_y = centre_l * (1.0 - wear) * paint_k;
-	col = mix(col, paint_white * 0.7 * (0.8 + 0.4 * grit), pa_w);
-	col = mix(col, paint_yellow * 0.7 * (0.8 + 0.4 * grit), pa_y);
+	col = mix(col, paint_white * 0.8 * (0.8 + 0.4 * grit), pa_w);
+	col = mix(col, paint_yellow * 0.8 * (0.8 + 0.4 * grit), pa_y);
 	float paint_m = max(pa_w, pa_y);
-	// ---- water ----
-	float pn = fbm(w * vec2(0.11, 0.2) + 5.0) * 0.62 + fbm(w * 0.85 + 11.0) * 0.22 + tr * 0.16 + gut * 0.12 + n_lo * 0.05;
-	float pud = smoothstep(puddle_thr, puddle_thr + 0.022, pn) * (1.0 - paint_m * 0.6);
-	float damp = 0.75 + 0.25 * (1.0 - n_mid);
-	col *= mix(damp, 0.4, pud);
+	// ---- water: scattered irregular puddles (isotropic noise; in the ruts, near the curb, in the low spots), a damp rim round each ----
+	float pn = fbm(w * 0.13 + 5.0) * 0.55 + fbm(w * 0.9 + 11.0) * 0.25 + tr * 0.14 + gut * 0.12 + (1.0 - n_lo) * 0.1;
+	float pud = smoothstep(puddle_thr, puddle_thr + 0.03, pn) * (1.0 - paint_m * 0.5);
+	float rim = (smoothstep(puddle_thr - 0.06, puddle_thr, pn) - smoothstep(puddle_thr, puddle_thr + 0.03, pn)) * (1.0 - paint_m * 0.5);
+	float rim_all = max(rim, pud);
+	col *= mix(1.0, 0.6, rim_all);
+	col *= mix(1.0, 0.7, pud);
 	// ---- shading inputs ----
 	float rough = rough_dry * (0.75 + 0.5 * grit) * (1.0 - 0.45 * tr) * (1.0 + 0.4 * cracks + 0.3 * gut);
-	rough = mix(clamp(rough, 0.18, 0.95), 0.04, pud);
+	rough = clamp(rough, 0.7, 0.98);
+	rough = mix(rough, 0.35, rim * 0.6);
+	rough = mix(rough, 0.04, pud);
 	rough = mix(rough, 0.8, paint_m);
 	ALBEDO = col;
 	ROUGHNESS = rough;
-	SPECULAR = 0.5;
+	SPECULAR = mix(0.12, 0.5, pud);
 	// grit normal (the puddles lie flat)
 	float hc = height(w, rz);
-	vec3 nl = normalize(vec3(-(height(w + vec2(0.06, 0.0), rz) - hc) * 1.2, 1.0, -(height(w + vec2(0.0, 0.06), rz + 0.06) - hc) * 1.2));
+	vec3 nl = normalize(vec3(-(height(w + vec2(0.06, 0.0), rz) - hc) * 0.6, 1.0, -(height(w + vec2(0.0, 0.06), rz + 0.06) - hc) * 0.6));
 	nl = normalize(mix(nl, vec3(0.0, 1.0, 0.0), pud));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(MODEL_NORMAL_MATRIX * nl), 0.0)).xyz);
 	// ---- reflection: a screen-space march along the mirrored view ray ----
@@ -209,9 +216,9 @@ void fragment() {
 	vec3 rc = sky_col;
 	float conf = 0.0;
 	float wgt_p = pud * refl_k;
-	float wgt_w = wet_refl_k * (1.0 - pud) * smoothstep(0.7, 0.2, rough);
+	float wgt_w = 0.0;  // CY12: no reflection outside the puddles
 	if (wgt_p + wgt_w > 0.004) {
-		float lod = pud > 0.5 ? 0.0 : 3.0;
+		float lod = 1.0;
 		for (int i = 0; i < 64; i++) {
 			if (i >= ssr_steps) {
 				break;
@@ -252,5 +259,9 @@ void fragment() {
 	float fres = mix(0.5, 1.0, pow(1.0 - ndv, 3.0));
 	vec3 refl = mix(sky_col, rc, conf);
 	EMISSION = refl * (wgt_p * fres + wgt_w) + col * lift_k;
+	if (debug_mode == 1) {  // the puddle mask: red = puddle, green = damp rim
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(pud, rim, 0.0);
+	}
 	ALPHA = cut_a;
 }

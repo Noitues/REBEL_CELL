@@ -680,7 +680,7 @@ func _make_road() -> void:
 			[&"paint_k", cfg.zr_cy11_paint_k], [&"wear_k", cfg.zr_cy11_wear_k], [&"puddle_thr", cfg.zr_cy11_puddle_thr],
 			[&"refl_k", cfg.zr_cy11_refl_k], [&"wet_refl_k", cfg.zr_cy11_wet_refl_k], [&"rough_dry", cfg.zr_cy11_rough_dry],
 			[&"lift_k", cfg.zr_cy11_lift_k], [&"edge_m", cfg.zr_cy11_edge_m], [&"ssr_steps", cfg.zr_cy11_ssr_steps],
-			[&"ssr_step_m", cfg.zr_cy11_ssr_step_m], [&"ssr_grow", cfg.zr_cy11_ssr_grow]]:
+			[&"ssr_step_m", cfg.zr_cy11_ssr_step_m], [&"ssr_grow", cfg.zr_cy11_ssr_grow], [&"debug_mode", cfg.zr_cy12_debug]]:
 		m.set_shader_parameter(k[0] as StringName, k[1])
 	# the road is one plane over the whole section; the under rooms' columns (grown by zr_cy10_hole_m) are cut out of it in SCREEN space
 	# (CY11): the shader removes the road between the screen x of each hole's edges, so the cut is one vertical line on screen

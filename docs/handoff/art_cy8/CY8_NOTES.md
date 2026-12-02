@@ -81,3 +81,13 @@ Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Z
    DIFFERS: the blossom/autumn trees do not show at the map zoom (trees render as ~15 % of albedo through the toon ramp: a pure red test tree shows dark red); a visible accent needs
    a tree-shading change (not colour only).
 4. Links (white heavy lines, 3D CityMapMarks MarkLink; no hover variant exists): own material, zr_cy11_link_gain 0.7 (was 2.4), width 4.5 px (7), white core 0.05 (shader uniform core_white, default 0.35 so the street is unchanged). Station footprints and the 2D red raid route unchanged.
+
+## CY12 (sheet D:/rc_tmp/critic/cy12/cy12_sheet.png; capture flag `--set=zr_cy12_debug=1` shows the puddle mask, red = puddle, green = rim)
+1. Streaks in CY11 came from (a) the wet-reflection term on the whole road (grit-bumped normals + blurred SSR, lod 3), (b) puddle noise stretched along x
+   (fbm(w * vec2(0.11, 0.2))) so the puddles were horizontal bands that merged into one mirror, (c) 6 cm grit / 0.1 m cracks / paint wear noise aliasing in the 5x
+   foreshortened view (grazing view: a pixel spans several cycles). Fixed: no reflection outside the puddles (wgt_w = 0, zr_cy11_wet_refl_k unused), isotropic puddle
+   noise (w * 0.13 + w * 0.9 + ruts + gutter + low spots), grit fades to its mean by fwidth, normal strength 0.6, SSR lod 1.
+2. Dry base: roughness 0.7-0.98, specular 0.12 (0.5 in puddles), tyre wear 0.15, trench 0.2. Puddle: roughness 0.04, flat normal, damp rim (darker, roughness 0.35).
+   Puddle coverage 15.6 % of the road region (x380..1280, y440..590 of the street frame; zr_cy11_puddle_thr 0.575, refl_k 1.4).
+3. Paint: widths 2x (the view compresses z), wear noise low frequency (w * vec2(0.45, 0.8)), zr_cy11_wear_k 0.55 (higher = LESS worn), paint_k 0.7. Visible, broken, faded.
+4. Road luma incl. paint 40.9 (p5 19.4, p95 90); the dry asphalt alone ~35 (before the paint, 35.2). Gutter kept.
