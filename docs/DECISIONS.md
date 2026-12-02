@@ -5199,3 +5199,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - 2. The safety net (once-per-campaign netrun save) moves into the ROSTER notebook (out of WAR CHEST).
 - 3. The ROSTER cover keeps its existing skull stickers: a designer exception to the standing no-skulls rule, for
   that existing game cover only (no new skulls anywhere).
+
+## 2026-12-01 Notebook-table HQ: a tagged desk instead of props (DV13 -> DV14)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv13/dv13_sheet.png): "no, lets try some stickering, grease
+  pen, graffitti art, etc all over the desk.  darken it some so our bright books still read on top"
+- DV13's prop fills (thermometer, phone, map, pager, tin, crew sheet, notes, mug) are not taken. Fill the space by
+  covering the desk itself in stickers, grease-pen marks and graffiti, all over; the desk is darkened so the bright
+  books still read on top. Layout stays the DV13 full-screen starburst fan; HUD stays the label-sticker strip.
