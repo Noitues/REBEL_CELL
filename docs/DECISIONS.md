@@ -5319,3 +5319,9 @@ Designer's words, then the target state.
   asphalt and only scattered puddles?" Designer: "Yes try the dry asphalt and scattered puddles that reflect light".
 - Target: dry, grimy, lit asphalt with visible worn lane paint; reflections of the neon / windows only inside scattered
   puddle patches (well under half the road); no full-road mirror, no horizontal streaks. CY11 cut, park and paths kept.
+
+## 2026-12-02 Netrun wedge (NW5) and HQ boss (HF2) concepts on hold
+- Designer: "For the netrun wedges, I am investigating a new design for combat which would obsolete that work, so putting
+  on hold till that comes back. Boss is sort of in the same boat."
+- NW5 text review (4 questions) and HF2 text review (5 questions) stay open, unanswered; no visual iteration on either
+  until the designer returns with the combat design. City: designer reviews CY11/CY12 then gives the merge OK.
