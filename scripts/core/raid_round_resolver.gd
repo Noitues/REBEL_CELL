@@ -420,7 +420,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 			if not bool(u["dead"]) and bool(u["on"]):
 				fu.append({"id": u["id"], "k": u["k"], "hp": u["hp"], "pos": u["pos"], "lane": u["lane"], "cell": _uc(u),
 					"st": ("H" if _held(u) else "") + ("S" if int(u["slow"]) > 0 else "") + ("J" if bool(u["jam"]) else "") + _c6_letters(u),
-					"sh": int(u.get(K_SH, 0)), "hid": _hid(u), "bodies": bodies_left(U, u)})
+					"sh": int(u.get(K_SH, 0)), "hid": _hid(u), "bodies": bodies_left(U, u), "pk": int(u.get(K_PACK, -1))})
 		var fw: Array = []
 		for c in wall_order:
 			fw.append({"cell": walls[c]["cell"], "hp": walls[c]["hp"]})

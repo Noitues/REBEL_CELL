@@ -56,6 +56,41 @@ static func line_of(a: Dictionary, as_cfg: Dictionary) -> String:
 	return t
 
 
+## VP1: the pictogram of a bench class (the talent kit's family: no class pictograms exist yet, so the nearest tag's).
+static func class_key(cls: String) -> String:
+	match cls:
+		BenchAssist.CLS_SAPPER:
+			return TalentPictograms.key_of("BOMBARD")
+		BenchAssist.CLS_HACKER:
+			return TalentPictograms.key_of("SLOW")
+		BenchAssist.CLS_GUNNER:
+			return TalentPictograms.key_of("DAMAGE")
+		_:
+			return TalentPictograms.key_of("BLOCK")
+
+
+## VP1: the effect in a few words (`line_of`, the full line, is the hover).
+static func short_of(a: Dictionary, as_cfg: Dictionary) -> String:
+	var t: String = ""
+	match String(a["cls"]):
+		BenchAssist.CLS_SAPPER:
+			t = TranslationServer.translate("Time bomb on a corp wedge")
+		BenchAssist.CLS_HACKER:
+			t = TranslationServer.translate("Scramble a corp wedge")
+		BenchAssist.CLS_GUNNER:
+			t = TranslationServer.translate("Hit a corp wedge for %d") % int(as_cfg["hit"])
+		_:
+			t = TranslationServer.translate("%d GUARD on your wedge") % int(as_cfg["guard"])
+	var rid: Array = a.get("rid", [])
+	if rid.has(BenchAssist.RIDER_MENDER):
+		t += TranslationServer.translate(", mend")
+	if rid.has(BenchAssist.RIDER_BANK):
+		t += TranslationServer.translate(", free sticker")
+	if rid.has(BenchAssist.RIDER_LEARN):
+		t += TranslationServer.translate(", draw")
+	return t
+
+
 ## The refusal code worded for the player.
 static func why_text(code: String) -> String:
 	match code:
@@ -93,11 +128,12 @@ func setup(s: TakeoverState, k: TakeoverContent) -> BFightAssistPanel:
 	for r in data(s):
 		var row: Dictionary = r
 		var oid: int = int(row["oid"])
-		var head: String = "%s  %s  %d/%d" % [String(row["cs"]).to_upper(), String(row["cls"]), int(row["left"]), int(row["uses"])]
-		var h: Label = _label(head, INK)
+		# VP1 (3A): the class pictogram, the callsign and ONE short line, the uses left as pips; the full effect is the hover
+		var h: BIconRow = BIconRow.new().setup(class_key(String(row["cls"])), YELLOW,
+			"%s  %s" % [String(row["cs"]).to_upper(), short_of(row, s.cfg.assists)], String(row["line"]), INK, TEXT_PX,
+			[int(row["left"]), int(row["uses"])])
 		h.name = "AssistHead_%d" % oid
 		add_child(h)
-		add_child(_label(String(row["line"]), DIM))
 		var why: String = String(row["why"])
 		if why != "":
 			var w: Label = _label(why_text(why), DIM)

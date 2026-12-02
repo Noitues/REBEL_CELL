@@ -963,7 +963,7 @@ func _reach(cells: Array[int], col: Color) -> void:
 func _draw_frame(font: Font, px: float, fs: int) -> void:
 	var t: int = int(frame.get("t", 0))
 	_draw_walls(font, px, fs)
-	for u in frame.get("units", []):
+	for u in RaidLookMarks.pack_leads(frame.get("units", [])):
 		var c: int = int(u.get("cell", -1))
 		if c < 0 or c >= centers.size():
 			continue

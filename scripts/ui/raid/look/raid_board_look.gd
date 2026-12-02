@@ -60,7 +60,7 @@ func units() -> Array[Dictionary]:
 	if board == null or board.frame.is_empty():
 		return out
 	var k: RaidContent = board.gs.RK if board.gs != null else null
-	for u in board.frame.get("units", []):
+	for u in RaidLookMarks.pack_leads(board.frame.get("units", [])):
 		var c: int = int(u.get("cell", -1))
 		if c < 0 or c >= board.centers.size():
 			continue

@@ -10,6 +10,7 @@ $%d,$%d
 %d CREW ALIVE,%d CREW ALIVE
 %d Credits,%d Credits
 %d ENTRIES,%d ENTRIES
+%d GUARD on your wedge,%d GUARD on your wedge
 %d PAYLOADS,%d STICKERS
 %d SLOTS,%d SLOTS
 %d credits,%d credits
@@ -78,6 +79,9 @@ health %d → %d","+%d taken  -%d lost
 Integrity %d → %d"
 +1 STAR on a device,+1 STAR on a device
 +SLOT,+SLOT
+", draw",", draw"
+", free sticker",", free sticker"
+", mend",", mend"
 "- node %d, %s","- node %d, %s"
 -%d RAM,-%d RAM
 -1,-1
@@ -1151,6 +1155,7 @@ B_B1_AC_REGROW,REGROWTH
 B_B1_QUARANTINED,QUARANTINED
 B_WEDGE_SEALED,SEALED
 Back,Back
+Barriers,Barriers
 Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.,Block and shield together. Block expires at the start of your next turn; shield persists (cap 15). A docked satellite takes Pointer hits aimed at its host slice.
 Blocked,Blocked
 Borderless,Borderless
@@ -1466,7 +1471,10 @@ HeatThresholdData.heat_75.event_text,"A raid is queued. While Heat stays at 75 o
 HeatThresholdData.heat_80.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_90.event_text,An extra elite patrols the next netrun.
 "High contrast (opaque panels, 7:1 text and thick edges)","High contrast (opaque panels, 7:1 text and thick edges)"
+Hit a corp wedge for %d,Hit a corp wedge for %d
 Hits a corp wedge for %d.,Hits a corp wedge for %d.
+Hold %d,Hold %d
+Hold %d of %d,Hold %d of %d
 Hover a site.,Hover a site.
 Hover or right-click,Hover or right-click
 ICE,ICE
@@ -2055,6 +2063,7 @@ Only a corp segment with a virus.,Only a corp segment with a virus.
 Only a corp segment.,Only a corp segment.
 Only a room linked to where you stand.,Only a room linked to where you stand.
 Only a segment at %d integrity or less.,Only a segment at %d integrity or less.
+Only move: END TURN,Only move: END TURN
 Only next to a segment you own.,Only next to a segment you own.
 Only the operative at the raided site can evacuate.,Only the operative at the raided site can evacuate.
 Only while you are playing.,Only while you are playing.
@@ -2113,6 +2122,7 @@ Puts %d GUARD on a wedge of yours.,Puts %d GUARD on a wedge of yours.
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
 "QUARANTINE COMING  wedges %s, sealed at END TURN.","QUARANTINE COMING  wedges %s, sealed at END TURN."
 QUIT,QUIT
+Quarantine: %s,Quarantine: %s
 Quit,Quit
 Quit REBEL_CELL?,Quit REBEL_CELL?
 Quit to Main Menu,Quit to Main Menu
@@ -2287,8 +2297,10 @@ Saved.,Saved.
 "Saved: seed %d, move %d.","Saved: seed %d, move %d."
 Schematics,Schematics
 Schematics already banked at a Server Rack stay banked.,Schematics already banked at a Server Rack stay banked.
+Scramble a corp wedge,Scramble a corp wedge
 Scrambles a corp wedge: it skips its protocol this END TURN.,Scrambles a corp wedge: it skips its protocol this END TURN.
 Sealed: nothing touches it.,Sealed: nothing touches it.
+Sealed: wedge %d,Sealed: wedge %d
 "Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point.","Seizure notice: TAKEN, the corporation took the Site back. Run a Reclaim (one fight) to retake it; it is a raid entry point."
 Sell %s for %d CR?,Sell %s for %d CR?
 Server Rack,Server Rack
@@ -2605,6 +2617,7 @@ This save cannot be loaded.,This save cannot be loaded.
 This screen arrives in the next build (S8b). Moves go through the log panel [F2].,This screen arrives in the next build (S8b). Moves go through the log panel [F2].
 Threats here: %s.,Threats here: %s.
 Tick,Tick
+Time bomb on a corp wedge,Time bomb on a corp wedge
 Traits: %s,Traits: %s
 Tritan (blue-weak),Tritan (blue-weak)
 UNBANKED CR,UNBANKED CR
@@ -2650,6 +2663,7 @@ Win: BANK %d credits and %d raid assets.,Win: BANK %d credits and %d raid assets
 Win: pick 1 of %d payloads.,Win: pick 1 of %d stickers.
 Window mode,Window mode
 Windowed,Windowed
+Wiped: %s,Wiped: %s
 Workshop: refit a wheel slice for Cycles,Workshop: refit a wheel slice for Cycles
 Xbox,Xbox
 YES,YES

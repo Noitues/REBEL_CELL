@@ -15,6 +15,7 @@ const EDGE_ALPHA := 0.9
 
 var _head: Label = null
 var _body: Label = null
+var _rows: VBoxContainer = null
 var _dev_head: Label = null
 var _toggles: Dictionary = {}
 
@@ -31,6 +32,11 @@ func _init() -> void:
 	_head = _label(UiTheme.LABEL, Palette.NEON_VIOLET)
 	_head.name = "Head"
 	v.add_child(_head)
+	# VP1 (3A): the body is icon rows (`rows()`); the refusal, a sentence the player needs, stays a label under them
+	_rows = VBoxContainer.new()
+	_rows.name = "Rows"
+	_rows.add_theme_constant_override("separation", 2)
+	v.add_child(_rows)
 	_body = _label(UiTheme.CAPTION, Palette.TEXT_HI)
 	_body.name = "Body"
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -104,6 +110,49 @@ static func lines(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, ref
 	return [head, "\n".join(out)]
 
 
+## VP1 (3A): the panel as icon rows: [{key, line, tip, pips}] (a pictogram of the talent kit's family, ONE short line, the full words of
+## `lines()` for that item as the hover, counters as pips [filled, total]). Same state reads as `lines()`.
+static func rows(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refuse: String) -> Array:
+	var out: Array = []
+	var at: Array = TakeoverBoss1.phase_at(s, C)
+	var hold_tip: String = TranslationServer.translate("You hold %d wedges.") % s.owned()
+	if s.bp < 3:
+		var need: int = int(at[s.bp - 1])
+		hold_tip = TranslationServer.translate("You hold %d wedges. Phase %d begins at %d.") % [s.owned(), s.bp + 1, need]
+		out.append({"key": TalentPictograms.key_of("KIT"), "line": TranslationServer.translate("Hold %d of %d") % [s.owned(), need],
+			"tip": hold_tip, "pips": [mini(s.owned(), need), need]})
+	else:
+		out.append({"key": TalentPictograms.key_of("KIT"), "line": TranslationServer.translate("Hold %d") % s.owned(), "tip": hold_tip, "pips": []})
+	var bars: Array = Boss1Pen.barrier_slots(s, C)
+	out.append({"key": TalentPictograms.key_of("BLOCK"), "line": TranslationServer.translate("Barriers"),
+		"tip": TranslationServer.translate("BARRIERS  %d: a wedge carried across one is wiped clean.") % bars.size(), "pips": [bars.size(), bars.size()]})
+	var outs: Array = Boss1Pen.outlines(s, C)
+	if not outs.is_empty():
+		var now: Array = outs[0]
+		var tip: String = TranslationServer.translate("QUARANTINE COMING  wedges %s, sealed at END TURN.") % ids_text(now)
+		var then: PackedStringArray = []
+		for k in range(1, outs.size()):
+			then.append(TranslationServer.translate("THEN +%d  wedges %s") % [k, ids_text(outs[k])])
+		if not then.is_empty():
+			tip += "\n" + "\n".join(then)
+		out.append({"key": TalentPictograms.key_of("SLOW"), "line": TranslationServer.translate("Quarantine: %s") % ids_text(now), "tip": tip, "pips": []})
+	var sealed: Array = s.sealed.duplicate()
+	IdSort.sort_ids(sealed)
+	for i in sealed:
+		var life: int = Boss1Pen.life_of(s, int(i))
+		var who: String = TextDb.ui_text("B_B1_QUARANTINED") if s.segs[int(i)].is_ours() else TextDb.ui_text("B_WEDGE_SEALED")
+		out.append({"key": TalentPictograms.key_of("BLOCK"), "line": TranslationServer.translate("Sealed: wedge %d") % int(i),
+			"tip": TranslationServer.translate("%s  wedge %d, %s") % [who, int(i), DefaceMarks.value_text(DefaceMarks.MODE_TURNS, life)],
+			"pips": [life, life]})
+	if last != null and not last.b1x.is_empty():
+		out.append({"key": TalentPictograms.key_of("SHRED"), "line": TranslationServer.translate("Wiped: %s") % ids_text(last.b1x),
+			"tip": TranslationServer.translate("LAST END TURN  wedges %s crossed a barrier and were wiped.") % ids_text(last.b1x), "pips": []})
+	if Boss1Pen.all_corp_sealed(s) and s.outcome == "":
+		out.append({"key": TalentPictograms.NEUTRAL, "line": TranslationServer.translate("Only move: END TURN"),
+			"tip": TranslationServer.translate("Every corp wedge is sealed: END TURN is your only move."), "pips": []})
+	return out
+
+
 ## The words of the sealed-wedge refusal in a boss fight: the seal, how long it stands (the generic words say only "sealed").
 static func sealed_why(s: TakeoverState, i: int) -> String:
 	var turns: String = DefaceMarks.value_text(DefaceMarks.MODE_TURNS, Boss1Pen.life_of(s, i)) if TakeoverBoss1.on(s) else ""
@@ -116,7 +165,16 @@ static func sealed_why(s: TakeoverState, i: int) -> String:
 func sync(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refuse: String) -> void:
 	var l: Array[String] = lines(s, C, last, refuse)
 	_head.text = l[0]
-	_body.text = l[1]
+	_body.text = refuse
+	_body.visible = refuse != ""
+	for c in _rows.get_children():
+		_rows.remove_child(c)
+		c.queue_free()
+	for r in rows(s, C, last, refuse):
+		var row: BIconRow = BIconRow.new().setup(String(r["key"]), Palette.NEON_VIOLET, String(r["line"]), String(r["tip"]), Palette.TEXT_HI,
+			UiTheme.font_px(UiTheme.CAPTION), r["pips"])
+		_rows.add_child(row)
+	_rows.tooltip_text = l[1]
 	var held: Dictionary = s.b1["held"]
 	if _toggles.is_empty():
 		var v: Node = _dev_head.get_parent()
