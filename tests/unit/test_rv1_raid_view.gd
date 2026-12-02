@@ -100,6 +100,19 @@ func test_the_six_states_each_have_a_ring_and_a_baked_icon() -> void:
 		assert_eq(ring, [String(pair[1])], "%s draws its own ring" % pair[0])
 
 
+func test_the_live_feed_shows_a_pip_per_state_and_never_red() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var pips: Array[Dictionary] = RaidLookMarks.status_pips(look, "HDUFLBCJ")
+	assert_eq(pips.size(), 6, "the six states, not the old hold or the jam")
+	var letters: Array[String] = []
+	for p in pips:
+		letters.append(String(p["letter"]))
+		var c: Color = p["color"]
+		assert_false(c.r > 0.9 and c.g < 0.4 and c.b < 0.4, "%s is not a red pip (red is reserved)" % p["letter"])
+	assert_eq(letters, ["D", "U", "F", "L", "B", "C"] as Array[String], "the frame's order")
+	assert_eq(RaidLookMarks.status_pips(look, "").size(), 0)
+
+
 func test_the_resolver_frame_letters_reach_the_rings() -> void:
 	var s: BRaidState = BRaidState.from_page(_start, K.cfg, K)
 	s.lv.r_weapon6 = 1

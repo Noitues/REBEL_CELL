@@ -108,6 +108,17 @@ static func weapon_glyph(look: RaidLook, k: RaidContent, key: String) -> String:
 	return ""
 
 
+## RV1: the live feed's pips of a unit's frame letters `st`: [{letter, color}] for each of the six C6 states (the letters with a
+## RaidLook.status_colors entry), in the letters' order.
+static func status_pips(look: RaidLook, st: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in st.length():
+		var ch: String = st[i]
+		if look.status_colors.has(ch):
+			out.append({"letter": ch, "color": Color(look.status_colors[ch])})
+	return out
+
+
 ## RV1: the beam colour of weapon `key` (RaidLook.beam_colors), `fallback` for a weapon with none (every beam but PRISM).
 static func beam_color(look: RaidLook, key: String, fallback: Color) -> Color:
 	return look.beam_colors[key] if look.beam_colors.has(key) else fallback

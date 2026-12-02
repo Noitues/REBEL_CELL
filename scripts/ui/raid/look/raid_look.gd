@@ -121,6 +121,11 @@ const STEP_PLAN := "plan"
 ## RV1: a weapon's shot beam colour by weapon key (a key not listed draws the white-hot tracer). The PRISM laser is the one
 ## red beam (designer exception, Palette.SIGN_RED); test_rv1_raid_view pins it to the palette.
 @export var beam_colors: Dictionary = {}
+## RV1: the six C6 states' pips on a unit's token in the live feed (RaidFeedLayer): the pip fill by frame letter (D U L F B C; never red), the
+## pip's radius as a share of the token's, and its step round the token (rad) from the top right.
+@export var status_colors: Dictionary = {}
+@export var status_pip_share: float = 0.55
+@export var status_pip_step: float = 0.9
 ## The unfolded order draws this many z steps over the screen's later panels (it covers the shop while held).
 @export var open_z: int = 20
 ## The tilt of the paper under the glass (deg).

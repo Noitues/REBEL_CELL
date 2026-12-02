@@ -313,6 +313,17 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 		var lw: float = disp.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		# B5: the letter on the token itself (dark on its warm-white body), no glyph box
 		draw_string(disp, p + Vector2(-lw * 0.5, fs * 0.36), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, look.tac_plate)
+		# RV1: one pip per C6 state the unit is in (DISRUPTED, STUNNED, SLOWED, FROZEN, BURNING, CORRUPTED), round the token from its top right
+		var rl: RaidLook = RaidLook.shared()
+		var pips: Array[Dictionary] = RaidLookMarks.status_pips(rl, String(un.get("st", "")))
+		for pi in pips.size():
+			var pc: Vector2 = p + Vector2.from_angle(-PI * 0.25 + rl.status_pip_step * pi) * (fr_r + 2.0 * s)
+			var pr: float = fr_r * rl.status_pip_share
+			draw_circle(pc, pr + 1.5 * s, look.tac_plate)
+			draw_circle(pc, pr, pips[pi]["color"])
+			var pf: int = maxi(8, int(pr * 1.3))
+			var pw: float = disp.get_string_size(String(pips[pi]["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, pf).x
+			draw_string(disp, pc + Vector2(-pw * 0.5, pf * 0.36), String(pips[pi]["letter"]), HORIZONTAL_ALIGNMENT_LEFT, -1, pf, look.tac_plate)
 	# the tracking boxes: markers within box_group_px share one box (single link)
 	var gp: float = look.box_group_px * s * _unit_k()  # pass 8: the group radius grows with the units
 	var group: Dictionary = {}

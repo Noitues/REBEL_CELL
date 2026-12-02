@@ -69,7 +69,11 @@ func doc_rect() -> Rect2:
 		for ln in r["lanes"]:
 			lines += maxi(1, int(unit_rows(look, ln["kinds"], _doc_units_w())["rows"]))
 	var h: float = look.title_px * 2.0 + look.doc_pad * 3.0 + look.doc_line * lines + look.legend_line * RaidLegend.line_count(rows, lv)
-	return Rect2(Vector2(size.x - look.doc_width - look.doc_pad, look.doc_pad), Vector2(look.doc_width, h))
+	var top: float = look.doc_pad
+	if is_inside_tree():  # RV1: the unfolded order stays on the screen (the legend makes it tall): lifted off the bottom edge, never above the top
+		var vp: float = get_viewport_rect().size.y
+		top = maxf(look.doc_pad - global_position.y, minf(top, vp - look.doc_pad - h - global_position.y))
+	return Rect2(Vector2(size.x - look.doc_width - look.doc_pad, top), Vector2(look.doc_width, h))
 
 
 func _draw() -> void:
