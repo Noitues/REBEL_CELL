@@ -18275,3 +18275,16 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   DRAINED (THROTTLED), RESISTANT (ADAPT, ANTIVIRUS); REBOOT maps to a corp-held CHARGED that resolves by CAPTURE.
 - Families with no reader (FUSE both modes, MOMENTUM both, SURGE raid): census rule widened (charges, takes, kills,
   shots, AUTO-near counts and the new states count as family readers) plus reader shapes for the depth pass.
+
+## 2026-12-02 Power Growth Audit v2 on the tag template (coordinator: designer's overnight roadmap)
+- Designer: "I will not be evaluating the Power Growth Audit v1 further. We should do the above effort, then rework the
+  Audit afterwards to design gaps and changes." Done as a design doc only (no game code, content or numbers):
+  `docs/design/power_template/POWER_GROWTH_AUDIT_v2.md` + `AUDIT_v2_OBJECTS.md` (335 objects of game-v2 a9f790849:
+  160 cards, 14 uniques, 54 implants, 58 wheel2 talents, 12 cell doctrines, 4 assists, 33 weapons).
+- Judged against the 2026-12-01 rulings (scope per power source, 2A shape, A1 unique effects, A5 tag patterns).
+  Result: 277 KEEP; 89 objects with a gap; 25 CHANGE, 8 BRIDGE, 3 ADD TAG, 3 EXTEND, 1 ENHANCE, 18 DATA (mapping only).
+- Seven designer questions with defaults (section 4), defaults taken on 2026-12-03 evening if unanswered:
+  1B majors stay operative-wide (fix COMBO only); 2A opening-bonus minors become +DOT / +DELAYED / +SPLIT;
+  3A opening-bonus implants become triggers (bench and street reached); 4B no signature per build beyond W_WRECK,
+  W_GHOST, GUNNER assist; 5A name reads become tag reads (AREA keyword); 6A raid lures / spotting / kit stay devices;
+  7A remove the rejected scaffolding levers (talentBoth, gapC1, implantRaid).
