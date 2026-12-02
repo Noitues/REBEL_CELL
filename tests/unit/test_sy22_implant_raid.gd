@@ -1,7 +1,8 @@
 extends GutTest
-## SY22 (prototype C4, page v64-1, master lever implantRaid): 18 of the 54 implants carry a raid half, one existing raid effect (a raid
-## talent effect id, or imxPct percent damage through the DUG IN fraction carry). The carrier rule is HELD: the half applies cell-wide
-## to every real operative fielded. implantRaid 0 = SY21 exactly (old prices, netrun text, no roster fields). Nothing draws from a stream.
+## SY22 (prototype C4, page v64-1, master lever implantRaid) as G2 left it (SY29, lever scope2): the 18 raid halves are gone from the export
+## (an implant is netrun-only and belongs to one operative: test_sy29_g2), but the raid engine's `imx` path (a half = one existing raid
+## talent effect, or imxPct percent damage) stays as scaffolding and still reads exactly like the talent. The old prices are `price_base`
+## (+ c4PriceAdd while implantRaid, c4Price at scope2 0). Nothing draws from a stream.
 
 const SEED: int = 2
 const RAID_FIX := "res://tests/fixtures/b_raid/crafted.json"
@@ -59,36 +60,28 @@ func _calc(s: BRaidState, imx: Array, tal_add: Array) -> Dictionary:
 	return A.op_calc(o, F, A.team_of(F))
 
 
-func test_eighteen_implants_carry_a_half_over_the_percent_and_nine_talent_kinds() -> void:
-	var ids: Array = _halves()
-	assert_eq(ids.size(), 18)
-	var kinds: Dictionary = {}
+func test_no_implant_row_carries_a_raid_half_at_g2() -> void:
 	var K: TakeoverContent = TakeoverContent.shared()
-	for id in ids:
+	assert_eq(_halves().size(), 0, "G2: no raid half in the data")
+	assert_eq(K.implants.size(), 54)
+	for id in K.implants:
 		var d: BImplantData = K.implants[id] as BImplantData
-		kinds[BImplantRaid.token(d)] = true
-		assert_eq(d.scope, "BOTH")
-		assert_true(d.applies_to.has("NETRUN") and d.applies_to.has("RAID"))
-		assert_eq(d.price_credits, d.price_credits_old + K.lv("c4PriceAdd"), "%s: price_credits is the new price" % id)
-		assert_true(d.text_full.contains("Raid:"), "%s: text_full adds the raid line" % id)
-	var want: Array = ["IMPCT", "W_ACID", "W_FUSE", "W_PATCH", "W_RELAY", "W_RIG", "W_SANDBAG", "W_SPIKE", "W_TILL", "W_TRACER"]
-	var got: Array = kinds.keys()
-	got.sort()
-	assert_eq(got, want)
+		assert_eq(d.scope, "NETRUN", id)
+		assert_eq(d.carrier, "ONE_OPERATIVE", id)
+		assert_eq(d.applies_to, PackedStringArray(["NETRUN"]), id)
+		assert_true(d.raid_half.is_empty() and d.raid_hook.is_empty() and d.text_full == "", id)
+		assert_gt(d.price_credits_old, 0, "%s: the pre-G2 price" % id)
+		assert_true(d.price_base > 0 and d.price_base <= d.price_credits_old, id)
 
 
 func test_each_raid_half_is_the_existing_talent_effect_through_the_one_path() -> void:
-	var K: TakeoverContent = TakeoverContent.shared()
 	var base: Dictionary = _calc(_state(), [], [])
-	for id in _halves():
-		var tok: String = BImplantRaid.token(K.implants[id] as BImplantData)
-		if tok == BImplantRaid.TOKEN_PERCENT:
-			continue
+	for tok in ["W_SANDBAG", "W_PATCH", "W_SPIKE", "W_ACID", "W_FUSE", "W_TRACER", "W_TILL", "W_RELAY", "W_RIG"]:
 		var as_half: Dictionary = _calc(_state(), [tok], [])
 		var as_talent: Dictionary = _calc(_state(), [], [tok])
-		assert_eq(as_half, as_talent, "%s: the half of %s reads exactly like the talent" % [id, tok])
+		assert_eq(as_half, as_talent, "the half %s reads exactly like the talent" % tok)
 		var o: Dictionary = {"tal": ["X"], "imx": [tok, "IMPCT"]}
-		assert_eq(TalentWheel.fx_ids(o, RaidContent.shared()), ["X", tok], "%s: fx_ids appends the effect, never the percent token" % id)
+		assert_eq(TalentWheel.fx_ids(o, RaidContent.shared()), ["X", tok], "%s: fx_ids appends the effect, never the percent token" % tok)
 	assert_ne(_calc(_state(), ["W_RELAY"], []), base, "the reach half changes the calculation")
 	assert_ne(_calc(_state(), ["W_RIG"], []), base, "the armor half changes the calculation")
 
@@ -136,51 +129,43 @@ func test_price_switch_at_both_lever_values() -> void:
 	var K: TakeoverContent = TakeoverContent.shared()
 	var d: BImplantData = K.implants["PLATED"] as BImplantData
 	var plain: BImplantData = K.implants["FILTER"] as BImplantData
-	assert_false(BImplantRaid.has_half(plain))
-	assert_eq(PriceRules.implant_price("PLATED", K), d.price_credits, "implantRaid 1, c4Price 1: the new price")
-	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"c4Price": 0})), d.price_credits_old, "c4Price 0: the old price")
-	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"implantRaid": 0})), d.price_credits_old, "implantRaid 0: the old price")
-	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"c4PriceAdd": 7})), d.price_credits_old + 7, "c4PriceAdd moves it")
-	assert_eq(PriceRules.implant_price("FILTER", K.with_levers({"implantRaid": 0})), plain.price_credits, "an implant with no half never changes price")
-	assert_eq(PriceRules.implant_price("FILTER", K), plain.price_credits)
+	var old: Dictionary = {"scope2": 0, "implPrice2": 0}
+	var k0: TakeoverContent = K.with_levers(old)
+	assert_eq(d.price_base + K.lv("c4PriceAdd"), d.price_credits_old, "the pre-G2 price of a C4 implant holds the add")
+	assert_eq(plain.price_base, plain.price_credits_old, "an implant with no add: the pre-G2 price is the old price")
+	assert_eq(PriceRules.implant_price("PLATED", k0), d.price_credits_old, "scope2 0, implantRaid 1, c4Price 1: the pre-G2 price")
+	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"scope2": 0, "implPrice2": 0, "c4Price": 0})), d.price_base, "c4Price 0: the old price")
+	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"scope2": 0, "implPrice2": 0, "implantRaid": 0})), d.price_base, "implantRaid 0: the old price")
+	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"scope2": 0, "implPrice2": 0, "c4PriceAdd": 7})), d.price_base + 7, "c4PriceAdd moves it")
+	assert_eq(PriceRules.implant_price("FILTER", K.with_levers({"scope2": 0, "implPrice2": 0, "implantRaid": 0})), plain.price_base, "an implant with no add never changes price")
+	assert_eq(PriceRules.implant_price("FILTER", k0), plain.price_base)
+	assert_eq(PriceRules.implant_price("PLATED", K.with_levers({"implPrice2": 0})), d.price_base, "scope2 1, implPrice2 0: the old price, no raid add")
 
 
-func test_tooltip_text_switches_with_the_lever() -> void:
+func test_tooltip_text_is_the_netrun_text() -> void:
 	var K: TakeoverContent = TakeoverContent.shared()
 	var d: BImplantData = K.implants["PLATED"] as BImplantData
-	assert_eq(BImplantRaid.shown_text(d, K), TextDb.t(d, "text_full"))
-	assert_true(d.text_full.contains("Raid:"))
-	assert_eq(BImplantRaid.shown_text(d, K.with_levers({"implantRaid": 0})), TextDb.t(d, "text"), "implantRaid 0: the netrun text")
-	var plain: BImplantData = K.implants["FILTER"] as BImplantData
-	assert_eq(BImplantRaid.shown_text(plain, K), TextDb.t(plain, "text"))
+	assert_eq(BImplantRaid.shown_text(d, K), TextDb.t(d, "text"), "no half is on: the netrun text")
+	assert_eq(BImplantRaid.shown_text(d, K.with_levers({"scope2": 0})), TextDb.t(d, "text"), "scope2 0 with no half in the data: the netrun text")
 
 
-func test_roster_carries_the_halves_cell_wide_and_only_at_lever_one() -> void:
-	var on: BCampaignSession = _to_map({"implantRaid": 1})
-	var off: BCampaignSession = _to_map({"implantRaid": 0})
-	if on == null or off == null:
-		fail_test("no map")
-		return
-	for g in [on, off]:
+func test_roster_has_no_implant_fields() -> void:
+	for lv in [{"implantRaid": 1}, {"implantRaid": 1, "scope2": 0}]:
+		var g: BCampaignSession = _to_map(lv)
+		if g == null:
+			fail_test("no map")
+			return
 		g.c.imps = PackedStringArray(["PLATED", "FILTER", "AUTOLOADER", "NEURAL"])
-	var crew: Array = on.raid.raid_crew()
-	assert_gt(crew.size(), 0)
-	for r in crew:
-		if bool(r.get("bot", false)):
-			assert_false(r.has("imx"), "a raid bot carries no implants")
-			continue
-		assert_eq(r["imxI"], ["AUTOLOADER", "NEURAL", "PLATED"], "implant ids sorted, FILTER has no half (cell-wide: every fielded operative)")
-		assert_eq(r["imx"], ["IMPCT", "W_RELAY", "W_SANDBAG"])
-	for r in off.raid.raid_crew():
-		assert_false(r.has("imx") or r.has("imxI"), "implantRaid 0: the roster is SY21's")
+		for r in g.raid.raid_crew():
+			assert_false(r.has("imx") or r.has("imxI"), "no implant has a raid half: the roster is the talent roster (%s)" % str(lv))
 
 
 func test_session_lever_moves_the_price_the_shop_reads() -> void:
-	var g: BCampaignSession = _to_map({"implantRaid": 0})
+	var g: BCampaignSession = _to_map({"scope2": 0, "implPrice2": 0, "implantRaid": 0})
 	if g == null:
 		fail_test("no map")
 		return
 	var d: BImplantData = g.K.implants["PLATED"] as BImplantData
-	assert_eq(PriceRules.implant_price("PLATED", g.K), d.price_credits_old, "a session at implantRaid 0 prices the old way")
+	assert_eq(PriceRules.implant_price("PLATED", g.K), d.price_base, "a session at implantRaid 0 prices the old way")
 	g.apply_levers({"implantRaid": 1})
-	assert_eq(PriceRules.implant_price("PLATED", g.K), d.price_credits)
+	assert_eq(PriceRules.implant_price("PLATED", g.K), d.price_credits_old, "implantRaid 1 at scope2 0: the pre-G2 price with the add")

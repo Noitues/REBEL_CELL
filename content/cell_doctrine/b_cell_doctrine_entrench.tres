@@ -5,19 +5,26 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "ENTRENCH"
-text = "FUSE. Fights open with a TIME BOMB set on the strongest corp wedge. DUG IN steps +10 % damage."
+text = "Stationing or moving an operative between sites is free."
 tags = PackedStringArray("WAR")
-effect = "raid_lever"
-amount = 10
-lever = "dugDmg"
+effect = "station_free"
+amount = 1
+lever = ""
 combo_of = PackedStringArray()
 new_1129 = true
 object_type = "CELL_DOCTRINE"
-scope = "BOTH"
-family = PackedStringArray("FUSE")
+scope = "CAMPAIGN"
+family = PackedStringArray()
 campaign_tag = "WAR"
 text_old = "DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual)."
 effects = [{
+"amount": 1,
+"effect": "station_free",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+effects_old = [{
 "amount": 1,
 "effect": "open",
 "face": "NETRUN",
@@ -29,7 +36,6 @@ effects = [{
 "kept": true,
 "lever": "dugDmg"
 }]
-proposal = ""
-replaces_effect = false
+page_rule = "stations: moveFree(C,o) is true, so a restation is the free move and has no Heat / credit price (pins still apply)"
 id = &"b_cell_doctrine_entrench"
 proto_id = "ENTRENCH"

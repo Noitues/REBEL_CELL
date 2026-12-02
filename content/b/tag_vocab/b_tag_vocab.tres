@@ -397,12 +397,21 @@ legacy_map = {
 "card_family": "family = families of the card's builds (the 12 fight tags) plus the family of a family-named kind (EXPLOIT kind CHAIN, SYSCALL kind DRAW add a second family); uniques: the family of the unique's build; class builds (CLASS) have no family",
 "card_kind": "kind ATTACK / POWER / POS stay; the ten family-named kinds (DELAY DRAW SPLASH BLOCK FIRE MARK VIRUS DISABLE ENERGY CHAIN) fold into `family` and the card_kind is ATTACK (the page default: `kd` absent)",
 "cell_doctrine_scope_by_effect": {
+"active_cap": "CAMPAIGN",
+"bench_cap": "CAMPAIGN",
 "bench_xp_pct": "CAMPAIGN",
 "first_fight_wedge": "NETRUN",
+"first_netrun_no_heat": "CAMPAIGN",
+"hq_action_discount": "CAMPAIGN",
+"launch_from_taken": "CAMPAIGN",
 "raid_lever": "RAID",
 "reward_cards": "CAMPAIGN",
+"root_repair_half": "CAMPAIGN",
 "route_preview": "CAMPAIGN",
-"scorch": "CAMPAIGN"
+"scorch": "CAMPAIGN",
+"start_reward": "CAMPAIGN",
+"station_free": "CAMPAIGN",
+"wave_preview": "CAMPAIGN"
 },
 "class_rule": "exactly one class gate -> that class; no gate or several -> NEUTRAL (the old arrays `classes` / `starter_bias_classes` / `signature_for_classes` keep the list)",
 "cond_filter": {

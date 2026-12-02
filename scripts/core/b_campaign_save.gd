@@ -21,8 +21,10 @@ const KIND := "rebel_cell.campaign_b"
 ## after the replay; a format 5 save replays its raids under other rules). 7 = PTT2a (the talent sticker wheel: level-ups offer
 ## signatures and sticker sheets, `talent:O@I@P` places a sheet, `tal:O@A@B` moves a sticker; a format 6 save replays its level-ups
 ## under other rules). 8 = SY28 (wheel2: the save says `wheel2`, the campaign's C.w2; MIGRATION: a format 7 save is read and replays at
-## wheel2 0, the v54 wheel it was played on).
-const VERSION: int = 8
+## wheel2 0, the v54 wheel it was played on). 9 = SY29 (G2: the save says `scope2` and `implPrice2`; the doctrines are campaign rules, an
+## implant is carried by one operative, implants cost 32 to 45, SUPPLY LINES opens a payload page at a netrun start; MIGRATION: a
+## format 7 or 8 save is read and replays at scope2 0 / implPrice2 0, the v68-3 rules it was played on).
+const VERSION: int = 9
 ## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
 const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
@@ -55,7 +57,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
-		"wheel2": gs.c.w2, "archive": gs.archive.to_dict()}
+		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "archive": gs.archive.to_dict()}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -106,6 +108,11 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	if w2 < gs.c.w2:
 		gs.c.w2 = w2
 		gs.sync_w2()
+	# SY29 migration: a format 8 save (and 7) was played at scope2 0 / implPrice2 0; a format 9 save says its own values
+	var s2: int = int(d.get("scope2", 0)) if int(d["version"]) >= VERSION else 0
+	var p2: int = int(d.get("implPrice2", 0)) if int(d["version"]) >= VERSION else 0
+	if s2 != gs.cc.scope2 or p2 != gs.cc.impl_price2:
+		gs.apply_levers({"scope2": s2, "implPrice2": p2})
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

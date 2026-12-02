@@ -58,6 +58,7 @@ const PROTO_IDS: Dictionary = {
 	"relic_offer": "relicOffer",
 	"reward_class": "rewardClass",
 	"run_hp_per_lv": "runHpPerLv",
+	"scope2": "scope2",
 	"seg_per_asset": "segPerAsset",
 	"shield_rule": "shieldRule",
 	"site_raid_hq_lanes": "siteRaidHqLanes",
@@ -333,6 +334,13 @@ const PROTO_IDS: Dictionary = {
 	"c4_price_add": "c4PriceAdd",
 	"tag_reads2": "tagReads2",
 	"wheel2": "wheel2",
+	"impl_price_hi": "implPriceHi",
+	"impl_price_lo": "implPriceLo",
+	"impl_price2": "implPrice2",
+	"black_budget_off": "blackBudgetOff",
+	"deep_bench_add": "deepBenchAdd",
+	"early_warn_rounds": "earlyWarnRounds",
+	"safehouse_add": "safehouseAdd",
 }
 
 @export_group("(no group)")
@@ -440,6 +448,8 @@ const PROTO_IDS: Dictionary = {
 @export var reward_class: int = 0
 ## Runner health per operative level above 1
 @export var run_hp_per_lv: int = 0
+## v69 G2 master lever (designer 2026-12-01, effects-by-class sheet round 3): 1 = the twelve cell doctrines are campaign rules only (nothing changes inside a fight or a raid; the old fight / raid faces of the C1 + C3 pass, the combo LEAK and the old SCORCHED EARTH bank are off) and no implant acts in a raid (the C4 raid halves are off; an implant belongs to one operative and is active when that operative is the runner); 0 = v68-3 exactly
+@export var scope2: int = 0
 ## Held segments per asset unit (1 = one each)
 @export var seg_per_asset: int = 0
 ## v65 master lever for the C5 gap drop, shields: 1 = SHIELD n of a unit is a pool that absorbs hits before its hp (PIERCE passes it, ENERGY is absorbed twice, SONIC and DISRUPT break it, no regrow); 0 = v64-1 exactly
@@ -1200,6 +1210,32 @@ const PROTO_IDS: Dictionary = {
 @export_group("v68 G1 master lever (2026-12-01)")
 ## v68 G1 master lever (2026-12-01): 1 = the talent wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots (no adjacency, no chain seam), every talent has a netrun and a raid line (sheet effects_by_class_2026-12-01), the C2 faces (c2Net, c2Raid, benchTalentPct) are off; 0 = the v67-2 build exactly
 @export var wheel2: int = 0
+
+@export_group("v69 G2 (implPrice2)")
+## v69 G2 (implPrice2): the price of the dearest implant
+@export var impl_price_hi: int = 0
+## v69 G2 (implPrice2): the price of the cheapest implant
+@export var impl_price_lo: int = 0
+
+@export_group("v69 G2 (with scope2 1)")
+## v69 G2 (with scope2 1): 1 = every implant is priced above every other shop item, implPriceLo to implPriceHi by the old value order (old price, then id); 0 = the old prices
+@export var impl_price2: int = 0
+
+@export_group("v69 G2 BLACK BUDGET")
+## v69 G2 BLACK BUDGET: credits off every HQ (workshop) buy, at least 1 left
+@export var black_budget_off: int = 0
+
+@export_group("v69 G2 DEEP BENCH")
+## v69 G2 DEEP BENCH: operatives the bench (roster cap) holds more
+@export var deep_bench_add: int = 0
+
+@export_group("v69 G2 EARLY WARNING")
+## v69 G2 EARLY WARNING: rounds the raid wave preview shows further ahead
+@export var early_warn_rounds: int = 0
+
+@export_group("v69 G2 SAFEHOUSE")
+## v69 G2 SAFEHOUSE: operatives that may be active (fight in a raid) more; no raid slot is added
+@export var safehouse_add: int = 0
 
 
 func kind_name() -> String:

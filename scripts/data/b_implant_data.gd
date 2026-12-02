@@ -31,6 +31,11 @@ extends BTaggedData
 @export var raid_hook: Dictionary = {}
 @export var price_credits_old: int = 0
 @export var text_full: String = ""
+## SY29 (prototype G2, lever scope2): "ONE_OPERATIVE" = the implant belongs to one operative and is active when that operative runs
+## the street ("" = no carrier record; scope2 0). `price_credits_old` is then the pre-G2 price.
+@export var carrier: String = ""
+## SY29 (G2): the price before C4 and G2 (the value order of the G2 price table; generated, `price_credits_old` less the C4 add).
+@export var price_base: int = 0
 
 
 func kind_name() -> String:

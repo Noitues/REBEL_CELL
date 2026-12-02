@@ -221,9 +221,10 @@ static func strike(waves: Array, n: int, rank: Dictionary) -> void:
 
 ## The last round whose incoming wave the plan shows (page incoming view): the next round, one more per NODE asset
 ## (rule r_asset_peek), never past the last round.
-static func peek_last_round(s: BRaidState, k: RaidContent) -> int:
+## SY29 (G2 EARLY WARNING, page `wavePre`): `extra` rounds further ahead (BCampaignRaid.wave_pre; the raid engine never reads it).
+static func peek_last_round(s: BRaidState, k: RaidContent, extra: int = 0) -> int:
 	var nodes: int = int((s.d.get("assets", {}) as Dictionary).get(_asset_of(k, R_PEEK), 0)) * _asset_n(k, R_PEEK, s.lv)
-	return mini(s.lv.rounds, int(s.d["round"]) + 1 + nodes)
+	return mini(s.lv.rounds, int(s.d["round"]) + 1 + nodes + extra)
 
 
 static func _turrets(s: BRaidState, k: RaidContent, sites: Array, assets: Dictionary) -> Array:

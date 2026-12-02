@@ -186,7 +186,7 @@ func apply_levers(levers: Dictionary) -> PackedStringArray:
 			sync_talent_levers()
 		# SY16: the master levers (page CL.gap1129 / CL.gap1130) also gate the fight, street and reward numbers read through K.
 		var master: Dictionary = {}
-		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2"]:  # SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
+		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2"]:  # SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
 			if levers.has(mk) and K.levers.has(mk) and int(K.levers[mk]) != int(levers[mk]):
 				master[mk] = levers[mk]
 		if not master.is_empty():
@@ -200,13 +200,24 @@ func wheel_on() -> bool:
 
 
 ## PRS2: operatives the cell holds at most (bench included). The game: `roster_cap` (6); the prototype goldens: crewPlaces.
+## SY29 (G2, page rosterCap): DEEP BENCH adds `deepBenchAdd`.
 func roster_cap() -> int:
-	return sc.roster_cap if paired() else K.lv("crewPlaces")
+	if not paired():
+		return K.lv("crewPlaces")
+	return sc.roster_cap + (cc.deep_bench_add if c.doc_on(BCellDoctrine.PID_DEEP_BENCH) else 0)
 
 
 ## PRS2: operatives that fight in one raid at most. The game: `active_max` (4); the prototype goldens: everyone.
+## SY29 (G2, page activeMax): SAFEHOUSE adds `safehouseAdd` (no raid slot is added).
 func active_max() -> int:
-	return sc.active_max if paired() else maxi(K.lv("crewPlaces"), c.crew.size())
+	if not paired():
+		return maxi(K.lv("crewPlaces"), c.crew.size())
+	return sc.active_max + (cc.safehouse_add if c.doc_on(BCellDoctrine.PID_SAFEHOUSE) else 0)
+
+
+## SY29 (page `giveImp`): the implant joins the cell; with implantRaid or scope2 on, the carrier is noted too.
+func give_imp(k: String) -> void:
+	c.give_imp(k, cc.implant_raid != 0 or cc.scope2 != 0)
 
 
 ## SY21 (C2): hands the talent levers of the campaign config to the state its street fights read (BTalentBoth).
@@ -708,7 +719,7 @@ func _ops_move(a: String, b: String) -> Dictionary:
 			if ci >= 0:
 				add_op(k, c.cand[ci])
 				if ci < c.cand_imp.size() and not c.imps.has(c.cand_imp[ci]):
-					c.imps.append(c.cand_imp[ci])  # PRS1: the paired implant joins the cell
+					give_imp(c.cand_imp[ci])  # PRS1: the paired implant joins the cell
 		c.cand.clear()
 		c.cand_imp = PackedStringArray()
 		to_city(false)
@@ -784,7 +795,7 @@ func shop_why(w: String, x: String) -> Dictionary:
 			if c.hq_hp >= c.hq_max:
 				return _no(WHY_WS, {"rule": "hq_full"})
 			var aim: Dictionary = cell.repair_why(x)  # PCW1: `hq:W` mends the /root wedge W first
-			return aim if not aim.is_empty() else _lack(K.lv("shopHqCost"))
+			return aim if not aim.is_empty() else _lack(shop_hq_cost())
 		"remove", "upgrade":
 			var f: Dictionary = c.find_card(int(x)) if x.is_valid_int() else {}
 			if f.is_empty():
@@ -819,7 +830,7 @@ func shop_move(b: String) -> Dictionary:
 			c.credits -= K.lv("shopNet")
 			c.safety_net = true
 		"hq":
-			c.credits -= K.lv("shopHqCost")
+			c.credits -= shop_hq_cost()
 			cell.repair_aim(x)
 			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("shopHq"))
 		"remove":
@@ -839,14 +850,47 @@ func shop_move(b: String) -> Dictionary:
 
 # ---------------------------------------------------------------- the HQ workshop (ENGINE_ORDER E5)
 
-## Page `wsSlotCost(C)`: buySlot + buySlotStep x slots bought.
+## SY29 (G2, page `hqPay(C, c, rep, ws)`): the price of an HQ action. BLACK BUDGET: `blackBudgetOff` less, at least 1, on a workshop
+## buy (`ws`); HARDLINE: a /root repair (`rep`) costs half, rounded up, after it. Both read `doc_on`, which is false outside scope2.
+func hq_pay(cost: int, rep: bool, ws: bool) -> int:
+	var p: int = cost
+	if cc.scope2 != 0:
+		if ws and c.doc_on(BCellDoctrine.PID_BLACK_BUDGET):
+			p = maxi(1, p - cc.black_budget_off)
+		if rep and c.doc_on(BCellDoctrine.PID_HARDLINE):
+			p = int(ceil(float(p) / 2.0))
+	return p
+
+
+## SY29 (page `wsC(C, w)`): the credits workshop buy `w` (inv, dev, depot, vault, repair) costs now.
+func ws_cost(w: String) -> int:
+	match w:
+		"inv":
+			return hq_pay(K.lv("buyInv"), false, true)
+		"dev":
+			return hq_pay(K.lv("buyDevStar"), false, true)
+		"depot":
+			return hq_pay(K.lv("buyDepot"), false, true)
+		"vault":
+			return hq_pay(K.lv("buyVault"), false, true)
+	return hq_pay(K.lv("repairCost"), true, true)
+
+
+## SY29 (page `shopHqC(C)`): the safehouse shop's HQ repair; HARDLINE halves it, BLACK BUDGET does not apply (not a workshop buy).
+func shop_hq_cost() -> int:
+	return hq_pay(K.lv("shopHqCost"), true, false)
+
+
+## Page `wsSlotCost(C)`: buySlot + buySlotStep x slots bought (SY29: less BLACK BUDGET).
 func ws_slot_cost() -> int:
-	return K.lv("buySlot") + K.lv("buySlotStep") * int(c.up["slotsBought"])
+	return hq_pay(K.lv("buySlot") + K.lv("buySlotStep") * int(c.up["slotsBought"]), false, true)
 
 
-## Page `wsOrderCost(st)`: round(orderCost x orderStarMul ^ (star - 1)).
-func ws_order_cost(st: int) -> int:
-	return ProtoNum.js_round(float(K.lever("orderCost")) * pow(float(K.lever("orderStarMul")), maxi(1, st) - 1))
+## Page `wsOrderCost(st)`: round(orderCost x orderStarMul ^ (star - 1)). `priced` (page: a C is passed): the workshop's own order,
+## less BLACK BUDGET; the raid shop's order price is not an HQ action.
+func ws_order_cost(st: int, priced: bool = false) -> int:
+	var p: int = ProtoNum.js_round(float(K.lever("orderCost")) * pow(float(K.lever("orderStarMul")), maxi(1, st) - 1))
+	return hq_pay(p, false, true) if priced else p
 
 
 func _lack(cost: int) -> Dictionary:
@@ -865,21 +909,21 @@ func ws_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_WS, {"rule": "slot_max"})
 			return _lack(ws_slot_cost())
 		"inv":
-			return _no(WHY_WS, {"rule": "inv_max"}) if int(u["inv"]) >= K.lv("buyInvMax") else _lack(K.lv("buyInv"))
+			return _no(WHY_WS, {"rule": "inv_max"}) if int(u["inv"]) >= K.lv("buyInvMax") else _lack(ws_cost("inv"))
 		"dev":
 			var k: String = x.to_upper()
 			if not RK.devices.has(k) or not cr.workshop_devices.has(k):
 				return _no(WHY_WS, {"rule": "no_device", "kind": k})
-			return _no(WHY_WS, {"rule": "star2_already"}) if (u["dev"] as Dictionary).has(k) else _lack(K.lv("buyDevStar"))
+			return _no(WHY_WS, {"rule": "star2_already"}) if (u["dev"] as Dictionary).has(k) else _lack(ws_cost("dev"))
 		"repair":
 			if c.hq_hp >= c.hq_max:
 				return _no(WHY_WS, {"rule": "hq_full"})
 			var aim: Dictionary = cell.repair_why(x)  # PCW1: `repair:W` mends the /root wedge W the player picked
-			return aim if not aim.is_empty() else _lack(K.lv("repairCost"))
+			return aim if not aim.is_empty() else _lack(ws_cost("repair"))
 		"depot":
-			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(K.lv("buyDepot"))
+			return _no(WHY_WS, {"rule": "depot_max"}) if int(u["depot"]) >= K.lv("depotMax") else _lack(ws_cost("depot"))
 		"vault":
-			return _no(WHY_WS, {"rule": "vault_built"}) if int(u["vault"]) >= K.lv("vaultMax") else _lack(K.lv("buyVault"))
+			return _no(WHY_WS, {"rule": "vault_built"}) if int(u["vault"]) >= K.lv("vaultMax") else _lack(ws_cost("vault"))
 		"order":
 			if u.get("order") is Dictionary and not (u["order"] as Dictionary).is_empty():
 				return _no(WHY_WS, {"rule": "order_waiting", "order": u["order"]})
@@ -888,7 +932,7 @@ func ws_why(w: String, x: String) -> Dictionary:
 				return _no(WHY_WS, {"rule": "not_orderable", "weapon": p["k"]})
 			if int(p["st"]) < 1 or int(p["st"]) > K.lv("orderStarMax"):
 				return _no(WHY_WS, {"rule": "order_star", "most": K.lv("orderStarMax")})
-			return _lack(ws_order_cost(int(p["st"])))
+			return _lack(ws_order_cost(int(p["st"]), true))
 	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
 
 
@@ -936,24 +980,24 @@ func ws_move(b: String) -> Dictionary:
 			(u["slots"] as Dictionary)[id] = int((u["slots"] as Dictionary).get(id, 0)) + 1
 			u["slotsBought"] = int(u["slotsBought"]) + 1
 		"inv":
-			cost = K.lv("buyInv")
+			cost = ws_cost("inv")
 			u["inv"] = int(u["inv"]) + 1
 		"dev":
-			cost = K.lv("buyDevStar")
+			cost = ws_cost("dev")
 			(u["dev"] as Dictionary)[x.to_upper()] = true
 		"repair":
-			cost = K.lv("repairCost")
+			cost = ws_cost("repair")
 			cell.repair_aim(x)
 			c.hq_hp = mini(c.hq_max, c.hq_hp + K.lv("repairAmt"))
 		"depot":
-			cost = K.lv("buyDepot")
+			cost = ws_cost("depot")
 			u["depot"] = int(u["depot"]) + 1
 		"vault":
-			cost = K.lv("buyVault")
+			cost = ws_cost("vault")
 			u["vault"] = int(u["vault"]) + 1
 		"order":
 			var p: Dictionary = ws_order_parse(x)
-			cost = ws_order_cost(int(p["st"]))
+			cost = ws_order_cost(int(p["st"]), true)
 			u["order"] = {"k": p["k"], "st": p["st"]}
 	c.credits -= cost
 	(u["buys"] as Dictionary)[w] = int((u["buys"] as Dictionary)[w]) + 1
@@ -1033,6 +1077,10 @@ func reach_info(o: BOperativeState, s: Dictionary) -> Dictionary:
 	if not stationing():
 		return {"ok": true, "remote": false, "heat": 0}
 	var st: String = c.station_of(o.id)
+	if cc.scope2 != 0 and st != BCampaignState.HQ:  # SY29 (G2, page reachInfo): a disabled site launches nothing without SCORCHED EARTH
+		var at: Dictionary = c.site(st)
+		if not at.is_empty() and String(at["state"]) == "taken" and not c.doc_on(BCellDoctrine.PID_SCORCHED):
+			return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st, "op": o.cs, "rule": "disabled_site"}
 	if nbr_ids(st).has(s["id"]):
 		return {"ok": true, "remote": false, "heat": 0}
 	if st == BCampaignState.HQ and K.lv("remoteReach") == 1:
@@ -1041,7 +1089,7 @@ func reach_info(o: BOperativeState, s: Dictionary) -> Dictionary:
 	if st == BCampaignState.HQ:
 		for id in claimed_ids():
 			if nbr_ids(id).has(s["id"]):
-				return {"ok": true, "remote": true, "heat": K.lv("remoteHeat")}
+				return {"ok": true, "remote": true, "heat": 0 if c.ghost_go() else K.lv("remoteHeat")}
 		return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st}
 	return {"ok": false, "why": WHY_REACH, "site": s["id"], "from": st, "op": o.cs}
 
@@ -1101,7 +1149,7 @@ func pin_of(o: BOperativeState) -> String:
 
 ## Page `moveFree(C, o)`: pinRule 0 and 2 move for free.
 func move_free() -> bool:
-	return K.lv("pinRule") == 0 or K.lv("pinRule") == 2
+	return K.lv("pinRule") == 0 or K.lv("pinRule") == 2 or c.doc_on(BCellDoctrine.PID_ENTRENCH)  # SY29 (G2): ENTRENCH
 
 
 ## Page `restPrice(C).cr`: restationCost + restationStep x paid moves since the last raid.
@@ -1207,6 +1255,7 @@ func enter_site(id: String, op_id: int) -> Dictionary:
 		return why
 	var s: Dictionary = c.site(id)
 	var o: BOperativeState = c.op(op_id)
+	c.ghost_start(cc.scope2 != 0 and cell.on())  # SY29 (G2, page ghostStart)
 	if stationing():
 		stn()
 		var ri: Dictionary = reach_info(o, s)
@@ -1257,6 +1306,8 @@ func start_street(o: BOperativeState) -> Dictionary:
 	ss.start(d, o.id, opt)
 	c.fighter = 0
 	c.screen = BCampaignState.SCREEN_NETRUN
+	if c.doc_on(BCellDoctrine.PID_SUPPLY_LINES):  # SY29 (G2, page startStreet): SUPPLY LINES opens a payload page first
+		ss.supply_offer(o)
 	return _ok()
 
 
@@ -1389,16 +1440,8 @@ func _ws_price(w: String, x: String) -> int:
 	match w:
 		"slot":
 			return ws_slot_cost()
-		"inv":
-			return K.lv("buyInv")
-		"depot":
-			return K.lv("buyDepot")
-		"vault":
-			return K.lv("buyVault")
-		"repair":
-			return K.lv("repairCost")
-		"dev":
-			return K.lv("buyDevStar")
+		"inv", "depot", "vault", "repair", "dev":
+			return ws_cost(w)
 	return 0
 
 
@@ -1427,7 +1470,7 @@ func _nr_move(a: String, b: String) -> Dictionary:
 				add_op(String(e["id"]), e["roll"])
 			"imp":
 				c.credits -= price
-				c.imps.append(String(e["id"]))
+				give_imp(String(e["id"]))
 			"impup":
 				c.credits -= price
 				c.imp_up.append(String(e["id"]))
@@ -1453,9 +1496,10 @@ func _close_nr() -> void:
 
 ## Page `clearHeat(C, s)`: heatWin, + heatHack at a tier 3 site not taken back, - heatScrub at an open Heat objective.
 func clear_heat(s: Dictionary) -> int:
-	var h: int = K.lv("heatWin")
+	var ghost: bool = c.ghost_on()  # SY29 (G2, page clearHeatItems): inside GHOST PROTOCOL's netrun the positive items are 0
+	var h: int = 0 if ghost else K.lv("heatWin")
 	if int(s["tier"]) == TIERS and String(s["state"]) != "taken":
-		h += K.lv("heatHack")
+		h += 0 if ghost else K.lv("heatHack")
 	if bool(s["heatObj"]) and site_state(s) == "open":
 		h -= K.lv("heatScrub")
 	return h
@@ -1503,6 +1547,8 @@ func to_city(no_raid: bool) -> void:
 	if armory.on():
 		armory.prune()
 	c.district = {}
+	if cc.scope2 != 0:  # SY29 (G2, page toCity): GHOST PROTOCOL's netrun ends when the city is reached
+		c.ghost_live = 0
 	c.street = null
 	c.fighter = 0
 	c.screen = BCampaignState.SCREEN_MAP

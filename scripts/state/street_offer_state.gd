@@ -11,6 +11,8 @@ const K_EVENT := "event"
 var kind: String = K_REWARD
 # reward / lost
 var power_pick: bool = false
+## SY29 (G2 SUPPLY LINES, page `offer.supply`): the payload page a runner gets before the first node of a netrun.
+var supply: bool = false
 var for_op: int = 0
 var for_cs: String = ""
 var for_cls: String = ""
@@ -56,4 +58,6 @@ func digest() -> Dictionary:
 		"uq": {"opts": uq["opts"], "chance": uq["chance"], "roll": uq["roll"], "idx": uq["idx"], "done": uq["done"]} if not uq.is_empty() else null}
 	if pack_n >= 0:
 		r["packN"] = pack_n
+	if supply:
+		r["supply"] = true
 	return r

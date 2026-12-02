@@ -244,7 +244,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	q.row = row
 	q.arch = arch
 	q.pv = pv
-	q.imps = c.imps.duplicate()
+	q.imps = c.run_imps(op.id, K.lv("scope2") != 0)  # SY29 (G2, page runImps): the runner's own implants at scope2
 	# The page passes no impUp to a street fight (DECISIONS slice S5: prototype bug, mirrored for parity).
 	q.imp_up = PackedStringArray()
 	q.classes = PackedStringArray([op.cls])
@@ -398,8 +398,8 @@ func finish_fight() -> Dictionary:
 	if not won:
 		return street_death(op, rec, n)
 	if n.type == StreetNodeState.T_ELITE or (n.type == StreetNodeState.T_RACK and n.layer < s.depth):
-		heat_add(K.lv("heatElite"))
-		rec["heat"] = K.lv("heatElite")
+		heat_add(elite_heat())
+		rec["heat"] = elite_heat()
 	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
 		s.done = true
 	var pp: bool = K.lv("bossPrep") > 0 and s.d_st == 3 and n.type == StreetNodeState.T_RACK and n.layer == s.depth and not s.reclaim \
@@ -429,6 +429,32 @@ func finish_fight() -> Dictionary:
 	return _ok()
 
 
+## SY29 (G2 SUPPLY LINES, page `supplyOffer`): the runner takes one payload before the first node, on the ordinary reward page (card:K /
+## card:skip / reroll); the page then continues to the street map. OPEN SOURCE adds a card. Draws on the campaign stream like any reward.
+func supply_offer(op: BOperativeState) -> void:
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_REWARD
+	o.supply = true
+	o.for_op = op.id
+	o.for_cs = op.cs
+	o.for_cls = op.cls
+	o.cards = RewardRules.roll_offer(c, PackedStringArray([op.cls]), OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0)), false,
+		K.lv("rewardClass"), K)
+	o.imp_taken = true
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_REWARD
+
+
+## SY29 (page `eliteHeat(C)`): the Heat of an elite / mid rack win; 0 inside GHOST PROTOCOL's netrun.
+func elite_heat() -> int:
+	return 0 if c.ghost_on() else K.lv("heatElite")
+
+
+## SY29 (page `deathHeat(C)`): the Heat of a lost runner (heatDeath + min(3, tier)); 0 inside GHOST PROTOCOL's netrun.
+func death_heat(s: StreetState) -> int:
+	return 0 if c.ghost_on() else K.lv("heatDeath") + mini(3, s.d_st)
+
+
 ## Page `heatAdd(C, n)`: Heat within 0..heatMax; a raise across a raid mark not yet fired queues that raid.
 func heat_add(n: int) -> void:
 	var h0: int = c.heat
@@ -447,7 +473,7 @@ func street_death(op: BOperativeState, rec: Dictionary, n: StreetNodeState) -> D
 	var s: StreetState = c.street
 	s.dead = true
 	s.lost_cr = s.unb_credits
-	var dh: int = K.lv("heatDeath") + mini(3, s.d_st)
+	var dh: int = death_heat(s)
 	heat_add(dh)
 	rec["heat"] = dh
 	s.unb_credits = 0
@@ -587,10 +613,15 @@ func _reward_move(a: String, b: String) -> Dictionary:
 			return _reward_done()
 		if not o.imps.has(b):
 			return _no(WHY_NOT_OFFERED, {"implant": b})
-		c.imps.append(b)
+		_give_imp(b)
 		o.imp_taken = true
 		return _reward_done()
 	return _no(WHY_UNKNOWN, {"move": a})
+
+
+## SY29 (page `giveImp`): the implant joins the cell; with implantRaid or scope2 on, the carrier is noted too.
+func _give_imp(k: String) -> void:
+	c.give_imp(k, K.lv("implantRaid") != 0 or K.lv("scope2") != 0)
 
 
 func _uid() -> int:
@@ -773,7 +804,7 @@ func shop_move(w: String, x: String) -> Dictionary:
 			o.buy.remove_at(o.buy.find(x))
 		"buyimp":
 			c.spend(PriceRules.hag(c, PriceRules.implant_price(x, K)))
-			c.imps.append(x)
+			_give_imp(x)
 			o.imp_sale = ""
 		"upgrade":
 			if x == "":
@@ -857,7 +888,7 @@ func _event_move(a: String, b: String = "") -> Dictionary:
 		"implant":
 			if o.imp == "":
 				return _no(WHY_NO_IMPLANT)
-			c.imps.append(o.imp)
+			_give_imp(o.imp)
 			return next_floor()
 		"upgrade":
 			var why: Dictionary = stash_upgrade_why(b)

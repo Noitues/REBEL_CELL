@@ -28,8 +28,10 @@ func after_each() -> void:
 func _to_map(levers: Dictionary = {}) -> BCampaignSession:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
-	if not levers.is_empty():
-		g.apply_levers(levers)
+	var lv: Dictionary = levers.duplicate()
+	lv["scope2"] = 0  # SY29: the C1 + C3 faces are the scope2 0 rules (the shipped scope2 1 makes the doctrines campaign rules, test_sy29_g2)
+	lv["implPrice2"] = 0
+	g.apply_levers(lv)
 	var d := BJumpDriver.new()
 	d.gs = g
 	for i in 50:
@@ -75,18 +77,26 @@ func _fight(id: String, levers: Dictionary, moves_from: BCampaignSession) -> Tak
 	return g.c.fight
 
 
-func test_every_doctrine_row_states_both_faces_on_one_family() -> void:
-	assert_eq(BCellDoctrine.ids().size(), 7)
+## SY29 (G2): the rows carry the G2 values (one CAMPAIGN face); the seven stickers the C1 + C3 pass had keep their two faces in `effects_old`.
+func test_every_doctrine_row_states_one_campaign_face_and_the_old_faces() -> void:
+	assert_eq(BCellDoctrine.ids().size(), 12)
+	var old_n: int = 0
 	for id in BCellDoctrine.ids():
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(id)
-		assert_eq(d.scope, "BOTH", id)
-		assert_eq(d.family.size(), 1, id)
-		assert_ne(d.text_old, "", id)
-		var faces: Dictionary = {}
-		for e in d.effects:
-			faces[String(e["face"])] = true
-		assert_eq(faces.size(), 2, "%s: a netrun face and a raid face" % id)
-		assert_eq(d.proposal != "", id == SCORCH, id)
+		assert_eq(d.scope, "CAMPAIGN", id)
+		assert_eq(d.family.size(), 0, id)
+		assert_eq(d.effects.size(), 1, id)
+		assert_eq(String(d.effects[0]["face"]), "CAMPAIGN", id)
+		assert_eq(String(d.effects[0]["effect"]), d.effect, id)
+		assert_ne(d.page_rule, "", id)
+		if not BCellDoctrine.s2_only(d):
+			old_n += 1
+			assert_ne(d.text_old, "", id)
+			var faces: Dictionary = {}
+			for e in d.effects_old:
+				faces[String(e["face"])] = true
+			assert_eq(faces.size(), 2, "%s: a netrun face and a raid face before G2" % id)
+	assert_eq(old_n, 7, "seven stickers existed before G2")
 	assert_true(BCellDoctrine.check_all().is_empty(), str(BCellDoctrine.check_all()))
 
 
@@ -206,10 +216,14 @@ func test_the_text_line_follows_the_lever() -> void:
 		fail_test("no map")
 		return
 	var h: BCellDoctrineData = BCellDoctrine.doc_of(HARD)
-	assert_eq(g1.cell.text_of(h), "GUARD. Fights open with PLATING 1. Barricades +1 hp.")
+	# SY29: the C1 + C3 one-line text is not in the G2 export; scope2 0 shows the v53 line at both gapC1 values, scope2 1 the G2 line
+	assert_eq(g1.cell.text_of(h), "Barricades +1 hp.")
 	assert_eq(g0.cell.text_of(h), "Barricades +1 hp.")
-	assert_eq(g1.cell.text_field(h), "text")
+	assert_eq(g1.cell.text_field(h), "text_old")
 	assert_eq(g0.cell.text_field(h), "text_old")
+	var g2: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
+	assert_eq(g2.cell.text_of(h), "/root repairs cost half (rounded up).")
+	assert_eq(g2.cell.text_field(h), "text")
 	var s: BCellDoctrineData = BCellDoctrine.doc_of(SCORCH)
 	assert_eq(g1.cell.text_of(s), "A site lost in a raid costs the corp HQ 1 integrity.", "the held proposal shows what it does")
 

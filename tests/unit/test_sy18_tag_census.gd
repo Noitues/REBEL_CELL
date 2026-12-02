@@ -6,7 +6,7 @@ extends GutTest
 
 const CONTENT := "res://content"
 ## tag_check.js (tools/proto_web/export): "ok (457 tagged rows, 480 rows with ops, 480 hooked)".
-const TAGGED_ROWS := 457
+const TAGGED_ROWS := 462
 const HOOKED_ROWS := 480
 ## Folders of content/b whose rows count as tagged (they carry an object_type), besides the wheel talents and doctrines.
 const OBJECT_KINDS: Array[String] = ["card", "junk", "unique", "implant", "weapon", "mod", "device", "trait", "trait_synergy", "chain",
@@ -50,7 +50,7 @@ func test_tagged_rows_equal_the_export_census() -> void:
 		assert_eq(String(a["object_type"]), "SITE_ASSET")
 		n += 1
 	n += _rows["status"].size() + _rows["raid_counter"].size()  # tagged by state_id / answered_by_*, no object type
-	assert_eq(n, TAGGED_ROWS, "457 tagged rows (tag_check.js; SY24: +8 weapons; SY23: +4 units)")
+	assert_eq(n, TAGGED_ROWS, "462 tagged rows (tag_check.js; SY29: +5 doctrines; SY24: +8 weapons; SY23: +4 units)")
 	# SY19 (A2): every status has a state word and a state holder (the 12 null state_ids are mapped).
 	var v: BTagVocabData = TagVocab.vocab()
 	var holders: Dictionary = {}

@@ -23,7 +23,9 @@
   "weaponC6": 0,
   "boss1Ruled": 0,
   "tagReads2": 0,
-  "wheel2": 0
+  "wheel2": 0,
+  "scope2": 0,
+  "implPrice2": 0
  },
  "ops": "GUNNER+FIXER",
  "won": true,
