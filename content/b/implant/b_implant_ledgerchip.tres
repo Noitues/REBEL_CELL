@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "LEDGER CHIP"
 rarity = "uncommon"
-price_credits = 18
+price_credits = 36
 text = "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
@@ -28,25 +28,15 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN", "RAID")
-raid_half = {
-"effect": "talent_effect",
-"family": "FLOW",
-"lever": null,
-"percent": null,
-"talent_effect": "W_TILL",
-"text": "each kill pays +1 credit"
-}
-raid_hook = {
-"filters": [],
-"scaler": null,
-"trigger": "ON_RAID_START",
-"verb": "MODIFY_RULE"
-}
-price_credits_old = 14
-text_full = "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY). Raid: each kill pays +1 credit."
+applies_to = PackedStringArray("NETRUN")
+raid_half = {}
+raid_hook = {}
+price_credits_old = 18
+text_full = ""
+carrier = "ONE_OPERATIVE"
+price_base = 14
 object_type = "IMPLANT"
-scope = "BOTH"
+scope = "NETRUN"
 family = PackedStringArray("FLOW")
 tag_hook = {
 "filters": ["IF_COUNT"],

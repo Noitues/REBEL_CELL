@@ -333,27 +333,37 @@ BCardData.b_card_virus.display_name,VIRUS
 BCardData.b_card_warpath.display_name,WARPATH
 BCardData.b_card_weaken.display_name,WEAKEN
 BCardData.b_card_worm.display_name,WORM
+BCellDoctrineData.b_cell_doctrine_black_budget.display_name,BLACK BUDGET
+BCellDoctrineData.b_cell_doctrine_black_budget.text,Every HQ action costs 2 credits less (at least 1).
+BCellDoctrineData.b_cell_doctrine_deep_bench.display_name,DEEP BENCH
+BCellDoctrineData.b_cell_doctrine_deep_bench.text,The bench holds one more operative.
 BCellDoctrineData.b_cell_doctrine_discipline.display_name,CELL DISCIPLINE
-BCellDoctrineData.b_cell_doctrine_discipline.text,"RIG. Fights open with SHROUD 1. After a raid, each benched operative gains half the best XP."
+BCellDoctrineData.b_cell_doctrine_discipline.text,"After a raid, each benched operative gains half the XP of the best active one."
 BCellDoctrineData.b_cell_doctrine_discipline.text_old,"After a raid, each benched operative gains half the XP of the best active one."
+BCellDoctrineData.b_cell_doctrine_early_warning.display_name,EARLY WARNING
+BCellDoctrineData.b_cell_doctrine_early_warning.text,The raid's wave preview shows one round further ahead.
 BCellDoctrineData.b_cell_doctrine_entrench.display_name,ENTRENCH
-BCellDoctrineData.b_cell_doctrine_entrench.text,FUSE. Fights open with a TIME BOMB set on the strongest corp wedge. DUG IN steps +10 % damage.
+BCellDoctrineData.b_cell_doctrine_entrench.text,Stationing or moving an operative between sites is free.
 BCellDoctrineData.b_cell_doctrine_entrench.text_old,DUG IN steps hit 10 % harder (a planted operative gains +10 % damage per step on top of the usual).
 BCellDoctrineData.b_cell_doctrine_ghost.display_name,GHOST PROTOCOL
-BCellDoctrineData.b_cell_doctrine_ghost.text,INTEL. The first fight of a netrun starts with one corp wedge yours. Flankers arrive 1 round later.
+BCellDoctrineData.b_cell_doctrine_ghost.text,The first netrun after a raid adds no Heat.
 BCellDoctrineData.b_cell_doctrine_ghost.text_old,The first fight of each netrun starts with one corp wedge already yours.
 BCellDoctrineData.b_cell_doctrine_hardline.display_name,HARDLINE
-BCellDoctrineData.b_cell_doctrine_hardline.text,GUARD. Fights open with PLATING 1. Barricades +1 hp.
+BCellDoctrineData.b_cell_doctrine_hardline.text,/root repairs cost half (rounded up).
 BCellDoctrineData.b_cell_doctrine_hardline.text_old,Barricades +1 hp.
 BCellDoctrineData.b_cell_doctrine_leak.display_name,LEAK
-BCellDoctrineData.b_cell_doctrine_leak.text,INTEL. Combo: the reward page shows where the next raid comes from. The Resupply can be rerolled.
+BCellDoctrineData.b_cell_doctrine_leak.text,You see where the next raid comes from one step earlier.
 BCellDoctrineData.b_cell_doctrine_leak.text_old,Combo: the reward page also shows where the next raid comes from.
 BCellDoctrineData.b_cell_doctrine_open_source.display_name,OPEN SOURCE
-BCellDoctrineData.b_cell_doctrine_open_source.text,INTEL. One extra card choice on every reward page. One extra offer in the Resupply.
+BCellDoctrineData.b_cell_doctrine_open_source.text,One extra sticker choice on every reward page.
 BCellDoctrineData.b_cell_doctrine_open_source.text_old,One extra card choice on every reward page.
+BCellDoctrineData.b_cell_doctrine_safehouse.display_name,SAFEHOUSE
+BCellDoctrineData.b_cell_doctrine_safehouse.text,One more operative can be active.
 BCellDoctrineData.b_cell_doctrine_scorched.display_name,SCORCHED EARTH
-BCellDoctrineData.b_cell_doctrine_scorched.text,"CORRODE (PROPOSAL, K3 rework). Fights open with 1 virus on every corp wedge. Exposed units take 10 % more."
+BCellDoctrineData.b_cell_doctrine_scorched.text,"A netrun can still start from a disabled site, as if you owned it."
 BCellDoctrineData.b_cell_doctrine_scorched.text_old,A site lost in a raid costs the corp HQ 1 integrity.
+BCellDoctrineData.b_cell_doctrine_supply_lines.display_name,SUPPLY LINES
+BCellDoctrineData.b_cell_doctrine_supply_lines.text,Every runner picks a sticker reward at the start of a netrun.
 BChainData.b_chain_block_mend.text,A mended block heals +1 more for each unit pressing it that tick (up to 3) and hits every smasher for 2 (ignores armor).
 BChainData.b_chain_econ_combo.text,"A kill on a unit any chain touched, by an operative with an ECON source, pays +2 credits."
 BChainData.b_chain_held_bombard.text,"A splash, blast or mine on a HELD unit (stopped at a block, tarred, jammed, lured, redirected) deals x2, and +1 for each other held unit on its cell (up to +3)."
@@ -429,19 +439,16 @@ BEnemyData.b_enemy_w.display_name,Wrecker
 BEnemyData.b_enemy_z.display_name,Shade Rover
 BImplantData.b_implant_acidtip.display_name,ACID TIP
 BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
-BImplantData.b_implant_acidtip.text_full,Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS). Raid: +1 damage to a unit already hit this round.
 BImplantData.b_implant_antibody.display_name,ANTIBODY
 BImplantData.b_implant_antibody.text,Antibody: THROTTLED and JAMMED HAND never land on you.
 BImplantData.b_implant_autodoc.display_name,AUTO-DOC
 BImplantData.b_implant_autodoc.text,Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).
 BImplantData.b_implant_autoloader.display_name,AUTOLOADER
 BImplantData.b_implant_autoloader.text,Autoloader: TURRETs and NODEs that fire from a sticker (not a pointer) deal 1 more. Build: FIRE.
-BImplantData.b_implant_autoloader.text_full,Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal 1 more. Build: FIRE. Raid: +15% damage on every hit.
 BImplantData.b_implant_backdoor.display_name,BACKDOOR
 BImplantData.b_implant_backdoor.text,"BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not."
 BImplantData.b_implant_blastdoors.display_name,BLAST DOORS
 BImplantData.b_implant_blastdoors.text,Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.
-BImplantData.b_implant_blastdoors.text_full,Blast doors: a GUARD blocks 1 more hit. Build: BLOCK. Raid: barricades within 2 of its carrier mend 1 hp a tick.
 BImplantData.b_implant_buffered.display_name,BUFFERED CACHE
 BImplantData.b_implant_buffered.text,Buffered cache: the 4th sticker you play each turn draws 1 (DRAW).
 BImplantData.b_implant_capacitor.display_name,CAPACITOR
@@ -450,10 +457,8 @@ BImplantData.b_implant_chainrx.display_name,CHAIN REACTOR
 BImplantData.b_implant_chainrx.text,Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.
 BImplantData.b_implant_clusterpack.display_name,CLUSTER PACK
 BImplantData.b_implant_clusterpack.text,Cluster pack: the first area sticker you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).
-BImplantData.b_implant_clusterpack.text_full,Cluster pack: the first area card you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH). Raid: its carrier's splash damage +1.
 BImplantData.b_implant_cortex.display_name,OVERCLOCKED CORTEX
 BImplantData.b_implant_cortex.text,Overclocked cortex: start every fight with FOCUS 1.
-BImplantData.b_implant_cortex.text_full,Overclocked cortex: start every fight with FOCUS 1. Raid: +15% damage on every hit.
 BImplantData.b_implant_deadman.display_name,DEAD MAN'S SWITCH
 BImplantData.b_implant_deadman.text,"Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN)."
 BImplantData.b_implant_deepwell.display_name,DEEP WELL
@@ -462,7 +467,6 @@ BImplantData.b_implant_demolitions.display_name,DEMOLITIONS
 BImplantData.b_implant_demolitions.text,Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.
 BImplantData.b_implant_dossierchip.display_name,DOSSIER CHIP
 BImplantData.b_implant_dossierchip.text,Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).
-BImplantData.b_implant_dossierchip.text_full,Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK). Raid: +1 damage on hits at 4 or more nodes from the target.
 BImplantData.b_implant_emitter.display_name,SHROUD EMITTER
 BImplantData.b_implant_emitter.text,Shroud emitter: start every fight with SHROUD 2.
 BImplantData.b_implant_etching.display_name,ETCHING ACID
@@ -479,19 +483,16 @@ BImplantData.b_implant_gyrostab.display_name,GYRO STABILIZER
 BImplantData.b_implant_gyrostab.text,Gyro stabilizer: NUDGE draws 1 more sticker (POINTER).
 BImplantData.b_implant_hairtrigger.display_name,HAIR TRIGGER
 BImplantData.b_implant_hairtrigger.text,"Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first Integrity you lose is doubled) (CHAIN, FIRE)."
-BImplantData.b_implant_hairtrigger.text_full,"Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first Integrity you lose is doubled) (CHAIN, FIRE). Raid: +15% damage on every hit."
 BImplantData.b_implant_heatsink.display_name,HEATSINK
 BImplantData.b_implant_heatsink.text,Every corp protocol hit and counterattack deals 1 less to your segments.
 BImplantData.b_implant_hollowpoint.display_name,HOLLOW POINT
 BImplantData.b_implant_hollowpoint.text,"Hollow point: sticker hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH)."
-BImplantData.b_implant_hollowpoint.text_full,"Hollow point: card hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH). Raid: +15% damage on every hit."
 BImplantData.b_implant_hotstreak.display_name,HOT STREAK
 BImplantData.b_implant_hotstreak.text,Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.
 BImplantData.b_implant_ironhide.display_name,IRON HIDE
 BImplantData.b_implant_ironhide.text,"Iron hide: start every fight with PLATING 3, but your hand is 1 sticker smaller (BLOCK)."
 BImplantData.b_implant_ledgerchip.display_name,LEDGER CHIP
 BImplantData.b_implant_ledgerchip.text,Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).
-BImplantData.b_implant_ledgerchip.text_full,Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY). Raid: each kill pays +1 credit.
 BImplantData.b_implant_lens.display_name,EXPOSURE LENS
 BImplantData.b_implant_lens.text,Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.
 BImplantData.b_implant_livewire.display_name,LIVE WIRE
@@ -500,12 +501,10 @@ BImplantData.b_implant_longnudge.display_name,LONG NUDGE
 BImplantData.b_implant_longnudge.text,Long nudge: NUDGE shifts the corp spin by 2 instead of 1.
 BImplantData.b_implant_marksman.display_name,MARKSMAN CHIP
 BImplantData.b_implant_marksman.text,Marksman chip: sticker hits deal +1 on MARKED segments (MARK).
-BImplantData.b_implant_marksman.text_full,Marksman chip: card hits deal +1 on MARKED segments (MARK). Raid: +1 damage on hits at 4 or more nodes from the target.
 BImplantData.b_implant_momcell.display_name,MOMENTUM CELL
 BImplantData.b_implant_momcell.text,Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).
 BImplantData.b_implant_neural.display_name,NEURAL CACHE
 BImplantData.b_implant_neural.text,Neural cache: hand size +1. Build: DRAW.
-BImplantData.b_implant_neural.text_full,Neural cache: hand size +1. Build: DRAW. Raid: +1 reach.
 BImplantData.b_implant_overcharge.display_name,OVERCHARGE
 BImplantData.b_implant_overcharge.text,Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.
 BImplantData.b_implant_overseer.display_name,OVERSEER
@@ -518,13 +517,10 @@ BImplantData.b_implant_pilotlight.display_name,PILOT LIGHT
 BImplantData.b_implant_pilotlight.text,"Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once)."
 BImplantData.b_implant_plague.display_name,PLAGUE VECTOR
 BImplantData.b_implant_plague.text,Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.
-BImplantData.b_implant_plague.text_full,Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS. Raid: +1 damage to a unit already hit this round.
 BImplantData.b_implant_plated.display_name,PLATED CHASSIS
 BImplantData.b_implant_plated.text,Plated chassis: start every fight with PLATING 1.
-BImplantData.b_implant_plated.text_full,Plated chassis: start every fight with PLATING 1. Raid: barricades on nodes within 1 of its carrier +1 hp.
 BImplantData.b_implant_powercell.display_name,POWER CELL
 BImplantData.b_implant_powercell.text,Power cell: POWER stickers cost 1 less (never below 0). Build: POWER.
-BImplantData.b_implant_powercell.text_full,Power cell: POWER cards cost 1 less (never below 0). Build: POWER. Raid: +15% damage on every hit.
 BImplantData.b_implant_primed.display_name,PRIMED
 BImplantData.b_implant_primed.text,Primed: the first sticker you play each fight that takes a segment draws 2 stickers.
 BImplantData.b_implant_pyre.display_name,PYRE
@@ -533,20 +529,16 @@ BImplantData.b_implant_regulator.display_name,REGULATOR
 BImplantData.b_implant_regulator.text,Regulator: the free-sticker limit is gone (zero-cost stickers stay free). Build: ENERGY.
 BImplantData.b_implant_rootaccess.display_name,ROOT ACCESS
 BImplantData.b_implant_rootaccess.text,"Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
-BImplantData.b_implant_rootaccess.text_full,"Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE. Raid: each unit its carrier's jam hits takes 1 more."
 BImplantData.b_implant_shaped.display_name,SHAPED CHARGES
 BImplantData.b_implant_shaped.text,"Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH."
-BImplantData.b_implant_shaped.text_full,"Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH. Raid: its carrier's splash damage +1."
 BImplantData.b_implant_sleeper.display_name,SLEEPER CELL
 BImplantData.b_implant_sleeper.text,Sleeper cell: start every fight also owning the segment opposite your beachhead.
 BImplantData.b_implant_snapnudge.display_name,SNAP NUDGE
 BImplantData.b_implant_snapnudge.text,Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.
 BImplantData.b_implant_snare.display_name,SNARE
 BImplantData.b_implant_snare.text,"Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE)."
-BImplantData.b_implant_snare.text_full,"Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE). Raid: each unit its carrier's jam hits takes 1 more."
 BImplantData.b_implant_thorncoat.display_name,THORN COAT
 BImplantData.b_implant_thorncoat.text,Thorn coat: start every fight with THORNS 1.
-BImplantData.b_implant_thorncoat.text_full,Thorn coat: start every fight with THORNS 1. Raid: +1 armor against suppression.
 BImplantData.b_implant_tracker.display_name,TRACKER
 BImplantData.b_implant_tracker.text,Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.
 BImplantData.b_implant_viralload.display_name,VIRAL LOAD

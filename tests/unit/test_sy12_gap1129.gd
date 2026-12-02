@@ -47,9 +47,10 @@ func test_the_new_content_carries_the_flag_and_the_old_does_not() -> void:
 	var d: BCellDoctrineData = BCellDoctrine.doc_of(ENTRENCH)
 	assert_not_null(d, "ENTRENCH is imported")
 	assert_true(d.new_1129)
-	assert_eq(d.effect, BCellDoctrineData.FX_RAID_LEVER)
-	assert_eq(d.lever, "dugDmg")
-	assert_eq(d.amount, 10)
+	assert_eq(d.effect, BCellDoctrineData.FX_STATION_FREE, "SY29 (G2): ENTRENCH is the free restation rule")
+	# its V57 dugDmg face is the kept RAID face of the pre-G2 rows (scope2 0)
+	assert_eq(String(d.effects_old[1]["lever"]), "dugDmg")
+	assert_eq(int(d.effects_old[1]["amount"]), 10)
 	var n_old: int = 0
 	for id in BCellDoctrine.ids():
 		if id != ENTRENCH and not BCellDoctrine.doc_of(id).new_1129:
@@ -139,7 +140,7 @@ func test_doctrine_offers_entrench_only_with_gap1129() -> void:
 
 
 func test_entrench_raises_the_dug_damage_lever_of_the_raid() -> void:
-	var g: BCampaignSession = _session({"gap1129": 1})
+	var g: BCampaignSession = _session({"gap1129": 1, "scope2": 0})  # SY29: the raid lever is the scope2 0 rule
 	g.c.doc[0] = ENTRENCH
 	g.cell.refresh()
 	assert_eq(g.cell.fx("lever:dugDmg"), 10)

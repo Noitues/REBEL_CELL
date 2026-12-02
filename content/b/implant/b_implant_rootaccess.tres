@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "ROOT ACCESS"
 rarity = "uncommon"
-price_credits = 20
+price_credits = 41
 text = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false
@@ -29,25 +29,15 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN", "RAID")
-raid_half = {
-"effect": "talent_effect",
-"family": "JAM",
-"lever": null,
-"percent": null,
-"talent_effect": "W_SPIKE",
-"text": "each unit its carrier's jam hits takes 1 more"
-}
-raid_hook = {
-"filters": [],
-"scaler": null,
-"trigger": "ON_RAID_START",
-"verb": "MODIFY_RULE"
-}
-price_credits_old = 16
-text_full = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE. Raid: each unit its carrier's jam hits takes 1 more."
+applies_to = PackedStringArray("NETRUN")
+raid_half = {}
+raid_hook = {}
+price_credits_old = 20
+text_full = ""
+carrier = "ONE_OPERATIVE"
+price_base = 16
 object_type = "IMPLANT"
-scope = "BOTH"
+scope = "NETRUN"
 family = PackedStringArray("JAM")
 tag_hook = {
 "filters": ["IF_FAMILY"],

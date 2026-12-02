@@ -205,9 +205,13 @@ const CELL_CONFIG_FILE := "b_cell_config.tres"
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
 	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["object_type", "str"], ["scope", "str"], ["family", "strs"],
 	["campaign_tag", "str"], ["text_old", "str"], ["effects", "dicts"], ["proposal", "str"], ["replaces_effect", "bool"],
-	["id", "id"], ["proto_id", "str"]]
+	["effects_old", "dicts"], ["page_rule", "str"], ["id", "id"], ["proto_id", "str"]]
 ## SY20 (C1 + C3): doctrine fields a row may leave out (only SCORCHED EARTH carries `proposal` / `replaces_effect`), with their default.
-const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false}
+## SY29 (G2): the 18 implants the C4 pass priced `c4PriceAdd` higher (the export carries the sum as price_credits_old and no longer the halves).
+const C4_PRICED: Array[String] = ["ACIDTIP", "AUTOLOADER", "BLASTDOORS", "CLUSTERPACK", "CORTEX", "DOSSIERCHIP", "HAIRTRIGGER", "HOLLOWPOINT",
+	"LEDGERCHIP", "MARKSMAN", "NEURAL", "PLAGUE", "PLATED", "POWERCELL", "ROOTACCESS", "SHAPED", "SNARE", "THORNCOAT"]
+## SY29 (G2): `effects_old` / `page_rule` are on every G2 row of a doctrine the C1 + C3 pass had (the six new stickers have no old faces).
+const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false, "effects_old": [], "page_rule": ""}
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -1038,6 +1042,14 @@ func _proto_of(kind: String, row: Dictionary) -> String:
 	return String(row["id"])
 
 
+## The default of lever `id` in levers.json (0 when absent).
+func _lever_default(id: String) -> int:
+	for lv in export["levers"]["levers"]:
+		if String(lv["id"]) == id:
+			return int(lv["default"])
+	return 0
+
+
 ## Shapes the rows whose export form is not flat. Never changes a number; unknown keys are caught later.
 func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 	match kind:
@@ -1081,6 +1093,11 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 				row["cost_text"] = cd.get("tx")
 			# the power's own operations replace the prototype function: effect_fn is dropped, ops are required
 			row.erase("effect_fn")
+		"implant":
+			# SY29 (G2): `price_base` = the price before C4 and G2 (the value order of the G2 price table). The export's price_credits_old is
+			# the pre-G2 price, which includes the C4 add (c4PriceAdd) for the implants the C4 pass priced by value (a raid half, since removed).
+			var pre: int = int(row.get("price_credits_old", 0))
+			row["price_base"] = (pre - _lever_default("c4PriceAdd") if C4_PRICED.has(String(row["id"])) else pre) if pre > 0 else int(row.get("price_credits", 0))
 		"status":
 			row["runner_debuff"] = (export["statuses"]["debuffs"] as Array).has(row["id"])
 			row.erase("text_fn")

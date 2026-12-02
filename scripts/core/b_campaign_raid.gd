@@ -113,6 +113,15 @@ func thr_list() -> Array:
 	return out
 
 
+## SY29 (page `nextThr(C)`): the first Heat mark not fired yet, {mark, idx}; {} = none.
+func next_thr() -> Dictionary:
+	var t: Array = thr_list()
+	for i in t.size():
+		if not _c().fired.has(int(t[i])):
+			return {"mark": int(t[i]), "idx": i}
+	return {}
+
+
 ## Page `raidSeed(C)`.
 func raid_seed() -> int:
 	return ProtoRng.raid_seed_of(_c().seed, int(_c().rctx["seed"]), int(_c().rctx["st"]))
@@ -754,6 +763,12 @@ func doctrine_of(tier: String) -> String:
 		if b != null and pool.has(b.counter):
 			return b.counter
 	return pk
+
+
+## SY29 (G2, page `wsLv`: `o.wavePre`): the rounds EARLY WARNING lets the wave preview show further ahead (0 = none). Read only by the
+## preview (RaidSetup.peek_last_round), never by the raid engine.
+func wave_pre() -> int:
+	return g.cc.early_warn_rounds if _c().doc_on(BCellDoctrine.PID_EARLY_WARNING) else 0
 
 
 ## Page `wsLv(C)`: the workshop's raid levers (inventory, depot, Vault, device stars).
@@ -1865,7 +1880,9 @@ func stn_fallback() -> void:
 		var at: String = C.station_of(o.id)
 		if at != BCampaignState.HQ:
 			var st: Dictionary = C.site(at)
-			if st.is_empty() or String(st["state"]) != "claimed":
+			var held: bool = not st.is_empty() and (String(st["state"]) == "claimed" \
+				or (String(st["state"]) == "taken" and C.doc_on(BCellDoctrine.PID_SCORCHED)))  # SY29 (G2): SCORCHED EARTH keeps a cell on a disabled site
+			if not held:
 				C.stn_at[o.id] = BCampaignState.HQ
 				C.stn_n["fallback"] = int(C.stn_n["fallback"]) + 1
 

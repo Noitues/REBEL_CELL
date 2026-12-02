@@ -1727,22 +1727,35 @@ func _sy19_tag_v1_1() -> int:
 
 
 ## SY20 (C1 + C3): every cell doctrine states both faces, an opening face names a build the port can open with, SCORCHED EARTH is the held proposal.
+## SY20 (C1 + C3) as G2 left it (SY29): the seven stickers that existed before G2 keep their two old faces in `effects_old` (a NETRUN and a
+## RAID face, the kept one is the v53 effect) and `text_old`; every row now states ONE campaign face (scope CAMPAIGN) and the page rule.
 func _sy20_doctrine_faces() -> int:
 	var fails := 0
 	for id in BCellDoctrine.ids():
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(id))
+		if d.scope != "CAMPAIGN" or d.effects.size() != 1 or String(d.effects[0].get("face", "")) != "CAMPAIGN" or String(d.effects[0].get("effect", "")) != d.effect:
+			print("SY29 doctrine %s lacks its one CAMPAIGN face (scope CAMPAIGN, effects = [the effect])" % id)
+			fails += 1
+		if d.page_rule == "" or d.combo_of.size() != 0:
+			print("SY29 doctrine %s lacks its page rule or is a combo in the data" % id)
+			fails += 1
+		if BCellDoctrine.s2_only(d):
+			continue
 		var faces: Dictionary = {}
-		for e in d.effects:
+		var kept: int = 0
+		for e in d.effects_old:
 			faces[String(e.get("face", ""))] = true
-			if String(e.get("effect", "")) == BCellDoctrineData.FX_OPEN and not BCellDoctrineData.OPEN_TAGS.has(String(e.get("open_tag", ""))) and d.proposal == "":
+			if bool(e.get("kept", false)):
+				kept += 1
+			if String(e.get("effect", "")) == BCellDoctrineData.FX_OPEN and not BCellDoctrineData.OPEN_TAGS.has(String(e.get("open_tag", ""))) and String(id) != BCellDoctrine.ID_SCORCHED:  # SCORCHED EARTH: the held K3 proposal (VIRUS), never read
 				print("SY20 doctrine %s opens with a tag the port has no rider for" % id)
 				fails += 1
-		if d.text_old == "" or faces.size() != 2 or d.scope != "BOTH":
-			print("SY20 doctrine %s lacks a face, text_old or scope BOTH" % id)
+		if d.text_old == "" or faces.size() != 2 or kept != (0 if String(id) == BCellDoctrine.ID_SCORCHED else 1):
+			print("SY20 doctrine %s lacks its two old faces, a kept face (none for SCORCHED EARTH) or text_old" % id)
 			fails += 1
-		if (d.proposal != "") != (String(id) == "b_cell_doctrine_scorched"):
-			print("SY20 doctrine %s: only SCORCHED EARTH is the held proposal" % id)
-			fails += 1
+	if BCellDoctrine.ids().size() != 12:
+		print("SY29: %d doctrines, want 12" % BCellDoctrine.ids().size())
+		fails += 1
 	return fails
 
 
@@ -1902,29 +1915,27 @@ func _sy24_weapon_c6() -> int:
 	return fails
 
 
+## SY22 (C4) as G2 left it (SY29): no implant row carries a raid half; every row is scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE,
+## with the pre-G2 price (`price_credits_old`), the base price the G2 table sorts by (`price_base`) and a G2 price 32..45 at the shipped levers.
 func _sy22_implant_halves() -> int:
 	var fails := 0
 	var K: TakeoverContent = TakeoverContent.shared()
-	var talents: Dictionary = RaidContent.shared().talents
-	var n: int = 0
+	var lo: int = 1000
+	var hi: int = 0
 	for id in K.implants:
 		var d: BImplantData = K.implants[id] as BImplantData
-		if not BImplantRaid.has_half(d):
-			if d.price_credits_old != 0 or d.text_full != "" or not d.raid_hook.is_empty():
-				print("SY22 implant %s has no raid half but carries raid fields" % id)
-				fails += 1
-			continue
-		n += 1
-		var tok: String = BImplantRaid.token(d)
-		if d.scope != "BOTH" or not d.applies_to.has("RAID") or d.raid_hook.is_empty() or d.price_credits_old <= 0 or d.text_full == "":
-			print("SY22 implant %s lacks scope BOTH, applies_to RAID, a raid hook, the old price or the full text" % id)
+		if BImplantRaid.has_half(d) or d.text_full != "" or not d.raid_hook.is_empty():
+			print("SY29 implant %s still carries a raid half (G2 removed them)" % id)
 			fails += 1
-		if tok != BImplantRaid.TOKEN_PERCENT and not talents.has(tok):
-			print("SY22 implant %s: raid effect %s is no raid talent" % [id, tok])
+		if d.scope != "NETRUN" or d.applies_to != PackedStringArray(["NETRUN"]) or d.carrier != "ONE_OPERATIVE":
+			print("SY29 implant %s is not scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE" % id)
 			fails += 1
-	if n != 18:
-		print("SY22: %d implants with a raid half, want 18" % n)
+		if d.price_credits_old <= 0 or d.price_base <= 0 or d.price_base > d.price_credits_old:
+			print("SY29 implant %s lacks its pre-G2 price or its base price" % id)
+			fails += 1
+		lo = mini(lo, d.price_credits)
+		hi = maxi(hi, d.price_credits)
+	if K.implants.size() != 54 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
+		print("SY29: %d implants priced %d..%d, want 54 priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
 		fails += 1
 	return fails
-
-

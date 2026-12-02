@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "AUTOLOADER"
 rarity = "uncommon"
-price_credits = 22
+price_credits = 43
 text = "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
@@ -27,25 +27,15 @@ ops = {
 }]
 }
 rarity5 = "UNCOMMON"
-applies_to = PackedStringArray("NETRUN", "RAID")
-raid_half = {
-"effect": "percent_damage",
-"family": "SURGE",
-"lever": "imxPct",
-"percent": 15,
-"talent_effect": null,
-"text": "+15% damage on every hit"
-}
-raid_hook = {
-"filters": [],
-"scaler": null,
-"trigger": "ON_RAID_START",
-"verb": "MODIFY_RULE"
-}
-price_credits_old = 18
-text_full = "Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal 1 more. Build: FIRE. Raid: +15% damage on every hit."
+applies_to = PackedStringArray("NETRUN")
+raid_half = {}
+raid_hook = {}
+price_credits_old = 22
+text_full = ""
+carrier = "ONE_OPERATIVE"
+price_base = 18
 object_type = "IMPLANT"
-scope = "BOTH"
+scope = "NETRUN"
 family = PackedStringArray("SURGE")
 tag_hook = {
 "filters": ["IF_SCOPE"],

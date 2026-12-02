@@ -17,6 +17,24 @@ const MOVE_MOVE := "move"
 ## Stream salts (crack picks, milestone offers).
 const SALT_CRACK := 0x0D0C7
 const SALT_OFFER := 0x0D0C8
+## SY29 (G2, lever scope2): the stickers that were not on /root before G2 are offered at scope2 1 only (no `effects_old`); SCORCHED EARTH and
+## the LEAK combo kept their v68-3 shape in the page, not in the export (G2 exports the shipped scope2 1 values): at scope2 0 SCORCHED EARTH
+## is the v61 `scorch` bank (the K3 proposal faces are never read) and LEAK is the combo of GHOST PROTOCOL + OPEN SOURCE (both INFO).
+const ID_SCORCHED := "b_cell_doctrine_scorched"
+const ID_LEAK := "b_cell_doctrine_leak"
+const LEAK_COMBO: Array[String] = ["b_cell_doctrine_ghost", "b_cell_doctrine_open_source"]
+## The proto ids the G2 campaign rules are read by (page `docOn(C, pid)`).
+const PID_EARLY_WARNING := "EARLY_WARNING"
+const PID_SUPPLY_LINES := "SUPPLY_LINES"
+const PID_DEEP_BENCH := "DEEP_BENCH"
+const PID_SAFEHOUSE := "SAFEHOUSE"
+const PID_BLACK_BUDGET := "BLACK_BUDGET"
+const PID_HARDLINE := "HARDLINE"
+const PID_ENTRENCH := "ENTRENCH"
+const PID_GHOST := "GHOST_PROTOCOL"
+const PID_SCORCHED := "SCORCHED_EARTH"
+## The G2 effects whose key in `doc_fx` is the effect itself (the rules that existed before G2); every other sticker adds `d:<proto id>`.
+const S2_KEYED_BY_EFFECT: Array[String] = [BCellDoctrineData.FX_REWARD_CARDS, BCellDoctrineData.FX_ROUTE_PREVIEW, BCellDoctrineData.FX_BENCH_XP_PCT]
 
 static var _docs: Dictionary = {}
 static var _ids: Array = []
@@ -86,6 +104,30 @@ static func _share_tag(a: BCellDoctrineData, b: BCellDoctrineData) -> bool:
 
 func _c() -> BCampaignState:
 	return g.c
+
+
+## SY29 (page `CL.scope2`): the twelve doctrines are campaign rules only.
+func s2() -> bool:
+	return g.cc.scope2 != 0
+
+
+## SY29: the two parts of a combo sticker now (page `d.combo_of`: [] at scope2 1, where LEAK is a plain sticker).
+func combo_parts(d: BCellDoctrineData) -> PackedStringArray:
+	if s2():
+		return PackedStringArray()
+	if String(d.id) == ID_LEAK:
+		return PackedStringArray(LEAK_COMBO)
+	return d.combo_of
+
+
+## SY29: a sticker only G2 has (the five new campaign stickers); offered at scope2 1 only.
+static func s2_only(d: BCellDoctrineData) -> bool:
+	return d.effects_old.is_empty()
+
+
+## SY29 (page `docOn(C, pid)`): the sticker with proto id `pid` is on (scope2 1, the layer on, on an uncracked wedge).
+func doc_on(pid: String) -> bool:
+	return s2() and on() and fx("d:" + pid) > 0
 
 
 ## The doctrine and bench rules apply (a city-mode campaign with the layer on).
@@ -196,14 +238,17 @@ func refresh() -> void:
 		on_at[int(w)] = String(d.id)
 		_add_fx(C, d)
 	for id in ids():
+		if not offered(String(id)):  # page `for(const id of cellIds())`
+			continue
 		var d: BCellDoctrineData = docs()[id]
-		if not d.is_combo():
+		var parts: PackedStringArray = combo_parts(d)
+		if parts.is_empty():
 			continue
 		for w in ws:
 			var a: int = int(w)
 			var b: int = (a + 1) % maxi(1, C.hq_max)
 			if on_at.has(a) and on_at.has(b) and (
-					(on_at[a] == d.combo_of[0] and on_at[b] == d.combo_of[1]) or (on_at[a] == d.combo_of[1] and on_at[b] == d.combo_of[0])):
+					(on_at[a] == parts[0] and on_at[b] == parts[1]) or (on_at[a] == parts[1] and on_at[b] == parts[0])):
 				C.doc_combos.append({"id": String(id), "wedges": [a, b]})
 				_add_fx(C, d)
 				break
@@ -228,26 +273,36 @@ static func face_key(e: Dictionary) -> String:
 ## on; the kept face is the sticker's old effect); SCORCHED EARTH (the K3 proposal, not ported) keeps its v61 effect at both values.
 ## At gapC1 0 the old single effect, as before.
 func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
-	if g.cc.gap_c1 != 0 and d.proposal == "":
-		for e in d.effects:
+	if s2():  # SY29 (page `d.s2.fx`): the sticker's one campaign rule; nothing reaches a fight cfg, a raid roster or a raid lever
+		var key: String = d.effect if S2_KEYED_BY_EFFECT.has(d.effect) else "d:" + d.proto_id
+		C.doc_fx[key] = int(C.doc_fx.get(key, 0)) + d.amount
+		return
+	if String(d.id) == ID_SCORCHED:  # the K3 proposal is not ported: its v61 effect at both gapC1 values
+		C.doc_fx[BCellDoctrineData.FX_SCORCH] = int(C.doc_fx.get(BCellDoctrineData.FX_SCORCH, 0)) + 1
+		return
+	if g.cc.gap_c1 != 0:
+		for e in d.effects_old:
 			var net: bool = String(e["face"]) == BCellDoctrineData.FACE_NETRUN
 			if not bool(e.get("kept", false)) and (g.cc.c1_net == 0 if net else g.cc.c1_raid == 0):
 				continue
 			var fk: String = face_key(e)
 			C.doc_fx[fk] = int(C.doc_fx.get(fk, 0)) + int(e["amount"])
 		return
-	var k: String = fx_key(d)
-	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount
+	for e in d.effects_old:  # gapC1 0: the v53 single effect = the kept face
+		if bool(e.get("kept", false)):
+			var k: String = face_key(e)
+			C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + int(e["amount"])
+			return
 
 
 ## SY20 (page `text` getter): the one-line text of both faces at gapC1 1, the v53 text at 0 (and for the held proposal).
 func text_of(d: BCellDoctrineData) -> String:
-	return d.text if g.cc.gap_c1 != 0 and d.proposal == "" else d.text_old
+	return d.text if s2() else d.text_old
 
 
 ## The TextDb field a view reads for the doctrine line (`text` at gapC1 1, `text_old` at 0).
 func text_field(d: BCellDoctrineData) -> String:
-	return "text" if g.cc.gap_c1 != 0 and d.proposal == "" else "text_old"
+	return "text" if s2() else "text_old"
 
 
 ## SY8: the page's digest `cell` block (replay_golden.js digestOf, V53): /root damage, stickers, milestones, effect totals, combos, bench.
@@ -318,7 +373,10 @@ static func offer_seed(c_seed: int, n: int) -> int:
 
 ## SY12 (page `cellIds`): a sticker the 1129 gap pass added is offered only while the campaign lever gap1129 is on.
 func offered(id: String) -> bool:
-	return not (docs()[id] as BCellDoctrineData).new_1129 or g.cc.gap1129 != 0
+	var d: BCellDoctrineData = docs()[id]
+	if s2_only(d) and not s2():  # SY29 (page `cellIds`): the five G2 stickers need scope2
+		return false
+	return not d.new_1129 or g.cc.gap1129 != 0
 
 
 ## A pick of up to pick_n pick stickers not on /root yet (id order shuffled on the offer stream).
@@ -329,7 +387,7 @@ func roll_offer() -> PackedStringArray:
 	for id in ids():
 		if not offered(id):
 			continue
-		if not (docs()[id] as BCellDoctrineData).is_combo() and not placed.has(id):
+		if combo_parts(docs()[id] as BCellDoctrineData).is_empty() and not placed.has(id):
 			pool.append(id)
 	ProtoRng.from_state(offer_seed(C.seed, C.doc_ms.size())).shuffle(pool)
 	return PackedStringArray(pool.slice(0, cfg.pick_n))
@@ -400,6 +458,11 @@ func leak_route() -> Dictionary:
 		return {}
 	var C := _c()
 	if C.raid_q.is_empty():
+		if s2():  # SY29 (page cellLeak): the route of the raid at the next unfired Heat threshold, before it is queued
+			var nx: Dictionary = g.raid.next_thr()
+			if nx.is_empty():
+				return {"queued": false}
+			return {"queued": false, "early": true, "mark": int(nx["mark"]), "route": g.raid.route_for(int(nx["mark"]))}
 		return {"queued": false}
 	return {"queued": true, "route": g.raid.route_for(int(C.raid_q[0]))}
 
@@ -512,6 +575,8 @@ func after_raid(site_raid: bool, held: bool, site_lost: bool, xp0: Dictionary, t
 		r["bench"] = bench_pay(took)
 	if site_raid and held:
 		C.doc_held += 1
+	if s2():  # SY29 (page `if(CL.scope2)K.ghostArm=1`): GHOST PROTOCOL's netrun is the first one after any raid
+		C.ghost_arm = 1
 	if site_raid and site_lost and fx(BCellDoctrineData.FX_SCORCH) > 0:
 		C.scorch += fx(BCellDoctrineData.FX_SCORCH)
 		r["scorch"] = fx(BCellDoctrineData.FX_SCORCH)

@@ -5,19 +5,26 @@
 [resource]
 script = ExtResource("1_d")
 display_name = "HARDLINE"
-text = "GUARD. Fights open with PLATING 1. Barricades +1 hp."
+text = "/root repairs cost half (rounded up)."
 tags = PackedStringArray("WAR")
-effect = "raid_lever"
+effect = "root_repair_half"
 amount = 1
-lever = "devBarHp"
+lever = ""
 combo_of = PackedStringArray()
 new_1129 = false
 object_type = "CELL_DOCTRINE"
-scope = "BOTH"
-family = PackedStringArray("GUARD")
+scope = "CAMPAIGN"
+family = PackedStringArray()
 campaign_tag = "WAR"
 text_old = "Barricades +1 hp."
 effects = [{
+"amount": 1,
+"effect": "root_repair_half",
+"face": "CAMPAIGN"
+}]
+proposal = ""
+replaces_effect = false
+effects_old = [{
 "amount": 1,
 "effect": "open",
 "face": "NETRUN",
@@ -29,7 +36,6 @@ effects = [{
 "kept": true,
 "lever": "devBarHp"
 }]
-proposal = ""
-replaces_effect = false
+page_rule = "HQ: ws:repair and shop:hq (/root repairs) cost ceil(price / 2), after BLACK BUDGET"
 id = &"b_cell_doctrine_hardline"
 proto_id = "HARDLINE"

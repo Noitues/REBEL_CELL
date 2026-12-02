@@ -6,10 +6,13 @@ extends RefCounted
 ## W_RIG; they join the operative's effect list through TalentWheel.fx_ids, the page's fxOf) or IMPCT (imxPct percent damage through
 ## the DUG IN fraction carry). implantRaid 0 = SY21 exactly (old prices, netrun text, no effect list on the roster).
 ##
-## HELD (designer has not ruled): the page's implant CARRIER rule (one operative carries each implant; only carriers get the raid
-## half; a lost carrier's implants pass to the lowest id). NOT ported. Port default: the cell holds its implants (cell-wide today),
-## so the raid half of every owned implant applies to every REAL operative fielded in the raid (a raid bot carries none). Parity holds
-## because every golden runs at implantRaid 0. Nothing here draws from a stream.
+## SY29 (prototype G2, lever scope2): the raid halves are OFF at scope2 1 and the export no longer carries them (`raid_half` is {} on every
+## row; `has_half` is false): an implant is netrun-only, belongs to one operative and is active when that operative runs the street
+## (BCampaignState.give_imp / run_imps; the old HELD carrier question is ruled and ported). This file keeps the PRICE rules: the old
+## price (`price_base`, generated from the export's pre-G2 `price_credits_old` less the C4 add of the 18 implants that had a half),
+## the scope2 0 price with the C4 add, and the G2 price table (`implPrice2`).
+##
+## Nothing here draws from a stream.
 
 const EFFECT_TALENT := "talent_effect"
 ## The effect token of the percent-damage half (page `C4H[k].tok === "IMPCT"`).
@@ -30,9 +33,9 @@ static func token(d: BImplantData) -> String:
 	return TOKEN_PERCENT
 
 
-## True when the implant's raid half is on (page c4Has: lever implantRaid and a half).
+## True when the implant's raid half is on (page c4Has: lever implantRaid, a half, and not scope2).
 static func on(d: BImplantData, K: TakeoverContent) -> bool:
-	return has_half(d) and K.lv("implantRaid") != 0
+	return has_half(d) and K.lv("implantRaid") != 0 and K.lv("scope2") == 0
 
 
 ## Page `c4Ln`: the half's line, IMPCT with the imxPct number of the raid levers.
@@ -42,13 +45,37 @@ static func line(d: BImplantData, imx_pct: int) -> String:
 	return String(d.raid_half.get("text", ""))
 
 
-## Page `impP(k)`: the old price, plus c4PriceAdd when implantRaid and c4Price are on and the implant has a half.
+## Page `impBase(k)`: the implant's own price before C4 and G2 (the value order of the G2 price table).
+static func base_price(d: BImplantData, _K: TakeoverContent) -> int:
+	return d.price_base
+
+
+## Page `impPrice2(k)`: the implants in the old value order (old price, then id) take the prices implPriceLo .. implPriceHi in equal
+## steps, rounded.
+static func price2(d: BImplantData, K: TakeoverContent) -> int:
+	var ids: Array = K.implants.keys()
+	IdSort.sort_ids(ids)
+	var order: Array = []
+	for id in ids:
+		order.append([base_price(K.implants[id] as BImplantData, K), String(id)])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and String(a[1]) < String(b[1])))
+	var rank: int = 0
+	for i in order.size():
+		if String(order[i][1]) == String(d.proto_id):
+			rank = i
+	var lo: int = K.lv("implPriceLo")
+	return lo + ProtoNum.js_round(float(K.lv("implPriceHi") - lo) * float(rank) / float(maxi(1, order.size() - 1)))
+
+
+## Page `impP(k)` (before the haggle): at scope2 with implPrice2 the G2 table; else the old price, plus c4PriceAdd while implantRaid and
+## c4Price are on at scope2 0 and the implant is one the C4 pass priced.
 static func price(d: BImplantData, K: TakeoverContent) -> int:
-	if on(d, K) and K.lv("c4Price") != 0 and d.price_credits_old > 0:
-		return d.price_credits_old + K.lv("c4PriceAdd")
-	if has_half(d) and d.price_credits_old > 0:
-		return d.price_credits_old
-	return d.price_credits
+	if K.lv("scope2") != 0 and K.lv("implPrice2") != 0:
+		return price2(d, K)
+	var p: int = base_price(d, K)
+	if K.lv("scope2") == 0 and K.lv("implantRaid") != 0 and K.lv("c4Price") != 0 and d.price_credits_old > d.price_base:
+		p += K.lv("c4PriceAdd")  # an implant the C4 pass priced by value: its pre-G2 price already holds the add
+	return p
 
 
 ## The text a tooltip shows: `text_full` (netrun text + the raid line) while the half is on, else `text` (the netrun text).

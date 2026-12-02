@@ -177,6 +177,12 @@ var scorch: int = 0
 ## [{id, wedges: [a, b]}].
 var doc_fx: Dictionary = {}
 var doc_combos: Array[Dictionary] = []
+## SY29 (prototype G2, scope2; page `K.ghostArm` / `K.ghostLive`): GHOST PROTOCOL. A raid has resolved and no netrun has started since
+## (armed); the first netrun launched then is the live one until the city is reached again. Not in the page digest.
+var ghost_arm: int = 0
+var ghost_live: int = 0
+## SY29 (page `C.impOwn`): implant id -> the operative id that carries it (scope2 or implantRaid; empty = none recorded).
+var imp_own: Dictionary = {}
 
 
 ## Page `siteOf(C, id)`: the site dictionary or {}.
@@ -190,6 +196,77 @@ func site(id: String) -> Dictionary:
 ## Page `stOf(C, o)`: where an operative is stationed.
 func station_of(op_id: int) -> String:
 	return String(stn_at.get(op_id, HQ))
+
+
+## SY29 (page `docOn(C, pid)`): the G2 sticker with proto id `pid` is on. `doc_fx` holds the `d:` keys at scope2 1 only (BCellDoctrine
+## refresh; empty outside city mode and under a cracked wedge), so this needs no lever of its own.
+func doc_on(pid: String) -> bool:
+	return int(doc_fx.get("d:" + pid, 0)) > 0
+
+
+## SY29 (page `ghostGo`): a netrun launched now is GHOST PROTOCOL's (armed, or live already), the sticker on.
+func ghost_go() -> bool:
+	return (ghost_live != 0 or ghost_arm != 0) and doc_on(BCellDoctrine.PID_GHOST)
+
+
+## SY29 (page `ghostOn`): inside GHOST PROTOCOL's netrun with the sticker on (its Heat numbers are 0).
+func ghost_on() -> bool:
+	return ghost_live != 0 and doc_on(BCellDoctrine.PID_GHOST)
+
+
+## SY29 (page `ghostStart`, scope2 and the layer on): a launch uses up the armed netrun (live until the city is reached again).
+func ghost_start(scope2_on: bool) -> void:
+	if scope2_on and ghost_arm != 0:
+		ghost_arm = 0
+		ghost_live = 1
+
+
+## SY29 (page `c4Pick`): who carries an implant earned now: the street's runner, else the operative with the fewest (lowest id on a tie).
+func pick_carrier() -> int:
+	if street != null and op(street.op) != null:
+		return street.op
+	var best: BOperativeState = null
+	var best_n: int = 0
+	for o in crew:
+		var n: int = 0
+		for k in imps:
+			if int(imp_own.get(String(k), -1)) == o.id:
+				n += 1
+		if best == null or n < best_n or (n == best_n and o.id < best.id):
+			best = o
+			best_n = n
+	return best.id if best != null else -1
+
+
+## SY29 (page `c4Carrier`): the operative that carries implant `k`; a lost carrier's implants pass to the lowest id.
+func carrier_of(k: String) -> int:
+	var w: int = int(imp_own.get(k, -1))
+	if w >= 0 and op(w) != null:
+		return w
+	var low: int = -1
+	for o in crew:
+		if low < 0 or o.id < low:
+			low = o.id
+	return low
+
+
+## SY29 (page `giveImp(C, k)`): the implant joins the cell; `record` (implantRaid or scope2) also notes who carries it.
+func give_imp(k: String, record: bool) -> void:
+	imps.append(k)
+	if record and not crew.is_empty():
+		imp_own[k] = pick_carrier()
+
+
+## SY29 (page `runImps(C, op)`): the implants a street fight brings: at scope2 the ones the runner carries (when carriers are
+## recorded), else all of them.
+func run_imps(op_id: int, scope2_on: bool) -> PackedStringArray:
+	if not scope2_on or imp_own.is_empty():
+		return imps.duplicate()
+	var out := PackedStringArray()
+	for k in imps:
+		if carrier_of(String(k)) == op_id:
+			out.append(k)
+	return out
 
 
 ## The operative with id `op_id`, or null.

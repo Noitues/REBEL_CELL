@@ -11,7 +11,19 @@ const FX_BENCH_XP_PCT := "bench_xp_pct"
 const FX_REWARD_CARDS := "reward_cards"
 const FX_RAID_LEVER := "raid_lever"
 const FX_ROUTE_PREVIEW := "route_preview"
-const EFFECTS: Array[String] = [FX_FIRST_FIGHT_WEDGE, FX_SCORCH, FX_BENCH_XP_PCT, FX_REWARD_CARDS, FX_RAID_LEVER, FX_ROUTE_PREVIEW]
+## SY29 (G2, lever scope2): the campaign rules of the twelve stickers.
+const FX_HQ_ACTION_DISCOUNT := "hq_action_discount"
+const FX_BENCH_CAP := "bench_cap"
+const FX_ACTIVE_CAP := "active_cap"
+const FX_WAVE_PREVIEW := "wave_preview"
+const FX_START_REWARD := "start_reward"
+const FX_LAUNCH_FROM_TAKEN := "launch_from_taken"
+const FX_STATION_FREE := "station_free"
+const FX_ROOT_REPAIR_HALF := "root_repair_half"
+const FX_FIRST_NETRUN_NO_HEAT := "first_netrun_no_heat"
+const EFFECTS: Array[String] = [FX_FIRST_FIGHT_WEDGE, FX_SCORCH, FX_BENCH_XP_PCT, FX_REWARD_CARDS, FX_RAID_LEVER, FX_ROUTE_PREVIEW,
+	FX_HQ_ACTION_DISCOUNT, FX_BENCH_CAP, FX_ACTIVE_CAP, FX_WAVE_PREVIEW, FX_START_REWARD, FX_LAUNCH_FROM_TAKEN, FX_STATION_FREE,
+	FX_ROOT_REPAIR_HALF, FX_FIRST_NETRUN_NO_HEAT]
 ## The tags a doctrine carries (the colored tag stickers).
 const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 
@@ -42,6 +54,11 @@ const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 @export var effects: Array[Dictionary] = []
 @export var proposal: String = ""
 @export var replaces_effect: bool = false
+## SY29 (prototype G2, lever scope2): the faces the sticker had before G2 (the C1 + C3 NETRUN / RAID faces; [] = none, the six new
+## stickers are G2 only), and the page rule line (where the campaign rule fires). `effect` / `amount` / `text` are the G2 values;
+## `text_old` the v53 text; at scope2 0 the sticker reads `effects_old` (the kept face = the v53 effect).
+@export var effects_old: Array[Dictionary] = []
+@export var page_rule: String = ""
 ## The fight opening bonus tags a doctrine face may name (a build's implant rider; VIRUS is the held SCORCHED EARTH proposal).
 const OPEN_TAGS: Array[String] = ["BLOCK", "POWER", "DELAY"]
 const FACE_NETRUN := "NETRUN"

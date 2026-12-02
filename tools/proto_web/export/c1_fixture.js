@@ -7,7 +7,7 @@
 "use strict";
 const path = require("path");
 const X = require(path.join(__dirname, "..", "balance", "load.js"));
-X.CL.aimRepair = 1; X.FCS.bot = 1;
+X.CL.aimRepair = 1; X.FCS.bot = 1; X.CL.scope2 = 0; X.CL.implPrice2 = 0;/* G2 (v69-1): this fixture checks the C1 + C3 faces; the scope2 rules are in g2_fixture.js */
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };
 const doc = id => "b_cell_doctrine_" + id;

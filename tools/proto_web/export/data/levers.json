@@ -66,6 +66,14 @@
    "config": "campaign"
   },
   {
+   "id": "blackBudgetOff",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v69 G2 BLACK BUDGET",
+   "description": "v69 G2 BLACK BUDGET: credits off every HQ (workshop) buy, at least 1 left",
+   "config": "campaign"
+  },
+  {
    "id": "blastBossPct",
    "domain": "campaign",
    "default": 0,
@@ -445,6 +453,14 @@
    "config": "campaign"
   },
   {
+   "id": "deepBenchAdd",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v69 G2 DEEP BENCH",
+   "description": "v69 G2 DEEP BENCH: operatives the bench (roster cap) holds more",
+   "config": "campaign"
+  },
+  {
    "id": "depotMax",
    "domain": "campaign",
    "default": 2,
@@ -674,6 +690,14 @@
    "default": 1,
    "group": "Device star 2",
    "description": "Device star 2: Tar skipped moves added",
+   "config": "campaign"
+  },
+  {
+   "id": "earlyWarnRounds",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v69 G2 EARLY WARNING",
+   "description": "v69 G2 EARLY WARNING: rounds the raid wave preview shows further ahead",
    "config": "campaign"
   },
   {
@@ -1094,6 +1118,31 @@
    "group": null,
    "description": "v64 master lever for the C4 gap drop (2026-12-01): 1 = 18 of the 54 implants carry a RAID half (scope BOTH, applies_to NETRUN + RAID): the operative that carries the implant gets one existing raid effect (the same number a minor talent of the family grows, or imxPct percent damage) while it is in the raid; the netrun effect is untouched; 0 = v63-1 exactly",
    "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "implPrice2",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v69 G2 (with scope2 1)",
+   "description": "v69 G2 (with scope2 1): 1 = every implant is priced above every other shop item, implPriceLo to implPriceHi by the old value order (old price, then id); 0 = the old prices",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "implPriceHi",
+   "domain": "campaign",
+   "default": 45,
+   "group": "v69 G2 (implPrice2)",
+   "description": "v69 G2 (implPrice2): the price of the dearest implant",
+   "config": "campaign"
+  },
+  {
+   "id": "implPriceLo",
+   "domain": "campaign",
+   "default": 32,
+   "group": "v69 G2 (implPrice2)",
+   "description": "v69 G2 (implPrice2): the price of the cheapest implant",
    "config": "campaign"
   },
   {
@@ -1872,6 +1921,23 @@
    "default": 30,
    "group": "Runner health",
    "description": "Runner health: SAPPER",
+   "config": "campaign"
+  },
+  {
+   "id": "safehouseAdd",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v69 G2 SAFEHOUSE",
+   "description": "v69 G2 SAFEHOUSE: operatives that may be active (fight in a raid) more; no raid slot is added",
+   "config": "campaign"
+  },
+  {
+   "id": "scope2",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v69 G2 master lever (designer 2026-12-01, effects-by-class sheet round 3): 1 = the twelve cell doctrines are campaign rules only (nothing changes inside a fight or a raid; the old fight / raid faces of the C1 + C3 pass, the combo LEAK and the old SCORCHED EARTH bank are off) and no implant acts in a raid (the C4 raid halves are off; an implant belongs to one operative and is active when that operative is the runner); 0 = v68-3 exactly",
+   "old_value": 0,
    "config": "campaign"
   },
   {

@@ -42,8 +42,10 @@ func test_save_load_continue_equals_the_no_save_run() -> void:
 	assert_eq(bad.size(), 0, "\n".join(bad))
 
 
-func _short() -> BCampaignSession:
+func _short(levers: Dictionary = {}) -> BCampaignSession:
 	var gs := BCampaignSession.new_campaign(2)
+	if not levers.is_empty():
+		gs.apply_levers(levers)
 	for m in _moves("01_seed2_won.json").slice(0, 60):
 		gs.move(String(m))
 	return gs
@@ -70,8 +72,8 @@ func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
 
 func test_sy28_a_format_7_save_migrates_to_wheel2_0() -> void:
 	var sv: Dictionary = BCampaignSave.save(_short())
-	assert_eq(BCampaignSave.VERSION, 8, "SY28 bumped the save format to 8 (the save says wheel2)")
-	assert_true(sv.has("wheel2"), "a format 8 save says the campaign's wheel2")
+	assert_eq(BCampaignSave.VERSION, 9, "SY29 bumped the save format to 9 (the save says scope2 and implPrice2; SY28: 8 = wheel2)")
+	assert_true(sv.has("wheel2"), "a format 8 or 9 save says the campaign's wheel2")
 	var old: Dictionary = sv.duplicate(true)
 	old["version"] = 7
 	old.erase("wheel2")
@@ -80,6 +82,37 @@ func test_sy28_a_format_7_save_migrates_to_wheel2_0() -> void:
 	assert_true(r is BCampaignSession, "a format 7 save still loads: %s" % str(r))
 	if r is BCampaignSession:
 		assert_eq((r as BCampaignSession).c.w2, 0, "and replays at wheel2 0")
+
+
+## SY29: a format 9 save says its scope2 / implPrice2 and replays on them; a format 7 or 8 save was played on the v68-3 rules: it replays
+## at scope2 0 / implPrice2 0 whatever the shipped values are.
+func test_sy29_a_format_8_save_migrates_to_scope2_0() -> void:
+	var prev: bool = TakeoverFightConfig.proto_replay
+	TakeoverFightConfig.proto_replay = false  # the shipped levers (a legacy-golden session starts on the v56 values, scope2 0)
+	var g: BCampaignSession = _short()
+	var sv: Dictionary = BCampaignSave.save(g)
+	assert_eq(int(sv["scope2"]), 1, "the shipped game plays G2: the save says scope2 1")
+	assert_eq(int(sv["implPrice2"]), 1)
+	var r9: Variant = BCampaignSave.load_save(sv)
+	assert_true(r9 is BCampaignSession, str(r9))
+	if r9 is BCampaignSession:
+		assert_eq((r9 as BCampaignSession).cc.scope2, 1, "a format 9 save replays at its own scope2")
+	var old: Dictionary = sv.duplicate(true)
+	old["version"] = 8
+	old["scope2"] = 1  # a format 8 save never carries it; even a stray flag is read as scope2 0
+	old["implPrice2"] = 1
+	var r: Variant = BCampaignSave.load_save(old)
+	assert_true(r is BCampaignSession, "a format 8 save still loads: %s" % str(r))
+	if r is BCampaignSession:
+		assert_eq((r as BCampaignSession).cc.scope2, 0, "and replays at scope2 0")
+		assert_eq((r as BCampaignSession).cc.impl_price2, 0, "and implPrice2 0")
+	# a save written at scope2 0 round-trips at scope2 0
+	var g0: BCampaignSession = _short({"scope2": 0, "implPrice2": 0})
+	var sv0: Dictionary = BCampaignSave.save(g0)
+	assert_eq(int(sv0["scope2"]), 0)
+	var r0: Variant = BCampaignSave.load_save(sv0)
+	assert_true(r0 is BCampaignSession and (r0 as BCampaignSession).cc.scope2 == 0, "a scope2 0 save loads at scope2 0")
+	TakeoverFightConfig.proto_replay = prev
 
 
 func test_sy28_a_wheel2_wheel_survives_the_operative_round_trip() -> void:

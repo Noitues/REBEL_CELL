@@ -26,8 +26,11 @@ func after_each() -> void:
 func _to_map(seed: int = SEED, wheel2_off: bool = false) -> BCampaignSession:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(seed, null, null, _maker)
+	# SY29: the PCW1 doctrine rules are the scope2 0 rules (the shipped scope2 1 are the G2 campaign rules, test_sy29_g2)
+	var lv: Dictionary = {"scope2": 0, "implPrice2": 0}
 	if wheel2_off:
-		g.apply_levers({"wheel2": 0})  # SY28: the bench talents LEARN / BANK / MENDER are the wheel2 0 rules (the shipped wheel2 1 replaces them)
+		lv["wheel2"] = 0  # SY28: the bench talents LEARN / BANK / MENDER are the wheel2 0 rules (the shipped wheel2 1 replaces them)
+	g.apply_levers(lv)
 	var d := BJumpDriver.new()
 	d.gs = g
 	for i in 50:
@@ -62,9 +65,9 @@ func _place(g: BCampaignSession, w: int, id: String) -> void:
 func test_the_shipped_content_and_config_validate() -> void:
 	assert_true(BCellConfigData.shipped().validate().is_empty(), str(BCellConfigData.shipped().validate()))
 	assert_true(BCellDoctrine.check_all().is_empty(), str(BCellDoctrine.check_all()))
-	assert_eq(BCellDoctrine.ids().size(), 7, "six pick stickers (ENTRENCH is SY12) and the LEAK combo")
+	assert_eq(BCellDoctrine.ids().size(), 12, "twelve stickers (SY29 G2: LEAK is a plain sticker, five new campaign stickers)")
 	var leak: BCellDoctrineData = BCellDoctrine.doc_of("b_cell_doctrine_leak")
-	assert_true(leak.is_combo())
+	assert_false(leak.is_combo(), "G2: no sticker is a combo in the data (the v68-3 LEAK combo is the scope2 0 rule)")
 
 
 func test_hq_damage_cracks_seeded_wedges_and_a_replay_matches() -> void:
