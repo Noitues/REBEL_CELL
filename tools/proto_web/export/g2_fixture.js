@@ -136,14 +136,14 @@ else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits
   const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
   B.FCS.bot = 1; B.CL.scope2 = undefined;
   let same = 0, diff = 0, moves = 0;
-  for (const sd of [seed, seed + 1, seed + 2]) { CL.scope2 = 0; CL.implPrice2 = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
+  for (const sd of [seed, seed + 1, seed + 2]) { CL.scope2 = 0; CL.implPrice2 = 0; CL.rarity5Rule = 0; CL.eventData = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m);
     const rnd = lcg(sd); let ok = true;
     for (let i = 0; i < 300 && A.screen !== "end" && ok; i++) { const LA = X.legal(A).filter(m => m.id && m.id !== "restart" && m.id !== "new"), LB = B.legal(Bc).filter(m => m.id && m.id !== "restart" && m.id !== "new");
       if (JSON.stringify(LA.map(m => m.id)) !== JSON.stringify(LB.map(m => m.id))) { ok = false; console.log("legal lists differ", sd, i); break; }
       if (!LA.length) break; const id = LA[Math.floor(rnd() * LA.length)].id; X.setCUR(A); const ra = X.doMove0(A, id); B.setCUR(Bc); const rb = B.doMove0(Bc, id); moves++;
       if (ra !== rb || hashOf(A) !== hashOf(Bc)) { ok = false; console.log("state differs", sd, i, id); break; } }
-    ok ? same++ : diff++; CL.scope2 = 1; CL.implPrice2 = 1; }
+    ok ? same++ : diff++; CL.scope2 = 1; CL.implPrice2 = 1; CL.rarity5Rule = 1; CL.eventData = 1; }
   ck(diff === 0 && same === 3, "lever 0 (scope2 0, implPrice2 0): " + moves + " random moves on 3 campaigns hash the same on the base page (" + B.BUILD_ID + ")"); }
 /* 13. 10 random-move campaigns x 300 moves, random doctrine picks (0 throws, 0 no-legal-move states) */
 { let throws = 0, nolegal = 0, picks = 0, ghosts = 0, supplies = 0; const seen = new Set();

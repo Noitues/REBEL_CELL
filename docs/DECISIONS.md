@@ -18832,3 +18832,24 @@ wait for content). Next drop: C8 (offer table, events as data, pool sizes).
 - Save format 12: the save says `bossHq`; a format 7 to 11 save replays at bossHq 0 (the assist2 / assistRaid / implFree2 reads keep their
   format-11 threshold). Tests: tests/unit/test_hqb1_hq_boss.gd (preview == result, bot reaches the AUTOCLAVE HQ fight, flow, pool, save).
 - Q for the designer: default 0 or 1 for the playable build? A site claimed then retaken by the corp ("taken") is not held.
+
+### 2026-12-02: C8 landed (offer table, events as data, pool sizes); overnight queue and defaults
+Designer (2026-12-01): "Make it a bit cheaper then move on". The port session relayed that the designer asked for the
+roadmap to run overnight ("Execute that roadmap above as much as you can tonight without me. I will review in the
+morning"); treated as a relay, the items were already in the prototype lane. Queue, one agent at a time, every drop
+behind a lever, nothing pushed: C8 -> C6b (micro-missile pod, orbital beacon) -> Autoclave missing pieces -> the next
+HQ boss prototypes one at a time.
+C8 as built (page v72-1; levers `rarity5Rule` 1, `eventData` 1, `eventNew` 1, `epicRetag` 0), all OVERNIGHT DEFAULTS
+awaiting the designer:
+- Offer table: 20 rows (fight type x netrun tier), numbers = the measured shares of the old pools rounded, so the
+  mechanism changed and the feel did not. EPIC column 0. UNIQUE 15 % per card on the tier 3 final rack only
+  (placeholder; replaces the old 33 / 66 / 100 % per-site roll).
+- EPIC re-tag proposal, NOT applied (`epicRetag` 0): FUSION, CONVERGENCE, SUPPRESSION, KILLLIST, DEATHWARRANT,
+  PANDEMIC, FIRESTORM, DISCHARGE, IRONCURTAIN.
+- Events: the page had one event (the stash). Three placeholder rows added per K7's "table of just data"
+  (EV_BLACK_MARKET, EV_CRATE, EV_FIXER_FAVOR; `new_1201`; weights and prices are placeholders; no story text).
+- Pool sizes: by pages (K2's 6 offers : 30 options) no cell is short; by single cards shown, COMMON and UNCOMMON are
+  under 5x for every class at tiers 1-3. Content order: commons and uncommons per class.
+Open readings: a run = one netrun and an offer = one 3-card page; the first tier 3 final rack pays the boss-prep
+POWER pick, so a UNIQUE can only show from the second tier 3 site; HQ table rows are unused under the street layout;
+safehouse and shop are service nodes, not events.
