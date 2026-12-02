@@ -12442,3 +12442,18 @@ has 0 violations. Forced health loss (search upper bound): turn 1 none at either
 9 of 24 reference decks with the lever on (6 with it off). Win rates (20 seeds per cell): only OK deck, tier 3 normal
 moves, 90 % -> 70 %, health lost 10.5 -> 19; every other cell stays 100 %.
 No tuning (balance pass). Queue: BOSS4 next.
+
+### 2026-12-02: Designer: four-wedge direction notes (side prototype, branch claude/four-wedge-proto-abf076 814959f9e; NOT adopted yet)
+After the critic comparison (current 37.3 / 70, four-wedge 50.0 / 70; report `docs/design/v2/FOUR_WEDGE_REPORT.md` on
+that branch). Designer's words:
+- "Tension isn't scorable yet int he diminished state. I expect we can ramp this up easily."
+- "Needle can just be the tension for this turn...here are the big threats coming, just like slay the spire. I agree we
+  should include some turn cards (like a reworked nudge) as a build option for players, but not in the baseline."
+- "Four types should quickly balloon into 4 types plus my builds 2 types of power ups that synergize into combos."
+  Examples given: reuse a target ALL card on the HEAL wedge instead of the damage wedge; a virus card on HEAL to
+  cleanse a big virus hit.
+- "I want the cards to just be a setup for the SEND IT, and we have player wedges act, then enemies wedges, then we
+  spin and start a new turn." Example: HEAL loaded with target ALL + VIRUS heals all of our wedges and cleanses them.
+Next steps ordered: (1) a design pass on the concept to confirm the vision and realize it in the temp prototype;
+(2) an analysis of the current content: how each family of power generators is affected and how to solidify each.
+Mainline: no new fight content is started after BOSS4 lands until the designer rules (coordinator default).
