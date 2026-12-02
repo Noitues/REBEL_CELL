@@ -258,22 +258,14 @@
    "id": "ACIDTIP",
    "name": "ACID TIP",
    "rarity": "uncommon",
-   "price_credits": 20,
+   "price_credits": 39,
    "text": "Acid tip: the first payload each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 20,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Acid tip: the first card each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS). Raid: +1 damage to a unit already hit this round.",
-   "price_credits_old": 16,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_ACID",
-    "percent": null,
-    "lever": null,
-    "family": "CORRODE",
-    "text": "+1 damage to a unit already hit this round"
-   },
    "ops": {
     "base": [
      {
@@ -296,21 +288,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "CORRODE"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -324,11 +309,14 @@
    "id": "ANTIBODY",
    "name": "ANTIBODY",
    "rarity": "uncommon",
-   "price_credits": 14,
+   "price_credits": 36,
    "text": "Antibody: THROTTLED and JAMMED HAND never land on you.",
    "spike": false,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -361,11 +349,14 @@
    "id": "AUTODOC",
    "name": "AUTO-DOC",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 39,
    "text": "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK).",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -401,22 +392,14 @@
    "id": "AUTOLOADER",
    "name": "AUTOLOADER",
    "rarity": "uncommon",
-   "price_credits": 22,
+   "price_credits": 43,
    "text": "Autoloader: TURRETs and NODEs that fire from a payload (not a pointer) deal 1 more. Build: FIRE.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 22,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Autoloader: TURRETs and NODEs that fire from a card (not a pointer) deal 1 more. Build: FIRE. Raid: +15% damage on every hit.",
-   "price_credits_old": 18,
-   "raid_half": {
-    "effect": "percent_damage",
-    "talent_effect": null,
-    "percent": 15,
-    "lever": "imxPct",
-    "family": "SURGE",
-    "text": "+15% damage on every hit"
-   },
    "ops": {
     "base": [
      {
@@ -434,21 +417,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "SURGE"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [
@@ -462,11 +438,14 @@
    "id": "BACKDOOR",
    "name": "BACKDOOR",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 33,
    "text": "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not.",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -496,22 +475,14 @@
    "id": "BLASTDOORS",
    "name": "BLAST DOORS",
    "rarity": "uncommon",
-   "price_credits": 22,
+   "price_credits": 43,
    "text": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 22,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Blast doors: a GUARD blocks 1 more hit. Build: BLOCK. Raid: barricades within 2 of its carrier mend 1 hp a tick.",
-   "price_credits_old": 18,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_PATCH",
-    "percent": null,
-    "lever": null,
-    "family": "GUARD",
-    "text": "barricades within 2 of its carrier mend 1 hp a tick"
-   },
    "ops": {
     "base": [
      {
@@ -524,21 +495,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "GUARD"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -550,11 +514,14 @@
    "id": "BUFFERED",
    "name": "BUFFERED CACHE",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 37,
    "text": "Buffered cache: the 4th payload you play each turn draws 1 (DRAW).",
    "spike": false,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -599,11 +566,14 @@
    "id": "CAPACITOR",
    "name": "CAPACITOR",
    "rarity": "rare",
-   "price_credits": 28,
+   "price_credits": 45,
    "text": "Up to 2 unspent energy carries over to your next turn.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 28,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -633,11 +603,14 @@
    "id": "CHAINRX",
    "name": "CHAIN REACTOR",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 39,
    "text": "Chain reactor: +1 energy for each segment you take (the lever chainImplant). A takeover never fires the segment.",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -669,22 +642,14 @@
    "id": "CLUSTERPACK",
    "name": "CLUSTER PACK",
    "rarity": "uncommon",
-   "price_credits": 20,
+   "price_credits": 39,
    "text": "Cluster pack: the first area payload you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).",
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 20,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Cluster pack: the first area card you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH). Raid: its carrier's splash damage +1.",
-   "price_credits_old": 16,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_FUSE",
-    "percent": null,
-    "lever": null,
-    "family": "BLAST",
-    "text": "its carrier's splash damage +1"
-   },
    "ops": {
     "base": [
      {
@@ -707,21 +672,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "BLAST"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -736,22 +694,14 @@
    "id": "CORTEX",
    "name": "OVERCLOCKED CORTEX",
    "rarity": "uncommon",
-   "price_credits": 21,
+   "price_credits": 41,
    "text": "Overclocked cortex: start every fight with FOCUS 1.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 21,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Overclocked cortex: start every fight with FOCUS 1. Raid: +15% damage on every hit.",
-   "price_credits_old": 17,
-   "raid_half": {
-    "effect": "percent_damage",
-    "talent_effect": null,
-    "percent": 15,
-    "lever": "imxPct",
-    "family": "SURGE",
-    "text": "+15% damage on every hit"
-   },
    "ops": {
     "base": [
      {
@@ -764,21 +714,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "SURGE"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -790,11 +733,14 @@
    "id": "DEADMAN",
    "name": "DEAD MAN'S SWITCH",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 32,
    "text": "Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN).",
    "spike": true,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -839,11 +785,14 @@
    "id": "DEEPWELL",
    "name": "DEEP WELL",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 34,
    "text": "Deep well: +1 energy on the first turn of every fight (ENERGY).",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -875,11 +824,14 @@
    "id": "DEMOLITIONS",
    "name": "DEMOLITIONS",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 40,
    "text": "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.",
    "spike": false,
    "build": "DELAY",
    "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -911,22 +863,14 @@
    "id": "DOSSIERCHIP",
    "name": "DOSSIER CHIP",
    "rarity": "uncommon",
-   "price_credits": 19,
+   "price_credits": 37,
    "text": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).",
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 19,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK). Raid: +1 damage on hits at 4 or more nodes from the target.",
-   "price_credits_old": 15,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_TRACER",
-    "percent": null,
-    "lever": null,
-    "family": "HUNT",
-    "text": "+1 damage on hits at 4 or more nodes from the target"
-   },
    "ops": {
     "base": [
      {
@@ -943,21 +887,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "HUNT"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -969,11 +906,14 @@
    "id": "EMITTER",
    "name": "SHROUD EMITTER",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 37,
    "text": "Shroud emitter: start every fight with SHROUD 2.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1005,11 +945,14 @@
    "id": "ETCHING",
    "name": "ETCHING ACID",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 34,
    "text": "Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, DELAY).",
    "spike": false,
    "build": "DELAY",
    "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1042,11 +985,14 @@
    "id": "FAILSAFE",
    "name": "FAILSAFE",
    "rarity": "uncommon",
-   "price_credits": 18,
+   "price_credits": 43,
    "text": "Corp escalation starts 1 turn later in every fight.",
    "spike": false,
    "build": "DISABLE",
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1076,11 +1022,14 @@
    "id": "FILTER",
    "name": "TRASH FILTER",
    "rarity": "common",
-   "price_credits": 12,
+   "price_credits": 36,
    "text": "Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload).",
    "spike": false,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 12,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1122,11 +1071,14 @@
    "id": "FUSEWIRE",
    "name": "FUSE WIRE",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 37,
    "text": "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY).",
    "spike": false,
    "build": "DELAY",
    "plus": "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1156,11 +1108,14 @@
    "id": "GHOSTPTR",
    "name": "GHOST POINTER",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 40,
    "text": "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1189,11 +1144,14 @@
    "id": "GYROSTAB",
    "name": "GYRO STABILIZER",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 34,
    "text": "Gyro stabilizer: NUDGE draws 1 more payload (POINTER).",
    "spike": false,
    "build": "POINTER",
    "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1234,22 +1192,14 @@
    "id": "HAIRTRIGGER",
    "name": "HAIR TRIGGER",
    "rarity": "uncommon",
-   "price_credits": 20,
+   "price_credits": 40,
    "text": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE).",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 20,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Hair trigger: start every fight with FOCUS 2 and TRACED 1 (the first health you lose is doubled) (CHAIN, FIRE). Raid: +15% damage on every hit.",
-   "price_credits_old": 16,
-   "raid_half": {
-    "effect": "percent_damage",
-    "talent_effect": null,
-    "percent": 15,
-    "lever": "imxPct",
-    "family": "MOMENTUM",
-    "text": "+15% damage on every hit"
-   },
    "ops": {
     "base": [
      {
@@ -1269,21 +1219,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "MOMENTUM"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -1295,11 +1238,14 @@
    "id": "HEATSINK",
    "name": "HEATSINK",
    "rarity": "rare",
-   "price_credits": 24,
+   "price_credits": 44,
    "text": "Every corp protocol hit and counterattack deals 1 less to your segments.",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 24,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1330,22 +1276,14 @@
    "id": "HOLLOWPOINT",
    "name": "HOLLOW POINT",
    "rarity": "common",
-   "price_credits": 14,
+   "price_credits": 34,
    "text": "Hollow point: payload hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH).",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Hollow point: card hits deal +1 on a segment with 3 or less integrity (CHAIN, SPLASH). Raid: +15% damage on every hit.",
-   "price_credits_old": 10,
-   "raid_half": {
-    "effect": "percent_damage",
-    "talent_effect": null,
-    "percent": 15,
-    "lever": "imxPct",
-    "family": "MOMENTUM",
-    "text": "+15% damage on every hit"
-   },
    "ops": {
     "base": [
      {
@@ -1366,21 +1304,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "COMMON",
    "family": [
     "MOMENTUM"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [
@@ -1394,11 +1325,14 @@
    "id": "HOTSTREAK",
    "name": "HOT STREAK",
    "rarity": "uncommon",
-   "price_credits": 17,
+   "price_credits": 42,
    "text": "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1450,11 +1384,14 @@
    "id": "IRONHIDE",
    "name": "IRON HIDE",
    "rarity": "rare",
-   "price_credits": 22,
+   "price_credits": 44,
    "text": "Iron hide: start every fight with PLATING 3, but your hand is 1 payload smaller (BLOCK).",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 22,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1495,22 +1432,14 @@
    "id": "LEDGERCHIP",
    "name": "LEDGER CHIP",
    "rarity": "uncommon",
-   "price_credits": 18,
+   "price_credits": 36,
    "text": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY). Raid: each kill pays +1 credit.",
-   "price_credits_old": 14,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_TILL",
-    "percent": null,
-    "lever": null,
-    "family": "FLOW",
-    "text": "each kill pays +1 credit"
-   },
    "ops": {
     "base": [
      {
@@ -1531,21 +1460,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "FLOW"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [
@@ -1559,11 +1481,14 @@
    "id": "LENS",
    "name": "EXPOSURE LENS",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 38,
    "text": "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.",
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1597,11 +1522,14 @@
    "id": "LIVEWIRE",
    "name": "LIVE WIRE",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 32,
    "text": "Live wire: the first segment you take each turn fires once for you at once (only the first; its hits do not chain into another fire).",
    "spike": true,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1646,11 +1574,14 @@
    "id": "LONGNUDGE",
    "name": "LONG NUDGE",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 32,
    "text": "Long nudge: NUDGE shifts the corp spin by 2 instead of 1.",
    "spike": true,
    "build": "POINTER",
    "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1682,22 +1613,14 @@
    "id": "MARKSMAN",
    "name": "MARKSMAN CHIP",
    "rarity": "common",
-   "price_credits": 14,
+   "price_credits": 35,
    "text": "Marksman chip: payload hits deal +1 on MARKED segments (MARK).",
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Marksman chip: card hits deal +1 on MARKED segments (MARK). Raid: +1 damage on hits at 4 or more nodes from the target.",
-   "price_credits_old": 10,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_TRACER",
-    "percent": null,
-    "lever": null,
-    "family": "HUNT",
-    "text": "+1 damage on hits at 4 or more nodes from the target"
-   },
    "ops": {
     "base": [
      {
@@ -1715,21 +1638,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "COMMON",
    "family": [
     "HUNT"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [
@@ -1743,11 +1659,14 @@
    "id": "MOMCELL",
    "name": "MOMENTUM CELL",
    "rarity": "uncommon",
-   "price_credits": 17,
+   "price_credits": 42,
    "text": "Momentum cell: every 3rd segment you take in a fight gives FOCUS 1 (CHAIN).",
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
+   "price_credits_old": 17,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1789,22 +1708,14 @@
    "id": "NEURAL",
    "name": "NEURAL CACHE",
    "rarity": "uncommon",
-   "price_credits": 24,
+   "price_credits": 43,
    "text": "Neural cache: hand size +1. Build: DRAW.",
    "spike": false,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 24,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Neural cache: hand size +1. Build: DRAW. Raid: +1 reach.",
-   "price_credits_old": 20,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_RELAY",
-    "percent": null,
-    "lever": null,
-    "family": "INTEL",
-    "text": "+1 reach"
-   },
    "ops": {
     "base": [
      {
@@ -1817,21 +1728,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "INTEL"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -1843,11 +1747,14 @@
    "id": "OVERCHARGE",
    "name": "OVERCHARGE",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 33,
    "text": "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment.",
    "spike": true,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1891,11 +1798,14 @@
    "id": "OVERSEER",
    "name": "OVERSEER",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 35,
    "text": "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER).",
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1937,11 +1847,14 @@
    "id": "OVERVOLT",
    "name": "OVERVOLT",
    "rarity": "rare",
-   "price_credits": 24,
+   "price_credits": 44,
    "text": "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY).",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 24,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -1980,11 +1893,14 @@
    "id": "PARALLAX",
    "name": "PARALLAX",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 40,
    "text": "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER.",
    "spike": false,
    "build": "POINTER",
    "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2026,11 +1942,14 @@
    "id": "PILOTLIGHT",
    "name": "PILOT LIGHT",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 41,
    "text": "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once).",
    "spike": false,
    "build": null,
    "plus": "no bonus",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "new_1130": true,
    "ops": {
     "base": [
@@ -2059,7 +1978,6 @@
    "applies_to": [
     "NETRUN"
    ],
-   "new_1201": true,
    "hook": {
     "trigger": "ON_TURN_START",
     "filters": [],
@@ -2071,22 +1989,14 @@
    "id": "PLAGUE",
    "name": "PLAGUE VECTOR",
    "rarity": "uncommon",
-   "price_credits": 21,
+   "price_credits": 42,
    "text": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 21,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS. Raid: +1 damage to a unit already hit this round.",
-   "price_credits_old": 17,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_ACID",
-    "percent": null,
-    "lever": null,
-    "family": "CORRODE",
-    "text": "+1 damage to a unit already hit this round"
-   },
    "ops": {
     "base": [
      {
@@ -2099,21 +2009,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "CORRODE"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -2125,22 +2028,14 @@
    "id": "PLATED",
    "name": "PLATED CHASSIS",
    "rarity": "uncommon",
-   "price_credits": 19,
+   "price_credits": 38,
    "text": "Plated chassis: start every fight with PLATING 1.",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
+   "price_credits_old": 19,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Plated chassis: start every fight with PLATING 1. Raid: barricades on nodes within 1 of its carrier +1 hp.",
-   "price_credits_old": 15,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_SANDBAG",
-    "percent": null,
-    "lever": null,
-    "family": "GUARD",
-    "text": "barricades on nodes within 1 of its carrier +1 hp"
-   },
    "ops": {
     "base": [
      {
@@ -2153,21 +2048,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "GUARD"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -2179,22 +2067,14 @@
    "id": "POWERCELL",
    "name": "POWER CELL",
    "rarity": "rare",
-   "price_credits": 30,
+   "price_credits": 44,
    "text": "Power cell: POWER payloads cost 1 less (never below 0). Build: POWER.",
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 30,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Power cell: POWER cards cost 1 less (never below 0). Build: POWER. Raid: +15% damage on every hit.",
-   "price_credits_old": 26,
-   "raid_half": {
-    "effect": "percent_damage",
-    "talent_effect": null,
-    "percent": 15,
-    "lever": "imxPct",
-    "family": "RIG",
-    "text": "+15% damage on every hit"
-   },
    "ops": {
     "base": [
      {
@@ -2210,21 +2090,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "RARE",
    "family": [
     "RIG"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -2236,11 +2109,14 @@
    "id": "PRIMED",
    "name": "PRIMED",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 33,
    "text": "Primed: the first payload you play each fight that takes a segment draws 2 payloads.",
    "spike": true,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2284,11 +2160,14 @@
    "id": "PYRE",
    "name": "PYRE",
    "rarity": "uncommon",
-   "price_credits": 16,
+   "price_credits": 41,
    "text": "Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 16,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2328,11 +2207,14 @@
    "id": "REGULATOR",
    "name": "REGULATOR",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 38,
    "text": "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2363,22 +2245,14 @@
    "id": "ROOTACCESS",
    "name": "ROOT ACCESS",
    "rarity": "uncommon",
-   "price_credits": 20,
+   "price_credits": 41,
    "text": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE.",
    "spike": false,
    "build": "DISABLE",
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 20,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE. Raid: each unit its carrier's jam hits takes 1 more.",
-   "price_credits_old": 16,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_SPIKE",
-    "percent": null,
-    "lever": null,
-    "family": "JAM",
-    "text": "each unit its carrier's jam hits takes 1 more"
-   },
    "ops": {
     "base": [
      {
@@ -2400,21 +2274,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "JAM"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -2428,22 +2295,14 @@
    "id": "SHAPED",
    "name": "SHAPED CHARGES",
    "rarity": "uncommon",
-   "price_credits": 21,
+   "price_credits": 42,
    "text": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH.",
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
+   "price_credits_old": 21,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH. Raid: its carrier's splash damage +1.",
-   "price_credits_old": 17,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_FUSE",
-    "percent": null,
-    "lever": null,
-    "family": "BLAST",
-    "text": "its carrier's splash damage +1"
-   },
    "ops": {
     "base": [
      {
@@ -2457,21 +2316,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "BLAST"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -2483,11 +2335,14 @@
    "id": "SLEEPER",
    "name": "SLEEPER CELL",
    "rarity": "rare",
-   "price_credits": 26,
+   "price_credits": 45,
    "text": "Sleeper cell: start every fight also owning the segment opposite your beachhead.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
+   "price_credits_old": 26,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2516,11 +2371,14 @@
    "id": "SNAPNUDGE",
    "name": "SNAP NUDGE",
    "rarity": "common",
-   "price_credits": 9,
+   "price_credits": 33,
    "text": "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.",
    "spike": true,
    "build": "POINTER",
    "plus": "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)",
+   "price_credits_old": 9,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2549,22 +2407,14 @@
    "id": "SNARE",
    "name": "SNARE",
    "rarity": "common",
-   "price_credits": 14,
+   "price_credits": 35,
    "text": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE).",
    "spike": false,
    "build": "DISABLE",
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
+   "price_credits_old": 14,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE). Raid: each unit its carrier's jam hits takes 1 more.",
-   "price_credits_old": 10,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_SPIKE",
-    "percent": null,
-    "lever": null,
-    "family": "JAM",
-    "text": "each unit its carrier's jam hits takes 1 more"
-   },
    "ops": {
     "base": [
      {
@@ -2590,21 +2440,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "COMMON",
    "family": [
     "JAM"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -2618,22 +2461,14 @@
    "id": "THORNCOAT",
    "name": "THORN COAT",
    "rarity": "uncommon",
-   "price_credits": 18,
+   "price_credits": 36,
    "text": "Thorn coat: start every fight with THORNS 1.",
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
+   "price_credits_old": 18,
+   "carrier": "ONE_OPERATIVE",
    "new_1201": true,
-   "text_full": "Thorn coat: start every fight with THORNS 1. Raid: +1 armor against suppression.",
-   "price_credits_old": 14,
-   "raid_half": {
-    "effect": "talent_effect",
-    "talent_effect": "W_RIG",
-    "percent": null,
-    "lever": null,
-    "family": "RIG",
-    "text": "+1 armor against suppression"
-   },
    "ops": {
     "base": [
      {
@@ -2646,21 +2481,14 @@
     ]
    },
    "object_type": "IMPLANT",
-   "scope": "BOTH",
+   "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "family": [
     "RIG"
    ],
    "applies_to": [
-    "NETRUN",
-    "RAID"
+    "NETRUN"
    ],
-   "raid_hook": {
-    "trigger": "ON_RAID_START",
-    "filters": [],
-    "verb": "MODIFY_RULE",
-    "scaler": null
-   },
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
@@ -2672,11 +2500,14 @@
    "id": "TRACKER",
    "name": "TRACKER",
    "rarity": "uncommon",
-   "price_credits": 15,
+   "price_credits": 38,
    "text": "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.",
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
+   "price_credits_old": 15,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2715,11 +2546,14 @@
    "id": "VIRALLOAD",
    "name": "VIRAL LOAD",
    "rarity": "common",
-   "price_credits": 10,
+   "price_credits": 35,
    "text": "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus.",
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
+   "price_credits_old": 10,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {
@@ -2756,11 +2590,14 @@
    "id": "ZERODAY",
    "name": "ZERO DAY",
    "rarity": "rare",
-   "price_credits": 30,
+   "price_credits": 45,
    "text": "Zero day: the first payload you play each turn costs 1 less.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
+   "price_credits_old": 30,
+   "carrier": "ONE_OPERATIVE",
+   "new_1201": true,
    "ops": {
     "base": [
      {

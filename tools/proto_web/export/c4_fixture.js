@@ -8,7 +8,7 @@
 "use strict";
 const path = require("path");
 const X = require(path.join(__dirname, "..", "balance", "load.js"));
-X.FCS.bot = 1;
+X.FCS.bot = 1; X.CL.scope2 = 0; X.CL.implPrice2 = 0;/* G2 (v69-1): this fixture checks the C4 raid halves; the scope2 rules are in g2_fixture.js */
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };
 const fresh = s => { const C = X.newCampaign(s); X.setCUR(C); const pair = X.CMA_BOT.PAIRS[(s - 1) % 6]; for (const m of X.CMA_BOT.startMoves(C, pair)) X.doMove0(C, m); return two(C); };

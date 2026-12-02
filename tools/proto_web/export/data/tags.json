@@ -1046,7 +1046,16 @@
    "first_fight_wedge": "NETRUN",
    "route_preview": "CAMPAIGN",
    "reward_cards": "CAMPAIGN",
-   "scorch": "CAMPAIGN"
+   "scorch": "CAMPAIGN",
+   "wave_preview": "CAMPAIGN",
+   "launch_from_taken": "CAMPAIGN",
+   "start_reward": "CAMPAIGN",
+   "bench_cap": "CAMPAIGN",
+   "active_cap": "CAMPAIGN",
+   "hq_action_discount": "CAMPAIGN",
+   "root_repair_half": "CAMPAIGN",
+   "station_free": "CAMPAIGN",
+   "first_netrun_no_heat": "CAMPAIGN"
   },
   "talent_scope": "BOTH when the talent text names a Netrun face (the 'Netrun:' marker), else RAID",
   "status_to_state_id": {
