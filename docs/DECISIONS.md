@@ -12279,3 +12279,20 @@ FIXER 4 GUARD on a wedge / fully mend a barricade).
 Designer: "Those readings are fine, keep going". Confirmed: LONG ARM does nothing for a signature with no reach
 (WRECKER, GHOST, RANGE FINDER, VETERAN HANDS, DEADSHOT, HAGGLER); EXTRA MAG and LONG ARM feed only the core
 signature, not a CROSS-TRAINED one; half strength rounds up, at least 1.
+
+### 2026-12-01: Designer rulings on the wheel / doctrine / implant / assist readings (after G1c, G2, G3)
+Twelve readings were listed; the designer answered five, the rest stay as built.
+- **5 SAFEHOUSE**: "I meant that one more operative can be put out to defend raids". As built (active crew in a raid
+  +1; raid slots untouched).
+- **8 free implants**: "Only free implants should be two per netrun, one potential event or stash and the final boss.
+  But we replace the boss reward implant for some tier levels with doctrines or talent sheets". Rule: a netrun gives at
+  most two free implants: one from an event or a stash (may not appear), one from the final boss; at the tiers where
+  the boss pays a doctrine or a talent sheet, that replaces the implant. Every other implant is bought. To build (G4).
+- **10 raid assists**: "I dont think I want active bench actions for raids, only in netrun combats". Bench assists
+  are netrun-only; the raid assists and the raid side of the bench-major riders go off. To build (G4).
+- **11 TRAINER**: "Wait why? Just because the trainer has no nenched effect? I am ok if they dont". Stays as built:
+  TRAINER's netrun line acts when the TRAINER is the runner; benched it does nothing.
+- **12 netrun bench**: "Yes." Everyone except the runner can assist, operatives stationed at a site included.
+- Not answered, stay as built (my statement: "anything you skip stays as built"): QUICK DRAW tick 0, TRAINER raid
+  offers, TRACER's MARKED state, OVERSEER's netrun line, SCORCHED EARTH = a taken site, BLACK BUDGET = workshop buys,
+  the four class assist lines (netrun side).
