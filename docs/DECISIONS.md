@@ -5114,3 +5114,20 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   wheel, archive, roster, sticker stack), at one paint density; UI chrome (panels, buttons, credits) stays neon;
   stickers stay stickers (sit on top of the paint, never painted). Mock-up in capture code only; no game kit change.
 - Not decided yet: whether the look is adopted. That waits for the designer's read of the sheet.
+
+## 2026-12-01 HQ as a table of composition notebooks (DV10 mock-up)
+- Verbatim (user, art-pass session): "I mean, do we try a version where HQ is a different look completely and is just a
+  table of composition notebooks closed or splayed open. Can you do a quick mock up of what that might look like with
+  roster as a comp notebook cover and clicking opens the roater notbook and has roater in the title box. Make the HQ
+  wheel down below a title box that says /root, and change center core words to doctrine, and them find a notebook for
+  the right side stuff. Slap a sticker on the root notebook for repair. Get the idea?"
+- Target state (art pass restatement), mock-up only: the HQ screen becomes a tabletop seen from above with composition
+  notebooks lying on it, closed or splayed open, in place of the neon panel layout. ROSTER = a closed notebook whose
+  cover title box reads ROSTER; clicking it shows the roster notebook opened. The doctrine notebook's cover has a title
+  box reading "/root" with the wheel below it; the wheel hub now reads DOCTRINE (sprayed, white core). The right-side
+  HQ functions (build / inventory, depot / vault, city services) get their own notebook. A REPAIR sticker is stuck on
+  the /root notebook.
+- This reverses two earlier rulings for this version only, by the designer's explicit words: DV6 point 6 ("ditch the
+  comp notebook title white box") -> the /root cover has a title box again; DV7 hub "/root" -> hub reads DOCTRINE and
+  "/root" moves to the title box.
+- DV9 (paint look on the existing neon HQ) keeps running as the comparison; the designer picks between the two.
