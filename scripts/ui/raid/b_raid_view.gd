@@ -692,6 +692,7 @@ func _build_hud(sp: String, st: BRaidState) -> void:
 	add_child(corp_card)
 	# RS1b pass 11 (judge raid_ig14: "let the board breathe"): the card at RaidLook hud_card_k of its size
 	var ck: float = RaidLook.shared().hud_card_k
+	corp_card.early_to = RaidSetup.peek_last_round(st, gs.RK, gs.raid.wave_pre()) if gs.raid != null and gs.raid.wave_pre() > 0 else 0  # SV1: EARLY WARNING
 	corp_card.show_card(String(raid_corp()), mini(rnd, _round_total(st)), _round_total(st), units, u * ck)  # RB1: the plan's round total
 	corp_card.position = Vector2(_vs().x - CARD_RIGHT * u - BRaidCorpCard.PAPER_SIZE.x * u * ck, CARD_TOP)
 	shelf = null

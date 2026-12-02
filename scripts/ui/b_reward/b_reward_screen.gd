@@ -1265,7 +1265,9 @@ func _build_reward(k: StringName) -> void:
 		note = tr("POWER payloads")
 	elif o.rich:
 		note = "%s  -  %s" % [tr("elite pool"), tr("a POWER payload can appear")]
-	_page_head(pg, tr("PAYLOADS"), "", k, note)  # PTS1 RW1: no "peel 1 of N" line
+	# SV1 (SY29 SUPPLY LINES): the page before the first node says who takes the payload; the ordinary moves (card:K / card:skip / reroll) stand
+	var sub: String = tr("SUPPLY LINES: %s takes one payload before the netrun starts") % o.for_cs if o.supply else ""
+	_page_head(pg, tr("PAYLOADS"), sub, k, note)  # PTS1 RW1: no "peel 1 of N" line
 	var y: float = ROW_Y
 	if pages.has(P_CARDS):
 		_build_reroll(pg, o)
@@ -1313,6 +1315,16 @@ func _build_reroll(pg: Control, o: StreetOfferState) -> void:
 	BCostPen.attach(rr, BCostPen.credit_text(pr), Vector2(rr.size.x - REROLL_LOOP * 0.5, REROLL_LOOP * 0.4), REROLL_LOOP, GreasePencilMark.Ink.CREDIT)
 
 
+## SV1 (SY29 carriers): "active when <operative> runs the street" for an implant the cell owns; empty otherwise.
+func carrier_line(id: String) -> String:
+	if gs == null or gs.c == null or not gs.c.imps.has(id):
+		return ""
+	var o: BOperativeState = gs.c.op(gs.c.carrier_of(id))
+	if o == null:
+		return ""
+	return tr("active when %s runs the street") % o.cs
+
+
 ## An implant chip button (the chip tile on paper; a single halo when picked) of `px` square, with its rarity color, its
 ## post-it and its tape tags (ImplantChipDress). No tooltip: the post-it is the description.
 func _implant_chip(id: String, px: float, on: bool) -> Button:
@@ -1333,6 +1345,7 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0]))  # the halo is the page's AcidHalo
 	b.add_child(face)
+	b.tooltip_text = carrier_line(id)
 	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, 0.0, false, 0.0, true, 0.0,
 		true)  # PTD1 RW14: a brief note, sized to its text
 	b.mouse_entered.connect(func() -> void:

@@ -234,17 +234,21 @@ func _open(which: StringName, entry: PackedStringArray = PackedStringArray()) ->
 			dossier.open_entry(entry[0], entry[1])
 	content.visible = false  # shown when the dock stands open
 	_set_books_open(true)
-	(func() -> void:
-		if open_id != which or content == null or not is_instance_valid(content):
-			return
-		_make_dock(_book_rect(), 0 if which == ROSTER else 1)
-		_raise_dock()
-		drop_t = 0.0
-		drop_dir = 1
-		dock.set_pose(0.0)
-		if not Motion.live(OPEN_ID):
-			_drive(1.0)).call_deferred()
+	_start_open.call_deferred(which)
 	return true
+
+
+## The deferred start of `_open`: bound to this node (a freed HudBooks skips it, no dangling lambda).
+func _start_open(which: StringName) -> void:
+	if not is_inside_tree() or open_id != which or content == null or not is_instance_valid(content):
+		return
+	_make_dock(_book_rect(), 0 if which == ROSTER else 1)
+	_raise_dock()
+	drop_t = 0.0
+	drop_dir = 1
+	dock.set_pose(0.0)
+	if not Motion.live(OPEN_ID):
+		_drive(1.0)
 
 
 ## The open book's rect in this control's px (the two pages).

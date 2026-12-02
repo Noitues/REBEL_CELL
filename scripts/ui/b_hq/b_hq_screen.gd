@@ -1368,7 +1368,7 @@ func _repair_card(row: VBoxContainer) -> void:
 	# PNC1 (2.9): REPAIR is a small panel: the word and its icon (the wrench), nothing else but the price
 	(pv.get_child(0) as Control).visible = false
 	var mv: String = "ws:repair" if aim == "" else "ws:repair:" + aim
-	var b := _service(pv, tr("REPAIR"), "", &"", K.lv("repairCost"), mv, why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
+	var b := _service(pv, tr("REPAIR"), "", &"", gs.ws_cost("repair"), mv, why, "", REPAIR_ROW_H, SVC_TITLE_STEP, UiTheme.BODY, true)
 	buttons["ws:repair"] = b
 	b.name = "RepairCard"
 	b.set_meta("words", tr("REPAIR"))
@@ -1419,14 +1419,14 @@ func _build_partitions(left: VBoxContainer, right: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", UiTheme.GUTTER)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pv.add_child(row)
-	_partition(row, tr("INVENTORY"), StatIcon.ARMORY, int(u["inv"]), K.lv("buyInvMax"), K.lv("buyInv"), "ws:inv", gs.ws_why("inv", ""))
+	_partition(row, tr("INVENTORY"), StatIcon.ARMORY, int(u["inv"]), K.lv("buyInvMax"), gs.ws_cost("inv"), "ws:inv", gs.ws_why("inv", ""))
 	var pr := _frame(right, "BUILD_R", tr("DEPOT / VAULT"), banner_colour(), tr("stock on our server"), SLATE_EDGE, "b")
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", UiTheme.GUTTER)
 	row2.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pr.add_child(row2)
-	_partition(row2, tr("DEPOT"), StatIcon.RACK, int(u["depot"]), K.lv("depotMax"), K.lv("buyDepot"), "ws:depot", gs.ws_why("depot", ""))
-	_partition(row2, tr("VAULT"), StatIcon.LOCK, int(u["vault"]), K.lv("vaultMax"), K.lv("buyVault"), "ws:vault", gs.ws_why("vault", ""))
+	_partition(row2, tr("DEPOT"), StatIcon.RACK, int(u["depot"]), K.lv("depotMax"), gs.ws_cost("depot"), "ws:depot", gs.ws_why("depot", ""))
+	_partition(row2, tr("VAULT"), StatIcon.LOCK, int(u["vault"]), K.lv("vaultMax"), gs.ws_cost("vault"), "ws:vault", gs.ws_why("vault", ""))
 
 
 ## A headless slate plate (the second BUILD plate: the first one's head names them both). Returns its content box.
@@ -1624,7 +1624,7 @@ func _doctrine_pick(col: Control) -> void:
 
 func _build_workshop(col: VBoxContainer) -> void:
 	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, "", SLATE_EDGE, "a")
-	_head_pen(pv.get_child(0) as HBoxContainer, tr("%d Credits") % gs.K.lv("buyDevStar"))
+	_head_pen(pv.get_child(0) as HBoxContainer, tr("%d Credits") % gs.ws_cost("dev"))
 	# hq_ig5: one grid of DEVICE_COLS_MIN columns that fill the panel (round 5: NEXT RAID is its own card by the crew)
 	var grid := GridContainer.new()
 	grid.name = "DeviceGrid"
@@ -1838,10 +1838,10 @@ func _build_order(col: VBoxContainer) -> void:
 	costs.add_theme_constant_override("separation", 0)
 	costs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(costs)
-	costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("$%d"), [gs.ws_order_cost(order_st)]), Palette.body(),
+	costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("$%d"), [gs.ws_order_cost(order_st, true)]), Palette.body(),
 		UiTheme.font_px(UiTheme.BODY), Palette.PENCIL_THREAT))
 	if order_st < int(order_star.max_value):
-		costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("star %d . $%d"), [order_st + 1, gs.ws_order_cost(order_st + 1)]),
+		costs.add_child(BHqLook.text(BHqWhy.tr_fmt(TextDb.mark("star %d . $%d"), [order_st + 1, gs.ws_order_cost(order_st + 1, true)]),
 			Palette.body(), UiTheme.font_px(UiTheme.CAPTION), Palette.PENCIL_THREAT))
 	var arrives := BHqLook.text(tr("arrives next raid"), Palette.body(), UiTheme.font_px(UiTheme.BODY), Palette.TEXT_MID)
 	arrives.name = "Arrives"
@@ -1861,7 +1861,7 @@ func _build_order(col: VBoxContainer) -> void:
 	oh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	oh.add_theme_constant_override("separation", UiTheme.SP_XS)
 	ob.add_child(oh)
-	var pill := _pill(gs.ws_order_cost(order_st), ow, false, tr("ORDERED") if waiting_rule else "")
+	var pill := _pill(gs.ws_order_cost(order_st, true), ow, false, tr("ORDERED") if waiting_rule else "")
 	if waiting_rule:
 		# hq_ig5 (a tiny WAITING undersold the order): the state at body size, ticked
 		pill.name = "OrderedChip"
@@ -1871,7 +1871,7 @@ func _build_order(col: VBoxContainer) -> void:
 			wl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.BODY))
 	var pl: Label = pill.find_child("Price", true, false)
 	if pl != null and ow.is_empty():
-		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER $%d"), [gs.ws_order_cost(order_st)])
+		pl.text = BHqWhy.tr_fmt(TextDb.mark("ORDER $%d"), [gs.ws_order_cost(order_st, true)])
 		# B7: ORDER N cr at 27 px of the 1080 frame (LABEL here)
 		pl.add_theme_font_size_override(&"font_size", UiTheme.font_px(UiTheme.LABEL))
 	oh.add_child(pill)
@@ -2122,7 +2122,7 @@ func _build_services(col: VBoxContainer) -> void:
 	var pv := _frame(col, "SERVICES", tr("City services"), banner_colour(), "", SLATE_EDGE, "b")
 	# B3 / B5: REPAIR HQ +N (the city's bulk patch, bought help) heads the services; REPAIR on the card does one thing
 	_service(pv, BHqWhy.tr_fmt(TextDb.mark("REPAIR HQ +%d"), [K.lv("shopHq")]), BHqWhy.tr_fmt(TextDb.mark("%d sectors at once"), [K.lv("shopHq")]), StatIcon.HOME,
-		K.lv("shopHqCost"), "shop:hq", gs.shop_why("hq", ""))
+		gs.shop_hq_cost(), "shop:hq", gs.shop_why("hq", ""))
 	_service(pv, tr("DEFLECT HEAT"), BHqWhy.tr_fmt(TextDb.mark("Heat -%d"), [K.lv("shopHeatDown")]), StatIcon.COOLING, K.lv("shopHeat"),
 		"shop:heat", gs.shop_why("heat", ""))
 	var net_why: Dictionary = gs.shop_why("net", "")
