@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -646,7 +646,7 @@ func _s1_campaign_b_schemas() -> int:
 		[BDoctrineData, "doctrine"], [BRaidLevelData, "raid_level"], [BChainData, "chain"], [BRoleData, "role"], [BRBuildData, "rbuild"],
 		[BLayoutData, "layout"], [BLayoutSampleData, "layout_sample"], [BRefCrewData, "ref_crew"], [BRaidRulesData, "raid_rules"],
 		[BRaidConfigData, "raid_config"], [BRaidMixSetData, "raid_mix_set"], [BRaidCounterData, "raid_counter"],
-		[BEnemyData, "enemy"], [BTagVocabData, "tag_vocab"],
+		[BEnemyData, "enemy"], [BTagVocabData, "tag_vocab"], [BOfferRowData, "offer_row"], [BEventData, "event"],
 	]
 	for pair in kinds:
 		var r: BContentData = (pair[0] as GDScript).new()
@@ -1699,6 +1699,56 @@ func _sy18_tag_schema() -> int:
 	if e.validate().size() != 2:
 		print("SY18 enemy: expected 2 problems (no body, no hp), got ", e.validate())
 		fails += 1
+	return fails
+
+
+## SY32 (prototype C8): an offer row whose percents do not sum to 100 is refused; an event with a verb outside the closed set, an unknown
+## need, a bad n or an option without effect is refused; the shipped rows (20 offer rows, 4 events) validate.
+func _sy32_c8() -> int:
+	var fails := 0
+	var r := BOfferRowData.new()
+	r.id = &"b_offer_row_x"
+	r.proto_id = "x"
+	r.type = "normal"
+	r.tier = "1"
+	r.common = 60
+	if r.validate().size() != 1:
+		print("SY32 offer row summing to 60: expected 1 problem, got ", r.validate())
+		fails += 1
+	r.common = 100
+	if not r.validate().is_empty():
+		print("SY32 a good offer row was refused: ", r.validate())
+		fails += 1
+	var e := BEventData.new()
+	e.id = &"b_event_x"
+	e.proto_id = "X"
+	e.label = "x"
+	e.weight = 1
+	e.tiers = [1]
+	e.options = [{"id": "a", "cost": {"verb": "NONE"}, "loss": [], "gain": [{"verb": "CREDITS", "n": 1}], "needs": []}]
+	if not e.validate().is_empty():
+		print("SY32 a good event was refused: ", e.validate())
+		fails += 1
+	for bad in [{"cost": {"verb": "HEALTH"}}, {"loss": [{"verb": "HEALTH_DOWN", "n": 1}]}, {"gain": [{"verb": "TELEPORT", "n": 1}]},
+			{"gain": [{"verb": "CREDITS", "n": -1}]}, {"needs": ["MAGIC"]}]:
+		var o: Dictionary = (e.options[0] as Dictionary).duplicate(true)
+		o.merge(bad, true)
+		e.options = [o]
+		if e.validate().is_empty():
+			print("SY32 an event with ", bad, " was accepted")
+			fails += 1
+	e.options = [{"id": "a", "cost": {"verb": "NONE"}, "needs": []}]
+	if e.validate().is_empty():
+		print("SY32 an option without a gain was accepted")
+		fails += 1
+	var K := TakeoverContent.shared()
+	if K.offer_rows.size() != 20 or K.events.size() != 4:
+		print("SY32 shipped content: ", K.offer_rows.size(), " offer rows, ", K.events.size(), " events (expect 20, 4)")
+		fails += 1
+	for rr in K.offer_rows.values() + K.events.values():
+		if not (rr as BContentData).validate().is_empty():
+			print("SY32 shipped row invalid: ", (rr as BContentData).validate())
+			fails += 1
 	return fails
 
 

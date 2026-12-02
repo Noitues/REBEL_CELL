@@ -134,8 +134,7 @@ func test_a_save_says_both_levers_and_a_format_10_save_migrates() -> void:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
 	var sv: Dictionary = BCampaignSave.save(g)
-	assert_eq([int(sv["version"]), int(sv["assistRaid"]), int(sv["implFree2"])], [11, 0, 1], "format 11 says assistRaid and implFree2")
-	assert_eq(BCampaignSave.VERSION, 11)
+	assert_eq([int(sv["version"]), int(sv["assistRaid"]), int(sv["implFree2"])], [BCampaignSave.VERSION, 0, 1], "the current format says assistRaid and implFree2")
 	var old: Dictionary = sv.duplicate(true)
 	old["version"] = 10
 	old.erase("assistRaid")

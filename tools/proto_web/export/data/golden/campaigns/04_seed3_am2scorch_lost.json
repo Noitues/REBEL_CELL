@@ -22,7 +22,9 @@
   "implPrice2": 0,
   "assist2": 0,
   "implFree2": 0,
-  "assistRaid": 0
+  "assistRaid": 0,
+  "rarity5Rule": 0,
+  "eventData": 0
  },
  "ops": "SAPPER+FIXER",
  "won": false,

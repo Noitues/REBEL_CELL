@@ -831,11 +831,37 @@
    "config": "campaign"
   },
   {
+   "id": "epicRetag",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v72 C8",
+   "description": "v72 C8: 1 = the cards listed in EPIC_RETAG carry EPIC in the offer table pools (the table's EPIC column is 0, so no offer changes until ruled); 0 = none",
+   "config": "campaign"
+  },
+  {
    "id": "evacuate",
    "domain": "campaign",
    "default": 1,
    "group": "v37 (0/1)",
    "description": "v37 (0/1): before a raid, an operative stationed on its road may evacuate: the site is lost without a fight and they fight at HQ",
+   "config": "campaign"
+  },
+  {
+   "id": "eventData",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v72 C8 (designer K7)",
+   "description": "v72 C8 (designer K7): 1 = an event node draws its event from the EVENTS data table (tier, weight, requires, once; EV_STASH is today's dead drop / stash, unchanged); 0 = the v71-2 page exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "eventNew",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v72 C8",
+   "description": "v72 C8: 1 = the new_1201 event rows are eligible (black market, sealed crate, a fixer's favor); 0 = only the rows that re-express today's events (the page then plays as with eventData 0)",
+   "old_value": 0,
    "config": "campaign"
   },
   {
@@ -1716,6 +1742,15 @@
    "default": 3,
    "group": "Raid (v15)",
    "description": "Raid (v15): unit-ticks a barricade holds before it erodes",
+   "config": "campaign"
+  },
+  {
+   "id": "rarity5Rule",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v72 C8 (designer K6)",
+   "description": "v72 C8 (designer K6): 1 = every payload reward offer (fight, supply, pack, reroll) rolls each card through ONE offer table (fight type x netrun tier -> % common / uncommon / rare / epic / unique), then picks a card of that rarity from the class / neutral pool; the tier 3 unique roll is replaced by the UNIQUE column; shops and the safehouse keep the old draw; 0 = the v71-2 page exactly",
+   "old_value": 0,
    "config": "campaign"
   },
   {

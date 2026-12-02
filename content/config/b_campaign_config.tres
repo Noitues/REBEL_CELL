@@ -354,3 +354,7 @@ assist_trainer = 2
 assist_uses = 1
 impl_free2 = 1
 assist_raid = 0
+epic_retag = 0
+event_new = 1
+rarity5_rule = 1
+event_data = 1

@@ -15,7 +15,7 @@ const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave", "pool_census"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
@@ -98,6 +98,9 @@ const KIND_SPECS: Array = [
 	{"kind": "raid_counter", "file": "raid_counter", "path": "counters", "script": "b_raid_counter_data", "klass": "BRaidCounterData", "rename": {}},
 	# --- SY18 (TS-A tag schema): the 10 raid units in template words (the id is the unit id of units.json) ---
 	{"kind": "enemy", "file": "enemies", "path": "rows", "script": "b_enemy_data", "klass": "BEnemyData", "rename": {"name": "display_name"}},
+	# --- SY32 (C8): the offer table and the events as data ---
+	{"kind": "offer_row", "file": "offer_table", "path": "rows", "script": "b_offer_row_data", "klass": "BOfferRowData", "rename": {}},
+	{"kind": "event", "file": "events", "path": "rows", "script": "b_event_data", "klass": "BEventData", "rename": {"kind": "event_kind"}},
 ]
 ## SY18: export keys that are GDScript keywords or taken, by the property that holds them on every schema class (a kind's own
 ## `rename` wins): the template axis `class` and the row's `hook` ({trigger, filters, verb, scaler}, null = a row with no ops).
@@ -171,6 +174,9 @@ const FILE_KEYS: Dictionary = {
 	"enemies": ["note", "schema", "rows"],
 	"assists": ["note", "schema", "rows", "trainer"],
 	"boss_abilities": ["note", "schema", "rows"],
+	# SY32 (C8): the reward offer table (20 rows) and the events as data (4 rows); pool_census.json is a non-content report
+	"offer_table": ["note", "lever", "lever_default", "rarities", "columns", "fight_types", "tiers", "rows", "roll", "epic_proposal"],
+	"events": ["note", "lever", "lever_default", "sublever", "sublever_default", "closed_verbs", "fields", "per_tier", "rows"],
 }
 
 ## SY9: content/config/b_talent_wheel_config.tres (BTalentWheelConfigData) is generated from talent_wheel_config.json and
@@ -307,7 +313,8 @@ func _collect_new(kind: String, node: Variant, key: String, depth: int) -> void:
 					(new_tagged[kind] as Array).append(ident)
 			d.erase(NEW_FLAG)
 		# SY20 (C1 + C3): `new_1201` marks a row that only gained a tag (a family) or a doctrine face; no rule gates on it.
-		d.erase("new_1201")
+		if not kind.begins_with("events"):  # SY32: in events.json `new_1201` is a rule input (lever eventNew), not a tag-only mark
+			d.erase("new_1201")
 		if d.has(NEW_FLAG_1130):
 			if d[NEW_FLAG_1130] == true:
 				var ident30: String = String(d.get("id", d.get("name", key)))
@@ -1036,6 +1043,8 @@ func _proto_of(kind: String, row: Dictionary) -> String:
 		return "seed%d_np%d" % [int(sp["seed"]), int(sp["np"])]
 	if kind == "raid_counter":
 		return String(row.get("unit", ""))
+	if kind == "offer_row":
+		return "%s_%s" % [String(row.get("type", "")), str(row.get("tier", ""))]
 	if not row.has("id"):
 		_err("%s: a row has no id" % kind)
 		return ""
@@ -1238,6 +1247,9 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 			row["seed_value"] = spec_in.get("seed")
 			row["np"] = spec_in.get("np")
 			row["sites"] = spec_in.get("sites", [])
+		"offer_row":
+			row["tier"] = str(row.get("tier", ""))
+			row.erase("measured_old")  # documentation of the old per-card weights, not a rule input
 		"layout":
 			if not (row.get("validator_errors") as Array).is_empty():
 				_err("%s: the export says this layout is illegal: %s" % [where, str(row["validator_errors"])])
@@ -1657,6 +1669,7 @@ func _cross_checks() -> void:
 				_err("%s: lever '%s' = %s differs from levers.json" % [label, lid, str(grouped[label][lid])])
 	_cross_checks_fight_plans()
 	_cross_checks_mix()
+	_cross_checks_c8()
 	for lid in export["statuses"]["statuses"].map(func(s: Dictionary) -> Array: return s["levers"]).reduce(func(a: Array, b: Array) -> Array: return a + b, []):
 		if not _lever_values.has(lid):
 			_err("status lever '%s' is not in levers.json" % lid)
@@ -1715,6 +1728,43 @@ func _cross_checks() -> void:
 
 ## The raid kit's references between its own files (and to the classes): every id named must exist.
 ## SY15: raid_mix.json sets name existing units and tiers; raid_counter.json names existing units and roles.
+## SY32 (C8): the closed verb set of events.json equals EventRules.VERBS / NEEDS (a new verb in the export fails here until the rules know it),
+## every effect lever is a lever, the offer table has every fight type x tier row once, and the levers.json C8 levers exist.
+func _cross_checks_c8() -> void:
+	var cv: Dictionary = export["events"]["closed_verbs"]
+	for f in ["cost", "loss", "gain"]:
+		if canon(cv.get(f)) != canon(Array(EventRules.VERBS[f])):
+			_err("events.json closed_verbs.%s differs from EventRules.VERBS" % f)
+	if canon(cv.get("needs")) != canon(Array(EventRules.NEEDS)):
+		_err("events.json closed_verbs.needs differs from EventRules.NEEDS")
+	var lever_ids: Dictionary = {}
+	for lv in export["levers"]["levers"]:
+		lever_ids[String(lv["id"])] = true
+	for id in ["rarity5Rule", "eventData", "eventNew", "epicRetag"]:
+		if not lever_ids.has(id):
+			_err("levers.json: the C8 lever %s is missing" % id)
+	for e in export["events"]["rows"]:
+		var effs: Array = []
+		for o in e["options"]:
+			effs.append(o["cost"])
+			effs.append_array(o.get("loss", []))
+			effs.append_array(o.get("gain", []))
+			effs.append_array(o.get("fallback", []))
+			for q in o.get("outcomes", []):
+				effs.append_array(q["gain"])
+		for f in effs:
+			if (f as Dictionary).has("lever") and not lever_ids.has(String(f["lever"])):
+				_err("events.json %s: effect lever %s is not a lever" % [e["id"], f["lever"]])
+	var seen: Dictionary = {}
+	for r in export["offer_table"]["rows"]:
+		var key: String = "%s_%s" % [r["type"], r["tier"]]
+		if seen.has(key):
+			_err("offer_table.json: row %s twice" % key)
+		seen[key] = true
+	if seen.size() != 20:
+		_err("offer_table.json: %d distinct rows, expected 20" % seen.size())
+
+
 func _cross_checks_mix() -> void:
 	var unit_ids: Array = export["units"]["units"].map(func(x: Dictionary) -> String: return String(x["id"]))
 	var role_ids: Array = Array(export["roles"]["role_order"]) + ["any"]  # role_order lists every role incl. DECOY; "any" = no counter needed
@@ -1930,7 +1980,8 @@ func _report_counts() -> void:
 			["weapons.json", "weapon"], ["mods.json", "mod"], ["devices.json", "device"], ["units.json", "unit"],
 			["doctrines.json", "doctrine"], ["raid_levels.json", "raid_level"], ["chains.json", "chain"], ["rbuilds.json", "rbuild"],
 			["layouts.json", "layout"], ["ref_crews.json", "ref_crew"], ["fight_plans.json", "fight_plan"],
-			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"], ["enemies.json", "enemy"]]:
+			["raid_mix.json", "raid_mix_set"], ["raid_counter.json", "raid_counter"], ["enemies.json", "enemy"],
+			["offer_table.json", "offer_row"], ["events.json", "event"]]:
 		var want: int = int(counts[pair[0]])
 		if pair[0] == "raid_mix.json":
 			want += (export["raid_mix"]["sets_c5"] as Array).size()  # SY23: the C5 sets are imported beside the 15 counted

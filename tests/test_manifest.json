@@ -1365,6 +1365,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_sy32_c8.gd": {
+			"seconds": 40.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_sy31_g4.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

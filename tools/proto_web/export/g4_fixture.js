@@ -24,7 +24,7 @@ const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else if (B.BUILD_ID === X.BUILD_ID) console.log("SKIP identity: the base page is this page (" + B.BUILD_ID + "); set G4_BASE to the previous page");
 else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], i: C.imps, n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), of: C.offer ? [C.offer.cards, C.offer.imps, C.offer.imp] : null, st: C.stn ? C.stn.at : null, cm: C.cityMsg, S: C.S ? [C.S.turn, C.S.en, C.S.segs.map(g => [g.owner, g.hp]), C.S.hand.map(h => h.k)] : null, R: C.rs ? [C.rs.round, C.rs.front, C.rs.core, C.rs.credits] : null });
-  B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, imps = 0; CL.implFree2 = 0; CL.assistRaid = 1;
+  B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, imps = 0; CL.implFree2 = 0; CL.assistRaid = 1; CL.rarity5Rule = 0; CL.eventData = 0;
   for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m);
     const rnd = lcg(sd); let ok = true;
@@ -33,7 +33,7 @@ else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits
       if (!LA.length) break; const imp = LA.filter(m => m.id === "implant" || /^imp:/.test(m.id)); const id = (imp.length && rnd() < 0.5 ? imp[0] : LA[Math.floor(rnd() * LA.length)]).id; X.setCUR(A); const ra = X.doMove0(A, id); B.setCUR(Bc); const rb = B.doMove0(Bc, id); moves++; if (A.imps.length) imps = Math.max(imps, A.imps.length);
       if (ra !== rb || hashOf(A) !== hashOf(Bc)) { ok = false; console.log("state differs", sd, i, id); break; } }
     ok ? same++ : diff++; }
-  CL.implFree2 = 1; CL.assistRaid = 0;
+  CL.implFree2 = 1; CL.assistRaid = 0; CL.rarity5Rule = 1; CL.eventData = 1;
   ck(diff === 0 && same === 4, "lever 0 (implFree2 0, assistRaid 1): " + moves + " random moves on 4 campaigns (most implants held " + imps + ") hash the same on the base page (" + B.BUILD_ID + ")"); }
 
 /* ================= the free-implant ledger over random and bot campaigns ================= */

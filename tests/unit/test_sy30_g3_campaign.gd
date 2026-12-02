@@ -132,8 +132,7 @@ func test_a_save_says_assist2_and_replays_the_assist_moves() -> void:
 	var tg: Array = TakeoverAssist.targets(f, two.id)
 	assert_true(bool(g.move("assist:%d@%d" % [two.id, tg[0]])["ok"]))
 	var sv: Dictionary = BCampaignSave.save(g)
-	assert_eq([int(sv["version"]), int(sv["assist2"])], [11, 1], "format 11 says assist2")
-	assert_eq(BCampaignSave.VERSION, 11)
+	assert_eq([int(sv["version"]), int(sv["assist2"])], [BCampaignSave.VERSION, 1], "the current format says assist2")
 
 
 func test_a_format_9_save_migrates_to_assist2_0() -> void:
