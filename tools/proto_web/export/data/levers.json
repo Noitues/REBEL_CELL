@@ -180,6 +180,15 @@
    "config": "campaign"
   },
   {
+   "id": "boss1Camp",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v74 master lever for the BOSS1b drop (2026-12-02): 1 = the campaign's HQ fight is AUTOCLAVE (every tier 3 site held when the fight starts switches one ability off); a lost boss fight loses the runner for good (the safety net still saves once), restores the boss and starts a retry raid at once (a Heat 100 raid on our HQ with retryWaveAdd more waves and retryWavePct percent of every wave); raid held = another boss attempt, raid lost or no operative left = campaign lost; 0 = v73-1 exactly (the HQ fight is the stub). Scenarios are not affected",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "boss1Ruled",
    "domain": "campaign",
    "default": 1,
@@ -1879,6 +1888,30 @@
    "default": 5,
    "group": "v37",
    "description": "v37: each paid move since the last raid makes the credit price this much dearer",
+   "config": "campaign"
+  },
+  {
+   "id": "retryStack",
+   "domain": "campaign",
+   "default": 0,
+   "group": "v74 (with boss1Camp)",
+   "description": "v74 (with boss1Camp): 1 = each further boss loss grows the retry raid again (wave add and percent x the loss count); 0 = it never grows again",
+   "config": "campaign"
+  },
+  {
+   "id": "retryWaveAdd",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v74 (with boss1Camp)",
+   "description": "v74 (with boss1Camp): waves the retry raid has more than the plain Heat 100 raid",
+   "config": "campaign"
+  },
+  {
+   "id": "retryWavePct",
+   "domain": "campaign",
+   "default": 125,
+   "group": "v74 (with boss1Camp)",
+   "description": "v74 (with boss1Camp): percent of its units every wave of the retry raid has (rounded up, at least the plain count)",
    "config": "campaign"
   },
   {

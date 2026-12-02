@@ -31,7 +31,9 @@ const KIND := "rebel_cell.campaign_b"
 ## 12 = HQB1 (the save says `bossHq`; MIGRATION: a format 7 to 11 save replays at bossHq 0, the stub HQ fight it was played on).
 ## 13 = SY32 (C8: the save says `rarity5Rule`, `eventData` and `eventNew`; payload offers roll through the offer table, an event node draws a
 ## data row and plays ev: moves; MIGRATION: a format 7 to 12 save replays at rarity5Rule 0 / eventData 0 / eventNew 0, the v71-2 rules it was played on).
-const VERSION: int = 13
+## 14 = SY34 (BOSS1b: the save says `boss1Camp` and no longer `bossHq`; a lost boss fight is a lost runner and a Heat 100 retry raid;
+## MIGRATION: a format 12 or 13 save maps its `bossHq` (1 -> boss1Camp 1, else 0); a format 7 to 11 save replays at boss1Camp 0, the stub HQ fight).
+const VERSION: int = 14
 ## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
 const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
@@ -65,7 +67,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
-		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "bossHq": gs.K.lv("bossHq"),
+		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict()}
 
 
@@ -127,10 +129,15 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var f2: int = int(d.get("implFree2", 0)) if int(d["version"]) >= 11 else 0
 	if s2 != gs.cc.scope2 or p2 != gs.cc.impl_price2 or a2 != gs.cc.assist2 or ar != gs.cc.assist_raid or f2 != gs.cc.impl_free2:
 		gs.apply_levers({"scope2": s2, "implPrice2": p2, "assist2": a2, "assistRaid": ar, "implFree2": f2})
-	# HQB1 migration: a format 11 save (and below) was played at bossHq 0; a format 12 save says its own value
-	var bh: int = int(d.get("bossHq", 0)) if int(d["version"]) >= 12 else 0
-	if bh != int(gs.K.lv("bossHq")):
-		gs.K = gs.K.with_levers({"bossHq": bh})
+	# SY34 migration: a format 11 save (and below) was played at boss1Camp 0; a format 12 / 13 save says `bossHq` (1 -> 1, else 0); a format 14 save says boss1Camp
+	var ver: int = int(d["version"])
+	var bh: int = 0
+	if ver >= 14:
+		bh = int(d.get("boss1Camp", 0))
+	elif ver >= 12:
+		bh = 1 if int(d.get("bossHq", 0)) == 1 else 0
+	if bh != int(gs.K.lv("boss1Camp")):
+		gs.apply_levers({"boss1Camp": bh})
 	# SY32 migration: a format 12 save (and below) was played at rarity5Rule 0 / eventData 0 / eventNew 0; a format 13 save says its own values
 	var c8: Dictionary = {}
 	for lk in ["rarity5Rule", "eventData", "eventNew"]:

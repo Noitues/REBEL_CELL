@@ -1393,7 +1393,7 @@
 			"seconds": 10.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_hqb1_hq_boss.gd": {
+		"res://tests/unit/test_sy34_boss_camp.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
 		},

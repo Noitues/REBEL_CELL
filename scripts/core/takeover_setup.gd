@@ -187,7 +187,7 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	if c.pv.contains("c") or c.pv.contains("f"):
 		c.layout_ov = _variant_layout(c.pv, C)
 	# SY26 (page fightCfg, ENGINE_ORDER W): a boss node with a boss1 spec is the AUTOCLAVE; bossProto 0 runs none of it
-	if boss and not q.b1.is_empty() and (C.lv("bossProto") > 0 or C.lv("bossHq") > 0):
+	if boss and not q.b1.is_empty() and (C.lv("bossProto") > 0 or C.lv("boss1Camp") > 0):
 		c.b1 = TakeoverBoss1.spec_of(q.b1.get("held"), C)
 	c.b1_stub = C.lv("boss1Stub") > 0
 	_attach_plan(c, q, C)

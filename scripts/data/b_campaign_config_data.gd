@@ -9,6 +9,7 @@ const PROTO_IDS: Dictionary = {
 	"assist2": "assist2",
 	"behavior_rule": "behaviorRule",
 	"blast_boss_pct": "blastBossPct",
+	"boss1_camp": "boss1Camp",
 	"boss1_ruled": "boss1Ruled",
 	"boss_proto": "bossProto",
 	"credits_clean": "creditsClean",
@@ -359,6 +360,9 @@ const PROTO_IDS: Dictionary = {
 	"event_new": "eventNew",
 	"rarity5_rule": "rarity5Rule",
 	"event_data": "eventData",
+	"retry_stack": "retryStack",
+	"retry_wave_add": "retryWaveAdd",
+	"retry_wave_pct": "retryWavePct",
 }
 
 @export_group("(no group)")
@@ -368,6 +372,8 @@ const PROTO_IDS: Dictionary = {
 @export var behavior_rule: int = 0
 ## Percent chance (a hash of the HQ street seed) that the Corp HQ boss is a blast-counter variant (blastBossVar picks it); 0 = never, the default
 @export var blast_boss_pct: int = 0
+## v74 master lever for the BOSS1b drop (2026-12-02): 1 = the campaign's HQ fight is AUTOCLAVE (every tier 3 site held when the fight starts switches one ability off); a lost boss fight loses the runner for good (the safety net still saves once), restores the boss and starts a retry raid at once (a Heat 100 raid on our HQ with retryWaveAdd more waves and retryWavePct percent of every wave); raid held = another boss attempt, raid lost or no operative left = campaign lost; 0 = v73-1 exactly (the HQ fight is the stub). Scenarios are not affected
+@export var boss1_camp: int = 0
 ## v67 (FX1, designer 2026-12-01, with bossProto): 1 = AUTOCLAVE as ruled: the quarantine picks from ALL wedges in its fixed order (yours too; a sealed wedge of yours does not fire, cannot be targeted or hurt, holds its statuses), no corp wedge is kept open, no CORE rule; the win is owning every wedge; 0 = v66-1 exactly
 @export var boss1_ruled: int = 0
 ## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
@@ -1302,6 +1308,14 @@ const PROTO_IDS: Dictionary = {
 @export_group("v72 C8 (designer K7)")
 ## v72 C8 (designer K7): 1 = an event node draws its event from the EVENTS data table (tier, weight, requires, once; EV_STASH is today's dead drop / stash, unchanged); 0 = the v71-2 page exactly
 @export var event_data: int = 0
+
+@export_group("v74 (with boss1Camp)")
+## v74 (with boss1Camp): 1 = each further boss loss grows the retry raid again (wave add and percent x the loss count); 0 = it never grows again
+@export var retry_stack: int = 0
+## v74 (with boss1Camp): waves the retry raid has more than the plain Heat 100 raid
+@export var retry_wave_add: int = 0
+## v74 (with boss1Camp): percent of its units every wave of the retry raid has (rounded up, at least the plain count)
+@export var retry_wave_pct: int = 0
 
 
 func kind_name() -> String:

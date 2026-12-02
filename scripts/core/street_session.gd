@@ -243,7 +243,7 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 	var node_type: String = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
 	var q: TakeoverFightRequest = street_request(c, K, runner(), node_type, n.tier, n.arch, n.pv, s.hp, s.max_hp, s.d_st)
 	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
-	# HQB1 (lever bossHq): the corp HQ's boss node is the AUTOCLAVE, the tier 3 sites the cell holds switch its abilities off
+	# SY34 (lever boss1Camp, replaces HQB1's bossHq): the corp HQ's boss node is the AUTOCLAVE, the tier 3 sites the cell holds switch its abilities off
 	if node_type == StreetNodeState.T_BOSS and s.site_id == BCampaignState.HQ:
 		q.b1 = TakeoverBoss1.hq_spec(c.sites, c.seed, K, BCampaignSession.TIERS)
 	return q
@@ -405,6 +405,8 @@ func finish_fight() -> Dictionary:
 	fs = null
 	c.last = rec
 	c.fighter = 0
+	if n.type == StreetNodeState.T_BOSS and not won and boss_camp_on():
+		return boss_loss(op, rec)
 	if n.type == StreetNodeState.T_BOSS:
 		c.result = "won" if won else "lost"
 		c.end_kind = "won" if won else "boss"
@@ -564,6 +566,49 @@ func street_death(op: BOperativeState, rec: Dictionary, n: StreetNodeState) -> D
 			c.screen = BCampaignState.SCREEN_END
 			over = OVER_DEAD
 			return _ok()
+	c.offer = o
+	c.screen = BCampaignState.SCREEN_REWARD
+	return _ok()
+
+
+## Page `bossCampOn(C)` (SY34): the campaign's HQ fight is the AUTOCLAVE and losing it is a lost runner plus a retry raid.
+func boss_camp_on() -> bool:
+	return K.lv("boss1Camp") > 0
+
+
+## Page `bossLoss(C, op, rec, n)` (SY34): the unbanked loot is gone (no Heat), the safety net (once) restores the deck of the last bank, else
+## the operative is lost for good (none left: the campaign is lost, endKind "cell"). The boss is restored (the next attempt is a new fight,
+## the held sites read again) and the Heat 100 retry raid is pending; the lost screen says so (offer.boss).
+func boss_loss(op: BOperativeState, rec: Dictionary) -> Dictionary:
+	var s: StreetState = c.street
+	s.dead = true
+	s.lost_cr = s.unb_credits
+	s.unb_credits = 0
+	s.unb_fights.clear()
+	var o := StreetOfferState.new()
+	o.kind = StreetOfferState.K_LOST
+	o.boss = true
+	if op != null and c.safety_net:
+		c.safety_net = false
+		rec["netUsed"] = true
+		op.deck = BOperativeState.clone_deck(s.deck0)
+		o.saved = true
+	elif op != null:
+		rec["runnerLost"] = true
+		lose_locker(op)
+		c.crew.erase(op)
+		var oi: int = c.ops.find(op.cls)
+		if oi >= 0:
+			c.ops.remove_at(oi)
+		c.lost_ops.append(op.cs)
+		if c.crew.is_empty():
+			c.result = "lost"
+			c.end_kind = "cell"
+			c.screen = BCampaignState.SCREEN_END
+			over = OVER_DEAD
+			return _ok()
+	var prev: Dictionary = c.boss_retry
+	c.boss_retry = {"n": int(prev.get("n", 0)) + 1, "pend": true, "heat0": int(prev.get("heat0", -1)), "held": int(prev.get("held", 0)), "go": false}
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
 	return _ok()

@@ -76,7 +76,7 @@ function leverReads(id){const re=new RegExp("(?:LV|LVDEF|LV0)[.]"+id+"(?![A-Za-z
   while((m=re.exec(code)))fns.add(fnAt(m.index));return [...fns]}
 function netrunConfig(id){if(/^(rw|iw)[CUR][0-9]$/.test(id))return"street";const r=leverReads(id);return r.length&&r.every(f=>STREET_FN.has(f))?"street":"fight"}
 /* V58d: the value each lever had in the build before (campaign domain); old_value in levers.json. Setting every lever at its old_value reproduces v58-2 (with siteShield 0: v57). */
-const LEVER_OLD={weaponC6b:0,rarity5Rule:0,eventData:0,eventNew:0,implFree2:0,assistRaid:1,assist2:0,wheel2:0,t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,talentBoth:0,implantRaid:0,scope2:0,implPrice2:0,c4Price:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0,weaponC6:0,boss1Ruled:0,tagReads2:0};
+const LEVER_OLD={boss1Camp:0,weaponC6b:0,rarity5Rule:0,eventData:0,eventNew:0,implFree2:0,assistRaid:1,assist2:0,wheel2:0,t2Hp:0,t2Pro:0,t2Ctr:0,bossHpAdd:0,fwHp:0,gyHp:0,bkHp:0,nzHp:0,cnt3Pct:0,t3bHp:6,powerConvMax:3,disWindowPer:4,disWindowMax:4,gap1130:0,gapC1:0,talentBoth:0,implantRaid:0,scope2:0,implPrice2:0,c4Price:0,hqRaidCapPct:20,mixRule:0,soloSplit:0,siteRaidHp50:130,siteRaidHp75:200,siteRaidHp100:320,junkGlitch:0,sheetFull:0,tagHooks:0,chargeState:0,weaponC6:0,boss1Ruled:0,tagReads2:0};
 function exportLevers(){
   const TK=need("TK"),AM=need("AM"),CL0=need("CL0"),CLNAME=need("CLNAME");
   const rows=[];
@@ -759,7 +759,7 @@ function exportTags(){const TD=require("./tags_derive.js");const AM_RAR=opt("AM.
     BA.schema=BA.schema.concat(["site_name","text","levers","hook"]);const AB=ev("TK.B1ABIL"),SN=ev("TK.B1SITENAME");
     BA.rows=AB.map(a=>({id:a.id,boss:"AUTOCLAVE",name:a.nm,damage_type:null,target_state:a.target_state,segment_state:a.segment_state,punishes_family:a.punishes_family,switched_off_by:a.site,site_name:SN[a.site],text:a.tx,levers:a.levers,hook:a.hook}));
     write("boss_abilities.json",BA,BA.rows.length)}
-  exportBoss1();
+  exportBoss1();exportBoss1b();
   const chk=require("./tag_check.js").check(OUTS);
   if(chk.errors.length)throw new Error("EXPORT FAILED: tag_check: "+chk.errors.length+" problems: "+chk.errors.slice(0,40).join(" | "));
   for(const k of Object.keys(r.report.counts))COUNTS["tags."+k]=r.report.counts[k];
@@ -781,6 +781,15 @@ function exportBoss1(){const TK=need("TK"),LV=TK.LVDEF;const g=k=>LV[k];
     plan:{note:"the BLOCK SERVER's wheel, enrage and spins (spins come from phase 1) with the steps changed: no WALL (wl) or SEAL (sl) step in any phase (the barrier and the quarantine are the wheel's own). A record is [spin, spin2, step key, signature 0|1].",setup:ev("TK.B1PLAN.setup"),enrage_turn:ev("TK.B1PLAN.enrageTurn"),phases:ev("TK.B1PLAN.phases")},
     levers:Object.fromEntries(Object.keys(LV).filter(k=>/^boss1/.test(k)).map(k=>[k,LV[k]])),levers_campaign:{bossProto:need("CL0").bossProto,boss1Ruled:need("CL0").boss1Ruled}};
   write("boss_autoclave.json",o,1)}
+/** v74 BOSS1b: data/boss_pool.json: the boss pool, the held-site rule, the loss / retry flow and the retry raid numbers (read from the page) */
+function exportBoss1b(){const TK=need("TK"),CL0=need("CL0");const A=TK.B1ABIL;const L=k=>CL0[k];
+  write("boss_pool.json",{note:"v74 BOSS1b (page v74-1, lever boss1Camp; docs/design/campaign_b/HQ_BOSSES.md section 1 'Campaign'; ENGINE_ORDER.md section AK). The campaign's Corp HQ fight is the boss of the pool. Today the pool has ONE entry and nothing is drawn from any stream.",
+    boss_pool:need("BOSS_POOL"),master_lever:"boss1Camp",lever_default:L("boss1Camp"),
+    pick:{one_entry:"no draw: the boss is pool[0]; no RNG stream is touched, so lever-0 and one-entry streams equal today's",two_or_more:"NOT built: one draw on the named stream 'boss' (state = imul(seed,0x9E3779B1) ^ imul(7,0x85EBCA6B) ^ 0x0B055B05, the street / uq stream pattern) at campaign start, after the start moves: index = floor(rnd * pool.length)"},
+    bosses:{boss1:{id:"AUTOCLAVE",ability_sites:Object.fromEntries(A.map(a=>[a.site,{ability:a.id,name:a.nm}])),abilities_table:"boss_abilities.json",fight_data:"boss_autoclave.json"}},
+    held_rule:{count:"tier 3 sites (A3 B3 C3 D3 E3) whose state field (site.state) is 'claimed' at the moment the boss fight starts; 'taken' (retaken by the corp), 'open' and 'locked' do not count",read:"at the start of EVERY boss fight attempt (a retry attempt re-reads it after the retry raid)",effect:"each held site switches its ability off (boss_abilities.json); the spec is {held:[site ids]}"},
+    loss_flow:{runner:"lost for good like any lost netrun (the safety net saves once, as everywhere)",boss:"restored to full: the next attempt is a fresh fight",retry_raid:{builder:"the Heat 100 raid builder (raid thr heatPurge) with the target forced to OUR HQ (a site raid on the HQ)",heat:"Heat reads 100 for the raid and returns to its old value after it",extra_waves:L("retryWaveAdd"),wave_pct:L("retryWavePct"),rounding:"ceil on the live units of each wave; extra units copy the wave's live units in unit-letter order (ties: position), cycling",stack:"retryStack "+L("retryStack")+": the retry raid does not grow again after a further boss loss",slots:"no raid slot is added"},raid_held:"HQ integrity above 0: another boss attempt with another operative (normal HQ approach)",raid_lost:"HQ integrity 0: campaign lost",no_operative_left:"campaign lost (endKind cell)"},
+    levers:{boss1Camp:L("boss1Camp"),retryWaveAdd:L("retryWaveAdd"),retryWavePct:L("retryWavePct"),retryStack:L("retryStack")}},1)}
 /* C8 (v72-1): the offer table (lever rarity5Rule) and the events table (lever eventData), read from the page as they are. pool_census.json is written by pool_census.js (bot runs), not here. */
 function exportC8(){const TK=need("TK");const T=TK.OFFER_TABLE;const cards=TK.CARDS;
   write("offer_table.json",{note:T.note,lever:"rarity5Rule",lever_default:ev("CL.rarity5Rule"),rarities:T.rarities,columns:["type","tier","common","uncommon","rare","epic","unique"],

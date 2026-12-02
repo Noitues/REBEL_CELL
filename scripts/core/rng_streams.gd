@@ -52,8 +52,6 @@ const CITY_OPEN_UNDERGROUND_STREAM: StringName = &"city_open_underground"
 const ELITE_GUARD_STREAM_PREFIX := "elite_guard_"
 ## Halcyon v2: the Eye's first octant, drawn once at campaign start and stored.
 const EYE_START_STREAM: StringName = &"eye_start"
-## HQB1: which HQ boss of the pool this campaign meets (TakeoverBoss1.pick; drawn on demand, only when the pool has more than one).
-const BOSS_PICK_STREAM: StringName = &"boss_pick"
 
 var root_seed: int = 0
 var _streams: Dictionary = {}

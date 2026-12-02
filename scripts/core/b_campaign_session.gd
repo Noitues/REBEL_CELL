@@ -56,7 +56,7 @@ const MEND_MOVE := "mend"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
 
-## JS1 (designer 2026-11-25, jump-in saves): the one gate of the dev-only moves (`dev:win`, `dev:heat:N`, `dev:calm`). False in
+## JS1 (designer 2026-11-25, jump-in saves): the one gate of the dev-only moves (`dev:win`, `dev:lose`, `dev:heat:N`, `dev:calm`). False in
 ## every normal run; only a jump start (BJumpDriver.enable) or a test turns it on. A dev move is an ordinary input in the input
 ## log, so a save holding one replays; BCampaignSave refuses such a save while the gate is off.
 static var dev_allowed: bool = false
@@ -186,7 +186,7 @@ func apply_levers(levers: Dictionary) -> PackedStringArray:
 			sync_talent_levers()
 		# SY16: the master levers (page CL.gap1129 / CL.gap1130) also gate the fight, street and reward numbers read through K.
 		var master: Dictionary = {}
-		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid", "rarity5Rule", "eventData", "eventNew"]:  # SY32: the C8 levers gate the reward draws (K) too; SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
+		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid", "rarity5Rule", "eventData", "eventNew", "boss1Camp", "retryWaveAdd", "retryWavePct", "retryStack"]:  # SY34: the BOSS1b levers gate the street and raid rules (K); SY32: the C8 levers gate the reward draws (K) too; SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
 			if levers.has(mk) and K.levers.has(mk) and int(K.levers[mk]) != int(levers[mk]):
 				master[mk] = levers[mk]
 		if not master.is_empty():
@@ -599,6 +599,12 @@ func dev_move(b: String) -> Dictionary:
 		if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "":
 			return _no(WHY_SCREEN, {"screen": c.screen})
 		c.fight.outcome = "won"
+		c.fturns = c.fight.turn
+		return _ok()
+	if b == "lose":  # SY34: the fight on screen is lost (the scripted loss of the boss tests and the bot; finish it with `continue`)
+		if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "":
+			return _no(WHY_SCREEN, {"screen": c.screen})
+		c.fight.outcome = "lost"
 		c.fturns = c.fight.turn
 		return _ok()
 	if b == "calm":
@@ -1580,6 +1586,11 @@ func heat_add(n: int) -> void:
 ## Page `maybeRaid(C)`: a queued raid starts unless the campaign is over, a raid or an advance choice is pending, or
 ## a street runs (raidWaitStreet).
 func maybe_raid() -> bool:
+	# SY34 (page maybeRaid): a pending boss retry raid starts after any raid already queued, never inside a street or an advance choice
+	if c.raid_q.is_empty() and bool(c.boss_retry.get("pend", false)) and c.screen != BCampaignState.SCREEN_END and c.rctx.is_empty() \
+			and c.adv.is_empty() and c.street == null:
+		begin_retry()
+		return true
 	if c.raid_q.is_empty() or c.screen == BCampaignState.SCREEN_END or not c.rctx.is_empty() or not c.adv.is_empty():
 		return false
 	if c.street != null and K.lv("raidWaitStreet") != 0:
@@ -1588,6 +1599,21 @@ func maybe_raid() -> bool:
 	c.raid_q.remove_at(0)
 	raid.begin_raid(thr)
 	return true
+
+
+## Page `beginRetry(C)` (SY34): the Heat 100 raid on our HQ (the existing builder, the route forced to the HQ). Heat reads heatPurge for its
+## length (heat0 keeps the old value; BCampaignRaid.after_done puts it back), and the raid context says `retry` = the boss fights lost.
+func begin_retry() -> void:
+	var b: Dictionary = c.boss_retry
+	b["pend"] = false
+	b["heat0"] = c.heat
+	var thr: int = K.lv("heatPurge")
+	if c.heat < thr:
+		c.heat = thr
+	b["go"] = true
+	raid.begin_raid(thr)
+	b["go"] = false
+	c.rctx["name"] = "RETRY RAID (Heat %d, boss attempt %d next)" % [thr, int(b["n"]) + 1]
 
 
 # ---------------------------------------------------------------- digest
@@ -1626,4 +1652,7 @@ func digest() -> Dictionary:
 		"last": c.last.get("outcome") if not c.last.is_empty() else null}
 	if cell.on():  # V53: the page digest carries the cell block when the cell layer is on
 		out["cell"] = cell.digest()
+	if not c.boss_retry.is_empty():  # SY34: absent until the first boss loss (every golden reads boss1Camp 0)
+		var br: Dictionary = c.boss_retry.duplicate()
+		out["boss_retry"] = br
 	return out

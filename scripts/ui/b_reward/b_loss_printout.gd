@@ -70,6 +70,10 @@ func setup(gs: BCampaignSession) -> BLossPrintout:
 		y += ROW_H
 	y += UiTheme.SP_S
 	_line(tr("banked credits and assets: safe at HQ"), mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y))
+	if c.offer != null and c.offer.boss:  # SY34: a lost AUTOCLAVE fight
+		y += ROW_H
+		_line(tr("AUTOCLAVE HOLDS. The retry raid on the HQ is coming.") if saved else tr("AUTOCLAVE HOLDS. The runner is lost; the retry raid on the HQ is coming."),
+			mono, UiTheme.font_px(UiTheme.CAPTION), ink, Vector2(x0, y)).name = "BossLossLine"
 	_stamp = BRewardLook.stamp(tr("SAFETY NET USED") if saved else tr("TRACE BURNED"), green if saved else ink,
 		UiTheme.font_px(UiTheme.HEADING), -6.0 if not saved else -4.0)
 	y += UiTheme.SP_L + UiTheme.SP_S

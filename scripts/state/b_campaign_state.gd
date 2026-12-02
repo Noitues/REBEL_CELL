@@ -61,6 +61,9 @@ var fights: Array[Dictionary] = []
 ## Heat thresholds already fired and the raids they queued (page `C.fired`, `C.raidQ`).
 var fired: Array[int] = []
 var raid_q: Array[int] = []
+## SY34 (page `C.bossRetry`, lever boss1Camp): {} until the first lost boss fight, then {n (boss fights lost so far), pend (a retry raid
+## waits), heat0 (the Heat to go back to, -1 = none), held (retry raids survived), go (the retry raid is being started)}.
+var boss_retry: Dictionary = {}
 var uq_sites: PackedStringArray = PackedStringArray()
 var uq_found: String = ""
 var uq_skips: int = 0

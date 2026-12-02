@@ -9,7 +9,7 @@ extends RefCounted
 ## The plan the AUTOCLAVE is built on and its own key (page B1KEY).
 const BASE_PLAN_KEY := "boss:boss"
 const PLAN_KEY := "boss:autoclave"
-## HQB1: this boss's id in the HQ boss pool (b_port_config.tres boss_pool).
+## HQB1 / SY34: this boss's id in the HQ boss pool (campaign_rules boss_pool, data/boss_pool.json).
 const BOSS_ID := "boss1"
 ## Page B1PLAN: per boss phase, the plan steps replaced (no WALL `wl` or SEAL `sl` step: the barrier and the quarantine are
 ## the wheel's own). Content ids, not tuning.
@@ -397,24 +397,29 @@ static func digest(s: TakeoverState, C: TakeoverContent) -> Dictionary:
 		"barriers": barriers(s, C), "abilities_on": abilities_on(s, C)}
 
 
-## HQB1: the boss id the campaign of `campaign_seed` meets: the pool's only entry, or (pool of 2 or more) one drawn on the named
-## stream BOSS_PICK_STREAM (made on demand from the seed: no saved stream moves, and none is touched with a pool of one).
+## SY34 (page BOSS_POOL): the boss id the campaign of `campaign_seed` meets: the pool's only entry (no draw, no stream made), or with
+## two or more entries ONE draw on the named stream "boss" (ProtoRng.boss_pool_seed: floor(rnd * pool size)). The stream is private to the
+## pick and made from the seed, so the draw is the same whenever it is read (the page draws it at campaign start) and no other stream moves.
 static func hq_pick(campaign_seed: int, C: TakeoverContent) -> String:
 	if C.boss_pool.is_empty():
 		return ""
 	if C.boss_pool.size() == 1:
 		return C.boss_pool[0]
-	var rng: RandomNumberGenerator = RngStreams.make_stream(campaign_seed, RngStreams.BOSS_PICK_STREAM)
-	return C.boss_pool[rng.randi_range(0, C.boss_pool.size() - 1)]
+	return C.boss_pool[ProtoRng.from_state(ProtoRng.boss_pool_seed(campaign_seed)).next_below(C.boss_pool.size())]
 
 
-## HQB1: the AUTOCLAVE spec of the campaign's HQ fight: `held` = the `top_tier` (3) sites among `sites` (the campaign's site rows) the cell
-## holds (state "claimed"), kept to the sites the boss's abilities name, sorted. {} when bossHq is 0 or the pick is not "boss1".
-static func hq_spec(sites: Array[Dictionary], campaign_seed: int, C: TakeoverContent, top_tier: int) -> Dictionary:
-	if C.lv("bossHq") <= 0 or hq_pick(campaign_seed, C) != BOSS_ID:
-		return {}
+## SY34 (page bossHeldIds): the tier 3 sites the cell holds: state "claimed" (a site the corp retook is "taken" and does not count),
+## kept to the sites the boss's abilities name, sorted. Read at the start of EVERY boss fight attempt.
+static func held_ids(sites: Array[Dictionary], C: TakeoverContent, top_tier: int) -> Array:
 	var held: Array = []
 	for s in sites:
 		if int(s["tier"]) == top_tier and String(s["state"]) == "claimed":
 			held.append(String(s["id"]))
-	return spec_of(held, C)
+	return spec_of(held, C)["held"]
+
+
+## SY34 (page bossB1): the AUTOCLAVE spec of the campaign's HQ fight: `held` as held_ids. {} when boss1Camp is 0 or the pick is not "boss1".
+static func hq_spec(sites: Array[Dictionary], campaign_seed: int, C: TakeoverContent, top_tier: int) -> Dictionary:
+	if C.lv("boss1Camp") <= 0 or hq_pick(campaign_seed, C) != BOSS_ID:
+		return {}
+	return {"held": held_ids(sites, C, top_tier)}

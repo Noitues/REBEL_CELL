@@ -72,6 +72,9 @@ extends BContentData
 ## The HQ hacks' effects (page hasHack checks): the lever or flag an effect feeds (hackPower, hackRunHp, hackBossHp,
 ## hackEsc, noElite) -> the hack id that grants it.
 @export var hack_effects: Dictionary = {}
+## SY34 (v74 BOSS1b, data/boss_pool.json): the Corp HQ boss pool, boss ids. One entry = no draw; with more, one is drawn per campaign
+## on the named stream RngStreams.BOSS_PICK_STREAM at campaign start (TakeoverBoss1.hq_pick). Only "boss1" (AUTOCLAVE) exists.
+@export var boss_pool: PackedStringArray = PackedStringArray()
 
 
 func kind_name() -> String:

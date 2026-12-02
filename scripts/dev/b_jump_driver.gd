@@ -26,6 +26,7 @@ const RAID_CLAIMS := 1
 const CMD_ARG := "--jump="
 const DEV_WIN := "dev:win"
 const DEV_CALM := "dev:calm"
+const DEV_LOSE := "dev:lose"
 const MOVE_CONTINUE := "continue"
 
 var gs: BCampaignSession = null

@@ -143,6 +143,8 @@ func begin_raid(thr: int) -> void:
 	C.rctx = {"thr": thr, "idx": idx + 1, "purge": purge, "st": st, "interlude": C.street != null,
 		"awayCs": away.cs if away != null and C.crew.size() > 1 else null, "seed": thr * 131 + C.raids.size(),
 		"name": "The PURGE (Heat %d)" % thr if purge else "Raid %d (Heat %d)" % [idx + 1, thr], "lanes": 1, "route": null}
+	if bool(C.boss_retry.get("go", false)):
+		C.rctx["retry"] = int(C.boss_retry["n"])  # SY34 (page rctx.retry): the retry raid after a lost boss fight
 	var rt: Dictionary = route_for(thr)
 	_set_route(rt)
 	if route_on() and bool(rt.get("small", false)):
@@ -361,6 +363,8 @@ static func _pick(dist: Dictionary, done: Dictionary) -> Variant:
 ## or one draw of the raid-source stream among the corp cells next to our ground) to our HQ, cheapest first.
 func route_for(thr: int) -> Dictionary:
 	var C := _c()
+	if C.rctx.has("retry") and site_raid_on():  # SY34 (page routeFor): the retry raid hits our HQ
+		return site_route(thr, {"id": BCampaignState.HQ, "why": "hq", "n": 0})
 	if site_raid_on() and (not is_purge_thr(thr) or lv("routeRule") != 0):
 		return site_route(thr)
 	var recall: bool = site_raid_on() and lv("purgeRecall") != 0 and is_purge_thr(thr)
@@ -1018,6 +1022,8 @@ func raid_cfg() -> Dictionary:
 	if later_stop() and C.rctx.get("carry") is Dictionary:
 		# page routeLv: a later stop plays the rounds the raid has not played yet (at least routeMinRounds)
 		l["ROUNDS"] = int(C.rctx["carry"]["rounds"])
+	if C.rctx.has("retry"):  # SY34 (page raidCfg): the retry raid plays retryWaveAdd (x the losses with retryStack) more rounds
+		l["ROUNDS"] = int(l["ROUNDS"]) + BossRetry.add_of(g.K, int(C.boss_retry.get("n", 1)))
 	l["armoryRule"] = 1 if lv("armoryRule") != 0 else 0
 	return {"fight": T["tier"], "doctrine": doctrine_of(String(T["tier"])), "why": T["why"], "assets": assets, "kit": C.kit.duplicate(true), "lv": l,
 		"roster": raid_crew(), "emptyRoster": stn_active(), "slots": slot_cfg(), "raidNo": C.rctx.get("raidNo", C.raids.size() + 1),
@@ -1053,6 +1059,8 @@ func make_raid() -> Dictionary:
 		s.d["hpPct"] = RaidSiteBuilder.hp_pct(int(s.d["hpPct"]), snap, false, g.cc)
 	if later_stop() and C.rctx.get("carry") is Dictionary:
 		RaidRoute.apply_carry(s, C.rctx["carry"], lv("routeCarryPct"), lv("routeNextWavePct"), g.RK)
+	elif C.rctx.has("retry"):  # SY34 (page makeRaid): every wave of the retry raid is bigger
+		BossRetry.scale_waves(s, BossRetry.pct_of(g.K, int(C.boss_retry.get("n", 1))))
 	return {"cfg": cfg, "s": s}
 
 
@@ -1970,6 +1978,10 @@ func after_done() -> Dictionary:
 		return g._ok()
 	var ctx: Dictionary = C.rctx
 	C.rctx = {}
+	if ctx.has("retry") and int(C.boss_retry.get("heat0", -1)) >= 0:  # SY34 (page afterDone): the Heat goes back, one more retry raid survived
+		C.heat = int(C.boss_retry["heat0"])
+		C.boss_retry["heat0"] = -1
+		C.boss_retry["held"] = int(C.boss_retry.get("held", 0)) + 1
 	if bool(ctx.get("interlude", false)) and C.street != null:
 		C.offer = null
 		C.screen = BCampaignState.SCREEN_NETRUN

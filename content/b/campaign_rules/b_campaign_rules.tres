@@ -192,5 +192,6 @@ hack_effects = {
 "hackRunHp": "VOLT",
 "noElite": "PLANS"
 }
+boss_pool = PackedStringArray("boss1")
 id = &"b_campaign_rules"
 proto_id = "campaign_rules"

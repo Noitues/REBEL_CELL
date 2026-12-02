@@ -16,7 +16,7 @@ var _keep: Dictionary = {}
 
 func before_each() -> void:
 	var C := TakeoverContent.shared()
-	for k in ["bossProto", "boss1Ruled"]:
+	for k in ["bossProto", "boss1Ruled", "boss1Camp"]:
 		_keep[k] = C.levers[k]
 
 
@@ -58,6 +58,7 @@ func test_the_plan_is_the_pages_b1plan() -> void:
 func test_boss_proto_0_runs_no_autoclave() -> void:
 	var C := TakeoverContent.shared()
 	C.levers["bossProto"] = 0
+	C.levers["boss1Camp"] = 0  # SY34: the campaign lever also builds the AUTOCLAVE of a boss request
 	var ss := _fight(ROWS[0])
 	assert_true(ss.s.cfg.b1.is_empty())
 	assert_ne(ss.s.cfg.plan_key, TakeoverBoss1.PLAN_KEY)
