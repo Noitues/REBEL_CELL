@@ -326,3 +326,16 @@ Source: sheet `effects_by_class_2026-12-01.html` round 3 and the round 1 / 2 rul
 | 13 common majors, 3 bench majors, 12 CT_* | see the sheet | MAJOR | `text_netrun` | `text_raid` | CT_* raid (half strength): yes; EXECUTIONER threshold, LONG SHOT (+1 reach) raid: yes; the rest raid: as the old effect, unchanged; QUICK DRAW, CHAIN RUNNER, OVERRIDE, FORTIFIER, TRAINER, bench rules: NOT built |
 | 18 minors | see the sheet | MINOR | `text_netrun` | `text_raid` | raid effects of the old W_* / flat minors pass through; EXTRA MAG / LONG ARM raid: yes (signature number / reach); EDGE, RELAY, STAR POWER, TRACER, ACID, SPIKE raid: NOT built; every netrun face: NOT built |
 New mechanic: none yet beyond the wheel shape and the signature numbers. Readings to confirm are in the G1 report.
+
+## 2026-12-01 G1c (page v68-3, lever `wheel2`; 0 = v68-2) -- the raid lines of the majors and minors, the raid active list, two pick moves
+Source: sheet `effects_by_class_2026-12-01.html` round 3. Built (raid form): QUICK DRAW (acts on tick 0 before the corp enters or moves; the old tick-1 extra action is gone), CHAIN RUNNER (a killing shot buys one more shot, the extra buys none), OVERRIDE (a jam that wears off a unit: that unit takes 3), FORTIFIER (a barricade next to it stops at 1 integrity in round 1), TRAINER (+1 option on a Resupply roll, the setup weapon shop and a level-up offer while a stationed operative holds it), EDGE (first hit each round +1, per operative), RELAY (devices it stands next to reach +1: SENTRY, DRONE, LURE, BEACON, MAST), STAR POWER / TRACER / ACID / SPIKE (the core signature's hits: EXPOSED / MARKED / loses 1 armor / slowed, on the existing unit states EXPOSED, SHRED and SLOW plus a new MARKED). Also: SKEET and TANK BUSTER stack; a wheel2 TILL no longer loses to a weapon's own pay. Raid active list per stationed operative; the raid operative page shows the raid line first. Moves `holster:OPID:KEY` (SECOND HOLSTER pick) and `mend:W` (MENDER "of your choice"). BANKER / FAST LEARNER / MENDER pay after a netrun and after a raid; FAST LEARNER: each operative that took part. Texts: AP ROUNDS (netrun), GHOST (netrun) as resolved; the twelve CROSS-TRAINED rows have one line each in both modes.
+| id | raid line as built | reading to confirm |
+|---|---|---|
+| QUICK | one action per weapon on tick 0 | tick 0 sees only the first entry batch (the units at the gate) |
+| COMBO | a killing shot of the base action adds one shot | "acts once more" = one more shot of that weapon, once per killing shot |
+| OVERRIDE | 3 raw damage when a jam wears off | flat, no armor; once per wear-off |
+| FORT | wall within 1 of the operative stops at 1 in round 1 | "next to it" = within 1 cell; every barricade and weapon wall |
+| TRAINER | +1 option: Resupply, setup shop, level-up sheets | the post-raid draft and round-1 armory do not count |
+| EDGE | +1 on the operative's first hit of the round | per operative; stacks |
+| RELAY | +1 reach on devices within 1 | SENTRY, DRONE, LURE, BEACON, MAST count |
+| STAR / TRACER / ACID / SPIKE | EXPOSED / next hit +1 / armor -1 (SHRED) / slowed (SLOW mod's value) | the signature's hit is listed per signature in ENGINE_ORDER AE; FIXER signatures and CROSS-TRAINED ones carry no tag |
