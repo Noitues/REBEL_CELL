@@ -116,6 +116,9 @@ const DOC_PICK_BORDER := 3
 const DOC_PICK_BG_A := 0.92
 const DOC_PICK_PAD := 12
 const DOC_PICK_LIFT := 180
+## PTT2: the wheel2 picks panel's inset from the left edge and lift from the screen foot.
+const WHEEL2_PICK_INSET := 16.0
+const WHEEL2_PICK_LIFT := 60.0
 const REPAIR_RING := 34.0
 ## A-197: the trunks' drop columns in the gap between the BUILD plates (how many; their inset past a plug's lead, px),
 ## and how far over the BUILD plates' heads the CREW lane runs (px).
@@ -437,6 +440,7 @@ func refresh() -> void:
 		st.name = "ClosedStamp"
 		cc.add_child(st)
 	_doctrine_pick(self)  # PCW1: the open milestone pick floats over the workshop (a decision waiting)
+	_wheel2_pickers()
 	_build_toast()
 
 
@@ -1542,6 +1546,21 @@ func _on_wedge(w: int) -> void:
 	if c.root_dmg.has(w):
 		repair_aim = w
 		refresh()
+
+
+## PTT2 (wheel2): the SECOND HOLSTER and MENDER picks, a framed panel over the workshop's lower left while one is waiting (the
+## moves are open on the map, the safe, the brief, the aftermath and recruit; the rules refuse them elsewhere).
+func _wheel2_pickers() -> void:
+	if not BWheel2Pickers.needed(gs):
+		return
+	var p := BWheel2Pickers.new().setup(gs)
+	p.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_left = WHEEL2_PICK_INSET
+	p.offset_bottom = -WHEEL2_PICK_LIFT
+	p.intent.connect(func(m: String) -> void: intent.emit(m))
+	add_child(p)
+	buttons["wheel2_pickers"] = p
 
 
 ## PCW1: the open milestone pick, a framed panel over the workshop under the wheel: three doctrine stickers (click one, then a free

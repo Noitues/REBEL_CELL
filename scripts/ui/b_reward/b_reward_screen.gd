@@ -1005,7 +1005,7 @@ func _build_checklist(k: StringName, y0: float) -> float:
 	else:
 		var sfx: String = ""
 		if not o.card_taken and not o.power_pick:
-			sfx = tr("or skip / reroll $%d") % PriceRules.reroll_price(o.rerolls, gs.K)
+			sfx = tr("or skip / reroll $%d") % PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 		elif not o.card_taken:
 			sfx = tr("or skip")
 		rows.append([tr("peel 1 payload"), sfx, _card_inked(o)])
@@ -1296,7 +1296,7 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 func _build_reroll(pg: Control, o: StreetOfferState) -> void:
 	if o.power_pick:
 		return
-	var pr: int = PriceRules.reroll_price(o.rerolls, gs.K)
+	var pr: int = PriceRules.hag(gs.c, PriceRules.reroll_price(o.rerolls, gs.K))
 	var why: String = "" if gs.c.purse() >= pr else BWords.why({"ok": false, "why": StreetSession.WHY_CREDITS, "price": pr,
 		"have": gs.c.purse()})
 	var inked: bool = _card_inked(o)

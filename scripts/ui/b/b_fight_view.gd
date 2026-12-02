@@ -755,7 +755,47 @@ func _build_rig(s: TakeoverState) -> void:
 	else:
 		v.add_child(_ram)
 		_ram.custom_minimum_size = Vector2.ZERO
+	var tl: Control = _talent_list()
+	if tl != null:
+		v.add_child(tl)
 	_build_undo()
+
+
+## PTT2 (wheel2): the "active from talents" list of the runner in this fight (TalentWheel2.fight_list: only the stickers whose netrun
+## line acts now), a glass plaque of name + line. Null outside a wheel2 campaign or when no sticker acts.
+func _talent_list() -> Control:
+	var rows: Array = talent_rows()
+	if rows.is_empty():
+		return null
+	var box := VBoxContainer.new()
+	box.name = "TalentList"
+	box.add_theme_constant_override("separation", 2)
+	box.add_child(_mono(make_label(tr("ACTIVE FROM TALENTS"), UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)))
+	for r in rows:
+		var l := _mono(make_label("%s: %s" % [TalentW2Text.name_of(String(r["id"])), TalentW2Text.netrun(String(r["id"]))],
+			UiTheme.font_px(UiTheme.CAPTION), INK))
+		l.name = "Talent_%s" % String(r["id"])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(LEFT_W - 20.0, 0.0)
+		box.add_child(l)
+	return _plaque(box)
+
+
+## PTT2: the fight list rows ([{id, name, line, raid}]) for the runner that fights, [] outside a wheel2 campaign.
+func talent_rows() -> Array:
+	if gs == null or gs.c == null or gs.c.w2 == 0:
+		return []
+	var op: BOperativeState = gs.c.op(gs.c.fighter)
+	if op == null:
+		return []
+	var deck: Array = []
+	var skip: Dictionary = {}
+	for cd in op.deck:
+		deck.append({"k": cd.k, "id": cd.id})
+		var d: BCardData = gs.K.card(cd.k)
+		if d == null or d.junk or d.ops_tags.has(TakeoverEffects.TAG_ANSWER):
+			skip[cd.k] = true
+	return TalentWheel2.fight_list({"wheel": op.wheel, "holster": op.holster}, deck, skip)
 
 
 ## PTS1 CB18: UNDO is a vinyl sticker in the bottom-left corner (SEND IT's kit piece, yellow, a smaller word), greyed

@@ -32,6 +32,8 @@ const BULL_PX := 4.0
 ## Icon squares in px of the 1280x720 frame (divided by the canvas scale when drawn), inner to outer ring, and the core's.
 const ICON_PX: Array[float] = [36.0, 40.0, 44.0]
 const CORE_ICON_PX := 40.0
+## PTT2: the icon squares of a wheel2 wheel (the thick MAJOR ring, then the two thin MINOR rings).
+const ICON_PX_W2: Array[float] = [48.0, 34.0, 34.0]
 ## The least room (frame px) between an icon square and the sticker face's edge.
 const ICON_CLEAR := 2.0
 const BENCH_FS := 11
@@ -52,6 +54,8 @@ var placed: Array[int] = []
 var held: int = TalentWheelGeom.NONE
 ## Is `id` a BENCH talent (it works while the operative sits out)? Set by the owner.
 var bench_of: Callable = Callable()
+## PTT2 (wheel2): 1 = a placed sheet may take an occupied cell (TalentWheel2.places' sticker_fixed); set by the owner.
+var fixed: int = 0
 
 var _c: Vector2 = Vector2.ZERO
 var _k: float = 1.0
@@ -80,6 +84,26 @@ func setup(k: RaidContent, p_rec: Dictionary, p_mode: Mode = Mode.VIEW) -> Talen
 	return self
 
 
+## PTT2: is this a wheel2 wheel (a thick MAJOR ring, two thin MINOR rings, no seams)?
+func is_w2() -> bool:
+	return TalentWheel2.is_w2(rec.get("wheel"))
+
+
+func _r0(ring: int) -> float:
+	return TalentWheelGeom.r0(ring, is_w2())
+
+
+func _r1(ring: int) -> float:
+	return TalentWheelGeom.r1(ring, is_w2())
+
+
+## The ring sticker j of the entry belongs on (wheel2: the MAJOR on ring 0, its MINORs on ring 1; before: the entry's ring).
+func _sring(j: int) -> int:
+	if is_w2():
+		return 0 if j == 0 else 1
+	return int(entry["ring"])
+
+
 ## PLACE: starts placing offer entry `e` (a signature goes on the core at once).
 func begin_place(e: Dictionary) -> void:
 	entry = e
@@ -98,8 +122,15 @@ func begin_place(e: Dictionary) -> void:
 func place_in_order() -> void:
 	if entry.is_empty() or bool(entry.get("core", false)):
 		return
-	for j in placed.size():
-		placed[j] = TalentWheel.cell(int(entry["ring"]), j)
+	if is_w2():
+		var cells: Array = TalentWheel2.placement(rec["wheel"], "")
+		if cells.is_empty():
+			return
+		for j in placed.size():
+			placed[j] = int(cells[j])
+	else:
+		for j in placed.size():
+			placed[j] = TalentWheel.cell(int(entry["ring"]), j)
 	_clear_hold()
 	_relayout()
 	placement_changed.emit()
@@ -126,7 +157,7 @@ func placement_text() -> String:
 		return ""
 	var s: String = ""
 	for c in placed:
-		s += str(c - TalentWheel.ring_start(int(entry["ring"])))
+		s += str(c) if is_w2() else str(c - TalentWheel.ring_start(int(entry["ring"])))
 	return s
 
 
@@ -147,8 +178,8 @@ func preview_wheel() -> Dictionary:
 
 ## The seams of the wheel as drawn: [{kind, a, b, ...}] (TalentWheel.synergies of the preview wheel).
 func seams() -> Array:
-	if content == null or not (rec.get("wheel") is Dictionary):
-		return []
+	if content == null or not (rec.get("wheel") is Dictionary) or is_w2():
+		return []  # wheel2: position has no effect, no seams
 	return TalentWheel.synergies(preview_wheel(), content)
 
 
@@ -194,7 +225,7 @@ func _rebuild_hits() -> void:
 		var h := TalentWheelHit.new()
 		h.name = "Cell_%d" % c
 		h.cell = c
-		h.poly = TalentWheelGeom.shape(_c, _k, c)
+		h.poly = TalentWheelGeom.shape(_c, _k, c, is_w2())
 		_add_hit(h, TalentWheel.at(w, c))
 	if _tray_h() > 0.0:
 		var st: Array = TalentWheel.stickers(entry)
@@ -222,23 +253,33 @@ func _add_hit(h: TalentWheelHit, id: String) -> void:
 ## The tray slot j's centre.
 func _tray_at(j: int) -> Vector2:
 	var n: int = TalentWheel.stickers(entry).size()
-	var ring: int = int(entry["ring"])
-	var kt: float = _k * TRAY_K
-	var w: float = 2.0 * sin(deg_to_rad(TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG) * 0.5) * TalentWheelGeom.RING_R1[ring] * kt + TRAY_GAP
-	return Vector2(size.x * 0.5 + (float(j) - float(n - 1) * 0.5) * w, size.y - TRAY_H * 0.5)
+	var total: float = 0.0
+	var left: float = 0.0
+	for i in n:
+		var w: float = _tray_w(i)
+		if i == j:
+			left = total + w * 0.5
+		total += w
+	return Vector2(size.x * 0.5 - total * 0.5 + left, size.y - TRAY_H * 0.5)
+
+
+## The room tray slot j takes (its chord and the gap).
+func _tray_w(j: int) -> float:
+	var ring: int = _sring(j)
+	return 2.0 * sin(deg_to_rad(TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG) * 0.5) * _r1(ring) * _k * TRAY_K + TRAY_GAP
 
 
 ## The wedge centre of tray slot j: the wedge points up from it.
 func _tray_c(j: int) -> Vector2:
-	var ring: int = int(entry["ring"])
-	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k * TRAY_K
+	var ring: int = _sring(j)
+	var rmid: float = (_r0(ring) + _r1(ring)) * 0.5 * _k * TRAY_K
 	return _tray_at(j) + Vector2(0.0, rmid)
 
 
 func _tray_shape(j: int) -> PackedVector2Array:
-	var ring: int = int(entry["ring"])
-	var r0: float = TalentWheelGeom.RING_R0[ring] * _k * TRAY_K
-	var r1: float = TalentWheelGeom.RING_R1[ring] * _k * TRAY_K
+	var ring: int = _sring(j)
+	var r0: float = _r0(ring) * _k * TRAY_K
+	var r1: float = _r1(ring) * _k * TRAY_K
 	return TalentStickerKit.die_shape(HqStickerKit.wedge_outer(_tray_c(j), r0, r1, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG),
 		_short(ring, _k * TRAY_K))
 
@@ -315,7 +356,7 @@ func _can_lift(cell: int) -> bool:
 
 ## The cell under local point `p`: a wheel cell, TRAY (the tray area: put it back) or NONE.
 func _cell_under(p: Vector2) -> int:
-	var c: int = TalentWheelGeom.cell_at((p - _c) / _k)
+	var c: int = TalentWheelGeom.cell_at((p - _c) / _k, is_w2())
 	if c != TalentWheelGeom.NONE:
 		return c
 	if _tray_h() > 0.0 and p.y > size.y - TRAY_H:
@@ -333,7 +374,7 @@ func _drop(from: int, to: int) -> void:
 		return
 	if to >= TalentWheelHit.TRAY:  # onto the tray: lift it off the wheel
 		placed[j] = TalentWheelGeom.NONE
-	elif _target_ok(to):
+	elif _target_ok(to, j):
 		var other: int = placed.find(to)
 		if other >= 0 and other != j:
 			placed[other] = placed[j]  # a swap (NONE when it came from the tray)
@@ -345,10 +386,57 @@ func _drop(from: int, to: int) -> void:
 
 
 ## Is segment `c` one the entry's stickers may take (PK1 / T2: an occupied segment too, its sticker is replaced).
-func _target_ok(c: int) -> bool:
+func _target_ok(c: int, j: int = -1) -> bool:
 	if entry.is_empty() or c < 0:
 		return false
+	if is_w2():
+		return _w2_ok(c, j)
 	return TalentWheel.ring_of(c) == int(entry.get("ring", -1))
+
+
+## PTT2: may sticker j (-1: any sticker still in the tray) go to cell `c` of a wheel2 wheel? Only where TalentWheel2.places allows the
+## whole sheet: the free slots of its kind when the sheet fits, else a choice the rules list (an occupied cell is then replaced).
+func _w2_ok(c: int, j: int) -> bool:
+	var w: Dictionary = rec["wheel"]
+	var legal: Array = TalentWheel2.places(w, fixed)
+	if legal.is_empty():
+		return false
+	var js: Array[int] = []
+	if j >= 0:
+		js.append(j)
+	else:
+		for i in placed.size():
+			if placed[i] == TalentWheelGeom.NONE:
+				js.append(i)
+	for jj in js:
+		if _w2_ok_j(c, jj, w, legal):
+			return true
+	return false
+
+
+func _w2_ok_j(c: int, jj: int, w: Dictionary, legal: Array) -> bool:
+	var C: BTalentWheelConfigData = TalentWheel2.cfg()
+	var other: int = placed.find(c)
+	if other >= 0 and other != jj:
+		return (other == 0) == (jj == 0)  # a swap of two stickers of one kind
+	if (jj == 0) != C.major_slots.has(c):
+		return false
+	if legal.size() == 1 and String(legal[0]) == "":
+		return TalentWheel2.free_cells(w, C.major_slots if jj == 0 else C.minor_slots).has(c)
+	for pl in legal:
+		var p: String = String(pl)
+		var mins: Array[int] = [int(p[1]), int(p[2])]
+		if (jj == 0 and int(p[0]) != c) or (jj > 0 and not mins.has(c)):
+			continue
+		var fits: bool = true
+		for i in placed.size():
+			if i == jj or placed[i] == TalentWheelGeom.NONE:
+				continue
+			if (i == 0 and int(p[0]) != placed[i]) or (i > 0 and not mins.has(placed[i])):
+				fits = false
+		if fits:
+			return true
+	return false
 
 
 ## Cells a held sticker may go to now (lit as targets).
@@ -357,8 +445,9 @@ func targets() -> Array[int]:
 	if held == TalentWheelGeom.NONE:
 		return out
 	var n: int = (rec["wheel"]["seg"] as Array).size()
+	var j: int = held - TalentWheelHit.TRAY if held >= TalentWheelHit.TRAY else placed.find(held)
 	for c in n:
-		if mode == Mode.PLACE and _target_ok(c):
+		if mode == Mode.PLACE and _target_ok(c, j):
 			out.append(c)
 	return out
 
@@ -412,7 +501,7 @@ func _draw() -> void:
 		var st: Array = TalentWheel.stickers(entry)
 		for j in st.size():
 			if placed[j] == TalentWheelGeom.NONE and held != TalentWheelHit.TRAY + j:
-				var ring: int = int(entry["ring"])
+				var ring: int = _sring(j)
 				_loose(_tray_shape(j), _tray_c(j), ring, _k * TRAY_K, String(st[j]), TRAY_K)
 	if held != TalentWheelGeom.NONE:
 		_ghost()
@@ -424,17 +513,17 @@ func _ghost() -> void:
 	var ring: int = 0
 	if held >= TalentWheelHit.TRAY:
 		id = String(TalentWheel.stickers(entry)[held - TalentWheelHit.TRAY])
-		ring = int(entry["ring"])
+		ring = _sring(held - TalentWheelHit.TRAY)
 	elif held >= 0:
 		id = TalentWheel.at(preview_wheel(), held)
 		ring = TalentWheel.ring_of(held)
 	if id == "":
 		return
-	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k * 0.8
+	var rmid: float = (_r0(ring) + _r1(ring)) * 0.5 * _k * 0.8
 	var o: Vector2 = _mouse + Vector2(0.0, rmid)
 	var kg: float = _k * 0.8
-	var poly: PackedVector2Array = TalentStickerKit.die_shape(HqStickerKit.wedge_outer(o, TalentWheelGeom.RING_R0[ring] * kg,
-		TalentWheelGeom.RING_R1[ring] * kg, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG), _short(ring, kg))
+	var poly: PackedVector2Array = TalentStickerKit.die_shape(HqStickerKit.wedge_outer(o, _r0(ring) * kg,
+		_r1(ring) * kg, 0.0, TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG), _short(ring, kg))
 	_loose(poly, o, ring, kg, id, 0.8)
 
 
@@ -443,14 +532,14 @@ func _loose(poly: PackedVector2Array, origin: Vector2, ring: int, k: float, id: 
 	TalentStickerKit.shadow(self, poly, kk)
 	var tint: Color = _fill(id)
 	TalentStickerKit.body(self, poly, _short(ring, k), tint, _own(id))
-	var m: float = minf(_px(ICON_PX[ring]) * kk, _face_room(ring, k))
+	var m: float = minf(_px(_icon_px(ring)) * kk, _face_room(ring, k))
 	var at: Vector2 = _area_mid(poly, origin)
 	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
 
 
 ## The slot (die-cut) outline of segment `c`: the wheel's shape, corners rounded.
 func _slot_shape(c: int) -> PackedVector2Array:
-	return TalentStickerKit.die_shape(TalentWheelGeom.shape(_c, _k, c), _short(TalentWheelGeom.ring_idx(c).x, _k))
+	return TalentStickerKit.die_shape(TalentWheelGeom.shape(_c, _k, c, is_w2()), _short(TalentWheelGeom.ring_idx(c).x, _k))
 
 
 ## The placed sticker's outline: the slot's shape as a hand laid it (a fraction of a degree and a pixel off).
@@ -469,8 +558,8 @@ func _core_shape() -> PackedVector2Array:
 
 ## The short side of a sticker of `ring` at scale `k` (px).
 func _short(ring: int, k: float) -> float:
-	var r0: float = TalentWheelGeom.RING_R0[ring] * k
-	var r1: float = TalentWheelGeom.RING_R1[ring] * k
+	var r0: float = _r0(ring) * k
+	var r1: float = _r1(ring) * k
 	return minf(r1 - r0, (r0 + r1) * 0.5 * deg_to_rad(TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG))
 
 
@@ -479,14 +568,18 @@ func _sticker(c: int, id: String) -> void:
 	var tint: Color = _fill(id)
 	var poly: PackedVector2Array = _sticker_shape(c)
 	TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
-	var m: float = minf(_px(ICON_PX[ri.x]), _face_room(ri.x, _k))
+	var m: float = minf(_px(_icon_px(ri.x)), _face_room(ri.x, _k))
 	var at: Vector2 = _area_mid(poly, _c)
 	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
 
 
+func _icon_px(ring: int) -> float:
+	return ICON_PX_W2[ring] if is_w2() else ICON_PX[ring]
+
+
 ## The largest icon square (local px) that keeps ICON_CLEAR frame px inside the sticker face of `ring` at scale `k` (radially).
 func _face_room(ring: int, k: float) -> float:
-	var depth: float = (TalentWheelGeom.RING_R1[ring] - TalentWheelGeom.RING_R0[ring]) * k
+	var depth: float = (_r1(ring) - _r0(ring)) * k
 	return depth - 2.0 * (TalentStickerKit.DIE_PX + TalentStickerKit.KISS_PX + _px(ICON_CLEAR))
 
 
@@ -536,6 +629,8 @@ func _fill(id: String) -> Color:
 
 ## The operative's own class talent (marked by the halftone).
 func _own(id: String) -> bool:
+	if is_w2() and not TalentWheel2.row(id).is_empty():
+		return String(TalentWheel2.row(id).get("class_id", "")) == String(rec.get("cls", ""))
 	var t: BTalentData = content.talents.get(id) as BTalentData
 	return t != null and t.class_id == String(rec.get("cls", ""))
 
@@ -556,12 +651,12 @@ func _bench_on(ring: int, idx: int) -> void:
 	var sz: Vector2 = Vector2.ZERO
 	while fs >= BENCH_FS_MIN:
 		sz = TalentStickerKit.bench_size(font, words, fs) + Vector2(4.0, 4.0)
-		slot = TalentWheelGeom.tag_slot(ring, _k, sz.x, sz.y)
+		slot = TalentWheelGeom.tag_slot(ring, _k, sz.x, sz.y, is_w2())
 		if bool(slot["ok"]):
 			break
 		fs -= 1
 	if slot.is_empty():
 		return
 	var mid: float = TalentWheelGeom.mid_deg(ring, idx) + float(slot["off_deg"])
-	var rmid: float = (TalentWheelGeom.RING_R0[ring] + TalentWheelGeom.RING_R1[ring]) * 0.5 * _k
+	var rmid: float = (_r0(ring) + _r1(ring)) * 0.5 * _k
 	TalentStickerKit.bench_tag(self, HqStickerKit.polar(_c, rmid, mid), mid, sz - Vector2(4.0, 4.0), words, font, maxi(fs, BENCH_FS_MIN))
