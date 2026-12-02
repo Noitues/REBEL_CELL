@@ -21,6 +21,10 @@ var exposure: float = -1.0
 var gamma: float = -1.0
 var contrast: float = -1.0
 var soften: float = -1.0
+var sharpen: float = -1.0
+var black_pt: float = -1.0
+var tilt: float = 0.0
+var zoom_dense: bool = false
 var map_only: bool = false
 var hills: bool = false
 var probe: bool = false
@@ -46,6 +50,14 @@ func _ready() -> void:
 			contrast = float(a.substr(11))
 		elif a.begins_with("--soften="):
 			soften = float(a.substr(9))
+		elif a.begins_with("--sharpen="):
+			sharpen = float(a.substr(10))
+		elif a.begins_with("--black="):
+			black_pt = float(a.substr(8))
+		elif a.begins_with("--tilt="):
+			tilt = float(a.substr(7))
+		elif a == "--zoom_dense":
+			zoom_dense = true
 		elif a.begins_with("--hills_cam="):
 			hills_cam = a.substr(12)
 			hills = true
@@ -63,6 +75,8 @@ func _ready() -> void:
 		elif a == "--street_only":
 			street_only = true
 	TakeoverFightConfig.proto_replay = legacy
+	var cy9_cfg: CityConfig = CityView3D.CONFIG
+	cy9_cfg.zr_cy9_tilt_deg = tilt  # CY9: the street pose's extra pitch (the capture only; the shipped value is the config's)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)
@@ -105,6 +119,10 @@ func _map_shots(gs: BCampaignSession) -> void:
 		v._grade.set_shader_parameter("gamma", gamma)
 	if soften >= 0.0 and v._grade != null:
 		v._grade.set_shader_parameter("soften_px", soften)
+	if sharpen >= 0.0 and v._grade != null:
+		v._grade.set_shader_parameter("sharpen_k", sharpen)
+	if black_pt >= 0.0 and v._grade != null:
+		v._grade.set_shader_parameter("black_pt", black_pt)
 	if contrast >= 0.0 and v._grade != null:
 		v._grade.set_shader_parameter("contrast", contrast)
 	await _frames(MAP_SETTLE)

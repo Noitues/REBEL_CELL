@@ -2956,6 +2956,8 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_on: bool = true
 @export var zr_e_yaw_deg: float = 10.0
 @export var zr_e_pitch_deg: float = 8.0
+## CY9: degrees added to the parked netrun camera's pitch (CityNetrunLot.parked_cam, overview and focus): the camera looks down more so the ZoomRoad plane is seen from above (asphalt, lane marks, sheen) and the strata cut face shrinks. 0 = CY8's pose.
+@export var zr_cy9_tilt_deg: float = 0.0
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
 @export var zr_e_fov_h_deg: float = 20.0
 @export var zr_e_fill_k: float = 0.94

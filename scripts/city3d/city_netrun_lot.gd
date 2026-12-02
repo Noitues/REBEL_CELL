@@ -946,7 +946,7 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 	var cam := CityIsoCamera.new()
 	cam.viewport = viewport
 	cam.yaw_deg = rad_to_deg(atan2(-f.look.y, f.look.x))
-	cam.pitch_deg = c.zr_pz2_pitch_deg
+	cam.pitch_deg = c.zr_pz2_pitch_deg + c.zr_cy9_tilt_deg  # CY9: the parked pose tipped down (the ZoomRoad plane from above)
 	cam.fov_deg = c.zr_pz2_fov_deg
 	cam.shift_y = 0.0
 	cam.near_bu = c.zr_near

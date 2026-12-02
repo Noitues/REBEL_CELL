@@ -1243,6 +1243,8 @@ func _apply_grade() -> void:
 	_grade.set_shader_parameter("gamma", BMapLook.GRADE_GAMMA)
 	_grade.set_shader_parameter("contrast", BMapLook.GRADE_CONTRAST)
 	_grade.set_shader_parameter("soften_px", BMapLook.GRADE_SOFTEN_PX)
+	_grade.set_shader_parameter("sharpen_k", BMapLook.GRADE_SHARPEN_K)
+	_grade.set_shader_parameter("black_pt", BMapLook.GRADE_BLACK_PT)
 
 
 ## Critic r1 (city 4): the called raid on the map in the raid look's own mark set (A-161 / B-108, RaidStopMarksLayer):

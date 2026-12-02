@@ -37,3 +37,17 @@ Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Z
   albedo (kit side), (b) a tilted zoom pose so the ZoomRoad plane is seen from above, (c) accept the cut face as the street's foreground.
 - Item 5 (TR1 traffic): not tried; lane traffic would run on the ZoomRoad plane, which this camera sees edge-on, so it will not show here until (b).
 - Capture tool: cy8_capture.gd gained `--probe_earth` (earth toggle + per-node hide probe, writes zoom_nostrata.png).
+
+## CY9 (sheet D:/rc_tmp/critic/cy9/cy9_sheet.png; capture flags `--tilt=N`, `--map_only`)
+1. Map sharper, same brightness (crop y110..595, 1280x720): luma 65.4 -> 64.9, black floor p5 30.5 -> 9.8, edge sharpness (mean of top 5 % luma gradients)
+   86.4 -> 145.2, sd 42.1 -> 59.9 (the extra sd is crisper windows / blocks). BMapLook: GRADE_EXPOSURE 3.4 -> 5.3, GRADE_CONTRAST 0.85 -> 1.0,
+   GRADE_SOFTEN_PX 1.7 -> 0.6, new GRADE_SHARPEN_K 0.8 (unsharp mask in city_map_grade, `sharpen_k`) and GRADE_BLACK_PT 0.05 (`black_pt`); both 0 in the
+   shader's defaults, so the raid and other users of the shader are unchanged. Gamma 0.75 kept. Neon still pops; the tint is a little more violet-blue.
+   Note: the capture's --exposure/--contrast/... flags are overwritten by BMapView._apply_grade on refresh; tune the BMapLook constants instead.
+2. Zoom tilt: the street camera that renders is CityNetrunLot.parked_cam (zr_pz2_pitch_deg 9), not BStreetStage.e_cam. New config zr_cy9_tilt_deg
+   (default 0 = CY8) added to its pitch. Tried +12, +20, +28, +40 (+55 breaks the facade into flat roofs). Lower-third luma (y480..710): CY8 4.7 / 3.4,
+   +12 5.7, +20 6.2, +28 6.3, +40 7.2. NOT the 25-35 target: the lower third stays the Strata cut face (CY8B), the ZoomRoad plane never shows as asphalt;
+   a tilt only squashes the facade and darkens the top. Frames 025/070/200 are identical in every set (the capture's wheel zoom does not animate those
+   frames), so no pop is visible, but also no transition was verified.
+   Recommended tilt: none shipped (0). If one is wanted regardless, +12 (facade intact, smallest change). The road needs the strata cut face removed or lowered (kit side).
+3. TR1 traffic: not merged; with the road not visible at any tilt there is nothing for it to run on. Merge port-b/tr1 c0cf4a95d only after the strata fix.
