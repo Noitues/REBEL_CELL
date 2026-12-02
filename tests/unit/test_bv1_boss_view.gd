@@ -64,7 +64,7 @@ func test_view_draws_the_boss_end_turn_seals_a_wedge_and_a_toggle_changes_abilit
 	var out: Array = gs.ss.fs.s.b1["out"]
 	assert_false(out.is_empty(), "a quarantine outline is coming")
 	assert_not_null(pen.mark("b1_out_%d" % int(out[0])), "the outline is drawn")
-	assert_string_contains((panel.find_child("Body", true, false) as Label).text, "QUARANTINE COMING")
+	assert_string_contains((panel.find_child("Rows", true, false) as Control).tooltip_text, "QUARANTINE COMING")  # VP1: the words are the hover
 	# END TURN: a seal appears
 	var sealed_before: int = gs.ss.fs.s.sealed.size()
 	var ends: int = 0

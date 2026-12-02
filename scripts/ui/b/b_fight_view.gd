@@ -789,11 +789,9 @@ func _talent_list() -> Control:
 	box.add_theme_constant_override("separation", 2)
 	box.add_child(_mono(make_label(tr("ACTIVE FROM TALENTS"), UiTheme.font_px(UiTheme.CAPTION), PENCIL_YELLOW)))
 	for r in rows:
-		var l := _mono(make_label("%s: %s" % [TalentW2Text.name_of(String(r["id"])), TalentW2Text.netrun(String(r["id"]))],
-			UiTheme.font_px(UiTheme.CAPTION), INK))
+		# VP1 (3A): a pictogram and the sticker's name; the netrun line is the hover
+		var l: BIconRow = BIconRow.of_talent(String(r["id"]), gs.RK, false, INK, UiTheme.font_px(UiTheme.CAPTION))
 		l.name = "Talent_%s" % String(r["id"])
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(LEFT_W - 20.0, 0.0)
 		box.add_child(l)
 	return _plaque(box)
 

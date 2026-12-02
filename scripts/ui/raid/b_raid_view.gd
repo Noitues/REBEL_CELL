@@ -2662,7 +2662,7 @@ func _build_talent_panels(st: BRaidState) -> float:
 	var rows: Array = BRaidTalentPanels.data(st, gs.RK)
 	if rows.is_empty():
 		return 0.0
-	var tp := BRaidTalentPanels.new().setup(rows, TEAL, GlassPanel.FILL)
+	var tp := BRaidTalentPanels.new().setup(rows, TEAL, GlassPanel.FILL, gs.RK)
 	tp.position = Vector2(_vs().x - RIGHT_W, 0.0)
 	tp.custom_minimum_size = Vector2(RIGHT_W, 0.0)
 	add_child(tp)

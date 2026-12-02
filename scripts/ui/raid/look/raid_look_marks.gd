@@ -182,6 +182,21 @@ static func unit_icon_type(look: RaidLook, u: Dictionary) -> String:
 	return t
 
 
+## VP1 (4A): a swarm pack draws as ONE mark. `units` (frame units) with every pack ("pk" >= 0) reduced to its first body
+## (the lowest id, so the pack's mark stays put while bodies die behind it); other units pass through, in order.
+static func pack_leads(units: Array) -> Array:
+	var seen: Dictionary = {}
+	var out: Array = []
+	for u in units:
+		var pk: int = int(u.get("pk", -1))
+		if pk >= 0:
+			if seen.has(pk):
+				continue
+			seen[pk] = true
+		out.append(u)
+	return out
+
+
 ## A frame unit's status letters `st` ("H", "S", "J": held, slowed, jammed) as {ring: the baked ring statuses (the
 ## first one draws), pips: the letters with no baked ring}, in the letters' order.
 static func unit_statuses(look: RaidLook, st: String) -> Dictionary:

@@ -78,6 +78,18 @@ func test_swarm_icon_follows_bodies_left() -> void:
 	assert_eq(RaidRoundResolver.bodies_left([{"id": 5, "dead": false}], {"id": 5}), 0, "no pack: no swarm state")
 
 
+func test_a_swarm_pack_draws_as_one_mark() -> void:
+	# VP1 (4A): the frame marks each body with its pack ("pk"); the board draws the pack's first body only
+	var u: Dictionary = _first_frame_unit([0, 0, 1], "N")
+	assert_true(u.has("pk"), "the frame carries the pack id")
+	var fr: Array = [{"id": 1, "pk": 1}, {"id": 2, "pk": 1}, {"id": 3, "pk": 1}, {"id": 4, "pk": -1}, {"id": 5, "pk": 5}]
+	var leads: Array = RaidLookMarks.pack_leads(fr)
+	var ids: Array = []
+	for x in leads:
+		ids.append(int(x["id"]))
+	assert_eq(ids, [1, 4, 5], "one mark per pack, lone units untouched, in order")
+
+
 func test_swarm_base_when_behavior_lever_is_off() -> void:
 	var u: Dictionary = _first_frame_unit([0, 0, 0], "N")
 	assert_eq(int(u["bodies"]), 0, "no pack")

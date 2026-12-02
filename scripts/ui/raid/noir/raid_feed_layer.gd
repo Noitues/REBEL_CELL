@@ -293,7 +293,7 @@ func _units(fr: Dictionary, pts: Dictionary, mono: Font, s: float) -> void:
 	var hk: Color = hostile()
 	var r: float = look.exec_unit_px * 0.5 * s
 	var units: Array = []
-	for un in fr.get("units", []):
+	for un in RaidLookMarks.pack_leads(fr.get("units", [])):
 		if pts.has(int(un["id"])):
 			units.append(un)
 	# foes: filled warm-white lettered discs with a dark rim and a thin hostile ring (shape and value, not hue alone)

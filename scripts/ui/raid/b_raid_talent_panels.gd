@@ -39,7 +39,7 @@ static func fort_floors(s: BRaidState, k: RaidContent, cells: Array) -> Dictiona
 
 
 ## Call Down: builds one panel per entry of `panels` (data()). Returns self.
-func setup(panels: Array, edge: Color, glass: Color) -> BRaidTalentPanels:
+func setup(panels: Array, edge: Color, glass: Color, k: RaidContent = null) -> BRaidTalentPanels:
 	name = "TalentPanels"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 4)
@@ -52,10 +52,12 @@ func setup(panels: Array, edge: Color, glass: Color) -> BRaidTalentPanels:
 		card.add_child(v)
 		v.add_child(_label("%s  %s" % [String(p["cs"]).to_upper(), TranslationServer.translate("ACTIVE FROM TALENTS")], edge))
 		for r in p["rows"]:
-			var line: String = TalentW2Text.raid(String(r["id"]))
-			if line == "":
-				line = String(r["line"])
-			v.add_child(_label("%s: %s" % [TalentW2Text.name_of(String(r["id"])), line], Palette.TEXT_HI))
+			# VP1 (3A): a pictogram and the sticker's name; the raid line is the hover
+			var row: BIconRow = BIconRow.of_talent(String(r["id"]), k, true, Palette.TEXT_HI, TEXT_PX)
+			if TalentW2Text.raid(String(r["id"])) == "":
+				row.tooltip_text = "%s\n%s" % [TalentW2Text.name_of(String(r["id"])), String(r["line"])]
+			row.name = "Talent_%s" % String(r["id"])
+			v.add_child(row)
 		add_child(card)
 	return self
 
