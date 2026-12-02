@@ -18806,3 +18806,15 @@ G4 counts: with free implants capped at two per netrun, operatives average 1.6 i
 the bot buys none at 32-45 credits. Designer: "Make it a bit cheaper then move on". Built: `implPriceLo` 32 -> 24,
 `implPriceHi` 45 -> 36 (my numbers; same value order; page v71-2). Not re-measured (ruling B6: counts and win rates
 wait for content). Next drop: C8 (offer table, events as data, pool sizes).
+## 2026-12-02 Power Growth Audit v2 on the tag template (coordinator: designer's overnight roadmap)
+- Designer: "I will not be evaluating the Power Growth Audit v1 further. We should do the above effort, then rework the
+  Audit afterwards to design gaps and changes." Done as a design doc only (no game code, content or numbers):
+  `docs/design/power_template/POWER_GROWTH_AUDIT_v2.md` + `AUDIT_v2_OBJECTS.md` (335 objects of game-v2 a9f790849:
+  160 cards, 14 uniques, 54 implants, 58 wheel2 talents, 12 cell doctrines, 4 assists, 33 weapons).
+- Judged against the 2026-12-01 rulings (scope per power source, 2A shape, A1 unique effects, A5 tag patterns).
+  Result: 277 KEEP; 89 objects with a gap; 25 CHANGE, 8 BRIDGE, 3 ADD TAG, 3 EXTEND, 1 ENHANCE, 18 DATA (mapping only).
+- Seven designer questions with defaults (section 4), defaults taken on 2026-12-03 evening if unanswered:
+  1B majors stay operative-wide (fix COMBO only); 2A opening-bonus minors become +DOT / +DELAYED / +SPLIT;
+  3A opening-bonus implants become triggers (bench and street reached); 4B no signature per build beyond W_WRECK,
+  W_GHOST, GUNNER assist; 5A name reads become tag reads (AREA keyword); 6A raid lures / spotting / kit stay devices;
+  7A remove the rejected scaffolding levers (talentBoth, gapC1, implantRaid).
