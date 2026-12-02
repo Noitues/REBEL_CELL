@@ -5206,3 +5206,18 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - DV13's prop fills (thermometer, phone, map, pager, tin, crew sheet, notes, mug) are not taken. Fill the space by
   covering the desk itself in stickers, grease-pen marks and graffiti, all over; the desk is darkened so the bright
   books still read on top. Layout stays the DV13 full-screen starburst fan; HUD stays the label-sticker strip.
+
+## 2026-12-01 Tagged desk wash picked; netrun wedge look rejected, redesign from planning (NW3 -> NW4)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv14/mid/wash_sheet.png and the NW3 W2 wedges): "24 percent.
+  On the netrun wedges: 1. The design of the edge shapes make no sense 2. How they execute their animation is
+  powerpoint like 3. We want high quality visuals and animations. I wanted wedges that clearly define their identity.
+  You gave me jagged edges and capsule projectiles. 4. Put some actual design planning based on the projects themes and
+  other designs to find a eay to relay the purpose of each wedge both in static and animated ways"
+- HQ desk: dense tagged desk at the middle darken (saturation 0.75, value 0.8, vignette 0.2) plus a near-white
+  translucent wash at 24 % over the desk only (variant m_wash2, art/dv10 db030545f).
+- Netrun wedges: the W2 look (edge profiles + patterns, NW1-NW3, art/nw1-w2 7f8fa6b17) is rejected and is not handed
+  to build. Do not reuse its edge-profile language or capsule projectiles; tweened primitive shapes are not acceptable.
+- Target: wedge identity planned from the project's themes and existing designs (zine mixed media, stickers, grease
+  pen, spray stencils, the city, corp vs cell), so each type's purpose reads at rest and in its action; animation at a
+  high quality bar (anticipation, contact, follow-through, timing), not slide-style moves. Planning and key frames
+  come first, for the designer's pick, before any animation build.
