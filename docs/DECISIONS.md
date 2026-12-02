@@ -5149,3 +5149,15 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Verbatim (user, art-pass session): "I like war chest"
 - The notebook-table HQ's right-side notebook (inventory, depot, vault, Repair HQ, Deflect heat) is titled WAR CHEST.
 - Art-pass proposal, not ruled: the safety net indicator moves into the ROSTER notebook (it saves an operative in a netrun).
+
+## 2026-12-01 Notebook-table HQ round 2: original graffiti covers, splatter word backgrounds (DV10 -> DV11)
+- Verbatim (user, art-pass session): "Yes do the next mock up. Pull the original notebook covers with the graffiti on
+  it. For the addition of the new art style on the covers dont do it for the title area, but make it a background for
+  some of the words, and ensure the background shape is not a rectangle square but a sort of paint splatter"
+- Target state: the table's notebooks use the game's original covers (marble, white title box, graffiti words and
+  stickers as on the ARCHIVE / ROSTER / SLAP STACK covers today), not plain marble. The title box stays as the
+  original (no paint behind or in it). The doctrine-wheel spray style appears only as backgrounds behind some of the
+  graffiti words on the covers, each shaped as an irregular paint splatter (blobs, spatter dots, drips), never a
+  rectangle or square. Not every word gets one.
+- Carried in: WAR CHEST title, HUD label stickers that slap a new sticker over the old on change, books slide to the
+  centre to open.
