@@ -22,7 +22,7 @@ const COMPACT_W := 110.0
 ## EV1: the rarities that get a frame ring (common, starter and junk have the tag only), the ring's width and the tag's smallest text px.
 const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
 const RARITY_RING_PX := 3.0
-const RARITY_TAG_MIN_PX := 9
+const RARITY_TAG_MIN_PX := 10
 
 
 ## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
@@ -118,7 +118,7 @@ func _draw_rarity_tag(ci: Control, rar: String, nb: NotebookLook, body: Vector2,
 	var px: int = maxi(RARITY_TAG_MIN_PX, int(float(nb.chip_tag_px) * scale_k * 1.2))
 	var word: String = TranslationServer.translate(rar.to_upper())
 	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 6.0
-	var r := Rect2(Vector2(-body.x * 0.5 - 2.0, -body.y * 0.5 - 2.0), Vector2(w, float(px) + 4.0))
+	var r := Rect2(Vector2(-body.x * 0.5 + 2.0, body.y * 0.5 - float(px) - 6.0), Vector2(w, float(px) + 4.0))  # lower left: clear of the cost pen
 	ci.draw_rect(r, nb.rarity_ink(rar))
 	ci.draw_string(f, r.position + Vector2(3.0, float(px) + 1.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PAPER)
 

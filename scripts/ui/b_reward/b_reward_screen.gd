@@ -627,7 +627,8 @@ func _rebuild() -> void:
 		if _stack_open:
 			_build_stack_sheet(_runner(), book)
 			book.position.x = roundf((REF_W - book.size.x) * 0.5)  # PHB3: the spread sits whole on the screen
-	_build_confirm(k)
+	if _event_page == null:  # EV1: a data event takes its moves from its own rows, no TAKE IT
+		_build_confirm(k)
 	if _stack_open:  # PHB3: nothing lies over the spread (crumb, heat note, confirm)
 		for ch in _page.get_children():
 			if ch is CanvasItem and not ch is NotebookBook:
