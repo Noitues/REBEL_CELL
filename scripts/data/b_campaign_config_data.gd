@@ -90,6 +90,7 @@ const PROTO_IDS: Dictionary = {
 	"unique_per_campaign": "uniquePerCampaign",
 	"upg2_add": "upg2Add",
 	"weapon_c6": "weaponC6",
+	"weapon_c6b": "weaponC6b",
 	"site_units1": "siteUnits1",
 	"site_units2": "siteUnits2",
 	"site_units3": "siteUnits3",
@@ -529,6 +530,8 @@ const PROTO_IDS: Dictionary = {
 @export var upg2_add: int = 0
 ## v66 master lever for the C6 gap drop (2026-12-01), weapons on the axes: 1 = eight new raid weapons (Arc Disruptor, Worm Projector, Gauss Railgun, Sonic Resonator, Cryo Projector, Thermite Trap, Tesla Coil, Prism Laser) enter the weapon shop, the order list and the reward pool, the roles TRAP and RATE count, and a turret reveals STEALTH units; 0 = v65-1 exactly
 @export var weapon_c6: int = 0
+## v73 master lever for the C6b drop (2026-12-02), the two raid weapons C6 left out: 1 = the Micro-Missile Pod (SPLIT: one salvo, each missile on a different unit) and the Strike Marker (DELAYED: a charge on a cell, the strike lands a few ticks later) enter the weapon shop, the order list and the reward pool; 0 = v72-1 exactly
+@export var weapon_c6b: int = 0
 
 @export_group("A claimed T1 site")
 ## A claimed T1 site: units of its own asset kind

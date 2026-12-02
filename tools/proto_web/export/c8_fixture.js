@@ -17,7 +17,7 @@ const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul
 const CLASSES = ["GUNNER", "SAPPER", "HACKER", "FIXER"];
 
 if (process.argv.includes("--measure")) {/* the old draw (no ctx), 4 class pools x 3000 offers, per rich flag and tier */
-  CL.rarity5Rule = 0;
+  CL.rarity5Rule = 0; CL.weaponC6b = 0;
   for (const rich of [false, true]) for (const st of rich ? [1, 2, 3, 4] : [1]) { const cnt = { common: 0, uncommon: 0, rare: 0, unique: 0 }; let n = 0;
     for (const cls of CLASSES) { const C = X.newCampaign(7); C.D = { st }; for (let i = 0; i < 3000; i++) for (const k of TK.rollOffer(C, [cls], 3, rich, CL.rewardClass)) { cnt[TK.CARDS[k].r]++; n++; } }
     console.log("rich=" + rich + " st=" + st + " " + JSON.stringify(Object.fromEntries(Object.entries(cnt).map(([k, v]) => [k, +(100 * v / n).toFixed(1)])))); }
@@ -33,7 +33,7 @@ const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C
 const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else if (B.BUILD_ID === X.BUILD_ID) console.log("SKIP identity: the base page is this page (" + B.BUILD_ID + "); set C8_BASE to the previous page");
-else { B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, offers = 0; CL.rarity5Rule = 0; CL.eventData = 0;
+else { B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, offers = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; CL.eventData = 0; B.CL.rarity5Rule = 0; B.CL.eventData = 0;
   for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m);
     const rnd = lcg(sd); let ok = true;
@@ -43,7 +43,7 @@ else { B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, offers = 0; CL.rarity5R
       X.setCUR(A); const ra = X.doMove0(A, id); B.setCUR(Bc); const rb = B.doMove0(Bc, id); moves++; if (A.offer && A.offer.cards) offers++;
       if (ra !== rb || hashOf(A) !== hashOf(Bc)) { ok = false; console.log("state differs", sd, i, id); break; } }
     ok ? same++ : diff++; }
-  CL.rarity5Rule = 1; CL.eventData = 1;
+  CL.rarity5Rule = 1; CL.weaponC6b = 1; CL.eventData = 1;
   ck(diff === 0 && same === 4, "lever 0 (rarity5Rule 0, eventData 0): " + moves + " random moves on 4 campaigns (" + offers + " states with a card offer) hash the same on the base page (" + B.BUILD_ID + ")"); }
 
 /* ================= the offer table ================= */
@@ -121,12 +121,12 @@ const uniqRows = new Set(T.rows.map(r => r.type + "@" + r.tier)); ck(uniqRows.si
   { const evNode = { id: 999, type: "event", layer: 2, links: [] }; let abN = 0, bad1 = 0, found = 0, ab = 0;
     for (const sd of [1, 2, 3, 4, 5, 6, 7, 8]) { const C = stateAt(sd); if (!C.run) continue; found++;
       for (let v = 0; v < 6; v++) { const base = structuredClone(C); const r = lcg(sd * 10 + v); base.run.hp = Math.max(1, Math.floor(r() * base.run.maxHp)); if (v === 5) base.run.fi = { s: 1, b: 0 };
-        const A = structuredClone(base), B = structuredClone(base); CL.eventData = 0; CL.rarity5Rule = 0; X.setCUR(A); X.enterNode(A, evNode); const sa = JSON.stringify([A.offer, A.screen, A.rng, A.imps]); const LA = X.legal(A).map(m => m.id);
+        const A = structuredClone(base), B = structuredClone(base); CL.eventData = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; X.setCUR(A); X.enterNode(A, evNode); const sa = JSON.stringify([A.offer, A.screen, A.rng, A.imps]); const LA = X.legal(A).map(m => m.id);
         CL.eventData = 1; CL.eventNew = 0; X.setCUR(B); X.enterNode(B, evNode); const sb = JSON.stringify([B.offer ? Object.assign({}, B.offer, { ev: undefined }) : null, B.screen, B.rng, B.imps]); const LB = X.legal(B).map(m => m.id);
-        CL.eventNew = 1; CL.rarity5Rule = 1; ab++; if (sa !== sb || JSON.stringify(LA) !== JSON.stringify(LB)) { bad1++; console.log("A/B differs", sd, v); continue; }
-        for (const id of LA.filter(x => !/^(restart|new)$/.test(x))) { abN++; const A2 = structuredClone(A), B2 = structuredClone(B); CL.eventData = 0; CL.rarity5Rule = 0; X.setCUR(A2); const ra = X.doMove0(A2, id); CL.eventData = 1; CL.eventNew = 0; X.setCUR(B2); const rb = X.doMove0(B2, id); CL.eventNew = 1; CL.rarity5Rule = 1;
+        CL.eventNew = 1; CL.rarity5Rule = 1; CL.weaponC6b = 1; ab++; if (sa !== sb || JSON.stringify(LA) !== JSON.stringify(LB)) { bad1++; console.log("A/B differs", sd, v); continue; }
+        for (const id of LA.filter(x => !/^(restart|new)$/.test(x))) { abN++; const A2 = structuredClone(A), B2 = structuredClone(B); CL.eventData = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; X.setCUR(A2); const ra = X.doMove0(A2, id); CL.eventData = 1; CL.eventNew = 0; X.setCUR(B2); const rb = X.doMove0(B2, id); CL.eventNew = 1; CL.rarity5Rule = 1; CL.weaponC6b = 1;
           if (ra !== rb || hashOf(A2) !== hashOf(B2) || A2.rng !== B2.rng || A2.heat !== B2.heat) { bad1++; console.log("A/B move differs", sd, v, id); } } } }
-    CL.eventData = 1; CL.eventNew = 1; CL.rarity5Rule = 1;
+    CL.eventData = 1; CL.eventNew = 1; CL.rarity5Rule = 1; CL.weaponC6b = 1;
     ck(found >= 4 && bad1 === 0 && ab >= 20, "A/B: " + ab + " street event nodes (hurt and not, the implant ledger spent and not) and " + abN + " event moves: eventData 1 + eventNew 0 gives the same offer, legal list, state and stream as eventData 0 (" + found + " campaigns reached a street)"); }
   /* preview = result for every option of every new row, on a street and in a Corp HQ room */
   { const snap = C => ({ cr: (C.credits + (C.run ? C.run.unb.credits : 0)), heat: C.heat, hp: C.run ? C.run.hp : null, imps: C.imps.length, cards: C.crew.reduce((a, o) => a + o.deck.length, 0), screen: C.screen });

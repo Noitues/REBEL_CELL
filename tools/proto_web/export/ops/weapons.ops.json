@@ -1092,6 +1092,58 @@
    ],
    "star3": [],
    "star4": []
+  },
+  "POD": {
+   "engine": [
+    "WPN.POD split (C6b): runActs, one salvo of podMissiles missiles on different units; skeet (+2 on a flying or fast unit)"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "split_missiles",
+     "mode": "set",
+     "n": {
+      "lv": "podMissiles"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "skeet_dmg",
+     "mode": "set",
+     "n": 2
+    }
+   ],
+   "star3": [],
+   "star4": []
+  },
+  "ORBIT": {
+   "engine": [
+    "WPN.ORBIT orbit (C6b): runActs mark, orbStrikes strike (s.orb)"
+   ],
+   "base": [
+    {
+     "op": "r_act",
+     "field": "orbit_delay",
+     "mode": "set",
+     "n": {
+      "lv": "beaconDelay"
+     }
+    },
+    {
+     "op": "r_act",
+     "field": "orbit_radius",
+     "mode": "set",
+     "n": {
+      "lv": "beaconRadius"
+     },
+     "if": {
+      "c": "r_has",
+      "field": "orbit_delay"
+     }
+    }
+   ],
+   "star3": [],
+   "star4": []
   }
  }
 }

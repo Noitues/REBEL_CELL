@@ -1102,8 +1102,12 @@ BWeaponData.b_weapon_mortar.display_name,Mortar Tube
 BWeaponData.b_weapon_mortar.text,"A shell on a DIAMOND of reach 5 (columns + rows together), hits every unit on the target cell. Build: KILLZONE; a MORTAR synergy widens the splash."
 BWeaponData.b_weapon_nail.display_name,Nail Gun
 BWeaponData.b_weapon_nail.text,"Nails a 3 hp barricade on its cell, and fires 2 shots."
+BWeaponData.b_weapon_orbit.display_name,Strike Marker
+BWeaponData.b_weapon_orbit.text,"DELAYED: marks the cell in reach where the forecast says the most corp hp will stand when the strike lands; the cell shows a charge, and a few ticks later the strike hits that cell and its neighbors, whoever stands there then. One charge at a time; it never retargets."
 BWeaponData.b_weapon_pistol.display_name,Suppressed Pistol
 BWeaponData.b_weapon_pistol.text,2 quiet shots.
+BWeaponData.b_weapon_pod.display_name,Micro-Missile Pod
+BWeaponData.b_weapon_pod.text,"SPLIT: one salvo of small missiles, each seeking a DIFFERENT unit in reach (nearest first); a spare missile is lost, never stacked on one unit. Homing: +2 on a flying or fast unit."
 BWeaponData.b_weapon_prism.display_name,Prism Laser
 BWeaponData.b_weapon_prism.text,"ENERGY beam: every hit on the same unit this round deals one more than the last (RAMP), up to four more."
 BWeaponData.b_weapon_pulse.display_name,Pulse Beam
@@ -2302,6 +2306,7 @@ STOP %d of %d,STOP %d of %d
 STOP %d/%d,STOP %d/%d
 STREET  +,STREET  +
 STREET  -,STREET  -
+STRIKE %d,STRIKE %d
 STUNNED %d ticks: ranged can't act,STUNNED %d ticks: ranged can't act
 SUBJECT,SUBJECT
 "SUBJECT: unauthorized incursion, %s.","SUBJECT: unauthorized incursion, %s."

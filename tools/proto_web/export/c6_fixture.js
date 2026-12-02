@@ -28,7 +28,7 @@ function mk(o) { o = o || {}; const wk = o.wk || "SMG";
 const run = s => { const c = structuredClone(s); const ev = AM.resolveRound(c); return { c, ev }; };
 /* 1. the tables equal the exported data */
 const W = D("weapons.json").weapons, WI = Object.fromEntries(W.map(w => [w.id, w]));
-{ ck(W.length === 33, "33 weapon rows (25 + 8): " + W.length);
+{ ck(W.length === 35, "35 weapon rows (25 + 8 + 2 from C6b): " + W.length);
   ck(W.every(w => AM.WDT[w.id] && AM.WDT[w.id][0] === w.damage_type && AM.WDT[w.id][1].slice().sort().join() === w.damage_tags.slice().sort().join()), "WDT = weapons.json damage_type / damage_tags for all weapons");
   const nw = W.filter(w => w.new_1201 && AM.WPN[w.id].n6).map(w => w.id).sort().join(); ck(nw === NEW.slice().sort().join(), "the eight new rows carry new_1201 (" + nw + ")");
   ck(W.filter(w => AM.WPN[w.id].n6).every(w => w.family.length && w.fire_pattern.length && w.strong_vs.length && w.object_type === "WEAPON" && w.scope === "RAID"), "every new row has family, fire_pattern, strong_vs");
@@ -42,7 +42,7 @@ const W = D("weapons.json").weapons, WI = Object.fromEntries(W.map(w => [w.id, w
 const BASEP = process.env.BASE || "D:/rc_tmp/c6/base_campaign_auto.html";
 function loadBase(p) { const html = fs.readFileSync(p, "utf8"); const code = html.match(/<script>([\s\S]*)<\/script>/)[1]; const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx); vm.runInContext(code + "\n;this.AM=AM;", ctx); return ctx; }
 const BASE = fs.existsSync(BASEP) ? loadBase(BASEP) : null;
-const OLD = Object.keys(AM.WPN).filter(k => !AM.WPN[k].n6);
+const OLD = Object.keys(AM.WPN).filter(k => !AM.WPN[k].n6 && !AM.WPN[k].n6b);
 const OLDU = UN;
 function randRaid(Am, wks, lvo, units) { const wk = wks[ri(wks.length)], sp = [27, 18, 19, 28, 21, 30][ri(6)];
   const s = Am.newState(1 + ri(9999), { roster: [{ cs: "Ref", cls: ["GUNNER", "SAPPER", "HACKER", "FIXER"][ri(4)], traits: [], lv: 3, xp: 0, tal: [], offers: [], starters: [wk, wks[ri(wks.length)]], sst: [1, 1], smod: [null, null] }], lv: { TICKS: 8, ...(lvo || {}) } });
@@ -62,7 +62,7 @@ function randRaid(Am, wks, lvo, units) { const wk = wks[ri(wks.length)], sp = [2
 /* 2b. the offers with the lever: the new weapons appear; dilution numbers of the old weapons */
 { let seen = new Set(), n6 = 0, all = 0; for (let sd = 1; sd <= 200; sd++) { const a = AM.newState(sd, { roster: [{ cs: "Ref", cls: "GUNNER", traits: [], lv: 3, xp: 0, tal: [], offers: [], starters: ["SMG"], sst: [1], smod: [null] }], lv: { rWeapon6: 1 } }); a.raidNo = 2; AM.reroll && 0; for (let q = 0; q < 3; q++) { a.raidNo = 1 + q; const lvv = a.lv; const p = AM.armoryRoll(sd * 7 + q, 1 + q, lvv, {}, 5, 0); for (const k of p.w) if (k) { all++; if (AM.WPN[k].n6) { n6++; seen.add(k); } } } }
   ck(seen.size === 8, "with the lever all eight new weapons come up in the weapon shop (" + seen.size + " of 8 in " + all + " offers)");
-  const wt = (raid, on) => { const lv = { ...AM.LVDEF, rWeapon6: on }; const keys = AM.WK.filter(k => (!AM.WPN[k].rare) && (!AM.WPN[k].n6 || on)); const rw = r => Math.max(0, lv["rw" + ({ 1: "C", 2: "U", 3: "R" })[r] + raid] || 0); const tot = keys.reduce((a, k) => a + rw(AM.WPN[k].rar), 0); return { tot, old: keys.filter(k => !AM.WPN[k].n6).reduce((a, k) => a + rw(AM.WPN[k].rar), 0), n: keys.length }; };
+  const wt = (raid, on) => { const lv = { ...AM.LVDEF, rWeapon6: on }; const keys = AM.WK.filter(k => (!AM.WPN[k].rare) && (!AM.WPN[k].n6 || on) && !AM.WPN[k].n6b); const rw = r => Math.max(0, lv["rw" + ({ 1: "C", 2: "U", 3: "R" })[r] + raid] || 0); const tot = keys.reduce((a, k) => a + rw(AM.WPN[k].rar), 0); return { tot, old: keys.filter(k => !AM.WPN[k].n6).reduce((a, k) => a + rw(AM.WPN[k].rar), 0), n: keys.length }; };
   for (const r of [1, 2, 3, 4]) { const a = wt(r, 0), b = wt(r, 1); console.log("offer odds, raid " + r + ": old weapons " + (100 * a.old / a.tot).toFixed(1) + " % of the shop slots without the lever; with it " + (100 * b.old / b.tot).toFixed(1) + " % (a given old weapon " + (100 / a.n).toFixed(1) + " -> " + (100 * (a.old / a.n) / b.tot).toFixed(1) + " % of the slots at the average weight)"); } }
 /* 3. preview = result for every new weapon x 14 units */
 { let n = 0, bad0 = 0; for (const wk of NEW) for (const u of UN) { const s = mk({ wk, units: [u, u], ticks: 6, hpPct: 300 }); const fc = AM.forecast(s); const c = structuredClone(s); const ev = AM.resolveRound(c); n++;

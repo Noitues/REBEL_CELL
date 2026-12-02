@@ -48,6 +48,8 @@
   "raid_long.png": "new (hq): weapon LONG, Long Rifle: sniper rifle: scope + bipod",
   "raid_marks.png": "new (hq): weapon MARKS, Marksman Rifle: rifle scope, side view",
   "raid_mortar.png": "new (hq): weapon MORTAR, Mortar Tube: tube on a baseplate + shell",
+  "placeholder_c6b_pod.png": "placeholder (SY33): weapon POD, Micro-Missile Pod: a copy of the Mortar Tube pictogram; art replaces it",
+  "placeholder_c6b_orbit.png": "placeholder (SY33): weapon ORBIT, Strike Marker: a copy of the Grenade Launcher pictogram; art replaces it",
   "raid_nail.png": "new (hq): weapon NAIL, Nail Gun: nail driven into a plank (wall + shots)",
   "raid_pistol.png": "new (hq): weapon PISTOL, Suppressed Pistol: pistol with a long suppressor",
   "raid_pulse.png": "new (hq): weapon PULSE, Pulse Beam: emitter disc + beam + pulse arcs",

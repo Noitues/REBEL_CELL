@@ -69,6 +69,7 @@ const PROTO_IDS: Dictionary = {
 	"r_dmg_type": "rDmgType",
 	"r_shield": "rShield",
 	"r_weapon6": "rWeapon6",
+	"r_weapon6b": "rWeapon6b",
 	"raid_lanes": "raidLanes",
 	"raid_lanes1": "raidLanes1",
 	"raid_lanes3": "raidLanes3",
@@ -345,6 +346,9 @@ const PROTO_IDS: Dictionary = {
 	"g1_relay_reach": "g1RelayReach",
 	"g1_mark_dmg": "g1MarkDmg",
 	"g1_trainer_extra": "g1TrainerExtra",
+	"pod_missiles": "podMissiles",
+	"beacon_delay": "beaconDelay",
+	"beacon_radius": "beaconRadius",
 }
 
 @export_group("(no group)")
@@ -474,6 +478,8 @@ const PROTO_IDS: Dictionary = {
 @export var r_shield: int = 0
 ## v66 (C6, set from the campaign lever weaponC6 by wsLv, 0 in a scenario): 1 = a TURRET asset reveals STEALTH units within stealthR cells, and the roles TRAP and RATE count in crews and chains
 @export var r_weapon6: int = 0
+## v73 (C6b, set from the campaign lever weaponC6b by wsLv, 0 in a scenario): 1 = the Micro-Missile Pod and the Strike Marker are offered; read when the raid starts
+@export var r_weapon6b: int = 0
 ## Raid lanes in district 2
 @export var raid_lanes: int = 0
 ## Parallel lanes in district 1 raids
@@ -1248,6 +1254,16 @@ const PROTO_IDS: Dictionary = {
 @export_group("v68-3 G1c TRAINER (raid, wheel2)")
 ## v68-3 G1c TRAINER (raid, wheel2): extra options on every Resupply roll and every level-up sheet offer while a stationed operative holds TRAINER
 @export var g1_trainer_extra: int = 0
+
+@export_group("v73 Micro-Missile Pod")
+## v73 Micro-Missile Pod: small missiles in one salvo, each on a different unit in reach (nearest first, ties by unit id); with fewer targets the spare missiles are lost
+@export var pod_missiles: int = 0
+
+@export_group("v73 Strike Marker")
+## v73 Strike Marker: ticks between the mark and the strike (the tick of the mark counts as 0; the strike lands at the start of tick mark + delay, across a round end if need be)
+@export var beacon_delay: int = 0
+## v73 Strike Marker: cells around the marked cell the strike also hits (Chebyshev, any path)
+@export var beacon_radius: int = 0
 
 
 func kind_name() -> String:

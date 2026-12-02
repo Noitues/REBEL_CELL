@@ -16,6 +16,8 @@ const RNG_MORTAR := "mortar"
 const RNG_EMP := "emp"
 ## Proc and tag labels the engine writes (the page's own words; chain labels come from the chain rows).
 const P_COOL := "COOL HAND"
+const P_STRIKE_MARKED := "STRIKE MARKED"
+const P_STRIKE_LANDS := "STRIKE LANDS"
 const P_PHANTOM := "PHANTOM"
 const P_LONG_SHOT := "LONG SHOT"
 const P_OVERRIDE := "OVERRIDE"
@@ -122,6 +124,8 @@ var traps: Dictionary = {}
 var CH: bool = true
 var chain_ids: Dictionary = {}
 var _lbl: Dictionary = {}
+## SY33 (C6b, page SF): the frames of this round with no new mark (the Strike Marker scout); empty when no marker is in the crew.
+var scout: Array = []
 
 
 ## Resolves the round of `state` in place; returns the round record `ev` (null when the round cannot start).
@@ -154,6 +158,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 	if s.d.get("result") != null or String(s.d.get("phase", "")) != "plan":
 		return null
 	A = RaidActs.make(s, k)
+	scout = _orb_scout(content)
 	CH = not bool(s.d.get("noChain", false))
 	for rule in k.chain_by_rule:
 		_lbl[rule] = k.chain_by_rule[rule]
@@ -380,6 +385,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 			_reveal_phase()
 		_dot_phase(t)
 		_ranged_phase(t)
+		_orb_strikes(t)
 		_acts_phase(t)
 		if t % lv.step_ticks == 0:
 			_move_phase(t)
@@ -428,7 +434,14 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for x in ev["kills"]:
 			if int(x["tick"]) == t:
 				nk += 1
-		ev["frames"].append({"t": t, "queued": queued, "units": fu, "walls": fw, "pops": pops, "fired": fired, "calls": tcalls, "kills": nk})
+		var frame: Dictionary = {"t": t, "queued": queued, "units": fu, "walls": fw, "pops": pops, "fired": fired, "calls": tcalls, "kills": nk}
+		var pend: Array = s.d.get("orb", []) as Array
+		if not pend.is_empty():  # SY33 (C6b): the frame key `orb` only while a charge exists
+			var ofr: Array = []
+			for oc in pend:
+				ofr.append({"cell": oc["cell"], "left": oc["left"], "rad": oc["rad"]})
+			frame["orb"] = ofr
+		ev["frames"].append(frame)
 	_round_end()
 	for cu in U:
 		for ck in C6_KEYS:
@@ -1293,6 +1306,12 @@ func _acts_phase(t: int, list: Array = [], pre: bool = false) -> void:
 					if not bool(v["dead"]) and _urow(v).rng != "":
 						v[ST_STN] = maxi(int(v.get(ST_STN, 0)), lv.stun_ticks)
 				continue
+			if int(a.get("split", 0)) > 0:
+				_split_salvo(a, t)
+				continue
+			if a.get("orbit") != null:
+				_orb_mark(a, t)
+				continue
 			var shots: int = int(a["shots"])
 			var chain: int = 0
 			if a.get("opId") != null and ost.has(a["opId"]):
@@ -1432,6 +1451,121 @@ func _acts_phase(t: int, list: Array = [], pre: bool = false) -> void:
 					chain += 1
 					_proc(a, P_RICOCHET if int(a.get("chain_any", 0)) != 0 else P_DEADEYE)
 				kk += 1
+
+
+## SY33 (C6b, page runActs `a.split`): one salvo of `split` missiles, each on a DIFFERENT visible unit in reach, nearest to the weapon first
+## (ties by unit id); a spare missile is lost; a suppressed weapon loses the salvo.
+func _split_salvo(a: Dictionary, t: int) -> void:
+	var os2: Variant = ost.get(a["opId"]) if a.get("opId") != null else null
+	if os2 != null and int(os2["sup"]) > 0 and int(a.get("unpin", 0)) == 0:
+		os2["sup"] = int(os2["sup"]) - 1
+		os2["lost"] = int(os2["lost"]) + 1
+		return
+	var lid2: Variant = _lead_id()
+	var tg: Array = []
+	for u in _live():
+		if _in_r(a, u):
+			tg.append(u)
+	tg.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		var dx: int = g.cheb(int(a["cell"]), _uc(x))
+		var dy: int = g.cheb(int(a["cell"]), _uc(y))
+		return dx < dy or (dx == dy and int(x["id"]) < int(y["id"])))
+	for v in tg.slice(0, int(a["split"])):
+		if bool(v["dead"]):
+			continue
+		var tg2: Array = []
+		var d2: int = _dmg_of(a, v, int(a["dmg"]), false, false, lid2, tg2)
+		if d2 > 0:
+			_hit(a, v, d2, t, tg2, "missile")
+
+
+## SY33 (C6b, page SF): when a fielded operative holds a Strike Marker (and this is not itself a scout), the same round on a clone with no new
+## mark; its frames are what the marks read. The forecast scouts from the same state, so preview == result.
+func _orb_scout(content: RaidContent) -> Array:
+	if bool(s.d.get("noOrb", false)):
+		return []
+	var has_orbit: bool = false
+	for o in A.fielded():
+		for w in A.in_hand(o):
+			var row: BWeaponData = k.weapons.get(String(w["k"]))
+			if row != null and row.orbit:
+				has_orbit = true
+	if not has_orbit:
+		return []
+	var c0: BRaidState = s.clone()
+	c0.d["noOrb"] = true
+	var r: Variant = RaidRoundResolver.resolve(c0, content)
+	return (r as Dictionary)["frames"] if r != null else []
+
+
+## SY33 (C6b, page runActs `a.orbit`): DELAYED. One charge at a time per weapon; the mark is the cell in reach holding the most corp hp in the scouted
+## frame of the strike tick (ties: lowest cell id); no unit in reach = no mark (it tries again next tick); a scout never marks.
+func _orb_mark(a: Dictionary, t: int) -> void:
+	var os3: Variant = ost.get(a["opId"]) if a.get("opId") != null else null
+	if os3 != null and int(os3["sup"]) > 0 and int(a.get("unpin", 0)) == 0:
+		os3["sup"] = int(os3["sup"]) - 1
+		os3["lost"] = int(os3["lost"]) + 1
+		return
+	var pend: Array = s.d.get("orb", []) as Array
+	if bool(s.d.get("noOrb", false)):
+		return
+	for c in pend:
+		if c["wid"] == a["wid"]:
+			return
+	var od: Dictionary = a["orbit"]
+	var idx: int = maxi(1, mini(t + int(od["delay"]) - 1, lv.ticks)) - 1
+	if idx >= scout.size():
+		return
+	var hp_at: Dictionary = {}
+	for u in (scout[idx]["units"] as Array):
+		if g.in_shape(int(a["cell"]), int(u["cell"]), int(a["rng"]), _shape(a)):
+			hp_at[int(u["cell"])] = int(hp_at.get(int(u["cell"]), 0)) + int(u["hp"])
+	var cells: Array = hp_at.keys()
+	IdSort.sort_ids(cells)  # cell ids are ints: natural order, lowest first
+	var best: Variant = null
+	for c in cells:
+		if best == null or int(hp_at[c]) > int(hp_at[best]):
+			best = c
+	if best == null:
+		return
+	pend.append({"wid": a["wid"], "cell": int(best), "left": int(od["delay"]), "rad": int(od["rad"]), "dmg": int(a["dmg"]), "label": a["label"],
+		"opId": a["opId"], "dt": a.get("dt"), "dtg": a.get("dtg", [])})
+	s.d["orb"] = pend
+	_proc(a, P_STRIKE_MARKED)
+
+
+## SY33 (C6b, page orbStrikes): every pending charge counts down one at the start of each tick (after the corp's ranged phase, before any action);
+## at 0 it hits every live unit within `rad` cells of the marked cell, in lead order, whoever stands there now, even with its carrier gone.
+func _orb_strikes(t: int) -> void:
+	var pend: Array = s.d.get("orb", []) as Array
+	if pend.is_empty():
+		return
+	var keep: Array = []
+	for c in pend:
+		c["left"] = int(c["left"]) - 1
+		if int(c["left"]) > 0:
+			keep.append(c)
+			continue
+		var oid: Variant = c["opId"] if c["opId"] != null and ost.has(c["opId"]) else null
+		var sa: Dictionary = {"label": "%s (STRIKE)" % String(c["label"]), "cell": null, "syn": [], "opId": oid, "dt": c.get("dt"), "dtg": c.get("dtg", [])}
+		_proc(sa, P_STRIKE_LANDS)
+		if not ev.has("strikes"):
+			ev["strikes"] = []
+		(ev["strikes"] as Array).append({"t": t, "cell": c["cell"], "rad": c["rad"]})
+		var lid: Variant = _lead_id()
+		var vs: Array = []
+		for u in _live():
+			if g.cheb(_uc(u), int(c["cell"])) <= int(c["rad"]):
+				vs.append(u)
+		vs.sort_custom(_ld)
+		for v in vs:
+			if bool(v["dead"]):
+				continue
+			var tg: Array = []
+			var d: int = _dmg_of(sa, v, int(c["dmg"]), false, false, lid, tg)
+			if d > 0:
+				_hit(sa, v, d, t, tg, "strike")
+	s.d["orb"] = keep
 
 
 func _move_phase(t: int) -> void:

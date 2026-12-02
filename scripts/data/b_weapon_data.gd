@@ -77,6 +77,10 @@ const RARITIES: Array[String] = ["common", "uncommon", "rare"]
 @export var trap: bool = false
 @export var jump: bool = false
 @export var ramp: bool = false
+## SY33 (prototype C6b, raid lever rWeapon6b): offered only with the lever (export key `n6b`); POD split, ORBIT orbit.
+@export var n6b: bool = false
+@export var split: bool = false
+@export var orbit: bool = false
 ## THERM: the trap's burn damage per use (0 = none).
 @export var tdmg: int = 0
 
@@ -96,9 +100,9 @@ func validate() -> PackedStringArray:
 	if (shots >= 0) != (damage >= 0):
 		errors.append("Weapon %s: shots and damage go together." % id)
 	# SY24 (C6): the eight n6 weapons carry no star 3 / star 4 rider (the prototype row has none)
-	if not n6 and star4_rider_id == "":
+	if not n6 and not n6b and star4_rider_id == "":
 		errors.append("Weapon %s: no star 4 rider." % id)
-	if not n6 and star4_rider_text == "":
+	if not n6 and not n6b and star4_rider_text == "":
 		errors.append("Weapon %s: star 4 rider has no text." % id)
 	if star3_rider_id != "" and star3_rider_text == "":
 		errors.append("Weapon %s: star 3 rider has no text." % id)
