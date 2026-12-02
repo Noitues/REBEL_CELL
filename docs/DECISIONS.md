@@ -5192,3 +5192,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Target: the fan scaled to use the 1280x720 screen (books large, titles readable), then several ideas for filling the
   remaining table space, each tied to something the HQ already shows or does (no new mechanics).
 - Still open from DV12 (unanswered): taller shared title box for WAR CHEST, safety net into ROSTER, ROSTER cover skulls.
+
+## 2026-12-01 Notebook-table HQ: three open points from DV12 answered
+- Verbatim (user, art-pass session): "1. no its fine 2. yes 3. keep them"
+- 1. Shared title box stays the DV12 size (192x84); WAR CHEST's slanted title stays smaller. No taller box.
+- 2. The safety net (once-per-campaign netrun save) moves into the ROSTER notebook (out of WAR CHEST).
+- 3. The ROSTER cover keeps its existing skull stickers: a designer exception to the standing no-skulls rule, for
+  that existing game cover only (no new skulls anywhere).
