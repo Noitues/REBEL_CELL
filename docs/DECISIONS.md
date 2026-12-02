@@ -5238,3 +5238,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   Not a designer ruling: a lane handoff. Fast traffic at the jack-in zoom and generator changes stay with build (NEEDS line sent).
 - Branch art/cy8-city-look from port-campaign-b 8786c0ce7; before / after sheet against the title plate for the designer's
   morning review; nothing merged before the designer's OK.
+
+## 2026-12-02 RW2: C6b raid weapon glyphs (POD, ORBIT) taken from build, strike marker stays grease pen
+- Source: build session (port coordinator) asked for two raid weapon glyphs in the RW1 grammar for the C6b weapons
+  (prototype game-v2 21d854ab2, sync SY33): POD "Micro-Missile Pod", ORBIT "Strike Marker"; the device BEACON keeps its look.
+  Lane handoff under the standing ruling "engage the art pass for any new art you need for those new items", not a new
+  designer ruling.
+- Build offered a sticker instead of its grease-pen strike marker on the marked cell; the art pass keeps grease pen, per the
+  standing look rule "grease pen for paths and marks". Branch art/rw2 from e0e7c8fc1; brief docs/handoff/art_rw2/briefs/RW2.md.
