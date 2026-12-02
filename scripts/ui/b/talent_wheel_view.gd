@@ -539,7 +539,7 @@ func _loose(poly: PackedVector2Array, origin: Vector2, ring: int, k: float, id: 
 
 ## The slot (die-cut) outline of segment `c`: the wheel's shape, corners rounded.
 func _slot_shape(c: int) -> PackedVector2Array:
-	return TalentStickerKit.die_shape(TalentWheelGeom.shape(_c, _k, c), _short(TalentWheelGeom.ring_idx(c).x, _k))
+	return TalentStickerKit.die_shape(TalentWheelGeom.shape(_c, _k, c, is_w2()), _short(TalentWheelGeom.ring_idx(c).x, _k))
 
 
 ## The placed sticker's outline: the slot's shape as a hand laid it (a fraction of a degree and a pixel off).

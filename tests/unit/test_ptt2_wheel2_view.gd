@@ -64,6 +64,11 @@ func test_a_wheel2_view_draws_no_seams_and_a_wheel2_0_view_keeps_them() -> void:
 	var w2v: TalentWheelView = _view(_rec(), TalentWheelView.Mode.VIEW)
 	assert_true(w2v.is_w2())
 	assert_eq(w2v.seams(), [], "no adjacency marks on a wheel2 wheel")
+	var reach: float = 0.0
+	for p in w2v._slot_shape(0):
+		reach = maxf(reach, p.distance_to(w2v._c))
+	assert_gt(reach, TalentWheelGeom.r1(0, false) * w2v._k * 1.1, "the drawn MAJOR slot is the thick ring's, not the old ring 0")
+	assert_lt(reach, TalentWheelGeom.r1(0, true) * w2v._k + 2.0)
 	var old: Dictionary = {"id": 1, "cs": "T-1", "cls": "GUNNER", "lv": 2, "xp": 0, "traits": [], "tal": [], "offers": [], "wheel": TalentWheel.empty()}
 	var v0: TalentWheelView = _view(old, TalentWheelView.Mode.VIEW)
 	assert_false(v0.is_w2())

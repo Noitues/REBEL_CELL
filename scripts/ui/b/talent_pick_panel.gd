@@ -16,6 +16,7 @@ const LIST_W := 230.0
 const LIST_W_W2 := 320.0
 const TILE_PX := 15
 const DETAIL_PX := 11
+const DETAIL_H := 170.0
 const SCRIM_A := 0.62
 const EDGE := 3.0
 
@@ -164,12 +165,17 @@ func _build() -> void:
 		_detail = Label.new()
 		_detail.name = "Detail"
 		_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_detail.custom_minimum_size = Vector2(_list_w(), 0.0)
+		_detail.custom_minimum_size = Vector2(_list_w() - 14.0, 0.0)
 		_detail.add_theme_font_override("font", Palette.hand())
 		_detail.add_theme_font_size_override("font_size", DETAIL_PX)
 		_detail.add_theme_color_override("font_color", Palette.INK)
 		_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		left.add_child(_detail)
+		var sc := ScrollContainer.new()  # long sticker texts scroll: the buttons below stay on the card
+		sc.name = "DetailScroll"
+		sc.custom_minimum_size = Vector2(_list_w(), DETAIL_H)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.add_child(_detail)
+		left.add_child(sc)
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(sp)
