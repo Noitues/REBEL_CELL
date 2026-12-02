@@ -5221,3 +5221,13 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   pen, spray stencils, the city, corp vs cell), so each type's purpose reads at rest and in its action; animation at a
   high quality bar (anticipation, contact, follow-through, timing), not slide-style moves. Planning and key frames
   come first, for the designer's pick, before any animation build.
+
+## 2026-12-01 Queued: design plan + mock-up renders for the HQ fight (HF1)
+- Verbatim (user, art-pass session): "Heading to bed so I will see it in the AM. When that wraps queue up a similar
+  design plan and mock up renders for the HQ fight."
+- Art pass reading (designer asleep, not confirmed): "the HQ fight" = the Solace corp HQ boss fight (docs/design/
+  campaign_b/HQ_BOSSES.md; AUTOCLAVE is the boss being prototyped: barrier, quarantine outline, seals, cleanse, three
+  phases, bench assists). The other reading, the raid on the cell's own HQ, is not taken; the designer can redirect.
+- Same shape as NW4: planning first (themes, what the fight does, two directions, beat-by-beat key moments, quality
+  bar), then Godot key-frame renders. Starts after NW4 hands back; wedge identity builds on NW4's recommended direction,
+  pending the designer's pick.
