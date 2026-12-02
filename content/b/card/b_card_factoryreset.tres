@@ -67,6 +67,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "the wheel has no ENRAGE or ADAPT to reset"
 up2_rider = "draw"

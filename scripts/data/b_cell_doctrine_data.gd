@@ -54,10 +54,8 @@ const TAGS: Array[String] = ["INFO", "WAR", "CREW"]
 @export var effects: Array[Dictionary] = []
 @export var proposal: String = ""
 @export var replaces_effect: bool = false
-## SY29 (prototype G2, lever scope2): the faces the sticker had before G2 (the C1 + C3 NETRUN / RAID faces; [] = none, the six new
-## stickers are G2 only), and the page rule line (where the campaign rule fires). `effect` / `amount` / `text` are the G2 values;
-## `text_old` the v53 text; at scope2 0 the sticker reads `effects_old` (the kept face = the v53 effect).
-@export var effects_old: Array[Dictionary] = []
+## SY29 (prototype G2, lever scope2): the page rule line (where the campaign rule fires). `effect` / `amount` / `text` are the G2 values
+## at scope2 1; at scope2 0 the sticker reads `effect` / `amount` / `lever`. SY35: `effects_old` is gone (PGA2 Q7).
 @export var page_rule: String = ""
 ## The fight opening bonus tags a doctrine face may name (a build's implant rider; VIRUS is the held SCORCHED EARTH proposal).
 const OPEN_TAGS: Array[String] = ["BLOCK", "POWER", "DELAY"]

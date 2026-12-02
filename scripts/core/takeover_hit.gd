@@ -139,6 +139,7 @@ static func hit0(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: St
 		var gx: TakeoverOpContext = x.derive(i)
 		gx.attacker = ev.act_i if ev.act_side == TakeoverEvent.SIDE_CORP else -1
 		var blk: String = ev.blk
+		TakeoverTrig2.on_block(s, x)  # SY35 (THORNCOAT)
 		TakeoverHooks.fire(s, "guard_block", gx, i)
 		ev.blk = blk
 		var paid: Dictionary = s.flags.get("gpaid", {})
@@ -209,6 +210,7 @@ static func flip(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	if g.is_ours() and is_ps(s, i):
 		return
 	if g.is_ours():
+		TakeoverTrig2.on_lose(s, x)  # SY35 (EMITTER)
 		TakeoverHooks.fire(s, "lose_seg", x, i)
 	s.marks.erase(i)
 	var keep: Array = []
@@ -279,6 +281,7 @@ static func fire(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	if not g.is_ours():
 		TakeoverResolver.proto(s, i, x)
 		return
+	TakeoverTrig2.on_fire(s, x, i)  # SY35 (CORTEX)
 	var pa: Array = ev.push_act(TakeoverEvent.SIDE_US, i, g.type)
 	var fx: TakeoverOpContext = x.derive(i)
 	var ops: Dictionary = (x.C.protocols[g.type] as BProtocolData).ops

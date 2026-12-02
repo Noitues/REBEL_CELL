@@ -24,7 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = []
 page_rule = "netrun start: startStreet opens a reward page (card:K / card:skip / reroll, 3 + reward_cards cards of the runner's class) before the first node"
 id = &"b_cell_doctrine_supply_lines"
 proto_id = "SUPPLY_LINES"

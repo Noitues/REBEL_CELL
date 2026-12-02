@@ -13,6 +13,7 @@ X.FCS.bot = 1;
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const CL = X.CL;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
 ck(CL.implFree2 === 1 && CL.assistRaid === 0, "implFree2 defaults 1, assistRaid defaults 0");
 

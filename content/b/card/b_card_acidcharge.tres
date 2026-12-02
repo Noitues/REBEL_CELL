@@ -70,6 +70,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "no charge of yours sits on a corp segment"
 up2_rider = "vir"

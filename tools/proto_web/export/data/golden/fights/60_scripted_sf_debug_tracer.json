@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-debug-tracer",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-debug-tracer",
  "spec": {
   "arch": "tracer",

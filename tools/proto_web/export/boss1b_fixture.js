@@ -15,6 +15,7 @@ X.FCS.bot = 1;
 const seed = +process.argv[2] || 4; let bad = 0, nck = 0;
 const ck = (c, m) => { nck++; if (!c) { bad++; console.log("FAIL", m); } };
 const TK = X.TK, CL = X.CL, LV = TK.LV;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 const SITES = TK.B1SITES;
 const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
 const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], i: C.imps, n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), br: C.bossRetry || null, rc: C.rctx ? [C.rctx.name, C.rctx.retry || 0, C.rctx.thr] : null, rs: C.result || "", ek: C.endKind || "", of: C.offer ? [C.offer.lost || 0, C.offer.boss || 0] : null, S: C.S ? [C.S.turn, C.S.en, C.S.segs.map(g => [g.owner, g.hp]), C.S.hand.map(h => h.k), C.S.b1 ? Object.keys(C.S.b1.held).sort() : null] : null, R: C.rs ? [C.rs.round, C.rs.front, C.rs.core, C.rs.waves.length] : null });

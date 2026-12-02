@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-echo",
  "scenario": "fight-unique-echo",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-echo",
  "spec": {
   "arch": "null",

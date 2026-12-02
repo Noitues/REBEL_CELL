@@ -24,17 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "route_preview",
-"face": "NETRUN",
-"kept": true
-}, {
-"amount": 1,
-"effect": "raid_lever",
-"face": "RAID",
-"lever": "resupplyReroll"
-}]
 page_rule = "campaign: cellLeak(C) shows the route of the raid at the next unfired Heat threshold on the netrun-complete page, or of the queued raid (one step earlier than before)"
 id = &"b_cell_doctrine_leak"
 proto_id = "LEAK"

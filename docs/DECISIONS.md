@@ -18973,3 +18973,91 @@ Next, AFTER the signature question: a Slay the Spire pass. Map each StS item to 
 enchant -> minor, potion -> bench ability ...), derive an identity per family from how the buckets relate to each other and to
 tags, re-allocate the outliers, rework the families once more, then check our content against them and list everything designed
 wrong for its family, for review.
+### 2026-12-02: BOSS2 landed (THE BLOOM prototype); overnight defaults
+Page v75-1, lever `boss2Proto` 1 (0 = v74-1); `bossPick` default "boss1" ("boss2" = the Bloom is the campaign HQ
+fight; the random pick stays off, `boss_pool.json` unchanged). Dev scenarios "HQ boss: THE BLOOM". Every reading
+below is the prototype's (OVERNIGHT DEFAULT, awaiting the designer; full list HQ_BOSSES.md section 2 "Prototype"):
+- The mass = every corp wedge that is not a bud, each an ordinary wedge (no shared pool; the panel prints the sum).
+  The player starts with one wedge and wins by owning every wedge.
+- Cycle divide -> consume -> rest, shown three turns ahead. Consume number 6 / 9 / 12 by phase, +2 per live bud;
+  integrity + guard at least the number holds. An absorbed wedge costs no run health.
+- A bud starts at 5 integrity and grows 1 a turn; killed = yours. Phase 3: a bud counts down 3 turns and hits the
+  player wedge beside it for 10 (more than guard + integrity takes it).
+- The player's last wedge is never taken, only left at 1 (keeps "no forced health loss").
+- Rest: every corp wedge takes +50 % damage that turn.
+Measured, nothing tuned (20 seeds x 12 builds): OK decks 68 / 100 / 100 % at 0 / 3 / 5 sites held, STRONG 84 / 100 /
+100 %. Flag: 100 % at 3 held is too easy against the "10-20 % loss" reference target; VIRUS and DRAW are weak at 0
+held (10-15 %). Not tuned (B6).
+Not proven: no bot campaign reached the Bloom (the campaign hook is proven by forced fights only).
+Next: BOSS3 (THE WARD: TRIAGE).
+
+### 2026-12-02: BOSS3 landed (THE WARD: TRIAGE prototype); overnight defaults
+Page v76-1, lever `boss3Proto` 1 (0 = v75-1); `bossPick` "boss3" = the campaign HQ fight (default still "boss1").
+Dev scenarios "HQ boss: TRIAGE". Every reading is the prototype's (OVERNIGHT DEFAULT; HQ_BOSSES.md section 3):
+- You own all 12 wedges but 2 patients. The HQ has 60 health; win = HQ at 0; loss = run health 0. A patient never
+  lands on your last wedge. A landed patient is a corp wedge (8 integrity): it costs territory, not health.
+- 6 triage cards join the deck for the fight only (5 with that ability on). Each blocked patient deals 5 to the HQ at
+  END TURN, doubled when every arriving patient is blocked. Discharging a patient returns the wedge and does NOT
+  damage the HQ, so only the triage cards hurt the HQ.
+- Phases by HQ health (66 % / 33 %): one patient a turn; quiet turns then a rush of 3 every third turn (patients
+  spread virus); three patients a turn.
+Measured, nothing tuned: every deck wins 100 % at 0 / 3 / 5 sites held (the search loses 0.6 health on average).
+Flag: far too easy; the fight needs a real threat before it is worth the designer's time. Not tuned (B6).
+View not checked in a browser.
+
+### 2026-12-02: Power Growth Audit v2 answers (designer, relayed by the port session; entry of record: port-campaign-b DECISIONS 2f80e6784, checked there)
+Designer: "1A 2A 3 I want to review, so no action here yet 4 I want to review, so no action here yet 5 A 6 B 7 A 8
+A 9 A" (port sheet numbering; audit Q = sheet number - 2).
+- Autoclave as the HQ fight stays ON. C8 and C6b numbers are kept as shipped.
+- Audit Q1 (majors vs signature) and Q2 (minors W_RIG / W_TRIGGER / W_RELAY): NO ACTION, the designer reviews first.
+- Q3 A: CORTEX, PLATED, EMITTER, THORNCOAT, DEEPWELL, DOSSIERCHIP each become one trigger (PLATED to the bench,
+  DEEPWELL to the street). Q4 B: signatures are class flavor. Q5 A: the 9 name reads become tag reads, plus an AREA
+  keyword. Q6 A: lures, spotting and kit stay with devices and the workshop. Q7 A: remove the `talentBoth` / `gapC1`
+  / `implantRaid` scaffolding.
+Queue change: PGA2 (Q3, Q5, Q7; brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`) runs before BOSS4
+(INFORMED CONSENT), because a ruling outranks an overnight default.
+
+### 2026-12-02: Designer: corp wedges act like yours (relayed by the port session; entry of record: port-campaign-b DECISIONS 1664f78e8, checked there)
+Designer: "Option B. I thought that was clear before. It will be clear and obvious every turn this way."
+Ruling: the 2026-11-26 Option B (every wedge acts every turn; a pointed wedge acts twice) applies to CORP wedges too:
+each END TURN every corp wedge runs its protocol once, a corp wedge under a pointer runs it twice. Today a pointer
+only arms the type and every wedge of that type fires once.
+Prototype first, behind a lever (`corpAllAct`; 0 = today's arm-by-type), brief
+`docs/handoff/vs1/briefs/CORPACT_corp_wedges_all_act.md`. Defaults taken with it (to confirm): switched-off or sealed
+corp wedges still do not act; escalation becomes "those types act twice"; previews and hints follow the new rule; no
+re-tuning (balance pass). Queue: PGA2 (running) -> CORPACT -> BOSS4.
+
+### 2026-12-02: PGA2 landed (audit v2 answers Q3 A, Q5 A, Q7 A; prototype page v77-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`. Q1 / Q2 untouched (designer reviewing).
+- Q7 A (no lever, proven invisible): the three dead master levers `talentBoth`, `gapC1`, `implantRaid` and everything
+  only they reached are removed (10 measuring levers, raid `talBenchTenths` / `imxPct`, the C2 block, implant raid
+  halves, export rows). Fixtures c1 / c2 / c4 deleted with them. All goldens replay unchanged. Side effect: the 8
+  objects that got a family only from the C1 pass (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER,
+  W_WRECK) have none again.
+- Q5 A (no lever): nine name reads became tag reads with set-identical membership (breach, splice, backdoor_ok, nudge,
+  spin, disabler, aoe); aoe is exported as keyword AREA. The audit's WIDER sets (every MOMENTUM payload, HUNTER /
+  HIJACK, every spin mover) are NOT built: they would change play, so they need a ruling.
+- Q3 A (lever `implTrig2` 1; 0 = old start-of-fight numbers): six implants are one trigger each. CORTEX: first time
+  one segment fires twice in a turn, FOCUS 1. PLATED: each bench assist, PLATING 1. EMITTER: each time the corp takes
+  a segment of yours, SHROUD 1. THORNCOAT: each GUARD block, THORNS 1 (cap 3). DEEPWELL: skip a payload reward, next
+  fight of the street +2 energy. DOSSIERCHIP: first corp segment a pointer lands on each fight is MARKED.
+  Defaults taken, to confirm: THORNCOAT's trigger and cap 3 are the agent's; CORTEX "fires twice" = the same wedge
+  twice in one turn; DEEPWELL does not stack and lasts one fight; DOSSIERCHIP marks one segment (was two marks).
+  Triggers run only in campaign street fights; scenario fights and fight / raid goldens are unchanged.
+No tuning, no win-rate bench (B6).
+
+### 2026-12-02: CORPACT landed (corp wedges act like yours; prototype page v78-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/CORPACT_corp_wedges_all_act.md`. Lever `corpAllAct` (CL; 1; 0 = arm-by-type, v77-1 exactly).
+Rule as built: each END TURN every corp wedge acts once, in ascending segment id; a wedge under a pointer, or of a type
+escalation names, acts twice (two full activations in a row). No action under JAM, a DISARMed type, a wedge taken this
+END TURN, SEALED / SCRAMBLED / STUNNED. Previews, markers (xN) and hint text follow the rule; preview = result.
+Defaults taken, to confirm: order is segment id, not arm order; a stunned wedge's second activation is skipped too;
+pointed + escalated acts twice, not four times; the elite soft opening cap stays (turns 1-3, one type acts); plan
+steps unchanged and now stack on a wheel that never idles. Bosses run the same loop (SEALED wedges still idle; Bloom
+buds and Ward patients act every turn).
+FLAG, conflicts with a standing ruling (not tuned, needs the designer): with the lever ON the opening rule fails,
+98 of 337 rows of `sequence_check.json` lose more than the allowed 4 (9 to 12) and the start segment breaks; lever 0
+has 0 violations. Forced health loss (search upper bound): turn 1 none at either value; turns 2-3 lose 2-4 health on
+9 of 24 reference decks with the lever on (6 with it off). Win rates (20 seeds per cell): only OK deck, tier 3 normal
+moves, 90 % -> 70 %, health lost 10.5 -> 19; every other cell stays 100 %.
+No tuning (balance pass). Queue: BOSS4 next.

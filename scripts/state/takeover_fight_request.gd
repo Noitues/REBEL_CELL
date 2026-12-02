@@ -39,10 +39,10 @@ var open_tries: int = 0
 var open_hp_cap: int = 0
 ## PCW1 GHOST PROTOCOL (city mode): corp wedges that start ours (0 = none; the goldens never set it).
 var ghost: int = 0
-## SY20 (C1 + C3, page `cfg.cellOpen`): the build opening bonus tags the cell doctrines give every street fight (sorted; empty at gapC1 0).
-var cell_open: PackedStringArray = PackedStringArray()
-## SY21 (C2, page `cfg.talOpen`): the build opening bonus tags the runner's talents (and the bench points earned) give the fight; run after cell_open.
-var tal_open: PackedStringArray = PackedStringArray()
+## SY35 (PGA2 Q3, page `cfg.trig2` / `cfg.trigEn`): the six trigger implants are live (a campaign street fight at implTrig2 1) and the energy
+## DEEP WELL banked from a skipped reward for this fight.
+var trig2: bool = false
+var trig_en: int = 0
 ## The fight seed (page `fightSeed(C, node)`, `S.iseed`).
 var seed: int = 0
 ## V58c: the campaign's junkGlitch (-1 = the content lever, the golden fights and bare requests).

@@ -130,6 +130,9 @@
     "own": 12,
     "hp": 34,
     "wheel": "gyro"
+   },
+   "levers": {
+    "corpAllAct": 0
    }
   },
   {
@@ -284,6 +287,9 @@
     "own": 12,
     "hp": 42,
     "wheel": "boss"
+   },
+   "levers": {
+    "corpAllAct": 0
    }
   }
  ]

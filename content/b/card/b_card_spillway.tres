@@ -127,6 +127,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "needs one of your segments next to a corp segment with integrity above the floor"
 up2_rider = "plate"

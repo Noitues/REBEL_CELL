@@ -186,7 +186,7 @@ func apply_levers(levers: Dictionary) -> PackedStringArray:
 			sync_talent_levers()
 		# SY16: the master levers (page CL.gap1129 / CL.gap1130) also gate the fight, street and reward numbers read through K.
 		var master: Dictionary = {}
-		for mk in ["gap1129", "gap1130", "implantRaid", "c4Price", "c4PriceAdd", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid", "rarity5Rule", "eventData", "eventNew", "boss1Camp", "retryWaveAdd", "retryWavePct", "retryStack"]:  # SY34: the BOSS1b levers gate the street and raid rules (K); SY32: the C8 levers gate the reward draws (K) too; SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
+		for mk in ["gap1129", "gap1130", "tagReads2", "scope2", "implPrice2", "assist2", "implFree2", "assistRaid", "rarity5Rule", "eventData", "eventNew", "boss1Camp", "retryWaveAdd", "retryWavePct", "retryStack", "implTrig2", "corpAllAct"]:  # SY35: implTrig2 and corpAllAct gate the street fight (K);  # SY34: the BOSS1b levers gate the street and raid rules (K); SY32: the C8 levers gate the reward draws (K) too; SY30: assist2 also gates the fight and raid; SY25: tagReads2 also gates the fight (ROOT ACCESS, SNARE)
 			if levers.has(mk) and K.levers.has(mk) and int(K.levers[mk]) != int(levers[mk]):
 				master[mk] = levers[mk]
 		if not master.is_empty():
@@ -215,24 +215,20 @@ func active_max() -> int:
 	return sc.active_max + (cc.safehouse_add if c.doc_on(BCellDoctrine.PID_SAFEHOUSE) else 0)
 
 
-## SY29 (page `giveImp`): the implant joins the cell; with implantRaid or scope2 on, the carrier is noted too.
+## SY29 (page `giveImp`): the implant joins the cell; with scope2 on the carrier is noted too.
 func give_imp(k: String) -> void:
-	c.give_imp(k, cc.implant_raid != 0 or cc.scope2 != 0)
+	c.give_imp(k, cc.scope2 != 0)
 
 
-## SY21 (C2): hands the talent levers of the campaign config to the state its street fights read (BTalentBoth).
+## Hands the wheel flag of the campaign config to the state its street fights read.
 func sync_talent_levers() -> void:
 	c.w2 = 1 if wheel_on() and cc.wheel2 != 0 else 0  # SY28 (page `C.w2 = CL.wheelRule && CL.wheel2` at creation; levers apply right after it)
 	sync_w2()
 
 
-## SY28: hands the talent levers to the state under the campaign's `c.w2` (with wheel2 the C2 netrun and bench faces are off; page
-## `CL.c2Net && !C.w2`). Called again when a format 7 save is loaded at wheel2 0.
+## SY28: the wheel flag under the campaign's `c.w2`; called again when a format 7 save is loaded at wheel2 0. SY35: the C2 talent levers are gone.
 func sync_w2() -> void:
-	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 and c.w2 == 0 else 0
-	c.tal_stack_max = cc.c2_stack_max
-	c.tal_bench_pct = cc.bench_talent_pct
-	c.tal_band = cc.talent_band
+	pass
 
 
 ## PRS2: the operative `id` is on the bench (does not fight in a raid).

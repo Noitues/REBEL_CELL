@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-splash-ok-boss",
  "scenario": "ref-splash-ok-boss",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-splash-ok-boss",
  "spec": {
   "cls": "SAPPER",

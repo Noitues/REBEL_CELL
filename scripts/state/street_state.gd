@@ -50,6 +50,8 @@ var mid_taken: bool = false
 ## offered one. Not in the digest: a save replays its moves, and a replay rebuilds it.
 var fi_s: int = 0
 var fi_b: int = 0
+## SY35 (PGA2 Q3, page `C.run.skipEn`): the energy DEEP WELL banked from a skipped payload reward for the next fight of this street.
+var skip_en: int = 0
 var lost_cr: int = 0
 var banked_cr: int = 0
 

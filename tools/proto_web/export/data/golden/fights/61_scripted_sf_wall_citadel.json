@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-wall-citadel",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-wall-citadel",
  "spec": {
   "arch": "citadel",

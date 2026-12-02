@@ -24,18 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "BLOCK"
-}, {
-"amount": 1,
-"effect": "raid_lever",
-"face": "RAID",
-"kept": true,
-"lever": "devBarHp"
-}]
 page_rule = "HQ: ws:repair and shop:hq (/root repairs) cost ceil(price / 2), after BLACK BUDGET"
 id = &"b_cell_doctrine_hardline"
 proto_id = "HARDLINE"

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-draw-strong-boss",
  "scenario": "ref-draw-strong-boss",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-draw-strong-boss",
  "spec": {
   "cls": "HACKER",

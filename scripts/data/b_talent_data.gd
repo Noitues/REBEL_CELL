@@ -29,11 +29,8 @@ const TIERS: Array[String] = [TIER_SIGNATURE, TIER_MAJOR, TIER_MINOR]
 @export var tag_class: String = ""
 ## The template tier: SIGNATURE, MAJOR, MINOR or SEAM (the old `tier` stays what the port reads).
 @export var grower_tier: String = ""
-## SY21 (prototype C2): the pre-C2 text (shown at talentBoth 0; `text` names both faces), the faces ({face NETRUN / RAID / BENCH, effect,
-## open_tag + stacks, kept, lever ...}) and the `grows` numbers (what / value / base / pct of the netrun and raid face). Empty = none.
+## SY21 (prototype C2): the pre-C2 text. SY35 (PGA2, Q7): the faces and `grows` of C2 are gone.
 @export var text_old: String = ""
-@export var faces: Array[Dictionary] = []
-@export var grows: Dictionary = {}
 ## SY28 (G1, lever wheel2 1): the talent is retired from the wheel2 wheel (CROSS: the CROSS-TRAINED flavors replace it; W_CHAIN: no
 ## chain seam any more). Read only by the wheel2 rules; at wheel2 0 nothing changes.
 @export var retired_wheel2: bool = false

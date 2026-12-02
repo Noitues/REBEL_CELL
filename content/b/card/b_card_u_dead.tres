@@ -52,6 +52,7 @@ ops = {
 ops_ok = []
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"
@@ -75,7 +76,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("BLAST")
+family = PackedStringArray()
 tag_hook = {
 "filters": [],
 "scaler": null,

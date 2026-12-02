@@ -24,17 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "POWER"
-}, {
-"amount": 50,
-"effect": "bench_xp_pct",
-"face": "RAID",
-"kept": true
-}]
 page_rule = "campaign: cellAfterRaid gives each benched operative floor(best active XP gain x 50 / 100)"
 id = &"b_cell_doctrine_discipline"
 proto_id = "CELL_DISCIPLINE"

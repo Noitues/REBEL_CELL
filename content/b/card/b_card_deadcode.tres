@@ -46,6 +46,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "DEAD CODE: junk, cannot be played. It does nothing but fill a hand slot, then goes round your deck again."
 up2_rider = ""

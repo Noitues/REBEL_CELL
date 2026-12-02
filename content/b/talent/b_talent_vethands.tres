@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "VETERAN HANDS"
-text = "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink. Netrun: fights open with SHROUD (twice)."
+text = "Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
 class_id = "GUNNER"
 ops = {
 "base": [{
@@ -26,39 +26,10 @@ new_1129 = false
 tag_class = "GUNNER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "POWER",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one POWER opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": true,
-"netrun_pct": 100,
-"netrun_proposal": 2,
-"pct": 100,
-"proposal": 2,
-"proposal_lever": null,
-"value": 2,
-"what": "damage per star above 1"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
-family = PackedStringArray("RIG")
+scope = "RAID"
+family = PackedStringArray()
 tag_hook = {
 "filters": [],
 "scaler": "PER_STAR",

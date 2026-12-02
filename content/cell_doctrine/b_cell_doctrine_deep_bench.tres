@@ -24,7 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = []
 page_rule = "roster: rosterCap + 1 (bench = roster cap - active max)"
 id = &"b_cell_doctrine_deep_bench"
 proto_id = "DEEP_BENCH"

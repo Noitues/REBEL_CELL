@@ -53,6 +53,9 @@ const UP2_RIDERS: Array[String] = ["", "draw", "en", "exp", "plate", "vir"]
 @export var ops_power: Array = []
 ## Tags the card gives the ones it plays with (e.g. "breach"); empty = none.
 @export var ops_tags: PackedStringArray = PackedStringArray()
+## SY35 (prototype PGA2, Q5): the card tags the engine reads instead of card names (TWIN breach, U_KEY splice, BACKDOOR backdoor_ok, GYROSTAB
+## nudge, LONGNUDGE / SNAPNUDGE spin, ROOTACCESS / SNARE disabler, SHAPED / CLUSTERPACK aoe); `ops/cards.ops.json` tags equal them.
+@export var tags: PackedStringArray = PackedStringArray()
 ## Highest integrity of a target the card accepts, by tier [base, +, ++] (amt); empty = no limit.
 @export var ops_tgt_hp_max: Array = []
 ## Why the card cannot be played (text, "" = none).

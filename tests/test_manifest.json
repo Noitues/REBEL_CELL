@@ -1405,18 +1405,6 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
-		"res://tests/unit/test_sy20_cell_doctrines.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sy21_talents_both.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
-		"res://tests/unit/test_sy22_implant_raid.gd": {
-			"seconds": 40.0,
-			"tier": "fast"
-		},
 		"res://tests/unit/test_sy23_raid_c5.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

@@ -15,6 +15,7 @@ const PROTO_IDS: Dictionary = {
 	"class_old": "classOld",
 	"counter_cut": "counterCut",
 	"counter_delta": "counterDelta",
+	"dossier_marks": "dossierMarks",
 	"early_hp": "earlyHp",
 	"early_lock": "earlyLock",
 	"energy": "energy",
@@ -26,6 +27,10 @@ const PROTO_IDS: Dictionary = {
 	"hp_delta": "hpDelta",
 	"hp_per_loss": "hpPerLoss",
 	"hp_wipe": "hpWipe",
+	"impl_start_focus": "implStartFocus",
+	"impl_start_plating": "implStartPlating",
+	"impl_start_shroud": "implStartShroud",
+	"impl_start_thorns": "implStartThorns",
 	"pro_virus": "proVirus",
 	"purge": "purge",
 	"purge_boss_var": "purgeBossVar",
@@ -74,6 +79,7 @@ const PROTO_IDS: Dictionary = {
 	"mark_det_dmg": "markDetDmg",
 	"mark_det_splash": "markDetSplash",
 	"b18_dissolve": "b18Dissolve",
+	"trig_mark": "trigMark",
 	"boss_esc_dmg_from": "bossEscDmgFrom",
 	"esc_dmg": "escDmg",
 	"esc_dmg_every": "escDmgEvery",
@@ -123,11 +129,13 @@ const PROTO_IDS: Dictionary = {
 	"rage_every": "rageEvery",
 	"sp_over_hp": "spOverHp",
 	"sp_over_max": "spOverMax",
+	"trig_focus": "trigFocus",
 	"volt_counter": "voltCounter",
 	"volt_energy": "voltEnergy",
 	"b18_watch": "b18Watch",
 	"pincer_bonus": "pincerBonus",
 	"pincer_dmg": "pincerDmg",
+	"trig_plating": "trigPlating",
 	"sp_primed_draw": "spPrimedDraw",
 	"pyre_at": "pyreAt",
 	"pro_ice": "proIce",
@@ -143,6 +151,7 @@ const PROTO_IDS: Dictionary = {
 	"b18_sand": "b18Sand",
 	"sap_first_hp": "sapFirstHp",
 	"syn_delay": "synDelay",
+	"trig_shroud": "trigShroud",
 	"sight_bonus": "sightBonus",
 	"sight_dmg": "sightDmg",
 	"b18_sled": "b18Sled",
@@ -173,6 +182,8 @@ const PROTO_IDS: Dictionary = {
 	"trace_max": "traceMax",
 	"trace_fight": "traceFight",
 	"b18_tempo": "b18Tempo",
+	"trig_thorns": "trigThorns",
+	"trig_thorns_max": "trigThornsMax",
 	"bomb_delay": "bombDelay",
 	"bomb_dmg": "bombDmg",
 	"bomb_splash": "bombSplash",
@@ -338,6 +349,50 @@ const PROTO_IDS: Dictionary = {
 	"boss1_step": "boss1Step",
 	"boss1_stub": "boss1Stub",
 	"boss1_b1": "boss1B1",
+	"boss2_bud_grow": "boss2BudGrow",
+	"boss2_bud_hp": "boss2BudHp",
+	"boss2_div1": "boss2Div1",
+	"boss2_div2": "boss2Div2",
+	"boss2_heal_pct": "boss2HealPct",
+	"boss2_hp": "boss2Hp",
+	"boss2_keep_last": "boss2KeepLast",
+	"boss2_p3": "boss2P3",
+	"boss2_reach1": "boss2Reach1",
+	"boss2_reach2": "boss2Reach2",
+	"boss2_reach3": "boss2Reach3",
+	"boss2_reach_bud": "boss2ReachBud",
+	"boss2_reaches1": "boss2Reaches1",
+	"boss2_reaches2": "boss2Reaches2",
+	"boss2_rest_pct": "boss2RestPct",
+	"boss2_p2": "boss2P2",
+	"boss2_extra_bud": "boss2ExtraBud",
+	"boss2_rest_every": "boss2RestEvery",
+	"boss2_shield": "boss2Shield",
+	"boss2_deep": "boss2Deep",
+	"boss2_bud_dmg": "boss2BudDmg",
+	"boss2_fuse": "boss2Fuse",
+	"boss3_cards": "boss3Cards",
+	"boss3_double": "boss3Double",
+	"boss3_hp": "boss3Hp",
+	"boss3_keep_last": "boss3KeepLast",
+	"boss3_p3": "boss3P3",
+	"boss3_pat_hp": "boss3PatHp",
+	"boss3_start": "boss3Start",
+	"boss3_step": "boss3Step",
+	"boss3_triage_dmg": "boss3TriageDmg",
+	"boss3_p2": "boss3P2",
+	"boss3_discharge": "boss3Discharge",
+	"boss3_extra": "boss3Extra",
+	"boss3_spread_wide": "boss3SpreadWide",
+	"boss3_cards_fewer": "boss3CardsFewer",
+	"boss3_shield": "boss3Shield",
+	"boss3_readmit": "boss3Readmit",
+	"boss3_trickle": "boss3Trickle",
+	"boss3_ahead": "boss3Ahead",
+	"boss3_rush": "boss3Rush",
+	"boss3_wave_len": "boss3WaveLen",
+	"boss3_virus": "boss3Virus",
+	"boss3_mass": "boss3Mass",
 }
 
 @export_group("(no group)")
@@ -359,6 +414,8 @@ const PROTO_IDS: Dictionary = {
 @export var counter_cut: int = 0
 ## Counterattack +/- (all fights)
 @export var counter_delta: int = 0
+## DOSSIER CHIP, the base opening bonus (implTrig2 0): corp segments with the least integrity that start a fight MARKED
+@export var dossier_marks: int = 0
 ## Corp integrity added in the two floor-1/2 fights (district 1) only
 @export var early_hp: int = 0
 ## Turns taken off the escalation start in the two floor-1/2 fights (district 1) only (-1 = one turn later)
@@ -381,6 +438,14 @@ const PROTO_IDS: Dictionary = {
 @export var hp_per_loss: int = 0
 ## Runner health lost when you hold 0 segments after a corp turn (thrown off the wheel; you re-enter with the starting segment)
 @export var hp_wipe: int = 0
+## OVERCLOCKED CORTEX, the base opening bonus (implTrig2 0): FOCUS at the start of a fight
+@export var impl_start_focus: int = 0
+## PLATED CHASSIS, the base opening bonus (implTrig2 0): PLATING at the start of a fight
+@export var impl_start_plating: int = 0
+## SHROUD EMITTER, the base opening bonus (implTrig2 0): SHROUD at the start of a fight
+@export var impl_start_shroud: int = 0
+## THORN COAT, the base opening bonus (implTrig2 0): THORNS at the start of a fight
+@export var impl_start_thorns: int = 0
 ## Virus tick on your segments
 @export var pro_virus: int = 0
 ## Boss PURGE integrity
@@ -531,6 +596,10 @@ const PROTO_IDS: Dictionary = {
 @export_group("DISSOLVE")
 ## DISSOLVE: most damage
 @export var b18_dissolve: int = 0
+
+@export_group("DOSSIER CHIP (implTrig2 1)")
+## DOSSIER CHIP (implTrig2 1): corp segments MARKED, the first one a pointer lands on in each fight
+@export var trig_mark: int = 0
 
 @export_group("Damage ramp")
 ## Damage ramp: first turn (boss; 0 = bossEscFrom + escDmgOff)
@@ -684,6 +753,10 @@ const PROTO_IDS: Dictionary = {
 ## OVERCHARGE: most unspent energy converted
 @export var sp_over_max: int = 0
 
+@export_group("OVERCLOCKED CORTEX (implTrig2 1)")
+## OVERCLOCKED CORTEX (implTrig2 1): FOCUS the first time in a fight one of your segments fires twice in one turn
+@export var trig_focus: int = 0
+
 @export_group("OVERVOLT")
 ## OVERVOLT: counterattack added to every fight
 @export var volt_counter: int = 0
@@ -699,6 +772,10 @@ const PROTO_IDS: Dictionary = {
 @export var pincer_bonus: int = 0
 ## PINCER: base damage (+1 upgraded)
 @export var pincer_dmg: int = 0
+
+@export_group("PLATED CHASSIS (implTrig2 1)")
+## PLATED CHASSIS (implTrig2 1): PLATING each time a bench assist is used
+@export var trig_plating: int = 0
 
 @export_group("PRIMED")
 ## PRIMED: cards drawn
@@ -753,6 +830,10 @@ const PROTO_IDS: Dictionary = {
 @export var sap_first_hp: int = 0
 ## SAPPER: DELAY charges (TIME BOMB, TIME LOCK) fire this many END TURNs sooner
 @export var syn_delay: int = 0
+
+@export_group("SHROUD EMITTER (implTrig2 1)")
+## SHROUD EMITTER (implTrig2 1): SHROUD each time the corp takes one of your segments
+@export var trig_shroud: int = 0
 
 @export_group("SIGHTLINE")
 ## SIGHTLINE: bonus when a pointer lands on the target this END TURN
@@ -855,6 +936,12 @@ const PROTO_IDS: Dictionary = {
 @export_group("TEMPO ENGINE")
 ## TEMPO ENGINE: cards played in a turn that give +1 energy next turn
 @export var b18_tempo: int = 0
+
+@export_group("THORN COAT (implTrig2 1)")
+## THORN COAT (implTrig2 1): THORNS each time a GUARD blocks a hit
+@export var trig_thorns: int = 0
+## THORN COAT (implTrig2 1): most THORNS stacks the trigger gives in one fight (the reading is mine)
+@export var trig_thorns_max: int = 0
 
 @export_group("TIME BOMB")
 ## TIME BOMB: END TURNs until it fires (this turn's counts as the first)
@@ -1255,6 +1342,132 @@ const PROTO_IDS: Dictionary = {
 @export_group("v61 AUTOCLAVE (HQ boss prototype)")
 ## v61 AUTOCLAVE (HQ boss prototype): the first barrier, the boundary after screen slot N of 12 (2 = between the 2 and the 3 o'clock wedge: '3 o'clock')
 @export var boss1_b1: int = 0
+
+@export_group("v75 BLOOM")
+## v75 BLOOM: integrity a live bud gains each END TURN after it appeared (up to the wedge's start integrity)
+@export var boss2_bud_grow: int = 0
+## v75 BLOOM: integrity a bud is set to when it splits off
+@export var boss2_bud_hp: int = 0
+## v75 BLOOM: buds a divide makes in phase 1
+@export var boss2_div1: int = 0
+## v75 BLOOM: buds a divide makes in phase 2 and 3
+@export var boss2_div2: int = 0
+## v75 BLOOM: percent of an absorbed wedge's integrity the mass heals in phase 2 and 3 (the neighbor mass wedge)
+@export var boss2_heal_pct: int = 0
+## v75 BLOOM: integrity added to every mass wedge at the start (0)
+@export var boss2_hp: int = 0
+## v75 BLOOM: 1 = a consume or a bud that would take your LAST wedge leaves it at 1 integrity instead (the wheel's wipe rule would cost run health: no forced health loss); 0 = it is taken and the wipe rule applies
+@export var boss2_keep_last: int = 0
+## v75 BLOOM: phase 3 starts when you own this many wedges
+@export var boss2_p3: int = 0
+## v75 BLOOM: the consume number in phase 1 (integrity + guard at least this holds)
+@export var boss2_reach1: int = 0
+## v75 BLOOM: the consume number in phase 2
+@export var boss2_reach2: int = 0
+## v75 BLOOM: the consume number in phase 3
+@export var boss2_reach3: int = 0
+## v75 BLOOM: added to the consume number per live bud
+@export var boss2_reach_bud: int = 0
+## v75 BLOOM: wedges of yours a consume reaches in phase 1
+@export var boss2_reaches1: int = 0
+## v75 BLOOM: wedges of yours a consume reaches in phase 2 and 3
+@export var boss2_reaches2: int = 0
+## v75 BLOOM: percent more damage every corp wedge takes on a rest turn
+@export var boss2_rest_pct: int = 0
+
+@export_group("v75 BLOOM (HQ boss prototype)")
+## v75 BLOOM (HQ boss prototype): phase 2 starts when you own this many wedges (checked at END TURN)
+@export var boss2_p2: int = 0
+
+@export_group("v75 BLOOM ability 1 (site A3 not held)")
+## v75 BLOOM ability 1 (site A3 not held): buds added to every divide
+@export var boss2_extra_bud: int = 0
+
+@export_group("v75 BLOOM ability 3 (site C3 not held)")
+## v75 BLOOM ability 3 (site C3 not held): the mass rests only every this-many-th cycle
+@export var boss2_rest_every: int = 0
+
+@export_group("v75 BLOOM ability 4 (site D3 not held)")
+## v75 BLOOM ability 4 (site D3 not held): 1 = a new bud is sealed for the player turn it appears in
+@export var boss2_shield: int = 0
+
+@export_group("v75 BLOOM ability 5 (site E3 not held)")
+## v75 BLOOM ability 5 (site E3 not held): wedges of yours behind an absorbed one that the same consume reaches
+@export var boss2_deep: int = 0
+
+@export_group("v75 BLOOM phase 3")
+## v75 BLOOM phase 3: the damage a bud deals to the wedge of yours beside it (more than guard + integrity takes the wedge)
+@export var boss2_bud_dmg: int = 0
+## v75 BLOOM phase 3: END TURNs a bud counts down before it goes off
+@export var boss2_fuse: int = 0
+
+@export_group("v76 WARD")
+## v76 WARD: triage cards shuffled into your deck for this fight only (the fight's own deck copy; the campaign deck is untouched)
+@export var boss3_cards: int = 0
+## v76 WARD: multiplier on a turn's HQ damage when EVERY patient arriving that END TURN is blocked
+@export var boss3_double: int = 0
+## v76 WARD: the HQ's health (win = 0); only triage cards damage it (boss3Discharge adds the discharge)
+@export var boss3_hp: int = 0
+## v76 WARD: 1 = a patient never lands on your LAST wedge (turned away; the wheel's wipe rule would cost run health); 0 = it lands
+@export var boss3_keep_last: int = 0
+## v76 WARD: phase 3 starts when the HQ is at or under this percent of its health
+@export var boss3_p3: int = 0
+## v76 WARD: integrity of a patient wedge (the start patients and every landing)
+@export var boss3_pat_hp: int = 0
+## v76 WARD: patients on the wheel at the start (the rest of the wheel is yours); ids 3 and then every N / this wedges
+@export var boss3_start: int = 0
+## v76 WARD: the fixed order steps this many wedges around the ring between patients (coprime to 12 visits every wedge)
+@export var boss3_step: int = 0
+## v76 WARD: HQ damage of one triage card played on a wedge a patient is heading for (dealt at END TURN)
+@export var boss3_triage_dmg: int = 0
+
+@export_group("v76 WARD (HQ boss prototype)")
+## v76 WARD (HQ boss prototype): phase 2 starts when the HQ is at or under this percent of its health (checked at END TURN)
+@export var boss3_p2: int = 0
+
+@export_group("v76 WARD (reading mine)")
+## v76 WARD (reading mine): HQ damage when you discharge (kill) a patient on the wheel; 0 = a discharge only returns the wedge
+@export var boss3_discharge: int = 0
+
+@export_group("v76 WARD ability 1 (site A3 not held)")
+## v76 WARD ability 1 (site A3 not held): patients added to every rush (phase 2) and every phase 3 END TURN
+@export var boss3_extra: int = 0
+
+@export_group("v76 WARD ability 2 (site B3 not held)")
+## v76 WARD ability 2 (site B3 not held): wedges each side of a patient the virus reaches (1 without it)
+@export var boss3_spread_wide: int = 0
+
+@export_group("v76 WARD ability 3 (site C3 not held)")
+## v76 WARD ability 3 (site C3 not held): triage cards fewer in the deck
+@export var boss3_cards_fewer: int = 0
+
+@export_group("v76 WARD ability 4 (site D3 not held)")
+## v76 WARD ability 4 (site D3 not held): 1 = a landing patient is SEALED for the player turn it lands in
+@export var boss3_shield: int = 0
+
+@export_group("v76 WARD ability 5 (site E3 not held)")
+## v76 WARD ability 5 (site E3 not held): 1 = a discharged patient comes back once, as an arriving patient on its wedge the next END TURN
+@export var boss3_readmit: int = 0
+
+@export_group("v76 WARD phase 1")
+## v76 WARD phase 1: patients arriving at every END TURN
+@export var boss3_trickle: int = 0
+
+@export_group("v76 WARD phase 2")
+## v76 WARD phase 2: extra turns of warning a rush is shown ahead (a turn's patients are always shown during that turn)
+@export var boss3_ahead: int = 0
+## v76 WARD phase 2: patients in a rush
+@export var boss3_rush: int = 0
+## v76 WARD phase 2: a rush every this-many-th END TURN after the phase began (the turns between are quiet)
+@export var boss3_wave_len: int = 0
+
+@export_group("v76 WARD phase 2 and 3")
+## v76 WARD phase 2 and 3: virus stacks a patient on the wheel puts on each of your wedges within reach every END TURN
+@export var boss3_virus: int = 0
+
+@export_group("v76 WARD phase 3 (mass casualty)")
+## v76 WARD phase 3 (mass casualty): patients arriving at every END TURN
+@export var boss3_mass: int = 0
 
 
 func kind_name() -> String:

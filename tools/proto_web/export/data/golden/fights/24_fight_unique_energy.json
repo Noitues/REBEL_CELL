@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-energy",
  "scenario": "fight-unique-energy",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-energy",
  "spec": {
   "arch": "drain",

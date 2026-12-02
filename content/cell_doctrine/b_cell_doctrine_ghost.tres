@@ -24,17 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "first_fight_wedge",
-"face": "NETRUN",
-"kept": true
-}, {
-"amount": 1,
-"effect": "raid_lever",
-"face": "RAID",
-"lever": "flankFrom"
-}]
 page_rule = "netruns: the first enterSite after a raid (K.ghostArm) is live (K.ghostLive) until toCity: clearHeat (netrun, T3 hack), eliteHeat, deathHeat and the remote-launch Heat are 0"
 id = &"b_cell_doctrine_ghost"
 proto_id = "GHOST_PROTOCOL"

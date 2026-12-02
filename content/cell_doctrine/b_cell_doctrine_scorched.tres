@@ -24,17 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "VIRUS"
-}, {
-"amount": 10,
-"effect": "raid_lever",
-"face": "RAID",
-"lever": "chExposePct"
-}]
 page_rule = "stations: reachInfo / stnFallback treat a site the corp took (state taken) as a tap while the sticker is on: an operative stationed there keeps launching from it with no remote Heat (it sits out raids, as before)"
 id = &"b_cell_doctrine_scorched"
 proto_id = "SCORCHED_EARTH"

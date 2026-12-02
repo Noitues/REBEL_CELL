@@ -125,10 +125,10 @@ var open_tries: int = 0
 var open_hp_cap: int = 0
 ## PCW1 GHOST PROTOCOL: corp wedges that start ours (the one opposite the start first, then clockwise; 0 = none).
 var ghost: int = 0
-## SY20 (C1 + C3): the build opening bonus tags of the cell doctrines (page `cfg.cellOpen`; each runs that build's implant rider once at the start).
-var cell_open: PackedStringArray = PackedStringArray()
-## SY21 (C2, page `cfg.talOpen`): the talents' opening tags, run after cell_open (empty at talentBoth 0).
-var tal_open: PackedStringArray = PackedStringArray()
+## SY35 (PGA2 Q3, page `cfg.trig2` / `cfg.trigEn`): the six trigger implants are live (a campaign street fight at implTrig2 1) and the energy
+## DEEP WELL banked from a skipped reward for this fight.
+var trig2: bool = false
+var trig_en: int = 0
 ## SY28 (G1b, page `cfg.g1`, lever wheel2): the runner's talents as plain numbers (TalentWheel2.net_cfg); {} = none: every talent
 ## hook of the fight engine (TakeoverG1) is skipped.
 var g1: Dictionary = {}

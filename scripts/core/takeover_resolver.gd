@@ -78,6 +78,10 @@ static func armed_types(s: TakeoverState, C: TakeoverContent) -> Array:
 	var ev: TakeoverEvent = resolve(t, C)
 	keep_intents(s, t)
 	var out: Array = []
+	if C.lv("corpAllAct") != 0:  # SY35 (CORPACT): every type that acts (ev.ran) is a DISARM target
+		for r in ev.ran:
+			out.append(r)
+		return out
 	for a in ev.arm:
 		if not out.has(a["type"]):
 			out.append(a["type"])
@@ -608,11 +612,15 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 	var soft: bool = TakeoverRules.soft_on(s)
 	var times: int = maxi(1, TakeoverHooks.rule_n(s, C, "pointer_fire_times"))
 	var landed: Array = []  # PRP2: your wedges a pointer (or the GHOST) landed on in this pass
+	var cptr: Array = []  # SY35 (CORPACT): corp wedges a pointer landed on in this pass
+	var esc_t: Array = []  # SY35 (CORPACT): the types escalation names (they act twice)
+	var corp_all: bool = C.lv("corpAllAct") != 0
 	for p in TakeoverRules.ptrs(s):
 		var i: int = TakeoverState.wrap(int(p) - s.rot)
 		ev.ptr.append(i)
 		var g: TakeoverSegmentState = s.segs[i]
 		if g.owner == TakeoverSegmentState.OWNER_CORP:
+			TakeoverTrig2.on_pointer_corp(s, x, i)  # SY35 (DOSSIERCHIP)
 			var b: PackedInt32Array = TakeoverEvent.board(s)
 			ev.src = "pointer"
 			TakeoverHooks.fire(s, "pointer.lands_corp", x, i)
@@ -631,6 +639,8 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 					_act_fire(s, x, i, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_POINTER)
 		elif not s.jam and not ev.fresh.has(i) and not (soft and not armed.has(g.type) and armed.size() >= int(s.cfg.soft["arm"])):
 			ev.arm.append({"i": i, "type": g.type, "pass": n_pass, "esc": false})
+			if corp_all:
+				cptr.append(i)
 			if not armed.has(g.type):
 				armed.append(g.type)
 	if TakeoverHooks.has_row(s, C, "rule_mod", "ghost_pointer"):
@@ -647,8 +657,12 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 	if n_pass == 1 and not s.jam:
 		for t in esc_arms(s, ev.esc):
 			ev.arm.append({"i": -1, "type": t, "pass": 1, "esc": true})
+			esc_t.append(t)
 			if not armed.has(t):
 				armed.append(t)
+	if corp_all:
+		_corp_acts(s, x, n_pass, armed, cptr, esc_t)
+		return
 	for t in armed:
 		if ev.ran.has(t):
 			continue
@@ -663,6 +677,87 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 		for j in ix:
 			if s.segs[j].owner == TakeoverSegmentState.OWNER_CORP and s.segs[j].type == t:
 				_act_fire(s, x, j, STEP_POINTERS if n_pass == 1 else STEP_SPIN2, SRC_PROTOCOL)
+
+
+## SY35 (CORPACT, lever corpAllAct 1; page `corpActs`; designer 2026-12-02 "corp wedges act like yours"): the corp side of allAct. Pass 1: every
+## corp wedge runs its protocol once, in ascending segment id; a wedge a pointer landed on this pass (`cptr`), or of a type escalation names
+## (`esc_t`), runs it `pointed_acts` times (two full activations in a row, no doubled number). JAM: nothing acts. A DISARMed type (this END
+## TURN or for good) does not act (listed in `ev.dis` once); a SEALED, SCRAMBLED or STUNNED wedge does not act at all (its second
+## activation too); a wedge taken this END TURN (fresh) does not act; one that leaves the corp between its activations stops. The elite soft
+## opening (turns 1..soft turns) keeps its cap: only the pointer-armed types plus the lowest-id types up to the cap, then escalation types.
+## Pass 2 (GYRO): a type no pass has run acts as in pass 1; a pointed wedge of a type that already acted gets only its extra activation,
+## unless a pass-1 pointer marked it (`ev.cmark`). `ev.cn[i]` = the activations that really ran; `ev.ran` = every type that acted or was disarmed.
+static func _corp_acts(s: TakeoverState, x: TakeoverOpContext, n_pass: int, armed: Array, cptr: Array, esc_t: Array) -> void:
+	if s.jam:
+		return
+	var ev: TakeoverEvent = x.ev
+	var times: int = maxi(1, s.cfg.pointed_acts)
+	var step: int = STEP_POINTERS if n_pass == 1 else STEP_SPIN2
+	var allowed: Array = []
+	var capped: bool = false
+	if n_pass == 1 and TakeoverRules.soft_on(s) and not s.cfg.soft.is_empty():
+		capped = true
+		for t in armed:
+			if not esc_t.has(t):
+				allowed.append(t)
+		for j in s.segs.size():
+			if allowed.size() >= int(s.cfg.soft["arm"]):
+				break
+			var g: TakeoverSegmentState = s.segs[j]
+			if g.owner == TakeoverSegmentState.OWNER_CORP and not ev.fresh.has(j) and not allowed.has(g.type):
+				allowed.append(g.type)
+		for t in esc_t:
+			if not allowed.has(t):
+				allowed.append(t)
+	var first: Array = []
+	var ix: Array = []
+	for j in s.segs.size():
+		if s.segs[j].owner == TakeoverSegmentState.OWNER_CORP and not ev.fresh.has(j):
+			ix.append(j)
+	for j in ix:
+		var g: TakeoverSegmentState = s.segs[j]
+		var t: String = g.type
+		if g.owner != TakeoverSegmentState.OWNER_CORP:
+			continue
+		if ev.ran.has(t) and not first.has(t):
+			if n_pass == 1 or not cptr.has(j) or ev.cmark.has(j) or s.disarm.has(t) or s.perm_dis.has(t):
+				continue
+			ev.cmark.append(j)
+			_corp_act(s, x, j, t, times - 1, step)
+			continue
+		if n_pass == 1 and capped and not allowed.has(t):
+			continue
+		if n_pass != 1 and not armed.has(t):
+			continue
+		if not ev.ran.has(t):
+			ev.ran.append(t)
+			first.append(t)
+		if s.disarm.has(t) or s.perm_dis.has(t):
+			if not ev.dis.has(t):
+				ev.dis.append(t)
+			continue
+		if cptr.has(j) and not ev.cmark.has(j):
+			ev.cmark.append(j)
+		_corp_act(s, x, j, t, times if (cptr.has(j) or esc_t.has(t)) else 1, step)
+
+
+## One corp wedge's `n` activations (page `corpActs` act()): it stops when it left the corp, changed type, or a STUN stopped it; a switched-off
+## wedge (SEALED, SCRAMBLED, STUNNED) does not act at all this END TURN, its second activation is skipped too.
+static func _corp_act(s: TakeoverState, x: TakeoverOpContext, j: int, t: String, n: int, step: int) -> void:
+	var ev: TakeoverEvent = x.ev
+	for q in n:
+		var g: TakeoverSegmentState = s.segs[j]
+		if g.owner != TakeoverSegmentState.OWNER_CORP or g.type != t or ev.cstun.has(j):
+			break
+		var stun: bool = int(g.st.get(TakeoverHit.ST_STUN, 0)) > 0
+		var live: bool = not stun and not TakeoverEffects.is_sealed(s, j) and not s.scram.has(j)
+		if live:
+			ev.cn[j] = int(ev.cn.get(j, 0)) + 1
+		if stun:
+			ev.cstun.append(j)
+		_act_fire(s, x, j, step, SRC_PROTOCOL)
+		if not live:
+			break
 
 
 ## PRP2 (CB22, designer 2026-11-26 B): the order of your wedges' actions in an END TURN. Pass 1 (after the first spin): every wedge

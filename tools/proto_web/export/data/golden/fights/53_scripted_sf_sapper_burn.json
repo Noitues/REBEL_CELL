@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-sapper-burn",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-sapper-burn",
  "spec": {
   "arch": "firewall",

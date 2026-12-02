@@ -121,6 +121,7 @@ static func apply(s: TakeoverState, C: TakeoverContent, oid: int, i: int) -> Tak
 		s.as_free = 1
 	if riders.has(BenchAssist.RIDER_LEARN):
 		TakeoverRules.draw_n(s, int(as_cfg["draw"]), C)
+	TakeoverTrig2.on_assist(s, x)  # SY35 (PLATED)
 	ev.act_side = ""
 	TakeoverBoss1.boss_check(s, C)
 	TakeoverSession.check_state(s)

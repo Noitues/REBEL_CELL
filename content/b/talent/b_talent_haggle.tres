@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "HAGGLER"
-text = "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys). Netrun: fights open with one more energy (twice)."
+text = "Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys)."
 class_id = "FIXER"
 ops = {
 "base": [{
@@ -20,38 +20,9 @@ new_1129 = false
 tag_class = "FIXER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "ENERGY",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one ENERGY opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 3,
-"base_key": "cost",
-"in_band": false,
-"netrun_in_band": true,
-"netrun_pct": 67,
-"netrun_proposal": 2,
-"pct": 33,
-"proposal": 2,
-"proposal_lever": null,
-"value": 1,
-"what": "shop cost"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("FLOW")
 tag_hook = {
 "filters": [],

@@ -24,7 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = []
 page_rule = "roster: activeMax + 1 (the operatives that fight in a raid); no raid lever, no slot"
 id = &"b_cell_doctrine_safehouse"
 proto_id = "SAFEHOUSE"

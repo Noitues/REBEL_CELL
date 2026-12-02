@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-neutral-utility",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-neutral-utility",
  "spec": {
   "arch": "firewall",

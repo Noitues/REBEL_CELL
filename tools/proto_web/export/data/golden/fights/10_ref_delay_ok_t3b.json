@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-delay-ok-t3b",
  "scenario": "ref-delay-ok-t3b",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-delay-ok-t3b",
  "spec": {
   "arch": "firewall",

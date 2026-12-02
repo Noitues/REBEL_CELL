@@ -31,18 +31,9 @@ var credits: int = 0
 var heat: int = 0
 ## V58c: the session's campaign lever junkGlitch handed to its fights (-1 = the content lever; set by BCampaignSession, a runtime copy of its config).
 var junk_glitch: int = -1
-## SY21 (prototype C2, page CL.talentBoth / c2Net / c2StackMax / benchTalentPct / talentBand): the session's talent levers handed to its fights
-## (set by BCampaignSession from its config, like junk_glitch). `tal_net` = talentBoth AND c2Net (the netrun face is on); 0 = SY20 exactly.
-var tal_net: int = 0
 ## SY28 (prototype G1, page `C.w2`): 1 = the campaign plays the wheel2 talent wheel (wheel on AND lever wheel2, set at creation by
 ## BCampaignSession; a format 7 save loads at 0). Level-ups adopt wheel2 wheels, street fights build `cfg.g1`, HAGGLER prices, bench majors pay after a raid.
 var w2: int = 0
-var tal_stack_max: int = 3
-var tal_bench_pct: int = 0
-var tal_band: int = 0
-## SY21 (page `C.c2pts`): the bench points {build tag: points} the benched operatives' talents have earned toward a fight-opening stack
-## (100 points = one stack at the next fight started). Part of the replayed state (a save is its inputs).
-var c2pts: Dictionary = {}
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true
@@ -186,7 +177,7 @@ var doc_combos: Array[Dictionary] = []
 ## (armed); the first netrun launched then is the live one until the city is reached again. Not in the page digest.
 var ghost_arm: int = 0
 var ghost_live: int = 0
-## SY29 (page `C.impOwn`): implant id -> the operative id that carries it (scope2 or implantRaid; empty = none recorded).
+## SY29 (page `C.impOwn`): implant id -> the operative id that carries it (scope2; empty = none recorded).
 var imp_own: Dictionary = {}
 
 
@@ -255,7 +246,7 @@ func carrier_of(k: String) -> int:
 	return low
 
 
-## SY29 (page `giveImp(C, k)`): the implant joins the cell; `record` (implantRaid or scope2) also notes who carries it.
+## SY29 (page `giveImp(C, k)`): the implant joins the cell; `record` (scope2) also notes who carries it.
 func give_imp(k: String, record: bool) -> void:
 	imps.append(k)
 	if record and not crew.is_empty():

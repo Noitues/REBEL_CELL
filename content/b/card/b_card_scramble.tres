@@ -60,6 +60,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray("disabler")
+tags = PackedStringArray("disabler")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"

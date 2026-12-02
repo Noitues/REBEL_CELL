@@ -24,18 +24,6 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = [{
-"amount": 1,
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "DELAY"
-}, {
-"amount": 10,
-"effect": "raid_lever",
-"face": "RAID",
-"kept": true,
-"lever": "dugDmg"
-}]
 page_rule = "stations: moveFree(C,o) is true, so a restation is the free move and has no Heat / credit price (pins still apply)"
 id = &"b_cell_doctrine_entrench"
 proto_id = "ENTRENCH"

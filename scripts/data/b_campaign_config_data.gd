@@ -11,7 +11,10 @@ const PROTO_IDS: Dictionary = {
 	"blast_boss_pct": "blastBossPct",
 	"boss1_camp": "boss1Camp",
 	"boss1_ruled": "boss1Ruled",
+	"boss2_proto": "boss2Proto",
+	"boss3_proto": "boss3Proto",
 	"boss_proto": "bossProto",
+	"corp_all_act": "corpAllAct",
 	"credits_clean": "creditsClean",
 	"credits_fast": "creditsFast",
 	"credits_over_cap": "creditsOverCap",
@@ -23,7 +26,6 @@ const PROTO_IDS: Dictionary = {
 	"forecast": "forecast",
 	"gap1129": "gap1129",
 	"gap1130": "gap1130",
-	"gap_c1": "gapC1",
 	"heat_hack": "heatHack",
 	"heat_minor_every": "heatMinorEvery",
 	"heat_raid_pct0": "heatRaidPct0",
@@ -41,7 +43,7 @@ const PROTO_IDS: Dictionary = {
 	"hq_raid_cap_pct": "hqRaidCapPct",
 	"hq_repair": "hqRepair",
 	"hq_start": "hqStart",
-	"implant_raid": "implantRaid",
+	"impl_trig2": "implTrig2",
 	"mask_types": "maskTypes",
 	"mix_rule": "mixRule",
 	"patrol_heat": "patrolHeat",
@@ -82,8 +84,6 @@ const PROTO_IDS: Dictionary = {
 	"starter_weapons": "starterWeapons",
 	"street_seed_mul": "streetSeedMul",
 	"streets_per_district": "streetsPerDistrict",
-	"talent_band": "talentBand",
-	"talent_both": "talentBoth",
 	"tier_d1": "tierD1",
 	"tier_d2": "tierD2",
 	"tier_d3": "tierD3",
@@ -326,15 +326,6 @@ const PROTO_IDS: Dictionary = {
 	"junk_glitch": "junkGlitch",
 	"charge_state": "chargeState",
 	"tag_hooks": "tagHooks",
-	"c1_net": "c1Net",
-	"c1_raid": "c1Raid",
-	"c2_net": "c2Net",
-	"c2_raid": "c2Raid",
-	"c2_stack_max": "c2StackMax",
-	"bench_talent_pct": "benchTalentPct",
-	"c4_price": "c4Price",
-	"c4_val": "c4Val",
-	"c4_price_add": "c4PriceAdd",
 	"tag_reads2": "tagReads2",
 	"wheel2": "wheel2",
 	"impl_price_hi": "implPriceHi",
@@ -363,6 +354,8 @@ const PROTO_IDS: Dictionary = {
 	"retry_stack": "retryStack",
 	"retry_wave_add": "retryWaveAdd",
 	"retry_wave_pct": "retryWavePct",
+	"boss_pick": "bossPick",
+	"trig_skip_en": "trigSkipEn",
 }
 
 @export_group("(no group)")
@@ -376,8 +369,14 @@ const PROTO_IDS: Dictionary = {
 @export var boss1_camp: int = 0
 ## v67 (FX1, designer 2026-12-01, with bossProto): 1 = AUTOCLAVE as ruled: the quarantine picks from ALL wedges in its fixed order (yours too; a sealed wedge of yours does not fire, cannot be targeted or hurt, holds its statuses), no corp wedge is kept open, no CORE rule; the win is owning every wedge; 0 = v66-1 exactly
 @export var boss1_ruled: int = 0
+## v75 master lever for the BOSS2 drop (2026-12-02): 1 = THE BLOOM (second HQ boss) exists: the dev scenario group 'HQ boss: THE BLOOM', spec.boss2, and bossPick boss2 in the campaign; 0 = v74-1 exactly (no Bloom state, no scenario)
+@export var boss2_proto: int = 0
+## v76 master lever for the BOSS3 drop (2026-12-02): 1 = THE WARD: TRIAGE (third HQ boss) exists: the dev scenario group 'HQ boss: TRIAGE', spec.boss3, and bossPick boss3 in the campaign; 0 = v75-1 exactly (no Ward state, no triage card in a fight, no scenario)
+@export var boss3_proto: int = 0
 ## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
 @export var boss_proto: int = 0
+## v78 CORPACT master lever (designer 2026-12-02, corp wedges act like yours): 1 = every END TURN every corp wedge runs its protocol once, in ascending segment id, and a corp wedge under a pointer (or of a type escalation names) runs it twice (pointedActs, two full activations in a row, no doubled number); a DISARMed type, JAM, a SEALED, SCRAMBLED or STUNNED wedge, a wedge taken this END TURN and the elite soft-opening cap still stop it; 0 = v77-1 exactly (a pointer ARMS its type, every wedge of an armed type runs once, escalation arms extra types)
+@export var corp_all_act: int = 0
 ## Credits for a clean raid
 @export var credits_clean: int = 0
 ## Credits for winning a fight before the escalation turn (0 = a win is a win, the default; the lever stays for tests)
@@ -400,8 +399,6 @@ const PROTO_IDS: Dictionary = {
 @export var gap1129: int = 0
 ## v59 master lever for the V59a netrun fight targets (C1-C6): 1 = on; 0 = v58-3 exactly (the levers t2Hp, bossHpAdd, fwHp, gyHp, bkHp, nzHp, cnt3Pct read 0, t3aHp / t3bHp their v58-3 values, new ids new_1130 are never offered or rolled)
 @export var gap1130: int = 0
-## v62 master lever for the C1 + C3 gap drop (2026-12-01): 1 = the 8 objects that had no build carry a family (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER, W_WRECK) and each of the 7 cell doctrines acts in both modes (a netrun face and a raid face on one family; SCORCHED EARTH is the K3 rework PROPOSAL); 0 = v61-1 exactly (every doctrine does what it did)
-@export var gap_c1: int = 0
 ## Heat added when a T3 hack is extracted
 @export var heat_hack: int = 0
 ## MINOR complications every N Heat (0 = off; out of scope in v11, a lever stub)
@@ -436,8 +433,8 @@ const PROTO_IDS: Dictionary = {
 @export var hq_repair: int = 0
 ## HQ integrity at the start (the one campaign life bar; 0 = lost)
 @export var hq_start: int = 0
-## v64 master lever for the C4 gap drop (2026-12-01): 1 = 18 of the 54 implants carry a RAID half (scope BOTH, applies_to NETRUN + RAID): the operative that carries the implant gets one existing raid effect (the same number a minor talent of the family grows, or imxPct percent damage) while it is in the raid; the netrun effect is untouched; 0 = v63-1 exactly
-@export var implant_raid: int = 0
+## v77 PGA2 Q3 master lever (designer 2026-12-02, audit v2 answer 3 A): 1 = six opening-bonus implants become ONE trigger each (CORTEX: the first time in a fight one of your segments fires twice in one turn, FOCUS 1; PLATED: each time a bench assist is used, PLATING 1; EMITTER: each time the corp takes one of your segments, SHROUD 1; THORNCOAT: each time a GUARD blocks a hit, THORNS 1; DEEPWELL: skipping a payload reward gives the next fight of the street +2 energy; DOSSIERCHIP: the first corp segment a pointer lands on each fight is MARKED) and none of them grants a status at the start of a fight; the fight reads it through cfg.trig2, which only a campaign street fight carries; 0 = v76-1 exactly
+@export var impl_trig2: int = 0
 ## Dev switch (v32, designer 2026-11-13; 0 = off while testing): 1 = street maps show only FIGHT / ELITE / RACK / BOSS for combat nodes (no wheel name, no counters tag); the wheel is revealed when the fight opens
 @export var mask_types: int = 0
 ## v58-3 corp unit mix by Heat (0/1; designer 2026-11-30, R3 / R4 / R5): 1 = a site raid's waves are rebuilt from a per-Heat set of unit types (RAID_MIX: Heat 25 one type, 50 two, 75 three, 100 four) whose counters are different roles, and the random doctrine is not used for site raids; 0 = v58-2 exactly (doctrine waves).
@@ -518,10 +515,6 @@ const PROTO_IDS: Dictionary = {
 @export var street_seed_mul: int = 0
 ## Streets (netruns) a site gets before the raid on it
 @export var streets_per_district: int = 0
-## v63 K5 band proposal (0 = the numbers as they stand; 1 = each talent whose active value lies outside 50 to 100 percent of the number it grows is moved to the nearest edge: netrun stacks, and the raid levers longShotDmg / swarmTacMax / trainerXp; the hard-coded raid numbers are only listed)
-@export var talent_band: int = 0
-## v63 master lever for the C2 gap drop (2026-12-01): 1 = every talent acts in both modes (scope BOTH: one family, today's effect as one face, a NETRUN face = the family's fight-opening bonus, a BENCH face of benchTalentPct percent of the active value in both modes); 0 = v62-1 exactly
-@export var talent_both: int = 0
 ## Raid tier, district 1 (easy / medium / hard)
 @export var tier_d1: String = ""
 ## Raid tier, district 2
@@ -1203,40 +1196,12 @@ const PROTO_IDS: Dictionary = {
 ## v60 (TS-B, tag template drop B): 1 = the payoffs whose name read selects exactly the objects the tag read selects (docs/design/v2/TAG_READS.md, rows SAME) read the tag from the row: weapon fire_pattern / damage_tags, item role family, fight card family, enemy armor; 0 = v59-2 exactly (name reads). Rows DIFF stay on names at both values
 @export var tag_hooks: int = 0
 
-@export_group("v62 (with gapC1 1)")
-## v62 (with gapC1 1): 1 = the new NETRUN faces of the cell doctrines are on (the fight opening bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)
-@export var c1_net: int = 0
-## v62 (with gapC1 1): 1 = the new RAID faces of the cell doctrines are on (the raid lever bonuses); 0 = only the effects the stickers always had (a measuring switch, nothing else reads it)
-@export var c1_raid: int = 0
-
-@export_group("v63 (with talentBoth 1)")
-## v63 (with talentBoth 1): 1 = the new NETRUN faces (the opening bonus of each talent's family for the runner, the bench points of the benched operatives); 0 = no talent acts in a netrun beyond CHAIN RUNNER (a measuring switch, nothing else reads it)
-@export var c2_net: int = 0
-## v63 (with talentBoth 1): 1 = the new RAID face (a benched operative's talents pay benchTalentPct percent of their active value as percent damage to every fielded operative); 0 = none (a measuring switch, nothing else reads it)
-@export var c2_raid: int = 0
-## v63 (with talentBoth 1): most stacks of one family's fight-opening bonus from talents (active plus bench)
-@export var c2_stack_max: int = 0
-
-@export_group("v63 K5 bench face")
-## v63 K5 bench face: a talent on a BENCHED operative gives this percent (designer: 5 to 10) of its active value, in both modes (netrun: that many points a fight started toward one fight-opening stack, 100 points = one stack at the next fight; raid: that percent of the active damage-equivalent as percent damage)
-@export var bench_talent_pct: int = 0
-
-@export_group("v64 (with implantRaid 1)")
-## v64 (with implantRaid 1): 1 = an implant with a raid half costs c4PriceAdd more (priced by value); 0 = today's prices with the raid halves on (a measuring switch)
-@export var c4_price: int = 0
-## v64 (with implantRaid 1): points the campaign bot adds to the value of an implant that has a raid half when it picks one (the valuation path: TKB.IVAL)
-@export var c4_val: int = 0
-
-@export_group("v64 (with implantRaid 1, c4Price 1)")
-## v64 (with implantRaid 1, c4Price 1): credits added to the price of every implant that has a raid half
-@export var c4_price_add: int = 0
-
 @export_group("v67 (FX1, designer 2026-12-01 B5)")
 ## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
 @export var tag_reads2: int = 0
 
 @export_group("v68 G1 master lever (2026-12-01)")
-## v68 G1 master lever (2026-12-01): 1 = the talent wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots (no adjacency, no chain seam), every talent has a netrun and a raid line (sheet effects_by_class_2026-12-01), the C2 faces (c2Net, c2Raid, benchTalentPct) are off; 0 = the v67-2 build exactly
+## v68 G1 master lever (2026-12-01): 1 = the talent wheel is a SIGNATURE core + 3 MAJOR slots + 6 MINOR slots (no adjacency, no chain seam), every talent has a netrun and a raid line (sheet effects_by_class_2026-12-01), 0 = the v67-2 build exactly
 @export var wheel2: int = 0
 
 @export_group("v69 G2 (implPrice2)")
@@ -1316,6 +1281,14 @@ const PROTO_IDS: Dictionary = {
 @export var retry_wave_add: int = 0
 ## v74 (with boss1Camp): percent of its units every wave of the retry raid has (rounded up, at least the plain count)
 @export var retry_wave_pct: int = 0
+
+@export_group("v75 (BOSS2)")
+## v75 (BOSS2): which boss the campaign's HQ fight is when boss1Camp is 1: boss1 = AUTOCLAVE (default), boss2 = THE BLOOM (needs boss2Proto 1). boss_pool.json stays [boss1] and no rng draw is added: the random pick is the designer's switch later
+@export var boss_pick: String = ""
+
+@export_group("v77 (implTrig2 1) DEEP WELL")
+## v77 (implTrig2 1) DEEP WELL: energy the next fight of the street starts with after a payload reward was skipped
+@export var trig_skip_en: int = 0
 
 
 func kind_name() -> String:

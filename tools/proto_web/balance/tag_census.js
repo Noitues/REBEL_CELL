@@ -80,7 +80,7 @@ const readers = { family: new Set(), damage_tag: new Set(), fire_pattern: new Se
 for (const o of O) for (const k of Object.keys(readers)) for (const v of o.reads[k] || []) readers[k].add(v);
 for (const c of ctr.counters) { for (const v of c.answered_by_damage_type) readers.damage_type.add(v); for (const v of c.answered_by_damage_tag) readers.damage_tag.add(v); for (const v of c.answered_by_family) readers.family.add(v); }
 for (const k of Object.keys(dev.link_effects)) for (const c of k.split("+")) readers.class.add(c);   /* class pair synergies read the classes of the pair */
-const KW_RE = { EXHAUST: /exhaust/i, INNATE: /innate|"inn"/i, JUNK: /junk/i, UNPLAYABLE: /unplayable|playable/i, ONE_PER_CELL: /one_per_cell|uniq/i, RETAIN: /retain/i };
+const KW_RE = { EXHAUST: /exhaust/i, INNATE: /innate|"inn"/i, JUNK: /junk/i, UNPLAYABLE: /unplayable|playable/i, ONE_PER_CELL: /one_per_cell|uniq/i, RETAIN: /retain/i, AREA: /aoe|"area"/i };
 const kwReaders = k => count(O, o => KW_RE[k].test(JSON.stringify(o.ops.ops || {})));
 const carried = { family: new Set(), damage_tag: new Set(), fire_pattern: new Set(), damage_type: new Set(), card_kind: new Set(), class: new Set(), keyword: new Set(), campaign_tag: new Set(), state: new Set() };
 for (const o of O) {
@@ -132,7 +132,7 @@ P("| object type | objects | no build | which |");
 P("|---|---|---|---|");
 for (const t of TYPES) { const os = O.filter(o => o.type === t); const nb = noBuild.filter(o => o.type === t); P("| " + t + " | " + os.length + " | " + nb.length + " | " + (nb.map(o => o.id).join(", ") || "-") + " |"); }
 P("");
-P("**Objects with no build: " + noBuild.length + "** (template GAPS.md: 6 = five doctrines and W_CHAIN; HARDLINE was linked there by a judgment table and ENTRENCH was standalone). At `gapC1` 0 every doctrine counts because `family` is [] on all 7 and no ops row exists to read one; at `gapC1` 1 (C1 + C3, page v62) each carries one family and scope BOTH, and the 8 other objects of the old list carry a family (tag only).");
+P("**Objects with no build: " + noBuild.length + "** (template GAPS.md: 6 = five doctrines and W_CHAIN; HARDLINE was linked there by a judgment table and ENTRENCH was standalone). Every doctrine counts because `family` is [] on all 12 and no ops row exists to read one (the C1 + C3 families were removed with `gapC1`, PGA2 Q7).");
 P("");
 
 /* ---------- 4. enemy behaviors ---------- */

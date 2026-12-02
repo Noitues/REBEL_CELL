@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "FORTIFIER"
-text = "Barricades on nodes within 1 of its spot +3 hp. Netrun: fights open with PLATING."
+text = "Barricades on nodes within 1 of its spot +3 hp."
 class_id = ""
 ops = {
 "base": [{
@@ -23,38 +23,9 @@ new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "BLOCK",
-"stacks": 1
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one BLOCK opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 6,
-"base_key": "wall",
-"in_band": true,
-"netrun_in_band": true,
-"netrun_pct": 50,
-"netrun_proposal": 1,
-"pct": 50,
-"proposal": 3,
-"proposal_lever": null,
-"value": 3,
-"what": "barricade hp"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("GUARD")
 tag_hook = {
 "filters": [],

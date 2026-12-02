@@ -58,7 +58,7 @@ static func rows(s: TakeoverState, C: TakeoverContent, op: String, key: String, 
 				add.call(RANK_VARIANT, letter, v.get("ops", []))
 	for k in _sorted(Array(s.cfg.imps)):
 		var imp: BImplantData = C.implants.get(k, null)
-		if imp != null and not ENGINE_ONLY_IMPLANTS.has(k):
+		if imp != null and not ENGINE_ONLY_IMPLANTS.has(k) and imp.trigger == "":  # SY35: the six trigger implants run in TakeoverTrig2
 			add.call(RANK_IMPLANT, k, imp.ops.get("base", []))
 	for k in _sorted(s.rs.keys()):
 		if int(s.rs[k]) > 0 and C.statuses.has(k):

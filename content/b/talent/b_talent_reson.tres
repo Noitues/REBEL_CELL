@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "RESONANCE"
-text = "Its splash hits deal +1 for each other unit on the node (up to +3). Netrun: fights open with EXPOSED on every corp segment."
+text = "Its splash hits deal +1 for each other unit on the node (up to +3)."
 class_id = ""
 ops = {
 "base": [{
@@ -21,38 +21,9 @@ new_1129 = false
 tag_class = "NEUTRAL"
 grower_tier = "MAJOR"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "SPLASH",
-"stacks": 1
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one SPLASH opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": true,
-"netrun_pct": 100,
-"netrun_proposal": 1,
-"pct": 50,
-"proposal": 1,
-"proposal_lever": null,
-"value": 1,
-"what": "splash damage"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("BLAST")
 tag_hook = {
 "filters": [],

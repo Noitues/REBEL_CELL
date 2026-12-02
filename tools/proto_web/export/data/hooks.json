@@ -231,12 +231,13 @@
   {
    "id": "ON_ASSIST_USED",
    "modes": [
-    "CAMPAIGN"
+    "NETRUN"
    ]
   },
   {
    "id": "ON_REWARD",
    "modes": [
+    "NETRUN",
     "CAMPAIGN"
    ]
   },

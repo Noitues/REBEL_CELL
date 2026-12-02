@@ -77,6 +77,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray("answer")
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "no junk payload in your hand"
 up2_rider = "en"
@@ -92,7 +93,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("INTEL")
+family = PackedStringArray()
 tag_hook = {
 "filters": ["IF_COUNT"],
 "scaler": null,

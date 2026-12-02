@@ -23,14 +23,13 @@ extends BTaggedData
 @export var rarity5: String = ""
 ## The modes the implant works in (today NETRUN).
 @export var applies_to: PackedStringArray = PackedStringArray()
-## SY22 (prototype C4, page CL.implantRaid): the 18 implants with a raid half. `raid_half` = {effect "talent_effect" | "percent_damage",
-## talent_effect (the existing raid talent effect id, else null), percent (the imxPct value, else null), lever, family, text}; empty = no
-## raid half. `raid_hook` = the template words of the half. `price_credits_old` = the price before C4 (price_credits is the new price,
-## lever c4Price); `text` stays the netrun text and `text_full` adds the raid line (the tooltip at implantRaid 1). 0 / "" = none.
-@export var raid_half: Dictionary = {}
-@export var raid_hook: Dictionary = {}
+## SY35 (prototype PGA2, Q3): the one trigger the six opening-bonus implants state now (CORTEX ON_FIRE, PLATED ON_ASSIST_USED, EMITTER
+## ON_LOSE, THORNCOAT ON_BLOCKED, DEEPWELL ON_REWARD, DOSSIERCHIP ON_POINTER_LANDS; "" = none) and the v76 text (the start-of-fight bonus
+## it read before, shown at implTrig2 0). `ops` carry the trigger; the start bonuses of implTrig2 0 are the levers implStart*.
+@export var trigger: String = ""
+@export_multiline var text_old: String = ""
+## The price before G2 (the pre-G2 price; the C4 raid-half add is gone from the page, PGA2 Q7). 0 = none.
 @export var price_credits_old: int = 0
-@export var text_full: String = ""
 ## SY29 (prototype G2, lever scope2): "ONE_OPERATIVE" = the implant belongs to one operative and is active when that operative runs
 ## the street ("" = no carrier record; scope2 0). `price_credits_old` is then the pre-G2 price.
 @export var carrier: String = ""

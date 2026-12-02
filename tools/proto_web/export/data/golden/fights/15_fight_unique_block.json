@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-block",
  "scenario": "fight-unique-block",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-block",
  "spec": {
   "arch": "breach",

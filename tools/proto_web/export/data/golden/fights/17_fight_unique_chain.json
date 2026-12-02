@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-chain",
  "scenario": "fight-unique-chain",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-chain",
  "spec": {
   "arch": "firebreak",

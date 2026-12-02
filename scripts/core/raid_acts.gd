@@ -545,11 +545,6 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		_apply(r, _only(tal_ops, ["jam_dmg"]), ctx, [])
 	if int(X["dug"]) > 0:
 		r["dugP"] = int(X["dug"]) * s.lv.dug_dmg
-	if s.lv.tal_bench_tenths != 0:  # SY21 (C2): the benched operatives' talents, tenths of a percent (page `talP`)
-		r["talP"] = float(s.lv.tal_bench_tenths) / 10.0
-	var imp_n: int = BImplantRaid.percent_count(o)  # SY22 (C4, page `impP`): imxPct percent per percent-damage implant half
-	if imp_n > 0:
-		r["impP"] = imp_n * s.lv.imx_pct
 	var LK: Dictionary = X["LK"]
 	r["cover1"] = int(LK["first"])
 	r["focus"] = int(LK["focus"])
