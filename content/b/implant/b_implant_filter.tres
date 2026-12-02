@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "TRASH FILTER"
 rarity = "common"
-price_credits = 36
+price_credits = 27
 text = "Trash filter: the first junk payload you draw each fight is exhausted instead of joining your hand (and you draw another payload)."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false

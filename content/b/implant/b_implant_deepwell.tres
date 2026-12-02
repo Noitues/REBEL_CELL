@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "DEEP WELL"
 rarity = "common"
-price_credits = 34
+price_credits = 26
 text = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

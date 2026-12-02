@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "SNARE"
 rarity = "common"
-price_credits = 35
+price_credits = 27
 text = "Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE)."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false

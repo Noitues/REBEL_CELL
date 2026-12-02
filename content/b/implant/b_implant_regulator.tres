@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "REGULATOR"
 rarity = "uncommon"
-price_credits = 38
+price_credits = 30
 text = "Regulator: the free-payload limit is gone (zero-cost payloads stay free). Build: ENERGY."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

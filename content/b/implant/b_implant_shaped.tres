@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "SHAPED CHARGES"
 rarity = "uncommon"
-price_credits = 42
+price_credits = 34
 text = "Shaped charges: every area hit (OVERLOAD, SALVO, DETONATE, TIME BOMB, SHRAPNEL, BARRAGE, FIRESTORM, ORBITAL STRIKE) deals 1 more. Build: SPLASH."
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false

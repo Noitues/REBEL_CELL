@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "HOT STREAK"
 rarity = "uncommon"
-price_credits = 42
+price_credits = 33
 text = "Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN."
 plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false

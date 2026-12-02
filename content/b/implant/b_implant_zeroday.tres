@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "ZERO DAY"
 rarity = "rare"
-price_credits = 45
+price_credits = 36
 text = "Zero day: the first payload you play each turn costs 1 less."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

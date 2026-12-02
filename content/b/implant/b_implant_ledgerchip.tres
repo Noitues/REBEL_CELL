@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "LEDGER CHIP"
 rarity = "uncommon"
-price_credits = 36
+price_credits = 28
 text = "Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

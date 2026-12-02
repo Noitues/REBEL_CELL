@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "PLAGUE VECTOR"
 rarity = "uncommon"
-price_credits = 42
+price_credits = 33
 text = "Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS."
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false

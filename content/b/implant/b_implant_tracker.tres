@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "TRACKER"
 rarity = "uncommon"
-price_credits = 38
+price_credits = 30
 text = "Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK."
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false

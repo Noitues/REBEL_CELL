@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "SHROUD EMITTER"
 rarity = "uncommon"
-price_credits = 37
+price_credits = 29
 text = "Shroud emitter: start every fight with SHROUD 2."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

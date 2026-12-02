@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "OVERCLOCKED CORTEX"
 rarity = "uncommon"
-price_credits = 41
+price_credits = 33
 text = "Overclocked cortex: start every fight with FOCUS 1."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false

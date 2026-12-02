@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "SLEEPER CELL"
 rarity = "rare"
-price_credits = 45
+price_credits = 36
 text = "Sleeper cell: start every fight also owning the segment opposite your beachhead."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false

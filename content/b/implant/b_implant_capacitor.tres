@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "CAPACITOR"
 rarity = "rare"
-price_credits = 45
+price_credits = 36
 text = "Up to 2 unspent energy carries over to your next turn."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

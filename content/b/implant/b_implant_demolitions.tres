@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "DEMOLITIONS"
 rarity = "uncommon"
-price_credits = 40
+price_credits = 31
 text = "Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY."
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false

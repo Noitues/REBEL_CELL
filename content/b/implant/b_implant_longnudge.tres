@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "LONG NUDGE"
 rarity = "common"
-price_credits = 32
+price_credits = 24
 text = "Long nudge: NUDGE shifts the corp spin by 2 instead of 1."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = true

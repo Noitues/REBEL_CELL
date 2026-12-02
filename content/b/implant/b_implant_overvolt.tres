@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "OVERVOLT"
 rarity = "rare"
-price_credits = 44
+price_credits = 35
 text = "Overvolt: +1 energy every turn, but the counterattack is +1 in every fight (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false

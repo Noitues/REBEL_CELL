@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "THORN COAT"
 rarity = "uncommon"
-price_credits = 36
+price_credits = 28
 text = "Thorn coat: start every fight with THORNS 1."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false

@@ -1,7 +1,7 @@
 extends GutTest
 ## SY29 (prototype G2, page v69-1, master lever scope2, second lever implPrice2): the twelve cell doctrines are CAMPAIGN rules only (nothing
 ## reaches a fight cfg, a raid roster or a raid lever, except the preview-only wave preview), an implant is carried by one operative and is
-## active when that operative runs the street, implants cost 32 to 45, SUPPLY LINES opens a payload page at a netrun start. scope2 0 = the
+## active when that operative runs the street, implants cost implPriceLo to implPriceHi (24 to 36), SUPPLY LINES opens a payload page at a netrun start. scope2 0 = the
 ## v68-3 rules (the C1 + C3 faces, the LEAK combo, the SCORCHED EARTH bank, no carriers, the old prices).
 
 const SEED: int = 2
@@ -84,7 +84,7 @@ func test_the_levers_and_the_twelve_stickers() -> void:
 		return
 	assert_eq(g.cc.scope2, 1)
 	assert_eq(g.cc.impl_price2, 1)
-	assert_eq([g.cc.impl_price_lo, g.cc.impl_price_hi, g.cc.black_budget_off, g.cc.deep_bench_add, g.cc.safehouse_add, g.cc.early_warn_rounds], [32, 45, 2, 1, 1, 1])
+	assert_eq([g.cc.impl_price_lo, g.cc.impl_price_hi, g.cc.black_budget_off, g.cc.deep_bench_add, g.cc.safehouse_add, g.cc.early_warn_rounds], [24, 36, 2, 1, 1, 1])  # implPriceLo / Hi 24 / 36: designer "a bit cheaper" (game-v2 a9f790849)
 	assert_eq(g.K.lv("scope2"), 1, "the content levers follow (scope2 reaches the shop prices and the fight)")
 	for id in ALL:
 		assert_true(g.cell.offered(id), "%s is offered at scope2 1" % id)
@@ -442,7 +442,7 @@ func test_a_street_fight_brings_only_the_runners_implants_and_a_lost_carrier_pas
 	assert_eq(qo.imps.size(), 3, "scope2 0: every implant is brought by every runner")
 
 
-func test_implants_cost_32_to_45_by_the_old_value_order_through_one_rule() -> void:
+func test_implants_cost_lo_to_hi_by_the_old_value_order_through_one_rule() -> void:
 	var K: TakeoverContent = TakeoverContent.shared()
 	var rows: Array = []
 	for k in K.implants:
@@ -455,9 +455,9 @@ func test_implants_cost_32_to_45_by_the_old_value_order_through_one_rule() -> vo
 		assert_gte(p, last, "monotone in the old value order")
 		last = p
 		if i == 0:
-			assert_eq(p, 32)
+			assert_eq(p, int(K.lever("implPriceLo")))
 		if i == rows.size() - 1:
-			assert_eq(p, 45)
+			assert_eq(p, int(K.lever("implPriceHi")))
 		assert_eq(p, (K.implants[String(rows[i][1])] as BImplantData).price_credits, "the shipped price_credits is the table value")
 	var k2: TakeoverContent = K.with_levers({"implPriceLo": 10, "implPriceHi": 20})
 	assert_eq(PriceRules.implant_price(String(rows[0][1]), k2), 10)

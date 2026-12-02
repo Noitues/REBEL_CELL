@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "ANTIBODY"
 rarity = "uncommon"
-price_credits = 36
+price_credits = 28
 text = "Antibody: THROTTLED and JAMMED HAND never land on you."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false

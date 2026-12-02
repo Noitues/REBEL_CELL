@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "BACKDOOR"
 rarity = "common"
-price_credits = 33
+price_credits = 25
 text = "BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not."
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false

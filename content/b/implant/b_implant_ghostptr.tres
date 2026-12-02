@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "GHOST POINTER"
 rarity = "uncommon"
-price_credits = 40
+price_credits = 31
 text = "Ghost pointer: a teal pointer at the upper right also fires at END TURN, but only for your segments."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = false

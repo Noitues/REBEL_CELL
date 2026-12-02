@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "EXPOSURE LENS"
 rarity = "uncommon"
-price_credits = 38
+price_credits = 29
 text = "Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer."
 plus = "every corp segment starts EXPOSED 1 (SPLASH bonus)"
 spike = false

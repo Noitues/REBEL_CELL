@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "FUSE WIRE"
 rarity = "uncommon"
-price_credits = 37
+price_credits = 29
 text = "Fuse wire: every DELAYED charge you place goes off 1 END TURN sooner (DELAY)."
 plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false

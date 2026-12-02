@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "VIRAL LOAD"
 rarity = "common"
-price_credits = 35
+price_credits = 27
 text = "Viral load: when you take a segment that had virus, each of its corp neighbors gets 1 virus."
 plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false

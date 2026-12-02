@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "PARALLAX"
 rarity = "uncommon"
-price_credits = 40
+price_credits = 32
 text = "Parallax: a pointer that lands on one of your segments gives it +1 integrity before it fires. Build: POINTER."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = false

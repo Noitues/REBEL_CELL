@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "OVERSEER"
 rarity = "common"
-price_credits = 35
+price_credits = 27
 text = "Overseer: at every END TURN your weakest segment gains 1 integrity per POWER in play (POWER)."
 plus = "start with SHROUD 1 (POWER bonus)"
 spike = false

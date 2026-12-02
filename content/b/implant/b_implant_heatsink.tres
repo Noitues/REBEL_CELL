@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "HEATSINK"
 rarity = "rare"
-price_credits = 44
+price_credits = 35
 text = "Every corp protocol hit and counterattack deals 1 less to your segments."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false

@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "PILOT LIGHT"
 rarity = "uncommon"
-price_credits = 41
+price_credits = 32
 text = "Pilot light: every TURRET and NODE you own also fires at END TURN, like a pointer (one that is already pointed or locked on fires once)."
 plus = "no bonus"
 spike = false

@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "AUTO-DOC"
 rarity = "uncommon"
-price_credits = 39
+price_credits = 30
 text = "Auto-doc: at every END TURN one debuff on you is cleared (BLOCK)."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false

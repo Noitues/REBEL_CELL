@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "NEURAL CACHE"
 rarity = "uncommon"
-price_credits = 43
+price_credits = 34
 text = "Neural cache: hand size +1. Build: DRAW."
 plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false

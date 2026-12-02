@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "SNAP NUDGE"
 rarity = "common"
-price_credits = 33
+price_credits = 25
 text = "Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = true

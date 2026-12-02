@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "FAILSAFE"
 rarity = "uncommon"
-price_credits = 43
+price_credits = 34
 text = "Corp escalation starts 1 turn later in every fight."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false

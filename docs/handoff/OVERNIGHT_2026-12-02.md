@@ -1,0 +1,18 @@
+# Overnight 2026-12-01 -> 12-02 (port coordinator)
+
+Designer 2026-12-01 evening: "Execute that roadmap above as much as you can tonight without me. I will review in the morning".
+Goal: close the port's catch-up list and move the roadmap items that need no new design, so the morning review is play + rulings only.
+Deliverable at 08:00: port-campaign-b green on the fast tier, synced to the newest prototype drop; one labeled capture sheet of tonight's
+screens; morning report at the top of this file (what landed, defaults taken as a sheet, what is next).
+In scope (port, one build agent at a time): BOT1 (bots play the new moves: doctrine picks, MENDER, SECOND HOLSTER, netrun assists) ->
+RV1 (raid view: wave preview text for the six unit states and four units, implant chips on raid cards, PRISM beam red per the ruling,
+HAGGLER / raid-notice captures) -> HQB1 (Autoclave as the campaign's HQ fight behind a new lever, default OFF until the designer plays it)
+-> each prototype drop as it lands (C8 rarity / events / pools next). Relayed (other sessions' lanes): prototype = C8, the two missing
+weapons, Autoclave loss + Heat 100 retry raid, next HQ boss prototypes; art = the open city plate-parity check; tag-template session =
+Power Growth Audit rework on the template once C8 lands.
+Out of scope: balance tuning or win-rate benches (designer: not until the content is in), the /root wheel redesign (parked), the HQ look
+pick (designer's), pushing, merging into main, the full suite.
+Stop rules: a slice red 2 attempts -> park it with a HANDOFF, continue with the next; any limit hit (memory, disk, refusal) -> stop that
+lane; never sit idle while a drop is waiting.
+Resources: one build agent at a time; one windowed Godot; D: only; solvers only via tools/run_solver.py.
+Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in DECISIONS.

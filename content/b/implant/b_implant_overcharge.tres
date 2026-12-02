@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "OVERCHARGE"
 rarity = "common"
-price_credits = 33
+price_credits = 25
 text = "Overcharge: unspent energy at END TURN (up to 2) becomes +1 integrity per point on your weakest segment."
 plus = "start with PLATING 1 (BLOCK bonus)"
 spike = true

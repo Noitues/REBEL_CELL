@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "ROOT ACCESS"
 rarity = "uncommon"
-price_credits = 41
+price_credits = 32
 text = "Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
 plus = "every corp segment starts WEAKENED 1 (DISABLE bonus)"
 spike = false

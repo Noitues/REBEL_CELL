@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "DEAD MAN'S SWITCH"
 rarity = "common"
-price_credits = 32
+price_credits = 24
 text = "Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN)."
 plus = "start with THORNS 1 (FIRE bonus)"
 spike = true

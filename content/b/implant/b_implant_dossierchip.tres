@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "DOSSIER CHIP"
 rarity = "uncommon"
-price_credits = 37
+price_credits = 29
 text = "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK)."
 plus = "the weakest corp segment starts MARKED too (MARK bonus)"
 spike = false

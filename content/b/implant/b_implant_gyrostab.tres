@@ -6,7 +6,7 @@
 script = ExtResource("1_b")
 display_name = "GYRO STABILIZER"
 rarity = "common"
-price_credits = 34
+price_credits = 26
 text = "Gyro stabilizer: NUDGE draws 1 more payload (POINTER)."
 plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bonus)"
 spike = false
