@@ -5332,3 +5332,9 @@ Designer's words, then the target state.
 - Target: puddles merged into a few big irregular blobs (not many small speckles); reflections inside them slightly
   blurred / soft, no blocky rectangles; lane lines less tidy and less busy: fewer marked lanes, uneven worn dashes with
   grime over them, not crisp evenly spaced white bars across every lane. Dry base, coverage ~10-25 %, no streaks kept.
+
+## 2026-12-02 CY13 review: city work approved to ship after two fixes (CY14)
+- Designer: "smooth the puddle edges and dim the near edge line, then good to ship"
+- Target: puddle edges smooth (no stair-stepped / pixel-blocky outline on the mask or the reflection), near road edge
+  line dimmed to match the other worn lines. Then the city work on art/cy8-city-look (CY9-CY14: map grade halfway, park
+  greens, softer raid paths, camera-aligned cut, 12-degree tilt, lot road) is approved to ship: hand to build as READY.
