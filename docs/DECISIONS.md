@@ -5096,3 +5096,13 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - FYI from build (G2, game-v2 e95d25363): doctrines are now 12 campaign-wide (new: EARLY WARNING, SUPPLY LINES,
   DEEP BENCH, SAFEHOUSE, BLACK BUDGET; LEAK now plain). Stickers for the new ones not started; waits for the
   notebook direction ruling.
+
+## 2026-12-01 Notebook doctrine wheel round 3 review (DV7 -> DV8)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv7/dv7_sheet.png): "Yes redo leak by just removing the pipe.
+  Lets remove the tear out of a spiral notebook paper edge. Its doesnt read very well. Overall the effect looks amazing,
+  but... How will it look in godot and how does it align with the rest of the game visuals? If we pulled that visual
+  effect onto the archive, roster, staicker stack notebooks it might work here Thoughts on its cohesion?"
+- LEAK stencil = the drop alone (pipe removed), kept large enough to read at 1x.
+- No spiral-notebook perforation edges on any wedge: every piece is plain torn paper.
+- Cohesion question open: the designer floats carrying the spray/drip/torn-paper look onto the other HQ notebooks
+  (archive, roster, sticker stack). Not decided; art pass answered with a proposal (cohesion test sheet).
