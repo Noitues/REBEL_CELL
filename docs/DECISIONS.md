@@ -5246,3 +5246,43 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   designer ruling.
 - Build offered a sticker instead of its grease-pen strike marker on the marked cell; the art pass keeps grease pen, per the
   standing look rule "grease pen for paths and marks". Branch art/rw2 from e0e7c8fc1; brief docs/handoff/art_rw2/briefs/RW2.md.
+
+## 2026-12-02 Designer rulings: netrun wedges (NW4), HQ boss fight (HF1), city fixes (CY8), jack-in zoom road (CY8B)
+Designer's words, then what we do.
+
+### Netrun wedges (NW4)
+- "generally getting closer. I think individual icons need work, the animations need work, but your approach is better"
+- Q1 Direction: "B Spray Stencil". Q2 spray stencils on the fight wheel: "Yes spray stencils" (exception to ART_BIBLE 1.2,
+  like the doctrine wheel DV8). Q3 orientation: "Turn with the wheel". Q4 type word: "Hover only". Q5 NODE arcs (1 a side
+  ours, 2 corp): "Yes". Q6 FIREWALL rail tick on shielded seams: "Yes for now". Q7 action lengths 0.5-1.0 s at 1x, halved at
+  2x: "yes".
+- "Make the changes, show me a panel of us taking a corp wedge and them taking one back. I envision a spray paint on it,
+  and a wipe away effects."
+- "Iterate the animation concepts, first textually with me for each type, then we can iterate the visuals."
+- "For the icons: I would like to have them be 2D at rest, but 3D when executing its animation. For example on the turret,
+  we would see the barrels tilt upward as the top does a little spin back and forth as if its readying its aim, then will
+  fire seeing the barrels compress inward a little as the bullets fire outward toward their target. (also on the turret,
+  it looks like a face so make the yes a line)" -> read as: the turret's two round "eyes" become one line (no face).
+- "Let's do a textual review of each icon should be in 2D, in 3D, its animation, then we can iterate the visuals"
+- Process: text review per type (2D rest / 3D in action / animation) before any per-type visuals; NW5 does only the
+  static B board with Q2-Q6 applied and the take / retake panel.
+
+### HQ boss fight (HF1)
+- Q1: "Corp Boss = HQ Fight".
+- Q2 direction: "I don't htink we have found our fight visuals yet. Lets do a textual concept review, then we can iterate
+  the visuals" -> neither A nor B taken; text concept review first.
+- Q3 marks colour: "Pink".
+- Q4 seals: "Thinking more like a quarantined area with the biohazard caution sign like attached. Make it a hologram
+  effect and corporate clean cut sharpness, not hacker styles" (reference: a yellow-and-black triangular biohazard
+  warning sign; we draw our own in that language; Solace pink per Q3 is to be confirmed in the text review).
+  Note: this is the corp's own mark, so holo is allowed (stickers never go holo; this is not a sticker).
+- Q5 hub gauge: "No, the center hub stays normal. Why do we need a number to track held number? Its visually obvious".
+- Q6 backdrop reacts to phase: "Backdrop as in the city? No not yet."
+- Q7 shared frame: "What is the door frame? LIke the wheel border frame? No let's make that unique per boss, not Corp.
+  Corp colors should be the only consistency."
+
+### City (CY8, art/cy8-city-look d2b2c94ef)
+- Hills: "Hills look better, approved".
+- Map: "Map lighting is better, but agreed a bit hazy. Would like the same brightness but with the city a little sharper"
+  -> keep the CY8 luma (~66), cut the haze: deeper blacks / more local contrast, crisper edges; streets still uncolored.
+- Jack-in zoom road: "Let's try the camera tilt and see how it all looks" -> option A, as a capture for review, not merged.
