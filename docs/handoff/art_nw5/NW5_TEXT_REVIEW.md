@@ -16,10 +16,12 @@ change. Visuals come after we agree here.
 - **What it leaves behind** is 2D marks on the wedges (holes, frost, a lock), so the wheel stays readable while it spins.
 - **Lengths** stay 0.5–1.0 s at normal speed, and half that at 2x.
 
-## When a wedge acts (the rules, from the game's content)
-- **Ours:** every wedge you own acts once at END TURN, in wedge order. A wedge a pointer lands on acts twice, as two
-  full activations.
-- **Corp:** a pointer landing on a corp wedge **arms its type**, and every corp wedge of that type runs its protocol.
+## When a wedge acts (designer ruling 2026-12-02, port DECISIONS 1664f78e8)
+- **Every wedge acts every turn, both sides:** each wedge acts once at END TURN.
+- **A wedge under a pointer acts twice:** two full activations, not a doubled number. The animation plays twice, with the
+  second play a beat quicker.
+- This applies to ours (ruled 2026-11-26) and now to the corp's. The old "a pointer arms the corp type" rule is gone. The
+  game build still shows it until the prototype change syncs.
 - **No action on the flip:** a wedge that just changed hands does nothing until the next END TURN.
 - **Your neighbours / corp neighbours:** the wedges on either side of it that belong to that side.
 

@@ -5294,3 +5294,10 @@ Designer's words, then what we do.
   a 12 degree tilt of the jack-in zoom camera plus the netrun kit's rock cut face (Strata) lowered or removed under the
   street at that zoom so the road shows. Other netrun poses keep the section look.
 - Branch art/cy8-city-look; review capture before any merge.
+
+## 2026-12-02 Corp netrun wedges act like yours (ruled in the build session, port DECISIONS 1664f78e8)
+- Designer (to the art pass): "It should be a general all wedges act every round, and wedges under pointers execute their
+  enhanced version (usually act twice or at double strength)." Ruled Option B in the build session: "I thought that was
+  clear before. It will be clear and obvious every turn this way."
+- Rule: every corp wedge acts once each END TURN; one under a pointer acts twice (two full activations). Replaces "a
+  pointer on the corp arms its type". Prototype first behind a lever, then port sync. NW5 text review updated.
