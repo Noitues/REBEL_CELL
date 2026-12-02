@@ -918,6 +918,8 @@ legacy_map = {
 "EMP": ["DISRUPT"],
 "GAUSS": ["PIERCE", "LINE"],
 "MORTAR": ["INDIRECT"],
+"ORBIT": ["DELAYED"],
+"POD": ["SPLIT"],
 "TESLA": ["CHAIN"],
 "THERM": ["TRAP", "DOT"],
 "WORMP": ["DOT"]

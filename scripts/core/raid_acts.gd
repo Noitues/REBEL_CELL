@@ -596,6 +596,17 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 			r["pierce_line"] = s.lv.gauss_line
 		if row.trap:
 			r["trap"] = {"n": s.lv.trap_uses, "dot": row.tdmg * st, "ticks": s.lv.burn_ticks}
+	if w != null and row != null and row.n6b:
+		# SY33 (C6b, page `wCalc`): SPLIT (the pod; the existing skeet bonus is its strong-vs-FLYING) and DELAYED (the Strike Marker) ride on the action
+		var rb_ops: Array = RaidContent.ops_of(row, "base")
+		_apply(r, rb_ops, ctx, ["split_missiles", "orbit_delay", "orbit_radius"])
+		if row.split:
+			var sk: Dictionary = {}
+			_apply(sk, rb_ops, ctx, ["skeet_dmg"])
+			r["split"] = int(r.get("split_missiles", 0))
+			r["skeet_dmg"] = maxi(int(r["skeet_dmg"]), int(sk.get("skeet_dmg", 0)))
+		if row.orbit:
+			r["orbit"] = {"delay": int(r.get("orbit_delay", 0)), "rad": int(r.get("orbit_radius", 0))}
 	if row != null and row.damage_type != "" and (s.lv.r_dmg_type != 0 or s.lv.r_shield != 0):
 		# SY23 (C5, page `r.dt` / `r.dtg`): the weapon's damage type and tags ride on its action
 		r["dt"] = row.damage_type

@@ -801,6 +801,8 @@ func ws_lv() -> Dictionary:
 		o["rBehavior"] = 1
 	if g.cc.weapon_c6 != 0:  # SY24 (C6, page wsLv): the new weapons are offered, a turret reveals STEALTH units, the roles TRAP and RATE count
 		o["rWeapon6"] = 1
+	if g.cc.weapon_c6b != 0:  # SY33 (C6b, page wsLv): the Micro-Missile Pod and the Strike Marker are offered
+		o["rWeapon6b"] = 1
 	if g.cc.talent_both != 0:
 		var talents: Dictionary = g.RK.talents
 		if g.cc.c2_raid != 0 and _c().w2 == 0:  # SY28: page `CL.c2Raid && !C.w2`

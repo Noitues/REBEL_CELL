@@ -1128,6 +1128,16 @@ raid_fields = {
 "hook": "dmgOf L2503 / L2533 (first shot each round)",
 "scope": "act"
 },
+"orbit_delay": {
+"engine": "ORBIT (C6b)",
+"hook": "act loop: marks a cell; the strike lands this many ticks later (s.orb, carried across a round end), hits the cell and orbit_radius cells around it",
+"scope": "act"
+},
+"orbit_radius": {
+"engine": "ORBIT (C6b)",
+"hook": "orbStrikes: cells around the marked cell the strike also hits (Chebyshev, any path)",
+"scope": "act"
+},
 "pay": {
 "engine": "BOUNTYG (row pay), BOUNTYG s4",
 "hook": "r.kill L2488 credits",
@@ -1256,6 +1266,11 @@ raid_fields = {
 "splash_radius": {
 "engine": "GL s4 cluster, MORTAR s4",
 "hook": "L2529 sR (8 cells around)",
+"scope": "act"
+},
+"split_missiles": {
+"engine": "POD (C6b)",
+"hook": "act loop: one salvo of this many missiles, each on a different visible unit in reach, nearest first (ties by unit id); a spare missile is lost",
 "scope": "act"
 },
 "star_add": {

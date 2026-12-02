@@ -1607,6 +1607,21 @@
    "scope": "act",
    "hook": "cells a dying CORRUPTED unit can pass the corruption",
    "engine": "WORMP (C6)"
+  },
+  "split_missiles": {
+   "scope": "act",
+   "hook": "act loop: one salvo of this many missiles, each on a different visible unit in reach, nearest first (ties by unit id); a spare missile is lost",
+   "engine": "POD (C6b)"
+  },
+  "orbit_delay": {
+   "scope": "act",
+   "hook": "act loop: marks a cell; the strike lands this many ticks later (s.orb, carried across a round end), hits the cell and orbit_radius cells around it",
+   "engine": "ORBIT (C6b)"
+  },
+  "orbit_radius": {
+   "scope": "act",
+   "hook": "orbStrikes: cells around the marked cell the strike also hits (Chebyshev, any path)",
+   "engine": "ORBIT (C6b)"
   }
  },
  "template_words": {

@@ -181,6 +181,8 @@ func _draw_board() -> void:
 	_draw_slots(px)
 	_draw_pieces(font, px, fs)
 	_draw_replace(font, px, fs)
+	if frame.is_empty():
+		_draw_strikes(font, px, fs)
 	if noir and holo:
 		RaidHoloDraw.tactics(self, font)
 	if not frame.is_empty():
@@ -1054,6 +1056,18 @@ func _draw_snipes(font: Font, px: float, fs: int, t: int) -> void:
 			draw_arc(centers[to], px * 0.46, 0.0, TAU, 20, BRaidLook.BAD, 2.0)
 			var lbl: String = "-%s" % sups[i] if i < sups.size() and sups[i] != "" else "x"
 			_badge(font, centers[to] + Vector2(px * 0.5, px * 0.5), lbl, fs, BRaidLook.BAD)
+
+
+## SY33 (C6b): a pending Strike Marker charge (RaidState d["orb"], kept across a round end) drawn on its marked cell in the planning
+## step: the dashed amber ring round the cell and the cells the strike will also hit, and "STRIKE n" (n = ticks left). Never red (reserved).
+func _draw_strikes(font: Font, px: float, fs: int) -> void:
+	for c in (rs.d.get("orb", []) as Array):
+		var cell: int = int(c["cell"])
+		if cell < 0 or cell >= polys.size():
+			continue
+		_dash_square(cell, int(c["rad"]), Palette.CRT_AMBER)
+		_brackets(cell, Palette.CRT_AMBER, 2.0)
+		_badge(font, centers[cell] + Vector2(0, -px * (0.62 + float(c["rad"]))), tr("STRIKE %d") % int(c["left"]), fs, Palette.CRT_AMBER)
 
 
 func _brackets(c: int, col: Color, w: float) -> void:

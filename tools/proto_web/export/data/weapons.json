@@ -1732,6 +1732,81 @@
    }
   },
   {
+   "id": "ORBIT",
+   "name": "Strike Marker",
+   "abbr": "ORB",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 4,
+   "shots": 1,
+   "damage": 3,
+   "reach": 5,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "DELAYED: marks the cell in reach where the forecast says the most corp hp will stand when the strike lands; the cell shows a charge, and a few ticks later the strike hits that cell and its neighbors, whoever stands there then. One charge at a time; it never retargets.",
+   "shape": "diamond",
+   "orbit": true,
+   "n6b": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "orbit_delay",
+      "mode": "set",
+      "n": {
+       "lv": "beaconDelay"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "orbit_radius",
+      "mode": "set",
+      "n": {
+       "lv": "beaconRadius"
+      },
+      "if": {
+       "c": "r_has",
+       "field": "orbit_delay"
+      }
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "DELAYED"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "FAR",
+   "strong_vs": [],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [
+     "IF_FIRE_PATTERN"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
    "id": "PISTOL",
    "name": "Suppressed Pistol",
    "abbr": "PST",
@@ -1803,6 +1878,75 @@
     "filters": [
      "IF_FAMILY"
     ],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "POD",
+   "name": "Micro-Missile Pod",
+   "abbr": "POD",
+   "type_tags": [
+    "EXPLOSIVE"
+   ],
+   "rarity": "uncommon",
+   "cost": 3,
+   "shots": 1,
+   "damage": 1,
+   "reach": 3,
+   "roles": [
+    "BOMBARD"
+   ],
+   "starter_bias_classes": [],
+   "star3_rider": null,
+   "star4_rider": null,
+   "text": "SPLIT: one salvo of small missiles, each seeking a DIFFERENT unit in reach (nearest first); a spare missile is lost, never stacked on one unit. Homing: +2 on a flying or fast unit.",
+   "split": true,
+   "n6b": true,
+   "new_1201": true,
+   "ops": {
+    "base": [
+     {
+      "op": "r_act",
+      "field": "split_missiles",
+      "mode": "set",
+      "n": {
+       "lv": "podMissiles"
+      }
+     },
+     {
+      "op": "r_act",
+      "field": "skeet_dmg",
+      "mode": "set",
+      "n": 2
+     }
+    ],
+    "star3": [],
+    "star4": []
+   },
+   "object_type": "WEAPON",
+   "scope": "RAID",
+   "rarity5": "UNCOMMON",
+   "class": "NEUTRAL",
+   "family": [
+    "BLAST"
+   ],
+   "fire_pattern": [],
+   "damage_type": "KINETIC",
+   "damage_tags": [
+    "EXPLOSIVE",
+    "SPLIT"
+   ],
+   "delivery": "DIRECT",
+   "range_band": "MID",
+   "strong_vs": [
+    "FAST",
+    "FLYING"
+   ],
+   "applies": [],
+   "hook": {
+    "trigger": "ON_RAID_START",
+    "filters": [],
     "verb": "MODIFY_RULE",
     "scaler": null
    }

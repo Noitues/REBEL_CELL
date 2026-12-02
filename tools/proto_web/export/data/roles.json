@@ -317,7 +317,13 @@
    "NAIL": [
     "BLOCK"
    ],
+   "ORBIT": [
+    "BOMBARD"
+   ],
    "PISTOL": [],
+   "POD": [
+    "BOMBARD"
+   ],
    "PRISM": [
     "SNIPE"
    ],
@@ -405,7 +411,9 @@
    "CRYO",
    "THERM",
    "TESLA",
-   "PRISM"
+   "PRISM",
+   "POD",
+   "ORBIT"
   ],
   "device_order": [
    "BARRICADE",

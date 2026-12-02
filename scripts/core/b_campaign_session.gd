@@ -447,7 +447,7 @@ func pick_starters(o: BOperativeState) -> PackedStringArray:
 	var pool: Array = []
 	for k in RK.rules.weapon_order:
 		var w: BWeaponData = RK.weapons[k]
-		if w.rare or w.n6 or w.cost > K.lv("starterMaxCost"):  # SY24 (C6): a starter is never one of the eight
+		if w.rare or w.n6 or w.n6b or w.cost > K.lv("starterMaxCost"):  # SY24 (C6): a starter is never one of the eight
 			continue
 		var ok: bool = bias.has(k)
 		if not ok:
@@ -953,6 +953,8 @@ func orderable(k: String) -> bool:
 	if not RK.weapons.has(k):
 		return false
 	if (RK.weapons[k] as BWeaponData).n6 and cc.weapon_c6 == 0:  # SY24 (C6, page ws order): the eight new weapons need the campaign lever
+		return false
+	if (RK.weapons[k] as BWeaponData).n6b and cc.weapon_c6b == 0:  # SY33 (C6b): the pod and the marker need their campaign lever
 		return false
 	if not (RK.weapons[k] as BWeaponData).rare:
 		return true
