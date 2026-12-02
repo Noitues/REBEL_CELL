@@ -91,3 +91,8 @@ Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Z
    Puddle coverage 15.6 % of the road region (x380..1280, y440..590 of the street frame; zr_cy11_puddle_thr 0.575, refl_k 1.4).
 3. Paint: widths 2x (the view compresses z), wear noise low frequency (w * vec2(0.45, 0.8)), zr_cy11_wear_k 0.55 (higher = LESS worn), paint_k 0.7. Visible, broken, faded.
 4. Road luma incl. paint 40.9 (p5 19.4, p95 90); the dry asphalt alone ~35 (before the paint, 35.2). Gutter kept.
+
+## CY13 (sheet D:/rc_tmp/critic/cy13/cy13_sheet.png; debug mask `--set=zr_cy12_debug=1`)
+1. Puddles: low-frequency warped fbm (w*0.06 + a 3 m domain warp, 0.3 mid detail at 0.1 weight, no 0.9 speckle) merges them into a few big blobs, some spanning lanes; zr_cy11_puddle_thr 0.595 -> 15-17 % coverage (thr 0.585 = 20 %, 0.605 = 12.5 %). Damp rim kept.
+2. Reflection: 8-tap jittered disc (per-pixel angle, radius 0.4-1.6 % of the screen growing with ray length) over mip 2; the blocky rectangles are smears, neon/windows still readable.
+3. Paint: marked lines are the near and far edge, the dashed yellow centre and one dashed white divider per side; dashes have per-cell random start/length/gaps, broken edges, wear, tyre-track and grime fade (pk). Colours unchanged uniforms (config); luma incl. paint 38.4 (CY12 40.9).

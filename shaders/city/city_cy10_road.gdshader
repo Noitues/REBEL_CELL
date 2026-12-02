@@ -164,31 +164,41 @@ void fragment() {
 	col *= 1.0 - 0.3 * grime_k * smoothstep(0.5, 1.0, fbm(w * vec2(0.5, 1.2) + 70.0));
 	// ---- paint: worn, faded, broken ----
 	float wear = smoothstep(wear_k - 0.2, wear_k + 0.2, fbm(w * vec2(0.45, 0.8) + 5.0));  // 1 where the paint is gone
-	float edge_l = 1.0 - smoothstep(0.36, 0.5, abs(rz - edge_m));
-	float broken = step(0.18, fbm(vec2(w.x * 0.22, 2.0)));
-	float edge_p = edge_l * broken;
-	float di = floor(w.x / dash_m);
-	float dpos = fract(w.x / dash_m) * dash_m;
-	float dlen = dash_m * (0.35 + 0.2 * h21(vec2(di, 5.0)));
-	float dash_on = step(dpos, dlen) * step(0.12, h21(vec2(di, 9.0)));
-	float centre_l = (1.0 - smoothstep(0.34, 0.5, abs(rz - width_m * 0.5))) * dash_on;
+	// CY13: fewer marked lanes (a far edge, the centre line, one divider per side), dashes of uneven length and spacing, dirty paint, tyre-marked
+	float far_m = width_m - edge_m;
+	float mid_m = width_m * 0.5;
+	float edge_l = (1.0 - smoothstep(0.36, 0.5, abs(rz - edge_m))) + (1.0 - smoothstep(0.36, 0.5, abs(rz - far_m)));
+	float broken = smoothstep(0.18, 0.3, fbm(vec2(w.x * 0.22, 2.0)));
+	float edge_p = clamp(edge_l, 0.0, 1.0) * broken;
+	float cdi = floor(w.x / dash_m);
+	float cpos = w.x - cdi * dash_m;
+	float cst = dash_m * 0.25 * h21(vec2(cdi, 7.0));
+	float cln = dash_m * (0.3 + 0.4 * h21(vec2(cdi, 5.0)));
+	float dash_on = step(cst, cpos) * step(cpos, cst + cln) * step(0.15, h21(vec2(cdi, 9.0)));
+	float centre_l = (1.0 - smoothstep(0.34, 0.5, abs(rz - mid_m))) * dash_on;
 	float lane_dash = 0.0;
-	for (int k = 1; k < 6; k++) {
-		float zc = edge_m + lane_m * float(k);
-		if (zc < width_m * 0.5 - 1.0) {
-			float lx = (w.x + 2.0 * float(k)) / (dash_m * 0.6);
-			lane_dash = max(lane_dash, (1.0 - smoothstep(0.28, 0.4, abs(rz - zc))) * step(fract(lx), 0.4) * step(0.2, h21(vec2(floor(lx), float(k)))));
-		}
+	for (int k = 0; k < 2; k++) {
+		float zc = (k == 0) ? (edge_m + mid_m) * 0.5 : (far_m + mid_m) * 0.5;
+		float per = dash_m * 0.8;
+		float lx = (w.x + 5.0 * float(k)) / per;
+		float li = floor(lx);
+		float st = 0.3 * h21(vec2(li, float(k) + 20.0));
+		float ln = 0.2 + 0.3 * h21(vec2(li, float(k) + 30.0));
+		float on = step(st, fract(lx)) * step(fract(lx), st + ln) * step(0.3, h21(vec2(li, float(k) + 40.0)));
+		lane_dash = max(lane_dash, (1.0 - smoothstep(0.28, 0.4, abs(rz - zc))) * on);
 	}
-	float pa_w = max(edge_p, lane_dash) * (1.0 - wear) * paint_k;
-	float pa_y = centre_l * (1.0 - wear) * paint_k;
+	float pdirt = smoothstep(0.25, 0.75, fbm(w * vec2(1.3, 2.4) + 90.0));  // grime over the paint
+	float pk = (1.0 - wear) * paint_k * (1.0 - 0.6 * tr) * (1.0 - 0.5 * pdirt);
+	float pa_w = max(edge_p, lane_dash) * pk;
+	float pa_y = centre_l * pk;
 	col = mix(col, paint_white * 0.8 * (0.8 + 0.4 * grit), pa_w);
 	col = mix(col, paint_yellow * 0.8 * (0.8 + 0.4 * grit), pa_y);
 	float paint_m = max(pa_w, pa_y);
 	// ---- water: scattered irregular puddles (isotropic noise; in the ruts, near the curb, in the low spots), a damp rim round each ----
-	float pn = fbm(w * 0.13 + 5.0) * 0.55 + fbm(w * 0.9 + 11.0) * 0.25 + tr * 0.14 + gut * 0.12 + (1.0 - n_lo) * 0.1;
-	float pud = smoothstep(puddle_thr, puddle_thr + 0.03, pn) * (1.0 - paint_m * 0.5);
-	float rim = (smoothstep(puddle_thr - 0.06, puddle_thr, pn) - smoothstep(puddle_thr, puddle_thr + 0.03, pn)) * (1.0 - paint_m * 0.5);
+	vec2 wq = w + 3.0 * vec2(vn(w * 0.07 + 1.0), vn(w * 0.07 + 9.0));  // warped, low frequency: a few big merged blobs
+	float pn = fbm(wq * 0.06 + 5.0) * 0.8 + fbm(w * 0.3 + 11.0) * 0.1 + tr * 0.04 + gut * 0.06;
+	float pud = smoothstep(puddle_thr, puddle_thr + 0.02, pn) * (1.0 - paint_m * 0.5);
+	float rim = (smoothstep(puddle_thr - 0.05, puddle_thr, pn) - smoothstep(puddle_thr, puddle_thr + 0.02, pn)) * (1.0 - paint_m * 0.5);
 	float rim_all = max(rim, pud);
 	col *= mix(1.0, 0.6, rim_all);
 	col *= mix(1.0, 0.7, pud);
@@ -218,7 +228,7 @@ void fragment() {
 	float wgt_p = pud * refl_k;
 	float wgt_w = 0.0;  // CY12: no reflection outside the puddles
 	if (wgt_p + wgt_w > 0.004) {
-		float lod = 1.0;
+		float lod = 2.0;
 		for (int i = 0; i < 64; i++) {
 			if (i >= ssr_steps) {
 				break;
@@ -250,7 +260,17 @@ void fragment() {
 				cp = PROJECTION_MATRIX * vec4(p, 1.0);
 				uv = cp.xy / cp.w * 0.5 + 0.5;
 				conf = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
-				rc = textureLod(screen_tex, uv, lod).rgb;
+				// CY13: fuzzy mirror: jittered multi-tap over the mip, radius grows with the ray length
+				float rad = 0.004 + 0.012 * clamp(length(p - VERTEX) / (60.0 * sc), 0.0, 1.0);
+				float ang0 = 6.2831 * h21(FRAGCOORD.xy);
+				vec3 acc = vec3(0.0);
+				for (int t = 0; t < 8; t++) {
+					float ang = ang0 + 2.39996 * float(t);
+					float rr = rad * sqrt((float(t) + 0.5) / 8.0);
+					vec2 off = vec2(cos(ang) * 0.5625, sin(ang)) * rr;
+					acc += textureLod(screen_tex, clamp(uv + off, vec2(0.001), vec2(0.999)), lod).rgb;
+				}
+				rc = acc / 8.0;
 				break;
 			}
 		}

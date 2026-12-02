@@ -2982,7 +2982,7 @@ func tier_for(city_quality: int) -> int:
 @export var zr_cy11_gutter_k: float = 1.0
 @export var zr_cy11_paint_k: float = 0.7
 @export var zr_cy11_wear_k: float = 0.55
-@export var zr_cy11_puddle_thr: float = 0.575
+@export var zr_cy11_puddle_thr: float = 0.595
 @export var zr_cy11_refl_k: float = 1.4
 @export var zr_cy11_wet_refl_k: float = 0.04
 @export var zr_cy11_rough_dry: float = 0.5
