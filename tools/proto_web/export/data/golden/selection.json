@@ -571,6 +571,23 @@
    "cap": 70
   }
  ],
+ "boss2": [
+  {
+   "id": "boss2-block-strong-h3",
+   "tag": "g:boss2-block-strong-h3",
+   "cap": 300
+  },
+  {
+   "id": "boss2-energy-strong-h3",
+   "tag": "g:boss2-energy-strong-h3",
+   "cap": 300
+  },
+  {
+   "id": "boss2-delay-ok-h0",
+   "tag": "g:boss2-delay-ok-h0",
+   "cap": 300
+  }
+ ],
  "coverage": {
   "fights_candidates": 358,
   "fights_universe_tags": 308,

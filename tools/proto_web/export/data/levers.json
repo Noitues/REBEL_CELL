@@ -198,11 +198,29 @@
    "config": "campaign"
   },
   {
+   "id": "boss2Proto",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v75 master lever for the BOSS2 drop (2026-12-02): 1 = THE BLOOM (second HQ boss) exists: the dev scenario group 'HQ boss: THE BLOOM', spec.boss2, and bossPick boss2 in the campaign; 0 = v74-1 exactly (no Bloom state, no scenario)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "bossHpBase",
    "domain": "campaign",
    "default": 10,
    "group": "BLOCK SERVER",
    "description": "BLOCK SERVER: extra integrity on every segment (on top of Heat)",
+   "config": "campaign"
+  },
+  {
+   "id": "bossPick",
+   "domain": "campaign",
+   "default": "boss1",
+   "group": "v75 (BOSS2)",
+   "description": "v75 (BOSS2): which boss the campaign's HQ fight is when boss1Camp is 1: boss1 = AUTOCLAVE (default), boss2 = THE BLOOM (needs boss2Proto 1). boss_pool.json stays [boss1] and no rng draw is added: the random pick is the designer's switch later",
+   "old_value": "boss1",
    "config": "campaign"
   },
   {
@@ -3485,6 +3503,182 @@
    "default": 0,
    "group": "v61 AUTOCLAVE",
    "description": "v61 AUTOCLAVE: 1 = the BLOCK SERVER's own phase effects stay on (PURGE integrity, 4th pointer, FINAL PROTOCOL); 0 = the AUTOCLAVE phases replace them",
+   "config": "fight"
+  },
+  {
+   "id": "boss2BudDmg",
+   "domain": "netrun",
+   "default": 10,
+   "group": "v75 BLOOM phase 3",
+   "description": "v75 BLOOM phase 3: the damage a bud deals to the wedge of yours beside it (more than guard + integrity takes the wedge)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2BudGrow",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: integrity a live bud gains each END TURN after it appeared (up to the wedge's start integrity)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2BudHp",
+   "domain": "netrun",
+   "default": 5,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: integrity a bud is set to when it splits off",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Deep",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM ability 5 (site E3 not held)",
+   "description": "v75 BLOOM ability 5 (site E3 not held): wedges of yours behind an absorbed one that the same consume reaches",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Div1",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: buds a divide makes in phase 1",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Div2",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: buds a divide makes in phase 2 and 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss2ExtraBud",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM ability 1 (site A3 not held)",
+   "description": "v75 BLOOM ability 1 (site A3 not held): buds added to every divide",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Fuse",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v75 BLOOM phase 3",
+   "description": "v75 BLOOM phase 3: END TURNs a bud counts down before it goes off",
+   "config": "fight"
+  },
+  {
+   "id": "boss2HealPct",
+   "domain": "netrun",
+   "default": 100,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: percent of an absorbed wedge's integrity the mass heals in phase 2 and 3 (the neighbor mass wedge)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Hp",
+   "domain": "netrun",
+   "default": 0,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: integrity added to every mass wedge at the start (0)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2KeepLast",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: 1 = a consume or a bud that would take your LAST wedge leaves it at 1 integrity instead (the wheel's wipe rule would cost run health: no forced health loss); 0 = it is taken and the wipe rule applies",
+   "config": "fight"
+  },
+  {
+   "id": "boss2P2",
+   "domain": "netrun",
+   "default": 4,
+   "group": "v75 BLOOM (HQ boss prototype)",
+   "description": "v75 BLOOM (HQ boss prototype): phase 2 starts when you own this many wedges (checked at END TURN)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2P3",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: phase 3 starts when you own this many wedges",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Reach1",
+   "domain": "netrun",
+   "default": 6,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: the consume number in phase 1 (integrity + guard at least this holds)",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Reach2",
+   "domain": "netrun",
+   "default": 9,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: the consume number in phase 2",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Reach3",
+   "domain": "netrun",
+   "default": 12,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: the consume number in phase 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss2ReachBud",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: added to the consume number per live bud",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Reaches1",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: wedges of yours a consume reaches in phase 1",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Reaches2",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: wedges of yours a consume reaches in phase 2 and 3",
+   "config": "fight"
+  },
+  {
+   "id": "boss2RestEvery",
+   "domain": "netrun",
+   "default": 2,
+   "group": "v75 BLOOM ability 3 (site C3 not held)",
+   "description": "v75 BLOOM ability 3 (site C3 not held): the mass rests only every this-many-th cycle",
+   "config": "fight"
+  },
+  {
+   "id": "boss2RestPct",
+   "domain": "netrun",
+   "default": 50,
+   "group": "v75 BLOOM",
+   "description": "v75 BLOOM: percent more damage every corp wedge takes on a rest turn",
+   "config": "fight"
+  },
+  {
+   "id": "boss2Shield",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v75 BLOOM ability 4 (site D3 not held)",
+   "description": "v75 BLOOM ability 4 (site D3 not held): 1 = a new bud is sealed for the player turn it appears in",
    "config": "fight"
   },
   {

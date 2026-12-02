@@ -1,5 +1,5 @@
 {
- "fights": 65,
+ "fights": 68,
  "raids": 40,
  "campaigns": 7,
  "coverage": {
@@ -500,6 +500,30 @@
    "moves": 70,
    "tags": 48,
    "boss1": true
+  },
+  {
+   "file": "fights/66_boss2_block_strong_h3.json",
+   "kind": "fight",
+   "id": "boss2-block-strong-h3",
+   "moves": 80,
+   "tags": 52,
+   "boss2": true
+  },
+  {
+   "file": "fights/67_boss2_energy_strong_h3.json",
+   "kind": "fight",
+   "id": "boss2-energy-strong-h3",
+   "moves": 77,
+   "tags": 51,
+   "boss2": true
+  },
+  {
+   "file": "fights/68_boss2_delay_ok_h0.json",
+   "kind": "fight",
+   "id": "boss2-delay-ok-h0",
+   "moves": 119,
+   "tags": 53,
+   "boss2": true
   },
   {
    "file": "raids/01_rref_snipe_strong_75.json",

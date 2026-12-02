@@ -136,3 +136,6 @@ v1.1 census rule (addendum section 5): a hook or ops row reads family F when it 
 
 SURGE netrun rose because REPEAT (the `fire` and `replay_card` ops) now counts as a SURGE reader by the addendum's verb rule; it was not a gap in that mode.
 
+
+## Addendum: BOSS2 (v75-1): the boss ability rows
+`data/boss_abilities.json` now carries 10 rows: the five AUTOCLAVE abilities (BOSS1) and the five THE BLOOM abilities `BL_EXTRABUD` (CREATE, `ON_TURN_END`), `BL_FULLHEAL` (GAIN, EQUAL_TO), `BL_SHORTREST` (MODIFY_RULE), `BL_BUDSHIELD` (BLOCK, `ON_APPLY`, segment_state SEALED), `BL_DEEPREACH` (CAPTURE). The corp-side axis reads no player family except through `punishes_family`: BLAST (BL_EXTRABUD, BL_BUDSHIELD), FUSE (BL_EXTRABUD, BL_SHORTREST, BL_BUDSHIELD), CORRODE (BL_FULLHEAL, BL_SHORTREST), GUARD (BL_DEEPREACH). These rows add 5 readers to the boss-ability side only; the player-side maker : reader ratios of section 1 are unchanged. New wedge state BUD (a corp wedge with a countdown) has no `state_id` word: see TAG_READS H16.

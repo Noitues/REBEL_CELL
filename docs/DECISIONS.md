@@ -12353,3 +12353,21 @@ the designer:
 - Boss pool is data (`boss_pool.json`, ["boss1"]); one entry draws nothing. A 2+ pick would be one draw on a "boss"
   stream at campaign start (not built).
 Next: BOSS2 (THE BLOOM as a dev fight scenario, and as the campaign HQ fight only behind `bossPick` "boss2").
+
+### 2026-12-02: BOSS2 landed (THE BLOOM prototype); overnight defaults
+Page v75-1, lever `boss2Proto` 1 (0 = v74-1); `bossPick` default "boss1" ("boss2" = the Bloom is the campaign HQ
+fight; the random pick stays off, `boss_pool.json` unchanged). Dev scenarios "HQ boss: THE BLOOM". Every reading
+below is the prototype's (OVERNIGHT DEFAULT, awaiting the designer; full list HQ_BOSSES.md section 2 "Prototype"):
+- The mass = every corp wedge that is not a bud, each an ordinary wedge (no shared pool; the panel prints the sum).
+  The player starts with one wedge and wins by owning every wedge.
+- Cycle divide -> consume -> rest, shown three turns ahead. Consume number 6 / 9 / 12 by phase, +2 per live bud;
+  integrity + guard at least the number holds. An absorbed wedge costs no run health.
+- A bud starts at 5 integrity and grows 1 a turn; killed = yours. Phase 3: a bud counts down 3 turns and hits the
+  player wedge beside it for 10 (more than guard + integrity takes it).
+- The player's last wedge is never taken, only left at 1 (keeps "no forced health loss").
+- Rest: every corp wedge takes +50 % damage that turn.
+Measured, nothing tuned (20 seeds x 12 builds): OK decks 68 / 100 / 100 % at 0 / 3 / 5 sites held, STRONG 84 / 100 /
+100 %. Flag: 100 % at 3 held is too easy against the "10-20 % loss" reference target; VIRUS and DRAW are weak at 0
+held (10-15 %). Not tuned (B6).
+Not proven: no bot campaign reached the Bloom (the campaign hook is proven by forced fights only).
+Next: BOSS3 (THE WARD: TRIAGE).

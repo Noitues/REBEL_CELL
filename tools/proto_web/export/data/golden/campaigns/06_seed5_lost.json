@@ -24,7 +24,8 @@
   "rarity5Rule": 0,
   "eventData": 0,
   "weaponC6b": 0,
-  "boss1Camp": 0
+  "boss1Camp": 0,
+  "boss2Proto": 0
  },
  "ops": "HACKER+FIXER",
  "won": false,

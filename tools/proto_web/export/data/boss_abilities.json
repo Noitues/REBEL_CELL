@@ -155,6 +155,124 @@
     "verb": "PREVENT",
     "scaler": null
    }
+  },
+  {
+   "id": "BL_EXTRABUD",
+   "boss": "THE BLOOM",
+   "name": "ONE MORE BUD",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "FUSE"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "divide makes one more bud",
+   "levers": [
+    "boss2ExtraBud"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_FULLHEAL",
+   "boss": "THE BLOOM",
+   "name": "FULL HEAL",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "CORRODE"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "an absorbed segment heals the mass to full",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "BL_SHORTREST",
+   "boss": "THE BLOOM",
+   "name": "SHORT REST",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "CORRODE",
+    "FUSE"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "the mass rests only every second cycle",
+   "levers": [
+    "boss2RestEvery"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_BUDSHIELD",
+   "boss": "THE BLOOM",
+   "name": "SHIELDED BUDS",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [
+    "SEALED"
+   ],
+   "punishes_family": [
+    "BLAST",
+    "FUSE"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "buds are shielded on the turn they appear",
+   "levers": [
+    "boss2Shield"
+   ],
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "BL_DEEPREACH",
+   "boss": "THE BLOOM",
+   "name": "DEEP REACH",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "GUARD"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "consume reaches two segments deep",
+   "levers": [
+    "boss2Deep"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CAPTURE",
+    "scaler": null
+   }
   }
  ]
 }
