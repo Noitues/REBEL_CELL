@@ -5286,3 +5286,11 @@ Designer's words, then what we do.
 - Map: "Map lighting is better, but agreed a bit hazy. Would like the same brightness but with the city a little sharper"
   -> keep the CY8 luma (~66), cut the haze: deeper blacks / more local contrast, crisper edges; streets still uncolored.
 - Jack-in zoom road: "Let's try the camera tilt and see how it all looks" -> option A, as a capture for review, not merged.
+
+## 2026-12-02 City map sharpness halfway; jack-in road 12 degree tilt (CY9 -> CY10)
+- Asked: CY9's map is sharper but speckled; dial back halfway? Road: 12 degree tilt plus lowering the rock cut face
+  under the street (default), or keep as is?
+- Designer: "Map: Dial it back to your halfway point". "Street: do your 12 degree tilt" -> read as the offered default:
+  a 12 degree tilt of the jack-in zoom camera plus the netrun kit's rock cut face (Strata) lowered or removed under the
+  street at that zoom so the road shows. Other netrun poses keep the section look.
+- Branch art/cy8-city-look; review capture before any merge.
