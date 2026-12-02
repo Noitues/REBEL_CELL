@@ -60,7 +60,7 @@ func test_save_load_and_refusals() -> void:
 	if got.size() == 1:
 		assert_eq(RaidDigest.canon(BRaidState.normalize((got[0] as BCampaignSession).digest())), RaidDigest.canon(BRaidState.normalize(g.digest())), "same campaign")
 	var d: Dictionary = BCampaignSave.save(g)
-	d["version"] = BCampaignSave.VERSION - 1
+	d["version"] = BCampaignSave.MIGRATE_FROM - 1  # SY28: format 7 now migrates; older than MIGRATE_FROM is refused
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	f.store_string(BCampaignSave.to_text(d))
 	f.close()

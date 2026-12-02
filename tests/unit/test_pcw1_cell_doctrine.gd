@@ -23,9 +23,11 @@ func after_each() -> void:
 
 
 ## A city campaign driven by the jump pilot to the map (null when it never gets there).
-func _to_map(seed: int = SEED) -> BCampaignSession:
+func _to_map(seed: int = SEED, wheel2_off: bool = false) -> BCampaignSession:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(seed, null, null, _maker)
+	if wheel2_off:
+		g.apply_levers({"wheel2": 0})  # SY28: the bench talents LEARN / BANK / MENDER are the wheel2 0 rules (the shipped wheel2 1 replaces them)
 	var d := BJumpDriver.new()
 	d.gs = g
 	for i in 50:
@@ -199,7 +201,7 @@ func test_ghost_protocol_starts_the_first_fight_with_a_wedge_ours_as_previewed()
 
 
 func test_bench_talents_work_while_benched() -> void:
-	var g := _to_map()
+	var g := _to_map(SEED, true)
 	if g == null:
 		fail_test("no map")
 		return

@@ -42,7 +42,7 @@ func test_summary_refuses_what_is_not_a_save_of_this_build() -> void:
 	assert_eq(BTitleSummary.of_text("[]"), {})
 	assert_eq(BTitleSummary.of_text("{\"kind\": \"other\"}"), {})
 	var d: Dictionary = BCampaignSave.from_text(_save_text())
-	d["version"] = BCampaignSave.VERSION - 1
+	d["version"] = BCampaignSave.MIGRATE_FROM - 1  # SY28: format 7 now migrates; older than MIGRATE_FROM is refused
 	assert_eq(BTitleSummary.of_text(BCampaignSave.to_text(d)), {}, "an older save shows as no save")
 	assert_eq(BTitleSummary.of_file("user://gut_title1_missing.save"), {})
 
