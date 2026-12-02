@@ -243,9 +243,6 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 	var node_type: String = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
 	var q: TakeoverFightRequest = street_request(c, K, runner(), node_type, n.tier, n.arch, n.pv, s.hp, s.max_hp, s.d_st)
 	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
-	# SY34 (lever boss1Camp, replaces HQB1's bossHq): the corp HQ's boss node is the AUTOCLAVE, the tier 3 sites the cell holds switch its abilities off
-	if node_type == StreetNodeState.T_BOSS and s.site_id == BCampaignState.HQ:
-		q.b1 = TakeoverBoss1.hq_spec(c.sites, c.seed, K, BCampaignSession.TIERS)
 	return q
 
 
@@ -256,6 +253,10 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 		pv: String, hp: int, max_hp: int, d_st: int) -> TakeoverFightRequest:
 	var q := TakeoverFightRequest.new()
 	q.node_type = node_type
+	# SY34 (lever boss1Camp, page streetCfg bossB1): a boss node is the AUTOCLAVE, the tier 3 sites the cell holds switch its abilities
+	# off. In street_request (not fight_request) so the opening check builds the same boss as the page.
+	if node_type == StreetNodeState.T_BOSS:
+		q.b1 = TakeoverBoss1.hq_spec(c.sites, c.seed, K, BCampaignSession.TIERS)
 	q.row = row
 	q.arch = arch
 	q.pv = pv
