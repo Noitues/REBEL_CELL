@@ -987,8 +987,8 @@ func _draw_frame(font: Font, px: float, fs: int) -> void:
 		if cl.get("cell") == null:
 			continue
 		_badge(font, centers[int(cl["cell"])] + Vector2(0, -px * 0.9), "%s x%d" % [String(cl["nm"]), int(cl.get("n", 1))], fs, Palette.CELL_ACID)
-	for f in frame.get("fired", []):  # PTT2: the CHAIN RUNNER proc (a kill bought one more shot) on its operative's post
-		if String(f.get("id", "")) == RaidRoundResolver.P_CHAIN_RUNNER and f.get("cell") != null and int(f["cell"]) < centers.size():
+	for f in frame.get("fired", []):  # PTT2 / RV1: the CHAIN RUNNER (a kill bought one more shot) and OVERRIDE (a jammed unit took extra) procs on their post
+		if RaidLookMarks.NOTICE_PROCS.has(String(f.get("id", ""))) and f.get("cell") != null and int(f["cell"]) < centers.size():
 			_badge(font, centers[int(f["cell"])] + Vector2(0, -px * 1.4), String(f["id"]), fs, Palette.CELL_ACID)
 	_draw_snipes(font, px, fs, t)
 

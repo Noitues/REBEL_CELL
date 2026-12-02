@@ -113,6 +113,7 @@ ABANDON RUN,ABANDON RUN
 ACTIVE,ACTIVE
 ACTIVE FROM TALENTS,ACTIVE FROM TALENTS
 ACTIVE IN RAIDS,ACTIVE IN RAIDS
+AEGIS WALKER: shield soaks first,AEGIS WALKER: shield soaks first
 AFTER-ACTION REPORT,AFTER-ACTION REPORT
 AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
@@ -1008,6 +1009,7 @@ BUILD,BUILD
 BUILT,BUILT
 BULWARK,BULWARK
 BURN IT,BURN IT
+BURNING %d ticks: %d a tick,BURNING %d ticks: %d a tick
 BUY,BUY
 BUY + MERGE,BUY + MERGE
 BUniqueData.b_unique_u_block.display_name,KINETIC WALL
@@ -1216,7 +1218,9 @@ CORP ORDER,CORP ORDER
 CORPORATE,CORPORATE
 CORPORATE SECURITY DIVISION,CORPORATE SECURITY DIVISION
 CORRUPTED,CORRUPTED
+"CORRUPTED %d ticks: %d, spreads","CORRUPTED %d ticks: %d, spreads"
 CR,CR
+"CRAWLER: slow, armor trims hits","CRAWLER: slow, armor trims hits"
 CREDITS,CREDITS
 CREDITS KEPT,CREDITS KEPT
 CREDITS TO BRING,CREDITS TO BRING
@@ -1291,6 +1295,7 @@ DISPATCH // %s is ours. %s holds %s: %s,DISPATCH // %s is ours. %s holds %s: %s
 DISPATCH // ECHO 00,DISPATCH // ECHO 00
 DISPATCH HAS YOUR CELL,DISPATCH HAS YOUR CELL
 DISPOSITION,DISPOSITION
+DISRUPTED %d ticks: robots can't act,DISRUPTED %d ticks: robots can't act
 DMG,DMG
 DMG %s . %s shots . reach %s,DMG %s . %s shots . reach %s
 DONE,DONE
@@ -1373,6 +1378,7 @@ FREE CELLS %d/%d,FREE CELLS %d/%d
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
+FROZEN %d ticks: slowed unit stuck,FROZEN %d ticks: slowed unit stuck
 Fast-forward the resolve (hold),Fast-forward the resolve (hold)
 Field Operations,Field Operations
 Fight at %s strength.,Fight at %s strength.
@@ -2230,6 +2236,7 @@ SCHEDULE: escalation,SCHEDULE: escalation
 SCHEDULE: loop,SCHEDULE: loop
 "SCHEDULE: loop, escalation next turn","SCHEDULE: loop, escalation next turn"
 SCHEDULE: opening %d/%d,SCHEDULE: opening %d/%d
+"SCRAP SWARM: %d bodies, each dies","SCRAP SWARM: %d bodies, each dies"
 SCREEN: %s,SCREEN: %s
 SEALED,SEALED
 SEALS,SEALS
@@ -2247,6 +2254,7 @@ SERVER RACK,SERVER RACK
 SERVER RACK  >  BANK,SERVER RACK  >  BANK
 SESSION LOG (dev),SESSION LOG (dev)
 SFX volume,SFX volume
+SHADE ROVER: hidden till %d cells,SHADE ROVER: hidden till %d cells
 SHIELD,SHIELD
 SHIM,SHIM
 SHLD,SHLD
@@ -2264,6 +2272,7 @@ SLAP STACK: %d stickers,SLAP STACK: %d stickers
 SLICES (on the wheels),SLICES (on the wheels)
 SLOT +1  $%d,SLOT +1  $%d
 SLOWED,SLOWED
+SLOWED %d ticks: every %dth step,SLOWED %d ticks: every %dth step
 SOLD,SOLD
 SPACE,SPACE
 SPIN %s,SPIN %s
@@ -2286,6 +2295,7 @@ STOP %d of %d,STOP %d of %d
 STOP %d/%d,STOP %d/%d
 STREET  +,STREET  +
 STREET  -,STREET  -
+STUNNED %d ticks: ranged can't act,STUNNED %d ticks: ranged can't act
 SUBJECT,SUBJECT
 "SUBJECT: unauthorized incursion, %s.","SUBJECT: unauthorized incursion, %s."
 SUPPLY LINES: %s takes one payload before the netrun starts,SUPPLY LINES: %s takes one sticker before the netrun starts
@@ -2628,6 +2638,7 @@ UNDO %s,UNDO %s
 UNDO [Z],UNDO [Z]
 UNIQUE,UNIQUE
 UNIQUE  -  pick 1 of %d,UNIQUE  -  pick 1 of %d
+UNIT STATES,UNIT STATES
 UNITS,UNITS
 UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS

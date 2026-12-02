@@ -114,6 +114,13 @@ const STEP_PLAN := "plan"
 @export var doc_width: float = 360.0
 @export var doc_line: float = 28.0
 @export var doc_pad: float = 14.0
+## RV1: the unit legend under the order's rounds (RaidLegend): its text size and row height (px), and the icon's radius share of the row.
+@export var legend_px: int = 17
+@export var legend_line: float = 25.0
+@export var legend_icon_share: float = 0.46
+## RV1: a weapon's shot beam colour by weapon key (a key not listed draws the white-hot tracer). The PRISM laser is the one
+## red beam (designer exception, Palette.SIGN_RED); test_rv1_raid_view pins it to the palette.
+@export var beam_colors: Dictionary = {}
 ## The unfolded order draws this many z steps over the screen's later panels (it covers the shop while held).
 @export var open_z: int = 20
 ## The tilt of the paper under the glass (deg).

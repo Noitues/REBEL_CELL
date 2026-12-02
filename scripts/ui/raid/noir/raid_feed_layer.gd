@@ -508,10 +508,15 @@ func _tracers(fr: Dictionary, frames: Array, t: int, pts: Dictionary, mono: Font
 				var a: Vector2 = b.position + b.centers[fc]
 				var d: Vector2 = (z - a).normalized() if a != z else Vector2.RIGHT
 				var e: Vector2 = z - d * 6.0 * s
-				draw_line(a, e, Color(ink, 0.3), look.tracer_glow_w * s, true)
-				draw_line(a, e, Color(ink, 0.92), look.tracer_mid_w * s, true)
-				draw_line(a, e, Palette.NOIR_STRAND_CORE, look.tracer_core_w * s, true)
-				draw_circle(e, 5.0 * s, Palette.NOIR_STRAND_CORE)
+				# RV1: a weapon with a beam colour (PRISM: red) lights its tracer in it, glow, mid and core
+				var bk: String = RaidLookMarks.weapon_key_at(b.model, fc)
+				var bc: Color = RaidLookMarks.beam_color(RaidLook.shared(), bk, Palette.CLEAR)
+				var lit: bool = bc != Palette.CLEAR
+				var core: Color = bc if lit else Palette.NOIR_STRAND_CORE
+				draw_line(a, e, Color(bc if lit else ink, 0.3), look.tracer_glow_w * s, true)
+				draw_line(a, e, Color(bc if lit else ink, 0.92), look.tracer_mid_w * s, true)
+				draw_line(a, e, core, look.tracer_core_w * s, true)
+				draw_circle(e, 5.0 * s, core)
 			draw_arc(z, look.foe_r_px * s * _unit_k() + look.hit_ring_px * s * (1.0 + back), 0.0, TAU, 24, Color(Palette.HARM, fade), 2.5 * s, true)
 			_chip(mono, z + Vector2(14.0, -10.0) * s, "-%d" % int(pp["d"]), s, fade)
 

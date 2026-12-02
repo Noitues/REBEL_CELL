@@ -136,6 +136,7 @@ func _dress_order() -> void:
 	order_look.rows = o.rows
 	order_look.round_now = o.round_now
 	order_look.target = o.target
+	order_look.lv = view.shown_state().lv if view.shown_state() != null else null  # RV1: the unit legend's numbers
 	o.add_child(order_look)
 	order_look.open = open
 

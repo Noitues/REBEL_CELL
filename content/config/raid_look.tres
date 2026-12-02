@@ -132,7 +132,7 @@ stamp_red = Color(0.8, 0.14902, 0.14902, 1)
 corner_size = Vector2(232, 92)
 dog_ear_px = 18.0
 seal_px = 20.0
-doc_width = 360.0
+doc_width = 440.0
 doc_line = 26.0
 doc_pad = 14.0
 open_z = 20
@@ -157,9 +157,21 @@ unit_corp = "solace"
 unit_r_share = 0.2
 unit_stack_share = 0.18
 status_rings = {
+"B": "burning",
+"C": "corrupted",
+"D": "disrupted",
+"F": "frozen",
 "H": "frozen",
-"S": "slowed"
+"L": "slowed",
+"S": "slowed",
+"U": "stunned"
 }
+beam_colors = {
+"PRISM": Color(1, 0.164706, 0.164706, 1)
+}
+legend_px = 17
+legend_line = 25.0
+legend_icon_share = 0.46
 pip_color = Color(0.164706, 0.517647, 0.87451, 1)
 class_beacons = {
 "FIXER": "rigger",
