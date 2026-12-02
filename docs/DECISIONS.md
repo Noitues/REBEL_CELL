@@ -12397,3 +12397,13 @@ A 9 A" (port sheet numbering; audit Q = sheet number - 2).
   / `implantRaid` scaffolding.
 Queue change: PGA2 (Q3, Q5, Q7; brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`) runs before BOSS4
 (INFORMED CONSENT), because a ruling outranks an overnight default.
+
+### 2026-12-02: Designer: corp wedges act like yours (relayed by the port session; entry of record: port-campaign-b DECISIONS 1664f78e8, checked there)
+Designer: "Option B. I thought that was clear before. It will be clear and obvious every turn this way."
+Ruling: the 2026-11-26 Option B (every wedge acts every turn; a pointed wedge acts twice) applies to CORP wedges too:
+each END TURN every corp wedge runs its protocol once, a corp wedge under a pointer runs it twice. Today a pointer
+only arms the type and every wedge of that type fires once.
+Prototype first, behind a lever (`corpAllAct`; 0 = today's arm-by-type), brief
+`docs/handoff/vs1/briefs/CORPACT_corp_wedges_all_act.md`. Defaults taken with it (to confirm): switched-off or sealed
+corp wedges still do not act; escalation becomes "those types act twice"; previews and hints follow the new rule; no
+re-tuning (balance pass). Queue: PGA2 (running) -> CORPACT -> BOSS4.
