@@ -5106,3 +5106,11 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - No spiral-notebook perforation edges on any wedge: every piece is plain torn paper.
 - Cohesion question open: the designer floats carrying the spray/drip/torn-paper look onto the other HQ notebooks
   (archive, roster, sticker stack). Not decided; art pass answered with a proposal (cohesion test sheet).
+
+## 2026-12-01 Notebook doctrine wheel round 4 accepted for a cohesion test (DV8 -> DV9)
+- Verbatim (user, art-pass session, after D:/rc_tmp/critic/dv8/dv8_sheet.png and the art pass's cohesion proposal):
+  "Do the cohesion test sheet"
+- Proposal being tested: the spray paint / drip / torn-paper look belongs to the cell's own notebooks only (doctrine
+  wheel, archive, roster, sticker stack), at one paint density; UI chrome (panels, buttons, credits) stays neon;
+  stickers stay stickers (sit on top of the paint, never painted). Mock-up in capture code only; no game kit change.
+- Not decided yet: whether the look is adopted. That waits for the designer's read of the sheet.
