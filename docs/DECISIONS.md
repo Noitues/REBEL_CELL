@@ -5313,3 +5313,9 @@ Designer's words, then the target state.
 - Map: "is this a representative in game view of the city? Its so over saturated in the whites and greens". Then: the
   central park around Solace gets green variations and colour variation in bushes and trees; "for the highlighted raid
   paths we find a way to desaturate that some...so agressive" -> softer, less saturated path highlight, still readable.
+
+## 2026-12-02 CY11 review: netrun road redo (CY12)
+- CY11 road read as water (whole street a mirror, horizontal streaks, lane paint gone). Asked: "Redo the road with dry
+  asphalt and only scattered puddles?" Designer: "Yes try the dry asphalt and scattered puddles that reflect light".
+- Target: dry, grimy, lit asphalt with visible worn lane paint; reflections of the neon / windows only inside scattered
+  puddle patches (well under half the road); no full-road mirror, no horizontal streaks. CY11 cut, park and paths kept.
