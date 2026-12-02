@@ -12457,3 +12457,11 @@ that branch). Designer's words:
 Next steps ordered: (1) a design pass on the concept to confirm the vision and realize it in the temp prototype;
 (2) an analysis of the current content: how each family of power generators is affected and how to solidify each.
 Mainline: no new fight content is started after BOSS4 lands until the designer rules (coordinator default).
+
+### 2026-12-02: Designer: four-wedge design pass answers (sheet in `docs/design/v2/FOUR_WEDGE_DESIGN_PASS.md`, branch claude/four-wedge-proto-abf076 4bd730186)
+Designer: "1. A 2. A 3. A 4. A 5. A. Just make the Target All card cost 2 energy 6. A 7. B"
+1 A: everyone has the basics (AMP, RANGE); a build adds about two power-up families that combo. 2 A: power-ups come
+from a deck (draw 5, cycle). 3 A: a status card on HEAL cleanses only the wedges the heal reaches. 4 A: a pointed
+corp wedge acts twice plus the enemy's status. 5 A: TARGET ALL at full value, the card costs 2 energy. 6 A: a buff on
+a pointed wedge counts for both activations. 7 B: a broken wedge flips to the other side (takeover stays).
+Next: rebuild the side prototype to this, then the content-family analysis. Side prototype only; not adopted.
