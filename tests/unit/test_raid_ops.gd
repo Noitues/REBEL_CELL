@@ -16,7 +16,7 @@ const CAMP := "res://tests/fixtures/b_raid/campaign_rounds.json"
 ## SY4b: the v42 re-recorded bot campaigns (route slots, new site-raid sizes) no longer reach a round with
 ## `pierce_behind` (the star-4 Marksman pierce; it came only from the v41 campaigns). Left for a crafted case.
 ## SY24 (C6): the eight new weapons carry their effect as ops rows the census reads, but the port evaluates the effect from the weapon flags in RaidActs.w_calc / the resolver (as the page does); the goldens hold weaponC6 0 and no new weapon, so these fields are never read from a row here (test_sy24_raid_c6 runs each effect).
-const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind", "arc_jumps", "arc_range", "aura", "burn_ticks", "corrupt_dot", "corrupt_spread", "corrupt_spread_r", "corrupt_ticks", "disrupt_ticks", "freeze_ticks", "held", "pierce_shield", "ramp_max", "ramp_step", "slow_ticks", "stun_ticks", "trap_burn_dot", "trap_uses"]
+const NOT_YET_LIVE_FIELDS := ["vs_hurt_dmg", "skeet_dmg", "pierce_behind", "arc_jumps", "arc_range", "aura", "burn_ticks", "corrupt_dot", "corrupt_spread", "corrupt_spread_r", "corrupt_ticks", "disrupt_ticks", "freeze_ticks", "held", "pierce_shield", "ramp_max", "ramp_step", "slow_ticks", "stun_ticks", "trap_burn_dot", "trap_uses", "orbit_delay", "orbit_radius", "split_missiles"]  # SY33: the Pod / Strike Marker fields are live only behind rWeapon6b (goldens run at 0)
 ## SY3: r_extra_trait (the extra-trait talent) likewise came only from the v39 bot campaigns.
 ## SY23 (C5): the four new unit rules fire only at the levers 1, in the re-recorded V51 goldens (test_pv1_golden_parity) and test_sy23_raid_c5; this
 ## test replays the legacy set (levers 0, no new unit).
