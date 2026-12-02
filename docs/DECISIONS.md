@@ -5325,3 +5325,10 @@ Designer's words, then the target state.
   on hold till that comes back. Boss is sort of in the same boat."
 - NW5 text review (4 questions) and HF2 text review (5 questions) stay open, unanswered; no visual iteration on either
   until the designer returns with the combat design. City: designer reviews CY11/CY12 then gives the merge OK.
+
+## 2026-12-02 CY12 review: road puddles and lane lines (CY13)
+- Designer: "Vlump the puddles into big blobs, make the reflections fuzzy a little and address the lane lines as you
+  suggest" ("vlump" read as "clump").
+- Target: puddles merged into a few big irregular blobs (not many small speckles); reflections inside them slightly
+  blurred / soft, no blocky rectangles; lane lines less tidy and less busy: fewer marked lanes, uneven worn dashes with
+  grime over them, not crisp evenly spaced white bars across every lane. Dry base, coverage ~10-25 %, no streaks kept.
