@@ -7,6 +7,8 @@
 const path=require("path");
 const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;
 const N=+process.argv[2]||10,M=+process.argv[3]||300,S0=+process.argv[4]||1;
+const addB=(C,cls)=>{const o=structuredClone(C.crew[0]);o.id=C.oidN++;o.cs="Bn"+o.id;o.cls=cls;o.spot=null;delete o.wheel;o.tal=[];C.crew.push(o);if(C.ops&&!C.ops.includes(cls))C.ops.push(cls)};/* G3=1 (v70-1): two benched operatives of other classes join at move 30, and an assist: move is taken 30% of the time (the assist moves are reachable) */
+const G3=!!process.env.G3;let asm=0;
 let throws=0,stuck=0,broke=0,total=0,placed=0,refused=0,talentMoves=0,replaced=0,discarded=0,skipMoves=0,hol=0;const G1C=!!process.env.G1C;/* G1C=1 (v68-3): the first operative holds SECOND HOLSTER from move 60, so holster: moves are in the legal list */
 const inv=(C,where)=>{for(const o of C.crew){if(!o.wheel)continue;const w=o.wheel;const own=[w.core,...w.seg].filter(x=>x).sort().join();if(own!==o.tal.slice().sort().join()){broke++;console.log("BROKEN wheel vs tal",where,o.cs,own,"|",o.tal.join());return}
   if(w.seg.length!==9){broke++;console.log("BROKEN seg length",where,o.cs);return}}};
@@ -27,7 +29,9 @@ for(let k=0;k<N;k++){const seed=S0+k;let r=(seed*2654435761)>>>0;const rnd=()=>{
           if(ok===null)break;if(!ok&&g>5)o.offers.shift()}
         inv(C,seed+":"+i)}}
     const TL=L.filter(m=>/^talent:/.test(m.id));/* G1b: a legal talent move (a waiting offer) is taken half the time, so the legal list's placements are exercised */let id=(TL.length&&rnd()<0.5?TL[Math.floor(rnd()*TL.length)]:L[Math.floor(rnd()*L.length)]).id;if(G1C&&rnd()<0.3){const q=L.filter(m=>/^holster:/.test(m.id));if(q.length)id=q[Math.floor(rnd()*q.length)].id}
-    try{const ok=X.doMove(C,id);total++;if(ok&&/^holster:/.test(id))hol++;if(ok&&/^talent:/.test(id)){talentMoves++;if(/@skip$/.test(id))skipMoves++}}catch(e){throws++;console.log("THROW",seed,i,id,String(e.stack).split("\n").slice(0,3).join(" | "));break}
+    if(G3&&i===30){addB(C,["HACKER","GUNNER","FIXER","SAPPER"][seed%4]);addB(C,["SAPPER","FIXER","GUNNER","HACKER"][seed%4])}
+    if(G3&&rnd()<0.3){const q=L.filter(m=>/^assist:/.test(m.id));if(q.length)id=q[Math.floor(rnd()*q.length)].id}
+    try{const ok=X.doMove(C,id);total++;if(ok&&/^assist:/.test(id))asm++;if(ok&&/^holster:/.test(id))hol++;if(ok&&/^talent:/.test(id)){talentMoves++;if(/@skip$/.test(id))skipMoves++}}catch(e){throws++;console.log("THROW",seed,i,id,String(e.stack).split("\n").slice(0,3).join(" | "));break}
     inv(C,seed+":"+i)}
   console.log("seed",seed,"screen",C.screen,"moves",C.moves,"wheels",C.crew.filter(o=>o.wheel).length)}
-console.log(`fuzz: ${N} campaigns, ${total} moves, throws ${throws}, no-legal-move ${stuck}, wheel breaks ${broke}, placements ${placed}, refused ${refused}, talent moves ${talentMoves}, replace placements ${replaced}, discards (direct) ${discarded}, discard moves (legal list) ${skipMoves}${G1C?`, holster moves ${hol}`:""}`);process.exit(throws||stuck||broke?1:0);
+console.log(`fuzz: ${N} campaigns, ${total} moves, throws ${throws}, no-legal-move ${stuck}, wheel breaks ${broke}, placements ${placed}, refused ${refused}, talent moves ${talentMoves}, replace placements ${replaced}, discards (direct) ${discarded}, discard moves (legal list) ${skipMoves}${G1C?`, holster moves ${hol}`:""}${G3?`, assists ${asm}`:""}`);process.exit(throws||stuck||broke?1:0);

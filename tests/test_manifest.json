@@ -1341,6 +1341,18 @@
 			"seconds": 15.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_sy30_g3_fight.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy30_g3_raid.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_sy30_g3_campaign.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_sy29_g2.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

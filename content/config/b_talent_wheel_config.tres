@@ -29,9 +29,6 @@ w2_talents = {
 "bench_major": true,
 "display_name": "BANKER",
 "kind": "MAJOR",
-"needs": {
-"assist": "assists"
-},
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next payload free.",
@@ -215,9 +212,6 @@ w2_talents = {
 "bench_major": true,
 "display_name": "FAST LEARNER",
 "kind": "MAJOR",
-"needs": {
-"assist": "assists"
-},
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 payload.",
@@ -227,9 +221,6 @@ w2_talents = {
 "bench_major": true,
 "display_name": "MENDER",
 "kind": "MAJOR",
-"needs": {
-"assist": "assists"
-},
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge.",
@@ -425,9 +416,6 @@ w2_talents = {
 "TRAINER": {
 "display_name": "TRAINER",
 "kind": "MAJOR",
-"needs": {
-"netrun": "assists"
-},
 "old_tier": "MAJOR",
 "raid_effect_ids": ["G_TRAIN"],
 "text_netrun": "Each bench assist can be used twice in a fight instead of once.",

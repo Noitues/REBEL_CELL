@@ -6,6 +6,8 @@ const path=require("path");
 const X=require(path.join(__dirname,"..","balance","load.js"));
 X.FCS.bot=1;
 const N=+process.argv[2]||10,M=+process.argv[3]||300,S0=+process.argv[4]||1;
+const addB=(C,cls)=>{const o=structuredClone(C.crew[0]);o.id=C.oidN++;o.cs="Bn"+o.id;o.cls=cls;o.spot=null;delete o.wheel;o.tal=[];C.crew.push(o);if(C.ops&&!C.ops.includes(cls))C.ops.push(cls)};/* G3=1 (v70-1): two benched operatives of other classes join at move 30, and an assist: move is taken 30% of the time (the assist moves are reachable) */
+const G3=!!process.env.G3;let asm=0;
 let throws=0,stuck=0,mism=0,total=0,picks=0,moved=0,hol=0,mend=0;const G1C=!!process.env.G1C;/* G1C=1 (v68-3): wheel2 on; the first operative holds SECOND HOLSTER and a benched FIXER holds MENDER / BANKER / FAST LEARNER, so holster: and mend: moves are reachable */
 for(let k=0;k<N;k++){const seed=S0+k;let r=(seed*2654435761)>>>0;const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
   const C=X.newCampaign(seed);X.setCUR(C);const old=X.DEV.LOG.post;
@@ -17,7 +19,9 @@ for(let k=0;k<N;k++){const seed=S0+k;let r=(seed*2654435761)>>>0;const rnd=()=>{
     if(G1C&&(i===160||i===230)&&C.cellOn){C.hqHp=Math.max(1,C.hqMax-3);X.cellSync(C);C.cell.mq=Math.min(2,C.cell.rootDmg.length)}
     /* bias: on the cell screens a pending pick is placed now and then, and a placed sticker is moved now and then */
     let id=L[Math.floor(rnd()*L.length)].id;if(G1C&&rnd()<0.3){const q=L.filter(m=>/^(holster|mend):/.test(m.id));if(q.length)id=q[Math.floor(rnd()*q.length)].id}
-    try{const ok=X.doMove(C,id);total++;if(ok&&/^doc:pick/.test(id))picks++;if(ok&&/^doc:move/.test(id))moved++;if(ok&&/^holster:/.test(id))hol++;if(ok&&/^mend:/.test(id))mend++}catch(e){throws++;console.log("THROW",seed,i,id,String(e.stack).split("\n").slice(0,3).join(" | "));break}
+    if(G3&&i===30){addB(C,["HACKER","GUNNER","FIXER","SAPPER"][seed%4]);addB(C,["SAPPER","FIXER","GUNNER","HACKER"][seed%4])}
+    if(G3&&rnd()<0.3){const q=L.filter(m=>/^assist:/.test(m.id));if(q.length)id=q[Math.floor(rnd()*q.length)].id}
+    try{const ok=X.doMove(C,id);total++;if(ok&&/^assist:/.test(id))asm++;if(ok&&/^doc:pick/.test(id))picks++;if(ok&&/^doc:move/.test(id))moved++;if(ok&&/^holster:/.test(id))hol++;if(ok&&/^mend:/.test(id))mend++}catch(e){throws++;console.log("THROW",seed,i,id,String(e.stack).split("\n").slice(0,3).join(" | "));break}
     if(C.cellOn&&C.cell.rootDmg.length!==Math.max(0,Math.min(C.hqMax,C.hqMax-C.hqHp))){mism++;console.log("MISMATCH wedges",seed,i,id)}}
   console.log("seed",seed,"screen",C.screen,"moves",C.moves,"cell",JSON.stringify({ms:C.cell.ms.length,doc:Object.keys(C.cell.doc).length,dmg:C.cell.rootDmg.length}))}
-console.log(`fuzz: ${N} campaigns, ${total} moves, throws ${throws}, no-legal-move ${stuck}, wedge mismatches ${mism}, picks ${picks}, moves ${moved}${G1C?`, holster ${hol}, mend ${mend}`:""}`);process.exit(throws||stuck||mism?1:0);
+console.log(`fuzz: ${N} campaigns, ${total} moves, throws ${throws}, no-legal-move ${stuck}, wedge mismatches ${mism}, picks ${picks}, moves ${moved}${G1C?`, holster ${hol}, mend ${mend}`:""}${G3?`, assists ${asm}`:""}`);process.exit(throws||stuck||mism?1:0);

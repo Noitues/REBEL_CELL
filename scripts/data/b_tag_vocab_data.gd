@@ -32,6 +32,8 @@ extends BContentData
 ## Object type ASSIST and corp axis boss_ability: schema (field names) and rows (empty until their gap drops).
 @export var assist_schema: PackedStringArray = PackedStringArray()
 @export var assist_rows: Array = []
+## SY30 (G3, rule 8): the TRAINER row of assists.json ({major, netrun, raid}); the rule itself lives in code behind lever assist2.
+@export var assist_trainer: Dictionary = {}
 @export var boss_ability_schema: PackedStringArray = PackedStringArray()
 @export var boss_ability_rows: Array = []
 

@@ -42,6 +42,7 @@ const PROTO_IDS: Dictionary = {
 	"xp4": "XP4",
 	"xp5": "XP5",
 	"armory_rule": "armoryRule",
+	"assist2": "assist2",
 	"dev_bar_hp": "devBarHp",
 	"dev_decoy_hp": "devDecoyHp",
 	"dev_hp": "devHp",
@@ -107,6 +108,11 @@ const PROTO_IDS: Dictionary = {
 	"flank_from_doc": "flankFromDoc",
 	"flank_ndoc": "flankNDoc",
 	"flank_sup": "flankSup",
+	"as_bank": "asBank",
+	"as_act": "asAct",
+	"as_shot": "asShot",
+	"as_jam": "asJam",
+	"as_mend": "asMend",
 	"dc_gate": "dcGate",
 	"syn_long_pct": "synLongPct",
 	"syn_jam": "synJam",
@@ -414,6 +420,8 @@ const PROTO_IDS: Dictionary = {
 @export var xp5: int = 0
 ## v44 armory (0/1, set by the campaign lever of the same name): 1 = the full shop is the ARMORY and is open only in the setup of round 1; from round 2 it shrinks to the RESUPPLY
 @export var armory_rule: int = 0
+## v70 G3 (set from the campaign lever assist2 by raidCfg, 0 in a scenario): 1 = the operatives not in the raid offer their class assist once per raid state, while planning a round (s.asB; moves assist:OID@TARGET)
+@export var assist2: int = 0
 ## BARRICADE device hp
 @export var dev_bar_hp: int = 0
 ## DECOY hp
@@ -572,6 +580,26 @@ const PROTO_IDS: Dictionary = {
 @export_group("Flanker")
 ## Flanker: shots an operator loses per hit
 @export var flank_sup: int = 0
+
+@export_group("G3 BANKER rider (raid)")
+## G3 BANKER rider (raid): credits off the next weapon / device / mod buy (price floor 1)
+@export var as_bank: int = 0
+
+@export_group("G3 FAST LEARNER rider (raid)")
+## G3 FAST LEARNER rider (raid): extra tick-1 actions for the first fielded operative with a shooting weapon
+@export var as_act: int = 0
+
+@export_group("G3 GUNNER bench assist (raid)")
+## G3 GUNNER bench assist (raid): damage of the one KINETIC shot at tick 0 (armor and shield apply)
+@export var as_shot: int = 0
+
+@export_group("G3 HACKER bench assist (raid)")
+## G3 HACKER bench assist (raid): ticks 1 to N of the next round in which every unit on the chosen node is jammed
+@export var as_jam: int = 0
+
+@export_group("G3 MENDER rider (raid)")
+## G3 MENDER rider (raid): hp added to the weakest barricade device
+@export var as_mend: int = 0
 
 @export_group("GATE")
 ## GATE: price

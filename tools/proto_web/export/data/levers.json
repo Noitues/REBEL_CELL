@@ -50,6 +50,95 @@
    "config": "campaign"
   },
   {
+   "id": "assist2",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v70 G3 master lever (designer 2026-12-01, effects-by-class sheet round 3, ruling 2B): 1 = every BENCHED operative (alive, on the roster, not the runner in a netrun, not in the raid) offers its class's bench assist once per fight / raid stop, a free move (no energy, no credits, no turn end): SAPPER a TIME BOMB / a mine, HACKER disable a wedge / jam a node, GUNNER 4 damage / one shot of 4, FIXER 4 GUARD / mend a barricade; the three bench majors add a rider; TRAINER (the runner) lets each assist be used twice in a netrun; 0 = v69-1 exactly",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
+   "id": "assistAct",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v70 G3",
+   "description": "v70 G3: FAST LEARNER rider (raid), extra tick-1 actions for one operative",
+   "config": "campaign"
+  },
+  {
+   "id": "assistBankOff",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v70 G3",
+   "description": "v70 G3: BANKER rider (raid), credits off the next Resupply buy",
+   "config": "campaign"
+  },
+  {
+   "id": "assistDraw",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v70 G3",
+   "description": "v70 G3: FAST LEARNER rider, payloads drawn (netrun)",
+   "config": "campaign"
+  },
+  {
+   "id": "assistGuard",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v70 G3",
+   "description": "v70 G3: FIXER netrun assist GUARD (hits blocked) put on one of your wedges",
+   "config": "campaign"
+  },
+  {
+   "id": "assistHit",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v70 G3",
+   "description": "v70 G3: GUNNER netrun assist damage to a corp wedge (a card-class single-target hit)",
+   "config": "campaign"
+  },
+  {
+   "id": "assistJam",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v70 G3",
+   "description": "v70 G3: HACKER raid assist, ticks of the next round the units on the node stay jammed",
+   "config": "campaign"
+  },
+  {
+   "id": "assistMend",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v70 G3",
+   "description": "v70 G3: MENDER rider, integrity on your weakest wedge (netrun) / hp on the weakest barricade (raid)",
+   "config": "campaign"
+  },
+  {
+   "id": "assistRaidHit",
+   "domain": "campaign",
+   "default": 4,
+   "group": "v70 G3",
+   "description": "v70 G3: GUNNER raid assist, damage of the one shot",
+   "config": "campaign"
+  },
+  {
+   "id": "assistTrainer",
+   "domain": "campaign",
+   "default": 2,
+   "group": "v70 G3",
+   "description": "v70 G3: uses of each bench assist per fight when the runner holds TRAINER (wheel2)",
+   "config": "campaign"
+  },
+  {
+   "id": "assistUses",
+   "domain": "campaign",
+   "default": 1,
+   "group": "v70 G3",
+   "description": "v70 G3: uses of each bench assist per fight (a raid: 1)",
+   "config": "campaign"
+  },
+  {
    "id": "behaviorRule",
    "domain": "campaign",
    "default": 1,
@@ -5521,6 +5610,54 @@
    "default": 0,
    "group": null,
    "description": "v44 armory (0/1, set by the campaign lever of the same name): 1 = the full shop is the ARMORY and is open only in the setup of round 1; from round 2 it shrinks to the RESUPPLY",
+   "config": "raid"
+  },
+  {
+   "id": "asAct",
+   "domain": "raid",
+   "default": 1,
+   "group": "G3 FAST LEARNER rider (raid)",
+   "description": "G3 FAST LEARNER rider (raid): extra tick-1 actions for the first fielded operative with a shooting weapon",
+   "config": "raid"
+  },
+  {
+   "id": "asBank",
+   "domain": "raid",
+   "default": 2,
+   "group": "G3 BANKER rider (raid)",
+   "description": "G3 BANKER rider (raid): credits off the next weapon / device / mod buy (price floor 1)",
+   "config": "raid"
+  },
+  {
+   "id": "asJam",
+   "domain": "raid",
+   "default": 2,
+   "group": "G3 HACKER bench assist (raid)",
+   "description": "G3 HACKER bench assist (raid): ticks 1 to N of the next round in which every unit on the chosen node is jammed",
+   "config": "raid"
+  },
+  {
+   "id": "asMend",
+   "domain": "raid",
+   "default": 2,
+   "group": "G3 MENDER rider (raid)",
+   "description": "G3 MENDER rider (raid): hp added to the weakest barricade device",
+   "config": "raid"
+  },
+  {
+   "id": "asShot",
+   "domain": "raid",
+   "default": 4,
+   "group": "G3 GUNNER bench assist (raid)",
+   "description": "G3 GUNNER bench assist (raid): damage of the one KINETIC shot at tick 0 (armor and shield apply)",
+   "config": "raid"
+  },
+  {
+   "id": "assist2",
+   "domain": "raid",
+   "default": 0,
+   "group": null,
+   "description": "v70 G3 (set from the campaign lever assist2 by raidCfg, 0 in a scenario): 1 = the operatives not in the raid offer their class assist once per raid state, while planning a round (s.asB; moves assist:OID@TARGET)",
    "config": "raid"
   },
   {

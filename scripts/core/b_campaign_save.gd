@@ -24,7 +24,9 @@ const KIND := "rebel_cell.campaign_b"
 ## wheel2 0, the v54 wheel it was played on). 9 = SY29 (G2: the save says `scope2` and `implPrice2`; the doctrines are campaign rules, an
 ## implant is carried by one operative, implants cost 32 to 45, SUPPLY LINES opens a payload page at a netrun start; MIGRATION: a
 ## format 7 or 8 save is read and replays at scope2 0 / implPrice2 0, the v68-3 rules it was played on).
-const VERSION: int = 9
+## 10 = SY30 (G3: the save says `assist2`; the class bench assists are free moves in a fight (`assist:OID@WEDGE`) and in raid planning
+## (`assist:OID@TARGET`); MIGRATION: a format 7, 8 or 9 save is read and replays at assist2 0, the v69-1 rules it was played on).
+const VERSION: int = 10
 ## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
 const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
@@ -57,7 +59,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
-		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "archive": gs.archive.to_dict()}
+		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2, "archive": gs.archive.to_dict()}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -104,15 +106,17 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable())
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
-	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= VERSION else 0  # SY28 migration: format 7 = wheel2 0
+	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= 8 else 0  # SY28 migration: format 7 = wheel2 0
 	if w2 < gs.c.w2:
 		gs.c.w2 = w2
 		gs.sync_w2()
 	# SY29 migration: a format 8 save (and 7) was played at scope2 0 / implPrice2 0; a format 9 save says its own values
-	var s2: int = int(d.get("scope2", 0)) if int(d["version"]) >= VERSION else 0
-	var p2: int = int(d.get("implPrice2", 0)) if int(d["version"]) >= VERSION else 0
-	if s2 != gs.cc.scope2 or p2 != gs.cc.impl_price2:
-		gs.apply_levers({"scope2": s2, "implPrice2": p2})
+	var s2: int = int(d.get("scope2", 0)) if int(d["version"]) >= 9 else 0
+	var p2: int = int(d.get("implPrice2", 0)) if int(d["version"]) >= 9 else 0
+	# SY30 migration: a format 9 save (and 8, 7) was played at assist2 0; a format 10 save says its own value
+	var a2: int = int(d.get("assist2", 0)) if int(d["version"]) >= VERSION else 0
+	if s2 != gs.cc.scope2 or p2 != gs.cc.impl_price2 or a2 != gs.cc.assist2:
+		gs.apply_levers({"scope2": s2, "implPrice2": p2, "assist2": a2})
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

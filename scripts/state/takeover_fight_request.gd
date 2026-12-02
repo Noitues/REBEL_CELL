@@ -51,6 +51,8 @@ var junk_glitch: int = -1
 ## hook skipped) and the three cfg-level minors {fix_start, guard_hits, plating} added to the config.
 var g1: Dictionary = {}
 var g1_adds: Dictionary = {}
+## SY30 (G3, page `asCfg`, lever assist2): the bench assists of the fight ({} = none), see TakeoverFightConfig.assists.
+var assists: Dictionary = {}
 ## SY26 (page `node.b1`): the AUTOCLAVE spec of a boss1 dev scenario, {held: [sites]} ({} = none; the campaign never sets it).
 var b1: Dictionary = {}
 

@@ -1217,8 +1217,149 @@ counts = [{
 "id": "LEFT",
 "modes": ["NETRUN"]
 }]
-assist_schema = PackedStringArray("id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock", "hook")
-assist_rows = []
+assist_schema = PackedStringArray("id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock", "hook", "netrun_line", "raid_line", "netrun_effect", "raid_effect", "numbers", "riders", "lever", "new_1201")
+assist_rows = [{
+"class": "SAPPER",
+"family": null,
+"hook": null,
+"id": "b_assist_sapper",
+"lever": "assist2",
+"netrun_effect": "charge.set kind bomb on a corp wedge (the TIME BOMB card's chargeSet)",
+"netrun_line": "Put a TIME BOMB on one corp wedge, free",
+"numbers": {
+"netrun": {},
+"raid": {}
+},
+"object_type": "ASSIST",
+"raid_effect": "MINE device placed through addDev + placeDev (the bought mine's checks and burst)",
+"raid_line": "Drop a mine on any node",
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid": "one operative gets 1 more tick-1 action"
+}],
+"scope": "BOTH",
+"uses": 1
+}, {
+"class": "HACKER",
+"family": null,
+"hook": null,
+"id": "b_assist_hacker",
+"lever": "assist2",
+"netrun_effect": "the scrambled list (the SCRAMBLE card): the wedge's protocol does not run this END TURN",
+"netrun_line": "Disable one corp wedge for a turn",
+"numbers": {
+"netrun": {},
+"raid": {
+"jam_ticks": 2
+}
+},
+"object_type": "ASSIST",
+"raid_effect": "u.jam on every unit on the node in ticks 1 to asJam of the next round (the JAMMER state: it skips its next step)",
+"raid_line": "Jam every unit on one node for 2 ticks",
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid": "one operative gets 1 more tick-1 action"
+}],
+"scope": "BOTH",
+"uses": 1
+}, {
+"class": "GUNNER",
+"family": null,
+"hook": null,
+"id": "b_assist_gunner",
+"lever": "assist2",
+"netrun_effect": "hit() single target, card damage class (shield and ADAPT apply; no runner talent or implant adds)",
+"netrun_line": "Deal 4 to one corp wedge",
+"numbers": {
+"netrun": {
+"damage": 4
+},
+"raid": {
+"damage": 4
+}
+},
+"object_type": "ASSIST",
+"raid_effect": "one KINETIC hit at tick 0 of the next round on a unit in an operative's reach (armor and shield apply)",
+"raid_line": "One shot of 4 at any unit in sight",
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid": "one operative gets 1 more tick-1 action"
+}],
+"scope": "BOTH",
+"uses": 1
+}, {
+"class": "FIXER",
+"family": null,
+"hook": null,
+"id": "b_assist_fixer",
+"lever": "assist2",
+"netrun_effect": "s.guard of the wedge + 4 (hits blocked)",
+"netrun_line": "Put 4 GUARD on one of your wedges",
+"numbers": {
+"netrun": {
+"guard": 4
+},
+"raid": {}
+},
+"object_type": "ASSIST",
+"raid_effect": "a barricade device to its full hp (devHp0)",
+"raid_line": "Fully mend one barricade",
+"rarity5": null,
+"restock": null,
+"riders": [{
+"major": "MENDER",
+"netrun": "+2 integrity on your weakest wedge",
+"raid": "+2 hp on your weakest barricade"
+}, {
+"major": "BANKER",
+"netrun": "your next payload is free",
+"raid": "your next Resupply buy costs 2 less"
+}, {
+"major": "FAST LEARNER",
+"netrun": "draws 1 payload",
+"raid": "one operative gets 1 more tick-1 action"
+}],
+"scope": "BOTH",
+"uses": 1
+}]
+assist_trainer = {
+"major": "TRAINER",
+"netrun": "each bench assist can be used 2 times in a fight (the runner holds it)",
+"raid": "none (the raid line is the extra upgrade option)"
+}
 boss_ability_schema = PackedStringArray("id", "boss", "name", "body", "speed", "layer", "reach", "approach", "entry", "focus", "group", "armor", "shield", "hp", "damage_type", "target_state", "segment_state", "punishes_family", "switched_off_by", "site_name", "text", "levers", "hook")
 boss_ability_rows = [{
 "boss": "AUTOCLAVE",
