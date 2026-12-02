@@ -32,7 +32,10 @@ w2_talents = {
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next payload free.",
+"text_old": {
 "text_raid": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next Resupply buy cost 2 less."
+},
+"text_raid": "While benched: after any netrun or raid, gain 4 credits."
 },
 "COMBO": {
 "display_name": "CHAIN RUNNER",
@@ -215,7 +218,10 @@ w2_talents = {
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 payload.",
+"text_old": {
 "text_raid": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also gives one operative one more action this round."
+},
+"text_raid": "While benched: after any netrun or raid, each operative that took part gains 1 XP."
 },
 "MENDER": {
 "bench_major": true,
@@ -224,7 +230,10 @@ w2_talents = {
 "old_tier": "MAJOR",
 "raid_effect_ids": [],
 "text_netrun": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge.",
+"text_old": {
 "text_raid": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest barricade."
+},
+"text_raid": "While benched: after any netrun or raid, repair 1 /root integrity of your choice."
 },
 "OVERRIDE": {
 "display_name": "OVERRIDE",

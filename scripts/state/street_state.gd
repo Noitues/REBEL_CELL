@@ -46,6 +46,10 @@ var hp_at: Dictionary = {}
 var fight_n: int = 0
 var rack_healed: int = 0
 var mid_taken: bool = false
+## SY31 (G4, page `nrLedger` `C.run.fi`, lever implFree2): the free implants of this netrun, 1 once an event / stash (`fi_s`) or the final boss (`fi_b`)
+## offered one. Not in the digest: a save replays its moves, and a replay rebuilds it.
+var fi_s: int = 0
+var fi_b: int = 0
 var lost_cr: int = 0
 var banked_cr: int = 0
 

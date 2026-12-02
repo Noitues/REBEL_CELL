@@ -2861,7 +2861,7 @@ w2.AP.netrun,"Your sticker hits ignore shields, ADAPT and dampening on corp wedg
 w2.AP.raid,Its hits ignore armor.
 w2.BANK.name,BANKER
 w2.BANK.netrun,"While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next sticker free."
-w2.BANK.raid,"While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next Resupply buy cost 2 less."
+w2.BANK.raid,"While benched: after any netrun or raid, gain 4 credits."
 w2.COMBO.name,CHAIN RUNNER
 w2.COMBO.netrun,"After you take a wedge, your next sticker this turn costs 1 less."
 w2.COMBO.raid,"After it kills a unit, it acts once more at once."
@@ -2924,10 +2924,10 @@ w2.HOLSTER.netrun,One sticker you choose always starts in your opening hand.
 w2.HOLSTER.raid,Holds one more weapon.
 w2.LEARN.name,FAST LEARNER
 w2.LEARN.netrun,"While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 sticker."
-w2.LEARN.raid,"While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also gives one operative one more action this round."
+w2.LEARN.raid,"While benched: after any netrun or raid, each operative that took part gains 1 XP."
 w2.MENDER.name,MENDER
 w2.MENDER.netrun,"While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge."
-w2.MENDER.raid,"While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest barricade."
+w2.MENDER.raid,"While benched: after any netrun or raid, repair 1 /root integrity of your choice."
 w2.OVERRIDE.name,OVERRIDE
 w2.OVERRIDE.netrun,"When a disable wears off a corp wedge, that wedge takes 3."
 w2.OVERRIDE.raid,"When a jam wears off a unit, that unit takes 3."

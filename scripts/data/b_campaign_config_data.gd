@@ -352,6 +352,8 @@ const PROTO_IDS: Dictionary = {
 	"assist_raid_hit": "assistRaidHit",
 	"assist_trainer": "assistTrainer",
 	"assist_uses": "assistUses",
+	"impl_free2": "implFree2",
+	"assist_raid": "assistRaid",
 }
 
 @export_group("(no group)")
@@ -1271,6 +1273,14 @@ const PROTO_IDS: Dictionary = {
 @export var assist_trainer: int = 0
 ## v70 G3: uses of each bench assist per fight (a raid: 1)
 @export var assist_uses: int = 0
+
+@export_group("v71 G4 (designer 2026-12-01)")
+## v71 G4 (designer 2026-12-01): 1 = a netrun (one street) hands out at most TWO free implants: ONE from an event or stash (the first such offer that shows one) and ONE from the street's final boss (a pick of two; no implant where that boss's clear pays a doctrine pick: the first claimed site of a milestone tier); elites and mid-street racks pay their card offer only; raids pay no implant; shops, paid offers and the recruit pair are untouched; 0 = the v70-1 page exactly
+@export var impl_free2: int = 0
+
+@export_group("v71 G4 (with assist2 1)")
+## v71 G4 (with assist2 1): 1 = the bench assists are also offered in raids (G3 as built: the assist move, the raid panel rows, the bot use and the raid halves of the three bench-major riders); 0 = netrun combats only (designer 2026-12-01: no active bench actions in raids); the raid lines move to raid_old in assists.json
+@export var assist_raid: int = 0
 
 
 func kind_name() -> String:

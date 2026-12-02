@@ -352,3 +352,5 @@ assist_mend = 2
 assist_raid_hit = 4
 assist_trainer = 2
 assist_uses = 1
+impl_free2 = 1
+assist_raid = 0
