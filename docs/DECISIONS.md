@@ -18818,3 +18818,17 @@ wait for content). Next drop: C8 (offer table, events as data, pool sizes).
   3A opening-bonus implants become triggers (bench and street reached); 4B no signature per build beyond W_WRECK,
   W_GHOST, GUNNER assist; 5A name reads become tag reads (AREA keyword); 6A raid lures / spotting / kit stay devices;
   7A remove the rejected scaffolding levers (talentBoth, gapC1, implantRaid).
+
+## 2026-12-02 HQB1 (OVERNIGHT default, designer to confirm): the Autoclave as the campaign's corp HQ fight, lever `bossHq`
+- New port-only lever `bossHq` (0 / 1, default 0) in the hand-written `content/config/b_port_config.tres` (`BPortConfigData`, outside the
+  generated configs so the importer and its counts never touch it; read into `TakeoverContent.levers` like the others). At 0 the HQ fight is
+  the stub, bit for bit (every golden). At 1 the street fight request of the HQ boss node (`StreetSession.fight_request`) carries the boss1
+  spec: `held` = the tier 3 sites in state "claimed" at that moment, kept to the sites boss_abilities names (`TakeoverBoss1.hq_spec`);
+  `boss1Ruled` as shipped. `TakeoverSetup` builds the AUTOCLAVE when `bossProto` OR `bossHq` is above 0 (dev scenarios still need
+  `bossProto`). Win / loss = the fight's normal win / loss; the extra-tough Heat 100 retry raid after a boss loss is NOT built here.
+- Boss pool: `boss_pool` in the same resource, `["boss1"]`. `TakeoverBoss1.hq_pick(seed, C)` returns the only entry with no stream drawn;
+  with two or more it draws on the named stream `RngStreams.BOSS_PICK_STREAM` made on demand from the campaign seed (no saved stream
+  moves, nothing to save). A pick other than "boss1" gives no spec until that boss exists.
+- Save format 12: the save says `bossHq`; a format 7 to 11 save replays at bossHq 0 (the assist2 / assistRaid / implFree2 reads keep their
+  format-11 threshold). Tests: tests/unit/test_hqb1_hq_boss.gd (preview == result, bot reaches the AUTOCLAVE HQ fight, flow, pool, save).
+- Q for the designer: default 0 or 1 for the playable build? A site claimed then retaken by the corp ("taken") is not held.

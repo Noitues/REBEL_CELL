@@ -72,7 +72,7 @@ func test_old_newer_foreign_and_broken_saves_are_refused() -> void:
 
 func test_sy28_a_format_7_save_migrates_to_wheel2_0() -> void:
 	var sv: Dictionary = BCampaignSave.save(_short())
-	assert_eq(BCampaignSave.VERSION, 11, "SY31 bumped the save format to 11 (assistRaid, implFree2; SY30: 10 = the save says assist2; SY29: 9 = the save says scope2 and implPrice2; SY28: 8 = wheel2)")
+	assert_eq(BCampaignSave.VERSION, 12, "HQB1 bumped the save format to 12 (bossHq; SY31: 11 = assistRaid, implFree2; SY30: 10 = the save says assist2; SY29: 9 = the save says scope2 and implPrice2; SY28: 8 = wheel2)")
 	assert_true(sv.has("wheel2"), "a format 8 or 9 save says the campaign's wheel2")
 	var old: Dictionary = sv.duplicate(true)
 	old["version"] = 7
