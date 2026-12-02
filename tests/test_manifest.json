@@ -1277,6 +1277,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_vp1p_panel_pictograms.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ptt3_talent_art.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
