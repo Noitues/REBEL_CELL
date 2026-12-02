@@ -45,8 +45,8 @@ const fresh=s=>{const C=X.newCampaign(s);X.setCUR(C);const pair=X.CMA_BOT.PAIRS[
  const base=X.wsLvOf?0:0;const lv=X.wsLv?X.wsLv(C):null;
  C.crew.length;
  const L0=X.AM.LVDEF.devBarHp;const o=(typeof X.wsLv==="function")?X.wsLv(C):null;if(o)ck(o.devBarHp===L0+1,"HARDLINE adds 1 to the barricade hp lever")}
-/* 5. BENCH talents, CELL DISCIPLINE, SCORCHED, held count */
-{const C=fresh(seed);const K=C.cell;X.CMA_BOT.runOne(seed,{C,stop:c=>c.screen==="nreward"});
+/* 5. BENCH talents, CELL DISCIPLINE, SCORCHED, held count (pinned wheel2 0: this block tests the pre-wheel2 bench rules; the wheel2 rules are in g1c_checks.js) */
+{const w20=X.CL.wheel2;X.CL.wheel2=0;const C=fresh(seed);X.CL.wheel2=w20;const K=C.cell;X.CMA_BOT.runOne(seed,{C,stop:c=>c.screen==="nreward"});
  ck(C.screen==="nreward","bot reaches the first netrun-complete page");
  const a=C.crew[0];const bn={id:99,cs:"BENCHED",cls:"GUNNER",lv:1,xp:0,tal:["BANK","LEARN","MENDER","NOPE"],traits:[],deck:[]};C.crew.push(bn);C.bench.push(99);
  C.hqHp=C.hqMax-2;X.cellSync(C);const cr0=C.credits,xp0=a.xp,hq0=C.hqHp,runs0=K.runs;const r=X.cellAfterNetrun(C);

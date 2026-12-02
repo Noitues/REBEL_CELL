@@ -59,5 +59,6 @@ grows = {
 "value": 1,
 "what": "reach"
 }
+retired_wheel2 = false
 id = &"b_talent_w_relay"
 proto_id = "W_RELAY"

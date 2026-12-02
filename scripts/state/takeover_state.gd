@@ -81,6 +81,21 @@ var drawing: bool = false
 ## SY26 (page `s.b1`): the AUTOCLAVE state, {} on every other fight (see TakeoverBoss1). `held` may be changed by a dev
 ## panel between END TURNs (not a move).
 var b1: Dictionary = {}
+## SY28 (G1b, page g1Init; only read with cfg.g1): the area payload's hit wedges (RESONANCE), the SIGNAL BOOST scrambles carried
+## {wedge: turns}, HEADHUNTER paid, the credits the talents earned this fight, OVERSEER payloads used, the CHAIN RUNNER discount,
+## EDGE used this turn, a CORE-signature rule acted on this hit, the payload being played, STATIC BURST's shield skip, a WRECKER
+## repeat running.
+var g1ag: Array = []
+var g1sx: Dictionary = {}
+var g1_head_done: bool = false
+var g1cr: int = 0
+var g1ov: int = 0
+var g1cd: int = 0
+var g1edge: bool = false
+var g1sig: bool = false
+var g1card: TakeoverCardState = null
+var g1ign: bool = false
+var g1wr_now: bool = false
 
 
 ## Number of segments the runner owns.

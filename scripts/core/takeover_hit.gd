@@ -48,6 +48,8 @@ static func hit_mods(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src
 			if h.owner == TakeoverSegmentState.OWNER_CORP and h.type == TYPE_FIREWALL:
 				d = mini(d, C.lv("cntFbCap"))
 				break
+	if card and TakeoverG1.on(s):
+		d = TakeoverG1.mods(s, i, d, x)  # SY28 (G1b, page g1Mods): the talents' payload damage, last
 	return d
 
 
@@ -59,6 +61,11 @@ static func hit(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: Str
 		return 0
 	var C: TakeoverContent = x.C
 	var ev: TakeoverEvent = x.ev
+	# SY28 (G1b, page hit `g1x`): a payload hit on a corp wedge runs the talents' after-hit rules (TakeoverG1.after)
+	var g1x: bool = TakeoverG1.on(s) and src == "" and s.ph == "play" and ev.is_card_act() and g.owner == TakeoverSegmentState.OWNER_CORP
+	var g1mk: bool = g1x and s.marks.has(i)
+	if g1x:
+		s.g1sig = false
 	d = hit_mods(s, i, d, x, src)
 	var corp: bool = g.owner == TakeoverSegmentState.OWNER_CORP
 	var mir: bool = s.aoe and corp and g.type == TYPE_ICE and String(s.cfg.cnt.get("k", "")) == "mirror"
@@ -69,6 +76,8 @@ static func hit(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: Str
 	if g.is_ours() and src == SRC_PRO and ev.act_side == TakeoverEvent.SIDE_CORP and ev.act_i >= 0 and int(s.cm.get(i, 0)) != 0:
 		sv = ev.act_i
 	var r: int = hit0(s, i, d, x, src)
+	if g1x and r > 0:
+		TakeoverG1.after(s, i, x, g1mk, s.g1sig)
 	if s.aoe and r > 0 and corp and g.owner == TakeoverSegmentState.OWNER_CORP and g.hp > 0:
 		TakeoverHooks.fire(s, "area_hit", x, i)
 	if mir and d > 0:
@@ -223,6 +232,9 @@ static func flip(s: TakeoverState, i: int, x: TakeoverOpContext) -> void:
 	if not g.is_ours():
 		return
 	ev.took.append(i)
+	if TakeoverG1.on(s) and int(s.cfg.g1.get("head", 0)) > 0 and not s.g1_head_done:  # SY28 HEADHUNTER: the first take pays
+		s.g1_head_done = true
+		s.g1cr += int(s.cfg.g1["head"])
 	if s.ph == "end":
 		s.bonus_e += s.cfg.chain_energy
 	else:
@@ -363,7 +375,10 @@ static func fire_charges(s: TakeoverState, list: Array, x: TakeoverOpContext) ->
 			if String(c["k"]) == "bomb" and g.owner == TakeoverSegmentState.OWNER_CORP:
 				var a0: bool = s.aoe
 				s.aoe = true
-				hit(s, i, int(c["dmg"]) + db, x)
+				var g1f: int = int(s.cfg.g1.get("fuse", 0))  # SY28 FUSE, then SHRAPNEL (page g1Bomb)
+				hit(s, i, int(c["dmg"]) + db + g1f, x)
+				if TakeoverG1.on(s):
+					TakeoverG1.bomb(s, i, x, int(c["dmg"]) + db + g1f)
 				if int(c.get("sp", 0)) > 0:
 					for j in TakeoverRules.nbx(s, i, "p"):
 						if s.segs[j].owner == TakeoverSegmentState.OWNER_CORP:

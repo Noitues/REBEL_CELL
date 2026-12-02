@@ -205,6 +205,13 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.ghost = q.ghost
 	c.cell_open = q.cell_open.duplicate()
 	c.tal_open = q.tal_open.duplicate()
+	if not q.g1.is_empty():  # SY28 (G1b, page g1NetApply): the talent numbers, and TRIGGER / PATCH / RIG on the config
+		c.g1 = q.g1.duplicate(true)
+		c.fix_start += int(q.g1_adds.get("fix_start", 0))
+		c.guard_hits += int(q.g1_adds.get("guard_hits", 0))
+		var rig: int = int(q.g1_adds.get("plating", 0))
+		if rig > 0:
+			c.start_rs[TakeoverG1.ST_PLATING] = int(c.start_rs.get(TakeoverG1.ST_PLATING, 0)) + rig
 	c.junk_glitch = q.junk_glitch if q.junk_glitch >= 0 else C.lv("junkGlitch")
 	c.tag_hooks = C.lv("tagHooks")
 	c.charge_state = C.lv("chargeState")
@@ -344,7 +351,11 @@ static func new_fight(cfg: TakeoverFightConfig, seed: int, deck: Array[TakeoverC
 			plain.append(c)
 	plain.append_array(inn)
 	s.deck.draw = plain
+	if not cfg.g1.is_empty():
+		TakeoverG1.init(s)  # SY28 (G1b, page g1Init): the talent state, SECOND HOLSTER
 	TakeoverRules.draw(s, 0, C)
+	for _q in int(cfg.g1.get("relay", 0)):
+		TakeoverRules.draw1(s, C)  # SY28 RELAY
 	_start_imps(s, C)
 	open_guard(s, C)
 	if not cfg.b1.is_empty():

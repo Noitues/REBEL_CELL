@@ -11,6 +11,7 @@ reach_shape_levers = {
 "droneReach": 2,
 "empReach": 4,
 "flankReach": 2,
+"g1RelayReach": 1,
 "layoutMinReach": 1,
 "linkReach": 1,
 "lureReach": 2,

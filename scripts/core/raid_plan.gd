@@ -336,7 +336,7 @@ static func skip_talent(s: BRaidState, k: RaidContent, oid: int, norm: bool = tr
 		return _no(WHY_NO_SUCH, "No such operative.")
 	if s.d.get("result") != null:
 		return _no(WHY_PHASE, "The raid is over.")
-	var wy: Dictionary = TalentWheel.why_skip(o, s.sheet_full)
+	var wy: Dictionary = TalentWheel2.why_skip(o, s.sheet_full) if TalentWheel2.is_w2(o.get("wheel")) else TalentWheel.why_skip(o, s.sheet_full)
 	if not wy.is_empty():
 		return _no(WHY_RULE, String(wy["text"]))
 	TalentWheel.skip(o)
@@ -354,6 +354,16 @@ static func pick_talent(s: BRaidState, k: RaidContent, oid: int, i: int, norm: b
 	if not why.is_empty():
 		return why
 	var o: Dictionary = _o(s, oid)
+	if TalentWheel2.is_w2(o.get("wheel")):  # SY28 (page wWhy / wPick dispatch to g1Why / g1Pick for a wheel2 wheel)
+		var e2: Dictionary = o["offers"][0][i]
+		var why2: String = TalentWheel2.why_pick(o, e2, place, s.sticker_fixed)
+		if why2 != "":
+			return _no(WHY_RULE, why2)
+		TalentWheel2.pick(o, e2, place)
+		(o["offers"] as Array).remove_at(0)
+		if norm:
+			RaidPlacement.normalize(s, k)
+		return {"ok": true}
 	if TalentWheel.on(o):
 		var e: Dictionary = o["offers"][0][i]
 		var wy: Dictionary = TalentWheel.why_pick(o, e, place)

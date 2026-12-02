@@ -135,10 +135,16 @@ func has_rule(o: Dictionary, rule: String) -> bool:
 	for t in live_traits(o):
 		if _rule_in(_ops(k.traits.get(t)), rule):
 			return true
-	for t in o.get("tal", []):
+	for t in rule_tal(o):
 		if _rule_in(_ops(k.talents.get(String(t))), rule):
 			return true
 	return false
+
+
+## The talents whose crew rules count (page: BANKER interest, FAST LEARNER double XP, TRAINER +1 XP and the HAGGLE rule are off for
+## a wheel2 operative, SY28d / AC 5): the record's `tal`, none with a wheel2 wheel.
+static func rule_tal(o: Dictionary) -> Array:
+	return [] if TalentWheel2.is_w2(o.get("wheel")) else o.get("tal", [])
 
 
 ## The rule amount (first) of crew rule `rule` on `o`, 0 when absent.
@@ -147,7 +153,7 @@ func rule_n(o: Dictionary, rule: String) -> int:
 		for op in _ops(k.traits.get(t)):
 			if String(op.get("op", "")) == "rule_mod" and String(op.get("rule", "")) == rule:
 				return _amt(op.get("n", 0), o, null)
-	for t in o.get("tal", []):
+	for t in rule_tal(o):
 		for op in _ops(k.talents.get(String(t))):
 			if String(op.get("op", "")) == "rule_mod" and String(op.get("rule", "")) == rule:
 				return _amt(op.get("n", 0), o, null)
@@ -286,7 +292,7 @@ func op_calc(o: Dictionary, F: Array, T: Dictionary) -> Dictionary:
 					continue
 				for op in RaidContent.ops_of(k.devices[dk], "base"):
 					if String(op.get("op", "")) == "r_aura" and String(op.get("to", "")) == TO_OPS and String(op["field"]) == "reach_bonus":
-						if g.cheb(int(dv["cell"]), int(spot)) <= _amt(op.get("radius", 0), o, null):
+						if g.cheb(int(dv["cell"]), int(spot)) <= _amt(op.get("radius", 0), o, null) + g1_relay(dv):
 							var n: int = _amt(op.get("n", 0), o, null)
 							if n != 0:
 								rb += n
@@ -476,7 +482,9 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		if row.pay > 0:
 			r["pay"] = row.pay
 	var tal_pay: int = _sum_ops(tal_ops, "pay", o, ctx)  # SY12: TILL (page `r.pay=(r.pay||0)+tc(W_TILL)`)
-	if tal_pay != 0:
+	if tal_pay != 0 and TalentWheel2.is_w2(o.get("wheel")):
+		r["till"] = tal_pay  # SY28d (AE 8): a wheel2 TILL rides beside the weapon's own pay
+	elif tal_pay != 0:
 		r["pay"] = int(r.get("pay", 0)) + tal_pay
 	if w != null and st >= 4:
 		var s4: Array = []
@@ -524,6 +532,7 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		_apply(r, _only(tal_ops, ["splash_add"]), ctx, [])
 		r["near_dmg"] = int(r["near_dmg"]) + _sum_ops(tal_ops, "near_dmg", o, ctx)
 		r["shots"] = int(r["shots"]) + _sum_counted(tal_ops, "shots", o, ctx)
+		r["_band0"] = int(r.get("band_pct", 0))  # SY28d (page rfLong): the band before RANGE FINDER lifts it; removed by _g1_raid_fix
 		_apply(r, _only(tal_ops, ["band_pct"]), ctx, [])
 		r["dmg"] = int(r["dmg"]) + _sum_counted(tal_ops, "dmg", o, ctx)
 		r["dmg"] = int(r["dmg"]) + _sum_ops(trait_ops, "dmg", o, ctx)
@@ -591,7 +600,219 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 		# SY23 (C5, page `r.dt` / `r.dtg`): the weapon's damage type and tags ride on its action
 		r["dt"] = row.damage_type
 		r["dtg"] = Array(row.damage_tags)
+	var band0: int = int(r.get("_band0", 0))
+	r.erase("_band0")
+	if TalentWheel2.is_w2(o.get("wheel")):
+		_g1_raid_fix(o, r, row, st, tags, band0)
 	return r
+
+
+## SY28d (page g1Relay, AE 7): the reach device `d` gains from the RELAY stickers of the stationed wheel2 operatives within 1 of it
+## (their cell, or a socket of their own when docking). 0 at wheel2 0.
+func g1_relay(d: Dictionary) -> int:
+	var n: int = 0
+	for o in s.d["ops"]:
+		if o.get("spot") == null or not TalentWheel2.is_w2(o.get("wheel")):
+			continue
+		var c: int = (o["wheel"]["seg"] as Array).count("W_RELAY")
+		if c == 0:
+			continue
+		for a in RaidDock.anchors(s, o):
+			if g.cheb(int(a), int(d["cell"])) <= 1:
+				n += c * s.lv.g1_relay_reach
+				break
+	return n
+
+
+## SY28d: the talent ids the wheel2 raid lines name (a closed list of the rules).
+const W2_CQB := "CQB"
+const W2_SHRAPNEL := "SHRAPNEL"
+const W2_WRECK := "W_WRECK"
+const W2_STATIC := "STATIC"
+const W2_SWARM := "SWARMTAC"
+const W2_GHOST := "W_GHOST"
+const W2_RANGEFINDER := "RANGEFINDER"
+const W2_VETHANDS := "VETHANDS"
+const W2_DEADSHOT := "W_DEADSHOT"
+const W2_EXEC := "EXEC"
+const W2_TANK := "TANK"
+const W2_SKEET := "SKEET"
+const W2_HAGGLE := "HAGGLE"
+## The core signatures that have a hit in the raid (page G1_HITS): the tag minors follow only these.
+const G1_RAID_HITS: Array[String] = ["CQB", "SHRAPNEL", "W_WRECK", "STATIC", "SWARMTAC", "W_GHOST", "RANGEFINDER", "VETHANDS", "W_DEADSHOT"]
+
+
+## SY28d (page g1RaidFix + g1RaidLines, ENGINE_ORDER AC 5 and AE): a wheel2 operative's signature numbers and the raid lines of its
+## majors and minors, as plain fields on the action. The legacy ops gave the CORE signature its base number; this adds the EXTRA MAG /
+## LONG ARM difference and the half-strength CROSS-TRAINED forms. `band0` = the band before RANGE FINDER lifted it (page rfLong).
+func _g1_raid_fix(o: Dictionary, r: Dictionary, row: BWeaponData, st: int, tags: PackedStringArray, band0: int) -> void:
+	var lv: BRaidConfigData = s.lv
+	var w: Dictionary = o["wheel"]
+	var core: String = String(w["core"])
+	var fx: Array = TalentWheel.fx_ids(o, k)
+	var shots: bool = row == null or row.shots > 0
+	var jam: int = int(r.get("jam", 0))
+	if fx.has(W2_RANGEFINDER):
+		r["rf_long"] = band0 < 0
+	if TalentWheel2.has(o, W2_CQB) and shots:
+		if core == W2_CQB:
+			r["near_dmg"] = int(r["near_dmg"]) - lv.cqb_dmg  # the legacy line moves to cqb_n (page a.cqb / a.cqbN)
+		r["cqb_n"] = TalentWheel2.sig_n(o, W2_CQB, "raid")
+		r["cqb_r"] = TalentWheel2.sig_r(o, W2_CQB, "raid")
+	if TalentWheel2.has(o, W2_SHRAPNEL):
+		var dl: int = TalentWheel2.sig_n(o, W2_SHRAPNEL, "raid") - (lv.shrapnel_add if core == W2_SHRAPNEL else 0)
+		var ex: int = TalentWheel2.sig_r(o, W2_SHRAPNEL, "raid") - int((TalentWheel2.row(W2_SHRAPNEL).get("sig_reach", {}) as Dictionary).get("raid", 0))
+		if shots and int(r.get("splash", 0)) != 0:
+			r["splash_add"] = int(r.get("splash_add", 0)) + dl
+			if ex > 0:
+				r["splash_radius"] = int(r.get("splash_radius", 0)) + ex
+		if int(r.get("blast", 0)) > 0:
+			r["blast"] = int(r["blast"]) + dl
+	if TalentWheel2.has(o, W2_WRECK):
+		if shots:
+			r["dmg"] = int(r["dmg"]) + TalentWheel2.sig_n(o, W2_WRECK, "raid") - (1 if core == W2_WRECK else 0)
+		if core != W2_WRECK:
+			r["t1extra"] = int(r.get("t1extra", 0)) + 1
+	if TalentWheel2.has(o, W2_STATIC) and jam > 0:
+		r["jam_dmg"] = int(r.get("jam_dmg", 0)) + TalentWheel2.sig_n(o, W2_STATIC, "raid") - (lv.static_dmg if core == W2_STATIC else 0)
+		r["rng"] = int(r["rng"]) + TalentWheel2.sig_r(o, W2_STATIC, "raid")
+	if TalentWheel2.has(o, W2_SWARM) and shots and TagReads.weapon_has(tags, TAG_AUTO, s.tag_hooks) and o.get("spot") != null:
+		var add: int = mini(TalentWheel2.sig_n(o, W2_SWARM, "raid"), _auto_near(o, TalentWheel2.sig_r(o, W2_SWARM, "raid")))
+		if core == W2_SWARM:
+			add -= mini(lv.swarm_tac_max, _auto_near(o, 2))
+		r["shots"] = int(r["shots"]) + add
+	if TalentWheel2.has(o, W2_GHOST):
+		if jam > 0 and core != W2_GHOST:
+			r["jam"] = jam + 1
+		var gn: int = TalentWheel2.sig_n(o, W2_GHOST, "raid")
+		r["vs_jam_dmg"] = int(r.get("vs_jam_dmg", 0)) + (gn - 2 if core == W2_GHOST else gn)
+	if TalentWheel2.has(o, W2_RANGEFINDER) and shots:
+		if core == W2_RANGEFINDER:
+			if bool(r.get("rf_long", false)):
+				r["dmg"] = int(r["dmg"]) + TalentWheel2.sig_n(o, W2_RANGEFINDER, "raid")
+		elif int(r.get("band_pct", 0)) < 0:
+			r["band_pct"] = -int(floor(-int(r["band_pct"]) / 2.0))
+	if TalentWheel2.has(o, W2_VETHANDS) and shots:
+		r["dmg"] = int(r["dmg"]) + (st - 1) * (TalentWheel2.sig_n(o, W2_VETHANDS, "raid") - (lv.vet_dmg if core == W2_VETHANDS else 0))
+	if TalentWheel2.has(o, W2_DEADSHOT):
+		var dn: int = TalentWheel2.sig_n(o, W2_DEADSHOT, "raid")
+		r["far_dmg"] = int(r.get("far_dmg", 0)) + (dn - 2 if core == W2_DEADSHOT else dn)
+	var ex_on: bool = fx.has(W2_EXEC)
+	var ds: int = TalentWheel2.sig_n(o, W2_DEADSHOT, "raid") if TalentWheel2.has(o, W2_DEADSHOT) else 0
+	var at: int = maxi(2 if ex_on else 0, ds) + (1 if ex_on and ds > 0 else 0)
+	if shots:
+		r["exec"] = at
+	# AE: the raid lines G1 left unbuilt (page g1RaidLines)
+	if fx.has("G_QUICK"):
+		r["quick"] = true
+	if shots:
+		if fx.has("G_CHAIN"):
+			r["runner"] = true
+		var ne: int = fx.count("G_EDGE")
+		if ne > 0:
+			r["edge"] = ne * lv.g1_edge_dmg
+		if fx.count(W2_TANK) > 1:
+			r["tank_dmg"] = int(r["tank_dmg"]) * fx.count(W2_TANK)
+		if fx.count(W2_SKEET) > 1:
+			r["skeet_dmg"] = int(r["skeet_dmg"]) * fx.count(W2_SKEET)
+	if jam > 0 and fx.has("G_OVR"):
+		r["ovr"] = lv.g1_ovr_dmg
+	if G1_RAID_HITS.has(core) and (shots or jam > 0 or int(r.get("wall", 0)) > 0):
+		var mk: int = fx.count("G_MARK")
+		var ac: int = fx.count("G_ACID")
+		if fx.has("G_EXP") or mk > 0 or ac > 0 or fx.has("G_SLOW"):
+			r["g1sig"] = {"k": core, "exp": fx.has("G_EXP"), "mark": mk, "acid": ac, "spike": fx.has("G_SLOW")}
+
+
+## SY28d (page g1RaidList): the stickers whose raid line acts on the field only when the thing is there, the ones always listed,
+## and the devices RELAY / OVERSEER act on (closed lists of the rules).
+const G1L_FORT := "FORT"
+const G1L_RELAY := "W_RELAY"
+const G1L_OVERSEER := "OVERSEER"
+const G1L_FOREMAN := "W_FOREMAN"
+const G1L_SANDBAG := "W_SANDBAG"
+const G1L_PATCH := "W_PATCH"
+const G1L_ALWAYS: Array[String] = ["TRAINER", "HOLSTER", "PACK", "HAGGLE"]
+const G1L_DEVS: Array[String] = ["BEACON", "MAST", "SENTRY", "DRONE", "LURE"]
+const G1L_WALL := "BARRICADE"
+
+
+## SY28d (page g1RaidList, AE "Active list"): the raid "active from talents" list of one stationed wheel2 operative, one entry
+## {id, n, line (raid), other (netrun)} per sticker whose raid line is in force now: exact by removal (the sticker taken off changes
+## op_calc) for the number lines; FORTIFIER / RELAY / OVERSEER / FOREMAN / SANDBAG / PATCH when the thing they act on is there;
+## TRAINER, SECOND HOLSTER, PACK RAT, HAGGLER always; the bench majors never. Pure: the wheel is restored after each probe.
+func g1_raid_list(o: Dictionary) -> Array:
+	var out: Array = []
+	if not TalentWheel2.is_w2(o.get("wheel")) or o.get("spot") == null:
+		return out
+	var w: Dictionary = o["wheel"]
+	var anc: Array = RaidDock.anchors(s, o)
+	var F: Array = fielded()
+	var T: Dictionary = team_of(F)
+	var oc0: Dictionary = op_calc(o, F, T)
+	var base: String = var_to_str(oc0)
+	var acts_wall: bool = (oc0["list"] as Array).any(func(a: Dictionary) -> bool: return int(a.get("wall", 0)) > 0)
+	var near := func(kinds: Array, r: int) -> bool:
+		for d in s.d["dev"]:
+			if int(d["hp"]) > 0 and kinds.has(String(d["k"])):
+				for c in anc:
+					if g.cheb(int(c), int(d["cell"])) <= r:
+						return true
+		return false
+	var cells: Array = [-1]
+	for i in (w["seg"] as Array).size():
+		cells.append(i)
+	for ix in cells:
+		var id: String = String(w["core"]) if ix == -1 else String(w["seg"][ix])
+		if id == "" or TalentWheel2.row(id).is_empty():
+			continue
+		var b: String = TalentWheel2.cross_of(id) if TalentWheel2.cross_of(id) != "" else id
+		var on: bool = false
+		if bool(TalentWheel2.row(b).get("bench_major", false)):
+			on = false
+		elif b == G1L_FORT:
+			on = int(s.d["round"]) <= s.lv.g1_fort_rounds and (near.call([G1L_WALL], 1) or acts_wall)
+		elif b == G1L_RELAY:
+			on = near.call(G1L_DEVS, 1)
+		elif b == G1L_OVERSEER:
+			on = near.call(G1L_DEVS, TalentWheel2.sig_r(o, G1L_OVERSEER, TalentWheel2.MODE_RAID))
+		elif b == G1L_FOREMAN:
+			on = near.call([G1L_WALL], TalentWheel2.sig_r(o, G1L_FOREMAN, TalentWheel2.MODE_RAID)) or acts_wall
+		elif b == G1L_SANDBAG:
+			on = near.call([G1L_WALL], 1) or acts_wall
+		elif b == G1L_PATCH:
+			on = near.call([G1L_WALL], s.lv.mender_r) or acts_wall
+		elif G1L_ALWAYS.has(b):
+			on = true
+		else:
+			if ix == -1:
+				w["core"] = ""
+			else:
+				w["seg"][ix] = ""
+			on = var_to_str(op_calc(o, F, T)) != base
+			if ix == -1:
+				w["core"] = id
+			else:
+				w["seg"][ix] = id
+		if on:
+			var r: Dictionary = TalentWheel2.row(id)
+			out.append({"id": id, "n": String(r.get("display_name", id)), "line": String(r.get("text_raid", "")),
+				"other": String(r.get("text_netrun", ""))})
+	return out
+
+
+## Other stationed operatives within `rr` of `o` holding an AUTO weapon in hand (page SWARM TACTICS `cnt`).
+func _auto_near(o: Dictionary, rr: int) -> int:
+	var n: int = 0
+	for p in s.d["ops"]:
+		if p == o or p.get("spot") == null or g.cheb(int(p["spot"]), int(o["spot"])) > rr:
+			continue
+		for x in in_hand(p):
+			var wr: BWeaponData = k.weapons.get(String(x["k"]))
+			if wr != null and TagReads.weapon_has(wr.type_tags, TAG_AUTO, s.tag_hooks):
+				n += 1
+				break
+	return n
 
 
 ## The reach a weapon's mod adds.

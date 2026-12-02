@@ -50,6 +50,7 @@ grows = {
 "value": 2,
 "what": "damage vs Heavies and Riots"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("HUNT")

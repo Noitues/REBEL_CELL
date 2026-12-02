@@ -59,5 +59,6 @@ grows = {
 "value": 1,
 "what": "actions on tick 1"
 }
+retired_wheel2 = false
 id = &"b_talent_w_trigger"
 proto_id = "W_TRIGGER"

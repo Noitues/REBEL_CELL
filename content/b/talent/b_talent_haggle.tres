@@ -49,6 +49,7 @@ grows = {
 "value": 1,
 "what": "shop cost"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("FLOW")

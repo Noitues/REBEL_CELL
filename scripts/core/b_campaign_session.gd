@@ -49,6 +49,10 @@ const WHY_WS := "workshop_refused"
 const DOC_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_NRWARD]
 ## PTT2a: the HQ move of a talent sticker (`tal:OPID@A@B`, segment A to B), open on the workshop screens.
 const TAL_MOVE := "tal"
+## SY28d (page holsterMove, wheel2): holster:OPID:KEY picks the SECOND HOLSTER payload.
+const HOLSTER_MOVE := "holster"
+## SY28d (page cellMend, wheel2): mend:W spends one waiting MENDER repair on cracked /root wedge W.
+const MEND_MOVE := "mend"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
 
@@ -207,7 +211,14 @@ func active_max() -> int:
 
 ## SY21 (C2): hands the talent levers of the campaign config to the state its street fights read (BTalentBoth).
 func sync_talent_levers() -> void:
-	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 else 0
+	c.w2 = 1 if wheel_on() and cc.wheel2 != 0 else 0  # SY28 (page `C.w2 = CL.wheelRule && CL.wheel2` at creation; levers apply right after it)
+	sync_w2()
+
+
+## SY28: hands the talent levers to the state under the campaign's `c.w2` (with wheel2 the C2 netrun and bench faces are off; page
+## `CL.c2Net && !C.w2`). Called again when a format 7 save is loaded at wheel2 0.
+func sync_w2() -> void:
+	c.tal_net = 1 if cc.talent_both != 0 and cc.c2_net != 0 and c.w2 == 0 else 0
 	c.tal_stack_max = cc.c2_stack_max
 	c.tal_bench_pct = cc.bench_talent_pct
 	c.tal_band = cc.talent_band
@@ -608,8 +619,12 @@ func move0(m: String) -> Dictionary:
 		return ws_move(b)
 	if a == "doc" and DOC_SCREENS.has(c.screen):
 		return cell.move(b)
+	if a == MEND_MOVE and DOC_SCREENS.has(c.screen):
+		return cell.mend(b)
 	if a == TAL_MOVE and WS_SCREENS.has(c.screen):
 		return raid.tal_move(b)
+	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
+		return holster_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
 		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the
@@ -635,6 +650,44 @@ func move0(m: String) -> Dictionary:
 		BCampaignState.SCREEN_NRWARD:
 			return _nr_move(a, b)
 	return _no(WHY_SCREEN, {"screen": c.screen})
+
+
+## SY28d (page holsterKeys): the payload keys a SECOND HOLSTER may name (the deck's payloads that are neither junk nor an answer), sorted.
+func holster_keys(op: BOperativeState) -> Array:
+	var seen: Dictionary = {}
+	for cd in op.deck:
+		var d: BCardData = TakeoverContent.shared().card(cd.k)
+		if d != null and not d.junk and not d.ops_tags.has(TakeoverEffects.TAG_ANSWER):
+			seen[cd.k] = true
+	var out: Array = seen.keys()
+	IdSort.sort_ids(out)
+	return out
+
+
+## SY28d (page holsterWhy): "" when holster:OPID:KEY is legal: wheel2 on, the operative's wheel2 wheel holds SECOND HOLSTER, KEY is a
+## payload of its deck.
+func holster_why(b: String) -> String:
+	if not c.w2:
+		return "SECOND HOLSTER needs wheel2."
+	var q: PackedStringArray = b.split(":")
+	if q.size() != 2 or not q[0].is_valid_int():
+		return "holster:OPID:KEY"
+	var op: BOperativeState = c.op(int(q[0]))
+	if op == null:
+		return "No such operative."
+	if not TalentWheel2.is_w2(op.wheel) or not (op.wheel["seg"] as Array).has(TalentWheel2.HOLSTER):
+		return "%s holds no SECOND HOLSTER." % op.cs
+	return "" if holster_keys(op).has(q[1]) else "%s is not a payload in %s's deck." % [q[1], op.cs]
+
+
+## SY28d (page holsterMove): sets the operative's SECOND HOLSTER payload.
+func holster_move(b: String) -> Dictionary:
+	var why: String = holster_why(b)
+	if why != "":
+		return _no(why, {})
+	var q: PackedStringArray = b.split(":")
+	c.op(int(q[0])).holster = q[1]
+	return _ok()
 
 
 func _ops_move(a: String, b: String) -> Dictionary:
@@ -741,10 +794,10 @@ func shop_why(w: String, x: String) -> Dictionary:
 			if w == "remove":
 				if o.deck.size() <= StreetSession.DECK_MIN:
 					return _no(StreetSession.WHY_DECK_MIN, {"min": StreetSession.DECK_MIN, "operative": o.cs})
-				return _lack(PriceRules.remove_price(o, K))
+				return _lack(PriceRules.hag(c, PriceRules.remove_price(o, K)))
 			if cd.up >= PriceRules.max_up(cd, K):
 				return _no(StreetSession.WHY_MAX_UP, {"card": x})
-			return _lack(PriceRules.upgrade_price(cd, o, K))
+			return _lack(PriceRules.hag(c, PriceRules.upgrade_price(cd, o, K)))
 	return _no(WHY_WS, {"rule": "not_an_item", "item": w})
 
 
@@ -772,13 +825,13 @@ func shop_move(b: String) -> Dictionary:
 		"remove":
 			var f: Dictionary = c.find_card(int(x))
 			var o: BOperativeState = f["o"]
-			c.credits -= PriceRules.remove_price(o, K)
+			c.credits -= PriceRules.hag(c, PriceRules.remove_price(o, K))
 			o.bump_use(BOperativeState.USE_REMOVE)
 			o.deck.erase(f["c"])
 		"upgrade":
 			var f: Dictionary = c.find_card(int(x))
 			var cd: TakeoverCardState = f["c"]
-			c.credits -= PriceRules.upgrade_price(cd, f["o"], K)
+			c.credits -= PriceRules.hag(c, PriceRules.upgrade_price(cd, f["o"], K))
 			PriceRules.bump_up(cd, f["o"])
 			cd.up = (1 if cd.up > 0 else 0) + 1
 	return _ok()
@@ -1221,7 +1274,7 @@ func _after_street(kind: String) -> void:
 	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
 	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
 	if rewarded:
-		cell.after_netrun()  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents
+		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
 		c.adv = {"op": R.op, "site": s["id"]}
@@ -1289,7 +1342,7 @@ func _nr_entry(pool: String) -> Dictionary:
 			return {"kind": "op", "id": pk, "price": recruit_cost(), "roll": rolls[0]}
 		"imp":
 			var got: PackedStringArray = RewardRules.roll_imps(c, 1, K)
-			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.implant_price(got[0], K)}
+			return {} if got.is_empty() else {"kind": "imp", "id": got[0], "price": PriceRules.hag(c, PriceRules.implant_price(got[0], K))}
 		"impup":
 			var held: Array = []
 			for k in c.imps:
@@ -1298,7 +1351,7 @@ func _nr_entry(pool: String) -> Dictionary:
 			IdSort.sort_ids(held)
 			if held.is_empty():
 				return {}
-			return {"kind": "impup", "id": String(c.rng.pick(held)), "price": PriceRules.implant_up_price(c, K)}
+			return {"kind": "impup", "id": String(c.rng.pick(held)), "price": PriceRules.hag(c, PriceRules.implant_up_price(c, K))}
 		"wpn":
 			if c.up.get("order") is Dictionary and not (c.up["order"] as Dictionary).is_empty():
 				return {}

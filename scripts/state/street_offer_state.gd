@@ -20,6 +20,8 @@ var card_taken: bool = false
 var imp_taken: bool = false
 var rich: bool = false
 var rerolls: int = 0
+## SY28 PACK RAT (wheel2, page `offer.packN`): second payload offers left (-1 = the key is absent: no PACK RAT on the runner).
+var pack_n: int = -1
 ## The unique offer {opts, chance, roll, idx, done} or {} (no unique this time).
 var uq: Dictionary = {}
 var saved: bool = false
@@ -49,6 +51,9 @@ func digest() -> Dictionary:
 			return d
 		K_EVENT:
 			return {"imp": imp if imp != "" else null, "ups": ups.duplicate(), "street": true}
-	return {"powerPick": power_pick, "forOp": for_op, "forCs": for_cs, "forCls": for_cls, "cards": Array(cards), "imps": Array(imps),
+	var r: Dictionary = {"powerPick": power_pick, "forOp": for_op, "forCs": for_cs, "forCls": for_cls, "cards": Array(cards), "imps": Array(imps),
 		"cardTaken": card_taken, "impTaken": imp_taken, "rich": rich, "rerolls": rerolls,
 		"uq": {"opts": uq["opts"], "chance": uq["chance"], "roll": uq["roll"], "idx": uq["idx"], "done": uq["done"]} if not uq.is_empty() else null}
+	if pack_n >= 0:
+		r["packN"] = pack_n
+	return r

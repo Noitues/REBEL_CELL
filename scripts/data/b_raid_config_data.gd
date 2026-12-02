@@ -82,6 +82,7 @@ const PROTO_IDS: Dictionary = {
 	"tar_mul": "tarMul",
 	"turret_reach": "turretReach",
 	"wall_reach": "wallReach",
+	"wheel2": "wheel2",
 	"wheel_rule": "wheelRule",
 	"wreck_reach": "wreckReach",
 	"akimbo_dmg": "akimboDmg",
@@ -330,6 +331,14 @@ const PROTO_IDS: Dictionary = {
 	"tesla_jumps": "teslaJumps",
 	"tesla_r": "teslaR",
 	"trap_uses": "trapUses",
+	"g1_acid_shred": "g1AcidShred",
+	"g1_edge_dmg": "g1EdgeDmg",
+	"g1_fort_floor": "g1FortFloor",
+	"g1_fort_rounds": "g1FortRounds",
+	"g1_ovr_dmg": "g1OvrDmg",
+	"g1_relay_reach": "g1RelayReach",
+	"g1_mark_dmg": "g1MarkDmg",
+	"g1_trainer_extra": "g1TrainerExtra",
 }
 
 @export_group("(no group)")
@@ -485,6 +494,8 @@ const PROTO_IDS: Dictionary = {
 @export var turret_reach: int = 0
 ## A BUILD weapon's barricade goes on the road cell within this many cells of its operator that the most paths cross
 @export var wall_reach: int = 0
+## v68 G1 (0/1, set by the campaign lever of the same name; needs wheelRule 1): 1 = an operative with a wheel2 wheel (signature core, 3 MAJOR slots, 6 MINOR slots, no adjacency) acts by the sheet lines: signature numbers and reach (sig_n, sig_reach), CROSS-TRAINED at half strength; 0 = the v54 wheel
+@export var wheel2: int = 0
 ## v54 talent wheel (0/1, set by the campaign lever of the same name): 1 = a level-up offers signatures for the core (level 2) and sticker sheets for the rings (levels 3-5); 0 = the flat pick of 3 talents
 @export var wheel_rule: int = 0
 ## Wrecker reach (nodes ahead)
@@ -1179,6 +1190,36 @@ const PROTO_IDS: Dictionary = {
 @export_group("v66 Thermite Trap")
 ## v66 Thermite Trap: units it can ignite in one round
 @export var trap_uses: int = 0
+
+@export_group("v68-3 G1c ACID (raid, wheel2)")
+## v68-3 G1c ACID (raid, wheel2): armor a unit hit by the signature loses (the SHRED state), per ACID sticker
+@export var g1_acid_shred: int = 0
+
+@export_group("v68-3 G1c EDGE (raid, wheel2)")
+## v68-3 G1c EDGE (raid, wheel2): extra damage on the operative's first hit each round, per EDGE sticker
+@export var g1_edge_dmg: int = 0
+
+@export_group("v68-3 G1c FORTIFIER (raid, wheel2)")
+## v68-3 G1c FORTIFIER (raid, wheel2): integrity a barricade next to the operative stops at while it is protected
+@export var g1_fort_floor: int = 0
+## v68-3 G1c FORTIFIER (raid, wheel2): the barricade cannot be broken in rounds up to this one
+@export var g1_fort_rounds: int = 0
+
+@export_group("v68-3 G1c OVERRIDE (raid, wheel2)")
+## v68-3 G1c OVERRIDE (raid, wheel2): damage a unit takes when a jam of this operative wears off it (flat, no armor step)
+@export var g1_ovr_dmg: int = 0
+
+@export_group("v68-3 G1c RELAY (raid, wheel2)")
+## v68-3 G1c RELAY (raid, wheel2): reach added to each device the operative stands next to, per RELAY sticker
+@export var g1_relay_reach: int = 0
+
+@export_group("v68-3 G1c TRACER (raid, wheel2)")
+## v68-3 G1c TRACER (raid, wheel2): damage the next hit on a MARKED unit adds, per TRACER sticker
+@export var g1_mark_dmg: int = 0
+
+@export_group("v68-3 G1c TRAINER (raid, wheel2)")
+## v68-3 G1c TRAINER (raid, wheel2): extra options on every Resupply roll and every level-up sheet offer while a stationed operative holds TRAINER
+@export var g1_trainer_extra: int = 0
 
 
 func kind_name() -> String:

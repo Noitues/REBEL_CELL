@@ -59,5 +59,6 @@ grows = {
 "value": 1,
 "what": "armor vs suppression"
 }
+retired_wheel2 = false
 id = &"b_talent_w_rig"
 proto_id = "W_RIG"

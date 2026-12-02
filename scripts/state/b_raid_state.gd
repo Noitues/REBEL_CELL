@@ -16,6 +16,8 @@ var grid: RaidGrid = null
 var gap1129: int = 0
 ## SY17 (V59b): the sheetFull lever as the page reads it (sheetFull and stickerFixed both on): a sheet is offered for a full ring too, and may be discarded; 0 in a bare raid. Not part of `d`.
 var sheet_full: int = 0
+## SY28 (page `wFixed()` = CL.stickerFixed): a wheel2 sheet may name an occupied cell (the sticker is replaced); 0 in a bare raid. Not part of `d`.
+var sticker_fixed: int = 0
 ## SY19 (prototype TS-B, lever tagHooks): 1 = the SAME-verdict payoff reads go through the tag tables (TagReads); 0 = names (a bare raid and the legacy goldens). Both give the same results. Not part of `d`.
 var tag_hooks: int = 0
 ## SY25 (prototype FX1, lever tagReads2): 1 = BLOCK and MEND are one GUARD chain group and SKEET / ANTIAIR read the FLYING layer; 0 = SY24 (names). Not part of `d`.
@@ -64,6 +66,7 @@ func clone() -> BRaidState:
 	c.grid = grid
 	c.gap1129 = gap1129
 	c.sheet_full = sheet_full
+	c.sticker_fixed = sticker_fixed
 	c.tag_hooks = tag_hooks
 	c.tag_reads2 = tag_reads2
 	return c

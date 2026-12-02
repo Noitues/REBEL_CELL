@@ -364,7 +364,7 @@ static func dev_bonus(s: BRaidState, k: RaidContent, cell: Variant, A: RaidActs,
 				continue
 			for op in RaidContent.ops_of(k.devices[dk], "base"):
 				if String(op.get("op", "")) == "r_aura" and String(op.get("to", "")) == RaidActs.TO_OPS and String(op["field"]) == "reach_bonus":
-					if g.cheb(int(dv["cell"]), int(cell)) <= A._amt(op.get("radius", 0), o, null):
+					if g.cheb(int(dv["cell"]), int(cell)) <= A._amt(op.get("radius", 0), o, null) + A.g1_relay(dv):
 						var n: int = A._amt(op.get("n", 0), o, null)
 						if n != 0:
 							out["rb"] = int(out["rb"]) + n

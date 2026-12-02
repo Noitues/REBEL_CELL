@@ -310,6 +310,8 @@ static func _wheel_fx(o: Dictionary, k: RaidContent) -> Array:
 	if not on(o):
 		return o.get("tal", [])
 	var w: Dictionary = o["wheel"]
+	if TalentWheel2.is_w2(w):  # SY28 (page fxOf = g1Fx for a wheel2 wheel): the core, then every sticker once, translated
+		return TalentWheel2.fx(w)
 	var key: String = _key(w)
 	if _fx_cache.has(key):
 		return _fx_cache[key]

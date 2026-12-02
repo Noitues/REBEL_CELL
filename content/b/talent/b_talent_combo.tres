@@ -59,6 +59,7 @@ grows = {
 "value": 1,
 "what": "damage vs a hit unit"
 }
+retired_wheel2 = false
 object_type = "TALENT"
 scope = "BOTH"
 family = PackedStringArray("CORRODE")

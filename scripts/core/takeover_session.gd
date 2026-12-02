@@ -124,7 +124,14 @@ func cost0(c: TakeoverCardState) -> int:
 		v = maxi(0, v - s.cfg.syn_mark_cost)
 	if not s.cfg.cost_kd.is_empty() and d.kind == String(s.cfg.cost_kd.get("kd", "")):
 		v += int(s.cfg.cost_kd.get("n", 0))
+	if TakeoverG1.on(s):  # SY28 (page g1Cost): OVERSEER, CHAIN RUNNER, after everything else
+		return TakeoverG1.cost(s, _is_power(d), v + int(r["add"]))
 	return v + int(r["add"])
+
+
+## A POWER payload (page famIs(d.kd, "RIG", "POWER")).
+func _is_power(d: BCardData) -> bool:
+	return TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks)
 
 
 ## Page `cardCost(s, c)`: after freePerTurn zero-cost cards in a turn, a zero-cost card costs 1.
@@ -145,7 +152,7 @@ func can_target(c: TakeoverCardState, i: int) -> bool:
 		T_ADJ:
 			if g.owner != TakeoverSegmentState.OWNER_CORP:
 				return false
-			if not TakeoverRules.adj_ours(s, i) and not (g.virus > 0 and _tag_rule(d, "tag_target_virus")):
+			if not TakeoverG1.adj(s, i) and not (g.virus > 0 and _tag_rule(d, "tag_target_virus")):
 				return false
 			if not d.ops_tgt_hp_max.is_empty() and not _tag_rule(d, "splice_any_hp"):
 				var x := _ctx(c, i)
@@ -186,7 +193,7 @@ func target_why(c: TakeoverCardState, i: int) -> Dictionary:
 		T_ADJ:
 			if g.owner != TakeoverSegmentState.OWNER_CORP:
 				return {"code": TW_NOT_CORP, "text": ""}
-			if not TakeoverRules.adj_ours(s, i) and not (g.virus > 0 and _tag_rule(d, "tag_target_virus")):
+			if not TakeoverG1.adj(s, i) and not (g.virus > 0 and _tag_rule(d, "tag_target_virus")):
 				return {"code": TW_NOT_ADJ, "text": ""}
 			if not d.ops_tgt_hp_max.is_empty() and not _tag_rule(d, "splice_any_hp"):
 				var cap: int = int(TakeoverAmt.value(d.ops_tgt_hp_max, _ctx(c, i), C, c.up))
@@ -295,6 +302,8 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 	history.append(s.copy())
 	var ev := TakeoverEvent.for_card()
 	var cost: int = card_cost(c)
+	# SY28 (page g1PlayStart): the talent discounts are used up before the free count reads cost0 again
+	var g1sn: Dictionary = TakeoverG1.play_start(s, c, _is_power(d)) if TakeoverG1.on(s) else {}
 	if not is_x(c) and cost0(c) == 0:
 		s.flags["freeN"] = int(s.flags.get("freeN", 0)) + 1
 	var x := _ctx(c, target if TARGETED.has(d.target) else -1)
@@ -325,14 +334,40 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 	if keep_marks:
 		mk0 = s.marks.keys()
 	run_card(c, x)
-	_after_play(c, d, x, mk0, keep_marks)
+	var g1: bool = TakeoverG1.on(s)
+	_after_play(c, d, x, mk0, keep_marks, 0 if g1 else -1)
 	seal_fix()
+	if g1:
+		# SY28d (page play order): afterPlay, sealFix, g1PostPlay, then ENRAGE, ROOTACCESS, TWIN BREACH and PRIMED
+		_g1_post_play(c, d, x, g1sn)
+		if TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks):
+			TakeoverHooks.fire(s, "power_played", x, -1, G1_LATE_HOOKS, 1)
+		TakeoverHooks.fire(s, "play.after", x, -1, G1_LATE_HOOKS, 1)
 	s.flags["chainFree"] = false
 	s.kinds[d.kind] = int(s.kinds.get(d.kind, 0)) + 1
 	boss_check()
 	check()
 	last = ev
 	return true
+
+
+## SY28 (page g1PostPlay): WRECKER (the very first payload of turn 1 happens `wr` times in all; its CORE form tags every hit of
+## the repeats), then RESONANCE, STATIC BURST, SIGNAL BOOST, FOREMAN and CHAIN RUNNER (TakeoverG1.post_play).
+func _g1_post_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, sn: Dictionary) -> void:
+	var wr: int = int(s.cfg.g1.get("wr", 0))
+	if wr > 1 and s.turn == 1 and int(s.flags.get("nPlayed", 0)) == 1 and s.outcome == "":
+		for _r in range(1, wr):
+			var ok: bool = true
+			if d.target == T_NONE:
+				ok = _ok(c, -1)
+			elif d.target != T_DIR:
+				ok = x.target >= 0 and can_target(c, x.target)
+			if not ok or s.outcome != "":
+				break
+			s.g1wr_now = bool(s.cfg.g1.get("wrCore", false))
+			run_card(c, x)
+			s.g1wr_now = false
+	TakeoverG1.post_play(s, x, sn)
 
 
 ## Runs the card's ops once (with the area flag while they run). Used by play and by replay_card.
@@ -377,7 +412,12 @@ func seal_fix() -> void:
 
 ## Page afterPlay + the tail of play: the second run of a replay POWER (U_TWICE), the marks a marks_kept POWER
 ## restores, then the power_played and play.after hooks (CATALYST, ENRAGE, the implants, TWIN BREACH, PRIMED).
-func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: Array, keep_marks: bool) -> void:
+## SY28d: the hook sources the page runs after g1PostPlay (its play order), held back by _after_play while the talents are on.
+const G1_LATE_HOOKS: Array[String] = ["ENRAGE", "ROOTACCESS", "TWIN", "PRIMED"]
+
+
+## `late_only` -1 = every hook (lever 0), 0 = all but G1_LATE_HOOKS (they fire after the talent post-play).
+func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: Array, keep_marks: bool, late_only: int = -1) -> void:
 	for e in TakeoverHooks.rows(s, C, "replay_card", ""):
 		replay(c, x, e["row"])
 	if keep_marks:
@@ -386,8 +426,8 @@ func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: 
 			if not s.marks.has(i) and s.segs[i].owner == TakeoverSegmentState.OWNER_CORP and s.segs[i].hp > 0:
 				s.marks[i] = 1
 	if TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks):
-		TakeoverHooks.fire(s, "power_played", x)
-	TakeoverHooks.fire(s, "play.after", x)
+		TakeoverHooks.fire(s, "power_played", x, -1, G1_LATE_HOOKS, late_only)
+	TakeoverHooks.fire(s, "play.after", x, -1, G1_LATE_HOOKS, late_only)
 
 
 ## A `replay_card` row: the card just played happens again, free (U_TWICE: up to max_turn times a turn, only for

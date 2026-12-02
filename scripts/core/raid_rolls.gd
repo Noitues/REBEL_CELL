@@ -34,8 +34,10 @@ static func pick(s: BRaidState, a: Array) -> Variant:
 ## the extra-trait talent also draws its trait.
 static func roll_offer(s: BRaidState, k: RaidContent, o: Dictionary) -> Array:
 	if TalentWheel.on(o) or s.lv.wheel_rule != 0:
-		if not TalentWheel.on(o):  # page wRoll: `if(!o.wheel)o.wheel=wAdopt(o.tal)` under lv.wheelRule (SY11: a state injected from the page has none yet)
-			o["wheel"] = TalentWheel.adopt(Array(o.get("tal", [])))
+		if not TalentWheel.on(o):  # page wRoll: `if(!o.wheel)o.wheel=wAdopt(o.tal,!!s.lv.wheel2)` under lv.wheelRule (SY11: a state injected from the page has none yet)
+			o["wheel"] = TalentWheel2.adopt(Array(o.get("tal", []))) if s.lv.wheel2 != 0 else TalentWheel.adopt(Array(o.get("tal", [])))
+		if TalentWheel2.is_w2(o["wheel"]):  # SY28 (page `if(o.wheel.w2)return g1Roll(s,o)`)
+			return TalentWheel2.roll(s, o)
 		return TalentWheel.roll(s, k, o)  # PTT2a: signatures for the core, else sticker sheets for the next ring
 	var R: BRaidRulesData = k.raid_rules()
 	var tal: Array = o.get("tal", [])
@@ -126,7 +128,8 @@ static func _weapon_rar(k: RaidContent, key: String) -> int:
 
 ## The three shops in order (page rollShop = rollWShop, rollDShop, rollMShop).
 static func roll_shop(s: BRaidState, k: RaidContent) -> void:
-	roll_weapon_shop(s, k)
+	var tr: int = TalentWheel2.trainer(s)
+	roll_weapon_shop(s, k, s.lv.shop + tr if tr > 0 else -1)
 	roll_device_shop(s, k, s.lv.shop_devices)
 	roll_mod_shop(s, k, s.lv.mod_shop)
 
@@ -134,7 +137,7 @@ static func roll_shop(s: BRaidState, k: RaidContent) -> void:
 ## Page `rollResupply(s)` (v44, armoryRule 1, round 2 on): resupplyOffers offers in total, weapon, device, mod in
 ## turn (2 = one weapon and one device), each drawn with the shop's own roll.
 static func roll_resupply(s: BRaidState, k: RaidContent) -> void:
-	var n: int = maxi(0, s.lv.resupply_offers)
+	var n: int = maxi(0, s.lv.resupply_offers) + TalentWheel2.trainer(s)
 	var per: Array[int] = [0, 0, 0]
 	for i in n:
 		per[i % per.size()] += 1
@@ -206,7 +209,7 @@ static func interest(s: BRaidState, k: RaidContent) -> int:
 			for op in RaidActs._ops(k.traits.get(t)):
 				if String(op.get("op", "")) == "rule_mod" and String(op.get("rule", "")) == RaidActs.RULE_INTEREST:
 					cap += A._amt(op.get("n", 0), o, null)
-		for t in o.get("tal", []):
+		for t in RaidActs.rule_tal(o):
 			for op in RaidActs._ops(k.talents.get(String(t))):
 				if String(op.get("op", "")) == "rule_mod" and String(op.get("rule", "")) == RaidActs.RULE_INTEREST:
 					bank = maxi(bank, A._amt(op.get("n", 0), o, null))
@@ -217,10 +220,13 @@ static func interest(s: BRaidState, k: RaidContent) -> int:
 ## (r_shop_discount, HAGGLE), else 0.
 static func haggle(s: BRaidState, k: RaidContent) -> int:
 	var A := RaidActs.make(s, k)
+	var m: int = 0
 	for o in s.d["ops"]:
-		if A.has_rule(o, RULE_SHOP_DISCOUNT):
-			return s.lv.haggle_off
-	return 0
+		if TalentWheel2.is_w2(o.get("wheel")):  # SY28d (AC 5): a wheel2 HAGGLER gives its raid number; the largest over the crew
+			m = maxi(m, TalentWheel2.sig_n(o, RaidActs.W2_HAGGLE, TalentWheel2.MODE_RAID))
+		elif A.has_rule(o, RULE_SHOP_DISCOUNT):
+			m = maxi(m, s.lv.haggle_off)
+	return m
 
 
 ## A weapon's shop price (page costOf): its cost plus WCOST, less the discount, at least 1.

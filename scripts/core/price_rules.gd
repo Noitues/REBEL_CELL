@@ -10,6 +10,18 @@ const MAX_UP_UNIQUE := 1
 const MAX_UP := 2
 
 
+## SY28 (page `hag(C, p)`, HAGGLER netrun form, lever wheel2): price `p` less the street runner's HAGGLER number (TalentWheel2.hag_off),
+## never below 0; only in a wheel2 campaign while a street run is open. Wraps the removal, upgrade, transform, reroll, implant, implant
+## upgrade and card prices (never the patch-up).
+static func hag(c: BCampaignState, p: int) -> int:
+	if c == null or c.w2 == 0 or c.street == null:
+		return p
+	var op: BOperativeState = c.op(c.street.op)
+	if op == null:
+		return p
+	return maxi(0, p - TalentWheel2.hag_off({"wheel": op.wheel}))
+
+
 ## Page `cardP(k)`: priceCard<C|U|R> by the card's rarity.
 static func card_price(k: String, K: TakeoverContent) -> int:
 	return K.lv("priceCard%s" % RewardRules.RARITY_LETTER[K.card(k).rarity])

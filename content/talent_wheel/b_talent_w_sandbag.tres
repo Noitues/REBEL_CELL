@@ -61,5 +61,6 @@ grows = {
 "value": 1,
 "what": "barricade hp"
 }
+retired_wheel2 = false
 id = &"b_talent_w_sandbag"
 proto_id = "W_SANDBAG"

@@ -47,6 +47,10 @@ var tal_open: PackedStringArray = PackedStringArray()
 var seed: int = 0
 ## V58c: the campaign's junkGlitch (-1 = the content lever, the golden fights and bare requests).
 var junk_glitch: int = -1
+## SY28 (G1b, page `g1NetApply`, lever wheel2): the runner's wheel as plain fight numbers (TalentWheel2.net_cfg; {} = none, every
+## hook skipped) and the three cfg-level minors {fix_start, guard_hits, plating} added to the config.
+var g1: Dictionary = {}
+var g1_adds: Dictionary = {}
 ## SY26 (page `node.b1`): the AUTOCLAVE spec of a boss1 dev scenario, {held: [sites]} ({} = none; the campaign never sets it).
 var b1: Dictionary = {}
 

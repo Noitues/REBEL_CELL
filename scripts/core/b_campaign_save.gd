@@ -20,8 +20,11 @@ const KIND := "rebel_cell.campaign_b"
 ## record per fallen stop; the save says `route_rule` and, inside a raid, `route` = {stops, stopIdx, fell}, checked
 ## after the replay; a format 5 save replays its raids under other rules). 7 = PTT2a (the talent sticker wheel: level-ups offer
 ## signatures and sticker sheets, `talent:O@I@P` places a sheet, `tal:O@A@B` moves a sticker; a format 6 save replays its level-ups
-## under other rules).
-const VERSION: int = 7
+## under other rules). 8 = SY28 (wheel2: the save says `wheel2`, the campaign's C.w2; MIGRATION: a format 7 save is read and replays at
+## wheel2 0, the v54 wheel it was played on).
+const VERSION: int = 8
+## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
+const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
 const WHY_ROUTE := "route_rule_differs"
 const WHY_DEV := "dev_save"
@@ -52,7 +55,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 	return {"kind": KIND, "version": VERSION, "seed": gs.c.seed, "inputs": gs.inputs.duplicate(true), "moves": gs.c.moves,
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
-		"archive": gs.archive.to_dict()}
+		"wheel2": gs.c.w2, "archive": gs.archive.to_dict()}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -70,7 +73,7 @@ static func why_not(d: Variant) -> Dictionary:
 	var v: Variant = d.get("version")
 	if not (v is int or v is float):
 		return {"ok": false, "why": WHY_BROKEN, "text": "The save has no format version."}
-	if int(v) < VERSION:
+	if int(v) < MIGRATE_FROM:
 		return {"ok": false, "why": WHY_OLD, "version": int(v), "want": VERSION, "text": "The save is from an older version of the game (format %d, this build reads %d)." % [int(v), VERSION]}
 	if int(v) > VERSION:
 		return {"ok": false, "why": WHY_NEW, "version": int(v), "want": VERSION, "text": "The save is from a newer version of the game (format %d, this build reads %d)." % [int(v), VERSION]}
@@ -99,6 +102,10 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable())
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
+	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= VERSION else 0  # SY28 migration: format 7 = wheel2 0
+	if w2 < gs.c.w2:
+		gs.c.w2 = w2
+		gs.sync_w2()
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

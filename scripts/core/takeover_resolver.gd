@@ -31,6 +31,8 @@ const STEP_CLEAN := 15
 const STEP_HEALTH := 16
 ## Trace source kinds.
 const SRC_STATUS := "status"
+## SY28: the trace label of the OVERRIDE hits at the END TURN clean-up.
+const LABEL_G1_WEAR := "OVERRIDE"
 const SRC_HOOK := "hook"
 const SRC_VIRUS := "virus"
 const SRC_CHARGE := "charge"
@@ -140,6 +142,9 @@ static func end_turn(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	s.flags["nPlayed"] = 0
 	s.flags["drawnT"] = 0
 	s.flags["twiceN"] = 0
+	if TakeoverG1.on(s):
+		s.g1edge = false  # SY28: EDGE and the CHAIN RUNNER discount are per turn
+		s.g1cd = 0
 	var ck: int = TakeoverHooks.rule_n(s, C, "chain_keep")
 	s.chain = mini(s.chain, ck) if TakeoverHooks.has_row(s, C, "rule_mod", "chain_keep") else 0
 	s.chain_e = 0
@@ -202,6 +207,11 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	ev.t0 = s.turn
 	ev.hp0 = s.rhp
 	s.ph = "end"
+	var sand: int = int(s.cfg.g1.get("sand", 0))  # SY28 SANDBAG: each wedge of yours has at least `sand` GUARD first
+	if sand > 0:
+		for i in s.segs.size():
+			if s.segs[i].is_ours() and not int(s.guard.get(i, 0)) >= sand:
+				s.guard[i] = sand
 	# 1. seals drop, preResolve
 	var b: PackedInt32Array = TakeoverEvent.board(s)
 	_seal_drop(s, ev, C)
@@ -325,10 +335,17 @@ static func _resolve0(s: TakeoverState, C: TakeoverContent) -> TakeoverEvent:
 	s.rev = false
 	s.blackout = false
 	s.lockon = []
-	s.guard = _keep_guard(s, C)
+	if TakeoverG1.on(s):
+		b = TakeoverEvent.board(s)
+		TakeoverG1.wear(s, x)  # SY28 OVERRIDE (its own trace step, so the trace still replays to the end board)
+		ev.record(s, b, STEP_CLEAN, SRC_HOOK, -1, LABEL_G1_WEAR)
+	var kg: Dictionary = _keep_guard(s, C)
+	if int(s.cfg.g1.get("fort", 0)) != 0 and int(s.guard.get(0, 0)) > 0 and s.segs[0].is_ours():  # SY28 FORTIFIER: the beachhead
+		kg[0] = maxi(int(kg.get(0, 0)), int(s.guard[0]))
+	s.guard = kg
 	s.cm = {}
 	s.bulwark = 0
-	s.scram = []
+	s.scram = TakeoverG1.carry(s) if TakeoverG1.on(s) else []  # SY28 SIGNAL BOOST keeps its scrambles
 	s.disarm = []
 	s.flags["gpaid"] = {}
 	s.flags["spoofUsed"] = false
@@ -657,7 +674,7 @@ static func _fire_pointers(s: TakeoverState, x: TakeoverOpContext, n_pass: int) 
 static func _own_acts(s: TakeoverState, x: TakeoverOpContext, n_pass: int, landed: Array, times: int) -> void:
 	var ev: TakeoverEvent = x.ev
 	var step: int = STEP_POINTERS if n_pass == 1 else STEP_SPIN2
-	var extra: int = maxi(0, s.cfg.pointed_acts - 1) * times
+	var extra: int = maxi(0, s.cfg.pointed_acts - 1) * times + int(s.cfg.g1.get("quick", 0))  # SY28 QUICK DRAW
 	var fresh_marks: Array = []
 	for i in landed:
 		if not ev.pointed.has(int(i)):
@@ -802,8 +819,9 @@ static func _counterattack(s: TakeoverState, x: TakeoverOpContext) -> void:
 	dmg.resize(TakeoverState.N)
 	dmg.fill(0)
 	ev.counter = per + s.esc_d
+	var ghost: bool = int(s.cfg.g1.get("ghost", 0)) != 0  # SY28 GHOST: a disabled corp wedge does not counterattack
 	for i in s.segs.size():
-		if s.segs[i].owner == TakeoverSegmentState.OWNER_CORP and not TakeoverEffects.is_sealed(s, i):
+		if s.segs[i].owner == TakeoverSegmentState.OWNER_CORP and not TakeoverEffects.is_sealed(s, i) and not (ghost and TakeoverG1.dis(s, i)):
 			for j in TakeoverRules.nb(i):
 				if s.segs[j].is_ours():
 					dmg[j] = int(dmg[j]) + per + s.esc_d

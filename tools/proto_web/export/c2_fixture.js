@@ -8,7 +8,7 @@
 "use strict";
 const path = require("path");
 const X = require(path.join(__dirname, "..", "balance", "load.js"));
-X.FCS.bot = 1;
+X.FCS.bot=1;X.CL.wheel2=0;
 const TD = require("vm").runInContext("TAGDATA", X);
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };

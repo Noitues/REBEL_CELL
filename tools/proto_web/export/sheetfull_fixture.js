@@ -3,7 +3,7 @@
    node tools/proto_web/export/sheetfull_fixture.js     Exit 0 = all checks hold. */
 "use strict";
 const path=require("path");
-const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;
+const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;X.CL.wheel2=0;
 let bad=0;const ck=(c,m)=>{if(!c){bad++;console.log("FAIL",m)}};
 const W=X.AM.WH;
 const full=()=>{const w=W.empty();const ids=Object.keys(X.AM.TALENTS).filter(k=>W.tierOf(k)==="MINOR"&&!X.AM.TALENTS[k].c);for(let i=0;i<9;i++)w.seg[i]=ids[i];w.core="W_DEADSHOT";return w};

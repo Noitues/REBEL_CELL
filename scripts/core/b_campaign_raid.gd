@@ -788,7 +788,7 @@ func ws_lv() -> Dictionary:
 		o["rWeapon6"] = 1
 	if g.cc.talent_both != 0:
 		var talents: Dictionary = g.RK.talents
-		if g.cc.c2_raid != 0:
+		if g.cc.c2_raid != 0 and _c().w2 == 0:  # SY28: page `CL.c2Raid && !C.w2`
 			var tenths: int = BTalentBoth.bench_tenths(_c(), talents, g.cc.bench_talent_pct, g.cc.talent_band)
 			if tenths > 0:
 				o["talBenchTenths"] = tenths
@@ -876,8 +876,8 @@ func op_record(o: BOperativeState) -> Dictionary:
 ## PTT2a: the talent wheel of `o`, given at first need (city mode): talents it already holds land as MAJORs, inner ring first
 ## (TalentWheel.adopt, the old-save default).
 func wheel_of(o: BOperativeState) -> Dictionary:
-	if o.wheel.is_empty():
-		o.wheel = TalentWheel.adopt(Array(o.tal))
+	if o.wheel.is_empty():  # SY28: a wheel2 campaign adopts a wheel2 wheel (page wAdopt(tal, lv.wheel2))
+		o.wheel = TalentWheel2.adopt(Array(o.tal)) if _c().w2 != 0 else TalentWheel.adopt(Array(o.tal))
 	return o.wheel
 
 
@@ -987,6 +987,8 @@ func raid_cfg() -> Dictionary:
 	var l: Dictionary = {"ROUNDS": lv("raidRounds2") if C.heat >= lv("heatRaid2") else lv("raidRounds")}
 	if g.wheel_on():  # page raidCfg: `...(C.wheelOn?{wheelRule:1}:{})` (SY11: first seen once the campaign goldens reach a deploy)
 		l["wheelRule"] = 1
+		if C.w2 != 0:  # SY28 (page raidCfg: `lv.wheel2` from C.w2)
+			l["wheel2"] = 1
 	if C.heat >= lv("heatRaid2"):
 		l.merge({"jamCap": lv("raidJamCap"), "tarCap": lv("raidTarCap"), "wallErode": lv("raidWallErode"), "wallErodeFrom": lv("raidWallErodeFrom")}, true)
 	if C.rctx.get("sr") != null:
@@ -1010,6 +1012,7 @@ func make_raid() -> Dictionary:
 	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
 	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
 	s.sheet_full = sheet_full_on()
+	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks
 	s.tag_reads2 = g.cc.tag_reads2
 	g.armory.stock_into(s)
@@ -1285,6 +1288,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 		return g._no(WHY_NO_RAID)
 	s.gap1129 = g.cc.gap1129  # SY12: the campaign lever for the level-up offers (a state injected from the page has none)
 	s.sheet_full = sheet_full_on()
+	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks
 	s.tag_reads2 = g.cc.tag_reads2
 	if a == "continue":
@@ -1664,7 +1668,10 @@ func aftermath() -> void:
 	_aftermath_tail(s, r, sr, s_site, s_lost, grade, h0, held, reached, hq_raw, hq_dmg, hq0, cred_clean, left, kp, crew_stats)
 	# PCW1: a held site raid counts toward a milestone, SCORCHED EARTH and CELL DISCIPLINE (city mode only; the record gains `cell`)
 	if g.cell.on():
-		C.after["cell"] = g.cell.after_raid(s_site, held, s_lost, xp0)
+		var took: Array = []  # SY28d (page cellBenchPay: C.rs.ops): the operatives of the raid
+		for o in s.d["ops"]:
+			took.append(int(o["id"]))
+		C.after["cell"] = g.cell.after_raid(s_site, held, s_lost, xp0, took)
 
 
 ## Page `settleCash(C, s)`: the raid credits an operative did not spend come home (raidCreditsKeep, raidKeepMax), at the
@@ -1902,6 +1909,7 @@ func after_talent(b: String) -> Dictionary:
 	s.lv = g.RK.cfg
 	s.gap1129 = g.cc.gap1129
 	s.sheet_full = sheet_full_on()
+	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks
 	s.tag_reads2 = g.cc.tag_reads2
 	s.d = {"ops": [op_record(o)], "wpns": [], "noTraits": false, "tOnly": null, "result": null}

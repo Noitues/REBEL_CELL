@@ -40,8 +40,9 @@ func _state(net: int, pct: int = 10, band: int = 0, stack_max: int = 3) -> BCamp
 func _to_map(levers: Dictionary = {}) -> BCampaignSession:
 	BJumpDriver.enable()
 	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
-	if not levers.is_empty():
-		g.apply_levers(levers)
+	var lv: Dictionary = levers.duplicate()
+	lv["wheel2"] = 0  # SY28: the C2 faces are the wheel2 0 talents (page `!C.w2`); the shipped wheel2 1 turns them off
+	g.apply_levers(lv)
 	var d := BJumpDriver.new()
 	d.gs = g
 	for i in 50:

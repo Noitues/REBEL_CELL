@@ -34,6 +34,9 @@ const TIERS: Array[String] = [TIER_SIGNATURE, TIER_MAJOR, TIER_MINOR]
 @export var text_old: String = ""
 @export var faces: Array[Dictionary] = []
 @export var grows: Dictionary = {}
+## SY28 (G1, lever wheel2 1): the talent is retired from the wheel2 wheel (CROSS: the CROSS-TRAINED flavors replace it; W_CHAIN: no
+## chain seam any more). Read only by the wheel2 rules; at wheel2 0 nothing changes.
+@export var retired_wheel2: bool = false
 
 
 func kind_name() -> String:

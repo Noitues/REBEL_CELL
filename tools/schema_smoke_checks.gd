@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy27_fast_tag() + _sy28_wheel2() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1810,6 +1810,52 @@ func _sy23_unit_behaviors() -> int:
 
 
 ## SY27 (FX2, rule 8): `fast` on the unit schema (only the Bike is FAST) and the skeet_tags list of the raid rules.
+## SY28 (prototype G1, rule 8): the wheel2 config fields (3 MAJOR cells 0-2, 6 MINOR cells 3-8, sheets of 1 + 2), the 58 wheel2
+## stickers (12 signatures, 3 per class; 28 MAJORs with 12 CROSS-TRAINED flavors; 18 MINORs), and the two retired talents.
+func _sy28_wheel2() -> int:
+	var fails := 0
+	var cfg: BTalentWheelConfigData = BTalentWheelConfigData.shipped()
+	if cfg.major_slots != PackedInt32Array([0, 1, 2]) or cfg.minor_slots != PackedInt32Array([3, 4, 5, 6, 7, 8]) or cfg.sheet_majors != 1 			or cfg.sheet_minors != 2 or cfg.ring_kinds != PackedStringArray(["MAJOR", "MINOR", "MINOR"]):
+		print("SY28: wheel2 slots / sheet shape differ")
+		fails += 1
+	var n: Dictionary = {"SIGNATURE": 0, "MAJOR": 0, "MINOR": 0}
+	var per_class: Dictionary = {}
+	var cross: int = 0
+	for id in cfg.w2_talents:
+		var r: Dictionary = cfg.w2_talents[id]
+		n[String(r["kind"])] = int(n.get(String(r["kind"]), 0)) + 1
+		if String(r["kind"]) == "SIGNATURE":
+			per_class[String(r["class_id"])] = int(per_class.get(String(r["class_id"]), 0)) + 1
+		if r.has("cross_of"):
+			cross += 1
+	if n != {"SIGNATURE": 12, "MAJOR": 28, "MINOR": 18} or cross != 12 or per_class.values() != [3, 3, 3, 3]:
+		print("SY28: wheel2 sticker counts %s, cross %d, per class %s" % [n, cross, per_class])
+		fails += 1
+	var retired: Array = []
+	for d in [BTalentWheelConfigData.TALENT_DIR, "res://content/b/talent"]:
+		for f in DirAccess.get_files_at(d):
+			if f.get_extension() == "tres":
+				var t: BTalentData = load(d.path_join(f)) as BTalentData
+				if t != null and t.retired_wheel2:
+					retired.append(String(t.proto_id))
+	IdSort.sort_ids(retired)
+	if retired != ["CROSS", "W_CHAIN"]:
+		print("SY28: retired_wheel2 talents %s, want CROSS and W_CHAIN" % [retired])
+		fails += 1
+	# SY28d (G1c, ENGINE_ORDER AE): the eight raid levers of the wheel2 raid lines, shipped at the page defaults
+	var rc: BRaidConfigData = load("res://content/config/b_raid_config.tres") as BRaidConfigData
+	var g1c: Array = [rc.g1_ovr_dmg, rc.g1_fort_floor, rc.g1_fort_rounds, rc.g1_edge_dmg, rc.g1_relay_reach, rc.g1_trainer_extra,
+		rc.g1_acid_shred, rc.g1_mark_dmg]
+	if g1c != [3, 1, 1, 1, 1, 1, 1, 1]:
+		print("SY28d: G1c raid levers %s, want [3, 1, 1, 1, 1, 1, 1, 1]" % [g1c])
+		fails += 1
+	if Array((cfg.w2_talents.get("QUICK", {}) as Dictionary).get("raid_effect_ids", [])) != ["G_QUICK"]:
+		print("SY28d: QUICK DRAW raid effect is not G_QUICK")
+		fails += 1
+	print("SY28 wheel2 schema fails (expect 0): ", fails)
+	return fails
+
+
 func _sy27_fast_tag() -> int:
 	var fails := 0
 	var K: RaidContent = RaidContent.shared()
