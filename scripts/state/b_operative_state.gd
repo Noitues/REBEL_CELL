@@ -34,6 +34,9 @@ var smod: Variant = null
 var keep: Array = []
 ## PTT2a: the talent sticker wheel ({core, seg}, TalentWheel), {} = none (the prototype goldens; city mode gives one at the first raid).
 var wheel: Dictionary = {}
+## SY28d (page op.holster, wheel2 SECOND HOLSTER): the payload key that always starts in the opening hand; "" = the default (the
+## first deck payload by id). Set by the move holster:OPID:KEY.
+var holster: String = ""
 
 
 ## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
@@ -56,6 +59,7 @@ func copy() -> BOperativeState:
 	o.smod = (smod as Array).duplicate() if smod is Array else null
 	o.keep = keep.duplicate(true)
 	o.wheel = wheel.duplicate(true)
+	o.holster = holster
 	return o
 
 
@@ -105,6 +109,8 @@ func digest() -> Dictionary:
 	var out: Dictionary = {"id": id, "cs": cs, "cls": cls, "lv": lv, "xp": xp, "traits": Array(traits), "tal": Array(tal), "deck": deck_tags(), "use": u}
 	if not wheel.is_empty():
 		out["wheel"] = wheel.duplicate(true)  # PTT2a: only a wheel operative writes it (the golden digests never hold one)
+	if holster != "":
+		out["holster"] = holster  # SY28d: only a picked SECOND HOLSTER writes it
 	return out
 
 
@@ -121,6 +127,7 @@ static func from_digest(d: Dictionary) -> BOperativeState:
 	o.deck = cards_from_tags(d["deck"])
 	if d.get("wheel") is Dictionary:
 		o.wheel = (d["wheel"] as Dictionary).duplicate(true)
+	o.holster = String(d.get("holster", ""))
 	var u: Dictionary = d.get("use", {})
 	for k in u.keys():
 		o.use[String(k)] = int(u[k])

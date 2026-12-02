@@ -49,6 +49,10 @@ const WHY_WS := "workshop_refused"
 const DOC_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_BRIEF, BCampaignState.SCREEN_AFTER, BCampaignState.SCREEN_NRWARD]
 ## PTT2a: the HQ move of a talent sticker (`tal:OPID@A@B`, segment A to B), open on the workshop screens.
 const TAL_MOVE := "tal"
+## SY28d (page holsterMove, wheel2): holster:OPID:KEY picks the SECOND HOLSTER payload.
+const HOLSTER_MOVE := "holster"
+## SY28d (page cellMend, wheel2): mend:W spends one waiting MENDER repair on cracked /root wedge W.
+const MEND_MOVE := "mend"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
 const CC_PATH := "res://content/config/b_campaign_config.tres"
 
@@ -615,8 +619,12 @@ func move0(m: String) -> Dictionary:
 		return ws_move(b)
 	if a == "doc" and DOC_SCREENS.has(c.screen):
 		return cell.move(b)
+	if a == MEND_MOVE and DOC_SCREENS.has(c.screen):
+		return cell.mend(b)
 	if a == TAL_MOVE and WS_SCREENS.has(c.screen):
 		return raid.tal_move(b)
+	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
+		return holster_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
 		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the
@@ -642,6 +650,44 @@ func move0(m: String) -> Dictionary:
 		BCampaignState.SCREEN_NRWARD:
 			return _nr_move(a, b)
 	return _no(WHY_SCREEN, {"screen": c.screen})
+
+
+## SY28d (page holsterKeys): the payload keys a SECOND HOLSTER may name (the deck's payloads that are neither junk nor an answer), sorted.
+func holster_keys(op: BOperativeState) -> Array:
+	var seen: Dictionary = {}
+	for cd in op.deck:
+		var d: BCardData = TakeoverContent.shared().card(cd.k)
+		if d != null and not d.junk and not d.ops_tags.has(TakeoverEffects.TAG_ANSWER):
+			seen[cd.k] = true
+	var out: Array = seen.keys()
+	IdSort.sort_ids(out)
+	return out
+
+
+## SY28d (page holsterWhy): "" when holster:OPID:KEY is legal: wheel2 on, the operative's wheel2 wheel holds SECOND HOLSTER, KEY is a
+## payload of its deck.
+func holster_why(b: String) -> String:
+	if not c.w2:
+		return "SECOND HOLSTER needs wheel2."
+	var q: PackedStringArray = b.split(":")
+	if q.size() != 2 or not q[0].is_valid_int():
+		return "holster:OPID:KEY"
+	var op: BOperativeState = c.op(int(q[0]))
+	if op == null:
+		return "No such operative."
+	if not TalentWheel2.is_w2(op.wheel) or not (op.wheel["seg"] as Array).has(TalentWheel2.HOLSTER):
+		return "%s holds no SECOND HOLSTER." % op.cs
+	return "" if holster_keys(op).has(q[1]) else "%s is not a payload in %s's deck." % [q[1], op.cs]
+
+
+## SY28d (page holsterMove): sets the operative's SECOND HOLSTER payload.
+func holster_move(b: String) -> Dictionary:
+	var why: String = holster_why(b)
+	if why != "":
+		return _no(why, {})
+	var q: PackedStringArray = b.split(":")
+	c.op(int(q[0])).holster = q[1]
+	return _ok()
 
 
 func _ops_move(a: String, b: String) -> Dictionary:
@@ -1228,7 +1274,7 @@ func _after_street(kind: String) -> void:
 	# PRS1 (HQ9): a claimed netrun ends on its reward page; the raid queue waits until it is settled
 	var rewarded: bool = paired() and R != null and R.done and not R.dead and not s.is_empty() and String(s["id"]) != BCampaignState.HQ
 	if rewarded:
-		cell.after_netrun()  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents
+		cell.after_netrun([R.op])  # PCW1: the netrun count (milestones) and the benched operatives' BENCH talents (SY28d: the runner took part)
 	if won and stationing():
 		to_city(true)
 		c.adv = {"op": R.op, "site": s["id"]}

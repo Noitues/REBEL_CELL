@@ -290,7 +290,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 ## SY28 (page g1NetCfg + g1NetApply): the runner's talent numbers on request `q` ({} when the wheel holds nothing). SECOND HOLSTER
 ## takes the first payload of the deck by id that is neither junk nor an answer (the pick move is not built).
 static func g1_request(q: TakeoverFightRequest, op: BOperativeState, K: TakeoverContent) -> void:
-	var o: Dictionary = {"wheel": op.wheel}
+	var o: Dictionary = {"wheel": op.wheel, "holster": op.holster}
 	var deck: Array = []
 	var skip: Dictionary = {}
 	for cd in op.deck:

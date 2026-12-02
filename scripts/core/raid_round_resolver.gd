@@ -211,6 +211,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		u["shred"] = 0
 		u["lured"] = false
 		u["exp"] = false
+		u.erase("mk")  # SY28d (AE 1): MARKED resets with the other per-round fields
 		u["combo"] = false
 		u["cn"] = null
 		u["tar"] = false
@@ -300,6 +301,12 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 	for c in wall_order:
 		walls[c]["hp0"] = walls[c]["hp"]
 		walls[c]["broke"] = 0
+	if int(s.d["round"]) <= lv.g1_fort_rounds:  # SY28d (AE 6, wheel2 FORTIFIER): a wall next to the operative stops at the floor
+		for o in F:
+			if TalentWheel.fx_ids(o, k).has("G_FORT"):
+				for c in wall_order:
+					if int(walls[c]["hp"]) > 0 and _reach_from(o, int(walls[c]["cell"]), 1):
+						walls[c]["floor"] = lv.g1_fort_floor
 	for o in F:
 		# SY12 (page: hv = MENDER's menderHeal + tc(W_PATCH), walls within menderR): PATCH KIT is a talent act op, one per boost
 		var patch_ops: Array = []
@@ -325,7 +332,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				var nn: int = 0
 				for c in wall_order:
 					var w5: Dictionary = walls[c]
-					if g.cheb(int(w5["cell"]), int(d["cell"])) <= _n(op.get("radius", 0)):
+					if g.cheb(int(w5["cell"]), int(d["cell"])) <= _n(op.get("radius", 0)) + A.g1_relay(d):
 						w5["mend"] = int(w5.get("mend", 0)) + _n(op.get("n", 0))
 						nn += 1
 				_dfx(d, "mends %d" % nn if nn > 0 else "no barricade in reach")
@@ -338,14 +345,26 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 	for d in DV:
 		if k.device_has(String(d["k"]), "r_dev_sentry") and int(d["hp"]) > 0:
 			acts.append({"label": "Sentry@" + RaidLayout.cell_name(int(d["cell"]), g.w), "cell": d["cell"], "shots": 1,
-				"dmg": lv.dev_sentry_dmg + (lv.dev_tink_sentry if _tink(d) else 0), "rng": lv.sentry_reach, "silent_mul": 1, "syn": [],
+				"dmg": lv.dev_sentry_dmg + (lv.dev_tink_sentry if _tink(d) else 0), "rng": lv.sentry_reach + A.g1_relay(d), "silent_mul": 1, "syn": [],
 				"t1extra": 0, "opId": null, "blackout": T["blackout"], "devId": d["id"], "snipe": true}.merged(_kinetic()))
 	clay = {"cell": s.d["clay"], "used": 0} if s.d.get("clay") != null else null
-	# 5. the ticks
+	# 5. the ticks; SY28d (AE 2, wheel2 QUICK DRAW): tick 0, one action each of the quick actions against the first entry batch, before
+	# anything enters or moves (kills carry tick 0; its pops / fired / tcalls go into the tick-1 frame)
+	var quick: Array = acts.filter(func(a: Dictionary) -> bool: return bool(a.get("quick", false)))
+	if not quick.is_empty():
+		var pre0: Array = []
+		for u in U:
+			if not bool(u["on"]) and int(u["enter"]) <= 1:
+				pre0.append(u)
+				u["on"] = true
+		_acts_phase(0, quick, true)
+		for u in pre0:
+			u["on"] = false
 	for t in range(1, lv.ticks + 1):
-		pops = []
-		fired = []
-		tcalls = []
+		if t > 1 or quick.is_empty():
+			pops = []
+			fired = []
+			tcalls = []
 		for u in U:
 			if int(u["enter"]) == t:
 				u["on"] = true
@@ -361,7 +380,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 			if int(w.get("press", 0)) != 0:
 				if lv.wall_erode > 0 and int(w.get("held", 0)) >= lv.wall_erode_from:
 					w["press"] = int(w["press"]) + lv.wall_erode
-				w["hp"] = maxi(0, int(w["hp"]) - int(w["press"]))
+				w["hp"] = maxi(int(w.get("floor", 0)), int(w["hp"]) - int(w["press"]))  # SY28d (AE 6): FORTIFIER floor
 				w["press"] = 0
 				if int(w["hp"]) <= 0 and int(w["broke"]) == 0:
 					w["broke"] = t
@@ -681,7 +700,7 @@ func _beacon_on(a: Dictionary) -> bool:
 	if a.get("cell") == null:
 		return false
 	for d in DV:
-		if k.device_has(String(d["k"]), "r_dev_beacon") and int(d["hp"]) > 0 and g.cheb(int(d["cell"]), int(a["cell"])) <= lv.beacon_reach:
+		if k.device_has(String(d["k"]), "r_dev_beacon") and int(d["hp"]) > 0 and g.cheb(int(d["cell"]), int(a["cell"])) <= lv.beacon_reach + A.g1_relay(d):
 			return true
 	return false
 
@@ -786,7 +805,7 @@ func _kill(u: Dictionary, t: int, a: Variant, how: String) -> void:
 	if a != null and a.get("opId") != null and ost.has(a["opId"]):
 		var os: Dictionary = ost[a["opId"]]
 		os["kills"] = int(os["kills"]) + 1
-		var c: int = int(a.get("kill_pay", 0)) + int(a.get("pay", 0))
+		var c: int = int(a.get("kill_pay", 0)) + int(a.get("pay", 0)) + int(a.get("till", 0))
 		# the kill-pay synergies proc in reverse synergy order (the page tests SCRAPPER before BOUNTY; the pay itself is
 		# the first in synergy order)
 		var kpb: Array = (a.get("kill_pay_by", []) as Array).duplicate()
@@ -815,6 +834,8 @@ func _dmg_of(a: Dictionary, u: Dictionary, base: int, main: bool, cool: bool, li
 		d += int(a["pointman"])
 	if near:
 		d += int(a.get("near_dmg", 0))
+	if a.has("cqb_n") and (near or (int(a["cqb_r"]) > 1 and a.get("cell") != null and g.cheb(int(a["cell"]), _uc(u)) <= int(a["cqb_r"]))):
+		d += int(a["cqb_n"])  # SY28d (page a.cqbN / a.cqbR, wheel2 CLOSE QUARTERS)
 	if int(a.get("tank_dmg", 0)) > 0 and TagReads.is_tank(row.armor, String(u["k"]), ut.get("tank", []) as Array, s.tag_hooks):  # SY19 (U1, tagHooks): armor above 0
 		d += int(a["tank_dmg"])
 	if int(a.get("skeet_dmg", 0)) > 0 and TagReads.is_skeet_target(row.air, row.fast, String(u["k"]), ut.get("skeet", []) as Array, ut.get("skeet_tags", []) as Array, s.tag_reads2):
@@ -932,6 +953,13 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 		return false
 	if a.get("devId") != null:
 		dh[a["devId"]] = int(dh.get(a["devId"], 0)) + 1
+	var jam0: bool = bool(u["jam"])
+	if int(u.get("mk", 0)) > 0:  # SY28d (AE 5, wheel2): a MARKED unit takes +n from the next hit, then EDGE (once per operative a round)
+		d += int(u["mk"])
+		u["mk"] = 0
+	if int(a.get("edge", 0)) > 0 and a.get("opId") != null and ost.has(a["opId"]) and not bool(ost[a["opId"]].get("edgeD", false)):
+		ost[a["opId"]]["edgeD"] = true
+		d += int(a["edge"])
 	var pct: float = float(int(a.get("dugP", 0)) + int(a.get("band_pct", 0))) + float(a.get("talP", 0.0)) + float(a.get("impP", 0))
 	if pct != 0 and a.get("opId") != null:
 		var os: Dictionary = ost[a["opId"]]
@@ -964,6 +992,7 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 			u[ST_DIS] = maxi(int(u.get(ST_DIS, 0)), int(a["dis"]))  # SY24 (C6): DISRUPTED (the old jam of the tag is skipped)
 	elif lv.r_dmg_type != 0 and (a.get("dtg", []) as Array).has(TG_DISRUPT) and _body_of(u) != BODY_INFANTRY:
 		u["jam"] = true  # DISRUPT jams a ROBOT or VEHICLE
+		_jam_by(u, a)
 	if int(u["hp"]) > 0:
 		if int(a.get("cor", 0)) > 0:  # SY24 (C6): CORRUPTED
 			u[ST_COR] = maxi(int(u.get(ST_COR, 0)), int(a["cor"]))
@@ -988,6 +1017,16 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 	u["hits"][key] = int(u["hits"].get(key, 0)) + 1
 	var gl: bool = (tags != null and not (tags as Array).is_empty()) or (not (a.get("syn", []) as Array).is_empty())
 	pops.append({"cell": _uc(u), "d": d, "g": gl, "from": a.get("cell"), "id": u["id"]})
+	if a.has("g1sig") and int(u["hp"]) > 0 and _sig_hit(a, u, how, jam0):  # SY28d (AE 5): the core signature's tags
+		var sg: Dictionary = a["g1sig"]
+		if bool(sg["exp"]):
+			u["exp"] = true
+		if int(sg["mark"]) > 0:
+			u["mk"] = maxi(int(u.get("mk", 0)), int(sg["mark"]) * lv.g1_mark_dmg)
+		if int(sg["acid"]) > 0:
+			u["shred"] = mini(_urow(u).armor, int(u["shred"]) + int(sg["acid"]) * lv.g1_acid_shred)
+		if bool(sg["spike"]):
+			u["slow"] = maxi(int(u["slow"]), lv.md_slow)
 	if tags != null:
 		for tg in tags:
 			if chain_ids.has(tg):
@@ -1002,12 +1041,47 @@ func _hit(a: Dictionary, u: Dictionary, dmg: int, t: int, tags: Variant, how: St
 	if int(a.get("wired_hits", 0)) != 0 and int(u["hp"]) > 0 and not bool(u["jam"]):
 		u["jam"] = true
 		u["jamBy"] = a["label"]
+		_jam_by(u, a)
 	if int(a.get("exec", 0)) > 0 and int(u["hp"]) > 0 and int(u["hp"]) <= int(a["exec"]):
 		u["hp"] = 0
 		u["hits"][String(a["label"]) + " " + P_EXEC] = 1
 	if int(u["hp"]) <= 0:
 		_kill(u, t, a, key)
 		return true
+	return false
+
+
+## SY28d (AE 4, wheel2 OVERRIDE): the action that jammed `u` (only an action with an OVERRIDE number is kept, so lever 0 adds no key).
+func _jam_by(u: Dictionary, a: Dictionary) -> void:
+	if int(a.get("ovr", 0)) > 0:
+		u["jamA"] = a
+	elif u.has("jamA"):
+		u.erase("jamA")
+
+
+## SY28d (page sigHit): is this hit a hit OF the core signature (the tags STAR POWER / TRACER / ACID / SPIKE follow it).
+func _sig_hit(a: Dictionary, u: Dictionary, how: String, jam0: bool) -> bool:
+	var sk: String = String(a["g1sig"]["k"])
+	var sh: bool = how in ["", "splash", "arc", "pierce", "aura", "carry"]
+	var dist: int = g.cheb(int(a["cell"]), _uc(u)) if a.get("cell") != null else 99
+	if sk == RaidActs.W2_CQB:
+		return sh and dist <= maxi(1, int(a.get("cqb_r", 1)))
+	if sk == RaidActs.W2_SHRAPNEL:
+		return how == "splash" or how == "blast"
+	if sk == RaidActs.W2_WRECK:
+		return sh
+	if sk == RaidActs.W2_STATIC:
+		return how == "static"
+	if sk == RaidActs.W2_SWARM:
+		return sh and TagReads.weapon_has(PackedStringArray(a.get("tags", [])), RaidActs.TAG_AUTO, s.tag_hooks)
+	if sk == RaidActs.W2_GHOST:
+		return sh and jam0
+	if sk == RaidActs.W2_RANGEFINDER:
+		return sh and bool(a.get("rf_long", false))
+	if sk == RaidActs.W2_VETHANDS:
+		return sh and int(a.get("st", 1)) > 1
+	if sk == RaidActs.W2_DEADSHOT:
+		return sh and dist >= lv.long_shot_min
 	return false
 
 
@@ -1126,9 +1200,9 @@ func _sup_last(o: Dictionary) -> bool:
 	return false
 
 
-func _acts_phase(t: int) -> void:
-	for a in acts:
-		var reps: int = 1 + (int(a.get("t1extra", 0)) if t == 1 else 0) + (1 if int(a.get("hose", 0)) != 0 else 0)
+func _acts_phase(t: int, list: Array = [], pre: bool = false) -> void:
+	for a in (list if pre else acts):
+		var reps: int = 1 if pre else 1 + (int(a.get("t1extra", 0)) if t == 1 else 0) + (1 if int(a.get("hose", 0)) != 0 else 0)
 		for rep in reps:
 			if rep > 0 and int(a.get("hose", 0)) != 0 and not (t == 1 and rep <= int(a.get("t1extra", 0))):
 				_proc(a, P_HOSE)
@@ -1149,6 +1223,7 @@ func _acts_phase(t: int) -> void:
 				for u in c.slice(0, int(a["jam"])):
 					u["jam"] = true
 					u["jamBy"] = a["label"]
+					_jam_by(u, a)
 					if int(a.get("jam_dmg", 0)) > 0:
 						_hit(a, u, int(a["jam_dmg"]), t, [P_STATIC], "static")
 				continue
@@ -1180,6 +1255,7 @@ func _acts_phase(t: int) -> void:
 				if int(osb["bs"]) > 0:
 					shots += 1
 					osb["bs"] = int(osb["bs"]) - 1
+			var base0: int = shots
 			var kk: int = 0
 			while kk < shots:
 				var os: Variant = ost.get(a["opId"]) if a.get("opId") != null else null
@@ -1300,6 +1376,9 @@ func _acts_phase(t: int) -> void:
 						lu["kb"] = int(lu["kb"]) + 1
 						lu["kbBy"] = a["label"]
 						_proc(a, P_KNOCKBACK)
+				if killed and bool(a.get("runner", false)) and kk < base0:  # SY28d (AE 3): CHAIN RUNNER, a base shot that kills buys one more
+					shots += 1
+					_proc(a, P_CHAIN_RUNNER)
 				var cmax: int = int(a.get("chain_max", 0))
 				if cmax == 0:
 					cmax = 3
@@ -1319,6 +1398,9 @@ func _move_phase(t: int) -> void:
 		if bool(u["jam"]):
 			u["jam"] = false
 			u["jt"] = int(u["jt"]) + 1
+			if u.has("jamA") and int(u["jamA"].get("ovr", 0)) > 0:  # SY28d (AE 4): OVERRIDE, a raw hit when the jam wears off
+				var ja: Dictionary = u["jamA"]
+				_hit({"label": String(ja["label"]) + " (OVERRIDE)", "cell": null, "syn": [], "opId": ja.get("opId")}, u, int(ja["ovr"]), t, null, "override")
 			continue
 		if int(u.get(ST_DIS, 0)) > 0 or int(u.get(ST_STN, 0)) > 0 or int(u.get(ST_FRZ, 0)) > 0:
 			continue  # SY24 (C6): DISRUPTED, STUNNED and FROZEN units do not move
@@ -1347,7 +1429,9 @@ func _move_phase(t: int) -> void:
 				u["wr"] = int(u["wr"]) + 1
 				if k.device_has(String(tg["k"]), "r_dev_wall") and walls.has(int(tg["cell"])):
 					var ww: Dictionary = walls[int(tg["cell"])]
-					ww["hp"] = maxi(0, int(ww["hp"]) - lv.wreck_dmg)
+					ww["hp"] = maxi(int(ww.get("floor", 0)), int(ww["hp"]) - lv.wreck_dmg)
+					if int(ww.get("floor", 0)) > 0:
+						tg["hp"] = maxi(int(tg["hp"]), int(ww["floor"]))
 				_dfx(tg, "smashed")
 				if int(tg["hp"]) <= 0:
 					_dfx(tg, "destroyed")
@@ -1432,7 +1516,7 @@ func _move_phase(t: int) -> void:
 			if not d.air:
 				var lu: Variant = null
 				for x in DV:
-					if k.device_has(String(x["k"]), "r_dev_lure") and int(x["hp"]) > 0 and g.cheb(int(x["cell"]), nc) <= lv.lure_reach:
+					if k.device_has(String(x["k"]), "r_dev_lure") and int(x["hp"]) > 0 and g.cheb(int(x["cell"]), nc) <= lv.lure_reach + A.g1_relay(x):
 						lu = x
 						break
 				if lu != null and not bool(u["lured"]):
@@ -1747,8 +1831,8 @@ func _reach_from(o: Dictionary, cell: int, r: int) -> bool:
 ## cells (the docked weapons that fire).
 func _beacon_covers(o: Dictionary, d: Dictionary) -> bool:
 	if not RaidDock.on(s):
-		return g.cheb(int(o["spot"]), int(d["cell"])) <= lv.beacon_reach
+		return g.cheb(int(o["spot"]), int(d["cell"])) <= lv.beacon_reach + A.g1_relay(d)
 	for a in acts:
-		if a.get("opId") != null and int(a["opId"]) == int(o["id"]) and a.get("cell") != null and g.cheb(int(a["cell"]), int(d["cell"])) <= lv.beacon_reach:
+		if a.get("opId") != null and int(a["opId"]) == int(o["id"]) and a.get("cell") != null and g.cheb(int(a["cell"]), int(d["cell"])) <= lv.beacon_reach + A.g1_relay(d):
 			return true
 	return false

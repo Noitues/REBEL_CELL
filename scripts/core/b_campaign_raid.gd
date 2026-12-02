@@ -1668,7 +1668,10 @@ func aftermath() -> void:
 	_aftermath_tail(s, r, sr, s_site, s_lost, grade, h0, held, reached, hq_raw, hq_dmg, hq0, cred_clean, left, kp, crew_stats)
 	# PCW1: a held site raid counts toward a milestone, SCORCHED EARTH and CELL DISCIPLINE (city mode only; the record gains `cell`)
 	if g.cell.on():
-		C.after["cell"] = g.cell.after_raid(s_site, held, s_lost, xp0)
+		var took: Array = []  # SY28d (page cellBenchPay: C.rs.ops): the operatives of the raid
+		for o in s.d["ops"]:
+			took.append(int(o["id"]))
+		C.after["cell"] = g.cell.after_raid(s_site, held, s_lost, xp0, took)
 
 
 ## Page `settleCash(C, s)`: the raid credits an operative did not spend come home (raidCreditsKeep, raidKeepMax), at the

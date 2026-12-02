@@ -115,10 +115,15 @@ static func has_row(s: TakeoverState, C: TakeoverContent, op: String, key: Strin
 
 ## Runs the trigger rows on hook `on` for segment `seg` (the hook's segment: selector self / taken), with the
 ## `if`, `once` and `every` of each row. `base` gives the card, target and event; returns the rows that ran.
-static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int = -1) -> int:
+static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int = -1, late: Array = [], late_only: int = -1) -> int:
 	var ran: int = 0
 	for e in rows(s, base.C, "trigger", on, seg):
 		var r: Dictionary = e["row"]
+		# SY28d: `late` names the sources the play splits around the talent post-play (late_only 0 = skip them, 1 = only them)
+		if late_only == 0 and late.has(String(e["src"])):
+			continue
+		if late_only == 1 and not late.has(String(e["src"])):
+			continue
 		var key: String = "%s:%s:%d" % [on, e["src"], int(e["idx"])]
 		var x: TakeoverOpContext = base.derive(seg)
 		x.pmul = echo_of(s, base.C, e, ECHO_HOOKS.has(on))
@@ -155,6 +160,8 @@ static func fire(s: TakeoverState, on: String, base: TakeoverOpContext, seg: int
 
 ## SY28: the stage of the FIREWALL shield and the selector of the BAFFLE dampening (the rows AP ROUNDS skips).
 const STAGE_SHIELD := "hit0_shield"
+## SY28d: the area stage (SHAPED), which also counts a talent hit (src g1) of an area payload, as the page.
+const STAGE_AREA := "hitmods_area"
 const SEL_DAMPED := "corp_damped"
 
 
@@ -177,7 +184,7 @@ static func damage(s: TakeoverState, C: TakeoverContent, stage: String, d: int, 
 		if want == "dominant_prev":
 			if cls == "" or str(s.cs.get(e["src"], "")) != cls:
 				continue
-		elif not _src_ok(want, src, is_card, s.aoe):
+		elif not _src_ok(want, src, is_card, s.aoe) and not (stage == STAGE_AREA and want == "area" and s.aoe and src == TakeoverG1.SRC_G1):  # SY28d: page SHAPED has no source check
 			continue
 		# rows of one source that differ only by `src` are alternatives (EXPOSED: card or area): one applies
 		var alt: String = "%s:%s" % [e["src"], _without_src(r)]

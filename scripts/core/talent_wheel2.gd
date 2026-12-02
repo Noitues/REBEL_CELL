@@ -14,6 +14,8 @@ const MODE_RAID := "raid"
 ## The two MINORs that feed the CORE signature (EXTRA MAG: its number +1; LONG ARM: its reach +1).
 const EXTRA_MAG := "SHOT"
 const LONG_ARM := "REACH"
+## SY28d: the SECOND HOLSTER major (the move holster:OPID:KEY).
+const HOLSTER := "HOLSTER"
 ## Signatures whose netrun form hits a corp wedge: the tag minors (STAR POWER, TRACER, ACID, SPIKE) act only under one of these cores.
 const HITTING_CORES: Array[String] = ["CQB", "SHRAPNEL", "W_WRECK", "STATIC", "SWARMTAC", "RANGEFINDER", "VETHANDS"]
 
@@ -174,20 +176,21 @@ static func roll(s: BRaidState, o: Dictionary) -> Array:
 	if tg == null:
 		return out
 	var C := cfg()
+	var ofn: int = C.offer_n + trainer(s)  # SY28d (AE): TRAINER, one more option while a stationed operative holds it
 	var waiting: Dictionary = {}
 	for off in o.get("offers", []):
 		for e in off:
 			waiting[String(e["k"])] = true
 	if int(tg) == -1:
 		var p: Array = pool_for(o, KIND_SIGNATURE)
-		while out.size() < C.offer_n and not p.is_empty():
+		while out.size() < ofn and not p.is_empty():
 			var i: int = int(floor(RaidRolls.rnd(s) * p.size()))
 			out.append({"k": String(p[i]), "core": true})
 			p.remove_at(i)
 		return out
 	var majors: Array = pool_for(o, KIND_MAJOR, waiting)
 	var minors: Array = pool_for(o, KIND_MINOR)
-	while out.size() < C.offer_n and not majors.is_empty() and minors.size() >= C.sheet_minors:
+	while out.size() < ofn and not majors.is_empty() and minors.size() >= C.sheet_minors:
 		var i: int = int(floor(RaidRolls.rnd(s) * majors.size()))
 		var e: Dictionary = {"k": String(majors[i]), "m": [], "ring": 0}
 		majors.remove_at(i)
@@ -327,6 +330,15 @@ static func fx(w: Dictionary) -> Array:
 		else:
 			out.append(String(id))
 	return out
+
+
+## SY28d (page g1Trainer, AE): the options TRAINER adds to the Resupply, the setup weapon shop and the level-up offer while a stationed
+## wheel2 operative holds it (g1TrainerExtra), else 0.
+static func trainer(s: BRaidState) -> int:
+	for o in s.d["ops"]:
+		if o.get("spot") != null and is_w2(o.get("wheel")) and (o["wheel"]["seg"] as Array).has("TRAINER"):
+			return s.lv.g1_trainer_extra
+	return 0
 
 
 ## The fight numbers of the runner's wheel (page g1NetCfg; `cfg.g1`): {} when the wheel is not wheel2 or holds nothing. Every fight

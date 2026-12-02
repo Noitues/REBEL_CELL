@@ -116,6 +116,8 @@ func sync() -> void:
 		C.root_dmg.append(whole[rng.next_below(whole.size())])
 		C.root_hits += 1
 		IdSort.sort_ids(C.root_dmg)
+	if C.mend_q > C.root_dmg.size():
+		C.mend_q = C.root_dmg.size()
 
 
 ## The wedge `w` is cracked.
@@ -262,9 +264,12 @@ func digest() -> Dictionary:
 	var combos: Array = []
 	for cb in C.doc_combos:
 		combos.append("%s@%d-%d" % [cb["id"], int(cb["wedges"][0]), int(cb["wedges"][1])])
-	return {"root_dmg": Array(C.root_dmg), "root_hits": C.root_hits, "doc": ",".join(doc_parts), "doc_ms": Array(C.doc_ms),
+	var out: Dictionary = {"root_dmg": Array(C.root_dmg), "root_hits": C.root_hits, "doc": ",".join(doc_parts), "doc_ms": Array(C.doc_ms),
 		"doc_offer": Array(C.doc_offer), "doc_q": C.doc_q, "doc_runs": C.doc_runs, "doc_held": C.doc_held, "scorch": C.scorch,
 		"fx": fxd, "combos": combos, "bench": Array(C.bench)}
+	if C.mend_q > 0:
+		out["mq"] = C.mend_q  # SY28d: only a waiting MENDER pick writes it (wheel2 0 never does)
+	return out
 
 
 ## The active total of effect `k` (0 = off).
@@ -403,17 +408,17 @@ func leak_route() -> Dictionary:
 
 ## After a completed (claimed) netrun: the count, then each benched operative's BENCH talents (crew order, talent order).
 ## Returns the bench effects applied [{cs, tal, effect, n}] (the view's record).
-func after_netrun() -> Array:
+func after_netrun(took: Array = []) -> Array:
 	var out: Array = []
 	if not on():
 		return out
 	var C := _c()
 	C.doc_runs += 1
-	return bench_pay()
+	return bench_pay(took)
 
 
 ## Page `cellBenchPay(C)`: each benched operative's BENCH talents pay (crew order, talent order). Returns [{cs, tal, effect, n}].
-func bench_pay() -> Array:
+func bench_pay(took: Array = []) -> Array:
 	var out: Array = []
 	var C := _c()
 	for o in C.crew:
@@ -426,14 +431,67 @@ func bench_pay() -> Array:
 			var n: int = int(e["n"])
 			match String(e["effect"]):
 				BCellConfigData.BENCH_XP_ACTIVE:
-					for a in g.active_crew():
-						a.xp += n
+					if C.w2 != 0:  # SY28d (page cellBenchOne): wheel2 FAST LEARNER, the operatives that took part
+						for a in C.crew:
+							if took.has(a.id) and not g.is_benched(a.id):
+								a.xp += n
+					else:
+						for a in g.active_crew():
+							a.xp += n
 				BCellConfigData.BENCH_CREDITS:
 					C.credits += n
 				BCellConfigData.BENCH_REPAIR:
-					C.hq_hp = mini(C.hq_max, C.hq_hp + n)
+					if C.w2 != 0:
+						mend_queue(n)  # SY28d: wheel2 MENDER, a pick when more than one wedge is cracked
+					else:
+						C.hq_hp = mini(C.hq_max, C.hq_hp + n)
 			out.append({"cs": o.cs, "tal": t, "effect": e["effect"], "n": n})
 	return out
+
+
+## SY28d (page cellMendQ): `n` MENDER repairs. With no cracked wedge free of a waiting pick nothing happens; exactly one (and no
+## pick waiting) is mended at once; more = one more waiting pick (mend_q) for the move mend:W. Cell doctrine off: plain HQ integrity.
+func mend_queue(n: int) -> void:
+	var C := _c()
+	if not on():
+		C.hq_hp = mini(C.hq_max, C.hq_hp + n)
+		return
+	for _i in n:
+		sync()
+		var free: int = C.root_dmg.size() - C.mend_q
+		if free <= 0:
+			break
+		if free == 1 and C.mend_q == 0:
+			repair_aim(str(C.root_dmg[0]))
+			C.hq_hp = mini(C.hq_max, C.hq_hp + 1)
+			sync()
+		else:
+			C.mend_q += 1
+
+
+## SY28d (page cellMendWhy): "" when mend:W is legal (cell doctrine and wheel2 on, a repair waiting, W cracked).
+func mend_why(b: String) -> String:
+	var C := _c()
+	if not on() or C.w2 == 0:
+		return "MENDER picks need the cell doctrine and wheel2."
+	if C.mend_q <= 0:
+		return "No MENDER repair is waiting."
+	if not b.is_valid_int() or int(b) < 0:
+		return "mend:W needs a /root wedge number."
+	return "" if C.root_dmg.has(int(b)) else "/root wedge %s is not cracked." % b
+
+
+## SY28d (page cellMend): one waiting MENDER repair mends cracked wedge `b`.
+func mend(b: String) -> Dictionary:
+	var why_t: String = mend_why(b)
+	if why_t != "":
+		return {"ok": false, "why": WHY_DOC, "rule": why_t}
+	var C := _c()
+	repair_aim(b)
+	C.hq_hp = mini(C.hq_max, C.hq_hp + 1)
+	C.mend_q -= 1
+	sync()
+	return {"ok": true}
 
 
 ## The bench entry of talent `t` (proto id): {effect, n}, or {} when the talent has no BENCH tag.
@@ -445,13 +503,13 @@ func bench_of(t: String) -> Dictionary:
 ## After a raid's aftermath: a held raid on a claimed site counts; SCORCHED EARTH takes corp HQ integrity for a site lost;
 ## CELL DISCIPLINE gives each benched operative `bench_xp_pct` percent of the best XP an active operative gained (`xp0`: id -> XP
 ## before the raid). Returns {scorch: n, bench_xp: [{cs, xp}]} (+ `bench` [{cs, tal, effect, n}] in a wheel2 campaign).
-func after_raid(site_raid: bool, held: bool, site_lost: bool, xp0: Dictionary) -> Dictionary:
+func after_raid(site_raid: bool, held: bool, site_lost: bool, xp0: Dictionary, took: Array = []) -> Dictionary:
 	var r: Dictionary = {"scorch": 0, "bench_xp": []}
 	if not on():
 		return r
 	var C := _c()
 	if C.w2 != 0:  # SY28 (G1b, page `if(C.w2)r.bench=cellBenchPay(C)`): the bench majors pay after a raid too
-		r["bench"] = bench_pay()
+		r["bench"] = bench_pay(took)
 	if site_raid and held:
 		C.doc_held += 1
 	if site_raid and site_lost and fx(BCellDoctrineData.FX_SCORCH) > 0:

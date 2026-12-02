@@ -160,6 +160,8 @@ var arm_sold: Dictionary = {}
 var root_dmg: Array[int] = []
 ## Cracks ever made (the seed of the next crack's pick).
 var root_hits: int = 0
+## SY28d (page K.mq, wheel2): MENDER repairs waiting for the move mend:W (capped at the cracked wedges).
+var mend_q: int = 0
 ## Doctrine stickers on /root: wedge index -> doctrine content id.
 var doc: Dictionary = {}
 ## Milestones reached (BCellConfigData.milestones entries, in the order they were reached).

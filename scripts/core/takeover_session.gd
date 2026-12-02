@@ -334,10 +334,15 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 	if keep_marks:
 		mk0 = s.marks.keys()
 	run_card(c, x)
-	_after_play(c, d, x, mk0, keep_marks)
+	var g1: bool = TakeoverG1.on(s)
+	_after_play(c, d, x, mk0, keep_marks, 0 if g1 else -1)
 	seal_fix()
-	if TakeoverG1.on(s):
+	if g1:
+		# SY28d (page play order): afterPlay, sealFix, g1PostPlay, then ENRAGE, ROOTACCESS, TWIN BREACH and PRIMED
 		_g1_post_play(c, d, x, g1sn)
+		if TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks):
+			TakeoverHooks.fire(s, "power_played", x, -1, G1_LATE_HOOKS, 1)
+		TakeoverHooks.fire(s, "play.after", x, -1, G1_LATE_HOOKS, 1)
 	s.flags["chainFree"] = false
 	s.kinds[d.kind] = int(s.kinds.get(d.kind, 0)) + 1
 	boss_check()
@@ -407,7 +412,12 @@ func seal_fix() -> void:
 
 ## Page afterPlay + the tail of play: the second run of a replay POWER (U_TWICE), the marks a marks_kept POWER
 ## restores, then the power_played and play.after hooks (CATALYST, ENRAGE, the implants, TWIN BREACH, PRIMED).
-func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: Array, keep_marks: bool) -> void:
+## SY28d: the hook sources the page runs after g1PostPlay (its play order), held back by _after_play while the talents are on.
+const G1_LATE_HOOKS: Array[String] = ["ENRAGE", "ROOTACCESS", "TWIN", "PRIMED"]
+
+
+## `late_only` -1 = every hook (lever 0), 0 = all but G1_LATE_HOOKS (they fire after the talent post-play).
+func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: Array, keep_marks: bool, late_only: int = -1) -> void:
 	for e in TakeoverHooks.rows(s, C, "replay_card", ""):
 		replay(c, x, e["row"])
 	if keep_marks:
@@ -416,8 +426,8 @@ func _after_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, mk0: 
 			if not s.marks.has(i) and s.segs[i].owner == TakeoverSegmentState.OWNER_CORP and s.segs[i].hp > 0:
 				s.marks[i] = 1
 	if TagReads.kind_named(d.kind, KIND_POWER, s.cfg.tag_hooks):
-		TakeoverHooks.fire(s, "power_played", x)
-	TakeoverHooks.fire(s, "play.after", x)
+		TakeoverHooks.fire(s, "power_played", x, -1, G1_LATE_HOOKS, late_only)
+	TakeoverHooks.fire(s, "play.after", x, -1, G1_LATE_HOOKS, late_only)
 
 
 ## A `replay_card` row: the card just played happens again, free (U_TWICE: up to max_turn times a turn, only for
