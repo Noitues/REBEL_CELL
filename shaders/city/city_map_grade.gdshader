@@ -29,6 +29,10 @@ uniform float gamma = 1.0;
 // exposure lift amplifies it): the picture is sampled `soften_px` px round each pixel (a soft 5-tap kernel, 0 = the raw picture,
 // the other views' default) before the grade.
 uniform float soften_px = 0.0;
+// CY9: an unsharp mask on the picture (the centre tap over the soft ring: `sharpen_k` x the difference added, 0 = none, the other views' default) and a black
+// point after the grade (`black_pt`: the share of the range below which the picture is black, 0 = none), for a crisper, deeper city at the same brightness.
+uniform float sharpen_k = 0.0;
+uniform float black_pt : hint_range(0.0, 0.5) = 0.0;
 // Critic r3 raid (judge raid_ig2, B5's lit city): an exposure before the gamma (1.0 = untouched), a warm light pool at
 // the stop being fought (`focus`, UV) and cool pools at the later stops (`pools`, UV), added as light: the tint times
 // `k`, times (`light_base` + the surface's value) so it lights the blocks rather than fogging them. k 0 = no pool (the
@@ -114,13 +118,16 @@ vec4 picture(sampler2D t, vec2 uv, vec2 px) {
 		return texture(t, uv);
 	}
 	vec2 o = px * soften_px;
-	return texture(t, uv) * 0.4 + (texture(t, uv + o) + texture(t, uv - o)
+	vec4 mid = texture(t, uv);
+	vec4 soft = mid * 0.4 + (texture(t, uv + o) + texture(t, uv - o)
 			+ texture(t, uv + vec2(o.x, -o.y)) + texture(t, uv + vec2(-o.x, o.y))) * 0.15;
+	return max(soft + (mid - soft) * sharpen_k, vec4(0.0));
 }
 
 void fragment() {
 	vec4 c = picture(TEXTURE, UV, TEXTURE_PIXEL_SIZE) * COLOR;
 	c.rgb = graded(c.rgb);
+	c.rgb = max(c.rgb - vec3(black_pt), vec3(0.0)) / (1.0 - black_pt);
 	vec2 p = UV * px_size;
 	float m = 0.0;
 	for (int i = 0; i < MAX_SPOTS; i++) {

@@ -741,7 +741,7 @@ func _init() -> void:
 ## LOOK L5 (hybrid port of the Blender plate's `terrain_col`, CityTerrainColor): the land's palette (Blender day TCOL), the
 ## rule's thresholds (Blender BU; heights x terrain_h_scale for r2's lower mountains), and the share of `ground` mixed in.
 @export var terrain_colors: Dictionary = {"forest": Color(0.10, 0.17, 0.07), "meadow": Color(0.25, 0.33, 0.13),
-	"rock": Color(0.22, 0.20, 0.27), "snow": Color(0.72, 0.74, 0.78), "beach": Color(0.55, 0.50, 0.40)}
+	"rock": Color(0.16, 0.16, 0.21), "snow": Color(0.30, 0.31, 0.38), "beach": Color(0.55, 0.50, 0.40)}
 @export var terrain_rule: Dictionary = {"forest_from": 0.35, "forest_h": 90.0, "forest_noise": 0.7, "rock_slope": 0.10,
 	"rock_slope_span": 0.35, "rock_h": 150.0, "rock_h_span": 120.0, "snow_h": 215.0, "snow_span": 40.0, "beach_h": 3.0,
 	"beach_k": 0.7, "noise_lo": 0.92, "noise_span": 0.16, "curv_k": 0.14, "curv_lots": 3}
@@ -1159,6 +1159,10 @@ func _init() -> void:
 @export var r6_bay_on: bool = true
 @export var r6_bay: Color = Color(0.07, 0.19, 0.47)
 @export var r6_bay_var: Vector2 = Vector2(0.22, 0.05)
+## CY8 (CEN3: the hills read as lit lavender): the ground above world y x..y (BU, smoothstep) is the hills past the city, drawn as dark cool rock (its albedo times `r6_hills_mul`) with ridge relief (`r6_hills_relief` x = normal bend, y = albedo swing, z = BU a blob).
+@export var r6_hills_from: Vector2 = Vector2(12.0, 60.0)
+@export var r6_hills_mul: Color = Color(0.28, 0.32, 0.42)
+@export var r6_hills_relief: Vector3 = Vector3(1.3, 0.8, 26.0)
 @export var r6_seabed: Color = Color(0.05, 0.22, 0.55)
 @export var r6_seabed_from: float = 0.4
 @export var r6_seabed_span: float = 1.2
@@ -1501,6 +1505,10 @@ func _init() -> void:
 @export var solace_park_lift: float = 0.06
 @export var solace_park_lawn_a: Color = Color(0.10, 0.34, 0.13)
 @export var solace_park_lawn_b: Color = Color(0.15, 0.44, 0.17)
+## CY11 (designer: the park glows, one green): the lawn's tones (dark, mid, light, yellow-green, blue-green, olive; muted), sampled along the list by a
+## hash that is `solace_park_lawn_lot_mix` per lot (patches the size of a lot) and the rest per cell; empty = the two tones above.
+@export var solace_park_lawn_tones: Array[Color] = [Color(0.040, 0.100, 0.055), Color(0.060, 0.135, 0.065), Color(0.090, 0.160, 0.075), Color(0.115, 0.155, 0.055), Color(0.045, 0.135, 0.110), Color(0.085, 0.120, 0.060)]
+@export var solace_park_lawn_lot_mix: float = 0.7
 @export var solace_park_gravel: Color = Color(0.46, 0.50, 0.40)
 @export var solace_park_lane: Color = Color(0.10, 0.09, 0.16)
 @export var solace_park_water: Color = Color(0.10, 0.34, 0.46)
@@ -1687,6 +1695,11 @@ func _init() -> void:
 @export var zr_wet_thresh: float = 0.62
 @export var zr_gutter_bu: Vector2 = Vector2(0.3, 0.3)
 @export var zr_fade_road: Vector2 = Vector2(5.0, 6.0)
+## CY8 (CEN3: the asphalt read near black, luma 5): the wet road's base asphalt (linear; the shader's value, noise and wear scale it), the lane paint (white, yellow) and the wet sheen's tint.
+@export var zr_asphalt: Color = Color(0.17, 0.16, 0.23)
+@export var zr_paint_white: Color = Color(0.85, 0.82, 0.92)
+@export var zr_paint_yellow: Color = Color(0.95, 0.72, 0.2)
+@export var zr_sheen: Color = Color(0.06, 0.04, 0.12)
 @export var zr_refl_scale: float = 0.25
 @export var zr_refl_gain: float = 1.6
 @export var zr_refl_smear: float = 3.0
@@ -2947,6 +2960,44 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_on: bool = true
 @export var zr_e_yaw_deg: float = 10.0
 @export var zr_e_pitch_deg: float = 8.0
+## CY9: degrees added to the parked netrun camera's pitch (CityNetrunLot.parked_cam, overview and focus): the camera looks down more so the ZoomRoad plane is seen from above (asphalt, lane marks, sheen) and the strata cut face shrinks. 0 = CY8's pose.
+@export var zr_cy9_tilt_deg: float = 12.0
+## CY10: the road strip over the front of the section at the jack-in street (the street reads as a road from above). false = the CY9 section.
+@export var zr_cy10_road_show: bool = true
+## CY10: the strip's depth out from the cut face (m; short, so the under rooms stay in view), its drop under the strata's top (m) and its asphalt (unshaded: luma 25-35).
+@export var zr_cy10_road_m: float = 40.0
+@export var zr_cy10_road_drop_m: float = 0.05
+## CY10: the near plane (m out from the facade) while the road shows (zr_pz2_near_m otherwise), the margin (m) the road leaves round an under room, the sheen's share.
+@export var zr_cy10_near_m: float = 40.0
+@export var zr_cy10_hole_m: float = 1.0
+@export var zr_cy10_sheen_k: float = 0.1
+@export var zr_cy10_asphalt: Color = Color(0.03, 0.03, 0.042)
+## CY11 (designer: "too cartoony ... dirty it up, add puddles, reflect light"): the road is lit wet asphalt (shaders/city/city_cy10_road.gdshader):
+## grime / cracks / gutter strengths, the paint's opacity and how much of it is worn away, the puddle level (higher = fewer), the puddles'
+## mirror strength and the damp asphalt's blurred reflection, the dry roughness, an emission floor (share of the asphalt), the edge
+## line's distance from the cut face (m), the sky the mirror shows where the march finds nothing, and the reflection march's steps,
+## first step (m) and growth. The section cut is in screen space (the road removed between the screen x of each hole's edges).
+@export var zr_cy11_grime_k: float = 1.0
+@export var zr_cy11_crack_k: float = 0.8
+@export var zr_cy11_gutter_k: float = 1.0
+@export var zr_cy11_paint_k: float = 0.7
+@export var zr_cy11_wear_k: float = 0.55
+@export var zr_cy11_puddle_thr: float = 0.595
+@export var zr_cy11_refl_k: float = 1.4
+@export var zr_cy11_wet_refl_k: float = 0.04
+@export var zr_cy11_rough_dry: float = 0.5
+@export var zr_cy11_lift_k: float = 1.0
+@export var zr_cy11_edge_m: float = 3.2
+@export var zr_cy11_sky: Color = Color(0.02, 0.02, 0.05)
+@export var zr_cy11_ssr_steps: int = 40
+@export var zr_cy11_ssr_step_m: float = 0.5
+@export var zr_cy11_ssr_grow: float = 1.09
+## CY12 (designer: dry asphalt, scattered reflecting puddles): the road is dry and rough; only inside the puddles (zr_cy11_puddle_thr = their level, higher = fewer) do the neon and windows reflect. 1 = debug view of the puddle mask (red = puddle, green = damp rim), for measuring the coverage.
+@export var zr_cy12_debug: int = 0
+## CY11 map: the link lines (CityMapMarks) burned white (gain 2.4 and a white core): a lower gain, a thinner ribbon and a smaller white core.
+@export var zr_cy11_link_gain: float = 0.7
+@export var zr_cy11_link_w_px: float = 4.5
+@export var zr_cy11_link_core: float = 0.05
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
 @export var zr_e_fov_h_deg: float = 20.0
 @export var zr_e_fill_k: float = 0.94

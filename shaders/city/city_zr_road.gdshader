@@ -29,6 +29,7 @@ uniform float plate_every = 7.5;
 uniform vec3 asphalt = vec3(0.05, 0.045, 0.07);
 uniform vec3 paint_white = vec3(0.55, 0.52, 0.62);
 uniform vec3 paint_yellow = vec3(0.75, 0.55, 0.12);
+uniform vec3 sheen = vec3(0.02, 0.01, 0.04);
 uniform float pave_bu = 1.25;
 
 varying vec3 v_world;
@@ -142,7 +143,7 @@ void fragment() {
 	float fres = refl_fres_min + (1.0 - refl_fres_min) * pow(1.0 - clamp(abs(vdir.y) * 3.0, 0.0, 1.0), refl_fres_pow);
 	col += refl * refl_gain * gloss * fres * (0.55 + 0.45 * puddle);
 	// the sheen of a wet surface even where nothing is mirrored: a faint violet at the horizon side
-	col += vec3(0.02, 0.01, 0.04) * gloss * fres;
+	col += sheen * gloss * fres;
 	ALBEDO = col;
 	ALPHA = fade_in;
 }
