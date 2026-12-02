@@ -5231,3 +5231,10 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
 - Same shape as NW4: planning first (themes, what the fight does, two directions, beat-by-beat key moments, quality
   bar), then Godot key-frame renders. Starts after NW4 hands back; wedge identity builds on NW4's recommended direction,
   pending the designer's pick.
+
+## 2026-12-02 City look fixes taken as an art slice (CY8), overnight, not merged
+- Source: build session (port coordinator) asked the art pass to take the three look fixes from the CEN3 check (dark rock
+  hills, map grade, zoom-road asphalt) under the standing lanes ("Art-pass owns the Godot look", 2026-10-19; A-041).
+  Not a designer ruling: a lane handoff. Fast traffic at the jack-in zoom and generator changes stay with build (NEEDS line sent).
+- Branch art/cy8-city-look from port-campaign-b 8786c0ce7; before / after sheet against the title plate for the designer's
+  morning review; nothing merged before the designer's OK.
