@@ -26,8 +26,8 @@
 - port-campaign-b: fast tier at f0b5291d5 had 3 bookkeeping reds from C6b (tag census +2 weapons, two Strike Marker / Pod fields live only behind their lever), fixed and re-run green; full fast tier before that at cb7f3f1b8: 2773 tests, 0 failing. Nothing pushed, nothing merged into main.
 
 ## 3. Decisions (defaults are live; unanswered = defaults stay)
-1. Autoclave as the campaign HQ fight: A turn it ON in the playable build | B keep OFF until BOSS1b (loss + retry raid)
-   lands (default: B).
+1. Autoclave as the campaign HQ fight: the prototype's BOSS1b (loss + Heat 100 retry raid) landed with it ON by default; the port mirrors it (SY34).
+   A keep ON | B turn OFF (default: A, as the prototype ships it).
 2. Art city look (CY8): map lighting lifted to the plate's brightness (blacks a bit milky), hills dark rock with ridges.
    A approve as is | B approve with less softening on the map | C hold (default: hold until you look).
 3. Jack-in street (the road is seen edge-on, so road and traffic show as a line): A lighten the rock layers under the
@@ -36,7 +36,7 @@
 4. Rarity odds, events and pools (C8) and the two new weapons (C6b) are the prototype's overnight defaults: A keep |
    B list changes (default A; numbers are untuned by your ruling).
 5. Power Growth Audit v2: its own 7 questions, defaults `1B 2A 3A 4B 5A 6A 7A` (taken on the evening of 12-03).
-Answer format: `1B 2C 3B 4A 5 default`.
+Answer format: `1A 2C 3B 4A 5 default`.
 
 ## 4. Next
 Mirror BOSS1b when it lands (Autoclave loss, Heat 100 retry raid, assists in the boss fight), then whatever you rule on
@@ -75,3 +75,4 @@ Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in 
 - 03:10 SY32 (C8) merged cb7f3f1b8; fast tier at cb7f3f1b8: 2773 tests, 0 failing. EV1 (event page + rarity frames) launched.
 - 03:30 EV1 merged d65e9b0e0 (data event page, rarity tags, tier 3 unique line). C6b landed (game-v2 21d854ab2); SY33 launched.
 - 04:40 SY33 (C6b) merged 6133f0cc3, art RW2 glyphs merged f0b5291d5; fast tier 3 bookkeeping reds fixed (census +2, not-yet-live fields). Morning report written at the top.
+- 05:23 BOSS1b landed (game-v2 a099d8d4d: boss1Camp 1, loss -> Heat 100 retry raid); SY34 launched (retires the port-only bossHq).
