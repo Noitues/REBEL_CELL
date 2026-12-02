@@ -12296,3 +12296,9 @@ Twelve readings were listed; the designer answered five, the rest stay as built.
 - Not answered, stay as built (my statement: "anything you skip stays as built"): QUICK DRAW tick 0, TRAINER raid
   offers, TRACER's MARKED state, OVERSEER's netrun line, SCORCHED EARTH = a taken site, BLACK BUDGET = workshop buys,
   the four class assist lines (netrun side).
+
+### 2026-12-01: Implant prices a bit cheaper (after the G4 counts)
+G4 counts: with free implants capped at two per netrun, operatives average 1.6 implants per lifetime (ruled 6-10) and
+the bot buys none at 32-45 credits. Designer: "Make it a bit cheaper then move on". Built: `implPriceLo` 32 -> 24,
+`implPriceHi` 45 -> 36 (my numbers; same value order; page v71-2). Not re-measured (ruling B6: counts and win rates
+wait for content). Next drop: C8 (offer table, events as data, pool sizes).

@@ -1239,7 +1239,7 @@
   {
    "id": "implPriceHi",
    "domain": "campaign",
-   "default": 45,
+   "default": 36,
    "group": "v69 G2 (implPrice2)",
    "description": "v69 G2 (implPrice2): the price of the dearest implant",
    "config": "campaign"
@@ -1247,7 +1247,7 @@
   {
    "id": "implPriceLo",
    "domain": "campaign",
-   "default": 32,
+   "default": 24,
    "group": "v69 G2 (implPrice2)",
    "description": "v69 G2 (implPrice2): the price of the cheapest implant",
    "config": "campaign"
