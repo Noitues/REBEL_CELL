@@ -167,7 +167,9 @@ void fragment() {
 	// CY13: fewer marked lanes (a far edge, the centre line, one divider per side), dashes of uneven length and spacing, dirty paint, tyre-marked
 	float far_m = width_m - edge_m;
 	float mid_m = width_m * 0.5;
-	float edge_l = (1.0 - smoothstep(0.36, 0.5, abs(rz - edge_m))) + (1.0 - smoothstep(0.36, 0.5, abs(rz - far_m)));
+	// CY14: the near edge line is dimmed (it was the brightest mark): 0.45 strength and a patchy grime fade
+	float near_dim = 0.45 * (1.0 - 0.45 * smoothstep(0.3, 0.7, fbm(w * vec2(0.9, 2.0) + 130.0)));
+	float edge_l = (1.0 - smoothstep(0.36, 0.5, abs(rz - edge_m))) * near_dim + (1.0 - smoothstep(0.36, 0.5, abs(rz - far_m)));
 	float broken = smoothstep(0.18, 0.3, fbm(vec2(w.x * 0.22, 2.0)));
 	float edge_p = clamp(edge_l, 0.0, 1.0) * broken;
 	float cdi = floor(w.x / dash_m);
@@ -197,8 +199,11 @@ void fragment() {
 	// ---- water: scattered irregular puddles (isotropic noise; in the ruts, near the curb, in the low spots), a damp rim round each ----
 	vec2 wq = w + 3.0 * vec2(vn(w * 0.07 + 1.0), vn(w * 0.07 + 9.0));  // warped, low frequency: a few big merged blobs
 	float pn = fbm(wq * 0.06 + 5.0) * 0.8 + fbm(w * 0.3 + 11.0) * 0.1 + tr * 0.04 + gut * 0.06;
-	float pud = smoothstep(puddle_thr, puddle_thr + 0.02, pn) * (1.0 - paint_m * 0.5);
-	float rim = (smoothstep(puddle_thr - 0.05, puddle_thr, pn) - smoothstep(puddle_thr, puddle_thr + 0.02, pn)) * (1.0 - paint_m * 0.5);
+	// CY14: smooth edge: the ramp is centred on the threshold (same coverage) and at least 2.5 screen pixels wide (fwidth of the field)
+	float ew = max(0.03, 2.5 * fwidth(pn));
+	float pud = smoothstep(puddle_thr - ew * 0.5, puddle_thr + ew * 0.5, pn) * (1.0 - paint_m * 0.5);
+	float rim = (smoothstep(puddle_thr - 0.05 - ew * 0.5, puddle_thr - ew * 0.5, pn) - pud) * (1.0 - paint_m * 0.5);
+	rim = max(rim, 0.0);
 	float rim_all = max(rim, pud);
 	col *= mix(1.0, 0.6, rim_all);
 	col *= mix(1.0, 0.7, pud);
@@ -225,7 +230,7 @@ void fragment() {
 	vec3 p_prev = VERTEX;
 	vec3 rc = sky_col;
 	float conf = 0.0;
-	float wgt_p = pud * refl_k;
+	float wgt_p = pud * pud * (3.0 - 2.0 * pud) * refl_k;  // CY14: the mirror fades in over the whole ramp (feathered into the damp rim)
 	float wgt_w = 0.0;  // CY12: no reflection outside the puddles
 	if (wgt_p + wgt_w > 0.004) {
 		float lod = 2.0;
@@ -261,7 +266,7 @@ void fragment() {
 				uv = cp.xy / cp.w * 0.5 + 0.5;
 				conf = smoothstep(0.0, 0.08, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
 				// CY13: fuzzy mirror: jittered multi-tap over the mip, radius grows with the ray length
-				float rad = 0.004 + 0.012 * clamp(length(p - VERTEX) / (60.0 * sc), 0.0, 1.0);
+				float rad = (0.004 + 0.012 * clamp(length(p - VERTEX) / (60.0 * sc), 0.0, 1.0)) * (1.0 + 1.5 * (1.0 - pud));  // CY14: blurrier toward the puddle edge
 				float ang0 = 6.2831 * h21(FRAGCOORD.xy);
 				vec3 acc = vec3(0.0);
 				for (int t = 0; t < 8; t++) {
