@@ -737,6 +737,12 @@ func _draw_hover(font: Font, px: float, fs: int) -> void:
 	# Ranges per piece on hover: a docked piece, or a post (all its docked pieces).
 	var pid: String = model.piece_at(hover)
 	if pid != "":
+		var dr: Dictionary = model.device_reach(pid)  # PTT2: a placed device's reach, its RELAY extra included
+		if not dr.is_empty():
+			_reach(model.reach_cells(dr), BRaidLook.PLAN)
+			if int(dr["relay"]) > 0:
+				_badge(font, centers[hover] + Vector2(0, -px * 0.9), tr("RELAY +%d REACH") % int(dr["relay"]), fs, Palette.CELL_ACID)
+			return
 		_reach(model.reach_cells(model.act_of(pid)), BRaidLook.weapon_color(gs.RK, String(model.piece(pid)["key"])))
 		return
 	for po in model.posts():
@@ -971,7 +977,7 @@ func _draw_frame(font: Font, px: float, fs: int) -> void:
 		draw_line(centers[int(p["from"])], centers[int(p["cell"])], Color(Palette.WHITE_HOT, 0.8), 2.0, true)
 		_text(font, centers[int(p["cell"])] + Vector2(px * 0.3, -px * 0.3), "-%d" % int(p["d"]), fs, Palette.WHITE_HOT)
 	for k in ev.get("kills", []):
-		if int(k.get("tick", -1)) != t:
+		if not RaidLookMarks.on_tick(k, t):  # PTT2: a tick-0 (QUICK DRAW) kill lands in the tick-1 frame
 			continue
 		var kc: Vector2 = centers[int(k["cell"])]
 		draw_line(kc + Vector2(-px, -px) * 0.3, kc + Vector2(px, px) * 0.3, BRaidLook.BAD, 3.0)
@@ -981,6 +987,9 @@ func _draw_frame(font: Font, px: float, fs: int) -> void:
 		if cl.get("cell") == null:
 			continue
 		_badge(font, centers[int(cl["cell"])] + Vector2(0, -px * 0.9), "%s x%d" % [String(cl["nm"]), int(cl.get("n", 1))], fs, Palette.CELL_ACID)
+	for f in frame.get("fired", []):  # PTT2: the CHAIN RUNNER proc (a kill bought one more shot) on its operative's post
+		if String(f.get("id", "")) == RaidRoundResolver.P_CHAIN_RUNNER and f.get("cell") != null and int(f["cell"]) < centers.size():
+			_badge(font, centers[int(f["cell"])] + Vector2(0, -px * 1.4), String(f["id"]), fs, Palette.CELL_ACID)
 	_draw_snipes(font, px, fs, t)
 
 
@@ -990,6 +999,12 @@ func _draw_walls(font: Font, px: float, fs: int) -> void:
 	var hp0: Dictionary = {}
 	for w in ev.get("walls", []):
 		hp0[int(w["cell"])] = int(w.get("hp0", 0))
+	var floors: Dictionary = {}  # PTT2 (wheel2 FORTIFIER): the walls that stop at a floor this round
+	if rs != null and gs != null and gs.c.w2 != 0:
+		var wc: Array = []
+		for w in frame.get("walls", []):
+			wc.append(int(w["cell"]))
+		floors = BRaidTalentPanels.fort_floors(rs, gs.RK, wc)
 	for w in frame.get("walls", []):
 		var c: int = int(w["cell"])
 		if c < 0 or c >= polys.size():
@@ -1005,7 +1020,10 @@ func _draw_walls(font: Font, px: float, fs: int) -> void:
 			draw_line(a, a.lerp(b, float(hp) / float(full)), col, maxf(4.0, px * 0.26))
 		else:
 			draw_line(a + Vector2(0, -px * 0.15), b + Vector2(0, px * 0.15), BRaidLook.BAD, 2.0)
-		_badge(font, (a + b) * 0.5 + Vector2(0, px * 0.42), "%d/%d" % [hp, full], fs, col)
+		var wt: String = "%d/%d" % [hp, full]
+		if hp > 0 and floors.has(c):
+			wt += "  %s %d" % [tr("FLOOR"), int(floors[c])]
+		_badge(font, (a + b) * 0.5 + Vector2(0, px * 0.42), wt, fs, col)
 
 
 ## The round's snipes on tick `t` (`ev.snipes`: the shooter "Name #id", what it hit "CS+CS" or "DECOY@B4", the

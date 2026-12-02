@@ -196,7 +196,7 @@ func _sheets(board: Control, o: StreetOfferState) -> void:
 	for k in o.buy:
 		var x: float = SHEET_X + float(at % cols) * SHEET_PITCH
 		var y: float = SHEET_TOP + float(at / cols) * SHEET_ROW_PITCH
-		var price: int = PriceRules.card_price(k, gs.K)
+		var price: int = PriceRules.hag(gs.c, PriceRules.card_price(k, gs.K))
 		var why: Dictionary = gs.ss.shop_why("buy", k)
 		# CO2-b7 (A-221): a payload is the die-cut sticker (the fight hand's, the deck tray's), never a card face
 		var card := BRewardSticker.new().setup(k, 0, gs.K.card(k), SHEET_SIZE)
@@ -231,7 +231,7 @@ func _upgrade_sticker(board: Control, op: BOperativeState) -> void:
 	b.pressed.connect(func() -> void: _set_arming(not _arming))
 	_seat(b, Vector2(UPG_AT.x, UPG_AT.y + UPG_BTN_DY))
 	board.add_child(b)
-	var tag: KraftTag = _price_tag(PriceRules.upgrade_sticker_price(op, gs.K), false, why, 7)
+	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.upgrade_sticker_price(op, gs.K)), false, why, 7)
 	_hang(board, tag, Vector2(UPG_AT.x + SHEET_SIZE.x, UPG_AT.y + UPG_BTN_DY + SHEET_SIZE.y))
 	_hover_read(b, "upgrade", "")
 
@@ -362,7 +362,7 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 	var sub := BRewardLook.text("%s . %s" % [rarity, d.build if d != null else ""], Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_MID)
 	sub.position = Vector2(BOX_COL_X, nm.get_minimum_size().y + UiTheme.SP_XS)
 	host.add_child(sub)
-	var tag: KraftTag = _price_tag(PriceRules.implant_price(id, gs.K), false, why, o.buy.size())
+	var tag: KraftTag = _price_tag(PriceRules.hag(gs.c, PriceRules.implant_price(id, gs.K)), false, why, o.buy.size())
 	var bw: float = host.size.x - BOX_COL_X - tag.size.x - UiTheme.SP_S
 	var b: Button = _issue_button("buyimp", id, bw, why)
 	_seat(b, Vector2(BOX_COL_X, host.size.y - ISSUE_H - UiTheme.SP_M))
@@ -424,23 +424,23 @@ func _read_of(w: String, x: String) -> Dictionary:
 			if d == null:
 				return {}
 			var text: String = BCardText.plain(TextDb.t(d, "text_base"), BCardText.glossary())
-			return {"name": card_name(x), "sub": d.kind, "text": text, "price": PriceRules.card_price(x, K), "free": _free,
+			return {"name": card_name(x), "sub": d.kind, "text": text, "price": PriceRules.hag(gs.c, PriceRules.card_price(x, K)), "free": _free,
 				"need": _need(gs.ss.shop_why("buy", x))}
 		"buyimp":
 			var di: BImplantData = K.implants.get(x) as BImplantData
 			if di == null:
 				return {}
 			return {"name": implant_name(x), "sub": "%s . %s" % [di.rarity, di.build], "text": BImplantRaid.shown_text(di, K),
-				"price": PriceRules.implant_price(x, K), "free": false, "need": _need(gs.ss.shop_why("buyimp", x))}
+				"price": PriceRules.hag(gs.c, PriceRules.implant_price(x, K)), "free": false, "need": _need(gs.ss.shop_why("buyimp", x))}
 		"impup":
 			var du: BImplantData = K.implants.get(x) as BImplantData
 			if du == null:
 				return {}
 			return {"name": implant_name(x), "sub": tr("upgrade"), "text": TextDb.t(du, "plus"),
-				"price": PriceRules.implant_up_price(gs.c, K), "free": false, "need": _need(gs.ss.shop_why("impup", x))}
+				"price": PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, K)), "free": false, "need": _need(gs.ss.shop_why("impup", x))}
 		"upgrade":
 			return {"name": tr("UPGRADE"), "sub": tr("sticker on sticker"), "text": tr("Slap it on any un-upgraded sticker of your deck; it upgrades at once."),
-				"price": PriceRules.upgrade_sticker_price(gs.ss.runner(), K), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
+				"price": PriceRules.hag(gs.c, PriceRules.upgrade_sticker_price(gs.ss.runner(), K)), "free": false, "need": _need(gs.ss.upgrade_sticker_why())}
 		"patch":
 			var s: StreetState = gs.c.street
 			return {"name": tr("MED PATCH"), "sub": tr("you %d/%d") % [s.hp, s.max_hp],
@@ -578,7 +578,7 @@ func _up_row(k: String, w: float) -> Control:
 	row.custom_minimum_size.y = maxf(UP_ROW_H, UP_ROW_H * 0.5 + bh + UiTheme.SP_XS)
 	row.add_child(bonus)
 	# CO2-b7: the verb is the sticker, its price a kraft tag beside it (a value that changes never sits on a sticker)
-	var tag := KraftTag.new((tr("$%d") % PriceRules.implant_up_price(gs.c, gs.K)).to_upper(), absi(k.hash()),
+	var tag := KraftTag.new((tr("$%d") % PriceRules.hag(gs.c, PriceRules.implant_up_price(gs.c, gs.K))).to_upper(), absi(k.hash()),
 		KraftTag.State.SHORT if String(why.get("why", "")) == StreetSession.WHY_CREDITS else KraftTag.State.OK)
 	var b: VerbSticker = BVerb.sticker(tr("UPGRADE"), VerbSticker.Fill.YELLOW, UP_PX)
 	b.name = "Move_impup_" + k
@@ -861,8 +861,8 @@ func _fill_strip() -> void:
 	var bw: float = (_strip.size.x - x - UiTheme.SP_S * 2.0) / 2.0  # PTU1 MF5: the UPGRADE sticker is the one way to upgrade here
 	var id: String = str(card.id)
 	var rows: Array = [
-		["remove", tr("REMOVE"), PriceRules.remove_price(op, gs.K), true, BRewardLook.PINK],
-		["transform", tr("TRANSFORM"), PriceRules.transform_price(op, gs.K), false, Palette.NEON_VIOLET]]
+		["remove", tr("REMOVE"), PriceRules.hag(gs.c, PriceRules.remove_price(op, gs.K)), true, BRewardLook.PINK],
+		["transform", tr("TRANSFORM"), PriceRules.hag(gs.c, PriceRules.transform_price(op, gs.K)), false, Palette.NEON_VIOLET]]
 	for r in rows:
 		var b: Button = _service(String(r[0]), id, String(r[1]), int(r[2]), bool(r[3]), r[4] as Color, bw)
 		_seat(b, Vector2(x, (_strip.size.y - STRIP_BTN_H) * 0.5))

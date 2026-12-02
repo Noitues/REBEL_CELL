@@ -208,7 +208,14 @@ static func unit_hp(k: RaidContent, lv: BRaidConfigData, kind: String, hp: int) 
 
 ## The kills of round record `ev` on tick `t`.
 static func kills_at(ev: Dictionary, t: int) -> Array:
-	return (ev.get("kills", []) as Array).filter(func(x: Dictionary) -> bool: return int(x.get("tick", -1)) == t)
+	return (ev.get("kills", []) as Array).filter(func(x: Dictionary) -> bool: return on_tick(x, t))
+
+
+## PTT2 (wheel2 QUICK DRAW): does kill `x` show on frame `t`? Its own tick; a tick-0 kill (the pre-pass before anything enters) shows
+## in the tick-1 frame, where its pops and calls are.
+static func on_tick(x: Dictionary, t: int) -> bool:
+	var kt: int = int(x.get("tick", -1))
+	return kt == t or (kt == 0 and t == 1)
 
 
 ## The callsign that made kill `x` ("" = a device or the HQ, not an operative).

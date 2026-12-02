@@ -2575,7 +2575,7 @@ func _pick_button(parent: Control, rec: Dictionary) -> void:
 	b.name = "PickTalent_%d" % int(rec["id"])
 	b.pressed.connect(func() -> void:
 		TalentPickPanel.open(self, gs.RK, rec, func(id: String) -> bool: return gs.cell != null and not gs.cell.bench_of(id).is_empty(), TalentWheel.sheet_full_of(gs.cc),
-			func(m: String) -> void: intent.emit(m)))
+			func(m: String) -> void: intent.emit(m), true))
 	_kit_chip(b)
 	parent.add_child(b)
 
@@ -2650,6 +2650,20 @@ func _build_order(st: BRaidState) -> void:
 	order.position = Vector2(_vs().x - RIGHT_W, 0)
 	order.size = Vector2(RIGHT_W, h)
 	add_child(order)
+	_build_talent_panels(st, h)
+
+
+## PTT2 (wheel2): one "active from talents" panel per stationed operative, hung under the work order in the raid info column.
+func _build_talent_panels(st: BRaidState, order_h: float) -> void:
+	if gs.c.w2 == 0:
+		return
+	var rows: Array = BRaidTalentPanels.data(st, gs.RK)
+	if rows.is_empty():
+		return
+	var tp := BRaidTalentPanels.new().setup(rows, TEAL, GlassPanel.FILL)
+	tp.position = Vector2(_vs().x - RIGHT_W, order_h + 6.0)
+	tp.custom_minimum_size = Vector2(RIGHT_W, 0.0)
+	add_child(tp)
 
 
 ## The crew seam (art's RaidCrewLook sits in it: shown on the aftermath, where its LEVEL UP chips and salvage live). While

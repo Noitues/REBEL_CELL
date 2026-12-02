@@ -32,6 +32,9 @@ const REPORT_PAPER := Palette.PAPER
 const CORP_INK := Palette.HQ_SLATE
 const REDACT := Palette.INK
 const STAMP_INK := Palette.NET_CYAN
+## PTT2: the MENDER pick panel's inset and lift (px).
+const MENDER_INSET := 16.0
+const MENDER_LIFT := 24.0
 
 var look: BOpsLook = BOpsLook.shared()
 var _stage: Control = null
@@ -76,6 +79,14 @@ func _rebuild() -> void:
 	_report(left)
 	_goods(right)
 	_place()
+	if BWheel2Pickers.needed(gs, false, true):  # PTT2: a waiting MENDER repair is spent here (the netrun-complete page: the doctrine milestone's page)
+		var mp := BWheel2Pickers.new().setup(gs, false, true)
+		mp.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		mp.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		mp.offset_left = MENDER_INSET
+		mp.offset_bottom = -MENDER_LIFT
+		mp.intent.connect(func(m: String) -> void: intent.emit(m))
+		add_child(mp)
 
 
 ## One sheet of paper on the desk: a plain control (so its tilt holds) with a soft shadow and the paper under its content.

@@ -10,9 +10,12 @@ signal intent(move: String)
 signal closed
 
 const CARD := Vector2(880.0, 560.0)
+const CARD_W2 := Vector2(1040.0, 650.0)
 const PAD := 18.0
 const LIST_W := 230.0
+const LIST_W_W2 := 320.0
 const TILE_PX := 15
+const DETAIL_PX := 11
 const SCRIM_A := 0.62
 const EDGE := 3.0
 
@@ -22,9 +25,12 @@ var wheel: TalentWheelView = null
 var choice: int = -1
 var _tiles: Array[Control] = []
 var _confirm: VerbSticker = null
+var _detail: Label = null
 var _bench: Callable = Callable()
 ## SY17: the campaign lever sheetFull as the rules read it; at 1 the sheet of a full ring offers DISCARD (`talent:OP@skip`).
 var sheet_full: int = 0
+## PTT2: the raid operative's page reads the raid line of a wheel2 sticker first (the netrun line first elsewhere).
+var raid_first: bool = false
 
 
 func _init() -> void:
@@ -46,11 +52,13 @@ func setup(k: RaidContent, p_rec: Dictionary, bench_of: Callable = Callable(), p
 
 
 ## Opens the pick over `host` (one at a time): `send` is called with the pick move, then the panel closes. Returns the panel.
-static func open(host: Control, k: RaidContent, p_rec: Dictionary, bench_of: Callable, sheet_full: int, send: Callable) -> TalentPickPanel:
+static func open(host: Control, k: RaidContent, p_rec: Dictionary, bench_of: Callable, sheet_full: int, send: Callable, p_raid_first: bool = false) -> TalentPickPanel:
 	var old: Node = host.get_node_or_null("TalentPickPanel")
 	if old != null:
 		return old as TalentPickPanel
-	var p := TalentPickPanel.new().setup(k, p_rec, bench_of, sheet_full)
+	var p := TalentPickPanel.new()
+	p.raid_first = p_raid_first
+	p.setup(k, p_rec, bench_of, sheet_full)
 	host.add_child(p)
 	p.intent.connect(func(m: String) -> void:
 		p.queue_free()
@@ -73,7 +81,19 @@ func select(i: int) -> void:
 	wheel.begin_place(entries()[i])
 	for n in _tiles.size():
 		(_tiles[n] as Control).add_theme_stylebox_override("panel", _tile_box(n == choice))
+	if _detail != null:
+		_detail.text = detail_text(i)
 	_sync()
+
+
+## PTT2 (wheel2): what entry `i`'s stickers do, one block each (the netrun line first; the raid line first on the raid page).
+func detail_text(i: int) -> String:
+	if not _w2() or i < 0 or i >= entries().size():
+		return ""
+	var blocks: PackedStringArray = PackedStringArray()
+	for id in TalentWheel.stickers(entries()[i]):
+		blocks.append("%s\n%s" % [TalentW2Text.name_of(String(id)).to_upper(), TalentW2Text.text(String(id), raid_first)])
+	return "\n\n".join(blocks)
 
 
 ## The move CONFIRM would send ("" while the placement is not complete).
@@ -86,7 +106,21 @@ func move_text() -> String:
 
 ## SY17: the discard move (`talent:OP@skip`) while the rules allow it (a sheet whose ring is full, sheetFull 1), else "".
 func skip_move() -> String:
-	return "talent:%d@skip" % int(rec["id"]) if TalentWheel.why_skip(rec, sheet_full).is_empty() else ""
+	var wy: Dictionary = TalentWheel2.why_skip(rec, sheet_full) if _w2() else TalentWheel.why_skip(rec, sheet_full)
+	return "talent:%d@skip" % int(rec["id"]) if wy.is_empty() else ""
+
+
+func _card() -> Vector2:
+	return CARD_W2 if _w2() else CARD
+
+
+func _list_w() -> float:
+	return LIST_W_W2 if _w2() else LIST_W
+
+
+## PTT2: the operative's wheel is a wheel2 wheel.
+func _w2() -> bool:
+	return TalentWheel2.is_w2(rec.get("wheel"))
 
 
 func _build() -> void:
@@ -98,8 +132,8 @@ func _build() -> void:
 	add_child(scrim)
 	var card := PanelContainer.new()
 	card.name = "Card"
-	card.custom_minimum_size = CARD
-	card.size = CARD
+	card.custom_minimum_size = _card()
+	card.size = _card()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Palette.PAPER
 	sb.set_border_width_all(int(EDGE))
@@ -116,16 +150,26 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", int(PAD))
 	card.add_child(row)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(LIST_W, 0.0)
+	left.custom_minimum_size = Vector2(_list_w(), 0.0)
 	left.add_theme_constant_override("separation", 10)
 	row.add_child(left)
-	var head: Label = NotebookPieces.pen("%s: %s" % [tr("TALENT"), String(rec.get("cs", "")).to_upper()], 20, LIST_W)
+	var head: Label = NotebookPieces.pen("%s: %s" % [tr("TALENT"), String(rec.get("cs", "")).to_upper()], 20, _list_w())
 	left.add_child(head)
 	var es: Array = entries()
 	for i in es.size():
 		var t: Control = _tile(i, es[i])
 		_tiles.append(t)
 		left.add_child(t)
+	if _w2():
+		_detail = Label.new()
+		_detail.name = "Detail"
+		_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_detail.custom_minimum_size = Vector2(_list_w(), 0.0)
+		_detail.add_theme_font_override("font", Palette.hand())
+		_detail.add_theme_font_size_override("font_size", DETAIL_PX)
+		_detail.add_theme_color_override("font_color", Palette.INK)
+		_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		left.add_child(_detail)
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(sp)
@@ -151,12 +195,13 @@ func _build() -> void:
 	left.add_child(later)
 	wheel = TalentWheelView.new()
 	wheel.name = "Wheel"
-	wheel.custom_minimum_size = Vector2(CARD.x - LIST_W - PAD * 3.0, CARD.y - PAD * 2.0)
+	wheel.custom_minimum_size = Vector2(_card().x - _list_w() - PAD * 3.0, _card().y - PAD * 2.0)
 	wheel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wheel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(wheel)
 	wheel.setup(content, rec, TalentWheelView.Mode.PLACE)
 	wheel.bench_of = _bench
+	wheel.fixed = sheet_full
 	wheel.placement_changed.connect(_sync)
 
 
@@ -200,6 +245,8 @@ func _tile_box(on: bool) -> StyleBoxFlat:
 
 
 func _name(id: String) -> String:
+	if _w2():
+		return TalentW2Text.name_of(id)
 	var t: BTalentData = content.talents.get(id) as BTalentData
 	return TextDb.t(t, "display_name") if t != null else id
 
