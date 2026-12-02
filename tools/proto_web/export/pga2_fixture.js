@@ -14,6 +14,7 @@ X.FCS.bot = 1;
 let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } else if (process.env.PGA2_V) console.log("ok  ", m); };
 const TK = X.TK, CL = X.CL, LV = TK.LV;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
 const EXP = __dirname, PROTO = path.join(__dirname, "..");
 

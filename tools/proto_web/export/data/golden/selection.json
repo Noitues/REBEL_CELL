@@ -4,22 +4,34 @@
   {
    "id": "boss-designer-deck",
    "tag": "g:boss-designer-deck",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-fire-strong-boss",
    "tag": "g:ref-fire-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-mark-ok-t3b",
    "tag": "g:ref-mark-ok-t3b",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-pointer-strong-boss",
    "tag": "g:ref-pointer-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:shatter:6",
@@ -31,57 +43,90 @@
     "tier": 6
    },
    "tag": "g:syn:shatter:6",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-chain-strong-boss",
    "tag": "g:ref-chain-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-crusher",
    "tag": "g:fight-crusher",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-disable-strong-boss",
    "tag": "g:ref-disable-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-energy-strong-t3b",
    "tag": "g:ref-energy-strong-t3b",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-delay-ok-t3b",
    "tag": "g:ref-delay-ok-t3b",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-draw-ok-t3a",
    "tag": "g:ref-draw-ok-t3a",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-splash-ok-boss",
    "tag": "g:ref-splash-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-virus-strong-boss",
    "tag": "g:ref-virus-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-power-ok-t3b",
    "tag": "g:ref-power-ok-t3b",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-block",
    "tag": "g:fight-unique-block",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:noise:5",
@@ -93,57 +138,90 @@
     "tier": 5
    },
    "tag": "g:syn:noise:5",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-chain",
    "tag": "g:fight-unique-chain",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-plague",
    "tag": "g:fight-unique-plague",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-echo",
    "tag": "g:fight-unique-echo",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-ptr",
    "tag": "g:fight-unique-ptr",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-mark",
    "tag": "g:fight-unique-mark",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-double",
    "tag": "g:fight-unique-double",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-twice",
    "tag": "g:fight-unique-twice",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-energy",
    "tag": "g:fight-unique-energy",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-splash",
    "tag": "g:fight-unique-splash",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-disable",
    "tag": "g:fight-unique-disable",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:phoenix:3",
@@ -155,17 +233,26 @@
     "tier": 3
    },
    "tag": "g:syn:phoenix:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-fire",
    "tag": "g:fight-unique-fire",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-unique-key",
    "tag": "g:fight-unique-key",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:berserk:3",
@@ -177,7 +264,10 @@
     "tier": 3
    },
    "tag": "g:syn:berserk:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:immune:3",
@@ -189,7 +279,10 @@
     "tier": 3
    },
    "tag": "g:syn:immune:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:landfill:5",
@@ -201,7 +294,10 @@
     "tier": 5
    },
    "tag": "g:syn:landfill:5",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:mimic:3",
@@ -213,7 +309,10 @@
     "tier": 3
    },
    "tag": "g:syn:mimic:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:tracer:5",
@@ -225,7 +324,10 @@
     "tier": 5
    },
    "tag": "g:syn:tracer:5",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:vault:5",
@@ -237,52 +339,82 @@
     "tier": 5
    },
    "tag": "g:syn:vault:5",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-wave",
    "tag": "g:fight-wave",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "fight-designer-deck-t3",
    "tag": "g:fight-designer-deck-t3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-mark-ok-boss",
    "tag": "g:ref-mark-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-draw-strong-boss",
    "tag": "g:ref-draw-strong-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-delay-weak-t3b",
    "tag": "g:ref-delay-weak-t3b",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-virus-ok-boss",
    "tag": "g:ref-virus-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-energy-ok-boss",
    "tag": "g:ref-energy-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-disable-ok-boss",
    "tag": "g:ref-disable-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "ref-fire-ok-boss",
    "tag": "g:ref-fire-ok-boss",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:bunker:3",
@@ -294,7 +426,10 @@
     "tier": 3
    },
    "tag": "g:syn:bunker:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:citadel:3",
@@ -306,7 +441,10 @@
     "tier": 3
    },
    "tag": "g:syn:citadel:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:drain:5",
@@ -318,7 +456,10 @@
     "tier": 5
    },
    "tag": "g:syn:drain:5",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:swarm:3",
@@ -330,7 +471,10 @@
     "tier": 3
    },
    "tag": "g:syn:swarm:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "syn:warden:3",
@@ -342,7 +486,10 @@
     "tier": 3
    },
    "tag": "g:syn:warden:3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   }
  ],
  "raids": [
@@ -558,51 +705,78 @@
   {
    "id": "boss1-chain-ok-h3",
    "tag": "g:boss1-chain-ok-h3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss1-block-ok-h0",
    "tag": "g:boss1-block-ok-h0",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss1-delay-strong-h3",
    "tag": "g:boss1-delay-strong-h3",
-   "cap": 70
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 0
+   }
   }
  ],
  "boss2": [
   {
    "id": "boss2-block-strong-h3",
    "tag": "g:boss2-block-strong-h3",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss2-energy-strong-h3",
    "tag": "g:boss2-energy-strong-h3",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss2-delay-ok-h0",
    "tag": "g:boss2-delay-ok-h0",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   }
  ],
  "boss3": [
   {
    "id": "boss3-block-strong-h3",
    "tag": "g:boss3-block-strong-h3",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss3-energy-strong-h3",
    "tag": "g:boss3-energy-strong-h3",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "boss3-delay-ok-h0",
    "tag": "g:boss3-delay-ok-h0",
-   "cap": 300
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 0
+   }
   }
  ],
  "coverage": {
@@ -614,5 +788,278 @@
   "raids_covered_tags": 82,
   "fights_uncovered": [],
   "raids_uncovered": []
- }
+ },
+ "corpact": [
+  {
+   "id": "corpact-block-ok-normal",
+   "scn": {
+    "kind": "fight",
+    "seed": 900,
+    "arch": "firewall",
+    "tier": 5,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN+",
+     "LEECH",
+     "SANDBAG",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE"
+    ]
+   },
+   "tag": "g:corpact-block-ok-normal",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  },
+  {
+   "id": "corpact-block-ok-elite",
+   "scn": {
+    "kind": "fight",
+    "seed": 911,
+    "arch": "firewall",
+    "tier": 5,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN+",
+     "LEECH",
+     "SANDBAG",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE"
+    ],
+    "type": "elite"
+   },
+   "tag": "g:corpact-block-ok-elite",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  },
+  {
+   "id": "corpact-block-ok-boss",
+   "scn": {
+    "kind": "boss",
+    "seed": 900,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ]
+   },
+   "tag": "g:corpact-block-ok-boss",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  },
+  {
+   "id": "corpact-block-strong-normal",
+   "scn": {
+    "kind": "fight",
+    "seed": 900,
+    "arch": "firewall",
+    "tier": 5,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "SANDBAG+",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY"
+    ]
+   },
+   "tag": "g:corpact-block-strong-normal",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  },
+  {
+   "id": "corpact-block-strong-elite",
+   "scn": {
+    "kind": "fight",
+    "seed": 911,
+    "arch": "firewall",
+    "tier": 5,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "SANDBAG+",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "type": "elite"
+   },
+   "tag": "g:corpact-block-strong-elite",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  },
+  {
+   "id": "corpact-block-strong-boss",
+   "scn": {
+    "kind": "boss",
+    "seed": 900,
+    "cls": "FIXER",
+    "level": 3,
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ]
+   },
+   "tag": "g:corpact-block-strong-boss",
+   "cap": 70,
+   "levers": {
+    "corpAllAct": 1
+   }
+  }
+ ]
 }

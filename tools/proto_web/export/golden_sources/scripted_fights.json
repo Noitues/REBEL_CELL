@@ -29,7 +29,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-sapper-burn",
@@ -59,7 +62,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-fixer-plating",
@@ -89,7 +95,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-neutral-utility",
@@ -121,7 +130,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-dead-hand",
@@ -148,7 +160,10 @@
    },
    "script": [
     "turns:8"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-piledriver-elite",
@@ -190,7 +205,10 @@
    },
    "script": [
     "turns:8"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-openwide-tripwire",
@@ -216,7 +234,10 @@
     "end",
     "p:TRIPWIRE",
     "turns:4"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-cordon",
@@ -244,7 +265,10 @@
     "end",
     "p:CORDON",
     "turns:4"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-factoryreset",
@@ -268,7 +292,10 @@
    },
    "script": [
     "turns:8"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-debug-tracer",
@@ -309,7 +336,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-wall-citadel",
@@ -348,7 +378,10 @@
    },
    "script": [
     "turns:4"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   },
   {
    "id": "sf-junk-utility",
@@ -373,7 +406,10 @@
    },
    "script": [
     "turns:6"
-   ]
+   ],
+   "levers": {
+    "corpAllAct": 0
+   }
   }
  ],
  "unreachable": {}

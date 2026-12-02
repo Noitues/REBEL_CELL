@@ -13,6 +13,7 @@ X.FCS.bot = 1;
 const seed = +process.argv[2] || 2; let bad = 0;
 const ck = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };
 const TK = X.TK, AM = X.AM, CL = X.CL, LV = TK.LV;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 CL.assistRaid = 1; CL.implFree2 = 0;/* G4 (v71-1): this fixture checks the G3 build as it was, raid assists included (assistRaid 1); the assistRaid 0 checks are at the end */
 /** a bench operative: a copy of the first crew member with another class and callsign (only class and callsign matter for an assist); the campaign starts with one operative */
 const addB = (C, cls) => { const o = structuredClone(C.crew[0]); o.id = C.oidN++; o.cs = "Bn" + o.id; o.cls = cls; o.spot = null; delete o.wheel; o.tal = []; C.crew.push(o); if (C.ops && !C.ops.includes(cls)) C.ops.push(cls); return o; };

@@ -18,6 +18,7 @@ const claim = (C, s) => { s.state = "claimed"; s.assets = {}; s.claimedAt = 1; c
 const two = C => { if (C.crew.length < 2) { const o = X.AM.clone(C.crew[0]); o.id = C.oidN++; o.cs = "TWO"; o.tal = []; delete o.wheel; C.crew.push(o); } return C; };
 const IDS = ["open_source", "leak", "early_warning", "discipline", "scorched", "supply_lines", "deep_bench", "safehouse", "black_budget", "hardline", "entrench", "ghost"];
 const LV = X.AM.LVDEF, CL = X.CL;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 /* 0. the lever and the twelve */
 ck(CL.scope2 === 1 && CL.implPrice2 === 1, "scope2 and implPrice2 default 1");
 ck(X.cellIds().length === 12 && IDS.every(i => X.cellIds().includes(doc(i))), "the offer pool is the twelve of the sheet");

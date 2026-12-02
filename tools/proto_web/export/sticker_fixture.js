@@ -3,7 +3,7 @@
    node tools/proto_web/export/sticker_fixture.js     Exit 0 = all checks hold. */
 "use strict";
 const path=require("path");
-const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;X.CL.wheel2=0;
+const X=require(path.join(__dirname,"..","balance","load.js"));X.FCS.bot=1;X.CL.wheel2=0;X.CL.corpAllAct=0;/* v78 CORPACT: this fixture checks the v77 fight rules */
 let bad=0;const ck=(c,m)=>{if(!c){bad++;console.log("FAIL",m)}};
 const W=X.AM.WH,ids=["DMG","SHOT","REACH","QUICK","TANK","EXEC","SKEET","AP","STAR"].filter(k=>X.AM.TALENTS[k]);
 const mkState=lv=>X.AM.newState(7,{lv:{wheelRule:1},roster:[{cs:"Aa",cls:"GUNNER",traits:["STEADY"],lv:3,xp:0,tal:[],offers:[],starters:["RAIL"],sst:[1],smod:[null]}]});

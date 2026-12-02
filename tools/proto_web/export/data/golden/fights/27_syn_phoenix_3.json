@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:phoenix:3",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:phoenix:3",
  "spec": {
   "arch": "phoenix",

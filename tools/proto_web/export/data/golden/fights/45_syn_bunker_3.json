@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:bunker:3",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:bunker:3",
  "spec": {
   "arch": "bunker",

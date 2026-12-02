@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-fixer-plating",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-fixer-plating",
  "spec": {
   "arch": "firewall",

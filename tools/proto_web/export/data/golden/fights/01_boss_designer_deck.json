@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "boss-designer-deck",
  "scenario": "boss-designer-deck",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "boss-designer-deck",
  "spec": {
   "cls": "SAPPER",

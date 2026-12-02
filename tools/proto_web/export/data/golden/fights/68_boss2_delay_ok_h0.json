@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "boss2-delay-ok-h0",
  "scenario": "boss2-delay-ok-h0",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "boss2-delay-ok-h0",
  "spec": {
   "boss2": {

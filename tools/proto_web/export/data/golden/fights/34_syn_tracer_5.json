@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:tracer:5",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:tracer:5",
  "spec": {
   "arch": "tracer",

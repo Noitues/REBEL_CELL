@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:drain:5",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:drain:5",
  "spec": {
   "arch": "drain",

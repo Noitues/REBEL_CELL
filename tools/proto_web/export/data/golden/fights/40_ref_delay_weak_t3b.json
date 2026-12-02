@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-delay-weak-t3b",
  "scenario": "ref-delay-weak-t3b",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-delay-weak-t3b",
  "spec": {
   "arch": "firewall",

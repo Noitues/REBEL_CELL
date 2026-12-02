@@ -324,7 +324,7 @@
  "kw": {
   "ARMED": [
    "armed",
-   "A type with a pointer on one of its corp segments this END TURN: all its corp segments run their protocol, once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment (or every one of the type) defuses it."
+   "A corp segment with a pointer on it, or of a type escalation names, runs its protocol twice this END TURN (escalation: every segment of that type). Every other corp segment runs once. JAM stops every protocol; NUDGE and REVERSE move the pointers; taking the pointed segment ends its double."
   ],
   "BROOD": [
    "brood",
@@ -340,7 +340,7 @@
   ],
   "ESCALATION": [
    "escalation",
-   "From a set turn the corp escalates every END TURN: one more protocol type is armed (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."
+   "From a set turn the corp escalates every END TURN: one more protocol type acts twice (JAM still stops it) and every corp segment gets +1 integrity, up to a small cap; its hits grow slowly, also capped. The caps lift only after a long stall. There is no turn limit: you lose only by owning 0 segments."
   ],
   "EXHAUST": [
    "exhaust",
@@ -360,11 +360,11 @@
   ],
   "POINTER": [
    "pointer",
-   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (v51: every segment of yours also acts once at END TURN, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment ARMS that type, and every corp segment of the type runs its protocol."
+   "The fixed arrows round the wheel. At END TURN, after the spin: a pointer on your segment fires it for you (every segment of yours also acts once, in segment order, and a pointed one acts twice, two full activations); a pointer on a corp segment makes that segment act twice (every corp segment acts once; a pointed one acts twice)."
   ],
   "PROTOCOL": [
    "protocol",
-   "The corp's END TURN action for one segment type (Segments lists them). It runs when a pointer arms the type; each type runs at most once per END TURN, in arming order (in the boss's last phase the CORE also runs). A segment that changed hands this END TURN does not act."
+   "The corp's END TURN action for one segment. Every corp segment runs its protocol once at END TURN, in segment order; under a pointer it runs twice, two full activations in a row. A DISARMed type, JAM, or a SEALED, SCRAMBLED or STUNNED segment stops it. A segment that changed hands this END TURN does not act (in the boss's last phase the CORE acts like any segment)."
   ],
   "SHIELD": [
    "shield",

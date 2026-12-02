@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:shatter:6",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:shatter:6",
  "spec": {
   "arch": "shatter",

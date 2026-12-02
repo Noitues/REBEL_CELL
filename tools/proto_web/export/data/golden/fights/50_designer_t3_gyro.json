@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "designer_t3_gyro",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "Designer deck (v15 campaign) vs a tier 3 GYRO wheel",
  "spec": {
   "name": "Designer deck (v15 campaign) vs a tier 3 GYRO wheel",

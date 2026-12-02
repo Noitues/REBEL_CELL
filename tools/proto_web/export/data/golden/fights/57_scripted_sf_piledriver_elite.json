@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-piledriver-elite",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-piledriver-elite",
  "spec": {
   "arch": "piledriver",

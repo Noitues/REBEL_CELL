@@ -1,5 +1,5 @@
 {
- "fights": 71,
+ "fights": 77,
  "raids": 40,
  "campaigns": 7,
  "coverage": {
@@ -548,6 +548,54 @@
    "moves": 28,
    "tags": 28,
    "boss3": true
+  },
+  {
+   "file": "fights/72_corpact_block_ok_normal.json",
+   "kind": "fight",
+   "id": "corpact-block-ok-normal",
+   "moves": 70,
+   "tags": 31,
+   "corpact": true
+  },
+  {
+   "file": "fights/73_corpact_block_ok_elite.json",
+   "kind": "fight",
+   "id": "corpact-block-ok-elite",
+   "moves": 70,
+   "tags": 40,
+   "corpact": true
+  },
+  {
+   "file": "fights/74_corpact_block_ok_boss.json",
+   "kind": "fight",
+   "id": "corpact-block-ok-boss",
+   "moves": 70,
+   "tags": 45,
+   "corpact": true
+  },
+  {
+   "file": "fights/75_corpact_block_strong_normal.json",
+   "kind": "fight",
+   "id": "corpact-block-strong-normal",
+   "moves": 70,
+   "tags": 34,
+   "corpact": true
+  },
+  {
+   "file": "fights/76_corpact_block_strong_elite.json",
+   "kind": "fight",
+   "id": "corpact-block-strong-elite",
+   "moves": 64,
+   "tags": 42,
+   "corpact": true
+  },
+  {
+   "file": "fights/77_corpact_block_strong_boss.json",
+   "kind": "fight",
+   "id": "corpact-block-strong-boss",
+   "moves": 70,
+   "tags": 40,
+   "corpact": true
   },
   {
    "file": "raids/01_rref_snipe_strong_75.json",

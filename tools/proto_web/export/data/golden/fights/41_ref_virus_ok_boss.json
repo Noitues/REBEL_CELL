@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-virus-ok-boss",
  "scenario": "ref-virus-ok-boss",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-virus-ok-boss",
  "spec": {
   "cls": "SAPPER",

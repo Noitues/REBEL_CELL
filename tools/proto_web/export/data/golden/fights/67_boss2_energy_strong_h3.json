@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "boss2-energy-strong-h3",
  "scenario": "boss2-energy-strong-h3",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "boss2-energy-strong-h3",
  "spec": {
   "boss2": {

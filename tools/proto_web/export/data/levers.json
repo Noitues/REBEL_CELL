@@ -442,6 +442,15 @@
    "config": "campaign"
   },
   {
+   "id": "corpAllAct",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v78 CORPACT master lever (designer 2026-12-02, corp wedges act like yours): 1 = every END TURN every corp wedge runs its protocol once, in ascending segment id, and a corp wedge under a pointer (or of a type escalation names) runs it twice (pointedActs, two full activations in a row, no doubled number); a DISARMed type, JAM, a SEALED, SCRAMBLED or STUNNED wedge, a wedge taken this END TURN and the elite soft-opening cap still stop it; 0 = v77-1 exactly (a pointer ARMS its type, every wedge of an armed type runs once, escalation arms extra types)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "counterAimPct",
    "domain": "campaign",
    "default": 0,

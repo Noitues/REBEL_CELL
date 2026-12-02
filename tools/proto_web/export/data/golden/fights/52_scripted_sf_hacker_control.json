@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-hacker-control",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-hacker-control",
  "spec": {
   "arch": "firewall",

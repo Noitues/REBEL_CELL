@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:landfill:5",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:landfill:5",
  "spec": {
   "arch": "landfill",

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-fire-strong-boss",
  "scenario": "ref-fire-strong-boss",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-fire-strong-boss",
  "spec": {
   "cls": "GUNNER",

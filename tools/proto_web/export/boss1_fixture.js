@@ -14,6 +14,7 @@ const html = fs.readFileSync(process.env.HTML || path.join(__dirname, "..", "cam
 const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);
 vm.runInContext(html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>")) + "\n;this.TK=TK;this.DEV=DEV;this.CL=CL;this.REFDECK=REFDECK;this.refDeck=refDeck;this.getCUR=()=>CUR;", ctx);
 const TK = ctx.TK, CL = ctx.CL, LV = TK.LV; let n = 0, bad = 0;
+CL.corpAllAct = 0; /* v78 CORPACT: this fixture checks the v77 arm-by-type rules and compares with the v77-1 page; the corp rule has its own fixture (corpact_fixture.js) */
 const ck = (c, m) => { n++; if (!c) { bad++; console.log("FAIL " + m); } };
 CL.boss1Ruled = 0; /* sections 1-6 are the v61-1 rules (the lever at 0 = the base page); section 7 turns the FX1 ruling on */
 const SITES = ["A3", "B3", "C3", "D3", "E3"];

@@ -12426,3 +12426,19 @@ Brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`. Q1 / Q2 untouche
   twice in one turn; DEEPWELL does not stack and lasts one fight; DOSSIERCHIP marks one segment (was two marks).
   Triggers run only in campaign street fights; scenario fights and fight / raid goldens are unchanged.
 No tuning, no win-rate bench (B6).
+
+### 2026-12-02: CORPACT landed (corp wedges act like yours; prototype page v78-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/CORPACT_corp_wedges_all_act.md`. Lever `corpAllAct` (CL; 1; 0 = arm-by-type, v77-1 exactly).
+Rule as built: each END TURN every corp wedge acts once, in ascending segment id; a wedge under a pointer, or of a type
+escalation names, acts twice (two full activations in a row). No action under JAM, a DISARMed type, a wedge taken this
+END TURN, SEALED / SCRAMBLED / STUNNED. Previews, markers (xN) and hint text follow the rule; preview = result.
+Defaults taken, to confirm: order is segment id, not arm order; a stunned wedge's second activation is skipped too;
+pointed + escalated acts twice, not four times; the elite soft opening cap stays (turns 1-3, one type acts); plan
+steps unchanged and now stack on a wheel that never idles. Bosses run the same loop (SEALED wedges still idle; Bloom
+buds and Ward patients act every turn).
+FLAG, conflicts with a standing ruling (not tuned, needs the designer): with the lever ON the opening rule fails,
+98 of 337 rows of `sequence_check.json` lose more than the allowed 4 (9 to 12) and the start segment breaks; lever 0
+has 0 violations. Forced health loss (search upper bound): turn 1 none at either value; turns 2-3 lose 2-4 health on
+9 of 24 reference decks with the lever on (6 with it off). Win rates (20 seeds per cell): only OK deck, tier 3 normal
+moves, 90 % -> 70 %, health lost 10.5 -> 19; every other cell stays 100 %.
+No tuning (balance pass). Queue: BOSS4 next.
