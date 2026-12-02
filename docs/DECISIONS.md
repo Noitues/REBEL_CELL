@@ -5179,3 +5179,16 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   bits (0/1 glyphs) after the new askew label lands.
 - Art pass did not raise further cover issues; the existing ROSTER cover's skull stickers stay as the game has them
   for now (standing no-skulls rule flagged to the designer).
+
+## 2026-12-01 Notebook-table HQ layout: the starburst fan, full screen (DV12 -> DV13)
+- Verbatim (user, art-pass session, with an idea board of 10 layouts, saved as
+  docs/handoff/art_dv5/ref/designer_layout_ideas.webp): "I like the option 10 in this idea sheet. Problem I see now is
+  wasted space on the screen.  Can you mock up this option at full screen view, and then figure out ideas for us to
+  fill the space"
+- Layout = board option 10, "the starburst fan": one book upright in front at the centre, the others fanned behind it
+  radiating out (one tilted left, one straight up behind, one tilted right). Art pass default: /root is the front
+  centre book (it was the centrepiece in every earlier ruling); the board's frame shows WAR CHEST there because it was
+  drawn from the open-WAR-CHEST row.
+- Target: the fan scaled to use the 1280x720 screen (books large, titles readable), then several ideas for filling the
+  remaining table space, each tied to something the HQ already shows or does (no new mechanics).
+- Still open from DV12 (unanswered): taller shared title box for WAR CHEST, safety net into ROSTER, ROSTER cover skulls.
