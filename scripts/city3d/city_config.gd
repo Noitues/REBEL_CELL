@@ -1809,8 +1809,10 @@ func _init() -> void:
 @export var zr_tier_panel_size: Vector2 = Vector2(2.4, 0.9)
 ## Round 6 shop band layout (street camera): the brightest horizontal moves UP from the window bottoms / base props / kerb to the fascia sign row. Window glow gradient (bottom, top share of the
 ## lit colour; round 5 was 1.0 / 0.4), goods share, fascia gain multiplier (sign faces, tube frames), pavement spill and kerb multipliers, the ground floor height (BU).
-## The staged street hides the r43 street cars (toy boxes on the kerb; the car streaks replace them).
-@export var zr_stage_hide_cars: bool = true
+## The staged street hides the r43 street cars (toy boxes on the kerb; the car streaks replace them). TR1: off, the moving street cars
+## stay on at the jack-in zoom (the shader turns them into colored streaks at that speed per pixel), the static streaks no longer
+## being the only traffic there (the static long exposures never moved; CEN3: no fast traffic on the road).
+@export var zr_stage_hide_cars: bool = false
 ## The facade foot (under zr_body_dim_h.x over the base) keeps this share of its albedo (a) and lit emission (e) in the street; 1 = round 5.
 @export var zr_base_dim_a: float = 0.5
 @export var zr_base_dim_e: float = 0.4

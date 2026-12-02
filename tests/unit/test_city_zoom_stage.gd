@@ -172,7 +172,7 @@ func test_the_round_6_defaults_darken_the_foot_and_the_far_towers() -> void:
 	assert_lt(_cfg.zr_win_bot, _cfg.zr_win_top, "window glow rises toward the sign row")
 	assert_lt(_cfg.zr_base_dim_a, 1.0, "the facade foot dims in the street")
 	assert_gt(_cfg.zr_far_dim, 0.0, "the far towers take the plum / dim rule")
-	assert_true(_cfg.zr_stage_hide_cars, "the staged street hides the r43 kerb cars")
+	assert_false(_cfg.zr_stage_hide_cars, "TR1: the staged street keeps the moving street cars (fast traffic at the jack-in zoom)")
 
 
 func test_the_target_highlight_is_additive_inside_the_segment_and_fades_out_of_the_city_band() -> void:
