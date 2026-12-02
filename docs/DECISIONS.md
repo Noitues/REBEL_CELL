@@ -5301,3 +5301,15 @@ Designer's words, then what we do.
   clear before. It will be clear and obvious every turn this way."
 - Rule: every corp wedge acts once each END TURN; one under a pointer acts twice (two full activations). Replaces "a
   pointer on the corp arms its type". Prototype first behind a lever, then port sync. NW5 text review updated.
+
+## 2026-12-02 CY10 review: netrun street road and cut, map saturation (CY11)
+Designer's words, then the target state.
+- Road: "Road is too cartoony road looking, dirty it up, add puddles, reflect light, etc. beautify it." -> grimy wet asphalt:
+  grime / patch / crack variation, puddles that reflect the neon and windows, worn faded lane paint; not a clean flat strip.
+- Cut: "For the underground cutouts, cut it from the camera perspective, so instead of the vertical slice through the earth
+  which with our camera makes it look like 90 degree turn, we want it to be a straight down line. ... don't want our
+  cutout effect to move the room position, and don't want that L-bend effect" -> the section cut reads on screen as a
+  straight vertical line at the tilted camera (cut plane follows the view, no L-bend); room positions unchanged by the cut.
+- Map: "is this a representative in game view of the city? Its so over saturated in the whites and greens". Then: the
+  central park around Solace gets green variations and colour variation in bushes and trees; "for the highlighted raid
+  paths we find a way to desaturate that some...so agressive" -> softer, less saturated path highlight, still readable.
