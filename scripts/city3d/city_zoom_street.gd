@@ -140,10 +140,6 @@ func set_hosts(keys: Dictionary) -> void:
 ## its own occluders; {} gives them back. The classification is redone on the next sync. `line` (world x, z of a point on
 ## the netrun frontage, then the unit world x, z toward it): the neon and props standing more than `cut` BU in front of it
 ## go too (filter_neon), and so do the masts' toy diamonds; Vector4.ZERO keeps them.
-## TR1: the netrun street's curb grade (the section's top, world y; NAN = none): the road's moving cars ride on it, the section's earth lids anything lower.
-var curb_grade: float = NAN
-
-
 func set_flatten(idx: Dictionary, line: Vector4 = Vector4.ZERO, cut: float = 0.0) -> void:
 	_flat = idx.duplicate()
 	if not idx.is_empty():

@@ -123,6 +123,7 @@ func _street_shots(gs: BCampaignSession) -> void:
 		return
 	await _frames(STREET_SETTLE)
 	await _shot("street", 20)
+	await _traffic_frames(v)
 	var hv: int = -1
 	for id in v._rects.keys():
 		if not v.has_room_sticker(int(id)) and (hv < 0 or int(id) < hv):
@@ -136,24 +137,27 @@ func _street_shots(gs: BCampaignSession) -> void:
 	await _frames(10)
 	print("tr1_capture: after wheel mode ", v.motion.mode, " playing ", v.motion.playing(), " kind ", v.motion.kind)
 	await _shot("city_zoom", 90)
-	# TR1: three more frames 8 apart over the zoom road: the moving fast traffic; the frame diff (mean abs RGB over the road band) is printed
+	var zr: Node = v._city.find_child("ZoomRoad", true, false)
+	if zr != null:
+		print("tr1_capture: zoom road visible ", (zr.get("_mesh_node") as Node3D).visible, " fade ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("fade_in"), " refl ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("refl_on"))
+	else:
+		print("tr1_capture: no ZoomRoad node")
+	print("tr1_capture: city view ", v.in_city_view())
+	v.wheel_zoom(true)
+	await _frames(10)
+	await _until_view(func() -> bool: return not v.motion.playing())
+	await _frames(60)
+
+
+## TR1b: three frames 8 apart at the jack-in zoom (the lot's road plane from above): the moving fast traffic. The mean abs RGB diff over the lower 40 % is printed.
+func _traffic_frames(v: StreetView) -> void:
 	var cvw: Node = v._city
 	var cmn: Node = cvw.find_child("CityMotion", false, false)
 	var ml: CityMotionLayers = cmn.get("layers") as CityMotionLayers if cmn != null else null
 	if ml != null:
-		var tg: Node3D = cvw.layer(&"traffic")
-		print("tr1_capture: traffic layer visible ", tg.visible if tg != null else "none", " street mmi ", ml._street_mmi != null and ml._street_mmi.visible, " count ", ml._street_mmi.multimesh.instance_count if ml._street_mmi != null else -1,
-			" clock ", ml.layer_time(CityMotionClock.Layer.STREET_CARS), " paused ", ml.paused(), " live ", Motion.live(CityMotionLayers.STREET_CARS), " view ", ml.view, " covered ", ml.covered, " frozen ", CityMotionClock.frozen, " cut_on ", ml._street_mat.get_shader_parameter(&"cut_on") if ml._street_mat != null else "-", " deck ", ml._deck_mmi != null, " zoom lanes ", ml.has_zoom_lanes(), " corp ", ml.corp_cars != null, " streaks ", (cvw.find_child("ZoomRoad", true, false).get("streak_count") if cvw.find_child("ZoomRoad", true, false) != null else -1))
+		print("tr1_capture: zoom lanes ", ml.has_zoom_lanes(), " cars ", ml._zoom_mmi.multimesh.instance_count if ml._zoom_mmi != null else 0, " clock ", ml.layer_time(CityMotionClock.Layer.STREET_CARS), " paused ", ml.paused())
 	else:
 		print("tr1_capture: no motion layers")
-	var zrn: Node = cvw.find_child("ZoomRoad", true, false)
-	if zrn != null:
-		var mv: Array = zrn.get("_moving")
-		var cam0: CityIsoCamera = cvw.iso
-		print("tr1_capture: eye ", cam0.eye(), " fwd ", cam0.forward(), " lanes ", mv.size())
-		for q in mini(mv.size(), 14):
-			var pl: PackedVector3Array = mv[q]
-			print("tr1_capture: lane ", q, " ", pl[0], " -> ", pl[pl.size() - 1])
 	var prev: Image = get_viewport().get_texture().get_image()
 	for i in 3:
 		await _shot("zoom_f%d" % i, 8)
@@ -168,16 +172,6 @@ func _street_shots(gs: BCampaignSession) -> void:
 				n += 1
 		print("tr1_capture: frame diff ", i, " ", sum / float(maxi(n, 1)))
 		prev = cur
-	var zr: Node = v._city.find_child("ZoomRoad", true, false)
-	if zr != null:
-		print("tr1_capture: zoom road visible ", (zr.get("_mesh_node") as Node3D).visible, " fade ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("fade_in"), " refl ", (zr.get("_mat") as ShaderMaterial).get_shader_parameter("refl_on"))
-	else:
-		print("tr1_capture: no ZoomRoad node")
-	print("tr1_capture: city view ", v.in_city_view())
-	v.wheel_zoom(true)
-	await _frames(10)
-	await _until_view(func() -> bool: return not v.motion.playing())
-	await _frames(60)
 
 
 func _street_move(gs: BCampaignSession) -> String:

@@ -34,17 +34,31 @@ func test_the_street_car_clock_runs_at_the_zoom_pose() -> void:
 	assert_gt(CityMotionClock.rate(cfg, L, false, true, true), 0.0, "and under reduce motion still moves at the reduced share")
 
 
-func test_moving_lanes_follow_the_road_lots() -> void:
-	var c := CityConfig.new()
-	var strip := {Vector2i(3, 5): true, Vector2i(3, 6): true, Vector2i(3, 7): true, Vector2i(3, 9): true, Vector2i(4, 5): true}
-	var ground := func(_l: Vector2) -> float: return 2.0
-	var lanes := CityZoomRoad.moving_lanes(c, strip, 1, ground)
-	# column 3: a run of 3 lots and a run of 1 lot; column 4: a run of 1: three runs of zr_moving_lanes lanes
-	assert_eq(lanes.size(), 3 * c.zr_moving_lanes, "one polyline per lane per run")
-	assert_eq(lanes[0].size(), 4, "a 3-lot run has 3 lots + the far edge as points")
-	assert_almost_eq(lanes[0][0].y, 2.0 + c.zr_moving_lift_bu, 0.001, "lifted over the ground")
-	assert_gt(lanes[0][3].z, lanes[0][0].z, "runs along z for axis 1")
-	var again := CityZoomRoad.moving_lanes(c, strip, 1, ground)
-	assert_eq(again, lanes, "pure and ordered")
-	var x := CityZoomRoad.moving_lanes(c, strip, 0, ground)
-	assert_gt(x[0][x[0].size() - 1].x, x[0][0].x, "axis 0 runs along x")
+func test_road_lanes_run_on_the_road_plane_and_skip_the_holes() -> void:
+	var holes: Array[Vector2] = [Vector2(40.0, 60.0)]
+	var lanes := CityNetrunLot.road_lanes(4, Vector2(0.0, 100.0), Vector2(10.0, 18.0), 1.5, holes, 6.0)
+	assert_eq(lanes.size(), 8, "4 lanes, each in two pieces around the hole")
+	assert_almost_eq(lanes[0][0].z, 11.0, 0.001, "lane centres spread across the road's z range")
+	assert_almost_eq(lanes[0][0].y, 1.5, 0.001, "at the plane's height")
+	assert_almost_eq(lanes[0][1].x, 40.0, 0.001, "the piece ends at the hole")
+	assert_almost_eq(lanes[1][0].x, 60.0, 0.001, "and the next starts after it")
+	assert_eq(CityNetrunLot.road_lanes(4, Vector2(0.0, 100.0), Vector2(10.0, 18.0), 1.5, holes, 6.0), lanes, "pure")
+	assert_eq(CityNetrunLot.road_lanes(2, Vector2(0.0, 10.0), Vector2(0.0, 4.0), 0.0, [Vector2(2.0, 8.0)] as Array[Vector2], 6.0).size(), 0, "pieces under the minimum are dropped")
+
+
+func test_lot_road_cars_spawn_and_move() -> void:
+	Settings.reduce_motion = false
+	var layers := CityMotionLayers.new()
+	add_child_autofree(layers)
+	layers.honour_focus = false
+	layers.setup(cfg, CityMotionSite.grid(), 7)
+	layers.corp_cars = CityTrafficCorp.make(CityView3D.CONFIG, {&"solace": Rect2i(0, 0, 4, 4), &"halcyon": Rect2i(100, 0, 4, 4)}, 7)
+	layers.set_view(CityMotionLayers.View.NETRUN)
+	var holes: Array[Vector2] = []
+	var local := CityNetrunLot.road_lanes(4, Vector2(0.0, 200.0), Vector2(0.0, 30.0), 0.0, holes, 6.0)
+	layers.set_zoom_lanes(local)
+	assert_true(layers.has_zoom_lanes(), "the corp-car variant builds the lane cars")
+	var mmi: MultiMeshInstance3D = layers._zoom_mmi
+	assert_gt(mmi.multimesh.instance_count, 0, "cars spawned on the lot road lanes")
+	layers.set_zoom_lanes([])
+	assert_false(layers.has_zoom_lanes(), "cleared with the road")

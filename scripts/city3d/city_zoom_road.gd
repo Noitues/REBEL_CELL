@@ -23,8 +23,6 @@ var _built_hidden: int = -1
 var reflect_on: bool = true
 var lot_count: int = 0
 var streak_count: int = 0
-var _moving: Array[PackedVector3Array] = []
-var _moving_sent: bool = true
 var rebuilds: int = 0
 var _last_sync_frame: int = 0
 var _road_on: bool = false
@@ -217,44 +215,6 @@ static func streaks_for(cfg: CityConfig, street_at: Dictionary, ground: Callable
 	return quads
 
 
-## TR1: the lane polylines of the moving fast traffic over the road lots `strip` (lot -> {axis} or true): per column of lots across the road's axis (`axis` 1 = along z) each
-## contiguous run of lots gets `zr_moving_lanes` lanes spread over the lot width, one polyline per lane through the lots (ground height + zr_moving_lift_bu). Pure, ordered by
-## (column, run start, lane), so seeded cars land the same.
-static func moving_lanes(cfg: CityConfig, strip: Dictionary, axis: int, ground: Callable, floor_y: float = NAN) -> Array[PackedVector3Array]:
-	var out: Array[PackedVector3Array] = []
-	var cols := {}
-	for l: Vector2i in strip.keys():
-		var c: int = l.x if axis == 1 else l.y
-		var a: int = l.y if axis == 1 else l.x
-		if not cols.has(c):
-			cols[c] = []
-		(cols[c] as Array).append(a)
-	var keys: Array = cols.keys()
-	keys.sort()
-	for c: int in keys:
-		var al: Array = cols[c]
-		al.sort()
-		var i := 0
-		while i < al.size():
-			var j := i
-			while j + 1 < al.size() and int(al[j + 1]) == int(al[j]) + 1:
-				j += 1
-			for ln in cfg.zr_moving_lanes:
-				var across := cfg.lot_bu * (float(ln) + 0.5) / float(maxi(cfg.zr_moving_lanes, 1))
-				var pts := PackedVector3Array()
-				for a_i in range(int(al[i]), int(al[j]) + 2):
-					var lot := Vector2i(c, a_i) if axis == 1 else Vector2i(a_i, c)
-					var w0 := CityIsoCamera.lot_to_world(cfg, Vector2(lot))
-					var gy: float = float(ground.call(Vector2(lot) + Vector2(0.5, 0.5)))
-					if not is_nan(floor_y):
-						gy = maxf(gy, floor_y)  # TR1: on the netrun street the section's earth lids anything under the curb grade
-					gy += cfg.zr_moving_lift_bu
-					pts.append(Vector3(w0.x + across, gy, w0.z) if axis == 1 else Vector3(w0.x, gy, w0.z + across))
-				out.append(pts)
-			i = j + 1
-	return out
-
-
 ## The corporation colour of the car `key` at lot point `lot` (the seeded draw of CityTrafficCorp.corp_of over CityCorpColor.weights); white for a city without corporations.
 static func car_corp_colour(cfg: CityConfig, corps: Array[StringName], hq_at: Dictionary, city_seed: int, lot: Vector2, key: int) -> Color:
 	if corps.is_empty():
@@ -291,11 +251,6 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _road_on else SubViewport.UPDATE_DISABLED
 	_mat.set_shader_parameter(&"refl_on", 1.0 if (on and reflect_on) else 0.0)
 	if not on:
-		var ml0 := _view.zoom_street.motion_layers() if _view.zoom_street != null else null
-		if ml0 != null and ml0.has_zoom_lanes():
-			ml0.set_zoom_lanes([])  # TR1: the road left: its moving cars go
-			_moving_sent = true
-			_built_at = Vector2.INF
 		return
 	var rect := CityZoomDress.rect_for(_cfg, cam)
 	var stg := CityZoomStreet.stage_of(_view, cam)
@@ -362,15 +317,8 @@ func sync(cam: CityIsoCamera, ppb: float) -> void:
 		var q := streaks_for(_cfg, street_now, func(l: Vector2) -> float: return m.ground_at(l), ctr, rect.size.x * 0.5, corps, hq_at, m.city_seed, CityZoomLayers.focus_ppb(cam), strip, (stage_axis if stage_axis >= 0 else (1 if absf(look3.x) >= absf(look3.y) else 0)))
 		streak_count = q.size()
 		_streaks.mesh = CityZoomPlan.mesh(q, true, CityZoomPlan.Cls.WET)
-		_moving = moving_lanes(_cfg, strip, (stage_axis if stage_axis >= 0 else (1 if absf(look3.x) >= absf(look3.y) else 0)), func(l: Vector2) -> float: return m.ground_at(l), _view.zoom_street.curb_grade if _view.zoom_street != null else NAN)
-		_moving_sent = false
 		((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", 1.0)
 	((_streaks.material_override) as ShaderMaterial).set_shader_parameter(&"fade", k * 0.8)
-	if not _moving_sent and _view.zoom_street != null:  # TR1: the fast traffic that moves on this road (the streaks are the still exposures); the motion layers may arrive after the road
-		var ml := _view.zoom_street.motion_layers()
-		if ml != null:
-			ml.set_zoom_lanes(_moving)
-			_moving_sent = true
 	_mirror(cam)
 
 
