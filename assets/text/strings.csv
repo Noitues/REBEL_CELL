@@ -25,6 +25,7 @@ $%d,$%d
 %d units reach our HQ this round: HQ -%d.,%d units reach our HQ this round: HQ -%d.
 %d way on,%d way on
 %d ways on,%d ways on
+%dc,%dc
 %s    lv %d,%s    lv %d
 %s  %s  lv %d  deck %d  @ %s,%s  %s  lv %d  deck %d  @ %s
 %s  //  INTERNAL  //  DO NOT FORWARD,%s  //  INTERNAL  //  DO NOT FORWARD
@@ -77,6 +78,7 @@ $%d,$%d
 "+%d taken  -%d lost
 health %d → %d","+%d taken  -%d lost
 Integrity %d → %d"
++%dc,+%dc
 +1 STAR on a device,+1 STAR on a device
 +SLOT,+SLOT
 ", draw",", draw"
@@ -444,6 +446,10 @@ BEnemyData.b_enemy_s.display_name,Sniper
 BEnemyData.b_enemy_t.display_name,Trooper
 BEnemyData.b_enemy_w.display_name,Wrecker
 BEnemyData.b_enemy_z.display_name,Shade Rover
+BEventData.b_event_ev_black_market.label,Black market
+BEventData.b_event_ev_crate.label,Sealed crate
+BEventData.b_event_ev_fixer_favor.label,A fixer's favor
+BEventData.b_event_ev_stash.label,Dead drop
 BImplantData.b_implant_acidtip.display_name,ACID TIP
 BImplantData.b_implant_acidtip.text,Acid tip: the first sticker each turn that puts virus on a corp segment also gives it CORRODE 1 (VIRUS).
 BImplantData.b_implant_antibody.display_name,ANTIBODY
@@ -2010,6 +2016,7 @@ Not a slot: slots are the street cells within reach of where the operative is pi
 Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
 Not a slot: the safehouse takes no piece.,Not a slot: the safehouse takes no piece.
 Not an armory item.,Not an armory item.
+Not available right now.,Not available right now.
 Not available.,Not available.
 Not carried.,Not carried.
 Not enough copies: %d of %d at this star (a starter counts and stays).,Not enough copies: %d of %d at this star (a starter counts and stays).
@@ -2644,6 +2651,8 @@ UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
+Unique card: already found,Unique card: already found
+Unique card: the final rack's card offer can show one,Unique card: the final rack's card offer can show one
 Upgrade,Upgrade
 "Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative.","Upgrades for this stop: mods for your weapons, a RARE offer, FORTIFY a claimed site, TRAIN an operative."
 Use on wedge %d,Use on wedge %d
@@ -2702,6 +2711,7 @@ abandon the campaign [hold ENTER],abandon the campaign [hold ENTER]
 action:,action:
 active when %s runs the street,active when %s runs the street
 all placed,all placed
+an implant,an implant
 any class,any class
 any key: skip the replay,any key: skip the replay
 archive,archive
@@ -2753,6 +2763,7 @@ hack,hack
 hacker's log,hacker's log
 half power,half power
 handshake ... ok,handshake ... ok
+heal %d,heal %d
 health %d,Integrity %d
 health %d / %d kept for the street,Integrity %d / %d kept for the street
 heat,heat
@@ -2775,6 +2786,7 @@ locked,locked
 locked link,locked link
 locker full,locker full
 loot log,loot log
+lose a card,lose a card
 max star,max star
 mini,mini
 move up,move up
@@ -2803,6 +2815,7 @@ notyet,notyet
 now,now
 offered,offered
 on the bench,on the bench
+one of %s,one of %s
 or,or
 or skip,or skip
 or skip / reroll $%d,or skip / reroll $%d
@@ -2812,6 +2825,7 @@ page 2 of 2,page 2 of 2
 payload pick settled,sticker pick settled
 peel 1 payload,peel 1 sticker
 perfect aim,perfect aim
+pick a card,pick a card
 pips,pips
 press a key...,press a key...
 previous page,previous page
@@ -2866,6 +2880,8 @@ ui.raid_intro,"The corp is raiding your HOME SERVER. Place defenses to cut the d
 unbanked lost,unbanked lost
 upgrade,upgrade
 upgrade 1 payload,upgrade 1 sticker
+upgrade a card,upgrade a card
+upgrade a random card,upgrade a random card
 used (once),used (once)
 w2.AP.name,AP ROUNDS
 w2.AP.netrun,"Your sticker hits ignore shields, ADAPT and dampening on corp wedges."

@@ -19,6 +19,10 @@ var _pulse: float = 0.0
 const BODY_SHARE := 0.8
 ## A box narrower than this drops the type plate.
 const COMPACT_W := 110.0
+## EV1: the rarities that get a frame ring (common, starter and junk have the tag only), the ring's width and the tag's smallest text px.
+const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
+const RARITY_RING_PX := 3.0
+const RARITY_TAG_MIN_PX := 9
 
 
 ## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
@@ -99,6 +103,26 @@ static func _rim(ci: CanvasItem, p: PackedVector2Array, ink: Color) -> void:
 		ci.draw_polyline(run, ink, 1.4, true)
 
 
+## The rarity shown for this card: the template's five-step rarity when it has one, else the old one, lower case.
+func rarity_word() -> String:
+	if d == null:
+		return "common"
+	return (d.rarity5 if d.rarity5 != "" else d.rarity).to_lower()
+
+
+## The corner tag: the rarity word on its ink, at the body's upper left.
+func _draw_rarity_tag(ci: Control, rar: String, nb: NotebookLook, body: Vector2, scale_k: float) -> void:
+	if size.x < COMPACT_W * 0.5:
+		return
+	var f: Font = Palette.mono()
+	var px: int = maxi(RARITY_TAG_MIN_PX, int(float(nb.chip_tag_px) * scale_k * 1.2))
+	var word: String = TranslationServer.translate(rar.to_upper())
+	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 6.0
+	var r := Rect2(Vector2(-body.x * 0.5 - 2.0, -body.y * 0.5 - 2.0), Vector2(w, float(px) + 4.0))
+	ci.draw_rect(r, nb.rarity_ink(rar))
+	ci.draw_string(f, r.position + Vector2(3.0, float(px) + 1.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PAPER)
+
+
 func _set_hot(on: bool) -> void:
 	_hot = on
 	if _paint != null:
@@ -165,6 +189,15 @@ func _draw_sticker() -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
+	# EV1 (C8): the card's rarity as a frame (uncommon and up: a pen-weight ring in the rarity's ink round the die-cut) and a corner tag
+	var rar: String = rarity_word()
+	if RARITY_FRAMED.has(rar):
+		var ink: Color = nb.rarity_ink(rar)
+		for p in outline:
+			var ring: PackedVector2Array = p
+			ring.append(p[0])
+			ci.draw_polyline(ring, ink, RARITY_RING_PX * scale_k, true)
+	_draw_rarity_tag(ci, rar, nb, body, scale_k)
 	# PTH1 RW9 (CB10 / CB11): the same dog-ear as the fight hand: the mouse on it folds the corner, a pick opens it (peeled)
 	StickerCorner.draw(ci, shape, StickerCorner.share(look, _hot, 1.0 if selected else 0.0), look.die_cut, look.keyline)
 	var icons: CardIconLook = CardIconLook.shared()
