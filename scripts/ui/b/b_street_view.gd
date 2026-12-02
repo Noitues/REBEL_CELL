@@ -1669,6 +1669,7 @@ func _seat_city(s: StreetState, rooms: Dictionary) -> void:
 			var fw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + lk * 0.5)
 			var lw: Vector3 = CityIsoCamera.lot_to_world(cfg, mid + lk * 1.5) - fw
 			var ln := Vector2(lw.x, lw.z).normalized()
+			_city.zoom_street.curb_grade = float(frontage.get("grade", NAN))
 			_city.zoom_street.set_flatten(fl, Vector4(fw.x, fw.z, ln.x, ln.y), cfg.lot_bu)
 			if plate != null and b4_on():
 				plate.hide_landmarks_in_front(Vector4(fw.x, fw.z, ln.x, ln.y))  # art lane A (B4): no HQ rim over the street

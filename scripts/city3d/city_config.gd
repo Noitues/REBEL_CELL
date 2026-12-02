@@ -1798,6 +1798,9 @@ func _init() -> void:
 ## Round 5: car slots tried per street lot and the share of them that run (the rest are skipped), so the wet road carries more streaks.
 @export var zr_car_slots: int = 8
 @export var zr_car_keep: float = 0.85
+## TR1: moving fast-traffic lanes per road lot at the jack-in zoom (spread across the lot, directions alternate) and the lane height over the ground (BU).
+@export var zr_moving_lanes: int = 4
+@export var zr_moving_lift_bu: float = 0.3
 ## Sign tiers T2 roof / T3 blade / T4 wall panel: minimum building height (BU), shares (roof, blade per wall, panel per wall), real sizes (BU, width x height of each) and caps per frame come
 ## from zr_sign_caps. A neon tube frame only on `zr_neon_share` of the buildings; the rest are lit boxes.
 @export var zr_tier_roof_min_h: float = 18.0
