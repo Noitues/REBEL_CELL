@@ -6,7 +6,8 @@
   "new": "art-pass docs/concepts/raid_v3/icons/raid_*.png (commit 23688ca2), drawn by docs/concepts/raid_v3/src/raid_icons.py; proposals, see raid_v3/NOTES.md 'Icons: the LOCKED glyph set first' and icons_key.png",
   "reused": "art-pass docs/concepts/round17_slice_system/glyphs/*.png (commit d76ff3a6b), the LOCKED glyph set (index.txt there)",
   "hq": "art-pass docs/concepts/glyphs_hq/src/glyphs_hq.py (the missing weapon / device pictograms, same grammar as raid_icons.py); review sheet docs/concepts/glyphs_hq/glyph_sheet.png",
-  "rw1": "tools/art_pipeline/raid/glyphs_c6.py (RW1, the eight C6 weapons; same grammar as glyphs_hq.py)"
+  "rw1": "tools/art_pipeline/raid/glyphs_c6.py (RW1, the eight C6 weapons; same grammar as glyphs_hq.py)",
+  "rw2": "tools/art_pipeline/raid/glyphs_c6b.py (RW2, the two C6b weapons; extends glyphs_c6.py)"
  },
  "files": {
   "raid_smg.png": "new: weapon SMG",
@@ -68,6 +69,8 @@
   "raid_cryo.png": "rw1: weapon Cryo Projector: coolant tank, wide nozzle, frost cut",
   "raid_therm.png": "rw1: weapon Thermite Trap: flat plate, powder canister, spark",
   "raid_tesla.png": "rw1: weapon Tesla Coil: ribbed spire ringed with arcs",
-  "raid_prism.png": "rw1: weapon Prism Laser: prism on a gimbal splitting a beam"
+  "raid_prism.png": "rw1: weapon Prism Laser: prism on a gimbal splitting a beam",
+  "raid_pod.png": "rw2: weapon Micro-Missile Pod: box launcher, honeycomb face of three cells, a small missile nose in each",
+  "raid_orbit.png": "rw2: weapon Strike Marker: handheld laser designator, dish tilted up on a pistol grip, dotted line to the sky"
  }
 }
