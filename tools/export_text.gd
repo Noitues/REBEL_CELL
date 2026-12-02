@@ -30,6 +30,15 @@ func _init() -> void:
 		if not have.has(k):
 			rows.append([k, k])
 			have[k] = true
+	# SV1 (PTT2): the wheel2 sticker words the screens read through TalentW2Text (w2.<id>.name / netrun / raid)
+	var w2: Dictionary = TalentWheel2.cfg().w2_talents
+	for id in w2:
+		var r: Dictionary = w2[id]
+		for f in [["name", "display_name"], ["netrun", "text_netrun"], ["raid", "text_raid"]]:
+			var key: String = "w2.%s.%s" % [id, f[0]]
+			if String(r.get(f[1], "")) != "" and not have.has(key):
+				rows.append([key, String(r[f[1]])])
+				have[key] = true
 	# PTS1 CB5: the player-facing word PAYLOAD is STICKER everywhere (keys keep their source words)
 	for row in rows:
 		row[1] = TextDb.integrity_word(TextDb.sticker_word(String(row[1])))  # PTK1 GL1: the operative's health is Integrity

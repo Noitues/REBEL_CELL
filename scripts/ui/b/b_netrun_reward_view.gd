@@ -240,8 +240,12 @@ func _goods(pg: Control) -> void:
 	var lk: Dictionary = gs.cell.leak_route() if gs.cell != null else {}
 	if not lk.is_empty():
 		var rt: Dictionary = lk.get("route", {})
-		var words: String = tr("LEAK: no raid queued yet") if not bool(lk["queued"]) else \
-			tr("LEAK: the next raid comes from %s") % String(rt.get("sourceId", rt.get("target", "?")))
+		var src: String = String(rt.get("sourceId", rt.get("target", "?")))
+		var words: String = tr("LEAK: the next raid comes from %s") % src
+		if bool(lk.get("early", false)):  # SV1 (SY29): the raid at the next Heat mark, read before it is queued
+			words = tr("LEAK: the raid at Heat %d comes from %s") % [int(lk.get("mark", 0)), src]
+		elif not bool(lk["queued"]):
+			words = tr("LEAK: no raid queued yet")
 		var ll: Label = BRewardLook.text(words, Palette.display(), UiTheme.font_px(UiTheme.BODY), Palette.NET_CYAN.darkened(0.45))
 		ll.name = "LeakLine"
 		ll.position = Vector2(PAD.x, y + 6.0)

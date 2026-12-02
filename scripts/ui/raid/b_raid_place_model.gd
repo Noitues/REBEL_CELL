@@ -240,19 +240,14 @@ func act_of(pid: String, at: int = -1) -> Dictionary:
 	return {}
 
 
-## PTT2 (wheel2 RELAY): the reach of a placed device that reaches (SENTRY, BEACON, LURE, MAST, DRONE): {cell, rng, shape, relay} with
+## PTT2 (wheel2 RELAY): the reach of a placed device that reaches (a kind whose config has a `<kind>_reach` lever): {cell, rng, shape, relay} with
 ## the relayed extra (RaidActs.g1_relay) already in `rng`; {} for another piece or a device without a reach.
 func device_reach(pid: String) -> Dictionary:
 	var p: Dictionary = piece(pid)
 	if p.is_empty() or String(p["kind"]) != DEVICE or int(p["at"]) < 0:
 		return {}
-	var base: int = 0
-	match String(p["key"]):
-		"SENTRY": base = s.lv.sentry_reach
-		"BEACON": base = s.lv.beacon_reach
-		"LURE": base = s.lv.lure_reach
-		"MAST": base = s.lv.mast_reach
-		"DRONE": base = s.lv.drone_reach
+	# SV1: the reach lever of a device kind is "<kind id lowercased>_reach" in the raid config (content): no kind named here
+	var base: int = int(s.lv.get(String(p["key"]).to_lower() + "_reach")) if String(p["key"]).to_lower() + "_reach" in s.lv else 0
 	if base <= 0:
 		return {}
 	for d in s.d.get("dev", []):

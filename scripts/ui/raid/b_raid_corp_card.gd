@@ -35,6 +35,8 @@ var corp: String = ""
 var icon_corp: StringName = &""
 var round_now: int = 1
 var rounds: int = 1
+## SV1 (SY29 EARLY WARNING): the last round the plan shows (RaidSetup.peek_last_round with wave_pre); 0 = not shown (no doctrine).
+var early_to: int = 0
 ## The round's units [{k, n}] in content id order (RaidLookMarks.round_units).
 var units: Array[Dictionary] = []
 ## The scale of the 1920 reference to this view's width.
@@ -107,7 +109,7 @@ func _draw() -> void:
 	# row 2: ROUND r / R
 	var rpx: int = _px(ROUND_PX)
 	var ry: float = sc.y + SEAL_R * u + fd.get_ascent(rpx) + 4.0 * u
-	_text(fd, Vector2(q.position.x + pad, ry), tr("ROUND %d / %d") % [round_now, rounds], rpx, Palette.TEXT_HI)
+	_text(fd, Vector2(q.position.x + pad, ry), (tr("ROUND %d / %d") % [round_now, rounds]) + ((tr("  .  EARLY WARNING: to round %d") % early_to) if early_to > 0 else ""), rpx, Palette.TEXT_HI)
 	# row 3: every unit kind of the round with xN (squeezed to fit, never cut)
 	var upx: int = _px(UNIT_PX)
 	var uy: float = q.end.y - pad * 0.7

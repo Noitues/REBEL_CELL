@@ -21,7 +21,6 @@ const S6_SCRIPTS: Array[String] = ["raid_layout.gd", "raid_layout_validator.gd",
 	"raid_acts.gd", "raid_round_resolver.gd", "raid_rolls.gd", "raid_placement.gd", "raid_digest.gd"]
 const PORT_SCRIPT_ENUM_LITERALS: Dictionary = {"takeover_fight_config.gd": ["sig"],  # the page cfg field `sig` (signature plan on), not the step
 	"b_cell_doctrine.gd": ["mark"],  # SY29: the next-Heat-mark result key (a plain word, not a content id)
-	"b_raid_place_model.gd": ["SENTRY", "BEACON", "LURE", "MAST", "DRONE"],  # SY29 NOTE: a PTT2 view slice matches device kinds by id (reach lever per kind); view slice to read them from content
 	"b_campaign_raid.gd": ["thr"],  # the page rctx field `thr` (the Heat threshold of the raid), not the step
 	"b_campaign_session.gd": ["thr", "cr"],  # `thr` as above; `cr` = the restation pay kind "credits" (page moveCr), not the step
 	"b_raid_view.gd": ["thr"],  # S8c: the raid screen's work order reads rctx `thr` (the Heat mark), not the step
