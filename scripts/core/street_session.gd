@@ -233,6 +233,9 @@ func fight_request(n: StreetNodeState) -> TakeoverFightRequest:
 	var node_type: String = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
 	var q: TakeoverFightRequest = street_request(c, K, runner(), node_type, n.tier, n.arch, n.pv, s.hp, s.max_hp, s.d_st)
 	q.seed = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	# HQB1 (lever bossHq): the corp HQ's boss node is the AUTOCLAVE, the tier 3 sites the cell holds switch its abilities off
+	if node_type == StreetNodeState.T_BOSS and s.site_id == BCampaignState.HQ:
+		q.b1 = TakeoverBoss1.hq_spec(c.sites, c.seed, K, BCampaignSession.TIERS)
 	return q
 
 

@@ -9,6 +9,8 @@ extends RefCounted
 ## The plan the AUTOCLAVE is built on and its own key (page B1KEY).
 const BASE_PLAN_KEY := "boss:boss"
 const PLAN_KEY := "boss:autoclave"
+## HQB1: this boss's id in the HQ boss pool (b_port_config.tres boss_pool).
+const BOSS_ID := "boss1"
 ## Page B1PLAN: per boss phase, the plan steps replaced (no WALL `wl` or SEAL `sl` step: the barrier and the quarantine are
 ## the wheel's own). Content ids, not tuning.
 const PLAN_SUBS: Array[Dictionary] = [{"wl": "st1"}, {"sl": "st1"}, {"wl": "frg", "sl": "trc"}]
@@ -393,3 +395,26 @@ static func digest(s: TakeoverState, C: TakeoverContent) -> Dictionary:
 		lf[str(k)] = s.b1["life"][k]
 	return {"held": held, "outline": (s.b1["out"] as Array).duplicate(), "seal_life": lf, "cursor": s.b1["q"], "phase3_at": s.b1["p3at"],
 		"barriers": barriers(s, C), "abilities_on": abilities_on(s, C)}
+
+
+## HQB1: the boss id the campaign of `campaign_seed` meets: the pool's only entry, or (pool of 2 or more) one drawn on the named
+## stream BOSS_PICK_STREAM (made on demand from the seed: no saved stream moves, and none is touched with a pool of one).
+static func hq_pick(campaign_seed: int, C: TakeoverContent) -> String:
+	if C.boss_pool.is_empty():
+		return ""
+	if C.boss_pool.size() == 1:
+		return C.boss_pool[0]
+	var rng: RandomNumberGenerator = RngStreams.make_stream(campaign_seed, RngStreams.BOSS_PICK_STREAM)
+	return C.boss_pool[rng.randi_range(0, C.boss_pool.size() - 1)]
+
+
+## HQB1: the AUTOCLAVE spec of the campaign's HQ fight: `held` = the `top_tier` (3) sites among `sites` (the campaign's site rows) the cell
+## holds (state "claimed"), kept to the sites the boss's abilities name, sorted. {} when bossHq is 0 or the pick is not "boss1".
+static func hq_spec(sites: Array[Dictionary], campaign_seed: int, C: TakeoverContent, top_tier: int) -> Dictionary:
+	if C.lv("bossHq") <= 0 or hq_pick(campaign_seed, C) != BOSS_ID:
+		return {}
+	var held: Array = []
+	for s in sites:
+		if int(s["tier"]) == top_tier and String(s["state"]) == "claimed":
+			held.append(String(s["id"]))
+	return spec_of(held, C)

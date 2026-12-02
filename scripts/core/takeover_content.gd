@@ -11,6 +11,7 @@ const CONFIG_PATHS: Array[String] = [
 	"res://content/config/b_street_config.tres",
 	"res://content/config/b_campaign_config.tres",
 	"res://content/config/b_raid_config.tres",
+	"res://content/config/b_port_config.tres",
 ]
 
 var cards: Dictionary = {}
@@ -40,6 +41,8 @@ var levers: Dictionary = {}
 ## WALL / SEAL steps replaced; a copy, the loaded plan is never changed).
 var boss1_abilities: Array[Dictionary] = []
 var boss1_plan: BFightPlanData = null
+## HQB1: the HQ boss pool (b_port_config.tres), boss ids; one entry = no draw.
+var boss_pool: PackedStringArray = PackedStringArray()
 
 static var _shared: TakeoverContent = null
 
@@ -108,6 +111,8 @@ func load_all() -> void:
 			var lid: String = ids[f]
 			if not levers.has(lid):
 				levers[lid] = res.get(f)
+		if res is BPortConfigData:
+			boss_pool = (res as BPortConfigData).boss_pool
 		if res is BFightConfigData:
 			fight_config = res
 

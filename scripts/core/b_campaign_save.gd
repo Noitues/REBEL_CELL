@@ -28,7 +28,8 @@ const KIND := "rebel_cell.campaign_b"
 ## (`assist:OID@TARGET`); MIGRATION: a format 7, 8 or 9 save is read and replays at assist2 0, the v69-1 rules it was played on).
 ## 11 = SY31 (G4: the save says `assistRaid` and `implFree2`; the bench assists are netrun-only, a netrun pays at most two free implants;
 ## MIGRATION: a format 7 to 10 save is read and replays at assistRaid 1 / implFree2 0, the v70-1 rules it was played on).
-const VERSION: int = 11
+## 12 = HQB1 (the save says `bossHq`; MIGRATION: a format 7 to 11 save replays at bossHq 0, the stub HQ fight it was played on).
+const VERSION: int = 12
 ## SY28: the oldest format this build still reads (format 7 migrates to wheel2 0).
 const MIGRATE_FROM: int = 7
 const WHY_PLAN := "plan_rule_differs"
@@ -62,7 +63,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"digest": gs.digest(), "log": gs.log.duplicate(true), "city_mode": gs.c.city_mode, "city_seed": str(gs.c.city_seed),
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
-		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "archive": gs.archive.to_dict()}
+		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "bossHq": gs.K.lv("bossHq"), "archive": gs.archive.to_dict()}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -117,12 +118,16 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var s2: int = int(d.get("scope2", 0)) if int(d["version"]) >= 9 else 0
 	var p2: int = int(d.get("implPrice2", 0)) if int(d["version"]) >= 9 else 0
 	# SY30 migration: a format 9 save (and 8, 7) was played at assist2 0; a format 10 save says its own value
-	var a2: int = int(d.get("assist2", 0)) if int(d["version"]) >= VERSION else 0
+	var a2: int = int(d.get("assist2", 0)) if int(d["version"]) >= 11 else 0
 	# SY31 migration: a format 10 save (and below) was played at assistRaid 1 / implFree2 0; a format 11 save says its own values
-	var ar: int = int(d.get("assistRaid", 1)) if int(d["version"]) >= VERSION else 1
-	var f2: int = int(d.get("implFree2", 0)) if int(d["version"]) >= VERSION else 0
+	var ar: int = int(d.get("assistRaid", 1)) if int(d["version"]) >= 11 else 1
+	var f2: int = int(d.get("implFree2", 0)) if int(d["version"]) >= 11 else 0
 	if s2 != gs.cc.scope2 or p2 != gs.cc.impl_price2 or a2 != gs.cc.assist2 or ar != gs.cc.assist_raid or f2 != gs.cc.impl_free2:
 		gs.apply_levers({"scope2": s2, "implPrice2": p2, "assist2": a2, "assistRaid": ar, "implFree2": f2})
+	# HQB1 migration: a format 11 save (and below) was played at bossHq 0; a format 12 save says its own value
+	var bh: int = int(d.get("bossHq", 0)) if int(d["version"]) >= 12 else 0
+	if bh != int(gs.K.lv("bossHq")):
+		gs.K = gs.K.with_levers({"bossHq": bh})
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}
