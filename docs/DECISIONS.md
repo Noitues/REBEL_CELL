@@ -18955,3 +18955,21 @@ as yours do. Supersedes the PRP2 line "Corp wedges act as before (a pointer on t
 had read the 11-26 ruling as own-wedges only. Prototype first behind a lever (legacy 0 = arm-by-type), then the port syncs.
 Defaults for the prototype to confirm: disarmed / sealed corp types still do not act; escalation, which armed extra types, becomes
 "those types act twice"; fight tuning is re-checked in the balance pass.
+
+## 2026-12-02 Designer: wheel majors / minors review (audit Q1 / Q2, review page)
+Designer on the signature: "We are treating signatures as some usable ability or card we can play, but in reality its a
+modification to a rule for existing things. So when we try to change these majors to affect the 'signature' ability, that isn't
+really a thing." OPEN: make signatures usable things, make them new rules, or leave signatures and majors as they are. To be
+solved before anything else on the wheel.
+Specifics (provisional, may change with the signature answer):
+- LONG SHOT (SCOPE): the change is good (+2 at its longest reach).
+- FORTIFIER (FORT): the change is good (GUARD / integrity each time the signature acts).
+- SECOND HOLSTER: "not good. Rework the concept."
+- CHAIN RUNNER (COMBO): "not good, prefer the NOW version" (keep both faces as they are).
+- RIG (W_RIG): "not good, prefer the NOW version" (keep).
+- TRIGGER (W_TRIGGER): "needs to change to affect delayed tags, say delayed effect have +1 to whatever it is (damage or shield, or
+  healing)". The opening bonus goes.
+Next, AFTER the signature question: a Slay the Spire pass. Map each StS item to a Rebel Cell bucket (artifact -> implant, card
+enchant -> minor, potion -> bench ability ...), derive an identity per family from how the buckets relate to each other and to
+tags, re-allocate the outliers, rework the families once more, then check our content against them and list everything designed
+wrong for its family, for review.
