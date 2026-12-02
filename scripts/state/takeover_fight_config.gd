@@ -132,6 +132,9 @@ var tal_open: PackedStringArray = PackedStringArray()
 ## SY28 (G1b, page `cfg.g1`, lever wheel2): the runner's talents as plain numbers (TalentWheel2.net_cfg); {} = none: every talent
 ## hook of the fight engine (TakeoverG1) is skipped.
 var g1: Dictionary = {}
+## SY30 (G3, page `cfg.as`, lever assist2): the bench assists of this fight, {list: [{oid, cs, cls, rid}], uses, hit, guard, mend, draw}; {} = none
+## (TakeoverAssist reads it). Built by the street when the fight starts.
+var assists: Dictionary = {}
 ## v45 fight plan (fight lever planRule 1; page cfg.planKey): the "wheel:row" key of the plan this fight plays, "" =
 ## none (planRule 0, a boss variant, a layout override or a key without a plan: the v44 seeded fight).
 var plan_key: String = ""
@@ -186,6 +189,8 @@ func to_page_dict() -> Dictionary:
 		d["planKey"] = plan_key
 	if not g1.is_empty():
 		d["g1"] = g1.duplicate(true)
+	if not assists.is_empty():
+		d["as"] = assists.duplicate(true)
 	if open_set:
 		d["openGuard"] = open_guard
 		d["openMax"] = open_max

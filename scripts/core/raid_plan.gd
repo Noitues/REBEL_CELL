@@ -95,7 +95,7 @@ static func reroll_cost(s: BRaidState) -> int:
 
 
 static func mod_cost(s: BRaidState, k: RaidContent, key: String) -> int:
-	return maxi(1, (k.mods[key] as BModData).cost - RaidRolls.haggle(s, k))
+	return maxi(1, (k.mods[key] as BModData).cost - RaidRolls.haggle(s, k) - RaidAssist.price_off(s))  # SY30: BANKER's raid assist
 
 
 static func train_cost(s: BRaidState) -> int:
@@ -143,6 +143,7 @@ static func buy(s: BRaidState, k: RaidContent, i: int) -> Dictionary:
 		return why
 	var key: String = String(s.d["shop"][i])
 	s.d["credits"] = int(s.d["credits"]) - RaidRolls.weapon_cost(s, k, key)
+	RaidAssist.spend_off(s)
 	s.d["shop"][i] = null
 	(s.d["wpns"] as Array).append({"id": int(s.d["wid"]), "k": key, "st": 1, "hold": null})
 	s.d["wid"] = int(s.d["wid"]) + 1
@@ -487,6 +488,7 @@ static func buy_mod(s: BRaidState, k: RaidContent, i: int) -> Dictionary:
 		return why
 	var key: String = String(s.d["mshop"][i])
 	s.d["credits"] = int(s.d["credits"]) - mod_cost(s, k, key)
+	RaidAssist.spend_off(s)
 	s.d["mshop"][i] = null
 	_bag_mod(s, key)
 	return {"ok": true}
@@ -596,6 +598,7 @@ static func buy_dev(s: BRaidState, k: RaidContent, i: int) -> Dictionary:
 		return why
 	var key: String = String(s.d["dshop"][i])
 	s.d["credits"] = int(s.d["credits"]) - RaidRolls.device_cost(s, k, key)
+	RaidAssist.spend_off(s)
 	s.d["dshop"][i] = null
 	(s.d["dinv"] as Array).append({"id": int(s.d["did"]), "k": key, "src": SRC_BOUGHT})
 	s.d["did"] = int(s.d["did"]) + 1
@@ -718,6 +721,13 @@ static func move(s: BRaidState, k: RaidContent, a: String, b: String) -> Diction
 			return pick_dev(s, n1)
 		"clay":
 			return set_clay(s, k, n1)
+		"assist":  # SY30 (G3, page `assist:OID@TARGET`): a bench assist, planning only; TARGET = a node, a unit id or a device id
+			if xy.size() != 2 or not xy[0].is_valid_int() or n2 < 0:
+				return _no(WHY_NO_SUCH, "assist:OPERATIVE@TARGET.")
+			var ar: Dictionary = RaidAssist.apply(s, k, n1, n2)
+			if not bool(ar["ok"]):
+				return _no(WHY_RULE, "This bench assist cannot be used now (%s)." % String(ar["why"]), {"rule": String(ar["why"])})
+			return ar
 	return _no(WHY_NO_SUCH, "Not a raid move: %s." % a)
 
 

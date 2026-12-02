@@ -39,6 +39,7 @@ const P_KNOCKBACK := "KNOCKBACK"
 const P_RICOCHET := "RICOCHET"
 const P_DEADEYE := "DEADEYE"
 const P_HOSE := "BULLET HOSE"
+const P_GUNNER_ASSIST := "GUNNER ASSIST"
 const P_KILL_BOX := "KILL BOX"
 const P_REFLECT := "REFLECT"
 const P_STATIC := "STATIC"
@@ -348,6 +349,7 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 				"dmg": lv.dev_sentry_dmg + (lv.dev_tink_sentry if _tink(d) else 0), "rng": lv.sentry_reach + A.g1_relay(d), "silent_mul": 1, "syn": [],
 				"t1extra": 0, "opId": null, "blackout": T["blackout"], "devId": d["id"], "snipe": true}.merged(_kinetic()))
 	clay = {"cell": s.d["clay"], "used": 0} if s.d.get("clay") != null else null
+	_bench_orders()
 	# 5. the ticks; SY28d (AE 2, wheel2 QUICK DRAW): tick 0, one action each of the quick actions against the first entry batch, before
 	# anything enters or moves (kills carry tick 0; its pops / fired / tcalls go into the tick-1 frame)
 	var quick: Array = acts.filter(func(a: Dictionary) -> bool: return bool(a.get("quick", false)))
@@ -368,6 +370,12 @@ func _run(state: BRaidState, content: RaidContent) -> Variant:
 		for u in U:
 			if int(u["enter"]) == t:
 				u["on"] = true
+		for q in s.d.get("asq", []):  # SY30 (G3): a HACKER assist jams every unit on its node in ticks 1 to asJam
+			if String(q["k"]) == RaidAssist.ORDER_JAM and t <= lv.as_jam:
+				for u in _live():
+					if _uc(u) == int(q["cell"]) and not bool(u["jam"]):
+						u["jam"] = true
+						u["jamBy"] = "HACKER assist (%s)" % String(q["cs"])
 		if lv.r_behavior != 0:
 			_reveal_phase()
 		_dot_phase(t)
@@ -519,6 +527,43 @@ static func bodies_left(units: Array, u: Dictionary) -> int:
 ## SY23 (C5, page `hid`): a STEALTH unit nobody has revealed this round (behaviorRule): no weapon or jam picks it.
 func _hid(u: Dictionary) -> bool:
 	return lv.r_behavior != 0 and _urow(u).stealth != 0 and not bool(u.get("rev", false))
+
+
+## SY30 (G3, page resolveRound, before QUICK DRAW): the bench assists' orders that act at tick 0.
+func _bench_orders() -> void:
+	var q: Array = s.d.get("asq", [])
+	if q.is_empty():
+		return
+	for o in q:  # FAST LEARNER: the first fielded operative (lowest spot) with a shooting action gets one more tick-1 action
+		if String(o["k"]) != RaidAssist.ORDER_ACT:
+			continue
+		var hit_a: Variant = null
+		for op in F:
+			for a in acts:
+				if a.get("opId") != null and int(a["opId"]) == int(op["id"]) and int(a.get("shots", 0)) > 0:
+					hit_a = a
+					break
+			if hit_a != null:
+				break
+		if hit_a != null:
+			hit_a["t1extra"] = int(hit_a.get("t1extra", 0)) + int(o["n"])
+	for o in q:  # GUNNER: one shot at tick 0 at the unit ordered (KINETIC, armor and shield apply)
+		if String(o["k"]) != RaidAssist.ORDER_SHOT:
+			continue
+		var tu: Variant = null
+		for u in U:
+			if int(u["id"]) == int(o["uid"]):
+				tu = u
+		if tu == null or bool(tu["dead"]):
+			continue
+		var a: Dictionary = {"label": "GUNNER assist (%s)" % String(o["cs"]), "cell": null, "syn": []}
+		a.merge(_kinetic())
+		var d: int = lv.as_shot
+		if lv.r_dmg_type != 0:
+			d = _dt_adj(DT_KINETIC, tu, d)
+		d = maxi(0, d - maxi(0, _urow(tu).armor - int(tu["shred"])))
+		_proc(a, P_GUNNER_ASSIST)
+		_hit(a, tu, d, 0, null, "")
 
 
 ## SY23 (C5): the damage type of a shot that has no weapon (turret, sentry, mine, shock fence); {} while both type levers are 0.
@@ -1713,6 +1758,8 @@ func _round_end() -> void:
 	s.d["clay"] = null
 	s.d["fwLeft"] = 0
 	s.d["auction"] = null
+	if s.d.has("asq"):
+		s.d["asq"] = []  # SY30 (G3): the bench assists' orders last one round
 	if int(s.d["core"]) <= 0:
 		s.d["result"] = make_result(s, "lost")
 	elif int(s.d["round"]) >= lv.rounds:

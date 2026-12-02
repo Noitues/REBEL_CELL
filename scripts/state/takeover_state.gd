@@ -96,6 +96,11 @@ var g1sig: bool = false
 var g1card: TakeoverCardState = null
 var g1ign: bool = false
 var g1wr_now: bool = false
+## SY30 (G3, page `s.asU` / `s.asFree` / `s.asHit`, only with cfg.assists): the uses each bench operative has spent {oid: n}, BANKER's rider (the next
+## payload costs 0), and true while a GUNNER assist's hit runs (no talent, implant, GUNNER first-hit or AP ROUNDS rule reads it as a card hit).
+var as_u: Dictionary = {}
+var as_free: int = 0
+var as_hit: bool = false
 
 
 ## Number of segments the runner owns.

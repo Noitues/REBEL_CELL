@@ -134,7 +134,7 @@ static func mods(s: TakeoverState, i: int, d: int, x: TakeoverOpContext) -> int:
 
 ## Page `g1ap` (hitMods / hit0): AP ROUNDS on a payload hit skips the FIREWALL shield, the ADAPT cut and the dampening.
 static func ap(s: TakeoverState, src: String, x: TakeoverOpContext) -> bool:
-	return on(s) and _n(s, "ap") != 0 and src == "" and s.ph == "play" and x != null and x.ev != null and x.ev.is_card_act()
+	return on(s) and _n(s, "ap") != 0 and src == "" and not s.as_hit and s.ph == "play" and x != null and x.ev != null and x.ev.is_card_act()
 
 
 ## Page `g1After(s, i, r, ev, gx)` (a payload hit that dealt damage): the area list, the core tags, SWARM TACTICS, OVERPENETRATION,

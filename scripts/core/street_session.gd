@@ -278,6 +278,7 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	q.tal_open = BTalentBoth.net_tags(c, op, K.talents, RaidContent.shared())
 	if c.w2 != 0:  # SY28 (G1b, page g1NetApply): the runner's wheel as fight numbers, built when the fight starts
 		g1_request(q, op, K)
+	q.assists = BenchAssist.fight_cfg(c.crew, op, K)  # SY30 (G3, page asCfg): the bench assists, built when the fight starts
 	# v42 opening rule (page streetCfg): the guard's levers on every street fight
 	q.open_set = true
 	q.open_guard = K.lv("openGuard")

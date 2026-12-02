@@ -39,7 +39,7 @@ static func hit_mods(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src
 	if g.owner != TakeoverSegmentState.OWNER_CORP or d <= 0:
 		return d
 	var C: TakeoverContent = x.C
-	var card: bool = src == "" and s.ph == "play" and x.ev.is_card_act()
+	var card: bool = src == "" and not s.as_hit and s.ph == "play" and x.ev.is_card_act()  # SY30: a bench assist's hit is no card hit
 	d = TakeoverHooks.damage(s, C, "hitmods_pre", d, i, src, card, x)
 	d = TakeoverHooks.damage(s, C, "hitmods_card", d, i, src, card, x)
 	d = TakeoverHooks.damage(s, C, "hitmods_area", d, i, src, card, x)
@@ -62,14 +62,14 @@ static func hit(s: TakeoverState, i: int, d: int, x: TakeoverOpContext, src: Str
 	var C: TakeoverContent = x.C
 	var ev: TakeoverEvent = x.ev
 	# SY28 (G1b, page hit `g1x`): a payload hit on a corp wedge runs the talents' after-hit rules (TakeoverG1.after)
-	var g1x: bool = TakeoverG1.on(s) and src == "" and s.ph == "play" and ev.is_card_act() and g.owner == TakeoverSegmentState.OWNER_CORP
+	var g1x: bool = TakeoverG1.on(s) and src == "" and not s.as_hit and s.ph == "play" and ev.is_card_act() and g.owner == TakeoverSegmentState.OWNER_CORP
 	var g1mk: bool = g1x and s.marks.has(i)
 	if g1x:
 		s.g1sig = false
 	d = hit_mods(s, i, d, x, src)
 	var corp: bool = g.owner == TakeoverSegmentState.OWNER_CORP
 	var mir: bool = s.aoe and corp and g.type == TYPE_ICE and String(s.cfg.cnt.get("k", "")) == "mirror"
-	if s.cfg.gun_first > 0 and not s.flags.get("gunUsed", false) and src == "" and corp and s.ph == "play" and d > 0 and ev.is_card_act():
+	if s.cfg.gun_first > 0 and not s.flags.get("gunUsed", false) and src == "" and not s.as_hit and corp and s.ph == "play" and d > 0 and ev.is_card_act():
 		s.flags["gunUsed"] = true
 		d += s.cfg.gun_first
 	var sv: int = -1

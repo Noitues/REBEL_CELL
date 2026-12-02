@@ -231,9 +231,9 @@ static func haggle(s: BRaidState, k: RaidContent) -> int:
 
 ## A weapon's shop price (page costOf): its cost plus WCOST, less the discount, at least 1.
 static func weapon_cost(s: BRaidState, k: RaidContent, key: String) -> int:
-	return maxi(1, (k.weapons[key] as BWeaponData).cost + s.lv.wcost - haggle(s, k))
+	return maxi(1, (k.weapons[key] as BWeaponData).cost + s.lv.wcost - haggle(s, k) - RaidAssist.price_off(s))  # SY30: BANKER's raid assist
 
 
 ## A device's shop price (page devCostS): its cost lever (at least 1), less the discount, at least 1.
 static func device_cost(s: BRaidState, k: RaidContent, key: String) -> int:
-	return maxi(1, maxi(1, k.lever(s.lv, (k.devices[key] as BDeviceData).cost_lever)) - haggle(s, k))
+	return maxi(1, maxi(1, k.lever(s.lv, (k.devices[key] as BDeviceData).cost_lever)) - haggle(s, k) - RaidAssist.price_off(s))  # SY30: BANKER's raid assist

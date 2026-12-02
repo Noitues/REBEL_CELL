@@ -1951,7 +1951,7 @@ func _sy30_assists() -> int:
 		if (r as Dictionary)["object_type"] != "ASSIST" or (r as Dictionary)["lever"] != "assist2" or (r as Dictionary)["riders"].size() != 3:
 			print("SY30: assist row %s is not an ASSIST on lever assist2 with 3 riders" % [(r as Dictionary)["id"]])
 			fails += 1
-	classes.sort()
+	IdSort.sort_ids(classes)
 	if classes != ["FIXER", "GUNNER", "HACKER", "SAPPER"]:
 		print("SY30: assist classes %s" % [classes])
 		fails += 1

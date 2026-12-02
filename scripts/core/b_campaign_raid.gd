@@ -1004,6 +1004,9 @@ func raid_cfg() -> Dictionary:
 		l["wheelRule"] = 1
 		if C.w2 != 0:  # SY28 (page raidCfg: `lv.wheel2` from C.w2)
 			l["wheel2"] = 1
+	if g.cc.assist2 != 0:  # SY30 (G3, page raidCfg): the bench assists of the raid, the campaign numbers onto the raid's own copy
+		l.merge({"assist2": 1, "asJam": g.cc.assist_jam, "asShot": g.cc.assist_raid_hit, "asBank": g.cc.assist_bank_off, "asMend": g.cc.assist_mend,
+			"asAct": g.cc.assist_act}, true)
 	if C.heat >= lv("heatRaid2"):
 		l.merge({"jamCap": lv("raidJamCap"), "tarCap": lv("raidTarCap"), "wallErode": lv("raidWallErode"), "wallErodeFrom": lv("raidWallErodeFrom")}, true)
 	if C.rctx.get("sr") != null:
@@ -1025,6 +1028,14 @@ func make_raid() -> Dictionary:
 	var C := _c()
 	var cfg: Dictionary = raid_cfg()
 	var s: BRaidState = RaidSetup.new_state(RaidRoute.stop_seed(raid_seed(), int(C.rctx.get("stopIdx", 0)) if route_on() else 0), cfg, g.RK)
+	if g.cc.assist2 != 0:  # SY30 (G3, page makeRaid): the crew that is not in the raid and not away offers its class assist
+		var roster_cs: Array = []
+		for r in cfg["roster"]:
+			roster_cs.append(String((r as Dictionary)["cs"]))
+		var away: Variant = C.rctx.get("awayCs")
+		var bench: Array = BenchAssist.raid_bench(C.crew, roster_cs, String(away) if away != null else "")
+		if not bench.is_empty():
+			s.d["asB"] = bench
 	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
 	s.sheet_full = sheet_full_on()
 	s.sticker_fixed = g.cc.sticker_fixed

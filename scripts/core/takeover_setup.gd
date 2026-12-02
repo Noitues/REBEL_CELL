@@ -205,6 +205,8 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.ghost = q.ghost
 	c.cell_open = q.cell_open.duplicate()
 	c.tal_open = q.tal_open.duplicate()
+	if not q.assists.is_empty():  # SY30 (G3, page cfg.as)
+		c.assists = q.assists.duplicate(true)
 	if not q.g1.is_empty():  # SY28 (G1b, page g1NetApply): the talent numbers, and TRIGGER / PATCH / RIG on the config
 		c.g1 = q.g1.duplicate(true)
 		c.fix_start += int(q.g1_adds.get("fix_start", 0))

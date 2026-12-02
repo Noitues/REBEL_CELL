@@ -29,6 +29,8 @@ const WHY_TARGET := "no_target"
 const TIERS: Array[String] = ["base", "up1", "up2"]
 ## The golden move id of END TURN.
 const MOVE_END := "end"
+## SY30 (G3, lever assist2): the move id of a bench assist, `assist:OID@WEDGE` (a free move; undo takes it back like a card).
+const MOVE_ASSIST := "assist"
 
 var s: TakeoverState = null
 var C: TakeoverContent = null
@@ -55,6 +57,11 @@ func apply_move(m: String) -> bool:
 		return undo()
 	if m == MOVE_END:
 		return end_turn()
+	if m.begins_with(MOVE_ASSIST + ":"):
+		var q: PackedStringArray = m.substr(MOVE_ASSIST.length() + 1).split("@")
+		if q.size() != 2 or not q[0].is_valid_int() or not q[1].is_valid_int():
+			return false
+		return assist(int(q[0]), int(q[1]))
 	if not m.begins_with("play:"):
 		return false
 	var rest: String = m.substr(5)
@@ -78,6 +85,22 @@ func end_turn() -> bool:
 		return false
 	history.clear()
 	last_end = TakeoverResolver.end_turn(s, C)
+	return true
+
+
+## SY30 (page fAssist): the bench assist of operative `oid` on wedge `i` (TakeoverAssist.apply), a free move kept on the undo history. False
+## (nothing changes) when the fight is over or the assist is refused.
+func assist(oid: int, i: int) -> bool:
+	if s.outcome != "":
+		return false
+	var before: TakeoverState = s.copy()
+	var ev: TakeoverEvent = TakeoverAssist.apply(s, C, oid, i)
+	if ev == null:
+		return false
+	history.append(before)
+	last = ev
+	if s.outcome != "":
+		history.clear()  # page fAssist: a finished fight keeps no undo
 	return true
 
 
@@ -125,8 +148,8 @@ func cost0(c: TakeoverCardState) -> int:
 	if not s.cfg.cost_kd.is_empty() and d.kind == String(s.cfg.cost_kd.get("kd", "")):
 		v += int(s.cfg.cost_kd.get("n", 0))
 	if TakeoverG1.on(s):  # SY28 (page g1Cost): OVERSEER, CHAIN RUNNER, after everything else
-		return TakeoverG1.cost(s, _is_power(d), v + int(r["add"]))
-	return v + int(r["add"])
+		return 0 if s.as_free > 0 else TakeoverG1.cost(s, _is_power(d), v + int(r["add"]))  # SY30: BANKER's bench assist, the next payload is free
+	return 0 if s.as_free > 0 else v + int(r["add"])
 
 
 ## A POWER payload (page famIs(d.kd, "RIG", "POWER")).
@@ -311,6 +334,8 @@ func play(hi: int, target: int = -1, dir: int = 0) -> bool:
 	x.dir = dir
 	x.x_val = s.en if is_x(c) else 0
 	s.en -= cost
+	if s.as_free > 0 and not is_x(c):
+		s.as_free = 0  # SY30 (G3): BANKER's free payload is used up by the next non-X play
 	s.flags["zd"] = false
 	s.deck.hand.remove_at(hi)
 	if d.exhaust:
@@ -382,11 +407,16 @@ func run_card(c: TakeoverCardState, x: TakeoverOpContext) -> void:
 
 ## Page `check(s)`: you own all 12 -> won; you own 0 -> lost.
 func check() -> void:
-	var o: int = s.owned()
+	check_state(s)
+
+
+## `check` on any fight state (TakeoverAssist ends its free move with it).
+static func check_state(st: TakeoverState) -> void:
+	var o: int = st.owned()
 	if o == TakeoverState.N:
-		s.outcome = "won"
+		st.outcome = "won"
 	elif o == 0:
-		s.outcome = "lost"
+		st.outcome = "lost"
 
 
 ## Page `bossCheck(s, ev)`: the boss phase moves to 2 (every corp segment gains `purge`) and 3 by owned count.
