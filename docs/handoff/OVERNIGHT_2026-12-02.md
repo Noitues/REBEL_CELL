@@ -39,7 +39,7 @@
 Answer format: `1A 2C 3B 4A 5 default`.
 
 ## 4. Next
-Mirror BOSS1b when it lands (Autoclave loss, Heat 100 retry raid, assists in the boss fight), then whatever you rule on
+Play the Bloom prototype (game-v2 97388c102, page v75-1: Dev tools > Scenarios; the port waits for your play, as with the Autoclave) and the Ward / Triage when it lands; then whatever you rule on
 the audit (each change through the prototype first, then the port), then the balance pass once you call the content
 complete. Then the release gate: full suite once and the merge into main, on your word.
 
@@ -77,3 +77,4 @@ Decisions: take the default, log as "OVERNIGHT default, designer to confirm" in 
 - 04:40 SY33 (C6b) merged 6133f0cc3, art RW2 glyphs merged f0b5291d5; fast tier 3 bookkeeping reds fixed (census +2, not-yet-live fields). Morning report written at the top.
 - 05:23 BOSS1b landed (game-v2 a099d8d4d: boss1Camp 1, loss -> Heat 100 retry raid); SY34 launched (retires the port-only bossHq).
 - 06:48 SY34 (BOSS1b) merged 1002fcf18; fast tier 2802 tests: 2 reds fixed (version pin; the opening check's boss row now builds the AUTOCLAVE like the page, cb5af6df9), affected tests re-run green.
+- 07:40 BOSS2 THE BLOOM landed in the prototype (game-v2 97388c102, page v75-1), not ported: waits for the designer to play it. BOSS3 (THE WARD: TRIAGE) running there. Final fast tier started on 091d161df.
