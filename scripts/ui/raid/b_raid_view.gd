@@ -2910,6 +2910,10 @@ func _build_brief(v: VBoxContainer) -> void:
 	v.add_child(head)
 	head.add_child(make_label(String(rc.get("name", "")), UiTheme.font_px(UiTheme.LABEL), PUNK))
 	head.add_child(_amber_chip(tr("slot cost %d   supply %d") % [gs.raid.slot_cost_total(), int(rc.get("supply", 0))]))
+	if rc.has("retry"):  # SY34: the Heat 100 raid that follows a lost AUTOCLAVE fight says what it is
+		var rl: Label = make_label(tr("HQ retry: one more wave, bigger waves"), UiTheme.font_px(UiTheme.CAPTION), PUNK)
+		rl.name = "RetryLine"
+		v.add_child(rl)
 	for sl in rc.get("slots", []):
 		var card := PanelContainer.new()
 		card.name = "SlotCard_%s" % String(sl["id"])

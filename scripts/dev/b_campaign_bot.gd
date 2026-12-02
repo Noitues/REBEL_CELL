@@ -23,6 +23,10 @@ const SEED_DEFAULT := 2
 ## Choice counters of the run (what the bot answered), by kind.
 var taken: Dictionary = {}
 var moves_played: int = 0
+## SY34 (BOSS1b): how many boss fights the bot loses on purpose (dev:lose) before it plays on; the retry raid that follows a boss
+## loss is played with round / continue moves (the raid is not decided by the bot: whatever the planning leaves).
+var lose_boss: int = 0
+var boss_lost: int = 0
 
 
 ## Plays a new campaign of `p_seed` to an end screen. {end, kind, moves, taken, failure}; `end` false when it stalled (failure says where).
@@ -32,6 +36,7 @@ func play(p_seed: int = SEED_DEFAULT, levers: Dictionary = {}, city_maker: Calla
 	if not levers.is_empty():
 		gs.apply_levers(levers)
 	taken = {}
+	boss_lost = 0
 	moves_played = 0
 	while moves_played < MAX_MOVES and gs.c.screen != BCampaignState.SCREEN_END:
 		var m: String = next_move("")
@@ -80,8 +85,36 @@ func _choice_move() -> String:
 	if c.screen == BCampaignState.SCREEN_EVENT and c.offer != null and c.offer.ev_new:  # SY32 (C8, page evBot)
 		_count("ev")
 		return EventRules.bot_move(gs.ss)
+	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "" and boss_lost < lose_boss and c.street != null \
+			and c.street.node(c.street.cur).type == StreetNodeState.T_BOSS and gs.K.lv("boss1Camp") > 0:
+		boss_lost += 1
+		_count("boss_lose")
+		return DEV_LOSE
+	if c.rctx.has("retry"):
+		var rm: String = _retry_raid_move()
+		if rm != "":
+			return rm
 	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "":
 		return _assist_move()
+	return ""
+
+
+## The retry raid (SY34): deploy, play the rounds the planning leaves, continue through the stops and the aftermath.
+func _retry_raid_move() -> String:
+	var c: BCampaignState = gs.c
+	match c.screen:
+		BCampaignState.SCREEN_BRIEF:
+			_count("retry_deploy")
+			return "deploy"
+		BCampaignState.SCREEN_RAID:
+			if c.rs != null and c.rs.d.get("result") != null:
+				return MOVE_CONTINUE
+			return "round"
+		BCampaignState.SCREEN_AFTER:
+			var r: Dictionary = c.after
+			if not bool(r.get("relicTaken", true)) and not (r.get("relics", []) as Array).is_empty():
+				return "relic:skip"
+			return MOVE_CONTINUE
 	return ""
 
 

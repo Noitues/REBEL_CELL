@@ -8383,7 +8383,7 @@ open_check_rows_v44 = [{
 "boss_variant": "",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": "boss",
 "start_segment_broke": 0,
 "wheel": "boss",
@@ -8392,13 +8392,13 @@ open_check_rows_v44 = [{
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
-"seed": 1
+"seed": 2
 }
 }, {
 "boss_variant": "a",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": "boss",
 "start_segment_broke": 0,
 "wheel": "boss",
@@ -8407,13 +8407,13 @@ open_check_rows_v44 = [{
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
-"seed": 1
+"seed": 2
 }
 }, {
 "boss_variant": "b",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": "boss",
 "start_segment_broke": 0,
 "wheel": "boss",
@@ -8422,7 +8422,7 @@ open_check_rows_v44 = [{
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
-"seed": 1
+"seed": 2
 }
 }, {
 "boss_variant": "c",
@@ -8443,7 +8443,7 @@ open_check_rows_v44 = [{
 "boss_variant": "d",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": "boss",
 "start_segment_broke": 0,
 "wheel": "boss",
@@ -8452,13 +8452,13 @@ open_check_rows_v44 = [{
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
-"seed": 1
+"seed": 2
 }
 }, {
 "boss_variant": "e",
 "cases": 480,
 "max_loss": 1,
-"mean_loss": 0.17,
+"mean_loss": 0.15,
 "row": "boss",
 "start_segment_broke": 0,
 "wheel": "boss",
@@ -8467,7 +8467,7 @@ open_check_rows_v44 = [{
 "cls": "SAPPER",
 "heat": 0,
 "imp": "SLEEPER",
-"seed": 1
+"seed": 2
 }
 }, {
 "boss_variant": "f",

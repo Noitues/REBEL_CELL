@@ -77,6 +77,12 @@ static func campaign_seed(p_seed: int) -> int:
 	return ProtoNum.to_int32(ProtoNum.imul(p_seed, 48271) + 12345)
 
 
+## SY34 (page BOSS_POOL, ENGINE_ORDER AK): the named campaign stream "boss" that picks the HQ boss when the pool has two or more entries
+## (the street / uq stream pattern). A pool of one never makes it.
+static func boss_pool_seed(p_seed: int) -> int:
+	return ProtoNum.to_int32(ProtoNum.imul(p_seed, 0x9E3779B1) ^ ProtoNum.imul(7, 0x85EBCA6B) ^ 0x0B055B05)
+
+
 static func operatives_seed(p_seed: int) -> int:
 	return ProtoNum.imul(p_seed, 0x85EBCA6B) ^ 0x27D4EB2F
 

@@ -175,6 +175,8 @@ const FILE_KEYS: Dictionary = {
 	"assists": ["note", "schema", "rows", "trainer"],
 	"boss_abilities": ["note", "schema", "rows"],
 	# SY32 (C8): the reward offer table (20 rows) and the events as data (4 rows); pool_census.json is a non-content report
+	# SY34 (BOSS1b): the HQ boss pool (imported into campaign_rules.boss_pool); the page's levers of the drop are in levers.json
+	"boss_pool": ["note", "boss_pool", "master_lever", "lever_default", "pick", "bosses", "held_rule", "loss_flow", "levers"],
 	"offer_table": ["note", "lever", "lever_default", "rarities", "columns", "fight_types", "tiers", "rows", "roll", "epic_proposal"],
 	"events": ["note", "lever", "lever_default", "sublever", "sublever_default", "closed_verbs", "fields", "per_tier", "rows"],
 }
@@ -1585,6 +1587,7 @@ func _build_singletons() -> void:
 		"rbuild_order": cp["raid_side"]["rbuild_order"],
 		"device_stars": cp["raid_side"]["device_stars"],
 		"hack_effects": cp["raid_side"]["hack_effects"],
+		"boss_pool": export["boss_pool"]["boss_pool"],
 	})
 
 

@@ -112,6 +112,8 @@ func test_every_corp_wedge_sealed_names_end_turn_the_only_move() -> void:
 
 
 func test_no_boss_panel_on_a_plain_fight() -> void:
+	var camp0: int = TakeoverContent.shared().lv("boss1Camp")
+	TakeoverContent.shared().levers["boss1Camp"] = 0  # SY34: at boss1Camp 0 the campaign HQ fight is the stub
 	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS)
 	assert_not_null(gs)
 	var v: Control = add_child_autofree(VIEW.new())
@@ -119,3 +121,4 @@ func test_no_boss_panel_on_a_plain_fight() -> void:
 	v.call("refresh", gs)
 	v.call("flush_pencil")
 	assert_null(v.get_node_or_null("Boss1Panel"), "the campaign's HQ fight stays the stub: no AUTOCLAVE panel")
+	TakeoverContent.shared().levers["boss1Camp"] = camp0

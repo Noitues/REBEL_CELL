@@ -11,7 +11,6 @@ const CONFIG_PATHS: Array[String] = [
 	"res://content/config/b_street_config.tres",
 	"res://content/config/b_campaign_config.tres",
 	"res://content/config/b_raid_config.tres",
-	"res://content/config/b_port_config.tres",
 ]
 
 var cards: Dictionary = {}
@@ -44,7 +43,7 @@ var levers: Dictionary = {}
 ## WALL / SEAL steps replaced; a copy, the loaded plan is never changed).
 var boss1_abilities: Array[Dictionary] = []
 var boss1_plan: BFightPlanData = null
-## HQB1: the HQ boss pool (b_port_config.tres), boss ids; one entry = no draw.
+## SY34: the HQ boss pool (campaign_rules boss_pool, data/boss_pool.json), boss ids; one entry = no draw.
 var boss_pool: PackedStringArray = PackedStringArray()
 
 static var _shared: TakeoverContent = null
@@ -57,7 +56,7 @@ const LEGACY_V56: Dictionary = {"gap1129": 0, "gap1130": 0, "gapC1": 0, "fireHar
 	"siteShield": 0, "siteRaidWavePct50": 74, "siteRaidHp100": 180, "siteRaidRounds100": 0,
 	"junkGlitch": 1, "stickerFixed": 0, "aimRepair": 0, "hqRaidCapPct": 20, "mixRule": 0, "sheetFull": 0, "talentBoth": 0, "implantRaid": 0,
 	"dmgTypeRule": 0, "shieldRule": 0, "behaviorRule": 0, "weaponC6": 0, "weaponC6b": 0, "boss1Ruled": 0, "tagReads2": 0, "bossProto": 0, "wheel2": 0, "scope2": 0, "implPrice2": 0, "assist2": 0, "implFree2": 0, "assistRaid": 0,
-	"rarity5Rule": 0, "eventData": 0}
+	"rarity5Rule": 0, "eventData": 0, "boss1Camp": 0}
 static var _legacy_kept: Dictionary = {}
 
 
@@ -101,6 +100,8 @@ func load_all() -> void:
 	builds = _load_kind("build")
 	var r: Dictionary = _load_kind("takeover_rules")
 	rules = r.values()[0] if not r.is_empty() else null
+	var cr: Dictionary = _load_kind("campaign_rules")
+	boss_pool = (cr.values()[0] as BCampaignRulesData).boss_pool if not cr.is_empty() else PackedStringArray()
 	var sr: Dictionary = _load_kind("street_rules")
 	street_rules = sr.values()[0] if not sr.is_empty() else null
 	classes = _load_kind("class")
@@ -117,8 +118,6 @@ func load_all() -> void:
 			var lid: String = ids[f]
 			if not levers.has(lid):
 				levers[lid] = res.get(f)
-		if res is BPortConfigData:
-			boss_pool = (res as BPortConfigData).boss_pool
 		if res is BFightConfigData:
 			fight_config = res
 

@@ -27,6 +27,8 @@ var pack_n: int = -1
 ## The unique offer {opts, chance, roll, idx, done} or {} (no unique this time).
 var uq: Dictionary = {}
 var saved: bool = false
+## SY34 (page `offer.boss`): the lost-runner screen of a lost campaign boss fight (the runner is lost, the retry raid follows).
+var boss: bool = false
 ## SY32 (C8, page `offer.tbl`): the offer-table context {type, tier} of a payload reward (lever rarity5Rule); a reroll and a second
 ## PACK RAT offer roll the same row. {} = the old weighted draw.
 var tbl: Dictionary = {}
@@ -51,7 +53,10 @@ var ev_new: bool = false
 func digest() -> Dictionary:
 	match kind:
 		K_LOST:
-			return {"cards": [], "imps": [], "cardTaken": true, "impTaken": true, "lost": true, "saved": saved}
+			var ld: Dictionary = {"cards": [], "imps": [], "cardTaken": true, "impTaken": true, "lost": true, "saved": saved}
+			if boss:
+				ld["boss"] = true
+			return ld
 		K_SHOP:
 			var d: Dictionary = {"mf": true, "buy": Array(buy), "freeUsed": free_used, "freeOk": free_ok, "impSale": imp_sale if imp_sale != "" else null,
 				"patches": patches, "free": null}
