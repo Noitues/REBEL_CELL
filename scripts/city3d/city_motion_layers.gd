@@ -81,6 +81,8 @@ var corp_cars: CityTrafficCorp = null
 var deck_lanes: Array[Dictionary] = []
 var _deck_mat: ShaderMaterial
 var _deck_mmi: MultiMeshInstance3D
+var _zoom_mat: ShaderMaterial
+var _zoom_mmi: MultiMeshInstance3D
 ## Street cars' car keys start here so they never share a draw with a sky car.
 const STREET_KEY_BASE: int = 1000000
 var props: CityAmbientProps
@@ -233,7 +235,7 @@ func set_ortho(p_ortho: float, viewport_width: float = 1920.0) -> void:
 		return
 	car_tier = CitySkyTraffic.car_tier(cfg, ortho, car_tier)
 	_apply_visibility()
-	for m: ShaderMaterial in [_street_mat, _deck_mat, _guide_mat, _aviation_mat, _strobe_mat, _alarm_mat, _node_mat, _air_light_mat]:
+	for m: ShaderMaterial in [_street_mat, _deck_mat, _zoom_mat, _guide_mat, _aviation_mat, _strobe_mat, _alarm_mat, _node_mat, _air_light_mat]:
 		if m != null:
 			m.set_shader_parameter(&"bu_per_px", _bu_per_px)
 
@@ -421,6 +423,9 @@ func _push_clocks(rm: bool, lives: Array[bool]) -> void:
 	if _deck_mat != null:
 		_deck_mat.set_shader_parameter(&"clock", clock.times[CityMotionClock.Layer.STREET_CARS])
 		_deck_mat.set_shader_parameter(&"streak_on", CityMotionClock.street_streaks(rm))
+	if _zoom_mat != null:
+		_zoom_mat.set_shader_parameter(&"clock", clock.times[CityMotionClock.Layer.STREET_CARS])
+		_zoom_mat.set_shader_parameter(&"streak_on", CityMotionClock.street_streaks(rm))
 	var glow := [[_billboard_mat, CityMotionClock.Layer.BILLBOARDS], [_aviation_mat, CityMotionClock.Layer.AVIATION], [_strobe_mat, CityMotionClock.Layer.STROBES],
 		[_alarm_mat, CityMotionClock.Layer.ALARMS], [_node_mat, CityMotionClock.Layer.NODE_LIGHTS], [_air_light_mat, CityMotionClock.Layer.STROBES]]
 	for g in glow:
@@ -467,6 +472,8 @@ func _apply_light(snap: bool) -> void:
 		_street_mat.set_shader_parameter(&"night", n)
 	if _deck_mat != null:
 		_deck_mat.set_shader_parameter(&"night", n)
+	if _zoom_mat != null:
+		_zoom_mat.set_shader_parameter(&"night", n)
 	if _billboard_mat != null:
 		_billboard_mat.set_shader_parameter(&"gain", lerpf(cfg.billboard_gain_day, cfg.billboard_gain_night, n))
 	if _aviation_mat != null:
@@ -663,6 +670,47 @@ func _build_deck() -> void:
 	_deck_mat = _car_mat(_path_texture(rows))
 	_deck_mat.set_shader_parameter(&"street", true)
 	_deck_mmi = _fill_cars(rows, cars, _deck_mat, "DeckCars")
+
+
+## TR1: whether moving zoom-road cars exist.
+func has_zoom_lanes() -> bool:
+	return _zoom_mmi != null and is_instance_valid(_zoom_mmi)
+
+
+## TR1: the fast traffic of the jack-in zoom road. `lanes_pts` are the lane polylines (world points) of the staged road's lots
+## (CityZoomRoad.moving_lanes); each becomes a row carrying the deck's fast cars (corporation colors, streaks at speed), random like the
+## street's. The cars ignore the netrun cut: they run on the road itself. An empty list clears them. Needs the corp-car variant.
+func set_zoom_lanes(lanes_pts: Array[PackedVector3Array]) -> void:
+	if _zoom_mmi != null and is_instance_valid(_zoom_mmi):
+		_zoom_mmi.queue_free()
+		_zoom_mmi = null
+		_zoom_mat = null
+	if corp_cars == null or lanes_pts.is_empty() or not groups.has(&"traffic"):
+		return
+	var tc := corp_cars.cfg
+	var rows: Array[Dictionary] = []
+	for i in lanes_pts.size():
+		var pts: PackedVector3Array = lanes_pts[i]
+		var tail := i % 2 == 0
+		if not tail:
+			pts = pts.duplicate()
+			pts.reverse()
+		var row := lanes._resampled(-1, pts, 0.0, 1)
+		if float(row["length"]) < tc.traffic_min_gap.y * 2.0:
+			continue
+		row["tail"] = tail
+		row["run"] = i / 2
+		row["pool"] = i
+		rows.append(row)
+	if rows.is_empty():
+		return
+	# the street's gaps (denser) at the deck's speed
+	var cars := CityTrafficGen.cars(tc, rows, _seed + 17, CityTrafficGen.Kind.STREET, CityTrafficCorp.deck_speed_bu(tc, site.lot_bu, _period(STREET_CARS)))
+	_zoom_mat = _car_mat(_path_texture(rows))
+	_zoom_mat.set_shader_parameter(&"street", true)
+	_zoom_mat.set_shader_parameter(&"night", night_share)
+	_zoom_mmi = _fill_cars(rows, cars, _zoom_mat, "ZoomCars")
+	_mark_ground_pass()
 
 
 ## One MultiMesh of the street car over `rows` with the generated `cars`, each car in its corporation colour (at its start point on the row).

@@ -1436,6 +1436,10 @@
 		"res://tests/unit/test_rw1_raid_weapon_looks.gd": {
 			"seconds": 5.0,
 			"tier": "fast"
+		},
+		"res://tests/unit/test_tr1_zoom_traffic.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
 		}
 	}
 }
