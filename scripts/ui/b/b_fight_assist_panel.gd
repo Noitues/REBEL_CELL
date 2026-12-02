@@ -143,6 +143,7 @@ func setup(s: TakeoverState, k: TakeoverContent) -> BFightAssistPanel:
 			b.tooltip_text = TranslationServer.translate("Use on wedge %d") % wi
 			b.add_theme_font_size_override("font_size", TEXT_PX)
 			b.custom_minimum_size = Vector2(28.0, 22.0)
+			GlassPanel.style_chip(b)  # CO1: a kit glass chip, never the stock Godot button
 			b.pressed.connect(func() -> void: intent.emit("assist:%d@%d" % [oid, wi]))
 			b.mouse_entered.connect(show_forecast.bind(oid, wi))
 			b.mouse_exited.connect(show_forecast.bind(-1, -1))
