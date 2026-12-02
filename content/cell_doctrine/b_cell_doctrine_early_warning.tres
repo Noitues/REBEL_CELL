@@ -24,7 +24,9 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = []
 page_rule = "raid preview: incomingHtml / incomingText list rounds up to round + 1 + NODE assets + wavePre (wsLv sets wavePre while the sticker is on); the raid engine never reads it"
+effect_v53 = ""
+amount_v53 = 0
+lever_v53 = ""
 id = &"b_cell_doctrine_early_warning"
 proto_id = "EARLY_WARNING"

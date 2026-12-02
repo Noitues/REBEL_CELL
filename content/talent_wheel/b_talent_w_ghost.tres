@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "GHOST HAND"
-text = "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit. Netrun: fights open with WEAKENED on every corp segment (twice)."
+text = "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
 class_id = "HACKER"
 ops = {
 "base": [{
@@ -28,7 +28,7 @@ tier = "SIGNATURE"
 tag = "SLOW"
 new_1129 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("JAM")
 tag_hook = {
 "filters": ["IF_FIRE_PATTERN"],
@@ -38,36 +38,7 @@ tag_hook = {
 }
 tag_class = "HACKER"
 grower_tier = "SIGNATURE"
-text_old = "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "DISABLE",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one DISABLE opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": false,
-"netrun_pct": 200,
-"netrun_proposal": 1,
-"pct": 100,
-"proposal": 2,
-"proposal_lever": null,
-"value": 2,
-"what": "damage vs a jammed unit"
-}
+text_old = ""
 retired_wheel2 = false
 id = &"b_talent_w_ghost"
 proto_id = "W_GHOST"

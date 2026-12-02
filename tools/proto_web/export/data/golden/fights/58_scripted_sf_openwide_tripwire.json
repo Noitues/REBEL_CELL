@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-openwide-tripwire",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-openwide-tripwire",
  "spec": {
   "arch": "firewall",

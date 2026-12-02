@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-draw-ok-t3a",
  "scenario": "ref-draw-ok-t3a",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-draw-ok-t3a",
  "spec": {
   "arch": "firewall",

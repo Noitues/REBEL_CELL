@@ -54,15 +54,27 @@ const subsets = a => { const o = []; for (let m = 0; m < (1 << a.length); m++) o
 /* K1 fight card families: every card, MARK / CHAIN / POWER */
 { const diff = []; for (const [fam, old] of [["HUNT", "MARK"], ["MOMENTUM", "CHAIN"], ["RIG", "POWER"]]) for (const k of Object.keys(TK.CARDS)) { const kd = TK.CARDS[k].kd; hooks(0); const a = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); hooks(1); const b = ev("famIs(" + JSON.stringify(kd) + ",'" + fam + "','" + old + "')"); if (a !== b) diff.push(old + ":" + k); }
   row("K1", "SAME", "fight card kind MARK / CHAIN / POWER -> family HUNT / MOMENTUM / RIG (" + Object.keys(TK.CARDS).length + " cards)", diff); }
+/* PGA2 (Q5): the OLD name lists of the nine name reads, frozen here as the reference; the page reads TK.CARDTAGS now */
+const OLD = { disabler: ["SCRAMBLE", "DISARM", "SPOOF", "LOCKDOWN", "STALL", "SIGNALLOSS", "FLATLINE"], aoe: ["OVERLOAD", "SALVO", "DETONATE", "SHRAPNEL", "BARRAGE", "FIRESTORM", "ORBITAL", "SCATTER", "SHOCKWAVE", "FALLOUT", "DOMINO", "BROADCAST", "GUNLINE"], breach: ["BREACH"], splice: ["SPLICE"], nudge: ["NUDGE"], spin: ["NUDGE", "CALIBRATE"] };
 /* K2 DISABLERS and AOE_CARDS: name sets vs the family JAM / BLAST of the card kind */
-{ const byName = Object.keys(TK.DISABLERS), byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === "JAM"); const eng = [];
+{ const byName = OLD.disabler, byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === "JAM"); const eng = [];
   t2(1); for (const k of new Set([...byName, ...Object.keys(TK.CARDS)])) if (TK.isDisabler(k) !== byTag.includes(k)) eng.push("1:" + k); t2(0); for (const k of new Set([...byName, ...Object.keys(TK.CARDS)])) if (TK.isDisabler(k) !== byName.includes(k)) eng.push("0:" + k); t2(1);
   const enter = byTag.filter(k => !byName.includes(k)), leave = byName.filter(k => !byTag.includes(k));
   row("K2", "SAME2", "disable payoffs (ROOT ACCESS draw, SNARE weak): DISABLERS names -> family JAM (fight tag DISABLE), " + Object.keys(TK.CARDS).length + " cards, engine isDisabler at tagReads2 1 = the tag, at 0 = the name list; side effect: enters " + (enter.join(",") || "-") + "; leaves " + (leave.join(",") || "-") + " (no card row: inert)", eng, { enter, leave }); }
-for (const [id, set, fam, nm] of [["K3", TK.AOE_CARDS, "BLAST", "AOE_CARDS (shield cut, CLUSTER PACK)"]]) {
+for (const [id, set, fam, nm] of [["K3", Object.fromEntries(OLD.aoe.map(k => [k, 1])), "BLAST", "AOE_CARDS (shield cut, CLUSTER PACK; PGA2: now the card tag aoe = keyword AREA)"]]) {
   const byName = Object.keys(set), byTag = Object.keys(TK.CARDS).filter(k => TD.fight_tag_family[TK.CARDS[k].kd] === fam);
   const enter = byTag.filter(k => !byName.includes(k)), leave = byName.filter(k => !byTag.includes(k));
   rows.push({ id, kind: "DIFF", what: nm + " -> family " + fam + ": enters " + (enter.join(",") || "-") + "; leaves " + leave.join(",") + (leave.filter(k => !TK.CARDS[k]).length ? " (" + leave.filter(k => !TK.CARDS[k]).join(",") + " have no card row)" : ""), detail: [...enter, ...leave] }); }
+/* PGA2 Q5 (page v77-1): the nine name reads are tag reads. old set (the name list the page read) = new set (the cards carrying the tag), per object; and no name read comes back in the page source */
+{ const tagSet = t => Object.keys(TK.CARDTAGS).filter(k => TK.CARDTAGS[k].includes(t)).sort(); const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  const adj = Object.keys(TK.CARDS).filter(k => TK.CARDS[k].t === "adj");
+  const NINE = [["TWIN", "breach", OLD.breach], ["U_KEY", "splice", OLD.splice], ["BACKDOOR", "backdoor_ok", adj], ["GYROSTAB", "nudge", OLD.nudge], ["LONGNUDGE", "spin", OLD.spin], ["SNAPNUDGE", "spin", OLD.spin], ["ROOTACCESS", "disabler", OLD.disabler], ["SNARE", "disabler", OLD.disabler], ["SHAPED", "aoe", OLD.aoe], ["CLUSTERPACK", "aoe", OLD.aoe]];
+  for (const [obj, tag, old] of NINE) { const got = tagSet(tag), diff = [...got.filter(k => !old.includes(k)).map(k => "+" + k), ...old.filter(k => !got.includes(k)).map(k => "-" + k)]; row("P:" + obj, "SAME", obj + " reads the card tag " + tag + ": old set " + old.length + " = new set " + got.length, diff); }
+  /* the engine: the tag read answers like the old name read for every card */
+  { const diff = []; for (const k of Object.keys(TK.CARDS)) { if (TK.hasTag(k, "aoe") !== OLD.aoe.includes(k)) diff.push("aoe:" + k); t2(0); if (TK.isDisabler(k) !== OLD.disabler.includes(k)) diff.push("disabler:" + k); t2(1); } row("P:engine", "SAME", "hasTag / isDisabler answer like the old name lists for every card", diff); }
+  /* no name read comes back: the page source must not name these cards in a payoff */
+  { const src = html, bad = []; const FORBID = [/c\.k\s*===\s*"BREACH"(?!&&deck)/, /c\.k\s*[!=]==\s*"SPLICE"/, /\bAOE_CARDS\b/, /\bDISABLERS\b/, /GYROSTAB\?1:0/, /im\.(LONGNUDGE|SNAPNUDGE)\)/, /imp\.(SNARE|ROOTACCESS)&&\(?c\.k/];
+    for (const re of FORBID) if (re.test(src)) bad.push(String(re)); row("P:names", "SAME", "no name read of BREACH / SPLICE / NUDGE / the disabler or area lists is left in the page", bad); } }
 /* S1 stackSum status names vs state_id */
 { const SS = TD.status_state, set = ["EXPOSED", "WEAKENED", "CORRODE", "TETHER", "BRITTLE"], sid = new Set(set.map(k => SS[k])); const enter = Object.keys(TK.ST).filter(k => sid.has(SS[k]) && !set.includes(k));
   rows.push({ id: "S1", kind: "DIFF", what: "stackSum status names " + set.join(",") + " -> state_id in " + [...sid].join(",") + ": enters " + (enter.join(",") || "-"), detail: enter }); }

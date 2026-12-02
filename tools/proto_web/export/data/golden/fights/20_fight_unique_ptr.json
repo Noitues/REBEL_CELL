@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-ptr",
  "scenario": "fight-unique-ptr",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-ptr",
  "spec": {
   "arch": "gyrolock",

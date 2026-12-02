@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:noise:5",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:noise:5",
  "spec": {
   "arch": "noise",

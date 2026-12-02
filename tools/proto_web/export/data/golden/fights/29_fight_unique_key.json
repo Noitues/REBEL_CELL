@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-key",
  "scenario": "fight-unique-key",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-key",
  "spec": {
   "arch": "failover",

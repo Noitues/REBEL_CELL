@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-double",
  "scenario": "fight-unique-double",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-double",
  "spec": {
   "arch": "defuse",

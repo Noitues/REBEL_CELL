@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "STATIC BURST"
-text = "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE. Netrun: fights open with a virus on every corp segment (twice)."
+text = "Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE."
 class_id = "HACKER"
 ops = {
 "base": [{
@@ -27,38 +27,9 @@ new_1129 = false
 tag_class = "HACKER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "VIRUS",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one VIRUS opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": true,
-"netrun_pct": 100,
-"netrun_proposal": 2,
-"pct": 100,
-"proposal": 2,
-"proposal_lever": null,
-"value": 2,
-"what": "jam damage"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("CORRODE")
 tag_hook = {
 "filters": ["IF_FIRE_PATTERN"],

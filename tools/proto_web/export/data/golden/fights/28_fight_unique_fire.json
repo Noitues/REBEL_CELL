@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-fire",
  "scenario": "fight-unique-fire",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-fire",
  "spec": {
   "arch": "firewall",

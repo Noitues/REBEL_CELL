@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy21_talent_faces() + _sy22_implant_halves() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy22_implant_halves() + _sy35_pga2_schema() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -1777,8 +1777,8 @@ func _sy19_tag_v1_1() -> int:
 
 
 ## SY20 (C1 + C3): every cell doctrine states both faces, an opening face names a build the port can open with, SCORCHED EARTH is the held proposal.
-## SY20 (C1 + C3) as G2 left it (SY29): the seven stickers that existed before G2 keep their two old faces in `effects_old` (a NETRUN and a
-## RAID face, the kept one is the v53 effect) and `text_old`; every row now states ONE campaign face (scope CAMPAIGN) and the page rule.
+## SY20 (C1 + C3) as G2 and PGA2 left it (SY29, SY35): the seven stickers that existed before G2 keep `text_old` (the v53 text; `effects_old` is gone);
+## every row states ONE campaign face (scope CAMPAIGN) and the page rule.
 func _sy20_doctrine_faces() -> int:
 	var fails := 0
 	for id in BCellDoctrine.ids():
@@ -1791,44 +1791,12 @@ func _sy20_doctrine_faces() -> int:
 			fails += 1
 		if BCellDoctrine.s2_only(d):
 			continue
-		var faces: Dictionary = {}
-		var kept: int = 0
-		for e in d.effects_old:
-			faces[String(e.get("face", ""))] = true
-			if bool(e.get("kept", false)):
-				kept += 1
-			if String(e.get("effect", "")) == BCellDoctrineData.FX_OPEN and not BCellDoctrineData.OPEN_TAGS.has(String(e.get("open_tag", ""))) and String(id) != BCellDoctrine.ID_SCORCHED:  # SCORCHED EARTH: the held K3 proposal (VIRUS), never read
-				print("SY20 doctrine %s opens with a tag the port has no rider for" % id)
-				fails += 1
-		if d.text_old == "" or faces.size() != 2 or kept != (0 if String(id) == BCellDoctrine.ID_SCORCHED else 1):
-			print("SY20 doctrine %s lacks its two old faces, a kept face (none for SCORCHED EARTH) or text_old" % id)
+		if d.text_old == "":
+			print("SY20 doctrine %s lacks text_old (the v53 text; the five G2 stickers have none)" % id)
 			fails += 1
 	if BCellDoctrine.ids().size() != 12:
 		print("SY29: %d doctrines, want 12" % BCellDoctrine.ids().size())
 		fails += 1
-	return fails
-
-
-## SY21 (prototype C2): every talent row states both faces (scope BOTH, one family, a netrun open face with a build rider the port runs, a
-## raid face, a bench face) and the number it grows; the wheel talents also keep the pre-C2 text.
-func _sy21_talent_faces() -> int:
-	var fails := 0
-	var talents: Dictionary = RaidContent.shared().talents
-	if talents.size() != 48:
-		print("SY21: %d talents, want 48" % talents.size())
-		fails += 1
-	for id in talents:
-		var t: BTalentData = talents[id] as BTalentData
-		var tag: String = BTalentBoth.open_tag(t)
-		if t.scope != "BOTH" or t.family.size() != 1 or t.faces.size() != 3 or t.grows.is_empty():
-			print("SY21 talent %s lacks scope BOTH, one family, three faces or grows" % id)
-			fails += 1
-		if tag == "" and id != "COMBO":
-			print("SY21 talent %s has no netrun open face" % id)
-			fails += 1
-		if tag != "" and not TakeoverContent.shared().builds.has(tag):
-			print("SY21 talent %s opens with a tag the port has no rider for" % id)
-			fails += 1
 	return fails
 
 
@@ -1992,9 +1960,6 @@ func _sy22_implant_halves() -> int:
 	var hi: int = 0
 	for id in K.implants:
 		var d: BImplantData = K.implants[id] as BImplantData
-		if BImplantRaid.has_half(d) or d.text_full != "" or not d.raid_hook.is_empty():
-			print("SY29 implant %s still carries a raid half (G2 removed them)" % id)
-			fails += 1
 		if d.scope != "NETRUN" or d.applies_to != PackedStringArray(["NETRUN"]) or d.carrier != "ONE_OPERATIVE":
 			print("SY29 implant %s is not scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE" % id)
 			fails += 1
@@ -2005,6 +1970,44 @@ func _sy22_implant_halves() -> int:
 		hi = maxi(hi, d.price_credits)
 	if K.implants.size() != 54 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
 		print("SY29: %d implants priced %d..%d, want 54 priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
+		fails += 1
+	return fails
+
+
+## SY35 (PGA2 Q5 / Q3, CORPACT): BCardData.tags (the card tags the engine reads, equal to ops_tags without the ops-only `answer` marker), BImplantData
+## trigger + text_old (exactly the six trigger implants carry a trigger and an old text), the levers implTrig2 / corpAllAct, and the removed fields
+## (BImplantData raid_half / raid_hook / text_full, BTalentData faces / grows, BCellDoctrineData effects_old) are gone.
+func _sy35_pga2_schema() -> int:
+	var fails := 0
+	var K: TakeoverContent = TakeoverContent.shared()
+	var six: Array = []
+	for id in K.implants:
+		var d: BImplantData = K.implants[id] as BImplantData
+		if d.trigger != "":
+			six.append(String(id))
+			if d.text_old == "":
+				print("SY35 implant %s states a trigger but keeps no old text" % id)
+				fails += 1
+	six.sort()
+	if six != ["CORTEX", "DEEPWELL", "DOSSIERCHIP", "EMITTER", "PLATED", "THORNCOAT"]:
+		print("SY35: the trigger implants are %s, want the six of PGA2 Q3" % str(six))
+		fails += 1
+	for id in K.cards:
+		var c: BCardData = K.cards[id] as BCardData
+		for t in c.ops_tags:
+			if t != TakeoverEffects.TAG_ANSWER and not c.tags.has(t):
+				print("SY35 card %s: ops tag %s is not in its tags" % [id, t])
+				fails += 1
+	for pair in [[BImplantData, ["raid_half", "raid_hook", "text_full"]], [BTalentData, ["faces", "grows"]], [BCellDoctrineData, ["effects_old"]]]:
+		var names: Array = []
+		for p in (pair[0] as GDScript).get_script_property_list():
+			names.append(String(p["name"]))
+		for gone in pair[1]:
+			if names.has(gone):
+				print("SY35: %s still has the removed field %s" % [(pair[0] as GDScript).get_global_name(), gone])
+				fails += 1
+	if K.lv("implTrig2") != 1 and K.lv("implTrig2") != 0 or K.lv("corpAllAct") < 0:
+		print("SY35: implTrig2 / corpAllAct are not on/off levers")
 		fails += 1
 	return fails
 

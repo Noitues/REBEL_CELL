@@ -398,7 +398,7 @@ func _g1_post_play(c: TakeoverCardState, d: BCardData, x: TakeoverOpContext, sn:
 ## Runs the card's ops once (with the area flag while they run). Used by play and by replay_card.
 func run_card(c: TakeoverCardState, x: TakeoverOpContext) -> void:
 	var d: BCardData = C.card(c.k)
-	s.aoe = d.ops_tags.has(TakeoverEffects.TAG_AOE)
+	s.aoe = TagReads.card_has(d, TakeoverEffects.TAG_AOE)
 	x.infected_snap = null
 	x.prev = 0
 	TakeoverEffects.run(s, card_ops(c), x)
@@ -512,7 +512,7 @@ func _ok(c: TakeoverCardState, i: int) -> bool:
 ## A rule_mod switch that applies to cards with the row's tag (backdoor_ok, splice).
 func _tag_rule(d: BCardData, rule: String) -> bool:
 	for e in TakeoverHooks.rows(s, C, "rule_mod", rule):
-		if d.ops_tags.has(String(e["row"].get("tag", ""))):
+		if TagReads.card_has(d, String(e["row"].get("tag", ""))):
 			return true
 	return false
 
@@ -528,7 +528,7 @@ func _locked_by(c: TakeoverCardState) -> String:
 	var d: BCardData = C.card(c.k)
 	for e in TakeoverHooks.rows(s, C, "play_lock", ""):
 		var by: String = String(e["src"])
-		if c.k == by or d.ops_tags.has(String(e["row"].get("except_tag", ""))):
+		if c.k == by or TagReads.card_has(d, String(e["row"].get("except_tag", ""))):
 			continue
 		return by
 	return ""

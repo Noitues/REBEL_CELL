@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "SWARM TACTICS"
-text = "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER. Netrun: fights open with FOCUS (twice)."
+text = "Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
 class_id = "HACKER"
 ops = {
 "base": [{
@@ -31,39 +31,10 @@ new_1129 = false
 tag_class = "HACKER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "CHAIN",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one CHAIN opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "shots",
-"in_band": false,
-"netrun_in_band": true,
-"netrun_pct": 100,
-"netrun_proposal": 2,
-"pct": 150,
-"proposal": 2,
-"proposal_lever": "swarmTacMax",
-"value": 3,
-"what": "extra shots (most)"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
-family = PackedStringArray("MOMENTUM")
+scope = "RAID"
+family = PackedStringArray()
 tag_hook = {
 "filters": ["IF_FAMILY"],
 "scaler": "PER_COUNT",

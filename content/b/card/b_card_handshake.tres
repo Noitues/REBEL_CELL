@@ -46,6 +46,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "HANDSHAKE: play it (1 energy, no effect) before any other payload this turn."
 up2_rider = ""

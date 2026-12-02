@@ -39,6 +39,12 @@ var pointed: Array[int] = []
 var arm: Array[Dictionary] = []
 var ran: Array[String] = []
 var dis: Array[String] = []
+## SY35 (CORPACT, lever corpAllAct 1; page `ev.cmark` / `ev.cstun` / `ev.cn`): corp wedges a pass-1 pointer marked (their pass-2 pointer adds no
+## second double), corp wedges a STUN stopped (they do not act again this END TURN), and the activations that really ran per corp wedge
+## (wedge index -> count; the forecast markers and the wedge tooltip read it).
+var cmark: Array[int] = []
+var cstun: Array[int] = []
+var cn: Dictionary = {}
 ## Escalation step number this END TURN, whether it applies (+escHp), and the damage ramp step.
 var esc: int = 0
 var esc_step: bool = false

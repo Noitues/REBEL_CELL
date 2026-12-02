@@ -263,6 +263,8 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	q.imps = c.run_imps(op.id, K.lv("scope2") != 0)  # SY29 (G2, page runImps): the runner's own implants at scope2
 	# The page passes no impUp to a street fight (DECISIONS slice S5: prototype bug, mirrored for parity).
 	q.imp_up = PackedStringArray()
+	q.trig2 = K.lv("implTrig2") != 0  # SY35 (PGA2 Q3, page streetCfg): the six trigger implants
+	q.trig_en = c.street.skip_en if c.street != null else 0
 	q.classes = PackedStringArray([op.cls])
 	q.crew_talents = [op.tal.duplicate()]
 	q.first = c.fights.is_empty()
@@ -284,14 +286,6 @@ static func street_request(c: BCampaignState, K: TakeoverContent, op: BOperative
 	# PCW1 GHOST PROTOCOL: the first fight of each netrun starts with corp wedges already ours
 	if c.street != null and c.street.fight_n == 0:
 		q.ghost = int(c.doc_fx.get(BCellDoctrineData.FX_FIRST_FIGHT_WEDGE, 0))
-	# SY20 (C1 + C3, page streetCfg): the doctrines' opening bonuses (doc_fx carries `open:` keys only at gapC1 1)
-	var ok: Array = c.doc_fx.keys()
-	IdSort.sort_ids(ok)
-	for k in ok:
-		if String(k).begins_with("open:") and int(c.doc_fx[k]) > 0:
-			q.cell_open.append(String(k).substr(5))
-	# SY21 (C2, page streetCfg): the runner's talents open the fight with their family's build bonus (talentBoth 1)
-	q.tal_open = BTalentBoth.net_tags(c, op, K.talents, RaidContent.shared())
 	if c.w2 != 0:  # SY28 (G1b, page g1NetApply): the runner's wheel as fight numbers, built when the fight starts
 		g1_request(q, op, K)
 	q.assists = BenchAssist.fight_cfg(c.crew, op, K)  # SY30 (G3, page asCfg): the bench assists, built when the fight starts
@@ -323,8 +317,9 @@ static func g1_request(q: TakeoverFightRequest, op: BOperativeState, K: Takeover
 ## Page `startStreetFight(C, n)`.
 func start_fight(n: StreetNodeState) -> Dictionary:
 	var q: TakeoverFightRequest = fight_request(n)
-	q.tal_open = BTalentBoth.with_bench(c, q.tal_open, K.talents)  # SY21 (C2, page startStreetFight): the bench points of THIS fight start
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
+	if q.trig_en != 0:
+		c.street.skip_en = 0  # SY35 (page startStreetFight): the banked energy is spent by this fight
 	if n.type == StreetNodeState.T_BOSS and c.hacks.has(hack_of(HACK_KILL)) and cfg.esc_from > 0:
 		cfg.esc_from += K.lv("hackEsc")
 	c.fight = TakeoverSetup.new_fight(cfg, q.seed, q.deck, K)
@@ -718,6 +713,8 @@ func _reward_move(a: String, b: String) -> Dictionary:
 				for j in RewardRules.unique_junk(b, K):
 					ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
 				c.uq_found = b
+		elif K.lv("implTrig2") != 0:
+			_trig_skip()
 		o.card_taken = true
 		return _reward_done()
 	if a == "imp":
@@ -734,9 +731,17 @@ func _reward_move(a: String, b: String) -> Dictionary:
 	return _no(WHY_UNKNOWN, {"move": a})
 
 
-## SY29 (page `giveImp`): the implant joins the cell; with implantRaid or scope2 on, the carrier is noted too.
+## SY35 (PGA2 Q3, page `trigSkip`): skipping a payload reward with a runner who carries the ON_REWARD implant (DEEP WELL) banks `trigSkipEn`
+## energy for the next fight of this street (set, not added; spent at the fight start; replayed, so not in the digest).
+func _trig_skip() -> void:
+	var op: BOperativeState = c.op(c.street.op) if c.street != null else null
+	if op != null and TakeoverTrig2.carries(c.run_imps(op.id, K.lv("scope2") != 0), K, TakeoverTrig2.T_REWARD):
+		c.street.skip_en = K.lv("trigSkipEn")
+
+
+## SY29 (page `giveImp`): the implant joins the cell; with scope2 on the carrier is noted too.
 func _give_imp(k: String) -> void:
-	c.give_imp(k, K.lv("implantRaid") != 0 or K.lv("scope2") != 0)
+	c.give_imp(k, K.lv("scope2") != 0)
 
 
 func _uid() -> int:

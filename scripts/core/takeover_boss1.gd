@@ -25,12 +25,18 @@ const AB_DEFUSE := 4
 const PERCENT := 100
 
 
+## The boss the abilities of `boss_ability_rows` belong to (the other bosses' rows are not ported).
+const AUTOCLAVE := "AUTOCLAVE"
+
+
 ## The abilities {id, site} in the export's row order (= the page's B1ABIL order) from the tag vocabulary.
 static func abilities_of(v: BTagVocabData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if v == null:
 		return out
 	for r in v.boss_ability_rows:
+		if String(r.get("boss", AUTOCLAVE)) != AUTOCLAVE:  # SY35: the table also holds the BLOOM / WARD rows (BOSS2 / BOSS3, not ported)
+			continue
 		out.append({"id": String(r["id"]), "site": String(r["switched_off_by"])})
 	return out
 

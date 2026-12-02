@@ -78,13 +78,6 @@ The raid is played stop by stop (`deploy:0` at every later stop, the bot plays e
 
 ## C1 + C3 (page v62-1)
 `CELLFX=<ids>` puts those cell doctrine stickers on /root for `fights` (a scenario cell layer; `CELLSCORCH` = integrity taken by lost sites, set it to 0 to isolate a sticker from the boss integrity bonus) and for `shield` (new: the sticker is placed after the raid scenario is built, so `wsLv` adds its raid levers). `--lever gapC1=0|1` (and `c1Net=0` / `c1Raid=0`, the face-group switches) compares a sticker before and after. Results of the C1 + C3 pass: `docs/design/v2/VS1_BALANCE.md`, section "C1 + C3".
-
-## C2 (v63-1)
-`TALS=FORT,AP,DMG node tools/proto_web/balance/bench.js fights --lever talentBoth=1` gives the runner those talents in every fight (their fight-opening bonuses, `cfg.talOpen`); without `TALS` a reference deck has no talent and `talentBoth` 0 / 1 give identical fights. `--lever talentBoth=1,c2Net=0` / `c2Raid=0` are the campaign ablations. Results: `docs/design/v2/VS1_BALANCE.md` section C2.
-
-## C4 (v64-1)
-`SHIMP=line node tools/proto_web/balance/bench.js shield` (with `implantRaid` 1) gives each fielded operative of a shield row the raid-half implant of its role line (BOMBARD SHAPED, SNIPE MARKSMAN, SHRED ACIDTIP, SUPPORT NEURAL; REDIRECT has none; a line already carried by an earlier operative of the row is skipped); nothing at `implantRaid` 0 or without `SHIMP`. `--lever implantRaid=0` is the v63-1 column, `--lever c4Price=0` keeps today's implant prices with the halves on. The campaign bot picks and buys implants as before (valuation `c4Val` for a raid-half implant).
-
 `ALONE=<unit id> node tools/proto_web/balance/bench.js shield` (v65, C5) sets `behaviorRule` 1 and makes EVERY site raid set of every Heat tier that one unit (A Aegis Walker, Z Shade Rover, K Crawler, N Scrap Swarm), then runs the six defense rows against it and adds a "killed" table: the share of its bodies killed and (raids with a kill / raids) per cell. A cell with 0 raids with a kill is a defense that cannot kill the unit at all. For N, `killed` counts bodies and `units` counts wave entries (3 bodies each): divide the percentage by 3.
 
 C6 (v66-1): `node tools/proto_web/balance/c6_kill_table.js [--md]` prints the weapon x unit kill table of the eight new weapons (each alone, star 1, ten entries of one unit, eight ticks; the Scrap Swarm is 30 bodies). It is a sanity table, not a bench: no win-rate table (`shield`, `campaign`, `fights`) was run for C6 (designer 2026-12-01, B6: not until the content is in place), so `BASELINE.md` keeps the C5 header. No new bench table inputs changed for lever 0.

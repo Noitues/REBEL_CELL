@@ -28,10 +28,9 @@ ops = {
 }
 rarity5 = "UNCOMMON"
 applies_to = PackedStringArray("NETRUN")
-raid_half = {}
-raid_hook = {}
-price_credits_old = 22
-text_full = ""
+trigger = ""
+text_old = ""
+price_credits_old = 18
 carrier = "ONE_OPERATIVE"
 price_base = 18
 object_type = "IMPLANT"

@@ -122,7 +122,7 @@ func combo_parts(d: BCellDoctrineData) -> PackedStringArray:
 
 ## SY29: a sticker only G2 has (the five new campaign stickers); offered at scope2 1 only.
 static func s2_only(d: BCellDoctrineData) -> bool:
-	return d.effects_old.is_empty()
+	return d.text_old == ""  # SY35: the five G2 stickers have no v53 text (the export lost `effects_old`)
 
 
 ## SY29 (page `docOn(C, pid)`): the sticker with proto id `pid` is on (scope2 1, the layer on, on an uncracked wedge).
@@ -256,51 +256,29 @@ func refresh() -> void:
 
 ## The effect key of one sticker (the v53 single effect).
 static func fx_key(d: BCellDoctrineData) -> String:
-	return d.effect if d.effect != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever
+	return d.effect_v53 if d.effect_v53 != BCellDoctrineData.FX_RAID_LEVER else "lever:" + d.lever_v53
 
 
-## SY20 (page `c1Key`): the effect key of one face effect: `lever:<raid lever>`, `open:<build tag>` or the old effect id.
-static func face_key(e: Dictionary) -> String:
-	var eff: String = String(e["effect"])
-	if eff == BCellDoctrineData.FX_RAID_LEVER:
-		return "lever:" + String(e["lever"])
-	if eff == BCellDoctrineData.FX_OPEN:
-		return "open:" + String(e["open_tag"])
-	return eff
-
-
-## SY20 (page `cellAddFx`): at gapC1 1 a sticker adds EVERY effect of its two faces (a new face only while its switch c1Net / c1Raid is
-## on; the kept face is the sticker's old effect); SCORCHED EARTH (the K3 proposal, not ported) keeps its v61 effect at both values.
-## At gapC1 0 the old single effect, as before.
+## SY35 (page `cellAddFx`): at scope2 1 the sticker's one campaign rule (`d:<proto id>` or its effect id); at scope2 0 its v53 effect
+## (`raid_lever` is keyed `lever:<lever>`). SCORCHED EARTH (the K3 proposal, not ported) keeps its v61 effect at both values.
 func _add_fx(C: BCampaignState, d: BCellDoctrineData) -> void:
 	if s2():  # SY29 (page `d.s2.fx`): the sticker's one campaign rule; nothing reaches a fight cfg, a raid roster or a raid lever
 		var key: String = d.effect if S2_KEYED_BY_EFFECT.has(d.effect) else "d:" + d.proto_id
 		C.doc_fx[key] = int(C.doc_fx.get(key, 0)) + d.amount
 		return
-	if String(d.id) == ID_SCORCHED:  # the K3 proposal is not ported: its v61 effect at both gapC1 values
+	if String(d.id) == ID_SCORCHED:  # the K3 proposal is not ported: its v61 effect
 		C.doc_fx[BCellDoctrineData.FX_SCORCH] = int(C.doc_fx.get(BCellDoctrineData.FX_SCORCH, 0)) + 1
 		return
-	if g.cc.gap_c1 != 0:
-		for e in d.effects_old:
-			var net: bool = String(e["face"]) == BCellDoctrineData.FACE_NETRUN
-			if not bool(e.get("kept", false)) and (g.cc.c1_net == 0 if net else g.cc.c1_raid == 0):
-				continue
-			var fk: String = face_key(e)
-			C.doc_fx[fk] = int(C.doc_fx.get(fk, 0)) + int(e["amount"])
-		return
-	for e in d.effects_old:  # gapC1 0: the v53 single effect = the kept face
-		if bool(e.get("kept", false)):
-			var k: String = face_key(e)
-			C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + int(e["amount"])
-			return
+	var k: String = ("lever:" + d.lever_v53) if d.effect_v53 == BCellDoctrineData.FX_RAID_LEVER else d.effect_v53  # SY35: the page's CELLDOC effect
+	C.doc_fx[k] = int(C.doc_fx.get(k, 0)) + d.amount_v53
 
 
-## SY20 (page `text` getter): the one-line text of both faces at gapC1 1, the v53 text at 0 (and for the held proposal).
+## SY20 (page `text` getter): the G2 text at scope2 1, the v53 text at 0.
 func text_of(d: BCellDoctrineData) -> String:
 	return d.text if s2() else d.text_old
 
 
-## The TextDb field a view reads for the doctrine line (`text` at gapC1 1, `text_old` at 0).
+## The TextDb field a view reads for the doctrine line (`text` at scope2 1, `text_old` at 0).
 func text_field(d: BCellDoctrineData) -> String:
 	return "text" if s2() else "text_old"
 

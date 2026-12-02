@@ -343,8 +343,7 @@
     "DEADMAN",
     "SLEEPER",
     "HAIRTRIGGER",
-    "CORTEX",
-    "PILOTLIGHT"
+    "CORTEX"
    ],
    "payoff": [
     "FOCUSEDFIRE",

@@ -57,6 +57,7 @@ ops = {
 ops_ok = []
 ops_power = []
 ops_tags = PackedStringArray("breach", "backdoor_ok")
+tags = PackedStringArray("backdoor_ok", "breach")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "exp"

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-energy-ok-boss",
  "scenario": "ref-energy-ok-boss",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-energy-ok-boss",
  "spec": {
   "cls": "FIXER",

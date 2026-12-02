@@ -80,7 +80,6 @@ const PROTO_IDS: Dictionary = {
 	"snipe_reach": "snipeReach",
 	"spot_beside": "spotBeside",
 	"step_ticks": "stepTicks",
-	"tal_bench_tenths": "talBenchTenths",
 	"tar_mul": "tarMul",
 	"turret_reach": "turretReach",
 	"wall_reach": "wallReach",
@@ -309,7 +308,6 @@ const PROTO_IDS: Dictionary = {
 	"resupply_offers": "resupplyOffers",
 	"resupply_reroll": "resupplyReroll",
 	"sup_override": "supOverride",
-	"imx_pct": "imxPct",
 	"hpa": "HPA",
 	"hpk": "HPK",
 	"hpn": "HPN",
@@ -500,8 +498,6 @@ const PROTO_IDS: Dictionary = {
 @export var spot_beside: int = 0
 ## Pace: the corp steps one cell every this many ticks (a round is TICKS ticks); read by resolveRound and the forecast
 @export var step_ticks: int = 0
-## v63 (C2, set from the campaign by wsLv, 0 in a scenario): tenths of a percent of damage every fielded operative's hits gain from the talents of the BENCHED operatives (benchTalentPct of each talent's active value, as percent damage; the per-operative fraction carry of DUG IN pays it out)
-@export var tal_bench_tenths: int = 0
 ## Damage multiplier on a TAR-slowed unit from SHOCK FENCE and MINE
 @export var tar_mul: int = 0
 ## Reach in cells of a claimed-site turret (the Turret device and site turrets shoot this far)
@@ -1138,10 +1134,6 @@ const PROTO_IDS: Dictionary = {
 @export_group("v50 dock (0/1)")
 ## v50 dock (0/1): 1 = a supporter's docked weapon does not block the DEFENDER (the operative stationed at the stop being fought): the defender may dock a full-strength weapon on that socket; the supporter's weapon goes back to its operative undocked (it may dock again on a free socket). A supporter never displaces anything
 @export var sup_override: int = 0
-
-@export_group("v64 (C4)")
-## v64 (C4): percent damage one raid-half implant of the percent kind (IMPCT) gives its carrier's hits (fractions carry, as DUG IN)
-@export var imx_pct: int = 0
 
 @export_group("v65 (C5)")
 ## v65 (C5): Aegis Walker hp

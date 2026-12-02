@@ -5,7 +5,7 @@
    "id": "b_talent_w_acid",
    "proto_id": "W_ACID",
    "display_name": "ACID TIPS",
-   "text": "Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2). Netrun: fights open with a virus on every corp segment.",
+   "text": "Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -21,46 +21,11 @@
    "grower_tier": "MINOR",
    "tag": "SHRED",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "CORRODE"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "VIRUS",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one VIRUS opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage vs a hit unit",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -72,7 +37,7 @@
    "id": "b_talent_w_chain",
    "proto_id": "W_CHAIN",
    "display_name": "CHAIN SEAM",
-   "text": "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains). Netrun: fights open with SHROUD.",
+   "text": "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).",
    "class_id": "",
    "ops": {
     "base": [
@@ -89,46 +54,9 @@
    "tag": "",
    "retired_wheel2": true,
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [
-    "RIG"
-   ],
-   "new_1201": true,
-   "text_old": "Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "POWER",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one POWER opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage per hit",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
+   "family": [],
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -140,7 +68,7 @@
    "id": "b_talent_w_deadshot",
    "proto_id": "W_DEADSHOT",
    "display_name": "DEADSHOT",
-   "text": "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it. Netrun: fights open with the weakest corp segment MARKED (twice).",
+   "text": "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.",
    "class_id": "GUNNER",
    "ops": {
     "base": [
@@ -162,46 +90,11 @@
    "grower_tier": "SIGNATURE",
    "tag": "SNIPE",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "GUNNER",
    "family": [
     "HUNT"
    ],
-   "new_1201": true,
-   "text_old": "Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "MARK",
-     "stacks": 2
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one MARK opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage at 4+ nodes",
-    "value": 2,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 100,
-    "in_band": true,
-    "proposal": 2,
-    "proposal_lever": null,
-    "netrun_pct": 200,
-    "netrun_in_band": false,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -213,7 +106,7 @@
    "id": "b_talent_w_edge",
    "proto_id": "W_EDGE",
    "display_name": "SHARP EDGE",
-   "text": "Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2). Netrun: fights open with THORNS.",
+   "text": "Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -229,46 +122,9 @@
    "grower_tier": "MINOR",
    "tag": "DAMAGE",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [
-    "SURGE"
-   ],
-   "new_1201": true,
-   "text_old": "Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "FIRE",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one FIRE opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage per hit",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
+   "family": [],
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -280,7 +136,7 @@
    "id": "b_talent_w_foreman",
    "proto_id": "W_FOREMAN",
    "display_name": "FOREMAN",
-   "text": "Fixer signature: barricades on nodes within 2 of its spot +2 hp. Netrun: fights open with PLATING (twice).",
+   "text": "Fixer signature: barricades on nodes within 2 of its spot +2 hp.",
    "class_id": "FIXER",
    "ops": {
     "base": [
@@ -298,46 +154,11 @@
    "grower_tier": "SIGNATURE",
    "tag": "BLOCK",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "FIXER",
    "family": [
     "GUARD"
    ],
-   "new_1201": true,
-   "text_old": "Fixer signature: barricades on nodes within 2 of its spot +2 hp.",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "BLOCK",
-     "stacks": 2
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one BLOCK opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "barricade hp",
-    "value": 2,
-    "base_key": "wall",
-    "base": 6,
-    "pct": 33,
-    "in_band": false,
-    "proposal": 3,
-    "proposal_lever": null,
-    "netrun_pct": 100,
-    "netrun_in_band": true,
-    "netrun_proposal": 2
-   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -349,7 +170,7 @@
    "id": "b_talent_w_fuse",
    "proto_id": "W_FUSE",
    "display_name": "SHORT FUSE",
-   "text": "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2). Netrun: fights open with EXPOSED on every corp segment.",
+   "text": "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -369,46 +190,11 @@
    "grower_tier": "MINOR",
    "tag": "BOMBARD",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "BLAST"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "SPLASH",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one SPLASH opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "splash damage",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 100,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [
@@ -422,7 +208,7 @@
    "id": "b_talent_w_ghost",
    "proto_id": "W_GHOST",
    "display_name": "GHOST HAND",
-   "text": "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit. Netrun: fights open with WEAKENED on every corp segment (twice).",
+   "text": "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit.",
    "class_id": "HACKER",
    "ops": {
     "base": [
@@ -448,46 +234,11 @@
    "grower_tier": "SIGNATURE",
    "tag": "SLOW",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "HACKER",
    "family": [
     "JAM"
    ],
-   "new_1201": true,
-   "text_old": "Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit.",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "DISABLE",
-     "stacks": 2
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one DISABLE opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage vs a jammed unit",
-    "value": 2,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 100,
-    "in_band": true,
-    "proposal": 2,
-    "proposal_lever": null,
-    "netrun_pct": 200,
-    "netrun_in_band": false,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [
@@ -501,7 +252,7 @@
    "id": "b_talent_w_patch",
    "proto_id": "W_PATCH",
    "display_name": "PATCH KIT",
-   "text": "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2). Netrun: fights open with PLATING.",
+   "text": "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -518,46 +269,11 @@
    "tag": "MEND",
    "new_1129": true,
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "BLOCK",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one BLOCK opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "barricade mend a tick",
-    "value": 1,
-    "base_key": "wall",
-    "base": 6,
-    "pct": 17,
-    "in_band": false,
-    "proposal": 3,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -569,7 +285,7 @@
    "id": "b_talent_w_relay",
    "proto_id": "W_RELAY",
    "display_name": "RELAY",
-   "text": "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2). Netrun: fights open with one more payload in hand.",
+   "text": "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -585,46 +301,11 @@
    "grower_tier": "MINOR",
    "tag": "SUPPORT",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "INTEL"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "DRAW",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one DRAW opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "reach",
-    "value": 1,
-    "base_key": "reach",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 20,
-    "netrun_in_band": false,
-    "netrun_proposal": 3
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -636,7 +317,7 @@
    "id": "b_talent_w_rig",
    "proto_id": "W_RIG",
    "display_name": "RIG",
-   "text": "Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2). Netrun: fights open with SHROUD.",
+   "text": "Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -653,46 +334,11 @@
    "tag": "KIT",
    "new_1129": true,
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "RIG"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "POWER",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one POWER opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "armor vs suppression",
-    "value": 1,
-    "base_key": "armor",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -704,7 +350,7 @@
    "id": "b_talent_w_sandbag",
    "proto_id": "W_SANDBAG",
    "display_name": "SANDBAGS",
-   "text": "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2). Netrun: fights open with PLATING.",
+   "text": "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -722,46 +368,11 @@
    "grower_tier": "MINOR",
    "tag": "BLOCK",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "GUARD"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "BLOCK",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one BLOCK opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "barricade hp",
-    "value": 1,
-    "base_key": "wall",
-    "base": 6,
-    "pct": 17,
-    "in_band": false,
-    "proposal": 3,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -773,7 +384,7 @@
    "id": "b_talent_w_spike",
    "proto_id": "W_SPIKE",
    "display_name": "JAM SPIKE",
-   "text": "Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2). Netrun: fights open with WEAKENED on every corp segment.",
+   "text": "Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -793,46 +404,11 @@
    "grower_tier": "MINOR",
    "tag": "SLOW",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "JAM"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "DISABLE",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one DISABLE opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "jam damage",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 100,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [
@@ -846,7 +422,7 @@
    "id": "b_talent_w_till",
    "proto_id": "W_TILL",
    "display_name": "TILL",
-   "text": "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2). Netrun: fights open with one more energy.",
+   "text": "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -863,46 +439,11 @@
    "tag": "ECON",
    "new_1129": true,
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "FLOW"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "ENERGY",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one ENERGY opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "kill pay",
-    "value": 1,
-    "base_key": "pay",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 33,
-    "netrun_in_band": false,
-    "netrun_proposal": 2
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -914,7 +455,7 @@
    "id": "b_talent_w_tracer",
    "proto_id": "W_TRACER",
    "display_name": "TRACER",
-   "text": "Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2). Netrun: fights open with the weakest corp segment MARKED.",
+   "text": "Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -930,46 +471,11 @@
    "grower_tier": "MINOR",
    "tag": "SNIPE",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
     "HUNT"
    ],
-   "new_1201": true,
-   "text_old": "Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "MARK",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one MARK opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage at 4+ nodes",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 100,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],
@@ -981,7 +487,7 @@
    "id": "b_talent_w_trigger",
    "proto_id": "W_TRIGGER",
    "display_name": "HAIR TRIGGER",
-   "text": "Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2). Netrun: fights open with THORNS.",
+   "text": "Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).",
    "class_id": "",
    "ops": {
     "base": [
@@ -997,46 +503,9 @@
    "grower_tier": "MINOR",
    "tag": "DAMAGE",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "NEUTRAL",
-   "family": [
-    "SURGE"
-   ],
-   "new_1201": true,
-   "text_old": "Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "FIRE",
-     "stacks": 1
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one FIRE opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "actions on tick 1",
-    "value": 1,
-    "base_key": "act",
-    "base": 1,
-    "pct": 100,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 50,
-    "netrun_in_band": true,
-    "netrun_proposal": 1
-   },
+   "family": [],
    "hook": {
     "trigger": "ON_RAID_START",
     "filters": [],
@@ -1048,7 +517,7 @@
    "id": "b_talent_w_wreck",
    "proto_id": "W_WRECK",
    "display_name": "WRECKING CREW",
-   "text": "Sapper signature: +1 damage per hit and one more action on tick 1. Netrun: fights open with THORNS (twice).",
+   "text": "Sapper signature: +1 damage per hit and one more action on tick 1.",
    "class_id": "SAPPER",
    "ops": {
     "base": [
@@ -1070,46 +539,9 @@
    "grower_tier": "SIGNATURE",
    "tag": "DAMAGE",
    "object_type": "TALENT",
-   "scope": "BOTH",
+   "scope": "RAID",
    "class": "SAPPER",
-   "family": [
-    "SURGE"
-   ],
-   "new_1201": true,
-   "text_old": "Sapper signature: +1 damage per hit and one more action on tick 1.",
-   "faces": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "open_tag": "FIRE",
-     "stacks": 2
-    },
-    {
-     "face": "RAID",
-     "effect": "ops",
-     "kept": 1
-    },
-    {
-     "face": "BENCH",
-     "effect": "bench_pct",
-     "lever": "benchTalentPct",
-     "netrun": "points toward one FIRE opening stack a fight",
-     "raid": "percent damage = lever x value / base"
-    }
-   ],
-   "grows": {
-    "what": "damage per hit",
-    "value": 1,
-    "base_key": "dmg",
-    "base": 2,
-    "pct": 50,
-    "in_band": true,
-    "proposal": 1,
-    "proposal_lever": null,
-    "netrun_pct": 100,
-    "netrun_in_band": true,
-    "netrun_proposal": 2
-   },
+   "family": [],
    "hook": {
     "trigger": "ON_SHOT",
     "filters": [],

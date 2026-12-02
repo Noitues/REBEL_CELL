@@ -24,7 +24,9 @@ effects = [{
 }]
 proposal = ""
 replaces_effect = false
-effects_old = []
 page_rule = "HQ: every workshop buy (ws:slot, ws:inv, ws:dev, ws:depot, ws:vault, ws:repair, ws:order) costs blackBudgetOff (2) less, at least 1; the safehouse shop and the raid shop are not HQ actions"
+effect_v53 = ""
+amount_v53 = 0
+lever_v53 = ""
 id = &"b_cell_doctrine_black_budget"
 proto_id = "BLACK_BUDGET"

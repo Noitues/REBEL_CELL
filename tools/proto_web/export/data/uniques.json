@@ -154,10 +154,7 @@
    "object_type": "UNIQUE",
    "scope": "NETRUN",
    "rarity5": "UNIQUE",
-   "family": [
-    "BLAST"
-   ],
-   "new_1201": true,
+   "family": [],
    "card_kind": "POWER",
    "keywords": [
     "EXHAUST"

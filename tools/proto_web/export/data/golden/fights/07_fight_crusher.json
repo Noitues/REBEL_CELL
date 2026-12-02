@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-crusher",
  "scenario": "fight-crusher",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-crusher",
  "spec": {
   "arch": "piledriver",

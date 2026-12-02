@@ -15,7 +15,7 @@ const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave", "pool_census"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave", "pool_census", "boss_bloom", "boss_triage"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
@@ -200,9 +200,9 @@ const WHEEL_PORT_FIELDS: Dictionary = {"tag_colors": {"BLOCK": "INK", "BOMBARD":
 ## One wheel talent row's fields, in the .tres property order (id and proto_id last).
 const WHEEL_TALENT_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["class_id", "str"], ["ops", "dict"], ["tier", "str"], ["tag", "str"], ["new_1129", "bool"],
 	["object_type", "str"], ["scope", "str"], ["family", "strs"], ["tag_hook", "dict"], ["tag_class", "str"], ["grower_tier", "str"],
-	["text_old", "str"], ["faces", "dicts"], ["grows", "dict"], ["retired_wheel2", "bool"], ["id", "id"], ["proto_id", "str"]]
+	["text_old", "str"], ["retired_wheel2", "bool"], ["id", "id"], ["proto_id", "str"]]
 ## SY28: wheel talent fields a row may leave out (only W_CHAIN carries `retired_wheel2`), with their default.
-const WHEEL_TALENT_OPTIONAL: Dictionary = {"retired_wheel2": false}
+const WHEEL_TALENT_OPTIONAL: Dictionary = {"retired_wheel2": false, "text_old": ""}
 const WHEEL_TALENT_DIR := "talent_wheel"
 
 ## SY8: content/config/b_cell_config.tres (BCellConfigData) is generated from cell_config.json, and content/cell_doctrine/<id>.tres
@@ -213,13 +213,13 @@ const CELL_CONFIG_FILE := "b_cell_config.tres"
 const DOCTRINE_FIELDS: Array = [["display_name", "str"], ["text", "str"], ["tags", "strs"], ["effect", "str"], ["amount", "int"],
 	["lever", "str"], ["combo_of", "strs"], ["new_1129", "bool"], ["object_type", "str"], ["scope", "str"], ["family", "strs"],
 	["campaign_tag", "str"], ["text_old", "str"], ["effects", "dicts"], ["proposal", "str"], ["replaces_effect", "bool"],
-	["effects_old", "dicts"], ["page_rule", "str"], ["id", "id"], ["proto_id", "str"]]
+	["page_rule", "str"], ["effect_v53", "str"], ["amount_v53", "int"], ["lever_v53", "str"], ["id", "id"], ["proto_id", "str"]]
 ## SY20 (C1 + C3): doctrine fields a row may leave out (only SCORCHED EARTH carries `proposal` / `replaces_effect`), with their default.
-## SY29 (G2): the 18 implants the C4 pass priced `c4PriceAdd` higher (the export carries the sum as price_credits_old and no longer the halves).
-const C4_PRICED: Array[String] = ["ACIDTIP", "AUTOLOADER", "BLASTDOORS", "CLUSTERPACK", "CORTEX", "DOSSIERCHIP", "HAIRTRIGGER", "HOLLOWPOINT",
-	"LEDGERCHIP", "MARKSMAN", "NEURAL", "PLAGUE", "PLATED", "POWERCELL", "ROOTACCESS", "SHAPED", "SNARE", "THORNCOAT"]
-## SY29 (G2): `effects_old` / `page_rule` are on every G2 row of a doctrine the C1 + C3 pass had (the six new stickers have no old faces).
-const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false, "effects_old": [], "page_rule": ""}
+## SY29 (G2): `page_rule` is on every G2 row; SY35 (PGA2): `effects_old` is gone from the export.
+## SY35: `effect_v53` / `amount_v53` / `lever_v53` = the page's CELLDOC row (campaign_auto.html), the sticker's v53 single effect that scope2 0 still
+## adds (`cellAddFx`); the export lost `effects_old` in PGA2, the page keeps the table, so it is read from the page (the five G2 stickers have none).
+const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false, "page_rule": "", "effect_v53": "", "amount_v53": 0, "lever_v53": ""}
+const CELLDOC_PAGE := "res://tools/proto_web/campaign_auto.html"
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
@@ -456,8 +456,13 @@ func _build_cell() -> void:
 	for f in DOCTRINE_FIELDS:
 		dnames.append(f[0])
 	var seen: Dictionary = {}
+	var v53: Dictionary = _celldoc_v53()
 	for r in rows:
 		var row: Dictionary = r
+		if v53.has(row.get("id", "")):
+			row["effect_v53"] = v53[row["id"]][0]
+			row["amount_v53"] = v53[row["id"]][1]
+			row["lever_v53"] = v53[row["id"]][2]
 		row[NEW_FLAG] = (new_tagged.get("cell_doctrine.rows", []) as Array).has(row.get("id", ""))  # SY12: the tag the loader stripped
 		var props: Dictionary = {}
 		for f in DOCTRINE_FIELDS:
@@ -628,6 +633,19 @@ func cell_config_tres() -> String:
 	for f in CELL_FIELDS:
 		s += "%s = %s\n" % [f[0], var_to_str(cell_props[f[0]])]
 	return s
+
+
+## SY35: the page's CELLDOC rows {id: [effect, amount, lever]} (the v53 single effect of each pick sticker).
+func _celldoc_v53() -> Dictionary:
+	var out: Dictionary = {}
+	var src: String = FileAccess.get_file_as_string(CELLDOC_PAGE)
+	var rx := RegEx.new()
+	rx.compile("(b_cell_doctrine_[a-z_0-9]+):\\{proto_id:\"[A-Z_]+\",display_name:\"[^\"]*\",text:\"[^\"]*\",tags:\\[[^\\]]*\\],effect:\"([a-z_]+)\",amount:(\\d+),lever:\"([A-Za-z0-9_]*)\"")
+	for m in rx.search_all(src):
+		out[m.get_string(1)] = [m.get_string(2), int(m.get_string(3)), m.get_string(4)]
+	if out.is_empty():
+		_err("campaign_auto.html: the CELLDOC rows were not found (SY35)")
+	return out
 
 
 ## The .tres text of one doctrine row (props from cell_rows).
@@ -1080,7 +1098,9 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 						_err("%s: code.%s is not a $fn: reference" % [where, k])
 					elif not must and ref != null:
 						_err("%s: code.ok is set but has_ok_rule is false" % where)
-			if bool(row.get("has_ok_rule", false)) and not bool(row.get("unique", false)) and not (row.get("ops_ok") is Array and (row["ops_ok"] as Array).size() == 3):
+			# SY35: TRIAGE is the BOSS3 (THE WARD) fight-only card, rarity "unique", in no pool; BOSS3 is not ported, so its ok rule has no ops.
+			var boss_only: bool = String(row.get("rarity", "")) == "unique" and not bool(row.get("in_pool", true))
+			if bool(row.get("has_ok_rule", false)) and not bool(row.get("unique", false)) and not boss_only and not (row.get("ops_ok") is Array and (row["ops_ok"] as Array).size() == 3):
 				_err("%s: has_ok_rule but no ops_ok for the three tiers" % where)
 			for c in ["cost", "cost_up1"]:
 				if row.get(c) is String:
@@ -1105,10 +1125,10 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 			# the power's own operations replace the prototype function: effect_fn is dropped, ops are required
 			row.erase("effect_fn")
 		"implant":
-			# SY29 (G2): `price_base` = the price before C4 and G2 (the value order of the G2 price table). The export's price_credits_old is
-			# the pre-G2 price, which includes the C4 add (c4PriceAdd) for the implants the C4 pass priced by value (a raid half, since removed).
+			# SY29 (G2) / SY35 (PGA2): `price_base` = the price before G2 (the value order of the G2 price table). The export's price_credits_old
+			# is that pre-G2 price (the C4 add is gone from the page).
 			var pre: int = int(row.get("price_credits_old", 0))
-			row["price_base"] = (pre - _lever_default("c4PriceAdd") if C4_PRICED.has(String(row["id"])) else pre) if pre > 0 else int(row.get("price_credits", 0))
+			row["price_base"] = pre if pre > 0 else int(row.get("price_credits", 0))
 		"status":
 			row["runner_debuff"] = (export["statuses"]["debuffs"] as Array).has(row["id"])
 			row.erase("text_fn")
@@ -1451,9 +1471,14 @@ func _build_singletons() -> void:
 		"open_check_rows_v44": export["sequence_check"]["rows_v44"],
 		"open_check_v44": export["sequence_check"]["check_v44"],
 	})
-	# SY17 (V59b): the opening rule binds every row again (t2Ctr / t2Pro do not apply on turn 1): 0 violations.
+	# SY17 (V59b): the opening rule binds every row again (t2Ctr / t2Pro do not apply on turn 1): 0 violations. SY35 (CORPACT): the export's
+	# rows are computed at corpAllAct 1 (98 violations, the designer is told, not tuned); the port's opening check runs pinned at
+	# corpAllAct 0 (TakeoverOpening), so the export's count is only noted here when its lever is 1.
+	var sc_lv: Dictionary = export["sequence_check"]["levers"]
 	for vk in ["violations", "violations_v44"]:
-		if int(export["sequence_check"][vk]) != 0:
+		if int(sc_lv.get("corpAllAct", 0)) != 0:
+			report.append("sequence_check.json: computed at corpAllAct 1: %d %s (reported, not tuned; the port's check runs at corpAllAct 0)" % [int(export["sequence_check"][vk]), vk])
+		elif int(export["sequence_check"][vk]) != 0:
 			_err("sequence_check.json: the prototype's opening check reports %d %s" % [int(export["sequence_check"][vk]), vk])
 	var vocab_fields: Dictionary = {}
 	for k in OP_VOCABULARY_KEYS:

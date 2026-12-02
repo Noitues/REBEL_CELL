@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-dead-hand",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-dead-hand",
  "spec": {
   "arch": "firewall",

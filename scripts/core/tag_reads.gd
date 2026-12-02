@@ -155,7 +155,14 @@ static func is_skeet_target(air: bool, fast: bool, unit_letter: String, skeet_le
 
 ## SY25 / K2 (ROOT ACCESS draw, SNARE weak; FX1 tagReads2): a card is a disabler when its fight tag is in family JAM (1), or
 ## its row carries the name tag `named` (0). Any tag other than `disabler` is read by name at both values.
-static func is_disabler(kind: String, ops_tags: PackedStringArray, named: String, reads2: int) -> bool:
+static func is_disabler(kind: String, tags: PackedStringArray, named: String, reads2: int) -> bool:
 	if reads2 != 0 and named == "disabler":
 		return fight_family(kind) == FAM_JAM
-	return ops_tags.has(named)
+	return tags.has(named)
+
+
+## SY35 (prototype PGA2, Q5): the engine reads a card's TAGS, never its name, for TWIN (breach), U_KEY (splice), BACKDOOR (backdoor_ok), GYROSTAB (nudge),
+## LONGNUDGE / SNAPNUDGE (spin), ROOTACCESS / SNARE (disabler) and SHAPED / CLUSTERPACK (aoe, the keyword AREA). Each tag selects exactly the cards the
+## name read selected. `tags` is BCardData.tags (the export's `cards.json` tags); the `answer` marker is the ops row's own (`ops_tags`).
+static func card_has(d: BCardData, tag: String) -> bool:
+	return d.ops_tags.has(tag) if tag == "answer" else d.tags.has(tag)

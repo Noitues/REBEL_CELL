@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "boss1-block-ok-h0",
  "scenario": "boss1-block-ok-h0",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "boss1-block-ok-h0",
  "spec": {
   "boss1": {

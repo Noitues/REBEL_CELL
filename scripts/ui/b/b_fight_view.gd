@@ -1531,11 +1531,16 @@ func _draw_wheel() -> void:
 			armed.append(String(t))
 	# PRP2 CB22: the segments that act this round (the forecast's fires of yours) and those a pointer makes act twice
 	var twice_set: Dictionary = {}
+	var acts_n: Dictionary = {}
+	var fc_all_act: bool = false
 	if replay == null and s.outcome == "" and not fc.is_empty():
 		var fev: TakeoverEvent = fc["ev"]
 		if s.cfg.pointed_acts > 1:
 			for k in fev.pointed:
 				twice_set[int(k)] = true
+		fc_all_act = fs.C.lv("corpAllAct") != 0
+		for k in fev.cn.keys():  # SY35 (CORPACT, corpAllAct 1): the corp wedges that really act (the forecast's own count), per wedge
+			acts_n[int(k)] = int(fev.cn[k])
 	for i in s.segs.size():
 		var g: TakeoverSegmentState = s.segs[i]
 		var sh: Dictionary = _shown_seg(i)
@@ -1574,10 +1579,12 @@ func _draw_wheel() -> void:
 		DefaceSegGlyph.draw(_wheel, g.type, seg_point(i, R_IN + look.glyph_in), look.glyph_px, num_col)
 		if twice_set.has(i) and kind == DefaceMarks.WEDGE_OURS:
 			_draw_twice_tag(i, num_col)
-		if armed.has(g.type):
+		# SY35: at corpAllAct 1 the tick is per wedge (the forecast's acts, a second tick for two); at 0 it is per armed type
+		var ticks: int = int(acts_n.get(i, 0)) if fc_all_act else (1 if armed.has(g.type) else 0)
+		for tk in mini(ticks, 2):
 			var a0: float = seg_angle(i)
 			var half: float = deg_to_rad(SLOT_DEG * look.armed_tick_share * 0.5)
-			_wheel.draw_arc(CENTER, R_OUT - look.armed_tick_in, a0 - half, a0 + half, 12, PENCIL_RED, look.armed_tick_px, true)
+			_wheel.draw_arc(CENTER, R_OUT - look.armed_tick_in - tk * look.armed_tick_px * 2.0, a0 - half, a0 + half, 12, PENCIL_RED, look.armed_tick_px, true)
 	for b in s.walls:
 		var a: float = boundary_angle(int(b))
 		_wheel.draw_line(CENTER + Vector2.from_angle(a) * (R_IN + 4), CENTER + Vector2.from_angle(a) * (R_OUT - 2),

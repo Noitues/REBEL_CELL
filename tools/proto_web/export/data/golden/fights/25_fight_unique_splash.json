@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-splash",
  "scenario": "fight-unique-splash",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-splash",
  "spec": {
   "arch": "mirror",

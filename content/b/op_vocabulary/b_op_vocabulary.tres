@@ -69,7 +69,7 @@ selectors = {
 "target_within_2_corp": "other corp segments within 2 of the target (withinx 2 'p')",
 "wheel": "the corp wheel (wheel statuses: cs)"
 }
-conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "card_took", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_next_to_gun", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon", "r_unit_state")
+conditions = PackedStringArray("seg_taken_now", "seg_landing", "seg_guarded", "seg_has_status", "seg_infected_or_marked", "seg_both_nb_ours", "seg_hp_le", "seg_owner_corp", "seg_marked", "seg_unmarked", "seg_no_charge", "seg_opposite_corp", "seg_type_in", "seg_not_scrambled", "seg_not_lockon", "seg_unguarded", "seg_no_cm", "seg_not_psealed", "seg_armed_type_free", "seg_wall_bound_free", "seg_stun_free", "seg_infected", "seg_spill_ok", "taken_gt0", "card_took", "chain_active", "played_kind", "exists", "flag_unset", "power_absent", "ptr_lands_ours", "has_junk", "has_charges", "charge_left_gt1", "runner_debuffed_or_our_virus", "wheel_enrage_or_adapt", "nth_in_turn", "nth_in_fight", "played_turn_ge", "card_is", "card_is_not", "always", "never", "seg_adj_ours", "seg_next_to_gun", "seg_owner_us", "seg_stack_sum_gt0", "prev_gt0", "runner_has_status", "wheel_has_status", "seg_overkill", "src_is", "card_kind_is", "card_has_tag", "card_cost_ge", "card_targets_corp", "card_archetype", "first_in_turn", "seg_fired_twice", "first_in_fight", "nth_take_turn", "nth_take_fight", "energy_zero", "seg_fresh_free", "phase_is", "seg_virus_ge", "hand_has_card", "card_is_answer", "seg_rebootable", "seg_ptr_fresh_free", "step_has_wall", "turn_mod", "never_nested", "seg_status_le", "r_tag", "r_has", "r_alone", "r_near_x", "r_home", "r_solo_weapon", "r_unit_state")
 ops = {
 "aim": {
 "desc": "lock a CRUSH (crushPick) or WAVE (wavePick) on your segment; it lands next END TURN (s.aim)",
@@ -766,7 +766,7 @@ ops = {
 "template_word": "CLEAR"
 }
 }
-hooks = PackedStringArray("play.after", "take", "take_first_turn", "lose_seg", "guard_block", "power_played", "card_played", "draw_junk", "fight.start", "turn.start", "end.pre", "end.energy_left", "end.marks", "end.after_ticks", "end.draw", "give_status", "draw_card", "proto.run", "fire.ours", "pointer.lands_corp", "pointer.lands_ours", "hit.after", "hit.overkill", "hit.taken", "hit.protocol_on_ours", "area_hit", "end.ticks", "end.pre_charges", "charge.set", "charge.detonate", "end.status", "end.hand", "end.clean", "end.health", "turn.energy", "take_virus", "play.before", "r.round_start", "r.tick_start", "r.shot", "r.hit", "r.kill", "r.move", "r.wall_press", "r.wall_break", "r.tick_end", "r.round_end", "r.aftermath")
+hooks = PackedStringArray("play.after", "take", "take_first_turn", "lose_seg", "guard_block", "power_played", "card_played", "draw_junk", "fight.start", "turn.start", "end.pre", "end.energy_left", "end.marks", "end.after_ticks", "end.draw", "give_status", "draw_card", "proto.run", "fire.ours", "pointer.lands_corp", "assist.used", "reward.skip", "pointer.lands_ours", "hit.after", "hit.overkill", "hit.taken", "hit.protocol_on_ours", "area_hit", "end.ticks", "end.pre_charges", "charge.set", "charge.detonate", "end.status", "end.hand", "end.clean", "end.health", "turn.energy", "take_virus", "play.before", "r.round_start", "r.tick_start", "r.shot", "r.hit", "r.kill", "r.move", "r.wall_press", "r.wall_break", "r.tick_end", "r.round_end", "r.aftermath")
 named_ops = {
 "bastion": {
 "params": {
@@ -807,6 +807,11 @@ named_ops = {
 },
 "reason": "build synergy cfg.synBlockHp (BLOCK class rider) added to the selected segments when > 0; the amount is a fight-config value set by the build, not the card",
 "replaces": ["part of TK.CARDS.GUARD.fn", "part of TK.CARDS.BULWARK.fn"]
+},
+"triage_block": {
+"params": {},
+"reason": "BOSS3 (v76-1): the fight-only TRIAGE card on a wedge of yours: block the patient heading for it (s.b3.blk) and count one triage card played (s.b3.tri); the HQ damage is dealt at END TURN by the boss's own step (ENGINE_ORDER.md section AM), so a generic damage op does not fit",
+"replaces": ["TK.CARDS.TRIAGE.fn"]
 },
 "virus_seed_nb": {
 "params": {
@@ -1366,6 +1371,7 @@ raid_fields = {
 }
 hook_doc = {
 "area_hit": "E1 hit: an area hit that did damage (L1071)",
+"assist.used": "a bench assist is used in a street fight (assist(); PGA2 Q3, template ON_ASSIST_USED, now a NETRUN trigger)",
 "card_played": "any card resolved (A2.5)",
 "charge.detonate": "TS-B (chargeState 1): a charge goes off (fireCharges A3.6): the implant bonus of its value (template ON_DETONATE)",
 "charge.set": "TS-B (chargeState 1): a delayed charge is set on a wedge (chargeSet): the class and implant cut of its turns (template ON_CHARGE_SET)",
@@ -1408,6 +1414,7 @@ hook_doc = {
 "r.tick_start": "rangedPhase L2514-2520",
 "r.wall_break": "L2557-2558 (pressure, erosion, blasts)",
 "r.wall_press": "L2543-2547 (a unit held at a wall)",
+"reward.skip": "a payload reward is skipped on a street (trigSkip; PGA2 Q3, template ON_REWARD, now also a NETRUN street trigger)",
 "take": "flip to you (flip L1043-1054)",
 "take_first_turn": "the first take this turn",
 "take_virus": "flip to you of a segment that had virus (flip L1053)",
@@ -1463,6 +1470,7 @@ template_words = {
 "seg_adj_ours": "IF_POSITION",
 "seg_armed_type_free": null,
 "seg_both_nb_ours": "IF_POSITION",
+"seg_fired_twice": "IF_COUNT",
 "seg_fresh_free": null,
 "seg_guarded": "IF_TARGET_STATE",
 "seg_has_status": "IF_TARGET_STATE",
@@ -1537,6 +1545,7 @@ template_words = {
 },
 "hooks": {
 "area_hit": "ON_HIT",
+"assist.used": "ON_ASSIST_USED",
 "card_played": "ON_PLAY",
 "charge.detonate": "ON_DETONATE",
 "charge.set": "ON_CHARGE_SET",
@@ -1579,6 +1588,7 @@ template_words = {
 "r.tick_start": "ON_TICK",
 "r.wall_break": "ON_SMASH",
 "r.wall_press": "ON_BLOCKED",
+"reward.skip": "ON_REWARD",
 "take": "ON_TAKE",
 "take_first_turn": "ON_FIRST",
 "take_virus": "ON_TAKE",

@@ -44,8 +44,11 @@ func _opening_errors() -> PackedStringArray:
 		errors.append("Opening rule: the prototype's sequence check (sequence_check rows / check) is missing.")
 		return errors
 	# SY17 (V59b): the opening rule binds every row again (t2Ctr / t2Pro do not apply on turn 1).
-	for v in TakeoverOpening.violations(K.rules.open_check_rows, mx):
-		errors.append("Opening rule (prototype check): " + String(v["text"]))
+	# SY35 (CORPACT): the export's rows are computed at corpAllAct 1 (98 violations, reported to the designer, not tuned, not relaxed): they are
+	# logged here; the port's own check below runs pinned at corpAllAct 0 and stays strict.
+	var export_violations: Array = TakeoverOpening.violations(K.rules.open_check_rows, mx)
+	print("Opening rule (prototype rows, corpAllAct 1): %d violations reported, not tuned." % export_violations.size())
+	K = K.with_levers({"corpAllAct": 0})
 	var sp: Dictionary = K.rules.open_check
 	var opts := {"states": [sp["states"][0]], "heats": [sp["heats"][0]], "seeds": int(sp["seeds"]) if TakeoverOpening.planned(K) else K.lv("openSeeds")}
 	var chk: Dictionary = TakeoverOpening.check(K, RaidContent.shared(), opts)

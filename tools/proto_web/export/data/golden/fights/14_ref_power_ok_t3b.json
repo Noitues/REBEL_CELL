@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "ref-power-ok-t3b",
  "scenario": "ref-power-ok-t3b",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "ref-power-ok-t3b",
  "spec": {
   "arch": "firewall",

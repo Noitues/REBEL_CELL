@@ -73,6 +73,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "no corp segment is switched off this END TURN (SCRAMBLE, DISARM, SHOCK or JAM first)"
 up2_rider = "draw"

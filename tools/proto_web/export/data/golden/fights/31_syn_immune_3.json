@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:immune:3",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:immune:3",
  "spec": {
   "arch": "immune",

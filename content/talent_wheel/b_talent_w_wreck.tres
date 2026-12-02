@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "WRECKING CREW"
-text = "Sapper signature: +1 damage per hit and one more action on tick 1. Netrun: fights open with THORNS (twice)."
+text = "Sapper signature: +1 damage per hit and one more action on tick 1."
 class_id = "SAPPER"
 ops = {
 "base": [{
@@ -24,8 +24,8 @@ tier = "SIGNATURE"
 tag = "DAMAGE"
 new_1129 = false
 object_type = "TALENT"
-scope = "BOTH"
-family = PackedStringArray("SURGE")
+scope = "RAID"
+family = PackedStringArray()
 tag_hook = {
 "filters": [],
 "scaler": null,
@@ -34,36 +34,7 @@ tag_hook = {
 }
 tag_class = "SAPPER"
 grower_tier = "SIGNATURE"
-text_old = "Sapper signature: +1 damage per hit and one more action on tick 1."
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "FIRE",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one FIRE opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": true,
-"netrun_pct": 100,
-"netrun_proposal": 2,
-"pct": 50,
-"proposal": 1,
-"proposal_lever": null,
-"value": 1,
-"what": "damage per hit"
-}
+text_old = ""
 retired_wheel2 = false
 id = &"b_talent_w_wreck"
 proto_id = "W_WRECK"

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "CLOSE QUARTERS"
-text = "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER. Netrun: fights open with EXPOSED on every corp segment (twice)."
+text = "Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER."
 class_id = "SAPPER"
 ops = {
 "base": [{
@@ -23,39 +23,10 @@ new_1129 = false
 tag_class = "SAPPER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "SPLASH",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one SPLASH opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": false,
-"netrun_pct": 200,
-"netrun_proposal": 1,
-"pct": 100,
-"proposal": 2,
-"proposal_lever": null,
-"value": 2,
-"what": "damage within 1 cell"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
-family = PackedStringArray("BLAST")
+scope = "RAID"
+family = PackedStringArray()
 tag_hook = {
 "filters": [],
 "scaler": null,

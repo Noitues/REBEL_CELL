@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-twice",
  "scenario": "fight-unique-twice",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-twice",
  "spec": {
   "arch": "throttle",

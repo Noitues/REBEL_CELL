@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-wave",
  "scenario": "fight-wave",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-wave",
  "spec": {
   "arch": "tsunami",

@@ -174,7 +174,8 @@
    "RETAIN",
    "ONE_PER_CELL",
    "JUNK",
-   "UNPLAYABLE"
+   "UNPLAYABLE",
+   "AREA"
   ],
   "card_target": [
    "NONE",
@@ -622,7 +623,7 @@
    ],
    "optional": [],
    "deferred": [],
-   "note": "ruling B: BOTH (gap C3, page v62 gapC1 1: one family, a netrun face and a raid face); at gapC1 0 scope is the doctrine's effect and family []"
+   "note": "scope is the doctrine's effect and family []"
   },
   "WEAPON": {
    "scope": [
@@ -1306,6 +1307,8 @@
    "draw_card": "ON_DRAW",
    "proto.run": "ON_ENEMY_ACTS",
    "fire.ours": "ON_FIRE",
+   "assist.used": "ON_ASSIST_USED",
+   "reward.skip": "ON_REWARD",
    "pointer.lands_corp": "ON_POINTER_LANDS",
    "pointer.lands_ours": "ON_POINTER_LANDS",
    "hit.after": "ON_HIT",
@@ -1461,6 +1464,7 @@
    "card_targets_corp": null,
    "card_archetype": "IF_FAMILY",
    "first_in_turn": "IF_COUNT",
+   "seg_fired_twice": "IF_COUNT",
    "first_in_fight": "IF_COUNT",
    "nth_take_turn": "IF_COUNT",
    "nth_take_fight": "IF_COUNT",

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-plague",
  "scenario": "fight-unique-plague",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-plague",
  "spec": {
   "arch": "quar",

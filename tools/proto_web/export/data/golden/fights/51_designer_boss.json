@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "designer_boss",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "Boss: the designer deck",
  "spec": {
   "name": "Boss: the designer deck",

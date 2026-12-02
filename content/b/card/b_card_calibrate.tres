@@ -84,7 +84,8 @@ ops = {
 }
 ops_ok = []
 ops_power = []
-ops_tags = PackedStringArray()
+ops_tags = PackedStringArray("spin")
+tags = PackedStringArray("spin")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = "draw"

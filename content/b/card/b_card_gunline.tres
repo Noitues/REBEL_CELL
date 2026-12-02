@@ -91,6 +91,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray("aoe")
+tags = PackedStringArray("aoe")
 ops_tgt_hp_max = []
 why = ""
 up2_rider = ""
@@ -98,7 +99,7 @@ unique_def = {}
 rarity5 = "RARE"
 tag_class = "GUNNER"
 card_kind = "ATTACK"
-keywords = PackedStringArray()
+keywords = PackedStringArray("AREA")
 card_target = "NONE"
 lifetime = "DECK"
 origin = "REWARD"

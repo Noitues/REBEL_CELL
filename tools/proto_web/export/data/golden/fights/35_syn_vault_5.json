@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:vault:5",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:vault:5",
  "spec": {
   "arch": "vault",

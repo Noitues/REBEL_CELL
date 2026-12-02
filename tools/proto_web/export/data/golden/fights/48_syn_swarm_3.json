@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "syn:swarm:3",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "syn:swarm:3",
  "spec": {
   "arch": "swarm",

@@ -103,7 +103,7 @@ module.exports = function (X, ck) {
   T("OVERPENETRATION: each hit also deals 1 to the next wedge behind the target", diff(W("", ["PIERCE"]), { hand: ["BREACH"] }, S => play(S, 0, 1), hpOf(2)) === -1);
   T("OVERPENETRATION: not toward your own territory", diff(W("", ["PIERCE"]), { hand: ["BREACH"] }, S => play(S, 0, 1), hpOf(11)) === 0);
   T("AP ROUNDS: payload hits ignore a FIREWALL shield", diff(W("", ["AP"]), { hand: ["BREACH"], segs: { 1: { owner: "corp", hp: 20, type: "NODE" }, 2: { owner: "corp", hp: 20, type: "FIREWALL" } } }, S => play(S, 0, 1), hpOf(1)) === -1);
-  { const aoe = Object.keys(TK.AOE_CARDS).filter(k => TK.CARDS[k] && TK.CARDS[k].t === "adj").sort()[0];
+  { const aoe = Object.keys(TK.CARDS).filter(k => TK.hasTag(k, "aoe") && TK.CARDS[k].t === "adj").sort()[0];
     T("RESONANCE: an area payload deals +1 per wedge it hits beyond the first (" + aoe + ")", (() => { const A = fight(W("", ["RESON"]), { hand: [aoe], hp: 20, ...{ mod: S => { S.cs = {} } } }), B = fight(null, { hand: [aoe], hp: 20, mod: S => { S.cs = {} } }); play(A, 0, 1); play(B, 0, 1); const n = B.segs.filter((g, i) => g.hp < 20 && i).length; const dA = A.segs.reduce((a, g) => a + g.hp, 0) - B.segs.reduce((a, g) => a + g.hp, 0); return n >= 2 && dA === -n * Math.min(3, n - 1) })()) }
   { const rd = w => { const S = fight(w, { cfg: { counter: 0 }, hand: ["GUARD"], hp: 20, segs: { 0: { owner: "us", hp: 5 }, 1: { owner: "corp", hp: 20, type: "RELAY" } }, mod: S => { S.cs = {}; for (const g of S.segs) if (g.owner === "corp") g.type = "RELAY" } }); play(S, 0, 0); TK.endTurn(S); return S.guard[0] | 0 };
     T("FORTIFIER: GUARD on the beachhead wedge does not wear off at END TURN", rd(W("", ["FORT"])) === 1 && rd(null) === 0) }

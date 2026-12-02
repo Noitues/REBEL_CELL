@@ -794,8 +794,6 @@ func ws_lv() -> Dictionary:
 		if String(k).begins_with("lever:"):
 			var name: String = String(k).trim_prefix("lever:")
 			o[name] = int(o.get(name, rl(name))) + int(fx[k])
-	# SY21 (C2, page wsLv): the benched operatives' talents pay a percent of their active value as percent damage (talBenchTenths);
-	# talentBand moves the three raid levers the band proposal names
 	# SY23 (C5, page wsLv): the three unit and damage rules reach the raid engine as raid levers
 	if g.cc.dmg_type_rule != 0:
 		o["rDmgType"] = 1
@@ -807,20 +805,6 @@ func ws_lv() -> Dictionary:
 		o["rWeapon6"] = 1
 	if g.cc.weapon_c6b != 0:  # SY33 (C6b, page wsLv): the Micro-Missile Pod and the Strike Marker are offered
 		o["rWeapon6b"] = 1
-	if g.cc.talent_both != 0:
-		var talents: Dictionary = g.RK.talents
-		if g.cc.c2_raid != 0 and _c().w2 == 0:  # SY28: page `CL.c2Raid && !C.w2`
-			var tenths: int = BTalentBoth.bench_tenths(_c(), talents, g.cc.bench_talent_pct, g.cc.talent_band)
-			if tenths > 0:
-				o["talBenchTenths"] = tenths
-		if g.cc.talent_band != 0:
-			var tids: Array = talents.keys()
-			IdSort.sort_ids(tids)
-			for tid in tids:
-				var t: BTalentData = talents[tid] as BTalentData
-				var lever_id: String = String(t.grows.get("proposal_lever", "")) if t.grows.get("proposal_lever") != null else ""
-				if lever_id != "":
-					o[lever_id] = BTalentBoth.raid_value(t, g.cc.talent_band)
 	return o
 
 
@@ -933,7 +917,6 @@ func raid_crew() -> Array:
 		var r: Dictionary = op_record(o)
 		r["spot"] = null
 		r["xslot"] = int((C.up["slots"] as Dictionary).get(o.id, 0))
-		r.merge(BImplantRaid.roster_fields(Array(C.imps), g.K))  # SY22 (C4): the raid halves of the implants (cell-wide, carrier rule held)
 		if R != null:
 			var w: Dictionary = (R as Dictionary)["where"].get(str(o.id), {})
 			if [KIND_HQ, KIND_SITE, KIND_SUPPORT].has(String(w.get("kind", ""))):

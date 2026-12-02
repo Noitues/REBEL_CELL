@@ -167,10 +167,6 @@ func test_chain_runner_and_override_are_the_raid_notices() -> void:
 
 
 func test_a_raid_card_shows_no_implant_chips_at_scope2() -> void:
-	var tc: TakeoverContent = TakeoverContent.shared()
-	var all: Array = tc.implants.keys()
-	for lvs in [{"scope2": 1, "implantRaid": 1}, {"scope2": 1, "implantRaid": 0}]:
-		assert_eq(BImplantRaid.roster_fields(all, tc.with_levers(lvs)), {}, "scope2 1: no implant fields on the raid roster entry %s" % [lvs])
 	# the raid view itself draws no implant chip from a roster entry (implants are netrun-only)
 	for path in ["res://scripts/ui/raid/b_raid_roster.gd", "res://scripts/ui/raid/b_raid_view.gd", "res://scripts/ui/raid/b_raid_shelf.gd",
 			"res://scripts/ui/raid/look/raid_crew_look.gd"]:

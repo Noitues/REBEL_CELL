@@ -64,6 +64,7 @@ ops_power = [{
 "rule": "hand_add"
 }]
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = ""
 up2_rider = ""

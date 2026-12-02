@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "sf-factoryreset",
  "scenario": null,
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "sf-factoryreset",
  "spec": {
   "arch": "mimic",

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_b")
 display_name = "RANGE FINDER"
-text = "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT. Netrun: fights open with the weakest corp segment MARKED (twice)."
+text = "Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT."
 class_id = "GUNNER"
 ops = {
 "base": [{
@@ -21,38 +21,9 @@ new_1129 = false
 tag_class = "GUNNER"
 grower_tier = "SIGNATURE"
 text_old = ""
-faces = [{
-"effect": "open",
-"face": "NETRUN",
-"open_tag": "MARK",
-"stacks": 2
-}, {
-"effect": "ops",
-"face": "RAID",
-"kept": 1
-}, {
-"effect": "bench_pct",
-"face": "BENCH",
-"lever": "benchTalentPct",
-"netrun": "points toward one MARK opening stack a fight",
-"raid": "percent damage = lever x value / base"
-}]
-grows = {
-"base": 2,
-"base_key": "dmg",
-"in_band": true,
-"netrun_in_band": false,
-"netrun_pct": 200,
-"netrun_proposal": 1,
-"pct": 50,
-"proposal": 1,
-"proposal_lever": null,
-"value": 1,
-"what": "damage kept at long range"
-}
 retired_wheel2 = false
 object_type = "TALENT"
-scope = "BOTH"
+scope = "RAID"
 family = PackedStringArray("HUNT")
 tag_hook = {
 "filters": [],

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-unique-mark",
  "scenario": "fight-unique-mark",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-unique-mark",
  "spec": {
   "arch": "purge",

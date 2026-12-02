@@ -100,7 +100,7 @@ axes = {
 "family": ["GUARD", "JAM", "CORRODE", "BLAST", "HUNT", "FUSE", "STEER", "FLOW", "INTEL", "SURGE", "MOMENTUM", "RIG"],
 "fire_pattern": ["AUTO", "HEAVY", "RAMP", "ALPHA", "BUILD", "TECH"],
 "holder": ["YOU", "YOURS", "CORP", "UNIT", "THEIRS"],
-"keywords": ["EXHAUST", "INNATE", "RETAIN", "ONE_PER_CELL", "JUNK", "UNPLAYABLE"],
+"keywords": ["EXHAUST", "INNATE", "RETAIN", "ONE_PER_CELL", "JUNK", "UNPLAYABLE", "AREA"],
 "lifetime": ["DECK", "FIGHT", "TURN"],
 "mode": ["NETRUN", "RAID", "CAMPAIGN"],
 "object_type": ["CARD", "UNIQUE", "IMPLANT", "TALENT", "WEAPON", "WEAPON_RIDER", "MOD", "DEVICE", "TRAIT", "TRAIT_SYNERGY", "CHAIN_SEAM", "RAID_RELIC", "SITE_ASSET", "CELL_DOCTRINE", "CLASS", "ASSIST"],
@@ -199,7 +199,7 @@ carries = {
 "CELL_DOCTRINE": {
 "deferred": [],
 "must": ["object_type", "scope", "family", "campaign_tag"],
-"note": "ruling B: BOTH (gap C3, page v62 gapC1 1: one family, a netrun face and a raid face); at gapC1 0 scope is the doctrine's effect and family []",
+"note": "scope is the doctrine's effect and family []",
 "optional": [],
 "scope": ["NETRUN", "RAID", "CAMPAIGN", "BOTH"]
 },
@@ -459,6 +459,7 @@ legacy_map = {
 "seg_adj_ours": "IF_POSITION",
 "seg_armed_type_free": null,
 "seg_both_nb_ours": "IF_POSITION",
+"seg_fired_twice": "IF_COUNT",
 "seg_fresh_free": null,
 "seg_guarded": "IF_TARGET_STATE",
 "seg_has_status": "IF_TARGET_STATE",
@@ -578,6 +579,7 @@ legacy_map = {
 },
 "hook_trigger": {
 "area_hit": "ON_HIT",
+"assist.used": "ON_ASSIST_USED",
 "card_played": "ON_PLAY",
 "charge.detonate": "ON_DETONATE",
 "charge.set": "ON_CHARGE_SET",
@@ -620,6 +622,7 @@ legacy_map = {
 "r.tick_start": "ON_TICK",
 "r.wall_break": "ON_SMASH",
 "r.wall_press": "ON_BLOCKED",
+"reward.skip": "ON_REWARD",
 "take": "ON_TAKE",
 "take_first_turn": "ON_FIRST",
 "take_virus": "ON_TAKE",
@@ -1049,10 +1052,10 @@ triggers = [{
 "modes": ["RAID"]
 }, {
 "id": "ON_ASSIST_USED",
-"modes": ["CAMPAIGN"]
+"modes": ["NETRUN"]
 }, {
 "id": "ON_REWARD",
-"modes": ["CAMPAIGN"]
+"modes": ["NETRUN", "CAMPAIGN"]
 }, {
 "id": "ON_SHOP",
 "modes": ["CAMPAIGN"]
@@ -1461,6 +1464,186 @@ boss_ability_rows = [{
 "switched_off_by": "E3",
 "target_state": ["CHARGED"],
 "text": "a barrier defuses the delayed charges on a segment that crosses it"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CREATE"
+},
+"id": "BL_EXTRABUD",
+"levers": ["boss2ExtraBud"],
+"name": "ONE MORE BUD",
+"punishes_family": ["BLAST", "FUSE"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": [],
+"text": "divide makes one more bud"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": "EQUAL_TO",
+"trigger": "ON_TURN_END",
+"verb": "GAIN"
+},
+"id": "BL_FULLHEAL",
+"levers": [],
+"name": "FULL HEAL",
+"punishes_family": ["CORRODE"],
+"segment_state": [],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": [],
+"text": "an absorbed segment heals the mass to full"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "MODIFY_RULE"
+},
+"id": "BL_SHORTREST",
+"levers": ["boss2RestEvery"],
+"name": "SHORT REST",
+"punishes_family": ["CORRODE", "FUSE"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "the mass rests only every second cycle"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_APPLY",
+"verb": "BLOCK"
+},
+"id": "BL_BUDSHIELD",
+"levers": ["boss2Shield"],
+"name": "SHIELDED BUDS",
+"punishes_family": ["BLAST", "FUSE"],
+"segment_state": ["SEALED"],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": [],
+"text": "buds are shielded on the turn they appear"
+}, {
+"boss": "THE BLOOM",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CAPTURE"
+},
+"id": "BL_DEEPREACH",
+"levers": ["boss2Deep"],
+"name": "DEEP REACH",
+"punishes_family": ["GUARD"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": [],
+"text": "consume reaches two segments deep"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "CREATE"
+},
+"id": "WD_MOREPATIENT",
+"levers": ["boss3Extra"],
+"name": "ONE MORE PATIENT",
+"punishes_family": ["BLAST", "GUARD"],
+"segment_state": [],
+"site_name": "Static Alley at Ward Gate",
+"switched_off_by": "A3",
+"target_state": [],
+"text": "one more patient per wave"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TURN_END",
+"verb": "SPREAD"
+},
+"id": "WD_WIDESPREAD",
+"levers": ["boss3SpreadWide"],
+"name": "WIDE SPREAD",
+"punishes_family": ["CORRODE", "MOMENTUM"],
+"segment_state": [],
+"site_name": "Ember Drive at Ward Gate",
+"switched_off_by": "B3",
+"target_state": ["INFECTED"],
+"text": "virus spreads two segments"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_FIGHT_START",
+"verb": "MODIFY_RULE"
+},
+"id": "WD_FEWERTRIAGE",
+"levers": ["boss3CardsFewer"],
+"name": "FEWER TRIAGE",
+"punishes_family": ["FLOW"],
+"segment_state": [],
+"site_name": "Copper Row at Ward Gate",
+"switched_off_by": "C3",
+"target_state": [],
+"text": "one triage payload fewer in the deck"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_APPLY",
+"verb": "BLOCK"
+},
+"id": "WD_SHIELDEDPATIENT",
+"levers": ["boss3Shield"],
+"name": "SHIELDED PATIENTS",
+"punishes_family": ["BLAST", "FUSE"],
+"segment_state": ["SEALED"],
+"site_name": "Gantry Way at Ward Gate",
+"switched_off_by": "D3",
+"target_state": [],
+"text": "patients arrive with a shield"
+}, {
+"boss": "THE WARD",
+"damage_type": null,
+"hook": {
+"filters": [],
+"scaler": null,
+"trigger": "ON_TAKE",
+"verb": "CREATE"
+},
+"id": "WD_READMIT",
+"levers": ["boss3Readmit"],
+"name": "READMISSION",
+"punishes_family": ["BLAST", "SURGE"],
+"segment_state": [],
+"site_name": "Vector Road at Ward Gate",
+"switched_off_by": "E3",
+"target_state": [],
+"text": "a discharged patient is readmitted once"
 }]
 id = &"b_tag_vocab"
 proto_id = "tag_vocab"

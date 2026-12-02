@@ -36,6 +36,64 @@
    },
    "abilities_table": "boss_abilities.json",
    "fight_data": "boss_autoclave.json"
+  },
+  "boss2": {
+   "id": "THE BLOOM",
+   "ability_sites": {
+    "A3": {
+     "ability": "BL_EXTRABUD",
+     "name": "ONE MORE BUD"
+    },
+    "B3": {
+     "ability": "BL_FULLHEAL",
+     "name": "FULL HEAL"
+    },
+    "C3": {
+     "ability": "BL_SHORTREST",
+     "name": "SHORT REST"
+    },
+    "D3": {
+     "ability": "BL_BUDSHIELD",
+     "name": "SHIELDED BUDS"
+    },
+    "E3": {
+     "ability": "BL_DEEPREACH",
+     "name": "DEEP REACH"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_bloom.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss2"
+  },
+  "boss3": {
+   "id": "THE WARD: TRIAGE",
+   "ability_sites": {
+    "A3": {
+     "ability": "WD_MOREPATIENT",
+     "name": "ONE MORE PATIENT"
+    },
+    "B3": {
+     "ability": "WD_WIDESPREAD",
+     "name": "WIDE SPREAD"
+    },
+    "C3": {
+     "ability": "WD_FEWERTRIAGE",
+     "name": "FEWER TRIAGE"
+    },
+    "D3": {
+     "ability": "WD_SHIELDEDPATIENT",
+     "name": "SHIELDED PATIENTS"
+    },
+    "E3": {
+     "ability": "WD_READMIT",
+     "name": "READMISSION"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_triage.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss3"
   }
  },
  "held_rule": {

@@ -2,6 +2,9 @@
  "kind": "fight",
  "id": "fight-designer-deck-t3",
  "scenario": "fight-designer-deck-t3",
+ "levers": {
+  "corpAllAct": 0
+ },
  "name": "fight-designer-deck-t3",
  "spec": {
   "arch": "gyro",

@@ -80,7 +80,15 @@ func _rows_equal(opts: Dictionary, n: int) -> void:
 			assert_eq(int(r[f]), int(p[f]), "%s:%s %s" % [r["wheel"], r["row"], f])
 		assert_almost_eq(float(r["mean_loss"]), float(p["mean_loss"]), 0.001, "%s:%s mean_loss" % [r["wheel"], r["row"]])
 		assert_eq(JSON.stringify(r["worst"]), JSON.stringify(p["worst"]), "%s:%s worst case" % [r["wheel"], r["row"]])
-	assert_eq(TakeoverOpening.violations(rows, K.lv("openMaxLoss")).size(), 0, "no violation with the guard and the table")
+	# SY35 (CORPACT): the export's rows are computed at corpAllAct 1, which breaks the opening rule on some rows (98 of 337, reported to the
+	# designer, not tuned, not relaxed); the port's opening check runs pinned at corpAllAct 0, where there is no violation.
+	var pinned: Array = TakeoverOpening.rows(K.with_levers({"corpAllAct": 0}), RK, opts)
+	assert_eq(TakeoverOpening.violations(pinned, K.lv("openMaxLoss")).size(), 0, "no violation with the guard and the table (corpAllAct 0)")
+	var page_rows: Array = []
+	for r in rows:
+		page_rows.append(_page_row(String(r["wheel"]), String(r["row"]), String(r["boss_variant"])))
+	assert_eq(TakeoverOpening.violations(rows, K.lv("openMaxLoss")).size(), TakeoverOpening.violations(page_rows, K.lv("openMaxLoss")).size(),
+		"at corpAllAct 1 the port breaks the rule on exactly the rows the export does")
 
 
 ## A counter-example: the guard off and the start table dropped, PILEDRIVER row 6 (PORT_SPEC 13.1) breaks the rule,

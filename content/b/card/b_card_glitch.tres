@@ -46,6 +46,7 @@ ops_ok = [[{
 }]]
 ops_power = []
 ops_tags = PackedStringArray()
+tags = PackedStringArray()
 ops_tgt_hp_max = []
 why = "GLITCH: junk, cannot be played. It is exhausted at END TURN. RECYCLE turns it into energy and payloads."
 up2_rider = ""

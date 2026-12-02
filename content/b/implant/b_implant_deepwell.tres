@@ -7,26 +7,29 @@ script = ExtResource("1_b")
 display_name = "DEEP WELL"
 rarity = "common"
 price_credits = 26
-text = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
+text = "Deep well: when you skip a payload reward, your next fight starts with +2 energy (ENERGY)."
 plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
 new_1130 = false
 ops = {
 "base": [{
+"on": "reward.skip",
+"op": "trigger",
+"then": [{
 "field": "energy_turn1",
 "n": {
-"lv": "deepWell"
+"lv": "trigSkipEn"
 },
 "op": "start_mod"
+}]
 }]
 }
 rarity5 = "COMMON"
 applies_to = PackedStringArray("NETRUN")
-raid_half = {}
-raid_hook = {}
+trigger = "ON_REWARD"
+text_old = "Deep well: +1 energy on the first turn of every fight (ENERGY)."
 price_credits_old = 10
-text_full = ""
 carrier = "ONE_OPERATIVE"
 price_base = 10
 object_type = "IMPLANT"
@@ -35,7 +38,7 @@ family = PackedStringArray("FLOW")
 tag_hook = {
 "filters": [],
 "scaler": null,
-"trigger": "ON_FIGHT_START",
+"trigger": "ON_REWARD",
 "verb": "MODIFY_RULE"
 }
 id = &"b_implant_deepwell"

@@ -203,8 +203,8 @@ static func fight_config(q: TakeoverFightRequest, C: TakeoverContent) -> Takeove
 	c.open_tries = q.open_tries
 	c.open_hp_cap = q.open_hp_cap
 	c.ghost = q.ghost
-	c.cell_open = q.cell_open.duplicate()
-	c.tal_open = q.tal_open.duplicate()
+	c.trig2 = q.trig2
+	c.trig_en = q.trig_en
 	if not q.assists.is_empty():  # SY30 (G3, page cfg.as)
 		c.assists = q.assists.duplicate(true)
 	if not q.g1.is_empty():  # SY28 (G1b, page g1NetApply): the talent numbers, and TRIGGER / PATCH / RIG on the config
@@ -472,6 +472,9 @@ static func _start_statuses(s: TakeoverState, C: TakeoverContent, mode: String) 
 		var imp: BImplantData = C.implants.get(k, null)
 		if imp == null:
 			continue
+		if mode == "set" and not s.cfg.trig2 and TakeoverTrig2.LEGACY_STATUS.has(imp.trigger):  # SY35: the old start-of-fight bonus (implTrig2 0)
+			var legacy: Array = TakeoverTrig2.LEGACY_STATUS[imp.trigger]
+			s.rs[String(legacy[0])] = C.lv(String(legacy[1]))
 		for op in imp.ops.get("base", []):
 			if String(op["op"]) != "start_status" or String(op.get("mode", "add")) != mode:
 				continue
@@ -487,43 +490,19 @@ static func _start_imps(s: TakeoverState, C: TakeoverContent) -> void:
 		var imp: BImplantData = C.implants.get(k, null)
 		if imp == null:
 			continue
+		if not s.cfg.trig2 and imp.trigger == TakeoverTrig2.T_REWARD:  # SY35: DEEP WELL's old bonus (implTrig2 0)
+			s.en += C.lv("deepWell")
+		elif not s.cfg.trig2 and imp.trigger == TakeoverTrig2.T_POINTER:  # SY35: DOSSIER CHIP's old bonus: the weakest corp wedges start MARKED
+			TakeoverEffects.run(s, [{"op": "mark", "sel": "corp_weakest", "n_sel": C.lv("dossierMarks")}], TakeoverOpContext.make(s, C))
 		for op in imp.ops.get("base", []):
 			if String(op["op"]) == "start_mod" and String(op["field"]) == "energy_turn1":
 				s.en += TakeoverAmt.static_int(op["n"], C)
 			elif String(op["op"]) == "trigger" and String(op["on"]) == "fight.start":
 				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
+	s.en += s.cfg.trig_en  # SY35 (page startImps): the energy DEEP WELL banked from a skipped reward
 	# Upgraded implants: the data is in BBuildData.implant_up_ops (one rider per build); no golden uses them yet, the
 	# handlers for their rows (charge, virus, start_mod opening_draw) come with the slice that needs them.
 	assert(s.cfg.imp_up.is_empty(), "upgraded implants (IUPB): their rows have no handlers yet")
-	_open_tags(s, C, s.cfg.cell_open)
-	_open_tags(s, C, s.cfg.tal_open)  # SY21 (C2): the talents' opening bonuses after the cell doctrines (page startImps)
-
-
-## SY20 (page `startImps`, `cfg.cellOpen`; SY21 `cfg.talOpen`): each opening tag (cell doctrine or talent) runs the one-rule bonus of that build's implant rider
-## (BLOCK PLATING 1, POWER SHROUD 1, DELAY a TIME BOMB on the strongest corp wedge), after the implants; nothing is drawn.
-static func _open_tags(s: TakeoverState, C: TakeoverContent, tags: PackedStringArray) -> void:
-	for tag in tags:
-		var b: BBuildData = C.builds.get(tag, null)
-		if b == null:
-			continue
-		for op in b.implant_up_ops.get("base", []):
-			var kind: String = String(op["op"])
-			if kind == "start_status" and String(op.get("sel", "runner")) == "runner":
-				var st: String = String(op["st"])
-				s.rs[st] = int(s.rs.get(st, 0)) + TakeoverAmt.static_int(op["n"], C)
-			elif kind == "start_status":  # SY21 (C2): EXPOSED / WEAKENED on every corp segment (page giveSt)
-				var as_status: Dictionary = op.duplicate()
-				as_status["op"] = "status"
-				TakeoverEffects.run(s, [as_status], TakeoverOpContext.make(s, C))
-			elif kind == "start_mod" and String(op["field"]) == "energy_turn1":
-				s.en += TakeoverAmt.static_int(op["n"], C)
-			elif kind == "start_mod" and String(op["field"]) == "opening_draw":  # SY21 (C2): one extra card in the opening hand
-				for i in TakeoverAmt.static_int(op["n"], C):
-					s.drawing = true
-					TakeoverRules.draw1(s, C)
-					s.drawing = false
-			elif kind == "trigger" and String(op["on"]) == "fight.start":
-				TakeoverEffects.run(s, op["then"], TakeoverOpContext.make(s, C))
 
 
 ## Page `applyUq(c, deck)`: the costs of the uniques in the runner's deck, in deck order.
