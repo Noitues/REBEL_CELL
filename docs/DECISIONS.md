@@ -5161,3 +5161,21 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   rectangle or square. Not every word gets one.
 - Carried in: WAR CHEST title, HUD label stickers that slap a new sticker over the old on change, books slide to the
   centre to open.
+
+## 2026-12-01 Notebook-table HQ round 3 (DV11 -> DV12)
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv11/dv11_sheet.png): "Another round.  Shrink the title boxes
+  to a comon size that still fits all the titles.  War Chest should be done angled at an upward slant (down left to up
+  right direction) in order to fit. 1. remove the subject and line from the title box (makes it less real, but better
+  for us) 2. don't let the repair sticker cover the wheel 3. we should put workshop in the war chest since its raid 4. I
+  disagree with your issues, I think the covers look great now.  Don't add the extra stuff to the /root cover, just
+  title and the wheel and the repair sticker 5. Now with just books, we need a better arrangement view of the books.
+  Could you iterate a bunch of ideas for that? 6. For the sticker slap down on the HUD, generally ok with it, but let's
+  fade the behind sticker to binary bits. Keep the new one askew is fine."
+- Target state: one shared, smaller title-box size on every cover that still fits every title; WAR CHEST title lettered
+  on an upward slant (lower left to upper right) to fit. No "SUBJECT" label or rule line in the title box. REPAIR
+  sticker placed clear of the wheel. The workshop moves into WAR CHEST (no workshop sheet on the table). Covers
+  (ROSTER, ARCHIVE, WAR CHEST) stay as DV11; /root cover = title + wheel + REPAIR sticker only (no scrawl words, no
+  splats). Several table-arrangement ideas for the books, side by side. HUD: the covered label dissolves into binary
+  bits (0/1 glyphs) after the new askew label lands.
+- Art pass did not raise further cover issues; the existing ROSTER cover's skull stickers stay as the game has them
+  for now (standing no-skulls rule flagged to the designer).
