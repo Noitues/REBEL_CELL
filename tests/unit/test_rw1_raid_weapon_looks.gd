@@ -50,3 +50,12 @@ func test_every_status_file_exists_for_every_type() -> void:
 func test_status_constants_match_file_names() -> void:
 	assert_eq(RaidVehicle.path_of(RaidVehicle.FAST, &"solace", 1.0, RaidVehicle.STATUS_STUNNED), RaidVehicle.DIR + "solace_fast_stunned_hp100.png")
 	assert_eq(RaidVehicle.path_of(RaidVehicle.SWARM, &"halcyon", 0.5, RaidVehicle.STATUS_DISRUPTED), RaidVehicle.DIR + "halcyon_swarm_disrupted_hp050.png")
+
+
+## RW2: the two C6b glyph files exist and are in the manifest (the POD / ORBIT content rows come with the port sync).
+func test_c6b_glyph_files_exist_and_are_in_manifest() -> void:
+	var look: RaidLook = RaidLook.shared()
+	var mf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(look.glyph_dir + "manifest.json"))
+	for id in ["raid_pod", "raid_orbit"]:
+		assert_true(ResourceLoader.exists(look.glyph_dir + id + ".png"), "%s file" % id)
+		assert_true((mf["files"] as Dictionary).has(id + ".png"), "%s in manifest" % id)
