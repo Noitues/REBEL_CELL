@@ -76,20 +76,6 @@
     }
    ],
    "page_rule": "campaign: cellAfterRaid gives each benched operative floor(best active XP gain x 50 / 100)",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "amount": 1,
-     "open_tag": "POWER"
-    },
-    {
-     "face": "RAID",
-     "effect": "bench_xp_pct",
-     "amount": 50,
-     "kept": true
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -145,21 +131,6 @@
     }
    ],
    "page_rule": "stations: moveFree(C,o) is true, so a restation is the free move and has no Heat / credit price (pins still apply)",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "amount": 1,
-     "open_tag": "DELAY"
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 10,
-     "lever": "dugDmg",
-     "kept": true
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -187,20 +158,6 @@
     }
    ],
    "page_rule": "netruns: the first enterSite after a raid (K.ghostArm) is live (K.ghostLive) until toCity: clearHeat (netrun, T3 hack), eliteHeat, deathHeat and the remote-launch Heat are 0",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "first_fight_wedge",
-     "amount": 1,
-     "kept": true
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 1,
-     "lever": "flankFrom"
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -228,21 +185,6 @@
     }
    ],
    "page_rule": "HQ: ws:repair and shop:hq (/root repairs) cost ceil(price / 2), after BLACK BUDGET",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "amount": 1,
-     "open_tag": "BLOCK"
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 1,
-     "lever": "devBarHp",
-     "kept": true
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -270,20 +212,6 @@
     }
    ],
    "page_rule": "campaign: cellLeak(C) shows the route of the raid at the next unfired Heat threshold on the netrun-complete page, or of the queued raid (one step earlier than before)",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "route_preview",
-     "amount": 1,
-     "kept": true
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 1,
-     "lever": "resupplyReroll"
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -311,20 +239,6 @@
     }
    ],
    "page_rule": "campaign: C.offer cards = 3 + cellFx(reward_cards) on every reward page (rewardOffer in finishFight)",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "reward_cards",
-     "amount": 1,
-     "kept": true
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 1,
-     "lever": "resupplyOffers"
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",
@@ -379,20 +293,6 @@
     }
    ],
    "page_rule": "stations: reachInfo / stnFallback treat a site the corp took (state taken) as a tap while the sticker is on: an operative stationed there keeps launching from it with no remote Heat (it sits out raids, as before)",
-   "effects_old": [
-    {
-     "face": "NETRUN",
-     "effect": "open",
-     "amount": 1,
-     "open_tag": "VIRUS"
-    },
-    {
-     "face": "RAID",
-     "effect": "raid_lever",
-     "amount": 10,
-     "lever": "chExposePct"
-    }
-   ],
    "new_1201": true,
    "object_type": "CELL_DOCTRINE",
    "scope": "CAMPAIGN",

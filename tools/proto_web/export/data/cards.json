@@ -593,6 +593,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ABLATIVE.fn",
     "tx": "$fn:TK.CARDS.ABLATIVE.tx",
@@ -700,6 +701,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "ACID CHARGE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ACIDCHARGE.fn",
     "tx": "$fn:TK.CARDS.ACIDCHARGE.tx",
@@ -812,6 +814,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "ACID RAIN",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ACIDRAIN.fn",
     "tx": "$fn:TK.CARDS.ACIDRAIN.tx",
@@ -953,6 +956,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.AEGIS.fn",
     "tx": "$fn:TK.CARDS.AEGIS.tx",
@@ -1091,6 +1095,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ANCHOR.fn",
     "tx": "$fn:TK.CARDS.ANCHOR.tx",
@@ -1229,6 +1234,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ARCHIVE.fn",
     "tx": "$fn:TK.CARDS.ARCHIVE.tx",
@@ -1350,6 +1356,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.AUDIT.fn",
     "tx": "$fn:TK.CARDS.AUDIT.tx",
@@ -1485,6 +1492,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "BARBED WIRE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BARBED.fn",
     "tx": "$fn:TK.CARDS.BARBED.tx",
@@ -1590,6 +1598,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.BARRAGE.fn",
     "tx": "$fn:TK.CARDS.BARRAGE.tx",
@@ -1659,7 +1670,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -1703,6 +1716,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BARRICADE.fn",
     "tx": "$fn:TK.CARDS.BARRICADE.tx",
@@ -1832,6 +1846,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BASTION.fn",
     "tx": "$fn:TK.CARDS.BASTION.tx",
@@ -1947,6 +1962,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BATTERY.fn",
     "tx": "$fn:TK.CARDS.BATTERY.tx",
@@ -2031,6 +2047,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BLACKOUT.fn",
     "tx": "$fn:TK.CARDS.BLACKOUT.tx",
@@ -2143,6 +2160,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BOOTSTRAP.fn",
     "tx": "$fn:TK.CARDS.BOOTSTRAP.tx",
@@ -2224,6 +2242,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok",
+    "breach"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.BREACH.fn",
     "tx": "$fn:TK.CARDS.BREACH.tx",
@@ -2315,6 +2337,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "BREAKWATER",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BREAKWATER.fn",
     "tx": "$fn:TK.CARDS.BREAKWATER.tx",
@@ -2431,6 +2454,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.BROADCAST.fn",
     "tx": "$fn:TK.CARDS.BROADCAST.tx",
@@ -2511,7 +2537,9 @@
     "INTEL"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -2555,6 +2583,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BUFFER.fn",
     "tx": "$fn:TK.CARDS.BUFFER.tx",
@@ -2678,6 +2707,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "BULKHEAD",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BULKHEAD.fn",
     "tx": "$fn:TK.CARDS.BULKHEAD.tx",
@@ -2816,6 +2846,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BULWARK.fn",
     "tx": "$fn:TK.CARDS.BULWARK.tx",
@@ -2938,6 +2969,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BURN.fn",
     "tx": "$fn:TK.CARDS.BURN.tx",
@@ -3018,6 +3050,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.BURST.fn",
     "tx": "$fn:TK.CARDS.BURST.tx",
@@ -3128,6 +3161,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "spin"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.CALIBRATE.fn",
     "tx": "$fn:TK.CARDS.CALIBRATE.tx",
@@ -3194,6 +3230,9 @@
      }
     ]
    },
+   "ops_tags": [
+    "spin"
+   ],
    "object_type": "CARD",
    "scope": "NETRUN",
    "rarity5": "COMMON",
@@ -3246,6 +3285,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CALIBRATION.fn",
     "tx": "$fn:TK.CARDS.CALIBRATION.tx",
@@ -3372,6 +3412,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "CASCADE FAILURE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CASCADE.fn",
     "tx": "$fn:TK.CARDS.CASCADE.tx",
@@ -3510,6 +3551,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CATALYST.fn",
     "tx": "$fn:TK.CARDS.CATALYST.tx",
@@ -3635,6 +3677,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "CLUSTER CHARGE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CLUSTER.fn",
     "tx": "$fn:TK.CARDS.CLUSTER.tx",
@@ -3768,6 +3811,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.COLLECTOR.fn",
     "tx": "$fn:TK.CARDS.COLLECTOR.tx",
@@ -3885,6 +3929,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CONTAGION.fn",
     "tx": "$fn:TK.CARDS.CONTAGION.tx",
@@ -4027,6 +4072,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CONVERGENCE.fn",
     "tx": "$fn:TK.CARDS.CONVERGENCE.tx",
@@ -4148,6 +4194,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "CORDON",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CORDON.fn",
     "tx": "$fn:TK.CARDS.CORDON.tx",
@@ -4254,6 +4301,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "COUNTERMEASURE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.COUNTERMEASURE.fn",
     "tx": "$fn:TK.CARDS.COUNTERMEASURE.tx",
@@ -4373,6 +4421,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "COVERING FIRE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.COVERFIRE.fn",
     "tx": "$fn:TK.CARDS.COVERFIRE.tx",
@@ -4518,6 +4567,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CROSSFIRE.fn",
     "tx": "$fn:TK.CARDS.CROSSFIRE.tx",
@@ -4658,6 +4708,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.CROSSHAIR.fn",
     "tx": "$fn:TK.CARDS.CROSSHAIR.tx",
@@ -4809,6 +4860,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "DAISY CHAIN",
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DAISY.fn",
     "tx": "$fn:TK.CARDS.DAISY.tx",
@@ -4924,6 +4978,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "DATA SPIKE",
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DATASPIKE.fn",
     "tx": "$fn:TK.CARDS.DATASPIKE.tx",
@@ -5031,6 +5088,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "DEAD CODE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEADCODE.fn",
     "tx": "$fn:TK.CARDS.DEADCODE.tx",
@@ -5109,6 +5167,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEADLINE.fn",
     "tx": "$fn:TK.CARDS.DEADLINE.tx",
@@ -5212,6 +5271,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEADLOCK.fn",
     "tx": "$fn:TK.CARDS.DEADLOCK.tx",
@@ -5329,6 +5389,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "DEATH WARRANT",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEATHWARRANT.fn",
     "tx": "$fn:TK.CARDS.DEATHWARRANT.tx",
@@ -5493,6 +5554,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEBUG.fn",
     "tx": "$fn:TK.CARDS.DEBUG.tx",
@@ -5610,6 +5672,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "DEEP SCAN",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEEPSCAN.fn",
     "tx": "$fn:TK.CARDS.DEEPSCAN.tx",
@@ -5732,6 +5795,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DEFRAG.fn",
     "tx": "$fn:TK.CARDS.DEFRAG.tx",
@@ -5806,16 +5870,13 @@
    "scope": "NETRUN",
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
-   "family": [
-    "INTEL"
-   ],
+   "family": [],
    "card_kind": "ATTACK",
    "keywords": [],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
-   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -5858,6 +5919,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DETONATE.fn",
     "tx": "$fn:TK.CARDS.DETONATE.tx",
@@ -5947,7 +6011,9 @@
     "HUNT"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "STARTER",
@@ -5992,6 +6058,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DISARM.fn",
     "tx": "$fn:TK.CARDS.DISARM.tx",
@@ -6098,6 +6167,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DISCHARGE.fn",
     "tx": "$fn:TK.CARDS.DISCHARGE.tx",
@@ -6236,6 +6308,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DISSOLVE.fn",
     "tx": "$fn:TK.CARDS.DISSOLVE.tx",
@@ -6396,6 +6469,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.DOMINO.fn",
     "tx": "$fn:TK.CARDS.DOMINO.tx",
@@ -6467,7 +6543,9 @@
     "MOMENTUM"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -6515,6 +6593,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DOSSIER.fn",
     "tx": "$fn:TK.CARDS.DOSSIER.tx",
@@ -6642,6 +6721,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.DYNAMO.fn",
     "tx": "$fn:TK.CARDS.DYNAMO.tx",
@@ -6760,6 +6840,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.EXECUTE.fn",
     "tx": "$fn:TK.CARDS.EXECUTE.tx",
@@ -6946,6 +7027,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.EXPLOIT.fn",
     "tx": "$fn:TK.CARDS.EXPLOIT.tx",
@@ -7093,6 +7177,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.EXPOSE.fn",
     "tx": "$fn:TK.CARDS.EXPOSE.tx",
@@ -7181,6 +7266,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "FACTORY RESET",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FACTORYRESET.fn",
     "tx": "$fn:TK.CARDS.FACTORYRESET.tx",
@@ -7306,6 +7392,9 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FALLOUT.fn",
     "tx": "$fn:TK.CARDS.FALLOUT.tx",
@@ -7421,7 +7510,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -7465,6 +7556,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "FALSE FLAG",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FALSEFLAG.fn",
     "tx": "$fn:TK.CARDS.FALSEFLAG.tx",
@@ -7581,6 +7673,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "FEEDBACK LOOP",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FEEDBACK.fn",
     "tx": "$fn:TK.CARDS.FEEDBACK.tx",
@@ -7707,6 +7800,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FEINT.fn",
     "tx": "$fn:TK.CARDS.FEINT.tx",
@@ -7816,6 +7910,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "FIELD REPAIR",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FIELDREPAIR.fn",
     "tx": "$fn:TK.CARDS.FIELDREPAIR.tx",
@@ -7928,6 +8023,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FIREBREAK.fn",
     "tx": "$fn:TK.CARDS.FIREBREAK.tx",
@@ -8034,6 +8130,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FIRESTORM.fn",
     "tx": "$fn:TK.CARDS.FIRESTORM.tx",
@@ -8119,7 +8218,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -8167,6 +8268,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FLATLINE.fn",
     "tx": "$fn:TK.CARDS.FLATLINE.tx",
@@ -8292,6 +8396,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FLYWHEEL.fn",
     "tx": "$fn:TK.CARDS.FLYWHEEL.tx",
@@ -8392,6 +8497,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "FOCUSED FIRE",
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FOCUSEDFIRE.fn",
     "tx": "$fn:TK.CARDS.FOCUSEDFIRE.tx",
@@ -8524,6 +8632,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "FOLLOW-UP",
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FOLLOWUP.fn",
     "tx": "$fn:TK.CARDS.FOLLOWUP.tx",
@@ -8662,6 +8773,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FOOTHOLD.fn",
     "tx": "$fn:TK.CARDS.FOOTHOLD.tx",
@@ -8777,6 +8889,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FORTIFY.fn",
     "tx": "$fn:TK.CARDS.FORTIFY.tx",
@@ -8892,6 +9005,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.FRACTURE.fn",
     "tx": "$fn:TK.CARDS.FRACTURE.tx",
@@ -9000,6 +9116,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "FUSION CORE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.FUSION.fn",
     "tx": "$fn:TK.CARDS.FUSION.tx",
@@ -9109,6 +9226,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.GLITCH.fn",
     "tx": "$fn:TK.CARDS.GLITCH.tx",
@@ -9190,6 +9308,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "GRID TIE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.GRIDTIE.fn",
     "tx": "$fn:TK.CARDS.GRIDTIE.tx",
@@ -9294,6 +9413,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.GUARD.fn",
     "tx": "$fn:TK.CARDS.GUARD.tx",
@@ -9439,6 +9559,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "GUN LINE",
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.GUNLINE.fn",
     "tx": "$fn:TK.CARDS.GUNLINE.tx",
@@ -9538,7 +9661,9 @@
     "SURGE"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -9580,6 +9705,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "HANDSHAKE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.HANDSHAKE.fn",
     "tx": "$fn:TK.CARDS.HANDSHAKE.tx",
@@ -9658,6 +9784,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.HARDPOINT.fn",
     "tx": "$fn:TK.CARDS.HARDPOINT.tx",
@@ -9807,6 +9934,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.HIJACK.fn",
     "tx": "$fn:TK.CARDS.HIJACK.tx",
@@ -9942,6 +10070,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "HOT BOOT",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.HOTBOOT.fn",
     "tx": "$fn:TK.CARDS.HOTBOOT.tx",
@@ -10077,6 +10206,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "HUNTER-KILLER",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.HUNTER.fn",
     "tx": "$fn:TK.CARDS.HUNTER.tx",
@@ -10211,6 +10341,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.INCUBATE.fn",
     "tx": "$fn:TK.CARDS.INCUBATE.tx",
@@ -10316,6 +10447,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "IRON CURTAIN",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.IRONCURTAIN.fn",
     "tx": "$fn:TK.CARDS.IRONCURTAIN.tx",
@@ -10442,6 +10574,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.JAM.fn",
     "tx": "$fn:TK.CARDS.JAM.tx",
@@ -10559,6 +10692,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "KILL LIST",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.KILLLIST.fn",
     "tx": "$fn:TK.CARDS.KILLLIST.tx",
@@ -10692,6 +10826,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.KILLZONE.fn",
     "tx": "$fn:TK.CARDS.KILLZONE.tx",
@@ -10818,6 +10953,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "LASER SIGHT",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.LASERSIGHT.fn",
     "tx": "$fn:TK.CARDS.LASERSIGHT.tx",
@@ -10921,6 +11057,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "LEAK",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.LEAK.fn",
     "tx": "$fn:TK.CARDS.LEAK.tx",
@@ -10999,6 +11136,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.LEECH.fn",
     "tx": "$fn:TK.CARDS.LEECH.tx",
@@ -11111,6 +11251,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.LOCKDOWN.fn",
     "tx": "$fn:TK.CARDS.LOCKDOWN.tx",
@@ -11225,6 +11368,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "LOCK-ON",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.LOCKON.fn",
     "tx": "$fn:TK.CARDS.LOCKON.tx",
@@ -11327,6 +11471,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.METRONOME.fn",
     "tx": "$fn:TK.CARDS.METRONOME.tx",
@@ -11450,6 +11595,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "MIND MELD",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.MINDMELD.fn",
     "tx": "$fn:TK.CARDS.MINDMELD.tx",
@@ -11581,6 +11727,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "MIRROR PLATE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.MIRRORPLATE.fn",
     "tx": "$fn:TK.CARDS.MIRRORPLATE.tx",
@@ -11704,6 +11851,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.MOMENTUM.fn",
     "tx": "$fn:TK.CARDS.MOMENTUM.tx",
@@ -11846,6 +11994,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.NECROSIS.fn",
     "tx": "$fn:TK.CARDS.NECROSIS.tx",
@@ -11941,6 +12090,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "nudge",
+    "spin"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.NUDGE.fn",
     "tx": "$fn:TK.CARDS.NUDGE.tx",
@@ -11993,7 +12146,8 @@
     ]
    },
    "ops_tags": [
-    "nudge"
+    "nudge",
+    "spin"
    ],
    "object_type": "CARD",
    "scope": "NETRUN",
@@ -12047,6 +12201,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "OPEN WIDE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OPENWIDE.fn",
     "tx": "$fn:TK.CARDS.OPENWIDE.tx",
@@ -12157,6 +12312,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.OPPORTUNIST.fn",
     "tx": "$fn:TK.CARDS.OPPORTUNIST.tx",
@@ -12313,6 +12471,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "ORBITAL STRIKE",
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.ORBITAL.fn",
     "tx": "$fn:TK.CARDS.ORBITAL.tx",
@@ -12363,7 +12524,9 @@
     "STEER"
    ],
    "card_kind": "POS",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -12407,6 +12570,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OUTBREAK.fn",
     "tx": "$fn:TK.CARDS.OUTBREAK.tx",
@@ -12515,6 +12679,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OVERCLOCK.fn",
     "tx": "$fn:TK.CARDS.OVERCLOCK.tx",
@@ -12615,6 +12780,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OVERDRIVE.fn",
     "tx": "$fn:TK.CARDS.OVERDRIVE.tx",
@@ -12701,6 +12867,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OVERFLOW.fn",
     "tx": "$fn:TK.CARDS.OVERFLOW.tx",
@@ -12811,6 +12978,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe",
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.OVERLOAD.fn",
     "tx": "$fn:TK.CARDS.OVERLOAD.tx",
@@ -12852,7 +13023,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "ADJ",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -12898,6 +13071,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.OVERWATCH.fn",
     "tx": "$fn:TK.CARDS.OVERWATCH.tx",
@@ -13019,6 +13193,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.PANDEMIC.fn",
     "tx": "$fn:TK.CARDS.PANDEMIC.tx",
@@ -13149,6 +13324,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.PATCH.fn",
     "tx": "$fn:TK.CARDS.PATCH.tx",
@@ -13246,6 +13422,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.PAYLOAD.fn",
     "tx": "$fn:TK.CARDS.PAYLOAD.tx",
@@ -13337,6 +13514,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.PINCER.fn",
     "tx": "$fn:TK.CARDS.PINCER.tx",
@@ -13479,6 +13659,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.PINPOINT.fn",
     "tx": "$fn:TK.CARDS.PINPOINT.tx",
@@ -13598,6 +13781,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.PROBE.fn",
     "tx": "$fn:TK.CARDS.PROBE.tx",
@@ -13703,6 +13887,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.PROFILE.fn",
     "tx": "$fn:TK.CARDS.PROFILE.tx",
@@ -13838,6 +14023,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.RAMPAGE.fn",
     "tx": "$fn:TK.CARDS.RAMPAGE.tx",
@@ -13954,6 +14142,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.REACTOR.fn",
     "tx": "$fn:TK.CARDS.REACTOR.tx",
@@ -14084,6 +14273,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.RECURSION.fn",
     "tx": "$fn:TK.CARDS.RECURSION.tx",
@@ -14185,6 +14375,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.RECYCLE.fn",
     "tx": "$fn:TK.CARDS.RECYCLE.tx",
@@ -14315,6 +14506,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.REDLINE.fn",
     "tx": "$fn:TK.CARDS.REDLINE.tx",
@@ -14440,6 +14632,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.REVERSE.fn",
     "tx": "$fn:TK.CARDS.REVERSE.tx",
@@ -14542,6 +14735,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.RICOCHET.fn",
     "tx": "$fn:TK.CARDS.RICOCHET.tx",
@@ -14659,6 +14855,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ROOTKIT.fn",
     "tx": "$fn:TK.CARDS.ROOTKIT.tx",
@@ -14750,6 +14947,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.ROT.fn",
     "tx": "$fn:TK.CARDS.ROT.tx",
@@ -14859,6 +15057,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "RUST BOMB",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.RUSTBOMB.fn",
     "tx": "$fn:TK.CARDS.RUSTBOMB.tx",
@@ -14950,6 +15149,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SALVAGE.fn",
     "tx": "$fn:TK.CARDS.SALVAGE.tx",
@@ -15102,6 +15302,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SALVO.fn",
     "tx": "$fn:TK.CARDS.SALVO.tx",
@@ -15159,7 +15362,9 @@
     "SURGE"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -15203,6 +15408,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "SANCTUARY",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SANCTUARY.fn",
     "tx": "$fn:TK.CARDS.SANCTUARY.tx",
@@ -15313,6 +15519,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SANDBAG.fn",
     "tx": "$fn:TK.CARDS.SANDBAG.tx",
@@ -15449,6 +15656,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe",
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SCATTER.fn",
     "tx": "$fn:TK.CARDS.SCATTER.tx",
@@ -15520,7 +15731,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "ADJ",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -15562,6 +15775,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SCRAMBLE.fn",
     "tx": "$fn:TK.CARDS.SCRAMBLE.tx",
@@ -15666,6 +15882,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SHOCK.fn",
     "tx": "$fn:TK.CARDS.SHOCK.tx",
@@ -15777,6 +15994,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SHOCKWAVE.fn",
     "tx": "$fn:TK.CARDS.SHOCKWAVE.tx",
@@ -15867,7 +16087,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -15911,6 +16133,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "SHORT FUSE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SHORTFUSE.fn",
     "tx": "$fn:TK.CARDS.SHORTFUSE.tx",
@@ -16029,6 +16252,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SHOVE.fn",
     "tx": "$fn:TK.CARDS.SHOVE.tx",
@@ -16130,6 +16354,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "aoe",
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SHRAPNEL.fn",
     "tx": "$fn:TK.CARDS.SHRAPNEL.tx",
@@ -16207,7 +16435,9 @@
     "BLAST"
    ],
    "card_kind": "ATTACK",
-   "keywords": [],
+   "keywords": [
+    "AREA"
+   ],
    "card_target": "ADJ",
    "lifetime": "DECK",
    "origin": "REWARD",
@@ -16251,6 +16481,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SHRED.fn",
     "tx": "$fn:TK.CARDS.SHRED.tx",
@@ -16370,6 +16603,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SIGHTLINE.fn",
     "tx": "$fn:TK.CARDS.SIGHTLINE.tx",
@@ -16510,6 +16746,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "SIGNAL LOSS",
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SIGNALLOSS.fn",
     "tx": "$fn:TK.CARDS.SIGNALLOSS.tx",
@@ -16632,6 +16871,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SIPHON.fn",
     "tx": "$fn:TK.CARDS.SIPHON.tx",
@@ -16725,6 +16965,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SKIM.fn",
     "tx": "$fn:TK.CARDS.SKIM.tx",
@@ -16819,6 +17060,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SLEDGE.fn",
     "tx": "$fn:TK.CARDS.SLEDGE.tx",
@@ -16954,6 +17198,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SLIPSTREAM.fn",
     "tx": "$fn:TK.CARDS.SLIPSTREAM.tx",
@@ -17077,6 +17322,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "SLOW BURN",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SLOWBURN.fn",
     "tx": "$fn:TK.CARDS.SLOWBURN.tx",
@@ -17250,6 +17496,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SNOWBALL.fn",
     "tx": "$fn:TK.CARDS.SNOWBALL.tx",
@@ -17350,6 +17597,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "SOFT SPOT",
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SOFTSPOT.fn",
     "tx": "$fn:TK.CARDS.SOFTSPOT.tx",
@@ -17490,6 +17740,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "SPILLWAY",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SPILLWAY.fn",
     "tx": "$fn:TK.CARDS.SPILLWAY.tx",
@@ -17665,6 +17916,10 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok",
+    "splice"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SPLICE.fn",
     "tx": "$fn:TK.CARDS.SPLICE.tx",
@@ -17758,6 +18013,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SPOOF.fn",
     "tx": "$fn:TK.CARDS.SPOOF.tx",
@@ -17878,6 +18136,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SPORE.fn",
     "tx": "$fn:TK.CARDS.SPORE.tx",
@@ -18007,6 +18266,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SPOTLIGHT.fn",
     "tx": "$fn:TK.CARDS.SPOTLIGHT.tx",
@@ -18116,6 +18376,9 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "disabler"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.STALL.fn",
     "tx": "$fn:TK.CARDS.STALL.tx",
@@ -18223,6 +18486,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SUPPRESSION.fn",
     "tx": "$fn:TK.CARDS.SUPPRESSION.tx",
@@ -18361,6 +18625,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.SURGE.fn",
     "tx": "$fn:TK.CARDS.SURGE.tx",
@@ -18495,6 +18762,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SWEEP.fn",
     "tx": "$fn:TK.CARDS.SWEEP.tx",
@@ -18572,16 +18840,13 @@
    "scope": "NETRUN",
    "rarity5": "COMMON",
    "class": "NEUTRAL",
-   "family": [
-    "INTEL"
-   ],
+   "family": [],
    "card_kind": "ATTACK",
    "keywords": [],
    "card_target": "NONE",
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
-   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [
@@ -18621,6 +18886,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": "SYSTEM CALL",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.SYSCALL.fn",
     "tx": "$fn:TK.CARDS.SYSCALL.tx",
@@ -18717,6 +18983,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TAG.fn",
     "tx": "$fn:TK.CARDS.TAG.tx",
@@ -18830,6 +19097,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TEMPO ENGINE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TEMPOENGINE.fn",
     "tx": "$fn:TK.CARDS.TEMPOENGINE.tx",
@@ -18952,6 +19220,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TETHER LINE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TETHERLINE.fn",
     "tx": "$fn:TK.CARDS.TETHERLINE.tx",
@@ -19062,6 +19331,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TIME BOMB",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TIMEBOMB.fn",
     "tx": "$fn:TK.CARDS.TIMEBOMB.tx",
@@ -19201,6 +19471,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TIME LOCK",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TIMELOCK.fn",
     "tx": "$fn:TK.CARDS.TIMELOCK.tx",
@@ -19325,6 +19596,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "TOLL",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TOLL.fn",
     "tx": "$fn:TK.CARDS.TOLL.tx",
@@ -19405,6 +19677,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TOXIN.fn",
     "tx": "$fn:TK.CARDS.TOXIN.tx",
@@ -19510,6 +19783,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": "TRIAGE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TRIAGE.fn",
     "tx": "$fn:TK.CARDS.TRIAGE.tx",
@@ -19595,6 +19869,9 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [
+    "backdoor_ok"
+   ],
    "code": {
     "fn": "$fn:TK.CARDS.TRIANGULATE.fn",
     "tx": "$fn:TK.CARDS.TRIANGULATE.tx",
@@ -19714,6 +19991,7 @@
    "has_ok_rule": true,
    "has_why": true,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TRIPWIRE.fn",
     "tx": "$fn:TK.CARDS.TRIPWIRE.tx",
@@ -19835,6 +20113,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TWIN BREACH",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.TWIN.fn",
     "tx": "$fn:TK.CARDS.TWIN.tx",
@@ -19954,6 +20233,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "KINETIC WALL",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_BLOCK.fn",
     "tx": "$fn:TK.CARDS.U_BLOCK.tx",
@@ -20040,6 +20320,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "UNBROKEN LINE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_CHAIN.fn",
     "tx": "$fn:TK.CARDS.U_CHAIN.tx",
@@ -20129,6 +20410,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "DEAD HAND",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_DEAD.fn",
     "tx": "$fn:TK.CARDS.U_DEAD.tx",
@@ -20172,9 +20454,7 @@
    "scope": "NETRUN",
    "rarity5": "UNIQUE",
    "class": "SAPPER",
-   "family": [
-    "BLAST"
-   ],
+   "family": [],
    "card_kind": "POWER",
    "keywords": [
     "EXHAUST"
@@ -20183,7 +20463,6 @@
    "lifetime": "DECK",
    "origin": "REWARD",
    "enters": "DRAW",
-   "new_1201": true,
    "hook": {
     "trigger": "ON_PLAY",
     "filters": [],
@@ -20219,6 +20498,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "DEAD AIR",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_DISABLE.fn",
     "tx": "$fn:TK.CARDS.U_DISABLE.tx",
@@ -20304,6 +20584,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "DOUBLE TAP",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_DOUBLE.fn",
     "tx": "$fn:TK.CARDS.U_DOUBLE.tx",
@@ -20389,6 +20670,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "ECHO CHAMBER",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_ECHO.fn",
     "tx": "$fn:TK.CARDS.U_ECHO.tx",
@@ -20474,6 +20756,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "FIRST STRIKE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_ENERGY.fn",
     "tx": "$fn:TK.CARDS.U_ENERGY.tx",
@@ -20589,6 +20872,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "CROSSFIRE NEXUS",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_FIRE.fn",
     "tx": "$fn:TK.CARDS.U_FIRE.tx",
@@ -20674,6 +20958,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "MASTER KEY",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_KEY.fn",
     "tx": "$fn:TK.CARDS.U_KEY.tx",
@@ -20762,6 +21047,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "SPREADING BRAND",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_MARK.fn",
     "tx": "$fn:TK.CARDS.U_MARK.tx",
@@ -20848,6 +21134,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "PLAGUE HEART",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_PLAGUE.fn",
     "tx": "$fn:TK.CARDS.U_PLAGUE.tx",
@@ -20934,6 +21221,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TARGETING SUITE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_PTR.fn",
     "tx": "$fn:TK.CARDS.U_PTR.tx",
@@ -21019,6 +21307,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "WILDFIRE",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_SPLASH.fn",
     "tx": "$fn:TK.CARDS.U_SPLASH.tx",
@@ -21104,6 +21393,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": "TWIN SOUL",
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.U_TWICE.fn",
     "tx": "$fn:TK.CARDS.U_TWICE.tx",
@@ -21199,6 +21489,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.VIRUS.fn",
     "tx": "$fn:TK.CARDS.VIRUS.tx",
@@ -21307,6 +21598,7 @@
    "has_ok_rule": true,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.WARPATH.fn",
     "tx": "$fn:TK.CARDS.WARPATH.tx",
@@ -21446,6 +21738,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.WEAKEN.fn",
     "tx": "$fn:TK.CARDS.WEAKEN.tx",
@@ -21551,6 +21844,7 @@
    "has_ok_rule": false,
    "has_why": false,
    "nm": null,
+   "tags": [],
    "code": {
     "fn": "$fn:TK.CARDS.WORM.fn",
     "tx": "$fn:TK.CARDS.WORM.tx",

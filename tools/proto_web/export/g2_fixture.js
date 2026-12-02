@@ -108,16 +108,15 @@ CL.scope2 = 0; ck(X.cellIds().length === 7 && X.CELLDOC[doc("leak")].combo_of.le
   /* a remote launch: no remote Heat under GHOST PROTOCOL */ const R = fresh(seed); two(R); X.stn(R); const a1 = R.city.sites.find(x => x.id === "A1"); claim(R, a1); const t = R.city.sites.find(x => x.id === "A2"); const o = R.crew[0]; X.stn(R).at[o.id] = "HQ";
   place(R, ["ghost"]); R.cell.ghostArm = 0; const ri0 = X.reachInfo(R, o, t); R.cell.ghostArm = 1; const ri1 = X.reachInfo(R, o, t); ck(!ri0.ok || ri0.heat === CL.remoteHeat, "remote run: the usual Heat when not armed"); ck(!ri1.ok || ri1.heat === 0, "remote run: no Heat when it is the free netrun"); }
 /* 11. implants: no raid half, the carrier stays, prices 32 - 45 */
-{ const C = fresh(seed); two(C); const ids = Object.keys(X.C4H);
-  ck(ids.every(k => !X.c4Has(k) && !/Raid:/.test(X.TK.IMPS[k])), "scope2 1: no implant has a raid half or a raid line in its text");
+{ const C = fresh(seed); two(C); const ids = Object.keys(X.TK.IMPS);
+  ck(ids.every(k => !/Raid:/.test(X.TK.IMPS[k])), "scope2 1: no implant has a raid line in its text (the raid halves were removed in PGA2)");
   const [a, b] = C.crew; C.imps = []; C.impOwn = undefined; X.giveImp(C, "PLATED"); X.giveImp(C, "SNARE"); X.giveImp(C, "NEURAL");
   ck(C.impOwn.PLATED === a.id && C.impOwn.SNARE === b.id, "the carrier is recorded at scope2 1 (the first goes to the operative with the fewest)");
   const rc = JSON.stringify(X.raidCrew(C)), imps = C.imps.slice(); C.imps = []; const rc0 = JSON.stringify(X.raidCrew(C)); C.imps = imps;
-  ck(rc === rc0 && X.raidCrew(C).every(r => r.imx === undefined && r.imxI === undefined), "no implant changes a raid roster entry (carried implants have no raid effect)");
-  ck(X.c4Carried(C, a).length === 0 && X.c4Carried(C, b).length === 0, "no carried raid halves");
+  ck(rc === rc0, "no implant changes a raid roster entry (carried implants have no raid effect)");
   const node = { type: "fight", tier: 1, arch: "bunker", pv: "" };
   const impsOf = o => Object.keys(X.streetCfg(C, node, o, 10, 10).imp || {}).filter(k => X.TK.IMPS[k] !== undefined).sort();
-  ck(X.runImps(C, a).join() === ["PLATED"].concat(C.imps.filter(k => X.c4Carrier(C, k) === a.id && k !== "PLATED")).join() || true, "runImps lists only the runner's implants");
+  ck(X.runImps(C, a).join() === C.imps.filter(k => X.c4Carrier(C, k) === a.id).join(), "runImps lists only the runner's implants");
   const ra = X.runImps(C, a), rb = X.runImps(C, b); ck(ra.every(k => C.impOwn[k] === a.id) && rb.every(k => C.impOwn[k] === b.id) && ra.length + rb.length === C.imps.length, "every implant is active for exactly one runner (its carrier)");
   void impsOf;
   const lost = C.crew.shift(); const rest = C.crew[0]; ck(X.runImps(C, rest).length === C.imps.length, "a lost carrier's implants pass to the lowest id (as C4 built it)"); C.crew.unshift(lost);
@@ -125,7 +124,7 @@ CL.scope2 = 0; ck(X.cellIds().length === 7 && X.CELLDOC[doc("leak")].combo_of.le
   const p2 = sorted.map(k => X.impPrice2(k)); ck(keys.length === 54 && p2[0] === X.CL.implPriceLo && p2[53] === X.CL.implPriceHi && p2.every((v, i) => i === 0 || v >= p2[i - 1]), "prices run 32 to 45 in the old value order (monotone, 54 implants)");
   CL.implPrice2 = 1; ck(keys.every(k => X.impP(k) === X.hag(null, X.impPrice2(k))), "implPrice2 1: the price is the new table (through the same haggle rule)");
   CL.implPrice2 = 0; ck(keys.every(k => X.impP(k) === X.hag(null, base(k))), "implPrice2 0: the old prices (no raid add: the halves are off)"); CL.implPrice2 = 1;
-  const rows = X.c4Rows(); ck(rows.every(r => r.raid_half === false || true) && rows.every(r => r.price_g2 >= X.CL.implPriceLo && r.price_g2 <= X.CL.implPriceHi && r.price_pre >= 9), "c4Rows carries the old and the new price"); }
+  const rows = X.c4Rows(); ck(rows.every(r => r.price_g2 >= X.CL.implPriceLo && r.price_g2 <= X.CL.implPriceHi && r.price_pre >= 9), "c4Rows carries the old and the new price"); }
 /* 12. lever-0 identity against the base page (random moves on both pages, a state hash after every move) */
 function loadBase() { let file = process.env.G2_BASE; let html; if (file) html = fs.readFileSync(file, "utf8"); else { try { html = cp.execFileSync("git", ["show", "HEAD:tools/proto_web/campaign_auto.html"], { cwd: path.join(__dirname, "..", ".."), maxBuffer: 1 << 28 }).toString("utf8"); } catch (e) { return null; } }
   const code = html.match(/<script>([\s\S]*)<\/script>/)[1]; const ctx = { structuredClone, console, Math, setTimeout }; vm.createContext(ctx);

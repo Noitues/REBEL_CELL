@@ -10,7 +10,7 @@ Verdict: SAME = the tag read selects exactly the objects the name read selects t
 DIFF = a different set (NOT switched at either lever value; the objects that enter or leave are listed for a ruling). NO TAG = no tag of the schema selects the
 set (the name IS the object, a text-only partner list, or a bot value): not a read of another object's tag, listed so the next drop knows.
 
-Counts (FX1, page v67-1; FX2 v67-2 changes row U2 only; C6b v73-1 adds H13, H14 and the pod to U2): SAME 13 rows (W1, R1, R1b, 8 chain groups, U1, K1), SAME2 7 rows (switched by lever `tagReads2`: 5 chain groups naming BLOCK or MEND, U2, K2), DIFF 4 rows (SHRED + ANY, U1b, K3, S1), NO TAG 14 rows (H1 to H14).
+Counts (FX1, page v67-1; FX2 v67-2 changes row U2 only; C6b v73-1 adds H13, H14 and the pod to U2): SAME 23 rows (W1, R1, R1b, 8 chain groups, U1, K1, and the ten P rows of PGA2: nine objects, two of them one tag), SAME2 7 rows (switched by lever `tagReads2`: 5 chain groups naming BLOCK or MEND, U2, K2), DIFF 4 rows (SHRED + ANY, U1b, K3, S1), NO TAG 14 rows (H1 to H14).
 
 **FX1 (designer 2026-12-01, B5 "B. If we are getting interactions we don't want, we should consider new tags")**: three name reads moved to the tag, lever `tagReads2` (campaign, 1; 0 = the name reads of v66-1). The SAME2 rows below are the rows that moved; their "side effects" column lists every OTHER object whose behavior changes, so an unwanted interaction can be answered with a new tag.
 
@@ -24,6 +24,18 @@ Counts (FX1, page v67-1; FX2 v67-2 changes row U2 only; C6b v73-1 adds H13, H14 
 | U1 | `resolveRound` `dmgOf` (TANK talent) | `u.k === "H" \|\| u.k === "R"` | enemy `armor > 0` (`enemies.json` `armor`; Heavy 1, Riot 2) | 10 units |
 | K1 | `TK` `cost0` / `costNote` (HACKER class synergy: MARK cards cost less), `play` (GUNNER: first CHAIN card), EXPLOIT / MOMENTUM (`s.kinds`), POWER reads in `cost0`, `why`, `play`, `up2Cost`, `afterPlay`, `rollOffer`, `rollPowers`, `transformPool`, SYSCALL | `kd === "MARK" / "CHAIN" / "POWER"` and `s.kinds.MARK / CHAIN` | `famIs(kd, family)`: `TAGDATA.fight_tag_family` (MARK -> HUNT, CHAIN -> MOMENTUM, POWER -> RIG; one fight tag per family) | 180 cards |
 
+## SAME, PGA2 (page v77-1, designer 2026-12-02 audit answer 5 A "combos key on tags, not names"; no lever, the sets are equal so no golden moved)
+Source: `TK.CARDTAGS` (card id -> tags; the same table is in `ops/cards.ops.json` as `tags`, checked). A payoff reads `TK.hasTag(card, tag)`. `tag_reads_check.js` rows P:* prove old set = new set per object and fail when a name read of BREACH / SPLICE / the area or disabler lists comes back.
+| id | where (function) | name read before | tag read now | objects (old set = new set) |
+|---|---|---|---|---|
+| P:TWIN | `play` (the power TWIN) | `c.k === "BREACH"` | tag breach | BREACH (1) |
+| P:U_KEY | `cost0`, `canTarget`, SPLICE's draw | `c.k === "SPLICE"` | tag splice | SPLICE (1) |
+| P:BACKDOOR | `canTarget` (BACKDOOR implant) | every card of target kind adj (its text named 5) | tag backdoor_ok = the [NEXT] payloads | 24 cards, equal to the adj set |
+| P:GYROSTAB | NUDGE's draw | inside the NUDGE card's fn | tag nudge | NUDGE (1) |
+| P:LONGNUDGE, P:SNAPNUDGE | `nudgeInfo` | inside the fns of NUDGE and CALIBRATE | tag spin | NUDGE, CALIBRATE (2) |
+| P:ROOTACCESS, P:SNARE | `play`, `afterPlay` via `isDisabler` | name list DISABLERS (7); at `tagReads2` 1 the JAM family (unchanged, row K2) | tag disabler | 7 names (SCRAMBLE DISARM SPOOF LOCKDOWN STALL SIGNALLOSS FLATLINE) |
+| P:SHAPED, P:CLUSTERPACK | `s.aoe` in `play`, `afterPlay` | name list AOE_CARDS (13) | tag aoe = keyword AREA (new, in `tags.json` and `cards.json`) | 13 names |
+
 ## SAME2 (FX1: switched by `tagReads2` 1; 0 = the name read; a ruled move, so the tag read selects a DIFFERENT set than the name and the side effects are listed)
 | id | where (function) | name read (lever 0) | tag read (lever 1, the engine) | side effects: every other object whose behavior changes (name: before -> after) |
 |---|---|---|---|---|
@@ -35,7 +47,7 @@ Counts (FX1, page v67-1; FX2 v67-2 changes row U2 only; C6b v73-1 adds H13, H14 
 | id | where | name read | tag read would be | enters / leaves |
 |---|---|---|---|---|
 | C: SHRED + ANY | `chainsReady` group `[SNIPE, BOMBARD, SLOW, BLOCK, DAMAGE]` | role DAMAGE (a plain gun) | DAMAGE has no family (colorless) | LEAVES: every crew whose only matching item is a plain gun; ENTERS DRONE, MENDER via GUARD |
-| K3 | `TK.AOE_CARDS` (shield cut, CLUSTER PACK) | OVERLOAD SALVO DETONATE SHRAPNEL BARRAGE FIRESTORM ORBITAL SCATTER SHOCKWAVE FALLOUT DOMINO BROADCAST GUNLINE | family BLAST (fight tag SPLASH) | ENTERS none; LEAVES OVERLOAD, SALVO (no card row), DETONATE (MARK), ORBITAL (POS), DOMINO (CHAIN), BROADCAST (DRAW), GUNLINE (FIRE) |
+| K3 | the area list (shield cut, CLUSTER PACK; now the tag aoe, row P:SHAPED) | OVERLOAD SALVO DETONATE SHRAPNEL BARRAGE FIRESTORM ORBITAL SCATTER SHOCKWAVE FALLOUT DOMINO BROADCAST GUNLINE | family BLAST (fight tag SPLASH) | ENTERS none; LEAVES OVERLOAD, SALVO (no card row), DETONATE (MARK), ORBITAL (POS), DOMINO (CHAIN), BROADCAST (DRAW), GUNLINE (FIRE) |
 | S1 | `stackSum` (EXPOSED, WEAKENED, CORRODE, TETHER, BRITTLE) | five status names | state_id in {CORRODE, EXPOSED, WEAKENED, MARKED} | ENTERS TRACED (state_id MARKED, like TETHER) |
 
 ## NO TAG (not switched; nothing to read)

@@ -263,7 +263,7 @@
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
-   "price_credits_old": 20,
+   "price_credits_old": 16,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -397,7 +397,7 @@
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
-   "price_credits_old": 22,
+   "price_credits_old": 18,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -480,7 +480,7 @@
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
-   "price_credits_old": 22,
+   "price_credits_old": 18,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -647,7 +647,7 @@
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
-   "price_credits_old": 20,
+   "price_credits_old": 16,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -695,21 +695,34 @@
    "name": "OVERCLOCKED CORTEX",
    "rarity": "uncommon",
    "price_credits": 33,
-   "text": "Overclocked cortex: start every fight with FOCUS 1.",
+   "text": "Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1.",
    "spike": false,
    "build": "FIRE",
    "plus": "start with THORNS 1 (FIRE bonus)",
-   "price_credits_old": 21,
+   "price_credits_old": 17,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Overclocked cortex: start every fight with FOCUS 1.",
+   "trigger": "ON_FIRE",
    "ops": {
     "base": [
      {
-      "op": "start_status",
-      "sel": "runner",
-      "st": "FOCUS",
-      "n": 1,
-      "mode": "set"
+      "op": "trigger",
+      "on": "fire.ours",
+      "once": "fight",
+      "if": {
+       "c": "seg_fired_twice"
+      },
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "FOCUS",
+        "n": {
+         "lv": "trigFocus"
+        }
+       }
+      ]
      }
     ]
    },
@@ -723,8 +736,10 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
-    "filters": [],
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
     "verb": "APPLY",
     "scaler": null
    }
@@ -786,21 +801,29 @@
    "name": "DEEP WELL",
    "rarity": "common",
    "price_credits": 26,
-   "text": "Deep well: +1 energy on the first turn of every fight (ENERGY).",
+   "text": "Deep well: when you skip a payload reward, your next fight starts with +2 energy (ENERGY).",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
    "price_credits_old": 10,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Deep well: +1 energy on the first turn of every fight (ENERGY).",
+   "trigger": "ON_REWARD",
    "ops": {
     "base": [
      {
-      "op": "start_mod",
-      "field": "energy_turn1",
-      "n": {
-       "lv": "deepWell"
-      }
+      "op": "trigger",
+      "on": "reward.skip",
+      "then": [
+       {
+        "op": "start_mod",
+        "field": "energy_turn1",
+        "n": {
+         "lv": "trigSkipEn"
+        }
+       }
+      ]
      }
     ]
    },
@@ -814,7 +837,7 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
+    "trigger": "ON_REWARD",
     "filters": [],
     "verb": "MODIFY_RULE",
     "scaler": null
@@ -864,23 +887,26 @@
    "name": "DOSSIER CHIP",
    "rarity": "uncommon",
    "price_credits": 29,
-   "text": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).",
+   "text": "Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK).",
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
-   "price_credits_old": 19,
+   "price_credits_old": 15,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).",
+   "trigger": "ON_POINTER_LANDS",
    "ops": {
     "base": [
      {
       "op": "trigger",
-      "on": "fight.start",
+      "on": "pointer.lands_corp",
+      "once": "fight",
       "then": [
        {
         "op": "mark",
-        "sel": "corp_weakest",
-        "n_sel": 2
+        "sel": "it",
+        "n_sel": 1
        }
       ]
      }
@@ -896,8 +922,10 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
-    "filters": [],
+    "trigger": "ON_POINTER_LANDS",
+    "filters": [
+     "IF_COUNT"
+    ],
     "verb": "APPLY",
     "scaler": null
    }
@@ -907,21 +935,30 @@
    "name": "SHROUD EMITTER",
    "rarity": "uncommon",
    "price_credits": 29,
-   "text": "Shroud emitter: start every fight with SHROUD 2.",
+   "text": "Shroud emitter: each time the corp takes one of your segments, SHROUD 1.",
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
    "price_credits_old": 15,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Shroud emitter: start every fight with SHROUD 2.",
+   "trigger": "ON_LOSE",
    "ops": {
     "base": [
      {
-      "op": "start_status",
-      "sel": "runner",
-      "st": "SHROUD",
-      "n": 2,
-      "mode": "set"
+      "op": "trigger",
+      "on": "lose_seg",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "SHROUD",
+        "n": {
+         "lv": "trigShroud"
+        }
+       }
+      ]
      }
     ]
    },
@@ -935,7 +972,7 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
+    "trigger": "ON_LOSE",
     "filters": [],
     "verb": "APPLY",
     "scaler": null
@@ -1197,7 +1234,7 @@
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
-   "price_credits_old": 20,
+   "price_credits_old": 16,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -1281,7 +1318,7 @@
    "spike": false,
    "build": "CHAIN",
    "plus": "start with FOCUS 1 (CHAIN bonus)",
-   "price_credits_old": 14,
+   "price_credits_old": 10,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -1437,7 +1474,7 @@
    "spike": false,
    "build": "ENERGY",
    "plus": "+1 energy on the first turn (ENERGY bonus)",
-   "price_credits_old": 18,
+   "price_credits_old": 14,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -1618,7 +1655,7 @@
    "spike": false,
    "build": "MARK",
    "plus": "the weakest corp segment starts MARKED too (MARK bonus)",
-   "price_credits_old": 14,
+   "price_credits_old": 10,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -1713,7 +1750,7 @@
    "spike": false,
    "build": "DRAW",
    "plus": "draw 1 extra payload in the opening hand (DRAW bonus)",
-   "price_credits_old": 24,
+   "price_credits_old": 20,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -1972,9 +2009,7 @@
    "object_type": "IMPLANT",
    "scope": "NETRUN",
    "rarity5": "UNCOMMON",
-   "family": [
-    "SURGE"
-   ],
+   "family": [],
    "applies_to": [
     "NETRUN"
    ],
@@ -1994,7 +2029,7 @@
    "spike": false,
    "build": "VIRUS",
    "plus": "every corp segment starts with 1 virus (VIRUS bonus)",
-   "price_credits_old": 21,
+   "price_credits_old": 17,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -2029,21 +2064,30 @@
    "name": "PLATED CHASSIS",
    "rarity": "uncommon",
    "price_credits": 29,
-   "text": "Plated chassis: start every fight with PLATING 1.",
+   "text": "Plated chassis: each time a bench assist is used, PLATING 1.",
    "spike": false,
    "build": "BLOCK",
    "plus": "start with PLATING 1 (BLOCK bonus)",
-   "price_credits_old": 19,
+   "price_credits_old": 15,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Plated chassis: start every fight with PLATING 1.",
+   "trigger": "ON_ASSIST_USED",
    "ops": {
     "base": [
      {
-      "op": "start_status",
-      "sel": "runner",
-      "st": "PLATING",
-      "n": 1,
-      "mode": "set"
+      "op": "trigger",
+      "on": "assist.used",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "PLATING",
+        "n": {
+         "lv": "trigPlating"
+        }
+       }
+      ]
      }
     ]
    },
@@ -2057,7 +2101,7 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
+    "trigger": "ON_ASSIST_USED",
     "filters": [],
     "verb": "APPLY",
     "scaler": null
@@ -2072,7 +2116,7 @@
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
-   "price_credits_old": 30,
+   "price_credits_old": 26,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -2250,7 +2294,7 @@
    "spike": false,
    "build": "DISABLE",
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
-   "price_credits_old": 20,
+   "price_credits_old": 16,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -2300,7 +2344,7 @@
    "spike": false,
    "build": "SPLASH",
    "plus": "every corp segment starts EXPOSED 1 (SPLASH bonus)",
-   "price_credits_old": 21,
+   "price_credits_old": 17,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -2412,7 +2456,7 @@
    "spike": false,
    "build": "DISABLE",
    "plus": "every corp segment starts WEAKENED 1 (DISABLE bonus)",
-   "price_credits_old": 14,
+   "price_credits_old": 10,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
    "ops": {
@@ -2462,21 +2506,30 @@
    "name": "THORN COAT",
    "rarity": "uncommon",
    "price_credits": 28,
-   "text": "Thorn coat: start every fight with THORNS 1.",
+   "text": "Thorn coat: each time a GUARD blocks a hit, THORNS 1 (at most 3 a fight).",
    "spike": false,
    "build": "POWER",
    "plus": "start with SHROUD 1 (POWER bonus)",
-   "price_credits_old": 18,
+   "price_credits_old": 14,
    "carrier": "ONE_OPERATIVE",
    "new_1201": true,
+   "text_old": "Thorn coat: start every fight with THORNS 1.",
+   "trigger": "ON_BLOCKED",
    "ops": {
     "base": [
      {
-      "op": "start_status",
-      "sel": "runner",
-      "st": "THORNS",
-      "n": 1,
-      "mode": "set"
+      "op": "trigger",
+      "on": "guard_block",
+      "then": [
+       {
+        "op": "status",
+        "sel": "runner",
+        "st": "THORNS",
+        "n": {
+         "lv": "trigThorns"
+        }
+       }
+      ]
      }
     ]
    },
@@ -2490,7 +2543,7 @@
     "NETRUN"
    ],
    "hook": {
-    "trigger": "ON_FIGHT_START",
+    "trigger": "ON_BLOCKED",
     "filters": [],
     "verb": "APPLY",
     "scaler": null

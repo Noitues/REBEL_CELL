@@ -12407,3 +12407,22 @@ Prototype first, behind a lever (`corpAllAct`; 0 = today's arm-by-type), brief
 `docs/handoff/vs1/briefs/CORPACT_corp_wedges_all_act.md`. Defaults taken with it (to confirm): switched-off or sealed
 corp wedges still do not act; escalation becomes "those types act twice"; previews and hints follow the new rule; no
 re-tuning (balance pass). Queue: PGA2 (running) -> CORPACT -> BOSS4.
+
+### 2026-12-02: PGA2 landed (audit v2 answers Q3 A, Q5 A, Q7 A; prototype page v77-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/PGA2_audit_answers_q3_q5_q7.md`. Q1 / Q2 untouched (designer reviewing).
+- Q7 A (no lever, proven invisible): the three dead master levers `talentBoth`, `gapC1`, `implantRaid` and everything
+  only they reached are removed (10 measuring levers, raid `talBenchTenths` / `imxPct`, the C2 block, implant raid
+  halves, export rows). Fixtures c1 / c2 / c4 deleted with them. All goldens replay unchanged. Side effect: the 8
+  objects that got a family only from the C1 pass (DEFRAG, SWEEP, U_DEAD, PILOTLIGHT, W_CHAIN, W_EDGE, W_TRIGGER,
+  W_WRECK) have none again.
+- Q5 A (no lever): nine name reads became tag reads with set-identical membership (breach, splice, backdoor_ok, nudge,
+  spin, disabler, aoe); aoe is exported as keyword AREA. The audit's WIDER sets (every MOMENTUM payload, HUNTER /
+  HIJACK, every spin mover) are NOT built: they would change play, so they need a ruling.
+- Q3 A (lever `implTrig2` 1; 0 = old start-of-fight numbers): six implants are one trigger each. CORTEX: first time
+  one segment fires twice in a turn, FOCUS 1. PLATED: each bench assist, PLATING 1. EMITTER: each time the corp takes
+  a segment of yours, SHROUD 1. THORNCOAT: each GUARD block, THORNS 1 (cap 3). DEEPWELL: skip a payload reward, next
+  fight of the street +2 energy. DOSSIERCHIP: first corp segment a pointer lands on each fight is MARKED.
+  Defaults taken, to confirm: THORNCOAT's trigger and cap 3 are the agent's; CORTEX "fires twice" = the same wedge
+  twice in one turn; DEEPWELL does not stack and lasts one fight; DOSSIERCHIP marks one segment (was two marks).
+  Triggers run only in campaign street fights; scenario fights and fight / raid goldens are unchanged.
+No tuning, no win-rate bench (B6).

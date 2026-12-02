@@ -85,8 +85,6 @@ function runShieldJob(p) {
       /* v65 (C5): env ALONE=<unit id> makes every site raid set of every tier that one unit (behaviorRule 1): the unit alone against each defense row */
       if (process.env.ALONE) { X.CL.behaviorRule = 1; for (const t of [25, 50, 75, 100]) { X.RAID_MIX_C5[t] = X.RAID_MIX_C5[t] || {}; for (let i = 0; i < X.RAID_MIX[t].length; i++) X.RAID_MIX_C5[t][i] = [process.env.ALONE]; } }
       const C = X.DEV.scenarioBuild(spec); C.rosterOn = true;
-      /* v64 (C4): env SHIMP=line gives each fielded operative the raid-half implant of its role line (BOMBARD SHAPED, SNIPE MARKSMAN, SHRED ACIDTIP, SUPPORT NEURAL; REDIRECT has none; a line already carried is skipped); nothing with implantRaid 0 */
-      if (process.env.SHIMP === "line" && X.CL.implantRaid) { const LI = { BOMBARD: "SHAPED", SNIPE: "MARKSMAN", SHRED: "ACIDTIP", SUPPORT: "NEURAL" }; C.impOwn = {}; C.imps = C.imps || []; C.crew.forEach((o, i) => { const ln = CREWLINES[p.row] ? LINES[(k + CREWLINES[p.row][i]) % LINES.length] : LINES[k % LINES.length]; const im = LI[ln]; if (im && !C.imps.includes(im)) { C.imps.push(im); C.impOwn[im] = o.id; } }); }
       { const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); if (cf.length) { C.cellOn = 1; C.cell = X.cellNew(); cf.forEach((id, w) => { C.cell.doc[w] = "b_cell_doctrine_" + id; }); X.cellRefresh(C); } }   /* v62: env CELLFX puts those cell doctrine stickers on /root for every raid (a raid scenario has no cell layer of its own): wsLv then adds their raid levers */
       const ok = X.doMove0(C, "deploy:0"); r.ok = ok;
       if (ok) {
@@ -131,8 +129,6 @@ function runFightsJob(p) {
   const r = X.refDeck(p.build, process.env.FBAND || "OK", p.cell); const lvl = FCELLS.find(c => c[0] === p.cell)[1]; const rows = [];
   /* v53: env CELLFX=ghost,scorched puts those cell doctrine stickers on /root for every fight (the fight-side effects: GHOST PROTOCOL, SCORCHED EARTH = the HQ boss integrity bonus drops by CELLSCORCH, default 2 sites lost) */
   const cf = (process.env.CELLFX || "").split(",").map(x => x.trim()).filter(Boolean); const cellSpec = cf.length ? { cellDoc: cf.map(x => "b_cell_doctrine_" + x), scorch: +(process.env.CELLSCORCH || 2) } : {};
-  /* v63 (C2): env TALS=FORT,DMG gives the runner those talents in every fight (the netrun face of talentBoth: their fight-opening bonuses; nothing with talentBoth 0) */
-  { const tl = (process.env.TALS || "").split(",").map(x => x.trim()).filter(Boolean); if (tl.length && X.CL.talentBoth) { const f0 = X.streetCfg; const keys = require("vm").runInContext("c2Keys(c2Open([{tal:" + JSON.stringify(tl) + "}]))", X); X.streetCfg = function () { const cfg = f0.apply(this, arguments); cfg.talOpen = keys.slice(); return cfg; }; } }
   for (const arch of FWHEELS[p.cell].filter(a => !process.env.FW || process.env.FW.split(",").includes(a))) for (let k = 1; k <= p.seeds; k++) {
     const row = { arch, k };
     try {

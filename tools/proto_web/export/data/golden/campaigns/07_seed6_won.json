@@ -6,9 +6,6 @@
   "gap1130": 0,
   "junkGlitch": 0,
   "sheetFull": 0,
-  "gapC1": 0,
-  "talentBoth": 0,
-  "implantRaid": 0,
   "dmgTypeRule": 0,
   "shieldRule": 0,
   "behaviorRule": 0,
@@ -26,7 +23,8 @@
   "weaponC6b": 0,
   "boss1Camp": 0,
   "boss2Proto": 0,
-  "boss3Proto": 0
+  "boss3Proto": 0,
+  "implTrig2": 0
  },
  "ops": "GUNNER+FIXER",
  "won": true,

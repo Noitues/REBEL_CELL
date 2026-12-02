@@ -34,8 +34,6 @@ const PAGE_TAGS = (() => {
   return JSON.parse(vm.runInContext("JSON.stringify(TAGDATA)", ctx));
 })();
 const FIGHT_TAG_FAMILY = PAGE_TAGS.fight_tag_family;
-const C2_TALENT = PAGE_TAGS.c2_talent || {}, C2_OPEN = PAGE_TAGS.c2_open || {};   /* v63 (talentBoth, C2): family + the number each talent grows; family -> fight-opening bonus */
-const C1_FAMILY = PAGE_TAGS.c1_family || {};   /* v62 (gapC1, C1): per-object family for the 8 objects that had no build; the page table, read only when the export runs at gapC1 1 */
 const RAID_ROLE_FAMILY = PAGE_TAGS.raid_role_family;
 const RARITY_MAP = { start: "STARTER", common: "COMMON", uncommon: "UNCOMMON", rare: "RARE", unique: "UNIQUE", junk: "COMMON" /* junk is never offered: no template value for "none" */ };
 const RAR_NUM = { 1: "COMMON", 2: "UNCOMMON", 3: "RARE" };   /* mods / devices keep AM.RAR's index; checked against AM.RAR by the exporter */
@@ -64,7 +62,7 @@ const CLASSES = ["FIXER", "GUNNER", "HACKER", "SAPPER", "NEUTRAL"];
 const OBJECT_TYPES = ["CARD", "UNIQUE", "IMPLANT", "TALENT", "WEAPON", "WEAPON_RIDER", "MOD", "DEVICE", "TRAIT", "TRAIT_SYNERGY", "CHAIN_SEAM", "RAID_RELIC", "SITE_ASSET", "CELL_DOCTRINE", "CLASS", "ASSIST"];
 const AXES = {
   object_type: OBJECT_TYPES, scope: ["NETRUN", "RAID", "CAMPAIGN", "BOTH"], rarity5: ["STARTER", "COMMON", "UNCOMMON", "RARE", "EPIC", "UNIQUE"], tier: ["SIGNATURE", "MAJOR", "MINOR", "SEAM"],
-  class: CLASSES, family: FAMILY_IDS, card_kind: ["ATTACK", "POWER", "POS"], keywords: ["EXHAUST", "INNATE", "RETAIN", "ONE_PER_CELL", "JUNK", "UNPLAYABLE"],
+  class: CLASSES, family: FAMILY_IDS, card_kind: ["ATTACK", "POWER", "POS"], keywords: ["EXHAUST", "INNATE", "RETAIN", "ONE_PER_CELL", "JUNK", "UNPLAYABLE", "AREA"],
   card_target: ["NONE", "CORP", "CORPV", "OURS", "ADJ", "DIR"], lifetime: ["DECK", "FIGHT", "TURN"], origin: ["REWARD", "STARTER", "CREATED", "CORP"], enters: ["DRAW", "DISCARD", "HAND", "EXHAUST"],
   fire_pattern: FIRE_PATTERNS, damage_type: Object.keys(DAMAGE_TYPES), damage_tags: Object.keys(DAMAGE_TAGS), delivery: ["DIRECT", "PLACED", "AURA"], range_band: ["NEAR", "MID", "FAR"],
   position: ["CROSSING", "ALONE", "LINKED", "DUG_IN", "NO_GO", "FRONT"],
@@ -86,7 +84,7 @@ const HOOK_TRIGGERS = [
   ["ON_FIRE", ["NETRUN"]], ["ON_CARD_ENTERS", ["NETRUN"]], ["ON_CHARGE_SET", ["NETRUN"]], ["ON_DETONATE", ["NETRUN", "RAID"]],
   ["ON_ENEMY_ACTS", ["NETRUN", "RAID"]], ["ON_TICK", ["RAID"]], ["ON_RAID_END", ["RAID"]], ["ON_FIGHT_END", ["NETRUN"]],
   ["ON_PLACE", ["RAID"]], ["ON_SHOT", ["RAID"]], ["ON_FIRST_SHOT", ["RAID"]], ["ON_HIT", ["NETRUN", "RAID"]], ["ON_KILL", ["RAID"]], ["ON_SMASH", ["RAID"]], ["ON_UNIT_ENTERS", ["RAID"]], ["ON_REDIRECT", ["RAID"]],
-  ["ON_ASSIST_USED", ["CAMPAIGN"]], ["ON_REWARD", ["CAMPAIGN"]], ["ON_SHOP", ["CAMPAIGN"]], ["ON_LEVEL_UP", ["CAMPAIGN"]], ["ON_MERGE", ["CAMPAIGN"]], ["ON_SITE_CLAIMED", ["CAMPAIGN"]],
+  ["ON_ASSIST_USED", ["NETRUN"]], ["ON_REWARD", ["NETRUN", "CAMPAIGN"]], ["ON_SHOP", ["CAMPAIGN"]], ["ON_LEVEL_UP", ["CAMPAIGN"]], ["ON_MERGE", ["CAMPAIGN"]], ["ON_SITE_CLAIMED", ["CAMPAIGN"]],
   ["ON_SITE_LOST", ["CAMPAIGN"]], ["ON_HEAT", ["CAMPAIGN"]],
 ];
 const HOOK_FILTERS = [
@@ -109,7 +107,7 @@ const HOOK_TRIGGER = {
   "play.before": "ON_PLAY", "play.after": "ON_PLAY", "take": "ON_TAKE", "take_first_turn": "ON_FIRST", "lose_seg": "ON_LOSE", "guard_block": "ON_BLOCKED", "power_played": "ON_PLAY",
   "card_played": "ON_PLAY", "draw_junk": "ON_DRAW", "fight.start": "ON_FIGHT_START", "turn.start": "ON_TURN_START", "end.pre": "ON_TURN_END", "end.energy_left": "ON_TURN_END",
   "end.marks": "ON_TURN_END", "end.after_ticks": "ON_TURN_END", "end.draw": "ON_TURN_END", "give_status": "ON_APPLY", "draw_card": "ON_DRAW", "proto.run": "ON_ENEMY_ACTS",
-  "fire.ours": "ON_FIRE", "pointer.lands_corp": "ON_POINTER_LANDS", "pointer.lands_ours": "ON_POINTER_LANDS", "hit.after": "ON_HIT", "hit.overkill": "ON_TAKE",
+  "fire.ours": "ON_FIRE", "assist.used": "ON_ASSIST_USED", "reward.skip": "ON_REWARD", "pointer.lands_corp": "ON_POINTER_LANDS", "pointer.lands_ours": "ON_POINTER_LANDS", "hit.after": "ON_HIT", "hit.overkill": "ON_TAKE",
   "hit.taken": "ON_DAMAGE_TAKEN", "hit.protocol_on_ours": "ON_DAMAGE_TAKEN", "area_hit": "ON_HIT", "end.ticks": "ON_TURN_END", "end.pre_charges": "ON_TURN_END", "charge.set": "ON_CHARGE_SET", "charge.detonate": "ON_DETONATE",
   "end.status": "ON_STATE_EXPIRES", "end.hand": "ON_TURN_END", "end.clean": "ON_TURN_END", "end.health": "ON_TURN_END", "turn.energy": "ON_TURN_END", "take_virus": "ON_TAKE",
   "r.round_start": "ON_ROUND_START", "r.tick_start": "ON_TICK", "r.shot": "ON_SHOT", "r.hit": "ON_HIT", "r.kill": "ON_KILL", "r.move": "ON_UNIT_ENTERS", "r.wall_press": "ON_BLOCKED",
@@ -155,7 +153,7 @@ const COND_FILTER = {
   ptr_lands_ours: null, has_junk: "IF_COUNT", has_charges: "IF_CHARGED", charge_left_gt1: "IF_CHARGED", runner_debuffed_or_our_virus: "IF_TARGET_STATE", wheel_enrage_or_adapt: "IF_TARGET_STATE",
   nth_in_turn: "IF_COUNT", nth_in_fight: "IF_COUNT", played_turn_ge: "IF_COUNT", card_is: "IF_FAMILY", card_is_not: "IF_FAMILY", always: null, never: null, seg_adj_ours: "IF_POSITION",
   seg_next_to_gun: "IF_POSITION", seg_owner_us: null, seg_stack_sum_gt0: "IF_TARGET_STATE", prev_gt0: "IF_COUNT", runner_has_status: "IF_TARGET_STATE", wheel_has_status: "IF_TARGET_STATE", seg_overkill: "IF_LOW",
-  src_is: "IF_DAMAGE_TYPE", card_kind_is: "IF_FAMILY", card_has_tag: "IF_FAMILY", card_cost_ge: "IF_COUNT", card_targets_corp: null, card_archetype: "IF_FAMILY", first_in_turn: "IF_COUNT",
+  src_is: "IF_DAMAGE_TYPE", card_kind_is: "IF_FAMILY", card_has_tag: "IF_FAMILY", card_cost_ge: "IF_COUNT", card_targets_corp: null, card_archetype: "IF_FAMILY", first_in_turn: "IF_COUNT", seg_fired_twice: "IF_COUNT",
   first_in_fight: "IF_COUNT", nth_take_turn: "IF_COUNT", nth_take_fight: "IF_COUNT", energy_zero: "IF_COUNT", seg_fresh_free: null, phase_is: "IF_SCOPE", seg_virus_ge: "IF_TARGET_STATE",
   hand_has_card: "IF_COUNT", card_is_answer: null, seg_rebootable: null, seg_ptr_fresh_free: null, step_has_wall: null, turn_mod: "IF_COUNT", never_nested: null, seg_status_le: "IF_LOW",
   r_tag: "IF_FAMILY", r_has: "IF_FIRE_PATTERN", r_unit_state: "IF_TARGET_STATE", r_alone: "IF_POSITION", r_near_x: "IF_RANGE", r_home: "IF_POSITION", r_solo_weapon: "IF_COUNT",
@@ -319,17 +317,16 @@ function deriveTags(D, env) {
     const cardKind = ["ATTACK", "POWER", "POS"].includes(kd) ? kd : "ATTACK";
     const fam = isUq ? famOfFight(c.unique_def && c.unique_def.build) : null;
     let fams = isUq ? famList([fam]) : famList([...(c.builds || []).map(famOfFight), famOfFight(kd)]);
-    const c1fam = env.gapC1 && C1_FAMILY[c.id]; if (c1fam) fams = famList(c1fam.slice());
     if (isUq && !fam) note("unique", c.id, "build " + (c.unique_def && c.unique_def.build) + " is a class build, no family: family []");
     const kw = [];
     if (c.exhaust) kw.push("EXHAUST"); if (c.inn) kw.push("INNATE"); if (c.one_per_cell) kw.push("ONE_PER_CELL"); if (isJunk) kw.push("JUNK");
     if (isJunk && junkPlayable[c.id] === false) kw.push("UNPLAYABLE");
+    if ((c.tags || []).includes("aoe")) kw.push("AREA");   /* PGA2 (Q5): the AREA keyword on every area payload; the page tag aoe (TK.CARDTAGS) */
     const o = {
       object_type: isUq ? "UNIQUE" : "CARD", scope: "NETRUN", rarity5: RARITY_MAP[c.rarity], class: isUq ? (CLASSES.includes(c.unique_def && c.unique_def.class) ? c.unique_def.class : "NEUTRAL") : classOf(c.classes),
       family: fams, card_kind: cardKind, keywords: sortBy(kw, AXES.keywords), card_target: String(c.target || "none").toUpperCase(), lifetime: isJunk ? "FIGHT" : "DECK",
       origin: isJunk ? "CORP" : (c.rarity === "start" || starterSet.has(c.id)) ? "STARTER" : "REWARD", enters: "DRAW",
     };
-    if (c1fam) o.new_1201 = true;
     if (!o.rarity5) throw new Error("EXPORT FAILED: tags: card rarity " + c.rarity + " has no rarity5");
     if (isUq && !(c.unique_def && CLASSES.includes(c.unique_def.class))) note("unique", c.id, "no class on the unique definition: class NEUTRAL");
     if (!isUq && (c.classes || []).length > 1) note("card", c.id, "pooled by " + c.classes.join("+") + ": class NEUTRAL (the gate is not one class; `classes` keeps the list)");
@@ -347,17 +344,14 @@ function deriveTags(D, env) {
   REPORT.choices.push("GLITCH: page verified: a corp plan step dumps junk with junkIn(), which shuffles it into the FIGHT's draw pile (gone after the fight): origin CORP, lifetime FIGHT, enters DRAW. A unique's COST pushes a copy onto the operative's deck for good (uqJunk): that copy is origin CREATED, lifetime DECK; the row cannot carry both, so `created_by` lists the uniques that do it (" + (createdBy.GLITCH || []).join(", ") + ").");
   for (const u of uqJ.uniques) {
     const c = cardsJ.cards.find(x => x.id === u.id);
-    Object.assign(u, { object_type: "UNIQUE", scope: "NETRUN", rarity5: "UNIQUE", class: CLASSES.includes(u.class) ? u.class : "NEUTRAL", family: C1_FAMILY[u.id] && env.gapC1 ? famList(C1_FAMILY[u.id].slice()) : famList([famOfFight(u.build)]), ...(C1_FAMILY[u.id] && env.gapC1 ? { new_1201: true } : {}) });
+    Object.assign(u, { object_type: "UNIQUE", scope: "NETRUN", rarity5: "UNIQUE", class: CLASSES.includes(u.class) ? u.class : "NEUTRAL", family: famList([famOfFight(u.build)]) });
     if (c) { for (const k of ["card_kind", "keywords", "card_target", "lifetime", "origin", "enters"]) u[k] = c[k]; }
   }
 
   /* ---- implants */
-  const C4R = env.c4rows ? Object.fromEntries(env.c4rows.map(r => [r.id, r])) : {};
   for (const i of impJ.implants) {
     if (!FIGHT_TAG_FAMILY[i.build]) note("implant", i.id, "no build tag: family []");
-    Object.assign(i, { object_type: "IMPLANT", scope: "NETRUN", rarity5: RARITY_MAP[i.rarity], family: C1_FAMILY[i.id] && env.gapC1 ? famList(C1_FAMILY[i.id].slice()) : famList([famOfFight(i.build)]), applies_to: ["NETRUN"], ...(C1_FAMILY[i.id] && env.gapC1 ? { new_1201: true } : {}) });
-    /* v64 (implantRaid, C4): an implant with a raid half is scope BOTH, applies_to NETRUN + RAID, on the SAME family; its raid hook fires at the start of the raid */
-    { const r = C4R[i.id]; if (env.implantRaid && r && r.raid_half) { const f0 = (i.family || [])[0]; if (f0 && f0 !== r.family) throw new Error("EXPORT FAILED: C4 family of " + i.id + " is " + f0 + " in the tag derivation, " + r.family + " in the page table"); i.family = famList([r.family]); i.scope = "BOTH"; i.applies_to = ["NETRUN", "RAID"]; i.raid_hook = { trigger: "ON_RAID_START", filters: [], verb: "MODIFY_RULE", scaler: null }; i.new_1201 = true; } }
+    Object.assign(i, { object_type: "IMPLANT", scope: "NETRUN", rarity5: RARITY_MAP[i.rarity], family: famList([famOfFight(i.build)]), applies_to: ["NETRUN"] });
   }
   if (impJ.iupb) { /* the build upgrade riders are text of the implants' '+' version: no tag fields */ }
 
@@ -426,28 +420,22 @@ function deriveTags(D, env) {
   for (const k of Object.keys(camJ.relics)) Object.assign(camJ.relics[k], { object_type: "RAID_RELIC", scope: RELIC_SCOPE, family: famList([RELIC_FAMILY[k]]) });
   emJ.asset_rows = emJ.kinds.map(k => ({ id: k, object_type: "SITE_ASSET", scope: "RAID", family: famList([SITE_ASSET_FAMILY[k]]), delivery: SITE_ASSET_DELIVERY[k] }));
   /* ---- talents (raid list + wheel) */
-  const C2R = env.c2rows ? Object.fromEntries(env.c2rows.map(r => [r.id, r])) : {};
-  const c2Face = (t, id) => { const r = C2R[id]; if (!env.talentBoth || !C2_TALENT[id] || !r) return; const old = t.family.slice(); if (old.length && old[0] !== r.family) throw new Error("EXPORT FAILED: C2 family of " + id + " is " + old[0] + " in the tag derivation, " + r.family + " in the page table"); t.family = famList([r.family]); t.scope = "BOTH"; t.new_1201 = true; if (t.proto_id && t.text !== undefined) { t.text_old = t.text; if (r.net_text) t.text += " " + r.net_text; }
-    const o = C2_OPEN[r.family]; t.faces = [ id === "COMBO" ? { face: "NETRUN", effect: "start_mod", field: "chain_energy", kept: 1 } : { face: "NETRUN", effect: "open", open_tag: o.k, stacks: r.netrun_stacks }, { face: "RAID", effect: "ops", kept: 1 }, { face: "BENCH", effect: "bench_pct", lever: "benchTalentPct", netrun: "points toward one " + o.k + " opening stack a fight", raid: "percent damage = lever x value / base" } ];
-    t.grows = { what: r.grows, value: r.raid_value, base_key: r.base_key, base: r.raid_base, pct: r.raid_pct, in_band: r.raid_in_band, proposal: r.raid_proposal, proposal_lever: r.raid_proposal_lever, netrun_pct: r.net_pct, netrun_in_band: r.net_in_band, netrun_proposal: r.net_proposal }; };
   const classInText = t => { const m = /\b(FIXER|GUNNER|HACKER|SAPPER)\b/i.exec(t || ""); return m ? m[1].toUpperCase() : null; };
   for (const t of talJ.talents) {
     const p = poolOf(t.id);
     if (!p) throw new Error("EXPORT FAILED: tags: talent " + t.id + " has no talent_wheel_config pool row");
     const both = /Netrun:/.test(t.tx || "");
     Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: p.tier, class: p.tier === "SIGNATURE" ? (t.c && CLASSES.includes(t.c) ? t.c : classInText(t.tx) || "NEUTRAL") : "NEUTRAL", family: famList([famOfRole(p.tag)]) });
-    c2Face(t, t.id);
     if (p.tier === "SIGNATURE" && t.class === "NEUTRAL") note("talent", t.id, "signature with no class in `c` or text: class NEUTRAL");
   }
   for (const t of whJ.talents) {
     const both = /Netrun:/.test(t.text || "");
-    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: C1_FAMILY[t.proto_id] && env.gapC1 ? famList(C1_FAMILY[t.proto_id].slice()) : famList([famOfRole(t.tag)]), ...(C1_FAMILY[t.proto_id] && env.gapC1 ? { new_1201: true } : {}) });
+    Object.assign(t, { object_type: "TALENT", scope: both ? "BOTH" : "RAID", grower_tier: t.tier || "SEAM", class: CLASSES.includes(t.class_id) ? t.class_id : "NEUTRAL", family: famList([famOfRole(t.tag)]) });
     { const e = Object.entries(t); const g = e.splice(e.findIndex(x => x[0] === "grower_tier"), 1)[0]; e.splice(e.findIndex(x => x[0] === "tier") + 1, 0, g); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, Object.fromEntries(e)); }   /* TS-B: key order as committed in 1f4f55c39 (grower_tier right after tier) */
-    c2Face(t, t.proto_id);
     if (!t.tag) note("talent", t.proto_id, "the chain seam effect carries no tag: family []");
   }
   /* ---- cell doctrines, classes */
-  for (const r of docJ.rows) { const c1 = r.c1_family && env.gapC1; Object.assign(r, { object_type: "CELL_DOCTRINE", scope: c1 ? "BOTH" : DOC_SCOPE[r.effect] || "CAMPAIGN", family: c1 ? famList(r.c1_family.slice()) : [], campaign_tag: r.tags[0] }); delete r.c1_family; }
+  for (const r of docJ.rows) { Object.assign(r, { object_type: "CELL_DOCTRINE", scope: DOC_SCOPE[r.effect] || "CAMPAIGN", family: [], campaign_tag: r.tags[0] }); }
   for (const c of clsJ.classes) {
     const aff = new Set(); for (const wid of c.weapon_types || []) { const w = wJ.weapons.find(x => x.id === wid); if (w) for (const p of w.fire_pattern) aff.add(p); }
     Object.assign(c, { object_type: "CLASS", scope: "BOTH", class: c.id, family: roleFam(c.class_roles), fire_pattern: sortBy([...aff], FIRE_PATTERNS) });
@@ -533,7 +521,7 @@ function buildFiles(D, enemies, REPORT) {
     UNIQUE: carriesOf(["NETRUN"], ["object_type", "scope", ...CARD_AXES], [], [], "rarity5 UNIQUE; carries the card axes (a unique is a card): a deviation from the template matrix"),
     IMPLANT: carriesOf(["NETRUN", "BOTH"], ["object_type", "scope", "rarity5", "family", "applies_to"], [], ["class (reads)"], "applies_to today always [NETRUN]"),
     TALENT: carriesOf(["BOTH", "RAID"], ["object_type", "scope", "grower_tier", "class", "family"], [], [], "ruling B wants BOTH; today only talents whose text names a Netrun face are BOTH, the rest RAID (the gap C2 closes); class NEUTRAL unless a SIGNATURE"),
-    CELL_DOCTRINE: carriesOf(["NETRUN", "RAID", "CAMPAIGN", "BOTH"], ["object_type", "scope", "family", "campaign_tag"], [], [], "ruling B: BOTH (gap C3, page v62 gapC1 1: one family, a netrun face and a raid face); at gapC1 0 scope is the doctrine's effect and family []"),
+    CELL_DOCTRINE: carriesOf(["NETRUN", "RAID", "CAMPAIGN", "BOTH"], ["object_type", "scope", "family", "campaign_tag"], [], [], "scope is the doctrine's effect and family []"),
     WEAPON: carriesOf(["RAID"], ["object_type", "scope", "rarity5", "class", "family", "fire_pattern", "damage_type", "damage_tags", "delivery", "range_band", "strong_vs", "applies"], [], []),
     MOD: carriesOf(["RAID"], ["object_type", "scope", "rarity5", "family", "damage_tags", "strong_vs", "applies"], [], ["damage_type (convert)", "range_band"]),
     DEVICE: carriesOf(["RAID"], ["object_type", "scope", "rarity5", "class", "family", "delivery", "damage_type", "strong_vs", "applies"], [], [], "damage_type null = deals no damage; family 1-2 (LURE has two roles)"),
