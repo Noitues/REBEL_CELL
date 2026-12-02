@@ -5085,3 +5085,14 @@ avoid / left-edge / HQ pull-in after READY (PHB5).
   starts from. Clear gaps/edges between wedges. Notebook marble at a much finer scale (the earlier cover zoomed out);
   no white title box; wheel centred on the marbled area, clear of the black spine. No sub-wedge strips, no upgrade
   stickers. Sub-wedge integrity display is reopened by the designer (open question, not drawn this round).
+
+## 2026-12-01 Notebook doctrine wheel: hub letters and weak stencils (DV6 -> DV7); netrun wedges on hold
+- Verbatim (user, art-pass session, on D:/rc_tmp/critic/dv6/dv6_sheet.png): "1. White core letters 2. Your default for
+  the weak stencils I have comments of the netrun wedges. Do not ship it yet"
+- Hub "/root" letters: white (not neon); sprayed graffiti lettering and drips unchanged.
+- Weak stencils (LEAK, HARDLINE): art pass default taken = draw purpose-made stencil versions of these two motifs
+  (bold shapes with stencil bridges that read as spray stencils), not the HqStickerKit vector outlines.
+- Netrun wedge look (W2, art/nw1-w2 7f8fa6b17): NOT handed to build; designer comments pending.
+- FYI from build (G2, game-v2 e95d25363): doctrines are now 12 campaign-wide (new: EARLY WARNING, SUPPLY LINES,
+  DEEP BENCH, SAFEHOUSE, BLACK BUDGET; LEAK now plain). Stickers for the new ones not started; waits for the
+  notebook direction ruling.
