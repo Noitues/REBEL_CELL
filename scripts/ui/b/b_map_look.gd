@@ -126,15 +126,15 @@ const GRADE_R := 70.0
 const GRADE_SOFT := 90.0
 const GRADE_OFF_VALUE := 1.0
 ## PTC1 CY1: the map's exposure before the grade (1.0 = untouched): the city read "way too dark".
-const GRADE_EXPOSURE := 5.3
+const GRADE_EXPOSURE := 4.35
 ## PTC1 CY1: the gamma before the grade (below 1.0 lifts the darks).
 const GRADE_GAMMA := 0.75
 ## PTN2 CY6: the contrast round mid grey after the lift (1.0 = none) and the picture's softening (px, 0 = raw): lit, not hazed, no grain.
-const GRADE_CONTRAST := 1.0
-const GRADE_SOFTEN_PX := 0.6
+const GRADE_CONTRAST := 0.925
+const GRADE_SOFTEN_PX := 1.15
 ## CY9: the unsharp mask on the picture (0 = none) and the black point after the grade (share of the range, 0 = none).
-const GRADE_SHARPEN_K := 0.8
-const GRADE_BLACK_PT := 0.05
+const GRADE_SHARPEN_K := 0.4
+const GRADE_BLACK_PT := 0.025
 const GRADE_OFF_SAT := 0.6
 const GRADE_WASH := Palette.NET_BG_INNER
 const GRADE_WASH_K := 0.15

@@ -23,7 +23,9 @@ var contrast: float = -1.0
 var soften: float = -1.0
 var sharpen: float = -1.0
 var black_pt: float = -1.0
-var tilt: float = 0.0
+var near_m: float = -1.0
+var road_m: float = -1.0
+var tilt: float = -1.0  # CY10: -1 = the config's value
 var zoom_dense: bool = false
 var map_only: bool = false
 var hills: bool = false
@@ -54,6 +56,10 @@ func _ready() -> void:
 			sharpen = float(a.substr(10))
 		elif a.begins_with("--black="):
 			black_pt = float(a.substr(8))
+		elif a.begins_with("--near="):
+			near_m = float(a.substr(7))
+		elif a.begins_with("--road="):
+			road_m = float(a.substr(7))
 		elif a.begins_with("--tilt="):
 			tilt = float(a.substr(7))
 		elif a == "--zoom_dense":
@@ -76,7 +82,12 @@ func _ready() -> void:
 			street_only = true
 	TakeoverFightConfig.proto_replay = legacy
 	var cy9_cfg: CityConfig = CityView3D.CONFIG
-	cy9_cfg.zr_cy9_tilt_deg = tilt  # CY9: the street pose's extra pitch (the capture only; the shipped value is the config's)
+	if near_m >= 0.0:
+		cy9_cfg.zr_pz2_near_m = near_m
+	if road_m >= 0.0:
+		cy9_cfg.zr_cy10_road_m = road_m
+	if tilt >= 0.0:
+		cy9_cfg.zr_cy9_tilt_deg = tilt
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = load("res://scenes/b/b_game.tscn").instantiate()
 	add_child(game)

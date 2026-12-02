@@ -51,3 +51,17 @@ Result: item 1 verified, the lead was wrong; item 2 NOT done (needs a ruling). Z
    frames), so no pop is visible, but also no transition was verified.
    Recommended tilt: none shipped (0). If one is wanted regardless, +12 (facade intact, smallest change). The road needs the strata cut face removed or lowered (kit side).
 3. TR1 traffic: not merged; with the road not visible at any tilt there is nothing for it to run on. Merge port-b/tr1 c0cf4a95d only after the strata fix.
+
+## CY10 (sheet D:/rc_tmp/critic/cy10/cy10_sheet.png; capture flags `--near=`, `--road=`; `--tilt` now defaults to the config)
+1. Map halfway (crop y110..595; my metric, same for all three): CY8 luma 65.4 / p5 30.5 / sharp 116, CY9 65.4 / 9.8 / 188, CY10 65.7 / 21.6 / 153.
+   BMapLook: GRADE_EXPOSURE 4.35, GRADE_CONTRAST 0.925, GRADE_SOFTEN_PX 1.15, GRADE_SHARPEN_K 0.4, GRADE_BLACK_PT 0.025 (all midpoints; luma held without retune). 2x crop: crisper than CY8, speckle between CY8 and CY9.
+2. Road: zr_cy9_tilt_deg 12 (default). Stripping the strata only exposes purple outer ground + debris cubes (CY8B), and the world ZoomRoad plane is not
+   at the lot's street (it draws as a band across the facade), so it is not used. New: a lot-owned road plane (`CityNetrunLot._make_road`, shaders/city/city_cy10_road.gdshader,
+   cfg zr_cy10_road_show / road_m 40 / road_drop_m / asphalt / sheen_k / near_m 40 / hole_m 1) at grade in front of the section's cut face, asphalt + white edge lines +
+   yellow dashed centre + faint sheen, unshaded, road luma ~30. The strata stay (hidden under the plane; the cut face below it is not needed). The plane is
+   cut out over the under rooms' columns (+hole_m) so they and the cut face stay visible; a road over them would hide them. The kit's near plane is zr_cy10_near_m (40) while the road
+   shows (it was zr_pz2_near_m 12, which clipped the road to a 12 px strip). Side effect: the neighbouring real tower at the right of the frame now appears.
+3. Frames 025/070/200 are identical to each other in CY9 and CY10 alike: the capture's wheel_zoom(false) (zoom OUT to the city) is refused by its guard in the street pose and the lot is parked
+   (hold 1), so no zoom plays. Not shown: a map -> jack-in transition (needs the dive, which the capture does not drive).
+4. Room pose: before/after crop on the sheet. The framing differs because the CY9 "before" has tilt 0 and CY10 tilt 12 (ruled), not because of the road; the rooms, stickers and holes read the same.
+5. TR1 traffic: not merged (no time in this round). Lane traffic would run on the lot's road plane (stage x along the street, z 0..road_m), not the world ZoomRoad.

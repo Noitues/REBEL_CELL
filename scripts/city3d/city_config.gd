@@ -2957,7 +2957,17 @@ func tier_for(city_quality: int) -> int:
 @export var zr_e_yaw_deg: float = 10.0
 @export var zr_e_pitch_deg: float = 8.0
 ## CY9: degrees added to the parked netrun camera's pitch (CityNetrunLot.parked_cam, overview and focus): the camera looks down more so the ZoomRoad plane is seen from above (asphalt, lane marks, sheen) and the strata cut face shrinks. 0 = CY8's pose.
-@export var zr_cy9_tilt_deg: float = 0.0
+@export var zr_cy9_tilt_deg: float = 12.0
+## CY10: the road strip over the front of the section at the jack-in street (the street reads as a road from above). false = the CY9 section.
+@export var zr_cy10_road_show: bool = true
+## CY10: the strip's depth out from the cut face (m; short, so the under rooms stay in view), its drop under the strata's top (m) and its asphalt (unshaded: luma 25-35).
+@export var zr_cy10_road_m: float = 40.0
+@export var zr_cy10_road_drop_m: float = 0.05
+## CY10: the near plane (m out from the facade) while the road shows (zr_pz2_near_m otherwise), the margin (m) the road leaves round an under room, the sheen's share.
+@export var zr_cy10_near_m: float = 40.0
+@export var zr_cy10_hole_m: float = 1.0
+@export var zr_cy10_sheen_k: float = 0.1
+@export var zr_cy10_asphalt: Color = Color(0.026, 0.026, 0.036)
 ## About 65 mm (36 mm film back): a long lens keeps the section rooms and the frontage rooms near one scale.
 @export var zr_e_fov_h_deg: float = 20.0
 @export var zr_e_fill_k: float = 0.94

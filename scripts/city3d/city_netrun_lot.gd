@@ -47,6 +47,9 @@ var _sun_mask0: int = -1
 var _post_vis0: int = -1
 ## PZ2C: the city's street dress nodes hidden under the lot -> their own visibility.
 var _dress: Dictionary = {}
+## CY10: the road strip under the jack-in street (null when off).
+var _road: Node3D = null
+const ROAD_SHADER := preload("res://shaders/city/city_cy10_road.gdshader")
 ## PZ2C: every this many frames the street pieces under the lot are rescanned (chunk rebuilds).
 const RESCAN_FRAMES := 20
 ## PZ2C: when the rooms fill the frame's height, this share of the spare height stays over the top room.
@@ -254,6 +257,7 @@ func set_window(cols: Vector2i, mode: String, xr: Vector2 = Vector2.ZERO) -> voi
 	def3d.dims["facade_plain"] = plain0
 	def3d.dims["blade_w"] = blade_w0
 	add_child(_content)
+	_make_road()  # CY10
 	# the frontage prisms the window replaces
 	var was: Array[int] = _hidden.duplicate()
 	_hidden.clear()
@@ -630,7 +634,75 @@ func _apply(w: float) -> void:
 			if _post_vis0 < 0:
 				_post_vis0 = 1 if post.visible else 0
 			post.visible = _post_vis0 == 1 and w < 0.5
+	if _road != null:
+		_road.visible = w >= 0.5
 	look(w)
+
+
+## CY10: `n`'s transform in the kit's space (the lot may be out of the tree while it builds).
+func _rel_xf(n: Node3D) -> Transform3D:
+	var t: Transform3D = Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != _content:
+		if cur is Node3D:
+			t = (cur as Node3D).transform * t
+		cur = cur.get_parent()
+	return t
+
+
+## CY10: the road strip of the jack-in street: a plane at grade over zr_cy10_road_m of the section's front (out from the strata's
+## cut face), asphalt / lane marks / sheen (shaders/city/city_cy10_road.gdshader, colours from the config), so the street reads as
+## a road from above at the tilted pose. It is short, so the under rooms the cut face shows stay in view. Shown with the street
+## (weight past half); a child of the kit (freed with it on a rebuild).
+func _make_road() -> void:
+	_road = null
+	if _content == null or not cfg.zr_cy10_road_show or cfg.zr_cy10_road_m <= 0.0:
+		return
+	var box := AABB()
+	var got: bool = false
+	for st: Node in _content.find_children("Strata", "Node3D", true, false):
+		for mi: Node in st.find_children("Stratum_*", "MeshInstance3D", true, false):
+			var bb: AABB = _rel_xf(mi as Node3D) * (mi as MeshInstance3D).get_aabb()
+			box = bb if not got else box.merge(bb)
+			got = true
+	if not got:
+		return
+	var m := ShaderMaterial.new()
+	m.shader = ROAD_SHADER
+	m.set_shader_parameter(&"asphalt", Vector3(cfg.zr_cy10_asphalt.r, cfg.zr_cy10_asphalt.g, cfg.zr_cy10_asphalt.b))
+	m.set_shader_parameter(&"paint_white", Vector3(cfg.zr_paint_white.r, cfg.zr_paint_white.g, cfg.zr_paint_white.b))
+	m.set_shader_parameter(&"paint_yellow", Vector3(cfg.zr_paint_yellow.r, cfg.zr_paint_yellow.g, cfg.zr_paint_yellow.b))
+	m.set_shader_parameter(&"sheen", Vector3(cfg.zr_sheen.r, cfg.zr_sheen.g, cfg.zr_sheen.b) * cfg.zr_cy10_sheen_k)
+	m.set_shader_parameter(&"width_m", cfg.zr_cy10_road_m)
+	# the road runs over the whole section but the under rooms' columns (grown by zr_cy10_hole_m): there the cut face and its rooms show
+	var holes: Array[Vector2] = []
+	for r: Dictionary in rooms_all:
+		if float(r["y0"]) < 0.0:
+			holes.append(Vector2(float(r["x0"]) - cfg.zr_cy10_hole_m, float(r["x1"]) + cfg.zr_cy10_hole_m))
+	holes.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var spans2: Array[Vector2] = []
+	var x: float = box.position.x
+	for h: Vector2 in holes:
+		if h.x > x:
+			spans2.append(Vector2(x, minf(h.x, box.end.x)))
+		x = maxf(x, h.y)
+	if x < box.end.x:
+		spans2.append(Vector2(x, box.end.x))
+	var road := Node3D.new()
+	road.name = "CY10Road"
+	for sp: Vector2 in spans2:
+		var q := PlaneMesh.new()
+		q.size = Vector2(sp.y - sp.x, cfg.zr_cy10_road_m)
+		var mi2 := MeshInstance3D.new()
+		mi2.name = "Road"
+		mi2.mesh = q
+		mi2.material_override = m
+		mi2.position = Vector3((sp.x + sp.y) * 0.5, box.end.y - cfg.zr_cy10_road_drop_m, box.end.z + cfg.zr_cy10_road_m * 0.5)
+		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		road.add_child(mi2)
+	_content.add_child(road)
+	_road = road
+	_road.visible = weight >= 0.5
 
 
 ## PZ2D (designer 2A: "small rooms are fine as long as each room has a marker that stays readable"): room rect `r` (px) in
@@ -969,7 +1041,7 @@ static func parked_cam(c: CityConfig, f: NetrunLotFrame, rooms: Array, x_win: Ve
 ## zr_pz2_aim_m out from the facade: zr_pz2_near_m out from the facade at the aim's height (everything nearer the eye is cut:
 ## the near-side towers, roads, hills and the ground in front of the section's face). At least the city's zr_near. Pure.
 static func near_of(c: CityConfig, f: NetrunLotFrame, cam: CityIsoCamera) -> float:
-	var d: float = cam.eye_distance() - (c.zr_pz2_near_m - c.zr_pz2_aim_m) * cos(deg_to_rad(cam.pitch_deg)) / f.mpb
+	var d: float = cam.eye_distance() - ((c.zr_cy10_near_m if c.zr_cy10_road_show else c.zr_pz2_near_m) - c.zr_pz2_aim_m) * cos(deg_to_rad(cam.pitch_deg)) / f.mpb
 	return maxf(d, c.zr_near)
 
 
