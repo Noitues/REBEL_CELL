@@ -18946,3 +18946,12 @@ Designer: "do your 12 degree tilt". The tilt alone left the kit strata cut face 
 (art/cy8-city-look) tilts the jack-in camera 12 degrees and lowers or hides the strata under the street at the jack-in
 zoom only; the netrun room poses stay as they are. Map grade goes halfway between CY8 and CY9. CY10 also tries the TR1 traffic
 in a scratch copy. Review only: the port merges on art's READY with seams, after the designer sees it; TR1 resumes then.
+
+## 2026-12-02 Designer: corp wedges act like yours (Option B)
+Designer: "Option B. I thought that was clear before. It will be clear and obvious every turn this way."
+Ruling: the 2026-11-26 "Option B" (every wedge acts every turn; a pointed wedge acts twice) applies to CORP wedges too. Every corp
+wedge acts its protocol once each END TURN; a corp wedge a pointer lands on acts twice (two full activations, no doubled number),
+as yours do. Supersedes the PRP2 line "Corp wedges act as before (a pointer on the corp arms its type)": the port and the prototype
+had read the 11-26 ruling as own-wedges only. Prototype first behind a lever (legacy 0 = arm-by-type), then the port syncs.
+Defaults for the prototype to confirm: disarmed / sealed corp types still do not act; escalation, which armed extra types, becomes
+"those types act twice"; fight tuning is re-checked in the balance pass.
