@@ -1842,6 +1842,16 @@ func _sy28_wheel2() -> int:
 	if retired != ["CROSS", "W_CHAIN"]:
 		print("SY28: retired_wheel2 talents %s, want CROSS and W_CHAIN" % [retired])
 		fails += 1
+	# SY28d (G1c, ENGINE_ORDER AE): the eight raid levers of the wheel2 raid lines, shipped at the page defaults
+	var rc: BRaidConfigData = load("res://content/config/b_raid_config.tres") as BRaidConfigData
+	var g1c: Array = [rc.g1_ovr_dmg, rc.g1_fort_floor, rc.g1_fort_rounds, rc.g1_edge_dmg, rc.g1_relay_reach, rc.g1_trainer_extra,
+		rc.g1_acid_shred, rc.g1_mark_dmg]
+	if g1c != [3, 1, 1, 1, 1, 1, 1, 1]:
+		print("SY28d: G1c raid levers %s, want [3, 1, 1, 1, 1, 1, 1, 1]" % [g1c])
+		fails += 1
+	if Array((cfg.w2_talents.get("QUICK", {}) as Dictionary).get("raid_effect_ids", [])) != ["G_QUICK"]:
+		print("SY28d: QUICK DRAW raid effect is not G_QUICK")
+		fails += 1
 	print("SY28 wheel2 schema fails (expect 0): ", fails)
 	return fails
 
