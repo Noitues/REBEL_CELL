@@ -709,6 +709,7 @@ func set_zoom_lanes(lanes_pts: Array[PackedVector3Array]) -> void:
 	_zoom_mat = _car_mat(_path_texture(rows))
 	_zoom_mat.set_shader_parameter(&"street", true)
 	_zoom_mat.set_shader_parameter(&"night", night_share)
+	_zoom_mat.set_shader_parameter(&"streak_time", tc.zr_moving_streak_time)
 	_zoom_mmi = _fill_cars(rows, cars, _zoom_mat, "ZoomCars")
 	_mark_ground_pass()
 

@@ -1816,6 +1816,8 @@ func _init() -> void:
 @export var zr_moving_lift_bu: float = 0.3
 ## TR1b: shortest lane piece (kit meters) the road plane's cars run on, between the under rooms' cut-outs.
 @export var zr_moving_min_piece_m: float = 6.0
+## TR1b (designer 2026-12-02 "Shorten them some, then ship it"): the jack-in road cars' streak length in seconds of travel (the map's traffic_streak_time drew them near road-wide at this zoom).
+@export var zr_moving_streak_time: float = 0.006
 ## Sign tiers T2 roof / T3 blade / T4 wall panel: minimum building height (BU), shares (roof, blade per wall, panel per wall), real sizes (BU, width x height of each) and caps per frame come
 ## from zr_sign_caps. A neon tube frame only on `zr_neon_share` of the buildings; the rest are lit boxes.
 @export var zr_tier_roof_min_h: float = 18.0
