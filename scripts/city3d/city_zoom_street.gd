@@ -177,6 +177,11 @@ func _street_traffic_on() -> bool:
 	return ml != null and ml.netrun_sky_cars()
 
 
+## The city's motion layers (TR1: the zoom road hangs its moving lanes on them), null before they exist.
+func motion_layers() -> CityMotionLayers:
+	return _motion_layers()
+
+
 func _motion_layers() -> CityMotionLayers:
 	var cm: Node = _view.find_child("CityMotion", false, false) if _view != null else null
 	return cm.get("layers") as CityMotionLayers if cm != null else null

@@ -49,6 +49,12 @@ var _post_vis0: int = -1
 var _dress: Dictionary = {}
 ## CY10: the road strip under the jack-in street (null when off).
 var _road: Node3D = null
+## TR1b: the road plane's lane geometry in the kit's space (x range along the street, z range across it, y of the plane, the cut-out x ranges), for the moving cars.
+var _road_x: Vector2 = Vector2.ZERO
+var _road_z: Vector2 = Vector2.ZERO
+var _road_y: float = 0.0
+var _road_holes: Array[Vector2] = []
+var _road_cars: bool = false
 const ROAD_SHADER := preload("res://shaders/city/city_cy10_road.gdshader")
 ## CY11: the road shader's hole slots.
 const MAX_ROAD_HOLES := 8
@@ -584,6 +590,11 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	if _road_cars and city != null and is_instance_valid(city) and city.zoom_street != null:
+		var ml: CityMotionLayers = city.zoom_street.motion_layers()
+		if ml != null:
+			ml.set_zoom_lanes([])
+	_road_cars = false
 	if city == null or not is_instance_valid(city):
 		return
 	for n: int in _hidden:
@@ -613,6 +624,7 @@ func _process(_dt: float) -> void:
 		if glide_k >= 1.0:
 			glide_k = -1.0
 	var w: float = hold if hold >= 0.0 else band_weight(cfg, city.iso.eye().distance_to(centre))
+	_sync_road_cars()  # TR1b: the motion layers may arrive after the road
 	if absf(w - weight) > 0.0005:
 		_apply(w)
 	elif weight >= 0.5 and Engine.get_process_frames() % RESCAN_FRAMES == 0:
@@ -638,6 +650,7 @@ func _apply(w: float) -> void:
 			post.visible = _post_vis0 == 1 and w < 0.5
 	if _road != null:
 		_road.visible = w >= 0.5
+		_sync_road_cars()
 	look(w)
 
 
@@ -715,6 +728,54 @@ func _make_road() -> void:
 	_content.add_child(road)
 	_road = road
 	_road.visible = weight >= 0.5
+	_road_x = Vector2(box.position.x, box.end.x)
+	_road_z = Vector2(box.end.z, box.end.z + cfg.zr_cy10_road_m)
+	_road_y = cy
+	_road_holes = merged
+	_road_cars = false
+
+
+## TR1b: the lane polylines of the road plane's fast traffic, in the kit's space: `n` lanes spread across the road's z range `zr`, each running along x over `xr`
+## and broken at the cut-out x ranges `holes` (no cars over the under rooms' openings; pieces under `min_len` are dropped), at height `y`. Even lanes run +x, odd -x (the
+## caller reverses). Pure, ordered by (lane, piece).
+static func road_lanes(n: int, xr: Vector2, zr: Vector2, y: float, holes: Array[Vector2], min_len: float) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var pieces: Array[Vector2] = []
+	var x := xr.x
+	for h: Vector2 in holes:  # sorted by x (merge_holes)
+		if h.y <= xr.x or h.x >= xr.y:
+			continue
+		if h.x - x >= min_len:
+			pieces.append(Vector2(x, h.x))
+		x = maxf(x, h.y)
+	if xr.y - x >= min_len:
+		pieces.append(Vector2(x, xr.y))
+	for ln in maxi(n, 0):
+		var z := lerpf(zr.x, zr.y, (float(ln) + 0.5) / float(n))
+		for pc: Vector2 in pieces:
+			out.append(PackedVector3Array([Vector3(pc.x, y, z), Vector3(pc.y, y, z)]))
+	return out
+
+
+## TR1b: the road plane's moving cars follow the road's visibility (they run on it, in the kit's frame, in world points through the kit's transform).
+func _sync_road_cars() -> void:
+	var on: bool = _road != null and _road.visible and city != null and is_instance_valid(city) and city.zoom_street != null and is_inside_tree()
+	if on == _road_cars:
+		return
+	var ml: CityMotionLayers = city.zoom_street.motion_layers() if (city != null and is_instance_valid(city) and city.zoom_street != null) else null
+	if ml == null:
+		return
+	_road_cars = on
+	var lanes: Array[PackedVector3Array] = []
+	if on:
+		var xf: Transform3D = _content.global_transform
+		var lift := Vector3(0.0, cfg.zr_moving_lift_bu, 0.0)
+		for ln: PackedVector3Array in road_lanes(cfg.zr_moving_lanes, _road_x, _road_z, _road_y, _road_holes, cfg.zr_moving_min_piece_m):
+			var pts := PackedVector3Array()
+			for p: Vector3 in ln:
+				pts.append(xf * p + lift)
+			lanes.append(pts)
+	ml.set_zoom_lanes(lanes)
 
 
 ## CY11: the x ranges `holes` merged where they overlap, and, past `cap` of them, across the narrowest gaps. Sorted by x. Pure.
