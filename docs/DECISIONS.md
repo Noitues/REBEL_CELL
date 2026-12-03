@@ -12465,3 +12465,24 @@ from a deck (draw 5, cycle). 3 A: a status card on HEAL cleanses only the wedges
 corp wedge acts twice plus the enemy's status. 5 A: TARGET ALL at full value, the card costs 2 energy. 6 A: a buff on
 a pointed wedge counts for both activations. 7 B: a broken wedge flips to the other side (takeover stays).
 Next: rebuild the side prototype to this, then the content-family analysis. Side prototype only; not adopted.
+
+### 2026-12-02: BOSS4 INFORMED CONSENT prototype landed (page v79-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/BOSS4_informed_consent_proto.md`. Lever `boss4Proto` (CL; 1; 0 = base exactly);
+`bossPick` "boss4" forces it as the HQ fight; the boss pool is unchanged (no random pick).
+Six conditions at fight open, none costs health: SHORT HAND (draw -1), COPAY (first card each turn +1 energy),
+SEDATION (one wedge of yours sleeps each turn, never the last), RINSE (statuses wiped each END TURN), RESTRAINT (spin
+cards move 1 less), PAPERWORK (a junk FORM card joins the hand before each draw). Held tier 3 sites A3..E3 remove the
+first five in that order; PAPERWORK has no site. Offers (up to 3, free moves, END TURN declines): each accepted help
+is billed in phase 3: one of YOUR wedges becomes a protected corp wedge (8 integrity, must die last) and enrage comes
+1 turn sooner. Win = own every wedge. Loss line "CONSENT WITHDRAWN. SOLACE STRIKES BACK: defend the HQ."
+Defaults taken, to confirm: the bill takes one of your wedges; offers are free and END TURN declines; offer timing
+(phase 2 start, then 3 and 6 turns later); SEDATION leaves the wedge hurtable; FORM costs a hand slot; no HQ health;
+boss on the BLOCK SERVER wheel with plan steps off.
+Measured, not tuned (5 seeds x 12 builds per row, not the 20 asked): OK decks win 40 / 80 / 82 % at 0 / 3 / 5 sites
+held, STRONG 78 / 93 / 93 %. The least-help winning line almost never accepts an offer (the offers are not needed).
+FLAG: the BLOCK build has no winning line at 3 held with `corpAllAct` 1 (it has one with 0), so "every build viable"
+fails there under the corp-wedge rule; fights run long (mean 29 turns OK deck, longest 111).
+Mainline stops here: no new fight content until the designer rules on the four-wedge direction. HELIX not briefed.
+Known defect (not fixed): `boss4_fixture.js` exits 1 in a plain run ("no seed reached the HQ approach" after the
+winning-line search); it passes 176 / 176 with `B4_SNAP=<saved HQ-approach snapshot> B4_SKIP_SEARCH=1`. The search
+part passed in the plain run. Fixture order problem, to fix with the next fight drop.

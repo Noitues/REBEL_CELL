@@ -1061,5 +1061,34 @@
     "corpAllAct": 1
    }
   }
+ ],
+ "boss4": [
+  {
+   "id": "boss4-block-strong-h3",
+   "tag": "g:boss4-block-strong-h3",
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 1,
+    "boss4Proto": 1
+   }
+  },
+  {
+   "id": "boss4-energy-strong-h3",
+   "tag": "g:boss4-energy-strong-h3",
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 1,
+    "boss4Proto": 1
+   }
+  },
+  {
+   "id": "boss4-delay-ok-h0",
+   "tag": "g:boss4-delay-ok-h0",
+   "cap": 300,
+   "levers": {
+    "corpAllAct": 1,
+    "boss4Proto": 1
+   }
+  }
  ]
 }

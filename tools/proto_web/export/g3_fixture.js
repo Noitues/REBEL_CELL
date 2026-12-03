@@ -215,7 +215,7 @@ function loadBase() { let file = process.env.G3_BASE; let html; if (file) html =
 const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], i: C.imps, n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), of: C.offer ? [C.offer.cards, C.offer.imps] : null, st: C.stn ? C.stn.at : null, cm: C.cityMsg, S: C.S ? [C.S.turn, C.S.en, C.S.segs.map(g => [g.owner, g.hp]), C.S.hand.map(h => h.k)] : null, R: C.rs ? [C.rs.round, C.rs.front, C.rs.core, C.rs.credits] : null });
-  B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, fights = 0, raids = 0;
+  B.FCS.bot = 1; B.CL.corpAllAct = 0; let same = 0, diff = 0, moves = 0, fights = 0, raids = 0;
   for (const sd of [seed, seed + 1, seed + 2]) { CL.assist2 = 0; B.CL.assist2 = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; B.CL.weaponC6b = 0; CL.boss1Camp = 0; CL.eventData = 0; B.CL.rarity5Rule = 0; B.CL.eventData = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m); addB(A, "HACKER"); addB(Bc, "HACKER");
     const rnd = lcg(sd); let ok = true;

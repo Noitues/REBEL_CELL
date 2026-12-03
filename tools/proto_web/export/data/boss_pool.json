@@ -94,6 +94,36 @@
    "fight_data": "boss_triage.json",
    "in_pool": false,
    "campaign_lever": "bossPick boss3"
+  },
+  "boss4": {
+   "id": "INFORMED CONSENT",
+   "ability_sites": {
+    "A3": {
+     "ability": "CS_SHORTHAND",
+     "name": "SHORT HAND"
+    },
+    "B3": {
+     "ability": "CS_COPAY",
+     "name": "COPAY"
+    },
+    "C3": {
+     "ability": "CS_SEDATION",
+     "name": "SEDATION"
+    },
+    "D3": {
+     "ability": "CS_RINSE",
+     "name": "RINSE"
+    },
+    "E3": {
+     "ability": "CS_RESTRAINT",
+     "name": "RESTRAINT"
+    }
+   },
+   "abilities_table": "boss_abilities.json",
+   "fight_data": "boss_consent.json",
+   "in_pool": false,
+   "campaign_lever": "bossPick boss4",
+   "note": "the sixth condition (PAPERWORK) has no site"
   }
  },
  "held_rule": {

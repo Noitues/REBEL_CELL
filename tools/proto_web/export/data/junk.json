@@ -82,6 +82,53 @@
    "hook": null
   },
   {
+   "id": "FORM",
+   "name": "FORM",
+   "cost": 0,
+   "text": "INFORMED CONSENT fight only. Paperwork: does nothing, cannot be played. It is exhausted (gone for the fight) when you end a turn holding it. SWEEP, DEFRAG and RECYCLE turn it into value.",
+   "why": "FORM: paperwork, cannot be played. It is exhausted at END TURN. SWEEP, DEFRAG and RECYCLE clear it.",
+   "lever_burnHp": null,
+   "levers": null,
+   "playable_junk": false,
+   "exhaust_rank": -1,
+   "ops": {
+    "base": [
+     {
+      "op": "trigger",
+      "on": "end.clean",
+      "then": [
+       {
+        "op": "junk_exhaust",
+        "n": 1,
+        "all": false
+       }
+      ]
+     }
+    ]
+   },
+   "object_type": "CARD",
+   "scope": "NETRUN",
+   "rarity5": "COMMON",
+   "class": "NEUTRAL",
+   "family": [],
+   "card_kind": "ATTACK",
+   "keywords": [
+    "JUNK",
+    "UNPLAYABLE"
+   ],
+   "card_target": "NONE",
+   "lifetime": "FIGHT",
+   "origin": "CORP",
+   "enters": "DRAW",
+   "created_by": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "MOVE_CARD",
+    "scaler": null
+   }
+  },
+  {
    "id": "GLITCH",
    "name": "GLITCH",
    "cost": 0,

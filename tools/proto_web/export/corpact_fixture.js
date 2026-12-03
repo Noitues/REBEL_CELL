@@ -23,7 +23,7 @@ CMA.dev.exact(true);
 
 /* ---------- A. the lever ---------- */
 ck(CL.corpAllAct === 1, "corpAllAct defaults 1 (campaign lever)");
-ck(/^v78-/.test(X.BUILD_ID), "page build id " + X.BUILD_ID);
+ck(/^v(78|79)-/.test(X.BUILD_ID), "page build id " + X.BUILD_ID);
 ck(LV.pointedActs === 2, "pointedActs 2 (the player-side number is reused: two full activations)");
 
 /* ---------- helpers ---------- */

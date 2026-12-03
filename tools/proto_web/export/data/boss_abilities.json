@@ -396,6 +396,147 @@
     "verb": "CREATE",
     "scaler": null
    }
+  },
+  {
+   "id": "CS_SHORTHAND",
+   "boss": "INFORMED CONSENT",
+   "name": "SHORT HAND",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "INTEL",
+    "MOMENTUM"
+   ],
+   "switched_off_by": "A3",
+   "site_name": "Static Alley at Ward Gate",
+   "text": "one payload fewer in your hand",
+   "levers": [
+    "boss4Short"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_COPAY",
+   "boss": "INFORMED CONSENT",
+   "name": "COPAY",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "FLOW",
+    "SURGE"
+   ],
+   "switched_off_by": "B3",
+   "site_name": "Ember Drive at Ward Gate",
+   "text": "the first payload you play each turn costs 1 more",
+   "levers": [
+    "boss4Copay"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_SEDATION",
+   "boss": "INFORMED CONSENT",
+   "name": "SEDATION",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "BLAST",
+    "GUARD"
+   ],
+   "switched_off_by": "C3",
+   "site_name": "Copper Row at Ward Gate",
+   "text": "one segment of yours sleeps each turn, in a fixed order",
+   "levers": [
+    "boss4Step",
+    "boss4KeepLast"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "BLOCK",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RINSE",
+   "boss": "INFORMED CONSENT",
+   "name": "RINSE",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "RIG",
+    "GUARD"
+   ],
+   "switched_off_by": "D3",
+   "site_name": "Gantry Way at Ward Gate",
+   "text": "your statuses are wiped every rotation",
+   "levers": [],
+   "hook": {
+    "trigger": "ON_TURN_END",
+    "filters": [],
+    "verb": "CLEAR",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_RESTRAINT",
+   "boss": "INFORMED CONSENT",
+   "name": "RESTRAINT",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "STEER"
+   ],
+   "switched_off_by": "E3",
+   "site_name": "Vector Road at Ward Gate",
+   "text": "spin and pointer payloads move one step less",
+   "levers": [
+    "boss4Rest"
+   ],
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": null
+   }
+  },
+  {
+   "id": "CS_PAPERWORK",
+   "boss": "INFORMED CONSENT",
+   "name": "PAPERWORK",
+   "damage_type": null,
+   "target_state": [],
+   "segment_state": [],
+   "punishes_family": [
+    "INTEL"
+   ],
+   "switched_off_by": null,
+   "site_name": null,
+   "text": "a FORM payload that does nothing joins your hand each turn",
+   "levers": [
+    "boss4Form"
+   ],
+   "hook": {
+    "trigger": "ON_TURN_START",
+    "filters": [],
+    "verb": "CREATE",
+    "scaler": null
+   }
   }
  ]
 }
