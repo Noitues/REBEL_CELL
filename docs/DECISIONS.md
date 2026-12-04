@@ -18318,3 +18318,16 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   Q6 "Don't love this shared approach yet. Keep finding a way to simplify though." (not adopted; FOLLOW-UP per wedge
   type). Q7 not answered: section 5 misfits wait for item-by-item rulings. Recorded in
   `docs/design/power_template/STS_FAMILY_PASS.md` section 6; M15 closed, M18 threshold dropped, M13/M19/M20/M24 updated.
+
+## 2026-12-04 Full tag and status sheet (designer ask, relayed by the port coordinator)
+- Designer: "currently the 4 wedge session has a very limited tag set, and we will want to expand that. I would expect
+  sub-families and new things to achieve the breadth of tags and statuses we have. Could you help build a full tag and
+  status sheet, then coordinate with the 4 wedge session on how best to marry up their current state and where we want
+  to end up." This session owns the sheet; the coordinator runs the marry-up (four-wedge writes the phased plan).
+- Built (design only): `docs/design/power_template/data/tag_status_sheet.json` / `.csv` (129 rows) and the review page
+  `TAG_STATUS_SHEET.html` (artifact 7t9AFYCD3rHPkTVdvpqRM1). Rows = tag template v1.2 vocabulary + the StS family pass,
+  each with family, proposed sub-family, plain words, StS analog, reading per wedge type, mode, four-wedge state, tier,
+  sticker / how it leaves / sides / hook (the four-wedge engine constraints of 12-04), and what it waits on (Q7, M#).
+- Gap: harmful statuses 5 -> 10, helpful states 11 -> 17, all rows 85 -> 113; 16 template words cut or raid-only.
+- Four questions with defaults: 1A sub-families as mapped; 2C the four-wedge plan orders the new statuses; 3A one color
+  per family, sub-family statuses get a glyph; 4A one vocabulary in both modes (template family words renamed).

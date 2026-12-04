@@ -14,6 +14,7 @@ Breadth-first tag template for every power grower, before more content or balanc
 | `AUDIT_v2_OBJECTS.md` | every object (335), one row each: builds, role, gap, proposal (generated) |
 | `STS_FAMILY_PASS.md` | **the Slay the Spire family pass (2026-12-04)**: StS allocated to the twelve four-wedge families twice, identities, rework, 29 misfits in our content, 7 questions |
 | `STS_FAMILY_MEMBERS.md` | every StS object (1158) by family after pass 2 (generated) |
+| `TAG_STATUS_SHEET.html` | **the full tag and status sheet (2026-12-04)**: 129 rows, twelve families and their sub-families, four-wedge EXISTS / RENAME / NEW / CUT, tiers, gap; review page https://claude.ai/artifact/7t9AFYCD3rHPkTVdvpqRM1 (generated from `data/tag_status_sheet.json` by `scripts/tag_status_sheet.js`) |
 | `data/` | `our_objects.csv`, `our_tag_census.csv`, `sts_axes.csv`, `sts_tag_census.csv`, `sts_hook_counts.csv`, `tag_template.json` |
 | `scripts/` | the census scripts (run with `python -I`; ours reads `tools/proto_web/export/data`, the StS ones read `D:/rc_tmp/sts_codex`) |
 
