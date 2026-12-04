@@ -19077,3 +19077,9 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 - TR1b street traffic: "Shorten them some, then ship it" (the lane cars drew as near road-wide streaks; shorten, then merge).
 - Signature question: on pause for the fight rework. Designer leaning: "adding a signature card to the deck, then all talents can affect Tags or the signature card." The StS family pass stays queued behind it.
 - Tag-template docs merge 8b98fac80 (merged without asking): kept ("ok if you merged this").
+
+## 2026-12-04 Signature = a unique card (designer)
+- Combat change settled; the Four-wedge netrun prototype session owns it.
+- A signature is a unique card added to the operative's netrun deck. Each operative has a pool of unique signatures; one is drawn at random at recruit time.
+- Raid impact of signatures: still to decide (not the four-wedge session's job).
+- Follows the 12-02 leaning: all talents affect tags or the signature card.
