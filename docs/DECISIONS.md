@@ -18297,3 +18297,16 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   implants NETRUN only (fights, bench, street; raid halves removed); assists scope NETRUN.
 - Audit v2 doc and object table updated: rulings under each question; COMBO, W_RIG, W_TRIGGER, W_RELAY proposals on hold
   until Q1 / Q2 are answered. The prototype session implements Q3, Q5, Q7.
+
+## 2026-12-04 Slay the Spire family pass (designer 2026-12-02; "Start it" 2026-12-04, relayed by the port coordinator)
+- Designer's five steps: allocate every StS card / relic / power to our families; identities; a second pass for the
+  outliers; one more concept rework; check our content against the families and list what is designed wrong (the
+  designer decides each item). Done as a design doc only: `docs/design/power_template/STS_FAMILY_PASS.md` +
+  `STS_FAMILY_MEMBERS.md` (1158 StS 2 objects), starting buckets = the nine four-wedge families + HAYWIRE, DRAIN, REWIRE.
+- Findings: six families are deep in StS (BLAST 73, REFLECT 67, DELAY 50, HOT 47, MARK 46, AIM 44, VIRUS 42); four are
+  thin or empty (FOLLOW-UP 10, DRAIN 20, REWIRE 28, HAYWIRE 0); StS's orb, Osty and HP-cost clusters all fit inside the
+  twelve, so no new family. 29 misfits in our content (M1-M29): 7 copies, 10 effects in the wrong family, 7 role holes,
+  5 names or pool moves.
+- Seven questions with defaults (1A keep AIM, 2A keep JAM, 3B TURRET MODE one turn + SOLDER, 4A VIRUS threshold as a
+  card, 5A DRAIN gets HP-as-cost, 6A FOLLOW-UP = "taking pays", 7B designer marks section 5 item by item). No answer:
+  no content changes; the identities go to the four-wedge session as the frame for signature work.

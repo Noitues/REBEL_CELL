@@ -1,0 +1,13 @@
+# Pass 2 hand calls (after the identities in STS_FAMILY_PASS.md section 3). NAME | FAMILY | why
+BEGONE! | REWIRE | transforms a card
+GUARDS!!! | REWIRE | transforms cards
+CHARGE!! | REWIRE | transforms cards
+Drain Power | REWIRE | upgrades (changes what a card is)
+Stone Cracker | REWIRE | upgrades
+Infested | ENEMY | enemy
+Stock | ENEMY | enemy
+Consuming Shadow | DELAY | fires stored orbs at the end of the turn
+Royal Poison | RUN | a cost relic
+Book Repair Knife | FOLLOWUP | pays when a wedge falls to the counter
+Omnislice | FOLLOWUP | what the hit deals carries to the others (CASCADE)
+Misery | BLAST | statuses spread to all

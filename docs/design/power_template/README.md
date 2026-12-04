@@ -12,10 +12,15 @@ Breadth-first tag template for every power grower, before more content or balanc
 | `ADDENDUM_v1_1.md` | template v1.1 words (verbs, triggers, states, family readers); section 6 = v1.2, the audit v2 rulings (2026-12-02) |
 | `POWER_GROWTH_AUDIT_v2.md` | **the audit reworked on the template (2026-12-02)**: builds, gaps, proposals, 7 designer questions |
 | `AUDIT_v2_OBJECTS.md` | every object (335), one row each: builds, role, gap, proposal (generated) |
+| `STS_FAMILY_PASS.md` | **the Slay the Spire family pass (2026-12-04)**: StS allocated to the twelve four-wedge families twice, identities, rework, 29 misfits in our content, 7 questions |
+| `STS_FAMILY_MEMBERS.md` | every StS object (1158) by family after pass 2 (generated) |
 | `data/` | `our_objects.csv`, `our_tag_census.csv`, `sts_axes.csv`, `sts_tag_census.csv`, `sts_hook_counts.csv`, `tag_template.json` |
 | `scripts/` | the census scripts (run with `python -I`; ours reads `tools/proto_web/export/data`, the StS ones read `D:/rc_tmp/sts_codex`) |
 
 Rerun the v2 audit (game-v2 checkout G): `node scripts/audit_v2_dump.js G D:/rc_tmp/audit_v2.jsonl`, then
 `python -I scripts/audit_v2_build.py D:/rc_tmp/audit_v2.jsonl docs/design/power_template` (hand notes: `data/audit_v2_notes.txt`).
+
+Rerun the StS family pass: `node scripts/sts_family_pass.js D:/rc_tmp/sts_codex/eng 2 D:/rc_tmp/fw/pass2.csv`, then
+`node scripts/sts_family_members.js D:/rc_tmp/fw/pass2.csv docs/design/power_template` (hand calls: `data/sts_family_overrides_p1.txt`, `_p2.txt`).
 
 Rerun ours: `python -I docs/design/power_template/scripts/our_inventory.py tools/proto_web/export/data docs/design/power_template/data`

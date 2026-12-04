@@ -1,0 +1,226 @@
+# Pass 1 hand calls: the families as they stand on 2026-12-04 (four-wedge FAMILIES / CORP_AND_GAPS / SIGNATURES).
+# NAME | FAMILY | why. A NAME may be prefixed card: / relic: / power: when the same name is two objects.
+# Rule used throughout: a status carried to ALL enemies goes to the status family (BLAST = damage reach only).
+# --- VIRUS: slow damage that ignores block
+Corrosive Wave | VIRUS | poison on every draw; the reach is ALL but the payload is the tick
+Haze | VIRUS | poison to all
+Noxious Fumes | VIRUS | poison to all every turn
+Outbreak | VIRUS | poison to all, ticks at once (= PAYLOAD)
+Twisted Funnel | VIRUS | poison to all at combat start
+Negative Pulse | VIRUS | doom to all
+Deathbringer | VIRUS | doom + weak to all
+End of Days | VIRUS | doom to all, then the kill check
+Countdown | VIRUS | doom each turn
+Royal Poison | HPCOST | a cost relic, nothing poisons
+Neurosurge | HPCOST | doom on yourself as the price of energy and draw
+# --- DELAY: acts again after the corp / later
+Disintegration | ENEMY | damage to you at end of turn (an enemy's debuff)
+Constrict | ENEMY | enemy-sourced
+Asleep | ENEMY | enemy state
+Escape Artist | ENEMY | enemy state
+Illusion | ENEMY | enemy revive
+Reattach | ENEMY | enemy revive
+Sandpit | ENEMY | enemy timer
+Steam Eruption | ENEMY | enemy death blast
+Blur | REFLECT | block that stays (BULWARK)
+Expertise | DRAW | draw, retain is incidental
+# --- BLAST: one action, many wedges
+Piercing Wail | JAM | strength loss to all: the payload is the jam
+Resonance | JAM | strength loss to all
+Red Mask | JAM | weak to all
+Shockwave | MARK | weak + vulnerable to all, no damage
+Bag of Marbles | MARK | vulnerable to all
+Brimstone | BASIC | strength for both sides
+Philosopher's Stone | ENERGY | energy with a cost
+Smokestack | JUNK | pays on creating status cards
+Charon's Ashes | JUNK | pays on exhaust
+Pact's End | JUNK | pays on a full exhaust pile
+Echoing Slash | FOLLOWUP | repeats for each enemy killed: the clearest FOLLOW-UP in StS
+Chill | BLAST | scales with the number of enemies (counts the width)
+# --- FOLLOW-UP: break a wedge, act again
+Feral | HOT | a cheap attack comes back: act more, not act on a break
+Hidden Gem | AIM | Replay = played again, the needle's "acts twice"
+Sword Sage | AIM | Replay
+Transfigure | AIM | Replay
+Ravenous | ENEMY | enemy eats its dead
+Swipe | ENEMY | enemy thief
+# --- HOT: act more, each action hotter
+Ashen Strike | JUNK | scales on exhausted cards
+Bully | MARK | scales on vulnerable stacks
+Death March | DRAW | scales on cards drawn
+Decisions, Decisions | AIM | play a chosen skill three times
+Dirge | BODY | summons
+Gang Up | MARK | everyone piles on the target
+card:Imitation Learning | AIM | plays a copy (acts twice)
+power:Imitation Learning | AIM | plays a copy
+Memento Mori | DRAW | scales on discards
+Murder | DRAW | scales on cards drawn
+Patter | BASIC | block + vigor
+Rend | MARK | scales on debuffs on the target
+Soul Storm | DRAW | scales on Souls (draw cards)
+Supermassive | REWIRE | scales on created cards
+Terraforming | BASIC | vigor = a one-shot AMP
+card:Prep Time | BASIC | vigor each turn
+power:Prep Time | BASIC | vigor
+Akabeko | BASIC | vigor at combat start
+power:Vigor | BASIC | next attack +n (AMP)
+Joss Paper | JUNK | exhaust count
+Winged Boots | RUN | map
+power:Buffer | REFLECT | prevents HP loss
+card:Buffer | REFLECT | prevents HP loss
+Hang | MARK | the target takes more from every Hang
+Shadowmeld | REFLECT | doubles block gain
+Unmovable | REFLECT | doubles block gain
+Slippery | ENEMY | enemy defense
+Slumber | ENEMY | enemy state
+# --- AIM: the needles are the targets (in StS: which action counts twice; what comes next)
+CHARGE!! | REWIRE | transforms cards
+Anointed | DRAW | tutor
+Secret Technique | DRAW | tutor
+Secret Weapon | DRAW | tutor
+Seeker Strike | DRAW | tutor
+Wish | DRAW | tutor
+Jeweled Mask | DRAW | tutor + free
+Power Cell | DRAW | tutor
+# --- MARK / JAM / REFLECT
+Friendship | ENERGY | strength for energy
+Flutter | ENEMY | enemy defense
+Imbalanced | ENEMY | enemy state
+Plow | ENEMY | enemy state
+Shriek | ENEMY | enemy state
+Slow | MARK | the target takes more per card played
+Tender | JUNK | a debuff on you
+Gold-Plated Cables | ORB | orb passive
+Burrowed | ENEMY | enemy block
+Nemesis | ENEMY | enemy intangible
+Artifact | REFLECT | statuses do not land (REFLECT on STATUS bounces them)
+Beating Remnant | REFLECT | damage cap
+Tungsten Rod | REFLECT | damage cap
+Tank | REFLECT | takes the hits for allies
+Intercept | REFLECT | takes the hits for allies
+Covered | REFLECT | an ally takes the hits
+Guarded | REFLECT | damage halved while the guard lives
+Entrench | REFLECT | doubles block
+Vambrace | REFLECT | doubles the first block
+Pael's Legion | REFLECT | doubles block
+Sturdy Clamp | REFLECT | block persists (BULWARK)
+Anchor | BASIC | block at start
+Anchor??? | BASIC | block at start
+Sleight of Flesh | MARK | any debuff you apply deals damage: a status payoff
+Unsettling Lamp | MARK | doubles the first debuff
+# --- REWIRE (change what a thing is) vs copies
+Anger | HOT | a copy of itself: more of the same action
+Undeath | HOT | copy of itself
+Adaptive Strike | HOT | copy of itself
+Outrage | HOT | copies of itself
+Juggling | AIM | copies the third attack (one action counts twice)
+Music Box | AIM | copies the first attack
+History Course | AIM | replays the last attack
+Dual Wield | AIM | copies a chosen card
+Heirloom Hammer | AIM | copies a chosen card
+Aggression | DRAW | returns an attack (and upgrades it)
+Compact | JUNK | turns status cards into fuel
+Burning Sticks | JUNK | pays on exhaust
+Trash to Treasure | JUNK | pays on creating status cards
+Pandora's Box | RUN | transforms the deck once
+# --- DRAIN / HP as a cost
+Blood Wall | HPCOST | HP paid for block
+Bloodletting | HPCOST | HP paid for energy
+Brand | HPCOST | HP paid
+Crimson Mantle | HPCOST | HP paid each turn for block
+Hemokinesis | HPCOST | HP paid for damage
+Offering | HPCOST | HP paid
+Rupture | HPCOST | pays on HP loss
+Inferno | HPCOST | pays on HP loss
+Breakthrough | BLAST | 1 HP for an AoE: the AoE is the card
+Brightest Flame | HPCOST | max HP paid
+Demonic Shield | BASIC | gives block to an ally
+Protector | BODY | Osty
+Sacrifice | BODY | Osty
+Spur | BODY | Osty
+Snecko Eye | DRAW | draw with a cost
+Snecko Eye??? | JUNK | a cost only
+Confused | JUNK | a debuff on you
+# --- player debuffs = junk-like costs
+Sloth | JUNK | a cost
+Ringing | JUNK | a cost
+Smoggy | JUNK | a cost
+Chains of Binding | JUNK | a cost
+No Block | JUNK | a cost
+Borrowed Time | ENERGY | energy now, cost later
+Tangled | JUNK | a cost
+The Gambit | JUNK | a cost
+Frail | JUNK | a debuff on you
+Waste Away | JUNK | a cost
+No Energy Gain | JUNK | a cost
+Back Attack | ENEMY | enemy
+Soar | ENEMY | enemy
+Curl Up | ENEMY | enemy
+Surrounded | ENEMY | enemy-sourced
+Minion | ENEMY | enemy
+# --- NONE that have a home
+Strength | BASIC | AMP
+Dexterity | BASIC | AMP for block
+Focus | ORB | orbs
+Double Damage | AIM | one turn's attacks count double (a needle on everything)
+Shadow Step | AIM | next turns' attacks count double
+Gigantification | AIM | next attacks triple
+Pen Nib | AIM | every 10th attack counts double
+Lethality | AIM | first attack each turn +50%
+Chemical X | ENERGY | X costs
+Ambergris | AIM | an extra turn (everything acts again)
+Stampede | HOT | one more attack each turn
+Leadership | BASIC | ally damage
+Fasten | BASIC | block
+One for All | ENERGY | 0-cost attacks
+Beacon of Hope | BASIC | ally block
+Sneaky | BASIC | block
+Mimic | BASIC | ally block
+Lift | BASIC | ally block
+Calamity | REWIRE | generates random attacks
+Bundle of Joy | REWIRE | generates random cards
+Call of the Void | REWIRE | generates random cards
+Creative AI | REWIRE | generates powers
+Hello World | REWIRE | generates cards
+Jack of All Trades | REWIRE | generates a card
+Quasar | REWIRE | choose a generated card
+Spectrum Shift | REWIRE | generates cards
+Largesse | REWIRE | generates a card for an ally
+Big Hat | REWIRE | generates cards
+Orange Dough | REWIRE | generates cards
+Toolbox | REWIRE | choose a generated card
+Galvanic | ENEMY | enemy-sourced card affliction
+Vital Spark | ENEMY | enemy-sourced
+Withering Presence | ENEMY | enemy-sourced
+Cacophony | BLAST | random enemy, big, rare
+Gold Axe | HOT | scales with cards played this combat
+Circlet | RUN | placeholder
+The Merchant's Rug??? | RUN | placeholder
+Wongo Customer Appreciation Badge | RUN | placeholder
+Ghost Seed | JUNK | ethereal on basics
+Membership Card | RUN | shop
+Miniature Cannon | BASIC | damage on upgraded attacks
+Mystic Lighter | BASIC | damage on enchanted attacks
+Strike Dummy | BASIC | damage on strikes
+Strike Dummy??? | BASIC | damage on strikes
+The Boot | BASIC | minimum damage
+Vitruvian Minion | BODY | minion cards double
+Whispering Earring | ENERGY | energy for a lost turn
+Pyre | ENERGY | energy each turn
+Master Planner | DRAW | Sly (discard value)
+Haunt | BODY | Souls
+Devour Life | BODY | Souls summon
+Parry | REFLECT | the blade gains block
+Pillar of Creation | REWIRE | pays on created cards
+Danse Macabre | ENERGY | pays on expensive cards
+Flanking | MARK | the target takes double from others
+Calcify | BODY | Osty damage
+Sentry Mode | BODY | Osty card each turn
+Sweeping Gaze | BODY | Osty
+Poke | BODY | Osty
+Unleash | BODY | Osty
+Squeeze | BODY | Osty
+Rattle | BODY | Osty
+Sic 'Em | BODY | Osty
+Die for You | BODY | Osty
+Bone Flute | BODY | Osty
