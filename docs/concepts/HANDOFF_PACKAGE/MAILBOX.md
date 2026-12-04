@@ -2493,3 +2493,4 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 - Designer (via local_a9626180, verbatim): "Can you engage the art-pass session to mock up some version of our cards in the art's sticker style? As well as your wheel mock up in the art's style."
 - Context: designer ruled 2026-12-03 that four-wedge replaces the netrun combat (NW5 / HF2 concepts stay on hold). Request brief: D:/Godot/rebel_cell/.claude/worktrees/four-wedge-proto-abf076/docs/handoff/fourwedge/briefs/ART_FW1_cards_wheel.md (cf76f74f8). Concept round only, no port.
 - Art-pass brief docs/handoff/art_fw1/briefs/FW1.md; worktree D:/rc_art/fw1 (art/fw1). Sheets go to D:/rc_tmp/critic/fw1/.
+- 2026-12-04: FW1 sheets done (art/fw1 @ d48bfb329): D:/rc_tmp/critic/fw1/fw1_cards.png, fw1_wheel.png (+ fw1_wheel_1920_pen.png / _nopen.png), fw1_status.png; notes and port recipe docs/handoff/art_fw1/FW1_NOTES.md (in D:/rc_art/fw1). Sent to the designer; awaiting picks.
