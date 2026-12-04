@@ -5338,3 +5338,20 @@ Designer's words, then the target state.
 - Target: puddle edges smooth (no stair-stepped / pixel-blocky outline on the mask or the reflection), near road edge
   line dimmed to match the other worn lines. Then the city work on art/cy8-city-look (CY9-CY14: map grade halfway, park
   greens, softer raid paths, camera-aligned cut, 12-degree tilt, lot road) is approved to ship: hand to build as READY.
+
+## 2026-12-04 FW1 review: four-wedge cards and wheel (FW2)
+Designer, verbatim:
+"1. Cards: No way to find a way to make the existing card sticker approach look like the current stickers. I want to keep
+our punkrock netrunner hacker vibe.
+2. For the wedge-wheel design, I like the clearness of the inner arcs on the prototype. Can we make it grease pen though?
+Its clear what is happening. How we tag things, track statuses, values, health, icons, etc are all fair game to change.
+We just need their info somewhere and recognizable.
+3. So let's see how you might adapt your last round of wedge design here."
+Target state:
+- Cards: the four-wedge card faces are built in our existing in-game card-sticker look (the punk-rock netrunner hacker
+  sticker the game uses today), carrying the four-wedge info. Not the FW1 clean UI plates / paper slips.
+- Wheel: keep the prototype mock's inner arcs through the hub (not FW1's ring lanes), redrawn as grease pen. Tags,
+  statuses, values, health and icons may be redesigned freely as long as each piece of info is present and recognizable.
+- Wedges: apply the NW5 Direction B (spray stencil: ours on torn paper with acid overspray, corp a clean printed plate)
+  to the twelve four-wedge wedges (ATTACK, DEFEND, HEAL, STATUS).
+- Signature correction from the four-wedge session stands (VIRUS, REFLECT etc. are common signature cards).
