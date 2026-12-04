@@ -5355,3 +5355,14 @@ Target state:
 - Wedges: apply the NW5 Direction B (spray stencil: ours on torn paper with acid overspray, corp a clean printed plate)
   to the twelve four-wedge wedges (ATTACK, DEFEND, HEAL, STATUS).
 - Signature correction from the four-wedge session stands (VIRUS, REFLECT etc. are common signature cards).
+
+## 2026-12-04 FW2 references corrected by the designer (cards = slap stickers, wedge fill = DV8 spray)
+- Designer: "those are not the current sticker cards..." then, on the in-game netrun hand
+  (D:/rc_tmp/port_b/js1/netrun_boss/f00000014.png, the "STICKERS / Slap Stack" page): "yes, those are the stickers (slap
+  stickers)". -> Four-wedge cards use the slap-sticker look: hot-pink die-cut burst stickers, white cut border, heavy white
+  outlined name, small type tag, cost coin, icon poking out, number chip, tilted on a lined notebook page. Not
+  assets/cards/face_*.png, not the benday concept, not FW1's plates.
+- Designer, showing the DV8 doctrine wheel sheet (D:/rc_tmp/critic/dv8/dv8_sheet.png): "and I thought we were using this art
+  style for the wedge fill?" -> four-wedge wedges use the DV8 fill: torn-paper wedge, multicolor watercolor spray with
+  speckle and drips, black stencil icon, marble notebook ground, splatter hub. Replaces NW5's green-acid fill. Corp side
+  default: clean printed plate (to confirm).
