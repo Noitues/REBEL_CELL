@@ -18310,3 +18310,11 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
 - Seven questions with defaults (1A keep AIM, 2A keep JAM, 3B TURRET MODE one turn + SOLDER, 4A VIRUS threshold as a
   card, 5A DRAIN gets HP-as-cost, 6A FOLLOW-UP = "taking pays", 7B designer marks section 5 item by item). No answer:
   no content changes; the identities go to the four-wedge session as the frame for signature work.
+
+## 2026-12-04 StS family pass: designer answers (relayed by the four-wedge session local_a9626180)
+- Designer: Q1 "AIM" (stays the POINTER signature); Q2 "explain this more" (no change); Q3 "One turn, and another card
+  that enables permanent change of wedges." (TURRET MODE one turn, SOLDER rare power); Q4 "why do we need a threshold?"
+  (dropped: virus n already deals n at the tick); Q5 "agreed" (DRAIN spends wedge health: OVERDRAW, never integrity);
+  Q6 "Don't love this shared approach yet. Keep finding a way to simplify though." (not adopted; FOLLOW-UP per wedge
+  type). Q7 not answered: section 5 misfits wait for item-by-item rulings. Recorded in
+  `docs/design/power_template/STS_FAMILY_PASS.md` section 6; M15 closed, M18 threshold dropped, M13/M19/M20/M24 updated.

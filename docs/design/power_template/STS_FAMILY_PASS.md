@@ -122,7 +122,7 @@ One row per family. Each family turns one dial of a wedge's action. Its roles:
 
 | class | family | promise | dial | maker / payoff / scaler today | answer (from StS enemy powers) | change from today |
 |---|---|---|---|---|---|---|
-| SAPPER | VIRUS | counters that ripen on corp wedges | what else | VIRUS / PAYLOAD / INCUBATE, CARRIER | STERILE (built); Artifact-like "the first status each turn does not land" | **adds a threshold:** a corp wedge whose virus reaches its health is taken at the tick (StS Doom). It fits "take every wedge" better than any other StS idea. |
+| SAPPER | VIRUS | counters that ripen on corp wedges | what else | VIRUS / PAYLOAD / INCUBATE, CARRIER | STERILE (built); Artifact-like "the first status each turn does not land" | ~~adds a threshold~~ **dropped (Q4, 2026-12-04):** virus n already deals n at the tick, so a wedge whose virus reaches its health is already taken; Doom adds nothing. |
 | SAPPER | DELAY | later and bigger | when | DELAY / DETONATE / TIME BOMB, DEADLINE | PREDATOR (built) | Identity sentence only: what waits grows. The late step stays the signature. Nothing changes in play. |
 | SAPPER | BLAST | reach pays | who | BLAST / FIRESTORM / TARGET ALL, WIDE BAND | THORN GRID as an enemy power; StS Hardened Shell ("loses at most n a turn") caps wide pings | none |
 | GUNNER | FOLLOW-UP | taking pays | on a take | FOLLOW-UP / SPOILS, BREACH / CASCADE, MOMENTUM | BULKHEAD (built); Curl Up ("block on the first hit each turn") | Identity widened from "break, act again" to "every take buys something": an action, energy, a card, a carry. |
@@ -178,9 +178,9 @@ decide: change it, move it to the family it fits, or keep it (it is a bridge on 
 | M10 | AP ROUNDS (major: your ATTACK wedges ignore block) | operative-wide | VIRUS | Ignoring block is VIRUS's selling point. In StS only poison and HP loss pass block. | Major: "your ATTACK wedges deal +2 to a wedge with block" (the TANK BUSTER line, raised) |
 | M11 | TRACKER (implant: marked corp wedges take 1 at SEND IT) | MARK | VIRUS | It turns marks into a tick. | New identity: "SEND IT shows how many marks each wedge will use" (no tick), or "marks do not fade between turns" |
 | M12 | TRIAGE (now 1: heal 3 on your weakest wedge) | DRAIN growth | BASIC (a heal) | A plain heal has no direction swap. StS keeps in-fight heals scarce. | DRAIN form: "your weakest wedge drains 3 from the strongest corp wedge" |
-| M13 | LIFELINE (power: once a fight a wedge that would break stays at 1) | DRAIN growth | REFLECT (a damage cap, StS Lizard Tail) | survival is defense, not drain | REFLECT pool; DRAIN gets an HP-cost card instead (section 4): "a wedge loses 2 health: its next action +3" |
+| M13 | LIFELINE (power: once a fight a wedge that would break stays at 1) | DRAIN growth | REFLECT (a damage cap, StS Lizard Tail) | survival is defense, not drain | REFLECT pool; DRAIN's HP-cost card is **OVERDRAW** (Q5 agreed 12-04, being built: buff, cost 0, the wedge pays 2 of its own health for +2; never integrity) |
 | M14 | DEEP SCAN (power: always see where the needles land) | DRAW pool | AIM (POINTER) | Choosing the next spin is StS's top-deck control, which sits in AIM. | Move it to POINTER's reward pool |
-| M15 | AIM as POINTER's signature | POINTER | MARK / BASIC reach | Reaching the needled wedges is targeting. The family's pull is the doubling (StS Burst / Echo Form). | See Q1 |
+| M15 | AIM as POINTER's signature | POINTER | MARK / BASIC reach | Reaching the needled wedges is targeting. The family's pull is the doubling (StS Burst / Echo Form). | **Ruled 12-04: AIM stays** (Q1). Closed. |
 | M16 | FUSE WIRE (implant: the late step happens before the corp's ATTACK wedges) | DELAY | none | It rewrites DELAY's one rule ("after the corp") from an implant. Implants improve netrun things; rule changes are majors. | New identity: "your late actions cannot be blocked", or move the rule to a DELAY major |
 | M17 | SLEEPER CELL (implant: start every fight owning one more wedge) | - | - | It is the opening-bonus pattern you rejected, with no cost (IRON HIDE and HAIR TRIGGER kept theirs because of a cost). | Trigger form: "the first wedge you take each fight arrives with 2 more health" |
 
@@ -188,13 +188,13 @@ decide: change it, move it to the family it fits, or keep it (it is a bridge on 
 
 | # | family | missing | suggested fill (from the StS anchors) |
 |---|---|---|---|
-| M18 | VIRUS | the threshold (a take when virus reaches health) and a defense reader | growth card "a corp wedge whose virus is at least its health is taken at the tick" (Doom); minor or implant "your DEFEND wedges block 1 more per virus on the wedges they face" (Mirage) |
-| M19 | FOLLOW-UP | the signature does nothing on 3 of 4 wedge types (known, SIGNATURES Q4) | The "taking pays" identity gives every wedge a take to feed: "a take by any wedge it reaches makes this wedge act again". It reads on all four. |
-| M20 | DRAIN | no scaler | the HP-cost card in M13, and a payoff "+1 per health your wedges lost this turn" (StS Rupture) |
+| M18 | VIRUS | the threshold (a take when virus reaches health) and a defense reader | ~~threshold card~~ dropped (Q4: our tick already does it); still open: a minor or implant "your DEFEND wedges block 1 more per virus on the wedges they face" (Mirage) |
+| M19 | FOLLOW-UP | the signature does nothing on 3 of 4 wedge types (known, SIGNATURES Q4) | **Ruled 12-04 (not the shared rule, Q6):** per wedge type; on STATUS "if the target has the same status, repeat the action". The designer asks to keep simplifying. |
+| M20 | DRAIN | no scaler | OVERDRAW (M13) is the maker; still open: a payoff "+1 per health your wedges lost this turn" (StS Rupture) |
 | M21 | REWIRE | no payoff | "+1 to every converted wedge" (power), or "a converted wedge keeps its new type's buff when it acts" |
 | M22 | HAYWIRE | no scaler, no outside reference | "haywire lasts 1 more action per corp wedge it damages" (it grows on its own success); first browser test before numbers |
 | M23 | MARK | no payoff that reads other families' statuses | the Rend line in M2 or M9 |
-| M24 | JAM | a full skip at cost 1 is the strongest common control in either game | See Q2 |
+| M24 | JAM | a full skip at cost 1 is the strongest common control in either game | Q2: the designer asked for more explanation (12-04); no change |
 
 ### 5d. Names and leftovers
 
@@ -209,6 +209,25 @@ decide: change it, move it to the family it fits, or keep it (it is a bridge on 
 Nothing else reads against its family: 52 built cards, 14 paper-family cards, 6 junk cards, 9 signatures, 26 majors, 18 minors and 57 implants.
 
 ## 6. Questions (answer like `1A 2B 3 default`)
+
+**Designer answers, 2026-12-04** (in the four-wedge session; logged in DECISIONS on `claude/four-wedge-proto-abf076`):
+
+| Q | answer | effect here |
+|---|---|---|
+| 1 | "AIM" | AIM stays the signature; M15 closed |
+| 2 | "explain this more" | the four-wedge session is explaining; no change |
+| 3 | "One turn, and another card that enables permanent change of wedges." | built: TURRET MODE one turn, SOLDER a rare power (the next conversion is permanent) |
+| 4 | "why do we need a threshold?" | dropped: virus n already deals n at the tick, so a wedge with virus at or above its health is already taken |
+| 5 | "agreed" | OVERDRAW being built (buff, cost 0: the wedge pays 2 of its own health for +2; never integrity) |
+| 6 | "Don't love this shared approach yet. Keep finding a way to simplify though." | not adopted; FOLLOW-UP is ruled per wedge type (on STATUS: if the target has the same status, repeat the action) |
+| 7 | not answered | section 5 waits for the designer item by item |
+
+Also ruled 12-04, relevant to section 5: signatures are common and never offered in rewards; reward rarity 60/37/3; an
+operative's pool = its class's growth cards + the shared pool; DRAIN on DEFEND = "restore health equal to the damage
+blocked". Spec: `FOUR_WEDGE_SIGNATURES.md` draft 3 on the four-wedge branch.
+
+The questions as asked:
+
 
 1. **POINTER's signature.** Pass 1 put StS's "played an extra time" cards (Burst, Echo Form, Replay) with POINTER: in
    StS the archetype is choosing which action counts twice, and our needles do exactly that. AIM ("this wedge reaches
