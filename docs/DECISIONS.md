@@ -19083,3 +19083,7 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 - A signature is a unique card added to the operative's netrun deck. Each operative has a pool of unique signatures; one is drawn at random at recruit time.
 - Raid impact of signatures: still to decide (not the four-wedge session's job).
 - Follows the 12-02 leaning: all talents affect tags or the signature card.
+- (12-04, later) Signature pool = the operative's CLASS families (designer "1. A"): rolled at recruit from the class's families (Sapper VIRUS/DELAY/BLAST, Gunner FOLLOW-UP/HOT/AIM, Hacker MARK/JAM, Fixer REFLECT; HAYWIRE/DRAIN/REWIRE on paper). No per-operative unique pools for now.
+- Signature pools, rarity, upgrade and new signature cards: assigned to the Four-wedge netrun prototype session (local_a9626180) ("2. 4 wedge session").
+- Raid impact of signatures: options sheet to follow ("3. Ok").
+- Slay the Spire family pass: start now in the tag-template session (local_de061470) ("4. Start it").
