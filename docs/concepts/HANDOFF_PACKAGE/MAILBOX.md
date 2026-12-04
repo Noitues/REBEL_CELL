@@ -2488,3 +2488,8 @@ Ad-screen silhouettes: fixed (build 92d4582e0), confirmed.
 - Designer (via build, port-campaign-b DECISIONS "2026-11-28 Designer playtest"), verbatim: "i need higher quality animations and effects designed and built for all the combat interactions and raid phases (incoming, placement, execution, etc)".
 - Plan sent to build: combat first, then raid. FX1a look kit + 4 key combat events to final quality for designer approval, FX1b combat breadth, FX2 raid. Seams as patches (FxKit.play(event_id, ctx)); art owns kit/fx files only. Starts when build's FX0 inventory lands in D:/rc_tmp/port_b/fx0/.
 - 2026-11-28: ART-FX1 shipped. READY art/fx4 @ 298e62198 + docs/handoff/art_fx1/FX_ship_seams.patch (verified on build 2abbe69e6), raid FX excluded (paused). Reel https://claude.ai/artifact/AUcYshqwcMadzWbbyJzt2E.
+
+## A-227 (2026-12-04): ART-FW1 request from the four-wedge prototype session (cards, wheel, status stickers)
+- Designer (via local_a9626180, verbatim): "Can you engage the art-pass session to mock up some version of our cards in the art's sticker style? As well as your wheel mock up in the art's style."
+- Context: designer ruled 2026-12-03 that four-wedge replaces the netrun combat (NW5 / HF2 concepts stay on hold). Request brief: D:/Godot/rebel_cell/.claude/worktrees/four-wedge-proto-abf076/docs/handoff/fourwedge/briefs/ART_FW1_cards_wheel.md (cf76f74f8). Concept round only, no port.
+- Art-pass brief docs/handoff/art_fw1/briefs/FW1.md; worktree D:/rc_art/fw1 (art/fw1). Sheets go to D:/rc_tmp/critic/fw1/.
