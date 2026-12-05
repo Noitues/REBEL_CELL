@@ -5564,3 +5564,55 @@ Designer, verbatim: "1. Firenow: card shapped as the Now symbol >> 2. Firestorm:
 mockups 4. Overdrive: agree with tachometer 5. Standdown: agree white flag"
 - FIRE NOW: the sticker is shaped as the NOW ">>" chevron. FIRESTORM: a wall of flame. OVERDRIVE: tachometer in the red.
   STAND DOWN: white flag. SCRAMBLE: open; four mockups (fw12_scramble.png) for the designer to pick.
+
+## 2026-12-05 FW12 review: pictogram set ruled, card layout (8 positions), non-clover fixes (FW13)
+Designer, verbatim (with a detonator reference image, copy at D:/rc_tmp/critic/fw13/designer_ref_detonator.png):
+"Pictogram: 1. Move good 2. Cleanse good 3. block heals good 4. Return good 5. See good 6. Turns into: None are good.
+make into wedge shape with wedge Icon on the wedge. Tempted to make these a unique card style that is just the wedge
+shape, color, and icon. Disabling a wedge type is the same, just grayed out. 7. Mark good 8. Again good 9. Now good
+10. Spill: not good. rework a couple options (if still applicable to keep) 11. Per break: I think remove and just make it
+a again symbol 12. What is dmg/hits? I think just a "+" next to your symbol there will work, unless its plus per attack,
+then make it the + with the sword icon 13. Reach: I don't think I want an icon for this, but if we do we make it same
+shape as the unique Range card 14. Take/Taken good 15. Bounce: make it parabolic like a bouncing ball, one full arc and
+starting the next one 16. Jam: Audio mute symbol 17. energy good 18. buff/debuff good 19. spreads/carries on: its ok,
+not great 20. needle: make it an arc (like looking at a zoom in on the wheel) with the needle icon on the outside 21. I
+don't think I want status and virus to be synonamous. The icon is good for status, matches our clover symbol. Maybe
+biohazard for virus? 22. late/wait good 23. stays: looks like needle. Lets make it a stop sign. make sharp so doesn't
+read as circle 24. survives: Don't like the life ring, and hoping we remove this entirely.
+Show me all the cards that use the above symbols and number them. I want to review each on in context.
+1. Scramble: B 2. Grease pen color: Navy Blue, no circle around it, make it bigger 3. Black circle: This circle size
+looks good 4. Fire now: Yes no redundant corner >> 5. Power Number: Center and bigger. 6. Title Size: increase the size
+of all titles. On the clover is can go the entire black circle diameter 7. Clover numbers: put them at the 12, 3, 6, and
+9 o'clock positions. So now the clover and card design is as follows: NW: Card Cost in Navy Blue grease pen (no circle)
+N: Attack Number and Icon NE: Now or Delay symbol (no symbol means will actu [act] during send it normal phase) E: Heal
+Number and Icon SE: Multiplier number for how many times this will activate S: Shield Number and Icon SW: Duration (not
+used often, but good to have for future design). Will be the number of turns it is active for W: Status Number and Icon
+8. Non clover cards: 1. Delay good 2. Hot good 3. Blast good 4. Haywire: Just the top outside lightning bolts, remove
+the middle and bottom one. Then ensure everything is attached so its one single sticker, nothing detached, title
+included. 5. Range good 6. Overclock good 7. Time bomb good 8. Salvo: Mostly good, but ensure the missiles are not
+detached 9. Lock on good 10. Payload: Can we add black internal lines to the biohazard symbol to make it read more?
+11. Detonate: Red button on the front of the detonator (see attached for sinpiration). Except I want ours to stay more
+orthographic head on view, not isometric view. 12. Battery, make it vertical not horizontal 13. Bootstrap: Make it more
+like a military boot, and add some laces untied 14. fortify good 15. firenow good 16. spike: do we need the black
+circle? ditch it 17. Firestorm good 18. Paint: Can it just be a wide paint brush, pink paint is good 19. Blackout:
+ditch the black light beams. Move the title up some so we see the bottom of the lightbulb screw at the bottom underneath
+20. Scramble: use our chosen option B. Ensure its all attached. 21. Nudge: change arrow shape color to cyan 22. Anchor
+good 23. Overdrive: Don't make complete circle just the pacman shape (mouth open down). Add different color bands
+(green, yellow, red) 24. Puppet: Stop the strings at the Title, otherwise good 25. Triage: Center the number/icon. Can
+overlap the + on the picture 26. Stand down good 27. Generally we need to size everything so the NOW symbols are
+attached and roughly the same spot when stickers are lined up on a row"
+Target state (summary):
+- Card layout, eight fixed positions round the centre: NW cost (navy-blue grease pen, bigger, no circle); N ATTACK
+  number + icon; NE NOW (>>) or DELAY (clock) symbol, none = acts in the normal SEND IT phase; E HEAL; SE multiplier
+  (times it activates); S DEFEND (shield); SW duration (turns active, rare); W STATUS. Clover leaf numbers at 12 / 3 / 6 /
+  9 o'clock. Titles bigger; on the clover up to the full black-centre diameter. Centre size as FW12. Power number centred
+  and bigger. FIRE NOW has no extra corner >>. NOW marks sit attached, at the same spot across a row.
+- Pictograms kept: MOVE, CLEANSE, BLOCK HEALS, RETURN, SEE, MARK, AGAIN, NOW, TAKE, ENERGY, BUFF / DEBUFF, LATE / WAIT;
+  SPREADS kept for now ("ok, not great"). Changed: TURNS INTO = a wedge shape in that type's colour with its icon (maybe
+  its own card style; a disabled type = the same, greyed); SPILL reworked (2-3 options, if still needed); PER BREAK
+  removed, use AGAIN; DMG = a plus next to the symbol, or plus + sword icon if it is per attack (see open question on
+  plus signs); REACH preferably no icon, else the RANGE fan shape; BOUNCE a bouncing-ball parabola (one full arc, the next
+  starting); JAM an audio-mute symbol; NEEDLE an arc (zoomed wheel rim) with the needle icon outside; STATUS keeps the
+  virus-orb icon, VIRUS becomes a biohazard; STAYS a sharp-cornered stop sign; SURVIVES: life ring rejected, designer
+  hopes the effect is removed.
+- Non-clover fixes as listed; SCRAMBLE = option B.
