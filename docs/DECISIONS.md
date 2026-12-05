@@ -5458,3 +5458,21 @@ Target state:
   be confused with decoration; the Prism beam was the only exception (2026-12-01).
 - Now: ATTACK on the four-wedge cards and emblems is red (neon crimson), as in the designer's reference. Keep it visibly
   apart from the HARM red so damage marks still read. Whether red is lifted everywhere else is not ruled yet (ask).
+
+## 2026-12-04 FW7 review: D-pad emblem cards, sword up, RANGE / OVERCLOCK symbols, paint + stencil (FW8)
+Designer, verbatim: "1. D pad but rotate sword to pointed up
+2. Reach is meant for the wedges to be edge touching like they are in a wheel to indicate we can reach further. Reach and
+number should go on the wedge wheel symbol not separate words
+3. Overclock should be circular arrow symbols. Wide and oroborous like.
+4. Now lets iterate that sticker concept pulling in the paint splat, dripping, etc into our solid colors. Stencil art for
+the lettering and numbers
+Answers: 1. Yes 2. Shorten, maybe rotate with sword? 3. Yes 4. Yes 5. As is"
+Target state:
+- Card = FW7 composition 1 (D-pad) with the sword pointing UP (ATTACK at the top); the other arms follow the reference
+  (HEAL right, DEFEND down, STATUS left). Sword words shortened and running along the upright blade.
+- RANGE = three wedges edge to edge like a slice of the wheel (a fan), with REACH and the number ON that symbol; no
+  separate word plate.
+- OVERCLOCK = wide circular arrows, ouroboros-like (an arrow loop eating its tail).
+- Emblems become the sticker concept: keep the emblem shapes and solid category colours, add paint splat, drips and
+  spray into them; all lettering and numbers in stencil type.
+- Dropped: the BUFF / SIGNATURE tag under the name. Unique-sticker colours OK. ATTACK crimson #ff2a5f as is.
