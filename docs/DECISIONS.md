@@ -5380,3 +5380,23 @@ Target state:
 - Our wedges: DV8 paint stencil plus grease pencil marks on them; chaotic: paint, stickers, pen.
 - Corp wedges: clean, crisp, clinical design and font.
 - FW2 questions 1-5 not answered; defaults stand for now.
+
+## 2026-12-04 FW3 review: card badge layouts, powers, empty categories (FW4)
+Designer, verbatim, answering the FW3 questions:
+"1. Van [Can] we try a bunch of configurations. NW/NE/SE/SW, star pattern with top point being cost. Our positioning of
+words, cost and the actual shape can change, but want to keep it yo [to] a minimalist style
+2. Whats that specific power description? We need to find a home for power buffs that wont love [live] on the wedges.
+Generally if a power changes a card, then that card should just be updated, no extra symbols. If the effect is added
+then just let the effect happen
+3. No badge at all
+4. Wait to address after the rework. Hope is we dont protride [protrude] beyond a sticker area
+5. Yes"
+Target state:
+- Cards: a set of category-badge layouts to compare (corners NW/NE/SE/SW; a five-point star with cost at the top point;
+  others), with free placement of name, cost and sticker shape; minimalist.
+- MOMENTUM (power, per the four-wedge rules: FOLLOW-UP gives two more actions instead of one): powers get a home that is
+  not on the wedges. A power that changes a card updates that card's face (e.g. FOLLOW-UP x2 printed), no extra symbol;
+  a power that adds an effect just plays the effect.
+- A category the card does not touch: no badge at all.
+- Badges should stay inside the sticker's footprint (overlap in the hand revisited after the rework).
+- Corp wedges: no pen marks, fully clean.
