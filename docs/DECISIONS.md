@@ -5616,3 +5616,14 @@ Target state (summary):
   virus-orb icon, VIRUS becomes a biohazard; STAYS a sharp-cornered stop sign; SURVIVES: life ring rejected, designer
   hopes the effect is removed.
 - Non-clover fixes as listed; SCRAMBLE = option B.
+
+## 2026-12-05 Designer: plus sign meaning, red lifted everywhere, TARGET ALL, SPREADS rework
+Designer, verbatim: "1. Damage Icon: This is why I didn't want plus signs for normal stuff. +Spike or +Sword icons
+should indicate I am increasing the damage by the amount of hits or attacks on this wedge. make sense?
+2. Lift he [the] red rule. 3. Target all: Ok 4. Split [SPREADS / CARRIES ON]: rework it, show me options"
+- Plus sign: never on a plain value. "+" only joined to the SPIKE or SWORD icon, meaning damage grows by the number of hits
+  / attacks on this wedge (per-hit bonus). Consistent with the no-plus ruling of 2026-12-05 (FW8 review).
+- Red: the reservation is lifted everywhere (supersedes 2026-12-01 and the 2026-12-04 ATTACK-only exception). Red is a
+  normal palette colour now; damage / danger marks no longer own it.
+- TARGET ALL: the six-slice circle for both ALL FOES and ALL YOURS is OK.
+- SPREADS / CARRIES ON: rework, options to the designer.
