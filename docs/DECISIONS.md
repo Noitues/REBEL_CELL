@@ -5366,3 +5366,17 @@ Target state:
   style for the wedge fill?" -> four-wedge wedges use the DV8 fill: torn-paper wedge, multicolor watercolor spray with
   speckle and drips, black stencil icon, marble notebook ground, splatter hub. Replaces NW5's green-acid fill. Corp side
   default: clean printed plate (to confirm).
+
+## 2026-12-04 FW2 review: four-wedge stickers, background, our vs corp wedges (FW3)
+Designer, verbatim: "for the stickers we should find a way to make the 4 categories in obvious places. Since the sticker
+is round, we could distribute them around the edge. Looking to have attack in the same spot on each sticker, etc
+Also ditch the composition notebook cover background.
+Be sure to utilize grease pencil in addition to the paint stencil. And recall that the corporate wedge should be a clean
+crisp clinical design and font, while our netrunner versions are chaotic and paint and stickers and pen"
+Target state:
+- Card stickers: the four category marks (ATTACK, DEFEND, HEAL, STATUS) sit around the sticker's edge, each at a fixed
+  position that is the same on every card (not a row of tiny marks under the name).
+- No composition-notebook marble behind the wheel.
+- Our wedges: DV8 paint stencil plus grease pencil marks on them; chaotic: paint, stickers, pen.
+- Corp wedges: clean, crisp, clinical design and font.
+- FW2 questions 1-5 not answered; defaults stand for now.
