@@ -5411,3 +5411,18 @@ Target state:
 - Powers live on the rail at the edge of the hand's notebook page.
 - Dropped from the face: the icon above the sticker, rarity dots, slot number.
 - Real per-category text for DRAIN and VIRUS (and the other cards) comes from the four-wedge session.
+
+## 2026-12-04 FW5 review: stacked-sticker clover, leaf shapes, unique stickers (FW6)
+Designer, verbatim: "1. I like 9, but the shapes need more work to look right. I think they are supposed to be a sword,
+ahield [shield], spike ball, and cross. The sword and shield dont quite read enough
+2. None of them. Lets make the range and spike cards unique. Then for follow up just have a big x2 or x3 or whatever. No
+need for a special tag
+3. See 2. Lets give them unique stickers.
+4. Yes
+5. See comment 1. Maybe some rotation? Or overlap?"
+Target state:
+- Card = variation 9 (each leaf its own small sticker, stacked). Leaf shapes: ATTACK a sword, DEFEND a shield, STATUS a
+  spike ball, HEAL a cross; sword and shield must read clearly (try rotation and overlap).
+- No centre chip / tag for a non-category effect. RANGE and SPIKE get their own unique stickers (not the clover).
+  FOLLOW-UP shows a big x2 / x3 (the repeat count), no special tag.
+- Shortened lobe words (CLEAN, WOUND) accepted.
