@@ -5493,3 +5493,15 @@ Target state:
 - D-pad: sword rotated 45 degrees; a circle around the D-pad area, icons may extend past it.
 - Work in three independent tracks presented side by side, so each can be picked separately: (1) icon shapes and
   positions, (2) colour and texture, (3) words and lettering.
+
+## 2026-12-05 FW9 review: card look locked per track; pictogram rulings (FW10)
+Designer, verbatim: "Agree with your defaults for 1 - 4.
+5. Heal self: just a heart. Same status: just an equals sign. Has block: just shield. Immune: just no sign. Still hurt:
+same as wounded. Hurt foes: sword icon. All foes: a circle with 6 slices. Draw: rectangle with plus sign(its own
+outline). Make sure all icons have the black outline same as stenciled numbers"
+Locked (FW9 defaults): layout A (ring the icons break, sword at 45 degrees pointing NE); fine halftone fill for all
+categories; stencil numbers; sticker-bomb tag titles for all cards.
+Pictograms: HEAL SELF = a heart; SAME STATUS = an equals sign; HAS BLOCK = a shield; IMMUNE = a "no" sign (circle with a
+slash); STILL HURT = the same icon as WOUNDED; HURT FOES = a sword; ALL FOES = a circle cut into 6 slices; DRAW = a
+rectangle (card) with a plus sign, in its own outline. Every pictogram carries the same black outline as the stencil
+numbers.
