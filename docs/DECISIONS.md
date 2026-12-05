@@ -5434,3 +5434,19 @@ Target state:
   hex firewall shield, malware orb, circuit patch cross; chamfers, pixel steps, traces) still readable as the four
   categories, and leaf fills that are not flat solid colour (halftone / dither, spray gradient, scanlines, neon outline,
   stencil, glitch offset without red). Sheet fw6_cyber.png.
+
+## 2026-12-04 FW6 review: not cyberpunk enough; reference emblems; shape picks (FW7)
+Designer, verbatim (with a reference sheet of four emblem ideas: 1 "Netrunner's D-Pad", 3 "Broken Seal" sticker-bomb,
+5 "Ritual Circuit", 9 "Katana & Guard"; copy at D:/rc_tmp/critic/fw7/designer_ref_emblems.jpg):
+"Still not getting cyberpunk vibes. What do you think about these options?
+As for shapes I like: Sword: S3 buster sword like / Shield: A / Status: S1 / Heal: S1 / Spike: S3 status symbol /
+Range: none of them. Maybe a set of three wedges side by side with the wedges getting slightly smaller from left to right?
+None of the color effects read. You didnt try very hard on the cyber ounk themeing."
+Target state:
+- Card leaves rendered with real cyberpunk material, as in the reference: bevelled / enamel-and-chrome emblems, dark
+  metal hub, emissive neon rims and glow, circuit traces, hazard stripes; not flat vector fills. FW6 fills rejected.
+- Shapes: ATTACK = a buster sword (big wide notched blade, from FW6 S3); DEFEND = the heater shield of arrangement A;
+  STATUS = the S1 virus orb; HEAL = the S1 patch plus. SPIKE card = the S3 status symbol (spiked chip orb / star) as its
+  sticker (our reading). RANGE card = three wedges side by side, getting slightly smaller left to right.
+- Reference colours put ATTACK in red; red stays reserved (standing rule), so ATTACK keeps a non-red hue unless the
+  designer rules otherwise.
