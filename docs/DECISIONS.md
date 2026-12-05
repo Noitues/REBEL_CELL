@@ -5505,3 +5505,29 @@ Pictograms: HEAL SELF = a heart; SAME STATUS = an equals sign; HAS BLOCK = a shi
 slash); STILL HURT = the same icon as WOUNDED; HURT FOES = a sword; ALL FOES = a circle cut into 6 slices; DRAW = a
 rectangle (card) with a plus sign, in its own outline. Every pictogram carries the same black outline as the stencil
 numbers.
+
+## 2026-12-05 FW10 review: clover rework, pictogram audit, non-clover sheet, power shapes, NOW marking (FW11)
+Designer, verbatim: "1. Overall clover is still not good. Lets up the size of all the icons so they overlap slightly, make
+the center part black zine style pattern, ditch the doad [D-pad] circle. Make the card lettering slanted from bottom left
+to top right direction across the middle of the center black area overlapping the icons if needed.
+2. explain each of the abilities that have a new pictograph. We can dramatically consolidate or eliminate most of them i
+think, but i want to understand the purpose first. Generally we can rely on card title plus the numbers on each leaf to
+be good enough
+3. Designer rulings are good.
+4. Overclock needs a giant number like the others in the middle not some random sticker tag.
+5. You suddenly show timebomb, salvo, etc as unique non-clover cards. Please out [put] all non-clover cards as one full
+sheet so i can review.
+6. Powers can have their own unique family, but a stop sign is bad. Can you spec up shape options? Silhouette of rebel
+fist, battery, arcing tesla coils, etc.
+7. Not sure now cards need their own type. We likely need to find a way to indicate that its different on the clover,
+maybe title color and center background color. Iterate aome [some] ideas."
+Target state:
+- Clover: all four icons bigger, overlapping each other slightly; the centre a black disc with a zine pattern; no ring /
+  circle round the D-pad; the title slanted bottom-left to top-right across the middle of the black centre, overlapping
+  the icons where needed.
+- Pictograms: the eight ruled ones stand. The 26 proposals are explained to the designer before any are kept; the
+  default is title + leaf numbers, few or no extra pictograms.
+- OVERCLOCK: a giant number in the middle (like RANGE and SPIKE), not a tag.
+- One sheet with every non-clover card, for review.
+- Powers: their own sticker family, not an octagon / stop sign; shape options (rebel fist, battery, tesla coils, ...).
+- NOW cards: probably not their own family; mark "plays now" by title colour and centre background colour; iterate.
