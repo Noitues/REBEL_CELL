@@ -5558,3 +5558,9 @@ Target state:
 - Not covered by the list (art pass default proposals, for the designer to review): FIRE NOW, FIRESTORM, SCRAMBLE,
   OVERDRIVE, STAND DOWN. RANGE fan, OVERCLOCK loop, SPIKE star keep their shapes.
 - Pictograms still under review: no proposal pictograms on leaves.
+
+## 2026-12-05 FW12: the five proposal icons ruled
+Designer, verbatim: "1. Firenow: card shapped as the Now symbol >> 2. Firestorm: wall of flame 3. Scramble: show some
+mockups 4. Overdrive: agree with tachometer 5. Standdown: agree white flag"
+- FIRE NOW: the sticker is shaped as the NOW ">>" chevron. FIRESTORM: a wall of flame. OVERDRIVE: tachometer in the red.
+  STAND DOWN: white flag. SCRAMBLE: open; four mockups (fw12_scramble.png) for the designer to pick.
