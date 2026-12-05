@@ -5400,3 +5400,14 @@ Target state:
 - A category the card does not touch: no badge at all.
 - Badges should stay inside the sticker's footprint (overlap in the hand revisited after the rework).
 - Corp wedges: no pen marks, fully clean.
+
+## 2026-12-04 FW4 review: clover card layout chosen, variations next (FW5)
+Designer, verbatim: "1. Agree C with D numbers 2. Iterate a bunch of ideas that generally maintain the clover layout but
+different ideas. Like different shapes for each clover leaf, layered over a spiky circle, etc 3. Rail 4. Yes 5. Yes"
+Target state:
+- Four-wedge card = clover layout (option C: each lobe is a category, fixed place, coloured only when the card touches it)
+  with D's numbers only (one big number or word per lobe, no glyph plates).
+- Next: many clover variations (a different shape per leaf, clover layered over a spiky / burst circle, etc.).
+- Powers live on the rail at the edge of the hand's notebook page.
+- Dropped from the face: the icon above the sticker, rarity dots, slot number.
+- Real per-category text for DRAIN and VIRUS (and the other cards) comes from the four-wedge session.
