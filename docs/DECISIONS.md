@@ -19088,3 +19088,6 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 - Raid impact of signatures: options sheet to follow ("3. Ok").
 - Slay the Spire family pass: start now in the tag-template session (local_de061470) ("4. Start it").
 - (12-04) Raid impact of signatures: A, a charged burst (designer "A: charged burst"). In a raid the stationed operative's signature charges and fires once in its family's style (e.g. VIRUS spreads damage over time through a wave, JAM freezes raiders in range, REFLECT bounces a hit back). Raid design + build: the prototype (Rebel Cell Vertical Slice, local_67f81938) once the four-wedge signature design is ruled.
+
+## 2026-12-05 Red no longer reserved (designer, via art-pass)
+- "Lift the red rule" (designer 2026-12-05; art-pass DECISIONS "plus sign meaning, red lifted everywhere"). Red is a normal palette color: no longer reserved for damage, danger, refusal marks or the Rebel Cell HQ; the Prism-beam exception is moot. Supersedes the 11-17 and 11-20 red reservations for new work; nothing existing has to change.
