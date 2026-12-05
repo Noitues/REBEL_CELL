@@ -5426,3 +5426,11 @@ Target state:
 - No centre chip / tag for a non-category effect. RANGE and SPIKE get their own unique stickers (not the clover).
   FOLLOW-UP shows a big x2 / x3 (the repeat count), no special tag.
 - Shortened lobe words (CLEAN, WOUND) accepted.
+
+## 2026-12-04 FW6 addition: cyberpunk-hacker leaf shapes, less solid colour
+- Designer, verbatim: "Can you consider some clover leaf shapes in a cyberpunk hacker style of shapes? And maybe also a less
+  solid color approach?"
+- Target: alongside the sword / shield / spike ball / cross arrangements, cyber versions of the four leaves (data blade,
+  hex firewall shield, malware orb, circuit patch cross; chamfers, pixel steps, traces) still readable as the four
+  categories, and leaf fills that are not flat solid colour (halftone / dither, spray gradient, scanlines, neon outline,
+  stencil, glitch offset without red). Sheet fw6_cyber.png.
