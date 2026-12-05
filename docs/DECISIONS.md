@@ -5450,3 +5450,11 @@ Target state:
   sticker (our reading). RANGE card = three wedges side by side, getting slightly smaller left to right.
 - Reference colours put ATTACK in red; red stays reserved (standing rule), so ATTACK keeps a non-red hue unless the
   designer rules otherwise.
+
+## 2026-12-04 Designer: red is allowed (ATTACK on the four-wedge cards)
+- Designer, verbatim: "Why is red so taboo? I am fine with red"
+- Where the reservation came from: red was kept as the one danger / harm signal (HARM_INK #AB2E22 for damage and
+  refusals, red ring = danger / locked, raid TARGET CAPTURED, a refused card's cost circle pulsing red), so it would never
+  be confused with decoration; the Prism beam was the only exception (2026-12-01).
+- Now: ATTACK on the four-wedge cards and emblems is red (neon crimson), as in the designer's reference. Keep it visibly
+  apart from the HARM red so damage marks still read. Whether red is lifted everywhere else is not ruled yet (ask).
