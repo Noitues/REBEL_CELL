@@ -5531,3 +5531,30 @@ Target state:
 - One sheet with every non-clover card, for review.
 - Powers: their own sticker family, not an octagon / stop sign; shape options (rebel fist, battery, tesla coils, ...).
 - NOW cards: probably not their own family; mark "plays now" by title colour and centre background colour; iterate.
+
+## 2026-12-05 FW11 review: clover pile order, power symbol, NOW mark, grease-pen cost, non-clover icons (FW12)
+Designer, verbatim (with a reference sheet of computer power symbols, copy at D:/rc_tmp/critic/fw12/designer_ref_power_symbol.jpg):
+"Pile on size and clustering, but the overlap order is sword and shield over status and heal, all over black center. So
+black center behind all. Halftone is good.
+For power cards lets do a big computer power symbol.
+Now symbol of the double >> is good. Put it in top right corner
+Cost is a grease pen in top left.
+Pictograms, still reviewing.
+Non clover cards: 1. Delay, stopwatch 2. Bomb, dynamite with lit fuse 3. Hot, flame 4. Battery: a battery 5. Balst
+[Blast]: explosion 6. Salvo: ground explosion with several missile still falling into the explosion from a top left angle
+7. Momentum: isnt this a power card? 8. Haywire: exposed wires with mini lightning bolts 9. Lockon: targetting aim
+10. Payload: biohazard symbol 11. Detonate: remote detonator with big red button 12. Bootstrap: boot 13. Fortify: steel
+riveted shield 14. Anvhor [Anchor]: anchor 15. Nudge quarter wheel with turn arrow around the arc 16. Paint: paint brush
+17. Blackout: black light bulb 18. Puppet: puppet X angled with thick strings hanging down
+I missed some, so can you vonsolidate [consolidate] what I missed so I can review those 19. Triage: first aid kit"
+Target state:
+- Clover: icons bigger and clustered tighter; stacking order sword + shield on top, virus orb + patch plus under them,
+  the black halftone centre BEHIND all four. Halftone centre kept.
+- POWER cards: a big computer power symbol (circle broken at the top with a vertical bar) as the sticker shape.
+- NOW cards: the double chevron ">>" in the top right corner (replaces the acid-centre idea as the mark).
+- Cost: a grease-pen number in the top left of every card.
+- Non-clover icons as listed (TIME BOMB = dynamite with a lit fuse). MOMENTUM is a power card (yes: POWER in the card
+  data), so it takes the power symbol.
+- Not covered by the list (art pass default proposals, for the designer to review): FIRE NOW, FIRESTORM, SCRAMBLE,
+  OVERDRIVE, STAND DOWN. RANGE fan, OVERCLOCK loop, SPIKE star keep their shapes.
+- Pictograms still under review: no proposal pictograms on leaves.
