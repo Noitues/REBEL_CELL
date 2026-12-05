@@ -5476,3 +5476,20 @@ Target state:
 - Emblems become the sticker concept: keep the emblem shapes and solid category colours, add paint splat, drips and
   spray into them; all lettering and numbers in stencil type.
 - Dropped: the BUFF / SIGNATURE tag under the name. Unique-sticker colours OK. ATTACK crimson #ff2a5f as is.
+
+## 2026-12-05 FW8 review: paint rejected; textures, no words, three parallel tracks (FW9)
+Designer, verbatim: "Nope this isnt it. Can we try more color textures instead? Dots, caution lines, zine styles.
+Our goal is to not have any words on the sticker beaides [besides] the title and numbers. Ditch the plus signs, we will
+only add negative signs if needed. Long term I want the titles to be stylized words too. Rotate the sword icon to be 45
+degrees. Add a circle around the dpad area, icons can extend beyond it.
+We are looking for several different sub solutions at the same time. Icon shape and positions, color and texture, and
+words and lettering."
+Target state:
+- FW8 paint / drips / spray rejected. Fills explore colour textures: halftone dots, caution / hazard stripes, zine print
+  styles (photocopy grain, risograph, cut paper, ransom-note).
+- On the sticker: the title and numbers only. No lobe words (an effect that is a word today becomes a pictogram or a
+  number). No plus signs; a minus sign only where a value is negative.
+- Long term: each title is a stylized word (logotype).
+- D-pad: sword rotated 45 degrees; a circle around the D-pad area, icons may extend past it.
+- Work in three independent tracks presented side by side, so each can be picked separately: (1) icon shapes and
+  positions, (2) colour and texture, (3) words and lettering.
