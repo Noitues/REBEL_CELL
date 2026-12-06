@@ -5801,3 +5801,7 @@ answers:
 - OVERDRAW: the NW grease-pen cost reads "2 [heart]" (pay 2 health); no pay-health token on the face.
 - Every card whose four lobes are identical leaves the clover for its own unique sticker art (like AMP and AIM), the
   shared value centred.
+
+## 2026-12-05 HAYWIRE icon direction
+- Designer, verbatim: "for haywire, I am thinking just make it a confused icon, or a question mark target"
+- HAYWIRE pictogram (and PUPPET's "[haywire]: [now]"): a question mark in a target reticle, or a confused / dizzy mark.
