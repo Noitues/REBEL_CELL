@@ -5706,3 +5706,16 @@ Sheets reviewed: D:/rc_tmp/critic/fw13/ (layout, pictos, context 1-61, non-clove
    60. Puppet: Cost 1. Now. No idea. (How is this different from Fire now? I think this is meant to make a corporate wedge act on our side for the turn. So "[Corp Wedge icon] -> [Player Wedge Icon]")
    61. Triage: Cost 1. Now. Heal for 3. (Why weakest, can't we just target it?)
 4. For the numbers and icon in the stencil format, can we add a slight spray paint effect to it? So some pieces will be not fully opaque.
+
+## 2026-12-05 Four-wedge card rulings after the FW13 read-back (ruled in the four-wedge session; relayed)
+Source: four-wedge branch docs/DECISIONS.md "2026-12-05 — Four-wedge card rulings after the FW13 read-back" (verbatim
+there); v14 CARD_FACE_TEXT regenerated, 65 cards. Art consequences:
+- STAND DOWN removed. WALL MODE goes on any wedge, ours or the corp's (change-wedge card style).
+- EXECUTE: NOW card, only on a corp wedge under 3 health, takes it. Icon per the designer: "<3 [heart] [take]".
+- RAMPAGE kept: take, then again (per wedge it breaks).
+- LIFELINE kept as a power, new effect: +1 integrity shield for this fight (no life ring).
+- PUPPET kept; designer to art: "[Haywire icon]: [Now icon]".
+- OVERDRIVE: +2 energy, exhausted when played (first exhaust card; SW exhaust mark needed).
+- TRIAGE: targeted, heal 3 on one of your wedges.
+- TURRET MODE: no +1 on ATTACK; a change-wedge card cannot go on a wedge already of that type.
+- FORTIFY line is "3 BLOCK" (no "stays").
