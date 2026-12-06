@@ -5835,3 +5835,8 @@ to 5 px; SPILL kept as is.
   wedge wheel mockups in the AM. I am looking for clear wedge identity, clear statuses applied, vlear [clear] target
   forecast, and strong visuals that match the splot [splat] painting approach we took with the notebooks"
 - Plan: docs/handoff/OVERNIGHT_2026-12-06.md. Cards locked after the CASCADE fix (CARD_LOCK.md); then wheel mockups.
+
+## 2026-12-06 OVERNIGHT defaults, designer to confirm (WV1 wheel mockups)
+- Direction A (paint-heavy) as the pick, with C's big sprayed type icon. Demo turn adds corp DEFEND block 2 and our HEAL
+  immune to VIRUS so helpful statuses show. No "-n" damage at reach-line ends. Unplayable hand cards dimmed. Corp wedges
+  keep small type labels. Sheets: D:/rc_tmp/critic/wv1/; morning report docs/handoff/OVERNIGHT_2026-12-06.md.
