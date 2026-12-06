@@ -5794,3 +5794,10 @@ answers:
 3. see above
 4. yes
 5. Yes
+
+## 2026-12-05 FW16 additions: OVERDRAW cost, same-on-every-type cards become unique
+- Designer, verbatim: "Overdraw: Make the Cost (grease pen) the 2 heart instead of on the card
+  Look for cards that do the same effect on all wedge types, and make them unique cards, not clovers."
+- OVERDRAW: the NW grease-pen cost reads "2 [heart]" (pay 2 health); no pay-health token on the face.
+- Every card whose four lobes are identical leaves the clover for its own unique sticker art (like AMP and AIM), the
+  shared value centred.
