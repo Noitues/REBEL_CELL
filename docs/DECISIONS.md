@@ -5849,3 +5849,10 @@ to 5 px; SPILL kept as is.
   spots: hub reach-line knot, low-contrast pen on paint, empty corp wedges; plus a SEND IT playback strip.
 - PAYLOAD (card 43): its icon row moves up, fully visible, just above the title (not clipped by it).
 - SEND IT animation: answered in chat; a text review first if the designer wants to pursue it.
+
+## 2026-12-06 WV2 review: wheel defaults confirmed; SEND IT animation text review started
+- Designer, verbatim: "Defaults look good. Lets start the animation text"
+- Confirmed: (1) ARCHES reach (each hit a short inner-rim arch with an arrowhead; helps drawn as exact "+n" on the helped
+  wedge, no line); (2) playback dims the wedges a beat leaves alone; (3) TAKEN / LOST pen words kept in playback. The
+  overnight WV1 defaults stand as well (demo statuses, no "-n" at line ends, unplayable cards dimmed, corp type labels).
+- Next: SEND IT animation text review, docs/handoff/art_fw1/SENDIT_TEXT_REVIEW.md; visuals only after the text is agreed.
