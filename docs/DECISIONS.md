@@ -5896,3 +5896,14 @@ to 5 px; SPILL kept as is.
   (gravity), crossing onto neighbouring wedges and colours: show it. Spin: wet paint on a fast lazy susan, drips and
   paint smear along the spin; the smears fade out and the wedges in their new places grow fresh downward drips.
 - Godot hand-off: after these two rounds are settled; likely starts this evening.
+
+## 2026-12-06 FW20 review: SOLDER row, "<3", guillotine, title colour per family
+- Designer, verbatim: "1A 2A 3B 4A but make the interior black zine 5C"
+- 1A SOLDER keeps [mode wedge] [stays] side by side (now ruled, no longer only the four-wedge suggestion).
+- 2A SPILL stays as is.
+- 3B "<3" (EXECUTE) becomes a chevron + a heart holding the 3 (FW20 fix A), on the card and the wheel token.
+- 4A EXECUTE guillotine: steel blade, no basket, on both card and token, but the interior is the black zine (the clover
+  black halftone centre), not pale.
+- 5C title colour = the family's type colour: CLOVER hub white, UNIQUE the card's own colour, CHANGE-WEDGE the wedge's
+  colour, POWER orange, NOW its NOW colour (FW20 sheet C). Known weak case: crimson title on a crimson wedge
+  (TURRET MODE); the designer picked C knowing it.
