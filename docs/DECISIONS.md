@@ -5865,3 +5865,10 @@ to 5 px; SPILL kept as is.
   jumps to the end board; 5A grease-pen beat captions YOURS / CORP / LATE / VIRUS / SPIN; 6B slight push-in (~3%) on
   take, loss and THREAT; 7A corp gestures stay clinical (thin lines, printed tags, scan bars, squeegee; never paint).
 - The rest of the text stands as written (per-type gestures, big moments, 0.5 s per action at 1x, 6-10 s per turn).
+
+## 2026-12-06 WV3 review: SEND IT animation defaults; corp effects need more flash
+- Designer, verbatim: "All default. The corp effects are not very flashy. Can we see a version with a little more flash?"
+- Ruled (WV3 questions, all defaults): 1A a turn with 2+ big moments may run longer (take / loss stay ~1 s); 2A faint
+  forecast arches at 30 % during playback; 3A beat caption top-left of the wheel.
+- Corp flash: a WV4 variant gives the corp gestures more flash while staying clinical (no paint, per SENDIT 7A): bright
+  light, glow, flare and crisp impact, shown side by side with WV3 so the designer picks.
