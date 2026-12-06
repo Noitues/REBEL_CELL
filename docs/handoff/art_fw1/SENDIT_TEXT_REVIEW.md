@@ -68,7 +68,7 @@ other corps' signature stamps, card-play animations before SEND IT.
 
 ---
 
-## Questions (answer as `1A 2A 3A …`)
+## Questions: RULED 2026-12-06, all defaults (1A 2A 3A 4A 5A 6B 7A)
 1. **Look of an action.** A: flat paint on the wheel, as above. B: the type icon lifts into a small 3D model and acts, as
    in the netrun round. Default **A**: the wheel is the painted zine look you picked; 3D would fight the paint.
 2. **Same-type pacing.** A: ripple, 0.15 s apart, one beat per type. B: one wedge at a time, each in full. C: all of a

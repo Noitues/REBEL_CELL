@@ -5856,3 +5856,12 @@ to 5 px; SPILL kept as is.
   wedge, no line); (2) playback dims the wedges a beat leaves alone; (3) TAKEN / LOST pen words kept in playback. The
   overnight WV1 defaults stand as well (demo statuses, no "-n" at line ends, unplayable cards dimmed, corp type labels).
 - Next: SEND IT animation text review, docs/handoff/art_fw1/SENDIT_TEXT_REVIEW.md; visuals only after the text is agreed.
+
+## 2026-12-06 SEND IT animation text review r1: RULED, all defaults
+- Designer, verbatim: "All defaults"
+- Ruled (docs/handoff/art_fw1/SENDIT_TEXT_REVIEW.md): 1A flat paint on the wheel, no 3D lift; 2A same-type ripple
+  clockwise from the top needle, 0.15 s apart, a take / loss pauses the ripple; 3A forecast ink-in (each arch goes full,
+  the effect travels it, then it is crossed off; end board = forecast); 4A 1x / 2x toggle (remembered) + click anywhere
+  jumps to the end board; 5A grease-pen beat captions YOURS / CORP / LATE / VIRUS / SPIN; 6B slight push-in (~3%) on
+  take, loss and THREAT; 7A corp gestures stay clinical (thin lines, printed tags, scan bars, squeegee; never paint).
+- The rest of the text stands as written (per-type gestures, big moments, 0.5 s per action at 1x, 6-10 s per turn).
