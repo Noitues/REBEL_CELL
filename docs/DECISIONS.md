@@ -5872,3 +5872,12 @@ to 5 px; SPILL kept as is.
   forecast arches at 30 % during playback; 3A beat caption top-left of the wheel.
 - Corp flash: a WV4 variant gives the corp gestures more flash while staying clinical (no paint, per SENDIT 7A): bright
   light, glow, flare and crisp impact, shown side by side with WV3 so the designer picks.
+
+## 2026-12-06 WV4 review: flashier corp taken; THREAT scan ring on its own wedge
+- Designer, verbatim: "1 A / 2 B / 3 A"
+- 1A: the WV4 corp gestures are taken (laser beam + flare + white impact flash + sparks; light-bar prints with sweep,
+  glint and flash ring; STATUS tag flash ring + scanline glitch; brighter THREAT rim pulse + hard stamp flash; squeegee
+  with a bright leading edge ending on a flare). Still clinical, no paint; timings unchanged.
+- 2B: the THREAT scan ring plays only on the THREAT wedge, not across the whole wheel.
+- 3A: WV4 is the corp's SEND IT look for the Godot port (generator art/wv1 633ef7e7d, tools/art_pipeline/wheel/wv4.js).
+- Agent default kept, not asked: the chromatic shake on our hit wedge stays at 7 px.
