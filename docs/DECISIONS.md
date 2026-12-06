@@ -5755,3 +5755,11 @@ Answers:
 3. React in corp attacks: give enemy mark, yes
 4. Commented on most above. Stays: Plain.
 5. Deadline: Ok with +1 here.
+
+## 2026-12-05 Designer: the no-people rule is city-only; people allowed in icons and card art
+- Designer, verbatim: "The no person rule was only to keep from the city decoration from adding people models to the city.
+  I am also considering alternative options for operative portraits, so that is on pause. I don't care if we use people.
+  So it is approved use in this case"
+- Rule now: no people models in the city decoration. People, hands and faces in icons and card art are allowed (corp
+  tie-badge person, rebel fist, stop hand, the SEE eye). Operative portraits: on pause. STANDING_RULES.md "Look" line
+  updated to match.
