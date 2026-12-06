@@ -5816,3 +5816,9 @@ Target: PLAYER WEDGE uses the new rebel fist; EXECUTE = guillotine (A); HAYWIRE 
 red blood tube runs on below the title a little; CASCADE dominoes seen side-on, falling, no faces; LIFELINE = shield with
 the fist; PUPPET exactly 3 strings, back to their earlier width, no sticker border; every sticker's white border thinned
 to 5 px; SPILL kept as is.
+
+## 2026-12-05 FW17 review: PUPPET accepted; CASCADE number, HAYWIRE card layout (FW18)
+- Designer, verbatim: "Puppet is fine. Fix cascade. For haywire card, have the wires bend up away from the title, then
+  put icon in that new gap."
+- CASCADE: the "1" sits with the dominoes (centred on or in the row), not floating above. HAYWIRE card: the two wires
+  bend upward away from the title; the "?" target icon sits in the gap that opens between the wires and the title.
