@@ -5881,3 +5881,18 @@ to 5 px; SPILL kept as is.
 - 2B: the THREAT scan ring plays only on the THREAT wedge, not across the whole wheel.
 - 3A: WV4 is the corp's SEND IT look for the Godot port (generator art/wv1 633ef7e7d, tools/art_pipeline/wheel/wv4.js).
 - Agent default kept, not asked: the chromatic shake on our hit wedge stays at 7 px.
+
+## 2026-12-06 Next steps: card updates + wheel polish in parallel; gravity drips and wet-paint spin; port this evening
+- Designer, verbatim: "1. Let's do the quick card updates 2. Wheel polish: (make changes in parallel to card updates)
+  1. Ok with the busy arches 2. Ok with small marks for now 3. Status wedge is good 4. Ok, do it. 5. Other: The paint
+  drips need to downward due to gravity, meaning they will conflict with other wedges and color. Can you show that to
+  me? Then what I want is a spin effect where the paint drips follow the spin like wet paint on a fast moving lazy
+  susan. The paint lines and smears this makes can be faded out for the new wedge placement to create its drips
+  3. Godot handoff: 1. let's settle the two poitns above, and likely start it up this evening."
+- Cards (FW20): the card lock's open items: art for v15 text changes after the lock, SOLDER face, token-size readability
+  (SPILL, "<3", EXECUTE interior), per-family title colour options.
+- Wheel, accepted as is: busy reach arches, small "+n" marks, STATUS wedge contrast.
+- Wheel (WV5): the spin frame points at the new THREAT and the corp's new buffs. Drips run straight down the screen
+  (gravity), crossing onto neighbouring wedges and colours: show it. Spin: wet paint on a fast lazy susan, drips and
+  paint smear along the spin; the smears fade out and the wedges in their new places grow fresh downward drips.
+- Godot hand-off: after these two rounds are settled; likely starts this evening.
