@@ -5805,3 +5805,14 @@ answers:
 ## 2026-12-05 HAYWIRE icon direction
 - Designer, verbatim: "for haywire, I am thinking just make it a confused icon, or a question mark target"
 - HAYWIRE pictogram (and PUPPET's "[haywire]: [now]"): a question mark in a target reticle, or a confused / dizzy mark.
+
+## 2026-12-05 FW16 review: picks and fixes (FW17)
+Designer, verbatim: "a. Player wedge is using the old rebel fist b. Execute option A is best c. Haywire option A is best
+d. overdraw, add the red blood tube line extend below the overdraw words a little e. cascade: I like the dominoes but just
+show them falling from the side, we don't need to see the domino faces to know what it is f. Lifeline option shield fist.
+g. Puppet lost the outline but not [now] the string width went down, which I didn't want. I want clear strings, just the 3.
+answers: 1. A 2. A 3. B 4. Thin all to 5px 5. I am ok with spill as is"
+Target: PLAYER WEDGE uses the new rebel fist; EXECUTE = guillotine (A); HAYWIRE = question mark in a target (A); OVERDRAW's
+red blood tube runs on below the title a little; CASCADE dominoes seen side-on, falling, no faces; LIFELINE = shield with
+the fist; PUPPET exactly 3 strings, back to their earlier width, no sticker border; every sticker's white border thinned
+to 5 px; SPILL kept as is.
