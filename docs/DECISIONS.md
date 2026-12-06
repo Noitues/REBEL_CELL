@@ -5828,3 +5828,10 @@ to 5 px; SPILL kept as is.
   the card picture and title to be connected."
 - Rule (all cards): the picture and the title touch / overlap so the sticker reads as one piece. CASCADE: the "1" centred
   just above the title. HAYWIRE: the wire picture lower, touching the title.
+
+## 2026-12-06 FW19 review: CASCADE layout; lock the cards; wedge wheel mockups overnight
+- Designer, verbatim: "Cascade: overlay the number on the dominoes picture roughly over the middle falling domino. Which
+  means mobe [move] the dominoes picture down. Lock the cards first. Heading to bed, so after you wrap that i want some
+  wedge wheel mockups in the AM. I am looking for clear wedge identity, clear statuses applied, vlear [clear] target
+  forecast, and strong visuals that match the splot [splat] painting approach we took with the notebooks"
+- Plan: docs/handoff/OVERNIGHT_2026-12-06.md. Cards locked after the CASCADE fix (CARD_LOCK.md); then wheel mockups.
