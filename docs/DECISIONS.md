@@ -5822,3 +5822,9 @@ to 5 px; SPILL kept as is.
   put icon in that new gap."
 - CASCADE: the "1" sits with the dominoes (centred on or in the row), not floating above. HAYWIRE card: the two wires
   bend upward away from the title; the "?" target icon sits in the gap that opens between the wires and the title.
+
+## 2026-12-06 FW18 review: CASCADE number, HAYWIRE picture joins its title
+- Designer, verbatim: "Cascade: move number to centered above title. Haywire: move the wire picture down. Recall we need
+  the card picture and title to be connected."
+- Rule (all cards): the picture and the title touch / overlap so the sticker reads as one piece. CASCADE: the "1" centred
+  just above the title. HAYWIRE: the wire picture lower, touching the title.
