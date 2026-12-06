@@ -5840,3 +5840,12 @@ to 5 px; SPILL kept as is.
 - Direction A (paint-heavy) as the pick, with C's big sprayed type icon. Demo turn adds corp DEFEND block 2 and our HEAL
   immune to VIRUS so helpful statuses show. No "-n" damage at reach-line ends. Unplayable hand cards dimmed. Corp wedges
   keep small type labels. Sheets: D:/rc_tmp/critic/wv1/; morning report docs/handoff/OVERNIGHT_2026-12-06.md.
+
+## 2026-12-06 Overnight review: wheel direction A; PAYLOAD icons; SEND IT animation question (WV2)
+- Designer, verbatim: "A for next pass. Also shoft [shift] the payload card icons up so they are fully visible. Currently
+  its vlipped [clipped] by the title, so move just above the title. Also, now that we sinplified the wedge types, how do you
+  see the idea of advanced animations to resolve the send it phase for each wave?"
+- Wheel: direction A taken for WV2 (other overnight defaults stand unless the designer says otherwise). WV2 fixes A's weak
+  spots: hub reach-line knot, low-contrast pen on paint, empty corp wedges; plus a SEND IT playback strip.
+- PAYLOAD (card 43): its icon row moves up, fully visible, just above the title (not clipped by it).
+- SEND IT animation: answered in chat; a text review first if the designer wants to pursue it.
