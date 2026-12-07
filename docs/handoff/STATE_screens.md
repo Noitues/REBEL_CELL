@@ -1,28 +1,35 @@
-# STATE — screens (FW3 four-wedge look lab) — 2026-12-06
+# STATE screens: FWB7 (B3b) handoff, 2026-12-07
 
-| | |
-|---|---|
-| Branch / commit | port-b/fw-lab, FW3 commit on top of c655524ff (pushed: no) |
-| Reason | context threshold, HANDOFF with the top gaps |
+Brief: port-campaign-b @ 23dc12668 docs/handoff/playtest/briefs/FWB7.md. Branch port-fw, worktree D:/rc_tmp/fwmerge/wt.
+Base 37deb1ca7; pen commit 602b7ca48. Checks: `python tools/dev/check.py pre --base 37deb1ca7` (never --base main);
+commit: `python tools/dev/check.py commit --pre --base 37deb1ca7 -F <msg> <files>`. (Previous FW3 state: git history of this file.)
 
-## Done
-Fonts (Bungee, Big Shoulders at wght 900, IBM Plex Mono) in assets/fonts and used by FwSvgText (FwKit.font_for); FwWedgePaint rebuilt per
-PAINT_RECIPE (torn_disp/tornp_disp/grain/blot/blob LUT/specks/mist, own seeds; CPU bake with sample/multiply/mask/offset, the same ops as a
-shader); own-seed under splats; SEND IT event splats/blobs/stamp bodies from `placements` (FwPlacements); outlines fixed (only the THREAT
-rim is a wedge outline; pen opacity now applied); exact camera from the kit SVG; circled numbers read right (outline size = half the SVG
-stroke); card die-cut 5 px; card baked once (FwCardView.baked_texture); kit refreshed to art-pass 9d594493; bands v3 (kit/bands_v3.json);
-fw_parity.py scores on v3.
+## Done (item 1, pen half)
+- scripts/ui/fw/fw_reach.gd (FwReach): reach items as the generator's reachItemsWV2 over FW.preview events. The port's events carry
+  no effects, so SEND IT is replayed on a copy (resolve's outer loop and activate mirrored, each action through FwResolver.act); an
+  action's targets = act_targets at its start that it changed or that are immune / mirrored, plus any other wedge it changed; gains =
+  block + health gained. Replay board != FwResolver.forecast board -> from_board (no gains).
+- scripts/ui/fw/fw_wheel_pen.gd (FwWheelPen.build(model, marks)): arches + help marks (wv3 forecastArches3 / archSvg3) and per-wedge
+  forecast marks (wv2 forecastMarksWV2) inside penLayer; returns {svg, strokes (kit pen.json shape), glyphs}.
+- FwWheelModel.from_fight adds "reach"; FwWheelSvg.layers adds role "forecast_pen" (also in "full") when the model has reach;
+  model["pen_marks"] = false draws arches only.
+- tests/unit/test_fwb7_pen.gd: kit board (kit_fight = wv1 loadedTurnWV on the rules port) equals idle_state.json; idle pen leaf-equal
+  to the kit; idle_clean none; spin_end: every generated leaf in the kit, in order (known gap: the kit's corp VIRUS arch 5 -> 6 after
+  6 is at 0, which the port's act_targets drops; the rest of the kit tail is spin playback marks, B3c); mid-SEND-IT stills draw every
+  rest arch; strokes match the svg; the replay ends on the forecast and reads only.
 
-## Score (parity_v2, bands v3): 16/97 in band (FW2 re-scored on v3: 3/97)
-card/FORTIFY 0/7, idle 1/18, idle_clean 7/18, corp attack 0/18, ours attack 2/18, spin_end 6/18.
-
-## Open items (top gaps)
-1. Card title: the rim texts (paper stroke 25, ink stroke 12.5, Bungee) show no paper rim (draw_string_outline at the SVG stroke * 0.5);
-   the number "3" lacks its ink rim; halftone dots are dropped by ThorVG (mean-colour flatten only).
-   Crop: D:/rc_tmp/captures/fw3/gaps/card_FORTIFY_ref_vs_godot.png
-2. SEND IT top pass: stamp glyph cut-outs, rect/glyph shapes, hit arcs, corp attack tags / ring (tags mean 27 vs band 3).
-   Crops: gap2 / gap3 in D:/rc_tmp/captures/fw3/gaps
-3. Ours wedge paint: with own blob/speck seeds the wedge mean is 21-26 (bands 22-31) but edge SSIM .55-.65 and p99 80-90 sit under the
-   bands (idle_clean wedge_01/04/10/11). Crop: gap1.
-Next: `python tools/run_windowed.py --log <log> -- res://tools/fw_lab/fw_lab.tscn -- --capture-dir=D:/rc_tmp/captures/fw3/shots`, then
-`python tools/fw_lab/fw_parity.py --shots D:/rc_tmp/captures/fw3/shots --out D:/rc_tmp/captures/fw3`.
+## Left
+1. Lab wiring: FwPenLayer.build(still) reads kit pen.json; add build_data(dict); FwWheelView uses FwWheelPen.build(state)["strokes"]
+   when state has "reach" (_generate_layers calls from_kit_state(state): pass a live model as-is). FwKnockHalo._knock_group reads the
+   kit full.svg: read FwKit.generated full when present (pen glyphs) and clear its _sites cache per rebuild.
+2. Paint: FwWheelView already bakes paint / under / drips per wedge from state with own seeds, on change only (_wedge_cache); confirm
+   a taken wedge (side change) re-bakes and nothing else does (PAINT_RECIPE: port seeds, no text parity).
+3. Scene scenes/fw/fw_fight.tscn + scripts/ui/fw: FwFightController (RefCounted: FwFight.new_fight, FwPlay.can_play / play,
+   FwResolver.end_turn, a reason for an illegal play), the view emits card_picked / wedge_clicked / send_it / number key at mouse;
+   wedge hit test = angle / radius about (960, 468), R0 146..R1 372, half angle 15; legal wedges dashed; enemy panel, operative panel
+   (integrity, integrity_shields), legend (legendWV2 "arches"), HAND + energy pips + FwCardView.baked_texture (placeholder face for
+   ids not in kit cards_layout.json, e.g. golden 01's AMP, SPIKE), SEND IT button + Enter, end panel. Text via TextDb keys
+   (assets/text/strings.csv, re-export).
+4. Flow test tests/integration/test_fwb7_fight_flow.gd (manifest, tier fast): golden 01's steps through the controller reach
+   test_fwb1_golden's end state. Dev launcher (--fw-fight seed enemy). Promote FwWheelView + deps from tools/fw_lab to scripts/ui/fw.
+5. Capture sheet D:/rc_tmp/captures/fwb7/sheet.png (turn 1, two plays, after SEND IT, end panel) via tools/run_windowed.py.
