@@ -65,7 +65,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 64
+   "leaves": 55
   },
   {
    "role": "needles",
@@ -73,11 +73,11 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 97
+   "leaves": 91
   },
   {
    "role": "ui",
-   "leaves": 185
+   "leaves": 182
   }
  ],
  "layers": [
@@ -133,7 +133,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 64,
+   "leaves": 55,
    "file": "refs/vector/wheel/idle/wedge_st.svg"
   },
   {
@@ -143,12 +143,12 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 97,
+   "leaves": 91,
    "file": "refs/vector/wheel/idle/forecast_pen.svg"
   },
   {
    "role": "ui",
-   "leaves": 185,
+   "leaves": 182,
    "file": "refs/vector/wheel/idle/ui.svg"
   }
  ],
@@ -348,7 +348,7 @@
   {
    "role": "wedge_st",
    "wedge": 4,
-   "leaves": 9,
+   "leaves": 6,
    "file": "refs/vector/wheel/idle/wedge_st_04.svg"
   },
   {
@@ -360,7 +360,7 @@
   {
    "role": "wedge_st",
    "wedge": 6,
-   "leaves": 14,
+   "leaves": 11,
    "file": "refs/vector/wheel/idle/wedge_st_06.svg"
   },
   {
@@ -372,7 +372,7 @@
   {
    "role": "wedge_st",
    "wedge": 8,
-   "leaves": 7,
+   "leaves": 4,
    "file": "refs/vector/wheel/idle/wedge_st_08.svg"
   },
   {

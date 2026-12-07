@@ -68,7 +68,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 65
+   "leaves": 50
   },
   {
    "role": "needles",
@@ -80,11 +80,11 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 119
+   "leaves": 113
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 16
+   "leaves": 10
   },
   {
    "role": "sendit_fx_top_add",
@@ -100,7 +100,7 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 6
+   "leaves": 3
   },
   {
    "role": "sendit_fx_top_add",
@@ -116,11 +116,11 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 6
+   "leaves": 3
   },
   {
    "role": "ui",
-   "leaves": 178
+   "leaves": 175
   }
  ],
  "layers": [
@@ -176,7 +176,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 65,
+   "leaves": 50,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st.svg"
   },
   {
@@ -191,12 +191,12 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 119,
+   "leaves": 113,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/forecast_pen.svg"
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 49,
+   "leaves": 37,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/sendit_fx_top.svg"
   },
   {
@@ -206,7 +206,7 @@
   },
   {
    "role": "ui",
-   "leaves": 178,
+   "leaves": 175,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/ui.svg"
   }
  ],
@@ -400,7 +400,7 @@
   {
    "role": "wedge_st",
    "wedge": 0,
-   "leaves": 13,
+   "leaves": 10,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st_00.svg"
   },
   {
@@ -418,7 +418,7 @@
   {
    "role": "wedge_st",
    "wedge": 6,
-   "leaves": 8,
+   "leaves": 5,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st_06.svg"
   },
   {
@@ -430,7 +430,7 @@
   {
    "role": "wedge_st",
    "wedge": 8,
-   "leaves": 7,
+   "leaves": 4,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st_08.svg"
   },
   {
@@ -442,13 +442,13 @@
   {
    "role": "wedge_st",
    "wedge": 10,
-   "leaves": 8,
+   "leaves": 5,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st_10.svg"
   },
   {
    "role": "wedge_st",
    "wedge": 11,
-   "leaves": 12,
+   "leaves": 9,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/wedge_st_11.svg"
   }
  ],

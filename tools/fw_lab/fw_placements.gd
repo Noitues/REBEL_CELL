@@ -7,8 +7,6 @@ extends Node2D
 ## pass are not redrawn (FW3 report). Views never change state: this only draws.
 
 const STENCIL_WEIGHT := 900   ## FONTS.md: the stencil stamps are wght 900
-const VIRUS_STAMP_SPRITE := "shape_01"   ## the atlas path of the biohazard (filled)
-const VIRUS_LINE_SPRITE := "shape_03"   ## the same glyph, stroked
 const DRAWN_CLASSES: Array[String] = ["splat_disc", "blob", "spark_line", "stamp", "shape", "ring", "rect", "text"]
 const RING_SEGMENTS := 64
 const SPARK_WIDTH := 1.4
@@ -72,6 +70,11 @@ static func draw_items(ci: CanvasItem, list: Array[Dictionary]) -> void:
 				ci.draw_string(font, Vector2(-w * 0.5, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 				ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 			"blob":
+				if FwBioGlyph.is_glyph_sprite(String(it.get("sprite", ""))):
+					# the red SEND IT stamp is the glyph body only (BIO1): the outline sprite is not drawn, the body is rasterised at scale
+					if String(it["sprite"]) == FwBioGlyph.BODY_SPRITE:
+						_draw_path_sprite(ci, it, pos, sc, col)
+					continue
 				var poly: PackedVector2Array = _shape(String(it.get("sprite", "")))
 				if poly.size() >= 3:
 					var pivot: Vector2 = _pivot(String(it["sprite"]))
@@ -103,7 +106,9 @@ static func _draw_rect(ci: CanvasItem, it: Dictionary, pos: Vector2, col: Color)
 ## the placement has an outline, a stroke in the outline colour; stroke-mode sprites are stroked at stroke_width_px.
 static func _draw_path_sprite(ci: CanvasItem, it: Dictionary, pos: Vector2, sc: float, col: Color) -> void:
 	var sprite: String = String(it.get("sprite", ""))
-	var spec: Dictionary = _atlas().get(sprite, {})
+	var spec: Dictionary = (_atlas().get(sprite, {}) as Dictionary).duplicate()
+	if FwBioGlyph.is_glyph_sprite(sprite):
+		spec["d"] = FwBioGlyph.path_d(sprite)   # FW6: the biohazard paths come from the kit's biohazard.json
 	if String(spec.get("kind", "")) != "path" or String(spec.get("d", "")) == "":
 		return
 	var rot: float = deg_to_rad(float(it.get("rot_deg", 0.0)))
@@ -111,15 +116,7 @@ static func _draw_path_sprite(ci: CanvasItem, it: Dictionary, pos: Vector2, sc: 
 	ci.draw_set_transform(pos, rot, Vector2.ONE)
 	var ol: Dictionary = it.get("outline", {})
 	var fill_mode: bool = String(spec.get("mode", "")) == "fill"
-	if sprite == VIRUS_STAMP_SPRITE or sprite == VIRUS_LINE_SPRITE:
-		var ow2: float = float(ol.get("width_px", 0.0))
-		if sprite == VIRUS_LINE_SPRITE:
-			_draw_virus_pass(ci, piv, sc, col, FwBioGlyph.line_polygons())
-		elif ow2 > 0.0:
-			_draw_virus_pass(ci, piv, sc, Color(Color.from_string(String(ol.get("colour", "#000")), Color.BLACK), float(ol.get("alpha", 1.0))), FwBioGlyph.body_polygons())
-		else:
-			_draw_virus_pass(ci, piv, sc, col, FwBioGlyph.stamp_polygons())
-	elif fill_mode:
+	if fill_mode:
 		var ow: float = float(ol.get("width_px", 0.0))
 		# a stamp is two passes: the inked outline of its circles (outline > 0), then the even-odd body whose overlaps are the
 		# glyph's cut-outs (outline 0); filling the first pass too turned the glyph into a solid blob (FW4)
@@ -131,17 +128,6 @@ static func _draw_path_sprite(ci: CanvasItem, it: Dictionary, pos: Vector2, sc: 
 		var sw: float = float(it.get("stroke_width_px", 1.0))
 		_blit(ci, sprite, spec, sc, sw * sc, piv, col, true)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-## FW5: the biohazard shapes of a SEND IT glyph (atlas shape_01 filled, shape_03 stroked) with the glyph's notches (FwBioGlyph): the
-## ink pass (outline > 0), the colour pass and the line pass, not the atlas' bare circles.
-static func _draw_virus_pass(ci: CanvasItem, piv: Vector2, sc: float, col: Color, polys: Array[PackedVector2Array]) -> void:
-	for poly: PackedVector2Array in polys:
-		var out := PackedVector2Array()
-		for q in poly:
-			out.append((q - piv) * sc)
-		if out.size() >= 3:
-			ci.draw_colored_polygon(out, col)
 
 
 static func _blit(ci: CanvasItem, sprite: String, spec: Dictionary, sc: float, stroke_px: float, piv: Vector2, col: Color, stroke_only: bool = false) -> void:

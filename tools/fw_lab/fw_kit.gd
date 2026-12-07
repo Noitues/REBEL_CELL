@@ -7,6 +7,7 @@ extends RefCounted
 const KIT_DIR := "res://tools/fw_lab/kit"
 const DIE_CUT_PX := 5.0          ## designer 2026-12-06: card die-cut paper border, px at 1x
 const DIE_CUT_SW_UNITS := "16.4" ## the generator's paper stroke on die_cut.svg / shadow.svg (kit/vector/<card>/)
+const KNOCK_SIGMA := "2.4"   ## wvKnock halo: dilate 3.6 + blur 1.8 of the generator, as one drop-shadow blur
 const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]
 
 static var _json_cache: Dictionary = {}
@@ -111,6 +112,10 @@ static func card_layer(card_id: String, role: String) -> Texture2D:
 		var ht: Texture2D = halftone_texture("vector/%s/%s.svg" % [card_id, role])
 		if ht != null:
 			return ht
+	elif FileAccess.get_file_as_string("%s/vector/%s/%s.svg" % [KIT_DIR, card_id, role]).contains("<pattern"):
+		var dotted: Texture2D = dotted_layer("vector/%s/%s.svg" % [card_id, role])
+		if dotted != null:
+			return dotted
 	return svg_texture("vector/%s/%s.svg" % [card_id, role], DIE_CUT_PX if role == "die_cut" or role == "shadow" else 0.0)
 
 
@@ -127,8 +132,10 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 		var raw: String = f.get_as_text()
 		if die_cut_px > 0.0:
 			raw = _restroke_die_cut(raw, die_cut_px)
-		if rel.begins_with("vector/wheel/") and rel.ends_with("/wedge_st.svg"):
-			raw = _fill_biohazard(raw, rel)
+		if rel.begins_with("vector/wheel/"):
+			raw = _simplify_ink_filters(raw)
+			if rel.ends_with("/wedge_st.svg"):
+				raw = _fill_empty_glyphs(raw, rel)
 		var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
 		for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
 			svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
@@ -139,38 +146,31 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 	return tex
 
 
-## FW5 item 1: the biohazard (VIRUS) glyphs of a wheel role layer. The kit draws them under luminance masks, which Godot's rasteriser
-## renders with fill and ink swapped, and its wedge_st layer holds the wedge markers' glyphs as empty groups. Every glyph is rebuilt as
-## mask-free vector paths (FwBioGlyph) in the colours the kit gives it; an empty one takes its colours from the same glyph (same order)
-## in the still's full.svg.
-static func _fill_biohazard(svg: String, rel: String) -> String:
-	const OPEN := "<g transform=\"translate(0,4) scale(0.56)\">"
+## FW6 item b: the ink glyphs (wedge icons, tags, numbers) sit in `wvKnock` (feMorphology dilate + blur halo) over `wvWax` (feTurbulence
+## displacement and grain). ThorVG runs neither, and what it does with them is a soft blurred smear of the glyph (or nothing): that was
+## the blurry virus glyph. The cause is the filter, not the raster scale, so the wax group is drawn without its filter (the glyph stays
+## a crisp path) and the knock halo becomes a zero-offset drop shadow (blur + flood), which ThorVG does run.
+static func _simplify_ink_filters(svg: String) -> String:
+	var s: String = svg.replace("filter=\"url(#wvWax)\"", "")
+	var re := RegEx.new()
+	re.compile("(?s)<filter id=\"wvKnock\"[^>]*>.*?</filter>")
+	for m in re.search_all(s):
+		s = s.replace(m.get_string(), "<filter id=\"wvKnock\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"0\" stdDeviation=\"" + KNOCK_SIGMA + "\" flood-color=\"#07060b\" flood-opacity=\"1\"/></filter>")
+	return s
+
+
+## FW6: the role export leaves the wedge-icon biohazard (and any other glyph group whose paths the role split dropped) as an empty
+## `<g transform="..."/>`. Each empty group is filled from the still's full.svg group with the same transform (BIO1: two plain paths,
+## outline then body, so no mask and no colour rebuild is needed).
+static func _fill_empty_glyphs(svg: String, rel: String) -> String:
 	var f := FileAccess.open("%s/%s/full.svg" % [KIT_DIR, rel.get_base_dir()], FileAccess.READ)
-	if f == null or not svg.contains(OPEN):
+	if f == null:
 		return svg
-	var full_parts: PackedStringArray = f.get_as_text().split(OPEN)
-	var fill_re := RegEx.new()
-	fill_re.compile("fill=\"(#[0-9a-fA-F]+)\"")
-	var stroke_re := RegEx.new()
-	stroke_re.compile("stroke=\"(#[0-9a-fA-F]+)\"")
-	var parts: PackedStringArray = svg.split(OPEN)
-	var out: String = parts[0]
-	for n in range(1, parts.size()):
-		var part: String = parts[n]
-		var empty: bool = part.begins_with("<g mask=") and part.substr(0, part.find("</g>")).count("<path") == 0
-		var src: String = full_parts[n] if empty and n < full_parts.size() else part
-		var cut_src: int = src.find("</g></g>")
-		var cut_here: int = (part.find("</g>") + 4) if empty else (part.find("</g></g>") + 8)
-		if cut_src < 0 or cut_here < 4:
-			out += OPEN + part
-			continue
-		var head: String = src.substr(0, cut_src)
-		var fills: Array[RegExMatch] = fill_re.search_all(head)
-		var strokes: Array[RegExMatch] = stroke_re.search_all(head)
-		if fills.size() < 2 or strokes.is_empty():
-			out += OPEN + part
-			continue
-		out += OPEN + FwBioGlyph.body(fills[0].get_string(1), fills[1].get_string(1), strokes[strokes.size() - 1].get_string(1)) + "</g>" + part.substr(cut_here)
+	var re := RegEx.new()
+	re.compile("<g transform=\"([^\"]+)\">(<path d=\"M-32[.]71,[^>]*/><path d=\"M24[.]03,[^>]*/>)</g>")
+	var out: String = svg
+	for m in re.search_all(f.get_as_text()):
+		out = out.replace("<g transform=\"%s\"/>" % m.get_string(1), "<g transform=\"%s\">%s</g>" % [m.get_string(1), m.get_string(2)])
 	return out
 
 
@@ -264,6 +264,84 @@ static func halftone_texture(rel: String) -> Texture2D:
 	var tex: ImageTexture = ImageTexture.create_from_image(out)
 	_tex_cache[key] = tex
 	return tex
+
+
+## FW6 item a: a card layer that carries a pattern fill among other shapes (the FORTIFY gem in icons.svg). The layer is rasterised
+## normally (patterns flattened to their mean colour, so the face keeps its tone), then each pattern's own coverage is found as the
+## difference between the layer with that pattern white and with it black (anything painted above the pattern is the same in both,
+## so it stays on top); those pixels take the pattern cell colour from the sticker UV, as halftone_texture does.
+static func dotted_layer(rel: String) -> Texture2D:
+	var key: String = "dotted:" + rel
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
+	if f == null:
+		return null
+	var raw: String = f.get_as_text()
+	var pre := RegEx.new()
+	pre.compile("<pattern id=\"([^\"]+)\" width=\"([0-9.]+)\" height=\"([0-9.]+)\"[^>]*rotate\\(([-0-9.]+)\\)\"><rect[^>]*fill=\"(#[0-9a-fA-F]+)\"/><circle cx=\"([0-9.]+)\" cy=\"([0-9.]+)\" r=\"([0-9.]+)\" fill=\"(#[0-9a-fA-F]+)\"/></pattern>")
+	var pats: Array[RegExMatch] = pre.search_all(raw)
+	var base_tex: Texture2D = svg_texture(rel)
+	if pats.is_empty() or base_tex == null:
+		return base_tex
+	var out: Image = base_tex.get_image()
+	var body_at: int = raw.find("</defs>")
+	var scale_re := RegEx.new()
+	scale_re.compile("<g transform=\"[^\"]*?scale\\(([0-9.]+)\\)[^\"]*\">")
+	var first_use: int = raw.find("fill=\"url(#", body_at)
+	var unit: float = 1.0
+	for m in scale_re.search_all(raw.substr(body_at, first_use - body_at)):
+		unit *= float(m.get_string(1))
+	var origin := Vector2(144.0, 144.0)
+	var tr_re := RegEx.new()
+	tr_re.compile("<g transform=\"translate\\(([-0-9.]+),([-0-9.]+)\\)")
+	var tm: RegExMatch = tr_re.search(raw.substr(body_at))
+	if tm != null:
+		origin = Vector2(float(tm.get_string(1)), float(tm.get_string(2)))
+	for pm in pats:
+		var id: String = pm.get_string(1)
+		var with_p: String = raw
+		var without_p: String = raw
+		for other in pats:
+			var oid: String = other.get_string(1)
+			with_p = with_p.replace("fill=\"url(#%s)\"" % oid, "fill=\"#ffffff\"" if oid == id else "fill=\"none\"")
+			without_p = without_p.replace("fill=\"url(#%s)\"" % oid, "fill=\"#000000\"" if oid == id else "fill=\"none\"")
+		var wi := Image.new()
+		var wo := Image.new()
+		if wi.load_svg_from_string(_strip_filters(with_p), 1.0) != OK or wo.load_svg_from_string(_strip_filters(without_p), 1.0) != OK:
+			continue
+		wi.convert(Image.FORMAT_RGBA8)
+		wo.convert(Image.FORMAT_RGBA8)
+		var cell := Vector2(float(pm.get_string(2)), float(pm.get_string(3)))
+		var rot: float = deg_to_rad(float(pm.get_string(4)))
+		var dot_c := Vector2(float(pm.get_string(6)), float(pm.get_string(7)))
+		var dot_r: float = float(pm.get_string(8))
+		var base := Color(pm.get_string(5))
+		var dot := Color(pm.get_string(9))
+		for y in wi.get_height():
+			for x in wi.get_width():
+				var pw: Color = wi.get_pixel(x, y)
+				var pk: Color = wo.get_pixel(x, y)
+				var cov: float = ((pw.r - pk.r) + (pw.g - pk.g) + (pw.b - pk.b)) / 3.0
+				if cov <= 0.02:
+					continue
+				var u: Vector2 = (Vector2(float(x) + 0.5, float(y) + 0.5) - origin) / unit
+				var q: Vector2 = u.rotated(-rot)
+				var l := Vector2(fposmod(q.x, cell.x), fposmod(q.y, cell.y))
+				var dc: float = clampf((dot_r - l.distance_to(dot_c)) * unit + 0.5, 0.0, 1.0)
+				var under: Color = out.get_pixel(x, y)
+				out.set_pixel(x, y, under.lerp(base.lerp(dot, dc), minf(cov, 1.0)))
+	var tex: ImageTexture = ImageTexture.create_from_image(out)
+	_tex_cache[key] = tex
+	return tex
+
+
+## The pattern flattening and filter removal svg_texture applies, as one step.
+static func _strip_filters(svg: String) -> String:
+	var s: String = _flatten_patterns(svg).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
+	for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
+		s = s.replace("filter=\"url(#%s)\"" % sp, "")
+	return s
 
 
 ## An icon PNG from refs/icons (kit/icons/<name>.png, 256 px = 2x of the 128 px 1x icon, viewBox 128 for size 100).

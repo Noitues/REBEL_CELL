@@ -1429,22 +1429,7 @@
   ],
   "flash_rings": [],
   "scan_rings": [],
-  "white_outlines": [
-   {
-    "fx": null,
-    "colour": "#fff",
-    "width_px": 12,
-    "alpha": 0.92,
-    "wedge": 8
-   },
-   {
-    "fx": null,
-    "colour": "#fff",
-    "width_px": 12,
-    "alpha": 0.92,
-    "wedge": 11
-   }
-  ],
+  "white_outlines": [],
   "overlays": [
    {
     "fx": null,
@@ -1471,6 +1456,34 @@
     "fx": null,
     "colour": "#ff2a5f",
     "alpha": 1,
+    "wedge": 11,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#000",
+    "alpha": 0.92,
+    "wedge": 8,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#fff",
+    "alpha": 0.92,
+    "wedge": 8,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#000",
+    "alpha": 0.92,
+    "wedge": 11,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#fff",
+    "alpha": 0.92,
     "wedge": 11,
     "blend": "normal"
    }
@@ -4297,130 +4310,52 @@
     "fx": null,
     "shape": "path",
     "fill": "#000",
-    "stroke": "#000",
-    "stroke_width": 32,
+    "stroke": null,
+    "stroke_width": null,
     "alpha": 0.92,
     "stroke_alpha": null,
     "blend": "normal",
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     696.9,
-     445.9,
-     741.1,
-     488
+     694.8,
+     445.5,
+     743.2,
+     489.8
     ],
     "centre": [
      719,
-     467
+     467.7
     ],
     "wedge": 8,
-    "d_len": 335,
-    "kind": "other"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#000",
-    "stroke_width": 44,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     702.6,
-     453,
-     735.3,
-     485.6
-    ],
-    "centre": [
-     718.9,
-     469.3
-    ],
-    "wedge": 8,
-    "d_len": 55,
-    "kind": "other"
+    "d_len": 6399,
+    "kind": "overlay"
    },
    {
     "role": "sendit_fx_top",
     "fx": null,
     "shape": "path",
     "fill": "#fff",
-    "stroke": "#fff",
-    "stroke_width": 0,
+    "stroke": null,
+    "stroke_width": null,
     "alpha": 0.92,
     "stroke_alpha": null,
     "blend": "normal",
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     696.9,
-     445.9,
-     741.1,
-     488
+     698.9,
+     449.6,
+     739.1,
+     485.7
     ],
     "centre": [
      719,
-     467
+     467.7
     ],
     "wedge": 8,
-    "d_len": 335,
-    "kind": "other"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#fff",
-    "stroke_width": 12,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     702.6,
-     453,
-     735.3,
-     485.6
-    ],
-    "centre": [
-     718.9,
-     469.3
-    ],
-    "wedge": 8,
-    "d_len": 55,
-    "kind": "white_outline"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#000",
-    "stroke_width": 6,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     696.9,
-     445.9,
-     741.1,
-     488
-    ],
-    "centre": [
-     719,
-     467
-    ],
-    "wedge": 8,
-    "d_len": 335,
-    "kind": "other"
+    "d_len": 5596,
+    "kind": "overlay"
    },
    {
     "role": "sendit_fx_top",
@@ -4502,130 +4437,52 @@
     "fx": null,
     "shape": "path",
     "fill": "#000",
-    "stroke": "#000",
-    "stroke_width": 32,
+    "stroke": null,
+    "stroke_width": null,
     "alpha": 0.92,
     "stroke_alpha": null,
     "blend": "normal",
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     924,
-     218.5,
-     970,
-     262.6
+     921.9,
+     218,
+     972.2,
+     264.4
     ],
     "centre": [
-     947,
-     240.5
+     947.1,
+     241.2
     ],
     "wedge": 11,
-    "d_len": 335,
-    "kind": "other"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#000",
-    "stroke_width": 44,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     930.2,
-     225.8,
-     964.2,
-     259.9
-    ],
-    "centre": [
-     947.2,
-     242.8
-    ],
-    "wedge": 11,
-    "d_len": 55,
-    "kind": "other"
+    "d_len": 6399,
+    "kind": "overlay"
    },
    {
     "role": "sendit_fx_top",
     "fx": null,
     "shape": "path",
     "fill": "#fff",
-    "stroke": "#fff",
-    "stroke_width": 0,
+    "stroke": null,
+    "stroke_width": null,
     "alpha": 0.92,
     "stroke_alpha": null,
     "blend": "normal",
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     924,
-     218.5,
-     970,
-     262.6
+     926.1,
+     222.2,
+     968,
+     260.2
     ],
     "centre": [
-     947,
-     240.5
+     947.1,
+     241.2
     ],
     "wedge": 11,
-    "d_len": 335,
-    "kind": "other"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#fff",
-    "stroke_width": 12,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     930.2,
-     225.8,
-     964.2,
-     259.9
-    ],
-    "centre": [
-     947.2,
-     242.8
-    ],
-    "wedge": 11,
-    "d_len": 55,
-    "kind": "white_outline"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "none",
-    "stroke": "#000",
-    "stroke_width": 6,
-    "alpha": 0.92,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     924,
-     218.5,
-     970,
-     262.6
-    ],
-    "centre": [
-     947,
-     240.5
-    ],
-    "wedge": 11,
-    "d_len": 335,
-    "kind": "other"
+    "d_len": 5596,
+    "kind": "overlay"
    },
    {
     "role": "sendit_fx_top",
@@ -4716,7 +4573,7 @@
  },
  "placements": {
   "note": "splats, specks, flecks, stamps, scan / flash shapes of this still (frame px, camera applied); sprites in refs/atlas/atlas.json; rules in PAINT_RECIPE.md",
-  "count": 531,
+  "count": 525,
   "list": [
    {
     "role": "wedge_under",
@@ -12681,7 +12538,7 @@
      "wvTornP3"
     ],
     "alpha": 0.85,
-    "sprite": "shape_08",
+    "sprite": "shape_07",
     "x": 730.95,
     "y": 465.45,
     "scale": 1.0,
@@ -12988,7 +12845,7 @@
      "wvTornP3"
     ],
     "alpha": 0.85,
-    "sprite": "shape_09",
+    "sprite": "shape_08",
     "x": 960.85,
     "y": 239.05,
     "scale": 1.0,
@@ -13295,7 +13152,7 @@
      "wvTornP3"
     ],
     "alpha": 1.0,
-    "sprite": "shape_10",
+    "sprite": "shape_09",
     "x": 1110.85,
     "y": 382.25,
     "scale": 1.0,
@@ -13731,7 +13588,7 @@
      "wvTornP3"
     ],
     "alpha": 1.0,
-    "sprite": "shape_11",
+    "sprite": "shape_10",
     "x": 960.1,
     "y": 295.15,
     "scale": 1.0,
@@ -14229,17 +14086,12 @@
     "filters": [],
     "alpha": 0.92,
     "sprite": "shape_01",
-    "x": 719.03,
-    "y": 466.97,
-    "scale": 0.2464,
+    "x": 719.0,
+    "y": 467.66,
+    "scale": 0.44,
     "rot_deg": 2.0,
     "colour": "#000",
     "class": "shape",
-    "outline": {
-     "colour": "#000",
-     "alpha": 0.92,
-     "width_px": 7.88
-    },
     "wedge": 8,
     "id": "mid_sendit_o_fx_top_515"
    },
@@ -14250,13 +14102,12 @@
     "filters": [],
     "alpha": 0.92,
     "sprite": "shape_02",
-    "x": 718.95,
-    "y": 469.31,
-    "scale": 0.2464,
+    "x": 719.0,
+    "y": 467.66,
+    "scale": 0.44,
     "rot_deg": 2.0,
-    "colour": "#000",
+    "colour": "#fff",
     "class": "shape",
-    "stroke_width_px": 10.84,
     "wedge": 8,
     "id": "mid_sendit_o_fx_top_516"
    },
@@ -14264,61 +14115,6 @@
     "role": "sendit_fx_top",
     "blend": "normal",
     "z": 300004,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_01",
-    "x": 719.03,
-    "y": 466.97,
-    "scale": 0.2464,
-    "rot_deg": 2.0,
-    "colour": "#fff",
-    "class": "shape",
-    "outline": {
-     "colour": "#fff",
-     "alpha": 0.92,
-     "width_px": 0.0
-    },
-    "wedge": 8,
-    "id": "mid_sendit_o_fx_top_517"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300005,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_02",
-    "x": 718.95,
-    "y": 469.31,
-    "scale": 0.2464,
-    "rot_deg": 2.0,
-    "colour": "#fff",
-    "class": "shape",
-    "stroke_width_px": 2.96,
-    "wedge": 8,
-    "id": "mid_sendit_o_fx_top_518"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300006,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_03",
-    "x": 719.03,
-    "y": 466.97,
-    "scale": 0.2464,
-    "rot_deg": 2.0,
-    "colour": "#000",
-    "class": "shape",
-    "stroke_width_px": 1.48,
-    "wedge": 8,
-    "id": "mid_sendit_o_fx_top_519"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300007,
     "filters": [],
     "alpha": 0.92,
     "sprite": null,
@@ -14332,12 +14128,12 @@
     "font_family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
     "class": "text",
     "wedge": 8,
-    "id": "mid_sendit_o_fx_top_520"
+    "id": "mid_sendit_o_fx_top_517"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300008,
+    "z": 300005,
     "filters": [
      "wvShadow"
     ],
@@ -14353,12 +14149,12 @@
     "colour": "#f4efe2",
     "class": "rect",
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_521"
+    "id": "mid_sendit_o_fx_top_518"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300009,
+    "z": 300006,
     "filters": [],
     "alpha": 0.92,
     "sprite": "rect",
@@ -14377,105 +14173,44 @@
      "width_px": 3.0
     },
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_522"
+    "id": "mid_sendit_o_fx_top_519"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300010,
+    "z": 300007,
     "filters": [],
     "alpha": 0.92,
     "sprite": "shape_01",
-    "x": 947.0,
-    "y": 240.51,
-    "scale": 0.2464,
+    "x": 947.06,
+    "y": 241.2,
+    "scale": 0.44,
     "rot_deg": -4.8,
     "colour": "#000",
     "class": "shape",
-    "outline": {
-     "colour": "#000",
-     "alpha": 0.92,
-     "width_px": 7.88
-    },
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_523"
+    "id": "mid_sendit_o_fx_top_520"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300011,
+    "z": 300008,
     "filters": [],
     "alpha": 0.92,
     "sprite": "shape_02",
-    "x": 947.19,
-    "y": 242.84,
-    "scale": 0.2464,
-    "rot_deg": -4.8,
-    "colour": "#000",
-    "class": "shape",
-    "stroke_width_px": 10.84,
-    "wedge": 11,
-    "id": "mid_sendit_o_fx_top_524"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300012,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_01",
-    "x": 947.0,
-    "y": 240.51,
-    "scale": 0.2464,
+    "x": 947.05,
+    "y": 241.2,
+    "scale": 0.44,
     "rot_deg": -4.8,
     "colour": "#fff",
     "class": "shape",
-    "outline": {
-     "colour": "#fff",
-     "alpha": 0.92,
-     "width_px": 0.0
-    },
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_525"
+    "id": "mid_sendit_o_fx_top_521"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300013,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_02",
-    "x": 947.19,
-    "y": 242.84,
-    "scale": 0.2464,
-    "rot_deg": -4.8,
-    "colour": "#fff",
-    "class": "shape",
-    "stroke_width_px": 2.96,
-    "wedge": 11,
-    "id": "mid_sendit_o_fx_top_526"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300014,
-    "filters": [],
-    "alpha": 0.92,
-    "sprite": "shape_03",
-    "x": 947.0,
-    "y": 240.51,
-    "scale": 0.2464,
-    "rot_deg": -4.8,
-    "colour": "#000",
-    "class": "shape",
-    "stroke_width_px": 1.48,
-    "wedge": 11,
-    "id": "mid_sendit_o_fx_top_527"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 300015,
+    "z": 300009,
     "filters": [],
     "alpha": 0.92,
     "sprite": null,
@@ -14489,12 +14224,12 @@
     "font_family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
     "class": "text",
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_528"
+    "id": "mid_sendit_o_fx_top_522"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300016,
+    "z": 300010,
     "filters": [
      "wvMist"
     ],
@@ -14507,12 +14242,12 @@
     "colour": "#ffb21f",
     "class": "glow",
     "wedge": 1,
-    "id": "mid_sendit_o_fx_top_529"
+    "id": "mid_sendit_o_fx_top_523"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 300017,
+    "z": 300011,
     "filters": [
      "wvMist"
     ],
@@ -14525,7 +14260,7 @@
     "colour": "#ffb21f",
     "class": "glow",
     "wedge": 11,
-    "id": "mid_sendit_o_fx_top_530"
+    "id": "mid_sendit_o_fx_top_524"
    }
   ]
  }

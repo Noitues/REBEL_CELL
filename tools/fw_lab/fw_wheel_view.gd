@@ -47,6 +47,7 @@ func build(p_still: String) -> bool:
 	add_child(_pen)
 	_overlay_nodes.append(_pen)
 	_pen.build(p_still)
+	_add_captions()
 	_add_fx(FwSenditFx.Pass.TOP, cam_xf)
 	_add_placements("sendit_fx_top", false)
 	_add_placements("sendit_fx_top_add", true)
@@ -141,22 +142,20 @@ func pen_mark_count() -> int:
 	return _pen.mark_count() if _pen != null else 0
 
 
-func _draw_captions() -> void:
-	## The pen's words (forecast numbers, TAKE / LOSE, +n / -n) in Permanent Marker with the pen's ink outline.
-	if _pen == null:
-		return
-	var font: Font = FwKit.font_for("Permanent Marker")
+## The pen's words (forecast numbers, TAKE / LOSE, +n / -n) in Permanent Marker with the pen's ink outline. Each is one FwCaptionNode
+## under a CanvasGroup at the caption's opacity (FW6: the outline copies fade as one shape, not stacked), put under the overlay nodes.
+func _add_captions() -> void:
+	var at: int = 0
 	for c: Dictionary in _pen.captions():
-		var fs: int = int(roundf(float(c.get("font_size", 22)) * float(c.get("scale", 1.0))))
-		var txt: String = String(c.get("text", ""))
-		var w: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var x0: float = -w * 0.5 if String(c.get("anchor", "start")) == "middle" else 0.0
-		draw_set_transform(Vector2(float(c["x"]), float(c["y"])), deg_to_rad(float(c.get("rotation_deg", 0.0))))
-		var a: float = float(c.get("opacity", 1.0))
-		if float(c.get("outline_width", 0.0)) > 0.0:
-			FwSvgText.draw_stroked(self, font, Vector2(x0, 0.0), txt, fs, float(c["outline_width"]) * FwSvgText.OUTLINE_K, Color(Color(str(c.get("outline_colour", "#0b0a10"))), a))
-		draw_string(font, Vector2(x0, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Color(str(c.get("fill", "#ffffff"))), a))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		var grp := CanvasGroup.new()
+		grp.modulate.a = float(c.get("opacity", 1.0))
+		var node := FwCaptionNode.new()
+		grp.add_child(node)
+		node.setup(c)
+		add_child(grp)
+		move_child(grp, at)
+		at += 1
+		_overlay_nodes.append(grp)
 
 
 ## Number of drips baked (tests).
@@ -219,7 +218,6 @@ func _draw() -> void:
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
-	_draw_captions()
 
 
 func _draw_layer(role: String) -> void:
