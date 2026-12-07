@@ -19094,3 +19094,6 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 
 ## 2026-12-06 Four-wedge look hand-off to the port (designer via art-pass)
 - Designer: "Start the godot hand off" (art-pass PORT_HANDOFF.md, art_fw1 @ 41622f0d): 65 cards, wheel direction A, SEND IT animation. The port session takes it: one look lab (contract item 6, one card + the wheel, DripPass drips) on port-b/fw-lab once the PK1 kit is committed; parity sheet to art-pass for APPROVED before merge. Fight rules stay paused (the lab drives fixed states from the goldens).
+
+## 2026-12-06 Four-wedge fonts download (designer)
+- "Yes, download them": Bungee, Big Shoulders Stencil Display, IBM Plex Mono (all SIL OFL, from the google/fonts repo) for the four-wedge card / wheel port (FW pass 3). License files kept beside the fonts.
