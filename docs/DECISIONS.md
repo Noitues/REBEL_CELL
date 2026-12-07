@@ -5970,3 +5970,12 @@ to 5 px; SPILL kept as is.
 - The SEND IT number circled on mid_sendit_ours_attack (next to the shield tag) is a stencil stamp, not grease pen.
 - Art side (orchestrator ruling): the VIRUS symbol is redrawn to the real biohazard construction as one mask-free vector
   path (cards and wheel generators, port kit), so Godot and the references share one exact shape.
+
+## 2026-12-07 Godot port pass 6 (FW6) rulings
+- Designer, verbatim: "1. I am not sure I am seeing SEND IT anywhere in the crops...maybe you didn't send it to me.
+  2. A 3. A"
+- 2A: the soft dark halo behind the wedge biohazard comes back in Godot (as a soft shape / sprite behind the symbol,
+  matching the reference), so the symbol stands out on bright paint.
+- 3A: once the open items are fixed, the orchestrator checks them and locks the four-wedge card + wheel look on the
+  Godot build; nothing more goes to the designer unless something breaks.
+- Q1 (red SEND IT stamp: crisp real symbol bigger / bolder vs the torn solid blob) re-asked with the full SEND IT frame.
