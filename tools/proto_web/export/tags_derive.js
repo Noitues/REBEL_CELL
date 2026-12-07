@@ -9,20 +9,23 @@ const TEMPLATE_SHA = "d1e51e68c";   /* v1.1 (ADDENDUM_v1_1.md, data/tag_template
 const MODES = ["NETRUN", "RAID", "CAMPAIGN"];
 
 /* ------------------------------------------------------------------ vocabulary (template sections 2, 3, 5, 9) */
-const FAMILY_IDS = ["GUARD", "JAM", "CORRODE", "BLAST", "HUNT", "FUSE", "STEER", "FLOW", "INTEL", "SURGE", "MOMENTUM", "RIG"];
+const FAMILY_V12_TO_V13 = { GUARD: "REFLECT", CORRODE: "VIRUS", HUNT: "MARK", FUSE: "DELAY", STEER: "AIM", SURGE: "HOT", MOMENTUM: "FOLLOW-UP", RIG: "REWIRE", FLOW: "ENERGY", INTEL: "DRAW" };   /* old family word -> new id (the template's `was`) */
+const FAMILY_IDS = ["REFLECT", "JAM", "VIRUS", "BLAST", "MARK", "DELAY", "AIM", "ENERGY", "DRAW", "HOT", "FOLLOW-UP", "REWIRE", "HAYWIRE", "DRAIN"];   /* TAGV13 (template v1.3, 2026-12-06): one vocabulary; ENERGY and DRAW are pools; HAYWIRE and DRAIN have no objects yet */
 const FAMILIES = {
-  GUARD: { netrun_face: "BLOCK", raid_face: ["BLOCK", "MEND"], scaler: "guard / barricade hp" },
+  REFLECT: { netrun_face: "BLOCK", raid_face: ["BLOCK", "MEND"], scaler: "guard / barricade hp", was: "GUARD" },
   JAM: { netrun_face: "DISABLE", raid_face: ["SLOW"], scaler: "jam stacks / held units" },
-  CORRODE: { netrun_face: "VIRUS", raid_face: ["SHRED"], scaler: "virus / burn stacks, EXPOSED", new_raid_values: ["BURN"] },
+  VIRUS: { netrun_face: "VIRUS", raid_face: ["SHRED"], scaler: "virus / burn stacks, EXPOSED", new_raid_values: ["BURN"], was: "CORRODE" },
   BLAST: { netrun_face: "SPLASH", raid_face: ["BOMBARD"], scaler: "units / segments hit" },
-  HUNT: { netrun_face: "MARK", raid_face: ["SNIPE"], scaler: "marks / priority targets" },
-  FUSE: { netrun_face: "DELAY", raid_face: ["TRAP"], scaler: "charges / armed traps", new_raid_values: ["TRAP"] },
-  STEER: { netrun_face: "POINTER", raid_face: ["REDIRECT"], scaler: "moves / redirected units" },
-  FLOW: { netrun_face: "ENERGY", raid_face: ["ECON"], scaler: "energy / credits" },
-  INTEL: { netrun_face: "DRAW", raid_face: ["SUPPORT"], scaler: "cards drawn / reach granted" },
-  SURGE: { netrun_face: "FIRE", raid_face: ["RATE"], scaler: "fires / shots", new_raid_values: ["RATE"] },
-  MOMENTUM: { netrun_face: "CHAIN", raid_face: ["ON_KILL_CHAIN"], scaler: "takes / kills this turn or round" },
-  RIG: { netrun_face: "POWER", raid_face: ["KIT"], scaler: "powers in play / stars / slots" },
+  MARK: { netrun_face: "MARK", raid_face: ["SNIPE"], scaler: "marks / priority targets", was: "HUNT" },
+  DELAY: { netrun_face: "DELAY", raid_face: ["TRAP"], scaler: "charges / armed traps", new_raid_values: ["TRAP"], was: "FUSE" },
+  AIM: { netrun_face: "POINTER", raid_face: ["REDIRECT"], scaler: "moves / redirected units", was: "STEER" },
+  ENERGY: { netrun_face: "ENERGY", raid_face: ["ECON"], scaler: "energy / credits", was: "FLOW", pool: true },
+  DRAW: { netrun_face: "DRAW", raid_face: ["SUPPORT"], scaler: "cards drawn / reach granted", was: "INTEL", pool: true },
+  HOT: { netrun_face: "FIRE", raid_face: ["RATE"], scaler: "fires / shots", new_raid_values: ["RATE"], was: "SURGE" },
+  "FOLLOW-UP": { netrun_face: "CHAIN", raid_face: ["ON_KILL_CHAIN"], scaler: "takes / kills this turn or round", was: "MOMENTUM" },
+  REWIRE: { netrun_face: "POWER", raid_face: ["KIT"], scaler: "powers in play / stars / slots", was: "RIG" },
+  HAYWIRE: { netrun_face: "HAYWIRE", raid_face: [], scaler: "haywire actions / corp-on-corp damage", new_in: "v1.3 (four-wedge family, HACKER)", empty: true },
+  DRAIN: { netrun_face: "DRAIN", raid_face: [], scaler: "health drained / paid", new_in: "v1.3 (four-wedge family, FIXER)", empty: true },
 };
 /* derivation tables (plan "Derivation tables"; listed in tags.json legacy_map) */
 /* TS-B: these four tables (fight tag -> family, raid role -> family, weapon type -> axis, status -> state_id) live in the PAGE (TAGDATA in campaign_auto.html), so the export and the engine cannot disagree */
@@ -40,11 +43,11 @@ const RAR_NUM = { 1: "COMMON", 2: "UNCOMMON", 3: "RARE" };   /* mods / devices k
 const FIRE_PATTERNS = ["AUTO", "HEAVY", "RAMP", "ALPHA", "BUILD", "TECH"];
 const DAMAGE_TYPES = {
   KINETIC: { is: "bullets, blades, slugs", strong_vs: ["INFANTRY"], weak_vs: ["ARMOR"], state: null, feeds_family: null, netrun_face: "a payload hit" },
-  ENERGY: { is: "lasers, plasma, arcs", strong_vs: ["ARMOR"], weak_vs: ["SHIELD"], state: "EXPOSED", feeds_family: ["HUNT", "SURGE"], netrun_face: "turret / node fire" },
-  BURN: { is: "thermite, flame", strong_vs: ["INFANTRY"], weak_vs: ["ROBOT"], state: "BURNING", feeds_family: ["CORRODE"], netrun_face: "fire tick" },
+  ENERGY: { is: "lasers, plasma, arcs", strong_vs: ["ARMOR"], weak_vs: ["SHIELD"], state: "EXPOSED", feeds_family: ["MARK", "HOT"], netrun_face: "turret / node fire" },
+  BURN: { is: "thermite, flame", strong_vs: ["INFANTRY"], weak_vs: ["ROBOT"], state: "BURNING", feeds_family: ["VIRUS"], netrun_face: "fire tick" },
   CRYO: { is: "freeze rounds, coolant", strong_vs: ["FAST"], weak_vs: ["VEHICLE"], state: "SLOWED", feeds_family: ["JAM"], netrun_face: "stun / delay a protocol" },
   SONIC: { is: "resonators, shock", strong_vs: ["SHIELD", "RANGED", "SWARM"], weak_vs: ["ARMOR"], state: "STUNNED", feeds_family: ["JAM", "BLAST"], netrun_face: "disable" },
-  VIRUS: { is: "code, nanites, EMP-borne malware", strong_vs: ["ROBOT", "VEHICLE"], weak_vs: ["INFANTRY"], state: "CORRUPTED", feeds_family: ["CORRODE"], netrun_face: "virus" },
+  VIRUS: { is: "code, nanites, EMP-borne malware", strong_vs: ["ROBOT", "VEHICLE"], weak_vs: ["INFANTRY"], state: "CORRUPTED", feeds_family: ["VIRUS"], netrun_face: "virus" },
 };
 const DAMAGE_TAGS = {
   PIERCE: "passes through SHIELD", AP: "ignores ARMOR", EXPLOSIVE: "area on impact", LINE: "continues down the lane through every unit", CHAIN: "jumps to the next nearest unit",
@@ -172,9 +175,9 @@ const COUNT_SCALER = {
 const STATUS_STATE = PAGE_TAGS.status_state;
 /* status / segment state -> the family that makes it and counts it (readers: census) */
 const STATE_FAMILY = {
-  CORRODE: "CORRODE", EXPOSED: "CORRODE", INFECTED: "CORRODE", BURNING: "CORRODE", CORRUPTED: "CORRODE", JAMMED: "JAM", STUN: "JAM", STUNNED: "JAM", WEAKENED: "JAM", BRITTLE: "JAM", SLOWED: "JAM", FROZEN: "JAM",
-  HELD: "JAM", PLATING: "GUARD", THORNS: "GUARD", SHROUD: "GUARD", GUARDED: "GUARD", WALL: "GUARD", MARKED: "HUNT", TETHER: "HUNT", TRACED: "HUNT", CHARGED: "FUSE", FOCUS: "SURGE", TEMPO: "MOMENTUM", EMPOWERED: "SURGE", HASTED: "MOMENTUM", DRAINED: "FLOW",
-  PULLED: "STEER", KNOCKED: "STEER",
+  CORRODE: "VIRUS", EXPOSED: "VIRUS", INFECTED: "VIRUS", BURNING: "VIRUS", CORRUPTED: "VIRUS", JAMMED: "JAM", STUN: "JAM", STUNNED: "JAM", WEAKENED: "JAM", BRITTLE: "JAM", SLOWED: "JAM", FROZEN: "JAM",
+  HELD: "JAM", PLATING: "REFLECT", THORNS: "REFLECT", SHROUD: "REFLECT", GUARDED: "REFLECT", WALL: "REFLECT", MARKED: "MARK", TETHER: "MARK", TRACED: "MARK", CHARGED: "DELAY", FOCUS: "HOT", TEMPO: "FOLLOW-UP", EMPOWERED: "HOT", HASTED: "FOLLOW-UP", DRAINED: "ENERGY",
+  PULLED: "AIM", KNOCKED: "AIM",
 };
 
 /* TS-A2: who holds a status (axis `holder`, field `state_holder` on statuses.json rows; the old `holder` field runner / wheel / seg is untouched). Rule: old holder runner -> YOU,
@@ -196,9 +199,9 @@ const RANGE_BAND_RULE = { NEAR: [0, 2], MID: [3, 4], FAR: [5, 99] };            
 const DEVICE_DELIVERY = { BEACON: "AURA", MAST: "AURA" };                               /* every other device is PLACED */
 const DEVICE_DAMAGE_TYPE = { MINE: "KINETIC", SENTRY: "KINETIC", SHOCK: "ENERGY" };
 const DEVICE_APPLIES = { TAR: ["SLOWED"], LURE: ["PULLED"], GATE: ["PULLED"], SHOCK: ["STUNNED"], BARRICADE: ["HELD"] };
-const RELIC_FAMILY = { armorer: "RIG", claymore: "FUSE", fence: "FLOW", longrifle: "HUNT", quarter: "RIG" };
+const RELIC_FAMILY = { armorer: "REWIRE", claymore: "DELAY", fence: "ENERGY", longrifle: "MARK", quarter: "REWIRE" };
 const RELIC_SCOPE = "RAID";
-const SITE_ASSET_FAMILY = { TURRET: "SURGE", RELAY: "INTEL", NODE: "INTEL", SPAWNER: "HUNT", CACHE: "FLOW", FIREWALL: "GUARD" };
+const SITE_ASSET_FAMILY = { TURRET: "HOT", RELAY: "DRAW", NODE: "DRAW", SPAWNER: "MARK", CACHE: "ENERGY", FIREWALL: "REFLECT" };
 const SITE_ASSET_DELIVERY = { TURRET: "PLACED", RELAY: "AURA", NODE: "AURA", SPAWNER: "PLACED", CACHE: "PLACED", FIREWALL: "PLACED" };
 const DOC_SCOPE = { bench_xp_pct: "CAMPAIGN", raid_lever: "RAID", first_fight_wedge: "NETRUN", route_preview: "CAMPAIGN", reward_cards: "CAMPAIGN", scorch: "CAMPAIGN", wave_preview: "CAMPAIGN", launch_from_taken: "CAMPAIGN", start_reward: "CAMPAIGN", bench_cap: "CAMPAIGN", active_cap: "CAMPAIGN", hq_action_discount: "CAMPAIGN", root_repair_half: "CAMPAIGN", station_free: "CAMPAIGN", first_netrun_no_heat: "CAMPAIGN" };
 const UNIT_BODY = PAGE_TAGS.unit_body || { T: "INFANTRY", B: "VEHICLE", D: "ROBOT", E: "ROBOT", F: "INFANTRY", H: "INFANTRY", R: "INFANTRY", S: "INFANTRY", M: "VEHICLE", W: "VEHICLE" };   /* v65 (C5): the page table (the four C5 units are in it) */
@@ -530,7 +533,7 @@ function buildFiles(D, enemies, REPORT) {
     CHAIN_SEAM: carriesOf(["RAID"], ["object_type", "scope"], [], ["reads: two role groups (`need`)"]),
     RAID_RELIC: carriesOf(["RAID"], ["object_type", "scope", "family"], [], ["rarity5 (no relic rarity exists today)"]),
     SITE_ASSET: carriesOf(["RAID"], ["object_type", "scope", "family", "delivery"], [], []),
-    CLASS: carriesOf(["BOTH"], ["object_type", "scope", "class", "family", "fire_pattern"], [], [], "family = the families of the class's two raid roles (FIXER: BLOCK and MEND are both GUARD: one family)"),
+    CLASS: carriesOf(["BOTH"], ["object_type", "scope", "class", "family", "fire_pattern"], [], [], "family = the families of the class's two raid roles (FIXER: BLOCK and MEND are both REFLECT: one family)"),
     ASSIST: carriesOf(["BOTH"], ["id", "object_type", "scope", "class", "family", "rarity5", "uses", "restock"], [], [], "no rows until gap drop C7"),
     WEAPON_RIDER: carriesOf(["RAID"], [], [], ["star", "family"], "star 3 / 4 riders are fields of the weapon rows (star3_rider / star4_rider), not rows"),
   };
@@ -556,7 +559,7 @@ function buildFiles(D, enemies, REPORT) {
   fams._colorless = { raid_face: ["DAMAGE"], note: "plain damage, no family (like StS colorless cards): objects with family []" };
   files["tags.json"] = {
     note: "TS-A (tag template drop A): the closed vocabulary of the tag schema. Source: docs/design/power_template/TAG_TEMPLATE.md and data/tag_template.json of branch claude/tag-template-9cb5a5 (template_sha), docs/design/v2/TAG_SCHEMA_PLAN.md. Enum values are UPPER_CASE strings; a value not listed here fails tag_check.js. `carries` = which fields each object type has on its rows (must = every row has it, optional = may be absent, deferred = in the template but not delivered in drop A). New fields are derived by tables in tags_derive.js (legacy_map lists them); old fields (kd, role, r, weapon type names, build, classes) are untouched.",
-    template_sha: TEMPLATE_SHA, families: fams, axes: csv(AXES), damage_types: csv(DAMAGE_TYPES), damage_tag_text: csv(DAMAGE_TAGS), carries, bounds,
+    template_sha: TEMPLATE_SHA, template_v13: "6670c4457 (v1.3 one vocabulary, branch claude/tag-template-9cb5a5, designer 2026-12-06): family words and ids follow data/tag_template.json of that commit; each renamed family carries `was`", families: fams, axes: csv(AXES), damage_types: csv(DAMAGE_TYPES), damage_tag_text: csv(DAMAGE_TAGS), carries, bounds,
     hook_ref: "hooks.json holds the hook vocabulary (triggers, filters, scalers, verbs); every row with ops carries `hook` {trigger, filters, verb, scaler} in those words",
     legacy_map: {
       fight_tag_to_family: FIGHT_TAG_FAMILY, raid_role_to_family: Object.fromEntries(Object.keys(RAID_ROLE_FAMILY).map(k => [k, RAID_ROLE_FAMILY[k] || "COLORLESS"])), rarity_to_rarity5: RARITY_MAP, rar_index_to_rarity5: RAR_NUM,
@@ -568,6 +571,7 @@ function buildFiles(D, enemies, REPORT) {
       range_band_rule: RANGE_BAND_RULE, device_delivery: DEVICE_DELIVERY, device_delivery_default: "PLACED", device_damage_type: DEVICE_DAMAGE_TYPE, device_applies: DEVICE_APPLIES,
       relic_family: RELIC_FAMILY, site_asset_family: SITE_ASSET_FAMILY, site_asset_delivery: SITE_ASSET_DELIVERY, cell_doctrine_scope_by_effect: DOC_SCOPE,
       talent_scope: "BOTH when the talent text names a Netrun face (the 'Netrun:' marker), else RAID", status_to_state_id: Object.fromEntries(Object.keys(STATUS_STATE).map(k => [k, STATUS_STATE[k]])),
+      family_v12_to_v13: FAMILY_V12_TO_V13, family_v13_notes: "TAGV13 (designer 2026-12-06, one vocabulary, template v1.3 @ 6670c4457): the family word of old goldens, saves and notes maps through family_v12_to_v13; ENERGY and DRAW are pools (families[X].pool), HAYWIRE and DRAIN are empty (families[X].empty). Card, status and wedge NAMES (GUARD, SURGE, MOMENTUM, CORRODE, SHORT FUSE ...) are not family words and did not change.",
       state_to_family: STATE_FAMILY, unit_body: UNIT_BODY, answer_by: ANSWER_BY,
       trigger_approx: HOOK_APPROX, op_no_word: OP_NO_WORD, trigger_args: HOOK_ARGS, op_args: OP_ARGS, op_tag: OP_TAG, op_lifetime: OP_LIFETIME,
       status_holder: Object.fromEntries(D["statuses.json"].statuses.map(x => [x.id, x.state_holder])), status_holder_rule: "old holder runner -> YOU, wheel -> CORP, seg -> THEIRS; exceptions REBOOT, PWALL, SEALED -> YOURS (addendum section 3)",
@@ -590,7 +594,7 @@ function buildFiles(D, enemies, REPORT) {
   return files;
 }
 
-/* TS-A2 census reader rule (addendum section 4 and 5): what names MOMENTUM / FUSE / SURGE although the TS-A table did not map it */
+/* TS-A2 census reader rule (addendum section 4 and 5): what names FOLLOW-UP / DELAY / HOT although the TS-A table did not map it */
 const MOM_COUNTS = ["taken_this_turn", "takes_in_turn", "takes_in_fight"];
 const MOM_CONDS = ["chain_active"];
 const MOM_FIELDS = ["chain", "chain_any", "kill_pay", "knock"];                   /* raid ON_KILL chains */
@@ -608,7 +612,7 @@ function readsOf(row, D) {
     if (n.c === "seg_infected" || n.c === "seg_virus_ge") addState("INFECTED");
     if (n.c === "seg_guarded" || n.c === "seg_unguarded") addState("GUARDED");
     if (n.c === "card_kind_is" || n.c === "played_kind") { const k = n.kind; if (FIGHT_TAG_FAMILY[k]) r.family.add(FIGHT_TAG_FAMILY[k]); if (["ATTACK", "POWER", "POS"].includes(k)) r.card_kind.add(k); }
-    if (n.c === "card_has_tag") { const f = { aoe: "BLAST", disabler: "JAM", nudge: "STEER", splice: "FLOW" }[n.tag]; if (f) r.family.add(f); }
+    if (n.c === "card_has_tag") { const f = { aoe: "BLAST", disabler: "JAM", nudge: "AIM", splice: "ENERGY" }[n.tag]; if (f) r.family.add(f); }
     if (n.c === "card_archetype") r.keyword.add("ARCHETYPE");
     if (n.c === "seg_type_in" && Array.isArray(n.types)) n.types.forEach(t => r.segment_type.add(t));
     if (n.c === "r_tag" && n.tag) { const f = RAID_ROLE_FAMILY[n.tag]; if (f) r.family.add(f); }
@@ -616,22 +620,22 @@ function readsOf(row, D) {
     if (n.c === "src_is" && n.src === "virus") r.damage_type.add("VIRUS");
     if (n.c === "r_unit_state") addState(n.tag);   /* v66 (C6): a raid unit state read (SLOWED / DISRUPTED / STUNNED / FROZEN / BURNING / CORRUPTED) */
     if (n.c === "r_has" && typeof n.field === "string") { if (n.field === "trap_uses") r.damage_tag.add("TRAP"); if (n.field === "trap_burn_dot" || n.field === "corrupt_dot") r.damage_tag.add("DOT"); if (n.field === "ramp_step") r.fire_pattern.add("RAMP"); }
-    if (typeof n.sel === "string") { if (/virus/.test(n.sel)) r.family.add("CORRODE"); if (/mark/.test(n.sel)) r.family.add("HUNT"); }
-    if (n.op === "mark_spread" || n.op === "detonate_marks") r.family.add("HUNT");
-    if (n.count === "marks_held" || n.count === "marks_held_corp") r.family.add("HUNT");
-    if (typeof n.count === "string" && MOM_COUNTS.includes(n.count)) r.family.add("MOMENTUM");
-    if (typeof n.c === "string" && MOM_CONDS.includes(n.c)) r.family.add("MOMENTUM");
-    if (n.count === "r_auto_ops_near") r.family.add("SURGE");
-    if (typeof n.c === "string" && FUSE_CONDS.includes(n.c)) r.family.add("FUSE");
-    if (typeof n.op === "string" && FUSE_OPS.includes(n.op)) r.family.add("FUSE");
-    if (n.on === "charge.set" || n.on === "charge.detonate") r.family.add("FUSE");
-    if (n.op === "r_act" && typeof n.field === "string") { if (MOM_FIELDS.includes(n.field)) r.family.add("MOMENTUM"); if (SURGE_FIELDS.includes(n.field)) r.family.add("SURGE"); }
-    if (typeof n.op === "string" && OP_VERB[n.op] === "REPEAT") r.family.add("SURGE");
-    if (n.count === "powers_in_play" || n.count === "other_powers") { r.family.add("RIG"); r.card_kind.add("POWER"); }
-    if (n.count === "seg_virus" || n.count === "virus_on_seg") r.family.add("CORRODE");
+    if (typeof n.sel === "string") { if (/virus/.test(n.sel)) r.family.add("VIRUS"); if (/mark/.test(n.sel)) r.family.add("MARK"); }
+    if (n.op === "mark_spread" || n.op === "detonate_marks") r.family.add("MARK");
+    if (n.count === "marks_held" || n.count === "marks_held_corp") r.family.add("MARK");
+    if (typeof n.count === "string" && MOM_COUNTS.includes(n.count)) r.family.add("FOLLOW-UP");
+    if (typeof n.c === "string" && MOM_CONDS.includes(n.c)) r.family.add("FOLLOW-UP");
+    if (n.count === "r_auto_ops_near") r.family.add("HOT");
+    if (typeof n.c === "string" && FUSE_CONDS.includes(n.c)) r.family.add("DELAY");
+    if (typeof n.op === "string" && FUSE_OPS.includes(n.op)) r.family.add("DELAY");
+    if (n.on === "charge.set" || n.on === "charge.detonate") r.family.add("DELAY");
+    if (n.op === "r_act" && typeof n.field === "string") { if (MOM_FIELDS.includes(n.field)) r.family.add("FOLLOW-UP"); if (SURGE_FIELDS.includes(n.field)) r.family.add("HOT"); }
+    if (typeof n.op === "string" && OP_VERB[n.op] === "REPEAT") r.family.add("HOT");
+    if (n.count === "powers_in_play" || n.count === "other_powers") { r.family.add("REWIRE"); r.card_kind.add("POWER"); }
+    if (n.count === "seg_virus" || n.count === "virus_on_seg") r.family.add("VIRUS");
     if (n.count === "disabled_n") r.family.add("JAM");
-    if (n.count === "guns_owned") r.family.add("SURGE");
-    if (n.count === "drawn_this_turn") r.family.add("INTEL");
+    if (n.count === "guns_owned") r.family.add("HOT");
+    if (n.count === "drawn_this_turn") r.family.add("DRAW");
   });
   if (row.g && typeof row.g === "string") { if (WEAPON_TYPE_TAG[row.g]) r.damage_tag.add(WEAPON_TYPE_TAG[row.g]); else r.fire_pattern.add(row.g); }   /* trait synergy: reads a weapon type */
   if (Array.isArray(row.need)) for (const grp of row.need) for (const role of grp) { const f = RAID_ROLE_FAMILY[role]; if (f) r.family.add(f); }   /* chain seams read two role groups */

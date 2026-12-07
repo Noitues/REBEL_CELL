@@ -120,7 +120,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "fire_pattern": [
     "BUILD"
@@ -206,7 +206,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -287,8 +287,8 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "FLOW",
-    "SURGE"
+    "ENERGY",
+    "HOT"
    ],
    "fire_pattern": [
     "AUTO"
@@ -359,7 +359,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "fire_pattern": [
     "BUILD"
@@ -432,7 +432,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "GUARD",
+    "REFLECT",
     "BLAST"
    ],
    "fire_pattern": [
@@ -517,7 +517,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "TECH"
@@ -588,7 +588,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -1048,7 +1048,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -1306,7 +1306,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "fire_pattern": [
     "HEAVY",
@@ -1466,7 +1466,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -1558,7 +1558,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -1712,7 +1712,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "fire_pattern": [
     "AUTO",
@@ -2004,7 +2004,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "RAMP"
@@ -2085,7 +2085,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY",
@@ -2174,7 +2174,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -2246,7 +2246,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "fire_pattern": [
     "HEAVY"
@@ -2582,7 +2582,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "fire_pattern": [
     "AUTO",
@@ -2676,7 +2676,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "fire_pattern": [
     "BUILD"
@@ -2756,8 +2756,8 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD",
-    "FUSE"
+    "REFLECT",
+    "DELAY"
    ],
    "fire_pattern": [
     "BUILD"
@@ -2848,7 +2848,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "fire_pattern": [
     "TECH"

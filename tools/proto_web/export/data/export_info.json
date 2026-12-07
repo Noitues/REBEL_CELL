@@ -1,5 +1,5 @@
 {
- "build_id": "v79-1 (2026-12-02)",
+ "build_id": "v80-1 (2026-12-07)",
  "source": "tools/proto_web/campaign_auto.html",
  "counts": {
   "sequence_check.json": 337,
@@ -45,7 +45,7 @@
   "ref_crews.json": 60,
   "scenarios.json": 2748,
   "ops_vocabulary.json": 65,
-  "tags.json": 13,
+  "tags.json": 15,
   "hooks.json": 85,
   "enemies.json": 14,
   "assists.json": 4,

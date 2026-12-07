@@ -653,7 +653,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -768,7 +768,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -910,7 +910,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -1044,8 +1044,8 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "GUARD",
-    "RIG"
+    "REFLECT",
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -1186,7 +1186,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -1310,7 +1310,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -1444,7 +1444,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -1552,7 +1552,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -1800,7 +1800,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -1916,7 +1916,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2003,7 +2003,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2198,7 +2198,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2291,7 +2291,7 @@
    "rarity5": "STARTER",
    "class": "NEUTRAL",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2406,7 +2406,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2535,7 +2535,7 @@
    "rarity5": "RARE",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -2659,7 +2659,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2800,7 +2800,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -2927,7 +2927,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -3117,7 +3117,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -3239,7 +3239,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -3364,7 +3364,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -3503,7 +3503,7 @@
    "rarity5": "RARE",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -3627,7 +3627,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -3761,7 +3761,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -3881,7 +3881,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -4028,7 +4028,7 @@
    "rarity5": "RARE",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -4142,7 +4142,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -4373,7 +4373,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -4521,7 +4521,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -4660,7 +4660,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -4814,7 +4814,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -4928,7 +4928,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -5046,7 +5046,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -5221,7 +5221,7 @@
    "rarity5": "RARE",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -5508,7 +5508,7 @@
    "rarity5": "RARE",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -5624,7 +5624,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -5753,7 +5753,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -6009,7 +6009,7 @@
    "class": "HACKER",
    "family": [
     "BLAST",
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -6262,7 +6262,7 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -6419,7 +6419,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -6541,7 +6541,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -6675,7 +6675,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -6792,7 +6792,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -6977,7 +6977,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -7128,8 +7128,8 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT",
-    "MOMENTUM"
+    "MARK",
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -7627,7 +7627,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -7750,7 +7750,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -7977,7 +7977,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -8084,7 +8084,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -8449,7 +8449,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -8586,7 +8586,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -8727,7 +8727,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -8841,7 +8841,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -9034,7 +9034,7 @@
    "rarity5": "STARTER",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -9145,7 +9145,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -9253,8 +9253,8 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "FLOW",
-    "RIG"
+    "ENERGY",
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -9442,7 +9442,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -9584,7 +9584,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -9734,7 +9734,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -9961,7 +9961,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -10233,7 +10233,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -10367,7 +10367,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -10474,7 +10474,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -10603,7 +10603,7 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -10853,7 +10853,7 @@
    "rarity5": "RARE",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -10982,7 +10982,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -11088,7 +11088,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -11279,7 +11279,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -11500,7 +11500,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -11618,7 +11618,7 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -11752,7 +11752,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -11880,7 +11880,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12021,7 +12021,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12121,7 +12121,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12230,7 +12230,7 @@
    "rarity5": "STARTER",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12500,7 +12500,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12597,7 +12597,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [
@@ -12708,7 +12708,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12809,7 +12809,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -12896,7 +12896,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -13004,8 +13004,8 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "INTEL",
-    "RIG"
+    "DRAW",
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -13218,7 +13218,7 @@
    "rarity5": "RARE",
    "class": "FIXER",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -13355,7 +13355,7 @@
    "rarity5": "RARE",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -13451,7 +13451,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -13543,7 +13543,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -13684,7 +13684,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -13808,7 +13808,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -13916,7 +13916,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14052,7 +14052,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14169,7 +14169,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14302,7 +14302,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -14404,7 +14404,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14533,7 +14533,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14659,7 +14659,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -14764,7 +14764,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14884,7 +14884,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -14976,7 +14976,7 @@
    "rarity5": "RARE",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -15086,7 +15086,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -15178,7 +15178,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -15330,7 +15330,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -15435,7 +15435,7 @@
    "class": "GUNNER",
    "family": [
     "BLAST",
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -15546,7 +15546,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -15681,7 +15681,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -16277,7 +16277,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -16382,7 +16382,7 @@
    "rarity5": "COMMON",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -16773,7 +16773,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -16996,7 +16996,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -17087,7 +17087,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "ATTACK",
    "keywords": [
@@ -17227,7 +17227,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -17345,7 +17345,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -17523,7 +17523,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -17626,7 +17626,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -17942,7 +17942,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -18042,7 +18042,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -18293,7 +18293,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -18405,7 +18405,7 @@
    "rarity5": "RARE",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -18654,7 +18654,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -18795,7 +18795,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19011,8 +19011,8 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL",
-    "RIG"
+    "DRAW",
+    "REWIRE"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19122,7 +19122,7 @@
    "rarity5": "COMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19245,7 +19245,7 @@
    "rarity5": "UNCOMMON",
    "class": "FIXER",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -19357,7 +19357,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19497,7 +19497,7 @@
    "class": "SAPPER",
    "family": [
     "BLAST",
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19627,7 +19627,7 @@
    "rarity5": "COMMON",
    "class": "NEUTRAL",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -19816,7 +19816,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -20018,7 +20018,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POS",
    "keywords": [],
@@ -20144,7 +20144,7 @@
    "rarity5": "UNCOMMON",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -20262,7 +20262,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20351,7 +20351,7 @@
    "rarity5": "UNIQUE",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20441,7 +20441,7 @@
    "rarity5": "UNIQUE",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20701,7 +20701,7 @@
    "rarity5": "UNIQUE",
    "class": "SAPPER",
    "family": [
-    "FUSE"
+    "DELAY"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20787,7 +20787,7 @@
    "rarity5": "UNIQUE",
    "class": "FIXER",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20902,7 +20902,7 @@
    "rarity5": "UNIQUE",
    "class": "FIXER",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -20989,7 +20989,7 @@
    "rarity5": "UNIQUE",
    "class": "GUNNER",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -21165,7 +21165,7 @@
    "rarity5": "UNIQUE",
    "class": "HACKER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -21252,7 +21252,7 @@
    "rarity5": "UNIQUE",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -21338,7 +21338,7 @@
    "rarity5": "UNIQUE",
    "class": "GUNNER",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -21516,7 +21516,7 @@
    "rarity5": "UNIQUE",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "card_kind": "POWER",
    "keywords": [
@@ -21625,7 +21625,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -21767,7 +21767,7 @@
    "rarity5": "RARE",
    "class": "GUNNER",
    "family": [
-    "MOMENTUM"
+    "FOLLOW-UP"
    ],
    "card_kind": "ATTACK",
    "keywords": [],
@@ -21980,7 +21980,7 @@
    "rarity5": "COMMON",
    "class": "SAPPER",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "card_kind": "ATTACK",
    "keywords": [],

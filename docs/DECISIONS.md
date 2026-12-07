@@ -12495,3 +12495,16 @@ CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMEN
 FLOW / INTEL become the ENERGY / DRAW pools; HAYWIRE and DRAIN added; raid faces unchanged. Names only, behavior
 unchanged, `legacy_map` in tags.json. Brief `docs/handoff/vs1/briefs/TAGV13_one_vocabulary_rename.md`.
 Still waiting on the designer: the port's other request (raid "charged burst" signature design) is not queued.
+
+### 2026-12-07: TAGV13 one tag vocabulary landed (page v80-1)
+Brief `docs/handoff/vs1/briefs/TAGV13_one_vocabulary_rename.md`. Family words only, no lever, behavior unchanged:
+GUARD -> REFLECT, CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMENTUM -> FOLLOW-UP,
+RIG -> REWIRE, FLOW -> ENERGY, INTEL -> DRAW. `data/tags.json` gains `legacy_map.family_v12_to_v13`, `template_v13`,
+`was` per family, `pool:true` on ENERGY / DRAW (data flag only: the page has no pool mechanic), and HAYWIRE / DRAIN
+as empty families. No replay recording changed (the recordings hold card and status names, never family words); all
+four sets replay with 0 mismatches at unchanged step counts.
+Left unrenamed on purpose: cards GUARD, SURGE, MOMENTUM, SHORT FUSE, FOLLOW-UP; the GUARD and CORRODE statuses;
+talents RIG and FUSE; mods FUSE WIRE, LONE WOLF RIG; doctrine MOMENTUM CELL; the other non-exported prototype pages.
+Open for the designer: (1) the family FOLLOW-UP shares its word with the card FOLLOW-UP; (2) the families ENERGY and
+VIRUS share words with the damage types ENERGY and VIRUS; (3) should the CORRODE status become VIRUS too.
+`corpact_fixture.js` build id check widened (it hardcoded v78 / v79).
