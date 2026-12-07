@@ -75,3 +75,4 @@ Assets the port composites with its own seeds (ruling: not per-still composites)
   `placements` in each refs/wheel/<still>_state.json: every splat, speck, spark, stamp, flake, rect, text of the still (id, sprite, x, y, scale, rot_deg, colour, outline, blend, alpha, z, role, wedge, class).
 - refs/proof/: the 3-wedge proof of item 2 (all 17 regions): ours wedges are in band with the shipped tiles and with exact-seed noise; details and the failing tight-band regions (Edge raster floor) in PAINT_RECIPE.md section 5.
 - OUTLINES.md: white / yellow outline widths and alphas per SEND IT still. Not exported: see PAINT_RECIPE.md (corp scan / flash arcs are lighting, long polylines have no sprite; the spin flecks and wet streaks do not occur in the five stills).
+- refs/bands.json is now v3 (PK3): band = max(v2, Edge render of the exported vector vs PK1 PNG x 1.25) per region, `render_floor` per region, v2 kept under `v2`; export_bands_v3.py.

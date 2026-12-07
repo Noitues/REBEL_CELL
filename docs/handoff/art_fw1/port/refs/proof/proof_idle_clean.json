@@ -1,6 +1,6 @@
 {
  "real": {
-  "in_band": 11,
+  "in_band": 17,
   "total": 17,
   "regions": {
    "wedge_01": {
@@ -24,7 +24,12 @@
       "edge_ssim": 0.7072
      },
      "pixels": 29917,
-     "id": 1
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.861,
+      "blur_p99": 2.565,
+      "edge_ssim": 0.9969
+     }
     }
    },
    "wedge_02": {
@@ -32,23 +37,28 @@
     "blur_mean": 1.869,
     "blur_p99": 40.906,
     "edge_ssim": 0.9554,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
+     "blur_mean": true,
      "blur_p99": true,
-     "edge_ssim": false
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.44,
-     "blur_p99": 41.39,
-     "edge_ssim_min": 0.9606,
+     "blur_mean": 2.34,
+     "blur_p99": 51.16,
+     "edge_ssim_min": 0.9443,
      "worst_reseed": {
       "blur_mean": 1.156,
       "blur_p99": 33.111,
       "edge_ssim": 0.9685
      },
      "pixels": 31567,
-     "id": 2
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 1.876,
+      "blur_p99": 40.927,
+      "edge_ssim": 0.9554
+     }
     }
    },
    "wedge_03": {
@@ -56,23 +66,28 @@
     "blur_mean": 2.174,
     "blur_p99": 41.644,
     "edge_ssim": 0.9461,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 0.89,
-     "blur_p99": 24.35,
-     "edge_ssim_min": 0.9774,
+     "blur_mean": 2.54,
+     "blur_p99": 52.13,
+     "edge_ssim_min": 0.9346,
      "worst_reseed": {
       "blur_mean": 0.713,
       "blur_p99": 19.48,
       "edge_ssim": 0.9819
      },
      "pixels": 27153,
-     "id": 3
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 2.033,
+      "blur_p99": 41.705,
+      "edge_ssim": 0.9477
+     }
     }
    },
    "wedge_04": {
@@ -96,7 +111,12 @@
       "edge_ssim": 0.7545
      },
      "pixels": 31362,
-     "id": 4
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.735,
+      "blur_p99": 2.1,
+      "edge_ssim": 0.9971
+     }
     }
    },
    "wedge_05": {
@@ -120,7 +140,12 @@
       "edge_ssim": 0.7294
      },
      "pixels": 28459,
-     "id": 5
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.827,
+      "blur_p99": 2.353,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_06": {
@@ -144,7 +169,12 @@
       "edge_ssim": 0.9491
      },
      "pixels": 29148,
-     "id": 6
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 1.078,
+      "blur_p99": 14.314,
+      "edge_ssim": 0.9674
+     }
     }
    },
    "wedge_07": {
@@ -168,7 +198,12 @@
       "edge_ssim": 0.6541
      },
      "pixels": 28057,
-     "id": 7
+     "id": 7,
+     "render_floor": {
+      "blur_mean": 0.951,
+      "blur_p99": 3.017,
+      "edge_ssim": 0.9966
+     }
     }
    },
    "wedge_08": {
@@ -176,23 +211,28 @@
     "blur_mean": 1.857,
     "blur_p99": 35.134,
     "edge_ssim": 0.9483,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 32.05,
-     "edge_ssim_min": 0.9607,
+     "blur_mean": 2.33,
+     "blur_p99": 43.98,
+     "edge_ssim_min": 0.9354,
      "worst_reseed": {
       "blur_mean": 1.077,
       "blur_p99": 25.639,
       "edge_ssim": 0.9686
      },
      "pixels": 31798,
-     "id": 8
+     "id": 8,
+     "render_floor": {
+      "blur_mean": 1.866,
+      "blur_p99": 35.185,
+      "edge_ssim": 0.9483
+     }
     }
    },
    "wedge_09": {
@@ -200,23 +240,28 @@
     "blur_mean": 2.039,
     "blur_p99": 42.617,
     "edge_ssim": 0.9466,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 36.59,
-     "edge_ssim_min": 0.9683,
+     "blur_mean": 2.44,
+     "blur_p99": 53.3,
+     "edge_ssim_min": 0.9355,
      "worst_reseed": {
       "blur_mean": 1.081,
       "blur_p99": 29.27,
       "edge_ssim": 0.9746
      },
      "pixels": 29147,
-     "id": 9
+     "id": 9,
+     "render_floor": {
+      "blur_mean": 1.949,
+      "blur_p99": 42.643,
+      "edge_ssim": 0.9484
+     }
     }
    },
    "wedge_10": {
@@ -240,7 +285,12 @@
       "edge_ssim": 0.7377
      },
      "pixels": 30412,
-     "id": 10
+     "id": 10,
+     "render_floor": {
+      "blur_mean": 0.781,
+      "blur_p99": 2.23,
+      "edge_ssim": 0.9957
+     }
     }
    },
    "wedge_11": {
@@ -264,7 +314,12 @@
       "edge_ssim": 0.7467
      },
      "pixels": 31178,
-     "id": 11
+     "id": 11,
+     "render_floor": {
+      "blur_mean": 0.765,
+      "blur_p99": 2.76,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_12": {
@@ -272,23 +327,28 @@
     "blur_mean": 2.469,
     "blur_p99": 39.635,
     "edge_ssim": 0.933,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.92,
-     "blur_p99": 31.85,
-     "edge_ssim_min": 0.9395,
+     "blur_mean": 3.11,
+     "blur_p99": 49.65,
+     "edge_ssim_min": 0.9163,
      "worst_reseed": {
       "blur_mean": 1.538,
       "blur_p99": 25.481,
       "edge_ssim": 0.9516
      },
      "pixels": 32962,
-     "id": 12
+     "id": 12,
+     "render_floor": {
+      "blur_mean": 2.488,
+      "blur_p99": 39.721,
+      "edge_ssim": 0.933
+     }
     }
    },
    "hub": {
@@ -312,7 +372,12 @@
       "edge_ssim": 0.7823
      },
      "pixels": 26853,
-     "id": 20
+     "id": 20,
+     "render_floor": {
+      "blur_mean": 0.594,
+      "blur_p99": 15.226,
+      "edge_ssim": 0.9722
+     }
     }
    },
    "needles": {
@@ -320,23 +385,28 @@
     "blur_mean": 1.244,
     "blur_p99": 9.727,
     "edge_ssim": 0.9255,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 0.5,
-     "blur_p99": 3.0,
-     "edge_ssim_min": 0.98,
+     "blur_mean": 1.58,
+     "blur_p99": 12.16,
+     "edge_ssim_min": 0.9069,
      "worst_reseed": {
       "blur_mean": 0.019,
       "blur_p99": 0.151,
       "edge_ssim": 0.9999
      },
      "pixels": 12986,
-     "id": 21
+     "id": 21,
+     "render_floor": {
+      "blur_mean": 1.262,
+      "blur_p99": 9.727,
+      "edge_ssim": 0.9255
+     }
     }
    },
    "tags": {
@@ -360,7 +430,12 @@
       "edge_ssim": 0.8625
      },
      "pixels": 31049,
-     "id": 22
+     "id": 22,
+     "render_floor": {
+      "blur_mean": 1.507,
+      "blur_p99": 18.054,
+      "edge_ssim": 0.969
+     }
     }
    },
    "drips": {
@@ -384,7 +459,12 @@
       "edge_ssim": 0.2822
      },
      "pixels": 7684,
-     "id": 23
+     "id": 23,
+     "render_floor": {
+      "blur_mean": 0.902,
+      "blur_p99": 2.665,
+      "edge_ssim": 0.9944
+     }
     }
    },
    "wheel_ring_gaps": {
@@ -408,13 +488,18 @@
       "edge_ssim": 0.7317
      },
      "pixels": 37648,
-     "id": 30
+     "id": 30,
+     "render_floor": {
+      "blur_mean": 0.206,
+      "blur_p99": 2.685,
+      "edge_ssim": 0.9985
+     }
     }
    }
   }
  },
  "world": {
-  "in_band": 11,
+  "in_band": 17,
   "total": 17,
   "regions": {
    "wedge_01": {
@@ -438,7 +523,12 @@
       "edge_ssim": 0.7072
      },
      "pixels": 29917,
-     "id": 1
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.861,
+      "blur_p99": 2.565,
+      "edge_ssim": 0.9969
+     }
     }
    },
    "wedge_02": {
@@ -446,23 +536,28 @@
     "blur_mean": 2.034,
     "blur_p99": 40.906,
     "edge_ssim": 0.9507,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
+     "blur_mean": true,
      "blur_p99": true,
-     "edge_ssim": false
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.44,
-     "blur_p99": 41.39,
-     "edge_ssim_min": 0.9606,
+     "blur_mean": 2.34,
+     "blur_p99": 51.16,
+     "edge_ssim_min": 0.9443,
      "worst_reseed": {
       "blur_mean": 1.156,
       "blur_p99": 33.111,
       "edge_ssim": 0.9685
      },
      "pixels": 31567,
-     "id": 2
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 1.876,
+      "blur_p99": 40.927,
+      "edge_ssim": 0.9554
+     }
     }
    },
    "wedge_03": {
@@ -470,23 +565,28 @@
     "blur_mean": 2.313,
     "blur_p99": 41.644,
     "edge_ssim": 0.9436,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 0.89,
-     "blur_p99": 24.35,
-     "edge_ssim_min": 0.9774,
+     "blur_mean": 2.54,
+     "blur_p99": 52.13,
+     "edge_ssim_min": 0.9346,
      "worst_reseed": {
       "blur_mean": 0.713,
       "blur_p99": 19.48,
       "edge_ssim": 0.9819
      },
      "pixels": 27153,
-     "id": 3
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 2.033,
+      "blur_p99": 41.705,
+      "edge_ssim": 0.9477
+     }
     }
    },
    "wedge_04": {
@@ -510,7 +610,12 @@
       "edge_ssim": 0.7545
      },
      "pixels": 31362,
-     "id": 4
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.735,
+      "blur_p99": 2.1,
+      "edge_ssim": 0.9971
+     }
     }
    },
    "wedge_05": {
@@ -534,7 +639,12 @@
       "edge_ssim": 0.7294
      },
      "pixels": 28459,
-     "id": 5
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.827,
+      "blur_p99": 2.353,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_06": {
@@ -558,7 +668,12 @@
       "edge_ssim": 0.9491
      },
      "pixels": 29148,
-     "id": 6
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 1.078,
+      "blur_p99": 14.314,
+      "edge_ssim": 0.9674
+     }
     }
    },
    "wedge_07": {
@@ -582,7 +697,12 @@
       "edge_ssim": 0.6541
      },
      "pixels": 28057,
-     "id": 7
+     "id": 7,
+     "render_floor": {
+      "blur_mean": 0.951,
+      "blur_p99": 3.017,
+      "edge_ssim": 0.9966
+     }
     }
    },
    "wedge_08": {
@@ -590,23 +710,28 @@
     "blur_mean": 2.218,
     "blur_p99": 35.134,
     "edge_ssim": 0.9393,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 32.05,
-     "edge_ssim_min": 0.9607,
+     "blur_mean": 2.33,
+     "blur_p99": 43.98,
+     "edge_ssim_min": 0.9354,
      "worst_reseed": {
       "blur_mean": 1.077,
       "blur_p99": 25.639,
       "edge_ssim": 0.9686
      },
      "pixels": 31798,
-     "id": 8
+     "id": 8,
+     "render_floor": {
+      "blur_mean": 1.866,
+      "blur_p99": 35.185,
+      "edge_ssim": 0.9483
+     }
     }
    },
    "wedge_09": {
@@ -614,23 +739,28 @@
     "blur_mean": 2.067,
     "blur_p99": 42.596,
     "edge_ssim": 0.9458,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 36.59,
-     "edge_ssim_min": 0.9683,
+     "blur_mean": 2.44,
+     "blur_p99": 53.3,
+     "edge_ssim_min": 0.9355,
      "worst_reseed": {
       "blur_mean": 1.081,
       "blur_p99": 29.27,
       "edge_ssim": 0.9746
      },
      "pixels": 29147,
-     "id": 9
+     "id": 9,
+     "render_floor": {
+      "blur_mean": 1.949,
+      "blur_p99": 42.643,
+      "edge_ssim": 0.9484
+     }
     }
    },
    "wedge_10": {
@@ -654,7 +784,12 @@
       "edge_ssim": 0.7377
      },
      "pixels": 30412,
-     "id": 10
+     "id": 10,
+     "render_floor": {
+      "blur_mean": 0.781,
+      "blur_p99": 2.23,
+      "edge_ssim": 0.9957
+     }
     }
    },
    "wedge_11": {
@@ -678,7 +813,12 @@
       "edge_ssim": 0.7467
      },
      "pixels": 31178,
-     "id": 11
+     "id": 11,
+     "render_floor": {
+      "blur_mean": 0.765,
+      "blur_p99": 2.76,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_12": {
@@ -686,23 +826,28 @@
     "blur_mean": 2.925,
     "blur_p99": 40.147,
     "edge_ssim": 0.924,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.92,
-     "blur_p99": 31.85,
-     "edge_ssim_min": 0.9395,
+     "blur_mean": 3.11,
+     "blur_p99": 49.65,
+     "edge_ssim_min": 0.9163,
      "worst_reseed": {
       "blur_mean": 1.538,
       "blur_p99": 25.481,
       "edge_ssim": 0.9516
      },
      "pixels": 32962,
-     "id": 12
+     "id": 12,
+     "render_floor": {
+      "blur_mean": 2.488,
+      "blur_p99": 39.721,
+      "edge_ssim": 0.933
+     }
     }
    },
    "hub": {
@@ -726,7 +871,12 @@
       "edge_ssim": 0.7823
      },
      "pixels": 26853,
-     "id": 20
+     "id": 20,
+     "render_floor": {
+      "blur_mean": 0.594,
+      "blur_p99": 15.226,
+      "edge_ssim": 0.9722
+     }
     }
    },
    "needles": {
@@ -734,23 +884,28 @@
     "blur_mean": 1.244,
     "blur_p99": 9.727,
     "edge_ssim": 0.9255,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 0.5,
-     "blur_p99": 3.0,
-     "edge_ssim_min": 0.98,
+     "blur_mean": 1.58,
+     "blur_p99": 12.16,
+     "edge_ssim_min": 0.9069,
      "worst_reseed": {
       "blur_mean": 0.019,
       "blur_p99": 0.151,
       "edge_ssim": 0.9999
      },
      "pixels": 12986,
-     "id": 21
+     "id": 21,
+     "render_floor": {
+      "blur_mean": 1.262,
+      "blur_p99": 9.727,
+      "edge_ssim": 0.9255
+     }
     }
    },
    "tags": {
@@ -774,7 +929,12 @@
       "edge_ssim": 0.8625
      },
      "pixels": 31049,
-     "id": 22
+     "id": 22,
+     "render_floor": {
+      "blur_mean": 1.507,
+      "blur_p99": 18.054,
+      "edge_ssim": 0.969
+     }
     }
    },
    "drips": {
@@ -798,7 +958,12 @@
       "edge_ssim": 0.2822
      },
      "pixels": 7684,
-     "id": 23
+     "id": 23,
+     "render_floor": {
+      "blur_mean": 0.902,
+      "blur_p99": 2.665,
+      "edge_ssim": 0.9944
+     }
     }
    },
    "wheel_ring_gaps": {
@@ -822,7 +987,12 @@
       "edge_ssim": 0.7317
      },
      "pixels": 37648,
-     "id": 30
+     "id": 30,
+     "render_floor": {
+      "blur_mean": 0.206,
+      "blur_p99": 2.685,
+      "edge_ssim": 0.9985
+     }
     }
    }
   },
@@ -850,7 +1020,12 @@
        "edge_ssim": 0.7072
       },
       "pixels": 29917,
-      "id": 1
+      "id": 1,
+      "render_floor": {
+       "blur_mean": 0.861,
+       "blur_p99": 2.565,
+       "edge_ssim": 0.9969
+      }
      }
     },
     "wedge_02": {
@@ -865,16 +1040,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.44,
-      "blur_p99": 41.39,
-      "edge_ssim_min": 0.9606,
+      "blur_mean": 2.34,
+      "blur_p99": 51.16,
+      "edge_ssim_min": 0.9443,
       "worst_reseed": {
        "blur_mean": 1.156,
        "blur_p99": 33.111,
        "edge_ssim": 0.9685
       },
       "pixels": 31567,
-      "id": 2
+      "id": 2,
+      "render_floor": {
+       "blur_mean": 1.876,
+       "blur_p99": 40.927,
+       "edge_ssim": 0.9554
+      }
      }
     },
     "wedge_03": {
@@ -889,16 +1069,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 0.89,
-      "blur_p99": 24.35,
-      "edge_ssim_min": 0.9774,
+      "blur_mean": 2.54,
+      "blur_p99": 52.13,
+      "edge_ssim_min": 0.9346,
       "worst_reseed": {
        "blur_mean": 0.713,
        "blur_p99": 19.48,
        "edge_ssim": 0.9819
       },
       "pixels": 27153,
-      "id": 3
+      "id": 3,
+      "render_floor": {
+       "blur_mean": 2.033,
+       "blur_p99": 41.705,
+       "edge_ssim": 0.9477
+      }
      }
     },
     "wedge_04": {
@@ -922,7 +1107,12 @@
        "edge_ssim": 0.7545
       },
       "pixels": 31362,
-      "id": 4
+      "id": 4,
+      "render_floor": {
+       "blur_mean": 0.735,
+       "blur_p99": 2.1,
+       "edge_ssim": 0.9971
+      }
      }
     },
     "wedge_05": {
@@ -946,7 +1136,12 @@
        "edge_ssim": 0.7294
       },
       "pixels": 28459,
-      "id": 5
+      "id": 5,
+      "render_floor": {
+       "blur_mean": 0.827,
+       "blur_p99": 2.353,
+       "edge_ssim": 0.9964
+      }
      }
     },
     "wedge_06": {
@@ -970,7 +1165,12 @@
        "edge_ssim": 0.9491
       },
       "pixels": 29148,
-      "id": 6
+      "id": 6,
+      "render_floor": {
+       "blur_mean": 1.078,
+       "blur_p99": 14.314,
+       "edge_ssim": 0.9674
+      }
      }
     },
     "wedge_07": {
@@ -994,7 +1194,12 @@
        "edge_ssim": 0.6541
       },
       "pixels": 28057,
-      "id": 7
+      "id": 7,
+      "render_floor": {
+       "blur_mean": 0.951,
+       "blur_p99": 3.017,
+       "edge_ssim": 0.9966
+      }
      }
     },
     "wedge_08": {
@@ -1009,16 +1214,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.35,
-      "blur_p99": 32.05,
-      "edge_ssim_min": 0.9607,
+      "blur_mean": 2.33,
+      "blur_p99": 43.98,
+      "edge_ssim_min": 0.9354,
       "worst_reseed": {
        "blur_mean": 1.077,
        "blur_p99": 25.639,
        "edge_ssim": 0.9686
       },
       "pixels": 31798,
-      "id": 8
+      "id": 8,
+      "render_floor": {
+       "blur_mean": 1.866,
+       "blur_p99": 35.185,
+       "edge_ssim": 0.9483
+      }
      }
     },
     "wedge_09": {
@@ -1033,16 +1243,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.35,
-      "blur_p99": 36.59,
-      "edge_ssim_min": 0.9683,
+      "blur_mean": 2.44,
+      "blur_p99": 53.3,
+      "edge_ssim_min": 0.9355,
       "worst_reseed": {
        "blur_mean": 1.081,
        "blur_p99": 29.27,
        "edge_ssim": 0.9746
       },
       "pixels": 29147,
-      "id": 9
+      "id": 9,
+      "render_floor": {
+       "blur_mean": 1.949,
+       "blur_p99": 42.643,
+       "edge_ssim": 0.9484
+      }
      }
     },
     "wedge_10": {
@@ -1066,7 +1281,12 @@
        "edge_ssim": 0.7377
       },
       "pixels": 30412,
-      "id": 10
+      "id": 10,
+      "render_floor": {
+       "blur_mean": 0.781,
+       "blur_p99": 2.23,
+       "edge_ssim": 0.9957
+      }
      }
     },
     "wedge_11": {
@@ -1090,7 +1310,12 @@
        "edge_ssim": 0.7467
       },
       "pixels": 31178,
-      "id": 11
+      "id": 11,
+      "render_floor": {
+       "blur_mean": 0.765,
+       "blur_p99": 2.76,
+       "edge_ssim": 0.9964
+      }
      }
     },
     "wedge_12": {
@@ -1105,16 +1330,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.92,
-      "blur_p99": 31.85,
-      "edge_ssim_min": 0.9395,
+      "blur_mean": 3.11,
+      "blur_p99": 49.65,
+      "edge_ssim_min": 0.9163,
       "worst_reseed": {
        "blur_mean": 1.538,
        "blur_p99": 25.481,
        "edge_ssim": 0.9516
       },
       "pixels": 32962,
-      "id": 12
+      "id": 12,
+      "render_floor": {
+       "blur_mean": 2.488,
+       "blur_p99": 39.721,
+       "edge_ssim": 0.933
+      }
      }
     },
     "hub": {
@@ -1138,7 +1368,12 @@
        "edge_ssim": 0.7823
       },
       "pixels": 26853,
-      "id": 20
+      "id": 20,
+      "render_floor": {
+       "blur_mean": 0.594,
+       "blur_p99": 15.226,
+       "edge_ssim": 0.9722
+      }
      }
     },
     "needles": {
@@ -1153,16 +1388,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 0.5,
-      "blur_p99": 3.0,
-      "edge_ssim_min": 0.98,
+      "blur_mean": 1.58,
+      "blur_p99": 12.16,
+      "edge_ssim_min": 0.9069,
       "worst_reseed": {
        "blur_mean": 0.019,
        "blur_p99": 0.151,
        "edge_ssim": 0.9999
       },
       "pixels": 12986,
-      "id": 21
+      "id": 21,
+      "render_floor": {
+       "blur_mean": 1.262,
+       "blur_p99": 9.727,
+       "edge_ssim": 0.9255
+      }
      }
     },
     "tags": {
@@ -1186,7 +1426,12 @@
        "edge_ssim": 0.8625
       },
       "pixels": 31049,
-      "id": 22
+      "id": 22,
+      "render_floor": {
+       "blur_mean": 1.507,
+       "blur_p99": 18.054,
+       "edge_ssim": 0.969
+      }
      }
     },
     "drips": {
@@ -1210,7 +1455,12 @@
        "edge_ssim": 0.2822
       },
       "pixels": 7684,
-      "id": 23
+      "id": 23,
+      "render_floor": {
+       "blur_mean": 0.902,
+       "blur_p99": 2.665,
+       "edge_ssim": 0.9944
+      }
      }
     },
     "wheel_ring_gaps": {
@@ -1234,7 +1484,12 @@
        "edge_ssim": 0.7317
       },
       "pixels": 37648,
-      "id": 30
+      "id": 30,
+      "render_floor": {
+       "blur_mean": 0.206,
+       "blur_p99": 2.685,
+       "edge_ssim": 0.9985
+      }
      }
     }
    },
@@ -1242,7 +1497,7 @@
   }
  },
  "tile": {
-  "in_band": 10,
+  "in_band": 12,
   "total": 17,
   "regions": {
    "wedge_01": {
@@ -1266,7 +1521,12 @@
       "edge_ssim": 0.7072
      },
      "pixels": 29917,
-     "id": 1
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.861,
+      "blur_p99": 2.565,
+      "edge_ssim": 0.9969
+     }
     }
    },
    "wedge_02": {
@@ -1276,21 +1536,26 @@
     "edge_ssim": 0.9417,
     "in_band": false,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
+     "blur_mean": true,
+     "blur_p99": true,
      "edge_ssim": false
     },
     "band": {
-     "blur_mean": 1.44,
-     "blur_p99": 41.39,
-     "edge_ssim_min": 0.9606,
+     "blur_mean": 2.34,
+     "blur_p99": 51.16,
+     "edge_ssim_min": 0.9443,
      "worst_reseed": {
       "blur_mean": 1.156,
       "blur_p99": 33.111,
       "edge_ssim": 0.9685
      },
      "pixels": 31567,
-     "id": 2
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 1.876,
+      "blur_p99": 40.927,
+      "edge_ssim": 0.9554
+     }
     }
    },
    "wedge_03": {
@@ -1301,20 +1566,25 @@
     "in_band": false,
     "pass_each": {
      "blur_mean": false,
-     "blur_p99": false,
+     "blur_p99": true,
      "edge_ssim": false
     },
     "band": {
-     "blur_mean": 0.89,
-     "blur_p99": 24.35,
-     "edge_ssim_min": 0.9774,
+     "blur_mean": 2.54,
+     "blur_p99": 52.13,
+     "edge_ssim_min": 0.9346,
      "worst_reseed": {
       "blur_mean": 0.713,
       "blur_p99": 19.48,
       "edge_ssim": 0.9819
      },
      "pixels": 27153,
-     "id": 3
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 2.033,
+      "blur_p99": 41.705,
+      "edge_ssim": 0.9477
+     }
     }
    },
    "wedge_04": {
@@ -1338,7 +1608,12 @@
       "edge_ssim": 0.7545
      },
      "pixels": 31362,
-     "id": 4
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.735,
+      "blur_p99": 2.1,
+      "edge_ssim": 0.9971
+     }
     }
    },
    "wedge_05": {
@@ -1362,7 +1637,12 @@
       "edge_ssim": 0.7294
      },
      "pixels": 28459,
-     "id": 5
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.827,
+      "blur_p99": 2.353,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_06": {
@@ -1386,7 +1666,12 @@
       "edge_ssim": 0.9491
      },
      "pixels": 29148,
-     "id": 6
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 1.078,
+      "blur_p99": 14.314,
+      "edge_ssim": 0.9674
+     }
     }
    },
    "wedge_07": {
@@ -1410,7 +1695,12 @@
       "edge_ssim": 0.6541
      },
      "pixels": 28057,
-     "id": 7
+     "id": 7,
+     "render_floor": {
+      "blur_mean": 0.951,
+      "blur_p99": 3.017,
+      "edge_ssim": 0.9966
+     }
     }
    },
    "wedge_08": {
@@ -1421,20 +1711,25 @@
     "in_band": false,
     "pass_each": {
      "blur_mean": false,
-     "blur_p99": false,
+     "blur_p99": true,
      "edge_ssim": false
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 32.05,
-     "edge_ssim_min": 0.9607,
+     "blur_mean": 2.33,
+     "blur_p99": 43.98,
+     "edge_ssim_min": 0.9354,
      "worst_reseed": {
       "blur_mean": 1.077,
       "blur_p99": 25.639,
       "edge_ssim": 0.9686
      },
      "pixels": 31798,
-     "id": 8
+     "id": 8,
+     "render_floor": {
+      "blur_mean": 1.866,
+      "blur_p99": 35.185,
+      "edge_ssim": 0.9483
+     }
     }
    },
    "wedge_09": {
@@ -1442,23 +1737,28 @@
     "blur_mean": 2.295,
     "blur_p99": 43.284,
     "edge_ssim": 0.9374,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 1.35,
-     "blur_p99": 36.59,
-     "edge_ssim_min": 0.9683,
+     "blur_mean": 2.44,
+     "blur_p99": 53.3,
+     "edge_ssim_min": 0.9355,
      "worst_reseed": {
       "blur_mean": 1.081,
       "blur_p99": 29.27,
       "edge_ssim": 0.9746
      },
      "pixels": 29147,
-     "id": 9
+     "id": 9,
+     "render_floor": {
+      "blur_mean": 1.949,
+      "blur_p99": 42.643,
+      "edge_ssim": 0.9484
+     }
     }
    },
    "wedge_10": {
@@ -1482,7 +1782,12 @@
       "edge_ssim": 0.7377
      },
      "pixels": 30412,
-     "id": 10
+     "id": 10,
+     "render_floor": {
+      "blur_mean": 0.781,
+      "blur_p99": 2.23,
+      "edge_ssim": 0.9957
+     }
     }
    },
    "wedge_11": {
@@ -1506,7 +1811,12 @@
       "edge_ssim": 0.7467
      },
      "pixels": 31178,
-     "id": 11
+     "id": 11,
+     "render_floor": {
+      "blur_mean": 0.765,
+      "blur_p99": 2.76,
+      "edge_ssim": 0.9964
+     }
     }
    },
    "wedge_12": {
@@ -1517,20 +1827,25 @@
     "in_band": false,
     "pass_each": {
      "blur_mean": false,
-     "blur_p99": false,
+     "blur_p99": true,
      "edge_ssim": false
     },
     "band": {
-     "blur_mean": 1.92,
-     "blur_p99": 31.85,
-     "edge_ssim_min": 0.9395,
+     "blur_mean": 3.11,
+     "blur_p99": 49.65,
+     "edge_ssim_min": 0.9163,
      "worst_reseed": {
       "blur_mean": 1.538,
       "blur_p99": 25.481,
       "edge_ssim": 0.9516
      },
      "pixels": 32962,
-     "id": 12
+     "id": 12,
+     "render_floor": {
+      "blur_mean": 2.488,
+      "blur_p99": 39.721,
+      "edge_ssim": 0.933
+     }
     }
    },
    "hub": {
@@ -1554,7 +1869,12 @@
       "edge_ssim": 0.7823
      },
      "pixels": 26853,
-     "id": 20
+     "id": 20,
+     "render_floor": {
+      "blur_mean": 0.594,
+      "blur_p99": 15.226,
+      "edge_ssim": 0.9722
+     }
     }
    },
    "needles": {
@@ -1562,23 +1882,28 @@
     "blur_mean": 1.244,
     "blur_p99": 9.727,
     "edge_ssim": 0.9255,
-    "in_band": false,
+    "in_band": true,
     "pass_each": {
-     "blur_mean": false,
-     "blur_p99": false,
-     "edge_ssim": false
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
     },
     "band": {
-     "blur_mean": 0.5,
-     "blur_p99": 3.0,
-     "edge_ssim_min": 0.98,
+     "blur_mean": 1.58,
+     "blur_p99": 12.16,
+     "edge_ssim_min": 0.9069,
      "worst_reseed": {
       "blur_mean": 0.019,
       "blur_p99": 0.151,
       "edge_ssim": 0.9999
      },
      "pixels": 12986,
-     "id": 21
+     "id": 21,
+     "render_floor": {
+      "blur_mean": 1.262,
+      "blur_p99": 9.727,
+      "edge_ssim": 0.9255
+     }
     }
    },
    "tags": {
@@ -1602,7 +1927,12 @@
       "edge_ssim": 0.8625
      },
      "pixels": 31049,
-     "id": 22
+     "id": 22,
+     "render_floor": {
+      "blur_mean": 1.507,
+      "blur_p99": 18.054,
+      "edge_ssim": 0.969
+     }
     }
    },
    "drips": {
@@ -1626,7 +1956,12 @@
       "edge_ssim": 0.2822
      },
      "pixels": 7684,
-     "id": 23
+     "id": 23,
+     "render_floor": {
+      "blur_mean": 0.902,
+      "blur_p99": 2.665,
+      "edge_ssim": 0.9944
+     }
     }
    },
    "wheel_ring_gaps": {
@@ -1650,7 +1985,12 @@
       "edge_ssim": 0.7317
      },
      "pixels": 37648,
-     "id": 30
+     "id": 30,
+     "render_floor": {
+      "blur_mean": 0.206,
+      "blur_p99": 2.685,
+      "edge_ssim": 0.9985
+     }
     }
    }
   },
@@ -1678,7 +2018,12 @@
        "edge_ssim": 0.7072
       },
       "pixels": 29917,
-      "id": 1
+      "id": 1,
+      "render_floor": {
+       "blur_mean": 0.861,
+       "blur_p99": 2.565,
+       "edge_ssim": 0.9969
+      }
      }
     },
     "wedge_02": {
@@ -1693,16 +2038,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.44,
-      "blur_p99": 41.39,
-      "edge_ssim_min": 0.9606,
+      "blur_mean": 2.34,
+      "blur_p99": 51.16,
+      "edge_ssim_min": 0.9443,
       "worst_reseed": {
        "blur_mean": 1.156,
        "blur_p99": 33.111,
        "edge_ssim": 0.9685
       },
       "pixels": 31567,
-      "id": 2
+      "id": 2,
+      "render_floor": {
+       "blur_mean": 1.876,
+       "blur_p99": 40.927,
+       "edge_ssim": 0.9554
+      }
      }
     },
     "wedge_03": {
@@ -1717,16 +2067,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 0.89,
-      "blur_p99": 24.35,
-      "edge_ssim_min": 0.9774,
+      "blur_mean": 2.54,
+      "blur_p99": 52.13,
+      "edge_ssim_min": 0.9346,
       "worst_reseed": {
        "blur_mean": 0.713,
        "blur_p99": 19.48,
        "edge_ssim": 0.9819
       },
       "pixels": 27153,
-      "id": 3
+      "id": 3,
+      "render_floor": {
+       "blur_mean": 2.033,
+       "blur_p99": 41.705,
+       "edge_ssim": 0.9477
+      }
      }
     },
     "wedge_04": {
@@ -1750,7 +2105,12 @@
        "edge_ssim": 0.7545
       },
       "pixels": 31362,
-      "id": 4
+      "id": 4,
+      "render_floor": {
+       "blur_mean": 0.735,
+       "blur_p99": 2.1,
+       "edge_ssim": 0.9971
+      }
      }
     },
     "wedge_05": {
@@ -1774,7 +2134,12 @@
        "edge_ssim": 0.7294
       },
       "pixels": 28459,
-      "id": 5
+      "id": 5,
+      "render_floor": {
+       "blur_mean": 0.827,
+       "blur_p99": 2.353,
+       "edge_ssim": 0.9964
+      }
      }
     },
     "wedge_06": {
@@ -1798,7 +2163,12 @@
        "edge_ssim": 0.9491
       },
       "pixels": 29148,
-      "id": 6
+      "id": 6,
+      "render_floor": {
+       "blur_mean": 1.078,
+       "blur_p99": 14.314,
+       "edge_ssim": 0.9674
+      }
      }
     },
     "wedge_07": {
@@ -1822,7 +2192,12 @@
        "edge_ssim": 0.6541
       },
       "pixels": 28057,
-      "id": 7
+      "id": 7,
+      "render_floor": {
+       "blur_mean": 0.951,
+       "blur_p99": 3.017,
+       "edge_ssim": 0.9966
+      }
      }
     },
     "wedge_08": {
@@ -1837,16 +2212,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.35,
-      "blur_p99": 32.05,
-      "edge_ssim_min": 0.9607,
+      "blur_mean": 2.33,
+      "blur_p99": 43.98,
+      "edge_ssim_min": 0.9354,
       "worst_reseed": {
        "blur_mean": 1.077,
        "blur_p99": 25.639,
        "edge_ssim": 0.9686
       },
       "pixels": 31798,
-      "id": 8
+      "id": 8,
+      "render_floor": {
+       "blur_mean": 1.866,
+       "blur_p99": 35.185,
+       "edge_ssim": 0.9483
+      }
      }
     },
     "wedge_09": {
@@ -1861,16 +2241,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.35,
-      "blur_p99": 36.59,
-      "edge_ssim_min": 0.9683,
+      "blur_mean": 2.44,
+      "blur_p99": 53.3,
+      "edge_ssim_min": 0.9355,
       "worst_reseed": {
        "blur_mean": 1.081,
        "blur_p99": 29.27,
        "edge_ssim": 0.9746
       },
       "pixels": 29147,
-      "id": 9
+      "id": 9,
+      "render_floor": {
+       "blur_mean": 1.949,
+       "blur_p99": 42.643,
+       "edge_ssim": 0.9484
+      }
      }
     },
     "wedge_10": {
@@ -1894,7 +2279,12 @@
        "edge_ssim": 0.7377
       },
       "pixels": 30412,
-      "id": 10
+      "id": 10,
+      "render_floor": {
+       "blur_mean": 0.781,
+       "blur_p99": 2.23,
+       "edge_ssim": 0.9957
+      }
      }
     },
     "wedge_11": {
@@ -1918,7 +2308,12 @@
        "edge_ssim": 0.7467
       },
       "pixels": 31178,
-      "id": 11
+      "id": 11,
+      "render_floor": {
+       "blur_mean": 0.765,
+       "blur_p99": 2.76,
+       "edge_ssim": 0.9964
+      }
      }
     },
     "wedge_12": {
@@ -1933,16 +2328,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 1.92,
-      "blur_p99": 31.85,
-      "edge_ssim_min": 0.9395,
+      "blur_mean": 3.11,
+      "blur_p99": 49.65,
+      "edge_ssim_min": 0.9163,
       "worst_reseed": {
        "blur_mean": 1.538,
        "blur_p99": 25.481,
        "edge_ssim": 0.9516
       },
       "pixels": 32962,
-      "id": 12
+      "id": 12,
+      "render_floor": {
+       "blur_mean": 2.488,
+       "blur_p99": 39.721,
+       "edge_ssim": 0.933
+      }
      }
     },
     "hub": {
@@ -1966,7 +2366,12 @@
        "edge_ssim": 0.7823
       },
       "pixels": 26853,
-      "id": 20
+      "id": 20,
+      "render_floor": {
+       "blur_mean": 0.594,
+       "blur_p99": 15.226,
+       "edge_ssim": 0.9722
+      }
      }
     },
     "needles": {
@@ -1981,16 +2386,21 @@
       "edge_ssim": true
      },
      "band": {
-      "blur_mean": 0.5,
-      "blur_p99": 3.0,
-      "edge_ssim_min": 0.98,
+      "blur_mean": 1.58,
+      "blur_p99": 12.16,
+      "edge_ssim_min": 0.9069,
       "worst_reseed": {
        "blur_mean": 0.019,
        "blur_p99": 0.151,
        "edge_ssim": 0.9999
       },
       "pixels": 12986,
-      "id": 21
+      "id": 21,
+      "render_floor": {
+       "blur_mean": 1.262,
+       "blur_p99": 9.727,
+       "edge_ssim": 0.9255
+      }
      }
     },
     "tags": {
@@ -2014,7 +2424,12 @@
        "edge_ssim": 0.8625
       },
       "pixels": 31049,
-      "id": 22
+      "id": 22,
+      "render_floor": {
+       "blur_mean": 1.507,
+       "blur_p99": 18.054,
+       "edge_ssim": 0.969
+      }
      }
     },
     "drips": {
@@ -2038,7 +2453,12 @@
        "edge_ssim": 0.2822
       },
       "pixels": 7684,
-      "id": 23
+      "id": 23,
+      "render_floor": {
+       "blur_mean": 0.902,
+       "blur_p99": 2.665,
+       "edge_ssim": 0.9944
+      }
      }
     },
     "wheel_ring_gaps": {
@@ -2062,7 +2482,12 @@
        "edge_ssim": 0.7317
       },
       "pixels": 37648,
-      "id": 30
+      "id": 30,
+      "render_floor": {
+       "blur_mean": 0.206,
+       "blur_p99": 2.685,
+       "edge_ssim": 0.9985
+      }
      }
     }
    },
