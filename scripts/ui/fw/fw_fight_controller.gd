@@ -20,8 +20,10 @@ var state: FwState = null
 var picked: int = -1
 ## The last refusal (player text), "" after a play that went through.
 var reason: String = ""
-## The last SEND IT's {events, board} (playback is B3c; the scene snaps to the result).
+## The last SEND IT's {events, board}.
 var last_turn: Dictionary = {}
+## FWB8: the last SEND IT's playback (made when send_it was asked to trace), null otherwise.
+var playback: FwSenditPlayback = null
 
 
 ## A new fight. `deck` empty = the starter deck; `family` / `mode` as FwFight.new_fight.
@@ -124,12 +126,20 @@ func play_picked(slot: int) -> bool:
 
 
 ## SEND IT: the turn resolves and the wheel turns (FwResolver.end_turn). Returns {events, board}; empty when the fight is over.
-func send_it() -> Dictionary:
+## `trace` (FWB8): the core also keeps the state after each event, and `playback` is made from them (the view plays it).
+func send_it(trace: bool = false) -> Dictionary:
 	if is_over():
 		return {}
 	picked = NO_SLOT
 	reason = ""
+	playback = null
+	var s0: FwState = state.copy() if trace else null
+	state.tracing = trace
 	last_turn = FwResolver.end_turn(state, content)
+	state.tracing = false
+	if trace:
+		playback = FwSenditPlayback.of_turn(s0, last_turn["events"], state.trace, state, content)
+		state.trace = []
 	changed.emit()
 	return last_turn
 

@@ -441,6 +441,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_fwb8_sendit_flow.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb8_sendit_motion.gd": {
 			"seconds": 4.0,
 			"tier": "fast"

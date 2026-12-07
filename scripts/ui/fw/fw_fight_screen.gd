@@ -1,8 +1,9 @@
 class_name FwFightScreen
 extends Control
 ## FWB7 (B3b): the playable four-wedge fight (scenes/fw/fw_fight.tscn). Owns an FwFightController and an FwFightView: the view's
-## signals become controller calls, and after every change the screen hands the view the new wheel model and numbers. SEND IT snaps
-## to the result (the spin playback is B3c). Dev launcher: run the scene with user args
+## signals become controller calls, and after every change the screen hands the view the new wheel model and numbers. SEND IT plays
+## the turn (FWB8: FwSenditPlayer, the core's events in order, then the spin; one press lands it; input is locked while it plays)
+## when motion is on, else it snaps to the result. Dev launcher: run the scene with user args
 ##   godot --path . res://scenes/fw/fw_fight.tscn -- --fw-seed=1 --fw-enemy=purge [--fw-family=virus] [--fw-mode=core]
 ##       [--fw-deck=AMP,AMP,RANGE,...]
 ## (defaults: golden fight 01). The FWB7 capture frames: tools/fw_lab/fw_fight_capture.tscn (through tools/run_windowed.py).
@@ -11,6 +12,8 @@ var controller: FwFightController = null
 var view: FwFightView = null
 var _args: Dictionary = {}
 var _wheel_stamp: String = ""
+## FWB8: true while a SEND IT hands the view its playback (the view shows the boards itself, so refresh leaves the wheel alone).
+var _hold_wheel: bool = false
 
 
 func _ready() -> void:
@@ -64,7 +67,8 @@ func refresh() -> void:
 	var stamp: String = JSON.stringify(FwFight.digest(s))
 	if stamp != _wheel_stamp:
 		_wheel_stamp = stamp
-		view.show_wheel(controller.model())
+		if not _hold_wheel:
+			view.show_wheel(controller.model())
 	view.show_hud(hud_data())
 
 
@@ -91,6 +95,8 @@ func hud_data() -> Dictionary:
 
 
 func _on_card_picked(h: int) -> void:
+	if view.is_playing():
+		return
 	if h >= 0 and h == controller.picked and not controller.needs_wedge(h):
 		controller.play(h, FwFightController.NO_SLOT)   # a card that needs no wedge: picking it again plays it
 		return
@@ -98,14 +104,14 @@ func _on_card_picked(h: int) -> void:
 
 
 func _on_wedge_clicked(pos: int) -> void:
-	if controller.picked < 0:
+	if view.is_playing() or controller.picked < 0:
 		return
 	controller.play_picked(controller.slot_at_pos(pos) if pos >= 0 else FwFightController.NO_SLOT)
 
 
 ## A number key plays that hand card at the wedge under the mouse (a card that needs no wedge plays at once).
 func _on_number_key(h: int, pos: int) -> void:
-	if h >= controller.state.hand.size():
+	if view.is_playing() or h >= controller.state.hand.size():
 		return
 	if not controller.needs_wedge(h):
 		controller.play(h, FwFightController.NO_SLOT)
@@ -115,5 +121,13 @@ func _on_number_key(h: int, pos: int) -> void:
 		controller.pick(h)
 
 
+## SEND IT: with motion on, the view plays the turn from the core's boards (the wheel ends on controller.model()); else it snaps.
 func _on_send_it() -> void:
-	controller.send_it()
+	if view.is_playing() or controller.is_over():
+		return
+	var play: bool = Motion.animating()
+	_hold_wheel = play
+	controller.send_it(play)
+	_hold_wheel = false
+	if play and controller.playback != null:
+		view.play_send_it(controller.playback)

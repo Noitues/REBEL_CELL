@@ -11,6 +11,8 @@ signal wedge_clicked(pos: int)
 signal number_key(index: int, pos: int)
 signal send_it_pressed
 signal new_fight_pressed
+## FWB8: the SEND IT playback has landed (played out or skipped).
+signal playback_finished
 
 const FRAME := Vector2(1920, 1080)
 const HAND_AT := Vector2(704, 878)
@@ -27,6 +29,10 @@ const PANEL_BORDER := 4
 var frame: Control = null
 var wheel: FwWheelView = null
 var overlay: FwFightOverlay = null
+## FWB8: plays SEND IT over the wheel (its fx drawn above it, the camera on both).
+var player: FwSenditPlayer = null
+## The last show_hud's outcome: the end panel waits for the playback to land.
+var _outcome: String = ""
 var hand_box: HBoxContainer = null
 var send_button: Button = null
 var end_panel: PanelContainer = null
@@ -51,6 +57,11 @@ func _ready() -> void:
 	wheel.name = "Wheel"
 	wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(wheel)
+	player = FwSenditPlayer.new()
+	player.name = "SendItPlayer"
+	player.size = FRAME
+	frame.add_child(player)
+	player.finished.connect(_on_playback_finished)
 	overlay = FwFightOverlay.new()
 	overlay.name = "Overlay"
 	overlay.size = FRAME
@@ -188,6 +199,27 @@ func show_wheel(model: Dictionary) -> void:
 	overlay.r1 = float(g.get("R1", 372))
 
 
+## FWB8 Call Down: plays one SEND IT (the controller's FwSenditPlayback); input is locked until it lands (one press lands it at once).
+func play_send_it(pb: FwSenditPlayback) -> void:
+	overlay.legal_pos.clear()
+	overlay.hover_pos = -1
+	overlay.queue_redraw()
+	send_button.disabled = true
+	end_panel.visible = false
+	player.start(pb, wheel)
+
+
+## True while a SEND IT plays (the view emits nothing then).
+func is_playing() -> bool:
+	return player != null and player.is_running()
+
+
+func _on_playback_finished() -> void:
+	send_button.disabled = _outcome != ""
+	end_panel.visible = _outcome != ""
+	playback_finished.emit()
+
+
 ## Call Down: the panels' numbers. Keys: enemy_name, enemy_sub, enemy_sig, integrity, shields, energy, energy_max, hand
 ## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""), end_sub.
 func show_hud(d: Dictionary) -> void:
@@ -202,8 +234,9 @@ func show_hud(d: Dictionary) -> void:
 	overlay.legal_pos.assign(d.get("legal_pos", []))
 	reason_label.text = String(d.get("reason", ""))
 	var outcome: String = String(d.get("outcome", ""))
-	send_button.disabled = outcome != ""
-	end_panel.visible = outcome != ""
+	_outcome = outcome
+	send_button.disabled = outcome != "" or is_playing()
+	end_panel.visible = outcome != "" and not is_playing()
 	end_label.text = TextDb.mark("VICTORY") if outcome == "win" else TextDb.mark("DEFEAT")
 	(_labels["EndSub"] as Label).text = String(d.get("end_sub", ""))
 	overlay.queue_redraw()
@@ -223,7 +256,9 @@ func _show_hand(hand: Array, picked: int) -> void:
 		var id: String = String(row["id"])
 		card.setup(i, id, String(row["name"]), int(row["cost"]), String(row.get("kind", "")), PackedStringArray(row.get("readings", [])),
 				i == picked, bool(row.get("playable", true)), _faces.get(id) as Texture2D)
-		card.pressed.connect(func(h: int) -> void: card_picked.emit(h))
+		card.pressed.connect(func(h: int) -> void:
+			if not is_playing():
+				card_picked.emit(h))
 		hand_box.add_child(card)
 	for row: Dictionary in hand:
 		var id: String = String(row["id"])
@@ -268,6 +303,8 @@ func frame_mouse() -> Vector2:
 
 
 func _on_frame_input(event: InputEvent) -> void:
+	if is_playing():
+		return
 	var mm := event as InputEventMouseMotion
 	if mm != null:
 		var hp: int = overlay.pos_at(mm.position)
@@ -286,7 +323,7 @@ func _on_frame_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k == null or not k.pressed or k.echo:
+	if k == null or not k.pressed or k.echo or is_playing():
 		return
 	if k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
 		send_it_pressed.emit()

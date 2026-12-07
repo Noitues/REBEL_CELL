@@ -29,6 +29,10 @@ var _under: Array[Dictionary] = []   ## own-seed under-splat discs of the ours w
 var _centre: Vector2 = Vector2(960, 468)
 var _r0: float = 146.0
 var _r1: float = 372.0
+## FWB8 SEND IT playback: the wheel's turn in degrees (clockwise) drawn about the centre while the ratchet runs (the backdrop and the
+## needles stay put), and the share every drip is drawn to (the fresh drips grow after the spin). 0 / 1 at rest.
+var spin_deg: float = 0.0
+var drip_k: float = 1.0
 
 
 ## Loads the still's state and bakes the paint and drips. Returns false when the kit has no such still.
@@ -231,8 +235,10 @@ func _draw() -> void:
 	## wedges get the FwWedgePaint bake and the FwDripPass drips between paper and ink (the layers' own paint is filter-made).
 	draw_rect(Rect2(Vector2.ZERO, size), _pal("bg", "#07090d"))
 	var wedges: Array = state.get("wedges", [])
-	for role in ["backdrop", "wheel_base"]:
-		_draw_layer(role)
+	_draw_layer("backdrop")
+	var spin_xf: Transform2D = _spin_xf()
+	draw_set_transform_matrix(spin_xf)
+	_draw_layer("wheel_base")
 	if paint_source == "svg":
 		_draw_layer("wedge_under")
 		_draw_layer("wedge_paper")
@@ -240,10 +246,10 @@ func _draw() -> void:
 		# the ours wedges are rebuilt (own seeds): their under splats and torn paper come from the bake, the corp plates from the kit
 		# the bake and the under splats are laid out at 1x about the wheel centre: the still's camera (push-in) applies to them here,
 		# the kit's SVG layers carry it inside
-		draw_set_transform_matrix(_camera_xf())
+		draw_set_transform_matrix(spin_xf * _camera_xf())
 		for u: Dictionary in _under:
 			draw_circle(u["pos"] as Vector2, float(u["r"]), Color(u["col"] as Color, float(u["a"])))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_set_transform_matrix(spin_xf)
 		for w: Dictionary in wedges:
 			if String(w["side"]) != "ours":
 				var tex: Texture2D = FwKit.svg_texture("vector/wheel/%s/wedge_paper_%02d.svg" % [still_name, int(w["index"])])
@@ -253,19 +259,28 @@ func _draw() -> void:
 		_draw_layer("wedge_paint")
 		_draw_layer("drips")
 	else:
-		draw_set_transform_matrix(_camera_xf())
+		draw_set_transform_matrix(spin_xf * _camera_xf())
 		for w: Dictionary in wedges:
 			if String(w["side"]) == "ours":
 				var bk: Dictionary = _bakes.get(int(w["index"]), {})
 				if not bk.is_empty():
 					draw_texture(bk["tex"] as Texture2D, Vector2(bk["off"]))
 		for d in _drips:
-			FwDripPass.draw_drip(self, d)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+			FwDripPass.draw_drip(self, d, drip_k)
+		draw_set_transform_matrix(spin_xf)
 	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
+		if role == "needles":
+			draw_set_transform_matrix(Transform2D.IDENTITY)
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
+
+
+## FWB8: the playback's wheel turn (spin_deg about the wheel centre); identity at rest.
+func _spin_xf() -> Transform2D:
+	if spin_deg == 0.0:
+		return Transform2D.IDENTITY
+	return Transform2D(0.0, _centre) * Transform2D(deg_to_rad(spin_deg), Vector2.ZERO) * Transform2D(0.0, -_centre)
 
 
 func _draw_layer(role: String) -> void:

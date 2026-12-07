@@ -1,0 +1,402 @@
+class_name FwSenditPlayer
+extends Control
+## FWB8 (B3c): plays one SEND IT (FwSenditPlayback) over the fight's wheel. Each event acts in the core's order at the timeline's times
+## (wind-up, travel along its forecast arch, contact flash + chromatic shake, splat / sticker, number change), the board switches to that
+## event's core board at its number change, a take / loss stamps the wedge, then the wheel ratchets round (THREAT arrow, buff ticks) and
+## the fresh drips grow; the last board is the core's end state. It never reads or changes the fight: every board is a model the
+## controller made from the core's states. One press (click / Space / Enter) lands the whole playback (MotionSkip).
+
+signal finished
+
+const STAMP_FONT_PX := 54
+const STICKER_FONT_PX := 18
+const STICKER_SIZE := Vector2(86, 32)
+const SPARKS := 12
+const SPARK_V_PX := 120.0
+const SPARK_GRAVITY_PX := 70.0
+const SPARK_SPREAD := 0.55
+const SPLAT_R_PX := 24.0
+const SPRAY_AT := 14.0        ## the wind-up spray puff sits this far outside the inner rim
+const HIT_AT := 30.0          ## wv3.js hitXY: R0 + 30
+const STICKER_AT := 70.0
+const TRAVEL_W := 5.0
+const HEAD_R := 7.0
+const RING_W := 2.5
+const SHAKE_HALF_DEG := 15.0
+const STAMP_ENV := Vector2(0.1, 0.25)
+const THREAT_RING_PX := Vector2(30, 60)
+const CAM_FOCUS_R := 250.0    ## pkMotion: focus_radius
+const NEEDLE_LABEL_R := 36.0  ## pkNeedleLabel: R1 + 36
+const BUFF_R := 19.0          ## pkState buffs: R1 + 19
+const ARROW_HEAD_PX := 14.0
+const TICK_PX := 10.0
+const SECTOR_STEPS := 12
+const DEG_PER_SLOT := 30.0
+
+var playback: FwSenditPlayback = null
+var wheel: FwWheelView = null
+var t: float = 0.0
+var _running: bool = false
+var _board: int = -999
+var _wv: Dictionary = {}
+var _geo: Dictionary = {}
+var _red: Color
+var _cyan: Color
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_process(false)
+	MotionSkip.register(self)
+	_wv = FwWheelSvg.glyphs()["WV"]
+	_red = Color(_first_hex(FwKit.v(["send_it", "chromatic_shake", "colours"], {}), "red", String(_wv["bad"])))
+	_cyan = Color(_first_hex(FwKit.v(["send_it", "chromatic_shake", "colours"], {}), "cyan", String(_wv["corp"])))
+
+
+static func _first_hex(d: Variant, key: String, fallback: String) -> String:
+	if d is Dictionary and (d as Dictionary).has(key):
+		return String(d[key]).split("/")[0].strip_edges()
+	return fallback
+
+
+## Starts the playback on `p_wheel` (the turn-start board first).
+func start(pb: FwSenditPlayback, p_wheel: FwWheelView) -> void:
+	playback = pb
+	wheel = p_wheel
+	t = 0.0
+	_board = -999
+	_running = true
+	_geo = (pb.models[FwSenditPlayback.START] as Dictionary).get("geometry", {})
+	set_process(true)
+	_apply()
+
+
+func _process(delta: float) -> void:
+	if not _running:
+		return
+	t += delta
+	if t >= playback.timeline.total:
+		complete_motion()
+		return
+	_apply()
+
+
+func _input(event: InputEvent) -> void:
+	if _running:
+		MotionSkip.handle(event, self)
+
+
+## MotionSkip: the helper contract.
+func motion_running() -> bool:
+	return _running
+
+
+## MotionSkip: the end state at once (the core's end board, the wheel at rest).
+func complete_motion() -> void:
+	if not _running:
+		return
+	t = playback.timeline.total
+	_apply()
+	_running = false
+	set_process(false)
+	_rest()
+	queue_redraw()
+	finished.emit()
+
+
+func is_running() -> bool:
+	return _running
+
+
+## The board, the camera and the wheel's turn at t.
+func _apply() -> void:
+	var tl: FwSenditTimeline = playback.timeline
+	var key: int = tl.board_at(t)
+	if key != _board:
+		_board = key
+		wheel.build_model(playback.models.get(key, playback.end_model()), "live")
+	var cam: Dictionary = tl.camera_at(t)
+	var s: float = float(cam["scale"])
+	var f: Vector2 = Vector2.ZERO
+	if int(cam["wedge"]) >= 0:
+		f = _pt(CAM_FOCUS_R, _angle(FwSenditPlayback.START, int(cam["wedge"])))
+	for n: Control in [wheel, self]:
+		n.scale = Vector2(s, s)
+		n.position = f * (1.0 - s)
+	var sp: Dictionary = tl.spin
+	if key != FwSenditPlayback.END:
+		wheel.spin_deg = (tl.rot_at(t) - float(sp.get("rot0", 0))) * DEG_PER_SLOT
+		wheel.drip_k = 1.0
+	else:
+		wheel.spin_deg = 0.0
+		var spin_step: Dictionary = sp
+		wheel.drip_k = float(tl.sample(spin_step, "fresh_drips_grow", t)["grow_k"]) if not sp.is_empty() else 1.0
+	wheel.queue_redraw()
+	queue_redraw()
+
+
+func _rest() -> void:
+	if wheel == null:
+		return
+	wheel.spin_deg = 0.0
+	wheel.drip_k = 1.0
+	for n: Control in [wheel, self]:
+		n.scale = Vector2.ONE
+		n.position = Vector2.ZERO
+	wheel.queue_redraw()
+
+
+# ---------- geometry from the boards' models ----------
+
+func _pt(r: float, deg: float) -> Vector2:
+	var c := Vector2(float(_geo.get("cx", 960)), float(_geo.get("cy", 468)))
+	return c + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * r
+
+
+func _r0() -> float:
+	return float(_geo.get("R0", 146))
+
+
+func _r1() -> float:
+	return float(_geo.get("R1", 372))
+
+
+func _wedge(key: int, i: int) -> Dictionary:
+	var m: Dictionary = playback.models.get(key, {})
+	var ws: Array = m.get("wedges", [])
+	return ws[i] if i >= 0 and i < ws.size() else {}
+
+
+func _angle(key: int, i: int) -> float:
+	return float(_wedge(key, i).get("angle_deg", 0.0))
+
+
+func _side_col(side: Variant) -> Color:
+	return Color(String(_wv["you"] if str(side) == FwResolver.P else _wv["corp"]))
+
+
+## The reach item of an acting wedge (the turn-start forecast pen's targets); empty when the forecast has none for it.
+func _reach(i: int, late: bool) -> Dictionary:
+	for it: Dictionary in (playback.models[FwSenditPlayback.START] as Dictionary).get("reach", []):
+		if int(it["i"]) == i and bool(it.get("late", false)) == late:
+			return it
+	return {}
+
+
+func _targets(st: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	var it: Dictionary = _reach(int(st["wedge"]), bool(st.get("late", false)))
+	for j: Variant in it.get("tg", []):
+		out.append(int(j))
+	return out
+
+
+## The wedges whose numbers changed with an event (its board against the board before it).
+func _changed(ev: int) -> Array[int]:
+	var out: Array[int] = []
+	var before: int = ev - 1 if ev > 0 else FwSenditPlayback.START
+	var a: Array = (playback.models.get(before, {}) as Dictionary).get("wedges", [])
+	var b: Array = (playback.models.get(ev, {}) as Dictionary).get("wedges", [])
+	for i in mini(a.size(), b.size()):
+		for f: String in ["hp", "block", "side"]:
+			if str(a[i][f]) != str(b[i][f]):
+				out.append(i)
+				break
+	return out
+
+
+# ---------- drawing ----------
+
+func _draw() -> void:
+	if not _running or playback == null:
+		return
+	var tl: FwSenditTimeline = playback.timeline
+	for st: Dictionary in tl.steps:
+		var kind: String = String(st["kind"])
+		if kind == "spin":
+			_draw_spin_end(st)
+			continue
+		var t1: float = float(st["t1"])
+		if t < float(st["t0"]) - 0.001 or t > t1 + FwKit.f(["send_it", "persist_s"], 0.9):
+			continue
+		match kind:
+			"act", "skip":
+				for tr: Dictionary in tl.tracks_of(st):
+					if t >= float(tr["a"]) and t <= float(tr["b"]):
+						_draw_track(st, String(tr["name"]), tl.sample(st, String(tr["name"]), t))
+			"take", "loss":
+				if t <= t1:
+					_draw_stamp(st)
+			"threat":
+				if t <= t1:
+					_draw_ring(int(st["wedge"]), FwSenditTimeline.ramp(t, float(st["t0"]), t1), _side_col(FwResolver.C))
+			"late":
+				if t <= t1:
+					_draw_ring(int(st["wedge"]), FwSenditTimeline.ramp(t, float(st["t0"]), t1), Color(String(_wv["paper"])))
+
+
+func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
+	var i: int = int(st["wedge"])
+	var a: float = _angle(FwSenditPlayback.START, i)
+	var col: Color = _side_col(st["side"])
+	var ours: bool = str(st["side"]) == FwResolver.P
+	match name_:
+		"windup":
+			if ours:
+				draw_circle(_pt(_r0() + SPRAY_AT, a), float(v["radius"]), Color(col, float(v["alpha"])))
+			else:
+				draw_arc(_pt(_r0() + SPRAY_AT, a), float(v["radius"]), 0.0, TAU, 32, Color(col, float(v["alpha"])), RING_W, true)
+		"travel":
+			for j: int in _targets(st):
+				var pts: Array[Vector2] = _arch(a, _angle(FwSenditPlayback.START, j), not ours)
+				var cut: PackedVector2Array = _cut(pts, float(v["p"]))
+				if cut.size() >= 2:
+					draw_polyline(cut, col, TRAVEL_W, true)
+					draw_circle(cut[cut.size() - 1], HEAD_R, col)
+		"hit_flash":
+			if not ours:
+				for j: int in _targets(st):
+					draw_circle(_pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j)), float(v["radius"]),
+							Color(FwKit.WHITE, 0.5 * maxf(0.0, float(v["alpha"]))))
+		"chromatic_shake":
+			for j: int in _targets(st):
+				if String(_wedge(FwSenditPlayback.START, j).get("side", "")) != "ours":
+					continue   # only when the target is our wedge
+				var aj: float = _angle(FwSenditPlayback.START, j)
+				var sec: PackedVector2Array = _sector(aj)
+				draw_colored_polygon(sec, Color(_red, float(v["fill_alpha"])))
+				_outline(sec, Vector2(float(v["red_dx"]), float(v["red_dy"])), Color(_red, float(v["stroke_alpha"])))
+				_outline(sec, Vector2(float(v["cyan_dx"]), float(v["cyan_dy"])), Color(_cyan, float(v["stroke_alpha"])))
+		"sparks":
+			for j: int in _targets(st):
+				var hp: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
+				var pr: float = float(v["progress"])
+				for k in SPARKS:
+					var d: Vector2 = Vector2.from_angle(TAU * k / SPARKS + j) * SPARK_V_PX * SPARK_SPREAD
+					var tip: Vector2 = hp + d * pr + Vector2(0.0, SPARK_GRAVITY_PX * pr * pr)
+					draw_line(hp + d * pr * 0.6, tip, Color(Color(String(_wv["paper"])), float(v["fade"])), RING_W, true)
+		"splat":
+			for j: int in _targets(st):
+				var sp: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
+				var c2 := Color(col, float(v["alpha"]))
+				draw_circle(sp, SPLAT_R_PX * float(v["scale"]), c2)
+				draw_line(sp, sp + Vector2(0.0, float(v["drip_len_px"])), c2, SPLAT_R_PX * 0.25, true)
+		"block_sticker", "heal_sticker":
+			var on: Array[int] = _targets(st)
+			if on.is_empty():
+				on.append(i)
+			var word: String = TextDb.mark("BLOCK") if name_ == "block_sticker" else TextDb.mark("PATCH")
+			for j: int in on:
+				_sticker(_pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)), word, FwKit.type_colour(str(st["type"])),
+						float(v["scale"]), float(v["alpha"]))
+		"number_change":
+			var ra: float = float(FwWheelSvg.glyphs()["RA"]["hp"])
+			for j: int in _changed(int(st["ev"])):
+				var p: Vector2 = _pt(ra, _angle(FwSenditPlayback.START, j) - 4.2)
+				if ours:
+					draw_circle(p, float(v["radius"]), Color(FwKit.WHITE, float(v["alpha"]) * 0.5))
+				elif float(v["u"]) < 0.5:
+					var w: float = float(v["radius"]) * 1.4
+					draw_line(p - Vector2(w, 0.0), p - Vector2(w, 0.0) + Vector2(2.0 * w * float(v["u"]) * 2.0, 0.0),
+							Color(FwKit.WHITE, 0.9), RING_W * 2.0, true)
+
+
+func _draw_stamp(st: Dictionary) -> void:
+	var j: int = int(st["wedge"])
+	var a: float = _angle(FwSenditPlayback.START, j)
+	var k: float = FwSenditTimeline.env(t, float(st["t0"]), float(st["t1"]), STAMP_ENV.x, STAMP_ENV.y)
+	var take: bool = String(st["kind"]) == "take"
+	var word: String = TextDb.mark("TAKEN") if take else TextDb.mark("LOST")
+	var col: Color = Color(String(_wv["you"] if take else _wv["bad"]))
+	var font: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
+	var p: Vector2 = _pt((_r0() + _r1()) * 0.5, a)
+	draw_set_transform(p, deg_to_rad(a + 90.0), Vector2.ONE * (1.25 - 0.25 * k))
+	var sz: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX)
+	draw_string_outline(font, Vector2(-sz.x * 0.5, sz.y * 0.3), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX, 6,
+			Color(Color(String(_wv["ink"])), k))
+	draw_string(font, Vector2(-sz.x * 0.5, sz.y * 0.3), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX, Color(col, k))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_ring(i: int, u: float, col: Color) -> void:
+	var p: Vector2 = _pt((_r0() + _r1()) * 0.5, _angle(FwSenditPlayback.START, i))
+	draw_arc(p, lerpf(THREAT_RING_PX.x, THREAT_RING_PX.y, u), 0.0, TAU * maxf(u, 0.05), 40, Color(col, 1.0 - 0.6 * u), RING_W * 1.5, true)
+
+
+## The spin's end: from the buffs drop, a pen tick on each new corp buff and an arrow from each needle to its new THREAT.
+func _draw_spin_end(sp: Dictionary) -> void:
+	if t < float(sp["tc"]):
+		return
+	var k: float = FwSenditTimeline.ramp(t, float(sp["tc"]), float(sp["t1"]))
+	var corp: Color = Color(_side_col(FwResolver.C), k)
+	var end: Dictionary = playback.end_model()
+	var start_ws: Array = (playback.models[FwSenditPlayback.START] as Dictionary).get("wedges", [])
+	for w: Dictionary in end.get("wedges", []):
+		var i: int = int(w["index"])
+		if String(w["side"]) != "corp" or i >= start_ws.size():
+			continue
+		var nb: int = (w.get("buffs", []) as Array).size()
+		var ob: int = (start_ws[i].get("buffs", []) as Array).size()
+		if nb > ob:
+			var p: Vector2 = _pt(_r1() + BUFF_R + TICK_PX, float(w["angle_deg"]))
+			draw_polyline(PackedVector2Array([p + Vector2(-TICK_PX, 0), p + Vector2(-TICK_PX * 0.3, TICK_PX * 0.7), p + Vector2(TICK_PX, -TICK_PX)]),
+					corp, RING_W * 1.4, true)
+	for nd: Dictionary in end.get("needles", []):
+		var wi: int = int(nd["wedge"])
+		var w2: Dictionary = (end["wedges"] as Array)[wi]
+		if not bool(w2.get("threat", false)):
+			continue
+		var a: float = float(nd["angle_deg"])
+		var from: Vector2 = _pt(_r1() + NEEDLE_LABEL_R + ARROW_HEAD_PX * 2.0, a + 6.0)
+		var to: Vector2 = _pt(_r1() - ARROW_HEAD_PX, a)
+		var tip: Vector2 = from.lerp(to, k)
+		draw_line(from, tip, corp, RING_W * 1.6, true)
+		var dir: Vector2 = (to - from).normalized()
+		draw_polyline(PackedVector2Array([tip - dir.rotated(0.5) * ARROW_HEAD_PX, tip, tip - dir.rotated(-0.5) * ARROW_HEAD_PX]), corp,
+				RING_W * 1.6, true)
+
+
+func _sticker(p: Vector2, word: String, col: Color, sc: float, alpha: float) -> void:
+	var font: Font = FwKit.font_for("IBM Plex Mono", 700)
+	draw_set_transform(p, 0.0, Vector2.ONE * sc)
+	draw_rect(Rect2(-STICKER_SIZE * 0.5, STICKER_SIZE), Color(Color(String(_wv["paper"])), alpha))
+	draw_rect(Rect2(-STICKER_SIZE * 0.5 + Vector2(3, 3), STICKER_SIZE - Vector2(6, 6)), Color(col, alpha))
+	var sz: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, STICKER_FONT_PX)
+	draw_string(font, Vector2(-sz.x * 0.5, STICKER_FONT_PX * 0.35), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STICKER_FONT_PX,
+			Color(Color(String(_wv["ink"])), alpha))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _arch(a: float, bt: float, corp: bool) -> Array[Vector2]:
+	var b: float = a + (fposmod(fposmod(bt - a, 360.0) + 540.0, 360.0) - 180.0)
+	return FwWheelPen.arch_pts(_geo, a, b, corp)
+
+
+static func _cut(pts: Array[Vector2], p: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if pts.size() < 2:
+		return out
+	var x: float = clampf(p, 0.0, 1.0) * (pts.size() - 1)
+	var n: int = floori(x)
+	for q in mini(n + 1, pts.size()):
+		out.append(pts[q])
+	if n + 1 < pts.size():
+		out.append(pts[n].lerp(pts[n + 1], x - n))
+	return out
+
+
+func _sector(a: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in SECTOR_STEPS + 1:
+		out.append(_pt(_r1(), a - SHAKE_HALF_DEG + 2.0 * SHAKE_HALF_DEG * q / SECTOR_STEPS))
+	for q in SECTOR_STEPS + 1:
+		out.append(_pt(_r0(), a + SHAKE_HALF_DEG - 2.0 * SHAKE_HALF_DEG * q / SECTOR_STEPS))
+	return out
+
+
+func _outline(poly: PackedVector2Array, off: Vector2, col: Color) -> void:
+	var p2 := PackedVector2Array()
+	for v in poly:
+		p2.append(v + off)
+	p2.append(p2[0])
+	draw_polyline(p2, col, RING_W, true)
