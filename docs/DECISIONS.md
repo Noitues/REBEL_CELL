@@ -19141,3 +19141,9 @@ region lost in FW6, capture the 4 VIRUS cards once. fw-lab stays held until art-
 Designer (via art-pass): "A, crisp and bold". The red SEND IT stamp draws the real biohazard crisp, about 75% of the ring's
 inner diameter, bolder body; no torn blob. Art-pass BIO2 adds port/refs/icons/biohazard_stamp.svg + stamp_d in
 biohazard.json; the port draws the stamp from stamp_d (FW7 if it lands in time, else FW8). The look lock waits for it.
+
+## 2026-12-07 FW8 check: stamp glyph + PAYLOAD pass; FW9 torn ring, then lock
+Art-pass (under the designer's 3A): FW8's stamp glyph and PAYLOAD art match. The stamp ring needs its torn edge (same
+technique as the wedges: kit torn mask + PAINT_RECIPE), one-item FW9; art-pass locks the card + wheel look on FW9's sha.
+Card texture gaps (FORTIFY 0/7; VIRUS, CARRIER, INCUBATE, PAYLOAD halftone / wax / newsprint / "1" sticker texture) go to
+B3 per the designer's FW4 item 6.
