@@ -56,7 +56,11 @@ static func draw_items(ci: CanvasItem, list: Array[Dictionary]) -> void:
 				_draw_path_sprite(ci, it, pos, sc, col)
 			"ring":
 				# disc_ring: a unit circle outline, scale = radius px (the stroke width is in px)
-				ci.draw_arc(pos, sc, 0.0, TAU, RING_SEGMENTS, col, float(it.get("stroke_width_px", 1.0)), true)
+				var tk: int = FwTornRing.filter_k(it.get("filters", []))
+				if tk >= 0:
+					FwTornRing.draw(ci, pos, sc, float(it.get("stroke_width_px", 1.0)), col, tk)   # FW9: wvTornP torn edge (the stamp ring)
+				else:
+					ci.draw_arc(pos, sc, 0.0, TAU, RING_SEGMENTS, col, float(it.get("stroke_width_px", 1.0)), true)
 			"rect":
 				_draw_rect(ci, it, pos, col)
 			"text":
