@@ -4,7 +4,7 @@
  "layers": [
   {
    "role": "art_items",
-   "leaves": 12,
+   "leaves": 4,
    "file": "refs/vector/cards/PAYLOAD/art_items.svg"
   },
   {
@@ -31,7 +31,7 @@
  "z_runs": [
   {
    "role": "art_items",
-   "leaves": 12
+   "leaves": 4
   },
   {
    "role": "icons",
