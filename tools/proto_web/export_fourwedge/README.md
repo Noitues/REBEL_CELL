@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v17** (status phase 1: WEAKENED, TOXIN, EXPOSED; rules in ENGINE_ORDER.md section E),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v18** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, section F),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -25,7 +25,7 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | `data/config.json` | lever defaults (`FW.CFG`), needles, type order, fight setup, run structure |
 | `data/rng.json` | the generator and shuffle source, seeding, sample hands for four seeds |
 | `data/export_info.json` | engine label and hash, counts, anything not covered |
-| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 35 fights, 708 steps; 14 won, 21 lost. The last 7 (`_lever`) run with levers off their defaults |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 34 fights, 659 steps; 14 won, 20 lost. `27_rewire_firebreak_grown_greedy_s111` plays FIELD MEDIC on a corp wedge, `25_drain_purge_class_cover_s103_block` on your own. The last 7 (`_lever`) run with levers off their defaults |
 | `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
 | `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
 
@@ -42,7 +42,7 @@ Digest layout (`FW.digest`, the board unpacked):
 `[turn, rot, energy, enrage, rng, hand, draw, discard, powers (sorted), spoils, draw bonus, next spin shown, recycle card,
 anchor, belt used, integrity, integrity shields, down, (unused), board]`, and
 `board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
-just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp wall mode, (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED]` (v17: the three new counts are
+just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = acts as HEAL; v18 added the 2), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED]` (v17: the three new counts are
 appended, so fields 0..17 are where they were).
 
 Lever fights (v17): `hot 2`, `probe 2`, `cascade 2`, `firestorm 2`, `sterile 2`, `weakened 2`, and `exposed 2 + exploit 2 +

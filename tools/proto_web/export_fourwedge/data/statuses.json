@@ -144,6 +144,6 @@
  ],
  "other_flags": {
   "hw": "HARDWIRE: its buffs are not used up",
-  "sd": "WALL MODE on a corp wedge: acts as a DEFEND this turn"
+  "sd": "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (acts as a HEAL)"
  }
 }

@@ -51,7 +51,8 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		return false
 	var w: FwWedge = s.wedges[slot] if slot >= 0 and slot < s.wedges.size() else null
 	if card.target == TG_ANY and w != null and w.o == FwResolver.C:
-		return not w.sd and w.t != FwResolver.DEFEND
+		var mode_type: String = card.converts_to if k == "MEDIC" else FwResolver.DEFEND
+		return w.sd == 0 and w.t != mode_type
 	if card.plays_as == "buff" or card.target == TG_OWN:
 		if w == null or w.o != FwResolver.P:
 			return false
@@ -113,13 +114,15 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		s.belt_used = 1
 	var w: FwWedge = s.wedges[slot] if slot >= 0 else null
 	if card.target == TG_ANY and w.o == FwResolver.C:
-		w.sd = true
+		w.sd = 2 if k == "MEDIC" else 1
 		s.discard_pile.append(k)
 		return true
 	if card.plays_as == "buff":
 		if card.converts_to != "" and s.powers.has("SOLDER") and card.converts_to != w.t:
 			w.t = card.converts_to
 			s.discard_pile.append(k)
+			if k == "MEDIC":
+				_medic_now(s, c, slot, PackedStringArray())
 			return true
 		if k == "OVERDRAW":
 			w.hp -= cfg.overdraw
@@ -127,6 +130,8 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		for q in range(copies):
 			w.b.append(k)
 		s.discard_pile.append(k)
+		if k == "MEDIC":
+			_medic_now(s, c, slot, PackedStringArray([k]))
 		return true
 	if card.plays_as == "power":
 		if k == "HARDWIRE":
@@ -144,6 +149,28 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		s.discard_pile.append(k)
 	FwFight.settle(s)
 	return true
+
+
+## FIELD MEDIC on your wedge (ENGINE_ORDER F3): one base HEAL action at once, like FIRE NOW (buffs read as `buffs`; a JAM is
+## spent instead; the queue is emptied, "just taken" cleared on your wedges, the outcome checked). Nothing if the wedge is just taken.
+static func _medic_now(s: FwState, c: FwContent, slot: int, buffs: PackedStringArray) -> void:
+	var w: FwWedge = s.wedges[slot]
+	if w.fl:
+		return
+	var ev: Array = []
+	var saved: PackedStringArray = w.b
+	w.b = buffs
+	var inf: FwActInfo = FwResolver.info(s, c, slot)
+	w.b = saved
+	if int(w.st[FwResolver.JAM]) > 0:
+		w.st[FwResolver.JAM] = int(w.st[FwResolver.JAM]) - 1
+	else:
+		FwResolver.act(s, c, slot, inf, ev, false, 0)
+	s.queue.clear()
+	for t in s.wedges:
+		if t.o == FwResolver.P:
+			t.fl = false
+	FwFight.settle(s)
 
 
 ## A NOW card's effect (ENGINE_ORDER B3). A wedge taken here is queued nowhere: the BREACH queue is cleared after each card.

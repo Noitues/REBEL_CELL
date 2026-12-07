@@ -518,10 +518,10 @@ func test_wall_mode_turns_a_corp_wedge_into_a_defend_this_turn() -> void:
 	s.hand = ["WALLMODE"]
 	assert_false(FwPlay.can_play(s, _c, 0, 2), "already a DEFEND")
 	assert_true(FwPlay.play(s, _c, 0, 7))
-	assert_true(s.wedges[7].sd)
+	assert_eq(s.wedges[7].sd, 1)
 	assert_eq(FwResolver.info(s, _c, 7).type_name, "DEFEND")
 	FwFight.advance(s, _c)
-	assert_false(s.wedges[7].sd)
+	assert_eq(s.wedges[7].sd, 0)
 
 
 func test_battery_bootstrap_and_overdrive() -> void:

@@ -184,7 +184,7 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 		if count(w, k) > 0:
 			converted = c.cards[k].converts_to
 			break
-	f.type_name = DEFEND if w.sd else (converted if converted != "" else w.t)
+	f.type_name = HEAL if w.sd == 2 else (DEFEND if w.sd != 0 else (converted if converted != "" else w.t))
 	f.ofs = f.type_name == ATTACK or f.type_name == STATUS or (f.type_name == HEAL and f.drain)
 	f.pointed = pt or (not corp and count(w, "LOCKON") > 0)
 	var times: int = 1 + count(w, "OVERCLOCK")
@@ -276,7 +276,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 	t.mir = false
 	t.hw = false
 	t.sto = PackedStringArray()
-	t.sd = false
+	t.sd = 0
 	t.fu = 0
 	t.dr = false
 	if t.o == P:

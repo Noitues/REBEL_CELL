@@ -20,6 +20,8 @@ position is `pos = (slot + rot) mod 12`; the needles sit at positions 0, 4 and 8
 2. Legal target: `data/targets.json`. The card leaves the hand, energy is paid.
 3. By kind:
    - WALL MODE on a corp wedge: `sd = true` (acts as a DEFEND this turn), discard. Done.
+   - FIELD MEDIC on a corp wedge (v18): `sd = 2` (acts as a HEAL this turn, on its own side), discard. Done.
+   - FIELD MEDIC on your wedge (v18): the buff (or the SOLDER type change) as below, THEN one HEAL action now, see F.
    - buff: with SOLDER in play a mode card changes the wedge's type for good (no buff added). OVERDRAW takes
      `CFG.overdraw` health at once. Otherwise the card id is pushed on the wedge's buff list (SURGE: once per energy
      spent). Discard.
@@ -135,3 +137,16 @@ taken wedge loses them; STERILE and DRAIN on a STATUS treat them like VIRUS, JAM
    STATUS action's doubling, DRAIN moving statuses, a COUNTERMEASURE guard's jam, CARRIER's spread, PAINT, BLACKOUT,
    SCRAMBLE (each neighbor), HAYWIRE. A wedge broken this way by a STATUS action counts as broken by that action.
 6. Also changed: SCRAMBLE only spreads to wedges that are still the corp's; TRIAGE on a toxined wedge can break it.
+
+## F. FIELD MEDIC rework (v18): what changed against v17
+
+1. Target: `TG_ANY_WEDGE` like WALL MODE. Yours: any wedge that is not a HEAL. Corp: any wedge that is not a HEAL and
+   has no corp mode yet (`sd` falsy).
+2. On a corp wedge: `sd = 2`. `info` reads `sd === 2` as type HEAL (before the DEFEND of WALL MODE, which is any
+   other truthy `sd`). The wedge heals its own side with its usual reach and count. Cleared with the corp WALL MODE at
+   the turn's end (D2). SOLDER does nothing here. The board row's field 14 is 0, 1 (WALL MODE) or 2 (FIELD MEDIC).
+3. On your wedge: after the buff is pushed (or, with SOLDER, after the type is set and no buff is pushed), the wedge
+   does ONE base HEAL action at once, the same way as FIRE NOW: `info` is read with the buff list replaced by
+   `["MEDIC"]` (SOLDER: by `[]`), a wedge holding JAM spends one JAM instead of acting, then the BREACH queue is
+   emptied, every wedge of yours loses "just taken", and the outcome is checked. Nothing happens now if the wedge is
+   "just taken". The buff stays: the wedge still acts as a HEAL in this SEND IT.

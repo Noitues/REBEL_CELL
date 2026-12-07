@@ -146,7 +146,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	for w in s.wedges:
 		w.fl = false
 		w.fu = 0
-		w.sd = false
+		w.sd = 0
 		if w.o == OWNER_PLAYER:
 			if not bulwark:
 				w.blk = w.kb
@@ -184,7 +184,7 @@ static func board_of(s: FwState) -> Array:
 	var ws: Array = []
 	for w in s.wedges:
 		ws.append([w.o, w.hp, w.blk, w.kb, w.st[VIRUS], w.st[JAM], w.st[MARK], BUFF_SEPARATOR.join(w.b), int(w.fl), int(w.rf), int(w.cm),
-			int(w.mir), int(w.hw), w.st[HAYWIRE], int(w.sd), w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED]])
+			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED]])
 	return [s.outcome, ws]
 
 
@@ -252,7 +252,7 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 		w.mir = int(r[11]) != 0
 		w.hw = int(r[12]) != 0
 		w.st[HAYWIRE] = int(r[13])
-		w.sd = int(r[14]) != 0
+		w.sd = int(r[14])
 		w.fu = int(r[15])
 		w.dr = int(r[16]) != 0
 		if r.size() > 20:

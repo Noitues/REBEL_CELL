@@ -18,13 +18,13 @@ var res: Dictionary = {}
 var b: PackedStringArray = PackedStringArray()
 ## Just taken: sits out until the next turn.
 var fl: bool = false
-## Guard flags: reflect, counter, mirror, drain; hw = HARDWIRE; sd = corp WALL MODE; core = the operative.
+## Guard flags: reflect, counter, mirror, drain; hw = HARDWIRE; sd = corp mode for the turn (0 none, 1 WALL MODE, 2 FIELD MEDIC); core = the operative.
 var rf: bool = false
 var cm: bool = false
 var mir: bool = false
 var dr: bool = false
 var hw: bool = false
-var sd: bool = false
+var sd: int = 0
 var core: bool = false
 ## Buffs taken from a corp wedge for next turn (dead path in the engine, kept for the digest layout's sake).
 var sto: PackedStringArray = PackedStringArray()

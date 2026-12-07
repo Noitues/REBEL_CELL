@@ -10,14 +10,14 @@ cost_x = false
 display_name = "FIELD MEDIC"
 exhaust = false
 face = {
-"attack": "→ HEAL",
-"defend": "→ HEAL",
+"attack": "HEAL NOW, → HEAL",
+"defend": "HEAL NOW, → HEAL",
 "duration": "",
 "heal": "",
-"line": "",
+"line": "CORP WEDGE: → HEAL",
 "multiplier": "",
 "rewrites": "",
-"status": "→ HEAL",
+"status": "HEAL NOW, → HEAL",
 "timing": ""
 }
 family = "REWIRE"
@@ -28,7 +28,7 @@ only_on = ""
 plays_as = "buff"
 proto_id = "MEDIC"
 rarity = "C"
-readings = PackedStringArray("→ HEAL", "→ HEAL", "·", "→ HEAL")
-rule_text = "The wedge acts as a HEAL this turn."
+readings = PackedStringArray("heal now, → HEAL", "heal now, → HEAL", "·", "heal now, → HEAL")
+rule_text = "Your wedge heals now and acts as a HEAL this turn. A corp wedge: it acts as a HEAL this turn."
 tags = PackedStringArray()
-target = "TG_OWN_WEDGE"
+target = "TG_ANY_WEDGE"
