@@ -33,7 +33,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 26
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("RIG")
+family = PackedStringArray("REWIRE")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -43,7 +43,7 @@ function loadBase() { const file = process.env.B3_BASE; let html; if (file) html
 const BASE = loadBase();
 if (!BASE) console.log("SKIP identity: no base page");
 else if (BASE.BUILD_ID === X.BUILD_ID) console.log("SKIP identity: the base page is this page (" + BASE.BUILD_ID + "); set B3_BASE to the previous page");
-else { BASE.FCS.bot = 1; CL.boss3Proto = 0;
+else { BASE.FCS.bot = 1; BASE.CL.corpAllAct = 0; CL.boss3Proto = 0;
   let fightsSame = 0, nF = 0, endsN = 0;
   for (const spec of [{ kind: "boss", boss1: { held: H3 } }, { kind: "boss", boss2: { held: H3 } }, { kind: "boss" }, { kind: "fight", arch: "firewall", tier: 3 }]) for (const k of [0, 1, 2]) { nF++;
     const mkp = P => { const r = P.refDeck("CHAIN", "OK", "boss"); const o = Object.assign({ seed: 3001 + k, cls: r.cls, level: 3, deck: r.deck, implants: r.implants, heat: P.REFDECK.BOSS_HEAT }, spec); return P.DEV.scenarioBuild(o).S; };

@@ -31,7 +31,7 @@ function loadBase() { const file = process.env.B1B_BASE; let html; if (file) htm
 const BASE = loadBase();
 if (!BASE) console.log("SKIP identity: no base page");
 else if (BASE.BUILD_ID === X.BUILD_ID) console.log("SKIP identity: the base page is this page (" + BASE.BUILD_ID + "); set B1B_BASE to the previous page");
-else { BASE.FCS.bot = 1; let same = 0, moves = 0; CL.boss1Camp = 0;
+else { BASE.FCS.bot = 1; BASE.CL.corpAllAct = 0; let same = 0, moves = 0; CL.boss1Camp = 0; BASE.CL.boss1Camp = 0; CL.boss4Proto = 0; BASE.CL.boss4Proto = 0;
   const hb = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), of: C.offer ? [C.offer.cards, C.offer.imps] : null, S: C.S ? [C.S.turn, C.S.en, C.S.segs.map(g => [g.owner, g.hp])] : null });
   for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const A = X.newCampaign(sd); X.setCUR(A); const Bc = BASE.newCampaign(sd); BASE.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of BASE.CMA_BOT.startMoves(Bc, pair)) BASE.doMove0(Bc, m);
@@ -41,7 +41,7 @@ else { BASE.FCS.bot = 1; let same = 0, moves = 0; CL.boss1Camp = 0;
       const id = LA[Math.floor(rnd() * LA.length)].id; X.setCUR(A); const ra = X.doMove0(A, id); BASE.setCUR(Bc); const rb = BASE.doMove0(Bc, id); moves++;
       if (ra !== rb || hb(A) !== hb(Bc)) { ok = false; console.log("state differs", sd, i, id); break; } }
     if (ok) same++; }
-  CL.boss1Camp = 1; ck(same === 4, "lever 0: " + moves + " random moves on 4 campaigns hash the same on the base page (" + BASE.BUILD_ID + ")"); }
+  CL.boss1Camp = 1; CL.boss4Proto = 1; ck(same === 4, "lever 0: " + moves + " random moves on 4 campaigns hash the same on the base page (" + BASE.BUILD_ID + ")"); }
 
 /* ---------------- a real campaign at the HQ approach ---------------- */
 ck(CL.boss1Camp === 1 && CL.retryWaveAdd === 1 && CL.retryWavePct === 125 && CL.retryStack === 0, "levers: boss1Camp 1, retryWaveAdd 1, retryWavePct 125, retryStack 0");

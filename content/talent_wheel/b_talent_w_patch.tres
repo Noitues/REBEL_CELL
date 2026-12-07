@@ -20,7 +20,7 @@ tag = "MEND"
 new_1129 = true
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("GUARD")
+family = PackedStringArray("REFLECT")
 tag_hook = {
 "filters": [],
 "scaler": null,

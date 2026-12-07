@@ -42,7 +42,7 @@ strong_vs = PackedStringArray("STEALTH")
 applies = PackedStringArray()
 object_type = "DEVICE"
 scope = "RAID"
-family = PackedStringArray("INTEL")
+family = PackedStringArray("DRAW")
 tag_hook = {
 "filters": [],
 "scaler": null,

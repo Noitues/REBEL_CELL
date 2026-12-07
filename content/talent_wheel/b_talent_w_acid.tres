@@ -20,7 +20,7 @@ tag = "SHRED"
 new_1129 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("CORRODE")
+family = PackedStringArray("VIRUS")
 tag_hook = {
 "filters": [],
 "scaler": null,

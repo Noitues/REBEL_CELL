@@ -31,7 +31,7 @@ strong_vs = PackedStringArray()
 applies = PackedStringArray("PULLED")
 object_type = "DEVICE"
 scope = "RAID"
-family = PackedStringArray("JAM", "STEER")
+family = PackedStringArray("JAM", "AIM")
 tag_hook = {
 "filters": [],
 "scaler": null,

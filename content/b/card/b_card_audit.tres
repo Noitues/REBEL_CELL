@@ -107,7 +107,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": ["IF_TARGET_STATE"],
 "scaler": "PER_STACK",

@@ -11,14 +11,14 @@ const COLORLESS := "COLORLESS"
 const AXIS_PATTERN := "fire_pattern"
 const AXIS_DAMAGE_TAG := "damage_tags"
 ## The three fight tags that name a family of their own in the three card-kind reads (K1).
-const FAM_HUNT := "HUNT"
-const FAM_MOMENTUM := "MOMENTUM"
-const FAM_RIG := "RIG"
+const FAM_MARK := "MARK"
+const FAM_FOLLOW_UP := "FOLLOW-UP"
+const FAM_REWIRE := "REWIRE"
 ## The raid role families of R1.
-const FAM_CORRODE := "CORRODE"
-const FAM_FLOW := "FLOW"
+const FAM_VIRUS := "VIRUS"
+const FAM_ENERGY := "ENERGY"
 ## SY25 (FX1): the family BLOCK and MEND share, and the fight family the JAM payoffs read.
-const FAM_GUARD := "GUARD"
+const FAM_REFLECT := "REFLECT"
 const FAM_JAM := "JAM"
 
 static var _legacy: Dictionary = {}
@@ -61,7 +61,7 @@ static func weapon_has(type_tags: PackedStringArray, t: String, on: int) -> bool
 	return false
 
 
-## K1: the card kinds the three payoffs read (MARK -> HUNT, CHAIN -> MOMENTUM, POWER -> RIG); any other kind is read by name.
+## K1: the card kinds the three payoffs read (MARK -> MARK, CHAIN -> FOLLOW-UP, POWER -> REWIRE); any other kind is read by name.
 const K1_KINDS: Array[String] = ["MARK", "CHAIN", "POWER"]
 
 
@@ -108,14 +108,14 @@ static func roles_have(roles: Array, fam: String, old: String, on: int) -> bool:
 
 
 ## C (8 chain groups): a role group is read by family only when it is family-exact (every role of a family it names is in
-## the group); GUARD holds BLOCK and MEND, DAMAGE has no family, so a group naming one alone is not.
+## the group); REFLECT holds BLOCK and MEND, DAMAGE has no family, so a group naming one alone is not.
 static func group_exact(group: Array, reads2: int = 0) -> bool:
 	var rf: Dictionary = _map("raid_role_to_family")
 	for r in group:
 		var f: String = role_family(String(r))
 		if f == "":
 			return false
-		if reads2 != 0 and f == FAM_GUARD:  # SY25 (FX1, tagReads2): GUARD is exempt, BLOCK and MEND are one group
+		if reads2 != 0 and f == FAM_REFLECT:  # SY25 (FX1, tagReads2): REFLECT is exempt, BLOCK and MEND are one group
 			continue
 		for q in rf.keys():
 			if role_family(String(q)) == f and not group.has(q):

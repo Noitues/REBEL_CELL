@@ -37,7 +37,7 @@ origin = "REWARD"
 enters = "DRAW"
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": [],
 "scaler": null,

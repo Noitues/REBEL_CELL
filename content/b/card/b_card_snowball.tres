@@ -86,7 +86,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("MOMENTUM")
+family = PackedStringArray("FOLLOW-UP")
 tag_hook = {
 "filters": [],
 "scaler": "PER_COUNT",

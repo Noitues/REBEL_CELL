@@ -7,7 +7,7 @@
    "alt_role": null,
    "why": "shield pool: KINETIC 1 for 1, ENERGY twice over, PIERCE passes",
    "answered_by_family": [
-    "HUNT"
+    "MARK"
    ],
    "answered_by_damage_type": [
     "SONIC",
@@ -58,7 +58,7 @@
    "alt_role": null,
    "why": "suppresses TECH first",
    "answered_by_family": [
-    "HUNT"
+    "MARK"
    ],
    "answered_by_damage_type": [
     "SONIC",
@@ -76,7 +76,7 @@
    "alt_role": null,
    "why": "walks in from behind",
    "answered_by_family": [
-    "INTEL"
+    "DRAW"
    ],
    "answered_by_damage_type": [
     "KINETIC",
@@ -91,7 +91,7 @@
    "alt_role": null,
    "why": "armor 1, resists SNIPE until exposed",
    "answered_by_family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "answered_by_damage_type": [
     "KINETIC",
@@ -108,7 +108,7 @@
    "alt_role": null,
    "why": "moves every 2nd step",
    "answered_by_family": [
-    "HUNT"
+    "MARK"
    ],
    "answered_by_damage_type": [
     "ENERGY",
@@ -125,7 +125,7 @@
    "alt_role": null,
    "why": "kill early; punishes clumping",
    "answered_by_family": [
-    "HUNT"
+    "MARK"
    ],
    "answered_by_damage_type": [
     "SONIC",
@@ -159,7 +159,7 @@
    "alt_role": null,
    "why": "armor 2, resists SNIPE until exposed",
    "answered_by_family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "answered_by_damage_type": [
     "KINETIC",
@@ -176,7 +176,7 @@
    "alt_role": "DECOY",
    "why": "pins the nearest operator",
    "answered_by_family": [
-    "INTEL"
+    "DRAW"
    ],
    "answered_by_damage_type": [
     "KINETIC",
@@ -203,7 +203,7 @@
    "alt_role": "MEND",
    "why": "smashes devices",
    "answered_by_family": [
-    "GUARD"
+    "REFLECT"
    ],
    "answered_by_damage_type": [
     "VIRUS"
@@ -218,7 +218,7 @@
    "alt_role": null,
    "why": "hidden until near an operative or a BEACON",
    "answered_by_family": [
-    "INTEL"
+    "DRAW"
    ],
    "answered_by_damage_type": [
     "VIRUS"

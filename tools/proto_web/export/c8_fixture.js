@@ -34,7 +34,7 @@ const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C
 const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else if (B.BUILD_ID === X.BUILD_ID) console.log("SKIP identity: the base page is this page (" + B.BUILD_ID + "); set C8_BASE to the previous page");
-else { B.FCS.bot = 1; let same = 0, diff = 0, moves = 0, offers = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; CL.eventData = 0; B.CL.rarity5Rule = 0; B.CL.eventData = 0;
+else { B.FCS.bot = 1; B.CL.corpAllAct = 0; let same = 0, diff = 0, moves = 0, offers = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; CL.eventData = 0; B.CL.rarity5Rule = 0; B.CL.eventData = 0;
   for (const sd of [seed, seed + 1, seed + 2, seed + 3]) { const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m);
     const rnd = lcg(sd); let ok = true;

@@ -73,7 +73,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("SURGE")
+family = PackedStringArray("HOT")
 tag_hook = {
 "filters": [],
 "scaler": null,

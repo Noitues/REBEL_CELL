@@ -22,7 +22,7 @@ strong_vs = PackedStringArray()
 applies = PackedStringArray()
 object_type = "MOD"
 scope = "RAID"
-family = PackedStringArray("INTEL")
+family = PackedStringArray("DRAW")
 tag_hook = {
 "filters": [],
 "scaler": null,

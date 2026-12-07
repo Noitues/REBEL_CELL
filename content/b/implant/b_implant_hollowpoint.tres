@@ -38,7 +38,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 10
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("MOMENTUM")
+family = PackedStringArray("FOLLOW-UP")
 tag_hook = {
 "filters": ["IF_LOW"],
 "scaler": null,

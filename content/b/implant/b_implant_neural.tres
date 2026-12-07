@@ -30,7 +30,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 20
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("INTEL")
+family = PackedStringArray("DRAW")
 tag_hook = {
 "filters": [],
 "scaler": null,

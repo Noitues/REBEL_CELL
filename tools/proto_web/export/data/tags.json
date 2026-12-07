@@ -1,14 +1,16 @@
 {
  "note": "TS-A (tag template drop A): the closed vocabulary of the tag schema. Source: docs/design/power_template/TAG_TEMPLATE.md and data/tag_template.json of branch claude/tag-template-9cb5a5 (template_sha), docs/design/v2/TAG_SCHEMA_PLAN.md. Enum values are UPPER_CASE strings; a value not listed here fails tag_check.js. `carries` = which fields each object type has on its rows (must = every row has it, optional = may be absent, deferred = in the template but not delivered in drop A). New fields are derived by tables in tags_derive.js (legacy_map lists them); old fields (kd, role, r, weapon type names, build, classes) are untouched.",
  "template_sha": "d1e51e68c",
+ "template_v13": "6670c4457 (v1.3 one vocabulary, branch claude/tag-template-9cb5a5, designer 2026-12-06): family words and ids follow data/tag_template.json of that commit; each renamed family carries `was`",
  "families": {
-  "GUARD": {
+  "REFLECT": {
    "netrun_face": "BLOCK",
    "raid_face": [
     "BLOCK",
     "MEND"
    ],
-   "scaler": "guard / barricade hp"
+   "scaler": "guard / barricade hp",
+   "was": "GUARD"
   },
   "JAM": {
    "netrun_face": "DISABLE",
@@ -17,7 +19,7 @@
    ],
    "scaler": "jam stacks / held units"
   },
-  "CORRODE": {
+  "VIRUS": {
    "netrun_face": "VIRUS",
    "raid_face": [
     "SHRED"
@@ -25,7 +27,8 @@
    "scaler": "virus / burn stacks, EXPOSED",
    "new_raid_values": [
     "BURN"
-   ]
+   ],
+   "was": "CORRODE"
   },
   "BLAST": {
    "netrun_face": "SPLASH",
@@ -34,14 +37,15 @@
    ],
    "scaler": "units / segments hit"
   },
-  "HUNT": {
+  "MARK": {
    "netrun_face": "MARK",
    "raid_face": [
     "SNIPE"
    ],
-   "scaler": "marks / priority targets"
+   "scaler": "marks / priority targets",
+   "was": "HUNT"
   },
-  "FUSE": {
+  "DELAY": {
    "netrun_face": "DELAY",
    "raid_face": [
     "TRAP"
@@ -49,30 +53,36 @@
    "scaler": "charges / armed traps",
    "new_raid_values": [
     "TRAP"
-   ]
+   ],
+   "was": "FUSE"
   },
-  "STEER": {
+  "AIM": {
    "netrun_face": "POINTER",
    "raid_face": [
     "REDIRECT"
    ],
-   "scaler": "moves / redirected units"
+   "scaler": "moves / redirected units",
+   "was": "STEER"
   },
-  "FLOW": {
+  "ENERGY": {
    "netrun_face": "ENERGY",
    "raid_face": [
     "ECON"
    ],
-   "scaler": "energy / credits"
+   "scaler": "energy / credits",
+   "was": "FLOW",
+   "pool": true
   },
-  "INTEL": {
+  "DRAW": {
    "netrun_face": "DRAW",
    "raid_face": [
     "SUPPORT"
    ],
-   "scaler": "cards drawn / reach granted"
+   "scaler": "cards drawn / reach granted",
+   "was": "INTEL",
+   "pool": true
   },
-  "SURGE": {
+  "HOT": {
    "netrun_face": "FIRE",
    "raid_face": [
     "RATE"
@@ -80,21 +90,38 @@
    "scaler": "fires / shots",
    "new_raid_values": [
     "RATE"
-   ]
+   ],
+   "was": "SURGE"
   },
-  "MOMENTUM": {
+  "FOLLOW-UP": {
    "netrun_face": "CHAIN",
    "raid_face": [
     "ON_KILL_CHAIN"
    ],
-   "scaler": "takes / kills this turn or round"
+   "scaler": "takes / kills this turn or round",
+   "was": "MOMENTUM"
   },
-  "RIG": {
+  "REWIRE": {
    "netrun_face": "POWER",
    "raid_face": [
     "KIT"
    ],
-   "scaler": "powers in play / stars / slots"
+   "scaler": "powers in play / stars / slots",
+   "was": "RIG"
+  },
+  "HAYWIRE": {
+   "netrun_face": "HAYWIRE",
+   "raid_face": [],
+   "scaler": "haywire actions / corp-on-corp damage",
+   "new_in": "v1.3 (four-wedge family, HACKER)",
+   "empty": true
+  },
+  "DRAIN": {
+   "netrun_face": "DRAIN",
+   "raid_face": [],
+   "scaler": "health drained / paid",
+   "new_in": "v1.3 (four-wedge family, FIXER)",
+   "empty": true
   },
   "_colorless": {
    "raid_face": [
@@ -150,18 +177,20 @@
    "NEUTRAL"
   ],
   "family": [
-   "GUARD",
+   "REFLECT",
    "JAM",
-   "CORRODE",
+   "VIRUS",
    "BLAST",
-   "HUNT",
-   "FUSE",
-   "STEER",
-   "FLOW",
-   "INTEL",
-   "SURGE",
-   "MOMENTUM",
-   "RIG"
+   "MARK",
+   "DELAY",
+   "AIM",
+   "ENERGY",
+   "DRAW",
+   "HOT",
+   "FOLLOW-UP",
+   "REWIRE",
+   "HAYWIRE",
+   "DRAIN"
   ],
   "card_kind": [
    "ATTACK",
@@ -444,8 +473,8 @@
    ],
    "state": "EXPOSED",
    "feeds_family": [
-    "HUNT",
-    "SURGE"
+    "MARK",
+    "HOT"
    ],
    "netrun_face": "turret / node fire"
   },
@@ -459,7 +488,7 @@
    ],
    "state": "BURNING",
    "feeds_family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "netrun_face": "fire tick"
   },
@@ -505,7 +534,7 @@
    ],
    "state": "CORRUPTED",
    "feeds_family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "netrun_face": "virus"
   }
@@ -763,7 +792,7 @@
    ],
    "optional": [],
    "deferred": [],
-   "note": "family = the families of the class's two raid roles (FIXER: BLOCK and MEND are both GUARD: one family)"
+   "note": "family = the families of the class's two raid roles (FIXER: BLOCK and MEND are both REFLECT: one family)"
   },
   "ASSIST": {
    "scope": [
@@ -865,33 +894,33 @@
  "hook_ref": "hooks.json holds the hook vocabulary (triggers, filters, scalers, verbs); every row with ops carries `hook` {trigger, filters, verb, scaler} in those words",
  "legacy_map": {
   "fight_tag_to_family": {
-   "BLOCK": "GUARD",
+   "BLOCK": "REFLECT",
    "DISABLE": "JAM",
-   "VIRUS": "CORRODE",
+   "VIRUS": "VIRUS",
    "SPLASH": "BLAST",
-   "MARK": "HUNT",
-   "DELAY": "FUSE",
-   "POINTER": "STEER",
-   "ENERGY": "FLOW",
-   "DRAW": "INTEL",
-   "FIRE": "SURGE",
-   "CHAIN": "MOMENTUM",
-   "POWER": "RIG"
+   "MARK": "MARK",
+   "DELAY": "DELAY",
+   "POINTER": "AIM",
+   "ENERGY": "ENERGY",
+   "DRAW": "DRAW",
+   "FIRE": "HOT",
+   "CHAIN": "FOLLOW-UP",
+   "POWER": "REWIRE"
   },
   "raid_role_to_family": {
-   "BLOCK": "GUARD",
-   "MEND": "GUARD",
+   "BLOCK": "REFLECT",
+   "MEND": "REFLECT",
    "SLOW": "JAM",
-   "SHRED": "CORRODE",
+   "SHRED": "VIRUS",
    "BOMBARD": "BLAST",
-   "SNIPE": "HUNT",
-   "REDIRECT": "STEER",
-   "ECON": "FLOW",
-   "SUPPORT": "INTEL",
-   "KIT": "RIG",
+   "SNIPE": "MARK",
+   "REDIRECT": "AIM",
+   "ECON": "ENERGY",
+   "SUPPORT": "DRAW",
+   "KIT": "REWIRE",
    "DAMAGE": "COLORLESS",
-   "TRAP": "FUSE",
-   "RATE": "SURGE"
+   "TRAP": "DELAY",
+   "RATE": "HOT"
   },
   "rarity_to_rarity5": {
    "start": "STARTER",
@@ -1025,19 +1054,19 @@
    ]
   },
   "relic_family": {
-   "armorer": "RIG",
-   "claymore": "FUSE",
-   "fence": "FLOW",
-   "longrifle": "HUNT",
-   "quarter": "RIG"
+   "armorer": "REWIRE",
+   "claymore": "DELAY",
+   "fence": "ENERGY",
+   "longrifle": "MARK",
+   "quarter": "REWIRE"
   },
   "site_asset_family": {
-   "TURRET": "SURGE",
-   "RELAY": "INTEL",
-   "NODE": "INTEL",
-   "SPAWNER": "HUNT",
-   "CACHE": "FLOW",
-   "FIREWALL": "GUARD"
+   "TURRET": "HOT",
+   "RELAY": "DRAW",
+   "NODE": "DRAW",
+   "SPAWNER": "MARK",
+   "CACHE": "ENERGY",
+   "FIREWALL": "REFLECT"
   },
   "site_asset_delivery": {
    "TURRET": "PLACED",
@@ -1092,12 +1121,25 @@
    "HARDEN": "GUARDED",
    "PWALL": "GUARDED"
   },
+  "family_v12_to_v13": {
+   "GUARD": "REFLECT",
+   "CORRODE": "VIRUS",
+   "HUNT": "MARK",
+   "FUSE": "DELAY",
+   "STEER": "AIM",
+   "SURGE": "HOT",
+   "MOMENTUM": "FOLLOW-UP",
+   "RIG": "REWIRE",
+   "FLOW": "ENERGY",
+   "INTEL": "DRAW"
+  },
+  "family_v13_notes": "TAGV13 (designer 2026-12-06, one vocabulary, template v1.3 @ 6670c4457): the family word of old goldens, saves and notes maps through family_v12_to_v13; ENERGY and DRAW are pools (families[X].pool), HAYWIRE and DRAIN are empty (families[X].empty). Card, status and wedge NAMES (GUARD, SURGE, MOMENTUM, CORRODE, SHORT FUSE ...) are not family words and did not change.",
   "state_to_family": {
-   "CORRODE": "CORRODE",
-   "EXPOSED": "CORRODE",
-   "INFECTED": "CORRODE",
-   "BURNING": "CORRODE",
-   "CORRUPTED": "CORRODE",
+   "CORRODE": "VIRUS",
+   "EXPOSED": "VIRUS",
+   "INFECTED": "VIRUS",
+   "BURNING": "VIRUS",
+   "CORRUPTED": "VIRUS",
    "JAMMED": "JAM",
    "STUN": "JAM",
    "STUNNED": "JAM",
@@ -1106,22 +1148,22 @@
    "SLOWED": "JAM",
    "FROZEN": "JAM",
    "HELD": "JAM",
-   "PLATING": "GUARD",
-   "THORNS": "GUARD",
-   "SHROUD": "GUARD",
-   "GUARDED": "GUARD",
-   "WALL": "GUARD",
-   "MARKED": "HUNT",
-   "TETHER": "HUNT",
-   "TRACED": "HUNT",
-   "CHARGED": "FUSE",
-   "FOCUS": "SURGE",
-   "TEMPO": "MOMENTUM",
-   "EMPOWERED": "SURGE",
-   "HASTED": "MOMENTUM",
-   "DRAINED": "FLOW",
-   "PULLED": "STEER",
-   "KNOCKED": "STEER"
+   "PLATING": "REFLECT",
+   "THORNS": "REFLECT",
+   "SHROUD": "REFLECT",
+   "GUARDED": "REFLECT",
+   "WALL": "REFLECT",
+   "MARKED": "MARK",
+   "TETHER": "MARK",
+   "TRACED": "MARK",
+   "CHARGED": "DELAY",
+   "FOCUS": "HOT",
+   "TEMPO": "FOLLOW-UP",
+   "EMPOWERED": "HOT",
+   "HASTED": "FOLLOW-UP",
+   "DRAINED": "ENERGY",
+   "PULLED": "AIM",
+   "KNOCKED": "AIM"
   },
   "unit_body": {
    "T": "INFANTRY",

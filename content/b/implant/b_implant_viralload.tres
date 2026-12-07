@@ -33,7 +33,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 10
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("CORRODE")
+family = PackedStringArray("VIRUS")
 tag_hook = {
 "filters": [],
 "scaler": null,

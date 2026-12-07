@@ -86,7 +86,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("STEER")
+family = PackedStringArray("AIM")
 tag_hook = {
 "filters": [],
 "scaler": null,
