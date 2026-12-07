@@ -13,12 +13,6 @@ const TG_HAYWIRE: String = "TG_HAYWIRE_WEDGE"
 const TG_WEAK: String = "TG_WEAK_CORP_WEDGE"
 const TG_NONE: String = "TG_NO_TARGET"
 ## Numbers of single cards that the export keeps in the card's code, not in its levers.
-const PAINT_MARK: int = 2
-const BOOTSTRAP_DRAW: int = 2
-const OVERDRIVE_ENERGY: int = 2
-const HAYWIRE_UNDER_NEEDLE: int = 2
-const HAYWIRE_PLAIN: int = 1
-const BATTERY_ENERGY: int = 1
 
 
 ## The energy card `k` costs now (SURGE X = all your energy, at least 1; the first OVERCLOCK of a turn is free with BELT FEED).
@@ -140,7 +134,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		else:
 			s.powers[k] = 1
 		if k == "LIFELINE":
-			s.integrity_shields += 1
+			s.integrity_shields += cfg.lifeline
 		return true
 	_now(s, c, k, slot)
 	for t in s.wedges:
@@ -159,9 +153,9 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 	var ev: Array = []
 	match k:
 		"BATTERY":
-			s.energy += BATTERY_ENERGY
+			s.energy += cfg.battery
 		"BOOTSTRAP":
-			FwFight.draw_n(s, BOOTSTRAP_DRAW)
+			FwFight.draw_n(s, cfg.bootstrap)
 		"FORTIFY":
 			w.blk += cfg.fortify
 			w.kb += cfg.fortify
@@ -197,10 +191,11 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 				var t3: FwWedge = s.wedges[j]
 				if t3.o != FwResolver.C:
 					continue
-				if t3.blk > 0:
-					t3.blk -= 1
+				var soak: int = mini(t3.blk, cfg.firestorm)
+				if soak > 0:
+					t3.blk -= soak
 				else:
-					t3.hp -= 1
+					t3.hp -= cfg.firestorm
 					FwResolver.take(s, c, j)
 			s.queue.clear()
 		"SPIKE":
@@ -217,11 +212,11 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 						s.wedges[x].st[FwResolver.JAM] = mini(cfg.st_max, int(s.wedges[x].st[FwResolver.JAM]) + n)
 		"PAINT":
 			if not w.res.get(FwResolver.MARK, false):
-				w.st[FwResolver.MARK] = mini(cfg.st_max, int(w.st[FwResolver.MARK]) + PAINT_MARK)
+				w.st[FwResolver.MARK] = mini(cfg.st_max, int(w.st[FwResolver.MARK]) + cfg.paint)
 		"BLACKOUT":
-			w.st[FwResolver.JAM] = mini(cfg.st_max, int(w.st[FwResolver.JAM]) + 1)
+			w.st[FwResolver.JAM] = mini(cfg.st_max, int(w.st[FwResolver.JAM]) + cfg.blackout)
 		"HAYWIRE":
-			var add: int = HAYWIRE_UNDER_NEEDLE if s.pointed(slot, cfg) else HAYWIRE_PLAIN
+			var add: int = cfg.haywire_needle if s.pointed(slot, cfg) else cfg.haywire
 			w.st[FwResolver.HAYWIRE] = mini(cfg.st_max, int(w.st[FwResolver.HAYWIRE]) + add)
 		"PUPPET":
 			if int(w.st[FwResolver.JAM]) > 0:
@@ -241,4 +236,4 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 		"ANCHOR":
 			s.anchor = true
 		"OVERDRIVE":
-			s.energy += OVERDRIVE_ENERGY
+			s.energy += cfg.overdrive

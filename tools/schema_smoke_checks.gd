@@ -2049,6 +2049,10 @@ func _fwb1_fw_schemas() -> int:
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
+	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle"]:
+		if int(c.cfg.get(lever)) <= 0:
+			print("FWB3 lever not imported: ", lever)
+			fails += 1
 	var e: FwEnemyData = (c.enemies["intake"] as FwEnemyData).duplicate(true)
 	e.walls = PackedInt32Array([99])
 	if not ",".join(e.validate()).contains("wall slot"): fails += 1

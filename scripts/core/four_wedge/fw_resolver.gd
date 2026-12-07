@@ -153,13 +153,13 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 	f.pointed = pt or (not corp and count(w, "LOCKON") > 0)
 	var times: int = 1 + count(w, "OVERCLOCK")
 	if f.pointed:
-		times += 2 if (not corp and s.powers.has("FOCUS")) else 1
+		times += cfg.focus if (not corp and s.powers.has("FOCUS")) else 1
 	if count(w, "SALVO") > 0:
 		for x in w.b:
 			if x != "SALVO" and x != ARMED:
 				times += 1
 	f.times = times
-	f.amp = cfg.amp * (count(w, "AMP") + count(w, "SURGE") + (1 if count(w, "CASCADE") > 0 else 0)) + cfg.overdraw * count(w, "OVERDRAW")
+	f.amp = cfg.amp * (count(w, "AMP") + count(w, "SURGE")) + (cfg.cascade if count(w, "CASCADE") > 0 else 0) + cfg.overdraw * count(w, "OVERDRAW")
 	if corp and f.ofs:
 		f.amp += s.enrage
 	for k in status_ids(c):
@@ -195,7 +195,7 @@ static func apply_status(s: FwState, c: FwContent, t: FwWedge, k: String, n: int
 	var cap: int = c.cfg.st_max
 	if t.res.get(k, false):
 		return
-	var amount: int = n + (1 if (src.o == P and s.powers.has("AMPLIFIER")) else 0)
+	var amount: int = n + (c.cfg.amplifier if (src.o == P and s.powers.has("AMPLIFIER")) else 0)
 	if t.mir and src != t:
 		if not src.res.get(k, false):
 			src.st[k] = mini(cap, int(src.st[k]) + amount)
@@ -246,7 +246,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 				s.wedges[x].blk += cfg.bulkhead
 				s.wedges[x].kb += cfg.bulkhead
 		if s.powers.has("SPOILS"):
-			s.spoils += 1
+			s.spoils += cfg.spoils
 		if s.powers.has("BREACH"):
 			s.queue.append(j)
 		if s.powers.has("CARRIER") and v > 0:
@@ -295,9 +295,9 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		else:
 			t.st[MARK] = int(t.st[MARK]) - 1
 	if own == P and s.powers.has("SHORTCIRCUIT") and int(t.st[JAM]) > 0:
-		d += 1
+		d += cfg.short_circuit
 	if own == C and t.o == C and s.powers.has("FEEDBACK"):
-		d += 1
+		d += cfg.feedback
 	var blocked: int = mini(t.blk, d)
 	t.blk -= blocked
 	var hp0: int = t.hp
@@ -310,7 +310,7 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 	if blocked > 0 and t.rf:
 		w.hp -= blocked
 	if t.cm:
-		w.st[JAM] = mini(cfg.st_max, int(w.st[JAM]) + 1)
+		w.st[JAM] = mini(cfg.st_max, int(w.st[JAM]) + cfg.counter)
 	for k in inf.sts:
 		apply_status(s, c, t, k, 1, w)
 	var over: int = -t.hp
@@ -335,11 +335,14 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	var e: FwEnemyData = c.enemies[s.enemy_id]
 	var own: String = w.o
 	var hay: bool = int(w.st[HAYWIRE]) > 0
+	if hay:
+		# engine doAct order: the count drops before the wedge's targets and its own take, so it never goes below 0
+		w.st[HAYWIRE] = int(w.st[HAYWIRE]) - 1
 	var ty: String = inf.type_name
 	var tg: Array[int] = act_targets(s, c, i, inf)
 	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0}
 	var again: int = 0
-	var val: int = inf.val + (1 if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + 1 if (inf.hot and n > 0) else 0)
+	var val: int = inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (cfg.hot * (n + 1) if (inf.hot and n > 0) else 0)
 	var stats: Array[String] = status_ids(c)
 	# DRAIN on a STATUS moves the statuses off your allies onto the enemies it reaches.
 	if inf.drain and ty == STATUS and not hay:
@@ -411,7 +414,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			if own == C and e.power == "STERILE":
 				for k in stats:
 					if int(t.st[k]) > 0:
-						t.st[k] = int(t.st[k]) - 1
+						t.st[k] = maxi(0, int(t.st[k]) - cfg.sterile)
 		else:
 			if t.o == own and not hay:
 				continue
@@ -436,20 +439,18 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				if t.mir:
 					apply_status(s, c, t, k, 1 + val, w)
 				else:
-					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + val + (1 if (own == P and s.powers.has("AMPLIFIER")) else 0))
+					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + val + (cfg.amplifier if (own == P and s.powers.has("AMPLIFIER")) else 0))
 	if inf.probe and own == P:
 		if ty == ATTACK:
-			s.draw_bonus += int(acc["hits"])
+			s.draw_bonus += int(acc["hits"]) * cfg.probe
 		elif ty == STATUS:
 			s.reveal = true
 		else:
-			s.draw_bonus += 1
+			s.draw_bonus += cfg.probe
 	if ty == STATUS and inf.reflect:
 		w.mir = true
 	if inf.drain and ty == ATTACK and w.o == own and w.hp > 0 and not w.core:
 		w.hp = mini(w.max_hp, w.hp + int(acc["dealt"]))
-	if hay:
-		w.st[HAYWIRE] = int(w.st[HAYWIRE]) - 1
 	if w.o == own and w.hp <= 0:
 		take(s, c, i)
 	ev.append([EVENT_ACT, i, own, 1 if late else 0])
@@ -488,7 +489,7 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 			na += 1
 			acted = true
 			if inf.follow and f % 10 != 0 and n < inf.times and extra < cfg.follow_max:
-				extra += 2 if (o == P and s.powers.has("MOMENTUM")) else 1
+				extra += cfg.momentum if (o == P and s.powers.has("MOMENTUM")) else cfg.follow
 			if inf.ramp and f >= 10 and extra < cfg.follow_max:
 				extra += floori(f / 10.0)
 		n += 1

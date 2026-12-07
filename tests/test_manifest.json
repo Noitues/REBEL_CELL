@@ -429,6 +429,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fwb3_levers.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb1_golden.gd": {
 			"seconds": 5.0,
 			"tier": "fast"

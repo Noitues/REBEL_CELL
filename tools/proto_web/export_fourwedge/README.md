@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v16b** (phase 0 vocabulary),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v16d** (phase 0 vocabulary),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -51,7 +51,7 @@ not played yet). Neither is a balance statement.
 ## Lever defaults
 `data/config.json` `cfg`. The ones a port will meet first: energy 3, hand 5, your wedge health 8, a taken wedge arrives
 with 4, status cap 9, MARK +2, enrage up to 3 (then +1 per turn after 8 more turns), FORTIFY 3, SPIKE 2, FOLLOW-UP at
-most 6 extra actions, BLAST at most +3, EXECUTE below 3 health, TRIAGE 3, OVERDRAW 2, integrity 16 (core) or 5 (block)
+most 6 extra actions, BLAST at most +3, EXECUTE below 3 health, TRIAGE 3, OVERDRAW 2, PAINT 2, BOOTSTRAP 2, OVERDRIVE +2, BATTERY +1, HAYWIRE 1 (2 under a needle), and the single-card numbers of FIRESTORM, BLACKOUT, COUNTERMEASURE, SHORT CIRCUIT, FEEDBACK, DEADLINE, AMPLIFIER, SPOILS, LIFELINE, FOCUS, FOLLOW-UP / MOMENTUM, HOT, PROBE, CASCADE, STERILE and the turn-1 jam; integrity 16 (core) or 5 (block)
 with 2 free shields, reward rarity 60 / 37 / 3.
 
 ## NOT in this export

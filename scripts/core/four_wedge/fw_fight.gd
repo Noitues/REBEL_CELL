@@ -43,7 +43,7 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	# Turn 1 boot: every corp wedge is jammed for each activation it would make.
 	for i in range(s.wedges.size()):
 		if s.wedges[i].o == OWNER_CORP:
-			s.wedges[i].st[JAM] = 2 if s.pointed(i, cfg) else 1
+			s.wedges[i].st[JAM] = cfg.boot_jam_needle if s.pointed(i, cfg) else cfg.boot_jam
 	var pile: Array = Array(deck)
 	s.rng.shuffle(pile)
 	for k in pile:

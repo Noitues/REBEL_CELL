@@ -23,6 +23,7 @@ const CFG_FIELDS: Dictionary = {
 	"enrMax": "enr_max", "enrLift": "enr_lift", "fortify": "fortify", "followMax": "follow_max", "blastMax": "blast_max", "spike": "spike",
 	"bulkhead": "bulkhead", "integrity": "integrity", "intHp": "int_hp", "intBlock": "int_block", "overdraw": "overdraw", "execHp": "exec_hp",
 	"triage": "triage",
+	"paint": "paint", "bootstrap": "bootstrap", "overdrive": "overdrive", "battery": "battery", "haywire": "haywire", "haywireNeedle": "haywire_needle", "firestorm": "firestorm", "blackout": "blackout", "counter": "counter", "shortCircuit": "short_circuit", "feedback": "feedback", "deadline": "deadline", "amplifier": "amplifier", "spoils": "spoils", "lifeline": "lifeline", "focus": "focus", "follow": "follow", "momentum": "momentum", "hot": "hot", "probe": "probe", "cascade": "cascade", "sterile": "sterile", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle",
 }
 const OWNER_LETTER: Dictionary = {"PLAYER": "P", "CORP": "C"}
 

@@ -31,6 +31,33 @@ const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
 @export var overdraw: int = 0
 @export var exec_hp: int = 0
 @export var triage: int = 0
+## Single-card numbers (v16d levers): PAINT mark, BOOTSTRAP draw, OVERDRIVE / BATTERY energy, HAYWIRE (plain / under a needle), FIRESTORM loss,
+## BLACKOUT / COUNTERMEASURE jam, SHORT CIRCUIT / FEEDBACK damage, DEADLINE / AMPLIFIER / HOT / SPOILS / LIFELINE / PROBE / CASCADE / STERILE
+## bonuses, FOCUS / FOLLOW-UP / MOMENTUM extra actions, the turn-1 boot jam (plain / under a needle).
+@export var paint: int = 0
+@export var bootstrap: int = 0
+@export var overdrive: int = 0
+@export var battery: int = 0
+@export var haywire: int = 0
+@export var haywire_needle: int = 0
+@export var firestorm: int = 0
+@export var blackout: int = 0
+@export var counter: int = 0
+@export var short_circuit: int = 0
+@export var feedback: int = 0
+@export var deadline: int = 0
+@export var amplifier: int = 0
+@export var spoils: int = 0
+@export var lifeline: int = 0
+@export var focus: int = 0
+@export var follow: int = 0
+@export var momentum: int = 0
+@export var hot: int = 0
+@export var probe: int = 0
+@export var cascade: int = 0
+@export var sterile: int = 0
+@export var boot_jam: int = 0
+@export var boot_jam_needle: int = 0
 ## The export's generator: seeded state = (seed * rng_seed_mul) as int32; each draw adds rng_step. Words of 32 bits.
 @export var rng_seed_mul: int = 0
 @export var rng_step: int = 0

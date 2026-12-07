@@ -1,6 +1,6 @@
 {
- "engine": "v16b, twelve families, phase 0 vocabulary 2026-12-06",
- "engine_block_sha256": "80632d6597aa126c9001e65838619cd3a48068bcd9f98ca1eef89d4e5bff088a",
+ "engine": "v16d, twelve families, phase 0 vocabulary 2026-12-06",
+ "engine_block_sha256": "2542ef0f3b57d9e74d966c13d3abbedc3497f444b832fe62c36defb4a4427cc4",
  "cards": 65,
  "statuses": 4,
  "enemies": 6,
