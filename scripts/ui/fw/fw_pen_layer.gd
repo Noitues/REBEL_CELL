@@ -22,8 +22,13 @@ var _captions: Array[Dictionary] = []
 
 ## Builds the marks for one still. Returns the number of polyline marks added.
 func build(still: String) -> int:
+	return build_data(FwKit.json("wheel/%s_pen.json" % still))
+
+
+## FWB7: builds the marks from pen data in the kit pen.json shape ({"strokes": [...]}): the kit's file or a live wheel's generated
+## pen (FwWheelPen.build()["strokes"]). Returns the number of polyline marks added.
+func build_data(data: Dictionary) -> int:
 	scale = Vector2.ONE / GreasePencilMark.BOARD_TO_CANVAS
-	var data: Dictionary = FwKit.json("wheel/%s_pen.json" % still)
 	var n: int = 0
 	for s: Dictionary in data.get("strokes", []):
 		if SKIP_CONTEXTS.has(String(s.get("context", ""))):

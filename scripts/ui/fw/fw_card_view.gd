@@ -83,6 +83,8 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 		await host.get_tree().process_frame
 	var img: Image = sv.get_texture().get_image()
 	sv.queue_free()
+	if img == null or img.is_empty():
+		return null   # FWB7: no renderer (headless): nothing to read back, nothing cached; the hand shows the placeholder
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
 	_baked[p_id] = tex
 	return tex

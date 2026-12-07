@@ -19,6 +19,8 @@ var layer_source: String = "gen"
 var state: Dictionary = {}
 var still_name: String = ""
 var _pen: FwPenLayer = null
+## FWB7: a live model's generated pen group (FwWheelPen.build()["svg"]), for the knock halos; "" for a kit still (its full.svg).
+var _pen_svg: String = ""
 var _overlay_nodes: Array[Node] = []
 var _bakes: Dictionary = {}   ## wedge index -> FwWedgePaint bake
 var _drips: Array[Dictionary] = []
@@ -66,7 +68,14 @@ func _build_from_state() -> bool:
 	_pen = FwPenLayer.new()
 	add_child(_pen)
 	_overlay_nodes.append(_pen)
-	_pen.build(still_name)
+	_pen_svg = ""
+	if state.has("reach"):
+		# FWB7: a live model draws its own forecast pen (FwWheelPen), not the kit's pen.json
+		var pb: Dictionary = FwWheelPen.build(state)
+		_pen_svg = String(pb["svg"])
+		_pen.build_data({"strokes": pb["strokes"]})
+	else:
+		_pen.build(still_name)
 	_add_captions()
 	_add_fx(FwSenditFx.Pass.TOP, cam_xf)
 	_add_placements("sendit_fx_top", false)
@@ -83,11 +92,16 @@ func _generate_layers() -> void:
 		if String(k).begins_with(prefix):
 			FwKit.generated.erase(k)
 	if layer_source != "gen":
+		FwKit.prune_generated(prefix)
 		return
-	var layers: Dictionary = FwWheelSvg.layers(FwWheelModel.from_kit_state(state))
+	# a live model (FwWheelModel.from_fight: it carries "reach") is drawn as it is; a kit still is made a model first
+	var model: Dictionary = state if state.has("reach") else FwWheelModel.from_kit_state(state)
+	var layers: Dictionary = FwWheelSvg.layers(model)
 	for role: String in layers.keys():
-		if role != "full":   # full.svg stays the kit's: FwKnockHalo reads the pen's glyphs from it (the pen is not generated)
+		# full.svg is not drawn; the knock halos read the kit's (a still) or the generated pen group (a live model)
+		if role != "full" and role != "forecast_pen":
 			FwKit.generated[prefix + role + ".svg"] = layers[role]
+	FwKit.prune_generated(prefix)
 
 
 func _assemble_wedges() -> void:
@@ -248,7 +262,7 @@ func _draw() -> void:
 		for d in _drips:
 			FwDripPass.draw_drip(self, d)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-	FwKnockHalo.draw(self, still_name)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
+	FwKnockHalo.draw(self, still_name, _pen_svg)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)

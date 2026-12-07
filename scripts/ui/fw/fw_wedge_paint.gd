@@ -128,7 +128,7 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 		var alpha: float
 		if bi < main_n:
 			var q: float = rng.randf()
-			col = base.lerp(Color.WHITE, 0.38) if q < 0.4 else (base.lerp(Color.BLACK, 0.22) if q < 0.7 else base)
+			col = base.lerp(FwKit.WHITE, 0.38) if q < 0.4 else (base.lerp(FwKit.BLACK, 0.22) if q < 0.7 else base)
 			rad = 30.0 + rng.randf() * 44.0
 			alpha = 0.8 + rng.randf() * 0.2
 		else:
@@ -162,7 +162,7 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 		elif q2 < 0.72:
 			_speck(sp, w, h, off, sc, 0.8 + rng.randf() * 2.4, Color(INK), 0.85, false, 0.0, 0.0)
 		else:
-			_speck(sp, w, h, off, sc, 0.7 + rng.randf() * 1.8, Color.WHITE, 0.9, false, 0.0, 0.0)
+			_speck(sp, w, h, off, sc, 0.7 + rng.randf() * 1.8, FwKit.WHITE, 0.9, false, 0.0, 0.0)
 	# --- textures ---
 	var torn: Dictionary = FwKit.pixels("textures/torn_disp_%d.png" % k)
 	var tornp: Dictionary = FwKit.pixels("textures/tornp_disp_%d.png" % k)
@@ -210,7 +210,7 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 				var bo: int = (by * w + bx) * 3
 				var c: Color = Color(rgb[bo], rgb[bo + 1], rgb[bo + 2])
 				var bl: float = _px(blot, int(floorf(qg.x)) + off_blot.x, int(floorf(qg.y)) + off_blot.y, 0) * BLOT_ALPHA
-				c = c.lerp(Color.WHITE, bl)
+				c = c.lerp(FwKit.WHITE, bl)
 				var gr: float = _px(grain, int(floorf(qg.x)) + off_grain.x, int(floorf(qg.y)) + off_grain.y, 0) * GRAIN_ALPHA
 				c = c.lerp(g_col, gr)
 				var so: int = (by * w + bx) * 4

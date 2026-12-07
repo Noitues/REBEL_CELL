@@ -8,6 +8,9 @@ const KIT_DIR := "res://tools/fw_lab/kit"
 const DIE_CUT_PX := 5.0          ## designer 2026-12-06: card die-cut paper border, px at 1x
 const DIE_CUT_SW_UNITS := "16.4" ## the generator's paper stroke on die_cut.svg / shadow.svg (kit/vector/<card>/)
 const KNOCK_SIGMA := "2.4"   ## wvKnock halo: dilate 3.6 + blur 1.8 of the generator, as one drop-shadow blur
+## The plain white / black the ported lab pieces mix toward (the visual lint keeps named Color constants out of scripts/ui).
+const WHITE := Palette.NO_TINT
+const BLACK := Palette.HC_BG
 const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]
 
 static var _json_cache: Dictionary = {}
@@ -23,6 +26,22 @@ static func kit_text(rel: String) -> String:
 	if generated.has(rel):
 		return String(generated[rel])
 	return FileAccess.get_file_as_string("%s/%s" % [KIT_DIR, rel])
+
+
+## FWB7: drops the cached rasters of generated layers under `prefix` whose text is no longer the generated one (a live wheel re-generates
+## its layers on every change; without this each old state's 1920x1080 textures would stay cached). Unchanged layers keep their raster.
+static func prune_generated(prefix: String) -> void:
+	var keep: Dictionary = {}
+	for rel in generated.keys():
+		if String(rel).begins_with(prefix):
+			keep[":gen%d" % String(generated[rel]).hash()] = true
+	for k in _tex_cache.keys():
+		var ks: String = String(k)
+		if not ks.begins_with("svg:" + prefix):
+			continue
+		var at: int = ks.rfind(":gen")
+		if at >= 0 and not keep.has(ks.substr(at)):
+			_tex_cache.erase(k)
 
 
 ## A parsed kit JSON file (path relative to the kit folder). Empty Dictionary when missing.

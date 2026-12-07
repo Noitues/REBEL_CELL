@@ -43,7 +43,7 @@ func _draw() -> void:
 ## Draws a list from items() on any CanvasItem.
 static func draw_items(ci: CanvasItem, list: Array[Dictionary]) -> void:
 	for it: Dictionary in list:
-		var col := Color(Color.from_string(String(it.get("colour", "#ffffff")), Color.WHITE), float(it.get("alpha", 1.0)))
+		var col := Color(Color.from_string(String(it.get("colour", "#ffffff")), FwKit.WHITE), float(it.get("alpha", 1.0)))
 		var pos := Vector2(float(it["x"]), float(it["y"]))
 		var sc: float = float(it.get("scale", 1.0))
 		match String(it["class"]):
@@ -101,7 +101,7 @@ static func _draw_rect(ci: CanvasItem, it: Dictionary, pos: Vector2, col: Color)
 	ci.draw_rect(Rect2(-wh * 0.5, wh), col)
 	var ol: Dictionary = it.get("outline", {})
 	if float(ol.get("width_px", 0.0)) > 0.0:
-		ci.draw_rect(Rect2(-wh * 0.5, wh), Color(Color.from_string(String(ol.get("colour", "#fff")), Color.WHITE), float(ol.get("alpha", 1.0))), false, float(ol["width_px"]))
+		ci.draw_rect(Rect2(-wh * 0.5, wh), Color(Color.from_string(String(ol.get("colour", "#fff")), FwKit.WHITE), float(ol.get("alpha", 1.0))), false, float(ol["width_px"]))
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -127,7 +127,7 @@ static func _draw_path_sprite(ci: CanvasItem, it: Dictionary, pos: Vector2, sc: 
 		if String(it.get("class", "")) != "stamp" or ow <= 0.0:
 			_blit(ci, sprite, spec, sc, 0.0, piv, col)
 		if ow > 0.0:
-			_blit(ci, sprite, spec, sc, ow * sc, piv, Color(Color.from_string(String(ol.get("colour", "#fff")), Color.WHITE), float(ol.get("alpha", 1.0))), true)
+			_blit(ci, sprite, spec, sc, ow * sc, piv, Color(Color.from_string(String(ol.get("colour", "#fff")), FwKit.WHITE), float(ol.get("alpha", 1.0))), true)
 	else:
 		var sw: float = float(it.get("stroke_width_px", 1.0))
 		_blit(ci, sprite, spec, sc, sw * sc, piv, col, true)

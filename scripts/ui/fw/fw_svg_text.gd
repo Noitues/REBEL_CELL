@@ -161,7 +161,7 @@ static func _unescape(s: String) -> String:
 static func _colour(s: String, a: float) -> Color:
 	if s == "" or s == "none":
 		return Color(0, 0, 0, 0)
-	var c: Color = Color.from_string(s, Color.WHITE)
+	var c: Color = Color.from_string(s, FwKit.WHITE)
 	c.a *= a
 	return c
 

@@ -96,7 +96,7 @@ func _draw_dim() -> void:
 func _draw_glows() -> void:
 	for gl: Dictionary in _light.get("glows", []):
 		var c: Vector2 = Vector2(float(gl["centre"][0]), float(gl["centre"][1]))
-		var col: Color = Color.from_string(String(gl.get("colour", "#ffffff")), Color.WHITE)
+		var col: Color = Color.from_string(String(gl.get("colour", "#ffffff")), FwKit.WHITE)
 		var inten: float = float(gl.get("intensity", 1.0))
 		var std: float = float(gl.get("blur_std", 4.0))
 		var r: float = float(gl.get("radius_px", 20.0))
@@ -125,7 +125,7 @@ func _draw_overlays() -> void:
 		if String(e.get("kind", "")) != "overlay":
 			continue
 		var w: Dictionary = _wedge(int(e["wedge"]))
-		var col := Color(Color.from_string(String(e.get("fill", "#ffffff")), Color.WHITE), float(e.get("alpha", 0.1)))
+		var col := Color(Color.from_string(String(e.get("fill", "#ffffff")), FwKit.WHITE), float(e.get("alpha", 0.1)))
 		var bb: Array = e.get("bbox", [0, 0, 0, 0])
 		var rect := Rect2(Vector2(float(bb[0]), float(bb[1])), Vector2(float(bb[2]) - float(bb[0]), float(bb[3]) - float(bb[1])))
 		if rect.size.x >= BIG_OVERLAY_PX and not w.is_empty():
@@ -154,11 +154,11 @@ func _draw_outlines() -> void:
 			continue
 		var poly: PackedVector2Array = _sector(w, 0.0)
 		poly.append(poly[0])
-		draw_polyline(poly, Color(Color.from_string(String(wo.get("colour", "#ffffff")), Color.WHITE), float(wo.get("alpha", 1.0))), float(wo.get("width_px", 2.0)), true)
+		draw_polyline(poly, Color(Color.from_string(String(wo.get("colour", "#ffffff")), FwKit.WHITE), float(wo.get("alpha", 1.0))), float(wo.get("width_px", 2.0)), true)
 
 
 func _draw_rings() -> void:
 	for fr: Dictionary in _light.get("flash_rings", []):
 		var c: Vector2 = Vector2(float(fr["centre"][0]), float(fr["centre"][1]))
-		var col: Color = Color.from_string(String(fr.get("colour", "#ffffff")), Color.WHITE)
+		var col: Color = Color.from_string(String(fr.get("colour", "#ffffff")), FwKit.WHITE)
 		draw_arc(c, float(fr["radius_px"]), 0.0, TAU, 48, Color(col, float(fr.get("alpha", 1.0))), float(fr.get("stroke_width", 3.0)), true)

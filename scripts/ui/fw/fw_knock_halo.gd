@@ -41,8 +41,20 @@ static func sprite() -> ImageTexture:
 static func sites(still: String) -> Array[Dictionary]:
 	if _sites.has(still):
 		return _sites[still]
+	_sites[still] = sites_of(_knock_group(still))
+	return _sites[still]
+
+
+## FWB7: the halo discs of a knock group given as text (a live wheel's generated pen, FwWheelPen.build()["svg"]), cached by its hash
+## (one entry: a live wheel keeps only its current pen).
+static func sites_of(seg: String) -> Array[Dictionary]:
+	var hkey: String = "gen:%d" % seg.hash()
+	if _sites.has(hkey):
+		return _sites[hkey]
+	for k in _sites.keys():
+		if String(k).begins_with("gen:"):
+			_sites.erase(k)
 	var out: Array[Dictionary] = []
-	var seg: String = _knock_group(still)
 	var tok := RegEx.new()
 	tok.compile("<g\\b([^>]*?)(/?)>|</g>|<text x=\"([-0-9.]+)\" y=\"([-0-9.]+)\" text-anchor=\"(\\w+)\"[^>]*font-size=\"([0-9.]+)\"[^>]*>([^<]*)</text>")
 	var glyph_re := RegEx.new()
@@ -78,14 +90,16 @@ static func sites(still: String) -> Array[Dictionary]:
 			var pre: float = font.get_string_size(txt.substr(0, i), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var cw: float = font.get_string_size(txt.substr(i, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			out.append({"pos": Vector2(x0 + pre + cw * 0.5, y), "r": float(fs) * CHAR_R_SHARE + MARGIN_PX, "a": alpha})
-	_sites[still] = out
+	_sites[hkey] = out
 	return out
 
 
-## Stamps the halos of `still` onto `ci` (identity transform expected: the sites are in frame px). Call before the ink layers.
-static func draw(ci: CanvasItem, still: String) -> void:
+## Stamps the halos of `still` onto `ci` (identity transform expected: the sites are in frame px). Call before the ink layers. `pen_svg`
+## (FWB7): a live wheel's generated pen group; when given, the halos come from it, not from the kit's full.svg.
+static func draw(ci: CanvasItem, still: String, pen_svg: String = "") -> void:
 	var tex: ImageTexture = sprite()
-	for s: Dictionary in sites(still):
+	var list: Array[Dictionary] = sites_of(pen_svg) if pen_svg != "" else sites(still)
+	for s: Dictionary in list:
 		var r: float = float(s["r"])
 		ci.draw_texture_rect(tex, Rect2((s["pos"] as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 1, 1, STRENGTH * float(s["a"])))
 
