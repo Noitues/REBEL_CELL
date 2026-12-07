@@ -9,10 +9,11 @@ const L = require("./fw_load.js");
 const { FW } = L.load();
 const GOLD = path.join(__dirname, "golden"), only = process.argv[2] || "";
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-let bad = 0, steps = 0, files = 0;
+let bad = 0, steps = 0, files = 0; const CFG0 = JSON.parse(JSON.stringify(FW.CFG));
 const fail = (f, n, what) => { bad++; if (bad <= 20) console.error(`MISMATCH ${f} step ${n}: ${what}`); };
 for (const f of fs.readdirSync(GOLD).sort()) { if (!/^\d\d_/.test(f) || !f.includes(only)) continue; files++;
   const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8"));
+  Object.assign(FW.CFG, CFG0, g.cfg || {});/* a lever fight sets some levers off their defaults */
   const s = FW.newFight(g.enemy, g.seed, g.family, g.deck, { mode: g.mode });
   if (!eq(L.digest(FW, s), g.start)) fail(f, 0, "start");
   g.steps.forEach((st, n) => { steps++;
@@ -22,6 +23,7 @@ for (const f of fs.readdirSync(GOLD).sort()) { if (!/^\d\d_/.test(f) || !f.inclu
       if (!eq(r.ev.map(e => [e.k, e.i, e.o || "", e.late ? 1 : 0]), st.events)) fail(f, n + 1, "events"); }
     if (!eq(L.digest(FW, s), st.digest)) fail(f, n + 1, "digest"); });
   if (s.outcome !== g.end.outcome || s.turn !== g.end.turn || !eq(s, g.end.state)) fail(f, "end", "end state"); }
+Object.assign(FW.CFG, CFG0);
 if (!only) { const o = JSON.parse(fs.readFileSync(path.join(GOLD, "offers.json"), "utf8")).offers;
   for (const x of o) { const run = FW.newRun(x.family, x.seed, ""); const o1 = FW.offer(run); if (!eq(o1, x.after_fight_1) || !eq(FW.rewardPool(run), x.reward_pool)) fail("offers.json", x.family + "/" + x.seed, "offer 1"); FW.take(run, x.taken); if (!eq(FW.offer(run), x.after_fight_2)) fail("offers.json", x.family + "/" + x.seed, "offer 2"); } }
 console.log(`${files} fights, ${steps} steps replayed: ${bad ? bad + " MISMATCHES" : "all equal, preview = result"}`);

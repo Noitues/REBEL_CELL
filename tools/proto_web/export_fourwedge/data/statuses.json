@@ -29,12 +29,36 @@
    "leaves": "-1 per action",
    "hook": "ON_ACT",
    "sides": "CORP"
+  },
+  "WEAKENED": {
+   "reading": 1,
+   "family": "JAM",
+   "leaves": "-1 per action it takes",
+   "hook": "ON_ACT",
+   "sides": "BOTH"
+  },
+  "TOXIN": {
+   "reading": 1,
+   "family": "DRAIN",
+   "leaves": "-1 per heal turned",
+   "hook": "ON_HEAL",
+   "sides": "BOTH"
+  },
+  "EXPOSED": {
+   "reading": 1,
+   "family": "MARK",
+   "leaves": "-1 per tick",
+   "hook": "ON_HIT, ON_TICK",
+   "sides": "BOTH"
   }
  },
  "reading_statuses": [
   "VIRUS",
   "JAM",
-  "MARK"
+  "MARK",
+  "WEAKENED",
+  "TOXIN",
+  "EXPOSED"
  ],
  "wedge_states": [
   {

@@ -76,7 +76,10 @@
    "grow": [
     "KILLLIST",
     "PAINT",
-    "EXECUTE"
+    "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT"
    ],
    "idea": "pick a wedge, everyone piles on",
    "counter_enemy": ""
@@ -89,7 +92,8 @@
    "grow": [
     "BLACKOUT",
     "SCRAMBLE",
-    "SHORTCIRCUIT"
+    "SHORTCIRCUIT",
+    "WEAKENED"
    ],
    "idea": "switch their wedges off",
    "counter_enemy": ""
@@ -141,7 +145,8 @@
    "grow": [
     "OVERDRAW",
     "TRIAGE",
-    "LIFELINE"
+    "LIFELINE",
+    "TOXIN"
    ],
    "idea": "the action goes to the other side",
    "counter_enemy": ""

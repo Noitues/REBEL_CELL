@@ -28,3 +28,5 @@ var cascade: bool = false
 var follow: bool = false
 var ramp: bool = false
 var counter: bool = false
+## EXPLOIT sits on the wedge: its value is +cfg.exploit for each different status on the wedge it lands on.
+var exploit: bool = false

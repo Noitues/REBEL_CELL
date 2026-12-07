@@ -163,7 +163,7 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			for j in range(s.wedges.size()):
 				var t: FwWedge = s.wedges[j]
 				if t.o == FwResolver.C and int(t.st[FwResolver.VIRUS]) > 0:
-					t.hp -= int(t.st[FwResolver.VIRUS])
+					t.hp -= int(t.st[FwResolver.VIRUS]) + FwResolver.ex(c, t)
 					FwResolver.take(s, c, j)
 			s.queue.clear()
 		"DETONATE":
@@ -191,32 +191,48 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 				var t3: FwWedge = s.wedges[j]
 				if t3.o != FwResolver.C:
 					continue
-				var soak: int = mini(t3.blk, cfg.firestorm)
+				var storm: int = cfg.firestorm + FwResolver.ex(c, t3)
+				var soak: int = mini(t3.blk, storm)
 				t3.blk -= soak
-				if cfg.firestorm > soak:
-					t3.hp -= cfg.firestorm - soak
+				if storm > soak:
+					t3.hp -= storm - soak
 					FwResolver.take(s, c, j)
 			s.queue.clear()
 		"SPIKE":
-			var soaked: int = mini(w.blk, cfg.spike)
+			var hurt: int = cfg.spike + FwResolver.ex(c, w)
+			var soaked: int = mini(w.blk, hurt)
 			w.blk -= soaked
-			w.hp -= cfg.spike - soaked
+			w.hp -= hurt - soaked
 			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"SCRAMBLE":
 			var n: int = int(w.st[FwResolver.JAM])
 			if n > 0:
 				for x in FwResolver.reach_of(s, c, slot, 1, true, false):
-					if not s.wedges[x].res.get(FwResolver.JAM, false):
-						s.wedges[x].st[FwResolver.JAM] = mini(cfg.st_max, int(s.wedges[x].st[FwResolver.JAM]) + n)
+					var u: FwWedge = s.wedges[x]
+					if u.o != FwResolver.C or u.res.get(FwResolver.JAM, false):
+						continue
+					u.st[FwResolver.JAM] = mini(cfg.st_max, int(u.st[FwResolver.JAM]) + n)
+					FwResolver.side_fx(s, c, u)
+					FwResolver.take(s, c, x)
+			s.queue.clear()
 		"PAINT":
 			if not w.res.get(FwResolver.MARK, false):
 				w.st[FwResolver.MARK] = mini(cfg.st_max, int(w.st[FwResolver.MARK]) + cfg.paint)
+				FwResolver.side_fx(s, c, w)
+				FwResolver.take(s, c, slot)
+				s.queue.clear()
 		"BLACKOUT":
 			w.st[FwResolver.JAM] = mini(cfg.st_max, int(w.st[FwResolver.JAM]) + cfg.blackout)
+			FwResolver.side_fx(s, c, w)
+			FwResolver.take(s, c, slot)
+			s.queue.clear()
 		"HAYWIRE":
 			var add: int = cfg.haywire_needle if s.pointed(slot, cfg) else cfg.haywire
 			w.st[FwResolver.HAYWIRE] = mini(cfg.st_max, int(w.st[FwResolver.HAYWIRE]) + add)
+			FwResolver.side_fx(s, c, w)
+			FwResolver.take(s, c, slot)
+			s.queue.clear()
 		"PUPPET":
 			if int(w.st[FwResolver.JAM]) > 0:
 				w.st[FwResolver.JAM] = int(w.st[FwResolver.JAM]) - 1
@@ -225,7 +241,9 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			s.queue.clear()
 			s.late = []
 		"TRIAGE":
-			w.hp = mini(w.max_hp, w.hp + cfg.triage)
+			FwResolver.heal_on(c, w, cfg.triage)
+			FwResolver.take(s, c, slot)
+			s.queue.clear()
 		"EXECUTE":
 			w.hp = 0
 			FwResolver.take(s, c, slot)

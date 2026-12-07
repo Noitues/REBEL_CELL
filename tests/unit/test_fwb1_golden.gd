@@ -5,10 +5,13 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 502
-const EXPECTED_FIGHTS: int = 28
+const EXPECTED_STEPS: int = 708
+const EXPECTED_FIGHTS: int = 35
+## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
+const EXPECTED_LEVER_FIGHTS: int = 7
 const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
 	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "board"]
+const CFG_NAMES: Dictionary = {"sideEffect": "side_effect", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle", "haywireNeedle": "haywire_needle", "shortCircuit": "short_circuit"}
 
 var _content: FwContent = null
 
@@ -24,8 +27,11 @@ func test_every_golden_step_and_end_state_replays_from_its_own_state() -> void:
 	var steps: int = 0
 	var passed: int = 0
 	var ends: int = 0
+	var levers: int = 0
 	for row in index["fights"]:
 		var fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + String(row["file"])))
+		if not (fight["cfg"] as Dictionary).is_empty():
+			levers += 1
 		var r: Dictionary = _replay(String(row["file"]), fight)
 		starts += int(r["start"])
 		steps += int(r["steps"])
@@ -35,6 +41,7 @@ func test_every_golden_step_and_end_state_replays_from_its_own_state() -> void:
 	var fights: int = (index["fights"] as Array).size()
 	print("FWB2 golden: start digests %d/%d, steps %d/%d, end states %d/%d" % [starts, fights, passed, steps, ends, fights])
 	assert_eq(bad, [], "first differences")
+	assert_eq(levers, EXPECTED_LEVER_FIGHTS)
 	assert_eq(starts, EXPECTED_FIGHTS)
 	assert_eq(steps, EXPECTED_STEPS)
 	assert_eq(passed, EXPECTED_STEPS)
@@ -67,7 +74,8 @@ func _replay(file: String, f: Dictionary) -> Dictionary:
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))
-	var s: FwState = FwFight.new_fight(_content, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
+	var content: FwContent = _content_with(f["cfg"])
+	var s: FwState = FwFight.new_fight(content, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
 	if _same(FwFight.digest(s), f["start"]):
 		out["start"] = 1
 	else:
@@ -80,12 +88,12 @@ func _replay(file: String, f: Dictionary) -> Dictionary:
 		out["steps"] += 1
 		var verdict: String = ""
 		if step.has("play"):
-			if not FwPlay.play(s, _content, int(step["play"][0]), int(step["play"][1])):
+			if not FwPlay.play(s, content, int(step["play"][0]), int(step["play"][1])):
 				verdict = "play refused (%s)" % String(step["card"])
 			elif not _same(FwFight.digest(s), step["digest"]):
 				verdict = "after %s: %s" % [String(step["card"]), _first_diff(FwFight.digest(s), step["digest"])]
 		else:
-			var r: Dictionary = FwResolver.end_turn(s, _content)
+			var r: Dictionary = FwResolver.end_turn(s, content)
 			if not _same(r["board"], step["board"]):
 				verdict = "SEND IT board: %s" % _board_diff(r["board"], step["board"])
 			elif not _same(r["events"], step["events"]):
@@ -119,11 +127,31 @@ func _end_diff(s: FwState, want: Dictionary) -> String:
 	for j in range(s.wedges.size()):
 		var w: FwWedge = s.wedges[j]
 		var e: Dictionary = st["w"][j]
-		var got: Array = [w.o, w.t, w.hp, w.max_hp, w.blk, w.kb, w.st["VIRUS"], w.st["JAM"], w.st["MARK"], w.st["HAYWIRE"], FwFight.BUFF_SEPARATOR.join(w.b)]
-		var exp: Array = [e["o"], e["t"], e["hp"], e["max"], e["blk"], e["kb"], e["st"]["VIRUS"], e["st"]["JAM"], e["st"]["MARK"], e["st"]["HAYWIRE"], FwFight.BUFF_SEPARATOR.join(e["b"])]
+		var got: Array = [w.o, w.t, w.hp, w.max_hp, w.blk, w.kb, FwFight.BUFF_SEPARATOR.join(w.b)]
+		var exp: Array = [e["o"], e["t"], e["hp"], e["max"], e["blk"], e["kb"], FwFight.BUFF_SEPARATOR.join(e["b"])]
+		for k in _content.status_ids:
+			got.append(w.st[k])
+			exp.append(e["st"][k])
 		if not _same(got, exp):
 			return "wedge %d got %s want %s" % [j, JSON.stringify(got), JSON.stringify(_norm(exp))]
 	return ""
+
+
+## The shipped content with the fight's levers set (a lever fight): a copy of the config, the shared one is never touched.
+func _content_with(cfg: Dictionary) -> FwContent:
+	if cfg.is_empty():
+		return _content
+	var c := FwContent.new()
+	c.cfg = _content.cfg.duplicate(true)
+	c.enemies = _content.enemies
+	c.cards = _content.cards
+	c.status_ids = _content.status_ids
+	c.statuses = _content.statuses
+	for k in cfg.keys():
+		var field: String = String(CFG_NAMES.get(k, String(k)))
+		assert_true(field in c.cfg, "lever %s exists" % field)
+		c.cfg.set(field, int(cfg[k]))
+	return c
 
 
 func _same(a: Variant, b: Variant) -> bool:

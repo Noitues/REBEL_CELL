@@ -58,6 +58,12 @@ const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
 @export var sterile: int = 0
 @export var boot_jam: int = 0
 @export var boot_jam_needle: int = 0
+## Status phase 1 levers (v17): what EXPOSED adds to every damage, what WEAKENED takes off an action, EXPLOIT's bonus per different status on
+## the target, SIDE EFFECT's damage per status you apply.
+@export var exposed: int = 0
+@export var weakened: int = 0
+@export var exploit: int = 0
+@export var side_effect: int = 0
 ## The export's generator: seeded state = (seed * rng_seed_mul) as int32; each draw adds rng_step. Words of 32 bits.
 @export var rng_seed_mul: int = 0
 @export var rng_step: int = 0

@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v16d** (phase 0 vocabulary),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v17** (status phase 1: WEAKENED, TOXIN, EXPOSED; rules in ENGINE_ORDER.md section E),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -17,7 +17,7 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | file | content |
 |---|---|
 | `ENGINE_ORDER.md` | setup, playing a card, SEND IT step by step, the late step, the tick, the wheel turning, enrage |
-| `data/cards.json` | 65 cards: cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
+| `data/cards.json` | 70 cards: cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
 | `data/statuses.json` | the four statuses (reading, leaves, hook, sides), the cap, the sixteen named wedge states with their condition (incl. the guard states REFLECTING, COUNTER, MIRROR, LEECH of tag sheet v3), two flags without a sheet name |
 | `data/families.json` | twelve families (class, signature, grow cards, counter enemy), the pool, the starter deck, the uncommon list (powers are rare, the rest common) |
 | `data/targets.json` | the eight targets, with the two that are not in the tag sheet yet: `TG_ANY_WEDGE`, `TG_WEAK_CORP_WEDGE` |
@@ -25,12 +25,13 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | `data/config.json` | lever defaults (`FW.CFG`), needles, type order, fight setup, run structure |
 | `data/rng.json` | the generator and shuffle source, seeding, sample hands for four seeds |
 | `data/export_info.json` | engine label and hash, counts, anything not covered |
-| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 28 fights, 502 steps; 11 won, 17 lost |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 35 fights, 708 steps; 14 won, 21 lost. The last 7 (`_lever`) run with levers off their defaults |
 | `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
 | `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
 
 ## Goldens
-A fight file: `enemy`, `seed`, `family`, `mode`, `deck` (start with `newFight(enemy, seed, family, deck, {mode})`),
+A fight file: `enemy`, `seed`, `family`, `mode`, `cfg`, `deck` (set the levers in `cfg` on the config, `{}` = all defaults, then start with
+`newFight(enemy, seed, family, deck, {mode})`; reset the levers after the fight),
 `start` (digest), `steps`, `end` (outcome, turn, the full state object). A step is either
 - `{"play":[hand index, wedge slot or -1], "card": id, "digest": ...}`, or
 - `{"end":1, "events": [[kind, slot, owner, late]...], "board": ..., "digest": ...}`: SEND IT, then the wheel turns.
@@ -41,7 +42,12 @@ Digest layout (`FW.digest`, the board unpacked):
 `[turn, rot, energy, enrage, rng, hand, draw, discard, powers (sorted), spoils, draw bonus, next spin shown, recycle card,
 anchor, belt used, integrity, integrity shields, down, (unused), board]`, and
 `board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
-just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp wall mode, (unused), drain guard, first letter of its type]`.
+just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp wall mode, (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED]` (v17: the three new counts are
+appended, so fields 0..17 are where they were).
+
+Lever fights (v17): `hot 2`, `probe 2`, `cascade 2`, `firestorm 2`, `sterile 2`, `weakened 2`, and `exposed 2 + exploit 2 +
+sideEffect 2`. Each was kept only because its lever card was played and the fight ends in a different state than with the
+defaults, so a port that reads a lever wrongly fails it.
 
 Coverage: every card is played at least once; every status lands on a corp wedge; every named state occurs; all six
 enemies and the three integrity modes; wins and losses; wedges taken both ways; late actions, skips, ticks, enrage.
@@ -55,9 +61,8 @@ most 6 extra actions, BLAST at most +3, EXECUTE below 3 health, TRIAGE 3, OVERDR
 with 2 free shields, reward rarity 60 / 37 / 3.
 
 ## NOT in this export
-- The phase 1 statuses (WEAKENED, TOXIN, EXPOSED) and every later one; the counts and triggers that come with them
-  (per different status, when you apply a status). Phase 1 is being built in the browser now and will arrive as a new
-  export with new goldens.
+- The phase 2 and 3 statuses (THORNS, CORRODE, CHARGED, BURN, REGEN, PLATING, MIRRORED). Phase 1 is IN since v17.
+  EXPLOIT and SIDE EFFECT are draft cards that carry the count and the trigger; the designer has not played them.
 - Data-driven decay: `leaves` / `hook` in `statuses.json` describe each status; the rule is hand-written in the
   resolver (ENGINE_ORDER C3.3, C4, C7).
 - Card rules as data: each card's effect is code in `info`, `doAct` and `play`. `cards.json` carries ids, numbers that

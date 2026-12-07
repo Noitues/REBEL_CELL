@@ -55,7 +55,11 @@
   "cascade": 1,
   "sterile": 1,
   "bootJam": 1,
-  "bootJamNeedle": 2
+  "bootJamNeedle": 2,
+  "exposed": 1,
+  "weakened": 1,
+  "exploit": 1,
+  "sideEffect": 1
  },
  "type_order": [
   "HEAL",

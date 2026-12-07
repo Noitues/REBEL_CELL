@@ -2045,11 +2045,11 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 6 or c.cards.size() != 65: return fails + 1
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 6 or c.cards.size() != 70: return fails + 1
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
-	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle"]:
+	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle", "exposed", "weakened", "exploit", "side_effect"]:
 		if int(c.cfg.get(lever)) <= 0:
 			print("FWB3 lever not imported: ", lever)
 			fails += 1

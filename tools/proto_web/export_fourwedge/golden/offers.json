@@ -254,7 +254,7 @@
     "BOOTSTRAP",
     "MEDIC",
     "SURGE",
-    "OVERDRAW"
+    "TRIAGE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -264,7 +264,7 @@
     "SURGE",
     "MEDIC",
     "OVERDRIVE",
-    "PROBE"
+    "FORTIFY"
    ],
    "reward_pool": [
     "BATTERY",
@@ -283,6 +283,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -293,20 +294,20 @@
    "family": "block",
    "seed": 2,
    "after_fight_1": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY",
     "SURGE",
-    "COUNTER"
+    "OVERDRAW"
    ],
    "taken": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY"
    ],
    "after_fight_2": [
     "OVERDRIVE",
     "SURGE",
-    "WALLMODE",
-    "TRIAGE"
+    "MEDIC",
+    "TOXIN"
    ],
    "reward_pool": [
     "BATTERY",
@@ -325,6 +326,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -345,7 +347,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "COUNTER",
+    "OVERDRAW",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -367,6 +369,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -632,20 +635,20 @@
    "family": "mark",
    "seed": 1,
    "after_fight_1": [
-    "BATTERY",
-    "BLACKOUT",
+    "BOOTSTRAP",
+    "SCRAMBLE",
     "OVERDRIVE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "taken": [
-    "BATTERY",
-    "BLACKOUT"
+    "BOOTSTRAP",
+    "SCRAMBLE"
    ],
    "after_fight_2": [
     "SURGE",
     "BLACKOUT",
     "OVERDRIVE",
-    "BOOTSTRAP"
+    "PROBE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -661,9 +664,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -672,13 +679,13 @@
    "family": "mark",
    "seed": 2,
    "after_fight_1": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY",
     "OVERDRIVE",
-    "PAINT"
+    "EXPOSED"
    ],
    "taken": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY"
    ],
    "after_fight_2": [
@@ -701,9 +708,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -713,16 +724,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PAINT",
+    "EXPLOIT",
     "BOOTSTRAP",
     "PUPPET"
    ],
    "taken": [
     "SURGE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "after_fight_2": [
-    "PROBE",
+    "EXPOSED",
     "EXECUTE",
     "OVERDRIVE",
     "BATTERY"
@@ -741,9 +752,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -752,20 +767,20 @@
    "family": "disable",
    "seed": 1,
    "after_fight_1": [
-    "BATTERY",
-    "BLACKOUT",
+    "BOOTSTRAP",
+    "SCRAMBLE",
     "OVERDRIVE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "taken": [
-    "BATTERY",
-    "BLACKOUT"
+    "BOOTSTRAP",
+    "SCRAMBLE"
    ],
    "after_fight_2": [
     "SURGE",
     "BLACKOUT",
     "OVERDRIVE",
-    "BOOTSTRAP"
+    "PROBE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -781,9 +796,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -792,13 +811,13 @@
    "family": "disable",
    "seed": 2,
    "after_fight_1": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY",
     "OVERDRIVE",
-    "PAINT"
+    "EXPOSED"
    ],
    "taken": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY"
    ],
    "after_fight_2": [
@@ -821,9 +840,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -833,16 +856,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PAINT",
+    "EXPLOIT",
     "BOOTSTRAP",
     "PUPPET"
    ],
    "taken": [
     "SURGE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "after_fight_2": [
-    "PROBE",
+    "EXPOSED",
     "EXECUTE",
     "OVERDRIVE",
     "BATTERY"
@@ -861,9 +884,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -1136,20 +1163,20 @@
    "family": "haywire",
    "seed": 1,
    "after_fight_1": [
-    "BATTERY",
-    "BLACKOUT",
+    "BOOTSTRAP",
+    "SCRAMBLE",
     "OVERDRIVE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "taken": [
-    "BATTERY",
-    "BLACKOUT"
+    "BOOTSTRAP",
+    "SCRAMBLE"
    ],
    "after_fight_2": [
     "SURGE",
     "BLACKOUT",
     "OVERDRIVE",
-    "BOOTSTRAP"
+    "PROBE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -1165,9 +1192,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -1176,13 +1207,13 @@
    "family": "haywire",
    "seed": 2,
    "after_fight_1": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY",
     "OVERDRIVE",
-    "PAINT"
+    "EXPOSED"
    ],
    "taken": [
-    "BOOTSTRAP",
+    "PROBE",
     "BATTERY"
    ],
    "after_fight_2": [
@@ -1205,9 +1236,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -1217,16 +1252,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PAINT",
+    "EXPLOIT",
     "BOOTSTRAP",
     "PUPPET"
    ],
    "taken": [
     "SURGE",
-    "PAINT"
+    "EXPLOIT"
    ],
    "after_fight_2": [
-    "PROBE",
+    "EXPOSED",
     "EXECUTE",
     "OVERDRIVE",
     "BATTERY"
@@ -1245,9 +1280,13 @@
     "KILLLIST",
     "PAINT",
     "EXECUTE",
+    "EXPOSED",
+    "EXPLOIT",
+    "SIDEEFFECT",
     "BLACKOUT",
     "SCRAMBLE",
     "SHORTCIRCUIT",
+    "WEAKENED",
     "PUPPET",
     "FEEDBACK"
    ]
@@ -1259,7 +1298,7 @@
     "BOOTSTRAP",
     "MEDIC",
     "SURGE",
-    "OVERDRAW"
+    "TRIAGE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -1269,7 +1308,7 @@
     "SURGE",
     "MEDIC",
     "OVERDRIVE",
-    "PROBE"
+    "FORTIFY"
    ],
    "reward_pool": [
     "BATTERY",
@@ -1288,6 +1327,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -1298,20 +1338,20 @@
    "family": "drain",
    "seed": 2,
    "after_fight_1": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY",
     "SURGE",
-    "COUNTER"
+    "OVERDRAW"
    ],
    "taken": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY"
    ],
    "after_fight_2": [
     "OVERDRIVE",
     "SURGE",
-    "WALLMODE",
-    "TRIAGE"
+    "MEDIC",
+    "TOXIN"
    ],
    "reward_pool": [
     "BATTERY",
@@ -1330,6 +1370,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -1350,7 +1391,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "COUNTER",
+    "OVERDRAW",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -1372,6 +1413,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -1385,7 +1427,7 @@
     "BOOTSTRAP",
     "MEDIC",
     "SURGE",
-    "OVERDRAW"
+    "TRIAGE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -1395,7 +1437,7 @@
     "SURGE",
     "MEDIC",
     "OVERDRIVE",
-    "PROBE"
+    "FORTIFY"
    ],
    "reward_pool": [
     "BATTERY",
@@ -1414,6 +1456,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -1424,20 +1467,20 @@
    "family": "rewire",
    "seed": 2,
    "after_fight_1": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY",
     "SURGE",
-    "COUNTER"
+    "OVERDRAW"
    ],
    "taken": [
-    "PROBE",
+    "FORTIFY",
     "BATTERY"
    ],
    "after_fight_2": [
     "OVERDRIVE",
     "SURGE",
-    "WALLMODE",
-    "TRIAGE"
+    "MEDIC",
+    "TOXIN"
    ],
    "reward_pool": [
     "BATTERY",
@@ -1456,6 +1499,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",
@@ -1476,7 +1520,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "COUNTER",
+    "OVERDRAW",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -1498,6 +1542,7 @@
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
+    "TOXIN",
     "MEDIC",
     "WALLMODE",
     "SIGMODE",

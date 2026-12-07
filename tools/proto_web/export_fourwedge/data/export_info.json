@@ -1,12 +1,13 @@
 {
- "engine": "v16d, twelve families, phase 0 vocabulary 2026-12-06",
- "engine_block_sha256": "2542ef0f3b57d9e74d966c13d3abbedc3497f444b832fe62c36defb4a4427cc4",
- "cards": 65,
- "statuses": 4,
+ "engine": "v17, twelve families, status phase 1 2026-12-07",
+ "engine_block_sha256": "f5a1995947c3accd923ce1045f2e4cfe56cdf5862e4a456c4fa2a4830ebda82a",
+ "cards": 70,
+ "statuses": 7,
  "enemies": 6,
  "families": 12,
- "golden_fights": 28,
- "golden_steps": 502,
+ "golden_fights": 35,
+ "lever_fights": 7,
+ "golden_steps": 708,
  "candidates": 288,
  "not_covered": []
 }

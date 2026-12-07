@@ -105,3 +105,33 @@ The forecast (`preview`) runs this same function on a copy: preview = result.
    gets nothing. Under a needle a corp wedge also carries the enemy's signature status (in `info`, no buff needed).
 6. Your hand is discarded; draw `CFG.hand` + PROBE's bonus (reshuffle the discard pile when the draw pile is empty).
    RECYCLE's card comes back to the hand. Energy = `CFG.energy` + SPOILS + (CAPACITOR: what was left).
+
+## E. Status phase 1 (v17): what changed against v16d
+
+Three statuses join the list (`data/statuses.json`), each with a status card of the usual four readings (ATTACK adds 1
+per hit, DEFEND makes the guarded allies immune, HEAL cleanses, STATUS doubles). Cap `CFG.stMax` like the others; a
+taken wedge loses them; STERILE and DRAIN on a STATUS treat them like VIRUS, JAM and MARK.
+
+1. **WEAKENED n** (JAM family). When the wedge acts, that action's value is `max(0, value - CFG.weakened)`; the value is
+   the full one of step C3.2 (after DEADLINE and HOT). When the action is done, WEAKENED -1 (not if the wedge was taken
+   during it). A skipped (jammed) action does not use it up. FIRE NOW, DETONATE, PUPPET and late actions are actions.
+2. **TOXIN n** (DRAIN family). A heal that lands on the wedge is damage instead: health -(heal + EXPOSED bonus), block
+   does not stop it, TOXIN -1, then the break check. Heals: a HEAL action (the full value, also on a full-health
+   wedge), the LEECH guard's heal, DRAIN on an ATTACK healing itself (only when it dealt damage), TRIAGE. Never the core
+   (it is not healed at all). A HEAL action now cleanses the statuses it carries BEFORE it heals, so a HEAL holding the
+   TOXIN card cleans and then heals. A turned heal: no FOLLOW-UP repeat, no overheal block, no STERILE strip for that
+   target; its effect is `{j, d, b:0, tx:1}`. A wedge broken by its own side's heal changes sides like any other; it
+   does not count for RAMPAGE.
+3. **EXPOSED n** (MARK family). Every damage the wedge takes is +`CFG.exposed`: a hit (added after MARK, SHORT CIRCUIT
+   and FEEDBACK, before block), the reflect guard's return, a DRAIN heal's damage, a turned heal, the VIRUS tick,
+   PAYLOAD, FIRESTORM (added before block), SPIKE, SIDE EFFECT. Not costs (OVERDRAW) and not EXECUTE. In the tick step,
+   after a wedge's VIRUS: EXPOSED -1 (every wedge that holds it, virus or not).
+4. **Count, per different status** (`FW.kinds`): how many statuses of the list a wedge holds with a count above 0
+   (HAYWIRE counts). **EXPLOIT** (buff, draft): the action's value for each wedge it lands on is +`CFG.exploit` x that
+   count, read before the action touches the wedge (all four wedge types; a STATUS adds it to its "+value").
+5. **Trigger, when you apply a status.** **SIDE EFFECT** (power, draft): each time a status of yours lands on a corp
+   wedge, that wedge loses `CFG.sideEffect` (+ EXPOSED) health, block does not stop it, then the break check. It
+   fires once per status and per landing: a hit's statuses (not when a mirror sends them back, not when immune), a
+   STATUS action's doubling, DRAIN moving statuses, a COUNTERMEASURE guard's jam, CARRIER's spread, PAINT, BLACKOUT,
+   SCRAMBLE (each neighbor), HAYWIRE. A wedge broken this way by a STATUS action counts as broken by that action.
+6. Also changed: SCRAMBLE only spreads to wedges that are still the corp's; TRIAGE on a toxined wedge can break it.

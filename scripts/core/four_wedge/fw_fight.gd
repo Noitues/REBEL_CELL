@@ -11,11 +11,15 @@ const VIRUS: String = "VIRUS"
 const JAM: String = "JAM"
 const MARK: String = "MARK"
 const HAYWIRE: String = "HAYWIRE"
+const WEAKENED: String = "WEAKENED"
+const TOXIN: String = "TOXIN"
+const EXPOSED: String = "EXPOSED"
 const OWNER_PLAYER: String = "P"
 const OWNER_CORP: String = "C"
 const BUFF_SEPARATOR: String = ","
 ## The digest has one slot the engine no longer uses ("life") and one per wedge ("fu"); both read 0.
 const DIGEST_FIELDS: int = 20
+## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17).
 
 
 ## A new fight (ENGINE_ORDER A). `deck` = the card ids, `mode` = "" / "core" / "block", `integ` < 0 = the mode's default.
@@ -180,7 +184,7 @@ static func board_of(s: FwState) -> Array:
 	var ws: Array = []
 	for w in s.wedges:
 		ws.append([w.o, w.hp, w.blk, w.kb, w.st[VIRUS], w.st[JAM], w.st[MARK], BUFF_SEPARATOR.join(w.b), int(w.fl), int(w.rf), int(w.cm),
-			int(w.mir), int(w.hw), w.st[HAYWIRE], int(w.sd), w.fu, int(w.dr), w.t.left(1)])
+			int(w.mir), int(w.hw), w.st[HAYWIRE], int(w.sd), w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED]])
 	return [s.outcome, ws]
 
 
@@ -251,6 +255,10 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 		w.sd = int(r[14]) != 0
 		w.fu = int(r[15])
 		w.dr = int(r[16]) != 0
+		if r.size() > 20:
+			w.st[WEAKENED] = int(r[18])
+			w.st[TOXIN] = int(r[19])
+			w.st[EXPOSED] = int(r[20])
 		if i == core_slot_index:
 			w.core = true
 			w.max_hp = cfg.integrity

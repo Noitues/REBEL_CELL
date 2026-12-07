@@ -21,7 +21,7 @@ for (const k in FW.CARDS) { const c = FW.CARDS[k], t = FW.tagsOf(k), f = face[k]
     only_on: c.only || "", exhaust: !!c.x, converts_to: (L.engineConst(engineSrc, "CONV"))[k] || "", is_status: !!c.st,
     rule_text: CARDTXT[k] || "", readings: CARDFX[k] || null,
     face: { attack: f.attack, defend: f.defend, heal: f.heal, status: f.status, line: f.line, timing: f.timing, multiplier: f.multiplier, duration: f.duration, rewrites: f.rewrites } }; }
-put("cards.json", { note: "65 cards. plays_as: buff = sits on one of your wedges and is used up when the wedge acts; now = acts when played; power = lasts the fight. readings = [ATTACK, DEFEND, HEAL, STATUS] page text for a buff. The RULE of each card is in the engine (info / doAct / play); rule_text is the page's one-line wording.", cards });
+put("cards.json", { note: Object.keys(cards).length + " cards. plays_as: buff = sits on one of your wedges and is used up when the wedge acts; now = acts when played; power = lasts the fight. readings = [ATTACK, DEFEND, HEAL, STATUS] page text for a buff. The RULE of each card is in the engine (info / doAct / play); rule_text is the page's one-line wording.", cards });
 const STATE_DESC = { BLOCK: ["w.blk > 0", "soaks damage"], IMMUNE: ["w.res has a key", "that status cannot land on it"], FORTIFIED: ["w.blk > 0 and (w.kb > 0 or BULWARK on a wedge of yours)", "its block does not clear"],
   EMPOWERED: ["holds AMP, or corp offensive wedge while enrage > 0", "its action is +n"], HASTED: ["holds OVERCLOCK", "acts once more"], HOT: ["holds HOT", "each action after the first +2, +3, +4"],
   LATE: ["holds DELAY", "acts once more in the late step"], LOCKED_ON: ["holds LOCKON", "counts as under a needle"], CONVERTED: ["info(s,i).t differs from w.t (a mode card, or w.sd)", "acts as another wedge type this turn"],
@@ -68,7 +68,8 @@ function pick(s, policy, R, seen) { const mv = FW.moves(s); if (!mv.length) retu
   let best = null, bv = score(FW.preview(s).after);
   for (const m of mv) { const c = FW.clone(s); FW.play(c, m.h, m.i); const v = score(c.outcome ? c : FW.preview(c).after); if (v > bv) { bv = v; best = m; } }
   return best; }
-function record(spec) { const deck = deckOf(spec.family, spec.deck); const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode });
+const CFG0 = JSON.parse(JSON.stringify(FW.CFG));
+function record(spec) { Object.assign(FW.CFG, CFG0, spec.cfg || {}); const deck = deckOf(spec.family, spec.deck); const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode });
   const R = lcg(spec.seed * 977 + famIds.indexOf(spec.family) * 31 + enemyIds.indexOf(spec.enemy)), seen = {}, cov = {}, steps = [];
   const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
   cov["enemy:" + spec.enemy] = cov["mode:" + (spec.mode || "off")] = cov["family:" + spec.family] = 1; note();
@@ -78,7 +79,9 @@ function record(spec) { const deck = deckOf(spec.family, spec.deck); const s = F
       seen[k] = cov["card:" + k] = 1; note(); steps.push({ play: [m.h, m.i], card: k, digest: L.digest(FW, s) }); }
     if (s.outcome) break;
     const pv = FW.preview(s); const r = FW.endTurn(s); if (pv.board !== r.board) throw new Error("preview != result in " + JSON.stringify(spec));
-    for (const e of r.ev) { cov["event:" + e.k + (e.late ? ":late" : "")] = 1; for (const f of e.fx) if (f.flip) cov["take:" + f.flip] = 1; } note();
+    for (const e of r.ev) { cov["event:" + e.k + (e.late ? ":late" : "")] = 1; for (const f of e.fx) if (f.flip) cov["take:" + f.flip] = 1;
+      /* the guard states live inside SEND IT (set by a DEFEND / STATUS action, cleared when the wheel turns): read them from the event snapshots */
+      if (e.snap) for (const w of e.snap) { if (w.rf) cov["state:REFLECTING"] = 1; if (w.cm) cov["state:COUNTER"] = 1; if (w.mir) cov["state:MIRROR"] = 1; if (w.dr) cov["state:LEECH"] = 1; } } note();
     steps.push({ end: 1, events: r.ev.map(e => [e.k, e.i, e.o || "", e.late ? 1 : 0]), board: JSON.parse(r.board), digest: L.digest(FW, s) }); }
   cov["outcome:" + (s.outcome || "open")] = 1;
   return { spec, deck: deck || FW.STARTER(FW.FAMILIES[spec.family].sig), start, steps, end: { outcome: s.outcome, turn: s.turn, state: s }, cov: Object.keys(cov).sort() }; }
@@ -90,20 +93,31 @@ const recs = cands.map(record);
 const want = {}; for (const k in FW.CARDS) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + ":C"] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
 for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage"]) want[k] = 1;
 const have = {}, chosen = [];
+Object.assign(FW.CFG, CFG0);
 for (;;) { let best = -1, bn = 0; recs.forEach((r, i) => { if (chosen.includes(i)) return; const n = r.cov.filter(c => !have[c]).length; if (n > bn) { bn = n; best = i; } }); if (best < 0) break; chosen.push(best); for (const c of recs[best].cov) have[c] = 1; }
 for (const f of famIds) for (const pol of ["greedy", "cover"]) if (chosen.length < 36 && !chosen.some(i => recs[i].spec.family === f && recs[i].spec.policy === pol)) { const i = recs.findIndex((r, j) => !chosen.includes(j) && r.spec.family === f && r.spec.policy === pol); if (i >= 0) chosen.push(i); }
 chosen.sort((a, b) => a - b);
+/* lever fights: one or more levers off their defaults. A seed is kept only when its lever card was played and the fight ends in a different state than with the defaults. */
+const LEVERS = [["fire", "intake", { hot: 2 }, ["HOT"]], ["delay", "sepsis", { probe: 2 }, ["PROBE"]], ["chain", "firebreak", { cascade: 2 }, ["CASCADE"]], ["splash", "intake", { firestorm: 2 }, ["FIRESTORM"]],
+  ["virus", "purge", { sterile: 2 }, ["VIRUS"]], ["disable", "warden", { weakened: 2 }, ["WEAKENED"]], ["mark", "strike", { exposed: 2, exploit: 2, sideEffect: 2 }, ["EXPOSED", "EXPLOIT", "SIDEEFFECT"]]];
+const leverRecs = [], leverMiss = [];
+for (const [family, enemy, cfg, need] of LEVERS) { let got = null;
+  for (let seed = 1; seed <= 40 && !got; seed++) { const spec = { family, deck: "stack", policy: "cover", seed, enemy, mode: "" };
+    const a = record(Object.assign({ cfg }, spec)); if (!need.every(k => a.cov.includes("card:" + k))) continue;
+    const b = record(spec); if (JSON.stringify(a.end.state) !== JSON.stringify(b.end.state)) got = a; }
+  if (got) leverRecs.push(got); else leverMiss.push("lever:" + Object.keys(cfg).join("+")); }
+Object.assign(FW.CFG, CFG0);
 const index = []; let nsteps = 0;
-chosen.forEach((ri, n) => { const r = recs[ri]; const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "");
-  const head = { id, enemy: r.spec.enemy, seed: r.spec.seed, family: r.spec.family, mode: r.spec.mode, deck: r.deck, start: r.start };
+chosen.map(ri => recs[ri]).concat(leverRecs).forEach((r, n) => { const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "") + (r.spec.cfg ? "_lever" : "");
+  const head = { id, enemy: r.spec.enemy, seed: r.spec.seed, family: r.spec.family, mode: r.spec.mode, cfg: r.spec.cfg || {}, deck: r.deck, start: r.start };
   fs.writeFileSync(path.join(GOLD, id + ".json"), "{\n" + Object.keys(head).map(k => JSON.stringify(k) + ":" + JSON.stringify(head[k])).join(",\n") + ",\n\"steps\":[\n" + r.steps.map(x => JSON.stringify(x)).join(",\n") + "\n],\n\"end\":" + JSON.stringify(r.end) + "\n}\n");
-  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, covers: r.cov }); });
-const missing = Object.keys(want).filter(k => !have[k]);
+  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, cfg: r.spec.cfg || {}, covers: r.cov }); });
+const missing = Object.keys(want).filter(k => !have[k]).concat(leverMiss);
 /* reward offers: the four cards offered after fights 1 and 2 */
 const offers = []; for (const f of famIds) for (const seed of [1, 2, 3]) { const run = FW.newRun(f, seed, ""); const o1 = FW.offer(run); FW.take(run, o1.slice(0, 2)); offers.push({ family: f, seed, after_fight_1: o1, taken: o1.slice(0, 2), after_fight_2: FW.offer(run), reward_pool: FW.rewardPool(run) }); }
 fs.writeFileSync(path.join(GOLD, "offers.json"), JSON.stringify({ note: "FW.offer for a new run; the first two cards are taken after fight 1.", offers }, null, 1) + "\n");
-fs.writeFileSync(path.join(GOLD, "index.json"), JSON.stringify({ note: "Golden fights. A step is a play [hand index, wedge index or -1] or an end of turn (SEND IT + the wheel turning). digest = the state after the step (layout in README.md). board on an end step = the wheel right after SEND IT, before the wheel turns; the preview made before SEND IT gives the same board.", fights: index, covered: Object.keys(have).sort(), not_covered: missing }, null, 1) + "\n");
+fs.writeFileSync(path.join(GOLD, "index.json"), JSON.stringify({ note: "Golden fights. cfg = the levers set off their defaults for that fight (empty = all defaults; set them on FW.CFG before the fight, reset after). A step is a play [hand index, wedge index or -1] or an end of turn (SEND IT + the wheel turning). digest = the state after the step (layout in README.md). board on an end step = the wheel right after SEND IT, before the wheel turns; the preview made before SEND IT gives the same board.", fights: index, covered: Object.keys(have).sort(), not_covered: missing }, null, 1) + "\n");
 const info = { engine: (engineSrc.match(/Four-wedge fight engine \(([^)]*)\)/) || [])[1], engine_block_sha256: crypto.createHash("sha256").update(engineSrc).digest("hex"), cards: Object.keys(cards).length, statuses: Object.keys(FW.STATUSES).length,
-  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
+  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length + leverRecs.length, lever_fights: leverRecs.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
 put("export_info.json", info); console.log(JSON.stringify(info, null, 1));
 if (missing.length) { console.error("NOT COVERED: " + missing.join(", ")); process.exit(2); }

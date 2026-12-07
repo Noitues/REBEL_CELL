@@ -16,6 +16,9 @@ const VIRUS: String = "VIRUS"
 const JAM: String = "JAM"
 const MARK: String = "MARK"
 const HAYWIRE: String = "HAYWIRE"
+const WEAKENED: String = "WEAKENED"
+const TOXIN: String = "TOXIN"
+const EXPOSED: String = "EXPOSED"
 ## The mode cards in the export's order; the one on a wedge decides the type it acts as (the card's `converts_to`).
 const CONVERSION_CARDS: Array[String] = ["TURRET", "MEDIC", "WALLMODE", "SIGMODE"]
 const ARMED: String = "ARMED"
@@ -32,6 +35,39 @@ static func count(w: FwWedge, k: String) -> int:
 		if x == k:
 			n += 1
 	return n
+
+
+## EXPOSED: what it adds to every damage the wedge takes (a hit, a tick, card damage, a turned heal).
+static func ex(c: FwContent, t: FwWedge) -> int:
+	return c.cfg.exposed if int(t.st[EXPOSED]) > 0 else 0
+
+
+## How many different statuses wedge `t` holds (a count above 0), HAYWIRE included.
+static func kinds(c: FwContent, t: FwWedge) -> int:
+	var n: int = 0
+	for k in c.status_ids:
+		if int(t.st[k]) > 0:
+			n += 1
+	return n
+
+
+## A heal of `n` lands on `t`. TOXIN turns it into damage (block does not stop it; one TOXIN is used up). Returns the health restored, or
+## minus the damage dealt (the caller checks for the break).
+static func heal_on(c: FwContent, t: FwWedge, n: int) -> int:
+	if int(t.st[TOXIN]) > 0:
+		t.st[TOXIN] = int(t.st[TOXIN]) - 1
+		var d: int = n + ex(c, t)
+		t.hp -= d
+		return -d
+	var healed: int = mini(t.max_hp - t.hp, n)
+	t.hp += healed
+	return healed
+
+
+## SIDE EFFECT (ON_STATUS_APPLIED): a status of yours landed on corp wedge `t`; it takes damage, block does not stop it. The caller checks the break.
+static func side_fx(s: FwState, c: FwContent, t: FwWedge) -> void:
+	if s.powers.has("SIDEEFFECT") and t.o == C:
+		t.hp -= c.cfg.side_effect + ex(c, t)
 
 
 ## The status ids that count as statuses (reading 1): the ones a status card carries, sorted.
@@ -187,6 +223,7 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 	f.follow = count(w, "FOLLOWUP") > 0
 	f.ramp = count(w, "RAMPAGE") > 0
 	f.counter = count(w, "COUNTER") > 0
+	f.exploit = count(w, "EXPLOIT") > 0
 	return f
 
 
@@ -201,6 +238,8 @@ static func apply_status(s: FwState, c: FwContent, t: FwWedge, k: String, n: int
 			src.st[k] = mini(cap, int(src.st[k]) + amount)
 		return
 	t.st[k] = mini(cap, int(t.st[k]) + amount)
+	if src.o == P:
+		side_fx(s, c, t)
 
 
 ## A wedge at 0 changes sides (ENGINE_ORDER C5). Returns true when it did. The core never does: at 0 the operative is down.
@@ -251,7 +290,12 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 			s.queue.append(j)
 		if s.powers.has("CARRIER") and v > 0:
 			for x in reach_of(s, c, j, 1, false, false):
-				s.wedges[x].st[VIRUS] = mini(cfg.st_max, int(s.wedges[x].st[VIRUS]) + v)
+				var u: FwWedge = s.wedges[x]
+				if u.o != C:
+					continue
+				u.st[VIRUS] = mini(cfg.st_max, int(u.st[VIRUS]) + v)
+				side_fx(s, c, u)
+				take(s, c, x)
 	return true
 
 
@@ -299,19 +343,20 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		d += cfg.short_circuit
 	if own == C and t.o == C and s.powers.has("FEEDBACK"):
 		d += cfg.feedback
+	d += ex(c, t)
 	var blocked: int = mini(t.blk, d)
 	t.blk -= blocked
 	var hp0: int = t.hp
 	t.hp -= d - blocked
 	acc["dealt"] += mini(hp0, d - blocked)
 	if blocked > 0 and t.dr and not t.core:
-		var healed: int = mini(t.max_hp - t.hp, blocked)
-		if healed > 0:
-			t.hp += healed
+		heal_on(c, t, blocked)
 	if blocked > 0 and t.rf:
-		w.hp -= blocked
+		w.hp -= blocked + ex(c, w)
 	if t.cm:
 		w.st[JAM] = mini(cfg.st_max, int(w.st[JAM]) + cfg.counter)
+		if t.o == P:
+			side_fx(s, c, w)
 	for k in inf.sts:
 		apply_status(s, c, t, k, 1, w)
 	var over: int = -t.hp
@@ -326,6 +371,11 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 static func _dir_of(c: FwContent, i: int, j: int) -> int:
 	var n_wedges: int = c.cfg.wedges
 	return 1 if posmod(j - i, n_wedges) <= posmod(i - j, n_wedges) else -1
+
+
+## EXPLOIT: the action's value for the wedge it lands on is +cfg.exploit for each different status that wedge holds (read before the action touches it).
+static func _v_of(c: FwContent, inf: FwActInfo, val: int, t: FwWedge) -> int:
+	return val + (c.cfg.exploit * kinds(c, t) if inf.exploit else 0)
 
 
 ## One action of wedge `i` with the numbers `inf` (ENGINE_ORDER C4). `n` = how many actions it has made already this turn; `late` = the
@@ -343,7 +393,9 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	var tg: Array[int] = act_targets(s, c, i, inf)
 	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0}
 	var again: int = 0
-	var val: int = inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0)
+	# WEAKENED: this action is smaller (never below 0); one is used up when the action is done.
+	var wk: int = cfg.weakened if int(w.st[WEAKENED]) > 0 else 0
+	var val: int = maxi(0, inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0) - wk)
 	var stats: Array[String] = status_ids(c)
 	# DRAIN on a STATUS moves the statuses off your allies onto the enemies it reaches.
 	if inf.drain and ty == STATUS and not hay:
@@ -361,6 +413,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 					continue
 				for k in moved.keys():
 					apply_status(s, c, t, String(k), int(moved[k]), w)
+				if take(s, c, j):
+					acc["flips"] += 1
 	for j0 in tg:
 		if w.o != own or w.hp <= 0:
 			break
@@ -370,20 +424,21 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			if inf.follow and t.o != own and t.hp < t.max_hp:
 				again = 1
 			if hay or t.o != own:
-				_hit(s, c, i, inf, j, val + (w.blk if inf.reflect else 0), 0, acc)
+				_hit(s, c, i, inf, j, _v_of(c, inf, val, t) + (w.blk if inf.reflect else 0), 0, acc)
 		elif ty == DEFEND:
 			if inf.cascade and t.blk > 0:
 				var x: int = _next_of(s, c, i, j, _dir_of(c, i, j), true, "no_block", inf.sts)
 				if x >= 0:
 					j = x
 					t = s.wedges[j]
+			var vd: int = _v_of(c, inf, val, t)
 			if inf.follow and t.blk > 0:
 				again = 1
-			t.blk += val
+			t.blk += vd
 			if inf.drain:
 				t.dr = true
 			if late:
-				t.kb += val
+				t.kb += vd
 			if inf.reflect:
 				t.rf = true
 			if inf.counter:
@@ -394,8 +449,9 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 		elif ty == HEAL and inf.drain:
 			if t.o == own and not hay:
 				continue
-			t.hp -= val
-			acc["dealt"] += val
+			var dd: int = _v_of(c, inf, val, t) + ex(c, t)
+			t.hp -= dd
+			acc["dealt"] += dd
 			if take(s, c, j):
 				acc["flips"] += 1
 		elif ty == HEAL:
@@ -404,16 +460,21 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				if x2 >= 0:
 					j = x2
 					t = s.wedges[j]
-			var h: int = 0 if t.core else mini(t.max_hp - t.hp, val)
-			t.hp += h
-			if inf.follow and not t.core and t.hp < t.max_hp:
-				again = 1
-			if inf.reflect and val > h:
-				t.blk += val - h
+			# the cleanse comes first: a HEAL holding TOXIN is the antidote
 			for k in inf.sts:
 				t.st[k] = 0
+			var vh: int = _v_of(c, inf, val, t)
+			var h: int = 0 if t.core else heal_on(c, t, vh)
+			if h < 0:
+				# TOXIN turned the heal into damage: no repeat, no overheal block, no STERILE strip
+				take(s, c, j)
+				continue
+			if inf.follow and not t.core and t.hp < t.max_hp:
+				again = 1
+			if inf.reflect and vh > h:
+				t.blk += vh - h
 			if own == C and e.power == "STERILE":
-				for k in [VIRUS, JAM, MARK]:
+				for k in stats:
 					t.st[k] = maxi(0, int(t.st[k]) - cfg.sterile)
 		else:
 			if t.o == own and not hay:
@@ -433,13 +494,18 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 					if int(t.st[k]) > 0:
 						again = 1
 						break
+			var vs: int = _v_of(c, inf, val, t)
 			for k in inf.sts:
 				if t.res.get(k, false):
 					continue
 				if t.mir:
-					apply_status(s, c, t, k, 1 + val, w)
+					apply_status(s, c, t, k, 1 + vs, w)
 				else:
-					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + val + (cfg.amplifier if (own == P and s.powers.has("AMPLIFIER")) else 0))
+					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + vs + (cfg.amplifier if (own == P and s.powers.has("AMPLIFIER")) else 0))
+					if own == P:
+						side_fx(s, c, t)
+			if take(s, c, j):
+				acc["flips"] += 1
 	if inf.probe and own == P:
 		if ty == ATTACK:
 			s.draw_bonus += int(acc["hits"]) * cfg.probe
@@ -449,8 +515,10 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			s.draw_bonus += cfg.probe
 	if ty == STATUS and inf.reflect:
 		w.mir = true
-	if inf.drain and ty == ATTACK and w.o == own and w.hp > 0 and not w.core:
-		w.hp = mini(w.max_hp, w.hp + int(acc["dealt"]))
+	if inf.drain and ty == ATTACK and w.o == own and w.hp > 0 and not w.core and int(acc["dealt"]) > 0:
+		heal_on(c, w, int(acc["dealt"]))
+	if wk > 0 and int(w.st[WEAKENED]) > 0:
+		w.st[WEAKENED] = int(w.st[WEAKENED]) - 1
 	if w.o == own and w.hp <= 0:
 		take(s, c, i)
 	ev.append([EVENT_ACT, i, own, 1 if late else 0])
@@ -575,12 +643,14 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 	for j in range(s.wedges.size()):
 		var w3: FwWedge = s.wedges[j]
 		if int(w3.st[VIRUS]) > 0:
-			var d: int = int(w3.st[VIRUS])
+			var d: int = int(w3.st[VIRUS]) + ex(c, w3)
 			w3.hp -= d
 			if not (w3.o == C and s.powers.has("INCUBATE")):
 				w3.st[VIRUS] = int(w3.st[VIRUS]) - 1
 			ticked = true
 			take(s, c, j)
+		if int(w3.st[EXPOSED]) > 0:
+			w3.st[EXPOSED] = int(w3.st[EXPOSED]) - 1
 	s.queue.clear()
 	if ticked:
 		ev.append([EVENT_TICK, -1, "", 0])
