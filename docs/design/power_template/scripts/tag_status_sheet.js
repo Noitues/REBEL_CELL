@@ -71,13 +71,13 @@ add('PRIMED', 'STATE', 'REFLECT', 'Return', 'acts the moment a corp wedge hits i
 add('LOCKED_ON', 'STATE', 'AIM', 'Needle', 'counts as under a needle (acts twice)', 'Burst, Echo Form', SAME('same on all four'), 'NETRUN', 'EXISTS', 'CORE', '', '', 'the card LOCK-ON');
 add('CONVERTED', 'STATE', 'REWIRE', 'Convert', 'acts as another wedge type this turn', 'stances', ['TURRET MODE', 'WALL MODE', 'FIELD MEDIC', 'SIGNAL MODE'], 'NETRUN', 'EXISTS', 'CORE', '', '', 'the four MODE cards; STAND DOWN converts a corp wedge');
 add('SOLDERED', 'STATE', 'REWIRE', 'Solder', 'its conversion is permanent', 'Armaments, Forge', NA, 'NETRUN', 'CUT', '-', '', '', 'no per-wedge state since four-wedge v15: SOLDER (a power) changes the wedge\'s type for good; see the verb SOLDER');
-add('COPYING', 'STATE', 'REWIRE', 'Mirror', 'acts as a copy of the wedge on its left', 'Dual Wield', NA, 'NETRUN', 'NEW', 'EXP2', '', 'GQ2', 'MIRROR IMAGE (paper); renamed from MIRRORED to free MIRROR for the guard flag');
+add('COPYING', 'STATE', 'REWIRE', 'Mirror', 'acts as a copy of the wedge on its left', 'Dual Wield', NA, 'NETRUN', 'NEW', 'EXP2', '', '', 'MIRROR IMAGE (paper); renamed from MIRRORED, MIRROR is the guard flag (ruled 12-06, GQ2 A)');
 
 // ---------- GUARD FLAGS (four-wedge as built: a DEFEND holding the card guards its allies until the turn ends) ----------
 // Names proposed 12-06 (phase 0 follow-up); the stickers RFL, CTR, MIR already show on the wheel.
-add('REFLECTING', 'STATE', 'REFLECT', 'Return', 'a guarded wedge sends the damage its block stopped back to the attacker', 'Reflect (Regent), Flame Barrier', ['-', 'REFLECT on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', 'GUARDED (THORNS)', 'GQ1', 'the "reflect guard" flag (sticker RFL); THORNS is the phase-2 status with a fixed n');
+add('REFLECTING', 'STATE', 'REFLECT', 'Return', 'a guarded wedge sends the damage its block stopped back to the attacker', 'Reflect (Regent), Flame Barrier', ['-', 'REFLECT on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', 'GUARDED (THORNS)', '', 'the "reflect guard" flag (sticker RFL); stays separate from THORNS until phase 2 (ruled 12-06, GQ1 A)');
 add('COUNTER', 'STATE', 'REFLECT', 'Return', 'a corp wedge that hits a guarded wedge gets 1 jam', 'none', ['-', 'COUNTERMEASURE (DEFEND only)', '-', '-'], 'NETRUN', 'RENAME', 'CORE', '', 'M8, Q7', 'the "counter guard" flag (sticker CTR)');
-add('MIRROR', 'STATE', 'REFLECT', 'Guard', 'a status aimed at a guarded wedge goes back to the sender', 'Artifact, reflected', ['-', '-', '-', 'REFLECT on a STATUS wedge'], 'NETRUN', 'RENAME', 'CORE', 'RESISTANT', 'GQ2', 'the "mirror" flag (sticker MIR)');
+add('MIRROR', 'STATE', 'REFLECT', 'Guard', 'a status aimed at a guarded wedge goes back to the sender', 'Artifact, reflected', ['-', '-', '-', 'REFLECT on a STATUS wedge'], 'NETRUN', 'RENAME', 'CORE', 'RESISTANT', '', 'the "mirror" flag (sticker MIR); the flag keeps the word (ruled 12-06, GQ2 A)');
 add('LEECH', 'STATE', 'DRAIN', 'Drain', 'a guarded wedge restores health equal to the damage its block stopped', 'Reaper, lifesteal', ['-', 'DRAIN on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', '', '', 'the "drain guard" flag (ruled 12-04)');
 
 // ---------- WHEEL STATES (rules, not cards) ----------

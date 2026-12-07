@@ -18351,3 +18351,8 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
   LEECH (drain guard); MIRROR IMAGE's paper state renamed COPYING. Two designer questions on the page with defaults:
   GQ1 A keep REFLECTING and THORNS separate until phase 2; GQ2 A the flag is MIRROR.
 - Sheet 136 rows (has 90 -> target 117); template states refreshed by `scripts/tag_template_states.js`.
+
+## 2026-12-06 Guard-flag names ruled (relayed by the port coordinator; port DECISIONS 2026-12-06)
+- Designer: "1A 2A". GQ1 A: REFLECTING (the reflect guard flag) and THORNS stay separate until phase 2. GQ2 A: MIRROR is
+  the guard flag; MIRROR IMAGE's state is COPYING. Marked ruled in `data/tag_status_sheet.json` and on the review page
+  (7t9AFYCD3rHPkTVdvpqRM1 v4). Guard flags: REFLECTING, COUNTER, MIRROR, LEECH.
