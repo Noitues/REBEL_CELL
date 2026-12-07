@@ -5958,3 +5958,15 @@ to 5 px; SPILL kept as is.
 - Art side: the reference itself gets the brighter jammed corp icon (wheel generator + port kit re-export).
 - Accepted as is: paint effect, drips and pooling; Godot's brighter SEND IT glow outline (no longer a parity gap).
 - Moved to the fight screen build (shader work, B3): FORTIFY card chevron / gem dots and the "1" sticker texture.
+
+## 2026-12-07 Godot port pass 5 (FW5) review: pass 6
+- Designer, verbatim (on the FW5 sheet, with circles): "1. Card: The shield doesn't have the zine effect (red circle)
+  2. Wheel: See White Circles 1. Can we make the biohazard symbol more crisp and less blurry. 2. Circled is one of the
+  grease pen vs stencil number that is difficult to read 3. The red biohazard is super blurry, can we sharpen that up
+  too.  And reference a real biohazard symbol, currently it looks a little off."
+- Card: the FORTIFY gem (blue shield shape) lacks the halftone dot "zine" texture in Godot. Pass 6 draws it if it can be
+  done with the kit's textures; only if it truly needs the B3 shader does it stay deferred (2026-12-07 FW4 item 6).
+- Wheel: every biohazard (wedge glyph, status tags, red SEND IT stamp) drawn crisp, no blur.
+- The SEND IT number circled on mid_sendit_ours_attack (next to the shield tag) is a stencil stamp, not grease pen.
+- Art side (orchestrator ruling): the VIRUS symbol is redrawn to the real biohazard construction as one mask-free vector
+  path (cards and wheel generators, port kit), so Godot and the references share one exact shape.
