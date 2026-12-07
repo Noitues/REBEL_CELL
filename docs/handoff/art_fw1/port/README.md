@@ -76,3 +76,10 @@ Assets the port composites with its own seeds (ruling: not per-still composites)
 - refs/proof/: the 3-wedge proof of item 2 (all 17 regions): ours wedges are in band with the shipped tiles and with exact-seed noise; details and the failing tight-band regions (Edge raster floor) in PAINT_RECIPE.md section 5.
 - OUTLINES.md: white / yellow outline widths and alphas per SEND IT still. Not exported: see PAINT_RECIPE.md (corp scan / flash arcs are lighting, long polylines have no sprite; the spin flecks and wet streaks do not occur in the five stills).
 - refs/bands.json is now v3 (PK3): band = max(v2, Edge render of the exported vector vs PK1 PNG x 1.25) per region, `render_floor` per region, v2 kept under `v2`; export_bands_v3.py.
+
+## BIO1 (2026-12-07): the real biohazard symbol, one mask-free path
+VIRUS is drawn from ONE compound path everywhere (cards bioPic13 in fw1/wv1 fw13_lib.js, wheel tag glyphs, stamp): white body + the body grown by the old outline width as ink, fill-rule evenodd, no masks / clip paths
+(Godot's ThorVG ignores masks, so the fw_bio_glyph.gd rebuild is no longer needed: use the path directly). Built by `python tools/art_pipeline/port_export/bio_symbol.py [--js]` (needs shapely) ->
+refs/icons/biohazard.svg, biohazard_outline.svg, biohazard.json (body_d, outline_d, viewBox, outline_width, design). Coordinates = old pictogram frame (translate(0,4) scale(.56) baked in, symbol radius ~53 x 49).
+Construction (my reading of the 1966 Dow symbol, unit a = 10): arm disc r 4.3a at 4.2a, eye r 3.0a at 6.0a (breaks the disc edge -> pointed horns), centre dot 0.9a in a gap ring 1.5a, three 0.6a spoke gaps between arms.
+Where fill == ink (red SEND IT stamp) glyphWV draws the body only (`P.raw({solid:true})`). Re-exported: cards, wheel, wheel layers, params, icons (via export_vectors --only icons), vector cards for CARRIER INCUBATE PAYLOAD VIRUS, paint place, bands v3.

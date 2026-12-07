@@ -68,7 +68,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 71
+   "leaves": 62
   },
   {
    "role": "needles",
@@ -84,15 +84,15 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 113
+   "leaves": 107
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 18
+   "leaves": 12
   },
   {
    "role": "ui",
-   "leaves": 178
+   "leaves": 175
   }
  ],
  "layers": [
@@ -148,7 +148,7 @@
   },
   {
    "role": "wedge_st",
-   "leaves": 71,
+   "leaves": 62,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st.svg"
   },
   {
@@ -168,17 +168,17 @@
   },
   {
    "role": "forecast_pen",
-   "leaves": 113,
+   "leaves": 107,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/forecast_pen.svg"
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 18,
+   "leaves": 12,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/sendit_fx_top.svg"
   },
   {
    "role": "ui",
-   "leaves": 178,
+   "leaves": 175,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/ui.svg"
   }
  ],
@@ -390,7 +390,7 @@
   {
    "role": "wedge_st",
    "wedge": 6,
-   "leaves": 14,
+   "leaves": 11,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_06.svg"
   },
   {
@@ -402,7 +402,7 @@
   {
    "role": "wedge_st",
    "wedge": 8,
-   "leaves": 7,
+   "leaves": 4,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_08.svg"
   },
   {
@@ -414,7 +414,7 @@
   {
    "role": "wedge_st",
    "wedge": 11,
-   "leaves": 11,
+   "leaves": 8,
    "file": "refs/vector/wheel/mid_sendit_ours_attack/wedge_st_11.svg"
   }
  ],
