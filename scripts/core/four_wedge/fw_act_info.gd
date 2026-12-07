@@ -1,0 +1,30 @@
+class_name FwActInfo
+extends RefCounted
+## What one wedge will do this turn (the engine's `info`): the type it acts as, how many times, its value, reach and statuses. Read once
+## before the wedge's first action (tools/proto_web/export_fourwedge ENGINE_ORDER C3); the forecast and the real SEND IT use the same numbers.
+
+var type_name: String = ""
+var drain: bool = false
+var hay: bool = false
+var times: int = 1
+var amp: int = 0
+var sts: Array[String] = []
+var reach: int = 1
+var all: bool = false
+var pointed: bool = false
+var aim: bool = false
+var pred: bool = false
+var hot: bool = false
+var blast: int = 0
+var probe: bool = false
+## True when the wedge's action goes to the other side (ATTACK, STATUS, a drained HEAL).
+var ofs: bool = false
+var val: int = 0
+var bomb: bool = false
+var armed: bool = false
+var reflect: bool = false
+var delay: bool = false
+var cascade: bool = false
+var follow: bool = false
+var ramp: bool = false
+var counter: bool = false

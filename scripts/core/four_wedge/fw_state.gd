@@ -33,6 +33,13 @@ var integrity: int = 0
 var integrity_shields: int = 0
 var down: bool = false
 var life: int = 0
+## Resolver scratch (set and cleared inside one SEND IT; nothing of it carries between turns): your DELAY wedges for the late step
+## ([{i, info, n}]), the BREACH queue, wedges already acted this side, KILL LIST's used-this-turn flag, PREDATOR's fixed target (-2 = live).
+var late: Array = []
+var queue: Array[int] = []
+var done: Dictionary = {}
+var kill_list_used: bool = false
+var pred_target: int = -2
 
 
 func copy() -> FwState:

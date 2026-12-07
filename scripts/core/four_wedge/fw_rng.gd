@@ -43,6 +43,11 @@ func next_float() -> float:
 	return float((t ^ (t >> SHIFT_C)) & MASK) / float(WORD)
 
 
+## The next whole number in [0, n).
+func next_int(n: int) -> int:
+	return int(floor(next_float() * float(n)))
+
+
 ## Fisher-Yates from the end, one draw per swap, in place; returns `a`.
 func shuffle(a: Array) -> Array:
 	var i: int = a.size() - 1

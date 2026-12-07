@@ -1,15 +1,14 @@
 extends GutTest
-## FWB1 golden harness for the four-wedge core, part 1. Every fight of tools/proto_web/export_fourwedge/golden/ is set up from its
-## enemy, seed, family, mode and deck and the digest compared with the export's `start`. Then, for every SEND IT step that needs no
-## card effect, the wheel turning (spin, enrage, the corp's script, the new hand, energy) is replayed from the step's own board and the
-## digest compared. A step whose result needs a card effect or SEND IT is PENDING (the FWB2 list: card plays, SEND IT's resolver,
-## and the end steps that follow a PROBE / SPOILS / RECYCLE resolve). The first difference is named (file, step, field).
+## FWB1 + FWB2 golden harness for the four-wedge core. Every fight of tools/proto_web/export_fourwedge/golden/ is replayed FROM ITS OWN
+## STATE: set up from enemy, seed, family, mode and deck (start digest compared), then every step is applied to the core's own state,
+## not the golden's: a card play (digest compared), or SEND IT + the wheel turning (events, board before the wheel turns and digest
+## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-## Resolve-written fields the digest cannot give back: a power or buff that writes them makes the step pending.
-const RESOLVE_POWERS: Array[String] = ["SPOILS", "RECYCLE"]
-const RESOLVE_BUFFS: Array[String] = ["PROBE"]
-const MIN_ADVANCE_PASSING: int = 40
+const EXPECTED_STEPS: int = 502
+const EXPECTED_FIGHTS: int = 28
+const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
+	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "board"]
 
 var _content: FwContent = null
 
@@ -18,28 +17,28 @@ func before_all() -> void:
 	_content = FwContent.shared()
 
 
-func test_every_start_digest_and_turn_advance_matches() -> void:
+func test_every_golden_step_and_end_state_replays_from_its_own_state() -> void:
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + "index.json"))
 	var bad: Array[String] = []
 	var starts: int = 0
+	var steps: int = 0
 	var passed: int = 0
-	var pending_play: int = 0
-	var pending_resolve: int = 0
-	var pending_terminal: int = 0
+	var ends: int = 0
 	for row in index["fights"]:
 		var fight: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + String(row["file"])))
 		var r: Dictionary = _replay(String(row["file"]), fight)
 		starts += int(r["start"])
-		passed += int(r["advance"])
-		pending_play += int(r["play"])
-		pending_resolve += int(r["resolve"])
-		pending_terminal += int(r["terminal"])
+		steps += int(r["steps"])
+		passed += int(r["passed"])
+		ends += int(r["end"])
 		bad.append_array(r["bad"])
-	print("FWB1 golden: start digests %d, wheel-turn steps passing %d, pending: card plays %d, SEND IT needing a resolve effect %d, fight-ending SEND IT %d" % [
-		starts, passed, pending_play, pending_resolve, pending_terminal])
+	var fights: int = (index["fights"] as Array).size()
+	print("FWB2 golden: start digests %d/%d, steps %d/%d, end states %d/%d" % [starts, fights, passed, steps, ends, fights])
 	assert_eq(bad, [], "first differences")
-	assert_eq(starts, (index["fights"] as Array).size(), "every fight's start digest compared")
-	assert_gt(passed, MIN_ADVANCE_PASSING, "enough wheel-turn steps replay without card effects")
+	assert_eq(starts, EXPECTED_FIGHTS)
+	assert_eq(steps, EXPECTED_STEPS)
+	assert_eq(passed, EXPECTED_STEPS)
+	assert_eq(ends, EXPECTED_FIGHTS)
 
 
 func test_a_fight_copy_continues_with_the_same_stream() -> void:
@@ -64,62 +63,67 @@ func _starter() -> PackedStringArray:
 
 
 func _replay(file: String, f: Dictionary) -> Dictionary:
-	var out: Dictionary = {"start": 0, "advance": 0, "play": 0, "resolve": 0, "terminal": 0, "bad": []}
-	var enemy: String = String(f["enemy"])
-	var mode: String = String(f["mode"])
+	var out: Dictionary = {"start": 0, "steps": 0, "passed": 0, "end": 0, "bad": []}
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))
-	var s: FwState = FwFight.new_fight(_content, enemy, int(f["seed"]), String(f["family"]), deck, mode)
-	var core_idx: int = FwFight.core_slot(_content.enemies[enemy]) if mode == FwState.MODE_CORE else -1
+	var s: FwState = FwFight.new_fight(_content, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
 	if _same(FwFight.digest(s), f["start"]):
 		out["start"] = 1
 	else:
 		out["bad"].append("%s: start digest differs (%s)" % [file, _first_diff(FwFight.digest(s), f["start"])])
-	var prev: Array = f["start"]
+		return out
 	var n: int = 0
+	var stopped: bool = false
 	for step in f["steps"]:
 		n += 1
+		out["steps"] += 1
+		var verdict: String = ""
 		if step.has("play"):
-			out["play"] += 1
+			if not FwPlay.play(s, _content, int(step["play"][0]), int(step["play"][1])):
+				verdict = "play refused (%s)" % String(step["card"])
+			elif not _same(FwFight.digest(s), step["digest"]):
+				verdict = "after %s: %s" % [String(step["card"]), _first_diff(FwFight.digest(s), step["digest"])]
 		else:
-			var verdict: String = _end_step(file, n, f, step, prev, enemy, mode, core_idx, out)
-			if verdict != "":
-				out["bad"].append(verdict)
-		prev = step["digest"]
+			var r: Dictionary = FwResolver.end_turn(s, _content)
+			if not _same(r["board"], step["board"]):
+				verdict = "SEND IT board: %s" % _board_diff(r["board"], step["board"])
+			elif not _same(r["events"], step["events"]):
+				verdict = "SEND IT events differ: got %s want %s" % [JSON.stringify(r["events"]), JSON.stringify(step["events"])]
+			elif not _same(FwFight.digest(s), step["digest"]):
+				verdict = "after the wheel turns: %s" % _first_diff(FwFight.digest(s), step["digest"])
+		if verdict == "":
+			out["passed"] += 1
+		else:
+			out["bad"].append("%s step %d: %s" % [file, n, verdict])
+			stopped = true
+			break
+	if not stopped:
+		var end_diff: String = _end_diff(s, f["end"])
+		if end_diff == "":
+			out["end"] = 1
+		else:
+			out["bad"].append("%s end state: %s" % [file, end_diff])
 	return out
 
 
-## Replays one SEND IT step's wheel turning from the step's board; "" = fine (passed or pending), else the difference.
-func _end_step(file: String, n: int, f: Dictionary, step: Dictionary, prev: Array, enemy: String, mode: String, core_idx: int, out: Dictionary) -> String:
-	if String(step["board"][0]) != "":
-		out["terminal"] += 1
-		return ""
-	if _resolve_dependent(prev):
-		out["resolve"] += 1
-		return ""
-	var pre: Array = prev.duplicate(true)
-	pre[19] = step["board"]
-	# SEND IT writes the operative's integrity, its shields and "down"; the wheel turning leaves them as they are.
-	for i in [15, 16, 17]:
-		pre[i] = step["digest"][i]
-	var s: FwState = FwFight.from_digest(_content, pre, enemy, String(f["family"]), int(f["seed"]), mode, core_idx)
-	FwFight.advance(s, _content)
-	if _same(FwFight.digest(s), step["digest"]):
-		out["advance"] += 1
-		return ""
-	return "%s step %d (turn %d): %s" % [file, n, int(prev[0]), _first_diff(FwFight.digest(s), step["digest"])]
-
-
-func _resolve_dependent(prev: Array) -> bool:
-	for p in prev[8]:
-		if RESOLVE_POWERS.has(String(p)):
-			return true
-	for w in prev[19][1]:
-		for b in String(w[7]).split(","):
-			if RESOLVE_BUFFS.has(b):
-				return true
-	return false
+## The golden's end object (outcome, turn, the engine's full state) against the core's own final state.
+func _end_diff(s: FwState, want: Dictionary) -> String:
+	var st: Dictionary = want["state"]
+	if s.outcome != String(want["outcome"]) or s.turn != int(want["turn"]):
+		return "outcome / turn %s %d want %s %d" % [s.outcome, s.turn, String(want["outcome"]), int(want["turn"])]
+	var top: Dictionary = {"rng": s.rng.state, "rot": s.rot, "en": s.energy, "enr": s.enrage, "integ": s.integrity, "ib": s.integrity_shields}
+	for k in top:
+		if int(st[k]) != int(top[k]):
+			return "%s %d want %d" % [k, int(top[k]), int(st[k])]
+	for j in range(s.wedges.size()):
+		var w: FwWedge = s.wedges[j]
+		var e: Dictionary = st["w"][j]
+		var got: Array = [w.o, w.t, w.hp, w.max_hp, w.blk, w.kb, w.st["VIRUS"], w.st["JAM"], w.st["MARK"], w.st["HAYWIRE"], FwFight.BUFF_SEPARATOR.join(w.b)]
+		var exp: Array = [e["o"], e["t"], e["hp"], e["max"], e["blk"], e["kb"], e["st"]["VIRUS"], e["st"]["JAM"], e["st"]["MARK"], e["st"]["HAYWIRE"], FwFight.BUFF_SEPARATOR.join(e["b"])]
+		if not _same(got, exp):
+			return "wedge %d got %s want %s" % [j, JSON.stringify(got), JSON.stringify(_norm(exp))]
+	return ""
 
 
 func _same(a: Variant, b: Variant) -> bool:
@@ -138,16 +142,19 @@ func _norm(v: Variant) -> Variant:
 	return v
 
 
-const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
-	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "board"]
+func _board_diff(got: Array, want: Array) -> String:
+	if not _same(got[0], want[0]):
+		return "outcome %s want %s" % [JSON.stringify(got[0]), JSON.stringify(want[0])]
+	for j in range(got[1].size()):
+		if not _same(got[1][j], want[1][j]):
+			return "wedge %d got %s want %s" % [j, JSON.stringify(got[1][j]), JSON.stringify(_norm(want[1][j]))]
+	return "length"
 
 
 func _first_diff(got: Array, want: Array) -> String:
 	for i in range(mini(got.size(), want.size())):
 		if not _same(got[i], want[i]):
 			if i == 19:
-				for j in range(got[i][1].size()):
-					if not _same(got[i][1][j], want[i][1][j]):
-						return "board wedge %d got %s want %s" % [j, JSON.stringify(got[i][1][j]), JSON.stringify(_norm(want[i][1][j]))]
+				return _board_diff(got[i], want[i])
 			return "%s got %s want %s" % [DIGEST_NAMES[i], JSON.stringify(got[i]), JSON.stringify(_norm(want[i]))]
 	return "length"

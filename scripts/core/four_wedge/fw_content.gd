@@ -8,6 +8,8 @@ var cfg: FwConfigData = null
 var enemies: Dictionary = {}
 var cards: Dictionary = {}
 var status_ids: PackedStringArray = PackedStringArray()
+## Status id -> FwStatusData.
+var statuses: Dictionary = {}
 var _shared: bool = false
 
 static var _cache: FwContent = null
@@ -31,6 +33,7 @@ static func load_dir(dir: String) -> FwContent:
 	var ids: Array = []
 	for s in _all(dir + "status"):
 		ids.append((s as FwStatusData).proto_id)
+		c.statuses[(s as FwStatusData).proto_id] = s
 	ids.sort()
 	c.status_ids = PackedStringArray(ids)
 	return c
