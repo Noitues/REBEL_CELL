@@ -399,8 +399,8 @@ static func spray14(key: String, s: String) -> String:
 
 ## The generator's printed text element (tx).
 static func tx(x: float, y: float, t: String, o: Dictionary) -> String:
-	var s: String = "<text x=\"%s\" y=\"%s\" text-anchor=\"%s\" font-family='%s' font-weight=\"%s\" font-size=\"%s\" fill=\"%s\"" % [
-		f1(x), f1(y), o.get("anc", "middle"), o.get("f", glyphs()["FONTS"]["FUI"]), js(float(o.get("w", 800))), js(float(o.get("fs", 16))), o.get("c", "#fff")]
+	var s: String = "<text x=\"%s\" y=\"%s\" text-anchor=\"%s\" font-family=\"%s\" font-weight=\"%s\" font-size=\"%s\" fill=\"%s\"" % [
+		f1(x), f1(y), o.get("anc", "middle"), String(o.get("f", glyphs()["FONTS"]["FUI"])).replace("\"", "&quot;"), js(float(o.get("w", 800))), js(float(o.get("fs", 16))), o.get("c", "#fff")]
 	if o.has("ls"):
 		s += " letter-spacing=\"%s\"" % js(float(o["ls"]))
 	if o.has("st"):

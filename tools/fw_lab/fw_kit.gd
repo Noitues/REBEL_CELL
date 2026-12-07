@@ -13,6 +13,16 @@ const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "
 static var _json_cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
 static var _font_cache: Dictionary = {}
+## FWB6: generated wheel role layers (kit-relative path -> SVG text) that stand in for the kit's files. FwWheelView fills it from
+## FwWheelSvg; every reader of a wheel layer (svg_texture, FwSvgText, the camera) goes through kit_text().
+static var generated: Dictionary = {}
+
+
+## The text of a kit file (path relative to the kit folder), or its generated stand-in. Empty when neither exists.
+static func kit_text(rel: String) -> String:
+	if generated.has(rel):
+		return String(generated[rel])
+	return FileAccess.get_file_as_string("%s/%s" % [KIT_DIR, rel])
 
 
 ## A parsed kit JSON file (path relative to the kit folder). Empty Dictionary when missing.
@@ -122,14 +132,16 @@ static func card_layer(card_id: String, role: String) -> Texture2D:
 ## A kit SVG (path relative to the kit folder) rasterised at 1x, cached. Null when missing or unloadable.
 static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 	var key: String = "svg:%s:%s" % [rel, die_cut_px]
+	if generated.has(rel):
+		key += ":gen%d" % String(generated[rel]).hash()
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
+	var text: String = kit_text(rel)
 	var tex: Texture2D = null
-	if f != null:
+	if text != "":
 		var img := Image.new()
 		# ThorVG blurs the wvMist halo hard and cannot run the f14 spray stencil: drop the halo and the spray so the ink icons stay crisp
-		var raw: String = f.get_as_text()
+		var raw: String = text
 		if die_cut_px > 0.0:
 			raw = _restroke_die_cut(raw, die_cut_px)
 		if rel.begins_with("vector/wheel/"):

@@ -13,6 +13,9 @@ const CAPTION_ALPHA_GAIN := 2.0
 
 ## "bake" = FwWedgePaint + FwDripPass, "svg" = the kit's wedge_paint and drips layers (flat, filter-less).
 var paint_source: String = "bake"
+## FWB6: "gen" = the wheel's role layers (base, paper, ink, hub, stickers, needles) generated from the state by FwWheelSvg;
+## "kit" = the kit's per-still SVGs (the FW9 lab; in-band counts equal on the 5 stills, FWB6). Paint, drips, under splats (bake) and the pen (kit pen data) are not layers here.
+var layer_source: String = "gen"
 var state: Dictionary = {}
 var still_name: String = ""
 var _pen: FwPenLayer = null
@@ -32,6 +35,20 @@ func build(p_still: String) -> bool:
 	state = FwKit.still_state(p_still)
 	if state.is_empty():
 		return false
+	return _build_from_state()
+
+
+## FWB6: draws a live wheel model (FwWheelModel.from_fight) under the name `p_name`; the kit's per-still extras (pen, placements,
+## SEND IT lighting) are absent for a live state, so only the wheel's layers, paint and drips draw.
+func build_model(model: Dictionary, p_name: String = "live") -> bool:
+	still_name = p_name
+	state = model
+	layer_source = "gen"
+	return _build_from_state()
+
+
+func _build_from_state() -> bool:
+	_generate_layers()
 	var g: Dictionary = state.get("geometry", {})
 	_centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	_r0 = float(g.get("R0", 146))
@@ -49,7 +66,7 @@ func build(p_still: String) -> bool:
 	_pen = FwPenLayer.new()
 	add_child(_pen)
 	_overlay_nodes.append(_pen)
-	_pen.build(p_still)
+	_pen.build(still_name)
 	_add_captions()
 	_add_fx(FwSenditFx.Pass.TOP, cam_xf)
 	_add_placements("sendit_fx_top", false)
@@ -60,6 +77,19 @@ func build(p_still: String) -> bool:
 
 ## Rebuilds the bake / under-splat / drip lists from the per-wedge cache. A wedge is baked only when its key (angle, type, seed) is new
 ## or changed (UNREACHABLE item 8: the CPU bake never runs per frame, only when a wedge changes).
+func _generate_layers() -> void:
+	var prefix: String = "vector/wheel/%s/" % still_name
+	for k in FwKit.generated.keys():
+		if String(k).begins_with(prefix):
+			FwKit.generated.erase(k)
+	if layer_source != "gen":
+		return
+	var layers: Dictionary = FwWheelSvg.layers(FwWheelModel.from_kit_state(state))
+	for role: String in layers.keys():
+		if role != "full":   # full.svg stays the kit's: FwKnockHalo reads the pen's glyphs from it (the pen is not generated)
+			FwKit.generated[prefix + role + ".svg"] = layers[role]
+
+
 func _assemble_wedges() -> void:
 	_bakes.clear()
 	_drips.clear()
@@ -128,11 +158,11 @@ func _camera_xf() -> Transform2D:
 	if cam == 1.0:
 		return Transform2D.IDENTITY
 	# the exact camera the kit's layer SVGs carry (translate(x,y) scale(k) on the root group); the focus-point formula is the fallback
-	var f := FileAccess.open("%s/vector/wheel/%s/wedge_ink.svg" % [FwKit.KIT_DIR, still_name], FileAccess.READ)
-	if f != null:
+	var ink: String = FwKit.kit_text("vector/wheel/%s/wedge_ink.svg" % still_name)
+	if ink != "":
 		var re := RegEx.new()
 		re.compile("<g transform=\"translate\\((-?[0-9.]+),(-?[0-9.]+)\\) scale\\(([0-9.]+)\\)\"")
-		var m: RegExMatch = re.search(f.get_as_text())
+		var m: RegExMatch = re.search(ink)
 		if m != null:
 			var k: float = float(m.get_string(3))
 			return Transform2D(0.0, Vector2(k, k), 0.0, Vector2(float(m.get_string(1)), float(m.get_string(2))))

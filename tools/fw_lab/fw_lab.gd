@@ -3,12 +3,13 @@ extends Node
 ## FW1 lab root: builds the FORTIFY card and the four-wedge wheel from the PK1 kit, and (windowed) captures them to PNG at the
 ## reference sizes. Run through tools/run_windowed.py, never a bare windowed godot:
 ##   python tools/run_windowed.py --log <log> -- res://tools/fw_lab/fw_lab.tscn -- --capture-dir=D:/rc_tmp/captures/fw1/shots
-## Optional: --still=<name> (one wheel still), --card=<ID>, --no-cards, --no-wheel. Without --capture-dir the lab just shows the
+## Optional: --layers=kit (FWB6: the kit per-still SVGs instead of FwWheelSvg), --live (FWB6: also the live golden-01 turn-2 wheel), --still=<name> (one wheel still), --card=<ID>, --no-cards, --no-wheel. Without --capture-dir the lab just shows the
 ## first still. Fixed states only; the lab changes no game state.
 
 const WHEEL_SIZE := Vector2i(1920, 1080)
 const SETTLE_FRAMES := 4
 const DEFAULT_CARD := "FORTIFY"
+const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_starter_cover_s1_core.json"
 
 
 func _ready() -> void:
@@ -42,7 +43,33 @@ func _capture_all(out_dir: String, args: Dictionary) -> void:
 		if args.has("still"):
 			stills = [String(args["still"])]
 		for s in stills:
-			await capture_still(s, "%s/wheel_%s.png" % [out_dir, s], String(args.get("paint", "bake")))
+			await capture_still(s, "%s/wheel_%s.png" % [out_dir, s], String(args.get("paint", "bake")), String(args.get("layers", "gen")))
+	if args.has("live"):
+		await capture_live("%s/wheel_live_golden01_t2.png" % out_dir)
+
+
+## FWB6 item 4: the live proof. Golden fight 01 (tools/proto_web/export_fourwedge/golden) set up and played to turn 2 (its first card
+## play, then SEND IT and the wheel turning), drawn through FwWheelModel + FwWheelSvg, captured like a still.
+func capture_live(path: String) -> String:
+	var c: FwContent = FwContent.shared()
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_01))
+	var deck := PackedStringArray()
+	for k in f["deck"]:
+		deck.append(String(k))
+	var s: FwState = FwFight.new_fight(c, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
+	var st: Dictionary = f["steps"][0]
+	FwPlay.play(s, c, int(st["play"][0]), int(st["play"][1]))
+	FwResolver.end_turn(s, c)
+	var view := FwWheelView.new()
+	var sv := SubViewport.new()
+	sv.size = WHEEL_SIZE
+	sv.transparent_bg = false
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(sv)
+	sv.add_child(view)
+	view.build_model(FwWheelModel.from_fight(s, c), "live")
+	print("fw_lab: live golden 01 turn ", s.turn, " rot ", s.rot)
+	return await _grab(sv, path)
 
 
 ## Bakes the card once to a texture (FwCardView.baked_texture) and saves that texture as PNG. Returns the saved path (empty on failure).
@@ -60,9 +87,10 @@ func capture_card(card_id: String, path: String) -> String:
 
 
 ## Renders one wheel still at the capture size (1920x1080, opaque) and saves it.
-func capture_still(still: String, path: String, paint_source: String = "bake") -> String:
+func capture_still(still: String, path: String, paint_source: String = "bake", layer_source: String = "gen") -> String:
 	var view := FwWheelView.new()
 	view.paint_source = paint_source
+	view.layer_source = layer_source
 	var sv := SubViewport.new()
 	sv.size = WHEEL_SIZE
 	sv.transparent_bg = false

@@ -135,3 +135,21 @@ func test_live_fight_draws_every_role() -> void:
 	for role: String in PARITY_ROLES:
 		assert_gt(FwSvgCanon.leaves(String(gen[role])).size(), 0, role)
 	assert_string_contains(String(gen["hub"]), "TURN 2")
+
+
+func test_lab_view_draws_generated_layers() -> void:
+	var view := FwWheelView.new()
+	view.layer_source = "gen"
+	add_child_autofree(view)
+	assert_true(view.build("idle"))
+	assert_true(FwKit.generated.has("vector/wheel/idle/hub.svg"), "the lab reads the generated hub")
+	assert_not_null(FwKit.layer("idle", "wedge_ink"))
+	var c: FwContent = FwContent.shared()
+	var live := FwWheelView.new()
+	add_child_autofree(live)
+	assert_true(live.build_model(FwWheelModel.from_fight(golden_01_turn2(c), c), "live_test"))
+	assert_not_null(FwKit.layer("live_test", "needles"))
+	assert_gt(FwSvgText.items("live_test", "hub").size(), 0, "hub words parsed from the generated layer")
+	for k in FwKit.generated.keys():
+		if String(k).contains("/live_test/"):
+			FwKit.generated.erase(k)

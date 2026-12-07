@@ -22,13 +22,14 @@ static func items(still: String, role: String) -> Array[Dictionary]:
 
 ## Parsed text items of any kit SVG (path relative to the kit folder), cached.
 static func items_at(rel: String) -> Array[Dictionary]:
-	if _cache.has(rel):
-		return _cache[rel]
+	var text: String = FwKit.kit_text(rel)
+	var key: String = "%s:%d" % [rel, text.hash()]
+	if _cache.has(key):
+		return _cache[key]
 	var out: Array[Dictionary] = []
-	var f := FileAccess.open("%s/%s" % [FwKit.KIT_DIR, rel], FileAccess.READ)
-	if f != null:
-		out = parse(f.get_as_text())
-	_cache[rel] = out
+	if text != "":
+		out = parse(text)
+	_cache[key] = out
 	return out
 
 
