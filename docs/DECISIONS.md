@@ -5907,3 +5907,18 @@ to 5 px; SPILL kept as is.
 - 5C title colour = the family's type colour: CLOVER hub white, UNIQUE the card's own colour, CHANGE-WEDGE the wedge's
   colour, POWER orange, NOW its NOW colour (FW20 sheet C). Known weak case: crimson title on a crimson wedge
   (TURRET MODE); the designer picked C knowing it.
+
+## 2026-12-06 WV5 review + EXECUTE token: drips pool at the edge, spin as is, ticks only, titles as is
+- Designer, verbatim: "1. Execute: revert the image to before version. Increase the size of the heart with the number
+  inside so it reads better. Basically normal 3 size yhen add a heart 2. For the drip effect, make sure we use the shader
+  approach developed previously when in godot. 3. For the spin drip effect, dont fling the paint as far out
+  Answers: 1. A 2. A 3. B 4. B"
+- EXECUTE: the guillotine image goes back to its pre-FW20 version (this replaces FW20 ruling 4A: steel blade / no
+  basket / black zine). "<3": the 3 at the normal stencil number size, with the heart grown around it (chevron stays).
+- Gravity drips: 1A, drips run down and stop at the wedge's die-cut edge, pooling there.
+- In Godot the drips use the per-pixel drip pass from the notebook rounds (NB1g, `DripPass`,
+  scripts/ui/kit/notebook_art/drip_pass.gd on art/notebook-nb1 @ 9eca36563): a drip starts only under paint pixels, in that
+  pixel's colour. Port note; the concept clips only need to match that behaviour.
+- Wet-paint spin: fling outward less (streaks stay near the rim). 2A spin length as is (no extra turn).
+- Spin end: 3B new corp buffs get a pen tick only (no arrows); the THREAT keeps its circle + arrow.
+- Card titles: 4B leave as is (no lighter tint for CASCADE, ANCHOR, HAYWIRE, SIGNAL MODE).
