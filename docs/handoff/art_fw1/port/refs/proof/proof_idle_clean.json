@@ -1,0 +1,2072 @@
+{
+ "real": {
+  "in_band": 11,
+  "total": 17,
+  "regions": {
+   "wedge_01": {
+    "pixels": 29917,
+    "blur_mean": 0.84,
+    "blur_p99": 2.511,
+    "edge_ssim": 0.9968,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 25.81,
+     "blur_p99": 74.4,
+     "edge_ssim_min": 0.634,
+     "worst_reseed": {
+      "blur_mean": 20.647,
+      "blur_p99": 59.52,
+      "edge_ssim": 0.7072
+     },
+     "pixels": 29917,
+     "id": 1
+    }
+   },
+   "wedge_02": {
+    "pixels": 31567,
+    "blur_mean": 1.869,
+    "blur_p99": 40.906,
+    "edge_ssim": 0.9554,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": true,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.44,
+     "blur_p99": 41.39,
+     "edge_ssim_min": 0.9606,
+     "worst_reseed": {
+      "blur_mean": 1.156,
+      "blur_p99": 33.111,
+      "edge_ssim": 0.9685
+     },
+     "pixels": 31567,
+     "id": 2
+    }
+   },
+   "wedge_03": {
+    "pixels": 27153,
+    "blur_mean": 2.174,
+    "blur_p99": 41.644,
+    "edge_ssim": 0.9461,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.89,
+     "blur_p99": 24.35,
+     "edge_ssim_min": 0.9774,
+     "worst_reseed": {
+      "blur_mean": 0.713,
+      "blur_p99": 19.48,
+      "edge_ssim": 0.9819
+     },
+     "pixels": 27153,
+     "id": 3
+    }
+   },
+   "wedge_04": {
+    "pixels": 31362,
+    "blur_mean": 0.805,
+    "blur_p99": 3.513,
+    "edge_ssim": 0.9964,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 22.53,
+     "blur_p99": 61.32,
+     "edge_ssim_min": 0.6931,
+     "worst_reseed": {
+      "blur_mean": 18.021,
+      "blur_p99": 49.056,
+      "edge_ssim": 0.7545
+     },
+     "pixels": 31362,
+     "id": 4
+    }
+   },
+   "wedge_05": {
+    "pixels": 28459,
+    "blur_mean": 0.81,
+    "blur_p99": 2.26,
+    "edge_ssim": 0.9964,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 29.81,
+     "blur_p99": 80.01,
+     "edge_ssim_min": 0.6618,
+     "worst_reseed": {
+      "blur_mean": 23.849,
+      "blur_p99": 64.011,
+      "edge_ssim": 0.7294
+     },
+     "pixels": 28459,
+     "id": 5
+    }
+   },
+   "wedge_06": {
+    "pixels": 29148,
+    "blur_mean": 1.155,
+    "blur_p99": 14.251,
+    "edge_ssim": 0.9662,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 2.24,
+     "blur_p99": 41.15,
+     "edge_ssim_min": 0.9364,
+     "worst_reseed": {
+      "blur_mean": 1.789,
+      "blur_p99": 32.923,
+      "edge_ssim": 0.9491
+     },
+     "pixels": 29148,
+     "id": 6
+    }
+   },
+   "wedge_07": {
+    "pixels": 28057,
+    "blur_mean": 0.978,
+    "blur_p99": 4.01,
+    "edge_ssim": 0.9961,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 28.64,
+     "blur_p99": 80.23,
+     "edge_ssim_min": 0.5676,
+     "worst_reseed": {
+      "blur_mean": 22.91,
+      "blur_p99": 64.18,
+      "edge_ssim": 0.6541
+     },
+     "pixels": 28057,
+     "id": 7
+    }
+   },
+   "wedge_08": {
+    "pixels": 31798,
+    "blur_mean": 1.857,
+    "blur_p99": 35.134,
+    "edge_ssim": 0.9483,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 32.05,
+     "edge_ssim_min": 0.9607,
+     "worst_reseed": {
+      "blur_mean": 1.077,
+      "blur_p99": 25.639,
+      "edge_ssim": 0.9686
+     },
+     "pixels": 31798,
+     "id": 8
+    }
+   },
+   "wedge_09": {
+    "pixels": 29147,
+    "blur_mean": 2.039,
+    "blur_p99": 42.617,
+    "edge_ssim": 0.9466,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 36.59,
+     "edge_ssim_min": 0.9683,
+     "worst_reseed": {
+      "blur_mean": 1.081,
+      "blur_p99": 29.27,
+      "edge_ssim": 0.9746
+     },
+     "pixels": 29147,
+     "id": 9
+    }
+   },
+   "wedge_10": {
+    "pixels": 30412,
+    "blur_mean": 0.815,
+    "blur_p99": 2.529,
+    "edge_ssim": 0.9951,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 23.31,
+     "blur_p99": 65.5,
+     "edge_ssim_min": 0.6721,
+     "worst_reseed": {
+      "blur_mean": 18.648,
+      "blur_p99": 52.399,
+      "edge_ssim": 0.7377
+     },
+     "pixels": 30412,
+     "id": 10
+    }
+   },
+   "wedge_11": {
+    "pixels": 31178,
+    "blur_mean": 0.75,
+    "blur_p99": 2.737,
+    "edge_ssim": 0.9964,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 20.0,
+     "blur_p99": 63.05,
+     "edge_ssim_min": 0.6834,
+     "worst_reseed": {
+      "blur_mean": 16.0,
+      "blur_p99": 50.44,
+      "edge_ssim": 0.7467
+     },
+     "pixels": 31178,
+     "id": 11
+    }
+   },
+   "wedge_12": {
+    "pixels": 32962,
+    "blur_mean": 2.469,
+    "blur_p99": 39.635,
+    "edge_ssim": 0.933,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.92,
+     "blur_p99": 31.85,
+     "edge_ssim_min": 0.9395,
+     "worst_reseed": {
+      "blur_mean": 1.538,
+      "blur_p99": 25.481,
+      "edge_ssim": 0.9516
+     },
+     "pixels": 32962,
+     "id": 12
+    }
+   },
+   "hub": {
+    "pixels": 26853,
+    "blur_mean": 0.583,
+    "blur_p99": 15.226,
+    "edge_ssim": 0.9723,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 3.97,
+     "blur_p99": 45.05,
+     "edge_ssim_min": 0.7279,
+     "worst_reseed": {
+      "blur_mean": 3.175,
+      "blur_p99": 36.044,
+      "edge_ssim": 0.7823
+     },
+     "pixels": 26853,
+     "id": 20
+    }
+   },
+   "needles": {
+    "pixels": 12986,
+    "blur_mean": 1.244,
+    "blur_p99": 9.727,
+    "edge_ssim": 0.9255,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.019,
+      "blur_p99": 0.151,
+      "edge_ssim": 0.9999
+     },
+     "pixels": 12986,
+     "id": 21
+    }
+   },
+   "tags": {
+    "pixels": 31049,
+    "blur_mean": 1.588,
+    "blur_p99": 18.045,
+    "edge_ssim": 0.9681,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 4.28,
+     "blur_p99": 36.81,
+     "edge_ssim_min": 0.8281,
+     "worst_reseed": {
+      "blur_mean": 3.427,
+      "blur_p99": 29.45,
+      "edge_ssim": 0.8625
+     },
+     "pixels": 31049,
+     "id": 22
+    }
+   },
+   "drips": {
+    "pixels": 7684,
+    "blur_mean": 1.002,
+    "blur_p99": 2.7,
+    "edge_ssim": 0.9943,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 37.5,
+     "blur_p99": 94.51,
+     "edge_ssim_min": 0.1028,
+     "worst_reseed": {
+      "blur_mean": 29.998,
+      "blur_p99": 75.605,
+      "edge_ssim": 0.2822
+     },
+     "pixels": 7684,
+     "id": 23
+    }
+   },
+   "wheel_ring_gaps": {
+    "pixels": 37648,
+    "blur_mean": 0.201,
+    "blur_p99": 2.679,
+    "edge_ssim": 0.9985,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 6.4,
+     "blur_p99": 63.55,
+     "edge_ssim_min": 0.6646,
+     "worst_reseed": {
+      "blur_mean": 5.123,
+      "blur_p99": 50.844,
+      "edge_ssim": 0.7317
+     },
+     "pixels": 37648,
+     "id": 30
+    }
+   }
+  }
+ },
+ "world": {
+  "in_band": 11,
+  "total": 17,
+  "regions": {
+   "wedge_01": {
+    "pixels": 29917,
+    "blur_mean": 1.124,
+    "blur_p99": 5.858,
+    "edge_ssim": 0.976,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 25.81,
+     "blur_p99": 74.4,
+     "edge_ssim_min": 0.634,
+     "worst_reseed": {
+      "blur_mean": 20.647,
+      "blur_p99": 59.52,
+      "edge_ssim": 0.7072
+     },
+     "pixels": 29917,
+     "id": 1
+    }
+   },
+   "wedge_02": {
+    "pixels": 31567,
+    "blur_mean": 2.034,
+    "blur_p99": 40.906,
+    "edge_ssim": 0.9507,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": true,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.44,
+     "blur_p99": 41.39,
+     "edge_ssim_min": 0.9606,
+     "worst_reseed": {
+      "blur_mean": 1.156,
+      "blur_p99": 33.111,
+      "edge_ssim": 0.9685
+     },
+     "pixels": 31567,
+     "id": 2
+    }
+   },
+   "wedge_03": {
+    "pixels": 27153,
+    "blur_mean": 2.313,
+    "blur_p99": 41.644,
+    "edge_ssim": 0.9436,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.89,
+     "blur_p99": 24.35,
+     "edge_ssim_min": 0.9774,
+     "worst_reseed": {
+      "blur_mean": 0.713,
+      "blur_p99": 19.48,
+      "edge_ssim": 0.9819
+     },
+     "pixels": 27153,
+     "id": 3
+    }
+   },
+   "wedge_04": {
+    "pixels": 31362,
+    "blur_mean": 1.872,
+    "blur_p99": 11.431,
+    "edge_ssim": 0.9681,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 22.53,
+     "blur_p99": 61.32,
+     "edge_ssim_min": 0.6931,
+     "worst_reseed": {
+      "blur_mean": 18.021,
+      "blur_p99": 49.056,
+      "edge_ssim": 0.7545
+     },
+     "pixels": 31362,
+     "id": 4
+    }
+   },
+   "wedge_05": {
+    "pixels": 28459,
+    "blur_mean": 1.91,
+    "blur_p99": 11.878,
+    "edge_ssim": 0.9677,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 29.81,
+     "blur_p99": 80.01,
+     "edge_ssim_min": 0.6618,
+     "worst_reseed": {
+      "blur_mean": 23.849,
+      "blur_p99": 64.011,
+      "edge_ssim": 0.7294
+     },
+     "pixels": 28459,
+     "id": 5
+    }
+   },
+   "wedge_06": {
+    "pixels": 29148,
+    "blur_mean": 1.365,
+    "blur_p99": 14.947,
+    "edge_ssim": 0.9629,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 2.24,
+     "blur_p99": 41.15,
+     "edge_ssim_min": 0.9364,
+     "worst_reseed": {
+      "blur_mean": 1.789,
+      "blur_p99": 32.923,
+      "edge_ssim": 0.9491
+     },
+     "pixels": 29148,
+     "id": 6
+    }
+   },
+   "wedge_07": {
+    "pixels": 28057,
+    "blur_mean": 2.124,
+    "blur_p99": 8.43,
+    "edge_ssim": 0.9678,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 28.64,
+     "blur_p99": 80.23,
+     "edge_ssim_min": 0.5676,
+     "worst_reseed": {
+      "blur_mean": 22.91,
+      "blur_p99": 64.18,
+      "edge_ssim": 0.6541
+     },
+     "pixels": 28057,
+     "id": 7
+    }
+   },
+   "wedge_08": {
+    "pixels": 31798,
+    "blur_mean": 2.218,
+    "blur_p99": 35.134,
+    "edge_ssim": 0.9393,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 32.05,
+     "edge_ssim_min": 0.9607,
+     "worst_reseed": {
+      "blur_mean": 1.077,
+      "blur_p99": 25.639,
+      "edge_ssim": 0.9686
+     },
+     "pixels": 31798,
+     "id": 8
+    }
+   },
+   "wedge_09": {
+    "pixels": 29147,
+    "blur_mean": 2.067,
+    "blur_p99": 42.596,
+    "edge_ssim": 0.9458,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 36.59,
+     "edge_ssim_min": 0.9683,
+     "worst_reseed": {
+      "blur_mean": 1.081,
+      "blur_p99": 29.27,
+      "edge_ssim": 0.9746
+     },
+     "pixels": 29147,
+     "id": 9
+    }
+   },
+   "wedge_10": {
+    "pixels": 30412,
+    "blur_mean": 2.138,
+    "blur_p99": 8.861,
+    "edge_ssim": 0.9705,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 23.31,
+     "blur_p99": 65.5,
+     "edge_ssim_min": 0.6721,
+     "worst_reseed": {
+      "blur_mean": 18.648,
+      "blur_p99": 52.399,
+      "edge_ssim": 0.7377
+     },
+     "pixels": 30412,
+     "id": 10
+    }
+   },
+   "wedge_11": {
+    "pixels": 31178,
+    "blur_mean": 1.729,
+    "blur_p99": 8.5,
+    "edge_ssim": 0.9751,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 20.0,
+     "blur_p99": 63.05,
+     "edge_ssim_min": 0.6834,
+     "worst_reseed": {
+      "blur_mean": 16.0,
+      "blur_p99": 50.44,
+      "edge_ssim": 0.7467
+     },
+     "pixels": 31178,
+     "id": 11
+    }
+   },
+   "wedge_12": {
+    "pixels": 32962,
+    "blur_mean": 2.925,
+    "blur_p99": 40.147,
+    "edge_ssim": 0.924,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.92,
+     "blur_p99": 31.85,
+     "edge_ssim_min": 0.9395,
+     "worst_reseed": {
+      "blur_mean": 1.538,
+      "blur_p99": 25.481,
+      "edge_ssim": 0.9516
+     },
+     "pixels": 32962,
+     "id": 12
+    }
+   },
+   "hub": {
+    "pixels": 26853,
+    "blur_mean": 0.583,
+    "blur_p99": 15.226,
+    "edge_ssim": 0.9723,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 3.97,
+     "blur_p99": 45.05,
+     "edge_ssim_min": 0.7279,
+     "worst_reseed": {
+      "blur_mean": 3.175,
+      "blur_p99": 36.044,
+      "edge_ssim": 0.7823
+     },
+     "pixels": 26853,
+     "id": 20
+    }
+   },
+   "needles": {
+    "pixels": 12986,
+    "blur_mean": 1.244,
+    "blur_p99": 9.727,
+    "edge_ssim": 0.9255,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.019,
+      "blur_p99": 0.151,
+      "edge_ssim": 0.9999
+     },
+     "pixels": 12986,
+     "id": 21
+    }
+   },
+   "tags": {
+    "pixels": 31049,
+    "blur_mean": 1.624,
+    "blur_p99": 18.045,
+    "edge_ssim": 0.9676,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 4.28,
+     "blur_p99": 36.81,
+     "edge_ssim_min": 0.8281,
+     "worst_reseed": {
+      "blur_mean": 3.427,
+      "blur_p99": 29.45,
+      "edge_ssim": 0.8625
+     },
+     "pixels": 31049,
+     "id": 22
+    }
+   },
+   "drips": {
+    "pixels": 7684,
+    "blur_mean": 1.571,
+    "blur_p99": 6.999,
+    "edge_ssim": 0.9818,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 37.5,
+     "blur_p99": 94.51,
+     "edge_ssim_min": 0.1028,
+     "worst_reseed": {
+      "blur_mean": 29.998,
+      "blur_p99": 75.605,
+      "edge_ssim": 0.2822
+     },
+     "pixels": 7684,
+     "id": 23
+    }
+   },
+   "wheel_ring_gaps": {
+    "pixels": 37648,
+    "blur_mean": 0.75,
+    "blur_p99": 12.573,
+    "edge_ssim": 0.9898,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 6.4,
+     "blur_p99": 63.55,
+     "edge_ssim_min": 0.6646,
+     "worst_reseed": {
+      "blur_mean": 5.123,
+      "blur_p99": 50.844,
+      "edge_ssim": 0.7317
+     },
+     "pixels": 37648,
+     "id": 30
+    }
+   }
+  },
+  "vs_real_edge_render": {
+   "in_band": 17,
+   "regions": {
+    "wedge_01": {
+     "pixels": 29917,
+     "blur_mean": 1.275,
+     "blur_p99": 5.923,
+     "edge_ssim": 0.9769,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 25.81,
+      "blur_p99": 74.4,
+      "edge_ssim_min": 0.634,
+      "worst_reseed": {
+       "blur_mean": 20.647,
+       "blur_p99": 59.52,
+       "edge_ssim": 0.7072
+      },
+      "pixels": 29917,
+      "id": 1
+     }
+    },
+    "wedge_02": {
+     "pixels": 31567,
+     "blur_mean": 0.251,
+     "blur_p99": 7.654,
+     "edge_ssim": 0.9953,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.44,
+      "blur_p99": 41.39,
+      "edge_ssim_min": 0.9606,
+      "worst_reseed": {
+       "blur_mean": 1.156,
+       "blur_p99": 33.111,
+       "edge_ssim": 0.9685
+      },
+      "pixels": 31567,
+      "id": 2
+     }
+    },
+    "wedge_03": {
+     "pixels": 27153,
+     "blur_mean": 0.179,
+     "blur_p99": 4.816,
+     "edge_ssim": 0.9981,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 0.89,
+      "blur_p99": 24.35,
+      "edge_ssim_min": 0.9774,
+      "worst_reseed": {
+       "blur_mean": 0.713,
+       "blur_p99": 19.48,
+       "edge_ssim": 0.9819
+      },
+      "pixels": 27153,
+      "id": 3
+     }
+    },
+    "wedge_04": {
+     "pixels": 31362,
+     "blur_mean": 1.698,
+     "blur_p99": 11.03,
+     "edge_ssim": 0.9718,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 22.53,
+      "blur_p99": 61.32,
+      "edge_ssim_min": 0.6931,
+      "worst_reseed": {
+       "blur_mean": 18.021,
+       "blur_p99": 49.056,
+       "edge_ssim": 0.7545
+      },
+      "pixels": 31362,
+      "id": 4
+     }
+    },
+    "wedge_05": {
+     "pixels": 28459,
+     "blur_mean": 1.901,
+     "blur_p99": 11.518,
+     "edge_ssim": 0.9701,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 29.81,
+      "blur_p99": 80.01,
+      "edge_ssim_min": 0.6618,
+      "worst_reseed": {
+       "blur_mean": 23.849,
+       "blur_p99": 64.011,
+       "edge_ssim": 0.7294
+      },
+      "pixels": 28459,
+      "id": 5
+     }
+    },
+    "wedge_06": {
+     "pixels": 29148,
+     "blur_mean": 0.319,
+     "blur_p99": 5.278,
+     "edge_ssim": 0.9965,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 2.24,
+      "blur_p99": 41.15,
+      "edge_ssim_min": 0.9364,
+      "worst_reseed": {
+       "blur_mean": 1.789,
+       "blur_p99": 32.923,
+       "edge_ssim": 0.9491
+      },
+      "pixels": 29148,
+      "id": 6
+     }
+    },
+    "wedge_07": {
+     "pixels": 28057,
+     "blur_mean": 1.897,
+     "blur_p99": 7.545,
+     "edge_ssim": 0.9688,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 28.64,
+      "blur_p99": 80.23,
+      "edge_ssim_min": 0.5676,
+      "worst_reseed": {
+       "blur_mean": 22.91,
+       "blur_p99": 64.18,
+       "edge_ssim": 0.6541
+      },
+      "pixels": 28057,
+      "id": 7
+     }
+    },
+    "wedge_08": {
+     "pixels": 31798,
+     "blur_mean": 0.39,
+     "blur_p99": 8.441,
+     "edge_ssim": 0.9916,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.35,
+      "blur_p99": 32.05,
+      "edge_ssim_min": 0.9607,
+      "worst_reseed": {
+       "blur_mean": 1.077,
+       "blur_p99": 25.639,
+       "edge_ssim": 0.9686
+      },
+      "pixels": 31798,
+      "id": 8
+     }
+    },
+    "wedge_09": {
+     "pixels": 29147,
+     "blur_mean": 0.098,
+     "blur_p99": 3.277,
+     "edge_ssim": 0.9989,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.35,
+      "blur_p99": 36.59,
+      "edge_ssim_min": 0.9683,
+      "worst_reseed": {
+       "blur_mean": 1.081,
+       "blur_p99": 29.27,
+       "edge_ssim": 0.9746
+      },
+      "pixels": 29147,
+      "id": 9
+     }
+    },
+    "wedge_10": {
+     "pixels": 30412,
+     "blur_mean": 1.907,
+     "blur_p99": 8.797,
+     "edge_ssim": 0.9701,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 23.31,
+      "blur_p99": 65.5,
+      "edge_ssim_min": 0.6721,
+      "worst_reseed": {
+       "blur_mean": 18.648,
+       "blur_p99": 52.399,
+       "edge_ssim": 0.7377
+      },
+      "pixels": 30412,
+      "id": 10
+     }
+    },
+    "wedge_11": {
+     "pixels": 31178,
+     "blur_mean": 1.646,
+     "blur_p99": 9.002,
+     "edge_ssim": 0.9745,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 20.0,
+      "blur_p99": 63.05,
+      "edge_ssim_min": 0.6834,
+      "worst_reseed": {
+       "blur_mean": 16.0,
+       "blur_p99": 50.44,
+       "edge_ssim": 0.7467
+      },
+      "pixels": 31178,
+      "id": 11
+     }
+    },
+    "wedge_12": {
+     "pixels": 32962,
+     "blur_mean": 0.543,
+     "blur_p99": 7.96,
+     "edge_ssim": 0.9911,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.92,
+      "blur_p99": 31.85,
+      "edge_ssim_min": 0.9395,
+      "worst_reseed": {
+       "blur_mean": 1.538,
+       "blur_p99": 25.481,
+       "edge_ssim": 0.9516
+      },
+      "pixels": 32962,
+      "id": 12
+     }
+    },
+    "hub": {
+     "pixels": 26853,
+     "blur_mean": 0.0,
+     "blur_p99": 0.0,
+     "edge_ssim": 1.0,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 3.97,
+      "blur_p99": 45.05,
+      "edge_ssim_min": 0.7279,
+      "worst_reseed": {
+       "blur_mean": 3.175,
+       "blur_p99": 36.044,
+       "edge_ssim": 0.7823
+      },
+      "pixels": 26853,
+      "id": 20
+     }
+    },
+    "needles": {
+     "pixels": 12986,
+     "blur_mean": 0.0,
+     "blur_p99": 0.0,
+     "edge_ssim": 1.0,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.019,
+       "blur_p99": 0.151,
+       "edge_ssim": 0.9999
+      },
+      "pixels": 12986,
+      "id": 21
+     }
+    },
+    "tags": {
+     "pixels": 31049,
+     "blur_mean": 0.11,
+     "blur_p99": 2.198,
+     "edge_ssim": 0.9994,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 4.28,
+      "blur_p99": 36.81,
+      "edge_ssim_min": 0.8281,
+      "worst_reseed": {
+       "blur_mean": 3.427,
+       "blur_p99": 29.45,
+       "edge_ssim": 0.8625
+      },
+      "pixels": 31049,
+      "id": 22
+     }
+    },
+    "drips": {
+     "pixels": 7684,
+     "blur_mean": 1.095,
+     "blur_p99": 5.963,
+     "edge_ssim": 0.9873,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 37.5,
+      "blur_p99": 94.51,
+      "edge_ssim_min": 0.1028,
+      "worst_reseed": {
+       "blur_mean": 29.998,
+       "blur_p99": 75.605,
+       "edge_ssim": 0.2822
+      },
+      "pixels": 7684,
+      "id": 23
+     }
+    },
+    "wheel_ring_gaps": {
+     "pixels": 37648,
+     "blur_mean": 0.668,
+     "blur_p99": 12.93,
+     "edge_ssim": 0.9908,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 6.4,
+      "blur_p99": 63.55,
+      "edge_ssim_min": 0.6646,
+      "worst_reseed": {
+       "blur_mean": 5.123,
+       "blur_p99": 50.844,
+       "edge_ssim": 0.7317
+      },
+      "pixels": 37648,
+      "id": 30
+     }
+    }
+   },
+   "note": "same bands, reference = the generator's own layers rendered in this Edge (removes the GPU-frame-driver raster difference)"
+  }
+ },
+ "tile": {
+  "in_band": 10,
+  "total": 17,
+  "regions": {
+   "wedge_01": {
+    "pixels": 29917,
+    "blur_mean": 6.949,
+    "blur_p99": 22.602,
+    "edge_ssim": 0.8642,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 25.81,
+     "blur_p99": 74.4,
+     "edge_ssim_min": 0.634,
+     "worst_reseed": {
+      "blur_mean": 20.647,
+      "blur_p99": 59.52,
+      "edge_ssim": 0.7072
+     },
+     "pixels": 29917,
+     "id": 1
+    }
+   },
+   "wedge_02": {
+    "pixels": 31567,
+    "blur_mean": 2.286,
+    "blur_p99": 42.388,
+    "edge_ssim": 0.9417,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.44,
+     "blur_p99": 41.39,
+     "edge_ssim_min": 0.9606,
+     "worst_reseed": {
+      "blur_mean": 1.156,
+      "blur_p99": 33.111,
+      "edge_ssim": 0.9685
+     },
+     "pixels": 31567,
+     "id": 2
+    }
+   },
+   "wedge_03": {
+    "pixels": 27153,
+    "blur_mean": 2.641,
+    "blur_p99": 41.918,
+    "edge_ssim": 0.9306,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.89,
+     "blur_p99": 24.35,
+     "edge_ssim_min": 0.9774,
+     "worst_reseed": {
+      "blur_mean": 0.713,
+      "blur_p99": 19.48,
+      "edge_ssim": 0.9819
+     },
+     "pixels": 27153,
+     "id": 3
+    }
+   },
+   "wedge_04": {
+    "pixels": 31362,
+    "blur_mean": 6.97,
+    "blur_p99": 40.56,
+    "edge_ssim": 0.8558,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 22.53,
+     "blur_p99": 61.32,
+     "edge_ssim_min": 0.6931,
+     "worst_reseed": {
+      "blur_mean": 18.021,
+      "blur_p99": 49.056,
+      "edge_ssim": 0.7545
+     },
+     "pixels": 31362,
+     "id": 4
+    }
+   },
+   "wedge_05": {
+    "pixels": 28459,
+    "blur_mean": 4.94,
+    "blur_p99": 26.0,
+    "edge_ssim": 0.8813,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 29.81,
+     "blur_p99": 80.01,
+     "edge_ssim_min": 0.6618,
+     "worst_reseed": {
+      "blur_mean": 23.849,
+      "blur_p99": 64.011,
+      "edge_ssim": 0.7294
+     },
+     "pixels": 28459,
+     "id": 5
+    }
+   },
+   "wedge_06": {
+    "pixels": 29148,
+    "blur_mean": 2.201,
+    "blur_p99": 26.745,
+    "edge_ssim": 0.931,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 2.24,
+     "blur_p99": 41.15,
+     "edge_ssim_min": 0.9364,
+     "worst_reseed": {
+      "blur_mean": 1.789,
+      "blur_p99": 32.923,
+      "edge_ssim": 0.9491
+     },
+     "pixels": 29148,
+     "id": 6
+    }
+   },
+   "wedge_07": {
+    "pixels": 28057,
+    "blur_mean": 5.977,
+    "blur_p99": 25.264,
+    "edge_ssim": 0.8453,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 28.64,
+     "blur_p99": 80.23,
+     "edge_ssim_min": 0.5676,
+     "worst_reseed": {
+      "blur_mean": 22.91,
+      "blur_p99": 64.18,
+      "edge_ssim": 0.6541
+     },
+     "pixels": 28057,
+     "id": 7
+    }
+   },
+   "wedge_08": {
+    "pixels": 31798,
+    "blur_mean": 2.661,
+    "blur_p99": 39.843,
+    "edge_ssim": 0.9222,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 32.05,
+     "edge_ssim_min": 0.9607,
+     "worst_reseed": {
+      "blur_mean": 1.077,
+      "blur_p99": 25.639,
+      "edge_ssim": 0.9686
+     },
+     "pixels": 31798,
+     "id": 8
+    }
+   },
+   "wedge_09": {
+    "pixels": 29147,
+    "blur_mean": 2.295,
+    "blur_p99": 43.284,
+    "edge_ssim": 0.9374,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.35,
+     "blur_p99": 36.59,
+     "edge_ssim_min": 0.9683,
+     "worst_reseed": {
+      "blur_mean": 1.081,
+      "blur_p99": 29.27,
+      "edge_ssim": 0.9746
+     },
+     "pixels": 29147,
+     "id": 9
+    }
+   },
+   "wedge_10": {
+    "pixels": 30412,
+    "blur_mean": 4.952,
+    "blur_p99": 28.153,
+    "edge_ssim": 0.8546,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 23.31,
+     "blur_p99": 65.5,
+     "edge_ssim_min": 0.6721,
+     "worst_reseed": {
+      "blur_mean": 18.648,
+      "blur_p99": 52.399,
+      "edge_ssim": 0.7377
+     },
+     "pixels": 30412,
+     "id": 10
+    }
+   },
+   "wedge_11": {
+    "pixels": 31178,
+    "blur_mean": 4.672,
+    "blur_p99": 29.046,
+    "edge_ssim": 0.8844,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 20.0,
+     "blur_p99": 63.05,
+     "edge_ssim_min": 0.6834,
+     "worst_reseed": {
+      "blur_mean": 16.0,
+      "blur_p99": 50.44,
+      "edge_ssim": 0.7467
+     },
+     "pixels": 31178,
+     "id": 11
+    }
+   },
+   "wedge_12": {
+    "pixels": 32962,
+    "blur_mean": 4.163,
+    "blur_p99": 45.76,
+    "edge_ssim": 0.88,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 1.92,
+     "blur_p99": 31.85,
+     "edge_ssim_min": 0.9395,
+     "worst_reseed": {
+      "blur_mean": 1.538,
+      "blur_p99": 25.481,
+      "edge_ssim": 0.9516
+     },
+     "pixels": 32962,
+     "id": 12
+    }
+   },
+   "hub": {
+    "pixels": 26853,
+    "blur_mean": 0.583,
+    "blur_p99": 15.226,
+    "edge_ssim": 0.9723,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 3.97,
+     "blur_p99": 45.05,
+     "edge_ssim_min": 0.7279,
+     "worst_reseed": {
+      "blur_mean": 3.175,
+      "blur_p99": 36.044,
+      "edge_ssim": 0.7823
+     },
+     "pixels": 26853,
+     "id": 20
+    }
+   },
+   "needles": {
+    "pixels": 12986,
+    "blur_mean": 1.244,
+    "blur_p99": 9.727,
+    "edge_ssim": 0.9255,
+    "in_band": false,
+    "pass_each": {
+     "blur_mean": false,
+     "blur_p99": false,
+     "edge_ssim": false
+    },
+    "band": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.019,
+      "blur_p99": 0.151,
+      "edge_ssim": 0.9999
+     },
+     "pixels": 12986,
+     "id": 21
+    }
+   },
+   "tags": {
+    "pixels": 31049,
+    "blur_mean": 1.882,
+    "blur_p99": 19.449,
+    "edge_ssim": 0.96,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 4.28,
+     "blur_p99": 36.81,
+     "edge_ssim_min": 0.8281,
+     "worst_reseed": {
+      "blur_mean": 3.427,
+      "blur_p99": 29.45,
+      "edge_ssim": 0.8625
+     },
+     "pixels": 31049,
+     "id": 22
+    }
+   },
+   "drips": {
+    "pixels": 7684,
+    "blur_mean": 3.638,
+    "blur_p99": 15.253,
+    "edge_ssim": 0.9033,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 37.5,
+     "blur_p99": 94.51,
+     "edge_ssim_min": 0.1028,
+     "worst_reseed": {
+      "blur_mean": 29.998,
+      "blur_p99": 75.605,
+      "edge_ssim": 0.2822
+     },
+     "pixels": 7684,
+     "id": 23
+    }
+   },
+   "wheel_ring_gaps": {
+    "pixels": 37648,
+    "blur_mean": 1.564,
+    "blur_p99": 33.662,
+    "edge_ssim": 0.957,
+    "in_band": true,
+    "pass_each": {
+     "blur_mean": true,
+     "blur_p99": true,
+     "edge_ssim": true
+    },
+    "band": {
+     "blur_mean": 6.4,
+     "blur_p99": 63.55,
+     "edge_ssim_min": 0.6646,
+     "worst_reseed": {
+      "blur_mean": 5.123,
+      "blur_p99": 50.844,
+      "edge_ssim": 0.7317
+     },
+     "pixels": 37648,
+     "id": 30
+    }
+   }
+  },
+  "vs_real_edge_render": {
+   "in_band": 17,
+   "regions": {
+    "wedge_01": {
+     "pixels": 29917,
+     "blur_mean": 7.033,
+     "blur_p99": 22.433,
+     "edge_ssim": 0.864,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 25.81,
+      "blur_p99": 74.4,
+      "edge_ssim_min": 0.634,
+      "worst_reseed": {
+       "blur_mean": 20.647,
+       "blur_p99": 59.52,
+       "edge_ssim": 0.7072
+      },
+      "pixels": 29917,
+      "id": 1
+     }
+    },
+    "wedge_02": {
+     "pixels": 31567,
+     "blur_mean": 0.496,
+     "blur_p99": 12.713,
+     "edge_ssim": 0.9861,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.44,
+      "blur_p99": 41.39,
+      "edge_ssim_min": 0.9606,
+      "worst_reseed": {
+       "blur_mean": 1.156,
+       "blur_p99": 33.111,
+       "edge_ssim": 0.9685
+      },
+      "pixels": 31567,
+      "id": 2
+     }
+    },
+    "wedge_03": {
+     "pixels": 27153,
+     "blur_mean": 0.551,
+     "blur_p99": 15.415,
+     "edge_ssim": 0.9853,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 0.89,
+      "blur_p99": 24.35,
+      "edge_ssim_min": 0.9774,
+      "worst_reseed": {
+       "blur_mean": 0.713,
+       "blur_p99": 19.48,
+       "edge_ssim": 0.9819
+      },
+      "pixels": 27153,
+      "id": 3
+     }
+    },
+    "wedge_04": {
+     "pixels": 31362,
+     "blur_mean": 6.862,
+     "blur_p99": 40.482,
+     "edge_ssim": 0.8592,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 22.53,
+      "blur_p99": 61.32,
+      "edge_ssim_min": 0.6931,
+      "worst_reseed": {
+       "blur_mean": 18.021,
+       "blur_p99": 49.056,
+       "edge_ssim": 0.7545
+      },
+      "pixels": 31362,
+      "id": 4
+     }
+    },
+    "wedge_05": {
+     "pixels": 28459,
+     "blur_mean": 5.014,
+     "blur_p99": 25.488,
+     "edge_ssim": 0.8827,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 29.81,
+      "blur_p99": 80.01,
+      "edge_ssim_min": 0.6618,
+      "worst_reseed": {
+       "blur_mean": 23.849,
+       "blur_p99": 64.011,
+       "edge_ssim": 0.7294
+      },
+      "pixels": 28459,
+      "id": 5
+     }
+    },
+    "wedge_06": {
+     "pixels": 29148,
+     "blur_mean": 1.219,
+     "blur_p99": 23.847,
+     "edge_ssim": 0.9649,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 2.24,
+      "blur_p99": 41.15,
+      "edge_ssim_min": 0.9364,
+      "worst_reseed": {
+       "blur_mean": 1.789,
+       "blur_p99": 32.923,
+       "edge_ssim": 0.9491
+      },
+      "pixels": 29148,
+      "id": 6
+     }
+    },
+    "wedge_07": {
+     "pixels": 28057,
+     "blur_mean": 5.899,
+     "blur_p99": 25.553,
+     "edge_ssim": 0.8474,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 28.64,
+      "blur_p99": 80.23,
+      "edge_ssim_min": 0.5676,
+      "worst_reseed": {
+       "blur_mean": 22.91,
+       "blur_p99": 64.18,
+       "edge_ssim": 0.6541
+      },
+      "pixels": 28057,
+      "id": 7
+     }
+    },
+    "wedge_08": {
+     "pixels": 31798,
+     "blur_mean": 0.887,
+     "blur_p99": 23.11,
+     "edge_ssim": 0.9733,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.35,
+      "blur_p99": 32.05,
+      "edge_ssim_min": 0.9607,
+      "worst_reseed": {
+       "blur_mean": 1.077,
+       "blur_p99": 25.639,
+       "edge_ssim": 0.9686
+      },
+      "pixels": 31798,
+      "id": 8
+     }
+    },
+    "wedge_09": {
+     "pixels": 29147,
+     "blur_mean": 0.305,
+     "blur_p99": 9.999,
+     "edge_ssim": 0.9908,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.35,
+      "blur_p99": 36.59,
+      "edge_ssim_min": 0.9683,
+      "worst_reseed": {
+       "blur_mean": 1.081,
+       "blur_p99": 29.27,
+       "edge_ssim": 0.9746
+      },
+      "pixels": 29147,
+      "id": 9
+     }
+    },
+    "wedge_10": {
+     "pixels": 30412,
+     "blur_mean": 4.806,
+     "blur_p99": 26.768,
+     "edge_ssim": 0.8547,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 23.31,
+      "blur_p99": 65.5,
+      "edge_ssim_min": 0.6721,
+      "worst_reseed": {
+       "blur_mean": 18.648,
+       "blur_p99": 52.399,
+       "edge_ssim": 0.7377
+      },
+      "pixels": 30412,
+      "id": 10
+     }
+    },
+    "wedge_11": {
+     "pixels": 31178,
+     "blur_mean": 4.627,
+     "blur_p99": 29.116,
+     "edge_ssim": 0.8831,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 20.0,
+      "blur_p99": 63.05,
+      "edge_ssim_min": 0.6834,
+      "worst_reseed": {
+       "blur_mean": 16.0,
+       "blur_p99": 50.44,
+       "edge_ssim": 0.7467
+      },
+      "pixels": 31178,
+      "id": 11
+     }
+    },
+    "wedge_12": {
+     "pixels": 32962,
+     "blur_mean": 1.822,
+     "blur_p99": 31.378,
+     "edge_ssim": 0.9457,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 1.92,
+      "blur_p99": 31.85,
+      "edge_ssim_min": 0.9395,
+      "worst_reseed": {
+       "blur_mean": 1.538,
+       "blur_p99": 25.481,
+       "edge_ssim": 0.9516
+      },
+      "pixels": 32962,
+      "id": 12
+     }
+    },
+    "hub": {
+     "pixels": 26853,
+     "blur_mean": 0.0,
+     "blur_p99": 0.0,
+     "edge_ssim": 1.0,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 3.97,
+      "blur_p99": 45.05,
+      "edge_ssim_min": 0.7279,
+      "worst_reseed": {
+       "blur_mean": 3.175,
+       "blur_p99": 36.044,
+       "edge_ssim": 0.7823
+      },
+      "pixels": 26853,
+      "id": 20
+     }
+    },
+    "needles": {
+     "pixels": 12986,
+     "blur_mean": 0.0,
+     "blur_p99": 0.0,
+     "edge_ssim": 1.0,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.019,
+       "blur_p99": 0.151,
+       "edge_ssim": 0.9999
+      },
+      "pixels": 12986,
+      "id": 21
+     }
+    },
+    "tags": {
+     "pixels": 31049,
+     "blur_mean": 0.446,
+     "blur_p99": 8.844,
+     "edge_ssim": 0.992,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 4.28,
+      "blur_p99": 36.81,
+      "edge_ssim_min": 0.8281,
+      "worst_reseed": {
+       "blur_mean": 3.427,
+       "blur_p99": 29.45,
+       "edge_ssim": 0.8625
+      },
+      "pixels": 31049,
+      "id": 22
+     }
+    },
+    "drips": {
+     "pixels": 7684,
+     "blur_mean": 3.347,
+     "blur_p99": 15.222,
+     "edge_ssim": 0.9064,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 37.5,
+      "blur_p99": 94.51,
+      "edge_ssim_min": 0.1028,
+      "worst_reseed": {
+       "blur_mean": 29.998,
+       "blur_p99": 75.605,
+       "edge_ssim": 0.2822
+      },
+      "pixels": 7684,
+      "id": 23
+     }
+    },
+    "wheel_ring_gaps": {
+     "pixels": 37648,
+     "blur_mean": 1.512,
+     "blur_p99": 33.973,
+     "edge_ssim": 0.9578,
+     "in_band": true,
+     "pass_each": {
+      "blur_mean": true,
+      "blur_p99": true,
+      "edge_ssim": true
+     },
+     "band": {
+      "blur_mean": 6.4,
+      "blur_p99": 63.55,
+      "edge_ssim_min": 0.6646,
+      "worst_reseed": {
+       "blur_mean": 5.123,
+       "blur_p99": 50.844,
+       "edge_ssim": 0.7317
+      },
+      "pixels": 37648,
+      "id": 30
+     }
+    }
+   },
+   "note": "same bands, reference = the generator's own layers rendered in this Edge (removes the GPU-frame-driver raster difference)"
+  }
+ }
+}

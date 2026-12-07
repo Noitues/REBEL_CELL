@@ -34,3 +34,7 @@ texture (SubViewport or Image) and draw the texture. Rule column is for the desi
   exported as SVG per wedge, and the reseeded calibration says how far a different seed may drift: refs/bands.json).
 - Godot's SVG importer drops filters, patterns, `<text>` and blend modes: the layer SVGs are for shapes / geometry (die-cut paths, paint blobs as circles, arches as paths) and for a browser-side check, not for direct import of the finished look.
 - Bands are no longer the sigma-1.5 self-blur proposal: they are seed-calibrated (refs/bands.json v2).
+
+## PK3 update
+- Rows 1, 6 and the spray stencil (f14) now ship as tileable texture assets plus a recipe (refs/textures, PAINT_RECIPE.md); the proof shows ours wedges inside the v2 bands with the shipped tiles. Row 7 (seeded placement) is answered by the placement rules in PAINT_RECIPE.md section 3 and the per-still lists (`placements`, `_paint.json`).
+- Still outside the shader proof: blobs are per-blob LUT (generator blurs the composite), displacement is bilinear (Chrome nearest), the blur / mist / glow steps use pre-blurred sprites.

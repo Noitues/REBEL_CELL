@@ -61,3 +61,17 @@ Same rule: every file is written by a rerunnable script from the generators (fw1
 - FONTS.md: families, weights, uses, licences, which are in assets/fonts/ (missing: Bungee, Big Shoulders Stencil Display, IBM Plex Mono).
 - Hooks added in tools/art_pipeline/port_export/: pk2_layers.js (role split, def trimming, reseed), pk2_cards.js, pk2_wheel.js, pk2_icons.js (they only wrap generator functions in tagging groups; seed 0 renders are
   pixel-identical to the PK1 PNGs, checked: max region mean 0.0).
+
+## New in PK3 (2026-12-06): paint textures, sprite atlas, placement lists, proof, outlines
+Assets the port composites with its own seeds (ruling: not per-still composites). Recipe, rules and numbers: **PAINT_RECIPE.md**. Extra rerun (Edge + node + network, about 5 min):
+    python tools/art_pipeline/port_export/export_textures.py        # refs/textures/*.png (1x + @2x) + textures.json (parameters read from wv1_lib.js / fw14_lib.js)
+    python tools/art_pipeline/port_export/export_paint.py           # refs/wheel/<still>_paint.json, `placements` in each _state.json, refs/atlas/{atlas.json,svg}
+    python tools/art_pipeline/port_export/export_paint_sprites.py   # refs/atlas/png + atlas.png, textures/blob_lut, textures/mist_<TYPE>
+    python tools/art_pipeline/port_export/proof_paint.py            # refs/proof (idle_clean rebuild + parity_v2 numbers); --only layers,world,compose
+    python tools/art_pipeline/port_export/export_outlines.py        # OUTLINES.md, refs/wheel/outlines_sendit.json
+- refs/textures/: torn_disp_0..3 and tornp_disp_0..3 (RG displacement for wvTorn / wvTornP), grain, blot, spray_patch_0..2, spray_rough_0..2, spray_speck_0..2, blob_lut (blurred-disc alpha table), mist_<TYPE> (blurred category icon).
+  All stitched tiles, greyscale masks or RG maps, 1x and @2x; filter parameters (frequency, octaves, seed, scale, matrices) in textures.json `params_read_from_generators`. Exact recipe per layer in PAINT_RECIPE.md.
+- refs/atlas/: atlas.json (15 unique shapes: disc, disc_ring, line, rect, shape_01..11), svg/, png/ (white, tint at draw), atlas.png sheet. refs/wheel/<still>_paint.json: per wedge paper polygon, torn filter k, paint base / blobs / specks / mist.
+  `placements` in each refs/wheel/<still>_state.json: every splat, speck, spark, stamp, flake, rect, text of the still (id, sprite, x, y, scale, rot_deg, colour, outline, blend, alpha, z, role, wedge, class).
+- refs/proof/: the 3-wedge proof of item 2 (all 17 regions): ours wedges are in band with the shipped tiles and with exact-seed noise; details and the failing tight-band regions (Edge raster floor) in PAINT_RECIPE.md section 5.
+- OUTLINES.md: white / yellow outline widths and alphas per SEND IT still. Not exported: see PAINT_RECIPE.md (corp scan / flash arcs are lighting, long polylines have no sprite; the spin flecks and wet streaks do not occur in the five stills).
