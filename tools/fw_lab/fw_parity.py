@@ -1,14 +1,12 @@
-"""FW1 parity: Godot lab captures vs the PK1 reference stills, per region against bands.json, plus one review sheet.
+"""FW2 parity: Godot lab captures vs the PK2 reference stills, verdicts from the art-pass parity_v2 metric, plus one review sheet.
 
-    python tools/fw_lab/fw_parity.py --shots D:/rc_tmp/captures/fw1/shots --out D:/rc_tmp/captures/fw1
+    python tools/fw_lab/fw_parity.py --shots D:/rc_tmp/captures/fw2/shots --out D:/rc_tmp/captures/fw2
 
-Reads the references from the art-pass kit (D:/rc_art/art-pass/docs/handoff/art_fw1/port, read-only; --refs repoints it) and the
-region masks / state / bands from tools/fw_lab/kit. Metric (bands.json note): mean and p99 of |ref - port| over the region, RGB mean,
-0-255. A region passes when both are under its band. The wheel masks are id images (id value = pixel value 1..30, see bands.json
-`regions`); regions are computed here (tags / needles / drips are under tools/dev/parity_sheet.py's 0.2 % floor).
-Cards have no proposed bands: the card is compared per element bbox against the wheel-style rule (mean/p99 under the reference's
-own sigma-1.5 blur difference x 1.5, computed here the same way), so the card numbers are comparable to the wheel's.
-Writes <out>/parity.json and <out>/parity_sheet.png. Run as a file; never `python -`.
+parity_v2 (art-pass tools/art_pipeline/port_export/parity_v2.py, imported, not copied) is the verdict: Gaussian sigma 4 blur
+mean / p99 plus Sobel edge SSIM per region against refs/bands.json (kit copy: tools/fw_lab/kit/bands_v2.json, reseed-calibrated).
+Wheel regions come from the *_id.png masks, the card from cards/FORTIFY_id.png (bands set card/FORTIFY). Sheet layout as FW1:
+one row per set, ref | Godot | diff (failing regions boxed). Writes <out>/parity.json and <out>/parity_sheet.png.
+Run as a file; never `python -`.
 """
 
 from __future__ import annotations
@@ -19,118 +17,64 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 KIT = Path(__file__).resolve().parent / "kit"
 DEFAULT_REFS = Path("D:/rc_art/art-pass/docs/handoff/art_fw1/port")
+V2_DIR = Path("D:/rc_art/art-pass/tools/art_pipeline/port_export")
 STILLS = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]
-BAND_FACTOR = 1.5
-CARD_BG = (40, 44, 52)
+CARD_ID = "FORTIFY"
+WHEEL_BOX = (530, 40, 860, 860)
 
-
-def load(p: Path, mode: str = "RGB") -> np.ndarray:
-    return np.asarray(Image.open(p).convert(mode), dtype=np.float32)
-
-
-def diff_map(ref: np.ndarray, test: np.ndarray) -> np.ndarray:
-    return np.abs(ref - test).mean(axis=2)
-
-
-def region_stats(d: np.ndarray, m: np.ndarray) -> tuple[float, float]:
-    v = d[m]
-    return float(v.mean()), float(np.percentile(v, 99))
+sys.path.insert(0, str(V2_DIR))
+import parity_v2 as pv  # noqa: E402
 
 
 def heat(d: np.ndarray) -> Image.Image:
-    t = np.clip(d / 64.0, 0, 1)
+    t = np.clip(d / 48.0, 0, 1)
     r = np.clip(t * 2, 0, 1)
     g = np.clip(t * 2 - 1, 0, 1)
     b = np.clip(1 - t * 3, 0, 1) * 0.35
     return Image.fromarray((np.stack([r, g, b], -1) * 255).astype(np.uint8))
 
 
-def wheel_row(ref_dir: Path, shots: Path, still: str, report: dict) -> list[Image.Image]:
-    ref_p = ref_dir / "refs" / "wheel" / f"{still}.png"
-    test_p = shots / f"wheel_{still}.png"
-    bands = json.loads((KIT / "wheel" / "bands.json").read_text(encoding="utf-8"))
-    names = bands["regions"]
-    sb = bands["stills"][still]["regions"]
-    ref = load(ref_p)
-    test = load(test_p)
-    ids = load(KIT / "wheel" / f"{still}_id.png", "L")
-    d = diff_map(ref, test)
-    out = {}
-    fails = []
-    for rname, b in sb.items():
-        m = ids == float(b["id"])
-        if m.sum() == 0:
-            continue
-        mean, p99 = region_stats(d, m)
-        ok = mean <= b["band_mean"] and p99 <= b["band_p99"]
-        out[rname] = {"id": b["id"], "pixels": int(m.sum()), "mean": round(mean, 2), "p99": round(p99, 2),
-                      "band_mean": b["band_mean"], "band_p99": b["band_p99"], "pass": ok,
-                      "gap_mean": round(mean - b["band_mean"], 2), "gap_p99": round(p99 - b["band_p99"], 2),
-                      "lum_ref": round(float(ref[m].mean()), 1), "lum_test": round(float(test[m].mean()), 1)}
-        if not ok:
-            fails.append(rname)
-    report[still] = {"regions": out, "in_band": sum(1 for v in out.values() if v["pass"]), "total": len(out)}
-    box = bands["capture"]["wheel_box_xywh"]
-    x, y, w, h = box
-    crops = []
+def evaluate_set(ref_p: Path, test_p: Path, mask_p: Path, bset: dict, bg: int = 128) -> tuple[dict, int, np.ndarray, np.ndarray]:
+    ref, ra = pv.load(str(ref_p), bg)
+    test, ta = pv.load(str(test_p), bg)
+    if ref.shape != test.shape:
+        raise SystemExit(f"size mismatch {ref_p} {ref.shape} vs {test_p} {test.shape}")
+    mask = np.asarray(Image.open(mask_p).convert("L"))
+    names = {k: v["id"] for k, v in bset["regions"].items() if k != "all"}
+    allsel = ((ra > 0) | (ta > 0)) if ra is not None and ta is not None else (mask > 0)
+    stats = pv.evaluate(ref, test, mask, names, allsel)
+    res, ok = pv.verdict(stats, bset["regions"])
+    d, s = pv.maps(ref, test)
+    return res, ok, d, mask
+
+
+def row_tiles(ref_p: Path, test_p: Path, d: np.ndarray, mask: np.ndarray, res: dict, bset: dict, crop, scale: float, flat_bg: bool) -> list[Image.Image]:
+    def img(p: Path) -> Image.Image:
+        im = Image.open(p).convert("RGBA")
+        if flat_bg:
+            g = Image.new("RGBA", im.size, (128, 128, 128, 255))
+            g.alpha_composite(im)
+            im = g
+        return im.convert("RGB")
+
     hm = heat(d)
     dr = ImageDraw.Draw(hm)
-    for rname in fails:
-        mk = ids == float(out[rname]["id"])
-        ys, xs = np.nonzero(mk)
-        dr.rectangle([int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())], outline=(255, 255, 255), width=2)
-    for im in (Image.fromarray(ref.astype(np.uint8)), Image.fromarray(test.astype(np.uint8)), hm):
-        crops.append(im.crop((x, y, x + w, y + h)).resize((w // 2, h // 2), Image.LANCZOS))
-    return crops
-
-
-def card_row(ref_dir: Path, shots: Path, report: dict) -> list[Image.Image]:
-    ref_p = ref_dir / "refs" / "cards" / "FORTIFY.png"
-    test_p = shots / "card_FORTIFY.png"
-    layout = json.loads((KIT / "cards_layout.json").read_text(encoding="utf-8"))
-    card = next(c for c in layout["cards"] if c["id"] == "FORTIFY")
-
-    def flat(p: Path) -> Image.Image:
-        im = Image.open(p).convert("RGBA")
-        bg = Image.new("RGBA", im.size, CARD_BG + (255,))
-        bg.alpha_composite(im)
-        return bg.convert("RGB")
-
-    ref_i, test_i = flat(ref_p), flat(test_p)
-    ref = np.asarray(ref_i, dtype=np.float32)
-    test = np.asarray(test_i, dtype=np.float32)
-    self_blur = np.asarray(ref_i.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)
-    d = diff_map(ref, test)
-    ds = diff_map(ref, self_blur)
-    out = {}
-    taken = np.zeros(d.shape, bool)
-    for e in card["elements"]:
-        bx, by, bw, bh = e["bbox"]
-        m = np.zeros(d.shape, bool)
-        m[max(int(by) - 2, 0):int(by + bh) + 2, max(int(bx) - 2, 0):int(bx + bw) + 2] = True
-        # ordered small-over-large: later elements keep their pixels, `art` keeps what no other element claims
-        out[e["kind"]] = m
-    names = ["cost", "mark", "title", "leaf", "number"]
-    res = {}
-    for k in names + ["art"]:
-        m = out.get(k)
-        if m is None:
-            continue
-        m = m & ~taken if k == "art" else m
-        taken |= m if k != "art" else np.zeros(d.shape, bool)
-        mean, p99 = region_stats(d, m)
-        sm, sp = region_stats(ds, m)
-        bm, bp = round(max(sm * BAND_FACTOR, 4.0), 2), round(max(sp * BAND_FACTOR, 24.0), 2)
-        res[k] = {"pixels": int(m.sum()), "mean": round(mean, 2), "p99": round(p99, 2), "band_mean": bm, "band_p99": bp,
-                  "pass": mean <= bm and p99 <= bp, "gap_mean": round(mean - bm, 2), "gap_p99": round(p99 - bp, 2)}
-    report["card_FORTIFY"] = {"regions": res, "in_band": sum(1 for v in res.values() if v["pass"]), "total": len(res),
-                              "note": "no kit bands for cards: band = sigma-1.5 self-blur difference x 1.5 (floors mean 4, p99 24), bbox regions"}
-    return [ref_i.resize((w * 2, h * 2), Image.NEAREST) for w, h in [ref_i.size]] + \
-           [test_i.resize((test_i.width * 2, test_i.height * 2), Image.NEAREST), heat(d).resize((d.shape[1] * 2, d.shape[0] * 2), Image.NEAREST)]
+    for nm, r in res.items():
+        if r.get("in_band") is False and nm != "all":
+            rid = bset["regions"][nm]["id"]
+            ys, xs = np.nonzero(mask == rid)
+            if len(xs):
+                dr.rectangle([int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())], outline=(255, 255, 255), width=2)
+    tiles = []
+    for im in (img(ref_p), img(test_p), hm):
+        if crop:
+            im = im.crop(crop)
+        tiles.append(im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS))
+    return tiles
 
 
 def main() -> int:
@@ -142,14 +86,29 @@ def main() -> int:
     a = ap.parse_args()
     shots, out, refs = Path(a.shots), Path(a.out), Path(a.refs)
     out.mkdir(parents=True, exist_ok=True)
+    bands = json.loads((KIT / "bands_v2.json").read_text(encoding="utf-8"))["sets"]
     report: dict = {}
     rows: list[tuple[str, list[Image.Image]]] = []
-    rows.append(("card FORTIFY (2x): ref | Godot | diff", card_row(refs, shots, report)))
+
+    key = f"card/{CARD_ID}"
+    ref_p, test_p = refs / "refs" / "cards" / f"{CARD_ID}.png", shots / f"card_{CARD_ID}.png"
+    res, ok, d, mask = evaluate_set(ref_p, test_p, KIT / "cards" / f"{CARD_ID}_id.png", bands[key])
+    report[key] = {"regions": res, "in_band": ok, "total": len([1 for v in res.values() if v.get("in_band") is not None])}
+    rows.append((f"card {CARD_ID} (2x): ref | Godot | diff (failing regions boxed)", row_tiles(ref_p, test_p, d, mask, res, bands[key], None, 2.0, True)))
+
     for s in a.stills.split(","):
-        rows.append((f"wheel {s} (wheel box, 1/2): ref | Godot | diff (failing regions boxed)", wheel_row(refs, shots, s, report)))
+        key = f"wheel/{s}"
+        ref_p, test_p = refs / "refs" / "wheel" / f"{s}.png", shots / f"wheel_{s}.png"
+        res, ok, d, mask = evaluate_set(ref_p, test_p, KIT / "wheel" / f"{s}_id.png", bands[key])
+        report[key] = {"regions": res, "in_band": ok, "total": len([1 for v in res.values() if v.get("in_band") is not None])}
+        x, y, w, h = WHEEL_BOX
+        rows.append((f"wheel {s} (wheel box, 1/2): ref | Godot | diff (failing regions boxed)",
+                     row_tiles(ref_p, test_p, d, mask, res, bands[key], (x, y, x + w, y + h), 0.5, False)))
+
     total_in = sum(v["in_band"] for v in report.values())
     total = sum(v["total"] for v in report.values())
-    report["summary"] = {"in_band": total_in, "out_of_band": total - total_in, "total": total}
+    report["summary"] = {"in_band": total_in, "out_of_band": total - total_in, "total": total,
+                         "metric": "parity_v2 (blur sigma 4 mean/p99 + Sobel edge SSIM), kit bands v2"}
     (out / "parity.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     width = max(sum(i.width for i in r[1]) for r in rows)
     height = sum(max(i.height for i in r[1]) + 20 for r in rows)
@@ -168,7 +127,8 @@ def main() -> int:
     for k, v in report.items():
         if k == "summary":
             continue
-        print(f"  {k}: {v['in_band']}/{v['total']} in band")
+        bad = [n for n, r in v["regions"].items() if r.get("in_band") is False]
+        print(f"  {k}: {v['in_band']}/{v['total']} in band; out: {','.join(bad)}")
     return 0
 
 

@@ -42,7 +42,7 @@ func _capture_all(out_dir: String, args: Dictionary) -> void:
 		if args.has("still"):
 			stills = [String(args["still"])]
 		for s in stills:
-			await capture_still(s, "%s/wheel_%s.png" % [out_dir, s])
+			await capture_still(s, "%s/wheel_%s.png" % [out_dir, s], String(args.get("paint", "bake")))
 
 
 ## Renders the card on a transparent SubViewport of the cell size and saves it. Returns the saved path (empty on failure).
@@ -61,8 +61,9 @@ func capture_card(card_id: String, path: String) -> String:
 
 
 ## Renders one wheel still at the capture size (1920x1080, opaque) and saves it.
-func capture_still(still: String, path: String) -> String:
+func capture_still(still: String, path: String, paint_source: String = "bake") -> String:
 	var view := FwWheelView.new()
+	view.paint_source = paint_source
 	var sv := SubViewport.new()
 	sv.size = WHEEL_SIZE
 	sv.transparent_bg = false

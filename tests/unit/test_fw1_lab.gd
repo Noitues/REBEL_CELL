@@ -20,6 +20,32 @@ func test_card_builds_from_kit() -> void:
 	assert_false(v.build("NO_SUCH_CARD"))
 
 
+func test_card_stacks_kit_layers_in_z_order() -> void:
+	var v := FwCardView.new()
+	add_child_autofree(v)
+	assert_true(v.build("FORTIFY"))
+	var roles: Array[String] = v.z_roles()
+	assert_gt(roles.find("die_cut"), roles.find("shadow"), "die cut above the shadow")
+	assert_gt(roles.find("sticker_body"), roles.find("die_cut"), "body above the die cut")
+	assert_not_null(FwKit.card_layer("FORTIFY", "die_cut"), "layer SVG loads")
+
+
+func test_svg_text_reads_positions_and_skips_clipped_highlights() -> void:
+	var svg := "<svg><g transform=\"translate(10,20)\"><text x=\"5\" y=\"6\" text-anchor=\"middle\" font-size=\"12\" fill=\"#fff\">AB</text>" \
+			+ "<g clip-path=\"url(#c)\"><text x=\"0\" y=\"0\" fill=\"#fff\">HI</text></g></g></svg>"
+	var items: Array[Dictionary] = FwSvgText.parse(svg)
+	assert_eq(items.size(), 1, "the clipped highlight is skipped")
+	assert_eq(String(items[0]["text"]), "AB")
+	assert_eq((items[0]["xf"] as Transform2D).origin, Vector2(10, 20))
+
+
+func test_pen_layer_builds_marks_for_forecast_still() -> void:
+	var v := FwWheelView.new()
+	add_child_autofree(v)
+	assert_true(v.build("idle"))
+	assert_gt(v.pen_mark_count(), 0, "idle carries forecast pen strokes")
+
+
 func test_wheel_builds_and_drips_follow_rule() -> void:
 	var v := FwWheelView.new()
 	add_child_autofree(v)
