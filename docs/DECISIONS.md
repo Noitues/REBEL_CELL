@@ -19109,3 +19109,4 @@ Sheet: artifact 7t9AFYCD3rHPkTVdvpqRM1 (tag-template d78146f77); plan: FOUR_WEDG
 6A one color per family, sub-family statuses as their own glyph in that color.
 7A one vocabulary in both modes (GUARD->REFLECT, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, CORRODE->VIRUS; FLOW/INTEL -> ENERGY/DRAW pools), raids included.
 Rides along: the power card EXPOSED is renamed (SHORT CIRCUIT proposed) to free the word; a buff card's state shows only as its rim sticker (3 stickers per wedge).
+- (12-06) Guard-flag names (tag sheet v3, a8f492204), designer "1A 2A": GQ1 A REFLECTING and THORNS stay separate until THORNS is built in phase 2; GQ2 A the guard flag is MIRROR, MIRROR IMAGE's paper state becomes COPYING.
