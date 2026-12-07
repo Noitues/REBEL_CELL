@@ -1,0 +1,70 @@
+# Four-wedge export for the Godot port (plan step B0)
+
+Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v16b** (phase 0 vocabulary),
+page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
+engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
+
+## Regenerate and check
+```
+node tools/proto_web/export_fourwedge/export_fw.js       # data + goldens (about 1 min; exits 2 if a card, status or state is in no golden)
+node tools/proto_web/export_fourwedge/replay_golden.js   # replays every golden; exit 0 = all digests equal, preview = result
+node tools/proto_web/four_wedge_check.js                 # the engine's own check (about 5 min)
+```
+No dependencies, no DOM. Two export runs give identical bytes. The export reads the page; it changes nothing in it.
+
+## Files
+| file | content |
+|---|---|
+| `ENGINE_ORDER.md` | setup, playing a card, SEND IT step by step, the late step, the tick, the wheel turning, enrage |
+| `data/cards.json` | 65 cards: cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
+| `data/statuses.json` | the four statuses (reading, leaves, hook, sides), the cap, the sixteen named wedge states with their condition (incl. the guard states REFLECTING, COUNTER, MIRROR, LEECH of tag sheet v3), two flags without a sheet name |
+| `data/families.json` | twelve families (class, signature, grow cards, counter enemy), the pool, the starter deck, the uncommon list (powers are rare, the rest common) |
+| `data/targets.json` | the eight targets, with the two that are not in the tag sheet yet: `TG_ANY_WEDGE`, `TG_WEAK_CORP_WEDGE` |
+| `data/enemies.json` | six Solace enemies: layout, wedge health, walls, signature status, enemy power, spin list, opening and loop script, enrage turn |
+| `data/config.json` | lever defaults (`FW.CFG`), needles, type order, fight setup, run structure |
+| `data/rng.json` | the generator and shuffle source, seeding, sample hands for four seeds |
+| `data/export_info.json` | engine label and hash, counts, anything not covered |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 28 fights, 502 steps; 11 won, 17 lost |
+| `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
+| `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
+
+## Goldens
+A fight file: `enemy`, `seed`, `family`, `mode`, `deck` (start with `newFight(enemy, seed, family, deck, {mode})`),
+`start` (digest), `steps`, `end` (outcome, turn, the full state object). A step is either
+- `{"play":[hand index, wedge slot or -1], "card": id, "digest": ...}`, or
+- `{"end":1, "events": [[kind, slot, owner, late]...], "board": ..., "digest": ...}`: SEND IT, then the wheel turns.
+  `board` is the wheel right after SEND IT and before the wheel turns; the forecast made before SEND IT must give the
+  same board. `events`: `act`, `skip` (a jammed or TIME BOMB action) and `tick` (slot -1), in order.
+
+Digest layout (`FW.digest`, the board unpacked):
+`[turn, rot, energy, enrage, rng, hand, draw, discard, powers (sorted), spoils, draw bonus, next spin shown, recycle card,
+anchor, belt used, integrity, integrity shields, down, (unused), board]`, and
+`board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
+just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp wall mode, (unused), drain guard, first letter of its type]`.
+
+Coverage: every card is played at least once; every status lands on a corp wedge; every named state occurs; all six
+enemies and the three integrity modes; wins and losses; wedges taken both ways; late actions, skips, ticks, enrage.
+Two players wrote the moves: `greedy` (the move with the best forecast) and `cover` (seeded random, prefers cards it has
+not played yet). Neither is a balance statement.
+
+## Lever defaults
+`data/config.json` `cfg`. The ones a port will meet first: energy 3, hand 5, your wedge health 8, a taken wedge arrives
+with 4, status cap 9, MARK +2, enrage up to 3 (then +1 per turn after 8 more turns), FORTIFY 3, SPIKE 2, FOLLOW-UP at
+most 6 extra actions, BLAST at most +3, EXECUTE below 3 health, TRIAGE 3, OVERDRAW 2, integrity 16 (core) or 5 (block)
+with 2 free shields, reward rarity 60 / 37 / 3.
+
+## NOT in this export
+- The phase 1 statuses (WEAKENED, TOXIN, EXPOSED) and every later one; the counts and triggers that come with them
+  (per different status, when you apply a status). Phase 1 is being built in the browser now and will arrive as a new
+  export with new goldens.
+- Data-driven decay: `leaves` / `hook` in `statuses.json` describe each status; the rule is hand-written in the
+  resolver (ENGINE_ORDER C3.3, C4, C7).
+- Card rules as data: each card's effect is code in `info`, `doAct` and `play`. `cards.json` carries ids, numbers that
+  are levers, and text.
+- Signature "+" forms, talents, implants (design drafts only: `docs/design/v2/FOUR_WEDGE_SIGNATURES.md`,
+  `FOUR_WEDGE_TALENTS_IMPLANTS.md`), other corps, the street / campaign around the fight.
+- Sheet differences: `TG_ANY_WEDGE` and `TG_WEAK_CORP_WEDGE` (v14) are not in the tag sheet; SOLDERED is no wedge state
+  (SOLDER changes the type for good). MIRROR IMAGE's paper state is COPYING (not built).
+- Dead in the engine, do not port: `info.scramble` / the buff-steal path (`steal`, `w.sto`), `s.life`, `w.fu`, `s.fuI`.
+- The page's UI (wheel drawing, forecast marks, card faces): the art pass owns the look.

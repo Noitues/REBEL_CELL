@@ -1,0 +1,56 @@
+class_name FwConfigData
+extends FwContentData
+## GENERATED (tools/import_fw). The four-wedge levers (the export's FW.CFG), the wheel, and the export's random generator constants.
+## Lives in content/fourwedge/fw_config.tres.
+
+const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
+
+@export var wedges: int = 12
+@export var needles: PackedInt32Array = PackedInt32Array()
+@export var type_order: PackedStringArray = PackedStringArray()
+@export var energy: int = 0
+@export var hand: int = 0
+@export var p_hp: int = 0
+@export var flip_hp: int = 0
+@export var amp: int = 0
+@export var mark_bonus: int = 0
+@export var st_max: int = 0
+@export var enr_max: int = 0
+@export var enr_lift: int = 0
+@export var fortify: int = 0
+@export var follow_max: int = 0
+@export var blast_max: int = 0
+@export var spike: int = 0
+@export var bulkhead: int = 0
+@export var integrity: int = 0
+@export var int_hp: int = 0
+@export var int_block: int = 0
+@export var rar_c: int = 0
+@export var rar_u: int = 0
+@export var rar_r: int = 0
+@export var overdraw: int = 0
+@export var exec_hp: int = 0
+@export var triage: int = 0
+## The export's generator: seeded state = (seed * rng_seed_mul) as int32; each draw adds rng_step. Words of 32 bits.
+@export var rng_seed_mul: int = 0
+@export var rng_step: int = 0
+
+
+func kind_name() -> String:
+	return "config"
+
+
+func validate() -> PackedStringArray:
+	var errors: PackedStringArray = super.validate()
+	if wedges <= 0 or needles.is_empty():
+		errors.append("config: wedges / needles empty.")
+	for n in needles:
+		if n < 0 or n >= wedges:
+			errors.append("config: needle %d outside the wheel." % n)
+	if type_order.size() != 4:
+		errors.append("config: type_order needs 4 entries.")
+	if rar_c + rar_u + rar_r != 100:
+		errors.append("config: rarity percents must sum to 100.")
+	if energy <= 0 or hand <= 0 or p_hp <= 0 or st_max <= 0:
+		errors.append("config: energy, hand, p_hp and st_max must be above 0.")
+	return errors

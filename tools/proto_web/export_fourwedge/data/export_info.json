@@ -1,0 +1,12 @@
+{
+ "engine": "v16b, twelve families, phase 0 vocabulary 2026-12-06",
+ "engine_block_sha256": "80632d6597aa126c9001e65838619cd3a48068bcd9f98ca1eef89d4e5bff088a",
+ "cards": 65,
+ "statuses": 4,
+ "enemies": 6,
+ "families": 12,
+ "golden_fights": 28,
+ "golden_steps": 502,
+ "candidates": 288,
+ "not_covered": []
+}

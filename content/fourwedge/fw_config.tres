@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FwConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_config_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+amp = 1
+blast_max = 3
+bulkhead = 1
+energy = 3
+enr_lift = 8
+enr_max = 3
+exec_hp = 3
+flip_hp = 4
+follow_max = 6
+fortify = 3
+hand = 5
+id = &"fw_config_main"
+int_block = 2
+int_hp = 5
+integrity = 16
+mark_bonus = 2
+needles = PackedInt32Array(0, 4, 8)
+overdraw = 2
+p_hp = 8
+proto_id = "main"
+rar_c = 60
+rar_r = 3
+rar_u = 37
+rng_seed_mul = 2654435761
+rng_step = 1831565813
+spike = 2
+st_max = 9
+triage = 3
+type_order = PackedStringArray("HEAL", "DEFEND", "STATUS", "ATTACK")
+wedges = 12
