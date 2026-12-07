@@ -19097,3 +19097,4 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 
 ## 2026-12-06 Four-wedge fonts download (designer)
 - "Yes, download them": Bungee, Big Shoulders Stencil Display, IBM Plex Mono (all SIL OFL, from the google/fonts repo) for the four-wedge card / wheel port (FW pass 3). License files kept beside the fonts.
+- (12-06, via art-pass fa0a0764) Designer "Fonts yes, all defaults" on the FW port questions: Big Shoulders Stencil Display at weight 900, IBM Plex Mono 500/600/700; 1A Godot places its own paint blobs/specks with its own seeds, parity by the v2 bands not pixels; 2A cards baked once per card to a texture (same style, not pixel-identical); 3A sticker die-cut = the ruled 5 px (generator's 5.9 px not used). Licenses checked on fetch: all three SIL OFL 1.1.
