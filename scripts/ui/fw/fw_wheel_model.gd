@@ -26,6 +26,7 @@ static func from_fight(s: FwState, c: FwContent) -> Dictionary:
 		"needles": needles, "geometry": geo, "corp_signature": enemy.signature_status if enemy != null else "",
 		"camera_push_k": 0, "camera_scale": 1, "camera_focus_wedge": -1, "active_steps": []}
 	m["forecast"] = forecast_of(s, c)
+	m["reach"] = FwReach.items(s, c)   # FWB7: the forecast pen's arches
 	return m
 
 

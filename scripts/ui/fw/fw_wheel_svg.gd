@@ -5,8 +5,8 @@ extends RefCounted
 ## WV6 mode): wv1_lib.js (geoWV, glyphWV, catWV, tx, penD, loopWV, statusWV, buffWV), wv1_pages.js (hubWV, needlesWV), wv2.js
 ## wedgeWV2 (paper, ink, ink pen, stickers) and wv5.js wheelGrav5 (wheel base). Pictogram / icon fragments and filter defs are data
 ## exported from the generator (wheel_glyphs.json, tools/fw_lab/gen/export_wheel_glyphs.mjs), never typed here.
-## Not ported (the lab draws them another way): wedge_under / wedge_paint / drips (FwWedgePaint bake + FwDripPass), forecast_pen
-## (FwPenLayer from <still>_pen.json), SEND IT fx (FwSenditFx), ui. Pure string building: no Node, no state change.
+## Not ported (the lab draws them another way): wedge_under / wedge_paint / drips (FwWedgePaint bake + FwDripPass). The forecast pen
+## is FwWheelPen (FWB7), drawn as role forecast_pen when the model carries "reach"; SEND IT fx (FwSenditFx), ui. Pure string building: no Node, no state change.
 
 const GLYPHS_PATH := "res://scripts/ui/fw/wheel_glyphs.json"
 const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## FW.STAT, chip order
@@ -49,6 +49,10 @@ static func layers(m: Dictionary) -> Dictionary:
 			body = frags[role]
 		out[role] = _doc(m, cam, body, role)
 		full += body if role != "backdrop" else ""
+	if m.has("reach"):   # FWB7: the forecast pen (FwWheelPen), over the needles
+		var pen: String = String(FwWheelPen.build(m, bool(m.get("pen_marks", true)))["svg"])
+		out["forecast_pen"] = _doc(m, cam, pen, "forecast_pen")
+		full += pen
 	out["full"] = _doc(m, cam, full, "full")
 	return out
 
