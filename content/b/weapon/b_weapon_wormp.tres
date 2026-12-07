@@ -95,7 +95,7 @@ orbit = false
 tdmg = 0
 object_type = "WEAPON"
 scope = "RAID"
-family = PackedStringArray("CORRODE")
+family = PackedStringArray("VIRUS")
 tag_hook = {
 "filters": ["IF_TARGET_STATE", "IF_FIRE_PATTERN"],
 "scaler": null,

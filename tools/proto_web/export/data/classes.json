@@ -82,7 +82,7 @@
    "scope": "BOTH",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "fire_pattern": [
     "AUTO",
@@ -160,8 +160,8 @@
    "scope": "BOTH",
    "class": "GUNNER",
    "family": [
-    "HUNT",
-    "INTEL"
+    "MARK",
+    "DRAW"
    ],
    "fire_pattern": [
     "AUTO",
@@ -244,7 +244,7 @@
    "class": "HACKER",
    "family": [
     "JAM",
-    "CORRODE"
+    "VIRUS"
    ],
    "fire_pattern": [
     "AUTO",
@@ -326,7 +326,7 @@
    "scope": "BOTH",
    "class": "SAPPER",
    "family": [
-    "GUARD",
+    "REFLECT",
     "BLAST"
    ],
    "fire_pattern": [

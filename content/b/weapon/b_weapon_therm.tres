@@ -92,7 +92,7 @@ orbit = false
 tdmg = 2
 object_type = "WEAPON"
 scope = "RAID"
-family = PackedStringArray("FUSE")
+family = PackedStringArray("DELAY")
 tag_hook = {
 "filters": ["IF_FAMILY", "IF_TARGET_STATE", "IF_FIRE_PATTERN"],
 "scaler": null,

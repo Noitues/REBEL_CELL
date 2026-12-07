@@ -346,7 +346,7 @@
    "object_type": "RAID_RELIC",
    "scope": "RAID",
    "family": [
-    "RIG"
+    "REWIRE"
    ]
   },
   "claymore": {
@@ -355,7 +355,7 @@
    "object_type": "RAID_RELIC",
    "scope": "RAID",
    "family": [
-    "FUSE"
+    "DELAY"
    ]
   },
   "fence": {
@@ -364,7 +364,7 @@
    "object_type": "RAID_RELIC",
    "scope": "RAID",
    "family": [
-    "FLOW"
+    "ENERGY"
    ]
   },
   "longrifle": {
@@ -373,7 +373,7 @@
    "object_type": "RAID_RELIC",
    "scope": "RAID",
    "family": [
-    "HUNT"
+    "MARK"
    ]
   },
   "quarter": {
@@ -382,7 +382,7 @@
    "object_type": "RAID_RELIC",
    "scope": "RAID",
    "family": [
-    "RIG"
+    "REWIRE"
    ]
   }
  },

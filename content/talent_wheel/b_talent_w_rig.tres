@@ -20,7 +20,7 @@ tag = "KIT"
 new_1129 = true
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("RIG")
+family = PackedStringArray("REWIRE")
 tag_hook = {
 "filters": [],
 "scaler": null,

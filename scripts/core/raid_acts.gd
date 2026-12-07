@@ -557,12 +557,12 @@ func w_calc(o: Dictionary, w: Variant, rb: int, T: Dictionary, X: Dictionary, tr
 			rl.append_array(_roles("M", String(w["mod"])))
 	r["roles"] = rl
 	if d_shots > 0:
-		r["snipe"] = TagReads.roles_have(rl, TagReads.FAM_HUNT, ROLE_SNIPE, s.tag_hooks)
+		r["snipe"] = TagReads.roles_have(rl, TagReads.FAM_MARK, ROLE_SNIPE, s.tag_hooks)
 		r["bombard"] = int(r.get("splash", 0)) != 0
-		r["shredder"] = TagReads.roles_have(rl, TagReads.FAM_CORRODE, ROLE_SHRED, s.tag_hooks)
+		r["shredder"] = TagReads.roles_have(rl, TagReads.FAM_VIRUS, ROLE_SHRED, s.tag_hooks)
 	if d_jam > 0 and int(r.get("jam_dmg", 0)) > 0:
 		r["shredder"] = true
-	r["econ"] = TagReads.roles_have(rl, TagReads.FAM_FLOW, ROLE_ECON, s.tag_hooks) or _crew_role(o, ROLE_ECON)
+	r["econ"] = TagReads.roles_have(rl, TagReads.FAM_ENERGY, ROLE_ECON, s.tag_hooks) or _crew_role(o, ROLE_ECON)
 	if d_shots > 0 and int(X["sup_rb"]) > 0 and r["cell"] != null and (bool(r.get("snipe", false)) or bool(r.get("bombard", false))):
 		var shape: String = String(r.get("shape", ""))
 		if _paths_covered(int(r["cell"]), int(r["rng"]), shape) >= 2 and _paths_covered(int(r["cell"]), maxi(0, int(r["rng"]) - int(X["sup_rb"])), shape) < 2:

@@ -98,7 +98,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("FLOW")
+family = PackedStringArray("ENERGY")
 tag_hook = {
 "filters": [],
 "scaler": null,

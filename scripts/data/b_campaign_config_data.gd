@@ -13,6 +13,7 @@ const PROTO_IDS: Dictionary = {
 	"boss1_ruled": "boss1Ruled",
 	"boss2_proto": "boss2Proto",
 	"boss3_proto": "boss3Proto",
+	"boss4_proto": "boss4Proto",
 	"boss_proto": "bossProto",
 	"corp_all_act": "corpAllAct",
 	"credits_clean": "creditsClean",
@@ -373,6 +374,8 @@ const PROTO_IDS: Dictionary = {
 @export var boss2_proto: int = 0
 ## v76 master lever for the BOSS3 drop (2026-12-02): 1 = THE WARD: TRIAGE (third HQ boss) exists: the dev scenario group 'HQ boss: TRIAGE', spec.boss3, and bossPick boss3 in the campaign; 0 = v75-1 exactly (no Ward state, no triage card in a fight, no scenario)
 @export var boss3_proto: int = 0
+## v79 master lever for the BOSS4 drop (2026-12-02): 1 = INFORMED CONSENT (fourth HQ boss) exists: the dev scenario group 'HQ boss: INFORMED CONSENT', spec.boss4, the FORM card and the offer:accept / offer:decline moves, and bossPick boss4 in the campaign; 0 = v78-1 exactly (no Consent state, no scenario, no FORM card in a fight)
+@export var boss4_proto: int = 0
 ## v61 BOSS1 (HQ boss prototype AUTOCLAVE, a dev scenario group; the campaign's HQ fight stays the stub): 1 = the AUTOCLAVE scenarios are listed and a scenario spec may carry boss1; 0 = they are hidden, a spec with boss1 is refused and no AUTOCLAVE code runs
 @export var boss_proto: int = 0
 ## v78 CORPACT master lever (designer 2026-12-02, corp wedges act like yours): 1 = every END TURN every corp wedge runs its protocol once, in ascending segment id, and a corp wedge under a pointer (or of a type escalation names) runs it twice (pointedActs, two full activations in a row, no doubled number); a DISARMed type, JAM, a SEALED, SCRAMBLED or STUNNED wedge, a wedge taken this END TURN and the elite soft-opening cap still stop it; 0 = v77-1 exactly (a pointer ARMS its type, every wedge of an armed type runs once, escalation arms extra types)
@@ -1197,7 +1200,7 @@ const PROTO_IDS: Dictionary = {
 @export var tag_hooks: int = 0
 
 @export_group("v67 (FX1, designer 2026-12-01 B5)")
-## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
+## v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one REFLECT group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly
 @export var tag_reads2: int = 0
 
 @export_group("v68 G1 master lever (2026-12-01)")

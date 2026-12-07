@@ -35,7 +35,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 10
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("STEER")
+family = PackedStringArray("AIM")
 tag_hook = {
 "filters": ["IF_FAMILY"],
 "scaler": null,

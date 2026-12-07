@@ -134,7 +134,7 @@ const B = loadBase();
 if (!B) console.log("SKIP identity: no base page (git show failed)");
 else { const hashOf = C => JSON.stringify({ s: C.screen, h: C.heat, c: C.credits, q: [C.hqHp, C.hqMax], i: C.imps, n: C.moves, cr: C.crew.map(o => [o.id, o.cs, o.lv, o.xp, o.deck.length]), fx: C.cell ? [C.cell.fx, C.cell.doc, C.cell.offer, C.cell.rootDmg] : null, of: C.offer ? [C.offer.cards, C.offer.imps] : null, st: C.stn ? C.stn.at : null, cm: C.cityMsg });
   const lcg = s => { let r = (s * 2654435761) >>> 0; return () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; }; };
-  B.FCS.bot = 1; B.CL.scope2 = undefined;
+  B.FCS.bot = 1; B.CL.corpAllAct = 0; B.CL.scope2 = undefined;
   let same = 0, diff = 0, moves = 0;
   for (const sd of [seed, seed + 1, seed + 2]) { CL.scope2 = 0; CL.implPrice2 = 0; CL.rarity5Rule = 0; CL.weaponC6b = 0; B.CL.weaponC6b = 0; CL.boss1Camp = 0; CL.eventData = 0; B.CL.rarity5Rule = 0; B.CL.eventData = 0; const A = X.newCampaign(sd); X.setCUR(A); const Bc = B.newCampaign(sd); B.setCUR(Bc); const pair = X.CMA_BOT.PAIRS[(sd - 1) % 6];
     for (const m of X.CMA_BOT.startMoves(A, pair)) X.doMove0(A, m); for (const m of B.CMA_BOT.startMoves(Bc, pair)) B.doMove0(Bc, m);

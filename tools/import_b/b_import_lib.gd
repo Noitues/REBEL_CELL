@@ -15,7 +15,7 @@ const DEFAULT_CONTENT := "res://content/b"
 const DEFAULT_CONFIG := "res://content/config"
 
 ## Export files that are not content: fixtures for later slices (parity, RNG, S1b) or the export's own info.
-const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave", "pool_census", "boss_bloom", "boss_triage"]
+const NON_CONTENT_FILES: Array[String] = ["code_only", "export_info", "rng", "scenarios", "street_branch", "boss_autoclave", "pool_census", "boss_bloom", "boss_triage", "boss_consent"]
 ## Ops slots each kind's `ops` field may hold (BOpData.validate_slots). Anything else fails.
 const OPS_SLOTS: Dictionary = {
 	"card": ["base", "up1", "up2"], "status": ["base"], "unique": ["power"], "implant": ["base"], "junk": ["base"],
@@ -169,7 +169,7 @@ const FILE_KEYS: Dictionary = {
 	# SY28 (G1, lever wheel2): the wheel2 sticker rows and the old -> new id map, imported into the wheel config (w2_talents, w2_id_map)
 	"talent_wheel2": ["note", "lever", "wheel2", "rows", "id_map"],
 	# SY18 (TS-A): the tag vocabulary (one resource, b_tag_vocab), the unit rows in template words, and the two schema-only tables
-	"tags": ["note", "template_sha", "families", "axes", "damage_types", "damage_tag_text", "carries", "bounds", "hook_ref", "legacy_map"],
+	"tags": ["note", "template_sha", "template_v13", "families", "axes", "damage_types", "damage_tag_text", "carries", "bounds", "hook_ref", "legacy_map"],
 	"hooks": ["note", "template_sha", "triggers", "filters", "scalers", "verbs", "counts"],
 	"enemies": ["note", "schema", "rows"],
 	"assists": ["note", "schema", "rows", "trainer"],
@@ -1415,7 +1415,7 @@ func _build_tag_vocab() -> void:
 	var a: Dictionary = export["assists"]
 	var b: Dictionary = export["boss_abilities"]
 	_single("tag_vocab", {
-		"tags_note": t["note"], "hooks_note": h["note"], "template_sha": t["template_sha"], "families": t["families"], "axes": t["axes"],
+		"tags_note": t["note"], "hooks_note": h["note"], "template_sha": t["template_sha"], "template_v13": t["template_v13"], "families": t["families"], "axes": t["axes"],
 		"damage_types": t["damage_types"], "damage_tag_text": t["damage_tag_text"], "carries": t["carries"], "bounds": t["bounds"],
 		"hook_ref": t["hook_ref"], "legacy_map": t["legacy_map"],
 		"triggers": h["triggers"], "filters": h["filters"], "scalers": h["scalers"], "verbs": h["verbs"], "counts": h["counts"],

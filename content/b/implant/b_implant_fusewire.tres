@@ -28,7 +28,7 @@ carrier = "ONE_OPERATIVE"
 price_base = 15
 object_type = "IMPLANT"
 scope = "NETRUN"
-family = PackedStringArray("FUSE")
+family = PackedStringArray("DELAY")
 tag_hook = {
 "filters": [],
 "scaler": null,

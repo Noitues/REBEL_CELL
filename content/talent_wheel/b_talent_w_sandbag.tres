@@ -22,7 +22,7 @@ tag = "BLOCK"
 new_1129 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("GUARD")
+family = PackedStringArray("REFLECT")
 tag_hook = {
 "filters": [],
 "scaler": null,

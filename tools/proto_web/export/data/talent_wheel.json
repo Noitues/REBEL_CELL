@@ -24,7 +24,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "hook": {
     "trigger": "ON_SHOT",
@@ -93,7 +93,7 @@
    "scope": "RAID",
    "class": "GUNNER",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "hook": {
     "trigger": "ON_SHOT",
@@ -157,7 +157,7 @@
    "scope": "RAID",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -272,7 +272,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -304,7 +304,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "hook": {
     "trigger": "ON_SHOT",
@@ -337,7 +337,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "RIG"
+    "REWIRE"
    ],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -371,7 +371,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "hook": {
     "trigger": "ON_RAID_START",
@@ -442,7 +442,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "hook": {
     "trigger": "ON_SHOT",
@@ -474,7 +474,7 @@
    "scope": "RAID",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "hook": {
     "trigger": "ON_SHOT",

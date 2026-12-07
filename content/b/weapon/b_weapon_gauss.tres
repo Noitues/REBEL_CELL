@@ -77,7 +77,7 @@ orbit = false
 tdmg = 0
 object_type = "WEAPON"
 scope = "RAID"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": ["IF_FIRE_PATTERN"],
 "scaler": null,

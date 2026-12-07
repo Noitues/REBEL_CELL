@@ -25,7 +25,7 @@ tag = "SNIPE"
 new_1129 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": [],
 "scaler": null,

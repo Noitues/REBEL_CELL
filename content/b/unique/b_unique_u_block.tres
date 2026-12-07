@@ -48,7 +48,7 @@ origin = "REWARD"
 enters = "DRAW"
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("GUARD")
+family = PackedStringArray("REFLECT")
 tag_hook = {
 "filters": ["IF_DAMAGE_TYPE"],
 "scaler": null,

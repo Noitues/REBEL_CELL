@@ -171,7 +171,7 @@
    "rarity5": "COMMON",
    "class": "FIXER",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "delivery": "PLACED",
    "damage_type": null,
@@ -234,7 +234,7 @@
    "rarity5": "UNCOMMON",
    "class": "GUNNER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "delivery": "AURA",
    "damage_type": null,
@@ -285,7 +285,7 @@
    "rarity5": "UNCOMMON",
    "class": "HACKER",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "delivery": "PLACED",
    "damage_type": null,
@@ -340,7 +340,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "delivery": "PLACED",
    "damage_type": null,
@@ -385,7 +385,7 @@
    "rarity5": "RARE",
    "class": "NEUTRAL",
    "family": [
-    "STEER"
+    "AIM"
    ],
    "delivery": "PLACED",
    "damage_type": null,
@@ -437,7 +437,7 @@
    "class": "NEUTRAL",
    "family": [
     "JAM",
-    "STEER"
+    "AIM"
    ],
    "delivery": "PLACED",
    "damage_type": null,
@@ -490,7 +490,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "delivery": "AURA",
    "damage_type": null,
@@ -589,7 +589,7 @@
    "rarity5": "UNCOMMON",
    "class": "NEUTRAL",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "delivery": "PLACED",
    "damage_type": "KINETIC",

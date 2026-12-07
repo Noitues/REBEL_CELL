@@ -79,6 +79,7 @@
   "FRACTURE": {"ops": [{"op": "status", "sel": "target", "st": "BRITTLE", "n": [2, 3]}, {"op": "hit", "sel": "target", "n": [2, 3]}], "tags": ["backdoor_ok"]},
   "FUSION": {"ops": [{"op": "power", "id": "FUSION"}], "ok": [{"c": "power_absent", "id": "FUSION"}], "text_levers": ["energyFusion"]},
   "GLITCH": {"ops": [], "ok": [{"c": "never"}], "junk": "GLITCH"},
+  "FORM": {"ops": [], "ok": [{"c": "never"}], "junk": "FORM"},
   "GRIDTIE": {"ops": [{"op": "energy", "n": {"count": "owned_minus_1", "cap": {"lv": "energyGridMax", "add": [0, 1]}}, "when": "next"}]},
   "GUARD": {"ops": [{"op": "named", "id": "syn_block_hp", "args": {"sel": "target"}}, {"op": "guard", "sel": "target", "n": {"lv": "guardHits", "mul": [1, 2]}, "mode": "add", "imp_bonus": true}], "ok": [{"c": "seg_unguarded"}], "text_levers": ["guardRefund"]},
   "GUNLINE": {"ops": [{"op": "hit", "sel": "corp_all", "live_if": {"c": "seg_next_to_gun"}, "n": {"count": "guns_owned", "cap": {"lv": "b18Line", "add": [0, 1]}}}], "ok": [{"c": "exists", "sel": "ours_type", "types": ["TURRET", "NODE"]}], "tags": ["aoe"]},

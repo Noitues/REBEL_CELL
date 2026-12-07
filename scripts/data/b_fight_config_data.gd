@@ -10,6 +10,9 @@ const PROTO_IDS: Dictionary = {
 	"boss1_long_seal": "boss1LongSeal",
 	"boss1_regain": "boss1Regain",
 	"boss1_rep_x": "boss1RepX",
+	"boss4_form": "boss4Form",
+	"boss4_rest": "boss4Rest",
+	"boss4_short": "boss4Short",
 	"card_heal": "cardHeal",
 	"chain_energy": "chainEnergy",
 	"class_old": "classOld",
@@ -393,6 +396,16 @@ const PROTO_IDS: Dictionary = {
 	"boss3_wave_len": "boss3WaveLen",
 	"boss3_virus": "boss3Virus",
 	"boss3_mass": "boss3Mass",
+	"boss4_gap2": "boss4Gap2",
+	"boss4_gap3": "boss4Gap3",
+	"boss4_keep_last": "boss4KeepLast",
+	"boss4_offers": "boss4Offers",
+	"boss4_p3": "boss4P3",
+	"boss4_sooner": "boss4Sooner",
+	"boss4_p2": "boss4P2",
+	"boss4_copay": "boss4Copay",
+	"boss4_step": "boss4Step",
+	"boss4_bill_hp": "boss4BillHp",
 }
 
 @export_group("(no group)")
@@ -404,6 +417,12 @@ const PROTO_IDS: Dictionary = {
 @export var boss1_regain: int = 0
 ## v61 AUTOCLAVE ability 4 (site D3 not held): multiplier of the mending
 @export var boss1_rep_x: int = 0
+## v79 CONSENT condition PAPERWORK (no site): FORM cards that join your hand before every draw
+@export var boss4_form: int = 0
+## v79 CONSENT condition RESTRAINT (site E3): steps a spin card (NUDGE, CALIBRATE, SHOVE, the LONG and SNAP NUDGE implants) moves the spin less, never below 0
+@export var boss4_rest: int = 0
+## v79 CONSENT condition SHORT HAND (site A3): cards fewer in your hand (the draw target)
+@export var boss4_short: int = 0
 ## PATCH heals the runner this much health (double when upgraded); 0 = no card heals
 @export var card_heal: int = 0
 ## Energy per takeover (baseline; 0 = only CHAIN REACTOR / CHAIN RUNNER)
@@ -1468,6 +1487,36 @@ const PROTO_IDS: Dictionary = {
 @export_group("v76 WARD phase 3 (mass casualty)")
 ## v76 WARD phase 3 (mass casualty): patients arriving at every END TURN
 @export var boss3_mass: int = 0
+
+@export_group("v79 CONSENT")
+## v79 CONSENT: offer 2 opens at the first player turn at least this many turns after phase 2 began (or when phase 3 begins, if sooner)
+@export var boss4_gap2: int = 0
+## v79 CONSENT: offer 3 opens at the first player turn at least this many turns after phase 2 began (or when phase 3 begins, if sooner), never on the turn of offer 2
+@export var boss4_gap3: int = 0
+## v79 CONSENT: 1 = the bill never takes your last wedge and SEDATION never puts your last wedge to sleep
+@export var boss4_keep_last: int = 0
+## v79 CONSENT: the most offers a fight makes (the three liftable conditions are drawn at fight start from the conditions still live; fewer live = that many)
+@export var boss4_offers: int = 0
+## v79 CONSENT: phase 3 (The bill) starts when you own this many wedges
+@export var boss4_p3: int = 0
+## v79 CONSENT: turns sooner the enrage (escalation) starts for every accepted help
+@export var boss4_sooner: int = 0
+
+@export_group("v79 CONSENT (HQ boss prototype)")
+## v79 CONSENT (HQ boss prototype): phase 2 (Treatment) starts when you own this many wedges (checked at END TURN, like AUTOCLAVE)
+@export var boss4_p2: int = 0
+
+@export_group("v79 CONSENT condition COPAY (site B3)")
+## v79 CONSENT condition COPAY (site B3): energy the first card you play each turn costs more
+@export var boss4_copay: int = 0
+
+@export_group("v79 CONSENT condition SEDATION (site C3)")
+## v79 CONSENT condition SEDATION (site C3): the sleeping wedge is the first wedge of yours from a cursor that starts at wedge 0 and steps this many wedges after each pick
+@export var boss4_step: int = 0
+
+@export_group("v79 CONSENT phase 3")
+## v79 CONSENT phase 3: integrity of a billed wedge (a wedge of yours the bill takes, one per accepted help)
+@export var boss4_bill_hp: int = 0
 
 
 func kind_name() -> String:

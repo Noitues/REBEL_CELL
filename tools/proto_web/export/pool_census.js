@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* C8 Part 3 (designer K2: "if a run can have 6 reward offers, we should have 30 options in the pool"): pool size vs reward offers per run, per class x rarity x netrun tier. COUNTS ONLY (no win rates).
    A "run" = one netrun (a street of tier 1-3, or the Corp HQ rooms); an "offer" = one card reward page (3 cards). Measured on bot campaigns: the pages per netrun and the cards shown per rarity per netrun, by tier (every class pooled:
-   the table does not know the class). Pool = the cards a class can be offered at that rarity (class pool + neutral cards; rich RIG / POWER cards included, UNIQUE = the class's tier 3 uniques, tier 3 only, EPIC = the epicRetag list).
+   the table does not know the class). Pool = the cards a class can be offered at that rarity (class pool + neutral cards; rich REWIRE / POWER cards included, UNIQUE = the class's tier 3 uniques, tier 3 only, EPIC = the epicRetag list).
    ratio = pool / (cards of that rarity shown per run / 3 cards a page) = options per offer; a cell under 5 is flagged. The 'all' column = pool / pages per run.
    node tools/proto_web/export/pool_census.js [seeds=1,2,3,4,5,6,7,8] [minutes=30] [--out file]   -> data/pool_census.json (default) */
 "use strict";

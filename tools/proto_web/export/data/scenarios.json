@@ -1,6 +1,6 @@
 {
  "note": "Every built-in scenario (DEV.SCENARIOS): CMA.scenario(id) builds it; spec is the declarative form (CMA.scenario(spec)). kind fight / boss / street / raid / city.",
- "count": 2676,
+ "count": 2748,
  "scenarios": [
   {
    "id": "boss-blast-d-designer-deck",
@@ -11515,6 +11515,3654 @@
    "desc": "VIRUS (SAPPER) STRONG reference deck vs THE WARD: TRIAGE HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Abilities still ON: none.",
    "spec": {
     "boss3": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: BLOCK OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: BLOCK OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: BLOCK OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION",
+     "BASTION",
+     "BASTION+",
+     "BREACH",
+     "BREACH",
+     "COUNTERMEASURE+",
+     "COUNTERMEASURE++",
+     "DISARM",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD+",
+     "IRON CURTAIN++",
+     "LEECH",
+     "LEECH",
+     "SANDBAG+",
+     "SANDBAG+",
+     "SCRAMBLE",
+     "SPILLWAY",
+     "SPILLWAY",
+     "SPILLWAY"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: BLOCK STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: BLOCK STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-block-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: BLOCK STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "BLOCK (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "AEGIS++",
+     "BASTION+",
+     "BASTION+",
+     "BASTION+",
+     "BREACH+",
+     "BREACH+",
+     "COUNTERMEASURE++",
+     "COUNTERMEASURE++",
+     "DISARM+",
+     "FORTIFY+",
+     "FORTIFY+",
+     "GUARD++",
+     "IRON CURTAIN++",
+     "LEECH+",
+     "LEECH+",
+     "SANDBAG++",
+     "SCRAMBLE+",
+     "SPILLWAY+",
+     "SPILLWAY+",
+     "SPILLWAY+"
+    ],
+    "heat": 10,
+    "implants": [
+     "HEATSINK",
+     "BLASTDOORS",
+     "OVERCHARGE",
+     "FAILSAFE",
+     "IRONHIDE",
+     "AUTODOC",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: CHAIN OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: CHAIN OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: CHAIN OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DAISY CHAIN+",
+     "DAISY CHAIN+",
+     "DOMINO++",
+     "FOLLOW-UP+",
+     "FOLLOW-UP+",
+     "FRACTURE",
+     "LOCK-ON",
+     "MOMENTUM",
+     "OPPORTUNIST+",
+     "OPPORTUNIST+",
+     "RAMPAGE++",
+     "RICOCHET+",
+     "RICOCHET++",
+     "SALVO",
+     "SLEDGE",
+     "SNOWBALL",
+     "WARPATH"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: CHAIN STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: CHAIN STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-chain-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: CHAIN STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "CHAIN (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BREACH+",
+     "DAISY CHAIN+",
+     "DAISY CHAIN++",
+     "DOMINO++",
+     "FOLLOW-UP++",
+     "FOLLOW-UP++",
+     "FRACTURE+",
+     "LOCK-ON+",
+     "MOMENTUM+",
+     "OPPORTUNIST++",
+     "OPPORTUNIST++",
+     "RAMPAGE++",
+     "RICOCHET++",
+     "SALVO+",
+     "SLEDGE+",
+     "SNOWBALL+",
+     "WARPATH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CHAINRX",
+     "HOTSTREAK",
+     "HAIRTRIGGER",
+     "HEATSINK",
+     "FAILSAFE",
+     "MOMCELL",
+     "HOLLOWPOINT",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: DELAY OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: DELAY OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: DELAY OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH",
+     "BREACH",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE+",
+     "DEADLINE++",
+     "RUST BOMB",
+     "SCRAMBLE",
+     "SHORT FUSE",
+     "SLOW BURN",
+     "SLOW BURN+",
+     "SLOW BURN+",
+     "TIME BOMB+",
+     "TIME BOMB+",
+     "TIME LOCK",
+     "TIME LOCK+",
+     "TRIPWIRE",
+     "VIRUS"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: DELAY STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: DELAY STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-delay-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: DELAY STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DELAY (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "ACID CHARGE++",
+     "ACID CHARGE++",
+     "BREACH+",
+     "BREACH+",
+     "CLUSTER CHARGE+",
+     "CLUSTER CHARGE++",
+     "DEADLINE++",
+     "RUST BOMB+",
+     "SCRAMBLE+",
+     "SHORT FUSE+",
+     "SLOW BURN++",
+     "SLOW BURN++",
+     "TIME BOMB+",
+     "TIME BOMB++",
+     "TIME LOCK+",
+     "TIME LOCK++",
+     "TRIPWIRE+",
+     "VIRUS+"
+    ],
+    "heat": 10,
+    "implants": [
+     "DEMOLITIONS",
+     "FUSEWIRE",
+     "ETCHING",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: DISABLE OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: DISABLE OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: DISABLE OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DEADLOCK++",
+     "DETONATE",
+     "DISARM",
+     "FLATLINE",
+     "JAM+",
+     "JAM+",
+     "LOCKDOWN++",
+     "SCRAMBLE+",
+     "SHRED",
+     "SIGNAL LOSS+",
+     "SOFT SPOT++",
+     "SPLICE",
+     "SPOOF+",
+     "SPOOF+",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: DISABLE STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: DISABLE STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-disable-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: DISABLE STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DISABLE (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BLACKOUT+",
+     "BREACH+",
+     "BREACH+",
+     "DEADLOCK++",
+     "DETONATE+",
+     "DISARM+",
+     "FLATLINE+",
+     "JAM++",
+     "JAM++",
+     "LOCKDOWN++",
+     "SCRAMBLE++",
+     "SIGNAL LOSS++",
+     "SOFT SPOT++",
+     "SPLICE+",
+     "SPOOF+",
+     "SPOOF++",
+     "STALL+"
+    ],
+    "heat": 10,
+    "implants": [
+     "FAILSAFE",
+     "ROOTACCESS",
+     "SNARE",
+     "HEATSINK",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS",
+     "AUTODOC"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: DRAW OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: DRAW OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: DRAW OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE+",
+     "BOOTSTRAP+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT",
+     "MIND MELD",
+     "OVERFLOW++",
+     "OVERLOAD",
+     "PROBE+",
+     "PROBE+",
+     "RECURSION+",
+     "RECYCLE",
+     "SHRAPNEL",
+     "SKIM+",
+     "SKIM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: DRAW STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: DRAW STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-draw-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: DRAW STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "DRAW (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "ARCHIVE++",
+     "BOOTSTRAP++",
+     "BREACH+",
+     "BREACH+",
+     "BROADCAST++",
+     "DATA SPIKE++",
+     "HOT BOOT+",
+     "MIND MELD+",
+     "OVERFLOW++",
+     "OVERLOAD+",
+     "PROBE+",
+     "PROBE++",
+     "RECURSION++",
+     "SHRAPNEL+",
+     "SKIM+",
+     "SKIM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "NEURAL",
+     "PRIMED",
+     "BUFFERED",
+     "HEATSINK",
+     "FAILSAFE",
+     "ANTIBODY",
+     "FILTER",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: ENERGY OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: ENERGY OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: ENERGY OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY+",
+     "BREACH",
+     "BREACH",
+     "BUFFER",
+     "DISCHARGE+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE",
+     "OVERDRIVE",
+     "OVERLOAD",
+     "REACTOR",
+     "SCRAMBLE",
+     "SIPHON",
+     "SURGE+",
+     "SURGE+",
+     "SURGE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: ENERGY STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: ENERGY STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-energy-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: ENERGY STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "ENERGY (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BATTERY++",
+     "BREACH+",
+     "BREACH+",
+     "BUFFER+",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DISCHARGE++",
+     "DYNAMO+",
+     "FLYWHEEL+",
+     "FUSION CORE++",
+     "GRID TIE+",
+     "OVERDRIVE+",
+     "OVERLOAD+",
+     "SCRAMBLE+",
+     "SIPHON+",
+     "SURGE++",
+     "SURGE++",
+     "SURGE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "CAPACITOR",
+     "ZERODAY",
+     "REGULATOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "DEEPWELL",
+     "LEDGERCHIP",
+     "OVERVOLT",
+     "EMITTER",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: FIRE OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: FIRE OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: FIRE OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "BURST+",
+     "BURST+",
+     "CALIBRATION",
+     "COVERING FIRE",
+     "CROSSFIRE+",
+     "FOCUSED FIRE+",
+     "GUN LINE++",
+     "HARDPOINT",
+     "KILLZONE++",
+     "LOCK-ON",
+     "OVERCLOCK+",
+     "OVERLOAD",
+     "REDLINE+",
+     "SALVO+",
+     "SHRAPNEL",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: FIRE STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: FIRE STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-fire-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: FIRE STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "FIRE (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "BURST+",
+     "BURST++",
+     "COVERING FIRE+",
+     "CROSSFIRE++",
+     "FOCUSED FIRE++",
+     "GUN LINE++",
+     "HARDPOINT+",
+     "KILLZONE++",
+     "LOCK-ON+",
+     "OVERCLOCK++",
+     "OVERLOAD+",
+     "REDLINE+",
+     "SALVO++",
+     "SHRAPNEL+",
+     "SUPPRESSION++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PILOTLIGHT",
+     "AUTOLOADER",
+     "GHOSTPTR",
+     "HEATSINK",
+     "FAILSAFE",
+     "LIVEWIRE",
+     "DEADMAN",
+     "SLEEPER",
+     "HAIRTRIGGER",
+     "CORTEX"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: MARK OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: MARK OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: MARK OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "COLLECTOR+",
+     "DEATH WARRANT++",
+     "DEEP SCAN",
+     "DETONATE++",
+     "DISARM",
+     "DOSSIER",
+     "DOSSIER+",
+     "EXECUTE+",
+     "EXPLOIT+",
+     "HUNTER-KILLER+",
+     "KILL LIST++",
+     "PROFILE",
+     "PROFILE+",
+     "SCRAMBLE",
+     "SPLICE",
+     "TAG",
+     "TAG+",
+     "TETHER LINE"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: MARK STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: MARK STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-mark-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: MARK STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "MARK (HACKER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "HACKER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "COLLECTOR++",
+     "DEATH WARRANT++",
+     "DETONATE++",
+     "DISARM+",
+     "DOSSIER+",
+     "DOSSIER+",
+     "EXECUTE++",
+     "EXPLOIT++",
+     "HUNTER-KILLER++",
+     "KILL LIST++",
+     "PROFILE+",
+     "PROFILE+",
+     "SCRAMBLE+",
+     "SPLICE+",
+     "TAG+",
+     "TAG++",
+     "TETHER LINE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "TRACKER",
+     "DOSSIERCHIP",
+     "MARKSMAN",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: POINTER OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: POINTER OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: POINTER OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR+",
+     "BREACH",
+     "BREACH",
+     "CALIBRATE",
+     "CALIBRATE",
+     "CROSSHAIR++",
+     "DISARM",
+     "LASER SIGHT",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT+",
+     "PINPOINT+",
+     "REVERSE",
+     "SCRAMBLE",
+     "SHOVE",
+     "SHOVE+",
+     "SIGHTLINE+",
+     "TRIANGULATE+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: POINTER STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: POINTER STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-pointer-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: POINTER STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POINTER (GUNNER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "GUNNER",
+    "deck": [
+     "ANCHOR++",
+     "BREACH+",
+     "BREACH+",
+     "CALIBRATE+",
+     "CALIBRATE+",
+     "CROSSHAIR++",
+     "DISARM+",
+     "LASER SIGHT+",
+     "NUDGE+",
+     "ORBITAL STRIKE++",
+     "PINCER++",
+     "PINPOINT++",
+     "REVERSE+",
+     "SCRAMBLE+",
+     "SHOVE+",
+     "SHOVE+",
+     "SIGHTLINE++",
+     "TRIANGULATE++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PARALLAX",
+     "LONGNUDGE",
+     "SNAPNUDGE",
+     "HEATSINK",
+     "FAILSAFE",
+     "GYROSTAB",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: POWER OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: POWER OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: POWER OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD+",
+     "METRONOME+",
+     "OVERLOAD",
+     "OVERWATCH+",
+     "SCRAMBLE",
+     "SLIPSTREAM+",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE",
+     "TWIN BREACH+"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: POWER STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: POWER STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-power-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: POWER STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "POWER (FIXER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "FIXER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CATALYST+",
+     "CONVERGENCE++",
+     "FEEDBACK LOOP+",
+     "FOOTHOLD++",
+     "METRONOME++",
+     "OVERLOAD+",
+     "OVERWATCH++",
+     "SCRAMBLE+",
+     "SLIPSTREAM++",
+     "SYSTEM CALL++",
+     "SYSTEM CALL++",
+     "TEMPO ENGINE+",
+     "TWIN BREACH++"
+    ],
+    "heat": 10,
+    "implants": [
+     "POWERCELL",
+     "OVERSEER",
+     "THORNCOAT",
+     "HEATSINK",
+     "FAILSAFE",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY",
+     "BLASTDOORS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: SPLASH OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: SPLASH OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: SPLASH OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE+",
+     "BREACH",
+     "BREACH",
+     "BREACH",
+     "DETONATE+",
+     "EXPOSE",
+     "FALLOUT++",
+     "FEINT",
+     "FIRESTORM++",
+     "OPEN WIDE",
+     "OVERLOAD+",
+     "SCATTER+",
+     "SCATTER+",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL+",
+     "TIME BOMB",
+     "VIRUS",
+     "WORM"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: SPLASH STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: SPLASH STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-splash-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: SPLASH STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "SPLASH (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BARRAGE++",
+     "BREACH+",
+     "BREACH+",
+     "DETONATE++",
+     "EXPOSE+",
+     "FALLOUT++",
+     "FEINT+",
+     "FIRESTORM++",
+     "OVERLOAD++",
+     "SCATTER+",
+     "SCATTER++",
+     "SHOCKWAVE++",
+     "SHRAPNEL+",
+     "SHRAPNEL++",
+     "TIME BOMB+",
+     "VIRUS+",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "SHAPED",
+     "CLUSTERPACK",
+     "HOLLOWPOINT",
+     "HEATSINK",
+     "FAILSAFE",
+     "LENS",
+     "PLATED",
+     "ZERODAY",
+     "CAPACITOR",
+     "ANTIBODY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-ok-h0",
+   "name": "HQ boss INFORMED CONSENT: VIRUS OK deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-ok-h3",
+   "name": "HQ boss INFORMED CONSENT: VIRUS OK deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-ok-h5",
+   "name": "HQ boss INFORMED CONSENT: VIRUS OK deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) OK reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH",
+     "BREACH",
+     "CONTAGION++",
+     "INCUBATE",
+     "INCUBATE+",
+     "NECROSIS+",
+     "OUTBREAK",
+     "OVERLOAD",
+     "PANDEMIC++",
+     "PAYLOAD+",
+     "ROT",
+     "SCRAMBLE",
+     "SPORE+",
+     "SPORE+",
+     "TOXIN++",
+     "VIRUS",
+     "VIRUS+",
+     "WORM",
+     "WORM+"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-strong-h0",
+   "name": "HQ boss INFORMED CONSENT: VIRUS STRONG deck, 0 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: none. Conditions applied at the start: SHORT HAND, COPAY, SEDATION, RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": []
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-strong-h3",
+   "name": "HQ boss INFORMED CONSENT: VIRUS STRONG deck, 3 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3. Conditions applied at the start: RINSE, RESTRAINT, PAPERWORK.",
+   "spec": {
+    "boss4": {
+     "held": [
+      "A3",
+      "B3",
+      "C3"
+     ]
+    },
+    "cls": "SAPPER",
+    "deck": [
+     "BREACH+",
+     "BREACH+",
+     "CONTAGION++",
+     "INCUBATE+",
+     "INCUBATE+",
+     "NECROSIS++",
+     "OUTBREAK+",
+     "OVERLOAD+",
+     "PANDEMIC++",
+     "PAYLOAD++",
+     "SCRAMBLE+",
+     "SPORE+",
+     "SPORE++",
+     "TOXIN++",
+     "VIRUS+",
+     "VIRUS++",
+     "WORM+",
+     "WORM++"
+    ],
+    "heat": 10,
+    "implants": [
+     "PLAGUE",
+     "VIRALLOAD",
+     "BACKDOOR",
+     "HEATSINK",
+     "FAILSAFE",
+     "PYRE",
+     "ETCHING",
+     "ACIDTIP",
+     "PLATED",
+     "ZERODAY"
+    ],
+    "kind": "boss",
+    "level": 3,
+    "seed": 900
+   }
+  },
+  {
+   "id": "boss4-virus-strong-h5",
+   "name": "HQ boss INFORMED CONSENT: VIRUS STRONG deck, 5 sites held",
+   "kind": "boss",
+   "group": "boss4",
+   "desc": "VIRUS (SAPPER) STRONG reference deck vs INFORMED CONSENT HQ boss prototype at Heat 10. Held: A3, B3, C3, D3, E3. Conditions applied at the start: PAPERWORK.",
+   "spec": {
+    "boss4": {
      "held": [
       "A3",
       "B3",
