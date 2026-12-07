@@ -117,3 +117,105 @@ func _fight(content: FwContent, n: int, _unused: Array) -> Array:
 			low = mini(low, int(x.st[FwResolver.HAYWIRE]))
 		turns += 1
 	return [JSON.stringify(FwFight.digest(s)), bad, low]
+
+
+## A copy of the shipped content with lever `lever` set to `value`.
+func _with_one(lever: String, value: int) -> FwContent:
+	var c: FwContent = _with([] as Array[String], 0)
+	c.cfg.set(lever, value)
+	return c
+
+
+func _info(type_name: String, ofs: bool) -> FwActInfo:
+	var f := FwActInfo.new()
+	f.type_name = type_name
+	f.ofs = ofs
+	f.val = 1
+	f.reach = 1
+	return f
+
+
+func _corp_hp(s: FwState) -> int:
+	var sum: int = 0
+	for w in s.wedges:
+		if w.o == FwResolver.C:
+			sum += w.hp
+	return sum
+
+
+## HOT is additive: with hot = 2 the wedge's actions after the first hit each target for 1 + (n + 2): n = 0 -> 1, n = 1 -> 4, n = 2 -> 5.
+func test_hot_adds_n_plus_the_lever_from_the_second_action() -> void:
+	var c: FwContent = _with_one("hot", 2)
+	var expected: Array[int] = [1, 4, 5]
+	for n in range(3):
+		var s: FwState = FwFight.new_fight(c, "purge", 3, "virus", PackedStringArray(["ATTACK", "ATTACK", "ATTACK", "ATTACK", "ATTACK"]), "")
+		var inf: FwActInfo = _info(FwResolver.ATTACK, true)
+		inf.hot = true
+		var hit: int = FwResolver.act_targets(s, c, 0, inf).size()
+		assert_gt(hit, 0)
+		var before: int = _corp_hp(s)
+		FwResolver.act(s, c, 0, inf, [], false, n)
+		assert_eq(before - _corp_hp(s), expected[n] * hit, "action %d of a HOT wedge on %d targets" % [n, hit])
+
+
+## PROBE: an ATTACK draws probe per hit on other wedges (3 x 1 hit = 3); a DEFEND draws probe once for the action, whatever its targets.
+func test_probe_per_hit_for_attack_and_once_for_defend() -> void:
+	var c: FwContent = _with_one("probe", 3)
+	var s: FwState = FwFight.new_fight(c, "purge", 3, "virus", PackedStringArray(["ATTACK"]), "")
+	var a: FwActInfo = _info(FwResolver.ATTACK, true)
+	a.probe = true
+	var hits: int = FwResolver.act_targets(s, c, 0, a).size()
+	FwResolver.act(s, c, 0, a, [], false, 0)
+	assert_eq(s.draw_bonus, 3 * hits, "probe 3 x %d hits on other wedges" % hits)
+	var s2: FwState = FwFight.new_fight(c, "purge", 3, "virus", PackedStringArray(["ATTACK"]), "")
+	var d: FwActInfo = _info(FwResolver.DEFEND, false)
+	d.probe = true
+	d.all = true
+	FwResolver.act(s2, c, 0, d, [], false, 0)
+	assert_eq(s2.draw_bonus, 3, "DEFEND on several wedges draws probe once")
+
+
+## FIRESTORM spills per corp wedge: with firestorm 5, block 2 / hp 10 -> block 0 / hp 7; block 7 / hp 10 -> block 2 / hp 10.
+func test_firestorm_spills_what_block_does_not_soak() -> void:
+	var c: FwContent = _with_one("firestorm", 5)
+	var s: FwState = FwFight.new_fight(c, "purge", 3, "virus", PackedStringArray(["ATTACK"]), "")
+	var corp: Array[int] = []
+	for i in range(s.wedges.size()):
+		if s.wedges[i].o == FwResolver.C:
+			corp.append(i)
+			s.wedges[i].hp = 10
+			s.wedges[i].max_hp = 10
+			s.wedges[i].blk = 2 if corp.size() == 1 else 7
+	FwPlay._now(s, c, "FIRESTORM", 0)
+	assert_eq(s.wedges[corp[0]].blk, 0)
+	assert_eq(s.wedges[corp[0]].hp, 7)
+	assert_eq(s.wedges[corp[1]].blk, 2)
+	assert_eq(s.wedges[corp[1]].hp, 10)
+
+
+## STERILE: a corp HEAL takes VIRUS, JAM and MARK on each target down by the lever (5 - 3 = 2, floor 0); HAYWIRE stays.
+func test_sterile_strips_three_statuses_not_haywire() -> void:
+	var c: FwContent = _with_one("sterile", 3)
+	var s: FwState = FwFight.new_fight(c, "purge", 3, "virus", PackedStringArray(["ATTACK"]), "")
+	var actor: int = 1
+	assert_eq(s.wedges[actor].o, FwResolver.C)
+	for i in range(s.wedges.size()):
+		var w: FwWedge = s.wedges[i]
+		w.st[FwResolver.VIRUS] = 5
+		w.st[FwResolver.JAM] = 2
+		w.st[FwResolver.MARK] = 5
+		w.st[FwResolver.HAYWIRE] = 0 if i == actor else 4
+	var inf: FwActInfo = _info(FwResolver.HEAL, false)
+	inf.all = true
+	FwResolver.act(s, c, actor, inf, [], false, 0)
+	var stripped: int = 0
+	for i in range(s.wedges.size()):
+		var w2: FwWedge = s.wedges[i]
+		if i == actor or w2.o != FwResolver.C or int(w2.st[FwResolver.VIRUS]) == 5:
+			continue
+		stripped += 1
+		assert_eq(int(w2.st[FwResolver.VIRUS]), 2)
+		assert_eq(int(w2.st[FwResolver.JAM]), 0, "2 - 3 floors at 0")
+		assert_eq(int(w2.st[FwResolver.MARK]), 2)
+		assert_eq(int(w2.st[FwResolver.HAYWIRE]), 4, "HAYWIRE untouched")
+	assert_gt(stripped, 0, "the HEAL reached another corp wedge")

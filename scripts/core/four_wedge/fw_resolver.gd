@@ -285,7 +285,8 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 	var cfg: FwConfigData = c.cfg
 	var w: FwWedge = s.wedges[i]
 	var own: String = acc["own"]
-	acc["hits"] += 1
+	if j != i:
+		acc["hits"] += 1
 	var t: FwWedge = s.wedges[j]
 	var d: int = dmg
 	if int(t.st[MARK]) > 0:
@@ -342,7 +343,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	var tg: Array[int] = act_targets(s, c, i, inf)
 	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0}
 	var again: int = 0
-	var val: int = inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (cfg.hot * (n + 1) if (inf.hot and n > 0) else 0)
+	var val: int = inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0)
 	var stats: Array[String] = status_ids(c)
 	# DRAIN on a STATUS moves the statuses off your allies onto the enemies it reaches.
 	if inf.drain and ty == STATUS and not hay:
@@ -412,9 +413,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			for k in inf.sts:
 				t.st[k] = 0
 			if own == C and e.power == "STERILE":
-				for k in stats:
-					if int(t.st[k]) > 0:
-						t.st[k] = maxi(0, int(t.st[k]) - cfg.sterile)
+				for k in [VIRUS, JAM, MARK]:
+					t.st[k] = maxi(0, int(t.st[k]) - cfg.sterile)
 		else:
 			if t.o == own and not hay:
 				continue

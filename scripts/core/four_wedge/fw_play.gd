@@ -192,10 +192,9 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 				if t3.o != FwResolver.C:
 					continue
 				var soak: int = mini(t3.blk, cfg.firestorm)
-				if soak > 0:
-					t3.blk -= soak
-				else:
-					t3.hp -= cfg.firestorm
+				t3.blk -= soak
+				if cfg.firestorm > soak:
+					t3.hp -= cfg.firestorm - soak
 					FwResolver.take(s, c, j)
 			s.queue.clear()
 		"SPIKE":
