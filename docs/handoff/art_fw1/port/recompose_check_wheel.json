@@ -2,9 +2,9 @@
  "idle": {
   "full_frame": {
    "stack_vs_full_svg": {
-    "mean_abs": 0.156,
+    "mean_abs": 0.155,
     "p99": 1.0,
-    "pixels_over_16": 7934
+    "pixels_over_16": 7921
    },
    "full_svg_vs_ref_png": {
     "mean_abs": 1.298,
@@ -14,7 +14,7 @@
    "stack_vs_ref_png": {
     "mean_abs": 1.397,
     "p99": 22.33,
-    "pixels_over_16": 28890
+    "pixels_over_16": 28876
    }
   },
   "wheel_box": {
@@ -38,36 +38,36 @@
  "mid_sendit_corp_attack": {
   "full_frame": {
    "stack_vs_full_svg": {
-    "mean_abs": 1.082,
-    "p99": 26.33,
-    "pixels_over_16": 24655
+    "mean_abs": 0.912,
+    "p99": 18.67,
+    "pixels_over_16": 21973
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.077,
+    "mean_abs": 1.079,
     "p99": 9.33,
-    "pixels_over_16": 12893
+    "pixels_over_16": 12871
    },
    "stack_vs_ref_png": {
-    "mean_abs": 2.03,
-    "p99": 60.34,
-    "pixels_over_16": 35520
+    "mean_abs": 1.862,
+    "p99": 47.33,
+    "pixels_over_16": 32886
    }
   },
   "wheel_box": {
    "stack_vs_full_svg": {
-    "mean_abs": 2.474,
-    "p99": 112.0,
-    "pixels_over_16": 18896
+    "mean_abs": 1.997,
+    "p99": 89.67,
+    "pixels_over_16": 16214
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.342,
+    "mean_abs": 1.349,
     "p99": 12.67,
-    "pixels_over_16": 5484
+    "pixels_over_16": 5462
    },
    "stack_vs_ref_png": {
-    "mean_abs": 3.617,
-    "p99": 114.0,
-    "pixels_over_16": 24260
+    "mean_abs": 3.145,
+    "p99": 95.67,
+    "pixels_over_16": 21626
    }
   }
  },
@@ -110,9 +110,9 @@
  "spin_end": {
   "full_frame": {
    "stack_vs_full_svg": {
-    "mean_abs": 0.548,
-    "p99": 6.0,
-    "pixels_over_16": 11342
+    "mean_abs": 0.545,
+    "p99": 5.67,
+    "pixels_over_16": 11337
    },
    "full_svg_vs_ref_png": {
     "mean_abs": 1.474,
@@ -122,14 +122,14 @@
    "stack_vs_ref_png": {
     "mean_abs": 1.934,
     "p99": 33.0,
-    "pixels_over_16": 33873
+    "pixels_over_16": 33870
    }
   },
   "wheel_box": {
    "stack_vs_full_svg": {
     "mean_abs": 0.748,
-    "p99": 5.33,
-    "pixels_over_16": 4075
+    "p99": 5.0,
+    "pixels_over_16": 4073
    },
    "full_svg_vs_ref_png": {
     "mean_abs": 1.92,
@@ -139,7 +139,7 @@
    "stack_vs_ref_png": {
     "mean_abs": 2.639,
     "p99": 48.0,
-    "pixels_over_16": 18639
+    "pixels_over_16": 18638
    }
   }
  }

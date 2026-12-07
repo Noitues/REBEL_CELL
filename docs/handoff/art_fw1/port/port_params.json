@@ -4,12 +4,12 @@
   "fw1": {
    "path": "D:/rc_art/fw1",
    "branch": "art/fw1",
-   "commit": "eaae46e47"
+   "commit": "822c023c7"
   },
   "wv1": {
    "path": "D:/rc_art/wv1",
    "branch": "art/wv1",
-   "commit": "befeeb05b"
+   "commit": "3f418804d"
   },
   "notebook_nb1": {
    "path": "D:/rc_art/notebook_nb1",

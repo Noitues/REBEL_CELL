@@ -27,7 +27,10 @@ A = 10.0
 ANG = (-90, 30, 150)
 K, DY = 0.56, 4.0          # old bioPic13 placement
 OW = 16 * K                # old outline growth (lay(16): stroke 2e) in pictogram units
-QS = 96                    # segments per quarter circle
+STAMP_GROW = 1.12          # BIO2: bold stamp body = body buffered by this (= a same-colour stroke of 2*grow = 25% of OW)
+STAMP_RING_R, STAMP_RING_SW = 38.0, 5.0   # the wheel stamp ring (stamp3): r and stroke width
+STAMP_RATIO = 0.75         # circumscribed diameter of the stamp glyph / inner diameter of the ring
+QS = 96                   # segments per quarter circle
 
 
 def P(a, d):
@@ -79,7 +82,22 @@ def main():
                        "centre 0,0, symbol radius ~39). Draw outline (ink) first, then body (white).",
                "viewBox": vb, "fill_rule": "evenodd", "outline_width": round(OW, 3), "body_d": d_body, "outline_d": d_out,
                "design": {"unit_a": A, "angles": ANG, "scale": K, "dy": DY}}, open(os.path.join(OUT, "biohazard.json"), "w"), indent=1)
+    # BIO2: the bold stamp glyph, centred on the symbol centre (0,DY -> 0,0), one path, no filter
+    sb = affinity.translate(body.buffer(STAMP_GROW, join_style=1, quad_segs=QS), 0, -DY)
+    R = max(math.hypot(x, y) for p in polys(sb) for x, y in p.exterior.coords)
+    inner_d = 2 * (STAMP_RING_R - STAMP_RING_SW / 2)
+    size = STAMP_RATIO * inner_d / (2 * R)       # scale of stamp_d units -> ring (wheel px) units
+    d_stamp = to_d(sb)
+    ri = int(R) + 2
+    open(os.path.join(OUT, "biohazard_stamp.svg"), "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%d %d %d %d"><path fill-rule="evenodd" fill="#fff" d="%s"/></svg>' % (-ri, -ri, 2 * ri, 2 * ri, d_stamp))
+    j = json.load(open(os.path.join(OUT, "biohazard.json")))
+    j.update({"stamp_d": d_stamp, "stamp_grow": STAMP_GROW, "stamp_circum_radius": round(R, 3), "stamp_ring_ratio": STAMP_RATIO,
+              "stamp_scale": round(size, 4), "stamp_note": "BIO2: crisp bold red stamp glyph = body grown by stamp_grow px, centred on the symbol centre, "
+              "draw fill-rule evenodd in the ring colour with NO filter at scale stamp_scale (circumscribed diameter = stamp_ring_ratio x ring inner diameter; ring r %g, stroke %g)" % (STAMP_RING_R, STAMP_RING_SW)})
+    json.dump(j, open(os.path.join(OUT, "biohazard.json"), "w"), indent=1)
+    print("stamp: grow %.2f circum R %.2f scale %.4f" % (STAMP_GROW, R, size), file=sys.stderr)
     if "--js" in sys.argv:
+        print("const BIO_S=%s,BIO_SK=%s;" % (json.dumps(d_stamp), round(size, 4)))
         print("const BIO_D=%s,BIO_O=%s;" % (json.dumps(d_body), json.dumps(d_out)))
     print("body %d chars, outline %d chars, bounds %s" % (len(d_body), len(d_out), [round(v, 1) for v in outl.bounds]), file=sys.stderr)
     return body, outl

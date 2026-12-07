@@ -83,3 +83,8 @@ VIRUS is drawn from ONE compound path everywhere (cards bioPic13 in fw1/wv1 fw13
 refs/icons/biohazard.svg, biohazard_outline.svg, biohazard.json (body_d, outline_d, viewBox, outline_width, design). Coordinates = old pictogram frame (translate(0,4) scale(.56) baked in, symbol radius ~53 x 49).
 Construction (my reading of the 1966 Dow symbol, unit a = 10): arm disc r 4.3a at 4.2a, eye r 3.0a at 6.0a (breaks the disc edge -> pointed horns), centre dot 0.9a in a gap ring 1.5a, three 0.6a spoke gaps between arms.
 Where fill == ink (red SEND IT stamp) glyphWV draws the body only (`P.raw({solid:true})`). Re-exported: cards, wheel, wheel layers, params, icons (via export_vectors --only icons), vector cards for CARRIER INCUBATE PAYLOAD VIRUS, paint place, bands v3.
+
+## BIO2 (2026-12-07): crisp bold SEND IT stamp
+The red stamp glyph is no longer under the torn filter (only the ring keeps wvTornP0). Glyph = BIO1 body buffered by 1.12 px (a same-colour stroke of 25% of outline_width), one path, centred on the symbol centre:
+refs/icons/biohazard_stamp.svg and biohazard.json keys `stamp_d`, `stamp_grow` (1.12), `stamp_circum_radius` (46.56), `stamp_ring_ratio` (0.75 = circumscribed diameter / ring inner diameter), `stamp_scale` (0.5719 stamp_d units -> wheel px; ring r 38, stroke 5). Draw evenodd in the ring colour, no filter.
+Built by bio_symbol.py (`--js` prints BIO_S / BIO_SK for the wv1 generator). Re-exported: wheel, layers, params, paint place, bands v3, atlas sprites.

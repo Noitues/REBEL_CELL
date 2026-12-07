@@ -322,10 +322,10 @@
     "wedge_01": {
      "id": 1,
      "pixels": 25689,
-     "ref_self_mean": 4.69,
-     "ref_self_p99": 27.25,
-     "band_mean": 7.0,
-     "band_p99": 40.9
+     "ref_self_mean": 4.72,
+     "ref_self_p99": 27.43,
+     "band_mean": 7.1,
+     "band_p99": 41.1
     },
     "wedge_02": {
      "id": 2,
@@ -370,10 +370,10 @@
     "wedge_07": {
      "id": 7,
      "pixels": 28535,
-     "ref_self_mean": 7.67,
-     "ref_self_p99": 42.16,
-     "band_mean": 11.5,
-     "band_p99": 63.2
+     "ref_self_mean": 7.5,
+     "ref_self_p99": 41.56,
+     "band_mean": 11.2,
+     "band_p99": 62.3
     },
     "wedge_08": {
      "id": 8,
@@ -394,17 +394,17 @@
     "wedge_10": {
      "id": 10,
      "pixels": 28303,
-     "ref_self_mean": 9.47,
-     "ref_self_p99": 48.01,
-     "band_mean": 14.2,
-     "band_p99": 72.0
+     "ref_self_mean": 9.27,
+     "ref_self_p99": 47.72,
+     "band_mean": 13.9,
+     "band_p99": 71.6
     },
     "wedge_11": {
      "id": 11,
      "pixels": 28899,
-     "ref_self_mean": 5.23,
+     "ref_self_mean": 5.24,
      "ref_self_p99": 39.39,
-     "band_mean": 7.8,
+     "band_mean": 7.9,
      "band_p99": 59.1
     },
     "wedge_12": {
@@ -434,10 +434,10 @@
     "tags": {
      "id": 22,
      "pixels": 27069,
-     "ref_self_mean": 7.31,
-     "ref_self_p99": 35.06,
-     "band_mean": 11.0,
-     "band_p99": 52.6
+     "ref_self_mean": 9.01,
+     "ref_self_p99": 38.08,
+     "band_mean": 13.5,
+     "band_p99": 57.1
     },
     "drips": {
      "id": 23,

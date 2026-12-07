@@ -84,7 +84,7 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 10
+   "leaves": 8
   },
   {
    "role": "sendit_fx_top_add",
@@ -100,7 +100,7 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 3
+   "leaves": 2
   },
   {
    "role": "sendit_fx_top_add",
@@ -116,7 +116,7 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 3
+   "leaves": 2
   },
   {
    "role": "ui",
@@ -196,7 +196,7 @@
   },
   {
    "role": "sendit_fx_top",
-   "leaves": 37,
+   "leaves": 33,
    "file": "refs/vector/wheel/mid_sendit_corp_attack/sendit_fx_top.svg"
   },
   {
