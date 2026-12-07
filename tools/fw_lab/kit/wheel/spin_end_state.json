@@ -1,0 +1,1364 @@
+{
+ "anim_time_s": 10.3504,
+ "turn": 3,
+ "rot": 3,
+ "board_source": "after the spin (new board)",
+ "ours_owned": 7,
+ "corp_owned": 5,
+ "wedges": [
+  {
+   "index": 0,
+   "angle_deg": 0,
+   "slot": 3,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "ATTACK",
+   "hp": 3,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 4,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 1,
+   "angle_deg": 30,
+   "slot": 4,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "ATTACK",
+   "hp": 4,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 2,
+   "value": 1,
+   "under_needle": true,
+   "threat": false,
+   "owner_changed_since_turn_start": true,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 2,
+   "angle_deg": 60,
+   "slot": 5,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "DEFEND",
+   "hp": 4,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 3,
+   "angle_deg": 90,
+   "slot": 6,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "DEFEND",
+   "hp": 6,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 4,
+   "angle_deg": 120,
+   "slot": 7,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "HEAL",
+   "hp": 8,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 5,
+   "angle_deg": 150,
+   "slot": 8,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "STATUS",
+   "hp": 5,
+   "block": 1,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 2,
+   "value": 1,
+   "under_needle": true,
+   "threat": true,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 6,
+   "angle_deg": 180,
+   "slot": 9,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "ATTACK",
+   "hp": 1,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 2,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 7,
+   "angle_deg": 210,
+   "slot": 10,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "ATTACK",
+   "hp": 6,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 8,
+   "angle_deg": 240,
+   "slot": 11,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "HEAL",
+   "hp": 2,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 3,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 9,
+   "angle_deg": -90,
+   "slot": 0,
+   "side": "corp",
+   "owner_code": "C",
+   "type": "STATUS",
+   "hp": 4,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [
+    "AMP"
+   ],
+   "jammed": false,
+   "acts": 2,
+   "value": 1,
+   "under_needle": true,
+   "threat": true,
+   "owner_changed_since_turn_start": true,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 10,
+   "angle_deg": -60,
+   "slot": 1,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "DEFEND",
+   "hp": 3,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 4,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 1,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": false,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  },
+  {
+   "index": 11,
+   "angle_deg": -30,
+   "slot": 2,
+   "side": "ours",
+   "owner_code": "P",
+   "type": "STATUS",
+   "hp": 4,
+   "block": 0,
+   "statuses": {
+    "VIRUS": 0,
+    "JAM": 0,
+    "MARK": 0
+   },
+   "immune": {},
+   "buffs": [],
+   "jammed": false,
+   "acts": 1,
+   "value": 0,
+   "under_needle": false,
+   "threat": false,
+   "owner_changed_since_turn_start": true,
+   "hp_zero": false,
+   "radii": {
+    "inner": 146,
+    "outer": 372
+   },
+   "half_angle_paint_deg": 14.2,
+   "half_angle_diecut_deg": 15.4
+  }
+ ],
+ "needles": [
+  {
+   "slot": 0,
+   "angle_deg": -90,
+   "wedge": 9,
+   "threat": true,
+   "label": "THREAT",
+   "label_xy": [
+    1040,
+    20
+   ]
+  },
+  {
+   "slot": 4,
+   "angle_deg": 30,
+   "wedge": 1,
+   "threat": false,
+   "label": "x2",
+   "label_xy": [
+    1371.3,
+    708
+   ]
+  },
+  {
+   "slot": 8,
+   "angle_deg": 150,
+   "wedge": 5,
+   "threat": true,
+   "label": "THREAT",
+   "label_xy": [
+    548.7,
+    708
+   ]
+  }
+ ],
+ "status_tags": [
+  {
+   "wedge": 0,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 4,
+   "immune": false,
+   "x": 1188,
+   "y": 468
+  },
+  {
+   "wedge": 5,
+   "kind": "status",
+   "key": "BLK",
+   "count": 1,
+   "immune": false,
+   "x": 762.5,
+   "y": 582
+  },
+  {
+   "wedge": 6,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 2,
+   "immune": false,
+   "x": 732,
+   "y": 468
+  },
+  {
+   "wedge": 8,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 3,
+   "immune": false,
+   "x": 846,
+   "y": 270.5
+  },
+  {
+   "wedge": 10,
+   "kind": "status",
+   "key": "VIRUS",
+   "count": 4,
+   "immune": false,
+   "x": 1074,
+   "y": 270.5
+  }
+ ],
+ "buff_tags": [
+  {
+   "wedge": 5,
+   "buff": "AMP",
+   "signature": false,
+   "x": 621.4,
+   "y": 663.5
+  },
+  {
+   "wedge": 9,
+   "buff": "AMP",
+   "signature": false,
+   "x": 960,
+   "y": 77
+  }
+ ],
+ "drips": [
+  {
+   "wedge": 0,
+   "root_xy": [
+    1302.63,
+    552.7
+   ],
+   "stop_xy": [
+    1302.63,
+    561.7
+   ],
+   "width": 2.79,
+   "colour": "#ff799a",
+   "length": 9,
+   "pool": {
+    "x": 1302.63,
+    "y": 561.7,
+    "tangent_deg": 18.4,
+    "size_k": 2.778
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1141.94,
+    512.04
+   ],
+   "stop_xy": [
+    1141.94,
+    518.04
+   ],
+   "width": 2.45,
+   "colour": "#f97093",
+   "length": 6,
+   "pool": {
+    "x": 1141.94,
+    "y": 518.04,
+    "tangent_deg": 9.5,
+    "size_k": 3.024
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1216.93,
+    531.01
+   ],
+   "stop_xy": [
+    1216.93,
+    538.01
+   ],
+   "width": 4.87,
+   "colour": "#ff5e99",
+   "length": 7,
+   "pool": {
+    "x": 1216.93,
+    "y": 538.01,
+    "tangent_deg": 18.4,
+    "size_k": 2.337
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1238.35,
+    536.43
+   ],
+   "stop_xy": [
+    1238.35,
+    544.43
+   ],
+   "width": 5.01,
+   "colour": "#ff4fb6",
+   "length": 8,
+   "pool": {
+    "x": 1238.35,
+    "y": 544.43,
+    "tangent_deg": 18.4,
+    "size_k": 1.874
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1174.08,
+    520.17
+   ],
+   "stop_xy": [
+    1174.08,
+    526.17
+   ],
+   "width": 3.35,
+   "colour": "#fa7093",
+   "length": 6,
+   "pool": {
+    "x": 1174.08,
+    "y": 526.17,
+    "tangent_deg": 18.4,
+    "size_k": 2.8
+   }
+  },
+  {
+   "wedge": 0,
+   "root_xy": [
+    1206.21,
+    528.3
+   ],
+   "stop_xy": [
+    1206.21,
+    535.3
+   ],
+   "width": 2.44,
+   "colour": "#ff678d",
+   "length": 7,
+   "pool": {
+    "x": 1206.21,
+    "y": 535.3,
+    "tangent_deg": 18.4,
+    "size_k": 2.934
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1197.53,
+    696.99
+   ],
+   "stop_xy": [
+    1197.53,
+    707.99
+   ],
+   "width": 2.78,
+   "colour": "#e62656",
+   "length": 11,
+   "pool": {
+    "x": 1197.53,
+    "y": 707.99,
+    "tangent_deg": 45,
+    "size_k": 2.003
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1256.36,
+    687.52
+   ],
+   "stop_xy": [
+    1256.36,
+    702.52
+   ],
+   "width": 3.8,
+   "colour": "#ff2a5f",
+   "length": 15,
+   "pool": {
+    "x": 1256.36,
+    "y": 702.52,
+    "tangent_deg": -49.4,
+    "size_k": 2.545
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1229.58,
+    719.43
+   ],
+   "stop_xy": [
+    1229.58,
+    732.43
+   ],
+   "width": 2.53,
+   "colour": "#fa295d",
+   "length": 13,
+   "pool": {
+    "x": 1229.58,
+    "y": 732.43,
+    "tangent_deg": -45,
+    "size_k": 2.247
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1303.22,
+    604.2
+   ],
+   "stop_xy": [
+    1303.22,
+    626.2
+   ],
+   "width": 4.05,
+   "colour": "#ff2a5f",
+   "length": 22,
+   "pool": {
+    "x": 1303.22,
+    "y": 626.2,
+    "tangent_deg": -65.2,
+    "size_k": 2.834
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1102.47,
+    604.54
+   ],
+   "stop_xy": [
+    1102.47,
+    611.54
+   ],
+   "width": 3.47,
+   "colour": "#ff2a5f",
+   "length": 7,
+   "pool": {
+    "x": 1102.47,
+    "y": 611.54,
+    "tangent_deg": 45,
+    "size_k": 2.962
+   }
+  },
+  {
+   "wedge": 1,
+   "root_xy": [
+    1070.78,
+    573.73
+   ],
+   "stop_xy": [
+    1070.78,
+    579.73
+   ],
+   "width": 4.63,
+   "colour": "#ff2a5f",
+   "length": 6,
+   "pool": {
+    "x": 1070.78,
+    "y": 579.73,
+    "tangent_deg": 45,
+    "size_k": 2.875
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1040.63,
+    827.11
+   ],
+   "stop_xy": [
+    1040.63,
+    837.11
+   ],
+   "width": 3.23,
+   "colour": "#2bd3ff",
+   "length": 10,
+   "pool": {
+    "x": 1040.63,
+    "y": 837.11,
+    "tangent_deg": -9.5,
+    "size_k": 2.703
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    970.42,
+    835.85
+   ],
+   "stop_xy": [
+    970.42,
+    845.85
+   ],
+   "width": 4.42,
+   "colour": "#35daff",
+   "length": 10,
+   "pool": {
+    "x": 970.42,
+    "y": 845.85,
+    "tangent_deg": -9.5,
+    "size_k": 2.069
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    1016.05,
+    831.73
+   ],
+   "stop_xy": [
+    1016.05,
+    841.73
+   ],
+   "width": 2.35,
+   "colour": "#4191ff",
+   "length": 10,
+   "pool": {
+    "x": 1016.05,
+    "y": 841.73,
+    "tangent_deg": -9.5,
+    "size_k": 1.773
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    903.95,
+    831.73
+   ],
+   "stop_xy": [
+    903.95,
+    841.73
+   ],
+   "width": 2.79,
+   "colour": "#59e8ff",
+   "length": 10,
+   "pool": {
+    "x": 903.95,
+    "y": 841.73,
+    "tangent_deg": 9.5,
+    "size_k": 2.309
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    982.91,
+    835.29
+   ],
+   "stop_xy": [
+    982.91,
+    845.29
+   ],
+   "width": 3.54,
+   "colour": "#319dff",
+   "length": 10,
+   "pool": {
+    "x": 982.91,
+    "y": 845.29,
+    "tangent_deg": -9.5,
+    "size_k": 2.589
+   }
+  },
+  {
+   "wedge": 3,
+   "root_xy": [
+    995.38,
+    834.31
+   ],
+   "stop_xy": [
+    995.38,
+    844.31
+   ],
+   "width": 4.33,
+   "colour": "#338bff",
+   "length": 10,
+   "pool": {
+    "x": 995.38,
+    "y": 844.31,
+    "tangent_deg": -9.5,
+    "size_k": 2.087
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    837.4,
+    815.1
+   ],
+   "stop_xy": [
+    837.4,
+    825.1
+   ],
+   "width": 2.8,
+   "colour": "#36f5a1",
+   "length": 10,
+   "pool": {
+    "x": 837.4,
+    "y": 825.1,
+    "tangent_deg": 18.4,
+    "size_k": 1.577
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    706.57,
+    735.58
+   ],
+   "stop_xy": [
+    706.57,
+    747.58
+   ],
+   "width": 4.89,
+   "colour": "#34f5a0",
+   "length": 12,
+   "pool": {
+    "x": 706.57,
+    "y": 747.58,
+    "tangent_deg": 39.8,
+    "size_k": 2.971
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    825.68,
+    810.76
+   ],
+   "stop_xy": [
+    825.68,
+    820.76
+   ],
+   "width": 2.92,
+   "colour": "#3af5a3",
+   "length": 10,
+   "pool": {
+    "x": 825.68,
+    "y": 820.76,
+    "tangent_deg": 18.4,
+    "size_k": 2.674
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    766.05,
+    781.09
+   ],
+   "stop_xy": [
+    766.05,
+    792.09
+   ],
+   "width": 2.59,
+   "colour": "#34f5a0",
+   "length": 11,
+   "pool": {
+    "x": 766.05,
+    "y": 792.09,
+    "tangent_deg": 33.7,
+    "size_k": 2.636
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    766.05,
+    781.09
+   ],
+   "stop_xy": [
+    766.05,
+    792.09
+   ],
+   "width": 5.32,
+   "colour": "#34f5a0",
+   "length": 11,
+   "pool": {
+    "x": 766.05,
+    "y": 792.09,
+    "tangent_deg": 33.7,
+    "size_k": 2.402
+   }
+  },
+  {
+   "wedge": 4,
+   "root_xy": [
+    908.9,
+    646.58
+   ],
+   "stop_xy": [
+    908.9,
+    663.58
+   ],
+   "width": 4.21,
+   "colour": "#32eb99",
+   "length": 17,
+   "pool": {
+    "x": 908.9,
+    "y": 663.58,
+    "tangent_deg": -75.4,
+    "size_k": 2.255
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    649.51,
+    544.57
+   ],
+   "stop_xy": [
+    649.51,
+    552.57
+   ],
+   "width": 4.08,
+   "colour": "#ff406f",
+   "length": 8,
+   "pool": {
+    "x": 649.51,
+    "y": 552.57,
+    "tangent_deg": -9.5,
+    "size_k": 2.161
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    724.5,
+    525.59
+   ],
+   "stop_xy": [
+    724.5,
+    532.59
+   ],
+   "width": 4.39,
+   "colour": "#ff2a5f",
+   "length": 7,
+   "pool": {
+    "x": 724.5,
+    "y": 532.59,
+    "tangent_deg": -18.4,
+    "size_k": 2.905
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    788.77,
+    509.33
+   ],
+   "stop_xy": [
+    788.77,
+    514.33
+   ],
+   "width": 2.53,
+   "colour": "#ff2a5f",
+   "length": 5,
+   "pool": {
+    "x": 788.77,
+    "y": 514.33,
+    "tangent_deg": -9.5,
+    "size_k": 1.546
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    617.37,
+    552.7
+   ],
+   "stop_xy": [
+    617.37,
+    561.7
+   ],
+   "width": 2.22,
+   "colour": "#ff5e32",
+   "length": 9,
+   "pool": {
+    "x": 617.37,
+    "y": 561.7,
+    "tangent_deg": -18.4,
+    "size_k": 3.017
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    617.37,
+    552.7
+   ],
+   "stop_xy": [
+    617.37,
+    561.7
+   ],
+   "width": 4.5,
+   "colour": "#ff5e32",
+   "length": 9,
+   "pool": {
+    "x": 617.37,
+    "y": 561.7,
+    "tangent_deg": -18.4,
+    "size_k": 2.667
+   }
+  },
+  {
+   "wedge": 6,
+   "root_xy": [
+    593.66,
+    517.93
+   ],
+   "stop_xy": [
+    593.66,
+    560.93
+   ],
+   "width": 5.17,
+   "colour": "#ff3e6e",
+   "length": 43,
+   "pool": {
+    "x": 593.66,
+    "y": 560.93,
+    "tangent_deg": 73.3,
+    "size_k": 1.789
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1190.99,
+    228.47
+   ],
+   "stop_xy": [
+    1190.99,
+    239.47
+   ],
+   "width": 2.49,
+   "colour": "#1fe0ff",
+   "length": 11,
+   "pool": {
+    "x": 1190.99,
+    "y": 239.47,
+    "tangent_deg": -45,
+    "size_k": 1.502
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1190.99,
+    228.47
+   ],
+   "stop_xy": [
+    1190.99,
+    239.47
+   ],
+   "width": 3.61,
+   "colour": "#1fe0ff",
+   "length": 11,
+   "pool": {
+    "x": 1190.99,
+    "y": 239.47,
+    "tangent_deg": -45,
+    "size_k": 2.881
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1067.73,
+    355.22
+   ],
+   "stop_xy": [
+    1067.73,
+    361.22
+   ],
+   "width": 3.07,
+   "colour": "#1fe0ff",
+   "length": 6,
+   "pool": {
+    "x": 1067.73,
+    "y": 361.22,
+    "tangent_deg": -45,
+    "size_k": 1.922
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1137.06,
+    283.92
+   ],
+   "stop_xy": [
+    1137.06,
+    292.92
+   ],
+   "width": 2.91,
+   "colour": "#27e2f7",
+   "length": 9,
+   "pool": {
+    "x": 1137.06,
+    "y": 292.92,
+    "tangent_deg": -45,
+    "size_k": 3.177
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1106.25,
+    315.61
+   ],
+   "stop_xy": [
+    1106.25,
+    323.61
+   ],
+   "width": 5.28,
+   "colour": "#2be3f4",
+   "length": 8,
+   "pool": {
+    "x": 1106.25,
+    "y": 323.61,
+    "tangent_deg": -45,
+    "size_k": 3.046
+   }
+  },
+  {
+   "wedge": 10,
+   "root_xy": [
+    1113.95,
+    307.69
+   ],
+   "stop_xy": [
+    1113.95,
+    315.69
+   ],
+   "width": 5.04,
+   "colour": "#36e6e9",
+   "length": 8,
+   "pool": {
+    "x": 1113.95,
+    "y": 315.69,
+    "tangent_deg": -45,
+    "size_k": 1.628
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1085.02,
+    384.94
+   ],
+   "stop_xy": [
+    1085.02,
+    397.94
+   ],
+   "width": 4.56,
+   "colour": "#b451fc",
+   "length": 13,
+   "pool": {
+    "x": 1085.02,
+    "y": 397.94,
+    "tangent_deg": 61.4,
+    "size_k": 2.076
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1310.7,
+    366.76
+   ],
+   "stop_xy": [
+    1310.7,
+    375.76
+   ],
+   "width": 4.65,
+   "colour": "#c075ff",
+   "length": 9,
+   "pool": {
+    "x": 1310.7,
+    "y": 375.76,
+    "tangent_deg": -9.5,
+    "size_k": 1.804
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1088.26,
+    390.17
+   ],
+   "stop_xy": [
+    1088.26,
+    404.17
+   ],
+   "width": 5.23,
+   "colour": "#b052ff",
+   "length": 14,
+   "pool": {
+    "x": 1088.26,
+    "y": 404.17,
+    "tangent_deg": 65.2,
+    "size_k": 2.355
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1081.57,
+    379.85
+   ],
+   "stop_xy": [
+    1081.57,
+    391.85
+   ],
+   "width": 3.21,
+   "colour": "#c44def",
+   "length": 12,
+   "pool": {
+    "x": 1081.57,
+    "y": 391.85,
+    "tangent_deg": 56.3,
+    "size_k": 1.874
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1108.69,
+    423.93
+   ],
+   "stop_xy": [
+    1108.69,
+    428.93
+   ],
+   "width": 3.9,
+   "colour": "#b052ff",
+   "length": 5,
+   "pool": {
+    "x": 1108.69,
+    "y": 428.93,
+    "tangent_deg": -18.4,
+    "size_k": 2.117
+   }
+  },
+  {
+   "wedge": 11,
+   "root_xy": [
+    1310.7,
+    366.76
+   ],
+   "stop_xy": [
+    1310.7,
+    375.76
+   ],
+   "width": 2.58,
+   "colour": "#c075ff",
+   "length": 9,
+   "pool": {
+    "x": 1310.7,
+    "y": 375.76,
+    "tangent_deg": -9.5,
+    "size_k": 2.541
+   }
+  }
+ ],
+ "active_steps": [
+  {
+   "kind": "spin",
+   "wedge": null,
+   "t0": 8.84,
+   "contact": null,
+   "t1": 10.2
+  }
+ ],
+ "camera_push_k": 0,
+ "camera_scale": 1,
+ "spin": {
+  "t0": 8.8404,
+  "end": 10.6004,
+  "wedges_turned": 2,
+  "phase": "after"
+ },
+ "geometry": {
+  "cx": 960,
+  "cy": 468,
+  "R0": 146,
+  "R1": 372,
+  "hubR": 80,
+  "RA": {
+   "icon": 306,
+   "st": 228,
+   "hp": 180
+  }
+ },
+ "still": "spin_end",
+ "capture": {
+  "size_px": [
+   1920,
+   1080
+  ],
+  "wheel_box_xywh": [
+   530,
+   40,
+   860,
+   860
+  ],
+  "scale": 1,
+  "format": "png"
+ },
+ "generator_state": {
+  "mode": "wv6",
+  "CORP_FX": "wv4",
+  "DRIP_MODE": "pool",
+  "forecast_arches": false
+ }
+}
