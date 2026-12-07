@@ -19147,3 +19147,10 @@ Art-pass (under the designer's 3A): FW8's stamp glyph and PAYLOAD art match. The
 technique as the wedges: kit torn mask + PAINT_RECIPE), one-item FW9; art-pass locks the card + wheel look on FW9's sha.
 Card texture gaps (FORTIFY 0/7; VIRUS, CARRIER, INCUBATE, PAYLOAD halftone / wax / newsprint / "1" sticker texture) go to
 B3 per the designer's FW4 item 6.
+
+## 2026-12-07 LOCK: four-wedge card + wheel look
+Art-pass passed FW9 and locked the four-wedge card and wheel look under the designer's "3. A" (2026-12-07): lock sha
+port-b/fw-lab 2514adf2a, kit art-pass a852e7c4 (art-pass DECISIONS "2026-12-07 LOCK"). fw-lab is released and merges into
+port-fw (the four-wedge integration branch, which joins port-campaign-b after B6). Carried to B3 (fight screen): FORTIFY
+chevron + gem dots + "1" cost sticker texture; halftone and wax on card art / title / cost; the dark newsprint behind VIRUS;
+the slightly rougher stamp ring edge.
