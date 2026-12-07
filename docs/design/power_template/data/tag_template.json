@@ -873,27 +873,54 @@
       "kind": "helps",
       "family": "REWIRE",
       "sub_family": "Convert",
-      "leaves": "this turn (permanent if SOLDERED)",
-      "sides": "BOTH (STAND DOWN on corp)",
+      "leaves": "this turn (for good after SOLDER)",
+      "sides": "BOTH (WALL MODE on a corp wedge)",
       "phase": "0"
     },
     {
-      "id": "SOLDERED",
-      "kind": "helps",
-      "family": "REWIRE",
-      "sub_family": "Solder",
-      "leaves": "never (until the wedge is lost)",
-      "sides": "PLAYER",
-      "phase": "0"
-    },
-    {
-      "id": "MIRRORED",
+      "id": "COPYING",
       "kind": "helps",
       "family": "REWIRE",
       "sub_family": "Mirror",
       "leaves": "this turn",
       "sides": "PLAYER",
       "phase": "3"
+    },
+    {
+      "id": "REFLECTING",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Return",
+      "leaves": "clears when the turn ends",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "COUNTER",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Return",
+      "leaves": "clears when the turn ends",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "MIRROR",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Guard",
+      "leaves": "clears when the turn ends",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "LEECH",
+      "kind": "helps",
+      "family": "DRAIN",
+      "sub_family": "Drain",
+      "leaves": "clears when the turn ends",
+      "sides": "PLAYER",
+      "phase": "0"
     }
   ],
   "states_cut_v1_3": [
@@ -901,6 +928,7 @@
     "STUNNED",
     "CORRUPTED",
     "PRIMED",
+    "SOLDERED",
     "SEALED"
   ]
 }

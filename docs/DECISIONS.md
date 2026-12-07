@@ -18342,3 +18342,12 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
 - Template v1.3 (`ADDENDUM_v1_1.md` section 7, `TAG_TEMPLATE.md`, `data/tag_template.json`): GUARD->REFLECT,
   CORRODE->VIRUS, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, FLOW / INTEL = the
   ENERGY / DRAW pools; HAYWIRE and DRAIN added; states list from the sheet. The prototype's tags.json still has v1.2 words.
+
+## 2026-12-06 Tag and status sheet: four-wedge phase 0 folded in (coordinator; four-wedge v14-v16, 1fd03b7f0)
+- Added targets TG_ANY_WEDGE (WALL MODE) and TG_WEAK_CORP_WEDGE (EXECUTE, corp wedge under execHp health).
+- SOLDERED cut as a state; SOLDER is a verb (the power changes the wedge's type for good, v15). STAND DOWN gone (v14):
+  WALL MODE on a corp wedge is the corp's one-turn CONVERTED. The power EXPOSED is SHORT CIRCUIT.
+- Guard flags named (CORE, helpful, clear at turn end, player side): REFLECTING (RFL), COUNTER (CTR), MIRROR (MIR),
+  LEECH (drain guard); MIRROR IMAGE's paper state renamed COPYING. Two designer questions on the page with defaults:
+  GQ1 A keep REFLECTING and THORNS separate until phase 2; GQ2 A the flag is MIRROR.
+- Sheet 136 rows (has 90 -> target 117); template states refreshed by `scripts/tag_template_states.js`.

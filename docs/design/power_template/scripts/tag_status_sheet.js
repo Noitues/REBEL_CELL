@@ -41,7 +41,7 @@ add('CORRODE', 'STATUS', 'VIRUS', 'Corrode', 'gains no block while corrode lasts
 add('BURN', 'STATUS', 'VIRUS', 'Burn', 'takes n each time it acts, then n drops by 1 (punishes acting, not waiting)', 'Constrict, Burn status card', SR, 'BOTH', 'NEW', 'EXP2', 'BURNING', '', 'raid: BURN damage type');
 add('MARK', 'STATUS', 'MARK', 'Mark', 'the next n hits on it do +2', 'Mark (Watcher), Lock-On', SR, 'BOTH', 'EXISTS', 'CORE', 'MARKED', '', '');
 add('EXPOSED', 'STATUS', 'MARK', 'Exposed', 'takes +1 from every source (hits, ticks, splash); n turns', 'Vulnerable', SR, 'BOTH', 'NEW', 'EXP1', 'EXPOSED', '',
-  'the power card EXPOSED (a jammed wedge takes +1) is renamed to free the word (SHORT CIRCUIT)');
+  'the power card EXPOSED (a jammed wedge takes +1) is now SHORT CIRCUIT (four-wedge phase 0, v16)');
 add('TRACED', 'STATUS', 'MARK', 'Mark', 'same as MARK', 'Tracking', NA, 'BOTH', 'CUT', '-', 'TRACED', '', 'template alias of MARKED');
 add('JAM', 'STATUS', 'JAM', 'Jam', 'skips its next n actions', 'Stun', SR, 'BOTH', 'EXISTS', 'CORE', 'JAMMED', 'JQ2', 'the designer asked for more explanation of JAM\'s strength');
 add('WEAKENED', 'STATUS', 'JAM', 'Weaken', 'its next n actions are -1 each (never below 0)', 'Weak', SR, 'BOTH', 'NEW', 'EXP1', 'WEAKENED', 'JQ2', 'the cheap, partial form StS uses most');
@@ -70,8 +70,15 @@ add('CHARGED', 'STATE', 'DELAY', 'Charge', 'sits out now; its next action counts
 add('PRIMED', 'STATE', 'REFLECT', 'Return', 'acts the moment a corp wedge hits it', 'Flame Barrier, Caltrops', NA, 'BOTH', 'CUT', '-', '', '', 'folded into THORNS 12-06: a nested action in the corp turn; THORNS already answers "hit me and pay"');
 add('LOCKED_ON', 'STATE', 'AIM', 'Needle', 'counts as under a needle (acts twice)', 'Burst, Echo Form', SAME('same on all four'), 'NETRUN', 'EXISTS', 'CORE', '', '', 'the card LOCK-ON');
 add('CONVERTED', 'STATE', 'REWIRE', 'Convert', 'acts as another wedge type this turn', 'stances', ['TURRET MODE', 'WALL MODE', 'FIELD MEDIC', 'SIGNAL MODE'], 'NETRUN', 'EXISTS', 'CORE', '', '', 'the four MODE cards; STAND DOWN converts a corp wedge');
-add('SOLDERED', 'STATE', 'REWIRE', 'Solder', 'its conversion is permanent', 'Armaments, Forge', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'SOLDER (rare power), ruled 12-04');
-add('MIRRORED', 'STATE', 'REWIRE', 'Mirror', 'acts as a copy of the wedge on its left', 'Dual Wield', NA, 'NETRUN', 'NEW', 'EXP2', '', '', 'MIRROR IMAGE (paper)');
+add('SOLDERED', 'STATE', 'REWIRE', 'Solder', 'its conversion is permanent', 'Armaments, Forge', NA, 'NETRUN', 'CUT', '-', '', '', 'no per-wedge state since four-wedge v15: SOLDER (a power) changes the wedge\'s type for good; see the verb SOLDER');
+add('COPYING', 'STATE', 'REWIRE', 'Mirror', 'acts as a copy of the wedge on its left', 'Dual Wield', NA, 'NETRUN', 'NEW', 'EXP2', '', 'GQ2', 'MIRROR IMAGE (paper); renamed from MIRRORED to free MIRROR for the guard flag');
+
+// ---------- GUARD FLAGS (four-wedge as built: a DEFEND holding the card guards its allies until the turn ends) ----------
+// Names proposed 12-06 (phase 0 follow-up); the stickers RFL, CTR, MIR already show on the wheel.
+add('REFLECTING', 'STATE', 'REFLECT', 'Return', 'a guarded wedge sends the damage its block stopped back to the attacker', 'Reflect (Regent), Flame Barrier', ['-', 'REFLECT on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', 'GUARDED (THORNS)', 'GQ1', 'the "reflect guard" flag (sticker RFL); THORNS is the phase-2 status with a fixed n');
+add('COUNTER', 'STATE', 'REFLECT', 'Return', 'a corp wedge that hits a guarded wedge gets 1 jam', 'none', ['-', 'COUNTERMEASURE (DEFEND only)', '-', '-'], 'NETRUN', 'RENAME', 'CORE', '', 'M8, Q7', 'the "counter guard" flag (sticker CTR)');
+add('MIRROR', 'STATE', 'REFLECT', 'Guard', 'a status aimed at a guarded wedge goes back to the sender', 'Artifact, reflected', ['-', '-', '-', 'REFLECT on a STATUS wedge'], 'NETRUN', 'RENAME', 'CORE', 'RESISTANT', 'GQ2', 'the "mirror" flag (sticker MIR)');
+add('LEECH', 'STATE', 'DRAIN', 'Drain', 'a guarded wedge restores health equal to the damage its block stopped', 'Reaper, lifesteal', ['-', 'DRAIN on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', '', '', 'the "drain guard" flag (ruled 12-04)');
 
 // ---------- WHEEL STATES (rules, not cards) ----------
 add('THREAT', 'WHEEL STATE', 'AIM', 'Needle', 'a corp wedge under a needle: acts twice and adds the enemy\'s status', 'enemy intent', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'needs a state id in the template');
@@ -122,6 +129,8 @@ for (const [k, p, t] of [['BUFF', 'sits on one of your wedges, used up when it a
 for (const [k, p, t] of [['OWN_WEDGE', 'one of your wedges (buffs)', 'OURS'], ['CORP_WEDGE', 'any corp wedge', 'CORP'], ['THREAT_WEDGE', 'a corp wedge under a needle', 'CORPV'],
   ['NEAR_NEEDLE', 'a wedge one step from a needle', 'ADJ'], ['NO_TARGET', 'none', 'NONE']])
   add('TG_' + k, 'TARGET', 'BASIC', 'Card', p, '-', NA, 'NETRUN', t ? 'RENAME' : 'EXISTS', 'CORE', t, '', '');
+add('TG_ANY_WEDGE', 'TARGET', 'REWIRE', 'Convert', 'any wedge, yours or the corp\'s', '-', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'WALL MODE (four-wedge v14)');
+add('TG_WEAK_CORP_WEDGE', 'TARGET', 'FOLLOW-UP', 'Repeat', 'a corp wedge under 3 health', 'Fatal', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'EXECUTE (four-wedge v14: takes it; the threshold is the config value execHp)');
 
 add('TG_HAYWIRE_WEDGE', 'TARGET', 'HAYWIRE', 'Puppet', 'a haywire corp wedge', '-', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'PUPPET');
 
@@ -135,7 +144,8 @@ verb('DOUBLE', 'BASIC', 'Wedge', 'doubles a status on foes (the STATUS reading)'
 verb('DRAIN', 'DRAIN', 'Drain', 'the action goes the other way: a heal hurts foes, a hit heals itself, block is taken', 'Reaper', 'EXISTS', 'CORE', '', 'the DRAIN signature');
 verb('MOVE_STATUS', 'DRAIN', 'Drain', 'moves statuses from your wedges onto foes', '-', 'EXISTS', 'CORE', 'MOVE', 'DRAIN on STATUS');
 verb('TURN_WHEEL', 'AIM', 'Spin', 'turns the wheel one step before SEND IT', '-', 'EXISTS', 'CORE', 'ADVANCE', 'NUDGE');
-verb('CONVERT', 'REWIRE', 'Convert', 'the wedge acts as another type', 'stance change', 'EXISTS', 'CORE', '', 'the MODE cards, STAND DOWN');
+verb('CONVERT', 'REWIRE', 'Convert', 'the wedge acts as another type', 'stance change', 'EXISTS', 'CORE', '', 'the MODE cards; WALL MODE on a corp wedge (STAND DOWN is gone, v14)');
+verb('SOLDER', 'REWIRE', 'Solder', 'the wedge\'s type changes for good', 'Armaments, Forge', 'EXISTS', 'CORE', '', 'SOLDER (rare power, v15): every MODE card on your wedges is permanent');
 add('FRIENDLY_FIRE', 'DAMAGE TAG', 'HAYWIRE', 'Feedback', 'damage a corp wedge deals to a corp wedge', 'none', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'FEEDBACK (+1) reads it');
 add('HAYWIRE_SPREAD', 'COUNT', 'HAYWIRE', 'Feedback', 'haywire lasts 1 more action per corp wedge it damages', 'none', NA, 'NETRUN', 'NEW', 'EXP1', 'PER_COUNT', 'M22, Q7', 'the scaler HAYWIRE lacks');
 
@@ -179,15 +189,17 @@ const C = {
   HASTED: ['HOLLOW', 'used up this turn', 'BOTH', 'when a wedge acts'], HOT: ['HOLLOW', 'used up when it acts', 'PLAYER', 'when a wedge acts'],
   LATE: ['HOLLOW', 'used up in the late step', 'PLAYER', 'late step'], CHARGED: ['HOLLOW', 'used up on its next action', 'BOTH (two-sided charges)', 'when a wedge acts'],
   PRIMED: ['HOLLOW', '-1 per trigger', 'BOTH', 'hit lands'], LOCKED_ON: ['HOLLOW', 'used up when it acts', 'PLAYER', 'when a wedge acts'],
-  CONVERTED: ['HOLLOW', 'this turn (permanent if SOLDERED)', 'BOTH (STAND DOWN on corp)', 'resolve order uses the type it acts as'],
-  SOLDERED: ['NONE', 'never (until the wedge is lost)', 'PLAYER', '-'], MIRRORED: ['HOLLOW', 'this turn', 'PLAYER', 'when a wedge acts'],
+  CONVERTED: ['HOLLOW', 'this turn (for good after SOLDER)', 'BOTH (WALL MODE on a corp wedge)', 'resolve order uses the type it acts as'],
+  COPYING: ['HOLLOW', 'this turn', 'PLAYER', 'when a wedge acts'],
+  REFLECTING: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit is blocked'], COUNTER: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit lands'],
+  MIRROR: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'status applied'], LEECH: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit is blocked'],
 };
 for (const r of R) { const c = C[r.id]; r.sticker = c ? c[0] : ''; r.leaves = c ? c[1] : ''; r.sides = c ? c[2] : ''; r.hook = c ? c[3] : ''; }
 
 // ---------- phases (four-wedge FOUR_WEDGE_STATUS_PHASES.md, ruled 12-06) and the order of the new statuses ----------
 const PH = { WEAKENED: 1, TOXIN: 1, EXPOSED: 1, PER_STATUS_KIND: 1, ON_STATUS_APPLIED: 1,
-  THORNS: 2, CORRODE: 2, CHARGED: 2, SPREAD: 2, LINE: 2, INNATE: 2, BURN: 3, DT_BURN: 3, REGEN: 3, PLATING: 3, MIRRORED: 3, TRAP: 3 };
-const ORDER_NEW = ['WEAKENED', 'TOXIN', 'EXPOSED', 'THORNS', 'CORRODE', 'CHARGED', 'BURN', 'REGEN', 'PLATING', 'MIRRORED'];
+  THORNS: 2, CORRODE: 2, CHARGED: 2, SPREAD: 2, LINE: 2, INNATE: 2, BURN: 3, DT_BURN: 3, REGEN: 3, PLATING: 3, COPYING: 3, TRAP: 3 };
+const ORDER_NEW = ['WEAKENED', 'TOXIN', 'EXPOSED', 'THORNS', 'CORRODE', 'CHARGED', 'BURN', 'REGEN', 'PLATING', 'COPYING'];
 for (const r of R) {
   r.phase = PH[r.id] != null ? String(PH[r.id]) : (r.fw === 'CUT' || r.fw === 'RAID') ? '-' : r.tier === 'CORE' ? '0' : 'later';
   r.status_order = ORDER_NEW.includes(r.id) ? String(ORDER_NEW.indexOf(r.id) + 1) : '';
