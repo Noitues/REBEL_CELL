@@ -12486,3 +12486,12 @@ Mainline stops here: no new fight content until the designer rules on the four-w
 Known defect (not fixed): `boss4_fixture.js` exits 1 in a plain run ("no seed reached the HQ approach" after the
 winning-line search); it passes 176 / 176 with `B4_SNAP=<saved HQ-approach snapshot> B4_SKIP_SEARCH=1`. The search
 part passed in the plain run. Fixture order problem, to fix with the next fight drop.
+
+### 2026-12-07: Designer: run the tag rename drop on game-v2 (tag template v1.3)
+Asked "Run the tag rename drop on game-v2 now?" the designer answered: "Yes, run it".
+Relayed by the port session (its DECISIONS 2026-12-06, not heard here first hand): ruling "7A", one vocabulary in both
+modes, raids included; template v1.3 at claude/tag-template-9cb5a5 6670c4457. Renames: GUARD -> REFLECT,
+CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMENTUM -> FOLLOW-UP, RIG -> REWIRE;
+FLOW / INTEL become the ENERGY / DRAW pools; HAYWIRE and DRAIN added; raid faces unchanged. Names only, behavior
+unchanged, `legacy_map` in tags.json. Brief `docs/handoff/vs1/briefs/TAGV13_one_vocabulary_rename.md`.
+Still waiting on the designer: the port's other request (raid "charged burst" signature design) is not queued.
