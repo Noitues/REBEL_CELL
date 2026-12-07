@@ -19098,3 +19098,14 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 ## 2026-12-06 Four-wedge fonts download (designer)
 - "Yes, download them": Bungee, Big Shoulders Stencil Display, IBM Plex Mono (all SIL OFL, from the google/fonts repo) for the four-wedge card / wheel port (FW pass 3). License files kept beside the fonts.
 - (12-06, via art-pass fa0a0764) Designer "Fonts yes, all defaults" on the FW port questions: Big Shoulders Stencil Display at weight 900, IBM Plex Mono 500/600/700; 1A Godot places its own paint blobs/specks with its own seeds, parity by the v2 bands not pixels; 2A cards baked once per card to a texture (same style, not pixel-identical); 3A sticker die-cut = the ruled 5 px (generator's 5.9 px not used). Licenses checked on fetch: all three SIL OFL 1.1.
+
+## 2026-12-06 Tag + status sheet and four-wedge status phases (designer "1A 2A 3A 4A 5A 6A 7A")
+Sheet: artifact 7t9AFYCD3rHPkTVdvpqRM1 (tag-template d78146f77); plan: FOUR_WEDGE_STATUS_PHASES.md (four-wedge 8e397635a).
+1A sub-families as mapped (2-4 per family; grow inside a sub-family before any new family).
+2A new statuses in the plan's order: WEAKENED, TOXIN, EXPOSED, THORNS, CORRODE, CHARGED, BURN, REGEN, PLATING, MIRRORED.
+3A phase 0 before the port's export; phase 1 in the browser while the port's core is written.
+4A all four plan changes: STUNNED cut (= JAM 1), GUARDED onto the guard card, CORRODE one effect (gains no block), PRIMED folded into THORNS.
+5A the corp can put TOXIN on your wedges, like every status.
+6A one color per family, sub-family statuses as their own glyph in that color.
+7A one vocabulary in both modes (GUARD->REFLECT, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, CORRODE->VIRUS; FLOW/INTEL -> ENERGY/DRAW pools), raids included.
+Rides along: the power card EXPOSED is renamed (SHORT CIRCUIT proposed) to free the word; a buff card's state shows only as its rim sticker (3 stickers per wedge).
