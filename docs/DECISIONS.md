@@ -19120,3 +19120,12 @@ the fortify card. If the answer is a shader, that is fine, lets address in fight
 Port: FW5 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW5.md) does items 1-3; paint and the SEND IT outline are
 accepted as is; FORTIFY chevron / gem dots / "1" texture move to B3 (fight screen). Art-pass updates the jammed-grey
 reference. Nothing locks until pass 5 is reviewed.
+
+## 2026-12-07 FW5 look ruling: pass 6
+Designer (via art-pass): "1. Card: The shield doesn't have the zine effect (red circle) 2. Wheel: See White Circles 1. Can
+we make the biohazard symbol more crisp and less blurry. 2. Circled is one of the grease pen vs stencil number that is
+difficult to read 3. The red biohazard is super blurry, can we sharpen that up too. And reference a real biohazard
+symbol, currently it looks a little off."
+Port: FW6 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW6.md): FORTIFY gem halftone now (B3 only if it needs a
+shader), crisp virus glyph and red biohazard stamp, stencil stamp for the ours_attack shield-tag number, and the real
+biohazard path from art-pass once it lands. fw-lab stays held.
