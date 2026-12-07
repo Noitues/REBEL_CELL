@@ -5,6 +5,8 @@ extends RefCounted
 ## cards_layout.json, each wheel still from <still>_state.json. Pure reads, no state.
 
 const KIT_DIR := "res://tools/fw_lab/kit"
+const DIE_CUT_PX := 5.0          ## designer 2026-12-06: card die-cut paper border, px at 1x
+const DIE_CUT_SW_UNITS := "16.4" ## the generator's paper stroke on die_cut.svg / shadow.svg (kit/vector/<card>/)
 const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]
 
 static var _json_cache: Dictionary = {}
@@ -82,20 +84,35 @@ static func texture(rel: String) -> Texture2D:
 	return tex
 
 
+## A kit PNG as raw pixels for CPU sampling: {"w": int, "h": int, "d": PackedByteArray RGBA8}. Empty Dictionary when missing.
+static func pixels(rel: String) -> Dictionary:
+	var key: String = "px:%s" % rel
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var out: Dictionary = {}
+	var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s" % [KIT_DIR, rel]))
+	if img != null and not img.is_empty():
+		img.convert(Image.FORMAT_RGBA8)
+		out = {"w": img.get_width(), "h": img.get_height(), "d": img.get_data()}
+	_tex_cache[key] = out
+	return out
+
+
 ## One role layer of a wheel still (kit/vector/wheel/<still>/<role>.svg) rasterised by Godot's SVG importer at 1x
 ## (geometry and flat fills only: Godot drops text and filters). Null when the file is missing or fails to load.
 static func layer(still: String, role: String) -> Texture2D:
 	return svg_texture("vector/wheel/%s/%s.svg" % [still, role])
 
 
-## One role layer of a card (kit/vector/<ID>/<role>.svg), same rasteriser as layer().
+## One role layer of a card (kit/vector/<ID>/<role>.svg), same rasteriser as layer(). The die cut (and its shadow silhouette) is
+## re-stroked so the paper border is DIE_CUT_PX wide (designer ruling 2026-12-06: 5 px, not the generator's 5.9).
 static func card_layer(card_id: String, role: String) -> Texture2D:
-	return svg_texture("vector/%s/%s.svg" % [card_id, role])
+	return svg_texture("vector/%s/%s.svg" % [card_id, role], DIE_CUT_PX if role == "die_cut" or role == "shadow" else 0.0)
 
 
 ## A kit SVG (path relative to the kit folder) rasterised at 1x, cached. Null when missing or unloadable.
-static func svg_texture(rel: String) -> Texture2D:
-	var key: String = "svg:%s" % rel
+static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
+	var key: String = "svg:%s:%s" % [rel, die_cut_px]
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
@@ -103,7 +120,10 @@ static func svg_texture(rel: String) -> Texture2D:
 	if f != null:
 		var img := Image.new()
 		# ThorVG blurs the wvMist halo hard and cannot run the f14 spray stencil: drop the halo and the spray so the ink icons stay crisp
-		var svg: String = _flatten_patterns(f.get_as_text()).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
+		var raw: String = f.get_as_text()
+		if die_cut_px > 0.0:
+			raw = _restroke_die_cut(raw, die_cut_px)
+		var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
 		for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
 			svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
 		if img.load_svg_from_string(svg, 1.0) == OK:
@@ -111,6 +131,15 @@ static func svg_texture(rel: String) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[key] = tex
 	return tex
+
+
+## The die-cut SVGs stroke the sticker outline with the paper colour at DIE_CUT_SW_UNITS (sticker units); the border beyond the ink
+## keyline (beyond the ink keyline, which reaches ink_keyline_sticker_units past the outline) is then (sw/2 - keyline) units x the card's unit scale. Re-stroke to `px`.
+static func _restroke_die_cut(svg: String, px: float) -> String:
+	var unit_px: float = f(["cards", "die_cut", "paper_border_px_1x"], 5.9) / f(["cards", "die_cut", "paper_border_sticker_units"], 7.0)
+	var keyline_half: float = f(["cards", "die_cut", "ink_keyline_sticker_units"], 3.2)
+	var sw: float = 2.0 * (keyline_half + px / unit_px)
+	return svg.replace("stroke-width=\"%s\"" % DIE_CUT_SW_UNITS, "stroke-width=\"%s\"" % snappedf(sw, 0.01))
 
 
 ## ThorVG does not paint <pattern> fills (the halftone dots on the cards): each `url(#pattern)` becomes the pattern's mean colour
@@ -131,12 +160,44 @@ static func icon(name_: String) -> Texture2D:
 	return texture("icons/%s.png" % name_)
 
 
-## A repo font by name (assets/fonts). The kit's stencil / block families are not in the repo: see FW1 report (substituted).
+## A repo font by name (assets/fonts).
 static func font(name_: String) -> Font:
 	if _font_cache.has(name_):
 		return _font_cache[name_]
 	var ft: Font = load("res://assets/fonts/%s.ttf" % name_) as Font
 	_font_cache[name_] = ft
+	return ft
+
+
+## The kit's family at a weight (FONTS.md): Bungee, Big Shoulders Stencil Display (variable font, wght axis), IBM Plex Mono 500 / 600 / 700,
+## Anton, Permanent Marker; Oxanium (UI outside the wheel box) falls back to IBM Plex Sans Condensed.
+static func font_for(family: String, weight: int = 400, letter_spacing_px: int = 0) -> Font:
+	var key: String = "%s@%d+%d" % [family, weight, letter_spacing_px]
+	if _font_cache.has(key):
+		return _font_cache[key]
+	var ft: Font = null
+	match family:
+		"Bungee":
+			ft = font("Bungee-Regular")
+		"Big Shoulders Stencil Display":
+			var fv := FontVariation.new()
+			fv.base_font = font("BigShouldersStencilDisplay-wght")
+			fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("weight"): clampi(weight, 100, 900)}
+			ft = fv
+		"IBM Plex Mono":
+			ft = font("IBMPlexMono-Bold" if weight >= 700 else ("IBMPlexMono-SemiBold" if weight >= 600 else "IBMPlexMono-Medium"))
+		"Anton":
+			ft = font("Anton-Regular")
+		"Permanent Marker":
+			ft = font("PermanentMarker-Regular")
+		_:
+			ft = font("IBMPlexSansCondensed-Medium")
+	if letter_spacing_px != 0 and ft != null:
+		var sp := FontVariation.new()
+		sp.base_font = ft
+		sp.spacing_glyph = letter_spacing_px
+		ft = sp
+	_font_cache[key] = ft
 	return ft
 
 

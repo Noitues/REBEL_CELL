@@ -45,19 +45,18 @@ func _capture_all(out_dir: String, args: Dictionary) -> void:
 			await capture_still(s, "%s/wheel_%s.png" % [out_dir, s], String(args.get("paint", "bake")))
 
 
-## Renders the card on a transparent SubViewport of the cell size and saves it. Returns the saved path (empty on failure).
+## Bakes the card once to a texture (FwCardView.baked_texture) and saves that texture as PNG. Returns the saved path (empty on failure).
 func capture_card(card_id: String, path: String) -> String:
-	var view := FwCardView.new()
-	if not view.build(card_id):
+	var tex: Texture2D = await FwCardView.baked_texture(self, card_id)
+	if tex == null:
 		push_error("fw_lab: unknown card %s" % card_id)
 		return ""
-	var sv := SubViewport.new()
-	sv.size = Vector2i(view.size)
-	sv.transparent_bg = true
-	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(sv)
-	sv.add_child(view)
-	return await _grab(sv, path)
+	var img: Image = tex.get_image()
+	if img.save_png(path) != OK:
+		push_error("fw_lab: save failed %s" % path)
+		return ""
+	print("fw_lab: wrote ", path, " ", img.get_size())
+	return path
 
 
 ## Renders one wheel still at the capture size (1920x1080, opaque) and saves it.

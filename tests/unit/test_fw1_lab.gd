@@ -64,3 +64,45 @@ func test_wheel_builds_and_drips_follow_rule() -> void:
 		assert_gt((d["stop"] as Vector2).y, (d["root"] as Vector2).y)
 		assert_eq((d["stop"] as Vector2).x, (d["root"] as Vector2).x)
 	assert_false(v.build("no_such_still"))
+
+
+## FW3 (PAINT_RECIPE.md): the wedge bake is deterministic per seed, paints the die-cut sector and nothing far outside it, and the
+## recipe's under-splat counts hold (14 outer + 10 inner discs per ours wedge).
+func test_wedge_bake_is_deterministic_and_inside_the_sector() -> void:
+	var c := Vector2(960, 468)
+	var a: Dictionary = FwWedgePaint.bake(c, -60.0, "ATTACK", 5, 0)
+	var b: Dictionary = FwWedgePaint.bake(c, -60.0, "ATTACK", 5, 0)
+	assert_eq(hash(a["rgba"]), hash(b["rgba"]), "same seed, same pixels")
+	var other: Dictionary = FwWedgePaint.bake(c, -60.0, "ATTACK", 6, 0)
+	assert_ne(hash(a["rgba"]), hash(other["rgba"]), "another seed, another paint")
+	var off: Vector2i = a["off"]
+	var w: int = a["w"]
+	var mid := Vector2(960, 468) + Vector2.from_angle(deg_to_rad(-60.0)) * 260.0
+	var i: int = (int(mid.y) - off.y) * w + (int(mid.x) - off.x)
+	assert_gt((a["paper"] as PackedByteArray)[i], 250, "sector middle is paper")
+	assert_gt((a["paint"] as PackedByteArray)[i], 250, "sector middle is painted")
+	var far := Vector2(960, 468) + Vector2.from_angle(deg_to_rad(-60.0 + 25.0)) * 260.0
+	if int(far.x) - off.x >= 0 and int(far.x) - off.x < w and int(far.y) - off.y >= 0 and int(far.y) - off.y < a["h"]:
+		assert_eq((a["paper"] as PackedByteArray)[(int(far.y) - off.y) * w + (int(far.x) - off.x)], 0, "outside the die cut there is no paper")
+
+
+func test_under_splats_follow_recipe_counts() -> void:
+	var s1: Array[Dictionary] = FwWedgePaint.under_splats(Vector2(960, 468), -60.0, "DEFEND", 9)
+	var s2: Array[Dictionary] = FwWedgePaint.under_splats(Vector2(960, 468), -60.0, "DEFEND", 9)
+	assert_eq(s1.size(), 24, "14 outer + 10 inner")
+	for i in s1.size():
+		assert_eq(s1[i]["pos"], s2[i]["pos"], "deterministic")
+
+
+func test_card_die_cut_is_restroked_to_five_px() -> void:
+	var svg: String = FwKit._restroke_die_cut("<path stroke-width=\"16.4\"/>", 5.0)
+	assert_true(svg.contains("stroke-width=\"18.27\"") or svg.contains("stroke-width=\"18.26\""), "paper stroke for a 5 px border: %s" % svg)
+	assert_false(svg.contains("16.4"))
+
+
+func test_kit_fonts_are_the_real_families() -> void:
+	var stencil: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
+	assert_true(stencil is FontVariation, "stencil is a variable font at wght 900")
+	assert_not_null(FwKit.font_for("Bungee"))
+	assert_not_null(FwKit.font_for("IBM Plex Mono", 600))
+	assert_gt(FwKit.font_for("IBM Plex Mono", 700).get_string_size("ATK", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 0.0)

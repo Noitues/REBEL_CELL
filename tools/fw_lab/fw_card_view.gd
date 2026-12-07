@@ -7,6 +7,10 @@ extends Control
 ## is drawn from the layers' own <text> elements by FwSvgText with repo fonts (substitutes in FONTS.md). cards_layout.json keeps
 ## the element list (ids, slots, bboxes) the test and the report read. Views never change state: this one only draws.
 
+const BAKE_SETTLE_FRAMES := 3
+
+static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
+
 var card_id: String = ""
 var layout: Dictionary = {}
 var _elements: Array = []
@@ -58,3 +62,27 @@ func _draw() -> void:
 		if tex != null:
 			draw_texture(tex, Vector2.ZERO)
 		FwSvgText.draw_items(self, FwSvgText.items_at("vector/%s/%s.svg" % [card_id, role]))
+
+
+## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
+## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
+static func baked_texture(host: Node, p_id: String) -> Texture2D:
+	if _baked.has(p_id):
+		return _baked[p_id]
+	var view := FwCardView.new()
+	if not view.build(p_id):
+		view.free()
+		return null
+	var sv := SubViewport.new()
+	sv.size = Vector2i(view.size)
+	sv.transparent_bg = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	host.add_child(sv)
+	sv.add_child(view)
+	for i in BAKE_SETTLE_FRAMES:
+		await host.get_tree().process_frame
+	var img: Image = sv.get_texture().get_image()
+	sv.queue_free()
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_baked[p_id] = tex
+	return tex

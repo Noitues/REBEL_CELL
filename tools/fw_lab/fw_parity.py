@@ -1,9 +1,9 @@
-"""FW2 parity: Godot lab captures vs the PK2 reference stills, verdicts from the art-pass parity_v2 metric, plus one review sheet.
+"""FW3 parity: Godot lab captures vs the PK2 reference stills, verdicts from the art-pass parity_v2 metric, plus one review sheet.
 
     python tools/fw_lab/fw_parity.py --shots D:/rc_tmp/captures/fw2/shots --out D:/rc_tmp/captures/fw2
 
 parity_v2 (art-pass tools/art_pipeline/port_export/parity_v2.py, imported, not copied) is the verdict: Gaussian sigma 4 blur
-mean / p99 plus Sobel edge SSIM per region against refs/bands.json (kit copy: tools/fw_lab/kit/bands_v2.json, reseed-calibrated).
+mean / p99 plus Sobel edge SSIM per region against refs/bands.json (kit copy: tools/fw_lab/kit/bands_v3.json, reseed-calibrated).
 Wheel regions come from the *_id.png masks, the card from cards/FORTIFY_id.png (bands set card/FORTIFY). Sheet layout as FW1:
 one row per set, ref | Godot | diff (failing regions boxed). Writes <out>/parity.json and <out>/parity_sheet.png.
 Run as a file; never `python -`.
@@ -86,7 +86,7 @@ def main() -> int:
     a = ap.parse_args()
     shots, out, refs = Path(a.shots), Path(a.out), Path(a.refs)
     out.mkdir(parents=True, exist_ok=True)
-    bands = json.loads((KIT / "bands_v2.json").read_text(encoding="utf-8"))["sets"]
+    bands = json.loads((KIT / "bands_v3.json").read_text(encoding="utf-8"))["sets"]
     report: dict = {}
     rows: list[tuple[str, list[Image.Image]]] = []
 
@@ -108,7 +108,7 @@ def main() -> int:
     total_in = sum(v["in_band"] for v in report.values())
     total = sum(v["total"] for v in report.values())
     report["summary"] = {"in_band": total_in, "out_of_band": total - total_in, "total": total,
-                         "metric": "parity_v2 (blur sigma 4 mean/p99 + Sobel edge SSIM), kit bands v2"}
+                         "metric": "parity_v2 (blur sigma 4 mean/p99 + Sobel edge SSIM), kit bands v3 (refs/bands.json @ art-pass 9d594493)"}
     (out / "parity.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     width = max(sum(i.width for i in r[1]) for r in rows)
     height = sum(max(i.height for i in r[1]) + 20 for r in rows)

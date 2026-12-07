@@ -1,25 +1,12 @@
 class_name FwSvgText
 extends RefCounted
 ## FW2 lab: the text that Godot's SVG importer drops. Reads the <text> elements (position, anchor, size, fill, stroke, letter
-## spacing, enclosing group transforms) from a kit role SVG and draws them on a CanvasItem with repo fonts. Kit families that are
-## not in the repo are substituted (FONTS.md): Big Shoulders Stencil -> Anton, IBM Plex Mono -> Share Tech Mono, Bungee -> Anton,
-## Oxanium -> IBM Plex Sans Condensed. Views never change state: this only draws.
+## spacing, enclosing group transforms) from a kit role SVG and draws them on a CanvasItem with the kit's real families (FW3: Bungee,
+## Big Shoulders Stencil Display at wght 900, IBM Plex Mono 500 / 600 / 700, Anton, Permanent Marker; FwKit.font_for). Oxanium is
+## UI outside the wheel box and stays on IBM Plex Sans Condensed. Views never change state: this only draws.
 
-const FAMILY_FONT: Dictionary = {
-	"Big Shoulders Stencil Display": "Anton-Regular",
-	"IBM Plex Mono": "ShareTechMono-Regular",
-	"Bungee": "Anton-Regular",
-	"Oxanium": "IBMPlexSansCondensed-Medium",
-	"Anton": "Anton-Regular",
-	"Permanent Marker": "PermanentMarker-Regular",
-}
-## Horizontal stretch for substitutes much narrower than the kit family (Anton for Bungee).
-const WIDTH_SCALE: Dictionary = {"Bungee": 1.45}
 const DEFAULT_FONT := "IBMPlexSansCondensed-Medium"
-const FAUX_BOLD_WEIGHT := 600
-const FAUX_BOLD_HEAVY_WEIGHT := 900
-const FAUX_BOLD := 0.04       ## outline px per font px for weights 600-800
-const FAUX_BOLD_HEAVY := 0.05
+const OUTLINE_K := 0.5   ## Godot draw_string_outline size = stroke width on each side, the SVG stroke-width is the full band
 
 static var _tag_re: RegEx = null
 static var _attr_re: RegEx = null
@@ -110,39 +97,24 @@ static func draw_role(ci: CanvasItem, still: String, role: String, skip: Callabl
 
 ## Draws one parsed item.
 static func draw_item(ci: CanvasItem, it: Dictionary) -> void:
-	var font: Font = FwKit.font(String(FAMILY_FONT.get(String(it["family"]), DEFAULT_FONT)))
+	var font: Font = FwKit.font_for(String(it["family"]), int(it["weight"]), roundi(float(it["spacing"])))
 	if font == null:
 		return
 	var fs: int = int(roundf(float(it["size"])))
 	var txt: String = String(it["text"])
-	var sp: float = float(it["spacing"])
-	var w: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + sp * float(maxi(txt.length() - 1, 0))
+	var w: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x0: float = 0.0
 	match String(it["anchor"]):
 		"middle":
 			x0 = -w * 0.5
 		"end":
 			x0 = -w
-	var xf: Transform2D = it["xf"]
-	var sx: float = float(WIDTH_SCALE.get(String(it["family"]), 1.0))
-	if sx != 1.0:
-		# the substitute is narrower than the kit family: stretch about the anchor x so the word spans what the layout spans
-		var px: float = float(it["x"])
-		xf = xf * Transform2D(0.0, Vector2(px, 0.0)) * Transform2D(Vector2(sx, 0.0), Vector2(0.0, 1.0), Vector2.ZERO) * Transform2D(0.0, Vector2(-px, 0.0))
-	ci.draw_set_transform_matrix(xf)
+	ci.draw_set_transform_matrix(it["xf"])
 	var pos := Vector2(float(it["x"]) + x0, float(it["y"]))
 	var fill: Color = _colour(String(it["fill"]), float(it["opacity"]))
 	var stroke_w: float = float(it["stroke_w"])
 	if String(it["stroke"]) != "" and String(it["stroke"]) != "none" and stroke_w > 0.0:
-		ci.draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(stroke_w), _colour(String(it["stroke"]), float(it["opacity"])))
-	# the substitutes have one weight: fake the missing bold with a same-colour outline (FONTS.md substitutes)
-	var bold_px: int = 0
-	if int(it["weight"]) >= FAUX_BOLD_HEAVY_WEIGHT:
-		bold_px = int(roundf(fs * FAUX_BOLD_HEAVY))
-	elif int(it["weight"]) >= FAUX_BOLD_WEIGHT:
-		bold_px = int(roundf(fs * FAUX_BOLD))
-	if bold_px > 0 and String(it["family"]) != "Permanent Marker":
-		ci.draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, bold_px, fill)
+		ci.draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(roundf(stroke_w * OUTLINE_K)), 1), _colour(String(it["stroke"]), float(it["opacity"])))
 	ci.draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, fill)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 

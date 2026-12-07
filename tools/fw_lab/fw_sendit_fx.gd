@@ -16,7 +16,8 @@ const WEDGE_GLOW_MIN_R := 40.0
 const WEDGE_GLOW_PASSES := 6
 const WEDGE_GLOW_GAIN := 1.4
 const SPARK_GLOW_GAIN := 0.9
-const DIM_GROW_PX := 14.0       ## the dim reaches past the paper rim
+const THREAT_FX := "threat4"
+const DIM_GROW_PX := 14.0      ## the dim reaches past the paper rim
 const BIG_OVERLAY_PX := 100.0   ## overlay shapes at least this wide are wedge tints, smaller ones are specks
 
 var pass_kind: Pass = Pass.DIM
@@ -133,7 +134,21 @@ func _draw_overlays() -> void:
 
 
 func _draw_outlines() -> void:
+	# OUTLINES.md: the export lists every hit arc of an effect as its own white_outline entry (16 x 2 px at .81 on one wedge); the
+	# wedge itself is outlined once per effect, so entries collapse to one stroke per (wedge, fx): widest width, highest alpha.
+	# Only the THREAT rim is a wedge outline (4.8 px, alpha 1). The attackHit4 entries (2 to 2.6 px, alpha .7 to .81) are the hit arcs and
+	# rings around the impact point, not the wedge's border: drawing them as sectors was FW2's over-strong outline (FW3 item 4).
+	var best: Dictionary = {}
 	for wo: Dictionary in _light.get("white_outlines", []):
+		if str(wo.get("fx", "")) != THREAT_FX:
+			continue
+		var key: String = "%d|%s" % [int(wo["wedge"]), str(wo.get("fx", ""))]
+		if not best.has(key) or float(wo.get("width_px", 0.0)) > float((best[key] as Dictionary).get("width_px", 0.0)):
+			best[key] = wo
+	var keys: Array = best.keys()
+	keys.sort()
+	for k: Variant in keys:
+		var wo: Dictionary = best[k]
 		var w: Dictionary = _wedge(int(wo["wedge"]))
 		if w.is_empty():
 			continue

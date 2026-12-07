@@ -8,8 +8,8 @@ extends Node2D
 
 const SKIP_CONTEXTS: Array[String] = ["ui"]
 const WAX_SEED_BASE := 11
-## The reference pen runs through wvKnock (dilate radius 3.6, the filters note in _pen.json): the kit's under-shadow does that job,
-## so the wax itself is drawn this much wider (board px) to carry the knocked-out line's weight.
+## The reference pen runs through wvKnock (dilate radius 3.6, the filters note in _pen.json): the dark under-stroke is that outline;
+## the wax itself keeps the stroke's own width (OUTLINES.md: yellow pen 3.9 to 6.4 px, FW2 drew it 3.6 px too wide).
 const KNOCK_PX := 3.6
 const KNOCK_INK := "#0b0a10"
 const KNOCK_ALPHA := 0.8
@@ -39,7 +39,7 @@ func build(still: String) -> int:
 			var a: float = float(s.get("opacity", 1.0))
 			var dashed: bool = s.get("dash") != null
 			# the knock-out: a dark under-stroke wider than the wax by the filter's dilate radius each side
-			_add_mark(pts, Color(KNOCK_INK), w + 2.0 * KNOCK_PX, n, a * KNOCK_ALPHA, false)
+			_add_mark(pts, Color(KNOCK_INK), w + KNOCK_PX, n, a * KNOCK_ALPHA, false)
 			_marks.append(_add_mark(pts, Color(String(s.get("colour", "#ffffff"))), w + KNOCK_PX, n, a, dashed))
 			n += 1
 	return n
@@ -51,7 +51,7 @@ func _add_mark(pts: PackedVector2Array, colour: Color, width_px: float, seed_: i
 	m.ink_override = colour
 	m.seed = WAX_SEED_BASE + seed_
 	m.dashed = dashed
-	m.modulate.a = alpha
+	m.wax_alpha = alpha * GreasePencilMark.WAX_ALPHA
 	add_child(m)
 	var kit_w: float = m.width() / GreasePencilMark.BOARD_TO_CANVAS
 	m.width_share = width_px / maxf(kit_w, 0.01)
