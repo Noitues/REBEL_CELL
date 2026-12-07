@@ -19136,3 +19136,8 @@ fixes art-pass checks and locks the card + wheel look; no more designer review u
 stamp: torn blob in the ref vs the real symbol in Godot) is re-asked; the stamp stays as FW6 until then.
 Port: FW7 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW7.md): halo as a soft sprite, find the ours_attack
 region lost in FW6, capture the 4 VIRUS cards once. fw-lab stays held until art-pass locks.
+
+## 2026-12-07 Red SEND IT stamp: crisp and bold
+Designer (via art-pass): "A, crisp and bold". The red SEND IT stamp draws the real biohazard crisp, about 75% of the ring's
+inner diameter, bolder body; no torn blob. Art-pass BIO2 adds port/refs/icons/biohazard_stamp.svg + stamp_d in
+biohazard.json; the port draws the stamp from stamp_d (FW7 if it lands in time, else FW8). The look lock waits for it.
