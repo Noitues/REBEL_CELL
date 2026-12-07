@@ -19129,3 +19129,10 @@ symbol, currently it looks a little off."
 Port: FW6 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW6.md): FORTIFY gem halftone now (B3 only if it needs a
 shader), crisp virus glyph and red biohazard stamp, stencil stamp for the ours_attack shield-tag number, and the real
 biohazard path from art-pass once it lands. fw-lab stays held.
+
+## 2026-12-07 FW6 look ruling: pass 7, then art-pass locks
+Designer (via art-pass): "2. A 3. A". 2A: bring back the soft dark halo behind the wedge biohazard glyph. 3A: after these
+fixes art-pass checks and locks the card + wheel look; no more designer review unless something breaks. Item 1 (red SEND IT
+stamp: torn blob in the ref vs the real symbol in Godot) is re-asked; the stamp stays as FW6 until then.
+Port: FW7 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW7.md): halo as a soft sprite, find the ours_attack
+region lost in FW6, capture the 4 VIRUS cards once. fw-lab stays held until art-pass locks.
