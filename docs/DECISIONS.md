@@ -18331,3 +18331,14 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
 - Gap: harmful statuses 5 -> 10, helpful states 11 -> 17, all rows 85 -> 113; 16 template words cut or raid-only.
 - Four questions with defaults: 1A sub-families as mapped; 2C the four-wedge plan orders the new statuses; 3A one color
   per family, sub-family statuses get a glyph; 4A one vocabulary in both modes (template family words renamed).
+
+## 2026-12-06 Tag template v1.3 and the tag and status sheet, to the designer's rulings (relayed by the port coordinator)
+- Designer: "1A 2A 3A 4A 5A 6A 7A" on the sheet with four-wedge's phases plan (port DECISIONS 2026-12-06): sub-families
+  as mapped; new statuses in four-wedge's order with its four row changes; one color per family with sub-family glyphs;
+  one vocabulary in both modes.
+- Sheet (`data/tag_status_sheet.json`, page 7t9AFYCD3rHPkTVdvpqRM1 v2): STUNNED cut; GUARD on the guard card (no link);
+  CORRODE = gains no block; PRIMED folded into THORNS (TRAP's netrun form = THORNS); phase and status-order columns
+  added (WEAKENED, TOXIN, EXPOSED / THORNS, CORRODE, CHARGED / BURN, REGEN, PLATING, MIRRORED).
+- Template v1.3 (`ADDENDUM_v1_1.md` section 7, `TAG_TEMPLATE.md`, `data/tag_template.json`): GUARD->REFLECT,
+  CORRODE->VIRUS, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, FLOW / INTEL = the
+  ENERGY / DRAW pools; HAYWIRE and DRAIN added; states list from the sheet. The prototype's tags.json still has v1.2 words.

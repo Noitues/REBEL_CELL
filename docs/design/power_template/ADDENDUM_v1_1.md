@@ -106,3 +106,41 @@ designer reviews them first, so their defaults are withdrawn and the template do
 | Q7 A: scaffolding removed | implant `applies_to` drops RAID (C4 `implantRaid`); no talent netrun faces from `talentBoth`, no doctrine openings from `gapC1` |
 
 Assists are NETRUN (designer 2026-12-01), so their `scope` row in TAG_TEMPLATE section 9 now says so.
+
+## 7. v1.3: one vocabulary, and the states of the tag and status sheet (designer 2026-12-06)
+
+Ruled with the tag and status sheet and four-wedge's phases plan ("1A 2A 3A 4A 5A 6A 7A", port DECISIONS 2026-12-06).
+
+**Family words, both modes (raids included).**
+
+| template v1.2 | v1.3 | note |
+|---|---|---|
+| GUARD | REFLECT | |
+| JAM | JAM | |
+| CORRODE | VIRUS | |
+| BLAST | BLAST | |
+| HUNT | MARK | |
+| FUSE | DELAY | |
+| STEER | AIM | the POINTER family; its signature is AIM (ruled 12-04) |
+| SURGE | HOT | |
+| MOMENTUM | FOLLOW-UP | |
+| RIG | REWIRE | |
+| FLOW | ENERGY | a pool, not a build family |
+| INTEL | DRAW | a pool, not a build family |
+| - | HAYWIRE | new (HACKER) |
+| - | DRAIN | new (FIXER) |
+
+Each family keeps its raid face (raid roles unchanged); `data/tag_template.json` carries `was` on every renamed family.
+
+**States.** The state list is the sheet's (`data/tag_status_sheet.json`, `states_v1_3` in `tag_template.json`): one count
+per wedge, each with how it goes down, both sides unless marked. Ruled changes to the sheet:
+- STUNNED cut (on a THREAT it is JAM 1).
+- GUARD sits on the guard card: "takes the hits aimed at its neighbors", no link between wedges.
+- CORRODE is one effect: "gains no block".
+- PRIMED folded into THORNS (TRAP's netrun form is THORNS).
+- Cut with them: TRACED, CORRUPTED, SEALED.
+
+New statuses come in four-wedge's order: WEAKENED, TOXIN, EXPOSED (phase 1); THORNS, CORRODE, CHARGED (phase 2); BURN,
+REGEN, PLATING, MIRRORED (phase 3). One color per family; a sub-family's status gets its own glyph in that color.
+
+The prototype's `tags.json` still carries the v1.2 words; a tag drop renames them (routed by the port coordinator).

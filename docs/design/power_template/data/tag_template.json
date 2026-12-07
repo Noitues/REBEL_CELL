@@ -2,13 +2,14 @@
   "note": "Tag template proposal (designer item A, 2026-11-30). Breadth only: axes, values, carriers, hook vocabulary. See TAG_TEMPLATE.md. Defaults marked q = open question in QUESTIONS.md.",
   "status": "BREADTH TEMPLATE, designer answers 1-7 applied 2026-11-30",
   "families": {
-    "GUARD": {
+    "REFLECT": {
       "netrun": "BLOCK",
       "raid": [
         "BLOCK",
         "MEND"
       ],
-      "scaler": "guard / barricade hp"
+      "scaler": "guard / barricade hp",
+      "was": "GUARD"
     },
     "JAM": {
       "netrun": "DISABLE",
@@ -17,7 +18,7 @@
       ],
       "scaler": "jam stacks / held units"
     },
-    "CORRODE": {
+    "VIRUS": {
       "netrun": "VIRUS",
       "raid": [
         "SHRED"
@@ -25,7 +26,8 @@
       "scaler": "virus / burn stacks, EXPOSED",
       "new_raid_values": [
         "BURN"
-      ]
+      ],
+      "was": "CORRODE"
     },
     "BLAST": {
       "netrun": "SPLASH",
@@ -34,14 +36,15 @@
       ],
       "scaler": "units / segments hit"
     },
-    "HUNT": {
+    "MARK": {
       "netrun": "MARK",
       "raid": [
         "SNIPE"
       ],
-      "scaler": "marks / priority targets"
+      "scaler": "marks / priority targets",
+      "was": "HUNT"
     },
-    "FUSE": {
+    "DELAY": {
       "netrun": "DELAY",
       "raid": [
         "TRAP"
@@ -49,30 +52,36 @@
       "scaler": "charges / armed traps",
       "new_raid_values": [
         "TRAP"
-      ]
+      ],
+      "was": "FUSE"
     },
-    "STEER": {
+    "AIM": {
       "netrun": "POINTER",
       "raid": [
         "REDIRECT"
       ],
-      "scaler": "moves / redirected units"
+      "scaler": "moves / redirected units",
+      "was": "STEER"
     },
-    "FLOW": {
+    "ENERGY": {
       "netrun": "ENERGY",
       "raid": [
         "ECON"
       ],
-      "scaler": "energy / credits"
+      "scaler": "energy / credits",
+      "was": "FLOW",
+      "pool": true
     },
-    "INTEL": {
+    "DRAW": {
       "netrun": "DRAW",
       "raid": [
         "SUPPORT"
       ],
-      "scaler": "cards drawn / reach granted"
+      "scaler": "cards drawn / reach granted",
+      "was": "INTEL",
+      "pool": true
     },
-    "SURGE": {
+    "HOT": {
       "netrun": "FIRE",
       "raid": [
         "RATE"
@@ -80,26 +89,41 @@
       "scaler": "fires / shots",
       "new_raid_values": [
         "RATE"
-      ]
+      ],
+      "was": "SURGE"
     },
-    "MOMENTUM": {
+    "FOLLOW-UP": {
       "netrun": "CHAIN",
       "raid": [
         "ON_KILL_CHAIN"
       ],
-      "scaler": "takes / kills this turn or round"
+      "scaler": "takes / kills this turn or round",
+      "was": "MOMENTUM"
     },
-    "RIG": {
+    "REWIRE": {
       "netrun": "POWER",
       "raid": [
         "KIT"
       ],
-      "scaler": "powers in play / stars / slots"
+      "scaler": "powers in play / stars / slots",
+      "was": "RIG"
     },
     "_colorless": {
       "raid": [
         "DAMAGE"
       ]
+    },
+    "HAYWIRE": {
+      "netrun": "HAYWIRE",
+      "raid": [],
+      "scaler": "haywire actions / corp-on-corp damage",
+      "new_in": "v1.3 (four-wedge family, HACKER)"
+    },
+    "DRAIN": {
+      "netrun": "DRAIN",
+      "raid": [],
+      "scaler": "health drained / paid",
+      "new_in": "v1.3 (four-wedge family, FIXER)"
     }
   },
   "axes": {
@@ -644,5 +668,239 @@
     "designer rulings A-D, P2, answers 1-7 (2026-11-30)",
     "HQ_BOSSES.md game-v2 2a01c9daa (triage, mutation, bloom buds)"
   ],
-  "version_note": "v1.2 (2026-12-02): ON_ASSIST_USED netrun, street triggers, AREA keyword, implants NETRUN only."
+  "version_note": "v1.2 (2026-12-02): ON_ASSIST_USED netrun, street triggers, AREA keyword, implants NETRUN only. v1.3 (2026-12-06): one vocabulary in both modes, template family words renamed to the four-wedge words (GUARD->REFLECT, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, CORRODE->VIRUS; FLOW, INTEL = ENERGY, DRAW pools); HAYWIRE, DRAIN added; states from data/tag_status_sheet.json.",
+  "states_v1_3": [
+    {
+      "id": "VIRUS",
+      "kind": "harms",
+      "family": "VIRUS",
+      "sub_family": "Tick",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "CORRODE",
+      "kind": "harms",
+      "family": "VIRUS",
+      "sub_family": "Corrode",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "2"
+    },
+    {
+      "id": "BURN",
+      "kind": "harms",
+      "family": "VIRUS",
+      "sub_family": "Burn",
+      "leaves": "-1 per action it takes",
+      "sides": "BOTH",
+      "phase": "3"
+    },
+    {
+      "id": "MARK",
+      "kind": "harms",
+      "family": "MARK",
+      "sub_family": "Mark",
+      "leaves": "-1 per hit taken",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "EXPOSED",
+      "kind": "harms",
+      "family": "MARK",
+      "sub_family": "Exposed",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "1"
+    },
+    {
+      "id": "JAM",
+      "kind": "harms",
+      "family": "JAM",
+      "sub_family": "Jam",
+      "leaves": "-1 per skipped action",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "WEAKENED",
+      "kind": "harms",
+      "family": "JAM",
+      "sub_family": "Weaken",
+      "leaves": "-1 per action it takes",
+      "sides": "BOTH",
+      "phase": "1"
+    },
+    {
+      "id": "HAYWIRE",
+      "kind": "harms",
+      "family": "HAYWIRE",
+      "sub_family": "Haywire",
+      "leaves": "-1 per action",
+      "sides": "ENEMY TARGET (NOW card on a corp wedge only)",
+      "phase": "0"
+    },
+    {
+      "id": "TOXIN",
+      "kind": "harms",
+      "family": "DRAIN",
+      "sub_family": "Toxin",
+      "leaves": "-1 per heal turned",
+      "sides": "BOTH",
+      "phase": "1"
+    },
+    {
+      "id": "BLOCK",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Keep",
+      "leaves": "clears at turn end (yours) / at its turn start (corp)",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "IMMUNE",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Guard",
+      "leaves": "clears when the wedge changes sides",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "FORTIFIED",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Keep",
+      "leaves": "-1 per tick (n turns its block stays)",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "THORNS",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Return",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "2"
+    },
+    {
+      "id": "PLATING",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Keep",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "3"
+    },
+    {
+      "id": "GUARD",
+      "kind": "helps",
+      "family": "REFLECT",
+      "sub_family": "Guard",
+      "leaves": "used up when the turn ends",
+      "sides": "BOTH",
+      "phase": "later"
+    },
+    {
+      "id": "REGEN",
+      "kind": "helps",
+      "family": "DRAIN",
+      "sub_family": "Toxin",
+      "leaves": "-1 per tick",
+      "sides": "BOTH",
+      "phase": "3"
+    },
+    {
+      "id": "EMPOWERED",
+      "kind": "helps",
+      "family": "BASIC",
+      "sub_family": "Basics",
+      "leaves": "used up when it acts",
+      "sides": "BOTH (corp enrage)",
+      "phase": "0"
+    },
+    {
+      "id": "HASTED",
+      "kind": "helps",
+      "family": "HOT",
+      "sub_family": "Count",
+      "leaves": "used up this turn",
+      "sides": "BOTH",
+      "phase": "0"
+    },
+    {
+      "id": "HOT",
+      "kind": "helps",
+      "family": "HOT",
+      "sub_family": "Ramp",
+      "leaves": "used up when it acts",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "LATE",
+      "kind": "helps",
+      "family": "DELAY",
+      "sub_family": "Late",
+      "leaves": "used up in the late step",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "CHARGED",
+      "kind": "helps",
+      "family": "DELAY",
+      "sub_family": "Charge",
+      "leaves": "used up on its next action",
+      "sides": "BOTH (two-sided charges)",
+      "phase": "2"
+    },
+    {
+      "id": "LOCKED_ON",
+      "kind": "helps",
+      "family": "AIM",
+      "sub_family": "Needle",
+      "leaves": "used up when it acts",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "CONVERTED",
+      "kind": "helps",
+      "family": "REWIRE",
+      "sub_family": "Convert",
+      "leaves": "this turn (permanent if SOLDERED)",
+      "sides": "BOTH (STAND DOWN on corp)",
+      "phase": "0"
+    },
+    {
+      "id": "SOLDERED",
+      "kind": "helps",
+      "family": "REWIRE",
+      "sub_family": "Solder",
+      "leaves": "never (until the wedge is lost)",
+      "sides": "PLAYER",
+      "phase": "0"
+    },
+    {
+      "id": "MIRRORED",
+      "kind": "helps",
+      "family": "REWIRE",
+      "sub_family": "Mirror",
+      "leaves": "this turn",
+      "sides": "PLAYER",
+      "phase": "3"
+    }
+  ],
+  "states_cut_v1_3": [
+    "TRACED",
+    "STUNNED",
+    "CORRUPTED",
+    "PRIMED",
+    "SEALED"
+  ]
 }

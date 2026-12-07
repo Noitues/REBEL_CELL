@@ -1,6 +1,6 @@
 # Tag template for every power grower (designer item A.3, 2026-11-30)
 
-**Status: breadth template, designer answers 1-7 applied (2026-11-30).** It names the axes, the values, which object types carry which axes and the hook
+**Status: breadth template, designer answers 1-7 applied (2026-11-30); v1.2 (2026-12-02) and v1.3 one vocabulary (2026-12-06) in `ADDENDUM_v1_1.md`.** It names the axes, the values, which object types carry which axes and the hook
 vocabulary. It adds no content and changes no numbers. Depth (filling each cell with objects, then balance) is built on
 it afterwards by the prototype session, routed by the port coordinator. Machine-readable copy: `data/tag_template.json`.
 The designer answered `QUESTIONS.md` 1-7 on 2026-11-30 (DECISIONS); the answers are written in here.
@@ -37,23 +37,30 @@ roles as rock-paper-scissors with more than 3 types).
 
 ### B. The 12 families (cross-mode tags) (designer: A)
 
+**v1.3 (designer 2026-12-06): one vocabulary in both modes.** The family words below are the four-wedge words, raids
+included (the old template word in brackets). FLOW and INTEL are the ENERGY and DRAW pools, not build families; HAYWIRE and
+DRAIN join. Elsewhere in this document an old family word reads as its new one. Rename table and new states:
+`ADDENDUM_v1_1.md` section 7; data: `data/tag_template.json` and `data/tag_status_sheet.json`.
+
 Each family has a netrun face (the current fight tag) and a raid face (a raid role, existing or new). A family-wide
 scaler is the thing payoffs count.
 
 | family | netrun face (today's tag) | raid face (role) | what it does in both | its scaler (counted by payoffs) |
 |---|---|---|---|---|
-| GUARD | BLOCK: guard, plating, thorns | BLOCK + MEND: barricades, walls, repair | stop and punish the push | guard / barricade hp |
+| REFLECT (was GUARD) | BLOCK: guard, plating, thorns | BLOCK + MEND: barricades, walls, repair | stop and punish the push | guard / barricade hp |
 | JAM | DISABLE: weaken, stun, jam, wall | SLOW: jam, tar, stun, freeze, foam | switch enemy actions off, hold them | jam stacks / held units |
-| CORRODE | VIRUS: virus, corrode, exposed | SHRED: strip armor, melt, burn **[new: BURN]** | damage that grows over time / softens | virus / burn stacks, EXPOSED |
+| VIRUS (was CORRODE) | VIRUS: virus, corrode, exposed | SHRED: strip armor, melt, burn **[new: BURN]** | damage that grows over time / softens | virus / burn stacks, EXPOSED |
 | BLAST | SPLASH: neighbors | BOMBARD: splash, blast, cluster | area | units / segments hit |
-| HUNT | MARK: marks, execute | SNIPE: single target, execute, priority | pick one, kill it | marks / priority targets |
-| FUSE | DELAY: charges in N turns | TRAP: mines, delayed strike, orbital beacon **[new role]** | set now, pay later | charges / armed traps |
-| STEER | POINTER: move the corp spin | REDIRECT: gate, lure, pull, knockback | move where the enemy acts | moves / redirected units |
-| FLOW | ENERGY: energy, refunds | ECON: credits, interest, discounts | resource now | energy / credits |
-| INTEL | DRAW: payloads, recycle | SUPPORT: reach, spotting, peek | more options, more reach | cards drawn / reach granted |
-| SURGE | FIRE: segments fire again, FOCUS | RATE: shots, actions per tick, chain lightning **[new role from DAMAGE]** | more activations | fires / shots |
-| MOMENTUM | CHAIN: on take, keep going | ON-KILL chains: extra shot on kill, kill pay | win one, win the next | takes / kills this turn or round |
-| RIG | POWER: rules that last the fight | KIT: slots, stars, merges, traits | permanent upgrades of the machine | powers in play / stars / slots |
+| MARK (was HUNT) | MARK: marks, execute | SNIPE: single target, execute, priority | pick one, kill it | marks / priority targets |
+| DELAY (was FUSE) | DELAY: charges in N turns | TRAP: mines, delayed strike, orbital beacon **[new role]** | set now, pay later | charges / armed traps |
+| AIM (was STEER) | POINTER: move the corp spin | REDIRECT: gate, lure, pull, knockback | move where the enemy acts | moves / redirected units |
+| ENERGY (pool) (was FLOW) | ENERGY: energy, refunds | ECON: credits, interest, discounts | resource now | energy / credits |
+| DRAW (pool) (was INTEL) | DRAW: payloads, recycle | SUPPORT: reach, spotting, peek | more options, more reach | cards drawn / reach granted |
+| HOT (was SURGE) | FIRE: segments fire again, FOCUS | RATE: shots, actions per tick, chain lightning **[new role from DAMAGE]** | more activations | fires / shots |
+| FOLLOW-UP (was MOMENTUM) | CHAIN: on take, keep going | ON-KILL chains: extra shot on kill, kill pay | win one, win the next | takes / kills this turn or round |
+| REWIRE (was RIG) | POWER: rules that last the fight | KIT: slots, stars, merges, traits | permanent upgrades of the machine | powers in play / stars / slots |
+| HAYWIRE (new, v1.3) | HAYWIRE: a corp wedge's action lands on both neighbors, whoever owns them | - (netrun only today) | turn their actions on their own side | haywire actions / corp-on-corp damage |
+| DRAIN (new, v1.3) | DRAIN: heals hurt foes, hits heal, wedges spend their own health | - (netrun only today) | health is a weapon | health drained / paid |
 
 `DAMAGE` stays as the raid "colorless" role (plain damage, no family), like StS colorless cards.
 

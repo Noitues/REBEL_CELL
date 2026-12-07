@@ -37,7 +37,7 @@ for (const [w, p] of [['ATTACK', 'hits the nearest foe on each side for 1'], ['D
 
 // ---------- STATUSES: harmful (land on a wedge; shared reading) ----------
 add('VIRUS', 'STATUS', 'VIRUS', 'Tick', 'loses n when the turn ends, then n drops by 1; ignores block', 'Poison', SR, 'BOTH', 'EXISTS', 'CORE', 'INFECTED', '', 'raid: VIRUS damage type, DOT');
-add('CORRODE', 'STATUS', 'VIRUS', 'Corrode', 'its block is halved (rounded down) and it gains no block from DEFEND while corrode lasts; drops by 1 a turn', 'Corrosion, Expose (removes block)', SR, 'BOTH', 'NEW', 'EXP1', 'CORRODE', '', 'answers block-heavy corps; gives VIRUS a second counter that is not damage');
+add('CORRODE', 'STATUS', 'VIRUS', 'Corrode', 'gains no block while corrode lasts (one effect, ruled 12-06)', 'Corrosion, Expose (removes block)', SR, 'BOTH', 'NEW', 'EXP1', 'CORRODE', '', 'answers block-heavy corps; gives VIRUS a second counter that is not damage');
 add('BURN', 'STATUS', 'VIRUS', 'Burn', 'takes n each time it acts, then n drops by 1 (punishes acting, not waiting)', 'Constrict, Burn status card', SR, 'BOTH', 'NEW', 'EXP2', 'BURNING', '', 'raid: BURN damage type');
 add('MARK', 'STATUS', 'MARK', 'Mark', 'the next n hits on it do +2', 'Mark (Watcher), Lock-On', SR, 'BOTH', 'EXISTS', 'CORE', 'MARKED', '', '');
 add('EXPOSED', 'STATUS', 'MARK', 'Exposed', 'takes +1 from every source (hits, ticks, splash); n turns', 'Vulnerable', SR, 'BOTH', 'NEW', 'EXP1', 'EXPOSED', '',
@@ -45,7 +45,7 @@ add('EXPOSED', 'STATUS', 'MARK', 'Exposed', 'takes +1 from every source (hits, t
 add('TRACED', 'STATUS', 'MARK', 'Mark', 'same as MARK', 'Tracking', NA, 'BOTH', 'CUT', '-', 'TRACED', '', 'template alias of MARKED');
 add('JAM', 'STATUS', 'JAM', 'Jam', 'skips its next n actions', 'Stun', SR, 'BOTH', 'EXISTS', 'CORE', 'JAMMED', 'JQ2', 'the designer asked for more explanation of JAM\'s strength');
 add('WEAKENED', 'STATUS', 'JAM', 'Weaken', 'its next n actions are -1 each (never below 0)', 'Weak', SR, 'BOTH', 'NEW', 'EXP1', 'WEAKENED', 'JQ2', 'the cheap, partial form StS uses most');
-add('STUNNED', 'STATUS', 'JAM', 'Stun', 'acts once even under a needle (a THREAT loses its second action)', 'Stun (rare, costly)', SR, 'NETRUN', 'RENAME', 'EXP1', 'STUNNED', '', 'today a one-shot effect of the card BLACKOUT; as a status it can stack and be doubled');
+add('STUNNED', 'STATUS', 'JAM', 'Jam', 'acts once even under a needle', 'Stun (rare, costly)', NA, 'NETRUN', 'CUT', '-', 'STUNNED', '', 'cut 12-06: on a THREAT it is exactly JAM 1; BLACKOUT stays +1 jam on a THREAT (frozen rule 14)');
 add('HAYWIRE', 'STATUS', 'HAYWIRE', 'Haywire', 'its next n actions land on both neighbors, whoever owns them', 'none (nearest: Thorns, Misery)', ['NOW card: on a corp wedge only', '-', '-', '-'], 'NETRUN', 'EXISTS', 'CORE', '', '', 'new state id for the template');
 add('TOXIN', 'STATUS', 'DRAIN', 'Toxin', 'the next n heals that land on it are damage instead', 'none (anti-heal)', SR, 'NETRUN', 'NEW', 'EXP1', '', '', 'the designer\'s idea (12-03); answers PURGE WARD');
 add('CORRUPTED', 'STATUS', 'HAYWIRE', 'Haywire', 'old RAM debuff', '-', NA, 'NETRUN', 'CUT', '-', 'CORRUPTED', '', 'retired with the old combat; HAYWIRE takes the hacked-wedge fantasy');
@@ -58,16 +58,16 @@ for (const [s, p, t] of [['SLOWED', 'moves slower', 'SLOWED'], ['FROZEN', 'canno
 add('BLOCK', 'STATE', 'REFLECT', 'Keep', 'soaks damage; yours clears when the turn ends', 'Block', ['REFLECT: adds its block to the hit', 'gives it', '-', '-'], 'BOTH', 'EXISTS', 'CORE', 'GUARDED', '', '');
 add('IMMUNE', 'STATE', 'REFLECT', 'Guard', 'one status cannot land on it (from the DEFEND reading)', 'Artifact', NA, 'BOTH', 'EXISTS', 'CORE', 'RESISTANT', '', 'template RESISTANT, ADAPT and ANTIVIRUS merge here');
 add('FORTIFIED', 'STATE', 'REFLECT', 'Keep', 'its block does not clear', 'Barricade, Blur', NA, 'BOTH', 'RENAME', 'CORE', 'GUARDED (WALL)', '', 'BULWARK (all wedges) and FORTIFY (one wedge, one turn) already do it; the state gives it a name and a chip');
-add('THORNS', 'STATE', 'REFLECT', 'Return', 'a wedge that hits it takes n', 'Thorns, Flame Barrier', ['-', 'allies it guards gain THORNS 1', '-', '-'], 'BOTH', 'NEW', 'EXP1', 'GUARDED (THORNS)', 'M5', 'makes the REFLECT return persist past one action');
+add('THORNS', 'STATE', 'REFLECT', 'Return', 'a wedge that hits it takes n', 'Thorns, Flame Barrier', ['-', 'allies it guards gain THORNS 1', '-', '-'], 'BOTH', 'NEW', 'EXP1', 'GUARDED (THORNS)', 'M5', 'absorbs PRIMED (12-06); four-wedge proposes the REFLECT guard grants it (one return rule, one sticker)');
 add('PLATING', 'STATE', 'REFLECT', 'Keep', 'gains n block when the turn ends, then n drops by 1', 'Plating, Plated Armor', NA, 'BOTH', 'NEW', 'EXP2', 'GUARDED (PLATING)', 'AQ2', 'the minor RIG used PLATING as an opening bonus (audit Q2, open)');
-add('GUARDED', 'STATE', 'REFLECT', 'Guard', 'another wedge takes its hits (a link between two wedges, not a count)', 'Intercept, Osty', NA, 'BOTH', 'NEW', 'EXP2', 'GUARDED', '', 'FOREMAN\'s "guard covers neighbors" as a state');
+add('GUARD', 'STATE', 'REFLECT', 'Guard', 'on the guard wedge: it takes the hits aimed at its neighbors', 'Intercept, Osty', NA, 'BOTH', 'NEW', 'EXP2', 'GUARDED', '', 'ruled 12-06: the effect sits on the guard card, one count on one wedge, no link between wedges (FOREMAN: guard covers neighbors)');
 add('REGEN', 'STATE', 'DRAIN', 'Toxin', 'heals n when the turn ends, then n drops by 1', 'Regen', NA, 'BOTH', 'NEW', 'EXP2', '', '', 'TOXIN\'s opposite; a HEAL wedge holding it spreads it');
 add('EMPOWERED', 'STATE', 'BASIC', 'Basics', 'its next action is +n (AMP as a state)', 'Vigor, Strength', NA, 'BOTH', 'RENAME', 'CORE', 'EMPOWERED', '', 'AMP is the card; the corp\'s enrage is EMPOWERED on its side');
 add('HASTED', 'STATE', 'HOT', 'Count', 'acts n more times this turn (OVERCLOCK as a state)', 'Double Tap, Burst', NA, 'BOTH', 'RENAME', 'CORE', 'HASTED', '', 'OVERCLOCK is the card');
 add('HOT', 'STATE', 'HOT', 'Ramp', 'each action after the first is +2, +3, +4', 'Rampage, Kingly Punch', SAME('same on all four'), 'NETRUN', 'EXISTS', 'CORE', '', '', 'signature');
 add('LATE', 'STATE', 'DELAY', 'Late', 'acts once more in the late step, after the corp', 'none (ours)', SAME('same on all four'), 'NETRUN', 'RENAME', 'CORE', 'DELAYED', '', 'the DELAY buff; LATE names the state on the wheel');
 add('CHARGED', 'STATE', 'DELAY', 'Charge', 'sits out now; its next action counts double (no number on the sticker)', 'Dark orb, The Bomb', ['sits out now, counts double next turn', 'same', 'same', 'same'], 'BOTH', 'RENAME', 'EXP1', 'CHARGED', '', 'TIME BOMB and DETONATE already do it; the state also lets the corp charge (two-sided delayed charges, ruled 11-30)');
-add('PRIMED', 'STATE', 'DELAY', 'Trap', 'acts the moment a corp wedge hits it', 'Flame Barrier, Caltrops', ['hits the attacker', 'blocks the attacker\'s neighbors', 'heals itself', 'puts its status on the attacker'], 'BOTH', 'NEW', 'EXP1', '', 'M8, Q7', 'COUNTERMEASURE\'s home if M8 moves it; raid: TRAP');
+add('PRIMED', 'STATE', 'REFLECT', 'Return', 'acts the moment a corp wedge hits it', 'Flame Barrier, Caltrops', NA, 'BOTH', 'CUT', '-', '', '', 'folded into THORNS 12-06: a nested action in the corp turn; THORNS already answers "hit me and pay"');
 add('LOCKED_ON', 'STATE', 'AIM', 'Needle', 'counts as under a needle (acts twice)', 'Burst, Echo Form', SAME('same on all four'), 'NETRUN', 'EXISTS', 'CORE', '', '', 'the card LOCK-ON');
 add('CONVERTED', 'STATE', 'REWIRE', 'Convert', 'acts as another wedge type this turn', 'stances', ['TURRET MODE', 'WALL MODE', 'FIELD MEDIC', 'SIGNAL MODE'], 'NETRUN', 'EXISTS', 'CORE', '', '', 'the four MODE cards; STAND DOWN converts a corp wedge');
 add('SOLDERED', 'STATE', 'REWIRE', 'Solder', 'its conversion is permanent', 'Armaments, Forge', NA, 'NETRUN', 'EXISTS', 'CORE', '', '', 'SOLDER (rare power), ruled 12-04');
@@ -92,7 +92,7 @@ add('CHAIN', 'DAMAGE TAG', 'FOLLOW-UP', 'Carry', 'what a target does not need mo
 add('SPLIT', 'DAMAGE TAG', 'BLAST', 'Splash', 'its number is split between the target and one more in reach', 'Ricochet', NA, 'BOTH', 'NEW', 'EXP2', 'SPLIT', 'AQ2', 'proposed for the minor W_RELAY (audit Q2, open)');
 add('INDIRECT', 'DAMAGE TAG', 'AIM', 'Target', 'reaches past position (the needled wedges, wherever they are)', '-', NA, 'BOTH', 'RENAME', 'CORE', 'INDIRECT', '', 'AIM');
 add('DELAYED', 'DAMAGE TAG', 'DELAY', 'Late', 'lands later', 'The Bomb', NA, 'BOTH', 'RENAME', 'CORE', 'DELAYED', '', 'DELAY, TIME BOMB');
-add('TRAP', 'DAMAGE TAG', 'DELAY', 'Trap', 'fires on contact', 'Caltrops', NA, 'BOTH', 'NEW', 'EXP1', 'TRAP', 'M8, Q7', 'netrun form = PRIMED');
+add('TRAP', 'DAMAGE TAG', 'REFLECT', 'Return', 'fires on contact', 'Caltrops', NA, 'BOTH', 'NEW', 'EXP2', 'TRAP', '', 'netrun form = THORNS (PRIMED folded in, 12-06); raid: mines');
 add('PIERCE', 'DAMAGE TAG', 'VIRUS', 'Tick', 'ignores block', 'HP loss', NA, 'BOTH', 'RENAME', 'CORE', 'PIERCE', 'M10, Q7', 'VIRUS ignores block; AP ROUNDS gives it to every ATTACK wedge (misfit M10)');
 add('AP', 'DAMAGE TAG', 'VIRUS', 'Tick', 'ignores armor', '-', NA, 'RAID', 'RAID', 'RAID', 'AP', '', 'raid armor; netrun has no armor, PIERCE covers it');
 add('DISRUPT', 'DAMAGE TAG', 'JAM', 'Jam', 'stops it for an action', 'Stun', NA, 'BOTH', 'RENAME', 'CORE', 'DISRUPT', '', 'netrun reading = JAM 1');
@@ -174,7 +174,7 @@ const C = {
   HAYWIRE: ['FILLED', '-1 per action', 'ENEMY TARGET (NOW card on a corp wedge only)', 'when a wedge acts'], TOXIN: ['FILLED', '-1 per heal turned', 'BOTH', 'heal lands'],
   BLOCK: ['HOLLOW', 'clears at turn end (yours) / at its turn start (corp)', 'BOTH', '-'], IMMUNE: ['HOLLOW', 'clears when the wedge changes sides', 'BOTH', 'status applied'],
   FORTIFIED: ['HOLLOW', '-1 per tick (n turns its block stays)', 'BOTH', 'tick'], THORNS: ['HOLLOW', '-1 per tick', 'BOTH', 'hit lands'],
-  PLATING: ['HOLLOW', '-1 per tick', 'BOTH', 'tick'], GUARDED: ['HOLLOW', 'until the guard wedge breaks', 'BOTH', 'hit lands (needs a link, not a count)'],
+  PLATING: ['HOLLOW', '-1 per tick', 'BOTH', 'tick'], GUARD: ['HOLLOW', 'used up when the turn ends', 'BOTH', 'hit lands'],
   REGEN: ['HOLLOW', '-1 per tick', 'BOTH', 'tick'], EMPOWERED: ['HOLLOW', 'used up when it acts', 'BOTH (corp enrage)', 'when a wedge acts'],
   HASTED: ['HOLLOW', 'used up this turn', 'BOTH', 'when a wedge acts'], HOT: ['HOLLOW', 'used up when it acts', 'PLAYER', 'when a wedge acts'],
   LATE: ['HOLLOW', 'used up in the late step', 'PLAYER', 'late step'], CHARGED: ['HOLLOW', 'used up on its next action', 'BOTH (two-sided charges)', 'when a wedge acts'],
@@ -183,6 +183,15 @@ const C = {
   SOLDERED: ['NONE', 'never (until the wedge is lost)', 'PLAYER', '-'], MIRRORED: ['HOLLOW', 'this turn', 'PLAYER', 'when a wedge acts'],
 };
 for (const r of R) { const c = C[r.id]; r.sticker = c ? c[0] : ''; r.leaves = c ? c[1] : ''; r.sides = c ? c[2] : ''; r.hook = c ? c[3] : ''; }
+
+// ---------- phases (four-wedge FOUR_WEDGE_STATUS_PHASES.md, ruled 12-06) and the order of the new statuses ----------
+const PH = { WEAKENED: 1, TOXIN: 1, EXPOSED: 1, PER_STATUS_KIND: 1, ON_STATUS_APPLIED: 1,
+  THORNS: 2, CORRODE: 2, CHARGED: 2, SPREAD: 2, LINE: 2, INNATE: 2, BURN: 3, DT_BURN: 3, REGEN: 3, PLATING: 3, MIRRORED: 3, TRAP: 3 };
+const ORDER_NEW = ['WEAKENED', 'TOXIN', 'EXPOSED', 'THORNS', 'CORRODE', 'CHARGED', 'BURN', 'REGEN', 'PLATING', 'MIRRORED'];
+for (const r of R) {
+  r.phase = PH[r.id] != null ? String(PH[r.id]) : (r.fw === 'CUT' || r.fw === 'RAID') ? '-' : r.tier === 'CORE' ? '0' : 'later';
+  r.status_order = ORDER_NEW.includes(r.id) ? String(ORDER_NEW.indexOf(r.id) + 1) : '';
+}
 
 // ---------- output ----------
 const cols = Object.keys(R[0]);

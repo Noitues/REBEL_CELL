@@ -21,7 +21,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_DELAY",
@@ -43,7 +45,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_BLAST",
@@ -65,7 +69,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_FOLLOWUP",
@@ -87,7 +93,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_HOT",
@@ -109,7 +117,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_AIM",
@@ -131,7 +141,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_MARK",
@@ -153,7 +165,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_JAM",
@@ -175,7 +189,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_HAYWIRE",
@@ -197,7 +213,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_REFLECT",
@@ -219,7 +237,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_DRAIN",
@@ -241,7 +261,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_REWIRE",
@@ -263,7 +285,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_FLOW",
@@ -285,7 +309,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FAM_INTEL",
@@ -307,7 +333,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "WEDGE_ATTACK",
@@ -329,7 +357,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "WEDGE_DEFEND",
@@ -351,7 +381,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "WEDGE_HEAL",
@@ -373,7 +405,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "WEDGE_STATUS",
@@ -395,7 +429,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "VIRUS",
@@ -417,14 +453,16 @@
    "sticker": "FILLED",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "tick"
+   "hook": "tick",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "CORRODE",
    "kind": "STATUS",
    "family": "VIRUS",
    "sub_family": "Corrode",
-   "plain": "its block is halved (rounded down) and it gains no block from DEFEND while corrode lasts; drops by 1 a turn",
+   "plain": "gains no block while corrode lasts (one effect, ruled 12-06)",
    "sts": "Corrosion, Expose (removes block)",
    "on_attack": "hits add it",
    "on_defend": "allies it guards are immune to it",
@@ -439,7 +477,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "block gain, tick"
+   "hook": "block gain, tick",
+   "phase": "2",
+   "status_order": "5"
   },
   {
    "id": "BURN",
@@ -461,7 +501,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per action it takes",
    "sides": "BOTH",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "3",
+   "status_order": "7"
   },
   {
    "id": "MARK",
@@ -483,7 +525,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per hit taken",
    "sides": "BOTH",
-   "hook": "hit lands"
+   "hook": "hit lands",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "EXPOSED",
@@ -505,7 +549,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "hit lands, tick"
+   "hook": "hit lands, tick",
+   "phase": "1",
+   "status_order": "3"
   },
   {
    "id": "TRACED",
@@ -527,7 +573,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "JAM",
@@ -549,7 +597,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per skipped action",
    "sides": "BOTH",
-   "hook": "when a wedge acts (or skips)"
+   "hook": "when a wedge acts (or skips)",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "WEAKENED",
@@ -571,29 +621,33 @@
    "sticker": "FILLED",
    "leaves": "-1 per action it takes",
    "sides": "BOTH",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "1",
+   "status_order": "1"
   },
   {
    "id": "STUNNED",
    "kind": "STATUS",
    "family": "JAM",
-   "sub_family": "Stun",
-   "plain": "acts once even under a needle (a THREAT loses its second action)",
+   "sub_family": "Jam",
+   "plain": "acts once even under a needle",
    "sts": "Stun (rare, costly)",
-   "on_attack": "hits add it",
-   "on_defend": "allies it guards are immune to it",
-   "on_heal": "cleanses it",
-   "on_status": "doubles it on foes",
+   "on_attack": "-",
+   "on_defend": "-",
+   "on_heal": "-",
+   "on_status": "-",
    "mode": "NETRUN",
-   "fw": "RENAME",
-   "tier": "EXP1",
+   "fw": "CUT",
+   "tier": "-",
    "template": "STUNNED",
    "depends": "",
-   "note": "today a one-shot effect of the card BLACKOUT; as a status it can stack and be doubled",
+   "note": "cut 12-06: on a THREAT it is exactly JAM 1; BLACKOUT stays +1 jam on a THREAT (frozen rule 14)",
    "sticker": "FILLED",
    "leaves": "-1 per turn it would act twice",
    "sides": "BOTH",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "HAYWIRE",
@@ -615,7 +669,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per action",
    "sides": "ENEMY TARGET (NOW card on a corp wedge only)",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TOXIN",
@@ -637,7 +693,9 @@
    "sticker": "FILLED",
    "leaves": "-1 per heal turned",
    "sides": "BOTH",
-   "hook": "heal lands"
+   "hook": "heal lands",
+   "phase": "1",
+   "status_order": "2"
   },
   {
    "id": "CORRUPTED",
@@ -659,7 +717,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DRAINED",
@@ -681,7 +741,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "SLOWED",
@@ -703,7 +765,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "FROZEN",
@@ -725,7 +789,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "HELD",
@@ -747,7 +813,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "PULLED",
@@ -769,7 +837,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "KNOCKED",
@@ -791,7 +861,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DISRUPTED",
@@ -813,7 +885,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "BLOCK",
@@ -835,7 +909,9 @@
    "sticker": "HOLLOW",
    "leaves": "clears at turn end (yours) / at its turn start (corp)",
    "sides": "BOTH",
-   "hook": "-"
+   "hook": "-",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "IMMUNE",
@@ -857,7 +933,9 @@
    "sticker": "HOLLOW",
    "leaves": "clears when the wedge changes sides",
    "sides": "BOTH",
-   "hook": "status applied"
+   "hook": "status applied",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FORTIFIED",
@@ -879,7 +957,9 @@
    "sticker": "HOLLOW",
    "leaves": "-1 per tick (n turns its block stays)",
    "sides": "BOTH",
-   "hook": "tick"
+   "hook": "tick",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "THORNS",
@@ -897,11 +977,13 @@
    "tier": "EXP1",
    "template": "GUARDED (THORNS)",
    "depends": "M5",
-   "note": "makes the REFLECT return persist past one action",
+   "note": "absorbs PRIMED (12-06); four-wedge proposes the REFLECT guard grants it (one return rule, one sticker)",
    "sticker": "HOLLOW",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "hit lands"
+   "hook": "hit lands",
+   "phase": "2",
+   "status_order": "4"
   },
   {
    "id": "PLATING",
@@ -923,14 +1005,16 @@
    "sticker": "HOLLOW",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "tick"
+   "hook": "tick",
+   "phase": "3",
+   "status_order": "9"
   },
   {
-   "id": "GUARDED",
+   "id": "GUARD",
    "kind": "STATE",
    "family": "REFLECT",
    "sub_family": "Guard",
-   "plain": "another wedge takes its hits (a link between two wedges, not a count)",
+   "plain": "on the guard wedge: it takes the hits aimed at its neighbors",
    "sts": "Intercept, Osty",
    "on_attack": "-",
    "on_defend": "-",
@@ -941,11 +1025,13 @@
    "tier": "EXP2",
    "template": "GUARDED",
    "depends": "",
-   "note": "FOREMAN's \"guard covers neighbors\" as a state",
+   "note": "ruled 12-06: the effect sits on the guard card, one count on one wedge, no link between wedges (FOREMAN: guard covers neighbors)",
    "sticker": "HOLLOW",
-   "leaves": "until the guard wedge breaks",
+   "leaves": "used up when the turn ends",
    "sides": "BOTH",
-   "hook": "hit lands (needs a link, not a count)"
+   "hook": "hit lands",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "REGEN",
@@ -967,7 +1053,9 @@
    "sticker": "HOLLOW",
    "leaves": "-1 per tick",
    "sides": "BOTH",
-   "hook": "tick"
+   "hook": "tick",
+   "phase": "3",
+   "status_order": "8"
   },
   {
    "id": "EMPOWERED",
@@ -989,7 +1077,9 @@
    "sticker": "HOLLOW",
    "leaves": "used up when it acts",
    "sides": "BOTH (corp enrage)",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "HASTED",
@@ -1011,7 +1101,9 @@
    "sticker": "HOLLOW",
    "leaves": "used up this turn",
    "sides": "BOTH",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "HOT",
@@ -1033,7 +1125,9 @@
    "sticker": "HOLLOW",
    "leaves": "used up when it acts",
    "sides": "PLAYER",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "LATE",
@@ -1055,7 +1149,9 @@
    "sticker": "HOLLOW",
    "leaves": "used up in the late step",
    "sides": "PLAYER",
-   "hook": "late step"
+   "hook": "late step",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "CHARGED",
@@ -1077,29 +1173,33 @@
    "sticker": "HOLLOW",
    "leaves": "used up on its next action",
    "sides": "BOTH (two-sided charges)",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "2",
+   "status_order": "6"
   },
   {
    "id": "PRIMED",
    "kind": "STATE",
-   "family": "DELAY",
-   "sub_family": "Trap",
+   "family": "REFLECT",
+   "sub_family": "Return",
    "plain": "acts the moment a corp wedge hits it",
    "sts": "Flame Barrier, Caltrops",
-   "on_attack": "hits the attacker",
-   "on_defend": "blocks the attacker's neighbors",
-   "on_heal": "heals itself",
-   "on_status": "puts its status on the attacker",
+   "on_attack": "-",
+   "on_defend": "-",
+   "on_heal": "-",
+   "on_status": "-",
    "mode": "BOTH",
-   "fw": "NEW",
-   "tier": "EXP1",
+   "fw": "CUT",
+   "tier": "-",
    "template": "",
-   "depends": "M8, Q7",
-   "note": "COUNTERMEASURE's home if M8 moves it; raid: TRAP",
+   "depends": "",
+   "note": "folded into THORNS 12-06: a nested action in the corp turn; THORNS already answers \"hit me and pay\"",
    "sticker": "HOLLOW",
    "leaves": "-1 per trigger",
    "sides": "BOTH",
-   "hook": "hit lands"
+   "hook": "hit lands",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "LOCKED_ON",
@@ -1121,7 +1221,9 @@
    "sticker": "HOLLOW",
    "leaves": "used up when it acts",
    "sides": "PLAYER",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "CONVERTED",
@@ -1143,7 +1245,9 @@
    "sticker": "HOLLOW",
    "leaves": "this turn (permanent if SOLDERED)",
    "sides": "BOTH (STAND DOWN on corp)",
-   "hook": "resolve order uses the type it acts as"
+   "hook": "resolve order uses the type it acts as",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "SOLDERED",
@@ -1165,7 +1269,9 @@
    "sticker": "NONE",
    "leaves": "never (until the wedge is lost)",
    "sides": "PLAYER",
-   "hook": "-"
+   "hook": "-",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "MIRRORED",
@@ -1187,7 +1293,9 @@
    "sticker": "HOLLOW",
    "leaves": "this turn",
    "sides": "PLAYER",
-   "hook": "when a wedge acts"
+   "hook": "when a wedge acts",
+   "phase": "3",
+   "status_order": "10"
   },
   {
    "id": "THREAT",
@@ -1209,7 +1317,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "UNDER_NEEDLE",
@@ -1231,7 +1341,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "JUST_TAKEN",
@@ -1253,7 +1365,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "REVEALED",
@@ -1275,7 +1389,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ANCHORED",
@@ -1297,7 +1413,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "LOW_HEALTH",
@@ -1319,7 +1437,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "HURT",
@@ -1341,7 +1461,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "SEALED",
@@ -1363,7 +1485,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DOT",
@@ -1385,7 +1509,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "SPREAD",
@@ -1407,7 +1533,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "2",
+   "status_order": ""
   },
   {
    "id": "EXPLOSIVE",
@@ -1429,7 +1557,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "LINE",
@@ -1451,7 +1581,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "2",
+   "status_order": ""
   },
   {
    "id": "CHAIN",
@@ -1473,7 +1605,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "SPLIT",
@@ -1495,7 +1629,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "INDIRECT",
@@ -1517,7 +1653,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "DELAYED",
@@ -1539,13 +1677,15 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TRAP",
    "kind": "DAMAGE TAG",
-   "family": "DELAY",
-   "sub_family": "Trap",
+   "family": "REFLECT",
+   "sub_family": "Return",
    "plain": "fires on contact",
    "sts": "Caltrops",
    "on_attack": "-",
@@ -1554,14 +1694,16 @@
    "on_status": "-",
    "mode": "BOTH",
    "fw": "NEW",
-   "tier": "EXP1",
+   "tier": "EXP2",
    "template": "TRAP",
-   "depends": "M8, Q7",
-   "note": "netrun form = PRIMED",
+   "depends": "",
+   "note": "netrun form = THORNS (PRIMED folded in, 12-06); raid: mines",
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "3",
+   "status_order": ""
   },
   {
    "id": "PIERCE",
@@ -1583,7 +1725,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "AP",
@@ -1605,7 +1749,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DISRUPT",
@@ -1627,7 +1773,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "KNOCKBACK",
@@ -1649,7 +1797,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "SILENT",
@@ -1671,7 +1821,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DT_KINETIC",
@@ -1693,7 +1845,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DT_ENERGY",
@@ -1715,7 +1869,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DT_CRYO",
@@ -1737,7 +1893,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DT_SONIC",
@@ -1759,7 +1917,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "-",
+   "status_order": ""
   },
   {
    "id": "DT_BURN",
@@ -1781,7 +1941,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "3",
+   "status_order": ""
   },
   {
    "id": "DT_VIRUS",
@@ -1803,7 +1965,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "AREA",
@@ -1825,7 +1989,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "BLOODCOST",
@@ -1847,7 +2013,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "EXHAUST",
@@ -1869,7 +2037,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "INNATE",
@@ -1891,7 +2061,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "2",
+   "status_order": ""
   },
   {
    "id": "RETAIN",
@@ -1913,7 +2085,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "UNIQUE",
@@ -1935,7 +2109,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "JUNK",
@@ -1957,7 +2133,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "UNPLAYABLE",
@@ -1979,7 +2157,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "KIND_BUFF",
@@ -2001,7 +2181,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "KIND_NOW",
@@ -2023,7 +2205,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "KIND_POWER",
@@ -2045,7 +2229,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "KIND_SIGNATURE",
@@ -2067,7 +2253,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_OWN_WEDGE",
@@ -2089,7 +2277,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_CORP_WEDGE",
@@ -2111,7 +2301,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_THREAT_WEDGE",
@@ -2133,7 +2325,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_NEAR_NEEDLE",
@@ -2155,7 +2349,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_NO_TARGET",
@@ -2177,7 +2373,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TG_HAYWIRE_WEDGE",
@@ -2199,7 +2397,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TAKE",
@@ -2221,7 +2421,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "REPEAT",
@@ -2243,7 +2445,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ACT_NOW",
@@ -2265,7 +2469,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "CLEANSE",
@@ -2287,7 +2493,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "DOUBLE",
@@ -2309,7 +2517,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "DRAIN",
@@ -2331,7 +2541,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "MOVE_STATUS",
@@ -2353,7 +2565,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "TURN_WHEEL",
@@ -2375,7 +2589,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "CONVERT",
@@ -2397,7 +2613,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "FRIENDLY_FIRE",
@@ -2419,7 +2637,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "HAYWIRE_SPREAD",
@@ -2441,7 +2661,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "ON_SEND_IT",
@@ -2463,7 +2685,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_ACT",
@@ -2485,7 +2709,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_HIT",
@@ -2507,7 +2733,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_TAKE",
@@ -2529,7 +2757,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_LOSE",
@@ -2551,7 +2781,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_LATE",
@@ -2573,7 +2805,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_TICK",
@@ -2595,7 +2829,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_SPIN",
@@ -2617,7 +2853,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_BLOCKED",
@@ -2639,7 +2877,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "ON_CONVERT",
@@ -2661,7 +2901,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "ON_STATUS_APPLIED",
@@ -2683,7 +2925,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "1",
+   "status_order": ""
   },
   {
    "id": "ON_ASSIST_USED",
@@ -2705,7 +2949,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "ON_NODE_ENTER",
@@ -2727,7 +2973,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "ON_STREET_REWARD",
@@ -2749,7 +2997,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   },
   {
    "id": "PER_STATUS_KIND",
@@ -2771,7 +3021,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "1",
+   "status_order": ""
   },
   {
    "id": "PER_REACH",
@@ -2793,7 +3045,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "PER_TAKE",
@@ -2815,7 +3069,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "0",
+   "status_order": ""
   },
   {
    "id": "PER_HEALTH_PAID",
@@ -2837,7 +3093,9 @@
    "sticker": "",
    "leaves": "",
    "sides": "",
-   "hook": ""
+   "hook": "",
+   "phase": "later",
+   "status_order": ""
   }
  ]
 }
