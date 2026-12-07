@@ -5985,3 +5985,16 @@ to 5 px; SPILL kept as is.
 - The red stamp on a wedge hit during SEND IT draws the BIO1 real biohazard symbol crisp (no torn / blob filter),
   bigger (filling most of the stamp ring) and bolder (thickened body), in the reference generator and the port kit;
   Godot draws it from the kit. Replaces the torn solid red blob.
+
+## 2026-12-07 LOCK: four-wedge card + wheel look, proven in Godot (port contract step 6)
+- Authority: designer 2026-12-07 "3. A" (orchestrator checks the last fixes and locks; nothing more to the designer
+  unless something breaks).
+- Locked on: port-b/fw-lab @ 2514adf2a (FW9), port kit art-pass @ a852e7c4 (sources art/fw1 @ b72ec0269,
+  art/wv1 @ 28030eb68). Checked by the orchestrator against the FW5-FW9 rulings: VIRUS colours, stencil numbers,
+  brighter corp jammed icon (#8d9aa5), real biohazard everywhere (BIO1-3, mask-free), crisp bold red SEND IT stamp with
+  torn ring, soft halo behind wedge glyphs, FORTIFY gem halftone, paint / drips / pooling accepted.
+- In band at lock (bands v3): wheel idle 3, idle_clean 14, corp_attack 1, ours_attack 5, spin_end 13 of 18; cards 0.
+  The remaining band misses are accepted by ruling (paint randomness 1A, card edges 2A, brighter glow outline).
+- Moved to B3 (fight screen build, shader work): card textures: FORTIFY chevron / gem-adjacent sticker texture, the
+  "1" cost sticker texture, halftone / wax on card art, title and cost, the dark newsprint behind VIRUS; the ref's
+  slightly rougher stamp ring edge.
