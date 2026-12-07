@@ -5922,3 +5922,13 @@ to 5 px; SPILL kept as is.
 - Wet-paint spin: fling outward less (streaks stay near the rim). 2A spin length as is (no extra turn).
 - Spin end: 3B new corp buffs get a pen tick only (no arrows); the THREAT keeps its circle + arrow.
 - Card titles: 4B leave as is (no lighter tint for CASCADE, ANCHOR, HAYWIRE, SIGNAL MODE).
+
+## 2026-12-06 WV6 + FW22 review: no THREAT circle; 3 lower in the heart; start the Godot hand-off
+- Designer, verbatim: "1. Ditch the circling of threat. 2. Execute is fine, except the number in the heart needs to move
+  down a few pixels so it doesnt touch the top of the heart. No additional pass needs to come to me. Make the updates.
+  Start the godot hand off"
+- Spin end: no pen circle on the new THREAT (the arrow from its needle stays; new buffs keep their tick).
+- EXECUTE accepted (guillotine reverted, normal-size 3 in a bigger heart); the 3 moves down a few px so it clears the
+  heart's top. The heart-tip notch in the guillotine window is accepted as is.
+- WV6 accepted otherwise (pooled drips, a third of the fling). No review round for these two fixes.
+- Godot hand-off of the locked cards (FW22) and the wheel (direction A, SEND IT spec, WV4 corp, WV6) starts now.
