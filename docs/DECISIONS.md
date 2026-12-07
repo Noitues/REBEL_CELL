@@ -5979,3 +5979,9 @@ to 5 px; SPILL kept as is.
 - 3A: once the open items are fixed, the orchestrator checks them and locks the four-wedge card + wheel look on the
   Godot build; nothing more goes to the designer unless something breaks.
 - Q1 (red SEND IT stamp: crisp real symbol bigger / bolder vs the torn solid blob) re-asked with the full SEND IT frame.
+
+## 2026-12-07 Red SEND IT stamp: crisp real biohazard, bigger and bolder
+- Designer, verbatim: "A, crisp and bold"
+- The red stamp on a wedge hit during SEND IT draws the BIO1 real biohazard symbol crisp (no torn / blob filter),
+  bigger (filling most of the stamp ring) and bolder (thickened body), in the reference generator and the port kit;
+  Godot draws it from the kit. Replaces the torn solid red blob.
