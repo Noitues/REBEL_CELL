@@ -73,7 +73,7 @@ add('CONVERTED', 'STATE', 'REWIRE', 'Convert', 'acts as another wedge type this 
 add('SOLDERED', 'STATE', 'REWIRE', 'Solder', 'its conversion is permanent', 'Armaments, Forge', NA, 'NETRUN', 'CUT', '-', '', '', 'no per-wedge state since four-wedge v15: SOLDER (a power) changes the wedge\'s type for good; see the verb SOLDER');
 add('COPYING', 'STATE', 'REWIRE', 'Mirror', 'acts as a copy of the wedge on its left', 'Dual Wield', NA, 'NETRUN', 'NEW', 'EXP2', '', '', 'MIRROR IMAGE (paper); renamed from MIRRORED, MIRROR is the guard flag (ruled 12-06, GQ2 A)');
 
-// ---------- GUARD FLAGS (four-wedge as built: a DEFEND holding the card guards its allies until the turn ends) ----------
+// ---------- GUARD FLAGS (four-wedge as built: a DEFEND holding the card guards its allies until its side's next block reset or the spin) ----------
 // Names proposed 12-06 (phase 0 follow-up); the stickers RFL, CTR, MIR already show on the wheel.
 add('REFLECTING', 'STATE', 'REFLECT', 'Return', 'a guarded wedge sends the damage its block stopped back to the attacker', 'Reflect (Regent), Flame Barrier', ['-', 'REFLECT on a DEFEND gives it to the allies it guards', '-', '-'], 'NETRUN', 'RENAME', 'CORE', 'GUARDED (THORNS)', '', 'the "reflect guard" flag (sticker RFL); stays separate from THORNS until phase 2 (ruled 12-06, GQ1 A)');
 add('COUNTER', 'STATE', 'REFLECT', 'Return', 'a corp wedge that hits a guarded wedge gets 1 jam', 'none', ['-', 'COUNTERMEASURE (DEFEND only)', '-', '-'], 'NETRUN', 'RENAME', 'CORE', '', 'M8, Q7', 'the "counter guard" flag (sticker CTR)');
@@ -191,8 +191,8 @@ const C = {
   PRIMED: ['HOLLOW', '-1 per trigger', 'BOTH', 'hit lands'], LOCKED_ON: ['HOLLOW', 'used up when it acts', 'PLAYER', 'when a wedge acts'],
   CONVERTED: ['HOLLOW', 'this turn (for good after SOLDER)', 'BOTH (WALL MODE on a corp wedge)', 'resolve order uses the type it acts as'],
   COPYING: ['HOLLOW', 'this turn', 'PLAYER', 'when a wedge acts'],
-  REFLECTING: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit is blocked'], COUNTER: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit lands'],
-  MIRROR: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'status applied'], LEECH: ['HOLLOW', 'clears when the turn ends', 'PLAYER', 'hit is blocked'],
+  REFLECTING: ['HOLLOW', 'clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)', 'PLAYER', 'hit is blocked'], COUNTER: ['HOLLOW', 'clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)', 'PLAYER', 'hit lands'],
+  MIRROR: ['HOLLOW', 'clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)', 'PLAYER', 'status applied'], LEECH: ['HOLLOW', 'clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)', 'PLAYER', 'hit is blocked'],
 };
 for (const r of R) { const c = C[r.id]; r.sticker = c ? c[0] : ''; r.leaves = c ? c[1] : ''; r.sides = c ? c[2] : ''; r.hook = c ? c[3] : ''; }
 

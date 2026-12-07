@@ -18356,3 +18356,9 @@ Merged game-v2 4356c8853 (exactly; not the tip, V59a is in progress there) into 
 - Designer: "1A 2A". GQ1 A: REFLECTING (the reflect guard flag) and THORNS stay separate until phase 2. GQ2 A: MIRROR is
   the guard flag; MIRROR IMAGE's state is COPYING. Marked ruled in `data/tag_status_sheet.json` and on the review page
   (7t9AFYCD3rHPkTVdvpqRM1 v4). Guard flags: REFLECTING, COUNTER, MIRROR, LEECH.
+
+## 2026-12-06 Tag and status sheet: guard states clear at the block reset (four-wedge engine v16b, 5310523c9)
+- Correction relayed by the port coordinator: REFLECTING, COUNTER, MIRROR and LEECH do not clear when the turn ends;
+  each clears at the next block reset of its side in SEND IT and when the wheel turns (ENGINE_ORDER C2, D2). The
+  sheet's "leaves" text and the page are fixed (7t9AFYCD3rHPkTVdvpqRM1 v5); the 2026-12-06 phase-0 entry above read
+  "clear at turn end". COPYING stays NEW (not built).

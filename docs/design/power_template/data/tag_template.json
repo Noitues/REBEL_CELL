@@ -891,7 +891,7 @@
       "kind": "helps",
       "family": "REFLECT",
       "sub_family": "Return",
-      "leaves": "clears when the turn ends",
+      "leaves": "clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)",
       "sides": "PLAYER",
       "phase": "0"
     },
@@ -900,7 +900,7 @@
       "kind": "helps",
       "family": "REFLECT",
       "sub_family": "Return",
-      "leaves": "clears when the turn ends",
+      "leaves": "clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)",
       "sides": "PLAYER",
       "phase": "0"
     },
@@ -909,7 +909,7 @@
       "kind": "helps",
       "family": "REFLECT",
       "sub_family": "Guard",
-      "leaves": "clears when the turn ends",
+      "leaves": "clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)",
       "sides": "PLAYER",
       "phase": "0"
     },
@@ -918,7 +918,7 @@
       "kind": "helps",
       "family": "DRAIN",
       "sub_family": "Drain",
-      "leaves": "clears when the turn ends",
+      "leaves": "clears at the next block reset of its side in SEND IT and when the wheel turns (engine order C2, D2)",
       "sides": "PLAYER",
       "phase": "0"
     }
