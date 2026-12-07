@@ -100,6 +100,35 @@ func test_card_die_cut_is_restroked_to_five_px() -> void:
 	assert_false(svg.contains("16.4"))
 
 
+## FW4 (UNREACHABLE item 8): the CPU wedge bake runs only when a wedge changes, never per frame or per redraw.
+func test_wedge_bake_runs_only_when_a_wedge_changes() -> void:
+	var v := FwWheelView.new()
+	add_child_autofree(v)
+	var before: int = FwWedgePaint.bake_count
+	assert_true(v.build("idle"))
+	var ours: int = v.baked_count()
+	assert_gt(ours, 0)
+	assert_eq(FwWedgePaint.bake_count - before, ours, "one bake per ours wedge at build")
+	var settled: int = FwWedgePaint.bake_count
+	for i in 5:
+		v.queue_redraw()
+		await get_tree().process_frame
+	assert_eq(FwWedgePaint.bake_count, settled, "redraws never bake")
+	assert_true(v.build("idle"))
+	assert_eq(FwWedgePaint.bake_count, settled, "rebuilding an unchanged still reuses every bake")
+	var idx: int = int((v.drips()[0] as Dictionary)["wedge"])
+	assert_true(v.retype_wedge(idx, "HEAL" if _type_of(v, idx) != "HEAL" else "ATTACK"))
+	assert_eq(FwWedgePaint.bake_count, settled + 1, "a changed wedge re-bakes that wedge alone")
+	assert_false(v.retype_wedge(99, "HEAL"))
+
+
+func _type_of(v: FwWheelView, idx: int) -> String:
+	for w: Dictionary in v.state.get("wedges", []):
+		if int(w["index"]) == idx:
+			return String(w["type"])
+	return ""
+
+
 func test_kit_fonts_are_the_real_families() -> void:
 	var stencil: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
 	assert_true(stencil is FontVariation, "stencil is a variable font at wght 900")

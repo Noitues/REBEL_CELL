@@ -13,6 +13,8 @@ const WAX_SEED_BASE := 11
 const KNOCK_PX := 3.6
 const KNOCK_INK := "#0b0a10"
 const KNOCK_ALPHA := 0.8
+const INK_RING_CONTEXT := "wedge_inkPen"
+const INK_RING_ALPHA := 0.55
 
 var _marks: Array[GreasePencilMark] = []
 var _captions: Array[Dictionary] = []
@@ -38,6 +40,11 @@ func build(still: String) -> int:
 			var w: float = float(s.get("width", 4.0))
 			var a: float = float(s.get("opacity", 1.0))
 			var dashed: bool = s.get("dash") != null
+			if String(s.get("context", "")) == INK_RING_CONTEXT:
+				# the ink loop round a circled value (state number): a thin waxy dark ring, no knock-out (ink on ink read as a slab)
+				_marks.append(_add_mark(pts, Color(String(s.get("colour", KNOCK_INK))), w, n, a * INK_RING_ALPHA, dashed))
+				n += 1
+				continue
 			# the knock-out: a dark under-stroke wider than the wax by the filter's dilate radius each side
 			_add_mark(pts, Color(KNOCK_INK), w + KNOCK_PX, n, a * KNOCK_ALPHA, false)
 			_marks.append(_add_mark(pts, Color(String(s.get("colour", "#ffffff"))), w + KNOCK_PX, n, a, dashed))

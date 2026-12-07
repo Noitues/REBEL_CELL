@@ -6,7 +6,8 @@ extends RefCounted
 ## UI outside the wheel box and stays on IBM Plex Sans Condensed. Views never change state: this only draws.
 
 const DEFAULT_FONT := "IBMPlexSansCondensed-Medium"
-const OUTLINE_K := 0.5   ## Godot draw_string_outline size = stroke width on each side, the SVG stroke-width is the full band
+const STROKE_STEPS := 16
+const OUTLINE_K := 0.5  ## Godot draw_string_outline size = stroke width on each side, the SVG stroke-width is the full band
 
 static var _tag_re: RegEx = null
 static var _attr_re: RegEx = null
@@ -114,9 +115,20 @@ static func draw_item(ci: CanvasItem, it: Dictionary) -> void:
 	var fill: Color = _colour(String(it["fill"]), float(it["opacity"]))
 	var stroke_w: float = float(it["stroke_w"])
 	if String(it["stroke"]) != "" and String(it["stroke"]) != "none" and stroke_w > 0.0:
-		ci.draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(roundf(stroke_w * OUTLINE_K)), 1), _colour(String(it["stroke"]), float(it["opacity"])))
+		draw_stroked(ci, font, pos, txt, fs, stroke_w * OUTLINE_K, _colour(String(it["stroke"]), float(it["opacity"])))
 	ci.draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, fill)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The SVG stroke under a fill (paint-order stroke, round joins): the string stamped at STROKE_STEPS points of two rings of radius
+## `radius` px (the visible band outside the glyph). draw_string_outline on an MSDF face caps near 1 px, so the band is built by hand.
+static func draw_stroked(ci: CanvasItem, font: Font, pos: Vector2, txt: String, fs: int, radius: float, colour: Color) -> void:
+	if radius <= 0.0:
+		return
+	for ring: float in [1.0, 0.5]:
+		for i in STROKE_STEPS:
+			var a: float = TAU * float(i) / float(STROKE_STEPS)
+			ci.draw_string(font, pos + Vector2(cos(a), sin(a)) * radius * ring, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, colour)
 
 
 static func _ensure_re() -> void:

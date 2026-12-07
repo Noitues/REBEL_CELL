@@ -16,6 +16,7 @@ var _pen: FwPenLayer = null
 var _overlay_nodes: Array[Node] = []
 var _bakes: Dictionary = {}   ## wedge index -> FwWedgePaint bake
 var _drips: Array[Dictionary] = []
+var _wedge_cache: Dictionary = {}   ## wedge index -> {key, bake, under, drips}; the bake-on-change rule (FwWedgePaint.bake_count)
 var _under: Array[Dictionary] = []   ## own-seed under-splat discs of the ours wedges
 var _centre: Vector2 = Vector2(960, 468)
 var _r0: float = 146.0
@@ -32,21 +33,7 @@ func build(p_still: String) -> bool:
 	_centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	_r0 = float(g.get("R0", 146))
 	_r1 = float(g.get("R1", 372))
-	_bakes.clear()
-	_drips.clear()
-	_under.clear()
-	for w: Dictionary in state.get("wedges", []):
-		if String(w["side"]) != "ours":
-			continue
-		var idx: int = int(w["index"])
-		var bk: Dictionary = FwWedgePaint.bake(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 31, idx % 4)
-		_under.append_array(FwWedgePaint.under_splats(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 53))
-		bk["tex"] = ImageTexture.create_from_image(bk["image"])
-		_bakes[idx] = bk
-		for d in FwDripPass.for_wedge(bk, SEED_BASE + idx * 77):
-			var dd: Dictionary = d
-			dd["wedge"] = idx
-			_drips.append(dd)
+	_assemble_wedges()
 	size = Vector2(1920, 1080)
 	for old: Node in _overlay_nodes:
 		old.queue_free()
@@ -65,6 +52,57 @@ func build(p_still: String) -> bool:
 	_add_placements("sendit_fx_top_add", true)
 	queue_redraw()
 	return true
+
+
+## Rebuilds the bake / under-splat / drip lists from the per-wedge cache. A wedge is baked only when its key (angle, type, seed) is new
+## or changed (UNREACHABLE item 8: the CPU bake never runs per frame, only when a wedge changes).
+func _assemble_wedges() -> void:
+	_bakes.clear()
+	_drips.clear()
+	_under.clear()
+	var live: Array[int] = []
+	for w: Dictionary in state.get("wedges", []):
+		if String(w["side"]) != "ours":
+			continue
+		var idx: int = int(w["index"])
+		live.append(idx)
+		var key: String = "%s|%s|%s" % [_centre, float(w["angle_deg"]), String(w["type"])]
+		var hit: Dictionary = _wedge_cache.get(idx, {})
+		if hit.is_empty() or String(hit["key"]) != key:
+			hit = _bake_wedge(idx, w)
+			hit["key"] = key
+			_wedge_cache[idx] = hit
+		_bakes[idx] = hit["bake"]
+		_under.append_array(hit["under"] as Array[Dictionary])
+		_drips.append_array(hit["drips"] as Array[Dictionary])
+	for k in _wedge_cache.keys():
+		if not live.has(int(k)):
+			_wedge_cache.erase(k)
+
+
+func _bake_wedge(idx: int, w: Dictionary) -> Dictionary:
+	var bk: Dictionary = FwWedgePaint.bake(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 31, idx % 4)
+	bk["tex"] = ImageTexture.create_from_image(bk["image"])
+	var drips: Array[Dictionary] = []
+	for d in FwDripPass.for_wedge(bk, SEED_BASE + idx * 77):
+		var dd: Dictionary = d
+		dd["wedge"] = idx
+		drips.append(dd)
+	return {"bake": bk, "drips": drips,
+			"under": FwWedgePaint.under_splats(_centre, float(w["angle_deg"]), String(w["type"]), SEED_BASE + idx * 53)}
+
+
+## Changes the type of one wedge (the only runtime change a wedge takes here): re-bakes that wedge alone and redraws. Returns false
+## when the index is not an ours wedge. Other wedges keep their bake.
+func retype_wedge(idx: int, new_type: String) -> bool:
+	var wedges: Array = state.get("wedges", [])
+	for w: Dictionary in wedges:
+		if int(w["index"]) == idx and String(w["side"]) == "ours":
+			w["type"] = new_type
+			_assemble_wedges()
+			queue_redraw()
+			return true
+	return false
 
 
 func _add_placements(role: String, additive: bool) -> void:
@@ -116,7 +154,7 @@ func _draw_captions() -> void:
 		draw_set_transform(Vector2(float(c["x"]), float(c["y"])), deg_to_rad(float(c.get("rotation_deg", 0.0))))
 		var a: float = float(c.get("opacity", 1.0))
 		if float(c.get("outline_width", 0.0)) > 0.0:
-			draw_string_outline(font, Vector2(x0, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(int(roundf(float(c["outline_width"]) * FwSvgText.OUTLINE_K)), 1), Color(Color(str(c.get("outline_colour", "#0b0a10"))), a))
+			FwSvgText.draw_stroked(self, font, Vector2(x0, 0.0), txt, fs, float(c["outline_width"]) * FwSvgText.OUTLINE_K, Color(Color(str(c.get("outline_colour", "#0b0a10"))), a))
 		draw_string(font, Vector2(x0, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Color(str(c.get("fill", "#ffffff"))), a))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 

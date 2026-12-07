@@ -22,6 +22,10 @@ const PAPER_ALPHA_MIN := 127
 const BBOX_PAD := 4.0
 
 
+## Number of wedge bakes run so far (the bake-on-change rule: tests watch it, a redraw must never move it).
+static var bake_count: int = 0
+
+
 ## Under-splat clusters (recipe 3.1) for one ours wedge, drawn under the paper: Array of {pos, r, col, a}.
 static func under_splats(centre: Vector2, angle_deg: float, type_: String, p_seed: int) -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
@@ -70,6 +74,7 @@ static func _px(tex: Dictionary, x: int, y: int, ch: int) -> float:
 ## Bakes one wedge. Returns {"image": Image, "off": Vector2i, "w": int, "h": int, "rgba": PackedByteArray, "paper": PackedByteArray,
 ## "paint": PackedByteArray (alpha 0..255 each), "centre": Vector2, "angle_deg": float, "type": String}. `k` = wedge index mod 4.
 static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, k: int = 0) -> Dictionary:
+	bake_count += 1
 	var pr: Array = FwKit.v(["wheel", "wedges", "paint_radii"])
 	var cr: Array = FwKit.v(["wheel", "wedges", "die_cut_radii"])
 	var r_in_paint: float = float(pr[0])
