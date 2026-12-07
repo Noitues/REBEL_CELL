@@ -19091,3 +19091,6 @@ Merged game-v2 52a38bd55 exactly into port-b/sy35 (one conflict, golden_port/REA
 
 ## 2026-12-05 Red no longer reserved (designer, via art-pass)
 - "Lift the red rule" (designer 2026-12-05; art-pass DECISIONS "plus sign meaning, red lifted everywhere"). Red is a normal palette color: no longer reserved for damage, danger, refusal marks or the Rebel Cell HQ; the Prism-beam exception is moot. Supersedes the 11-17 and 11-20 red reservations for new work; nothing existing has to change.
+
+## 2026-12-06 Four-wedge look hand-off to the port (designer via art-pass)
+- Designer: "Start the godot hand off" (art-pass PORT_HANDOFF.md, art_fw1 @ 41622f0d): 65 cards, wheel direction A, SEND IT animation. The port session takes it: one look lab (contract item 6, one card + the wheel, DripPass drips) on port-b/fw-lab once the PK1 kit is committed; parity sheet to art-pass for APPROVED before merge. Fight rules stay paused (the lab drives fixed states from the goldens).
