@@ -10,6 +10,14 @@ const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## the statuses the wheel
 
 ## The model of a live fight at rest (before SEND IT): forecast included.
 static func from_fight(s: FwState, c: FwContent) -> Dictionary:
+	var m: Dictionary = from_board(s, c)
+	m["forecast"] = forecast_of(s, c)
+	m["reach"] = FwReach.items(s, c)   # FWB7: the forecast pen's arches
+	return m
+
+
+## FWB8: the model of a board without the forecast pen (a board in the middle of the SEND IT playback, FwSenditPlayback).
+static func from_board(s: FwState, c: FwContent) -> Dictionary:
 	var g: Dictionary = FwWheelSvg.glyphs()
 	var geo: Dictionary = (g.get("G3", {}) as Dictionary).duplicate()
 	geo["RA"] = (g["RA"] as Dictionary).duplicate()
@@ -25,8 +33,6 @@ static func from_fight(s: FwState, c: FwContent) -> Dictionary:
 	var m: Dictionary = {"turn": s.turn, "rot": s.rot, "ours_owned": s.owned("P"), "corp_owned": s.owned("C"), "wedges": wedges,
 		"needles": needles, "geometry": geo, "corp_signature": enemy.signature_status if enemy != null else "",
 		"camera_push_k": 0, "camera_scale": 1, "camera_focus_wedge": -1, "active_steps": []}
-	m["forecast"] = forecast_of(s, c)
-	m["reach"] = FwReach.items(s, c)   # FWB7: the forecast pen's arches
 	return m
 
 

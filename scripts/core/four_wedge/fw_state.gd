@@ -40,6 +40,10 @@ var queue: Array[int] = []
 var done: Dictionary = {}
 var kill_list_used: bool = false
 var pred_target: int = -2
+## FWB8 playback trace (not copied, not in the digest, no rule reads it): when `tracing` is on, FwResolver.emit appends a copy of the
+## state after each SEND IT event to `trace`.
+var tracing: bool = false
+var trace: Array[FwState] = []
 
 
 func copy() -> FwState:

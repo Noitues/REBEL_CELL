@@ -521,8 +521,16 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 		w.st[WEAKENED] = int(w.st[WEAKENED]) - 1
 	if w.o == own and w.hp <= 0:
 		take(s, c, i)
-	ev.append([EVENT_ACT, i, own, 1 if late else 0])
+	emit(s, ev, [EVENT_ACT, i, own, 1 if late else 0])
 	return int(acc["flips"]) * 10 + again
+
+
+## Records one event; with `s.tracing` on (the SEND IT playback, FWB8) also a copy of the state as it is after the event. Nothing
+## resolves from the trace: it only lets the view show each event's board.
+static func emit(s: FwState, ev: Array, e: Array) -> void:
+	ev.append(e)
+	if s.tracing:
+		s.trace.append(s.copy())
 
 
 ## A wedge of side `o` acts (ENGINE_ORDER C3): its numbers once, then each action; jam, TIME BOMB, extra actions, DELAY, RECYCLE, buffs used up.
@@ -540,7 +548,7 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 				kept.append(k)
 		kept.append(ARMED)
 		w.b = kept
-		ev.append([EVENT_SKIP, i, o, 0])
+		emit(s, ev, [EVENT_SKIP, i, o, 0])
 		return
 	var acted: bool = false
 	var extra: int = 0
@@ -551,7 +559,7 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 			break
 		if int(w.st[JAM]) > 0:
 			w.st[JAM] = int(w.st[JAM]) - 1
-			ev.append([EVENT_SKIP, i, o, 0])
+			emit(s, ev, [EVENT_SKIP, i, o, 0])
 		else:
 			var f: int = act(s, c, i, inf, ev, false, na)
 			na += 1
@@ -633,7 +641,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 			continue
 		if int(w2.st[JAM]) > 0:
 			w2.st[JAM] = int(w2.st[JAM]) - 1
-			ev.append([EVENT_SKIP, int(entry["i"]), P, 1])
+			emit(s, ev, [EVENT_SKIP, int(entry["i"]), P, 1])
 		else:
 			act(s, c, int(entry["i"]), entry["info"], ev, true, int(entry["n"]))
 	s.late = []
@@ -653,7 +661,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 			w3.st[EXPOSED] = int(w3.st[EXPOSED]) - 1
 	s.queue.clear()
 	if ticked:
-		ev.append([EVENT_TICK, -1, "", 0])
+		emit(s, ev, [EVENT_TICK, -1, "", 0])
 	s.pred_target = NO_TARGET
 	FwFight.settle(s)
 	return ev
