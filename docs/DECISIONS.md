@@ -19110,3 +19110,13 @@ Sheet: artifact 7t9AFYCD3rHPkTVdvpqRM1 (tag-template d78146f77); plan: FOUR_WEDG
 7A one vocabulary in both modes (GUARD->REFLECT, HUNT->MARK, FUSE->DELAY, STEER->AIM, SURGE->HOT, MOMENTUM->FOLLOW-UP, RIG->REWIRE, CORRODE->VIRUS; FLOW/INTEL -> ENERGY/DRAW pools), raids included.
 Rides along: the power card EXPOSED is renamed (SHORT CIRCUIT proposed) to free the word; a buff card's state shows only as its rim sticker (3 stickers per wedge).
 - (12-06) Guard-flag names (tag sheet v3, a8f492204), designer "1A 2A": GQ1 A REFLECTING and THORNS stay separate until THORNS is built in phase 2; GQ2 A the guard flag is MIRROR, MIRROR IMAGE's paper state becomes COPYING.
+
+## 2026-12-07 FW4 look ruling: one more pass (pass 5)
+Designer (via art-pass): "Need another pass 1. Virus Symbol appears to be color inverted on godot 2. Some numbers in godot
+are drawn with grease pen when reference has a stencil stamp. Stencil is easier to read, let's do that. 3. The reference
+and godot are too dark on the corp jammed wedge icon, need to make the gray disable icon brighter 4. generally paint effect
+and paint drips and paint pooling seem fine to me 5. Ok with the brighter send it glow outline 6. Agree with your issues on
+the fortify card. If the answer is a shader, that is fine, lets address in fight screen build."
+Port: FW5 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW5.md) does items 1-3; paint and the SEND IT outline are
+accepted as is; FORTIFY chevron / gem dots / "1" texture move to B3 (fight screen). Art-pass updates the jammed-grey
+reference. Nothing locks until pass 5 is reviewed.
