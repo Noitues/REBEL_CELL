@@ -83,6 +83,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--refs", default=str(DEFAULT_REFS))
     ap.add_argument("--stills", default=",".join(STILLS))
+    ap.add_argument("--cards", default=CARD_ID, help="comma list of card ids (FW7: VIRUS cards too)")
+    ap.add_argument("--card-shots", default="", help="folder of card_<ID>.png when not the wheel shots folder")
     a = ap.parse_args()
     shots, out, refs = Path(a.shots), Path(a.out), Path(a.refs)
     out.mkdir(parents=True, exist_ok=True)
@@ -90,11 +92,13 @@ def main() -> int:
     report: dict = {}
     rows: list[tuple[str, list[Image.Image]]] = []
 
-    key = f"card/{CARD_ID}"
-    ref_p, test_p = refs / "refs" / "cards" / f"{CARD_ID}.png", shots / f"card_{CARD_ID}.png"
-    res, ok, d, mask = evaluate_set(ref_p, test_p, KIT / "cards" / f"{CARD_ID}_id.png", bands[key])
-    report[key] = {"regions": res, "in_band": ok, "total": len([1 for v in res.values() if v.get("in_band") is not None])}
-    rows.append((f"card {CARD_ID} (2x): ref | Godot | diff (failing regions boxed)", row_tiles(ref_p, test_p, d, mask, res, bands[key], None, 2.0, True)))
+    card_shots = Path(a.card_shots) if a.card_shots else shots
+    for cid in [c for c in a.cards.split(",") if c]:
+        key = f"card/{cid}"
+        ref_p, test_p = refs / "refs" / "cards" / f"{cid}.png", card_shots / f"card_{cid}.png"
+        res, ok, d, mask = evaluate_set(ref_p, test_p, KIT / "cards" / f"{cid}_id.png", bands[key])
+        report[key] = {"regions": res, "in_band": ok, "total": len([1 for v in res.values() if v.get("in_band") is not None])}
+        rows.append((f"card {cid} (2x): ref | Godot | diff (failing regions boxed)", row_tiles(ref_p, test_p, d, mask, res, bands[key], None, 2.0, True)))
 
     for s in a.stills.split(","):
         key = f"wheel/{s}"

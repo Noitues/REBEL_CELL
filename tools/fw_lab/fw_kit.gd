@@ -216,7 +216,7 @@ static func halftone_texture(rel: String) -> Texture2D:
 	var body_at: int = raw.find("</defs>")
 	var scale_re := RegEx.new()
 	scale_re.compile("<g transform=\"[^\"]*?scale\\(([0-9.]+)\\)[^\"]*\">")
-	var first_use: int = raw.find("fill=\"url(#", body_at)
+	var first_use: int = raw.find("=\"url(#", body_at)
 	var unit: float = 1.0   # the user-space unit in px at the pattern: every scale on the open groups above the first patterned shape
 	var origin := Vector2(144.0, 144.0)
 	for m in scale_re.search_all(raw.substr(body_at, first_use - body_at)):
@@ -233,6 +233,7 @@ static func halftone_texture(rel: String) -> Texture2D:
 		for other in pats:
 			var oid: String = other.get_string(1)
 			svg = svg.replace("fill=\"url(#%s)\"" % oid, "fill=\"#ffffff\"" if oid == id else "fill=\"none\"")
+			svg = svg.replace("stroke=\"url(#%s)\"" % oid, "stroke=\"#ffffff\"" if oid == id else "stroke=\"none\"")   # FW7: patterned strokes (the CARRIER power ring)
 		var img := Image.new()
 		if img.load_svg_from_string(svg, 1.0) != OK:
 			continue
@@ -288,7 +289,7 @@ static func dotted_layer(rel: String) -> Texture2D:
 	var body_at: int = raw.find("</defs>")
 	var scale_re := RegEx.new()
 	scale_re.compile("<g transform=\"[^\"]*?scale\\(([0-9.]+)\\)[^\"]*\">")
-	var first_use: int = raw.find("fill=\"url(#", body_at)
+	var first_use: int = raw.find("=\"url(#", body_at)
 	var unit: float = 1.0
 	for m in scale_re.search_all(raw.substr(body_at, first_use - body_at)):
 		unit *= float(m.get_string(1))
@@ -306,6 +307,8 @@ static func dotted_layer(rel: String) -> Texture2D:
 			var oid: String = other.get_string(1)
 			with_p = with_p.replace("fill=\"url(#%s)\"" % oid, "fill=\"#ffffff\"" if oid == id else "fill=\"none\"")
 			without_p = without_p.replace("fill=\"url(#%s)\"" % oid, "fill=\"#000000\"" if oid == id else "fill=\"none\"")
+			with_p = with_p.replace("stroke=\"url(#%s)\"" % oid, "stroke=\"#ffffff\"" if oid == id else "stroke=\"none\"")
+			without_p = without_p.replace("stroke=\"url(#%s)\"" % oid, "stroke=\"#000000\"" if oid == id else "stroke=\"none\"")
 		var wi := Image.new()
 		var wo := Image.new()
 		if wi.load_svg_from_string(_strip_filters(with_p), 1.0) != OK or wo.load_svg_from_string(_strip_filters(without_p), 1.0) != OK:

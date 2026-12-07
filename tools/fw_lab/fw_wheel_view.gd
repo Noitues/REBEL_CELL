@@ -7,6 +7,9 @@ extends Control
 ## dim / glow / outline / rings are FwSenditFx from the still's sendit_lighting. Views never change state: this one only draws.
 
 const SEED_BASE := 7001
+## Pen captions (forecast numbers) fade as one group; the reference pen reads about twice as strong as that opacity, because its wax grain is
+## opaque where it lands (FW7 item 2: the group alone left the golden numbers near invisible, and the wedge-8 region fell out of band).
+const CAPTION_ALPHA_GAIN := 2.0
 
 ## "bake" = FwWedgePaint + FwDripPass, "svg" = the kit's wedge_paint and drips layers (flat, filter-less).
 var paint_source: String = "bake"
@@ -148,7 +151,7 @@ func _add_captions() -> void:
 	var at: int = 0
 	for c: Dictionary in _pen.captions():
 		var grp := CanvasGroup.new()
-		grp.modulate.a = float(c.get("opacity", 1.0))
+		grp.modulate.a = minf(1.0, float(c.get("opacity", 1.0)) * CAPTION_ALPHA_GAIN)
 		var node := FwCaptionNode.new()
 		grp.add_child(node)
 		node.setup(c)
@@ -215,6 +218,7 @@ func _draw() -> void:
 		for d in _drips:
 			FwDripPass.draw_drip(self, d)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
+	FwKnockHalo.draw(self, still_name)   # FW7: the pen glyphs' wide soft dark halo goes under the ink layers
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
