@@ -5,10 +5,10 @@ extends RefCounted
 ## 8.96, pictogram units about 0,0). The kit SVGs already carry them as plain <path>s (tags, wedge markers, card pictos), so Godot's
 ## rasteriser draws those; this class serves the same two paths to the SEND IT stamp pass (FwPlacements), which rasterises them at
 ## the placed scale so the edge is crisp (a stamp is drawn at its final pixel size, never scaled up from a smaller raster).
-## The atlas sprites are shape_01 = outline_d and shape_02 = body_d (kit/atlas/atlas.json). Pure reads, no state.
+## FW8 (art-pass BIO2 renumbered the atlas): shape_10 = outline_d, shape_11 = body_d, shape_01 = stamp_d (the red SEND IT stamp glyph, drawn through the generic path-sprite pass: one path, evenodd, no filter, scale = stamp_scale x ring radius / 38; kit/atlas/atlas.json). Pure reads, no state.
 
-const OUTLINE_SPRITE := "shape_01"
-const BODY_SPRITE := "shape_02"
+const OUTLINE_SPRITE := "shape_10"
+const BODY_SPRITE := "shape_11"
 const KIT_FILE := "icons/biohazard.json"
 
 

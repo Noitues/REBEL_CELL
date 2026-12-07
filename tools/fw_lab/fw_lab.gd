@@ -35,8 +35,8 @@ func _parse_args(raw: PackedStringArray) -> Dictionary:
 
 func _capture_all(out_dir: String, args: Dictionary) -> void:
 	if not args.has("no-cards"):
-		var cid: String = String(args.get("card", DEFAULT_CARD))
-		await capture_card(cid, "%s/card_%s.png" % [out_dir, cid])
+		for cid: String in String(args.get("card", DEFAULT_CARD)).split(",", false):   # FW8: --card=A,B,C bakes several cards in one run
+			await capture_card(cid, "%s/card_%s.png" % [out_dir, cid])
 	if not args.has("no-wheel"):
 		var stills: Array[String] = FwKit.STILLS.duplicate()
 		if args.has("still"):

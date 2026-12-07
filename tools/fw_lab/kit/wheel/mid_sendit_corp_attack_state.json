@@ -2126,20 +2126,6 @@
     "fx": null,
     "colour": "#ff2a4a",
     "alpha": 0.457,
-    "wedge": 0,
-    "blend": "normal"
-   },
-   {
-    "fx": null,
-    "colour": "#ff2a4a",
-    "alpha": 0.457,
-    "wedge": 10,
-    "blend": "normal"
-   },
-   {
-    "fx": null,
-    "colour": "#ff2a4a",
-    "alpha": 0.457,
     "wedge": 10,
     "blend": "normal"
    },
@@ -2165,13 +2151,6 @@
     "blend": "normal"
    },
    {
-    "fx": null,
-    "colour": "#ff2a4a",
-    "alpha": 1,
-    "wedge": 6,
-    "blend": "normal"
-   },
-   {
     "fx": "attackHit4",
     "colour": "#f4fbff",
     "alpha": 0.06,
@@ -2189,13 +2168,6 @@
     "fx": null,
     "colour": "#2fd6ff",
     "alpha": 0.98,
-    "wedge": 9,
-    "blend": "normal"
-   },
-   {
-    "fx": null,
-    "colour": "#ff2a4a",
-    "alpha": 1,
     "wedge": 9,
     "blend": "normal"
    },
@@ -2251,43 +2223,17 @@
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     1022.1,
+     1023.7,
      215.7,
-     1088.8,
-     278.4
+     1086.1,
+     273.8
     ],
     "centre": [
-     1055.4,
-     247
+     1054.9,
+     244.8
     ],
     "wedge": 0,
-    "d_len": 6399,
-    "kind": "overlay"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "#ff2a4a",
-    "stroke": null,
-    "stroke_width": null,
-    "alpha": 0.457,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     1027.8,
-     221.4,
-     1083.1,
-     272.7
-    ],
-    "centre": [
-     1055.4,
-     247
-    ],
-    "wedge": 0,
-    "d_len": 5596,
+    "d_len": 7659,
     "kind": "overlay"
    },
    {
@@ -2333,43 +2279,17 @@
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     815.8,
+     817.4,
      229.6,
-     882.4,
-     292.3
+     879.8,
+     287.7
     ],
     "centre": [
-     849.1,
-     261
+     848.6,
+     258.7
     ],
     "wedge": 10,
-    "d_len": 6399,
-    "kind": "overlay"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "#ff2a4a",
-    "stroke": null,
-    "stroke_width": null,
-    "alpha": 0.457,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     821.5,
-     235.3,
-     876.8,
-     286.6
-    ],
-    "centre": [
-     849.1,
-     260.9
-    ],
-    "wedge": 10,
-    "d_len": 5596,
+    "d_len": 7659,
     "kind": "overlay"
    },
    {
@@ -3625,43 +3545,17 @@
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     803.2,
-     624.7,
-     895,
-     711
+     805.5,
+     624.8,
+     891.4,
+     704.6
     ],
     "centre": [
-     849.1,
-     667.9
+     848.4,
+     664.7
     ],
     "wedge": 6,
-    "d_len": 6399,
-    "kind": "overlay"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "#ff2a4a",
-    "stroke": null,
-    "stroke_width": null,
-    "alpha": 1,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     811.1,
-     632.5,
-     887.2,
-     703.2
-    ],
-    "centre": [
-     849.1,
-     667.8
-    ],
-    "wedge": 6,
-    "d_len": 5596,
+    "d_len": 7659,
     "kind": "overlay"
    },
    {
@@ -5017,50 +4911,24 @@
     "blur_std": null,
     "blur_filter": null,
     "bbox": [
-     717.2,
-     303.8,
-     809,
-     390.2
+     719.5,
+     303.9,
+     805.4,
+     383.8
     ],
     "centre": [
-     763.1,
-     347
+     762.4,
+     343.9
     ],
     "wedge": 9,
-    "d_len": 6399,
-    "kind": "overlay"
-   },
-   {
-    "role": "sendit_fx_top",
-    "fx": null,
-    "shape": "path",
-    "fill": "#ff2a4a",
-    "stroke": null,
-    "stroke_width": null,
-    "alpha": 1,
-    "stroke_alpha": null,
-    "blend": "normal",
-    "blur_std": null,
-    "blur_filter": null,
-    "bbox": [
-     725.1,
-     311.7,
-     801.2,
-     382.3
-    ],
-    "centre": [
-     763.1,
-     347
-    ],
-    "wedge": 9,
-    "d_len": 5596,
+    "d_len": 7659,
     "kind": "overlay"
    }
   ]
  },
  "placements": {
   "note": "splats, specks, flecks, stamps, scan / flash shapes of this still (frame px, camera applied); sprites in refs/atlas/atlas.json; rules in PAINT_RECIPE.md",
-  "count": 596,
+  "count": 592,
   "list": [
    {
     "role": "wedge_under",
@@ -14353,18 +14221,15 @@
     "role": "sendit_fx_top",
     "blend": "normal",
     "z": 200001,
-    "filters": [
-     "wvTornP0"
-    ],
+    "filters": [],
     "alpha": 0.457,
     "sprite": "shape_01",
-    "x": 1055.42,
-    "y": 247.05,
-    "scale": 0.5356,
+    "x": 1054.93,
+    "y": 244.76,
+    "scale": 0.5891,
     "rot_deg": -12.0,
     "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "class": "shape",
     "wedge": 0,
     "id": "mid_sendit_c_fx_top_491"
    },
@@ -14372,25 +14237,6 @@
     "role": "sendit_fx_top",
     "blend": "normal",
     "z": 200002,
-    "filters": [
-     "wvTornP0"
-    ],
-    "alpha": 0.457,
-    "sprite": "shape_02",
-    "x": 1055.42,
-    "y": 247.04,
-    "scale": 0.5356,
-    "rot_deg": -12.0,
-    "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
-    "wedge": 0,
-    "id": "mid_sendit_c_fx_top_492"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200003,
     "filters": [
      "wvTornP0"
     ],
@@ -14405,50 +14251,28 @@
     "stroke_width_px": 5.15,
     "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
     "wedge": 10,
+    "id": "mid_sendit_c_fx_top_492"
+   },
+   {
+    "role": "sendit_fx_top",
+    "blend": "normal",
+    "z": 200003,
+    "filters": [],
+    "alpha": 0.457,
+    "sprite": "shape_01",
+    "x": 848.62,
+    "y": 258.66,
+    "scale": 0.5891,
+    "rot_deg": -12.0,
+    "colour": "#ff2a4a",
+    "class": "shape",
+    "wedge": 10,
     "id": "mid_sendit_c_fx_top_493"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
     "z": 200004,
-    "filters": [
-     "wvTornP0"
-    ],
-    "alpha": 0.457,
-    "sprite": "shape_01",
-    "x": 849.11,
-    "y": 260.95,
-    "scale": 0.5356,
-    "rot_deg": -12.0,
-    "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
-    "wedge": 10,
-    "id": "mid_sendit_c_fx_top_494"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200005,
-    "filters": [
-     "wvTornP0"
-    ],
-    "alpha": 0.457,
-    "sprite": "shape_02",
-    "x": 849.11,
-    "y": 260.95,
-    "scale": 0.5356,
-    "rot_deg": -12.0,
-    "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
-    "wedge": 10,
-    "id": "mid_sendit_c_fx_top_495"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200006,
     "filters": [],
     "alpha": 0.55,
     "sprite": "rect",
@@ -14467,15 +14291,15 @@
      "width_px": 1.65
     },
     "wedge": 5,
-    "id": "mid_sendit_c_fx_top_496"
+    "id": "mid_sendit_c_fx_top_494"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200007,
+    "z": 200005,
     "filters": [],
     "alpha": 0.55,
-    "sprite": "shape_03",
+    "sprite": "shape_02",
     "x": 975.73,
     "y": 696.92,
     "scale": 0.3914,
@@ -14483,15 +14307,15 @@
     "colour": "#ff8091",
     "class": "shape",
     "wedge": 5,
-    "id": "mid_sendit_c_fx_top_497"
+    "id": "mid_sendit_c_fx_top_495"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200008,
+    "z": 200006,
     "filters": [],
     "alpha": 0.55,
-    "sprite": "shape_04",
+    "sprite": "shape_03",
     "x": 994.91,
     "y": 696.92,
     "scale": 0.3914,
@@ -14500,12 +14324,12 @@
     "class": "shape",
     "stroke_width_px": 4.31,
     "wedge": 5,
-    "id": "mid_sendit_c_fx_top_498"
+    "id": "mid_sendit_c_fx_top_496"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200009,
+    "z": 200007,
     "filters": [],
     "alpha": 0.55,
     "sprite": null,
@@ -14519,15 +14343,15 @@
     "font_family": "\"IBM Plex Mono\",Consolas,monospace",
     "class": "text",
     "wedge": 5,
-    "id": "mid_sendit_c_fx_top_499"
+    "id": "mid_sendit_c_fx_top_497"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200010,
+    "z": 200008,
     "filters": [],
     "alpha": 0.89,
-    "sprite": "shape_05",
+    "sprite": "shape_04",
     "x": 876.74,
     "y": 616.96,
     "scale": 1.03,
@@ -14540,6 +14364,40 @@
      "width_px": 1.65
     },
     "wedge": 6,
+    "id": "mid_sendit_c_fx_top_498"
+   },
+   {
+    "role": "sendit_fx_top",
+    "blend": "normal",
+    "z": 200009,
+    "filters": [],
+    "alpha": 1.0,
+    "sprite": "line",
+    "x": 888.27,
+    "y": 629.71,
+    "scale": 13.63,
+    "rot_deg": 34.53,
+    "colour": "#fff",
+    "stroke_width_px": 1.44,
+    "class": "spark_line",
+    "wedge": 6,
+    "id": "mid_sendit_c_fx_top_499"
+   },
+   {
+    "role": "sendit_fx_top",
+    "blend": "normal",
+    "z": 200010,
+    "filters": [],
+    "alpha": 1.0,
+    "sprite": "line",
+    "x": 867.36,
+    "y": 633.62,
+    "scale": 13.63,
+    "rot_deg": 124.53,
+    "colour": "#fff",
+    "stroke_width_px": 1.44,
+    "class": "spark_line",
+    "wedge": 6,
     "id": "mid_sendit_c_fx_top_500"
    },
    {
@@ -14549,10 +14407,10 @@
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
-    "x": 888.27,
-    "y": 629.71,
-    "scale": 13.63,
-    "rot_deg": 34.53,
+    "x": 863.45,
+    "y": 612.77,
+    "scale": 13.57,
+    "rot_deg": -145.83,
     "colour": "#fff",
     "stroke_width_px": 1.44,
     "class": "spark_line",
@@ -14566,10 +14424,10 @@
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
-    "x": 867.36,
-    "y": 633.62,
-    "scale": 13.63,
-    "rot_deg": 124.53,
+    "x": 884.31,
+    "y": 608.8,
+    "scale": 13.57,
+    "rot_deg": -55.83,
     "colour": "#fff",
     "stroke_width_px": 1.44,
     "class": "spark_line",
@@ -14580,40 +14438,6 @@
     "role": "sendit_fx_top",
     "blend": "normal",
     "z": 200013,
-    "filters": [],
-    "alpha": 1.0,
-    "sprite": "line",
-    "x": 863.45,
-    "y": 612.77,
-    "scale": 13.57,
-    "rot_deg": -145.83,
-    "colour": "#fff",
-    "stroke_width_px": 1.44,
-    "class": "spark_line",
-    "wedge": 6,
-    "id": "mid_sendit_c_fx_top_503"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200014,
-    "filters": [],
-    "alpha": 1.0,
-    "sprite": "line",
-    "x": 884.31,
-    "y": 608.8,
-    "scale": 13.57,
-    "rot_deg": -55.83,
-    "colour": "#fff",
-    "stroke_width_px": 1.44,
-    "class": "spark_line",
-    "wedge": 6,
-    "id": "mid_sendit_c_fx_top_504"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200015,
     "filters": [
      "wvTornP0"
     ],
@@ -14628,50 +14452,28 @@
     "stroke_width_px": 7.09,
     "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_505"
+    "id": "mid_sendit_c_fx_top_503"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200016,
-    "filters": [
-     "wvTornP0"
-    ],
+    "z": 200014,
+    "filters": [],
     "alpha": 1.0,
     "sprite": "shape_01",
-    "x": 849.12,
-    "y": 667.85,
-    "scale": 0.737,
+    "x": 848.45,
+    "y": 664.7,
+    "scale": 0.8105,
     "rot_deg": -12.0,
     "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "class": "shape",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_506"
+    "id": "mid_sendit_c_fx_top_504"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200017,
-    "filters": [
-     "wvTornP0"
-    ],
-    "alpha": 1.0,
-    "sprite": "shape_02",
-    "x": 849.12,
-    "y": 667.85,
-    "scale": 0.737,
-    "rot_deg": -12.0,
-    "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
-    "wedge": 6,
-    "id": "mid_sendit_c_fx_top_507"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200018,
+    "z": 200015,
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
@@ -14683,12 +14485,12 @@
     "stroke_width_px": 1.44,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_508"
+    "id": "mid_sendit_c_fx_top_505"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200019,
+    "z": 200016,
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
@@ -14700,12 +14502,12 @@
     "stroke_width_px": 1.44,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_509"
+    "id": "mid_sendit_c_fx_top_506"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200020,
+    "z": 200017,
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
@@ -14717,12 +14519,12 @@
     "stroke_width_px": 1.44,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_510"
+    "id": "mid_sendit_c_fx_top_507"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200021,
+    "z": 200018,
     "filters": [],
     "alpha": 1.0,
     "sprite": "line",
@@ -14734,12 +14536,12 @@
     "stroke_width_px": 1.44,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_511"
+    "id": "mid_sendit_c_fx_top_508"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200022,
+    "z": 200019,
     "filters": [
      "wvShadow"
     ],
@@ -14755,12 +14557,12 @@
     "colour": "#f4efe2",
     "class": "rect",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_512"
+    "id": "mid_sendit_c_fx_top_509"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200023,
+    "z": 200020,
     "filters": [],
     "alpha": 0.98,
     "sprite": "rect",
@@ -14779,15 +14581,15 @@
      "width_px": 3.09
     },
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_513"
+    "id": "mid_sendit_c_fx_top_510"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200024,
+    "z": 200021,
     "filters": [],
     "alpha": 0.98,
-    "sprite": "shape_06",
+    "sprite": "shape_05",
     "x": 742.45,
     "y": 350.75,
     "scale": 0.4326,
@@ -14800,15 +14602,15 @@
      "width_px": 7.79
     },
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_514"
+    "id": "mid_sendit_c_fx_top_511"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200025,
+    "z": 200022,
     "filters": [],
     "alpha": 0.98,
-    "sprite": "shape_06",
+    "sprite": "shape_05",
     "x": 742.45,
     "y": 350.75,
     "scale": 0.4326,
@@ -14816,12 +14618,12 @@
     "colour": "#2fd6ff",
     "class": "shape",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_515"
+    "id": "mid_sendit_c_fx_top_512"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200026,
+    "z": 200023,
     "filters": [],
     "alpha": 0.98,
     "sprite": null,
@@ -14835,12 +14637,12 @@
     "font_family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
     "class": "text",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_516"
+    "id": "mid_sendit_c_fx_top_513"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200027,
+    "z": 200024,
     "filters": [
      "wvShadow"
     ],
@@ -14856,12 +14658,12 @@
     "colour": "#f4efe2",
     "class": "rect",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_517"
+    "id": "mid_sendit_c_fx_top_514"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200028,
+    "z": 200025,
     "filters": [],
     "alpha": 0.98,
     "sprite": "rect",
@@ -14880,15 +14682,15 @@
      "width_px": 3.09
     },
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_518"
+    "id": "mid_sendit_c_fx_top_515"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200029,
+    "z": 200026,
     "filters": [],
     "alpha": 0.98,
-    "sprite": "shape_06",
+    "sprite": "shape_05",
     "x": 757.21,
     "y": 347.64,
     "scale": 0.4326,
@@ -14901,15 +14703,15 @@
      "width_px": 7.79
     },
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_519"
+    "id": "mid_sendit_c_fx_top_516"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200030,
+    "z": 200027,
     "filters": [],
     "alpha": 0.98,
-    "sprite": "shape_06",
+    "sprite": "shape_05",
     "x": 757.21,
     "y": 347.64,
     "scale": 0.4326,
@@ -14917,12 +14719,12 @@
     "colour": "#2fd6ff",
     "class": "shape",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_520"
+    "id": "mid_sendit_c_fx_top_517"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200031,
+    "z": 200028,
     "filters": [],
     "alpha": 0.98,
     "sprite": null,
@@ -14936,12 +14738,12 @@
     "font_family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
     "class": "text",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_521"
+    "id": "mid_sendit_c_fx_top_518"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200032,
+    "z": 200029,
     "filters": [
      "wvTornP0"
     ],
@@ -14956,45 +14758,23 @@
     "stroke_width_px": 7.09,
     "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_522"
+    "id": "mid_sendit_c_fx_top_519"
    },
    {
     "role": "sendit_fx_top",
     "blend": "normal",
-    "z": 200033,
-    "filters": [
-     "wvTornP0"
-    ],
+    "z": 200030,
+    "filters": [],
     "alpha": 1.0,
     "sprite": "shape_01",
-    "x": 763.11,
-    "y": 347.01,
-    "scale": 0.737,
+    "x": 762.44,
+    "y": 343.85,
+    "scale": 0.8105,
     "rot_deg": -12.0,
     "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
+    "class": "shape",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_523"
-   },
-   {
-    "role": "sendit_fx_top",
-    "blend": "normal",
-    "z": 200034,
-    "filters": [
-     "wvTornP0"
-    ],
-    "alpha": 1.0,
-    "sprite": "shape_02",
-    "x": 763.11,
-    "y": 347.0,
-    "scale": 0.737,
-    "rot_deg": -12.0,
-    "colour": "#ff2a4a",
-    "class": "blob",
-    "filters_note": "torn-edge displacement (wvTornP, tornp_disp_k)",
-    "wedge": 9,
-    "id": "mid_sendit_c_fx_top_524"
+    "id": "mid_sendit_c_fx_top_520"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15014,7 +14794,7 @@
     "stroke_width": 16.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_525"
+    "id": "mid_sendit_c_fx_top_add_521"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15034,7 +14814,7 @@
     "stroke_width": 7.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_526"
+    "id": "mid_sendit_c_fx_top_add_522"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15052,7 +14832,7 @@
     "stroke_width": 4.8,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_527"
+    "id": "mid_sendit_c_fx_top_add_523"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15072,7 +14852,7 @@
     "stroke_width": 18.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_528"
+    "id": "mid_sendit_c_fx_top_add_524"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15090,7 +14870,7 @@
     "stroke_width": 6.5,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_529"
+    "id": "mid_sendit_c_fx_top_add_525"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15108,7 +14888,7 @@
     "stroke_width": 2.6,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_530"
+    "id": "mid_sendit_c_fx_top_add_526"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15126,7 +14906,7 @@
     "colour": "#fff",
     "class": "glow",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_531"
+    "id": "mid_sendit_c_fx_top_add_527"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15142,7 +14922,7 @@
     "colour": "#fff",
     "class": "splat_disc",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_532"
+    "id": "mid_sendit_c_fx_top_add_528"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15160,7 +14940,7 @@
     "stroke_width": 0.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_533"
+    "id": "mid_sendit_c_fx_top_add_529"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15179,7 +14959,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_534"
+    "id": "mid_sendit_c_fx_top_add_530"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15198,7 +14978,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_535"
+    "id": "mid_sendit_c_fx_top_add_531"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15217,7 +14997,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_536"
+    "id": "mid_sendit_c_fx_top_add_532"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15236,7 +15016,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_537"
+    "id": "mid_sendit_c_fx_top_add_533"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15255,7 +15035,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_538"
+    "id": "mid_sendit_c_fx_top_add_534"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15274,7 +15054,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_539"
+    "id": "mid_sendit_c_fx_top_add_535"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15293,7 +15073,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_540"
+    "id": "mid_sendit_c_fx_top_add_536"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15312,7 +15092,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_541"
+    "id": "mid_sendit_c_fx_top_add_537"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15331,7 +15111,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_542"
+    "id": "mid_sendit_c_fx_top_add_538"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15350,7 +15130,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_543"
+    "id": "mid_sendit_c_fx_top_add_539"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15369,7 +15149,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_544"
+    "id": "mid_sendit_c_fx_top_add_540"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15388,7 +15168,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_545"
+    "id": "mid_sendit_c_fx_top_add_541"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15405,7 +15185,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_546"
+    "id": "mid_sendit_c_fx_top_add_542"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15422,7 +15202,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_547"
+    "id": "mid_sendit_c_fx_top_add_543"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15439,7 +15219,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_548"
+    "id": "mid_sendit_c_fx_top_add_544"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15456,7 +15236,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_549"
+    "id": "mid_sendit_c_fx_top_add_545"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15473,7 +15253,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_550"
+    "id": "mid_sendit_c_fx_top_add_546"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15490,7 +15270,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_551"
+    "id": "mid_sendit_c_fx_top_add_547"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15507,7 +15287,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_552"
+    "id": "mid_sendit_c_fx_top_add_548"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15524,7 +15304,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_553"
+    "id": "mid_sendit_c_fx_top_add_549"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15541,7 +15321,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_554"
+    "id": "mid_sendit_c_fx_top_add_550"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15558,7 +15338,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_555"
+    "id": "mid_sendit_c_fx_top_add_551"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15575,7 +15355,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_556"
+    "id": "mid_sendit_c_fx_top_add_552"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15592,7 +15372,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_557"
+    "id": "mid_sendit_c_fx_top_add_553"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15610,7 +15390,7 @@
     "stroke_width": 3.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_558"
+    "id": "mid_sendit_c_fx_top_add_554"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15628,7 +15408,7 @@
     "stroke_width": 3.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_559"
+    "id": "mid_sendit_c_fx_top_add_555"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15646,7 +15426,7 @@
     "colour": "#fff",
     "class": "glow",
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_560"
+    "id": "mid_sendit_c_fx_top_add_556"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15663,7 +15443,7 @@
     "class": "ring",
     "stroke_width_px": 3.09,
     "wedge": 6,
-    "id": "mid_sendit_c_fx_top_add_561"
+    "id": "mid_sendit_c_fx_top_add_557"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15683,7 +15463,7 @@
     "stroke_width": 18.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_562"
+    "id": "mid_sendit_c_fx_top_add_558"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15701,7 +15481,7 @@
     "stroke_width": 6.5,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_563"
+    "id": "mid_sendit_c_fx_top_add_559"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15719,7 +15499,7 @@
     "stroke_width": 2.6,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_564"
+    "id": "mid_sendit_c_fx_top_add_560"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15737,7 +15517,7 @@
     "colour": "#fff",
     "class": "glow",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_565"
+    "id": "mid_sendit_c_fx_top_add_561"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15753,7 +15533,7 @@
     "colour": "#fff",
     "class": "splat_disc",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_566"
+    "id": "mid_sendit_c_fx_top_add_562"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15771,7 +15551,7 @@
     "stroke_width": 0.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_567"
+    "id": "mid_sendit_c_fx_top_add_563"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15790,7 +15570,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 10,
-    "id": "mid_sendit_c_fx_top_add_568"
+    "id": "mid_sendit_c_fx_top_add_564"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15809,7 +15589,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_569"
+    "id": "mid_sendit_c_fx_top_add_565"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15828,7 +15608,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 10,
-    "id": "mid_sendit_c_fx_top_add_570"
+    "id": "mid_sendit_c_fx_top_add_566"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15847,7 +15627,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_571"
+    "id": "mid_sendit_c_fx_top_add_567"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15866,7 +15646,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_572"
+    "id": "mid_sendit_c_fx_top_add_568"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15885,7 +15665,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_573"
+    "id": "mid_sendit_c_fx_top_add_569"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15904,7 +15684,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_574"
+    "id": "mid_sendit_c_fx_top_add_570"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15923,7 +15703,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_575"
+    "id": "mid_sendit_c_fx_top_add_571"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15942,7 +15722,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_576"
+    "id": "mid_sendit_c_fx_top_add_572"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15961,7 +15741,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_577"
+    "id": "mid_sendit_c_fx_top_add_573"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15980,7 +15760,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_578"
+    "id": "mid_sendit_c_fx_top_add_574"
    },
    {
     "role": "sendit_fx_top_add",
@@ -15999,7 +15779,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_579"
+    "id": "mid_sendit_c_fx_top_add_575"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16016,7 +15796,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 10,
-    "id": "mid_sendit_c_fx_top_add_580"
+    "id": "mid_sendit_c_fx_top_add_576"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16033,7 +15813,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_581"
+    "id": "mid_sendit_c_fx_top_add_577"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16050,7 +15830,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 10,
-    "id": "mid_sendit_c_fx_top_add_582"
+    "id": "mid_sendit_c_fx_top_add_578"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16067,7 +15847,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_583"
+    "id": "mid_sendit_c_fx_top_add_579"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16084,7 +15864,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_584"
+    "id": "mid_sendit_c_fx_top_add_580"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16101,7 +15881,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_585"
+    "id": "mid_sendit_c_fx_top_add_581"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16118,7 +15898,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_586"
+    "id": "mid_sendit_c_fx_top_add_582"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16135,7 +15915,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_587"
+    "id": "mid_sendit_c_fx_top_add_583"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16152,7 +15932,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_588"
+    "id": "mid_sendit_c_fx_top_add_584"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16169,7 +15949,7 @@
     "stroke_width_px": 2.68,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_589"
+    "id": "mid_sendit_c_fx_top_add_585"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16186,7 +15966,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_590"
+    "id": "mid_sendit_c_fx_top_add_586"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16203,7 +15983,7 @@
     "stroke_width_px": 2.06,
     "class": "spark_line",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_591"
+    "id": "mid_sendit_c_fx_top_add_587"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16221,7 +16001,7 @@
     "stroke_width": 3.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_592"
+    "id": "mid_sendit_c_fx_top_add_588"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16239,7 +16019,7 @@
     "stroke_width": 3.0,
     "note": "long polyline / sector outline: not a sprite; geometry is in the layer SVG, colours in sendit_lighting",
     "wedge": null,
-    "id": "mid_sendit_c_fx_top_add_593"
+    "id": "mid_sendit_c_fx_top_add_589"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16257,7 +16037,7 @@
     "colour": "#fff",
     "class": "glow",
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_594"
+    "id": "mid_sendit_c_fx_top_add_590"
    },
    {
     "role": "sendit_fx_top_add",
@@ -16274,7 +16054,7 @@
     "class": "ring",
     "stroke_width_px": 3.09,
     "wedge": 9,
-    "id": "mid_sendit_c_fx_top_add_595"
+    "id": "mid_sendit_c_fx_top_add_591"
    }
   ]
  }
