@@ -12508,3 +12508,10 @@ talents RIG and FUSE; mods FUSE WIRE, LONE WOLF RIG; doctrine MOMENTUM CELL; the
 Open for the designer: (1) the family FOLLOW-UP shares its word with the card FOLLOW-UP; (2) the families ENERGY and
 VIRUS share words with the damage types ENERGY and VIRUS; (3) should the CORRODE status become VIRUS too.
 `corpact_fixture.js` build id check widened (it hardcoded v78 / v79).
+
+### 2026-12-07: Relayed ruling (port session, 12-04): raid impact of signatures = charged burst (QUEUED, not started)
+Not heard in this session; read from port-campaign-b `docs/DECISIONS.md` (12-04 signature rulings): designer
+"A: charged burst". In a raid the stationed operative's signature charges and fires once in its family's style
+(e.g. VIRUS spreads damage over time through a wave, JAM freezes raiders in range, REFLECT bounces a hit back).
+The raid design and prototype are this session's, after the four-wedge signature design is ruled
+(`docs/design/v2/FOUR_WEDGE_SIGNATURES.md`, branch claude/four-wedge-proto-abf076). Nothing started.
