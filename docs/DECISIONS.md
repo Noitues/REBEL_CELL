@@ -5932,3 +5932,16 @@ to 5 px; SPILL kept as is.
   heart's top. The heart-tip notch in the guillotine window is accepted as is.
 - WV6 accepted otherwise (pooled drips, a third of the fling). No review round for these two fixes.
 - Godot hand-off of the locked cards (FW22) and the wheel (direction A, SEND IT spec, WV4 corp, WV6) starts now.
+
+## 2026-12-06 Godot port of the four-wedge look: fonts and parity rulings
+- Designer, verbatim: "Fonts yes, all defaults"
+- Fonts: OK to download the free OFL fonts Bungee (card titles), Big Shoulders Stencil Display (card and wedge
+  numbers), IBM Plex Mono (corp plates) for the port (port session's lane: it fetches them into its branch).
+- 1A Paint randomness: Godot places its own spray blobs / specks with its own seeds; parity is by bands (PK2 metric v2:
+  blur sigma 4 + edge SSIM, bands = worst of 3 reseeds x 1.25), not pixel-exact.
+- 2A Card edges / textures: Godot draws each card once to a texture; torn edges, stencil roughness and halftone in the
+  same style, not pixel-identical.
+- 3A Sticker die-cut stays the ruled 5 px (the generator renders 5.9 px; Godot uses 5).
+- Orchestrator rulings in the same hand-off (no designer input): the pen layer is drawn from the kit's stroke data with
+  the grease-pen kit; paint filters reach Godot as reusable textures + a recipe and splats as a stamp atlas + spawn rule,
+  never per-still baked composites. Godot passes go to the designer only from pass 3.
