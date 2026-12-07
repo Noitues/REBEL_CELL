@@ -4,34 +4,34 @@
    "stack_vs_full_svg": {
     "mean_abs": 0.155,
     "p99": 1.0,
-    "pixels_over_16": 7918
+    "pixels_over_16": 7921
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.297,
+    "mean_abs": 1.302,
     "p99": 17.67,
-    "pixels_over_16": 22754
+    "pixels_over_16": 22982
    },
    "stack_vs_ref_png": {
-    "mean_abs": 1.396,
-    "p99": 22.33,
-    "pixels_over_16": 28749
+    "mean_abs": 1.4,
+    "p99": 22.67,
+    "pixels_over_16": 28975
    }
   },
   "wheel_box": {
    "stack_vs_full_svg": {
-    "mean_abs": 0.022,
+    "mean_abs": 0.023,
     "p99": 0.0,
-    "pixels_over_16": 293
+    "pixels_over_16": 296
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.924,
-    "p99": 27.0,
-    "pixels_over_16": 14477
+    "mean_abs": 1.936,
+    "p99": 27.33,
+    "pixels_over_16": 14705
    },
    "stack_vs_ref_png": {
-    "mean_abs": 1.94,
-    "p99": 27.33,
-    "pixels_over_16": 14748
+    "mean_abs": 1.952,
+    "p99": 28.0,
+    "pixels_over_16": 14974
    }
   }
  },
@@ -74,36 +74,36 @@
  "mid_sendit_ours_attack": {
   "full_frame": {
    "stack_vs_full_svg": {
-    "mean_abs": 0.438,
-    "p99": 6.0,
-    "pixels_over_16": 10487
+    "mean_abs": 0.44,
+    "p99": 6.33,
+    "pixels_over_16": 10493
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.256,
+    "mean_abs": 1.26,
     "p99": 15.67,
-    "pixels_over_16": 19656
+    "pixels_over_16": 19884
    },
    "stack_vs_ref_png": {
-    "mean_abs": 1.623,
+    "mean_abs": 1.628,
     "p99": 24.67,
-    "pixels_over_16": 28072
+    "pixels_over_16": 28298
    }
   },
   "wheel_box": {
    "stack_vs_full_svg": {
     "mean_abs": 0.648,
     "p99": 8.67,
-    "pixels_over_16": 4369
+    "pixels_over_16": 4372
    },
    "full_svg_vs_ref_png": {
-    "mean_abs": 1.829,
-    "p99": 24.67,
-    "pixels_over_16": 12141
+    "mean_abs": 1.841,
+    "p99": 25.33,
+    "pixels_over_16": 12369
    },
    "stack_vs_ref_png": {
-    "mean_abs": 2.442,
-    "p99": 51.33,
-    "pixels_over_16": 16357
+    "mean_abs": 2.454,
+    "p99": 51.67,
+    "pixels_over_16": 16583
    }
   }
  },

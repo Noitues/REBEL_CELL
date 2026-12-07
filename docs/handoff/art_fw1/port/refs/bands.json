@@ -118,9 +118,9 @@
      "pixels": 29148,
      "id": 6,
      "render_floor": {
-      "blur_mean": 0.959,
-      "blur_p99": 10.769,
-      "edge_ssim": 0.9728
+      "blur_mean": 0.965,
+      "blur_p99": 8.929,
+      "edge_ssim": 0.9732
      }
     },
     "wedge_07": {
@@ -136,7 +136,7 @@
      "id": 7,
      "render_floor": {
       "blur_mean": 0.922,
-      "blur_p99": 3.119,
+      "blur_p99": 3.116,
       "edge_ssim": 0.9961
      }
     },
@@ -271,7 +271,7 @@
      "pixels": 31049,
      "id": 22,
      "render_floor": {
-      "blur_mean": 1.515,
+      "blur_mean": 1.514,
       "blur_p99": 18.054,
       "edge_ssim": 0.9691
      }
@@ -305,8 +305,8 @@
      "pixels": 37648,
      "id": 30,
      "render_floor": {
-      "blur_mean": 0.602,
-      "blur_p99": 2.309,
+      "blur_mean": 0.603,
+      "blur_p99": 2.307,
       "edge_ssim": 0.9968
      }
     },
@@ -322,7 +322,7 @@
      "pixels": 477380,
      "id": 0,
      "render_floor": {
-      "blur_mean": 1.191,
+      "blur_mean": 1.192,
       "blur_p99": 16.237,
       "edge_ssim": 0.9764
      }
@@ -434,9 +434,9 @@
      "pixels": 29148,
      "id": 6,
      "render_floor": {
-      "blur_mean": 1.078,
-      "blur_p99": 14.314,
-      "edge_ssim": 0.9674
+      "blur_mean": 1.084,
+      "blur_p99": 14.251,
+      "edge_ssim": 0.9678
      }
     },
     "wedge_07": {
@@ -452,7 +452,7 @@
      "id": 7,
      "render_floor": {
       "blur_mean": 0.951,
-      "blur_p99": 3.017,
+      "blur_p99": 3.013,
       "edge_ssim": 0.9966
      }
     },
@@ -638,9 +638,9 @@
      "pixels": 477380,
      "id": 0,
      "render_floor": {
-      "blur_mean": 1.224,
+      "blur_mean": 1.225,
       "blur_p99": 20.03,
-      "edge_ssim": 0.9737
+      "edge_ssim": 0.9738
      }
     }
    }
@@ -1066,9 +1066,9 @@
      "pixels": 29148,
      "id": 6,
      "render_floor": {
-      "blur_mean": 1.114,
-      "blur_p99": 13.495,
-      "edge_ssim": 0.968
+      "blur_mean": 1.12,
+      "blur_p99": 13.199,
+      "edge_ssim": 0.9684
      }
     },
     "wedge_07": {
@@ -1270,7 +1270,7 @@
      "pixels": 474532,
      "id": 0,
      "render_floor": {
-      "blur_mean": 1.347,
+      "blur_mean": 1.348,
       "blur_p99": 18.418,
       "edge_ssim": 0.9761
      }

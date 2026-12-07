@@ -5945,3 +5945,16 @@ to 5 px; SPILL kept as is.
 - Orchestrator rulings in the same hand-off (no designer input): the pen layer is drawn from the kit's stroke data with
   the grease-pen kit; paint filters reach Godot as reusable textures + a recipe and splats as a stamp atlas + spawn rule,
   never per-still baked composites. Godot passes go to the designer only from pass 3.
+
+## 2026-12-07 Godot port pass 4 (FW4) ruling: one more pass
+- Designer, verbatim: "Need another pass 1. Virus Symbol appears to be color inverted on godot 2. Some numbers in godot
+  are drawn with grease pen when reference has a stencil stamp.  Stencil is easier to read, let's do that. 3. The
+  reference and godot are too dark on the corp jammed wedge icon, need to make the gray disable icon brighter
+  4. generally paint effect and paint drips and paint pooling seem fine to me 5. Ok with the brighter send it glow
+  outline 6. Agree with your issues on the fortify card.  If the answer is a shader, that is fine, lets address in
+  fight screen build."
+- Port pass 5 (port session): fix the VIRUS icon colours to match the reference; draw wedge numbers as the stencil
+  stamp wherever the reference has one (not grease pen); brighter grey jammed icon on corp wedges.
+- Art side: the reference itself gets the brighter jammed corp icon (wheel generator + port kit re-export).
+- Accepted as is: paint effect, drips and pooling; Godot's brighter SEND IT glow outline (no longer a parity gap).
+- Moved to the fight screen build (shader work, B3): FORTIFY card chevron / gem dots and the "1" sticker texture.
