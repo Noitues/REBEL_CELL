@@ -6,15 +6,15 @@ extends Control
 
 signal pressed(index: int)
 
-const CARD_PX := 178.0
+const CARD_PX := 136.0
 const PICK_LIFT_PX := 22.0
 const DIM_ALPHA := 0.42
 const RIM_PX := 5.0
 const CORNER_PX := 14.0
-const NAME_FS := 22
-const SMALL_FS := 15
+const NAME_FS := 17
+const SMALL_FS := 13
 const KEY_FS := 18
-const COST_R := 17.0
+const COST_R := 14.0
 
 var index: int = -1
 var card_id: String = ""
@@ -95,7 +95,11 @@ func _draw_placeholder(r: Rect2, wv: Dictionary) -> void:
 	var paper := Color(String(wv["paper"]))
 	draw_string(title, Vector2(r.position.x, r.get_center().y + NAME_FS * 0.35), display_name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
 			NAME_FS, paper)
-	var line: String = " ".join(readings)
+	var uniq := PackedStringArray()
+	for rd: String in readings:
+		if rd != "" and not uniq.has(rd):
+			uniq.append(rd)
+	var line: String = " ".join(uniq)
 	draw_string(mono, Vector2(r.position.x, r.end.y - 18), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, SMALL_FS, Color(String(wv["dim"])))
 	var cp := Vector2(r.end.x - COST_R - 8, r.position.y + COST_R + 8)
 	draw_circle(cp, COST_R, rim)

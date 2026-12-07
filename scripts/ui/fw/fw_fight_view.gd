@@ -13,8 +13,8 @@ signal send_it_pressed
 signal new_fight_pressed
 
 const FRAME := Vector2(1920, 1080)
-const HAND_AT := Vector2(720, 868)
-const HAND_GAP := 14
+const HAND_AT := Vector2(704, 878)
+const HAND_GAP := 12
 const ENEMY_RECT := Rect2(48, 44, 380, 132)
 const OPERATIVE_RECT := Rect2(48, 868, 308, 124)
 const SEND_RECT := Rect2(1468, 892, 350, 136)
@@ -39,7 +39,7 @@ var _hand_gen: int = 0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	frame = Control.new()
 	frame.name = "Frame"
@@ -58,15 +58,18 @@ func _ready() -> void:
 	frame.add_child(overlay)
 	_build_panels()
 	resized.connect(_fit)
-	_fit()
+	get_viewport().size_changed.connect(_fit)
+	_fit.call_deferred()
 
 
+## Scales the 1920x1080 frame into the view (its own size, or the visible viewport while the layout has not sized it yet).
 func _fit() -> void:
-	var k: float = minf(size.x / FRAME.x, size.y / FRAME.y)
+	var box: Vector2 = size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	var k: float = minf(box.x / FRAME.x, box.y / FRAME.y)
 	if k <= 0.0:
 		return
 	frame.scale = Vector2(k, k)
-	frame.position = (size - FRAME * k) * 0.5
+	frame.position = (box - FRAME * k) * 0.5
 
 
 func _panel(rect: Rect2, border: Color, bg: Color) -> PanelContainer:
@@ -173,6 +176,7 @@ func _build_panels() -> void:
 	again.focus_mode = Control.FOCUS_NONE
 	again.pressed.connect(func() -> void: new_fight_pressed.emit())
 	endv.add_child(again)
+	frame.move_child(overlay, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
 
 
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.

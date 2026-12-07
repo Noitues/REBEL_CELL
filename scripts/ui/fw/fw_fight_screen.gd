@@ -14,7 +14,7 @@ var _wheel_stamp: String = ""
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_args = parse_args(OS.get_cmdline_user_args())
 	view = FwFightView.new()
 	view.name = "FightView"
