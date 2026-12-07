@@ -127,6 +127,8 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 		var raw: String = f.get_as_text()
 		if die_cut_px > 0.0:
 			raw = _restroke_die_cut(raw, die_cut_px)
+		if rel.begins_with("vector/wheel/") and rel.ends_with("/wedge_st.svg"):
+			raw = _fill_biohazard(raw, rel)
 		var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
 		for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
 			svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
@@ -135,6 +137,41 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[key] = tex
 	return tex
+
+
+## FW5 item 1: the biohazard (VIRUS) glyphs of a wheel role layer. The kit draws them under luminance masks, which Godot's rasteriser
+## renders with fill and ink swapped, and its wedge_st layer holds the wedge markers' glyphs as empty groups. Every glyph is rebuilt as
+## mask-free vector paths (FwBioGlyph) in the colours the kit gives it; an empty one takes its colours from the same glyph (same order)
+## in the still's full.svg.
+static func _fill_biohazard(svg: String, rel: String) -> String:
+	const OPEN := "<g transform=\"translate(0,4) scale(0.56)\">"
+	var f := FileAccess.open("%s/%s/full.svg" % [KIT_DIR, rel.get_base_dir()], FileAccess.READ)
+	if f == null or not svg.contains(OPEN):
+		return svg
+	var full_parts: PackedStringArray = f.get_as_text().split(OPEN)
+	var fill_re := RegEx.new()
+	fill_re.compile("fill=\"(#[0-9a-fA-F]+)\"")
+	var stroke_re := RegEx.new()
+	stroke_re.compile("stroke=\"(#[0-9a-fA-F]+)\"")
+	var parts: PackedStringArray = svg.split(OPEN)
+	var out: String = parts[0]
+	for n in range(1, parts.size()):
+		var part: String = parts[n]
+		var empty: bool = part.begins_with("<g mask=") and part.substr(0, part.find("</g>")).count("<path") == 0
+		var src: String = full_parts[n] if empty and n < full_parts.size() else part
+		var cut_src: int = src.find("</g></g>")
+		var cut_here: int = (part.find("</g>") + 4) if empty else (part.find("</g></g>") + 8)
+		if cut_src < 0 or cut_here < 4:
+			out += OPEN + part
+			continue
+		var head: String = src.substr(0, cut_src)
+		var fills: Array[RegExMatch] = fill_re.search_all(head)
+		var strokes: Array[RegExMatch] = stroke_re.search_all(head)
+		if fills.size() < 2 or strokes.is_empty():
+			out += OPEN + part
+			continue
+		out += OPEN + FwBioGlyph.body(fills[0].get_string(1), fills[1].get_string(1), strokes[strokes.size() - 1].get_string(1)) + "</g>" + part.substr(cut_here)
+	return out
 
 
 ## The die-cut SVGs stroke the sticker outline with the paper colour at DIE_CUT_SW_UNITS (sticker units); the border beyond the ink
