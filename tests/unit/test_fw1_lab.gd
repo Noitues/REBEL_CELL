@@ -129,6 +129,20 @@ func _type_of(v: FwWheelView, idx: int) -> String:
 	return ""
 
 
+func test_halftone_layer_has_dots_and_text_strokes_are_wide() -> void:
+	var ht: Texture2D = FwKit.card_layer("FORTIFY", "halftone")
+	assert_not_null(ht)
+	var img: Image = ht.get_image()
+	var tones: Dictionary = {}
+	for y in range(100, 140):
+		for x in range(100, 140):
+			tones[img.get_pixel(x, y).to_html()] = true
+	assert_gt(tones.size(), 2, "the pattern dots are drawn (more than one tone inside the shield)")
+	var rows: Array[Dictionary] = FwSvgText.items("idle", "wedge_ink")
+	assert_gt(rows.size(), 0)
+	assert_eq(FwSvgText.STROKE_STEPS, 16)
+
+
 func test_kit_fonts_are_the_real_families() -> void:
 	var stencil: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
 	assert_true(stencil is FontVariation, "stencil is a variable font at wght 900")

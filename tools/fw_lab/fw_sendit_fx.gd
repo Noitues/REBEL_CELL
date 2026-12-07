@@ -79,7 +79,7 @@ func _draw() -> void:
 		Pass.TOP:
 			_draw_overlays()
 			_draw_outlines()
-			_draw_rings()
+			# the flash rings and impact rings are `ring` placements now (FwPlacements, FW4), drawn there with their own stroke and blend
 
 
 func _draw_dim() -> void:

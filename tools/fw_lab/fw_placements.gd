@@ -6,7 +6,8 @@ extends Node2D
 ## is NOT read from here: FwWedgePaint places those with the port's seeds. Rubber stamps, glyph shapes, rects and text of the top
 ## pass are not redrawn (FW3 report). Views never change state: this only draws.
 
-const DRAWN_CLASSES: Array[String] = ["splat_disc", "blob", "spark_line", "stamp"]
+const DRAWN_CLASSES: Array[String] = ["splat_disc", "blob", "spark_line", "stamp", "shape", "ring", "rect", "text"]
+const RING_SEGMENTS := 64
 const SPARK_WIDTH := 1.4
 
 static var _shape_cache: Dictionary = {}
@@ -50,13 +51,19 @@ static func draw_items(ci: CanvasItem, list: Array[Dictionary]) -> void:
 			"spark_line":
 				var a: float = deg_to_rad(float(it.get("rot_deg", 0.0)))
 				ci.draw_line(pos, pos + Vector2(cos(a), sin(a)) * sc, col, SPARK_WIDTH, true)
-			"stamp":
-				# the rubber stamp's body (shape_01 = three full circles) filled and stroked in the stamp colour: a solid blob
-				var half_w: float = float((it.get("outline", {}) as Dictionary).get("width_px", 0.0)) * 0.5
-				var rot_s: float = deg_to_rad(float(it.get("rot_deg", 0.0)))
-				var piv: Vector2 = _pivot(String(it.get("sprite", "")))
-				for c: Vector3 in _circles(String(it.get("sprite", ""))):
-					ci.draw_circle(pos + (Vector2(c.x, c.y) - piv).rotated(rot_s) * sc, c.z * sc + half_w, col)
+			"stamp", "shape":
+				_draw_path_sprite(ci, it, pos, sc, col)
+			"ring":
+				# disc_ring: a unit circle outline, scale = radius px (the stroke width is in px)
+				ci.draw_arc(pos, sc, 0.0, TAU, RING_SEGMENTS, col, float(it.get("stroke_width_px", 1.0)), true)
+			"rect":
+				_draw_rect(ci, it, pos, col)
+			"text":
+				var font: Font = FwKit.font_for(_family(String(it.get("font_family", ""))), 700)
+				var fs: int = int(roundf(float(it.get("font_size", 16.0)) * sc))
+				var txt: String = String(it.get("text", ""))
+				var w: float = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+				ci.draw_string(font, pos + Vector2(-w * 0.5, 0.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 			"blob":
 				var poly: PackedVector2Array = _shape(String(it.get("sprite", "")))
 				if poly.size() >= 3:
@@ -66,6 +73,73 @@ static func draw_items(ci: CanvasItem, list: Array[Dictionary]) -> void:
 					for q in poly:
 						out.append(pos + (q - pivot).rotated(rot) * sc)
 					ci.draw_colored_polygon(out, col)
+
+
+static func _family(raw: String) -> String:
+	return raw.replace("\"", "").replace("&quot;", "").split(",")[0].strip_edges()
+
+
+## A filled rect (scale_xy = w, h px about the centre, rot_deg) with its outline.
+static func _draw_rect(ci: CanvasItem, it: Dictionary, pos: Vector2, col: Color) -> void:
+	var sxy: Array = it.get("scale_xy", [1.0, 1.0])
+	var wh := Vector2(float(sxy[0]), float(sxy[1]))
+	ci.draw_set_transform(pos, deg_to_rad(float(it.get("rot_deg", 0.0))), Vector2.ONE)
+	ci.draw_rect(Rect2(-wh * 0.5, wh), col)
+	var ol: Dictionary = it.get("outline", {})
+	if float(ol.get("width_px", 0.0)) > 0.0:
+		ci.draw_rect(Rect2(-wh * 0.5, wh), Color(Color.from_string(String(ol.get("colour", "#fff")), Color.WHITE), float(ol.get("alpha", 1.0))), false, float(ol["width_px"]))
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## A path sprite (atlas shape_NN) drawn through Godot's SVG rasteriser so even-odd fills (the stamp's overlapping circles cut each
+## other out), arcs and strokes come out as the kit draws them. Fill-mode sprites get a fill (the placement colour) and, when
+## the placement has an outline, a stroke in the outline colour; stroke-mode sprites are stroked at stroke_width_px.
+static func _draw_path_sprite(ci: CanvasItem, it: Dictionary, pos: Vector2, sc: float, col: Color) -> void:
+	var sprite: String = String(it.get("sprite", ""))
+	var spec: Dictionary = _atlas().get(sprite, {})
+	if String(spec.get("kind", "")) != "path" or String(spec.get("d", "")) == "":
+		return
+	var rot: float = deg_to_rad(float(it.get("rot_deg", 0.0)))
+	var piv: Vector2 = _pivot(sprite)
+	ci.draw_set_transform(pos, rot, Vector2.ONE)
+	var ol: Dictionary = it.get("outline", {})
+	var fill_mode: bool = String(spec.get("mode", "")) == "fill"
+	if fill_mode:
+		var ow: float = float(ol.get("width_px", 0.0))
+		# a stamp is two passes: the inked outline of its circles (outline > 0), then the even-odd body whose overlaps are the
+		# glyph's cut-outs (outline 0); filling the first pass too turned the glyph into a solid blob (FW4)
+		if String(it.get("class", "")) != "stamp" or ow <= 0.0:
+			_blit(ci, sprite, spec, sc, 0.0, piv, col)
+		if ow > 0.0:
+			_blit(ci, sprite, spec, sc, ow * sc, piv, Color(Color.from_string(String(ol.get("colour", "#fff")), Color.WHITE), float(ol.get("alpha", 1.0))), true)
+	else:
+		var sw: float = float(it.get("stroke_width_px", 1.0))
+		_blit(ci, sprite, spec, sc, sw * sc, piv, col, true)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+static func _blit(ci: CanvasItem, sprite: String, spec: Dictionary, sc: float, stroke_px: float, piv: Vector2, col: Color, stroke_only: bool = false) -> void:
+	var key: String = "t:%s:%.3f:%.2f:%s" % [sprite, sc, stroke_px, stroke_only]
+	if not _shape_cache.has(key):
+		var bb: Array = spec["bbox_local"]
+		var pad: float = stroke_px / sc * 0.5 + 2.0 / sc
+		var x0: float = float(bb[0]) - pad
+		var y0: float = float(bb[1]) - pad
+		var w_u: float = float(bb[2]) - float(bb[0]) + 2.0 * pad
+		var h_u: float = float(bb[3]) - float(bb[1]) + 2.0 * pad
+		var wpx: int = maxi(int(ceilf(w_u * sc)), 1)
+		var hpx: int = maxi(int(ceilf(h_u * sc)), 1)
+		var paint: String = "fill=\"none\" stroke=\"#ffffff\" stroke-width=\"%f\" stroke-linejoin=\"round\" stroke-linecap=\"round\"" % (stroke_px / sc) if stroke_only else "fill=\"#ffffff\" fill-rule=\"evenodd\""
+		var svg: String = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"%f %f %f %f\"><path d=\"%s\" %s/></svg>" % [wpx, hpx, x0, y0, w_u, h_u, String(spec["d"]), paint]
+		var img := Image.new()
+		var tex: ImageTexture = null
+		if img.load_svg_from_string(svg, 1.0) == OK:
+			img.convert(Image.FORMAT_RGBA8)
+			tex = ImageTexture.create_from_image(img)
+		_shape_cache[key] = {"tex": tex, "off": (Vector2(x0, y0) - piv) * sc}
+	var e: Dictionary = _shape_cache[key]
+	if e["tex"] != null:
+		ci.draw_texture(e["tex"] as Texture2D, e["off"] as Vector2, col)
 
 
 static func _atlas() -> Dictionary:

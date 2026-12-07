@@ -107,6 +107,10 @@ static func layer(still: String, role: String) -> Texture2D:
 ## One role layer of a card (kit/vector/<ID>/<role>.svg), same rasteriser as layer(). The die cut (and its shadow silhouette) is
 ## re-stroked so the paper border is DIE_CUT_PX wide (designer ruling 2026-12-06: 5 px, not the generator's 5.9).
 static func card_layer(card_id: String, role: String) -> Texture2D:
+	if role == "halftone":
+		var ht: Texture2D = halftone_texture("vector/%s/%s.svg" % [card_id, role])
+		if ht != null:
+			return ht
 	return svg_texture("vector/%s/%s.svg" % [card_id, role], DIE_CUT_PX if role == "die_cut" or role == "shadow" else 0.0)
 
 
@@ -153,6 +157,76 @@ static func _flatten_patterns(svg: String) -> String:
 		var mean: Color = Color(m.get_string(4)).lerp(Color(m.get_string(6)), clampf(share, 0.0, 1.0))
 		svg = svg.replace("url(#%s)" % m.get_string(1), "#" + mean.to_html(false))
 	return svg
+
+
+## The halftone layer with its dots (UNREACHABLE item 3: the dots are a texture sampled in the sticker's own UV, not a flat tone).
+## ThorVG paints no <pattern>, so each pattern is rebuilt here: the layer is rasterised once per pattern with only that pattern's
+## shapes kept (flat white = coverage), then every covered pixel is coloured by the pattern cell it falls in: the sticker group's
+## scale carries the pattern from user space (cell units) to pixels, patternTransform rotates the grid. Null when the file has no pattern.
+static func halftone_texture(rel: String) -> Texture2D:
+	var key: String = "halftone:" + rel
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var f := FileAccess.open("%s/%s" % [KIT_DIR, rel], FileAccess.READ)
+	if f == null:
+		return null
+	var raw: String = f.get_as_text()
+	var pre := RegEx.new()
+	pre.compile("<pattern id=\"([^\"]+)\" width=\"([0-9.]+)\" height=\"([0-9.]+)\"[^>]*rotate\\(([-0-9.]+)\\)\"><rect[^>]*fill=\"(#[0-9a-fA-F]+)\"/><circle cx=\"([0-9.]+)\" cy=\"([0-9.]+)\" r=\"([0-9.]+)\" fill=\"(#[0-9a-fA-F]+)\"/></pattern>")
+	var pats: Array[RegExMatch] = pre.search_all(raw)
+	if pats.is_empty():
+		return null
+	var body_at: int = raw.find("</defs>")
+	var scale_re := RegEx.new()
+	scale_re.compile("<g transform=\"[^\"]*?scale\\(([0-9.]+)\\)[^\"]*\">")
+	var first_use: int = raw.find("fill=\"url(#", body_at)
+	var unit: float = 1.0   # the user-space unit in px at the pattern: every scale on the open groups above the first patterned shape
+	var origin := Vector2(144.0, 144.0)
+	for m in scale_re.search_all(raw.substr(body_at, first_use - body_at)):
+		unit *= float(m.get_string(1))
+	var tr_re := RegEx.new()
+	tr_re.compile("<g transform=\"translate\\(([-0-9.]+),([-0-9.]+)\\)")
+	var tm: RegExMatch = tr_re.search(raw.substr(body_at))
+	if tm != null:
+		origin = Vector2(float(tm.get_string(1)), float(tm.get_string(2)))
+	var out: Image = null
+	for pm in pats:
+		var id: String = pm.get_string(1)
+		var svg: String = raw
+		for other in pats:
+			var oid: String = other.get_string(1)
+			svg = svg.replace("fill=\"url(#%s)\"" % oid, "fill=\"#ffffff\"" if oid == id else "fill=\"none\"")
+		var img := Image.new()
+		if img.load_svg_from_string(svg, 1.0) != OK:
+			continue
+		img.convert(Image.FORMAT_RGBA8)
+		if out == null:
+			out = Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+		var cell := Vector2(float(pm.get_string(2)), float(pm.get_string(3)))
+		var rot: float = deg_to_rad(float(pm.get_string(4)))
+		var dot_c := Vector2(float(pm.get_string(6)), float(pm.get_string(7)))
+		var dot_r: float = float(pm.get_string(8))
+		var base := Color(pm.get_string(5))
+		var dot := Color(pm.get_string(9))
+		for y in img.get_height():
+			for x in img.get_width():
+				var cov: float = img.get_pixel(x, y).a
+				if cov <= 0.0:
+					continue
+				var u: Vector2 = (Vector2(float(x) + 0.5, float(y) + 0.5) - origin) / unit
+				var q: Vector2 = u.rotated(-rot)
+				var l := Vector2(fposmod(q.x, cell.x), fposmod(q.y, cell.y))
+				var d: float = l.distance_to(dot_c)
+				var dc: float = clampf((dot_r - d) * unit + 0.5, 0.0, 1.0)
+				var col: Color = base.lerp(dot, dc)
+				col.a = cov
+				var under: Color = out.get_pixel(x, y)
+				out.set_pixel(x, y, under.blend(col) if under.a > 0.0 else col)
+	if out == null:
+		return null
+	var tex: ImageTexture = ImageTexture.create_from_image(out)
+	_tex_cache[key] = tex
+	return tex
 
 
 ## An icon PNG from refs/icons (kit/icons/<name>.png, 256 px = 2x of the 128 px 1x icon, viewBox 128 for size 100).
