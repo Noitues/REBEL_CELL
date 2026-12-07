@@ -1353,5 +1353,3365 @@
   "CORP_FX": "wv4",
   "DRIP_MODE": "pool",
   "forecast_arches": true
+ },
+ "sendit_lighting": {
+  "params": {
+   "F4": {
+    "bloom": 4,
+    "bloomL": 12,
+    "flash": 0.12,
+    "spark": 0.32,
+    "shake": 0.2,
+    "glitch": 0.16,
+    "sweep": 0.2,
+    "glint": 0.35
+   },
+   "dim_rule": "frame3: (threat?.68:.52)*dimK on the wedges the active beat does not involve",
+   "CORP_FX": "wv4"
+  },
+  "dim_alpha_per_wedge": [
+   0,
+   0,
+   0,
+   0.52,
+   0.52,
+   0,
+   0,
+   0,
+   0,
+   0.52,
+   0.52,
+   0
+  ],
+  "glows": [
+   {
+    "fx": null,
+    "colour": "#ff2a5f",
+    "radius_basis": "circle r",
+    "radius_px": 16.7,
+    "blur_std": 9,
+    "intensity": 0.32,
+    "blend": "normal",
+    "centre": [
+     1037,
+     334.6
+    ],
+    "wedge": 0
+   },
+   {
+    "fx": null,
+    "colour": "#ffb21f",
+    "radius_basis": "circle r",
+    "radius_px": 24,
+    "blur_std": 9,
+    "intensity": 0.62,
+    "blend": "normal",
+    "centre": [
+     1108.9,
+     366.8
+    ],
+    "wedge": 1
+   },
+   {
+    "fx": null,
+    "colour": "#ffb21f",
+    "radius_basis": "circle r",
+    "radius_px": 24,
+    "blur_std": 9,
+    "intensity": 0.62,
+    "blend": "normal",
+    "centre": [
+     946.8,
+     288.5
+    ],
+    "wedge": 11
+   }
+  ],
+  "flash_rings": [],
+  "scan_rings": [],
+  "white_outlines": [
+   {
+    "fx": null,
+    "colour": "#fff",
+    "width_px": 12,
+    "alpha": 0.92,
+    "wedge": 8
+   },
+   {
+    "fx": null,
+    "colour": "#fff",
+    "width_px": 12,
+    "alpha": 0.92,
+    "wedge": 11
+   }
+  ],
+  "overlays": [
+   {
+    "fx": null,
+    "colour": "#b052ff",
+    "alpha": 0.85,
+    "wedge": 8,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#b052ff",
+    "alpha": 0.85,
+    "wedge": 11,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#ff2a5f",
+    "alpha": 1,
+    "wedge": 1,
+    "blend": "normal"
+   },
+   {
+    "fx": null,
+    "colour": "#ff2a5f",
+    "alpha": 1,
+    "wedge": 11,
+    "blend": "normal"
+   }
+  ],
+  "elements": [
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.85,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     693.9,
+     427.9,
+     768,
+     503
+    ],
+    "centre": [
+     731,
+     465.4
+    ],
+    "wedge": 8,
+    "d_len": 373,
+    "kind": "overlay"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     704.5,
+     493.2,
+     706.7,
+     495.4
+    ],
+    "centre": [
+     705.6,
+     494.3
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 705.6,
+     "cy": 494.3,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.66,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     734.1,
+     447.6,
+     736.9,
+     450.4
+    ],
+    "centre": [
+     735.5,
+     449
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 735.5,
+     "cy": 449,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.9,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     763.7,
+     487.5,
+     770.5,
+     494.3
+    ],
+    "centre": [
+     767.1,
+     490.9
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 767.1,
+     "cy": 490.9,
+     "r": 3.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.96,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     717.3,
+     453.5,
+     719.5,
+     455.7
+    ],
+    "centre": [
+     718.4,
+     454.6
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 718.4,
+     "cy": 454.6,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#4d5bff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.75,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     746.1,
+     439.7,
+     748.5,
+     442.1
+    ],
+    "centre": [
+     747.3,
+     440.9
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 747.3,
+     "cy": 440.9,
+     "r": 1.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.8,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     686.7,
+     444.3,
+     689.7,
+     447.3
+    ],
+    "centre": [
+     688.2,
+     445.8
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 688.2,
+     "cy": 445.8,
+     "r": 1.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.89,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     718.9,
+     442.4,
+     721.1,
+     444.6
+    ],
+    "centre": [
+     720,
+     443.5
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 720,
+     "cy": 443.5,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.95,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     715.8,
+     449.8,
+     718.4,
+     452.4
+    ],
+    "centre": [
+     717.1,
+     451.1
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 717.1,
+     "cy": 451.1,
+     "r": 1.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#4d5bff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.85,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     776.3,
+     428.1,
+     780.9,
+     432.7
+    ],
+    "centre": [
+     778.6,
+     430.4
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 778.6,
+     "cy": 430.4,
+     "r": 2.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.71,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     750,
+     458.6,
+     752.6,
+     461.2
+    ],
+    "centre": [
+     751.3,
+     459.9
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 751.3,
+     "cy": 459.9,
+     "r": 1.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.81,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     714.4,
+     455.4,
+     718,
+     459
+    ],
+    "centre": [
+     716.2,
+     457.2
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 716.2,
+     "cy": 457.2,
+     "r": 1.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.87,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     755.3,
+     454.7,
+     757.3,
+     456.7
+    ],
+    "centre": [
+     756.3,
+     455.7
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 756.3,
+     "cy": 455.7,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.68,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     775.5,
+     505.6,
+     783.5,
+     513.6
+    ],
+    "centre": [
+     779.5,
+     509.6
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 779.5,
+     "cy": 509.6,
+     "r": 4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.79,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     657.5,
+     484.5,
+     660.9,
+     487.9
+    ],
+    "centre": [
+     659.2,
+     486.2
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 659.2,
+     "cy": 486.2,
+     "r": 1.7
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.78,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     784.8,
+     525.4,
+     788,
+     528.6
+    ],
+    "centre": [
+     786.4,
+     527
+    ],
+    "wedge": 7,
+    "circle": {
+     "cx": 786.4,
+     "cy": 527,
+     "r": 1.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.97,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     749,
+     456.9,
+     751,
+     458.9
+    ],
+    "centre": [
+     750,
+     457.9
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 750,
+     "cy": 457.9,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.76,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     730.1,
+     449.7,
+     731.7,
+     451.3
+    ],
+    "centre": [
+     730.9,
+     450.5
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 730.9,
+     "cy": 450.5,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.91,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     683.9,
+     499.6,
+     686.9,
+     502.6
+    ],
+    "centre": [
+     685.4,
+     501.1
+    ],
+    "wedge": 8,
+    "circle": {
+     "cx": 685.4,
+     "cy": 501.1,
+     "r": 1.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.85,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     930.3,
+     209.3,
+     991.4,
+     268.8
+    ],
+    "centre": [
+     960.9,
+     239
+    ],
+    "wedge": 11,
+    "d_len": 373,
+    "kind": "overlay"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.71,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     895.5,
+     259.5,
+     901.9,
+     265.9
+    ],
+    "centre": [
+     898.7,
+     262.7
+    ],
+    "wedge": 10,
+    "circle": {
+     "cx": 898.7,
+     "cy": 262.7,
+     "r": 3.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.82,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     952.5,
+     255.2,
+     956.7,
+     259.4
+    ],
+    "centre": [
+     954.6,
+     257.3
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 954.6,
+     "cy": 257.3,
+     "r": 2.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.64,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     948.5,
+     190.4,
+     953.3,
+     195.2
+    ],
+    "centre": [
+     950.9,
+     192.8
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 950.9,
+     "cy": 192.8,
+     "r": 2.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.85,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     958.1,
+     255.4,
+     964.5,
+     261.8
+    ],
+    "centre": [
+     961.3,
+     258.6
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 961.3,
+     "cy": 258.6,
+     "r": 3.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.9,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     949.4,
+     263.1,
+     954.6,
+     268.3
+    ],
+    "centre": [
+     952,
+     265.7
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 952,
+     "cy": 265.7,
+     "r": 2.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.73,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     981.7,
+     272.8,
+     983.9,
+     275
+    ],
+    "centre": [
+     982.8,
+     273.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 982.8,
+     "cy": 273.9,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.99,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1000.1,
+     240.6,
+     1003.3,
+     243.8
+    ],
+    "centre": [
+     1001.7,
+     242.2
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 1001.7,
+     "cy": 242.2,
+     "r": 1.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#4d5bff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.93,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     985.5,
+     236.7,
+     992.1,
+     243.3
+    ],
+    "centre": [
+     988.8,
+     240
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 988.8,
+     "cy": 240,
+     "r": 3.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.67,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     957.3,
+     255.1,
+     958.9,
+     256.7
+    ],
+    "centre": [
+     958.1,
+     255.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 958.1,
+     "cy": 255.9,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#4d5bff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.88,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     940.2,
+     218.3,
+     944.4,
+     222.5
+    ],
+    "centre": [
+     942.3,
+     220.4
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 942.3,
+     "cy": 220.4,
+     "r": 2.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.93,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     974.2,
+     248.1,
+     977,
+     250.9
+    ],
+    "centre": [
+     975.6,
+     249.5
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 975.6,
+     "cy": 249.5,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.75,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     935.8,
+     235.8,
+     941.8,
+     241.8
+    ],
+    "centre": [
+     938.8,
+     238.8
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 938.8,
+     "cy": 238.8,
+     "r": 3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.65,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     974.5,
+     235.9,
+     977.1,
+     238.5
+    ],
+    "centre": [
+     975.8,
+     237.2
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 975.8,
+     "cy": 237.2,
+     "r": 1.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.77,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     947.4,
+     223,
+     949.8,
+     225.4
+    ],
+    "centre": [
+     948.6,
+     224.2
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 948.6,
+     "cy": 224.2,
+     "r": 1.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.73,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     947.9,
+     209,
+     953.1,
+     214.2
+    ],
+    "centre": [
+     950.5,
+     211.6
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 950.5,
+     "cy": 211.6,
+     "r": 2.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.66,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     981.7,
+     232.3,
+     984.5,
+     235.1
+    ],
+    "centre": [
+     983.1,
+     233.7
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 983.1,
+     "cy": 233.7,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#1fe0ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.72,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     961,
+     254,
+     965,
+     258
+    ],
+    "centre": [
+     963,
+     256
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 963,
+     "cy": 256,
+     "r": 2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#b052ff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.94,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     927.6,
+     250.3,
+     929.2,
+     251.9
+    ],
+    "centre": [
+     928.4,
+     251.1
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 928.4,
+     "cy": 251.1,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1082.2,
+     354.5,
+     1139.5,
+     410
+    ],
+    "centre": [
+     1110.8,
+     382.3
+    ],
+    "wedge": 1,
+    "d_len": 404,
+    "kind": "overlay"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.66,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1076.6,
+     381.5,
+     1081.8,
+     386.7
+    ],
+    "centre": [
+     1079.2,
+     384.1
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1079.2,
+     "cy": 384.1,
+     "r": 2.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.88,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1136.6,
+     413.5,
+     1138.2,
+     415.1
+    ],
+    "centre": [
+     1137.4,
+     414.3
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1137.4,
+     "cy": 414.3,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.85,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1132.6,
+     382.2,
+     1135.6,
+     385.2
+    ],
+    "centre": [
+     1134.1,
+     383.7
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1134.1,
+     "cy": 383.7,
+     "r": 1.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.95,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1124.5,
+     382.5,
+     1133.1,
+     391.1
+    ],
+    "centre": [
+     1128.8,
+     386.8
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1128.8,
+     "cy": 386.8,
+     "r": 4.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.93,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1088.3,
+     391.4,
+     1090.1,
+     393.2
+    ],
+    "centre": [
+     1089.2,
+     392.3
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1089.2,
+     "cy": 392.3,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.98,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1118.5,
+     324.6,
+     1121.7,
+     327.8
+    ],
+    "centre": [
+     1120.1,
+     326.2
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1120.1,
+     "cy": 326.2,
+     "r": 1.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.86,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1081.2,
+     363.4,
+     1083,
+     365.2
+    ],
+    "centre": [
+     1082.1,
+     364.3
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1082.1,
+     "cy": 364.3,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.7,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1093.6,
+     386.8,
+     1099.4,
+     392.6
+    ],
+    "centre": [
+     1096.5,
+     389.7
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1096.5,
+     "cy": 389.7,
+     "r": 2.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.89,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1118.2,
+     429.6,
+     1123.2,
+     434.6
+    ],
+    "centre": [
+     1120.7,
+     432.1
+    ],
+    "wedge": 2,
+    "circle": {
+     "cx": 1120.7,
+     "cy": 432.1,
+     "r": 2.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.65,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1120.9,
+     350,
+     1122.9,
+     352
+    ],
+    "centre": [
+     1121.9,
+     351
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1121.9,
+     "cy": 351,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.78,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1071.6,
+     362.1,
+     1073.4,
+     363.9
+    ],
+    "centre": [
+     1072.5,
+     363
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1072.5,
+     "cy": 363,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.9,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1061.5,
+     387.5,
+     1065.7,
+     391.7
+    ],
+    "centre": [
+     1063.6,
+     389.6
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1063.6,
+     "cy": 389.6,
+     "r": 2.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.99,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1113.2,
+     426.1,
+     1116.4,
+     429.3
+    ],
+    "centre": [
+     1114.8,
+     427.7
+    ],
+    "wedge": 2,
+    "circle": {
+     "cx": 1114.8,
+     "cy": 427.7,
+     "r": 1.6
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.78,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1133.9,
+     351.9,
+     1135.7,
+     353.7
+    ],
+    "centre": [
+     1134.8,
+     352.8
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1134.8,
+     "cy": 352.8,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.8,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1095.3,
+     388.2,
+     1099.7,
+     392.6
+    ],
+    "centre": [
+     1097.5,
+     390.4
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1097.5,
+     "cy": 390.4,
+     "r": 2.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.93,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1160.3,
+     377.7,
+     1166.7,
+     384.1
+    ],
+    "centre": [
+     1163.5,
+     380.9
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1163.5,
+     "cy": 380.9,
+     "r": 3.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.84,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1140.7,
+     416.1,
+     1142.5,
+     417.9
+    ],
+    "centre": [
+     1141.6,
+     417
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1141.6,
+     "cy": 417,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.87,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1120.7,
+     356.7,
+     1126.1,
+     362.1
+    ],
+    "centre": [
+     1123.4,
+     359.4
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1123.4,
+     "cy": 359.4,
+     "r": 2.7
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.81,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1117,
+     410.4,
+     1120.6,
+     414
+    ],
+    "centre": [
+     1118.8,
+     412.2
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1118.8,
+     "cy": 412.2,
+     "r": 1.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.83,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1133.7,
+     338.3,
+     1138.5,
+     343.1
+    ],
+    "centre": [
+     1136.1,
+     340.7
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1136.1,
+     "cy": 340.7,
+     "r": 2.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.73,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1085.6,
+     309.7,
+     1087.8,
+     311.9
+    ],
+    "centre": [
+     1086.7,
+     310.8
+    ],
+    "wedge": 0,
+    "circle": {
+     "cx": 1086.7,
+     "cy": 310.8,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.8,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1125.9,
+     431.2,
+     1135.3,
+     440.6
+    ],
+    "centre": [
+     1130.6,
+     435.9
+    ],
+    "wedge": 2,
+    "circle": {
+     "cx": 1130.6,
+     "cy": 435.9,
+     "r": 4.7
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.79,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1105.2,
+     437.8,
+     1107.2,
+     439.8
+    ],
+    "centre": [
+     1106.2,
+     438.8
+    ],
+    "wedge": 2,
+    "circle": {
+     "cx": 1106.2,
+     "cy": 438.8,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.76,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1093.1,
+     387.1,
+     1095.5,
+     389.5
+    ],
+    "centre": [
+     1094.3,
+     388.3
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1094.3,
+     "cy": 388.3,
+     "r": 1.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": null,
+    "stroke": "#ff2a5f",
+    "stroke_width": 5,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1118.4,
+     394,
+     1119.4,
+     414.1
+    ],
+    "centre": [
+     1118.9,
+     404.1
+    ],
+    "wedge": 1,
+    "d_len": 27,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1115,
+     409.7,
+     1123.8,
+     418.5
+    ],
+    "centre": [
+     1119.4,
+     414.1
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1119.4,
+     "cy": 414.1,
+     "r": 4.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     937.6,
+     269.6,
+     982.6,
+     320.7
+    ],
+    "centre": [
+     960.1,
+     295.2
+    ],
+    "wedge": 11,
+    "d_len": 373,
+    "kind": "overlay"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.66,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     996.5,
+     278.3,
+     1000.5,
+     282.3
+    ],
+    "centre": [
+     998.5,
+     280.3
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 998.5,
+     "cy": 280.3,
+     "r": 2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.62,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     950.5,
+     307.6,
+     957.1,
+     314.2
+    ],
+    "centre": [
+     953.8,
+     310.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 953.8,
+     "cy": 310.9,
+     "r": 3.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.64,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     936.7,
+     278.9,
+     939.5,
+     281.7
+    ],
+    "centre": [
+     938.1,
+     280.3
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 938.1,
+     "cy": 280.3,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.84,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     967.6,
+     310.1,
+     973,
+     315.5
+    ],
+    "centre": [
+     970.3,
+     312.8
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 970.3,
+     "cy": 312.8,
+     "r": 2.7
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.69,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1006.1,
+     271.4,
+     1007.7,
+     273
+    ],
+    "centre": [
+     1006.9,
+     272.2
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 1006.9,
+     "cy": 272.2,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.82,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     982.3,
+     322.4,
+     984.3,
+     324.4
+    ],
+    "centre": [
+     983.3,
+     323.4
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 983.3,
+     "cy": 323.4,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     977.8,
+     330.9,
+     980.8,
+     333.9
+    ],
+    "centre": [
+     979.3,
+     332.4
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 979.3,
+     "cy": 332.4,
+     "r": 1.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.68,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     918.3,
+     275.2,
+     920.5,
+     277.4
+    ],
+    "centre": [
+     919.4,
+     276.3
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 919.4,
+     "cy": 276.3,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     977.8,
+     288.7,
+     980.2,
+     291.1
+    ],
+    "centre": [
+     979,
+     289.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 979,
+     "cy": 289.9,
+     "r": 1.2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.88,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     952.2,
+     312.9,
+     956.8,
+     317.5
+    ],
+    "centre": [
+     954.5,
+     315.2
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 954.5,
+     "cy": 315.2,
+     "r": 2.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.93,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     977,
+     300,
+     981,
+     304
+    ],
+    "centre": [
+     979,
+     302
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 979,
+     "cy": 302,
+     "r": 2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.7,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     952.3,
+     345.6,
+     954.5,
+     347.8
+    ],
+    "centre": [
+     953.4,
+     346.7
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 953.4,
+     "cy": 346.7,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.76,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     973.2,
+     316,
+     979.2,
+     322
+    ],
+    "centre": [
+     976.2,
+     319
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 976.2,
+     "cy": 319,
+     "r": 3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.65,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     951.6,
+     319.9,
+     955.6,
+     323.9
+    ],
+    "centre": [
+     953.6,
+     321.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 953.6,
+     "cy": 321.9,
+     "r": 2
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.61,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     968.6,
+     268.2,
+     972,
+     271.6
+    ],
+    "centre": [
+     970.3,
+     269.9
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 970.3,
+     "cy": 269.9,
+     "r": 1.7
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.71,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     964.9,
+     312.9,
+     967.7,
+     315.7
+    ],
+    "centre": [
+     966.3,
+     314.3
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 966.3,
+     "cy": 314.3,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.77,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     911.3,
+     330.1,
+     913.3,
+     332.1
+    ],
+    "centre": [
+     912.3,
+     331.1
+    ],
+    "wedge": 10,
+    "circle": {
+     "cx": 912.3,
+     "cy": 331.1,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.97,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     945.3,
+     323.3,
+     948.1,
+     326.1
+    ],
+    "centre": [
+     946.7,
+     324.7
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 946.7,
+     "cy": 324.7,
+     "r": 1.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.94,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     940.6,
+     299.4,
+     942.8,
+     301.6
+    ],
+    "centre": [
+     941.7,
+     300.5
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 941.7,
+     "cy": 300.5,
+     "r": 1.1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffd21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.69,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     897.2,
+     290.4,
+     901.8,
+     295
+    ],
+    "centre": [
+     899.5,
+     292.7
+    ],
+    "wedge": 10,
+    "circle": {
+     "cx": 899.5,
+     "cy": 292.7,
+     "r": 2.3
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.97,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     930.9,
+     317.1,
+     932.9,
+     319.1
+    ],
+    "centre": [
+     931.9,
+     318.1
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 931.9,
+     "cy": 318.1,
+     "r": 1
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff3fc0",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.82,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     1010.9,
+     287.2,
+     1013.9,
+     290.2
+    ],
+    "centre": [
+     1012.4,
+     288.7
+    ],
+    "wedge": 0,
+    "circle": {
+     "cx": 1012.4,
+     "cy": 288.7,
+     "r": 1.5
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff7a1a",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.99,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     897.8,
+     321.4,
+     899.6,
+     323.2
+    ],
+    "centre": [
+     898.7,
+     322.3
+    ],
+    "wedge": 10,
+    "circle": {
+     "cx": 898.7,
+     "cy": 322.3,
+     "r": 0.9
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.78,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     896.8,
+     249.2,
+     898.4,
+     250.8
+    ],
+    "centre": [
+     897.6,
+     250
+    ],
+    "wedge": 10,
+    "circle": {
+     "cx": 897.6,
+     "cy": 250,
+     "r": 0.8
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "path",
+    "fill": null,
+    "stroke": "#ff2a5f",
+    "stroke_width": 5,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     966,
+     306,
+     967,
+     326.1
+    ],
+    "centre": [
+     966.5,
+     316.1
+    ],
+    "wedge": 11,
+    "d_len": 25,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 1,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     962.6,
+     321.7,
+     971.4,
+     330.5
+    ],
+    "centre": [
+     967,
+     326.1
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 967,
+     "cy": 326.1,
+     "r": 4.4
+    },
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_under",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ff2a5f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.32,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": 9,
+    "blur_filter": "wvMist",
+    "bbox": [
+     1020.3,
+     317.9,
+     1053.7,
+     351.3
+    ],
+    "centre": [
+     1037,
+     334.6
+    ],
+    "wedge": 0,
+    "circle": {
+     "cx": 1037,
+     "cy": 334.6,
+     "r": 16.7
+    },
+    "kind": "glow"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "rect",
+    "fill": "#f4efe2",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     692.2,
+     441.7,
+     771.8,
+     494.3
+    ],
+    "centre": [
+     732,
+     468
+    ],
+    "wedge": 8,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "rect",
+    "fill": "#120a0e",
+    "stroke": "#ff2a4a",
+    "stroke_width": 3,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     696.3,
+     445.8,
+     767.7,
+     490.2
+    ],
+    "centre": [
+     732,
+     468
+    ],
+    "wedge": 8,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "#000",
+    "stroke": "#000",
+    "stroke_width": 32,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     696.9,
+     445.9,
+     741.1,
+     488
+    ],
+    "centre": [
+     719,
+     467
+    ],
+    "wedge": 8,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#000",
+    "stroke_width": 44,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     702.6,
+     453,
+     735.3,
+     485.6
+    ],
+    "centre": [
+     718.9,
+     469.3
+    ],
+    "wedge": 8,
+    "d_len": 55,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "#fff",
+    "stroke": "#fff",
+    "stroke_width": 0,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     696.9,
+     445.9,
+     741.1,
+     488
+    ],
+    "centre": [
+     719,
+     467
+    ],
+    "wedge": 8,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#fff",
+    "stroke_width": 12,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     702.6,
+     453,
+     735.3,
+     485.6
+    ],
+    "centre": [
+     718.9,
+     469.3
+    ],
+    "wedge": 8,
+    "d_len": 55,
+    "kind": "white_outline"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#000",
+    "stroke_width": 6,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     696.9,
+     445.9,
+     741.1,
+     488
+    ],
+    "centre": [
+     719,
+     467
+    ],
+    "wedge": 8,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "text",
+    "fill": "#fff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     742.3,
+     447.4,
+     761.7,
+     488
+    ],
+    "centre": [
+     752,
+     467.7
+    ],
+    "wedge": 8,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "rect",
+    "fill": "#f4efe2",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     919,
+     211.8,
+     1001,
+     268.2
+    ],
+    "centre": [
+     960,
+     240
+    ],
+    "wedge": 11,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "rect",
+    "fill": "#120a0e",
+    "stroke": "#ff2a4a",
+    "stroke_width": 3,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     923.4,
+     216.1,
+     996.6,
+     263.9
+    ],
+    "centre": [
+     960,
+     240
+    ],
+    "wedge": 11,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "#000",
+    "stroke": "#000",
+    "stroke_width": 32,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     924,
+     218.5,
+     970,
+     262.6
+    ],
+    "centre": [
+     947,
+     240.5
+    ],
+    "wedge": 11,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#000",
+    "stroke_width": 44,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     930.2,
+     225.8,
+     964.2,
+     259.9
+    ],
+    "centre": [
+     947.2,
+     242.8
+    ],
+    "wedge": 11,
+    "d_len": 55,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "#fff",
+    "stroke": "#fff",
+    "stroke_width": 0,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     924,
+     218.5,
+     970,
+     262.6
+    ],
+    "centre": [
+     947,
+     240.5
+    ],
+    "wedge": 11,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#fff",
+    "stroke_width": 12,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     930.2,
+     225.8,
+     964.2,
+     259.9
+    ],
+    "centre": [
+     947.2,
+     242.8
+    ],
+    "wedge": 11,
+    "d_len": 55,
+    "kind": "white_outline"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "path",
+    "fill": "none",
+    "stroke": "#000",
+    "stroke_width": 6,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     924,
+     218.5,
+     970,
+     262.6
+    ],
+    "centre": [
+     947,
+     240.5
+    ],
+    "wedge": 11,
+    "d_len": 335,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "text",
+    "fill": "#fff",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.92,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": null,
+    "blur_filter": null,
+    "bbox": [
+     973.5,
+     217,
+     986.2,
+     257.7
+    ],
+    "centre": [
+     979.8,
+     237.3
+    ],
+    "wedge": 11,
+    "kind": "other"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffb21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.62,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": 9,
+    "blur_filter": "wvMist",
+    "bbox": [
+     1084.9,
+     342.8,
+     1132.9,
+     390.8
+    ],
+    "centre": [
+     1108.9,
+     366.8
+    ],
+    "wedge": 1,
+    "circle": {
+     "cx": 1108.9,
+     "cy": 366.8,
+     "r": 24
+    },
+    "kind": "glow"
+   },
+   {
+    "role": "sendit_fx_top",
+    "fx": null,
+    "shape": "circle",
+    "fill": "#ffb21f",
+    "stroke": null,
+    "stroke_width": null,
+    "alpha": 0.62,
+    "stroke_alpha": null,
+    "blend": "normal",
+    "blur_std": 9,
+    "blur_filter": "wvMist",
+    "bbox": [
+     922.8,
+     264.5,
+     970.8,
+     312.5
+    ],
+    "centre": [
+     946.8,
+     288.5
+    ],
+    "wedge": 11,
+    "circle": {
+     "cx": 946.8,
+     "cy": 288.5,
+     "r": 24
+    },
+    "kind": "glow"
+   }
+  ]
  }
 }

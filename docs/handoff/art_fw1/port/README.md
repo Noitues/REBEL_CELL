@@ -27,3 +27,37 @@ nb1 = D:/rc_art/notebook_nb1 (drip_pass.gd). Sources are read-only; Edge headles
 
 ## Proof card for the Godot lab: FORTIFY (stencil 3, DEFEND leaf pictogram, NOW title colour, NOW mark). No card face has paint drips;
 the drip proof is the wheel (drips list in each _state.json, knobs in port_params.json `drips`).
+
+## New in PK2 (2026-12-06): vector layers, icons, SEND IT lighting numbers, seed-calibrated bands, fonts
+Same rule: every file is written by a rerunnable script from the generators (fw1 / wv1, read-only), nothing hand-copied. Extra rerun (about 3 min, Edge + node + network):
+    python tools/art_pipeline/port_export/export_vectors.py [--only cards,check,icons] [--ids FORTIFY,...]   # items 1, 3
+    python tools/art_pipeline/port_export/export_wheel_layers.py [--only layers,check,reseed]                   # items 2, 4 (+ reseeded renders)
+    python tools/art_pipeline/port_export/export_calibrate.py [--only masks,render,bands]                       # item 5 (needs the reseed renders)
+    python tools/art_pipeline/port_export/parity_v2.py --ref R.png --test T.png --mask M.png --bands refs/bands.json --key wheel/idle
+- refs/vector/cards/<ID>.svg (65, 288 px, transparent, = refs/cards PNG) and <ID>/<role>.svg + <ID>/layers.json. Roles in paint order: shadow, die_cut (paper rim),
+  sticker_body (ink rim), halftone (dot-pattern fills), art_items, numbers, icons, marks, title; clover cards: zine (torn paper disc + halftone), emblems (four leaves).
+  layers.json also has `items` (kind, args, 2D matrix in card px: the title transform, number / mark / icon placement), `die_cut_paths` (d + matrix) and `z_runs`
+  (paint order; a role appearing twice is interleaved, then stacking whole role files is approximate). cards_layers.json = index (61 of 65 decomposed; 4 cards draw their art
+  through a custom svg() and stay one art_items layer: see index `decomposed`). Layer SVGs keep `<text>` (Godot drops text: use `items`).
+  FORTIFY recompose (recompose_check.json, rendered in Edge, over grey 128): role stack vs full SVG mean abs 0.066 / 255, p99 1.0, 121 of 82944 px differ > 8 (the cost number is drawn last, interleaved);
+  full SVG vs refs/cards PNG mean 0.012. DRAIN (clover) 0.061; SOLDER 0.095; EXECUTE 1.72 (guillotine art, interleaved); PAYLOAD 0.027.
+- refs/vector/wheel/<still>/: full.svg, one SVG per role in paint order (backdrop, wheel_base, wedge_under, wedge_paper, wedge_paint, drips, wedge_ink, wedge_inkPen, hub, drips_hub_clip,
+  wedge_st (status stickers + buff tags), needles, sendit_dim, sendit_fx_under[_add], forecast_pen, sendit_fx_top[_add], ui), plus wedge_paper / wedge_paint / wedge_ink / wedge_st per wedge
+  (`<role>_<ii>.svg`) and layers.json (roles, leaf counts, z_runs, role notes). `_add` layers were drawn with mix-blend-mode screen (use additive). Recompose (recompose_check_wheel.json, wheel box,
+  role stack vs full SVG): idle 0.022 mean abs, ours attack 0.65, spin end 0.75, corp attack 2.57 (the SEND IT effect layers alternate normal / additive in z, so whole-layer stacking is approximate there).
+  The full SVG rendered in headless Edge differs from the PK1 PNG (GPU frame driver) by 1.3-1.9 mean abs in the wheel box: raster difference, same SVG.
+- refs/wheel/<still>_pen.json (pen layer as stroke data, frame px, camera transform applied): `polyline` strokes (subpaths sampled every 3 px, d_local, width, colour, opacity, dash, cap, matrix) and
+  `caption` strokes (text, font family, size, rotation, anchor, fill, outline colour / width). `context`: arch (chalk arches, + help marks), arch_cross, forecast_pen (TAKE / LOSE / new numbers, wedge outline),
+  forecast_strike (struck numbers), number_marks, wedge_inkPen (HP loops), hub_pen, needle_pen, ui. `filters` holds the wvKnock + wvWax definitions (the wobble / knock-out the pen shader replaces).
+- refs/icons/: icons.json, svg/, png1x (128 px), png2x (256 px); 133 icons: all 90 pictos, the 4 wedge category icons in 4 looks each (ink = our stencil, type = corp print, outlined, white), the 5 tag glyphs
+  (VIRUS, JAM, MARK, HASBLOCK, IMMUNE) in 6 looks each. Each entry says where the look is used.
+- refs/wheel/<still>_state.json key `sendit_lighting`: `dim_alpha_per_wedge` (12), `glows` (colour, radius, blur std, intensity, blend), `flash_rings`, `scan_rings`, `white_outlines` (width, alpha), `overlays`
+  (sector tints), `params` (F4), and `elements` (every effect shape: geometry, colours, effective alpha, blur filter, wedge). Idle / idle_clean / spin_end carry none (no effect running at those times).
+  Corp attack still: dim .68 on 8 wedges, 32 glow elements (bloom std 4 and 12), THREAT rim white outline 4.8 px, flash rings r 39..72. No scan ring runs in any of the five stills (it sweeps only in the THREAT pre-roll).
+- refs/bands.json (v2, supersedes refs/wheel/bands.json): per set (wheel/<still> 5, card/<ID> 65) per region: blur_mean, blur_p99, edge_ssim_min (+ worst_reseed). Metric: Gaussian sigma 4 px blur, mean / p99 of
+  |difference|, plus SSIM of the Sobel edge maps. Bands = worst of 3 reseeds (rng8 streams + feTurbulence seeds shifted) x 1.25. Card masks refs/cards/<ID>_id.png (region ids: art 1, title 2, number 3, cost 4,
+  icons 5, mark 6). Reseeded renders are in work/ (git-ignored; regenerate with the two scripts). Our painted wedges get wide bands on purpose (a different seed moves the blobs: blur mean up to 31, p99 86, edge
+  SSIM down to .57; drips edge SSIM min down to .05); corp wedges, needles and card titles are tight (mean 0.5 floor).
+- FONTS.md: families, weights, uses, licences, which are in assets/fonts/ (missing: Bungee, Big Shoulders Stencil Display, IBM Plex Mono).
+- Hooks added in tools/art_pipeline/port_export/: pk2_layers.js (role split, def trimming, reseed), pk2_cards.js, pk2_wheel.js, pk2_icons.js (they only wrap generator functions in tagging groups; seed 0 renders are
+  pixel-identical to the PK1 PNGs, checked: max region mean 0.0).

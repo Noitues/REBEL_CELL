@@ -1303,5 +1303,41 @@
   "CORP_FX": "wv4",
   "DRIP_MODE": "pool",
   "forecast_arches": false
+ },
+ "sendit_lighting": {
+  "params": {
+   "F4": {
+    "bloom": 4,
+    "bloomL": 12,
+    "flash": 0.12,
+    "spark": 0.32,
+    "shake": 0.2,
+    "glitch": 0.16,
+    "sweep": 0.2,
+    "glint": 0.35
+   },
+   "dim_rule": "frame3: (threat?.68:.52)*dimK on the wedges the active beat does not involve",
+   "CORP_FX": "wv4"
+  },
+  "dim_alpha_per_wedge": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "glows": [],
+  "flash_rings": [],
+  "scan_rings": [],
+  "white_outlines": [],
+  "overlays": [],
+  "elements": []
  }
 }

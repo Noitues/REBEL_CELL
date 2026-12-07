@@ -1,0 +1,158 @@
+{
+ "FORTIFY": {
+  "layer_stack_vs_full_svg": {
+   "mean_abs": 0.066,
+   "p99": 1.0,
+   "max": 72.0,
+   "pixels_over_8": 121
+  },
+  "full_svg_vs_ref_png": {
+   "mean_abs": 0.012,
+   "p99": 0.0,
+   "max": 19.0,
+   "pixels_over_8": 19
+  },
+  "layer_stack_vs_ref_png": {
+   "mean_abs": 0.06,
+   "p99": 1.0,
+   "max": 72.0,
+   "pixels_over_8": 115
+  },
+  "roles_stacked": [
+   "shadow",
+   "die_cut",
+   "sticker_body",
+   "halftone",
+   "art_items",
+   "numbers",
+   "icons",
+   "title",
+   "marks"
+  ],
+  "interleaved": true,
+  "z_runs": 10
+ },
+ "DRAIN": {
+  "layer_stack_vs_full_svg": {
+   "mean_abs": 0.061,
+   "p99": 1.0,
+   "max": 51.0,
+   "pixels_over_8": 95
+  },
+  "full_svg_vs_ref_png": {
+   "mean_abs": 0.002,
+   "p99": 0.0,
+   "max": 11.0,
+   "pixels_over_8": 2
+  },
+  "layer_stack_vs_ref_png": {
+   "mean_abs": 0.061,
+   "p99": 1.0,
+   "max": 51.0,
+   "pixels_over_8": 97
+  },
+  "roles_stacked": [
+   "zine",
+   "emblems",
+   "title",
+   "icons",
+   "marks",
+   "numbers"
+  ],
+  "interleaved": false,
+  "z_runs": 6
+ },
+ "SOLDER": {
+  "layer_stack_vs_full_svg": {
+   "mean_abs": 0.095,
+   "p99": 1.0,
+   "max": 43.0,
+   "pixels_over_8": 310
+  },
+  "full_svg_vs_ref_png": {
+   "mean_abs": 0.089,
+   "p99": 1.67,
+   "max": 40.0,
+   "pixels_over_8": 305
+  },
+  "layer_stack_vs_ref_png": {
+   "mean_abs": 0.05,
+   "p99": 0.67,
+   "max": 43.0,
+   "pixels_over_8": 151
+  },
+  "roles_stacked": [
+   "shadow",
+   "die_cut",
+   "sticker_body",
+   "halftone",
+   "icons",
+   "title",
+   "numbers"
+  ],
+  "interleaved": false,
+  "z_runs": 7
+ },
+ "EXECUTE": {
+  "layer_stack_vs_full_svg": {
+   "mean_abs": 1.717,
+   "p99": 33.33,
+   "max": 179.0,
+   "pixels_over_8": 5415
+  },
+  "full_svg_vs_ref_png": {
+   "mean_abs": 0.538,
+   "p99": 18.33,
+   "max": 179.0,
+   "pixels_over_8": 1751
+  },
+  "layer_stack_vs_ref_png": {
+   "mean_abs": 1.206,
+   "p99": 26.33,
+   "max": 88.0,
+   "pixels_over_8": 3741
+  },
+  "roles_stacked": [
+   "shadow",
+   "die_cut",
+   "sticker_body",
+   "halftone",
+   "art_items",
+   "icons",
+   "title",
+   "marks",
+   "numbers"
+  ],
+  "interleaved": true,
+  "z_runs": 12
+ },
+ "PAYLOAD": {
+  "layer_stack_vs_full_svg": {
+   "mean_abs": 0.027,
+   "p99": 0.67,
+   "max": 61.0,
+   "pixels_over_8": 48
+  },
+  "full_svg_vs_ref_png": {
+   "mean_abs": 0.07,
+   "p99": 1.0,
+   "max": 69.0,
+   "pixels_over_8": 192
+  },
+  "layer_stack_vs_ref_png": {
+   "mean_abs": 0.067,
+   "p99": 1.0,
+   "max": 69.0,
+   "pixels_over_8": 187
+  },
+  "roles_stacked": [
+   "art_items",
+   "icons",
+   "title",
+   "marks",
+   "numbers"
+  ],
+  "interleaved": false,
+  "z_runs": 5
+ }
+}

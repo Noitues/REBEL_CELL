@@ -28,3 +28,9 @@ texture (SubViewport or Image) and draw the texture. Rule column is for the desi
 - Bands are PROPOSED from the reference's own sigma-1.5 blur, no Godot render exists yet; tune after the first parity_sheet run.
 - Die-cut: generator gives 7 sticker units = 5.9 px at 1x (the brief said 5 px); both in port_params.json.
 - The wheel stills include the UI around the wheel (corp plate, hand, SEND IT); only the wheel box is in scope for bands.
+
+## PK2 update
+- "Card art as separate layers" is now exported (refs/vector/cards, 61 of 65 cards in roles; 4 custom-svg cards stay one art layer). Per-wedge spray blob / speck placement is still not exported as lists (seeded; the layers are
+  exported as SVG per wedge, and the reseeded calibration says how far a different seed may drift: refs/bands.json).
+- Godot's SVG importer drops filters, patterns, `<text>` and blend modes: the layer SVGs are for shapes / geometry (die-cut paths, paint blobs as circles, arches as paths) and for a browser-side check, not for direct import of the finished look.
+- Bands are no longer the sigma-1.5 self-blur proposal: they are seed-calibrated (refs/bands.json v2).

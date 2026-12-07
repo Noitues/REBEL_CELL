@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128" width="128" height="128"><defs><filter id="f14_sp2" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="17" result="b"/>
+ <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.0 0 0 0 .56" result="bm"/>
+ <feComposite in="SourceGraphic" in2="bm" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="pv"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="13" result="g"/>
+ <feDisplacementMap in="pv" in2="g" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+ <feGaussianBlur in="rough" stdDeviation=".45" result="soft"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="dil"/>
+ <feGaussianBlur in="dil" stdDeviation="3.5" result="halo"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="23" result="sp"/>
+ <feColorMatrix in="sp" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 13 -8.3" result="dots"/>
+ <feComposite in="dots" in2="halo" operator="in" result="spk"/>
+ <feColorMatrix in="spk" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .42 0" result="spk2"/>
+ <feMerge><feMergeNode in="spk2"/><feMergeNode in="soft"/></feMerge></filter></defs><g filter="url(#f14_sp2)"><g transform="translate(0.0,0.0) scale(1.000)"><path d="M0,44 L-44.0,-32.2 A88,88 0 0 1 44.0,-32.2 Z" fill="#14161c" stroke="#14161c" stroke-width="18" stroke-linejoin="round"/><path d="M0,44 L-44.0,-32.2 A88,88 0 0 1 44.0,-32.2 Z" fill="#ff2a5f"/><path d="M-37.8,-21.5 A75.67999999999999,75.67999999999999 0 0 1 37.8,-21.5" fill="none" stroke="#14161c" stroke-width="3" opacity=".45"/><g transform="translate(0,-8) scale(.5)"><g transform="scale(.82)"><g transform="rotate(45)"><path d="M0,-46 L10,-34 V8 H-10 V-34Z" fill="#14161c" stroke="#14161c" stroke-width="18" stroke-linejoin="round"/><rect x="-24" y="8" width="48" height="12" rx="3" fill="#14161c" stroke="#14161c" stroke-width="18" stroke-linejoin="round"/><rect x="-6" y="20" width="12" height="16" rx="2" fill="#14161c" stroke="#14161c" stroke-width="18" stroke-linejoin="round"/><circle cx="0" cy="40" r="7" fill="#14161c" stroke="#14161c" stroke-width="18" stroke-linejoin="round"/></g></g></g><g transform="translate(0,-8) scale(.5)"><g transform="scale(.82)"><g transform="rotate(45)"><path d="M0,-46 L10,-34 V8 H-10 V-34Z" fill="#fff"/><rect x="-24" y="8" width="48" height="12" rx="3" fill="#fff"/><rect x="-6" y="20" width="12" height="16" rx="2" fill="#fff"/><circle cx="0" cy="40" r="7" fill="#fff"/></g></g></g></g></g></svg>
