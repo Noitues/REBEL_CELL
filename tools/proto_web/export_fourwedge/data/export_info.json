@@ -1,13 +1,13 @@
 {
- "engine": "v18, twelve families, status phase 1 + FIELD MEDIC rework 2026-12-07",
- "engine_block_sha256": "6e4ba2bea4edd25c4792c1af401dfeab1a6729dba87974f34e2e56746494b2de",
+ "engine": "v19, twelve families, status phase 1 + mode cards on corp wedges 2026-12-07",
+ "engine_block_sha256": "7f8fec62980ffb44d2da44a2598cce9c520eec74bc814512c9ffa2b603c7087f",
  "cards": 70,
  "statuses": 7,
  "enemies": 6,
  "families": 12,
  "golden_fights": 34,
  "lever_fights": 7,
- "golden_steps": 659,
+ "golden_steps": 660,
  "candidates": 288,
  "not_covered": []
 }

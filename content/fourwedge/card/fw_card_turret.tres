@@ -14,7 +14,7 @@ face = {
 "defend": "→ ATTACK",
 "duration": "",
 "heal": "→ ATTACK",
-"line": "",
+"line": "ANY WEDGE, YOURS OR CORP",
 "multiplier": "",
 "rewrites": "",
 "status": "→ ATTACK",
@@ -29,6 +29,6 @@ plays_as = "buff"
 proto_id = "TURRET"
 rarity = "C"
 readings = PackedStringArray("·", "→ ATTACK", "→ ATTACK", "→ ATTACK")
-rule_text = "The wedge acts as an ATTACK this turn."
+rule_text = "Any wedge, yours or the corp's, acts as an ATTACK this turn."
 tags = PackedStringArray("UNIQUE")
-target = "TG_OWN_WEDGE"
+target = "TG_ANY_WEDGE"

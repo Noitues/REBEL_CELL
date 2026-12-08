@@ -144,6 +144,6 @@
  ],
  "other_flags": {
   "hw": "HARDWIRE: its buffs are not used up",
-  "sd": "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (acts as a HEAL)"
+  "sd": "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (HEAL), 3 = TURRET MODE (ATTACK), 4 = SIGNAL MODE (STATUS)"
  }
 }

@@ -20,6 +20,8 @@ const WEAKENED: String = "WEAKENED"
 const TOXIN: String = "TOXIN"
 const EXPOSED: String = "EXPOSED"
 ## The mode cards in the export's order; the one on a wedge decides the type it acts as (the card's `converts_to`).
+## Corp mode `sd` (ENGINE_ORDER F rule 4) to the type the wedge acts as: 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE.
+const SD_TYPE: Dictionary = {1: DEFEND, 2: HEAL, 3: ATTACK, 4: STATUS}
 const CONVERSION_CARDS: Array[String] = ["TURRET", "MEDIC", "WALLMODE", "SIGMODE"]
 const ARMED: String = "ARMED"
 const EVENT_ACT: String = "act"
@@ -184,7 +186,7 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 		if count(w, k) > 0:
 			converted = c.cards[k].converts_to
 			break
-	f.type_name = HEAL if w.sd == 2 else (DEFEND if w.sd != 0 else (converted if converted != "" else w.t))
+	f.type_name = String(SD_TYPE[w.sd]) if w.sd != 0 else (converted if converted != "" else w.t)
 	f.ofs = f.type_name == ATTACK or f.type_name == STATUS or (f.type_name == HEAL and f.drain)
 	f.pointed = pt or (not corp and count(w, "LOCKON") > 0)
 	var times: int = 1 + count(w, "OVERCLOCK")

@@ -5,7 +5,7 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 659
+const EXPECTED_STEPS: int = 660
 const EXPECTED_FIGHTS: int = 34
 ## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
 const EXPECTED_LEVER_FIGHTS: int = 7

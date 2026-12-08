@@ -18,7 +18,7 @@ var res: Dictionary = {}
 var b: PackedStringArray = PackedStringArray()
 ## Just taken: sits out until the next turn.
 var fl: bool = false
-## Guard flags: reflect, counter, mirror, drain; hw = HARDWIRE; sd = corp mode for the turn (0 none, 1 WALL MODE, 2 FIELD MEDIC); core = the operative.
+## Guard flags: reflect, counter, mirror, drain; hw = HARDWIRE; sd = corp mode for the turn (0 none, 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE); core = the operative.
 var rf: bool = false
 var cm: bool = false
 var mir: bool = false

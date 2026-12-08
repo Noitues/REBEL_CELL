@@ -7,7 +7,7 @@
   "TG_NEAR_NEEDLE": "any wedge one step from a needle (NUDGE turns the wheel so it is under it)",
   "TG_HAYWIRE_WEDGE": "a corp wedge with HAYWIRE > 0",
   "TG_WEAK_CORP_WEDGE": "a corp wedge with health below CFG.execHp (EXECUTE)",
-  "TG_ANY_WEDGE": "WALL MODE / FIELD MEDIC: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)",
+  "TG_ANY_WEDGE": "the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)",
   "TG_NO_TARGET": "no wedge (index -1). A power already in play cannot be played again"
  }
 }

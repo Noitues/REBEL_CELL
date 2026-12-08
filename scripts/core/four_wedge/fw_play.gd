@@ -12,6 +12,8 @@ const TG_NEAR: String = "TG_NEAR_NEEDLE"
 const TG_HAYWIRE: String = "TG_HAYWIRE_WEDGE"
 const TG_WEAK: String = "TG_WEAK_CORP_WEDGE"
 const TG_NONE: String = "TG_NO_TARGET"
+## Mode card on a corp wedge -> its `sd` value (ENGINE_ORDER F rule 4; 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE).
+const MODE_SD: Dictionary = {"WALLMODE": 1, "MEDIC": 2, "TURRET": 3, "SIGMODE": 4}
 ## Numbers of single cards that the export keeps in the card's code, not in its levers.
 
 
@@ -51,8 +53,7 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		return false
 	var w: FwWedge = s.wedges[slot] if slot >= 0 and slot < s.wedges.size() else null
 	if card.target == TG_ANY and w != null and w.o == FwResolver.C:
-		var mode_type: String = card.converts_to if k == "MEDIC" else FwResolver.DEFEND
-		return w.sd == 0 and w.t != mode_type
+		return w.sd == 0 and w.t != card.converts_to
 	if card.plays_as == "buff" or card.target == TG_OWN:
 		if w == null or w.o != FwResolver.P:
 			return false
@@ -114,7 +115,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		s.belt_used = 1
 	var w: FwWedge = s.wedges[slot] if slot >= 0 else null
 	if card.target == TG_ANY and w.o == FwResolver.C:
-		w.sd = 2 if k == "MEDIC" else 1
+		w.sd = int(MODE_SD.get(k, 1))
 		s.discard_pile.append(k)
 		return true
 	if card.plays_as == "buff":

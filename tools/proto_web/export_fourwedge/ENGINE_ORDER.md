@@ -20,7 +20,8 @@ position is `pos = (slot + rot) mod 12`; the needles sit at positions 0, 4 and 8
 2. Legal target: `data/targets.json`. The card leaves the hand, energy is paid.
 3. By kind:
    - WALL MODE on a corp wedge: `sd = true` (acts as a DEFEND this turn), discard. Done.
-   - FIELD MEDIC on a corp wedge (v18): `sd = 2` (acts as a HEAL this turn, on its own side), discard. Done.
+   - FIELD MEDIC, TURRET MODE, SIGNAL MODE on a corp wedge (v18, v19): `sd = 2 / 3 / 4` (acts as a HEAL / ATTACK /
+     STATUS this turn, for its own side), discard. Done.
    - FIELD MEDIC on your wedge (v18): the buff (or the SOLDER type change) as below, THEN one HEAL action now, see F.
    - buff: with SOLDER in play a mode card changes the wedge's type for good (no buff added). OVERDRAW takes
      `CFG.overdraw` health at once. Otherwise the card id is pushed on the wedge's buff list (SURGE: once per energy
@@ -150,3 +151,9 @@ taken wedge loses them; STERILE and DRAIN on a STATUS treat them like VIRUS, JAM
    `["MEDIC"]` (SOLDER: by `[]`), a wedge holding JAM spends one JAM instead of acting, then the BREACH queue is
    emptied, every wedge of yours loses "just taken", and the outcome is checked. Nothing happens now if the wedge is
    "just taken". The buff stays: the wedge still acts as a HEAL in this SEND IT.
+4. v19: TURRET MODE (`sd = 3`, type ATTACK) and SIGNAL MODE (`sd = 4`, type STATUS) follow rule 2 exactly: legal on a
+   corp wedge that is not already that type and has no corp mode; `info` reads the type from `sd`
+   (true -> DEFEND, 2 -> HEAL, 3 -> ATTACK, 4 -> STATUS); everything else about the wedge is as for a corp wedge of
+   that type (an ATTACK gets the enrage bonus and reach, a THREAT ATTACK of a PREDATOR enemy aims as usual; a STATUS
+   sends the enemy's signature status only when it is under a needle, otherwise it is idle). Nothing happens at once.
+   All four mode cards now have target `TG_ANY_WEDGE`.

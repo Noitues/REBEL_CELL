@@ -6,4 +6,4 @@
 script = ExtResource("1_fw")
 id = &"fw_target_tg_any_wedge"
 proto_id = "TG_ANY_WEDGE"
-text = "WALL MODE / FIELD MEDIC: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)"
+text = "the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)"

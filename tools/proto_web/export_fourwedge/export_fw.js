@@ -31,13 +31,13 @@ const STATE_DESC = { BLOCK: ["w.blk > 0", "soaks damage"], IMMUNE: ["w.res has a
 put("statuses.json", { note: "statuses = counts on a wedge (w.st), cap status_cap each. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
   status_cap: FW.CFG.stMax, statuses: FW.STATUSES, reading_statuses: FW.STAT,
   wedge_states: FW.STATE_NAMES.map(id => ({ id, when: STATE_DESC[id][0], means: STATE_DESC[id][1] })),
-  other_flags: { hw: "HARDWIRE: its buffs are not used up", sd: "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (acts as a HEAL)" } });
+  other_flags: { hw: "HARDWIRE: its buffs are not used up", sd: "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (HEAL), 3 = TURRET MODE (ATTACK), 4 = SIGNAL MODE (STATUS)" } });
 const families = {}; for (const f in FW.FAMILIES) { const F = FW.FAMILIES[f]; families[f] = { id: f, name: F.nm, cls: F.cls, signature: F.sig, grow: F.grow, idea: F.idea, counter_enemy: FW.COUNTER[f] || "" }; }
 put("families.json", { note: "A family = its signature + the cards it grows into. Reward pool of an operative = the grow cards of every family of its class + pool. Signatures are never offered.", families, pool: FW.POOL, basic: ["AMP", "RANGE", "OVERCLOCK", "SPIKE"], starter_deck: FW.STARTER("<signature>"), uncommon: L.engineConst(engineSrc, "UNC") });
 put("targets.json", { note: "Who a card may be played on (FW.canPlay is the rule).", targets: {
   TG_OWN_WEDGE: "one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice",
   TG_CORP_WEDGE: "any corp wedge", TG_THREAT_WEDGE: "a corp wedge under a needle", TG_NEAR_NEEDLE: "any wedge one step from a needle (NUDGE turns the wheel so it is under it)",
-  TG_HAYWIRE_WEDGE: "a corp wedge with HAYWIRE > 0", TG_WEAK_CORP_WEDGE: "a corp wedge with health below CFG.execHp (EXECUTE)", TG_ANY_WEDGE: "WALL MODE / FIELD MEDIC: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)",
+  TG_HAYWIRE_WEDGE: "a corp wedge with HAYWIRE > 0", TG_WEAK_CORP_WEDGE: "a corp wedge with health below CFG.execHp (EXECUTE)", TG_ANY_WEDGE: "the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)",
   TG_NO_TARGET: "no wedge (index -1). A power already in play cannot be played again" } });
 const enemies = {}; for (const e in FW.ENEMIES) { const E = FW.ENEMIES[e];
   enemies[e] = { id: e, name: E.nm, tier: E.tier, wedge_hp: E.hp, walls: E.walls || [], signature_status: E.sig, power: E.pw || "", power_text: E.pw ? EPW[E.pw] : "",
@@ -71,7 +71,7 @@ function pick(s, policy, R, seen) { const mv = FW.moves(s); if (!mv.length) retu
 const CFG0 = JSON.parse(JSON.stringify(FW.CFG));
 function record(spec) { Object.assign(FW.CFG, CFG0, spec.cfg || {}); const deck = deckOf(spec.family, spec.deck); const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode });
   const R = lcg(spec.seed * 977 + famIds.indexOf(spec.family) * 31 + enemyIds.indexOf(spec.enemy)), seen = {}, cov = {}, steps = [];
-  const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; if (w.sd) cov["corpmode:" + (w.sd === 2 ? "MEDIC" : "WALLMODE")] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
+  const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; if (w.sd) cov["corpmode:" + ({ 2: "MEDIC", 3: "TURRET", 4: "SIGMODE" }[w.sd] || "WALLMODE")] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
   cov["enemy:" + spec.enemy] = cov["mode:" + (spec.mode || "off")] = cov["family:" + spec.family] = 1; note();
   const start = L.digest(FW, s);
   while (!s.outcome && s.turn <= MAXT) { let m, guard = 0;
@@ -91,7 +91,7 @@ for (const family of famIds) for (const deck of ["starter", "grown", "class", "s
   cands.push({ family, deck, policy, seed: seed + famIds.indexOf(family) * 10, enemy, mode: MODES[Math.floor(ci / 2) % 3] }); ci++; }
 const recs = cands.map(record);
 const want = {}; for (const k in FW.CARDS) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + ":C"] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
-for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "medic:own"]) want[k] = 1;
+for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "corpmode:TURRET", "corpmode:SIGMODE", "medic:own"]) want[k] = 1;
 const have = {}, chosen = [];
 Object.assign(FW.CFG, CFG0);
 for (;;) { let best = -1, bn = 0; recs.forEach((r, i) => { if (chosen.includes(i)) return; const n = r.cov.filter(c => !have[c]).length; if (n > bn) { bn = n; best = i; } }); if (best < 0) break; chosen.push(best); for (const c of recs[best].cov) have[c] = 1; }
