@@ -69,6 +69,9 @@ var cc: BCampaignConfigData = null
 ## PRS1: the start pick, the netrun-complete reward and the raid bots (content/config/b_start_config.tres).
 var sc: BStartConfigData = null
 var ss: StreetSession = null
+## FWB9 (B4): the netrun fight switch (FwSeamConfigData.netrun_fight, copied at creation; a save says its own; a test or the dev
+## flag --fw sets it before the first street). Each street session gets it.
+var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -111,6 +114,8 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.sc = BStartConfigData.shipped()
 	if TakeoverFightConfig.proto_replay:  # SY12F: a legacy-golden session (a loaded save too) starts on the v56 campaign levers
 		g.apply_levers(TakeoverContent.LEGACY_V56)
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	g.netrun_fight = seam.netrun_fight if seam != null else FwSeamConfigData.FIGHT_TAKEOVER
 	var C := BCampaignState.new()
 	g.c = C
 	g.raid = BCampaignRaid.make(g)
@@ -578,6 +583,7 @@ func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
 	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker)
+	g2.netrun_fight = netrun_fight  # FWB9: the restart replays on the same fight
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)
@@ -1303,6 +1309,7 @@ func start_street(o: BOperativeState) -> Dictionary:
 	d.name = String(c.district["name"])
 	ss = StreetSession.make(c, K)
 	ss.RK = RK
+	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick
 	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
 	var opt: Dictionary = StreetSession.gen_options(snap, K)

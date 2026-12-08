@@ -29,6 +29,11 @@ const VIEW_PATHS: Dictionary = {
 	BCampaignState.SCREEN_AFTER: "res://scripts/ui/raid/b_raid_view.gd",
 }
 const PENDING_VIEW := preload("res://scripts/ui/b/b_pending_view.gd")
+## FWB9 (B4): the four-wedge fight a street run opens when the switch is on (FwFightScreen, bound to the session's fight).
+const FW_FIGHT_PATH := "res://scenes/fw/fw_fight.tscn"
+const FW_MOUNT := "fw_fight"
+## FWB9: the dev flag that starts new campaigns on the four-wedge netrun fight (`godot --path . -- --fw`).
+const FW_FLAG := "--fw"
 const TITLE_VIEW := preload("res://scripts/ui/b/b_title_view.gd")
 const HQ_PATH := "res://scenes/b/b_hq.tscn"
 const END_PATH := "res://scenes/b/b_end.tscn"
@@ -113,6 +118,8 @@ var books: BHudBooks = null
 ## SC4a: the dev strip (SEED text, SAVE / LOAD / RESTART FIGHT / LOG) is drawn; F2 (or F3) toggles, F4 opens the session log while it is shown. Starts from
 ## `CampaignConfigData.b_dev_strip` (the Resource is never written).
 var dev_strip: bool = false
+## FWB9: new campaigns run their netrun fights on four-wedge (the --fw dev flag; the shipped switch is FwSeamConfigData's).
+var fw_flag: bool = false
 var _dev_nodes: Array[Control] = []
 var _msg: Label = null
 var _log_panel: PanelContainer = null
@@ -167,6 +174,7 @@ func _ready() -> void:
 	for n in _dev_nodes:  # DV1: the flag decides the strip from the first frame
 		n.visible = dev_strip
 	var jump: String = BJumpDriver.state_of_args(OS.get_cmdline_user_args())
+	fw_flag = OS.get_cmdline_user_args().has(FW_FLAG)
 	if CityView3D.can_render():
 		warm_covers()  # NB1w: the notebook covers are painted while the game loads, not on the first open
 	var boss1: String = boss1_of_args(OS.get_cmdline_user_args())
@@ -324,6 +332,7 @@ func new_campaign(p_seed: int) -> void:
 	BView.free_buried()
 	join_city(p_seed)
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
+	_fw_switch(gs)
 	_msg.text = ""
 	refresh()
 
@@ -544,6 +553,7 @@ func _advance_wait() -> void:
 		_drop_street_bg()
 		BView.free_buried()
 		gs = made
+		_fw_switch(gs)
 		_msg.text = ""
 		refresh()
 	else:
@@ -744,6 +754,11 @@ func refresh() -> void:
 		_show_mounted(c.screen)
 		_refresh_log()
 		return
+	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null:
+		_drop_street_bg()
+		_show_fw()
+		_refresh_log()
+		return
 	var sc: Script = view_of(c.screen)
 	if _street_flow(sc):
 		_refresh_log()
@@ -754,6 +769,26 @@ func refresh() -> void:
 		(view as BRaidView).dev = dev_strip
 	(view as BView).refresh(gs)
 	_refresh_log()
+
+
+## FWB9: the --fw flag on a new campaign (before its first street).
+func _fw_switch(g: BCampaignSession) -> void:
+	if fw_flag and g != null:
+		g.netrun_fight = FwSeamConfigData.FIGHT_FOUR_WEDGE
+
+
+## FWB9: the four-wedge fight scene for the street fight on screen, bound to the session's fight; its moves come back as intents.
+func _show_fw() -> void:
+	if view == null or not is_instance_valid(view) or view.get_meta("mounted", "") != FW_MOUNT:
+		if view != null:
+			BView.bury(view)
+		view = (_res(FW_FIGHT_PATH) as PackedScene).instantiate()
+		view.set("bound", true)
+		view.set_meta("mounted", FW_MOUNT)
+		_body.add_child(view)
+		_view_script = null
+		view.connect("intent", func(m: String) -> void: apply_intent(m))
+	view.call("bind", gs.ss.fw.state, gs.ss.fw.content)
 
 
 ## Mounts S8b's standalone screen `scene` for session screen `screen` (see `mounts`).

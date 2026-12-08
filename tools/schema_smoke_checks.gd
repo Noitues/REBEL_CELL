@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Runs every check; returns the number that failed (each prints what it saw).
 func run() -> int:
-	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy22_implant_halves() + _sy35_pga2_schema() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas() + _fwb1_fw_schemas()
+	return _wh02_corp_theme_config() + _anim1() + _art1_glyphs() + _art5_city_motion() + _art8_hq_compound() + _s9_corp_identity() + _m14_letterhead() 		+ _na21_netrun_art_config() + _na22_city_shader_config() + _na23_street_route_config() + _pnb1_street_branch_config() + _prp1_pointer_config() + _prs1_start_config() + _pcw1_cell_config() + _ptt2a_talent_wheel() +_na24_dressing_config() 		+ _p2_street_r2_config() + _p2_street_r2_render_config() + _city_a2_config() + _b082_tide_look() 		+ _s1_campaign_b_schemas() + _rc1_city_config() + _pg2_city_configs() + _pg0_city_scale() + _pg8a_underground_config() + _e13_netrun_kit() + _n3d_netrun_kit3d() 		+ _pg3_city_streets_config() + _pg4_city_parcels_config() + _pg4q_city_look_config() + _sy5_fight_plans() + _sy18_tag_schema() + _sy19_tag_v1_1() + _sy20_doctrine_faces() + _sy22_implant_halves() + _sy35_pga2_schema() + _sy23_unit_behaviors() + _sy24_weapon_c6() + _sy33_weapon_c6b() + _sy27_fast_tag() + _sy28_wheel2() + _sy30_assists() + _sy32_c8() + _rv5_raid_holo_look() + _kit1_city_kit_config() + _b_live_schemas() + _fwb1_fw_schemas() + _fwb9_seam_config()
 
 
 ## NA-24: DressingConfigData (the street dressing's reveal groups, palettes, districts, bands): the shipped one validates, an
@@ -2063,4 +2063,26 @@ func _fwb1_fw_schemas() -> int:
 	if not ",".join(k.validate()).contains("plays_as"): fails += 1
 	for card in c.cards.values():
 		fails += (card as FwCardData).validate().size()
+	return fails
+
+
+## FWB9: the street / four-wedge seam config (FwSeamConfigData): the shipped one validates against the shipped content and ships OFF;
+## an unknown switch value, enemy, family or starter card is refused by name.
+func _fwb9_seam_config() -> int:
+	var fails := 0
+	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
+	var cfg: FwSeamConfigData = load(FwSeamConfigData.CONFIG_PATH) as FwSeamConfigData
+	print("FWB9 shipped seam config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
+	if cfg == null or cfg.check(c).size() != 0 or cfg.netrun_fight != FwSeamConfigData.FIGHT_TAKEOVER:
+		return fails + 1
+	var bad: FwSeamConfigData = cfg.duplicate(true)
+	bad.netrun_fight = "waves"
+	bad.enemy_elite = "nobody"
+	bad.family_default = "nofamily"
+	bad.starter_deck = PackedStringArray(["NOCARD"])
+	var why: String = ",".join(bad.check(c))
+	for w in ["netrun_fight", "nobody", "nofamily", "NOCARD"]:
+		if not why.contains(w):
+			print("FWB9 seam config did not refuse: ", w)
+			fails += 1
 	return fails

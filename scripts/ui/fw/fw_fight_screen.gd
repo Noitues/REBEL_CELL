@@ -7,6 +7,15 @@ extends Control
 ##   godot --path . res://scenes/fw/fw_fight.tscn -- --fw-seed=1 --fw-enemy=purge [--fw-family=virus] [--fw-mode=core]
 ##       [--fw-deck=AMP,AMP,RANGE,...]
 ## (defaults: golden fight 01). The FWB7 capture frames: tools/fw_lab/fw_fight_capture.tscn (through tools/run_windowed.py).
+## FWB9 (B4): in a street run (`bound`, set before the screen enters the tree) the campaign owns the fight: `bind` shows the
+## session's FwState, and every play / SEND IT / CONTINUE goes up as `intent` (a campaign move, FwStreetAdapter's vocabulary);
+## the screen changes no state (rule 4). SEND IT's playback is made on a copy of the state (preview == result).
+
+## FWB9: a campaign move (BGame applies it, then binds the screen again).
+signal intent(move: String)
+
+## FWB9: true when a street run drives the fight (no launcher fight is made; plays go up as `intent`).
+var bound: bool = false
 
 var controller: FwFightController = null
 var view: FwFightView = null
@@ -26,8 +35,11 @@ func _ready() -> void:
 	view.wedge_clicked.connect(_on_wedge_clicked)
 	view.number_key.connect(_on_number_key)
 	view.send_it_pressed.connect(_on_send_it)
-	view.new_fight_pressed.connect(new_fight)
-	new_fight()
+	view.new_fight_pressed.connect(_on_end_pressed)
+	if bound:
+		view.end_button.text = TextDb.mark("CONTINUE")
+	else:
+		new_fight()
 
 
 ## Parses `--key=value` user args into a Dictionary (a bare `--key` reads "1").
@@ -53,8 +65,21 @@ func new_fight() -> void:
 			String(_args.get("fw-family", FwFightController.DEFAULT_FAMILY)), String(_args.get("fw-mode", FwFightController.DEFAULT_MODE)), deck))
 
 
+## FWB9: shows the campaign's fight `state` (the same object again = a refresh after a move).
+func bind(state: FwState, content: FwContent) -> void:
+	if controller != null and controller.state == state:
+		refresh()
+		return
+	var ctl := FwFightController.new()
+	ctl.content = content
+	ctl.state = state
+	start(ctl)
+
+
 ## Shows a fight run by `ctl` (the flow test and the launcher come in here).
 func start(ctl: FwFightController) -> void:
+	if controller != null and controller.changed.is_connected(refresh):
+		controller.changed.disconnect(refresh)
 	controller = ctl
 	controller.changed.connect(refresh)
 	_wheel_stamp = ""
@@ -98,7 +123,7 @@ func _on_card_picked(h: int) -> void:
 	if view.is_playing():
 		return
 	if h >= 0 and h == controller.picked and not controller.needs_wedge(h):
-		controller.play(h, FwFightController.NO_SLOT)   # a card that needs no wedge: picking it again plays it
+		_play(h, FwFightController.NO_SLOT)   # a card that needs no wedge: picking it again plays it
 		return
 	controller.pick(h)
 
@@ -106,7 +131,35 @@ func _on_card_picked(h: int) -> void:
 func _on_wedge_clicked(pos: int) -> void:
 	if view.is_playing() or controller.picked < 0:
 		return
-	controller.play_picked(controller.slot_at_pos(pos) if pos >= 0 else FwFightController.NO_SLOT)
+	var slot: int = controller.slot_at_pos(pos) if pos >= 0 else FwFightController.NO_SLOT
+	if bound:
+		_play(controller.picked, slot)
+	else:
+		controller.play_picked(slot)
+
+
+## Plays hand card `h` on `slot`: the controller's play on the lab screen; FWB9 in a street run a refused play is worded here and a
+## legal one goes up as a campaign move.
+func _play(h: int, slot: int) -> void:
+	if not bound:
+		controller.play(h, slot)
+		return
+	var why: String = controller.refusal(h, slot)
+	if why != "":
+		controller.reason = why
+		controller.changed.emit()
+		return
+	controller.picked = FwFightController.NO_SLOT
+	controller.reason = ""
+	intent.emit(FwStreetAdapter.play_move(h, slot))
+
+
+## The end panel's button: a new launcher fight, or (FWB9, street run) CONTINUE back to the street.
+func _on_end_pressed() -> void:
+	if bound:
+		intent.emit(FwStreetAdapter.MOVE_CONTINUE)
+	else:
+		new_fight()
 
 
 ## A number key plays that hand card at the wedge under the mouse (a card that needs no wedge plays at once).
@@ -114,9 +167,9 @@ func _on_number_key(h: int, pos: int) -> void:
 	if view.is_playing() or h >= controller.state.hand.size():
 		return
 	if not controller.needs_wedge(h):
-		controller.play(h, FwFightController.NO_SLOT)
+		_play(h, FwFightController.NO_SLOT)
 	elif pos >= 0:
-		controller.play(h, controller.slot_at_pos(pos))
+		_play(h, controller.slot_at_pos(pos))
 	else:
 		controller.pick(h)
 
@@ -126,8 +179,31 @@ func _on_send_it() -> void:
 	if view.is_playing() or controller.is_over():
 		return
 	var play: bool = Motion.animating()
+	if bound:
+		_send_bound(play)
+		return
 	_hold_wheel = play
 	controller.send_it(play)
 	_hold_wheel = false
 	if play and controller.playback != null:
 		view.play_send_it(controller.playback)
+
+
+## FWB9: SEND IT in a street run. The playback is made on a copy of the state (the core's own end_turn, traced), then the move
+## goes up; the session's state lands where the copy did (preview == result).
+func _send_bound(play: bool) -> void:
+	controller.picked = FwFightController.NO_SLOT
+	controller.reason = ""
+	var pb: FwSenditPlayback = null
+	if play:
+		var s0: FwState = controller.state.copy()
+		var tmp: FwState = controller.state.copy()
+		tmp.tracing = true
+		var turn: Dictionary = FwResolver.end_turn(tmp, controller.content)
+		tmp.tracing = false
+		pb = FwSenditPlayback.of_turn(s0, turn["events"], tmp.trace, tmp, controller.content)
+	_hold_wheel = play
+	intent.emit(FwStreetAdapter.MOVE_SEND)
+	_hold_wheel = false
+	if pb != null:
+		view.play_send_it(pb)

@@ -68,7 +68,8 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"plan_rule": gs.K.lv("planRule"), "route_rule": gs.K.lv("routeRule"), "route": route_of(gs),
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
-		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict()}
+		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
+		"netrunFight": gs.netrun_fight}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -146,6 +147,11 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 			c8[lk] = want_v
 	if not c8.is_empty():
 		gs.apply_levers(c8)
+	# FWB9: the netrun fight switch the save was played on (a save without it was played on Takeover); an unknown value is refused
+	var nf: String = String(d.get("netrunFight", FwSeamConfigData.FIGHT_TAKEOVER))
+	if not FwSeamConfigData.FIGHTS.has(nf):
+		return {"ok": false, "why": WHY_BROKEN, "text": "The save was played on a fight this build does not have."}
+	gs.netrun_fight = nf
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

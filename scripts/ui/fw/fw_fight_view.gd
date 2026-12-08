@@ -35,6 +35,8 @@ var player: FwSenditPlayer = null
 var _outcome: String = ""
 var hand_box: HBoxContainer = null
 var send_button: Button = null
+## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
+var end_button: Button = null
 var end_panel: PanelContainer = null
 var end_label: Label = null
 var reason_label: Label = null
@@ -187,6 +189,7 @@ func _build_panels() -> void:
 	again.focus_mode = Control.FOCUS_NONE
 	again.pressed.connect(func() -> void: new_fight_pressed.emit())
 	endv.add_child(again)
+	end_button = again
 	frame.move_child(overlay, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
 
 
