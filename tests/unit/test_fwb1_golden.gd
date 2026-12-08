@@ -5,10 +5,10 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 1106
-const EXPECTED_FIGHTS: int = 60
+const EXPECTED_STEPS: int = 1459
+const EXPECTED_FIGHTS: int = 74
 ## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
-const EXPECTED_LEVER_FIGHTS: int = 9
+const EXPECTED_LEVER_FIGHTS: int = 8
 const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
 	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "perks", "cred", "disc", "turn_counters", "fight_counters", "board"]
 const CFG_NAMES: Dictionary = {"sideEffect": "side_effect", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle", "haywireNeedle": "haywire_needle", "shortCircuit": "short_circuit"}

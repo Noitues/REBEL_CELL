@@ -17,8 +17,8 @@ func _fights() -> Array:
 	var out: Array = []
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + "index.json"))
 	for row in index["fights"]:
-		if (row.get("perks", []) as Array).is_empty():
-			continue
+		if (row.get("perks", []) as Array).is_empty() or (row.get("unique_proven") != null and String(row["unique_proven"]) != ""):
+			continue  # the unique fights have their own test (test_fwb13_uniques)
 		var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + String(row["file"])))
 		f["proven"] = row.get("perks_proven", [])
 		f["file"] = row["file"]
@@ -78,7 +78,7 @@ func test_every_proven_perk_changes_its_fights_end_digest_when_removed() -> void
 				fail_test("%s: removing %s does not change the end digest" % [f["file"], id])
 			else:
 				proven += 1
-	assert_gt(proven, 70, "the export proves 73 perks across the fights")
+	assert_gt(proven, 70, "the export proves the FIGHT perks across the fights")
 
 
 func test_the_forecast_equals_the_real_send_it_with_perks_held() -> void:
@@ -98,7 +98,7 @@ func test_only_fight_state_perks_are_held() -> void:
 	var counts: Dictionary = {}
 	for p in _content.perks.values():
 		counts[(p as FwPerkData).state] = int(counts.get((p as FwPerkData).state, 0)) + 1
-	assert_eq(int(counts["FIGHT"]), 73)
+	assert_eq(int(counts["FIGHT"]), 76, "73 + the three majors QUICK DRAW, RESONANCE, LONG SHOT")
 
 
 func test_without_perks_the_counters_still_count_plays_and_takes() -> void:

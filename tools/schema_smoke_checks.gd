@@ -2047,11 +2047,11 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 6 or c.cards.size() != 70: return fails + 1
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 6 or c.cards.size() != 85: return fails + 1
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
-	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle", "exposed", "weakened", "exploit", "side_effect"]:
+	for lever in ["paint", "bootstrap", "overdrive", "battery", "haywire", "haywire_needle", "firestorm", "blackout", "counter", "short_circuit", "feedback", "deadline", "amplifier", "spoils", "lifeline", "focus", "follow", "momentum", "hot", "probe", "cascade", "sterile", "boot_jam", "boot_jam_needle", "exposed", "weakened", "exploit", "side_effect", "dead_hand", "dead_air", "suite", "uq_pay", "first_strike", "first_strike_cut", "fragile_hp", "fragile_turns", "wildfire", "corp_hp", "echo_hp", "strike_hp", "harden", "double_tap_enr", "nexus_cost", "brand", "brand_weak", "twin_hand"]:
 		if int(c.cfg.get(lever)) <= 0:
 			print("FWB3 lever not imported: ", lever)
 			fails += 1
@@ -2063,16 +2063,26 @@ func _fwb1_fw_schemas() -> int:
 	if not ",".join(k.validate()).contains("plays_as"): fails += 1
 	for card in c.cards.values():
 		fails += (card as FwCardData).validate().size()
-	# FWB11: perk rows (talents, implants, signatures, uniques): all 127 validate, 73 are FIGHT rules, a bad kind is refused by name
+	# FWB11: perk rows (talents, implants, signatures, uniques): all 127 validate, 76 are FIGHT rules, a bad kind is refused by name
 	var fight_rows: int = 0
 	for pk in c.perks.values():
 		fails += (pk as FwPerkData).validate().size()
 		if (pk as FwPerkData).state == FwPerkData.STATE_FIGHT:
 			fight_rows += 1
-	if c.perks.size() != 127 or fight_rows != 73 or c.families.size() != 12: fails += 1
+	if c.perks.size() != 127 or fight_rows != 76 or c.families.size() != 12: fails += 1
 	var bp: FwPerkData = (c.perks["EXEC"] as FwPerkData).duplicate(true)
 	bp.kind = "bogus"
 	if not ",".join(bp.validate()).contains("kind"): fails += 1
+	# FWB13: a unique row names its card and the cost's timing; the 14 uniques are CARD rows whose card exists (rarity Q), GLITCH is rarity J
+	var up: FwPerkData = (c.perks["U_BLOCK"] as FwPerkData).duplicate(true)
+	up.cost_when = "never"
+	if not ",".join(up.validate()).contains("cost applies"): fails += 1
+	var uq_rows: int = 0
+	for pk in c.perks.values():
+		if (pk as FwPerkData).kind == "UNIQUE":
+			uq_rows += 1
+			if not c.cards.has((pk as FwPerkData).card) or (c.cards[(pk as FwPerkData).card] as FwCardData).rarity != "Q": fails += 1
+	if uq_rows != 14 or not c.cards.has("GLITCH") or (c.cards["GLITCH"] as FwCardData).rarity != "J": fails += 1
 	return fails
 
 

@@ -18,6 +18,11 @@ extends RefCounted
 ## deck; DEEP WELL -> `en_bonus` (the energy the street banked, SY35); SECOND HOLSTER -> `holster` = the family signature card.
 ## Everything else stays in `unhooked` by reason (the row's state, STACK for a second copy, NO_ROW for an id outside the table,
 ## OLD_WHEEL for a talent of the pre-wheel2 wheel).
+## FWB13 (B5c): the 14 uniques. A unique the operative holds in its deck (Campaign B card id = the unique row's id, e.g. U_BLOCK) joins the fight
+## deck as its four-wedge card (`row.card`), plus the card the row says the campaign adds (`adds_card`: GLITCH, one per such unique). The implants
+## keep the ORDER THE CELL ACQUIRED THEM (`BCampaignState.imps`, append order; a duplicate id keeps its first place): the fight's perks list
+## follows it, so DEAD AIR (a unique whose cost turns the first implant in the list off) switches off the earliest FIGHT implant taken.
+## The reward pools still do not offer four-wedge uniques; a unique reaches the deck through the street's own unique offer.
 ## Credits: the fight's own `cred` (HEADHUNTER, TILL) is what finish_fight pays; the Takeover-side TILL count and g1cr are not.
 
 const MOVE_PREFIX := "fw:"
@@ -73,11 +78,12 @@ const DEEP_WELL := "I_DEEPWELL"
 
 ## FWB12: the fight inputs from operative `op` and the implants `imps` it brings, with `banked_en` energy banked on the street (SY35):
 ## {signature, family, fallback, perks, holster, en_bonus, adds, unhooked}. `family` = the signature's family, or the class default
-## (`fallback` true) without one. Ids sorted, each perk once; nothing owned is dropped without a reason in `unhooked`.
+## (`fallback` true) without one. Talent ids sorted, implants in the order `imps` lists them (acquisition order), each perk once; `uniques` =
+## the unique rows held in the deck (sorted), their cards in `adds`; nothing owned is dropped without a reason in `unhooked`.
 static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int, seam: FwSeamConfigData, p_content: FwContent,
 		bmap: FwCampaignMapData) -> Dictionary:
 	var out: Dictionary = {"signature": "", "family": "", "fallback": true, "perks": [], "holster": "", "en_bonus": 0, "adds": [],
-		"unhooked": {}}
+		"uniques": [], "unhooked": {}}
 	var tal: Array = []
 	var w: Variant = op.wheel
 	if TalentWheel2.is_w2(w):
@@ -102,9 +108,7 @@ static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int
 	var held: Dictionary = {}
 	for t in tal:
 		_take(out, held, "talent:", String(t), _row(bmap.talents, String(t), p_content))
-	var im: Array = Array(imps)
-	IdSort.sort_ids(im)
-	for k in im:
+	for k in imps:
 		var row: FwPerkData = _row(bmap.implants, String(k), p_content)
 		if row != null and row.proto_id == DEEP_WELL and row.state == FwPerkData.STATE_INPUT:
 			if held.has(DEEP_WELL):
@@ -114,6 +118,19 @@ static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int
 				out["en_bonus"] = maxi(0, banked_en)
 			continue
 		_take(out, held, "implant:", String(k), row)
+	# the uniques in the deck: each one's card, then the card the campaign adds with it (ids sorted; one of each)
+	var uqs: Array = []
+	for cs in op.deck:
+		var urow: FwPerkData = p_content.perks.get(cs.k) as FwPerkData
+		if urow != null and urow.kind == "UNIQUE" and not uqs.has(urow.proto_id):
+			uqs.append(urow.proto_id)
+	IdSort.sort_ids(uqs)
+	for uid in uqs:
+		var ur: FwPerkData = p_content.perks[uid]
+		(out["uniques"] as Array).append(uid)
+		(out["adds"] as Array).append(ur.card)
+		if ur.adds_card != "":
+			(out["adds"] as Array).append(ur.adds_card)
 	if (out["perks"] as Array).has(TalentWheel2.HOLSTER):
 		var fd: FwFamilyData = seam.family(String(out["family"]))
 		out["holster"] = fd.signature if fd != null else ""
@@ -187,7 +204,7 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 	a.family = String(lo["family"])
 	a.unhooked = lo["unhooked"]
 	a.build = {"signature": lo["signature"], "fallback": lo["fallback"], "perks": (lo["perks"] as Array).duplicate(),
-		"holster": lo["holster"], "en_bonus": lo["en_bonus"], "adds": (lo["adds"] as Array).duplicate()}
+		"holster": lo["holster"], "en_bonus": lo["en_bonus"], "adds": (lo["adds"] as Array).duplicate(), "uniques": (lo["uniques"] as Array).duplicate()}
 	a.hp_in = hp
 	a.max_hp = p_max
 	a.integ_in = integrity_in(hp, p_max, p_content.cfg.int_hp)

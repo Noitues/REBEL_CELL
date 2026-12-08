@@ -36,16 +36,32 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	s.mode = mode
 	s.integrity = integ if integ >= 0 else (cfg.integrity if mode == FwState.MODE_CORE else cfg.int_hp)
 	s.integrity_shields = cfg.int_block
+	# v21: the uniques in the deck turn their "deck" costs on (UQ_<card> among the held perks)
+	for k in deck:
+		var uc: FwCardData = content.cards.get(String(k)) as FwCardData
+		if uc != null and uc.rarity == "Q":
+			s.pk["UQ_" + String(k)] = 1
+	# DEAD AIR's cost: the first implant in the perks list is off
+	var implant_off: bool = FwPerks.uq(s, "DEADAIR")
 	for id in opt.get("perks", []):
 		var row: FwPerkData = content.perks.get(String(id)) as FwPerkData
 		if row != null and row.state == FwPerkData.STATE_FIGHT:
+			if implant_off and row.kind == "IMPLANT":
+				implant_off = false
+				continue
 			s.pk[String(id)] = 1
 	if s.pk.has("I_GHOSTPTR"):
 		s.ghost_pos = FwPerks.pn(s, content, "I_GHOSTPTR")
+	# ECHO CHAMBER and FIRST STRIKE: your wedges start lower (max unchanged); WILDFIRE: every corp wedge has more health and max
+	var p_start: int = cfg.p_hp - (cfg.echo_hp if FwPerks.uq(s, "ECHO") else 0) - (cfg.strike_hp if FwPerks.uq(s, "FIRSTSTRIKE") else 0)
+	var corp_more: int = cfg.corp_hp if FwPerks.uq(s, "WILDFIRE") else 0
 	for i in range(e.layout_owner.size()):
 		var o: String = e.layout_owner[i]
-		var hp: int = cfg.p_hp if o == OWNER_PLAYER else (e.wedge_hp * 2 if e.walls.has(i) else e.wedge_hp)
-		s.wedges.append(FwWedge.make(o, e.layout_type[i], hp, content.status_ids))
+		var hp: int = p_start if o == OWNER_PLAYER else (e.wedge_hp * 2 if e.walls.has(i) else e.wedge_hp) + corp_more
+		var nw: FwWedge = FwWedge.make(o, e.layout_type[i], hp, content.status_ids)
+		if o == OWNER_PLAYER:
+			nw.max_hp = cfg.p_hp
+		s.wedges.append(nw)
 	if mode == FwState.MODE_CORE:
 		var c: FwWedge = s.wedges[core_slot(e)]
 		c.core = true
@@ -55,9 +71,14 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 		for w in s.wedges:
 			if w.o == OWNER_CORP:
 				w.o = OWNER_PLAYER
-				w.hp = cfg.p_hp
+				w.hp = p_start
 				w.max_hp = cfg.p_hp
 				break
+	# SPREADING BRAND's cost: your wedges are WEAKENED on turn 1
+	if FwPerks.uq(s, "BRAND"):
+		for w in s.wedges:
+			if w.o == OWNER_PLAYER:
+				w.st[WEAKENED] = cfg.brand_weak
 	var rig: int = FwPerks.pn(s, content, "W_RIG") + FwPerks.pn(s, content, "I_IRONHIDE")
 	if rig > 0:
 		for w in s.wedges:
@@ -79,9 +100,15 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 		if x >= 0:
 			s.draw_pile.remove_at(x)
 			s.hand.append(holster)
+	# FIRST STRIKE starts in your hand
+	var fs: int = s.draw_pile.find("FIRSTSTRIKE")
+	if fs >= 0:
+		s.draw_pile.remove_at(fs)
+		s.hand.append("FIRSTSTRIKE")
 	draw_n(s, FwPerks.hand_n(s, content) + FwPerks.pn(s, content, "W_RELAY") - s.hand.size())
 	s.energy += FwPerks.pn(s, content, "W_TRIGGER") + FwPerks.pn(s, content, "I_HAIRTRIGGER") + FwPerks.pn(s, content, "I_OVERVOLT") + int(opt.get("en_bonus", 0))
 	FwPerks.dossier(s, content)
+	FwPerks.quick(s, content)
 	return s
 
 
@@ -141,7 +168,7 @@ static func spin_of(content: FwContent, s: FwState) -> int:
 ## The enrage level on the fight's current turn (ENGINE_ORDER D3).
 static func enrage_of(content: FwContent, s: FwState) -> int:
 	var cfg: FwConfigData = content.cfg
-	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1 - FwPerks.pn(s, content, "I_FAILSAFE")
+	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1 - FwPerks.pn(s, content, "I_FAILSAFE") + (cfg.double_tap_enr if FwPerks.uq(s, "DOUBLETAP") else 0)
 	return clampi(n, 0, cfg.enr_max) + maxi(0, n - cfg.enr_max - cfg.enr_lift)
 
 
@@ -170,6 +197,7 @@ static func settle(s: FwState, content: FwContent = null) -> String:
 static func advance(s: FwState, content: FwContent) -> void:
 	var cfg: FwConfigData = content.cfg
 	var left: int = s.energy
+	var turned: bool = not s.anchor
 	if not s.anchor:
 		s.rot = posmod(s.rot + spin_of(content, s), cfg.wedges)
 	s.anchor = false
@@ -192,6 +220,8 @@ static func advance(s: FwState, content: FwContent) -> void:
 			w.mir = false
 			w.dr = false
 			w.res = {}
+	if turned:
+		FwResolver.suite(s, content)
 	s.enrage = enrage_of(content, s)
 	corp_buffs(s, content)
 	s.discard_pile.append_array(s.hand)
@@ -209,7 +239,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 		if x >= 0:
 			s.hand.append(s.recycle_card)
 		s.recycle_card = ""
-	s.energy = cfg.energy + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
+	s.energy = cfg.energy - (cfg.first_strike_cut if s.powers.has("FIRSTSTRIKE") else 0) + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
 	s.spoils = 0
 	s.belt_used = 0
 	s.show_next = s.reveal
@@ -218,6 +248,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	s.disc = int(s.tk.get("takes", 0)) * FwPerks.pn(s, content, "COMBO") if s.pk.has("COMBO") else 0
 	s.tk = {}
 	FwPerks.dossier(s, content)
+	FwPerks.quick(s, content)
 
 
 ## The board part of the digest: [outcome, [wedge x 12]].
@@ -289,7 +320,7 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 	for i in range(d[24][1].size()):
 		var r: Array = d[24][1][i]
 		var w := FwWedge.make(String(r[0]), by_letter[String(r[17])], int(r[1]), content.status_ids)
-		w.max_hp = cfg.p_hp if w.o == OWNER_PLAYER else e.wedge_hp
+		w.max_hp = cfg.p_hp if w.o == OWNER_PLAYER else FwPerks.corp_hp(s, content)
 		w.blk = int(r[2])
 		w.kb = int(r[3])
 		w.st[VIRUS] = int(r[4])

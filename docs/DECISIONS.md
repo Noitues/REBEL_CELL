@@ -19327,3 +19327,38 @@ Brief docs/handoff/playtest/briefs/FWB12.md (port-fw after FWB11; export claude/
   with signature + majors + minors + implants: digest and record hold the perks, credit delta = cred; OFF: no four-wedge fight; a save made
   mid-fight replays to the same digest - the build is set on the state when the street starts, since no move grants talents this early,
   and the replay gets the same build at the same point). test_fwb9_seam reads `unhooked` by reason.
+
+## 2026-12-07 FWB13: four-wedge core synced to export v21 - the 14 uniques as cards, GLITCH, QUICK DRAW / RESONANCE / LONG SHOT as rules (B5c)
+Brief docs/handoff/playtest/briefs/FWB13.md (port-fw @ 7e4ab8e50 on branch port-fw-v21; export claude/four-wedge-proto-abf076 @ 8fa97d8e3,
+ENGINE_ORDER section H). tools/proto_web/export_fourwedge replaced by the v21 export (85 cards, 74 golden fights, 1459 steps).
+- **Import + schema (each change has its check in tools/schema_smoke_checks.gd):** FwCardData.RARITIES gains Q (a unique) and J (GLITCH), both
+  never offered. FwConfigData gains the 18 v21 levers (dead_hand, dead_air, suite, uq_pay, first_strike, first_strike_cut, fragile_hp,
+  fragile_turns, wildfire, corp_hp, echo_hp, strike_hp, harden, double_tap_enr, nexus_cost, brand, brand_weak, twin_hand). FwPerkData gains
+  `cost_line` and `cost_when` (uniques only; `card`, `family` and `adds_card` were fields already); a UNIQUE row must name its card and a valid
+  cost_when (deck / play). The 14 unique rows are state CARD (the v20 NEEDS_LINE rows had a hook; the v21 rows have none); FIGHT rows are 76
+  (the three majors QUICK / RESON / SCOPE joined). No talent is NEEDS_LINE any more.
+- **Rules (FwFight / FwPlay / FwResolver / FwPerks, per section H):** a unique in the deck puts `UQ_<card>` in the held perks (the digest's perk
+  field); the deck costs: ECHO / FIRSTSTRIKE start your wedges lower (max unchanged), WILDFIRE gives corp wedges +1 health and max, BRAND starts
+  your wedges WEAKENED, TWINSOUL doubles the first integrity pip lost, DOUBLETAP moves enrage one turn earlier, MASTERKEY makes a wedge you take
+  in the first turns come in at 2, DEADAIR switches off the first FIGHT-state IMPLANT of the perks list, NEXUS gives the corp's first ATTACK wedge
+  +1. The 14 powers: KWALL, ULINE (tk ul0 / u<slot>), DEADHAND, DEADAIR, DOUBLETAP, ECHO (pm: DEADLINE, AMPLIFIER, WIDE BAND, SPOILS, LIFELINE,
+  SHORT CIRCUIT, FEEDBACK), FIRSTSTRIKE, NEXUS (FwState.sn = the wheel as SEND IT started; `info(..., flat)`; FwActInfo.nx), MASTERKEY (a NOW
+  card on a wedge under a needle, exhausted), BRAND, PLAGUEHEART (also on PAYLOAD), TSUITE (also on NUDGE), WILDFIRE, TWINSOUL; GLITCH only pays
+  its cost. The majors: QUICK DRAW (FwPerks.quick, fight start and the end of advance), RESONANCE (tk r / R<slot>), LONG SHOT. The new turn
+  counters r<slot>, R<slot>, u<slot>, ul0, twin are in the digest's tk field. SEND IT's end block (DEAD AIR, BRAND, ULINE's heal) emits one
+  `["perk", -1, "", 0]` event when DEAD AIR hit something. The export's proof switch (`c.off`: a unique's line off, its cost on) is not ported.
+- **Goldens:** 74/74 fights, 1459/1459 steps, 74/74 end states (test_fwb1_golden); forecast == result on every golden turn (test_fwb2_forecast) and
+  with a unique in play (test_fwb13_uniques); each of the 13 power uniques changes its own golden fight when its power is removed once played
+  (the export's own proof, our form); perks_proven (test_fwb11_perks) holds.
+- **Campaign side (FwStreetAdapter.loadout / start, the one place):** a unique row whose id is a card in the operative's Takeover deck (U_BLOCK ...)
+  adds its four-wedge card to the fight deck, and `adds_card` (GLITCH for KINETIC WALL and PLAGUE HEART) one more card; `loadout.uniques` lists
+  the rows (sorted). The implants now go through in the cell's ACQUISITION order (`BCampaignState.imps` append order; before FWB13 they were
+  sorted by id), so the perks list holds the implants in that order and DEAD AIR switches off the earliest FIGHT implant taken (a duplicate keeps
+  its first place; the second is STACK). Tested (test_fwb13_uniques: two orders, two different implants off, same seed same fight).
+  Uniques stay UNOFFERED by the four-wedge reward pools (offering them is a later slice); a unique reaches the deck only through the street's
+  existing unique offer, so four-wedge fights see it when the switch is ON. Bosses stay Takeover.
+- **View:** FwWheelModel / FwSenditPlayer / FwSenditTimeline need nothing new (the perk event is skipped like TRACKER's; info and forecast are the
+  same calls). The 14 uniques and GLITCH have no kit card face: they show the placeholder face (name, cost, rule text); the face text is in
+  cards.json (`face`) when art takes them up.
+- **Open (designer):** the unique FIRST STRIKE (card FIRSTSTRIKE, +6 energy now, 2 energy a turn after) shares its name with the counter enemy
+  FIRST STRIKE (the brief names the clash); left as the export names them, the designer picks the rename.

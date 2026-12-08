@@ -239,3 +239,60 @@ EXPOSED).
     (implant) the first time `tk.spent` >= n2 in the fight, GYRO STABILIZER on NUDGE, ROOT ACCESS on JAM / BLACKOUT /
     SCRAMBLE, PRIMED on the fight's first NOW card after which you own more wedges. LONG NUDGE: a wedge 2 steps from a
     needle is a legal NUDGE target too (1 step first, clockwise first), and the wheel turns that far.
+
+## H. The 14 uniques and the majors QUICK DRAW, RESONANCE, LONG SHOT (v21)
+
+Data: `data/uniques.json` (line, cost, when the cost applies), `data/cards.json` (the 14 cards + GLITCH, rarity `Q` /
+`J`), `data/talents.json` (the three majors are FIGHT rows now). A unique is in play once its card is played (`s.pw`,
+like every power). Its "deck" cost is on in every fight whose deck holds the card: `newFight` reads the deck and adds
+`UQ_<card>` to the held perks (`s.pk`, so it is in the digest's perk field). `uq(k)` below = that entry exists.
+`pm` = 2 while ECHO CHAMBER is in play, else 1. One new state field outside the digest: `s.sn` (null except inside
+SEND IT). New turn counters (only set once their rule is on): `tk.r<slot>`, `tk.R<slot>` (RESONANCE), `tk.u<slot>`
+(UNBROKEN LINE's cost), `tk.ul0` (UNBROKEN LINE), `tk.twin` (TWIN SOUL).
+
+1. **Fight start** (`newFight`). The deck's uniques give `UQ_<card>`. DEAD AIR's cost: the FIRST id of kind IMPLANT in
+   the perks list is not held. Your wedges start at `pHp - echoHp (uq ECHO) - strikeHp (uq FIRSTSTRIKE)` health, max
+   unchanged (SLEEPER CELL's wedge too). Corp wedges get `+ corpHp` health and max (uq WILDFIRE; a wall: double, then
+   +corpHp). uq BRAND: every wedge of yours starts with WEAKENED `brandWeak`. After SECOND HOLSTER: FIRST STRIKE moves
+   from the draw pile to the hand. Last, after DOSSIER CHIP: QUICK DRAW (below).
+2. **QUICK DRAW** (`quick`; at the fight's start and at the very end of `advance`): your wedges under a needle (ghost
+   needle counts), sorted by position clockwise from the top, the first `n`: each does ONE action with no buffs read
+   (as FIRE NOW: a JAM is spent instead), then `q` is emptied, just-taken wedges are freed, the outcome is settled.
+3. **info**. Reach: WIDE BAND gives `+pm`. A corp wedge acting as an ATTACK gets `+nexusCost` when uq NEXUS and it is
+   the corp's first wedge of base type ATTACK in activation order (inside SEND IT: the one fixed when SEND IT started,
+   `s.sn.c`). CROSSFIRE NEXUS in play: a wedge of yours acting as an ATTACK (not haywire) also targets the corp wedges
+   that the wedges of yours at slot +1 and -1 reach, if those act as an ATTACK (inside SEND IT: their targets as they
+   stood when SEND IT started, `s.sn.t`; `info(s, x, true)` = without this step). `doAct` adds the same list to its
+   own fresh target list, leaving out wedges that are no longer the corp's.
+4. **A hit** (`hit`). MARK: with SPREADING BRAND your hits do not use the mark up (checked before KILL LIST). SHORT
+   CIRCUIT and FEEDBACK `* pm`. Your hit on a corp wedge, right after those: LONG SHOT `+n` when the target is `n2` or
+   more steps away (shorter way round); RESONANCE: if `tk.R<slot>` is set, or `tk.r<slot>` is set and is not this
+   wedge, `+n` and `tk.R<slot>` is set; else `tk.r<slot>` = this wedge's slot + 1; uq ULINE: `tk.u<slot>` = 1. These
+   come before the damage perks of section G4. After THORN COAT: KINETIC WALL, a corp hit on your wedge that block
+   stops completely: the attacker loses the full hit (+ its EXPOSED).
+5. **An action** (`doAct`). Value: DEADLINE `* pm`; UNBROKEN LINE in play and inside SEND IT: `+ (tk.takes - tk.ul0)`.
+   AMPLIFIER `* pm` (both places). After the action's targets, before CLUSTER PACK: WILDFIRE, if the action damaged
+   `wildfire` or more different wedges (not itself): each of them that is still the corp's gets EXPOSED 1 and WEAKENED
+   1 through `applySt` (so AMPLIFIER and SIDE EFFECT count), then the break check.
+6. **Taking and losing** (`brk`). First, a wedge of yours going to the corp with DEAD HAND in play: the wedges at slot
+   +1 and -1, if the corp's, lose `deadHand` (+ EXPOSED), block does not stop it, break check. The pip cost is doubled
+   once a fight by HAIR TRIGGER or uq TWINSOUL (one counter, `fk.hair`). A corp wedge's max is `enemy hp + corpHp` (uq
+   WILDFIRE). A wedge you take comes in at `fragileHp` while uq MASTERKEY and `turn <= fragileTurns`. SPOILS `* pm`.
+7. **SEND IT** (`resolve`). Start: `s.sn` is set when NEXUS is in play or uq NEXUS; UNBROKEN LINE: `tk.ul0 =
+   tk.takes`. Late step: with DOUBLE TAP each late action runs twice (the second with action index +1; a JAM stops one
+   run and is spent). Virus tick on a corp wedge with PLAGUE HEART (`heart`; PAYLOAD uses it too): `+ markBonus` if
+   it is MARKED (the mark is used up unless SPREADING BRAND), `+ sideEffect` if SIDE EFFECT is in play. After the tick,
+   while both sides own a wedge, in this order: DEAD AIR, every corp wedge with JAM > 0 loses `deadAir` (+ EXPOSED),
+   one event `["perk", -1, "", 0]` if any; SPREADING BRAND, every corp wedge with MARK > 0 gives `brand` MARK to the
+   corp wedges at slot +1 and -1 (not immune ones; all counted first, then added); uq ULINE: every corp wedge without
+   `tk.u<slot>` heals `harden` (TOXIN applies). Then OVERCHARGE / OVERSEER as before. `s.sn` = null.
+8. **The wheel turns** (`advance`). If it turned (no ANCHOR): TARGETING SUITE (`suite`), every corp wedge now under a
+   real needle loses `suite` (+ EXPOSED), block does not stop it, break check, outcome settled; NUDGE calls it too.
+   Enrage: `+ doubleTapEnr` turns earlier with uq DOUBLETAP. Hand: `- twinHand` while TWIN SOUL is in play. Energy:
+   `- firstStrikeCut` while FIRST STRIKE is in play. Last: QUICK DRAW.
+9. **Cards** (`play0`). A power: LIFELINE gives `lifeline * pm` shields; ECHO CHAMBER played after LIFELINE gives the
+   missing `lifeline` at once; FIRST STRIKE `+ firstStrike` energy; DEAD HAND and TARGETING SUITE: your weakest wedge
+   (lowest health, then lowest slot, never the core) loses `uqPay`, never below 1. TWIN SOUL: the first buff card a
+   turn that lands on one of your wedges is pushed twice (`tk.twin`); SURGE X twice its energy; OVERDRAW pays once.
+   MASTER KEY: target a corp wedge under a needle; its health is set to 0 and it is taken; exhausted. GLITCH: pays its
+   cost, nothing else, goes to the discard pile.

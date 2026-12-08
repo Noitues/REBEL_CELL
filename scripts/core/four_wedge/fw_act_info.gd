@@ -37,3 +37,5 @@ var shot: int = 0
 var xst: Array[String] = []
 var aim_reach: int = 0
 var backdoor: bool = false
+## v21 CROSSFIRE NEXUS: the corp wedges the neighbouring ATTACK wedges of yours reach, added to this wedge's targets (sorted; empty = none).
+var nx: Array[int] = []

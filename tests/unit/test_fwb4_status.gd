@@ -57,7 +57,7 @@ func _buff(s: FwState, slot: int, k: String) -> void:
 # ---- the data ----------------------------------------------------------------------------------------------------------
 
 func test_the_phase_1_content_is_there() -> void:
-	assert_eq(_c.cards.size(), 70)
+	assert_eq(_c.cards.size(), 85)
 	assert_eq(_c.status_ids.size(), 7)
 	for k in [WEAKENED, TOXIN, EXPOSED]:
 		assert_eq((_c.statuses[k] as FwStatusData).reading, 1, "%s has the four readings" % k)

@@ -29,6 +29,10 @@ const KINDS: PackedStringArray = ["SIGNATURE", "MAJOR", "MINOR", "IMPLANT", "UNI
 ## Cross-trained rows only: the card added to the deck and the signature it belongs to.
 @export var adds_card: String = ""
 @export var of_signature: String = ""
+## Uniques only (v21): the card is `card`, `family` is the unique's family ("" = class card); the cost in words, when it applies (deck = in every
+## fight whose deck holds the card, play = paid when the card is played) and the card the campaign adds to the deck (adds_card, "GLITCH" or "").
+@export var cost_line: String = ""
+@export var cost_when: String = ""
 
 
 func kind_name() -> String:
@@ -43,6 +47,8 @@ func validate() -> PackedStringArray:
 		errors.append("perk '%s': state is empty." % id)
 	if kind == "SIGNATURE" and (family == "" or card == ""):
 		errors.append("perk '%s': a signature names a family and a card." % id)
+	if kind == "UNIQUE" and (card == "" or not ["deck", "play"].has(cost_when)):
+		errors.append("perk '%s': a unique names its card and when its cost applies." % id)
 	if kind == "CROSS_TRAINED" and adds_card == "":
 		errors.append("perk '%s': a cross-trained row adds a card." % id)
 	return errors

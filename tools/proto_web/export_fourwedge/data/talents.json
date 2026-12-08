@@ -387,14 +387,16 @@
    "campaign_b_id": "QUICK",
    "name": "QUICK DRAW",
    "kind": "MAJOR",
-   "state": "NEEDS_LINE",
-   "n": 0,
+   "state": "FIGHT",
+   "n": 1,
    "n2": 0,
-   "line": "Copied the power card FOCUS; the card keeps the effect, the major needs a new line.",
+   "line": "At the start of each turn, your first wedge under a needle (clockwise from the top) does one plain action right away, before you play cards.",
    "hook": {
-    "trigger": "",
-    "filters": [],
-    "verb": "",
+    "trigger": "ON_TURN_START",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "REPEAT",
     "scaler": ""
    }
   },
@@ -403,14 +405,16 @@
    "campaign_b_id": "RESON",
    "name": "RESONANCE",
    "kind": "MAJOR",
-   "state": "NEEDS_LINE",
-   "n": 0,
+   "state": "FIGHT",
+   "n": 2,
    "n2": 0,
-   "line": "Copied the card BLAST; the card keeps the effect, the major needs a new line.",
+   "line": "When a second wedge of yours hits the same corp wedge in one turn, that hit and every later hit on it deal +2.",
    "hook": {
-    "trigger": "",
-    "filters": [],
-    "verb": "",
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
     "scaler": ""
    }
   },
@@ -419,14 +423,16 @@
    "campaign_b_id": "SCOPE",
    "name": "LONG SHOT",
    "kind": "MAJOR",
-   "state": "NEEDS_LINE",
-   "n": 0,
-   "n2": 0,
-   "line": "Copied the power card WIDE BAND; the card keeps the effect, the major needs a new line.",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 2,
+   "line": "Your hits deal +1 to a corp wedge 2 or more steps away.",
    "hook": {
-    "trigger": "",
-    "filters": [],
-    "verb": "",
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "DAMAGE",
     "scaler": ""
    }
   }

@@ -3,7 +3,8 @@ extends FwContentData
 ## GENERATED (tools/import_fw). One four-wedge card: ids and levers only; the card's rule is code in scripts/core/four_wedge.
 
 const PLAYS_AS: Array[String] = ["buff", "now", "power"]
-const RARITIES: Array[String] = ["C", "U", "R"]
+## Q = a unique (never offered), J = the dead card GLITCH (never offered); export v21.
+const RARITIES: Array[String] = ["C", "U", "R", "Q", "J"]
 
 @export var display_name: String = ""
 @export var cost: int = 0

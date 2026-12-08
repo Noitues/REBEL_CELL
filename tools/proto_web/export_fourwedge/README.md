@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v20** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v20** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G; v21 = the 14 uniques and three more majors, section H),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -17,7 +17,7 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | file | content |
 |---|---|
 | `ENGINE_ORDER.md` | setup, playing a card, SEND IT step by step, the late step, the tick, the wheel turning, enrage |
-| `data/cards.json` | 70 cards: cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
+| `data/cards.json` | 85 cards (v21: + the 14 uniques, rarity `Q`, and the dead card GLITCH, rarity `J`; neither is ever offered by `FW.offer`): cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
 | `data/statuses.json` | the four statuses (reading, leaves, hook, sides), the cap, the sixteen named wedge states with their condition (incl. the guard states REFLECTING, COUNTER, MIRROR, LEECH of tag sheet v3), two flags without a sheet name |
 | `data/families.json` | twelve families (class, signature, grow cards, counter enemy), the pool, the starter deck, the uncommon list (powers are rare, the rest common) |
 | `data/targets.json` | the eight targets, with the two that are not in the tag sheet yet: `TG_ANY_WEDGE`, `TG_WEAK_CORP_WEDGE` |
@@ -26,9 +26,9 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | `data/rng.json` | the generator and shuffle source, seeding, sample hands for four seeds |
 | `data/talents.json` | v20: the 12 signatures (each names a family), 17 majors, 18 minors, the CROSS-TRAINED rows; state, numbers, line and hook per row; the fight's inputs and outputs |
 | `data/implants.json` | v20: the 54 implants, same fields (ids = `I_` + the Campaign B id) |
-| `data/uniques.json` | v20: the 14 uniques, all `NEEDS_LINE` (no four-wedge reading exists) |
+| `data/uniques.json` | v21: the 14 uniques as cards: `card` (the id in cards.json), `line`, `cost`, `cost_when` (deck / play), `adds_card` (GLITCH, added by the campaign) |
 | `data/export_info.json` | engine label and hash, counts, anything not covered |
-| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 60 fights, 1106 steps; 38 won, 22 lost. `27_rewire_strike_grown_cover_s113_block` plays all four mode cards on corp wedges and FIELD MEDIC on your own. 7 (`_lever`) run with levers off their defaults. The last 26 (`_perks`) are started with talents and implants: keys `perks`, `holster`, `en_bonus` (pass them to `newFight`), and in `index.json` `perks_proven` = the perks whose removal changes that fight. Every one of the 73 FIGHT perks is proven by a fight; EXTRA MAG once per family, LONG ARM once per family that has a reach. Some perk fights also set the lever `amp` |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 74 fights, 1459 steps; 42 won, 32 lost. `27_rewire_strike_grown_cover_s113_block` plays all four mode cards on corp wedges and FIELD MEDIC on your own. 7 (`_lever`) run with levers off their defaults. 26 (`_perks`) are started with talents and implants: keys `perks`, `holster`, `en_bonus` (pass them to `newFight`), and in `index.json` `perks_proven` = the perks whose removal changes that fight. Every one of the 76 FIGHT perks is proven by a fight; EXTRA MAG once per family, LONG ARM once per family that has a reach. Some perk fights also set the lever `amp`. The last 14 (`_unique_<card>`) hold one unique in the deck and the opening hand (SECOND HOLSTER); each is kept only when the card was played and the fight differs from the same fight with the card's line switched off (`unique_proven` in `index.json`) |
 | `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
 | `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
 
@@ -73,9 +73,10 @@ with 2 free shields, reward rarity 60 / 37 / 3.
   are levers, and text.
 - Signature "+" forms (design draft only: `docs/design/v2/FOUR_WEDGE_SIGNATURES.md`), other corps, the street /
   campaign around the fight.
-- Talents and implants whose state is not FIGHT: the three majors without a line (QUICK DRAW, RESONANCE, LONG SHOT),
-  DEAD MAN'S SWITCH (not built), the campaign-only rows, and all 14 uniques (no four-wedge line). The page has no
-  picker for perks: they are fight inputs only.
+- Talents and implants whose state is not FIGHT: DEAD MAN'S SWITCH (not built) and the campaign-only rows. The page
+  has no picker for perks and never offers a unique: they are fight inputs only (a perk list, a deck).
+- The campaign side of a unique: when it is offered, that taking it adds GLITCH (`adds_card`), which implant is
+  "first" for DEAD AIR (the engine drops the first implant in the list it is given).
 - Sheet differences: `TG_ANY_WEDGE` and `TG_WEAK_CORP_WEDGE` (v14) are not in the tag sheet; SOLDERED is no wedge state
   (SOLDER changes the type for good). MIRROR IMAGE's paper state is COPYING (not built).
 - Dead in the engine, do not port: `info.scramble` / the buff-steal path (`steal`, `w.sto`), `s.life`, `w.fu`, `s.fuI`.

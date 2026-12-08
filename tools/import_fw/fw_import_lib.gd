@@ -33,6 +33,9 @@ const CFG_FIELDS: Dictionary = {
 	"triage": "triage",
 	"paint": "paint", "bootstrap": "bootstrap", "overdrive": "overdrive", "battery": "battery", "haywire": "haywire", "haywireNeedle": "haywire_needle", "firestorm": "firestorm", "blackout": "blackout", "counter": "counter", "shortCircuit": "short_circuit", "feedback": "feedback", "deadline": "deadline", "amplifier": "amplifier", "spoils": "spoils", "lifeline": "lifeline", "focus": "focus", "follow": "follow", "momentum": "momentum", "hot": "hot", "probe": "probe", "cascade": "cascade", "sterile": "sterile", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle",
 	"exposed": "exposed", "weakened": "weakened", "exploit": "exploit", "sideEffect": "side_effect",
+	"deadHand": "dead_hand", "deadAir": "dead_air", "suite": "suite", "uqPay": "uq_pay", "firstStrike": "first_strike", "firstStrikeCut": "first_strike_cut",
+	"fragileHp": "fragile_hp", "fragileTurns": "fragile_turns", "wildfire": "wildfire", "corpHp": "corp_hp", "echoHp": "echo_hp", "strikeHp": "strike_hp",
+	"harden": "harden", "doubleTapEnr": "double_tap_enr", "nexusCost": "nexus_cost", "brand": "brand", "brandWeak": "brand_weak", "twinHand": "twin_hand",
 }
 const OWNER_LETTER: Dictionary = {"PLAYER": "P", "CORP": "C"}
 
@@ -182,10 +185,10 @@ func _perks() -> void:
 		_only(r, ["id", "adds_card", "of_signature"], "cross-trained " + String(r.get("id", "?")))
 		_perk_row(seen, r, {"kind": "CROSS_TRAINED", "state": "INPUT", "adds_card": String(r["adds_card"]), "of_signature": String(r["of_signature"])})
 	for r in (_data["uniques"] as Dictionary)["uniques"]:
-		_only(r, ["id", "name", "cls", "state", "line", "hook"], "unique " + String(r.get("id", "?")))
-		var f2: Dictionary = {"display_name": String(r["name"]), "cls": String(r["cls"]), "kind": "UNIQUE", "state": String(r["state"]), "line": String(r["line"])}
-		f2.merge(_hook(r["hook"]))
-		_perk_row(seen, r, f2)
+		_only(r, ["id", "card", "name", "cls", "family", "state", "plays_as", "line", "cost", "cost_when", "adds_card"], "unique " + String(r.get("id", "?")))
+		_perk_row(seen, r, {"display_name": String(r["name"]), "cls": String(r["cls"]), "kind": "UNIQUE", "state": String(r["state"]), "line": String(r["line"]),
+			"card": String(r["card"]), "family": String(r["family"]), "cost_line": String(r["cost"]), "cost_when": String(r["cost_when"]),
+			"adds_card": String(r["adds_card"])})
 
 
 ## FWB12: the Campaign B id -> perk row table (FwCampaignMapData). A wheel2 sticker maps to the talent row of the same export id; an
@@ -244,7 +247,7 @@ func _perk_row(seen: Dictionary, r: Dictionary, fields: Dictionary) -> void:
 	seen[pid] = true
 	var full: Dictionary = {"campaign_b_id": "", "display_name": "", "kind": "", "state": "", "n": 0, "n2": 0, "line": "", "hook_trigger": "",
 		"hook_filters": PackedStringArray(), "hook_verb": "", "hook_scaler": "", "family": "", "cls": "", "card": "", "sig_number": "",
-		"sig_reach": "", "adds_card": "", "of_signature": ""}
+		"sig_reach": "", "adds_card": "", "of_signature": "", "cost_line": "", "cost_when": ""}
 	full.merge(fields, true)
 	_row("perk", pid, full)
 

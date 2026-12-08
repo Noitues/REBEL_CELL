@@ -83,12 +83,12 @@ func test_loadout_splits_fight_input_and_unhooked() -> void:
 	assert_eq(n, 6 + IMPS.size(), "6 stickers + %d implants, none double-counted or dropped" % IMPS.size())
 
 
-func test_seam_and_needs_line_talents_stay_unhooked_by_state() -> void:
+func test_seam_talents_stay_unhooked_and_quick_draw_is_a_fight_rule_since_v21() -> void:
 	var lo: Dictionary = FwStreetAdapter.loadout(op_with("FIXER", "W_FOREMAN", ["PACK", "QUICK", "EXEC", "", "", "", "", "", ""]),
 		PackedStringArray(), 0, seam, content, bmap)
-	assert_eq(Array(lo["perks"]), ["EXEC"])
+	assert_eq(Array(lo["perks"]), ["EXEC", "QUICK"], "v21: QUICK DRAW is a FIGHT row now")
 	assert_eq(lo["unhooked"].get("SEAM"), ["talent:PACK"])
-	assert_eq(lo["unhooked"].get("NEEDS_LINE"), ["talent:QUICK"])
+	assert_false(lo["unhooked"].has("NEEDS_LINE"), "no talent is left without a line")
 	assert_eq(lo["holster"], "", "no SECOND HOLSTER, no holster card")
 	assert_eq(int(lo["en_bonus"]), 0, "no DEEP WELL, no bonus")
 

@@ -51,6 +51,9 @@ var kill_list_used: bool = false
 var pred_target: int = -2
 ## FUSE WIRE: the late step already ran this SEND IT.
 var late_done: bool = false
+## v21 (ENGINE_ORDER H, CROSSFIRE NEXUS): the wheel as it stood when SEND IT started, {"c": the corp's first ATTACK wedge, "t": {slot: what that
+## wedge of yours reaches as an ATTACK}}; empty outside SEND IT (the engine's null). Not in the digest.
+var sn: Dictionary = {}
 ## FWB8 playback trace (not copied, not in the digest, no rule reads it): when `tracing` is on, FwResolver.emit appends a copy of the
 ## state after each SEND IT event to `trace`.
 var tracing: bool = false
@@ -94,6 +97,7 @@ func copy() -> FwState:
 	s.cred = cred
 	s.disc = disc
 	s.ghost_pos = ghost_pos
+	s.sn = sn.duplicate(true)
 	return s
 
 

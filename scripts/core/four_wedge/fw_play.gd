@@ -183,6 +183,10 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		if k == "OVERDRAW":
 			w.hp -= cfg.overdraw
 		var copies: int = before if card.cost_x else 1
+		# TWIN SOUL: the first buff card each turn counts as two copies
+		if s.powers.has("TWINSOUL") and not s.tk.has("twin"):
+			s.tk["twin"] = 1
+			copies *= 2
 		for q in range(copies):
 			w.b.append(k)
 		s.discard_pile.append(k)
@@ -195,7 +199,16 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		else:
 			s.powers[k] = 1
 		if k == "LIFELINE":
+			s.integrity_shields += cfg.lifeline * FwPerks.pm(s)
+		# v21: ECHO CHAMBER after LIFELINE gives the missing shield now; FIRST STRIKE pays energy; the two "play" costs
+		if k == "ECHO" and s.powers.has("LIFELINE"):
 			s.integrity_shields += cfg.lifeline
+		if k == "FIRSTSTRIKE":
+			s.energy += cfg.first_strike
+		if k == "DEADHAND" or k == "TSUITE":
+			var wk: int = FwPerks.weakest(s)
+			if wk >= 0:
+				s.wedges[wk].hp = maxi(1, s.wedges[wk].hp - cfg.uq_pay)
 		return true
 	_now(s, c, k, slot)
 	for t in s.wedges:
@@ -246,8 +259,13 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			for j in range(s.wedges.size()):
 				var t: FwWedge = s.wedges[j]
 				if t.o == FwResolver.C and int(t.st[FwResolver.VIRUS]) > 0:
-					t.hp -= int(t.st[FwResolver.VIRUS]) + FwResolver.ex(c, t)
+					t.hp -= int(t.st[FwResolver.VIRUS]) + FwResolver.ex(c, t) + FwResolver.heart(s, c, t)
 					FwResolver.take(s, c, j)
+			s.queue.clear()
+		"MASTERKEY":
+			# takes the corp wedge under a needle, whatever its health
+			w.hp = 0
+			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"DETONATE":
 			for j in range(s.wedges.size()):
@@ -340,6 +358,7 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			s.queue.clear()
 		"NUDGE":
 			s.rot = posmod(s.rot + nudge_of(s, c, slot), cfg.wedges)
+			FwResolver.suite(s, c)
 		"ANCHOR":
 			s.anchor = true
 		"OVERDRIVE":

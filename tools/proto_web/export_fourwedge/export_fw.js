@@ -19,7 +19,7 @@ const cards = {};
 for (const k in FW.CARDS) { const c = FW.CARDS[k], t = FW.tagsOf(k), f = face[k]; if (!f) throw new Error("no face text for " + k);
   cards[k] = { id: k, name: FW.cname(k), cost: k === "SURGE" ? "X" : c.cost, rarity: c.r, plays_as: c.k, kind: t.kind, target: t.target, family: t.family, tags: t.tags,
     only_on: c.only || "", exhaust: !!c.x, converts_to: (L.engineConst(engineSrc, "CONV"))[k] || "", is_status: !!c.st,
-    rule_text: CARDTXT[k] || "", readings: CARDFX[k] || null,
+    rule_text: CARDTXT[k] || (c.uq ? FW.UNIQUES[c.uq].line + " COST: " + FW.UNIQUES[c.uq].cost : c.junk ? "Costs 1, does nothing." : ""), readings: CARDFX[k] || null,
     face: { attack: f.attack, defend: f.defend, heal: f.heal, status: f.status, line: f.line, timing: f.timing, multiplier: f.multiplier, duration: f.duration, rewrites: f.rewrites } }; }
 put("cards.json", { note: Object.keys(cards).length + " cards. plays_as: buff = sits on one of your wedges and is used up when the wedge acts; now = acts when played; power = lasts the fight. readings = [ATTACK, DEFEND, HEAL, STATUS] page text for a buff. The RULE of each card is in the engine (info / doAct / play); rule_text is the page's one-line wording.", cards });
 const STATE_DESC = { BLOCK: ["w.blk > 0", "soaks damage"], IMMUNE: ["w.res has a key", "that status cannot land on it"], FORTIFIED: ["w.blk > 0 and (w.kb > 0 or BULWARK on a wedge of yours)", "its block does not clear"],
@@ -65,9 +65,8 @@ put("config.json", { note: "Lever defaults (FW.CFG) and the fight setup. integri
     outputs: { cred: "credits the fight earned (HEADHUNTER, TILL): read s.cred when the fight ends" }, inputs: { perks: "ids with state FIGHT", holster: "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)", enBonus: "DEEP WELL: +energy on turn 1" } });
   put("implants.json", { note: "The 54 Campaign B implants read for four-wedge (ids = I_ + the Campaign B id, so the implant OVERSEER and the implant CAPACITOR do not collide with the signature and the card). Same fields as talents.json.", states: STATES, implants: Object.keys(P).filter(k => P[k].kind === "IMPLANT").map(row),
     not_in_the_54: ["RECLAIM, BALLAST, LAST LINE (integrity pips, working names in the design doc): not built"] });
-  const UQ = [["U_BLOCK", "KINETIC WALL", "FIXER"], ["U_CHAIN", "UNBROKEN LINE", "GUNNER"], ["U_DEAD", "DEAD HAND", "SAPPER"], ["U_DISABLE", "DEAD AIR", "HACKER"], ["U_DOUBLE", "DOUBLE TAP", "SAPPER"], ["U_ECHO", "ECHO CHAMBER", "FIXER"], ["U_ENERGY", "FIRST STRIKE", "FIXER"],
-    ["U_FIRE", "CROSSFIRE NEXUS", "GUNNER"], ["U_KEY", "MASTER KEY", "HACKER"], ["U_MARK", "SPREADING BRAND", "HACKER"], ["U_PLAGUE", "PLAGUE HEART", "SAPPER"], ["U_PTR", "TARGETING SUITE", "GUNNER"], ["U_SPLASH", "WILDFIRE", "SAPPER"], ["U_TWICE", "TWIN SOUL", "HACKER"]];
-  put("uniques.json", { note: "The 14 Campaign B uniques. None has a four-wedge line: their effects and costs are written for Takeover (GUARD, CHAIN, FOCUS, protocols, SPLICE, junk cards) and no design doc re-reads them. Not offered in a four-wedge fight until the designer rules lines.", uniques: UQ.map(u => ({ id: u[0], name: u[1], cls: u[2], state: "NEEDS_LINE", line: "", hook: { trigger: "", filters: [], verb: "", scaler: "" } })) }); }
+  put("uniques.json", { note: "The 14 Campaign B uniques as four-wedge cards (v21, lines ruled by the designer 2026-12-07). state CARD = a card in cards.json (id = card): put it in the deck. Each is a power for the fight, gone once played (MASTER KEY: a NOW card, exhausted). cost_when deck = the cost is on in every fight whose deck holds the card (the engine reads the deck at newFight and lists UQ_<card> among the held perks); play = paid when the card is played. adds_card = a card the CAMPAIGN adds to the deck when the unique is taken (the engine does not add it). The prototype's rewards never offer a unique or GLITCH (rarity Q / J).",
+    uniques: Object.keys(FW.UNIQUES).map(id => { const u = FW.UNIQUES[id]; return { id, card: u.card, name: FW.cname(u.card), cls: u.cls, family: u.fam, state: "CARD", plays_as: FW.CARDS[u.card].k, line: u.line, cost: u.cost, cost_when: u.when, adds_card: u.adds || "" }; }) }); }
 
 /* ---------- goldens ---------- */
 const famIds = Object.keys(FW.FAMILIES), enemyIds = Object.keys(FW.ENEMIES), MODES = ["", "core", "block"], MAXT = 14;
@@ -108,7 +107,7 @@ for (const family of famIds) for (const deck of ["starter", "grown", "class", "s
   const enemy = ci % 4 === 1 && FW.COUNTER[family] ? FW.COUNTER[family] : enemyIds[(ci + famIds.indexOf(family)) % enemyIds.length];
   cands.push({ family, deck, policy, seed: seed + famIds.indexOf(family) * 10, enemy, mode: MODES[Math.floor(ci / 2) % 3] }); ci++; }
 const recs = cands.map(record);
-const want = {}; for (const k in FW.CARDS) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + ":C"] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
+const want = {}; for (const k in FW.CARDS) if (!FW.CARDS[k].uq && !FW.CARDS[k].junk) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + ":C"] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
 for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "corpmode:TURRET", "corpmode:SIGMODE", "medic:own"]) want[k] = 1;
 const have = {}, chosen = [];
 Object.assign(FW.CFG, CFG0);
@@ -149,17 +148,33 @@ function bestOf(perks, fams, seeds, mode) { let best = null;
 const perkWant = FIGHTP.filter(id => !["SHOT", "REACH"].includes(id)).map(id => "perk:" + id).concat(famIds.map(f => "sig:" + f + ":SHOT"), famIds.filter(f => FW.SIG_REACH[FW.FAMILIES[f].sig] !== "none").map(f => "sig:" + f + ":REACH"));
 const perkMiss = perkWant.filter(k => !perkHave[k]);
 Object.assign(FW.CFG, CFG0);
+
+/* unique fights (v21): the unique is in the deck and starts in the hand (SECOND HOLSTER). Kept only when the card was played and the fight is different with the card's LINE switched off (its cost stays on in both). */
+const UQX = ["TURRET", "TURRET", "PAINT", "SIDEEFFECT", "MARK", "WIDEBAND", "AMPLIFIER", "SPOILS", "LIFELINE", "DEADLINE", "RANGE", "RANGE", "ALL", "JAM", "VIRUS", "VIRUS", "DELAY", "FORTIFY", "FORTIFY", "NUDGE", "BLACKOUT"];
+const CLSFAM = { SAPPER: "virus", FIXER: "block", HACKER: "mark", GUNNER: "fire" };
+const stripU = r => JSON.stringify(r.steps.map(st => { const d = st.digest.slice(); d[8] = 0; return [st.play || 0, d]; }));
+const uqRecs = [], uqMiss = [];
+for (const uid in FW.UNIQUES) { const U = FW.UNIQUES[uid], k = U.card; let got = null;
+  const fams = [U.fam || CLSFAM[U.cls]].concat(famIds.filter(f => f !== (U.fam || CLSFAM[U.cls])));
+  /* integrity "block" first; a line that needs a longer fight (CROSSFIRE NEXUS) is then searched with integrity off */
+  search: for (const [mode, ns] of [["block", 8], ["", 24]]) for (const family of fams) for (const policy of ["cover", "greedy"]) for (let seed = 1; seed <= ns; seed++) {
+    const spec = { family, deck: "grown", extra: UQX.concat(k, U.adds || []), policy, seed, enemy: enemyIds[(seed + famIds.indexOf(family)) % enemyIds.length], mode, perks: ["HOLSTER", "I_NEURAL", "I_PLAGUE"], holster: k, enBonus: 2, unique: k };
+    const a = record(spec); if (!a.cov.includes("card:" + k)) continue;
+    FW.CARDS[k].off = true; const b = record(spec); delete FW.CARDS[k].off;
+    if (stripU(a) !== stripU(b)) { got = a; break search; } }
+  if (got) { got.cov = got.cov.concat("unique:" + k); got.unique = k; uqRecs.push(got); } else uqMiss.push("unique:" + k); }
+Object.assign(FW.CFG, CFG0);
 const index = []; let nsteps = 0;
-chosen.map(ri => recs[ri]).concat(leverRecs, perkRecs.map(p => { p.rec.proven = p.ok; p.rec.cov = p.rec.cov.concat(p.ok.map(id => "perk:" + id)); return p.rec; })).forEach((r, n) => { const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "") + (r.spec.perks ? "_perks" : r.spec.cfg ? "_lever" : "");
+chosen.map(ri => recs[ri]).concat(leverRecs, perkRecs.map(p => { p.rec.proven = p.ok; p.rec.cov = p.rec.cov.concat(p.ok.map(id => "perk:" + id)); return p.rec; }), uqRecs).forEach((r, n) => { const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "") + (r.spec.unique ? "_unique_" + r.spec.unique.toLowerCase() : r.spec.perks ? "_perks" : r.spec.cfg ? "_lever" : "");
   const head = { id, enemy: r.spec.enemy, seed: r.spec.seed, family: r.spec.family, mode: r.spec.mode, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], holster: r.spec.perks ? r.spec.holster : "", en_bonus: r.spec.perks ? r.spec.enBonus : 0, deck: r.deck, start: r.start };
   fs.writeFileSync(path.join(GOLD, id + ".json"), "{\n" + Object.keys(head).map(k => JSON.stringify(k) + ":" + JSON.stringify(head[k])).join(",\n") + ",\n\"steps\":[\n" + r.steps.map(x => JSON.stringify(x)).join(",\n") + "\n],\n\"end\":" + JSON.stringify(r.end) + "\n}\n");
-  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], perks_proven: r.proven || [], covers: r.cov }); });
-const missing = Object.keys(want).filter(k => !have[k]).concat(leverMiss, perkMiss);
+  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], perks_proven: r.proven || [], unique_proven: r.unique || "", covers: r.cov }); });
+const missing = Object.keys(want).filter(k => !have[k]).concat(leverMiss, perkMiss, uqMiss);
 /* reward offers: the four cards offered after fights 1 and 2 */
 const offers = []; for (const f of famIds) for (const seed of [1, 2, 3]) { const run = FW.newRun(f, seed, ""); const o1 = FW.offer(run); FW.take(run, o1.slice(0, 2)); offers.push({ family: f, seed, after_fight_1: o1, taken: o1.slice(0, 2), after_fight_2: FW.offer(run), reward_pool: FW.rewardPool(run) }); }
 fs.writeFileSync(path.join(GOLD, "offers.json"), JSON.stringify({ note: "FW.offer for a new run; the first two cards are taken after fight 1.", offers }, null, 1) + "\n");
-fs.writeFileSync(path.join(GOLD, "index.json"), JSON.stringify({ note: "Golden fights. cfg = the levers set off their defaults for that fight (empty = all defaults; set them on FW.CFG before the fight, reset after). A step is a play [hand index, wedge index or -1] or an end of turn (SEND IT + the wheel turning). digest = the state after the step (layout in README.md). board on an end step = the wheel right after SEND IT, before the wheel turns; the preview made before SEND IT gives the same board.", fights: index, covered: Object.keys(have).concat(Object.keys(perkHave)).sort(), not_covered: missing }, null, 1) + "\n");
+fs.writeFileSync(path.join(GOLD, "index.json"), JSON.stringify({ note: "Golden fights. cfg = the levers set off their defaults for that fight (empty = all defaults; set them on FW.CFG before the fight, reset after). A step is a play [hand index, wedge index or -1] or an end of turn (SEND IT + the wheel turning). digest = the state after the step (layout in README.md). board on an end step = the wheel right after SEND IT, before the wheel turns; the preview made before SEND IT gives the same board.", fights: index, covered: Object.keys(have).concat(Object.keys(perkHave), uqRecs.map(r => "unique:" + r.unique)).sort(), not_covered: missing }, null, 1) + "\n");
 const info = { engine: (engineSrc.match(/Four-wedge fight engine \(([^)]*)\)/) || [])[1], engine_block_sha256: crypto.createHash("sha256").update(engineSrc).digest("hex"), cards: Object.keys(cards).length, statuses: Object.keys(FW.STATUSES).length,
-  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length + leverRecs.length + perkRecs.length, lever_fights: leverRecs.length, perk_fights: perkRecs.length, perks_fight: FIGHTP.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
+  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length + leverRecs.length + perkRecs.length + uqRecs.length, unique_fights: uqRecs.length, lever_fights: leverRecs.length, perk_fights: perkRecs.length, perks_fight: FIGHTP.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
 put("export_info.json", info); console.log(JSON.stringify(info, null, 1));
 if (missing.length) { console.error("NOT COVERED: " + missing.join(", ")); process.exit(2); }
