@@ -1,8 +1,9 @@
-# CARD_LOCK: the approved four-wedge card system (LOCK1, 2026-12-06)
+# CARD_LOCK: the approved four-wedge card system (LOCK1, 2026-12-06; updated 2026-12-07)
 
 Locked by the designer on 2026-12-06 ("Lock the cards first", entry "2026-12-06 FW19 review"), after the LOCK1 fixes (CASCADE, RANGE,
 PAYLOAD). One line per rule; the DECISIONS entry that ruled it is in brackets (entries in the art-pass `docs/DECISIONS.md`, found with
 `grep -n "^## 2026-12-0"`). Sheets: `D:/rc_tmp/critic/lock1/` (`lock1_cards_1`-`_8.png`, `lock1_pictos.png`, `lock1_hand.png`, `lock1_changes.png`).
+Updated 2026-12-07 with the rulings after LOCK1 (FW20, WV5, WV6 + FW22 reviews; BIO1, BIO3) and the Godot lock (section 12).
 65 cards, numbering = FW15 (skips 11). Card text: four-wedge worktree `docs/handoff/fourwedge/CARD_FACE_TEXT.md` v15 (read-only).
 
 ## 1. Card families
@@ -45,7 +46,10 @@ PAYLOAD). One line per rule; the DECISIONS entry that ruled it is in brackets (e
 - Every pictogram carries the same black outline as the numbers. [FW9 review]
 
 ## 6. Titles
-- Sticker-bomb tag titles for every card, slanted bottom-left to top-right (about -12 degrees), tag lettering in lime with cream die-cut border. [FW9 review locked; FW10 review item 1]
+- Sticker-bomb tag titles for every card, slanted bottom-left to top-right (about -12 degrees), tag lettering with cream die-cut border. [FW9 review locked; FW10 review item 1]
+- Title colour = the family's type colour: CLOVER hub white, UNIQUE the card's own colour, CHANGE-WEDGE the wedge's colour, POWER orange, NOW its NOW colour
+  (FW20 sheet C; replaces lime for all). Known weak case accepted: crimson title on the crimson TURRET MODE wedge. No lighter tint for CASCADE, ANCHOR, HAYWIRE,
+  SIGNAL MODE. [FW20 review 5C; WV5 review 4B]
 - Sizes: 40 for names up to 6 letters, 32 for longer names; width up to 200 on pictures; on the clover up to the full black-centre diameter; power ring 36 (30 for names over 7 letters). [FW12 review item 6; FW13 renderer]
 
 ## 7. Fills and sticker border
@@ -61,7 +65,7 @@ PAYLOAD). One line per rule; the DECISIONS entry that ruled it is in brackets (e
 HEAL SELF = heart; HEALTH = heart (EXECUTE); SAME STATUS = equals; HAS BLOCK = shield; BLOCK HEALS = shield + heart; INTEGRITY SHIELD = shield + rebel fist (LIFELINE, no number);
 IMMUNE = no sign; WOUNDED / STILL HURT = drop; HURT FOES = sword; ALL FOES / ALL YOURS = circle of 6 slices; TARGETS = bullseye (FEEDBACK: corp targets corp); DRAW = card with plus;
 MOVE = two-way arrow; CLEANSE = four-point sparkle; RETURN = u-turn arrow; SPILL = tipped can and puddle (the designer's reference); MIRROR = hits the wall and returns (REFLECT status);
-NEEDLE = rim arc with needle outside; AIM AT = needle target; SEE = eye; NO SPIN = padlocked wheel; NUDGE = wheel turned by an arrow; JAM = audio mute; VIRUS = biohazard; MARK = crosshair;
+NEEDLE = rim arc with needle outside; AIM AT = needle target; SEE = eye; NO SPIN = padlocked wheel; NUDGE = wheel turned by an arrow; JAM = audio mute; VIRUS = biohazard (the real symbol's construction, one mask-free path from the port kit `refs/icons/biohazard.json`, BIO1); MARK = crosshair;
 STATUS = spiked orb; SPREADS / CARRIES ON = origin dot branching to both neighbours; ENERGY = bolt; LATE / WAIT = clock; AGAIN = circle arrow; BUFF = up arrow; DEBUFF = down arrow;
 STAYS = stop hand; TAKE / TAKEN = flag; + SWORD / + SPIKE = per attack / per hit bonus; + SHIELD = block into the hit (REFLECT); RANGE = card fan (left tallest, right smallest); HAYWIRE = ? in a target reticle;
 CHANGE WEDGE = mini wedge; CORP = office building; PLAYER = rebel fist; CORP WEDGE / PLAYER WEDGE = grey / blue wedge with building / fist; the category leaves (sword 45 degrees, shield, cross, spiked orb) and the six NE / SW marks.
@@ -85,7 +89,7 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
 | 13 | SIGNAL MODE | change-wedge | 1 | player | wedge in status colour + its icon | - |
 | 14 | KILL LIST | power | 1 | - | power ring | mark stays ×1 |
 | 15 | PAINT | NOW | 1 | NOW | spray can + mark target | 2 |
-| 16 | EXECUTE | NOW | 1 | NOW | guillotine | <3 health take |
+| 16 | EXECUTE | NOW | 1 | NOW | guillotine (pre-FW20 image) | chevron + "3" (normal stencil size, set low) inside a heart, health take |
 | 17 | OVERCLOCK | unique | 2 | player | ouroboros loop | x2 (giant) |
 | 18 | DELAY | unique | 1 | delayed | stopwatch | again |
 | 19 | SALVO | unique | 2 | player | missiles into ground blast | again / buff |
@@ -112,7 +116,7 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
 | 40 | AIM | unique | 1 | player | wheel needle over two wedges | aim at |
 | 41 | LOCK-ON | unique | 1 | player | target with needle | needle |
 | 42 | FOCUS | power | 1 | - | power ring | ×3 needle |
-| 43 | PAYLOAD | NOW | 1 | NOW | biohazard with inner lines | virus NOW |
+| 43 | PAYLOAD | NOW | 1 | NOW | real biohazard (BIO1 shape, purple halftone sticker; BIO3) | virus NOW |
 | 44 | INCUBATE | power | 1 | - | power ring | virus stays |
 | 45 | AMPLIFIER | power | 1 | - | power ring | 1 status orb |
 | 46 | TIME BOMB | unique | 1 | delayed | dynamite, lit fuse | current turn 0 / next turn ×2 |
@@ -120,7 +124,7 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
 | 48 | DEADLINE | power | 1 | - | power ring | +1 |
 | 49 | FORTIFY | NOW | 1 | NOW | riveted steel shield | 3 type icon defend |
 | 50 | BULWARK | power | 1 | - | power ring | has block stays |
-| 51 | SOLDER | power | 2 | - | power ring | change wedge stays |
+| 51 | SOLDER | power | 2 | - | power ring | [mode wedge] [stays] side by side |
 | 52 | LIFELINE | power | 1 | - | power ring | integrity shield |
 | 53 | BOOTSTRAP | NOW | 0 | NOW | military boot, criss-cross laces | 2 draw |
 | 54 | FIRE NOW | NOW | 1 | - | NOW chevron sticker | - |
@@ -144,13 +148,23 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
   the changes sheet needs `D:/rc_tmp/critic/fw19/fw19_context_*.png`, which `build_fw19.py --out D:/rc_tmp/critic/fw19` produces). `--only cards,pictos,hand` rebuilds single sheets.
 - Card data: `fw13_data.js` (v14 rows), `fw15_data.js`, `fw16_cards.js` (`ROWS16`, `R16(id)`); per-card pictures in `ICO14` (`fw14_cards.js` .. `lock1_lib.js`); pictograms in `PIC10` (`fw10_lib.js` .. `fw16_lib.js`).
 - Tuning knobs for the touch rule: `LK_CASC_T`, `LK_RANGE_TY`, `LK_PAY_TY` in `lock1_lib.js`; history in `FW1_NOTES.md`.
-- These are art sheets (HTML to PNG), not game assets: nothing here is in Godot yet. Porting needs a kit or generator Godot can reproduce (memory rule), not these PNGs.
+- After LOCK1: FW20-FW22 card fixes in the fw1 generators; BIO1 (art/fw1 822c023c7: VIRUS pictogram = two paths from biohazard.json), BIO3 (art/fw1 b72ec0269:
+  `bio12` in `fw12_lib.js` draws the BIO1 body path x1.85 for PAYLOAD). The biohazard shape comes from `tools/art_pipeline/port_export/bio_symbol.py` (art-pass).
+- The art sheets are HTML to PNG. The game reads the port kit instead: art-pass `docs/handoff/art_fw1/port/` (exporters in `tools/art_pipeline/port_export/`).
+
+## 12. Godot lock (2026-12-07)
+- The card + wheel look is proven in Godot and locked: port-b/fw-lab @ 2514adf2a (pass FW9), port kit art-pass @ a852e7c4 (fw1 b72ec0269, wv1 28030eb68).
+  [2026-12-07 LOCK; FW4, FW5, FW6 port rulings]
+- Godot rulings that touch cards: cards are drawn once to a texture, same style, not pixel-identical (2A); die-cut 5 px (3A); fonts Bungee (titles), Big Shoulders
+  Stencil Display (numbers), IBM Plex Mono (corp plates); VIRUS colours as the reference; FORTIFY gem halftone from the kit textures. [2026-12-06 fonts and parity; FW4, FW5]
+- Left to the fight screen build (B3, shader work): FORTIFY chevron and the sticker texture around the gem, the "1" cost sticker texture, halftone and wax on card art,
+  title and cost, the dark newsprint behind VIRUS. Card parity bands at lock: 0 of the card regions in band, accepted by ruling 2A. [2026-12-07 LOCK]
 
 ## Open (not ruled)
-- Card text v15 changes after this lock (new cards, merges) need art; SOLDER's row `[mode card] [stays]` is the four-wedge session's suggestion, not the designer's.
-- Pictogram readability at token size: SPILL (busy leaf), `<3` reads as "<" + "3", EXECUTE guillotine interior is dark; ruled "ok as is" for SPILL only.
+- Card text v15 changes after this lock (new cards, merges) need art.
+- Pictogram readability at token size: SPILL ruled "ok as is" (FW20 2A); EXECUTE "<3" and guillotine settled by the WV5 / FW22 rulings (heart-tip notch accepted).
 - The row of NE marks for powers: none ruled and kept; whether a power with a one-time effect needs a mark is untested.
 - Duration (SW) has no art and no card uses it; exhaust is only on OVERDRAW so far.
 - Starter hand sheet is five cards across at 1x (1500 px wide); not split for phone width.
-- Title colour per family (lime for all) and the colour of the clover black centre are as built; the designer never confirmed a per-family title colour.
-- Port to Godot: not scoped; needs a card-sticker generator/kit in Godot before any of this ships.
+- The colour of the clover black centre is as built (never ruled on its own).
+- The B3 card texture gaps in section 12.
