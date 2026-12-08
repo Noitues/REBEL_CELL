@@ -18,12 +18,13 @@ const OWNER_PLAYER: String = "P"
 const OWNER_CORP: String = "C"
 const BUFF_SEPARATOR: String = ","
 ## The digest has one slot the engine no longer uses ("life") and one per wedge ("fu"); both read 0.
-const DIGEST_FIELDS: int = 20
+const DIGEST_FIELDS: int = 25
 ## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17).
 
 
-## A new fight (ENGINE_ORDER A). `deck` = the card ids, `mode` = "" / "core" / "block", `integ` < 0 = the mode's default.
-static func new_fight(content: FwContent, enemy_id: String, seed_value: int, family: String, deck: PackedStringArray, mode: String = "", integ: int = -1) -> FwState:
+## A new fight (ENGINE_ORDER A). `deck` = the card ids, `mode` = "" / "core" / "block", `integ` < 0 = the mode's default. `opt` = the v20
+## fight inputs (ENGINE_ORDER G): "perks" (ids; only rows whose state is FIGHT are held), "holster" (SECOND HOLSTER's card), "en_bonus" (DEEP WELL).
+static func new_fight(content: FwContent, enemy_id: String, seed_value: int, family: String, deck: PackedStringArray, mode: String = "", integ: int = -1, opt: Dictionary = {}) -> FwState:
 	var cfg: FwConfigData = content.cfg
 	var e: FwEnemyData = content.enemies[enemy_id]
 	var s := FwState.new()
@@ -35,6 +36,12 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	s.mode = mode
 	s.integrity = integ if integ >= 0 else (cfg.integrity if mode == FwState.MODE_CORE else cfg.int_hp)
 	s.integrity_shields = cfg.int_block
+	for id in opt.get("perks", []):
+		var row: FwPerkData = content.perks.get(String(id)) as FwPerkData
+		if row != null and row.state == FwPerkData.STATE_FIGHT:
+			s.pk[String(id)] = 1
+	if s.pk.has("I_GHOSTPTR"):
+		s.ghost_pos = FwPerks.pn(s, content, "I_GHOSTPTR")
 	for i in range(e.layout_owner.size()):
 		var o: String = e.layout_owner[i]
 		var hp: int = cfg.p_hp if o == OWNER_PLAYER else (e.wedge_hp * 2 if e.walls.has(i) else e.wedge_hp)
@@ -44,6 +51,19 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 		c.core = true
 		c.max_hp = cfg.integrity
 		c.hp = s.integrity
+	if s.pk.has("I_SLEEPER"):
+		for w in s.wedges:
+			if w.o == OWNER_CORP:
+				w.o = OWNER_PLAYER
+				w.hp = cfg.p_hp
+				w.max_hp = cfg.p_hp
+				break
+	var rig: int = FwPerks.pn(s, content, "W_RIG") + FwPerks.pn(s, content, "I_IRONHIDE")
+	if rig > 0:
+		for w in s.wedges:
+			if w.o == OWNER_PLAYER:
+				w.blk = rig
+				w.kb = rig
 	# Turn 1 boot: every corp wedge is jammed for each activation it would make.
 	for i in range(s.wedges.size()):
 		if s.wedges[i].o == OWNER_CORP:
@@ -53,7 +73,15 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	for k in pile:
 		s.draw_pile.append(String(k))
 	corp_buffs(s, content)
-	draw_n(s, cfg.hand)
+	var holster: String = String(opt.get("holster", ""))
+	if s.pk.has("HOLSTER") and holster != "":
+		var x: int = s.draw_pile.find(holster)
+		if x >= 0:
+			s.draw_pile.remove_at(x)
+			s.hand.append(holster)
+	draw_n(s, FwPerks.hand_n(s, content) + FwPerks.pn(s, content, "W_RELAY") - s.hand.size())
+	s.energy += FwPerks.pn(s, content, "W_TRIGGER") + FwPerks.pn(s, content, "I_HAIRTRIGGER") + FwPerks.pn(s, content, "I_OVERVOLT") + int(opt.get("en_bonus", 0))
+	FwPerks.dossier(s, content)
 	return s
 
 
@@ -113,12 +141,12 @@ static func spin_of(content: FwContent, s: FwState) -> int:
 ## The enrage level on the fight's current turn (ENGINE_ORDER D3).
 static func enrage_of(content: FwContent, s: FwState) -> int:
 	var cfg: FwConfigData = content.cfg
-	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1
+	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1 - FwPerks.pn(s, content, "I_FAILSAFE")
 	return clampi(n, 0, cfg.enr_max) + maxi(0, n - cfg.enr_max - cfg.enr_lift)
 
 
 ## The outcome check: "lose" when the operative is down or you hold no wedge, "win" when the corp holds none, "" otherwise.
-static func settle(s: FwState) -> String:
+static func settle(s: FwState, content: FwContent = null) -> String:
 	if s.mode == FwState.MODE_CORE:
 		for w in s.wedges:
 			if w.core:
@@ -131,6 +159,10 @@ static func settle(s: FwState) -> String:
 		s.outcome = "lose"
 	else:
 		s.outcome = ""
+	# TILL: +1 credit when the fight is won (once; needs the content for the number)
+	if s.outcome == "win" and content != null and s.pk.has("W_TILL") and not s.fk.has("till"):
+		s.fk["till"] = 1
+		s.cred += FwPerks.pn(s, content, "W_TILL")
 	return s.outcome
 
 
@@ -149,7 +181,12 @@ static func advance(s: FwState, content: FwContent) -> void:
 		w.sd = 0
 		if w.o == OWNER_PLAYER:
 			if not bulwark:
-				w.blk = w.kb
+				# FORTIFIER: a wedge under a needle (after the turn) keeps its block; SANDBAG: every wedge keeps up to n. What is kept also holds
+				# through the next SEND IT.
+				var keep: int = maxi(w.kb, w.blk if (s.pk.has("FORT") and s.pointed(s.wedges.find(w), cfg)) else 0)
+				keep = maxi(keep, mini(w.blk, FwPerks.pn(s, content, "W_SANDBAG")))
+				w.blk = keep
+				w.kb = keep
 			w.rf = false
 			w.cm = false
 			w.mir = false
@@ -159,7 +196,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	corp_buffs(s, content)
 	s.discard_pile.append_array(s.hand)
 	s.hand.clear()
-	draw_n(s, cfg.hand + s.draw_bonus)
+	draw_n(s, FwPerks.hand_n(s, content) + s.draw_bonus)
 	s.draw_bonus = 0
 	if s.recycle_card != "":
 		var x: int = s.discard_pile.find(s.recycle_card)
@@ -172,11 +209,15 @@ static func advance(s: FwState, content: FwContent) -> void:
 		if x >= 0:
 			s.hand.append(s.recycle_card)
 		s.recycle_card = ""
-	s.energy = cfg.energy + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0)
+	s.energy = cfg.energy + s.spoils + (left if s.powers.has(POWER_CAPACITOR) else 0) + FwPerks.pn(s, content, "I_OVERVOLT") + (FwPerks.pn(s, content, "I_LEDGERCHIP") if left == 0 else 0)
 	s.spoils = 0
 	s.belt_used = 0
 	s.show_next = s.reveal
 	s.reveal = false
+	# CHAIN RUNNER: one card costs 1 less for each wedge you took last turn
+	s.disc = int(s.tk.get("takes", 0)) * FwPerks.pn(s, content, "COMBO") if s.pk.has("COMBO") else 0
+	s.tk = {}
+	FwPerks.dossier(s, content)
 
 
 ## The board part of the digest: [outcome, [wedge x 12]].
@@ -192,9 +233,11 @@ static func board_of(s: FwState) -> Array:
 static func digest(s: FwState) -> Array:
 	var pw: Array = s.powers.keys()
 	pw.sort()
+	var held: Array = s.pk.keys()
+	held.sort()
 	return [s.turn, s.rot, s.energy, s.enrage, s.rng.state, Array(s.hand), Array(s.draw_pile), Array(s.discard_pile), pw, s.spoils,
 		s.draw_bonus, int(s.show_next), s.recycle_card, int(s.anchor), s.belt_used, s.integrity, s.integrity_shields, int(s.down), s.life,
-		board_of(s)]
+		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), board_of(s)]
 
 
 ## A state rebuilt from a digest (and a board, when the digest's own board is not the one wanted). `core_slot` = -1 when the mode has
@@ -231,12 +274,20 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 	s.integrity_shields = int(d[16])
 	s.down = int(d[17]) != 0
 	s.life = int(d[18])
-	s.outcome = String(d[19][0])
+	for k in d[19]:
+		s.pk[String(k)] = 1
+	if s.pk.has("I_GHOSTPTR"):
+		s.ghost_pos = FwPerks.pn(s, content, "I_GHOSTPTR")
+	s.cred = int(d[20])
+	s.disc = int(d[21])
+	s.tk = FwPerks.parse_kv(String(d[22]))
+	s.fk = FwPerks.parse_kv(String(d[23]))
+	s.outcome = String(d[24][0])
 	var by_letter: Dictionary = {}
 	for tn in cfg.type_order:
 		by_letter[String(tn).left(1)] = String(tn)
-	for i in range(d[19][1].size()):
-		var r: Array = d[19][1][i]
+	for i in range(d[24][1].size()):
+		var r: Array = d[24][1][i]
 		var w := FwWedge.make(String(r[0]), by_letter[String(r[17])], int(r[1]), content.status_ids)
 		w.max_hp = cfg.p_hp if w.o == OWNER_PLAYER else e.wedge_hp
 		w.blk = int(r[2])

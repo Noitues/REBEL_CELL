@@ -1,0 +1,187 @@
+{
+ "note": "The 14 Campaign B uniques. None has a four-wedge line: their effects and costs are written for Takeover (GUARD, CHAIN, FOCUS, protocols, SPLICE, junk cards) and no design doc re-reads them. Not offered in a four-wedge fight until the designer rules lines.",
+ "uniques": [
+  {
+   "id": "U_BLOCK",
+   "name": "KINETIC WALL",
+   "cls": "FIXER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_CHAIN",
+   "name": "UNBROKEN LINE",
+   "cls": "GUNNER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_DEAD",
+   "name": "DEAD HAND",
+   "cls": "SAPPER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_DISABLE",
+   "name": "DEAD AIR",
+   "cls": "HACKER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_DOUBLE",
+   "name": "DOUBLE TAP",
+   "cls": "SAPPER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_ECHO",
+   "name": "ECHO CHAMBER",
+   "cls": "FIXER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_ENERGY",
+   "name": "FIRST STRIKE",
+   "cls": "FIXER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_FIRE",
+   "name": "CROSSFIRE NEXUS",
+   "cls": "GUNNER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_KEY",
+   "name": "MASTER KEY",
+   "cls": "HACKER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_MARK",
+   "name": "SPREADING BRAND",
+   "cls": "HACKER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_PLAGUE",
+   "name": "PLAGUE HEART",
+   "cls": "SAPPER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_PTR",
+   "name": "TARGETING SUITE",
+   "cls": "GUNNER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_SPLASH",
+   "name": "WILDFIRE",
+   "cls": "SAPPER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "U_TWICE",
+   "name": "TWIN SOUL",
+   "cls": "HACKER",
+   "state": "NEEDS_LINE",
+   "line": "",
+   "hook": {
+    "trigger": "",
+    "filters": [],
+    "verb": "",
+    "scaler": ""
+   }
+  }
+ ]
+}

@@ -24,6 +24,8 @@ func _with(levers: Array[String], bump: int) -> FwContent:
 	c.cfg = _base.cfg.duplicate(true)
 	c.enemies = _base.enemies
 	c.cards = _base.cards
+	c.perks = _base.perks
+	c.families = _base.families
 	c.status_ids = _base.status_ids
 	c.statuses = _base.statuses
 	for l in levers:

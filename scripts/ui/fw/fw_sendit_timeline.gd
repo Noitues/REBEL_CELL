@@ -176,6 +176,8 @@ func _build(events: Array, rot0: int, k: int) -> void:
 	var groups: Array = []
 	for n in events.size():
 		var e: Dictionary = events[n]
+		if String(e["k"]) == FwPerks.EVENT_PERK:
+			continue   # a perk's own event (TRACKER) has no wedge to play: the next event's board shows its result
 		var tick: bool = String(e["k"]) == FwResolver.EVENT_TICK
 		var sd: String = "VIRUS" if tick else ("LATE" if bool(e.get("late", false)) else ("YOURS" if String(e["o"]) == FwResolver.P else "CORP"))
 		var ty: String = "tick" if tick else String(e.get("type", ""))

@@ -157,3 +157,85 @@ taken wedge loses them; STERILE and DRAIN on a STATUS treat them like VIRUS, JAM
    that type (an ATTACK gets the enrage bonus and reach, a THREAT ATTACK of a PREDATOR enemy aims as usual; a STATUS
    sends the enemy's signature status only when it is under a needle, otherwise it is idle). Nothing happens at once.
    All four mode cards now have target `TG_ANY_WEDGE`.
+
+## G. Talents and implants (v20): the perk hooks
+
+Data: `data/talents.json`, `data/implants.json`, `data/uniques.json`. A fight is started with
+`newFight(enemy, seed, family, deck, {mode, perks, holster, enBonus})`. Only ids whose state is FIGHT are held (`s.pk`).
+`pn(id)` below = the row's `n` if the fight holds the perk, else 0; `n2` is the row's second number.
+
+New state (all in the digest, see README): `pk` held ids; `tk` this turn's counters, emptied when the wheel turns (end of
+`advance`); `fk` this fight's counters; `cred` credits earned; `disc` cards that cost 1 less this turn.
+Counters that are ALWAYS kept, perk or not: `tk.plays`, `tk.spent` (energy paid this turn), `tk.takes`, `fk.takes`
+(wedges you took). The others exist only once their perk sets them: `tk.edge`, `tk.h<slot>`, `tk.acid`, `tk.lens`,
+`tk.anti`, `tk.clus`, `fk.dos`, `fk.hair`, `fk.thorn`, `fk.cortex`, `fk.cap`, `fk.primed`, `fk.till`.
+
+The signature's wedge = a wedge of yours holding the family's signature card (`info`: `sg`). EXTRA MAG gives it
+`shot = pn(SHOT)`, LONG ARM `lng = pn(REACH)`, the tag minors `xst` (ACID VIRUS, TRACER MARK, SPIKE WEAKENED, STAR POWER
+EXPOSED).
+
+1. **Fight start** (`newFight`, after the layout and the core wedge, before the boot jam): SLEEPER CELL turns the first
+   corp slot (lowest index) into yours at full health. RIG + IRON HIDE: every wedge of yours gets that much block AND
+   kept block. After the corp's turn-1 buffs: SECOND HOLSTER moves one copy of `holster` from the draw pile to the hand;
+   then draw up to `hand + pn(NEURAL) - IRON HIDE.n2 + pn(RELAY)`. Energy += TRIGGER + HAIR TRIGGER + OVERVOLT +
+   `enBonus`. Then DOSSIER CHIP (below).
+2. **Needles**: GHOST POINTER makes position 2 a needle for your wedges only (`pointed`). PILOT LIGHT: your STATUS
+   wedges count as under a needle for the number of actions (like LOCK-ON). DOSSIER CHIP: at the fight's start and each
+   time the wheel has turned, if not yet done this fight: the first corp wedge under a needle (lowest position) gets
+   MARK +1 (not if immune) and `fk.dos` is set.
+3. **info** (the forecast numbers): bonus to the action value: OVERVOLT +1 / HEATSINK -1 on a corp ATTACK under a
+   needle (value never below 0); AUTOLOADER +1 on a wedge of yours holding any buff and not under a real or ghost
+   needle; `shot` when the signature is AIM, DRAIN or TURRET. Reach + `lng` unless the signature is HOT, AIM or
+   HAYWIRE. AIM with LONG ARM also targets wedges within `lng` steps of a needle. BACKDOOR: one of your wedges acting
+   as an ATTACK also targets every corp wedge with VIRUS (list kept sorted by slot). BLAST's cap + `shot` when the
+   signature is BLAST. SHAPED CHARGES +1 when a damaging action of yours has 3 or more targets (added where BLAST's
+   bonus is added; not on a STATUS).
+4. **A hit** (`hit`, your wedge on a corp wedge), added before EXPOSED: TANK BUSTER (target holds block), SKEET (target
+   type ATTACK), HOLLOW POINT (target health <= n2), MARKSMAN CHIP (target was MARKED), HOLLOW POINTS (`tk.h<slot>`
+   set), EDGE (`tk.edge` not set). Then `tk.edge` and `tk.h<slot>` are set (only when the perk is held). AP ROUNDS:
+   block stops nothing. THORN COAT (corp hit on your wedge, fully blocked, `fk.thorn` < n2): the attacker loses 1 (+
+   EXPOSED). A reflecting guard of yours returns + `pn(SHOT)` when the signature is REFLECT. A COUNTERMEASURE guard of
+   yours jams + SIGNAL BOOST. After the damage: EXECUTIONER sets a corp wedge left at `n` or less (n + n2 in a
+   FOLLOW-UP family fight) to 0. Statuses: the signature's own status is `1 + shot`; then each `xst` status +1 on a
+   corp target. After the break check (and CASCADE): OVERPENETRATION, for a first-level hit of an ATTACK that is not
+   haywire: the next corp wedge past the target in the same direction takes 1 (+ EXPOSED), block stops it (AP ROUNDS:
+   not), no statuses, no mark used; it can break.
+5. **Other actions**: your DEFEND gives + PATCH + BLAST DOORS. A STATUS action of yours: the signature's status gets
+   `+ shot`, JAM gets + SIGNAL BOOST, then `xst` +1 each; an idle STATUS wedge with `xst` is not idle. Action value:
+   + FUSE on a late action, + `shot` on a late action (signature DELAY), on each HOT action after the first (HOT), on a
+   repeated action (FOLLOW-UP; `rpt` = action index >= `times`). CLUSTER PACK: your first action each turn with 3 or
+   more targets sets `tk.clus`; when the action is done, the corp wedges among its targets get MARK +1.
+6. **A status you apply** (`sideFx(s, t, k)`, wherever SIDE EFFECT fires): SNARE (k = JAM): MARK +1 on that wedge. ACID
+   TIP (k = VIRUS, `tk.acid` not set): MARK +1. EXPOSURE LENS (`tk.lens` not set, k a reading status): +1 of k on every
+   OTHER corp wedge under a needle. These riders skip immune wedges and do not fire `sideFx` again. `applySt`: SIGNAL
+   BOOST adds 1 to JAM you apply; ANTIBODY drops the corp's first JAM on a wedge of yours each turn (`tk.anti`), also
+   from a STATUS action's doubling and a corp COUNTERMEASURE guard. BLACKOUT + SIGNAL BOOST. HAYWIRE (card) in a
+   HAYWIRE family fight: count + `pn(SHOT)`, and the tag minors land on its target.
+7. **Activation**: PARALLAX heals your wedge under a needle 1 before its first action (TOXIN applies). A corp wedge
+   that spends its LAST JAM on a skip takes OVERRIDE's damage (block does not stop it; also from PUPPET). OVERCLOCKED
+   CORTEX: the first activation of yours with 2 or more actions done sets `fk.cortex`, spoils +1.
+8. **Taking and losing** (`brk`): losing a wedge in block mode costs a pip; HAIR TRIGGER makes the first loss of the
+   fight cost two. SHROUD EMITTER: your wedges at slot +1 and -1 of a wedge the corp takes get block. A wedge you take:
+   VIRAL LOAD gives it block = the VIRUS it had; CHAIN REACTOR keeps its buff list; `fk.takes` and `tk.takes` +1;
+   HEADHUNTER pays on the first of the fight (`cred`); HOT STREAK on the n2-th of the turn: spoils and next draw +n;
+   MOMENTUM CELL on every n2-th of the fight: spoils +1; LIVE WIRE queues the first of the turn to act at once (the
+   BREACH queue).
+9. **SEND IT** (`resolve`). Start: TRACKER, every MARKED corp wedge takes 1 (+ EXPOSED), block does not stop it, the
+   mark stays; one event `["perk", -1, "", 0]` if any. AUTO-DOC: your weakest wedge (lowest health, then lowest slot,
+   never the core) among those holding a status loses its first status in list order. The late step is unchanged
+   unless: FUSE WIRE runs it right before the first corp wedge of base type ATTACK is activated (once); DEMOLITIONS: a
+   JAM on the wedge does not stop a late action and is not spent. Virus tick on a corp wedge: + PLAGUE VECTOR, + PYRE
+   when it holds n2 or more. End (before the outcome, only while the corp owns a wedge): OVERCHARGE heals your
+   weakest wedge by min(energy left, n); OVERSEER by 1 per power in play; one heal of the sum (TOXIN applies).
+   TILL: +1 `cred` when the outcome becomes a win.
+10. **The wheel turns** (`advance`): your block becomes max(kept block, FORTIFIER: all of it if the wedge is under a
+    needle AFTER the turn, SANDBAG: min(block, 1)), and kept block is set to the same, so it holds through the next
+    SEND IT. Enrage counts from one turn later with FAILSAFE. Hand size as in 1 (without RELAY). Energy + OVERVOLT, +
+    LEDGER CHIP if you ended at 0. CHAIN RUNNER: `disc` = wedges you took this turn. Then `tk` is emptied and DOSSIER
+    CHIP is checked.
+11. **Cards**: cost = base cost, then (never for SURGE X, never below 0) - POWER CELL on a power, - ZERO DAY on the
+    turn's first card (`tk.plays` = 0), then - 1 more if `disc` > 0 and something is left to pay (that uses one
+    `disc`). After the card's effect: `tk.plays` +1, `tk.spent` + cost; draw BUFFERED CACHE on the n2-th card, CAPACITOR
+    (implant) the first time `tk.spent` >= n2 in the fight, GYRO STABILIZER on NUDGE, ROOT ACCESS on JAM / BLACKOUT /
+    SCRAMBLE, PRIMED on the fight's first NOW card after which you own more wedges. LONG NUDGE: a wedge 2 steps from a
+    needle is a legal NUDGE target too (1 step first, clockwise first), and the wheel turns that far.

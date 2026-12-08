@@ -1,13 +1,15 @@
 {
- "engine": "v19, twelve families, status phase 1 + mode cards on corp wedges 2026-12-07",
- "engine_block_sha256": "7f8fec62980ffb44d2da44a2598cce9c520eec74bc814512c9ffa2b603c7087f",
+ "engine": "v20, twelve families, status phase 1, talents and implants 2026-12-07",
+ "engine_block_sha256": "d1c3889686d07af33d352d631ed0f5290bfa69f4a5edc6498d239820e94c2ad0",
  "cards": 70,
  "statuses": 7,
  "enemies": 6,
  "families": 12,
- "golden_fights": 34,
+ "golden_fights": 60,
  "lever_fights": 7,
- "golden_steps": 660,
+ "perk_fights": 26,
+ "perks_fight": 73,
+ "golden_steps": 1106,
  "candidates": 288,
  "not_covered": []
 }

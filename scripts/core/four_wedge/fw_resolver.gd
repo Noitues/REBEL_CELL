@@ -66,10 +66,44 @@ static func heal_on(c: FwContent, t: FwWedge, n: int) -> int:
 	return healed
 
 
-## SIDE EFFECT (ON_STATUS_APPLIED): a status of yours landed on corp wedge `t`; it takes damage, block does not stop it. The caller checks the break.
-static func side_fx(s: FwState, c: FwContent, t: FwWedge) -> void:
-	if s.powers.has("SIDEEFFECT") and t.o == C:
+## SIDE EFFECT (ON_STATUS_APPLIED): a status `k` of yours landed on corp wedge `t`; it takes damage, block does not stop it. The caller checks
+## the break. v20 riders (they skip immune wedges and do not fire this again): SNARE (k = JAM) MARK +n; ACID TIP (k = VIRUS, once a turn)
+## MARK +n; EXPOSURE LENS (once a turn, k a reading status) +n of k on every OTHER corp wedge under a needle.
+static func side_fx(s: FwState, c: FwContent, t: FwWedge, k: String = "") -> void:
+	if t.o != C:
+		return
+	if s.powers.has("SIDEEFFECT"):
 		t.hp -= c.cfg.side_effect + ex(c, t)
+	if k == JAM and s.pk.has("I_SNARE"):
+		_rider(s, c, t, MARK, FwPerks.pn(s, c, "I_SNARE"))
+	if k == VIRUS and s.pk.has("I_ACIDTIP") and not s.tk.has("acid"):
+		s.tk["acid"] = 1
+		_rider(s, c, t, MARK, FwPerks.pn(s, c, "I_ACIDTIP"))
+	if s.pk.has("I_LENS") and not s.tk.has("lens") and status_ids(c).has(k):
+		s.tk["lens"] = 1
+		for j in range(s.wedges.size()):
+			if s.wedges[j] != t and s.pointed(j, c.cfg):
+				_rider(s, c, s.wedges[j], k, FwPerks.pn(s, c, "I_LENS"))
+
+
+static func _rider(s: FwState, c: FwContent, u: FwWedge, k: String, m: int) -> void:
+	if u.o == C and not u.res.get(k, false):
+		u.st[k] = mini(c.cfg.st_max, int(u.st[k]) + m)
+
+
+## ANTIBODY: the first JAM the corp (`from` = "C") puts on one of your wedges each turn does not land. True = it was stopped.
+static func anti(s: FwState, t: FwWedge, k: String, from: String) -> bool:
+	if k == JAM and from == C and t.o == P and s.pk.has("I_ANTIBODY") and not s.tk.has("anti"):
+		s.tk["anti"] = 1
+		return true
+	return false
+
+
+## OVERRIDE: a corp wedge that just spent its last JAM takes damage (block does not stop it).
+static func ovr(s: FwState, c: FwContent, w: FwWedge, i: int) -> void:
+	if w.o == C and int(w.st[JAM]) == 0 and s.pk.has("OVERRIDE"):
+		w.hp -= FwPerks.pn(s, c, "OVERRIDE") + ex(c, w)
+		take(s, c, i)
 
 
 ## The status ids that count as statuses (reading 1): the ones a status card carries, sorted.
@@ -121,23 +155,35 @@ static func hay_targets(s: FwState, c: FwContent, i: int, reach: int) -> Array[i
 	return out
 
 
-## The slots wedge `i` acts on (ofs = the other side). AIM: every wedge under a needle on the proper side.
-static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all: bool, aim: bool) -> Array[int]:
+## The slots wedge `i` acts on (ofs = the other side). AIM: every wedge under a needle on the proper side (and, with LONG ARM `aim_reach`,
+## every wedge within that many steps of a needle). `backdoor` (BACKDOOR): also every corp wedge that has VIRUS.
+static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all: bool, aim: bool, aim_reach: int = 0, backdoor: bool = false) -> Array[int]:
 	if aim and not all:
 		var me: String = s.wedges[i].o
 		var out: Array[int] = []
 		for j in range(s.wedges.size()):
-			if j != i and s.pointed(j, c.cfg) and (s.wedges[j].o == me) == (not ofs):
+			if j != i and (s.pointed(j, c.cfg) or (aim_reach > 0 and FwPerks.near(s, c, j, aim_reach))) and (s.wedges[j].o == me) == (not ofs):
 				out.append(j)
 		return out
+	var res: Array[int] = []
 	if ofs:
-		return reach_of(s, c, i, reach, false, all)
-	if all:
-		var own: Array[int] = [i]
-		own.append_array(reach_of(s, c, i, reach, true, true))
-		own.sort()
-		return own
-	return reach_of(s, c, i, reach, true, false)
+		res = reach_of(s, c, i, reach, false, all)
+	elif all:
+		res = [i]
+		res.append_array(reach_of(s, c, i, reach, true, true))
+		res.sort()
+	else:
+		res = reach_of(s, c, i, reach, true, false)
+	if backdoor:
+		var added: bool = false
+		for j in range(s.wedges.size()):
+			var w: FwWedge = s.wedges[j]
+			if w.o == C and int(w.st[VIRUS]) > 0 and not res.has(j):
+				res.append(j)
+				added = true
+		if added:
+			res.sort()
+	return res
 
 
 ## PREDATOR's target: the wedge of yours holding the most buffs (-1 = none holds any).
@@ -169,7 +215,7 @@ static func act_targets(s: FwState, c: FwContent, i: int, inf: FwActInfo) -> Arr
 	var pr: Array[int] = _pred_of(s, inf.pred)
 	if not pr.is_empty():
 		return pr
-	return targets(s, c, i, inf.ofs, inf.reach, inf.all, inf.aim)
+	return targets(s, c, i, inf.ofs, inf.reach, inf.all, inf.aim, inf.aim_reach, inf.backdoor)
 
 
 ## What wedge `i` will do this turn.
@@ -188,7 +234,14 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 			break
 	f.type_name = String(SD_TYPE[w.sd]) if w.sd != 0 else (converted if converted != "" else w.t)
 	f.ofs = f.type_name == ATTACK or f.type_name == STATUS or (f.type_name == HEAL and f.drain)
-	f.pointed = pt or (not corp and count(w, "LOCKON") > 0)
+	f.pointed = pt or (not corp and count(w, "LOCKON") > 0) or (not corp and s.pk.has("I_PILOTLIGHT") and w.t == STATUS)
+	# the signature's wedge: one of yours holding the family's signature card (EXTRA MAG / LONG ARM / the tag minors read it)
+	var sg_card: String = FwPerks.signature(s, c)
+	f.sg = not corp and count(w, sg_card) > 0
+	f.shot = FwPerks.pn(s, c, "SHOT") if f.sg else 0
+	var lng: int = FwPerks.pn(s, c, "REACH") if f.sg else 0
+	if f.sg:
+		f.xst = FwPerks.tag_statuses(s)
 	var times: int = 1 + count(w, "OVERCLOCK")
 	if f.pointed:
 		times += cfg.focus if (not corp and s.powers.has("FOCUS")) else 1
@@ -200,6 +253,12 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 	f.amp = cfg.amp * (count(w, "AMP") + count(w, "SURGE")) + (cfg.cascade if count(w, "CASCADE") > 0 else 0) + cfg.overdraw * count(w, "OVERDRAW")
 	if corp and f.ofs:
 		f.amp += s.enrage
+	if corp and pt and f.type_name == ATTACK:
+		f.amp += FwPerks.pn(s, c, "I_OVERVOLT") - FwPerks.pn(s, c, "I_HEATSINK")
+	if not corp and not w.b.is_empty() and not pt:
+		f.amp += FwPerks.pn(s, c, "I_AUTOLOADER")
+	if f.sg and (sg_card == "AIM" or sg_card == "DRAIN" or sg_card == "TURRET"):
+		f.amp += f.shot
 	for k in status_ids(c):
 		if count(w, k) > 0 or (corp and pt and e.signature_status == k):
 			f.sts.append(k)
@@ -212,14 +271,22 @@ static func info(s: FwState, c: FwContent, i: int) -> FwActInfo:
 		f.reach += maxi(0, s.enrage - 1)
 	if not corp and s.powers.has("WIDEBAND"):
 		f.reach += 1
+	if sg_card != "HOT" and sg_card != "AIM" and sg_card != "HAYWIRE":
+		f.reach += lng
+	f.aim_reach = lng if sg_card == "AIM" else 0
+	f.backdoor = not corp and f.type_name == ATTACK and s.pk.has("I_BACKDOOR")
 	f.aim = count(w, "AIM") > 0
 	f.pred = corp and pt and f.type_name == ATTACK and e.power == "PREDATOR"
 	f.hay = int(w.st[HAYWIRE]) > 0
 	var tg: Array[int] = act_targets(s, c, i, f)
-	f.blast = mini(cfg.blast_max, maxi(0, tg.size() - 1)) if count(w, "BLAST") > 0 else 0
+	# BLAST: +1 for each wedge it reaches beyond the first (max +3, + EXTRA MAG on the BLAST family). SHAPED CHARGES: a damaging action of yours that
+	# reaches 3 or more wedges is +n.
+	f.blast = mini(cfg.blast_max + (f.shot if sg_card == "BLAST" else 0), maxi(0, tg.size() - 1)) if count(w, "BLAST") > 0 else 0
+	if not corp and f.ofs and f.type_name != STATUS and tg.size() >= FwPerks.n2(c, "I_SHAPED"):
+		f.blast += FwPerks.pn(s, c, "I_SHAPED")
 	f.hot = count(w, "HOT") > 0
 	f.probe = count(w, "PROBE") > 0
-	f.val = (f.amp + f.blast if f.type_name == STATUS else 1 + f.amp + f.blast) * (2 if f.armed else 1)
+	f.val = maxi(0, f.amp + f.blast if f.type_name == STATUS else 1 + f.amp + f.blast) * (2 if f.armed else 1)
 	f.delay = count(w, "DELAY") > 0
 	f.cascade = count(w, "CASCADE") > 0
 	f.follow = count(w, "FOLLOWUP") > 0
@@ -234,14 +301,16 @@ static func apply_status(s: FwState, c: FwContent, t: FwWedge, k: String, n: int
 	var cap: int = c.cfg.st_max
 	if t.res.get(k, false):
 		return
-	var amount: int = n + (c.cfg.amplifier if (src.o == P and s.powers.has("AMPLIFIER")) else 0)
+	if anti(s, t, k, src.o):
+		return
+	var amount: int = n + (c.cfg.amplifier if (src.o == P and s.powers.has("AMPLIFIER")) else 0) + (FwPerks.pn(s, c, "SIGNAL") if (src.o == P and k == JAM) else 0)
 	if t.mir and src != t:
 		if not src.res.get(k, false):
 			src.st[k] = mini(cap, int(src.st[k]) + amount)
 		return
 	t.st[k] = mini(cap, int(t.st[k]) + amount)
 	if src.o == P:
-		side_fx(s, c, t)
+		side_fx(s, c, t, k)
 
 
 ## A wedge at 0 changes sides (ENGINE_ORDER C5). Returns true when it did. The core never does: at 0 the operative is down.
@@ -258,17 +327,28 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 	var was: String = t.o
 	t.o = C if was == P else P
 	if was == P and s.mode == FwState.MODE_BLOCK:
-		if s.integrity_shields > 0:
-			s.integrity_shields -= 1
-		else:
-			s.integrity -= 1
-			if s.integrity <= 0:
-				s.down = true
+		_pip(s)
+		if s.pk.has("I_HAIRTRIGGER") and not s.fk.has("hair"):
+			# HAIR TRIGGER: the first wedge lost costs 2 pips
+			s.fk["hair"] = 1
+			_pip(s)
+	if was == P and s.pk.has("I_EMITTER"):
+		# SHROUD EMITTER: your wedges right beside the lost one get block
+		for x in [posmod(j + 1, cfg.wedges), posmod(j - 1, cfg.wedges)]:
+			if s.wedges[x].o == P:
+				s.wedges[x].blk += FwPerks.pn(s, c, "I_EMITTER")
+	var kept_buffs := PackedStringArray()
+	if t.o == P and s.pk.has("I_CHAINRX"):
+		# CHAIN REACTOR: a wedge you take keeps the buff cards the corp had on it
+		for k in t.b:
+			if c.cards.has(String(k)):
+				kept_buffs.append(k)
 	t.max_hp = cfg.p_hp if t.o == P else (c.enemies[s.enemy_id] as FwEnemyData).wedge_hp
 	t.hp = cfg.flip_hp
-	t.blk = 0
+	# VIRAL LOAD: a wedge you take arrives with block = the VIRUS it had
+	t.blk = v if (t.o == P and s.pk.has("I_VIRALLOAD")) else 0
 	t.kb = 0
-	t.b = PackedStringArray()
+	t.b = kept_buffs
 	t.res = {}
 	for k in c.status_ids:
 		t.st[k] = 0
@@ -286,9 +366,21 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 			for x in reach_of(s, c, j, 1, false, false):
 				s.wedges[x].blk += cfg.bulkhead
 				s.wedges[x].kb += cfg.bulkhead
+		# wedges you took: this fight, this turn (always counted; HEADHUNTER, HOT STREAK, MOMENTUM CELL, LIVE WIRE, CHAIN RUNNER read them)
+		var tn: int = int(s.fk.get("takes", 0)) + 1
+		s.fk["takes"] = tn
+		var tt: int = int(s.tk.get("takes", 0)) + 1
+		s.tk["takes"] = tt
+		if tn == 1:
+			s.cred += FwPerks.pn(s, c, "HEAD")
+		if tt == FwPerks.n2(c, "I_HOTSTREAK") and s.pk.has("I_HOTSTREAK"):
+			s.spoils += FwPerks.pn(s, c, "I_HOTSTREAK")
+			s.draw_bonus += FwPerks.pn(s, c, "I_HOTSTREAK")
+		if tn % FwPerks.n2(c, "I_MOMCELL") == 0:
+			s.spoils += FwPerks.pn(s, c, "I_MOMCELL")
 		if s.powers.has("SPOILS"):
 			s.spoils += cfg.spoils
-		if s.powers.has("BREACH"):
+		if s.powers.has("BREACH") or (s.pk.has("I_LIVEWIRE") and tt == 1):
 			s.queue.append(j)
 		if s.powers.has("CARRIER") and v > 0:
 			for x in reach_of(s, c, j, 1, false, false):
@@ -296,9 +388,19 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 				if u.o != C:
 					continue
 				u.st[VIRUS] = mini(cfg.st_max, int(u.st[VIRUS]) + v)
-				side_fx(s, c, u)
+				side_fx(s, c, u, VIRUS)
 				take(s, c, x)
 	return true
+
+
+## One integrity pip lost in block mode: a free shield first, then integrity; at 0 the operative is down.
+static func _pip(s: FwState) -> void:
+	if s.integrity_shields > 0:
+		s.integrity_shields -= 1
+	else:
+		s.integrity -= 1
+		if s.integrity <= 0:
+			s.down = true
 
 
 ## The next wedge of a side after `j` in direction `d` that is not wedge `me`'s and passes `want` ("any", "no_block", "hurt", "missing").
@@ -335,7 +437,9 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		acc["hits"] += 1
 	var t: FwWedge = s.wedges[j]
 	var d: int = dmg
-	if int(t.st[MARK]) > 0:
+	var marked: bool = int(t.st[MARK]) > 0
+	var sg_card: String = FwPerks.signature(s, c)
+	if marked:
 		d += cfg.mark_bonus
 		if own == P and s.powers.has("KILLLIST") and not s.kill_list_used:
 			s.kill_list_used = true
@@ -345,22 +449,42 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		d += cfg.short_circuit
 	if own == C and t.o == C and s.powers.has("FEEDBACK"):
 		d += cfg.feedback
+	# your hit on a corp wedge: the damage perks (TANK BUSTER, SKEET, HOLLOW POINT, MARKSMAN CHIP, HOLLOW POINTS, EDGE)
+	if own == P and t.o == C:
+		d += (FwPerks.pn(s, c, "TANK") if t.blk > 0 else 0) + (FwPerks.pn(s, c, "SKEET") if t.t == ATTACK else 0)
+		d += (FwPerks.pn(s, c, "I_HOLLOWPOINT") if t.hp <= FwPerks.n2(c, "I_HOLLOWPOINT") else 0) + (FwPerks.pn(s, c, "I_MARKSMAN") if marked else 0)
+		d += (FwPerks.pn(s, c, "DMG") if s.tk.has("h%d" % j) else 0) + (FwPerks.pn(s, c, "W_EDGE") if not s.tk.has("edge") else 0)
+		if s.pk.has("W_EDGE"):
+			s.tk["edge"] = 1
+		if s.pk.has("DMG"):
+			s.tk["h%d" % j] = 1
 	d += ex(c, t)
-	var blocked: int = mini(t.blk, d)
+	# AP ROUNDS: your hits ignore block
+	var blocked: int = 0 if (own == P and s.pk.has("AP")) else mini(t.blk, d)
 	t.blk -= blocked
 	var hp0: int = t.hp
 	t.hp -= d - blocked
 	acc["dealt"] += mini(hp0, d - blocked)
+	# THORN COAT: a corp hit your block fully stops returns damage to the attacker
+	if own == C and t.o == P and blocked > 0 and d == blocked and s.pk.has("I_THORNCOAT") and int(s.fk.get("thorn", 0)) < FwPerks.n2(c, "I_THORNCOAT"):
+		s.fk["thorn"] = int(s.fk.get("thorn", 0)) + 1
+		w.hp -= FwPerks.pn(s, c, "I_THORNCOAT") + ex(c, w)
 	if blocked > 0 and t.dr and not t.core:
 		heal_on(c, t, blocked)
 	if blocked > 0 and t.rf:
-		w.hp -= blocked + ex(c, w)
-	if t.cm:
-		w.st[JAM] = mini(cfg.st_max, int(w.st[JAM]) + cfg.counter)
+		w.hp -= blocked + ex(c, w) + (FwPerks.pn(s, c, "SHOT") if (t.o == P and sg_card == "REFLECT") else 0)
+	if t.cm and not anti(s, w, JAM, t.o):
+		w.st[JAM] = mini(cfg.st_max, int(w.st[JAM]) + cfg.counter + (FwPerks.pn(s, c, "SIGNAL") if t.o == P else 0))
 		if t.o == P:
-			side_fx(s, c, w)
+			side_fx(s, c, w, JAM)
+	# EXECUTIONER: a hit that leaves a corp wedge low takes it
+	if own == P and t.o == C and s.pk.has("EXEC") and t.hp > 0 and t.hp <= FwPerks.pn(s, c, "EXEC") + (FwPerks.n2(c, "EXEC") if s.family == "chain" else 0):
+		t.hp = 0
 	for k in inf.sts:
-		apply_status(s, c, t, k, 1, w)
+		apply_status(s, c, t, k, 1 + (inf.shot if (own == P and k == sg_card) else 0), w)
+	if own == P and t.o == C:
+		for k in inf.xst:
+			apply_status(s, c, t, k, 1, w)
 	var over: int = -t.hp
 	if take(s, c, j):
 		acc["flips"] += 1
@@ -368,6 +492,17 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 			var x: int = _next_of(s, c, i, j, _dir_of(c, i, j), false, "any", inf.sts)
 			if x >= 0:
 				_hit(s, c, i, inf, x, over, depth + 1, acc)
+	# OVERPENETRATION: 1 more to the next corp wedge past the target (a plain hit: block stops it unless AP ROUNDS, no statuses, no mark used)
+	if own == P and s.pk.has("PIERCE") and depth == 0 and inf.type_name == ATTACK and not bool(acc["hay"]):
+		var nx: int = _next_of(s, c, i, j, _dir_of(c, i, j), false, "any", inf.sts)
+		var u: FwWedge = s.wedges[nx] if nx >= 0 else null
+		if u != null and nx != j and u.o == C:
+			var pd: int = FwPerks.pn(s, c, "PIERCE") + ex(c, u)
+			var pb: int = 0 if s.pk.has("AP") else mini(u.blk, pd)
+			u.blk -= pb
+			u.hp -= pd - pb
+			if take(s, c, nx):
+				acc["flips"] += 1
 
 
 static func _dir_of(c: FwContent, i: int, j: int) -> int:
@@ -381,8 +516,9 @@ static func _v_of(c: FwContent, inf: FwActInfo, val: int, t: FwWedge) -> int:
 
 
 ## One action of wedge `i` with the numbers `inf` (ENGINE_ORDER C4). `n` = how many actions it has made already this turn; `late` = the
-## late step. Returns flips * 10 + again (how many enemy wedges it took, and 1 when FOLLOW-UP's condition held).
-static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, late: bool, n: int) -> int:
+## late step; `rpt` = a repeated action (FOLLOW-UP's extra). Returns flips * 10 + again (how many enemy wedges it took, and 1 when FOLLOW-UP's
+## condition held).
+static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, late: bool, n: int, rpt: bool = false) -> int:
 	var cfg: FwConfigData = c.cfg
 	var w: FwWedge = s.wedges[i]
 	var e: FwEnemyData = c.enemies[s.enemy_id]
@@ -393,11 +529,25 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 		w.st[HAYWIRE] = int(w.st[HAYWIRE]) - 1
 	var ty: String = inf.type_name
 	var tg: Array[int] = act_targets(s, c, i, inf)
-	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0}
+	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0, "hay": hay}
+	var sg_card: String = FwPerks.signature(s, c)
+	var shot: int = inf.shot
+	# CLUSTER PACK: your first action each turn that reaches 3 or more wedges marks the corp wedges among them (after the action)
+	var clus: bool = own == P and s.pk.has("I_CLUSTERPACK") and not s.tk.has("clus") and tg.size() >= FwPerks.n2(c, "I_CLUSTERPACK")
+	if clus:
+		s.tk["clus"] = 1
 	var again: int = 0
 	# WEAKENED: this action is smaller (never below 0); one is used up when the action is done.
 	var wk: int = cfg.weakened if int(w.st[WEAKENED]) > 0 else 0
-	var val: int = maxi(0, inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0) - wk)
+	var val: int = inf.val + (cfg.deadline if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0) - wk
+	# FUSE; EXTRA MAG on DELAY (a late action), HOT (each action after the first), FOLLOW-UP (a repeated action)
+	if late and own == P:
+		val += FwPerks.pn(s, c, "W_FUSE") + (shot if sg_card == "DELAY" else 0)
+	if inf.hot and n > 0 and sg_card == "HOT":
+		val += shot
+	if rpt and sg_card == "FOLLOWUP":
+		val += shot
+	val = maxi(0, val)
 	var stats: Array[String] = status_ids(c)
 	# DRAIN on a STATUS moves the statuses off your allies onto the enemies it reaches.
 	if inf.drain and ty == STATUS and not hay:
@@ -433,7 +583,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				if x >= 0:
 					j = x
 					t = s.wedges[j]
-			var vd: int = _v_of(c, inf, val, t)
+			var vd: int = _v_of(c, inf, val, t) + (FwPerks.pn(s, c, "W_PATCH") + FwPerks.pn(s, c, "I_BLASTDOORS") if own == P else 0)
 			if inf.follow and t.blk > 0:
 				again = 1
 			t.blk += vd
@@ -502,10 +652,14 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 					continue
 				if t.mir:
 					apply_status(s, c, t, k, 1 + vs, w)
-				else:
-					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + vs + (cfg.amplifier if (own == P and s.powers.has("AMPLIFIER")) else 0))
+				elif not anti(s, t, k, own):
+					t.st[k] = mini(cfg.st_max, maxi(1, int(t.st[k]) * 2) + vs + (cfg.amplifier if (own == P and s.powers.has("AMPLIFIER")) else 0)
+						+ (shot if (own == P and k == sg_card) else 0) + (FwPerks.pn(s, c, "SIGNAL") if (own == P and k == JAM) else 0))
 					if own == P:
-						side_fx(s, c, t)
+						side_fx(s, c, t, k)
+			if own == P and t.o == C:
+				for k in inf.xst:
+					apply_status(s, c, t, k, 1, w)
 			if take(s, c, j):
 				acc["flips"] += 1
 	if inf.probe and own == P:
@@ -521,6 +675,11 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 		heal_on(c, w, int(acc["dealt"]))
 	if wk > 0 and int(w.st[WEAKENED]) > 0:
 		w.st[WEAKENED] = int(w.st[WEAKENED]) - 1
+	if clus:
+		for j in tg:
+			var tc: FwWedge = s.wedges[j]
+			if tc.o == C and not tc.res.get(MARK, false):
+				tc.st[MARK] = mini(cfg.st_max, int(tc.st[MARK]) + FwPerks.pn(s, c, "I_CLUSTERPACK"))
 	if w.o == own and w.hp <= 0:
 		take(s, c, i)
 	emit(s, ev, [EVENT_ACT, i, own, 1 if late else 0])
@@ -556,14 +715,18 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 	var extra: int = 0
 	var na: int = 0
 	var n: int = 0
+	# PARALLAX: your wedge under a needle heals before it acts
+	if o == P and s.pk.has("I_PARALLAX") and s.pointed(i, cfg) and not w.core and heal_on(c, w, FwPerks.pn(s, c, "I_PARALLAX")) < 0:
+		take(s, c, i)
 	while n < inf.times + extra:
 		if w.o != o or w.fl:
 			break
 		if int(w.st[JAM]) > 0:
 			w.st[JAM] = int(w.st[JAM]) - 1
+			ovr(s, c, w, i)
 			emit(s, ev, [EVENT_SKIP, i, o, 0])
 		else:
-			var f: int = act(s, c, i, inf, ev, false, na)
+			var f: int = act(s, c, i, inf, ev, false, na, n >= inf.times)
 			na += 1
 			acted = true
 			if inf.follow and f % 10 != 0 and n < inf.times and extra < cfg.follow_max:
@@ -571,6 +734,10 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 			if inf.ramp and f >= 10 and extra < cfg.follow_max:
 				extra += floori(f / 10.0)
 		n += 1
+	if o == P and na >= 2 and s.pk.has("I_CORTEX") and not s.fk.has("cortex"):
+		# OVERCLOCKED CORTEX: the first activation of yours with 2 or more actions pays energy next turn
+		s.fk["cortex"] = 1
+		s.spoils += FwPerks.pn(s, c, "I_CORTEX")
 	if acted and w.o == o:
 		if inf.delay and o == P:
 			s.late.append({"i": i, "info": inf, "n": na})
@@ -614,6 +781,26 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 	s.queue.clear()
 	s.kill_list_used = false
 	s.pred_target = pred_target_of(s)
+	s.late_done = false
+	# start of SEND IT. TRACKER: every MARKED corp wedge takes damage (block does not stop it, the mark stays). AUTO-DOC: one status off your
+	# weakest wedge that holds one
+	if s.pk.has("I_TRACKER"):
+		var hit_any: bool = false
+		for j in range(s.wedges.size()):
+			var tw: FwWedge = s.wedges[j]
+			if tw.o == C and int(tw.st[MARK]) > 0:
+				tw.hp -= FwPerks.pn(s, c, "I_TRACKER") + ex(c, tw)
+				hit_any = true
+				take(s, c, j)
+		if hit_any:
+			emit(s, ev, [FwPerks.EVENT_PERK, -1, "", 0])
+	if s.pk.has("I_AUTODOC"):
+		var wb: int = FwPerks.weakest(s, func(x: FwWedge) -> bool: return kinds(c, x) > 0)
+		if wb >= 0:
+			for k in FwPerks.STATUS_ORDER:
+				if int(s.wedges[wb].st[k]) > 0:
+					s.wedges[wb].st[k] = 0
+					break
 	for o in [P, C]:
 		s.done = {}
 		for w in s.wedges:
@@ -627,6 +814,8 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 				w.fu = 0
 				w.dr = false
 		for i in ord:
+			if o == C and s.pk.has("I_FUSEWIRE") and s.wedges[i].o == C and s.wedges[i].t == ATTACK:
+				_run_late(s, c, ev)
 			activate(s, c, i, o, ev)
 			while not s.queue.is_empty():
 				var j: int = s.queue.pop_front()
@@ -637,16 +826,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 		s.queue.clear()
 		if s.owned(C) == 0 or s.owned(P) == 0:
 			break
-	for entry in s.late:
-		var w2: FwWedge = s.wedges[int(entry["i"])]
-		if w2.o != P or w2.fl or s.owned(C) == 0:
-			continue
-		if int(w2.st[JAM]) > 0:
-			w2.st[JAM] = int(w2.st[JAM]) - 1
-			emit(s, ev, [EVENT_SKIP, int(entry["i"]), P, 1])
-		else:
-			act(s, c, int(entry["i"]), entry["info"], ev, true, int(entry["n"]))
-	s.late = []
+	_run_late(s, c, ev)
 	s.queue.clear()
 	s.done = {}
 	var ticked: bool = false
@@ -654,6 +834,8 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 		var w3: FwWedge = s.wedges[j]
 		if int(w3.st[VIRUS]) > 0:
 			var d: int = int(w3.st[VIRUS]) + ex(c, w3)
+			if w3.o == C:
+				d += FwPerks.pn(s, c, "I_PLAGUE") + (FwPerks.pn(s, c, "I_PYRE") if int(w3.st[VIRUS]) >= FwPerks.n2(c, "I_PYRE") else 0)
 			w3.hp -= d
 			if not (w3.o == C and s.powers.has("INCUBATE")):
 				w3.st[VIRUS] = int(w3.st[VIRUS]) - 1
@@ -664,9 +846,33 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 	s.queue.clear()
 	if ticked:
 		emit(s, ev, [EVENT_TICK, -1, "", 0])
+	# end of SEND IT (while the corp owns a wedge). OVERCHARGE: unspent energy heals your weakest wedge; OVERSEER: 1 per power in play; one heal
+	var heal_n: int = (mini(s.energy, FwPerks.pn(s, c, "I_OVERCHARGE")) if s.pk.has("I_OVERCHARGE") else 0) + FwPerks.pn(s, c, "I_OVERSEER") * s.powers.size()
+	if heal_n > 0 and s.owned(C) > 0:
+		var wk: int = FwPerks.weakest(s)
+		if wk >= 0 and heal_on(c, s.wedges[wk], heal_n) < 0:
+			take(s, c, wk)
 	s.pred_target = NO_TARGET
-	FwFight.settle(s)
+	FwFight.settle(s, c)
 	return ev
+
+
+## The late step: your DELAY wedges act again (once per SEND IT; FUSE WIRE runs it before the corp's ATTACK wedges; DEMOLITIONS: a JAM on the
+## wedge does not stop a late action and is not spent).
+static func _run_late(s: FwState, c: FwContent, ev: Array) -> void:
+	if s.late_done:
+		return
+	s.late_done = true
+	for entry in s.late:
+		var w2: FwWedge = s.wedges[int(entry["i"])]
+		if w2.o != P or w2.fl or s.owned(C) == 0:
+			continue
+		if int(w2.st[JAM]) > 0 and not s.pk.has("I_DEMOLITIONS"):
+			w2.st[JAM] = int(w2.st[JAM]) - 1
+			emit(s, ev, [EVENT_SKIP, int(entry["i"]), P, 1])
+		else:
+			act(s, c, int(entry["i"]), entry["info"], ev, true, int(entry["n"]))
+	s.late = []
 
 
 ## The named states wedge `i` is in right now (names only: nothing resolves from them; the 16 of the export's `states`).

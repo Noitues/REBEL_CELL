@@ -33,6 +33,15 @@ var integrity: int = 0
 var integrity_shields: int = 0
 var down: bool = false
 var life: int = 0
+## Talents and implants (v20, ENGINE_ORDER G): the FIGHT-state perk ids held (id -> 1), this turn's counters (emptied when the wheel turns),
+## this fight's counters, credits the fight earned, and how many cards cost 1 less this turn (CHAIN RUNNER).
+var pk: Dictionary = {}
+var tk: Dictionary = {}
+var fk: Dictionary = {}
+var cred: int = 0
+var disc: int = 0
+## GHOST POINTER: the wheel position of the extra needle that counts for your wedges only (-1 = not held).
+var ghost_pos: int = -1
 ## Resolver scratch (set and cleared inside one SEND IT; nothing of it carries between turns): your DELAY wedges for the late step
 ## ([{i, info, n}]), the BREACH queue, wedges already acted this side, KILL LIST's used-this-turn flag, PREDATOR's fixed target (-2 = live).
 var late: Array = []
@@ -40,6 +49,8 @@ var queue: Array[int] = []
 var done: Dictionary = {}
 var kill_list_used: bool = false
 var pred_target: int = -2
+## FUSE WIRE: the late step already ran this SEND IT.
+var late_done: bool = false
 ## FWB8 playback trace (not copied, not in the digest, no rule reads it): when `tracing` is on, FwResolver.emit appends a copy of the
 ## state after each SEND IT event to `trace`.
 var tracing: bool = false
@@ -77,6 +88,12 @@ func copy() -> FwState:
 	s.integrity_shields = integrity_shields
 	s.down = down
 	s.life = life
+	s.pk = pk.duplicate()
+	s.tk = tk.duplicate()
+	s.fk = fk.duplicate()
+	s.cred = cred
+	s.disc = disc
+	s.ghost_pos = ghost_pos
 	return s
 
 
@@ -87,7 +104,8 @@ func pos(i: int, cfg: FwConfigData) -> int:
 
 ## Is slot `i` under a needle?
 func pointed(i: int, cfg: FwConfigData) -> bool:
-	return cfg.needles.has(pos(i, cfg))
+	var p: int = pos(i, cfg)
+	return cfg.needles.has(p) or (ghost_pos >= 0 and wedges[i].o == "P" and p == ghost_pos)
 
 
 ## Wedges owned by `o` ("P" / "C").

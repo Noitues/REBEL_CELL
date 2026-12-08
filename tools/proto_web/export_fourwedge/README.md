@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v19** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v20** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -24,8 +24,11 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | `data/enemies.json` | six Solace enemies: layout, wedge health, walls, signature status, enemy power, spin list, opening and loop script, enrage turn |
 | `data/config.json` | lever defaults (`FW.CFG`), needles, type order, fight setup, run structure |
 | `data/rng.json` | the generator and shuffle source, seeding, sample hands for four seeds |
+| `data/talents.json` | v20: the 12 signatures (each names a family), 17 majors, 18 minors, the CROSS-TRAINED rows; state, numbers, line and hook per row; the fight's inputs and outputs |
+| `data/implants.json` | v20: the 54 implants, same fields (ids = `I_` + the Campaign B id) |
+| `data/uniques.json` | v20: the 14 uniques, all `NEEDS_LINE` (no four-wedge reading exists) |
 | `data/export_info.json` | engine label and hash, counts, anything not covered |
-| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 34 fights, 660 steps; 15 won, 19 lost. `27_rewire_strike_grown_cover_s113_block` plays all four mode cards on corp wedges and FIELD MEDIC on your own. The last 7 (`_lever`) run with levers off their defaults |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 60 fights, 1106 steps; 38 won, 22 lost. `27_rewire_strike_grown_cover_s113_block` plays all four mode cards on corp wedges and FIELD MEDIC on your own. 7 (`_lever`) run with levers off their defaults. The last 26 (`_perks`) are started with talents and implants: keys `perks`, `holster`, `en_bonus` (pass them to `newFight`), and in `index.json` `perks_proven` = the perks whose removal changes that fight. Every one of the 73 FIGHT perks is proven by a fight; EXTRA MAG once per family, LONG ARM once per family that has a reach. Some perk fights also set the lever `amp` |
 | `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
 | `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
 
@@ -40,7 +43,8 @@ A fight file: `enemy`, `seed`, `family`, `mode`, `cfg`, `deck` (set the levers i
 
 Digest layout (`FW.digest`, the board unpacked):
 `[turn, rot, energy, enrage, rng, hand, draw, discard, powers (sorted), spoils, draw bonus, next spin shown, recycle card,
-anchor, belt used, integrity, integrity shields, down, (unused), board]`, and
+anchor, belt used, integrity, integrity shields, down, (unused), perks held (sorted), credits earned, discounts left, turn counters, fight counters, board]`
+(v20 added the five fields before the board; the two counter fields are `key:value` pairs sorted by key and joined by ",", see ENGINE_ORDER.md section G), and
 `board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
 just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = HEAL, 3 TURRET MODE = ATTACK, 4 SIGNAL MODE = STATUS; v18 added 2, v19 added 3 and 4), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED]` (v17: the three new counts are
 appended, so fields 0..17 are where they were).
@@ -67,8 +71,11 @@ with 2 free shields, reward rarity 60 / 37 / 3.
   resolver (ENGINE_ORDER C3.3, C4, C7).
 - Card rules as data: each card's effect is code in `info`, `doAct` and `play`. `cards.json` carries ids, numbers that
   are levers, and text.
-- Signature "+" forms, talents, implants (design drafts only: `docs/design/v2/FOUR_WEDGE_SIGNATURES.md`,
-  `FOUR_WEDGE_TALENTS_IMPLANTS.md`), other corps, the street / campaign around the fight.
+- Signature "+" forms (design draft only: `docs/design/v2/FOUR_WEDGE_SIGNATURES.md`), other corps, the street /
+  campaign around the fight.
+- Talents and implants whose state is not FIGHT: the three majors without a line (QUICK DRAW, RESONANCE, LONG SHOT),
+  DEAD MAN'S SWITCH (not built), the campaign-only rows, and all 14 uniques (no four-wedge line). The page has no
+  picker for perks: they are fight inputs only.
 - Sheet differences: `TG_ANY_WEDGE` and `TG_WEAK_CORP_WEDGE` (v14) are not in the tag sheet; SOLDERED is no wedge state
   (SOLDER changes the type for good). MIRROR IMAGE's paper state is COPYING (not built).
 - Dead in the engine, do not port: `info.scramble` / the buff-steal path (`steal`, `w.sto`), `s.life`, `w.fu`, `s.fuI`.

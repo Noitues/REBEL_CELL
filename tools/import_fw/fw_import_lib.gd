@@ -17,6 +17,7 @@ const SCRIPTS: Dictionary = {
 	"target": "res://scripts/data/fw_target_data.gd",
 	"enemy": "res://scripts/data/fw_enemy_data.gd",
 	"config": "res://scripts/data/fw_config_data.gd",
+	"perk": "res://scripts/data/fw_perk_data.gd",
 }
 const CFG_FIELDS: Dictionary = {
 	"energy": "energy", "hand": "hand", "pHp": "p_hp", "flipHp": "flip_hp", "amp": "amp", "markBonus": "mark_bonus", "stMax": "st_max",
@@ -38,7 +39,7 @@ var _data: Dictionary = {}
 ## Reads the export json files. False (with errors) when one is missing or unparsable.
 func load_export(dir: String) -> bool:
 	export_dir = dir if dir.ends_with("/") else dir + "/"
-	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info"]:
+	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques"]:
 		var path: String = export_dir + "data/%s.json" % name
 		if not FileAccess.file_exists(path):
 			errors.append("missing %s" % path)
@@ -60,6 +61,7 @@ func build() -> bool:
 	_targets()
 	_enemies()
 	_config()
+	_perks()
 	var info: Dictionary = _data["export_info"]
 	for pair in [["card", "cards"], ["status", "statuses"], ["enemy", "enemies"], ["family", "families"]]:
 		var n: int = 0
@@ -68,6 +70,12 @@ func build() -> bool:
 				n += 1
 		if n != int(info[pair[1]]):
 			errors.append("%s: %d rows, export_info says %d" % [pair[0], n, int(info[pair[1]])])
+	var fight_perks: int = 0
+	for r in rows:
+		if r["kind"] == "perk" and r["fields"]["state"] == "FIGHT":
+			fight_perks += 1
+	if fight_perks != int(info["perks_fight"]):
+		errors.append("perk: %d FIGHT rows, export_info says %d" % [fight_perks, int(info["perks_fight"])])
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["kind"]) + String(a["id"]) < String(b["kind"]) + String(b["id"]))
 	return errors.is_empty()
 
@@ -145,6 +153,48 @@ func _families() -> void:
 		_only(f, ["id", "name", "cls", "signature", "grow", "idea", "counter_enemy"], "family " + String(fid))
 		_row("family", String(fid), {"display_name": String(f["name"]), "cls": String(f["cls"]), "signature": String(f["signature"]),
 			"grow": _ps(f["grow"]), "idea": String(f["idea"]), "counter_enemy": String(f["counter_enemy"])})
+
+
+## Talents (signatures, majors, minors, the cross-trained rows), implants and uniques: one FwPerkData row each, ids unique across all.
+func _perks() -> void:
+	var t: Dictionary = _data["talents"]
+	var seen: Dictionary = {}
+	for r in t["signatures"]:
+		_only(r, ["id", "kind", "state", "family", "family_name", "cls", "card", "sig_number", "sig_reach"], "signature " + String(r.get("id", "?")))
+		_perk_row(seen, r, {"kind": "SIGNATURE", "state": String(r["state"]), "display_name": String(r["family_name"]), "family": String(r["family"]),
+			"cls": String(r["cls"]), "card": String(r["card"]), "sig_number": String(r["sig_number"]), "sig_reach": String(r["sig_reach"])})
+	for part in [t["majors"], t["minors"], (_data["implants"] as Dictionary)["implants"]]:
+		for r in part:
+			_only(r, ["id", "campaign_b_id", "name", "kind", "state", "n", "n2", "line", "hook"], "perk " + String(r.get("id", "?")))
+			var f: Dictionary = {"campaign_b_id": String(r["campaign_b_id"]), "display_name": String(r["name"]), "kind": String(r["kind"]),
+				"state": String(r["state"]), "n": int(r["n"]), "n2": int(r["n2"]), "line": String(r["line"])}
+			f.merge(_hook(r["hook"]))
+			_perk_row(seen, r, f)
+	for r in (t["cross_trained"] as Dictionary)["rows"]:
+		_only(r, ["id", "adds_card", "of_signature"], "cross-trained " + String(r.get("id", "?")))
+		_perk_row(seen, r, {"kind": "CROSS_TRAINED", "state": "INPUT", "adds_card": String(r["adds_card"]), "of_signature": String(r["of_signature"])})
+	for r in (_data["uniques"] as Dictionary)["uniques"]:
+		_only(r, ["id", "name", "cls", "state", "line", "hook"], "unique " + String(r.get("id", "?")))
+		var f2: Dictionary = {"display_name": String(r["name"]), "cls": String(r["cls"]), "kind": "UNIQUE", "state": String(r["state"]), "line": String(r["line"])}
+		f2.merge(_hook(r["hook"]))
+		_perk_row(seen, r, f2)
+
+
+func _hook(h: Dictionary) -> Dictionary:
+	_only(h, ["trigger", "filters", "verb", "scaler"], "hook")
+	return {"hook_trigger": String(h["trigger"]), "hook_filters": _ps(h["filters"]), "hook_verb": String(h["verb"]), "hook_scaler": String(h["scaler"])}
+
+
+func _perk_row(seen: Dictionary, r: Dictionary, fields: Dictionary) -> void:
+	var pid: String = String(r["id"])
+	if seen.has(pid):
+		errors.append("perk: duplicate id %s" % pid)
+	seen[pid] = true
+	var full: Dictionary = {"campaign_b_id": "", "display_name": "", "kind": "", "state": "", "n": 0, "n2": 0, "line": "", "hook_trigger": "",
+		"hook_filters": PackedStringArray(), "hook_verb": "", "hook_scaler": "", "family": "", "cls": "", "card": "", "sig_number": "",
+		"sig_reach": "", "adds_card": "", "of_signature": ""}
+	full.merge(fields, true)
+	_row("perk", pid, full)
 
 
 func _targets() -> void:

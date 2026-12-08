@@ -7,6 +7,10 @@ var cfg: FwConfigData = null
 ## Export id (intake, sepsis, ...) -> FwEnemyData.
 var enemies: Dictionary = {}
 var cards: Dictionary = {}
+## Export id (EXEC, I_TRACKER, CQB, CT_CQB, U_BLOCK ...) -> FwPerkData: talents, implants, signatures, uniques (v20).
+var perks: Dictionary = {}
+## Family id (virus, delay ...) -> FwFamilyData (its signature card).
+var families: Dictionary = {}
 var status_ids: PackedStringArray = PackedStringArray()
 ## Status id -> FwStatusData.
 var statuses: Dictionary = {}
@@ -30,6 +34,10 @@ static func load_dir(dir: String) -> FwContent:
 		c.enemies[(e as FwEnemyData).proto_id] = e
 	for k in _all(dir + "card"):
 		c.cards[(k as FwCardData).proto_id] = k
+	for f in _all(dir + "family"):
+		c.families[(f as FwFamilyData).proto_id] = f
+	for p in _all(dir + "perk"):
+		c.perks[(p as FwPerkData).proto_id] = p
 	var ids: Array = []
 	for s in _all(dir + "status"):
 		ids.append((s as FwStatusData).proto_id)

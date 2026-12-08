@@ -17,14 +17,32 @@ const MODE_SD: Dictionary = {"WALLMODE": 1, "MEDIC": 2, "TURRET": 3, "SIGMODE": 
 ## Numbers of single cards that the export keeps in the card's code, not in its levers.
 
 
-## The energy card `k` costs now (SURGE X = all your energy, at least 1; the first OVERCLOCK of a turn is free with BELT FEED).
-static func cost_of(s: FwState, c: FwContent, k: String) -> int:
+## The card's cost before perks (SURGE X = all your energy, at least 1; the first OVERCLOCK of a turn is free with BELT FEED).
+static func base_cost(s: FwState, c: FwContent, k: String) -> int:
 	var card: FwCardData = c.cards[k]
 	if card.cost_x:
 		return maxi(1, s.energy)
 	if k == "OVERCLOCK" and s.powers.has("BELT") and s.belt_used == 0:
 		return 0
 	return card.cost
+
+
+## Perk discounts (never on SURGE X, never below 0): POWER CELL on powers, ZERO DAY on the turn's first card.
+static func perk_cut(s: FwState, c: FwContent, k: String) -> int:
+	return (FwPerks.pn(s, c, "I_POWERCELL") if (c.cards[k] as FwCardData).plays_as == "power" else 0) + (FwPerks.pn(s, c, "I_ZERODAY") if not s.tk.has("plays") else 0)
+
+
+## CHAIN RUNNER's discount is used on this card: some `disc` is left and something is still left to pay.
+static func disc_used(s: FwState, c: FwContent, k: String) -> bool:
+	return not (c.cards[k] as FwCardData).cost_x and s.disc > 0 and base_cost(s, c, k) - perk_cut(s, c, k) > 0
+
+
+## The energy card `k` costs now: base cost, then the perk discounts, then CHAIN RUNNER's 1 more.
+static func cost_of(s: FwState, c: FwContent, k: String) -> int:
+	var base: int = base_cost(s, c, k)
+	if (c.cards[k] as FwCardData).cost_x or base <= 0:
+		return base
+	return maxi(0, base - perk_cut(s, c, k) - (1 if disc_used(s, c, k) else 0))
 
 
 ## Does the card need a wedge picked (every buff and every card with a target)?
@@ -40,6 +58,13 @@ static func nudge_of(s: FwState, c: FwContent, i: int) -> int:
 		return 1
 	if c.cfg.needles.has(posmod(i + s.rot - 1, n)):
 		return -1
+	if not s.pk.has("I_LONGNUDGE"):
+		return 0
+	# LONG NUDGE: a wedge 2 steps from a needle is a legal target too (1 step first, clockwise first)
+	if c.cfg.needles.has(posmod(i + s.rot + 2, n)):
+		return 2
+	if c.cfg.needles.has(posmod(i + s.rot - 2, n)):
+		return -2
 	return 0
 
 
@@ -101,10 +126,40 @@ static func moves(s: FwState, c: FwContent) -> Array:
 	return out
 
 
-## Plays hand card `h` on `slot`. Returns false (nothing changes) when it is not legal.
+## Plays hand card `h` on `slot`, then the perks that count cards (BUFFERED CACHE, CAPACITOR, GYRO STABILIZER, ROOT ACCESS, PRIMED). Returns
+## false (nothing changes) when it is not legal.
 static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	if not can_play(s, c, h, slot):
 		return false
+	var k: String = s.hand[h]
+	var pay: int = cost_of(s, c, k)
+	var du: bool = disc_used(s, c, k)
+	var own0: int = s.owned(FwResolver.P)
+	_play0(s, c, h, slot)
+	if du:
+		s.disc -= 1
+	var np: int = int(s.tk.get("plays", 0)) + 1
+	s.tk["plays"] = np
+	s.tk["spent"] = int(s.tk.get("spent", 0)) + pay
+	var dr: int = 0
+	if np == FwPerks.n2(c, "I_BUFFERED"):
+		dr += FwPerks.pn(s, c, "I_BUFFERED")
+	if s.pk.has("I_CAPACITOR") and not s.fk.has("cap") and int(s.tk["spent"]) >= FwPerks.n2(c, "I_CAPACITOR"):
+		s.fk["cap"] = 1
+		dr += FwPerks.pn(s, c, "I_CAPACITOR")
+	if k == "NUDGE":
+		dr += FwPerks.pn(s, c, "I_GYROSTAB")
+	if k == "JAM" or k == "BLACKOUT" or k == "SCRAMBLE":
+		dr += FwPerks.pn(s, c, "I_ROOTACCESS")
+	if s.pk.has("I_PRIMED") and not s.fk.has("primed") and (c.cards[k] as FwCardData).plays_as == "now" and s.owned(FwResolver.P) > own0:
+		s.fk["primed"] = 1
+		dr += FwPerks.pn(s, c, "I_PRIMED")
+	if dr > 0 and s.outcome == "":
+		FwFight.draw_n(s, dr)
+	return true
+
+
+static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	var cfg: FwConfigData = c.cfg
 	var k: String = s.hand[h]
 	s.hand.remove_at(h)
@@ -148,7 +203,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 			t.fl = false
 	if not card.exhaust:
 		s.discard_pile.append(k)
-	FwFight.settle(s)
+	FwFight.settle(s, c)
 	return true
 
 
@@ -171,7 +226,7 @@ static func _medic_now(s: FwState, c: FwContent, slot: int, buffs: PackedStringA
 	for t in s.wedges:
 		if t.o == FwResolver.P:
 			t.fl = false
-	FwFight.settle(s)
+	FwFight.settle(s, c)
 
 
 ## A NOW card's effect (ENGINE_ORDER B3). A wedge taken here is queued nowhere: the BREACH queue is cleared after each card.
@@ -241,29 +296,36 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 					if u.o != FwResolver.C or u.res.get(FwResolver.JAM, false):
 						continue
 					u.st[FwResolver.JAM] = mini(cfg.st_max, int(u.st[FwResolver.JAM]) + n)
-					FwResolver.side_fx(s, c, u)
+					FwResolver.side_fx(s, c, u, "JAM")
 					FwResolver.take(s, c, x)
 			s.queue.clear()
 		"PAINT":
 			if not w.res.get(FwResolver.MARK, false):
 				w.st[FwResolver.MARK] = mini(cfg.st_max, int(w.st[FwResolver.MARK]) + cfg.paint)
-				FwResolver.side_fx(s, c, w)
+				FwResolver.side_fx(s, c, w, "MARK")
 				FwResolver.take(s, c, slot)
 				s.queue.clear()
 		"BLACKOUT":
-			w.st[FwResolver.JAM] = mini(cfg.st_max, int(w.st[FwResolver.JAM]) + cfg.blackout)
-			FwResolver.side_fx(s, c, w)
+			w.st[FwResolver.JAM] = mini(cfg.st_max, int(w.st[FwResolver.JAM]) + cfg.blackout + FwPerks.pn(s, c, "SIGNAL"))
+			FwResolver.side_fx(s, c, w, "JAM")
 			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"HAYWIRE":
-			var add: int = cfg.haywire_needle if s.pointed(slot, cfg) else cfg.haywire
+			var add: int = (cfg.haywire_needle if s.pointed(slot, cfg) else cfg.haywire) + (FwPerks.pn(s, c, "SHOT") if s.family == "haywire" else 0)
 			w.st[FwResolver.HAYWIRE] = mini(cfg.st_max, int(w.st[FwResolver.HAYWIRE]) + add)
-			FwResolver.side_fx(s, c, w)
+			FwResolver.side_fx(s, c, w, "HAYWIRE")
+			if s.family == "haywire":
+				# the tag minors ride the signature card
+				for q in FwPerks.tag_statuses(s):
+					if not w.res.get(q, false):
+						w.st[q] = mini(cfg.st_max, int(w.st[q]) + 1)
+						FwResolver.side_fx(s, c, w, q)
 			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"PUPPET":
 			if int(w.st[FwResolver.JAM]) > 0:
 				w.st[FwResolver.JAM] = int(w.st[FwResolver.JAM]) - 1
+				FwResolver.ovr(s, c, w, slot)
 			else:
 				FwResolver.act(s, c, slot, FwResolver.info(s, c, slot), ev, false, 0)
 			s.queue.clear()

@@ -30,3 +30,10 @@ var ramp: bool = false
 var counter: bool = false
 ## EXPLOIT sits on the wedge: its value is +cfg.exploit for each different status on the wedge it lands on.
 var exploit: bool = false
+## v20: this wedge is one of yours holding the family's signature card; EXTRA MAG's number on it; the statuses the tag minors add; AIM's extra
+## reach (LONG ARM); BACKDOOR (your ATTACK also reaches every corp wedge with VIRUS).
+var sg: bool = false
+var shot: int = 0
+var xst: Array[String] = []
+var aim_reach: int = 0
+var backdoor: bool = false

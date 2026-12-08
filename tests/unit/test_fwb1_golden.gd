@@ -5,12 +5,12 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 660
-const EXPECTED_FIGHTS: int = 34
+const EXPECTED_STEPS: int = 1106
+const EXPECTED_FIGHTS: int = 60
 ## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
-const EXPECTED_LEVER_FIGHTS: int = 7
+const EXPECTED_LEVER_FIGHTS: int = 9
 const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
-	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "board"]
+	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "perks", "cred", "disc", "turn_counters", "fight_counters", "board"]
 const CFG_NAMES: Dictionary = {"sideEffect": "side_effect", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle", "haywireNeedle": "haywire_needle", "shortCircuit": "short_circuit"}
 
 var _content: FwContent = null
@@ -65,6 +65,11 @@ func test_same_seed_same_setup_other_seed_other_hand() -> void:
 	assert_ne(FwFight.digest(a)[4], FwFight.digest(c)[4], "another seed gives another stream")
 
 
+## A golden fight's v20 inputs (perks, holster, en_bonus) as new_fight's `opt`.
+static func inputs_of(f: Dictionary) -> Dictionary:
+	return {"perks": f.get("perks", []), "holster": String(f.get("holster", "")), "en_bonus": int(f.get("en_bonus", 0))}
+
+
 func _starter() -> PackedStringArray:
 	return PackedStringArray(["AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE", "VIRUS"])
 
@@ -75,7 +80,7 @@ func _replay(file: String, f: Dictionary) -> Dictionary:
 	for k in f["deck"]:
 		deck.append(String(k))
 	var content: FwContent = _content_with(f["cfg"])
-	var s: FwState = FwFight.new_fight(content, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
+	var s: FwState = FwFight.new_fight(content, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]), -1, inputs_of(f))
 	if _same(FwFight.digest(s), f["start"]):
 		out["start"] = 1
 	else:
@@ -120,7 +125,8 @@ func _end_diff(s: FwState, want: Dictionary) -> String:
 	var st: Dictionary = want["state"]
 	if s.outcome != String(want["outcome"]) or s.turn != int(want["turn"]):
 		return "outcome / turn %s %d want %s %d" % [s.outcome, s.turn, String(want["outcome"]), int(want["turn"])]
-	var top: Dictionary = {"rng": s.rng.state, "rot": s.rot, "en": s.energy, "enr": s.enrage, "integ": s.integrity, "ib": s.integrity_shields}
+	var top: Dictionary = {"rng": s.rng.state, "rot": s.rot, "en": s.energy, "enr": s.enrage, "integ": s.integrity, "ib": s.integrity_shields,
+		"cred": s.cred, "disc": s.disc}
 	for k in top:
 		if int(st[k]) != int(top[k]):
 			return "%s %d want %d" % [k, int(top[k]), int(st[k])]
@@ -145,6 +151,8 @@ func _content_with(cfg: Dictionary) -> FwContent:
 	c.cfg = _content.cfg.duplicate(true)
 	c.enemies = _content.enemies
 	c.cards = _content.cards
+	c.perks = _content.perks
+	c.families = _content.families
 	c.status_ids = _content.status_ids
 	c.statuses = _content.statuses
 	for k in cfg.keys():
@@ -182,7 +190,7 @@ func _board_diff(got: Array, want: Array) -> String:
 func _first_diff(got: Array, want: Array) -> String:
 	for i in range(mini(got.size(), want.size())):
 		if not _same(got[i], want[i]):
-			if i == 19:
+			if i == 24:
 				return _board_diff(got[i], want[i])
 			return "%s got %s want %s" % [DIGEST_NAMES[i], JSON.stringify(got[i]), JSON.stringify(_norm(want[i]))]
 	return "length"
