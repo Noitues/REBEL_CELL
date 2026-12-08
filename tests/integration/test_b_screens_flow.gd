@@ -7,6 +7,8 @@ extends GutTest
 const SCENE := "res://scenes/b/b_game.tscn"
 const Driver := preload("res://tests/helpers/b_flow_driver.gd")
 const SEED := 7
+## The first-claim test needs a seed on which the plain driver policy wins a site fight. Since SY32 (data events: the driver leaves them, no free heal / upgrade) seed 7 loses its first site's fights and ends the campaign unclaimed; seed 3 claims after 154 inputs.
+const CLAIM_SEED := 3
 const MAX_STEPS := 1500
 const SAVE := "user://gut_campaign_b.save"
 
@@ -27,10 +29,10 @@ func after_each() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 
 
-func _new() -> void:
+func _new(p_seed: int = SEED) -> void:
 	var title: Control = game.view
 	title.call("press_new")
-	(title.get("seed_edit") as LineEdit).text = str(SEED)
+	(title.get("seed_edit") as LineEdit).text = str(p_seed)
 	title.call("confirm_new")
 
 
@@ -128,7 +130,7 @@ func test_title_new_campaign_opens_the_class_pick() -> void:
 
 
 func test_seeded_campaign_to_the_first_claim_through_the_views() -> void:
-	_new()
+	_new(CLAIM_SEED)
 	var seen: Dictionary = _play_until(func() -> bool: return _claimed() > 0)
 	assert_gt(_claimed(), 0, "a site claimed")
 	for sc in [BCampaignState.SCREEN_OPS, BCampaignState.SCREEN_MAP, BCampaignState.SCREEN_NETRUN,
@@ -371,7 +373,7 @@ func test_offer_screens_word_refusals_in_red() -> void:
 	if game.gs.c.screen == BCampaignState.SCREEN_SAFE:
 		var leave: Button = _button_for(game.view, "leave")
 		assert_not_null(leave, "MAINFRAME has LEAVE")
-	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT:
+	elif game.gs.c.screen == BCampaignState.SCREEN_EVENT and not game.gs.c.offer.ev_new:  # SY32 (C8): a data event is a page of option rows, not the stash box
 		assert_true((game.view as BRewardScreen).items.has("upgrade"), "TERMINAL offers the UPGRADE sticker")
 	assert_true(shown.has(BCampaignState.SCREEN_REWARD), "the reward screen was shown on the way")
 
