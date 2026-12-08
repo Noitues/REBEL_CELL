@@ -208,6 +208,15 @@
    "config": "campaign"
   },
   {
+   "id": "boss4Proto",
+   "domain": "campaign",
+   "default": 1,
+   "group": null,
+   "description": "v79 master lever for the BOSS4 drop (2026-12-02): 1 = INFORMED CONSENT (fourth HQ boss) exists: the dev scenario group 'HQ boss: INFORMED CONSENT', spec.boss4, the FORM card and the offer:accept / offer:decline moves, and bossPick boss4 in the campaign; 0 = v78-1 exactly (no Consent state, no scenario, no FORM card in a fight)",
+   "old_value": 0,
+   "config": "campaign"
+  },
+  {
    "id": "bossHpBase",
    "domain": "campaign",
    "default": 10,
@@ -2632,7 +2641,7 @@
    "domain": "campaign",
    "default": 1,
    "group": "v67 (FX1, designer 2026-12-01 B5)",
-   "description": "v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one GUARD group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly",
+   "description": "v67 (FX1, designer 2026-12-01 B5): 1 = three name reads follow the tag: BLOCK and MEND are one REFLECT group in the raid chains, SKEET and Flak Rounds hit every FLYING or FAST enemy (the EMP Drone too; v67-2 FX2 keeps the Bike through the FAST tag), SOFT SPOT / DEADLOCK / CORDON count as disable cards (ROOT ACCESS, SNARE); 0 = v66-1 exactly",
    "old_value": 0,
    "config": "campaign"
   },
@@ -3782,6 +3791,110 @@
    "default": 3,
    "group": "v76 WARD phase 2",
    "description": "v76 WARD phase 2: a rush every this-many-th END TURN after the phase began (the turns between are quiet)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4BillHp",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v79 CONSENT phase 3",
+   "description": "v79 CONSENT phase 3: integrity of a billed wedge (a wedge of yours the bill takes, one per accepted help)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Copay",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v79 CONSENT condition COPAY (site B3)",
+   "description": "v79 CONSENT condition COPAY (site B3): energy the first card you play each turn costs more",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Form",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "v79 CONSENT condition PAPERWORK (no site): FORM cards that join your hand before every draw",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Gap2",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: offer 2 opens at the first player turn at least this many turns after phase 2 began (or when phase 3 begins, if sooner)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Gap3",
+   "domain": "netrun",
+   "default": 6,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: offer 3 opens at the first player turn at least this many turns after phase 2 began (or when phase 3 begins, if sooner), never on the turn of offer 2",
+   "config": "fight"
+  },
+  {
+   "id": "boss4KeepLast",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: 1 = the bill never takes your last wedge and SEDATION never puts your last wedge to sleep",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Offers",
+   "domain": "netrun",
+   "default": 3,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: the most offers a fight makes (the three liftable conditions are drawn at fight start from the conditions still live; fewer live = that many)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4P2",
+   "domain": "netrun",
+   "default": 4,
+   "group": "v79 CONSENT (HQ boss prototype)",
+   "description": "v79 CONSENT (HQ boss prototype): phase 2 (Treatment) starts when you own this many wedges (checked at END TURN, like AUTOCLAVE)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4P3",
+   "domain": "netrun",
+   "default": 8,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: phase 3 (The bill) starts when you own this many wedges",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Rest",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "v79 CONSENT condition RESTRAINT (site E3): steps a spin card (NUDGE, CALIBRATE, SHOVE, the LONG and SNAP NUDGE implants) moves the spin less, never below 0",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Short",
+   "domain": "netrun",
+   "default": 1,
+   "group": null,
+   "description": "v79 CONSENT condition SHORT HAND (site A3): cards fewer in your hand (the draw target)",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Sooner",
+   "domain": "netrun",
+   "default": 1,
+   "group": "v79 CONSENT",
+   "description": "v79 CONSENT: turns sooner the enrage (escalation) starts for every accepted help",
+   "config": "fight"
+  },
+  {
+   "id": "boss4Step",
+   "domain": "netrun",
+   "default": 5,
+   "group": "v79 CONSENT condition SEDATION (site C3)",
+   "description": "v79 CONSENT condition SEDATION (site C3): the sleeping wedge is the first wedge of yours from a cursor that starts at wedge 0 and steps this many wedges after each pick",
    "config": "fight"
   },
   {

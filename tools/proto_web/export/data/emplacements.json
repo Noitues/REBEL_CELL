@@ -175,7 +175,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "SURGE"
+    "HOT"
    ],
    "delivery": "PLACED"
   },
@@ -184,7 +184,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "delivery": "AURA"
   },
@@ -193,7 +193,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "delivery": "AURA"
   },
@@ -202,7 +202,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "delivery": "PLACED"
   },
@@ -211,7 +211,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "FLOW"
+    "ENERGY"
    ],
    "delivery": "PLACED"
   },
@@ -220,7 +220,7 @@
    "object_type": "SITE_ASSET",
    "scope": "RAID",
    "family": [
-    "GUARD"
+    "REFLECT"
    ],
    "delivery": "PLACED"
   }

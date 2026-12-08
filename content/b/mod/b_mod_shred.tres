@@ -24,7 +24,7 @@ strong_vs = PackedStringArray()
 applies = PackedStringArray("EXPOSED")
 object_type = "MOD"
 scope = "RAID"
-family = PackedStringArray("CORRODE")
+family = PackedStringArray("VIRUS")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -47,6 +47,8 @@ static func next_move(gs: BCampaignSession) -> String:
 		BCampaignState.SCREEN_SAFE:
 			return "leave"
 		BCampaignState.SCREEN_EVENT:
+			if c.offer.ev_new:
+				return "ev:%s" % EventRules.LEAVE  # SY32 (C8): a data event is a page of option rows, left with ev:leave
 			if c.street.hp < c.street.max_hp:
 				return "heal"
 			if c.offer.imp != "":
@@ -54,7 +56,7 @@ static func next_move(gs: BCampaignSession) -> String:
 			if TakeoverFightConfig.proto_replay:
 				return "upgrade2"  # the page goldens' stash
 			var targets: Array = gs.ss.upgrade_targets(gs.ss.runner())  # PTU1 ST2: the stash's UPGRADE sticker, the player's pick
-			return "upgrade:%d" % (targets[0] as TakeoverCardState).id if not targets.is_empty() else "heal"
+			return "upgrade:%d" % (targets[0] as TakeoverCardState).id if not targets.is_empty() else "leave"  # SLV1: a stash with nothing to take is left
 	return ""
 
 

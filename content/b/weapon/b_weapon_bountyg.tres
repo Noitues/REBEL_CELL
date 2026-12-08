@@ -77,7 +77,7 @@ orbit = false
 tdmg = 0
 object_type = "WEAPON"
 scope = "RAID"
-family = PackedStringArray("FLOW", "SURGE")
+family = PackedStringArray("ENERGY", "HOT")
 tag_hook = {
 "filters": ["IF_FAMILY"],
 "scaler": null,

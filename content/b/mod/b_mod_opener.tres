@@ -24,7 +24,7 @@ strong_vs = PackedStringArray()
 applies = PackedStringArray()
 object_type = "MOD"
 scope = "RAID"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -207,7 +207,7 @@
    "scope": "RAID",
    "rarity5": "RARE",
    "family": [
-    "HUNT"
+    "MARK"
    ],
    "damage_tags": [],
    "strong_vs": [],
@@ -242,7 +242,7 @@
    "scope": "RAID",
    "rarity5": "COMMON",
    "family": [
-    "INTEL"
+    "DRAW"
    ],
    "damage_tags": [],
    "strong_vs": [],
@@ -279,7 +279,7 @@
    "scope": "RAID",
    "rarity5": "UNCOMMON",
    "family": [
-    "CORRODE"
+    "VIRUS"
    ],
    "damage_tags": [],
    "strong_vs": [],

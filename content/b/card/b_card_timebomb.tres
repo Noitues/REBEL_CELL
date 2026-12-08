@@ -110,7 +110,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("BLAST", "FUSE")
+family = PackedStringArray("BLAST", "DELAY")
 tag_hook = {
 "filters": ["IF_CHARGED"],
 "scaler": null,

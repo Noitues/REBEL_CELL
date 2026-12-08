@@ -19,7 +19,7 @@
   "unique"
  ],
  "fight_types": {
-  "normal": "a normal street fight or a Corp HQ room fight (not rich: no RIG / POWER cards)",
+  "normal": "a normal street fight or a Corp HQ room fight (not rich: no REWIRE / POWER cards)",
   "patrol": "a normal fight in a patrolled district (rich)",
   "elite": "an elite node (street or Corp HQ room; rich)",
   "rack_mid": "a server rack that is not the street's last layer (rich)",

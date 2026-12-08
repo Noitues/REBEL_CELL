@@ -20,7 +20,7 @@ tag = "SUPPORT"
 new_1129 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("INTEL")
+family = PackedStringArray("DRAW")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -19138,3 +19138,118 @@ Rides along: the power card EXPOSED is renamed (SHORT CIRCUIT proposed) to free 
 - Rules (ENGINE_ORDER F): `FwWedge.sd` is an int, 0 none / 1 WALL MODE (acts as DEFEND) / 2 FIELD MEDIC (acts as HEAL, its own side, usual reach and count); digest board field 14 is that value. FIELD MEDIC on a corp wedge needs a wedge that is not a HEAL with no corp mode yet; cleared at the turn end with WALL MODE; SOLDER does nothing there. FIELD MEDIC on your wedge: after the buff push (or the SOLDER type change, which pushes no buff) the wedge does one base HEAL at once through FIRE NOW's path (`FwPlay._medic_now`: info read with buffs ["MEDIC"], SOLDER: []; a JAM is spent instead; queue emptied; "just taken" cleared on your wedges; outcome settled); skipped when the wedge is just taken; the buff stays the turn.
 - Designer ruling (2026-12-07, four-wedge feedback): EXPLOIT and SIDE EFFECT stay as built in FWB4 (no longer DRAFT).
 - Tests: tests/unit/test_fwb1_golden.gd 34/34 end states, 659/659 steps; tests/unit/test_fwb5_medic.gd (11: corp mode reads HEAL / WALL MODE stays DEFEND, turn-end clear, SOLDER no-op, own immediate HEAL, other buffs ignored, SOLDER type change, JAM spent, just-taken skip and clear, forecast = result).
+## 2026-12-07 FW4 look ruling: one more pass (pass 5)
+Designer (via art-pass): "Need another pass 1. Virus Symbol appears to be color inverted on godot 2. Some numbers in godot
+are drawn with grease pen when reference has a stencil stamp. Stencil is easier to read, let's do that. 3. The reference
+and godot are too dark on the corp jammed wedge icon, need to make the gray disable icon brighter 4. generally paint effect
+and paint drips and paint pooling seem fine to me 5. Ok with the brighter send it glow outline 6. Agree with your issues on
+the fortify card. If the answer is a shader, that is fine, lets address in fight screen build."
+Port: FW5 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW5.md) does items 1-3; paint and the SEND IT outline are
+accepted as is; FORTIFY chevron / gem dots / "1" texture move to B3 (fight screen). Art-pass updates the jammed-grey
+reference. Nothing locks until pass 5 is reviewed.
+
+## 2026-12-07 FW5 look ruling: pass 6
+Designer (via art-pass): "1. Card: The shield doesn't have the zine effect (red circle) 2. Wheel: See White Circles 1. Can
+we make the biohazard symbol more crisp and less blurry. 2. Circled is one of the grease pen vs stencil number that is
+difficult to read 3. The red biohazard is super blurry, can we sharpen that up too. And reference a real biohazard
+symbol, currently it looks a little off."
+Port: FW6 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW6.md): FORTIFY gem halftone now (B3 only if it needs a
+shader), crisp virus glyph and red biohazard stamp, stencil stamp for the ours_attack shield-tag number, and the real
+biohazard path from art-pass once it lands. fw-lab stays held.
+
+## 2026-12-07 FW6 look ruling: pass 7, then art-pass locks
+Designer (via art-pass): "2. A 3. A". 2A: bring back the soft dark halo behind the wedge biohazard glyph. 3A: after these
+fixes art-pass checks and locks the card + wheel look; no more designer review unless something breaks. Item 1 (red SEND IT
+stamp: torn blob in the ref vs the real symbol in Godot) is re-asked; the stamp stays as FW6 until then.
+Port: FW7 on port-b/fw-lab (brief docs/handoff/playtest/briefs/FW7.md): halo as a soft sprite, find the ours_attack
+region lost in FW6, capture the 4 VIRUS cards once. fw-lab stays held until art-pass locks.
+
+## 2026-12-07 Red SEND IT stamp: crisp and bold
+Designer (via art-pass): "A, crisp and bold". The red SEND IT stamp draws the real biohazard crisp, about 75% of the ring's
+inner diameter, bolder body; no torn blob. Art-pass BIO2 adds port/refs/icons/biohazard_stamp.svg + stamp_d in
+biohazard.json; the port draws the stamp from stamp_d (FW7 if it lands in time, else FW8). The look lock waits for it.
+
+## 2026-12-07 FW8 check: stamp glyph + PAYLOAD pass; FW9 torn ring, then lock
+Art-pass (under the designer's 3A): FW8's stamp glyph and PAYLOAD art match. The stamp ring needs its torn edge (same
+technique as the wedges: kit torn mask + PAINT_RECIPE), one-item FW9; art-pass locks the card + wheel look on FW9's sha.
+Card texture gaps (FORTIFY 0/7; VIRUS, CARRIER, INCUBATE, PAYLOAD halftone / wax / newsprint / "1" sticker texture) go to
+B3 per the designer's FW4 item 6.
+
+## 2026-12-07 LOCK: four-wedge card + wheel look
+Art-pass passed FW9 and locked the four-wedge card and wheel look under the designer's "3. A" (2026-12-07): lock sha
+port-b/fw-lab 2514adf2a, kit art-pass a852e7c4 (art-pass DECISIONS "2026-12-07 LOCK"). fw-lab is released and merges into
+port-fw (the four-wedge integration branch, which joins port-campaign-b after B6). Carried to B3 (fight screen): FORTIFY
+chevron + gem dots + "1" cost sticker texture; halftone and wax on card art / title / cost; the dark newsprint behind VIRUS;
+the slightly rougher stamp ring edge.
+### 2026-12-02: Designer: four-wedge direction notes (side prototype, branch claude/four-wedge-proto-abf076 814959f9e; NOT adopted yet)
+After the critic comparison (current 37.3 / 70, four-wedge 50.0 / 70; report `docs/design/v2/FOUR_WEDGE_REPORT.md` on
+that branch). Designer's words:
+- "Tension isn't scorable yet int he diminished state. I expect we can ramp this up easily."
+- "Needle can just be the tension for this turn...here are the big threats coming, just like slay the spire. I agree we
+  should include some turn cards (like a reworked nudge) as a build option for players, but not in the baseline."
+- "Four types should quickly balloon into 4 types plus my builds 2 types of power ups that synergize into combos."
+  Examples given: reuse a target ALL card on the HEAL wedge instead of the damage wedge; a virus card on HEAL to
+  cleanse a big virus hit.
+- "I want the cards to just be a setup for the SEND IT, and we have player wedges act, then enemies wedges, then we
+  spin and start a new turn." Example: HEAL loaded with target ALL + VIRUS heals all of our wedges and cleanses them.
+Next steps ordered: (1) a design pass on the concept to confirm the vision and realize it in the temp prototype;
+(2) an analysis of the current content: how each family of power generators is affected and how to solidify each.
+Mainline: no new fight content is started after BOSS4 lands until the designer rules (coordinator default).
+
+### 2026-12-02: Designer: four-wedge design pass answers (sheet in `docs/design/v2/FOUR_WEDGE_DESIGN_PASS.md`, branch claude/four-wedge-proto-abf076 4bd730186)
+Designer: "1. A 2. A 3. A 4. A 5. A. Just make the Target All card cost 2 energy 6. A 7. B"
+1 A: everyone has the basics (AMP, RANGE); a build adds about two power-up families that combo. 2 A: power-ups come
+from a deck (draw 5, cycle). 3 A: a status card on HEAL cleanses only the wedges the heal reaches. 4 A: a pointed
+corp wedge acts twice plus the enemy's status. 5 A: TARGET ALL at full value, the card costs 2 energy. 6 A: a buff on
+a pointed wedge counts for both activations. 7 B: a broken wedge flips to the other side (takeover stays).
+Next: rebuild the side prototype to this, then the content-family analysis. Side prototype only; not adopted.
+
+### 2026-12-02: BOSS4 INFORMED CONSENT prototype landed (page v79-1) (OVERNIGHT DEFAULT, to confirm)
+Brief `docs/handoff/vs1/briefs/BOSS4_informed_consent_proto.md`. Lever `boss4Proto` (CL; 1; 0 = base exactly);
+`bossPick` "boss4" forces it as the HQ fight; the boss pool is unchanged (no random pick).
+Six conditions at fight open, none costs health: SHORT HAND (draw -1), COPAY (first card each turn +1 energy),
+SEDATION (one wedge of yours sleeps each turn, never the last), RINSE (statuses wiped each END TURN), RESTRAINT (spin
+cards move 1 less), PAPERWORK (a junk FORM card joins the hand before each draw). Held tier 3 sites A3..E3 remove the
+first five in that order; PAPERWORK has no site. Offers (up to 3, free moves, END TURN declines): each accepted help
+is billed in phase 3: one of YOUR wedges becomes a protected corp wedge (8 integrity, must die last) and enrage comes
+1 turn sooner. Win = own every wedge. Loss line "CONSENT WITHDRAWN. SOLACE STRIKES BACK: defend the HQ."
+Defaults taken, to confirm: the bill takes one of your wedges; offers are free and END TURN declines; offer timing
+(phase 2 start, then 3 and 6 turns later); SEDATION leaves the wedge hurtable; FORM costs a hand slot; no HQ health;
+boss on the BLOCK SERVER wheel with plan steps off.
+Measured, not tuned (5 seeds x 12 builds per row, not the 20 asked): OK decks win 40 / 80 / 82 % at 0 / 3 / 5 sites
+held, STRONG 78 / 93 / 93 %. The least-help winning line almost never accepts an offer (the offers are not needed).
+FLAG: the BLOCK build has no winning line at 3 held with `corpAllAct` 1 (it has one with 0), so "every build viable"
+fails there under the corp-wedge rule; fights run long (mean 29 turns OK deck, longest 111).
+Mainline stops here: no new fight content until the designer rules on the four-wedge direction. HELIX not briefed.
+Known defect (not fixed): `boss4_fixture.js` exits 1 in a plain run ("no seed reached the HQ approach" after the
+winning-line search); it passes 176 / 176 with `B4_SNAP=<saved HQ-approach snapshot> B4_SKIP_SEARCH=1`. The search
+part passed in the plain run. Fixture order problem, to fix with the next fight drop.
+
+### 2026-12-07: Designer: run the tag rename drop on game-v2 (tag template v1.3)
+Asked "Run the tag rename drop on game-v2 now?" the designer answered: "Yes, run it".
+Relayed by the port session (its DECISIONS 2026-12-06, not heard here first hand): ruling "7A", one vocabulary in both
+modes, raids included; template v1.3 at claude/tag-template-9cb5a5 6670c4457. Renames: GUARD -> REFLECT,
+CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMENTUM -> FOLLOW-UP, RIG -> REWIRE;
+FLOW / INTEL become the ENERGY / DRAW pools; HAYWIRE and DRAIN added; raid faces unchanged. Names only, behavior
+unchanged, `legacy_map` in tags.json. Brief `docs/handoff/vs1/briefs/TAGV13_one_vocabulary_rename.md`.
+Still waiting on the designer: the port's other request (raid "charged burst" signature design) is not queued.
+
+### 2026-12-07: TAGV13 one tag vocabulary landed (page v80-1)
+Brief `docs/handoff/vs1/briefs/TAGV13_one_vocabulary_rename.md`. Family words only, no lever, behavior unchanged:
+GUARD -> REFLECT, CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMENTUM -> FOLLOW-UP,
+RIG -> REWIRE, FLOW -> ENERGY, INTEL -> DRAW. `data/tags.json` gains `legacy_map.family_v12_to_v13`, `template_v13`,
+`was` per family, `pool:true` on ENERGY / DRAW (data flag only: the page has no pool mechanic), and HAYWIRE / DRAIN
+as empty families. No replay recording changed (the recordings hold card and status names, never family words); all
+four sets replay with 0 mismatches at unchanged step counts.
+Left unrenamed on purpose: cards GUARD, SURGE, MOMENTUM, SHORT FUSE, FOLLOW-UP; the GUARD and CORRODE statuses;
+talents RIG and FUSE; mods FUSE WIRE, LONE WOLF RIG; doctrine MOMENTUM CELL; the other non-exported prototype pages.
+Open for the designer: (1) the family FOLLOW-UP shares its word with the card FOLLOW-UP; (2) the families ENERGY and
+VIRUS share words with the damage types ENERGY and VIRUS; (3) should the CORRODE status become VIRUS too.
+`corpact_fixture.js` build id check widened (it hardcoded v78 / v79).
+
+## 2026-12-07 SY36: port synced to prototype TAGV13 (game-v2 ea3778635): tag template v1.3 family words, data only
+Merged game-v2 ea3778635 exactly into port-b/sy36 (one conflict, golden_port/README.md replay env line: the port's line kept, unchanged). Brief docs/handoff/playtest/briefs/SY36.md; spec export README "TAGV13"; `data/tags.json` `legacy_map.family_v12_to_v13`, `template_v13`, `was` per family. No rule, no number, no golden file moved.
+- **Words:** GUARD -> REFLECT, CORRODE -> VIRUS, HUNT -> MARK, FUSE -> DELAY, STEER -> AIM, SURGE -> HOT, MOMENTUM -> FOLLOW-UP, RIG -> REWIRE, FLOW -> ENERGY, INTEL -> DRAW (family words only); HAYWIRE / DRAIN added `empty`, ENERGY / DRAW flagged `pool` (data flags, no mechanic). The family reads go through `TagReads` (`fight_family` / `role_family` read the legacy_map tables, now in v1.3 words); its constants follow (`FAM_MARK`, `FAM_VIRUS`, `FAM_ENERGY`, `FAM_REFLECT`, `FAM_FOLLOW_UP`, `FAM_REWIRE`). Nothing in code was keyed on a family word besides those. Statuses GUARD / CORRODE, cards, talents, mods, doctrine keep their names (see the export README); the status and damage-type namespaces stay apart from the family ids.
+- **Closed vocabulary (item 2):** `TagVocab.check_all` (called by `validate_content.gd`) takes the `family` axis from the imported vocabulary (tags.json axes.family: the 14 v1.3 ids), so v1.3 is the vocabulary and an old word on any row is an error; the smoke check `_sy18_tag_schema` now refuses each of the ten old words on a row.
+- **Schema (rule 8):** BTagVocabData +`template_v13` (string, the v1.3 template line); each family dict also carries `was` / `pool` / `empty`. Import: `tags.json` key `template_v13` accepted; `boss_consent.json` (BOSS4 model, NOT ported, behind `boss4Proto` 0) classified non-content. BOSS4's other data came with the merge as ordinary rows and levers: card + junk FORM, 14 levers (`boss4Proto`, 13 `boss4*`), boss_pool / boss_abilities rows. Census moves by that data only: cards 181 -> 182, tagged rows 465 -> 467, hooked rows 483 -> 484, levers 1094 -> 1108 (non-raid 753 -> 767).
+- **Open for the designer (carried from the export):** family FOLLOW-UP vs card FOLLOW-UP; families ENERGY / VIRUS vs damage types ENERGY / VIRUS; whether the CORRODE status becomes VIRUS.

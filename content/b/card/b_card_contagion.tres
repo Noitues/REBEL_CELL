@@ -116,7 +116,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("CORRODE")
+family = PackedStringArray("VIRUS")
 tag_hook = {
 "filters": [],
 "scaler": "PER_STACK",

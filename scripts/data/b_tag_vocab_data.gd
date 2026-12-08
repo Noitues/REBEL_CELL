@@ -8,6 +8,9 @@ extends BContentData
 @export_multiline var tags_note: String = ""
 @export_multiline var hooks_note: String = ""
 @export var template_sha: String = ""
+## SY36 (TAGV13): the v1.3 template line (sha, date of the one-vocabulary rename). A family row may carry `was` (the v1.2 word,
+## read through legacy_map.family_v12_to_v13), `pool` (data flag, no mechanic) or `empty` (no objects yet).
+@export_multiline var template_v13: String = ""
 ## Family id -> {netrun_face, raid_face[], scaler, new_raid_values} (and `_colorless`).
 @export var families: Dictionary = {}
 ## Axis id -> its values (an Array of words; `enemy_behavior` is {pair: [values]}).

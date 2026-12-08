@@ -37,7 +37,7 @@ strong_vs = PackedStringArray()
 applies = PackedStringArray("HELD")
 object_type = "DEVICE"
 scope = "RAID"
-family = PackedStringArray("GUARD")
+family = PackedStringArray("REFLECT")
 tag_hook = {
 "filters": [],
 "scaler": null,

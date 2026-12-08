@@ -1668,7 +1668,7 @@ func _sy18_tag_schema() -> int:
 	if not all_errors.is_empty():
 		print("SY18 shipped rows outside the vocabulary (expect 0): ", all_errors.size(), " first ", all_errors[0])
 		fails += 1
-	var good: Dictionary = {"object_type": "CARD", "scope": "NETRUN", "family": ["GUARD"], "rarity5": "COMMON", "tag_class": "NEUTRAL",
+	var good: Dictionary = {"object_type": "CARD", "scope": "NETRUN", "family": ["REFLECT"], "rarity5": "COMMON", "tag_class": "NEUTRAL",
 		"card_kind": "ATTACK", "keywords": [], "card_target": "NONE", "lifetime": "DECK", "origin": "REWARD", "enters": "DRAW",
 		"tag_hook": {"trigger": "ON_PLAY", "filters": [], "verb": "DAMAGE", "scaler": null}}
 	if not TagVocab.check_row(v, "good", good).is_empty():
@@ -1678,7 +1678,9 @@ func _sy18_tag_schema() -> int:
 			["tag_hook", {"trigger": "ON_NOPE", "filters": [], "verb": "DAMAGE", "scaler": null}],
 			["tag_hook", {"trigger": "ON_PLAY", "filters": [], "verb": "NOPE", "scaler": null}],
 			["tag_hook", {"trigger": "ON_PLAY", "filters": ["IF_NOPE"], "verb": "DAMAGE", "scaler": null}],
-			["family", ["GUARD", "JAM", "HUNT"]]]:
+			["family", ["REFLECT", "JAM", "MARK", "HUNT"]],
+			["family", ["GUARD"]], ["family", ["CORRODE"]], ["family", ["FUSE"]], ["family", ["STEER"]], ["family", ["SURGE"]],
+			["family", ["MOMENTUM"]], ["family", ["RIG"]], ["family", ["FLOW"]], ["family", ["INTEL"]]]:
 		var row: Dictionary = good.duplicate(true)
 		row[bad[0]] = bad[1]
 		if TagVocab.check_row(v, "bad", row).is_empty():

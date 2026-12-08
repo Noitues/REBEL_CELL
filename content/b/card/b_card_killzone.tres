@@ -83,7 +83,7 @@ enters = "DRAW"
 created_by = PackedStringArray()
 object_type = "CARD"
 scope = "NETRUN"
-family = PackedStringArray("SURGE")
+family = PackedStringArray("HOT")
 tag_hook = {
 "filters": [],
 "scaler": null,

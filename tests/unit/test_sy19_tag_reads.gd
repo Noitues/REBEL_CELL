@@ -47,10 +47,10 @@ func test_w1_weapon_type_tags_read_the_same_both_ways() -> void:
 func test_r1_role_families_read_the_same_both_ways() -> void:
 	for mask in (1 << ALL_ROLES.size()):
 		var roles: Array = _roleset(mask).keys()
-		for p in [[TagReads.FAM_HUNT, "SNIPE"], [TagReads.FAM_CORRODE, "SHRED"], [TagReads.FAM_FLOW, "ECON"]]:
+		for p in [[TagReads.FAM_MARK, "SNIPE"], [TagReads.FAM_VIRUS, "SHRED"], [TagReads.FAM_ENERGY, "ECON"]]:
 			assert_eq(TagReads.roles_have(roles, p[0], p[1], 1), TagReads.roles_have(roles, p[0], p[1], 0), "%s %d" % [p[1], mask])
 	# the three roles are the only roles of their family (the premise of the read)
-	for fam in ["HUNT", "CORRODE", "FLOW"]:
+	for fam in [TagReads.FAM_MARK, TagReads.FAM_VIRUS, TagReads.FAM_ENERGY]:
 		var n: int = 0
 		for r in ALL_ROLES:
 			if TagReads.role_family(r) == fam:
@@ -75,7 +75,7 @@ func test_chain_groups_read_the_same_both_ways_and_the_diff_groups_stay_on_names
 			assert_eq(TagReads.group_met(have, grp, 1), TagReads.group_met(have, grp, 0), "group %s role set %d" % [key, mask])
 	assert_eq(exact, 8, "8 of the chain role groups are family-exact (TAG_READS: C 8 groups SAME)")
 	assert_eq(groups.size() - exact, 5, "5 distinct groups stay on names (the DIFF rows; TAG_READS counts one of them per chain)")
-	assert_false(TagReads.group_exact(["BLOCK"]), "GUARD holds BLOCK and MEND: a group naming one is a DIFF group")
+	assert_false(TagReads.group_exact(["BLOCK"]), "REFLECT holds BLOCK and MEND: a group naming one is a DIFF group")
 	assert_false(TagReads.group_exact(["DAMAGE", "SNIPE"]), "DAMAGE has no family")
 
 
@@ -105,9 +105,9 @@ func test_k1_card_kinds_read_the_same_both_ways() -> void:
 	var played: Dictionary = {"MARK": 2, "CHAIN": 1, "DRAW": 4, "POWER": 3}
 	for named in TagReads.K1_KINDS + ["DRAW"]:
 		assert_eq(TagReads.kind_played(played, named, 1), TagReads.kind_played(played, named, 0), "played %s" % named)
-	assert_eq(TagReads.fight_family("MARK"), "HUNT")
-	assert_eq(TagReads.fight_family("CHAIN"), "MOMENTUM")
-	assert_eq(TagReads.fight_family("POWER"), "RIG")
+	assert_eq(TagReads.fight_family("MARK"), "MARK")
+	assert_eq(TagReads.fight_family("CHAIN"), "FOLLOW-UP")
+	assert_eq(TagReads.fight_family("POWER"), "REWIRE")
 
 
 ## chargeState: one CHARGED record projects to the entry the inline push makes (key order included), for every kind of charge.

@@ -161,7 +161,7 @@ P("");
 P("**UNANSWERED enemy values: " + un.length + " (" + un.join(", ") + ")** (template GAPS.md: 4 = AIR beyond Bike / Drone, RANGED, FLANKER, WRECKER, counted per behavior). The four template cells that no unit carried (STEALTH, SLOW, SWARM, SHIELD) are filled by the C5 units (rows with a `new_1201` unit: " + enemies.rows.filter(e => e.new_1201).map(e => e.id).join(", ") + ") and counted from then on.");
 const OPEN_WHY = { ROBOT: "no weapon of ours is VIRUS or carries DISRUPT yet; the answer is the weapon drop C6, template section 7: the EMP idea (ENERGY + DISRUPT: ROBOT, VEHICLE, SHIELD) and the VIRUS weapon (the gap in the list)", VEHICLE: "same as ROBOT: C6, the EMP idea and the VIRUS weapon (template section 7)", SHIELD: "the answers are PIERCE, DISRUPT and SONIC and no weapon of ours carries them (KINETIC at 1 for 1 is only the least bad: a pool is just more hp for it); C6: the railgun idea (ENERGY, LINE, PIERCE: ARMOR, SHIELD), the EMP idea and the sonic idea (template section 7)" };
 if (un.length) { P("Still open (the reason, and which weapon idea of template section 7 answers it):"); P(""); for (const v of un) P("- **" + v + "**: " + (OPEN_WHY[v] || "no reason recorded")); P(""); }
-P("Method note (C5): `strong_vs` on existing objects comes from the exporter table OBJECT_STRONG (tags_derive.js), each backed by an engine rule that exists: a DECOY takes ranged fire first (OPERATIVES, RANGED, FLANK), the Long Rifle (HUNT) reaches the Sniper first, a SENTRY covers the rear (FLANK), TAR and GATE hold a Wrecker before it reaches a device (DEVICES), a BEACON reveals a STEALTH unit and a MINE or SHOCK fence hits it unseen (STEALTH), HEAVY burst weapons CROSS and MORTAR kill a SLOW unit while it stays in reach, MINE and CHARGE blasts hit every body of a SWARM. Two objects of different families answer every ANSWERED row.");
+P("Method note (C5): `strong_vs` on existing objects comes from the exporter table OBJECT_STRONG (tags_derive.js), each backed by an engine rule that exists: a DECOY takes ranged fire first (OPERATIVES, RANGED, FLANK), the Long Rifle (MARK) reaches the Sniper first, a SENTRY covers the rear (FLANK), TAR and GATE hold a Wrecker before it reaches a device (DEVICES), a BEACON reveals a STEALTH unit and a MINE or SHOCK fence hits it unseen (STEALTH), HEAVY burst weapons CROSS and MORTAR kill a SLOW unit while it stays in reach, MINE and CHARGE blasts hit every body of a SWARM. Two objects of different families answer every ANSWERED row.");
 P("");
 
 /* ---------- 5. scope ---------- */
@@ -191,20 +191,20 @@ const famRow = f => famRows.find(r => r.f === f);
 const sm = x => (x === 0 ? "0" : String(x));
 P("## 7. v1.1 (template d1e51e68c, TS-A2): before -> after");
 P("");
-P("v1.1 census rule (addendum section 5): a hook or ops row reads family F when it names F's state words (the four new states EMPOWERED, HASTED, DRAINED, RESISTANT included), F's verbs (ADVANCE and CLEAR CHARGED -> FUSE; REPEAT -> SURGE), or F's counts (takes_in_turn, taken_this_turn, takes_in_fight, chain_active -> MOMENTUM; seg_no_charge, has_charges, charge_left_gt1, charge.set / charge.detonate hooks -> FUSE; r_auto_ops_near, hose, vol_shots, ramp -> SURGE; chain, chain_any, kill_pay, knock (ON_KILL chains) -> MOMENTUM). Makers (the `family` field) are unchanged: no object was re-tagged.");
+P("v1.1 census rule (addendum section 5): a hook or ops row reads family F when it names F's state words (the four new states EMPOWERED, HASTED, DRAINED, RESISTANT included), F's verbs (ADVANCE and CLEAR CHARGED -> DELAY; REPEAT -> HOT), or F's counts (takes_in_turn, taken_this_turn, takes_in_fight, chain_active -> FOLLOW-UP; seg_no_charge, has_charges, charge_left_gt1, charge.set / charge.detonate hooks -> DELAY; r_auto_ops_near, hose, vol_shots, ramp -> HOT; chain, chain_any, kill_pay, knock (ON_KILL chains) -> FOLLOW-UP). Makers (the `family` field) are unchanged: no object was re-tagged.");
 P("");
 P("| measure | TS-A (0308cf96f) | v1.1 (d1e51e68c) |");
 P("|---|---|---|");
-P("| FUSE readers netrun / raid | 0 / 0 | " + famRow("FUSE").rn + " / " + famRow("FUSE").rr + " |");
-P("| MOMENTUM readers netrun / raid | 0 / 0 | " + famRow("MOMENTUM").rn + " / " + famRow("MOMENTUM").rr + " |");
-P("| SURGE readers netrun / raid | 3 / 0 | " + famRow("SURGE").rn + " / " + famRow("SURGE").rr + " |");
-P("| families with no reader in a mode | 5 (FUSE n, MOMENTUM n, FUSE r, SURGE r, MOMENTUM r) | " + (famRows.filter(r => r.rn === 0).length + famRows.filter(r => r.rr === 0).length) + " (" + (famRows.filter(r => r.rn === 0).map(r => r.f + " n").concat(famRows.filter(r => r.rr === 0).map(r => r.f + " r")).join(", ") || "none") + ") |");
+P("| DELAY readers netrun / raid | 0 / 0 | " + famRow("DELAY").rn + " / " + famRow("DELAY").rr + " |");
+P("| FOLLOW-UP readers netrun / raid | 0 / 0 | " + famRow("FOLLOW-UP").rn + " / " + famRow("FOLLOW-UP").rr + " |");
+P("| HOT readers netrun / raid | 3 / 0 | " + famRow("HOT").rn + " / " + famRow("HOT").rr + " |");
+P("| families with no reader in a mode | 5 (DELAY n, FOLLOW-UP n, DELAY r, HOT r, FOLLOW-UP r) | " + (famRows.filter(r => r.rn === 0).length + famRows.filter(r => r.rr === 0).length) + " (" + (famRows.filter(r => r.rn === 0).map(r => r.f + " n").concat(famRows.filter(r => r.rr === 0).map(r => r.f + " r")).join(", ") || "none") + ") |");
 P("| ORPHAN tag values | 20 | " + orphans.length + " (family 2 -> " + orphans.filter(x => x.axis === "family").length + "; the +5 are new state words that statuses carry and no reader names yet) |");
 P("| ops with no exact verb (`legacy_map.op_no_word`) | 23 | " + Object.keys(tags.legacy_map.op_no_word).length + " |");
 P("| page hooks with no exact trigger (`legacy_map.trigger_approx`) | 11 | " + Object.keys(tags.legacy_map.trigger_approx).length + " |");
 P("| statuses with no `state_id` | 12 of 25 | " + D("statuses").statuses.filter(x => x.state_id === null).length + " of " + D("statuses").statuses.length + " |");
 P("");
-P("SURGE netrun rose because REPEAT (the `fire` and `replay_card` ops) now counts as a SURGE reader by the addendum's verb rule; it was not a gap in that mode.");
+P("HOT netrun rose because REPEAT (the `fire` and `replay_card` ops) now counts as a HOT reader by the addendum's verb rule; it was not a gap in that mode.");
 P("");
 const text = out.join("\n") + "\n";
 console.log(text);

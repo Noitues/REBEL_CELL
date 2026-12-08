@@ -31,7 +31,7 @@ origin = "REWARD"
 enters = "DRAW"
 object_type = "UNIQUE"
 scope = "NETRUN"
-family = PackedStringArray("FUSE")
+family = PackedStringArray("DELAY")
 tag_hook = {
 "filters": [],
 "scaler": null,

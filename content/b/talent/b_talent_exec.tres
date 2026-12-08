@@ -24,7 +24,7 @@ text_old = ""
 retired_wheel2 = false
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("HUNT")
+family = PackedStringArray("MARK")
 tag_hook = {
 "filters": [],
 "scaler": null,

@@ -23,7 +23,7 @@ text_old = ""
 retired_wheel2 = true
 object_type = "TALENT"
 scope = "RAID"
-family = PackedStringArray("RIG")
+family = PackedStringArray("REWIRE")
 tag_hook = {
 "filters": [],
 "scaler": null,
