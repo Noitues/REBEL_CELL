@@ -105,7 +105,8 @@ func test_start_builds_the_block_fight_from_the_street() -> void:
 	assert_eq(a.state.integrity_shields, content.cfg.int_block)
 	assert_eq(a.state.seed_value, FwStreetAdapter.seed_of(12345))
 	assert_true(FwStreetAdapter.seed_of(-7) >= 1, "a negative street seed still seeds the fight")
-	assert_eq(Array(a.unhooked), ["talent:TAL_A", "implant:IMP_X"], "talents / implants without a hook are listed, not faked")
+	assert_eq(a.unhooked, {FwStreetAdapter.WHY_OLD_WHEEL: ["talent:TAL_A"], FwStreetAdapter.WHY_NO_ROW: ["implant:IMP_X"]},
+		"talents / implants without a hook are listed by reason, not faked (FWB12)")
 	var b: FwStreetAdapter = _start("purge", 18, 30)
 	assert_eq(FwFight.digest(a.state), FwFight.digest(b.state), "same street inputs = same fight")
 

@@ -348,7 +348,8 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if fw_content == null:
 		fw_content = FwContent.shared()
 	var seed: int = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
-	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content)
+	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en)
+	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
 	c.fighter = s.op
@@ -423,7 +424,9 @@ func finish_fight() -> Dictionary:
 	var cred_fast: int = K.lv("creditsFast") if fast else 0
 	# SY28 (G1b, wheel2): TILL (+1 per fight won) and HEADHUNTER (the talents' fight credits), both on the runner's wheel
 	var cred_g: int = 0
-	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
+	if fr.has("cred"):
+		cred_g = int(fr["cred"])  # FWB12: a four-wedge fight pays its own HEADHUNTER / TILL (s.cred), never the Takeover count too
+	elif c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
 		cred_g = (TalentWheel2.count(op.wheel, TILL) if won else 0) + int(fr["g1cr"])
 	s.unb_credits += cred_over + cred_fast + cred_g
 	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": fr["outcome"], "turns": turns,

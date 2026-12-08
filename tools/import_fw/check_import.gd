@@ -44,7 +44,7 @@ static func compare(lib: RefCounted, content_dir: String) -> PackedStringArray:
 		else:
 			print("%-8s %3d rows  hash %s" % [k, want[k]["count"], String(want[k]["hash"]).left(12)])
 	for r in lib.rows:
-		var path: String = content_dir + ("fw_config.tres" if r["kind"] == "config" else "%s/%s.tres" % [r["kind"], r["id"]])
+		var path: String = content_dir + (String(Lib.SINGLE_FILES[r["kind"]]) if Lib.SINGLE_FILES.has(r["kind"]) else "%s/%s.tres" % [r["kind"], r["id"]])
 		var res: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 		if res != null and res.has_method("validate"):
 			for e in res.validate():

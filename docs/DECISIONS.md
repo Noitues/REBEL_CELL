@@ -19297,3 +19297,33 @@ Brief docs/handoff/playtest/briefs/FWB11.md (port-fw after FWB10; export claude/
 - **View:** FwSenditTimeline skips the "perk" event (the next event's board shows it); FwReach falls back to its board-only path when its replay
   does not match (it does not mirror perk steps). No perk reaches the scene yet: the street seam (FwStreetAdapter) is unchanged; B5b wires the
   operative's talents into `perks`.
+
+## 2026-12-07 FWB12: the operative's talents, implants and signature reach the four-wedge street fight (B5b)
+Brief docs/handoff/playtest/briefs/FWB12.md (port-fw after FWB11; export claude/four-wedge-proto-abf076 @ edcf467a7). Seam only: FwStreetAdapter
+(`loadout`, `start`, `result`) and StreetSession `_start_fw` / `finish_fight`; no four-wedge rule and no Takeover internal changed.
+- **Id table (generated, rule 8: new schema FwCampaignMapData + smoke check `_fwb12_campaign_map`):** tools/import_fw writes
+  content/fourwedge/fw_campaign_map.tres: every wheel2 sticker id (BTalentWheelConfigData.w2_talents, 58: signatures, majors, minors, the
+  CT_* CROSS-TRAINED flavors) -> the talent row of the same export id; every Campaign B implant (content/b/implant, 54) -> the IMPLANT row
+  whose campaign_b_id is its id ("I_" + id, so implant OVERSEER != signature OVERSEER). A Campaign B id without a row = import error;
+  check_import compares the table like every other kind.
+- **Loadout (default, designer to confirm):** only a wheel2 wheel is read (core + cells); an old-wheel talent is `OLD_WHEEL`. FIGHT rows ->
+  `perks` (sorted ids, talents then implants, each held once: a second sticker of the same id, e.g. EXTRA MAG twice, is listed `STACK`
+  because the engine's pn() holds a perk once). INPUT: CT_* -> one copy of its card added to the deck; DEEP WELL -> `en_bonus` = the
+  energy the street banked on a skipped reward (SY35 `skip_en`, spent by the fight and zeroed as on Takeover). SECOND HOLSTER -> `holster`
+  = the family's signature card (the campaign's `op.holster` names a Takeover payload, which a four-wedge deck does not hold). Everything
+  else in the record's `unhooked` by its row state (SEAM, NEEDS_LINE, NOT_BUILT, WAIT, DROP) or NO_ROW; signatures (state CORE) pick the
+  family and are not perks. Record `fw` gains signature, fallback, perks, holster, en_bonus, adds, cred; `unhooked` is now {reason: [..]}.
+- **Family:** the wheel2 core (the signature picked at level 2) -> its row's family, deck = rules-freeze starter + that family's signature
+  card (+ CROSS-TRAINED cards). No core yet (before level 2): the FWB9 class default, `fallback: true` in the record.
+- **Credits:** the fight's `s.cred` (HEADHUNTER on the first take, TILL on a win) is what finish_fight pays into the street's unbanked
+  credits when the result carries `cred` (four-wedge); the Takeover-side TILL sticker count + g1cr apply only to a Takeover fight. One
+  path, never both (tested with wheel2 on: the credit delta of each won fight = its cred).
+- **Takeover-side items still unhooked in four-wedge (B5 leftovers):** bench assists (SY30) - no perk (I_PLATED, which keys off them, is WAIT);
+  GHOST PROTOCOL (PCW1 doctrine, first fight's corp wedges ours) - no perk (I_SLEEPER is a different, implant rule); Heat / boss integrity
+  bonuses - no perk (bosses stay Takeover); SY35 banked energy - NOW HOOKED through DEEP WELL -> en_bonus; dev:win / dev:lose - still
+  Takeover only (dev moves, not perks; jump pilots and BCampaignBot stay on OFF). Uniques stay unoffered (NEEDS_LINE).
+- Tests: test_fwb12_adapter (table coverage, FIGHT / INPUT / unhooked split with every owned id counted once, 12 signatures -> family + card,
+  fallback, perks in the digest, SEND IT == preview with perks, seeded replay, cred out once); test_fwb12_street_run (switch ON street run
+  with signature + majors + minors + implants: digest and record hold the perks, credit delta = cred; OFF: no four-wedge fight; a save made
+  mid-fight replays to the same digest - the build is set on the state when the street starts, since no move grants talents this early,
+  and the replay gets the same build at the same point). test_fwb9_seam reads `unhooked` by reason.

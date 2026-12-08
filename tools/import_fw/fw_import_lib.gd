@@ -18,7 +18,14 @@ const SCRIPTS: Dictionary = {
 	"enemy": "res://scripts/data/fw_enemy_data.gd",
 	"config": "res://scripts/data/fw_config_data.gd",
 	"perk": "res://scripts/data/fw_perk_data.gd",
+	"map": "res://scripts/data/fw_campaign_map_data.gd",
 }
+## Kinds written as one file at the content root (not a folder of rows).
+const SINGLE_FILES: Dictionary = {"config": "fw_config.tres", "map": "fw_campaign_map.tres"}
+## FWB12: where the Campaign B ids the map covers live (the wheel2 stickers, the implants).
+const B_TALENT_CONFIG: String = "res://content/config/b_talent_wheel_config.tres"
+const B_IMPLANT_DIR: String = "res://content/b/implant/"
+const TALENT_KINDS: Array = ["SIGNATURE", "MAJOR", "MINOR", "CROSS_TRAINED"]
 const CFG_FIELDS: Dictionary = {
 	"energy": "energy", "hand": "hand", "pHp": "p_hp", "flipHp": "flip_hp", "amp": "amp", "markBonus": "mark_bonus", "stMax": "st_max",
 	"enrMax": "enr_max", "enrLift": "enr_lift", "fortify": "fortify", "followMax": "follow_max", "blastMax": "blast_max", "spike": "spike",
@@ -62,6 +69,7 @@ func build() -> bool:
 	_enemies()
 	_config()
 	_perks()
+	_campaign_map()
 	var info: Dictionary = _data["export_info"]
 	for pair in [["card", "cards"], ["status", "statuses"], ["enemy", "enemies"], ["family", "families"]]:
 		var n: int = 0
@@ -180,6 +188,50 @@ func _perks() -> void:
 		_perk_row(seen, r, f2)
 
 
+## FWB12: the Campaign B id -> perk row table (FwCampaignMapData). A wheel2 sticker maps to the talent row of the same export id; an
+## implant to the IMPLANT row whose campaign_b_id is its id. A Campaign B id with no row is an import error (never a silent drop).
+func _campaign_map() -> void:
+	var by_talent: Dictionary = {}
+	var by_implant: Dictionary = {}
+	for r in rows:
+		if r["kind"] != "perk":
+			continue
+		var f: Dictionary = r["fields"]
+		if TALENT_KINDS.has(f["kind"]):
+			by_talent[String(f["proto_id"])] = String(f["proto_id"])
+		elif f["kind"] == "IMPLANT":
+			by_implant[String(f["campaign_b_id"])] = String(f["proto_id"])
+	var talents: Dictionary = {}
+	var wc: Resource = ResourceLoader.load(B_TALENT_CONFIG, "", ResourceLoader.CACHE_MODE_IGNORE)
+	if wc == null:
+		errors.append("map: cannot load %s" % B_TALENT_CONFIG)
+		return
+	var tids: Array = (wc.get("w2_talents") as Dictionary).keys()
+	tids.sort()
+	for t in tids:
+		if not by_talent.has(String(t)):
+			errors.append("map: Campaign B talent %s has no four-wedge row" % t)
+			continue
+		talents[String(t)] = by_talent[String(t)]
+	var implants: Dictionary = {}
+	var d: DirAccess = DirAccess.open(B_IMPLANT_DIR)
+	if d == null:
+		errors.append("map: cannot open %s" % B_IMPLANT_DIR)
+		return
+	var names: Array = Array(d.get_files())
+	names.sort()
+	for fn in names:
+		if not String(fn).ends_with(".tres"):
+			continue
+		var res: Resource = ResourceLoader.load(B_IMPLANT_DIR + fn, "", ResourceLoader.CACHE_MODE_IGNORE)
+		var k: String = String(res.get("proto_id")) if res != null else ""
+		if not by_implant.has(k):
+			errors.append("map: Campaign B implant %s has no four-wedge row" % (k if k != "" else fn))
+			continue
+		implants[k] = by_implant[k]
+	_row("map", "main", {"talents": talents, "implants": implants})
+
+
 func _hook(h: Dictionary) -> Dictionary:
 	_only(h, ["trigger", "filters", "verb", "scaler"], "hook")
 	return {"hook_trigger": String(h["trigger"]), "hook_filters": _ps(h["filters"]), "hook_verb": String(h["verb"]), "hook_scaler": String(h["scaler"])}
@@ -270,11 +322,11 @@ func _config() -> void:
 func write_all(content_dir: String) -> void:
 	var dir: String = content_dir if content_dir.ends_with("/") else content_dir + "/"
 	for kind in SCRIPTS.keys():
-		if kind != "config":
+		if not SINGLE_FILES.has(kind):
 			_clear_dir(dir + kind)
 	for r in rows:
 		var kind: String = r["kind"]
-		var path: String = dir + "fw_config.tres" if kind == "config" else dir + "%s/%s.tres" % [kind, r["id"]]
+		var path: String = dir + String(SINGLE_FILES[kind]) if SINGLE_FILES.has(kind) else dir + "%s/%s.tres" % [kind, r["id"]]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 		if f == null:
@@ -348,9 +400,9 @@ static func summary_of_written(content_dir: String) -> Dictionary:
 	var per: Dictionary = {}
 	for kind in SCRIPTS.keys():
 		var paths: Array = []
-		if kind == "config":
-			if FileAccess.file_exists(dir + "fw_config.tres"):
-				paths.append(dir + "fw_config.tres")
+		if SINGLE_FILES.has(kind):
+			if FileAccess.file_exists(dir + String(SINGLE_FILES[kind])):
+				paths.append(dir + String(SINGLE_FILES[kind]))
 		else:
 			var d: DirAccess = DirAccess.open(dir + kind)
 			if d != null:
