@@ -63,7 +63,7 @@ func test_the_phase_1_content_is_there() -> void:
 		assert_eq((_c.statuses[k] as FwStatusData).reading, 1, "%s has the four readings" % k)
 	for k in ["exposed", "weakened", "exploit", "side_effect"]:
 		assert_gt(int(_c.cfg.get(k)), 0, "lever %s ships set" % k)
-	assert_eq(FwFight.digest(_fight())[19][1][0].size(), 21, "the wedge row carries WEAKENED, TOXIN, EXPOSED at the end")
+	assert_eq(FwFight.digest(_fight())[24][1][0].size(), 21, "the wedge row carries WEAKENED, TOXIN, EXPOSED at the end")
 
 
 # ---- WEAKENED ----------------------------------------------------------------------------------------------------------
