@@ -1,0 +1,90 @@
+class_name FwCardView
+extends Control
+## FW2 lab: one four-wedge card face rebuilt from the PK2 kit at the reference size (the 288 px cell at 1x, transparent). The proof
+## card is FORTIFY. The role layers of refs/vector/cards/<ID>/ (shadow, die_cut, sticker_body, halftone, art_items, icons, marks,
+## numbers, title; cards_layers.json says which cards decompose) are rasterised through Godot's SVG importer (geometry and flat
+## fills; text and filters are dropped) and stacked in the layers' z_runs order; the text the importer drops (number, cost, title)
+## is drawn from the layers' own <text> elements by FwSvgText with repo fonts (substitutes in FONTS.md). cards_layout.json keeps
+## the element list (ids, slots, bboxes) the test and the report read. Views never change state: this one only draws.
+
+const BAKE_SETTLE_FRAMES := 3
+
+static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
+
+var card_id: String = ""
+var layout: Dictionary = {}
+var _elements: Array = []
+var _layers: Dictionary = {}   ## card layers.json
+
+
+## Reads the card from the kit. Returns false when the id is not in cards_layout.json or has no kit layers.
+func build(p_id: String) -> bool:
+	card_id = p_id
+	layout = FwKit.card(p_id)
+	if layout.is_empty():
+		return false
+	_elements = layout.get("elements", [])
+	_layers = FwKit.json("vector/%s/layers.json" % p_id)
+	if _layers.is_empty():
+		return false
+	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
+	size = Vector2(cell, cell)
+	queue_redraw()
+	return true
+
+
+## The layout element of a kind (first match), empty when none.
+func element(kind: String) -> Dictionary:
+	for e: Dictionary in _elements:
+		if String(e["kind"]) == kind:
+			return e
+	return {}
+
+
+## The roles in paint order (one entry per z_run, so an interleaved role appears twice) (tests / reports).
+func z_roles() -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in _layers.get("z_runs", []):
+		out.append(String(r["role"]))
+	return out
+
+
+func _draw() -> void:
+	if _layers.is_empty():
+		return
+	# a role the stack revisits is drawn once, at its last visit (whole-layer stacking: the kit README's recompose note)
+	var order: Array[String] = z_roles()
+	for i in order.size():
+		var role: String = order[i]
+		if order.rfind(role) != i:
+			continue
+		var tex: Texture2D = FwKit.card_layer(card_id, role)
+		if tex != null:
+			draw_texture(tex, Vector2.ZERO)
+		FwSvgText.draw_items(self, FwSvgText.items_at("vector/%s/%s.svg" % [card_id, role]))
+
+
+## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
+## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
+static func baked_texture(host: Node, p_id: String) -> Texture2D:
+	if _baked.has(p_id):
+		return _baked[p_id]
+	var view := FwCardView.new()
+	if not view.build(p_id):
+		view.free()
+		return null
+	var sv := SubViewport.new()
+	sv.size = Vector2i(view.size)
+	sv.transparent_bg = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	host.add_child(sv)
+	sv.add_child(view)
+	for i in BAKE_SETTLE_FRAMES:
+		await host.get_tree().process_frame
+	var img: Image = sv.get_texture().get_image()
+	sv.queue_free()
+	if img == null or img.is_empty():
+		return null   # FWB7: no renderer (headless): nothing to read back, nothing cached; the hand shows the placeholder
+	var tex: ImageTexture = ImageTexture.create_from_image(img)
+	_baked[p_id] = tex
+	return tex

@@ -70,6 +70,12 @@ var K: TakeoverContent = null
 ## The raid content (the inventory size a lost operative's weapon locker is cut to); null = RaidContent.shared().
 var RK: RaidContent = null
 var fs: TakeoverSession = null
+## FWB9 (B4): the switch (FwSeamConfigData.netrun_fight, copied from the campaign session) and the four-wedge fight on screen
+## (null = none, or the fight is Takeover's). The one seam: start_fight / _fight_move / finish_fight.
+var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
+var fw: FwStreetAdapter = null
+var fw_seam: FwSeamConfigData = null
+var fw_content: FwContent = null
 ## SY31 (G4): the cell doctrine rules, for the boss that pays a doctrine pick instead of an implant (null = the layer is off).
 var cell: BCellDoctrine = null
 ## "" while the street runs; cleared / dead once it is over (S7 claims the site / goes back to the city).
@@ -316,6 +322,9 @@ static func g1_request(q: TakeoverFightRequest, op: BOperativeState, K: Takeover
 
 ## Page `startStreetFight(C, n)`.
 func start_fight(n: StreetNodeState) -> Dictionary:
+	var node_type: String = RACK_FIGHT_TYPE if n.type == StreetNodeState.T_RACK else n.type
+	if FwStreetAdapter.wants(netrun_fight, node_type):
+		return _start_fw(n)
 	var q: TakeoverFightRequest = fight_request(n)
 	var cfg: TakeoverFightConfig = TakeoverSetup.fight_config(q, K)
 	if q.trig_en != 0:
@@ -330,7 +339,34 @@ func start_fight(n: StreetNodeState) -> Dictionary:
 	return _ok()
 
 
+## FWB9: a street fight on the four-wedge side of the switch (the adapter builds it from the node and the runner).
+func _start_fw(n: StreetNodeState) -> Dictionary:
+	var s: StreetState = c.street
+	var op: BOperativeState = runner()
+	if fw_seam == null:
+		fw_seam = FwSeamConfigData.shipped()
+	if fw_content == null:
+		fw_content = FwContent.shared()
+	var seed: int = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
+	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en)
+	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
+	c.fight = null
+	fs = null
+	c.fighter = s.op
+	c.fturns = 0
+	c.screen = BCampaignState.SCREEN_FIGHT
+	return _ok()
+
+
 func _fight_move(m: String, a: String) -> Dictionary:
+	if fw != null:
+		if a == "continue":
+			return finish_fight() if fw.is_over() else _no(WHY_FIGHT_ON)
+		if not fw.move(m):
+			return _no(WHY_PLAY, {"move": m})
+		if fw.is_over() and c.fturns == 0:
+			c.fturns = fw.state.turn
+		return _ok()
 	if a == "continue":
 		if c.fight.outcome == "":
 			return _no(WHY_FIGHT_ON)
@@ -374,13 +410,13 @@ func over_cap(held: Dictionary) -> int:
 
 ## Page `finishFight(C)` on a street (ENGINE_ORDER D3).
 func finish_fight() -> Dictionary:
-	var f: TakeoverState = c.fight
 	var s: StreetState = c.street
 	var n: StreetNodeState = s.node(s.cur)
-	var held: Dictionary = held_of(f)
-	var won: bool = f.outcome == "won"
-	var turns: int = c.fturns if c.fturns != 0 else f.turn
-	var esc: int = f.cfg.esc_from
+	var fr: Dictionary = fw.result() if fw != null else _takeover_result()
+	var held: Dictionary = fr["held"]
+	var won: bool = fr["outcome"] == "won"
+	var turns: int = int(fr["turns"])
+	var esc: int = int(fr["esc"])
 	var fast: bool = K.lv("creditsFast") > 0 and won and n.type != StreetNodeState.T_BOSS and esc > 0 and turns < esc
 	var op: BOperativeState = c.op(c.fighter)
 	var over_n: int = over_cap(held) if TakeoverFightConfig.proto_replay and won and n.type != StreetNodeState.T_BOSS else 0
@@ -388,17 +424,22 @@ func finish_fight() -> Dictionary:
 	var cred_fast: int = K.lv("creditsFast") if fast else 0
 	# SY28 (G1b, wheel2): TILL (+1 per fight won) and HEADHUNTER (the talents' fight credits), both on the runner's wheel
 	var cred_g: int = 0
-	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
-		cred_g = (TalentWheel2.count(op.wheel, TILL) if won else 0) + f.g1cr
+	if fr.has("cred"):
+		cred_g = int(fr["cred"])  # FWB12: a four-wedge fight pays its own HEADHUNTER / TILL (s.cred), never the Takeover count too
+	elif c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
+		cred_g = (TalentWheel2.count(op.wheel, TILL) if won else 0) + int(fr["g1cr"])
 	s.unb_credits += cred_over + cred_fast + cred_g
-	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": f.outcome, "turns": turns,
+	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": fr["outcome"], "turns": turns,
 		"held": held, "heat": 0, "over": over_n, "credOver": cred_over, "fast": fast, "credFast": cred_fast, "netUsed": false, "runnerLost": false}
+	if fr.has("fw"):
+		rec["fw"] = fr["fw"]
 	c.fights.append(rec)
 	s.unb_fights.append(rec)
-	s.hp = maxi(0, f.rhp)
+	s.hp = maxi(0, int(fr["rhp"]))
 	s.fight_n += 1
 	c.fight = null
 	fs = null
+	fw = null
 	c.last = rec
 	c.fighter = 0
 	if n.type == StreetNodeState.T_BOSS and not won and boss_camp_on():
@@ -444,6 +485,13 @@ func finish_fight() -> Dictionary:
 	c.offer = o
 	c.screen = BCampaignState.SCREEN_REWARD
 	return _ok()
+
+
+## The Takeover side of finish_fight: what the fight on screen hands back.
+func _takeover_result() -> Dictionary:
+	var f: TakeoverState = c.fight
+	return {"outcome": f.outcome, "turns": c.fturns if c.fturns != 0 else f.turn, "held": held_of(f), "esc": f.cfg.esc_from,
+		"g1cr": f.g1cr, "rhp": f.rhp}
 
 
 ## SY31 (G4, page `freeImpEvent`, lever implFree2): the implant an event / stash offers. At most one per netrun: the first offer that shows an

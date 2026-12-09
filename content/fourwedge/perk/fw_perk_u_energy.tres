@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FwPerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_perk_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+adds_card = ""
+campaign_b_id = ""
+card = "FIRSTSTRIKE"
+cls = "FIXER"
+cost_line = "Your wedges start every fight with 1 less health."
+cost_when = "deck"
+display_name = "FIRST STRIKE"
+family = ""
+hook_filters = PackedStringArray()
+hook_scaler = ""
+hook_trigger = ""
+hook_verb = ""
+id = &"fw_perk_u_energy"
+kind = "UNIQUE"
+line = "Starts in your opening hand. +6 energy now; from the next turn on you get 2 energy a turn instead of 3."
+n = 0
+n2 = 0
+of_signature = ""
+proto_id = "U_ENERGY"
+sig_number = ""
+sig_reach = ""
+state = "CARD"

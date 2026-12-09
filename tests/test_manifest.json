@@ -421,6 +421,78 @@
 			"seconds": 0.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fwb2_cards.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb2_forecast.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb6_wheel_svg.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb7_fight_flow.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb7_pen.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb8_sendit_flow.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb9_seam.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb9_street_run.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb8_sendit_motion.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb10_modes.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb11_perks.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb13_uniques.gd": {
+			"seconds": 8.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb12_adapter.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/integration/test_fwb12_street_run.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb5_medic.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb4_status.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb3_levers.gd": {
+			"seconds": 6.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fwb1_golden.gd": {
+			"seconds": 5.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_takeover_effects.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
@@ -1439,6 +1511,10 @@
 		},
 		"res://tests/unit/test_tr1_zoom_traffic.gd": {
 			"seconds": 3.0,
+			"tier": "fast"
+		},
+		"res://tests/unit/test_fw1_lab.gd": {
+			"seconds": 8.0,
 			"tier": "fast"
 		}
 	}

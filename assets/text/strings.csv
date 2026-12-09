@@ -32,6 +32,7 @@ $%d,$%d
 %s  //  SECURITY OPS  //  INTRUSION TRACE,%s  //  SECURITY OPS  //  INTRUSION TRACE
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 "%s  wedge %d, %s","%s  wedge %d, %s"
+%s  ·  TURN %d  ·  CORP WEDGES %d,%s  ·  TURN %d  ·  CORP WEDGES %d
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
 %s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
@@ -1288,6 +1289,7 @@ Cycles,Cycles
 DAEMON,DAEMON
 DE-ORBITED,DE-ORBITED
 DECK,DECK
+DEFEAT,DEFEAT
 DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 DEFLECT HEAT,DEFLECT HEAT
@@ -1337,6 +1339,7 @@ ENCRYPTED,ENCRYPTED
 END,END
 ENEMIES,ENEMIES
 ENEMY WEDGE . %d HP,ENEMY WEDGE . %d HP
+ENERGY %d / %d,ENERGY %d / %d
 ESC,ESC
 EST. HEAT,EST. HEAT
 EVACUATE,EVACUATE
@@ -1385,6 +1388,7 @@ FLOOR,FLOOR
 FORTIFY  %dc,FORTIFY  %dc
 FREE CELLS,FREE CELLS
 FREE CELLS %d/%d,FREE CELLS %d/%d
+FREE LOSSES,FREE LOSSES
 FREE NUDGE,FREE NUDGE
 "FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it.","FREE NUDGE in the title bar counts the nudges you still get free this turn. After that each nudge costs RAM, and the (-N) next to RAM shows what it will spend. Nudge once more to see it."
 FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS,FREIGHT SECURITY  //  YARD OPERATIONS  //  CUSTOMS
@@ -1415,6 +1419,7 @@ Gray broken link: no power flows to a TAKEN or DOWN node.,Gray broken link: no p
 Guard,Guard
 HACK,HACK
 HACKS EXTRACTED,HACKS EXTRACTED
+HAND,HAND
 HEALTH FULL,INTEGRITY FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
@@ -1971,6 +1976,7 @@ NEED %d · HAVE %d,NEED %d · HAVE %d
 NETRUN,NETRUN
 NEVER SLEEP,NEVER SLEEP
 NEW CAMPAIGN,NEW CAMPAIGN
+NEW FIGHT,NEW FIGHT
 NEW IMPLANT,NEW IMPLANT
 NEW OPERATIVE,NEW OPERATIVE
 NEW SEED,NEW SEED
@@ -2011,6 +2017,7 @@ No segment it can target.,No segment it can target.
 No such payload.,No such sticker.
 No such site.,No such site.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
+No wedge can take that card now.,No wedge can take that card now.
 No wedge to use it on.,No wedge to use it on.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
@@ -2025,6 +2032,7 @@ Not available.,Not available.
 Not carried.,Not carried.
 Not enough copies: %d of %d at this star (a starter counts and stays).,Not enough copies: %d of %d at this star (a starter counts and stays).
 Not enough credits.,Not enough credits.
+Not enough energy.,Not enough energy.
 Not on offer.,Not on offer.
 Not on this screen.,Not on this screen.
 Nothing here.,Nothing here.
@@ -2117,6 +2125,7 @@ Padlock: a locked link. An Intel Exploit or an objective opens it.,Padlock: a lo
 Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
+Pick a card first.,Pick a card first.
 "Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels).","Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels)."
 Pick a sticker to slap the UPGRADE on,Pick a sticker to slap the UPGRADE on
 Pick a talent:,Pick a talent:
@@ -2261,6 +2270,7 @@ SELL,SELL
 SELL %s,SELL %s
 SELL +%d,SELL +%d
 SEND IT,SEND IT
+SEND IT FORECAST,SEND IT FORECAST
 SERVER RACK,SERVER RACK
 SERVER RACK  >  BANK,SERVER RACK  >  BANK
 SESSION LOG (dev),SESSION LOG (dev)
@@ -2273,6 +2283,7 @@ SHOP,SHOP
 SHOTS,SHOTS
 SHOWING ALL LINKS,SHOWING ALL LINKS
 SIGNAL DE-ORBITED,SIGNAL DE-ORBITED
+SIGNATURE %s,SIGNATURE %s
 SIT OUT (BENCH),SIT OUT (BENCH)
 SITE,SITE
 SITE CLAIMED,SITE CLAIMED
@@ -2575,10 +2586,12 @@ Talents: %s,Talents: %s
 Terminal,Terminal
 Terminal: an event with choices,Terminal: an event with choices
 "Text size, sound, controls, subtitles.","Text size, sound, controls, subtitles."
+That card cannot go on this wedge.,That card cannot go on this wedge.
 That device is already upgraded.,That device is already upgraded.
 That is not a move here.,That is not a move here.
 That merge is not possible.,That merge is not possible.
 That payload cannot run now.,That sticker cannot run now.
+That power is already in play.,That power is already in play.
 That purchase would not merge: %s,That purchase would not merge: %s
 That slot already holds a piece: one weapon or one device per slot.,That slot already holds a piece: one weapon or one device per slot.
 That slot is full.,That slot is full.
@@ -2642,6 +2655,7 @@ Tick,Tick
 Time bomb on a corp wedge,Time bomb on a corp wedge
 Traits: %s,Traits: %s
 Tritan (blue-weak),Tritan (blue-weak)
+Turn %d  ·  wedges %d : %d,Turn %d  ·  wedges %d : %d
 UNBANKED CR,UNBANKED CR
 UNCOMMON,UNCOMMON
 UNDER CONTROL,UNDER CONTROL
@@ -2664,6 +2678,7 @@ Use on wedge %d,Use on wedge %d
 Used up this fight.,Used up this fight.
 V-sync,V-sync
 VAULT,VAULT
+VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
@@ -2739,6 +2754,7 @@ cool,cool
 copy %d of %d,copy %d of %d
 core,core
 "corp HQ street, at closure","corp HQ street, at closure"
+corp gains,corp gains
 credits + raid assets banked,credits + raid assets banked
 credits stolen,credits stolen
 crew after hire,crew after hire
@@ -2775,6 +2791,8 @@ heat,heat
 heat obj.,heat obj.
 heat raised,heat raised
 held %d,held %d
+helps: block / heal it gets,helps: block / heal it gets
+hits (arrow lands on each wedge),hits (arrow lands on each wedge)
 hold %s,hold %s
 hold the door if they get through,hold the door if they get through
 holds the site,holds the site
@@ -3071,6 +3089,7 @@ x%d carried,x%d carried
 x2,x2
 yes,yes
 you %d/%d,you %d/%d
+you gain,you gain
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 yours,yours
 {nudge_switch},{nudge_switch}

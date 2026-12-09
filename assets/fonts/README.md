@@ -25,3 +25,10 @@ fresh checkout. `tests/unit/test_art_w1_tokens.gd` fails if a face's import and
 `Palette.FONTS_MSDF` disagree. MSDF faces report fractional line heights
 (`Font.get_height`); code that sizes or pages text by whole lines measures with
 `UiTheme.line_px`, the height the text server lays a line at.
+
+## Four-wedge look lab (FW3, tools/fw_lab; designer 2026-12-06)
+| Font | Role | Licence |
+|---|---|---|
+| Bungee Regular | Four-wedge card titles (sticker tag) | SIL OFL 1.1 (`OFL_Bungee.txt`) |
+| Big Shoulders Stencil Display (variable, wght axis; used at 900 through FontVariation) | Stencil numbers on cards and our wedges | SIL OFL 1.1 (`OFL_BigShouldersStencil.txt`) |
+| IBM Plex Mono Regular / Medium / SemiBold / Bold | Corp wedge plates, status tags | SIL OFL 1.1 (`OFL_IBMPlexMono.txt`) |

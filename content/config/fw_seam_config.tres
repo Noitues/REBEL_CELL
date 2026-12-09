@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FwSeamConfigData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_seam_config_data.gd" id="1_fs"]
+
+[resource]
+script = ExtResource("1_fs")
+netrun_fight = "takeover"
+mode = "block"
+enemy_by_arch = {
+"berserk": "strike",
+"breach": "strike",
+"bunker": "purge",
+"citadel": "purge",
+"defuse": "firebreak",
+"drain": "sepsis",
+"failover": "intake",
+"firebreak": "firebreak",
+"firewall": "firebreak",
+"gyro": "intake",
+"gyrolock": "intake",
+"immune": "purge",
+"landfill": "sepsis",
+"mimic": "strike",
+"mirror": "purge",
+"noise": "intake",
+"null": "intake",
+"phoenix": "sepsis",
+"piledriver": "strike",
+"purge": "purge",
+"quar": "sepsis",
+"shatter": "strike",
+"swarm": "sepsis",
+"throttle": "intake",
+"tracer": "strike",
+"tsunami": "sepsis",
+"vault": "purge",
+"warden": "warden"
+}
+enemy_default = "intake"
+enemy_elite = "warden"
+family_by_class = {
+"FIXER": "block",
+"GUNNER": "fire",
+"HACKER": "mark",
+"SAPPER": "virus"
+}
+family_default = "virus"
+starter_deck = PackedStringArray("AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE")
+family_dir = "res://content/fourwedge/family/"

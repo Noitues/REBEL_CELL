@@ -19111,6 +19111,33 @@ Sheet: artifact 7t9AFYCD3rHPkTVdvpqRM1 (tag-template d78146f77); plan: FOUR_WEDG
 Rides along: the power card EXPOSED is renamed (SHORT CIRCUIT proposed) to free the word; a buff card's state shows only as its rim sticker (3 stickers per wedge).
 - (12-06) Guard-flag names (tag sheet v3, a8f492204), designer "1A 2A": GQ1 A REFLECTING and THORNS stay separate until THORNS is built in phase 2; GQ2 A the guard flag is MIRROR, MIRROR IMAGE's paper state becomes COPYING.
 
+## 2026-12-06 FWB1 (four-wedge rules core, part 1: import + state + setup)
+- Export taken at claude/four-wedge-proto-abf076 @ 5310523c9 (engine v16b, 28 golden fights / 502 steps), not 05b6fe9d4: tools/proto_web/export_fourwedge/ copied whole, never hand-edited. Guard states REFLECTING / COUNTER / MIRROR / LEECH are in `FW.states`; `other_flags` keeps hw and sd.
+- New schemas `fw_*` in scripts/data (FwConfigData, FwCardData, FwEnemyData, FwFamilyData, FwStatusData, FwStateData, FwTargetData; base FwContentData), generated to content/fourwedge/ by tools/import_fw (check: tools/import_fw/check_import.gd, counts + content hash). Schema smoke check `_fwb1_fw_schemas`. SURGE's cost "X" is `cost_x` with cost 0. An enemy's script target "N" (every corp wedge under a needle) is slot -1.
+- The core is scripts/core/four_wedge/ (FwRng, FwWedge, FwState, FwContent, FwFight). The fight's random stream is the export's own 32-bit generator (FwRng, constants in FwConfigData), not an RngService stream: the goldens pin its exact sequence; its state is a value in the fight, so copies and seeded replays are exact.
+- Golden harness (tests/unit/test_fwb1_golden.gd): setup digest of every fight, and the wheel turning (advance) replayed from each SEND IT step's own board. Card plays and SEND IT's resolver are FWB2; steps after a PROBE buff / SPOILS or RECYCLE power are pending until then (they carry resolve-written fields the digest does not return).
+
+## 2026-12-06 FWB2 (four-wedge rules core, part 2: card plays + SEND IT)
+- New in scripts/core/four_wedge/: FwPlay (cost, legality, the 65 cards' play: buff / NOW / power), FwResolver (info, act, activate, take = a wedge changing sides, order, resolve, forecast, end_turn, state_names), FwActInfo (what a wedge will do). Card rules are code ported from engine v16b (four_wedge.html @ 5310523c9); kind, cost, target, exhaust, only_on, converts_to are read from the card content. FwState gained resolver scratch (late list, BREACH queue, done, KILL LIST flag, PREDATOR target); FwContent.statuses; FwRng.next_int.
+- Single-card numbers the export keeps in the card's code (PAINT mark 2, BOOTSTRAP draw 2, OVERDRIVE +2 energy, BATTERY +1, HAYWIRE 1 / 2 under a needle) are named constants in FwPlay, not levers; the export's CFG has no field for them. Open question for the designer: promote them to config when tuning starts.
+- The golden harness replays every fight from its OWN state (start, each play, each SEND IT + wheel turn: events, board, digest, then the end state): 502/502 steps, 28/28 end states. The forecast is `FwResolver.forecast` (SEND IT on a copy); tests/unit/test_fwb2_forecast.gd checks it equals the real result on every golden turn and on 24 seeded random fights (random decks of all 65 cards, enemies, modes). Events are [kind, slot, owner, late].
+
+## 2026-12-06 FWB3 (four-wedge core synced to engine v16d: config levers + HAYWIRE order)
+- Re-exported at f0823bbdb (goldens byte-identical to 5310523c9; only config.json, export_info.json and the README changed). FwConfigData gains 24 levers (paint, bootstrap, overdrive, battery, haywire, haywireNeedle, firestorm, blackout, counter, shortCircuit, feedback, deadline, amplifier, spoils, lifeline, focus, follow, momentum, hot, probe, cascade, sterile, bootJam, bootJamNeedle); import_fw reads them, check_import and the schema smoke check cover them.
+- FwPlay / FwResolver / FwFight read the levers; the FwPlay named constants are gone. Structure numbers stay named in code (needle +1, base value / reach 1, STATUS x2 min 1, status-on-hit +1, mirror 1 + value, SCRAMBLE 1, TIME BOMB x2, SALVO +1 per buff, BLAST +1 per target).
+- FWB3b: how the levers scale, per the engine source (four_wedge.html doAct / info at f0823bbdb): HOT is additive, the wedge's n-th real action (0-based, skips do not count) adds `n + hot` when n > 0 (hot 2: +3, +4, +5). PROBE (yours only): an ATTACK draws `probe` per hit on a wedge other than itself (CASCADE carry-on hits included); DEFEND / HEAL (a drained HEAL too) draw `probe` once per action; STATUS draws nothing, it reveals the next spin. CASCADE adds `cascade` to the wedge's amp once if it holds any CASCADE (not per copy), on every action; the carried overkill is the raw overkill. FIRESTORM per corp wedge: block soaks `min(block, firestorm)`, the rest comes off health (a take at 0). STERILE: on each target of a corp HEAL, VIRUS, JAM and MARK each become max(0, n - sterile); HAYWIRE is untouched.
+- HAYWIRE: the count drops before the wedge's targets and its own take (engine doAct order) and only while above 0, so it never reaches -1. The earlier "quirk kept on purpose" line is removed. Test: tests/unit/test_fwb3_levers.gd (two levers change the result, forecast = result with levers changed, count never negative).
+## 2026-12-07 FWB4 (four-wedge core synced to engine v17: status phase 1)
+- Re-exported at cf73e6f89 (engine v17; 70 cards, 7 statuses, 35 golden fights / 708 steps, the last 7 under their own `cfg`). import_fw regenerated content/fourwedge (card 70, status 7, family hashes for MARK / JAM / DRAIN grow lists, config). Schema change (minimal): FwConfigData gains four levers, `exposed`, `weakened`, `exploit`, `side_effect` (export names exposed, weakened, exploit, sideEffect); import_fw maps them, `tools/schema_smoke_checks.gd` checks them (shipped > 0) and the card count 70. FwActInfo gains `exploit`. The digest's wedge row is 21 fields (WEAKENED, TOXIN, EXPOSED appended; `FwFight.from_digest` reads them when present).
+- Rules, ENGINE_ORDER section E, in FwResolver / FwPlay: WEAKENED takes `weakened` off an action's full value (never below 0), one used up when a real action is done (a jammed skip keeps it, a wedge taken during the action has already lost it). TOXIN: every heal that lands on the wedge is damage (`heal_on`: heal + EXPOSED, block does not stop it, TOXIN -1): HEAL action, LEECH guard heal, DRAIN-on-ATTACK self heal (only if it dealt damage), TRIAGE; the core is never healed. A turned heal gives no FOLLOW-UP repeat, no overheal block, no STERILE strip, and does not count for RAMPAGE. EXPOSED adds `exposed` to every damage taken (hit after MARK / SHORT CIRCUIT / FEEDBACK, reflect return, drained heal, turned heal, VIRUS tick, PAYLOAD, FIRESTORM, SPIKE, SIDE EFFECT; not OVERDRAW, not EXECUTE) and fades 1 per tick on every wedge that holds it. EXPLOIT (`_v_of`): value + `exploit` x the number of different statuses (HAYWIRE counts) on the wedge it lands on, read before the action touches it; all four types. SIDE EFFECT (power id SIDEEFFECT): `side_fx` when a status of yours lands on a corp wedge (not immune, not mirrored back) in hits, STATUS doubling, DRAIN moves, COUNTERMEASURE guard jam, CARRIER spread, PAINT, BLACKOUT, SCRAMBLE, HAYWIRE; a wedge it breaks is taken at once (STATUS action: counts as taken by it).
+- Old paths: a HEAL cleanses the statuses it carries BEFORE it heals; STERILE strips and DRAIN-on-STATUS moves every status in `status_ids` with reading != 0 (read from the content, six now); SCRAMBLE spreads only to wedges still the corp's and now takes a wedge it breaks; every heal goes through `FwResolver.heal_on`.
+- Tests: tests/unit/test_fwb1_golden.gd 35/35 starts, 708/708 steps, 35/35 end states (the lever fights build a copy of the config from the fight's `cfg`), tests/unit/test_fwb4_status.gd (25 tests: each status, EXPLOIT, SIDE EFFECT, HEAL-cleanse order, TOXIN heal-to-damage, forecast = result with the new cards).
+
+## 2026-12-07 FWB5 (four-wedge core synced to engine v18: FIELD MEDIC rework)
+- Re-exported at 6efe19ffb (70 cards, 34 golden fights / 659 steps, 7 lever fights; goldens renumbered). import_fw regenerated content/fourwedge: card MEDIC target is now `TG_ANY_WEDGE` (like WALL MODE); the target text changed. No schema change.
+- Rules (ENGINE_ORDER F): `FwWedge.sd` is an int, 0 none / 1 WALL MODE (acts as DEFEND) / 2 FIELD MEDIC (acts as HEAL, its own side, usual reach and count); digest board field 14 is that value. FIELD MEDIC on a corp wedge needs a wedge that is not a HEAL with no corp mode yet; cleared at the turn end with WALL MODE; SOLDER does nothing there. FIELD MEDIC on your wedge: after the buff push (or the SOLDER type change, which pushes no buff) the wedge does one base HEAL at once through FIRE NOW's path (`FwPlay._medic_now`: info read with buffs ["MEDIC"], SOLDER: []; a JAM is spent instead; queue emptied; "just taken" cleared on your wedges; outcome settled); skipped when the wedge is just taken; the buff stays the turn.
+- Designer ruling (2026-12-07, four-wedge feedback): EXPLOIT and SIDE EFFECT stay as built in FWB4 (no longer DRAFT).
+- Tests: tests/unit/test_fwb1_golden.gd 34/34 end states, 659/659 steps; tests/unit/test_fwb5_medic.gd (11: corp mode reads HEAL / WALL MODE stays DEFEND, turn-end clear, SOLDER no-op, own immediate HEAL, other buffs ignored, SOLDER type change, JAM spent, just-taken skip and clear, forecast = result).
 ## 2026-12-07 FW4 look ruling: one more pass (pass 5)
 Designer (via art-pass): "Need another pass 1. Virus Symbol appears to be color inverted on godot 2. Some numbers in godot
 are drawn with grease pen when reference has a stencil stamp. Stencil is easier to read, let's do that. 3. The reference
@@ -19226,3 +19253,112 @@ Merged game-v2 ea3778635 exactly into port-b/sy36 (one conflict, golden_port/REA
 - **Closed vocabulary (item 2):** `TagVocab.check_all` (called by `validate_content.gd`) takes the `family` axis from the imported vocabulary (tags.json axes.family: the 14 v1.3 ids), so v1.3 is the vocabulary and an old word on any row is an error; the smoke check `_sy18_tag_schema` now refuses each of the ten old words on a row.
 - **Schema (rule 8):** BTagVocabData +`template_v13` (string, the v1.3 template line); each family dict also carries `was` / `pool` / `empty`. Import: `tags.json` key `template_v13` accepted; `boss_consent.json` (BOSS4 model, NOT ported, behind `boss4Proto` 0) classified non-content. BOSS4's other data came with the merge as ordinary rows and levers: card + junk FORM, 14 levers (`boss4Proto`, 13 `boss4*`), boss_pool / boss_abilities rows. Census moves by that data only: cards 181 -> 182, tagged rows 465 -> 467, hooked rows 483 -> 484, levers 1094 -> 1108 (non-raid 753 -> 767).
 - **Open for the designer (carried from the export):** family FOLLOW-UP vs card FOLLOW-UP; families ENERGY / VIRUS vs damage types ENERGY / VIRUS; whether the CORRODE status becomes VIRUS.
+
+## 2026-12-07 FWB9: the four-wedge fight in a street run, behind a switch (B4)
+Brief docs/handoff/playtest/briefs/FWB9.md (port-fw, after merging port-campaign-b 621868276). One seam: `StreetSession.start_fight` /
+`_fight_move` / `finish_fight` call `FwStreetAdapter` (scripts/core, pure); Takeover's side of finish_fight is `_takeover_result`, the rest
+(record, credits, Heat, rewards, loss) is shared and unchanged. Neither fight's code knows the other.
+- **Switch:** `content/config/fw_seam_config.tres` (FwSeamConfigData, hand-made, rule 8: new schema + smoke check `_fwb9_seam_config`)
+  `netrun_fight` = takeover (shipped, OFF) | four_wedge. Not in b_campaign_config: that file is generated by tools/import_b. The campaign
+  session copies it at creation (`BCampaignSession.netrun_fight`, to each street session and a restart); the save says `netrunFight`
+  (a save without it = takeover; an unknown value is refused cleanly; no format bump). Dev flag `--fw` (BGame): new campaigns on four_wedge.
+  HQ / boss fights stay Takeover with the switch on (bosses not ported until played).
+- **Mapping (OVERNIGHT default, designer to confirm):** enemy = the seam table by the node's wheel (28 wheels -> the six Solace enemies;
+  same-name wheels firebreak / purge / warden map to themselves; unknown wheel -> intake); elite and rack nodes -> warden. No draw.
+  Family by class: FIXER block, GUNNER fire, HACKER mark, SAPPER virus; deck = 3 AMP, 3 RANGE, 1 OVERCLOCK, 2 SPIKE + the family signature
+  (rules freeze starter). Seed = the street fight's own seed (ProtoRng.fight_seed_of, masked positive): the campaign stream does not move,
+  so ON and OFF runs roll the same street and rewards.
+- **Integrity (INTEGRITY BLOCK, 2026-12-03 Q6 / freeze 1A 2A 3A):** integrity in = ceil(run hp x int_hp / run max) (5 at full health, at
+  least 1 while alive); block 2 per fight (fw_config int_block). After: run hp = min(hp, floor(integrity left x max / int_hp)); unchanged
+  integrity keeps the hp, and the next fight starts on exactly the integrity left (tested for max 5..44). Full again at the site = the
+  street's own run health reset. Any lost fight (integrity 0 or no wedge) is the street's usual loss: operative lost, payout lost.
+- **Credits / rewards:** as Takeover's finish_fight: TILL on a win, the reward offer, elite Heat. The fast-clear bonus (no escalation in
+  four-wedge: esc 0) and HEADHUNTER fight credits (g1cr 0) do not apply. Records get `fw` {enemy, family, integ_in, integ_out, unhooked}.
+- **Not hooked yet (B5), listed not faked:** every talent and implant the runner brings (in the record's `unhooked`); the Takeover deck
+  (rewards still add Takeover cards); SY35 banked trigger energy (not spent by a four-wedge fight); the bench assists, GHOST PROTOCOL,
+  first-fight flag, Heat / boss integrity bonuses; dev:win / dev:lose (Takeover only, so the jump pilots and BCampaignBot stay on OFF).
+- **Scene:** BGame opens scenes/fw/fw_fight.tscn for a four-wedge street fight (FwFightScreen `bound`): its plays, SEND IT and the end
+  panel's CONTINUE go up as campaign moves (`fw:play:H@SLOT`, `fw:send`, `continue`); SEND IT's playback is built on a copy of the state.
+  No street backdrop under it yet. Tests: test_fwb9_seam (unit), test_fwb9_street_run (ON / OFF street runs, mid-fight save, scene hand-off).
+
+## 2026-12-07 FWB11: four-wedge core synced to engine v20 - talents and implants as fight rules (B5a)
+Brief docs/handoff/playtest/briefs/FWB11.md (port-fw after FWB10; export claude/four-wedge-proto-abf076 @ edcf467a7, ENGINE_ORDER section G).
+- **Schema (one new, FwPerkData, `scripts/data/fw_perk_data.gd`):** one row per talent signature / major / minor / cross-trained row, implant and
+  unique (127 rows, `content/fourwedge/perk/`, generated by tools/import_fw from data/talents.json, implants.json, uniques.json): state, n, n2,
+  line, hook words, and for signatures family / card / sig_number / sig_reach. FwContent gains `perks` and `families`. Check in
+  tools/schema_smoke_checks.gd (`_fwb1_fw_schemas`). Importer check: 73 rows in state FIGHT = export_info perks_fight.
+- **Rules:** new FwPerks (helpers: pn / n2, tag minors, near, weakest, DOSSIER CHIP, counter digest), FwFight.new_fight(..., opt{perks, holster,
+  en_bonus}), FwFight.settle(s, content) (TILL), FwPlay (cost cuts, LONG NUDGE, the card-count perks around play), FwResolver (info / hit / act /
+  activate / take / resolve per section G). State: pk, tk, fk, cred, disc, ghost_pos (GHOST POINTER's position, so `pointed` needs no content).
+  Digest has the five fields before the board (index 24 = board); event ["perk", -1, "", 0] for TRACKER. AUTO-DOC uses the engine's status
+  order (FwPerks.STATUS_ORDER), which the export states in words only.
+- **Goldens:** 60/60 start digests, 1106/1106 steps, 60/60 end states (test_fwb1_golden, now with perks / holster / en_bonus). test_fwb11_perks:
+  every perks_proven perk changes its fight's end digest when removed, forecast == real SEND IT with perks, seeded replay, only FIGHT rows held.
+- **View:** FwSenditTimeline skips the "perk" event (the next event's board shows it); FwReach falls back to its board-only path when its replay
+  does not match (it does not mirror perk steps). No perk reaches the scene yet: the street seam (FwStreetAdapter) is unchanged; B5b wires the
+  operative's talents into `perks`.
+
+## 2026-12-07 FWB12: the operative's talents, implants and signature reach the four-wedge street fight (B5b)
+Brief docs/handoff/playtest/briefs/FWB12.md (port-fw after FWB11; export claude/four-wedge-proto-abf076 @ edcf467a7). Seam only: FwStreetAdapter
+(`loadout`, `start`, `result`) and StreetSession `_start_fw` / `finish_fight`; no four-wedge rule and no Takeover internal changed.
+- **Id table (generated, rule 8: new schema FwCampaignMapData + smoke check `_fwb12_campaign_map`):** tools/import_fw writes
+  content/fourwedge/fw_campaign_map.tres: every wheel2 sticker id (BTalentWheelConfigData.w2_talents, 58: signatures, majors, minors, the
+  CT_* CROSS-TRAINED flavors) -> the talent row of the same export id; every Campaign B implant (content/b/implant, 54) -> the IMPLANT row
+  whose campaign_b_id is its id ("I_" + id, so implant OVERSEER != signature OVERSEER). A Campaign B id without a row = import error;
+  check_import compares the table like every other kind.
+- **Loadout (default, designer to confirm):** only a wheel2 wheel is read (core + cells); an old-wheel talent is `OLD_WHEEL`. FIGHT rows ->
+  `perks` (sorted ids, talents then implants, each held once: a second sticker of the same id, e.g. EXTRA MAG twice, is listed `STACK`
+  because the engine's pn() holds a perk once). INPUT: CT_* -> one copy of its card added to the deck; DEEP WELL -> `en_bonus` = the
+  energy the street banked on a skipped reward (SY35 `skip_en`, spent by the fight and zeroed as on Takeover). SECOND HOLSTER -> `holster`
+  = the family's signature card (the campaign's `op.holster` names a Takeover payload, which a four-wedge deck does not hold). Everything
+  else in the record's `unhooked` by its row state (SEAM, NEEDS_LINE, NOT_BUILT, WAIT, DROP) or NO_ROW; signatures (state CORE) pick the
+  family and are not perks. Record `fw` gains signature, fallback, perks, holster, en_bonus, adds, cred; `unhooked` is now {reason: [..]}.
+- **Family:** the wheel2 core (the signature picked at level 2) -> its row's family, deck = rules-freeze starter + that family's signature
+  card (+ CROSS-TRAINED cards). No core yet (before level 2): the FWB9 class default, `fallback: true` in the record.
+- **Credits:** the fight's `s.cred` (HEADHUNTER on the first take, TILL on a win) is what finish_fight pays into the street's unbanked
+  credits when the result carries `cred` (four-wedge); the Takeover-side TILL sticker count + g1cr apply only to a Takeover fight. One
+  path, never both (tested with wheel2 on: the credit delta of each won fight = its cred).
+- **Takeover-side items still unhooked in four-wedge (B5 leftovers):** bench assists (SY30) - no perk (I_PLATED, which keys off them, is WAIT);
+  GHOST PROTOCOL (PCW1 doctrine, first fight's corp wedges ours) - no perk (I_SLEEPER is a different, implant rule); Heat / boss integrity
+  bonuses - no perk (bosses stay Takeover); SY35 banked energy - NOW HOOKED through DEEP WELL -> en_bonus; dev:win / dev:lose - still
+  Takeover only (dev moves, not perks; jump pilots and BCampaignBot stay on OFF). Uniques stay unoffered (NEEDS_LINE).
+- Tests: test_fwb12_adapter (table coverage, FIGHT / INPUT / unhooked split with every owned id counted once, 12 signatures -> family + card,
+  fallback, perks in the digest, SEND IT == preview with perks, seeded replay, cred out once); test_fwb12_street_run (switch ON street run
+  with signature + majors + minors + implants: digest and record hold the perks, credit delta = cred; OFF: no four-wedge fight; a save made
+  mid-fight replays to the same digest - the build is set on the state when the street starts, since no move grants talents this early,
+  and the replay gets the same build at the same point). test_fwb9_seam reads `unhooked` by reason.
+
+## 2026-12-07 FWB13: four-wedge core synced to export v21 - the 14 uniques as cards, GLITCH, QUICK DRAW / RESONANCE / LONG SHOT as rules (B5c)
+Brief docs/handoff/playtest/briefs/FWB13.md (port-fw @ 7e4ab8e50 on branch port-fw-v21; export claude/four-wedge-proto-abf076 @ 8fa97d8e3,
+ENGINE_ORDER section H). tools/proto_web/export_fourwedge replaced by the v21 export (85 cards, 74 golden fights, 1459 steps).
+- **Import + schema (each change has its check in tools/schema_smoke_checks.gd):** FwCardData.RARITIES gains Q (a unique) and J (GLITCH), both
+  never offered. FwConfigData gains the 18 v21 levers (dead_hand, dead_air, suite, uq_pay, first_strike, first_strike_cut, fragile_hp,
+  fragile_turns, wildfire, corp_hp, echo_hp, strike_hp, harden, double_tap_enr, nexus_cost, brand, brand_weak, twin_hand). FwPerkData gains
+  `cost_line` and `cost_when` (uniques only; `card`, `family` and `adds_card` were fields already); a UNIQUE row must name its card and a valid
+  cost_when (deck / play). The 14 unique rows are state CARD (the v20 NEEDS_LINE rows had a hook; the v21 rows have none); FIGHT rows are 76
+  (the three majors QUICK / RESON / SCOPE joined). No talent is NEEDS_LINE any more.
+- **Rules (FwFight / FwPlay / FwResolver / FwPerks, per section H):** a unique in the deck puts `UQ_<card>` in the held perks (the digest's perk
+  field); the deck costs: ECHO / FIRSTSTRIKE start your wedges lower (max unchanged), WILDFIRE gives corp wedges +1 health and max, BRAND starts
+  your wedges WEAKENED, TWINSOUL doubles the first integrity pip lost, DOUBLETAP moves enrage one turn earlier, MASTERKEY makes a wedge you take
+  in the first turns come in at 2, DEADAIR switches off the first FIGHT-state IMPLANT of the perks list, NEXUS gives the corp's first ATTACK wedge
+  +1. The 14 powers: KWALL, ULINE (tk ul0 / u<slot>), DEADHAND, DEADAIR, DOUBLETAP, ECHO (pm: DEADLINE, AMPLIFIER, WIDE BAND, SPOILS, LIFELINE,
+  SHORT CIRCUIT, FEEDBACK), FIRSTSTRIKE, NEXUS (FwState.sn = the wheel as SEND IT started; `info(..., flat)`; FwActInfo.nx), MASTERKEY (a NOW
+  card on a wedge under a needle, exhausted), BRAND, PLAGUEHEART (also on PAYLOAD), TSUITE (also on NUDGE), WILDFIRE, TWINSOUL; GLITCH only pays
+  its cost. The majors: QUICK DRAW (FwPerks.quick, fight start and the end of advance), RESONANCE (tk r / R<slot>), LONG SHOT. The new turn
+  counters r<slot>, R<slot>, u<slot>, ul0, twin are in the digest's tk field. SEND IT's end block (DEAD AIR, BRAND, ULINE's heal) emits one
+  `["perk", -1, "", 0]` event when DEAD AIR hit something. The export's proof switch (`c.off`: a unique's line off, its cost on) is not ported.
+- **Goldens:** 74/74 fights, 1459/1459 steps, 74/74 end states (test_fwb1_golden); forecast == result on every golden turn (test_fwb2_forecast) and
+  with a unique in play (test_fwb13_uniques); each of the 13 power uniques changes its own golden fight when its power is removed once played
+  (the export's own proof, our form); perks_proven (test_fwb11_perks) holds.
+- **Campaign side (FwStreetAdapter.loadout / start, the one place):** a unique row whose id is a card in the operative's Takeover deck (U_BLOCK ...)
+  adds its four-wedge card to the fight deck, and `adds_card` (GLITCH for KINETIC WALL and PLAGUE HEART) one more card; `loadout.uniques` lists
+  the rows (sorted). The implants now go through in the cell's ACQUISITION order (`BCampaignState.imps` append order; before FWB13 they were
+  sorted by id), so the perks list holds the implants in that order and DEAD AIR switches off the earliest FIGHT implant taken (a duplicate keeps
+  its first place; the second is STACK). Tested (test_fwb13_uniques: two orders, two different implants off, same seed same fight).
+  Uniques stay UNOFFERED by the four-wedge reward pools (offering them is a later slice); a unique reaches the deck only through the street's
+  existing unique offer, so four-wedge fights see it when the switch is ON. Bosses stay Takeover.
+- **View:** FwWheelModel / FwSenditPlayer / FwSenditTimeline need nothing new (the perk event is skipped like TRACKER's; info and forecast are the
+  same calls). The 14 uniques and GLITCH have no kit card face: they show the placeholder face (name, cost, rule text); the face text is in
+  cards.json (`face`) when art takes them up.
+- **Open (designer):** the unique FIRST STRIKE (card FIRSTSTRIKE, +6 energy now, 2 energy a turn after) shares its name with the counter enemy
+  FIRST STRIKE (the brief names the clash); left as the export names them, the designer picks the rename.
