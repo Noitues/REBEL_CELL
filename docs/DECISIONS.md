@@ -19588,3 +19588,9 @@ Wheel stickers: FwWheelKitSticker draws the kit role parts (shadow, body, icon; 
   (WARDEN is an elite now; default, change in fw_seam_config.tres). `FwSeamConfigData.check` fails a table entry of tier ELITE.
 - tools/fw_lab captures read the first file of the golden dir (the 01 file is renamed at every sync).
 - Golden 77/77 fights, 1497/1497 steps.
+
+## 2026-12-09: Four-wedge win credits (designer)
+Asked "Four-wedge wins pay a flat 6 credits, elites 10?"; designer: "Yes, 6 and 10". Port reading: a won four-wedge
+fight on a normal street node pays 6 credits, on an elite or rack node 10, on top of the fight's own HEADHUNTER / TILL
+credits (s.cred). A loss pays 0. Boss nodes keep their own reward (no flat credit). Both numbers live in
+fw_seam_config (win_credits / elite_win_credits). Slice: FWB23.
