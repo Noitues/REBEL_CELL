@@ -19511,3 +19511,10 @@ Approximated: the sheet shadow is the sheet alpha at 1/6 size drawn back up with
 ## 2026-12-09 FWB20: art NF4 card kit (designer rulings 1 and 2B)
 Kit = art-pass @ 1572d2ab (465db7be NF4 + CARD_LOCK row), copied to tools/fw_lab/kit (cards_layers / cards_layout / bands_v3 / PK1_README / vector / the two changed card ids). 35 card faces changed (the 34 power cards, ring icons scaled 1.0-1.54, plus EXPOSED); the other 50 card dirs and layout entries are byte-equal. EXPOSED is the status clover; EXPOSED_V21 is gone (vector dir, layers, bands, the faces capture). Kit is 85 cards. PAYLOAD's layout entry differs on a fresh export (older art drift, unchanged here, not fixed). Family tint (C) is not built.
 Hand faces fix: _show_hand's bake loop returned at its first await when the hand changed, leaving the ids behind it marked "tried" with a null face, and a newer hand skipped them: the plain RANGE / 2-per-side placeholder next to a RANGE with its face. Now every finished bake is applied to the hand shown at that moment (FwFightView._apply_face). Test: test_fwb20_hand_faces. Capture: tools/fw_lab/fw_faces_capture.tscn (--old-dir for crops).
+
+## 2026-12-09 (later): Designer rulings relayed by art-pass (its DECISIONS aa4badee)
+- DEFEAT end stamp: RED. Port: tools/fw_lab/kit/end_stamp_params.json `defeat_palette` = "red" (coats #c81e3c / #ff2a4a /
+  #ff9aa8, FWB19's pick, kept). This answers the open blue / red question.
+- Power rings: tinted by card family, icons may overlap the ring. Art NF6 supersedes the NF4 power faces (FWB20's are
+  interim); port re-imports NF6 when art sends the sha.
+- EXPOSED gets its own pictogram (the crosshair is MARK's); candidates go to the designer first, no port work until then.

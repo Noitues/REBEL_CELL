@@ -61,9 +61,9 @@ func test_the_timeline_comes_from_the_kit_and_ends_on_the_painted_word() -> void
 	assert_false(bool(end["sheet_visible"]), "the stencil is gone at 1.0")
 
 
-func test_defeat_colours_are_a_kit_param_blue_by_default_red_the_alternative() -> void:
+func test_defeat_colours_are_a_kit_param_red_by_default_blue_the_alternative() -> void:
 	var m: Dictionary = FwEndStampTimeline.motion()
-	assert_eq(FwEndStampTimeline.default_defeat_palette(), "blue")
+	assert_eq(FwEndStampTimeline.default_defeat_palette(), "red")
 	var blue: PackedStringArray = FwEndStampTimeline.paints(m, "DEFEAT", "blue")
 	var red: PackedStringArray = FwEndStampTimeline.paints(m, "DEFEAT", "red")
 	assert_eq(blue, FwEndStampTimeline.paints(m, "DEFEAT"))
