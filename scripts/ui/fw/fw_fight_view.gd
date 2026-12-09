@@ -44,7 +44,6 @@ var reason_label: Label = null
 var _labels: Dictionary = {}
 var _hand: Array[Dictionary] = []
 var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeholder)
-var _hand_gen: int = 0
 
 
 func _ready() -> void:
@@ -264,8 +263,6 @@ func _show_stamp() -> void:
 
 
 func _show_hand(hand: Array, picked: int) -> void:
-	_hand_gen += 1
-	var gen: int = _hand_gen
 	_hand.assign(hand)
 	for c in hand_box.get_children():
 		c.queue_free()
@@ -290,13 +287,19 @@ func _show_hand(hand: Array, picked: int) -> void:
 			continue   # no kit art: the placeholder face stays
 		var tex: Texture2D = await FwCardView.baked_texture(self, id)
 		_faces[id] = tex
-		if gen != _hand_gen:
-			return
-		for c in hand_box.get_children():
-			var hc := c as FwHandCard
-			if hc != null and hc.card_id == id:
-				hc.face = tex
-				hc.queue_redraw()
+		_apply_face(id, tex)   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
+
+
+## FWB20: gives a baked face to every card of the current hand with that id. (A stale-hand `return` after the first await left the
+## ids behind it in the loop marked "tried" with no face, and the new hand never baked them: the plain RANGE placeholder.)
+func _apply_face(id: String, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	for c in hand_box.get_children():
+		var hc := c as FwHandCard
+		if hc != null and hc.card_id == id and not hc.is_queued_for_deletion():
+			hc.face = tex
+			hc.queue_redraw()
 
 
 ## The hand cards shown (tests / captures).

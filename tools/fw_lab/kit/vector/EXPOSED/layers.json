@@ -1,31 +1,16 @@
 {
  "id": "EXPOSED",
- "family": "POWER",
+ "family": "CLOVER",
  "layers": [
   {
-   "role": "shadow",
-   "leaves": 2,
-   "file": "refs/vector/cards/EXPOSED/shadow.svg"
+   "role": "zine",
+   "leaves": 228,
+   "file": "refs/vector/cards/EXPOSED/zine.svg"
   },
   {
-   "role": "die_cut",
-   "leaves": 2,
-   "file": "refs/vector/cards/EXPOSED/die_cut.svg"
-  },
-  {
-   "role": "sticker_body",
-   "leaves": 2,
-   "file": "refs/vector/cards/EXPOSED/sticker_body.svg"
-  },
-  {
-   "role": "halftone",
-   "leaves": 2,
-   "file": "refs/vector/cards/EXPOSED/halftone.svg"
-  },
-  {
-   "role": "icons",
-   "leaves": 14,
-   "file": "refs/vector/cards/EXPOSED/icons.svg"
+   "role": "emblems",
+   "leaves": 187,
+   "file": "refs/vector/cards/EXPOSED/emblems.svg"
   },
   {
    "role": "title",
@@ -34,34 +19,44 @@
   },
   {
    "role": "numbers",
-   "leaves": 4,
+   "leaves": 5,
    "file": "refs/vector/cards/EXPOSED/numbers.svg"
+  },
+  {
+   "role": "icons",
+   "leaves": 10,
+   "file": "refs/vector/cards/EXPOSED/icons.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/EXPOSED/marks.svg"
   }
  ],
  "z_runs": [
   {
-   "role": "shadow",
-   "leaves": 2
+   "role": "zine",
+   "leaves": 228
   },
   {
-   "role": "die_cut",
-   "leaves": 2
-  },
-  {
-   "role": "sticker_body",
-   "leaves": 2
-  },
-  {
-   "role": "halftone",
-   "leaves": 2
-  },
-  {
-   "role": "icons",
-   "leaves": 14
+   "role": "emblems",
+   "leaves": 187
   },
   {
    "role": "title",
    "leaves": 7
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "icons",
+   "leaves": 10
+  },
+  {
+   "role": "marks",
+   "leaves": 4
   },
   {
    "role": "numbers",
@@ -70,81 +65,117 @@
  ],
  "items": [
   {
-   "kind": "tokrow",
-   "args": {
-    "tokens": [
-     "@JAM",
-     "@PSWORD"
-    ],
-    "x": 0,
-    "y": 30,
-    "s": 72
-   },
-   "matrix": [
-    0.806,
-    0,
-    0,
-    0.806,
-    144,
-    144
-   ],
-   "role": "icons"
-  },
-  {
-   "kind": "picto",
-   "args": {
-    "key": "JAM",
-    "x": -36.72,
-    "y": 30,
-    "s": 72
-   },
-   "matrix": [
-    0.806,
-    0,
-    0,
-    0.806,
-    144,
-    144
-   ],
-   "role": "icons"
-  },
-  {
-   "kind": "picto",
-   "args": {
-    "key": "PSWORD",
-    "x": 36.72,
-    "y": 30,
-    "s": 72
-   },
-   "matrix": [
-    0.806,
-    0,
-    0,
-    0.806,
-    144,
-    144
-   ],
-   "role": "icons"
-  },
-  {
    "kind": "title",
    "args": {
     "text": "EXPOSED",
-    "fs": 45,
-    "col": "#ff9a1f",
-    "rot": -14,
+    "fs": 48.92086330935252,
+    "col": "#e9f2ff",
+    "rot": -28,
     "x": 0,
     "y": 0
    },
    "matrix": [
-    0.806,
+    0.62,
     0,
     0,
-    0.806,
+    0.62,
     144,
-    242.332
+    144
    ],
    "role": "title"
+  },
+  {
+   "kind": "number",
+   "args": {
+    "value": "\u00d72",
+    "x": -128,
+    "y": 2,
+    "w": 78,
+    "h": 76,
+    "style": "sten",
+    "col": "#b052ff"
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "CLEANSE",
+    "x": 128,
+    "y": 4,
+    "s": 72
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "IMMUNE",
+    "x": 0,
+    "y": 128,
+    "s": 72
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "picto",
+   "args": {
+    "key": "MARK",
+    "x": 2,
+    "y": -122,
+    "s": 66
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "icons"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
   },
   {
    "kind": "cost",
@@ -165,36 +196,7 @@
    "role": "numbers"
   }
  ],
- "die_cut_paths": [
-  {
-   "d": "M51.9,-77.1 A98,98 0 1 1 -51.9,-77.1",
-   "stroke_width": 46.4,
-   "fill": "none",
-   "stroke": "#f3f1ea",
-   "matrix": [
-    0.806,
-    0,
-    0,
-    0.806,
-    144,
-    144
-   ]
-  },
-  {
-   "d": "M0,-126 V-50",
-   "stroke_width": 50.4,
-   "fill": "none",
-   "stroke": "#f3f1ea",
-   "matrix": [
-    0.806,
-    0,
-    0,
-    0.806,
-    144,
-    144
-   ]
-  }
- ],
+ "die_cut_paths": [],
  "decomposed": true,
  "full_svg": "refs/vector/cards/EXPOSED.svg",
  "size_px": [
