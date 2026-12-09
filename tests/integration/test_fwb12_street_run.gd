@@ -105,7 +105,7 @@ func test_switch_on_the_runner_build_reaches_each_four_wedge_fight() -> void:
 		var f: Dictionary = rec["fw"]
 		assert_eq(f["signature"], "SWARMTAC")
 		assert_eq(f["family"], "mark", "the signature's family, not the class default")
-		assert_false(bool(f["fallback"]))
+		assert_false(f.has("fallback"))
 		var pk: Array = (f["perks"] as Array).duplicate()
 		pk.sort()
 		assert_true(holds_all(pk), "the record lists the perks: %s" % str(pk))

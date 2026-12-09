@@ -5,17 +5,19 @@ extends RefCounted
 ## the Takeover state. Neither fight knows the other: this class reads the street / operative and FwFight's public API only.
 ## Mapping (seam spec, OVERNIGHT defaults logged in DECISIONS 2026-12-07 FWB9):
 ##   - enemy   = FwSeamConfigData table by the node's wheel (elite / rack: the elite enemy); no draw.
-##   - family  = FWB12: the family of the operative's signature (its wheel2 core, picked at level 2); without one (before
-##               level 2) the class default (`fallback` in the record). Deck = the config starter + the family signature card + one
-##               card per CROSS-TRAINED sticker (the operative's Takeover deck has no four-wedge cards).
+##   - family  = the family of the operative's signature (its wheel2 core). FWB14 (G2): every operative is drafted with one; an operative
+##               that holds none (a campaign without wheel2) gets the drafted one by the same seeded rule (FwSignatureDraft), so there
+##               is no class fallback. Deck = the config starter + the family signature card + one card per CROSS-TRAINED sticker (the
+##               operative's Takeover deck has no four-wedge cards).
 ##   - seed    = the street fight's own seed (ProtoRng.fight_seed_of, from the run seed; the campaign stream does not move).
-##   - integrity (INTEGRITY BLOCK) = run health scaled to FwConfig.int_hp, rounded up (`integrity_in`); after the fight the run
+##   - integrity (INTEGRITY BLOCK) = run health scaled to FwSeamConfigData.integrity_scale (FWB14, G3: 15), rounded up (`integrity_in`); after the fight the run
 ##               health drops to the integrity left, scaled back and rounded down (`hp_out`); an unchanged integrity keeps the
 ##               run health, and integrity_in(hp_out(k)) == k (when max health >= int_hp).
 ##   - outcome = "won" / "lost" (FwState "win" / "lose"); a lost fight is the street's usual loss (operative lost, payout lost).
 ## FWB12 (B5b): the operative's build (`loadout`): every wheel2 sticker and implant goes through the generated table
 ## (FwCampaignMapData) to its FwPerkData row. FIGHT rows -> the fight's `perks` (held once each); CROSS-TRAINED -> a card in the
-## deck; DEEP WELL -> `en_bonus` (the energy the street banked, SY35); SECOND HOLSTER -> `holster` = the family signature card.
+## deck; DEEP WELL -> `en_bonus` (the energy the street banked, SY35); SECOND HOLSTER -> `holster` = the card the player picked from the
+## fight deck (FWB14, G4: `BOperativeState.fw_holster`), the family signature card until one is picked.
 ## Everything else stays in `unhooked` by reason (the row's state, STACK for a second copy, NO_ROW for an id outside the table,
 ## OLD_WHEEL for a talent of the pre-wheel2 wheel).
 ## FWB13 (B5c): the 14 uniques. A unique the operative holds in its deck (Campaign B card id = the unique row's id, e.g. U_BLOCK) joins the fight
@@ -44,6 +46,8 @@ var family: String = ""
 var hp_in: int = 0
 var max_hp: int = 0
 var integ_in: int = 0
+## The integrity scale the fight was made on (FwSeamConfigData.integrity_scale).
+var scale: int = 0
 ## FWB12: the operative's build as the fight took it (see `loadout`): signature, fallback, perks, holster, en_bonus, adds.
 var build: Dictionary = {}
 ## The operative's talents and implants the fight could not apply, by reason ({reason: ["talent:ID" | "implant:ID", ...]}).
@@ -62,11 +66,6 @@ static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData) -> String:
 	return String(seam.enemy_by_arch.get(n.arch, seam.enemy_default))
 
 
-## The family of class `cls`.
-static func family_for(cls: String, seam: FwSeamConfigData) -> String:
-	return String(seam.family_by_class.get(cls, seam.family_default))
-
-
 ## Reasons an owned talent / implant is not in the fight (besides the row states SEAM, NEEDS_LINE, NOT_BUILT, WAIT, DROP, INPUT).
 const WHY_STACK := "STACK"
 const WHY_NO_ROW := "NO_ROW"
@@ -77,33 +76,33 @@ const DEEP_WELL := "I_DEEPWELL"
 
 
 ## FWB12: the fight inputs from operative `op` and the implants `imps` it brings, with `banked_en` energy banked on the street (SY35):
-## {signature, family, fallback, perks, holster, en_bonus, adds, unhooked}. `family` = the signature's family, or the class default
-## (`fallback` true) without one. Talent ids sorted, implants in the order `imps` lists them (acquisition order), each perk once; `uniques` =
+## {signature, family, perks, holster, en_bonus, adds, uniques, deck, unhooked}. `family` = the signature's family; the signature is the
+## wheel2 core, or (an operative with none) the one FwSignatureDraft draws for `camp_seed`. `deck` = the fight deck. Talent ids sorted, implants in the order `imps` lists them (acquisition order), each perk once; `uniques` =
 ## the unique rows held in the deck (sorted), their cards in `adds`; nothing owned is dropped without a reason in `unhooked`.
 static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int, seam: FwSeamConfigData, p_content: FwContent,
-		bmap: FwCampaignMapData) -> Dictionary:
-	var out: Dictionary = {"signature": "", "family": "", "fallback": true, "perks": [], "holster": "", "en_bonus": 0, "adds": [],
-		"uniques": [], "unhooked": {}}
+		bmap: FwCampaignMapData, camp_seed: int = 0) -> Dictionary:
+	var out: Dictionary = {"signature": "", "family": "", "perks": [], "holster": "", "en_bonus": 0, "adds": [],
+		"uniques": [], "deck": PackedStringArray(), "unhooked": {}}
 	var tal: Array = []
 	var w: Variant = op.wheel
+	var core: String = ""
 	if TalentWheel2.is_w2(w):
-		var core: String = String((w as Dictionary)["core"])
-		if core != "":
-			var row: FwPerkData = _row(bmap.talents, core, p_content)
-			if row != null and row.kind == "SIGNATURE" and seam.family(row.family) != null:
-				out["signature"] = core
-				out["family"] = row.family
-				out["fallback"] = false
-			else:
-				_why(out, WHY_NO_ROW, "talent:" + core)
+		core = String((w as Dictionary)["core"])
 		for x in (w as Dictionary)["seg"]:
 			if String(x) != "":
 				tal.append(String(x))
 	else:
 		for t in op.tal:
 			_why(out, WHY_OLD_WHEEL, "talent:" + t)
-	if bool(out["fallback"]):
-		out["family"] = family_for(op.cls, seam)
+	if core == "":
+		core = FwSignatureDraft.pick(camp_seed, op.cs, op.cls)
+	if core != "":
+		var srow: FwPerkData = _row(bmap.talents, core, p_content)
+		if srow != null and srow.kind == "SIGNATURE" and seam.family(srow.family) != null:
+			out["signature"] = core
+			out["family"] = srow.family
+		else:
+			_why(out, WHY_NO_ROW, "talent:" + core)
 	IdSort.sort_ids(tal)
 	var held: Dictionary = {}
 	for t in tal:
@@ -131,9 +130,13 @@ static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int
 		(out["adds"] as Array).append(ur.card)
 		if ur.adds_card != "":
 			(out["adds"] as Array).append(ur.adds_card)
+	var deck: PackedStringArray = deck_for(String(out["family"]), seam)
+	deck.append_array(PackedStringArray(out["adds"]))
+	out["deck"] = deck
 	if (out["perks"] as Array).has(TalentWheel2.HOLSTER):
 		var fd: FwFamilyData = seam.family(String(out["family"]))
-		out["holster"] = fd.signature if fd != null else ""
+		var sig_card: String = fd.signature if fd != null else ""
+		out["holster"] = op.fw_holster if op.fw_holster != "" and deck.has(op.fw_holster) else sig_card
 	return out
 
 
@@ -174,18 +177,18 @@ static func deck_for(fam: String, seam: FwSeamConfigData) -> PackedStringArray:
 	return d
 
 
-## The integrity run health `hp` of `max_hp` carries into a fight of integrity scale `scale` (at least 1 while hp > 0).
-static func integrity_in(hp: int, p_max: int, scale: int) -> int:
+## The integrity run health `hp` of `max_hp` carries into a fight of integrity scale `p_scale` (at least 1 while hp > 0).
+static func integrity_in(hp: int, p_max: int, p_scale: int) -> int:
 	if hp <= 0 or p_max <= 0:
 		return 0
-	return mini(scale, ceili(float(hp) * float(scale) / float(p_max)))
+	return mini(p_scale, ceili(float(hp) * float(p_scale) / float(p_max)))
 
 
-## The run health after a fight that left integrity `integ_out` (started from `hp` of `p_max`, scale `scale`).
-static func hp_out(hp: int, p_max: int, scale: int, integ_out: int) -> int:
+## The run health after a fight that left integrity `integ_out` (started from `hp` of `p_max`, scale `p_scale`).
+static func hp_out(hp: int, p_max: int, p_scale: int, integ_out: int) -> int:
 	if integ_out <= 0:
 		return 0
-	return mini(hp, floori(float(integ_out) * float(p_max) / float(scale)))
+	return mini(hp, floori(float(integ_out) * float(p_max) / float(p_scale)))
 
 
 ## The fight seed from the street fight's seed (FwFight needs a positive one).
@@ -195,21 +198,22 @@ static func seed_of(street_seed: int) -> int:
 
 ## A four-wedge fight for street node `n`, operative `op` at run health `hp` / `p_max`, street fight seed `street_seed`, with the
 ## implants `imps` the street fight would bring and `banked_en` energy the street banked (DEEP WELL). `bmap` null = the shipped table.
+## `camp_seed` = the campaign seed (the signature of an operative that holds none is drafted from it).
 static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, street_seed: int, imps: PackedStringArray,
-		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null) -> FwStreetAdapter:
+		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
 	a.enemy_id = enemy_for(n, seam)
-	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped())
+	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped(), camp_seed)
 	a.family = String(lo["family"])
 	a.unhooked = lo["unhooked"]
-	a.build = {"signature": lo["signature"], "fallback": lo["fallback"], "perks": (lo["perks"] as Array).duplicate(),
+	a.build = {"signature": lo["signature"], "perks": (lo["perks"] as Array).duplicate(),
 		"holster": lo["holster"], "en_bonus": lo["en_bonus"], "adds": (lo["adds"] as Array).duplicate(), "uniques": (lo["uniques"] as Array).duplicate()}
 	a.hp_in = hp
 	a.max_hp = p_max
-	a.integ_in = integrity_in(hp, p_max, p_content.cfg.int_hp)
-	var deck: PackedStringArray = deck_for(a.family, seam)
-	deck.append_array(PackedStringArray(lo["adds"]))
+	a.scale = seam.integrity_scale
+	a.integ_in = integrity_in(hp, p_max, a.scale)
+	var deck: PackedStringArray = lo["deck"]
 	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_in,
 		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"]})
 	return a
@@ -269,4 +273,4 @@ func result() -> Dictionary:
 		"unhooked": unhooked.duplicate(true)}
 	fwr.merge(build.duplicate(true))
 	return {"outcome": outcome(), "turns": state.turn, "held": held(), "esc": 0, "g1cr": 0, "cred": state.cred,
-		"rhp": hp_out(hp_in, max_hp, content.cfg.int_hp, integ_out), "fw": fwr}
+		"rhp": hp_out(hp_in, max_hp, scale, integ_out), "fw": fwr}

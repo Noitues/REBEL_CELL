@@ -51,6 +51,8 @@ const DOC_SCREENS: Array[String] = [BCampaignState.SCREEN_MAP, BCampaignState.SC
 const TAL_MOVE := "tal"
 ## SY28d (page holsterMove, wheel2): holster:OPID:KEY picks the SECOND HOLSTER payload.
 const HOLSTER_MOVE := "holster"
+## FWB14 (G4): fwholster:OPID:KEY picks the card of the operative's four-wedge deck its SECOND HOLSTER keeps in the opening hand.
+const FW_HOLSTER_MOVE := "fwholster"
 ## SY28d (page cellMend, wheel2): mend:W spends one waiting MENDER repair on cracked /root wedge W.
 const MEND_MOVE := "mend"
 const RULES_PATH := "res://content/b/campaign_rules/b_campaign_rules.tres"
@@ -103,8 +105,10 @@ var city_cfg: BCityConfigData = null
 ## Page `newCampaign(seed)`: the streams, HQ integrity, credits, the city (genCity2) and the class candidates.
 ## RC1: with a valid `p_city_maker` and `city_mode` on in the city config, the campaign is in city mode: its own city
 ## seed, the config's corp (Solace; the pick draws no RNG, so no stream moves) and the city map built from the city.
-static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable()) -> BCampaignSession:
+static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable(),
+		p_draft_signature: bool = true) -> BCampaignSession:
 	var g := BCampaignSession.new()
+	g.draft_signature = p_draft_signature  # FWB14: false only while a save made before drafting replays
 	g.city_cfg = load(BCityConfigData.CONFIG_PATH) as BCityConfigData
 	g.city_maker = p_city_maker
 	g.K = p_K if p_K != null else TakeoverContent.shared()
@@ -223,6 +227,24 @@ func active_max() -> int:
 ## SY29 (page `giveImp`): the implant joins the cell; with scope2 on the carrier is noted too.
 func give_imp(k: String) -> void:
 	c.give_imp(k, cc.scope2 != 0)
+
+
+## FWB14 (G2): a wheel2 operative is drafted with its signature as the wheel's core. False only while an older save replays (its recorded
+## crew was drafted without one; `ensure_signatures` gives them theirs after the replay, by the same rule).
+var draft_signature: bool = true
+
+
+## FWB14 (G2): gives every operative of a wheel2 campaign that holds no signature its drafted one (the crew, the candidates, the recruit
+## pool): the migration of a save made before drafting. The same seeded rule as `roll_op`. Returns how many were given one.
+func ensure_signatures() -> int:
+	var n: int = 0
+	if c.w2 == 0:
+		return n
+	for lst in [c.crew, c.cand, c.rcand]:
+		for o in lst:
+			if FwSignatureDraft.give(o as BOperativeState, c.seed):
+				n += 1
+	return n
 
 
 ## Hands the wheel flag of the campaign config to the state its street fights read.
@@ -429,6 +451,8 @@ func roll_op(cls: String, used: Dictionary, oid: int) -> BOperativeState:
 	o.id = oid
 	o.cs = String(c.orng.pick(free)) if not free.is_empty() else "Op%d" % oid
 	o.cls = cls
+	if draft_signature and c.w2 != 0:  # FWB14 (G2): drafted with a signature, drawn on a stream of its own (the operatives stream does not move)
+		FwSignatureDraft.give(o, c.seed)
 	var sig: Array = Array((K.classes[cls] as BClassData).raid_signature_traits)
 	var t1: String = String(c.orng.pick(sig))
 	o.traits = PackedStringArray([t1])
@@ -644,6 +668,8 @@ func move0(m: String) -> Dictionary:
 		return raid.tal_move(b)
 	if a == HOLSTER_MOVE and WS_SCREENS.has(c.screen):
 		return holster_move(b)
+	if a == FW_HOLSTER_MOVE and WS_SCREENS.has(c.screen):
+		return fw_holster_move(b)
 	if STREET_SCREENS.has(c.screen) and ss != null and c.street != null:
 		var r: Dictionary = ss.move(m)
 		# a runner lost on the street leaves the stations at once (page streetDeath reads stn(C): the pin and the
@@ -706,6 +732,46 @@ func holster_move(b: String) -> Dictionary:
 		return _no(why, {})
 	var q: PackedStringArray = b.split(":")
 	c.op(int(q[0])).holster = q[1]
+	return _ok()
+
+
+## FWB14 (G4): the cards a four-wedge SECOND HOLSTER may name: the operative's fight deck (starter, family signature, cross-trained and
+## unique cards) without the dead card (rarity J), sorted by id, each once.
+func fw_holster_keys(op: BOperativeState) -> Array:
+	var content: FwContent = FwContent.shared()
+	var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), content, FwCampaignMapData.shipped(), c.seed)
+	var seen: Dictionary = {}
+	for k in lo["deck"]:
+		var cd: FwCardData = content.cards.get(String(k)) as FwCardData
+		if cd != null and cd.rarity != FwCardData.RARITY_DEAD:
+			seen[String(k)] = true
+	var out: Array = seen.keys()
+	IdSort.sort_ids(out)
+	return out
+
+
+## FWB14 (G4): "" when fwholster:OPID:KEY is legal: wheel2 on, the operative's wheel holds SECOND HOLSTER, KEY is a card of its fight deck.
+func fw_holster_why(b: String) -> String:
+	if not c.w2:
+		return "SECOND HOLSTER needs wheel2."
+	var q: PackedStringArray = b.split(":")
+	if q.size() != 2 or not q[0].is_valid_int():
+		return "fwholster:OPID:KEY"
+	var op: BOperativeState = c.op(int(q[0]))
+	if op == null:
+		return "No such operative."
+	if not TalentWheel2.is_w2(op.wheel) or not (op.wheel["seg"] as Array).has(TalentWheel2.HOLSTER):
+		return "%s holds no SECOND HOLSTER." % op.cs
+	return "" if fw_holster_keys(op).has(q[1]) else "%s is not a card in %s's fight deck." % [q[1], op.cs]
+
+
+## FWB14 (G4): sets the operative's four-wedge SECOND HOLSTER card; it stays until changed.
+func fw_holster_move(b: String) -> Dictionary:
+	var why: String = fw_holster_why(b)
+	if why != "":
+		return _no(why, {})
+	var q: PackedStringArray = b.split(":")
+	c.op(int(q[0])).fw_holster = q[1]
 	return _ok()
 
 
