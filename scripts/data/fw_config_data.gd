@@ -83,6 +83,8 @@ const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
 @export var brand: int = 0
 @export var brand_weak: int = 0
 @export var twin_hand: int = 0
+## v22 (status phase 2): the THORNS a DEFEND holding the THORNS card gives each ally it guards, per action.
+@export var thorns: int = 0
 ## The export's generator: seeded state = (seed * rng_seed_mul) as int32; each draw adds rng_step. Words of 32 bits.
 @export var rng_seed_mul: int = 0
 @export var rng_step: int = 0

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "VIRUS"
+helps = 0
 hook = "ON_TICK"
 id = &"fw_status_virus"
 leaves = "-1 per tick"

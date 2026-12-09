@@ -30,5 +30,5 @@ proto_id = "SCRAMBLE"
 rarity = "C"
 readings = PackedStringArray()
 rule_text = "A corp wedge's jam also lands on the corp wedge on each side of it."
-tags = PackedStringArray("DISRUPT")
+tags = PackedStringArray("DISRUPT", "SPREAD")
 target = "TG_CORP_WEDGE"

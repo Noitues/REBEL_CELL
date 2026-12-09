@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "MARK"
+helps = 0
 hook = "ON_HIT"
 id = &"fw_status_mark"
 leaves = "-1 per hit taken"

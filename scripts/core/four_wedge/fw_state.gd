@@ -33,6 +33,10 @@ var integrity: int = 0
 var integrity_shields: int = 0
 var down: bool = false
 var life: int = 0
+## v22 (ENGINE_ORDER I9): fight inputs for a harder fight (an elite), never change in a fight, not in the digest: every corp wedge has this much more
+## health and max; enrage starts this many turns earlier. 0 = off.
+var corp_hp_bonus: int = 0
+var enrage_shift: int = 0
 ## Talents and implants (v20, ENGINE_ORDER G): the FIGHT-state perk ids held (id -> 1), this turn's counters (emptied when the wheel turns),
 ## this fight's counters, credits the fight earned, and how many cards cost 1 less this turn (CHAIN RUNNER).
 var pk: Dictionary = {}
@@ -91,6 +95,8 @@ func copy() -> FwState:
 	s.integrity_shields = integrity_shields
 	s.down = down
 	s.life = life
+	s.corp_hp_bonus = corp_hp_bonus
+	s.enrage_shift = enrage_shift
 	s.pk = pk.duplicate()
 	s.tk = tk.duplicate()
 	s.fk = fk.duplicate()

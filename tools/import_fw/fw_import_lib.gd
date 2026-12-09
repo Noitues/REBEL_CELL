@@ -35,7 +35,7 @@ const CFG_FIELDS: Dictionary = {
 	"exposed": "exposed", "weakened": "weakened", "exploit": "exploit", "sideEffect": "side_effect",
 	"deadHand": "dead_hand", "deadAir": "dead_air", "suite": "suite", "uqPay": "uq_pay", "firstStrike": "first_strike", "firstStrikeCut": "first_strike_cut",
 	"fragileHp": "fragile_hp", "fragileTurns": "fragile_turns", "wildfire": "wildfire", "corpHp": "corp_hp", "echoHp": "echo_hp", "strikeHp": "strike_hp",
-	"harden": "harden", "doubleTapEnr": "double_tap_enr", "nexusCost": "nexus_cost", "brand": "brand", "brandWeak": "brand_weak", "twinHand": "twin_hand",
+	"harden": "harden", "doubleTapEnr": "double_tap_enr", "nexusCost": "nexus_cost", "brand": "brand", "brandWeak": "brand_weak", "twinHand": "twin_hand", "thorns": "thorns",
 }
 const OWNER_LETTER: Dictionary = {"PLAYER": "P", "CORP": "C"}
 
@@ -147,8 +147,8 @@ func _statuses() -> void:
 	var sts: Dictionary = d["statuses"]
 	for sid in sts.keys():
 		var s: Dictionary = sts[sid]
-		_only(s, ["reading", "family", "leaves", "hook", "sides"], "status " + String(sid))
-		_row("status", String(sid), {"reading": int(s["reading"]), "family": String(s["family"]), "leaves": String(s["leaves"]),
+		_only(s, ["reading", "helps", "family", "leaves", "hook", "sides"], "status " + String(sid))
+		_row("status", String(sid), {"reading": int(s["reading"]), "helps": int(s.get("helps", 0)), "family": String(s["family"]), "leaves": String(s["leaves"]),
 			"hook": String(s["hook"]), "sides": String(s["sides"])})
 	var order: int = 0
 	for st in d["wedge_states"]:

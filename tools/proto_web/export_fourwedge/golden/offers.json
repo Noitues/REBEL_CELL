@@ -16,9 +16,9 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "PAYLOAD",
-    "BATTERY"
+    "BOOTSTRAP"
    ],
    "reward_pool": [
     "BATTERY",
@@ -34,6 +34,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -49,7 +50,7 @@
     "BOOTSTRAP",
     "BATTERY",
     "PAYLOAD",
-    "PROBE"
+    "CORRODE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -59,7 +60,7 @@
     "DETONATE",
     "PAYLOAD",
     "FIRESTORM",
-    "BOMB"
+    "CORRODE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -75,6 +76,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -88,16 +90,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "BATTERY",
     "ALL"
    ],
    "taken": [
     "SURGE",
-    "PROBE"
+    "CORRODE"
    ],
    "after_fight_2": [
-    "BOOTSTRAP",
+    "PROBE",
     "DETONATE",
     "OVERDRIVE",
     "BATTERY"
@@ -116,6 +118,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -139,9 +142,9 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "PAYLOAD",
-    "BATTERY"
+    "BOOTSTRAP"
    ],
    "reward_pool": [
     "BATTERY",
@@ -157,6 +160,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -172,7 +176,7 @@
     "BOOTSTRAP",
     "BATTERY",
     "PAYLOAD",
-    "PROBE"
+    "CORRODE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -182,7 +186,7 @@
     "DETONATE",
     "PAYLOAD",
     "FIRESTORM",
-    "BOMB"
+    "CORRODE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -198,6 +202,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -211,16 +216,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "BATTERY",
     "ALL"
    ],
    "taken": [
     "SURGE",
-    "PROBE"
+    "CORRODE"
    ],
    "after_fight_2": [
-    "BOOTSTRAP",
+    "PROBE",
     "DETONATE",
     "OVERDRIVE",
     "BATTERY"
@@ -239,6 +244,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -262,7 +268,7 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "MEDIC",
+    "TOXIN",
     "OVERDRIVE",
     "FORTIFY"
    ],
@@ -280,6 +286,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -297,7 +304,7 @@
     "FORTIFY",
     "BATTERY",
     "SURGE",
-    "OVERDRAW"
+    "THORNS"
    ],
    "taken": [
     "FORTIFY",
@@ -323,6 +330,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -347,7 +355,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "OVERDRAW",
+    "THORNS",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -366,6 +374,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -523,9 +532,9 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "PAYLOAD",
-    "BATTERY"
+    "BOOTSTRAP"
    ],
    "reward_pool": [
     "BATTERY",
@@ -541,6 +550,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -556,7 +566,7 @@
     "BOOTSTRAP",
     "BATTERY",
     "PAYLOAD",
-    "PROBE"
+    "CORRODE"
    ],
    "taken": [
     "BOOTSTRAP",
@@ -566,7 +576,7 @@
     "DETONATE",
     "PAYLOAD",
     "FIRESTORM",
-    "BOMB"
+    "CORRODE"
    ],
    "reward_pool": [
     "BATTERY",
@@ -582,6 +592,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -595,16 +606,16 @@
    "seed": 3,
    "after_fight_1": [
     "SURGE",
-    "PROBE",
+    "CORRODE",
     "BATTERY",
     "ALL"
    ],
    "taken": [
     "SURGE",
-    "PROBE"
+    "CORRODE"
    ],
    "after_fight_2": [
-    "BOOTSTRAP",
+    "PROBE",
     "DETONATE",
     "OVERDRIVE",
     "BATTERY"
@@ -623,6 +634,7 @@
     "INCUBATE",
     "PAYLOAD",
     "CARRIER",
+    "CORRODE",
     "BOMB",
     "DEADLINE",
     "DETONATE",
@@ -1306,7 +1318,7 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "MEDIC",
+    "TOXIN",
     "OVERDRIVE",
     "FORTIFY"
    ],
@@ -1324,6 +1336,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -1341,7 +1354,7 @@
     "FORTIFY",
     "BATTERY",
     "SURGE",
-    "OVERDRAW"
+    "THORNS"
    ],
    "taken": [
     "FORTIFY",
@@ -1367,6 +1380,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -1391,7 +1405,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "OVERDRAW",
+    "THORNS",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -1410,6 +1424,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -1435,7 +1450,7 @@
    ],
    "after_fight_2": [
     "SURGE",
-    "MEDIC",
+    "TOXIN",
     "OVERDRIVE",
     "FORTIFY"
    ],
@@ -1453,6 +1468,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -1470,7 +1486,7 @@
     "FORTIFY",
     "BATTERY",
     "SURGE",
-    "OVERDRAW"
+    "THORNS"
    ],
    "taken": [
     "FORTIFY",
@@ -1496,6 +1512,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",
@@ -1520,7 +1537,7 @@
     "TRIAGE"
    ],
    "after_fight_2": [
-    "OVERDRAW",
+    "THORNS",
     "OVERDRIVE",
     "SURGE",
     "BATTERY"
@@ -1539,6 +1556,7 @@
     "BULWARK",
     "FORTIFY",
     "COUNTER",
+    "THORNS",
     "OVERDRAW",
     "TRIAGE",
     "LIFELINE",

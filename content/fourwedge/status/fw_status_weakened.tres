@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "JAM"
+helps = 0
 hook = "ON_ACT"
 id = &"fw_status_weakened"
 leaves = "-1 per action it takes"

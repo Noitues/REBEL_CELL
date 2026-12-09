@@ -296,3 +296,47 @@ SEND IT). New turn counters (only set once their rule is on): `tk.r<slot>`, `tk.
    turn that lands on one of your wedges is pushed twice (`tk.twin`); SURGE X twice its energy; OVERDRAW pays once.
    MASTER KEY: target a corp wedge under a needle; its health is set to 0 and it is taken; exhausted. GLITCH: pays its
    cost, nothing else, goes to the discard pile.
+
+## I. Status phase 2 and the tag template v1.3 names (v22): what changed against v21
+
+No old rule changed. A v21 fight that holds none of the two new cards replays the same, except that the board row has
+two more fields.
+
+1. **Data.** `FW.STATUSES` gains `CORRODE` (reading 1, family VIRUS) and `THORNS` (reading 0, `helps: 1`, family
+   REFLECT); the wedge's status store `w.st` gains both counts, cap `stMax`. Two cards: `CORRODE` (a status card with
+   the usual four readings, cost 1, common, a grow card of VIRUS) and `THORNS` (a buff, cost 1, common, a grow card of
+   REFLECT, `only_on` DEFEND). One lever: `thorns` (1). State name `CHARGED` (below). The board row is 23 fields:
+   `..., WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS`.
+2. **`helps`.** A status row with `helps: 1` is a state that helps its wedge. `kinds` (EXPLOIT's count) and AUTO-DOC
+   skip it. Everything else that walks the store treats it like any count (cleared when the wedge changes sides).
+3. **CORRODE: the wedge gains no block** (`gb(t, n)` = 0 while `t.st.CORRODE > 0`, else n). Block it already holds
+   stays. The five places block is gained go through `gb`: a DEFEND action (block and the late kept block), the REFLECT
+   overheal of a HEAL, the card FORTIFY (block and kept block), the enemy power BULKHEAD, the implant SHROUD EMITTER.
+   Not through `gb`: block at the fight's start (RIG, IRON HIDE) and VIRAL LOAD (a wedge that changes sides has no
+   statuses).
+4. **A DEFEND action, new order** (`doAct`): the value is read first (so EXPLOIT counts what the target held), then
+   the status cards the DEFEND holds cleanse and make immune, then the block lands through `gb`. So a DEFEND holding
+   the CORRODE card gives its ally block again. Then, if the DEFEND holds the THORNS card: the target gets
+   `+ thorns` THORNS (cap `stMax`), each action.
+5. **THORNS: a wedge that hits it takes its THORNS count** (`hit`, right after KINETIC WALL, before the drain and
+   reflect guards): `attacker.hp -= target.st.THORNS + EXPOSED of the attacker`, block does not stop it, any hit by
+   another wedge (also a haywire corp wedge on a corp wedge). Not on card damage (SPIKE, FIRESTORM, PAYLOAD), not on
+   OVERPENETRATION's extra hit. An attacker brought to 0 is taken where every action already checks it (end of
+   `doAct`; the target loop stops). The fx row of that hit carries `tn` = the damage returned.
+6. **The tick** (`resolve`): after EXPOSED fades, CORRODE fades by 1 and THORNS fades by 1, on every wedge.
+7. **CHARGED** is TIME BOMB's state with a name, on both sides: a wedge holding `BOMB` sits out and holds `ARMED`
+   instead; `FW.states` lists `CHARGED` while a wedge holds `ARMED`; its next action counts double and uses it up. The
+   rule was already side-blind: a corp wedge given `BOMB` by a script charges the same way. No enemy script uses it
+   yet (designer 2026-12-08: at the enemy pass).
+8. **Names (tag template v1.3), no rule.** A card's `family` is one of the twelve family names, `ENERGY` or `DRAW`
+   (the two pool families: BATTERY, SURGE X, CAPACITOR, OVERDRIVE, FIRST STRIKE / BOOTSTRAP, PROBE, RECYCLE, DEEP
+   SCAN, TWIN SOUL) or `BASIC` (the four basics, AMPLIFIER, HARDWIRE, DEAD HAND, MASTER KEY, GLITCH). `POOL`, `CLASS`
+   and `JUNK` are gone as family values; `JUNK` is a tag on GLITCH. New tags: `SPREAD` (CARRIER, SCRAMBLE, SPREADING
+   BRAND), `INNATE` (FIRST STRIKE). The list `pool` in families.json (what a reward may offer to every class) is
+   unchanged. Perk hook words: `CAPTURE` is `TAKE`, `CLEAR` is `CLEANSE`, `MOVE_CARD` is `MOVE`, `ON_ENEMY_ACTS` is
+   `ON_ACT`. Two words the template does not have yet stay as they are: `PREVENT`, `ON_FIGHT_END`.
+9. **Two fight inputs for a harder fight (an elite), v22b.** `newFight(..., {corpHpBonus, enrageShift})`, both 0 by
+   default, stored as `s.chb` and `s.ens` (outside the digest: they never change in a fight). `corpHpBonus`: a corp
+   wedge starts with `enemy hp (a wall: x2) + corpHp (uq WILDFIRE) + chb` health and max; a wedge the corp takes has
+   max `enemy hp + corpHp + chb` (`cHp`). `enrageShift`: the enrage count in `advance` is
+   `turn - enrageFrom + 1 - FAILSAFE + doubleTapEnr + ens`.

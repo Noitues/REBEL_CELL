@@ -160,7 +160,7 @@
     "filters": [
      "IF_LOW"
     ],
-    "verb": "CAPTURE",
+    "verb": "TAKE",
     "scaler": ""
    }
   },
@@ -194,7 +194,7 @@
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
-    "verb": "MOVE_CARD",
+    "verb": "MOVE",
     "scaler": ""
    }
   },
@@ -822,6 +822,8 @@
  "inputs": {
   "perks": "ids with state FIGHT",
   "holster": "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)",
-  "enBonus": "DEEP WELL: +energy on turn 1"
+  "enBonus": "DEEP WELL: +energy on turn 1",
+  "corpHpBonus": "a harder fight (elite): every corp wedge has that much more health and max health (a wall: double, then + this); a wedge the corp takes back has it too",
+  "enrageShift": "a harder fight (elite): enrage starts that many turns earlier"
  }
 }

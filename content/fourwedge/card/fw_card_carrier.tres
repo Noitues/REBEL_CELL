@@ -30,5 +30,5 @@ proto_id = "CARRIER"
 rarity = "R"
 readings = PackedStringArray()
 rule_text = "A corp wedge that breaks passes its virus to its neighbors."
-tags = PackedStringArray()
+tags = PackedStringArray("SPREAD")
 target = "TG_NO_TARGET"

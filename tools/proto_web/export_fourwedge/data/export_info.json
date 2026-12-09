@@ -1,16 +1,16 @@
 {
- "engine": "v21, twelve families, status phase 1, talents and implants, the 14 uniques 2026-12-07",
- "engine_block_sha256": "8fcf841d9c1b9c22a267f7e3d5b499900abacdcc79aa5315a9984853d1b7b607",
- "cards": 85,
- "statuses": 7,
+ "engine": "v22, twelve families, status phases 1 and 2, talents and implants, the 14 uniques 2026-12-08",
+ "engine_block_sha256": "dbc8c0846ec951e204d1094a17cc3f043a2ff2dcb3cf14e7ffa990d9f85ce4a7",
+ "cards": 87,
+ "statuses": 9,
  "enemies": 6,
  "families": 12,
- "golden_fights": 74,
+ "golden_fights": 75,
  "unique_fights": 14,
- "lever_fights": 7,
+ "lever_fights": 8,
  "perk_fights": 26,
  "perks_fight": 76,
- "golden_steps": 1459,
+ "golden_steps": 1488,
  "candidates": 288,
  "not_covered": []
 }

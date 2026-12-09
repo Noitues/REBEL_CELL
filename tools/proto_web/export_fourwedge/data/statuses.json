@@ -1,5 +1,5 @@
 {
- "note": "statuses = counts on a wedge (w.st), cap status_cap each. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
+ "note": "statuses = counts on a wedge (w.st), cap status_cap each. helps 1 = a state that helps its wedge (THORNS): not a harmful status, so EXPLOIT and AUTO-DOC do not count it. CHARGED is a wedge state (TIME BOMB), not a count. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
  "status_cap": 9,
  "statuses": {
   "VIRUS": {
@@ -50,6 +50,21 @@
    "leaves": "-1 per tick",
    "hook": "ON_HIT, ON_TICK",
    "sides": "BOTH"
+  },
+  "CORRODE": {
+   "reading": 1,
+   "family": "VIRUS",
+   "leaves": "-1 per tick",
+   "hook": "ON_BLOCK_GAIN, ON_TICK",
+   "sides": "BOTH"
+  },
+  "THORNS": {
+   "reading": 0,
+   "helps": 1,
+   "family": "REFLECT",
+   "leaves": "-1 per tick",
+   "hook": "ON_HIT, ON_TICK",
+   "sides": "BOTH"
   }
  },
  "reading_statuses": [
@@ -58,7 +73,8 @@
   "MARK",
   "WEAKENED",
   "TOXIN",
-  "EXPOSED"
+  "EXPOSED",
+  "CORRODE"
  ],
  "wedge_states": [
   {
@@ -140,6 +156,11 @@
    "id": "LEECH",
    "when": "w.dr (DRAIN on the DEFEND that guarded it)",
    "means": "it restores health equal to the damage its block stops"
+  },
+  {
+   "id": "CHARGED",
+   "when": "w.b holds ARMED (the wedge held TIME BOMB and sat out last turn; either side)",
+   "means": "its next action counts double"
   }
  ],
  "other_flags": {

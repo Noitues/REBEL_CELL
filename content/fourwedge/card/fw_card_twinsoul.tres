@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": ""
 }
-family = "CLASS"
+family = "DRAW"
 id = &"fw_card_twinsoul"
 is_status = false
 kind = "KIND_POWER"

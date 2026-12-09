@@ -4,8 +4,9 @@ extends RefCounted
 ## switch is on it makes an adapter (`start`), routes the fight's moves to `move`, and finish_fight reads `result` in place of
 ## the Takeover state. Neither fight knows the other: this class reads the street / operative and FwFight's public API only.
 ## Mapping (seam spec, OVERNIGHT defaults logged in DECISIONS 2026-12-07 FWB9):
-##   - enemy   = FwSeamConfigData table by the node's wheel, for every fight node (FWB16, G1 A: elite and rack nodes too; WARDEN has no
-##               special place); no draw. An elite or rack node is harder by `elite_integrity_malus` (the integrity it starts with).
+##   - enemy   = FwSeamConfigData table by the node's wheel for a plain fight node (no draw). FWB18: an elite or rack node draws from the
+##               elite table instead (`elite_enemies`), and is harder by `elite_integrity_malus` (integrity it starts with, 0 now),
+##               `elite_corp_hp_bonus` and `elite_enrage_shift` (the fight's v22 inputs, 0 now).
 ##   - family  = the family of the operative's signature (its wheel2 core). FWB14 (G2): every operative is drafted with one; an operative
 ##               that holds none (a campaign without wheel2) gets the drafted one by the same seeded rule (FwSignatureDraft), so there
 ##               is no class fallback. Deck = the config starter + the family signature card + one card per CROSS-TRAINED sticker (the
@@ -62,8 +63,13 @@ static func wants(netrun_fight: String, node_type: String) -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE and node_type != StreetNodeState.T_BOSS
 
 
-## The enemy of street node `n` by the seam table of its wheel (FWB16: the same table for plain, elite and rack nodes).
-static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData) -> String:
+## The enemy of street node `n`: a plain fight by the seam table of its wheel; an elite or rack node (FWB18, designer 2026-12-09) from the
+## elite table instead: sorted by id, one pick on the fight's seed `street_seed` (the same seed, the same enemy).
+static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0) -> String:
+	if n.is_elite() and not seam.elite_enemies.is_empty():
+		var ids: Array = Array(seam.elite_enemies)
+		ids.sort()
+		return String(ids[seed_of(street_seed) % ids.size()])
 	return String(seam.enemy_by_arch.get(n.arch, seam.enemy_default))
 
 
@@ -207,7 +213,7 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
-	a.enemy_id = enemy_for(n, seam)
+	a.enemy_id = enemy_for(n, seam, street_seed)
 	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped(), camp_seed)
 	a.family = String(lo["family"])
 	a.unhooked = lo["unhooked"]
@@ -222,7 +228,8 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 		a.integ_start = maxi(1, a.integ_in - seam.elite_integrity_malus) if a.integ_in > 0 else 0
 	var deck: PackedStringArray = lo["deck"]
 	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_start,
-		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"]})
+		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"],
+		"corp_hp_bonus": seam.elite_corp_hp_bonus if n.is_elite() else 0, "enrage_shift": seam.elite_enrage_shift if n.is_elite() else 0})
 	return a
 
 
