@@ -19545,3 +19545,7 @@ Port reading:
 3. No repeat talent offers: confirmed.
 4. U_DEAD (DEAD HAND) and U_KEY (MASTER KEY) are unique cards: they stay offerable (FWB16 rank fix confirmed). The unique
    offer is still limited by uniquePerCampaign, so no other change.
+
+## 2026-12-09: Elite integrity handicap removed (designer)
+Asked "Remove the -3 starting-integrity handicap from elite fights?"; designer: "Yes, remove it". elite_integrity_malus = 0
+(confirms the port reading above; elite difficulty comes from the elite enemy set).
