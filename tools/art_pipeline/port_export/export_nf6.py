@@ -71,7 +71,7 @@ def do_sheet():
     all6 = W("pw_nf6_1x.png")
     pics, cards, wild = W("exp_pics.png"), W("exp_cards.png"), W("exp_wild.png")
     SW = 2420
-    H = 40 + 30 + 2 * 150 + 20 + 30 + 6 * 288 + 20 + 30 + 190 + 410 + 410 + 80
+    H = 40 + 30 + 2 * 150 + 20 + 30 + 6 * 288 + 20 + 30 + 190 + 410 + 410 + 110
     sh = Image.new("RGB", (SW, H), bg)
     d = ImageDraw.Draw(sh)
 
@@ -110,6 +110,9 @@ def do_sheet():
     d.text((pad, y - 8), "WILDFIRE: as built (+SWORD for EXPOSED) | with A | B | C | D", fill=(142, 152, 168), font=f2)
     paste(wild, pad, y + 16)
     y += 420
+    d.text((pad, y), "v22 lobes check (CARD_FACE_TEXT.md): WEAKENED, TOXIN, EXPOSED = +1 / IMMUNE / CLEANSE / x2. Current clovers MATCH: N = the status glyph (the ATTACK leaf shows the status icon, not '1', as VIRUS and JAM), E IMMUNE, S CLEANSE, W x2. "
+           "Candidate A-D replaces only the EXPOSED N glyph (MARK colour, not the crosshair); clovers not redrawn.", fill=(191, 240, 160), font=f2)
+    y += 30
     d.text((pad, y), "family tint colours (NF4 preview C, stand-ins marked *): " + e4.FAMS.replace("no colour of their own (fallback used)", "* stand-ins"), fill=(142, 152, 168), font=f2)
     sh = sh.crop((0, 0, SW, y + 40))
     sh.save(os.path.join(OUT, "sheet.png"))
