@@ -6085,3 +6085,15 @@ Designer's words:
 - 2A: THORNS keeps the ENEMY (<) NE mark, as COUNTERMEASURE (it hurts whoever hits it).
 - 3A: make the wheel status stickers for WEAKENED, TOXIN and EXPOSED now (filled = harms; each with its card glyph and its
   family colour: WEAKENED = JAM, TOXIN = DRAIN, EXPOSED = MARK). Brief NF9.
+
+## 2026-12-09 Designer: harm-sticker icon colour and crowded-wedge chip layout
+Designer's words (answer to "How should the two open look questions go?"):
+> 1A 2A
+
+- 1A: every harm (filled) wheel status sticker draws its icon in its family colour (one colour per family, designer
+  2026-12-06): VIRUS, JAM, MARK and CORRODE are recoloured from white to match WEAKENED / TOXIN / EXPOSED. Where the icon
+  colour equals the rim colour (e.g. EXPOSED / MARK red), use a lighter tint of the family colour so it stays readable.
+  Brief NF10. TOXIN's DRAIN colour stays a stand-in.
+- 2A: when a wedge carries more than one status chip, the chips stack in one column on the wedge's centre line, from the
+  rim toward the hub; with more than 3 chips each chip shrinks to 80 %. Chips never cross into a neighbouring wedge.
+  Built by the port (Godot owns placement).
