@@ -12,3 +12,4 @@ Decisions: authority relayed by the port session (designer to it: "act on my beh
 
 ## Heartbeat
 - 2026-12-08: NF1 done (fw1 be9cd1c93, art-pass d6723054): 20 faces, kit 85 cards, sheet D:/rc_tmp/critic/nf1/sheet.png; logged in DECISIONS.
+- 2026-12-08: NF2 done (fw1 bd457316d, art-pass 9d26878e): EXPOSED_V21 proposal (locked EXPOSED kept), POWERS + TOXIN icons; logged.

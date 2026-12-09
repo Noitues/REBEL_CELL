@@ -6010,3 +6010,13 @@ to 5 px; SPILL kept as is.
 - Open for the designer: the Q cards' COST clauses are on no face (no-words rule); v21 EXPOSED is now a status clover
   but its locked face is still the old power (SHORT CIRCUIT now uses that face); WILDFIRE shows EXPOSED as +SWORD.
 - Commits: art/fw1 be9cd1c93, art-pass d6723054 (port kit now 85 cards).
+
+## 2026-12-08 NF2: EXPOSED v21 status clover as a proposal; POWERS + TOXIN icons (OVERNIGHT default, designer to confirm)
+- The port session (acting for the designer overnight) proposed as default: redraw EXPOSED as a status clover per v21,
+  SHORT CIRCUIT keeps the old power face. The orchestrator did not replace the locked EXPOSED face (CARD_LOCK #29, a
+  designer lock; an overnight default never overrides a ruling): the clover is in the kit as proposal `EXPOSED_V21`
+  (`"proposal_for": "EXPOSED"`), the locked EXPOSED entries are unchanged. Designer to pick.
+- EXPOSED_V21: status clover in the WEAKENED / TOXIN layout: N MARK crosshair, E cleanse, S immune, W x2. "Fades by 1 each
+  turn" has no glyph (no words). If taken, WILDFIRE could show EXPOSED as MARK instead of +SWORD (not redrawn).
+- refs/icons gets picto_POWERS and picto_TOXIN (135 icons; the other 133 unchanged).
+- Commits: art/fw1 bd457316d, art-pass b71cbea6 + 9d26878e. Sheet D:/rc_tmp/critic/nf2/sheet.png.
