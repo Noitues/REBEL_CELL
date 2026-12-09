@@ -19594,3 +19594,9 @@ Asked "Four-wedge wins pay a flat 6 credits, elites 10?"; designer: "Yes, 6 and 
 fight on a normal street node pays 6 credits, on an elite or rack node 10, on top of the fight's own HEADHUNTER / TILL
 credits (s.cred). A loss pays 0. Boss nodes keep their own reward (no flat credit). Both numbers live in
 fw_seam_config (win_credits / elite_win_credits). Slice: FWB23.
+
+## 2026-12-09: Crowded wedge status chips in one column (designer 2A, relayed by art-pass, art DECISIONS f4ecbbd8)
+When a wedge carries more than one status chip, the chips stack in a single column on the wedge's center line, from the
+rim toward the hub (replaces the side-by-side fan 15.5 deg apart). More than 3 chips: each chip at 80 %. A chip never
+crosses into a neighboring wedge. Godot owns placement (FwWheelSvg). Slice: FWB24. Ruling 1A (harm sticker icons in
+their family color) is art NF10; its drop replaces the VIRUS / JAM / MARK / CORRODE sticker files.
