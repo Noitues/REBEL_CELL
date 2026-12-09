@@ -6097,3 +6097,14 @@ Designer's words (answer to "How should the two open look questions go?"):
 - 2A: when a wedge carries more than one status chip, the chips stack in one column on the wedge's centre line, from the
   rim toward the hub; with more than 3 chips each chip shrinks to 80 %. Chips never cross into a neighbouring wedge.
   Built by the port (Godot owns placement).
+
+## 2026-12-09 Designer: FWB24 review (MARK / EXPOSED pink kept; try chips overlapping along the rim)
+Designer's words:
+> Pink is good for mark and exposed.
+> Can we try to stack slightly overlapping along the rim?
+
+- MARK and EXPOSED harm-sticker icons keep the light tint #ff7f9f (MARK red mixed 40 % with white), not the full red.
+- Crowded wedge (trial, revisits 2A): status chips sit in one row along the wedge's rim, following the arc, each chip
+  slightly overlapping the one before it like stickers slapped on in a row. Target: the attack icon, its value and the HP
+  number stay fully visible; chips never cross into a neighbouring wedge. Not: the centre-line column that covered the
+  attack icon (FWB24). Overlap and any shrink so 2-6 chips fit are the port's to tune; shown to the designer before locking.
