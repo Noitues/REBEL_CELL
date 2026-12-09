@@ -22,7 +22,7 @@ const OPERATIVE_RECT := Rect2(48, 868, 308, 124)
 const SEND_RECT := Rect2(1468, 892, 350, 136)
 const LEGEND_AT := Vector2(1560, 72)
 const LEGEND_ROW := 32.0
-const END_RECT := Rect2(660, 380, 600, 260)
+const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
 const PANEL_BORDER := 4
 
@@ -38,7 +38,8 @@ var send_button: Button = null
 ## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
 var end_button: Button = null
 var end_panel: PanelContainer = null
-var end_label: Label = null
+## FWB19: the VICTORY / DEFEAT stencil stamp over the wheel.
+var end_stamp: FwEndStamp = null
 var reason_label: Label = null
 var _labels: Dictionary = {}
 var _hand: Array[Dictionary] = []
@@ -180,8 +181,6 @@ func _build_panels() -> void:
 	var endv := VBoxContainer.new()
 	endv.alignment = BoxContainer.ALIGNMENT_CENTER
 	end_panel.add_child(endv)
-	end_label = _label("EndTitle", endv, 64, paper, "Bungee")
-	end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label("EndSub", endv, 18, dim).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var again := Button.new()
 	again.name = "NewFight"
@@ -190,7 +189,12 @@ func _build_panels() -> void:
 	again.pressed.connect(func() -> void: new_fight_pressed.emit())
 	endv.add_child(again)
 	end_button = again
-	frame.move_child(overlay, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
+	end_stamp = FwEndStamp.new()
+	end_stamp.name = "EndStamp"
+	end_stamp.size = FRAME
+	frame.add_child(end_stamp)
+	frame.move_child(overlay, end_panel.get_index())
+	frame.move_child(end_stamp, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
 
 
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.
@@ -209,6 +213,7 @@ func play_send_it(pb: FwSenditPlayback) -> void:
 	overlay.queue_redraw()
 	send_button.disabled = true
 	end_panel.visible = false
+	end_stamp.clear()
 	player.start(pb, wheel)
 
 
@@ -220,6 +225,7 @@ func is_playing() -> bool:
 func _on_playback_finished() -> void:
 	send_button.disabled = _outcome != ""
 	end_panel.visible = _outcome != ""
+	_show_stamp()
 	playback_finished.emit()
 
 
@@ -240,10 +246,21 @@ func show_hud(d: Dictionary) -> void:
 	_outcome = outcome
 	send_button.disabled = outcome != "" or is_playing()
 	end_panel.visible = outcome != "" and not is_playing()
-	end_label.text = TextDb.mark("VICTORY") if outcome == "win" else TextDb.mark("DEFEAT")
+	_show_stamp()
 	(_labels["EndSub"] as Label).text = String(d.get("end_sub", ""))
 	overlay.queue_redraw()
 	_show_hand(d.get("hand", []), int(d.get("picked", -1)))
+
+
+## FWB19: the stamp plays once when the end shows (a fight that is not over, or a SEND IT still playing, shows none).
+func _show_stamp() -> void:
+	var word: String = "" if _outcome == "" else ("VICTORY" if _outcome == "win" else "DEFEAT")
+	if word == "" or is_playing():
+		end_stamp.clear()
+		return
+	if end_stamp.visible and end_stamp.word == word:
+		return
+	end_stamp.play(word, Motion.animating())
 
 
 func _show_hand(hand: Array, picked: int) -> void:
