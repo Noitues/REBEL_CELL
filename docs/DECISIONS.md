@@ -19425,3 +19425,11 @@ no generated content and no Takeover internal changed.
 - **Finding (existing roll, not changed):** `RewardRules.unique_roll` ranks a unique +2 for the runner's class and +1 more when its build is a real build; U_DEAD and U_KEY
   (build "CLASS") score 2 where their class mates score 3, so with `uniqueOffer` 3 they stay off the offer unless the roll's list is uncut (tested at uniqueOffer 14).
   Left as the campaign has it ("at its odds"); the designer may want them ranked with their class.
+
+## 2026-12-08 FWB15: four-wedge in-game art review (kit refresh, faces, integrity read at 15)
+Branch port-b/fwb15 from port-campaign-b @ bf4b46cee. tools/fw_lab/kit refreshed from art-pass 9d26878e (art NF1 + NF2): cards_layout.json /
+cards_layers.json (86 entries), vector layers of all 86 cards, picto_POWERS / picto_TOXIN, bands_v3, README. The 65 locked entries are byte-equal to
+the old kit (none differ). The fight scene draws the kit face for every card (it already read the kit by id); EXPOSED keeps its locked face,
+EXPOSED_V21 appears only on the faces strip, labelled proposal. Integrity at scale 15: the read is one number beside the heart (not a pip row; the
+pips are energy), it fits at 15 and 1; the only change is the number is clamped at 0 (a lost fight showed -1). Captures: tools/fw_lab/fw_faces_capture,
+fw_campaign_capture (sheet D:/rc_tmp/captures/fwb_art/sheet.png, faces.png, NOTES.md).

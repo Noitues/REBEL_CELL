@@ -12679,6 +12679,4750 @@
      "frame_y": -160.0
     }
    ]
+  },
+  {
+   "id": "KWALL",
+   "name": "KINETIC WALL",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@HASBLOCK",
+    "@UTURN"
+   ],
+   "rows": null,
+   "line": "BLOCKED HIT RETURNS",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "KWALL",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      53.89,
+      42.44,
+      181.96,
+      237.8
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@HASBLOCK",
+       "@UTURN"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      97.01,
+      149.61,
+      98.62,
+      41.78
+     ],
+     "colour": null,
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "HASBLOCK",
+      "x": -36.72,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 114.4,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      97.01,
+      149.61,
+      34.82,
+      41.78
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": -47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "UTURN",
+      "x": 36.72,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 173.6,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      160.81,
+      151.93,
+      34.82,
+      37.14
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "KINETIC WALL",
+      "fs": 28.276955602537,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      53.89,
+      206.11,
+      181.96,
+      74.13
+     ],
+     "colour": "#ff9a1f",
+     "size": 22.79,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 5,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "ULINE",
+   "name": "UNBROKEN LINE",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "1",
+    "@UP",
+    "@FLAG"
+   ],
+   "rows": null,
+   "line": "+1 PER TAKE",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "ULINE",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      51.13,
+      42.44,
+      187.15,
+      236.81
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "1",
+       "@UP",
+       "@FLAG"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      88.04,
+      130.78,
+      115.67,
+      72
+     ],
+     "colour": null,
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "1",
+      "x": -59.16,
+      "y": 30,
+      "w": 41.76,
+      "h": 60.32,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 96.32,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      88.04,
+      130.78,
+      16.48,
+      72
+     ],
+     "colour": "#ff9a1f",
+     "size": 48.62,
+     "slot": "free",
+     "frame_x": -76.9,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "UP",
+      "x": -5.915999999999993,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 139.23,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      123.35,
+      148.55,
+      31.79,
+      37.4
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": -7.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "FLAG",
+      "x": 53.244000000000014,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 186.91,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      172.85,
+      149.48,
+      30.85,
+      38.33
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 69.2,
+     "frame_y": 39.0
+    },
+    {
+     "i": 5,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "UNBROKEN LINE",
+      "fs": 26.123046875,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      51.13,
+      206.71,
+      187.15,
+      72.55
+     ],
+     "colour": "#ff9a1f",
+     "size": 21.06,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 6,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "DEADHAND",
+   "name": "DEAD HAND",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "@PLAYW",
+     "@FLAG"
+    ],
+    [
+     "3",
+     "%ATTACK",
+     "@SPREAD"
+    ]
+   ],
+   "line": "LOST WEDGE: 3 TO NEIGHBORS",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "DEADHAND",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      49.86,
+      42.44,
+      190.22,
+      243.47
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@PLAYW",
+       "@FLAG"
+      ],
+      "x": 0,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 144,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      108.52,
+      125.13,
+      67.96,
+      32.91
+     ],
+     "colour": "#4fa3ff",
+     "size": 37.37,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -3.9
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "PLAYW",
+      "x": -23.6436,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 124.94,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      108.52,
+      125.13,
+      32.91,
+      32.91
+     ],
+     "colour": "#4fa3ff",
+     "size": 37.37,
+     "slot": "centre",
+     "frame_x": -30.7,
+     "frame_y": -3.9
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "FLAG",
+      "x": 23.6436,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 163.06,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      151.8,
+      126.62,
+      24.68,
+      30.67
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "centre",
+     "frame_x": 30.7,
+     "frame_y": -3.9
+    },
+    {
+     "i": 4,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "3",
+       "%ATTACK",
+       "@SPREAD"
+      ],
+      "x": 0,
+      "y": 54.975,
+      "s": 46.36
+     },
+     "cx": 144,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      93.77,
+      158.66,
+      101.02,
+      57
+     ],
+     "colour": "#ff4a77",
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 71.5
+    },
+    {
+     "i": 5,
+     "kind": "number",
+     "parent": 4,
+     "args": {
+      "value": "3",
+      "x": -47.2872,
+      "y": 54.975,
+      "w": 33.3792,
+      "h": 48.2144,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 105.89,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      93.77,
+      158.66,
+      24.22,
+      57
+     ],
+     "colour": "#ff9a1f",
+     "size": 38.86,
+     "slot": "free",
+     "frame_x": -61.5,
+     "frame_y": 71.5
+    },
+    {
+     "i": 6,
+     "kind": "leaf",
+     "parent": 4,
+     "args": {
+      "key": "ATTACK",
+      "x": -4.728719999999996,
+      "y": 54.975,
+      "s": 42.6512
+     },
+     "cx": 140.19,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      122.96,
+      171.08,
+      34.42,
+      34.42
+     ],
+     "colour": "#ff4a77",
+     "size": 34.38,
+     "slot": "free",
+     "frame_x": -6.1,
+     "frame_y": 71.5
+    },
+    {
+     "i": 7,
+     "kind": "picto",
+     "parent": 4,
+     "args": {
+      "key": "SPREAD",
+      "x": 42.55848,
+      "y": 54.975,
+      "s": 46.36
+     },
+     "cx": 178.3,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      161.88,
+      173.37,
+      32.91,
+      30.29
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": 55.3,
+     "frame_y": 71.5
+    },
+    {
+     "i": 8,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "DEAD HAND",
+      "fs": 37.5,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      49.86,
+      200.18,
+      190.22,
+      85.73
+     ],
+     "colour": "#ff9a1f",
+     "size": 30.22,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 9,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "DEADAIR",
+   "name": "DEAD AIR",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "@JAM"
+    ],
+    [
+     "2",
+     "%ATTACK"
+    ]
+   ],
+   "line": "STILL JAMMED: 2 DMG",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "DEADAIR",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      63.28,
+      42.44,
+      163.38,
+      240.13
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@JAM"
+      ],
+      "x": 0,
+      "y": -6.024999999999999,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 139.14,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      126.67,
+      125.13,
+      33.84,
+      28.06
+     ],
+     "colour": null,
+     "size": 41.3,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -7.8
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "JAM",
+      "x": 0,
+      "y": -6.024999999999999,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 139.14,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      126.67,
+      125.13,
+      33.84,
+      28.06
+     ],
+     "colour": "#ffffff",
+     "size": 41.3,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -7.8
+    },
+    {
+     "i": 3,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "2",
+       "%ATTACK"
+      ],
+      "x": 0,
+      "y": 58.025,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      109.95,
+      157.85,
+      69.92,
+      63
+     ],
+     "colour": "#ff4a77",
+     "size": 41.3,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 75.4
+    },
+    {
+     "i": 4,
+     "kind": "number",
+     "parent": 3,
+     "args": {
+      "value": "2",
+      "x": -26.132399999999997,
+      "y": 58.025,
+      "w": 36.8928,
+      "h": 53.28960000000001,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 122.94,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      109.95,
+      157.85,
+      26.03,
+      63
+     ],
+     "colour": "#ff9a1f",
+     "size": 42.95,
+     "slot": "free",
+     "frame_x": -34.0,
+     "frame_y": 75.4
+    },
+    {
+     "i": 5,
+     "kind": "leaf",
+     "parent": 3,
+     "args": {
+      "key": "ATTACK",
+      "x": 20.905920000000005,
+      "y": 58.025,
+      "s": 47.140800000000006
+     },
+     "cx": 160.85,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      141.82,
+      171.81,
+      38.04,
+      37.96
+     ],
+     "colour": "#ff4a77",
+     "size": 38,
+     "slot": "free",
+     "frame_x": 27.2,
+     "frame_y": 75.4
+    },
+    {
+     "i": 6,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "DEAD AIR",
+      "fs": 37.5,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      63.28,
+      203.53,
+      163.38,
+      79.04
+     ],
+     "colour": "#ff9a1f",
+     "size": 30.22,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "DOUBLETAP",
+   "name": "DOUBLE TAP",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@CLOCK",
+    "\u00d72"
+   ],
+   "rows": null,
+   "line": "LATE \u00d72",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "DOUBLETAP",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      52.84,
+      42.44,
+      184.04,
+      240.7
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@CLOCK",
+       "\u00d72"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      81.1,
+      128.75,
+      122.88,
+      75
+     ],
+     "colour": null,
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "CLOCK",
+      "x": -51.40799999999999,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 102.57,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      81.1,
+      146.71,
+      42.94,
+      42.94
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": -66.8,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "\u00d72",
+      "x": 36.720000000000006,
+      "y": 30,
+      "w": 79.2,
+      "h": 74.88,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 173.6,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      143.18,
+      128.75,
+      60.8,
+      75
+     ],
+     "colour": "#ff9a1f",
+     "size": 60.35,
+     "slot": "free",
+     "frame_x": 47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "DOUBLE TAP",
+      "fs": 33.860759493670884,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      52.84,
+      202.74,
+      184.04,
+      80.41
+     ],
+     "colour": "#ff9a1f",
+     "size": 27.29,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 5,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "ECHO",
+   "name": "ECHO CHAMBER",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@POWERS",
+    "\u00d72"
+   ],
+   "rows": null,
+   "line": "POWER NUMBERS \u00d72",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "ECHO",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      50.98,
+      42.44,
+      187.68,
+      238.52
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@POWERS",
+       "\u00d72"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      84,
+      128.75,
+      119.98,
+      75
+     ],
+     "colour": null,
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "POWERS",
+      "x": -51.40799999999999,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 102.57,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      84,
+      143.81,
+      37.14,
+      46.44
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": -66.8,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "\u00d72",
+      "x": 36.720000000000006,
+      "y": 30,
+      "w": 79.2,
+      "h": 74.88,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 173.6,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      143.18,
+      128.75,
+      60.8,
+      75
+     ],
+     "colour": "#ff9a1f",
+     "size": 60.35,
+     "slot": "free",
+     "frame_x": 47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "ECHO CHAMBER",
+      "fs": 28.276955602537,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      50.98,
+      205.41,
+      187.68,
+      75.56
+     ],
+     "colour": "#ff9a1f",
+     "size": 22.79,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 5,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "FIRSTSTRIKE",
+   "name": "FIRST STRIKE",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "6",
+     "@BOLT",
+     "@NOWS"
+    ],
+    [
+     "2",
+     "@BOLT",
+     "@NEXTS"
+    ]
+   ],
+   "line": "+6 ENERGY \u00b7 THEN 2 A TURN",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "FIRSTSTRIKE",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      57.23,
+      42.44,
+      175.21,
+      236.96
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "6",
+       "@BOLT",
+       "@NOWS"
+      ],
+      "x": 0,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 144,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      93.9,
+      111.91,
+      95.66,
+      57
+     ],
+     "colour": null,
+     "size": 37.37,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -3.9
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "6",
+      "x": -47.2872,
+      "y": -2.9750000000000014,
+      "w": 33.3792,
+      "h": 48.2144,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 105.89,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      93.9,
+      111.91,
+      23.95,
+      57
+     ],
+     "colour": "#ff9a1f",
+     "size": 38.86,
+     "slot": "free",
+     "frame_x": -61.5,
+     "frame_y": -3.9
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "BOLT",
+      "x": -4.728719999999996,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 140.19,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      131.24,
+      125.87,
+      18.7,
+      31.41
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "centre",
+     "frame_x": -6.1,
+     "frame_y": -3.9
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "NOWS",
+      "x": 42.55848,
+      "y": -2.9750000000000014,
+      "s": 46.36
+     },
+     "cx": 178.3,
+     "cy": 141.6,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      167.12,
+      129.61,
+      22.44,
+      23.19
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": 55.3,
+     "frame_y": -3.9
+    },
+    {
+     "i": 5,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "2",
+       "@BOLT",
+       "@NEXTS"
+      ],
+      "x": 0,
+      "y": 54.975,
+      "s": 46.36
+     },
+     "cx": 144,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      94.1,
+      158.66,
+      95.45,
+      57
+     ],
+     "colour": null,
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 71.5
+    },
+    {
+     "i": 6,
+     "kind": "number",
+     "parent": 5,
+     "args": {
+      "value": "2",
+      "x": -47.2872,
+      "y": 54.975,
+      "w": 33.3792,
+      "h": 48.2144,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 105.89,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      94.1,
+      158.66,
+      23.55,
+      57
+     ],
+     "colour": "#ff9a1f",
+     "size": 38.86,
+     "slot": "free",
+     "frame_x": -61.5,
+     "frame_y": 71.5
+    },
+    {
+     "i": 7,
+     "kind": "picto",
+     "parent": 5,
+     "args": {
+      "key": "BOLT",
+      "x": -4.728719999999996,
+      "y": 54.975,
+      "s": 46.36
+     },
+     "cx": 140.19,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      131.24,
+      172.62,
+      18.7,
+      31.41
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": -6.1,
+     "frame_y": 71.5
+    },
+    {
+     "i": 8,
+     "kind": "picto",
+     "parent": 5,
+     "args": {
+      "key": "NEXTS",
+      "x": 42.55848,
+      "y": 54.975,
+      "s": 46.36
+     },
+     "cx": 178.3,
+     "cy": 188.31,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      165.62,
+      177.86,
+      23.93,
+      20.94
+     ],
+     "colour": "#ffffff",
+     "size": 37.37,
+     "slot": "free",
+     "frame_x": 55.3,
+     "frame_y": 71.5
+    },
+    {
+     "i": 9,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "FIRST STRIKE",
+      "fs": 28.276955602537,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      57.23,
+      206.96,
+      175.21,
+      72.45
+     ],
+     "colour": "#ff9a1f",
+     "size": 22.79,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 10,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "NEXUS",
+   "name": "CROSSFIRE NEXUS",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "%ATTACK",
+    "%ATTACK",
+    "@TARGET"
+   ],
+   "rows": null,
+   "line": "NEIGHBOR'S TARGETS TOO",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "NEXUS",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      54.19,
+      42.44,
+      180.7,
+      234.05
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "%ATTACK",
+       "%ATTACK",
+       "@TARGET"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      74.85,
+      146.66,
+      135.57,
+      43.04
+     ],
+     "colour": "#ff4a77",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "leaf",
+     "parent": 1,
+     "args": {
+      "key": "ATTACK",
+      "x": -59.16000000000001,
+      "y": 30,
+      "s": 53.36
+     },
+     "cx": 96.32,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      74.85,
+      146.66,
+      43.04,
+      43.04
+     ],
+     "colour": "#ff4a77",
+     "size": 43.01,
+     "slot": "free",
+     "frame_x": -76.9,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "leaf",
+     "parent": 1,
+     "args": {
+      "key": "ATTACK",
+      "x": -3.552713678800501e-15,
+      "y": 30,
+      "s": 53.36
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      122.48,
+      146.66,
+      43.04,
+      43.04
+     ],
+     "colour": "#ff4a77",
+     "size": 43.01,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "TARGET",
+      "x": 59.16,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 191.68,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      173.02,
+      149.48,
+      37.4,
+      37.4
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 76.9,
+     "frame_y": 39.0
+    },
+    {
+     "i": 5,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "CROSSFIRE NEXUS",
+      "fs": 22.669491525423727,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      54.19,
+      208.42,
+      180.7,
+      68.07
+     ],
+     "colour": "#ff9a1f",
+     "size": 18.27,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 6,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "MASTERKEY",
+   "name": "MASTER KEY",
+   "family": "NOW",
+   "title_colour": "#e4ff1a",
+   "cost": "1",
+   "timing": "NOW",
+   "kind": "NOW",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@NEEDLE",
+    "@FLAG"
+   ],
+   "rows": null,
+   "line": "TAKE",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "MASTERKEY",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      15.01,
+      78.39,
+      255.25,
+      191.8
+     ],
+     "colour": "#e4ff1a",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@NEEDLE",
+       "@FLAG"
+      ],
+      "x": -65,
+      "y": 10,
+      "s": 58
+     },
+     "cx": 89.19,
+     "cy": 152.43,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      41.74,
+      129.94,
+      90.02,
+      43.04
+     ],
+     "colour": null,
+     "size": 48.91,
+     "slot": "free",
+     "frame_x": -88.4,
+     "frame_y": 13.6
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "NEEDLE",
+      "x": -94.58,
+      "y": 10,
+      "s": 58
+     },
+     "cx": 64.25,
+     "cy": 152.43,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      41.74,
+      129.94,
+      44.99,
+      38.15
+     ],
+     "colour": "#ffffff",
+     "size": 48.91,
+     "slot": "leaf_STATUS",
+     "frame_x": -128.6,
+     "frame_y": 13.6
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "FLAG",
+      "x": -35.42,
+      "y": 10,
+      "s": 58
+     },
+     "cx": 114.13,
+     "cy": 152.43,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      99.48,
+      132.87,
+      32.28,
+      40.1
+     ],
+     "colour": "#ffffff",
+     "size": 48.91,
+     "slot": "free",
+     "frame_x": -48.2,
+     "frame_y": 13.6
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "MASTER KEY",
+      "fs": 32.91139240506329,
+      "col": "#e4ff1a",
+      "rot": -12,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 152.43,
+     "cy": 231.69,
+     "scale": 0.84,
+     "rot_deg": -12,
+     "bbox": [
+      59.11,
+      194.72,
+      188.35,
+      75.47
+     ],
+     "colour": "#e4ff1a",
+     "size": 27.75,
+     "slot": "leaf_DEFEND",
+     "frame_x": 13.6,
+     "frame_y": 141.4
+    },
+    {
+     "i": 5,
+     "kind": "mark",
+     "parent": null,
+     "args": {
+      "key": "EXHAUST",
+      "x": -156,
+      "y": 154,
+      "s": 0.9
+     },
+     "cx": 47.28,
+     "cy": 239.48,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      33.16,
+      219.26,
+      28.15,
+      39.06
+     ],
+     "colour": "#d9dde4",
+     "size": 0.56,
+     "slot": "SW",
+     "frame_x": -156.0,
+     "frame_y": 154.0
+    },
+    {
+     "i": 6,
+     "kind": "mark",
+     "parent": null,
+     "args": {
+      "key": "NOW",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      227.99,
+      21.14,
+      37.73,
+      38.75
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "BRAND",
+   "name": "SPREADING BRAND",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@MARK",
+    "@PIN",
+    "@SPREAD"
+   ],
+   "rows": null,
+   "line": "MARK STAYS \u00b7 SPREADS",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "BRAND",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      50.55,
+      42.44,
+      187.88,
+      234.96
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@MARK",
+       "@PIN",
+       "@SPREAD"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      76.65,
+      147.61,
+      135.63,
+      41.14
+     ],
+     "colour": null,
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "MARK",
+      "x": -59.16000000000001,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 96.32,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      76.65,
+      148.55,
+      39.27,
+      39.27
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": -76.9,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "PIN",
+      "x": -3.552713678800501e-15,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      124.1,
+      147.61,
+      32.06,
+      41.14
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "SPREAD",
+      "x": 59.16,
+      "y": 30,
+      "s": 58
+     },
+     "cx": 191.68,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      171.15,
+      149.48,
+      41.14,
+      37.87
+     ],
+     "colour": "#ffffff",
+     "size": 46.75,
+     "slot": "free",
+     "frame_x": 76.9,
+     "frame_y": 39.0
+    },
+    {
+     "i": 5,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "SPREADING BRAND",
+      "fs": 22.669491525423727,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      50.55,
+      207.54,
+      187.88,
+      69.86
+     ],
+     "colour": "#ff9a1f",
+     "size": 18.27,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 6,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "PLAGUEHEART",
+   "name": "PLAGUE HEART",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@VIRUS",
+    "%ATTACK"
+   ],
+   "rows": null,
+   "line": "TICKS ARE HITS",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "PLAGUEHEART",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      52.46,
+      42.44,
+      184.7,
+      238.15
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@VIRUS",
+       "%ATTACK"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      83.48,
+      140.16,
+      116.78,
+      56.34
+     ],
+     "colour": "#ff4a77",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "VIRUS",
+      "x": -36.72,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 114.4,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      83.48,
+      140.16,
+      61.89,
+      56.34
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": -47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "leaf",
+     "parent": 1,
+     "args": {
+      "key": "ATTACK",
+      "x": 36.72,
+      "y": 30,
+      "s": 66.24000000000001
+     },
+     "cx": 173.6,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      146.9,
+      141.5,
+      53.36,
+      53.36
+     ],
+     "colour": "#ff4a77",
+     "size": 53.39,
+     "slot": "free",
+     "frame_x": 47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "PLAGUE HEART",
+      "fs": 28.276955602537,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      52.46,
+      205.78,
+      184.7,
+      74.82
+     ],
+     "colour": "#ff9a1f",
+     "size": 22.79,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 5,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "TSUITE",
+   "name": "TARGETING SUITE",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "@NUDGE",
+     "@NEEDLE"
+    ],
+    [
+     "2",
+     "%ATTACK"
+    ]
+   ],
+   "line": "LANDS UNDER NEEDLE: 2 DMG",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "TSUITE",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      54.89,
+      42.44,
+      179.23,
+      233.87
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@NUDGE",
+       "@NEEDLE"
+      ],
+      "x": 0,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      104.58,
+      122.28,
+      77.58,
+      31.47
+     ],
+     "colour": null,
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -5.9
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "NUDGE",
+      "x": -24.887999999999998,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 123.94,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      104.58,
+      124.64,
+      38.94,
+      29.11
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": -32.4,
+     "frame_y": -5.9
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "NEEDLE",
+      "x": 24.887999999999998,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 164.06,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      145.98,
+      122.28,
+      36.19,
+      30.68
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": 32.4,
+     "frame_y": -5.9
+    },
+    {
+     "i": 4,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "2",
+       "%ATTACK"
+      ],
+      "x": 0,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      111.55,
+      157.75,
+      66.63,
+      61
+     ],
+     "colour": "#ff4a77",
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 73.5
+    },
+    {
+     "i": 5,
+     "kind": "number",
+     "parent": 4,
+     "args": {
+      "value": "2",
+      "x": -24.888,
+      "y": 56.5,
+      "w": 35.135999999999996,
+      "h": 50.751999999999995,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 123.94,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      111.55,
+      157.75,
+      24.77,
+      61
+     ],
+     "colour": "#ff9a1f",
+     "size": 40.91,
+     "slot": "free",
+     "frame_x": -32.4,
+     "frame_y": 73.5
+    },
+    {
+     "i": 6,
+     "kind": "leaf",
+     "parent": 4,
+     "args": {
+      "key": "ATTACK",
+      "x": 19.910399999999996,
+      "y": 56.5,
+      "s": 44.896
+     },
+     "cx": 160.05,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      141.99,
+      171.48,
+      36.19,
+      36.19
+     ],
+     "colour": "#ff4a77",
+     "size": 36.19,
+     "slot": "free",
+     "frame_x": 25.9,
+     "frame_y": 73.5
+    },
+    {
+     "i": 7,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "TARGETING SUITE",
+      "fs": 22.669491525423727,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      54.89,
+      208.62,
+      179.23,
+      67.7
+     ],
+     "colour": "#ff9a1f",
+     "size": 18.27,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 8,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "WILDFIRE",
+   "name": "WILDFIRE",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "3",
+     "@ALLFOES"
+    ],
+    [
+     "@PSWORD",
+     "@DOWN"
+    ]
+   ],
+   "line": "3+ HIT: EXPOSED \u00b7 WEAKENED",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "WILDFIRE",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      58.54,
+      42.44,
+      172.86,
+      241.31
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "3",
+       "@ALLFOES"
+      ],
+      "x": 0,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      111.2,
+      108.59,
+      64.03,
+      61
+     ],
+     "colour": null,
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -5.9
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "3",
+      "x": -24.888,
+      "y": -4.5,
+      "w": 35.135999999999996,
+      "h": 50.751999999999995,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 123.94,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      111.2,
+      108.59,
+      25.47,
+      61
+     ],
+     "colour": "#ff9a1f",
+     "size": 40.91,
+     "slot": "centre",
+     "frame_x": -32.4,
+     "frame_y": -5.9
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "ALLFOES",
+      "x": 19.910399999999996,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 160.05,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      144.86,
+      125.19,
+      30.36,
+      30.36
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": 25.9,
+     "frame_y": -5.9
+    },
+    {
+     "i": 4,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@PSWORD",
+       "@DOWN"
+      ],
+      "x": 0,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      107.55,
+      173.16,
+      65.96,
+      36.11
+     ],
+     "colour": null,
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 73.5
+    },
+    {
+     "i": 5,
+     "kind": "picto",
+     "parent": 4,
+     "args": {
+      "key": "PSWORD",
+      "x": -24.887999999999998,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 123.94,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      107.55,
+      173.16,
+      35.88,
+      36.11
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": -32.4,
+     "frame_y": 73.5
+    },
+    {
+     "i": 6,
+     "kind": "picto",
+     "parent": 4,
+     "args": {
+      "key": "DOWN",
+      "x": 24.887999999999998,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 164.06,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      154.63,
+      176.17,
+      18.88,
+      24.39
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": 32.4,
+     "frame_y": 73.5
+    },
+    {
+     "i": 7,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "WILDFIRE",
+      "fs": 37.5,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      58.54,
+      202.35,
+      172.86,
+      81.4
+     ],
+     "colour": "#ff9a1f",
+     "size": 30.22,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 8,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "TWINSOUL",
+   "name": "TWIN SOUL",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "@UP",
+     "\u00d72"
+    ],
+    [
+     "4",
+     "@DRAW"
+    ]
+   ],
+   "line": "1ST BUFF \u00d72 \u00b7 HAND 4",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "TWINSOUL",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      52.66,
+      42.44,
+      184.62,
+      242.77
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@UP",
+       "\u00d72"
+      ],
+      "x": 0,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      102.58,
+      113.61,
+      82.09,
+      51
+     ],
+     "colour": null,
+     "size": 39.33,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -5.9
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "UP",
+      "x": -34.843199999999996,
+      "y": -4.5,
+      "s": 48.8
+     },
+     "cx": 115.92,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      102.58,
+      123.85,
+      26.75,
+      31.47
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": -45.3,
+     "frame_y": -5.9
+    },
+    {
+     "i": 3,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "\u00d72",
+      "x": 24.887999999999998,
+      "y": -4.5,
+      "w": 53.68,
+      "h": 50.751999999999995,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 164.06,
+     "cy": 140.37,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      143.47,
+      113.61,
+      41.2,
+      51
+     ],
+     "colour": "#ff9a1f",
+     "size": 40.91,
+     "slot": "centre",
+     "frame_x": 32.4,
+     "frame_y": -5.9
+    },
+    {
+     "i": 4,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "4",
+       "@DRAW"
+      ],
+      "x": 0,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 144,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      110.51,
+      157.75,
+      59.36,
+      61
+     ],
+     "colour": null,
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 73.5
+    },
+    {
+     "i": 5,
+     "kind": "number",
+     "parent": 4,
+     "args": {
+      "value": "4",
+      "x": -24.888,
+      "y": 56.5,
+      "w": 35.135999999999996,
+      "h": 50.751999999999995,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 123.94,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      110.51,
+      157.75,
+      27,
+      61
+     ],
+     "colour": "#ff9a1f",
+     "size": 40.91,
+     "slot": "free",
+     "frame_x": -32.4,
+     "frame_y": 73.5
+    },
+    {
+     "i": 6,
+     "kind": "picto",
+     "parent": 4,
+     "args": {
+      "key": "DRAW",
+      "x": 19.910399999999996,
+      "y": 56.5,
+      "s": 48.8
+     },
+     "cx": 160.05,
+     "cy": 189.54,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      150.21,
+      175.38,
+      19.67,
+      28.32
+     ],
+     "colour": "#ffffff",
+     "size": 39.33,
+     "slot": "free",
+     "frame_x": 25.9,
+     "frame_y": 73.5
+    },
+    {
+     "i": 7,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "TWIN SOUL",
+      "fs": 37.5,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      52.66,
+      200.88,
+      184.62,
+      84.34
+     ],
+     "colour": "#ff9a1f",
+     "size": 30.22,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 8,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "GLITCH",
+   "name": "GLITCH",
+   "family": "NOW",
+   "title_colour": "#e4ff1a",
+   "cost": "1",
+   "timing": "NOW",
+   "kind": "NOW",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": null,
+   "line": "NOTHING",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "GLITCH",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      51.17,
+      63.05,
+      188.35,
+      224.93
+     ],
+     "colour": "#e8ecf2",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "GLITCH",
+      "fs": 52,
+      "col": "#e4ff1a",
+      "rot": -12,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 238.44,
+     "scale": 0.84,
+     "rot_deg": -12,
+     "bbox": [
+      51.17,
+      190.95,
+      188.35,
+      97.04
+     ],
+     "colour": "#e4ff1a",
+     "size": 43.85,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 152.3
+    },
+    {
+     "i": 2,
+     "kind": "mark",
+     "parent": null,
+     "args": {
+      "key": "NOW",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      227.99,
+      21.14,
+      37.73,
+      38.75
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 3,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "WEAKENED",
+   "name": "WEAKENED",
+   "family": "CLOVER",
+   "title_colour": "#e9f2ff",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": [
+    "@DOWN",
+    "@IMMUNE",
+    "@CLEANSE",
+    "\u00d72"
+   ],
+   "ctok": [],
+   "rows": null,
+   "line": "",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "WEAKENED",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 0,
+     "cy": 0,
+     "scale": 1,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      220.09,
+      220.29
+     ],
+     "colour": "#b052ff",
+     "slot": "free",
+     "frame_x": -232.3,
+     "frame_y": -232.3
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "WEAKENED",
+      "fs": 42.90220820189275,
+      "col": "#e9f2ff",
+      "rot": -28,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": -28,
+     "bbox": [
+      68.1,
+      91.98,
+      153.88,
+      105.16
+     ],
+     "colour": "#e9f2ff",
+     "size": 26.6,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 0,
+     "args": {
+      "value": "\u00d72",
+      "x": -128,
+      "y": 2,
+      "w": 78,
+      "h": 76,
+      "style": "sten",
+      "col": "#b052ff"
+     },
+     "cx": 64.64,
+     "cy": 145.24,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      41.59,
+      115.29,
+      46.11,
+      57
+     ],
+     "colour": "#b052ff",
+     "size": 47.12,
+     "slot": "leaf_STATUS",
+     "frame_x": -128.0,
+     "frame_y": 2.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "CLEANSE",
+      "x": 128,
+      "y": 4,
+      "s": 72
+     },
+     "cx": 223.36,
+     "cy": 146.48,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      204.61,
+      127.73,
+      37.5,
+      37.5
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_HEAL",
+     "frame_x": 128.0,
+     "frame_y": 4.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "IMMUNE",
+      "x": 0,
+      "y": 128,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 223.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      130.16,
+      209.52,
+      27.68,
+      27.68
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 128.0
+    },
+    {
+     "i": 5,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "DOWN",
+      "x": 2,
+      "y": -122,
+      "s": 66
+     },
+     "cx": 145.24,
+     "cy": 68.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      135.42,
+      54.45,
+      19.64,
+      25.37
+     ],
+     "colour": "#ffffff",
+     "size": 40.92,
+     "slot": "leaf_ATTACK",
+     "frame_x": 2.0,
+     "frame_y": -122.0
+    },
+    {
+     "i": 6,
+     "kind": "mark",
+     "parent": 0,
+     "args": {
+      "key": "PLAYER",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": 0,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "TOXIN",
+   "name": "TOXIN",
+   "family": "CLOVER",
+   "title_colour": "#e9f2ff",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": [
+    "@TOXIN",
+    "@IMMUNE",
+    "@CLEANSE",
+    "\u00d72"
+   ],
+   "ctok": [],
+   "rows": null,
+   "line": "",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "TOXIN",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 0,
+     "cy": 0,
+     "scale": 1,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      220.09,
+      220.29
+     ],
+     "colour": "#b052ff",
+     "slot": "free",
+     "frame_x": -232.3,
+     "frame_y": -232.3
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "TOXIN",
+      "fs": 60,
+      "col": "#e9f2ff",
+      "rot": -28,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": -28,
+     "bbox": [
+      75.24,
+      90.98,
+      140.28,
+      107.27
+     ],
+     "colour": "#e9f2ff",
+     "size": 37.2,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 0,
+     "args": {
+      "value": "\u00d72",
+      "x": -128,
+      "y": 2,
+      "w": 78,
+      "h": 76,
+      "style": "sten",
+      "col": "#b052ff"
+     },
+     "cx": 64.64,
+     "cy": 145.24,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      41.59,
+      115.29,
+      46.11,
+      57
+     ],
+     "colour": "#b052ff",
+     "size": 47.12,
+     "slot": "leaf_STATUS",
+     "frame_x": -128.0,
+     "frame_y": 2.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "CLEANSE",
+      "x": 128,
+      "y": 4,
+      "s": 72
+     },
+     "cx": 223.36,
+     "cy": 146.48,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      204.61,
+      127.73,
+      37.5,
+      37.5
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_HEAL",
+     "frame_x": 128.0,
+     "frame_y": 4.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "IMMUNE",
+      "x": 0,
+      "y": 128,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 223.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      130.16,
+      209.52,
+      27.68,
+      27.68
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 128.0
+    },
+    {
+     "i": 5,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "TOXIN",
+      "x": 2,
+      "y": -122,
+      "s": 66
+     },
+     "cx": 145.24,
+     "cy": 68.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      130.51,
+      49.54,
+      29.46,
+      36.83
+     ],
+     "colour": "#ffffff",
+     "size": 40.92,
+     "slot": "leaf_ATTACK",
+     "frame_x": 2.0,
+     "frame_y": -122.0
+    },
+    {
+     "i": 6,
+     "kind": "mark",
+     "parent": 0,
+     "args": {
+      "key": "PLAYER",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": 0,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "EXPLOIT",
+   "name": "EXPLOIT",
+   "family": "UNIQUE",
+   "title_colour": "#ff5a24",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "1",
+    "@ORB"
+   ],
+   "rows": null,
+   "line": "+1 PER STATUS ON TARGET",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "EXPLOIT",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      54.02,
+      80.85,
+      197.91,
+      200.48
+     ],
+     "colour": "#d9dde4",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "1",
+       "@ORB"
+      ],
+      "x": -22,
+      "y": -4,
+      "s": 66
+     },
+     "cx": 125.45,
+     "cy": 140.63,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      87.22,
+      96.34,
+      82.39,
+      85
+     ],
+     "colour": null,
+     "size": 55.65,
+     "slot": "centre",
+     "frame_x": -29.9,
+     "frame_y": -5.4
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 1,
+     "args": {
+      "value": "1",
+      "x": -55.660000000000004,
+      "y": -4,
+      "w": 47.519999999999996,
+      "h": 68.64,
+      "style": "sten",
+      "col": "#d8ff3a"
+     },
+     "cx": 97.07,
+     "cy": 140.63,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      87.22,
+      96.34,
+      19.63,
+      85
+     ],
+     "colour": "#d8ff3a",
+     "size": 57.88,
+     "slot": "free",
+     "frame_x": -75.7,
+     "frame_y": -5.4
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "ORB",
+      "x": 4.928000000000004,
+      "y": -4,
+      "s": 66
+     },
+     "cx": 148.16,
+     "cy": 140.63,
+     "scale": 0.84,
+     "rot_deg": 0,
+     "bbox": [
+      126.65,
+      119.15,
+      42.96,
+      42.96
+     ],
+     "colour": "#ffffff",
+     "size": 55.65,
+     "slot": "centre",
+     "frame_x": 6.7,
+     "frame_y": -5.4
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "EXPLOIT",
+      "fs": 41.6,
+      "col": "#ff5a24",
+      "rot": -12,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 140.63,
+     "cy": 238.44,
+     "scale": 0.84,
+     "rot_deg": -12,
+     "bbox": [
+      54.02,
+      197.85,
+      175.52,
+      83.49
+     ],
+     "colour": "#ff5a24",
+     "size": 35.08,
+     "slot": "leaf_DEFEND",
+     "frame_x": -5.4,
+     "frame_y": 152.3
+    },
+    {
+     "i": 5,
+     "kind": "mark",
+     "parent": null,
+     "args": {
+      "key": "PLAYER",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 6,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "SIDEEFFECT",
+   "name": "SIDE EFFECT",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [],
+   "rows": [
+    [
+     "@ORB"
+    ],
+    [
+     "1",
+     "%ATTACK"
+    ]
+   ],
+   "line": "STATUS APPLIED: 1 DMG",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "SIDEEFFECT",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      59.4,
+      42.44,
+      170.78,
+      237.21
+     ],
+     "colour": "#ff4a77",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@ORB"
+      ],
+      "x": 0,
+      "y": -6.024999999999999,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 139.14,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      128.07,
+      123.23,
+      31.86,
+      31.86
+     ],
+     "colour": null,
+     "size": 41.3,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -7.8
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "ORB",
+      "x": 0,
+      "y": -6.024999999999999,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 139.14,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      128.07,
+      123.23,
+      31.86,
+      31.86
+     ],
+     "colour": "#ffffff",
+     "size": 41.3,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": -7.8
+    },
+    {
+     "i": 3,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "1",
+       "%ATTACK"
+      ],
+      "x": 0,
+      "y": 58.025,
+      "s": 51.24
+     },
+     "cx": 144,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      115.68,
+      157.85,
+      64.18,
+      63
+     ],
+     "colour": "#ff4a77",
+     "size": 41.3,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 75.4
+    },
+    {
+     "i": 4,
+     "kind": "number",
+     "parent": 3,
+     "args": {
+      "value": "1",
+      "x": -26.132399999999997,
+      "y": 58.025,
+      "w": 36.8928,
+      "h": 53.28960000000001,
+      "style": "sten",
+      "col": "#ff9a1f"
+     },
+     "cx": 122.94,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      115.68,
+      157.85,
+      14.56,
+      63
+     ],
+     "colour": "#ff9a1f",
+     "size": 42.95,
+     "slot": "free",
+     "frame_x": -34.0,
+     "frame_y": 75.4
+    },
+    {
+     "i": 5,
+     "kind": "leaf",
+     "parent": 3,
+     "args": {
+      "key": "ATTACK",
+      "x": 20.905920000000005,
+      "y": 58.025,
+      "s": 47.140800000000006
+     },
+     "cx": 160.85,
+     "cy": 190.77,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      141.82,
+      171.81,
+      38.04,
+      37.96
+     ],
+     "colour": "#ff4a77",
+     "size": 38,
+     "slot": "free",
+     "frame_x": 27.2,
+     "frame_y": 75.4
+    },
+    {
+     "i": 6,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "SIDE EFFECT",
+      "fs": 30.817972350230416,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      59.4,
+      206.34,
+      170.78,
+      73.31
+     ],
+     "colour": "#ff9a1f",
+     "size": 24.84,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "SHORTCIRCUIT",
+   "name": "SHORT CIRCUIT",
+   "family": "POWER",
+   "title_colour": "#ff9a1f",
+   "cost": "1",
+   "timing": "",
+   "kind": "POWER",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": null,
+   "ctok": [
+    "@JAM",
+    "@PSWORD"
+   ],
+   "rows": null,
+   "line": "JAMMED TAKE +1",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "SHORTCIRCUIT",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      55.7,
+      42.44,
+      178.2,
+      235.67
+     ],
+     "colour": "#ff9a1f",
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 1,
+     "kind": "tokrow",
+     "parent": 0,
+     "args": {
+      "tokens": [
+       "@JAM",
+       "@PSWORD"
+      ],
+      "x": 0,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      90.05,
+      144.02,
+      112.3,
+      53.28
+     ],
+     "colour": null,
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 0.0,
+     "frame_y": 39.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "JAM",
+      "x": -36.72,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 114.4,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      90.05,
+      148.45,
+      47.59,
+      39.46
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": -47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 1,
+     "args": {
+      "key": "PSWORD",
+      "x": 36.72,
+      "y": 30,
+      "s": 72
+     },
+     "cx": 173.6,
+     "cy": 168.18,
+     "scale": 0.81,
+     "rot_deg": 0,
+     "bbox": [
+      149.42,
+      144.02,
+      52.94,
+      53.28
+     ],
+     "colour": "#ffffff",
+     "size": 58.03,
+     "slot": "free",
+     "frame_x": 47.7,
+     "frame_y": 39.0
+    },
+    {
+     "i": 4,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "SHORT CIRCUIT",
+      "fs": 26.123046875,
+      "col": "#ff9a1f",
+      "rot": -14,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 242.33,
+     "scale": 0.81,
+     "rot_deg": -14,
+     "bbox": [
+      55.7,
+      207.8,
+      178.2,
+      70.32
+     ],
+     "colour": "#ff9a1f",
+     "size": 21.06,
+     "slot": "S",
+     "frame_x": 0.0,
+     "frame_y": 158.6
+    },
+    {
+     "i": 5,
+     "kind": "cost",
+     "parent": null,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "EXPOSED_V21",
+   "name": "EXPOSED",
+   "family": "CLOVER",
+   "title_colour": "#e9f2ff",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": [
+    "@MARK",
+    "@IMMUNE",
+    "@CLEANSE",
+    "\u00d72"
+   ],
+   "ctok": [],
+   "rows": null,
+   "line": "",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "EXPOSED_V21",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 0,
+     "cy": 0,
+     "scale": 1,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      220.09,
+      220.29
+     ],
+     "colour": "#b052ff",
+     "slot": "free",
+     "frame_x": -232.3,
+     "frame_y": -232.3
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "EXPOSED",
+      "fs": 48.92086330935252,
+      "col": "#e9f2ff",
+      "rot": -28,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": -28,
+     "bbox": [
+      69.53,
+      90.99,
+      151.15,
+      107.04
+     ],
+     "colour": "#e9f2ff",
+     "size": 30.33,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 0,
+     "args": {
+      "value": "\u00d72",
+      "x": -128,
+      "y": 2,
+      "w": 78,
+      "h": 76,
+      "style": "sten",
+      "col": "#b052ff"
+     },
+     "cx": 64.64,
+     "cy": 145.24,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      41.59,
+      115.29,
+      46.11,
+      57
+     ],
+     "colour": "#b052ff",
+     "size": 47.12,
+     "slot": "leaf_STATUS",
+     "frame_x": -128.0,
+     "frame_y": 2.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "CLEANSE",
+      "x": 128,
+      "y": 4,
+      "s": 72
+     },
+     "cx": 223.36,
+     "cy": 146.48,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      204.61,
+      127.73,
+      37.5,
+      37.5
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_HEAL",
+     "frame_x": 128.0,
+     "frame_y": 4.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "IMMUNE",
+      "x": 0,
+      "y": 128,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 223.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      130.16,
+      209.52,
+      27.68,
+      27.68
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 128.0
+    },
+    {
+     "i": 5,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "MARK",
+      "x": 2,
+      "y": -122,
+      "s": 66
+     },
+     "cx": 145.24,
+     "cy": 68.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      128.05,
+      51.17,
+      34.37,
+      34.37
+     ],
+     "colour": "#ffffff",
+     "size": 40.92,
+     "slot": "leaf_ATTACK",
+     "frame_x": 2.0,
+     "frame_y": -122.0
+    },
+    {
+     "i": 6,
+     "kind": "mark",
+     "parent": 0,
+     "args": {
+      "key": "PLAYER",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": 0,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ],
+   "proposal_for": "EXPOSED"
   }
  ],
  "tolerances": {
@@ -12690,6 +17434,7 @@
  },
  "source": {
   "generator": "D:/rc_art/fw1 art/fw1 tools/art_pipeline/fourwedge/ (FW22 chain)",
-  "hooks": "tools/art_pipeline/port_export/pk_hooks.js"
+  "hooks": "tools/art_pipeline/port_export/pk_hooks.js",
+  "nf1": "cards 67-86 added by NF1 (fw1 build_nf1 chain); the 65 locked entries kept byte-equal to the BIO1 export"
  }
 }

@@ -1,0 +1,262 @@
+{
+ "id": "OVERDRAW",
+ "family": "UNIQUE",
+ "layers": [
+  {
+   "role": "shadow",
+   "leaves": 5,
+   "file": "refs/vector/cards/OVERDRAW/shadow.svg"
+  },
+  {
+   "role": "die_cut",
+   "leaves": 5,
+   "file": "refs/vector/cards/OVERDRAW/die_cut.svg"
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 5,
+   "file": "refs/vector/cards/OVERDRAW/sticker_body.svg"
+  },
+  {
+   "role": "art_items",
+   "leaves": 8,
+   "file": "refs/vector/cards/OVERDRAW/art_items.svg"
+  },
+  {
+   "role": "halftone",
+   "leaves": 4,
+   "file": "refs/vector/cards/OVERDRAW/halftone.svg"
+  },
+  {
+   "role": "numbers",
+   "leaves": 5,
+   "file": "refs/vector/cards/OVERDRAW/numbers.svg"
+  },
+  {
+   "role": "title",
+   "leaves": 7,
+   "file": "refs/vector/cards/OVERDRAW/title.svg"
+  },
+  {
+   "role": "marks",
+   "leaves": 4,
+   "file": "refs/vector/cards/OVERDRAW/marks.svg"
+  }
+ ],
+ "z_runs": [
+  {
+   "role": "shadow",
+   "leaves": 5
+  },
+  {
+   "role": "die_cut",
+   "leaves": 5
+  },
+  {
+   "role": "sticker_body",
+   "leaves": 5
+  },
+  {
+   "role": "art_items",
+   "leaves": 2
+  },
+  {
+   "role": "halftone",
+   "leaves": 2
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "art_items",
+   "leaves": 1
+  },
+  {
+   "role": "halftone",
+   "leaves": 1
+  },
+  {
+   "role": "numbers",
+   "leaves": 1
+  },
+  {
+   "role": "title",
+   "leaves": 7
+  },
+  {
+   "role": "marks",
+   "leaves": 4
+  },
+  {
+   "role": "numbers",
+   "leaves": 4
+  },
+  {
+   "role": "art_items",
+   "leaves": 4
+  }
+ ],
+ "items": [
+  {
+   "kind": "number",
+   "args": {
+    "value": "2",
+    "x": 10,
+    "y": 18,
+    "w": 60.800000000000004,
+    "h": 83.60000000000001,
+    "style": "sten",
+    "col": "#d8ff3a"
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    144
+   ],
+   "role": "numbers"
+  },
+  {
+   "kind": "title",
+   "args": {
+    "text": "OVERDRAW",
+    "fs": 41.00946372239748,
+    "col": "#ff3b5a",
+    "rot": -12,
+    "x": 0,
+    "y": 0
+   },
+   "matrix": [
+    0.8432,
+    0,
+    0,
+    0.8432,
+    144,
+    243.4976
+   ],
+   "role": "title"
+  },
+  {
+   "kind": "mark",
+   "args": {
+    "key": "PLAYER",
+    "x": 166,
+    "y": -166,
+    "s": 1
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "marks"
+  },
+  {
+   "kind": "cost",
+   "args": {
+    "value": "2",
+    "x": -172,
+    "y": -160,
+    "s": 0.82
+   },
+   "matrix": [
+    0.62,
+    0,
+    0,
+    0.62,
+    144,
+    144
+   ],
+   "role": "numbers"
+  }
+ ],
+ "die_cut_paths": [
+  {
+   "d": "M-6,-128 H6 V-108 H-6Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.7252,
+    0,
+    0,
+    0.7252,
+    152.432,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-18,-116 H18 A6,6 0 0 1 24,-110 V-104 A6,6 0 0 1 18,-98 H-18 A6,6 0 0 1 -24,-104 V-110 A6,6 0 0 1 -18,-116Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.7252,
+    0,
+    0,
+    0.7252,
+    152.432,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-70,-96 C-70,-104 -64,-108 -56,-108 H56 C64,-108 70,-104 70,-96 V44 C70,64 40,80 0,80 C-40,80 -70,64 -70,44 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.7252,
+    0,
+    0,
+    0.7252,
+    152.432,
+    149.0592
+   ]
+  },
+  {
+   "d": "M-60,-44 H60 V44 C60,60 34,72 0,72 C-34,72 -60,60 -60,44 Z",
+   "stroke_width": 16.4,
+   "fill": "#f3f1ea",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.7252,
+    0,
+    0,
+    0.7252,
+    152.432,
+    149.0592
+   ]
+  },
+  {
+   "d": "M0,80 V150 C0,168 20,168 34,160",
+   "stroke_width": 25.4,
+   "fill": "none",
+   "stroke": "#f3f1ea",
+   "matrix": [
+    0.7252,
+    0,
+    0,
+    0.7252,
+    152.432,
+    149.0592
+   ]
+  }
+ ],
+ "decomposed": true,
+ "full_svg": "refs/vector/cards/OVERDRAW.svg",
+ "size_px": [
+  288,
+  288
+ ],
+ "z_order_note": "z_runs lists the roles in paint order (runs of consecutive leaves); a role can appear in several runs, so stacking whole role layers is exact only when no role is interleaved (see recompose in README)"
+}
