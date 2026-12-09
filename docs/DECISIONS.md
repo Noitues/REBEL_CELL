@@ -19523,3 +19523,25 @@ Hand faces fix: _show_hand's bake loop returned at its first await when the hand
 - EXPOSED gets its own glyph: three arrows onto a dot, in the MARK color (no longer MARK's crosshair). Art NF7 7838a46c
   supersedes NF6 for EXPOSED and WILDFIRE (+ picto_EXPOSED, refs/icons 136); the rest equals NF6 c85d6c70. Port: FWB21
   imports 7838a46c.
+
+## 2026-12-09: Designer answers to the overnight defaults (morning sheet 1-4)
+Designer, verbatim:
+"1. No elites are their own set of enemies.  They have a set of rewards, say Card + Implant + Credits (where normal fights
+only have Card + Credits).  Then under Card reward, the percentage weights of higher rarity cards is different than the
+Normal fights.  So when we roll the Card reward for the Elite fight, it is expected to see more Uncommon/Rare/Epic type
+cards than a normal fight that should be mostly Common/Uncommon cards.  But elites as a fight are their own set of
+enemies, and not the same as normal enemy pool.  I think I misunderstood earlier.
+2. Agreed
+3. Agreed
+4. Not sure what U_DEAD and U_KEY are, but if they are cards, then yes we can offer duplicates"
+Port reading:
+1. REVERSES the FWB16 default "elites draw from the normal table". Elite and rack street nodes draw from an elite enemy
+   set (own table in fw_seam_config, separate from the normal wheel tables). The export has one elite enemy today (WARDEN);
+   more elite enemies are content for the four-wedge session (asked). Elite rewards = card (elite rarity odds 30/45/25)
+   + implant + credits; normal = card (60/30/10) + credits. The four-wedge pool has no Epic tier (common / uncommon / rare;
+   uniques are a separate offer). Elite difficulty now comes from the elite enemy itself: elite_integrity_malus -> 0
+   (port reading; the corp-side levers corp_hp_bonus / enrage_shift stay available at 0).
+2. Loot odds 60/30/10 normal, 30/45/25 elite, elite implant: confirmed.
+3. No repeat talent offers: confirmed.
+4. U_DEAD (DEAD HAND) and U_KEY (MASTER KEY) are unique cards: they stay offerable (FWB16 rank fix confirmed). The unique
+   offer is still limited by uniquePerCampaign, so no other change.
