@@ -391,6 +391,133 @@
    "channels": "grey",
    "mean_1x": 20.77,
    "corr_1x_vs_2x_boxdown": 0.964
+  },
+  "card_zine_grain": {
+   "size_1x": 512,
+   "size_2x": 1024,
+   "units": "1 texel per local unit at 1x",
+   "channels": "R = speckle alpha, G = streak alpha, B 0",
+   "seamless": true,
+   "colour": "#5d6370",
+   "streak_opacity": 0.25,
+   "speck": {
+    "freq": 0.95,
+    "oct": 2,
+    "seed": 7,
+    "alpha": "clamp(12*R + -7.1)"
+   },
+   "streak": {
+    "freq": ".012 .55",
+    "oct": 2,
+    "seed": 21,
+    "alpha": "clamp(9*B + -5.1)"
+   },
+   "src": "fw11_lib.js filters11 tn (zine11 style halftone: toner11(-r,-r,2r,2r,spk,.25,.95))",
+   "file_1x": "refs/textures/card_zine_grain.png",
+   "file_2x": "refs/textures/card_zine_grain@2x.png"
+  },
+  "card_newsprint": {
+   "size_1x": 512,
+   "size_2x": 1024,
+   "channels": "RGB opaque",
+   "seamless": true,
+   "colour_ground": "#0d0e12",
+   "colour_toner": "#5d6370",
+   "note": "ground + toner speckle + streak (.25) pre-composited; the radial wash zw11 is NOT baked (draw as gradient, see CARD_TEXTURES.md)",
+   "file_1x": "refs/textures/card_newsprint.png",
+   "file_2x": "refs/textures/card_newsprint@2x.png"
+  },
+  "card_wax_skip": {
+   "size_1x": 128,
+   "size_2x": 256,
+   "channels": "grey = coverage mask",
+   "seamless": true,
+   "freq": ".55 1.4",
+   "oct": 2,
+   "seed": 17,
+   "alpha": "clamp(-6*R + 4.25)",
+   "src": "fw12_lib.js filters12 f12_wax (first turbulence)",
+   "file_1x": "refs/textures/card_wax_skip.png",
+   "file_2x": "refs/textures/card_wax_skip@2x.png"
+  },
+  "card_wax_disp": {
+   "size_1x": 256,
+   "size_2x": 512,
+   "channels": "RG displacement, B 128",
+   "seamless": true,
+   "freq": ".09",
+   "oct": 2,
+   "seed": 5,
+   "scale": 3.2,
+   "offset_px": "scale * (RG - 0.5) in local units",
+   "src": "fw12_lib.js filters12 f12_wax (second turbulence + feDisplacementMap)",
+   "file_1x": "refs/textures/card_wax_disp.png",
+   "file_2x": "refs/textures/card_wax_disp@2x.png"
+  },
+  "card_halftone_p6_r135": {
+   "cell_units": 6.0,
+   "dot_radius_units": 1.35,
+   "size_1x": 24,
+   "size_2x": 48,
+   "channels": "grey: dot 255 on 0",
+   "texels_per_unit_1x": 4,
+   "texels_per_unit_2x": 8,
+   "lattice_rotation_deg": 45,
+   "src": "fw9_lib.js dotPat9(id, base, dot, r, p, 45)",
+   "file_1x": "refs/textures/card_halftone_p6_r135.png",
+   "file_2x": "refs/textures/card_halftone_p6_r135@2x.png"
+  },
+  "card_halftone_p6_r15": {
+   "cell_units": 6.0,
+   "dot_radius_units": 1.5,
+   "size_1x": 24,
+   "size_2x": 48,
+   "channels": "grey: dot 255 on 0",
+   "texels_per_unit_1x": 4,
+   "texels_per_unit_2x": 8,
+   "lattice_rotation_deg": 45,
+   "src": "fw9_lib.js dotPat9(id, base, dot, r, p, 45)",
+   "file_1x": "refs/textures/card_halftone_p6_r15.png",
+   "file_2x": "refs/textures/card_halftone_p6_r15@2x.png"
+  },
+  "card_halftone_p6_r16": {
+   "cell_units": 6.0,
+   "dot_radius_units": 1.6,
+   "size_1x": 24,
+   "size_2x": 48,
+   "channels": "grey: dot 255 on 0",
+   "texels_per_unit_1x": 4,
+   "texels_per_unit_2x": 8,
+   "lattice_rotation_deg": 45,
+   "src": "fw9_lib.js dotPat9(id, base, dot, r, p, 45)",
+   "file_1x": "refs/textures/card_halftone_p6_r16.png",
+   "file_2x": "refs/textures/card_halftone_p6_r16@2x.png"
+  },
+  "card_halftone_p6_r17": {
+   "cell_units": 6.0,
+   "dot_radius_units": 1.7,
+   "size_1x": 24,
+   "size_2x": 48,
+   "channels": "grey: dot 255 on 0",
+   "texels_per_unit_1x": 4,
+   "texels_per_unit_2x": 8,
+   "lattice_rotation_deg": 45,
+   "src": "fw9_lib.js dotPat9(id, base, dot, r, p, 45)",
+   "file_1x": "refs/textures/card_halftone_p6_r17.png",
+   "file_2x": "refs/textures/card_halftone_p6_r17@2x.png"
+  },
+  "card_halftone_p55_r16": {
+   "cell_units": 5.5,
+   "dot_radius_units": 1.6,
+   "size_1x": 22,
+   "size_2x": 44,
+   "channels": "grey: dot 255 on 0",
+   "texels_per_unit_1x": 4,
+   "texels_per_unit_2x": 8,
+   "lattice_rotation_deg": 45,
+   "src": "fw9_lib.js dotPat9(id, base, dot, r, p, 45)",
+   "file_1x": "refs/textures/card_halftone_p55_r16.png",
+   "file_2x": "refs/textures/card_halftone_p55_r16@2x.png"
   }
  },
  "tile": "all stitched (seamless when repeated); world size of one tile = size_1x px at 1x"
