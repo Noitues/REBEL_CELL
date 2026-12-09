@@ -114,7 +114,7 @@ func hud_data() -> Dictionary:
 	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
 		"enemy_sub": TextDb.mark("%s  ·  TURN %d  ·  CORP WEDGES %d") % [e.tier.to_upper() if e != null else "", s.turn, s.owned("C")],
 		"enemy_sig": TextDb.mark("SIGNATURE %s") % sig if sig != "" else "",
-		"integrity": s.integrity, "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
+		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
 		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(),
 		"end_sub": TextDb.mark("Turn %d  ·  wedges %d : %d") % [s.turn, s.owned("P"), s.owned("C")]}
 

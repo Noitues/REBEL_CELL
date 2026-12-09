@@ -8770,6 +8770,2324 @@
      }
     }
    }
+  },
+  "card/KWALL": {
+   "ref": "refs/cards/KWALL.png",
+   "mask": "refs/cards/KWALL_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.087,
+      "blur_p99": 1.866,
+      "edge_ssim": 0.9984
+     },
+     "pixels": 25755,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.047,
+      "blur_p99": 0.555,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.008,
+      "edge_ssim": 1.0
+     },
+     "pixels": 13725,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.01,
+      "blur_p99": 0.336,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.212,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.022,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.0,
+     "blur_p99": 10.93,
+     "edge_ssim_min": 0.9601,
+     "worst_reseed": {
+      "blur_mean": 1.598,
+      "blur_p99": 8.744,
+      "edge_ssim": 0.9681
+     },
+     "pixels": 4257,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.001,
+      "blur_p99": 0.025,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 6.29,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.27,
+      "blur_p99": 5.031,
+      "edge_ssim": 0.9928
+     },
+     "pixels": 36553,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.043,
+      "blur_p99": 0.543,
+      "edge_ssim": 0.9997
+     }
+    }
+   }
+  },
+  "card/ULINE": {
+   "ref": "refs/cards/ULINE.png",
+   "mask": "refs/cards/ULINE_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.056,
+      "blur_p99": 1.752,
+      "edge_ssim": 0.9983
+     },
+     "pixels": 22338,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.038,
+      "blur_p99": 0.649,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.003,
+      "edge_ssim": 1.0
+     },
+     "pixels": 13912,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.02,
+      "blur_p99": 0.556,
+      "edge_ssim": 1.0
+     }
+    },
+    "number": {
+     "blur_mean": 1.16,
+     "blur_p99": 9.46,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.928,
+      "blur_p99": 7.568,
+      "edge_ssim": 0.995
+     },
+     "pixels": 1241,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.045,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.649,
+      "blur_p99": 8.204,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.02,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 0.81,
+     "blur_p99": 8.74,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.649,
+      "blur_p99": 6.99,
+      "edge_ssim": 0.9958
+     },
+     "pixels": 7227,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.039,
+      "blur_p99": 0.719,
+      "edge_ssim": 0.9997
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.27,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.225,
+      "blur_p99": 4.22,
+      "edge_ssim": 0.9957
+     },
+     "pixels": 35497,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.038,
+      "blur_p99": 0.673,
+      "edge_ssim": 0.9998
+     }
+    }
+   }
+  },
+  "card/DEADHAND": {
+   "ref": "refs/cards/DEADHAND.png",
+   "mask": "refs/cards/DEADHAND_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.067,
+      "blur_p99": 1.59,
+      "edge_ssim": 0.9982
+     },
+     "pixels": 23697,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.022,
+      "blur_p99": 0.58,
+      "edge_ssim": 0.9999
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.34,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.1,
+      "blur_p99": 2.669,
+      "edge_ssim": 0.9996
+     },
+     "pixels": 16512,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.564,
+      "edge_ssim": 0.9999
+     }
+    },
+    "number": {
+     "blur_mean": 1.86,
+     "blur_p99": 7.85,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.485,
+      "blur_p99": 6.284,
+      "edge_ssim": 0.9918
+     },
+     "pixels": 1050,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.212,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.02,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.12,
+     "blur_p99": 12.93,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.7,
+      "blur_p99": 10.342,
+      "edge_ssim": 0.9917
+     },
+     "pixels": 5511,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.02,
+      "blur_p99": 0.318,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 7.14,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.369,
+      "blur_p99": 5.713,
+      "edge_ssim": 0.9954
+     },
+     "pixels": 38796,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.026,
+      "blur_p99": 0.609,
+      "edge_ssim": 0.9999
+     }
+    }
+   }
+  },
+  "card/DEADAIR": {
+   "ref": "refs/cards/DEADAIR.png",
+   "mask": "refs/cards/DEADAIR_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.088,
+      "blur_p99": 2.13,
+      "edge_ssim": 0.9995
+     },
+     "pixels": 22123,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.01,
+      "blur_p99": 0.304,
+      "edge_ssim": 1.0
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.096,
+      "blur_p99": 2.15,
+      "edge_ssim": 0.9997
+     },
+     "pixels": 13120,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.006,
+      "blur_p99": 0.161,
+      "edge_ssim": 1.0
+     }
+    },
+    "number": {
+     "blur_mean": 1.23,
+     "blur_p99": 5.92,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.987,
+      "blur_p99": 4.736,
+      "edge_ssim": 0.9973
+     },
+     "pixels": 1242,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.009,
+      "blur_p99": 0.211,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.02,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.43,
+     "blur_p99": 10.48,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.145,
+      "blur_p99": 8.387,
+      "edge_ssim": 0.9955
+     },
+     "pixels": 3039,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.03,
+      "blur_p99": 0.413,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 4.84,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.247,
+      "blur_p99": 3.869,
+      "edge_ssim": 0.9959
+     },
+     "pixels": 36938,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.013,
+      "blur_p99": 0.333,
+      "edge_ssim": 1.0
+     }
+    }
+   }
+  },
+  "card/DOUBLETAP": {
+   "ref": "refs/cards/DOUBLETAP.png",
+   "mask": "refs/cards/DOUBLETAP_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 4.1,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.121,
+      "blur_p99": 3.284,
+      "edge_ssim": 0.9977
+     },
+     "pixels": 20498,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.048,
+      "blur_p99": 1.193,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.3,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.005,
+      "blur_p99": 0.122,
+      "edge_ssim": 1.0
+     },
+     "pixels": 15170,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.102,
+      "blur_p99": 2.638,
+      "edge_ssim": 0.9996
+     }
+    },
+    "number": {
+     "blur_mean": 1.73,
+     "blur_p99": 11.57,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.384,
+      "blur_p99": 9.256,
+      "edge_ssim": 0.9946
+     },
+     "pixels": 4514,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.004,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.33,
+     "blur_p99": 10.36,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.668,
+      "blur_p99": 8.287,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.036,
+      "blur_p99": 0.096,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.33,
+     "blur_p99": 16.15,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.862,
+      "blur_p99": 12.918,
+      "edge_ssim": 0.9854
+     },
+     "pixels": 4588,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.029,
+      "blur_p99": 0.609,
+      "edge_ssim": 0.9999
+     }
+    },
+    "all": {
+     "blur_mean": 0.6,
+     "blur_p99": 9.73,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.483,
+      "blur_p99": 7.784,
+      "edge_ssim": 0.9944
+     },
+     "pixels": 37659,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.068,
+      "blur_p99": 1.808,
+      "edge_ssim": 0.9997
+     }
+    }
+   }
+  },
+  "card/ECHO": {
+   "ref": "refs/cards/ECHO.png",
+   "mask": "refs/cards/ECHO_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.98,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.117,
+      "blur_p99": 3.184,
+      "edge_ssim": 0.9981
+     },
+     "pixels": 21635,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.059,
+      "blur_p99": 1.265,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.002,
+      "blur_p99": 0.064,
+      "edge_ssim": 1.0
+     },
+     "pixels": 14364,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.072,
+      "blur_p99": 2.182,
+      "edge_ssim": 0.9997
+     }
+    },
+    "number": {
+     "blur_mean": 1.29,
+     "blur_p99": 8.72,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.031,
+      "blur_p99": 6.974,
+      "edge_ssim": 0.9962
+     },
+     "pixels": 4636,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.011,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.32,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8798,
+     "worst_reseed": {
+      "blur_mean": 2.653,
+      "blur_p99": 8.21,
+      "edge_ssim": 0.9038
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.006,
+      "blur_p99": 0.021,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.52,
+     "blur_p99": 9.04,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.218,
+      "blur_p99": 7.236,
+      "edge_ssim": 0.995
+     },
+     "pixels": 4484,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.027,
+      "blur_p99": 0.608,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 6.49,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.368,
+      "blur_p99": 5.192,
+      "edge_ssim": 0.9957
+     },
+     "pixels": 37163,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.065,
+      "blur_p99": 1.505,
+      "edge_ssim": 0.9998
+     }
+    }
+   }
+  },
+  "card/FIRSTSTRIKE": {
+   "ref": "refs/cards/FIRSTSTRIKE.png",
+   "mask": "refs/cards/FIRSTSTRIKE_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.067,
+      "blur_p99": 1.671,
+      "edge_ssim": 0.9988
+     },
+     "pixels": 19686,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.032,
+      "blur_p99": 0.422,
+      "edge_ssim": 0.9999
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.028,
+      "blur_p99": 0.584,
+      "edge_ssim": 0.9999
+     },
+     "pixels": 13024,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.008,
+      "blur_p99": 0.248,
+      "edge_ssim": 1.0
+     }
+    },
+    "number": {
+     "blur_mean": 2.01,
+     "blur_p99": 14.23,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.609,
+      "blur_p99": 11.388,
+      "edge_ssim": 0.9934
+     },
+     "pixels": 2338,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.066,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.014,
+      "blur_p99": 0.139,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 0.77,
+     "blur_p99": 6.81,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.615,
+      "blur_p99": 5.45,
+      "edge_ssim": 0.9957
+     },
+     "pixels": 6840,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.008,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 6.09,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.289,
+      "blur_p99": 4.869,
+      "edge_ssim": 0.9954
+     },
+     "pixels": 37177,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.034,
+      "blur_p99": 0.48,
+      "edge_ssim": 0.9999
+     }
+    }
+   }
+  },
+  "card/NEXUS": {
+   "ref": "refs/cards/NEXUS.png",
+   "mask": "refs/cards/NEXUS_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.88,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.159,
+      "blur_p99": 3.102,
+      "edge_ssim": 0.9981
+     },
+     "pixels": 24018,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.146,
+      "blur_p99": 2.033,
+      "edge_ssim": 0.999
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.002,
+      "blur_p99": 0.043,
+      "edge_ssim": 1.0
+     },
+     "pixels": 12489,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.007,
+      "blur_p99": 0.17,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.32,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.652,
+      "blur_p99": 8.212,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.02,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 4.65,
+     "blur_p99": 69.64,
+     "edge_ssim_min": 0.9247,
+     "worst_reseed": {
+      "blur_mean": 1.116,
+      "blur_p99": 5.203,
+      "edge_ssim": 0.993
+     },
+     "pixels": 6028,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 3.718,
+      "blur_p99": 55.712,
+      "edge_ssim": 0.9398
+     }
+    },
+    "all": {
+     "blur_mean": 0.99,
+     "blur_p99": 29.27,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.328,
+      "blur_p99": 4.003,
+      "edge_ssim": 0.9953
+     },
+     "pixels": 37028,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.793,
+      "blur_p99": 23.417,
+      "edge_ssim": 0.9849
+     }
+    }
+   }
+  },
+  "card/MASTERKEY": {
+   "ref": "refs/cards/MASTERKEY.png",
+   "mask": "refs/cards/MASTERKEY_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.072,
+      "blur_p99": 1.818,
+      "edge_ssim": 0.9997
+     },
+     "pixels": 29811,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.167,
+      "blur_p99": 1.881,
+      "edge_ssim": 0.999
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 14553,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.098,
+      "blur_p99": 2.157,
+      "edge_ssim": 0.9996
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.212,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.002,
+      "blur_p99": 0.012,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.58,
+     "blur_p99": 22.93,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 2.063,
+      "blur_p99": 18.346,
+      "edge_ssim": 0.9935
+     },
+     "pixels": 4004,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.071,
+      "blur_p99": 1.339,
+      "edge_ssim": 0.9998
+     }
+    },
+    "mark": {
+     "blur_mean": 0.53,
+     "blur_p99": 4.37,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 2561,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.427,
+      "blur_p99": 3.494,
+      "edge_ssim": 0.9938
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 8.16,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.323,
+      "blur_p99": 6.528,
+      "edge_ssim": 0.9959
+     },
+     "pixels": 38414,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.19,
+      "blur_p99": 2.213,
+      "edge_ssim": 0.9989
+     }
+    }
+   }
+  },
+  "card/BRAND": {
+   "ref": "refs/cards/BRAND.png",
+   "mask": "refs/cards/BRAND_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.093,
+      "blur_p99": 2.104,
+      "edge_ssim": 0.9981
+     },
+     "pixels": 25379,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.06,
+      "blur_p99": 1.071,
+      "edge_ssim": 0.9997
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.08,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.001,
+      "edge_ssim": 1.0
+     },
+     "pixels": 13419,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.086,
+      "blur_p99": 2.466,
+      "edge_ssim": 0.9997
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.649,
+      "blur_p99": 8.204,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.011,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.25,
+     "blur_p99": 8.43,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.003,
+      "blur_p99": 6.746,
+      "edge_ssim": 0.9909
+     },
+     "pixels": 5754,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.006,
+      "blur_p99": 0.163,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.12,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.265,
+      "blur_p99": 4.093,
+      "edge_ssim": 0.9949
+     },
+     "pixels": 34996,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.075,
+      "blur_p99": 1.505,
+      "edge_ssim": 0.9997
+     }
+    }
+   }
+  },
+  "card/PLAGUEHEART": {
+   "ref": "refs/cards/PLAGUEHEART.png",
+   "mask": "refs/cards/PLAGUEHEART_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.09,
+      "blur_p99": 2.314,
+      "edge_ssim": 0.9982
+     },
+     "pixels": 23592,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.045,
+      "blur_p99": 0.869,
+      "edge_ssim": 0.9997
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.008,
+      "blur_p99": 0.249,
+      "edge_ssim": 1.0
+     },
+     "pixels": 14136,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.101,
+      "blur_p99": 2.367,
+      "edge_ssim": 0.9997
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.88,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.216,
+      "edge_ssim": 0.904
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.039,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 0.85,
+     "blur_p99": 8.53,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.681,
+      "blur_p99": 6.823,
+      "edge_ssim": 0.9967
+     },
+     "pixels": 6726,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.075,
+      "blur_p99": 0.97,
+      "edge_ssim": 0.9999
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.33,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.22,
+      "blur_p99": 4.262,
+      "edge_ssim": 0.996
+     },
+     "pixels": 37832,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.1,
+      "blur_p99": 1.651,
+      "edge_ssim": 0.9978
+     }
+    }
+   }
+  },
+  "card/TSUITE": {
+   "ref": "refs/cards/TSUITE.png",
+   "mask": "refs/cards/TSUITE_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.097,
+      "blur_p99": 2.018,
+      "edge_ssim": 0.9985
+     },
+     "pixels": 24050,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.049,
+      "blur_p99": 1.097,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.17,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.059,
+      "blur_p99": 1.532,
+      "edge_ssim": 0.9997
+     },
+     "pixels": 12489,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.11,
+      "blur_p99": 2.54,
+      "edge_ssim": 0.9997
+     }
+    },
+    "number": {
+     "blur_mean": 1.39,
+     "blur_p99": 5.52,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.109,
+      "blur_p99": 4.416,
+      "edge_ssim": 0.9956
+     },
+     "pixels": 1326,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.036,
+      "blur_p99": 0.385,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.001,
+      "blur_p99": 0.005,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.47,
+     "blur_p99": 8.25,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.173,
+      "blur_p99": 6.598,
+      "edge_ssim": 0.9942
+     },
+     "pixels": 4670,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.055,
+      "blur_p99": 0.515,
+      "edge_ssim": 0.9999
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.29,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.303,
+      "blur_p99": 4.231,
+      "edge_ssim": 0.9957
+     },
+     "pixels": 36658,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.081,
+      "blur_p99": 1.568,
+      "edge_ssim": 0.9997
+     }
+    }
+   }
+  },
+  "card/WILDFIRE": {
+   "ref": "refs/cards/WILDFIRE.png",
+   "mask": "refs/cards/WILDFIRE_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.052,
+      "blur_p99": 1.323,
+      "edge_ssim": 0.9989
+     },
+     "pixels": 21867,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.094,
+      "blur_p99": 1.696,
+      "edge_ssim": 0.9996
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.035,
+      "blur_p99": 1.199,
+      "edge_ssim": 0.9999
+     },
+     "pixels": 14268,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.096,
+      "blur_p99": 1.88,
+      "edge_ssim": 0.9997
+     }
+    },
+    "number": {
+     "blur_mean": 1.35,
+     "blur_p99": 8.31,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.076,
+      "blur_p99": 6.647,
+      "edge_ssim": 0.9935
+     },
+     "pixels": 1612,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.88,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.904
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.037,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.26,
+     "blur_p99": 6.49,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.005,
+      "blur_p99": 5.196,
+      "edge_ssim": 0.995
+     },
+     "pixels": 4361,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.451,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.19,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.241,
+      "blur_p99": 4.152,
+      "edge_ssim": 0.9958
+     },
+     "pixels": 37328,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.096,
+      "blur_p99": 1.763,
+      "edge_ssim": 0.9995
+     }
+    }
+   }
+  },
+  "card/TWINSOUL": {
+   "ref": "refs/cards/TWINSOUL.png",
+   "mask": "refs/cards/TWINSOUL_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.071,
+      "blur_p99": 1.948,
+      "edge_ssim": 0.9981
+     },
+     "pixels": 22972,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.095,
+      "blur_p99": 1.677,
+      "edge_ssim": 0.9996
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.085,
+      "blur_p99": 2.341,
+      "edge_ssim": 0.9997
+     },
+     "pixels": 15996,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.105,
+      "blur_p99": 2.338,
+      "edge_ssim": 0.9996
+     }
+    },
+    "number": {
+     "blur_mean": 1.77,
+     "blur_p99": 10.71,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.417,
+      "blur_p99": 8.57,
+      "edge_ssim": 0.9942
+     },
+     "pixels": 3388,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.084,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.32,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8798,
+     "worst_reseed": {
+      "blur_mean": 2.653,
+      "blur_p99": 8.21,
+      "edge_ssim": 0.9038
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.007,
+      "blur_p99": 0.034,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.33,
+     "blur_p99": 13.4,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.068,
+      "blur_p99": 10.719,
+      "edge_ssim": 0.9964
+     },
+     "pixels": 3028,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.001,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.56,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.254,
+      "blur_p99": 4.445,
+      "edge_ssim": 0.9961
+     },
+     "pixels": 38435,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.104,
+      "blur_p99": 1.831,
+      "edge_ssim": 0.9996
+     }
+    }
+   }
+  },
+  "card/GLITCH": {
+   "ref": "refs/cards/GLITCH.png",
+   "mask": "refs/cards/GLITCH_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.012,
+      "blur_p99": 0.304,
+      "edge_ssim": 0.9994
+     },
+     "pixels": 23998,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.001,
+      "blur_p99": 0.031,
+      "edge_ssim": 1.0
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 18522,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.012,
+      "blur_p99": 0.348,
+      "edge_ssim": 0.9999
+     }
+    },
+    "cost": {
+     "blur_mean": 3.33,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8801,
+     "worst_reseed": {
+      "blur_mean": 2.665,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9041
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.012,
+      "blur_p99": 0.14,
+      "edge_ssim": 1.0
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 1521,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.032,
+      "blur_p99": 0.449,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.064,
+      "blur_p99": 2.358,
+      "edge_ssim": 0.9973
+     },
+     "pixels": 48552,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.013,
+      "blur_p99": 0.319,
+      "edge_ssim": 0.9999
+     }
+    }
+   }
+  },
+  "card/WEAKENED": {
+   "ref": "refs/cards/WEAKENED.png",
+   "mask": "refs/cards/WEAKENED_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 1.55,
+     "blur_p99": 20.85,
+     "edge_ssim_min": 0.9528,
+     "worst_reseed": {
+      "blur_mean": 1.241,
+      "blur_p99": 16.677,
+      "edge_ssim": 0.9622
+     },
+     "pixels": 27180,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.272,
+      "blur_p99": 11.418,
+      "edge_ssim": 0.9987
+     }
+    },
+    "title": {
+     "blur_mean": 3.43,
+     "blur_p99": 27.55,
+     "edge_ssim_min": 0.9679,
+     "worst_reseed": {
+      "blur_mean": 0.391,
+      "blur_p99": 5.737,
+      "edge_ssim": 0.9974
+     },
+     "pixels": 16478,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 2.747,
+      "blur_p99": 22.04,
+      "edge_ssim": 0.9743
+     }
+    },
+    "number": {
+     "blur_mean": 1.08,
+     "blur_p99": 5.06,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.864,
+      "blur_p99": 4.049,
+      "edge_ssim": 0.9973
+     },
+     "pixels": 1566,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.32,
+      "blur_p99": 1.908,
+      "edge_ssim": 0.9995
+     }
+    },
+    "cost": {
+     "blur_mean": 3.32,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.652,
+      "blur_p99": 8.212,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.012,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.25,
+     "blur_p99": 13.88,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.798,
+      "blur_p99": 11.102,
+      "edge_ssim": 0.9911
+     },
+     "pixels": 2177,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.193,
+      "blur_p99": 2.802,
+      "edge_ssim": 0.9999
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.201,
+      "blur_p99": 1.015,
+      "edge_ssim": 0.9995
+     }
+    },
+    "all": {
+     "blur_mean": 1.91,
+     "blur_p99": 27.26,
+     "edge_ssim_min": 0.9664,
+     "worst_reseed": {
+      "blur_mean": 1.225,
+      "blur_p99": 15.359,
+      "edge_ssim": 0.9731
+     },
+     "pixels": 35350,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 1.526,
+      "blur_p99": 21.807,
+      "edge_ssim": 0.987
+     }
+    }
+   }
+  },
+  "card/TOXIN": {
+   "ref": "refs/cards/TOXIN.png",
+   "mask": "refs/cards/TOXIN_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 1.6,
+     "blur_p99": 20.38,
+     "edge_ssim_min": 0.9535,
+     "worst_reseed": {
+      "blur_mean": 1.282,
+      "blur_p99": 16.305,
+      "edge_ssim": 0.9628
+     },
+     "pixels": 27055,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.023,
+      "blur_p99": 0.301,
+      "edge_ssim": 1.0
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 7.32,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.331,
+      "blur_p99": 5.856,
+      "edge_ssim": 0.9983
+     },
+     "pixels": 15369,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.029,
+      "blur_p99": 0.749,
+      "edge_ssim": 0.9999
+     }
+    },
+    "number": {
+     "blur_mean": 1.27,
+     "blur_p99": 6.15,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.014,
+      "blur_p99": 4.922,
+      "edge_ssim": 0.9971
+     },
+     "pixels": 1972,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.048,
+      "blur_p99": 0.324,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.21,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.01,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 3.13,
+     "blur_p99": 19.42,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 2.506,
+      "blur_p99": 15.536,
+      "edge_ssim": 0.988
+     },
+     "pixels": 3005,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.159,
+      "blur_p99": 1.268,
+      "edge_ssim": 0.9998
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.2,
+      "blur_p99": 1.007,
+      "edge_ssim": 0.9995
+     }
+    },
+    "all": {
+     "blur_mean": 1.57,
+     "blur_p99": 19.07,
+     "edge_ssim_min": 0.9665,
+     "worst_reseed": {
+      "blur_mean": 1.259,
+      "blur_p99": 15.258,
+      "edge_ssim": 0.9732
+     },
+     "pixels": 35410,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.051,
+      "blur_p99": 0.927,
+      "edge_ssim": 0.9999
+     }
+    }
+   }
+  },
+  "card/EXPLOIT": {
+   "ref": "refs/cards/EXPLOIT.png",
+   "mask": "refs/cards/EXPLOIT_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.85,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.102,
+      "blur_p99": 3.076,
+      "edge_ssim": 0.9995
+     },
+     "pixels": 17898,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.05,
+      "blur_p99": 0.545,
+      "edge_ssim": 0.9999
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 14960,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     }
+    },
+    "number": {
+     "blur_mean": 1.4,
+     "blur_p99": 9.94,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.123,
+      "blur_p99": 7.949,
+      "edge_ssim": 0.9957
+     },
+     "pixels": 1720,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.001,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.649,
+      "blur_p99": 8.204,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.004,
+      "blur_p99": 0.011,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.74,
+     "blur_p99": 13.49,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.392,
+      "blur_p99": 10.791,
+      "edge_ssim": 0.9891
+     },
+     "pixels": 5418,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.002,
+      "blur_p99": 0.005,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 7.82,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.323,
+      "blur_p99": 6.259,
+      "edge_ssim": 0.996
+     },
+     "pixels": 42600,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.025,
+      "blur_p99": 0.457,
+      "edge_ssim": 1.0
+     }
+    }
+   }
+  },
+  "card/SIDEEFFECT": {
+   "ref": "refs/cards/SIDEEFFECT.png",
+   "mask": "refs/cards/SIDEEFFECT_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.076,
+      "blur_p99": 1.979,
+      "edge_ssim": 0.9992
+     },
+     "pixels": 23967,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.06,
+      "blur_p99": 1.144,
+      "edge_ssim": 0.9997
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 4.93,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.138,
+      "blur_p99": 3.942,
+      "edge_ssim": 0.9995
+     },
+     "pixels": 12728,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.01,
+      "blur_p99": 0.241,
+      "edge_ssim": 1.0
+     }
+    },
+    "number": {
+     "blur_mean": 1.67,
+     "blur_p99": 5.61,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.334,
+      "blur_p99": 4.484,
+      "edge_ssim": 0.9956
+     },
+     "pixels": 784,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.002,
+      "blur_p99": 0.051,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.27,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.651,
+      "blur_p99": 8.216,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.003,
+      "blur_p99": 0.017,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.3,
+     "blur_p99": 12.76,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.839,
+      "blur_p99": 10.205,
+      "edge_ssim": 0.9862
+     },
+     "pixels": 3457,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.051,
+      "blur_p99": 0.497,
+      "edge_ssim": 0.9998
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 7.82,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.345,
+      "blur_p99": 6.257,
+      "edge_ssim": 0.9948
+     },
+     "pixels": 36123,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.06,
+      "blur_p99": 0.934,
+      "edge_ssim": 0.9997
+     }
+    }
+   }
+  },
+  "card/SHORTCIRCUIT": {
+   "ref": "refs/cards/SHORTCIRCUIT.png",
+   "mask": "refs/cards/SHORTCIRCUIT_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.048,
+      "blur_p99": 1.523,
+      "edge_ssim": 0.9988
+     },
+     "pixels": 23433,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.044,
+      "blur_p99": 0.663,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.001,
+      "edge_ssim": 1.0
+     },
+     "pixels": 12888,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.061,
+      "blur_p99": 1.567,
+      "edge_ssim": 0.9998
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.006,
+      "blur_p99": 0.05,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.33,
+     "blur_p99": 9.18,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.062,
+      "blur_p99": 7.344,
+      "edge_ssim": 0.9936
+     },
+     "pixels": 6102,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.071,
+      "blur_p99": 1.174,
+      "edge_ssim": 0.9999
+     }
+    },
+    "all": {
+     "blur_mean": 0.5,
+     "blur_p99": 5.69,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.251,
+      "blur_p99": 4.549,
+      "edge_ssim": 0.9958
+     },
+     "pixels": 35636,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.069,
+      "blur_p99": 1.052,
+      "edge_ssim": 0.9998
+     }
+    }
+   }
+  },
+  "card/EXPOSED_V21": {
+   "ref": "refs/cards/EXPOSED_V21.png",
+   "mask": "refs/cards/EXPOSED_V21_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 1.45,
+     "blur_p99": 17.86,
+     "edge_ssim_min": 0.958,
+     "worst_reseed": {
+      "blur_mean": 1.162,
+      "blur_p99": 14.286,
+      "edge_ssim": 0.9664
+     },
+     "pixels": 26314,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.028,
+      "blur_p99": 0.502,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 9.05,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.397,
+      "blur_p99": 7.243,
+      "edge_ssim": 0.9964
+     },
+     "pixels": 16568,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.062,
+      "blur_p99": 1.409,
+      "edge_ssim": 0.9998
+     }
+    },
+    "number": {
+     "blur_mean": 1.3,
+     "blur_p99": 6.42,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.041,
+      "blur_p99": 5.135,
+      "edge_ssim": 0.9978
+     },
+     "pixels": 1624,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.262,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.005,
+      "blur_p99": 0.021,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.96,
+     "blur_p99": 14.27,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.564,
+      "blur_p99": 11.414,
+      "edge_ssim": 0.9907
+     },
+     "pixels": 2895,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.909,
+      "blur_p99": 3.337,
+      "edge_ssim": 0.9951
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.202,
+      "blur_p99": 1.015,
+      "edge_ssim": 0.9995
+     }
+    },
+    "all": {
+     "blur_mean": 1.44,
+     "blur_p99": 16.62,
+     "edge_ssim_min": 0.9691,
+     "worst_reseed": {
+      "blur_mean": 1.155,
+      "blur_p99": 13.298,
+      "edge_ssim": 0.9753
+     },
+     "pixels": 35429,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.13,
+      "blur_p99": 2.294,
+      "edge_ssim": 0.9993
+     }
+    }
+   }
   }
  },
  "v2": {
@@ -15465,6 +17783,1704 @@
        "edge_ssim": 0.9834
       },
       "pixels": 37604,
+      "id": 0
+     }
+    }
+   },
+   "card/KWALL": {
+    "ref": "refs/cards/KWALL.png",
+    "mask": "refs/cards/KWALL_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.087,
+       "blur_p99": 1.866,
+       "edge_ssim": 0.9984
+      },
+      "pixels": 25755,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.008,
+       "edge_ssim": 1.0
+      },
+      "pixels": 13725,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.212,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.0,
+      "blur_p99": 10.93,
+      "edge_ssim_min": 0.9601,
+      "worst_reseed": {
+       "blur_mean": 1.598,
+       "blur_p99": 8.744,
+       "edge_ssim": 0.9681
+      },
+      "pixels": 4257,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 6.29,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.27,
+       "blur_p99": 5.031,
+       "edge_ssim": 0.9928
+      },
+      "pixels": 36553,
+      "id": 0
+     }
+    }
+   },
+   "card/ULINE": {
+    "ref": "refs/cards/ULINE.png",
+    "mask": "refs/cards/ULINE_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.056,
+       "blur_p99": 1.752,
+       "edge_ssim": 0.9983
+      },
+      "pixels": 22338,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.003,
+       "edge_ssim": 1.0
+      },
+      "pixels": 13912,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.16,
+      "blur_p99": 9.46,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.928,
+       "blur_p99": 7.568,
+       "edge_ssim": 0.995
+      },
+      "pixels": 1241,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.649,
+       "blur_p99": 8.204,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 0.81,
+      "blur_p99": 8.74,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.649,
+       "blur_p99": 6.99,
+       "edge_ssim": 0.9958
+      },
+      "pixels": 7227,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.27,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.225,
+       "blur_p99": 4.22,
+       "edge_ssim": 0.9957
+      },
+      "pixels": 35497,
+      "id": 0
+     }
+    }
+   },
+   "card/DEADHAND": {
+    "ref": "refs/cards/DEADHAND.png",
+    "mask": "refs/cards/DEADHAND_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.067,
+       "blur_p99": 1.59,
+       "edge_ssim": 0.9982
+      },
+      "pixels": 23697,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.34,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.1,
+       "blur_p99": 2.669,
+       "edge_ssim": 0.9996
+      },
+      "pixels": 16512,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.86,
+      "blur_p99": 7.85,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.485,
+       "blur_p99": 6.284,
+       "edge_ssim": 0.9918
+      },
+      "pixels": 1050,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.212,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.12,
+      "blur_p99": 12.93,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.7,
+       "blur_p99": 10.342,
+       "edge_ssim": 0.9917
+      },
+      "pixels": 5511,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 7.14,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.369,
+       "blur_p99": 5.713,
+       "edge_ssim": 0.9954
+      },
+      "pixels": 38796,
+      "id": 0
+     }
+    }
+   },
+   "card/DEADAIR": {
+    "ref": "refs/cards/DEADAIR.png",
+    "mask": "refs/cards/DEADAIR_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.088,
+       "blur_p99": 2.13,
+       "edge_ssim": 0.9995
+      },
+      "pixels": 22123,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.096,
+       "blur_p99": 2.15,
+       "edge_ssim": 0.9997
+      },
+      "pixels": 13120,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.23,
+      "blur_p99": 5.92,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.987,
+       "blur_p99": 4.736,
+       "edge_ssim": 0.9973
+      },
+      "pixels": 1242,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.43,
+      "blur_p99": 10.48,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.145,
+       "blur_p99": 8.387,
+       "edge_ssim": 0.9955
+      },
+      "pixels": 3039,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 4.84,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.247,
+       "blur_p99": 3.869,
+       "edge_ssim": 0.9959
+      },
+      "pixels": 36938,
+      "id": 0
+     }
+    }
+   },
+   "card/DOUBLETAP": {
+    "ref": "refs/cards/DOUBLETAP.png",
+    "mask": "refs/cards/DOUBLETAP_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 4.1,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.121,
+       "blur_p99": 3.284,
+       "edge_ssim": 0.9977
+      },
+      "pixels": 20498,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.005,
+       "blur_p99": 0.122,
+       "edge_ssim": 1.0
+      },
+      "pixels": 15170,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.73,
+      "blur_p99": 11.57,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.384,
+       "blur_p99": 9.256,
+       "edge_ssim": 0.9946
+      },
+      "pixels": 4514,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.33,
+      "blur_p99": 10.36,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.668,
+       "blur_p99": 8.287,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.33,
+      "blur_p99": 16.15,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.862,
+       "blur_p99": 12.918,
+       "edge_ssim": 0.9854
+      },
+      "pixels": 4588,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.6,
+      "blur_p99": 9.73,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.483,
+       "blur_p99": 7.784,
+       "edge_ssim": 0.9944
+      },
+      "pixels": 37659,
+      "id": 0
+     }
+    }
+   },
+   "card/ECHO": {
+    "ref": "refs/cards/ECHO.png",
+    "mask": "refs/cards/ECHO_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.98,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.117,
+       "blur_p99": 3.184,
+       "edge_ssim": 0.9981
+      },
+      "pixels": 21635,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.002,
+       "blur_p99": 0.064,
+       "edge_ssim": 1.0
+      },
+      "pixels": 14364,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.29,
+      "blur_p99": 8.72,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.031,
+       "blur_p99": 6.974,
+       "edge_ssim": 0.9962
+      },
+      "pixels": 4636,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.32,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8798,
+      "worst_reseed": {
+       "blur_mean": 2.653,
+       "blur_p99": 8.21,
+       "edge_ssim": 0.9038
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.52,
+      "blur_p99": 9.04,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.218,
+       "blur_p99": 7.236,
+       "edge_ssim": 0.995
+      },
+      "pixels": 4484,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 6.49,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.368,
+       "blur_p99": 5.192,
+       "edge_ssim": 0.9957
+      },
+      "pixels": 37163,
+      "id": 0
+     }
+    }
+   },
+   "card/FIRSTSTRIKE": {
+    "ref": "refs/cards/FIRSTSTRIKE.png",
+    "mask": "refs/cards/FIRSTSTRIKE_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.067,
+       "blur_p99": 1.671,
+       "edge_ssim": 0.9988
+      },
+      "pixels": 19686,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.028,
+       "blur_p99": 0.584,
+       "edge_ssim": 0.9999
+      },
+      "pixels": 13024,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 2.01,
+      "blur_p99": 14.23,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.609,
+       "blur_p99": 11.388,
+       "edge_ssim": 0.9934
+      },
+      "pixels": 2338,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 0.77,
+      "blur_p99": 6.81,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.615,
+       "blur_p99": 5.45,
+       "edge_ssim": 0.9957
+      },
+      "pixels": 6840,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 6.09,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.289,
+       "blur_p99": 4.869,
+       "edge_ssim": 0.9954
+      },
+      "pixels": 37177,
+      "id": 0
+     }
+    }
+   },
+   "card/NEXUS": {
+    "ref": "refs/cards/NEXUS.png",
+    "mask": "refs/cards/NEXUS_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.88,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.159,
+       "blur_p99": 3.102,
+       "edge_ssim": 0.9981
+      },
+      "pixels": 24018,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.002,
+       "blur_p99": 0.043,
+       "edge_ssim": 1.0
+      },
+      "pixels": 12489,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.32,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.652,
+       "blur_p99": 8.212,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.4,
+      "blur_p99": 6.5,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.116,
+       "blur_p99": 5.203,
+       "edge_ssim": 0.993
+      },
+      "pixels": 6028,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.328,
+       "blur_p99": 4.003,
+       "edge_ssim": 0.9953
+      },
+      "pixels": 37028,
+      "id": 0
+     }
+    }
+   },
+   "card/MASTERKEY": {
+    "ref": "refs/cards/MASTERKEY.png",
+    "mask": "refs/cards/MASTERKEY_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.072,
+       "blur_p99": 1.818,
+       "edge_ssim": 0.9997
+      },
+      "pixels": 29811,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 14553,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.212,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.58,
+      "blur_p99": 22.93,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 2.063,
+       "blur_p99": 18.346,
+       "edge_ssim": 0.9935
+      },
+      "pixels": 4004,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 2561,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 8.16,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.323,
+       "blur_p99": 6.528,
+       "edge_ssim": 0.9959
+      },
+      "pixels": 38414,
+      "id": 0
+     }
+    }
+   },
+   "card/BRAND": {
+    "ref": "refs/cards/BRAND.png",
+    "mask": "refs/cards/BRAND_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.093,
+       "blur_p99": 2.104,
+       "edge_ssim": 0.9981
+      },
+      "pixels": 25379,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.001,
+       "edge_ssim": 1.0
+      },
+      "pixels": 13419,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.649,
+       "blur_p99": 8.204,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.25,
+      "blur_p99": 8.43,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.003,
+       "blur_p99": 6.746,
+       "edge_ssim": 0.9909
+      },
+      "pixels": 5754,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.12,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.265,
+       "blur_p99": 4.093,
+       "edge_ssim": 0.9949
+      },
+      "pixels": 34996,
+      "id": 0
+     }
+    }
+   },
+   "card/PLAGUEHEART": {
+    "ref": "refs/cards/PLAGUEHEART.png",
+    "mask": "refs/cards/PLAGUEHEART_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.09,
+       "blur_p99": 2.314,
+       "edge_ssim": 0.9982
+      },
+      "pixels": 23592,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.008,
+       "blur_p99": 0.249,
+       "edge_ssim": 1.0
+      },
+      "pixels": 14136,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.88,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.216,
+       "edge_ssim": 0.904
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 0.85,
+      "blur_p99": 8.53,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.681,
+       "blur_p99": 6.823,
+       "edge_ssim": 0.9967
+      },
+      "pixels": 6726,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.33,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.22,
+       "blur_p99": 4.262,
+       "edge_ssim": 0.996
+      },
+      "pixels": 37832,
+      "id": 0
+     }
+    }
+   },
+   "card/TSUITE": {
+    "ref": "refs/cards/TSUITE.png",
+    "mask": "refs/cards/TSUITE_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.097,
+       "blur_p99": 2.018,
+       "edge_ssim": 0.9985
+      },
+      "pixels": 24050,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.059,
+       "blur_p99": 1.532,
+       "edge_ssim": 0.9997
+      },
+      "pixels": 12489,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.39,
+      "blur_p99": 5.52,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.109,
+       "blur_p99": 4.416,
+       "edge_ssim": 0.9956
+      },
+      "pixels": 1326,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.47,
+      "blur_p99": 8.25,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.173,
+       "blur_p99": 6.598,
+       "edge_ssim": 0.9942
+      },
+      "pixels": 4670,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.29,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.303,
+       "blur_p99": 4.231,
+       "edge_ssim": 0.9957
+      },
+      "pixels": 36658,
+      "id": 0
+     }
+    }
+   },
+   "card/WILDFIRE": {
+    "ref": "refs/cards/WILDFIRE.png",
+    "mask": "refs/cards/WILDFIRE_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.052,
+       "blur_p99": 1.323,
+       "edge_ssim": 0.9989
+      },
+      "pixels": 21867,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.035,
+       "blur_p99": 1.199,
+       "edge_ssim": 0.9999
+      },
+      "pixels": 14268,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.35,
+      "blur_p99": 8.31,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.076,
+       "blur_p99": 6.647,
+       "edge_ssim": 0.9935
+      },
+      "pixels": 1612,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.88,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.904
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.26,
+      "blur_p99": 6.49,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.005,
+       "blur_p99": 5.196,
+       "edge_ssim": 0.995
+      },
+      "pixels": 4361,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.19,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.241,
+       "blur_p99": 4.152,
+       "edge_ssim": 0.9958
+      },
+      "pixels": 37328,
+      "id": 0
+     }
+    }
+   },
+   "card/TWINSOUL": {
+    "ref": "refs/cards/TWINSOUL.png",
+    "mask": "refs/cards/TWINSOUL_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.071,
+       "blur_p99": 1.948,
+       "edge_ssim": 0.9981
+      },
+      "pixels": 22972,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.085,
+       "blur_p99": 2.341,
+       "edge_ssim": 0.9997
+      },
+      "pixels": 15996,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.77,
+      "blur_p99": 10.71,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.417,
+       "blur_p99": 8.57,
+       "edge_ssim": 0.9942
+      },
+      "pixels": 3388,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.32,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8798,
+      "worst_reseed": {
+       "blur_mean": 2.653,
+       "blur_p99": 8.21,
+       "edge_ssim": 0.9038
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.33,
+      "blur_p99": 13.4,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.068,
+       "blur_p99": 10.719,
+       "edge_ssim": 0.9964
+      },
+      "pixels": 3028,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.56,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.254,
+       "blur_p99": 4.445,
+       "edge_ssim": 0.9961
+      },
+      "pixels": 38435,
+      "id": 0
+     }
+    }
+   },
+   "card/GLITCH": {
+    "ref": "refs/cards/GLITCH.png",
+    "mask": "refs/cards/GLITCH_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.012,
+       "blur_p99": 0.304,
+       "edge_ssim": 0.9994
+      },
+      "pixels": 23998,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 18522,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.33,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8801,
+      "worst_reseed": {
+       "blur_mean": 2.665,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9041
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 1521,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.064,
+       "blur_p99": 2.358,
+       "edge_ssim": 0.9973
+      },
+      "pixels": 48552,
+      "id": 0
+     }
+    }
+   },
+   "card/WEAKENED": {
+    "ref": "refs/cards/WEAKENED.png",
+    "mask": "refs/cards/WEAKENED_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 1.55,
+      "blur_p99": 20.85,
+      "edge_ssim_min": 0.9528,
+      "worst_reseed": {
+       "blur_mean": 1.241,
+       "blur_p99": 16.677,
+       "edge_ssim": 0.9622
+      },
+      "pixels": 27180,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 7.17,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.391,
+       "blur_p99": 5.737,
+       "edge_ssim": 0.9974
+      },
+      "pixels": 16478,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.08,
+      "blur_p99": 5.06,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.864,
+       "blur_p99": 4.049,
+       "edge_ssim": 0.9973
+      },
+      "pixels": 1566,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.32,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.652,
+       "blur_p99": 8.212,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.25,
+      "blur_p99": 13.88,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.798,
+       "blur_p99": 11.102,
+       "edge_ssim": 0.9911
+      },
+      "pixels": 2177,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 1.53,
+      "blur_p99": 19.2,
+      "edge_ssim_min": 0.9664,
+      "worst_reseed": {
+       "blur_mean": 1.225,
+       "blur_p99": 15.359,
+       "edge_ssim": 0.9731
+      },
+      "pixels": 35350,
+      "id": 0
+     }
+    }
+   },
+   "card/TOXIN": {
+    "ref": "refs/cards/TOXIN.png",
+    "mask": "refs/cards/TOXIN_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 1.6,
+      "blur_p99": 20.38,
+      "edge_ssim_min": 0.9535,
+      "worst_reseed": {
+       "blur_mean": 1.282,
+       "blur_p99": 16.305,
+       "edge_ssim": 0.9628
+      },
+      "pixels": 27055,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 7.32,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.331,
+       "blur_p99": 5.856,
+       "edge_ssim": 0.9983
+      },
+      "pixels": 15369,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.27,
+      "blur_p99": 6.15,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.014,
+       "blur_p99": 4.922,
+       "edge_ssim": 0.9971
+      },
+      "pixels": 1972,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.21,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 3.13,
+      "blur_p99": 19.42,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 2.506,
+       "blur_p99": 15.536,
+       "edge_ssim": 0.988
+      },
+      "pixels": 3005,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 1.57,
+      "blur_p99": 19.07,
+      "edge_ssim_min": 0.9665,
+      "worst_reseed": {
+       "blur_mean": 1.259,
+       "blur_p99": 15.258,
+       "edge_ssim": 0.9732
+      },
+      "pixels": 35410,
+      "id": 0
+     }
+    }
+   },
+   "card/EXPLOIT": {
+    "ref": "refs/cards/EXPLOIT.png",
+    "mask": "refs/cards/EXPLOIT_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.85,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.102,
+       "blur_p99": 3.076,
+       "edge_ssim": 0.9995
+      },
+      "pixels": 17898,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 14960,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.4,
+      "blur_p99": 9.94,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.123,
+       "blur_p99": 7.949,
+       "edge_ssim": 0.9957
+      },
+      "pixels": 1720,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.649,
+       "blur_p99": 8.204,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.74,
+      "blur_p99": 13.49,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.392,
+       "blur_p99": 10.791,
+       "edge_ssim": 0.9891
+      },
+      "pixels": 5418,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 7.82,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.323,
+       "blur_p99": 6.259,
+       "edge_ssim": 0.996
+      },
+      "pixels": 42600,
+      "id": 0
+     }
+    }
+   },
+   "card/SIDEEFFECT": {
+    "ref": "refs/cards/SIDEEFFECT.png",
+    "mask": "refs/cards/SIDEEFFECT_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.076,
+       "blur_p99": 1.979,
+       "edge_ssim": 0.9992
+      },
+      "pixels": 23967,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 4.93,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.138,
+       "blur_p99": 3.942,
+       "edge_ssim": 0.9995
+      },
+      "pixels": 12728,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.67,
+      "blur_p99": 5.61,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.334,
+       "blur_p99": 4.484,
+       "edge_ssim": 0.9956
+      },
+      "pixels": 784,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.27,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.651,
+       "blur_p99": 8.216,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.3,
+      "blur_p99": 12.76,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.839,
+       "blur_p99": 10.205,
+       "edge_ssim": 0.9862
+      },
+      "pixels": 3457,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 7.82,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.345,
+       "blur_p99": 6.257,
+       "edge_ssim": 0.9948
+      },
+      "pixels": 36123,
+      "id": 0
+     }
+    }
+   },
+   "card/SHORTCIRCUIT": {
+    "ref": "refs/cards/SHORTCIRCUIT.png",
+    "mask": "refs/cards/SHORTCIRCUIT_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.048,
+       "blur_p99": 1.523,
+       "edge_ssim": 0.9988
+      },
+      "pixels": 23433,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.001,
+       "edge_ssim": 1.0
+      },
+      "pixels": 12888,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.33,
+      "blur_p99": 9.18,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.062,
+       "blur_p99": 7.344,
+       "edge_ssim": 0.9936
+      },
+      "pixels": 6102,
+      "id": 5
+     },
+     "all": {
+      "blur_mean": 0.5,
+      "blur_p99": 5.69,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.251,
+       "blur_p99": 4.549,
+       "edge_ssim": 0.9958
+      },
+      "pixels": 35636,
+      "id": 0
+     }
+    }
+   },
+   "card/EXPOSED_V21": {
+    "ref": "refs/cards/EXPOSED_V21.png",
+    "mask": "refs/cards/EXPOSED_V21_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 1.45,
+      "blur_p99": 17.86,
+      "edge_ssim_min": 0.958,
+      "worst_reseed": {
+       "blur_mean": 1.162,
+       "blur_p99": 14.286,
+       "edge_ssim": 0.9664
+      },
+      "pixels": 26314,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 9.05,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.397,
+       "blur_p99": 7.243,
+       "edge_ssim": 0.9964
+      },
+      "pixels": 16568,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.3,
+      "blur_p99": 6.42,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.041,
+       "blur_p99": 5.135,
+       "edge_ssim": 0.9978
+      },
+      "pixels": 1624,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.96,
+      "blur_p99": 14.27,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.564,
+       "blur_p99": 11.414,
+       "edge_ssim": 0.9907
+      },
+      "pixels": 2895,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 1.44,
+      "blur_p99": 16.62,
+      "edge_ssim_min": 0.9691,
+      "worst_reseed": {
+       "blur_mean": 1.155,
+       "blur_p99": 13.298,
+       "edge_ssim": 0.9753
+      },
+      "pixels": 35429,
       "id": 0
      }
     }

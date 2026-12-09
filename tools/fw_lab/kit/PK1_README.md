@@ -27,3 +27,80 @@ nb1 = D:/rc_art/notebook_nb1 (drip_pass.gd). Sources are read-only; Edge headles
 
 ## Proof card for the Godot lab: FORTIFY (stencil 3, DEFEND leaf pictogram, NOW title colour, NOW mark). No card face has paint drips;
 the drip proof is the wheel (drips list in each _state.json, knobs in port_params.json `drips`).
+
+## New in PK2 (2026-12-06): vector layers, icons, SEND IT lighting numbers, seed-calibrated bands, fonts
+Same rule: every file is written by a rerunnable script from the generators (fw1 / wv1, read-only), nothing hand-copied. Extra rerun (about 3 min, Edge + node + network):
+    python tools/art_pipeline/port_export/export_vectors.py [--only cards,check,icons] [--ids FORTIFY,...]   # items 1, 3
+    python tools/art_pipeline/port_export/export_wheel_layers.py [--only layers,check,reseed]                   # items 2, 4 (+ reseeded renders)
+    python tools/art_pipeline/port_export/export_calibrate.py [--only masks,render,bands]                       # item 5 (needs the reseed renders)
+    python tools/art_pipeline/port_export/parity_v2.py --ref R.png --test T.png --mask M.png --bands refs/bands.json --key wheel/idle
+- refs/vector/cards/<ID>.svg (65, 288 px, transparent, = refs/cards PNG) and <ID>/<role>.svg + <ID>/layers.json. Roles in paint order: shadow, die_cut (paper rim),
+  sticker_body (ink rim), halftone (dot-pattern fills), art_items, numbers, icons, marks, title; clover cards: zine (torn paper disc + halftone), emblems (four leaves).
+  layers.json also has `items` (kind, args, 2D matrix in card px: the title transform, number / mark / icon placement), `die_cut_paths` (d + matrix) and `z_runs`
+  (paint order; a role appearing twice is interleaved, then stacking whole role files is approximate). cards_layers.json = index (61 of 65 decomposed; 4 cards draw their art
+  through a custom svg() and stay one art_items layer: see index `decomposed`). Layer SVGs keep `<text>` (Godot drops text: use `items`).
+  FORTIFY recompose (recompose_check.json, rendered in Edge, over grey 128): role stack vs full SVG mean abs 0.066 / 255, p99 1.0, 121 of 82944 px differ > 8 (the cost number is drawn last, interleaved);
+  full SVG vs refs/cards PNG mean 0.012. DRAIN (clover) 0.061; SOLDER 0.095; EXECUTE 1.72 (guillotine art, interleaved); PAYLOAD 0.027.
+- refs/vector/wheel/<still>/: full.svg, one SVG per role in paint order (backdrop, wheel_base, wedge_under, wedge_paper, wedge_paint, drips, wedge_ink, wedge_inkPen, hub, drips_hub_clip,
+  wedge_st (status stickers + buff tags), needles, sendit_dim, sendit_fx_under[_add], forecast_pen, sendit_fx_top[_add], ui), plus wedge_paper / wedge_paint / wedge_ink / wedge_st per wedge
+  (`<role>_<ii>.svg`) and layers.json (roles, leaf counts, z_runs, role notes). `_add` layers were drawn with mix-blend-mode screen (use additive). Recompose (recompose_check_wheel.json, wheel box,
+  role stack vs full SVG): idle 0.022 mean abs, ours attack 0.65, spin end 0.75, corp attack 2.57 (the SEND IT effect layers alternate normal / additive in z, so whole-layer stacking is approximate there).
+  The full SVG rendered in headless Edge differs from the PK1 PNG (GPU frame driver) by 1.3-1.9 mean abs in the wheel box: raster difference, same SVG.
+- refs/wheel/<still>_pen.json (pen layer as stroke data, frame px, camera transform applied): `polyline` strokes (subpaths sampled every 3 px, d_local, width, colour, opacity, dash, cap, matrix) and
+  `caption` strokes (text, font family, size, rotation, anchor, fill, outline colour / width). `context`: arch (chalk arches, + help marks), arch_cross, forecast_pen (TAKE / LOSE / new numbers, wedge outline),
+  forecast_strike (struck numbers), number_marks, wedge_inkPen (HP loops), hub_pen, needle_pen, ui. `filters` holds the wvKnock + wvWax definitions (the wobble / knock-out the pen shader replaces).
+- refs/icons/: icons.json, svg/, png1x (128 px), png2x (256 px); 133 icons: all 90 pictos, the 4 wedge category icons in 4 looks each (ink = our stencil, type = corp print, outlined, white), the 5 tag glyphs
+  (VIRUS, JAM, MARK, HASBLOCK, IMMUNE) in 6 looks each. Each entry says where the look is used.
+- refs/wheel/<still>_state.json key `sendit_lighting`: `dim_alpha_per_wedge` (12), `glows` (colour, radius, blur std, intensity, blend), `flash_rings`, `scan_rings`, `white_outlines` (width, alpha), `overlays`
+  (sector tints), `params` (F4), and `elements` (every effect shape: geometry, colours, effective alpha, blur filter, wedge). Idle / idle_clean / spin_end carry none (no effect running at those times).
+  Corp attack still: dim .68 on 8 wedges, 32 glow elements (bloom std 4 and 12), THREAT rim white outline 4.8 px, flash rings r 39..72. No scan ring runs in any of the five stills (it sweeps only in the THREAT pre-roll).
+- refs/bands.json (v2, supersedes refs/wheel/bands.json): per set (wheel/<still> 5, card/<ID> 65) per region: blur_mean, blur_p99, edge_ssim_min (+ worst_reseed). Metric: Gaussian sigma 4 px blur, mean / p99 of
+  |difference|, plus SSIM of the Sobel edge maps. Bands = worst of 3 reseeds (rng8 streams + feTurbulence seeds shifted) x 1.25. Card masks refs/cards/<ID>_id.png (region ids: art 1, title 2, number 3, cost 4,
+  icons 5, mark 6). Reseeded renders are in work/ (git-ignored; regenerate with the two scripts). Our painted wedges get wide bands on purpose (a different seed moves the blobs: blur mean up to 31, p99 86, edge
+  SSIM down to .57; drips edge SSIM min down to .05); corp wedges, needles and card titles are tight (mean 0.5 floor).
+- FONTS.md: families, weights, uses, licences, which are in assets/fonts/ (missing: Bungee, Big Shoulders Stencil Display, IBM Plex Mono).
+- Hooks added in tools/art_pipeline/port_export/: pk2_layers.js (role split, def trimming, reseed), pk2_cards.js, pk2_wheel.js, pk2_icons.js (they only wrap generator functions in tagging groups; seed 0 renders are
+  pixel-identical to the PK1 PNGs, checked: max region mean 0.0).
+
+## New in PK3 (2026-12-06): paint textures, sprite atlas, placement lists, proof, outlines
+Assets the port composites with its own seeds (ruling: not per-still composites). Recipe, rules and numbers: **PAINT_RECIPE.md**. Extra rerun (Edge + node + network, about 5 min):
+    python tools/art_pipeline/port_export/export_textures.py        # refs/textures/*.png (1x + @2x) + textures.json (parameters read from wv1_lib.js / fw14_lib.js)
+    python tools/art_pipeline/port_export/export_paint.py           # refs/wheel/<still>_paint.json, `placements` in each _state.json, refs/atlas/{atlas.json,svg}
+    python tools/art_pipeline/port_export/export_paint_sprites.py   # refs/atlas/png + atlas.png, textures/blob_lut, textures/mist_<TYPE>
+    python tools/art_pipeline/port_export/proof_paint.py            # refs/proof (idle_clean rebuild + parity_v2 numbers); --only layers,world,compose
+    python tools/art_pipeline/port_export/export_outlines.py        # OUTLINES.md, refs/wheel/outlines_sendit.json
+- refs/textures/: torn_disp_0..3 and tornp_disp_0..3 (RG displacement for wvTorn / wvTornP), grain, blot, spray_patch_0..2, spray_rough_0..2, spray_speck_0..2, blob_lut (blurred-disc alpha table), mist_<TYPE> (blurred category icon).
+  All stitched tiles, greyscale masks or RG maps, 1x and @2x; filter parameters (frequency, octaves, seed, scale, matrices) in textures.json `params_read_from_generators`. Exact recipe per layer in PAINT_RECIPE.md.
+- refs/atlas/: atlas.json (15 unique shapes: disc, disc_ring, line, rect, shape_01..11), svg/, png/ (white, tint at draw), atlas.png sheet. refs/wheel/<still>_paint.json: per wedge paper polygon, torn filter k, paint base / blobs / specks / mist.
+  `placements` in each refs/wheel/<still>_state.json: every splat, speck, spark, stamp, flake, rect, text of the still (id, sprite, x, y, scale, rot_deg, colour, outline, blend, alpha, z, role, wedge, class).
+- refs/proof/: the 3-wedge proof of item 2 (all 17 regions): ours wedges are in band with the shipped tiles and with exact-seed noise; details and the failing tight-band regions (Edge raster floor) in PAINT_RECIPE.md section 5.
+- OUTLINES.md: white / yellow outline widths and alphas per SEND IT still. Not exported: see PAINT_RECIPE.md (corp scan / flash arcs are lighting, long polylines have no sprite; the spin flecks and wet streaks do not occur in the five stills).
+- refs/bands.json is now v3 (PK3): band = max(v2, Edge render of the exported vector vs PK1 PNG x 1.25) per region, `render_floor` per region, v2 kept under `v2`; export_bands_v3.py.
+
+## BIO1 (2026-12-07): the real biohazard symbol, one mask-free path
+VIRUS is drawn from ONE compound path everywhere (cards bioPic13 in fw1/wv1 fw13_lib.js, wheel tag glyphs, stamp): white body + the body grown by the old outline width as ink, fill-rule evenodd, no masks / clip paths
+(Godot's ThorVG ignores masks, so the fw_bio_glyph.gd rebuild is no longer needed: use the path directly). Built by `python tools/art_pipeline/port_export/bio_symbol.py [--js]` (needs shapely) ->
+refs/icons/biohazard.svg, biohazard_outline.svg, biohazard.json (body_d, outline_d, viewBox, outline_width, design). Coordinates = old pictogram frame (translate(0,4) scale(.56) baked in, symbol radius ~53 x 49).
+Construction (my reading of the 1966 Dow symbol, unit a = 10): arm disc r 4.3a at 4.2a, eye r 3.0a at 6.0a (breaks the disc edge -> pointed horns), centre dot 0.9a in a gap ring 1.5a, three 0.6a spoke gaps between arms.
+Where fill == ink (red SEND IT stamp) glyphWV draws the body only (`P.raw({solid:true})`). Re-exported: cards, wheel, wheel layers, params, icons (via export_vectors --only icons), vector cards for CARRIER INCUBATE PAYLOAD VIRUS, paint place, bands v3.
+
+## BIO2 (2026-12-07): crisp bold SEND IT stamp
+The red stamp glyph is no longer under the torn filter (only the ring keeps wvTornP0). Glyph = BIO1 body buffered by 1.12 px (a same-colour stroke of 25% of outline_width), one path, centred on the symbol centre:
+refs/icons/biohazard_stamp.svg and biohazard.json keys `stamp_d`, `stamp_grow` (1.12), `stamp_circum_radius` (46.56), `stamp_ring_ratio` (0.75 = circumscribed diameter / ring inner diameter), `stamp_scale` (0.5719 stamp_d units -> wheel px; ring r 38, stroke 5). Draw evenodd in the ring colour, no filter.
+Built by bio_symbol.py (`--js` prints BIO_S / BIO_SK for the wv1 generator). Re-exported: wheel, layers, params, paint place, bands v3, atlas sprites.
+
+## NF1 (2026-12-08): 20 new v21 card faces — nf1, OVERNIGHT default, designer to confirm
+Cards 67-86 (KWALL ULINE DEADHAND DEADAIR DOUBLETAP ECHO FIRSTSTRIKE NEXUS MASTERKEY BRAND PLAGUEHEART TSUITE WILDFIRE TWINSOUL GLITCH WEAKENED TOXIN
+EXPLOIT SIDEEFFECT SHORTCIRCUIT) from fw1 art/fw1 `build_nf1.py` (nf1_lib.js, nf1_cards.js, chained after FW22). `pk_common.fw_files` now reads the NF1 chain
+(PK_NO_NF1=1 for FW22 only); the NF1 files only append cards, so the 65 locked entries are unchanged (cards_layout / cards_layers / bands entries checked equal).
+Rerun: `export_cards.py --only json` then `export_nf1.py` (cards, pictos POWERS + TOXIN, masks, vectors with the cards_layers.json merge, bands v2 + v3 for the new ids).
+Not re-exported for NF1: refs/icons (built from the wv1 pictograms; POWERS / TOXIN are only in refs/pictos), the 65 locked card PNGs / vectors.
+Known: cards_layout.json PAYLOAD art bbox is still the BIO1 one (BIO3 changed it); kept as committed, a full export_cards run refreshes it.
+
+## NF2 (2026-12-08): EXPOSED_V21 proposal + POWERS / TOXIN icons — nf2, OVERNIGHT default, designer to confirm
+`EXPOSED_V21` (card 87) = the v21 EXPOSED status card (family MARK, kind BUFF, "A wedge takes +1 from everything. Fades by 1 each turn.") as a status clover in the
+NF1 WEAKENED / TOXIN layout (N = MARK crosshair key icon, E cleanse, S immune, W x2; no new pictogram). It is a PROPOSAL: `cards_layout.json` carries
+`"proposal_for": "EXPOSED"`; the locked EXPOSED entries (power face, CARD_LOCK #29) are untouched (all other entries byte-equal, only insertions). Generator: fw1 `build_nf2.py` /
+`nf2_cards.js` (chained after NF1; `pk_common.fw_files` reads it, PK_NO_NF2=1 gives NF1). Export: `export_nf2.py` (cards, masks, vectors, bands v2 + v3, icons, sheet).
+refs/icons now has `picto_POWERS` and `picto_TOXIN` (svg, png1x, png2x, icons.json; 135 icons, the other 133 byte-equal), drawn by the wheel icon page with the PIC10 defs of nf1_lib.js.
+Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer takes the clover, MARK is the clover's own pictogram, WILDFIRE not redrawn.
