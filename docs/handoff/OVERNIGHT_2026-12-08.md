@@ -18,3 +18,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 21:40: FWB14 running. Art-pass started NF1, faces for 20 cards (sheet D:/rc_tmp/critic/nf1/sheet.png). B3d card textures are the port's job: queued after FWB16 as FWB17.
 - 21:56: art-pass kit 9d26878e is ready (NF1 + NF2: 85 card faces, EXPOSED_V21 proposal, POWERS and TOXIN icons). The art review capture pulls it.
 - 22:13: FWB14 merged at a93099a14 (signature at draft, integrity 15, holster pick, uniques proven). FWB15 art review capture launched.
+- 22:32: FWB15 merged at ddee02eec (85 faces, integrity read at 15, art review sheet D:/rc_tmp/captures/fwb_art/sheet.png, sent to art-pass). FWB16 (elites, loot, no repeat talents) launched.
