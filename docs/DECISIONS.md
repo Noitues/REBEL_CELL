@@ -6076,3 +6076,12 @@ Designer's words (answer to "Make the CORRODE and THORNS faces and the THORNS / 
   in the VIRUS colour (designer 2026-12-06: one colour per family, each status its own glyph). THORNS: buff card with the DEFEND
   lobe only (THORNS 1), in the COUNTERMEASURE layout. Wheel stickers: CORRODE filled (harms), THORNS and CHARGED hollow (help),
   per the four-wedge v22 sticker rule (filled = harms).
+
+## 2026-12-09 Designer: NF8 review (THORNS icon kept, THORNS ENEMY mark kept, WEAKENED / TOXIN / EXPOSED wheel stickers)
+Designer's words:
+> 1A 2A 3A
+
+- 1A: THORNS keeps the NF8 bramble pictogram (stem with three thorns).
+- 2A: THORNS keeps the ENEMY (<) NE mark, as COUNTERMEASURE (it hurts whoever hits it).
+- 3A: make the wheel status stickers for WEAKENED, TOXIN and EXPOSED now (filled = harms; each with its card glyph and its
+  family colour: WEAKENED = JAM, TOXIN = DRAIN, EXPOSED = MARK). Brief NF9.
