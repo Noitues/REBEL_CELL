@@ -229,12 +229,20 @@ static func chips(w: Dictionary) -> Array:
 	for s: String in STAT:
 		if int(sts.get(s, 0)) > 0:
 			cs.append([s, int(sts[s]), false])
+	for s: String in FwWheelKitSticker.HARMS:   # FWB21: the NF8 / NF9 harms follow the generator's three
+		if int(sts.get(s, 0)) > 0:
+			cs.append([s, int(sts[s]), false])
 	if int(w.get("block", 0)) > 0:
 		cs.append(["BLK", int(w["block"]), false])
 	var imm: Dictionary = w.get("immune", {})
 	for s: String in STAT:
 		if imm.get(s, false):
 			cs.append([s, null, true])
+	for s: String in FwWheelKitSticker.HELPS:   # FWB21: states that help come last: THORNS (count), then CHARGED (no count)
+		if int(sts.get(s, 0)) > 0:
+			cs.append([s, int(sts[s]), false])
+	if bool(w.get("charged", false)):
+		cs.append([FwWheelKitSticker.STATE_KIND, null, false])
 	return cs
 
 
@@ -303,6 +311,10 @@ static func _wedge_at(m: Dictionary, idx: int) -> Dictionary:
 
 ## One status sticker (style slap = ours, print = corp).
 static func status_sticker(x: float, y: float, k: String, n: Variant, style: String, seed: String, imm: bool, sc: float) -> String:
+	if FwWheelKitSticker.handles(k):
+		var kr: FwRng8 = FwRng8.keyed("wv1st" + seed + k)
+		var kt: float = (kr.next() - 0.5) * 12 if style == "slap" else 0.0
+		return "<g transform=\"translate(%s,%s)\">%s</g>" % [f1(x), f1(y), FwWheelKitSticker.sticker(k, n, style, sc, kt)]
 	var g: Dictionary = glyphs()
 	var wv: Dictionary = g["WV"]
 	var fonts: Dictionary = g["FONTS"]

@@ -43,6 +43,8 @@ static func wedge_of(s: FwState, c: FwContent, i: int) -> Dictionary:
 	var sts: Dictionary = {}
 	for k: String in STAT:
 		sts[k] = int(w.st.get(k, 0))
+	for k: String in FwWheelKitSticker.HARMS + FwWheelKitSticker.HELPS:   # FWB21: the NF8 / NF9 stickers
+		sts[k] = int(w.st.get(k, 0))
 	var imm: Dictionary = {}
 	for k: String in STAT:
 		if w.res.get(k, false):
@@ -52,7 +54,7 @@ static func wedge_of(s: FwState, c: FwContent, i: int) -> Dictionary:
 	for b in w.b:
 		buffs.append(String(b))
 	return {"index": i, "angle_deg": angle_of(s.pos(i, c.cfg)), "slot": s.pos(i, c.cfg), "side": "ours" if w.o == "P" else "corp",
-		"owner_code": w.o, "type": inf.type_name if w.sd != 0 else w.t, "hp": w.hp, "block": w.blk, "statuses": sts, "immune": imm, "buffs": buffs, "jammed": acts == 0 or w.fl,
+		"owner_code": w.o, "type": inf.type_name if w.sd != 0 else w.t, "hp": w.hp, "block": w.blk, "statuses": sts, "immune": imm, "buffs": buffs, "charged": inf.bomb, "jammed": acts == 0 or w.fl,
 		"acts": acts, "value": inf.val, "under_needle": s.pointed(i, c.cfg), "threat": w.o == "C" and s.pointed(i, c.cfg) and acts > 0,
 		"owner_changed_since_turn_start": w.fl, "just_taken": w.fl, "hp_zero": w.hp <= 0}
 

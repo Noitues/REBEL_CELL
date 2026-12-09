@@ -8,7 +8,7 @@ const COLS := 11
 const PAD := 8.0
 const LABEL_H := 22.0
 const FONT_SIZE := 16
-const CROP_IDS: Array[String] = ["BREACH", "KWALL", "CAPACITOR", "DEADLINE", "EXPOSED"]   ## FWB20: 4 power cards (rings 2B) + EXPOSED
+const CROP_IDS: Array[String] = ["BREACH", "FOCUS", "BELT", "CARRIER", "LIFELINE", "FEEDBACK", "EXPOSED", "CORRODE", "THORNS"]   ## FWB21: 6 power cards of six families (FOLLOW-UP, AIM, HOT, VIRUS, DRAIN, HAYWIRE) + EXPOSED, CORRODE, THORNS
 
 
 func _ready() -> void:
@@ -54,6 +54,8 @@ func _ready() -> void:
 	var img: Image = sv.get_texture().get_image()
 	img.save_png(dir + "/faces.png")
 	print("fw_faces_capture: wrote faces ", img.get_size(), " cards ", ids.size(), " missing ", missing)
+	if args.has("stickers"):
+		await _stickers(dir + "/wheel_stickers.png")
 	var old_dir: String = String(args.get("old-dir", ""))
 	if old_dir != "":
 		await _crops(dir + "/crops.png", old_dir)
@@ -86,7 +88,7 @@ func _crops(path: String, old_dir: String) -> void:
 			tr.size = Vector2(cell, cell)
 			sv.add_child(tr)
 		var lab := Label.new()
-		lab.text = id + ("  old | new" if id != "EXPOSED" else "  old power face | new clover")
+		lab.text = id + "  kit ref | Godot"
 		lab.add_theme_font_size_override("font_size", FONT_SIZE)
 		lab.position = Vector2(x, PAD + cell)
 		sv.add_child(lab)
@@ -94,3 +96,40 @@ func _crops(path: String, old_dir: String) -> void:
 		await get_tree().process_frame
 	sv.get_texture().get_image().save_png(path)
 	print("fw_faces_capture: wrote crops ", path)
+
+
+const STICKER_SPOTS: Array = [   ## wedge index -> [owner side, statuses {kind: count}, charged]
+	[0, {"CORRODE": 2, "WEAKENED": 2}, false], [1, {"TOXIN": 1, "EXPOSED": 1}, false], [2, {"THORNS": 1}, true],
+	[3, {"CORRODE": 1, "TOXIN": 3, "EXPOSED": 2}, false], [4, {"WEAKENED": 1}, false], [5, {"THORNS": 2}, true]]
+
+
+## FWB21: the live golden-01 wheel with all six NF8 / NF9 stickers (CORRODE, WEAKENED, TOXIN, EXPOSED, THORNS, CHARGED) set on wedges
+## of both sides (a drawing model only: no game state is touched).
+func _stickers(path: String) -> void:
+	var c: FwContent = FwContent.shared()
+	var golden: String = "res://tools/proto_web/export_fourwedge/golden/"
+	var names: PackedStringArray = DirAccess.get_files_at(golden)
+	names.sort()
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(golden + names[0]))
+	var deck := PackedStringArray()
+	for k in f["deck"]:
+		deck.append(String(k))
+	var s: FwState = FwFight.new_fight(c, String(f["enemy"]), int(f["seed"]), String(f["family"]), deck, String(f["mode"]))
+	var m: Dictionary = FwWheelModel.from_board(s, c)
+	for sp: Array in STICKER_SPOTS:
+		var w: Dictionary = m["wedges"][int(sp[0])]
+		for k: String in (sp[1] as Dictionary).keys():
+			(w["statuses"] as Dictionary)[k] = int(sp[1][k])
+		w["charged"] = bool(sp[2])
+	var view := FwWheelView.new()
+	var sv := SubViewport.new()
+	sv.size = FwLab.WHEEL_SIZE
+	sv.transparent_bg = false
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(sv)
+	sv.add_child(view)
+	view.build_model(m, "live")
+	for i in 6:
+		await get_tree().process_frame
+	sv.get_texture().get_image().save_png(path)
+	print("fw_faces_capture: wrote stickers ", path)

@@ -24,7 +24,7 @@
   },
   {
    "role": "icons",
-   "leaves": 10,
+   "leaves": 20,
    "file": "refs/vector/cards/EXPOSED/icons.svg"
   },
   {
@@ -52,7 +52,7 @@
   },
   {
    "role": "icons",
-   "leaves": 10
+   "leaves": 20
   },
   {
    "role": "marks",
@@ -144,7 +144,7 @@
   {
    "kind": "picto",
    "args": {
-    "key": "MARK",
+    "key": "EXPOSED",
     "x": 2,
     "y": -122,
     "s": 66

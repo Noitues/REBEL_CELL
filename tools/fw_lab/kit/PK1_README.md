@@ -122,3 +122,51 @@ Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer tak
   No colour of their own, fallback used: CLASS (lime), DRAIN (mint), FOLLOW-UP (cyan), POOL (yellow), REFLECT (cyan), REWIRE (white). Needs a designer pick before it could ship.
 - **Item 5**: WILDFIRE with MARK instead of +SWORD for EXPOSED is on the sheet as an option only (kit unchanged).
 - Sheet: D:/rc_tmp/critic/nf4/sheet.png (export_nf4.py --only sheet, after fw1 build_nf4.py --out D:/rc_tmp/critic/nf4).
+
+## NF6 (2026-12-09): power rings tinted by family + icons overlapping the ring — nf6, designer rulings 1A and 2B
+- **Tint (1A)**: the 34 power cards draw ring + stem in the colour of their v21 card family. Table: `port_params.json` -> `power_ring_tint` (`families` colour + source, `card_family` per card). AIM #ff2a5f, BLAST #ffd21f, DELAY #ffd21f, HAYWIRE #b052ff, HOT #ff5a1f,
+  JAM #1fe0ff, MARK #ff2a5f, VIRUS #b052ff come from existing icon / pictogram colours; stand-ins (designer to confirm): CLASS #c6ff2e lime, DRAIN #34f5a0 mint, FOLLOW-UP #1fe0ff cyan, POOL #ffd21f yellow, REFLECT #1fe0ff cyan, REWIRE #e9f2ff white.
+  Title colour, cost and icon colours are unchanged (titles stay power orange).
+- **Overlap (2B)**: the token block is still measured per token, centred at ring centre +8 and scaled by the largest s (cap 2.2, step .02) at which every token box stays inside a circle of r 124 (NF4: 98) around the ring centre.
+  That is past the ring's centre line (r 98) and its outer edge (~113), so the icons sit on top of the ring; they keep their own cream die-cut + ink keyline. Keep-outs: below y 96 (title), outside the cost corner box, and clear of the stem / ring gap at the top (|x| < 24, y < -48) on every card.
+  Scale s (same base as NF4; NF4 range was 1.0-1.54, NF6 is 1.0-1.98): SIDEEFFECT 1.02, INCUBATE 1.12, CARRIER 1.2, DEADLINE 1.3, BULWARK 1.84, BREACH 1.98, SPOILS 1.4, AMPLIFIER 1.46, HARDWIRE 1.8, BELT 1.22, MOMENTUM 1.22, WIDEBAND 1.46, KILLLIST 1.24, SHORTCIRCUIT 1.56,
+  FOCUS 1.28, RECYCLE 1.26, DEEPSCAN 1.7, CAPACITOR 1.88, FEEDBACK 1.36, LIFELINE 1.18, SOLDER 1.68, KWALL 1.8, ULINE 1.4, DEADHAND 1.08, DEADAIR 1.04, DOUBLETAP 1.32, ECHO 1.32, FIRSTSTRIKE 1.26, NEXUS 1.36, BRAND 1.38, PLAGUEHEART 1.1, TSUITE 1.04, WILDFIRE 1, TWINSOUL 1
+  (two-row cards stay near 1: the stem and title keep-outs bind). Print them with `build_nf6.py --only scales`.
+- Generator: fw1 `nf6_cards.js` (mode "nf6" is the default for the kit; "2b" / "2bc" / "before" stay as NF4), `build_nf6.py` (`NF6_KIT_FILES`); `pk_common.fw_files` reads the NF6 chain (PK_NO_NF6=1 gives NF4).
+  Re-exported with `export_nf6.py` (layout, cards, masks, vectors, bands for the 34 power ids; `--only params` writes the tint table). Every other card file is unchanged.
+- **EXPOSED pictogram candidates (sheet only, not in the kit; fw1 `nf6_exposed.js`)**: EXPOSED A (stripped shield: hollow, split by a crack), B (bare wedge with a plus), C (three arrows in onto a bare dot), D (wedge whose armour plate fell off).
+  None reuses MARK (crosshair), AIM AT (needle target), TARGETS (bullseye) or HAYWIRE (reticle). Shown in the EXPOSED clover N slot and in WILDFIRE. The kit EXPOSED clover still carries the MARK crosshair until the designer picks.
+- Sheet: D:/rc_tmp/critic/nf6/sheet.png (`export_nf6.py --only sheet` after fw1 `build_nf6.py --out D:/rc_tmp/critic/nf6`).
+
+## NF7 (2026-12-09): EXPOSED glyph C in the kit — nf7, designer ruling "EXPOSED pictogram C"
+- **EXPOSED clover**: the N slot glyph is now EXPOSED C (three arrows in onto a bare dot), replacing the MARK crosshair. Colour = the MARK treatment (white sticker glyph with ink outline, category ATTACK as MARK). The other three leaves (E IMMUNE, S CLEANSE, W x2) are unchanged.
+- **WILDFIRE**: its second row shows the EXPOSED glyph instead of +SWORD (row "3 ALLFOES / EXPOSED DOWN"); NF6 family tint and ring overlap kept.
+- **refs/icons**: new `picto_EXPOSED` (svg, png1x, png2x, icons.json; 136 icons, the other 135 byte-equal). Same look as the other pictos. `PIC10.EXPOSED` is defined in fw1 `nf7_cards.js`, status "ruled".
+- Re-exported with `export_nf7.py` (layout, cards, masks, vectors, bands for EXPOSED + WILDFIRE; `--only icons` for the picto). Every other card file is unchanged. `pk_common.fw_files` reads the NF7 chain (PK_NO_NF7=1 gives NF6).
+- Generator: fw1 `nf7_cards.js`, `build_nf7.py` (`NF7_KIT_FILES`). refs/pictos (the NF1 picto sheet) is not touched. Sheet: D:/rc_tmp/critic/nf7/sheet.png (`export_nf7.py --only sheet` after fw1 `build_nf7.py --out D:/rc_tmp/critic/nf7`).
+
+## NF8 (2026-12-09): v22 CORRODE + THORNS cards, three pictograms, three wheel status stickers — nf8, designer "make them"
+- **Kit is 87 cards**: `CORRODE` (86) and `THORNS` (87) appended; the other 85 entries in cards_layout.json, cards_layers.json, refs/cards, refs/vector/cards and bands are unchanged (only appended).
+- **CORRODE**: status clover like WEAKENED / TOXIN / EXPOSED (N = the CORRODE glyph, E CLEANSE, S IMMUNE, W x2, the v22 lobes +1 / IMMUNE / CLEANSE / x2). Glyph in the VIRUS colour (category STATUS, as the biohazard).
+- **THORNS**: the COUNTERMEASURE layout (clover, DEFEND lobe only, ENEMY mark because it fires during corp attacks). The DEFEND lobe is the THORNS glyph alone; the amount "1" is implied exactly as the JAM ATTACKER lobe of COUNTERMEASURE implies JAM 1 (no number drawn).
+- **Pictograms** (refs/icons: svg, png1x, png2x, icons.json; 139 icons, the other 136 byte-equal; none looks like an existing picto):
+  `CORRODE` = metal plate with two big acid bites in its top edge and a drop falling in (STATUS, VIRUS colour); `THORNS` = bramble stem with three thorns pointing out (DEFEND);
+  `CHARGED` = full battery cell, three charge bars (STATUS; the TIME BOMB waiting wedge, both sides). CHARGED has no card of its own; it is the wheel state sticker glyph.
+  `PIC10.*` is defined in fw1 `nf8_pictos.js`, status "ruled".
+- **Wheel status stickers** (refs/vector/wheel/stickers/, layers.json = index, `<name>.svg` full, `<name>/<role>.svg` parts, `png/<name>.png` at 2x): the existing `statusWV` look from wv1 `wv1_lib.js`, nothing redefined.
+  Filled = harms: CORRODE (black face, hot-red rim, white glyph, as VIRUS / JAM / MARK). Hollow = helps: THORNS and CHARGED (white face, cyan glyph; print style = cyan outline on dark plate, as the block / immune stickers).
+  Names `<KIND>_<style>_<tag>`: style `slap` (ours) or `print` (corp), tag `n1` / `n2` (stack number) or `nocount`. CORRODE and THORNS are counts (stack number drawn); CHARGED is a wedge state, not a count: `CHARGED_*_nocount` is the one to use, `CHARGED_*_n1` exists only for a count if the designer wants one. VIRUS `n1` is included for comparison.
+  Roles in paint order: slap = shadow (die-cut paper border + drop shadow), body, icon, count; print = body, icon, count. The count is `<text>` (Godot drops text: draw it from `parts[].attrs`: x, y, font size, family, fill, anchor).
+  svgs are centred on the sticker centre (box_px, face sticker_size_px 70 x 42 with a count, 46 x 42 without); the slap tilt (+-6 deg, random per sticker) is `tilt_transform` and is already in the full svg, not in the part svgs.
+- **How Godot places them** (same rule as the existing stickers, wv1 `wv1_pages.js`): they sit in the wedge_st layer. Per wedge, list its statuses in this order: harms (VIRUS, JAM, MARK, CORRODE), block, immune, then the helps (THORNS, CHARGED).
+  Position = wheel centre + rSt along the wedge's angle (rSt about 228 px in the 1920 x 1080 stills, wv1_pages.js `rSt` is 226-250 by wheel style); with n stickers each is offset by (m - (n-1)/2) * 15.5 degrees along the rim and drawn at scale 1 (one sticker) or 0.8 (two or more). Ours use `slap`, corp use `print`.
+  Layer order inside wedge_st is by that list (later on top). refs/wheel/idle stills are unchanged (no wedge there carries the new statuses): the sheet composites them for the look only.
+- **Not drawn (no wheel sticker exists yet)**: WEAKENED, TOXIN and EXPOSED. The wheel draws only VIRUS, JAM, MARK (harms) and block / immune; `SGLY` in wv1_lib.js has no entry for them.
+- Re-exported with `export_nf8.py` (layout, cards, masks, vectors, bands for CORRODE + THORNS; `--only icons` for the pictos; `--only stickers`). `pk_common.fw_files` reads the NF8 chain (PK_NO_NF8=1 gives NF7).
+- Generators: fw1 `nf8_pictos.js`, `nf8_cards.js`, `build_nf8.py` (`NF8_KIT_FILES`); wv1 `nf8_stickers.js`, `build_nf8_wheel.py`. Sheet: D:/rc_tmp/critic/nf8/sheet.png (`export_nf8.py --only sheet`).
+
+## NF9 (2026-12-09): wheel status stickers WEAKENED, TOXIN, EXPOSED — nf9, designer "NF8 review 3A"
+- New in `refs/vector/wheel/stickers/` (same file set as NF8: svg, role parts `shadow`/`body`/`icon`/`count` (print: no shadow), png 2x, entries appended to `layers.json`; every NF8 / VIRUS file is unchanged): `WEAKENED_{slap,print}_n2`, `TOXIN_{slap,print}_n1`, `EXPOSED_{slap,print}_n1`. Slap = ours, print = corp.
+- All three are harms, so filled (black face, hot-red rim, white stack number; print: dark-red face). The glyph is filled in the family colour from port_params.json: WEAKENED = JAM `#1fe0ff` (glyph = `picto_DOWN`, the N slot of the WEAKENED card), TOXIN = DRAIN `#34f5a0` (`picto_TOXIN`; **stand-in**: port_params marks DRAIN "orchestrator default, designer to confirm"), EXPOSED = MARK `#ff2a5f` (`picto_EXPOSED`). The colour is in `layers.json` (`glyph_colour`, `family`, `family_colour_source`).
+- Placement is the NF8 rule: wedge_st layer, harms first in the order VIRUS, JAM, MARK, CORRODE, WEAKENED, TOXIN, EXPOSED. The wheel stills in refs/wheel/ are unchanged. "Not drawn" in the NF8 section is now outdated for these three.
+- Generators: wv1 `nf9_stickers.js` (glyph colour applied by wrapping `glyphWV` for one `statusWV` call; `statusWV` untouched), `build_nf9_wheel.py`; art-pass `export_nf9.py` (`--only stickers,sheet`). Sheet: D:/rc_tmp/critic/nf9/sheet.png.
