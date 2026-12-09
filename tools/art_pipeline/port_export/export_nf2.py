@@ -1,4 +1,5 @@
-"""NF2 (2026-12-08): EXPOSED_V21 (status clover proposal, locked EXPOSED untouched) + pictograms POWERS / TOXIN into refs/icons.
+"""NF4 NOTE (2026-12-09): the EXPOSED_V21 card parts of this script are superseded by export_nf4.py (EXPOSED took the clover, V21 removed); only --only icons is still valid.
+NF2 (2026-12-08): EXPOSED_V21 (status clover proposal, locked EXPOSED untouched) + pictograms POWERS / TOXIN into refs/icons.
 Run from art-pass after `export_cards.py --only json` (cards_layout.json: merge the EXPOSED_V21 entry by hand, add "proposal_for": "EXPOSED"):
     python tools/art_pipeline/port_export/export_nf2.py [--only cards,masks,vectors,bands,icons,sheet]
 - cards / masks / vectors / bands: export_nf1 functions for the id EXPOSED_V21 only (cards_layers.json and bands.json merged, not truncated)

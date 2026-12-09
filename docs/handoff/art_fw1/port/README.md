@@ -108,3 +108,17 @@ Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer tak
 ## NF3 (2026-12-08): card texture tiles + recipe (B3d)
 `export_nf3.py bake|check` -> refs/textures/card_zine_grain, card_newsprint, card_wax_skip, card_wax_disp, card_halftone_p6_r135/r15/r16/r17, card_halftone_p55_r16 (1x + @2x) + textures.json `card_*` entries; recipe and audit in CARD_TEXTURES.md
 (no sticker-grain filter exists on the cards; spray stencil = the existing spray_* textures). Check: refs/textures/card_textures_check.json.
+
+## NF4 (2026-12-09): EXPOSED = status clover, power rings 2B — nf4, designer rulings 1 and 2B (2C preview only)
+- **EXPOSED** (kit id EXPOSED, card 29 slot) is now the status clover (v21: family MARK, kind BUFF; N = MARK crosshair key icon, E cleanse, S immune, W x2, as WEAKENED / TOXIN).
+  The old power face (CARD_LOCK #29) is retired; the NF2 proposal id `EXPOSED_V21` is removed everywhere (refs/cards + _id, refs/vector, cards_layers, bands v2 + v3). Kit = 85 ids again.
+- **Power rings 2B**: the 34 v21 KIND_POWER cards (EXPOSED no longer among them) keep ring, stem, title, cost and the missing NE mark; the token block inside the ring is measured in the page
+  (box per token) and centred at ring centre +8, then scaled by the largest factor (cap 1.6) at which all token boxes stay inside the ring's inner circle (r 98 in ring units); two-row cards also stay clear
+  of the stem end. Result: scale 1.0 to 1.54 per card (DEADLINE 1.0, KWALL 1.42, BULWARK 1.44, BREACH 1.54, CAPACITOR 1.48; most 3-token and two-row cards stay near 1.0-1.1 because the ring is already full).
+  Number-only cards are unchanged. Generator: fw1 `nf4_cards.js` (power14 override, NF4.mode before / 2b / 2bc), `build_nf4.py`. `pk_common.fw_files` reads the NF4 chain (PK_NO_NF4=1 gives NF2).
+- Re-exported (export_nf4.py): the 34 power cards + EXPOSED (png, _id, vector, layers, layout entries, bands v2 + v3). Every other card entry / file is unchanged (checked against HEAD). PAYLOAD's layout entry
+  measures differently on a fresh run (older drift, not from NF4); it is deliberately left as committed.
+- **Preview C (sheet only, not in the kit)**: ring tinted by v21 `family`. Colours taken from what exists (ICO14 colour or pictogram category colour): AIM, BLAST, DELAY, HAYWIRE, HOT, JAM, MARK, VIRUS.
+  No colour of their own, fallback used: CLASS (lime), DRAIN (mint), FOLLOW-UP (cyan), POOL (yellow), REFLECT (cyan), REWIRE (white). Needs a designer pick before it could ship.
+- **Item 5**: WILDFIRE with MARK instead of +SWORD for EXPOSED is on the sheet as an option only (kit unchanged).
+- Sheet: D:/rc_tmp/critic/nf4/sheet.png (export_nf4.py --only sheet, after fw1 build_nf4.py --out D:/rc_tmp/critic/nf4).

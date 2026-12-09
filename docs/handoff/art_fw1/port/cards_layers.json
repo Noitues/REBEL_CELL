@@ -435,18 +435,17 @@
   },
   {
    "id": "EXPOSED",
-   "family": "POWER",
+   "family": "CLOVER",
    "decomposed": true,
    "roles": [
-    "shadow",
-    "die_cut",
-    "sticker_body",
-    "halftone",
-    "icons",
+    "zine",
+    "emblems",
     "title",
-    "numbers"
+    "numbers",
+    "icons",
+    "marks"
    ],
-   "interleaved": false,
+   "interleaved": true,
    "layers_json": "refs/vector/cards/EXPOSED/layers.json"
   },
   {
@@ -1387,21 +1386,6 @@
    ],
    "interleaved": false,
    "layers_json": "refs/vector/cards/SHORTCIRCUIT/layers.json"
-  },
-  {
-   "id": "EXPOSED_V21",
-   "family": "CLOVER",
-   "decomposed": true,
-   "roles": [
-    "zine",
-    "emblems",
-    "title",
-    "numbers",
-    "icons",
-    "marks"
-   ],
-   "interleaved": true,
-   "layers_json": "refs/vector/cards/EXPOSED_V21/layers.json"
   }
  ]
 }
