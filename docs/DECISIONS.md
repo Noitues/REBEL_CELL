@@ -6020,3 +6020,23 @@ to 5 px; SPILL kept as is.
   turn" has no glyph (no words). If taken, WILDFIRE could show EXPOSED as MARK instead of +SWORD (not redrawn).
 - refs/icons gets picto_POWERS and picto_TOXIN (135 icons; the other 133 unchanged).
 - Commits: art/fw1 bd457316d, art-pass b71cbea6 + 9d26878e. Sheet D:/rc_tmp/critic/nf2/sheet.png.
+
+## 2026-12-09 Designer: morning review of the NF1/NF2 cards and the FWB15 fight capture (five rulings)
+Designer's words:
+> 1. exposed is a power card though right? I want all power cards to use the power card look. If it has changed to a regular card, then feel free to change to a viable format
+> 2. B, and let me see C
+> 3. Make it a stencil stamp in the wedge art style. The animation of it should see the victory stencil letters go down, theb layers of paint go down, then peel away the stencil letters.  All quite quick. It should cover the whole wheel and be slightly askew
+> 4. A
+> 5. A
+
+- 1 (EXPOSED): in four-wedge v21 EXPOSED is a buff (status) card, not a power (kind BUFF, family MARK). Check of the kit:
+  all 34 v21 power cards use the power-ring look; EXPOSED was the only non-power in it. So EXPOSED takes the status-clover
+  face (the NF2 proposal EXPOSED_V21) and the old locked power face (CARD_LOCK #29) is retired. Rule: every power card
+  uses the power-card look.
+- 2 (power rings look alike in the hand): B, larger icons inside the ring on every power card. C (ring tinted by card
+  family) is shown as a preview sheet only, not built into the kit, until the designer picks.
+- 3 (victory / defeat panel): a stencil stamp in the wedge (wheel) art style, covering the whole wheel, slightly askew.
+  Animation, quick: the stencil letters come down onto the wheel, then the layers of paint go down, then the stencil
+  letters peel away leaving the painted word. Replaces the plain end panel.
+- 4 (empty left side of the fight screen): A, leave it until the fight screen layout is built.
+- 5 (hand cards ~50 px): A, keep the size; a card enlarges on hover.
