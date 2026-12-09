@@ -19600,3 +19600,8 @@ When a wedge carries more than one status chip, the chips stack in a single colu
 rim toward the hub (replaces the side-by-side fan 15.5 deg apart). More than 3 chips: each chip at 80 %. A chip never
 crosses into a neighboring wedge. Godot owns placement (FwWheelSvg). Slice: FWB24. Ruling 1A (harm sticker icons in
 their family color) is art NF10; its drop replaces the VIRUS / JAM / MARK / CORRODE sticker files.
+
+## 2026-12-09: Art NF10 harm sticker colors (designer 1A, relayed by art-pass a67609a9)
+Harm sticker icons take their family color: VIRUS and CORRODE purple #b052ff; EXPOSED #ff7f9f (MARK red 40 % toward
+white, to stand off the rim). WEAKENED and TOXIN unchanged. JAM and MARK have no kit sticker; where Godot draws them, the
+JAM icon is #1fe0ff and the MARK icon #ff7f9f. Port: imported by FWB24 (items 7-9).
