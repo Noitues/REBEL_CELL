@@ -19376,3 +19376,15 @@ ENGINE_ORDER section H). tools/proto_web/export_fourwedge replaced by the v21 ex
 - G7 (one-turn mark on corp mode wedges): "Icon only". No new mark.
 - G8 (uniques as campaign reward offers): "A". A slice right after the merge.
 - G9 (disk leftovers: old mode-* worktrees, godot_jackin): "B". Both kept.
+
+### 2026-12-08 night: OVERNIGHT defaults, designer to confirm (designer: "act un my nehalf for those sessions")
+- G1 (elite street fights): A. Elite and rack nodes draw from the same wheel-to-enemy table as normal nodes; the elite is
+  harder by config levers (fw_seam_config: elite corp integrity bonus, enrage one turn earlier) until four-wedge defines
+  real elite variants. WARDEN gets no special place.
+- G1b (where rewards come from): A. Every four-wedge street fight pays from its enemy's loot table (per-enemy table in
+  content config), with a rarity percent breakdown.
+- G1c (starting odds): normal common / uncommon / rare 60 / 30 / 10; elite 30 / 45 / 25, and an elite also gives one
+  implant. Config levers, tuned in playtest.
+- G6 (a talent sticker taken twice): C. A talent the operative already holds is never offered again (no dead picks, no
+  new rules). Card stickers: 1 per card when they are built (designer's direction, logged above).
+- Plan for the night: docs/handoff/OVERNIGHT_2026-12-08.md.
