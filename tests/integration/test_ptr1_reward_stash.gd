@@ -117,11 +117,17 @@ func test_ptd1_hacker_log_has_no_challenges_or_segments() -> void:
 
 ## PTD1 ST2: the stash is a scene (floor, box, implants, torn page, kit), not a notebook page; the options still move.
 func test_ptd1_stash_is_a_box_scene_with_the_same_options() -> void:
-	var gs: BCampaignSession = BCampaignSession.new_campaign(2)
-	for n in 6000:
-		if gs.c.screen == BCampaignState.SCREEN_EVENT and gs.c.offer != null:
+	# eventData draws the event table, so golden seed 2 may not meet the stash: the first seed whose bot run does
+	var gs: BCampaignSession = null
+	for seed_i in range(2, 30):
+		gs = BCampaignSession.new_campaign(seed_i)
+		for n in 6000:
+			if gs.c.screen == BCampaignState.SCREEN_END or (gs.c.screen == BCampaignState.SCREEN_EVENT and gs.c.offer != null and not gs.c.offer.ev_new):
+				break
+			gs.move(Driver.next_move(gs))
+		if gs.c.screen == BCampaignState.SCREEN_EVENT:
 			break
-		gs.move(Driver.next_move(gs))
+	assert_eq(gs.c.screen, BCampaignState.SCREEN_EVENT, "a bot run meets the stash")
 	game.gs = gs
 	game.refresh()
 	await wait_physics_frames(2)
