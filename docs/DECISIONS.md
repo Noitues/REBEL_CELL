@@ -6040,3 +6040,21 @@ Designer's words:
   letters peel away leaving the painted word. Replaces the plain end panel.
 - 4 (empty left side of the fight screen): A, leave it until the fight screen layout is built.
 - 5 (hand cards ~50 px): A, keep the size; a card enlarges on hover.
+
+## 2026-12-09 Designer: NF4 card sheet + end stamp review (tint, icon overlap, WILDFIRE / crosshair, DEFEAT red)
+Designer's words:
+> 1A
+> 2B
+> 3 Crosshairs are used for Aim, do they have the same effect?  If so, then ok, otherwise we should resolve the conflict
+> 4B
+
+- 1A: every power ring is tinted by its v21 card family (the NF4 preview C goes into the kit). Six families had no colour
+  of their own and got a stand-in in the preview (CLASS lime, DRAIN mint, FOLLOW-UP cyan, POOL yellow, REFLECT cyan,
+  REWIRE white): orchestrator default, designer to confirm on the next sheet.
+- 2B: power-ring icons may overlap the ring so they can grow (NF4 fitted them inside the ring: scale 1.0-1.54).
+- 3: check against the lock: the crosshair is the MARK pictogram (CARD_LOCK section 9); AIM uses AIM AT = needle target.
+  MARK and EXPOSED are different statuses (v21 statuses.json: MARK is used up per hit taken; EXPOSED = a wedge takes +1
+  from everything, fades by 1 each turn), but the NF2/NF4 EXPOSED clover uses the MARK crosshair and reads the same as the
+  MARK card. So the conflict is real: EXPOSED gets its own pictogram (candidates on a sheet for the designer); WILDFIRE
+  keeps +SWORD until it is picked.
+- 4B: the DEFEAT end stamp is red (port param defeat_palette; port coats #c81e3c / #ff2a4a / #ff9aa8).
