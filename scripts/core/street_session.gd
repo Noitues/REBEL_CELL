@@ -428,9 +428,15 @@ func finish_fight() -> Dictionary:
 		cred_g = int(fr["cred"])  # FWB12: a four-wedge fight pays its own HEADHUNTER / TILL (s.cred), never the Takeover count too
 	elif c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel):
 		cred_g = (TalentWheel2.count(op.wheel, TILL) if won else 0) + int(fr["g1cr"])
-	s.unb_credits += cred_over + cred_fast + cred_g
+	# FWB23: a won four-wedge fight pays a flat amount (6 normal, 10 elite / rack), none on a boss node
+	var cred_win: int = 0
+	if fr.has("fw") and won and n.type != StreetNodeState.T_BOSS:
+		if fw_seam == null:
+			fw_seam = FwSeamConfigData.shipped()
+		cred_win = fw_seam.elite_win_credits if n.is_elite() else fw_seam.win_credits
+	s.unb_credits += cred_over + cred_fast + cred_g + cred_win
 	var rec: Dictionary = {"node": n.id, "layer": n.layer, "type": n.type, "arch": n.arch, "outcome": fr["outcome"], "turns": turns,
-		"held": held, "heat": 0, "over": over_n, "credOver": cred_over, "fast": fast, "credFast": cred_fast, "netUsed": false, "runnerLost": false}
+		"held": held, "heat": 0, "over": over_n, "credOver": cred_over, "fast": fast, "credFast": cred_fast, "credWin": cred_win, "netUsed": false, "runnerLost": false}
 	if fr.has("fw"):
 		rec["fw"] = fr["fw"]
 	c.fights.append(rec)

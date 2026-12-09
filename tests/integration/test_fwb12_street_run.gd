@@ -80,12 +80,16 @@ func _run(fight: String, stop_in_fw: int = 0) -> Dictionary:
 			return {"gs": gs, "failure": d.failure}
 		var cred0: int = gs.c.street.unb_credits if gs.c.street != null else 0
 		var fight_cred: int = fw.state.cred if fw != null and fw.is_over() and m == FwStreetAdapter.MOVE_CONTINUE else -1
+		var flat: int = 0  # FWB23: the flat win credits ride on the same finish_fight
+		if fight_cred >= 0 and fw.state.outcome == "win" and gs.c.street != null:
+			var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+			flat = seam.elite_win_credits if gs.c.street.node(gs.c.street.cur).is_elite() else seam.win_credits
 		var st: Dictionary = step(gs, m, built)
 		built = st["built"]
 		if not bool(st["ok"]):
 			return {"gs": gs, "failure": "move %s refused on %s: %s" % [m, gs.c.screen, st["r"]]}
 		if fight_cred >= 0 and gs.c.street != null:
-			paid.append([fight_cred, gs.c.street.unb_credits - cred0])
+			paid.append([fight_cred + flat, gs.c.street.unb_credits - cred0])
 		n += 1
 	return {"gs": gs, "fw_fights": fw_n, "paid": paid, "digests": digests, "failure": "" if n < MAX_MOVES else "move limit"}
 
@@ -116,7 +120,7 @@ func test_switch_on_the_runner_build_reaches_each_four_wedge_fight() -> void:
 	assert_eq(recs, int(r["fw_fights"]))
 	var won_paid: int = 0
 	for p in r["paid"]:
-		assert_eq(int(p[1]), int(p[0]), "finish_fight pays the fight's cred once (no Takeover TILL on top)")
+		assert_eq(int(p[1]), int(p[0]), "finish_fight pays the fight's cred once plus the FWB23 flat win credits (no Takeover TILL on top)")
 		won_paid += int(p[0])
 	assert_gt(won_paid, 0, "HEADHUNTER / TILL paid into the run's credits")
 	gut.p("FWB12 ON: %d four-wedge fights, credits paid %s" % [r["fw_fights"], str(r["paid"])])

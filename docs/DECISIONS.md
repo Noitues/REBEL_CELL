@@ -19605,3 +19605,8 @@ their family color) is art NF10; its drop replaces the VIRUS / JAM / MARK / CORR
 Harm sticker icons take their family color: VIRUS and CORRODE purple #b052ff; EXPOSED #ff7f9f (MARK red 40 % toward
 white, to stand off the rim). WEAKENED and TOXIN unchanged. JAM and MARK have no kit sticker; where Godot draws them, the
 JAM icon is #1fe0ff and the MARK icon #ff7f9f. Port: imported by FWB24 (items 7-9).
+## 2026-12-09 FWB23: flat win credits for four-wedge fights
+`fw_seam_config` gains `win_credits = 6` and `elite_win_credits = 10` (check() rejects negatives; smoke entry in `_fwb9_seam_config`).
+`StreetSession.finish_fight` adds the amount to `unb_credits` for a WON four-wedge fight (elite / rack nodes pay the elite amount; boss nodes
+and losses pay 0) and records it as `credWin` on the fight record. It stacks with the fight's own HEADHUNTER / TILL credits. Takeover unchanged.
+Tests in `test_fwb16_loot.gd`.

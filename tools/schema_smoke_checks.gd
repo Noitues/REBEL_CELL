@@ -2047,7 +2047,7 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 6 or c.cards.size() != 87: return fails + 1
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 11 or c.cards.size() != 87: return fails + 1
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
@@ -2100,9 +2100,10 @@ func _fwb9_seam_config() -> int:
 	bad.enemy_default = "nobody"
 	bad.elite_integrity_malus = 15
 	bad.integrity_scale = 0
+	bad.win_credits = -1
 	bad.starter_deck = PackedStringArray(["NOCARD"])
 	var why: String = ",".join(bad.check(c))
-	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus"]:
+	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD", "elite_integrity_malus", "win_credits"]:
 		if not why.contains(w):
 			print("FWB9 seam config did not refuse: ", w)
 			fails += 1

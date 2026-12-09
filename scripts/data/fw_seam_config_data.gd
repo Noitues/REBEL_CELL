@@ -28,6 +28,10 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 ## FWB18: the corp-side elite levers, passed as the fight inputs corp_hp_bonus / enrage_shift (engine v22b). 0 = off (no numbers set yet).
 @export var elite_corp_hp_bonus: int = 0
 @export var elite_enrage_shift: int = 0
+## FWB23 (designer 2026-12-09, "6 and 10"): the flat credits a WON four-wedge street fight pays (it reports no escape turn, so no fast or
+## overkill credits): `win_credits` on a plain node, `elite_win_credits` on an elite or rack node. Boss nodes and losses pay 0.
+@export var win_credits: int = 6
+@export var elite_win_credits: int = 10
 ## FWB14 (G3, designer 2026-12-08: "start with 15 and keep tuning"): the integrity a fight starts with at full run health. The run health
 ## maps onto it (in = ceil(hp x scale / max), out = floor(left x max / scale)); the engine takes the integrity from the input.
 @export var integrity_scale: int = 15
@@ -60,6 +64,8 @@ func validate() -> PackedStringArray:
 		out.append("elite_integrity_malus %d is not within 0..%d" % [elite_integrity_malus, integrity_scale - 1])
 	if elite_corp_hp_bonus < 0 or elite_enrage_shift < 0:
 		out.append("elite_corp_hp_bonus / elite_enrage_shift must not be negative")
+	if win_credits < 0 or elite_win_credits < 0:
+		out.append("win_credits / elite_win_credits must not be negative")
 	if starter_deck.is_empty():
 		out.append("starter_deck is empty")
 	return out
