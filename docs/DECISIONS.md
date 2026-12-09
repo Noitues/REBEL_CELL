@@ -19499,3 +19499,6 @@ content and no Takeover internal changed. Every default below is "OVERNIGHT defa
    end_stamp_motion.json + END_STAMP.md. Port waits for that kit before restyling.
 4. Empty left side of the fight screen: A, leave it until the fight screen layout pass.
 5. Hand card size: A, keep ~50 px and enlarge on hover. Hover enlarge is not in the port yet: FWB18a adds it.
+
+## 2026-12-09 FWB18a: hand cards enlarge on hover
+FwHandCard draws itself HOVER_SCALE = 2.5x when hovered (mouse_entered / exited, plus a resync after the row is rebuilt under a resting mouse): bottom edge on the row bottom, centred on the card, clamped 6 px inside the 1920x1080 frame, z_index 20 over its neighbours, the wheel and SEND IT, on a plate so the transparent baked face hides what is behind it. Same baked texture, no new bake. The control rect and row layout never change, so clicks, picks and number keys behave as before; a picked card keeps its pick ring and lift, enlarged when hovered. Test: test_fwb18a_hand_hover. Capture: tools/fw_lab/fw_hover_capture.tscn.

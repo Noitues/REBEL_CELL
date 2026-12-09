@@ -437,6 +437,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_fwb18a_hand_hover.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_fwb7_fight_flow.gd": {
 			"seconds": 30.0,
 			"tier": "fast"
