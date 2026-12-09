@@ -15,6 +15,12 @@ const NAME_FS := 17
 const SMALL_FS := 13
 const KEY_FS := 18
 const COST_R := 14.0
+## FWB18a: a hovered card is drawn HOVER_SCALE times larger, its bottom edge on the row's, its centre on the card's, clamped inside
+## the 1920x1080 frame; the row layout (this control's rect) never changes, and HOVER_Z puts it over its neighbours.
+const HOVER_SCALE := 2.5
+const HOVER_Z := 20
+const HOVER_EDGE_PX := 6.0
+const FRAME_RECT := Rect2(0, 0, 1920, 1080)
 
 var index: int = -1
 var card_id: String = ""
@@ -25,6 +31,7 @@ var kind: String = ""
 var is_picked: bool = false
 var is_playable: bool = true
 var face: Texture2D = null
+var is_hovered: bool = false
 
 
 ## Sets the card's data; `tex` = its kit face, null for the placeholder.
@@ -43,12 +50,51 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	modulate.a = 1.0 if is_playable or is_picked else DIM_ALPHA
+	if not mouse_entered.is_connected(_on_mouse_entered):
+		mouse_entered.connect(_on_mouse_entered)
+		mouse_exited.connect(_on_mouse_exited)
 	queue_redraw()
 
 
 ## True when the card shows the placeholder face (no kit art yet).
 func is_placeholder() -> bool:
 	return face == null
+
+
+## Sets the hover state (the mouse signals call it); a hovered card draws enlarged above its neighbours.
+func set_hovered(on: bool) -> void:
+	if on == is_hovered:
+		return
+	is_hovered = on
+	z_index = HOVER_Z if on else 0
+	queue_redraw()
+
+
+## After the row is rebuilt under a resting mouse: takes the hover if the mouse is over this card.
+func sync_hover() -> void:
+	set_hovered(is_inside_tree() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()))
+
+
+func _on_mouse_entered() -> void:
+	set_hovered(true)
+
+
+func _on_mouse_exited() -> void:
+	set_hovered(false)
+
+
+## The hovered card's enlarged rect in this control's local space (the unscaled face `r` grown, clamped inside FRAME_RECT).
+func hover_rect(r: Rect2) -> Rect2:
+	var big: Vector2 = r.size * HOVER_SCALE
+	var origin := Vector2.ZERO
+	var par := get_parent() as Control
+	if par != null:
+		origin = par.position + position
+	var pos := Vector2(r.get_center().x - big.x * 0.5, r.end.y - big.y)
+	var fr: Rect2 = FRAME_RECT.grow(-HOVER_EDGE_PX)
+	pos.x = clampf(pos.x + origin.x, fr.position.x, fr.end.x - big.x) - origin.x
+	pos.y = clampf(pos.y + origin.y, fr.position.y, fr.end.y - big.y) - origin.y
+	return Rect2(pos, big)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -62,7 +108,15 @@ func _draw() -> void:
 	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
 	var top: float = 0.0 if is_picked else PICK_LIFT_PX
 	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	if is_hovered:
+		var e: Rect2 = hover_rect(r)
+		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
 	if face != null:
+		if is_hovered:   # the baked face is transparent: a plate keeps the cards behind it from showing through
+			var pl := StyleBoxFlat.new()
+			pl.bg_color = Color(String(wv["plate"]))
+			pl.set_corner_radius_all(int(CORNER_PX))
+			draw_style_box(pl, r)
 		draw_texture_rect(face, r, false)
 	else:
 		_draw_placeholder(r, wv)
@@ -75,6 +129,13 @@ func _draw() -> void:
 		sb.border_color = Color(String(wv["you"]))
 		sb.set_corner_radius_all(int(CORNER_PX))
 		draw_style_box(sb, r.grow(4))
+	elif is_hovered:
+		var hb := StyleBoxFlat.new()
+		hb.draw_center = false
+		hb.set_border_width_all(2)
+		hb.border_color = Color(String(wv["paper"]))
+		hb.set_corner_radius_all(int(CORNER_PX))
+		draw_style_box(hb, r.grow(2))
 
 
 func _draw_placeholder(r: Rect2, wv: Dictionary) -> void:

@@ -263,6 +263,7 @@ func _show_hand(hand: Array, picked: int) -> void:
 			if not is_playing():
 				card_picked.emit(h))
 		hand_box.add_child(card)
+		card.sync_hover.call_deferred()
 	for row: Dictionary in hand:
 		var id: String = String(row["id"])
 		if _faces.has(id):
