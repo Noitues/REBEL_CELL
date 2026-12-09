@@ -366,7 +366,7 @@ static func info(s: FwState, c: FwContent, i: int, flat: bool = false) -> FwActI
 	f.follow = count(w, "FOLLOWUP") > 0
 	f.ramp = count(w, "RAMPAGE") > 0
 	f.counter = count(w, "COUNTER") > 0
-	f.thorns = count(w, THORNS) > 0
+	f.thorns = count(w, THORNS)
 	f.exploit = count(w, "EXPLOIT") > 0
 	return f
 
@@ -720,8 +720,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				t.rf = true
 			if inf.counter:
 				t.cm = true
-			if inf.thorns:
-				t.st[THORNS] = mini(cfg.st_max, int(t.st[THORNS]) + cfg.thorns)
+			if inf.thorns > 0:
+				t.st[THORNS] = mini(cfg.st_max, int(t.st[THORNS]) + cfg.thorns * inf.thorns)
 		elif ty == HEAL and inf.drain:
 			if t.o == own and not hay:
 				continue

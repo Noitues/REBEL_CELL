@@ -9,7 +9,8 @@ extends Node
 const WHEEL_SIZE := Vector2i(1920, 1080)
 const SETTLE_FRAMES := 4
 const DEFAULT_CARD := "FORTIFY"
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_starter_cover_s1_core.json"
+## The first file of the golden dir (its name changes at every engine sync: FWB22).
+const GOLDEN_DIR := "res://tools/proto_web/export_fourwedge/golden/"
 
 
 func _ready() -> void:
@@ -52,7 +53,7 @@ func _capture_all(out_dir: String, args: Dictionary) -> void:
 ## play, then SEND IT and the wheel turning), drawn through FwWheelModel + FwWheelSvg, captured like a still.
 func capture_live(path: String) -> String:
 	var c: FwContent = FwContent.shared()
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_01))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_DIR + _golden_first()))
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))
@@ -115,3 +116,9 @@ func _grab(sv: SubViewport, path: String) -> String:
 		return ""
 	print("fw_lab: wrote ", path, " ", img.get_size())
 	return path
+
+
+func _golden_first() -> String:
+	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
+	names.sort()
+	return names[0]

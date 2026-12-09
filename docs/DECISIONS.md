@@ -19575,3 +19575,16 @@ for FWB21. Wheel stickers for WEAKENED / TOXIN / EXPOSED follow as NF9 (import a
 ## 2026-12-09 FWB21: art NF9 card + wheel sticker kit (designer: power rings by family, icons may overlap)
 Kit = art-pass @ fbb6927a (NF9 = NF8 ed42f77b + WEAKENED / TOXIN / EXPOSED wheel stickers; NF8 = NF7 + CORRODE, THORNS cards, picto CORRODE / THORNS / CHARGED, three stickers; NF6 = family-tinted rings, icons 1.0-1.98), copied to tools/fw_lab/kit (cards_layers, cards_layout, bands_v3, port_params with `power_ring_tint`, PK1_README NF6-NF9, vector/<ID>, vector/wheel/stickers, the two changed cards/*_id.png). 35 card dirs changed (34 power cards + EXPOSED; WILDFIRE among them); 2 are new (CORRODE, THORNS: 87 cards); the other 50 card dirs and all layout entries are byte-equal. The tint is baked into the kit vectors (halftone layer), so the bake reads no tint table; the icons that overlap the ring stay inside the 288 px card box (no clip seen in the crops). CORRODE and THORNS draw their kit faces (the FWB18 placeholders are gone).
 Wheel stickers: FwWheelKitSticker draws the kit role parts (shadow, body, icon; count text from the part attrs) for CORRODE / WEAKENED / TOXIN / EXPOSED (harms, after VIRUS / JAM / MARK), THORNS (help, after block and immunities) and CHARGED (a state, no count, set while a wedge holds a BOMB: model key `charged` = FwActInfo.bomb), same slots and 15.5 deg / 0.8 scale rule as the others. No glyph colour is typed in the build (all from the kit svgs; art may recolor). TOXIN glyph colour is art's stand-in (DRAIN mint). The wedge model's `statuses` now also carries the five NF8 / NF9 status ids. Captures: tools/fw_lab/fw_faces_capture.tscn (--old-dir <kit refs/cards> crops, --stickers wheel), fw_power_hand_capture.tscn.
+
+## 2026-12-09 FWB22: four-wedge core synced to engine v23 (export 13f5ac94b): five more elites; the elite set comes from the export
+- Export v23: tools/proto_web/export_fourwedge replaced from 13f5ac94b (11 enemies, 87 cards, 77 golden fights, 1497 steps). Rule: a DEFEND gives
+  its guarded allies `cfg.thorns x` the number of THORNS cards it holds (`FwActInfo.thorns` is a count, was a flag). Five new elite enemies
+  (contra CONTRAINDICATION, scar SCAR TISSUE, crash CRASH CART, sedate SEDATION WARD, lifesup LIFE SUPPORT; 9 health, enrage from 7) came through the
+  generated content only; they use the existing cards and statuses.
+- The elite list is the export's `elites` (enemies.json). The importer writes it to `FwConfigData.elites` (checked: each an ELITE-tier enemy, no
+  duplicates); `FwSeamConfigData.elite_enemies` is REMOVED (it was hand-typed). Elite and rack nodes pick from it, sorted by id, on the seeded
+  stream `RngStreams.FW_ELITE_STREAM` made from the node's fight seed (replaces FWB18's seed-modulo pick). Same seed, same enemy.
+- The wheel table holds no elite: the `warden` wheel (a normal fight node on a wheel named warden) now maps to `strike`, was `warden`
+  (WARDEN is an elite now; default, change in fw_seam_config.tres). `FwSeamConfigData.check` fails a table entry of tier ELITE.
+- tools/fw_lab captures read the first file of the golden dir (the 01 file is renamed at every sync).
+- Golden 77/77 fights, 1497/1497 steps.

@@ -44,7 +44,7 @@ const enemies = {}; for (const e in FW.ENEMIES) { const E = FW.ENEMIES[e];
   enemies[e] = { id: e, name: E.nm, tier: E.tier, wedge_hp: E.hp, walls: E.walls || [], signature_status: E.sig, power: E.pw || "", power_text: E.pw ? EPW[E.pw] : "",
     layout: E.layout.split(" ").map((c, i) => ({ slot: i, owner: c[0] === "P" ? "PLAYER" : "CORP", type: { A: "ATTACK", D: "DEFEND", H: "HEAL", S: "STATUS" }[c[1]] })),
     spins: E.spins, opening: E.opening, loop: E.loop, enrage_from: E.enrageFrom }; }
-put("enemies.json", { note: "Corp side, fixed (never scales off the player). layout: 12 slots clockwise. spins: wheel steps per turn, cycled (turn t uses spins[(t-1) % n]). opening / loop: the buffs the corp puts on its wedges at the start of each turn, [target, card]; target = a slot or \"N\" = every corp wedge under a needle that turn. A wall slot has double health.", enemies, run_order: FW.RUN, counter_by_family: FW.COUNTER });
+put("enemies.json", { note: "Corp side, fixed (never scales off the player). layout: 12 slots clockwise. spins: wheel steps per turn, cycled (turn t uses spins[(t-1) % n]). opening / loop: the buffs the corp puts on its wedges at the start of each turn, [target, card]; target = a slot or \"N\" = every corp wedge under a needle that turn. A wall slot has double health. elites (v23, designer 2026-12-09): the elite enemy set, its own pool, never drawn for a normal fight; the prototype's run takes one of them as fight 3 (FW.runEnemies(family, elite)).", enemies, run_order: FW.RUN, counter_by_family: FW.COUNTER, elites: FW.ELITES });
 put("config.json", { note: "Lever defaults (FW.CFG) and the fight setup. integrity modes: \"\" = off, \"core\" = your HEAL wedge is the operative, \"block\" = each wedge the corp takes costs 1 after intBlock free ones.",
   wedges: FW.N, needles: FW.NEEDLES, cfg: FW.CFG, type_order: ["HEAL", "DEFEND", "STATUS", "ATTACK"], sides_order: ["PLAYER", "CORP", "LATE (player DELAY wedges)", "TICK"],
   fight_setup: { player_wedge_hp: FW.CFG.pHp, hand: FW.CFG.hand, energy: FW.CFG.energy, turn1: "every corp wedge starts with JAM 1 (2 under a needle): no health loss on turn 1", deck: "starter_deck of the family unless a deck is passed" },
@@ -132,9 +132,11 @@ const EXTRA = ["NUDGE", "NUDGE", "BLACKOUT", "PAINT", "JAM", "DELAY", "ALL", "BU
 const strip = r => JSON.stringify([r.steps.map(st => { const d = st.digest.slice(); d[19] = 0; return [st.play || 0, d]; }), r.end.state.cred]);
 function proven(spec) { const a = record(spec); const sa = strip(a); return { rec: a, ok: spec.perks.filter(id => strip(record(Object.assign({}, spec, { perks: spec.perks.filter(x => x !== id) }))) !== sa) }; }
 const perkRecs = [], perkHave = {};
+/* perk fights are searched on the six enemies of v22 (the five newer elites are covered by the plain fights): several perks need a WARDEN fight to be proven */
+const PERK_EN = enemyIds.filter(e => FW.ENEMIES[e].tier !== "ELITE" || e === "warden");
 function bestOf(perks, fams, seeds, mode) { let best = null;
   for (const family of fams) for (const policy of ["greedy", "cover"]) for (const cfg of [null, { amp: 3 }]) for (let seed = 1; seed <= seeds; seed++) {
-    const spec = { family, deck: "stack", extra: EXTRA, policy, seed, enemy: enemyIds[(seed + famIds.indexOf(family)) % enemyIds.length], mode, perks, holster: "NUDGE", enBonus: seed % 2 ? 2 : 0 }; if (cfg) spec.cfg = cfg;
+    const spec = { family, deck: "stack", extra: EXTRA, policy, seed, enemy: PERK_EN[(seed + famIds.indexOf(family)) % PERK_EN.length], mode, perks, holster: "NUDGE", enBonus: seed % 2 ? 2 : 0 }; if (cfg) spec.cfg = cfg;
     const p = proven(spec); if (!best || p.ok.length > best.ok.length) best = p; if (best.ok.length === perks.length) return best; }
   return best; }
 { let todo = FIGHTP.filter(id => !["SHOT", "REACH"].includes(id)), round = 0;
@@ -182,6 +184,6 @@ const offers = []; for (const f of famIds) for (const seed of [1, 2, 3]) { const
 fs.writeFileSync(path.join(GOLD, "offers.json"), JSON.stringify({ note: "FW.offer for a new run; the first two cards are taken after fight 1.", offers }, null, 1) + "\n");
 fs.writeFileSync(path.join(GOLD, "index.json"), JSON.stringify({ note: "Golden fights. cfg = the levers set off their defaults for that fight (empty = all defaults; set them on FW.CFG before the fight, reset after). A step is a play [hand index, wedge index or -1] or an end of turn (SEND IT + the wheel turning). digest = the state after the step (layout in README.md). board on an end step = the wheel right after SEND IT, before the wheel turns; the preview made before SEND IT gives the same board.", fights: index, covered: Object.keys(have).concat(Object.keys(perkHave), uqRecs.map(r => "unique:" + r.unique)).sort(), not_covered: missing }, null, 1) + "\n");
 const info = { engine: (engineSrc.match(/Four-wedge fight engine \(([^)]*)\)/) || [])[1], engine_block_sha256: crypto.createHash("sha256").update(engineSrc).digest("hex"), cards: Object.keys(cards).length, statuses: Object.keys(FW.STATUSES).length,
-  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length + leverRecs.length + perkRecs.length + uqRecs.length, unique_fights: uqRecs.length, lever_fights: leverRecs.length, perk_fights: perkRecs.length, perks_fight: FIGHTP.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
+  enemies: enemyIds.length, families: famIds.length, golden_fights: chosen.length + leverRecs.length + perkRecs.length + uqRecs.length + eliteRecs.length, unique_fights: uqRecs.length, lever_fights: leverRecs.length, perk_fights: perkRecs.length, perks_fight: FIGHTP.length, golden_steps: nsteps, candidates: recs.length, not_covered: missing };
 put("export_info.json", info); console.log(JSON.stringify(info, null, 1));
 if (missing.length) { console.error("NOT COVERED: " + missing.join(", ")); process.exit(2); }

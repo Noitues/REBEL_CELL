@@ -5,6 +5,8 @@ extends FwContentData
 
 const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
 
+## The elite enemy set (the export's enemies.json `elites`, v23): its own pool, never drawn for a normal fight.
+@export var elites: PackedStringArray = PackedStringArray()
 @export var wedges: int = 12
 @export var needles: PackedInt32Array = PackedInt32Array()
 @export var type_order: PackedStringArray = PackedStringArray()

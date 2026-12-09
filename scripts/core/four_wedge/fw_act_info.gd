@@ -28,8 +28,8 @@ var cascade: bool = false
 var follow: bool = false
 var ramp: bool = false
 var counter: bool = false
-## v22: THORNS sits on this DEFEND wedge: each ally it guards gets cfg.thorns THORNS per action.
-var thorns: bool = false
+## v23: the number of THORNS cards this DEFEND wedge holds: each ally it guards gets cfg.thorns x this many THORNS per action.
+var thorns: int = 0
 ## EXPLOIT sits on the wedge: its value is +cfg.exploit for each different status on the wedge it lands on.
 var exploit: bool = false
 ## v20: this wedge is one of yours holding the family's signature card; EXTRA MAG's number on it; the statuses the tag minors add; AIM's extra

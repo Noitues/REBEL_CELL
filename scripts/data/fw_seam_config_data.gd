@@ -18,10 +18,10 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 @export var enemy_by_arch: Dictionary = {}
 ## A fight node whose wheel is not in the table.
 @export var enemy_default: String = "intake"
-## FWB18 (designer 2026-12-09, reverses FWB16's "same table"): elites are their own set of enemies. Elite and rack nodes draw their enemy from
-## this table (sorted by id, then one pick on the node's own fight seed), never from the wheel table; a plain fight never draws from it unless
-## its wheel's table says so. They are harder by the levers below, passed through the fight's own inputs.
-@export var elite_enemies: PackedStringArray = PackedStringArray()
+## FWB18 / FWB22 (designer 2026-12-09, reverses FWB16's "same table"): elites are their own set of enemies, the export's `elites` list
+## (FwConfigData.elites, from the importer, not set here). Elite and rack nodes draw their enemy from it (sorted by id, one pick on a seeded
+## RngService stream of the node's fight seed), never from the wheel table above, which holds no elite. They are harder by the levers below,
+## passed through the fight's own inputs.
 ## Elite handicap: the integrity an elite or rack fight starts with is this much lower (at least 1). It costs no run health: the
 ## integrity lost in the fight maps back from the full integrity the run health carried in. 0 = off (designer 2026-12-09, the default).
 @export var elite_integrity_malus: int = 0
@@ -60,8 +60,6 @@ func validate() -> PackedStringArray:
 		out.append("elite_integrity_malus %d is not within 0..%d" % [elite_integrity_malus, integrity_scale - 1])
 	if elite_corp_hp_bonus < 0 or elite_enrage_shift < 0:
 		out.append("elite_corp_hp_bonus / elite_enrage_shift must not be negative")
-	if elite_enemies.is_empty():
-		out.append("elite_enemies is empty")
 	if starter_deck.is_empty():
 		out.append("starter_deck is empty")
 	return out
@@ -72,10 +70,16 @@ func check(content: FwContent) -> PackedStringArray:
 	var out: PackedStringArray = validate()
 	var enemies: Array = enemy_by_arch.values()
 	enemies.append(enemy_default)
-	enemies.append_array(Array(elite_enemies))
 	for e in enemies:
 		if not content.enemies.has(String(e)):
 			out.append("enemy '%s' is not in the four-wedge content" % e)
+		elif (content.enemies[String(e)] as FwEnemyData).tier == "ELITE":
+			out.append("enemy '%s' is an elite: the wheel table holds none" % e)
+	if content.cfg.elites.is_empty():
+		out.append("the content has no elite enemies")
+	for e in content.cfg.elites:
+		if not content.enemies.has(String(e)):
+			out.append("elite '%s' is not in the four-wedge content" % e)
 	for cls in ["FIXER", "GUNNER", "HACKER", "SAPPER"]:  # every class drafts from signatures whose family has a resource (G2)
 		if FwSignatureDraft.pool(cls).is_empty():
 			out.append("class '%s' has no signature to be drafted with" % cls)

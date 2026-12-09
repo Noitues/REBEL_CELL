@@ -114,6 +114,21 @@ func test_a_defend_holding_thorns_gives_each_guarded_ally_thorns() -> void:
 	assert_gt(n, 0)
 
 
+## FWB22 (engine v23): a DEFEND gives thorns x the number of THORNS cards it holds.
+func test_a_defend_holding_two_thorns_gives_twice_the_thorns() -> void:
+	var s: FwState = _fight()
+	s.wedges[3].b.append(THORNS)
+	s.wedges[3].b.append(THORNS)
+	assert_eq(FwResolver.info(s, _c, 3).thorns, 2, "info().thorns is the count")
+	_act(s, 3)
+	var n: int = 0
+	for w in s.wedges:
+		if w.o == FwFight.OWNER_PLAYER and w.blk > 0:
+			assert_eq(int(w.st[THORNS]), mini(_c.cfg.st_max, 2 * _c.cfg.thorns))
+			n += 1
+	assert_gt(n, 0)
+
+
 func test_thorns_is_not_a_status_for_the_kind_count() -> void:
 	var w: FwWedge = _fight().wedges[4]
 	w.st[THORNS] = 3
