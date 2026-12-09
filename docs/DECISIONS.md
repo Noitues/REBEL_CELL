@@ -19362,3 +19362,17 @@ ENGINE_ORDER section H). tools/proto_web/export_fourwedge replaced by the v21 ex
   cards.json (`face`) when art takes them up.
 - **Open (designer):** the unique FIRST STRIKE (card FIRSTSTRIKE, +6 energy now, 2 energy a turn after) shares its name with the counter enemy
   FIRST STRIKE (the brief names the clash); left as the export names them, the designer picks the rename.
+
+### 2026-12-08: Designer answers on the port's four-wedge items (given in the game-v2 session, relayed by local_67f81938; game-v2 DECISIONS "2026-12-08: Designer answers to the consolidated sheet", items B2, B3, F1, G1-G9)
+- B2 (play four-wedge in the Godot campaign): "Browser first, but still want to do an in game art review". The port prepares an in-game art review capture of the four-wedge fight in the campaign.
+- B3 (merge port-fw into port-campaign-b): "B, we can adjust to playtest in later merges". Merged at 0013d5553 (FWB1-FWB13, export v21); the switch default stays takeover.
+- F1 (unique FIRST STRIKE vs counter enemy FIRST STRIKE): "B. Change enemy to Preventative Care". The enemy is renamed in the four-wedge export; the card keeps its name.
+- G1 (elite street nodes fight WARDEN): "Why does warden get a special favor on elites? We build a loot table for each enemy, and then a percent breakdown for rarity. Elites may just give an inplant and the card reward with better rarity chances." Question answered back through local_67f81938; nothing built until it is ruled. Direction logged: per-enemy loot tables with a rarity percent breakdown; elites give an implant plus a card reward with better rarity odds.
+- G2 (family before a signature): "No operative can be in this state. They are drafted with a signature randomly selected." Recruits get a random signature at draft (seeded); the class fallback goes away.
+- G3 (run health to integrity): "B, need to up it a bunch as it becomes a limiting factor more often than not. Start with 15 and keep tuning over playtesting". The integrity scale becomes a config lever, 15 to start (was 5).
+- G4 (SECOND HOLSTER): "You pick the card to always be in starting hand."
+- G5 (old talent-wheel talents with no four-wedge version): "Stay off till we start a content pass then evaluate all of them to see which should port over".
+- G6 (a duplicate sticker): "What does same sticker taken twice mean? If you mean like upgrade stickers and sich on cards, then I say we start by limiting it to 1 sticker per card. Potential we take a StS2 approach and allow upgrade and enchants (so upgrade sticker and some other mod aticker type)". The item meant a talent sticker taken twice on the operative's talent wheel; explained back through local_67f81938. Direction logged for card stickers: 1 per card to start, later perhaps one upgrade sticker plus one mod sticker.
+- G7 (one-turn mark on corp mode wedges): "Icon only". No new mark.
+- G8 (uniques as campaign reward offers): "A". A slice right after the merge.
+- G9 (disk leftovers: old mode-* worktrees, godot_jackin): "B". Both kept.
