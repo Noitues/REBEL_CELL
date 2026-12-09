@@ -5998,3 +5998,15 @@ to 5 px; SPILL kept as is.
 - Moved to B3 (fight screen build, shader work): card textures: FORTIFY chevron / gem-adjacent sticker texture, the
   "1" cost sticker texture, halftone / wax on card art, title and cost, the dark newsprint behind VIRUS; the ref's
   slightly rougher stamp ring edge.
+
+## 2026-12-08 NF1: faces for the 20 v21 cards without one (OVERNIGHT default, designer to confirm)
+- Authority: relayed by the port session (local_675ea8e1): the designer, going to bed, told it to "act un my nehalf for
+  those sessions". Plan: docs/handoff/OVERNIGHT_2026-12-08_art.md; brief briefs/NF1.md. Sheet D:/rc_tmp/critic/nf1/sheet.png.
+- OVERNIGHT default, designer to confirm: families by the CARD_LOCK rules: 15 power rings (the 14 Q cards except MASTER
+  KEY, plus SIDE EFFECT, SHORT CIRCUIT), MASTER KEY = NOW with exhaust bin (brass key), GLITCH = NOW, grey cracked monitor,
+  WEAKENED and TOXIN = status clovers (JAM layout), EXPLOIT = unique (crowbar on steel plate).
+- OVERNIGHT default: two new pictograms, POWERS (power symbol; ECHO CHAMBER) and TOXIN (flask + skull). AMP, OVERCLOCK,
+  RANGE, SPIKE match their v21 text: not redrawn. The 65 locked faces are unchanged (checked byte-equal in the kit).
+- Open for the designer: the Q cards' COST clauses are on no face (no-words rule); v21 EXPOSED is now a status clover
+  but its locked face is still the old power (SHORT CIRCUIT now uses that face); WILDFIRE shows EXPOSED as +SWORD.
+- Commits: art/fw1 be9cd1c93, art-pass d6723054 (port kit now 85 cards).

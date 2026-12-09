@@ -11,3 +11,4 @@ Decisions: authority relayed by the port session (designer to it: "act on my beh
 "OVERNIGHT default, designer to confirm" in DECISIONS; questions go to the port session (local_675ea8e1), which answers with defaults.
 
 ## Heartbeat
+- 2026-12-08: NF1 done (fw1 be9cd1c93, art-pass d6723054): 20 faces, kit 85 cards, sheet D:/rc_tmp/critic/nf1/sheet.png; logged in DECISIONS.
