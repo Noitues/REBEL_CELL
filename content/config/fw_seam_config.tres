@@ -41,5 +41,7 @@ elite_integrity_malus = 0
 elite_corp_hp_bonus = 0
 elite_enrage_shift = 0
 integrity_scale = 15
+win_credits = 6
+elite_win_credits = 10
 starter_deck = PackedStringArray("AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE")
 family_dir = "res://content/fourwedge/family/"

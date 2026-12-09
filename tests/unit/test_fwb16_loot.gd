@@ -309,6 +309,68 @@ func test_takeover_fights_keep_todays_rewards() -> void:
 	assert_false(c.offer.digest().has("loot"))
 
 
+# --- FWB23: flat win credits ------------------------------------------------------------------------------------------------------------------
+
+## Enters the first fight node as a `type` node, ends the four-wedge fight as `outcome` (with `cred` HEADHUNTER / TILL credits), finishes
+## it and returns [credits the street gained, the fight record].
+func _fight_credits(type: String, outcome: String, cred: int = 0) -> Array:
+	var pr: Array = _street()
+	var c: BCampaignState = pr[0]
+	var ss: StreetSession = pr[1]
+	var n: StreetNodeState = _first_fight(c)
+	n.type = type if type != StreetNodeState.T_BOSS else StreetNodeState.T_FIGHT
+	assert_true(bool(ss.enter_node(n)["ok"]))
+	assert_not_null(ss.fw)
+	n.type = type
+	ss.fw.state.outcome = outcome
+	ss.fw.state.cred = cred
+	var before: int = c.street.unb_credits
+	ss.finish_fight()
+	return [c.street.unb_credits - before, c.fights[0]]
+
+
+func test_a_won_four_wedge_fight_pays_the_flat_credits() -> void:
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	assert_eq(seam.win_credits, 6)
+	assert_eq(seam.elite_win_credits, 10)
+	var r: Array = _fight_credits(StreetNodeState.T_FIGHT, "win")
+	assert_eq(r[0], seam.win_credits)
+	assert_eq(int(r[1]["credWin"]), seam.win_credits)
+	r = _fight_credits(StreetNodeState.T_ELITE, "win")
+	assert_eq(r[0], seam.elite_win_credits)
+	r = _fight_credits(StreetNodeState.T_RACK, "win")
+	assert_eq(r[0], seam.elite_win_credits, "a rack node pays the elite amount")
+
+
+func test_a_lost_or_boss_four_wedge_fight_pays_no_flat_credits() -> void:
+	var r: Array = _fight_credits(StreetNodeState.T_FIGHT, "loss")
+	assert_eq(int(r[1]["credWin"]), 0)
+	assert_eq(r[0], 0)
+	r = _fight_credits(StreetNodeState.T_BOSS, "win")
+	assert_eq(int(r[1]["credWin"]), 0)
+
+
+func test_the_flat_credits_stack_with_the_fights_own_credits() -> void:
+	var r: Array = _fight_credits(StreetNodeState.T_FIGHT, "win", 3)
+	assert_eq(r[0], FwSeamConfigData.shipped().win_credits + 3)
+
+
+func test_a_takeover_fight_pays_no_flat_credits() -> void:
+	var K := TakeoverContent.shared()
+	var snap: Dictionary = ((Gen.read_json(FIX) as Dictionary)["streets"] as Array)[0]["start"]
+	var c: BCampaignState = BCampaignState.from_snapshot(snap)
+	var ss := StreetSession.make(c, K)
+	var d := StreetState.new()
+	d.d_st = int(snap["district"]["st"])
+	d.d_seed = int(snap["district"]["seed"])
+	d.name = String(snap["district"]["name"])
+	ss.start(d, int(snap["runner"]), StreetSession.gen_options(snap, K))
+	ss.enter_node(_first_fight(c))
+	c.fight.outcome = "won"
+	ss.finish_fight()
+	assert_eq(int(c.fights[0]["credWin"]), 0)
+
+
 # --- G6 C: no repeat talent offers ------------------------------------------------------------------------------------------------------
 
 func _w2_op(cls: String, core: String, seg: Dictionary) -> Dictionary:

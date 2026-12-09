@@ -19594,3 +19594,9 @@ Asked "Four-wedge wins pay a flat 6 credits, elites 10?"; designer: "Yes, 6 and 
 fight on a normal street node pays 6 credits, on an elite or rack node 10, on top of the fight's own HEADHUNTER / TILL
 credits (s.cred). A loss pays 0. Boss nodes keep their own reward (no flat credit). Both numbers live in
 fw_seam_config (win_credits / elite_win_credits). Slice: FWB23.
+
+## 2026-12-09 FWB23: flat win credits for four-wedge fights
+`fw_seam_config` gains `win_credits = 6` and `elite_win_credits = 10` (check() rejects negatives; smoke entry in `_fwb9_seam_config`).
+`StreetSession.finish_fight` adds the amount to `unb_credits` for a WON four-wedge fight (elite / rack nodes pay the elite amount; boss nodes
+and losses pay 0) and records it as `credWin` on the fight record. It stacks with the fight's own HEADHUNTER / TILL credits. Takeover unchanged.
+Tests in `test_fwb16_loot.gd`.
