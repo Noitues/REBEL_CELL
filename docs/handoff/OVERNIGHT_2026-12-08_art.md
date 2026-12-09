@@ -24,3 +24,4 @@ Decisions: authority relayed by the port session (designer to it: "act on my beh
 - 2026-12-08: NF1 done (fw1 be9cd1c93, art-pass d6723054): 20 faces, kit 85 cards, sheet D:/rc_tmp/critic/nf1/sheet.png; logged in DECISIONS.
 - 2026-12-08: NF2 done (fw1 bd457316d, art-pass 9d26878e): EXPOSED_V21 proposal (locked EXPOSED kept), POWERS + TOXIN icons; logged.
 - 2026-12-08: FWB15b fixes verified (clover zine, icon-only mode chip). NF3 done (b4b88cf5): card textures + CARD_TEXTURES.md; tiles vs full SVG mean 0.4-0.7.
+- 2026-12-09: FWB17 (port d58f081b7) accepted by eye: cost speckle, zine grain, newsprint, wax digit. Title spray overlay not requested (low-priority polish).
