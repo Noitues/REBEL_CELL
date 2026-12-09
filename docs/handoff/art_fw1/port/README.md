@@ -122,3 +122,18 @@ Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer tak
   No colour of their own, fallback used: CLASS (lime), DRAIN (mint), FOLLOW-UP (cyan), POOL (yellow), REFLECT (cyan), REWIRE (white). Needs a designer pick before it could ship.
 - **Item 5**: WILDFIRE with MARK instead of +SWORD for EXPOSED is on the sheet as an option only (kit unchanged).
 - Sheet: D:/rc_tmp/critic/nf4/sheet.png (export_nf4.py --only sheet, after fw1 build_nf4.py --out D:/rc_tmp/critic/nf4).
+
+## NF6 (2026-12-09): power rings tinted by family + icons overlapping the ring — nf6, designer rulings 1A and 2B
+- **Tint (1A)**: the 34 power cards draw ring + stem in the colour of their v21 card family. Table: `port_params.json` -> `power_ring_tint` (`families` colour + source, `card_family` per card). AIM #ff2a5f, BLAST #ffd21f, DELAY #ffd21f, HAYWIRE #b052ff, HOT #ff5a1f,
+  JAM #1fe0ff, MARK #ff2a5f, VIRUS #b052ff come from existing icon / pictogram colours; stand-ins (designer to confirm): CLASS #c6ff2e lime, DRAIN #34f5a0 mint, FOLLOW-UP #1fe0ff cyan, POOL #ffd21f yellow, REFLECT #1fe0ff cyan, REWIRE #e9f2ff white.
+  Title colour, cost and icon colours are unchanged (titles stay power orange).
+- **Overlap (2B)**: the token block is still measured per token, centred at ring centre +8 and scaled by the largest s (cap 2.2, step .02) at which every token box stays inside a circle of r 124 (NF4: 98) around the ring centre.
+  That is past the ring's centre line (r 98) and its outer edge (~113), so the icons sit on top of the ring; they keep their own cream die-cut + ink keyline. Keep-outs: below y 96 (title), outside the cost corner box, and clear of the stem / ring gap at the top (|x| < 24, y < -48) on every card.
+  Scale s (same base as NF4; NF4 range was 1.0-1.54, NF6 is 1.0-1.98): SIDEEFFECT 1.02, INCUBATE 1.12, CARRIER 1.2, DEADLINE 1.3, BULWARK 1.84, BREACH 1.98, SPOILS 1.4, AMPLIFIER 1.46, HARDWIRE 1.8, BELT 1.22, MOMENTUM 1.22, WIDEBAND 1.46, KILLLIST 1.24, SHORTCIRCUIT 1.56,
+  FOCUS 1.28, RECYCLE 1.26, DEEPSCAN 1.7, CAPACITOR 1.88, FEEDBACK 1.36, LIFELINE 1.18, SOLDER 1.68, KWALL 1.8, ULINE 1.4, DEADHAND 1.08, DEADAIR 1.04, DOUBLETAP 1.32, ECHO 1.32, FIRSTSTRIKE 1.26, NEXUS 1.36, BRAND 1.38, PLAGUEHEART 1.1, TSUITE 1.04, WILDFIRE 1, TWINSOUL 1
+  (two-row cards stay near 1: the stem and title keep-outs bind). Print them with `build_nf6.py --only scales`.
+- Generator: fw1 `nf6_cards.js` (mode "nf6" is the default for the kit; "2b" / "2bc" / "before" stay as NF4), `build_nf6.py` (`NF6_KIT_FILES`); `pk_common.fw_files` reads the NF6 chain (PK_NO_NF6=1 gives NF4).
+  Re-exported with `export_nf6.py` (layout, cards, masks, vectors, bands for the 34 power ids; `--only params` writes the tint table). Every other card file is unchanged.
+- **EXPOSED pictogram candidates (sheet only, not in the kit; fw1 `nf6_exposed.js`)**: EXPOSED A (stripped shield: hollow, split by a crack), B (bare wedge with a plus), C (three arrows in onto a bare dot), D (wedge whose armour plate fell off).
+  None reuses MARK (crosshair), AIM AT (needle target), TARGETS (bullseye) or HAYWIRE (reticle). Shown in the EXPOSED clover N slot and in WILDFIRE. The kit EXPOSED clover still carries the MARK crosshair until the designer picks.
+- Sheet: D:/rc_tmp/critic/nf6/sheet.png (`export_nf6.py --only sheet` after fw1 `build_nf6.py --out D:/rc_tmp/critic/nf6`).
