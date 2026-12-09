@@ -65,7 +65,7 @@ func test_loadout_splits_fight_input_and_unhooked() -> void:
 	var lo: Dictionary = FwStreetAdapter.loadout(build_op(), PackedStringArray(IMPS), BANKED, seam, content, bmap)
 	assert_eq(lo["signature"], "SWARMTAC")
 	assert_eq(lo["family"], "mark")
-	assert_false(bool(lo["fallback"]))
+	assert_false(lo.has("fallback"), "FWB14 (G2): there is no class fallback")
 	assert_eq(Array(lo["perks"]), ["HEAD", "HOLSTER", "SHOT", "W_TILL", "I_TRACKER"], "FIGHT rows, talents then implants, each once")
 	assert_eq(Array(lo["adds"]), ["BLAST"], "CROSS-TRAINED (CQB) adds the BLAST card")
 	assert_eq(int(lo["en_bonus"]), BANKED, "DEEP WELL hands the banked energy to the fight")
@@ -106,17 +106,19 @@ func test_every_signature_names_its_family_and_card() -> void:
 		assert_eq(seam.family(row.family).signature, row.card, "the family's signature card is the signature's card")
 		var deck: Array = Array(a.state.hand) + Array(a.state.draw_pile)
 		assert_true(deck.has(row.card), "%s's deck holds %s" % [row.proto_id, row.card])
-		assert_false(bool(a.build["fallback"]))
+		assert_false(a.build.has("fallback"))
 	assert_eq(n, 12, "the 12 signatures")
 
 
-func test_no_signature_before_level_two_falls_back_to_the_class_default() -> void:
+func test_an_operative_with_no_signature_gets_the_drafted_one_not_a_class_default() -> void:
 	for o in [op_with("SAPPER", "", ["", "", "", "W_EDGE", "", "", "", "", ""]), BOperativeState.new()]:
 		(o as BOperativeState).cls = "SAPPER"
-		var a: FwStreetAdapter = FwStreetAdapter.start(_node(), o, 30, 30, 77, PackedStringArray(), seam, content)
-		assert_eq(a.family, FwStreetAdapter.family_for("SAPPER", seam))
-		assert_true(bool(a.build["fallback"]), "logged as the fallback")
-		assert_eq(bool(a.result()["fw"]["fallback"]), true, "the record says so")
+		(o as BOperativeState).cs = "Ash"
+		var a: FwStreetAdapter = FwStreetAdapter.start(_node(), o, 30, 30, 77, PackedStringArray(), seam, content, 0, null, 41)
+		var want: String = FwSignatureDraft.pick(41, "Ash", "SAPPER")
+		assert_eq(a.build["signature"], want, "the same seeded rule as the draft")
+		assert_eq(a.family, (content.perks[want] as FwPerkData).family)
+		assert_false(a.result()["fw"].has("fallback"), "the record has no fallback field")
 
 
 func test_start_holds_the_perks_inputs_and_deck() -> void:

@@ -61,6 +61,8 @@ func setup(p_gs: BCampaignSession, with_holster: bool = true, with_mender: bool 
 	add_child(v)
 	if show_holster:
 		for op in holster_ops(gs.c):
+			if gs.netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE:
+				_fw_holster_row(v, op)
 			_holster_row(v, op)
 	if show_mender and gs.c.mend_q > 0 and not gs.c.root_dmg.is_empty():
 		_mender_row(v)
@@ -118,6 +120,26 @@ func _holster_row(v: VBoxContainer, op: BOperativeState) -> void:
 		var mv: String = "%s:%d:%s" % [BCampaignSession.HOLSTER_MOVE, op.id, String(key)]
 		var d: BCardData = gs.K.card(String(key))
 		row.add_child(_btn(TextDb.t(d, "display_name") if d != null else String(key), mv, gs.holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
+
+
+## FWB14 (G4): the four-wedge SECOND HOLSTER: one button per card of the operative's fight deck (`fwholster:OPID:KEY`), the picked one lit
+## (the family signature card until one is picked). Shown while the netrun fight is four-wedge; the pick stays until changed.
+func _fw_holster_row(v: VBoxContainer, op: BOperativeState) -> void:
+	v.add_child(_head("%s: %s" % [op.cs.to_upper(), tr("SECOND HOLSTER, PICK THE CARD THAT STARTS IN YOUR HAND")]))
+	var row := HFlowContainer.new()
+	row.name = "FwHolster_%d" % op.id
+	row.add_theme_constant_override("h_separation", 4)
+	row.add_theme_constant_override("v_separation", 4)
+	v.add_child(row)
+	var cur: String = op.fw_holster
+	if cur == "":
+		var lo: Dictionary = FwStreetAdapter.loadout(op, PackedStringArray(), 0, FwSeamConfigData.shipped(), FwContent.shared(), FwCampaignMapData.shipped(), gs.c.seed)
+		var fd: FwFamilyData = FwSeamConfigData.shipped().family(String(lo["family"]))
+		cur = fd.signature if fd != null else ""
+	for key in gs.fw_holster_keys(op):
+		var mv: String = "%s:%d:%s" % [BCampaignSession.FW_HOLSTER_MOVE, op.id, String(key)]
+		var cd: FwCardData = FwContent.shared().cards.get(String(key)) as FwCardData
+		row.add_child(_btn(cd.display_name if cd != null and cd.display_name != "" else String(key), mv, gs.fw_holster_why("%d:%s" % [op.id, String(key)]), String(key) == cur))
 
 
 func _mender_row(v: VBoxContainer) -> void:

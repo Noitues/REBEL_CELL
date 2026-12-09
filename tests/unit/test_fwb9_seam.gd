@@ -65,19 +65,22 @@ func test_enemy_pick_is_the_table_and_deterministic() -> void:
 		assert_eq(FwStreetAdapter.enemy_for(_node(5, StreetNodeState.T_FIGHT, arch), seam), e1)
 
 
-func test_family_and_deck_by_class() -> void:
-	assert_eq(FwStreetAdapter.family_for("SAPPER", seam), "virus")
-	assert_eq(FwStreetAdapter.family_for("UNKNOWN", seam), seam.family_default)
+func test_family_and_deck_by_signature() -> void:
 	var d: PackedStringArray = FwStreetAdapter.deck_for("virus", seam)
 	assert_eq(d.size(), seam.starter_deck.size() + 1)
 	assert_eq(d[d.size() - 1], "VIRUS", "the family signature closes the starter deck")
 	for cls in ["FIXER", "GUNNER", "HACKER", "SAPPER"]:
-		for k in FwStreetAdapter.deck_for(FwStreetAdapter.family_for(cls, seam), seam):
+		var sig: String = FwSignatureDraft.pick(1, "X", cls)
+		assert_ne(sig, "", "%s drafts a signature" % cls)
+		var lo: Dictionary = FwStreetAdapter.loadout(_op(cls), PackedStringArray(), 0, seam, content, FwCampaignMapData.shipped(), 1)
+		assert_eq(lo["signature"], FwSignatureDraft.pick(1, "", cls), "an operative with none gets the drafted signature, not a class default")
+		for k in lo["deck"]:
 			assert_true(content.cards.has(k), "%s deck card %s" % [cls, k])
 
 
 func test_integrity_mapping_round_trip_is_stable() -> void:
-	var scale: int = content.cfg.int_hp
+	var scale: int = seam.integrity_scale
+	assert_eq(scale, 15, "FWB14 (G3): the integrity scale ships at 15")
 	assert_eq(FwStreetAdapter.integrity_in(30, 30, scale), scale, "full health = full integrity")
 	assert_eq(FwStreetAdapter.integrity_in(1, 30, scale), 1, "any health left = at least 1")
 	assert_eq(FwStreetAdapter.integrity_in(0, 30, scale), 0)
@@ -99,9 +102,11 @@ func test_integrity_mapping_round_trip_is_stable() -> void:
 func test_start_builds_the_block_fight_from_the_street() -> void:
 	var a: FwStreetAdapter = _start("purge", 18, 30)
 	assert_eq(a.enemy_id, "purge")
-	assert_eq(a.family, "virus")
+	var sig_row: FwPerkData = content.perks.get(String(a.build["signature"])) as FwPerkData
+	assert_not_null(sig_row, "a signature was drafted for the operative")
+	assert_eq(a.family, sig_row.family, "the family is the drafted signature's")
 	assert_eq(a.state.mode, FwState.MODE_BLOCK)
-	assert_eq(a.state.integrity, FwStreetAdapter.integrity_in(18, 30, content.cfg.int_hp))
+	assert_eq(a.state.integrity, FwStreetAdapter.integrity_in(18, 30, seam.integrity_scale))
 	assert_eq(a.state.integrity_shields, content.cfg.int_block)
 	assert_eq(a.state.seed_value, FwStreetAdapter.seed_of(12345))
 	assert_true(FwStreetAdapter.seed_of(-7) >= 1, "a negative street seed still seeds the fight")
@@ -155,7 +160,7 @@ func test_result_maps_outcome_and_health_back() -> void:
 	a.state.integrity = a.integ_in - 1
 	var r: Dictionary = a.result()
 	assert_eq(r["outcome"], "won")
-	assert_eq(int(r["rhp"]), FwStreetAdapter.hp_out(30, 30, content.cfg.int_hp, a.integ_in - 1))
+	assert_eq(int(r["rhp"]), FwStreetAdapter.hp_out(30, 30, seam.integrity_scale, a.integ_in - 1))
 	assert_lt(int(r["rhp"]), 30)
 	assert_eq(int(r["esc"]), 0)
 	assert_eq(int(r["turns"]), a.state.turn)

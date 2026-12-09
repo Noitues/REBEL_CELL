@@ -2087,7 +2087,7 @@ func _fwb1_fw_schemas() -> int:
 
 
 ## FWB9: the street / four-wedge seam config (FwSeamConfigData): the shipped one validates against the shipped content and ships OFF;
-## an unknown switch value, enemy, family or starter card is refused by name.
+## an unknown switch value, enemy, integrity scale below 1 or starter card is refused by name (FWB14: the integrity scale is a lever, 15).
 func _fwb9_seam_config() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
@@ -2098,10 +2098,10 @@ func _fwb9_seam_config() -> int:
 	var bad: FwSeamConfigData = cfg.duplicate(true)
 	bad.netrun_fight = "waves"
 	bad.enemy_elite = "nobody"
-	bad.family_default = "nofamily"
+	bad.integrity_scale = 0
 	bad.starter_deck = PackedStringArray(["NOCARD"])
 	var why: String = ",".join(bad.check(c))
-	for w in ["netrun_fight", "nobody", "nofamily", "NOCARD"]:
+	for w in ["netrun_fight", "nobody", "integrity_scale", "NOCARD"]:
 		if not why.contains(w):
 			print("FWB9 seam config did not refuse: ", w)
 			fails += 1

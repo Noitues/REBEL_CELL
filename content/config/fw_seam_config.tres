@@ -38,12 +38,6 @@ enemy_by_arch = {
 }
 enemy_default = "intake"
 enemy_elite = "warden"
-family_by_class = {
-"FIXER": "block",
-"GUNNER": "fire",
-"HACKER": "mark",
-"SAPPER": "virus"
-}
-family_default = "virus"
+integrity_scale = 15
 starter_deck = PackedStringArray("AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE")
 family_dir = "res://content/fourwedge/family/"

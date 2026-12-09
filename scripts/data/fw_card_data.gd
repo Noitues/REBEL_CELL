@@ -5,6 +5,8 @@ extends FwContentData
 const PLAYS_AS: Array[String] = ["buff", "now", "power"]
 ## Q = a unique (never offered), J = the dead card GLITCH (never offered); export v21.
 const RARITIES: Array[String] = ["C", "U", "R", "Q", "J"]
+## The dead card's rarity (GLITCH: never offered, it only pays its cost).
+const RARITY_DEAD: String = "J"
 
 @export var display_name: String = ""
 @export var cost: int = 0

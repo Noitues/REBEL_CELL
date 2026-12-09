@@ -69,7 +69,7 @@ static func _save0(gs: BCampaignSession) -> Dictionary:
 		"wheel2": gs.c.w2, "scope2": gs.cc.scope2, "implPrice2": gs.cc.impl_price2, "assist2": gs.cc.assist2,
 		"assistRaid": gs.cc.assist_raid, "implFree2": gs.cc.impl_free2, "boss1Camp": gs.K.lv("boss1Camp"),
 		"rarity5Rule": gs.K.lv("rarity5Rule"), "eventData": gs.K.lv("eventData"), "eventNew": gs.K.lv("eventNew"), "archive": gs.archive.to_dict(),
-		"netrunFight": gs.netrun_fight}
+		"netrunFight": gs.netrun_fight, "signatureDraft": 1 if gs.draft_signature else 0}
 
 
 ## The route stop fields of the raid context (v47), or null outside a routed raid.
@@ -113,7 +113,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var city: bool = bool(d.get("city_mode", false))
 	if city and not city_maker.is_valid():
 		return {"ok": false, "why": WHY_BROKEN, "text": "The save is a city campaign and this build was given no city to replay it on."}
-	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable())
+	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable(),
+			int(d.get("signatureDraft", 0)) == 1)  # FWB14: a save without the key was played before drafting
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= 8 else 0  # SY28 migration: format 7 = wheel2 0
@@ -165,6 +166,8 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 		for x in d["log"]:
 			L.append(x)
 		gs.log = L
+	if not gs.draft_signature:  # FWB14 (G2) migration: the crew of an older save gets its signature now, by the same seeded rule
+		gs.ensure_signatures()
 	gs.archive.merge_dict(d.get("archive"))  # PHB1: an older save has none (the replay's own marks stand)
 	return gs
 

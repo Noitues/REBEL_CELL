@@ -37,6 +37,9 @@ var wheel: Dictionary = {}
 ## SY28d (page op.holster, wheel2 SECOND HOLSTER): the payload key that always starts in the opening hand; "" = the default (the
 ## first deck payload by id). Set by the move holster:OPID:KEY.
 var holster: String = ""
+## FWB14 (G4, designer 2026-12-08: "you pick the card to always be in starting hand"): the card of the operative's four-wedge deck its
+## SECOND HOLSTER keeps in the opening hand. "" = not picked: the family signature card. Set by the move fwholster:OPID:KEY; saved.
+var fw_holster: String = ""
 
 
 ## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
@@ -60,6 +63,7 @@ func copy() -> BOperativeState:
 	o.keep = keep.duplicate(true)
 	o.wheel = wheel.duplicate(true)
 	o.holster = holster
+	o.fw_holster = fw_holster
 	return o
 
 
@@ -111,6 +115,8 @@ func digest() -> Dictionary:
 		out["wheel"] = wheel.duplicate(true)  # PTT2a: only a wheel operative writes it (the golden digests never hold one)
 	if holster != "":
 		out["holster"] = holster  # SY28d: only a picked SECOND HOLSTER writes it
+	if fw_holster != "":
+		out["fw_holster"] = fw_holster  # FWB14: only a picked four-wedge holster card writes it
 	return out
 
 
@@ -128,6 +134,7 @@ static func from_digest(d: Dictionary) -> BOperativeState:
 	if d.get("wheel") is Dictionary:
 		o.wheel = (d["wheel"] as Dictionary).duplicate(true)
 	o.holster = String(d.get("holster", ""))
+	o.fw_holster = String(d.get("fw_holster", ""))
 	var u: Dictionary = d.get("use", {})
 	for k in u.keys():
 		o.use[String(k)] = int(u[k])

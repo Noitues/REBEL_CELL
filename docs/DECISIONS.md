@@ -19388,3 +19388,40 @@ ENGINE_ORDER section H). tools/proto_web/export_fourwedge replaced by the v21 ex
 - G6 (a talent sticker taken twice): C. A talent the operative already holds is never offered again (no dead picks, no
   new rules). Card stickers: 1 per card when they are built (designer's direction, logged above).
 - Plan for the night: docs/handoff/OVERNIGHT_2026-12-08.md.
+## 2026-12-08 FWB14: signature at draft, integrity 15, the holster pick, uniques offered (designer answers G2 / G3 / G4 / G8)
+Brief docs/handoff/playtest/briefs/FWB14.md (branch port-b/fwb14 from port-campaign-b @ 9afba65c7). Seam and campaign draft only: no four_wedge rule,
+no generated content and no Takeover internal changed.
+- **G2 signature at draft.** `FwSignatureDraft` (scripts/core): every recruit (the starting candidates, the recruit pool, hires) of a wheel2 campaign gets its
+  class's signature as the core of its wheel2 wheel when it is rolled (`BCampaignSession.roll_op`). The draw is one `RandomNumberGenerator` draw of a named
+  stream (`RngStreams.make_stream(campaign seed, "signature_<CLASS>_<callsign>")`: made on demand, never saved, so no campaign stream moves: callsigns, traits,
+  starters, the street and its rewards are the same with and without it) over the class's signature ids sorted by id (the tie-break). The brief says RngService;
+  the campaign's streams are ProtoRng (prototype goldens), so the named-stream helper RngStreams is the pure-core form of the same idea. Level 2 therefore
+  offers a sheet, not the core (`TalentWheel2.target` already read a filled core that way). The adapter's class fallback is gone: `family_for`, the seam
+  config's `family_by_class` / `family_default` and the record's `fallback` field are removed; an operative that holds no signature (a campaign without wheel2:
+  the prototype-golden mode) gets the drafted one by the same call at fight start, so the family is always its signature's. Applies with the switch either way.
+  **Old saves:** a save is the seed plus its inputs. A save without `signatureDraft` replays with drafting off (so its digest still matches), and
+  `ensure_signatures` then gives every operative with no core the drafted one (same rule); a save from this build says `signatureDraft` 1 (no format bump).
+  Goldens moved: none (the prototype goldens and the campaign goldens play wheel2 0, nothing is drafted); the FWB9 / FWB12 tests that read the class
+  fallback (`family_for`, `fallback`) now read the drafted signature.
+- **G3 integrity 15.** `fw_seam_config.integrity_scale` = 15 (was FwConfig.int_hp 5, which stays the engine's own default and the browser export's): in =
+  ceil(hp x scale / max), out = floor(left x max / scale); the engine takes the player's integrity from the input (`FwFight.new_fight` `integ`), checked (digest
+  field 15 = 15 at full health, 1 at 1 hp). Tested round trip at 15 (test_fwb9_seam, test_fwb14_draft), a played fight maps back, the lever moves it.
+- **G4 SECOND HOLSTER pick.** New campaign state `BOperativeState.fw_holster` (digest key only when picked; copy; from_digest), a campaign move
+  `fwholster:OPID:KEY` (legal on the workshop screens when wheel2 is on, the wheel holds SECOND HOLSTER and KEY is a card of the operative's fight deck, the dead
+  card GLITCH excluded; it stays until changed). The adapter passes the pick as `holster` when it is in the deck, else the family signature card (so "until
+  picked: the signature card"). The existing picker panel (BWheel2Pickers, shown wherever an operative holds the talent, i.e. as soon as it is taken) gets a
+  second row of the fight deck's cards while the switch is four_wedge; the Takeover payload holster (`op.holster`, SY28d) is separate and unchanged (bosses
+  and HQ fights stay Takeover). Text key added to strings.csv.
+- **G8 uniques offered.** The 14 uniques of the four-wedge export are the same ids as the campaign's 14 unique cards (U_BLOCK ... U_TWICE, FwPerkData
+  UNIQUE rows by proto_id), and the street already offers them at the T3 rack through `RewardRules.unique_roll` / the offer table's UNIQUE column, at the
+  config's odds (uniquePct 33 / 66 / 100, one per campaign); FWB13's adapter already puts a taken unique's card and `adds_card` (GLITCH for KINETIC WALL and
+  PLAGUE HEART) in the fight deck. So no new offer path was built (a second path would double-offer): the slice proves it end to end (forced roll over 119 seeds
+  offers all 14 and nothing else, GLITCH is not a campaign card and is rarity J; the `uniq` move adds the card; the next four-wedge fight's deck holds the card,
+  and GLITCH exactly where the row says). The Takeover junk a unique adds to the Takeover deck is unchanged (it matters for boss fights only).
+- Tests: tests/unit/test_fwb14_draft.gd (draft per class + deterministic + no stream moves, level 2 target, old-save migration, integrity 15 at 1 hp / full /
+  played fights, holster pick passed / saved / refused, uniques offered + taken + GLITCH); test_fwb9_seam / test_fwb12_adapter / test_fwb12_street_run updated for
+  the removed fallback and the scale; schema smoke `_fwb9_seam_config` checks `integrity_scale`.
+- **Open (designer):** the fight screen draws integrity pips; at 15 the row is three times longer than at 5 (not checked in the window; no art work in this slice).
+- **Finding (existing roll, not changed):** `RewardRules.unique_roll` ranks a unique +2 for the runner's class and +1 more when its build is a real build; U_DEAD and U_KEY
+  (build "CLASS") score 2 where their class mates score 3, so with `uniqueOffer` 3 they stay off the offer unless the roll's list is uncut (tested at uniqueOffer 14).
+  Left as the campaign has it ("at its odds"); the designer may want them ranked with their class.

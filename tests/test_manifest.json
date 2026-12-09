@@ -465,6 +465,10 @@
 			"seconds": 6.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fwb14_draft.gd": {
+			"seconds": 10.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb13_uniques.gd": {
 			"seconds": 8.0,
 			"tier": "fast"
