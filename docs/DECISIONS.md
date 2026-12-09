@@ -19623,3 +19623,21 @@ Designer: "Pink is good for mark and exposed. Can we try to stack slightly overl
    each slightly overlapping the one before it (later chips on top). The attack icon, its value and the HP number stay
    fully visible; no chip crosses into a neighboring wedge; 2 to 6 chips fit, every stack number readable. The 2A
    center-line column stays behind a switch until the designer locks one. Slice: FWB25.
+
+## 2026-12-09 FWB25: crowded wedge chips along the rim (trial, switch)
+Built the rim trial. `FwWheelSvg.CHIP_LAYOUT` ("rim" default; "column" = FWB24 kept; "kit" = the generator's own, used only by the
+kit parity test) with a runtime override `FwWheelSvg.chip_layout`. Rim, 2+ chips: one row on the circle 20 px inside R1, each chip on
+the arc tangent (never upside down: bottom wedge folds 180), each covering 50 % of the previous one's width, later chips on top and
+shifted away from the previous chip's count side so no count is covered; row length 140 px (wedge chord at the rim is 172), scale =
+min(0.8, fit): 2 chips 0.8, 3 0.8, 4 0.69, 6 0.47 (count digit ~13 px at 6). One chip unchanged. Test: test_fwb25_chip_rim (all four
+wedges, 2..6 chips: inside wedge angles, off icon / value / HP boxes, counts uncovered, default rim, column kept). Cleanup the
+stale reds at the base: test_fwb6_wheel_svg compares the kit stills in the "kit" layout, wedge_st colors flattened (NF10 recolors),
+and the one still with scaled kit stickers (mid_sendit_corp_attack) by leaf count only; the kit sticker now emits one group
+(translate + rotate [+ scale]). Capture: D:/rc_tmp/fwb25/rim.png. Open: 6 chips fit all three targets but read small; designer
+picks rim, column, or a cap on chips shown.
+FWB25 follow-up (coordinator): every chip shows its whole icon and count. Overlap is now 6 % of the chip width (the plain border only,
+CHIP_RIM_OVERLAP); rows hold up to 3 chips (CHIP_RIM_ROW_MAX): 2 chips scale 0.8, 3 chips 0.64 in one row; 4 (2+2), 5 (3+2), 6 (3+3)
+need a second row on an inner arc at scale 0.55 (CHIP_RIM_SC_TWO_ROWS). Test: no later chip covers an earlier chip's icon or count
+box (all wedges, 2..6). Known trade for 4-6: the inner row's outer-left corner touches the sword icon tip (value and HP stay clear);
+no scale gets a second row clear of the sword inside the 44 px under the rim, so the designer rules: accept, shrink further, or cap
+the chips shown at 3. Capture D:/rc_tmp/fwb25/rim.png.

@@ -39,7 +39,7 @@ static func _entry(kind: String, style: String, counted: bool) -> Dictionary:
 	return _index.get("%s|%s|%s" % [kind, style, counted], {})
 
 
-## One sticker at the origin (the caller translates). `n` is the stack count (null for the CHARGED state), `tilt` the slap tilt in degrees.
+## One sticker at the origin (the caller translates; FwWheelSvg.status_sticker re-wraps this group with its translate, and FWB25 rotates a rim chip to the arc tangent). `n` is the stack count (null for the CHARGED state), `tilt` the slap tilt in degrees.
 static func sticker(kind: String, n: Variant, style: String, sc: float, tilt: float) -> String:
 	var counted: bool = n != null
 	var e: Dictionary = _entry(kind, style, counted)
