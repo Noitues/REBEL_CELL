@@ -88,3 +88,11 @@ Where fill == ink (red SEND IT stamp) glyphWV draws the body only (`P.raw({solid
 The red stamp glyph is no longer under the torn filter (only the ring keeps wvTornP0). Glyph = BIO1 body buffered by 1.12 px (a same-colour stroke of 25% of outline_width), one path, centred on the symbol centre:
 refs/icons/biohazard_stamp.svg and biohazard.json keys `stamp_d`, `stamp_grow` (1.12), `stamp_circum_radius` (46.56), `stamp_ring_ratio` (0.75 = circumscribed diameter / ring inner diameter), `stamp_scale` (0.5719 stamp_d units -> wheel px; ring r 38, stroke 5). Draw evenodd in the ring colour, no filter.
 Built by bio_symbol.py (`--js` prints BIO_S / BIO_SK for the wv1 generator). Re-exported: wheel, layers, params, paint place, bands v3, atlas sprites.
+
+## NF1 (2026-12-08): 20 new v21 card faces — nf1, OVERNIGHT default, designer to confirm
+Cards 67-86 (KWALL ULINE DEADHAND DEADAIR DOUBLETAP ECHO FIRSTSTRIKE NEXUS MASTERKEY BRAND PLAGUEHEART TSUITE WILDFIRE TWINSOUL GLITCH WEAKENED TOXIN
+EXPLOIT SIDEEFFECT SHORTCIRCUIT) from fw1 art/fw1 `build_nf1.py` (nf1_lib.js, nf1_cards.js, chained after FW22). `pk_common.fw_files` now reads the NF1 chain
+(PK_NO_NF1=1 for FW22 only); the NF1 files only append cards, so the 65 locked entries are unchanged (cards_layout / cards_layers / bands entries checked equal).
+Rerun: `export_cards.py --only json` then `export_nf1.py` (cards, pictos POWERS + TOXIN, masks, vectors with the cards_layers.json merge, bands v2 + v3 for the new ids).
+Not re-exported for NF1: refs/icons (built from the wv1 pictograms; POWERS / TOXIN are only in refs/pictos), the 65 locked card PNGs / vectors.
+Known: cards_layout.json PAYLOAD art bbox is still the BIO1 one (BIO3 changed it); kept as committed, a full export_cards run refreshes it.

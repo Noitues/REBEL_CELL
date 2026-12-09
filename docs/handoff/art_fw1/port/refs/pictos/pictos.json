@@ -396,6 +396,13 @@
    "t": "new"
   },
   {
+   "key": "POWERS",
+   "nm": "POWERS",
+   "d": "power symbol: your power cards (NF1, ECHO CHAMBER)",
+   "cat": "STATUS",
+   "t": "new"
+  },
+  {
    "key": "PSHIELD",
    "nm": "+ SHIELD (block into the hit)",
    "d": "plus beside the shield (REFLECT attack)",
@@ -562,6 +569,13 @@
    "d": "arrow + virus",
    "cat": "STATUS",
    "t": "proposal"
+  },
+  {
+   "key": "TOXIN",
+   "nm": "TOXIN",
+   "d": "poison flask with a skull (NF1, TOXIN)",
+   "cat": "HEAL",
+   "t": "new"
   },
   {
    "key": "TO_ATTACK",

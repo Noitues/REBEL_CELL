@@ -17,8 +17,12 @@ def rd(p):
 
 
 def fw_files():
-    """FW22 file chain, read from the fw1 build scripts (build_fw22 -> ... -> build_fw9)."""
+    """FW22 file chain + NF1 (the 20 v21 cards added after the lock), read from the fw1 build scripts (build_nf1 -> build_fw22 -> ... -> build_fw9).
+    The NF1 files only add cards (ROWS16 / ctx16 append 67..86); the 65 locked faces render unchanged. PK_NO_NF1=1 gives the FW22 chain."""
     sys.path.insert(0, FW_DIR)
+    if not os.environ.get("PK_NO_NF1") and os.path.exists(os.path.join(FW_DIR, "build_nf1.py")):
+        import build_nf1 as bn
+        return list(bn.NF1_FILES)
     import build_fw22 as b22
     return list(b22.FW22_FILES)
 
