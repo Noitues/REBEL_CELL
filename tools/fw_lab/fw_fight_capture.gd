@@ -4,7 +4,8 @@ extends Node
 ## turn 1 / two plays / after SEND IT / end panel. Run through tools/run_windowed.py, never a bare windowed godot:
 ##   python tools/run_windowed.py --log <log> -- --resolution 1920x1080 res://tools/fw_lab/fw_fight_capture.tscn -- --capture-dir=D:/rc_tmp/captures/fwb7
 
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_starter_cover_s1_core.json"
+## The first file of the golden dir (its name changes at every engine sync: FWB22).
+const GOLDEN_DIR := "res://tools/proto_web/export_fourwedge/golden/"
 const SCENE := "res://scenes/fw/fw_fight.tscn"
 const SETTLE_FRAMES := 8
 const SHEET_FRAMES: Array[String] = ["01_turn1", "03_two_plays", "04_after_send_it", "05_end_panel"]
@@ -20,7 +21,7 @@ func _ready() -> void:
 	_screen = (load(SCENE) as PackedScene).instantiate()
 	add_child(_screen)
 	await get_tree().process_frame
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_01))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_DIR + _golden_first()))
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))
@@ -69,3 +70,9 @@ func _sheet(dir: String, shots: Dictionary) -> void:
 		sheet.blit_rect(img, Rect2i(0, 0, w, h), Vector2i((i % 2) * w, (i / 2) * h))
 	sheet.save_png(dir + "/sheet.png")
 	print("fw_fight_capture: wrote sheet ", sheet.get_size())
+
+
+func _golden_first() -> String:
+	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
+	names.sort()
+	return names[0]

@@ -340,3 +340,8 @@ two more fields.
    wedge starts with `enemy hp (a wall: x2) + corpHp (uq WILDFIRE) + chb` health and max; a wedge the corp takes has
    max `enemy hp + corpHp + chb` (`cHp`). `enrageShift`: the enrage count in `advance` is
    `turn - enrageFrom + 1 - FAILSAFE + doubleTapEnr + ens`.
+10. **v23.** One rule: a DEFEND action gives its target `thorns x (the number of THORNS cards the DEFEND holds)` (`info().thorns`
+    is that count, was a flag). Data: five more enemies of tier ELITE (`contra`, `scar`, `crash`, `sedate`, `lifesup`) and the
+    list `FW.ELITES` (enemies.json `elites`); `runEnemies(family, elite)` puts the elite asked for as a run's third fight
+    (default `warden`). Their scripts use the cards TOXIN, THORNS, CORRODE, WEAKENED and BOMB on corp wedges and the
+    signature statuses TOXIN, CORRODE, WEAKENED: all through the rules above, nothing enemy-specific.

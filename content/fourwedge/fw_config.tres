@@ -23,6 +23,7 @@ dead_hand = 3
 deadline = 1
 double_tap_enr = 1
 echo_hp = 2
+elites = PackedStringArray("warden", "contra", "scar", "crash", "sedate", "lifesup")
 energy = 3
 enr_lift = 8
 enr_max = 3

@@ -10,6 +10,8 @@ const STREAM_NAMES: Array[StringName] = [&"map", &"combat", &"rewards", &"events
 ## Plan 2 NA-12: named streams made on demand by `make_stream`, never part of the saved set
 ## (so a city never advances a gameplay stream): the campaign's city seed from its campaign
 ## seed (`CITY_SEED_STREAM`; `city_seed_for` below), and a city's layout from its city seed (`CITY_LAYOUT_STREAM`).
+## FWB22: the four-wedge elite pick of a street node (FwStreetAdapter.enemy_for), made on demand from the fight seed, never saved.
+const FW_ELITE_STREAM: StringName = &"fw_elite"
 const CITY_SEED_STREAM: StringName = &"city_seed"
 const CITY_LAYOUT_STREAM: StringName = &"city_layout"
 ## Plan 2 WH-10: the Solace HQ ladder's room kinds, made on demand from the run seed.

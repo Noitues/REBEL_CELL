@@ -3,7 +3,8 @@ extends Node
 ## signals do), plus one picked-and-hovered; a 2x2 sheet. Run through tools/run_windowed.py:
 ##   python tools/run_windowed.py --log <log> -- --resolution 1920x1080 res://tools/fw_lab/fw_hover_capture.tscn -- --capture-dir=D:/rc_tmp/captures/fwb18a
 
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_starter_cover_s1_core.json"
+## The first file of the golden dir (its name changes at every engine sync: FWB22).
+const GOLDEN_DIR := "res://tools/proto_web/export_fourwedge/golden/"
 const SCENE := "res://scenes/fw/fw_fight.tscn"
 const SETTLE_FRAMES := 10
 const BAKE_FRAMES := 60
@@ -16,7 +17,7 @@ func _ready() -> void:
 	var screen: FwFightScreen = (load(SCENE) as PackedScene).instantiate()
 	add_child(screen)
 	await get_tree().process_frame
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_01))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_DIR + _golden_first()))
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))
@@ -49,3 +50,9 @@ func _ready() -> void:
 	sheet.save_png(dir + "/sheet.png")
 	print("fw_hover_capture: wrote sheet ", sheet.get_size())
 	get_tree().quit(0)
+
+
+func _golden_first() -> String:
+	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
+	names.sort()
+	return names[0]

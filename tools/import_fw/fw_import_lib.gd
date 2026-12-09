@@ -282,6 +282,24 @@ func _enemies() -> void:
 		})
 
 
+## The export's `elites` list (enemies.json), checked against the enemy rows: each one an enemy of tier ELITE, no duplicates.
+func _elites() -> PackedStringArray:
+	var ed: Dictionary = _data["enemies"]
+	var out := PackedStringArray()
+	if not ed.has("elites") or (ed["elites"] as Array).is_empty():
+		errors.append("enemies.json has no `elites` list")
+		return out
+	for e in ed["elites"]:
+		var eid: String = String(e)
+		if not (ed["enemies"] as Dictionary).has(eid) or String(ed["enemies"][eid]["tier"]) != "ELITE":
+			errors.append("elites: '%s' is not an enemy of tier ELITE" % eid)
+		elif out.has(eid):
+			errors.append("elites: '%s' twice" % eid)
+		else:
+			out.append(eid)
+	return out
+
+
 ## [[ [target, card], ... ], ...] -> same shape with "N" as FwEnemyData.NEEDLE_SLOT and slots as ints.
 static func _script(turns: Array) -> Array:
 	var out: Array = []
@@ -296,7 +314,7 @@ static func _script(turns: Array) -> Array:
 func _config() -> void:
 	var c: Dictionary = _data["config"]
 	var cfg: Dictionary = c["cfg"]
-	var f: Dictionary = {"wedges": int(c["wedges"]), "needles": _pi(c["needles"]), "type_order": _ps(c["type_order"])}
+	var f: Dictionary = {"elites": _elites(), "wedges": int(c["wedges"]), "needles": _pi(c["needles"]), "type_order": _ps(c["type_order"])}
 	for k in cfg.keys():
 		if k == "rar":
 			f["rar_c"] = int(cfg["rar"]["C"])

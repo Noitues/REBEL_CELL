@@ -34,10 +34,9 @@ enemy_by_arch = {
 "tracer": "strike",
 "tsunami": "sepsis",
 "vault": "purge",
-"warden": "warden"
+"warden": "strike"
 }
 enemy_default = "intake"
-elite_enemies = PackedStringArray("warden")
 elite_integrity_malus = 0
 elite_corp_hp_bonus = 0
 elite_enrage_shift = 0

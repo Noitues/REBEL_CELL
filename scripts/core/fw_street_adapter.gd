@@ -5,7 +5,7 @@ extends RefCounted
 ## the Takeover state. Neither fight knows the other: this class reads the street / operative and FwFight's public API only.
 ## Mapping (seam spec, OVERNIGHT defaults logged in DECISIONS 2026-12-07 FWB9):
 ##   - enemy   = FwSeamConfigData table by the node's wheel for a plain fight node (no draw). FWB18: an elite or rack node draws from the
-##               elite table instead (`elite_enemies`), and is harder by `elite_integrity_malus` (integrity it starts with, 0 now),
+##               elite table instead (the export's `elites`, FwConfigData.elites), and is harder by `elite_integrity_malus` (integrity it starts with, 0 now),
 ##               `elite_corp_hp_bonus` and `elite_enrage_shift` (the fight's v22 inputs, 0 now).
 ##   - family  = the family of the operative's signature (its wheel2 core). FWB14 (G2): every operative is drafted with one; an operative
 ##               that holds none (a campaign without wheel2) gets the drafted one by the same seeded rule (FwSignatureDraft), so there
@@ -64,12 +64,14 @@ static func wants(netrun_fight: String, node_type: String) -> bool:
 
 
 ## The enemy of street node `n`: a plain fight by the seam table of its wheel; an elite or rack node (FWB18, designer 2026-12-09) from the
-## elite table instead: sorted by id, one pick on the fight's seed `street_seed` (the same seed, the same enemy).
-static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0) -> String:
-	if n.is_elite() and not seam.elite_enemies.is_empty():
-		var ids: Array = Array(seam.elite_enemies)
+## elite table instead (`elites`, the export's list): sorted by id, one pick on the seeded stream `ELITE_STREAM` of the fight's seed
+## `street_seed` (the same seed, the same enemy). FWB22.
+static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0, elites: PackedStringArray = PackedStringArray()) -> String:
+	if n.is_elite() and not elites.is_empty():
+		var ids: Array = Array(elites)
 		ids.sort()
-		return String(ids[seed_of(street_seed) % ids.size()])
+		var rng: RandomNumberGenerator = RngStreams.make_stream(seed_of(street_seed), RngStreams.FW_ELITE_STREAM)
+		return String(ids[rng.randi_range(0, ids.size() - 1)])
 	return String(seam.enemy_by_arch.get(n.arch, seam.enemy_default))
 
 
@@ -213,7 +215,7 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
-	a.enemy_id = enemy_for(n, seam, street_seed)
+	a.enemy_id = enemy_for(n, seam, street_seed, p_content.cfg.elites)
 	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped(), camp_seed)
 	a.family = String(lo["family"])
 	a.unhooked = lo["unhooked"]

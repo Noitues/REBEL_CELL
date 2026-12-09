@@ -43,23 +43,36 @@ func _rarities(offer: PackedStringArray) -> Array:
 
 # --- G1 A: elites ---------------------------------------------------------------------------------------------------------------------
 
-## FWB18 (designer 2026-12-09): elites are their own set of enemies; the wheel table never gives WARDEN to a plain fight node on a wheel that is not WARDEN's.
+## FWB22 (engine v23, designer 2026-12-09): the elite set is the export's `elites` list (six enemies, from the importer); elite and rack nodes
+## pick from it on a seeded stream, the wheel table holds none.
 func test_elite_and_rack_nodes_draw_their_enemy_from_the_elite_table() -> void:
-	assert_eq(seam.elite_enemies, PackedStringArray(["warden"]), "the shipped elite table")
+	var elites: PackedStringArray = content.cfg.elites
+	assert_eq(elites.size(), 6, "the export's six elites")
+	for e in ["warden", "contra", "scar", "crash", "sedate", "lifesup"]:
+		assert_true(elites.has(e), e)
 	for arch in seam.enemy_by_arch.keys():
 		for seed_v in [1, 2, 3, 77]:
-			assert_true(seam.elite_enemies.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, arch), seam, seed_v)), "%s: elite from the table" % arch)
-			assert_true(seam.elite_enemies.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_RACK, arch), seam, seed_v)), "%s: rack too" % arch)
-			if arch != "warden":
-				assert_ne(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_FIGHT, arch), seam, seed_v), "warden", "%s: a normal node never picks warden" % arch)
-	var two: FwSeamConfigData = seam.duplicate(true)
-	two.elite_enemies = PackedStringArray(["warden", "purge"])
+			assert_true(elites.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, arch), seam, seed_v, elites)), "%s: elite from the table" % arch)
+			assert_true(elites.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_RACK, arch), seam, seed_v, elites)), "%s: rack too" % arch)
+			assert_false(elites.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_FIGHT, arch), seam, seed_v, elites)), "%s: a normal node never draws an elite" % arch)
+	assert_false(elites.has(seam.enemy_default))
+	assert_true(seam.check(content).is_empty(), ",".join(seam.check(content)))
+
+
+func test_the_elite_pick_covers_all_six_over_the_seeds_and_repeats() -> void:
+	var elites: PackedStringArray = content.cfg.elites
 	var seen: Dictionary = {}
-	for seed_v in range(1, 9):
-		var pick: String = FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), two, seed_v)
-		assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), two, seed_v), pick, "the same seed, the same enemy")
+	for seed_v in range(1, 121):
+		var pick: String = FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), seam, seed_v, elites)
+		assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), seam, seed_v, elites), pick, "the same seed, the same enemy")
 		seen[pick] = true
-	assert_eq(seen.keys().size(), 2, "both elites come up on the seed")
+	assert_eq(seen.size(), 6, "all six elites come up: %s" % [seen.keys()])
+
+
+func test_a_wheel_table_that_names_an_elite_fails_the_check() -> void:
+	var bad: FwSeamConfigData = seam.duplicate(true)
+	bad.enemy_default = "contra"
+	assert_true(",".join(bad.check(content)).contains("elite"))
 
 
 func test_the_elite_levers_default_off_and_reach_the_fight_inputs() -> void:
