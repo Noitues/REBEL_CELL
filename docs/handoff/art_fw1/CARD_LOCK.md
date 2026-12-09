@@ -102,7 +102,7 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
 | 26 | WIDE BAND | power | 1 | - | power ring | 1 range shape |
 | 27 | BREACH | power | 1 | - | power ring | take player act |
 | 28 | SPOILS | power | 1 | - | power ring | 1 energy take |
-| 29 | EXPOSED | power | 1 | - | power ring | jam +sword |
+| 29 | EXPOSED | status (v21 buff, MARK) | 1 | - | clover (designer 2026-12-09; old power face retired) | N MARK, E cleanse, S immune, W x2 |
 | 30 | COUNTERMEASURE | clover | 1 | enemy | four leaves on black halftone centre | ATTACK(N) - | HEAL(E) - | DEFEND(S) jam | STATUS(W) - |
 | 31 | BLACKOUT | NOW | 1 | NOW | dark bulb | jam |
 | 32 | SCRAMBLE | NOW | 1 | NOW | crossed colour bands (option B) | jam spreads |
