@@ -167,6 +167,8 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 			raw = _simplify_ink_filters(raw)
 			if rel.ends_with("/wedge_st.svg"):
 				raw = _fill_empty_glyphs(raw, rel)
+		if not rel.begins_with("vector/wheel/"):
+			raw = _drop_grain_rects(raw)
 		var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
 		for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
 			svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
@@ -175,6 +177,17 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[key] = tex
 	return tex
+
+
+## FWB15b: the zine disc of a clover card ends in a full-size `<rect fill="#fff" filter="url(#f11tn...)">` (feTurbulence grain over the black
+## halftone). ThorVG runs no feTurbulence and paints the bare white rect over the whole disc: the plain white centre of the clover cards.
+## The grain rects are dropped, so the black halftone disc shows (the CARD_LOCK zine centre).
+static func _drop_grain_rects(svg: String) -> String:
+	if not svg.contains("filter=\"url(#f11tn"):
+		return svg
+	var rx := RegEx.new()
+	rx.compile('<rect [^>]*filter="url\\(#f11tn\\w+\\)"[^>]*/>')
+	return rx.sub(svg, "", true)
 
 
 ## FW6 item b: the ink glyphs (wedge icons, tags, numbers) sit in `wvKnock` (feMorphology dilate + blur halo) over `wvWax` (feTurbulence

@@ -193,7 +193,10 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		var off: float = (mi - (cs.size() - 1) / 2.0) * 15.5 if cs.size() > 1 else 0.0
 		var sp: Vector2 = _p(cx, cy, float(ra["st"]), a + off)
 		st += status_sticker(sp.x, sp.y, String(c[0]), c[1], String(sa["sticker"]) if ours else "print", "A2%d_%d" % [i, mi], bool(c[2]), sc)
-	var bs: Array = (w.get("buffs", []) as Array).duplicate()
+	var bs: Array = []
+	for b in w.get("buffs", []) as Array:
+		if not FwPlay.MODE_SD.has(String(b)):   # FWB15b (designer G7, icon only): a mode card shows as the wedge's type icon, never as a tag with its id
+			bs.append(b)
 	if not ours and bool(w.get("under_needle", false)) and not jam and String(m.get("corp_signature", "")) != "":
 		bs.append(String(m["corp_signature"]) + "*")
 	for mi in bs.size():
