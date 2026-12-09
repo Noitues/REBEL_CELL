@@ -65,7 +65,7 @@ Updated 2026-12-07 with the rulings after LOCK1 (FW20, WV5, WV6 + FW22 reviews; 
 HEAL SELF = heart; HEALTH = heart (EXECUTE); SAME STATUS = equals; HAS BLOCK = shield; BLOCK HEALS = shield + heart; INTEGRITY SHIELD = shield + rebel fist (LIFELINE, no number);
 IMMUNE = no sign; WOUNDED / STILL HURT = drop; HURT FOES = sword; ALL FOES / ALL YOURS = circle of 6 slices; TARGETS = bullseye (FEEDBACK: corp targets corp); DRAW = card with plus;
 MOVE = two-way arrow; CLEANSE = four-point sparkle; RETURN = u-turn arrow; SPILL = tipped can and puddle (the designer's reference); MIRROR = hits the wall and returns (REFLECT status);
-NEEDLE = rim arc with needle outside; AIM AT = needle target; SEE = eye; NO SPIN = padlocked wheel; NUDGE = wheel turned by an arrow; JAM = audio mute; VIRUS = biohazard (the real symbol's construction, one mask-free path from the port kit `refs/icons/biohazard.json`, BIO1); MARK = crosshair;
+NEEDLE = rim arc with needle outside; AIM AT = needle target; SEE = eye; NO SPIN = padlocked wheel; NUDGE = wheel turned by an arrow; JAM = audio mute; VIRUS = biohazard (the real symbol's construction, one mask-free path from the port kit `refs/icons/biohazard.json`, BIO1); MARK = crosshair; EXPOSED = three arrows onto a dot (designer 2026-12-09, NF6 candidate C);
 STATUS = spiked orb; SPREADS / CARRIES ON = origin dot branching to both neighbours; ENERGY = bolt; LATE / WAIT = clock; AGAIN = circle arrow; BUFF = up arrow; DEBUFF = down arrow;
 STAYS = stop hand; TAKE / TAKEN = flag; + SWORD / + SPIKE = per attack / per hit bonus; + SHIELD = block into the hit (REFLECT); RANGE = card fan (left tallest, right smallest); HAYWIRE = ? in a target reticle;
 CHANGE WEDGE = mini wedge; CORP = office building; PLAYER = rebel fist; CORP WEDGE / PLAYER WEDGE = grey / blue wedge with building / fist; the category leaves (sword 45 degrees, shield, cross, spiked orb) and the six NE / SW marks.
@@ -102,7 +102,7 @@ Removed / not used: PER BREAK (use AGAIN), SURVIVES life ring, BOUNCE, REACH ico
 | 26 | WIDE BAND | power | 1 | - | power ring | 1 range shape |
 | 27 | BREACH | power | 1 | - | power ring | take player act |
 | 28 | SPOILS | power | 1 | - | power ring | 1 energy take |
-| 29 | EXPOSED | status (v21 buff, MARK) | 1 | - | clover (designer 2026-12-09; old power face retired) | N MARK, E cleanse, S immune, W x2 |
+| 29 | EXPOSED | status (v21 buff, MARK) | 1 | - | clover (designer 2026-12-09; old power face retired) | N EXPOSED (three arrows onto a dot), E immune, S cleanse, W x2 (v22 lobes) |
 | 30 | COUNTERMEASURE | clover | 1 | enemy | four leaves on black halftone centre | ATTACK(N) - | HEAL(E) - | DEFEND(S) jam | STATUS(W) - |
 | 31 | BLACKOUT | NOW | 1 | NOW | dark bulb | jam |
 | 32 | SCRAMBLE | NOW | 1 | NOW | crossed colour bands (option B) | jam spreads |

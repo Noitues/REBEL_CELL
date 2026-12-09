@@ -6058,3 +6058,12 @@ Designer's words:
   MARK card. So the conflict is real: EXPOSED gets its own pictogram (candidates on a sheet for the designer); WILDFIRE
   keeps +SWORD until it is picked.
 - 4B: the DEFEAT end stamp is red (port param defeat_palette; port coats #c81e3c / #ff2a4a / #ff9aa8).
+
+## 2026-12-09 Designer: EXPOSED pictogram C; stand-in ring colours kept (NF6 sheet)
+Designer's words:
+> C, colours OK
+
+- EXPOSED's own status glyph is candidate C (three arrows in onto a dot), MARK colour. It replaces the MARK crosshair in the
+  EXPOSED clover's N slot and the +SWORD for EXPOSED on WILDFIRE. CARD_LOCK picto key: EXPOSED = three arrows onto a dot.
+- The six stand-in power-ring colours stay: CLASS lime, DRAIN mint, FOLLOW-UP cyan, POOL yellow, REFLECT cyan, REWIRE white.
+- Not answered yet: faces for the v22 cards CORRODE and THORNS and the THORNS / CHARGED wheel stickers.
