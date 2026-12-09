@@ -5,7 +5,7 @@ extends RefCounted
 ## are code in FwFight / FwPlay / FwResolver and read the helpers here. Nothing here changes a loaded resource.
 
 ## The statuses in the engine's own order (STATUSES keys): AUTO-DOC clears the first one a wedge holds in this order.
-const STATUS_ORDER: Array[String] = ["VIRUS", "JAM", "MARK", "HAYWIRE", "WEAKENED", "TOXIN", "EXPOSED"]
+const STATUS_ORDER: Array[String] = ["VIRUS", "JAM", "MARK", "HAYWIRE", "WEAKENED", "TOXIN", "EXPOSED", "CORRODE", "THORNS"]
 ## The tag minors and the status each one adds to a corp wedge the signature's wedge lands on (the engine's TAG_MINOR order).
 const TAG_MINORS: Array[String] = ["W_ACID", "W_TRACER", "W_SPIKE", "STAR"]
 const TAG_MINOR_STATUS: Dictionary = {"W_ACID": "VIRUS", "W_TRACER": "MARK", "W_SPIKE": "WEAKENED", "STAR": "EXPOSED"}
@@ -54,7 +54,7 @@ static func pm(s: FwState) -> int:
 
 ## v21 WILDFIRE's cost: every corp wedge has this much more health.
 static func corp_hp(s: FwState, c: FwContent) -> int:
-	return (c.enemies[s.enemy_id] as FwEnemyData).wedge_hp + (c.cfg.corp_hp if uq(s, "WILDFIRE") else 0)
+	return (c.enemies[s.enemy_id] as FwEnemyData).wedge_hp + (c.cfg.corp_hp if uq(s, "WILDFIRE") else 0) + s.corp_hp_bonus
 
 
 ## The statuses the held tag minors add (ACID VIRUS, TRACER MARK, SPIKE WEAKENED, STAR POWER EXPOSED).

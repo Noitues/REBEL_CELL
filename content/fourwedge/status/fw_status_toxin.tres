@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "DRAIN"
+helps = 0
 hook = "ON_HEAL"
 id = &"fw_status_toxin"
 leaves = "-1 per heal turned"

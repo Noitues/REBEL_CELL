@@ -43,13 +43,49 @@ func _rarities(offer: PackedStringArray) -> Array:
 
 # --- G1 A: elites ---------------------------------------------------------------------------------------------------------------------
 
-func test_elite_and_rack_nodes_draw_their_enemy_from_the_same_wheel_table() -> void:
-	assert_false("enemy_elite" in seam, "the special elite enemy is gone")
+## FWB18 (designer 2026-12-09): elites are their own set of enemies; the wheel table never gives WARDEN to a plain fight node on a wheel that is not WARDEN's.
+func test_elite_and_rack_nodes_draw_their_enemy_from_the_elite_table() -> void:
+	assert_eq(seam.elite_enemies, PackedStringArray(["warden"]), "the shipped elite table")
 	for arch in seam.enemy_by_arch.keys():
-		var plain: String = FwStreetAdapter.enemy_for(_node(StreetNodeState.T_FIGHT, arch), seam)
-		assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, arch), seam), plain, "%s: elite = plain" % arch)
-		assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_RACK, arch), seam), plain, "%s: rack = plain" % arch)
-	assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), seam), "sepsis", "not WARDEN")
+		for seed_v in [1, 2, 3, 77]:
+			assert_true(seam.elite_enemies.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, arch), seam, seed_v)), "%s: elite from the table" % arch)
+			assert_true(seam.elite_enemies.has(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_RACK, arch), seam, seed_v)), "%s: rack too" % arch)
+			if arch != "warden":
+				assert_ne(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_FIGHT, arch), seam, seed_v), "warden", "%s: a normal node never picks warden" % arch)
+	var two: FwSeamConfigData = seam.duplicate(true)
+	two.elite_enemies = PackedStringArray(["warden", "purge"])
+	var seen: Dictionary = {}
+	for seed_v in range(1, 9):
+		var pick: String = FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), two, seed_v)
+		assert_eq(FwStreetAdapter.enemy_for(_node(StreetNodeState.T_ELITE, "swarm"), two, seed_v), pick, "the same seed, the same enemy")
+		seen[pick] = true
+	assert_eq(seen.keys().size(), 2, "both elites come up on the seed")
+
+
+func test_the_elite_levers_default_off_and_reach_the_fight_inputs() -> void:
+	assert_eq(seam.elite_integrity_malus, 0)
+	assert_eq(seam.elite_corp_hp_bonus, 0)
+	assert_eq(seam.elite_enrage_shift, 0)
+	var hard: FwSeamConfigData = seam.duplicate(true)
+	hard.elite_corp_hp_bonus = 2
+	hard.elite_enrage_shift = 3
+	var plain: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_FIGHT), _op(), 30, 30, 9, PackedStringArray(), hard, content)
+	var elite: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_ELITE), _op(), 30, 30, 9, PackedStringArray(), hard, content)
+	assert_eq(plain.state.corp_hp_bonus, 0)
+	assert_eq(plain.state.enrage_shift, 0)
+	assert_eq(elite.state.corp_hp_bonus, 2)
+	assert_eq(elite.state.enrage_shift, 3)
+	for w in elite.state.wedges:
+		if w.o == FwFight.OWNER_CORP:
+			assert_eq(w.hp, w.max_hp, "full health")
+	var base: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_ELITE), _op(), 30, 30, 9, PackedStringArray(), seam, content)
+	assert_eq(base.enemy_id, elite.enemy_id)
+	var more: bool = false
+	for k in range(base.state.wedges.size()):
+		if base.state.wedges[k].o == FwFight.OWNER_CORP:
+			assert_eq(elite.state.wedges[k].hp, base.state.wedges[k].hp + 2, "corp wedge health + bonus")
+			more = true
+	assert_true(more)
 
 
 func test_the_elite_lever_reaches_the_fight_input_and_costs_no_run_health() -> void:
@@ -57,13 +93,16 @@ func test_the_elite_lever_reaches_the_fight_input_and_costs_no_run_health() -> v
 	var elite: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_ELITE), _op(), 30, 30, 9, PackedStringArray(), seam, content)
 	var rack: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_RACK), _op(), 30, 30, 9, PackedStringArray(), seam, content)
 	assert_eq(plain.state.integrity, seam.integrity_scale)
-	assert_eq(elite.state.integrity, seam.integrity_scale - seam.elite_integrity_malus, "the elite starts on less integrity")
+	assert_eq(elite.state.integrity, seam.integrity_scale - seam.elite_integrity_malus, "the elite starts on less integrity (malus 0 now)")
 	assert_eq(rack.state.integrity, elite.state.integrity, "a rack is an elite")
-	assert_eq(elite.enemy_id, plain.enemy_id, "the same enemy on the same wheel")
+	assert_eq(elite.enemy_id, "warden", "the elite table")
 	assert_eq(int(elite.result()["rhp"]), 30, "an untouched elite fight keeps the run health")
 	elite.state.integrity -= 2  # two integrity lost in the fight cost what they cost in a plain fight
 	plain.state.integrity -= 2
 	assert_eq(int(elite.result()["rhp"]), int(plain.result()["rhp"]), "the same loss costs the same health")
+	seam = seam.duplicate(true)
+	seam.elite_integrity_malus = 3  # the lever still works when it is set
+	assert_eq(FwStreetAdapter.start(_node(StreetNodeState.T_ELITE), _op(), 30, 30, 9, PackedStringArray(), seam, content).state.integrity, seam.integrity_scale - 3)
 	var low: FwStreetAdapter = FwStreetAdapter.start(_node(StreetNodeState.T_ELITE), _op(), 1, 30, 9, PackedStringArray(), seam, content)
 	assert_eq(low.state.integrity, 1, "never below 1 while alive")
 	assert_eq(int(low.result()["rhp"]), 1)

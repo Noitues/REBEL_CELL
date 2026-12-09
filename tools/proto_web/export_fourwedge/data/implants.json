@@ -423,7 +423,7 @@
    "hook": {
     "trigger": "ON_FIGHT_START",
     "filters": [],
-    "verb": "CAPTURE",
+    "verb": "TAKE",
     "scaler": ""
    }
   },
@@ -511,7 +511,7 @@
    "hook": {
     "trigger": "ON_TURN_END",
     "filters": [],
-    "verb": "CLEAR",
+    "verb": "CLEANSE",
     "scaler": ""
    }
   },
@@ -645,7 +645,7 @@
    "n2": 0,
    "line": "A corp ATTACK under a needle hits for 1 less.",
    "hook": {
-    "trigger": "ON_ENEMY_ACTS",
+    "trigger": "ON_ACT",
     "filters": [
      "IF_SCOPE"
     ],

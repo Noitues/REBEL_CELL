@@ -14,16 +14,18 @@ const HAYWIRE: String = "HAYWIRE"
 const WEAKENED: String = "WEAKENED"
 const TOXIN: String = "TOXIN"
 const EXPOSED: String = "EXPOSED"
+const CORRODE: String = "CORRODE"
+const THORNS: String = "THORNS"
 const OWNER_PLAYER: String = "P"
 const OWNER_CORP: String = "C"
 const BUFF_SEPARATOR: String = ","
 ## The digest has one slot the engine no longer uses ("life") and one per wedge ("fu"); both read 0.
 const DIGEST_FIELDS: int = 25
-## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17).
+## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17), CORRODE, THORNS (v22).
 
 
 ## A new fight (ENGINE_ORDER A). `deck` = the card ids, `mode` = "" / "core" / "block", `integ` < 0 = the mode's default. `opt` = the v20
-## fight inputs (ENGINE_ORDER G): "perks" (ids; only rows whose state is FIGHT are held), "holster" (SECOND HOLSTER's card), "en_bonus" (DEEP WELL).
+## fight inputs (ENGINE_ORDER G): "perks" (ids; only rows whose state is FIGHT are held), "holster" (SECOND HOLSTER's card), "en_bonus" (DEEP WELL); v22 (I9) "corp_hp_bonus" and "enrage_shift" (an elite: more corp health, earlier enrage).
 static func new_fight(content: FwContent, enemy_id: String, seed_value: int, family: String, deck: PackedStringArray, mode: String = "", integ: int = -1, opt: Dictionary = {}) -> FwState:
 	var cfg: FwConfigData = content.cfg
 	var e: FwEnemyData = content.enemies[enemy_id]
@@ -34,6 +36,8 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	s.rng = FwRng.seeded(s.seed_value, cfg)
 	s.energy = cfg.energy
 	s.mode = mode
+	s.corp_hp_bonus = maxi(0, int(opt.get("corp_hp_bonus", 0)))
+	s.enrage_shift = maxi(0, int(opt.get("enrage_shift", 0)))
 	s.integrity = integ if integ >= 0 else (cfg.integrity if mode == FwState.MODE_CORE else cfg.int_hp)
 	s.integrity_shields = cfg.int_block
 	# v21: the uniques in the deck turn their "deck" costs on (UQ_<card> among the held perks)
@@ -54,7 +58,7 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 		s.ghost_pos = FwPerks.pn(s, content, "I_GHOSTPTR")
 	# ECHO CHAMBER and FIRST STRIKE: your wedges start lower (max unchanged); WILDFIRE: every corp wedge has more health and max
 	var p_start: int = cfg.p_hp - (cfg.echo_hp if FwPerks.uq(s, "ECHO") else 0) - (cfg.strike_hp if FwPerks.uq(s, "FIRSTSTRIKE") else 0)
-	var corp_more: int = cfg.corp_hp if FwPerks.uq(s, "WILDFIRE") else 0
+	var corp_more: int = (cfg.corp_hp if FwPerks.uq(s, "WILDFIRE") else 0) + s.corp_hp_bonus
 	for i in range(e.layout_owner.size()):
 		var o: String = e.layout_owner[i]
 		var hp: int = p_start if o == OWNER_PLAYER else (e.wedge_hp * 2 if e.walls.has(i) else e.wedge_hp) + corp_more
@@ -168,7 +172,7 @@ static func spin_of(content: FwContent, s: FwState) -> int:
 ## The enrage level on the fight's current turn (ENGINE_ORDER D3).
 static func enrage_of(content: FwContent, s: FwState) -> int:
 	var cfg: FwConfigData = content.cfg
-	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1 - FwPerks.pn(s, content, "I_FAILSAFE") + (cfg.double_tap_enr if FwPerks.uq(s, "DOUBLETAP") else 0)
+	var n: int = s.turn - content.enemies[s.enemy_id].enrage_from + 1 - FwPerks.pn(s, content, "I_FAILSAFE") + (cfg.double_tap_enr if FwPerks.uq(s, "DOUBLETAP") else 0) + s.enrage_shift
 	return clampi(n, 0, cfg.enr_max) + maxi(0, n - cfg.enr_max - cfg.enr_lift)
 
 
@@ -256,7 +260,7 @@ static func board_of(s: FwState) -> Array:
 	var ws: Array = []
 	for w in s.wedges:
 		ws.append([w.o, w.hp, w.blk, w.kb, w.st[VIRUS], w.st[JAM], w.st[MARK], BUFF_SEPARATOR.join(w.b), int(w.fl), int(w.rf), int(w.cm),
-			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED]])
+			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED], w.st[CORRODE], w.st[THORNS]])
 	return [s.outcome, ws]
 
 
@@ -341,6 +345,9 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 			w.st[WEAKENED] = int(r[18])
 			w.st[TOXIN] = int(r[19])
 			w.st[EXPOSED] = int(r[20])
+		if r.size() > 22:
+			w.st[CORRODE] = int(r[21])
+			w.st[THORNS] = int(r[22])
 		if i == core_slot_index:
 			w.core = true
 			w.max_hp = cfg.integrity

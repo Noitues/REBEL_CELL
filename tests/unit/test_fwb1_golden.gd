@@ -5,10 +5,10 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 1459
-const EXPECTED_FIGHTS: int = 74
+const EXPECTED_STEPS: int = 1488
+const EXPECTED_FIGHTS: int = 76
 ## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
-const EXPECTED_LEVER_FIGHTS: int = 8
+const EXPECTED_LEVER_FIGHTS: int = 10
 const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
 	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "perks", "cred", "disc", "turn_counters", "fight_counters", "board"]
 const CFG_NAMES: Dictionary = {"sideEffect": "side_effect", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle", "haywireNeedle": "haywire_needle", "shortCircuit": "short_circuit"}
@@ -65,9 +65,10 @@ func test_same_seed_same_setup_other_seed_other_hand() -> void:
 	assert_ne(FwFight.digest(a)[4], FwFight.digest(c)[4], "another seed gives another stream")
 
 
-## A golden fight's v20 inputs (perks, holster, en_bonus) as new_fight's `opt`.
+## A golden fight's v20 inputs (perks, holster, en_bonus) and v22 elite inputs (corp_hp_bonus, enrage_shift) as new_fight's `opt`.
 static func inputs_of(f: Dictionary) -> Dictionary:
-	return {"perks": f.get("perks", []), "holster": String(f.get("holster", "")), "en_bonus": int(f.get("en_bonus", 0))}
+	return {"perks": f.get("perks", []), "holster": String(f.get("holster", "")), "en_bonus": int(f.get("en_bonus", 0)),
+		"corp_hp_bonus": int(f.get("corp_hp_bonus", 0)), "enrage_shift": int(f.get("enrage_shift", 0))}
 
 
 func _starter() -> PackedStringArray:

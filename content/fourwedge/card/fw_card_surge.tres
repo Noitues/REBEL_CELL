@@ -20,7 +20,7 @@ face = {
 "status": "+X",
 "timing": ""
 }
-family = "POOL"
+family = "ENERGY"
 id = &"fw_card_surge"
 is_status = false
 kind = "KIND_BUFF"

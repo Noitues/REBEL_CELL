@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": "NOW"
 }
-family = "CLASS"
+family = "BASIC"
 id = &"fw_card_masterkey"
 is_status = false
 kind = "KIND_NOW"

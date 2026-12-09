@@ -1,5 +1,5 @@
 {
- "note": "A family = its signature + the cards it grows into. Reward pool of an operative = the grow cards of every family of its class + pool. Signatures are never offered.",
+ "note": "A family = its signature + the cards it grows into. Reward pool of an operative = the grow cards of every family of its class + pool. Signatures are never offered. v22 (tag template v1.3): a card's own family tag (cards.json) is a family name, ENERGY or DRAW (the two pool families) or BASIC; the list pool below is unchanged.",
  "families": {
   "virus": {
    "id": "virus",
@@ -9,7 +9,8 @@
    "grow": [
     "INCUBATE",
     "PAYLOAD",
-    "CARRIER"
+    "CARRIER",
+    "CORRODE"
    ],
    "idea": "slow damage that ignores block",
    "counter_enemy": "purge"
@@ -35,7 +36,8 @@
    "grow": [
     "BULWARK",
     "FORTIFY",
-    "COUNTER"
+    "COUNTER",
+    "THORNS"
    ],
    "idea": "defense that hits back",
    "counter_enemy": "sepsis"

@@ -29,6 +29,6 @@ plays_as = "buff"
 proto_id = "BOMB"
 rarity = "C"
 readings = PackedStringArray()
-rule_text = "Sits out now. Next turn it counts double."
+rule_text = "Sits out now and is CHARGED: next turn it counts double."
 tags = PackedStringArray("DELAYED")
 target = "TG_OWN_WEDGE"

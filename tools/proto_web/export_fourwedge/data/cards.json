@@ -1,5 +1,5 @@
 {
- "note": "85 cards. plays_as: buff = sits on one of your wedges and is used up when the wedge acts; now = acts when played; power = lasts the fight. readings = [ATTACK, DEFEND, HEAL, STATUS] page text for a buff. The RULE of each card is in the engine (info / doAct / play); rule_text is the page's one-line wording.",
+ "note": "87 cards. plays_as: buff = sits on one of your wedges and is used up when the wedge acts; now = acts when played; power = lasts the fight. readings = [ATTACK, DEFEND, HEAL, STATUS] page text for a buff. The RULE of each card is in the engine (info / doAct / play); rule_text is the page's one-line wording.",
  "cards": {
   "AMP": {
    "id": "AMP",
@@ -398,6 +398,67 @@
     "rewrites": ""
    }
   },
+  "CORRODE": {
+   "id": "CORRODE",
+   "name": "CORRODE",
+   "cost": 1,
+   "rarity": "C",
+   "plays_as": "buff",
+   "kind": "KIND_BUFF",
+   "target": "TG_OWN_WEDGE",
+   "family": "VIRUS",
+   "tags": [],
+   "only_on": "",
+   "exhaust": false,
+   "converts_to": "",
+   "is_status": true,
+   "rule_text": "A wedge gains no block. Fades by 1 each turn.",
+   "readings": [
+    "add",
+    "immune",
+    "cleanse",
+    "double"
+   ],
+   "face": {
+    "attack": "+1",
+    "defend": "IMMUNE",
+    "heal": "CLEANSE",
+    "status": "×2",
+    "line": "",
+    "timing": "",
+    "multiplier": "",
+    "duration": "",
+    "rewrites": ""
+   }
+  },
+  "THORNS": {
+   "id": "THORNS",
+   "name": "THORNS",
+   "cost": 1,
+   "rarity": "C",
+   "plays_as": "buff",
+   "kind": "KIND_BUFF",
+   "target": "TG_OWN_WEDGE",
+   "family": "REFLECT",
+   "tags": [],
+   "only_on": "DEFEND",
+   "exhaust": false,
+   "converts_to": "",
+   "is_status": false,
+   "rule_text": "DEFEND only. Allies it guards get THORNS 1: a wedge that hits them takes 1. Fades by 1 each turn.",
+   "readings": null,
+   "face": {
+    "attack": "",
+    "defend": "THORNS 1",
+    "heal": "",
+    "status": "",
+    "line": "",
+    "timing": "",
+    "multiplier": "",
+    "duration": "",
+    "rewrites": ""
+   }
+  },
   "DELAY": {
    "id": "DELAY",
    "name": "DELAY",
@@ -520,7 +581,7 @@
    "exhaust": false,
    "converts_to": "",
    "is_status": false,
-   "rule_text": "Sits out now. Next turn it counts double.",
+   "rule_text": "Sits out now and is CHARGED: next turn it counts double.",
    "readings": null,
    "face": {
     "attack": "",
@@ -663,7 +724,7 @@
    "plays_as": "now",
    "kind": "KIND_NOW",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "ENERGY",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -691,7 +752,7 @@
    "plays_as": "now",
    "kind": "KIND_NOW",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "DRAW",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -776,7 +837,9 @@
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
    "family": "VIRUS",
-   "tags": [],
+   "tags": [
+    "SPREAD"
+   ],
    "only_on": "",
    "exhaust": false,
    "converts_to": "",
@@ -915,7 +978,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "BASIC",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -943,7 +1006,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_OWN_WEDGE",
-   "family": "POOL",
+   "family": "BASIC",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1347,7 +1410,8 @@
    "target": "TG_CORP_WEDGE",
    "family": "JAM",
    "tags": [
-    "DISRUPT"
+    "DISRUPT",
+    "SPREAD"
    ],
    "only_on": "",
    "exhaust": false,
@@ -1553,7 +1617,7 @@
    "plays_as": "buff",
    "kind": "KIND_BUFF",
    "target": "TG_OWN_WEDGE",
-   "family": "POOL",
+   "family": "DRAW",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1586,7 +1650,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "DRAW",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1614,7 +1678,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "DRAW",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1642,7 +1706,7 @@
    "plays_as": "buff",
    "kind": "KIND_BUFF",
    "target": "TG_OWN_WEDGE",
-   "family": "POOL",
+   "family": "ENERGY",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1670,7 +1734,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "ENERGY",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -1698,7 +1762,7 @@
    "plays_as": "now",
    "kind": "KIND_NOW",
    "target": "TG_NO_TARGET",
-   "family": "POOL",
+   "family": "ENERGY",
    "tags": [
     "EXHAUST"
    ],
@@ -2181,7 +2245,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "CLASS",
+   "family": "BASIC",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -2293,8 +2357,10 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "CLASS",
-   "tags": [],
+   "family": "ENERGY",
+   "tags": [
+    "INNATE"
+   ],
    "only_on": "",
    "exhaust": false,
    "converts_to": "",
@@ -2349,7 +2415,7 @@
    "plays_as": "now",
    "kind": "KIND_NOW",
    "target": "TG_THREAT_WEDGE",
-   "family": "CLASS",
+   "family": "BASIC",
    "tags": [
     "EXHAUST"
    ],
@@ -2380,7 +2446,9 @@
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
    "family": "MARK",
-   "tags": [],
+   "tags": [
+    "SPREAD"
+   ],
    "only_on": "",
    "exhaust": false,
    "converts_to": "",
@@ -2491,7 +2559,7 @@
    "plays_as": "power",
    "kind": "KIND_POWER",
    "target": "TG_NO_TARGET",
-   "family": "CLASS",
+   "family": "DRAW",
    "tags": [],
    "only_on": "",
    "exhaust": false,
@@ -2519,8 +2587,10 @@
    "plays_as": "now",
    "kind": "KIND_NOW",
    "target": "TG_NO_TARGET",
-   "family": "JUNK",
-   "tags": [],
+   "family": "BASIC",
+   "tags": [
+    "JUNK"
+   ],
    "only_on": "",
    "exhaust": false,
    "converts_to": "",

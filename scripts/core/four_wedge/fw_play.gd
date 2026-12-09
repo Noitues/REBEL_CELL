@@ -253,8 +253,9 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 		"BOOTSTRAP":
 			FwFight.draw_n(s, cfg.bootstrap)
 		"FORTIFY":
-			w.blk += cfg.fortify
-			w.kb += cfg.fortify
+			var fg: int = FwResolver.gb(w, cfg.fortify)
+			w.blk += fg
+			w.kb += fg
 		"PAYLOAD":
 			for j in range(s.wedges.size()):
 				var t: FwWedge = s.wedges[j]

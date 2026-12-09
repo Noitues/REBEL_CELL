@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": ""
 }
-family = "POOL"
+family = "ENERGY"
 id = &"fw_card_capacitor"
 is_status = false
 kind = "KIND_POWER"

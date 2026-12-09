@@ -19518,3 +19518,23 @@ Hand faces fix: _show_hand's bake loop returned at its first await when the hand
 - Power rings: tinted by card family, icons may overlap the ring. Art NF6 supersedes the NF4 power faces (FWB20's are
   interim); port re-imports NF6 when art sends the sha.
 - EXPOSED gets its own pictogram (the crosshair is MARK's); candidates go to the designer first, no port work until then.
+
+## 2026-12-09 FWB18: four-wedge core synced to engine v22b (export 498f49d54); elites are their own enemy set
+- Export v22 + the elite inputs (v22b): tools/proto_web/export_fourwedge replaced from 498f49d54 (87 cards, 9 statuses, 76 golden fights,
+  1488 steps). Rules ported: CORRODE (a wedge gains no block; `FwResolver.gb` is the one gate: DEFEND block and late kept block, the REFLECT
+  overheal of a HEAL, FORTIFY, the enemy power BULKHEAD, the implant SHROUD EMITTER), THORNS (`helps`: a wedge that hits it takes the count,
+  block does not stop it, not card damage; EXPLOIT's kind count and AUTO-DOC skip it), both fade 1 at the tick, the DEFEND action cleanses
+  before its block lands, the THORNS card on a DEFEND gives each guarded ally cfg.thorns, state CHARGED (a name, no rule), lever `thorns`,
+  board row 23 fields. Family words (ENERGY / DRAW / BASIC, tags JUNK / INNATE / SPREAD), hook words (TAKE, CLEANSE, MOVE, ON_ACT) and the
+  enemy name PREVENTATIVE CARE came through the generated content only. Fight inputs `corp_hp_bonus` / `enrage_shift` (FwState, not in the
+  digest; a copy keeps them; from_digest does not, as it does not carry WILDFIRE's bonus either).
+- Golden 76/76 fights, 1488/1488 steps (the brief's 75 / 1469 was the pre-elite export). The golden file the flow tests use is now
+  01_virus_intake_starter_greedy_s1 (the old 01 is gone from the export).
+- Designer 2026-12-09 (overnight defaults, item 1; reverses FWB16 "same table"): elite and rack nodes draw from `FwSeamConfigData.elite_enemies`
+  (default [warden]; sorted by id, one pick on the node's fight seed), normal nodes never get warden unless their wheel table says so.
+  `elite_integrity_malus` default 0 (lever kept); `elite_corp_hp_bonus` and `elite_enrage_shift` added, default 0 (no numbers set), passed to
+  elite and rack fights as the engine inputs.
+- Reward check: elite = card (30/45/25 C/U/R) + one implant + credits; normal = card (60/30/10) + credits. Credits on BOTH are only the
+  fight's own `cred` (HEADHUNTER / TILL perks) and the fast-clear bonus, and the four-wedge result reports `esc` 0, so the fast bonus never
+  fires: a four-wedge fight pays NO base credits, elite or normal. Not changed (needs a ruling).
+- New cards have no kit face yet: they draw the existing placeholder (art asked separately).

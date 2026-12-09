@@ -27,13 +27,14 @@ const STATE_DESC = { BLOCK: ["w.blk > 0", "soaks damage"], IMMUNE: ["w.res has a
   LATE: ["holds DELAY", "acts once more in the late step"], LOCKED_ON: ["holds LOCKON", "counts as under a needle"], CONVERTED: ["info(s,i).t differs from w.t (a mode card, or w.sd)", "acts as another wedge type this turn"],
   THREAT: ["corp wedge under a needle", "acts twice and adds the enemy's signature status"], UNDER_NEEDLE: ["pos(s,i) is a needle slot", "acts twice"], JUST_TAKEN: ["w.fl", "changed sides this turn; sits out until the next turn"],
   REFLECTING: ["w.rf (REFLECT on the DEFEND that guarded it)", "the damage its block stops goes back to the attacker"], COUNTER: ["w.cm (COUNTERMEASURE on the DEFEND that guarded it)", "a wedge that hits it gets JAM 1"],
-  MIRROR: ["w.mir (REFLECT on a STATUS wedge: the wedge itself)", "a status aimed at it goes back to the sender"], LEECH: ["w.dr (DRAIN on the DEFEND that guarded it)", "it restores health equal to the damage its block stops"] };
-put("statuses.json", { note: "statuses = counts on a wedge (w.st), cap status_cap each. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
+  MIRROR: ["w.mir (REFLECT on a STATUS wedge: the wedge itself)", "a status aimed at it goes back to the sender"], LEECH: ["w.dr (DRAIN on the DEFEND that guarded it)", "it restores health equal to the damage its block stops"],
+  CHARGED: ["w.b holds ARMED (the wedge held TIME BOMB and sat out last turn; either side)", "its next action counts double"] };
+put("statuses.json", { note: "statuses = counts on a wedge (w.st), cap status_cap each. helps 1 = a state that helps its wedge (THORNS): not a harmful status, so EXPLOIT and AUTO-DOC do not count it. CHARGED is a wedge state (TIME BOMB), not a count. reading 1 = a status card with the four readings. leaves / hook / sides DESCRIBE the rule; the decay itself is hand-written in the resolver (see ENGINE_ORDER.md). wedge_states are names for conditions the engine already has (FW.states); nothing resolves from them. The guard states REFLECTING, COUNTER, MIRROR, LEECH (tag sheet v3) clear at the wedge's side's next block reset and when the wheel turns. other_flags have no sheet name.",
   status_cap: FW.CFG.stMax, statuses: FW.STATUSES, reading_statuses: FW.STAT,
   wedge_states: FW.STATE_NAMES.map(id => ({ id, when: STATE_DESC[id][0], means: STATE_DESC[id][1] })),
   other_flags: { hw: "HARDWIRE: its buffs are not used up", sd: "corp mode for this turn: true = WALL MODE (acts as a DEFEND), 2 = FIELD MEDIC (HEAL), 3 = TURRET MODE (ATTACK), 4 = SIGNAL MODE (STATUS)" } });
 const families = {}; for (const f in FW.FAMILIES) { const F = FW.FAMILIES[f]; families[f] = { id: f, name: F.nm, cls: F.cls, signature: F.sig, grow: F.grow, idea: F.idea, counter_enemy: FW.COUNTER[f] || "" }; }
-put("families.json", { note: "A family = its signature + the cards it grows into. Reward pool of an operative = the grow cards of every family of its class + pool. Signatures are never offered.", families, pool: FW.POOL, basic: ["AMP", "RANGE", "OVERCLOCK", "SPIKE"], starter_deck: FW.STARTER("<signature>"), uncommon: L.engineConst(engineSrc, "UNC") });
+put("families.json", { note: "A family = its signature + the cards it grows into. Reward pool of an operative = the grow cards of every family of its class + pool. Signatures are never offered. v22 (tag template v1.3): a card's own family tag (cards.json) is a family name, ENERGY or DRAW (the two pool families) or BASIC; the list pool below is unchanged.", families, pool: FW.POOL, basic: ["AMP", "RANGE", "OVERCLOCK", "SPIKE"], starter_deck: FW.STARTER("<signature>"), uncommon: L.engineConst(engineSrc, "UNC") });
 put("targets.json", { note: "Who a card may be played on (FW.canPlay is the rule).", targets: {
   TG_OWN_WEDGE: "one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice",
   TG_CORP_WEDGE: "any corp wedge", TG_THREAT_WEDGE: "a corp wedge under a needle", TG_NEAR_NEEDLE: "any wedge one step from a needle (NUDGE turns the wheel so it is under it)",
@@ -62,7 +63,7 @@ put("config.json", { note: "Lever defaults (FW.CFG) and the fight setup. integri
     states: STATES, core_rule: "signature -> family -> the signature card sits in the starter deck; EXTRA MAG and LONG ARM read sig_number / sig_reach of that card on a wedge of yours that holds it",
     signatures: sigs, majors: Object.keys(P).filter(k => P[k].kind === "MAJOR").map(row), minors: Object.keys(P).filter(k => P[k].kind === "MINOR").map(row),
     cross_trained: { rule: "every CT_* row is the major CROSS: the deck gets one copy of that signature's card", rows: Object.keys(CT).map(id => ({ id, adds_card: FW.FAMILIES[FW.SIGNATURES[CT[id]]].sig, of_signature: CT[id] })) },
-    outputs: { cred: "credits the fight earned (HEADHUNTER, TILL): read s.cred when the fight ends" }, inputs: { perks: "ids with state FIGHT", holster: "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)", enBonus: "DEEP WELL: +energy on turn 1" } });
+    outputs: { cred: "credits the fight earned (HEADHUNTER, TILL): read s.cred when the fight ends" }, inputs: { perks: "ids with state FIGHT", holster: "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)", enBonus: "DEEP WELL: +energy on turn 1", corpHpBonus: "a harder fight (elite): every corp wedge has that much more health and max health (a wall: double, then + this); a wedge the corp takes back has it too", enrageShift: "a harder fight (elite): enrage starts that many turns earlier" } });
   put("implants.json", { note: "The 54 Campaign B implants read for four-wedge (ids = I_ + the Campaign B id, so the implant OVERSEER and the implant CAPACITOR do not collide with the signature and the card). Same fields as talents.json.", states: STATES, implants: Object.keys(P).filter(k => P[k].kind === "IMPLANT").map(row),
     not_in_the_54: ["RECLAIM, BALLAST, LAST LINE (integrity pips, working names in the design doc): not built"] });
   put("uniques.json", { note: "The 14 Campaign B uniques as four-wedge cards (v21, lines ruled by the designer 2026-12-07). state CARD = a card in cards.json (id = card): put it in the deck. Each is a power for the fight, gone once played (MASTER KEY: a NOW card, exhausted). cost_when deck = the cost is on in every fight whose deck holds the card (the engine reads the deck at newFight and lists UQ_<card> among the held perks); play = paid when the card is played. adds_card = a card the CAMPAIGN adds to the deck when the unique is taken (the engine does not add it). The prototype's rewards never offer a unique or GLITCH (rarity Q / J).",
@@ -86,7 +87,7 @@ function pick(s, policy, R, seen) { const mv = FW.moves(s); if (!mv.length) retu
   return best; }
 const CFG0 = JSON.parse(JSON.stringify(FW.CFG));
 function record(spec) { Object.assign(FW.CFG, CFG0, spec.cfg || {}); let deck = deckOf(spec.family, spec.deck); if (spec.extra) deck = (deck || FW.STARTER(FW.FAMILIES[spec.family].sig)).concat(spec.extra);
-  const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode, perks: spec.perks, holster: spec.holster, enBonus: spec.enBonus });
+  const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode, perks: spec.perks, holster: spec.holster, enBonus: spec.enBonus, corpHpBonus: spec.corpHpBonus, enrageShift: spec.enrageShift });
   const R = lcg(spec.seed * 977 + famIds.indexOf(spec.family) * 31 + enemyIds.indexOf(spec.enemy)), seen = {}, cov = {}, steps = [];
   const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; if (w.sd) cov["corpmode:" + ({ 2: "MEDIC", 3: "TURRET", 4: "SIGMODE" }[w.sd] || "WALLMODE")] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
   cov["enemy:" + spec.enemy] = cov["mode:" + (spec.mode || "off")] = cov["family:" + spec.family] = 1; note();
@@ -98,7 +99,7 @@ function record(spec) { Object.assign(FW.CFG, CFG0, spec.cfg || {}); let deck = 
     const pv = FW.preview(s); const r = FW.endTurn(s); if (pv.board !== r.board) throw new Error("preview != result in " + JSON.stringify(spec));
     for (const e of r.ev) { cov["event:" + e.k + (e.late ? ":late" : "")] = 1; for (const f of e.fx) if (f.flip) cov["take:" + f.flip] = 1;
       /* the guard states live inside SEND IT (set by a DEFEND / STATUS action, cleared when the wheel turns): read them from the event snapshots */
-      if (e.snap) for (const w of e.snap) { if (w.rf) cov["state:REFLECTING"] = 1; if (w.cm) cov["state:COUNTER"] = 1; if (w.mir) cov["state:MIRROR"] = 1; if (w.dr) cov["state:LEECH"] = 1; } } note();
+      if (e.snap) for (const w of e.snap) { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; /* a status given and faded inside one SEND IT (CORRODE, THORNS) */ if (w.rf) cov["state:REFLECTING"] = 1; if (w.cm) cov["state:COUNTER"] = 1; if (w.mir) cov["state:MIRROR"] = 1; if (w.dr) cov["state:LEECH"] = 1; } } note();
     steps.push({ end: 1, events: r.ev.map(e => [e.k, e.i, e.o || "", e.late ? 1 : 0]), board: JSON.parse(r.board), digest: L.digest(FW, s) }); }
   cov["outcome:" + (s.outcome || "open")] = 1;
   return { spec, deck: deck || FW.STARTER(FW.FAMILIES[spec.family].sig), start, steps, end: { outcome: s.outcome, turn: s.turn, state: s }, cov: Object.keys(cov).sort() }; }
@@ -107,7 +108,7 @@ for (const family of famIds) for (const deck of ["starter", "grown", "class", "s
   const enemy = ci % 4 === 1 && FW.COUNTER[family] ? FW.COUNTER[family] : enemyIds[(ci + famIds.indexOf(family)) % enemyIds.length];
   cands.push({ family, deck, policy, seed: seed + famIds.indexOf(family) * 10, enemy, mode: MODES[Math.floor(ci / 2) % 3] }); ci++; }
 const recs = cands.map(record);
-const want = {}; for (const k in FW.CARDS) if (!FW.CARDS[k].uq && !FW.CARDS[k].junk) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + ":C"] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
+const want = {}; for (const k in FW.CARDS) if (!FW.CARDS[k].uq && !FW.CARDS[k].junk) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + (FW.STATUSES[k].helps ? ":P" : ":C")] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
 for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "corpmode:TURRET", "corpmode:SIGMODE", "medic:own"]) want[k] = 1;
 const have = {}, chosen = [];
 Object.assign(FW.CFG, CFG0);
@@ -116,7 +117,7 @@ for (const f of famIds) for (const pol of ["greedy", "cover"]) if (chosen.length
 chosen.sort((a, b) => a - b);
 /* lever fights: one or more levers off their defaults. A seed is kept only when its lever card was played and the fight ends in a different state than with the defaults. */
 const LEVERS = [["fire", "intake", { hot: 2 }, ["HOT"]], ["delay", "sepsis", { probe: 2 }, ["PROBE"]], ["chain", "firebreak", { cascade: 2 }, ["CASCADE"]], ["splash", "intake", { firestorm: 2 }, ["FIRESTORM"]],
-  ["virus", "purge", { sterile: 2 }, ["VIRUS"]], ["disable", "warden", { weakened: 2 }, ["WEAKENED"]], ["mark", "strike", { exposed: 2, exploit: 2, sideEffect: 2 }, ["EXPOSED", "EXPLOIT", "SIDEEFFECT"]]];
+  ["virus", "purge", { sterile: 2 }, ["VIRUS"]], ["disable", "warden", { weakened: 2 }, ["WEAKENED"]], ["mark", "strike", { exposed: 2, exploit: 2, sideEffect: 2 }, ["EXPOSED", "EXPLOIT", "SIDEEFFECT"]], ["block", "sepsis", { thorns: 2 }, ["THORNS"]]];
 const leverRecs = [], leverMiss = [];
 for (const [family, enemy, cfg, need] of LEVERS) { let got = null;
   for (let seed = 1; seed <= 40 && !got; seed++) { const spec = { family, deck: "stack", policy: "cover", seed, enemy, mode: "" };
@@ -164,12 +165,18 @@ for (const uid in FW.UNIQUES) { const U = FW.UNIQUES[uid], k = U.card; let got =
     if (stripU(a) !== stripU(b)) { got = a; break search; } }
   if (got) { got.cov = got.cov.concat("unique:" + k); got.unique = k; uqRecs.push(got); } else uqMiss.push("unique:" + k); }
 Object.assign(FW.CFG, CFG0);
+/* elite fights (v22b): the two fight inputs corpHpBonus and enrageShift. A fight is kept only when taking EACH input out alone changes it. */
+const eliteRecs = [], eliteMiss = [];
+{ let got = null; search: for (const family of ["virus", "chain", "block"]) for (let seed = 1; seed <= 30; seed++) { const base = { family, deck: "grown", policy: "greedy", seed, enemy: "warden", mode: "block" };
+    const a = record(Object.assign({ corpHpBonus: 2, enrageShift: 3 }, base)), b = record(Object.assign({ enrageShift: 3 }, base)), c = record(Object.assign({ corpHpBonus: 2 }, base));
+    const e = x => JSON.stringify([x.steps.length, x.end.state.w, x.end.turn, x.end.outcome]); if (e(a) !== e(b) && e(a) !== e(c) && a.cov.includes("enrage")) { got = a; break search; } }
+  if (got) { got.cov = got.cov.concat("input:corpHpBonus", "input:enrageShift"); got.elite = 1; eliteRecs.push(got); } else eliteMiss.push("input:corpHpBonus+enrageShift"); }
 const index = []; let nsteps = 0;
-chosen.map(ri => recs[ri]).concat(leverRecs, perkRecs.map(p => { p.rec.proven = p.ok; p.rec.cov = p.rec.cov.concat(p.ok.map(id => "perk:" + id)); return p.rec; }), uqRecs).forEach((r, n) => { const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "") + (r.spec.unique ? "_unique_" + r.spec.unique.toLowerCase() : r.spec.perks ? "_perks" : r.spec.cfg ? "_lever" : "");
-  const head = { id, enemy: r.spec.enemy, seed: r.spec.seed, family: r.spec.family, mode: r.spec.mode, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], holster: r.spec.perks ? r.spec.holster : "", en_bonus: r.spec.perks ? r.spec.enBonus : 0, deck: r.deck, start: r.start };
+chosen.map(ri => recs[ri]).concat(leverRecs, perkRecs.map(p => { p.rec.proven = p.ok; p.rec.cov = p.rec.cov.concat(p.ok.map(id => "perk:" + id)); return p.rec; }), uqRecs, eliteRecs).forEach((r, n) => { const id = String(n + 1).padStart(2, "0") + "_" + r.spec.family + "_" + r.spec.enemy + "_" + r.spec.deck + "_" + r.spec.policy + "_s" + r.spec.seed + (r.spec.mode ? "_" + r.spec.mode : "") + (r.elite ? "_elite" : r.spec.unique ? "_unique_" + r.spec.unique.toLowerCase() : r.spec.perks ? "_perks" : r.spec.cfg ? "_lever" : "");
+  const head = { id, enemy: r.spec.enemy, seed: r.spec.seed, family: r.spec.family, mode: r.spec.mode, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], holster: r.spec.perks ? r.spec.holster : "", en_bonus: r.spec.perks ? r.spec.enBonus : 0, corp_hp_bonus: r.spec.corpHpBonus || 0, enrage_shift: r.spec.enrageShift || 0, deck: r.deck, start: r.start };
   fs.writeFileSync(path.join(GOLD, id + ".json"), "{\n" + Object.keys(head).map(k => JSON.stringify(k) + ":" + JSON.stringify(head[k])).join(",\n") + ",\n\"steps\":[\n" + r.steps.map(x => JSON.stringify(x)).join(",\n") + "\n],\n\"end\":" + JSON.stringify(r.end) + "\n}\n");
-  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], perks_proven: r.proven || [], unique_proven: r.unique || "", covers: r.cov }); });
-const missing = Object.keys(want).filter(k => !have[k]).concat(leverMiss, perkMiss, uqMiss);
+  nsteps += r.steps.length; index.push({ file: id + ".json", outcome: r.end.outcome || "open", turns: r.end.turn, steps: r.steps.length, cfg: r.spec.cfg || {}, perks: r.spec.perks || [], perks_proven: r.proven || [], unique_proven: r.unique || "", corp_hp_bonus: r.spec.corpHpBonus || 0, enrage_shift: r.spec.enrageShift || 0, covers: r.cov }); });
+const missing = Object.keys(want).filter(k => !have[k]).concat(leverMiss, perkMiss, uqMiss, eliteMiss);
 /* reward offers: the four cards offered after fights 1 and 2 */
 const offers = []; for (const f of famIds) for (const seed of [1, 2, 3]) { const run = FW.newRun(f, seed, ""); const o1 = FW.offer(run); FW.take(run, o1.slice(0, 2)); offers.push({ family: f, seed, after_fight_1: o1, taken: o1.slice(0, 2), after_fight_2: FW.offer(run), reward_pool: FW.rewardPool(run) }); }
 fs.writeFileSync(path.join(GOLD, "offers.json"), JSON.stringify({ note: "FW.offer for a new run; the first two cards are taken after fight 1.", offers }, null, 1) + "\n");

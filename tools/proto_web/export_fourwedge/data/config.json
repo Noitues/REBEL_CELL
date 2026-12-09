@@ -77,7 +77,8 @@
   "nexusCost": 1,
   "brand": 1,
   "brandWeak": 1,
-  "twinHand": 1
+  "twinHand": 1,
+  "thorns": 1
  },
  "type_order": [
   "HEAL",

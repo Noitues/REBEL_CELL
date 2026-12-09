@@ -20,7 +20,7 @@ face = {
 "status": "SEE SPIN",
 "timing": ""
 }
-family = "POOL"
+family = "DRAW"
 id = &"fw_card_probe"
 is_status = false
 kind = "KIND_BUFF"

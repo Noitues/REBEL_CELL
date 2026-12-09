@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v20** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G; v21 = the 14 uniques and three more majors, section H),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v22** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G; v21 = the 14 uniques and three more majors, section H; v22 = status phase 2 (CORRODE, THORNS, CHARGED) and the tag template v1.3 family names, section I),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -17,8 +17,8 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | file | content |
 |---|---|
 | `ENGINE_ORDER.md` | setup, playing a card, SEND IT step by step, the late step, the tick, the wheel turning, enrage |
-| `data/cards.json` | 85 cards (v21: + the 14 uniques, rarity `Q`, and the dead card GLITCH, rarity `J`; neither is ever offered by `FW.offer`): cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
-| `data/statuses.json` | the four statuses (reading, leaves, hook, sides), the cap, the sixteen named wedge states with their condition (incl. the guard states REFLECTING, COUNTER, MIRROR, LEECH of tag sheet v3), two flags without a sheet name |
+| `data/cards.json` | 87 cards (v21: + the 14 uniques, rarity `Q`, and the dead card GLITCH, rarity `J`; neither is ever offered by `FW.offer`; v22: + CORRODE and THORNS; `family` is a family name, `ENERGY`, `DRAW` or `BASIC`): cost, rarity, `plays_as` (buff / now / power), sheet ids (`kind`, `target`, `family`, `tags`), `only_on`, `exhaust`, `converts_to`, the page's rule line, the four readings, the card-face text of `docs/handoff/fourwedge/CARD_FACE_TEXT.json` |
+| `data/statuses.json` | the nine counts a wedge can hold (reading, leaves, hook, sides; `helps` = a helpful state: THORNS), the cap, the seventeen named wedge states (v22: + CHARGED) with their condition (incl. the guard states REFLECTING, COUNTER, MIRROR, LEECH of tag sheet v3), two flags without a sheet name |
 | `data/families.json` | twelve families (class, signature, grow cards, counter enemy), the pool, the starter deck, the uncommon list (powers are rare, the rest common) |
 | `data/targets.json` | the eight targets, with the two that are not in the tag sheet yet: `TG_ANY_WEDGE`, `TG_WEAK_CORP_WEDGE` |
 | `data/enemies.json` | six Solace enemies: layout, wedge health, walls, signature status, enemy power, spin list, opening and loop script, enrage turn |
@@ -28,7 +28,7 @@ No dependencies, no DOM. Two export runs give identical bytes. The export reads 
 | `data/implants.json` | v20: the 54 implants, same fields (ids = `I_` + the Campaign B id) |
 | `data/uniques.json` | v21: the 14 uniques as cards: `card` (the id in cards.json), `line`, `cost`, `cost_when` (deck / play), `adds_card` (GLITCH, added by the campaign) |
 | `data/export_info.json` | engine label and hash, counts, anything not covered |
-| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 74 fights, 1459 steps; 42 won, 32 lost. `27_rewire_strike_grown_cover_s113_block` plays all four mode cards on corp wedges and FIELD MEDIC on your own. 7 (`_lever`) run with levers off their defaults. 26 (`_perks`) are started with talents and implants: keys `perks`, `holster`, `en_bonus` (pass them to `newFight`), and in `index.json` `perks_proven` = the perks whose removal changes that fight. Every one of the 76 FIGHT perks is proven by a fight; EXTRA MAG once per family, LONG ARM once per family that has a reach. Some perk fights also set the lever `amp`. The last 14 (`_unique_<card>`) hold one unique in the deck and the opening hand (SECOND HOLSTER); each is kept only when the card was played and the fight differs from the same fight with the card's line switched off (`unique_proven` in `index.json`) |
+| `golden/NN_<family>_<enemy>_<deck>_<policy>_s<seed>[_mode].json` | 75 fights, 1488 steps; 39 won, 37 lost. The last one (`76_virus_warden_grown_greedy_s1_block_elite`) is an elite fight: keys `corp_hp_bonus` and `enrage_shift` (pass them to `newFight` as `corpHpBonus`, `enrageShift`; 0 in every other fight), kept because taking either out alone changes it. All four mode cards are played on corp wedges and FIELD MEDIC on your own (see `covers` in `index.json`). 8 (`_lever`) run with levers off their defaults. 26 (`_perks`) are started with talents and implants: keys `perks`, `holster`, `en_bonus` (pass them to `newFight`), and in `index.json` `perks_proven` = the perks whose removal changes that fight. Every one of the 76 FIGHT perks is proven by a fight; EXTRA MAG once per family, LONG ARM once per family that has a reach. Some perk fights also set the lever `amp`. The last 14 (`_unique_<card>`) hold one unique in the deck and the opening hand (SECOND HOLSTER); each is kept only when the card was played and the fight differs from the same fight with the card's line switched off (`unique_proven` in `index.json`) |
 | `golden/index.json` | per fight: outcome, turns, steps and what it covers; `not_covered` is empty |
 | `golden/offers.json` | the reward offers of 36 runs (12 families x 3 seeds) |
 
@@ -46,11 +46,11 @@ Digest layout (`FW.digest`, the board unpacked):
 anchor, belt used, integrity, integrity shields, down, (unused), perks held (sorted), credits earned, discounts left, turn counters, fight counters, board]`
 (v20 added the five fields before the board; the two counter fields are `key:value` pairs sorted by key and joined by ",", see ENGINE_ORDER.md section G), and
 `board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
-just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = HEAL, 3 TURRET MODE = ATTACK, 4 SIGNAL MODE = STATUS; v18 added 2, v19 added 3 and 4), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED]` (v17: the three new counts are
+just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = HEAL, 3 TURRET MODE = ATTACK, 4 SIGNAL MODE = STATUS; v18 added 2, v19 added 3 and 4), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS]` (23 fields; v17 appended three counts, v22 two more, so fields 0..20 are where they were; the three new counts of v17 are
 appended, so fields 0..17 are where they were).
 
 Lever fights (v17): `hot 2`, `probe 2`, `cascade 2`, `firestorm 2`, `sterile 2`, `weakened 2`, and `exposed 2 + exploit 2 +
-sideEffect 2`. Each was kept only because its lever card was played and the fight ends in a different state than with the
+sideEffect 2`; v22: `thorns 2`. Each was kept only because its lever card was played and the fight ends in a different state than with the
 defaults, so a port that reads a lever wrongly fails it.
 
 Coverage: every card is played at least once; every status lands on a corp wedge; every named state occurs; all six

@@ -73,6 +73,7 @@ st_max = 9
 sterile = 1
 strike_hp = 1
 suite = 2
+thorns = 1
 triage = 3
 twin_hand = 1
 type_order = PackedStringArray("HEAL", "DEFEND", "STATUS", "ATTACK")

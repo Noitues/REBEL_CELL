@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "JAM"
+helps = 0
 hook = "ON_ACT"
 id = &"fw_status_jam"
 leaves = "-1 per skipped action"

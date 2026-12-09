@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_fw")
 family = "HAYWIRE"
+helps = 0
 hook = "ON_ACT"
 id = &"fw_status_haywire"
 leaves = "-1 per action"

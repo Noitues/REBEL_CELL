@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": "NOW"
 }
-family = "JUNK"
+family = "BASIC"
 id = &"fw_card_glitch"
 is_status = false
 kind = "KIND_NOW"
@@ -30,5 +30,5 @@ proto_id = "GLITCH"
 rarity = "J"
 readings = PackedStringArray()
 rule_text = "Costs 1, does nothing."
-tags = PackedStringArray()
+tags = PackedStringArray("JUNK")
 target = "TG_NO_TARGET"

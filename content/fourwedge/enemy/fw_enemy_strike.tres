@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_fw")
-display_name = "FIRST STRIKE"
+display_name = "PREVENTATIVE CARE"
 enrage_from = 8
 id = &"fw_enemy_strike"
 layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "P", "C", "C", "P", "P", "C")

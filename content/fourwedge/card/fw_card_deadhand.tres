@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": ""
 }
-family = "CLASS"
+family = "BASIC"
 id = &"fw_card_deadhand"
 is_status = false
 kind = "KIND_POWER"

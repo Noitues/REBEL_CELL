@@ -67,7 +67,7 @@ func test_per_wedge_layers_match_kit() -> void:
 
 ## Golden fight 01 (purge, seed 1, virus, core) at turn 2: its first card play, then SEND IT and the wheel turning (test_fwb1_golden).
 static func golden_01_turn2(c: FwContent) -> FwState:
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export_fourwedge/golden/01_virus_purge_starter_cover_s1_core.json"))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/proto_web/export_fourwedge/golden/01_virus_intake_starter_greedy_s1.json"))
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))

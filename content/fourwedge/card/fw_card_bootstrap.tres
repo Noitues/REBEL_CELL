@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": "NOW"
 }
-family = "POOL"
+family = "DRAW"
 id = &"fw_card_bootstrap"
 is_status = false
 kind = "KIND_NOW"

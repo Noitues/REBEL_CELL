@@ -78,7 +78,7 @@ func test_the_fourteen_uniques_are_cards_with_rows() -> void:
 		assert_true(["deck", "play"].has(row.cost_when))
 	assert_eq(rows, 14)
 	assert_eq((_content.cards["GLITCH"] as FwCardData).rarity, "J", "the dead card")
-	assert_eq(_content.cards.size(), 85)
+	assert_eq(_content.cards.size(), 87)
 
 
 func test_a_unique_in_the_deck_shows_in_the_perk_field_of_the_digest() -> void:

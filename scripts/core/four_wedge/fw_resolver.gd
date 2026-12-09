@@ -19,6 +19,8 @@ const HAYWIRE: String = "HAYWIRE"
 const WEAKENED: String = "WEAKENED"
 const TOXIN: String = "TOXIN"
 const EXPOSED: String = "EXPOSED"
+const THORNS: String = "THORNS"
+const CORRODE: String = "CORRODE"
 ## The mode cards in the export's order; the one on a wedge decides the type it acts as (the card's `converts_to`).
 ## Corp mode `sd` (ENGINE_ORDER F rule 4) to the type the wedge acts as: 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE.
 const SD_TYPE: Dictionary = {1: DEFEND, 2: HEAL, 3: ATTACK, 4: STATUS}
@@ -44,13 +46,18 @@ static func ex(c: FwContent, t: FwWedge) -> int:
 	return c.cfg.exposed if int(t.st[EXPOSED]) > 0 else 0
 
 
-## How many different statuses wedge `t` holds (a count above 0), HAYWIRE included.
+## How many different statuses wedge `t` holds (a count above 0), HAYWIRE included; a state that helps (THORNS) is not one.
 static func kinds(c: FwContent, t: FwWedge) -> int:
 	var n: int = 0
 	for k in c.status_ids:
-		if int(t.st[k]) > 0:
+		if int(c.statuses[k].helps) == 0 and int(t.st[k]) > 0:
 			n += 1
 	return n
+
+
+## CORRODE: the block `n` that wedge `t` would gain (0 while it is corroded; block it already holds stays). Every place block is gained reads this.
+static func gb(t: FwWedge, n: int) -> int:
+	return 0 if int(t.st[CORRODE]) > 0 else n
 
 
 ## A heal of `n` lands on `t`. TOXIN turns it into damage (block does not stop it; one TOXIN is used up). Returns the health restored, or
@@ -359,6 +366,7 @@ static func info(s: FwState, c: FwContent, i: int, flat: bool = false) -> FwActI
 	f.follow = count(w, "FOLLOWUP") > 0
 	f.ramp = count(w, "RAMPAGE") > 0
 	f.counter = count(w, "COUNTER") > 0
+	f.thorns = count(w, THORNS) > 0
 	f.exploit = count(w, "EXPLOIT") > 0
 	return f
 
@@ -410,7 +418,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 		# SHROUD EMITTER: your wedges right beside the lost one get block
 		for x in [posmod(j + 1, cfg.wedges), posmod(j - 1, cfg.wedges)]:
 			if s.wedges[x].o == P:
-				s.wedges[x].blk += FwPerks.pn(s, c, "I_EMITTER")
+				s.wedges[x].blk += gb(s.wedges[x], FwPerks.pn(s, c, "I_EMITTER"))
 	var kept_buffs := PackedStringArray()
 	if t.o == P and s.pk.has("I_CHAINRX"):
 		# CHAIN REACTOR: a wedge you take keeps the buff cards the corp had on it
@@ -439,8 +447,9 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 	if t.o == P:
 		if (c.enemies[s.enemy_id] as FwEnemyData).power == "BULKHEAD":
 			for x in reach_of(s, c, j, 1, false, false):
-				s.wedges[x].blk += cfg.bulkhead
-				s.wedges[x].kb += cfg.bulkhead
+				var bg: int = gb(s.wedges[x], cfg.bulkhead)
+				s.wedges[x].blk += bg
+				s.wedges[x].kb += bg
 		# wedges you took: this fight, this turn (always counted; HEADHUNTER, HOT STREAK, MOMENTUM CELL, LIVE WIRE, CHAIN RUNNER read them)
 		var tn: int = int(s.fk.get("takes", 0)) + 1
 		s.fk["takes"] = tn
@@ -564,6 +573,9 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 	# KINETIC WALL: a corp hit your block stops completely is dealt back in full
 	if own == C and t.o == P and blocked > 0 and d == blocked and s.powers.has("KWALL"):
 		w.hp -= d + ex(c, w)
+	# THORNS (phase 2): a wedge that hits it takes its THORNS (block does not stop it)
+	if int(t.st[THORNS]) > 0 and j != i:
+		w.hp -= int(t.st[THORNS]) + ex(c, w)
 	if blocked > 0 and t.dr and not t.core:
 		heal_on(c, t, blocked)
 	if blocked > 0 and t.rf:
@@ -691,7 +703,12 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				if x >= 0:
 					j = x
 					t = s.wedges[j]
-			var vd: int = _v_of(c, inf, val, t) + (FwPerks.pn(s, c, "W_PATCH") + FwPerks.pn(s, c, "I_BLASTDOORS") if own == P else 0)
+			var vd0: int = _v_of(c, inf, val, t) + (FwPerks.pn(s, c, "W_PATCH") + FwPerks.pn(s, c, "I_BLASTDOORS") if own == P else 0)
+			# the cleanse comes before the block: a DEFEND holding CORRODE lets its ally take block again
+			for k in inf.sts:
+				t.st[k] = 0
+				t.res[k] = true
+			var vd: int = gb(t, vd0)
 			if inf.follow and t.blk > 0:
 				again = 1
 			t.blk += vd
@@ -703,9 +720,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				t.rf = true
 			if inf.counter:
 				t.cm = true
-			for k in inf.sts:
-				t.st[k] = 0
-				t.res[k] = true
+			if inf.thorns:
+				t.st[THORNS] = mini(cfg.st_max, int(t.st[THORNS]) + cfg.thorns)
 		elif ty == HEAL and inf.drain:
 			if t.o == own and not hay:
 				continue
@@ -736,7 +752,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			if inf.follow and not t.core and t.hp < t.max_hp:
 				again = 1
 			if inf.reflect and vh > h:
-				t.blk += vh - h
+				t.blk += gb(t, vh - h)
 			if own == C and e.power == "STERILE":
 				for k in stats:
 					t.st[k] = maxi(0, int(t.st[k]) - cfg.sterile)
@@ -981,6 +997,10 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 			take(s, c, j)
 		if int(w3.st[EXPOSED]) > 0:
 			w3.st[EXPOSED] = int(w3.st[EXPOSED]) - 1
+		if int(w3.st[CORRODE]) > 0:
+			w3.st[CORRODE] = int(w3.st[CORRODE]) - 1
+		if int(w3.st[THORNS]) > 0:
+			w3.st[THORNS] = int(w3.st[THORNS]) - 1
 	s.queue.clear()
 	if ticked:
 		emit(s, ev, [EVENT_TICK, -1, "", 0])

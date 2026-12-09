@@ -30,5 +30,5 @@ proto_id = "BRAND"
 rarity = "Q"
 readings = PackedStringArray()
 rule_text = "MARK is never used up by your hits. At the end of SEND IT every marked corp wedge gives 1 MARK to the corp wedges beside it. COST: Your wedges are WEAKENED 1 on turn 1."
-tags = PackedStringArray()
+tags = PackedStringArray("SPREAD")
 target = "TG_NO_TARGET"

@@ -20,7 +20,7 @@ face = {
 "status": "",
 "timing": ""
 }
-family = "CLASS"
+family = "ENERGY"
 id = &"fw_card_firststrike"
 is_status = false
 kind = "KIND_POWER"
@@ -30,5 +30,5 @@ proto_id = "FIRSTSTRIKE"
 rarity = "Q"
 readings = PackedStringArray()
 rule_text = "Starts in your opening hand. +6 energy now; from the next turn on you get 2 energy a turn instead of 3. COST: Your wedges start every fight with 1 less health."
-tags = PackedStringArray()
+tags = PackedStringArray("INNATE")
 target = "TG_NO_TARGET"
