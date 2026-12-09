@@ -6067,3 +6067,12 @@ Designer's words:
   EXPOSED clover's N slot and the +SWORD for EXPOSED on WILDFIRE. CARD_LOCK picto key: EXPOSED = three arrows onto a dot.
 - The six stand-in power-ring colours stay: CLASS lime, DRAIN mint, FOLLOW-UP cyan, POOL yellow, REFLECT cyan, REWIRE white.
 - Not answered yet: faces for the v22 cards CORRODE and THORNS and the THORNS / CHARGED wheel stickers.
+
+## 2026-12-09 Designer: make the v22 CORRODE / THORNS faces and the THORNS / CHARGED wheel stickers now
+Designer's words (answer to "Make the CORRODE and THORNS faces and the THORNS / CHARGED wheel stickers now?"):
+> Yes, make them
+
+- Brief NF8. CORRODE: status clover like WEAKENED / TOXIN / EXPOSED (v22 lobes +1 / IMMUNE / CLEANSE / x2) with its own glyph
+  in the VIRUS colour (designer 2026-12-06: one colour per family, each status its own glyph). THORNS: buff card with the DEFEND
+  lobe only (THORNS 1), in the COUNTERMEASURE layout. Wheel stickers: CORRODE filled (harms), THORNS and CHARGED hollow (help),
+  per the four-wedge v22 sticker rule (filled = harms).
