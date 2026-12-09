@@ -1036,5 +1036,105 @@
     "src": "nb1:drip_pass.gd:drip_pass.gd:24"
    }
   }
+ },
+ "power_ring_tint": {
+  "rule": {
+   "value": "NF6: the 34 v21 KIND_POWER cards draw ring + stem in the colour of their v21 card family (cards.json family); title, cost and icons unchanged. Icons overlap the ring (scale vs the NF4 face in README NF6).",
+   "src": "fw1:nf6_cards.js, nf4_cards.js:nf4FamCol"
+  },
+  "families": {
+   "AIM": {
+    "value": "#ff2a5f",
+    "source": "existing icon colour"
+   },
+   "BLAST": {
+    "value": "#ffd21f",
+    "source": "existing icon colour"
+   },
+   "CLASS": {
+    "value": "#c6ff2e",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "DELAY": {
+    "value": "#ffd21f",
+    "source": "existing icon colour"
+   },
+   "DRAIN": {
+    "value": "#34f5a0",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "FOLLOW-UP": {
+    "value": "#1fe0ff",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "HAYWIRE": {
+    "value": "#b052ff",
+    "source": "existing icon colour"
+   },
+   "HOT": {
+    "value": "#ff5a1f",
+    "source": "existing icon colour"
+   },
+   "JAM": {
+    "value": "#1fe0ff",
+    "source": "existing picto colour"
+   },
+   "MARK": {
+    "value": "#ff2a5f",
+    "source": "existing picto colour"
+   },
+   "POOL": {
+    "value": "#ffd21f",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "REFLECT": {
+    "value": "#1fe0ff",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "REWIRE": {
+    "value": "#e9f2ff",
+    "source": "stand-in (orchestrator default, designer to confirm)"
+   },
+   "VIRUS": {
+    "value": "#b052ff",
+    "source": "existing picto colour"
+   }
+  },
+  "card_family": {
+   "SIDEEFFECT": "MARK",
+   "INCUBATE": "VIRUS",
+   "CARRIER": "VIRUS",
+   "DEADLINE": "DELAY",
+   "BULWARK": "REFLECT",
+   "BREACH": "FOLLOW-UP",
+   "SPOILS": "FOLLOW-UP",
+   "AMPLIFIER": "POOL",
+   "HARDWIRE": "POOL",
+   "BELT": "HOT",
+   "MOMENTUM": "FOLLOW-UP",
+   "WIDEBAND": "BLAST",
+   "KILLLIST": "MARK",
+   "SHORTCIRCUIT": "JAM",
+   "FOCUS": "AIM",
+   "RECYCLE": "POOL",
+   "DEEPSCAN": "POOL",
+   "CAPACITOR": "POOL",
+   "FEEDBACK": "HAYWIRE",
+   "LIFELINE": "DRAIN",
+   "SOLDER": "REWIRE",
+   "KWALL": "REFLECT",
+   "ULINE": "FOLLOW-UP",
+   "DEADHAND": "CLASS",
+   "DEADAIR": "JAM",
+   "DOUBLETAP": "DELAY",
+   "ECHO": "REWIRE",
+   "FIRSTSTRIKE": "CLASS",
+   "NEXUS": "HOT",
+   "BRAND": "MARK",
+   "PLAGUEHEART": "VIRUS",
+   "TSUITE": "AIM",
+   "WILDFIRE": "BLAST",
+   "TWINSOUL": "CLASS"
+  }
  }
 }
