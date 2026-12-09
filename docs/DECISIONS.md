@@ -19487,3 +19487,15 @@ content and no Takeover internal changed. Every default below is "OVERNIGHT defa
 - Item 4 halftone: not changed. FwKit.halftone_texture / dotted_layer already build the 45 degree lattice analytically (circle radius r in a p cell, FORTIFY chevron p55 r16, shield and gem p6 r16 / r17, same colours), the card_halftone_* tiles are in the kit but unused. Spray (title and FORTIFY "3"): still drawn from fonts by FwSvgText without the spray_* textures (approximate; text is not in the ThorVG raster, so the stencil cannot be applied there without a text-to-image step).
 - Check (tools/fw_lab/fw_card_tex_capture, sheet D:/rc_tmp/captures/fwb17/sheet.png and zoom.png, faces strip faces.png): Godot face vs the art-pass ref PNG, mean / p99 over grey, before -> after: see the RESULT numbers; the totals barely move because titles / digits use repo fonts, not the generator fonts, and stitched noise is not phase-identical (art-pass's own note). Visible change: the wax digit now has the ref's dry-drag skips, the clover zine disc shows toner grain.
 - Still approximate: grain is a stitched tile at card scale (1.24 texels per px), spray stencil on text, halftone tiles unused.
+
+## 2026-12-09: Designer rulings on the art morning review (relayed by art-pass, its DECISIONS 7171a219)
+1. EXPOSED is a buff (status) card in v21: it gets the status-clover face; the old power face is retired. Rule: every
+   power card uses the power-card look. Art NF4 rebuilds the kit (id EXPOSED = clover, EXPOSED_V21 removed). Port:
+   re-import the kit when art sends the sha. This also answers morning-report default 5 (swap).
+2. Power rings: B, bigger icons inside the ring on all 34 power cards (same NF4 drop). C (ring tinted by family) is a
+   preview only, not built.
+3. End panel: the plain VICTORY / DEFEAT panel becomes a spray-stencil stamp in the wheel art style, covering the whole
+   wheel, slightly askew; ~1 s motion: stencil down, paint layers down, stencil peels away. Art NF5 makes the layers +
+   end_stamp_motion.json + END_STAMP.md. Port waits for that kit before restyling.
+4. Empty left side of the fight screen: A, leave it until the fight screen layout pass.
+5. Hand card size: A, keep ~50 px and enlarge on hover. Hover enlarge is not in the port yet: FWB18a adds it.
