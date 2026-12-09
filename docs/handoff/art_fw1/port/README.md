@@ -96,3 +96,11 @@ EXPLOIT SIDEEFFECT SHORTCIRCUIT) from fw1 art/fw1 `build_nf1.py` (nf1_lib.js, nf
 Rerun: `export_cards.py --only json` then `export_nf1.py` (cards, pictos POWERS + TOXIN, masks, vectors with the cards_layers.json merge, bands v2 + v3 for the new ids).
 Not re-exported for NF1: refs/icons (built from the wv1 pictograms; POWERS / TOXIN are only in refs/pictos), the 65 locked card PNGs / vectors.
 Known: cards_layout.json PAYLOAD art bbox is still the BIO1 one (BIO3 changed it); kept as committed, a full export_cards run refreshes it.
+
+## NF2 (2026-12-08): EXPOSED_V21 proposal + POWERS / TOXIN icons — nf2, OVERNIGHT default, designer to confirm
+`EXPOSED_V21` (card 87) = the v21 EXPOSED status card (family MARK, kind BUFF, "A wedge takes +1 from everything. Fades by 1 each turn.") as a status clover in the
+NF1 WEAKENED / TOXIN layout (N = MARK crosshair key icon, E cleanse, S immune, W x2; no new pictogram). It is a PROPOSAL: `cards_layout.json` carries
+`"proposal_for": "EXPOSED"`; the locked EXPOSED entries (power face, CARD_LOCK #29) are untouched (all other entries byte-equal, only insertions). Generator: fw1 `build_nf2.py` /
+`nf2_cards.js` (chained after NF1; `pk_common.fw_files` reads it, PK_NO_NF2=1 gives NF1). Export: `export_nf2.py` (cards, masks, vectors, bands v2 + v3, icons, sheet).
+refs/icons now has `picto_POWERS` and `picto_TOXIN` (svg, png1x, png2x, icons.json; 135 icons, the other 133 byte-equal), drawn by the wheel icon page with the PIC10 defs of nf1_lib.js.
+Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer takes the clover, MARK is the clover's own pictogram, WILDFIRE not redrawn.

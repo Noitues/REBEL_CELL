@@ -10959,6 +10959,135 @@
      }
     }
    }
+  },
+  "card/EXPOSED_V21": {
+   "ref": "refs/cards/EXPOSED_V21.png",
+   "mask": "refs/cards/EXPOSED_V21_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 1.45,
+     "blur_p99": 17.86,
+     "edge_ssim_min": 0.958,
+     "worst_reseed": {
+      "blur_mean": 1.162,
+      "blur_p99": 14.286,
+      "edge_ssim": 0.9664
+     },
+     "pixels": 26314,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.028,
+      "blur_p99": 0.502,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.5,
+     "blur_p99": 9.05,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.397,
+      "blur_p99": 7.243,
+      "edge_ssim": 0.9964
+     },
+     "pixels": 16568,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.062,
+      "blur_p99": 1.409,
+      "edge_ssim": 0.9998
+     }
+    },
+    "number": {
+     "blur_mean": 1.3,
+     "blur_p99": 6.42,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.041,
+      "blur_p99": 5.135,
+      "edge_ssim": 0.9978
+     },
+     "pixels": 1624,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.262,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.005,
+      "blur_p99": 0.021,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 1.96,
+     "blur_p99": 14.27,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.564,
+      "blur_p99": 11.414,
+      "edge_ssim": 0.9907
+     },
+     "pixels": 2895,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.909,
+      "blur_p99": 3.337,
+      "edge_ssim": 0.9951
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.202,
+      "blur_p99": 1.015,
+      "edge_ssim": 0.9995
+     }
+    },
+    "all": {
+     "blur_mean": 1.44,
+     "blur_p99": 16.62,
+     "edge_ssim_min": 0.9691,
+     "worst_reseed": {
+      "blur_mean": 1.155,
+      "blur_p99": 13.298,
+      "edge_ssim": 0.9753
+     },
+     "pixels": 35429,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.13,
+      "blur_p99": 2.294,
+      "edge_ssim": 0.9993
+     }
+    }
+   }
   }
  },
  "v2": {
@@ -19258,6 +19387,100 @@
        "edge_ssim": 0.9958
       },
       "pixels": 35636,
+      "id": 0
+     }
+    }
+   },
+   "card/EXPOSED_V21": {
+    "ref": "refs/cards/EXPOSED_V21.png",
+    "mask": "refs/cards/EXPOSED_V21_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 1.45,
+      "blur_p99": 17.86,
+      "edge_ssim_min": 0.958,
+      "worst_reseed": {
+       "blur_mean": 1.162,
+       "blur_p99": 14.286,
+       "edge_ssim": 0.9664
+      },
+      "pixels": 26314,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.5,
+      "blur_p99": 9.05,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.397,
+       "blur_p99": 7.243,
+       "edge_ssim": 0.9964
+      },
+      "pixels": 16568,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 1.3,
+      "blur_p99": 6.42,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.041,
+       "blur_p99": 5.135,
+       "edge_ssim": 0.9978
+      },
+      "pixels": 1624,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 1.96,
+      "blur_p99": 14.27,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.564,
+       "blur_p99": 11.414,
+       "edge_ssim": 0.9907
+      },
+      "pixels": 2895,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 1.44,
+      "blur_p99": 16.62,
+      "edge_ssim_min": 0.9691,
+      "worst_reseed": {
+       "blur_mean": 1.155,
+       "blur_p99": 13.298,
+       "edge_ssim": 0.9753
+      },
+      "pixels": 35429,
       "id": 0
      }
     }

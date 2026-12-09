@@ -488,6 +488,15 @@
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
+   "name": "picto_POWERS",
+   "group": "picto",
+   "key": "POWERS",
+   "nm": "POWERS",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
    "name": "picto_PSHIELD",
    "group": "picto",
    "key": "PSHIELD",
@@ -692,6 +701,15 @@
    "nm": "TURNS INTO STATUS",
    "cat": "STATUS",
    "option": "proposal",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_TOXIN",
+   "group": "picto",
+   "key": "TOXIN",
+   "nm": "TOXIN",
+   "cat": "HEAL",
+   "option": "new",
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
