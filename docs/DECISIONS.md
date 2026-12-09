@@ -19473,3 +19473,8 @@ content and no Takeover internal changed. Every default below is "OVERNIGHT defa
   the elite implant, a taken card in the four-wedge deck / saved / not in the Takeover deck, reroll, Takeover reward unchanged, no repeat talent offer
   (held, waiting, an emptied pool), U_DEAD / U_KEY offered); tools/schema_smoke_checks.gd `_fwb16_loot_config` and the seam check's malus.
   `test_takeover_end_turn` already fails on the base and was left alone.
+
+## 2026-12-08 FWB15b (screens, four-wedge art review fixes)
+- Clover zine centre: the white disc was the zine layer's last full-size `<rect fill="#fff" filter="url(#f11tn...)">` (feTurbulence grain). ThorVG runs no feTurbulence and paints the bare white rect over the black halftone. FwKit._drop_grain_rects removes those rects from card layers (not wheel layers); the clip-path itself works. All 13 clovers now show the black halftone disc (faces.png).
+- Mode wedge: a mode card played on an ours wedge went into the buff list and drew a tag with its id ("SIGMODE"). FwWheelSvg now never draws a buff tag for a mode card id (FwPlay.MODE_SD keys): icon only (designer G7). The capture now plays the mode cards on a corp wedge.
+- Loot stickers: BRewardSticker, given no BCardData for a four-wedge id, draws the baked kit card face (FwCardView.baked_texture, same as the hand) inside its own tilt / shadow / selection loop / cost pen; the reward screen names such a card from its FwCardData. No rules touched.

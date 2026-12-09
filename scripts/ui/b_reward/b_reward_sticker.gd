@@ -22,6 +22,12 @@ const COMPACT_W := 110.0
 ## EV1: the rarities that get a frame ring (common, starter and junk have the tag only), the ring's width and the tag's smallest text px.
 const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
 const RARITY_RING_PX := 3.0
+## FWB15b: a four-wedge card id has no BCardData; the sticker then shows the kit card face (the same baked face as the fight hand) inside
+## the sticker's own tilt, shadow, selection loop and cost pen. The face's share of the sticker body (its paper border is part of the face).
+const FW_FACE_SHARE := 1.25
+## FWB15b: the four-wedge card behind `k` (null for a Takeover card) and its baked kit face (null until baked).
+var fw_data: FwCardData = null
+var fw_face: Texture2D = null
 const RARITY_TAG_MIN_PX := 10
 
 
@@ -31,6 +37,8 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	ArchiveLookup.tag(self, ArchiveLookup.STICKERS, key)  # PHB1: right-click looks the sticker up
 	up = p_up
 	d = data
+	if d == null and FwContent.shared().cards.has(key):
+		fw_data = FwContent.shared().cards[key] as FwCardData
 	size = p_size
 	custom_minimum_size = p_size
 	flat = true
@@ -45,10 +53,26 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	# PTS1 RW13: the cost is a circled grease-pen number over the sticker's corner, never printed on its face
 	var dl: DefaceLook = DefaceLook.shared()
 	var corner: Vector2 = -p_size * BODY_SHARE * 0.5 + Vector2.ONE * dl.cost_dot_px * 0.4
-	BCostPen.attach(self, _cost_text(), p_size * 0.5 + corner.rotated(deg_to_rad(tilt_deg())), dl.cost_dot_px + 2.0)
+	if fw_data == null:   # FWB15b: the kit face prints its own cost
+		BCostPen.attach(self, _cost_text(), p_size * 0.5 + corner.rotated(deg_to_rad(tilt_deg())), dl.cost_dot_px + 2.0)
 	mouse_entered.connect(func() -> void: _set_hot(true))
 	mouse_exited.connect(func() -> void: _set_hot(false))
 	return self
+
+
+func _ready() -> void:
+	if fw_data != null:
+		_bake_fw_face()
+
+
+## FWB15b: bakes the kit face of a four-wedge card (cached by id, shared with the fight hand) and redraws.
+func _bake_fw_face() -> void:
+	var tex: Texture2D = await FwCardView.baked_texture(self, k)
+	if tex == null or not is_inside_tree():
+		return
+	fw_face = tex
+	if _paint != null:
+		_paint.queue_redraw()
 
 
 ## Re-reads `selected` (the page set it) and redraws.
@@ -134,6 +158,8 @@ func _name_text() -> String:
 
 
 func _cost_text() -> String:
+	if fw_data != null:
+		return "X" if fw_data.cost_x else str(fw_data.cost)
 	if d == null:
 		return "?"
 	if (d.cost_x and up == 0) or (d.cost_x_up1 and up >= 1):
@@ -165,7 +191,7 @@ func _draw_sticker() -> void:
 	ci.draw_set_transform(size * 0.5, turn, Vector2.ONE * pick_k)
 	var sh_off: Vector2 = nb.sticker_shadow_offset * scale_k + Vector2(0, lift * 0.5)
 	var n_sh: int = maxi(1, nb.sticker_shadow_passes)
-	for i in n_sh:
+	for i in (0 if fw_data != null else n_sh):   # FWB15b: a kit face carries its own die-cut shadow
 		var grow: float = (nb.sticker_shadow_blur * scale_k + lift * 0.4) * float(i + 1) / float(n_sh)
 		var sc: Color = nb.sticker_shadow
 		sc.a *= (1.0 - lift / maxf(1.0, nb.sticker_lift_px) * 0.35) / float(n_sh)
@@ -175,6 +201,12 @@ func _draw_sticker() -> void:
 				moved.append(v + sh_off)
 			ci.draw_colored_polygon(moved, sc)
 	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), turn, Vector2.ONE * pick_k)
+	if fw_data != null:   # FWB15b: the kit face stands in for the silhouette, icon, name and plate (it carries its own paper die-cut)
+		if fw_face != null:
+			var side_px: float = minf(body.x, body.y) * FW_FACE_SHARE
+			ci.draw_texture_rect(fw_face, Rect2(Vector2.ONE * side_px * -0.5, Vector2.ONE * side_px), false)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	# CO2 batch 1: the selection is the pencil loop (SelectionLoop, set_halo), no acid glow round the die-cut
 	var kc: Color = look.kind_color(d.kind if d != null else "")
 	# r4: the vinyl's thickness: the die-cut edge's side showing under it

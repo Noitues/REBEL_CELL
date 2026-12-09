@@ -12,12 +12,14 @@ const MAX_STEPS := 4000
 const SETTLE := 24
 const SIZE := Vector2i(1280, 720)
 const SEND_WAIT_FRAMES := 14
+const MAX_LOOT_SHOTS := 4
 const WANT_HAND: Array[String] = ["GLITCH", "KWALL", "DOUBLETAP", "TURRET", "SIGMODE"]
 
 var _out := "D:/rc_tmp/captures/fwb_art/frames"
 var _seed := 7
 var game: BGame = null
 var _got: Dictionary = {}
+var _loot_shots := 0
 
 
 func _ready() -> void:
@@ -142,6 +144,9 @@ func _run() -> void:
 		var m: String = ""
 		if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
 			await _frames(60)
+		if (c.screen == BCampaignState.SCREEN_REWARD or c.screen == BCampaignState.SCREEN_NRWARD) and fights >= 1 and _loot_shots < MAX_LOOT_SHOTS:
+			_loot_shots += 1   # FWB15b: the loot pages of a won four-wedge fight (the offer's stickers draw the kit faces)
+			await _shot("loot_reward_%d" % _loot_shots)
 		m = Driver.next_move(game.gs)
 		if m == "":
 			break
@@ -169,7 +174,7 @@ func _fight2_frames(a: FwStreetAdapter) -> void:
 		if h < 0:
 			continue
 		for mv in FwPlay.moves(s, a.content):
-			if int(mv["h"]) == h:
+			if int(mv["h"]) == h and s.wedges[int(mv["i"])].o == FwResolver.C:   # FWB15b: the mode card turns a corp wedge
 				game.apply_intent(FwStreetAdapter.play_move(h, int(mv["i"])))
 				break
 	await _shot("mode_wedge")

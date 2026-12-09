@@ -995,6 +995,8 @@ func _build_stack_sheet(op: BOperativeState, book: NotebookBook) -> void:
 
 func _card_word(key: String) -> String:
 	var d: BCardData = gs.K.card(key)
+	if d == null and FwContent.shared().cards.has(key):   # FWB15b: a four-wedge card is named from its own content
+		return (FwContent.shared().cards[key] as FwCardData).display_name
 	return TextDb.t(d, "display_name") if d != null else key
 
 
@@ -1231,7 +1233,9 @@ func _or_label(pg: Control, y: float = BNotebookLook.CONTROLS_Y) -> void:
 
 ## PTR1 RW7 / RW8: one reward sticker at the fight hand's size, nothing under it, no tooltip (the Slap Stack holds the text).
 func _reward_sticker(pg: Control, key: String, at: Vector2) -> BRewardSticker:
-	var st := BRewardSticker.new().setup(key, 0, gs.K.card(key), STICKER_SIZE)
+	# FWB15b: a four-wedge fight's offer (gs.c.offer.loot) holds four-wedge ids, some named like a Takeover card: no Takeover data, so the sticker shows the kit face
+	var fw_offer: bool = gs.c.offer != null and not gs.c.offer.loot.is_empty()
+	var st := BRewardSticker.new().setup(key, 0, null if fw_offer else gs.K.card(key), STICKER_SIZE)
 	st.position = at
 	pg.add_child(st)
 	return st
