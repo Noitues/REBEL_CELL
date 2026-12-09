@@ -19,7 +19,10 @@ const CHIP_KIT_STEP_DEG := 15.5 ## the generator's arc step between chips ("kit"
 const CHIP_FACE_W := 78.0       ## FWB25: the sticker face incl. border at scale 1 (width x height)
 const CHIP_FACE_H := 50.0
 const CHIP_RIM_R_INSET := 20.0  ## FWB25: the rim row's center line sits this far inside the wedge rim R1
-const CHIP_RIM_OVERLAP := 0.5   ## FWB25: each chip covers this share of the previous chip's width (the previous count stays on its free side)
+const CHIP_RIM_OVERLAP := 0.06  ## FWB25: each chip covers this share of the previous chip's width: its plain border only, never an icon or count
+const CHIP_RIM_ROW_MAX := 3     ## FWB25: chips per rim row at full icon size; more chips go to a second row on an inner arc
+const CHIP_RIM_ROW_PAD := 1.0   ## FWB25: gap between two rows, beyond the chip height
+const CHIP_RIM_SC_TWO_ROWS := 0.55   ## FWB25: scale cap with two rows (the inner row reaches into the attack icon / value area: keep it low)
 const CHIP_RIM_SPAN := 140.0    ## FWB25: the row's total length along the arc (inside the wedge width at the rim, 2 R sin 14.4 = 172)
 const CHIP_RIM_SC_MAX := 0.8    ## FWB25: a short row never grows past this scale
 const ICON_JAM := "#1fe0ff"     ## art NF10 (designer 1A): the JAM sticker icon in its family color
@@ -234,8 +237,8 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 ## rotation (deg), sc: scale}. One chip sits at `r_st` (RA.st), unchanged. Two or more follow `layout`:
 ## "column" (FWB24): one column on the center line, the first CHIP_RIM_INSET inside the rim, each next CHIP_STEP x scale nearer the hub.
 ## "kit": the generator's layout (scale 0.8, CHIP_KIT_STEP_DEG apart on the arc), for the kit parity test.
-## "rim" (FWB25): one row on the circle CHIP_RIM_R_INSET inside the rim, each chip on the arc tangent (never upside down), the next
-## one drawn on top and shifted away from the previous chip's count side by (1 - CHIP_RIM_OVERLAP) of its width; the row is
+## "rim" (FWB25): rows of up to CHIP_RIM_ROW_MAX chips (a second row on an inner arc beyond that) on the circle CHIP_RIM_R_INSET inside the rim, each chip on the arc tangent (never upside down), the next
+## one drawn on top and shifted away from the previous chip's count side by (1 - CHIP_RIM_OVERLAP) of its width (only the border is covered); a row is
 ## CHIP_RIM_SPAN long (scale shrinks to fit, CHIP_RIM_SC_MAX at most) and centered on the wedge.
 static func chip_slot(n: int, mi: int, r_st: float, r1: float, a: float = -90.0, layout: String = CHIP_LAYOUT) -> Dictionary:
 	if n <= 1:
@@ -246,13 +249,18 @@ static func chip_slot(n: int, mi: int, r_st: float, r1: float, a: float = -90.0,
 		var scc: float = CHIP_SCALE_MANY if n > CHIP_FULL_MAX else 1.0
 		return {"r": r1 - CHIP_RIM_INSET - mi * CHIP_STEP * scc, "sc": scc, "dang": 0.0, "rot": 0.0}
 	var step1: float = CHIP_FACE_W * (1.0 - CHIP_RIM_OVERLAP)
-	var sc: float = minf(CHIP_RIM_SC_MAX, CHIP_RIM_SPAN / (CHIP_FACE_W + (n - 1) * step1))
-	var r: float = r1 - CHIP_RIM_R_INSET
+	var rows: int = ceili(float(n) / CHIP_RIM_ROW_MAX)
+	var kmax: int = ceili(float(n) / rows)   # chips in the fullest row (rows fill from the outer one)
+	var sc: float = minf(CHIP_RIM_SC_MAX if rows == 1 else CHIP_RIM_SC_TWO_ROWS, CHIP_RIM_SPAN / (CHIP_FACE_W + (kmax - 1) * step1))
+	var row: int = floori(float(mi) / kmax)
+	var pos: int = mi % kmax
+	var k: int = mini(kmax, n - row * kmax)   # chips in this row
+	var r: float = r1 - CHIP_RIM_R_INSET - row * (CHIP_FACE_H * sc + CHIP_RIM_ROW_PAD)
 	var rot: float = fposmod(a + 90.0 + 90.0, 360.0) - 90.0   # a + 90 folded into [-90, 270)
 	var flip: bool = rot > 90.0
 	if flip:
 		rot -= 180.0
-	var x: float = ((n - 1) / 2.0 - mi) * step1 * sc   # local x: chip 0 on the count side, later chips toward the other
+	var x: float = ((k - 1) / 2.0 - pos) * step1 * sc   # local x: chip 0 of a row on the count side, later chips toward the other
 	var dang: float = rad_to_deg(x / r) * (-1.0 if flip else 1.0)
 	return {"r": r, "sc": sc, "dang": dang, "rot": rot + dang}
 

@@ -19635,3 +19635,9 @@ stale reds at the base: test_fwb6_wheel_svg compares the kit stills in the "kit"
 and the one still with scaled kit stickers (mid_sendit_corp_attack) by leaf count only; the kit sticker now emits one group
 (translate + rotate [+ scale]). Capture: D:/rc_tmp/fwb25/rim.png. Open: 6 chips fit all three targets but read small; designer
 picks rim, column, or a cap on chips shown.
+FWB25 follow-up (coordinator): every chip shows its whole icon and count. Overlap is now 6 % of the chip width (the plain border only,
+CHIP_RIM_OVERLAP); rows hold up to 3 chips (CHIP_RIM_ROW_MAX): 2 chips scale 0.8, 3 chips 0.64 in one row; 4 (2+2), 5 (3+2), 6 (3+3)
+need a second row on an inner arc at scale 0.55 (CHIP_RIM_SC_TWO_ROWS). Test: no later chip covers an earlier chip's icon or count
+box (all wedges, 2..6). Known trade for 4-6: the inner row's outer-left corner touches the sword icon tip (value and HP stay clear);
+no scale gets a second row clear of the sword inside the 44 px under the rim, so the designer rules: accept, shrink further, or cap
+the chips shown at 3. Capture D:/rc_tmp/fwb25/rim.png.
