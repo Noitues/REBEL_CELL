@@ -19568,3 +19568,7 @@ Asked "Remove the -3 starting-integrity handicap from elite fights?"; designer: 
   fight's own `cred` (HEADHUNTER / TILL perks) and the fast-clear bonus, and the four-wedge result reports `esc` 0, so the fast bonus never
   fires: a four-wedge fight pays NO base credits, elite or normal. Not changed (needs a ruling).
 - New cards have no kit face yet: they draw the existing placeholder (art asked separately).
+
+## 2026-12-09: NF8 approved (designer, relayed by art-pass)
+The designer approved art NF8 ed42f77b as is: the THORNS bramble icon and the THORNS ENEMY mark stay. ed42f77b is final
+for FWB21. Wheel stickers for WEAKENED / TOXIN / EXPOSED follow as NF9 (import after FWB21).
