@@ -137,3 +137,10 @@ Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer tak
 - **EXPOSED pictogram candidates (sheet only, not in the kit; fw1 `nf6_exposed.js`)**: EXPOSED A (stripped shield: hollow, split by a crack), B (bare wedge with a plus), C (three arrows in onto a bare dot), D (wedge whose armour plate fell off).
   None reuses MARK (crosshair), AIM AT (needle target), TARGETS (bullseye) or HAYWIRE (reticle). Shown in the EXPOSED clover N slot and in WILDFIRE. The kit EXPOSED clover still carries the MARK crosshair until the designer picks.
 - Sheet: D:/rc_tmp/critic/nf6/sheet.png (`export_nf6.py --only sheet` after fw1 `build_nf6.py --out D:/rc_tmp/critic/nf6`).
+
+## NF7 (2026-12-09): EXPOSED glyph C in the kit — nf7, designer ruling "EXPOSED pictogram C"
+- **EXPOSED clover**: the N slot glyph is now EXPOSED C (three arrows in onto a bare dot), replacing the MARK crosshair. Colour = the MARK treatment (white sticker glyph with ink outline, category ATTACK as MARK). The other three leaves (E IMMUNE, S CLEANSE, W x2) are unchanged.
+- **WILDFIRE**: its second row shows the EXPOSED glyph instead of +SWORD (row "3 ALLFOES / EXPOSED DOWN"); NF6 family tint and ring overlap kept.
+- **refs/icons**: new `picto_EXPOSED` (svg, png1x, png2x, icons.json; 136 icons, the other 135 byte-equal). Same look as the other pictos. `PIC10.EXPOSED` is defined in fw1 `nf7_cards.js`, status "ruled".
+- Re-exported with `export_nf7.py` (layout, cards, masks, vectors, bands for EXPOSED + WILDFIRE; `--only icons` for the picto). Every other card file is unchanged. `pk_common.fw_files` reads the NF7 chain (PK_NO_NF7=1 gives NF6).
+- Generator: fw1 `nf7_cards.js`, `build_nf7.py` (`NF7_KIT_FILES`). refs/pictos (the NF1 picto sheet) is not touched. Sheet: D:/rc_tmp/critic/nf7/sheet.png (`export_nf7.py --only sheet` after fw1 `build_nf7.py --out D:/rc_tmp/critic/nf7`).

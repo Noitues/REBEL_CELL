@@ -20,6 +20,9 @@ def fw_files():
     """FW22 file chain + NF1 (the 20 v21 cards added after the lock), read from the fw1 build scripts (build_nf1 -> build_fw22 -> ... -> build_fw9).
     The NF1 files only add cards (ROWS16 / ctx16 append 67..86); the 65 locked faces render unchanged. PK_NO_NF1=1 gives the FW22 chain."""
     sys.path.insert(0, FW_DIR)
+    if not os.environ.get("PK_NO_NF7") and not os.environ.get("PK_NO_NF6") and not os.environ.get("PK_NO_NF4") and not os.environ.get("PK_NO_NF2") and not os.environ.get("PK_NO_NF1") and os.path.exists(os.path.join(FW_DIR, "build_nf7.py")):
+        import build_nf7 as bn7  # NF7: EXPOSED glyph C in the EXPOSED clover + WILDFIRE (nf7_cards.js); PK_NO_NF7=1 gives the NF6 chain
+        return list(bn7.NF7_KIT_FILES)
     if not os.environ.get("PK_NO_NF6") and not os.environ.get("PK_NO_NF4") and not os.environ.get("PK_NO_NF2") and not os.environ.get("PK_NO_NF1") and os.path.exists(os.path.join(FW_DIR, "build_nf6.py")):
         import build_nf6 as bn6  # NF6: power rings tinted by family + icons overlapping the ring (nf6_cards.js); PK_NO_NF6=1 gives the NF4 chain
         return list(bn6.NF6_KIT_FILES)

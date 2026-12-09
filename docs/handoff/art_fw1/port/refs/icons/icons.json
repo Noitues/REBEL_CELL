@@ -146,6 +146,15 @@
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
+   "name": "picto_EXPOSED",
+   "group": "picto",
+   "key": "EXPOSED",
+   "nm": "EXPOSED",
+   "cat": "ATTACK",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
    "name": "picto_EYE",
    "group": "picto",
    "key": "EYE",

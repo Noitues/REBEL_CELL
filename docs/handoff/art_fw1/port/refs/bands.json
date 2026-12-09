@@ -4558,20 +4558,20 @@
    ],
    "regions": {
     "art": {
-     "blur_mean": 1.81,
-     "blur_p99": 25.26,
-     "edge_ssim_min": 0.9489,
+     "blur_mean": 1.8,
+     "blur_p99": 25.28,
+     "edge_ssim_min": 0.9493,
      "worst_reseed": {
-      "blur_mean": 1.445,
-      "blur_p99": 20.205,
-      "edge_ssim": 0.9591
+      "blur_mean": 1.437,
+      "blur_p99": 20.224,
+      "edge_ssim": 0.9594
      },
-     "pixels": 26314,
+     "pixels": 26247,
      "id": 1,
      "render_floor": {
-      "blur_mean": 0.049,
-      "blur_p99": 1.032,
-      "edge_ssim": 0.9998
+      "blur_mean": 0.039,
+      "blur_p99": 0.789,
+      "edge_ssim": 0.9999
      }
     },
     "title": {
@@ -4586,8 +4586,8 @@
      "pixels": 16568,
      "id": 2,
      "render_floor": {
-      "blur_mean": 0.121,
-      "blur_p99": 2.213,
+      "blur_mean": 0.118,
+      "blur_p99": 2.211,
       "edge_ssim": 0.9998
      }
     },
@@ -4620,26 +4620,26 @@
      "pixels": 720,
      "id": 4,
      "render_floor": {
-      "blur_mean": 0.004,
-      "blur_p99": 0.043,
+      "blur_mean": 0.009,
+      "blur_p99": 0.071,
       "edge_ssim": 1.0
      }
     },
     "icons": {
-     "blur_mean": 2.38,
-     "blur_p99": 17.98,
-     "edge_ssim_min": 0.98,
+     "blur_mean": 2.19,
+     "blur_p99": 21.89,
+     "edge_ssim_min": 0.9776,
      "worst_reseed": {
-      "blur_mean": 1.903,
-      "blur_p99": 14.385,
-      "edge_ssim": 0.9902
+      "blur_mean": 1.756,
+      "blur_p99": 17.514,
+      "edge_ssim": 0.9821
      },
-     "pixels": 2895,
+     "pixels": 2962,
      "id": 5,
      "render_floor": {
-      "blur_mean": 0.911,
-      "blur_p99": 3.309,
-      "edge_ssim": 0.995
+      "blur_mean": 0.519,
+      "blur_p99": 2.221,
+      "edge_ssim": 0.9983
      }
     },
     "mark": {
@@ -4660,20 +4660,20 @@
      }
     },
     "all": {
-     "blur_mean": 1.76,
-     "blur_p99": 22.75,
-     "edge_ssim_min": 0.9629,
+     "blur_mean": 1.74,
+     "blur_p99": 23.39,
+     "edge_ssim_min": 0.9623,
      "worst_reseed": {
-      "blur_mean": 1.412,
-      "blur_p99": 18.199,
-      "edge_ssim": 0.9703
+      "blur_mean": 1.395,
+      "blur_p99": 18.712,
+      "edge_ssim": 0.9698
      },
-     "pixels": 35486,
+     "pixels": 35501,
      "id": 0,
      "render_floor": {
-      "blur_mean": 0.19,
-      "blur_p99": 2.516,
-      "edge_ssim": 0.9974
+      "blur_mean": 0.15,
+      "blur_p99": 2.091,
+      "edge_ssim": 0.9977
      }
     }
    }
@@ -10094,16 +10094,16 @@
      "blur_p99": 3.0,
      "edge_ssim_min": 0.98,
      "worst_reseed": {
-      "blur_mean": 0.056,
-      "blur_p99": 1.374,
+      "blur_mean": 0.062,
+      "blur_p99": 1.59,
       "edge_ssim": 0.9989
      },
-     "pixels": 21599,
+     "pixels": 21195,
      "id": 1,
      "render_floor": {
-      "blur_mean": 0.114,
-      "blur_p99": 1.685,
-      "edge_ssim": 0.9994
+      "blur_mean": 0.105,
+      "blur_p99": 1.602,
+      "edge_ssim": 0.9996
      }
     },
     "title": {
@@ -10111,32 +10111,32 @@
      "blur_p99": 3.0,
      "edge_ssim_min": 0.98,
      "worst_reseed": {
-      "blur_mean": 0.013,
-      "blur_p99": 0.421,
-      "edge_ssim": 1.0
+      "blur_mean": 0.048,
+      "blur_p99": 1.15,
+      "edge_ssim": 0.9999
      },
      "pixels": 14268,
      "id": 2,
      "render_floor": {
       "blur_mean": 0.078,
-      "blur_p99": 2.045,
+      "blur_p99": 2.04,
       "edge_ssim": 0.9997
      }
     },
     "number": {
-     "blur_mean": 1.53,
-     "blur_p99": 7.48,
+     "blur_mean": 1.76,
+     "blur_p99": 8.49,
      "edge_ssim_min": 0.98,
      "worst_reseed": {
-      "blur_mean": 1.221,
-      "blur_p99": 5.987,
-      "edge_ssim": 0.9926
+      "blur_mean": 1.406,
+      "blur_p99": 6.793,
+      "edge_ssim": 0.9922
      },
-     "pixels": 1674,
+     "pixels": 1820,
      "id": 3,
      "render_floor": {
-      "blur_mean": 0.009,
-      "blur_p99": 0.233,
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
       "edge_ssim": 1.0
      }
     },
@@ -10158,37 +10158,37 @@
      }
     },
     "icons": {
-     "blur_mean": 1.19,
-     "blur_p99": 6.29,
+     "blur_mean": 1.29,
+     "blur_p99": 6.89,
      "edge_ssim_min": 0.98,
      "worst_reseed": {
-      "blur_mean": 0.955,
-      "blur_p99": 5.03,
-      "edge_ssim": 0.9946
+      "blur_mean": 1.032,
+      "blur_p99": 5.514,
+      "edge_ssim": 0.9936
      },
-     "pixels": 4567,
+     "pixels": 4825,
      "id": 5,
      "render_floor": {
-      "blur_mean": 0.027,
-      "blur_p99": 0.589,
+      "blur_mean": 0.007,
+      "blur_p99": 0.192,
       "edge_ssim": 1.0
      }
     },
     "all": {
      "blur_mean": 0.5,
-     "blur_p99": 5.02,
+     "blur_p99": 5.23,
      "edge_ssim_min": 0.98,
      "worst_reseed": {
-      "blur_mean": 0.241,
-      "blur_p99": 4.016,
+      "blur_mean": 0.266,
+      "blur_p99": 4.183,
       "edge_ssim": 0.9957
      },
-     "pixels": 37236,
+     "pixels": 37637,
      "id": 0,
      "render_floor": {
-      "blur_mean": 0.107,
-      "blur_p99": 1.746,
-      "edge_ssim": 0.9993
+      "blur_mean": 0.093,
+      "blur_p99": 1.685,
+      "edge_ssim": 0.9995
      }
     }
    }
@@ -14609,15 +14609,15 @@
     ],
     "regions": {
      "art": {
-      "blur_mean": 1.81,
-      "blur_p99": 25.26,
-      "edge_ssim_min": 0.9489,
+      "blur_mean": 1.8,
+      "blur_p99": 25.28,
+      "edge_ssim_min": 0.9493,
       "worst_reseed": {
-       "blur_mean": 1.445,
-       "blur_p99": 20.205,
-       "edge_ssim": 0.9591
+       "blur_mean": 1.437,
+       "blur_p99": 20.224,
+       "edge_ssim": 0.9594
       },
-      "pixels": 26314,
+      "pixels": 26247,
       "id": 1
      },
      "title": {
@@ -14657,15 +14657,15 @@
       "id": 4
      },
      "icons": {
-      "blur_mean": 2.38,
-      "blur_p99": 17.98,
-      "edge_ssim_min": 0.98,
+      "blur_mean": 2.19,
+      "blur_p99": 21.89,
+      "edge_ssim_min": 0.9776,
       "worst_reseed": {
-       "blur_mean": 1.903,
-       "blur_p99": 14.385,
-       "edge_ssim": 0.9902
+       "blur_mean": 1.756,
+       "blur_p99": 17.514,
+       "edge_ssim": 0.9821
       },
-      "pixels": 2895,
+      "pixels": 2962,
       "id": 5
      },
      "mark": {
@@ -14681,15 +14681,15 @@
       "id": 6
      },
      "all": {
-      "blur_mean": 1.76,
-      "blur_p99": 22.75,
-      "edge_ssim_min": 0.9629,
+      "blur_mean": 1.74,
+      "blur_p99": 23.39,
+      "edge_ssim_min": 0.9623,
       "worst_reseed": {
-       "blur_mean": 1.412,
-       "blur_p99": 18.199,
-       "edge_ssim": 0.9703
+       "blur_mean": 1.395,
+       "blur_p99": 18.712,
+       "edge_ssim": 0.9698
       },
-      "pixels": 35486,
+      "pixels": 35501,
       "id": 0
      }
     }
@@ -18665,11 +18665,11 @@
       "blur_p99": 3.0,
       "edge_ssim_min": 0.98,
       "worst_reseed": {
-       "blur_mean": 0.056,
-       "blur_p99": 1.374,
+       "blur_mean": 0.062,
+       "blur_p99": 1.59,
        "edge_ssim": 0.9989
       },
-      "pixels": 21599,
+      "pixels": 21195,
       "id": 1
      },
      "title": {
@@ -18677,23 +18677,23 @@
       "blur_p99": 3.0,
       "edge_ssim_min": 0.98,
       "worst_reseed": {
-       "blur_mean": 0.013,
-       "blur_p99": 0.421,
-       "edge_ssim": 1.0
+       "blur_mean": 0.048,
+       "blur_p99": 1.15,
+       "edge_ssim": 0.9999
       },
       "pixels": 14268,
       "id": 2
      },
      "number": {
-      "blur_mean": 1.53,
-      "blur_p99": 7.48,
+      "blur_mean": 1.76,
+      "blur_p99": 8.49,
       "edge_ssim_min": 0.98,
       "worst_reseed": {
-       "blur_mean": 1.221,
-       "blur_p99": 5.987,
-       "edge_ssim": 0.9926
+       "blur_mean": 1.406,
+       "blur_p99": 6.793,
+       "edge_ssim": 0.9922
       },
-      "pixels": 1674,
+      "pixels": 1820,
       "id": 3
      },
      "cost": {
@@ -18709,27 +18709,27 @@
       "id": 4
      },
      "icons": {
-      "blur_mean": 1.19,
-      "blur_p99": 6.29,
+      "blur_mean": 1.29,
+      "blur_p99": 6.89,
       "edge_ssim_min": 0.98,
       "worst_reseed": {
-       "blur_mean": 0.955,
-       "blur_p99": 5.03,
-       "edge_ssim": 0.9946
+       "blur_mean": 1.032,
+       "blur_p99": 5.514,
+       "edge_ssim": 0.9936
       },
-      "pixels": 4567,
+      "pixels": 4825,
       "id": 5
      },
      "all": {
       "blur_mean": 0.5,
-      "blur_p99": 5.02,
+      "blur_p99": 5.23,
       "edge_ssim_min": 0.98,
       "worst_reseed": {
-       "blur_mean": 0.241,
-       "blur_p99": 4.016,
+       "blur_mean": 0.266,
+       "blur_p99": 4.183,
        "edge_ssim": 0.9957
       },
-      "pixels": 37236,
+      "pixels": 37637,
       "id": 0
      }
     }
