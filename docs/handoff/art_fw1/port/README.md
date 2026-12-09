@@ -104,3 +104,7 @@ NF1 WEAKENED / TOXIN layout (N = MARK crosshair key icon, E cleanse, S immune, W
 `nf2_cards.js` (chained after NF1; `pk_common.fw_files` reads it, PK_NO_NF2=1 gives NF1). Export: `export_nf2.py` (cards, masks, vectors, bands v2 + v3, icons, sheet).
 refs/icons now has `picto_POWERS` and `picto_TOXIN` (svg, png1x, png2x, icons.json; 135 icons, the other 133 byte-equal), drawn by the wheel icon page with the PIC10 defs of nf1_lib.js.
 Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer takes the clover, MARK is the clover's own pictogram, WILDFIRE not redrawn.
+
+## NF3 (2026-12-08): card texture tiles + recipe (B3d)
+`export_nf3.py bake|check` -> refs/textures/card_zine_grain, card_newsprint, card_wax_skip, card_wax_disp, card_halftone_p6_r135/r15/r16/r17, card_halftone_p55_r16 (1x + @2x) + textures.json `card_*` entries; recipe and audit in CARD_TEXTURES.md
+(no sticker-grain filter exists on the cards; spray stencil = the existing spray_* textures). Check: refs/textures/card_textures_check.json.

@@ -1,0 +1,56 @@
+{
+ "note": "FORTIFY / VIRUS / DRAIN full card SVG (refs/vector/cards) rendered in Edge at 1x over grey 128; filters f11tn, f12_wax, f14_sp replaced by the @2x tiles (feImage, tiled), f9_sh kept (blur+offset, no noise). 'ref' = refs/cards PNG. Noise is not phase-identical (stitched tiles), so mean/p99 are the measure.",
+ "cards": {
+  "FORTIFY": {
+   "full_svg_vs_ref": {
+    "mean_abs": 12.413,
+    "p99": 225.0,
+    "max": 235.0
+   },
+   "tiles_vs_ref": {
+    "mean_abs": 12.735,
+    "p99": 224.0,
+    "max": 235.0
+   },
+   "tiles_vs_full_svg": {
+    "mean_abs": 0.433,
+    "p99": 13.0,
+    "max": 197.0
+   }
+  },
+  "VIRUS": {
+   "full_svg_vs_ref": {
+    "mean_abs": 10.453,
+    "p99": 221.0,
+    "max": 239.0
+   },
+   "tiles_vs_ref": {
+    "mean_abs": 11.089,
+    "p99": 221.0,
+    "max": 239.0
+   },
+   "tiles_vs_full_svg": {
+    "mean_abs": 0.743,
+    "p99": 22.0,
+    "max": 197.0
+   }
+  },
+  "DRAIN": {
+   "full_svg_vs_ref": {
+    "mean_abs": 8.367,
+    "p99": 219.0,
+    "max": 237.0
+   },
+   "tiles_vs_ref": {
+    "mean_abs": 9.055,
+    "p99": 219.0,
+    "max": 237.0
+   },
+   "tiles_vs_full_svg": {
+    "mean_abs": 0.707,
+    "p99": 22.0,
+    "max": 197.0
+   }
+  }
+ }
+}
