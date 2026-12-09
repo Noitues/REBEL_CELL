@@ -167,16 +167,34 @@ static func svg_texture(rel: String, die_cut_px: float = 0.0) -> Texture2D:
 			raw = _simplify_ink_filters(raw)
 			if rel.ends_with("/wedge_st.svg"):
 				raw = _fill_empty_glyphs(raw, rel)
+		var wax: Dictionary = {}
+		var card_id: String = ""
 		if not rel.begins_with("vector/wheel/"):
+			card_id = rel.get_slice("/", 1)
+			raw = FwCardTex.zine_svg(raw, card_id)   # FWB17: zine toner / newsprint ground from the NF3 tiles
 			raw = _drop_grain_rects(raw)
-		var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
-		for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
-			svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
-		if img.load_svg_from_string(svg, 1.0) == OK:
-			img.convert(Image.FORMAT_RGBA8)
+			wax = FwCardTex.wax_split(raw)           # FWB17: the f12_wax group is drawn apart (skip mask + displacement)
+			if not wax.is_empty():
+				raw = String(wax["rest"])
+		if _rasterise(raw, img):
+			if not wax.is_empty():
+				var wax_img := Image.new()
+				if _rasterise(String(wax["iso"]), wax_img):
+					FwCardTex.wax_over(img, wax_img, wax["m"], card_id)
 			tex = ImageTexture.create_from_image(img)
 	_tex_cache[key] = tex
 	return tex
+
+
+## Flattens patterns, drops the spray / mist filters ThorVG cannot run and rasterises one layer text at 1x into `img`.
+static func _rasterise(raw: String, img: Image) -> bool:
+	var svg: String = _flatten_patterns(raw).replace("opacity=\".42\" filter=\"url(#wvMist)\"", "opacity=\"0\"")
+	for sp in ["f14_sp0", "f14_sp1", "f14_sp2"]:
+		svg = svg.replace("filter=\"url(#%s)\"" % sp, "")
+	if img.load_svg_from_string(svg, 1.0) != OK:
+		return false
+	img.convert(Image.FORMAT_RGBA8)
+	return true
 
 
 ## FWB15b: the zine disc of a clover card ends in a full-size `<rect fill="#fff" filter="url(#f11tn...)">` (feTurbulence grain over the black
