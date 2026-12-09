@@ -1386,6 +1386,36 @@
    ],
    "interleaved": false,
    "layers_json": "refs/vector/cards/SHORTCIRCUIT/layers.json"
+  },
+  {
+   "id": "CORRODE",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "numbers",
+    "icons",
+    "marks"
+   ],
+   "interleaved": true,
+   "layers_json": "refs/vector/cards/CORRODE/layers.json"
+  },
+  {
+   "id": "THORNS",
+   "family": "CLOVER",
+   "decomposed": true,
+   "roles": [
+    "zine",
+    "emblems",
+    "title",
+    "icons",
+    "marks",
+    "numbers"
+   ],
+   "interleaved": false,
+   "layers_json": "refs/vector/cards/THORNS/layers.json"
   }
  ]
 }

@@ -10993,6 +10993,247 @@
      }
     }
    }
+  },
+  "card/CORRODE": {
+   "ref": "refs/cards/CORRODE.png",
+   "mask": "refs/cards/CORRODE_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 1.55,
+     "blur_p99": 20.39,
+     "edge_ssim_min": 0.9591,
+     "worst_reseed": {
+      "blur_mean": 1.243,
+      "blur_p99": 16.312,
+      "edge_ssim": 0.9673
+     },
+     "pixels": 25928,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.031,
+      "blur_p99": 0.657,
+      "edge_ssim": 0.9998
+     }
+    },
+    "title": {
+     "blur_mean": 0.66,
+     "blur_p99": 8.94,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.528,
+      "blur_p99": 7.154,
+      "edge_ssim": 0.9962
+     },
+     "pixels": 17004,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.079,
+      "blur_p99": 1.526,
+      "edge_ssim": 0.9997
+     }
+    },
+    "number": {
+     "blur_mean": 2.23,
+     "blur_p99": 12.43,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 1.787,
+      "blur_p99": 9.946,
+      "edge_ssim": 0.9921
+     },
+     "pixels": 1508,
+     "id": 3,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.256,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.31,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8799,
+     "worst_reseed": {
+      "blur_mean": 2.65,
+      "blur_p99": 8.209,
+      "edge_ssim": 0.9039
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.005,
+      "blur_p99": 0.021,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.74,
+     "blur_p99": 16.25,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 2.195,
+      "blur_p99": 12.997,
+      "edge_ssim": 0.9866
+     },
+     "pixels": 2961,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.841,
+      "blur_p99": 4.473,
+      "edge_ssim": 0.9971
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.202,
+      "blur_p99": 1.015,
+      "edge_ssim": 0.9995
+     }
+    },
+    "all": {
+     "blur_mean": 1.64,
+     "blur_p99": 18.61,
+     "edge_ssim_min": 0.9708,
+     "worst_reseed": {
+      "blur_mean": 1.309,
+      "blur_p99": 14.89,
+      "edge_ssim": 0.9766
+     },
+     "pixels": 35453,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.134,
+      "blur_p99": 2.228,
+      "edge_ssim": 0.9994
+     }
+    }
+   }
+  },
+  "card/THORNS": {
+   "ref": "refs/cards/THORNS.png",
+   "mask": "refs/cards/THORNS_id.png",
+   "size_px": [
+    288,
+    288
+   ],
+   "regions": {
+    "art": {
+     "blur_mean": 2.3,
+     "blur_p99": 22.1,
+     "edge_ssim_min": 0.9274,
+     "worst_reseed": {
+      "blur_mean": 1.84,
+      "blur_p99": 17.682,
+      "edge_ssim": 0.9419
+     },
+     "pixels": 28321,
+     "id": 1,
+     "render_floor": {
+      "blur_mean": 0.008,
+      "blur_p99": 0.158,
+      "edge_ssim": 1.0
+     }
+    },
+    "title": {
+     "blur_mean": 1.63,
+     "blur_p99": 15.22,
+     "edge_ssim_min": 0.9449,
+     "worst_reseed": {
+      "blur_mean": 1.302,
+      "blur_p99": 12.176,
+      "edge_ssim": 0.9559
+     },
+     "pixels": 18444,
+     "id": 2,
+     "render_floor": {
+      "blur_mean": 0.006,
+      "blur_p99": 0.093,
+      "edge_ssim": 1.0
+     }
+    },
+    "cost": {
+     "blur_mean": 3.32,
+     "blur_p99": 10.26,
+     "edge_ssim_min": 0.8798,
+     "worst_reseed": {
+      "blur_mean": 2.653,
+      "blur_p99": 8.21,
+      "edge_ssim": 0.9038
+     },
+     "pixels": 720,
+     "id": 4,
+     "render_floor": {
+      "blur_mean": 0.007,
+      "blur_p99": 0.034,
+      "edge_ssim": 1.0
+     }
+    },
+    "icons": {
+     "blur_mean": 2.96,
+     "blur_p99": 14.93,
+     "edge_ssim_min": 0.9788,
+     "worst_reseed": {
+      "blur_mean": 2.369,
+      "blur_p99": 11.943,
+      "edge_ssim": 0.983
+     },
+     "pixels": 1520,
+     "id": 5,
+     "render_floor": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     }
+    },
+    "mark": {
+     "blur_mean": 0.5,
+     "blur_p99": 3.0,
+     "edge_ssim_min": 0.98,
+     "worst_reseed": {
+      "blur_mean": 0.0,
+      "blur_p99": 0.0,
+      "edge_ssim": 1.0
+     },
+     "pixels": 720,
+     "id": 6,
+     "render_floor": {
+      "blur_mean": 0.021,
+      "blur_p99": 0.078,
+      "edge_ssim": 1.0
+     }
+    },
+    "all": {
+     "blur_mean": 2.91,
+     "blur_p99": 23.66,
+     "edge_ssim_min": 0.9163,
+     "worst_reseed": {
+      "blur_mean": 2.328,
+      "blur_p99": 18.924,
+      "edge_ssim": 0.933
+     },
+     "pixels": 31846,
+     "id": 0,
+     "render_floor": {
+      "blur_mean": 0.015,
+      "blur_p99": 0.227,
+      "edge_ssim": 0.9995
+     }
+    }
+   }
   }
  },
  "v2": {
@@ -19316,6 +19557,182 @@
        "edge_ssim": 0.9916
       },
       "pixels": 36927,
+      "id": 0
+     }
+    }
+   },
+   "card/CORRODE": {
+    "ref": "refs/cards/CORRODE.png",
+    "mask": "refs/cards/CORRODE_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 1.55,
+      "blur_p99": 20.39,
+      "edge_ssim_min": 0.9591,
+      "worst_reseed": {
+       "blur_mean": 1.243,
+       "blur_p99": 16.312,
+       "edge_ssim": 0.9673
+      },
+      "pixels": 25928,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 0.66,
+      "blur_p99": 8.94,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.528,
+       "blur_p99": 7.154,
+       "edge_ssim": 0.9962
+      },
+      "pixels": 17004,
+      "id": 2
+     },
+     "number": {
+      "blur_mean": 2.23,
+      "blur_p99": 12.43,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 1.787,
+       "blur_p99": 9.946,
+       "edge_ssim": 0.9921
+      },
+      "pixels": 1508,
+      "id": 3
+     },
+     "cost": {
+      "blur_mean": 3.31,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8799,
+      "worst_reseed": {
+       "blur_mean": 2.65,
+       "blur_p99": 8.209,
+       "edge_ssim": 0.9039
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.74,
+      "blur_p99": 16.25,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 2.195,
+       "blur_p99": 12.997,
+       "edge_ssim": 0.9866
+      },
+      "pixels": 2961,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 1.64,
+      "blur_p99": 18.61,
+      "edge_ssim_min": 0.9708,
+      "worst_reseed": {
+       "blur_mean": 1.309,
+       "blur_p99": 14.89,
+       "edge_ssim": 0.9766
+      },
+      "pixels": 35453,
+      "id": 0
+     }
+    }
+   },
+   "card/THORNS": {
+    "ref": "refs/cards/THORNS.png",
+    "mask": "refs/cards/THORNS_id.png",
+    "size_px": [
+     288,
+     288
+    ],
+    "regions": {
+     "art": {
+      "blur_mean": 2.3,
+      "blur_p99": 22.1,
+      "edge_ssim_min": 0.9274,
+      "worst_reseed": {
+       "blur_mean": 1.84,
+       "blur_p99": 17.682,
+       "edge_ssim": 0.9419
+      },
+      "pixels": 28321,
+      "id": 1
+     },
+     "title": {
+      "blur_mean": 1.63,
+      "blur_p99": 15.22,
+      "edge_ssim_min": 0.9449,
+      "worst_reseed": {
+       "blur_mean": 1.302,
+       "blur_p99": 12.176,
+       "edge_ssim": 0.9559
+      },
+      "pixels": 18444,
+      "id": 2
+     },
+     "cost": {
+      "blur_mean": 3.32,
+      "blur_p99": 10.26,
+      "edge_ssim_min": 0.8798,
+      "worst_reseed": {
+       "blur_mean": 2.653,
+       "blur_p99": 8.21,
+       "edge_ssim": 0.9038
+      },
+      "pixels": 720,
+      "id": 4
+     },
+     "icons": {
+      "blur_mean": 2.96,
+      "blur_p99": 14.93,
+      "edge_ssim_min": 0.9788,
+      "worst_reseed": {
+       "blur_mean": 2.369,
+       "blur_p99": 11.943,
+       "edge_ssim": 0.983
+      },
+      "pixels": 1520,
+      "id": 5
+     },
+     "mark": {
+      "blur_mean": 0.5,
+      "blur_p99": 3.0,
+      "edge_ssim_min": 0.98,
+      "worst_reseed": {
+       "blur_mean": 0.0,
+       "blur_p99": 0.0,
+       "edge_ssim": 1.0
+      },
+      "pixels": 720,
+      "id": 6
+     },
+     "all": {
+      "blur_mean": 2.91,
+      "blur_p99": 23.66,
+      "edge_ssim_min": 0.9163,
+      "worst_reseed": {
+       "blur_mean": 2.328,
+       "blur_p99": 18.924,
+       "edge_ssim": 0.933
+      },
+      "pixels": 31846,
       "id": 0
      }
     }

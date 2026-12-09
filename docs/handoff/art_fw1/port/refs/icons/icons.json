@@ -74,6 +74,15 @@
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
+   "name": "picto_CHARGED",
+   "group": "picto",
+   "key": "CHARGED",
+   "nm": "CHARGED",
+   "cat": "STATUS",
+   "option": "ruled",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
    "name": "picto_CLEANSE",
    "group": "picto",
    "key": "CLEANSE",
@@ -107,6 +116,15 @@
    "nm": "CORP WEDGE",
    "cat": "ATTACK",
    "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_CORRODE",
+   "group": "picto",
+   "key": "CORRODE",
+   "nm": "CORRODE",
+   "cat": "STATUS",
+   "option": "ruled",
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
@@ -674,6 +692,15 @@
    "nm": "TARGETS",
    "cat": "ATTACK",
    "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
+   "name": "picto_THORNS",
+   "group": "picto",
+   "key": "THORNS",
+   "nm": "THORNS",
+   "cat": "DEFEND",
+   "option": "ruled",
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {

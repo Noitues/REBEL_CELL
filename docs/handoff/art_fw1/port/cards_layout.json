@@ -17241,6 +17241,395 @@
      "frame_y": -160.0
     }
    ]
+  },
+  {
+   "id": "CORRODE",
+   "name": "CORRODE",
+   "family": "CLOVER",
+   "title_colour": "#e9f2ff",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": null,
+   "cw": null,
+   "v": [
+    "@CORRODE",
+    "@IMMUNE",
+    "@CLEANSE",
+    "\u00d72"
+   ],
+   "ctok": [],
+   "rows": null,
+   "line": "",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "CORRODE",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 0,
+     "cy": 0,
+     "scale": 1,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      220.09,
+      220.29
+     ],
+     "colour": "#b052ff",
+     "slot": "free",
+     "frame_x": -232.3,
+     "frame_y": -232.3
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "CORRODE",
+      "fs": 48.92086330935252,
+      "col": "#e9f2ff",
+      "rot": -28,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": -28,
+     "bbox": [
+      67.95,
+      90.15,
+      154.31,
+      108.72
+     ],
+     "colour": "#e9f2ff",
+     "size": 30.33,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 2,
+     "kind": "number",
+     "parent": 0,
+     "args": {
+      "value": "\u00d72",
+      "x": -128,
+      "y": 2,
+      "w": 78,
+      "h": 76,
+      "style": "sten",
+      "col": "#b052ff"
+     },
+     "cx": 64.64,
+     "cy": 145.24,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      41.59,
+      115.29,
+      46.11,
+      57
+     ],
+     "colour": "#b052ff",
+     "size": 47.12,
+     "slot": "leaf_STATUS",
+     "frame_x": -128.0,
+     "frame_y": 2.0
+    },
+    {
+     "i": 3,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "CLEANSE",
+      "x": 128,
+      "y": 4,
+      "s": 72
+     },
+     "cx": 223.36,
+     "cy": 146.48,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      204.61,
+      127.73,
+      37.5,
+      37.5
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_HEAL",
+     "frame_x": 128.0,
+     "frame_y": 4.0
+    },
+    {
+     "i": 4,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "IMMUNE",
+      "x": 0,
+      "y": 128,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 223.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      130.16,
+      209.52,
+      27.68,
+      27.68
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 128.0
+    },
+    {
+     "i": 5,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "CORRODE",
+      "x": 2,
+      "y": -122,
+      "s": 66
+     },
+     "cx": 145.24,
+     "cy": 68.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      127.24,
+      49.54,
+      36.01,
+      36.01
+     ],
+     "colour": "#ffffff",
+     "size": 40.92,
+     "slot": "leaf_ATTACK",
+     "frame_x": 2.0,
+     "frame_y": -122.0
+    },
+    {
+     "i": 6,
+     "kind": "mark",
+     "parent": 0,
+     "args": {
+      "key": "PLAYER",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 7,
+     "kind": "cost",
+     "parent": 0,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
+  },
+  {
+   "id": "THORNS",
+   "name": "THORNS",
+   "family": "CLOVER",
+   "title_colour": "#e9f2ff",
+   "cost": "1",
+   "timing": "",
+   "kind": "BUFF",
+   "mult": "",
+   "dur": "",
+   "ne": "ENEMY",
+   "cw": null,
+   "v": [
+    "",
+    "@THORNS",
+    "",
+    ""
+   ],
+   "ctok": [],
+   "rows": null,
+   "line": "",
+   "elements": [
+    {
+     "i": 0,
+     "kind": "art",
+     "parent": null,
+     "args": {
+      "id": "THORNS",
+      "x": 0,
+      "y": 0
+     },
+     "cx": 0,
+     "cy": 0,
+     "scale": 1,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      220.09,
+      224.56
+     ],
+     "colour": "#0d0e12",
+     "slot": "free",
+     "frame_x": -232.3,
+     "frame_y": -232.3
+    },
+    {
+     "i": 1,
+     "kind": "title",
+     "parent": 0,
+     "args": {
+      "text": "THORNS",
+      "fs": 56.903765690376574,
+      "col": "#e9f2ff",
+      "rot": -28,
+      "x": 0,
+      "y": 0
+     },
+     "cx": 144,
+     "cy": 144,
+     "scale": 0.62,
+     "rot_deg": -28,
+     "bbox": [
+      66.14,
+      87.04,
+      158.61,
+      115.67
+     ],
+     "colour": "#e9f2ff",
+     "size": 35.28,
+     "slot": "centre",
+     "frame_x": 0.0,
+     "frame_y": 0.0
+    },
+    {
+     "i": 2,
+     "kind": "picto",
+     "parent": 0,
+     "args": {
+      "key": "THORNS",
+      "x": 0,
+      "y": 128,
+      "s": 72
+     },
+     "cx": 144,
+     "cy": 223.36,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      126.14,
+      208.18,
+      36.92,
+      39.42
+     ],
+     "colour": "#ffffff",
+     "size": 44.64,
+     "slot": "leaf_DEFEND",
+     "frame_x": 0.0,
+     "frame_y": 128.0
+    },
+    {
+     "i": 3,
+     "kind": "mark",
+     "parent": 0,
+     "args": {
+      "key": "ENEMY",
+      "x": 166,
+      "y": -166,
+      "s": 1
+     },
+     "cx": 246.92,
+     "cy": 41.08,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      237.19,
+      23.23,
+      19.46,
+      35.71
+     ],
+     "colour": null,
+     "size": 0.62,
+     "slot": "NE",
+     "frame_x": 166.0,
+     "frame_y": -166.0
+    },
+    {
+     "i": 4,
+     "kind": "cost",
+     "parent": 0,
+     "args": {
+      "value": "1",
+      "x": -158,
+      "y": -160,
+      "s": 0.82
+     },
+     "cx": 46.04,
+     "cy": 44.8,
+     "scale": 0.62,
+     "rot_deg": 0,
+     "bbox": [
+      36.56,
+      23.04,
+      15,
+      44.79
+     ],
+     "colour": "#1f3c96",
+     "size": 0.51,
+     "slot": "NW",
+     "frame_x": -158.0,
+     "frame_y": -160.0
+    }
+   ]
   }
  ],
  "tolerances": {

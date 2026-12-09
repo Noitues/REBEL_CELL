@@ -144,3 +144,23 @@ Note for WILDFIRE: its face still uses +SWORD for "EXPOSED"; if the designer tak
 - **refs/icons**: new `picto_EXPOSED` (svg, png1x, png2x, icons.json; 136 icons, the other 135 byte-equal). Same look as the other pictos. `PIC10.EXPOSED` is defined in fw1 `nf7_cards.js`, status "ruled".
 - Re-exported with `export_nf7.py` (layout, cards, masks, vectors, bands for EXPOSED + WILDFIRE; `--only icons` for the picto). Every other card file is unchanged. `pk_common.fw_files` reads the NF7 chain (PK_NO_NF7=1 gives NF6).
 - Generator: fw1 `nf7_cards.js`, `build_nf7.py` (`NF7_KIT_FILES`). refs/pictos (the NF1 picto sheet) is not touched. Sheet: D:/rc_tmp/critic/nf7/sheet.png (`export_nf7.py --only sheet` after fw1 `build_nf7.py --out D:/rc_tmp/critic/nf7`).
+
+## NF8 (2026-12-09): v22 CORRODE + THORNS cards, three pictograms, three wheel status stickers — nf8, designer "make them"
+- **Kit is 87 cards**: `CORRODE` (86) and `THORNS` (87) appended; the other 85 entries in cards_layout.json, cards_layers.json, refs/cards, refs/vector/cards and bands are unchanged (only appended).
+- **CORRODE**: status clover like WEAKENED / TOXIN / EXPOSED (N = the CORRODE glyph, E CLEANSE, S IMMUNE, W x2, the v22 lobes +1 / IMMUNE / CLEANSE / x2). Glyph in the VIRUS colour (category STATUS, as the biohazard).
+- **THORNS**: the COUNTERMEASURE layout (clover, DEFEND lobe only, ENEMY mark because it fires during corp attacks). The DEFEND lobe is the THORNS glyph alone; the amount "1" is implied exactly as the JAM ATTACKER lobe of COUNTERMEASURE implies JAM 1 (no number drawn).
+- **Pictograms** (refs/icons: svg, png1x, png2x, icons.json; 139 icons, the other 136 byte-equal; none looks like an existing picto):
+  `CORRODE` = metal plate with two big acid bites in its top edge and a drop falling in (STATUS, VIRUS colour); `THORNS` = bramble stem with three thorns pointing out (DEFEND);
+  `CHARGED` = full battery cell, three charge bars (STATUS; the TIME BOMB waiting wedge, both sides). CHARGED has no card of its own; it is the wheel state sticker glyph.
+  `PIC10.*` is defined in fw1 `nf8_pictos.js`, status "ruled".
+- **Wheel status stickers** (refs/vector/wheel/stickers/, layers.json = index, `<name>.svg` full, `<name>/<role>.svg` parts, `png/<name>.png` at 2x): the existing `statusWV` look from wv1 `wv1_lib.js`, nothing redefined.
+  Filled = harms: CORRODE (black face, hot-red rim, white glyph, as VIRUS / JAM / MARK). Hollow = helps: THORNS and CHARGED (white face, cyan glyph; print style = cyan outline on dark plate, as the block / immune stickers).
+  Names `<KIND>_<style>_<tag>`: style `slap` (ours) or `print` (corp), tag `n1` / `n2` (stack number) or `nocount`. CORRODE and THORNS are counts (stack number drawn); CHARGED is a wedge state, not a count: `CHARGED_*_nocount` is the one to use, `CHARGED_*_n1` exists only for a count if the designer wants one. VIRUS `n1` is included for comparison.
+  Roles in paint order: slap = shadow (die-cut paper border + drop shadow), body, icon, count; print = body, icon, count. The count is `<text>` (Godot drops text: draw it from `parts[].attrs`: x, y, font size, family, fill, anchor).
+  svgs are centred on the sticker centre (box_px, face sticker_size_px 70 x 42 with a count, 46 x 42 without); the slap tilt (+-6 deg, random per sticker) is `tilt_transform` and is already in the full svg, not in the part svgs.
+- **How Godot places them** (same rule as the existing stickers, wv1 `wv1_pages.js`): they sit in the wedge_st layer. Per wedge, list its statuses in this order: harms (VIRUS, JAM, MARK, CORRODE), block, immune, then the helps (THORNS, CHARGED).
+  Position = wheel centre + rSt along the wedge's angle (rSt about 228 px in the 1920 x 1080 stills, wv1_pages.js `rSt` is 226-250 by wheel style); with n stickers each is offset by (m - (n-1)/2) * 15.5 degrees along the rim and drawn at scale 1 (one sticker) or 0.8 (two or more). Ours use `slap`, corp use `print`.
+  Layer order inside wedge_st is by that list (later on top). refs/wheel/idle stills are unchanged (no wedge there carries the new statuses): the sheet composites them for the look only.
+- **Not drawn (no wheel sticker exists yet)**: WEAKENED, TOXIN and EXPOSED. The wheel draws only VIRUS, JAM, MARK (harms) and block / immune; `SGLY` in wv1_lib.js has no entry for them.
+- Re-exported with `export_nf8.py` (layout, cards, masks, vectors, bands for CORRODE + THORNS; `--only icons` for the pictos; `--only stickers`). `pk_common.fw_files` reads the NF8 chain (PK_NO_NF8=1 gives NF7).
+- Generators: fw1 `nf8_pictos.js`, `nf8_cards.js`, `build_nf8.py` (`NF8_KIT_FILES`); wv1 `nf8_stickers.js`, `build_nf8_wheel.py`. Sheet: D:/rc_tmp/critic/nf8/sheet.png (`export_nf8.py --only sheet`).
