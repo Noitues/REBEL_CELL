@@ -19610,3 +19610,8 @@ JAM icon is #1fe0ff and the MARK icon #ff7f9f. Port: imported by FWB24 (items 7-
 `StreetSession.finish_fight` adds the amount to `unb_credits` for a WON four-wedge fight (elite / rack nodes pay the elite amount; boss nodes
 and losses pay 0) and records it as `credWin` on the fight record. It stacks with the fight's own HEADHUNTER / TILL credits. Takeover unchanged.
 Tests in `test_fwb16_loot.gd`.
+
+## 2026-12-09 FWB24: crowded wedge chips in one column; NF10 harm colors
+- `FwWheelSvg.chip_slot`: one chip unchanged (RA.st); two or more stand in one column on the wedge's center line, first chip CHIP_RIM_INSET (30) inside R1, each next CHIP_STEP (46) x scale toward the hub; scale 1.0 for 2-3 chips, CHIP_SCALE_MANY 0.8 above 3. Test: `test_fwb24_chip_column` (1..6 chips stay inside the 14.4 deg half-angle, 4 chips clear the hub; 5-6 chips reach the hub edge).
+- Chips cover the wedge's attack icon and value when 3+ stand there (the HP box stays clear); reported with the capture, no new rule invented.
+- Art NF10 imported (art-pass a67609a9): VIRUS / CORRODE purple #b052ff, EXPOSED #ff7f9f. The counted, non-immune VIRUS chip now draws the kit sticker (was the generator glyph, so it could not take the purple). JAM icon #1fe0ff, MARK icon #ff7f9f are named constants in FwWheelSvg (ICON_JAM / ICON_MARK). Capture tool: tools/fw_lab/fw_chips_capture.tscn.

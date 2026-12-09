@@ -9,6 +9,12 @@ extends RefCounted
 ## is FwWheelPen (FWB7), drawn as role forecast_pen when the model carries "reach"; SEND IT fx (FwSenditFx), ui. Pure string building: no Node, no state change.
 
 const GLYPHS_PATH := "res://scripts/ui/fw/wheel_glyphs.json"
+const CHIP_STEP := 46.0         ## FWB24: chip height at scale 1 (face 42 + border); the column steps by this x the chip scale
+const CHIP_RIM_INSET := 30.0    ## FWB24: the first chip's center sits this far inside the wedge rim R1
+const CHIP_FULL_MAX := 3        ## FWB24: up to this many chips keep scale 1.0
+const CHIP_SCALE_MANY := 0.8    ## FWB24: scale above CHIP_FULL_MAX chips
+const ICON_JAM := "#1fe0ff"     ## art NF10 (designer 1A): the JAM sticker icon in its family color
+const ICON_MARK := "#ff7f9f"    ## art NF10: the MARK sticker icon (red 40 % toward white)
 const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## FW.STAT, chip order
 const NEEDLES: Array[int] = [0, 4, 8]                   ## FW.NEEDLES
 const WEDGE_ROLES: Array[String] = ["wedge_paper", "wedge_ink", "wedge_inkPen", "wedge_st"]
@@ -187,12 +193,11 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	# stickers: status chips at RA.st, buff tags on the rim
 	var st := ""
 	var cs: Array = chips(w)
-	var sc: float = 0.8 if cs.size() > 1 else 1.0
 	for mi in cs.size():
 		var c: Array = cs[mi]
-		var off: float = (mi - (cs.size() - 1) / 2.0) * 15.5 if cs.size() > 1 else 0.0
-		var sp: Vector2 = _p(cx, cy, float(ra["st"]), a + off)
-		st += status_sticker(sp.x, sp.y, String(c[0]), c[1], String(sa["sticker"]) if ours else "print", "A2%d_%d" % [i, mi], bool(c[2]), sc)
+		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1)
+		var sp: Vector2 = _p(cx, cy, float(lay["r"]), a)
+		st += status_sticker(sp.x, sp.y, String(c[0]), c[1], String(sa["sticker"]) if ours else "print", "A2%d_%d" % [i, mi], bool(c[2]), float(lay["sc"]))
 	var bs: Array = []
 	for b in w.get("buffs", []) as Array:
 		if not FwPlay.MODE_SD.has(String(b)):   # FWB15b (designer G7, icon only): a mode card shows as the wedge's type icon, never as a tag with its id
@@ -209,6 +214,16 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 		if String(pair[1]) != "":
 			out[pair[0]] = ("<g filter=\"url(#wvWax)\"><g>%s</g></g>" if pair[0] == "wedge_inkPen" else "<g>%s</g>") % pair[1]
 	return out
+
+
+## FWB24 chip slot `mi` of `n` on a wedge: {r: radius on the wedge's center line, sc: scale}. One chip sits at `r_st` (RA.st), unchanged.
+## Two or more stand in one column on the center line: the first at the outer slot (CHIP_RIM_INSET inside the rim `r1`), each next one
+## CHIP_STEP x scale nearer the hub; scale 1.0 for 2-3 chips, CHIP_SCALE_MANY above 3.
+static func chip_slot(n: int, mi: int, r_st: float, r1: float) -> Dictionary:
+	if n <= 1:
+		return {"r": r_st, "sc": 1.0}
+	var sc: float = CHIP_SCALE_MANY if n > CHIP_FULL_MAX else 1.0
+	return {"r": r1 - CHIP_RIM_INSET - mi * CHIP_STEP * sc, "sc": sc}
 
 
 ## A STATUS wedge with nothing to apply (FW.info idle): no status buff on it, no REFLECT, and not a corp wedge under a needle (that one
@@ -311,7 +326,7 @@ static func _wedge_at(m: Dictionary, idx: int) -> Dictionary:
 
 ## One status sticker (style slap = ours, print = corp).
 static func status_sticker(x: float, y: float, k: String, n: Variant, style: String, seed: String, imm: bool, sc: float) -> String:
-	if FwWheelKitSticker.handles(k):
+	if FwWheelKitSticker.handles(k) or (k == "VIRUS" and n != null and not imm):   # NF10: the kit's VIRUS sticker carries the purple icon
 		var kr: FwRng8 = FwRng8.keyed("wv1st" + seed + k)
 		var kt: float = (kr.next() - 0.5) * 12 if style == "slap" else 0.0
 		return "<g transform=\"translate(%s,%s)\">%s</g>" % [f1(x), f1(y), FwWheelKitSticker.sticker(k, n, style, sc, kt)]
@@ -339,13 +354,20 @@ static func status_sticker(x: float, y: float, k: String, n: Variant, style: Str
 	var s := ""
 	if style == "print":
 		s += "<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"3\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.6\"/>" % [js(-w / 2), js(-h / 2), js(w), js(h), "#2a0b12" if harm else "#0a2430", wv["bad"] if harm else wv["corp"]]
-		s += icon.call("#ff8091" if harm else String(wv["corp"]), "#000") + cnt.call("#ff8091" if harm else "#bff3ff", String(fonts["FMONO"]))
+		s += icon.call(_harm_icon("#ff8091" if harm else String(wv["corp"]), k, imm), "#000") + cnt.call("#ff8091" if harm else "#bff3ff", String(fonts["FMONO"]))
 	else:
 		var bd: float = 4 * sc
 		s += "<g filter=\"url(#wvShadow)\"><rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"%s\" fill=\"%s\"/></g>" % [js(-w / 2 - bd), js(-h / 2 - bd), js(w + 2 * bd), js(h + 2 * bd), js(10 * sc), wv["paper"]]
 		s += "<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" rx=\"%s\" fill=\"%s\" stroke=\"%s\" stroke-width=\"%s\"/>" % [js(-w / 2), js(-h / 2), js(w), js(h), js(7 * sc), "#120a0e" if harm else "#ffffff", wv["bad"] if harm else wv["corp"], js(3 * sc)]
-		s += icon.call("#fff" if harm else String(wv["corp"]), "#000" if harm else String(wv["ink"])) + cnt.call("#fff" if harm else String(wv["ink"]), "")
+		s += icon.call(_harm_icon("#fff" if harm else String(wv["corp"]), k, imm), "#000" if harm else String(wv["ink"])) + cnt.call("#fff" if harm else String(wv["ink"]), "")
 	return "<g transform=\"translate(%s,%s) rotate(%s)\">%s</g>" % [f1(x), f1(y), fx(tilt, 1), s]
+
+
+## NF10: the icon fill of a JAM / MARK sticker (not immune), `fallback` otherwise.
+static func _harm_icon(fallback: String, k: String, imm: bool) -> String:
+	if imm:
+		return fallback
+	return ICON_JAM if k == "JAM" else (ICON_MARK if k == "MARK" else fallback)
 
 
 ## One buff tag on the rim (a slap sticker for ours, a printed label for the corp; sig = the corp signature).

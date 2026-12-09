@@ -2,7 +2,7 @@ class_name FwWheelKitSticker
 extends RefCounted
 ## FWB21: the NF8 / NF9 wheel status stickers (CORRODE, WEAKENED, TOXIN, EXPOSED = harms; THORNS, CHARGED = helps) drawn from the
 ## kit's role parts (kit/vector/wheel/stickers: shadow, body, icon; the count is `<text>`, drawn here from the part's attrs). Glyph and face
-## colours are the kit's, never typed here. Placement is the chip rule of FwWheelSvg (wedge_st, rSt, 15.5 deg apart, scale 0.8 for 2+).
+## colours are the kit's, never typed here. Placement is the chip rule of FwWheelSvg.chip_slot (FWB24): one chip at rSt; two or more in ONE column on the wedge's center line, the first near the rim, each next one chip height toward the hub, scale 1.0 for 2-3 chips and 0.8 above 3.
 
 const DIR := "vector/wheel/stickers/"
 const HARMS: Array[String] = ["CORRODE", "WEAKENED", "TOXIN", "EXPOSED"]   ## after VIRUS / JAM / MARK, kit order
