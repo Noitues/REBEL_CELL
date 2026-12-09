@@ -1,5 +1,15 @@
 # OVERNIGHT 2026-12-08 (art lane, orchestrator session 4dfa2e73)
 
+## Morning report
+1. Open: in-game fight capture D:/rc_tmp/captures/fwb_art/sheet.png (9 frames, real campaign), all faces as Godot draws them
+   D:/rc_tmp/captures/fwb_art/faces.png, new faces D:/rc_tmp/critic/nf1/sheet.png, EXPOSED choice D:/rc_tmp/critic/nf2/sheet.png.
+2. Done: NF1 (20 new faces, kit 85 cards), NF2 (EXPOSED_V21 proposal, POWERS + TOXIN icons), port capture reviewed.
+   Not done: B3d textures (port lane, as ruled). Sent to the port as bugs: Godot drops the black zine centre on every clover card
+   (white disc instead; worst on COUNTERMEASURE, RAMPAGE); the wheel shows the internal id "SIGMODE".
+3. Defaults taken (DECISIONS 2026-12-08 NF1, NF2): families and pictures of the 20 new cards; two new icons; EXPOSED kept locked.
+4. Questions for the designer (sheet in the closing message of session 4dfa2e73): EXPOSED swap; power rings alike in the hand;
+   end panel; empty left side; hand card size.
+
 Goal: card faces for every card in the four-wedge export v21 that has no locked face, in the locked style (pillar 6), ready for the morning in-game review.
 Deliverable at 08:00: proposal sheet D:/rc_tmp/critic/nf1/sheet.png + the faces in the port kit (marked "OVERNIGHT default, designer to confirm").
 In scope: NF1 brief (docs/handoff/art_fw1/briefs/NF1.md): 14 Q cards, GLITCH, WEAKENED / TOXIN / EXPLOIT / SIDE EFFECT / SHORT CIRCUIT, and a check of AMP, OVERCLOCK, RANGE, SPIKE against their v21 face text.
