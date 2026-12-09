@@ -157,7 +157,9 @@ func test_stun_cancels_one_protocol_then_cools_down() -> void:
 	var t := _after(s, func(x: TakeoverState) -> void: x.segs[4].st["STUN"] = 1)
 	assert_lt(base.segs[3].hp, 20, "the pointed corp TURRET hits your neighbor")
 	# the corp NODEs hit it too (both runs alike): STUN takes exactly the TURRET's hit away
-	assert_eq(t.segs[3].hp - base.segs[3].hp, int(s.cfg.pro["turret"]), "STUNned the TURRET does not hit")
+	# SY35 (corpAllAct 1): the pointed corp TURRET acts pointed_acts times, a STUN stops every one of them
+	var acts: int = maxi(1, s.cfg.pointed_acts) if C.lv("corpAllAct") != 0 else 1
+	assert_eq(t.segs[3].hp - base.segs[3].hp, int(s.cfg.pro["turret"]) * acts, "STUNned the TURRET does not hit")
 	assert_false(int(t.segs[4].st.get("STUN", 0)) > 0, "STUN is used")
 	assert_eq(int(t.segs[4].st.get("STUNCD", 0)), C.lv("stStunCd") - 1, "the cooldown started and ticked once")
 
