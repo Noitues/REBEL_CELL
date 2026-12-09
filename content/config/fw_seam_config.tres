@@ -37,7 +37,7 @@ enemy_by_arch = {
 "warden": "warden"
 }
 enemy_default = "intake"
-enemy_elite = "warden"
+elite_integrity_malus = 3
 integrity_scale = 15
 starter_deck = PackedStringArray("AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE")
 family_dir = "res://content/fourwedge/family/"

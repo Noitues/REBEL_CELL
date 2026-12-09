@@ -57,8 +57,8 @@ func test_enemy_pick_is_the_table_and_deterministic() -> void:
 	assert_eq(FwStreetAdapter.enemy_for(_node(1, StreetNodeState.T_FIGHT, "purge"), seam), "purge")
 	assert_eq(FwStreetAdapter.enemy_for(_node(2, StreetNodeState.T_FIGHT, "swarm"), seam), "sepsis")
 	assert_eq(FwStreetAdapter.enemy_for(_node(2, StreetNodeState.T_FIGHT, "no_such_wheel"), seam), seam.enemy_default)
-	assert_eq(FwStreetAdapter.enemy_for(_node(2, StreetNodeState.T_ELITE, "swarm"), seam), seam.enemy_elite)
-	assert_eq(FwStreetAdapter.enemy_for(_node(9, StreetNodeState.T_RACK, "purge"), seam), seam.enemy_elite)
+	assert_eq(FwStreetAdapter.enemy_for(_node(2, StreetNodeState.T_ELITE, "swarm"), seam), "sepsis", "FWB16: an elite node uses the same wheel table")
+	assert_eq(FwStreetAdapter.enemy_for(_node(9, StreetNodeState.T_RACK, "firewall"), seam), "firebreak", "FWB16: so does a rack node")
 	for arch in seam.enemy_by_arch.keys():  # every wheel maps to a shipped enemy, the same one every time
 		var e1: String = FwStreetAdapter.enemy_for(_node(4, StreetNodeState.T_FIGHT, arch), seam)
 		assert_true(content.enemies.has(e1), "%s -> %s" % [arch, e1])

@@ -32,6 +32,9 @@ var boss: bool = false
 ## SY32 (C8, page `offer.tbl`): the offer-table context {type, tier} of a payload reward (lever rarity5Rule); a reroll and a second
 ## PACK RAT offer roll the same row. {} = the old weighted draw.
 var tbl: Dictionary = {}
+## FWB16 (G1b): a four-wedge fight's reward: {enemy, elite}. The cards are four-wedge card ids rolled from that enemy's loot table (a
+## reroll and a second PACK RAT offer roll the same table); taking one adds it to the operative's `fw_cards`. {} = a Takeover offer.
+var loot: Dictionary = {}
 # shop
 var buy: PackedStringArray = PackedStringArray()
 var free_used: bool = false
@@ -79,4 +82,6 @@ func digest() -> Dictionary:
 		r["supply"] = true
 	if not tbl.is_empty():
 		r["tbl"] = tbl.duplicate()
+	if not loot.is_empty():
+		r["loot"] = loot.duplicate()  # FWB16: only a four-wedge fight's reward writes it
 	return r

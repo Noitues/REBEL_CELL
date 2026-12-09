@@ -130,7 +130,9 @@ static func pool(cls: String, kind: String) -> Array:
 	return out
 
 
-## The pool of an offer (page g1PoolFor): the class's signatures; the minors; the majors not owned and not waiting in another offer.
+## The pool of an offer (page g1PoolFor): the class's signatures; the minors and the majors not owned and not waiting in another offer.
+## FWB16 (G6 C, designer 2026-12-08): a sticker the operative already holds is never offered again, a minor included (it used to stack).
+## A pool that empties offers nothing (the roll's loops stop, as they always did when the majors ran out).
 static func pool_for(o: Dictionary, kind: String, waiting: Dictionary = {}) -> Array:
 	if kind == KIND_SIGNATURE:
 		var sigs: Array = []
@@ -140,9 +142,9 @@ static func pool_for(o: Dictionary, kind: String, waiting: Dictionary = {}) -> A
 				sigs.append(String(id))
 		IdSort.sort_ids(sigs)
 		return sigs
-	if kind == KIND_MINOR:
-		return pool(String(o.get("cls", "")), KIND_MINOR)
 	var tal: Array = o.get("tal", [])
+	if kind == KIND_MINOR:
+		return pool(String(o.get("cls", "")), KIND_MINOR).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
 	return pool(String(o.get("cls", "")), KIND_MAJOR).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
 
 
@@ -181,6 +183,8 @@ static func roll(s: BRaidState, o: Dictionary) -> Array:
 	for off in o.get("offers", []):
 		for e in off:
 			waiting[String(e["k"])] = true
+			for m in e.get("m", []):
+				waiting[String(m)] = true  # FWB16: a minor waiting in another offer is not offered again either
 	if int(tg) == -1:
 		var p: Array = pool_for(o, KIND_SIGNATURE)
 		while out.size() < ofn and not p.is_empty():
@@ -189,7 +193,7 @@ static func roll(s: BRaidState, o: Dictionary) -> Array:
 			p.remove_at(i)
 		return out
 	var majors: Array = pool_for(o, KIND_MAJOR, waiting)
-	var minors: Array = pool_for(o, KIND_MINOR)
+	var minors: Array = pool_for(o, KIND_MINOR, waiting)
 	while out.size() < ofn and not majors.is_empty() and minors.size() >= C.sheet_minors:
 		var i: int = int(floor(RaidRolls.rnd(s) * majors.size()))
 		var e: Dictionary = {"k": String(majors[i]), "m": [], "ring": 0}

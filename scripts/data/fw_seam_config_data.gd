@@ -14,12 +14,17 @@ const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 @export var netrun_fight: String = FIGHT_TAKEOVER
 ## The integrity mode handed to FwFight.new_fight ("block" = INTEGRITY BLOCK, ruled 2026-12-03 Q6).
 @export var mode: String = "block"
-## Street node wheel (StreetNodeState.arch) -> four-wedge enemy export id, for plain fight nodes.
+## Street node wheel (StreetNodeState.arch) -> four-wedge enemy export id, for every fight node (plain, elite and rack).
 @export var enemy_by_arch: Dictionary = {}
-## A plain fight node whose wheel is not in the table.
+## A fight node whose wheel is not in the table.
 @export var enemy_default: String = "intake"
-## Elite and rack nodes (the elite table has one enemy today).
-@export var enemy_elite: String = "warden"
+## FWB16 (G1 A, designer 2026-12-08): elite and rack nodes draw their enemy from the same table as plain fight nodes (their wheel);
+## they are harder by the levers below, passed through the fight's existing inputs only (the integrity it starts with).
+## Elite handicap: the integrity an elite or rack fight starts with is this much lower (at least 1). It costs no run health: the
+## integrity lost in the fight maps back from the full integrity the run health carried in. The corp-side levers the elite would
+## also want (a corp integrity bonus, enrage one turn earlier) have no input on FwFight.new_fight: listed in DECISIONS for the
+## four-wedge session, not built here.
+@export var elite_integrity_malus: int = 3
 ## FWB14 (G3, designer 2026-12-08: "start with 15 and keep tuning"): the integrity a fight starts with at full run health. The run health
 ## maps onto it (in = ceil(hp x scale / max), out = floor(left x max / scale)); the engine takes the integrity from the input.
 @export var integrity_scale: int = 15
@@ -48,6 +53,8 @@ func validate() -> PackedStringArray:
 		out.append("mode '%s' is not block / core / empty" % mode)
 	if integrity_scale < 1:
 		out.append("integrity_scale %d is below 1" % integrity_scale)
+	if elite_integrity_malus < 0 or elite_integrity_malus >= integrity_scale:
+		out.append("elite_integrity_malus %d is not within 0..%d" % [elite_integrity_malus, integrity_scale - 1])
 	if starter_deck.is_empty():
 		out.append("starter_deck is empty")
 	return out
@@ -57,7 +64,7 @@ func validate() -> PackedStringArray:
 func check(content: FwContent) -> PackedStringArray:
 	var out: PackedStringArray = validate()
 	var enemies: Array = enemy_by_arch.values()
-	enemies.append_array([enemy_default, enemy_elite])
+	enemies.append(enemy_default)
 	for e in enemies:
 		if not content.enemies.has(String(e)):
 			out.append("enemy '%s' is not in the four-wedge content" % e)
