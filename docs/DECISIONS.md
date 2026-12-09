@@ -19433,3 +19433,43 @@ the old kit (none differ). The fight scene draws the kit face for every card (it
 EXPOSED_V21 appears only on the faces strip, labelled proposal. Integrity at scale 15: the read is one number beside the heart (not a pip row; the
 pips are energy), it fits at 15 and 1; the only change is the number is clamped at 0 (a lost fight showed -1). Captures: tools/fw_lab/fw_faces_capture,
 fw_campaign_capture (sheet D:/rc_tmp/captures/fwb_art/sheet.png, faces.png, NOTES.md).
+
+## 2026-12-08 FWB16: elite four-wedge fights, per-enemy loot tables, no repeat talent offers (G1 A / G1b / G1c / G6 C)
+Brief docs/handoff/playtest/briefs/FWB16.md (branch port-b/fwb16 from port-campaign-b @ 3f6497b7d). No scripts/core/four_wedge file, no generated
+content and no Takeover internal changed. Every default below is "OVERNIGHT default, designer to confirm".
+- **G1 A elites.** `FwStreetAdapter.enemy_for` reads the wheel table for every fight node (plain, elite, rack); `FwSeamConfigData.enemy_elite` is gone
+  (WARDEN keeps its own wheel only). Elite strength = new lever `fw_seam_config.elite_integrity_malus` (3): an elite or rack fight starts on that much less
+  integrity (at least 1), through `FwFight.new_fight`'s existing `integ` input. It costs no run health: the integrity lost in the fight maps back from the
+  full integrity the run health carried in (`integ_start` in the adapter and the record). **Missing engine inputs (for the four-wedge session):**
+  `FwFight.new_fight` has no `opt` for a corp integrity bonus (corp wedge health / max) nor for "enrage one turn earlier" (`enrage_of` reads only the
+  enemy's `enrage_from`, I_FAILSAFE and the DOUBLETAP unique's cost; both live in the deck / perks, not in a per-fight input). Wanted: `opt.corp_hp_bonus`
+  and `opt.enrage_shift`; then the two levers join the malus in the seam config.
+- **G1b / G1c loot.** New schema `FwLootConfigData` (hand-made, `content/config/fw_loot_config.tres`, smoke check `_fwb16_loot_config`): `rarity_normal`
+  60 / 30 / 10, `rarity_elite` 30 / 45 / 25 (C / U / R), `offer_n` 3, `elite_implants` 1, `default_weight` 1 and `tables` (enemy id -> {card id: weight}). One
+  row per enemy is shipped, EMPTY: a card a row does not name weighs `default_weight`, so the default is the whole offerable pool (rarity C / U / R, not a
+  status; GLITCH J and the uniques Q are never on a table) at weight 1, and tuning is data only (weight 0 = off that table). `FwLoot.roll_offer`
+  (scripts/core, pure): per card one rarity draw from the breakdown, one weighted card draw over that rarity (sorted by id, ties by id), no card twice; an
+  empty rarity falls to the next lower one with the same draw, then upward. The stream is the campaign stream (`c.rng`, as every reward roll: seeded,
+  saved with the campaign). `StreetSession.finish_fight`: a won four-wedge fight (not the tier-3 boss-prep power pick, which readies the Takeover boss)
+  sets `StreetOfferState.loot` {enemy, elite} and rolls its cards there; a reroll and a second PACK RAT offer go through the same `_roll_cards`. The
+  offer digest carries `loot` only for such an offer. A taken card goes to the new `BOperativeState.fw_cards` (copy, digest key only when not empty, from_digest;
+  the Takeover deck is untouched, so a boss fight is unchanged) and `FwStreetAdapter.loadout` adds `fw_cards` to the fight deck (so the SECOND HOLSTER
+  picker lists them too). Elite and rack wins also offer `elite_implants` implant(s) through the ordinary `imp:` offer / grant, whatever `implFree2` says of
+  Takeover elites (the final rack that pays a doctrine pick keeps paying it). Takeover fights (switch off, HQ, bosses), the MAINFRAME shop and the supply
+  offer keep today's rewards. **Stream note:** a four-wedge reward draws different amounts from the campaign stream than the Takeover roll did, so with the
+  switch ON later rewards differ from an OFF run (the street and the fights themselves still match; OFF is unchanged).
+- **View gap (NEEDS, not built; a view slice):** the reward screen builds each card sticker with `gs.K.card(key)`, which is null for a four-wedge id, so
+  a loot offer would draw blank stickers (and the card tooltip lookup finds nothing). The sticker wants the four-wedge kit face and name (the fight screen
+  already reads the kit by card id). Until then the switch ON reward page is unreadable; the moves work (tests).
+- **G6 C no repeat talents.** `TalentWheel2.pool_for` (wheel2 pools, the shipped wheel) now also drops a MINOR the operative already holds, and `roll`
+  adds the minors of the offers still waiting to its `waiting` set (majors were already filtered). A sheet needs `sheet_minors` (2) minors; a pool that
+  has fewer left makes no sheet, so the offer is shorter or empty: the same stop the roll's loops always had when the majors ran out (no stacking
+  fallback). 18 minors per class against 6 cells, so it cannot empty in play. The old non-wheel2 wheel (`TalentWheel.roll`) and the pre-wheel talent
+  list (`talent_stack`) are unchanged. A seeded offer moves only when the operative holds a minor (the draw index runs over a shorter list).
+- **U_DEAD / U_KEY.** `RewardRules.unique_roll`: a unique whose build is "CLASS" (const `UQ_BUILD_CLASS`) of the runner's class now scores +1 like a
+  real build of that class, so it ranks 3 with its class mates (the +2 for the class was already there). Both now reach the shipped cut of three.
+- Tests: tests/unit/test_fwb16_loot.gd (elite enemy from the normal table, elite lever at the fight input and the health round trip, odds within the
+  stream for normal and elite, distinct / offerable / seeded offers, row weights and the rarity fallback, a won fight's offer from the enemy's table with
+  the elite implant, a taken card in the four-wedge deck / saved / not in the Takeover deck, reroll, Takeover reward unchanged, no repeat talent offer
+  (held, waiting, an emptied pool), U_DEAD / U_KEY offered); tools/schema_smoke_checks.gd `_fwb16_loot_config` and the seam check's malus.
+  `test_takeover_end_turn` already fails on the base and was left alone.

@@ -4,7 +4,8 @@ extends RefCounted
 ## switch is on it makes an adapter (`start`), routes the fight's moves to `move`, and finish_fight reads `result` in place of
 ## the Takeover state. Neither fight knows the other: this class reads the street / operative and FwFight's public API only.
 ## Mapping (seam spec, OVERNIGHT defaults logged in DECISIONS 2026-12-07 FWB9):
-##   - enemy   = FwSeamConfigData table by the node's wheel (elite / rack: the elite enemy); no draw.
+##   - enemy   = FwSeamConfigData table by the node's wheel, for every fight node (FWB16, G1 A: elite and rack nodes too; WARDEN has no
+##               special place); no draw. An elite or rack node is harder by `elite_integrity_malus` (the integrity it starts with).
 ##   - family  = the family of the operative's signature (its wheel2 core). FWB14 (G2): every operative is drafted with one; an operative
 ##               that holds none (a campaign without wheel2) gets the drafted one by the same seeded rule (FwSignatureDraft), so there
 ##               is no class fallback. Deck = the config starter + the family signature card + one card per CROSS-TRAINED sticker (the
@@ -46,6 +47,8 @@ var family: String = ""
 var hp_in: int = 0
 var max_hp: int = 0
 var integ_in: int = 0
+## FWB16: the integrity the fight started with (`integ_in` less the elite handicap; equal to it in a plain fight).
+var integ_start: int = 0
 ## The integrity scale the fight was made on (FwSeamConfigData.integrity_scale).
 var scale: int = 0
 ## FWB12: the operative's build as the fight took it (see `loadout`): signature, fallback, perks, holster, en_bonus, adds.
@@ -59,10 +62,8 @@ static func wants(netrun_fight: String, node_type: String) -> bool:
 	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE and node_type != StreetNodeState.T_BOSS
 
 
-## The enemy of street node `n` (type and wheel) by the seam table.
+## The enemy of street node `n` by the seam table of its wheel (FWB16: the same table for plain, elite and rack nodes).
 static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData) -> String:
-	if n.type == StreetNodeState.T_ELITE or n.type == StreetNodeState.T_RACK:
-		return seam.enemy_elite
 	return String(seam.enemy_by_arch.get(n.arch, seam.enemy_default))
 
 
@@ -132,6 +133,9 @@ static func loadout(op: BOperativeState, imps: PackedStringArray, banked_en: int
 			(out["adds"] as Array).append(ur.adds_card)
 	var deck: PackedStringArray = deck_for(String(out["family"]), seam)
 	deck.append_array(PackedStringArray(out["adds"]))
+	for fk in op.fw_cards:  # FWB16: the four-wedge cards its loot offers gave it
+		if p_content.cards.has(fk):
+			deck.append(fk)
 	out["deck"] = deck
 	if (out["perks"] as Array).has(TalentWheel2.HOLSTER):
 		var fd: FwFamilyData = seam.family(String(out["family"]))
@@ -213,8 +217,11 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 	a.max_hp = p_max
 	a.scale = seam.integrity_scale
 	a.integ_in = integrity_in(hp, p_max, a.scale)
+	a.integ_start = a.integ_in
+	if n.is_elite():  # FWB16 (G1 A): the elite lever, through the fight's integrity input (at least 1 while alive)
+		a.integ_start = maxi(1, a.integ_in - seam.elite_integrity_malus) if a.integ_in > 0 else 0
 	var deck: PackedStringArray = lo["deck"]
-	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_in,
+	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_start,
 		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"]})
 	return a
 
@@ -269,7 +276,9 @@ func held() -> Dictionary:
 ## finish_fight pays it in place of the Takeover-side TILL count + g1cr, so nothing is paid twice.
 func result() -> Dictionary:
 	var integ_out: int = 0 if state.down else state.integrity
-	var fwr: Dictionary = {"enemy": enemy_id, "family": family, "integ_in": integ_in, "integ_out": integ_out, "cred": state.cred,
+	if integ_out > 0:
+		integ_out = maxi(1, integ_out + integ_in - integ_start)  # FWB16: the handicap costs no run health (only the integrity lost does)
+	var fwr: Dictionary = {"enemy": enemy_id, "family": family, "integ_in": integ_in, "integ_start": integ_start, "integ_out": integ_out, "cred": state.cred,
 		"unhooked": unhooked.duplicate(true)}
 	fwr.merge(build.duplicate(true))
 	return {"outcome": outcome(), "turns": state.turn, "held": held(), "esc": 0, "g1cr": 0, "cred": state.cred,

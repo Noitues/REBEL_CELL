@@ -40,6 +40,8 @@ var holster: String = ""
 ## FWB14 (G4, designer 2026-12-08: "you pick the card to always be in starting hand"): the card of the operative's four-wedge deck its
 ## SECOND HOLSTER keeps in the opening hand. "" = not picked: the family signature card. Set by the move fwholster:OPID:KEY; saved.
 var fw_holster: String = ""
+## FWB16 (G1b): the four-wedge cards its loot offers gave it (card ids, acquisition order); they join the four-wedge fight deck.
+var fw_cards: PackedStringArray = PackedStringArray()
 
 
 ## A copy (page `AM.clone(o)` of a roll; the deck is deep-copied).
@@ -64,6 +66,7 @@ func copy() -> BOperativeState:
 	o.wheel = wheel.duplicate(true)
 	o.holster = holster
 	o.fw_holster = fw_holster
+	o.fw_cards = fw_cards.duplicate()
 	return o
 
 
@@ -117,6 +120,8 @@ func digest() -> Dictionary:
 		out["holster"] = holster  # SY28d: only a picked SECOND HOLSTER writes it
 	if fw_holster != "":
 		out["fw_holster"] = fw_holster  # FWB14: only a picked four-wedge holster card writes it
+	if not fw_cards.is_empty():
+		out["fw_cards"] = Array(fw_cards)  # FWB16: only an operative that took a four-wedge loot card writes it
 	return out
 
 
@@ -135,6 +140,7 @@ static func from_digest(d: Dictionary) -> BOperativeState:
 		o.wheel = (d["wheel"] as Dictionary).duplicate(true)
 	o.holster = String(d.get("holster", ""))
 	o.fw_holster = String(d.get("fw_holster", ""))
+	o.fw_cards = PackedStringArray(d.get("fw_cards", []))
 	var u: Dictionary = d.get("use", {})
 	for k in u.keys():
 		o.use[String(k)] = int(u[k])

@@ -475,8 +475,13 @@ func finish_fight() -> Dictionary:
 	o.rich = n.is_elite() or s.patrol
 	var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))  # PCW1 OPEN SOURCE
 	o.tbl = RewardRules.offer_ctx(c, n, K)
-	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else RewardRules.roll_offer(c, PackedStringArray([op.cls]), n_cards, o.rich, K.lv("rewardClass"), K, o.tbl)
-	o.imps = free_imps_fight(n, RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray())
+	if fr.has("fw") and not pp:  # FWB16 (G1b): a four-wedge street fight pays from its enemy's loot table (the boss-prep power pick stays: it readies the Takeover boss)
+		o.loot = {"enemy": String((fr["fw"] as Dictionary)["enemy"]), "elite": n.is_elite()}
+	o.cards = RewardRules.roll_powers(c, n_cards, K) if pp else _roll_cards(o, n_cards)
+	if not o.loot.is_empty() and n.is_elite():
+		o.imps = _fw_elite_imps(n)
+	else:
+		o.imps = free_imps_fight(n, RewardRules.roll_imps(c, IMP_CHOICES, K) if n.is_elite() else PackedStringArray())
 	o.uq = uq
 	# SY28 PACK RAT (wheel2): a won normal fight (not elite / boss / power pick) gives a second payload reward
 	if c.w2 != 0 and op != null and TalentWheel2.is_w2(op.wheel) and (op.wheel["seg"] as Array).has(PACK_RAT) \
@@ -745,7 +750,7 @@ func _reward_move(a: String, b: String) -> Dictionary:
 			return _no(WHY_CREDITS, {"price": pr, "have": c.purse()})
 		c.spend(pr)
 		o.rerolls += 1
-		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), 3, o.rich, K.lv("rewardClass"), K, o.tbl)
+		o.cards = _roll_cards(o, 3)
 		return _ok()
 	if a == "card":
 		if o.card_taken:
@@ -756,8 +761,11 @@ func _reward_move(a: String, b: String) -> Dictionary:
 			var ro: BOperativeState = c.op(o.for_op)
 			if ro == null:
 				return _no(WHY_NOT_OFFERED)
-			ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
-			if K.lv("rarity5Rule") != 0 and K.card(b).unique:  # SY32: a unique taken from the table adds its junk cost and counts as the campaign's unique
+			if not o.loot.is_empty():
+				ro.fw_cards.append(b)  # FWB16: a four-wedge loot card joins the operative's four-wedge deck, not its Takeover deck
+			else:
+				ro.deck.append(TakeoverCardState.make(_uid(), b, 0))
+			if o.loot.is_empty() and K.lv("rarity5Rule") != 0 and K.card(b).unique:  # SY32: a unique taken from the table adds its junk cost and counts as the campaign's unique
 				for j in RewardRules.unique_junk(b, K):
 					ro.deck.append(TakeoverCardState.make(_uid(), j, 0))
 				c.uq_found = b
@@ -818,6 +826,25 @@ func _uniq_move(o: StreetOfferState, b: String) -> Dictionary:
 	return _reward_done()
 
 
+## FWB16 (G1c): the implant offer of a won four-wedge elite or rack fight: FwLootConfigData.elite_implants of them (one) through the ordinary
+## implant offer (taken or skipped, `imp:` grants it), whatever the street's implFree2 rule says of Takeover elites; the street's final rack
+## that pays a doctrine pick instead keeps paying that.
+func _fw_elite_imps(n: StreetNodeState) -> PackedStringArray:
+	if n.type == StreetNodeState.T_RACK and n.layer == c.street.depth and boss_pays_doctrine():
+		return PackedStringArray()
+	return RewardRules.roll_imps(c, FwLootConfigData.shipped().elite_implants, K)
+
+
+## The payload cards of offer `o` (`n` of them) on the campaign stream: a four-wedge fight's loot table (FwLoot) when the offer has one,
+## else the Takeover roll. A reroll and a second PACK RAT offer go through here, so they roll the table of the same enemy.
+func _roll_cards(o: StreetOfferState, n: int) -> PackedStringArray:
+	if not o.loot.is_empty():
+		if fw_content == null:
+			fw_content = FwContent.shared()
+		return FwLoot.roll_offer(c.rng, FwLootConfigData.shipped(), fw_content, String(o.loot["enemy"]), bool(o.loot["elite"]))
+	return RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n, o.rich, K.lv("rewardClass"), K, o.tbl)
+
+
 ## Page `rewardDone(C)`: on when the card is settled, the implant too (or none was offered) and the unique offer.
 func _reward_done() -> Dictionary:
 	var o: StreetOfferState = c.offer
@@ -825,7 +852,7 @@ func _reward_done() -> Dictionary:
 		o.pack_n -= 1
 		o.card_taken = false
 		var n_cards: int = OFFER_CARDS + int(c.doc_fx.get(BCellDoctrineData.FX_REWARD_CARDS, 0))
-		o.cards = RewardRules.roll_offer(c, PackedStringArray([o.for_cls]), n_cards, o.rich, K.lv("rewardClass"), K, o.tbl)
+		o.cards = _roll_cards(o, n_cards)
 		return _ok()
 	if o.card_taken and (o.imp_taken or o.imps.is_empty()) and (o.uq.is_empty() or bool(o.uq["done"])):
 		return next_floor()

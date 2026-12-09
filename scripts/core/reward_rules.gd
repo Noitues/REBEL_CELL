@@ -12,6 +12,8 @@ const RARITY_LETTER: Dictionary = {"common": "C", "uncommon": "U", "rare": "R"}
 const DRAW_GUARD := 200
 ## The unique cost kind that adds junk cards to the deck.
 const UQ_COST_JUNK := "junk"
+## FWB16: the build named by the uniques that belong to no one build but to their class (U_DEAD, U_KEY): they rank with their class mates.
+const UQ_BUILD_CLASS := "CLASS"
 ## SY32 (C8): the five table rarities in column order, the unique one, the offer contexts (fight types) and the HQ tier word.
 const RAR5: PackedStringArray = ["common", "uncommon", "rare", "epic", "unique"]
 const RAR_UNIQUE := "unique"
@@ -309,8 +311,8 @@ static func unique_roll(c: BCampaignState, op: BOperativeState, site_name: Strin
 		var s: int = 4 if dom.has(ub) else 0
 		if op != null and String(ud.get("class", "")) == op.cls:
 			s += 2
-		if op != null and K.builds.has(ub) and (K.builds[ub] as BBuildData).class_id == op.cls:
-			s += 1
+		if op != null and ((K.builds.has(ub) and (K.builds[ub] as BBuildData).class_id == op.cls) or (ub == UQ_BUILD_CLASS and String(ud.get("class", "")) == op.cls)):
+			s += 1  # FWB16: the build "CLASS" (U_DEAD, U_KEY) is its class's own: ranked with its class mates
 		return s
 	L = ProtoNum.sort_total(L, func(k: String) -> int: return -int(sc.call(k)))
 	var opts: Array = L.slice(0, K.lv("uniqueOffer"))
