@@ -12515,3 +12515,33 @@ Not heard in this session; read from port-campaign-b `docs/DECISIONS.md` (12-04 
 (e.g. VIRUS spreads damage over time through a wave, JAM freezes raiders in range, REFLECT bounces a hit back).
 The raid design and prototype are this session's, after the four-wedge signature design is ruled
 (`docs/design/v2/FOUR_WEDGE_SIGNATURES.md`, branch claude/four-wedge-proto-abf076). Nothing started.
+
+### 2026-12-08: Designer answers to the consolidated sheet (all three sessions), given in the game-v2 session
+Sheet: this session's 7 items, then B1-B4 (blocking), F1-F7 (four-wedge content), H1-H4 (names, housekeeping),
+G1-G9 (Godot campaign), M1-M4 (old prototype). Designer's words, verbatim:
+"Tag rename: 1. A 2. A 3. B. Old fight core: dont bother with updates but here are answers 4. B 5. A 6. Park.
+Direction 7. A.
+B1. Played through several versions. Only comment so far is that we dont seem to have an equal coverage of major,
+minor, implants across the build families, for instance VIRUS has no majors.
+B2. Browser first, but still want to do an in game art review
+B3. B, we can adjust to playtest in later merges
+B4. A
+F1. B. Change enemy to Preventative Care
+F2. A F3. A F4. A F5. B F6. B F7. A
+H1. B H2. A H3. A H4. B
+G1. Why does warden get a special favor on elites? We build a loot table for each enemy, and then a percent
+breakdown for rarity. Elites may just give an inplant and the card reward with better rarity chances.
+G2. No operative can be in this state. They are drafted with a signature randomly selected.
+G3. B, need to up it a bunch as it becomes a limiting factor more often than not. Start with 15 and keep tuning over
+playtesting
+G4. You pick the card to always be in starting hand.
+G5. Stay off till we start a content pass then evaluate all of them to see which should port over
+G6. What does same sticker taken twice mean? If you mean like upgrade stickers and sich on cards, then I say we start
+by limiting it to 1 sticker per card. Potential we take a StS2 approach and allow upgrade and enchants (so upgrade
+sticker and some other mod aticker type)
+G7. Icon only G8. A G9. B M1. B M2. A M3. A M4. A"
+What it means for game-v2 (old campaign prototype): the family / card / damage-type name overlaps stay (FOLLOW-UP,
+ENERGY, VIRUS); the CORRODE status keeps its name; `corpAllAct` stays on by default; BOSS4 and the older flags stay
+parked; no updates to the old fight core; the mainline stays stopped (port drops and the raid charged burst only).
+Relayed the same day to four-wedge (local_a9626180) and the port (local_675ea8e1) with these words. Open back to the
+designer: G1 and G6 are questions the port must answer.
