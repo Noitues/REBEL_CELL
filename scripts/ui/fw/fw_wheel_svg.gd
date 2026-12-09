@@ -13,6 +13,15 @@ const CHIP_STEP := 46.0         ## FWB24: chip height at scale 1 (face 42 + bord
 const CHIP_RIM_INSET := 30.0    ## FWB24: the first chip's center sits this far inside the wedge rim R1
 const CHIP_FULL_MAX := 3        ## FWB24: up to this many chips keep scale 1.0
 const CHIP_SCALE_MANY := 0.8    ## FWB24: scale above CHIP_FULL_MAX chips
+const CHIP_LAYOUT := "rim"      ## FWB25: "rim" (a row along the wedge's outer rim, overlapping, on the arc tangent) or "column" (FWB24, kept); "kit" = the generator's own (parity test)
+const CHIP_KIT_SC := 0.8        ## the generator's chip scale for 2+ chips ("kit" layout)
+const CHIP_KIT_STEP_DEG := 15.5 ## the generator's arc step between chips ("kit" layout)
+const CHIP_FACE_W := 78.0       ## FWB25: the sticker face incl. border at scale 1 (width x height)
+const CHIP_FACE_H := 50.0
+const CHIP_RIM_R_INSET := 20.0  ## FWB25: the rim row's center line sits this far inside the wedge rim R1
+const CHIP_RIM_OVERLAP := 0.5   ## FWB25: each chip covers this share of the previous chip's width (the previous count stays on its free side)
+const CHIP_RIM_SPAN := 140.0    ## FWB25: the row's total length along the arc (inside the wedge width at the rim, 2 R sin 14.4 = 172)
+const CHIP_RIM_SC_MAX := 0.8    ## FWB25: a short row never grows past this scale
 const ICON_JAM := "#1fe0ff"     ## art NF10 (designer 1A): the JAM sticker icon in its family color
 const ICON_MARK := "#ff7f9f"    ## art NF10: the MARK sticker icon (red 40 % toward white)
 const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## FW.STAT, chip order
@@ -20,6 +29,8 @@ const NEEDLES: Array[int] = [0, 4, 8]                   ## FW.NEEDLES
 const WEDGE_ROLES: Array[String] = ["wedge_paper", "wedge_ink", "wedge_inkPen", "wedge_st"]
 const ROLES: Array[String] = ["backdrop", "wheel_base", "wedge_paper", "wedge_ink", "wedge_inkPen", "hub", "wedge_st", "needles"]
 
+## The layout `_wedge` uses (default CHIP_LAYOUT); a lab or test may set it ("rim", "column", "kit").
+static var chip_layout: String = CHIP_LAYOUT
 static var _g: Dictionary = {}
 static var _re_fff: RegEx = null
 static var _re_olfill: RegEx = null
@@ -195,9 +206,12 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var cs: Array = chips(w)
 	for mi in cs.size():
 		var c: Array = cs[mi]
-		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1)
-		var sp: Vector2 = _p(cx, cy, float(lay["r"]), a)
-		st += status_sticker(sp.x, sp.y, String(c[0]), c[1], String(sa["sticker"]) if ours else "print", "A2%d_%d" % [i, mi], bool(c[2]), float(lay["sc"]))
+		var lay: Dictionary = chip_slot(cs.size(), mi, float(ra["st"]), r1, a, chip_layout)
+		var sp: Vector2 = _p(cx, cy, float(lay["r"]), a + float(lay["dang"]))
+		var chip: String = status_sticker(sp.x, sp.y, String(c[0]), c[1], String(sa["sticker"]) if ours else "print", "A2%d_%d" % [i, mi], bool(c[2]), float(lay["sc"]))
+		if float(lay["rot"]) != 0.0:
+			chip = "<g transform=\"rotate(%s,%s,%s)\">%s</g>" % [fx(float(lay["rot"]), 1), f1(sp.x), f1(sp.y), chip]
+		st += chip
 	var bs: Array = []
 	for b in w.get("buffs", []) as Array:
 		if not FwPlay.MODE_SD.has(String(b)):   # FWB15b (designer G7, icon only): a mode card shows as the wedge's type icon, never as a tag with its id
@@ -216,14 +230,31 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	return out
 
 
-## FWB24 chip slot `mi` of `n` on a wedge: {r: radius on the wedge's center line, sc: scale}. One chip sits at `r_st` (RA.st), unchanged.
-## Two or more stand in one column on the center line: the first at the outer slot (CHIP_RIM_INSET inside the rim `r1`), each next one
-## CHIP_STEP x scale nearer the hub; scale 1.0 for 2-3 chips, CHIP_SCALE_MANY above 3.
-static func chip_slot(n: int, mi: int, r_st: float, r1: float) -> Dictionary:
+## Chip slot `mi` of `n` on the wedge at angle `a` (deg): {r: radius, dang: angle offset from the wedge center (deg), rot: extra
+## rotation (deg), sc: scale}. One chip sits at `r_st` (RA.st), unchanged. Two or more follow `layout`:
+## "column" (FWB24): one column on the center line, the first CHIP_RIM_INSET inside the rim, each next CHIP_STEP x scale nearer the hub.
+## "kit": the generator's layout (scale 0.8, CHIP_KIT_STEP_DEG apart on the arc), for the kit parity test.
+## "rim" (FWB25): one row on the circle CHIP_RIM_R_INSET inside the rim, each chip on the arc tangent (never upside down), the next
+## one drawn on top and shifted away from the previous chip's count side by (1 - CHIP_RIM_OVERLAP) of its width; the row is
+## CHIP_RIM_SPAN long (scale shrinks to fit, CHIP_RIM_SC_MAX at most) and centered on the wedge.
+static func chip_slot(n: int, mi: int, r_st: float, r1: float, a: float = -90.0, layout: String = CHIP_LAYOUT) -> Dictionary:
 	if n <= 1:
-		return {"r": r_st, "sc": 1.0}
-	var sc: float = CHIP_SCALE_MANY if n > CHIP_FULL_MAX else 1.0
-	return {"r": r1 - CHIP_RIM_INSET - mi * CHIP_STEP * sc, "sc": sc}
+		return {"r": r_st, "sc": 1.0, "dang": 0.0, "rot": 0.0}
+	if layout == "kit":
+		return {"r": r_st, "sc": CHIP_KIT_SC, "dang": (mi - (n - 1) / 2.0) * CHIP_KIT_STEP_DEG, "rot": 0.0}
+	if layout == "column":
+		var scc: float = CHIP_SCALE_MANY if n > CHIP_FULL_MAX else 1.0
+		return {"r": r1 - CHIP_RIM_INSET - mi * CHIP_STEP * scc, "sc": scc, "dang": 0.0, "rot": 0.0}
+	var step1: float = CHIP_FACE_W * (1.0 - CHIP_RIM_OVERLAP)
+	var sc: float = minf(CHIP_RIM_SC_MAX, CHIP_RIM_SPAN / (CHIP_FACE_W + (n - 1) * step1))
+	var r: float = r1 - CHIP_RIM_R_INSET
+	var rot: float = fposmod(a + 90.0 + 90.0, 360.0) - 90.0   # a + 90 folded into [-90, 270)
+	var flip: bool = rot > 90.0
+	if flip:
+		rot -= 180.0
+	var x: float = ((n - 1) / 2.0 - mi) * step1 * sc   # local x: chip 0 on the count side, later chips toward the other
+	var dang: float = rad_to_deg(x / r) * (-1.0 if flip else 1.0)
+	return {"r": r, "sc": sc, "dang": dang, "rot": rot + dang}
 
 
 ## A STATUS wedge with nothing to apply (FW.info idle): no status buff on it, no REFLECT, and not a corp wedge under a needle (that one
@@ -329,7 +360,11 @@ static func status_sticker(x: float, y: float, k: String, n: Variant, style: Str
 	if FwWheelKitSticker.handles(k) or (k == "VIRUS" and n != null and not imm):   # NF10: the kit's VIRUS sticker carries the purple icon
 		var kr: FwRng8 = FwRng8.keyed("wv1st" + seed + k)
 		var kt: float = (kr.next() - 0.5) * 12 if style == "slap" else 0.0
-		return "<g transform=\"translate(%s,%s)\">%s</g>" % [f1(x), f1(y), FwWheelKitSticker.sticker(k, n, style, sc, kt)]
+		var ks: String = FwWheelKitSticker.sticker(k, n, style, sc, kt)   # "<g transform="rotate(t) scale(sc)">...</g>": one group with the translate
+		if ks == "":
+			return ""
+		var body: String = ks.substr(ks.find(">") + 1, ks.length() - ks.find(">") - 1 - 4)
+		return "<g transform=\"translate(%s,%s) rotate(%s)%s\">%s</g>" % [f1(x), f1(y), fx(kt, 1), (" scale(%s)" % fx(sc, 3)) if sc != 1.0 else "", body]
 	var g: Dictionary = glyphs()
 	var wv: Dictionary = g["WV"]
 	var fonts: Dictionary = g["FONTS"]

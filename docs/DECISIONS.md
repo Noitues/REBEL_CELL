@@ -19623,3 +19623,15 @@ Designer: "Pink is good for mark and exposed. Can we try to stack slightly overl
    each slightly overlapping the one before it (later chips on top). The attack icon, its value and the HP number stay
    fully visible; no chip crosses into a neighboring wedge; 2 to 6 chips fit, every stack number readable. The 2A
    center-line column stays behind a switch until the designer locks one. Slice: FWB25.
+
+## 2026-12-09 FWB25: crowded wedge chips along the rim (trial, switch)
+Built the rim trial. `FwWheelSvg.CHIP_LAYOUT` ("rim" default; "column" = FWB24 kept; "kit" = the generator's own, used only by the
+kit parity test) with a runtime override `FwWheelSvg.chip_layout`. Rim, 2+ chips: one row on the circle 20 px inside R1, each chip on
+the arc tangent (never upside down: bottom wedge folds 180), each covering 50 % of the previous one's width, later chips on top and
+shifted away from the previous chip's count side so no count is covered; row length 140 px (wedge chord at the rim is 172), scale =
+min(0.8, fit): 2 chips 0.8, 3 0.8, 4 0.69, 6 0.47 (count digit ~13 px at 6). One chip unchanged. Test: test_fwb25_chip_rim (all four
+wedges, 2..6 chips: inside wedge angles, off icon / value / HP boxes, counts uncovered, default rim, column kept). Cleanup the
+stale reds at the base: test_fwb6_wheel_svg compares the kit stills in the "kit" layout, wedge_st colors flattened (NF10 recolors),
+and the one still with scaled kit stickers (mid_sendit_corp_attack) by leaf count only; the kit sticker now emits one group
+(translate + rotate [+ scale]). Capture: D:/rc_tmp/fwb25/rim.png. Open: 6 chips fit all three targets but read small; designer
+picks rim, column, or a cap on chips shown.
