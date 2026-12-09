@@ -19518,3 +19518,8 @@ Hand faces fix: _show_hand's bake loop returned at its first await when the hand
 - Power rings: tinted by card family, icons may overlap the ring. Art NF6 supersedes the NF4 power faces (FWB20's are
   interim); port re-imports NF6 when art sends the sha.
 - EXPOSED gets its own pictogram (the crosshair is MARK's); candidates go to the designer first, no port work until then.
+
+## 2026-12-09: EXPOSED glyph (designer, relayed by art-pass NF7 7838a46c)
+- EXPOSED gets its own glyph: three arrows onto a dot, in the MARK color (no longer MARK's crosshair). Art NF7 7838a46c
+  supersedes NF6 for EXPOSED and WILDFIRE (+ picto_EXPOSED, refs/icons 136); the rest equals NF6 c85d6c70. Port: FWB21
+  imports 7838a46c.

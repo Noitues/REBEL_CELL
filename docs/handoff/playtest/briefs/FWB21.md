@@ -3,9 +3,9 @@
 Rules: docs/process/agent_rules/common.md, then docs/process/agent_rules/screens.md
 Base: port-campaign-b @ <BASE>. NEW branch port-b/fwb21 in NEW worktree D:/rc_tmp/fwb21/wt. Pattern: FWB20 (88e1ac333).
 Ruling: DECISIONS "2026-12-09 (later): Designer rulings relayed by art-pass" (power rings by family; NF6 supersedes the
-NF4 power faces). Kit: D:/rc_art/art-pass @ c85d6c70, docs/handoff/art_fw1/port: 34 power cards (ring + stem tinted by
+NF4 power faces). Kit: D:/rc_art/art-pass @ 7838a46c (NF7 = NF6 c85d6c70 + EXPOSED own glyph, WILDFIRE, picto_EXPOSED), docs/handoff/art_fw1/port: 34 power cards (ring + stem tinted by
 family, icons 1.0-1.98, may overlap the ring), port_params.json new power_ring_tint table, all other cards byte-equal
-(say if any differ). EXPOSED keeps the MARK crosshair until the designer picks its glyph (later drop): no port work.
+(say if any differ). EXPOSED: its own glyph (three arrows onto a dot, MARK color); show it in the crops.
 Read with git -C D:/rc_art/art-pass show / archive; never commit there.
 Items:
 1. Refresh tools/fw_lab/kit card files + port_params.json (end_stamp files untouched).
