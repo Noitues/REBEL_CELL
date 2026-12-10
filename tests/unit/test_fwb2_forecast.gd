@@ -42,7 +42,7 @@ func test_forecast_equals_result_on_every_golden_turn() -> void:
 
 
 func test_forecast_equals_result_on_random_fights() -> void:
-	var enemies: Array = _content.enemies.keys().filter(func(e: Variant) -> bool: return not (_content.enemies[e] as FwEnemyData).guide)   # v25: the guided wheel forces its moves
+	var enemies: Array = _content.enemies.keys().filter(func(e: Variant) -> bool: return not ((_content.enemies[e] as FwEnemyData).guide or (_content.enemies[e] as FwEnemyData).boss != ""))   # v25: the guided wheel forces its moves
 	enemies.sort()
 	var cards: Array = _content.cards.keys()
 	cards.sort()

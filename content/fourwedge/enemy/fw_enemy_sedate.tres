@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_fw")
+boss = ""
 display_name = "SEDATION WARD"
 enrage_from = 7
 guide = false

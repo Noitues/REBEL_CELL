@@ -63,7 +63,7 @@ func test_the_phase_1_content_is_there() -> void:
 		assert_eq((_c.statuses[k] as FwStatusData).reading, 1, "%s has the four readings" % k)
 	for k in ["exposed", "weakened", "exploit", "side_effect"]:
 		assert_gt(int(_c.cfg.get(k)), 0, "lever %s ships set" % k)
-	assert_eq(FwFight.digest(_fight())[25][1][0].size(), 24, "the wedge row carries WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS, then FIELD REFIT's sr (v24) at the end")
+	assert_eq(FwFight.digest(_fight())[27][1][0].size(), 26, "the wedge row carries WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS, FIELD REFIT's sr (v24), then the v26 sealed turns and SAPPER charge")
 
 
 # ---- WEAKENED ----------------------------------------------------------------------------------------------------------
@@ -390,7 +390,7 @@ func test_drain_moving_statuses_can_take_a_wedge_with_side_effect() -> void:
 
 func test_forecast_equals_result_with_the_status_cards_in_every_deck() -> void:
 	var deck := PackedStringArray(["WEAKENED", "TOXIN", "EXPOSED", "EXPLOIT", "SIDEEFFECT", "AMP", "VIRUS", "JAM", "RANGE", "TRIAGE", "SPIKE", "DRAIN"])
-	var enemies: Array = _c.enemies.keys().filter(func(e: Variant) -> bool: return not (_c.enemies[e] as FwEnemyData).guide)   # v25: the guided wheel forces its moves
+	var enemies: Array = _c.enemies.keys().filter(func(e: Variant) -> bool: return not ((_c.enemies[e] as FwEnemyData).guide or (_c.enemies[e] as FwEnemyData).boss != ""))   # v25: the guided wheel forces its moves
 	enemies.sort()
 	var played: Dictionary = {}
 	for n in range(FORECAST_FIGHTS):

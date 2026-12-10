@@ -81,7 +81,7 @@ static func weakest(s: FwState, ok: Callable = Callable()) -> int:
 	var b: int = -1
 	for j in range(s.wedges.size()):
 		var w: FwWedge = s.wedges[j]
-		if w.o == FwResolver.P and not w.core and (ok.is_null() or bool(ok.call(w))) and (b < 0 or w.hp < s.wedges[b].hp):
+		if w.o == FwResolver.P and not w.core and w.sl == 0 and (ok.is_null() or bool(ok.call(w))) and (b < 0 or w.hp < s.wedges[b].hp):
 			b = j
 	return b
 

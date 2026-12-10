@@ -1,17 +1,18 @@
 {
- "engine": "v25, the guided first fight 2026-12-10, six elites, the coverage lines of 2026-12-09, twelve families, status phases 1 and 2, talents and implants, the 14 uniques 2026-12-08",
- "engine_block_sha256": "4603ae472a7e5aa1777c6732c701f855e2cc7ee751646efa16f04a97d9c054d3",
+ "engine": "v26, HQ boss AUTOCLAVE and bench assists 2026-12-10, v25 the guided first fight, six elites, the coverage lines of 2026-12-09, twelve families, status phases 1 and 2, talents and implants, the 14 uniques 2026-12-08",
+ "engine_block_sha256": "58fb3974920875a2025f37f44606f253454f57d7fbdca417f5c8e6821ead6e10",
  "cards": 87,
  "statuses": 9,
- "enemies": 12,
+ "enemies": 13,
  "families": 12,
- "golden_fights": 91,
+ "golden_fights": 97,
  "guided_fights": 3,
+ "boss_fights": 6,
  "unique_fights": 14,
  "lever_fights": 8,
  "perk_fights": 37,
  "perks_fight": 105,
- "golden_steps": 1751,
+ "golden_steps": 1970,
  "candidates": 288,
  "not_covered": []
 }

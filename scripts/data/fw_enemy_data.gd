@@ -21,6 +21,8 @@ const NEEDLE_SLOT: int = -1
 @export var enrage_from: int = 0
 ## v25: the guided first fight's wheel (the engine forces the first moves, see FwGuide); never a street fight.
 @export var guide: bool = false
+## v26: the HQ boss id this enemy plays by (a key of FwBossData.bosses), "" = an ordinary enemy.
+@export var boss: String = ""
 
 
 func kind_name() -> String:

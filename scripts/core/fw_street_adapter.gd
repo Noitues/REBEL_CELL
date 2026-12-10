@@ -32,6 +32,8 @@ extends RefCounted
 const MOVE_PREFIX := "fw:"
 const MOVE_PLAY := "fw:play:"
 const MOVE_SEND := "fw:send"
+## FWB37: a bench assist, "fw:assist:<CLASS>@<slot>".
+const MOVE_ASSIST := "fw:assist:"
 ## The street fight screen's move that leaves a finished fight (StreetSession._fight_move).
 const MOVE_CONTINUE := "continue"
 const SLOT_SEP := "@"
@@ -45,6 +47,10 @@ var state: FwState = null
 var enemy_id: String = ""
 ## FWB36: this is the guided first fight (no reward, the run is untouched).
 var guided: bool = false
+## FWB37 (engine v26): the tier 3 site ids held when the HQ boss fight began (each switches one ability off) and the benched operatives' classes
+## (one assist each, once per fight).
+var held_sites: PackedStringArray = PackedStringArray()
+var bench: PackedStringArray = PackedStringArray()
 var family: String = ""
 ## Run health and its max when the fight started, and the integrity they became.
 var hp_in: int = 0
@@ -60,15 +66,17 @@ var build: Dictionary = {}
 var unhooked: Dictionary = {}
 
 
-## True when a street fight on node type `node_type` runs on four-wedge under switch `netrun_fight` (bosses stay Takeover).
+## True when a street fight on node type `node_type` runs on four-wedge under switch `netrun_fight` (FWB37: the HQ boss node too, AUTOCLAVE).
 static func wants(netrun_fight: String, node_type: String) -> bool:
-	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE and node_type != StreetNodeState.T_BOSS
+	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
 
 
 ## The enemy of street node `n`: a plain fight by the seam table of its wheel; an elite or rack node (FWB18, designer 2026-12-09) from the
 ## elite table instead (`elites`, the export's list): sorted by id, one pick on the seeded stream `ELITE_STREAM` of the fight's seed
 ## `street_seed` (the same seed, the same enemy). FWB22.
 static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0, elites: PackedStringArray = PackedStringArray()) -> String:
+	if n.type == StreetNodeState.T_BOSS:
+		return seam.boss_enemy
 	if n.is_elite() and not elites.is_empty():
 		var ids: Array = Array(elites)
 		IdSort.sort_ids(ids)
@@ -214,9 +222,12 @@ static func seed_of(street_seed: int) -> int:
 ## implants `imps` the street fight would bring and `banked_en` energy the street banked (DEEP WELL). `bmap` null = the shipped table.
 ## `camp_seed` = the campaign seed (the signature of an operative that holds none is drafted from it).
 static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, street_seed: int, imps: PackedStringArray,
-		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0) -> FwStreetAdapter:
+		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0,
+		held: PackedStringArray = PackedStringArray(), bench: PackedStringArray = PackedStringArray()) -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
+	a.held_sites = held
+	a.bench = bench
 	a.enemy_id = enemy_for(n, seam, street_seed, p_content.cfg.elites)
 	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped(), camp_seed)
 	a.family = String(lo["family"])
@@ -233,7 +244,8 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 	var deck: PackedStringArray = lo["deck"]
 	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(street_seed), a.family, deck, seam.mode, a.integ_start,
 		{"perks": (lo["perks"] as Array).duplicate(), "holster": lo["holster"], "en_bonus": lo["en_bonus"],
-		"corp_hp_bonus": seam.elite_corp_hp_bonus if n.is_elite() else 0, "enrage_shift": seam.elite_enrage_shift if n.is_elite() else 0})
+		"corp_hp_bonus": seam.elite_corp_hp_bonus if n.is_elite() else 0, "enrage_shift": seam.elite_enrage_shift if n.is_elite() else 0,
+		"held": Array(held), "bench": Array(bench)})
 	return a
 
 
@@ -256,6 +268,11 @@ static func play_move(h: int, slot: int) -> String:
 	return "%s%d%s%d" % [MOVE_PLAY, h, SLOT_SEP, slot]
 
 
+## FWB37: the fight's move id for the benched `cls` assisting `slot`.
+static func assist_move(cls: String, slot: int) -> String:
+	return "%s%s%s%d" % [MOVE_ASSIST, cls, SLOT_SEP, slot]
+
+
 ## True when `m` is a four-wedge fight move.
 static func is_move(m: String) -> bool:
 	return m.begins_with(MOVE_PREFIX)
@@ -267,6 +284,9 @@ func move(m: String) -> bool:
 		return false
 	if m == MOVE_SEND:
 		return not FwResolver.end_turn(state, content).is_empty()
+	if m.begins_with(MOVE_ASSIST):
+		var q: PackedStringArray = m.substr(MOVE_ASSIST.length()).split(SLOT_SEP)
+		return q.size() == 2 and q[1].is_valid_int() and FwBoss.assist(state, content, q[0], int(q[1]))
 	if not m.begins_with(MOVE_PLAY):
 		return false
 	var p: PackedStringArray = m.substr(MOVE_PLAY.length()).split(SLOT_SEP)

@@ -14,6 +14,14 @@ const PIP_GAP := 36.0
 const PIP_RING_PX := 3.0
 const SHIELD_PX := 34.0
 const HEART_R := 15.0
+## FWB37 (engine v26): the boss marks. A barrier is a heavy radial line (and its tag) on the boundary between two wedge positions; an outlined wedge
+## (sealed when the turn ends) wears a heavy dashed outline, a sealed one a dark veil with its turns left, a SAPPER charge a tag.
+const BAR_PX := 7.0
+const BAR_OUT := 26.0
+const OUTLINE_BOSS_PX := 6.0
+const VEIL_ALPHA := 0.62
+const TAG_PX := 15
+const TAG_PAD := Vector2(6.0, 3.0)
 
 var centre := Vector2(960, 468)
 var r0: float = 146.0
@@ -29,6 +37,12 @@ var shields_at := Vector2(236, 960)
 var heart_at := Vector2(102, 956)
 ## Legend swatches: [{from: Vector2, to: Vector2, colour: Color, arrow: bool}].
 var swatches: Array[Dictionary] = []
+## FWB37: the boss marks (FwBossModel.marks): barrier boundaries (needle positions: boundary b sits between wedge positions b - 1 and b), the
+## wheel positions outlined for the next seal, {position: turns left} of the sealed wedges, {position: damage} of the SAPPER charges.
+var bars: Array[int] = []
+var outlined: Array[int] = []
+var sealed: Dictionary = {}
+var charge: Dictionary = {}
 
 
 ## The wedge at wheel position `pos` as a closed polygon (frame px).
@@ -55,6 +69,44 @@ func pos_at(p: Vector2, hub: bool = false) -> int:
 	return posmod(roundi((ang + 90.0) / 30.0), 12)
 
 
+## FWB37: the barriers, the outlined and sealed wedges and the charges.
+func _draw_boss_marks(wv: Dictionary) -> void:
+	var corp := Color(String(wv["corp"]))
+	var paper := Color(String(wv["paper"]))
+	var ink := Color(String(wv["ink"]))
+	var font: Font = FwKit.font_for("IBM Plex Mono", 700)
+	for p: int in sealed.keys():
+		draw_colored_polygon(sector(p), Color(ink, VEIL_ALPHA))
+		_tag(font, _mid(p, 0.5), TextDb.mark("SEALED %d") % int(sealed[p]), paper, corp)
+	for p: int in outlined:
+		var pts: PackedVector2Array = sector(p)
+		for i in pts.size() - 1:
+			draw_dashed_line(pts[i], pts[i + 1], corp, OUTLINE_BOSS_PX, DASH_PX)
+	for p: int in charge.keys():
+		_tag(font, _mid(p, 0.88), TextDb.mark("CHARGE %d") % int(charge[p]), ink, you_colour(wv))
+	for b: int in bars:
+		var deg: float = -105.0 + 30.0 * b
+		draw_line(_at(r0 - 6.0, deg), _at(r1 + BAR_OUT, deg), corp, BAR_PX, true)
+		_tag(font, _at(r1 + BAR_OUT + 22.0, deg), TextDb.mark("BARRIER"), ink, corp)
+
+
+func you_colour(wv: Dictionary) -> Color:
+	return Color(String(wv["you"]))
+
+
+## The middle of the wedge at position `pos`, `f` of the way from the hub to the rim.
+func _mid(pos: int, f: float) -> Vector2:
+	return _at(lerpf(r0, r1, f), -90.0 + pos * 30.0)
+
+
+## A label centred on `at`, on a plate of `plate` colour.
+func _tag(font: Font, at: Vector2, text: String, ink: Color, plate: Color) -> void:
+	var sz: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_PX)
+	var r := Rect2(at - sz * 0.5 - TAG_PAD, sz + TAG_PAD * 2.0)
+	draw_rect(r, plate)
+	draw_string(font, Vector2(r.position.x + TAG_PAD.x, r.position.y + TAG_PAD.y + font.get_ascent(TAG_PX)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_PX, ink)
+
+
 func _at(r: float, deg: float) -> Vector2:
 	return centre + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * r
 
@@ -64,6 +116,7 @@ func _draw() -> void:
 	var you := Color(String(wv["you"]))
 	if hover_pos >= 0:
 		draw_colored_polygon(sector(hover_pos), Color(FwKit.WHITE, HOVER_ALPHA))
+	_draw_boss_marks(wv)
 	for p: int in legal_pos:
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:

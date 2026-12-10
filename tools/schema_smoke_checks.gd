@@ -2056,7 +2056,7 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 12 or c.cards.size() != 87: return fails + 1
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 13 or c.cards.size() != 87 or c.boss == null or c.boss.validate().size() != 0: return fails + 1   # FWB37: AUTOCLAVE (13 enemies) and fw_boss.tres
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
@@ -2135,7 +2135,7 @@ func _fwb16_loot_config() -> int:
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	var cfg: FwLootConfigData = load(FwLootConfigData.CONFIG_PATH) as FwLootConfigData
 	print("FWB16 shipped loot config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
-	if cfg == null or cfg.check(c).size() != 0 or cfg.tables.size() != c.enemies.size() - 1:   # FWB36: the guided wheel pays no loot
+	if cfg == null or cfg.check(c).size() != 0 or cfg.tables.size() != c.enemies.size() - 2:   # FWB36: the guided wheel pays no loot; FWB37: nor does the HQ boss
 		return fails + 1
 	if int(cfg.rarity_normal["C"]) != 60 or int(cfg.rarity_elite["R"]) != 25:
 		fails += 1

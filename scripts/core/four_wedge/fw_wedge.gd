@@ -32,6 +32,9 @@ var sto: PackedStringArray = PackedStringArray()
 var fu: int = 0
 ## v24 FIELD REFIT: turns a changed corp wedge (a mode card of yours on it) stays changed (`sd` clears when this is 0); in the board digest.
 var sr: int = 0
+## v26 (ENGINE_ORDER L): turns the wedge is SEALED (0 = not; a sealed wedge does not act and nothing targets or changes it) and a SAPPER assist's charge.
+var sl: int = 0
+var ch: int = 0
 
 
 ## A fresh wedge with every status at 0.
@@ -68,4 +71,6 @@ func copy() -> FwWedge:
 	w.sto = sto.duplicate()
 	w.fu = fu
 	w.sr = sr
+	w.sl = sl
+	w.ch = ch
 	return w

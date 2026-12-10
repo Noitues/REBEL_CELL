@@ -39,7 +39,7 @@ func _claimed_tier3(gs: BCampaignSession) -> Array:
 
 ## A session at the HQ boss fight (outcome pending), the lever as shipped.
 func _boss_fight() -> BCampaignSession:
-	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS)
+	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS, Callable(), FwSeamConfigData.FIGHT_TAKEOVER)
 	assert_not_null(gs, "the pilot reaches the HQ fight")
 	return gs
 
@@ -316,7 +316,7 @@ func test_the_bot_reaches_the_hq_fight_as_the_autoclave_and_finishes() -> void:
 	for sd in [2, 3]:
 		var b := BCampaignBot.new()
 		BJumpDriver.enable()
-		b.gs = BCampaignSession.new_campaign(sd)
+		b.gs = BCampaignSession.new_campaign(sd, null, null, Callable(), true, FwSeamConfigData.FIGHT_TAKEOVER)  # FWB37: the Takeover AUTOCLAVE; the four-wedge one is test_fwb37_boss
 		var seen_boss: bool = false
 		for _i in BJumpDriver.MAX_MOVES:
 			if b.gs.c.screen == BCampaignState.SCREEN_FIGHT and b.gs.c.fight != null and b.gs.c.street != null and b.gs.c.street.boss \

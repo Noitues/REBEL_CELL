@@ -40,7 +40,7 @@ func test_turret_on_a_corp_wedge_reads_attack_and_is_legal_only_off_an_attack() 
 	assert_eq(s.wedges[2].sd, 3)
 	assert_eq(FwResolver.info(s, _c, 2).type_name, "ATTACK")
 	assert_false(FwPlay.can_play(s, _c, 0, 2), "no second corp mode")
-	assert_eq(FwFight.digest(s)[25][1][2][14], 3, "the board row says TURRET MODE")
+	assert_eq(FwFight.digest(s)[27][1][2][14], 3, "the board row says TURRET MODE")
 
 
 func test_signal_on_a_corp_wedge_reads_status_and_is_legal_only_off_a_status() -> void:
@@ -52,7 +52,7 @@ func test_signal_on_a_corp_wedge_reads_status_and_is_legal_only_off_a_status() -
 	assert_true(FwPlay.play(s, _c, 0, 1))
 	assert_eq(s.wedges[1].sd, 4)
 	assert_eq(FwResolver.info(s, _c, 1).type_name, "STATUS")
-	assert_eq(FwFight.digest(s)[25][1][1][14], 4, "the board row says SIGNAL MODE")
+	assert_eq(FwFight.digest(s)[27][1][1][14], 4, "the board row says SIGNAL MODE")
 
 
 func test_a_mode_card_on_a_corp_wedge_with_a_mode_is_illegal_for_every_mode() -> void:

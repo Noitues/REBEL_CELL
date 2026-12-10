@@ -74,6 +74,8 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		return false
 	var k: String = s.hand[h]
 	var card: FwCardData = c.cards[k]
+	if slot >= 0 and slot < s.wedges.size() and s.wedges[slot].sl > 0:
+		return false   # v26: a sealed wedge takes no card
 	if cost_of(s, c, k) > s.energy:
 		return false
 	# v25: while a guided step is left, only that card on that wedge
@@ -138,6 +140,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	var pay: int = cost_of(s, c, k)
 	if s.guide and FwGuide.forced(s, c):
 		s.gi += 1
+	var frozen: Array = FwBoss.freeze(s)
 	var du: bool = disc_used(s, c, k)
 	var own0: int = s.owned(FwResolver.P)
 	var mine: bool = slot >= 0 and s.wedges[slot].o == FwResolver.P and ((c.cards[k] as FwCardData).plays_as == "buff" or (c.cards[k] as FwCardData).target == TG_OWN)
@@ -173,6 +176,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	if s.pk.has("I_PRIMED") and not s.fk.has("primed") and (c.cards[k] as FwCardData).plays_as == "now" and s.owned(FwResolver.P) > own0:
 		s.fk["primed"] = 1
 		dr += FwPerks.pn(s, c, "I_PRIMED")
+	FwBoss.thaw(s, frozen)
 	if dr > 0 and s.outcome == "":
 		FwFight.draw_n(s, c, dr)
 	return true
@@ -390,7 +394,9 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"NUDGE":
-			s.rot = posmod(s.rot + nudge_of(s, c, slot), cfg.wedges)
+			var nd: int = nudge_of(s, c, slot)
+			FwBoss.cleanse(s, c, nd)
+			s.rot = posmod(s.rot + nd, cfg.wedges)
 			FwResolver.suite(s, c)
 		"ANCHOR":
 			s.anchor = true

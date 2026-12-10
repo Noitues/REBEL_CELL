@@ -85,7 +85,7 @@ func test_a_haywire_wedge_loses_one_count_when_it_acts_and_never_goes_negative()
 ## Plays fight `n` with a seeded random policy under `content`. Returns [end digest json, forecast problems, lowest HAYWIRE count seen].
 func _fight(content: FwContent, n: int, _unused: Array) -> Array:
 	var pick: FwRng = FwRng.seeded(n + 1, content.cfg)
-	var enemies: Array = content.enemies.keys().filter(func(e: Variant) -> bool: return not (content.enemies[e] as FwEnemyData).guide)   # v25: the guided wheel forces its moves
+	var enemies: Array = content.enemies.keys().filter(func(e: Variant) -> bool: return not ((content.enemies[e] as FwEnemyData).guide or (content.enemies[e] as FwEnemyData).boss != ""))   # v25: the guided wheel forces its moves
 	enemies.sort()
 	var cards: Array = content.cards.keys()
 	cards.sort()

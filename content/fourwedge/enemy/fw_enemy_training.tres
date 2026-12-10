@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_fw")
+boss = ""
 display_name = "TRAINING WHEEL"
 enrage_from = 99
 guide = true

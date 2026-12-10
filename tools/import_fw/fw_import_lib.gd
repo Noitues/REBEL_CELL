@@ -20,9 +20,10 @@ const SCRIPTS: Dictionary = {
 	"perk": "res://scripts/data/fw_perk_data.gd",
 	"map": "res://scripts/data/fw_campaign_map_data.gd",
 	"guide": "res://scripts/data/fw_guide_data.gd",
+	"boss": "res://scripts/data/fw_boss_data.gd",
 }
 ## Kinds written as one file at the content root (not a folder of rows).
-const SINGLE_FILES: Dictionary = {"config": "fw_config.tres", "map": "fw_campaign_map.tres", "guide": "fw_guide.tres"}
+const SINGLE_FILES: Dictionary = {"config": "fw_config.tres", "map": "fw_campaign_map.tres", "guide": "fw_guide.tres", "boss": "fw_boss.tres"}
 ## FWB12: where the Campaign B ids the map covers live (the wheel2 stickers, the implants).
 const B_TALENT_CONFIG: String = "res://content/config/b_talent_wheel_config.tres"
 const B_IMPLANT_DIR: String = "res://content/b/implant/"
@@ -37,6 +38,7 @@ const CFG_FIELDS: Dictionary = {
 	"deadHand": "dead_hand", "deadAir": "dead_air", "suite": "suite", "uqPay": "uq_pay", "firstStrike": "first_strike", "firstStrikeCut": "first_strike_cut",
 	"fragileHp": "fragile_hp", "fragileTurns": "fragile_turns", "wildfire": "wildfire", "corpHp": "corp_hp", "echoHp": "echo_hp", "strikeHp": "strike_hp",
 	"harden": "harden", "doubleTapEnr": "double_tap_enr", "nexusCost": "nexus_cost", "brand": "brand", "brandWeak": "brand_weak", "twinHand": "twin_hand", "thorns": "thorns",
+	"asGun": "as_gun", "asCharge": "as_charge", "asJam": "as_jam", "asBlock": "as_block",
 }
 const OWNER_LETTER: Dictionary = {"PLAYER": "P", "CORP": "C"}
 
@@ -50,7 +52,7 @@ var _data: Dictionary = {}
 ## Reads the export json files. False (with errors) when one is missing or unparsable.
 func load_export(dir: String) -> bool:
 	export_dir = dir if dir.ends_with("/") else dir + "/"
-	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques", "guide"]:
+	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques", "guide", "boss"]:
 		var path: String = export_dir + "data/%s.json" % name
 		if not FileAccess.file_exists(path):
 			errors.append("missing %s" % path)
@@ -75,6 +77,7 @@ func build() -> bool:
 	_perks()
 	_campaign_map()
 	_guide()
+	_boss()
 	var info: Dictionary = _data["export_info"]
 	for pair in [["card", "cards"], ["status", "statuses"], ["enemy", "enemies"], ["family", "families"]]:
 		var n: int = 0
@@ -262,7 +265,7 @@ func _targets() -> void:
 
 func _enemies() -> void:
 	var known: Array = ["id", "name", "tier", "wedge_hp", "walls", "signature_status", "power", "power_text", "layout", "spins", "opening",
-		"loop", "enrage_from", "guide"]
+		"loop", "enrage_from", "guide", "boss"]
 	var es: Dictionary = (_data["enemies"] as Dictionary)["enemies"]
 	for eid in es.keys():
 		var e: Dictionary = es[eid]
@@ -280,7 +283,7 @@ func _enemies() -> void:
 			"display_name": String(e["name"]), "tier": String(e["tier"]), "wedge_hp": int(e["wedge_hp"]), "walls": _pi(e.get("walls", [])),
 			"signature_status": String(e["signature_status"]), "power": String(e["power"]), "power_text": String(e["power_text"]),
 			"layout_owner": owners, "layout_type": types, "spins": _pi(e["spins"]), "opening": _script(e["opening"]), "loop": _script(e["loop"]),
-			"enrage_from": int(e["enrage_from"]), "guide": bool(e.get("guide", false)),
+			"enrage_from": int(e["enrage_from"]), "guide": bool(e.get("guide", false)), "boss": String(e.get("boss", "")),
 		})
 
 
@@ -315,6 +318,42 @@ func _guide() -> void:
 			arow["t"] = int(a["t"])
 		after.append(arow)
 	_row("guide", "main", {"enemy": eid, "deck": _ps(g["deck"]), "steps": steps, "after": after})
+
+
+## v26: the HQ boss rules and the bench assists (boss.json) as one row; every boss enemy must name a boss that exists.
+func _boss() -> void:
+	var b: Dictionary = _data["boss"]
+	_only(b, ["note", "boss", "order", "assists", "assist_numbers"], "boss")
+	var bosses: Dictionary = {}
+	for bid in (b["boss"] as Dictionary).keys():
+		var r: Dictionary = b["boss"][bid]
+		_only(r, ["bars", "ph2", "ph3", "quar", "quar3b", "late", "life", "mend", "abilities", "sites", "names", "lines"], "boss " + String(bid))
+		bosses[String(bid)] = {"bars": _pi(r["bars"]), "ph2": int(r["ph2"]), "ph3": int(r["ph3"]), "quar": _pi(r["quar"]), "quar3b": int(r["quar3b"]),
+			"late": int(r["late"]), "life": _pi(r["life"]), "mend": int(r["mend"]), "abilities": _ps(r["abilities"]), "sites": _sd(r["sites"]),
+			"names": _sd(r["names"]), "lines": _sd(r["lines"])}
+	var es: Dictionary = (_data["enemies"] as Dictionary)["enemies"]
+	for eid in es.keys():
+		var bn: String = String(es[eid].get("boss", ""))
+		if bn != "" and not bosses.has(bn):
+			errors.append("enemy %s: boss '%s' is not in boss.json" % [eid, bn])
+	var assists: Dictionary = {}
+	for cls in (b["assists"] as Dictionary).keys():
+		var a: Dictionary = b["assists"][cls]
+		_only(a, ["tg", "line"], "assist " + String(cls))
+		assists[String(cls)] = {"tg": String(a["tg"]), "line": String(a["line"])}
+	var cfg: Dictionary = (_data["config"] as Dictionary)["cfg"]
+	var nums: Dictionary = b["assist_numbers"]
+	for pair in [["GUNNER", "asGun"], ["SAPPER", "asCharge"], ["HACKER", "asJam"], ["FIXER", "asBlock"]]:
+		if int(nums.get(pair[0], -1)) != int(cfg.get(pair[1], -2)):
+			errors.append("boss.json assist_numbers %s differs from config %s" % [pair[0], pair[1]])
+	_row("boss", "main", {"bosses": bosses, "order": _pi(b["order"]), "assists": assists})
+
+
+static func _sd(d: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for k in d.keys():
+		out[String(k)] = String(d[k])
+	return out
 
 
 ## The export's `elites` list (enemies.json), checked against the enemy rows: each one an enemy of tier ELITE, no duplicates.

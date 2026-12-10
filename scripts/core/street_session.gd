@@ -352,7 +352,12 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	if fw_content == null:
 		fw_content = FwContent.shared()
 	var seed: int = ProtoRng.fight_seed_of(c.seed, s.d_st, s.d_seed, n.id, s.street_no)
-	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed)
+	# FWB37 (engine v26): the HQ boss fight reads the tier 3 sites the cell holds (each switches one ability off); every fight brings the bench
+	var held := PackedStringArray()
+	if n.type == StreetNodeState.T_BOSS:
+		held = PackedStringArray(TakeoverBoss1.held_ids(c.sites, K, BCampaignSession.TIERS))
+	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
+		held, bench_classes(op))
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
@@ -360,6 +365,19 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	c.fturns = 0
 	c.screen = BCampaignState.SCREEN_FIGHT
 	return _ok()
+
+
+## FWB37: the classes of the benched operatives (the crew but the runner, in operative id order): one assist each, once per fight.
+func bench_classes(op: BOperativeState) -> PackedStringArray:
+	var list: Array = []
+	for o in c.crew:
+		if (o as BOperativeState).id != op.id:
+			list.append(o)
+	list.sort_custom(func(a: BOperativeState, b: BOperativeState) -> bool: return a.id < b.id)
+	var out := PackedStringArray()
+	for o in list:
+		out.append((o as BOperativeState).cls)
+	return out
 
 
 ## FWB36 (engine v25): the guided first fight on the four-wedge side, before the street's first room. The street was just made.

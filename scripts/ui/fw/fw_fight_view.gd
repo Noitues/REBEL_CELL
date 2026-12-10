@@ -11,6 +11,8 @@ signal wedge_clicked(pos: int)
 signal number_key(index: int, pos: int)
 signal send_it_pressed
 signal new_fight_pressed
+## FWB37: a bench assist button was pressed (the class); the wedge pick then comes as `wedge_clicked`.
+signal assist_picked(cls: String)
 ## FWB8: the SEND IT playback has landed (played out or skipped).
 signal playback_finished
 
@@ -24,6 +26,12 @@ const LEGEND_AT := Vector2(1560, 72)
 const LEGEND_ROW := 32.0
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
+## FWB37 (engine v26): the bench assist panel (left column under the enemy) and the boss panel (right column under the legend).
+const ASSIST_RECT := Rect2(48, 196, 380, 330)
+const BOSS_RECT := Rect2(1500, 268, 372, 540)
+const ASSIST_BTN_H := 52
+const ASSIST_BTN_FONT := 28
+const ABILITY_FONT := 15
 const PANEL_BORDER := 4
 
 var frame: Control = null
@@ -41,6 +49,12 @@ var end_panel: PanelContainer = null
 ## FWB19: the VICTORY / DEFEAT stencil stamp over the wheel.
 var end_stamp: FwEndStamp = null
 var reason_label: Label = null
+## FWB37: the assist panel and its buttons ({class: Button}), the boss panel and its ability rows.
+var assist_panel: PanelContainer = null
+var assist_box: VBoxContainer = null
+var assist_buttons: Dictionary = {}
+var boss_panel: PanelContainer = null
+var boss_abil_box: VBoxContainer = null
 var _labels: Dictionary = {}
 var _hand: Array[Dictionary] = []
 var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeholder)
@@ -145,6 +159,7 @@ func _build_panels() -> void:
 		var y: float = LEGEND_AT.y + 38.0 + i * LEGEND_ROW
 		_label("Legend%d" % i, frame, 16, paper, "IBM Plex Sans", 500, Vector2(LEGEND_AT.x + 86, y - 12)).text = String(rows[i][0])
 		overlay.swatches.append({"from": Vector2(LEGEND_AT.x, y), "to": Vector2(LEGEND_AT.x + 72, y), "colour": rows[i][1], "arrow": rows[i][2]})
+	_build_boss_panels(paper, dim, you, corp, plate)
 	hand_box = HBoxContainer.new()
 	hand_box.name = "Hand"
 	hand_box.position = HAND_AT
@@ -196,6 +211,105 @@ func _build_panels() -> void:
 	frame.move_child(end_stamp, end_panel.get_index())   # the drawn pieces (heart, shields, pips, outlines) over the panels, under the end panel
 
 
+## FWB37: the two panels of engine v26, hidden until a fight brings a bench / is a boss fight.
+func _build_boss_panels(paper: Color, dim: Color, you: Color, corp: Color, plate: Color) -> void:
+	assist_panel = _panel(ASSIST_RECT, you, plate)
+	assist_panel.name = "AssistPanel"
+	assist_panel.visible = false
+	assist_box = VBoxContainer.new()
+	assist_box.add_theme_constant_override("separation", 8)
+	assist_panel.add_child(assist_box)
+	_label("AssistTitle", assist_box, 26, you, "Anton").text = TextDb.mark("BENCH ASSIST")
+	_label("AssistHint", assist_box, 14, dim)
+	boss_panel = _panel(BOSS_RECT, corp, plate)
+	boss_panel.name = "BossPanel"
+	boss_panel.visible = false
+	var bv := VBoxContainer.new()
+	bv.add_theme_constant_override("separation", 6)
+	boss_panel.add_child(bv)
+	_label("BossTitle", bv, 30, paper, "Bungee")
+	for k in 3:
+		_label("BossLine%d" % k, bv, 15, paper)
+	_label("BossPlanTitle", bv, 13, dim, "IBM Plex Mono", 700).text = TextDb.mark("WHERE THE SEALS FALL (CLOCK, AS THE WHEEL STANDS)")
+	_label("BossPlan", bv, 15, paper)
+	_label("BossAbilTitle", bv, 13, dim, "IBM Plex Mono", 700).text = TextDb.mark("ABILITIES (A HELD SITE SWITCHES ONE OFF)")
+	boss_abil_box = VBoxContainer.new()
+	boss_abil_box.add_theme_constant_override("separation", 4)
+	bv.add_child(boss_abil_box)
+	for l: Label in [_labels["AssistHint"], _labels["BossPlanTitle"], _labels["BossPlan"]]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(BOSS_RECT.size.x - 44.0 if l != _labels["AssistHint"] else ASSIST_RECT.size.x - 44.0, 0.0)
+
+
+## FWB37: the assist buttons ([FwBossModel.assist_rows]); `picked` = the class waiting for its wedge ("" = none).
+func _show_assists(rows: Array, picked: String) -> void:
+	assist_panel.visible = not rows.is_empty()
+	for b in assist_buttons.values():
+		(b as Button).queue_free()
+	assist_buttons.clear()
+	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
+	var you := Color(String(wv["you"]))
+	var dim := Color(String(wv["dim"]))
+	var paper := Color(String(wv["paper"]))
+	var ink := Color(String(wv["ink"]))
+	for r: Dictionary in rows:
+		var cls: String = String(r["cls"])
+		var left: int = int(r["left"])
+		var b := Button.new()
+		b.name = "Assist_" + cls
+		b.text = "%s   %s" % [FwBossModel.assist_name(cls), TextDb.mark("READY") if left > 0 else TextDb.mark("USED")]
+		b.custom_minimum_size = Vector2(0, ASSIST_BTN_H)
+		b.focus_mode = Control.FOCUS_NONE
+		b.disabled = left <= 0 or not bool(r["any"])
+		b.tooltip_text = String(r["line"]) if String(r["why"]) == "" else "%s\n%s" % [String(r["line"]), FwBossModel.refusal_words(String(r["why"]))]
+		b.add_theme_font_override("font", FwKit.font_for("Big Shoulders Stencil Display", 900))
+		b.add_theme_font_size_override("font_size", ASSIST_BTN_FONT)
+		for st: String in ["normal", "hover", "pressed", "disabled"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = you if (cls == picked or st == "hover") else Color(you, 0.0)
+			if st == "disabled":
+				sb.bg_color = Color(dim, 0.25)
+			sb.border_color = paper if st != "disabled" else dim
+			sb.set_border_width_all(4)
+			b.add_theme_stylebox_override(st, sb)
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, ink if (cls == picked or c == "font_hover_color") else paper)
+		b.add_theme_color_override("font_disabled_color", dim)
+		b.pressed.connect(func() -> void:
+			if not is_playing():
+				assist_picked.emit(cls))
+		assist_box.add_child(b)
+		assist_buttons[cls] = b
+	var hint: Label = _labels["AssistHint"]
+	hint.text = TextDb.mark("Press one, then the wedge it goes on.") if picked == "" else FwBossModel.line_of(picked)
+
+
+## FWB37: the boss panel ({} hides it): phase, the rules in force, where the seals fall, the five abilities.
+func _show_boss(p: Dictionary) -> void:
+	boss_panel.visible = not p.is_empty()
+	if p.is_empty():
+		return
+	(_labels["BossTitle"] as Label).text = String(p["title"])
+	var lines: Array = p["lines"]
+	for k in 3:
+		(_labels["BossLine%d" % k] as Label).text = String(lines[k]) if k < lines.size() else ""
+	(_labels["BossPlan"] as Label).text = String(p["plan"])
+	for c in boss_abil_box.get_children():
+		c.queue_free()
+	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
+	for a: Dictionary in p["abilities"]:
+		var l := Label.new()
+		l.name = "Abil_" + String(a["id"])
+		var on: bool = bool(a["on"])
+		l.text = "%s   %s" % [String(a["name"]), TextDb.mark("ON") if on else (TextDb.mark("OFF  (SITE %s HELD)") % String(a["site"]))]
+		l.tooltip_text = String(a["line"])
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.add_theme_font_override("font", FwKit.font_for("IBM Plex Mono", 600))
+		l.add_theme_font_size_override("font_size", ABILITY_FONT)
+		l.add_theme_color_override("font_color", Color(String(wv["paper"])) if on else Color(String(wv["dim"])))
+		boss_abil_box.add_child(l)
+
+
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.
 func show_wheel(model: Dictionary) -> void:
 	wheel.build_model(model, "live")
@@ -229,7 +343,8 @@ func _on_playback_finished() -> void:
 
 
 ## Call Down: the panels' numbers. Keys: enemy_name, enemy_sub, enemy_sig, integrity, shields, energy, energy_max, hand
-## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""), end_sub.
+## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""), end_sub; FWB37: assists
+## (FwBossModel.assist_rows), assist_picked (the class waiting for its wedge), boss (FwBossModel.boss_panel), marks (FwBossModel.marks).
 func show_hud(d: Dictionary) -> void:
 	(_labels["EnemyName"] as Label).text = String(d.get("enemy_name", ""))
 	(_labels["EnemySub"] as Label).text = String(d.get("enemy_sub", ""))
@@ -240,6 +355,13 @@ func show_hud(d: Dictionary) -> void:
 	overlay.energy_max = int(d.get("energy_max", 0))
 	overlay.shields = int(d.get("shields", 0))
 	overlay.legal_pos.assign(d.get("legal_pos", []))
+	var mk: Dictionary = d.get("marks", {})
+	overlay.bars.assign(mk.get("bars", []))
+	overlay.outlined.assign(mk.get("outlined", []))
+	overlay.sealed = mk.get("sealed", {})
+	overlay.charge = mk.get("charge", {})
+	_show_assists(d.get("assists", []), String(d.get("assist_picked", "")))
+	_show_boss(d.get("boss", {}))
 	reason_label.text = String(d.get("reason", ""))
 	var outcome: String = String(d.get("outcome", ""))
 	_outcome = outcome
