@@ -25,3 +25,4 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 - 03:07: fast tier at c1a23c547: 3091 tests, 118 failing in 37 scripts (log D:/rc_tmp/tmp/fast1210.log). RED1 launched (triage NEW vs OLD, fix).
 - 05:00 RED1 merged 9c194e18f (31 NEW + 2 OLD reds fixed; coordinator fixed one more fwb32 save test; fwb 281/281; 4 OLD reds left: card_icons FORM, pz2c lot framing, pv1 layout w2, prp1 digest). Playtest build updated. EXPORT1 launched.
 - 05:35 EXPORT1 merged 755c1f0bb: kit at assets/fw/kit ships in the pck; release export 287 MB OK with non-mono templates (copy export_templates/4.7.2.stable to 4.7.2.stable.mono or set custom_template); export-only compile fix in city_zoom_street; no icon (none exists). Exported game not played end to end. SAVE2 launched.
+- 05:49 SAVE2 merged b2c57d5bf: autosave after every move (atomic temp+rename), session log user://logs/session_<date>_<seed>.log (10 kept), menu OPEN LOG FOLDER. RAIDUX1 launched.
