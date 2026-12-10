@@ -173,7 +173,7 @@ static func reach_of(s: FwState, c: FwContent, i: int, reach: int, ally: bool, a
 			n += 1
 			if not out.has(j):
 				out.append(j)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -188,7 +188,7 @@ static func hay_targets(s: FwState, c: FwContent, i: int, reach: int) -> Array[i
 			k += 1
 			if j != i and not out.has(j):
 				out.append(j)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 
@@ -208,7 +208,7 @@ static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all
 	elif all:
 		res = [i]
 		res.append_array(reach_of(s, c, i, reach, true, true))
-		res.sort()
+		IdSort.sort_ids(res)
 	else:
 		res = reach_of(s, c, i, reach, true, false)
 	if backdoor:
@@ -219,7 +219,7 @@ static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all
 				res.append(j)
 				added = true
 		if added:
-			res.sort()
+			IdSort.sort_ids(res)
 	return res
 
 
@@ -385,7 +385,7 @@ static func info(s: FwState, c: FwContent, i: int, flat: bool = false) -> FwActI
 		for j in nl:
 			if not tg.has(j):
 				tg.append(j)
-		tg.sort()
+		IdSort.sort_ids(tg)
 	# BLAST: +1 for each wedge it reaches beyond the first (max +3, + EXTRA MAG on the BLAST family). SHAPED CHARGES: a damaging action of yours that
 	# reaches 3 or more wedges is +n.
 	f.blast = mini(cfg.blast_max + (f.shot if sg_card == "BLAST" else 0), maxi(0, tg.size() - 1)) if count(w, "BLAST") > 0 else 0
@@ -717,7 +717,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				tg.append(j)
 				added = true
 		if added:
-			tg.sort()
+			IdSort.sort_ids(tg)
 	# v24 FAR EDGE: the farthest corp wedge this action reaches (same distance: the one clockwise); -1 = not held
 	var far: int = -1
 	if own == P and s.pk.has("FAR") and not hay:

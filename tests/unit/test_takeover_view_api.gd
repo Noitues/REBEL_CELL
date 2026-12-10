@@ -9,7 +9,7 @@ const MAX_MOVES := 400
 
 
 func _fight_states() -> Array[TakeoverSession]:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	var out: Array[TakeoverSession] = []
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":

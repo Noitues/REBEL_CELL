@@ -16,7 +16,7 @@ func _ready() -> void:
 	add_child(screen)
 	await get_tree().process_frame
 	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
-	names.sort()
+	IdSort.sort_ids(names)
 	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN_DIR + names[0]))
 	var deck := PackedStringArray()
 	for k in DECK:

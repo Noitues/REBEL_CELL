@@ -18,7 +18,7 @@ func after_each() -> void:
 
 
 func _campaign_at_fight() -> BCampaignSession:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":
 			return gs
@@ -29,7 +29,7 @@ func _campaign_at_fight() -> BCampaignSession:
 
 
 func _fights() -> Array[TakeoverSession]:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	var out: Array[TakeoverSession] = []
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":

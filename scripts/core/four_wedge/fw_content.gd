@@ -42,7 +42,7 @@ static func load_dir(dir: String) -> FwContent:
 	for s in _all(dir + "status"):
 		ids.append((s as FwStatusData).proto_id)
 		c.statuses[(s as FwStatusData).proto_id] = s
-	ids.sort()
+	IdSort.sort_ids(ids)
 	c.status_ids = PackedStringArray(ids)
 	return c
 
@@ -53,7 +53,7 @@ static func _all(path: String) -> Array:
 	if d == null:
 		return out
 	var names: Array = Array(d.get_files())
-	names.sort()
+	IdSort.sort_ids(names)
 	for fn in names:
 		if String(fn).ends_with(".tres"):
 			out.append(load(path + "/" + fn))

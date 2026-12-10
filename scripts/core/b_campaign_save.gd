@@ -113,8 +113,13 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 	var city: bool = bool(d.get("city_mode", false))
 	if city and not city_maker.is_valid():
 		return {"ok": false, "why": WHY_BROKEN, "text": "The save is a city campaign and this build was given no city to replay it on."}
+	# FWB9: the netrun fight switch the save was played on (a save without it was played on Takeover); an unknown value is refused.
+	# RED1: it goes in at creation: the candidate rolls made inside new_campaign depend on it (FWB34 perk pools)
+	var nf: String = String(d.get("netrunFight", FwSeamConfigData.FIGHT_TAKEOVER))
+	if not FwSeamConfigData.FIGHTS.has(nf):
+		return {"ok": false, "why": WHY_BROKEN, "text": "The save was played on a fight this build does not have."}
 	var gs: BCampaignSession = BCampaignSession.new_campaign(int(d["seed"]), K, RK, city_maker if city else Callable(),
-			int(d.get("signatureDraft", 0)) == 1)  # FWB14: a save without the key was played before drafting
+			int(d.get("signatureDraft", 0)) == 1, nf)  # FWB14: a save without the key was played before drafting
 	if city and str(gs.c.city_seed) != str(d.get("city_seed", "")):
 		return {"ok": false, "why": WHY_DRIFT, "text": "The save no longer replays to the same campaign (the game changed since it was saved)."}
 	var w2: int = int(d.get("wheel2", 0)) if int(d["version"]) >= 8 else 0  # SY28 migration: format 7 = wheel2 0
@@ -148,11 +153,6 @@ static func load_save(d: Variant, K: TakeoverContent = null, RK: RaidContent = n
 			c8[lk] = want_v
 	if not c8.is_empty():
 		gs.apply_levers(c8)
-	# FWB9: the netrun fight switch the save was played on (a save without it was played on Takeover); an unknown value is refused
-	var nf: String = String(d.get("netrunFight", FwSeamConfigData.FIGHT_TAKEOVER))
-	if not FwSeamConfigData.FIGHTS.has(nf):
-		return {"ok": false, "why": WHY_BROKEN, "text": "The save was played on a fight this build does not have."}
-	gs.netrun_fight = nf
 	for inp in d["inputs"]:
 		if not gs.apply_input(BRaidState.normalize(inp) if inp is Dictionary else inp):
 			return {"ok": false, "why": WHY_BROKEN, "text": "The save holds an input this build does not know."}

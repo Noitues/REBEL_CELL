@@ -57,7 +57,7 @@ func test_dev_strip_defaults_from_the_config_and_f3_toggles_it() -> void:
 
 
 func test_worm_prompt_uses_the_wheels_pick_numbers() -> void:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	var Driver := preload("res://tests/helpers/b_flow_driver.gd")
 	var found: bool = false
 	for n in 1500:

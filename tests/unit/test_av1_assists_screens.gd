@@ -21,7 +21,7 @@ func after_each() -> void:
 
 ## A campaign at its first fight with the assist2 lever on (two operatives: a runner and a bench).
 func _fight_gs() -> BCampaignSession:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	gs.apply_levers({"assist2": 1})
 	var bench: BOperativeState = null
 	for n in MAX_MOVES:
@@ -113,7 +113,7 @@ func test_the_fight_view_shows_the_panel_and_the_button_plays_the_assist() -> vo
 
 
 func test_no_bench_no_panel() -> void:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":
 			break
@@ -124,7 +124,7 @@ func test_no_bench_no_panel() -> void:
 
 
 func test_carrier_lines_name_the_carrier_only_when_carriers_are_recorded() -> void:
-	var gs := BCampaignSession.new_campaign(2)
+	var gs := TakeoverCampaign.new_campaign(2)
 	gs.c.crew.append(BOperativeState.from_digest({"id": 5, "cs": "T-5", "cls": "GUNNER", "lv": 1, "deck": []}))
 	gs.c.crew.append(BOperativeState.from_digest({"id": 6, "cs": "T-6", "cls": "FIXER", "lv": 1, "deck": []}))
 	gs.c.imps.append("zz_test")
@@ -138,7 +138,7 @@ func test_carrier_lines_name_the_carrier_only_when_carriers_are_recorded() -> vo
 
 
 func test_the_hq_picker_panel_stays_clear_of_the_crew_slots_at_1280() -> void:
-	var gs := BCampaignSession.new_campaign(2)
+	var gs := TakeoverCampaign.new_campaign(2)
 	gs.move("op:" + gs.cr.op_classes[0])
 	gs.move("op:" + gs.cr.op_classes[1])
 	gs.move("start")

@@ -98,7 +98,7 @@ static func hexes(markup: String) -> PackedStringArray:
 			h = "#%s%s%s%s%s%s" % [h[1], h[1], h[2], h[2], h[3], h[3]]
 		if not out.has(h):
 			out.append(h)
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

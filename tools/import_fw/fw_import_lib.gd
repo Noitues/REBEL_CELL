@@ -210,7 +210,7 @@ func _campaign_map() -> void:
 		errors.append("map: cannot load %s" % B_TALENT_CONFIG)
 		return
 	var tids: Array = (wc.get("w2_talents") as Dictionary).keys()
-	tids.sort()
+	IdSort.sort_ids(tids)
 	for t in tids:
 		if not by_talent.has(String(t)):
 			errors.append("map: Campaign B talent %s has no four-wedge row" % t)
@@ -222,7 +222,7 @@ func _campaign_map() -> void:
 		errors.append("map: cannot open %s" % B_IMPLANT_DIR)
 		return
 	var names: Array = Array(d.get_files())
-	names.sort()
+	IdSort.sort_ids(names)
 	for fn in names:
 		if not String(fn).ends_with(".tres"):
 			continue
@@ -372,7 +372,7 @@ static func _tres_text(kind: String, fields: Dictionary) -> String:
 	var text: String = "[gd_resource type=\"Resource\" script_class=\"%s\" load_steps=2 format=3]\n\n" % cls
 	text += "[ext_resource type=\"Script\" path=\"%s\" id=\"1_fw\"]\n\n[resource]\nscript = ExtResource(\"1_fw\")\n" % script
 	var keys: Array = fields.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k in keys:
 		text += "%s = %s\n" % [k, var_to_str(fields[k])]
 	return text

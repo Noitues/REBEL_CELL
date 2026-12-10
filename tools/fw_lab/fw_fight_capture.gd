@@ -74,5 +74,5 @@ func _sheet(dir: String, shots: Dictionary) -> void:
 
 func _golden_first() -> String:
 	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
-	names.sort()
+	IdSort.sort_ids(names)
 	return names[0]

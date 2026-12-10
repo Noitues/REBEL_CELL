@@ -1999,7 +1999,7 @@ func _sy35_pga2_schema() -> int:
 			if d.text_old == "":
 				print("SY35 implant %s states a trigger but keeps no old text" % id)
 				fails += 1
-	six.sort()
+	IdSort.sort_ids(six)
 	if six != ["CORTEX", "DEEPWELL", "DOSSIERCHIP", "EMITTER", "PLATED", "THORNCOAT"]:
 		print("SY35: the trigger implants are %s, want the six of PGA2 Q3" % str(six))
 		fails += 1

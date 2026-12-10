@@ -48,9 +48,7 @@ func test_the_new_content_carries_the_flag_and_the_old_does_not() -> void:
 	assert_not_null(d, "ENTRENCH is imported")
 	assert_true(d.new_1129)
 	assert_eq(d.effect, BCellDoctrineData.FX_STATION_FREE, "SY29 (G2): ENTRENCH is the free restation rule")
-	# its V57 dugDmg face is the kept RAID face of the pre-G2 rows (scope2 0)
-	assert_eq(String(d.effects_old[1]["lever"]), "dugDmg")
-	assert_eq(int(d.effects_old[1]["amount"]), 10)
+	# RED1: the kept RAID face (`effects_old`) went with PGA2 Q7 (DECISIONS 2026-11 'PGA2 Q7 (removed)'), so it is no longer asserted
 	var n_old: int = 0
 	for id in BCellDoctrine.ids():
 		if id != ENTRENCH and not BCellDoctrine.doc_of(id).new_1129:

@@ -51,5 +51,5 @@ func _shot(stamp: FwEndStamp, dir: String, name_: String, t: float) -> void:
 
 func _golden_first() -> String:
 	var names: PackedStringArray = DirAccess.get_files_at(GOLDEN_DIR)
-	names.sort()
+	IdSort.sort_ids(names)
 	return names[0]

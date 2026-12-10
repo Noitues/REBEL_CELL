@@ -55,8 +55,8 @@ func test_the_takeover_fallback_gives_takeover() -> void:
 
 
 func test_a_takeover_save_mid_fight_loads_and_replays() -> void:
-	var gs := BCampaignSession.new_campaign(SEED)
-	gs.netrun_fight = FwSeamConfigData.FIGHT_TAKEOVER
+	# RED1: the fight goes in at creation (the FWB34 perk-pool rolls inside new_campaign depend on it)
+	var gs := BCampaignSession.new_campaign(SEED, null, null, Callable(), true, FwSeamConfigData.FIGHT_TAKEOVER)
 	assert_true(_to_first_fight(gs))
 	var d: Dictionary = BCampaignSave.save(gs)
 	assert_eq(d["netrunFight"], FwSeamConfigData.FIGHT_TAKEOVER)
