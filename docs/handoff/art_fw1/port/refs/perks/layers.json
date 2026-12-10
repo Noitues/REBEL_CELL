@@ -98,7 +98,7 @@
    "kind": "talent",
    "tier": "major",
    "rule": "A corp wedge whose type you change stays changed for its next turn too.",
-   "picto": "a wrench with a turn-back arrow (the change holds a turn longer); reuse the NF12 FIELD REFIT picto when it lands",
+   "picto": "an hourglass (the change holds a turn longer); the NF12 FIELD_REFIT picto, redrawn at 0.75 inside the die",
    "svg": "refs/perks/svg/perk_REFIT.svg",
    "png1x": "refs/perks/png1x/perk_REFIT.png",
    "png2x": "refs/perks/png2x/perk_REFIT.png",

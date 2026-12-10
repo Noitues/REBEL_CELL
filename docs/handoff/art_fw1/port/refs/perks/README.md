@@ -8,4 +8,4 @@ Redo after a rename: edit the row, rerun the exporter.
 - Look: talent = round die-cut sticker, violet body; implant = square chip die with pins, green body; picto white fill + ink outline (CARD_LOCK style). No name on the sticker.
 - Ids are the Campaign B ids (talents.json / implants.json, port-campaign-b), e.g. AFTER, BADW, CHAINB, WARM, TRANSF, REFIT, FRESH, FAR, REDLINE, STEADY, DEEP, RETOOL, SHORTF, NECRO, HANDOFF; I_BALLAST, I_BLOODBANK, I_LASTLINE, I_LEECH, I_QUICKCHANGE, I_RECLAIM, I_REMOTE, I_SPAREPARTS, I_STRAY.
 - Where Godot places them: no art exists for any perk today. An implant is a letter chip die (NotebookPieces.implant -> NotebookChip, CHIP_DIE 62 px, post-it beside it); a talent is a wheel2 sticker slot (talent_wheel_view.gd, icon squares 48 / 34 px). Draw the implant sticker in the chip-die slot (64 px), the talent sticker in the sticker icon slot.
-- FIELD REFIT has its own wrench picto; swap to the NF12 picto once it lands.
+- FIELD REFIT reuses the NF12 FIELD_REFIT hourglass picto (redrawn at 0.75 inside the die).
