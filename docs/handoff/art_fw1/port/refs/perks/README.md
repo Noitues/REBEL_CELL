@@ -1,7 +1,7 @@
 # refs/perks - NF13 placeholder perk stickers (24)
 
 PLACEHOLDER (designer 2026-12-09, DECISIONS "v24 art" 2B): 15 talents + 9 implants of v24, names may still change.
-Generated from one table, `perks_v24.json` (fw1 `tools/art_pipeline/fourwedge/nf13_perks.py` + `perks_v24.json`; exporter `tools/art_pipeline/port_export/export_nf13.py`).
+Generated from one table (29 stickers: 24 v24 + the 5 older implants DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE), `perks_v24.json` (fw1 `tools/art_pipeline/fourwedge/nf13_perks.py` + `perks_v24.json`; exporter `tools/art_pipeline/port_export/export_nf13.py`).
 Redo after a rename: edit the row, rerun the exporter.
 
 - Files: `svg/perk_<ID>.svg` (viewBox -64 -64 128 128), `png1x/` 64 px, `png2x/` 128 px, transparent; `layers.json` (id, name, kind, tier, rule, picto).

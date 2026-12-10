@@ -432,6 +432,96 @@
     "die-cut body (talent: circle, implant: chip die with pins)",
     "picto (white fill + ink outline)"
    ]
+  },
+  {
+   "name": "perk_I_DEADMAN",
+   "id": "I_DEADMAN",
+   "player_name": "DEAD MAN'S SWITCH",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
+   "picto": "a toggle switch thrown over, a mark on its knob",
+   "svg": "refs/perks/svg/perk_I_DEADMAN.svg",
+   "png1x": "refs/perks/png1x/perk_I_DEADMAN.png",
+   "png2x": "refs/perks/png2x/perk_I_DEADMAN.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_FILTER",
+   "id": "I_FILTER",
+   "player_name": "TRASH FILTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first GLITCH you draw each fight is exhausted and you draw another card.",
+   "picto": "a trash bin with a card dropping in",
+   "svg": "refs/perks/svg/perk_I_FILTER.svg",
+   "png1x": "refs/perks/png1x/perk_I_FILTER.png",
+   "png2x": "refs/perks/png2x/perk_I_FILTER.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PLATED",
+   "id": "I_PLATED",
+   "player_name": "PLATED CHASSIS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first card you play on a wedge of yours each turn also gives it 1 block.",
+   "picto": "a riveted armour plate",
+   "svg": "refs/perks/svg/perk_I_PLATED.svg",
+   "png1x": "refs/perks/png1x/perk_I_PLATED.png",
+   "png2x": "refs/perks/png2x/perk_I_PLATED.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ETCHING",
+   "id": "I_ETCHING",
+   "player_name": "ETCHING ACID",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
+   "picto": "an acid drop eating pits into a plate",
+   "svg": "refs/perks/svg/perk_I_ETCHING.svg",
+   "png1x": "refs/perks/png1x/perk_I_ETCHING.png",
+   "png2x": "refs/perks/png2x/perk_I_ETCHING.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SNAPNUDGE",
+   "id": "I_SNAPNUDGE",
+   "player_name": "SNAP NUDGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first NUDGE each turn costs 0.",
+   "picto": "a nudge arrow snapping to a notch, a zero ring on it",
+   "svg": "refs/perks/svg/perk_I_SNAPNUDGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_SNAPNUDGE.png",
+   "png2x": "refs/perks/png2x/perk_I_SNAPNUDGE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
   }
  ]
 }

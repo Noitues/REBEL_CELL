@@ -66,7 +66,7 @@ def do_sheet():
     rows = sum((len(g) + 2) // 3 for _, g in groups)
     sh = Image.new("RGB", (SW, 60 + 2 * 50 + rows * CH + 700), bg)
     d = ImageDraw.Draw(sh)
-    d.text((pad, 12), "NF13 - 24 v24 perk stickers (PLACEHOLDER, names may change) - one picto per perk, from perks_v24.json", fill=(244, 246, 250), font=f)
+    d.text((pad, 12), "NF13 - %d perk stickers (24 v24 + 5 older implants) (PLACEHOLDER, names may change) - one picto per perk, from perks_v24.json" % len(perks), fill=(244, 246, 250), font=f)
     y = 60
     for title, g in groups:
         d.text((pad, y), "%s - %d" % (title, len(g)), fill=(191, 240, 160), font=f2)
@@ -99,7 +99,7 @@ def do_sheet():
     big = page.resize((page.width * 4, page.height * 4), Image.NEAREST)
     sh.paste(big.convert("RGB"), (pad, y))
     y += big.height + 12
-    d.text((pad, y), "Note: no art exists for the five existing perks (DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE): Godot draws an implant as a letter chip die; a talent is a wheel2 sticker slot.", fill=(200, 206, 216), font=f3)
+    d.text((pad, y), "Note: no perk had art; the five older implants (DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE) are included. Godot draws an implant as a letter chip die; a talent is a wheel2 sticker slot.", fill=(200, 206, 216), font=f3)
     sh = sh.crop((0, 0, SW, y + 40))
     os.makedirs(OUT, exist_ok=True)
     sh.save(os.path.join(OUT, "sheet.png"))
