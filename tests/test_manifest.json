@@ -961,6 +961,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_polish1_implant_text.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_netrun_e_street.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

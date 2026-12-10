@@ -1055,12 +1055,16 @@ func _street_flow(sc: Script) -> bool:
 			# PCN2 NR13: the room sticker's bits fly to the wheel center while the camera moves into the room
 			# (the room's sticker, slapped on at the jack-in, is what dissolves into them)
 			var sp: Vector2 = street_bg.call("dissolve_room_sticker", c.street.cur) if street_bg.has_method("dissolve_room_sticker") else Vector2.INF
-			var bg_ref: Control = street_bg
+			# POLISH1 M12: the lambda holds weak refs, never the nodes: a lambda whose captured node was freed errors on every call
+			var bg_w: WeakRef = weakref(street_bg)
+			var fx_w: WeakRef = weakref(fx)
 			var from_fn := func() -> Vector2:
 				# the street view is gone when a fast driver / skip leaves the screen mid-flight: fall back to the room's centre
-				if not sp.is_finite() or not is_instance_valid(bg_ref) or not is_instance_valid(fx):
+				var bg_ref: Control = bg_w.get_ref() as Control
+				var fx_ref: Control = fx_w.get_ref() as Control
+				if not sp.is_finite() or bg_ref == null or fx_ref == null:
 					return _room_px()
-				return sp + bg_ref.global_position - fx.global_position
+				return sp + bg_ref.global_position - fx_ref.global_position
 			fx.fly(from_fn, wc0["c"])
 		return true
 	var bmo: BStreetMotion = street_bg.get("motion")
@@ -1099,9 +1103,11 @@ func _street_flow(sc: Script) -> bool:
 	if c.screen == BCampaignState.SCREEN_NETRUN and c.street != null:
 		_view_script = sc
 		(view as BView).refresh(gs)
+		var bmo_w: WeakRef = weakref(bmo)  # POLISH1 M12: weak refs, never the freed node (a lambda with a freed capture errors on call)
 		var back := func() -> void:
-			if is_instance_valid(bmo):  # freed when the street was left before the flight ended
-				bmo.play(CityZoomMotion.K_T4, bmo.room)
+			var bmo_ref: BStreetMotion = bmo_w.get_ref() as BStreetMotion  # null when the street was left before the flight ended
+			if bmo_ref != null:
+				bmo_ref.play(CityZoomMotion.K_T4, bmo_ref.room)
 		if page != null:
 			fx.close_page(page, at2, targets, back, sources)
 		else:
@@ -1111,7 +1117,13 @@ func _street_flow(sc: Script) -> bool:
 	_view_script = null
 	var lost: bool = not c.last.is_empty() and int(c.last.get("node", -1)) == bmo.room and String(c.last.get("outcome", "")) == "lost"
 	var link: Dictionary = BJackRun.link_for(c, "")
-	var leave := func() -> void: _leave_street(bg, bmo, lost, link)
+	var bg_w: WeakRef = weakref(bg)  # POLISH1 M12: weak refs (see above)
+	var bmo_w2: WeakRef = weakref(bmo)
+	var leave := func() -> void:
+		var bg_ref: Control = bg_w.get_ref() as Control
+		var bmo_ref: BStreetMotion = bmo_w2.get_ref() as BStreetMotion
+		if bg_ref != null and bmo_ref != null:
+			_leave_street(bg_ref, bmo_ref, lost, link)
 	if page != null:
 		fx.close_page(page, at2, targets, leave, sources)
 	else:

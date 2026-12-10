@@ -564,6 +564,29 @@ func test_no_room_kind_is_red() -> void:
 	assert_eq(BStreetLook.HEAT, Palette.HEAT_FLAGGED, "Heat in heat orange")
 
 
+## POLISH1 S2: the hover card docks beside the room it shows (right of it, else left), never at the far edge.
+func test_hover_card_docks_beside_its_room() -> void:
+	var g: BCampaignSession = _session(2)
+	var vs := Vector2(1600, 900)
+	var hud := BStreetHud.new()
+	add_child_autofree(hud)
+	hud.build(g, vs)
+	var pick: int = BStreetInfo.final_node(g.c.street).id
+	hud.set_focus(pick, pick, pick)
+	await get_tree().process_frame
+	var gap: float = float(cfg.zr_e_kit_c_dock["pad"])
+	var near_px: float = gap * 3.0
+	for room in [Rect2(300, 300, 200, 120), Rect2(1000, 500, 220, 140)]:
+		hud.dock([room] as Array[Rect2], vs, [50.0] as Array[float], room)
+		await get_tree().process_frame
+		var card: Rect2 = hud.card_rect()
+		assert_true(card.has_area(), "the card is laid out")
+		assert_false(card.intersects(room), "the card does not cover its room")
+		var dx: float = maxf(maxf(room.position.x - card.end.x, card.position.x - room.end.x), 0.0)
+		assert_lte(dx, near_px, "the card stands within %d px beside its room (x gap %.1f)" % [int(near_px), dx])
+		assert_lte(absf(card.get_center().y - room.get_center().y), card.size.y * 0.5 + room.size.y * 0.5, "level with the room")
+
+
 func test_hud_has_no_side_panels_and_no_legend_strip() -> void:
 	var g: BCampaignSession = _session(2)
 	var hud := BStreetHud.new()

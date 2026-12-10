@@ -1056,11 +1056,15 @@ func _dock_card() -> void:
 	for id: int in _rects.keys():
 		bl.append(to_hud * (_rects[id] as Rect2))
 		wt.append(float(CityView3D.CONFIG.zr_e_kit_c_dock["key_w"]) if key_ids.has(id) else 1.0)
-	var key: String = "%s|%s|%s" % [str(bl), str(hud.card_rect()), str(hud.size)]
+	var focus := Rect2()
+	var cr: int = card_room()
+	if _rects.has(cr):
+		focus = to_hud * (_rects[cr] as Rect2)  # POLISH1 S2: the card docks beside this room
+	var key: String = "%s|%s|%s|%s" % [str(bl), str(hud.card_rect()), str(hud.size), str(focus)]
 	if key == _dock_key:
 		return
 	_dock_key = key
-	hud.dock(bl, hud.size if hud.size.x > 2.0 else _view_size(), wt)
+	hud.dock(bl, hud.size if hud.size.x > 2.0 else _view_size(), wt, focus)
 
 
 ## Art lane A (netrun E12): the docked hover card's rect in this view's px (the HUD's rect moved by the HUD's offset from
