@@ -19658,3 +19658,11 @@ depth): DEFEND only (ours and corp, 39 %, the shield top sits under the second r
 value (ATTACK, DEFEND, HEAL, STATUS x2, ours and corp); jammed / idle wedges draw no value and are clear. The value box is the
 generous FWB25 one (+-34 px high); by eye the chip row ends level with the top of the digit. Layout not changed; designer decides.
 Test: test_fwb26_chip_types (flags asserted as known). Slice: FWB26.
+
+## 2026-12-09: 6-chip overlap accepted; corp chips inverted, trial (designer)
+Designer on the FWB26 sheet: "I am ok the the chips this way. Ok wih thenoverlap and such." The rim layout with its
+FWB26 flags (value touched at 6 chips, DEFEND shield top and ATTACK sword under the second row, corp rim letters covered)
+is accepted as is.
+"Can I see a version with the chips on yhe corp wedges with the colors inverted? So if red outline and red icon on black,
+its black outline and icon on red." Trial: corp-side status chips fill with the chip's color and draw the outline, icon
+and count in black; our chips unchanged. Behind a switch until the designer locks it. Slice: FWB27.
