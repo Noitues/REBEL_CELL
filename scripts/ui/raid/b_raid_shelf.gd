@@ -21,6 +21,11 @@ const HEADER_H := 44.0
 const MARGIN := 14.0
 const NOT_PLACED_W := 430.0
 const TILE := Vector2(104, 60)
+## RAIDUX1: the mark on an undocked weapon's tile: its words (a TextDb key), lettering px at the 1920 reference.
+const UNDOCKED_WORDS := "NOT DOCKED: WILL NOT FIRE"  # TR
+const UNDOCKED_PX := 13.0
+## The sticker's height over the tile's foot (px at the 1920 reference): two lines of the lettering.
+const UNDOCKED_H := 30.0
 const PITCH := 138.0
 const SIDE_PAD := 40.0
 const MIN_RESUPPLY_W := 860.0
@@ -345,12 +350,35 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 			var sl: Label = BRewardLook.text(BHqLook.stars(int(pc["st"])), Palette.mono(), _px(14), BRewardLook.POWER_GOLD)
 			sl.position = Vector2(4.0 * u, 0)
 			b.add_child(sl)
+	# RAIDUX1: a weapon off its slot does not fire: the sticker says so on its tile
+	if not held and view.model.undocked().has(pid):
+		var mark: PanelContainer = _undocked_mark()
+		b.add_child(mark)
+		mark.size = Vector2(TILE.x, UNDOCKED_H) * u
+		mark.position = Vector2(0.0, (TILE.y - UNDOCKED_H) * u)
+		UiTip.note(b, "%s\n%s" % [full, tr(UNDOCKED_WORDS)])
 	b.pressed.connect(func() -> void: view.hold("" if view.held == pid else pid))
 	view.buttons["hold:" + pid] = b
 	# Item 6: the weapon on the name line and its owner on the line under it, never "WEAPON . OWN..." on one line.
 	if held:
 		return _col(b, owner_cs, Palette.pencil(), UNDER_PX, CAPTION_INK, "", CAPTION_INK, col_w)
 	return _col(b, short_name(full), Palette.pencil(), UNDER_PX, CAPTION_INK, owner_cs, Palette.TEXT_MID, col_w)
+
+
+## RAIDUX1: the pink sticker over an undocked weapon's tile (the raid kit's pink fill and paper lettering, no new art).
+func _undocked_mark() -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.name = "NotDocked"
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_theme_stylebox_override("panel", BRewardLook.box(Palette.STICKER_PINK, Palette.PAPER, 2.0 * u, 3))
+	var l: Label = BRewardLook.text(tr(UNDOCKED_WORDS), Palette.display(), _px(UNDOCKED_PX), Palette.NIGHT_SKY, true)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("line_spacing", 0)
+	pc.clip_contents = true
+	pc.add_child(l)
+	return pc
 
 
 ## One column: the tile over a name line and an optional cost / sub line. The column is CAPTION_W wide with the tile

@@ -19874,3 +19874,15 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
 - Atomic write (`BSaveFile.write_atomic`): text to `<save>.tmp`, read back and checked as a campaign save (kind + inputs), then renamed over the save; a failed or broken temp file is removed and the old save stays. The menu's SAVE uses it too.
 - Session log (`BSessionLog`): `user://logs/session_<YYYY-MM-DD>_<seed>.log` (same seed on the same day appends). First line: seed, fight, build (project version), save path. Then one line per action: time, `[screen] move -> ok|refused (credits, heat, moves | why) [screen after]`. The newest 10 logs are kept (by file time). Campaign menu row OPEN LOG FOLDER opens the folder with `OS.shell_open` (not in headless).
 - Test: `tests/integration/test_save2_autosave.gd`.
+
+## 2026-12-10 RAIDUX1: raid planner feedback and the docking nudge (alpha audit M8)
+- Every refused placement click shows the rules' own reason (`BRaidPlaceModel.why` -> BWords) in a small red-ink chip at the cursor
+  for `REFUSAL_SECS`, besides the status line (`refused` signal, unchanged). A press off the grid with a piece in hand says "Not a
+  cell. Click a lit one." The audit's MINE click did nothing visible because the reason only went to the status line far from the
+  cursor (and a press off a cell returned silently); no rule changed.
+- The cells that light on pick were already the rules' set (`slots` / `targets` over `why`); `test_raidux1_planner_feedback` pins
+  that the legal lit cells equal the rules' placement check over the grid.
+- A weapon of a fielded operative on no slot wears a pink "NOT DOCKED: WILL NOT FIRE" sticker on its tray tile
+  (`BRaidPlaceModel.undocked`); SEND IT with any undocked weapon asks once ("N weapons will not fire. Send anyway?", SEND / BACK,
+  `BRaidView.send_it`). Moves sent by bots / GameMoves are not asked (the question is a view step). Existing raid flow tests answer SEND.
+- No rule or content change; design alternative B (deal weapons docked) stays with the designer. Capture: D:/rc_tmp/raidux1/planner.png.

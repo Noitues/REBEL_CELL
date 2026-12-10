@@ -61,8 +61,18 @@ func _press(id: String) -> bool:
 	var b: Variant = _view().buttons.get(id)
 	if not (b is Button) or (b as Button).disabled:
 		return false
+	var before: BRaidView = _view()
 	(b as Button).pressed.emit()
+	_answer_send_question(before)
 	return true
+
+
+## RAIDUX1: SEND IT with a weapon undocked asks first; these flows mean to send (SEND).
+func _answer_send_question(v: BRaidView) -> void:
+	if v != null and is_instance_valid(v) and v.send_dialog != null and is_instance_valid(v.send_dialog):
+		v.send_dialog.confirmed.emit()
+		BView.bury(v.send_dialog)
+		v.send_dialog = null
 
 
 ## Every disabled move button carries its reason (tooltip) and a red short word beside it.

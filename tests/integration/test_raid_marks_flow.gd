@@ -363,6 +363,8 @@ func test_quiet_facades_only_in_the_plan_step_and_restored_after() -> void:
 			(tb as Button).pressed.emit()
 			v = game.view as BRaidView
 	(v.buttons["Primary"] as Button).pressed.emit()
+	if v.send_dialog != null and is_instance_valid(v.send_dialog):  # RAIDUX1: undocked weapons ask first; SEND
+		v.send_dialog.confirmed.emit()
 	v = game.view as BRaidView
 	await get_tree().process_frame
 	assert_ne(v.step(), BRaidView.STEP_PLAN, "the round is sent")

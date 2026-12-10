@@ -66,6 +66,24 @@ func pieces() -> Array[Dictionary]:
 	return out
 
 
+## RAIDUX1: the ids ("w:ID") of the weapons of fielded operatives that sit on no slot (an undocked weapon does not fire),
+## ascending by weapon id. Empty when weapons do not dock.
+func undocked() -> Array[String]:
+	var ids: Array[int] = []
+	var fielded: Dictionary = {}
+	for o in s.d["ops"]:
+		if o.get("spot") != null:
+			fielded[int(o["id"])] = true
+	for p in pieces():
+		if String(p["kind"]) == WEAPON and int(p["at"]) < 0 and fielded.has(int(p["owner"])):
+			ids.append(int(p["ref"]))
+	ids.sort()
+	var out: Array[String] = []
+	for i in ids:
+		out.append("%s:%d" % [WEAPON, i])
+	return out
+
+
 ## The piece record of `pid` ({} = none).
 func piece(pid: String) -> Dictionary:
 	for p in pieces():
