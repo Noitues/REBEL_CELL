@@ -16,6 +16,10 @@ func _ready() -> void:
 	var side: String = String(args.get("side", "ours"))
 	DirAccess.make_dir_recursive_absolute(dir)
 	if String(args.get("types", "0")) == "1":
+		if String(args.get("corp", "0")) == "1":
+			await _corp_sheet(dir + "/corp_inverted.png")
+			get_tree().quit(0)
+			return
 		await _types_sheet(dir + "/types.png")
 		get_tree().quit(0)
 		return
@@ -146,3 +150,16 @@ func _grid(imgs: Array[Image], cols: int, path: String) -> void:
 		out.blit_rect(imgs[i], Rect2i(Vector2i.ZERO, CROP.size), Vector2i(PAD + (i % cols) * (CROP.size.x + PAD), PAD + (i / cols) * (CROP.size.y + PAD)))
 	out.save_png(path)
 	print("fw_chips_capture: wrote ", path)
+
+
+## FWB27: the corp cases, six chips each, inverted (left) and the print style (right) side by side, 2 cases per row.
+func _corp_sheet(path: String) -> void:
+	var imgs: Array[Image] = []
+	for c: Array in CASES:
+		if String(c[1]) != "corp":
+			continue
+		for style: String in [FwWheelKitSticker.CORP_STYLE_INVERTED, FwWheelKitSticker.CORP_STYLE_PRINT]:
+			FwWheelKitSticker.corp_style = style
+			imgs.append(await _shot(SIX, "corp", c[2], "%s  [%s]" % [c[0], style], false))
+	FwWheelKitSticker.corp_style = FwWheelKitSticker.CORP_CHIP_STYLE
+	_grid(imgs, 4, path)

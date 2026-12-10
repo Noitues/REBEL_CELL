@@ -11,6 +11,13 @@ const STATE_KIND := "CHARGED"
 const PARTS_SLAP: Array[String] = ["shadow", "body", "icon"]
 const PARTS_PRINT: Array[String] = ["body", "icon"]
 
+## FWB27 (designer trial): the corp-side chip style. "print" = dark fill, family-colored outline / icon / count (the kit's print sticker);
+## "inverted" = the family color as the fill, outline / icon / count in the dark fill color (roles swapped, colors read from the kit part files).
+const CORP_STYLE_PRINT := "print"
+const CORP_STYLE_INVERTED := "inverted"
+const CORP_CHIP_STYLE := CORP_STYLE_INVERTED
+
+static var corp_style: String = CORP_CHIP_STYLE   ## the live switch (a lab / test may set it; reset to CORP_CHIP_STYLE)
 static var _index: Dictionary = {}
 
 
@@ -45,14 +52,47 @@ static func sticker(kind: String, n: Variant, style: String, sc: float, tilt: fl
 	var e: Dictionary = _entry(kind, style, counted)
 	if e.is_empty():
 		return ""
+	var invert: bool = style == "print" and corp_style == CORP_STYLE_INVERTED
+	var dark := ""
+	var fam := ""
+	if invert:
+		var pal: Dictionary = _palette(e)
+		dark = String(pal["dark"])
+		fam = String(pal["family"])
 	var s := ""
 	var roles: Array[String] = PARTS_PRINT if style == "print" else PARTS_SLAP
 	var part_dir: String = String(e["name"])
 	for role: String in roles:
-		s += _inner("%s%s/%s.svg" % [DIR, part_dir, role])
+		var part: String = _inner("%s%s/%s.svg" % [DIR, part_dir, role])
+		s += _invert_part(part, role, dark, fam) if invert else part
 	if counted:
 		for p: Dictionary in (e["parts_in_paint_order"] as Array):
 			if String(p["role"]) == "count":
 				var at: Dictionary = p["attrs"]
-				s += FwWheelSvg.tx(float(at["x"]), float(at["y"]), str(int(n)), {"f": String(at["family"]), "w": float(at["weight"]), "fs": float(at["fs"]), "c": String(at["fill"])})
+				s += FwWheelSvg.tx(float(at["x"]), float(at["y"]), str(int(n)), {"f": String(at["family"]), "w": float(at["weight"]), "fs": float(at["fs"]), "c": dark if invert else String(at["fill"])})
 	return "<g transform=\"rotate(%s) scale(%s)\">%s</g>" % [FwWheelSvg.fx(tilt, 1), FwWheelSvg.fx(sc, 3), s]
+
+
+## FWB27: the print sticker's own colors from its kit part files: `dark` = the body fill, `family` = the icon's family color (layers.json glyph_colour, else the body outline color).
+static func _palette(e: Dictionary) -> Dictionary:
+	var body: String = _inner("%s%s/body.svg" % [DIR, String(e["name"])])
+	var rx := RegEx.new()
+	rx.compile("fill=\"(#[0-9a-fA-F]{3,6})\" stroke=\"(#[0-9a-fA-F]{3,6})\"")
+	var m: RegExMatch = rx.search(body)
+	var fam: String = String(e.get("glyph_colour", ""))
+	if fam == "" and m != null:
+		fam = m.get_string(2)
+	return {"dark": m.get_string(1) if m != null else "#000000", "family": fam}
+
+
+## FWB27: one part with its colors swapped. Body: fill = family, outline = dark. Icon: family shapes -> dark, black details -> family, white details -> dark.
+static func _invert_part(markup: String, role: String, dark: String, fam: String) -> String:
+	if role == "body":
+		var rx := RegEx.new()
+		rx.compile("fill=\"#[0-9a-fA-F]{3,6}\" stroke=\"#[0-9a-fA-F]{3,6}\"")
+		return rx.sub(markup, "fill=\"%s\" stroke=\"%s\"" % [fam, dark], true)
+	if role != "icon":
+		return markup
+	var out: String = markup.replace(fam, "@D@")
+	out = out.replace("\"#000\"", "\"@F@\"").replace("\"#fff\"", "\"@D@\"")
+	return out.replace("@D@", dark).replace("@F@", fam)
