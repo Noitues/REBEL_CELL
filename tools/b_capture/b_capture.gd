@@ -93,7 +93,7 @@ func _run() -> void:
 			var vm: Control = game.view
 			await _wait_city(func() -> bool: return bool(vm.call("city_built")))
 			await _shot("04c_street_mid", CITY_SETTLE)
-		elif sc == BCampaignState.SCREEN_FIGHT and not shots.has("05_fight") and c.fight.outcome == "":
+		elif sc == BCampaignState.SCREEN_FIGHT and not shots.has("05_fight") and (_fw_on() or c.fight.outcome == ""):
 			await _fight_shots()
 		elif sc == BCampaignState.SCREEN_REWARD and not shots.has("08_reward") and c.offer.kind != StreetOfferState.K_LOST:
 			await _shot("08_reward")
@@ -116,20 +116,29 @@ func _run() -> void:
 			await _wait_city(func() -> bool: return game.view.get("_city") == null or (game.view.get("_city") as CityView3D).built())
 			await _shot("14_raid_board", CITY_SETTLE)
 			break
-		var m: String = Driver.next_move(game.gs)
+		var m: String = Driver.next_move(game.gs)  # FWB32: plays four-wedge fights too (the shipped street fight)
 		if m == "":
 			break
 		var r: Dictionary = game.apply_intent(m)
 		if not bool(r["ok"]):
 			print("b_capture: refused ", m, " ", r)
 			break
-		if c.screen == BCampaignState.SCREEN_FIGHT and c.fight.outcome != "" and not shots.has("07_fight_end"):
+		if c.screen == BCampaignState.SCREEN_FIGHT and not _fw_on() and c.fight.outcome != "" and not shots.has("07_fight_end"):
 			await _shot("07_fight_end")
 	print("b_capture: done ", shots.keys())
 	get_tree().quit(0)
 
 
+## FWB32: the street fight on screen is four-wedge (the shipped default; `c.fight` is Nil then).
+func _fw_on() -> bool:
+	return game.gs != null and game.gs.ss != null and game.gs.ss.fw != null
+
+
 func _fight_shots() -> void:
+	if _fw_on():
+		await _frames(CITY_SETTLE)  # the four-wedge scene mounts on the loader; one shot of the shipped fight
+		await _shot("05_fight")
+		return
 	var v: Control = game.view
 	var fc: Dictionary = v.get("fc")
 	var hit: int = int((fc["trace"] as Array)[0]["target"]) if not (fc["trace"] as Array).is_empty() else 0

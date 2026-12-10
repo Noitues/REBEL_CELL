@@ -1,7 +1,7 @@
 class_name FwSeamConfigData
 extends Resource
 ## FWB9 (B4): the seam between the campaign's street run and the four-wedge fight (hand-made, content/config/fw_seam_config.tres).
-## `netrun_fight` is the switch (takeover = OFF, the shipped default); the rest maps a street fight onto a four-wedge fight:
+## `netrun_fight` is the switch (four_wedge = the shipped default since FWB32; takeover = the fallback); the rest maps a street fight onto a four-wedge fight:
 ## the enemy from the node's wheel (a table, never a draw), the family from the operative's class, the starter deck, the
 ## integrity mode. Read-only at runtime (rule 3): the campaign session copies the switch when it is made.
 
@@ -11,7 +11,7 @@ const FIGHT_FOUR_WEDGE: String = "four_wedge"
 const FIGHTS: Array[String] = [FIGHT_TAKEOVER, FIGHT_FOUR_WEDGE]
 
 ## The netrun fight: "takeover" (OFF) or "four_wedge". HQ / boss fights stay Takeover either way.
-@export var netrun_fight: String = FIGHT_TAKEOVER
+@export var netrun_fight: String = FIGHT_FOUR_WEDGE
 ## The integrity mode handed to FwFight.new_fight ("block" = INTEGRITY BLOCK, ruled 2026-12-03 Q6).
 @export var mode: String = "block"
 ## Street node wheel (StreetNodeState.arch) -> four-wedge enemy export id, for every fight node (plain, elite and rack).

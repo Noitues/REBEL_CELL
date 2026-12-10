@@ -132,7 +132,7 @@ func test_switch_off_the_same_street_run_is_takeover_unchanged() -> void:
 	for rec in gs.c.fights:
 		assert_false(rec.has("fw"), "a Takeover record carries no four-wedge fields")
 	var fresh := BCampaignSession.new_campaign(SEED)
-	assert_eq(fresh.netrun_fight, FwSeamConfigData.FIGHT_TAKEOVER, "a new campaign takes the shipped switch: OFF")
+	assert_eq(fresh.netrun_fight, FwSeamConfigData.FIGHT_FOUR_WEDGE, "a new campaign takes the shipped switch: four-wedge (FWB32)")
 
 
 func test_save_mid_four_wedge_fight_loads_and_replays_to_the_same_fight() -> void:

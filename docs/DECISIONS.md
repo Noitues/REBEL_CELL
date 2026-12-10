@@ -19725,3 +19725,17 @@ session log) -> the rest of the audit list; 2A and 4B start in the port when the
   carries the v24 ids lights up with no further change. Talents: the die replaces the pictogram in the wheel's icon square (the wedge
   body stays); implants: the chip die replaces the letter die in `NotebookChip.paint` (DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE too).
   Dev capture: `tools/fw_lab/perks_capture.tscn`.
+
+## 2026-12-09 FWB32: four-wedge is the shipped street fight (designer 1A)
+- `content/config/fw_seam_config.tres` `netrun_fight = "four_wedge"` (the data class default follows): a new game with no args plays
+  four-wedge in every normal and elite street room. The rack (street end, T_BOSS) and the HQ boss stay Takeover (`FwStreetAdapter.wants`);
+  2A will move them from the four-wedge engine.
+- Dev fallback `godot --path . -- --takeover` (BGame `takeover_flag`, `_fw_switch`) starts new campaigns on Takeover for comparison; `--fw`
+  is a harmless no-op.
+- Saves: both modes save `netrunFight` and load and replay (mid-fight, tested). A save with no `netrunFight` key is an old (pre-FWB9)
+  Takeover run and loads as Takeover; if its recorded fight cannot replay it is refused cleanly, never loaded as four-wedge.
+- Tests and tools: the flow driver (`tests/helpers/b_flow_driver.gd`) plays a four-wedge fight with the FWB9 greedy pilot, so the ~70 tests
+  that drive a default campaign work on either fight; tests that need Takeover set `netrun_fight` explicitly (FWB9 / FWB12 already did).
+  `tools/b_capture/b_capture.gd` no longer reads `c.fight` (Nil under four-wedge): one `05_fight` shot, the Takeover held-card shots only on Takeover.
+  `FwCardView.baked_texture` returns null instead of erroring when the fight scene leaves while a card bakes (fast capture).
+- Test: `tests/integration/test_fwb32_default.gd`.

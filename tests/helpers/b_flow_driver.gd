@@ -1,4 +1,6 @@
 extends RefCounted
+
+const FwPilot := preload("res://tests/integration/test_fwb9_street_run.gd")
 ## Campaign B flow driver (S8a): a plain no-LLM policy that picks the next move id of a BCampaignSession from what
 ## the screens show (the same facts the views read). Tests and the capture tool feed its moves through the views'
 ## intents, so the screens are what plays the campaign. Fights: the program whose play gives the best END TURN
@@ -30,6 +32,8 @@ static func next_move(gs: BCampaignSession) -> String:
 					return "go:%d" % n.id
 			return "go:%d" % nx[0].id if not nx.is_empty() else ""
 		BCampaignState.SCREEN_FIGHT:
+			if gs.ss != null and gs.ss.fw != null:  # FWB32: four-wedge is the shipped street fight
+				return FwStreetAdapter.MOVE_CONTINUE if gs.ss.fw.is_over() else FwPilot.greedy_move(gs.ss.fw)
 			return fight_move(gs.ss.fs)
 		BCampaignState.SCREEN_REWARD:
 			var o: StreetOfferState = c.offer
