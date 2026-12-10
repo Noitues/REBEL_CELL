@@ -24,3 +24,11 @@ Locations: `core`, then ring 0..2 x idx 0..2 (`r<ring>_<idx>`); layouts `w2` (th
 
 ### NF14 variant B - zoom and crop (designer 2026-12-10: "zoomed way into the icon, then cropped the wedge shape out")
 A (whole picto inside, `fit`) stays in `talent_fill.json`; B is `fit_b` (same fields; same clip recipe; Godot picks one). B: key shape ~1.8x the segment depth on the thin rings, ~1.2x the inscribed diameter on ring 0 and the core; `anchor_px` = the segment middle; `centre_uv` = the talent's FOCUS (named in `focus`, e.g. hourglass waist, bomb top with its fuse, needle in the red arc); everything else crops off. `key_visible` = share of the picto inside the segment, `focus_visible` = share of a 12-unit disc round the focus (1.0 everywhere). Still upright. Sheet: D:/rc_tmp/critic/nf14/sheet_b.png.
+
+### NF15 - retuned thin-ring crops for six talents (designer 2026-12-10: keep B, retune the weak ones)
+STEADY, REFIT, FRESH, RETOOL, SHORTF, BADW: in every thin-ring location (ring 1 and 2, both layouts) `fit_b` now keeps the part that names the perk.
+`nf14_fill.py` `KEYPART` lists per talent the key-part boxes (picto units, richest variant first); per location the first variant that fits at >= 1.3x the A scale wins,
+scale capped at the NF14 B scale, `anchor_px` = the spot in the segment (nearest the middle) where the box fits, `centre_uv` = the box centre. The entries carry
+`key_part`, `x_a` (scale / A scale) and `weak` (true where 1.3x was not reachable). The other nine talents and ring 0 / core are byte-equal to NF14.
+Still under 1.3x A (the named part is as tall as the 45 px band): STEADY / REFIT on the top and bottom bands (x1.05-1.24), RETOOL r1_1 / r2_0 (x1.0-1.07), BADW r1_2 / r2_1 / r2_2 (x1.16-1.23).
+Sheet: `D:/rc_tmp/critic/nf15/sheet.png` (`python tools/art_pipeline/port_export/export_nf14.py --only fill,sheet_nf15`, ~2 min).

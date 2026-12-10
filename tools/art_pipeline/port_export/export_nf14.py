@@ -200,6 +200,68 @@ def do_sheet_b():
     print("sheet_b", sh.size)
 
 
+SIX = ["STEADY", "REFIT", "FRESH", "RETOOL", "SHORTF", "BADW"]
+OLD_FILL = os.path.join(OUT, "talent_fill_nf14.json")  # the NF14 B numbers (fw1 ded922ae6), the left-hand side of the NF15 sheet
+OUT15 = r"D:/rc_tmp/critic/nf15"
+
+
+def do_sheet_nf15():
+    """NF15: the six retuned talents, each in every thin-ring location, NF14 B | NF15 side by side; then the full wheel (two layouts) with NF15"""
+    from PIL import Image, ImageDraw
+    import build_fw1 as b1
+    fill = load_fill()
+    old = json.load(open(OLD_FILL))
+    pp, _ = ppu(fill)
+    ids = fill["talents"]
+    imgs = {i: Image.open(os.path.join(REFS, "png", "field_%s.png" % i)).convert("RGBA") for i in ids}
+    f, f2, f3 = b1.font(26), b1.font(18), b1.font(14)
+    W, ZS, ssr = 2160, 0.7, 3
+    locs = [l for l in fill["layouts"]["w2"]["locations"] if l["ring"] in (1, 2)]
+    sh = Image.new("RGB", (W, 9000), (10, 12, 16))
+    d = ImageDraw.Draw(sh)
+    d.text((20, 10), "NF15 - the six weak thin-ring crops retuned: NF14 B (left) | NF15 (right), every thin-ring location (wheel2 radii, 0.7x game px)", fill=(244, 246, 250), font=f)
+    y = 56
+
+    def tile(fl, pid, loc):
+        xs, ys = [p[0] for p in loc["poly_px"]], [p[1] for p in loc["poly_px"]]
+        SW_, SH_ = int((max(xs) - min(xs)) * K_GAME) + 12, int((max(ys) - min(ys)) * K_GAME) + 12
+        layer = Image.new("RGBA", (SW_ * ssr, SH_ * ssr), PAPER + (255,))
+        cx = SW_ / 2 - (max(xs) + min(xs)) / 2 * K_GAME
+        cy = SH_ / 2 - (max(ys) + min(ys)) / 2 * K_GAME
+        render_cell(layer, imgs[pid], pp, fl, "w2", pid, loc, cx, cy, ssr, "fit_b")
+        t = layer.resize((SW_, SH_), Image.LANCZOS).convert("RGB")
+        return t.resize((int(SW_ * ZS), int(SH_ * ZS)), Image.LANCZOS)
+    for pid in SIX:
+        d.text((20, y), "%s - key part: %s" % (pid, fill["nf15_keypart"][pid][0]["what"]), fill=(191, 240, 160), font=f2)
+        y += 30
+        x, rowh = 20, 0
+        for loc in locs:
+            e, o = fill["layouts"]["w2"]["fit_b"][pid][loc["id"]], old["layouts"]["w2"]["fit_b"][pid][loc["id"]]
+            a = fill["layouts"]["w2"]["fit"][pid][loc["id"]]["scale"]
+            to, tn = tile(old, pid, loc), tile(fill, pid, loc)
+            if x + to.width + tn.width + 14 > W - 20:
+                x, y, rowh = 20, y + rowh + 14, 0
+            sh.paste(to, (x, y))
+            sh.paste(tn, (x + to.width + 8, y))
+            d.text((x, y + to.height + 2), "%s NF14 B x%.2f A" % (loc["id"], o["scale"] / a), fill=(200, 206, 216), font=f3)
+            d.text((x + to.width + 8, y + tn.height + 2), "NF15 x%.2f A%s" % (e["scale"] / a, " (<1.3)" if e.get("weak") else ""),
+                   fill=(255, 150, 120) if e.get("weak") else (191, 240, 160), font=f3)
+            x += to.width + tn.width + 30
+            rowh = max(rowh, to.height + 22)
+        y += rowh + 24
+    LA, LB = ids[:9], (ids[9:] + ids[:3])[::-1]
+    d.text((20, y), "Full wheel with NF15 (in-game size k=%.1f), two layouts. A: %s" % (K_GAME, " ".join(LA)), fill=(191, 240, 160), font=f2)
+    d.text((720, y + 24), "B: " + " ".join(LB), fill=(191, 240, 160), font=f2)
+    y += 54
+    sh.paste(wheel_img(fill, imgs, pp, LA, key="fit_b"), (20, y))
+    sh.paste(wheel_img(fill, imgs, pp, LB, key="fit_b"), (720, y))
+    y += 670
+    sh = sh.crop((0, 0, W, y))
+    os.makedirs(OUT15, exist_ok=True)
+    sh.save(os.path.join(OUT15, "sheet.png"))
+    print("sheet nf15", sh.size)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="fill,field,sheet,sheet_b")
@@ -212,3 +274,5 @@ if __name__ == "__main__":
         do_sheet()
     if "sheet_b" in only:
         do_sheet_b()
+    if "sheet_nf15" in only:
+        do_sheet_nf15()  # NF15: --only fill,sheet_nf15

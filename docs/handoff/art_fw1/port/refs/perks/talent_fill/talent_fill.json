@@ -7484,110 +7484,128 @@
      "r1_0": {
       "scale": 1.3216,
       "anchor_px": [
-       132.5,
-       76.5
+       148.25,
+       28.25
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       100.4,
-       76.7
+       43.8,
+       60.8
       ],
       "key_visible": 0.86,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.25,
+      "weak": true
      },
      "r1_1": {
-      "scale": 1.3216,
+      "scale": 1.3127,
       "anchor_px": [
-       -132.5,
-       76.5
+       -146.75,
+       34.25
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       100.4,
-       76.7
+       43.5,
+       60.4
       ],
       "key_visible": 0.58,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.8,
+      "weak": false
      },
      "r1_2": {
       "scale": 1.3216,
       "anchor_px": [
-       0.0,
-       -153.0
+       1.25,
+       -152.75
       ],
       "centre_uv": [
        0.0,
-       -12.88
+       -12.42
       ],
       "rot_deg": 0,
       "key_px": [
-       100.4,
-       76.7
+       24.3,
+       52.3
       ],
       "key_visible": 0.84,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (tight)",
+      "x_a": 1.16,
+      "weak": true
      },
      "r2_0": {
       "scale": 1.2789,
       "anchor_px": [
-       190.53,
-       -110.0
+       215.25,
+       -40.75
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       97.2,
-       74.2
+       42.4,
+       58.8
       ],
       "key_visible": 0.57,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.81,
+      "weak": false
      },
      "r2_1": {
       "scale": 1.2789,
       "anchor_px": [
-       0.0,
-       220.0
+       1.25,
+       219.25
       ],
       "centre_uv": [
        0.0,
-       -12.88
+       -12.42
       ],
       "rot_deg": 0,
       "key_px": [
-       97.2,
-       74.2
+       23.5,
+       50.6
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (tight)",
+      "x_a": 1.23,
+      "weak": true
      },
      "r2_2": {
       "scale": 1.2789,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -215.75,
+       -37.75
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       97.2,
-       74.2
+       42.4,
+       58.8
       ],
       "key_visible": 0.85,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.16,
+      "weak": true
      }
     },
     "CHAINB": {
@@ -8210,10 +8228,10 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.3392,
+      "scale": 1.2361,
       "anchor_px": [
-       132.5,
-       76.5
+       148.25,
+       10.25
       ],
       "centre_uv": [
        0.0,
@@ -8221,17 +8239,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       73.7,
-       100.4
+       45.5,
+       93.3
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.37,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.3392,
+      "scale": 1.2902,
       "anchor_px": [
-       -132.5,
-       76.5
+       -149.75,
+       1.25
       ],
       "centre_uv": [
        0.0,
@@ -8239,17 +8260,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       73.7,
-       100.4
+       47.5,
+       97.3
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.4,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.3392,
+      "scale": 0.735,
       "anchor_px": [
-       0.0,
-       -153.0
+       -97.75,
+       -116.75
       ],
       "centre_uv": [
        0.0,
@@ -8257,17 +8281,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       73.7,
-       100.4
+       18.9,
+       55.4
       ],
       "key_visible": 0.46,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist (narrow)",
+      "x_a": 1.1,
+      "weak": true
      },
      "r2_0": {
-      "scale": 1.296,
+      "scale": 1.2648,
       "anchor_px": [
-       190.53,
-       -110.0
+       218.25,
+       -1.75
       ],
       "centre_uv": [
        0.0,
@@ -8275,17 +8302,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       97.2
+       46.5,
+       95.4
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.42,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.296,
+      "scale": 0.7353,
       "anchor_px": [
-       0.0,
-       220.0
+       154.25,
+       156.25
       ],
       "centre_uv": [
        0.0,
@@ -8293,17 +8323,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       97.2
+       18.9,
+       55.5
       ],
       "key_visible": 0.46,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist (narrow)",
+      "x_a": 1.14,
+      "weak": true
      },
      "r2_2": {
-      "scale": 1.296,
+      "scale": 1.2624,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -218.75,
+       -1.75
       ],
       "centre_uv": [
        0.0,
@@ -8311,11 +8344,14 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       97.2
+       46.5,
+       95.2
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.41,
+      "weak": false
      }
     },
     "FRESH": {
@@ -8392,112 +8428,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.4771,
+      "scale": 1.2822,
       "anchor_px": [
-       132.5,
-       76.5
+       52.25,
+       145.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       99.0,
-       100.4
+       69.6,
+       42.5
       ],
       "key_visible": 0.75,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus (tight)",
+      "x_a": 1.42,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.4771,
+      "scale": 1.1313,
       "anchor_px": [
-       -132.5,
-       76.5
+       -50.75,
+       142.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       99.0,
-       100.4
+       61.4,
+       37.5
       ],
       "key_visible": 0.48,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus (tight)",
+      "x_a": 1.3,
+      "weak": true
      },
      "r1_2": {
-      "scale": 1.4771,
+      "scale": 1.2551,
       "anchor_px": [
-       0.0,
-       -153.0
+       1.25,
+       -152.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -13.8
       ],
       "rot_deg": 0,
       "key_px": [
-       99.0,
-       100.4
+       68.1,
+       48.5
       ],
       "key_visible": 0.48,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "head + shoulders top + plus",
+      "x_a": 1.7,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.4294,
+      "scale": 1.1321,
       "anchor_px": [
-       190.53,
-       -110.0
+       56.25,
+       -211.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       95.8,
-       97.2
+       61.5,
+       37.5
       ],
       "key_visible": 0.58,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.3,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.4294,
+      "scale": 1.2808,
       "anchor_px": [
-       0.0,
-       220.0
+       1.25,
+       219.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -13.8
       ],
       "rot_deg": 0,
       "key_px": [
-       95.8,
-       97.2
+       69.5,
+       49.5
       ],
       "key_visible": 0.45,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "head + shoulders top + plus",
+      "x_a": 1.79,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.4294,
+      "scale": 1.1321,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -56.75,
+       -211.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       95.8,
-       97.2
+       61.5,
+       37.5
       ],
       "key_visible": 0.79,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.32,
+      "weak": false
      }
     },
     "FAR": {
@@ -8938,112 +8992,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.4452,
+      "scale": 1.1975,
       "anchor_px": [
-       132.5,
-       76.5
+       151.25,
+       1.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       98.3,
-       100.4
+       48.5,
+       84.8
       ],
       "key_visible": 0.72,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.49,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.4452,
+      "scale": 1.1919,
       "anchor_px": [
-       -132.5,
-       76.5
+       -149.75,
+       7.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       98.3,
-       100.4
+       48.2,
+       84.4
       ],
       "key_visible": 0.72,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.48,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.4452,
+      "scale": 0.7688,
       "anchor_px": [
-       0.0,
-       -153.0
+       1.25,
+       -152.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       98.3,
-       100.4
+       24.0,
+       54.5
       ],
       "key_visible": 0.36,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre (narrow)",
+      "x_a": 1.07,
+      "weak": true
      },
      "r2_0": {
-      "scale": 1.3986,
+      "scale": 1.198,
       "anchor_px": [
-       190.53,
-       -110.0
+       218.25,
+       -1.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       95.1,
-       97.2
+       48.5,
+       84.9
       ],
       "key_visible": 0.78,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.55,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.3986,
+      "scale": 0.7403,
       "anchor_px": [
-       0.0,
-       220.0
+       1.25,
+       219.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       95.1,
-       97.2
+       30.0,
+       52.4
       ],
       "key_visible": 0.37,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.05,
+      "weak": true
      },
      "r2_2": {
-      "scale": 1.3986,
+      "scale": 1.1724,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -218.75,
+       -4.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       95.1,
-       97.2
+       47.5,
+       83.1
       ],
       "key_visible": 0.78,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.56,
+      "weak": false
      }
     },
     "DEEP": {
@@ -9302,112 +9374,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.4146,
+      "scale": 1.2321,
       "anchor_px": [
-       132.5,
-       76.5
+       112.25,
+       100.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       94.8,
-       100.4
+       83.9,
+       88.4
       ],
       "key_visible": 0.76,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.42,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.4146,
+      "scale": 0.8222,
       "anchor_px": [
-       -132.5,
-       76.5
+       -152.75,
+       -13.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       94.8,
-       100.4
+       54.5,
+       56.0
       ],
       "key_visible": 0.52,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.0,
+      "weak": true
      },
      "r1_2": {
-      "scale": 1.4146,
+      "scale": 1.1245,
       "anchor_px": [
-       0.0,
-       -153.0
+       -82.75,
+       -125.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       94.8,
-       100.4
+       74.5,
+       76.6
       ],
       "key_visible": 0.59,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.34,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.369,
+      "scale": 0.8223,
       "anchor_px": [
-       190.53,
-       -110.0
+       218.25,
+       25.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       91.7,
-       97.2
+       54.5,
+       56.0
       ],
       "key_visible": 0.57,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.0,
+      "weak": true
      },
      "r2_1": {
-      "scale": 1.369,
+      "scale": 1.1819,
       "anchor_px": [
-       0.0,
-       220.0
+       136.25,
+       171.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       91.7,
-       97.2
+       78.3,
+       80.5
       ],
       "key_visible": 0.53,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.45,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.369,
+      "scale": 1.1964,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -161.75,
+       -145.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       91.7,
-       97.2
+       81.5,
+       85.9
       ],
       "key_visible": 0.73,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.43,
+      "weak": false
      }
     },
     "SHORTF": {
@@ -9484,112 +9574,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.4146,
+      "scale": 1.3438,
       "anchor_px": [
-       132.5,
-       76.5
+       112.25,
+       97.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       11.04,
+       -16.1
       ],
       "rot_deg": 0,
       "key_px": [
-       95.5,
-       100.4
+       64.3,
+       53.2
       ],
       "key_visible": 0.87,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark (tight)",
+      "x_a": 1.41,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.4146,
+      "scale": 1.2158,
       "anchor_px": [
-       -132.5,
-       76.5
+       -152.75,
+       4.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       95.5,
-       100.4
+       51.5,
+       45.9
       ],
       "key_visible": 0.52,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.48,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.4146,
+      "scale": 1.3342,
       "anchor_px": [
-       0.0,
-       -153.0
+       1.25,
+       -152.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       95.5,
-       100.4
+       56.5,
+       50.3
       ],
       "key_visible": 0.64,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.41,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.369,
+      "scale": 1.1688,
       "anchor_px": [
-       190.53,
-       -110.0
+       218.25,
+       -19.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       92.4,
-       97.2
+       49.5,
+       44.1
       ],
       "key_visible": 0.56,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.46,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.369,
+      "scale": 1.3453,
       "anchor_px": [
-       0.0,
-       220.0
+       1.25,
+       219.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       92.4,
-       97.2
+       56.9,
+       50.7
       ],
       "key_visible": 0.59,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.46,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.369,
+      "scale": 1.286,
       "anchor_px": [
-       -190.53,
-       -110.0
+       -152.75,
+       -160.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       11.04,
+       -16.1
       ],
       "rot_deg": 0,
       "key_px": [
-       92.4,
-       97.2
+       61.5,
+       50.9
       ],
       "key_visible": 0.88,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark (tight)",
+      "x_a": 1.4,
+      "weak": false
      }
     },
     "NECRO": {
@@ -17440,112 +17548,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 0.9379,
+      "scale": 0.928,
       "anchor_px": [
-       154.15,
-       89.0
+       152.25,
+       91.25
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -11.04
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       20.5,
+       41.0
       ],
       "key_visible": 0.87,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (narrow)",
+      "x_a": 1.3,
+      "weak": false
      },
      "r1_1": {
-      "scale": 0.9379,
+      "scale": 0.9209,
       "anchor_px": [
-       -154.15,
-       89.0
+       -172.75,
+       37.25
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       30.5,
+       42.4
       ],
       "key_visible": 0.58,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.86,
+      "weak": false
      },
      "r1_2": {
       "scale": 0.9379,
       "anchor_px": [
-       0.0,
-       -178.0
+       -0.75,
+       -178.75
       ],
       "centre_uv": [
        0.0,
-       -12.88
+       -12.42
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       17.3,
+       37.1
       ],
       "key_visible": 0.82,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (tight)",
+      "x_a": 1.21,
+      "weak": true
      },
      "r2_0": {
-      "scale": 0.9379,
+      "scale": 0.9209,
       "anchor_px": [
-       197.45,
-       -114.0
+       223.25,
+       -44.75
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -10.12
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       30.5,
+       42.4
       ],
       "key_visible": 0.57,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark in the wire",
+      "x_a": 1.8,
+      "weak": false
      },
      "r2_1": {
       "scale": 0.9379,
       "anchor_px": [
-       0.0,
-       228.0
+       1.25,
+       227.25
       ],
       "centre_uv": [
        0.0,
-       -12.88
+       -12.42
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       17.3,
+       37.1
       ],
       "key_visible": 0.78,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (tight)",
+      "x_a": 1.31,
+      "weak": false
      },
      "r2_2": {
       "scale": 0.9379,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -198.75,
+       -110.75
       ],
       "centre_uv": [
-       0.0,
-       -12.88
+       -1.84,
+       -11.04
       ],
       "rot_deg": 0,
       "key_px": [
-       71.3,
-       54.4
+       20.7,
+       41.4
       ],
       "key_visible": 0.86,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "the break + spark (narrow)",
+      "x_a": 1.21,
+      "weak": true
      }
     },
     "CHAINB": {
@@ -18168,10 +18294,10 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 0.9504,
+      "scale": 0.9368,
       "anchor_px": [
-       154.15,
-       89.0
+       176.25,
+       4.25
       ],
       "centre_uv": [
        0.0,
@@ -18179,17 +18305,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       34.5,
+       70.7
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.43,
+      "weak": false
      },
      "r1_1": {
-      "scale": 0.9504,
+      "scale": 0.9368,
       "anchor_px": [
-       -154.15,
-       89.0
+       -175.75,
+       7.25
       ],
       "centre_uv": [
        0.0,
@@ -18197,17 +18326,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       34.5,
+       70.7
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.47,
+      "weak": false
      },
      "r1_2": {
-      "scale": 0.9504,
+      "scale": 0.5497,
       "anchor_px": [
-       0.0,
-       -178.0
+       -129.75,
+       -121.75
       ],
       "centre_uv": [
        0.0,
@@ -18215,17 +18347,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       14.2,
+       41.5
       ],
       "key_visible": 0.46,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist (narrow)",
+      "x_a": 1.21,
+      "weak": true
      },
      "r2_0": {
-      "scale": 0.9504,
+      "scale": 0.934,
       "anchor_px": [
-       197.45,
-       -114.0
+       226.25,
+       -8.75
       ],
       "centre_uv": [
        0.0,
@@ -18233,17 +18368,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       34.4,
+       70.5
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.48,
+      "weak": false
      },
      "r2_1": {
-      "scale": 0.9504,
+      "scale": 0.5624,
       "anchor_px": [
-       0.0,
-       228.0
+       169.25,
+       152.25
       ],
       "centre_uv": [
        0.0,
@@ -18251,17 +18389,20 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       14.5,
+       42.4
       ],
       "key_visible": 0.45,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist (narrow)",
+      "x_a": 1.24,
+      "weak": true
      },
      "r2_2": {
-      "scale": 0.9504,
+      "scale": 0.9204,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -225.75,
+       -11.75
       ],
       "centre_uv": [
        0.0,
@@ -18269,11 +18410,14 @@
       ],
       "rot_deg": 0,
       "key_px": [
-       52.3,
-       71.3
+       33.9,
+       69.4
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both bulbs + waist",
+      "x_a": 1.45,
+      "weak": false
      }
     },
     "FRESH": {
@@ -18350,112 +18494,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.0482,
+      "scale": 0.7992,
       "anchor_px": [
-       154.15,
-       89.0
+       53.25,
+       169.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       43.4,
+       26.5
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.31,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.0482,
+      "scale": 0.8193,
       "anchor_px": [
-       -154.15,
-       89.0
+       -43.75,
+       172.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       44.5,
+       27.1
       ],
       "key_visible": 0.51,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.36,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.0482,
+      "scale": 0.8926,
       "anchor_px": [
-       0.0,
-       -178.0
+       -0.75,
+       -175.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -13.8
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       48.5,
+       34.5
       ],
       "key_visible": 0.47,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "head + shoulders top + plus",
+      "x_a": 1.77,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.0482,
+      "scale": 0.8745,
       "anchor_px": [
-       197.45,
-       -114.0
+       49.25,
+       -221.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       47.5,
+       29.0
       ],
       "key_visible": 0.56,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.42,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.0482,
+      "scale": 0.9699,
       "anchor_px": [
-       0.0,
-       228.0
+       1.25,
+       227.25
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -13.8
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       52.6,
+       37.5
       ],
       "key_visible": 0.45,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "head + shoulders top + plus",
+      "x_a": 1.96,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.0482,
+      "scale": 0.8745,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -48.75,
+       -221.75
       ],
       "centre_uv": [
-       7.36,
-       -14.72
+       6.9,
+       -16.56
       ],
       "rot_deg": 0,
       "key_px": [
-       70.2,
-       71.3
+       47.5,
+       29.0
       ],
       "key_visible": 0.8,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "whole head + plus",
+      "x_a": 1.45,
+      "weak": false
      }
     },
     "FAR": {
@@ -18896,112 +19058,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.0256,
+      "scale": 0.8763,
       "anchor_px": [
-       154.15,
-       89.0
+       176.25,
+       7.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       35.5,
+       62.1
       ],
       "key_visible": 0.74,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.62,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.0256,
+      "scale": 0.8518,
       "anchor_px": [
-       -154.15,
-       89.0
+       -175.75,
+       13.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       34.5,
+       60.3
       ],
       "key_visible": 0.73,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.62,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.0256,
+      "scale": 0.5709,
       "anchor_px": [
-       0.0,
-       -178.0
+       128.25,
+       -121.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       17.9,
+       40.4
       ],
       "key_visible": 0.36,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar nub",
+      "x_a": 1.14,
+      "weak": true
      },
      "r2_0": {
-      "scale": 1.0256,
+      "scale": 0.8763,
       "anchor_px": [
-       197.45,
-       -114.0
+       226.25,
+       -8.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       35.5,
+       62.1
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.66,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.0256,
+      "scale": 0.5572,
       "anchor_px": [
-       0.0,
-       228.0
+       -169.75,
+       152.25
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       17.4,
+       39.5
       ],
       "key_visible": 0.36,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar nub",
+      "x_a": 1.15,
+      "weak": true
      },
      "r2_2": {
-      "scale": 1.0256,
+      "scale": 0.8518,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -225.75,
+       -14.75
       ],
       "centre_uv": [
        0.0,
-       -9.2
+       -0.46
       ],
       "rot_deg": 0,
       "key_px": [
-       69.7,
-       71.3
+       34.5,
+       60.3
       ],
       "key_visible": 0.78,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "pointer + stem + bar centre",
+      "x_a": 1.58,
+      "weak": false
      }
     },
     "DEEP": {
@@ -19260,112 +19440,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.0039,
+      "scale": 0.8588,
       "anchor_px": [
-       154.15,
-       89.0
+       134.25,
+       115.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       58.5,
+       61.6
       ],
       "key_visible": 0.77,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.48,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.0039,
+      "scale": 0.6109,
       "anchor_px": [
-       -154.15,
-       89.0
+       -175.75,
+       -25.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       40.5,
+       41.6
       ],
       "key_visible": 0.53,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.06,
+      "weak": true
      },
      "r1_2": {
-      "scale": 1.0039,
+      "scale": 0.7454,
       "anchor_px": [
-       0.0,
-       -178.0
+       -111.75,
+       -136.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       50.7,
+       53.5
       ],
       "key_visible": 0.56,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.31,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.0039,
+      "scale": 0.6263,
       "anchor_px": [
-       197.45,
-       -114.0
+       220.25,
+       57.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       41.5,
+       42.6
       ],
       "key_visible": 0.56,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads (tight)",
+      "x_a": 1.07,
+      "weak": true
      },
      "r2_1": {
-      "scale": 1.0039,
+      "scale": 0.8012,
       "anchor_px": [
-       0.0,
-       228.0
+       157.25,
+       164.25
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       54.5,
+       57.5
       ],
       "key_visible": 0.53,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.41,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.0039,
+      "scale": 0.829,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -168.75,
+       -149.75
       ],
       "centre_uv": [
-       11.04,
-       -12.88
+       0.0,
+       0.0
       ],
       "rot_deg": 0,
       "key_px": [
-       67.3,
-       71.3
+       56.4,
+       59.5
       ],
       "key_visible": 0.74,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "both arrowheads",
+      "x_a": 1.44,
+      "weak": false
      }
     },
     "SHORTF": {
@@ -19442,112 +19640,130 @@
       "focus_visible": 1.0
      },
      "r1_0": {
-      "scale": 1.0039,
+      "scale": 0.9434,
       "anchor_px": [
-       154.15,
-       89.0
+       134.25,
+       112.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       11.04,
+       -16.1
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       45.1,
+       37.3
       ],
       "key_visible": 0.88,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark (tight)",
+      "x_a": 1.46,
+      "weak": false
      },
      "r1_1": {
-      "scale": 1.0039,
+      "scale": 0.8617,
       "anchor_px": [
-       -154.15,
-       89.0
+       -178.75,
+       1.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       36.5,
+       32.5
       ],
       "key_visible": 0.53,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.5,
+      "weak": false
      },
      "r1_2": {
-      "scale": 1.0039,
+      "scale": 0.9145,
       "anchor_px": [
-       0.0,
-       -178.0
+       -0.75,
+       -178.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       38.7,
+       34.5
       ],
       "key_visible": 0.62,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.43,
+      "weak": false
      },
      "r2_0": {
-      "scale": 1.0039,
+      "scale": 0.8386,
       "anchor_px": [
-       197.45,
-       -114.0
+       226.25,
+       -23.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       35.5,
+       31.6
       ],
       "key_visible": 0.56,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.41,
+      "weak": false
      },
      "r2_1": {
-      "scale": 1.0039,
+      "scale": 0.9933,
       "anchor_px": [
-       0.0,
-       228.0
+       1.25,
+       227.25
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       42.0,
+       37.5
       ],
       "key_visible": 0.58,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.55,
+      "weak": false
      },
      "r2_2": {
-      "scale": 1.0039,
+      "scale": 0.8617,
       "anchor_px": [
-       -197.45,
-       -114.0
+       -228.75,
+       -2.75
       ],
       "centre_uv": [
-       7.36,
-       -9.2
+       13.8,
+       -17.02
       ],
       "rot_deg": 0,
       "key_px": [
-       67.8,
-       71.3
+       36.5,
+       32.5
       ],
       "key_visible": 0.89,
-      "focus_visible": 1.0
+      "focus_visible": 1.0,
+      "key_part": "bomb shoulder + fuse + spark",
+      "x_a": 1.32,
+      "weak": false
      }
     },
     "NECRO": {
@@ -19938,6 +20154,282 @@
  "field_reach_units": 720,
  "field_extent_units": 192,
  "margin_px": 3.0,
+ "nf15_keypart": {
+  "STEADY": [
+   {
+    "boxes_picto_units": [
+     [
+      -22,
+      -39,
+      22,
+      38
+     ]
+    ],
+    "what": "pointer + stem + bar centre"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -17,
+      -39,
+      17,
+      38
+     ]
+    ],
+    "what": "pointer + stem + bar centre (narrow)"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -17,
+      -39,
+      17,
+      6
+     ],
+     [
+      -12,
+      3,
+      12,
+      38
+     ]
+    ],
+    "what": "pointer + stem + bar nub"
+   }
+  ],
+  "REFIT": [
+   {
+    "boxes_picto_units": [
+     [
+      -30,
+      -41,
+      30,
+      41
+     ]
+    ],
+    "what": "whole hourglass"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -20,
+      -41,
+      20,
+      41
+     ]
+    ],
+    "what": "both bulbs + waist"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -14,
+      -41,
+      14,
+      41
+     ]
+    ],
+    "what": "both bulbs + waist (narrow)"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -14,
+      -41,
+      14,
+      -5
+     ],
+     [
+      -14,
+      5,
+      14,
+      41
+     ]
+    ],
+    "what": "both bulbs, waist between"
+   }
+  ],
+  "FRESH": [
+   {
+    "boxes_picto_units": [
+     [
+      -22,
+      -36,
+      37,
+      6
+     ]
+    ],
+    "what": "head + shoulders top + plus"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -22,
+      -36,
+      37,
+      0
+     ]
+    ],
+    "what": "whole head + plus"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -22,
+      -36,
+      14,
+      0
+     ],
+     [
+      9,
+      -35,
+      37,
+      -7
+     ]
+    ],
+    "what": "whole head + plus (tight)"
+   }
+  ],
+  "RETOOL": [
+   {
+    "boxes_picto_units": [
+     [
+      -6,
+      -39,
+      37,
+      -4
+     ],
+     [
+      -37,
+      4,
+      6,
+      39
+     ]
+    ],
+    "what": "both arrowheads with arc stubs"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      3,
+      -39,
+      37,
+      -5
+     ],
+     [
+      -37,
+      5,
+      -3,
+      39
+     ]
+    ],
+    "what": "both arrowheads"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      8,
+      -37,
+      36,
+      -6
+     ],
+     [
+      -36,
+      6,
+      -8,
+      37
+     ]
+    ],
+    "what": "both arrowheads (tight)"
+   }
+  ],
+  "SHORTF": [
+   {
+    "boxes_picto_units": [
+     [
+      -20,
+      -39,
+      38,
+      10
+     ]
+    ],
+    "what": "bomb top body + fuse + spark"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -8,
+      -39,
+      38,
+      2
+     ]
+    ],
+    "what": "bomb shoulder + fuse + spark"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      6,
+      -39,
+      38,
+      -8
+     ],
+     [
+      -14,
+      -16,
+      24,
+      4
+     ]
+    ],
+    "what": "bomb shoulder + fuse + spark (tight)"
+   }
+  ],
+  "BADW": [
+   {
+    "boxes_picto_units": [
+     [
+      -37,
+      -41,
+      37,
+      23
+     ]
+    ],
+    "what": "whole wire with its nodes and spark"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -20,
+      -36,
+      16,
+      14
+     ]
+    ],
+    "what": "the break + spark in the wire"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -14,
+      -36,
+      10,
+      12
+     ]
+    ],
+    "what": "the break + spark (narrow)"
+   },
+   {
+    "boxes_picto_units": [
+     [
+      -10,
+      -35,
+      10,
+      8
+     ]
+    ],
+    "what": "the break + spark (tight)"
+   }
+  ]
+ },
  "focus": {
   "AFTER": {
    "at_picto_units": [
