@@ -5,7 +5,7 @@ extends GutTest
 ## value_abs (px fields within px_abs). A test on the timeline data, not pixels.
 
 const Pen := preload("res://tests/unit/test_fwb7_pen.gd")
-const MOTION := "res://tools/fw_lab/kit/sendit_motion.json"
+const MOTION := "res://assets/fw/kit/sendit_motion.json"
 
 var _spec: Dictionary = {}
 var _pb: FwSenditPlayback = null

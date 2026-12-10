@@ -19858,3 +19858,13 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
 - OLD left: `test_card_icons` (card FORM, added SY36, has no icon in assets/cards/icons: art asset); `test_pz2c_lot_framing` (city camera, street 0 near side
   not cut away: art / city); `test_pv1_golden_parity` (the port's roster `wheel` carries `w2`, absent from the V53 goldens: digest shape);
   `test_prp1_pointer_empower` (golden digest d2a3... vs 72b7...: pointed-twice rule golden moved, cause not found).
+
+## 2026-12-10 EXPORT1 (alpha audit B3: the Windows build keeps the four-wedge art)
+- The four-wedge kit moved `tools/fw_lab/kit` -> `assets/fw/kit` (git mv, files unchanged). `FwKit.KIT_DIR = "res://assets/fw/kit"`; `fw_parity.py` points at it. It was the only runtime read under `tools/` besides the dev-only `scripts/dev/b_boss1_scenarios.gd` (tolerates a missing file).
+- Shipping: the folder's `.gdignore` is gone (an ignored folder never reaches the pck) and each of its 1203 PNG / SVG files has a committed `*.import` sidecar with `importer="keep"` (exported raw, not imported to ctex; `.gitignore` re-allows `assets/fw/kit/**/*.import`). The Windows preset's `include_filter` adds `assets/fw/kit/*` so the JSON / MD files ship too.
+- Loaders: `FwKit.load_png` (FileAccess + `load_png_from_buffer`) replaces `Image.load_from_file(globalize_path(...))` in `FwKit` and `FwCardTex`.
+- Outside the area (smallest change): `city_zoom_street.gd` built its children from `CityZoomSky.new` Callables; CityZoomDress / CityZoomRoad name CityZoomStreet back, and the exported (tokenized) build failed to compile that cycle, so `run_manager` autoload failed and the game did not boot. Now `load(...).new()`.
+- Templates: the editor is 4.7.2.stable.mono and looks for `4.7.2.stable.mono` templates; the installed non-mono `4.7.2.stable` Windows templates export this project (no C#) when the preset's `custom_template/debug|release` point at them (done locally for the export, NOT committed: a machine path). Nothing downloaded. Alternative for the designer: copy the folder to `export_templates/4.7.2.stable.mono`.
+- `application/icon` left empty: the project has no icon of its own (only `addons/gut/icon.png`).
+- Official release / debug templates refuse a scene or script on the command line (`disable_path_overrides`), so the exe smoke is `scripts/dev/export_smoke.tscn` as the main scene of a throwaway build (`project.godot` main scene swapped for that export only).
+- Test: `test_export_no_tools_reads` (no `res://tools` under scripts/ or scenes/ outside the dev-only list; the kit and the preset line are in place).

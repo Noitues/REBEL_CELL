@@ -4,7 +4,7 @@ extends GutTest
 ## groups). The kit state carries no corp signature; the kit fight's enemy is the virus family, so the input adds corp_signature VIRUS
 ## (FwWheelModel.from_kit_state). Also: the generator's string-keyed stream (FwRng8) is bit-exact against node's values.
 
-const KIT := "res://tools/fw_lab/kit"
+const KIT := "res://assets/fw/kit"
 const STILLS: Array[String] = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]
 ## One toFixed(1) step: libm cos / sin vs V8's fdlibm (FwSvgCanon.compare). Every other character is exact.
 const TOL := 0.101

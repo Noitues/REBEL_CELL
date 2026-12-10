@@ -3,7 +3,7 @@
     python tools/fw_lab/fw_parity.py --shots D:/rc_tmp/captures/fw2/shots --out D:/rc_tmp/captures/fw2
 
 parity_v2 (art-pass tools/art_pipeline/port_export/parity_v2.py, imported, not copied) is the verdict: Gaussian sigma 4 blur
-mean / p99 plus Sobel edge SSIM per region against refs/bands.json (kit copy: tools/fw_lab/kit/bands_v3.json, reseed-calibrated).
+mean / p99 plus Sobel edge SSIM per region against refs/bands.json (kit copy: assets/fw/kit/bands_v3.json, reseed-calibrated).
 Wheel regions come from the *_id.png masks, the card from cards/FORTIFY_id.png (bands set card/FORTIFY). Sheet layout as FW1:
 one row per set, ref | Godot | diff (failing regions boxed). Writes <out>/parity.json and <out>/parity_sheet.png.
 Run as a file; never `python -`.
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-KIT = Path(__file__).resolve().parent / "kit"
+KIT = Path(__file__).resolve().parent.parent.parent / "assets" / "fw" / "kit"
 DEFAULT_REFS = Path("D:/rc_art/art-pass/docs/handoff/art_fw1/port")
 V2_DIR = Path("D:/rc_art/art-pass/tools/art_pipeline/port_export")
 STILLS = ["idle", "idle_clean", "mid_sendit_corp_attack", "mid_sendit_ours_attack", "spin_end"]

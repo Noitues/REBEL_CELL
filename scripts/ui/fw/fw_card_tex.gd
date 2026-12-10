@@ -181,7 +181,7 @@ static func _tile(name: String) -> Dictionary:
 	if _tile_cache.has(name):
 		return _tile_cache[name]
 	var out: Dictionary = {}
-	var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s%s.png" % [FwKit.KIT_DIR, TILE_DIR, name]))
+	var img := FwKit.load_png("%s/%s%s.png" % [FwKit.KIT_DIR, TILE_DIR, name])
 	if img != null and not img.is_empty():
 		img.convert(Image.FORMAT_RGBA8)
 		var base: String = name.trim_suffix("@2x")

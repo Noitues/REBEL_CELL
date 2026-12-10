@@ -1,10 +1,10 @@
 class_name FwKit
 extends RefCounted
-## FW1 param loader: reads the PK1 port kit (copied under tools/fw_lab/kit/, art-pass @ 438cf24c) as data. Nothing in the
+## FW1 param loader: reads the PK1 port kit (copied under assets/fw/kit/, art-pass @ 438cf24c) as data. Nothing in the
 ## lab types a kit value; geometry, palette, sizes and drip knobs come from port_params.json, the card layout from
 ## cards_layout.json, each wheel still from <still>_state.json. Pure reads, no state.
 
-const KIT_DIR := "res://tools/fw_lab/kit"
+const KIT_DIR := "res://assets/fw/kit"
 const DIE_CUT_PX := 5.0          ## designer 2026-12-06: card die-cut paper border, px at 1x
 const DIE_CUT_SW_UNITS := "16.4" ## the generator's paper stroke on die_cut.svg / shadow.svg (kit/vector/<card>/)
 const KNOCK_SIGMA := "2.4"   ## wvKnock halo: dilate 3.6 + blur 1.8 of the generator, as one drop-shadow blur
@@ -101,11 +101,22 @@ static func col(hex: String) -> Color:
 	return Color(hex)
 
 
+## A PNG as an Image from a res:// path, read through FileAccess + load_png_from_buffer so it works inside a .pck (no import step,
+## no globalize_path). Null when the file is missing or not a PNG.
+static func load_png(path: String) -> Image:
+	if not FileAccess.file_exists(path):
+		return null
+	var img := Image.new()
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		return null
+	return img
+
+
 ## A texture from a kit PNG (read as a raw image, so no import step is needed).
 static func texture(rel: String) -> Texture2D:
 	if _tex_cache.has(rel):
 		return _tex_cache[rel]
-	var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s" % [KIT_DIR, rel]))
+	var img := load_png("%s/%s" % [KIT_DIR, rel])
 	var tex: Texture2D = null
 	if img != null and not img.is_empty():
 		img.generate_mipmaps()
@@ -120,7 +131,7 @@ static func pixels(rel: String) -> Dictionary:
 	if _tex_cache.has(key):
 		return _tex_cache[key]
 	var out: Dictionary = {}
-	var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s" % [KIT_DIR, rel]))
+	var img := load_png("%s/%s" % [KIT_DIR, rel])
 	if img != null and not img.is_empty():
 		img.convert(Image.FORMAT_RGBA8)
 		out = {"w": img.get_width(), "h": img.get_height(), "d": img.get_data()}
