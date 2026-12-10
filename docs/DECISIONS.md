@@ -19944,3 +19944,8 @@ texture behind a viewport, so each call printed `Parameter "t" is null` (texture
 returns null before the readback (the same end state as the existing empty-image path: nothing cached, placeholder shown). A windowed
 renderer is unaffected (the branch is headless-only; no windowed run needed). New `test_fwerr1_fight_frames` (30 frames awaited after each
 move through a first four-wedge fight, SEND IT) and `test_tools1_bot` now awaits 2 frames after each move; both clean (0 "Parameter" lines).
+
+## 2026-12-10: Talent wheel fill confirmed (overnight default 7)
+Designer (via art-pass, art DECISIONS 7692a5b8): "B, retune weak ones". The talent wheel keeps variant B (`fit_b`,
+zoomed and cropped), which confirms overnight default 7A. Art NF15 retunes six thin-ring crops (STEADY, REFIT, FRESH,
+RETOOL, SHORTF, BADW); the port re-imports talent_fill.json and those crops as a data-only change when the sha lands.
