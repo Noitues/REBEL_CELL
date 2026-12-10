@@ -19703,3 +19703,15 @@ Cause: FwKit.font() loads assets/fonts/*.ttf by path, and IBM Plex Mono (Medium 
 ## 2026-12-09: Art for the five older v24 implants (designer, relayed by art-pass, art DECISIONS 75842805)
 Designer: "Yes, all five": DEADMAN, FILTER, PLATED, ETCHING and SNAPNUDGE get placeholder implant chip dies (art NF13
 at f45c35d6, 29 stickers), replacing the NotebookChip letter die. Port: FWB31.
+
+## 2026-12-09: Alpha audit decisions (designer "1A 2A 3A 4B")
+On docs/handoff/gates/ALPHA_AUDIT.md (5 blockers):
+1A: four-wedge becomes the shipped street fight (fw_seam_config netrun_fight = four-wedge, no dev flag needed).
+2A: the street-end rack fight and the Corp HQ boss (AUTOCLAVE: three phases, tier 3 sites switch abilities off, lost
+    fight -> Heat 100 retry raid) are rebuilt in four-wedge, so the campaign has one fight game. Rules first in the
+    four-wedge prototype (engine), then ported.
+3A: first-raid lethality is measured first: replay the first raid with a sensible placement and report before any tuning.
+4B: the four-wedge fight is taught by a short guided first fight (not rule text alone). Design first in the four-wedge
+    prototype, then ported.
+Port order (one agent at a time): FWB31 (running) -> FW-ON (1A) -> RAID-CHK (3A) -> EXPORT1 -> SAVE2 (autosave +
+session log) -> the rest of the audit list; 2A and 4B start in the port when the four-wedge session's exports land.
