@@ -6173,3 +6173,17 @@ Designer's words (answer to "Which talent wheel version should the port build?" 
 - Not A (whole icon fitted) and not C (whole icon repeated on the thin rings).
 - Retune the six weak thin-ring crops (STEADY, FIELD REFIT, FRESH RECRUIT, RETOOL, SHORT FUSE, BAD WIRING) so each keeps
   a part that names the perk. Brief NF15. The port builds the clip from the NF15 kit sha.
+
+## 2026-12-10 Designer: talent wheel fill does not fit our art; new ideas in ink, paint and stencil (NF16)
+Designer's words (after the NF15 sheet D:/rc_tmp/critic/nf15/sheet.png):
+> no this whole things isn't jiving with the rest of our art approach.  Can you spec up some ideas that fit our art apporach?
+> Consider our grafitti art, paint splotches, stencil, etc.  I think if we have a ball point ink drawing and outline for the
+> blank areas, and then we paint and stencil on it, would be cool.  Also consider different ways to represent the talent,
+> icons, names, pictures, scene of the action it take
+
+- The zoom-and-crop fill (NF14 B / NF15, and the FWB35 clip in the port) does not fit the art direction. Not shipped as the
+  final look; the port keeps what it has until a new look is picked. NF15 (fw1 6bf835837, art-pass 520205da) is not sent.
+- Target: empty talent slots and the wheel's outlines are a blue ballpoint ink drawing on the notebook; a filled talent is
+  painted and stenciled on top of that ink (graffiti, paint splotches, spray, stencil, drips), matching DV8 and the slap stickers.
+- Explore how a talent is shown: icon, name, picture, or a scene of the action it takes. Ideas + mockups: brief NF16.
+- Not: the clean zoomed vector fill; a small die in a dark segment.
