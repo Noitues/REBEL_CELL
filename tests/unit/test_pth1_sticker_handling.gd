@@ -15,7 +15,7 @@ func after_each() -> void:
 
 
 func _gs_at(screen: String) -> BCampaignSession:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	for n in MAX_MOVES:
 		if gs.c.screen == screen and (screen != BCampaignState.SCREEN_FIGHT or gs.c.fight.outcome == ""):
 			break

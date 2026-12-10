@@ -115,7 +115,7 @@ var city_cfg: BCityConfigData = null
 ## RC1: with a valid `p_city_maker` and `city_mode` on in the city config, the campaign is in city mode: its own city
 ## seed, the config's corp (Solace; the pick draws no RNG, so no stream moves) and the city map built from the city.
 static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidContent = null, p_city_maker: Callable = Callable(),
-		p_draft_signature: bool = true) -> BCampaignSession:
+		p_draft_signature: bool = true, p_fight: String = "") -> BCampaignSession:
 	var g := BCampaignSession.new()
 	g.draft_signature = p_draft_signature  # FWB14: false only while a save made before drafting replays
 	g.city_cfg = load(BCityConfigData.CONFIG_PATH) as BCityConfigData
@@ -128,7 +128,10 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	if TakeoverFightConfig.proto_replay:  # SY12F: a legacy-golden session (a loaded save too) starts on the v56 campaign levers
 		g.apply_levers(TakeoverContent.LEGACY_V56)
 	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
-	g.netrun_fight = seam.netrun_fight if seam != null else FwSeamConfigData.FIGHT_TAKEOVER
+	# RED1: the legacy goldens (proto_replay, tests only) were recorded on Takeover; the shipped switch is four-wedge since FWB32
+	g.netrun_fight = seam.netrun_fight if seam != null and not TakeoverFightConfig.proto_replay else FwSeamConfigData.FIGHT_TAKEOVER
+	if p_fight != "":  # a test (or a replay) names its fight before the first roll: the perk pools depend on it (FWB34)
+		g.netrun_fight = p_fight
 	var C := BCampaignState.new()
 	g.c = C
 	C.fw_perks = g.fw_perks()
@@ -616,8 +619,7 @@ func apply_input(inp: Variant) -> bool:
 func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
-	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker)
-	g2.netrun_fight = netrun_fight  # FWB9: the restart replays on the same fight
+	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)

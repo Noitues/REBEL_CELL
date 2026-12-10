@@ -19,7 +19,7 @@ func after_each() -> void:
 
 func _to_map(levers: Dictionary = {}) -> BCampaignSession:
 	BJumpDriver.enable()
-	var g: BCampaignSession = BCampaignSession.new_campaign(SEED, null, null, _maker)
+	var g: BCampaignSession = TakeoverCampaign.new_campaign(SEED, null, null, _maker)
 	if not levers.is_empty():
 		g.apply_levers(levers)
 	var d := BJumpDriver.new()

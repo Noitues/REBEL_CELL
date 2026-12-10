@@ -347,7 +347,7 @@ func _rule_on(t: BRaidState) -> void:
 				if RaidDock.why_dock(t, K, int(w["id"]), int(c)).is_empty():
 					cand.append(int(c))
 			if not cand.is_empty():
-				cand.sort()
+				IdSort.sort_ids(cand)
 				RaidDock.dock(t, K, int(w["id"]), int(cand[0]))
 
 

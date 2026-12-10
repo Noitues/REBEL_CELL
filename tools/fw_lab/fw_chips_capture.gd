@@ -48,7 +48,7 @@ func _shot(kinds: Array[String], side: String, tweak: Dictionary = {}, label: St
 	var c: FwContent = FwContent.shared()
 	var golden: String = "res://tools/proto_web/export_fourwedge/golden/"
 	var names: PackedStringArray = DirAccess.get_files_at(golden)
-	names.sort()
+	IdSort.sort_ids(names)
 	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(golden + names[0]))
 	var deck := PackedStringArray()
 	for k in f["deck"]:

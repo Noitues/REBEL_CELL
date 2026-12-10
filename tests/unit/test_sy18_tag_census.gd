@@ -6,7 +6,7 @@ extends GutTest
 
 const CONTENT := "res://content"
 ## tag_check.js (tools/proto_web/export): "ok (457 tagged rows, 480 rows with ops, 480 hooked)".
-const TAGGED_ROWS := 467  # SY36: +2 FORM (card, junk); SY35: +1 TRIAGE
+const TAGGED_ROWS := 476  # RED1: +9 fw_only implants (FWB34: ballast, bloodbank, lastline, leech, quickchange, reclaim, remote, spareparts, stray); SY36: +2 FORM (card, junk); SY35: +1 TRIAGE
 const HOOKED_ROWS := 484  # SY36: +1 FORM card; SY35: +1 TRIAGE
 ## Folders of content/b whose rows count as tagged (they carry an object_type), besides the wheel talents and doctrines.
 const OBJECT_KINDS: Array[String] = ["card", "junk", "unique", "implant", "weapon", "mod", "device", "trait", "trait_synergy", "chain",

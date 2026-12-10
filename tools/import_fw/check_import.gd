@@ -31,7 +31,7 @@ static func compare(lib: RefCounted, content_dir: String) -> PackedStringArray:
 	for k in got.keys():
 		if not want.has(k):
 			names.append(k)
-	names.sort()
+	IdSort.sort_ids(names)
 	for k in names:
 		if not want.has(k):
 			problems.append("%s: on disk but not in the export (stale)" % k)

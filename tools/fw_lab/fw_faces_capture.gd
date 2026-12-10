@@ -18,7 +18,7 @@ func _ready() -> void:
 	var ids: Array[String] = []
 	for k in FwContent.shared().cards.keys():
 		ids.append(String(k))
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
 	var rows: int = int(ceil(float(ids.size()) / COLS))
 	var w: int = int(COLS * (cell + PAD) + PAD)
@@ -109,7 +109,7 @@ func _stickers(path: String) -> void:
 	var c: FwContent = FwContent.shared()
 	var golden: String = "res://tools/proto_web/export_fourwedge/golden/"
 	var names: PackedStringArray = DirAccess.get_files_at(golden)
-	names.sort()
+	IdSort.sort_ids(names)
 	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(golden + names[0]))
 	var deck := PackedStringArray()
 	for k in f["deck"]:

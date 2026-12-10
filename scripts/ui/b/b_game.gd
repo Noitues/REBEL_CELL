@@ -336,8 +336,7 @@ func new_campaign(p_seed: int) -> void:
 	_drop_street_bg()
 	BView.free_buried()
 	join_city(p_seed)
-	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker())
-	_fw_switch(gs)
+	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker(), true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
 	_msg.text = ""
 	refresh()
 
@@ -541,7 +540,7 @@ func _advance_wait() -> void:
 		_waiting["out"] = out
 		_waiting["task"] = WorkerThreadPool.add_task(func() -> void:
 			TakeoverEffects.registry()  # PERF4: the fight's op handlers (~0.8 s of scripts), not on the first fight's frame
-			var made: BCampaignSession = BCampaignSession.new_campaign(ws, null, null, maker)
+			var made: BCampaignSession = BCampaignSession.new_campaign(ws, null, null, maker, true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
 			_warm_routes(made)  # PERF4: the map's link walks, before the map first opens
 			out["gs"] = made, true, "BCampaignSession")
 		return

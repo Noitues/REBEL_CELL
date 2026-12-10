@@ -116,7 +116,7 @@ static func replay(file: String, save_at: Array = [], stop_at: int = -1, on_move
 	for mk in ["gap1129", "gap1130"]:
 		if g.has("levers") and (g["levers"] as Dictionary).has(mk):
 			master[mk] = (g["levers"] as Dictionary)[mk]
-	var gs: BCampaignSession = BCampaignSession.new_campaign(int(g["seed"]), TakeoverContent.shared().with_levers(master) if not master.is_empty() else null)
+	var gs: BCampaignSession = BCampaignSession.new_campaign(int(g["seed"]), TakeoverContent.shared().with_levers(master) if not master.is_empty() else null, null, Callable(), true, FwSeamConfigData.FIGHT_TAKEOVER)
 	if TakeoverFightConfig.proto_replay:  # SY12: the legacy goldens' campaign levers (v56 site raid numbers, gap1129 0)
 		gs.apply_levers(TakeoverContent.LEGACY_V56)
 	if g.has("levers"):  # SY8: a golden header may carry lever overrides (activeMax, botCellFirst)

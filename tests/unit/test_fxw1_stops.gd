@@ -11,7 +11,7 @@ const KINDS: Array[String] = [TakeoverEvent.STOP_SEAL, TakeoverEvent.STOP_BULWAR
 
 
 func _fight() -> TakeoverSession:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":
 			return TakeoverSession.make(gs.c.fight.copy(), gs.K)

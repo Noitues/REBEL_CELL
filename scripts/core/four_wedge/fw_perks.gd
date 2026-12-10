@@ -135,7 +135,7 @@ static func quick(s: FwState, c: FwContent) -> void:
 ## `key:value` pairs sorted by key, joined by "," (the digest's counter fields).
 static func kv(d: Dictionary) -> String:
 	var ks: Array = d.keys()
-	ks.sort()
+	IdSort.sort_ids(ks)
 	var parts: PackedStringArray = PackedStringArray()
 	for k in ks:
 		parts.append("%s:%d" % [String(k), int(d[k])])

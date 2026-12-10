@@ -317,7 +317,7 @@ func placeholder_ids() -> PackedStringArray:
 	for k in _faces.keys():
 		if _faces[k] == null and not out.has(String(k)):
 			out.append(String(k))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

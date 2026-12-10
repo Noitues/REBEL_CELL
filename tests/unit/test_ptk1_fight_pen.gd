@@ -14,7 +14,7 @@ func after_each() -> void:
 
 
 func _view() -> Control:
-	var gs := BCampaignSession.new_campaign(SEED)
+	var gs := TakeoverCampaign.new_campaign(SEED)
 	for n in MAX_MOVES:
 		if gs.c.screen == BCampaignState.SCREEN_FIGHT and gs.c.fight.outcome == "":
 			break

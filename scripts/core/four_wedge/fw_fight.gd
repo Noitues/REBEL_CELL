@@ -279,9 +279,9 @@ static func board_of(s: FwState) -> Array:
 ## The per-step state digest, in the README's layout.
 static func digest(s: FwState) -> Array:
 	var pw: Array = s.powers.keys()
-	pw.sort()
+	IdSort.sort_ids(pw)
 	var held: Array = s.pk.keys()
-	held.sort()
+	IdSort.sort_ids(held)
 	return [s.turn, s.rot, s.energy, s.enrage, s.rng.state, Array(s.hand), Array(s.draw_pile), Array(s.discard_pile), pw, s.spoils,
 		s.draw_bonus, int(s.show_next), s.recycle_card, int(s.anchor), s.belt_used, s.integrity, s.integrity_shields, int(s.down), s.life,
 		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), board_of(s)]

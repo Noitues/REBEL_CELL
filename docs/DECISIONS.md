@@ -19844,3 +19844,17 @@ plain run still fails as logged on 12-02. BOSS4 is parked.
   the 63-implant pool). The Takeover pool and weights are unchanged. `ImplantPrices.price2` ranks only the 54 old implants (the G2 table values do not move);
   an fw_only implant costs its flat `price_credits`. `test_sc3_reward_screens` fails on the base too (not touched here).
 
+
+## 2026-12-10 RED1: fast-tier reds after the four-wedge default (triage at 8982b363d, fixes at port-b/red1)
+Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 scripts fail there too (OLD), 31 are green there (NEW, FWB32 and later).
+- NEW (31 scripts): all FWB32 (Takeover is no longer the default fight). Fixes: `BCampaignSession.new_campaign` starts on Takeover under
+  `TakeoverFightConfig.proto_replay` (the legacy goldens were recorded on Takeover; tests only; this alone greened the golden / raid / city-merge /
+  marks / b7 / sc1-3 / sc5e / hud1 scripts); the Takeover fight-view tests (ptk1, ptf1, pth1, fxw1, ptb1, psa1, pcn2, sc7a, takeover_view_api,
+  deface_look, sy30, pcw1, av1, sc4a worm prompt) start through `tests/helpers/takeover_campaign.gd`; `test_b_screens_flow` sets `takeover_flag`.
+  `test_sy18_tag_census`: 467 -> 476 re-pinned after confirming the +9 are exactly the nine fw_only implants FWB34 added (ballast, bloodbank,
+  lastline, leech, quickchange, reclaim, remote, spareparts, stray) and nothing else. `test_campaign_golden` needed no re-pin (Takeover replays unchanged).
+- OLD fixed: `test_no_bare_id_sort` (bare `.sort()` in four-wedge / fw tools -> `IdSort.sort_ids`, same order for ints / Strings, 30 sites);
+  `test_sy12_gap1129` (asserted `effects_old`, removed by PGA2 Q7).
+- OLD left: `test_card_icons` (card FORM, added SY36, has no icon in assets/cards/icons: art asset); `test_pz2c_lot_framing` (city camera, street 0 near side
+  not cut away: art / city); `test_pv1_golden_parity` (the port's roster `wheel` carries `w2`, absent from the V53 goldens: digest shape);
+  `test_prp1_pointer_empower` (golden digest d2a3... vs 72b7...: pointed-twice rule golden moved, cause not found).

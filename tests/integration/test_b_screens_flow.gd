@@ -20,6 +20,7 @@ var fallbacks: PackedStringArray = []
 func before_each() -> void:
 	game = add_child_autofree(load(SCENE).instantiate())
 	game.save_path = SAVE
+	game.takeover_flag = true  # RED1: these flows read the Takeover fight screen (the shipped default is four-wedge since FWB32)
 	game.set_dev_strip(true)  # DV1: the dev strip is off by default; this test reads its SEED words and log
 	fallbacks.clear()
 

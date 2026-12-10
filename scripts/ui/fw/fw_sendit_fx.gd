@@ -146,7 +146,7 @@ func _draw_outlines() -> void:
 		if not best.has(key) or float(wo.get("width_px", 0.0)) > float((best[key] as Dictionary).get("width_px", 0.0)):
 			best[key] = wo
 	var keys: Array = best.keys()
-	keys.sort()
+	IdSort.sort_ids(keys)
 	for k: Variant in keys:
 		var wo: Dictionary = best[k]
 		var w: Dictionary = _wedge(int(wo["wedge"]))

@@ -116,7 +116,7 @@ static func _attrs(p: XMLParser) -> String:
 		if k.begins_with("data-") or v == "" or k == "xmlns":
 			continue
 		kv.append(k + "=" + _norm(v))
-	kv.sort()
+	IdSort.sort_ids(kv)
 	return ",".join(kv)
 
 

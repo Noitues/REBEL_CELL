@@ -25,7 +25,7 @@ func after_each() -> void:
 ## A city campaign driven by the jump pilot to the map (null when it never gets there).
 func _to_map(seed: int = SEED, wheel2_off: bool = false) -> BCampaignSession:
 	BJumpDriver.enable()
-	var g: BCampaignSession = BCampaignSession.new_campaign(seed, null, null, _maker)
+	var g: BCampaignSession = TakeoverCampaign.new_campaign(seed, null, null, _maker)
 	# SY29: the PCW1 doctrine rules are the scope2 0 rules (the shipped scope2 1 are the G2 campaign rules, test_sy29_g2)
 	var lv: Dictionary = {"scope2": 0, "implPrice2": 0}
 	if wheel2_off:
@@ -340,7 +340,7 @@ func test_hq_root_view_aims_repair_and_places_a_pick() -> void:
 
 func test_the_goldens_never_see_the_doctrine() -> void:
 	BCampaignSession.roster_rule_override = 0  # PV2: a campaign without a city plays the paired rules under the live rosterRule 1
-	var g: BCampaignSession = BCampaignSession.new_campaign(SEED)
+	var g: BCampaignSession = TakeoverCampaign.new_campaign(SEED)
 	assert_false(g.cell.on())
 	g.c.doc_runs = 99
 	g.cell_step()

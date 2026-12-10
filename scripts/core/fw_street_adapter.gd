@@ -69,7 +69,7 @@ static func wants(netrun_fight: String, node_type: String) -> bool:
 static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0, elites: PackedStringArray = PackedStringArray()) -> String:
 	if n.is_elite() and not elites.is_empty():
 		var ids: Array = Array(elites)
-		ids.sort()
+		IdSort.sort_ids(ids)
 		var rng: RandomNumberGenerator = RngStreams.make_stream(seed_of(street_seed), RngStreams.FW_ELITE_STREAM)
 		return String(ids[rng.randi_range(0, ids.size() - 1)])
 	return String(seam.enemy_by_arch.get(n.arch, seam.enemy_default))
