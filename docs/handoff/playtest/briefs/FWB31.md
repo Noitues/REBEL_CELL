@@ -25,7 +25,8 @@ Items:
    in Campaign B content yet (asked of the prototype session): key the art by the perks_v24.json ids so it lights up
    when content arrives; show it now in a dev capture. DEADMAN / FILTER / PLATED / ETCHING / SNAPNUDGE (already in content)
    now have implant chip dies too (designer "Yes, all five", art DECISIONS 75842805): wire them the same way.
-5b. Capture the talent wheel and the implant notebook with the new stickers in place: D:/rc_tmp/fwb31/perks.png.
+5b. Capture the talent wheel and the implant notebook with the new stickers in place (include one of DEADMAN / FILTER /
+   PLATED / ETCHING / SNAPNUDGE in the notebook): D:/rc_tmp/fwb31/perks.png.
 6. DECISIONS "2026-12-09 FWB31".
 Owns: fw_wheel_svg.gd chip list, fw_wheel_kit_sticker.gd, talent_wheel_view / NotebookChip art lookup, imported sticker and perk files, fwb tests, the chips capture tool.
 Not: core rules, layout constants, kit files.
