@@ -6128,3 +6128,10 @@ Designer's words (to the port on the FWB26 all-wedge-types sheet; port-campaign-
 - Trial (port FWB27): chips on corp wedges invert their colours: fill = the sticker's colour; outline, icon and count dark.
   Our chips unchanged; the current print style kept behind a switch. Godot recolours the kit parts for the trial; if
   locked, the kit adds the inverted variants as reference.
+
+## 2026-12-09 Designer (given in the port session, relayed): corp chips inverted, locked
+Designer's words (to the port on the FWB27 sheet, inverted vs print corp chips):
+> Keep inverted
+
+- Corp-side wheel status chips are inverted: fill = the sticker's colour; outline, icon and count dark. Our chips keep
+  the slap look. The kit adds the inverted corp variants as the parity reference (brief NF11).
