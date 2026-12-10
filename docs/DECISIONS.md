@@ -19920,3 +19920,20 @@ are logged above under RAIDCHK and FWB34):
   that start a new campaign keep their save across the autosave; the title test clears the default slot.
 ## 2026-12-10 FWB35: talent wheel segments filled with the zoomed perk art (art NF14, variant B)
 Designer: each talent wheel segment is filled with its perk icon, zoomed in and cropped to the wedge. Imported art's `talent_fill.json` + 15 `field_<ID>.png` (1536 px) to `assets/fw/kit/talent_fill/` as is (svgs left in the art tree; the png is what Godot draws). `TalentFillArt` (view helper) maps each segment-face vertex to a UV from the json fit (scale, anchor_px, centre_uv; k = the view's `_k`), `TalentWheelView._sticker` / `_core` draw it on the sticker face in place of the icon square (die edge, shadow, dashed guides, seams, BENCH tags and the core's bullseye stay on top). New config key `talent_fill_variant` ("fit_b" default = designer's zoom and crop, "fit" = whole picto, "" = off). A talent without fill data keeps its icon: only the 15 v24 talents (AFTER, BADW, CHAINB, WARM, TRANSF, REFIT, FRESH, FAR, REDLINE, STEADY, DEEP, RETOOL, SHORTF, NECRO, HANDOFF) have art; the other 58 wheel2 talents are listed in `test_fwb35_talent_fill` (NO_FILL) until art arrives. Art tile is upright, jitter of a laid sticker is kept (the fill follows the sticker's face).
+
+## 2026-12-10 TOOLS1: game moves for Campaign B's screens, tester tooling (alpha audit S7)
+Black-box testers (tools/playtest) play through function-call game moves only, and `GameMoves.read` listed no Campaign B screen
+("loading" everywhere). New `scripts/ui/kit/moves_b.gd` (`MovesB`), called by `GameMoves.read` for the `BGame` under the root, lists the
+moves of: title (NEW CAMPAIGN with a seed argument, CONTINUE), start pick, city map (site runs, station moves, advance yes/no, the HQ and
+workshop doors), street (GO to a next room), four-wedge fight (play card on wedge with its energy cost, SEND IT, CONTINUE), Takeover
+fight (boss fights; play, END TURN, UNDO, CONTINUE), reward / terminal shop / event / netrun-complete pages, HQ overlay (heat, net, repairs,
+workshop buys, BACK), raid briefing (slots, evacuate, deploy with the credits to bring), raid plan (talents, pick up / put down / place /
+lift a piece, buys, equip, UNDO, SEND IT with the undocked weapons shown as its preview; the "will not fire, send anyway?" dialog is the
+ordinary dialog move yes / no), playback (DONE), aftermath (relic, talents, CONTINUE), end screen (new campaign, title).
+Each move calls what the view's press calls: a plain campaign move goes through `BGame.apply_intent` (the sink of every view's `intent`
+signal; the refusal comes back in `BWords`), the view-shaped ones call the view's own function (`_play`, `_on_send_it`, `click_room`, `hold`,
+`click_cell`, `send_it`, `close_playback`, `press_new`). No second rules path. A screen with nothing to decide says `waiting`.
+Not covered (nothing a tester needs to finish a campaign): doctrine picks, bench / sell crew moves, bench assists, weapon merges, the
+workshop's weapon / talent tabs beyond their doors. The four-wedge fight has no UNDO in the view, so none is listed there.
+`tests/integration/test_tools1_bot.gd`: a seeded bot plays a campaign through the listing alone to its end screen and asserts every
+screen it meets lists a move.

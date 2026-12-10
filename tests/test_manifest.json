@@ -613,6 +613,10 @@
 			"seconds": 55.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_tools1_bot.gd": {
+			"seconds": 60.0,
+			"tier": "full"
+		},
 		"res://tests/integration/test_prs1_screens.gd": {
 			"seconds": 40.0,
 			"tier": "fast"

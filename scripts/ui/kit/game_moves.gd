@@ -14,7 +14,8 @@ extends RefCounted
 ## Interactivity (clicks, keys, hit areas, focus) is checked by our own tools (check_all_clicks.py, check_keys.py, flow tests).
 
 ## G5B: the old shell's screens (title, HQ, netrun page, Waves fight, Tide raid) retired with it, and so did their move lists;
-## the game-move API keeps the dialog and the pause menu, and Campaign B's screens add theirs (none yet).
+## the game-move API keeps the dialog and the pause menu, and Campaign B's screens add theirs (TOOLS1: MovesB, listed for the BGame
+## under the root: title, start pick, map, street, both fights, rewards, shop, events, HQ, raid, end).
 
 ## A move (see the class notes). `args`: [{name, values: [{value, name}]}]; `preview`: the screen's number for it ("" = none).
 static func mv(id: String, name: String, run: Callable, args: Array = [], preview: String = "") -> Dictionary:
@@ -45,6 +46,9 @@ static func read(root: Node) -> Dictionary:
 	var pause := _open_pause(tree)
 	if pause != null:
 		return {"screen": "pause", "moves": MovesPause.list(pause)}
+	var game := visible_of(root, func(n: Node) -> bool: return n is BGame) as BGame
+	if game != null:
+		return MovesB.list(game)
 	return {"screen": "none", "waiting": "loading"}
 
 
