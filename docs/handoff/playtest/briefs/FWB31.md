@@ -17,14 +17,14 @@ Items:
    the real end state across an advance.
 4. Capture: one corp wedge holding a kept mode with FIELD REFIT, alone and with 3 other chips:
    D:/rc_tmp/fwb31/refit.png (tools/fw_lab/fw_chips_capture.tscn).
-5. Art NF13 (designer 2B) at D:/rc_art/art-pass @ 085414e0 (use this sha, not aee22246):
+5. Art NF13 (designer 2B) at D:/rc_art/art-pass @ f45c35d6 (use this sha: 29 stickers, includes the 085414e0 hourglass):
    docs/handoff/art_fw1/port/refs/perks/ (svg, png 64 / 128, layers.json, perks_v24.json keyed by Campaign B ids,
    README). Talents: a round violet die for the talent_wheel_view sticker slots (48 / 34 px). Implants: a green chip die
    with pins, replacing the NotebookChip letter die (62 px) for these perks. The FIELD REFIT talent uses the NF12
    hourglass. Import and wire them where talent / implant art is read. The Campaign B ids for these 24 perks are not
    in Campaign B content yet (asked of the prototype session): key the art by the perks_v24.json ids so it lights up
-   when content arrives; show it now in a dev capture. DEADMAN / FILTER / PLATED / ETCHING / SNAPNUDGE have no art
-   (with the designer): leave them as they are.
+   when content arrives; show it now in a dev capture. DEADMAN / FILTER / PLATED / ETCHING / SNAPNUDGE (already in content)
+   now have implant chip dies too (designer "Yes, all five", art DECISIONS 75842805): wire them the same way.
 5b. Capture the talent wheel and the implant notebook with the new stickers in place: D:/rc_tmp/fwb31/perks.png.
 6. DECISIONS "2026-12-09 FWB31".
 Owns: fw_wheel_svg.gd chip list, fw_wheel_kit_sticker.gd, talent_wheel_view / NotebookChip art lookup, imported sticker and perk files, fwb tests, the chips capture tool.
