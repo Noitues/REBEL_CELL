@@ -19641,3 +19641,10 @@ need a second row on an inner arc at scale 0.55 (CHIP_RIM_SC_TWO_ROWS). Test: no
 box (all wedges, 2..6). Known trade for 4-6: the inner row's outer-left corner touches the sword icon tip (value and HP stay clear);
 no scale gets a second row clear of the sword inside the 44 px under the rim, so the designer rules: accept, shrink further, or cap
 the chips shown at 3. Capture D:/rc_tmp/fwb25/rim.png.
+
+## 2026-12-09: Chips along the rim locked (designer, relayed by art-pass, art DECISIONS 3c40653c)
+Designer: "Default on both. Can you show me on all wedge tupes to see how 6 interact with the icons there?"
+1A: the rim layout (FWB25) is the default CHIP_LAYOUT (already so); the FWB24 column stays as an option.
+2A: with 4-6 chips, touching the icon tip is accepted; the value and HP must stay clear.
+Requested: one sheet with 6 chips (mixed harm + help) on every wedge type and state the wheel shows, labelled, at the
+FWB25 rim.png zoom, flagging any type where a chip covers more than the icon tip or touches the value or HP. Slice: FWB26.
