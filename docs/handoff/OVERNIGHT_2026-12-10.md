@@ -1,5 +1,51 @@
 # OVERNIGHT 2026-12-10 (port coordinator, local_675ea8e1)
 
+## MORNING REPORT (08:25, read first)
+
+**Open first:** the playtest build `D:/rc_tmp/fwmerge/wt` (port head 28c85ad28; four-wedge is the default fight).
+Captures from tonight:
+- Raid planner, refused click + NOT DOCKED mark: `D:/rc_tmp/raidux1b/planner.png`; the SEND question: `D:/rc_tmp/raidux1b/planner_send.png`
+- HQ boss site tapes on the map: `D:/rc_tmp/bossui1/shots/map.png`; boss screen ON/OFF lines: `D:/rc_tmp/bossui1/shots/boss.png`
+- New options screen: `D:/rc_tmp/opts1/opts1_Video.png`, `opts1_Controls.png`, `opts1_Effects.png`, `opts1_title.png`
+- Implant post-its in full: `D:/rc_tmp/polish1/shots/02_class_pick.png`; street hover card beside its room: `04b_street_hover.png`
+
+**Done (alpha audit item -> result):**
+- B1 four-wedge is the shipped fight (FWB32, before midnight); JUMPFIX made jump starts and dev:win/lose work on it.
+- B3 Windows export keeps the four-wedge art (EXPORT1): a 287 MB release build exported and loaded the kit. Not played end to end.
+- B4 first raid: survivable with a sensible placement (RAIDCHK); losses come from undocked weapons.
+- M2 autosave after every move, crash-safe write (SAVE2). M3 session log in user://logs, menu OPEN LOG FOLDER.
+- M5 / L3 / S3 Campaign B options screen; deferred-tier rows and dead title items gone (OPTS1).
+- M6 HQ boss dev checkboxes only in dev mode; map shows which site switches which boss ability (BOSSUI1).
+- M8 raid planner says why a placement is refused, marks undocked weapons, SEND IT asks once (RAIDUX1).
+- M10 implant text whole; M12 the 45 freed-lambda errors gone; S2 hover card beside its room (POLISH1).
+- FWB33 implant tags under the die; FWB34 24 v24 perks in four-wedge runs.
+- Test health: fast tier 3113 tests, 4 failing, all 4 older than tonight (FORM card icon, a city camera framing, a layout
+  golden, a pointer digest). The 118 reds after the four-wedge switch were fixed (RED1 + coordinator).
+
+**Not done:** B2 (rack + HQ boss still Takeover: waiting on the four-wedge session's export), B5 guided first fight (same
+export), M1 audio, M4 two health numbers, M7 fights on black (art), M9 raid end bar, M11 HQ8/HQ9, S7 playtest tooling
+(brief TOOLS1 queued). Running now: FWB35, NF14 talent segment fill (variant B).
+
+**Defaults taken overnight (answer as `1A 2A ...`; no answer = the default stands):**
+1. Raid docking. The planner nudges (mark + SEND question), no rule change. A (default): keep the nudge. B: weapons are
+   dealt already docked on their best socket.
+2. Leaked units counted again at the HQ stop (a lost site often becomes a lost run). A (default): keep, it is the
+   prototype's rule. B: count each leak once (prototype session changes it, port follows).
+3. The 24 new v24 perks' rarity / price: A (default): uncommon / 32 credits placeholders. B: you give numbers.
+4. Export templates: A (default): copy the installed 4.7.2 templates folder to the name the editor wants (local, no
+   download). B: download the mono templates.
+5. Options removed beyond the audit: map legend, skin, language, resolve speed, system log. A (default): stay removed.
+   B: bring back map legend (and/or skin).
+6. HQ boss ability tapes use the ability's name (no icons exist). A (default): ask art-pass for 5 small pictograms.
+   B: words are fine.
+7. Talent wheel fill: A (default): variant B, the zoomed-and-cropped icon (your words). B: variant A, whole icon inside.
+
+**Recommended next:** play the build for 20 minutes on a fresh campaign up to the first raid: the four-wedge fight, the
+autosave (quit and Continue), the raid planner's new feedback and the boss tapes. Then the big remaining blocker is the
+four-wedge session's export of the rack, the guided first fight and AUTOCLAVE (its draft waits on six of your answers:
+docs/design/v2/FOUR_WEDGE_BOSS_GUIDED_DRAFT.md); audio (M1) and the two-health-numbers question (M4) are next after that.
+
+
 Designer, heading to bed 2026-12-10 ~00:xx: "keep rolling on the roadmap". Not confirmed in one word (left); scope =
 the alpha audit list (docs/handoff/gates/ALPHA_AUDIT.md) and the 2026-12-09 rulings already given.
 

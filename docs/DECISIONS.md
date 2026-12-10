@@ -19905,3 +19905,16 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
 - M12: the freed-lambda errors came from `BGame._street_flow`: the sticker-bits `from_fn` and the `back` / `leave` callbacks captured the street view / motion nodes, and a lambda with a freed capture errors on every call even when its body checks `is_instance_valid`. They now hold `WeakRef`s and read the node inside. The `done` callbacks run from `BRoomFx._end_job` (the two `_end_job` lines of the audit log).
 - S2: the street hover card docks beside the room it shows (`BStreetHud.dock(..., focus)`: right of it, else left, level with it, clamped to the margins and the panels' floors; taken when the other rooms lose under `zr_e_kit_c_dock.near_cover` (0.1) of the card's area, else the old edge search). Test `test_hover_card_docks_beside_its_room`.
 - S1: see the report (recheck under the default campaign).
+
+## 2026-12-10: Overnight defaults (port coordinator), designer to confirm
+OVERNIGHT default, designer to confirm (sheet at the top of docs/handoff/OVERNIGHT_2026-12-10.md, items 4-7; items 1-3
+are logged above under RAIDCHK and FWB34):
+- Export templates: the installed non-mono 4.7.2 templates export the project (no C#); the default is to copy that folder
+  to the mono name locally. Nothing is downloaded without the designer.
+- The Campaign B options screen also drops map legend, skin, language, resolve speed and system log (nothing in Campaign B
+  reads them); each is one row to bring back.
+- HQ boss ability tapes use the ability's name; the default asks art-pass for five small pictograms.
+- Talent wheel segment fill uses NF14 variant B (`fit_b`, zoomed and cropped: the designer's words), variant A behind a
+  config switch.
+- Coordinator fixes after the fast tier: the NOT DOCKED sticker reads one short line with the full sentence on its tip; tests
+  that start a new campaign keep their save across the autosave; the title test clears the default slot.
