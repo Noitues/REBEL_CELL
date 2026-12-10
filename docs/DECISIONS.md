@@ -19648,3 +19648,13 @@ Designer: "Default on both. Can you show me on all wedge tupes to see how 6 inte
 2A: with 4-6 chips, touching the icon tip is accepted; the value and HP must stay clear.
 Requested: one sheet with 6 chips (mixed harm + help) on every wedge type and state the wheel shows, labelled, at the
 FWB25 rim.png zoom, flagging any type where a chip covers more than the icon tip or touches the value or HP. Slice: FWB26.
+
+## 2026-12-09 FWB26: six chips on every wedge type (capture + measure, layout unchanged)
+Sheet D:/rc_tmp/fwb26/types.png (`fw_chips_capture.tscn --types=1`): the top wedge with VIRUS, CORRODE, EXPOSED, TOXIN, THORNS,
+CHARGED on 14 cases: ATTACK / DEFEND / HEAL / STATUS (x2 and idle), ours (slap) and corp (print); ours jammed (zz), just taken,
+charged bomb; corp JAMMED. Types in the wedge table: ATTACK, DEFEND, HEAL, STATUS only. Measured with `FwChipClearance` (the FWB25
+boxes, one icon box per type from the glyph bounds). Flags at 6 chips: HP clear everywhere; ICON deeper than the tip (30 % of its
+depth): DEFEND only (ours and corp, 39 %, the shield top sits under the second row); VALUE box touched on every wedge that draws a
+value (ATTACK, DEFEND, HEAL, STATUS x2, ours and corp); jammed / idle wedges draw no value and are clear. The value box is the
+generous FWB25 one (+-34 px high); by eye the chip row ends level with the top of the digit. Layout not changed; designer decides.
+Test: test_fwb26_chip_types (flags asserted as known). Slice: FWB26.
