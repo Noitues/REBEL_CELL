@@ -1,4 +1,4 @@
-# FWB31: FIELD REFIT wheel sticker (art NF12) [+ NF13 perk placeholders if landed]
+# FWB31: FIELD REFIT wheel sticker (art NF12) + v24 perk placeholder stickers (art NF13)
 
 Rules: docs/process/agent_rules/common.md, then docs/process/agent_rules/combat.md
 Base: port-campaign-b @ <BASE>. NEW branch port-b/fwb31 in NEW worktree D:/rc_tmp/fwb31/wt. Pattern: FWB21 / FWB27.
@@ -17,11 +17,17 @@ Items:
    the real end state across an advance.
 4. Capture: one corp wedge holding a kept mode with FIELD REFIT, alone and with 3 other chips:
    D:/rc_tmp/fwb31/refit.png (tools/fw_lab/fw_chips_capture.tscn).
-5. If art NF13 (24 v24 perk placeholder stickers, refs/perks/) has landed by the time you start (ask the coordinator
-   for its sha in your first report line if unsure; do not wait), import them where the existing perk / implant art
-   is read; otherwise skip and say so.
+5. Art NF13 (designer 2B) at D:/rc_art/art-pass @ 085414e0 (use this sha, not aee22246):
+   docs/handoff/art_fw1/port/refs/perks/ (svg, png 64 / 128, layers.json, perks_v24.json keyed by Campaign B ids,
+   README). Talents: a round violet die for the talent_wheel_view sticker slots (48 / 34 px). Implants: a green chip die
+   with pins, replacing the NotebookChip letter die (62 px) for these perks. The FIELD REFIT talent uses the NF12
+   hourglass. Import and wire them where talent / implant art is read. The Campaign B ids for these 24 perks are not
+   in Campaign B content yet (asked of the prototype session): key the art by the perks_v24.json ids so it lights up
+   when content arrives; show it now in a dev capture. DEADMAN / FILTER / PLATED / ETCHING / SNAPNUDGE have no art
+   (with the designer): leave them as they are.
+5b. Capture the talent wheel and the implant notebook with the new stickers in place: D:/rc_tmp/fwb31/perks.png.
 6. DECISIONS "2026-12-09 FWB31".
-Owns: fw_wheel_svg.gd chip list, fw_wheel_kit_sticker.gd, imported sticker files, fwb tests, the chips capture tool.
+Owns: fw_wheel_svg.gd chip list, fw_wheel_kit_sticker.gd, talent_wheel_view / NotebookChip art lookup, imported sticker and perk files, fwb tests, the chips capture tool.
 Not: core rules, layout constants, kit files.
 Done when: `check.py pre --base <BASE>` green; `run_tests --select fwb` 0 failing; the capture exists.
 Stop when: 90 min or 120k context -> commit, HANDOFF.
