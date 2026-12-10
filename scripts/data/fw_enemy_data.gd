@@ -19,6 +19,8 @@ const NEEDLE_SLOT: int = -1
 @export var opening: Array = []
 @export var loop: Array = []
 @export var enrage_from: int = 0
+## v25: the guided first fight's wheel (the engine forces the first moves, see FwGuide); never a street fight.
+@export var guide: bool = false
 
 
 func kind_name() -> String:

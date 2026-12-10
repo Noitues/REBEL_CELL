@@ -389,3 +389,26 @@ fight rules now, only REGULATOR stays dropped. `healOn(s, t, n)` now takes the f
    first buff or own-wedge card each turn (`tk.plate`) gives that wedge 1 block and 1 kept block.
 8. **`drawN`.** TRASH FILTER (`I_FILTER`): the first junk card drawn each fight (`fk.filt`) leaves the deck and one
    more card is drawn.
+
+## K. The guided first fight (v25): what changed against v24
+
+Designer 2026-12-10 ("all defaults" on `docs/design/v2/FOUR_WEDGE_BOSS_GUIDED_DRAFT.md`: strict for two turns, a
+training wheel, the first fight of every new campaign with a skip). Data: `data/guide.json`.
+
+1. **The enemy.** `training` (TRAINING WHEEL, tier `GUIDED`, `guide: true`): corp wedges at 4 health, ATTACK and
+   DEFEND only, no cards (empty opening and loop), enrage from turn 99, the wheel turns 1 a turn. It is not in `RUN`
+   and not in `ELITES`.
+2. **`newFight` on a guide enemy** (unless `opt.guide === false`): `gd = 1`, `gi = 0`. The deck given is replaced by
+   `GUIDE.deck` plus the family's signature card; `perks`, `holster` and `enBonus` are ignored. The draw pile is that
+   deck reversed (cards are drawn from the end), NOT shuffled: turn 1's hand is its first five cards. The seed still
+   sets `rng` (used by the first reshuffle).
+3. **A forced step** (`guideStep(s)` = `GUIDE.steps[gi]` while `gd` and `gi < 4`). `canPlay` is false for everything
+   but the step's card on the step's wedge (a `send` step: no card is legal). `play` adds 1 to `gi` after `canPlay`.
+   `endTurn` returns `null` and changes nothing while the step is a card; on a `send` step it adds 1 to `gi`, then runs
+   as ever. `preview` is not restricted. The steps: AMP on slot 3, SEND IT, AMP on slot 3 (now under a needle), SEND IT
+   (takes slots 2 and 4). After them every move is free.
+4. **Digest.** `gi` is a new field before the board (0 in every other fight).
+5. **Lines.** `pre` (read before a step), the step's own `line`, and `after` (turn 3, then one line until the end) are
+   data for the screen; the engine does not track which were read. `at` names what the arrow points at.
+6. **Page rule, not engine:** the guided fight gives no reward and its integrity is not carried on; SKIP starts the
+   run's first real fight.

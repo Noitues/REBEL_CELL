@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "INTAKE DAEMON"
 enrage_from = 8
+guide = false
 id = &"fw_enemy_intake"
 layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "P", "C", "C", "P", "P", "C")
 layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "DEFEND", "HEAL", "STATUS", "ATTACK", "ATTACK", "HEAL", "STATUS", "DEFEND", "STATUS")

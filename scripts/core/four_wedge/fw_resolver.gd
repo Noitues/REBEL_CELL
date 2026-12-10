@@ -1216,6 +1216,12 @@ static func forecast(s: FwState, c: FwContent) -> Dictionary:
 
 ## SEND IT for real, then the wheel turns when the fight goes on. Returns {"events", "board" (before the wheel turns)}.
 static func end_turn(s: FwState, c: FwContent) -> Dictionary:
+	# v25 (ENGINE_ORDER K): SEND IT is refused (the engine's null: {}, nothing changes) while the forced step is a card; a send step is counted first
+	if s.guide:
+		if not FwGuide.allows_send(s, c):
+			return {}
+		if FwGuide.forced(s, c):
+			s.gi += 1
 	var ev: Array = resolve(s, c)
 	var board: Array = FwFight.board_of(s)
 	if s.outcome == "":

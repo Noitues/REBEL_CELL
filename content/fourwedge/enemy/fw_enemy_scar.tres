@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "SCAR TISSUE"
 enrage_from = 7
+guide = false
 id = &"fw_enemy_scar"
 layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
 layout_type = PackedStringArray("ATTACK", "DEFEND", "DEFEND", "ATTACK", "HEAL", "ATTACK", "ATTACK", "DEFEND", "STATUS", "ATTACK", "DEFEND", "HEAL")

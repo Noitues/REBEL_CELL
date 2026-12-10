@@ -245,6 +245,10 @@ func give_imp(k: String) -> void:
 ## FWB14 (G2): a wheel2 operative is drafted with its signature as the wheel's core. False only while an older save replays (its recorded
 ## crew was drafted without one; `ensure_signatures` gives them theirs after the replay, by the same rule).
 var draft_signature: bool = true
+## FWB36 (engine v25): the first street opens with the guided fight (FwSeamConfigData.guided_first; the title's new campaign turns it on, a save
+## says its own, a test leaves it off). `guided_done` = the one street that had it has started (a replay rebuilds both).
+var guided_first: bool = false
+var guided_done: bool = false
 
 
 ## FWB14 (G2): gives every operative of a wheel2 campaign that holds no signature its drafted one (the crew, the candidates, the recruit
@@ -620,6 +624,7 @@ func restart() -> Variant:
 	if restart_at < 0:
 		return _no("no_restart_point", {"screen": c.screen})
 	var g2: BCampaignSession = BCampaignSession.new_campaign(c.seed, K, RK, city_maker, draft_signature, netrun_fight)  # FWB9: the restart replays on the same fight (RED1: from creation, the perk pools depend on it)
+	g2.guided_first = guided_first  # FWB36: the replay opens the first street the same way
 	for i in restart_at:
 		g2.apply_input(inputs[i])
 	g2.log = log.duplicate(true)
@@ -1401,6 +1406,9 @@ func start_street(o: BOperativeState) -> Dictionary:
 	c.screen = BCampaignState.SCREEN_NETRUN
 	if c.doc_on(BCellDoctrine.PID_SUPPLY_LINES):  # SY29 (G2, page startStreet): SUPPLY LINES opens a payload page first
 		ss.supply_offer(o)
+	elif guided_first and not guided_done and fw_perks():  # FWB36: the first street only, the four-wedge fight only
+		guided_done = true
+		ss.start_guided()
 	return _ok()
 
 

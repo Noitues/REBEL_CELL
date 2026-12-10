@@ -20,7 +20,7 @@ const OWNER_PLAYER: String = "P"
 const OWNER_CORP: String = "C"
 const BUFF_SEPARATOR: String = ","
 ## The digest has one slot the engine no longer uses ("life") and one per wedge ("fu"); both read 0.
-const DIGEST_FIELDS: int = 25
+const DIGEST_FIELDS: int = 26
 ## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17), CORRODE, THORNS (v22).
 
 
@@ -29,7 +29,13 @@ const DIGEST_FIELDS: int = 25
 static func new_fight(content: FwContent, enemy_id: String, seed_value: int, family: String, deck: PackedStringArray, mode: String = "", integ: int = -1, opt: Dictionary = {}) -> FwState:
 	var cfg: FwConfigData = content.cfg
 	var e: FwEnemyData = content.enemies[enemy_id]
+	# v25 (ENGINE_ORDER K): a guide enemy fixes the deck and ignores perks, holster and DEEP WELL (unless opt "guide" is false)
+	var guided: bool = e.guide and bool(opt.get("guide", true)) and content.guide != null
+	if guided:
+		deck = FwGuide.deck_of(content, family)
+		opt = {"corp_hp_bonus": opt.get("corp_hp_bonus", 0), "enrage_shift": opt.get("enrage_shift", 0)}
 	var s := FwState.new()
+	s.guide = guided
 	s.enemy_id = enemy_id
 	s.family = family
 	s.seed_value = maxi(1, seed_value)
@@ -96,7 +102,11 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 		if s.wedges[i].o == OWNER_CORP:
 			s.wedges[i].st[JAM] = cfg.boot_jam_needle if s.pointed(i, cfg) else cfg.boot_jam
 	var pile: Array = Array(deck)
-	s.rng.shuffle(pile)
+	if guided:
+		# cards are drawn from the end: the deck reversed, NOT shuffled (the seed's stream waits for the first reshuffle)
+		pile.reverse()
+	else:
+		s.rng.shuffle(pile)
 	for k in pile:
 		s.draw_pile.append(String(k))
 	corp_buffs(s, content)
@@ -284,7 +294,7 @@ static func digest(s: FwState) -> Array:
 	IdSort.sort_ids(held)
 	return [s.turn, s.rot, s.energy, s.enrage, s.rng.state, Array(s.hand), Array(s.draw_pile), Array(s.discard_pile), pw, s.spoils,
 		s.draw_bonus, int(s.show_next), s.recycle_card, int(s.anchor), s.belt_used, s.integrity, s.integrity_shields, int(s.down), s.life,
-		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), board_of(s)]
+		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), s.gi, board_of(s)]
 
 
 ## A state rebuilt from a digest (and a board, when the digest's own board is not the one wanted). `core_slot` = -1 when the mode has
@@ -329,12 +339,14 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 	s.disc = int(d[21])
 	s.tk = FwPerks.parse_kv(String(d[22]))
 	s.fk = FwPerks.parse_kv(String(d[23]))
-	s.outcome = String(d[24][0])
+	s.gi = int(d[24])
+	s.guide = e.guide
+	s.outcome = String(d[25][0])
 	var by_letter: Dictionary = {}
 	for tn in cfg.type_order:
 		by_letter[String(tn).left(1)] = String(tn)
-	for i in range(d[24][1].size()):
-		var r: Array = d[24][1][i]
+	for i in range(d[25][1].size()):
+		var r: Array = d[25][1][i]
 		var w := FwWedge.make(String(r[0]), by_letter[String(r[17])], int(r[1]), content.status_ids)
 		w.max_hp = cfg.p_hp if w.o == OWNER_PLAYER else FwPerks.corp_hp(s, content)
 		w.blk = int(r[2])

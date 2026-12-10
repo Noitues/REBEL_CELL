@@ -135,8 +135,14 @@ func send_it(trace: bool = false) -> Dictionary:
 	playback = null
 	var s0: FwState = state.copy() if trace else null
 	state.tracing = trace
-	last_turn = FwResolver.end_turn(state, content)
+	var turn: Dictionary = FwResolver.end_turn(state, content)
 	state.tracing = false
+	if turn.is_empty():
+		# a guided step wants a card first: nothing changed (the view pulses the arrow)
+		reason = TextDb.mark("Follow the arrow first.")
+		changed.emit()
+		return {}
+	last_turn = turn
 	if trace:
 		playback = FwSenditPlayback.of_turn(s0, last_turn["events"], state.trace, state, content)
 		state.trace = []

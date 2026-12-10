@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "CRASH CART"
 enrage_from = 7
+guide = false
 id = &"fw_enemy_crash"
 layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
 layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "DEFEND", "HEAL", "ATTACK", "ATTACK", "STATUS", "STATUS", "ATTACK", "DEFEND", "HEAL")

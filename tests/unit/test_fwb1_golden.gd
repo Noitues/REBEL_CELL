@@ -5,12 +5,12 @@ extends GutTest
 ## compared). Then the end state. The first difference is named (file, step, field).
 
 const GOLDEN := "res://tools/proto_web/export_fourwedge/golden/"
-const EXPECTED_STEPS: int = 1728
-const EXPECTED_FIGHTS: int = 88
+const EXPECTED_STEPS: int = 1751
+const EXPECTED_FIGHTS: int = 91
 ## Lever fights (the last seven) run with levers off their defaults: the fight's "cfg" key, export names (camelCase) -> FwConfigData fields.
 const EXPECTED_LEVER_FIGHTS: int = 14
 const DIGEST_NAMES: Array[String] = ["turn", "rot", "energy", "enrage", "rng", "hand", "draw", "discard", "powers", "spoils", "draw_bonus",
-	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "perks", "cred", "disc", "turn_counters", "fight_counters", "board"]
+	"show_next", "recycle", "anchor", "belt", "integrity", "shields", "down", "life", "perks", "cred", "disc", "turn_counters", "fight_counters", "guided_steps", "board"]
 const CFG_NAMES: Dictionary = {"sideEffect": "side_effect", "bootJam": "boot_jam", "bootJamNeedle": "boot_jam_needle", "haywireNeedle": "haywire_needle", "shortCircuit": "short_circuit"}
 
 var _content: FwContent = null
@@ -156,6 +156,7 @@ func _content_with(cfg: Dictionary) -> FwContent:
 	c.families = _content.families
 	c.status_ids = _content.status_ids
 	c.statuses = _content.statuses
+	c.guide = _content.guide
 	for k in cfg.keys():
 		var field: String = String(CFG_NAMES.get(k, String(k)))
 		assert_true(field in c.cfg, "lever %s exists" % field)
@@ -191,7 +192,7 @@ func _board_diff(got: Array, want: Array) -> String:
 func _first_diff(got: Array, want: Array) -> String:
 	for i in range(mini(got.size(), want.size())):
 		if not _same(got[i], want[i]):
-			if i == 24:
+			if i == 25:
 				return _board_diff(got[i], want[i])
 			return "%s got %s want %s" % [DIGEST_NAMES[i], JSON.stringify(got[i]), JSON.stringify(_norm(want[i]))]
 	return "length"

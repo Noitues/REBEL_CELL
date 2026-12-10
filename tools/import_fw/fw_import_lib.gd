@@ -19,9 +19,10 @@ const SCRIPTS: Dictionary = {
 	"config": "res://scripts/data/fw_config_data.gd",
 	"perk": "res://scripts/data/fw_perk_data.gd",
 	"map": "res://scripts/data/fw_campaign_map_data.gd",
+	"guide": "res://scripts/data/fw_guide_data.gd",
 }
 ## Kinds written as one file at the content root (not a folder of rows).
-const SINGLE_FILES: Dictionary = {"config": "fw_config.tres", "map": "fw_campaign_map.tres"}
+const SINGLE_FILES: Dictionary = {"config": "fw_config.tres", "map": "fw_campaign_map.tres", "guide": "fw_guide.tres"}
 ## FWB12: where the Campaign B ids the map covers live (the wheel2 stickers, the implants).
 const B_TALENT_CONFIG: String = "res://content/config/b_talent_wheel_config.tres"
 const B_IMPLANT_DIR: String = "res://content/b/implant/"
@@ -49,7 +50,7 @@ var _data: Dictionary = {}
 ## Reads the export json files. False (with errors) when one is missing or unparsable.
 func load_export(dir: String) -> bool:
 	export_dir = dir if dir.ends_with("/") else dir + "/"
-	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques"]:
+	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques", "guide"]:
 		var path: String = export_dir + "data/%s.json" % name
 		if not FileAccess.file_exists(path):
 			errors.append("missing %s" % path)
@@ -73,6 +74,7 @@ func build() -> bool:
 	_config()
 	_perks()
 	_campaign_map()
+	_guide()
 	var info: Dictionary = _data["export_info"]
 	for pair in [["card", "cards"], ["status", "statuses"], ["enemy", "enemies"], ["family", "families"]]:
 		var n: int = 0
@@ -260,7 +262,7 @@ func _targets() -> void:
 
 func _enemies() -> void:
 	var known: Array = ["id", "name", "tier", "wedge_hp", "walls", "signature_status", "power", "power_text", "layout", "spins", "opening",
-		"loop", "enrage_from"]
+		"loop", "enrage_from", "guide"]
 	var es: Dictionary = (_data["enemies"] as Dictionary)["enemies"]
 	for eid in es.keys():
 		var e: Dictionary = es[eid]
@@ -278,8 +280,41 @@ func _enemies() -> void:
 			"display_name": String(e["name"]), "tier": String(e["tier"]), "wedge_hp": int(e["wedge_hp"]), "walls": _pi(e.get("walls", [])),
 			"signature_status": String(e["signature_status"]), "power": String(e["power"]), "power_text": String(e["power_text"]),
 			"layout_owner": owners, "layout_type": types, "spins": _pi(e["spins"]), "opening": _script(e["opening"]), "loop": _script(e["loop"]),
-			"enrage_from": int(e["enrage_from"]),
+			"enrage_from": int(e["enrage_from"]), "guide": bool(e.get("guide", false)),
 		})
+
+
+## v25: the guided first fight (guide.json) as one row: the enemy must exist and be a `guide` enemy, the deck and the forced cards are cards.
+func _guide() -> void:
+	var g: Dictionary = _data["guide"]
+	_only(g, ["note", "enemy", "deck", "steps", "after"], "guide")
+	var es: Dictionary = (_data["enemies"] as Dictionary)["enemies"]
+	var eid: String = String(g["enemy"])
+	if not es.has(eid) or not bool(es[eid].get("guide", false)):
+		errors.append("guide: '%s' is not a guide enemy" % eid)
+	var cards: Dictionary = (_data["cards"] as Dictionary).get("cards", {})
+	for k in g["deck"]:
+		if not cards.has(String(k)):
+			errors.append("guide: deck card '%s' is unknown" % k)
+	var steps: Array = []
+	for st in g["steps"]:
+		_only(st, ["t", "do", "k", "i", "at", "line", "pre"], "guide step")
+		var row: Dictionary = {"t": int(st["t"]), "do": String(st["do"]), "at": String(st["at"]), "line": String(st["line"]), "pre": []}
+		if st.has("k"):
+			row["k"] = String(st["k"])
+			row["i"] = int(st["i"])
+			if not cards.has(row["k"]):
+				errors.append("guide: step card '%s' is unknown" % row["k"])
+		for p in st.get("pre", []):
+			row["pre"].append({"at": String(p["at"]), "line": String(p["line"])})
+		steps.append(row)
+	var after: Array = []
+	for a in g["after"]:
+		var arow: Dictionary = {"at": String(a["at"]), "line": String(a["line"])}
+		if a.has("t"):
+			arow["t"] = int(a["t"])
+		after.append(arow)
+	_row("guide", "main", {"enemy": eid, "deck": _ps(g["deck"]), "steps": steps, "after": after})
 
 
 ## The export's `elites` list (enemies.json), checked against the enemy rows: each one an enemy of tier ELITE, no duplicates.

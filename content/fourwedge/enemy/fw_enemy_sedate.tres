@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "SEDATION WARD"
 enrage_from = 7
+guide = false
 id = &"fw_enemy_sedate"
 layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
 layout_type = PackedStringArray("ATTACK", "STATUS", "DEFEND", "ATTACK", "HEAL", "ATTACK", "ATTACK", "DEFEND", "STATUS", "ATTACK", "DEFEND", "HEAL")
