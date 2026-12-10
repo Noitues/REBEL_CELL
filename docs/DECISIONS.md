@@ -6108,3 +6108,12 @@ Designer's words:
   slightly overlapping the one before it like stickers slapped on in a row. Target: the attack icon, its value and the HP
   number stay fully visible; chips never cross into a neighbouring wedge. Not: the centre-line column that covered the
   attack icon (FWB24). Overlap and any shrink so 2-6 chips fit are the port's to tune; shown to the designer before locking.
+
+## 2026-12-09 Designer: FWB25 rim trial locked (chips along the rim; 4+ chips may touch the attack icon tip)
+Designer's words (answer to 1 lock rim A / column B; 2 4+ chips accept touch A / shrink B / 3 + "+N" C):
+> Default on both. Can you show me on all wedge tupes to see how 6 interact with the icons there?
+
+- 1A: the rim layout is locked (port FWB25, 0833a0126): chips in rim rows on the arc tangent, 6 % border overlap;
+  2 chips at 0.8, 3 at 0.64 in one row, 4-6 in two rim rows (max 3 per row) at 0.55. Supersedes the 2A centre column.
+- 2A: with 4-6 chips the inner row may touch the tip of the wedge's icon; value and HP must stay clear.
+- Follow-up: a sheet of 6 chips on every wedge type, to check how they meet each type's icon.
