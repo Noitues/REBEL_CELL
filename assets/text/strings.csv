@@ -99,12 +99,15 @@ Integrity %d → %d"
 1x (full replay),1x (full replay)
 2x,2x
 2x (twice as fast),2x (twice as fast)
+"4 block on a wedge of yours, kept through the corp's turn","4 block on a wedge of yours, kept through the corp's turn"
+4 damage to a corp wedge (block first),4 damage to a corp wedge (block first)
 4x,4x
 < +%d,< +%d
 > %s x%d,> %s x%d
 > CONNECTED,> CONNECTED
 > SEARCH THE CODEX,> SEARCH THE CODEX
 > jack --from %s --to %s,> jack --from %s --to %s
+A SEAL LASTS %d TURNS,A SEAL LASTS %d TURNS
 A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.,A card you play is staged: it waits in THIS TURN until you SEND IT. Hovering or raising a card only previews it.
 A locked payload in your hand blocks it.,A locked sticker in your hand blocks it.
 A personnel     B photo,A personnel     B photo
@@ -116,10 +119,12 @@ A slot cannot take that kind.,A slot cannot take that kind.
 A unique payload cannot do that.,A unique sticker cannot do that.
 ABANDON CAMPAIGN,ABANDON CAMPAIGN
 ABANDON RUN,ABANDON RUN
+ABILITIES (A HELD SITE SWITCHES ONE OFF),ABILITIES (A HELD SITE SWITCHES ONE OFF)
 ACTIVE,ACTIVE
 ACTIVE FROM TALENTS,ACTIVE FROM TALENTS
 ACTIVE IN RAIDS,ACTIVE IN RAIDS
 AEGIS WALKER: shield soaks first,AEGIS WALKER: shield soaks first
+AFTER,AFTER
 AFTER-ACTION REPORT,AFTER-ACTION REPORT
 AIM,AIM
 AIM (the tag on a pointer),AIM (the tag on a pointer)
@@ -153,6 +158,7 @@ Already at the top star.,Already at the top star.
 Already carried.,Already carried.
 Already taken.,Already taken.
 Already upgraded.,Already upgraded.
+Already used this fight.,Already used this fight.
 Already yours.,Already yours.
 An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).,An action refused or a hit stopped. Flip and Respin are blocked while resistance is above 0. A satellite docked at a pointer takes the attack instead (bodyguard).
 An empty place in the crew.,An empty place in the crew.
@@ -167,7 +173,9 @@ BACK,BACK
 BACKUP,BACKUP
 BANKED,BANKED
 BARRICADE,BARRICADE
+BARRIER,BARRIER
 BARRIERS  %d: a wedge carried across one is wiped clean.,BARRIERS  %d: a wedge carried across one is wiped clean.
+BARRIERS AT %s O'CLOCK,BARRIERS AT %s O'CLOCK
 BCardData.b_card_ablative.display_name,ABLATIVE
 BCardData.b_card_acidcharge.display_name,ACID CHARGE
 BCardData.b_card_acidrain.display_name,ACID RAIN
@@ -437,6 +445,7 @@ BDoctrineData.b_doctrine_standard.text,The plain column.
 BDoctrineData.b_doctrine_swarm.display_name,Swarm
 BDoctrineData.b_doctrine_swarm.text,Drones replace some Troopers and each Heavy splits into a Bike and 2 Drones: many small units. Bring AUTO and EXPLOSIVE.
 BENCH,BENCH
+BENCH ASSIST,BENCH ASSIST
 BENCH ASSISTS,BENCH ASSISTS
 BENCH: +%d credits after a netrun,BENCH: +%d credits after a netrun
 BENCH: each active operative +%d XP after a netrun,BENCH: each active operative +%d XP after a netrun
@@ -1213,6 +1222,7 @@ CELL-WIDE: DOCTRINE,CELL-WIDE: DOCTRINE
 CELL-WIDE: nothing yet,CELL-WIDE: nothing yet
 CENTRAL SERVER // EXPLOITS %d/%d,CENTRAL SERVER // EXPLOITS %d/%d
 CHAIN %s,CHAIN %s
+CHARGE %d,CHARGE %d
 CHEAP,CHEAP
 CITY,CITY
 CITY GRID,CITY GRID
@@ -1310,6 +1320,7 @@ DECK,DECK
 DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 DEFLECT HEAT,DEFLECT HEAT
+DEFUSING BARRIER,DEFUSING BARRIER
 DEPOT,DEPOT
 DEPOT / VAULT,DEPOT / VAULT
 DEV: SITES HELD (a held site switches its ability off),DEV: SITES HELD (a held site switches its ability off)
@@ -1387,6 +1398,7 @@ Exploit,Exploit
 Exploit Site,Exploit Site
 Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.,Exploit Site (diamond): clearing it gives an Exploit for the Central Server breach.
 FALLS,FALLS
+FAST MENDING,FAST MENDING
 FELL,FELL
 FELL BACK,FELL BACK
 FIELD,FIELD
@@ -1402,6 +1414,7 @@ FINAL TARGET  %s,FINAL TARGET  %s
 FIRED,FIRED
 FIREWALL,FIREWALL
 FIRMWARE,FIRMWARE
+FIXER,FIXER
 FLAGGED,FLAGGED
 FLATLINED,FLATLINED
 "FLATLINED, for good","FLATLINED, for good"
@@ -1512,6 +1525,7 @@ FwCardData.fw_card_wallmode.display_name,WALL MODE
 FwCardData.fw_card_weakened.display_name,WEAKENED
 FwCardData.fw_card_wideband.display_name,WIDE BAND
 FwCardData.fw_card_wildfire.display_name,WILDFIRE
+FwEnemyData.fw_enemy_autoclave.display_name,AUTOCLAVE
 FwEnemyData.fw_enemy_contra.display_name,CONTRAINDICATION
 FwEnemyData.fw_enemy_crash.display_name,CRASH CART
 FwEnemyData.fw_enemy_firebreak.display_name,FIREBREAK
@@ -1693,6 +1707,7 @@ GO  %s,GO  %s
 GOOD,GOOD
 GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING,GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING
 GROWTH,GROWTH
+GUNNER,GUNNER
 Go (street),Go (street)
 Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.,Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.
 Graphite (neutral gray terminal),Graphite (neutral gray terminal)
@@ -1701,6 +1716,7 @@ Gray broken link: no power flows to a TAKEN or DOWN node.,Gray broken link: no p
 Grid view (street),Grid view (street)
 Guard,Guard
 HACK,HACK
+HACKER,HACKER
 HACKS EXTRACTED,HACKS EXTRACTED
 HAND,HAND
 HEALTH FULL,INTEGRITY FULL
@@ -1815,6 +1831,7 @@ Instant (results at once),Instant (results at once)
 Interface skin (terminal colors only; meanings and layout stay),Interface skin (terminal colors only; meanings and layout stay)
 It counts as a lost campaign.,It counts as a lost campaign.
 JACK IN,JACK IN
+JAM 2 on a corp wedge,JAM 2 on a corp wedge
 Jack in,Jack in
 KEEP,KEEP
 KEEP GOING,KEEP GOING
@@ -1852,6 +1869,7 @@ LOAD,LOAD
 LOCKED,LOCKED
 LOCKER,LOCKER
 LOG [F4],LOG [F4]
+LONG SEALS,LONG SEALS
 LOST,LOST
 LOST %d HP,LOST %d Integrity
 LOST WITH THE OPERATIVE,LOST WITH THE OPERATIVE
@@ -2316,6 +2334,7 @@ No segment it can target.,No segment it can target.
 No such payload.,No such sticker.
 No such site.,No such site.
 No unit reaches our HQ this round.,No unit reaches our HQ this round.
+No wedge can take it right now.,No wedge can take it right now.
 No wedge can take that card now.,No wedge can take that card now.
 No wedge to use it on.,No wedge to use it on.
 No. %s,No. %s
@@ -2349,6 +2368,7 @@ Nudge wheel (mine / target),Nudge wheel (mine / target)
 Null,Null
 OBSERVER,OBSERVER
 OFF,OFF
+OFF  (SITE %s HELD),OFF  (SITE %s HELD)
 OFF // static edge tint,OFF // static edge tint
 OFFERS,OFFERS
 ON,ON
@@ -2409,6 +2429,7 @@ PAUSED,PAUSED
 PAY AT THE WINDOW,PAY AT THE WINDOW
 PAYLOADS,STICKERS
 PERFECT,PERFECT
+PHASE %d OF 3,PHASE %d OF 3
 PICK,PICK
 PICK TALENT,PICK TALENT
 PICK TWO OPERATIVES,PICK TWO OPERATIVES
@@ -2432,6 +2453,7 @@ Pick a card first.,Pick a card first.
 "Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels).","Pick a card with %s, choose a glowing target with the D-pad, press %s again (%s cancels)."
 Pick a sticker to slap the UPGRADE on,Pick a sticker to slap the UPGRADE on
 Pick a talent:,Pick a talent:
+Pick a wedge for it.,Pick a wedge for it.
 Pick an operative first.,Pick an operative first.
 Pick an operative stationed there.,Pick an operative stationed there.
 "Pick one first, or SKIP.","Pick one first, or SKIP."
@@ -2449,6 +2471,7 @@ Press %s on,Press %s on
 Press FINISH to close the tutorial.,Press FINISH to close the tutorial.
 Press NEXT to go on.,Press NEXT to go on.
 "Press a key, then press the new one. Cards stay on 1-9.","Press a key, then press the new one. Cards stay on 1-9."
+"Press one, then the wedge it goes on.","Press one, then the wedge it goes on."
 Protan (red-weak),Protan (red-weak)
 Puts %d GUARD on a wedge of yours.,Puts %d GUARD on a wedge of yours.
 Puts every setting on every tab back to its default.,Puts every setting on every tab back to its default.
@@ -2488,6 +2511,7 @@ RECRUIT,RECRUIT
 RECYCLE BIN,RECYCLE BIN
 REDACTED,REDACTED
 REF HC-7718/CELL,REF HC-7718/CELL
+REGROWTH,REGROWTH
 RELAY +%d REACH,RELAY +%d REACH
 RELICS,RELICS
 REMOVE,REMOVE
@@ -2555,6 +2579,7 @@ S  STAY   hold %s,S  STAY   hold %s
 SAFETY NET,SAFETY NET
 SAFETY NET USED,SAFETY NET USED
 SANDBOX,SANDBOX
+SAPPER,SAPPER
 SAVE,SAVE
 SAVE & QUIT,SAVE & QUIT
 SAVED,SAVED
@@ -2567,8 +2592,12 @@ SCHEDULE: opening %d/%d,SCHEDULE: opening %d/%d
 "SCRAP SWARM: %d bodies, each dies","SCRAP SWARM: %d bodies, each dies"
 SCREEN: %s,SCREEN: %s
 SEALED,SEALED
+SEALED %d,SEALED %d
+SEALED CORP WEDGES MEND %d A TURN,SEALED CORP WEDGES MEND %d A TURN
+SEALING NOW,SEALING NOW
 SEALS,SEALS
 SEARCH: %d FOUND,SEARCH: %d FOUND
+SECOND BARRIER,SECOND BARRIER
 "SECOND HOLSTER, PICK A PAYLOAD","SECOND HOLSTER, PICK A STICKER"
 "SECOND HOLSTER, PICK THE CARD THAT STARTS IN YOUR HAND","SECOND HOLSTER, PICK THE CARD THAT STARTS IN YOUR HAND"
 SECURITY OPERATIONS,SECURITY OPERATIONS
@@ -2911,6 +2940,9 @@ That slot already holds a piece: one weapon or one device per slot.,That slot al
 That slot is full.,That slot is full.
 That talent cannot be picked now.,That talent cannot be picked now.
 That weapon cannot be ordered (rare weapons need their relic).,That weapon cannot be ordered (rare weapons need their relic).
+That wedge already holds a charge.,That wedge already holds a charge.
+That wedge cannot be jammed.,That wedge cannot be jammed.
+That wedge is sealed: nothing can touch it.,That wedge is sealed: nothing can touch it.
 The %s stock is full (%d devices).,The %s stock is full (%d devices).
 "The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played.","The (-N) next to RAM is what will be spent. THIS PLAY is what the card under your pointer costs. AT SEND IT is what SEND IT itself changes, with nothing played."
 The Cell never sleeps. Every word grows with this.,The Cell never sleeps. Every word grows with this.
@@ -2960,6 +2992,8 @@ The workshop refuses that.,The workshop refuses that.
 "Then END TURN: %d taken, %d health lost.","Then END TURN: %d taken, %d health lost."
 "There is more further down this page: scroll, or press this.","There is more further down this page: scroll, or press this."
 "There is more further up this page: scroll, or press this.","There is more further up this page: scroll, or press this."
+This assist goes on a corp wedge.,This assist goes on a corp wedge.
+This assist goes on a wedge of yours.,This assist goes on a wedge of yours.
 This is what the corp will do.,This is what the corp will do.
 This is what will happen.,This is what will happen.
 This operative has every weapon slot the workshop sells.,This operative has every weapon slot the workshop sells.
@@ -2986,6 +3020,7 @@ UNITS,UNITS
 UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
+USED,USED
 Undo,Undo
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unique card: already found,Unique card: already found
@@ -3010,6 +3045,7 @@ WEAPONS,WEAPONS
 WEAPONS KEPT,WEAPONS KEPT
 WHEEL,WHEEL
 WHEEL TAKEN,WHEEL TAKEN
+"WHERE THE SEALS FALL (CLOCK, AS THE WHEEL STANDS)","WHERE THE SEALS FALL (CLOCK, AS THE WHEEL STANDS)"
 WIPED,WIPED
 WORK ORDER,WORK ORDER
 WORKSHOP,WORKSHOP
@@ -3046,7 +3082,10 @@ Yours: %s.,Yours: %s.
 Z,Z
 [ENTER],[ENTER]
 a POWER payload can appear,a POWER sticker can appear
+a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it),a charge on a corp wedge: 6 damage when this SEND IT ends (block does not stop it)
+a cleansed corp wedge regains half its health,a cleansed corp wedge regains half its health
 a street to hold,a street to hold
+"a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge","a wedge that crosses a barrier loses its TIME BOMB, DELAY and charge"
 abandon the campaign [hold ENTER],abandon the campaign [hold ENTER]
 "abandon, lose %s [hold ENTER]","abandon, lose %s [hold ENTER]"
 action:,action:
@@ -3198,6 +3237,8 @@ scripts/ui/b/b_fight_view.gd,scripts/ui/b/b_fight_view.gd
 scripts/ui/b/b_street_view.gd,scripts/ui/b/b_street_view.gd
 scripts/ui/b_hq/b_hq_screen.gd,scripts/ui/b_hq/b_hq_screen.gd
 scripts/ui/raid/b_raid_view.gd,scripts/ui/raid/b_raid_view.gd
+sealed corp wedges mend twice as fast,sealed corp wedges mend twice as fast
+seals last one turn longer,seals last one turn longer
 security ops,security ops
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
 slot 1,slot 1
@@ -3215,6 +3256,7 @@ take 1 unique payload,take 1 unique sticker
 taken,taken
 target,target
 target %s,target %s
+the 9 o'clock barrier is up from the start,the 9 o'clock barrier is up from the start
 the claim's Heat,the claim's Heat
 the corp HQ unlocks at %d hacks,the corp HQ unlocks at %d hacks
 the crew's last note,the crew's last note

@@ -49,7 +49,7 @@ static func wedge_of(s: FwState, c: FwContent, i: int) -> Dictionary:
 	for k: String in STAT:
 		if w.res.get(k, false):
 			imm[k] = 1
-	var acts: int = 0 if (w.fl or inf.bomb) else maxi(0, inf.times - int(w.st.get("JAM", 0)))
+	var acts: int = 0 if (w.fl or inf.bomb or w.sl > 0) else maxi(0, inf.times - int(w.st.get("JAM", 0)))
 	var buffs: Array = []
 	for b in w.b:
 		buffs.append(String(b))

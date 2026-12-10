@@ -465,3 +465,84 @@ func test_a_street_fight_brings_the_bench_and_takes_an_assist() -> void:
 func test_takeover_keeps_its_own_boss() -> void:
 	assert_false(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_TAKEOVER, StreetNodeState.T_BOSS), "Takeover: no four-wedge boss")
 	assert_true(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_FOUR_WEDGE, StreetNodeState.T_BOSS))
+
+
+# ---- the fight screen (view glue: one flow check) ------------------------------------------------------------------------------
+
+func test_the_screens_words_are_the_exports_words() -> void:
+	var b: Dictionary = _c.boss.bosses["autoclave"]
+	var want: Array = []
+	for id in FwBossModel.ABILITIES:
+		want.append(String((b["names"] as Dictionary)[id]))
+		want.append(String((b["lines"] as Dictionary)[id]))
+	for cls in FwBossModel.CLASSES:
+		want.append(String((_c.boss.assists[cls] as Dictionary)["line"]))
+	assert_eq(Array(FwBossModel.data_words()), want, "names, lines and assist lines are the data's English")
+	assert_eq((b["abilities"] as PackedStringArray).size(), FwBossModel.ABILITIES.size())
+	for cls in FwBossModel.CLASSES:
+		assert_true(_c.boss.assists.has(cls))
+	var csv := FileAccess.get_file_as_string("res://assets/text/strings.csv")
+	for w in FwBossModel.data_words():
+		assert_true(csv.contains(w), "strings.csv has '%s'" % w)
+
+
+func _screen(bound: bool, held: Array, bench: Array, enemy: String = "autoclave") -> FwFightScreen:
+	var scr := (load("res://scenes/fw/fw_fight.tscn") as PackedScene).instantiate() as FwFightScreen
+	scr.bound = bound
+	add_child_autofree(scr)
+	await get_tree().process_frame
+	scr.start(FwFightController.start(enemy, 1, "virus", "block", PackedStringArray(), null, {"held": held, "bench": bench}))
+	return scr
+
+
+func test_the_boss_screen_shows_the_panel_the_assist_buttons_and_takes_an_assist() -> void:
+	var scr: FwFightScreen = await _screen(false, ["A3"], BENCH)
+	var v: FwFightView = scr.view
+	assert_true(v.boss_panel.visible)
+	assert_true(v.assist_panel.visible)
+	assert_eq(v.assist_buttons.keys().size(), 4)
+	assert_eq(v.boss_abil_box.get_child_count(), 5)
+	var second: Label = v.boss_abil_box.get_node("Abil_SECOND")
+	assert_string_contains(second.text, "A3", "a held site shows its ability OFF")
+	assert_eq(second.tooltip_text, "the 9 o'clock barrier is up from the start")
+	assert_eq(v.overlay.bars, [3] as Array[int], "A3 held: one barrier on the wheel")
+	assert_eq(v.overlay.outlined.size(), 2)
+	# pick GUNNER, then a corp wedge
+	(v.assist_buttons["GUNNER"] as Button).pressed.emit()
+	assert_eq(scr.picked_assist, "GUNNER")
+	assert_gt(v.overlay.legal_pos.size(), 0, "the wedges it may go on are outlined")
+	var s: FwState = scr.controller.state
+	var slot: int = FwBossModel.legal_slots(s, scr.controller.content, "GUNNER")[0]
+	var hp: int = s.wedges[slot].hp
+	scr._on_wedge_clicked(s.pos(slot, scr.controller.content.cfg))
+	assert_eq(scr.picked_assist, "")
+	assert_eq(s.as_left["GUNNER"], 0)
+	assert_lt(s.wedges[slot].hp, hp)
+	assert_true((v.assist_buttons["GUNNER"] as Button).disabled, "used: the button is spent")
+	# a wedge of the wrong side is refused with words, nothing changes
+	(v.assist_buttons["FIXER"] as Button).pressed.emit()
+	scr._on_wedge_clicked(s.pos(slot, scr.controller.content.cfg))
+	assert_eq(scr.controller.reason, "This assist goes on a wedge of yours.")
+	assert_eq(s.as_left["FIXER"], 1)
+	# ESC drops the pending assist
+	scr._on_card_picked(-1)
+	assert_eq(scr.picked_assist, "")
+	# sealed wedges wear their mark after a SEND IT
+	scr._on_send_it()
+	await get_tree().process_frame
+	assert_gt(v.overlay.sealed.size(), 0)
+	assert_eq(v.overlay.sealed.size(), s.wedges.filter(func(w: FwWedge) -> bool: return w.sl > 0).size())
+
+
+func test_in_a_street_run_the_assist_goes_up_as_a_campaign_move() -> void:
+	var scr: FwFightScreen = await _screen(true, [], ["HACKER"], "intake")
+	var got: Array[String] = []
+	scr.intent.connect(func(m: String) -> void: got.append(m))
+	assert_false(scr.view.boss_panel.visible, "an enemy that is no boss: no boss panel")
+	assert_true(scr.view.assist_panel.visible, "but the bench is there in every fight")
+	(scr.view.assist_buttons["HACKER"] as Button).pressed.emit()
+	var s: FwState = scr.controller.state
+	var slot: int = FwBossModel.legal_slots(s, scr.controller.content, "HACKER")[0]
+	scr._on_wedge_clicked(s.pos(slot, scr.controller.content.cfg))
+	assert_eq(got, [FwStreetAdapter.assist_move("HACKER", slot)], "the screen changes no state: it sends the move")
+	assert_eq(s.as_left["HACKER"], 1)

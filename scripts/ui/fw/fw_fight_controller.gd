@@ -27,12 +27,13 @@ var playback: FwSenditPlayback = null
 
 
 ## A new fight. `deck` empty = the starter deck; `family` / `mode` as FwFight.new_fight.
+## FWB37: `opt` = FwFight.new_fight's fight inputs ("held", "bench", ...).
 static func start(enemy_id: String, seed_value: int, family: String = DEFAULT_FAMILY, mode: String = DEFAULT_MODE,
-		deck: PackedStringArray = PackedStringArray(), p_content: FwContent = null) -> FwFightController:
+		deck: PackedStringArray = PackedStringArray(), p_content: FwContent = null, opt: Dictionary = {}) -> FwFightController:
 	var ctl := FwFightController.new()
 	ctl.content = p_content if p_content != null else FwContent.shared()
 	var d: PackedStringArray = deck if not deck.is_empty() else PackedStringArray(STARTER_DECK)
-	ctl.state = FwFight.new_fight(ctl.content, enemy_id, seed_value, family, d, mode)
+	ctl.state = FwFight.new_fight(ctl.content, enemy_id, seed_value, family, d, mode, -1, opt)
 	return ctl
 
 
@@ -123,6 +124,22 @@ func play_picked(slot: int) -> bool:
 		changed.emit()
 		return false
 	return play(picked, slot if needs_wedge(picked) else NO_SLOT)
+
+
+## Why the benched `cls` cannot assist `slot` (player text), "" when it can.
+func assist_refusal(cls: String, slot: int) -> String:
+	return FwBossModel.refusal_words(FwBoss.refusal(state, content, cls, slot))
+
+
+## A bench assist on `slot` (the lab screen; a street run sends the campaign move instead). False with a reason when refused.
+func assist(cls: String, slot: int) -> bool:
+	reason = assist_refusal(cls, slot)
+	if reason != "" or not FwBoss.assist(state, content, cls, slot):
+		changed.emit()
+		return false
+	picked = NO_SLOT
+	changed.emit()
+	return true
 
 
 ## SEND IT: the turn resolves and the wheel turns (FwResolver.end_turn). Returns {events, board}; empty when the fight is over.

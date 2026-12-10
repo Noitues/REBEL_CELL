@@ -21,6 +21,8 @@ var controller: FwFightController = null
 var view: FwFightView = null
 ## FWB36: the guided first fight's coach (sticker + arrow + SKIP), above the fight; shown only while the fight is a guided one.
 var guide: FwGuideOverlay = null
+## FWB37: the benched class whose wedge pick is pending ("" = none).
+var picked_assist: String = ""
 var _args: Dictionary = {}
 var _wheel_stamp: String = ""
 ## FWB8: true while a SEND IT hands the view its playback (the view shows the boards itself, so refresh leaves the wheel alone).
@@ -37,6 +39,7 @@ func _ready() -> void:
 	view.wedge_clicked.connect(_on_wedge_clicked)
 	view.number_key.connect(_on_number_key)
 	view.send_it_pressed.connect(_on_send_it)
+	view.assist_picked.connect(_on_assist_picked)
 	view.new_fight_pressed.connect(_on_end_pressed)
 	guide = FwGuideOverlay.new()
 	guide.name = "Guide"
@@ -138,26 +141,67 @@ func hud_data() -> Dictionary:
 	var legal: Array[int] = []
 	for slot: int in controller.legal_slots(controller.picked):
 		legal.append(s.pos(slot, c.cfg))
+	if picked_assist != "":
+		legal.assign(FwBossModel.legal_positions(s, c, picked_assist))
 	var sig: String = e.signature_status if e != null else ""
 	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
 		"enemy_sub": TextDb.mark("%s  ·  TURN %d  ·  CORP WEDGES %d") % [e.tier.to_upper() if e != null else "", s.turn, s.owned("C")],
 		"enemy_sig": TextDb.mark("SIGNATURE %s") % sig if sig != "" else "",
 		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
 		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(),
-		"end_sub": TextDb.mark("Turn %d  ·  wedges %d : %d") % [s.turn, s.owned("P"), s.owned("C")]}
+		"end_sub": TextDb.mark("Turn %d  ·  wedges %d : %d") % [s.turn, s.owned("P"), s.owned("C")],
+		"assists": FwBossModel.assist_rows(s, c), "assist_picked": picked_assist, "boss": FwBossModel.boss_panel(s, c), "marks": FwBossModel.marks(s, c)}
 
 
 func _on_card_picked(h: int) -> void:
 	if view.is_playing():
 		return
+	if h < 0 and picked_assist != "":
+		picked_assist = ""   # ESC / right click drops a pending assist too
+		controller.changed.emit()
+		return
+	picked_assist = ""
 	if h >= 0 and h == controller.picked and not controller.needs_wedge(h):
 		_play(h, FwFightController.NO_SLOT)   # a card that needs no wedge: picking it again plays it
 		return
 	controller.pick(h)
 
 
+## FWB37: a bench assist button: picks the class (again = drops it); the wedge it goes on is the next click.
+func _on_assist_picked(cls: String) -> void:
+	if view.is_playing() or controller.is_over():
+		return
+	picked_assist = "" if picked_assist == cls else cls
+	controller.picked = FwFightController.NO_SLOT
+	controller.reason = "" if picked_assist == "" else FwBossModel.refusal_words("pick")
+	controller.changed.emit()
+
+
+## FWB37: the wedge click of a pending assist: a refusal is worded, a legal one goes up as a campaign move (lab screen: the core directly).
+func _assist_at(slot: int) -> void:
+	var cls: String = picked_assist
+	var why: String = controller.assist_refusal(cls, slot)
+	if why != "":
+		controller.reason = why
+		controller.changed.emit()
+		return
+	picked_assist = ""
+	if bound:
+		controller.reason = ""
+		intent.emit(FwStreetAdapter.assist_move(cls, slot))
+	else:
+		controller.assist(cls, slot)
+
+
 func _on_wedge_clicked(pos: int) -> void:
-	if view.is_playing() or controller.picked < 0:
+	if view.is_playing():
+		return
+	if picked_assist != "":
+		var as_slot: int = controller.slot_at_pos(pos) if pos >= 0 else FwFightController.NO_SLOT
+		if as_slot >= 0:
+			_assist_at(as_slot)
+		return
+	if controller.picked < 0:
 		return
 	var slot: int = controller.slot_at_pos(pos) if pos >= 0 else FwFightController.NO_SLOT
 	if bound:
@@ -197,6 +241,7 @@ func _on_end_pressed() -> void:
 func _on_number_key(h: int, pos: int) -> void:
 	if view.is_playing() or h >= controller.state.hand.size():
 		return
+	picked_assist = ""
 	if not controller.needs_wedge(h):
 		_play(h, FwFightController.NO_SLOT)
 	elif pos >= 0:
