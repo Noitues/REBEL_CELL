@@ -9,3 +9,15 @@ Redo after a rename: edit the row, rerun the exporter.
 - Ids are the Campaign B ids (talents.json / implants.json, port-campaign-b), e.g. AFTER, BADW, CHAINB, WARM, TRANSF, REFIT, FRESH, FAR, REDLINE, STEADY, DEEP, RETOOL, SHORTF, NECRO, HANDOFF; I_BALLAST, I_BLOODBANK, I_LASTLINE, I_LEECH, I_QUICKCHANGE, I_RECLAIM, I_REMOTE, I_SPAREPARTS, I_STRAY.
 - Where Godot places them: no art exists for any perk today. An implant is a letter chip die (NotebookPieces.implant -> NotebookChip, CHIP_DIE 62 px, post-it beside it); a talent is a wheel2 sticker slot (talent_wheel_view.gd, icon squares 48 / 34 px). Draw the implant sticker in the chip-die slot (64 px), the talent sticker in the sticker icon slot.
 - FIELD REFIT reuses the NF12 FIELD_REFIT hourglass picto (redrawn at 0.75 inside the die).
+
+## NF14 - talent wheel segments filled with the zoomed-in perk icon (designer 2026-12-10)
+
+Each talent segment is filled edge to edge by its perk art (violet field + white picto), zoomed in and clipped to the segment shape.
+Files: `talent_fill/talent_fill.json` (fit per talent x location), `talent_fill/svg/field_<ID>.svg`, `talent_fill/png/field_<ID>.png` (1536 px, 4 px per sticker unit = 2x the biggest in-game zoom at k=1.2; art spans +-192 units).
+Tool: fw1 `tools/art_pipeline/fourwedge/nf14_fill.py` (geometry from talent_wheel_geom.gd + HqStickerKit.sector + b_talent_wheel_config.tres; rerun after a rename, a new talent or changed radii), exporter `tools/art_pipeline/port_export/export_nf14.py`.
+Locations: `core`, then ring 0..2 x idx 0..2 (`r<ring>_<idx>`); layouts `w2` (thick MAJOR ring 54-150, thin rings 156-200 / 206-250) and `classic`. The json carries each segment's `poly_px`.
+
+- Fit: biggest scale (px per sticker unit at ref size) at which the whole picto (white + ink outline) stays inside the segment with a 3 ref px margin; anchor = spot within 7 % of the best scale nearest the segment middle.
+- Rotation rule: UPRIGHT on screen (rot_deg 0 everywhere). Pictos are read as pictures; turning them along the segment would lay half of them on their side on the wheel's left and bottom.
+- How Godot clips it, per segment: a `Polygon2D` (or `draw_colored_polygon` with a texture) with `polygon` = `poly_px * k` + wheel centre (k = (min(w,h)/2 - 18)/250), `texture` = `field_<ID>.png`, texture repeat OFF and clamp (past the art edge the field is flat colour). UV (texture px) for each polygon vertex P: `uv = img_centre + (centre_uv + (P - wheel_centre - anchor_px*k) / (scale*k)) * ppu`, with `ppu` = png px per unit (4) and `img_centre` = (png_w/2, png_h/2). I.e. texture point `centre_uv` (the picto's bbox centre) lands on `anchor_px*k`, scaled by `scale*k` px per unit. Mask = the segment polygon itself (no separate mask). Draw the die-cut ink edge on top as today.
+- Smallest zoom: the thin rings (key shape 25-42 px at k=1.2; the segment is only 44 ref px deep). The thick ring 0 / core read big.
