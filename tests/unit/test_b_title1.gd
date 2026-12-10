@@ -60,9 +60,7 @@ func test_title_without_a_save() -> void:
 	assert_false((t.get("verbs")[&"overthrow"] as Button).disabled)
 	assert_eq(t.call("live_more_rows"), PackedStringArray(["options", "quit"]), "only the rows with a screen are live")
 	for id in ["slots", "codex", "stats"]:
-		var row: Button = (t.get("more_rows") as Dictionary)[id]
-		assert_true(row.disabled, "%s has no screen in Campaign B" % id)
-		assert_null(row.get_node_or_null("KeyHint"), "%s shows no hint" % id)
+		assert_false((t.get("more_rows") as Dictionary).has(id), "%s has no screen in Campaign B: no row (OPTS1)" % id)
 	assert_null(t.find_child("ProfileTags", true, false), "no save, no profile")
 	assert_null(t.find_child("SaveLine", true, false), "no save, no line under BREACH")
 	assert_null(t.find_child("NewCampaign", true, false), "stickers alone: no CRT chip beside OVERTHROW")

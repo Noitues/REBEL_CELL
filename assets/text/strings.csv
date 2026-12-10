@@ -94,6 +94,7 @@ Integrity %d → %d"
 1 PAYLOAD UPGRADED,1 STICKER UPGRADED
 1 turn,1 turn
 1 weapon will not fire. Send anyway?,1 weapon will not fire. Send anyway?
+1-9,1-9
 1x,1x
 1x (full replay),1x (full replay)
 2x,2x
@@ -1189,6 +1190,7 @@ Block and shield together. Block expires at the start of your next turn; shield 
 Blocked,Blocked
 Borderless,Borderless
 Bring at most %d credits.,Bring at most %d credits.
+C,C
 CACHE,CACHE
 CAMPAIGN OVER,CAMPAIGN OVER
 CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
@@ -1258,7 +1260,6 @@ CREW ACTIVE,CREW ACTIVE
 CREW HERE  %s,CREW HERE  %s
 Cache: a stash of Cycles and a card,Cache: a stash of Cycles and a card
 Campaign code (share it: it starts this campaign),Campaign code (share it: it starts this campaign)
-Campaign slots,Campaign slots
 Cannot station there.,Cannot station there.
 Cards added,Cards added
 "Cards spin, nudge and flip wheels, and cost RAM. {card_how} The dashed arc shows where a card lands before you commit.","Cards spin, nudge and flip wheels, and cost RAM. {card_how} The dashed arc shows where a card lands before you commit."
@@ -1341,6 +1342,7 @@ Display,Display
 Do it in the fight to finish (or press FINISH).,Do it in the fight to finish (or press FINISH).
 Do it in the fight to go on (or press NEXT).,Do it in the fight to go on (or press NEXT).
 Done: %s.,Done: %s.
+Dossier (HQ),Dossier (HQ)
 Down with the Oligarchy!,Down with the Oligarchy!
 "Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards.","Drag a card onto a glowing target (or click it, then click the target; right-click cancels). The number keys pick cards."
 Draws %d.,Draws %d.
@@ -1364,6 +1366,7 @@ EVERY OPERATIVE OF THE CELL IS GONE,EVERY OPERATIVE OF THE CELL IS GONE
 EXHIBIT B,EXHIBIT B
 EXHIBIT C,EXHIBIT C
 EXTRA WEAPON SLOT,EXTRA WEAPON SLOT
+Effects,Effects
 Elite Router,Elite Router
 Elite Router: a harder fight,Elite Router: a harder fight
 "Elite fight: harder, better loot","Elite fight: harder, better loot"
@@ -1372,6 +1375,8 @@ End turn,End turn
 Ends the street.,Ends the street.
 "Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely.","Enemy ability: absorbs the first R ticks of your nudges and spins. While resistance is above 0, Flip and Respin are blocked entirely."
 "Enemy wheels resist: each point absorbs one tick of your nudges. Flip and Respin are blocked while it is up. Strip it, breach the Hub, or spin past it.","Enemy wheels resist: each point absorbs one tick of your nudges. Flip and Respin are blocked while it is up. Strip it, breach the Hub, or spin past it."
+Enter,Enter
+Esc,Esc
 Evacuate only at the briefing.,Evacuate only at the briefing.
 "Event: a choice, and its price","Event: a choice, and its price"
 "Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out.","Every Rack you capture banks Schematics for the Cell and adds Heat. Heat brings raids on your home server. Bank early, and never leave loot unbanked when you jack out."
@@ -1414,6 +1419,7 @@ Fight at %s strength.,Fight at %s strength.
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
 Finish,Finish
 Firmware,Firmware
+Fixed keys: Campaign B reads these directly.,Fixed keys: Campaign B reads these directly.
 Flame: a Heat objective Site. Clearing it lowers Heat.,Flame: a Heat objective Site. Clearing it lowers Heat.
 Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at most 3 flashes a second. On by default.)
 Free nudge,Free nudge
@@ -1675,6 +1681,7 @@ FwTargetData.fw_target_tg_no_target.text,no wedge (index -1). A power already in
 FwTargetData.fw_target_tg_own_wedge.text,"one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice"
 FwTargetData.fw_target_tg_threat_wedge.text,a corp wedge under a needle
 FwTargetData.fw_target_tg_weak_corp_wedge.text,a corp wedge with health below CFG.execHp (EXECUTE)
+G,G
 G  GO,G  GO
 G  GO     move up to %s,G  GO     move up to %s
 GIVES  %s,GIVES  %s
@@ -1684,10 +1691,12 @@ GO  %s,GO  %s
 GOOD,GOOD
 GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING,GROUND SEGMENT  //  DEBRIS CONTROL  //  LICENSING
 GROWTH,GROWTH
+Go (street),Go (street)
 Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.,Gold key: an Exploit Site (always T2). It holds one Exploit; you need 3 to breach the Central Server. Point at it for the Exploit.
 Graphite (neutral gray terminal),Graphite (neutral gray terminal)
 "Gray + check: cleared, used up and not claimed. You can still patrol it for loot, Heat and Rank.","Gray + check: cleared, used up and not claimed. You can still patrol it for loot, Heat and Rank."
 Gray broken link: no power flows to a TAKEN or DOWN node.,Gray broken link: no power flows to a TAKEN or DOWN node.
+Grid view (street),Grid view (street)
 Guard,Guard
 HACK,HACK
 HACKS EXTRACTED,HACKS EXTRACTED
@@ -1764,6 +1773,7 @@ HeatThresholdData.heat_70.event_text,An extra elite patrols the next netrun.
 HeatThresholdData.heat_75.event_text,"A raid is queued. While Heat stays at 75 or more, the Adjuster runs every Router."
 HeatThresholdData.heat_80.event_text,The next netrun's Mainframe carries one item fewer.
 HeatThresholdData.heat_90.event_text,An extra elite patrols the next netrun.
+Held site %s switches this ability off.,Held site %s switches this ability off.
 "High contrast (opaque panels, 7:1 text and thick edges)","High contrast (opaque panels, 7:1 text and thick edges)"
 Hit a corp wedge for %d,Hit a corp wedge for %d
 Hits a corp wedge for %d.,Hits a corp wedge for %d.
@@ -1806,6 +1816,16 @@ JACK IN,JACK IN
 Jack in,Jack in
 KEEP,KEEP
 KEEP GOING,KEEP GOING
+KEY_1,KEY_1
+KEY_C,KEY_C
+KEY_ENTER,KEY_ENTER
+KEY_ESCAPE,KEY_ESCAPE
+KEY_G,KEY_G
+KEY_SPACE,KEY_SPACE
+KEY_T,KEY_T
+KEY_TAB,KEY_TAB
+KEY_W,KEY_W
+KEY_Z,KEY_Z
 KILLED,KILLED
 Known intel on this raid. Hold TAB for the full order.,Known intel on this raid. Hold TAB for the full order.
 LAST END TURN  wedges %s crossed a barrier and were wiped.,LAST END TURN  wedges %s crossed a barrier and were wiped.
@@ -2238,6 +2258,7 @@ Manifest closed: every node repossessed under freight lien.,Manifest closed: eve
 Map legend on the city views,Map legend on the city views
 Master volume,Master volume
 Mends %d on your weakest wedge.,Mends %d on your weakest wedge.
+Menu / put a card back,Menu / put a card back
 "Merges are open in the CITY view, between raids.","Merges are open in the CITY view, between raids."
 Merging in the city is off.,Merging in the city is off.
 More on the next page: press NEXT.,More on the next page: press NEXT.
@@ -2400,6 +2421,7 @@ PROFILE // THE CELL,PROFILE // THE CELL
 PURGE,PURGE
 Pad button glyphs,Pad button glyphs
 Padlock: a locked link. An Intel Exploit or an objective opens it.,Padlock: a locked link. An Intel Exploit or an objective opens it.
+Pan the raid city,Pan the raid city
 Patterns and glyphs stay the main cue.,Patterns and glyphs stay the main cue.
 Pause / options,Pause / options
 "Pause: options, codex, save and quit.","Pause: options, codex, save and quit."
@@ -2415,6 +2437,7 @@ Pick two operatives.,Pick two operatives.
 Pick up the saved campaign.,Pick up the saved campaign.
 "Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site.","Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site."
 Plants a TIME BOMB on a corp wedge.,Plants a TIME BOMB on a corp wedge.
+Play a card,Play a card
 PlayStation,PlayStation
 Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.,Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.
 Press %s on,Press %s on
@@ -2498,6 +2521,8 @@ RUN HP,INTEGRITY
 "Rack: fight, then bank Schematics and assets","Rack: fight, then bank Schematics and assets"
 Raid %d reached the cell HQ. No appeal is offered.,Raid %d reached the cell HQ. No appeal is offered.
 "Raid %d, the PURGE, reached the cell HQ. No appeal is offered.","Raid %d, the PURGE, reached the cell HQ. No appeal is offered."
+Raid execution view,Raid execution view
+Raid look-through (hold),Raid look-through (hold)
 Raid: %s.,Raid: %s.
 Raids open in the next build.,Raids open in the next build.
 Rank,Rank
@@ -2788,9 +2813,9 @@ Slap Stack,Slap Stack
 Slap it on any un-upgraded sticker of your deck; it upgrades at once.,Slap it on any un-upgraded sticker of your deck; it upgrades at once.
 Slices,Slices
 Sold: the offer comes back after the next raid.,Sold: the offer comes back after the next raid.
+Space,Space
 "Spend credits on payloads, implants and upgrades.","Spend credits on stickers, implants and upgrades."
 Start a new campaign: the seed is asked first.,Start a new campaign: the seed is asked first.
-Stats,Stats
 Statuses & precision,Statuses & precision
 Steam Deck,Steam Deck
 Story,Story
@@ -2798,6 +2823,7 @@ Story,Story
 Subtitles type in (off: each line shows at once),Subtitles type in (off: each line shows at once)
 Switch,Switch
 System log strip at the foot of the screen,System log strip at the foot of the screen
+T,T
 T%d,T%d
 T%d // %s,T%d // %s
 TA-3  No. %s,TA-3  No. %s
@@ -2859,13 +2885,13 @@ TRY THIS,TRY THIS
 TURN %d    ESCALATION from turn %d,TURN %d    ESCALATION from turn %d
 TUTORIAL,TUTORIAL
 TYPE,TYPE
+Tab,Tab
 Takes %d wedge now.,Takes %d wedge now.
 Takes %d wedges now.,Takes %d wedges now.
 Talent picks are taken at a raid's aftermath.,Talent picks are taken at a raid's aftermath.
 Talents: %s,Talents: %s
 Terminal,Terminal
 Terminal: an event with choices,Terminal: an event with choices
-"Text size, sound, controls, subtitles.","Text size, sound, controls, subtitles."
 That card cannot go on this wedge.,That card cannot go on this wedge.
 That device is already upgraded.,That device is already upgraded.
 That is not a move here.,That is not a move here.
@@ -2949,6 +2975,7 @@ UNITS,UNITS
 UPGRADE,UPGRADE
 UPGRADE YOUR IMPLANTS,UPGRADE YOUR IMPLANTS
 UPGRADES %d,UPGRADES %d
+Undo,Undo
 Undo the last planning move (never past a round).,Undo the last planning move (never past a round).
 Unique card: already found,Unique card: already found
 Unique card: the final rack's card offer can show one,Unique card: the final rack's card offer can show one
@@ -2961,6 +2988,9 @@ VAULT,VAULT
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
+Video,Video
+"Video, sound, keys, effects.","Video, sound, keys, effects."
+W A S D,W A S D
 WANTED,WANTED
 WE GOT OUT.,WE GOT OUT.
 WEAK,WEAK
@@ -3115,6 +3145,7 @@ nothing yet,nothing yet
 noticed,noticed
 notyet,notyet
 now,now
+off at %s,off at %s
 offered,offered
 on the bench,on the bench
 one of %s,one of %s
@@ -3151,6 +3182,10 @@ routing via border link ... ok,routing via border link ... ok
 run health %d > %d / %d,Integrity %d > %d / %d
 salvage kept,salvage kept
 saved to profile,saved to profile
+scripts/ui/b/b_fight_view.gd,scripts/ui/b/b_fight_view.gd
+scripts/ui/b/b_street_view.gd,scripts/ui/b/b_street_view.gd
+scripts/ui/b_hq/b_hq_screen.gd,scripts/ui/b_hq/b_hq_screen.gd
+scripts/ui/raid/b_raid_view.gd,scripts/ui/raid/b_raid_view.gd
 security ops,security ops
 "site survey, cell HQ, after raid %d","site survey, cell HQ, after raid %d"
 slot 1,slot 1

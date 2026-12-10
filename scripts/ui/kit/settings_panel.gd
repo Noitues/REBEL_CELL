@@ -19,6 +19,22 @@ signal closed
 ## H24 S3/S4: the section names and action labels are keys ("# TR"); the panel shows its
 ## words as given, translated where they are set.
 const SECTIONS := ["Accessibility", "Display", "Audio", "Controls", "Language"] # TR
+## OPTS1: Campaign B's tabs (the old game's panel keeps SECTIONS). Only settings Campaign B reads.
+const B_SECTIONS := ["Video", "Audio", "Controls", "Effects"] # TR
+## OPTS1: the keys Campaign B reads (it reads raw keycodes, not InputMap actions, so the list is read-only):
+## [what it does, the key as shown, the KEY_ constant, the file that handles it].
+const B_KEYS := [
+	["Play a card", "1-9", "KEY_1", "scripts/ui/b/b_fight_view.gd"], # TR
+	["SEND IT", "Space", "KEY_SPACE", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Undo", "Z", "KEY_Z", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Menu / put a card back", "Esc", "KEY_ESCAPE", "scripts/ui/b/b_fight_view.gd"], # TR
+	["Go (street)", "Enter", "KEY_ENTER", "scripts/ui/b/b_street_view.gd"], # TR
+	["Grid view (street)", "G", "KEY_G", "scripts/ui/b/b_street_view.gd"], # TR
+	["Pan the raid city", "W A S D", "KEY_W", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Raid look-through (hold)", "Tab", "KEY_TAB", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Raid execution view", "C", "KEY_C", "scripts/ui/raid/b_raid_view.gd"], # TR
+	["Dossier (HQ)", "T", "KEY_T", "scripts/ui/b_hq/b_hq_screen.gd"], # TR
+]
 const ACTION_LABELS := {&"nudge_left": "Nudge counterclockwise", &"nudge_right": "Nudge clockwise", &"cycle_target": "Cycle target", # TR
 	&"end_turn": "End turn", &"rewind": "Rewind", &"toggle_ring": "Nudge ring (outer / inner)", # TR
 	&"toggle_nudge_wheel": "Nudge wheel (mine / target)", # TR
@@ -61,6 +77,11 @@ const RESETS := {
 	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
 	"Controls": [[&"pad_glyph_set", &"set_pad_glyph_set"]],
 	"Language": [[&"language", &"set_language"]]}
+## OPTS1: what RESET ALL TABS puts back in the Campaign B panel (its tabs' settings only).
+const B_RESETS := {
+	"Video": [[&"window_mode", &"set_window_mode"], [&"resolution", &"set_resolution"], [&"vsync", &"set_vsync"], [&"show_fps", &"set_show_fps"]],
+	"Audio": [[&"master_volume", &"set_master_volume"], [&"music_volume", &"set_music_volume"], [&"sfx_volume", &"set_sfx_volume"]],
+	"Effects": [[&"reduce_effects", &"set_reduce_effects"], [&"reduce_motion", &"set_reduce_motion"], [&"flash_limiter", &"set_flash_limiter"]]}
 const COLORBLIND_HEADING := "Color-blind correction (patterns and glyphs stay the main cue)" # TR
 const RESOLVE_SPEED_HEADING := "Resolve speed after SEND IT (hold Fast-forward to speed it up)" # TR
 const GLYPH_HEADING := "Pad button glyphs" # TR
@@ -103,6 +124,8 @@ const SCREEN_ROOM := 150.0
 
 ## Why the last key pressed while rebinding was refused (Controls section).
 var _bind_note: Label = null
+## OPTS1: true in the Campaign B panel (set by _init).
+var campaign_b: bool = false
 ## One column always (set by a narrow host: the pause menu's MENU_SIZE).
 var compact: bool = false
 ## Where the Options were opened from (the header: "> PAUSED // OPTIONS"); translated.
@@ -171,7 +194,12 @@ var _key_buttons: Dictionary = {}
 var _label_counter: int = 0
 
 
-func _init() -> void:
+## `b_mode`: the Campaign B panel (tabs VIDEO, AUDIO, CONTROLS, EFFECTS; no text scale, color-blind, pad glyphs,
+## subtitles, assist mode or old-wheel glitch preview).
+func _init(b_mode: bool = false) -> void:
+	campaign_b = b_mode
+	if campaign_b:
+		section = B_SECTIONS[0]
 	custom_minimum_size = Vector2(WIDTH_ONE, 360)
 	TextDb.shown_as_given(self)
 	window = CrtWindow.new("OPTIONS")
@@ -190,7 +218,7 @@ func _init() -> void:
 	_tabs.add_theme_constant_override("h_separation", 6)
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tab_row.add_child(_tabs)
-	for name in SECTIONS:
+	for name in sections():
 		var b := MenuChip.new(tr(name))
 		b.plate = &"tab"  # ui31.tabs plates (round 31)
 		b.pre_translated = true
@@ -314,7 +342,12 @@ func _init() -> void:
 	title_sticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title_sticker)
 	resized.connect(_place_sticker)
-	show_section("Accessibility")
+	show_section(section)
+
+
+## The tabs of this panel.
+func sections() -> Array:
+	return B_SECTIONS if campaign_b else SECTIONS
 
 
 ## "LIMITED: ..." under HEAT GLITCH while the flash limiter or reduce effects holds it to its
@@ -374,6 +407,12 @@ func show_section(name: String) -> void:
 	_release(_body, keep)
 	_key_buttons.clear()
 	match name:
+		"Video":
+			for w in [_heading(tr("Window mode")), mode_option, _heading(tr("Resolution (windowed)")), resolution_option, vsync_check, fps_check]:
+				_body.add_child(w)
+		"Effects":
+			for w in [_heading(tr("EFFECTS & MOTION")), reduce_check, reduce_motion_check, flash_check]:
+				_body.add_child(w)
 		"Accessibility":
 			var left := _column("Left")
 			left.add_child(_heading(tr("EFFECTS & MOTION")))
@@ -403,6 +442,16 @@ func show_section(name: String) -> void:
 		"Audio":
 			for w in [_heading(tr("Master volume")), master_slider, _heading(tr("Music volume")), music_slider, _heading(tr("SFX volume")), sfx_slider]:
 				_body.add_child(w)
+		"Controls" when campaign_b:
+			_body.add_child(_labelled(tr("Fixed keys: Campaign B reads these directly.")))
+			var kgrid := GridContainer.new()
+			kgrid.name = "KeyList"
+			kgrid.columns = 2
+			kgrid.add_theme_constant_override("h_separation", 24)
+			_body.add_child(kgrid)
+			for row in B_KEYS:
+				kgrid.add_child(_labelled(tr(String(row[0]))))
+				kgrid.add_child(_labelled(String(row[1])))
 		"Controls":
 			_body.add_child(_heading(tr(GLYPH_HEADING)))
 			_body.add_child(glyph_option)
@@ -571,8 +620,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if b == JOY_BUTTON_LEFT_SHOULDER or b == JOY_BUTTON_RIGHT_SHOULDER:
-			var i := SECTIONS.find(section) + (1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
-			show_section(SECTIONS[wrapi(i, 0, SECTIONS.size())])
+			var i := sections().find(section) + (1 if b == JOY_BUTTON_RIGHT_SHOULDER else -1)
+			show_section(sections()[wrapi(i, 0, sections().size())])
 			get_viewport().set_input_as_handled()
 
 
@@ -584,11 +633,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## binds back to their defaults, then the open tab shows again.
 func reset_all_tabs() -> void:
 	var defaults: Object = (Settings.get_script() as GDScript).new()
-	for tab in SECTIONS:
-		for pair in RESETS.get(tab, []):
+	for tab in sections():
+		for pair in (B_RESETS if campaign_b else RESETS).get(tab, []):
 			Settings.call(StringName(pair[1]), defaults.get(StringName(pair[0])))
 	(defaults as Node).free()
-	Settings.reset_keybinds()
+	if not campaign_b:
+		Settings.reset_keybinds()
 	sync_widgets()
 	show_section(section)
 
