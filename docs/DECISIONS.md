@@ -19949,3 +19949,12 @@ move through a first four-wedge fight, SEND IT) and `test_tools1_bot` now awaits
 Designer (via art-pass, art DECISIONS 7692a5b8): "B, retune weak ones". The talent wheel keeps variant B (`fit_b`,
 zoomed and cropped), which confirms overnight default 7A. Art NF15 retunes six thin-ring crops (STEADY, REFIT, FRESH,
 RETOOL, SHORTF, BADW); the port re-imports talent_fill.json and those crops as a data-only change when the sha lands.
+
+## 2026-12-10: Designer answers to the overnight defaults
+Designer: "1A 2A 3A 4B 5A 6B" (7A confirmed earlier via art-pass, "B, retune weak ones").
+1. Raid docking: keep the planner's nudge (NOT DOCKED mark + SEND question); weapons are not dealt docked.
+2. Leaked units still count again at the HQ stop (the prototype's rule).
+3. The 24 v24 perks stay uncommon / 32 credits (placeholders).
+4. Export: download the official Godot 4.7.2 mono export templates (not the local copy of the non-mono folder).
+5. The options removed beyond the audit (map legend, skin, language, resolve speed, system log) stay removed.
+6. HQ boss ability tapes keep the ability's name; no pictogram ask to art-pass.
