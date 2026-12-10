@@ -493,6 +493,10 @@
 			"seconds": 4.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_fwb32_default.gd": {
+			"seconds": 30.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_fwb9_street_run.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

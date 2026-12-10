@@ -34,10 +34,10 @@ func _start(arch: String = "purge", hp: int = 30, p_max: int = 30, street_seed: 
 		PackedStringArray(["IMP_X"]), seam, content)
 
 
-func test_shipped_seam_config_is_valid_and_off() -> void:
+func test_shipped_seam_config_is_valid_and_four_wedge() -> void:
 	assert_not_null(seam)
 	assert_eq(seam.check(content).size(), 0, str(seam.check(content)))
-	assert_eq(seam.netrun_fight, FwSeamConfigData.FIGHT_TAKEOVER, "the switch ships OFF (Takeover)")
+	assert_eq(seam.netrun_fight, FwSeamConfigData.FIGHT_FOUR_WEDGE, "the switch ships four-wedge (FWB32)")
 	assert_eq(seam.mode, FwState.MODE_BLOCK, "INTEGRITY BLOCK (designer 2026-12-03 Q6)")
 	var bad: FwSeamConfigData = seam.duplicate(true)
 	bad.netrun_fight = "waves"

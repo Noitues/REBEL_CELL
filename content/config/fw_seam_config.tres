@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_fs")
-netrun_fight = "takeover"
+netrun_fight = "four_wedge"
 mode = "block"
 enemy_by_arch = {
 "berserk": "strike",

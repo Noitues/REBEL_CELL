@@ -72,7 +72,7 @@ var cc: BCampaignConfigData = null
 var sc: BStartConfigData = null
 var ss: StreetSession = null
 ## FWB9 (B4): the netrun fight switch (FwSeamConfigData.netrun_fight, copied at creation; a save says its own; a test or the dev
-## flag --fw sets it before the first street). Each street session gets it.
+## flag --takeover sets it before the first street). Each street session gets it.
 var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
