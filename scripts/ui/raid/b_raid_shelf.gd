@@ -21,11 +21,13 @@ const HEADER_H := 44.0
 const MARGIN := 14.0
 const NOT_PLACED_W := 430.0
 const TILE := Vector2(104, 60)
-## RAIDUX1: the mark on an undocked weapon's tile: its words (a TextDb key), lettering px at the 1920 reference.
-const UNDOCKED_WORDS := "NOT DOCKED: WILL NOT FIRE"  # TR
-const UNDOCKED_PX := 13.0
-## The sticker's height over the tile's foot (px at the 1920 reference): two lines of the lettering.
-const UNDOCKED_H := 30.0
+## RAIDUX1: the mark on an undocked weapon's tile: its words (a TextDb key, one short line so the weapon's icon stays
+## visible), the full sentence on the tile's tip, lettering px at the 1920 reference.
+const UNDOCKED_WORDS := "NOT DOCKED"  # TR
+const UNDOCKED_TIP := "NOT DOCKED: WILL NOT FIRE"  # TR
+const UNDOCKED_PX := 11.0
+## The sticker's height over the tile's foot (px at the 1920 reference): one line of the lettering.
+const UNDOCKED_H := 18.0
 const PITCH := 138.0
 const SIDE_PAD := 40.0
 const MIN_RESUPPLY_W := 860.0
@@ -356,7 +358,7 @@ func _piece_col(pc: Dictionary, cs_of: Dictionary, col_w: float) -> Control:
 		b.add_child(mark)
 		mark.size = Vector2(TILE.x, UNDOCKED_H) * u
 		mark.position = Vector2(0.0, (TILE.y - UNDOCKED_H) * u)
-		UiTip.note(b, "%s\n%s" % [full, tr(UNDOCKED_WORDS)])
+		UiTip.note(b, "%s\n%s" % [full, tr(UNDOCKED_TIP)])
 	b.pressed.connect(func() -> void: view.hold("" if view.held == pid else pid))
 	view.buttons["hold:" + pid] = b
 	# Item 6: the weapon on the name line and its owner on the line under it, never "WEAPON . OWN..." on one line.

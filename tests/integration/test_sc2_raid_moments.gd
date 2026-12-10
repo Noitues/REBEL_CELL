@@ -92,7 +92,13 @@ func _press(id: String) -> bool:
 	var b: Variant = _v().buttons.get(id)
 	if not (b is Button) or (b as Button).disabled:
 		return false
+	var before: BRaidView = _v()
 	(b as Button).pressed.emit()
+	# RAIDUX1: SEND IT with a weapon undocked asks first; this flow means to send (SEND).
+	if before != null and is_instance_valid(before) and before.send_dialog != null and is_instance_valid(before.send_dialog):
+		before.send_dialog.confirmed.emit()
+		BView.bury(before.send_dialog)
+		before.send_dialog = null
 	return true
 
 
@@ -313,6 +319,8 @@ func test_j_shelf_and_card() -> void:
 			var lb: Label = l as Label
 			if lb.text == "":
 				continue
+			if lb.get_parent() != null and lb.get_parent().name == "NotDocked":
+				continue  # RAIDUX1: the undocked sticker is a mark, not a caption (checked in its capture)
 			assert_false(lb.text.contains("…") or lb.text.ends_with("..."), "no ellipsis: %s" % lb.text)
 			assert_ne(lb.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS, "never trimmed: %s" % lb.text)
 			var f: Font = lb.get_theme_font("font")
