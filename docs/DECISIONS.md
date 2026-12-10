@@ -19972,3 +19972,9 @@ The four-wedge export v25 (0f903ef1f) leaves reward, integrity and SKIP to the p
 extra fight on the first street of every new campaign, before its first room, with a SKIP button. It gives no reward and
 does not change the run's integrity (the page's rule), so playing it or skipping it leaves the economy as today. Brief
 FWB36.
+
+## 2026-12-10: Talent wheel fill reopened (designer via art-pass 0c29e146)
+Designer: "this whole things isn't jiving with the rest of our art approach". The zoom-and-crop fill (NF14 / FWB35) is
+turned down as a direction. The new target is the wheel and empty slots drawn in blue ballpoint ink, with filled talents
+painted and stenciled on top (spray, splats, stencil); art NF16 is mocking up options. The port keeps FWB35 as merged
+for now, does not import NF15, and starts no talent-wheel work until the designer picks.
