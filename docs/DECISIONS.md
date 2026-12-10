@@ -6117,3 +6117,14 @@ Designer's words (answer to 1 lock rim A / column B; 2 4+ chips accept touch A /
   2 chips at 0.8, 3 at 0.64 in one row, 4-6 in two rim rows (max 3 per row) at 0.55. Supersedes the 2A centre column.
 - 2A: with 4-6 chips the inner row may touch the tip of the wedge's icon; value and HP must stay clear.
 - Follow-up: a sheet of 6 chips on every wedge type, to check how they meet each type's icon.
+
+## 2026-12-09 Designer (given in the port session, relayed): FWB26 chips accepted as they are; trial of inverted corp chips
+Designer's words (to the port on the FWB26 all-wedge-types sheet; port-campaign-b 80ed09f51):
+> I am ok the the chips this way. Ok wih thenoverlap and such.
+> chips on the corp wedges with the colors inverted ... if red outline and red icon on black, its black outline and icon on red.
+
+- The rim layout with 6 chips is accepted as it is, including where the chips cover the top of the wedge icon, touch the
+  value digits and cover the corp type letters (FWB26 flags). My "4+ chips make room" question is withdrawn.
+- Trial (port FWB27): chips on corp wedges invert their colours: fill = the sticker's colour; outline, icon and count dark.
+  Our chips unchanged; the current print style kept behind a switch. Godot recolours the kit parts for the trial; if
+  locked, the kit adds the inverted variants as reference.
