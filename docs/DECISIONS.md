@@ -19958,3 +19958,11 @@ Designer: "1A 2A 3A 4B 5A 6B" (7A confirmed earlier via art-pass, "B, retune wea
 4. Export: download the official Godot 4.7.2 mono export templates (not the local copy of the non-mono folder).
 5. The options removed beyond the audit (map legend, skin, language, resolve speed, system log) stay removed.
 6. HQ boss ability tapes keep the ability's name; no pictogram ask to art-pass.
+
+## 2026-12-10: Export templates installed (designer 4B)
+- Downloaded the official Godot_v4.7.2-stable_mono_export_templates.tpz (1.2 GB, godotengine/godot GitHub release
+  4.7.2-stable; version.txt 4.7.2.stable.mono) and installed it to `%APPDATA%/Godot/export_templates/4.7.2.stable.mono`.
+  The download is kept at D:/rc_tmp/templates_dl.
+- The committed preset (no custom_template paths) now exports as is: `godot --headless --path . --export-release
+  "Windows Desktop" <out>.exe` gave a 287 MB exe, and it booted headless for 300 frames with no errors. The
+  local custom_template workaround from EXPORT1 is no longer needed.
