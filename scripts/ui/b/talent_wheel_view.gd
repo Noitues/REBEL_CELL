@@ -567,10 +567,17 @@ func _sticker(c: int, id: String) -> void:
 	var ri: Vector2i = TalentWheelGeom.ring_idx(c)
 	var tint: Color = _fill(id)
 	var poly: PackedVector2Array = _sticker_shape(c)
-	TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
+	var face: PackedVector2Array = TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
+	if _fill_art(id, c, face):  # FWB35: the perk art fills the face; no icon square on top
+		return
 	var m: float = minf(_px(_icon_px(ri.x)), _face_room(ri.x, _k))
 	var at: Vector2 = _area_mid(poly, _c)
 	_icon(id, Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint)
+
+
+## FWB35: draws the zoomed perk art of `id` into `face` (segment `c`'s sticker face) per the config's variant; false without fill data.
+func _fill_art(id: String, c: int, face: PackedVector2Array) -> bool:
+	return TalentFillArt.draw(self, id, face, _c, _k, is_w2(), TalentFillArt.location_id(c), TalentWheel.cfg().talent_fill_variant)
 
 
 ## FWB31: the talent's perk-art die (PerkArt, the icon square) when it has one, else its tag's pictogram.
@@ -645,7 +652,13 @@ func _own(id: String) -> bool:
 func _core(id: String) -> void:
 	var r: float = TalentWheelGeom.CORE_R * _k
 	var m: float = _px(CORE_ICON_PX)
-	TalentStickerKit.core(self, _c, r, _core_shape(), _motif(id), Rect2(_c - Vector2(m, m) * 0.5, Vector2(m, m)), BULL_AT, BULL_PX, _scale())
+	var disc: PackedVector2Array = _core_shape()
+	var face: PackedVector2Array = TalentStickerKit.body(self, disc, r * 2.0, Palette.CELL_PINK, true)
+	if _fill_art(id, TalentWheel.CORE, face):  # FWB35: the art fills the disc; the bullseye ring stays on top
+		draw_arc(_c, r * BULL_AT, 0.0, TAU, 72, Palette.INK, BULL_PX, true)
+		return
+	draw_arc(_c, r * BULL_AT, 0.0, TAU, 72, Palette.INK, BULL_PX, true)
+	TalentStickerKit.icon(self, _motif(id), Rect2(_c - Vector2(m, m) * 0.5, Vector2(m, m)), Palette.CELL_PINK, _scale())
 
 
 ## The BENCH tag on segment (ring, idx) BESIDE the icon, text along the segment, inside its edge (the font shrinks to fit), as a small paper sticker.
