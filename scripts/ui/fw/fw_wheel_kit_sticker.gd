@@ -8,6 +8,7 @@ const DIR := "vector/wheel/stickers/"
 const HARMS: Array[String] = ["CORRODE", "WEAKENED", "TOXIN", "EXPOSED"]   ## after VIRUS / JAM / MARK, kit order
 const HELPS: Array[String] = ["THORNS"]                                    ## after block and immunities; CHARGED (a state, no count) follows
 const STATE_KIND := "CHARGED"
+const REFIT_KIND := "FIELD_REFIT"                                        ## FWB31 (art NF12): a corp wedge whose mode card is kept (`sr` > 0); a status chip placed after the helps, count = sr
 const PARTS_SLAP: Array[String] = ["shadow", "body", "icon"]
 const PARTS_PRINT: Array[String] = ["body", "icon"]
 
@@ -23,7 +24,7 @@ static var _index: Dictionary = {}
 
 ## True for a kind this class draws.
 static func handles(kind: String) -> bool:
-	return kind in HARMS or kind in HELPS or kind == STATE_KIND
+	return kind in HARMS or kind in HELPS or kind == STATE_KIND or kind == REFIT_KIND
 
 
 ## The inner markup (no <svg> wrapper) of a kit part file, empty when it is missing.

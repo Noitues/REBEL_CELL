@@ -348,7 +348,7 @@ func _implant_box(host: Control, o: StreetOfferState) -> void:
 		- die.size * 0.5 + Vector2(0.0, BOX_CHIP_DY)
 	var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
 	var rarity: String = d.rarity if d != null else "common"
-	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false))
+	die.draw.connect(func() -> void: NotebookChip.paint(die, Rect2(Vector2.ZERO, die.size), letter, rarity, false, d.id if d != null else ""))
 	die.modulate = shade
 	host.add_child(die)
 	ImplantChipDress.dress(die, Rect2(Vector2.ZERO, die.size), d, true, BOX_COL_X - die.position.x - die.size.x - UiTheme.SP_S, true, UiTheme.SP_XS, true, 0.0, true)

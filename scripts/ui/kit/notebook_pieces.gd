@@ -205,7 +205,7 @@ static func implant(d: BImplantData, die: float, ink_i: int = 0) -> Control:
 	chip.size = Vector2(die, die)
 	var letter: String = d.build.substr(0, 1) if d.build != "" else "I"
 	var rarity: String = d.rarity
-	chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rarity, false))
+	chip.draw.connect(func() -> void: NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rarity, false, d.id))
 	c.add_child(chip)
 	ImplantChipDress.dress(chip, Rect2(Vector2.ZERO, chip.size), d, true, die * CHIP_NOTE_W, true, die * 0.1, true, 0.0, true, NotebookLook.shared().post_inks[absi(ink_i) % NotebookLook.shared().post_inks.size()])
 	return c
@@ -298,10 +298,10 @@ static func implant_big(d: BImplantData, die: float, ink_i: int = 0, note_h_k: f
 	var rarity: String = d.rarity
 	var chip_tex: Texture2D = art(look.chip_art_path)
 	chip.draw.connect(func() -> void:
-		if chip_tex != null:
+		if chip_tex != null and not PerkArt.has(d.id):
 			chip.draw_texture_rect(chip_tex, Rect2(Vector2.ZERO, chip.size), false)
 		else:
-			NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rarity, false))
+			NotebookChip.paint(chip, Rect2(Vector2.ZERO, chip.size), letter, rarity, false, d.id))
 	c.add_child(chip)
 	for k in 2:
 		var t := PaperTape.new()

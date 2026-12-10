@@ -297,6 +297,8 @@ static func chips(w: Dictionary) -> Array:
 			cs.append([s, int(sts[s]), false])
 	if bool(w.get("charged", false)):
 		cs.append([FwWheelKitSticker.STATE_KIND, null, false])
+	if int(w.get("refit", 0)) > 0:   # FWB31: FIELD REFIT is last, so the rim layout of the chips before it is unchanged
+		cs.append([FwWheelKitSticker.REFIT_KIND, int(w["refit"]), false])
 	return cs
 
 
