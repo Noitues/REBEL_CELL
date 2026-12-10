@@ -805,6 +805,8 @@ func refresh() -> void:
 		_set_view(sc)
 	if view is BRaidView:
 		(view as BRaidView).dev = dev_strip
+	elif _is_view(sc, BCampaignState.SCREEN_FIGHT):
+		view.set("dev", dev_strip)  # BOSSUI1: the boss panel's site toggles are dev only
 	(view as BView).refresh(gs)
 	_refresh_log()
 

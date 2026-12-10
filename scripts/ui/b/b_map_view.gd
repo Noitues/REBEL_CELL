@@ -1222,8 +1222,35 @@ func _sync_glyphs() -> void:
 			if is_instance_valid(_glyphs[id]):
 				(_glyphs[id] as Node).queue_free()
 			_glyphs.erase(id)
+	_sync_boss_tapes()
 	if stop_marks != null and is_instance_valid(stop_marks):
 		_sites.move_child(stop_marks, -1)
+
+
+## BOSSUI1: a tape of the boss ability each tier 3 site switches off, above the site's glyph (struck through when the site is held).
+## The pairs are the rules' table (BBossTape.tapes); only while the HQ boss is the AUTOCLAVE.
+func _sync_boss_tapes() -> void:
+	for ch in _sites.get_children():
+		if ch is BBossTape:
+			_sites.remove_child(ch)
+			ch.queue_free()
+	var placed: Array[Rect2] = []
+	for t in BBossTape.tapes(gs.c.sites, gs.c.seed, gs.K, BCampaignSession.TIERS):
+		var sid: String = String(t["site"])
+		if not _anchors.has(sid) and not _anchors.has(StringName(sid)):
+			continue
+		var g: Vector2 = Vector2(_anchors[sid] if _anchors.has(sid) else _anchors[StringName(sid)])
+		var tp: BBossTape = BBossTape.new().setup(sid, String(t["name"]), bool(t["off"]))
+		tp.position = g - Vector2(tp.size.x * 0.5, BMapLook.BEACON_GLYPH_LIFT + BMapLook.BEACON_GLYPH_PX + tp.size.y)
+		var hit: bool = true
+		while hit:  # a tape over another steps up one tape height (ids in the rules' table order: deterministic)
+			hit = false
+			for q in placed:
+				if q.intersects(Rect2(tp.position, tp.size)):
+					tp.position.y = q.position.y - tp.size.y
+					hit = true
+		placed.append(Rect2(tp.position, tp.size))
+		_sites.add_child(tp)
 
 
 ## The beacons' hover flag follows the hovered site (a view selection).

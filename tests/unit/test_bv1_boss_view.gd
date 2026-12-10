@@ -52,6 +52,7 @@ func test_view_draws_the_boss_end_turn_seals_a_wedge_and_a_toggle_changes_abilit
 	assert_not_null(gs)
 	var v: Control = add_child_autofree(VIEW.new())
 	v.size = SIZE
+	v.set("dev", true)  # BOSSUI1: the site toggles are dev only
 	v.intent.connect(func(m: String) -> void:
 		gs.move(m)
 		v.call("refresh", gs))

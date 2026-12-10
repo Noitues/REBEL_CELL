@@ -19886,3 +19886,9 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
   (`BRaidPlaceModel.undocked`); SEND IT with any undocked weapon asks once ("N weapons will not fire. Send anyway?", SEND / BACK,
   `BRaidView.send_it`). Moves sent by bots / GameMoves are not asked (the question is a view step). Existing raid flow tests answer SEND.
 - No rule or content change; design alternative B (deal weapons docked) stays with the designer. Capture: D:/rc_tmp/raidux1/planner.png.
+
+## 2026-12-10 BOSSUI1: HQ boss without the dev panel, site-to-ability links on the map (alpha audit M6)
+- The AUTOCLAVE panel's DEV site toggles are built only while the dev strip is on (F2; `BFightView.dev`, set by `BGame`); the player build never builds them.
+- The panel lists each ability with the site that switches it off and ON / OFF (OFF = the campaign holds that site), read from the fight's `b1.held`.
+- The campaign map carries a paper tape (`BBossTape`) on each tier 3 site named by the rules' table (`TakeoverBoss1.abilities_of`), struck through when the site is held; shown only while the HQ boss is the AUTOCLAVE (`hq_spec`), so the four-wedge swap changes only the table. The abilities have no pictogram, so the tape carries the ability's name (art ask: one icon per ability).
+- Tests: `test_bossui1_boss_links`. Captures: `tools/b_capture/bossui1_capture.tscn`.

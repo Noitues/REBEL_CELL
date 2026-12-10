@@ -1557,6 +1557,10 @@
 			"seconds": 20.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_bossui1_boss_links.gd": {
+			"seconds": 20.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_bv1_boss_view.gd": {
 			"seconds": 30.0,
 			"tier": "fast"

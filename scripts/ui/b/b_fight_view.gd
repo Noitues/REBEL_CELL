@@ -153,6 +153,8 @@ var _win_slap: float = 1.0
 var _cine: BFightCine = null
 ## BV1: the AUTOCLAVE readout and dev panel (kept across rebuilds; null outside a boss1 fight).
 var _b1panel: Boss1Panel = null
+## BOSSUI1: the dev strip is on (b_game sets it from F2): the boss panel then shows its site toggles.
+var dev: bool = false
 
 
 func _rebuild() -> void:
@@ -1800,6 +1802,7 @@ func _sync_boss1(s: TakeoverState) -> void:
 		var why: Dictionary = fs.target_why(s.deck.hand[held], hover)
 		if String(why.get("code", "")) == TakeoverSession.TW_SEALED:
 			refuse = Boss1Panel.sealed_why(s, hover)
+	_b1panel.dev = dev
 	_b1panel.sync(s, fs.C, fs.last_end, refuse)
 
 
