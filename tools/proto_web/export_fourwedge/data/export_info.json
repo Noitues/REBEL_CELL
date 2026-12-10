@@ -1,16 +1,17 @@
 {
- "engine": "v24, six elites, the coverage lines of 2026-12-09, twelve families, status phases 1 and 2, talents and implants, the 14 uniques 2026-12-08",
- "engine_block_sha256": "96d70ca169c01c3719d26071d7c0dfd2a9cf0c1b793ba9a2634657e5ecdc42bc",
+ "engine": "v25, the guided first fight 2026-12-10, six elites, the coverage lines of 2026-12-09, twelve families, status phases 1 and 2, talents and implants, the 14 uniques 2026-12-08",
+ "engine_block_sha256": "4603ae472a7e5aa1777c6732c701f855e2cc7ee751646efa16f04a97d9c054d3",
  "cards": 87,
  "statuses": 9,
- "enemies": 11,
+ "enemies": 12,
  "families": 12,
- "golden_fights": 88,
+ "golden_fights": 91,
+ "guided_fights": 3,
  "unique_fights": 14,
  "lever_fights": 8,
  "perk_fights": 37,
  "perks_fight": 105,
- "golden_steps": 1728,
+ "golden_steps": 1751,
  "candidates": 288,
  "not_covered": []
 }

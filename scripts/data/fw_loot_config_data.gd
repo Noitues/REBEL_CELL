@@ -88,6 +88,8 @@ func check(content: FwContent) -> PackedStringArray:
 			if int((tables[e] as Dictionary)[k]) < 0:
 				out.append("tables[%s]: '%s' weighs below 0" % [e, k])
 	for e in content.enemies.keys():
+		if (content.enemies[e] as FwEnemyData).guide:
+			continue   # v25: the guided fight pays no reward
 		var any: bool = false
 		for k in p:
 			if weight(String(e), String(k)) > 0:

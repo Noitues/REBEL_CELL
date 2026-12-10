@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "LIFE SUPPORT"
 enrage_from = 6
+guide = false
 id = &"fw_enemy_lifesup"
 layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
 layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "HEAL", "HEAL", "DEFEND", "ATTACK", "ATTACK", "STATUS", "HEAL", "DEFEND", "STATUS")

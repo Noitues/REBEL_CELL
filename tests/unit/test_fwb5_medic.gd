@@ -61,8 +61,8 @@ func test_medic_on_a_corp_wedge_is_a_heal_this_turn_and_wall_mode_stays_a_defend
 	assert_true(FwPlay.play(s, _c, 0, 7))
 	assert_eq(s.wedges[7].sd, 1)
 	assert_eq(FwResolver.info(s, _c, 7).type_name, "DEFEND")
-	assert_eq(FwFight.digest(s)[24][1][1][14], 2, "the board row says FIELD MEDIC")
-	assert_eq(FwFight.digest(s)[24][1][7][14], 1, "and WALL MODE")
+	assert_eq(FwFight.digest(s)[25][1][1][14], 2, "the board row says FIELD MEDIC")
+	assert_eq(FwFight.digest(s)[25][1][7][14], 1, "and WALL MODE")
 
 
 func test_medic_cannot_go_on_a_corp_heal_wedge() -> void:

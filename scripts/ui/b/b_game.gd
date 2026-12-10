@@ -342,6 +342,7 @@ func new_campaign(p_seed: int) -> void:
 	BView.free_buried()
 	join_city(p_seed)
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker(), true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
+	_guided_switch(gs)
 	_msg.text = ""
 	refresh()
 	if autosave:
@@ -590,6 +591,7 @@ func _advance_wait() -> void:
 		BView.free_buried()
 		gs = made
 		_fw_switch(gs)
+		_guided_switch(gs)
 		_msg.text = ""
 		refresh()
 		if autosave:
@@ -815,6 +817,12 @@ func refresh() -> void:
 func _fw_switch(g: BCampaignSession) -> void:
 	if takeover_flag and g != null:
 		g.netrun_fight = FwSeamConfigData.FIGHT_TAKEOVER
+
+
+## FWB36: a new campaign opens its first street with the guided fight (FwSeamConfigData.guided_first; four-wedge only, never Takeover).
+func _guided_switch(g: BCampaignSession) -> void:
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	g.guided_first = seam != null and seam.guided_first == 1 and g.fw_perks()
 
 
 ## FWB9: the four-wedge fight scene for the street fight on screen, bound to the session's fight; its moves come back as intents.

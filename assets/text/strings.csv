@@ -159,6 +159,7 @@ An empty place in the crew.,An empty place in the crew.
 An order is already waiting for the next raid.,An order is already waiting for the next raid.
 Assets,Assets
 "Assist mode (new campaigns: %s free nudge a turn, %s%% HP. No ICE records or achievements.)","Assist mode (new campaigns: %s free nudge a turn, %s%% Integrity. No ICE records or achievements.)"
+At 0 it is yours.,At 0 it is yours.
 Audio,Audio
 Automatic (match the pad),Automatic (match the pad)
 Away on a netrun.,Away on a netrun.
@@ -1421,6 +1422,7 @@ Finish,Finish
 Firmware,Firmware
 Flame: a Heat objective Site. Clearing it lowers Heat.,Flame: a Heat objective Site. Clearing it lowers Heat.
 Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at most 3 flashes a second. On by default.)
+Follow the arrow first.,Follow the arrow first.
 Free nudge,Free nudge
 Fullscreen,Fullscreen
 FwCardData.fw_card_aim.display_name,AIM
@@ -1520,6 +1522,7 @@ FwEnemyData.fw_enemy_scar.display_name,SCAR TISSUE
 FwEnemyData.fw_enemy_sedate.display_name,SEDATION WARD
 FwEnemyData.fw_enemy_sepsis.display_name,SEPSIS CLUSTER
 FwEnemyData.fw_enemy_strike.display_name,PREVENTATIVE CARE
+FwEnemyData.fw_enemy_training.display_name,TRAINING WHEEL
 FwEnemyData.fw_enemy_warden.display_name,QUARANTINE WARDEN
 FwFamilyData.fw_family_block.display_name,REFLECT
 FwFamilyData.fw_family_chain.display_name,FOLLOW-UP
@@ -2437,6 +2440,8 @@ Pick two operatives.,Pick two operatives.
 Pick up the saved campaign.,Pick up the saved campaign.
 "Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site.","Pips: the Site's tier, 1 to 3 (harder runs, better rewards). Gold pips: an Exploit Site."
 Plants a TIME BOMB on a corp wedge.,Plants a TIME BOMB on a corp wedge.
+Play AMP on it.,Play AMP on it.
+Play AMP on your ATTACK wedge.,Play AMP on your ATTACK wedge.
 Play a card,Play a card
 PlayStation,PlayStation
 Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.,Point here to show every Site; unselectable regular Sites are hidden to keep the map clear.
@@ -2576,6 +2581,7 @@ SELL +%d,SELL +%d
 SEND,SEND
 SEND IT,SEND IT
 SEND IT FORECAST,SEND IT FORECAST
+SEND IT.,SEND IT.
 SERVER RACK,SERVER RACK
 SERVER RACK  >  BANK,SERVER RACK  >  BANK
 SESSION LOG (dev),SESSION LOG (dev)
@@ -2594,6 +2600,7 @@ SITE,SITE
 SITE CLAIMED,SITE CLAIMED
 SITES LOST,SITES LOST
 SKIP,SKIP
+SKIP GUIDE,SKIP GUIDE
 SLAP STACK,SLAP STACK
 SLAP STACK: %d stickers,SLAP STACK: %d stickers
 SLICES (on the wheels),SLICES (on the wheels)
@@ -2886,6 +2893,7 @@ TURN %d    ESCALATION from turn %d,TURN %d    ESCALATION from turn %d
 TUTORIAL,TUTORIAL
 TYPE,TYPE
 Tab,Tab
+Take every wedge.,Take every wedge.
 Takes %d wedge now.,Takes %d wedge now.
 Takes %d wedges now.,Takes %d wedges now.
 Talent picks are taken at a raid's aftermath.,Talent picks are taken at a raid's aftermath.
@@ -2943,6 +2951,7 @@ The slot is that kind already.,The slot is that kind already.
 "The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely.","The smallest division of a wheel: 30 per wheel, 5 per slice. The tick under the pointer decides which slice resolves and how precisely."
 The stash still offers something.,The stash still offers something.
 The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.,The tag by the needle rates your aim. PERFECT: full power plus your class hook. GOOD: full power. WEAK: half power. NULL: the NULL slice does nothing.
+"The wheel turned. Under a needle, a wedge acts twice.","The wheel turned. Under a needle, a wedge acts twice."
 The wheel with the lit rim is the one a nudge turns.,The wheel with the lit rim is the one a nudge turns.
 The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.,The white needle points at a slice. That slice is what the wheel does when you SEND IT. The chips beside each HP show this turn's result if you SEND IT now. {inspect_how} anything to read it.
 The workshop does not build that device.,The workshop does not build that device.
@@ -2951,6 +2960,8 @@ The workshop refuses that.,The workshop refuses that.
 "Then END TURN: %d taken, %d health lost.","Then END TURN: %d taken, %d health lost."
 "There is more further down this page: scroll, or press this.","There is more further down this page: scroll, or press this."
 "There is more further up this page: scroll, or press this.","There is more further up this page: scroll, or press this."
+This is what the corp will do.,This is what the corp will do.
+This is what will happen.,This is what will happen.
 This operative has every weapon slot the workshop sells.,This operative has every weapon slot the workshop sells.
 This payload takes no target.,This sticker takes no target.
 This round the site falls: the raid moves on to %s with about %d units and %d still to come.,This round the site falls: the raid moves on to %s with about %d units and %d still to come.
@@ -3024,6 +3035,7 @@ You are here.,You are here.
 You can move here now.,You can move here now.
 You hold %d wedges.,You hold %d wedges.
 You hold %d wedges. Phase %d begins at %d.,You hold %d wedges. Phase %d begins at %d.
+Your DEFEND wedges block.,Your DEFEND wedges block.
 Your campaign is saved: BREACH on the title picks it up.,Your campaign is saved: BREACH on the title picks it up.
 Your home server Site,Your home server Site
 Your next sticker is free.,Your next sticker is free.

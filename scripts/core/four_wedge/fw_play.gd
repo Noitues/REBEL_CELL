@@ -76,6 +76,9 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	var card: FwCardData = c.cards[k]
 	if cost_of(s, c, k) > s.energy:
 		return false
+	# v25: while a guided step is left, only that card on that wedge
+	if s.guide and not FwGuide.allows_play(s, c, k, slot):
+		return false
 	var w: FwWedge = s.wedges[slot] if slot >= 0 and slot < s.wedges.size() else null
 	if card.target == TG_ANY and w != null and w.o == FwResolver.C:
 		return w.sd == 0 and w.t != card.converts_to
@@ -133,6 +136,8 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		return false
 	var k: String = s.hand[h]
 	var pay: int = cost_of(s, c, k)
+	if s.guide and FwGuide.forced(s, c):
+		s.gi += 1
 	var du: bool = disc_used(s, c, k)
 	var own0: int = s.owned(FwResolver.P)
 	var mine: bool = slot >= 0 and s.wedges[slot].o == FwResolver.P and ((c.cards[k] as FwCardData).plays_as == "buff" or (c.cards[k] as FwCardData).target == TG_OWN)

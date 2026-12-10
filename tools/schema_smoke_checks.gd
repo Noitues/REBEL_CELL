@@ -2056,7 +2056,7 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 11 or c.cards.size() != 87: return fails + 1
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 12 or c.cards.size() != 87: return fails + 1
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
@@ -2092,6 +2092,14 @@ func _fwb1_fw_schemas() -> int:
 			uq_rows += 1
 			if not c.cards.has((pk as FwPerkData).card) or (c.cards[(pk as FwPerkData).card] as FwCardData).rarity != "Q": fails += 1
 	if uq_rows != 14 or not c.cards.has("GLITCH") or (c.cards["GLITCH"] as FwCardData).rarity != "J": fails += 1
+	# FWB36 (v25): one `guide` enemy; the guide row validates and names it; a play step with no card is refused by name
+	var guides: int = 0
+	for en in c.enemies.values():
+		guides += 1 if (en as FwEnemyData).guide else 0
+	if guides != 1 or c.guide == null or c.guide.validate().size() != 0 or not c.enemies.has(c.guide.enemy) or not (c.enemies[c.guide.enemy] as FwEnemyData).guide: return fails + 1
+	var gd: FwGuideData = c.guide.duplicate(true)
+	gd.steps = [{"do": "play", "at": "card", "line": "x", "pre": []}]
+	if not ",".join(gd.validate()).contains("needs a card"): fails += 1
 	return fails
 
 
@@ -2127,7 +2135,7 @@ func _fwb16_loot_config() -> int:
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	var cfg: FwLootConfigData = load(FwLootConfigData.CONFIG_PATH) as FwLootConfigData
 	print("FWB16 shipped loot config errors (expect 0): ", cfg.check(c) if cfg != null else "missing")
-	if cfg == null or cfg.check(c).size() != 0 or cfg.tables.size() != c.enemies.size():
+	if cfg == null or cfg.check(c).size() != 0 or cfg.tables.size() != c.enemies.size() - 1:   # FWB36: the guided wheel pays no loot
 		return fails + 1
 	if int(cfg.rarity_normal["C"]) != 60 or int(cfg.rarity_elite["R"]) != 25:
 		fails += 1

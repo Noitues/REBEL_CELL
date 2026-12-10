@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "SEPSIS CLUSTER"
 enrage_from = 8
+guide = false
 id = &"fw_enemy_sepsis"
 layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "C", "P", "P", "C", "C", "P")
 layout_type = PackedStringArray("ATTACK", "STATUS", "ATTACK", "DEFEND", "HEAL", "ATTACK", "STATUS", "ATTACK", "STATUS", "DEFEND", "HEAL", "DEFEND")

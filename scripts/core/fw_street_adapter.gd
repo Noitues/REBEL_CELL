@@ -43,6 +43,8 @@ const SEED_MASK := 0x7FFFFFFF
 var content: FwContent = null
 var state: FwState = null
 var enemy_id: String = ""
+## FWB36: this is the guided first fight (no reward, the run is untouched).
+var guided: bool = false
 var family: String = ""
 ## Run health and its max when the fight started, and the integrity they became.
 var hp_in: int = 0
@@ -235,6 +237,20 @@ static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, 
 	return a
 
 
+## FWB36: the guided first fight for operative `op` (its signature's family adds the signature card; the deck, perks and holster are the guide's
+## own). It gives no reward and touches no run health: nothing of `result()` is read (the street's `finish_guided` drops it).
+static func start_guided(op: BOperativeState, camp_seed: int, imps: PackedStringArray, seam: FwSeamConfigData, p_content: FwContent) -> FwStreetAdapter:
+	var a := FwStreetAdapter.new()
+	a.content = p_content
+	a.guided = true
+	var lo: Dictionary = loadout(op, imps, 0, seam, p_content, FwCampaignMapData.shipped(), camp_seed)
+	a.family = String(lo["family"])
+	a.enemy_id = p_content.guide.enemy
+	a.scale = seam.integrity_scale
+	a.state = FwFight.new_fight(p_content, a.enemy_id, seed_of(camp_seed), a.family, PackedStringArray(), seam.mode)
+	return a
+
+
 ## The fight's move id for playing hand card `h` on `slot` (NO_SLOT = a card that needs no wedge).
 static func play_move(h: int, slot: int) -> String:
 	return "%s%d%s%d" % [MOVE_PLAY, h, SLOT_SEP, slot]
@@ -250,8 +266,7 @@ func move(m: String) -> bool:
 	if is_over():
 		return false
 	if m == MOVE_SEND:
-		FwResolver.end_turn(state, content)
-		return true
+		return not FwResolver.end_turn(state, content).is_empty()
 	if not m.begins_with(MOVE_PLAY):
 		return false
 	var p: PackedStringArray = m.substr(MOVE_PLAY.length()).split(SLOT_SEP)

@@ -11,6 +11,8 @@ var cards: Dictionary = {}
 var perks: Dictionary = {}
 ## Family id (virus, delay ...) -> FwFamilyData (its signature card).
 var families: Dictionary = {}
+## v25: the guided first fight (fw_guide.tres): fixed deck, forced steps, lines.
+var guide: FwGuideData = null
 var status_ids: PackedStringArray = PackedStringArray()
 ## Status id -> FwStatusData.
 var statuses: Dictionary = {}
@@ -38,6 +40,7 @@ static func load_dir(dir: String) -> FwContent:
 		c.families[(f as FwFamilyData).proto_id] = f
 	for p in _all(dir + "perk"):
 		c.perks[(p as FwPerkData).proto_id] = p
+	c.guide = load(dir + "fw_guide.tres") as FwGuideData
 	var ids: Array = []
 	for s in _all(dir + "status"):
 		ids.append((s as FwStatusData).proto_id)

@@ -17,6 +17,8 @@ const WHY_UNKNOWN := "unknown_move"
 const WHY_SCREEN := "wrong_screen"
 const WHY_NODE := "not_next_node"
 const WHY_FIGHT_ON := "fight_not_over"
+## FWB36: the guided first fight's SKIP button.
+const MOVE_SKIP := "skip"
 const WHY_PLAY := "play_refused"
 const WHY_TAKEN := "already_taken"
 const WHY_NOT_OFFERED := "not_offered"
@@ -76,6 +78,8 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
 var fw: FwStreetAdapter = null
 var fw_seam: FwSeamConfigData = null
 var fw_content: FwContent = null
+## FWB36: the guided first fight is on screen (`fw` is it): it pays nothing, leaves the run alone, and SKIP or a finished fight goes on to the first room.
+var guided: bool = false
 ## SY31 (G4): the cell doctrine rules, for the boss that pays a doctrine pick instead of an implant (null = the layer is off).
 var cell: BCellDoctrine = null
 ## "" while the street runs; cleared / dead once it is over (S7 claims the site / goes back to the city).
@@ -358,7 +362,42 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	return _ok()
 
 
+## FWB36 (engine v25): the guided first fight on the four-wedge side, before the street's first room. The street was just made.
+func start_guided() -> Dictionary:
+	var op: BOperativeState = runner()
+	if fw_seam == null:
+		fw_seam = FwSeamConfigData.shipped()
+	if fw_content == null:
+		fw_content = FwContent.shared()
+	fw = FwStreetAdapter.start_guided(op, c.seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content)
+	guided = true
+	c.fight = null
+	fs = null
+	c.fighter = c.street.op
+	c.fturns = 0
+	c.screen = BCampaignState.SCREEN_FIGHT
+	return _ok()
+
+
+## FWB36: leaves the guided fight (finished, or skipped): no record, no reward, no run health, the street goes on at its first room.
+func finish_guided() -> Dictionary:
+	fw = null
+	guided = false
+	c.fight = null
+	fs = null
+	c.fighter = 0
+	c.fturns = 0
+	c.screen = BCampaignState.SCREEN_NETRUN
+	return _ok()
+
+
 func _fight_move(m: String, a: String) -> Dictionary:
+	if guided and fw != null:
+		if a == MOVE_SKIP:
+			return finish_guided()
+		if a == "continue":
+			return finish_guided() if fw.is_over() else _no(WHY_FIGHT_ON)
+		return _ok() if fw.move(m) else _no(WHY_PLAY, {"move": m})
 	if fw != null:
 		if a == "continue":
 			return finish_fight() if fw.is_over() else _no(WHY_FIGHT_ON)

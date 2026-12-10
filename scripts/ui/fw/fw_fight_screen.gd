@@ -19,6 +19,8 @@ var bound: bool = false
 
 var controller: FwFightController = null
 var view: FwFightView = null
+## FWB36: the guided first fight's coach (sticker + arrow + SKIP), above the fight; shown only while the fight is a guided one.
+var guide: FwGuideOverlay = null
 var _args: Dictionary = {}
 var _wheel_stamp: String = ""
 ## FWB8: true while a SEND IT hands the view its playback (the view shows the boards itself, so refresh leaves the wheel alone).
@@ -36,6 +38,11 @@ func _ready() -> void:
 	view.number_key.connect(_on_number_key)
 	view.send_it_pressed.connect(_on_send_it)
 	view.new_fight_pressed.connect(_on_end_pressed)
+	guide = FwGuideOverlay.new()
+	guide.name = "Guide"
+	guide.size = FwFightView.FRAME
+	view.frame.add_child(guide)
+	guide.skip_pressed.connect(_on_skip)
 	if bound:
 		view.end_button.text = TextDb.mark("CONTINUE")
 	else:
@@ -95,6 +102,27 @@ func refresh() -> void:
 		if not _hold_wheel:
 			view.show_wheel(controller.model())
 	view.show_hud(hud_data())
+	_show_guide()
+
+
+## FWB36: the guided fight's sticker and arrow for the fight as it is now (hidden in any other fight).
+func _show_guide() -> void:
+	var s: FwState = controller.state
+	var c: FwContent = controller.content
+	var seq: Array[Dictionary] = FwGuideModel.lines(s, c)
+	if seq.is_empty():
+		guide.hide_all()
+		return
+	var ov: FwFightOverlay = view.overlay
+	var picked: int = controller.picked
+	guide.show_moment(seq, FwGuideModel.key(s, c), func(at: String) -> Vector2:
+		return FwGuideModel.anchor(at, s, c, picked, ov.centre, ov.r0, ov.r1))
+
+
+## SKIP on the guided fight: goes up as a campaign move (the street leaves the fight for its first room).
+func _on_skip() -> void:
+	if bound:
+		intent.emit(StreetSession.MOVE_SKIP)
 
 
 ## The numbers the view shows (Call Down data).
@@ -146,6 +174,9 @@ func _play(h: int, slot: int) -> void:
 		return
 	var why: String = controller.refusal(h, slot)
 	if why != "":
+		if FwGuide.forced(controller.state, controller.content):
+			guide.pulse()   # FWB36: a forced step: a refused move only pulses the arrow
+			return
 		controller.reason = why
 		controller.changed.emit()
 		return
@@ -177,6 +208,9 @@ func _on_number_key(h: int, pos: int) -> void:
 ## SEND IT: with motion on, the view plays the turn from the core's boards (the wheel ends on controller.model()); else it snaps.
 func _on_send_it() -> void:
 	if view.is_playing() or controller.is_over():
+		return
+	if not FwGuide.allows_send(controller.state, controller.content):
+		guide.pulse()   # FWB36: a forced card step: SEND IT only pulses the arrow
 		return
 	var play: bool = Motion.animating()
 	if bound:

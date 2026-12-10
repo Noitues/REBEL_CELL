@@ -33,6 +33,9 @@ var integrity: int = 0
 var integrity_shields: int = 0
 var down: bool = false
 var life: int = 0
+## v25 (ENGINE_ORDER K): a guided fight (a `guide` enemy; the first moves are forced) and how many of its steps are done (in the digest).
+var guide: bool = false
+var gi: int = 0
 ## v22 (ENGINE_ORDER I9): fight inputs for a harder fight (an elite), never change in a fight, not in the digest: every corp wedge has this much more
 ## health and max; enrage starts this many turns earlier. 0 = off.
 var corp_hp_bonus: int = 0
@@ -95,6 +98,8 @@ func copy() -> FwState:
 	s.integrity_shields = integrity_shields
 	s.down = down
 	s.life = life
+	s.guide = guide
+	s.gi = gi
 	s.corp_hp_bonus = corp_hp_bonus
 	s.enrage_shift = enrage_shift
 	s.pk = pk.duplicate()

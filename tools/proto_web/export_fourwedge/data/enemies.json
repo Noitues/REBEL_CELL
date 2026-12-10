@@ -1,10 +1,95 @@
 {
  "note": "Corp side, fixed (never scales off the player). layout: 12 slots clockwise. spins: wheel steps per turn, cycled (turn t uses spins[(t-1) % n]). opening / loop: the buffs the corp puts on its wedges at the start of each turn, [target, card]; target = a slot or \"N\" = every corp wedge under a needle that turn. A wall slot has double health. elites (v23, designer 2026-12-09): the elite enemy set, its own pool, never drawn for a normal fight; the prototype's run takes one of them as fight 3 (FW.runEnemies(family, elite)).",
  "enemies": {
+  "training": {
+   "id": "training",
+   "name": "TRAINING WHEEL",
+   "tier": "GUIDED",
+   "guide": true,
+   "wedge_hp": 4,
+   "walls": [],
+   "signature_status": "VIRUS",
+   "power": "",
+   "power_text": "",
+   "layout": [
+    {
+     "slot": 0,
+     "owner": "PLAYER",
+     "type": "HEAL"
+    },
+    {
+     "slot": 1,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 2,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 3,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 4,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 5,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 6,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 7,
+     "owner": "PLAYER",
+     "type": "STATUS"
+    },
+    {
+     "slot": 8,
+     "owner": "CORP",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 9,
+     "owner": "PLAYER",
+     "type": "ATTACK"
+    },
+    {
+     "slot": 10,
+     "owner": "CORP",
+     "type": "DEFEND"
+    },
+    {
+     "slot": 11,
+     "owner": "PLAYER",
+     "type": "DEFEND"
+    }
+   ],
+   "spins": [
+    1
+   ],
+   "opening": [
+    [],
+    []
+   ],
+   "loop": [
+    []
+   ],
+   "enrage_from": 99
+  },
   "intake": {
    "id": "intake",
    "name": "INTAKE DAEMON",
    "tier": "NORMAL",
+   "guide": false,
    "wedge_hp": 8,
    "walls": [],
    "signature_status": "VIRUS",
@@ -126,6 +211,7 @@
    "id": "sepsis",
    "name": "SEPSIS CLUSTER",
    "tier": "NORMAL",
+   "guide": false,
    "wedge_hp": 8,
    "walls": [],
    "signature_status": "VIRUS",
@@ -255,6 +341,7 @@
    "id": "warden",
    "name": "QUARANTINE WARDEN",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "JAM",
@@ -388,6 +475,7 @@
    "id": "purge",
    "name": "PURGE WARD",
    "tier": "COUNTER",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "VIRUS",
@@ -509,6 +597,7 @@
    "id": "strike",
    "name": "PREVENTATIVE CARE",
    "tier": "COUNTER",
+   "guide": false,
    "wedge_hp": 8,
    "walls": [],
    "signature_status": "MARK",
@@ -630,6 +719,7 @@
    "id": "firebreak",
    "name": "FIREBREAK",
    "tier": "COUNTER",
+   "guide": false,
    "wedge_hp": 6,
    "walls": [
     2,
@@ -755,6 +845,7 @@
    "id": "contra",
    "name": "CONTRAINDICATION",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "TOXIN",
@@ -896,6 +987,7 @@
    "id": "scar",
    "name": "SCAR TISSUE",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "CORRODE",
@@ -1081,6 +1173,7 @@
    "id": "crash",
    "name": "CRASH CART",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "VIRUS",
@@ -1208,6 +1301,7 @@
    "id": "sedate",
    "name": "SEDATION WARD",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [],
    "signature_status": "WEAKENED",
@@ -1361,6 +1455,7 @@
    "id": "lifesup",
    "name": "LIFE SUPPORT",
    "tier": "ELITE",
+   "guide": false,
    "wedge_hp": 9,
    "walls": [
     5

@@ -6,6 +6,7 @@
 script = ExtResource("1_fw")
 display_name = "PURGE WARD"
 enrage_from = 8
+guide = false
 id = &"fw_enemy_purge"
 layout_owner = PackedStringArray("P", "C", "C", "P", "P", "C", "P", "C", "C", "P", "P", "C")
 layout_type = PackedStringArray("ATTACK", "HEAL", "ATTACK", "DEFEND", "HEAL", "STATUS", "ATTACK", "ATTACK", "HEAL", "STATUS", "DEFEND", "DEFEND")
