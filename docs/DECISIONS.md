@@ -19746,3 +19746,14 @@ shape out ... adjust where our zoom center is to ensure each icon reads and on e
 The dark segment body and the small die go; each talent segment shows its perk's art, zoomed and clipped to the
 segment. Art NF14 supplies talent_fill.json (per perk, per location: center, scale, rotation) and bleed art; the port
 builds the clip (texture + UV transform, mask = segment polygon) when the NF14 sha lands. FWB33 item 2 is dropped.
+
+## 2026-12-10: RAIDCHK answer and overnight defaults (designer 3A follow-up)
+RAIDCHK (docs/handoff/gates/RAIDCHK.md): a sensible first-time placement holds the first raid with the HQ untouched on
+every start measured; the audit's campaign loss comes from weapons dealt undocked (an undocked weapon does not fire) and
+the weak starting pistols. No raid number needs tuning for the first raid to be survivable.
+OVERNIGHT default, designer to confirm: no rule change. The raid planner leads the player to dock every weapon (a
+"not docked: will not fire" mark on each undocked weapon and a warning before SEND IT while any is undocked) as part
+of audit M8. Alternative B (deal weapons already docked on their best socket) needs the designer.
+Flagged for the designer and the prototype: units that leak at a site stop are counted again at the HQ stop (jump
+start: 28 leaked at a stop that sent 21), which turns a lost site into a lost run. Port and prototype agree (raid
+goldens replay), so this is the prototype's rule; no change.
