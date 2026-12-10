@@ -81,7 +81,8 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	sv.add_child(view)
 	for i in BAKE_SETTLE_FRAMES:
 		if not is_instance_valid(host) or not host.is_inside_tree():  # FWB32: the fight scene left while the card baked (a fast capture / jack-out)
-			sv.queue_free()
+			if is_instance_valid(sv):
+				sv.queue_free()  # POLISH1: the host left and took the viewport with it
 			return null
 		await host.get_tree().process_frame
 	if not is_instance_valid(sv) or not sv.is_inside_tree():

@@ -3520,7 +3520,7 @@ func tier_for(city_quality: int) -> int:
 	"depth_steps": [1.0, 0.94, 0.86, 0.8, 0.72, 0.62]}
 ## R2b: the hover card's dock: kept pad px clear of the composed rooms and pins, tried every step px down each edge.
 ## key_w: the weight of the current, next and hovered rooms against any other room when no spot is free.
-@export var zr_e_kit_c_dock: Dictionary = {"pad": 12.0, "step": 24.0, "key_w": 50.0}
+@export var zr_e_kit_c_dock: Dictionary = {"pad": 12.0, "step": 24.0, "key_w": 50.0, "near_cover": 0.1}
 ## R2b: every node type's kit room kinds (its own first; the next, seeded, when a neighbour already shows that kind; the
 ## boss the vault), and the kit's host variants (tags.e7_place) a room may take by its zone and band row when a neighbour
 ## already shows its plain room.

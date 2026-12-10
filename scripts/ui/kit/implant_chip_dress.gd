@@ -107,7 +107,7 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 	var px: int = UiTheme.font_px(UiTheme.CAPTION)
 	var text: String = note_text(d, named)
 	if briefly:
-		text = "%s\n%s" % [TextDb.t(d, "display_name").to_upper(), brief(d)]
+		text = note_text(d, true)  # POLISH1 M10: the whole effect, never cut (the paper grows to it)
 		var widest: float = 0.0
 		for ln in text.split("\n"):
 			widest = maxf(widest, Palette.hand().get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
@@ -119,8 +119,11 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 	# PTC1: the note's height is measured at the text's own wrap width (a wrapped label's minimum size lagged, and the text ran
 	# past the paper)
 	var inner_w: float = w - POST_PAD * 2.0 - tuck_x
-	var th: float = Palette.hand().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, px).y
+	var th: float = Palette.hand().get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, px, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y  # the flags the label wraps with (AUTOWRAP_WORD_SMART)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override(&"line_spacing", 0)  # POLISH1 M10: the measure above has no leading, so the label is as tall as it measured
+	l.size = Vector2(inner_w, th)
+	th = maxf(th, l.get_minimum_size().y)  # POLISH1 M10: and never shorter than the label itself says it needs
 	l.size = Vector2(inner_w, th)
 	l.custom_minimum_size = l.size
 	var h: float = th + POST_PAD * 2.0 + tuck_y

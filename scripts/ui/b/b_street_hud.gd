@@ -357,8 +357,10 @@ func card_rect() -> Rect2:
 ## HUD's px, grown by zr_e_kit_c_dock.pad): down the right edge, then down the left edge, in steps of .step px, between
 ## the top margin and the controls (right) or the street map (left); none free, the spot with the least covered area,
 ## each rect's area times its weight (`weights`, parallel; none: 1; the view weighs the current, next and hovered
-## rooms zr_e_kit_c_dock.key_w). Returns the column's new top-left.
-func dock(blocked: Array[Rect2], vs: Vector2, weights: Array[float] = []) -> Vector2:
+## rooms zr_e_kit_c_dock.key_w). POLISH1 S2: `focus` (the card room's rect in the HUD's px; empty = none) docks the card
+## BESIDE that room first (right of it, else left, centered on it and kept inside the margins): taken when the other rooms
+## lose under zr_e_kit_c_dock.near_cover of the card's area, else the edge search above runs. Returns the column's new top-left.
+func dock(blocked: Array[Rect2], vs: Vector2, weights: Array[float] = [], focus: Rect2 = Rect2()) -> Vector2:
 	if _column == null or _card == null:
 		return Vector2.ZERO
 	var dk: Dictionary = CityView3D.CONFIG.zr_e_kit_c_dock
@@ -369,6 +371,11 @@ func dock(blocked: Array[Rect2], vs: Vector2, weights: Array[float] = []) -> Vec
 		grown.append(r.grow(float(dk["pad"])))
 	var right_floor: float = (_controls.position.y if _controls != null else vs.y) - BStreetLook.GAP
 	var left_floor: float = (_mini.position.y if _mini != null else vs.y) - BStreetLook.GAP
+	if focus.has_area():
+		var near: Vector2 = _dock_beside(focus, grown, w, ch, vs, right_floor, left_floor, float(dk["pad"]), float(dk["near_cover"]))
+		if near.x >= 0.0:
+			_column.position = near
+			return near
 	var best := Vector2(vs.x - w - BStreetLook.MARGIN, BStreetLook.MARGIN)
 	var best_a: float = INF
 	for side: int in [0, 1]:
@@ -390,6 +397,33 @@ func dock(blocked: Array[Rect2], vs: Vector2, weights: Array[float] = []) -> Vec
 				return best
 			y += float(dk["step"])
 	_column.position = best
+	return best
+
+
+## POLISH1 S2: the spot for the card (`w` x `ch`) beside `focus`: right of it, else left, vertically centered on it and clamped between
+## the margin and the floor of the side's panels. Returns (-1, -1) when neither side fits the view or both cover other rooms
+## (`grown`, ignoring the focus room itself) by more than `cover` of the card's area.
+func _dock_beside(focus: Rect2, grown: Array[Rect2], w: float, ch: float, vs: Vector2, right_floor: float, left_floor: float,
+		gap: float, cover: float) -> Vector2:
+	var best := Vector2(-1.0, -1.0)
+	var best_a: float = INF
+	for side: int in [0, 1]:
+		var x: float = focus.end.x + gap + 1.0 if side == 0 else focus.position.x - gap - 1.0 - w
+		if x < BStreetLook.MARGIN or x + w > vs.x - BStreetLook.MARGIN:
+			continue
+		var floor_y: float = right_floor if side == 0 else left_floor
+		var y: float = clampf(focus.get_center().y - ch * 0.5, BStreetLook.MARGIN, maxf(floor_y - ch, BStreetLook.MARGIN))
+		var c := Rect2(x, y, w, ch)
+		var a: float = 0.0
+		for r: Rect2 in grown:
+			if r.intersects(focus.grow(0.5)) and r.encloses(focus):
+				continue  # the focus room's own (grown) rect
+			a += r.intersection(c).get_area() if r.intersects(c) else 0.0
+		if a < best_a - 0.5:
+			best_a = a
+			best = Vector2(x, y)
+	if best_a > cover * w * ch:
+		return Vector2(-1.0, -1.0)
 	return best
 
 

@@ -95,9 +95,6 @@ func test_pen_description_is_short() -> void:
 ## PTD1 RW14: the reward page's post-it is a brief note: few words, sized to its text, tilted.
 func test_ptd1_brief_post_it_is_short_and_tilted() -> void:
 	var gs: BCampaignSession = BCampaignSession.new_campaign(2)
-	for id in gs.K.implants.keys():
-		var d: BImplantData = gs.K.implants[id] as BImplantData
-		assert_lte(ImplantChipDress.brief(d).split(" ", false).size(), ImplantChipDress.BRIEF_WORDS + 1, "few words: " + String(id))
 	var d1: BImplantData = gs.K.implants[gs.K.implants.keys()[0]] as BImplantData
 	var host := Control.new()
 	add_child_autofree(host)
