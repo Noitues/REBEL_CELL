@@ -25,6 +25,7 @@ $%d,$%d
 %d units reach our HQ this round: HQ -%d.,%d units reach our HQ this round: HQ -%d.
 %d way on,%d way on
 %d ways on,%d ways on
+%d weapons will not fire. Send anyway?,%d weapons will not fire. Send anyway?
 %dc,%dc
 %s    lv %d,%s    lv %d
 %s  %s  lv %d  deck %d  @ %s,%s  %s  lv %d  deck %d  @ %s
@@ -92,6 +93,7 @@ Integrity %d → %d"
 /root,/root
 1 PAYLOAD UPGRADED,1 STICKER UPGRADED
 1 turn,1 turn
+1 weapon will not fire. Send anyway?,1 weapon will not fire. Send anyway?
 1x,1x
 1x (full replay),1x (full replay)
 2x,2x
@@ -136,6 +138,8 @@ ATTACHMENT A,ATTACHMENT A
 ATTACHMENTS,ATTACHMENTS
 AUTHORIZED,AUTHORIZED
 AUTOCLAVE  PHASE %d,AUTOCLAVE  PHASE %d
+AUTOCLAVE HOLDS. The retry raid on the HQ is coming.,AUTOCLAVE HOLDS. The retry raid on the HQ is coming.
+AUTOCLAVE HOLDS. The runner is lost; the retry raid on the HQ is coming.,AUTOCLAVE HOLDS. The runner is lost; the retry raid on the HQ is coming.
 Abandon campaign,Abandon campaign
 Abandon run,Abandon run
 Abandon the campaign?,Abandon the campaign?
@@ -229,6 +233,7 @@ BCardData.b_card_flywheel.display_name,FLYWHEEL
 BCardData.b_card_focusedfire.display_name,FOCUSED FIRE
 BCardData.b_card_followup.display_name,FOLLOW-UP
 BCardData.b_card_foothold.display_name,FOOTHOLD
+BCardData.b_card_form.display_name,FORM
 BCardData.b_card_fortify.display_name,FORTIFY
 BCardData.b_card_fracture.display_name,FRACTURE
 BCardData.b_card_fusion.display_name,FUSION CORE
@@ -321,6 +326,7 @@ BCardData.b_card_timebomb.display_name,TIME BOMB
 BCardData.b_card_timelock.display_name,TIME LOCK
 BCardData.b_card_toll.display_name,TOLL
 BCardData.b_card_toxin.display_name,TOXIN
+BCardData.b_card_triage.display_name,TRIAGE
 BCardData.b_card_triangulate.display_name,TRIANGULATE
 BCardData.b_card_tripwire.display_name,TRIPWIRE
 BCardData.b_card_twin.display_name,TWIN BREACH
@@ -461,8 +467,12 @@ BImplantData.b_implant_autoloader.display_name,AUTOLOADER
 BImplantData.b_implant_autoloader.text,Autoloader: TURRETs and NODEs that fire from a sticker (not a pointer) deal 1 more. Build: FIRE.
 BImplantData.b_implant_backdoor.display_name,BACKDOOR
 BImplantData.b_implant_backdoor.text,"BREACH, OVERLOAD, SPLICE, DAISY CHAIN and SURGE can also target any corp segment with virus, next to yours or not."
+BImplantData.b_implant_ballast.display_name,BALLAST
+BImplantData.b_implant_ballast.text,One more free shield pip every fight.
 BImplantData.b_implant_blastdoors.display_name,BLAST DOORS
 BImplantData.b_implant_blastdoors.text,Blast doors: a GUARD blocks 1 more hit. Build: BLOCK.
+BImplantData.b_implant_bloodbank.display_name,BLOOD BANK
+BImplantData.b_implant_bloodbank.text,Health your segments pay for a sticker (OVERDRAW) is 1 less.
 BImplantData.b_implant_buffered.display_name,BUFFERED CACHE
 BImplantData.b_implant_buffered.text,Buffered cache: the 4th sticker you play each turn draws 1 (DRAW).
 BImplantData.b_implant_capacitor.display_name,CAPACITOR
@@ -472,17 +482,21 @@ BImplantData.b_implant_chainrx.text,Chain reactor: +1 energy for each segment yo
 BImplantData.b_implant_clusterpack.display_name,CLUSTER PACK
 BImplantData.b_implant_clusterpack.text,Cluster pack: the first area sticker you play each turn also leaves EXPOSED 1 on every corp segment (SPLASH).
 BImplantData.b_implant_cortex.display_name,OVERCLOCKED CORTEX
-BImplantData.b_implant_cortex.text,Overclocked cortex: start every fight with FOCUS 1.
+BImplantData.b_implant_cortex.text,"Overclocked cortex: the first time in a fight one of your segments fires twice in one turn, FOCUS 1."
+BImplantData.b_implant_cortex.text_old,Overclocked cortex: start every fight with FOCUS 1.
 BImplantData.b_implant_deadman.display_name,DEAD MAN'S SWITCH
 BImplantData.b_implant_deadman.text,"Dead man's switch: when the corp takes one of your segments at END TURN, that segment fires once for you first (the first one lost each END TURN)."
 BImplantData.b_implant_deepwell.display_name,DEEP WELL
-BImplantData.b_implant_deepwell.text,Deep well: +1 energy on the first turn of every fight (ENERGY).
+BImplantData.b_implant_deepwell.text,"Deep well: when you skip a sticker reward, your next fight starts with +2 energy (ENERGY)."
+BImplantData.b_implant_deepwell.text_old,Deep well: +1 energy on the first turn of every fight (ENERGY).
 BImplantData.b_implant_demolitions.display_name,DEMOLITIONS
 BImplantData.b_implant_demolitions.text,Demolitions: every DELAYED charge hits harder (+2 damage or integrity). Build: DELAY.
 BImplantData.b_implant_dossierchip.display_name,DOSSIER CHIP
-BImplantData.b_implant_dossierchip.text,Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).
+BImplantData.b_implant_dossierchip.text,Dossier chip: the first corp segment a pointer lands on in each fight is MARKED (MARK).
+BImplantData.b_implant_dossierchip.text_old,Dossier chip: the 2 corp segments with the least integrity start every fight MARKED (MARK).
 BImplantData.b_implant_emitter.display_name,SHROUD EMITTER
-BImplantData.b_implant_emitter.text,Shroud emitter: start every fight with SHROUD 2.
+BImplantData.b_implant_emitter.text,"Shroud emitter: each time the corp takes one of your segments, SHROUD 1."
+BImplantData.b_implant_emitter.text_old,Shroud emitter: start every fight with SHROUD 2.
 BImplantData.b_implant_etching.display_name,ETCHING ACID
 BImplantData.b_implant_etching.text,"Etching acid: CORRODE deals 1 more on every segment that has it (VIRUS, DELAY)."
 BImplantData.b_implant_failsafe.display_name,FAILSAFE
@@ -505,8 +519,12 @@ BImplantData.b_implant_hotstreak.display_name,HOT STREAK
 BImplantData.b_implant_hotstreak.text,Hot streak: when you take your 3rd segment in one turn: +2 energy and draw 2 (once a turn). Build: CHAIN.
 BImplantData.b_implant_ironhide.display_name,IRON HIDE
 BImplantData.b_implant_ironhide.text,"Iron hide: start every fight with PLATING 3, but your hand is 1 sticker smaller (BLOCK)."
+BImplantData.b_implant_lastline.display_name,LAST LINE
+BImplantData.b_implant_lastline.text,"When your last shield pip is lost, every segment of yours gains 2 block, kept through the corp's next turn."
 BImplantData.b_implant_ledgerchip.display_name,LEDGER CHIP
 BImplantData.b_implant_ledgerchip.text,Ledger chip: end a turn with 0 energy left and you get +1 energy next turn (ENERGY).
+BImplantData.b_implant_leech.display_name,LEECH LINE
+BImplantData.b_implant_leech.text,"When TOXIN turns a heal on a corp segment into damage, your weakest segment heals 1."
 BImplantData.b_implant_lens.display_name,EXPOSURE LENS
 BImplantData.b_implant_lens.text,Exposure lens: EXPOSED and WEAKENED you apply last 1 turn longer.
 BImplantData.b_implant_livewire.display_name,LIVE WIRE
@@ -532,15 +550,22 @@ BImplantData.b_implant_pilotlight.text,"Pilot light: every TURRET and NODE you o
 BImplantData.b_implant_plague.display_name,PLAGUE VECTOR
 BImplantData.b_implant_plague.text,Plague vector: your virus ticks on corp segments deal 1 more. Build: VIRUS.
 BImplantData.b_implant_plated.display_name,PLATED CHASSIS
-BImplantData.b_implant_plated.text,Plated chassis: start every fight with PLATING 1.
+BImplantData.b_implant_plated.text,"Plated chassis: each time a bench assist is used, PLATING 1."
+BImplantData.b_implant_plated.text_old,Plated chassis: start every fight with PLATING 1.
 BImplantData.b_implant_powercell.display_name,POWER CELL
 BImplantData.b_implant_powercell.text,Power cell: POWER stickers cost 1 less (never below 0). Build: POWER.
 BImplantData.b_implant_primed.display_name,PRIMED
 BImplantData.b_implant_primed.text,Primed: the first sticker you play each fight that takes a segment draws 2 stickers.
 BImplantData.b_implant_pyre.display_name,PYRE
 BImplantData.b_implant_pyre.text,Pyre: a virus tick deals 1 more on a segment with 3 or more virus (VIRUS).
+BImplantData.b_implant_quickchange.display_name,QUICK-CHANGE RIG
+BImplantData.b_implant_quickchange.text,The first mode sticker you play each turn draws 1.
+BImplantData.b_implant_reclaim.display_name,RECLAIM
+BImplantData.b_implant_reclaim.text,Retaking a segment the corp took from you restores one shield pip (once a fight).
 BImplantData.b_implant_regulator.display_name,REGULATOR
 BImplantData.b_implant_regulator.text,Regulator: the free-sticker limit is gone (zero-cost stickers stay free). Build: ENERGY.
+BImplantData.b_implant_remote.display_name,REMOTE
+BImplantData.b_implant_remote.text,HAYWIRE and PUPPET draw 1.
 BImplantData.b_implant_rootaccess.display_name,ROOT ACCESS
 BImplantData.b_implant_rootaccess.text,"Root access: SCRAMBLE, DISARM, SPOOF, LOCKDOWN and STALL draw 1. Build: DISABLE."
 BImplantData.b_implant_shaped.display_name,SHAPED CHARGES
@@ -548,11 +573,16 @@ BImplantData.b_implant_shaped.text,"Shaped charges: every area hit (OVERLOAD, SA
 BImplantData.b_implant_sleeper.display_name,SLEEPER CELL
 BImplantData.b_implant_sleeper.text,Sleeper cell: start every fight also owning the segment opposite your beachhead.
 BImplantData.b_implant_snapnudge.display_name,SNAP NUDGE
-BImplantData.b_implant_snapnudge.text,Snap nudge: NUDGE moves the spin to the next stop in that direction that arms a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.
+BImplantData.b_implant_snapnudge.text,Snap nudge: NUDGE moves the spin to the next stop in that direction that arms (corpAllAct: doubles) a corp type no pointer arms now (no such stop: a normal nudge). The preview names the type.
 BImplantData.b_implant_snare.display_name,SNARE
 BImplantData.b_implant_snare.text,"Snare: a corp segment you SCRAMBLE, DISARM or SIGNAL LOSS is WEAKENED 2 (DISABLE)."
+BImplantData.b_implant_spareparts.display_name,SPARE PARTS
+BImplantData.b_implant_spareparts.text,A segment of yours whose type you changed this turn heals 1 before it acts.
+BImplantData.b_implant_stray.display_name,STRAY VOLTAGE
+BImplantData.b_implant_stray.text,"The first time each turn a corp segment damages a corp segment, the segment that was hit gets 1 EXPOSED."
 BImplantData.b_implant_thorncoat.display_name,THORN COAT
-BImplantData.b_implant_thorncoat.text,Thorn coat: start every fight with THORNS 1.
+BImplantData.b_implant_thorncoat.text,"Thorn coat: each time a GUARD blocks a hit, THORNS 1 (at most 3 a fight)."
+BImplantData.b_implant_thorncoat.text_old,Thorn coat: start every fight with THORNS 1.
 BImplantData.b_implant_tracker.display_name,TRACKER
 BImplantData.b_implant_tracker.text,Tracker: every MARKED corp segment takes 1 damage at the start of each END TURN (ignores shields). Build: MARK.
 BImplantData.b_implant_viralload.display_name,VIRAL LOAD
@@ -563,6 +593,8 @@ BJunkData.b_junk_burn.display_name,BURN
 BJunkData.b_junk_burn.text,"Junk. Cannot be played. If it is in your hand at END TURN you lose 1 Integrity, then it goes to the discard. RECYCLE exhausts it for energy and stickers."
 BJunkData.b_junk_deadcode.display_name,DEAD CODE
 BJunkData.b_junk_deadcode.text,"Junk. Cannot be played and does nothing: it only fills a hand slot, then goes to the discard and comes round again. SWEEP, DEFRAG and RECYCLE exhaust it."
+BJunkData.b_junk_form.display_name,FORM
+BJunkData.b_junk_form.text,"INFORMED CONSENT fight only. Paperwork: does nothing, cannot be played. It is exhausted (gone for the fight) when you end a turn holding it. SWEEP, DEFRAG and RECYCLE turn it into value."
 BJunkData.b_junk_glitch.display_name,GLITCH
 BJunkData.b_junk_glitch.text,Junk. Cannot be played. Exhausted (gone for the fight) when you end a turn holding it. RECYCLE turns it into fuel.
 BJunkData.b_junk_handshake.display_name,HANDSHAKE
@@ -851,117 +883,101 @@ BStatusData.b_status_wall.text,"A bar between two neighboring corp segments for 
 BStatusData.b_status_weakened.display_name,WEAKENED
 BStatusData.b_status_weakened.text,Its protocol deals 1 less damage. Stacks = turns left; loses 1 each END TURN.
 BTalentData.b_talent_ap.display_name,AP ROUNDS
-BTalentData.b_talent_ap.text,Its hits ignore armor. Netrun: fights open with a virus on every corp segment.
+BTalentData.b_talent_ap.text,Its hits ignore armor.
 BTalentData.b_talent_bank.display_name,BANKER
-BTalentData.b_talent_bank.text,"Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop. Netrun: fights open with one more energy."
+BTalentData.b_talent_bank.text,"Raid interest cap +2 (once per crew): spend less, earn more; the credits come home to the Workshop."
 BTalentData.b_talent_combo.display_name,CHAIN RUNNER
 BTalentData.b_talent_combo.text,"Netrun: +1 energy for each segment you take, in every fight while this operator is in your crew (holders stack). Raid: +1 damage on every hit against a unit that was already hit this round."
 BTalentData.b_talent_cqb.display_name,CLOSE QUARTERS
-BTalentData.b_talent_cqb.text,"Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER. Netrun: fights open with EXPOSED on every corp segment (twice)."
+BTalentData.b_talent_cqb.text,"Sapper: +2 damage on hits within 1 cell of its own cell. Partners: BRAWLER (Shotgun, Monoblade, Flamer), BREACHER."
 BTalentData.b_talent_cross.display_name,CROSS-TRAINED
-BTalentData.b_talent_cross.text,Learns one more trait (named on the offer). Netrun: fights open with SHROUD.
+BTalentData.b_talent_cross.text,Learns one more trait (named on the offer).
 BTalentData.b_talent_dmg.display_name,HOLLOW POINTS
-BTalentData.b_talent_dmg.text,+1 damage per hit. Netrun: fights open with THORNS.
+BTalentData.b_talent_dmg.text,+1 damage per hit.
 BTalentData.b_talent_exec.display_name,EXECUTIONER
-BTalentData.b_talent_exec.text,A hit that leaves a unit at 2 hp or less kills it. Netrun: fights open with the weakest corp segment MARKED.
+BTalentData.b_talent_exec.text,A hit that leaves a unit at 2 hp or less kills it.
 BTalentData.b_talent_fort.display_name,FORTIFIER
-BTalentData.b_talent_fort.text,Barricades on nodes within 1 of its spot +3 hp. Netrun: fights open with PLATING.
+BTalentData.b_talent_fort.text,Barricades on nodes within 1 of its spot +3 hp.
 BTalentData.b_talent_haggle.display_name,HAGGLER
-BTalentData.b_talent_haggle.text,"Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys). Netrun: fights open with one more energy (twice)."
+BTalentData.b_talent_haggle.text,"Fixer: every weapon, device and mod in the raid shops costs 1 less (at least 1), once per crew. Partners: BANK, WIDE (many cheap buys)."
 BTalentData.b_talent_head.display_name,HEADHUNTER
-BTalentData.b_talent_head.text,Its first kill each round pays 2 credits. Netrun: fights open with one more energy.
+BTalentData.b_talent_head.text,Its first kill each round pays 2 credits.
 BTalentData.b_talent_holster.display_name,SECOND HOLSTER
-BTalentData.b_talent_holster.text,Holds one more weapon. Netrun: fights open with SHROUD.
+BTalentData.b_talent_holster.text,Holds one more weapon.
 BTalentData.b_talent_learn.display_name,FAST LEARNER
-BTalentData.b_talent_learn.text,Earns double XP. Netrun: fights open with SHROUD.
+BTalentData.b_talent_learn.text,Earns double XP.
 BTalentData.b_talent_mender.display_name,MENDER
-BTalentData.b_talent_mender.text,"Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER. Netrun: fights open with PLATING."
+BTalentData.b_talent_mender.text,"Fixer: every barricade within 2 cells of it mends 1 hp a tick (to the hp it had at the start of the round). Partners: FORTRESS (Bulwark Plate, Barrier Kit), a Repair Drone, FORTIFIER."
 BTalentData.b_talent_override.display_name,OVERRIDE
-BTalentData.b_talent_override.text,"+1 damage to a JAMMED unit, every hit. Netrun: fights open with a virus on every corp segment."
+BTalentData.b_talent_override.text,"+1 damage to a JAMMED unit, every hit."
 BTalentData.b_talent_overseer.display_name,OVERSEER
-BTalentData.b_talent_overseer.text,"Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE. Netrun: fights open with one more sticker in hand (twice)."
+BTalentData.b_talent_overseer.text,"Fixer: devices right next to it (the TINKER reach, 1 cell) work as if a TINKER stood beside them (MINE +3, SHOCK +2, TAR +1, SENTRY +1, a DECOY's first shot free). Counts once with TINKER. Partners: ENGINEER, KILLZONE."
 BTalentData.b_talent_pack.display_name,PACK RAT
-BTalentData.b_talent_pack.text,"Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare. Netrun: fights open with one more energy."
+BTalentData.b_talent_pack.text,"Keeps one more drafted weapon of any star at the end of a raid (a merged weapon is kept anyway, 1 per operator): it starts the next raid on it. With weapon lockers: its locker also holds one unequipped spare."
 BTalentData.b_talent_pierce.display_name,OVERPENETRATION
-BTalentData.b_talent_pierce.text,Each hit also deals 1 to every unit on the node behind the target. Netrun: fights open with EXPOSED on every corp segment.
+BTalentData.b_talent_pierce.text,Each hit also deals 1 to every unit on the node behind the target.
 BTalentData.b_talent_quick.display_name,QUICK DRAW
-BTalentData.b_talent_quick.text,One more action on tick 1. Netrun: fights open with THORNS.
+BTalentData.b_talent_quick.text,One more action on tick 1.
 BTalentData.b_talent_rangefinder.display_name,RANGE FINDER
-BTalentData.b_talent_rangefinder.text,"Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT. Netrun: fights open with the weakest corp segment MARKED (twice)."
+BTalentData.b_talent_rangefinder.text,"Gunner: no LONG-band damage penalty at any reach. Partners: NEST (Rail Rifle, Long Rifle, Marksman Rifle), LONG SHOT."
 BTalentData.b_talent_reach.display_name,LONG ARM
-BTalentData.b_talent_reach.text,+1 reach. Netrun: fights open with one more sticker in hand.
+BTalentData.b_talent_reach.text,+1 reach.
 BTalentData.b_talent_reson.display_name,RESONANCE
-BTalentData.b_talent_reson.text,Its splash hits deal +1 for each other unit on the node (up to +3). Netrun: fights open with EXPOSED on every corp segment.
+BTalentData.b_talent_reson.text,Its splash hits deal +1 for each other unit on the node (up to +3).
 BTalentData.b_talent_scope.display_name,LONG SHOT
-BTalentData.b_talent_scope.text,+2 damage on hits at 4 or more nodes from the target. Netrun: fights open with the weakest corp segment MARKED.
+BTalentData.b_talent_scope.text,+2 damage on hits at 4 or more nodes from the target.
 BTalentData.b_talent_shot.display_name,EXTRA MAG
-BTalentData.b_talent_shot.text,+1 shot for each shooting weapon. Netrun: fights open with THORNS.
+BTalentData.b_talent_shot.text,+1 shot for each shooting weapon.
 BTalentData.b_talent_shrapnel.display_name,SHRAPNEL
-BTalentData.b_talent_shrapnel.text,"Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION. Netrun: fights open with EXPOSED on every corp segment (twice)."
+BTalentData.b_talent_shrapnel.text,"Sapper: its splash and blast damage +2. Partners: KILLZONE (GL, Flamer, Mortar Tube, Shaped Charge), DEMOLITION."
 BTalentData.b_talent_signal.display_name,SIGNAL BOOST
-BTalentData.b_talent_signal.text,Jams +1 and jam reach +1. Netrun: fights open with WEAKENED on every corp segment.
+BTalentData.b_talent_signal.text,Jams +1 and jam reach +1.
 BTalentData.b_talent_skeet.display_name,SKEET
-BTalentData.b_talent_skeet.text,+2 damage on flying and fast units. Netrun: fights open with the weakest corp segment MARKED.
+BTalentData.b_talent_skeet.text,+2 damage on flying and fast units.
 BTalentData.b_talent_star.display_name,STAR POWER
-BTalentData.b_talent_star.text,Its weapons count one star higher. Netrun: fights open with SHROUD.
+BTalentData.b_talent_star.text,Its weapons count one star higher.
 BTalentData.b_talent_static.display_name,STATIC BURST
-BTalentData.b_talent_static.text,"Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE. Netrun: fights open with a virus on every corp segment (twice)."
+BTalentData.b_talent_static.text,"Hacker: each unit its jam hits also takes 2 (ignores armor). Partners: LOCKDOWN (Jammer Rig, Arc), BLACKOUT, OVERRIDE."
 BTalentData.b_talent_swarmtac.display_name,SWARM TACTICS
-BTalentData.b_talent_swarmtac.text,"Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER. Netrun: fights open with FOCUS (twice)."
+BTalentData.b_talent_swarmtac.text,"Hacker: its AUTO weapons fire +1 shot for each other operator within 2 cells who holds an AUTO weapon (up to +3). Partners: WIDE (SMG, Lane Gun, Bounty Carbine), VOLLEY, a SPOTTER."
 BTalentData.b_talent_tank.display_name,TANK BUSTER
-BTalentData.b_talent_tank.text,+2 damage on Heavies and Riots. Netrun: fights open with the weakest corp segment MARKED.
+BTalentData.b_talent_tank.text,+2 damage on Heavies and Riots.
 BTalentData.b_talent_trainer.display_name,TRAINER
-BTalentData.b_talent_trainer.text,"Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build. Netrun: fights open with SHROUD."
+BTalentData.b_talent_trainer.text,"Every fielded operator earns +1 XP a round. Partners: LEARN, the training sink, a long campaign build."
 BTalentData.b_talent_vethands.display_name,VETERAN HANDS
-BTalentData.b_talent_vethands.text,"Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink. Netrun: fights open with SHROUD (twice)."
+BTalentData.b_talent_vethands.text,"Gunner: +1 damage a hit per star above 1 of the weapon (a star 3 weapon +2, a star 4 +3). Partners: TALL, STAR POWER, a MASTER, the merge sink."
 BTalentData.b_talent_w_acid.display_name,ACID TIPS
-BTalentData.b_talent_w_acid.text,Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2). Netrun: fights open with a virus on every corp segment.
-BTalentData.b_talent_w_acid.text_old,Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).
+BTalentData.b_talent_w_acid.text,Enhancer (SHRED): +1 damage to a unit already hit this round for each SHRED talent it touches (up to 2).
 BTalentData.b_talent_w_chain.display_name,CHAIN SEAM
-BTalentData.b_talent_w_chain.text,Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains). Netrun: fights open with SHROUD.
-BTalentData.b_talent_w_chain.text_old,Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).
+BTalentData.b_talent_w_chain.text,Two overlapping talents whose raid roles form a chain: +1 damage per hit for this operative (up to 3 chains).
 BTalentData.b_talent_w_deadshot.display_name,DEADSHOT
-BTalentData.b_talent_w_deadshot.text,Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it. Netrun: fights open with the weakest corp segment MARKED (twice).
-BTalentData.b_talent_w_deadshot.text_old,Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.
+BTalentData.b_talent_w_deadshot.text,Gunner signature: +2 damage on hits at 4 or more nodes from the target; a hit that leaves a unit at 2 hp or less kills it.
 BTalentData.b_talent_w_edge.display_name,SHARP EDGE
-BTalentData.b_talent_w_edge.text,Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2). Netrun: fights open with THORNS.
-BTalentData.b_talent_w_edge.text_old,Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).
+BTalentData.b_talent_w_edge.text,Enhancer (DAMAGE): +1 damage per hit for each DAMAGE talent it touches (up to 2).
 BTalentData.b_talent_w_foreman.display_name,FOREMAN
-BTalentData.b_talent_w_foreman.text,Fixer signature: barricades on nodes within 2 of its spot +2 hp. Netrun: fights open with PLATING (twice).
-BTalentData.b_talent_w_foreman.text_old,Fixer signature: barricades on nodes within 2 of its spot +2 hp.
+BTalentData.b_talent_w_foreman.text,Fixer signature: barricades on nodes within 2 of its spot +2 hp.
 BTalentData.b_talent_w_fuse.display_name,SHORT FUSE
-BTalentData.b_talent_w_fuse.text,Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2). Netrun: fights open with EXPOSED on every corp segment.
-BTalentData.b_talent_w_fuse.text_old,Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).
+BTalentData.b_talent_w_fuse.text,Enhancer (BOMBARD): splash damage +1 for each BOMBARD talent it touches (up to 2).
 BTalentData.b_talent_w_ghost.display_name,GHOST HAND
-BTalentData.b_talent_w_ghost.text,"Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit. Netrun: fights open with WEAKENED on every corp segment (twice)."
-BTalentData.b_talent_w_ghost.text_old,"Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
+BTalentData.b_talent_w_ghost.text,"Hacker signature: jams +1 and +2 damage to a JAMMED unit, every hit."
 BTalentData.b_talent_w_patch.display_name,PATCH KIT
-BTalentData.b_talent_w_patch.text,Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2). Netrun: fights open with PLATING.
-BTalentData.b_talent_w_patch.text_old,Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).
+BTalentData.b_talent_w_patch.text,Enhancer (MEND): barricades within 2 of it mend +1 hp a tick for each MEND talent it touches (up to 2).
 BTalentData.b_talent_w_relay.display_name,RELAY
-BTalentData.b_talent_w_relay.text,Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2). Netrun: fights open with one more sticker in hand.
-BTalentData.b_talent_w_relay.text_old,Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).
+BTalentData.b_talent_w_relay.text,Enhancer (SUPPORT): +1 reach for each SUPPORT talent it touches (up to 2).
 BTalentData.b_talent_w_rig.display_name,RIG
-BTalentData.b_talent_w_rig.text,Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2). Netrun: fights open with SHROUD.
-BTalentData.b_talent_w_rig.text_old,Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).
+BTalentData.b_talent_w_rig.text,Enhancer (KIT): +1 armor against suppression for each KIT talent it touches (up to 2).
 BTalentData.b_talent_w_sandbag.display_name,SANDBAGS
-BTalentData.b_talent_w_sandbag.text,Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2). Netrun: fights open with PLATING.
-BTalentData.b_talent_w_sandbag.text_old,Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).
+BTalentData.b_talent_w_sandbag.text,Enhancer (BLOCK): barricades on nodes within 1 of its spot +1 hp for each BLOCK talent it touches (up to 2).
 BTalentData.b_talent_w_spike.display_name,JAM SPIKE
-BTalentData.b_talent_w_spike.text,Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2). Netrun: fights open with WEAKENED on every corp segment.
-BTalentData.b_talent_w_spike.text_old,Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).
+BTalentData.b_talent_w_spike.text,Enhancer (SLOW): each unit its jam hits takes 1 more for each SLOW talent it touches (up to 2).
 BTalentData.b_talent_w_till.display_name,TILL
-BTalentData.b_talent_w_till.text,Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2). Netrun: fights open with one more energy.
-BTalentData.b_talent_w_till.text_old,Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).
+BTalentData.b_talent_w_till.text,Enhancer (ECON): each kill pays +1 credit for each ECON talent it touches (up to 2).
 BTalentData.b_talent_w_tracer.display_name,TRACER
-BTalentData.b_talent_w_tracer.text,Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2). Netrun: fights open with the weakest corp segment MARKED.
-BTalentData.b_talent_w_tracer.text_old,Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).
+BTalentData.b_talent_w_tracer.text,Enhancer (SNIPE): +1 damage on hits at 4 or more nodes for each SNIPE talent it touches (up to 2).
 BTalentData.b_talent_w_trigger.display_name,HAIR TRIGGER
-BTalentData.b_talent_w_trigger.text,Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2). Netrun: fights open with THORNS.
-BTalentData.b_talent_w_trigger.text_old,Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).
+BTalentData.b_talent_w_trigger.text,Enhancer (DAMAGE): one more action on tick 1 for each DAMAGE talent it touches (up to 2).
 BTalentData.b_talent_w_wreck.display_name,WRECKING CREW
-BTalentData.b_talent_w_wreck.text,Sapper signature: +1 damage per hit and one more action on tick 1. Netrun: fights open with THORNS (twice).
-BTalentData.b_talent_w_wreck.text_old,Sapper signature: +1 damage per hit and one more action on tick 1.
+BTalentData.b_talent_w_wreck.text,Sapper signature: +1 damage per hit and one more action on tick 1.
 BTraitData.b_trait_brawler.display_name,BRAWLER
 BTraitData.b_trait_brawler.text,+1 damage on units within 1 cell of its cell.
 BTraitData.b_trait_coolhand.display_name,COOL HAND
@@ -1289,7 +1305,6 @@ Cycles,Cycles
 DAEMON,DAEMON
 DE-ORBITED,DE-ORBITED
 DECK,DECK
-DEFEAT,DEFEAT
 DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 DEFLECT HEAT,DEFLECT HEAT
@@ -1403,6 +1418,263 @@ Flame: a Heat objective Site. Clearing it lowers Heat.,Flame: a Heat objective S
 Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at most 3 flashes a second. On by default.)
 Free nudge,Free nudge
 Fullscreen,Fullscreen
+FwCardData.fw_card_aim.display_name,AIM
+FwCardData.fw_card_all.display_name,TARGET ALL
+FwCardData.fw_card_amp.display_name,AMP
+FwCardData.fw_card_amplifier.display_name,AMPLIFIER
+FwCardData.fw_card_anchor.display_name,ANCHOR
+FwCardData.fw_card_battery.display_name,BATTERY
+FwCardData.fw_card_belt.display_name,BELT FEED
+FwCardData.fw_card_blackout.display_name,BLACKOUT
+FwCardData.fw_card_blast.display_name,BLAST
+FwCardData.fw_card_bomb.display_name,TIME BOMB
+FwCardData.fw_card_bootstrap.display_name,BOOTSTRAP
+FwCardData.fw_card_brand.display_name,SPREADING BRAND
+FwCardData.fw_card_breach.display_name,BREACH
+FwCardData.fw_card_bulwark.display_name,BULWARK
+FwCardData.fw_card_capacitor.display_name,CAPACITOR
+FwCardData.fw_card_carrier.display_name,CARRIER
+FwCardData.fw_card_cascade.display_name,CASCADE
+FwCardData.fw_card_corrode.display_name,CORRODE
+FwCardData.fw_card_counter.display_name,COUNTERMEASURE
+FwCardData.fw_card_deadair.display_name,DEAD AIR
+FwCardData.fw_card_deadhand.display_name,DEAD HAND
+FwCardData.fw_card_deadline.display_name,DEADLINE
+FwCardData.fw_card_deepscan.display_name,DEEP SCAN
+FwCardData.fw_card_delay.display_name,DELAY
+FwCardData.fw_card_detonate.display_name,DETONATE
+FwCardData.fw_card_doubletap.display_name,DOUBLE TAP
+FwCardData.fw_card_drain.display_name,DRAIN
+FwCardData.fw_card_echo.display_name,ECHO CHAMBER
+FwCardData.fw_card_execute.display_name,EXECUTE
+FwCardData.fw_card_exploit.display_name,EXPLOIT
+FwCardData.fw_card_exposed.display_name,EXPOSED
+FwCardData.fw_card_feedback.display_name,FEEDBACK
+FwCardData.fw_card_firenow.display_name,FIRE NOW
+FwCardData.fw_card_firestorm.display_name,FIRESTORM
+FwCardData.fw_card_firststrike.display_name,FIRST STRIKE
+FwCardData.fw_card_focus.display_name,FOCUS
+FwCardData.fw_card_followup.display_name,FOLLOW-UP
+FwCardData.fw_card_fortify.display_name,FORTIFY
+FwCardData.fw_card_glitch.display_name,GLITCH
+FwCardData.fw_card_hardwire.display_name,HARDWIRE
+FwCardData.fw_card_haywire.display_name,HAYWIRE
+FwCardData.fw_card_hot.display_name,HOT
+FwCardData.fw_card_incubate.display_name,INCUBATE
+FwCardData.fw_card_jam.display_name,JAM
+FwCardData.fw_card_killlist.display_name,KILL LIST
+FwCardData.fw_card_kwall.display_name,KINETIC WALL
+FwCardData.fw_card_lifeline.display_name,LIFELINE
+FwCardData.fw_card_lockon.display_name,LOCK-ON
+FwCardData.fw_card_mark.display_name,MARK
+FwCardData.fw_card_masterkey.display_name,MASTER KEY
+FwCardData.fw_card_medic.display_name,FIELD MEDIC
+FwCardData.fw_card_momentum.display_name,MOMENTUM
+FwCardData.fw_card_nexus.display_name,CROSSFIRE NEXUS
+FwCardData.fw_card_nudge.display_name,NUDGE
+FwCardData.fw_card_overclock.display_name,OVERCLOCK
+FwCardData.fw_card_overdraw.display_name,OVERDRAW
+FwCardData.fw_card_overdrive.display_name,OVERDRIVE
+FwCardData.fw_card_paint.display_name,PAINT
+FwCardData.fw_card_payload.display_name,STICKER
+FwCardData.fw_card_plagueheart.display_name,PLAGUE HEART
+FwCardData.fw_card_probe.display_name,PROBE
+FwCardData.fw_card_puppet.display_name,PUPPET
+FwCardData.fw_card_rampage.display_name,RAMPAGE
+FwCardData.fw_card_range.display_name,RANGE
+FwCardData.fw_card_recycle.display_name,RECYCLE
+FwCardData.fw_card_reflect.display_name,REFLECT
+FwCardData.fw_card_salvo.display_name,SALVO
+FwCardData.fw_card_scramble.display_name,SCRAMBLE
+FwCardData.fw_card_shortcircuit.display_name,SHORT CIRCUIT
+FwCardData.fw_card_sideeffect.display_name,SIDE EFFECT
+FwCardData.fw_card_sigmode.display_name,SIGNAL MODE
+FwCardData.fw_card_solder.display_name,SOLDER
+FwCardData.fw_card_spike.display_name,SPIKE
+FwCardData.fw_card_spoils.display_name,SPOILS
+FwCardData.fw_card_surge.display_name,SURGE X
+FwCardData.fw_card_thorns.display_name,THORNS
+FwCardData.fw_card_toxin.display_name,TOXIN
+FwCardData.fw_card_triage.display_name,TRIAGE
+FwCardData.fw_card_tsuite.display_name,TARGETING SUITE
+FwCardData.fw_card_turret.display_name,TURRET MODE
+FwCardData.fw_card_twinsoul.display_name,TWIN SOUL
+FwCardData.fw_card_uline.display_name,UNBROKEN LINE
+FwCardData.fw_card_virus.display_name,VIRUS
+FwCardData.fw_card_wallmode.display_name,WALL MODE
+FwCardData.fw_card_weakened.display_name,WEAKENED
+FwCardData.fw_card_wideband.display_name,WIDE BAND
+FwCardData.fw_card_wildfire.display_name,WILDFIRE
+FwEnemyData.fw_enemy_contra.display_name,CONTRAINDICATION
+FwEnemyData.fw_enemy_crash.display_name,CRASH CART
+FwEnemyData.fw_enemy_firebreak.display_name,FIREBREAK
+FwEnemyData.fw_enemy_intake.display_name,INTAKE DAEMON
+FwEnemyData.fw_enemy_lifesup.display_name,LIFE SUPPORT
+FwEnemyData.fw_enemy_purge.display_name,PURGE WARD
+FwEnemyData.fw_enemy_scar.display_name,SCAR TISSUE
+FwEnemyData.fw_enemy_sedate.display_name,SEDATION WARD
+FwEnemyData.fw_enemy_sepsis.display_name,SEPSIS CLUSTER
+FwEnemyData.fw_enemy_strike.display_name,PREVENTATIVE CARE
+FwEnemyData.fw_enemy_warden.display_name,QUARANTINE WARDEN
+FwFamilyData.fw_family_block.display_name,REFLECT
+FwFamilyData.fw_family_chain.display_name,FOLLOW-UP
+FwFamilyData.fw_family_delay.display_name,DELAY
+FwFamilyData.fw_family_disable.display_name,JAM
+FwFamilyData.fw_family_drain.display_name,DRAIN
+FwFamilyData.fw_family_fire.display_name,HOT
+FwFamilyData.fw_family_haywire.display_name,HAYWIRE
+FwFamilyData.fw_family_mark.display_name,MARK
+FwFamilyData.fw_family_pointer.display_name,AIM
+FwFamilyData.fw_family_rewire.display_name,REWIRE
+FwFamilyData.fw_family_splash.display_name,BLAST
+FwFamilyData.fw_family_virus.display_name,VIRUS
+FwPerkData.fw_perk_after.display_name,AFTERSHOCK
+FwPerkData.fw_perk_ap.display_name,AP ROUNDS
+FwPerkData.fw_perk_badw.display_name,BAD WIRING
+FwPerkData.fw_perk_bank.display_name,BANKER
+FwPerkData.fw_perk_chainb.display_name,CHAIN BLAST
+FwPerkData.fw_perk_combo.display_name,CHAIN RUNNER
+FwPerkData.fw_perk_cqb.display_name,BLAST
+FwPerkData.fw_perk_cross.display_name,CROSS-TRAINED
+FwPerkData.fw_perk_deep.display_name,DEEP CUT
+FwPerkData.fw_perk_dmg.display_name,HOLLOW POINTS
+FwPerkData.fw_perk_exec.display_name,EXECUTIONER
+FwPerkData.fw_perk_far.display_name,FAR EDGE
+FwPerkData.fw_perk_fort.display_name,FORTIFIER
+FwPerkData.fw_perk_fresh.display_name,FRESH RECRUIT
+FwPerkData.fw_perk_haggle.display_name,DRAIN
+FwPerkData.fw_perk_handoff.display_name,HANDOFF
+FwPerkData.fw_perk_head.display_name,HEADHUNTER
+FwPerkData.fw_perk_holster.display_name,SECOND HOLSTER
+FwPerkData.fw_perk_i_acidtip.display_name,ACID TIP
+FwPerkData.fw_perk_i_antibody.display_name,ANTIBODY
+FwPerkData.fw_perk_i_autodoc.display_name,AUTO-DOC
+FwPerkData.fw_perk_i_autoloader.display_name,AUTOLOADER
+FwPerkData.fw_perk_i_backdoor.display_name,BACKDOOR
+FwPerkData.fw_perk_i_ballast.display_name,BALLAST
+FwPerkData.fw_perk_i_blastdoors.display_name,BLAST DOORS
+FwPerkData.fw_perk_i_bloodbank.display_name,BLOOD BANK
+FwPerkData.fw_perk_i_buffered.display_name,BUFFERED CACHE
+FwPerkData.fw_perk_i_capacitor.display_name,CAPACITOR
+FwPerkData.fw_perk_i_chainrx.display_name,CHAIN REACTOR
+FwPerkData.fw_perk_i_clusterpack.display_name,CLUSTER PACK
+FwPerkData.fw_perk_i_cortex.display_name,OVERCLOCKED CORTEX
+FwPerkData.fw_perk_i_deadman.display_name,DEAD MAN'S SWITCH
+FwPerkData.fw_perk_i_deepwell.display_name,DEEP WELL
+FwPerkData.fw_perk_i_demolitions.display_name,DEMOLITIONS
+FwPerkData.fw_perk_i_dossierchip.display_name,DOSSIER CHIP
+FwPerkData.fw_perk_i_emitter.display_name,SHROUD EMITTER
+FwPerkData.fw_perk_i_etching.display_name,ETCHING ACID
+FwPerkData.fw_perk_i_failsafe.display_name,FAILSAFE
+FwPerkData.fw_perk_i_filter.display_name,TRASH FILTER
+FwPerkData.fw_perk_i_fusewire.display_name,FUSE WIRE
+FwPerkData.fw_perk_i_ghostptr.display_name,GHOST POINTER
+FwPerkData.fw_perk_i_gyrostab.display_name,GYRO STABILIZER
+FwPerkData.fw_perk_i_hairtrigger.display_name,HAIR TRIGGER
+FwPerkData.fw_perk_i_heatsink.display_name,HEATSINK
+FwPerkData.fw_perk_i_hollowpoint.display_name,HOLLOW POINT
+FwPerkData.fw_perk_i_hotstreak.display_name,HOT STREAK
+FwPerkData.fw_perk_i_ironhide.display_name,IRON HIDE
+FwPerkData.fw_perk_i_lastline.display_name,LAST LINE
+FwPerkData.fw_perk_i_ledgerchip.display_name,LEDGER CHIP
+FwPerkData.fw_perk_i_leech.display_name,LEECH LINE
+FwPerkData.fw_perk_i_lens.display_name,EXPOSURE LENS
+FwPerkData.fw_perk_i_livewire.display_name,LIVE WIRE
+FwPerkData.fw_perk_i_longnudge.display_name,LONG NUDGE
+FwPerkData.fw_perk_i_marksman.display_name,MARKSMAN CHIP
+FwPerkData.fw_perk_i_momcell.display_name,MOMENTUM CELL
+FwPerkData.fw_perk_i_neural.display_name,NEURAL CACHE
+FwPerkData.fw_perk_i_overcharge.display_name,OVERCHARGE
+FwPerkData.fw_perk_i_overseer.display_name,OVERSEER
+FwPerkData.fw_perk_i_overvolt.display_name,OVERVOLT
+FwPerkData.fw_perk_i_parallax.display_name,PARALLAX
+FwPerkData.fw_perk_i_pilotlight.display_name,PILOT LIGHT
+FwPerkData.fw_perk_i_plague.display_name,PLAGUE VECTOR
+FwPerkData.fw_perk_i_plated.display_name,PLATED CHASSIS
+FwPerkData.fw_perk_i_powercell.display_name,POWER CELL
+FwPerkData.fw_perk_i_primed.display_name,PRIMED
+FwPerkData.fw_perk_i_pyre.display_name,PYRE
+FwPerkData.fw_perk_i_quickchange.display_name,QUICK-CHANGE RIG
+FwPerkData.fw_perk_i_reclaim.display_name,RECLAIM
+FwPerkData.fw_perk_i_regulator.display_name,REGULATOR
+FwPerkData.fw_perk_i_remote.display_name,REMOTE
+FwPerkData.fw_perk_i_rootaccess.display_name,ROOT ACCESS
+FwPerkData.fw_perk_i_shaped.display_name,SHAPED CHARGES
+FwPerkData.fw_perk_i_sleeper.display_name,SLEEPER CELL
+FwPerkData.fw_perk_i_snapnudge.display_name,SNAP NUDGE
+FwPerkData.fw_perk_i_snare.display_name,SNARE
+FwPerkData.fw_perk_i_spareparts.display_name,SPARE PARTS
+FwPerkData.fw_perk_i_stray.display_name,STRAY VOLTAGE
+FwPerkData.fw_perk_i_thorncoat.display_name,THORN COAT
+FwPerkData.fw_perk_i_tracker.display_name,TRACKER
+FwPerkData.fw_perk_i_viralload.display_name,VIRAL LOAD
+FwPerkData.fw_perk_i_zeroday.display_name,ZERO DAY
+FwPerkData.fw_perk_learn.display_name,FAST LEARNER
+FwPerkData.fw_perk_mender.display_name,MENDER
+FwPerkData.fw_perk_necro.display_name,NECROSIS
+FwPerkData.fw_perk_override.display_name,OVERRIDE
+FwPerkData.fw_perk_overseer.display_name,REWIRE
+FwPerkData.fw_perk_pack.display_name,PACK RAT
+FwPerkData.fw_perk_pierce.display_name,OVERPENETRATION
+FwPerkData.fw_perk_quick.display_name,QUICK DRAW
+FwPerkData.fw_perk_rangefinder.display_name,AIM
+FwPerkData.fw_perk_reach.display_name,LONG ARM
+FwPerkData.fw_perk_redline.display_name,RED LINE
+FwPerkData.fw_perk_refit.display_name,FIELD REFIT
+FwPerkData.fw_perk_reson.display_name,RESONANCE
+FwPerkData.fw_perk_retool.display_name,RETOOL
+FwPerkData.fw_perk_scope.display_name,LONG SHOT
+FwPerkData.fw_perk_shortf.display_name,SHORT FUSE
+FwPerkData.fw_perk_shot.display_name,EXTRA MAG
+FwPerkData.fw_perk_shrapnel.display_name,DELAY
+FwPerkData.fw_perk_signal.display_name,SIGNAL BOOST
+FwPerkData.fw_perk_skeet.display_name,SKEET
+FwPerkData.fw_perk_star.display_name,STAR POWER
+FwPerkData.fw_perk_static.display_name,JAM
+FwPerkData.fw_perk_steady.display_name,STEADY
+FwPerkData.fw_perk_swarmtac.display_name,MARK
+FwPerkData.fw_perk_tank.display_name,TANK BUSTER
+FwPerkData.fw_perk_trainer.display_name,TRAINER
+FwPerkData.fw_perk_transf.display_name,TRANSFUSION
+FwPerkData.fw_perk_u_block.display_name,KINETIC WALL
+FwPerkData.fw_perk_u_chain.display_name,UNBROKEN LINE
+FwPerkData.fw_perk_u_dead.display_name,DEAD HAND
+FwPerkData.fw_perk_u_disable.display_name,DEAD AIR
+FwPerkData.fw_perk_u_double.display_name,DOUBLE TAP
+FwPerkData.fw_perk_u_echo.display_name,ECHO CHAMBER
+FwPerkData.fw_perk_u_energy.display_name,FIRST STRIKE
+FwPerkData.fw_perk_u_fire.display_name,CROSSFIRE NEXUS
+FwPerkData.fw_perk_u_key.display_name,MASTER KEY
+FwPerkData.fw_perk_u_mark.display_name,SPREADING BRAND
+FwPerkData.fw_perk_u_plague.display_name,PLAGUE HEART
+FwPerkData.fw_perk_u_ptr.display_name,TARGETING SUITE
+FwPerkData.fw_perk_u_splash.display_name,WILDFIRE
+FwPerkData.fw_perk_u_twice.display_name,TWIN SOUL
+FwPerkData.fw_perk_vethands.display_name,HOT
+FwPerkData.fw_perk_w_acid.display_name,ACID
+FwPerkData.fw_perk_w_deadshot.display_name,FOLLOW-UP
+FwPerkData.fw_perk_w_edge.display_name,EDGE
+FwPerkData.fw_perk_w_foreman.display_name,REFLECT
+FwPerkData.fw_perk_w_fuse.display_name,FUSE
+FwPerkData.fw_perk_w_ghost.display_name,HAYWIRE
+FwPerkData.fw_perk_w_patch.display_name,PATCH
+FwPerkData.fw_perk_w_relay.display_name,RELAY
+FwPerkData.fw_perk_w_rig.display_name,RIG
+FwPerkData.fw_perk_w_sandbag.display_name,SANDBAG
+FwPerkData.fw_perk_w_spike.display_name,SPIKE
+FwPerkData.fw_perk_w_till.display_name,TILL
+FwPerkData.fw_perk_w_tracer.display_name,TRACER
+FwPerkData.fw_perk_w_trigger.display_name,TRIGGER
+FwPerkData.fw_perk_w_wreck.display_name,VIRUS
+FwPerkData.fw_perk_warm.display_name,WARM BARREL
+FwTargetData.fw_target_tg_any_wedge.text,"the four mode cards: one of your wedges not already that type (buff), or a corp wedge that is not that type and holds no corp mode yet (one turn)"
+FwTargetData.fw_target_tg_corp_wedge.text,any corp wedge
+FwTargetData.fw_target_tg_haywire_wedge.text,a corp wedge with HAYWIRE > 0
+FwTargetData.fw_target_tg_near_needle.text,any wedge one step from a needle (NUDGE turns the wheel so it is under it)
+FwTargetData.fw_target_tg_no_target.text,no wedge (index -1). A power already in play cannot be played again
+FwTargetData.fw_target_tg_own_wedge.text,"one of your wedges (every buff; FORTIFY, FIRE NOW, TRIAGE, HARDWIRE). Extra limits: only_on type; a mode card not on a wedge already of that type; TRIAGE not on the core or a full wedge; OVERDRAW needs more than CFG.overdraw health and not the core; FIRE NOW not on a just-taken wedge; HARDWIRE not twice"
+FwTargetData.fw_target_tg_threat_wedge.text,a corp wedge under a needle
+FwTargetData.fw_target_tg_weak_corp_wedge.text,a corp wedge with health below CFG.execHp (EXECUTE)
 G  GO,G  GO
 G  GO     move up to %s,G  GO     move up to %s
 GIVES  %s,GIVES  %s
@@ -1458,6 +1730,7 @@ HQ WORKSHOP,HQ WORKSHOP
 HQ crew only,HQ crew only
 HQ integrity: at 0 the campaign is lost.,HQ integrity: at 0 the campaign is lost.
 HQ is at full integrity.,HQ is at full integrity.
+"HQ retry: one more wave, bigger waves","HQ retry: one more wave, bigger waves"
 HQ safe,HQ safe
 "HQ took %d damage, repaired to %d/%d, the cell held on","HQ took %d damage, repaired to %d/%d, the cell held on"
 "HQ took %d damage, the cell held on","HQ took %d damage, the cell held on"
@@ -1985,6 +2258,7 @@ NEXT TURN %d,NEXT TURN %d
 NO OFFER,NO OFFER
 NO RAID,NO RAID
 NO SIGNAL,NO SIGNAL
+NOT DOCKED: WILL NOT FIRE,NOT DOCKED: WILL NOT FIRE
 NOT PLACED,NOT PLACED
 NOTE + CLOSE,NOTE + CLOSE
 NOTE + PURSUE,NOTE + PURSUE
@@ -2022,6 +2296,7 @@ No wedge to use it on.,No wedge to use it on.
 No. %s,No. %s
 "No. %s, closed after raid %d","No. %s, closed after raid %d"
 Nobody evacuates in this raid.,Nobody evacuates in this raid.
+Not a cell. Click a lit one.,Not a cell. Click a lit one.
 Not a slot: only street cells take a piece here.,Not a slot: only street cells take a piece here.
 Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).,Not a slot: slots are the street cells within reach of where the operative is pinned (lit on the map).
 Not a slot: the corp's entry takes no piece.,Not a slot: the corp's entry takes no piece.
@@ -2035,6 +2310,7 @@ Not enough credits.,Not enough credits.
 Not enough energy.,Not enough energy.
 Not on offer.,Not on offer.
 Not on this screen.,Not on this screen.
+Not there.,Not there.
 Nothing here.,Nothing here.
 Nothing to advance into.,Nothing to advance into.
 Nothing to transform it into.,Nothing to transform it into.
@@ -2058,6 +2334,7 @@ ON THE BENCH,ON THE BENCH
 ONWARD,ONWARD
 OPEN,OPEN
 OPEN KEY: SHOW ALL,OPEN KEY: SHOW ALL
+OPEN LOG FOLDER,OPEN LOG FOLDER
 OPEN ROSTER,OPEN ROSTER
 OPENED BY,OPENED BY
 OPENS,OPENS
@@ -2270,6 +2547,7 @@ SELECTED,SELECTED
 SELL,SELL
 SELL %s,SELL %s
 SELL +%d,SELL +%d
+SEND,SEND
 SEND IT,SEND IT
 SEND IT FORECAST,SEND IT FORECAST
 SERVER RACK,SERVER RACK
@@ -2679,7 +2957,6 @@ Use on wedge %d,Use on wedge %d
 Used up this fight.,Used up this fight.
 V-sync,V-sync
 VAULT,VAULT
-VICTORY,VICTORY
 VIEW LOADOUT,VIEW LOADOUT
 VIRUS,VIRUS
 VOICE ONLY // NO FEED,VOICE ONLY // NO FEED
@@ -2907,12 +3184,18 @@ upgrade 1 payload,upgrade 1 sticker
 upgrade a card,upgrade a card
 upgrade a random card,upgrade a random card
 used (once),used (once)
+w2.AFTER.name,AFTERSHOCK
+w2.AFTER.netrun,Your late actions ignore block.
 w2.AP.name,AP ROUNDS
 w2.AP.netrun,"Your sticker hits ignore shields, ADAPT and dampening on corp wedges."
 w2.AP.raid,Its hits ignore armor.
+w2.BADW.name,BAD WIRING
+w2.BADW.netrun,The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.
 w2.BANK.name,BANKER
 w2.BANK.netrun,"While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next sticker free."
 w2.BANK.raid,"While benched: after any netrun or raid, gain 4 credits."
+w2.CHAINB.name,CHAIN BLAST
+w2.CHAINB.netrun,"When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it)."
 w2.COMBO.name,CHAIN RUNNER
 w2.COMBO.netrun,"After you take a wedge, your next sticker this turn costs 1 less."
 w2.COMBO.raid,"After it kills a unit, it acts once more at once."
@@ -2955,18 +3238,26 @@ w2.CT_W_GHOST.raid,"Holds GHOST at half strength: Jams +1, and +1 damage to a ja
 w2.CT_W_WRECK.name,CROSS-TRAINED: WRECKER
 w2.CT_W_WRECK.netrun,Holds WRECKER at half strength: No netrun effect (the first sticker would be played once).
 w2.CT_W_WRECK.raid,Holds WRECKER at half strength: +1 damage per hit and one more action on tick 1.
+w2.DEEP.name,DEEP CUT
+w2.DEEP.netrun,A heal is +1 on a wedge of yours at half health or less.
 w2.DMG.name,HOLLOW POINTS
 w2.DMG.netrun,+1 damage to a wedge that already lost integrity this turn.
 w2.DMG.raid,+1 damage per hit.
 w2.EXEC.name,EXECUTIONER
 w2.EXEC.netrun,A sticker hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less.
 w2.EXEC.raid,A hit that leaves a unit at 2 or less kills it. With DEADSHOT: 3 or less.
+w2.FAR.name,FAR EDGE
+w2.FAR.netrun,The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).
 w2.FORT.name,FORTIFIER
 w2.FORT.netrun,GUARD on your beachhead wedge does not wear off at END TURN.
 w2.FORT.raid,A barricade next to it cannot be broken in round 1.
+w2.FRESH.name,FRESH RECRUIT
+w2.FRESH.netrun,A wedge you take comes in with 1 more health.
 w2.HAGGLE.name,HAGGLER
 w2.HAGGLE.netrun,"Everything this runner buys on the street costs 2 credits less: shops, removals, upgrades."
 w2.HAGGLE.raid,"Every weapon, device and mod in the raid shops costs 1 less."
+w2.HANDOFF.name,HANDOFF
+w2.HANDOFF.netrun,"When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise."
 w2.HEAD.name,HEADHUNTER
 w2.HEAD.netrun,The first wedge you take in each fight pays 3 credits.
 w2.HEAD.raid,Its first kill each round pays 2 credits.
@@ -2979,6 +3270,8 @@ w2.LEARN.raid,"While benched: after any netrun or raid, each operative that took
 w2.MENDER.name,MENDER
 w2.MENDER.netrun,"While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge."
 w2.MENDER.raid,"While benched: after any netrun or raid, repair 1 /root integrity of your choice."
+w2.NECRO.name,NECROSIS
+w2.NECRO.netrun,A corp wedge that holds VIRUS cannot be healed.
 w2.OVERRIDE.name,OVERRIDE
 w2.OVERRIDE.netrun,"When a disable wears off a corp wedge, that wedge takes 3."
 w2.OVERRIDE.raid,"When a jam wears off a unit, that unit takes 3."
@@ -3000,12 +3293,20 @@ w2.RANGEFINDER.raid,No long-range damage penalty at any reach.
 w2.REACH.name,LONG ARM
 w2.REACH.netrun,The signature reaches one step further (one more wedge).
 w2.REACH.raid,The signature reaches one step further (one more cell).
+w2.REDLINE.name,RED LINE
+w2.REDLINE.netrun,"A wedge's third action in a turn, and each one after, is +1."
+w2.REFIT.name,FIELD REFIT
+w2.REFIT.netrun,A corp wedge whose type you change stays changed for its next turn too.
 w2.RESON.name,RESONANCE
 w2.RESON.netrun,An area sticker deals +1 for each wedge it hits beyond the first (up to +3).
 w2.RESON.raid,Its splash deals +1 for each other unit on the node (up to +3).
+w2.RETOOL.name,RETOOL
+w2.RETOOL.netrun,A wedge of yours whose type you changed this turn acts for +1.
 w2.SCOPE.name,LONG SHOT
 w2.SCOPE.netrun,Your stickers can target one wedge further.
 w2.SCOPE.raid,Its weapons reach one node further.
+w2.SHORTF.name,SHORT FUSE
+w2.SHORTF.netrun,Corp damage to a corp wedge ignores 1 block.
 w2.SHOT.name,EXTRA MAG
 w2.SHOT.netrun,The signature's number is +1.
 w2.SHOT.raid,The signature's number is +1.
@@ -3024,6 +3325,8 @@ w2.STAR.raid,What the signature hits is left EXPOSED.
 w2.STATIC.name,STATIC BURST
 w2.STATIC.netrun,A corp wedge you disable also takes 2 that ignores its shield.
 w2.STATIC.raid,Each unit its jam hits also takes 2 that ignores armor.
+w2.STEADY.name,STEADY
+w2.STEADY.netrun,The first action of a wedge of yours under a needle is +1.
 w2.SWARMTAC.name,SWARM TACTICS
 w2.SWARMTAC.netrun,A sticker that hits a MARKED wedge also hits every other MARKED wedge for 1.
 w2.SWARMTAC.raid,Its AUTO weapons fire +1 shot per nearby operative with an AUTO weapon (up to +3).
@@ -3033,9 +3336,13 @@ w2.TANK.raid,+2 damage to armored units.
 w2.TRAINER.name,TRAINER
 w2.TRAINER.netrun,Each bench assist can be used twice in a fight instead of once.
 w2.TRAINER.raid,One more option whenever you choose an upgrade.
+w2.TRANSF.name,TRANSFUSION
+w2.TRANSF.netrun,Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).
 w2.VETHANDS.name,VETERAN HANDS
 w2.VETHANDS.netrun,An upgraded sticker deals +1 per upgrade it carries.
 w2.VETHANDS.raid,+1 damage a hit per star above 1 of the weapon.
+w2.WARM.name,WARM BARREL
+w2.WARM.netrun,"HOT's bonus starts at the first action (+1, then +2, +3)."
 w2.W_ACID.name,ACID
 w2.W_ACID.netrun,What the signature hits gets 1 virus.
 w2.W_ACID.raid,What the signature hits loses 1 armor.

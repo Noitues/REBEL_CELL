@@ -257,6 +257,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_raidux1_planner_feedback.gd": {
+			"seconds": 60.0,
+			"tier": "fast"
+		},
 		"res://tests/integration/test_raid_marks_flow.gd": {
 			"seconds": 60.0,
 			"tier": "fast"

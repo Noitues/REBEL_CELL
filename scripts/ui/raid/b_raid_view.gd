@@ -143,6 +143,23 @@ var _inv_open: bool = false
 var _held_sticker: Control = null
 ## SC5h: a pointer position (view px) a capture or a test stands the held sticker on; INF = the real pointer.
 var pointer_seam: Vector2 = Vector2(INF, INF)
+## RAIDUX1: the refusal of the last refused placement, shown at the cursor (`refusal_text`) for REFUSAL_SECS (`_refusal_left`).
+var refusal_text: String = ""
+var _refusal_left: float = 0.0
+var _refusal_tip: PanelContainer = null
+## RAIDUX1: the SEND IT question (undocked weapons) while it is open.
+var send_dialog: ConfirmDialog = null
+## RAIDUX1: how long a refusal stays at the cursor (s), its lettering (px at the 1920 reference), the gap to the cursor.
+const REFUSAL_SECS := 2.5
+const REFUSAL_PX := 20.0
+const REFUSAL_W := 300.0
+const REFUSAL_GAP := Vector2(18.0, 18.0)
+## RAIDUX1: the words (TextDb keys) of a refusal that has none from the rules, of a press off the grid, of the SEND IT question.
+const WORDS_NO_REASON := "Not there."  # TR
+const WORDS_OFF_GRID := "Not a cell. Click a lit one."  # TR
+const WORDS_SEND_ONE := "1 weapon will not fire. Send anyway?"  # TR
+const WORDS_SEND_MANY := "%d weapons will not fire. Send anyway?"  # TR
+
 ## RH2: which tab of the shelf's supply section is open (BRaidShelf.TAB_OFFERS / TAB_UPGRADES), kept across rebuilds.
 var supply_tab: String = BRaidShelf.TAB_OFFERS
 var _report_key: String = ""
@@ -429,6 +446,7 @@ func lookup_at(g: Vector2) -> PackedStringArray:
 
 func _process(delta: float) -> void:
 	_follow_held()
+	_tick_refusal(delta)
 	if holo_on():
 		_holo_process(delta)
 		_rv5_process(delta)
@@ -585,7 +603,7 @@ func _frames() -> Array:
 
 
 func _keep(n: Node) -> bool:
-	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen)) or look_skin().keeps(n)
+	return n == _city or n == _tex or (n != null and (n == noir_stage or n == _noir_tex or n == _holo_lanes or n == feed or n == _noir_tags or n == _ghost_lights or n == _rv5_pen or n == _refusal_tip)) or look_skin().keeps(n)
 
 
 func _rebuild() -> void:
@@ -2504,6 +2522,8 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
 		hold("")
 		return
 	if c < 0:
+		if held != "":
+			say_refusal(tr(WORDS_OFF_GRID))
 		return
 	if held != "":
 		var p: Dictionary = model.piece(held)
@@ -2514,7 +2534,13 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
 			return
 		var why: Dictionary = model.why(held, c)
 		if not why.is_empty():
-			refused.emit(BWords.why(why))
+			var words: String = BWords.why(why)
+			if words.strip_edges() == "":
+				words = String(why.get("short", ""))
+			if words.strip_edges() == "":
+				words = tr(WORDS_NO_REASON)
+			say_refusal(words)
+			refused.emit(words)
 			return
 		var m: String = model.move_for(held, c)
 		held = ""
@@ -2523,6 +2549,78 @@ func click_cell(c: int, button: int = MOUSE_BUTTON_LEFT) -> void:
 	var at: String = model.piece_at(c)
 	if at != "":
 		hold(at)
+
+
+## RAIDUX1: `text` (the rules' reason) in a small red-ink chip at the cursor for REFUSAL_SECS. A view selection.
+func say_refusal(text: String) -> void:
+	refusal_text = text
+	_refusal_left = REFUSAL_SECS
+	if _refusal_tip == null or not is_instance_valid(_refusal_tip):
+		_refusal_tip = PanelContainer.new()
+		_refusal_tip.name = "RefusalTip"
+		_refusal_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_refusal_tip.add_theme_stylebox_override("panel", BRewardLook.box(Color(Palette.NIGHT_SKY, 0.92), PENCIL_RED, 2.0, 4))
+		var l := Label.new()
+		l.name = "Words"
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_refusal_tip.add_child(l)
+		add_child(_refusal_tip)
+	var lb: Label = _refusal_tip.get_node("Words") as Label
+	lb.text = text
+	lb.add_theme_font_override("font", Palette.pencil())
+	lb.add_theme_font_size_override("font_size", maxi(9, roundi(REFUSAL_PX * _u())))
+	lb.add_theme_color_override("font_color", PENCIL_RED)
+	lb.custom_minimum_size = Vector2(REFUSAL_W * _u(), 0.0)
+	_refusal_tip.reset_size()
+	move_child(_refusal_tip, get_child_count() - 1)
+	_refusal_tip.visible = true
+	_place_refusal()
+
+
+func _place_refusal() -> void:
+	if _refusal_tip == null or not is_instance_valid(_refusal_tip):
+		return
+	var at: Vector2 = get_local_mouse_position() if is_inf(pointer_seam.x) else pointer_seam
+	var p: Vector2 = at + REFUSAL_GAP * _u()
+	var room: Vector2 = _vs() - _refusal_tip.size
+	_refusal_tip.position = Vector2(clampf(p.x, 0.0, maxf(0.0, room.x)), clampf(p.y, 0.0, maxf(0.0, room.y)))
+
+
+func _tick_refusal(delta: float) -> void:
+	if _refusal_left <= 0.0:
+		return
+	_refusal_left -= delta
+	if _refusal_left <= 0.0:
+		refusal_text = ""
+		if _refusal_tip != null and is_instance_valid(_refusal_tip):
+			_refusal_tip.visible = false
+	else:
+		_place_refusal()
+
+
+## RAIDUX1: how many weapons of fielded operatives sit on no slot (they will not fire).
+func undocked_count() -> int:
+	return model.undocked().size() if model != null else 0
+
+
+## RAIDUX1: SEND IT. With undocked weapons it asks once ("N weapons will not fire. Send anyway?", SEND / BACK) and
+## returns false; else it sends the round and returns true.
+func send_it() -> bool:
+	var n: int = undocked_count()
+	if n == 0:
+		intent.emit("round")
+		return true
+	if send_dialog != null and is_instance_valid(send_dialog):
+		return false
+	var q: String = tr(WORDS_SEND_ONE) if n == 1 else tr(WORDS_SEND_MANY) % n
+	var d := ConfirmDialog.new(q, "SEND", "BACK", "SEND IT", "", false, "", "")  # TR
+	d.resized.connect(func() -> void: d.position = ((_vs() - d.size) * 0.5).floor())
+	d.position = ((_vs() - d.custom_minimum_size) * 0.5).floor()
+	d.confirmed.connect(func() -> void: intent.emit("round"))
+	send_dialog = d
+	add_child(d)
+	return false
 
 
 ## Shows playback frame `t` (a view selection).
@@ -2768,7 +2866,10 @@ func _build_primary(sp: String, st: BRaidState) -> void:
 	UiTip.note(b, (tr("bring %d credits") % bring + "  .  " if sp == STEP_BRIEF else "") + tr("SPACE"))
 	if move != "":
 		b.set_meta("move", move)
-		b.pressed.connect(func() -> void: intent.emit(move))
+		if move == "round":
+			b.pressed.connect(func() -> void: send_it())  # RAIDUX1: asks first with an undocked weapon
+		else:
+			b.pressed.connect(func() -> void: intent.emit(move))
 		if move == "round" and not BCampaignRaid.can_start(st):
 			b.disabled = true
 			UiTip.note(b, BWords.why({"why": BCampaignRaid.WHY_ROUND, "rule": "pending"}))
