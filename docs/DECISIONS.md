@@ -19691,3 +19691,9 @@ kit as a parity reference.
 
 ## 2026-12-09 FWB29: corp chip parity against art NF11
 Sheet D:/rc_tmp/fwb29/parity.png (Godot corp chip left, kit `<STATUS>_corp_n1` / `_n2` / `_nocount` png right, all seven statuses, CHARGED with and without count) and `tools/fw_lab/fw_chips_parity.gd` (per-role color check, tolerance 6 per channel). Result: body fill, outline, icon and count colors match the kit on every status (max diff 0): fill = family (VIRUS / CORRODE #b052ff, WEAKENED #1fe0ff, TOXIN #34f5a0, EXPOSED #ff7f9f, THORNS / CHARGED #2fd6ff), outline / icon / count = dark (harm #2a0b12, help #0a2430). No recolor change was needed and the kit corp files are not used as the drawing source. Known and kept: the VIRUS icon overhangs the chip's left edge in the kit and in this sheet's raster alike (the wheel's own draw fits it, FWB27); count glyphs differ only in font (the kit's IBM Plex Mono vs the repo substitute) and in test data. Test: test_fwb29_corp_parity.
+
+## 2026-12-09: v24 art (designer "1B 2B", relayed by art-pass, art DECISIONS 53fc09f8)
+1B: FIELD REFIT gets its own wheel sticker (hourglass / clock picto, count = turns left), corp inverted and print
+variants (art NF12). Until NF12 lands Godot draws nothing new for it.
+2B: placeholder stickers for the 24 v24 perks now (art NF13, refs/perks/), cheap to redo if names change.
+Port: imports NF12 / NF13 when their kit shas land.
