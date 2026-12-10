@@ -19739,3 +19739,10 @@ session log) -> the rest of the audit list; 2A and 4B start in the port when the
   `tools/b_capture/b_capture.gd` no longer reads `c.fight` (Nil under four-wedge): one `05_fight` shot, the Takeover held-card shots only on Takeover.
   `FwCardView.baked_texture` returns null instead of erroring when the fight scene leaves while a card bakes (fast capture).
 - Test: `tests/integration/test_fwb32_default.gd`.
+
+## 2026-12-10: Talent wheel segments filled with the perk art (designer, relayed by art-pass, art DECISIONS 94645e87)
+Designer: "make the whole talent segment filled with the icon like we zoomed way into the icon then cropped the wedge
+shape out ... adjust where our zoom center is to ensure each icon reads and on each wedge segment location".
+The dark segment body and the small die go; each talent segment shows its perk's art, zoomed and clipped to the
+segment. Art NF14 supplies talent_fill.json (per perk, per location: center, scale, rotation) and bleed art; the port
+builds the clip (texture + UV transform, mask = segment polygon) when the NF14 sha lands. FWB33 item 2 is dropped.

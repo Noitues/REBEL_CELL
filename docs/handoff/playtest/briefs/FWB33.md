@@ -8,8 +8,7 @@ Items:
 1. In NotebookChip (and wherever implant chips with trigger tags draw: stash, reward, offer, class pick), move the trigger
    tags off the die: under it, or beside it on the post-it, so the die's icon is fully clear. Same rule for every
    implant that draws a die (letter die implants keep today's look unless the tag also covers their letter).
-2. Talent die size: ONLY if the coordinator has relayed the designer's answer by the time you start (art default:
-   keep the dark segments, scale the talent die up to fill the icon square); otherwise skip and say so.
+2. (Dropped: the talent wheel becomes art-filled segments, designer 2026-12-10, a later slice after art NF14.)
 3. Crop: the notebook strip with the five live implants before / after: D:/rc_tmp/fwb33/tags.png (+ the talent
    wheel if item 2 ran).
 4. DECISIONS "2026-12-09 FWB33".
