@@ -12,6 +12,7 @@ plus = "draw 1 extra payload in the opening hand (DRAW bonus)"
 spike = false
 build = "DRAW"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "if": {

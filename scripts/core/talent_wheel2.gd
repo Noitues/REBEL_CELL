@@ -120,10 +120,12 @@ static func sig_r(o: Dictionary, id: String, mode: String) -> int:
 
 
 ## The sticker ids a class is offered of `kind` (page g1Pool), in id order: not the CROSS-TRAINED flavor of its own signatures.
-static func pool(cls: String, kind: String) -> Array:
+static func pool(cls: String, kind: String, fw: bool = false) -> Array:
 	var out: Array = []
 	for id in cfg().w2_talents:
 		var r: Dictionary = cfg().w2_talents[id]
+		if bool(r.get("fw_only", false)) and not fw:  # FWB34: the four-wedge perks are offered only on the four-wedge street fight
+			continue
 		if String(r.get("kind", "")) == kind and String(r.get("not_offered_to_class", "")) != cls:
 			out.append(String(id))
 	IdSort.sort_ids(out)
@@ -133,7 +135,7 @@ static func pool(cls: String, kind: String) -> Array:
 ## The pool of an offer (page g1PoolFor): the class's signatures; the minors and the majors not owned and not waiting in another offer.
 ## FWB16 (G6 C, designer 2026-12-08): a sticker the operative already holds is never offered again, a minor included (it used to stack).
 ## A pool that empties offers nothing (the roll's loops stop, as they always did when the majors ran out).
-static func pool_for(o: Dictionary, kind: String, waiting: Dictionary = {}) -> Array:
+static func pool_for(o: Dictionary, kind: String, waiting: Dictionary = {}, fw: bool = false) -> Array:
 	if kind == KIND_SIGNATURE:
 		var sigs: Array = []
 		for id in cfg().w2_talents:
@@ -144,8 +146,8 @@ static func pool_for(o: Dictionary, kind: String, waiting: Dictionary = {}) -> A
 		return sigs
 	var tal: Array = o.get("tal", [])
 	if kind == KIND_MINOR:
-		return pool(String(o.get("cls", "")), KIND_MINOR).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
-	return pool(String(o.get("cls", "")), KIND_MAJOR).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
+		return pool(String(o.get("cls", "")), KIND_MINOR, fw).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
+	return pool(String(o.get("cls", "")), KIND_MAJOR, fw).filter(func(id: String) -> bool: return not tal.has(id) and not waiting.has(id))
 
 
 ## Where the next offer goes (page g1Target): -1 = the core (signatures), 0 = a sheet, null = nothing to offer. A sheet is offered while
@@ -192,8 +194,8 @@ static func roll(s: BRaidState, o: Dictionary) -> Array:
 			out.append({"k": String(p[i]), "core": true})
 			p.remove_at(i)
 		return out
-	var majors: Array = pool_for(o, KIND_MAJOR, waiting)
-	var minors: Array = pool_for(o, KIND_MINOR, waiting)
+	var majors: Array = pool_for(o, KIND_MAJOR, waiting, s.fw_perks)
+	var minors: Array = pool_for(o, KIND_MINOR, waiting, s.fw_perks)
 	while out.size() < ofn and not majors.is_empty() and minors.size() >= C.sheet_minors:
 		var i: int = int(floor(RaidRolls.rnd(s) * majors.size()))
 		var e: Dictionary = {"k": String(majors[i]), "m": [], "ring": 0}

@@ -12,6 +12,7 @@ plus = "start with THORNS 1 (FIRE bonus)"
 spike = false
 build = "FIRE"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "op": "rule_mod",

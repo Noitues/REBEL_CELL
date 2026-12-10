@@ -212,10 +212,20 @@ static func _draw_from(c: BCampaignState, pool: Array, target: int, rich: bool, 
 static func roll_imps(c: BCampaignState, n: int, K: TakeoverContent) -> PackedStringArray:
 	var spikes: bool = K.lv("spikeImplants") > 0
 	var pool: Array = []
-	for k in K.rules.implant_order:
+	var order: Array = Array(K.rules.implant_order)
+	if c.fw_perks:  # FWB34: the page's key order has no fw_only rows; the four-wedge perks follow it, in id order (no draw moves in Takeover mode)
+		var extra: Array = []
+		for k in K.implants:
+			if (K.implants[k] as BImplantData).fw_only and not order.has(k):
+				extra.append(String(k))
+		IdSort.sort_ids(extra)
+		order.append_array(extra)
+	for k in order:
 		if c.imps.has(k) or c.ban.has(k):
 			continue
 		if not spikes and (K.implants[k] as BImplantData).spike:
+			continue
+		if (K.implants[k] as BImplantData).fw_only and not c.fw_perks:  # FWB34: the four-wedge implants only on the four-wedge street fight
 			continue
 		if (K.implants[k] as BImplantData).new_1130 and K.lv("gap1130") == 0:  # SY16: PILOTLIGHT is never offered at gap1130 0
 			continue

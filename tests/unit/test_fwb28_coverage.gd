@@ -16,19 +16,24 @@ func before_all() -> void:
 	shipped = FwCampaignMapData.shipped()
 
 
-## The FIGHT rows no Campaign B sticker or implant reaches (the v24 additions; derived from the content, no typed list).
+## The FIGHT rows the v24 export added (FWB34: the rows Campaign B carries as `fw_only` stickers / implants; derived from the content, no typed list).
 func _new_rows() -> Array[FwPerkData]:
-	var reach: Dictionary = {}
-	for v in shipped.talents.values():
-		reach[String(v)] = true
-	for v in shipped.implants.values():
-		reach[String(v)] = true
+	var only: Dictionary = {}
+	for id in BTalentWheelConfigData.shipped().w2_talents:
+		if bool((BTalentWheelConfigData.shipped().w2_talents[id] as Dictionary).get("fw_only", false)):
+			only[String(id)] = true
+	var imp_only: Dictionary = {}
+	for k in TakeoverContent.shared().implants:
+		if (TakeoverContent.shared().implants[k] as BImplantData).fw_only:
+			imp_only[String(k)] = true
 	var out: Array[FwPerkData] = []
 	var ids: Array = content.perks.keys()
 	IdSort.sort_ids(ids)
 	for id in ids:
 		var p: FwPerkData = content.perks[id]
-		if p.state == FwPerkData.STATE_FIGHT and not reach.has(p.proto_id) and ["MAJOR", "MINOR", "IMPLANT"].has(p.kind):
+		if p.state != FwPerkData.STATE_FIGHT:
+			continue
+		if (p.kind == "IMPLANT" and imp_only.has(p.campaign_b_id)) or (["MAJOR", "MINOR"].has(p.kind) and only.has(p.proto_id)):
 			out.append(p)
 	return out
 
@@ -85,7 +90,7 @@ func _run(a: FwStreetAdapter, turns: int) -> Array:
 	return [JSON.stringify(FwFight.digest(a.state)), ok]
 
 
-func test_the_export_adds_twenty_four_rules_no_campaign_id_reaches() -> void:
+func test_the_export_adds_twenty_four_rules_campaign_carries_fw_only() -> void:
 	assert_eq(_new_rows().size(), 24, "8 majors + 7 minors + 6 implants + I_RECLAIM, I_BALLAST, I_LASTLINE (the five waiting implants already have B ids)")
 	var fight_rows: int = 0
 	for p in content.perks.values():

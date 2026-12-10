@@ -12,6 +12,7 @@ plus = "no bonus"
 spike = false
 build = ""
 new_1130 = true
+fw_only = false
 ops = {
 "base": [{
 "on": "turn.start",

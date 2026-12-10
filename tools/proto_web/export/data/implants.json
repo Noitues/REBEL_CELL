@@ -472,6 +472,35 @@
    }
   },
   {
+   "id": "BALLAST",
+   "name": "BALLAST",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "One more free shield pip every fight.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_BALLAST",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_FIGHT_START",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
    "id": "BLASTDOORS",
    "name": "BLAST DOORS",
    "rarity": "uncommon",
@@ -509,6 +538,39 @@
     "verb": "MODIFY_RULE",
     "scaler": null
    }
+  },
+  {
+   "id": "BLOODBANK",
+   "name": "BLOOD BANK",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Health your segments pay for a payload (OVERDRAW) is 1 less.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_BLOODBANK",
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAIN"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
   },
   {
    "id": "BUFFERED",
@@ -1466,6 +1528,37 @@
    }
   },
   {
+   "id": "LASTLINE",
+   "name": "LAST LINE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "When your last shield pip is lost, every segment of yours gains 2 block, kept through the corp's next turn.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_LASTLINE",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "BLOCK",
+    "scaler": ""
+   },
+   "fw_n": 2,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
    "id": "LEDGERCHIP",
    "name": "LEDGER CHIP",
    "rarity": "uncommon",
@@ -1513,6 +1606,39 @@
     "verb": "GAIN",
     "scaler": null
    }
+  },
+  {
+   "id": "LEECH",
+   "name": "LEECH LINE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "When TOXIN turns a heal on a corp segment into damage, your weakest segment heals 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_LEECH",
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "DRAIN"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
   },
   {
    "id": "LENS",
@@ -2248,6 +2374,70 @@
    }
   },
   {
+   "id": "QUICKCHANGE",
+   "name": "QUICK-CHANGE RIG",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "The first mode payload you play each turn draws 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_QUICKCHANGE",
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "RECLAIM",
+   "name": "RECLAIM",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "Retaking a segment the corp took from you restores one shield pip (once a fight).",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_RECLAIM",
+   "fw_family": null,
+   "fw_hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
    "id": "REGULATOR",
    "name": "REGULATOR",
    "rarity": "uncommon",
@@ -2284,6 +2474,39 @@
     "verb": "MODIFY_RULE",
     "scaler": null
    }
+  },
+  {
+   "id": "REMOTE",
+   "name": "REMOTE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "HAYWIRE and PUPPET draw 1.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_REMOTE",
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HAYWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
   },
   {
    "id": "ROOTACCESS",
@@ -2500,6 +2723,72 @@
     "verb": "APPLY",
     "scaler": null
    }
+  },
+  {
+   "id": "SPAREPARTS",
+   "name": "SPARE PARTS",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "A segment of yours whose type you changed this turn heals 1 before it acts.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_SPAREPARTS",
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "REWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
+  },
+  {
+   "id": "STRAY",
+   "name": "STRAY VOLTAGE",
+   "rarity": "uncommon",
+   "price_credits": 32,
+   "text": "The first time each turn a corp segment damages a corp segment, the segment that was hit gets 1 EXPOSED.",
+   "spike": false,
+   "build": null,
+   "plus": null,
+   "fw_only": true,
+   "fw_id": "I_STRAY",
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0,
+   "object_type": "IMPLANT",
+   "scope": "NETRUN",
+   "rarity5": "UNCOMMON",
+   "family": [
+    "HAYWIRE"
+   ],
+   "applies_to": [
+    "NETRUN"
+   ],
+   "hook": null
   },
   {
    "id": "THORNCOAT",

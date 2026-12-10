@@ -210,6 +210,7 @@ function mergeOps(D) {
     r.ops = { base: expand(e.ops, 0, "iupb " + id) }; stale("iupb", id, "base", r.tx, r.ops.base, e, { levers: [] });
   }
   for (const r of IJ.implants) {
+    if (r.fw_only) continue; /* v80-2 FWPERKS: no old-core rule, no ops */
     const e = IO.implants[r.id]; if (!e) { ERR.push("implant " + r.id + ": no ops entry"); continue; }
     r.ops = { base: expand(e.ops, 0, "implant " + r.id) }; stale("implant", r.id, "base", r.text, r.ops.base, e, { levers: [] });
     if (r.build && IJ.iupb[r.build] && IJ.iupb[r.build].ops) stale("implant", r.id, "plus", r.plus, IJ.iupb[r.build].ops.base, {}, { levers: [] });

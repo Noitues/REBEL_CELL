@@ -12,6 +12,7 @@ plus = "start with PLATING 1 (BLOCK bonus)"
 spike = false
 build = "BLOCK"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "on": "assist.used",

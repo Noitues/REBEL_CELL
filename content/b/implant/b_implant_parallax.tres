@@ -12,6 +12,7 @@ plus = "start with TEMPO (the first payload each turn costs 1 less) (POINTER bon
 spike = false
 build = "POINTER"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "if": {

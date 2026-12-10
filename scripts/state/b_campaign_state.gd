@@ -34,6 +34,8 @@ var junk_glitch: int = -1
 ## SY28 (prototype G1, page `C.w2`): 1 = the campaign plays the wheel2 talent wheel (wheel on AND lever wheel2, set at creation by
 ## BCampaignSession; a format 7 save loads at 0). Level-ups adopt wheel2 wheels, street fights build `cfg.g1`, HAGGLER prices, bench majors pay after a raid.
 var w2: int = 0
+## FWB34: the street fight is four-wedge (set by BCampaignSession.netrun_fight); the `fw_only` implants are rolled only then. Not saved.
+var fw_perks: bool = false
 var hq_hp: int = 0
 var hq_max: int = 0
 var safety_net: bool = true

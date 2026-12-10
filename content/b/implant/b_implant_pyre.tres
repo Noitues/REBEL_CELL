@@ -12,6 +12,7 @@ plus = "every corp segment starts with 1 virus (VIRUS bonus)"
 spike = false
 build = "VIRUS"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "add": 1,

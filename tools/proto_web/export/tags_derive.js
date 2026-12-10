@@ -353,6 +353,10 @@ function deriveTags(D, env) {
 
   /* ---- implants */
   for (const i of impJ.implants) {
+    if (i.fw_only) { /* v80-2 FWPERKS: a four-wedge-only row: its family is the four-wedge word, no build */
+      Object.assign(i, { object_type: "IMPLANT", scope: "NETRUN", rarity5: RARITY_MAP[i.rarity], family: i.fw_family ? [i.fw_family] : [], applies_to: ["NETRUN"] });
+      continue;
+    }
     if (!FIGHT_TAG_FAMILY[i.build]) note("implant", i.id, "no build tag: family []");
     Object.assign(i, { object_type: "IMPLANT", scope: "NETRUN", rarity5: RARITY_MAP[i.rarity], family: famList([famOfFight(i.build)]), applies_to: ["NETRUN"] });
   }
