@@ -19674,3 +19674,17 @@ Corp-side status chips now draw inverted by default: the fill is the sticker's f
 Asked "Keep the inverted chips on enemy wedges?" on the FWB27 sheet; designer: "Keep inverted". CORP_CHIP_STYLE stays
 "inverted" (the default since FWB27); "print" remains a switch value only. Art-pass adds the inverted variants to the
 kit as a parity reference.
+
+## 2026-12-09 FWB28: four-wedge core synced to engine v24 (export 339ad002c): the coverage lines are fight rules
+- Export v24 (designer "toss them all into the game"): 105 FIGHT perks (only REGULATOR stays dropped; export_info `perks_fight` 105). The importer gives 151 perk rows (+24: 8 majors,
+  7 minors, 6 implants with new ids, I_RECLAIM / I_BALLAST / I_LASTLINE); the five waiting implants (DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE) are FIGHT now. The rules are ported from
+  ENGINE_ORDER J into scripts/core/four_wedge: `heal_on` takes the fight (LEECH LINE, NECROSIS, DEEP CUT, TRANSFUSION), `FwWedge.sr` (FIELD REFIT, the last field of the board row, 24 fields),
+  `draw_n` takes the content (TRASH FILTER), and the hit / act / activate / take / play lines of J. Golden 88/88 fights, 1728/1728 steps (14 lever fights). Smoke counts follow the export
+  (151 perk rows, 105 FIGHT).
+- Reachability: the 24 new rows have no Campaign B sticker or implant id (the export says so), so a street fight holds them only once Campaign B content names them (the generated map is built
+  from the Campaign B implant folder and the wheel2 stickers). The adapter and the map need no change for that. NEEDS (Campaign B export): sticker / implant rows for them.
+  `test_fwb28_coverage` runs each one through the adapter with a test map.
+- Integrity readings (block mode, seam `integrity_scale` 15): the free shield pips (engine `s.ib`, port `integrity_shields`) do NOT scale with the seam: the opening pips are `int_block` (2) flat and
+  LIFELINE adds `lifeline` flat; only the integrity count (from run health) scales. So BALLAST = +1 free pip, RECLAIM = +1 pip once a fight when a slot the corp took is taken back, LAST LINE fires
+  when the free pips reach 0 (2 block and 2 kept block on every wedge of yours), all as in the engine; no new number, nothing in config. A free pip is worth a third of an engine integrity point
+  at scale 15 against 5; kept as is (default; if it feels thin, a `free_pip_scale` lever belongs in fw_seam_config).

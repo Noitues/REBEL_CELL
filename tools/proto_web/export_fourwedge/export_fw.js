@@ -65,7 +65,7 @@ put("config.json", { note: "Lever defaults (FW.CFG) and the fight setup. integri
     cross_trained: { rule: "every CT_* row is the major CROSS: the deck gets one copy of that signature's card", rows: Object.keys(CT).map(id => ({ id, adds_card: FW.FAMILIES[FW.SIGNATURES[CT[id]]].sig, of_signature: CT[id] })) },
     outputs: { cred: "credits the fight earned (HEADHUNTER, TILL): read s.cred when the fight ends" }, inputs: { perks: "ids with state FIGHT", holster: "SECOND HOLSTER: the card id that starts in the opening hand (must be in the deck)", enBonus: "DEEP WELL: +energy on turn 1", corpHpBonus: "a harder fight (elite): every corp wedge has that much more health and max health (a wall: double, then + this); a wedge the corp takes back has it too", enrageShift: "a harder fight (elite): enrage starts that many turns earlier" } });
   put("implants.json", { note: "The 54 Campaign B implants read for four-wedge (ids = I_ + the Campaign B id, so the implant OVERSEER and the implant CAPACITOR do not collide with the signature and the card). Same fields as talents.json.", states: STATES, implants: Object.keys(P).filter(k => P[k].kind === "IMPLANT").map(row),
-    not_in_the_54: ["RECLAIM, BALLAST, LAST LINE (integrity pips, working names in the design doc): not built"] });
+    not_in_the_54: ["RECLAIM, BALLAST, LAST LINE: built in v24 as I_RECLAIM, I_BALLAST, I_LASTLINE (block integrity only)", "v24 also adds 8 majors, 7 minors and 6 implants with new ids (no Campaign B id): see perks with a line and no campaign row"] });
   put("uniques.json", { note: "The 14 Campaign B uniques as four-wedge cards (v21, lines ruled by the designer 2026-12-07). state CARD = a card in cards.json (id = card): put it in the deck. Each is a power for the fight, gone once played (MASTER KEY: a NOW card, exhausted). cost_when deck = the cost is on in every fight whose deck holds the card (the engine reads the deck at newFight and lists UQ_<card> among the held perks); play = paid when the card is played. adds_card = a card the CAMPAIGN adds to the deck when the unique is taken (the engine does not add it). The prototype's rewards never offer a unique or GLITCH (rarity Q / J).",
     uniques: Object.keys(FW.UNIQUES).map(id => { const u = FW.UNIQUES[id]; return { id, card: u.card, name: FW.cname(u.card), cls: u.cls, family: u.fam, state: "CARD", plays_as: FW.CARDS[u.card].k, line: u.line, cost: u.cost, cost_when: u.when, adds_card: u.adds || "" }; }) }); }
 
@@ -134,16 +134,25 @@ function proven(spec) { const a = record(spec); const sa = strip(a); return { re
 const perkRecs = [], perkHave = {};
 /* perk fights are searched on the six enemies of v22 (the five newer elites are covered by the plain fights): several perks need a WARDEN fight to be proven */
 const PERK_EN = enemyIds.filter(e => FW.ENEMIES[e].tier !== "ELITE" || e === "warden");
-function bestOf(perks, fams, seeds, mode) { let best = null;
+function bestOf(perks, fams, seeds, mode, extra) { let best = null;
   for (const family of fams) for (const policy of ["greedy", "cover"]) for (const cfg of [null, { amp: 3 }]) for (let seed = 1; seed <= seeds; seed++) {
-    const spec = { family, deck: "stack", extra: EXTRA, policy, seed, enemy: PERK_EN[(seed + famIds.indexOf(family)) % PERK_EN.length], mode, perks, holster: "NUDGE", enBonus: seed % 2 ? 2 : 0 }; if (cfg) spec.cfg = cfg;
+    const spec = { family, deck: "stack", extra: extra || EXTRA, policy, seed, enemy: PERK_EN[(seed + famIds.indexOf(family)) % PERK_EN.length], mode, perks, holster: "NUDGE", enBonus: seed % 2 ? 2 : 0 }; if (cfg) spec.cfg = cfg;
     const p = proven(spec); if (!best || p.ok.length > best.ok.length) best = p; if (best.ok.length === perks.length) return best; }
   return best; }
 { let todo = FIGHTP.filter(id => !["SHOT", "REACH"].includes(id)), round = 0;
-  while (todo.length && round < 30) { const grp = todo.slice(0, 6); const fams = [0, 1, 2].map(q => famIds[(round * 3 + q) % famIds.length]);
+  while (todo.length && round < 40) { const grp = todo.slice(0, 6); const fams = [0, 1, 2].map(q => famIds[(round * 3 + q) % famIds.length]);
     const best = bestOf(grp, fams, 4, ["block", "", "core"][round % 3]);
     if (best.ok.length) { perkRecs.push(best); for (const id of best.ok) perkHave["perk:" + id] = 1; }
     todo = todo.filter(id => !grp.includes(id)).concat(grp.filter(id => !best.ok.includes(id))); round++; }
+  /* v24: a perk the rounds did not prove gets its own search, in the family and with the cards its line needs: [families, extra cards, integrity mode] */
+  const NEEDX = { NECRO: [["virus"], ["VIRUS", "VIRUS"], ""], HANDOFF: [["mark"], ["PAINT", "PAINT", "MARK"], ""], AFTER: [["delay"], ["DELAY", "DELAY"], ""], CHAINB: [["splash"], ["ALL", "RANGE"], ""], WARM: [["fire"], ["HOT", "HOT"], ""],
+    REFIT: [["rewire"], ["TURRET", "WALLMODE", "MEDIC", "SIGMODE"], ""], RETOOL: [["rewire"], ["TURRET", "WALLMODE", "MEDIC"], ""], I_SPAREPARTS: [["rewire"], ["TURRET", "WALLMODE", "SIGMODE"], ""], I_QUICKCHANGE: [["rewire"], ["TURRET", "WALLMODE"], ""],
+    BADW: [["haywire"], ["HAYWIRE", "HAYWIRE"], ""], SHORTF: [["haywire"], ["HAYWIRE", "PUPPET"], ""], I_STRAY: [["haywire"], ["HAYWIRE", "PUPPET"], ""], I_REMOTE: [["haywire"], ["HAYWIRE", "PUPPET"], ""],
+    I_LEECH: [["drain"], ["TOXIN", "TOXIN", "TOXIN"], ""], I_BLOODBANK: [["drain"], ["OVERDRAW", "OVERDRAW"], ""], I_FILTER: [["virus", "mark"], ["GLITCH", "GLITCH"], ""], I_ETCHING: [["virus"], ["VIRUS", "VIRUS"], ""], I_SNAPNUDGE: [["pointer"], ["NUDGE"], ""],
+    I_RECLAIM: [famIds, [], "block"], I_BALLAST: [famIds, [], "block"], I_LASTLINE: [famIds, [], "block"] };
+  for (const id of FIGHTP.filter(x => !["SHOT", "REACH"].includes(x) && !perkHave["perk:" + x])) { const nx = NEEDX[id] || [famIds, [], ""]; let best = null;
+    for (const mode of [nx[2], "block", ""].filter((m, n, a) => a.indexOf(m) === n)) { best = bestOf([id], nx[0], 10, mode, EXTRA.concat(nx[1])); if (best.ok.length) break; }
+    if (best.ok.length) { perkRecs.push(best); perkHave["perk:" + id] = 1; } }
   /* the signature minors, once per family: EXTRA MAG and LONG ARM change something else for every signature card */
   for (const family of famIds) { const best = bestOf(["SHOT", "REACH"], [family], 12, "");
     if (best.ok.length) { perkRecs.push(best); for (const id of best.ok) perkHave["sig:" + family + ":" + id] = 1; } }

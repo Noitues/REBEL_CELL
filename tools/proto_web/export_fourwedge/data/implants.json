@@ -850,16 +850,16 @@
    "campaign_b_id": "DEADMAN",
    "name": "DEAD MAN'S SWITCH",
    "kind": "IMPLANT",
-   "state": "NOT_BUILT",
-   "n": 1,
+   "state": "FIGHT",
+   "n": 2,
    "n2": 0,
-   "line": "The first wedge you lose each turn acts once for you first.",
+   "line": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
    "hook": {
     "trigger": "ON_LOSE",
     "filters": [
      "IF_COUNT"
     ],
-    "verb": "REPEAT",
+    "verb": "APPLY",
     "scaler": ""
    }
   },
@@ -868,10 +868,10 @@
    "campaign_b_id": "FILTER",
    "name": "TRASH FILTER",
    "kind": "IMPLANT",
-   "state": "WAIT",
+   "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "Waits for junk cards.",
+   "line": "The first GLITCH you draw each fight is exhausted and you draw another card.",
    "hook": {
     "trigger": "ON_DRAW",
     "filters": [
@@ -886,13 +886,15 @@
    "campaign_b_id": "PLATED",
    "name": "PLATED CHASSIS",
    "kind": "IMPLANT",
-   "state": "WAIT",
+   "state": "FIGHT",
    "n": 1,
    "n2": 0,
-   "line": "Keys off bench assists: waits for the campaign seam.",
+   "line": "The first card you play on a wedge of yours each turn also gives it 1 block.",
    "hook": {
-    "trigger": "ON_ASSIST_USED",
-    "filters": [],
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
     "verb": "BLOCK",
     "scaler": ""
    }
@@ -902,14 +904,16 @@
    "campaign_b_id": "ETCHING",
    "name": "ETCHING ACID",
    "kind": "IMPLANT",
-   "state": "DROP",
-   "n": 0,
+   "state": "FIGHT",
+   "n": 1,
    "n2": 0,
-   "line": "Same as PLAGUE VECTOR once CORRODE is gone.",
+   "line": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
    "hook": {
-    "trigger": "",
-    "filters": [],
-    "verb": "",
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "APPLY",
     "scaler": ""
    }
   },
@@ -934,19 +938,182 @@
    "campaign_b_id": "SNAPNUDGE",
    "name": "SNAP NUDGE",
    "kind": "IMPLANT",
-   "state": "DROP",
+   "state": "FIGHT",
    "n": 0,
    "n2": 0,
-   "line": "Reads the corp spin, which is hidden.",
+   "line": "The first NUDGE each turn costs 0.",
    "hook": {
-    "trigger": "",
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LEECH",
+   "campaign_b_id": "LEECH",
+   "name": "LEECH LINE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "When TOXIN turns a heal on a corp wedge into damage, your weakest wedge heals 1.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BLOODBANK",
+   "campaign_b_id": "BLOODBANK",
+   "name": "BLOOD BANK",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Health your wedges pay for a card (OVERDRAW) is 1 less.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_QUICKCHANGE",
+   "campaign_b_id": "QUICKCHANGE",
+   "name": "QUICK-CHANGE RIG",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first mode card you play each turn draws 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_SPAREPARTS",
+   "campaign_b_id": "SPAREPARTS",
+   "name": "SPARE PARTS",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge of yours whose type you changed this turn heals 1 before it acts.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_STRAY",
+   "campaign_b_id": "STRAY",
+   "name": "STRAY VOLTAGE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first time each turn a corp wedge damages a corp wedge, the wedge that was hit gets 1 EXPOSED.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "APPLY",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_REMOTE",
+   "campaign_b_id": "REMOTE",
+   "name": "REMOTE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "HAYWIRE and PUPPET draw 1.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "DRAW",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_RECLAIM",
+   "campaign_b_id": "RECLAIM",
+   "name": "RECLAIM",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Retaking a wedge the corp took from you restores one shield pip (once a fight).",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_BALLAST",
+   "campaign_b_id": "BALLAST",
+   "name": "BALLAST",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "One more free shield pip every fight.",
+   "hook": {
+    "trigger": "ON_FIGHT_START",
     "filters": [],
-    "verb": "",
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "I_LASTLINE",
+   "campaign_b_id": "LASTLINE",
+   "name": "LAST LINE",
+   "kind": "IMPLANT",
+   "state": "FIGHT",
+   "n": 2,
+   "n2": 0,
+   "line": "When your last shield pip is lost, every wedge of yours gains 2 block, kept through the corp's next turn.",
+   "hook": {
+    "trigger": "ON_LOSE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "BLOCK",
     "scaler": ""
    }
   }
  ],
  "not_in_the_54": [
-  "RECLAIM, BALLAST, LAST LINE (integrity pips, working names in the design doc): not built"
+  "RECLAIM, BALLAST, LAST LINE: built in v24 as I_RECLAIM, I_BALLAST, I_LASTLINE (block integrity only)",
+  "v24 also adds 8 majors, 7 minors and 6 implants with new ids (no Campaign B id): see perks with a line and no campaign row"
  ]
 }

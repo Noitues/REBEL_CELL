@@ -116,7 +116,7 @@ func test_switch_on_the_runner_build_reaches_each_four_wedge_fight() -> void:
 		assert_eq(f["holster"], "MARK")
 		assert_eq(f["adds"], ["BLAST"])
 		assert_eq((f["unhooked"] as Dictionary).get(FwStreetAdapter.WHY_STACK), ["talent:SHOT"])
-		assert_eq((f["unhooked"] as Dictionary).get("WAIT"), ["implant:PLATED"])
+		assert_false((f["unhooked"] as Dictionary).has("WAIT"), "FWB28: PLATED CHASSIS is a fight rule now")
 	assert_eq(recs, int(r["fw_fights"]))
 	var won_paid: int = 0
 	for p in r["paid"]:

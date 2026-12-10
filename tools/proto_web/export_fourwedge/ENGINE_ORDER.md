@@ -345,3 +345,47 @@ two more fields.
     list `FW.ELITES` (enemies.json `elites`); `runEnemies(family, elite)` puts the elite asked for as a run's third fight
     (default `warden`). Their scripts use the cards TOXIN, THORNS, CORRODE, WEAKENED and BOMB on corp wedges and the
     signature statuses TOXIN, CORRODE, WEAKENED: all through the rules above, nothing enemy-specific.
+
+## J. The coverage lines (v24): what changed against v23
+
+No old rule changed. A v23 fight that holds none of the new perk ids replays the same, except that the board row has one
+more field (`sr`, always 0 without FIELD REFIT). All new rules are perks (`perks.json`, state FIGHT); 105 perks are
+fight rules now, only REGULATOR stays dropped. `healOn(s, t, n)` now takes the fight.
+
+1. **Heals (`healOn`), in this order.** TOXIN first, as before; then LEECH LINE (`I_LEECH`): the turned heal was on a
+   corp wedge, so your weakest wedge heals 1 (through `healOn`). NECROSIS (`NECRO`): a corp wedge holding VIRUS is
+   healed 0 (a HEAL that cleanses VIRUS does so before the heal, so it still heals). DEEP CUT (`DEEP`): +1 on a wedge
+   of yours with `hp * 2 <= max`. TRANSFUSION (`TRANSF`): the part of a heal a wedge of yours could not take is dealt
+   to the nearest corp wedge (distance 1 clockwise, 1 counter, 2 clockwise, ...; EXPOSED adds; block does not stop
+   it; `brk` follows).
+2. **`brk`.** FRESH RECRUIT (`FRESH`): a wedge you take has +1 health. HANDOFF: the MARK the taken corp wedge still
+   held (read before the store is cleared) is added to the next corp wedge clockwise (by slot, immunity respected, no
+   "applied" riders). RECLAIM (`I_RECLAIM`, block integrity): a slot the corp took is noted (`fk.L<slot>`); taking
+   that slot back gives +1 shield pip (`s.ib`), once a fight (`fk.recl`). LAST LINE (`I_LASTLINE`): when a lost pip
+   brings `s.ib` to 0, every wedge of yours gains 2 block and 2 kept block (`gb` applies). BALLAST (`I_BALLAST`):
+   `s.ib` +1 in `newFight`.
+3. **`doAct`, value of an action of yours.** WARM BARREL (`WARM`): a HOT wedge's first action (n = 0) is +1. RED
+   LINE (`REDLINE`): action number 3 and later (n >= 2, a late action counts on) is +1. STEADY: the first action
+   (n = 0, not late) of a wedge that counts as under a needle (`info().pt`) is +1. RETOOL: +1 in `info().amp` for a
+   wedge of yours whose type was changed by a mode card this turn (`tk.rt<slot>`, set in `play0` only when RETOOL or
+   SPARE PARTS is held; SOLDER counts).
+4. **`hit`.** FAR EDGE (`FAR`): +1 on the farthest corp wedge the action reaches (fixed when the action starts;
+   same distance: the one clockwise), depth 0 only. AFTERSHOCK (`AFTER`): a late hit of yours takes 0 block.
+   SHORT FUSE (`SHORTF`): a corp hit on a corp wedge counts the block as 1 less. STRAY VOLTAGE (`I_STRAY`): the
+   first corp hit each turn that damages a corp wedge adds 1 EXPOSED to it (`tk.stray`). DEAD MAN'S SWITCH
+   (`I_DEADMAN`): the first hit of a corp wedge each turn that takes a wedge of yours adds 2 MARK to the hitting
+   wedge (`tk.dm`; a wedge lost to VIRUS or THORNS leaves none).
+5. **End of `doAct`, after WILDFIRE, before CLUSTER PACK.** CHAIN BLAST (`CHAINB`): the action reached 3 or more
+   wedges and took one of them: every wedge it reached that is still the corp's takes 1 (+EXPOSED, no block), fx
+   field `cb`.
+6. **`activate`.** SPARE PARTS (`I_SPAREPARTS`): after PARALLAX, a wedge of yours with `tk.rt<slot>` heals 1.
+7. **Cards.** FIELD REFIT (`REFIT`): a mode card on a corp wedge sets `w.sr = 1`; `advance` lowers `sr` instead of
+   clearing the mode while it is above 0. BAD WIRING (`BADW`): the first HAYWIRE card each turn (`tk.bw`) also adds
+   HAYWIRE (1, under a needle 2) to the next corp wedge clockwise. ETCHING ACID (`I_ETCHING`): in `sideFx`, VIRUS on
+   a corp wedge that holds block at that moment adds 1 CORRODE. BLOOD BANK (`I_BLOODBANK`): OVERDRAW takes 1 health
+   (its action still gains 2); playable above 1 health. SNAP NUDGE (`I_SNAPNUDGE`): the first NUDGE each turn costs
+   0 (`perkCut`, `tk.snap`). After a play (`play`): QUICK-CHANGE RIG (`I_QUICKCHANGE`) draws 1 on the first mode
+   card each turn (`tk.qc`); REMOTE (`I_REMOTE`) draws 1 on HAYWIRE and PUPPET; PLATED CHASSIS (`I_PLATED`): the
+   first buff or own-wedge card each turn (`tk.plate`) gives that wedge 1 block and 1 kept block.
+8. **`drawN`.** TRASH FILTER (`I_FILTER`): the first junk card drawn each fight (`fk.filt`) leaves the deck and one
+   more card is drawn.

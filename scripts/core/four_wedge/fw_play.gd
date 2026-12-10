@@ -29,7 +29,7 @@ static func base_cost(s: FwState, c: FwContent, k: String) -> int:
 
 ## Perk discounts (never on SURGE X, never below 0): POWER CELL on powers, ZERO DAY on the turn's first card.
 static func perk_cut(s: FwState, c: FwContent, k: String) -> int:
-	return (FwPerks.pn(s, c, "I_POWERCELL") if (c.cards[k] as FwCardData).plays_as == "power" else 0) + (FwPerks.pn(s, c, "I_ZERODAY") if not s.tk.has("plays") else 0)
+	return (FwPerks.pn(s, c, "I_POWERCELL") if (c.cards[k] as FwCardData).plays_as == "power" else 0) + (FwPerks.pn(s, c, "I_ZERODAY") if not s.tk.has("plays") else 0) + (c.cards[k].cost if (k == "NUDGE" and s.pk.has("I_SNAPNUDGE") and not s.tk.has("snap")) else 0)
 
 
 ## CHAIN RUNNER's discount is used on this card: some `disc` is left and something is still left to pay.
@@ -92,7 +92,7 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 			return false
 		if k == "FIRENOW" and w.fl:
 			return false
-		if k == "OVERDRAW" and (w.core or w.hp <= c.cfg.overdraw):
+		if k == "OVERDRAW" and (w.core or w.hp <= c.cfg.overdraw - FwPerks.pn(s, c, "I_BLOODBANK")):
 			return false
 		return true
 	match card.target:
@@ -135,6 +135,7 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	var pay: int = cost_of(s, c, k)
 	var du: bool = disc_used(s, c, k)
 	var own0: int = s.owned(FwResolver.P)
+	var mine: bool = slot >= 0 and s.wedges[slot].o == FwResolver.P and ((c.cards[k] as FwCardData).plays_as == "buff" or (c.cards[k] as FwCardData).target == TG_OWN)
 	_play0(s, c, h, slot)
 	if du:
 		s.disc -= 1
@@ -149,13 +150,26 @@ static func play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		dr += FwPerks.pn(s, c, "I_CAPACITOR")
 	if k == "NUDGE":
 		dr += FwPerks.pn(s, c, "I_GYROSTAB")
+	# v24: SNAP NUDGE is used; QUICK-CHANGE RIG (first mode card each turn); REMOTE; PLATED CHASSIS (first card on a wedge of yours each turn)
+	if k == "NUDGE" and s.pk.has("I_SNAPNUDGE"):
+		s.tk["snap"] = 1
+	if FwResolver.CONVERSION_CARDS.has(k) and s.pk.has("I_QUICKCHANGE") and not s.tk.has("qc"):
+		s.tk["qc"] = 1
+		dr += FwPerks.pn(s, c, "I_QUICKCHANGE")
+	if k == "HAYWIRE" or k == "PUPPET":
+		dr += FwPerks.pn(s, c, "I_REMOTE")
+	if mine and s.pk.has("I_PLATED") and not s.tk.has("plate") and s.wedges[slot].o == FwResolver.P:
+		s.tk["plate"] = 1
+		var pg: int = FwResolver.gb(s.wedges[slot], FwPerks.pn(s, c, "I_PLATED"))
+		s.wedges[slot].blk += pg
+		s.wedges[slot].kb += pg
 	if k == "JAM" or k == "BLACKOUT" or k == "SCRAMBLE":
 		dr += FwPerks.pn(s, c, "I_ROOTACCESS")
 	if s.pk.has("I_PRIMED") and not s.fk.has("primed") and (c.cards[k] as FwCardData).plays_as == "now" and s.owned(FwResolver.P) > own0:
 		s.fk["primed"] = 1
 		dr += FwPerks.pn(s, c, "I_PRIMED")
 	if dr > 0 and s.outcome == "":
-		FwFight.draw_n(s, dr)
+		FwFight.draw_n(s, c, dr)
 	return true
 
 
@@ -171,9 +185,13 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	var w: FwWedge = s.wedges[slot] if slot >= 0 else null
 	if card.target == TG_ANY and w.o == FwResolver.C:
 		w.sd = int(MODE_SD.get(k, 1))
+		w.sr = FwPerks.pn(s, c, "REFIT")  # FIELD REFIT (v24)
 		s.discard_pile.append(k)
 		return true
 	if card.plays_as == "buff":
+		# RETOOL, SPARE PARTS (v24): this wedge's type was changed this turn
+		if card.converts_to != "" and card.converts_to != w.t and (s.pk.has("RETOOL") or s.pk.has("I_SPAREPARTS")):
+			s.tk["rt%d" % slot] = 1
 		if card.converts_to != "" and s.powers.has("SOLDER") and card.converts_to != w.t:
 			w.t = card.converts_to
 			s.discard_pile.append(k)
@@ -181,7 +199,7 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 				_medic_now(s, c, slot, PackedStringArray())
 			return true
 		if k == "OVERDRAW":
-			w.hp -= cfg.overdraw
+			w.hp -= cfg.overdraw - FwPerks.pn(s, c, "I_BLOODBANK")
 		var copies: int = before if card.cost_x else 1
 		# TWIN SOUL: the first buff card each turn counts as two copies
 		if s.powers.has("TWINSOUL") and not s.tk.has("twin"):
@@ -251,7 +269,7 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 		"BATTERY":
 			s.energy += cfg.battery
 		"BOOTSTRAP":
-			FwFight.draw_n(s, cfg.bootstrap)
+			FwFight.draw_n(s, c, cfg.bootstrap)
 		"FORTIFY":
 			var fg: int = FwResolver.gb(w, cfg.fortify)
 			w.blk += fg
@@ -333,6 +351,15 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			var add: int = (cfg.haywire_needle if s.pointed(slot, cfg) else cfg.haywire) + (FwPerks.pn(s, c, "SHOT") if s.family == "haywire" else 0)
 			w.st[FwResolver.HAYWIRE] = mini(cfg.st_max, int(w.st[FwResolver.HAYWIRE]) + add)
 			FwResolver.side_fx(s, c, w, "HAYWIRE")
+			# BAD WIRING (v24): the first HAYWIRE each turn also lands on the next corp wedge clockwise
+			if s.pk.has("BADW") and not s.tk.has("bw"):
+				s.tk["bw"] = 1
+				for q in range(1, cfg.wedges):
+					var bx: int = posmod(slot + q, cfg.wedges)
+					var bu: FwWedge = s.wedges[bx]
+					if bu.o == FwResolver.C:
+						bu.st[FwResolver.HAYWIRE] = mini(cfg.st_max, int(bu.st[FwResolver.HAYWIRE]) + (cfg.haywire_needle if s.pointed(bx, cfg) else cfg.haywire))
+						break
 			if s.family == "haywire":
 				# the tag minors ride the signature card
 				for q in FwPerks.tag_statuses(s):
@@ -350,7 +377,7 @@ static func _now(s: FwState, c: FwContent, k: String, slot: int) -> void:
 			s.queue.clear()
 			s.late = []
 		"TRIAGE":
-			FwResolver.heal_on(c, w, cfg.triage)
+			FwResolver.heal_on(s, c, w, cfg.triage)
 			FwResolver.take(s, c, slot)
 			s.queue.clear()
 		"EXECUTE":

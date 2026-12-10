@@ -2063,13 +2063,13 @@ func _fwb1_fw_schemas() -> int:
 	if not ",".join(k.validate()).contains("plays_as"): fails += 1
 	for card in c.cards.values():
 		fails += (card as FwCardData).validate().size()
-	# FWB11: perk rows (talents, implants, signatures, uniques): all 127 validate, 76 are FIGHT rules, a bad kind is refused by name
+	# FWB11: perk rows (talents, implants, signatures, uniques): all 151 validate, 105 are FIGHT rules (v24), a bad kind is refused by name
 	var fight_rows: int = 0
 	for pk in c.perks.values():
 		fails += (pk as FwPerkData).validate().size()
 		if (pk as FwPerkData).state == FwPerkData.STATE_FIGHT:
 			fight_rows += 1
-	if c.perks.size() != 127 or fight_rows != 76 or c.families.size() != 12: fails += 1
+	if c.perks.size() != 151 or fight_rows != 105 or c.families.size() != 12: fails += 1
 	var bp: FwPerkData = (c.perks["EXEC"] as FwPerkData).duplicate(true)
 	bp.kind = "bogus"
 	if not ",".join(bp.validate()).contains("kind"): fails += 1
