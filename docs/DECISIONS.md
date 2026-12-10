@@ -12545,3 +12545,16 @@ ENERGY, VIRUS); the CORRODE status keeps its name; `corpAllAct` stays on by defa
 parked; no updates to the old fight core; the mainline stays stopped (port drops and the raid charged burst only).
 Relayed the same day to four-wedge (local_a9626180) and the port (local_675ea8e1) with these words. Open back to the
 designer: G1 and G6 are questions the port must answer.
+
+### 2026-12-09: FWPERKS landed (page v80-2): Campaign B ids for 24 four-wedge perks (port drop)
+Port request (four-wedge v24, export 339ad002c). Brief `docs/handoff/vs1/briefs/FWPERKS_campaign_ids_for_fourwedge_perks.md`.
+Under the designer's 12-08 ruling (old fight core gets no updates; port drops only).
+24 rows marked `fw_only: true`, exported only (`implants.json` 54 -> 63, `talent_wheel2.json` 58 -> 73); the old page
+never offers them and no pool, RNG or golden changed. Ids copied from the four-wedge export, none coined:
+majors NECRO, HANDOFF, AFTER, CHAINB, WARM, TRANSF, REFIT, BADW; minors FRESH, FAR, REDLINE, STEADY, DEEP, RETOOL,
+SHORTF; implants LEECH, BLOODBANK, QUICKCHANGE, SPAREPARTS, STRAY, REMOTE, RECLAIM, BALLAST, LASTLINE.
+Placeholders, to confirm: every new implant is rarity "uncommon" at 32 credits (four-wedge gives no price); the three
+integrity implants have no family; implant LEECH shares its name with the card LEECH.
+Checks: four replay sets 0 mismatches at unchanged counts; fuzzers clean; fixtures pass except `boss4_fixture.js`,
+which could NOT be run to a pass: its saved snapshot (D:/rc_tmp/boss4/snap.json) was lost in a temp cleanup, and the
+plain run still fails as logged on 12-02. BOSS4 is parked.

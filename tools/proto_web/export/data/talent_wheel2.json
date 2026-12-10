@@ -4,12 +4,48 @@
  "wheel2": 1,
  "rows": [
   {
+   "id": "AFTER",
+   "display_name": "AFTERSHOCK",
+   "kind": "MAJOR",
+   "text_netrun": "Your late actions ignore block.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "DELAY",
+   "fw_hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 0,
+   "fw_n2": 0
+  },
+  {
    "id": "AP",
    "display_name": "AP ROUNDS",
    "kind": "MAJOR",
    "text_netrun": "Your payload hits ignore shields, ADAPT and dampening on corp wedges.",
    "text_raid": "Its hits ignore armor.",
    "old_tier": "MAJOR"
+  },
+  {
+   "id": "BADW",
+   "display_name": "BAD WIRING",
+   "kind": "MAJOR",
+   "text_netrun": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "SPREAD",
+    "scaler": ""
+   },
+   "fw_n": 0,
+   "fw_n2": 0
   },
   {
    "id": "BANK",
@@ -23,6 +59,25 @@
    },
    "old_tier": "MAJOR",
    "raid_effect_ids": []
+  },
+  {
+   "id": "CHAINB",
+   "display_name": "CHAIN BLAST",
+   "kind": "MAJOR",
+   "text_netrun": "When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "BLAST",
+   "fw_hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 3
   },
   {
    "id": "COMBO",
@@ -174,6 +229,25 @@
    "new_1201": true
   },
   {
+   "id": "DEEP",
+   "display_name": "DEEP CUT",
+   "kind": "MINOR",
+   "text_netrun": "A heal is +1 on a wedge of yours at half health or less.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
+  },
+  {
    "id": "DMG",
    "display_name": "HOLLOW POINTS",
    "kind": "MINOR",
@@ -190,6 +264,25 @@
    "old_tier": "MAJOR"
   },
   {
+   "id": "FAR",
+   "display_name": "FAR EDGE",
+   "kind": "MINOR",
+   "text_netrun": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "BLAST",
+   "fw_hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
+  },
+  {
    "id": "FORT",
    "display_name": "FORTIFIER",
    "kind": "MAJOR",
@@ -199,6 +292,23 @@
    "raid_effect_ids": [
     "G_FORT"
    ]
+  },
+  {
+   "id": "FRESH",
+   "display_name": "FRESH RECRUIT",
+   "kind": "MINOR",
+   "text_netrun": "A wedge you take comes in with 1 more health.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "FOLLOW-UP",
+   "fw_hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
   },
   {
    "id": "HAGGLE",
@@ -217,6 +327,25 @@
    },
    "sig_reach_applies": false,
    "old_tier": "SIGNATURE"
+  },
+  {
+   "id": "HANDOFF",
+   "display_name": "HANDOFF",
+   "kind": "MAJOR",
+   "text_netrun": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "MARK",
+   "fw_hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MOVE",
+    "scaler": ""
+   },
+   "fw_n": 0,
+   "fw_n2": 0
   },
   {
    "id": "HEAD",
@@ -259,6 +388,25 @@
    },
    "old_tier": "MAJOR",
    "raid_effect_ids": []
+  },
+  {
+   "id": "NECRO",
+   "display_name": "NECROSIS",
+   "kind": "MAJOR",
+   "text_netrun": "A corp wedge that holds VIRUS cannot be healed.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "VIRUS",
+   "fw_hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   },
+   "fw_n": 0,
+   "fw_n2": 0
   },
   {
    "id": "OVERRIDE",
@@ -350,12 +498,69 @@
    ]
   },
   {
+   "id": "REDLINE",
+   "display_name": "RED LINE",
+   "kind": "MINOR",
+   "text_netrun": "A wedge's third action in a turn, and each one after, is +1.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "HOT",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 3
+  },
+  {
+   "id": "REFIT",
+   "display_name": "FIELD REFIT",
+   "kind": "MAJOR",
+   "text_netrun": "A corp wedge whose type you change stays changed for its next turn too.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
+  },
+  {
    "id": "RESON",
    "display_name": "RESONANCE",
    "kind": "MAJOR",
    "text_netrun": "An area payload deals +1 for each wedge it hits beyond the first (up to +3).",
    "text_raid": "Its splash deals +1 for each other unit on the node (up to +3).",
    "old_tier": "MAJOR"
+  },
+  {
+   "id": "RETOOL",
+   "display_name": "RETOOL",
+   "kind": "MINOR",
+   "text_netrun": "A wedge of yours whose type you changed this turn acts for +1.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "REWIRE",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
   },
   {
    "id": "SCOPE",
@@ -367,6 +572,25 @@
    "raid_effect_ids": [
     "REACH"
    ]
+  },
+  {
+   "id": "SHORTF",
+   "display_name": "SHORT FUSE",
+   "kind": "MINOR",
+   "text_netrun": "Corp damage to a corp wedge ignores 1 block.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "HAYWIRE",
+   "fw_hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
   },
   {
    "id": "SHOT",
@@ -448,6 +672,25 @@
    "old_tier": "SIGNATURE"
   },
   {
+   "id": "STEADY",
+   "display_name": "STEADY",
+   "kind": "MINOR",
+   "text_netrun": "The first action of a wedge of yours under a needle is +1.",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "AIM",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
+  },
+  {
    "id": "SWARMTAC",
    "display_name": "SWARM TACTICS",
    "kind": "SIGNATURE",
@@ -488,6 +731,25 @@
    ]
   },
   {
+   "id": "TRANSF",
+   "display_name": "TRANSFUSION",
+   "kind": "MAJOR",
+   "text_netrun": "Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "DRAIN",
+   "fw_hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
+   },
+   "fw_n": 0,
+   "fw_n2": 0
+  },
+  {
    "id": "VETHANDS",
    "display_name": "VETERAN HANDS",
    "kind": "SIGNATURE",
@@ -504,6 +766,25 @@
    },
    "sig_reach_applies": false,
    "old_tier": "SIGNATURE"
+  },
+  {
+   "id": "WARM",
+   "display_name": "WARM BARREL",
+   "kind": "MAJOR",
+   "text_netrun": "HOT's bonus starts at the first action (+1, then +2, +3).",
+   "text_raid": "",
+   "fw_only": true,
+   "fw_family": "HOT",
+   "fw_hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   },
+   "fw_n": 1,
+   "fw_n2": 0
   },
   {
    "id": "W_ACID",
