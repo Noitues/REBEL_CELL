@@ -6135,3 +6135,13 @@ Designer's words (to the port on the FWB27 sheet, inverted vs print corp chips):
 
 - Corp-side wheel status chips are inverted: fill = the sticker's colour; outline, icon and count dark. Our chips keep
   the slap look. The kit adds the inverted corp variants as the parity reference (brief NF11).
+
+## 2026-12-09 Designer: v24 art (FIELD REFIT gets its own sticker; placeholder perk stickers now)
+Designer's words (answer to 1 FIELD REFIT mark: "+1 turn" tag A / new sticker B / nothing C; 2 perk art: wait A / placeholders now B):
+> 1B 2B
+
+- 1B: FIELD REFIT (a corp mode card stays on its wedge one more turn, counting down) gets a new wheel sticker of its own
+  (hourglass / clock family), with the turns-left count. Brief NF12.
+- 2B: make placeholder stickers now for the 24 v24 perks (15 talents, 9 implants) that have no art; names may still change, so
+  the art is marked placeholder and is cheap to redo. This is an exception to "no art before the designer has played the
+  mechanic". Brief NF13.
