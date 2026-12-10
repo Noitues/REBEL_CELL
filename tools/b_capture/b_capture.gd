@@ -122,6 +122,12 @@ func _run() -> void:
 			await _wait_city(func() -> bool: return game.view.get("_city") == null or (game.view.get("_city") as CityView3D).built())
 			await _shot("14_raid_board", CITY_SETTLE)
 			break
+		# TOOLS1: a move waits for the jack-in to land (a lost street fight answered before the dive ended rebuilt the street view
+		# over a session with no street: Nil `runner`); a player never moves that fast
+		for i in BGame.JACK_WAIT_FRAMES:
+			if not game.jacking:
+				break
+			await get_tree().process_frame
 		var m: String = Driver.next_move(game.gs)  # FWB32: plays four-wedge fights too (the shipped street fight)
 		if not play_fights:
 			m = _dev_move(m)
