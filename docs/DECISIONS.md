@@ -19966,3 +19966,9 @@ Designer: "1A 2A 3A 4B 5A 6B" (7A confirmed earlier via art-pass, "B, retune wea
 - The committed preset (no custom_template paths) now exports as is: `godot --headless --path . --export-release
   "Windows Desktop" <out>.exe` gave a 287 MB exe, and it booted headless for 300 frames with no errors. The
   local custom_template workaround from EXPORT1 is no longer needed.
+
+## 2026-12-10: Guided first fight in the campaign (port coordinator default, designer to confirm)
+The four-wedge export v25 (0f903ef1f) leaves reward, integrity and SKIP to the port. Default: the guided fight is an
+extra fight on the first street of every new campaign, before its first room, with a SKIP button. It gives no reward and
+does not change the run's integrity (the page's rule), so playing it or skipping it leaves the economy as today. Brief
+FWB36.
