@@ -1360,7 +1360,7 @@ func _implant_chip(id: String, px: float, on: bool) -> Button:
 	face.draw.connect(func() -> void:
 		var r := Rect2(Vector2(inset, inset - (BRewardLook.LIFT_PX * 0.5 if hot[0] or on else 0.0)), b.size - Vector2(inset, inset) * 2.0)
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0]))  # the halo is the page's AcidHalo
+		NotebookChip.paint(face, r, letter, d.rarity if d != null else "common", on or hot[0], d.id if d != null else ""))  # the halo is the page's AcidHalo
 	b.add_child(face)
 	b.tooltip_text = carrier_line(id)
 	ImplantChipDress.dress(face, Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0), d, true, 0.0, false, 0.0, true, 0.0,
@@ -1516,7 +1516,7 @@ func _stash_chip(box: Control, o: StreetOfferState) -> void:
 	var chip_r := Rect2(Vector2(inset, inset), b.size - Vector2(inset, inset) * 2.0)
 	face.draw.connect(func() -> void:
 		var letter: String = d.build.substr(0, 1) if d != null and d.build != "" else "I"
-		NotebookChip.paint(face, chip_r, letter, d.rarity if d != null else "common", on or hot[0]))
+		NotebookChip.paint(face, chip_r, letter, d.rarity if d != null else "common", on or hot[0], d.id if d != null else ""))
 	b.add_child(face)
 	ImplantChipDress.dress(face, chip_r, d, true, 0.0, false, 0.0, true, 0.0, true)
 	b.mouse_entered.connect(func() -> void:

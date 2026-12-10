@@ -15,6 +15,10 @@ func _ready() -> void:
 	var dir: String = String(args.get("capture-dir", "D:/rc_tmp/fwb24"))
 	var side: String = String(args.get("side", "ours"))
 	DirAccess.make_dir_recursive_absolute(dir)
+	if String(args.get("refit", "0")) == "1":
+		await _refit_sheet(dir + "/refit.png")
+		get_tree().quit(0)
+		return
 	if String(args.get("types", "0")) == "1":
 		if String(args.get("corp", "0")) == "1":
 			await _corp_sheet(dir + "/corp_inverted.png")
@@ -163,3 +167,14 @@ func _corp_sheet(path: String) -> void:
 			imgs.append(await _shot(SIX, "corp", c[2], "%s  [%s]" % [c[0], style], false))
 	FwWheelKitSticker.corp_style = FwWheelKitSticker.CORP_CHIP_STYLE
 	_grid(imgs, 4, path)
+
+
+## FWB31: a corp wedge holding a kept mode (FIELD REFIT chip, count = sr) alone, and with three other chips (the FIELD REFIT chip last).
+func _refit_sheet(path: String) -> void:
+	var imgs: Array[Image] = []
+	var alone: Array[String] = []
+	var three: Array[String] = ["VIRUS", "CORRODE", "THORNS"]
+	imgs.append(await _shot(alone, "corp", {"refit": 2, "type": "ATTACK", "acts": 1, "value": 3, "just_taken": false}, "FIELD REFIT alone (sr 2)"))
+	imgs.append(await _shot(three, "corp", {"refit": 2, "type": "ATTACK", "acts": 1, "value": 3, "just_taken": false}, "FIELD REFIT + VIRUS CORRODE THORNS"))
+	imgs.append(await _shot(alone, "ours", {"refit": 1, "type": "ATTACK", "acts": 1, "value": 3, "just_taken": false}, "ours (slap), sr 1"))
+	_sheet(imgs, path)

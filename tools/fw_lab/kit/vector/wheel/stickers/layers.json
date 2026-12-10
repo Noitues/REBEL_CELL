@@ -884,6 +884,242 @@
      "file": "refs/vector/wheel/stickers/EXPOSED_print_n1/count.svg"
     }
    ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/count.svg"
+    }
+   ]
   }
  ],
  "note_nf9": "NF9 (2026-12-09): WEAKENED (glyph = its card N slot, JAM colour), TOXIN (DRAIN colour, a stand-in in port_params), EXPOSED (MARK colour): harms, so filled (black face, hot-red rim; print: dark red face) with the glyph filled in its family colour and the white stack number. Same files as above (svg, role parts, png 2x).",

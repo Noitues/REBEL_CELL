@@ -19715,3 +19715,13 @@ On docs/handoff/gates/ALPHA_AUDIT.md (5 blockers):
     prototype, then ported.
 Port order (one agent at a time): FWB31 (running) -> FW-ON (1A) -> RAID-CHK (3A) -> EXPORT1 -> SAVE2 (autosave +
 session log) -> the rest of the audit list; 2A and 4B start in the port when the four-wedge session's exports land.
+## 2026-12-09 FWB31: FIELD REFIT wheel chip (art NF12) and v24 perk placeholder stickers (art NF13, designer 1B / 2B)
+- FIELD REFIT chip: a wedge with `sr` > 0 (a kept mode) draws one chip, last in the chip row (after the helps and CHARGED), so the FWB25
+  rim layout is unchanged. Count = `sr`: the further turns the mode stays after this one (model key `refit`, read from `FwWedge.sr` in
+  `FwWheelModel.wedge_of`); sr 0 draws none. Corp wedge = the inverted print variant (FWB27), ours = slap. NF12 slap / print files are
+  imported (the corp files are not: the corp look is the code's inversion). Test: `test_fwb31_field_refit_chip`.
+- Perk art (NF13 at f45c35d6, 29 stickers): `assets/ui/perks/perk_<ID>.png` (128 px) keyed by perks_v24.json ids; `PerkArt` resolves a
+  content id (`b_implant_deadman` -> `I_DEADMAN`, `b_talent_x` -> `X`) and returns null for an id with no art, so content that
+  carries the v24 ids lights up with no further change. Talents: the die replaces the pictogram in the wheel's icon square (the wedge
+  body stays); implants: the chip die replaces the letter die in `NotebookChip.paint` (DEADMAN, FILTER, PLATED, ETCHING, SNAPNUDGE too).
+  Dev capture: `tools/fw_lab/perks_capture.tscn`.

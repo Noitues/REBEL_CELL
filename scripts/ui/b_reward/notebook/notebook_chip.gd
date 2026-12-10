@@ -18,6 +18,7 @@ const TICK_TO := 0.78
 
 var look: NotebookLook = NotebookLook.shared()
 var implant_name: String = ""
+var perk_id: String = ""   ## FWB31: the implant's perk-art key (PerkArt); "" keeps the letter die
 var rarity: String = ""
 var lifted: bool = false:
 	set(v):
@@ -48,7 +49,8 @@ func _draw() -> void:
 		# where it sat: a grey felt-tip ring on the page
 		NotebookInk.circle(self, d.get_center(), d.size * 0.5 * RING_GROW, L.grey_pen, L.mark_px * 0.7, 1.0, absi(implant_name.hash()) % 1000, L)
 		d.position.y -= LIFT_PX
-	BShopLook.draw_die(self, d, implant_name.substr(0, 1).to_upper(), lifted, Palette.NO_TINT)
+	if perk_id == "" or not PerkArt.draw(self, perk_id, d):
+		BShopLook.draw_die(self, d, implant_name.substr(0, 1).to_upper(), lifted, Palette.NO_TINT)
 	# the rarity tag (kraft, tilted) at the die's right shoulder
 	if rarity != "":
 		var f: Font = Palette.hand()
@@ -69,13 +71,15 @@ func _draw() -> void:
 ## SC5b's chip painter (the page's implant chips, the fore-edge tab's and the terminal's): the firmware die in `r` with
 ## the implant's `letter`, lit when `lit`, on a soft paper shadow, and a short felt-tip tick in the rarity's ink under it
 ## (the rarity word itself is the layout's). Stands in for BRewardLook.draw_chip on the notebook.
-static func paint(ci: CanvasItem, r: Rect2, letter: String, rarity: String, lit: bool) -> void:
+## FWB31: `perk_id` (a content id or a perks_v24 key) swaps the letter die for the perk's chip-die sticker (PerkArt) when it has one.
+static func paint(ci: CanvasItem, r: Rect2, letter: String, rarity: String, lit: bool, perk_id: String = "") -> void:
 	var L: NotebookLook = NotebookLook.shared()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = L.chip_shadow
 	sb.set_corner_radius_all(roundi(r.size.x * SHADOW_ROUND))
 	ci.draw_style_box(sb, Rect2(r.position + r.size * SHADOW_OFFSET, r.size * SHADOW_SHARE))
-	BShopLook.draw_die(ci, r, letter, lit, Palette.NO_TINT)
+	if perk_id == "" or not PerkArt.draw(ci, perk_id, r):
+		BShopLook.draw_die(ci, r, letter, lit, Palette.NO_TINT)
 	var y: float = r.end.y + L.mark_px * 2.0
 	NotebookInk.stroke(ci, Vector2(r.position.x + r.size.x * TICK_FROM, y), Vector2(r.position.x + r.size.x * TICK_TO, y),
 		L.rarity_ink(rarity), L.mark_px, absi(letter.hash() + rarity.hash()) % 1000, L)

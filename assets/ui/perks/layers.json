@@ -1,0 +1,527 @@
+{
+ "note": "NF13 PLACEHOLDER perk stickers (designer 2026-12-09, 2B); names may change, so every sticker is generated from refs/perks/perks_v24.json (fw1 tools/art_pipeline/fourwedge/nf13_perks.py). viewBox -64 -64 128 128; png1x 64 px, png2x 128 px, transparent. Talent = round die-cut, violet body #7b3cff; implant = square chip die with pins, green body #1fd6a0; ink #14161c; picto white + ink outline (CARD_LOCK style). No player name on the sticker.",
+ "stickers": [
+  {
+   "name": "perk_AFTER",
+   "id": "AFTER",
+   "player_name": "AFTERSHOCK",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "Your late actions ignore block.",
+   "picto": "a shield cracked by a lightning bolt (block pierced late)",
+   "svg": "refs/perks/svg/perk_AFTER.svg",
+   "png1x": "refs/perks/png1x/perk_AFTER.png",
+   "png2x": "refs/perks/png2x/perk_AFTER.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_BADW",
+   "id": "BADW",
+   "player_name": "BAD WIRING",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise.",
+   "picto": "two nodes joined by a jagged wire with a spark",
+   "svg": "refs/perks/svg/perk_BADW.svg",
+   "png1x": "refs/perks/png1x/perk_BADW.png",
+   "png2x": "refs/perks/png2x/perk_BADW.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_CHAINB",
+   "id": "CHAINB",
+   "player_name": "CHAIN BLAST",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "When an action of yours that reaches 3+ wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+   "picto": "a burst in the middle chained to three smaller targets",
+   "svg": "refs/perks/svg/perk_CHAINB.svg",
+   "png1x": "refs/perks/png1x/perk_CHAINB.png",
+   "png2x": "refs/perks/png2x/perk_CHAINB.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_WARM",
+   "id": "WARM",
+   "player_name": "WARM BARREL",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "HOT's bonus starts at the first action (+1, then +2, +3).",
+   "picto": "a gun barrel with heat waves rising",
+   "svg": "refs/perks/svg/perk_WARM.svg",
+   "png1x": "refs/perks/png1x/perk_WARM.png",
+   "png2x": "refs/perks/png2x/perk_WARM.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_TRANSF",
+   "id": "TRANSF",
+   "player_name": "TRANSFUSION",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "Healing a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+   "picto": "a blood drop carrying a bolt (spare healing becomes damage)",
+   "svg": "refs/perks/svg/perk_TRANSF.svg",
+   "png1x": "refs/perks/png1x/perk_TRANSF.png",
+   "png2x": "refs/perks/png2x/perk_TRANSF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_REFIT",
+   "id": "REFIT",
+   "player_name": "FIELD REFIT",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "A corp wedge whose type you change stays changed for its next turn too.",
+   "picto": "an hourglass (the change holds a turn longer); the NF12 FIELD_REFIT picto, redrawn at 0.75 inside the die",
+   "svg": "refs/perks/svg/perk_REFIT.svg",
+   "png1x": "refs/perks/png1x/perk_REFIT.png",
+   "png2x": "refs/perks/png2x/perk_REFIT.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_FRESH",
+   "id": "FRESH",
+   "player_name": "FRESH RECRUIT",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge you take comes in with 1 more health.",
+   "picto": "a new recruit (head and shoulders) with a plus",
+   "svg": "refs/perks/svg/perk_FRESH.svg",
+   "png1x": "refs/perks/png1x/perk_FRESH.png",
+   "png2x": "refs/perks/png2x/perk_FRESH.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_FAR",
+   "id": "FAR",
+   "player_name": "FAR EDGE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+   "picto": "an arrow flying to a target at the far end",
+   "svg": "refs/perks/svg/perk_FAR.svg",
+   "png1x": "refs/perks/png1x/perk_FAR.png",
+   "png2x": "refs/perks/png2x/perk_FAR.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_REDLINE",
+   "id": "REDLINE",
+   "player_name": "RED LINE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge's third action in a turn, and each one after, is +1.",
+   "picto": "a gauge with the needle in the red",
+   "svg": "refs/perks/svg/perk_REDLINE.svg",
+   "png1x": "refs/perks/png1x/perk_REDLINE.png",
+   "png2x": "refs/perks/png2x/perk_REDLINE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_STEADY",
+   "id": "STEADY",
+   "player_name": "STEADY",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "The first action of a wedge of yours under a needle is +1.",
+   "picto": "a needle (pointer) resting on a level base line",
+   "svg": "refs/perks/svg/perk_STEADY.svg",
+   "png1x": "refs/perks/png1x/perk_STEADY.png",
+   "png2x": "refs/perks/png2x/perk_STEADY.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_DEEP",
+   "id": "DEEP",
+   "player_name": "DEEP CUT",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A heal is +1 on a wedge of yours at half health or less.",
+   "picto": "a medical cross over a low health bar",
+   "svg": "refs/perks/svg/perk_DEEP.svg",
+   "png1x": "refs/perks/png1x/perk_DEEP.png",
+   "png2x": "refs/perks/png2x/perk_DEEP.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_RETOOL",
+   "id": "RETOOL",
+   "player_name": "RETOOL",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "A wedge of yours whose type you changed this turn acts for +1.",
+   "picto": "two arrows chasing round a circle (type swapped)",
+   "svg": "refs/perks/svg/perk_RETOOL.svg",
+   "png1x": "refs/perks/png1x/perk_RETOOL.png",
+   "png2x": "refs/perks/png2x/perk_RETOOL.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_SHORTF",
+   "id": "SHORTF",
+   "player_name": "SHORT FUSE",
+   "kind": "talent",
+   "tier": "minor",
+   "rule": "Corp damage to a corp wedge ignores 1 block.",
+   "picto": "a round bomb with a short, lit fuse",
+   "svg": "refs/perks/svg/perk_SHORTF.svg",
+   "png1x": "refs/perks/png1x/perk_SHORTF.png",
+   "png2x": "refs/perks/png2x/perk_SHORTF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_NECRO",
+   "id": "NECRO",
+   "player_name": "NECROSIS",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "A corp wedge that holds VIRUS cannot be healed.",
+   "picto": "a medical cross struck through (healing refused)",
+   "svg": "refs/perks/svg/perk_NECRO.svg",
+   "png1x": "refs/perks/png1x/perk_NECRO.png",
+   "png2x": "refs/perks/png2x/perk_NECRO.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_HANDOFF",
+   "id": "HANDOFF",
+   "player_name": "HANDOFF",
+   "kind": "talent",
+   "tier": "major",
+   "rule": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+   "picto": "a mark passed from one wedge to the next along an arrow",
+   "svg": "refs/perks/svg/perk_HANDOFF.svg",
+   "png1x": "refs/perks/png1x/perk_HANDOFF.png",
+   "png2x": "refs/perks/png2x/perk_HANDOFF.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BALLAST",
+   "id": "I_BALLAST",
+   "player_name": "BALLAST",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "One more free shield pip every fight.",
+   "picto": "a heavy weight with a ring handle",
+   "svg": "refs/perks/svg/perk_I_BALLAST.svg",
+   "png1x": "refs/perks/png1x/perk_I_BALLAST.png",
+   "png2x": "refs/perks/png2x/perk_I_BALLAST.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_BLOODBANK",
+   "id": "I_BLOODBANK",
+   "player_name": "BLOOD BANK",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Health your wedges pay for a card (OVERDRAW) is 1 less.",
+   "picto": "a blood bag with a drop and a tube",
+   "svg": "refs/perks/svg/perk_I_BLOODBANK.svg",
+   "png1x": "refs/perks/png1x/perk_I_BLOODBANK.png",
+   "png2x": "refs/perks/png2x/perk_I_BLOODBANK.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LASTLINE",
+   "id": "I_LASTLINE",
+   "player_name": "LAST LINE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "When your last shield pip is lost, every wedge of yours gains 2 block, kept through the corp's next turn.",
+   "picto": "a shield with one bar left standing at the foot",
+   "svg": "refs/perks/svg/perk_I_LASTLINE.svg",
+   "png1x": "refs/perks/png1x/perk_I_LASTLINE.png",
+   "png2x": "refs/perks/png2x/perk_I_LASTLINE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_LEECH",
+   "id": "I_LEECH",
+   "player_name": "LEECH LINE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "When TOXIN turns a heal on a corp wedge into damage, your weakest wedge heals 1.",
+   "picto": "a leech curled round a drop",
+   "svg": "refs/perks/svg/perk_I_LEECH.svg",
+   "png1x": "refs/perks/png1x/perk_I_LEECH.png",
+   "png2x": "refs/perks/png2x/perk_I_LEECH.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_QUICKCHANGE",
+   "id": "I_QUICKCHANGE",
+   "player_name": "QUICK-CHANGE RIG",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first mode card you play each turn draws 1.",
+   "picto": "a card with a quick-swap bolt",
+   "svg": "refs/perks/svg/perk_I_QUICKCHANGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_QUICKCHANGE.png",
+   "png2x": "refs/perks/png2x/perk_I_QUICKCHANGE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_RECLAIM",
+   "id": "I_RECLAIM",
+   "player_name": "RECLAIM",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "Retaking a wedge the corp took from you restores one shield pip (once a fight).",
+   "picto": "a flag planted on retaken ground",
+   "svg": "refs/perks/svg/perk_I_RECLAIM.svg",
+   "png1x": "refs/perks/png1x/perk_I_RECLAIM.png",
+   "png2x": "refs/perks/png2x/perk_I_RECLAIM.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_REMOTE",
+   "id": "I_REMOTE",
+   "player_name": "REMOTE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "HAYWIRE and PUPPET draw 1.",
+   "picto": "a handheld remote with an antenna",
+   "svg": "refs/perks/svg/perk_I_REMOTE.svg",
+   "png1x": "refs/perks/png1x/perk_I_REMOTE.png",
+   "png2x": "refs/perks/png2x/perk_I_REMOTE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SPAREPARTS",
+   "id": "I_SPAREPARTS",
+   "player_name": "SPARE PARTS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "A wedge of yours whose type you changed this turn heals 1 before it acts.",
+   "picto": "a gear with a plus in its hub",
+   "svg": "refs/perks/svg/perk_I_SPAREPARTS.svg",
+   "png1x": "refs/perks/png1x/perk_I_SPAREPARTS.png",
+   "png2x": "refs/perks/png2x/perk_I_SPAREPARTS.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_STRAY",
+   "id": "I_STRAY",
+   "player_name": "STRAY VOLTAGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first time each turn a corp wedge damages a corp wedge, the wedge that was hit gets 1 EXPOSED.",
+   "picto": "a stray bolt striking a bare target ring",
+   "svg": "refs/perks/svg/perk_I_STRAY.svg",
+   "png1x": "refs/perks/png1x/perk_I_STRAY.png",
+   "png2x": "refs/perks/png2x/perk_I_STRAY.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_DEADMAN",
+   "id": "I_DEADMAN",
+   "player_name": "DEAD MAN'S SWITCH",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first wedge a corp wedge's hit takes from you each turn leaves 2 MARK on that corp wedge.",
+   "picto": "a toggle switch thrown over, a mark on its knob",
+   "svg": "refs/perks/svg/perk_I_DEADMAN.svg",
+   "png1x": "refs/perks/png1x/perk_I_DEADMAN.png",
+   "png2x": "refs/perks/png2x/perk_I_DEADMAN.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_FILTER",
+   "id": "I_FILTER",
+   "player_name": "TRASH FILTER",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first GLITCH you draw each fight is exhausted and you draw another card.",
+   "picto": "a trash bin with a card dropping in",
+   "svg": "refs/perks/svg/perk_I_FILTER.svg",
+   "png1x": "refs/perks/png1x/perk_I_FILTER.png",
+   "png2x": "refs/perks/png2x/perk_I_FILTER.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_PLATED",
+   "id": "I_PLATED",
+   "player_name": "PLATED CHASSIS",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first card you play on a wedge of yours each turn also gives it 1 block.",
+   "picto": "a riveted armour plate",
+   "svg": "refs/perks/svg/perk_I_PLATED.svg",
+   "png1x": "refs/perks/png1x/perk_I_PLATED.png",
+   "png2x": "refs/perks/png2x/perk_I_PLATED.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_ETCHING",
+   "id": "I_ETCHING",
+   "player_name": "ETCHING ACID",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "VIRUS you apply to a corp wedge that holds block also gives it 1 CORRODE.",
+   "picto": "an acid drop eating pits into a plate",
+   "svg": "refs/perks/svg/perk_I_ETCHING.svg",
+   "png1x": "refs/perks/png1x/perk_I_ETCHING.png",
+   "png2x": "refs/perks/png2x/perk_I_ETCHING.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  },
+  {
+   "name": "perk_I_SNAPNUDGE",
+   "id": "I_SNAPNUDGE",
+   "player_name": "SNAP NUDGE",
+   "kind": "implant",
+   "tier": "implant",
+   "rule": "The first NUDGE each turn costs 0.",
+   "picto": "a nudge arrow snapping to a notch, a zero ring on it",
+   "svg": "refs/perks/svg/perk_I_SNAPNUDGE.svg",
+   "png1x": "refs/perks/png1x/perk_I_SNAPNUDGE.png",
+   "png2x": "refs/perks/png2x/perk_I_SNAPNUDGE.png",
+   "placeholder": true,
+   "layers_in_paint_order": [
+    "shadow",
+    "die-cut body (talent: circle, implant: chip die with pins)",
+    "picto (white fill + ink outline)"
+   ]
+  }
+ ]
+}

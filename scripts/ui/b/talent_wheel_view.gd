@@ -534,7 +534,7 @@ func _loose(poly: PackedVector2Array, origin: Vector2, ring: int, k: float, id: 
 	TalentStickerKit.body(self, poly, _short(ring, k), tint, _own(id))
 	var m: float = minf(_px(_icon_px(ring)) * kk, _face_room(ring, k))
 	var at: Vector2 = _area_mid(poly, origin)
-	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
+	_icon(id, Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint)
 
 
 ## The slot (die-cut) outline of segment `c`: the wheel's shape, corners rounded.
@@ -570,7 +570,13 @@ func _sticker(c: int, id: String) -> void:
 	TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
 	var m: float = minf(_px(_icon_px(ri.x)), _face_room(ri.x, _k))
 	var at: Vector2 = _area_mid(poly, _c)
-	TalentStickerKit.icon(self, _motif(id), Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint, _scale())
+	_icon(id, Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint)
+
+
+## FWB31: the talent's perk-art die (PerkArt, the icon square) when it has one, else its tag's pictogram.
+func _icon(id: String, r: Rect2, tint: Color) -> void:
+	if not PerkArt.draw(self, id, r):
+		TalentStickerKit.icon(self, _motif(id), r, tint, _scale())
 
 
 func _icon_px(ring: int) -> float:
