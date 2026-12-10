@@ -30,6 +30,8 @@ var core: bool = false
 var sto: PackedStringArray = PackedStringArray()
 ## Unused counter that the digest layout still carries.
 var fu: int = 0
+## v24 FIELD REFIT: turns a changed corp wedge (a mode card of yours on it) stays changed (`sd` clears when this is 0); in the board digest.
+var sr: int = 0
 
 
 ## A fresh wedge with every status at 0.
@@ -65,4 +67,5 @@ func copy() -> FwWedge:
 	w.core = core
 	w.sto = sto.duplicate()
 	w.fu = fu
+	w.sr = sr
 	return w

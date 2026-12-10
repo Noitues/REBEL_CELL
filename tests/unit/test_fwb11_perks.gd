@@ -67,7 +67,7 @@ func _run(f: Dictionary, perks: Array) -> Dictionary:
 func test_every_proven_perk_changes_its_fights_end_digest_when_removed() -> void:
 	var proven: int = 0
 	var fights: Array = _fights()
-	assert_eq(fights.size(), 26, "26 perk fights")
+	assert_eq(fights.size(), 37, "37 perk fights (v24)")
 	for f in fights:
 		var full: Dictionary = _run(f, f["perks"])
 		for id in f["proven"]:
@@ -93,12 +93,12 @@ func test_a_seeded_replay_under_perks_is_the_same_twice() -> void:
 
 func test_only_fight_state_perks_are_held() -> void:
 	var deck := PackedStringArray(["AMP", "AMP", "AMP", "RANGE", "RANGE", "RANGE", "OVERCLOCK", "SPIKE", "SPIKE", "VIRUS"])
-	var s: FwState = FwFight.new_fight(_content, "intake", 1, "virus", deck, "", -1, {"perks": ["EXEC", "PACK", "CROSS", "I_DEADMAN", "I_PLATED", "NOPE"]})
-	assert_eq(s.pk.keys(), ["EXEC"], "SEAM, INPUT, NOT_BUILT, WAIT and unknown ids are not rules")
+	var s: FwState = FwFight.new_fight(_content, "intake", 1, "virus", deck, "", -1, {"perks": ["EXEC", "PACK", "CROSS", "I_DEADMAN", "I_PLATED", "I_REGULATOR", "NOPE"]})
+	assert_eq(s.pk.keys(), ["EXEC", "I_DEADMAN", "I_PLATED"], "SEAM, INPUT and unknown ids are not rules; v24 builds DEADMAN and PLATED")
 	var counts: Dictionary = {}
 	for p in _content.perks.values():
 		counts[(p as FwPerkData).state] = int(counts.get((p as FwPerkData).state, 0)) + 1
-	assert_eq(int(counts["FIGHT"]), 76, "73 + the three majors QUICK DRAW, RESONANCE, LONG SHOT")
+	assert_eq(int(counts["FIGHT"]), 105, "v24: every perk the export marks FIGHT (only REGULATOR stays dropped)")
 
 
 func test_without_perks_the_counters_still_count_plays_and_takes() -> void:

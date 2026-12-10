@@ -66,14 +66,13 @@ func test_loadout_splits_fight_input_and_unhooked() -> void:
 	assert_eq(lo["signature"], "SWARMTAC")
 	assert_eq(lo["family"], "mark")
 	assert_false(lo.has("fallback"), "FWB14 (G2): there is no class fallback")
-	assert_eq(Array(lo["perks"]), ["HEAD", "HOLSTER", "SHOT", "W_TILL", "I_TRACKER"], "FIGHT rows, talents then implants, each once")
+	assert_eq(Array(lo["perks"]), ["HEAD", "HOLSTER", "SHOT", "W_TILL", "I_TRACKER", "I_PLATED", "I_DEADMAN"], "FIGHT rows, talents then implants, each once")
 	assert_eq(Array(lo["adds"]), ["BLAST"], "CROSS-TRAINED (CQB) adds the BLAST card")
 	assert_eq(int(lo["en_bonus"]), BANKED, "DEEP WELL hands the banked energy to the fight")
 	assert_eq(lo["holster"], "MARK", "SECOND HOLSTER holds the family signature card")
 	var u: Dictionary = lo["unhooked"]
 	assert_eq(u.get(FwStreetAdapter.WHY_STACK), ["talent:SHOT"], "a second EXTRA MAG is listed, not dropped")
-	assert_eq(u.get("NOT_BUILT"), ["implant:DEADMAN"])
-	assert_eq(u.get("WAIT"), ["implant:PLATED"])
+	assert_false(u.has("NOT_BUILT") or u.has("WAIT"), "FWB28: DEAD MAN'S SWITCH and PLATED CHASSIS are fight rules")
 	assert_eq(u.get("DROP"), ["implant:REGULATOR"])
 	assert_eq(u.get(FwStreetAdapter.WHY_NO_ROW), ["implant:NO_SUCH_IMPLANT"])
 	# Every owned talent and implant is accounted for exactly once: a perk, an input, or an unhooked reason.
@@ -124,7 +123,7 @@ func test_an_operative_with_no_signature_gets_the_drafted_one_not_a_class_defaul
 func test_start_holds_the_perks_inputs_and_deck() -> void:
 	var a: FwStreetAdapter = FwStreetAdapter.start(_node(), build_op(), 30, 30, 4242, PackedStringArray(IMPS), seam, content, BANKED)
 	var held: Array = FwFight.digest(a.state)[19]
-	assert_eq(held, ["HEAD", "HOLSTER", "I_TRACKER", "SHOT", "W_TILL"], "the fight digest shows the perks held")
+	assert_eq(held, ["HEAD", "HOLSTER", "I_DEADMAN", "I_PLATED", "I_TRACKER", "SHOT", "W_TILL"], "the fight digest shows the perks held")
 	assert_true(Array(a.state.hand).has("MARK"), "SECOND HOLSTER put the signature card in the opening hand")
 	var deck: Array = Array(a.state.hand) + Array(a.state.draw_pile)
 	assert_true(deck.has("BLAST"), "the CROSS-TRAINED card is in the deck")
@@ -132,7 +131,7 @@ func test_start_holds_the_perks_inputs_and_deck() -> void:
 	var b: FwStreetAdapter = FwStreetAdapter.start(_node(), build_op(), 30, 30, 4242, PackedStringArray(IMPS), seam, content, 0)
 	assert_eq(a.state.energy - b.state.energy, BANKED, "the banked energy is the only difference DEEP WELL makes")
 	var r: Dictionary = a.result()["fw"]
-	assert_eq(r["perks"], ["HEAD", "HOLSTER", "SHOT", "W_TILL", "I_TRACKER"], "the record lists the perks")
+	assert_eq(r["perks"], ["HEAD", "HOLSTER", "SHOT", "W_TILL", "I_TRACKER", "I_PLATED", "I_DEADMAN"], "the record lists the perks")
 	assert_eq(r["unhooked"], a.unhooked)
 
 

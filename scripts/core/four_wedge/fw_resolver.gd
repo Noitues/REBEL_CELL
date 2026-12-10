@@ -62,14 +62,41 @@ static func gb(t: FwWedge, n: int) -> int:
 
 ## A heal of `n` lands on `t`. TOXIN turns it into damage (block does not stop it; one TOXIN is used up). Returns the health restored, or
 ## minus the damage dealt (the caller checks for the break).
-static func heal_on(c: FwContent, t: FwWedge, n: int) -> int:
+static func heal_on(s: FwState, c: FwContent, t: FwWedge, n: int) -> int:
 	if int(t.st[TOXIN]) > 0:
 		t.st[TOXIN] = int(t.st[TOXIN]) - 1
 		var d: int = n + ex(c, t)
 		t.hp -= d
+		# LEECH LINE (v24): TOXIN turned a heal on a corp wedge, so your weakest wedge heals
+		if t.o == C and s.pk.has("I_LEECH"):
+			var b: int = FwPerks.weakest(s)
+			if b >= 0 and heal_on(s, c, s.wedges[b], FwPerks.pn(s, c, "I_LEECH")) < 0:
+				take(s, c, b)
 		return -d
+	# NECROSIS (v24): a corp wedge that holds VIRUS cannot be healed
+	if t.o == C and int(t.st[VIRUS]) > 0 and s.pk.has("NECRO"):
+		return 0
+	# DEEP CUT (v24): +1 on a wedge of yours at half health or less
+	if t.o == P and t.hp * 2 <= t.max_hp:
+		n += FwPerks.pn(s, c, "DEEP")
 	var healed: int = mini(t.max_hp - t.hp, n)
 	t.hp += healed
+	# TRANSFUSION (v24): what a wedge of yours did not need is dealt to the nearest corp wedge (same distance: the one clockwise)
+	if t.o == P and n > healed and s.pk.has("TRANSF"):
+		var j: int = s.wedges.find(t)
+		var x: int = -1
+		var nw: int = c.cfg.wedges
+		for k in range(1, nw):
+			if x >= 0:
+				break
+			for d2 in [1, -1]:
+				var y: int = posmod(j + d2 * k, nw)
+				if x < 0 and s.wedges[y].o == C:
+					x = y
+		if x >= 0:
+			var u: FwWedge = s.wedges[x]
+			u.hp -= n - healed + ex(c, u)
+			take(s, c, x)
 	return healed
 
 
@@ -86,6 +113,9 @@ static func side_fx(s: FwState, c: FwContent, t: FwWedge, k: String = "") -> voi
 	if k == VIRUS and s.pk.has("I_ACIDTIP") and not s.tk.has("acid"):
 		s.tk["acid"] = 1
 		_rider(s, c, t, MARK, FwPerks.pn(s, c, "I_ACIDTIP"))
+	# ETCHING ACID (v24): VIRUS on a corp wedge that holds block also gives it CORRODE
+	if k == VIRUS and t.blk > 0 and s.pk.has("I_ETCHING"):
+		_rider(s, c, t, CORRODE, FwPerks.pn(s, c, "I_ETCHING"))
 	if s.pk.has("I_LENS") and not s.tk.has("lens") and status_ids(c).has(k):
 		s.tk["lens"] = 1
 		for j in range(s.wedges.size()):
@@ -313,6 +343,9 @@ static func info(s: FwState, c: FwContent, i: int, flat: bool = false) -> FwActI
 		f.amp += FwPerks.pn(s, c, "I_AUTOLOADER")
 	if f.sg and (sg_card == "AIM" or sg_card == "DRAIN" or sg_card == "TURRET"):
 		f.amp += f.shot
+	# RETOOL (v24): a wedge of yours whose type a mode card changed this turn
+	if not corp and s.tk.has("rt%d" % i):
+		f.amp += FwPerks.pn(s, c, "RETOOL")
 	# CROSSFIRE NEXUS's cost: the corp's first ATTACK wedge hits for more (inside SEND IT: the one fixed when it started)
 	if corp and f.type_name == ATTACK and FwPerks.uq(s, "NEXUS") and i == (int(s.sn["c"]) if not s.sn.is_empty() else first_atk(s, c)):
 		f.amp += cfg.nexus_cost
@@ -406,14 +439,17 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 				u0.hp -= cfg.dead_hand + ex(c, u0)
 				take(s, c, x)
 	var v: int = int(t.st[VIRUS])
+	var mk: int = int(t.st[MARK])
 	var was: String = t.o
 	t.o = C if was == P else P
 	if was == P and s.mode == FwState.MODE_BLOCK:
-		_pip(s)
+		_pip(s, c)
+		if s.pk.has("I_RECLAIM"):
+			s.fk["L%d" % j] = 1
 		if (s.pk.has("I_HAIRTRIGGER") or FwPerks.uq(s, "TWINSOUL")) and not s.fk.has("hair"):
 			# HAIR TRIGGER: the first wedge lost costs 2 pips
 			s.fk["hair"] = 1
-			_pip(s)
+			_pip(s, c)
 	if was == P and s.pk.has("I_EMITTER"):
 		# SHROUD EMITTER: your wedges right beside the lost one get block
 		for x in [posmod(j + 1, cfg.wedges), posmod(j - 1, cfg.wedges)]:
@@ -427,7 +463,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 				kept_buffs.append(k)
 	t.max_hp = cfg.p_hp if t.o == P else FwPerks.corp_hp(s, c)
 	# MASTER KEY's cost: a wedge you take in the first turns comes in weaker
-	t.hp = cfg.fragile_hp if (t.o == P and FwPerks.uq(s, "MASTERKEY") and s.turn <= cfg.fragile_turns) else cfg.flip_hp
+	t.hp = (cfg.fragile_hp if (t.o == P and FwPerks.uq(s, "MASTERKEY") and s.turn <= cfg.fragile_turns) else cfg.flip_hp) + (FwPerks.pn(s, c, "FRESH") if t.o == P else 0)
 	# VIRAL LOAD: a wedge you take arrives with block = the VIRUS it had
 	t.blk = v if (t.o == P and s.pk.has("I_VIRALLOAD")) else 0
 	t.kb = 0
@@ -442,8 +478,17 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 	t.hw = false
 	t.sto = PackedStringArray()
 	t.sd = 0
+	t.sr = 0
 	t.fu = 0
 	t.dr = false
+	# HANDOFF (v24): the MARK a taken corp wedge still held moves to the next corp wedge clockwise
+	if was == C and mk > 0 and s.pk.has("HANDOFF"):
+		for k in range(1, cfg.wedges):
+			var hu: FwWedge = s.wedges[posmod(j + k, cfg.wedges)]
+			if hu.o == C:
+				if not hu.res.get(MARK, false):
+					hu.st[MARK] = mini(cfg.st_max, int(hu.st[MARK]) + mk)
+				break
 	if t.o == P:
 		if (c.enemies[s.enemy_id] as FwEnemyData).power == "BULKHEAD":
 			for x in reach_of(s, c, j, 1, false, false):
@@ -457,6 +502,10 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 		s.tk["takes"] = tt
 		if tn == 1:
 			s.cred += FwPerks.pn(s, c, "HEAD")
+		# RECLAIM (v24): retaking a wedge the corp took restores a shield pip, once a fight
+		if s.fk.has("L%d" % j) and s.pk.has("I_RECLAIM") and not s.fk.has("recl"):
+			s.fk["recl"] = 1
+			s.integrity_shields += FwPerks.pn(s, c, "I_RECLAIM")
 		if tt == FwPerks.n2(c, "I_HOTSTREAK") and s.pk.has("I_HOTSTREAK"):
 			s.spoils += FwPerks.pn(s, c, "I_HOTSTREAK")
 			s.draw_bonus += FwPerks.pn(s, c, "I_HOTSTREAK")
@@ -478,9 +527,16 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 
 
 ## One integrity pip lost in block mode: a free shield first, then integrity; at 0 the operative is down.
-static func _pip(s: FwState) -> void:
+static func _pip(s: FwState, c: FwContent) -> void:
 	if s.integrity_shields > 0:
 		s.integrity_shields -= 1
+		# LAST LINE (v24): the last free pip is lost, every wedge of yours gains block, kept through the corp's next turn
+		if s.integrity_shields == 0 and s.pk.has("I_LASTLINE"):
+			for u in s.wedges:
+				if u.o == P:
+					var g: int = gb(u, FwPerks.pn(s, c, "I_LASTLINE"))
+					u.blk += g
+					u.kb += g
 	else:
 		s.integrity -= 1
 		if s.integrity <= 0:
@@ -555,17 +611,23 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		d += (FwPerks.pn(s, c, "TANK") if t.blk > 0 else 0) + (FwPerks.pn(s, c, "SKEET") if t.t == ATTACK else 0)
 		d += (FwPerks.pn(s, c, "I_HOLLOWPOINT") if t.hp <= FwPerks.n2(c, "I_HOLLOWPOINT") else 0) + (FwPerks.pn(s, c, "I_MARKSMAN") if marked else 0)
 		d += (FwPerks.pn(s, c, "DMG") if s.tk.has("h%d" % j) else 0) + (FwPerks.pn(s, c, "W_EDGE") if not s.tk.has("edge") else 0)
+		d += FwPerks.pn(s, c, "FAR") if (depth == 0 and j == int(acc["far"])) else 0  # FAR EDGE (v24)
 		if s.pk.has("W_EDGE"):
 			s.tk["edge"] = 1
 		if s.pk.has("DMG"):
 			s.tk["h%d" % j] = 1
 	d += ex(c, t)
-	# AP ROUNDS: your hits ignore block
-	var blocked: int = 0 if (own == P and s.pk.has("AP")) else mini(t.blk, d)
+	# AP ROUNDS: your hits ignore block. AFTERSHOCK (v24): your late actions ignore block. SHORT FUSE (v24): corp damage to a corp wedge ignores 1 block
+	var blocked: int = 0 if (own == P and (s.pk.has("AP") or (bool(acc["late"]) and s.pk.has("AFTER")))) else mini(maxi(0, t.blk - FwPerks.pn(s, c, "SHORTF")) if (own == C and t.o == C) else t.blk, d)
 	t.blk -= blocked
 	var hp0: int = t.hp
 	t.hp -= d - blocked
 	acc["dealt"] += mini(hp0, d - blocked)
+	# STRAY VOLTAGE (v24): the first corp wedge a corp wedge damages each turn gets EXPOSED
+	if own == C and t.o == C and d > blocked and s.pk.has("I_STRAY") and not s.tk.has("stray"):
+		s.tk["stray"] = 1
+		if not t.res.get(EXPOSED, false):
+			t.st[EXPOSED] = mini(cfg.st_max, int(t.st[EXPOSED]) + FwPerks.pn(s, c, "I_STRAY"))
 	# THORN COAT: a corp hit your block fully stops returns damage to the attacker
 	if own == C and t.o == P and blocked > 0 and d == blocked and s.pk.has("I_THORNCOAT") and int(s.fk.get("thorn", 0)) < FwPerks.n2(c, "I_THORNCOAT"):
 		s.fk["thorn"] = int(s.fk.get("thorn", 0)) + 1
@@ -577,7 +639,7 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 	if int(t.st[THORNS]) > 0 and j != i:
 		w.hp -= int(t.st[THORNS]) + ex(c, w)
 	if blocked > 0 and t.dr and not t.core:
-		heal_on(c, t, blocked)
+		heal_on(s, c, t, blocked)
 	if blocked > 0 and t.rf:
 		w.hp -= blocked + ex(c, w) + (FwPerks.pn(s, c, "SHOT") if (t.o == P and sg_card == "REFLECT") else 0)
 	if t.cm and not anti(s, w, JAM, t.o):
@@ -593,8 +655,16 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 		for k in inf.xst:
 			apply_status(s, c, t, k, 1, w)
 	var over: int = -t.hp
+	var was_p: bool = t.o == P
 	if take(s, c, j):
 		acc["flips"] += 1
+		if t.o == P:
+			(acc["fl"] as Array).append(j)
+		# DEAD MAN'S SWITCH (v24): the first wedge a corp hit takes from you each turn leaves MARK on the wedge that took it
+		if was_p and own == C and w.o == C and s.pk.has("I_DEADMAN") and not s.tk.has("dm"):
+			s.tk["dm"] = 1
+			if not w.res.get(MARK, false):
+				w.st[MARK] = mini(cfg.st_max, int(w.st[MARK]) + FwPerks.pn(s, c, "I_DEADMAN"))
 		if inf.cascade and over > 0 and depth < cfg.wedges:
 			var x: int = _next_of(s, c, i, j, _dir_of(c, i, j), false, "any", inf.sts)
 			if x >= 0:
@@ -611,6 +681,8 @@ static func _hit(s: FwState, c: FwContent, i: int, inf: FwActInfo, j: int, dmg: 
 			u.hp -= pd - pb
 			if take(s, c, nx):
 				acc["flips"] += 1
+				if u.o == P:
+					(acc["fl"] as Array).append(nx)
 
 
 static func _dir_of(c: FwContent, i: int, j: int) -> int:
@@ -646,7 +718,21 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				added = true
 		if added:
 			tg.sort()
-	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0, "hay": hay, "hs": []}
+	# v24 FAR EDGE: the farthest corp wedge this action reaches (same distance: the one clockwise); -1 = not held
+	var far: int = -1
+	if own == P and s.pk.has("FAR") and not hay:
+		var far_d: int = -1
+		var far_c: int = 0
+		for fj in tg:
+			if s.wedges[fj].o != C:
+				continue
+			var fd: int = mini(posmod(fj - i, cfg.wedges), posmod(i - fj, cfg.wedges))
+			var fc: int = posmod(fj - i, cfg.wedges)
+			if fd > far_d or (fd == far_d and fc < far_c):
+				far = fj
+				far_d = fd
+				far_c = fc
+	var acc: Dictionary = {"own": own, "dealt": 0, "flips": 0, "hits": 0, "hay": hay, "hs": [], "late": late, "far": far, "fl": []}
 	var sg_card: String = FwPerks.signature(s, c)
 	var shot: int = inf.shot
 	# CLUSTER PACK: your first action each turn that reaches 3 or more wedges marks the corp wedges among them (after the action)
@@ -656,7 +742,10 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	var again: int = 0
 	# WEAKENED: this action is smaller (never below 0); one is used up when the action is done.
 	var wk: int = cfg.weakened if int(w.st[WEAKENED]) > 0 else 0
-	var val: int = inf.val + (cfg.deadline * FwPerks.pm(s) if (late and own == P and s.powers.has("DEADLINE")) else 0) + (n + cfg.hot if (inf.hot and n > 0) else 0) - wk
+	var val: int = inf.val + (cfg.deadline * FwPerks.pm(s) if (late and own == P and s.powers.has("DEADLINE")) else 0) + ((n + cfg.hot if n > 0 else (FwPerks.pn(s, c, "WARM") if own == P else 0)) if inf.hot else 0) - wk
+	# v24 RED LINE: the wedge's third action and later; STEADY: the first action of a wedge under a needle
+	if own == P:
+		val += (FwPerks.pn(s, c, "REDLINE") if n + 1 >= FwPerks.n2(c, "REDLINE") else 0) + (FwPerks.pn(s, c, "STEADY") if (n == 0 and not late and inf.pointed) else 0)
 	# UNBROKEN LINE: +1 for every wedge you took earlier in this SEND IT
 	if own == P and s.powers.has("ULINE") and s.tk.has("ul0"):
 		val += int(s.tk.get("takes", 0)) - int(s.tk["ul0"])
@@ -687,6 +776,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 					apply_status(s, c, t, String(k), int(moved[k]), w)
 				if take(s, c, j):
 					acc["flips"] += 1
+					if t.o == P:
+						(acc["fl"] as Array).append(j)
 	for j0 in tg:
 		if w.o != own or w.hp <= 0:
 			break
@@ -732,6 +823,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				(acc["hs"] as Array).append(j)
 			if take(s, c, j):
 				acc["flips"] += 1
+				if t.o == P:
+					(acc["fl"] as Array).append(j)
 		elif ty == HEAL:
 			if inf.cascade and t.hp >= t.max_hp:
 				var x2: int = _next_of(s, c, i, j, _dir_of(c, i, j), true, "hurt", inf.sts)
@@ -742,12 +835,13 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 			for k in inf.sts:
 				t.st[k] = 0
 			var vh: int = _v_of(c, inf, val, t)
-			var h: int = 0 if t.core else heal_on(c, t, vh)
+			var h: int = 0 if t.core else heal_on(s, c, t, vh)
 			if h < 0:
 				# TOXIN turned the heal into damage: no repeat, no overheal block, no STERILE strip
 				if j != i:
 					(acc["hs"] as Array).append(j)
-				take(s, c, j)
+				if take(s, c, j) and t.o == P:
+					(acc["fl"] as Array).append(j)
 				continue
 			if inf.follow and not t.core and t.hp < t.max_hp:
 				again = 1
@@ -790,6 +884,8 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 					apply_status(s, c, t, k, 1, w)
 			if take(s, c, j):
 				acc["flips"] += 1
+				if t.o == P:
+					(acc["fl"] as Array).append(j)
 	if inf.probe and own == P:
 		if ty == ATTACK:
 			s.draw_bonus += int(acc["hits"]) * cfg.probe
@@ -800,7 +896,7 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 	if ty == STATUS and inf.reflect:
 		w.mir = true
 	if inf.drain and ty == ATTACK and w.o == own and w.hp > 0 and not w.core and int(acc["dealt"]) > 0:
-		heal_on(c, w, int(acc["dealt"]))
+		heal_on(s, c, w, int(acc["dealt"]))
 	if wk > 0 and int(w.st[WEAKENED]) > 0:
 		w.st[WEAKENED] = int(w.st[WEAKENED]) - 1
 	# WILDFIRE: an action of yours that hit enough wedges leaves EXPOSED and WEAKENED on the corp wedges it hit
@@ -817,6 +913,20 @@ static func act(s: FwState, c: FwContent, i: int, inf: FwActInfo, ev: Array, lat
 				apply_status(s, c, ht, EXPOSED, 1, w)
 				apply_status(s, c, ht, WEAKENED, 1, w)
 				if take(s, c, hj):
+					acc["flips"] += 1
+	# CHAIN BLAST (v24): an action of yours that reaches 3 or more wedges took one of them: the other corp wedges it reached take damage (block does not stop it)
+	if own == P and s.pk.has("CHAINB") and tg.size() >= FwPerks.n2(c, "CHAINB"):
+		var took: bool = false
+		for fj in acc["fl"]:
+			if tg.has(fj):
+				took = true
+		if took:
+			for j in tg:
+				var tb: FwWedge = s.wedges[j]
+				if tb.o != C:
+					continue
+				tb.hp -= FwPerks.pn(s, c, "CHAINB") + ex(c, tb)
+				if take(s, c, j):
 					acc["flips"] += 1
 	if clus:
 		for j in tg:
@@ -859,7 +969,7 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 	var na: int = 0
 	var n: int = 0
 	# PARALLAX: your wedge under a needle heals before it acts
-	if o == P and s.pk.has("I_PARALLAX") and s.pointed(i, cfg) and not w.core and heal_on(c, w, FwPerks.pn(s, c, "I_PARALLAX")) < 0:
+	if o == P and s.pk.has("I_PARALLAX") and s.pointed(i, cfg) and not w.core and heal_on(s, c, w, FwPerks.pn(s, c, "I_PARALLAX")) < 0:
 		take(s, c, i)
 	while n < inf.times + extra:
 		if w.o != o or w.fl:
@@ -1028,7 +1138,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 		if FwPerks.uq(s, "ULINE"):
 			for j in range(s.wedges.size()):
 				var uw: FwWedge = s.wedges[j]
-				if uw.o == C and not s.tk.has("u%d" % j) and heal_on(c, uw, c.cfg.harden) < 0:
+				if uw.o == C and not s.tk.has("u%d" % j) and heal_on(s, c, uw, c.cfg.harden) < 0:
 					take(s, c, j)
 		s.queue.clear()
 		if any_dead_air:
@@ -1037,7 +1147,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 	var heal_n: int = (mini(s.energy, FwPerks.pn(s, c, "I_OVERCHARGE")) if s.pk.has("I_OVERCHARGE") else 0) + FwPerks.pn(s, c, "I_OVERSEER") * s.powers.size()
 	if heal_n > 0 and s.owned(C) > 0:
 		var wk: int = FwPerks.weakest(s)
-		if wk >= 0 and heal_on(c, s.wedges[wk], heal_n) < 0:
+		if wk >= 0 and heal_on(s, c, s.wedges[wk], heal_n) < 0:
 			take(s, c, wk)
 	s.pred_target = NO_TARGET
 	s.sn = {}

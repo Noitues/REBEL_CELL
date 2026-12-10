@@ -1,7 +1,7 @@
 # Four-wedge export for the Godot port (plan step B0)
 
 Machine-readable half of the four-wedge netrun combat: a second engine can be written from this folder and checked
-against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v23** (v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G; v21 = the 14 uniques and three more majors, section H; v22 = status phase 2 (CORRODE, THORNS, CHARGED) and the tag template v1.3 family names, section I; v23 = five more elite enemies, data only, plus one rule: a DEFEND gives THORNS per THORNS card it holds),
+against the goldens. Source: the `FW` block of `tools/proto_web/four_wedge.html`, **engine v24** (v24 = 29 talent and implant lines and one more wedge field, section J; v17 = status phase 1: WEAKENED, TOXIN, EXPOSED, rules in ENGINE_ORDER.md section E; v18 = FIELD MEDIC rework, v19 = every mode card on corp wedges, section F; v20 = talents and implants, section G; v21 = the 14 uniques and three more majors, section H; v22 = status phase 2 (CORRODE, THORNS, CHARGED) and the tag template v1.3 family names, section I; v23 = five more elite enemies, data only, plus one rule: a DEFEND gives THORNS per THORNS card it holds),
 page last changed in the commit of this export on `claude/four-wedge-proto-abf076`. `data/export_info.json` holds the sha256 of the
 engine block the export was made from; the commit of the export is `git log -1 -- tools/proto_web/export_fourwedge`.
 
@@ -46,7 +46,7 @@ Digest layout (`FW.digest`, the board unpacked):
 anchor, belt used, integrity, integrity shields, down, (unused), perks held (sorted), credits earned, discounts left, turn counters, fight counters, board]`
 (v20 added the five fields before the board; the two counter fields are `key:value` pairs sorted by key and joined by ",", see ENGINE_ORDER.md section G), and
 `board = [outcome, [wedge x 12]]`, `wedge = [owner P/C, health, block, kept block, VIRUS, JAM, MARK, buffs joined by ",",
-just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = HEAL, 3 TURRET MODE = ATTACK, 4 SIGNAL MODE = STATUS; v18 added 2, v19 added 3 and 4), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS]` (23 fields; v17 appended three counts, v22 two more, so fields 0..20 are where they were; the three new counts of v17 are
+just taken, reflect guard, counter guard, mirror, hardwire, HAYWIRE, corp mode (0 none, 1 WALL MODE = acts as DEFEND, 2 FIELD MEDIC = HEAL, 3 TURRET MODE = ATTACK, 4 SIGNAL MODE = STATUS; v18 added 2, v19 added 3 and 4), (unused), drain guard, first letter of its type, WEAKENED, TOXIN, EXPOSED, CORRODE, THORNS, refit turns]` (24 fields; v17 appended three counts, v22 two more, v24 one (`sr`: turns a changed corp wedge stays changed, FIELD REFIT), so fields 0..22 are where they were; the three new counts of v17 are
 appended, so fields 0..17 are where they were).
 
 Lever fights (v17): `hot 2`, `probe 2`, `cascade 2`, `firestorm 2`, `sterile 2`, `weakened 2`, and `exposed 2 + exploit 2 +

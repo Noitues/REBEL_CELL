@@ -435,6 +435,148 @@
     "verb": "DAMAGE",
     "scaler": ""
    }
+  },
+  {
+   "id": "NECRO",
+   "campaign_b_id": "NECRO",
+   "name": "NECROSIS",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "A corp wedge that holds VIRUS cannot be healed.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "PREVENT",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "HANDOFF",
+   "campaign_b_id": "HANDOFF",
+   "name": "HANDOFF",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MOVE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "AFTER",
+   "campaign_b_id": "AFTER",
+   "name": "AFTERSHOCK",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Your late actions ignore block.",
+   "hook": {
+    "trigger": "ON_DETONATE",
+    "filters": [],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "CHAINB",
+   "campaign_b_id": "CHAINB",
+   "name": "CHAIN BLAST",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "When an action of yours that reaches 3 or more wedges takes one of them, the other corp wedges it reached take 1 (block does not stop it).",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "WARM",
+   "campaign_b_id": "WARM",
+   "name": "WARM BARREL",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "HOT's bonus starts at the first action (+1, then +2, +3).",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "TRANSF",
+   "campaign_b_id": "TRANSF",
+   "name": "TRANSFUSION",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "Healing that a wedge of yours does not need is dealt to the nearest corp wedge (block does not stop it).",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": "EQUAL_TO"
+   }
+  },
+  {
+   "id": "REFIT",
+   "campaign_b_id": "REFIT",
+   "name": "FIELD REFIT",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A corp wedge whose type you change stays changed for its next turn too.",
+   "hook": {
+    "trigger": "ON_PLAY",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "BADW",
+   "campaign_b_id": "BADW",
+   "name": "BAD WIRING",
+   "kind": "MAJOR",
+   "state": "FIGHT",
+   "n": 0,
+   "n2": 0,
+   "line": "The first HAYWIRE you apply each turn also lands on the next corp wedge clockwise of the target.",
+   "hook": {
+    "trigger": "ON_APPLY",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "SPREAD",
+    "scaler": ""
+   }
   }
  ],
  "minors": [
@@ -747,6 +889,130 @@
     "trigger": "ON_FIGHT_END",
     "filters": [],
     "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "FRESH",
+   "campaign_b_id": "FRESH",
+   "name": "FRESH RECRUIT",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge you take comes in with 1 more health.",
+   "hook": {
+    "trigger": "ON_TAKE",
+    "filters": [],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "FAR",
+   "campaign_b_id": "FAR",
+   "name": "FAR EDGE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The farthest corp wedge an action of yours hits takes +1 (two as far: the one clockwise).",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "DAMAGE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "REDLINE",
+   "campaign_b_id": "REDLINE",
+   "name": "RED LINE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 3,
+   "line": "A wedge's third action in a turn, and each one after, is +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_COUNT"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "STEADY",
+   "campaign_b_id": "STEADY",
+   "name": "STEADY",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "The first action of a wedge of yours under a needle is +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_SCOPE"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "DEEP",
+   "campaign_b_id": "DEEP",
+   "name": "DEEP CUT",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A heal is +1 on a wedge of yours at half health or less.",
+   "hook": {
+    "trigger": "ON_HEAL",
+    "filters": [
+     "IF_LOW"
+    ],
+    "verb": "GAIN",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "RETOOL",
+   "campaign_b_id": "RETOOL",
+   "name": "RETOOL",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "A wedge of yours whose type you changed this turn acts for +1.",
+   "hook": {
+    "trigger": "ON_FIRE",
+    "filters": [
+     "IF_FAMILY"
+    ],
+    "verb": "MODIFY_RULE",
+    "scaler": ""
+   }
+  },
+  {
+   "id": "SHORTF",
+   "campaign_b_id": "SHORTF",
+   "name": "SHORT FUSE",
+   "kind": "MINOR",
+   "state": "FIGHT",
+   "n": 1,
+   "n2": 0,
+   "line": "Corp damage to a corp wedge ignores 1 block.",
+   "hook": {
+    "trigger": "ON_HIT",
+    "filters": [
+     "IF_TARGET_STATE"
+    ],
+    "verb": "MODIFY_RULE",
     "scaler": ""
    }
   }

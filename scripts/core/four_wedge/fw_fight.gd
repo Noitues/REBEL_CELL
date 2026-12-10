@@ -89,6 +89,8 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 			if w.o == OWNER_PLAYER:
 				w.blk = rig
 				w.kb = rig
+	# BALLAST (v24): one more free shield pip
+	s.integrity_shields += FwPerks.pn(s, content, "I_BALLAST")
 	# Turn 1 boot: every corp wedge is jammed for each activation it would make.
 	for i in range(s.wedges.size()):
 		if s.wedges[i].o == OWNER_CORP:
@@ -109,7 +111,7 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 	if fs >= 0:
 		s.draw_pile.remove_at(fs)
 		s.hand.append("FIRSTSTRIKE")
-	draw_n(s, FwPerks.hand_n(s, content) + FwPerks.pn(s, content, "W_RELAY") - s.hand.size())
+	draw_n(s, content, FwPerks.hand_n(s, content) + FwPerks.pn(s, content, "W_RELAY") - s.hand.size())
 	s.energy += FwPerks.pn(s, content, "W_TRIGGER") + FwPerks.pn(s, content, "I_HAIRTRIGGER") + FwPerks.pn(s, content, "I_OVERVOLT") + int(opt.get("en_bonus", 0))
 	FwPerks.dossier(s, content)
 	FwPerks.quick(s, content)
@@ -148,7 +150,7 @@ static func corp_buffs(s: FwState, content: FwContent) -> void:
 
 
 ## Draws `n` cards from the end of the draw pile; an empty pile is refilled by shuffling the discard pile.
-static func draw_n(s: FwState, n: int) -> void:
+static func draw_n(s: FwState, content: FwContent, n: int) -> void:
 	while n > 0:
 		if s.draw_pile.is_empty():
 			if s.discard_pile.is_empty():
@@ -159,7 +161,13 @@ static func draw_n(s: FwState, n: int) -> void:
 			for k in d:
 				s.draw_pile.append(String(k))
 			s.discard_pile.clear()
-		s.hand.append(s.draw_pile.pop_back())
+		var k: String = s.draw_pile.pop_back()
+		# TRASH FILTER (v24): the first junk card drawn each fight leaves the deck (not the hand, not the discard) and another card is drawn
+		var jc: FwCardData = content.cards.get(k) as FwCardData
+		if jc != null and jc.rarity == FwCardData.RARITY_DEAD and s.pk.has("I_FILTER") and not s.fk.has("filt"):
+			s.fk["filt"] = 1
+			continue
+		s.hand.append(k)
 		n -= 1
 
 
@@ -210,7 +218,11 @@ static func advance(s: FwState, content: FwContent) -> void:
 	for w in s.wedges:
 		w.fl = false
 		w.fu = 0
-		w.sd = 0
+		# FIELD REFIT (v24): `sr` turns a changed corp wedge stays changed
+		if w.sr > 0:
+			w.sr -= 1
+		else:
+			w.sd = 0
 		if w.o == OWNER_PLAYER:
 			if not bulwark:
 				# FORTIFIER: a wedge under a needle (after the turn) keeps its block; SANDBAG: every wedge keeps up to n. What is kept also holds
@@ -230,7 +242,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	corp_buffs(s, content)
 	s.discard_pile.append_array(s.hand)
 	s.hand.clear()
-	draw_n(s, FwPerks.hand_n(s, content) + s.draw_bonus)
+	draw_n(s, content, FwPerks.hand_n(s, content) + s.draw_bonus)
 	s.draw_bonus = 0
 	if s.recycle_card != "":
 		var x: int = s.discard_pile.find(s.recycle_card)
@@ -260,7 +272,7 @@ static func board_of(s: FwState) -> Array:
 	var ws: Array = []
 	for w in s.wedges:
 		ws.append([w.o, w.hp, w.blk, w.kb, w.st[VIRUS], w.st[JAM], w.st[MARK], BUFF_SEPARATOR.join(w.b), int(w.fl), int(w.rf), int(w.cm),
-			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED], w.st[CORRODE], w.st[THORNS]])
+			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED], w.st[CORRODE], w.st[THORNS], w.sr])
 	return [s.outcome, ws]
 
 
@@ -348,6 +360,8 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 		if r.size() > 22:
 			w.st[CORRODE] = int(r[21])
 			w.st[THORNS] = int(r[22])
+		if r.size() > 23:
+			w.sr = int(r[23])
 		if i == core_slot_index:
 			w.core = true
 			w.max_hp = cfg.integrity
