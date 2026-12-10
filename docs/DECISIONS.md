@@ -19666,3 +19666,6 @@ is accepted as is.
 "Can I see a version with the chips on yhe corp wedges with the colors inverted? So if red outline and red icon on black,
 its black outline and icon on red." Trial: corp-side status chips fill with the chip's color and draw the outline, icon
 and count in black; our chips unchanged. Behind a switch until the designer locks it. Slice: FWB27.
+
+## 2026-12-09 FWB27: corp chips inverted (trial, designer)
+Corp-side status chips now draw inverted by default: the fill is the sticker's family color (VIRUS / CORRODE purple, EXPOSED pink, WEAKENED cyan, TOXIN green, THORNS cyan) and outline, icon and count use the dark fill color the print chip had. Switch: `FwWheelKitSticker.CORP_CHIP_STYLE` ("inverted" default, "print" kept). Done by swapping colors in the kit's role parts at draw time (body fill/stroke, icon family color to dark, black details to family, white details to dark); colors are read from the kit's part files and layers.json (glyph_colour), none typed in code. Ours (slap) chips unchanged, layout unchanged. Contrast checked by eye on D:/rc_tmp/fwb27/corp_inverted.png: dark icon and digit read on all fills incl. purple #b052ff (crop checked). Test: test_fwb27_corp_chips.
