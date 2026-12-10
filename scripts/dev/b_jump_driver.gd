@@ -101,10 +101,17 @@ func is_state(state: String) -> bool:
 	return false
 
 
+## True while the fight on screen (Takeover or four-wedge) has no outcome.
+func _fight_on() -> bool:
+	if gs.ss != null and gs.ss.fw != null:
+		return not gs.ss.fw.is_over()
+	return gs.c.fight != null and gs.c.fight.outcome == ""
+
+
 ## The street node of the fight on screen before any move in it, else null.
 func _fight_node() -> StreetNodeState:
 	var c: BCampaignState = gs.c
-	if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "" or c.street == null:
+	if c.screen != BCampaignState.SCREEN_FIGHT or c.street == null or not _fight_on():
 		return null
 	return c.street.node(c.street.cur)
 
@@ -122,7 +129,7 @@ func next_move(state: String) -> String:
 		BCampaignState.SCREEN_NETRUN:
 			return _netrun_move()
 		BCampaignState.SCREEN_FIGHT:
-			return MOVE_CONTINUE if c.fight.outcome != "" else DEV_WIN
+			return DEV_WIN if _fight_on() else MOVE_CONTINUE
 		BCampaignState.SCREEN_REWARD:
 			return _reward_move()
 		BCampaignState.SCREEN_SAFE:
