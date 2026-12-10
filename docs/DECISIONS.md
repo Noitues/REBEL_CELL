@@ -6145,3 +6145,10 @@ Designer's words (answer to 1 FIELD REFIT mark: "+1 turn" tag A / new sticker B 
 - 2B: make placeholder stickers now for the 24 v24 perks (15 talents, 9 implants) that have no art; names may still change, so
   the art is marked placeholder and is cheap to redo. This is an exception to "no art before the designer has played the
   mechanic". Brief NF13.
+
+## 2026-12-09 Designer: placeholder stickers for the five older perks too
+Designer's words (answer to "Make placeholders for the 5 older perks too?"):
+> Yes, all five
+
+- DEADMAN, FILTER, PLATED, ETCHING and SNAPNUDGE get NF13-style placeholder stickers (talent round die / implant chip die),
+  added to the same perks table and refs/perks. They replace the plain letter chip Godot draws today.
