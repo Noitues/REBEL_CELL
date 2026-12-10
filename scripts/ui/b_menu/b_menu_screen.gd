@@ -185,7 +185,7 @@ func show_options() -> void:
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(centre)
-	var sp := SettingsPanel.new()
+	var sp := SettingsPanel.new(true)
 	sp.context = tr("MENU")
 	box.add_theme_constant_override("margin_top", ceili(sp.sticker_rise()))
 	sp.max_height = size.y - sp.sticker_rise() - UiTheme.SP_XL * 2.0

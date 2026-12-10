@@ -19892,3 +19892,10 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
 - The panel lists each ability with the site that switches it off and ON / OFF (OFF = the campaign holds that site), read from the fight's `b1.held`.
 - The campaign map carries a paper tape (`BBossTape`) on each tier 3 site named by the rules' table (`TakeoverBoss1.abilities_of`), struck through when the site is held; shown only while the HQ boss is the AUTOCLAVE (`hq_spec`), so the four-wedge swap changes only the table. The abilities have no pictogram, so the tape carries the ability's name (art ask: one icon per ability).
 - Tests: `test_bossui1_boss_links`. Captures: `tools/b_capture/bossui1_capture.tscn`.
+
+## 2026-12-10 OPTS1: Campaign B options panel, title dead rows (alpha audit M5, L3, S3)
+- `SettingsPanel.new(true)` is the Campaign B mode (title and menu callers); the old game's panel is unchanged. Tabs VIDEO (window mode, resolution, V-sync, frame rate), AUDIO (three volumes), CONTROLS, EFFECTS (reduce effects, reduce motion, flash limiter).
+- Dropped in B mode (never in the tree): text scale, color-blind, pad glyphs, subtitles, assist mode, high contrast, heat glitch + its old-wheel preview, resolve speed (nothing in Campaign B reads it), skin, map legend, system log (no B consumer found), language (one language). Deferred-tier items stay deferred.
+- CONTROLS is a read-only list (`SettingsPanel.B_KEYS`): Campaign B reads raw keycodes, not InputMap actions, so nothing is rebindable. RESET ALL TABS resets only the B tabs' settings, never key binds.
+- Title MORE: the CAMPAIGN SLOTS, CODEX and STATS rows are removed (no screens in B); OPTIONS and QUIT remain.
+- Tests: `test_b_options` (tabs, no dropped row, a test per setting, keys map to handlers); `test_b_title1` updated. Captures: D:/rc_tmp/opts1/opts1_*.png via `tools/design_lab/opts1_capture.tscn`.

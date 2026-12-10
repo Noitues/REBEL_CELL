@@ -268,10 +268,7 @@ func _more_window() -> CrtWindow:
 	var box := more.body
 	box.name = "MoreList"
 	box.add_theme_constant_override("separation", MORE_ROW_SEP)
-	_row(box, &"slots", tr("Campaign slots"), Callable(), "", "")
-	_row(box, &"codex", tr("Codex"), Callable(), "", "")
-	_row(box, &"stats", tr("Stats"), Callable(), "", "")
-	_row(box, &"options", tr("Options"), show_options, "O", tr("Text size, sound, controls, subtitles."))
+	_row(box, &"options", tr("Options"), show_options, "O", tr("Video, sound, keys, effects."))
 	_row(box, &"quit", tr("Quit"), confirm_quit, tr("ESC"), tr("Leave REBEL_CELL (asks first)."))
 	MenuMotion.attach(box)
 	return more
@@ -391,7 +388,7 @@ func show_options() -> void:
 	var centre := CenterContainer.new()
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(centre)
-	var panel := SettingsPanel.new()
+	var panel := SettingsPanel.new(true)
 	panel.context = tr("TITLE")
 	box.add_theme_constant_override("margin_top", ceili(panel.sticker_rise()))
 	panel.max_height = size.y - panel.sticker_rise() - PAGE_MARGIN.y * 2.0
