@@ -87,6 +87,11 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 		await host.get_tree().process_frame
 	if not is_instance_valid(sv) or not sv.is_inside_tree():
 		return null
+	if DisplayServer.get_name() == "headless":
+		# FWERR1: the dummy renderer has no texture behind a viewport, so get_image() prints "Parameter t is null" every call;
+		# nothing to read back, nothing cached (same end state as the empty-image path below).
+		sv.queue_free()
+		return null
 	var img: Image = sv.get_texture().get_image()
 	sv.queue_free()
 	if img == null or img.is_empty():

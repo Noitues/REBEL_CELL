@@ -10,6 +10,8 @@ const MAX_MOVES := 6000
 const MAX_WAIT := 40
 ## Moves on one raid plan before the bot sends the round.
 const PLAN_MOVES := 4
+## Frames awaited after each move.
+const MOVE_FRAMES := 2
 ## Fight plays before the bot ends its turn.
 const PLAYS_PER_TURN := 3
 ## Ids the bot never picks on its own (doors, menus, pure view moves).
@@ -109,6 +111,7 @@ func test_a_seeded_bot_plays_a_whole_campaign_through_game_moves() -> void:
 		var m: Dictionary = _pick(listing, counters)
 		var args: Dictionary = (GameMoves.fill_args(m, {}) as Dictionary).get("args", {})
 		var why: String = String((m["run"] as Callable).call(args))
+		await wait_frames(MOVE_FRAMES)  # FWERR1: a real tester lets frames run after each move (the four-wedge view bake used to print engine errors)
 		played += 1
 		if why != "":
 			counters["refused"] = int(counters.get("refused", 0)) + 1

@@ -19937,3 +19937,10 @@ Not covered (nothing a tester needs to finish a campaign): doctrine picks, bench
 workshop's weapon / talent tabs beyond their doors. The four-wedge fight has no UNDO in the view, so none is listed there.
 `tests/integration/test_tools1_bot.gd`: a seeded bot plays a campaign through the listing alone to its end screen and asserts every
 screen it meets lists a move.
+
+## 2026-12-10 FWERR1: "Parameter t is null" on the four-wedge fight view (headless only)
+Cause: `FwCardView.baked_texture` read the card's SubViewport back with `get_texture().get_image()`; the headless dummy renderer has no
+texture behind a viewport, so each call printed `Parameter "t" is null` (texture_2d_get) and failed GUT. Fix at the source: in headless it
+returns null before the readback (the same end state as the existing empty-image path: nothing cached, placeholder shown). A windowed
+renderer is unaffected (the branch is headless-only; no windowed run needed). New `test_fwerr1_fight_frames` (30 frames awaited after each
+move through a first four-wedge fight, SEND IT) and `test_tools1_bot` now awaits 2 frames after each move; both clean (0 "Parameter" lines).
