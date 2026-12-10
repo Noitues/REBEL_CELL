@@ -14,10 +14,11 @@ const fail = (f, n, what) => { bad++; if (bad <= 20) console.error(`MISMATCH ${f
 for (const f of fs.readdirSync(GOLD).sort()) { if (!/^\d\d_/.test(f) || !f.includes(only)) continue; files++;
   const g = JSON.parse(fs.readFileSync(path.join(GOLD, f), "utf8"));
   Object.assign(FW.CFG, CFG0, g.cfg || {});/* a lever fight sets some levers off their defaults */
-  const s = FW.newFight(g.enemy, g.seed, g.family, g.deck, { mode: g.mode, perks: g.perks, holster: g.holster, enBonus: g.en_bonus, corpHpBonus: g.corp_hp_bonus, enrageShift: g.enrage_shift });
+  const s = FW.newFight(g.enemy, g.seed, g.family, g.deck, { mode: g.mode, perks: g.perks, holster: g.holster, enBonus: g.en_bonus, corpHpBonus: g.corp_hp_bonus, enrageShift: g.enrage_shift, held: g.held, bench: g.bench });
   if (!eq(L.digest(FW, s), g.start)) fail(f, 0, "start");
   g.steps.forEach((st, n) => { steps++;
     if (st.play) { if (s.hand[st.play[0]] !== st.card) fail(f, n + 1, "card in hand is " + s.hand[st.play[0]] + ", recorded " + st.card); if (!FW.play(s, st.play[0], st.play[1])) fail(f, n + 1, "move refused"); }
+    else if (st.assist) { if (!FW.assist(s, st.assist[0], st.assist[1])) fail(f, n + 1, "assist refused"); }
     else { const pv = FW.preview(s); const r = FW.endTurn(s);
       if (pv.board !== r.board) fail(f, n + 1, "preview != result"); if (!eq(JSON.parse(r.board), st.board)) fail(f, n + 1, "board");
       if (!eq(r.ev.map(e => [e.k, e.i, e.o || "", e.late ? 1 : 0]), st.events)) fail(f, n + 1, "events"); }

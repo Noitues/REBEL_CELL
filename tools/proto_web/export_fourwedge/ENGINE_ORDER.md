@@ -1,4 +1,4 @@
-# Four-wedge: the order of a fight, from the code (engine v16)
+# Four-wedge: the order of a fight, from the code (engine v16, later versions in sections E to L)
 
 Written from the `FW` block of `tools/proto_web/four_wedge.html`. Function names in `code` are the engine's. Where this
 text and the engine disagree, the engine is right and the goldens prove it. Slots are 0..11 clockwise; a wedge's
@@ -412,3 +412,56 @@ training wheel, the first fight of every new campaign with a skip). Data: `data/
    data for the screen; the engine does not track which were read. `at` names what the arrow points at.
 6. **Page rule, not engine:** the guided fight gives no reward and its integrity is not carried on; SKIP starts the
    run's first real fight.
+
+## L. The HQ boss AUTOCLAVE and bench assists (v26): what changed against v25
+
+Designer 2026-12-10 ("all defaults": 2A the boss starts 4 yours / 8 corp, phases by corp wedges left; 3A bench assists
+built with it). Design of record: `docs/design/campaign_b/HQ_BOSSES.md` on the port branch, rulings of 2026-12-01.
+Data: `data/boss.json`. Every number is a placeholder.
+
+1. **The enemy.** `autoclave` (tier `BOSS`, `boss: "autoclave"`): 4 yours (ATTACK, STATUS, DEFEND, HEAL) and 8 corp
+   wedges at 9 health, an opening and a loop like every enemy, enrage from turn 10. Not in `RUN`, not in `ELITES`.
+   `newFight(..., {held})`: each tier 3 site id (`A3`..`E3`, or an ability id) switches one ability OFF (`bz.off`);
+   with none held all five are ON.
+2. **State.** `s.bz = {ph, p3, cur, out, off}` (phase, the turn phase 3 began, the quarantine cursor, the outlined
+   slots, abilities off); `null` in every other fight. Wedge fields `sl` (turns sealed, 0 = not) and `ch` (a SAPPER
+   charge). Digest: two fields after the guided counter, `assists left` (`class:count` pairs) and the boss state
+   (`ph/p3/cur/out joined by "."/off joined by "."`, `""` outside a boss fight). Board row: `sl`, `ch` appended (26).
+3. **Barriers** (`bars(s)`): boundaries fixed on the screen, given as needle positions: 3 (between the 2 and the 3
+   o'clock wedge) always; 9 when SECOND BARRIER is on or from phase 3; 0 (12 o'clock) from `late` (3) turns into
+   phase 3.
+4. **Cleanse** (`cleanse(s, k)`, called just BEFORE `rot` changes by `k`: the wheel's own turn in `advance`, and
+   NUDGE). A wedge at position `p` crosses barrier `b` when, for some `j` in 1..|k|, `p + j = b` (k > 0) or
+   `p - j + 1 = b` (k < 0), mod 12. A crossed wedge that is not sealed: every status to 0, block and kept block to 0,
+   immunities and the guard flags cleared. DEFUSING BARRIER on: its BOMB, ARMED and DELAY buffs and its charge are
+   removed. REGROWTH on and the wedge is the corp's: health + floor(max / 2), capped at max. Other buffs, powers and
+   HARDWIRE stay. ANCHOR: no turn, no cleanse.
+5. **Quarantine.** `bz.out` = the slots outlined this turn (shown all turn). In `advance`, after the wheel turned and
+   the per-wedge resets (`bossTurn`): (a) every seal counts down 1; (b) each outlined slot not sealed gets
+   `sl = life[phase] (+1 with LONG SEALS)`, except a wedge of yours when it is your last unsealed one; (c) the phase
+   is read: 3 at `ph3` (3) corp wedges or fewer, 2 at `ph2` (6) or fewer, never lower than it was; entering phase 3
+   sets `p3 = this turn`; (d) from phase 2 every sealed corp wedge heals `mend` (x2 with FAST MENDING) up to its max;
+   (e) the next outline (`outline`): walk `QORD` (0 5 10 3 8 1 6 11 4 9 2 7, slots) from the cursor, skip a sealed
+   slot, skip a wedge of yours if it would leave you no unsealed wedge, until `quar[phase]` are found (2 / 2 / 4, and
+   6 from `late` turns into phase 3) or twelve slots were tried; the cursor moves past every slot looked at.
+   `bossPlan(s, k)` = this outline and the next k-1 as the wheel stands (display only: phase 2 and 3 show three).
+6. **SEALED** (`sl > 0`). It does not act (`activate` returns; JAM and buffs are not spent). No card and no assist
+   can target it (`canPlay`, `canAssist`). `reachOf`, `targets`, `hayTargets`, BACKDOOR, PREDATOR's target and
+   "your weakest wedge" skip it: an action reaches the next wedge past it. It never breaks (`brk` returns). Under all
+   of that sits a net: `play`, `resolve` and `advance` save every sealed wedge at their start (`freeze`) and put it
+   back at their end (`thaw`), so nothing changes on it: no tick, no decay, no new buff from the corp's script. The
+   cleanse skips it.
+7. **Order inside `advance` in a boss fight:** save sealed wedges, cleanse, turn the wheel, turn + 1, the per-wedge
+   resets, put the sealed wedges back, `bossTurn` (step 5), save the wedges sealed now, TARGETING SUITE, enrage, the
+   corp's buffs, the new hand, energy, DOSSIER CHIP, QUICK DRAW, put the sealed wedges back.
+8. **Bench assists, any fight** (`newFight(..., {bench: [class, ...]})`, one use per entry; ignored in the guided
+   fight). `canAssist(s, class, slot)`, `assist(s, class, slot)`, `assists(s)`. Free, not a card (no perk reads it, no
+   turn counter moves). GUNNER: `asGun` (4) damage to a corp wedge, block first, EXPOSED counts, the wedge may break.
+   SAPPER: the corp wedge holds a charge (`ch = asCharge` 6; one per wedge); in `resolve`, after the virus tick and
+   the end-of-SEND-IT uniques and before OVERCHARGE, every charged corp wedge that is not sealed loses that much health
+   (+EXPOSED; block does not stop it; event `perk` with id `AS_SAPPER`) and the charge is gone; a taken wedge loses
+   its charge. HACKER: JAM +`asJam` (2) on a corp wedge not immune to JAM. FIXER: `asBlock` (4) block and kept block
+   on a wedge of yours (0 under CORRODE). After an assist the BREACH queue is cleared, "just taken" is cleared on your
+   wedges, and the outcome is checked, as after a NOW card. A golden step `{"assist":[class, slot], "digest": ...}`.
+9. **Not in the engine (port side):** the Heat 100 retry raid after a lost boss fight, reading which sites are held,
+   the map stickers, buying a used assist back at a shop.

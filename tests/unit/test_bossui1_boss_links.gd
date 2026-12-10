@@ -23,7 +23,7 @@ func after_each() -> void:
 
 
 func _boss_fight() -> BCampaignSession:
-	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS)
+	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS, Callable(), FwSeamConfigData.FIGHT_TAKEOVER)
 	assert_not_null(gs, "the pilot reaches the HQ fight")
 	return gs
 

@@ -23,7 +23,7 @@ func after_each() -> void:
 
 
 func _boss_session() -> BCampaignSession:
-	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS)
+	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS, Callable(), FwSeamConfigData.FIGHT_TAKEOVER)
 	if gs == null:
 		return null
 	return gs if BBoss1Builder.swap(gs, SCENARIO) else null
@@ -115,7 +115,7 @@ func test_every_corp_wedge_sealed_names_end_turn_the_only_move() -> void:
 func test_no_boss_panel_on_a_plain_fight() -> void:
 	var camp0: int = TakeoverContent.shared().lv("boss1Camp")
 	TakeoverContent.shared().levers["boss1Camp"] = 0  # SY34: at boss1Camp 0 the campaign HQ fight is the stub
-	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS)
+	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.CAMPAIGN_BOSS, Callable(), FwSeamConfigData.FIGHT_TAKEOVER)
 	assert_not_null(gs)
 	var v: Control = add_child_autofree(VIEW.new())
 	v.size = SIZE

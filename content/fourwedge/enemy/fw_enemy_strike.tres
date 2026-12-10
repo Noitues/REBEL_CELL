@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_fw")
+boss = ""
 display_name = "PREVENTATIVE CARE"
 enrage_from = 8
 guide = false

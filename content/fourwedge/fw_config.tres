@@ -6,6 +6,10 @@
 script = ExtResource("1_fw")
 amp = 1
 amplifier = 1
+as_block = 4
+as_charge = 6
+as_gun = 4
+as_jam = 2
 battery = 1
 blackout = 1
 blast_max = 3

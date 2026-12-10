@@ -20,7 +20,7 @@ const OWNER_PLAYER: String = "P"
 const OWNER_CORP: String = "C"
 const BUFF_SEPARATOR: String = ","
 ## The digest has one slot the engine no longer uses ("life") and one per wedge ("fu"); both read 0.
-const DIGEST_FIELDS: int = 26
+const DIGEST_FIELDS: int = 28
 ## The wedge row of the digest: fields 0..17 as of v16, then WEAKENED, TOXIN, EXPOSED (v17), CORRODE, THORNS (v22).
 
 
@@ -97,6 +97,20 @@ static func new_fight(content: FwContent, enemy_id: String, seed_value: int, fam
 				w.kb = rig
 	# BALLAST (v24): one more free shield pip
 	s.integrity_shields += FwPerks.pn(s, content, "I_BALLAST")
+	# v26: the HQ boss's state (each held tier 3 site switches its ability OFF) and the bench assists (one per benched operative; none when guided)
+	if e.boss != "" and content.boss != null:
+		var br: Dictionary = content.boss.bosses[e.boss]
+		var off: Dictionary = {}
+		for x in opt.get("held", []):
+			var aid: String = String((br["sites"] as Dictionary).get(String(x), String(x)))
+			if br["abilities"].has(aid):
+				off[aid] = 1
+		s.bz = {"ph": 1, "p3": 0, "cur": 0, "out": [], "off": off}
+		s.bz["out"] = FwBoss.outline(s, content)
+	if not guided and content.boss != null:
+		for cls in opt.get("bench", []):
+			if content.boss.assists.has(String(cls)):
+				s.as_left[String(cls)] = int(s.as_left.get(String(cls), 0)) + 1
 	# Turn 1 boot: every corp wedge is jammed for each activation it would make.
 	for i in range(s.wedges.size()):
 		if s.wedges[i].o == OWNER_CORP:
@@ -220,8 +234,11 @@ static func advance(s: FwState, content: FwContent) -> void:
 	var cfg: FwConfigData = content.cfg
 	var left: int = s.energy
 	var turned: bool = not s.anchor
+	var f0: Array = FwBoss.freeze(s)
 	if not s.anchor:
-		s.rot = posmod(s.rot + spin_of(content, s), cfg.wedges)
+		var k: int = spin_of(content, s)
+		FwBoss.cleanse(s, content, k)
+		s.rot = posmod(s.rot + k, cfg.wedges)
 	s.anchor = false
 	s.turn += 1
 	var bulwark: bool = s.powers.has(POWER_BULWARK)
@@ -246,6 +263,10 @@ static func advance(s: FwState, content: FwContent) -> void:
 			w.mir = false
 			w.dr = false
 			w.res = {}
+	# v26: the boss's step; what is sealed now stays as it is through the start of the turn
+	FwBoss.thaw(s, f0)
+	FwBoss.boss_turn(s, content)
+	var f1: Array = FwBoss.freeze(s)
 	if turned:
 		FwResolver.suite(s, content)
 	s.enrage = enrage_of(content, s)
@@ -275,6 +296,7 @@ static func advance(s: FwState, content: FwContent) -> void:
 	s.tk = {}
 	FwPerks.dossier(s, content)
 	FwPerks.quick(s, content)
+	FwBoss.thaw(s, f1)
 
 
 ## The board part of the digest: [outcome, [wedge x 12]].
@@ -282,7 +304,7 @@ static func board_of(s: FwState) -> Array:
 	var ws: Array = []
 	for w in s.wedges:
 		ws.append([w.o, w.hp, w.blk, w.kb, w.st[VIRUS], w.st[JAM], w.st[MARK], BUFF_SEPARATOR.join(w.b), int(w.fl), int(w.rf), int(w.cm),
-			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED], w.st[CORRODE], w.st[THORNS], w.sr])
+			int(w.mir), int(w.hw), w.st[HAYWIRE], w.sd, w.fu, int(w.dr), w.t.left(1), w.st[WEAKENED], w.st[TOXIN], w.st[EXPOSED], w.st[CORRODE], w.st[THORNS], w.sr, w.sl, w.ch])
 	return [s.outcome, ws]
 
 
@@ -294,7 +316,19 @@ static func digest(s: FwState) -> Array:
 	IdSort.sort_ids(held)
 	return [s.turn, s.rot, s.energy, s.enrage, s.rng.state, Array(s.hand), Array(s.draw_pile), Array(s.discard_pile), pw, s.spoils,
 		s.draw_bonus, int(s.show_next), s.recycle_card, int(s.anchor), s.belt_used, s.integrity, s.integrity_shields, int(s.down), s.life,
-		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), s.gi, board_of(s)]
+		held, s.cred, s.disc, FwPerks.kv(s.tk), FwPerks.kv(s.fk), s.gi, FwPerks.kv(s.as_left), bz_text(s), board_of(s)]
+
+
+## The boss state as the digest's text: "ph/p3/cur/out joined by '.'/off joined by '.'" ("" outside a boss fight).
+static func bz_text(s: FwState) -> String:
+	if s.bz.is_empty():
+		return ""
+	var out := PackedStringArray()
+	for i in s.bz["out"]:
+		out.append(str(int(i)))
+	var off: Array = (s.bz["off"] as Dictionary).keys()
+	IdSort.sort_ids(off)
+	return "%d/%d/%d/%s/%s" % [int(s.bz["ph"]), int(s.bz["p3"]), int(s.bz["cur"]), ".".join(out), ".".join(PackedStringArray(off))]
 
 
 ## A state rebuilt from a digest (and a board, when the digest's own board is not the one wanted). `core_slot` = -1 when the mode has
@@ -341,12 +375,22 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 	s.fk = FwPerks.parse_kv(String(d[23]))
 	s.gi = int(d[24])
 	s.guide = e.guide
-	s.outcome = String(d[25][0])
+	s.as_left = FwPerks.parse_kv(String(d[25]))
+	if String(d[26]) != "":
+		var bp: PackedStringArray = String(d[26]).split("/")
+		var outs: Array = []
+		for x in bp[3].split(".", false):
+			outs.append(int(x))
+		var offs: Dictionary = {}
+		for x in bp[4].split(".", false):
+			offs[String(x)] = 1
+		s.bz = {"ph": int(bp[0]), "p3": int(bp[1]), "cur": int(bp[2]), "out": outs, "off": offs}
+	s.outcome = String(d[27][0])
 	var by_letter: Dictionary = {}
 	for tn in cfg.type_order:
 		by_letter[String(tn).left(1)] = String(tn)
-	for i in range(d[25][1].size()):
-		var r: Array = d[25][1][i]
+	for i in range(d[27][1].size()):
+		var r: Array = d[27][1][i]
 		var w := FwWedge.make(String(r[0]), by_letter[String(r[17])], int(r[1]), content.status_ids)
 		w.max_hp = cfg.p_hp if w.o == OWNER_PLAYER else FwPerks.corp_hp(s, content)
 		w.blk = int(r[2])
@@ -374,6 +418,9 @@ static func from_digest(content: FwContent, d: Array, enemy_id: String, family: 
 			w.st[THORNS] = int(r[22])
 		if r.size() > 23:
 			w.sr = int(r[23])
+		if r.size() > 25:
+			w.sl = int(r[24])
+			w.ch = int(r[25])
 		if i == core_slot_index:
 			w.core = true
 			w.max_hp = cfg.integrity

@@ -32,6 +32,8 @@ const MOVE_CONTINUE := "continue"
 var gs: BCampaignSession = null
 ## "" while the run is fine, else why the pilot stopped.
 var failure: String = ""
+## The netrun fight of the campaign `run` makes ("" = the shipped switch).
+var fight: String = ""
 
 
 ## The slot a jump state is written to.
@@ -53,8 +55,10 @@ static func enable() -> void:
 
 
 ## A new campaign of `state`'s seed driven to `state`; the session, or null (use `run` on a driver to read `failure`).
-static func reach(state: String, city_maker: Callable = Callable()) -> BCampaignSession:
+## `fight` = the netrun fight of the new campaign ("" = the shipped switch; FwSeamConfigData.FIGHT_TAKEOVER for the Takeover rules).
+static func reach(state: String, city_maker: Callable = Callable(), fight: String = "") -> BCampaignSession:
 	var d := BJumpDriver.new()
+	d.fight = fight
 	return d.run(state, city_maker)
 
 
@@ -64,7 +68,7 @@ func run(state: String, city_maker: Callable = Callable()) -> BCampaignSession:
 		failure = "unknown jump state '%s'" % state
 		return null
 	enable()
-	gs = BCampaignSession.new_campaign(int(SEEDS[state]), null, null, city_maker)
+	gs = BCampaignSession.new_campaign(int(SEEDS[state]), null, null, city_maker, true, fight)
 	var n: int = 0
 	while n < MAX_MOVES:
 		if is_state(state):

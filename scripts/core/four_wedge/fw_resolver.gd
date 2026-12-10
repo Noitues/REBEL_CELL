@@ -159,7 +159,7 @@ static func reach_of(s: FwState, c: FwContent, i: int, reach: int, ally: bool, a
 	var n_wedges: int = c.cfg.wedges
 	if all:
 		for j in range(n_wedges):
-			if j != i and (s.wedges[j].o == me) == ally:
+			if j != i and (s.wedges[j].o == me) == ally and s.wedges[j].sl == 0:
 				out.append(j)
 		return out
 	for d in [1, -1]:
@@ -168,7 +168,7 @@ static func reach_of(s: FwState, c: FwContent, i: int, reach: int, ally: bool, a
 		while k < n_wedges and n < reach:
 			var j: int = posmod(i + d * k, n_wedges)
 			k += 1
-			if (s.wedges[j].o == me) != ally:
+			if (s.wedges[j].o == me) != ally or s.wedges[j].sl > 0:
 				continue
 			n += 1
 			if not out.has(j):
@@ -186,7 +186,7 @@ static func hay_targets(s: FwState, c: FwContent, i: int, reach: int) -> Array[i
 		while k <= reach and k < n_wedges:
 			var j: int = posmod(i + d * k, n_wedges)
 			k += 1
-			if j != i and not out.has(j):
+			if j != i and s.wedges[j].sl == 0 and not out.has(j):
 				out.append(j)
 	IdSort.sort_ids(out)
 	return out
@@ -199,7 +199,7 @@ static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all
 		var me: String = s.wedges[i].o
 		var out: Array[int] = []
 		for j in range(s.wedges.size()):
-			if j != i and (s.pointed(j, c.cfg) or (aim_reach > 0 and FwPerks.near(s, c, j, aim_reach))) and (s.wedges[j].o == me) == (not ofs):
+			if j != i and (s.pointed(j, c.cfg) or (aim_reach > 0 and FwPerks.near(s, c, j, aim_reach))) and (s.wedges[j].o == me) == (not ofs) and s.wedges[j].sl == 0:
 				out.append(j)
 		return out
 	var res: Array[int] = []
@@ -215,7 +215,7 @@ static func targets(s: FwState, c: FwContent, i: int, ofs: bool, reach: int, all
 		var added: bool = false
 		for j in range(s.wedges.size()):
 			var w: FwWedge = s.wedges[j]
-			if w.o == C and int(w.st[VIRUS]) > 0 and not res.has(j):
+			if w.o == C and int(w.st[VIRUS]) > 0 and w.sl == 0 and not res.has(j):
 				res.append(j)
 				added = true
 		if added:
@@ -229,7 +229,7 @@ static func pred_target_of(s: FwState) -> int:
 	var n: int = 0
 	for j in range(s.wedges.size()):
 		var w: FwWedge = s.wedges[j]
-		if w.o == P and w.b.size() > n:
+		if w.o == P and w.sl == 0 and w.b.size() > n:
 			n = w.b.size()
 			best = j
 	return best
@@ -425,7 +425,7 @@ static func apply_status(s: FwState, c: FwContent, t: FwWedge, k: String, n: int
 static func take(s: FwState, c: FwContent, j: int) -> bool:
 	var t: FwWedge = s.wedges[j]
 	var cfg: FwConfigData = c.cfg
-	if t.hp > 0:
+	if t.hp > 0 or t.sl > 0:
 		return false
 	if t.core:
 		t.hp = 0
@@ -479,6 +479,7 @@ static func take(s: FwState, c: FwContent, j: int) -> bool:
 	t.sto = PackedStringArray()
 	t.sd = 0
 	t.sr = 0
+	t.ch = 0
 	t.fu = 0
 	t.dr = false
 	# HANDOFF (v24): the MARK a taken corp wedge still held moves to the next corp wedge clockwise
@@ -951,7 +952,7 @@ static func emit(s: FwState, ev: Array, e: Array) -> void:
 static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> void:
 	var cfg: FwConfigData = c.cfg
 	var w: FwWedge = s.wedges[i]
-	if w.o != o or w.fl or s.done.has(i):
+	if w.o != o or w.fl or s.done.has(i) or w.sl > 0:
 		return
 	s.done[i] = true
 	var inf: FwActInfo = info(s, c, i)
@@ -1029,6 +1030,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 	var ev: Array = []
 	if s.outcome != "":
 		return ev
+	var frozen: Array = FwBoss.freeze(s)
 	var ord: Array[int] = order(s, c)
 	s.late = []
 	s.queue.clear()
@@ -1143,6 +1145,18 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 		s.queue.clear()
 		if any_dead_air:
 			emit(s, ev, [FwPerks.EVENT_PERK, -1, "", 0])
+	# v26: the SAPPER assist's charge goes off (block does not stop it)
+	var sapped: bool = false
+	for j in range(s.wedges.size()):
+		var cw: FwWedge = s.wedges[j]
+		if cw.ch > 0 and cw.o == C and cw.sl == 0:
+			cw.hp -= cw.ch + ex(c, cw)
+			cw.ch = 0
+			sapped = true
+			take(s, c, j)
+	s.queue.clear()
+	if sapped:
+		emit(s, ev, [FwPerks.EVENT_PERK, -1, "", 0])
 	# end of SEND IT (while the corp owns a wedge). OVERCHARGE: unspent energy heals your weakest wedge; OVERSEER: 1 per power in play; one heal
 	var heal_n: int = (mini(s.energy, FwPerks.pn(s, c, "I_OVERCHARGE")) if s.pk.has("I_OVERCHARGE") else 0) + FwPerks.pn(s, c, "I_OVERSEER") * s.powers.size()
 	if heal_n > 0 and s.owned(C) > 0:
@@ -1151,6 +1165,7 @@ static func resolve(s: FwState, c: FwContent) -> Array:
 			take(s, c, wk)
 	s.pred_target = NO_TARGET
 	s.sn = {}
+	FwBoss.thaw(s, frozen)
 	FwFight.settle(s, c)
 	return ev
 

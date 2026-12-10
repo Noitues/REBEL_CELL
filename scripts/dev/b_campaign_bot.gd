@@ -32,7 +32,7 @@ var boss_lost: int = 0
 ## Plays a new campaign of `p_seed` to an end screen. {end, kind, moves, taken, failure}; `end` false when it stalled (failure says where).
 func play(p_seed: int = SEED_DEFAULT, levers: Dictionary = {}, city_maker: Callable = Callable()) -> Dictionary:
 	enable()
-	gs = BCampaignSession.new_campaign(p_seed, null, null, city_maker)
+	gs = BCampaignSession.new_campaign(p_seed, null, null, city_maker, true, fight)
 	if not levers.is_empty():
 		gs.apply_levers(levers)
 	taken = {}
@@ -85,7 +85,7 @@ func _choice_move() -> String:
 	if c.screen == BCampaignState.SCREEN_EVENT and c.offer != null and c.offer.ev_new:  # SY32 (C8, page evBot)
 		_count("ev")
 		return EventRules.bot_move(gs.ss)
-	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "" and boss_lost < lose_boss and c.street != null \
+	if c.screen == BCampaignState.SCREEN_FIGHT and _fight_on() and boss_lost < lose_boss and c.street != null \
 			and c.street.node(c.street.cur).type == StreetNodeState.T_BOSS and gs.K.lv("boss1Camp") > 0:
 		boss_lost += 1
 		_count("boss_lose")
@@ -97,6 +97,13 @@ func _choice_move() -> String:
 	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "":
 		return _assist_move()
 	return ""
+
+
+## True while the fight on screen (Takeover or four-wedge) has no outcome.
+func _fight_on() -> bool:
+	if gs.ss != null and gs.ss.fw != null:
+		return not gs.ss.fw.is_over()
+	return gs.c.fight != null and gs.c.fight.outcome == ""
 
 
 ## The retry raid (SY34): deploy, play the rounds the planning leaves, continue through the stops and the aftermath.

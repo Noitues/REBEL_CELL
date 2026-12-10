@@ -46,11 +46,12 @@ func test_shipped_seam_config_is_valid_and_four_wedge() -> void:
 	assert_true(why.contains("netrun_fight") and why.contains("nobody"), why)
 
 
-func test_switch_wants_four_wedge_only_when_on_and_never_for_a_boss() -> void:
+func test_switch_wants_four_wedge_only_when_on_the_boss_included() -> void:
 	assert_false(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_TAKEOVER, StreetNodeState.T_FIGHT))
 	assert_true(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_FOUR_WEDGE, StreetNodeState.T_FIGHT))
 	assert_true(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_FOUR_WEDGE, StreetNodeState.T_ELITE))
-	assert_false(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_FOUR_WEDGE, StreetNodeState.T_BOSS), "HQ / boss fights stay Takeover")
+	assert_true(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_FOUR_WEDGE, StreetNodeState.T_BOSS), "FWB37: the HQ boss plays four-wedge (AUTOCLAVE)")
+	assert_false(FwStreetAdapter.wants(FwSeamConfigData.FIGHT_TAKEOVER, StreetNodeState.T_BOSS), "Takeover keeps its own boss")
 
 
 func test_enemy_pick_is_the_table_and_deterministic() -> void:

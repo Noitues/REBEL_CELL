@@ -36,6 +36,9 @@ var life: int = 0
 ## v25 (ENGINE_ORDER K): a guided fight (a `guide` enemy; the first moves are forced) and how many of its steps are done (in the digest).
 var guide: bool = false
 var gi: int = 0
+## v26 (ENGINE_ORDER L): bench assists left by class (class -> count; in the digest) and the boss's state {ph, p3, cur, out, off} ({} = no boss).
+var as_left: Dictionary = {}
+var bz: Dictionary = {}
 ## v22 (ENGINE_ORDER I9): fight inputs for a harder fight (an elite), never change in a fight, not in the digest: every corp wedge has this much more
 ## health and max; enrage starts this many turns earlier. 0 = off.
 var corp_hp_bonus: int = 0
@@ -100,6 +103,8 @@ func copy() -> FwState:
 	s.life = life
 	s.guide = guide
 	s.gi = gi
+	s.as_left = as_left.duplicate()
+	s.bz = bz.duplicate(true)
 	s.corp_hp_bonus = corp_hp_bonus
 	s.enrage_shift = enrage_shift
 	s.pk = pk.duplicate()

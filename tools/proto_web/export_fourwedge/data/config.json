@@ -24,6 +24,10 @@
   "integrity": 16,
   "intHp": 5,
   "intBlock": 2,
+  "asGun": 4,
+  "asCharge": 6,
+  "asJam": 2,
+  "asBlock": 4,
   "rar": {
    "C": 60,
    "U": 37,

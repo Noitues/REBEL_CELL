@@ -159,4 +159,4 @@ func test_the_elite_inputs_add_corp_health_and_enrage_earlier() -> void:
 	hard.turn = 7
 	assert_eq(FwFight.enrage_of(_c, hard), FwFight.enrage_of(_c, base) + 3)
 	assert_eq(hard.copy().enrage_shift, 3, "a copy keeps the inputs")
-	assert_eq(FwFight.digest(_fight())[25], FwFight.digest(_fight({"corp_hp_bonus": 0}))[25], "off = the same fight")
+	assert_eq(FwFight.digest(_fight())[27], FwFight.digest(_fight({"corp_hp_bonus": 0}))[27], "off = the same fight")
