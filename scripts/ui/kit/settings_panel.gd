@@ -443,7 +443,7 @@ func show_section(name: String) -> void:
 			for w in [_heading(tr("Master volume")), master_slider, _heading(tr("Music volume")), music_slider, _heading(tr("SFX volume")), sfx_slider]:
 				_body.add_child(w)
 		"Controls" when campaign_b:
-			_body.add_child(_labelled(tr("Fixed keys: Campaign B reads these directly.")))
+			_body.add_child(_labelled(tr("KEYS")))
 			var kgrid := GridContainer.new()
 			kgrid.name = "KeyList"
 			kgrid.columns = 2

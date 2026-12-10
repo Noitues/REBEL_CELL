@@ -1419,7 +1419,6 @@ Fight at %s strength.,Fight at %s strength.
 Fight: win it for Cycles and loot,Fight: win it for Cycles and loot
 Finish,Finish
 Firmware,Firmware
-Fixed keys: Campaign B reads these directly.,Fixed keys: Campaign B reads these directly.
 Flame: a Heat objective Site. Clearing it lowers Heat.,Flame: a Heat objective Site. Clearing it lowers Heat.
 Flash limiter (at most 3 flashes a second. On by default.),Flash limiter (at most 3 flashes a second. On by default.)
 Free nudge,Free nudge
@@ -1816,6 +1815,7 @@ JACK IN,JACK IN
 Jack in,Jack in
 KEEP,KEEP
 KEEP GOING,KEEP GOING
+KEYS,KEYS
 KEY_1,KEY_1
 KEY_C,KEY_C
 KEY_ENTER,KEY_ENTER
