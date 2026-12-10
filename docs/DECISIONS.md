@@ -19757,3 +19757,15 @@ of audit M8. Alternative B (deal weapons already docked on their best socket) ne
 Flagged for the designer and the prototype: units that leak at a site stop are counted again at the HQ stop (jump
 start: 28 leaked at a stop that sent 21), which turns a lost site into a lost run. Port and prototype agree (raid
 goldens replay), so this is the prototype's rule; no change.
+
+## 2026-12-10 JUMPFIX: jump starts, dev:win / dev:lose and the flow driver under the four-wedge default
+- `dev:win` / `dev:lose` settle a four-wedge fight through its own state (`ss.fw.state.outcome` "win" / "lose", `down` set on a loss, so
+  the adapter's result maps health as a lost fight); Takeover keeps its `c.fight.outcome` path. A settled fight refuses a second verdict.
+  BJumpDriver reads "fight on" from either fight, so every jump start in JUMP_STARTS.md runs under the default and under `--takeover`
+  (`test_js1_jump_starts`, loop over `FwSeamConfigData.FIGHTS`). The RAIDCHK Takeover workaround is no longer needed.
+- The dev panel's raw-move line (`DevMove`) is the first row under the panel head (it was the last, below the 720 px frame), and F5
+  with the dev strip on sends `dev:win` (refused outside a jump / test).
+- The flow driver plays BRIEF (deploy), RAID (talent 0, place operatives, equip loose weapons, dock every held weapon on the first
+  legal socket, place devices, round, continue) and AFTER (relic skip, continue). b_capture passes fights with dev:win after its fight
+  shot and adds Heat across the first raid mark after the claimed-map shot (`--play-fights` keeps the policy fights, which lose seed 2's
+  first street), so the pack reaches 14_raid_board. Tools and tests only; no rule, content or art change.

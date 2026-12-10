@@ -18,6 +18,10 @@ var shots: Dictionary = {}
 var until_reward: bool = false
 ## `--settle=N`: frames to wait before a non-city shot (the screen transitions and the reward flight need ~200 on a real display).
 var settle_n: int = SETTLE
+## JUMPFIX: fights are passed with dev:win once the fight shot is taken, and Heat is added across the first raid mark once a site
+## is claimed, so the pack reaches the raid brief and board (the greedy fight policy loses the first street of seed 2).
+## `--play-fights` plays the fights with the flow driver instead (and may end the run before any raid).
+var play_fights: bool = false
 
 
 func _ready() -> void:
@@ -26,6 +30,8 @@ func _ready() -> void:
 			out_dir = a.substr(6)
 		elif a.begins_with("--settle="):
 			settle_n = int(a.substr(9))
+		elif a == "--play-fights":
+			play_fights = true
 		elif a == "--until=reward":
 			until_reward = true
 		elif a.begins_with("--seed="):
@@ -117,7 +123,10 @@ func _run() -> void:
 			await _shot("14_raid_board", CITY_SETTLE)
 			break
 		var m: String = Driver.next_move(game.gs)  # FWB32: plays four-wedge fights too (the shipped street fight)
+		if not play_fights:
+			m = _dev_move(m)
 		if m == "":
+			print("b_capture: driver has no move on screen ", c.screen)
 			break
 		var r: Dictionary = game.apply_intent(m)
 		if not bool(r["ok"]):
@@ -125,8 +134,23 @@ func _run() -> void:
 			break
 		if c.screen == BCampaignState.SCREEN_FIGHT and not _fw_on() and c.fight.outcome != "" and not shots.has("07_fight_end"):
 			await _shot("07_fight_end")
-	print("b_capture: done ", shots.keys())
+	print("b_capture: done ", shots.keys(), " screen ", game.gs.c.screen, " moves ", game.gs.inputs.size())
 	get_tree().quit(0)
+
+
+## JUMPFIX: the pack's dev moves (BJumpDriver's vocabulary): a fight after its shot is won, a claimed map announces the raid.
+func _dev_move(m: String) -> String:
+	var c: BCampaignState = game.gs.c
+	BJumpDriver.enable()
+	if c.screen == BCampaignState.SCREEN_FIGHT and shots.has("05_fight"):
+		var fw_over: bool = game.gs.ss != null and game.gs.ss.fw != null and game.gs.ss.fw.is_over()
+		var tk_over: bool = c.fight != null and c.fight.outcome != ""
+		return BJumpDriver.MOVE_CONTINUE if fw_over or tk_over else BJumpDriver.DEV_WIN
+	if c.screen == BCampaignState.SCREEN_MAP and shots.has("11_map_claimed") and c.adv.is_empty() and c.raid_q.is_empty():
+		var d := BJumpDriver.new()
+		d.gs = game.gs
+		return "dev:heat:%d" % d._heat_to_next_mark()
+	return m
 
 
 ## FWB32: the street fight on screen is four-wedge (the shipped default; `c.fight` is Nil then).

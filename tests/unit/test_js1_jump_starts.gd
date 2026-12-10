@@ -94,3 +94,74 @@ func test_the_game_opens_into_a_state_writes_its_slot_and_loads_it_back() -> voi
 	assert_true(game.load_game(), "the in-game LOAD reads the slot")
 	assert_eq(RaidDigest.canon(BRaidState.normalize(game.gs.digest())), digest, "and lands on the same state")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+
+
+## JUMPFIX: every jump start of JUMP_STARTS.md runs under both street fights (the four-wedge default and the `--takeover` fallback).
+func test_every_jump_start_runs_under_both_street_fights() -> void:
+	var md: String = FileAccess.get_file_as_string("res://docs/handoff/playtest/JUMP_STARTS.md")
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	var was: String = seam.netrun_fight
+	for fight in FwSeamConfigData.FIGHTS:
+		seam.netrun_fight = fight
+		for st in BJumpDriver.STATES:
+			assert_true(md.contains("--jump=" + st), "%s is listed in JUMP_STARTS.md" % st)
+			var d := BJumpDriver.new()
+			var gs: BCampaignSession = d.run(st)
+			assert_not_null(gs, "%s reached under %s (%s)" % [st, fight, d.failure])
+			if gs != null:
+				assert_eq(gs.netrun_fight, fight)
+				assert_true(d.is_state(st), "%s predicate holds under %s" % [st, fight])
+	seam.netrun_fight = was
+
+
+## JUMPFIX: dev:win and dev:lose settle a four-wedge fight (and a Takeover one) the way the fight itself would.
+func test_dev_win_and_lose_settle_a_four_wedge_fight() -> void:
+	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
+	var was: String = seam.netrun_fight
+	for fight in FwSeamConfigData.FIGHTS:
+		for verb in ["win", "lose"]:
+			seam.netrun_fight = fight
+			var d := BJumpDriver.new()
+			BJumpDriver.enable()
+			d.gs = BCampaignSession.new_campaign(2)
+			var n: int = 0
+			while n < BJumpDriver.MAX_MOVES and d.gs.c.screen != BCampaignState.SCREEN_FIGHT:
+				var m: String = d.next_move(BJumpDriver.HQ_READY)
+				assert_ne(m, "", "pilot has a move (%s)" % d.failure)
+				if m == "" or not bool(d.gs.move(m)["ok"]):
+					break
+				n += 1
+			assert_eq(d.gs.c.screen, BCampaignState.SCREEN_FIGHT, "%s: a fight is on screen" % fight)
+			if d.gs.c.screen != BCampaignState.SCREEN_FIGHT:
+				continue
+			assert_eq(d.gs.ss.fw != null, fight == FwSeamConfigData.FIGHT_FOUR_WEDGE)
+			assert_true(bool(d.gs.move("dev:" + verb)["ok"]), "%s dev:%s" % [fight, verb])
+			assert_false(bool(d.gs.move("dev:" + verb)["ok"]), "a settled fight takes no second verdict")
+			var out: String = d.gs.ss.fw.outcome() if d.gs.ss.fw != null else d.gs.c.fight.outcome
+			assert_eq(out, "won" if verb == "win" else "lost", "%s dev:%s outcome" % [fight, verb])
+			assert_true(bool(d.gs.move("continue")["ok"]), "continue leaves the settled fight")
+	seam.netrun_fight = was
+
+
+## JUMPFIX: the flow driver plays the brief and the raid screens (dock, place, round, continue) from the raid_incoming start, to the map.
+func test_the_flow_driver_plays_a_raid_from_the_brief() -> void:
+	var Driver: GDScript = load("res://tests/helpers/b_flow_driver.gd")
+	var gs: BCampaignSession = BJumpDriver.reach(BJumpDriver.RAID_INCOMING)
+	assert_not_null(gs)
+	if gs == null:
+		return
+	var seen: Dictionary = {}
+	for i in 600:
+		if gs.c.screen == BCampaignState.SCREEN_MAP or gs.c.screen == BCampaignState.SCREEN_END:
+			break
+		var m: String = String(Driver.next_move(gs))
+		assert_ne(m, "", "the driver has a move on '%s'" % gs.c.screen)
+		if m == "":
+			break
+		var r: Dictionary = gs.move(m)
+		assert_true(bool(r["ok"]), "%s is legal (%s)" % [m, str(r)])
+		if not bool(r["ok"]):
+			break
+		seen[gs.c.screen] = true
+	assert_true(seen.has(BCampaignState.SCREEN_RAID), "the raid board was reached")
+	assert_true(gs.c.screen == BCampaignState.SCREEN_MAP or gs.c.screen == BCampaignState.SCREEN_END, "the raid is played out (%s)" % gs.c.screen)

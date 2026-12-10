@@ -50,6 +50,15 @@ static func next_move(gs: BCampaignSession) -> String:
 			return "nr:skip"  # PRS1: the policy takes nothing from the netrun-complete page
 		BCampaignState.SCREEN_SAFE:
 			return "leave"
+		BCampaignState.SCREEN_BRIEF:
+			return "deploy"  # JUMPFIX: the briefing is passed as it stands (the slots keep their kinds; every credit goes along)
+		BCampaignState.SCREEN_RAID:
+			return raid_move(gs)
+		BCampaignState.SCREEN_AFTER:
+			var rr: Dictionary = c.after
+			if not bool(rr.get("relicTaken", true)) and not (rr.get("relics", []) as Array).is_empty():
+				return "relic:skip"
+			return "continue"
 		BCampaignState.SCREEN_EVENT:
 			if c.offer.ev_new:
 				return "ev:%s" % EventRules.LEAVE  # SY32 (C8): a data event is a page of option rows, left with ev:leave
@@ -123,3 +132,39 @@ static func fight_move(live: TakeoverSession) -> String:
 
 static func _score(f: Dictionary) -> int:
 	return int(f["owned_after"]) * 100 + int(f["hp_after"])
+
+
+## JUMPFIX: the raid screen's simple legal plan: pick a pending talent, put each operative on a spot, equip each loose weapon,
+## dock every held weapon on the first legal socket, place every device in hand on the first legal cell, then play the round
+## (`round`) and `continue` once it has a result. "" when nothing is legal (a stuck plan the caller reports).
+static func raid_move(gs: BCampaignSession) -> String:
+	var c: BCampaignState = gs.c
+	var s: BRaidState = c.rs
+	if s == null:
+		return ""
+	if s.d.get("result") != null:
+		return "continue"
+	var k: RaidContent = gs.RK
+	for o in s.d["ops"]:
+		if not (o.get("offers", []) as Array).is_empty():
+			return "talent:%d@0" % int(o["id"])
+	for o in s.d["ops"]:
+		if o.get("spot") == null:
+			for cell in s.grid.cells.size():
+				if RaidPlacement.why_place(s, k, int(o["id"]), cell) == null:
+					return "place:%d@%d" % [int(o["id"]), cell]
+	for w in s.d["wpns"]:
+		if w.get("hold") == null:
+			for o in s.d["ops"]:
+				if RaidPlan.why_equip(s, int(w["id"]), int(o["id"])).is_empty():
+					return "equip:%d:%d" % [int(w["id"]), int(o["id"])]
+	for w in s.d["wpns"]:
+		if w.get("hold") != null and w.get("sock") == null:
+			for cell in s.grid.cells.size():
+				if RaidDock.why_dock(s, k, int(w["id"]), cell).is_empty():
+					return "dock:%d@%d" % [int(w["id"]), cell]
+	for d in s.d["dinv"]:
+		for cell in s.grid.cells.size():
+			if RaidPlacement.why_dev(s, k, int(d["id"]), cell) == null:
+				return "dplace:%d@%d" % [int(d["id"]), cell]
+	return "round" if BCampaignRaid.can_start(s) else ""

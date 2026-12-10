@@ -621,16 +621,19 @@ func restart() -> Variant:
 func dev_move(b: String) -> Dictionary:
 	if not dev_allowed:
 		return _no(WHY_DEV, {"rule": "off"})
-	if b == "win":
-		if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "":
+	if b == "win" or b == "lose":  # SY34: `lose` = the fight on screen is lost (the scripted loss of the boss tests and the bot)
+		if c.screen != BCampaignState.SCREEN_FIGHT:
 			return _no(WHY_SCREEN, {"screen": c.screen})
-		c.fight.outcome = "won"
-		c.fturns = c.fight.turn
-		return _ok()
-	if b == "lose":  # SY34: the fight on screen is lost (the scripted loss of the boss tests and the bot; finish it with `continue`)
-		if c.screen != BCampaignState.SCREEN_FIGHT or c.fight == null or c.fight.outcome != "":
+		if ss != null and ss.fw != null:  # JUMPFIX: a four-wedge fight is settled through its own state (the adapter reads outcome / down)
+			if ss.fw.is_over():
+				return _no(WHY_SCREEN, {"screen": c.screen})
+			ss.fw.state.outcome = "win" if b == "win" else "lose"
+			ss.fw.state.down = b == "lose"
+			c.fturns = ss.fw.state.turn
+			return _ok()
+		if c.fight == null or c.fight.outcome != "":
 			return _no(WHY_SCREEN, {"screen": c.screen})
-		c.fight.outcome = "lost"
+		c.fight.outcome = "won" if b == "win" else "lost"
 		c.fturns = c.fight.turn
 		return _ok()
 	if b == "calm":

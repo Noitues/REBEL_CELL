@@ -271,19 +271,19 @@ func _build_log() -> void:
 	var head := Label.new()
 	head.text = tr("SESSION LOG (dev)")
 	v.add_child(head)
-	_log_text = Label.new()
-	_log_text.name = "LogText"
-	_log_text.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
-	_log_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log_text.clip_text = true
-	v.add_child(_log_text)
 	_dev_line = LineEdit.new()
 	_dev_line.name = "DevMove"
 	_dev_line.placeholder_text = tr("raw move id, Enter applies (dev)")
 	_dev_line.text_submitted.connect(func(t: String) -> void:
 		_dev_line.clear()
 		apply_intent(t.strip_edges()))
-	v.add_child(_dev_line)
+	v.add_child(_dev_line)  # JUMPFIX: the line sits under the head, inside the 720 px frame (it was the panel's last row)
+	_log_text = Label.new()
+	_log_text.name = "LogText"
+	_log_text.add_theme_font_size_override("font_size", UiTheme.font_px(UiTheme.CAPTION))
+	_log_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_text.clip_text = true
+	v.add_child(_log_text)
 
 
 func _exit_tree() -> void:
@@ -302,6 +302,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4 and dev_strip:
 		toggle_log()
+		accept_event()
+	elif k != null and k.pressed and not k.echo and k.keycode == KEY_F5 and dev_strip and BCampaignSession.dev_allowed:
+		apply_intent("dev:win")  # JUMPFIX: the fight on screen is won (a jump start / dev run only; refused otherwise)
 		accept_event()
 	elif k != null and k.pressed and not k.echo and (k.keycode == KEY_F2 or k.keycode == KEY_F3):
 		set_dev_strip(not dev_strip)
