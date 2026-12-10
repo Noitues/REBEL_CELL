@@ -1308,9 +1308,356 @@
      "file": "refs/vector/wheel/stickers/CHARGED_corp_n1/count.svg"
     }
    ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_slap_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "slap",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_slap_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(5.3)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "shadow",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/shadow.svg"
+    },
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.400)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "34",
+      "family": "\"Big Shoulders Stencil Display\",\"Saira Stencil One\",sans-serif",
+      "fill": "#0b0a10",
+      "anchor": "middle",
+      "weight": "900"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_slap_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_print_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "print",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": null,
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_print_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#bff3ff",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_print_n2/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_corp_n1",
+   "kind": "FIELD_REFIT",
+   "count": 1,
+   "style": "corp",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": "#0a2430",
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n1.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_corp_n1.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n1/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n1/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "1",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#0a2430",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n1/count.svg"
+    }
+   ]
+  },
+  {
+   "name": "FIELD_REFIT_corp_n2",
+   "kind": "FIELD_REFIT",
+   "count": 2,
+   "style": "corp",
+   "harm_filled": false,
+   "glyph_colour": "#ffb21f",
+   "family_colour": "#ffb21f",
+   "dark_colour": "#0a2430",
+   "svg": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n2.svg",
+   "png2x": "refs/vector/wheel/stickers/png/FIELD_REFIT_corp_n2.png",
+   "tilt_transform": "translate(0.0,0.0) rotate(0.0)",
+   "box_px": [
+    106,
+    78
+   ],
+   "sticker_size_px": [
+    70,
+    42
+   ],
+   "parts_in_paint_order": [
+    {
+     "role": "body",
+     "tag": "rect",
+     "text": null,
+     "attrs": null,
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n2/body.svg"
+    },
+    {
+     "role": "icon",
+     "tag": "g",
+     "text": null,
+     "attrs": null,
+     "transform": "translate(-13.0,0.0) scale(0.380)",
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n2/icon.svg"
+    },
+    {
+     "role": "count",
+     "tag": "text",
+     "text": "2",
+     "attrs": {
+      "x": "20.0",
+      "y": "12.0",
+      "fs": "28",
+      "family": "\"IBM Plex Mono\",Consolas,monospace",
+      "fill": "#0a2430",
+      "anchor": "middle",
+      "weight": "700"
+     },
+     "transform": null,
+     "file": "refs/vector/wheel/stickers/FIELD_REFIT_corp_n2/count.svg"
+    }
+   ]
   }
  ],
  "note_nf9": "NF9 (2026-12-09): WEAKENED (glyph = its card N slot, JAM colour), TOXIN (DRAIN colour, a stand-in in port_params), EXPOSED (MARK colour): harms, so filled (black face, hot-red rim; print: dark red face) with the glyph filled in its family colour and the white stack number. Same files as above (svg, role parts, png 2x).",
  "note_nf10": "NF10 (2026-12-09, designer 1A): the harm (filled) stickers draw the icon in the family colour: VIRUS #b052ff, CORRODE = VIRUS family #b052ff, WEAKENED = JAM #1fe0ff, TOXIN = DRAIN #34f5a0 (stand-in), EXPOSED = MARK family in the lighter tint #ff7f9f (MARK red #ff2a5f mixed 40 % with white; it would melt into the hot-red rim). These five sticker entries (slap and print) replace the NF8 / NF9 ones; the white stack number, faces, rims and tilt are unchanged.",
- "note_nf11": "NF11 (2026-12-09, designer: keep inverted): style \"corp\" = the print sticker with its colours inverted, as the port draws it (FwWheelKitSticker.CORP_CHIP_STYLE = inverted): body fill = family_colour, outline / icon details / count = dark_colour (the print body fill). Icon: family shapes -> dark, #000 details -> family, #fff details -> dark. family_colour = glyph_colour for harm stickers (VIRUS #b052ff, CORRODE #b052ff, WEAKENED #1fe0ff, TOXIN #34f5a0, EXPOSED #ff7f9f), the print body outline for hollow ones (THORNS, CHARGED #2fd6ff). JAM and MARK have no kit sticker files and are not drawn by the port, so they have no corp variant. The slap (rebel) stickers are unchanged."
+ "note_nf11": "NF11 (2026-12-09, designer: keep inverted): style \"corp\" = the print sticker with its colours inverted, as the port draws it (FwWheelKitSticker.CORP_CHIP_STYLE = inverted): body fill = family_colour, outline / icon details / count = dark_colour (the print body fill). Icon: family shapes -> dark, #000 details -> family, #fff details -> dark. family_colour = glyph_colour for harm stickers (VIRUS #b052ff, CORRODE #b052ff, WEAKENED #1fe0ff, TOXIN #34f5a0, EXPOSED #ff7f9f), the print body outline for hollow ones (THORNS, CHARGED #2fd6ff). JAM and MARK have no kit sticker files and are not drawn by the port, so they have no corp variant. The slap (rebel) stickers are unchanged.",
+ "note_nf12": "NF12 (2026-12-09, designer 1B): FIELD_REFIT = a corp mode card stays on its wedge one more turn and counts down; count = turns left (n1, n2). It is a help (hollow) sticker: slap = white face + ink rim, print = dark face + corp-cyan rim, corp = the NF11 inverted print (body fill = family_colour, outline / icon details / count = dark_colour #0a2430). Icon (hourglass, picto_FIELD_REFIT) in glyph_colour #ffb21f on slap / print, dark on corp. #ffb21f is a STAND-IN colour (port_params LATE amber, the timing colour; not a status family colour), designer to confirm."
 }

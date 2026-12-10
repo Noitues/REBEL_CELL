@@ -218,6 +218,15 @@
    "note": "card pictogram, white fill + ink outline as on the cards"
   },
   {
+   "name": "picto_FIELD_REFIT",
+   "group": "picto",
+   "key": "FIELD_REFIT",
+   "nm": "FIELD REFIT",
+   "cat": "STATUS",
+   "option": "new",
+   "note": "card pictogram, white fill + ink outline as on the cards"
+  },
+  {
    "name": "picto_FLAG",
    "group": "picto",
    "key": "FLAG",
