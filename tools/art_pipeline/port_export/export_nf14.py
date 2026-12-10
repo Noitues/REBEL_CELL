@@ -34,7 +34,7 @@ def load_fill():
 
 
 def ppu(fill):
-    smax = max(v["scale"] for r in fill["layouts"]["w2"]["fit"].values() for v in r.values())
+    smax = fill.get("max_scale") or max(v["scale"] for r in fill["layouts"]["w2"]["fit"].values() for v in r.values())
     return int(math.ceil(2 * K_GAME * smax)), smax
 
 
@@ -58,10 +58,10 @@ def do_field():
     print("field", len(talents()), "px per unit", pp, "png", im.size)
 
 
-def render_cell(canvas_layer, fimg, pp, fill, layout, pid, loc, cx, cy, ssr):
+def render_cell(canvas_layer, fimg, pp, fill, layout, pid, loc, cx, cy, ssr, key="fit"):
     """paint the filled segment `loc` of talent `pid` into RGBA `canvas_layer`, wheel centre at (cx, cy) game px, supersampled by ssr"""
     from PIL import Image, ImageDraw
-    e = fill["layouts"][layout]["fit"][pid][loc["id"]]
+    e = fill["layouts"][layout][key][pid][loc["id"]]
     k = K_GAME * ssr
     f = e["scale"] * k / pp  # field png px -> canvas px
     w, h = int(fimg.width * f), int(fimg.height * f)
@@ -82,7 +82,7 @@ def render_cell(canvas_layer, fimg, pp, fill, layout, pid, loc, cx, cy, ssr):
     return poly
 
 
-def wheel_img(fill, imgs, pp, order, ssr=SSR, tag=""):
+def wheel_img(fill, imgs, pp, order, ssr=SSR, key="fit"):
     from PIL import Image, ImageDraw
     S = 660
     layer = Image.new("RGBA", (S * ssr, S * ssr), PAPER + (255,))
@@ -92,7 +92,7 @@ def wheel_img(fill, imgs, pp, order, ssr=SSR, tag=""):
     r = nf.CORE_R * K_GAME * ssr
     d.ellipse([cx * ssr - r, cy * ssr - r, cx * ssr + r, cy * ssr + r], outline=(90, 84, 74, 255), width=2 * ssr)
     for loc, pid in zip(locs, order):
-        render_cell(layer, imgs[pid], pp, fill, "w2", pid, loc, cx, cy, ssr)
+        render_cell(layer, imgs[pid], pp, fill, "w2", pid, loc, cx, cy, ssr, key)
     return layer.resize((S, S), Image.LANCZOS).convert("RGB")
 
 
@@ -149,9 +149,60 @@ def do_sheet():
     print("sheet", sh.size)
 
 
+def do_sheet_b():
+    """variant B (zoom + crop) next to A (fit): two layouts x (A | B), and the thin-ring grid for B"""
+    from PIL import Image, ImageDraw
+    import build_fw1 as b1
+    fill = load_fill()
+    pp, _ = ppu(fill)
+    ids = fill["talents"]
+    imgs = {i: Image.open(os.path.join(REFS, "png", "field_%s.png" % i)).convert("RGBA") for i in ids}
+    LA, LB = ids[:9], (ids[9:] + ids[:3])[::-1]
+    f, f2, f3 = b1.font(26), b1.font(18), b1.font(14)
+    W = 2160
+    sh = Image.new("RGB", (W, 5200), (10, 12, 16))
+    d = ImageDraw.Draw(sh)
+    d.text((20, 10), "NF14 B - zoom and crop (right) next to the whole-picto fit A (left); in-game size k=%.1f, upright" % K_GAME, fill=(244, 246, 250), font=f)
+    y = 56
+    for name, order in (("layout A: ", LA), ("layout B: ", LB)):
+        sh.paste(wheel_img(fill, imgs, pp, order, key="fit"), (20, y))
+        sh.paste(wheel_img(fill, imgs, pp, order, key="fit_b"), (720, y))
+        d.text((20, y + 664), name + " ".join(order) + "   [A fit]", fill=(200, 206, 216), font=f3)
+        d.text((720, y + 664), name + " ".join(order) + "   [B zoom]", fill=(191, 240, 160), font=f3)
+        y += 690
+    d.text((1400, 70), "B: key shape ~1.8x segment depth (thin rings),", fill=(191, 240, 160), font=f2)
+    d.text((1400, 96), "~1.2x inscribed size (ring 0, core). Anchor = segment", fill=(191, 240, 160), font=f2)
+    d.text((1400, 122), "middle, zoom centre = the talent's focus.", fill=(191, 240, 160), font=f2)
+    d.text((20, y), "Thin rings, B zoom: each talent at its thinnest-ring location where least of the picto survives (grid), game px", fill=(191, 240, 160), font=f2)
+    y += 34
+    locs = {l["id"]: l for l in fill["layouts"]["w2"]["locations"]}
+    x, rowh = 20, 0
+    for pid in ids:
+        row = fill["layouts"]["w2"]["fit_b"][pid]
+        lid = min((k for k in row if k.startswith(("r1", "r2"))), key=lambda k: (row[k]["key_visible"], k))
+        loc = locs[lid]
+        xs, ys = [p[0] for p in loc["poly_px"]], [p[1] for p in loc["poly_px"]]
+        ssr = 3
+        SW_, SH_ = int((max(xs) - min(xs)) * K_GAME) + 12, int((max(ys) - min(ys)) * K_GAME) + 12
+        layer = Image.new("RGBA", (SW_ * ssr, SH_ * ssr), PAPER + (255,))
+        cx = SW_ / 2 - (max(xs) + min(xs)) / 2 * K_GAME
+        cy = SH_ / 2 - (max(ys) + min(ys)) / 2 * K_GAME
+        render_cell(layer, imgs[pid], pp, fill, "w2", pid, loc, cx, cy, ssr, "fit_b")
+        tile = layer.resize((SW_, SH_), Image.LANCZOS).convert("RGB")
+        if x + SW_ > W - 20:
+            x, y, rowh = 20, y + rowh + 20, 0
+        sh.paste(tile, (x, y))
+        d.text((x, y + SH_ + 2), "%s %s %.0f%% key, focus: %s" % (pid, lid, row[lid]["key_visible"] * 100, fill["focus"][pid]["what"][:34]), fill=(244, 246, 250), font=f3)
+        x += SW_ + 20
+        rowh = max(rowh, SH_ + 22)
+    sh = sh.crop((0, 0, W, y + rowh + 10))
+    sh.save(os.path.join(OUT, "sheet_b.png"))
+    print("sheet_b", sh.size)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="fill,field,sheet")
+    ap.add_argument("--only", default="fill,field,sheet,sheet_b")
     only = ap.parse_args().only.split(",")
     if "fill" in only:
         do_fill()
@@ -159,3 +210,5 @@ if __name__ == "__main__":
         do_field()
     if "sheet" in only:
         do_sheet()
+    if "sheet_b" in only:
+        do_sheet_b()
