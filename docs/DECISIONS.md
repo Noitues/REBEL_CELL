@@ -19868,3 +19868,9 @@ Triage: the 37 scripts (118 failing tests) run at 8982b363d (before FWB32): 6 sc
 - `application/icon` left empty: the project has no icon of its own (only `addons/gut/icon.png`).
 - Official release / debug templates refuse a scene or script on the command line (`disable_path_overrides`), so the exe smoke is `scripts/dev/export_smoke.tscn` as the main scene of a throwaway build (`project.godot` main scene swapped for that export only).
 - Test: `test_export_no_tools_reads` (no `res://tools` under scripts/ or scenes/ outside the dev-only list; the kit and the preset line are in place).
+
+## 2026-12-10 SAVE2 (alpha audit M2, M3: autosave and a session log a tester can send)
+- Autosave: `BGame.apply_intent` saves the campaign after every move, refused ones too since they are replay inputs (a screen change, a fight or raid end, a reward pick, an END TURN: the save is seed + inputs, so a mid-fight state is covered the same way), and `new_campaign` saves at once so Continue works from the first screen. The fight type is part of the save (`netrunFight`) and is passed at creation on load, so a Takeover or four-wedge campaign replays as played. `BGame.autosave` switches it off (tests).
+- Atomic write (`BSaveFile.write_atomic`): text to `<save>.tmp`, read back and checked as a campaign save (kind + inputs), then renamed over the save; a failed or broken temp file is removed and the old save stays. The menu's SAVE uses it too.
+- Session log (`BSessionLog`): `user://logs/session_<YYYY-MM-DD>_<seed>.log` (same seed on the same day appends). First line: seed, fight, build (project version), save path. Then one line per action: time, `[screen] move -> ok|refused (credits, heat, moves | why) [screen after]`. The newest 10 logs are kept (by file time). Campaign menu row OPEN LOG FOLDER opens the folder with `OS.shell_open` (not in headless).
+- Test: `tests/integration/test_save2_autosave.gd`.

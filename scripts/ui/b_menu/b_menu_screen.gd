@@ -50,11 +50,8 @@ func _ready() -> void:
 func save_game() -> bool:
 	if gs == null:
 		return _say(tr("No campaign is running: nothing to save."), true)
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f == null:
+	if not BSaveFile.write_atomic(save_path, BCampaignSave.to_text(BCampaignSave.save(gs))):
 		return _say(BHqWhy.tr_fmt(TextDb.mark("The save could not be written (%s)."), [error_string(FileAccess.get_open_error())]), true)
-	f.store_string(BCampaignSave.to_text(BCampaignSave.save(gs)))
-	f.close()
 	return not _say(BHqWhy.tr_fmt(TextDb.mark("Saved: seed %d, move %d."), [gs.c.seed, gs.c.moves]), false)
 
 
@@ -69,6 +66,16 @@ func load_game() -> bool:
 		loaded.emit(r)
 		return true
 	return _say(BHqWhy.text(r as Dictionary) if r is Dictionary else tr("The save could not be read."), true)
+
+
+## The current fight or raid from its first move (BCampaignSession.restart), handed up; else the reason in `note`.
+## SAVE2: shows the session log folder in the OS file browser (the logs a tester sends). The folder's OS path.
+func open_log_folder() -> String:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BSessionLog.DIR))
+	var p: String = ProjectSettings.globalize_path(BSessionLog.DIR)
+	if DisplayServer.get_name() != "headless":
+		OS.shell_open(p)
+	return p
 
 
 ## The current fight or raid from its first move (BCampaignSession.restart), handed up; else the reason in `note`.
@@ -142,6 +149,7 @@ func refresh() -> void:
 			_row(v, "restart", tr("RESTART THIS FIGHT / RAID"), func() -> void: restart_fight())
 		_row(v, "save", tr("SAVE"), func() -> void: save_game())
 	_row(v, "load", tr("LOAD"), func() -> void: load_game())
+	_row(v, "logs", tr("OPEN LOG FOLDER"), open_log_folder)
 	_row(v, "options", tr("OPTIONS"), show_options)
 	_row(v, "quit", tr("QUIT"), func() -> void: quit_requested.emit())
 	if note != "":

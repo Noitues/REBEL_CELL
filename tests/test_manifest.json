@@ -681,6 +681,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_save2_autosave.gd": {
+			"seconds": 15.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_b_title1.gd": {
 			"seconds": 20.0,
 			"tier": "fast"
