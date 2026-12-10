@@ -12,6 +12,7 @@ plus = "start with FOCUS 1 (CHAIN bonus)"
 spike = false
 build = "CHAIN"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "if": {

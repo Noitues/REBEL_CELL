@@ -222,6 +222,9 @@ const DOCTRINE_OPTIONAL: Dictionary = {"proposal": "", "replaces_effect": false,
 const CELLDOC_PAGE := "res://tools/proto_web/campaign_auto.html"
 const CELL_DOCTRINE_DIR := "cell_doctrine"
 
+## FWB34: the four-wedge keys of an `fw_only` implant row, dropped on import (the four-wedge importer owns them).
+const IMPLANT_FW_KEYS: Array[String] = ["fw_id", "fw_family", "fw_hook", "fw_n", "fw_n2"]
+
 ## SY7: content/config/b_start_config.tres is generated from start_config.json (the schema BStartConfigData stays hand-written).
 ## The fields in schema order, each with its type: "int", "str" or "strs" (PackedStringArray).
 const START_FIELDS: Array = [["start_offer_n", "int"], ["start_pick_n", "int"], ["reward_offer_n", "int"], ["reward_pools", "strs"],
@@ -1129,6 +1132,10 @@ func _hook(kind: String, row: Dictionary, where: String) -> Dictionary:
 			# is that pre-G2 price (the C4 add is gone from the page).
 			var pre: int = int(row.get("price_credits_old", 0))
 			row["price_base"] = pre if pre > 0 else int(row.get("price_credits", 0))
+			# FWB34 (prototype FWPERKS): `fw_only` rows carry the four-wedge row's keys (fw_id, fw_family, fw_hook, fw_n, fw_n2); the four-wedge
+			# importer (tools/import_fw) reads them from the same export, Campaign B keeps only the flag.
+			for fk in IMPLANT_FW_KEYS:
+				row.erase(fk)
 		"status":
 			row["runner_debuff"] = (export["statuses"]["debuffs"] as Array).has(row["id"])
 			row.erase("text_fn")
@@ -1922,7 +1929,7 @@ func _check_ops() -> void:
 			var props: Dictionary = entry["props"]
 			var where: String = "%s '%s'" % [kind, entry["props"]["proto_id"]]
 			var ops: Dictionary = props["ops"]
-			if ops.is_empty() and OPS_REQUIRED.has(kind):
+			if ops.is_empty() and OPS_REQUIRED.has(kind) and not bool(props.get("fw_only", false)):  # FWB34: an fw_only implant has no old-core rule, no ops
 				_err("%s: no ops" % where)
 			for e in BOpData.validate_slots(ops, OPS_SLOTS[kind], vocab, ctx, where):
 				_err(e)

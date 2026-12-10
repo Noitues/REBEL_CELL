@@ -127,6 +127,9 @@ function exportNetrun(){
     {const IT=ev("IMPTRIG");if(ev("CL.implTrig2")&&IT[id]){r.new_1201=true;r.text_old=IT[id].old;r.trigger=IT[id].trigger}}/* PGA2 Q3: six implants state one trigger; the base bonus text is kept */
     if(id==="PILOTLIGHT")r.new_1130=true;/* V59a: offered only with gap1130 1 */
     imps.push(r)}
+  /* v80-2 FWPERKS: the four-wedge perks that had no Campaign B id, rows only (fw_only: no effect in the old fight, not in key_order, never rolled or offered) */
+  for(const f of ev("AM.__export.FW_ONLY.implants")){imps.push({id:f.id,name:f.n,rarity:"uncommon",price_credits:32,text:f.tx,spike:false,build:null,plus:null,fw_only:true,fw_id:f.fw,fw_family:f.f,fw_hook:{trigger:f.h[0],filters:f.h[1],verb:f.h[2],scaler:f.h[3]},fw_n:f.a,fw_n2:f.b})}
+  imps.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const iupb=ser(TK.IUPB,"TK.IUPB");
   write("implants.json",{note:"plus = the implant's '+' version text (impUpTx). Build-specific upgrade riders: iupb (by build id). key_order = Object.keys(TK.IMPS) (the order rollImps walks).",iupb,key_order:Object.keys(TK.IMPS),implants:imps},imps.length);
   /* uniques */
@@ -749,6 +752,9 @@ function exportWheel(){const CLv=ev("CL"),WH=ev("AM.WH");
 /* G1 (v68-1, lever wheel2): the stickers of the new wheel, one row per id. Port field names are not fixed yet: ids, kinds and numbers are. */
 function exportG1(CLv,WH){const G=WH.g1,T=G.T;const TAL=ev("AM.TALENTS");
   const rows=Object.keys(T).sort().map(id=>{const t=T[id];return{id,display_name:t.n,kind:t.k,...(t.c?{class_id:t.c}:{}),...(t.bench?{bench_major:true}:{}),...(t.ct?{cross_of:t.ct,not_offered_to_class:t.xc}:{}),text_netrun:t.nl,text_raid:t.rl,...(t.rlOld&&t.rlOld!==t.rl?{text_old:{text_raid:t.rlOld}}:{}),...(t.sn?{sig_n:t.sn,sig_reach:t.sr,sig_reach_applies:t.srOn===undefined?true:t.srOn}:{}),...(t.plus?{plus_to:t.plus}:{}),...(t.needs?{needs:t.needs}:{}),...(t.new_1201?{new_1201:true}:{}),...(TAL[id]&&!t.ct?{old_tier:(TAL[id].tier||((WH.CFG.pool[id]||{}).tier)||"MAJOR")}:{}),...(G.mapFx[id]?{raid_effect_ids:G.mapFx[id]}:{})}});
+  /* v80-2 FWPERKS: the four-wedge MAJOR / MINOR rows that had no Campaign B id: rows only, fw_only (not in G1T: never on a sheet, a wheel or an offer; the old fight and raid read nothing of them) */
+  for(const f of ev("AM.__export.FW_ONLY.talents")){rows.push({id:f.id,display_name:f.n,kind:f.k,text_netrun:f.tx,text_raid:"",fw_only:true,fw_family:f.f,fw_hook:{trigger:f.h[0],filters:f.h[1],verb:f.h[2],scaler:f.h[3]},fw_n:f.a,fw_n2:f.b})}
+  rows.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const idmap={};for(const id of Object.keys(TAL)){if(T[id])idmap[id]=T[id].ct?null:[id];else if(G.retired.includes(id))idmap[id]=id==="CROSS"?G.sigs.map(s=>"CT_"+s):null}for(const id of G.retired)if(!(id in idmap))idmap[id]=null;
   write("talent_wheel2.json",{note:"G1 (lever wheel2, 2026-12-01): the talent wheel as ruled. Core = signature (level 2, 1 of the class's 3). 3 MAJOR slots (thick ring), 6 MINOR slots (two thin rings). A level-up at levels 3, 4, 5 offers sheets of 1 MAJOR + 2 MINOR; a full wheel still gets the sheet (place over an old sticker or discard). Position has no effect. sig_n / sig_reach = {netrun, raid} base numbers a signature exposes (EXTRA MAG adds 1 to sig_n, LONG ARM adds 1 to sig_reach; sig_reach_applies false = the signature has no reach in that mode); CROSS-TRAINED holds the named signature at half strength (n rounded up, at least 1 where n > 0; reach unchanged; EXTRA MAG / LONG ARM feed only the core signature). Retired ids: see id_map (null = gone).",lever:"wheel2",wheel2:CLv.wheel2,rows,id_map:idmap},rows.length)}
 /* TS-A (tag template drop A, DATA ONLY): the derived tag fields on existing rows, the new files tags / hooks / enemies / assists / boss_abilities, tag_check. Tables: tags_derive.js. */

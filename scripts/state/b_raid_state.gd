@@ -14,6 +14,8 @@ var lv: BRaidConfigData = null
 var grid: RaidGrid = null
 ## SY12: the campaign lever gap1129 for the level-up offers (the 1129 talents enter the pool at 1); 0 in a bare raid. Not part of `d`.
 var gap1129: int = 0
+## FWB34: the street fight is four-wedge: the `fw_only` wheel2 stickers enter the level-up offers. false in a bare raid. Not part of `d`.
+var fw_perks: bool = false
 ## SY17 (V59b): the sheetFull lever as the page reads it (sheetFull and stickerFixed both on): a sheet is offered for a full ring too, and may be discarded; 0 in a bare raid. Not part of `d`.
 var sheet_full: int = 0
 ## SY28 (page `wFixed()` = CL.stickerFixed): a wheel2 sheet may name an occupied cell (the sticker is replaced); 0 in a bare raid. Not part of `d`.
@@ -65,6 +67,7 @@ func clone() -> BRaidState:
 	c.lv = lv
 	c.grid = grid
 	c.gap1129 = gap1129
+	c.fw_perks = fw_perks
 	c.sheet_full = sheet_full
 	c.sticker_fixed = sticker_fixed
 	c.tag_hooks = tag_hooks

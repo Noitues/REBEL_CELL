@@ -12,6 +12,7 @@ plus = "a TIME BOMB charge starts on the strongest corp segment (DELAY bonus)"
 spike = false
 build = "DELAY"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "n": -1,

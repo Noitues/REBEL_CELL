@@ -444,6 +444,8 @@ func test_implants_cost_lo_to_hi_by_the_old_value_order_through_one_rule() -> vo
 	var K: TakeoverContent = TakeoverContent.shared()
 	var rows: Array = []
 	for k in K.implants:
+		if (K.implants[k] as BImplantData).fw_only:  # FWB34: the nine four-wedge implants carry the flat placeholder price, no G2 table row
+			continue
 		rows.append([(K.implants[k] as BImplantData).price_base, String(k)])
 	rows.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) < int(y[0]) or (int(x[0]) == int(y[0]) and String(x[1]) < String(y[1])))
 	assert_eq(rows.size(), 54)

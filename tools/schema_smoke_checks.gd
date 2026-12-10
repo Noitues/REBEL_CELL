@@ -939,6 +939,11 @@ func _s1_campaign_b_schemas() -> int:
 	if ", ".join(pilot.validate()).contains("no build"):
 		print("SY16 implant: a new_1130 implant needs no build, got ", pilot.validate())
 		fails += 1
+	pilot.new_1130 = false
+	pilot.fw_only = true  # FWB34: a four-wedge-only implant needs no build either
+	if ", ".join(pilot.validate()).contains("no build"):
+		print("FWB34 implant: an fw_only implant needs no build, got ", pilot.validate())
+		fails += 1
 	var counter := BRaidCounterData.new()
 	counter.id = &"b_raid_counter_x"
 	counter.proto_id = "x"
@@ -1851,7 +1856,7 @@ func _sy28_wheel2() -> int:
 	if cfg.major_slots != PackedInt32Array([0, 1, 2]) or cfg.minor_slots != PackedInt32Array([3, 4, 5, 6, 7, 8]) or cfg.sheet_majors != 1 			or cfg.sheet_minors != 2 or cfg.ring_kinds != PackedStringArray(["MAJOR", "MINOR", "MINOR"]):
 		print("SY28: wheel2 slots / sheet shape differ")
 		fails += 1
-	var n: Dictionary = {"SIGNATURE": 0, "MAJOR": 0, "MINOR": 0}
+	var n: Dictionary = {"SIGNATURE": 0, "MAJOR": 0, "MINOR": 0}  # FWB34: counts include the 8 MAJOR + 7 MINOR fw_only rows
 	var per_class: Dictionary = {}
 	var cross: int = 0
 	for id in cfg.w2_talents:
@@ -1861,7 +1866,7 @@ func _sy28_wheel2() -> int:
 			per_class[String(r["class_id"])] = int(per_class.get(String(r["class_id"]), 0)) + 1
 		if r.has("cross_of"):
 			cross += 1
-	if n != {"SIGNATURE": 12, "MAJOR": 28, "MINOR": 18} or cross != 12 or per_class.values() != [3, 3, 3, 3]:
+	if n != {"SIGNATURE": 12, "MAJOR": 36, "MINOR": 25} or cross != 12 or per_class.values() != [3, 3, 3, 3]:
 		print("SY28: wheel2 sticker counts %s, cross %d, per class %s" % [n, cross, per_class])
 		fails += 1
 	var retired: Array = []
@@ -1960,8 +1965,12 @@ func _sy22_implant_halves() -> int:
 	var K: TakeoverContent = TakeoverContent.shared()
 	var lo: int = 1000
 	var hi: int = 0
+	var fw_only: int = 0
 	for id in K.implants:
 		var d: BImplantData = K.implants[id] as BImplantData
+		if d.fw_only:  # FWB34: the nine four-wedge implants have no carrier / pre-G2 price (placeholder price 32, designer to confirm)
+			fw_only += 1
+			continue
 		if d.scope != "NETRUN" or d.applies_to != PackedStringArray(["NETRUN"]) or d.carrier != "ONE_OPERATIVE":
 			print("SY29 implant %s is not scope NETRUN, applies_to NETRUN, carrier ONE_OPERATIVE" % id)
 			fails += 1
@@ -1970,8 +1979,8 @@ func _sy22_implant_halves() -> int:
 			fails += 1
 		lo = mini(lo, d.price_credits)
 		hi = maxi(hi, d.price_credits)
-	if K.implants.size() != 54 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
-		print("SY29: %d implants priced %d..%d, want 54 priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
+	if K.implants.size() != 54 + fw_only or fw_only != 9 or lo != K.lv("implPriceLo") or hi != K.lv("implPriceHi"):
+		print("SY29: %d implants priced %d..%d, want 54 (+ 9 fw_only) priced implPriceLo..implPriceHi" % [K.implants.size(), lo, hi])
 		fails += 1
 	return fails
 
@@ -2147,7 +2156,7 @@ func _fwb12_campaign_map() -> int:
 	print("FWB12 campaign map errors (expect 0): ", m.check(c) if m != null else "missing")
 	if m == null or m.check(c).size() != 0:
 		return fails + 1
-	if m.talents.size() != BTalentWheelConfigData.shipped().w2_talents.size() or m.implants.size() != 54:
+	if m.talents.size() != BTalentWheelConfigData.shipped().w2_talents.size() or m.implants.size() != TakeoverContent.shared().implants.size():
 		fails += 1
 	if not ",".join(FwCampaignMapData.new().validate()).contains("both needed"):
 		fails += 1

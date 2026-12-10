@@ -12,6 +12,7 @@ plus = "+1 energy on the first turn (ENERGY bonus)"
 spike = false
 build = "ENERGY"
 new_1130 = false
+fw_only = false
 ops = {
 "base": [{
 "if": {

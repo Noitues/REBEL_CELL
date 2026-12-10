@@ -24,6 +24,8 @@ func _sheet_offer() -> Array:
 	var minors: Array = []
 	for id in C.w2_talents:
 		var r: Dictionary = C.w2_talents[id]
+		if bool(r.get("fw_only", false)):  # FWB34: the four-wedge stickers have no raid line (this view test reads both)
+			continue
 		if String(r.get("kind", "")) == TalentWheel2.KIND_MAJOR and not r.has("cross_of") and not bool(r.get("bench_major", false)):
 			majors.append(String(id))
 		elif String(r.get("kind", "")) == TalentWheel2.KIND_MINOR:

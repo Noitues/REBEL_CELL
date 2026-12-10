@@ -56,7 +56,7 @@ func test_the_generated_table_covers_every_campaign_talent_and_implant() -> void
 	for t in w2.keys():
 		assert_true(bmap.talents.has(t), "wheel2 sticker %s is in the table" % t)
 	assert_eq(bmap.talents.size(), w2.size())
-	assert_eq(bmap.implants.size(), 54, "the 54 Campaign B implants")
+	assert_eq(bmap.implants.size(), 63, "the 54 Campaign B implants and the 9 fw_only ones (FWB34)")
 	assert_eq(bmap.implants["OVERSEER"], "I_OVERSEER", "the implant OVERSEER is not the signature OVERSEER")
 	assert_eq(bmap.talents["OVERSEER"], "OVERSEER")
 

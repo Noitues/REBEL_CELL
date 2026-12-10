@@ -17,6 +17,8 @@ static func price2(d: BImplantData, K: TakeoverContent) -> int:
 	IdSort.sort_ids(ids)
 	var order: Array = []
 	for id in ids:
+		if (K.implants[id] as BImplantData).fw_only:  # FWB34: the four-wedge implants are not in the G2 value order (flat price, `price`)
+			continue
 		order.append([base_price(K.implants[id] as BImplantData, K), String(id)])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and String(a[1]) < String(b[1])))
 	var rank: int = 0
@@ -29,6 +31,8 @@ static func price2(d: BImplantData, K: TakeoverContent) -> int:
 
 ## Page `impP(k)` (before the haggle): at scope2 with implPrice2 the G2 table; else the old price.
 static func price(d: BImplantData, K: TakeoverContent) -> int:
+	if d.fw_only:  # FWB34: a flat placeholder price (the export's), outside the G2 table and the old value order
+		return d.price_credits
 	if K.lv("scope2") != 0 and K.lv("implPrice2") != 0:
 		return price2(d, K)
 	return base_price(d, K)

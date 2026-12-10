@@ -19773,3 +19773,74 @@ goldens replay), so this is the prototype's rule; no change.
 ## 2026-12-09 FWB33: implant trigger tags off the chip die (art-pass review of FWB31)
 - `ImplantChipDress`: the masking-tape tag strips (FIRE / SPIKE / BLOCK / DELAY / POINTER, the build, SPIKE) are laid under the chip foot (`TAPE_GAP`) instead of across its centre, so a die icon (PerkArt or letter) is fully clear on every page that dresses a chip (stash, reward, offer, class pick). The under-foot post-it text starts below the strips (`tape_room`); a beside-the-chip post-it is unchanged.
 - Item 2 (talent wheel as art-filled segments) dropped by the designer (2026-12-10), a later slice after art NF14. Crop: D:/rc_tmp/fwb33/tags.png.
+### 2026-12-07: Relayed ruling (port session, 12-04): raid impact of signatures = charged burst (QUEUED, not started)
+Not heard in this session; read from port-campaign-b `docs/DECISIONS.md` (12-04 signature rulings): designer
+"A: charged burst". In a raid the stationed operative's signature charges and fires once in its family's style
+(e.g. VIRUS spreads damage over time through a wave, JAM freezes raiders in range, REFLECT bounces a hit back).
+The raid design and prototype are this session's, after the four-wedge signature design is ruled
+(`docs/design/v2/FOUR_WEDGE_SIGNATURES.md`, branch claude/four-wedge-proto-abf076). Nothing started.
+
+### 2026-12-08: Designer answers to the consolidated sheet (all three sessions), given in the game-v2 session
+Sheet: this session's 7 items, then B1-B4 (blocking), F1-F7 (four-wedge content), H1-H4 (names, housekeeping),
+G1-G9 (Godot campaign), M1-M4 (old prototype). Designer's words, verbatim:
+"Tag rename: 1. A 2. A 3. B. Old fight core: dont bother with updates but here are answers 4. B 5. A 6. Park.
+Direction 7. A.
+B1. Played through several versions. Only comment so far is that we dont seem to have an equal coverage of major,
+minor, implants across the build families, for instance VIRUS has no majors.
+B2. Browser first, but still want to do an in game art review
+B3. B, we can adjust to playtest in later merges
+B4. A
+F1. B. Change enemy to Preventative Care
+F2. A F3. A F4. A F5. B F6. B F7. A
+H1. B H2. A H3. A H4. B
+G1. Why does warden get a special favor on elites? We build a loot table for each enemy, and then a percent
+breakdown for rarity. Elites may just give an inplant and the card reward with better rarity chances.
+G2. No operative can be in this state. They are drafted with a signature randomly selected.
+G3. B, need to up it a bunch as it becomes a limiting factor more often than not. Start with 15 and keep tuning over
+playtesting
+G4. You pick the card to always be in starting hand.
+G5. Stay off till we start a content pass then evaluate all of them to see which should port over
+G6. What does same sticker taken twice mean? If you mean like upgrade stickers and sich on cards, then I say we start
+by limiting it to 1 sticker per card. Potential we take a StS2 approach and allow upgrade and enchants (so upgrade
+sticker and some other mod aticker type)
+G7. Icon only G8. A G9. B M1. B M2. A M3. A M4. A"
+What it means for game-v2 (old campaign prototype): the family / card / damage-type name overlaps stay (FOLLOW-UP,
+ENERGY, VIRUS); the CORRODE status keeps its name; `corpAllAct` stays on by default; BOSS4 and the older flags stay
+parked; no updates to the old fight core; the mainline stays stopped (port drops and the raid charged burst only).
+Relayed the same day to four-wedge (local_a9626180) and the port (local_675ea8e1) with these words. Open back to the
+designer: G1 and G6 are questions the port must answer.
+
+### 2026-12-09: FWPERKS landed (page v80-2): Campaign B ids for 24 four-wedge perks (port drop)
+Port request (four-wedge v24, export 339ad002c). Brief `docs/handoff/vs1/briefs/FWPERKS_campaign_ids_for_fourwedge_perks.md`.
+Under the designer's 12-08 ruling (old fight core gets no updates; port drops only).
+24 rows marked `fw_only: true`, exported only (`implants.json` 54 -> 63, `talent_wheel2.json` 58 -> 73); the old page
+never offers them and no pool, RNG or golden changed. Ids copied from the four-wedge export, none coined:
+majors NECRO, HANDOFF, AFTER, CHAINB, WARM, TRANSF, REFIT, BADW; minors FRESH, FAR, REDLINE, STEADY, DEEP, RETOOL,
+SHORTF; implants LEECH, BLOODBANK, QUICKCHANGE, SPAREPARTS, STRAY, REMOTE, RECLAIM, BALLAST, LASTLINE.
+Placeholders, to confirm: every new implant is rarity "uncommon" at 32 credits (four-wedge gives no price); the three
+integrity implants have no family; implant LEECH shares its name with the card LEECH.
+Checks: four replay sets 0 mismatches at unchanged counts; fuzzers clean; fixtures pass except `boss4_fixture.js`,
+which could NOT be run to a pass: its saved snapshot (D:/rc_tmp/boss4/snap.json) was lost in a temp cleanup, and the
+plain run still fails as logged on 12-02. BOSS4 is parked.
+
+## 2026-12-09 FWB34: Campaign B export with the 24 v24 perks (game-v2 00e08a9fb, FWPERKS, page v80-2)
+- Merged game-v2 00e08a9fb into the port and re-imported: talent_wheel2 58 -> 73 (MAJOR NECRO, HANDOFF, AFTER, CHAINB, WARM, TRANSF, REFIT, BADW; MINOR FRESH,
+  FAR, REDLINE, STEADY, DEEP, RETOOL, SHORTF), implants 54 -> 63 (LEECH, BLOODBANK, QUICKCHANGE, SPAREPARTS, STRAY, REMOTE, RECLAIM, BALLAST, LASTLINE);
+  `check_import` counts and hash pass; `tools/import_fw` re-run (only `fw_campaign_map.tres` moved: the 24 ids now map to their FIGHT perk rows).
+- Schema (rule 8): `BImplantData.fw_only: bool` (default false; an fw_only implant needs no `build`; smoke check in `schema_smoke_checks.gd`). The wheel2 rows
+  are a plain dictionary (`w2_talents`), so their `fw_only` key needs no schema field. The importer drops the export's four-wedge keys of an implant row
+  (`fw_id`, `fw_family`, `fw_hook`, `fw_n`, `fw_n2`: `tools/import_fw` reads them from the same export), and an fw_only implant is the one implant with no ops
+  (no old-core rule).
+- Offers: `fw_only` rows are offered only while the street fight is four-wedge (`BCampaignSession.fw_perks()`, mirrored on `BCampaignState.fw_perks` by the
+  `netrun_fight` setter and on `BRaidState.fw_perks` at the three places that set `gap1129`): `TalentWheel2.pool` / `pool_for` (level-up offers; the old
+  signature of `pool` keeps `fw = false`), `RewardRules.roll_imps` (rewards, shop, elite loot, events). A filtered row is skipped before any draw or weight, so
+  seeded Takeover offers are byte-identical (tested against the pool with the 9 rows removed). Not saved: derived from `netrunFight`.
+- PLACEHOLDER, designer to confirm: all 9 implants keep the export's rarity "uncommon" and price_credits 32. RECLAIM / BALLAST / LASTLINE have `family = []`
+  and pass validation and offers. Implant LEECH and card LEECH are different tables (`K.implants` / `K.cards`, `.tres` `b_implant_leech` / `b_card_leech`);
+  no lookup is by bare name across them.
+- Tests: `tests/unit/test_fwb34_fw_perks.gd` (flags, empty family, gating, Takeover identity, each of the 24 held as its FIGHT perk with its PerkArt sticker);
+  `test_fwb28_coverage.gd` derives its 24 rows from the `fw_only` flags now that the shipped map reaches them.
+- Meant golden moves: the start pick golden of `test_prs1_start_reward_bots.gd` re-pinned (the shipped default is four-wedge, so the start implants draw from
+  the 63-implant pool). The Takeover pool and weights are unchanged. `ImplantPrices.price2` ranks only the 54 old implants (the G2 table values do not move);
+  an fw_only implant costs its flat `price_credits`. `test_sc3_reward_screens` fails on the base too (not touched here).
+

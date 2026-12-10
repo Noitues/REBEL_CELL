@@ -1028,6 +1028,7 @@ func make_raid() -> Dictionary:
 		if not bench.is_empty():
 			s.d["asB"] = bench
 	s.gap1129 = g.cc.gap1129  # SY12: the raid's level-ups may offer the 1129 talents (page wNewOff reads CL.gap1129)
+	s.fw_perks = g.fw_perks()  # FWB34
 	s.sheet_full = sheet_full_on()
 	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks
@@ -1306,6 +1307,7 @@ func raid_move(a: String, b: String) -> Dictionary:
 	if s == null:
 		return g._no(WHY_NO_RAID)
 	s.gap1129 = g.cc.gap1129  # SY12: the campaign lever for the level-up offers (a state injected from the page has none)
+	s.fw_perks = g.fw_perks()  # FWB34
 	s.sheet_full = sheet_full_on()
 	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks
@@ -1929,6 +1931,7 @@ func after_talent(b: String) -> Dictionary:
 	var s := BRaidState.new()
 	s.lv = g.RK.cfg
 	s.gap1129 = g.cc.gap1129
+	s.fw_perks = g.fw_perks()
 	s.sheet_full = sheet_full_on()
 	s.sticker_fixed = g.cc.sticker_fixed
 	s.tag_hooks = g.cc.tag_hooks

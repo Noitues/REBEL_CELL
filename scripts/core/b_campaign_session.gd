@@ -73,7 +73,16 @@ var sc: BStartConfigData = null
 var ss: StreetSession = null
 ## FWB9 (B4): the netrun fight switch (FwSeamConfigData.netrun_fight, copied at creation; a save says its own; a test or the dev
 ## flag --takeover sets it before the first street). Each street session gets it.
-var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
+var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER:
+	set(v):
+		netrun_fight = v
+		if c != null:
+			c.fw_perks = fw_perks()
+
+
+## FWB34: true while the street fight is four-wedge: the `fw_only` perks (wheel2 stickers, implants) are offered only then.
+func fw_perks() -> bool:
+	return netrun_fight == FwSeamConfigData.FIGHT_FOUR_WEDGE
 ## The raid side (briefing, hand-over, raid, aftermath; slice S7 part 2).
 var raid: BCampaignRaid = null
 ## The city armory (v44, armoryRule; slice SY4d).
@@ -122,6 +131,7 @@ static func new_campaign(p_seed: int, p_K: TakeoverContent = null, p_RK: RaidCon
 	g.netrun_fight = seam.netrun_fight if seam != null else FwSeamConfigData.FIGHT_TAKEOVER
 	var C := BCampaignState.new()
 	g.c = C
+	C.fw_perks = g.fw_perks()
 	g.raid = BCampaignRaid.make(g)
 	g.armory = BCampaignArmory.make(g)
 	g.merge = BCampaignMerge.make(g)
