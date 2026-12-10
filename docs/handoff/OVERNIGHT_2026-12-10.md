@@ -18,3 +18,9 @@ Decisions: take the default, log it as "OVERNIGHT default, designer to confirm" 
 
 ## Heartbeat
 - 00:xx: RAIDCHK running (base 086db3f74). FWB32 merged (four-wedge shipped).
+- 01:19: RAIDCHK merged (3b43316a4): first raid survivable with a sensible placement; loss = undocked weapons + weak pistols. Defaults logged (planner nudges docking; no rule change). JUMPFIX launched (jump starts / dev:win crash under the four-wedge default, flow driver on raid screens).
+- 01:47: JUMPFIX merged (7c7f2c735): jump starts + dev:win/lose under four-wedge, F5 = dev:win, flow driver plays raids, b_capture reaches 14_raid_board. FWB33 launched.
+- 01:55: FWB33 merged (018257993): implant trigger tags under the die. FWB34 launched (24 v24 perks import, game-v2 00e08a9fb).
+- 02:39: FWB34 merged (c1a23c547): 24 v24 perks offered in four-wedge runs (rarity uncommon / 32 credits placeholders). Found test_sc3_reward_screens red since FWB32 (Takeover moves under the four-wedge default); fast tier running to sweep for more.
+- 03:07: fast tier at c1a23c547: 3091 tests, 118 failing in 37 scripts (log D:/rc_tmp/tmp/fast1210.log). RED1 launched (triage NEW vs OLD, fix).
+- 05:00 RED1 merged 9c194e18f (31 NEW + 2 OLD reds fixed; coordinator fixed one more fwb32 save test; fwb 281/281; 4 OLD reds left: card_icons FORM, pz2c lot framing, pv1 layout w2, prp1 digest). Playtest build updated. EXPORT1 launched.
