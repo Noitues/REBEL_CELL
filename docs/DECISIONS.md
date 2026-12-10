@@ -6164,3 +6164,12 @@ Designer's words (answer to "talent wheel: keep segments + bigger dice A / drop 
   picto's key shape stays inside the segment and reads.
 - Not: the small die in a big dark segment (FWB31); a picto cropped so its key shape is cut off; a uniform zoom for all.
 - Split: the kit gives per-perk, per-location zoom data + a preview sheet (brief NF14); Godot does the clipping (port).
+
+## 2026-12-10 Designer: talent wheel = version B (zoom and crop), retune the weak crops
+Designer's words (answer to "Which talent wheel version should the port build?" with A whole icon / B zoom and crop / C mix):
+> B, retune weak ones
+
+- The talent wheel segments use NF14 B (`fit_b` in talent_fill.json: zoomed in, cropped by the segment, per-talent focus).
+- Not A (whole icon fitted) and not C (whole icon repeated on the thin rings).
+- Retune the six weak thin-ring crops (STEADY, FIELD REFIT, FRESH RECRUIT, RETOOL, SHORT FUSE, BAD WIRING) so each keeps
+  a part that names the perk. Brief NF15. The port builds the clip from the NF15 kit sha.
