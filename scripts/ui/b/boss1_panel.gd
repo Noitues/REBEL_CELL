@@ -16,8 +16,11 @@ const EDGE_ALPHA := 0.9
 var _head: Label = null
 var _body: Label = null
 var _rows: VBoxContainer = null
+var _abil: VBoxContainer = null
 var _dev_head: Label = null
 var _toggles: Dictionary = {}
+## BOSSUI1: the dev strip is on (b_game sets it); the toggles exist only then.
+var dev: bool = false
 
 
 func _init() -> void:
@@ -42,12 +45,10 @@ func _init() -> void:
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_body.custom_minimum_size = Vector2(WIDTH - 24.0, 0)
 	v.add_child(_body)
-	_dev_head = _label(UiTheme.CAPTION, Palette.TEXT_LO)
-	_dev_head.name = "DevHead"
-	_dev_head.text = TranslationServer.translate("DEV: SITES HELD (a held site switches its ability off)")
-	_dev_head.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_dev_head.custom_minimum_size = Vector2(WIDTH - 24.0, 0)
-	v.add_child(_dev_head)
+	_abil = VBoxContainer.new()
+	_abil.name = "Abilities"
+	_abil.add_theme_constant_override("separation", 1)
+	v.add_child(_abil)
 
 
 func _label(step: int, col: Color) -> Label:
@@ -153,6 +154,21 @@ static func rows(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refu
 	return out
 
 
+## BOSSUI1: the boss's abilities as facts of the fight: [{id, name, site, off, line}] in the rules' table order. `off` = its site is held.
+static func ability_rows(s: TakeoverState, C: TakeoverContent) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not TakeoverBoss1.on(s):
+		return out
+	for k in C.boss1_abilities.size():
+		var a: Dictionary = C.boss1_abilities[k]
+		var off: bool = not TakeoverBoss1.ability_on(s, k, C)
+		var nm: String = TextDb.ui_text("B_B1_" + String(a["id"]))
+		out.append({"id": String(a["id"]), "name": nm, "site": String(a["site"]), "off": off,
+			"line": "%s  %s  %s" % [nm, TranslationServer.translate("off at %s") % String(a["site"]) if not off else String(a["site"]),
+				TranslationServer.translate("OFF") if off else TranslationServer.translate("ON")]})
+	return out
+
+
 ## The words of the sealed-wedge refusal in a boss fight: the seal, how long it stands (the generic words say only "sealed").
 static func sealed_why(s: TakeoverState, i: int) -> String:
 	var turns: String = DefaceMarks.value_text(DefaceMarks.MODE_TURNS, Boss1Pen.life_of(s, i)) if TakeoverBoss1.on(s) else ""
@@ -175,9 +191,37 @@ func sync(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refuse: Str
 			UiTheme.font_px(UiTheme.CAPTION), r["pips"])
 		_rows.add_child(row)
 	_rows.tooltip_text = l[1]
+	for c in _abil.get_children():
+		_abil.remove_child(c)
+		c.queue_free()
+	for r in ability_rows(s, C):
+		var al: Label = _label(UiTheme.CAPTION, Palette.TEXT_LO if bool(r["off"]) else Palette.TEXT_HI)
+		al.text = String(r["line"])
+		al.tooltip_text = TranslationServer.translate("Held site %s switches this ability off.") % String(r["site"])
+		al.mouse_filter = Control.MOUSE_FILTER_PASS
+		_abil.add_child(al)
+	_sync_dev(s, C)
+
+
+## The dev toggles: built on the first dev pass, hidden (and kept) when the strip goes off; never made on the player path.
+func _sync_dev(s: TakeoverState, C: TakeoverContent) -> void:
+	if not dev:
+		if _dev_head != null:
+			_dev_head.visible = false
+			for site in _toggles:
+				(_toggles[site] as CheckBox).visible = false
+		return
+	var v: Node = _abil.get_parent()
+	if _dev_head == null:
+		_dev_head = _label(UiTheme.CAPTION, Palette.TEXT_LO)
+		_dev_head.name = "DevHead"
+		_dev_head.text = TranslationServer.translate("DEV: SITES HELD (a held site switches its ability off)")
+		_dev_head.autowrap_mode = TextServer.AUTOWRAP_WORD
+		_dev_head.custom_minimum_size = Vector2(WIDTH - 24.0, 0)
+		v.add_child(_dev_head)
+	_dev_head.visible = true
 	var held: Dictionary = s.b1["held"]
 	if _toggles.is_empty():
-		var v: Node = _dev_head.get_parent()
 		for a in C.boss1_abilities:
 			var site: String = String(a["site"])
 			var b := CheckBox.new()
@@ -189,4 +233,5 @@ func sync(s: TakeoverState, C: TakeoverContent, last: TakeoverEvent, refuse: Str
 			v.add_child(b)
 			_toggles[site] = b
 	for site in _toggles:
+		(_toggles[site] as CheckBox).visible = true
 		(_toggles[site] as CheckBox).set_pressed_no_signal(held.has(site))
