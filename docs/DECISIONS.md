@@ -19669,3 +19669,8 @@ and count in black; our chips unchanged. Behind a switch until the designer lock
 
 ## 2026-12-09 FWB27: corp chips inverted (trial, designer)
 Corp-side status chips now draw inverted by default: the fill is the sticker's family color (VIRUS / CORRODE purple, EXPOSED pink, WEAKENED cyan, TOXIN green, THORNS cyan) and outline, icon and count use the dark fill color the print chip had. Switch: `FwWheelKitSticker.CORP_CHIP_STYLE` ("inverted" default, "print" kept). Done by swapping colors in the kit's role parts at draw time (body fill/stroke, icon family color to dark, black details to family, white details to dark); colors are read from the kit's part files and layers.json (glyph_colour), none typed in code. Ours (slap) chips unchanged, layout unchanged. Contrast checked by eye on D:/rc_tmp/fwb27/corp_inverted.png: dark icon and digit read on all fills incl. purple #b052ff (crop checked). Test: test_fwb27_corp_chips.
+
+## 2026-12-09: Corp chips inverted, locked (designer)
+Asked "Keep the inverted chips on enemy wedges?" on the FWB27 sheet; designer: "Keep inverted". CORP_CHIP_STYLE stays
+"inverted" (the default since FWB27); "print" remains a switch value only. Art-pass adds the inverted variants to the
+kit as a parity reference.
