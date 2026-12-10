@@ -77,7 +77,7 @@ func undocked() -> Array[String]:
 	for p in pieces():
 		if String(p["kind"]) == WEAPON and int(p["at"]) < 0 and fielded.has(int(p["owner"])):
 			ids.append(int(p["ref"]))
-	ids.sort()
+	IdSort.sort_ids(ids)
 	var out: Array[String] = []
 	for i in ids:
 		out.append("%s:%d" % [WEAPON, i])

@@ -21,8 +21,9 @@ func after_each() -> void:
 
 
 func _rm() -> void:
-	if FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	for p in [SAVE, BGame.SAVE_PATH]:  # SAVE2: other scripts' games autosave into the default slot
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 func _save_text() -> String:

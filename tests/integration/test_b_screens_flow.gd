@@ -296,7 +296,9 @@ func test_menu_opens_saves_and_loads() -> void:
 	assert_eq(menu.save_path, SAVE, "the menu writes the game's save slot")
 	(menu.buttons["save"] as Button).pressed.emit()
 	assert_true(FileAccess.file_exists(SAVE))
-	game.new_campaign(SEED + 1)
+	var kept: String = FileAccess.get_file_as_string(SAVE)
+	game.new_campaign(SEED + 1)  # SAVE2: autosaves into the slot
+	_put_back(kept)
 	(game.find_child("Menu_MENU", true, false) as Button).pressed.emit()
 	((game.overlay as BMenuScreen).buttons["load"] as Button).pressed.emit()
 	assert_null(game.overlay, "a load closes the menu")
@@ -361,7 +363,9 @@ func test_log_panel_and_save_load_from_the_menu() -> void:
 	assert_string_contains((game.find_child("LogText", true, false) as Label).text, "start")
 	var inputs: Array = game.gs.inputs.duplicate()
 	assert_true(game.save_game())
-	game.new_campaign(SEED + 1)
+	var kept: String = FileAccess.get_file_as_string(SAVE)
+	game.new_campaign(SEED + 1)  # SAVE2: autosaves into the slot
+	_put_back(kept)
 	assert_true(game.load_game())
 	assert_eq(game.gs.inputs, inputs, "the save replays to the same inputs")
 	assert_eq(game.gs.c.screen, BCampaignState.SCREEN_NETRUN)
@@ -393,3 +397,10 @@ func test_s8b_mount_point_takes_a_standalone_screen() -> void:
 	var n0: int = game.gs.inputs.size()
 	game.view.emit_signal("intent", "advance:no")
 	assert_eq(game.gs.inputs.size(), n0 + 1, "its intents reach the session")
+
+
+## SAVE2: a new campaign autosaves over the slot; put the earlier save back so the load test reads it.
+func _put_back(text: String) -> void:
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
