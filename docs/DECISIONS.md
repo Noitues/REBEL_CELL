@@ -6152,3 +6152,15 @@ Designer's words (answer to "Make placeholders for the 5 older perks too?"):
 
 - DEADMAN, FILTER, PLATED, ETCHING and SNAPNUDGE get NF13-style placeholder stickers (talent round die / implant chip die),
   added to the same perks table and refs/perks. They replace the plain letter chip Godot draws today.
+
+## 2026-12-10 Designer: talent wheel segments filled with the zoomed-in perk icon
+Designer's words (answer to "talent wheel: keep segments + bigger dice A / drop segments B / as is C"):
+> What if we make the whole talent segment filled with the icon like we zoomed way into the icon then cropped the wedge
+> shape out. We would need to adjust where our zoom center is to ensure each icon reads and on each wedge segment location
+
+- Target: each talent segment of the talent wheel is filled edge to edge by its perk's sticker art (talent colour field +
+  white picto), scaled up a lot and clipped to the segment's shape; the empty dark body and the small icon die go.
+  Each perk carries a zoom centre and scale per segment location (outer arcs, middle ring, inner lobes) chosen so the
+  picto's key shape stays inside the segment and reads.
+- Not: the small die in a big dark segment (FWB31); a picto cropped so its key shape is cut off; a uniform zoom for all.
+- Split: the kit gives per-perk, per-location zoom data + a preview sheet (brief NF14); Godot does the clipping (port).
