@@ -5,7 +5,7 @@ extends GutTest
 ## SEND IT, then its hand edits), rebuilt with the rules port. Mid-SEND-IT stills ink and cross the arches (playback, B3c): there
 ## only the arch geometry is checked against the rest pen.
 
-const KIT := "res://tools/fw_lab/kit"
+const KIT := "res://assets/fw/kit"
 const TOL := 0.101
 
 

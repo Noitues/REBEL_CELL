@@ -505,6 +505,10 @@
 			"seconds": 60.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_export_no_tools_reads.gd": {
+			"seconds": 1.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb8_sendit_motion.gd": {
 			"seconds": 4.0,
 			"tier": "fast"

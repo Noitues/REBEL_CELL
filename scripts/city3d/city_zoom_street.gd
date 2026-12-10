@@ -58,8 +58,10 @@ func setup(view: CityView3D) -> void:
 	light = view.zoom_light
 	name = "ZoomStreet"
 	apply_building_uniforms(view.building_material(), _cfg, true)
-	for ctor: Callable in [CityZoomSky.new, CityZoomDress.new, CityZoomRoad.new]:
-		var n: Node = ctor.call()
+	# load() at runtime, not `Class.new` Callables: CityZoomDress / CityZoomRoad name CityZoomStreet back, and an exported build
+	# (tokenized scripts) fails the compile of that cycle (EXPORT1).
+	for path in ["city_zoom_sky", "city_zoom_dress", "city_zoom_road"]:
+		var n: Node = (load("res://scripts/city3d/%s.gd" % path) as GDScript).new()
 		add_child(n)
 		n.call(&"setup", view)
 		_children.append(n)
