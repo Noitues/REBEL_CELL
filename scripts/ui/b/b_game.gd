@@ -106,6 +106,11 @@ func _warm_screens() -> void:
 var mounts: Dictionary = {}
 ## The save file (tests point it elsewhere).
 var save_path: String = SAVE_PATH
+## SAVE2: the campaign is saved after every applied move; the session log goes to `log_dir` (tests point both elsewhere).
+var autosave: bool = true
+var session_log_on: bool = true
+var log_dir: String = BSessionLog.DIR
+var session_log: BSessionLog = null
 var gs: BCampaignSession = null
 ## The screen's view (or the title).
 var view: Control = null
@@ -339,6 +344,8 @@ func new_campaign(p_seed: int) -> void:
 	gs = BCampaignSession.new_campaign(p_seed, null, null, BCitySource.maker(), true, FwSeamConfigData.FIGHT_TAKEOVER if takeover_flag else "")
 	_msg.text = ""
 	refresh()
+	if autosave:
+		save_game(true)  # SAVE2: a new campaign is continuable at once
 
 
 const BOSS1_ARG := "--boss1="
@@ -419,9 +426,13 @@ func apply_intent(m: String) -> Dictionary:
 	if gs == null or m == "":
 		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
 	BView.free_buried()
+	var screen_before: String = String(gs.c.screen)
 	var r: Dictionary = gs.move(m)
 	_msg.text = "" if bool(r["ok"]) else BWords.why(r)
 	refresh()
+	_log_action(screen_before, m, r)
+	if autosave:
+		save_game(true)  # SAVE2: every move is saved (a refused one is an input of the replay too): screen changes, fight / raid ends, reward picks, END TURN
 	applied.emit(m, r)
 	return r
 
@@ -437,17 +448,38 @@ func show_refusal(text: String) -> void:
 
 
 ## Saves the campaign to `save_path`; false when there is nothing to save or the file cannot be written.
-func save_game() -> bool:
+func save_game(quiet: bool = false) -> bool:
 	if gs == null:
 		return false
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f == null:
-		_msg.text = tr("The save could not be written.")
+	# SAVE2: through the temp file; a failed write leaves the last good save as it was
+	if not BSaveFile.write_atomic(save_path, BCampaignSave.to_text(BCampaignSave.save(gs))):
+		if not quiet:
+			_msg.text = tr("The save could not be written.")
 		return false
-	f.store_string(BCampaignSave.to_text(BCampaignSave.save(gs)))
-	f.close()
-	_msg.text = tr("Saved.")
+	if not quiet:
+		_msg.text = tr("Saved.")
 	return true
+
+
+## SAVE2: the session log (one line per action) of the campaign on screen; started on its first action.
+func _log_action(screen_before: String, m: String, r: Dictionary) -> void:
+	if not session_log_on or gs == null:
+		return
+	if session_log == null or session_log.seed_n != gs.c.seed:
+		session_log = BSessionLog.new()
+		session_log.open(gs.c.seed, save_path, gs.netrun_fight, log_dir)
+	var outcome: String = ""
+	if bool(r["ok"]):
+		outcome = "credits %d, heat %d, moves %d" % [gs.c.credits, gs.c.heat, gs.c.moves]
+	else:
+		outcome = String(r.get("why", ""))
+	session_log.action(screen_before, m, bool(r["ok"]), outcome, String(gs.c.screen))
+
+
+## SAVE2: the folder the session logs are in (made if missing), as the OS path.
+func log_folder() -> String:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(log_dir))
+	return ProjectSettings.globalize_path(log_dir)
 
 
 ## Loads the campaign from `save_path` (the save replays its inputs); a refused save is worded and changes nothing.
@@ -560,6 +592,8 @@ func _advance_wait() -> void:
 		_fw_switch(gs)
 		_msg.text = ""
 		refresh()
+		if autosave:
+			save_game(true)  # SAVE2
 	else:
 		TakeoverEffects.registry()  # PERF4: the fight's op handlers, behind the veil (a continue loads on this thread)
 		load_game()
