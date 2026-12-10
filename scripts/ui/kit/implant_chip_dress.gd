@@ -20,15 +20,20 @@ const BRIEF_WORDS := 6
 const BRIEF_MIN_W := 1.05
 const BRIEF_TILT_MIN := 1.6
 const BRIEF_TILT_MAX := 3.4
-## The tape: a strip's height, its width as a share of the chip's, its drop under the chip's centre (share of the chip),
+## The tape (FWB33: laid under the chip's foot, never over the die's icon): a strip's height, its width as a share of the chip's, its gap under the chip's foot (px),
 ## the strips' step, their tilt (degrees) and the word's px.
 const TAPE_H := 15.0
 const TAPE_W := 0.84
-const TAPE_DROP := 0.17
+const TAPE_GAP := 3.0
 const TAPE_STEP := 16.0
 const TAPE_TILT := 3.0
 const TAPE_EDGE := 0.35
 
+
+## FWB33: the height the tape strips under the chip's foot take (px), which the under-foot post-it's text clears.
+static func tape_room(d: BImplantData) -> float:
+	var n: int = tags(d).size()
+	return 0.0 if n == 0 else TAPE_GAP + TAPE_STEP * float(n - 1) + TAPE_H
 
 ## The tag words of implant `d`: its build, then SPIKE for a spike implant.
 static func tags(d: BImplantData) -> PackedStringArray:
@@ -109,7 +114,7 @@ static func _post_it(chip: Rect2, d: BImplantData, key: int, note_w: float = 0.0
 		w = clampf(widest + POST_PAD * 2.0 + 2.0 + (chip.size.x * POST_TUCK if note_right else 0.0), chip.size.x * BRIEF_MIN_W, w)
 	var l: Label = BNotebookLook.label(text, Palette.hand(), px, Palette.INK, true)
 	var tuck_x: float = chip.size.x * POST_TUCK if note_right else 0.0
-	var tuck_y: float = 0.0 if note_right else chip.size.y * POST_TUCK
+	var tuck_y: float = 0.0 if note_right else chip.size.y * POST_TUCK + tape_room(d)
 	l.position = Vector2(POST_PAD + tuck_x, POST_PAD + tuck_y)
 	# PTC1: the note's height is measured at the text's own wrap width (a wrapped label's minimum size lagged, and the text ran
 	# past the paper)
@@ -151,7 +156,7 @@ static func _tape(chip: Rect2, d: BImplantData, key: int) -> Control:
 	holder.name = TAPE_NAME
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var words: PackedStringArray = tags(d)
-	var y: float = chip.position.y + chip.size.y * (0.5 + TAPE_DROP)
+	var y: float = chip.end.y + TAPE_GAP
 	var w: float = chip.size.x * TAPE_W
 	for i in words.size():
 		var strip: Control = tag_strip(words[i], Vector2(w, TAPE_H), TAPE_TILT * _jitter(key, 5 + i * 2))

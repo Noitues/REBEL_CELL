@@ -19769,3 +19769,7 @@ goldens replay), so this is the prototype's rule; no change.
   legal socket, place devices, round, continue) and AFTER (relic skip, continue). b_capture passes fights with dev:win after its fight
   shot and adds Heat across the first raid mark after the claimed-map shot (`--play-fights` keeps the policy fights, which lose seed 2's
   first street), so the pack reaches 14_raid_board. Tools and tests only; no rule, content or art change.
+
+## 2026-12-09 FWB33: implant trigger tags off the chip die (art-pass review of FWB31)
+- `ImplantChipDress`: the masking-tape tag strips (FIRE / SPIKE / BLOCK / DELAY / POINTER, the build, SPIKE) are laid under the chip foot (`TAPE_GAP`) instead of across its centre, so a die icon (PerkArt or letter) is fully clear on every page that dresses a chip (stash, reward, offer, class pick). The under-foot post-it text starts below the strips (`tape_room`); a beside-the-chip post-it is unchanged.
+- Item 2 (talent wheel as art-filled segments) dropped by the designer (2026-12-10), a later slice after art NF14. Crop: D:/rc_tmp/fwb33/tags.png.
