@@ -156,6 +156,8 @@ func hud_data() -> Dictionary:
 func _on_card_picked(h: int) -> void:
 	if view.is_playing():
 		return
+	if h >= 0:
+		AudioEvents.play(&"card_pick")  # M1AUDIO
 	if h < 0 and picked_assist != "":
 		picked_assist = ""   # ESC / right click drops a pending assist too
 		controller.changed.emit()

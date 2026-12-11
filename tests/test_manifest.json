@@ -325,6 +325,10 @@
 			"seconds": 1.5,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_audio_events.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_audio_director.gd": {
 			"seconds": 1.4,
 			"tier": "fast"
