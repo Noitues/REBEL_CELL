@@ -446,7 +446,9 @@ func apply_intent(m: String) -> Dictionary:
 ## M1AUDIO: every button added under this game plays the press click.
 func _on_node_added_sound(n: Node) -> void:
 	if n is BaseButton and is_ancestor_of(n):
-		(n as BaseButton).pressed.connect(AudioEvents.play.bind(&"ui_press"))
+		var click: Callable = AudioEvents.play.bind(&"ui_press")
+		if not (n as BaseButton).pressed.is_connected(click):  # TOOLS2: a kept map re-enters the tree; its buttons already click
+			(n as BaseButton).pressed.connect(click)
 
 
 ## M1AUDIO: the sounds of one applied move (AudioEvents maps events to AudioDirector sounds; the rules never call it).

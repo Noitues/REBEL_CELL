@@ -92,6 +92,8 @@ static func to_data(listing: Dictionary) -> Dictionary:
 	var out := {"screen": String(listing.get("screen", ""))}
 	if listing.has("waiting"):
 		out["waiting"] = String(listing["waiting"])
+	if listing.has("state"):
+		out["state"] = listing["state"]  # TOOLS2: the read-only numbers beside the moves (integrity, assists left, the boss panel)
 	var rows: Array = []
 	for m: Dictionary in listing.get("moves", []):
 		var row := {"id": m["id"], "name": m["name"]}
