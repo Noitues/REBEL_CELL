@@ -20058,3 +20058,8 @@ The old game's procedural sounds are hooked up; no new assets. One mapping, `scr
 - Music, one bed per screen, no restart in the same context: title rebel_cell, ops / reward / safe / event / nreward / recruit / end hq, map grid, netrun netrun, fight combat, brief / raid / after raid.
 - Volume: the AUDIO tab's master slider had no effect (Settings only stored it); AudioDirector now sets the Master bus from it. Music and sfx sliders were already read; values persist through Settings as before.
 - Test: tests/unit/test_audio_events.gd (fast).
+
+## 2026-12-10: Talent wheel spray locked (designer via art-pass 97e6cf19, NF21 "C-blended")
+Designer: "Lock, rebuild kit". The talent wheel's spray is NF21 C-blended. Art-pass rebuilt the kit (NF22: new fills, a
+fleck layer, tinted drips, one clash-colored drip per wheel). The port re-imports it in FWB41 and redoes the FWB39 parity
+check. The other wheel talents and the tray / ghost / lit-target stickers keep the old look (still open on the art side).
