@@ -36,6 +36,9 @@ const CORE_ICON_PX := 40.0
 const ICON_PX_W2: Array[float] = [48.0, 34.0, 34.0]
 ## The least room (frame px) between an icon square and the sticker face's edge.
 const ICON_CLEAR := 2.0
+## FWB39: the ink's multiply shader and how much paint under a stroke thins it (kit README, NF19 "Ink").
+const INK_SHADER := "res://shaders/kit/talent_wheel_ink.gdshader"
+const INK_COVERAGE := 0.45
 const BENCH_FS := 11
 const BENCH_FS_MIN := 7
 const TARGET_A := 0.28
@@ -65,6 +68,12 @@ var _press_at: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _armed: bool = false
 var _mouse: Vector2 = Vector2.ZERO
+## FWB39 (art NF19): the sprayed paint and the ballpoint ink of the kit look sit on two nodes drawn behind this one (so the seams, tags and the
+## sticker in hand stay on top). `_paint_tex` is the composed paint of the wheel as drawn.
+var _paint_node: Control = null
+var _ink_node: Control = null
+var _paint_tex: Texture2D = null
+var _paint_key: String = ""
 
 
 func _init() -> void:
@@ -72,6 +81,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # the stickers' halftone and grain tile
 	clip_contents = false
+	_paint_node = _layer_node("Paint", _draw_paint)
+	_ink_node = _layer_node("Ink", _draw_ink)
+	var mat := ShaderMaterial.new()
+	mat.shader = load(INK_SHADER) as Shader
+	mat.set_shader_parameter("coverage", INK_COVERAGE)
+	_ink_node.material = mat
 
 
 ## Call Down: the content, the operative's record and the mode.
@@ -468,26 +483,35 @@ func _draw() -> void:
 	var dw: float = _px(TalentStickerKit.DASH_PX)
 	var don: float = _px(TalentStickerKit.DASH_ON)
 	var doff: float = _px(TalentStickerKit.DASH_OFF)
-	var laid: Array[int] = []
-	for c in n:  # the dashed guides of the empty slots (and of the one in hand), the lit targets over them
+	var look_on: bool = _look_on()
+	var assign: Dictionary = _look_assign(w) if look_on else {}
+	_sync_look(assign, look_on)
+	var laid: Array[int] = []  # cells drawn as the old sticker (no kit art for the talent, or the kit look is off)
+	var filled: Array[int] = []
+	for c in n:  # the guides of the empty slots (and of the one in hand), the lit targets over them
 		var id: String = TalentWheel.at(w, c)
 		if id == "" or c == held:
 			if lit.has(c):
 				draw_colored_polygon(_slot_shape(c), Color(Palette.CELL_ACID, TARGET_A))
-			TalentStickerKit.dashed(self, _slot_shape(c), dw, don, doff)
+			if not look_on:  # the kit look's ink outline is the guide
+				TalentStickerKit.dashed(self, _slot_shape(c), dw, don, doff)
 		else:
-			laid.append(c)
+			filled.append(c)
+			if not assign.has(TalentWheelLook.slot_of_cell(c)):
+				laid.append(c)
+	var core_kit: bool = assign.has(TalentWheelLook.slot_of_cell(TalentWheel.CORE))
 	if core_id == "":
-		TalentStickerKit.dashed(self, _core_shape(), dw, don, doff)
-	else:
+		if not look_on:
+			TalentStickerKit.dashed(self, _core_shape(), dw, don, doff)
+	elif not core_kit:
 		TalentStickerKit.shadow(self, _core_shape())
 	for c in laid:
 		TalentStickerKit.shadow(self, _sticker_shape(c))
 	for c in laid:
 		_sticker(c, TalentWheel.at(w, c))
-	if core_id != "":
+	if core_id != "" and not core_kit:
 		_core(core_id)
-	for c in laid:  # the BENCH tags lie beside the icons
+	for c in filled:  # the BENCH tags lie beside the icons
 		var id: String = TalentWheel.at(w, c)
 		if bench_of.is_valid() and bool(bench_of.call(id)):
 			var ri: Vector2i = TalentWheelGeom.ring_idx(c)
@@ -567,17 +591,10 @@ func _sticker(c: int, id: String) -> void:
 	var ri: Vector2i = TalentWheelGeom.ring_idx(c)
 	var tint: Color = _fill(id)
 	var poly: PackedVector2Array = _sticker_shape(c)
-	var face: PackedVector2Array = TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
-	if _fill_art(id, c, face):  # FWB35: the perk art fills the face; no icon square on top
-		return
+	TalentStickerKit.body(self, poly, _short(ri.x, _k), tint, _own(id))
 	var m: float = minf(_px(_icon_px(ri.x)), _face_room(ri.x, _k))
 	var at: Vector2 = _area_mid(poly, _c)
 	_icon(id, Rect2(at - Vector2(m, m) * 0.5, Vector2(m, m)), tint)
-
-
-## FWB35: draws the zoomed perk art of `id` into `face` (segment `c`'s sticker face) per the config's variant; false without fill data.
-func _fill_art(id: String, c: int, face: PackedVector2Array) -> bool:
-	return TalentFillArt.draw(self, id, face, _c, _k, is_w2(), TalentFillArt.location_id(c), TalentWheel.cfg().talent_fill_variant)
 
 
 ## FWB31: the talent's perk-art die (PerkArt, the icon square) when it has one, else its tag's pictogram.
@@ -653,10 +670,7 @@ func _core(id: String) -> void:
 	var r: float = TalentWheelGeom.CORE_R * _k
 	var m: float = _px(CORE_ICON_PX)
 	var disc: PackedVector2Array = _core_shape()
-	var face: PackedVector2Array = TalentStickerKit.body(self, disc, r * 2.0, Palette.CELL_PINK, true)
-	if _fill_art(id, TalentWheel.CORE, face):  # FWB35: the art fills the disc; the bullseye ring stays on top
-		draw_arc(_c, r * BULL_AT, 0.0, TAU, 72, Palette.INK, BULL_PX, true)
-		return
+	TalentStickerKit.body(self, disc, r * 2.0, Palette.CELL_PINK, true)
 	draw_arc(_c, r * BULL_AT, 0.0, TAU, 72, Palette.INK, BULL_PX, true)
 	TalentStickerKit.icon(self, _motif(id), Rect2(_c - Vector2(m, m) * 0.5, Vector2(m, m)), Palette.CELL_PINK, _scale())
 
@@ -679,3 +693,67 @@ func _bench_on(ring: int, idx: int) -> void:
 	var mid: float = TalentWheelGeom.mid_deg(ring, idx) + float(slot["off_deg"])
 	var rmid: float = (_r0(ring) + _r1(ring)) * 0.5 * _k
 	TalentStickerKit.bench_tag(self, HqStickerKit.polar(_c, rmid, mid), mid, sz - Vector2(4.0, 4.0), words, font, maxi(fs, BENCH_FS_MIN))
+
+
+# ------------------------------------------------------------------ FWB39: the kit look (art NF19)
+
+## The kit look draws the wheel2 layout (the kit's ten slots are its geometry).
+func _look_on() -> bool:
+	return is_w2() and not TalentWheelLook.data().is_empty()
+
+
+## {slot id: talent id} of the cells of `w` the kit draws: filled, not in hand, and the talent has its family fill and picto / name.
+func _look_assign(w: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var cells: Array[int] = [TalentWheel.CORE]
+	for c in (w["seg"] as Array).size():
+		cells.append(c)
+	for c in cells:
+		var id: String = TalentWheel.at(w, c)
+		var sid: String = TalentWheelLook.slot_of_cell(c)
+		if id != "" and c != held and TalentWheelLook.drawable(id, sid):
+			out[sid] = id
+	return out
+
+
+func _layer_node(node_name: String, drawer: Callable) -> Control:
+	var n := Control.new()
+	n.name = node_name
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.show_behind_parent = true
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	n.draw.connect(drawer)
+	add_child(n)
+	return n
+
+
+func _sync_look(assign: Dictionary, on: bool) -> void:
+	_paint_node.visible = on
+	_ink_node.visible = on
+	if not on:
+		return
+	var tex: Texture2D = TalentWheelLook.paint_texture(assign)
+	if tex != _paint_tex:
+		_paint_tex = tex
+		(_ink_node.material as ShaderMaterial).set_shader_parameter("paint", tex)
+	_paint_node.queue_redraw()
+	_ink_node.queue_redraw()
+
+
+## Where the kit canvas lies (local px): png px -> reference units is 1 / 2.24, then `_k` px per reference unit.
+func _look_rect() -> Rect2:
+	var s: float = _k / (TalentWheelLook.PNG_PER_GAME * TalentWheelLook.GAME_PER_REF)
+	var side: float = float(TalentWheelLook.CANVAS) * s
+	return Rect2(_c - Vector2(side, side) * 0.5, Vector2(side, side))
+
+
+func _draw_paint() -> void:
+	if _paint_tex != null and _k > 0.0:
+		_paint_node.draw_texture_rect(_paint_tex, _look_rect(), false)
+
+
+func _draw_ink() -> void:
+	var ink: Texture2D = TalentWheelLook.ink_texture()
+	if ink != null and _k > 0.0:
+		_ink_node.draw_texture_rect(ink, _look_rect(), false)

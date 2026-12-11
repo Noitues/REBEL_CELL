@@ -49,9 +49,6 @@ static var _shipped: BTalentWheelConfigData = null
 ## The generated talents on the wheel: proto id -> {tier: BTalentData.TIERS, tag: one of `tags`}. A generated talent not listed is
 ## never offered on the wheel.
 @export var pool: Dictionary = {}
-## FWB35 (art NF14): how a talent sticker on the wheel is filled with its perk art: "fit_b" = zoomed in and cropped to the segment
-## (the designer's pick), "fit" = the whole picto inside the segment, "" = off (the icon square). A talent with no fill data keeps its icon.
-@export var talent_fill_variant: String = "fit_b"
 
 
 ## The shipped config (loaded once).
