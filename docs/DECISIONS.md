@@ -6401,3 +6401,11 @@ the content name (SHARP EDGE). Designer's words (answer to "Fix both naming prob
   tags and the tray stickers alike.
 - Names: every baked name (thin-ring tags, tray stickers) = the talent's player-facing content name, the same string the
   archive shows; two lines where needed, never shrunk below the NF32 cap rule.
+
+## 2026-12-11 Designer: boss phase panel next (NF39)
+After the WS2 capture (port-campaign-b e7508ec54), asked "Next art job: the boss phase panel?":
+> Boss panel next
+
+- Target: the boss fight's right-hand panel ("PHASE 1 OF 3 / BARRIERS AT 3 . 9 O'CLOCK / A SEAL LASTS 2 TURNS / WHERE
+  THE SEALS FALL ... / ABILITIES ... ON", capture D:/rc_tmp/fwb42/cap/autoclave.png) is a block of small-caps text.
+  Directions sheet (NF39) in the fight header C language; information carried by visuals, no walls of text.
