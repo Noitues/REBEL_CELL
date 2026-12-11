@@ -6306,3 +6306,26 @@ Designer's words (port session, logged in port-campaign-b DECISIONS "2026-12-11:
 - NF27 (audit S6): the four-wedge fight header ("RACK . TURN 3 . CORP WEDGES 6 / SIGNATURE ...") and the 4-line SEND IT
   forecast legend are tiny small-caps text (D:/rc_tmp/fwb40/null_wedge.png): proposals that read at a glance.
 - Combat backdrop (audit M7, fights on black): waits until cinematic zoom-in, netrun street look and 3D rooms are resolved.
+
+## 2026-12-11 Designer: fight header C, weapon cards A restyled, talent families, tray / drag / highlight (NF28-NF31)
+Designer's words (answer to the sheet "1 fight header A/B/C, 2 weapon cards A/B/C, 3 talent families, 4 tray, 5 drag
+preview, 6 slot highlight"; sheets D:/rc_tmp/critic/nf27/sheet.png, nf26/sheet.png, nf25/sheet.png):
+> 1C
+> 2A agree A, but sticker still doesnt feel like it matches our art styles. Reference the combat sticker cards. I think like power cards we have a common shape, maybe by family, and then find a way to relay the info and diagram
+> 3A
+> 4A, majors should be the stencil on the sticker beside the name, sort of taped on and slightly overlapping the name
+> 5 Not sure which one it is, but the stencil cut is what is dragged for majors and the sticker for minors.
+> 6B, but for the highlighter effect, lets not make it so perfect, but like a quick, bit outside the lines scribble
+
+- 1C: four-wedge fight header = NF27 C: big rack name on the wall (no plate), calendar-tab turn, ring-with-number for corp
+  wedges, signature virus on hazard tape; wordless legend (tail picto, arrow, head picto), always on. Next NF28: kit.
+- 2A: workshop weapon cards = NF26 A diagram (grid pictogram + numbers + short caption, full text on hover), BUT restyle
+  the card body to match the four-wedge combat sticker cards: a common card shape per family (like the power cards),
+  with the info and the diagram carried in that style. Next NF29: render, not kit.
+- 3A: families of the 58 remaining wheel talents as proposed (NF25, fw1 14f065d1e: ATTACK 25, DEFEND 8, HEAL 15,
+  STATUS 10, unsure ones as proposed; CROSS-TRAINED follow their signature). Next NF30: into the talent_wheel kit.
+- 4A: tray = die-cut sprayed sticker; for MAJOR talents the stencil picto is a separate sticker beside the name, taped
+  on and slightly overlapping the name.
+- 5: drag preview: a MAJOR drags its stencil cut-out (the picto stencil); a MINOR drags its tray sticker.
+- 6B: valid-slot highlight = highlighter wash, but loose: a quick scribble that goes a bit outside the slot lines, not
+  a perfect fill. Next NF31: render tray / drag / highlight, then kit.
