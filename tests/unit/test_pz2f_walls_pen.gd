@@ -131,6 +131,7 @@ func test_pen_and_stickers_ride_the_projection_and_stop_at_the_outlines() -> voi
 		# the outlines are the hover / click rects
 		for o: Dictionary in d["outlines"]:
 			assert_eq(o["rect"], rects[int(o["id"])], "outline %d = its hit rect" % int(o["id"]))
+		assert_false((d["outlines"] as Array).is_empty(), "SMALL1 (S1): the rooms are outlined at every landing (overview and both focuses)")
 		assert_false((d["routes"] as Array).is_empty(), "the pen's links")
 		# NB1W 2.1: the pen (clipped by the overlay at the outlines) never runs inside a room
 		var holes: Array[Rect2] = []
