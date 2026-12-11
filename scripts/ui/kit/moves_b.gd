@@ -13,9 +13,28 @@ extends RefCounted
 
 const SEEDS: Array = [2, 7, 11]
 
+## TOOLS2: every move head (the word before the first colon) a screen's `intent` can end in, and where a tester finds it: the listing's own
+## move ids, `view` (made of moves listed here: a press that sends several) or `dev` (a developer panel, never a player move).
+## `test_tools2_move_coverage` scans the screens' scripts for the heads they emit and fails on one that is not named here.
+const HEADS: Dictionary = {
+	"advance": "map: advance:yes / advance:no", "assist": "takeover fight: assist:OID@WEDGE", "continue": "fight, reward, raid, aftermath",
+	"dev": "dev", "ev": "event: ev:...", "go": "street: go:ROOM", "impup": "shop: impup:IMPLANT", "leave": "shop, event, terminal",
+	"nr": "netrun complete: nr:take:I / nr:skip", "play": "fight: play:H@SLOT", "reroll": "reward, raid shelf", "round": "raid: send_it",
+	"sell": "map, brief, netrun complete, HQ: sell:OP", "site": "map: site:ID@OP", "skip_rest": "view",
+	"start": "start pick", "station": "map, HQ: station:OP@DEST:PAY", "talent": "raid, aftermath: talent:OP@I", "undo": "fight, raid",
+	"upgrade": "shop, event, HQ: upgrade:CARD",
+}
+
 
 ## The listing of the Campaign B screen `game` shows: {screen, moves} or {screen, waiting}.
 static func list(game: BGame) -> Dictionary:
+	var out: Dictionary = _list(game)
+	if game.gs != null and not out.has("state"):
+		out["state"] = _state(game)
+	return out
+
+
+static func _list(game: BGame) -> Dictionary:
 	if game.loading():
 		return {"screen": "loading", "waiting": "the city is loading"}
 	if game.gs == null:
@@ -129,12 +148,16 @@ static func _map(game: BGame) -> Dictionary:
 				if gs.station_why(o, String(d), pay).is_empty():
 					moves.append(_intent("station:%d@%s:%s" % [o.id, d, pay], "MOVE %s to %s (%s)" % [o.cs, d, pay], game,
 						"station:%d@%s:%s" % [o.id, d, pay]))
+	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
+	if gs.c.rcand_on and not gs.paired() and gs.c.crew.size() < gs.cr.op_classes.size():
+		for o in gs.c.rcand:
+			moves.append(_intent("recruit:" + o.cls, "RECRUIT %s" % o.cls.to_upper(), game, "recruit:" + o.cls, "%d credits" % gs.recruit_cost()))
 	var v: Control = game.view
 	if v != null and is_instance_valid(v) and v.has_signal("hq_requested"):
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
 			v.emit_signal("hq_requested")
 			return ""))
-		for tab in ["weapons", "talents", "dossier"]:
+		for tab in BWorkshopScreen.TABS:
 			moves.append(GameMoves.mv("open_" + tab, "HQ " + tab.to_upper(), func(_a: Dictionary) -> String:
 				v.emit_signal("workshop_requested", tab)
 				return ""))
@@ -187,10 +210,15 @@ static func _fw_fight(game: BGame) -> Dictionary:
 			return ""))
 		return {"screen": "fight", "moves": moves}
 	var s: FwState = a.state
+	var forced: bool = FwGuide.forced(s, a.content)
+	if a.guided:
+		moves.append(_intent("skip", "SKIP the guided fight (go to the first room)", game, StreetSession.MOVE_SKIP))
 	for m in FwPlay.moves(s, a.content):
 		var h: int = int(m["h"])
 		var i: int = int(m["i"])
 		var card: FwCardData = a.content.cards[s.hand[h]]
+		if forced and not FwGuide.allows_play(s, a.content, String(s.hand[h]), i):
+			continue  # FWB36: a forced step lists only the move the guide asks for (any other press only pulses the arrow)
 		var nm: String = TextDb.t(card, "display_name")
 		var on: String = ""
 		if i >= 0:
@@ -201,9 +229,20 @@ static func _fw_fight(game: BGame) -> Dictionary:
 			v.call("_play", h, i)
 			return why
 		moves.append(GameMoves.mv("play:%d@%d" % [h, i], "PLAY %s%s" % [nm, on], play, [], "cost %d" % FwPlay.cost_of(s, a.content, s.hand[h])))
-	moves.append(GameMoves.mv("send", "SEND IT (end the turn; %d energy unspent)" % s.energy, func(_x: Dictionary) -> String:
-		v.call("_on_send_it")
-		return ""))
+	for am in FwBoss.assists(s, a.content):
+		var cls: String = String(am["a"])
+		var slot: int = int(am["i"])
+		var w: FwWedge = s.wedges[slot]
+		moves.append(GameMoves.mv("fw:assist:%s@%d" % [cls, slot], "ASSIST with the benched %s on wedge %d (%s %s, %d hp; %d left)" % [cls, slot, "yours" if w.o == FwFight.OWNER_PLAYER else "corp", w.t, w.hp, int(s.as_left[cls])],
+			func(_x: Dictionary) -> String:
+				var why: String = (v.get("controller") as FwFightController).assist_refusal(cls, slot)
+				if why == "":
+					game.apply_intent(FwStreetAdapter.assist_move(cls, slot))
+				return why))
+	if FwGuide.allows_send(s, a.content):
+		moves.append(GameMoves.mv("send", "SEND IT (end the turn; %d energy unspent)" % s.energy, func(_x: Dictionary) -> String:
+			v.call("_on_send_it")
+			return ""))
 	return {"screen": "fight", "moves": moves}
 
 
@@ -231,6 +270,12 @@ static func _takeover_fight(game: BGame) -> Dictionary:
 				moves.append(_intent("play:%d@%s" % [hi, dir], "PLAY %s (turn %s)" % [nm, dir], game, "play:%d@%s" % [hi, dir], cost))
 		else:
 			moves.append(_intent("play:%d" % hi, "PLAY %s" % nm, game, "play:%d" % hi, cost))
+	for row in BFightAssistPanel.data(fs.s):
+		if String(row["why"]) != "":
+			continue
+		for wi in row["targets"]:
+			var am: String = "assist:%d@%d" % [int(row["oid"]), int(wi)]
+			moves.append(_intent(am, "ASSIST with %s on wedge %d" % [row["cs"], int(wi)], game, am))
 	if not fs.history.is_empty():
 		moves.append(_intent("undo", "UNDO the last program", game, "undo"))
 	moves.append(_intent("end", "END TURN", game, TakeoverSession.MOVE_END))
@@ -285,6 +330,16 @@ static func _shop(game: BGame) -> Dictionary:
 				"%d credits" % PriceRules.hag(gs.c, PriceRules.card_price(String(k), gs.K))))
 	if o.imp_sale != "" and (gs.ss.shop_why("buyimp", o.imp_sale) as Dictionary).is_empty():
 		moves.append(_intent("buyimp:%s" % o.imp_sale, "BUY implant %s" % o.imp_sale, game, "buyimp:%s" % o.imp_sale))
+	var op: BOperativeState = gs.ss.runner()
+	for cd in op.deck:
+		for w in ["upgrade", "remove", "transform"]:
+			if (gs.ss.shop_why(w, str(cd.id)) as Dictionary).is_empty():
+				moves.append(_intent("%s:%d" % [w, cd.id], "%s %s" % [w.to_upper(), _card_name(gs, cd.k)], game, "%s:%d" % [w, cd.id]))
+	for k in gs.c.imps:
+		if (gs.ss.shop_why("impup", String(k)) as Dictionary).is_empty():
+			moves.append(_intent("impup:%s" % k, "UPGRADE implant %s" % k, game, "impup:%s" % k))
+	if (gs.ss.shop_why("patch", "") as Dictionary).is_empty():
+		moves.append(_intent("patch", "PATCH the runner", game, "patch", "%d credits" % PriceRules.patch_price(o.patches, gs.K)))
 	moves.append(_intent("leave", "LEAVE the shop", game, "leave"))
 	return {"screen": "shop", "moves": moves}
 
@@ -316,10 +371,10 @@ static func _nr_reward(game: BGame) -> Dictionary:
 	var moves: Array = []
 	for i in c.nr.size():
 		var e: Dictionary = c.nr[i]
-		if c.credits >= int(e["price"]):
-			moves.append(_intent("nr:take:%d" % i, "TAKE %s (%s)" % [e["kind"], str(e.get("key", e.get("id", "")))], game, "nr:take:%d" % i,
-				"%d credits" % int(e["price"])))
+		moves.append(_intent("nr:take:%d" % i, "TAKE %s (%s)" % [e["kind"], str(e.get("key", e.get("id", "")))], game, "nr:take:%d" % i,
+			"%d credits" % int(e["price"])))  # a full crew or a lack of credits comes back in the rules' words (SELL or BENCH makes room)
 	moves.append(_intent("nr:skip", "SKIP the offer", game, "nr:skip"))
+	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
 	return {"screen": "netrun_complete", "moves": moves}
 
 
@@ -343,6 +398,11 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 		ov.emit_signal("closed")
 		return ""))
 	if ov.name == "HqOverlay":
+		for tab_id in BWorkshopScreen.TABS:
+			var t: String = tab_id
+			moves.append(GameMoves.mv("tab:" + t, "open the %s tab" % t.to_upper(), func(_a: Dictionary) -> String:
+				ov.emit_signal("tab_requested", t)
+				return ""))
 		var items: Array = []
 		items.append(["shop:heat", "LIE LOW (Heat down)", gs.shop_why("heat", ""), gs.K.lv("shopHeat")])
 		items.append(["shop:net", "RESTORE the safety net", gs.shop_why("net", ""), gs.K.lv("shopNet")])
@@ -358,7 +418,158 @@ static func _overlay(game: BGame, ov: Control) -> Dictionary:
 				var m: String = String(it[0])
 				var buy := func(_a: Dictionary) -> String: return send.call(m)
 				moves.append(GameMoves.mv(m, String(it[1]), buy, [], "%d credits" % int(it[3])))
-	return {"screen": "hq" if ov.name == "HqOverlay" else "workshop", "moves": moves}
+		moves.append_array(_cards(game, send))
+		moves.append_array(_mgmt(game, send))
+		return {"screen": "hq", "moves": moves}
+	var tab: String = String(ov.call("tab")) if ov.has_method("tab") else ""
+	for t2 in BWorkshopScreen.TABS:
+		var t3: String = t2
+		if t3 != tab:
+			moves.append(GameMoves.mv("tab:" + t3, "open the %s tab" % t3.to_upper(), func(_a: Dictionary) -> String:
+				ov.emit_signal("tab_requested", t3)
+				return ""))
+	moves.append(GameMoves.mv("open_hq", "DEFENSE (the HQ upgrades)", func(_a: Dictionary) -> String:
+		ov.emit_signal("defense_requested")
+		return ""))
+	if tab == BWorkshopScreen.TAB_WEAPONS:
+		moves.append_array(_weapons(game, send))
+	else:
+		moves.append_array(_mgmt(game, send))
+	return {"screen": "workshop_" + tab if tab != "" else "workshop", "moves": moves}
+
+
+# --- management moves: crew, doctrine, weapons (what the map, the briefing, the netrun page, the HQ and the workshop send) -----
+
+## The crew moves (bench / field / sell), the doctrine picks and moves, the MENDER picks and the SECOND HOLSTER picks that are legal now,
+## each sent through `send` (a plain campaign move, or the open overlay's own `intent`). `with_crew` false leaves the crew moves out.
+static func _mgmt(game: BGame, send: Callable, with_crew: bool = true) -> Array:
+	var gs: BCampaignSession = game.gs
+	var c: BCampaignState = gs.c
+	var moves: Array = []
+	if with_crew:
+		for o in c.crew:
+			for a in ["bench", "field", "sell"]:
+				if (gs.crew_why(a, str(o.id)) as Dictionary).is_empty():
+					var m: String = "%s:%d" % [a, o.id]
+					var nm: String = "%s %s" % [a.to_upper(), o.cs]
+					moves.append(GameMoves.mv(m, nm, func(_x: Dictionary) -> String: return send.call(m), [],
+						("%d credits" % gs.sell_price(o)) if a == "sell" else ""))
+	if BCampaignSession.DOC_SCREENS.has(c.screen) and gs.cell.on():
+		if not c.doc_offer.is_empty():
+			var picks: Array = []
+			for i in c.doc_offer.size():
+				picks.append([i, "sticker %d (%s)" % [i, c.doc_offer[i]]])
+			var free: Array = []
+			for w in c.hq_max:
+				if not c.doc.has(w):
+					free.append([w, "wedge %d" % w])
+			if not free.is_empty():
+				moves.append(GameMoves.mv("doc_pick", "DOCTRINE: place a sticker on a /root wedge", func(a: Dictionary) -> String:
+					return send.call("doc:pick:%d@%d" % [int(a["sticker"]), int(a["wedge"])]),
+					[GameMoves.arg("sticker", picks, 0), GameMoves.arg("wedge", free, free[0][0])]))
+		elif not c.doc.is_empty():
+			var placed: Array = []
+			var free2: Array = []
+			for w in c.hq_max:
+				if c.doc.has(w):
+					placed.append([w, "wedge %d (%s)" % [w, c.doc[w]]])
+				else:
+					free2.append([w, "wedge %d" % w])
+			if not placed.is_empty() and not free2.is_empty():
+				moves.append(GameMoves.mv("doc_move", "DOCTRINE: move a placed sticker to a free wedge", func(a: Dictionary) -> String:
+					return send.call("doc:move:%d@%d" % [int(a["from"]), int(a["to"])]),
+					[GameMoves.arg("from", placed, placed[0][0]), GameMoves.arg("to", free2, free2[0][0])]))
+		if c.mend_q > 0:
+			for w in c.root_dmg:
+				var wd: int = w
+				moves.append(GameMoves.mv("mend:%d" % wd, "MENDER: mend cracked wedge %d" % wd, func(_x: Dictionary) -> String:
+					return send.call("mend:%d" % wd)))
+	if BCampaignSession.WS_SCREENS.has(c.screen):
+		for o in c.crew:
+			for k in gs.fw_holster_keys(o):
+				var hm: String = "%d:%s" % [o.id, k]
+				if gs.fw_holster_why(hm) == "" and o.fw_holster != k:
+					moves.append(GameMoves.mv("fwholster:" + hm, "SECOND HOLSTER of %s: %s" % [o.cs, k], func(_x: Dictionary) -> String:
+						return send.call("fwholster:" + hm)))
+	return moves
+
+
+## The weapons tab: locker merges, armory buys, workshop weapon slots and orders (the moves the WEAPONS screen sends).
+static func _weapons(game: BGame, send: Callable) -> Array:
+	var gs: BCampaignSession = game.gs
+	var c: BCampaignState = gs.c
+	var moves: Array = []
+	for o in c.crew:
+		if (gs.ws_why("slot", str(o.id)) as Dictionary).is_empty():
+			var sm: String = "ws:slot:%d" % o.id
+			moves.append(GameMoves.mv(sm, "WEAPON SLOT +1 for %s" % o.cs, func(_x: Dictionary) -> String: return send.call(sm), [], "%d credits" % gs.ws_slot_cost()))
+	for lm in gs.merge.moves():
+		var mm: String = lm
+		var q: Dictionary = BCampaignMerge.parse(mm.trim_prefix("lmerge:"))
+		moves.append(GameMoves.mv(mm, "MERGE %s %d-star into %d-star for %s" % [q["k"], int(q["st"]), int(q["st"]) + 1, c.op(int(q["op"])).cs],
+			func(_x: Dictionary) -> String: return send.call(mm)))
+	for S in gs.armory.stations():
+		var st: String = String(S["id"])
+		var of: Dictionary = gs.armory.offers(st)
+		for i in (of["w"] as Array).size():
+			if of["w"][i] == null:
+				continue
+			for o in S["ops"]:
+				for mg in [false, true]:
+					if (gs.armory.why(BCampaignArmory.KIND_W, st, i, o.id, mg) as Dictionary).is_empty():
+						var am: String = "arm:w:%s:%d@%d%s" % [st, i, o.id, ":m" if mg else ""]
+						moves.append(GameMoves.mv(am, "ARMORY %s: buy %s for %s%s" % [st, of["w"][i], o.cs, " and merge it" if mg else ""],
+							func(_x: Dictionary) -> String: return send.call(am), [], "%d credits" % int(of["wp"][i])))
+		for i in (of["d"] as Array).size():
+			if (gs.armory.why(BCampaignArmory.KIND_D, st, i, -1) as Dictionary).is_empty():
+				var dm: String = "arm:d:%s:%d" % [st, i]
+				moves.append(GameMoves.mv(dm, "ARMORY %s: buy device %s" % [st, of["d"][i]], func(_x: Dictionary) -> String: return send.call(dm), [], "%d credits" % int(of["dp"][i])))
+	var keys: Array = gs.RK.weapons.keys()
+	IdSort.sort_ids(keys)
+	for k in keys:
+		if gs.orderable(String(k)) and (gs.ws_why("order", String(k)) as Dictionary).is_empty():
+			var om: String = "ws:order:%s" % k
+			moves.append(GameMoves.mv(om, "ORDER weapon %s" % k, func(_x: Dictionary) -> String: return send.call(om), [], "%d credits" % gs.ws_order_cost(1, true)))
+	return moves
+
+
+## Remove / upgrade a deck card at the HQ (the shop's `remove:ID` / `upgrade:ID`), sent through `send`.
+static func _cards(game: BGame, send: Callable) -> Array:
+	var gs: BCampaignSession = game.gs
+	var moves: Array = []
+	for o in gs.c.crew:
+		for cd in o.deck:
+			for w in ["remove", "upgrade"]:
+				if (gs.shop_why(w, str(cd.id)) as Dictionary).is_empty():
+					var m: String = "shop:%s:%d" % [w, cd.id]
+					moves.append(GameMoves.mv(m, "%s %s (%s)" % [w.to_upper(), _card_name(gs, cd.k), o.cs], func(_x: Dictionary) -> String: return send.call(m)))
+	return moves
+
+
+# --- read-only state --------------------------------------------------------------------------------------------------------
+
+## What a tester may read beside the moves (nothing here changes the game): purse, Heat, the HQ's integrity, the operative's integrity
+## on the fight's scale (M4FIX: one health number per mode), the crew with its bench, and in a four-wedge fight the guide, the boss
+## panel and the bench assists left.
+static func _state(game: BGame) -> Dictionary:
+	var gs: BCampaignSession = game.gs
+	var c: BCampaignState = gs.c
+	var crew: Array = []
+	for o in c.crew:
+		crew.append({"id": o.id, "cs": o.cs, "cls": o.cls, "benched": gs.is_benched(o.id)})
+	var out: Dictionary = {"credits": c.credits, "heat": c.heat, "hq_integrity": [c.hq_hp, c.hq_max], "crew": crew, "result": c.result}
+	var rh: Dictionary = BGame.run_health(gs)
+	if not rh.is_empty():
+		out["operative_integrity"] = [int(rh["hp"]), int(rh["max"])]
+	if gs.ss != null and gs.ss.fw != null and c.screen == BCampaignState.SCREEN_FIGHT:
+		var a: FwStreetAdapter = gs.ss.fw
+		out["guided"] = a.guided
+		out["fight_over"] = a.is_over()
+		out["wedges_yours"] = a.state.owned("P")
+		out["wedges_corp"] = a.state.owned("C")
+		out["assists_left"] = a.state.as_left.duplicate()
+		out["boss"] = FwBossModel.boss_panel(a.state, a.content)
+	return out
 
 
 # --- the raid (briefing, plan, playback, aftermath) ---------------------------------------------------------------------
@@ -400,6 +611,7 @@ static func _brief(game: BGame, rv: BRaidView) -> Array:
 		return _go(game, "deploy:%d" % int(a.get("bring", room))),
 		[GameMoves.arg("bring", [[room, "bring %d credits" % room], [0, "bring nothing"]], room)], "bring %d credits" % room)
 	moves.append(deploy)
+	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m)))
 	moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP", func(_a: Dictionary) -> String:
 		rv.emit_signal("hq_requested")
 		return ""))
@@ -453,6 +665,8 @@ static func _plan(game: BGame, rv: BRaidView) -> Array:
 		if st.d["shop"][i] != null and (RaidPlan.why_buy(st, gs.RK, i) as Dictionary).is_empty():
 			moves.append(_intent("buy:%d" % i, "BUY weapon %s" % str(st.d["shop"][i]), game, "buy:%d" % i,
 				"%d credits" % RaidRolls.weapon_cost(st, gs.RK, String(st.d["shop"][i]))))
+	if (RaidPlan.why_reroll(st) as Dictionary).is_empty():
+		moves.append(_intent("reroll", "REROLL the weapon shelf", game, "reroll", "%d credits" % RaidPlan.reroll_cost(st)))
 	for w in st.d.get("wpns", []):
 		for o in st.d["ops"]:
 			if (RaidPlan.why_equip(st, int(w["id"]), int(o["id"])) as Dictionary).is_empty():
@@ -487,6 +701,7 @@ static func _after(game: BGame, rv: BRaidView) -> Array:
 			var tk: String = String(((o.offers[0] as Array)[i] as Dictionary).get("k", ""))
 			moves.append(_intent("talent:%d@%d" % [o.id, i], "TALENT %s for %s" % [tk, o.cs], game, "talent:%d@%d" % [o.id, i]))
 	moves.append(_intent("continue", "CONTINUE", game, "continue"))
+	moves.append_array(_mgmt(game, func(m: String) -> String: return _go(game, m), false))
 	moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP", func(_a: Dictionary) -> String:
 		rv.emit_signal("hq_requested")
 		return ""))
