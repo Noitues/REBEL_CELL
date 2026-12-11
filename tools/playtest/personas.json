@@ -469,6 +469,192 @@
       "drop_personas": [
         "keyboard_only"
       ]
+    },
+    "b": {
+      "_doc": "Overlay for the Campaign B build (four-wedge street fights, the city map, grid raids), applied by tools/playtest/games.py when a batch is rolled with --game b (the default). Same shape as the v2 overlay. Tester-facing words only: names of things on the screen, never the rules. Testers play through game moves (MovesB), never clicks or keys.",
+      "label": "Campaign B",
+      "tiers": {
+        "novice": {
+          "coaching": "",
+          "wheel_closeup": []
+        },
+        "intermediate": {
+          "about": "Knows the confirmed basics; coached to read the four wedges and the forecast before SEND IT; decision screens go to Sonnet.",
+          "coaching": "How you fight (advice from the designer, who has played a lot): the wheel in the middle has four wedges of yours and the enemy's pieces around it. Before SEND IT, read what the forecast says will happen and play your cards so the wedges that would be hurt most are protected or the enemy pieces that matter most are hit first. Undo inside the turn to try another line when the forecast is poor. If you cannot find or trust the shown result, that is worth a note.",
+          "wheel_closeup": []
+        },
+        "expert": {
+          "about": "Starts from the whole playbook; coached to plan the whole street run and the raid; acts with Sonnet, decides with Opus. Built to reach the end.",
+          "coaching": "How you fight (advice from the designer, who has played a lot): read the wedges, the enemy pieces and the forecast before every turn and plan the whole fight, not one turn. Between fights, plan the street: which rooms to take, what the rack and the shop are for, and what the next raid will need. Check the forecast against what happens. Note any line that is clearly dominant, and any turn where no line was good.",
+          "wheel_closeup": []
+        }
+      },
+      "personas": {
+        "optimizer": {
+          "bio": "Spreadsheets their runs. Wants to know the exact math, tests whether previews are trustworthy, counts what lands on each slice by hand."
+        },
+        "genre_newcomer": {
+          "pace": "Slow and deliberate; zooms in to read things before acting."
+        },
+        "impatient": {
+          "bio": "Plays on a lunch break, takes the first move that looks like progress, mashes through text. Quits games that waste their time.",
+          "reading": "Almost never reads. Learns by doing."
+        }
+      },
+      "focuses": {
+        "drop": [
+          "wheel_combat"
+        ],
+        "replace": [
+          {
+            "id": "raids",
+            "label": "Raids and the HQ defense",
+            "brief": "Pay closest attention to the raids: the BRIEF (defense slots, credits to bring), the PLAN (picking a weapon and docking it on a slot), SEND IT, the playback, and the AFTERMATH (what you lost, what you picked). Then the HQ WORKSHOP step after it.",
+            "questions": [
+              "Did the outcome of the playback match what you expected after your plan? Give the slots and the weapons.",
+              "Did you understand why your HQ integrity changed, and what a raid reaching the HQ means?",
+              "Did a raid feel like a puzzle you could solve, or a tax?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "campaign_layer",
+            "label": "City map, crew, HQ and Heat",
+            "brief": "Focus on the campaign: choosing sites on the city map, stationing operatives, the crew (4 active and 2 on the bench), the HQ WORKSHOP (weapons, talents, dossier, defense), and Heat. Judge whether campaign choices feel meaningful and whether Heat is understandable.",
+            "questions": [
+              "Could you predict how much Heat an action would add before doing it?",
+              "Did you ever feel stuck with no good site to take?",
+              "What did you spend credits on, and did it feel worth it?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "deckbuilding",
+            "label": "Cards, payloads, implants and weapons",
+            "brief": "Track every card, payload, implant and weapon you were offered, which you took and why. Judge balance, synergies and whether a build came together.",
+            "questions": [
+              "List every reward offer you saw and your pick.",
+              "Which pickup changed how you played the most?",
+              "Did any operative feel stronger or weaker than the others you tried?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "economy_balance",
+            "label": "Economy and difficulty curve",
+            "brief": "Track resources over time (operative integrity, credits, Heat, HQ integrity) at every room, raid and HQ visit, and judge the difficulty curve.",
+            "questions": [
+              "Where did difficulty spike, and where was it flat?",
+              "Were shop prices fair for what you could afford?",
+              "Was any resource always too scarce or always piling up unused?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "pacing_length",
+            "label": "Pacing and session length",
+            "brief": "Note the wall-clock time at the start and end of every street run, raid and HQ visit (use the blackbox status line). Judge whether each part is the right length and where time drags.",
+            "questions": [
+              "Which part of the loop felt too long? Too short?",
+              "Which animation or transition did you most want to skip?",
+              "Would you start another street run right now? Why or why not?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "readability_accessibility",
+            "label": "Readability of what the screens show",
+            "brief": "Judge whether every screen shows what you need to decide: can you read every number and word, does a move's preview match what then happens, does the screen say why a thing happened. Text size and contrast settings are out of scope.",
+            "questions": [
+              "Which screen did you have to zoom on most to decide, and what was hard to read?",
+              "Did any result differ from what the screen previewed? Give the screen and the numbers.",
+              "Which number or word did you need and not find on the screen?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "ui_flow",
+            "label": "Screens, information and the way through",
+            "brief": "Judge every screen's information and flow: can you always find your deck, your operative's state, the route, the pause menu, and a way back? Note dead ends, screens that wait with nothing to do, and moves that took several steps to do something simple.",
+            "questions": [
+              "Which piece of information did you look for and fail to find?",
+              "Which screen took the most moves to do something simple?",
+              "Did the move list ever offer something the screen did not explain?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "bug_hunt",
+            "label": "Rules bugs and edge cases",
+            "brief": "Play the full campaign normally, but at every new screen try one odd thing a real player might do: open the pause menu mid-fight, undo and rewind, Quit to the main menu and continue, take the unusual option. Report every crash, hang, stuck state, move that changed nothing, preview that differed from the result, or 'KEY_' / placeholder text.",
+            "questions": [
+              "List every bug with its exact steps (the actions.log lines).",
+              "Did Quit then Continue ever restore a different state from the one you left?",
+              "Did a move ever change nothing, or change something other than what it said?"
+            ],
+            "settings": []
+          }
+        ],
+        "add": [
+          {
+            "id": "four_wedge",
+            "label": "Four-wedge fights",
+            "brief": "Live in the fights. Judge whether reading the four wedges, playing cards, and SEND IT feels like skill, whether the forecast predicts what happens exactly, whether undo feels safe, and whether you can tell what each wedge and each card does. Also the first fight's guidance, if you play it.",
+            "questions": [
+              "Did what happened at SEND IT ever differ from the forecast? Give the turn and numbers.",
+              "How often were you choosing between real alternatives, and how often was there one obvious play?",
+              "Could you read what every enemy piece would do, and which operative health number mattered?"
+            ],
+            "settings": []
+          },
+          {
+            "id": "street_run",
+            "label": "The street, its rooms and the rack",
+            "brief": "Focus on the street between fights: which room to enter next, what each room type gave you (fight, reward, MAINFRAME shop, TERMINAL event, rack), the end-of-run offers, and whether a run feels like a route you plan.",
+            "questions": [
+              "Could you tell what a room held before you went in?",
+              "Did the shop and the events offer real choices?",
+              "Did the end of a street run feel like a payoff?"
+            ],
+            "settings": []
+          }
+        ]
+      },
+      "quirks": {
+        "replace": {
+          "Uses UNDO to experiment with alternative plays most turns.": "Uses undo to experiment with alternative plays most turns.",
+          "Never uses UNDO; commits to each action.": "Never uses undo; commits to each play.",
+          "Always right-click a new card or icon to inspect it before using it.": "Always zooms on a new card or icon to read it before using it.",
+          "Prefers the keyboard shortcut whenever one is shown on screen.": "Reads every move in the list before picking one."
+        }
+      },
+      "vocabulary": [
+        "wedge",
+        "forecast",
+        "SEND IT",
+        "street",
+        "room",
+        "rack",
+        "MAINFRAME",
+        "TERMINAL",
+        "HQ WORKSHOP",
+        "Heat",
+        "raid",
+        "brief",
+        "dock",
+        "weapon",
+        "doctrine",
+        "integrity",
+        "crew",
+        "bench",
+        "operative",
+        "site",
+        "payload",
+        "implant"
+      ],
+      "drop_personas": [
+        "keyboard_only"
+      ]
     }
   }
 }

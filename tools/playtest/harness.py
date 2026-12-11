@@ -940,7 +940,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--brief", required=True)
     ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
-                    help="which game this session plays (run_batch passes the batch's): main (default) or v2")
+                    help="which game this session plays (run_batch passes the batch's): b (Campaign B, default) or v2")
     ap.add_argument("--minutes", type=float, default=240)
     ap.add_argument("--max-usd", type=float, default=15.0, help="stop (in-game Quit) when the session costs this much")
     ap.add_argument("--max-steps", type=int, default=5000)

@@ -205,7 +205,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--batch", required=True)
     ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
-                    help="which game the batch targets (default main). v2: `--game v2 --build game-v2` (tools/playtest/games.py); "
+                    help="which game the batch targets (default b: Campaign B). v2: `--game v2 --build game-v2` (tools/playtest/games.py); "
                          "ignored with --resume, which follows the game the batch was rolled for")
     ap.add_argument("--build", default="", help="REF the shared game copy is pointed at before rolling (roll_testers --build), "
                     "e.g. game-v2; empty = the copy as it is")
