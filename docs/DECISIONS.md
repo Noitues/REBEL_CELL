@@ -20138,3 +20138,9 @@ does it in FWB42, after the gate step running now. Weapon cards (S4, NF26): dire
 Designer: "3A", families as proposed. Art-pass extended the talent wheel kit to every talent (58 new entries). The 12
 cross-trained copies show their signature's name with a half-disc copy badge, never "XT". The port re-imports it in
 FWB43, queued after GATE1 and FWB42. The tray, drag and highlight looks are still in design review.
+
+## 2026-12-11: Talent wheel tray, drag and highlight (designer via art-pass a828dbee, NF32)
+Designer: "4A, majors should be the stencil on the sticker beside the name, sort of taped on and slightly overlapping the
+name"; "5 ... the stencil cut is what is dragged for majors and the sticker for minors"; "6B, ... a quick, bit outside the
+lines scribble"; "1 default". The port does it in FWB44, after FWB43. The highlight scribble is seeded by a hash of the slot
+id (a fixed look per slot, not game randomness).
