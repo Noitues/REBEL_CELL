@@ -36,3 +36,28 @@ Honest notes from the 1x look: ideas 1, 3, 6 read best at game size; 4 and 7 are
 sketch is too dense at 92 ref px (use a simpler scene there); drips in 1 and 6 are the part most likely to look digital, they want a baked drip
 atlas with real variation. The stencil font in the mockup is the Windows STENCIL face, and idea 7 uses Ink Free; Godot needs open-licence
 equivalents (a stencil face and a handwriting face) before any of this ships.
+
+
+# NF17 - looks 1+2 and 1+6 on the ballpoint wheel (2026-12-10)
+
+Sheet `D:/rc_tmp/critic/nf17/sheet.png` (A | B; per look: all-filled and half-empty wheel at 1x in colour (a) | (b), then 2x crops of a lobe, the core and a thin
+ring for (a) and (b)); grids `nf17/grid_A.png`, `grid_B.png` (all 15 talents, 1x: hardest thin ring = ring 1, shortest arc, and a lobe, colour (a) left, (b) right);
+`nf17/fit.txt` (15 talents x 6 thin slots x stencil/marker: lines, scale, inside-fraction; all 180 rows 100 % inside the slot). Generator in fw1
+`tools/art_pipeline/fourwedge/nf17_lib.py`, `nf17_run.py` (`python nf17_run.py -j 5`, about 3 min, Edge only for pictos, cached), `nf17_sheet.py`.
+
+- Geometry: the game's w2 layout from nf14 (core r46; lobes r54-150, 3 x 114 deg; thin rings r156-200 and r206-250; 6 deg gaps; 5 % inset). Ink outlines only,
+  the NF16 tick marks / extra divider lines are gone. Fonts: Anton (stencil letters), Permanent Marker (graffiti), IBM Plex Sans Condensed (sheet labels); all from assets/fonts.
+- Colours: (a) violet family spray with cyan or pink overspray (alternates by talent id); (b) DV8 three-colour mottle per talent (`PAL_B`, 15 triples). Option (a) letters are darkened so they read on cream.
+- Word fitting (rule, not by hand): the name block (one line; two lines if it has a space or is 8+ letters, two lines only if the scale gains 15 %) is bent along the slot's arc,
+  upright on the lower half (flip when 90 < mid < 270), then shrunk 3 % at a time until every pixel sits inside the slot polygon eroded by 4 px (stencil) / 8 px (tag, room for the outline).
+  Drips are cut where they would leave the slot grown by 14 px (so at most a little past the ink line, never into a neighbour). All 15 names fit on one line on every thin slot; none needed stacking
+  (ring-1 text is 36-40 px tall native, 18-20 px at 1x). Pictos are shrunk to sit inside lobe / core with a 6 px margin (largest shrink 0.85 in the lobes).
+- Stencil letters: Anton per glyph, bridges cut by the tool: every glyph with a counter gets a narrow vertical bridge above the counter; round letters (O, Q) also below. R / A / P / B / D keep the lower stroke solid
+  because two bridges made R read as H at 1x. Letters are sharp-edged; only the speckle halo is soft.
+
+How Godot builds each (cost per new talent):
+- Inner slots (both looks): baked per-talent texture (spray fill + bubbles + drips + black stencil picto), same pipeline as the DV8 field art; the ink outline stays one shared layer on top. New talent: picto (exists), palette triple, seed. About zero art work.
+  Spray texture = one tiling noise + speckle atlas shared by all; drip atlas = 12 baked drip strips (width, length, bead) picked by seed and clipped to the slot by a mask.
+- Look A names: per-talent baked strip (stencil-cut Anton text, spray mask) bent by a polar shader (uv x -> angle, uv y -> radius, flip on the lower half), or text drawn to a SubViewport at build time. New talent: a string. Bridge cuts need the cut rule above (or a hand-cut stencil font, none in the repo).
+- Look B names: baked per-talent strip (Permanent Marker, outline, shine, drips from the drip atlas) through the same polar shader; the outline / shine are a shader on the text alpha, so a new talent is a string, a palette and a seed. Cost is the baking step either way; the polar shader is shared.
+- Open: option (a) cyan / pink overspray is a second spray pass, one extra draw per slot.
