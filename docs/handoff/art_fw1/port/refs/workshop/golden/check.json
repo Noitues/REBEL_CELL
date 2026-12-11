@@ -240,10 +240,10 @@
   },
   "GATE": {
    "body_bbox": [
-    8.0,
-    14.0,
-    170.5,
-    142.5
+    6.0,
+    24.0,
+    172.5,
+    140.5
    ],
    "members": [
     "gate"
@@ -252,9 +252,9 @@
   },
   "LURE": {
    "body_bbox": [
-    7.5,
-    2.0,
-    141.5,
+    18.0,
+    -1.0,
+    137.5,
     140.5
    ],
    "members": [
@@ -486,7 +486,7 @@
    "price_over_body": 0.0,
    "badges_over_body": 0,
    "chip_over_body": 0.0,
-   "q_over_body": 0.02,
+   "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
    "text_covers_shape": 0.0
@@ -818,5 +818,95 @@
  "min_word_cap_px": 12.39,
  "badge_labels": "pictos (no words)",
  "n_cards": 44,
- "n_kinds": 22
+ "n_kinds": 22,
+ "connected": {
+  "TOWER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "SHOTGUN": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "RIFLE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "SNIPER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "PISTOL": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "DRUMGUN": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "CANNON": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "EMITTER": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "TUBE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BLADE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "GRENADE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BOMB": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "THERMITE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "MINE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "WALL": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "DUMMY": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BEACON": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "QUAD": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "GATE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "LURE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "TURRET": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "BUCKET": {
+   "sticker": 1,
+   "body_1px": 1
+  }
+ }
 }

@@ -207,3 +207,8 @@ Sheet `D:/rc_tmp/critic/nf34/sheet.png` (NF33 | NF34 A states | NF34 B, the 14 k
 Sheet `D:/rc_tmp/critic/nf35/sheet.png` (silhouette rows before / after for guns and devices, 22 kinds, all 44 cards at 1x). README "NF35 changes". 22 kinds: guns SHOTGUN / PISTOL / RIFLE / SNIPER (new) / DRUMGUN / CANNON each in its own pose; devices BOMB (shaped charge), THERMITE, DUMMY, BEACON, QUAD, GATE, LURE, TURRET, BUCKET (new), WALL kept; BOX removed.
 - Still close: DUMMY / BUCKET (both upright with a round top, shape IoU 0.65), PISTOL / DRUMGUN and SHOTGUN / PISTOL (about 0.47, different axes), DRUMGUN / CANNON (0.45, both heavy with a round part); BEACON vs the TOWER mast card share an antenna idea. Pistol is the weakest read (small blob at 1x).
 - Ideas: pistol hand / gripped cue, a separate kind for flamer (tank) and the EMITTER crowd (8 members).
+
+## NF36 (2026-12-11): bomb options, gate / lure as one piece
+Sheet `D:/rc_tmp/critic/nf36/sheet.png`. README "NF36 changes". Gate (boom barrier on a rail) and lure (horn on a pole) are one connected sticker; connected rule added to the check for all 22 kinds (5 failed before, 0 now).
+- Bomb options (shape IoU vs GRENADE / THERMITE / MINE): A breach charge 0.54 / 0.40 / 0.60, B dynamite + timer 0.59 / 0.41 / 0.58, C cone + spike 0.46 / 0.37 / 0.49, D satchel 0.60 / 0.45 / 0.60 (NF35 squat charge 0.56 / 0.44 / 0.60). C is the most distinct; B reads as the combat TIME BOMB; D is close to a basket / bag. Designer picks, then BOMB gets that option in the kit.
+- Weak: filled silhouettes of blobby kinds always overlap about 0.5 to 0.6 on this measure (grenade vs mine is similar), so the numbers separate C from the rest only.
