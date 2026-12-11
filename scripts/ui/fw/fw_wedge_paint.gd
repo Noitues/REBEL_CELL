@@ -13,6 +13,12 @@ const TORNP_SCALE := 8.0          ## textures.json tornP.scale
 const BLOB_COUNT := 10            ## SA.blobs
 const BLOB_MAIN_SHARE := 0.62
 const SPECK_COUNT := 46           ## SA.speck
+## NULL wedge (NF24, PAINT_RECIPE "NULL wedge"): the same stack, 8 blobs (not 10), 20 specks (not 46), drips x0.5, under-splat clusters x0.6.
+const NULL_TYPE := "NULL"
+const NULL_BLOB_COUNT := 8
+const NULL_SPECK_COUNT := 20
+const NULL_DRIP_K := 0.5
+const NULL_SPLAT_K := 0.6
 const BLOT_ALPHA := 0.28
 const GRAIN_ALPHA := 0.42
 const GRAIN_COLOUR := "#3f3859"
@@ -37,7 +43,8 @@ static func under_splats(centre: Vector2, angle_deg: float, type_: String, p_see
 	for cl: Array in [[r1 + 18.0, 30.0, 14], [r0 - 14.0, 22.0, 10]]:
 		var ang: float = deg_to_rad(angle_deg + (rng.randf() - 0.5) * 20.0)
 		var cc: Vector2 = centre + Vector2(cos(ang), sin(ang)) * float(cl[0])
-		out.append_array(splat_cluster(cc, float(cl[1]), hues, int(cl[2]), rng))
+		var k: float = NULL_SPLAT_K if type_ == NULL_TYPE else 1.0
+		out.append_array(splat_cluster(cc, float(cl[1]) * k, hues, roundi(float(cl[2]) * k), rng))
 	return out
 
 
@@ -120,8 +127,10 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	var lut_cfg: Dictionary = FwKit.json("textures/blob_lut.json")
 	var r_min: int = int(lut_cfg.get("r_min", 8))
 	var r_max: int = int(lut_cfg.get("r_max", 80))
-	var main_n: int = roundi(float(BLOB_COUNT) * BLOB_MAIN_SHARE)
-	for bi in BLOB_COUNT:
+	var blob_n: int = NULL_BLOB_COUNT if type_ == NULL_TYPE else BLOB_COUNT
+	var speck_n: int = NULL_SPECK_COUNT if type_ == NULL_TYPE else SPECK_COUNT
+	var main_n: int = roundi(float(blob_n) * BLOB_MAIN_SHARE)
+	for bi in blob_n:
 		var bc := Vector2(lerpf(plo.x, phi.x, rng.randf()), lerpf(plo.y, phi.y, rng.randf()))
 		var col: Color
 		var rad: float
@@ -152,7 +161,7 @@ static func bake(centre: Vector2, angle_deg: float, type_: String, p_seed: int, 
 	# specks: premultiplied rgba, 'over' in list order
 	var sp := PackedFloat32Array()
 	sp.resize(w * h * 4)
-	for si in SPECK_COUNT:
+	for si in speck_n:
 		var sc := Vector2(lerpf(plo.x, phi.x, rng.randf()), lerpf(plo.y, phi.y, rng.randf()))
 		var q2: float = rng.randf()
 		if q2 < 0.42:

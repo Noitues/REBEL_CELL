@@ -587,7 +587,8 @@
     "ATTACK": "#ff2a5f",
     "DEFEND": "#1fe0ff",
     "HEAL": "#34f5a0",
-    "STATUS": "#b052ff"
+    "STATUS": "#b052ff",
+    "NULL": "#8f86ad"
    },
    "src": "wv1:wv1_lib.js:9"
   },
@@ -616,6 +617,12 @@
      "#ff3fc0",
      "#4d5bff",
      "#1fe0ff"
+    ],
+    "NULL": [
+     "#8f86ad",
+     "#a59db9",
+     "#7f7c92",
+     "#9890b2"
     ]
    },
    "src": "wv1:wv1_lib.js:11"

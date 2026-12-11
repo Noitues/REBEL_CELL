@@ -17,13 +17,15 @@
   "ATTACK": "#ff2a5f",
   "DEFEND": "#1fe0ff",
   "HEAL": "#34f5a0",
-  "STATUS": "#b052ff"
+  "STATUS": "#b052ff",
+  "NULL": "#8f86ad"
  },
  "TSHORT": {
   "ATTACK": "ATK",
   "DEFEND": "DEF",
   "HEAL": "HEAL",
-  "STATUS": "STS"
+  "STATUS": "STS",
+  "NULL": "NUL"
  },
  "BUFFC": {
   "AMP": "#ff5a2a",
@@ -86,6 +88,7 @@
  "icon": {
   "ATTACK": "<g transform=\"scale(.82)\"><g transform=\"rotate(45)\"><path d=\"M0,-46 L10,-34 V8 H-10 V-34Z\" fill=\"#fff\"/><rect x=\"-24\" y=\"8\" width=\"48\" height=\"12\" rx=\"3\" fill=\"#fff\"/><rect x=\"-6\" y=\"20\" width=\"12\" height=\"16\" rx=\"2\" fill=\"#fff\"/><circle cx=\"0\" cy=\"40\" r=\"7\" fill=\"#fff\"/></g></g>",
   "HEAL": "<path d=\"M-11,-34 H11 V-11 H34 V11 H11 V34 H-11 V11 H-34 V-11 H-11Z\" fill=\"#fff\"/>",
+  "NULL": "<path fill-rule=\"evenodd\" d=\"M0,-38 A38,38 0 1 1 0,38 A38,38 0 1 1 0,-38Z M0,-27 A27,27 0 1 0 0,27 A27,27 0 1 0 0,-27Z\" fill=\"#fff\"/><path d=\"M-27.6,-19.8 L-19.8,-27.6 L27.6,19.8 L19.8,27.6Z\" fill=\"#fff\"/>",
   "DEFEND": "<path d=\"M-30,-32 H30 V0 C30,22 14,32 0,40 C-14,32 -30,22 -30,0Z\" fill=\"#fff\"/>",
   "STATUS": "<g transform=\"scale(.9)\"><circle r=\"25\" fill=\"#fff\"/><circle cx=\"30.4\" cy=\"12.9\" r=\"8\" fill=\"#fff\"/><circle cx=\"12.4\" cy=\"30.6\" r=\"8\" fill=\"#fff\"/><circle cx=\"-12.9\" cy=\"30.4\" r=\"8\" fill=\"#fff\"/><circle cx=\"-30.6\" cy=\"12.4\" r=\"8\" fill=\"#fff\"/><circle cx=\"-30.4\" cy=\"-12.9\" r=\"8\" fill=\"#fff\"/><circle cx=\"-12.4\" cy=\"-30.6\" r=\"8\" fill=\"#fff\"/><circle cx=\"12.9\" cy=\"-30.4\" r=\"8\" fill=\"#fff\"/><circle cx=\"30.6\" cy=\"-12.4\" r=\"8\" fill=\"#fff\"/></g>"
  },

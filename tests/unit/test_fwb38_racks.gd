@@ -7,6 +7,7 @@ extends GutTest
 const MAX_MOVES := 9000
 const SEED := 2
 const RACKS: Array[String] = ["isolation", "surgical", "dialysis", "defib", "sterile"]
+const RACK_HP: Dictionary = {"isolation": 10, "surgical": 13, "dialysis": 11, "defib": 10, "sterile": 13}   # v28
 
 var _c: FwContent = null
 var _dev: bool = false
@@ -58,7 +59,7 @@ func test_the_racks_are_enemies_of_their_tier_and_in_no_random_pick() -> void:
 		assert_true(_c.enemies.has(r), r)
 		assert_eq((_c.enemies[r] as FwEnemyData).tier, "RACK")
 		assert_false(_c.cfg.elites.has(r), "never an elite pick")
-		assert_eq((_c.enemies[r] as FwEnemyData).wedge_hp, 10)
+		assert_eq((_c.enemies[r] as FwEnemyData).wedge_hp, int(RACK_HP[r]))
 		assert_eq((_c.enemies[r] as FwEnemyData).enrage_from, 6)
 	var seam: FwSeamConfigData = FwSeamConfigData.shipped()
 	assert_eq(seam.check(_c).size(), 0)

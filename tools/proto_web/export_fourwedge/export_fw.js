@@ -90,7 +90,7 @@ const CFG0 = JSON.parse(JSON.stringify(FW.CFG));
 function record(spec) { Object.assign(FW.CFG, CFG0, spec.cfg || {}); let deck = deckOf(spec.family, spec.deck); if (spec.extra) deck = (deck || FW.STARTER(FW.FAMILIES[spec.family].sig)).concat(spec.extra);
   const s = FW.newFight(spec.enemy, spec.seed, spec.family, deck, { mode: spec.mode, perks: spec.perks, holster: spec.holster, enBonus: spec.enBonus, corpHpBonus: spec.corpHpBonus, enrageShift: spec.enrageShift, held: spec.held, bench: spec.bench });
   const R = lcg(spec.seed * 977 + famIds.indexOf(spec.family) * 31 + enemyIds.indexOf(spec.enemy)), seen = {}, cov = {}, steps = [];
-  const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; if (w.sd) cov["corpmode:" + ({ 2: "MEDIC", 3: "TURRET", 4: "SIGMODE" }[w.sd] || "WALLMODE")] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
+  const note = () => { s.w.forEach((w, i) => { for (const k in w.st) if (w.st[k] > 0) cov["status:" + k + ":" + w.o] = 1; for (const n of FW.states(s, i)) cov["state:" + n] = 1; if (w.sd && w.o === "P" && (w.sd === 5 || w.sd === 2)) cov["corpchange:" + (w.sd === 5 ? "NULL" : "HEAL")] = 1; else if (w.sd) cov["corpmode:" + ({ 2: "MEDIC", 3: "TURRET", 4: "SIGMODE" }[w.sd] || "WALLMODE")] = 1; }); if (s.enr > 0) cov["enrage"] = 1; };
   cov["enemy:" + spec.enemy] = cov["mode:" + (spec.mode || "off")] = cov["family:" + spec.family] = 1; note();
   const start = L.digest(FW, s);
   while (!s.outcome && s.turn <= (spec.maxT || MAXT)) { let m, guard = 0;
@@ -113,7 +113,7 @@ for (const family of famIds) for (const deck of ["starter", "grown", "class", "s
   cands.push({ family, deck, policy, seed: seed + famIds.indexOf(family) * 10, enemy, mode: MODES[Math.floor(ci / 2) % 3] }); ci++; }
 const recs = cands.map(record);
 const want = {}; for (const k in FW.CARDS) if (!FW.CARDS[k].uq && !FW.CARDS[k].junk) want["card:" + k] = 1; for (const k in FW.STATUSES) want["status:" + k + (FW.STATUSES[k].helps ? ":P" : ":C")] = 1; for (const n of FW.STATE_NAMES) want["state:" + n] = 1;
-for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "corpmode:TURRET", "corpmode:SIGMODE", "medic:own"]) want[k] = 1;
+for (const e of enemyIds) want["enemy:" + e] = 1; for (const m of ["off", "core", "block"]) want["mode:" + m] = 1; for (const k of ["outcome:win", "outcome:lose", "take:P", "take:C", "event:act:late", "event:tick", "event:skip", "enrage", "corpmode:WALLMODE", "corpmode:MEDIC", "corpmode:TURRET", "corpmode:SIGMODE", "corpchange:NULL", "corpchange:HEAL", "medic:own"]) want[k] = 1;
 const have = {}, chosen = [];
 Object.assign(FW.CFG, CFG0);
 for (;;) { let best = -1, bn = 0; recs.forEach((r, i) => { if (chosen.includes(i)) return; const n = r.cov.filter(c => !have[c]).length; if (n > bn) { bn = n; best = i; } }); if (best < 0) break; chosen.push(best); for (const c of recs[best].cov) have[c] = 1; }

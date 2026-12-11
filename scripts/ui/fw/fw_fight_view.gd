@@ -35,6 +35,8 @@ const ABILITY_FONT := 15
 const PANEL_BORDER := 4
 
 var frame: Control = null
+## Hover words of the wedges the corp changed, by wheel position (FwWheelModel.corp_change_words).
+var _tips: Dictionary = {}
 var wheel: FwWheelView = null
 var overlay: FwFightOverlay = null
 ## FWB8: plays SEND IT over the wheel (its fx drawn above it, the camera on both).
@@ -313,6 +315,11 @@ func _show_boss(p: Dictionary) -> void:
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.
 func show_wheel(model: Dictionary) -> void:
 	wheel.build_model(model, "live")
+	_tips.clear()
+	for w: Dictionary in model.get("wedges", []):
+		var tip: String = FwWheelModel.corp_change_words(w)
+		if tip != "":
+			_tips[int(w["slot"])] = tip
 	var g: Dictionary = model.get("geometry", {})
 	overlay.centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	overlay.r0 = float(g.get("R0", 146))
@@ -457,6 +464,7 @@ func _on_frame_input(event: InputEvent) -> void:
 		if hp != overlay.hover_pos:
 			overlay.hover_pos = hp
 			overlay.queue_redraw()
+			frame.tooltip_text = String(_tips.get(hp, ""))
 		return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:

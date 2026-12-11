@@ -102,7 +102,7 @@ func test_only_fight_state_perks_are_held() -> void:
 
 
 func test_without_perks_the_counters_still_count_plays_and_takes() -> void:
-	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + "01_virus_purge_grown_cover_s1_core.json"))
+	var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN + "01_virus_intake_starter_greedy_s1.json"))
 	var deck := PackedStringArray()
 	for k in f["deck"]:
 		deck.append(String(k))

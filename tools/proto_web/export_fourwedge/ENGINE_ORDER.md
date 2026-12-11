@@ -488,3 +488,34 @@ and the board row are unchanged, and a rack fight runs through sections A to J l
 3. **The prototype's run.** `runEnemies(family, elite, rack)` has a fourth fight when `rack` is a rack id;
    `runFight` reads `run.rack`. Without it nothing changed (three fights).
 4. **Not in the engine (port side):** what a street is and its number, the rack's reward, anything the rack screen shows.
+
+## N. The corp changes a wedge of yours: NULL and a forced HEAL (v28): what changed against v27
+
+Designer 2026-12-10 (make SURGICAL SUITE and STERILE FIELD harder; DIALYSIS LOOP rotates TOXIN > one of your wedges
+becomes a HEAL > a corp drain; STERILE FIELD makes one of your wedges a NULL wedge for a turn: a disabled type, not a
+status, nothing cleanses it, the only counter is to change the wedge's type again). Every number is a placeholder.
+**The digest and the board row are unchanged** (the wedge field `sd` now also takes the value 5 and is used on your
+wedges).
+
+1. **A script entry on one of YOUR slots.** `[slot, mode]` with `mode` = `MEDIC` (HEAL), `WALLMODE`, `TURRET`,
+   `SIGMODE` or `NULL`. In `corpBuffs` (section D, "the corp's buffs", after the per-wedge resets of `advance`): if the
+   slot is yours and not sealed, `sd = SDV[mode]` (`MEDIC` 2, `TURRET` 3, `SIGMODE` 4, `NULL` 5, `WALLMODE` true) and
+   `sr = 0`. If the corp owns that slot the entry is skipped (a mode is never pushed onto a corp wedge by the script).
+   An `"N"` entry never carries a mode. Entries with a card on a slot that is yours are still skipped, as before.
+2. **What it does.** `info` reads `sd` before anything else, on either side: the wedge ACTS as that type this turn, for
+   its own side (a forced HEAL heals your wedges; TOXIN turns that into damage as always). Its own type `t` is kept; the
+   state `CONVERTED` is reported. It ends in the next `advance` (the reset `sr > 0 ? sr-- : sd = false`), so it lasts
+   your planning and one SEND IT.
+3. **NULL** (`sd = 5`, `info.t = "NULL"`): `info.acts = 0`; `activate` returns right after marking the wedge done: no
+   action, no event, JAM and buffs on it are not spent. It can still be hit, blocked for, healed and taken. It is not a
+   status (`st` is untouched): HEAL, STERILE, the boss's cleanse and immunities do nothing to it.
+4. **The counter.** `canPlay`: a mode card may be played on a wedge of yours that the corp changed even when it is the
+   card of the wedge's own type (TURRET MODE on a NULL ATTACK wedge). `play0`, buff branch, first thing: a mode card
+   on a wedge of yours with `sd` set clears `sd`; the card then does what it always does (the wedge acts as the card's
+   type; SOLDER makes it permanent when the type differs). No other card ends it.
+5. **The racks that use it** (`data/enemies.json`):
+   - `dialysis`: 11 health; loop of six: TOXIN on its STATUS / your slot 6 a HEAL + VIRUS on its STATUS / its HEAL at
+     slot 3 holds DRAIN + AMP / TOXIN / your slot 0 a HEAL + VIRUS / its HEAL at slot 9 holds DRAIN + AMP.
+   - `sterile`: 13 health; from turn 3 one of your ATTACK slots is NULL every turn (0, 6, 0, then again), one more AMP
+     a turn.
+   - `surgical`: 13 health, one more AMP a turn (no new mechanic).

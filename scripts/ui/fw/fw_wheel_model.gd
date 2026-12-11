@@ -49,14 +49,23 @@ static func wedge_of(s: FwState, c: FwContent, i: int) -> Dictionary:
 	for k: String in STAT:
 		if w.res.get(k, false):
 			imm[k] = 1
-	var acts: int = 0 if (w.fl or inf.bomb or w.sl > 0) else maxi(0, inf.times - int(w.st.get("JAM", 0)))
+	var acts: int = 0 if (w.fl or inf.bomb or w.sl > 0 or inf.type_name == FwResolver.NULL_TYPE) else maxi(0, inf.times - int(w.st.get("JAM", 0)))
 	var buffs: Array = []
 	for b in w.b:
 		buffs.append(String(b))
 	return {"index": i, "angle_deg": angle_of(s.pos(i, c.cfg)), "slot": s.pos(i, c.cfg), "side": "ours" if w.o == "P" else "corp",
-		"owner_code": w.o, "type": inf.type_name if w.sd != 0 else w.t, "hp": w.hp, "block": w.blk, "statuses": sts, "immune": imm, "buffs": buffs, "charged": inf.bomb, "refit": w.sr, "jammed": acts == 0 or w.fl,
+		"owner_code": w.o, "forced": w.o == "P" and w.sd != 0, "type": inf.type_name if w.sd != 0 else w.t, "hp": w.hp, "block": w.blk, "statuses": sts, "immune": imm, "buffs": buffs, "charged": inf.bomb, "refit": w.sr, "jammed": acts == 0 or w.fl,
 		"acts": acts, "value": inf.val, "under_needle": s.pointed(i, c.cfg), "threat": w.o == "C" and s.pointed(i, c.cfg) and acts > 0,
 		"owner_changed_since_turn_start": w.fl, "just_taken": w.fl, "hp_zero": w.hp <= 0}
+
+
+## The rules' words for a wedge of yours the corp changed for the turn (ENGINE_ORDER N; the prototype's hover sentence); "" for any other wedge.
+static func corp_change_words(wedge: Dictionary) -> String:
+	if String(wedge.get("side", "")) != "ours" or not bool(wedge.get("forced", false)):
+		return ""
+	if String(wedge["type"]) == FwResolver.NULL_TYPE:
+		return TextDb.mark("NULL this turn: the corp disabled it, it does nothing. A mode card on it ends this.")
+	return TextDb.mark("The corp changed it to %s this turn (a mode card on it ends this).") % String(wedge["type"])
 
 
 ## The forecast for the pen: {ours_owned, corp_owned, wedges: [{index, side, hp, block, statuses}]} after SEND IT (before the turn).

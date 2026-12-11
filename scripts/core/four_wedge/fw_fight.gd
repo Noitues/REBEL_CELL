@@ -168,9 +168,17 @@ static func corp_buffs(s: FwState, content: FwContent) -> void:
 					slots.append(i)
 		else:
 			slots.append(int(pair[0]))
+		var k: String = String(pair[1])
+		var mode: int = int(FwPlay.SCRIPT_MODE_SD.get(k, 0))
 		for i in slots:
-			if s.wedges[i].o == OWNER_CORP:
-				s.wedges[i].b.append(String(pair[1]))
+			var w: FwWedge = s.wedges[i]
+			if w.o == OWNER_CORP:
+				if mode == 0:
+					w.b.append(k)
+			elif mode != 0 and int(pair[0]) != FwEnemyData.NEEDLE_SLOT and w.sl == 0:
+				# v28: the corp changes a wedge of yours for the turn (ENGINE_ORDER N)
+				w.sd = mode
+				w.sr = 0
 
 
 ## Draws `n` cards from the end of the draw pile; an empty pile is refilled by shuffling the discard pile.

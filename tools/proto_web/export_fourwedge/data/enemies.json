@@ -1846,7 +1846,7 @@
    "tier": "RACK",
    "guide": false,
    "boss": "",
-   "wedge_hp": 10,
+   "wedge_hp": 13,
    "walls": [],
    "signature_status": "MARK",
    "power": "PREDATOR",
@@ -1942,6 +1942,10 @@
      [
       "N",
       "AMP"
+     ],
+     [
+      1,
+      "AMP"
      ]
     ],
     [
@@ -1952,9 +1956,17 @@
      [
       9,
       "MARK"
+     ],
+     [
+      7,
+      "AMP"
      ]
     ],
     [
+     [
+      "N",
+      "AMP"
+     ],
      [
       "N",
       "AMP"
@@ -1977,7 +1989,7 @@
    "tier": "RACK",
    "guide": false,
    "boss": "",
-   "wedge_hp": 10,
+   "wedge_hp": 11,
    "walls": [],
    "signature_status": "TOXIN",
    "power": "",
@@ -2072,7 +2084,35 @@
      ],
      [
       7,
+      "TOXIN"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      6,
+      "MEDIC"
+     ],
+     [
+      7,
       "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      3,
+      "DRAIN"
+     ],
+     [
+      3,
+      "AMP"
      ]
     ],
     [
@@ -2083,10 +2123,6 @@
      [
       7,
       "TOXIN"
-     ],
-     [
-      5,
-      "AMP"
      ]
     ],
     [
@@ -2095,12 +2131,26 @@
       "AMP"
      ],
      [
-      7,
-      "VIRUS"
+      0,
+      "MEDIC"
      ],
      [
       7,
-      "RANGE"
+      "VIRUS"
+     ]
+    ],
+    [
+     [
+      "N",
+      "AMP"
+     ],
+     [
+      9,
+      "DRAIN"
+     ],
+     [
+      9,
+      "AMP"
      ]
     ]
    ],
@@ -2243,7 +2293,7 @@
    "tier": "RACK",
    "guide": false,
    "boss": "",
-   "wedge_hp": 10,
+   "wedge_hp": 13,
    "walls": [],
    "signature_status": "CORRODE",
    "power": "STERILE",
@@ -2347,6 +2397,14 @@
      [
       "N",
       "AMP"
+     ],
+     [
+      3,
+      "AMP"
+     ],
+     [
+      0,
+      "NULL"
      ]
     ],
     [
@@ -2365,6 +2423,14 @@
      [
       5,
       "CORRODE"
+     ],
+     [
+      5,
+      "AMP"
+     ],
+     [
+      6,
+      "NULL"
      ]
     ],
     [
@@ -2387,6 +2453,14 @@
      [
       3,
       "RANGE"
+     ],
+     [
+      11,
+      "AMP"
+     ],
+     [
+      0,
+      "NULL"
      ]
     ]
    ],
