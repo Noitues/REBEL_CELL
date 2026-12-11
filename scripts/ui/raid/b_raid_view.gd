@@ -163,6 +163,9 @@ const WORDS_SEND_MANY := "%d weapons will not fire. Send anyway?"  # TR
 ## RH2: which tab of the shelf's supply section is open (BRaidShelf.TAB_OFFERS / TAB_UPGRADES), kept across rebuilds.
 var supply_tab: String = BRaidShelf.TAB_OFFERS
 var _report_key: String = ""
+## M9RAIDEND: the raid's end moment over the map (BRaidEnd) and the aftermath it was last played for (once per aftermath).
+var end_moment: BRaidEnd = null
+var _end_key: String = ""
 var _report_tw: Tween = null
 var _report_bg: Control = null
 
@@ -658,11 +661,34 @@ func _rebuild() -> void:
 	# critic r1 (raid_10): the camera is seated (and the stop marks laid) before the moments read their stop anchors
 	_place()
 	_build_moments()
+	_build_end(sp)
 	# critic r1 (raid_11): the report page lies over the map's result stickers (the stamp no longer prints on it)
 	var page: Node = get_node_or_null("FactsPanel")
 	if page != null:
 		move_child(page, -1)
 	_build_held_sticker()
+
+
+## M9RAIDEND: the end moment of the aftermath: the stamp, one line, the pen marks on the stops. It plays once per aftermath
+## (a rebuild after a relic or talent pick shows its end state at once).
+func _build_end(sp: String) -> void:
+	end_moment = null
+	if sp != STEP_AFTER or gs.c.after.is_empty():
+		return
+	var e := BRaidEnd.new()
+	e.after = gs.c.after
+	e.board = _free_rect()
+	e.stops = gs.raid.route_banner().get("stops", [])
+	e.anchor = func(i: int) -> Variant:
+		var skin: Object = look_skin()
+		return skin.call("stop_screen_pos", i) if skin != null and skin.has_method("stop_screen_pos") else null
+	e.position = Vector2.ZERO
+	e.size = _vs()
+	add_child(e)
+	var key: String = str((gs.c.after as Dictionary).hash())
+	e.build(Motion.animating() and key != _end_key)
+	_end_key = key
+	end_moment = e
 
 
 ## The view's scale to the 1920 x 1080 reference of the B5 plates (SC5c).
@@ -3088,8 +3114,7 @@ func _where_word(kind: String) -> String:
 func _build_plan(v: VBoxContainer, s: BRaidState) -> void:
 	var k: RaidContent = gs.RK
 	if s.d.get("result") != null:
-		_head(v, tr("THE RAID IS OVER"))
-		return
+		return  # M9RAIDEND: the end is the stamp's moment (BRaidEnd, laid at the aftermath), not a text bar
 	for o in s.d["ops"]:
 		var offers: Array = o.get("offers", [])
 		if offers.is_empty():

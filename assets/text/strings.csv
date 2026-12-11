@@ -15,6 +15,7 @@ $%d,$%d
 %d SLOTS,%d SLOTS
 %d credits,%d credits
 %d fps,%d fps
+%d leaked,%d leaked
 %d lost,%d lost
 %d of %d hacks extracted. The corp HQ street was breached at Heat %d.,%d of %d hacks extracted. The corp HQ street was breached at Heat %d.
 %d of %d held,%d of %d held
@@ -61,7 +62,7 @@ $%d,$%d
 %s.,%s.
 %s: %s.,%s: %s.
 %s: PICK A TALENT,%s: PICK A TALENT
-%s: run health %d / %d,%s: Integrity %d / %d
+%s: operative integrity %d / %d,%s: operative integrity %d / %d
 %s: talent,%s: talent
 (%+d AT SEND IT),(%+d AT SEND IT)
 (%+d THIS PLAY),(%+d THIS PLAY)
@@ -1402,7 +1403,6 @@ FAST MENDING,FAST MENDING
 FELL,FELL
 FELL BACK,FELL BACK
 FIELD,FIELD
-FIELD OPERATIONS . VERIFIED,FIELD OPERATIONS . VERIFIED
 FIELD SUPPLY,FIELD SUPPLY
 FIGHT,FIGHT
 FIGHT LOST,FIGHT LOST
@@ -1756,6 +1756,7 @@ HQ -%d,HQ -%d
 HQ BOSS,HQ BOSS
 "HQ BREACHED, HELD","HQ BREACHED, HELD"
 HQ DAMAGE,HQ DAMAGE
+HQ HIT,HQ HIT
 HQ INTEGRITY,HQ INTEGRITY
 HQ STOP,HQ STOP
 HQ WORKSHOP,HQ WORKSHOP
@@ -2492,8 +2493,10 @@ RACK TAKEN,RACK TAKEN
 RAID,RAID
 RAID ASSETS,RAID ASSETS
 RAID AT %d u00b7 %d AWAY,RAID AT %d u00b7 %d AWAY
+RAID BREACHED,RAID BREACHED
 RAID BUDGET %d,RAID BUDGET %d
 RAID FORECAST,RAID FORECAST
+RAID HELD,RAID HELD
 RAID INCOMING,RAID INCOMING
 RAID PENDING,RAID PENDING
 RAID SHOP DEPOT SLOT,RAID SHOP DEPOT SLOT
@@ -2551,7 +2554,6 @@ ROUTER,ROUTER
 ROUTER CLEARED,ROUTER CLEARED
 ROUTING  //,ROUTING  //
 RUN,RUN
-RUN HP,INTEGRITY
 "Rack: fight, then bank Schematics and assets","Rack: fight, then bank Schematics and assets"
 Raid %d reached the cell HQ. No appeal is offered.,Raid %d reached the cell HQ. No appeal is offered.
 "Raid %d, the PURGE, reached the cell HQ. No appeal is offered.","Raid %d, the PURGE, reached the cell HQ. No appeal is offered."
@@ -2877,7 +2879,6 @@ TALENT,TALENT
 TALENTS,TALENTS
 TARGET,TARGET
 TARGET  our HQ,TARGET  our HQ
-TARGET ACQUIRED,TARGET ACQUIRED
 TARGET CAPTURED,TARGET CAPTURED
 "TARGET: the Central Server, the boss fight. The chip counts your Exploits.","TARGET: the Central Server, the boss fight. The chip counts your Exploits."
 TERMINAL,TERMINAL
@@ -2890,7 +2891,6 @@ THE CELL'S HQ WAS OVERRUN,THE CELL'S HQ WAS OVERRUN
 THE CITY IS OURS.,THE CITY IS OURS.
 THE CORP HQ FELL TO THE CELL,THE CORP HQ FELL TO THE CELL
 THE MAINFRAME,THE MAINFRAME
-THE RAID IS OVER,THE RAID IS OVER
 THE SITE,THE SITE
 THE TAGS,THE TAGS
 THE VAULT,THE VAULT
@@ -3231,7 +3231,6 @@ restore: +%d run health,restore: +%d Integrity
 restored,restored
 retake: tier easier,retake: tier easier
 round %d . no reroll,round %d . no reroll
-route called off,route called off
 "routed: %s, legal, archive","routed: %s, legal, archive"
 routing ... building street_%s,routing ... building street_%s
 routing via border link ... ok,routing via border link ... ok
