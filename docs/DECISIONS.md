@@ -19996,3 +19996,14 @@ Designer on the rack draft (four-wedge session, a608605ce): "1: All, 2A", all fi
 campaign start. The export leaves the street number and the rack's reward to the port. Default: street n = the count of
 streets this campaign started before it (0-based, the guided fight not counted), and it ends in order[n % 5]. The rack keeps
 the reward and integrity rules the Takeover rack gives today. Brief FWB38.
+
+## 2026-12-10: One health number per mode (designer, alpha audit M4)
+Designer: "Operative integrity is the only health in netruns. HQ integrity is for Raids."
+- In a netrun (street map, rooms, every four-wedge fight, rack, HQ boss) the only health shown and changed is the
+  operative's integrity. HQ integrity is not shown on netrun screens, and no netrun event (fight loss, trap, rack, boss)
+  changes it.
+- HQ integrity belongs to raids: shown on the campaign map / HQ and raid screens, changed only by raids (the 2026-11-10
+  ruling "HQ damage only if raid reaches HQ" stands).
+- Rack and AUTOCLAVE from the four-wedge session: "1: All, 2A" (logged under FWB38 above). The talent wheel look is in
+  another art-pass round (NF16).
+Brief M4FIX.
