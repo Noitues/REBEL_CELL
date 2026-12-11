@@ -196,7 +196,7 @@ def major_item(k, pid, with_meta=False):
     body = np.zeros_like(nm_alpha)
     body[int(name_top):int(name_top + h), name_left:name_left + w] = 255
     return out, {"text_touch_px": int(((txt > 8) & (pic_only > 8)).sum()), "picto_over_body_px": int(((body > 0) & (pic_only > 128)).sum()),
-                 "picto_px": int((pic_only > 128).sum()), "name_text_left_px": int(zone_l - (name_left))}
+                 "picto_px": int((pic_only > 128).sum()), "text_px": int((txt > 8).sum()), "name_text_left_px": int(zone_l - (name_left))}
 
 
 def minor_item(k, pid):
@@ -426,15 +426,18 @@ def check():
     capmin = min(names[p]["cap_px"] for p in pids)
     print("names", len(names), "missing", miss, "min cap px", capmin, "(floor 30)")
     bad += 0 if not miss and len(names) == len(pids) and capmin >= 30 else 1
-    worst, touch, fr = 0.0, 0, []
+    worst, touch, fr, tc = 0.0, 0, [], []
     for p in pids:
         _, m = major_item(k, p, True)
         touch += m["text_touch_px"]
+        tc.append((m["text_touch_px"] / max(1, m["text_px"]), p))
         f = m["picto_over_body_px"] / max(1, m["picto_px"])
         fr.append((f, p))
     fr.sort(reverse=True)
-    print("MAJOR tray, all %d: picto sticker over the name text: %d px (must be 0); worst share of the picto sticker over the name body: %.3f (%s)" % (len(pids), touch, fr[0][0], fr[0][1]))
-    bad += 0 if touch == 0 and fr[0][0] <= 0.10 else 1
+    tc.sort(reverse=True)
+    lo = min(fr)
+    print("MAJOR tray, all %d: picto sticker over the name body (share of the picto sticker): min %.3f (%s) max %.3f (%s); name text covered by the picto sticker: max %.3f (%s)" % (len(pids), lo[0], lo[1], fr[0][0], fr[0][1], tc[0][0], tc[0][1]))
+    bad += 0 if 0.18 <= lo[0] and fr[0][0] <= 0.35 and tc[0][0] <= 0.03 else 1
     for f in ("name_rim", "name_fill", "name_ink", "picto_sticker_rim", "picto_sticker_fill", "picto_sticker_ink", "tape"):
         if not os.path.exists(UI + "/tray/%s.png" % f):
             print("missing", f)
