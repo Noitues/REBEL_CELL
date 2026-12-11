@@ -20,7 +20,6 @@ const STEP_AFTER := "after"
 ## Glass of the banner and the round bar, the sticker tilts (degrees), the tape's most segments drawn.
 const GLASS := Color(Palette.NET_BG_INNER, 0.9)
 const TILT_INCOMING := -4.0
-const TILT_STAMP := -9.0
 const TAPE_W := 196.0
 const TAPE_H := 30.0
 const CHIP_PAD := Vector2(8, 3)
@@ -41,17 +40,6 @@ const HQ_IN_GAP := 44.0
 const NOTE_PAD := Vector2(10, 2)
 const STOP_KEEP := Vector2(80, 70)
 const STOP_KEEP_LIFT := 30.0
-## Critic r1 (raid 3): the corp's TARGET ACQUIRED stamp is printed in the corp paper's teal (RaidLook.classified),
-## never the player's lime, at this alpha.
-const STAMP_ALPHA := 0.75
-## Critic r1 (raid_10): where the stamp may print, in order (shares of the board): centre, then the clear corners.
-const STAMP_SPOTS: Array[Vector2] = [Vector2(0.5, 0.42), Vector2(0.5, 0.7), Vector2(0.62, 0.72), Vector2(0.38, 0.72), Vector2(0.62, 0.3),
-	Vector2(0.38, 0.3)]
-## Then the board is scanned on this many steps a side for the first clear spot.
-const STAMP_GRID := 6
-## The stamp keeps this far (px) over the board's foot, where the result chips (HQ -n, +n cr, HEAT) sit.
-const STAMP_FOOT_CLEAR := 110.0
-
 ## Facts to draw (BRaidView.moments_data): step, banner (BCampaignRaid.route_banner), banner_words, hq, hq_max,
 ## heat, credits, after (BCampaignState.after), corp, board (Rect2 of the board in the view), side (the right column the
 ## round bar takes in playback), playback {round, rounds,
@@ -312,67 +300,10 @@ func _build_result(board: Rect2) -> void:
 	var a: Dictionary = data.get("after", {})
 	if a.is_empty():
 		return
-	var center := Vector2(board.position.x + board.size.x * 0.5, board.position.y + board.size.y * 0.42)
-	if bool(data.get("held", false)):
-		# CO2-b6 (A-210): HELD is said once, by the after-action report (its row and stamp); the map keeps only what the
-		# report cannot say, the route called off, as a chip where the verdict sticker was.
-		var off := _pencil(tr("route called off"), Palette.TEXT_HI)
-		off.name = "RouteCalledOff"
-		add_child(off)
-		off.reset_size()
-		off.position = _clear_spot(board, off.size, [center - off.size * 0.5, center + Vector2(-off.size.x * 0.5, UiTheme.SP_XL),
-			center + Vector2(-off.size.x * 0.5, -UiTheme.SP_XL - off.size.y)])
-	else:
-		var corp: String = String(data.get("corp", "")).to_upper()
-		var ink: Color = Palette.corp_color(StringName(String(data.get("corp", "")).to_lower()))
-		var stp := _corp_stamp(tr("TARGET ACQUIRED"), "%s . %s" % [corp, tr("FIELD OPERATIONS . VERIFIED")] if corp != "" else tr("FIELD OPERATIONS . VERIFIED"),
-			Color(RaidLook.shared().classified, STAMP_ALPHA))
-		stp.name = "TargetAcquired"
-		stp.position = center - stp.size * 0.5
-		# SC2b (A-159 item 3): the stamp, tilted, stays inside the board, so the report in the right column never meets it.
-		var reach: float = stp.size.x * 0.5 * (1.0 + absf(sin(deg_to_rad(TILT_STAMP)))) + UiTheme.SP_M
-		stp.position.x = clampf(stp.position.x, board.position.x + reach - stp.size.x * 0.5, board.end.x - reach - stp.size.x * 0.5)
-		# critic r1 (raid_10): the stamp keeps off the stop marks and their chips (FELL, END . HQ): the first clear spot of
-		# a fixed list (shares of the board, `STAMP_SPOTS`), its tilted box grown by its reach
-		var half := Vector2(reach, stp.size.y * 0.5 + stp.size.x * 0.5 * absf(sin(deg_to_rad(TILT_STAMP))))
-		# the stamp's field: the board under the top band the banner, tape and verdicts take (the stop chips' own clear)
-		var field: Rect2 = board.grow_individual(0.0, -RaidLook.shared().stop_label_top_clear, 0.0, -STAMP_FOOT_CLEAR)
-		var spots: Array = []
-		for k in STAMP_SPOTS:
-			spots.append(field.position + field.size * (k as Vector2) - half)
-		# then a fixed grid over the board, nearest the preferred spot first (ties: top row, then left)
-		var grid: Array = []
-		for gy in STAMP_GRID + 1:
-			for gx in STAMP_GRID + 1:
-				grid.append(field.position + (field.size - half * 2.0) * Vector2(float(gx), float(gy)) / float(STAMP_GRID))
-		var pref: Vector2 = spots[0]
-		grid.sort_custom(func(u: Vector2, w: Vector2) -> bool:
-			var du: float = u.distance_squared_to(pref)
-			var dw: float = w.distance_squared_to(pref)
-			if not is_equal_approx(du, dw):
-				return du < dw
-			return u.y < w.y if not is_equal_approx(u.y, w.y) else u.x < w.x)
-		spots.append_array(grid)
-		var spot: Vector2 = _least_covered(field, half * 2.0, spots)
-		stp.position = spot + half - stp.size * 0.5
-		add_child(stp)
-		var x: float = board.end.x - UiTheme.SP_L
-		for id in _lost_sites(a):
-			var ps: Control = BRewardLook.paper_sticker(String(id), GLASS, ink, corp, TILT_INCOMING)
-			ps.name = "Lost_%s" % String(id)
-			x -= ps.size.x + UiTheme.SP_M
-			ps.position = Vector2(x, board.position.y + board.size.y * 0.18)
-			var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
-			var at: Variant = stop_anchor(stops.find(String(id)))
-			if at is Vector2:
-				ps.position = (at as Vector2) - ps.size * 0.5  # art's seam: the sticker sits on its stop on the city
-			add_child(ps)
+	# M9RAIDEND: the outcome, the sites lost and the HQ damage are the end moment's (BRaidEnd: stamp and pen marks)
 	var row := Control.new()
 	row.name = "ResultChips"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var hq_dmg: int = int(a.get("hqDmg", 0))
-	if hq_dmg > 0:
-		row.add_child(_named(BRewardLook.result_sticker(tr("HQ -%d") % hq_dmg, CUR, UiTheme.font_px(UiTheme.TITLE), TILT_INCOMING), "HqMinus"))
 	var kept: int = BRaidFacts.credits_kept(a)
 	if kept > 0:
 		row.add_child(_named(BRewardLook.result_sticker(tr("+%d cr") % kept, HELD, UiTheme.font_px(UiTheme.TITLE), -TILT_INCOMING), "CreditsKept"))
@@ -581,51 +512,6 @@ func _clear_spot(board: Rect2, sz: Vector2, spots: Array) -> Vector2:
 		if not hit:
 			return r.position
 	return spots[0]
-
-
-## Critic r1 (raid_10): of `spots` (top-left points, in order) that keep a box of `sz` on `field`, the one whose box covers
-## the least of the stop marks' keep-out boxes (area; the first wins a tie, so a clear spot is the first clear one).
-func _least_covered(field: Rect2, sz: Vector2, spots: Array) -> Vector2:
-	var keep: Array[Rect2] = []
-	var stops: Array = (data.get("banner", {}) as Dictionary).get("stops", [])
-	for i in stops.size():
-		var a: Variant = stop_anchor(i)
-		if a is Vector2:
-			keep.append(Rect2((a as Vector2) - STOP_KEEP - Vector2(0, STOP_KEEP_LIFT), STOP_KEEP * 2.0))
-	var best: Vector2 = spots[0]
-	var best_a: float = INF
-	for sp in spots:
-		var r := Rect2(sp as Vector2, sz)
-		if not field.encloses(r):
-			continue
-		var cover: float = 0.0
-		for k in keep:
-			cover += r.intersection(k).get_area()
-		if cover < best_a:
-			best_a = cover
-			best = r.position
-	return best
-
-
-## The corp's TARGET ACQUIRED stamp: a double frame in corp ink with the word and the corp's verification line.
-func _corp_stamp(word: String, line: String, ink: Color) -> Control:
-	var font: Font = Palette.display()
-	var px: int = UiTheme.font_px(UiTheme.DISPLAY)
-	var spx: int = UiTheme.font_px(UiTheme.CAPTION)
-	var ts := Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, font.get_ascent(px))
-	var lw: float = Palette.mono().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx).x
-	var p := Control.new()
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.size = Vector2(maxf(ts.x, lw) + UiTheme.SP_L * 2.0, ts.y + spx + UiTheme.SP_M * 3.0)
-	p.pivot_offset = p.size * 0.5
-	p.rotation = deg_to_rad(TILT_STAMP)
-	p.draw.connect(func() -> void:
-		var r := Rect2(Vector2.ZERO, p.size)
-		p.draw_rect(r, Color(ink, 0.85), false, 5.0)
-		p.draw_rect(r.grow(-8.0), Color(ink, 0.7), false, 2.0)
-		p.draw_string(font, Vector2((p.size.x - ts.x) * 0.5, UiTheme.SP_M + ts.y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(ink, 0.9))
-		p.draw_string(Palette.mono(), Vector2((p.size.x - lw) * 0.5, p.size.y - UiTheme.SP_M - 2.0), line, HORIZONTAL_ALIGNMENT_LEFT, -1, spx, Color(ink, 0.85)))
-	return p
 
 
 ## RS1b pass 9: the HQ stop's rules on one plate (`StopRules`): "x<carried> carried" (when any) and "HQ crew only".

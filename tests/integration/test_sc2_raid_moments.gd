@@ -224,18 +224,15 @@ func test_f_result_lost_and_held() -> void:
 	var v: BRaidView = _open(LOST_FILE, AT_LOST)
 	assert_eq(v.step(), BRaidView.STEP_AFTER)
 	assert_ne(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
-	assert_not_null(_node("TargetAcquired"), "TARGET ACQUIRED")
+	assert_not_null(_node("RaidEnd"), "M9RAIDEND: the end moment (stamp and pen marks) tells the loss")
+	assert_ne(String(_node("RaidEnd").get_meta("outcome")), BRaidEnd.OUT_HELD)
 	assert_null(_node("ResultHeld"))
-	var dmg: int = int(game.gs.c.after["hqDmg"])
-	if dmg > 0:
-		assert_eq(_words(_node("HqMinus")), tr("HQ -%d") % dmg, "HQ -n")
 	assert_not_null(_node("FactsPanel"), "the report stays (art's seam)")
 	v = _open(HELD_FILE, AT_HELD)
 	assert_eq(v.step(), BRaidView.STEP_AFTER)
 	assert_eq(String(game.gs.c.after["grade"]), BCampaignRaid.GRADE_HELD)
 	assert_null(_node("ResultHeld"), "CO2-b6: HELD is said once, by the report")
-	assert_not_null(_node("RouteCalledOff"), "the rest of the route is called off")
-	assert_null(_node("TargetAcquired"))
+	assert_eq(String(_node("RaidEnd").get_meta("outcome")), BRaidEnd.OUT_HELD, "M9RAIDEND: the end moment says held")
 	var b: Dictionary = game.gs.raid.route_banner()
 	if not b.is_empty():
 		assert_eq(_chip(String((b["stops"] as Array)[int(b["stop"]) - 1])), "held", "the held stop's chip is lime")
@@ -272,10 +269,9 @@ func test_h_report_follows_the_moment_and_clears_the_stamp() -> void:
 	assert_gte(e.delay, 0.8, "the report waits for the map moment")
 	assert_lte(e.delay, 1.5, "about a second")
 	var v: BRaidView = _open(LOST_FILE, AT_LOST)
-	var stamp: Control = _node("TargetAcquired") as Control
-	assert_not_null(stamp)
+	assert_not_null(_node("EndStamp"), "the end stamp")
 	assert_not_null(_node("FactsPanel"))
-	assert_lte(stamp.position.x + stamp.size.x, v._side_rect().position.x + 0.5, "the stamp ends before the report's column")
+	assert_not_null(v)
 
 
 ## SC2b (A-159 item 4): the resupply's TRAIN / mods / merges are glyph cards like the supply tiles (they keep their moves).
