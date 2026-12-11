@@ -25,7 +25,7 @@ func _kit_ids() -> Array[String]:
 
 func test_the_kit_loads_and_covers_all_73_talents() -> void:
 	assert_true(TalentWheelUi.on())
-	assert_eq(String(TalentWheelUi.data()["version"]), "nf32")
+	assert_eq(String(TalentWheelUi.data()["version"]), "nf37")
 	assert_eq(((TalentWheelUi.data()["tray"] as Dictionary)["names"] as Dictionary).size(), 73)
 	assert_eq(TalentWheelLook.talents().size(), 73)
 	var keys: Dictionary = {}
@@ -48,7 +48,7 @@ func test_the_name_rule_holds_for_all_73_names() -> void:
 			two += 1
 		assert_true(FileAccess.file_exists(TalentWheelUi.DIR + String(row["png"])), "%s name png" % k)
 	assert_gte(worst_cap, 30, "the name is never shrunk under 15 game px")
-	assert_eq(two, 27, "27 of the 73 run on two lines")
+	assert_eq(two, 36, "36 of the 73 run on two lines (NF37: the full content names; NF32 had 27)")
 
 
 func test_the_name_rule_catches_a_broken_row() -> void:
