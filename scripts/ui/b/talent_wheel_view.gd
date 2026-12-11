@@ -95,6 +95,7 @@ func _init() -> void:
 	mat.set_shader_parameter("coverage", INK_COVERAGE)
 	_ink_node.material = mat
 	_hl_node = _top_node("Highlight", _draw_hl, HL_SHADER)
+	_hl_node.show_behind_parent = true  # over the paint and the ink, under the seams, the tray and the sticker in hand
 	_card_node = _top_node("StencilCard", _draw_card, STENCIL_SHADER)
 
 
