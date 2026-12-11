@@ -20071,3 +20071,9 @@ check. The other wheel talents and the tray / ghost / lit-target stickers keep t
   unmute. Tests run headless on the Dummy driver. No agent or session plays sound; the designer confirms the M1AUDIO sounds
   in the playtest build.
 - Raid end (M9RAIDEND): "leave as is for now". The report page keeps its position over the pen marks.
+
+## 2026-12-10: NULL wedge look (designer via art-pass e673b118)
+Designer: "A, muted spray" (art-pass DECISIONS "NULL wedge = NF23 look A, muted spray (NF24 kit)"). NULL is a fifth wedge
+type in the kit's format (WHUE NULL, mist, four icons). Art-pass default, designer to confirm: a NULL wedge keeps its hp
+ring and status stickers and draws no value or zz. FWB40 ports it with the v28 racks, replacing the brief's earlier
+kit-shape stand-in.

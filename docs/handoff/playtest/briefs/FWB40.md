@@ -14,9 +14,11 @@ turn from turn 3). Goldens: 97 fights, 2017 steps.
 Items:
 1. Sync core + generated content to v28 through the importer (never hand-edit generated content). Golden 97/97 fights,
    2017/2017 steps.
-2. Fight view: a wedge of yours with a corp-forced mode shows that mode for the turn (the existing mode look). NULL is
-   drawn as the designer asked: lavender and gray with a circle-slash icon (build it from kit shapes / grease pen; no
-   new painted art), with the rule on hover in the rules' words. The forecast reads it like the engine does.
+2. Fight view: a wedge of yours with a corp-forced mode shows that mode for the turn (the existing mode look). NULL uses the art-pass kit (D:/rc_art/art-pass @ e673b118, designer "A, muted spray",
+   DECISIONS "NULL wedge = NF23 look A, muted spray (NF24 kit)"): a fifth wedge type in the same format as the four
+   (PAINT_RECIPE stack, WHUE NULL, mist_NULL, wedge_NULL_{ink,type,outlined,white} icons; numbers in the PAINT_RECIPE
+   "NULL wedge" note). Import it as is through the kit path the four types use. Default (designer to confirm): it keeps
+   its hp ring and status stickers; no value or zz drawn. Rule on hover in the rules' words. The forecast reads it like the engine does.
 3. Tests: golden; a sterile fight nulls a wedge from turn 3 and a mode card clears it (forecast == result); dialysis
    forces a HEAL on your wedge; seeded replays equal.
 4. Capture: D:/rc_tmp/fwb40/null_wedge.png, dialysis_heal.png (tools/run_windowed.py only).
