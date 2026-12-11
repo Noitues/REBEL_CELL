@@ -20229,3 +20229,17 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
 - 6A: kit size 2 pieces at level 1, +1 at level 3 and +1 at level 5.
 - 7A: credits are map-side only (recruiting, rerolling talents, repairing HQ).
 - New idea (direction): one-raid bonuses, "a bot with units or a temp buff for units". Shape asked in sheet 5.
+
+## 2026-12-11: Raid breach, sheet 5 rulings (designer, raid design partner session)
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
+- 1 "C (but we should analyze which is the best)": the corp hits the front line (the site closest to corp HQ), pending
+  an analysis of the three rules.
+- 2 "C": one-raid bonuses (a bot that brings basic pieces, or a temporary buff to one type) come both ways: bought with
+  credits at the briefing, and earned as netrun rewards ("favors") cashed in at a raid.
+- 3 "A": Heat 100 is a boss breach: one boss unit that breaks the four-type rule, plus a normal wave mix.
+- 4 "A": the retry raid after losing the HQ boss fight is dropped; losing the boss fight costs HQ integrity.
+- 5 "A": 3 waves per raid at every Heat mark, with a harder mix later.
+- 6: board size to evaluate. "I am leaning toward one primary city block with the 4 roads around it and the corners/
+  edges of those city blocks."
+- 7: operative reach "Should vary potentially. Start with neighboring 8 grid units, but maybe talents or class
+  abilities extend further?" Base reach = the 8 surrounding cells; talents or class abilities may extend it.

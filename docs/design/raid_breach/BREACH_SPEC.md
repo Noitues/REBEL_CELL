@@ -16,7 +16,11 @@ building. Pillar 3 holds: plan, then watch it resolve.
 ## 2. What starts a raid
 - Heat marks (today 25 / 50 / 75 / 100) dispatch a corp **breach team** to ONE telegraphed site we hold.
 - There is no march across the city and no separate HQ stop.
-- Which site is chosen: OPEN (today's rule picks the site with the most netruns launched from it since the last raid).
+- Which site: the **front line**, the held site fewest network hops from corp HQ (ties: newest, then id). Pending the
+  analysis in section 11.
+- **Heat 100** is a boss breach: one boss unit that breaks the four-type rule, plus a normal wave mix.
+- **3 waves** per raid at every Heat mark; later marks bring a harder mix.
+- The retry raid after losing the HQ boss fight is dropped; losing that fight costs HQ integrity.
 
 ## 3. The four types (one rulebook with the wheel)
 | Type | Our piece | Corp unit |
@@ -37,7 +41,9 @@ building. Pillar 3 holds: plan, then watch it resolve.
 - Growth comes from netruns only: experience and talents. **No shop in the raid**; no in-raid credits.
 - **All 4 active operatives** join every raid.
 - Credits are map-side only: recruiting, rerolling talents, repairing HQ.
-- **One-raid bonuses** (designer idea): "a bot with units or a temp buff for units". Shape: OPEN.
+- **One-raid bonuses**: a bot that brings basic pieces, or a temporary buff to one type. Bought with credits at the
+  briefing, and earned as netrun rewards ("favors") cashed in at a raid.
+- **Operative reach**: the 8 surrounding cells; talents or class abilities may extend it.
 
 ## 5. Information
 - Like Guildrun: every stat of every piece and unit is shown; nothing previews the outcome. The player builds
@@ -74,5 +80,29 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods;
 when-do triggers (cut for now, may return as the way operative buffs are written).
 
 ## 10. Open list
-Site choice rule; one-raid bonuses (shape, cost); Heat 100 boss; the boss retry raid; waves per raid; board size
-(streets, pads); operative reach.
+Board shape (section 12); doors; entries; whether units re-route; layout variety; bonus prices; piece cap vs cells.
+
+## 11. Site choice analysis (for the designer)
+All 4 active operatives join every raid, so the target site decides the board layout and what can be lost.
+- Loudest (most netruns launched since the last raid): the player steers raids by where they launch. Hard to read
+  ahead; invites launch-point juggling.
+- Newest: punishes expansion; predictable. In a war-crawl toward corp HQ it is usually the same site as the front line.
+- Front line (fewest hops to corp HQ): the guerrilla front, readable before you act. Claiming a site picks your next
+  battlefield, and layouts differ, so "which site do I take next" becomes a defense choice too. A lost site moves the
+  front back, a readable push-back. Risk: sites behind the front are never raided (safe rear); fine, since HQ integrity
+  still pays for every leak.
+Recommendation: front line.
+
+## 12. Board sketch: one block, four roads (designer's lean)
+```
+  E . . . E      E = corner intersection; corp units enter here from off-board
+  . R D R .      . = street cell; our pieces go here (DEFEND blocks it, others do not)
+  . D # D .      R = block rooftop corner; one operative each (4 roofs = 4 active)
+  . R D R .      D = possible door; each layout opens 1 or 2
+  E . . . E      # = the site core
+```
+- An operative on a roof reaches 5 street cells (its corner and two each side) with the base 8-cell reach; edge
+  midpoints are shared by two operatives.
+- 16 street cells for 8 pieces (level 1 crew) up to 16 (level 5 crew): scarcity fades late. Levers: a cap on
+  pieces placed, or bigger layouts at later tiers.
+- Layout variety: which doors open, which corners are entries, and 1 or 2 closed cells (parked truck, works).
