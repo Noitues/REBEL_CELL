@@ -605,9 +605,13 @@ func _talent_cell(r: Dictionary, c: Vector2) -> Control:
 		elif not PerkArt.draw(art, id, box):
 			TalentStickerKit.icon(art, motif, box, col, 1.0))
 	holder.add_child(art)
-	var nm: Label = NotebookPieces.pen(String(r["name"]).to_upper(), TALENT_NAME_PX, c.x - 8.0)
-	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.position = Vector2(4.0, TALENT_ART + 6.0)
+	# one line: the name shrinks (never below the family word's size) until it fits the cell's width
+	var npx: int = TALENT_NAME_PX
+	var nword: String = String(r["name"]).to_upper()
+	while npx > TALENT_FAMILY_PX and Palette.hand().get_string_size(nword, HORIZONTAL_ALIGNMENT_LEFT, -1, npx).x > c.x - 8.0:
+		npx -= 1
+	var nm: Label = NotebookPieces.pen(nword, npx)
+	nm.position = Vector2(c.x * 0.5 - nm.size.x * 0.5, TALENT_ART + 6.0)
 	holder.add_child(nm)
 	var fw: Label = NotebookPieces.pen(family_word(fam), TALENT_FAMILY_PX, c.x - 8.0, col.darkened(0.25))
 	fw.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

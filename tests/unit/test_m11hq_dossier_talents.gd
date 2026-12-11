@@ -4,6 +4,14 @@ extends GutTest
 ## workshop has no RECRUIT tab (the flow test checks the doors).
 
 
+func after_all() -> void:
+	# the kit's static caches would hold textures at exit (the runner flags an exit leak on a lone run)
+	TalentWheelLook._textures.clear()
+	TalentWheelLook._imgs.clear()
+	TalentWheelLook._composed.clear()
+	BView.free_buried()
+
+
 func _dossier() -> BDossierScreen:
 	var g: BCampaignSession = BCampaignSession.new_campaign(4)
 	var d := BDossierScreen.new()
@@ -49,6 +57,10 @@ func test_talent_cells_are_readable_and_nothing_is_clipped() -> void:
 		for l in tc.find_children("*", "Label", true, false):
 			var lab := l as Label
 			assert_false(lab.text.contains("..."), "no cut text: %s" % lab.text)
+			var fnt: Font = lab.get_theme_font("font")
+			var fpx: int = lab.get_theme_font_size("font_size")
+			assert_lte(fnt.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x, cell.size.x - 8.0 + 0.5, "one line within the cell: %s" % lab.text)
+			assert_lte(lab.size.y, fnt.get_string_size("X", HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).y * 1.5, "no wrapped line: %s" % lab.text)
 			assert_gte(lab.get_theme_font_size("font_size"), BDossierScreen.TALENT_FAMILY_PX, "readable: %s" % lab.text)
 			assert_lte(lab.position.x + lab.size.x, cell.size.x + 0.5, "inside the cell (x): %s" % lab.text)
 			assert_lte(lab.position.y + lab.size.y, cell.size.y + 0.5, "inside the cell (y): %s" % lab.text)
