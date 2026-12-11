@@ -20162,3 +20162,10 @@ id (a fixed look per slot, not game randomness).
 - Rules text (`games.RULES_B_GAME`, appended to the tester's rules): plain-word description of the four-wedge fight, the street, raids, HQ, crew of 6 (4 active + 2 bench), operative integrity (street) vs HQ integrity (raids). Roster overlay `games.b` in `personas.json` (focuses four_wedge, street_run, raids, campaign_layer, deckbuilding, economy_balance, pacing_length; vocabulary). Testers use game moves only (GA1); the harness drives MovesB through the PlaytestBridge `moves` / `act` ops unchanged; windows go through `tools/run_windowed.py` (muted).
 - `roll_testers.BUILD` honors `REBEL_PLAYTEST_BUILD` like `harness.py`, so a worktree can be the build.
 - Smoke: see the PTB1 report (one novice tester, `--budget 3`).
+
+## 2026-12-11: Workshop weapon cards = silhouette stickers (designer via art-pass ded343f8, NF33-NF36, audit S4)
+Designer: "Send it now". Each weapon or device card is a die-cut sticker in the shape of its kind, with no panel behind
+it: family color with halftone, a big DMG number, SHOTS / REACH badges, a tilted name banner, the grid diagram on a taped
+tag, and "?" for the full text. States: hover lifts, selected gets an acid rim, can't afford goes grey with a "NEED n
+CREDITS" hazard strip. The price shown is the market price from the rules. The port does it in WS1, queued with the other
+look slices after the gate.
