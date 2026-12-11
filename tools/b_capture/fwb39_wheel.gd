@@ -2,7 +2,7 @@ extends Node
 ## FWB39 capture: the talent wheel kit look at the kit's reference size (view 1156 px square = 2.24 px per reference unit), the two golden
 ## layouts of the kit (all filled, half empty) on the notebook page. Windowed only:
 ## `python tools/run_windowed.py --log <log> -- res://tools/b_capture/fwb39_wheel.tscn -- --out=<dir>`.
-## Writes wheel_all_filled.png and wheel_half_empty.png (1156 px: the golden's 1216 px minus a 30 px margin; see fwb39_parity.py).
+## FWB43: and wheel_nine_new.png. Writes wheel_all_filled.png and wheel_half_empty.png (1156 px: the golden's 1216 px minus a 30 px margin; see fwb39_parity.py).
 
 const SIDE := 1156
 
@@ -50,5 +50,6 @@ func _run(out_dir: String) -> void:
 	var layouts: Dictionary = TalentWheelLook.data()["layouts"]
 	await _shot(layouts["golden_all_filled"], out_dir.path_join("wheel_all_filled.png"))
 	await _shot(layouts["golden_half_empty"], out_dir.path_join("wheel_half_empty.png"))
+	await _shot(layouts["golden_nine_new"], out_dir.path_join("wheel_nine_new.png"))
 	print("fwb39: done")
 	get_tree().quit(0)

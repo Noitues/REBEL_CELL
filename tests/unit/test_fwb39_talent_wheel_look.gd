@@ -8,7 +8,7 @@ const TOL := 0.06
 func test_every_kit_talent_has_family_and_picto_or_name() -> void:
 	var look: Dictionary = TalentWheelLook.data()
 	assert_false(look.is_empty(), "the kit json loads")
-	assert_eq(TalentWheelLook.talents().size(), 15)
+	assert_eq(TalentWheelLook.talents().size(), 73, "NF30: all 73 talents")
 	for t in TalentWheelLook.talents():
 		var fam: String = TalentWheelLook.family_of(t)
 		assert_true((look["families"] as Dictionary).has(fam), "%s family %s" % [t, fam])
@@ -90,7 +90,7 @@ func _layout(nm: String) -> Dictionary:
 
 func test_every_kit_talent_has_a_fleck_layer() -> void:
 	var look: Dictionary = TalentWheelLook.data()
-	assert_eq(String(look["version"]), "nf22")
+	assert_eq(String(look["version"]), "nf30")
 	for fam in (look["families"] as Dictionary):
 		for sid in TalentWheelLook.slot_ids():
 			var fk: Dictionary = look["flecks"][fam][sid]
@@ -182,3 +182,72 @@ func test_flecks_draw_after_all_fills() -> void:
 						same += 1
 	assert_gt(hits, 0, "some fleck pixels lie over a later slot's fill")
 	assert_gt(float(same) / float(maxi(hits, 1)), 0.4, "they show the fleck colour (the rest is under a picto, name or drip)")
+
+
+## FWB43 (art NF30): every talent of the wheel (the content's wheel stickers) has a kit entry: a family, a picto (core, lobes) and six name tags.
+func test_every_wheel_talent_has_a_kit_entry() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	assert_eq(String(look["version"]), "nf30")
+	var n: int = 0
+	for id in TalentWheel2.cfg().w2_talents:
+		var k: String = TalentWheelLook.key_of(String(id))
+		n += 1
+		assert_true(TalentWheelLook.has(String(id)), "%s has a kit entry" % id)
+		assert_ne(TalentWheelLook.family_of(String(id)), "", "%s has a family" % id)
+		assert_true((look["pictos"] as Dictionary).has(k), "%s has a picto" % id)
+		assert_eq(((look["names"] as Dictionary).get(k, {}) as Dictionary).size(), 6, "%s has six name tags" % id)
+		for sid in TalentWheelLook.slot_ids():
+			assert_true(TalentWheelLook.drawable(String(id), sid), "%s draws on %s" % [id, sid])
+	assert_eq(n, 73)
+
+
+## No player text carries an "XT" or the old "CROSS-TRAINED:" prefix: a copy shows its signature's name, in the wheel's name tags and in
+## the sticker words (TalentW2Text), and the kit marks it with the half-disc badge baked into the picto.
+func test_cross_trained_copies_show_the_signature_name() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	var copies: int = 0
+	for key in TalentWheelLook.talents():
+		var kt: Dictionary = (look["talents"] as Dictionary)[key]
+		for w in [String(kt["name"]), String(TalentW2Text.name_of(key))]:
+			assert_false(_has_xt(w) or w.contains("CROSS"), "%s: no XT in the name '%s'" % [key, w])
+		for sid in (look["names"][key] as Dictionary):
+			for line in (look["names"][key][sid]["lines"] as Array):
+				assert_false(_has_xt(String(line)), "%s %s: no XT in a tag line" % [key, sid])
+		if not kt.has("cross_of"):
+			continue
+		copies += 1
+		var sig: String = String(kt["cross_of"])
+		assert_eq(String(kt["name"]), String((look["talents"] as Dictionary)[sig]["name"]), "%s is named as %s" % [key, sig])
+		assert_eq(TalentW2Text.name_of(key), TalentW2Text.name_of(sig), "%s sticker words name the signature" % key)
+		assert_eq(TalentWheelLook.family_of(key), TalentWheelLook.family_of(sig), "%s keeps the signature's family" % key)
+		assert_ne(String(look["pictos"][key]["png"]), String(look["pictos"][sig]["png"]), "%s has its own picto (the badge)" % key)
+	assert_eq(copies, 12)
+
+
+## The kit's nine_new golden layout (all four families, three copies) composes and its clash drip follows the rule over the new ranks.
+func test_nine_new_layout_composes_with_the_rule_clash() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	var assign: Dictionary = _layout("golden_nine_new")
+	assert_eq(assign.size(), 10)
+	var fams: Dictionary = {}
+	for sid in assign:
+		assert_true(TalentWheelLook.drawable(String(assign[sid]), String(sid)))
+		fams[TalentWheelLook.family_of(String(assign[sid]))] = true
+	assert_eq(fams.size(), 4, "all four families")
+	var cl: Dictionary = (look["drips_rule"] as Dictionary)["clash"]
+	var want_slot: String = ""
+	var want_rank: int = 1 << 30
+	for sid in TalentWheelLook.slot_ids():
+		if assign.has(sid) and int(cl["rank"][assign[sid]][sid]) < want_rank:
+			want_rank = int(cl["rank"][assign[sid]][sid])
+			want_slot = sid
+	assert_eq(String(TalentWheelLook.clash_pick(assign)["slot"]), want_slot)
+	var img: Image = TalentWheelLook.compose(assign)
+	assert_eq(img.get_size(), Vector2i(TalentWheelLook.CANVAS, TalentWheelLook.CANVAS))
+	assert_false(_all_clear(img, Rect2i(0, 0, TalentWheelLook.CANVAS, TalentWheelLook.CANVAS)), "ten filled slots have paint")
+
+
+## True when `w` has the word XT (a whole word: EXTRA MAG does not count).
+func _has_xt(w: String) -> bool:
+	var t: String = " " + w.replace("-", " ").replace(":", " ") + " "
+	return t.contains(" XT ")
