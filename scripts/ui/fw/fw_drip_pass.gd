@@ -107,6 +107,9 @@ static func for_wedge(bake: Dictionary, p_seed: int) -> Array[Dictionary]:
 
 
 const PAPER_ALPHA := 127
+## A pool radius under this (px) is hidden under the rim anyway, and the engine fails to triangulate a polygon that thin at screen
+## coordinates ("Invalid polygon data, triangulation failed"): the colour ellipse is skipped, the rim ellipse still draws.
+const POOL_MIN_PX := 1.0
 
 
 ## Draws one drip onto a CanvasItem: a stem narrowing from the root width, a darker rim under the colour, and the pool at the
@@ -144,4 +147,5 @@ static func draw_drip(ci: CanvasItem, d: Dictionary, k: float = 1.0) -> void:
 		for i in 16:
 			var a2: float = TAU * float(i) / 16.0
 			pts.append(t * Vector2(cos(a2) * rx, sin(a2) * ry))
-		ci.draw_colored_polygon(pts, col)
+		if rx >= POOL_MIN_PX and ry >= POOL_MIN_PX:
+			ci.draw_colored_polygon(pts, col)
