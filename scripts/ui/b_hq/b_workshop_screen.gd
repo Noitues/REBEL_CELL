@@ -23,6 +23,8 @@ const TAB_TALENTS := "talents"
 const TAB_DOSSIER := "dossier"
 ## M11HQ: the sibling tabs are WEAPONS and the DOSSIER (the talents tab, its wall of talents and the recruit tab are gone).
 const TABS: Array[String] = [TAB_WEAPONS, TAB_DOSSIER]
+## The strings.csv key of each tab's word (a label key, not a content id).
+const TAB_KEY := {TAB_WEAPONS: "WEAPONS", TAB_DOSSIER: "ARCHIVE"}
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)
 const HEAD_X := 424.0
@@ -201,9 +203,7 @@ func _build_head() -> void:
 
 
 static func _tab_word(id: String) -> String:
-	match id:
-		TAB_WEAPONS: return TranslationServer.translate("WEAPONS")
-	return TranslationServer.translate("ARCHIVE")
+	return TranslationServer.translate(String(TAB_KEY.get(id, TAB_KEY[TAB_DOSSIER])))
 
 
 ## The left door column over the dimmed map page (the page's CREW / MARKET / DEFENSE kept crisp, the active one lime).
