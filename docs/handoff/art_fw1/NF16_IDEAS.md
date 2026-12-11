@@ -61,3 +61,18 @@ How Godot builds each (cost per new talent):
 - Look A names: per-talent baked strip (stencil-cut Anton text, spray mask) bent by a polar shader (uv x -> angle, uv y -> radius, flip on the lower half), or text drawn to a SubViewport at build time. New talent: a string. Bridge cuts need the cut rule above (or a hand-cut stencil font, none in the repo).
 - Look B names: baked per-talent strip (Permanent Marker, outline, shine, drips from the drip atlas) through the same polar shader; the outline / shine are a shader on the text alpha, so a new talent is a string, a palette and a seed. Cost is the baking step either way; the polar shader is shared.
 - Open: option (a) cyan / pink overspray is a second spray pass, one extra draw per slot.
+
+# NF18 - names on painted thin rings, coloured by combat family (2026-12-10)
+
+Sheet `D:/rc_tmp/critic/nf18/sheet.png` (A | B: full and half-empty wheel at 1x, 2x crops of a lobe and a thin ring per family, family table); grids `nf18/grid_A.png`, `grid_B.png`
+(all 15 names at 1x on the tightest thin slot r1_2 and on the steep lower-right slot r1_0); `nf18/fit.txt` (180 rows, all 100 % inside the slot, none under 14 px line height at 1x).
+Generator fw1 `tools/art_pipeline/fourwedge/nf18_lib.py`, `nf18_run.py`, `nf18_sheet.py` (`python nf18_run.py -j 5`, about 8 min).
+
+- Every slot is a DV8 spray fill in its family colour (mottle of hue0 +38 % white / hue0 / hue0 -10 % black, second family hue as overspray, bubbles, speckle, drips past the ink line). Violet and per-talent multicolour are gone.
+- Family table (proposed; printed on the sheet): ATTACK AFTER CHAINB FAR REDLINE SHORTF; DEFEND FRESH (no talent is pure block; closest fit, extra health); HEAL TRANSF (borderline ATTACK) DEEP; STATUS BADW WARM REFIT STEADY RETOOL NECRO HANDOFF. DEFEND and HEAL have few talents.
+- Contrast: dark #0b0a10 vs paint tones is 4.5 / 10.2 / 11.3 / 4.4 (ATTACK / DEFEND / HEAL / STATUS, worst tone); white would be 2.4 / 1.4 / 1.3 / 2.2. So dark ink on all four. Look B: pale family-tinted fill, dark outline + shadow.
+- Fixes: stencil slits (A: slit through the left end of the crossbar, apex whole; R P B D: horizontal slit through the right of the bowl; O Q bridge above and below), so A and R no longer read as N / H.
+  Orientation: flip follows the word's centre angle; text is bent on a flatter virtual arc (radius raised) so no letter ends steeper than 80 degrees from upright.
+- Limit, not solved: the lower-right (mid 120) and upper-left (mid 300) thin slots still read upward at about 60 degrees (-60 centre, ends up to -80). Reading top-down there would be upside down (120 degrees),
+  and flatter text does not fit the 44 px band at a legible size. Flag for the designer; one option is a larger LIM trade (smaller names) or names only on the top / bottom / right-upper slots.
+- Godot: same bake as NF17 (per-talent strip through a polar shader); the family hue comes from the talent's family, one palette per family.
