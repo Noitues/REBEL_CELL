@@ -6374,3 +6374,12 @@ Designer's words (after the NF35 sheet D:/rc_tmp/critic/nf35/sheet.png, asked "S
 - Not sent to the port yet. BOMB kind (shaped charge) redone: several options on a sheet, designer picks.
 - GATE and LURE: one connected die-cut sticker each (no floating parts). Rule for all kinds: a sticker silhouette is one
   connected shape; the kit check enforces it.
+
+## 2026-12-11 Designer: shaped charge = NF36 B dynamite bundle with timer
+Designer's words (answer to "1. Which bomb: A breach / B dynamite / C cone / D satchel; 2. Gate: A lift the arm / B keep",
+sheet D:/rc_tmp/critic/nf36/sheet.png):
+> B, dynamite
+
+- 1B: BOMB kind (SHAPED CHARGE) = NF36 option B, dynamite bundle with lit fuse and timer; baked into the workshop kit.
+- 2 not answered: default taken, designer to confirm: the GATE boom arm is lifted at an angle so it reads as a barrier
+  (one connected piece kept).
