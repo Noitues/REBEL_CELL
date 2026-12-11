@@ -39,6 +39,9 @@ const ICON_CLEAR := 2.0
 ## FWB39: the ink's multiply shader and how much paint under a stroke thins it (kit README, NF19 "Ink").
 const INK_SHADER := "res://shaders/kit/talent_wheel_ink.gdshader"
 const INK_COVERAGE := 0.45
+## FWB44 (art NF32): the tray / drag / highlight kit (TalentWheelUi). The highlight and the stencil card are shaders on two nodes over the wheel.
+const HL_SHADER := "res://shaders/kit/talent_wheel_highlight.gdshader"
+const STENCIL_SHADER := "res://shaders/kit/talent_wheel_stencil.gdshader"
 const BENCH_FS := 11
 const BENCH_FS_MIN := 7
 const TARGET_A := 0.28
@@ -74,6 +77,10 @@ var _paint_node: Control = null
 var _ink_node: Control = null
 var _paint_tex: Texture2D = null
 var _paint_key: String = ""
+## FWB44: the highlight scribble (a mesh per lit slot, multiply) and the stencil card of a MAJOR in hand (the hole cut in a shader).
+var _hl_node: Control = null
+var _card_node: Control = null
+var _hl_cells: Array[int] = []
 
 
 func _init() -> void:
@@ -87,6 +94,8 @@ func _init() -> void:
 	mat.shader = load(INK_SHADER) as Shader
 	mat.set_shader_parameter("coverage", INK_COVERAGE)
 	_ink_node.material = mat
+	_hl_node = _top_node("Highlight", _draw_hl, HL_SHADER)
+	_card_node = _top_node("StencilCard", _draw_card, STENCIL_SHADER)
 
 
 ## Call Down: the content, the operative's record and the mode.
@@ -280,6 +289,9 @@ func _tray_at(j: int) -> Vector2:
 
 ## The room tray slot j takes (its chord and the gap).
 func _tray_w(j: int) -> float:
+	var tid: String = _tray_id(j)
+	if _ui_on() and TalentWheelUi.has(tid):
+		return TalentWheelUiItem.item_size(tid).x * _tray_k() + _ui_num("tray_gap") * _png_k()
 	var ring: int = _sring(j)
 	return 2.0 * sin(deg_to_rad(TalentWheelGeom.pitch(ring) - TalentWheelGeom.GAP_DEG) * 0.5) * _r1(ring) * _k * TRAY_K + TRAY_GAP
 
@@ -292,6 +304,13 @@ func _tray_c(j: int) -> Vector2:
 
 
 func _tray_shape(j: int) -> PackedVector2Array:
+	var tid: String = _tray_id(j)
+	if _ui_on() and TalentWheelUi.has(tid):  # the item's box, tilted as it is drawn
+		var half: Vector2 = TalentWheelUiItem.item_size(tid) * _tray_k() * 0.5
+		var out := PackedVector2Array()
+		for q in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)]:
+			out.append(_tray_at(j) + (q as Vector2).rotated(_tray_tilt(j)))
+		return out
 	var ring: int = _sring(j)
 	var r0: float = _r0(ring) * _k * TRAY_K
 	var r1: float = _r1(ring) * _k * TRAY_K
@@ -491,7 +510,7 @@ func _draw() -> void:
 	for c in n:  # the guides of the empty slots (and of the one in hand), the lit targets over them
 		var id: String = TalentWheel.at(w, c)
 		if id == "" or c == held:
-			if lit.has(c):
+			if lit.has(c) and not _ui_on():  # the kit's highlight scribbles the lit slot instead
 				draw_colored_polygon(_slot_shape(c), Color(Palette.CELL_ACID, TARGET_A))
 			if not look_on:  # the kit look's ink outline is the guide
 				TalentStickerKit.dashed(self, _slot_shape(c), dw, don, doff)
@@ -516,6 +535,7 @@ func _draw() -> void:
 		if bench_of.is_valid() and bool(bench_of.call(id)):
 			var ri: Vector2i = TalentWheelGeom.ring_idx(c)
 			_bench_on(ri.x, ri.y)
+	_sync_hl(lit)
 	var i: int = 0
 	for s in seams():
 		var pts: PackedVector2Array = TalentWheelGeom.seam(_c, _k, int(s["a"]), int(s["b"]))
@@ -526,7 +546,10 @@ func _draw() -> void:
 		for j in st.size():
 			if placed[j] == TalentWheelGeom.NONE and held != TalentWheelHit.TRAY + j:
 				var ring: int = _sring(j)
+				if _ui_on() and TalentWheelUiItem.draw(self, String(st[j]), _tray_at(j), _tray_k(), _tray_tilt(j)):
+					continue
 				_loose(_tray_shape(j), _tray_c(j), ring, _k * TRAY_K, String(st[j]), TRAY_K)
+	_card_node.visible = false
 	if held != TalentWheelGeom.NONE:
 		_ghost()
 
@@ -542,6 +565,9 @@ func _ghost() -> void:
 		id = TalentWheel.at(preview_wheel(), held)
 		ring = TalentWheel.ring_of(held)
 	if id == "":
+		return
+	if _ui_on() and TalentWheelUi.has(id):
+		_ghost_kit(id)
 		return
 	var rmid: float = (_r0(ring) + _r1(ring)) * 0.5 * _k * 0.8
 	var o: Vector2 = _mouse + Vector2(0.0, rmid)
@@ -757,3 +783,148 @@ func _draw_ink() -> void:
 	var ink: Texture2D = TalentWheelLook.ink_texture()
 	if ink != null and _k > 0.0:
 		_ink_node.draw_texture_rect(ink, _look_rect(), false)
+
+
+# ------------------------------------------------------------------ FWB44: tray, drag and highlight (art NF32)
+
+## The kit's tray / drag / highlight draw on the wheel2 layout when the kit look is on.
+func _ui_on() -> bool:
+	return _look_on() and TalentWheelUi.on()
+
+
+## A number of ui.json's tray block (`tray_scale`, `tray_gap`).
+func _ui_num(key: String) -> float:
+	return float((TalentWheelUi.data().get("tray", {}) as Dictionary).get(key, 0.0))
+
+
+## Local px per png px of the kit (png px are 2x game px, one reference unit is 1.12 game px).
+func _png_k() -> float:
+	return _k / (TalentWheelLook.PNG_PER_GAME * TalentWheelLook.GAME_PER_REF)
+
+
+## Local px per png px of a tray item (the kit's tray scale on top).
+func _tray_k() -> float:
+	return _png_k() * _ui_num("tray_scale")
+
+
+## The talent id of tray slot j.
+func _tray_id(j: int) -> String:
+	var st: Array = TalentWheel.stickers(entry)
+	return String(st[j]) if j >= 0 and j < st.size() else ""
+
+
+## Tray item j's tilt (Godot radians; the kit's degrees turn the other way).
+func _tray_tilt(j: int) -> float:
+	var tilts: Array = (TalentWheelUi.data().get("tray", {}) as Dictionary).get("tray_tilts_deg", [0.0])
+	return -deg_to_rad(float(tilts[j % tilts.size()]))
+
+
+## A node over the wheel with its own shader (the highlight scribble, the stencil card): hidden until used.
+func _top_node(node_name: String, drawer: Callable, shader_path: String) -> Control:
+	var n := Control.new()
+	n.name = node_name
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	n.visible = false
+	var mat := ShaderMaterial.new()
+	mat.shader = load(shader_path) as Shader
+	n.material = mat
+	n.draw.connect(drawer)
+	add_child(n)
+	return n
+
+
+## The lit (valid) slots get the scribble; none lit, no node.
+func _sync_hl(lit: Array[int]) -> void:
+	var on: bool = _ui_on() and not lit.is_empty()
+	var cells: Array[int] = []
+	if on:
+		cells.assign(lit)
+	cells.sort()
+	_hl_node.visible = on
+	if cells != _hl_cells:
+		_hl_cells = cells
+		_hl_node.queue_redraw()
+
+
+func _draw_hl() -> void:
+	if _hl_cells.is_empty() or _k <= 0.0:
+		return
+	var hl: Dictionary = TalentWheelHighlight.recipe()
+	var mat: ShaderMaterial = _hl_node.material as ShaderMaterial
+	mat.set_shader_parameter("streak", TalentWheelUi.texture(String((hl["streak_tile"] as Dictionary)["png"])))
+	var rgb: Array = hl["colour_rgb"]
+	mat.set_shader_parameter("acid", Vector3(float(rgb[0]), float(rgb[1]), float(rgb[2])) / 255.0)
+	var k: float = _png_k()
+	for c in _hl_cells:
+		var sid: String = TalentWheelLook.slot_of_cell(c)
+		var m: ArrayMesh = TalentWheelHighlight.mesh(sid)
+		if m == null:
+			continue
+		var at: Vector2 = _c + TalentWheelHighlight.centroid_ref(sid) * _k
+		_hl_node.draw_mesh(m, null, Transform2D(0.0, Vector2(k, k), 0.0, at))
+
+
+## The sticker (MINOR) or the stencil card (MAJOR) in hand, by the talent's kind.
+func _ghost_kit(id: String) -> void:
+	var drag: Dictionary = TalentWheelUi.data()["drag"]
+	_card_node.visible = false
+	(_card_node.material as ShaderMaterial).set_shader_parameter("on", 0.0)
+	if TalentWheelUi.drag_kind(id) == TalentWheelUi.DRAG_STENCIL:
+		_stencil(id, drag["major"])
+		return
+	var mn: Dictionary = drag["minor"]
+	var off: Array = mn["offset_from_slot_centroid"]
+	var k: float = _png_k()
+	TalentWheelUiItem.draw(self, id, _mouse + Vector2(float(off[0]), float(off[1])) * k, k * float(mn["scale"]),
+		-deg_to_rad(float(mn["rot_deg"])), mn["drop_shadow"])
+
+
+## The stencil card: the shader cuts the picto's holes; the target slot's family fill shows through them at the preview alpha.
+func _stencil(id: String, mj: Dictionary) -> void:
+	var sc: Dictionary = TalentWheelUi.data()["drag"]["stencil_card"]
+	var k: float = _png_k()
+	var off: Array = mj["card_offset_from_slot_centroid"]
+	var csz := Vector2(float((sc["size"] as Array)[0]), float((sc["size"] as Array)[1]))
+	var look: Dictionary = TalentWheelLook.data()
+	var pm: Dictionary = (look["pictos"] as Dictionary).get(TalentWheelLook.key_of(id), {})
+	if pm.is_empty():
+		return
+	var rel: float = float(mj["hole_picto_scale_rel_lobe"])
+	var ho: Array = mj["hole_offset"]
+	var mat: ShaderMaterial = _card_node.material as ShaderMaterial
+	mat.set_shader_parameter("card", TalentWheelUi.texture(String(sc["png"])))
+	mat.set_shader_parameter("ticks", TalentWheelUi.texture(String(sc["ticks"])))
+	mat.set_shader_parameter("picto", TalentWheelLook.texture(String(pm["png"])))
+	mat.set_shader_parameter("card_c", _mouse + Vector2(float(off[0]), float(off[1])) * k)
+	mat.set_shader_parameter("s", k)
+	mat.set_shader_parameter("rot", -deg_to_rad(float(mj["card_rot_deg"])))
+	mat.set_shader_parameter("card_sz", csz)
+	mat.set_shader_parameter("pic_o", csz * 0.5 + Vector2(float(ho[0]), float(ho[1])) + Vector2(float(pm["x"]), float(pm["y"])) * 2.0 * rel)
+	mat.set_shader_parameter("pic_sz", Vector2(float(pm["w"]), float(pm["h"])) * rel)
+	var sh: Dictionary = mj["drop_shadow"]
+	mat.set_shader_parameter("sh_off", Vector2(float((sh["offset"] as Array)[0]), float((sh["offset"] as Array)[1])))
+	mat.set_shader_parameter("sh_sigma", float(sh["blur_sigma"]))
+	mat.set_shader_parameter("sh_alpha", float(sh["alpha"]))
+	var fa: float = 0.0
+	var tc: int = _cell_under(_mouse)
+	if tc >= 0 and targets().has(tc):  # the preview: the family fill of the slot under the pointer
+		var sid: String = TalentWheelLook.slot_of_cell(tc)
+		var fm: Dictionary = ((look["fills"] as Dictionary).get(TalentWheelLook.family_of(id), {}) as Dictionary).get(sid, {})
+		var ft: Texture2D = TalentWheelLook.texture(String(fm.get("png", ""))) if not fm.is_empty() else null
+		if ft != null:
+			fa = TalentWheelUi.PREVIEW_ALPHA
+			var origin: Vector2 = _look_rect().position + (Vector2(TalentWheelLook.CANVAS, TalentWheelLook.CANVAS) * 0.5
+				+ Vector2(float(fm["x"]), float(fm["y"])) * TalentWheelLook.PNG_PER_GAME) * k
+			mat.set_shader_parameter("fill_tex", ft)
+			mat.set_shader_parameter("fill_o", origin)
+			mat.set_shader_parameter("fill_sz", ft.get_size() * k)
+	mat.set_shader_parameter("fill_a", fa)
+	mat.set_shader_parameter("on", 1.0)
+	_card_node.visible = true
+	_card_node.queue_redraw()
+
+
+func _draw_card() -> void:
+	_card_node.draw_rect(Rect2(Vector2.ZERO, size), Palette.NO_TINT)
