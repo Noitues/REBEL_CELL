@@ -19,15 +19,12 @@ signal playback_finished
 const FRAME := Vector2(1920, 1080)
 const HAND_AT := Vector2(704, 878)
 const HAND_GAP := 12
-const ENEMY_RECT := Rect2(48, 44, 380, 132)
 const OPERATIVE_RECT := Rect2(48, 868, 308, 124)
 const SEND_RECT := Rect2(1468, 892, 350, 136)
-const LEGEND_AT := Vector2(1560, 72)
-const LEGEND_ROW := 32.0
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy) and the boss panel (right column under the legend).
-const ASSIST_RECT := Rect2(48, 196, 380, 330)
+const ASSIST_RECT := Rect2(48, 300, 380, 330)   ## FWB42: moved down 104 px, under the new header's tape
 const BOSS_RECT := Rect2(1500, 268, 372, 540)
 const ASSIST_BTN_H := 52
 const ASSIST_BTN_FONT := 28
@@ -35,6 +32,9 @@ const ABILITY_FONT := 15
 const PANEL_BORDER := 4
 
 var frame: Control = null
+## FWB42: the fight header (name, turn tab, corp ring, signature tape) and the wordless SEND IT legend.
+var header: FwFightHeader = null
+var legend: FwFightLegend = null
 ## Hover words of the wedges the corp changed, by wheel position (FwWheelModel.corp_change_words).
 var _tips: Dictionary = {}
 var wheel: FwWheelView = null
@@ -136,12 +136,11 @@ func _build_panels() -> void:
 	var you := Color(String(wv["you"]))
 	var corp := Color(String(wv["corp"]))
 	var plate := Color(String(wv["plate"]))
-	var enemy: PanelContainer = _panel(ENEMY_RECT, corp, plate)
-	var ev := VBoxContainer.new()
-	enemy.add_child(ev)
-	_label("EnemyName", ev, 30, paper, "Bungee")
-	_label("EnemySub", ev, 15, dim)
-	_label("EnemySig", ev, 15, dim)
+	header = FwFightHeader.new()
+	header.name = "Header"
+	frame.add_child(header)
+	header.setup(FRAME.x)
+	header.show_state("", 1, 1, "")
 	var op: PanelContainer = _panel(OPERATIVE_RECT, paper, plate)
 	var ov := VBoxContainer.new()
 	op.add_child(ov)
@@ -153,14 +152,10 @@ func _build_panels() -> void:
 	overlay.heart_at = Vector2(102, 956)
 	overlay.shields_at = Vector2(236, 950)
 	overlay.pips_at = Vector2(574, 962)
-	_label("LegendTitle", frame, 13, dim, "IBM Plex Mono", 600, LEGEND_AT).text = TextDb.mark("SEND IT FORECAST")
-	var rows: Array = [[TextDb.mark("you gain"), you, false], [TextDb.mark("corp gains"), corp, false],
-			[TextDb.mark("hits (arrow lands on each wedge)"), paper, true], [TextDb.mark("helps: block / heal it gets"), you, false]]
-	overlay.swatches.clear()
-	for i in rows.size():
-		var y: float = LEGEND_AT.y + 38.0 + i * LEGEND_ROW
-		_label("Legend%d" % i, frame, 16, paper, "IBM Plex Sans", 500, Vector2(LEGEND_AT.x + 86, y - 12)).text = String(rows[i][0])
-		overlay.swatches.append({"from": Vector2(LEGEND_AT.x, y), "to": Vector2(LEGEND_AT.x + 72, y), "colour": rows[i][1], "arrow": rows[i][2]})
+	legend = FwFightLegend.new()
+	legend.name = "Legend"
+	frame.add_child(legend)
+	legend.setup(FRAME.x)
 	_build_boss_panels(paper, dim, you, corp, plate)
 	hand_box = HBoxContainer.new()
 	hand_box.name = "Hand"
@@ -349,13 +344,11 @@ func _on_playback_finished() -> void:
 	playback_finished.emit()
 
 
-## Call Down: the panels' numbers. Keys: enemy_name, enemy_sub, enemy_sig, integrity, shields, energy, energy_max, hand
+## Call Down: the panels' numbers. Keys: enemy_name, turn, corp_wedges, enemy_sig (the signature status), integrity, shields, energy, energy_max, hand
 ## ([{id, name, cost, kind, readings, playable}]), picked, legal_pos, reason, outcome ("win" / "lose" / ""), end_sub; FWB37: assists
 ## (FwBossModel.assist_rows), assist_picked (the class waiting for its wedge), boss (FwBossModel.boss_panel), marks (FwBossModel.marks).
 func show_hud(d: Dictionary) -> void:
-	(_labels["EnemyName"] as Label).text = String(d.get("enemy_name", ""))
-	(_labels["EnemySub"] as Label).text = String(d.get("enemy_sub", ""))
-	(_labels["EnemySig"] as Label).text = String(d.get("enemy_sig", ""))
+	header.show_state(String(d.get("enemy_name", "")), int(d.get("turn", 1)), int(d.get("corp_wedges", 0)), String(d.get("enemy_sig", "")))
 	(_labels["Integrity"] as Label).text = str(int(d.get("integrity", 0)))
 	(_labels["Energy"] as Label).text = TextDb.mark("ENERGY %d / %d") % [int(d.get("energy", 0)), int(d.get("energy_max", 0))]
 	overlay.energy = int(d.get("energy", 0))
