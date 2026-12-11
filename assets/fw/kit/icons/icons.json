@@ -1031,6 +1031,26 @@
    "name": "tag_IMMUNE_ink",
    "group": "tag_glyph",
    "use": "sprayed status dab: ink glyph"
+  },
+  {
+   "name": "wedge_NULL_ink",
+   "group": "wedge_icon",
+   "use": "our wedge: the big stencil icon (ink fill #2e2a42, no outline); jammed = #3a3a44"
+  },
+  {
+   "name": "wedge_NULL_type",
+   "group": "wedge_icon",
+   "use": "corp wedge: flat type colour #8f86ad, offset black shadow (+3,+3, 70 %)"
+  },
+  {
+   "name": "wedge_NULL_outlined",
+   "group": "wedge_icon",
+   "use": "forecast help marks / sticker icons: type colour with the ink outline"
+  },
+  {
+   "name": "wedge_NULL_white",
+   "group": "wedge_icon",
+   "use": "raw card icon, white + ink outline"
   }
  ]
 }

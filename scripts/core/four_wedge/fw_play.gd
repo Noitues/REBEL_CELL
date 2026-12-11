@@ -14,6 +14,8 @@ const TG_WEAK: String = "TG_WEAK_CORP_WEDGE"
 const TG_NONE: String = "TG_NO_TARGET"
 ## Mode card on a corp wedge -> its `sd` value (ENGINE_ORDER F rule 4; 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE).
 const MODE_SD: Dictionary = {"WALLMODE": 1, "MEDIC": 2, "TURRET": 3, "SIGMODE": 4}
+## v28: the modes a corp script entry can name (the four above and NULL = 5).
+const SCRIPT_MODE_SD: Dictionary = {"WALLMODE": 1, "MEDIC": 2, "TURRET": 3, "SIGMODE": 4, "NULL": 5}
 ## Numbers of single cards that the export keeps in the card's code, not in its levers.
 
 
@@ -87,7 +89,7 @@ static func can_play(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 	if card.plays_as == "buff" or card.target == TG_OWN:
 		if w == null or w.o != FwResolver.P:
 			return false
-		if card.converts_to != "" and card.converts_to == w.t:
+		if card.converts_to != "" and card.converts_to == w.t and w.sd == 0:
 			return false
 		if k == "TRIAGE" and (w.core or w.hp >= w.max_hp):
 			return false
@@ -198,6 +200,8 @@ static func _play0(s: FwState, c: FwContent, h: int, slot: int) -> bool:
 		s.discard_pile.append(k)
 		return true
 	if card.plays_as == "buff":
+		if card.converts_to != "" and w.sd != 0:
+			w.sd = 0   # v28: a mode card of yours ends the type the corp gave this wedge
 		# RETOOL, SPARE PARTS (v24): this wedge's type was changed this turn
 		if card.converts_to != "" and card.converts_to != w.t and (s.pk.has("RETOOL") or s.pk.has("I_SPAREPARTS")):
 			s.tk["rt%d" % slot] = 1

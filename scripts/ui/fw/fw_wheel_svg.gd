@@ -29,6 +29,7 @@ const ICON_JAM := "#1fe0ff"     ## art NF10 (designer 1A): the JAM sticker icon 
 const ICON_MARK := "#ff7f9f"    ## art NF10: the MARK sticker icon (red 40 % toward white)
 const STAT: Array[String] = ["VIRUS", "JAM", "MARK"]   ## FW.STAT, chip order
 const NEEDLES: Array[int] = [0, 4, 8]                   ## FW.NEEDLES
+const NULL_INK := "#2e2a42"   ## wedge_NULL_ink's fill (the kit's icon)
 const WEDGE_ROLES: Array[String] = ["wedge_paper", "wedge_ink", "wedge_inkPen", "wedge_st"]
 const ROLES: Array[String] = ["backdrop", "wheel_base", "wedge_paper", "wedge_ink", "wedge_inkPen", "hub", "wedge_st", "needles"]
 
@@ -163,6 +164,7 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var acts: int = int(w.get("acts", 0))
 	var flipped: bool = bool(w.get("just_taken", false))
 	var jam: bool = acts == 0 or flipped
+	var nul: bool = t == FwResolver.NULL_TYPE   # NF24: no value and no zz on a NULL wedge, its icon in the NULL ink
 	var val: String = ""
 	if not jam:
 		val = ("" if _idle(m, w) else "×2") if t == "STATUS" else str(int(w.get("value", 0)))
@@ -178,10 +180,10 @@ static func _wedge(m: Dictionary, w: Dictionary) -> Dictionary:
 	var pen := ""
 	if ours:
 		paper = "<g filter=\"url(#wvTorn%d)\"><path d=\"%s\" fill=\"%s\"/></g>" % [k4, _sector(cx, cy, a - 15.4, a + 15.4, r0 - 3, r1 + 6), wv["paper"]]
-		ink_s += spray14("ic2%d" % i, cat_icon(t, ip.x, ip.y, isz, "#3a3a44" if jam else ink, ink, true))
+		ink_s += spray14("ic2%d" % i, cat_icon(t, ip.x, ip.y, isz, NULL_INK if nul else ("#3a3a44" if jam else ink), ink, true))
 		if val != "":
 			ink_s += spray14("v2%d" % i, tx(vp.x, vp.y + 22, val, {"f": fonts["FSTEN"], "w": 900, "fs": 64, "c": "#fff", "st": ink, "sw": 10}))
-		if jam and not flipped:
+		if jam and not flipped and not nul:
 			ink_s += tx(vp.x, vp.y + 12, "zz", {"f": fonts["FPEN"], "fs": 32, "c": "#fff", "st": ink, "sw": 6})
 		ink_s += tx(hp_p.x, hp_p.y + 14, str(int(w["hp"])), {"f": fonts["FSTEN"], "w": 900, "fs": 42, "c": "#fff", "st": ink, "sw": 8})
 		pen = pen_d(_loop(hp_p.x, hp_p.y + 1, 20, 24, FwRng8.keyed("wv1lp%d" % i)), ink, 3.6)

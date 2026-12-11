@@ -26,6 +26,8 @@ static func for_wedge(bake: Dictionary, p_seed: int) -> Array[Dictionary]:
 	var overlap: int = int(FwKit.f(["drips", "root_attach_overlap_px"], 2.0))
 	var min_len: float = FwKit.f(["drips", "min_length_px"], 3.0)
 	var count: int = int(FwKit.f(["drips", "count_per_wedge"], 6.0))
+	if String(bake.get("type", "")) == FwWedgePaint.NULL_TYPE:
+		count = roundi(float(count) * FwWedgePaint.NULL_DRIP_K)   # NF24: a NULL wedge drips half as much
 	var hang: float = FwKit.f(["drips", "pool", "hang_px"], 1.2)
 	var pool_h_k: float = FwKit.f(["drips", "pool", "height_k"], 0.85)
 	var lowest := PackedInt32Array()

@@ -23,7 +23,9 @@ const THORNS: String = "THORNS"
 const CORRODE: String = "CORRODE"
 ## The mode cards in the export's order; the one on a wedge decides the type it acts as (the card's `converts_to`).
 ## Corp mode `sd` (ENGINE_ORDER F rule 4) to the type the wedge acts as: 1 WALL MODE, 2 FIELD MEDIC, 3 TURRET MODE, 4 SIGNAL MODE.
-const SD_TYPE: Dictionary = {1: DEFEND, 2: HEAL, 3: ATTACK, 4: STATUS}
+## v28: 5 = NULL, a disabled type the corp's script can put on a wedge of yours for a turn (ENGINE_ORDER N).
+const NULL_TYPE: String = "NULL"
+const SD_TYPE: Dictionary = {1: DEFEND, 2: HEAL, 3: ATTACK, 4: STATUS, 5: NULL_TYPE}
 const CONVERSION_CARDS: Array[String] = ["TURRET", "MEDIC", "WALLMODE", "SIGMODE"]
 const ARMED: String = "ARMED"
 const EVENT_ACT: String = "act"
@@ -956,6 +958,8 @@ static func activate(s: FwState, c: FwContent, i: int, o: String, ev: Array) -> 
 		return
 	s.done[i] = true
 	var inf: FwActInfo = info(s, c, i)
+	if inf.type_name == NULL_TYPE:
+		return   # v28: a NULL wedge does nothing (JAM and buffs on it are not spent)
 	if inf.bomb:
 		var kept := PackedStringArray()
 		for k in w.b:

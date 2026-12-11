@@ -4,7 +4,7 @@ extends GutTest
 ## then the scene itself is driven through the view's signals (a card picked, a wedge clicked, a refused play, SEND IT) to its end panel,
 ## and the wheel's paint re-bakes only when the board changed.
 
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_grown_cover_s1_core.json"
+const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_intake_starter_greedy_s1.json"
 const SCENE := "res://scenes/fw/fw_fight.tscn"
 
 var _f: Dictionary = {}

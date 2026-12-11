@@ -15,7 +15,7 @@ One tile = `size_1x` px of world at 1x (so a 512 tile covers 512 px of the frame
 | spray_rough_0..2 | 128 | RG | f14_sp i: freq .7, 1 oct, seed 11 + i, displacement scale 1.8 | stencil edge roughness (then blur sigma .45) |
 | spray_speck_0..2 | 256 | grey | f14_sp i: freq .5, 1 oct, seed 21 + i, alpha = clamp(13 A - 8.3) | overspray specks: tex x halo x .42, white; halo = stencil alpha dilated 2 px then blurred sigma 3.5 (bake the halo per glyph) |
 | blob_lut | 176 x 73 | grey | wvBlur sigma 16 on the paint blobs | texel (x = distance px, y = radius - 8) = alpha of a blurred disc; see 3.2 |
-| mist_ATTACK / DEFEND / HEAL / STATUS | about 200 | grey alpha | wvMist sigma 9 on the big ink category icon | ink #0b0a10, alpha = tex x .42; centred on the icon slot; clip to the paint sector |
+| mist_ATTACK / DEFEND / HEAL / STATUS / NULL | about 200 (NULL 184) | grey alpha | wvMist sigma 9 on the big ink category icon | ink #0b0a10, alpha = tex x .42; centred on the icon slot; clip to the paint sector |
 Displacement rule (the SVG feDisplacementMap, exact): `src(p) = source(p + scale * (RG(p) - 0.5))`, RG in 0..1; sample the texture at the OUTPUT pixel p, then read the source (the polygon mask) at the offset position.
 Not in the generator: the SVG filter region (-10 % .. 120 % of the bbox) clips the displaced shape; ignore it (nothing is cut in the stills).
 
@@ -24,7 +24,7 @@ Wedge i: angle a = -90 + 30 x (i + rot) deg (state.json `angle_deg`), k = i mod 
 1. **under splats** (`wedge_under`, z below the paper): 24 discs per ours wedge, see 3.1. Normal blend.
 2. **paper**: sector a +- 15.4 deg, r from R0 - 3 (143) to R1 + 6 (378), fill #f4efe2, edge displaced by torn_disp_k (scale 11). Shader: `cov = sector(p + 11 * (tex_k(uv) - .5))`, analytic sector test with 1 px smoothstep (polar r and angle from the wheel centre), alpha = cov.
 3. **paint group G** (everything 3 to 7 is one group displaced by tornp_disp_k, scale 8, and clipped to the sector a +- 14.2 deg, r R0 + 3 (149) to R1 - 2 (370)); evaluate the stack at `q = p + 8 * (tornp_k(uv) - .5)`, alpha = clip_sector(q):
-   1. base: flat type colour hues[0] (ATTACK #ff2a5f, DEFEND #1fe0ff, HEAL #34f5a0, STATUS #b052ff).
+   1. base: flat type colour hues[0] (ATTACK #ff2a5f, DEFEND #1fe0ff, HEAL #34f5a0, STATUS #b052ff, NULL #8f86ad).
    2. blobs: 10 discs (`SA.blobs` 10), each alpha = blob_lut(distance to centre, r) x opacity, `over` in list order (the generator blurs the composite of unblurred discs; per-blob LUT is the same to the eye: see proof).
    3. blot: white, alpha = blot(uv) x .28.
    4. grain: colour #3f3859, alpha = grain(uv) x .42.
@@ -34,7 +34,7 @@ Wedge i: angle a = -90 + 30 x (i + rot) deg (state.json `angle_deg`), k = i mod 
 Corp wedges are flat vector (no torn edge, no paint): refs/vector/wheel/<still>/wedge_paper_NN.svg, nothing to texture.
 
 ## 3. Placement rules (what spawns which splat; counts and spread are the generator's, positions are the port's own seeds)
-`rng` below = the port's seeded stream; all `R()` are uniform 0..1; hues = WHUE[type] (ATTACK #ff2a5f #ff7a1a #ff3fc0 #ffd21f; DEFEND #1fe0ff #3a6bff #5af0c8 #a64dff; HEAL #34f5a0 #c6ff2e #1fc8ff #ffe23a; STATUS #b052ff #ff3fc0 #4d5bff #1fe0ff).
+`rng` below = the port's seeded stream; all `R()` are uniform 0..1; hues = WHUE[type] (ATTACK #ff2a5f #ff7a1a #ff3fc0 #ffd21f; DEFEND #1fe0ff #3a6bff #5af0c8 #a64dff; HEAL #34f5a0 #c6ff2e #1fc8ff #ffe23a; STATUS #b052ff #ff3fc0 #4d5bff #1fe0ff; NULL #8f86ad #a59db9 #7f7c92 #9890b2, see the NULL note below).
 ### 3.1 splat cluster = `splatWV(x, y, rad, hues, n)`
 n discs: angle t = R() x 2pi, distance d = rad x (.3 + R() x R() x 1.4), radius r = .8 + R() x R() x 5, colour hues[floor(R() x 4)], alpha .6 + R() x .4. Sprite `disc` (refs/atlas), tinted.
 Static per ours wedge (always drawn, under the paper): outer cluster at `P(R1 + 18, a + (R() - .5) x 20)`, rad 30, n 14; inner cluster at `P(R0 - 14, a + (R() - .5) x 20)`, rad 22, n 10 (P(r, deg) = centre + r x (cos, sin)). Placement lists: `placements` in each `<still>_state.json` (role `wedge_under`).
@@ -49,6 +49,9 @@ q < .42: ring speck r = 2 + R() x 5.5, fill hues[floor(R() x 4)], white stroke a
 - corp stamp / THREAT: `stamp3` (ring + glyph, filter wvTornP, red #ff2a4a) at the status chip; corp scan / flash / hit arcs and rings are lighting (state.json `sendit_lighting`), not sprites.
 - spin (wv5): per ours wedge `F5.flecks` 7 flecks flung past the rim (width 2.2 + R() x 2.8, hue random of 4, fly .085 x speed, cap 150 px, then fade); 3 smears and the wet streaks are the drip pass (port_params.json `drips`). Not present in the five stills (spin end shows none).
 Placement lists carry id, sprite, x, y, scale (radius / length px, `scale_xy` for rects), rot_deg, colour, outline, blend (normal | add), alpha (effective), z (role order x 100000 + document order), role, wedge, class (splat_disc, ring, spark_line, stamp, blob, rect, text, shape, glow, polyline_or_sector). `polyline_or_sector` rows have no sprite: long outlines (beams, sector flashes) are in the layer SVGs and in `sendit_lighting`.
+
+### NULL wedge (fifth type, NF24; designer 2026-12-10 "A, muted spray")
+A NULL wedge uses the same stack as 2 to 4 with these numbers (hues in 3 above; `whue_NULL.json` in fw1 nf23_kit/A has them as data): **8 blobs** (not 10), **20 specks** (not 46), **drips x0.5**, **under-splat x0.6** (3.1 cluster scale), base = hues[0] #8f86ad, grain .42 and blot .28 unchanged. Icon: `refs/icons/{svg,png1x,png2x}/wedge_NULL_{ink,type,outlined,white}` (ring r 38 / 27 + 45 degree bar, ink **#2e2a42**; outlined / white stroke 9; type = #8f86ad); mist `refs/textures/mist_NULL(@2x).png` (184 px, icon 122.7 px, ink #0b0a10 x .42, listed in mist.json). **No value number and no zz are drawn** on a NULL wedge. The hp ring and the status stickers are kept (default; designer to confirm). Regenerate: fw1 `tools/art_pipeline/fourwedge/nf24_kit.py`.
 
 ## 4. f14 spray stencil (numbers and icons on the wedges and the cards)
 Per glyph, key hash h = fold of `h x 31 + char` (start 7), i = h mod 3: (1) a = glyph alpha x spray_patch_i(uv); (2) displace a by spray_rough_i, scale 1.8; blur sigma .45 (soft); (3) specks = spray_speck_i x halo, white, alpha x .42 (halo = glyph alpha dilated 2 px then blurred sigma 3.5); (4) draw specks under the soft glyph.
