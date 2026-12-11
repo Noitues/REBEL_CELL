@@ -94,9 +94,21 @@ func _choice_move() -> String:
 		var rm: String = _retry_raid_move()
 		if rm != "":
 			return rm
+	if c.screen == BCampaignState.SCREEN_FIGHT and gs.ss != null and gs.ss.fw != null and not gs.ss.fw.is_over():
+		return _fw_assist_move()
 	if c.screen == BCampaignState.SCREEN_FIGHT and c.fight != null and c.fight.outcome == "":
 		return _assist_move()
 	return ""
+
+
+## FWB37: the four-wedge fight's bench assist, at the first legal moment (classes in id order, slots ascending, as FwBoss lists them).
+func _fw_assist_move() -> String:
+	var a: FwStreetAdapter = gs.ss.fw
+	var list: Array = FwBoss.assists(a.state, a.content)
+	if list.is_empty():
+		return ""
+	_count("assist")
+	return FwStreetAdapter.assist_move(String((list[0] as Dictionary)["a"]), int((list[0] as Dictionary)["i"]))
 
 
 ## True while the fight on screen (Takeover or four-wedge) has no outcome.

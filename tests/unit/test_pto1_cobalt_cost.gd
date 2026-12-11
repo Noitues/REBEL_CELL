@@ -30,7 +30,7 @@ func test_cost_pen_is_the_cobalt_number_alone() -> void:
 
 
 func test_hq_crew_panel_has_no_stash_door() -> void:
-	BCampaignSession.roster_rule_override = 0  # PV2: the page's start keeps the RECRUIT door
+	BCampaignSession.roster_rule_override = 0
 	var g := BCampaignSession.new_campaign(2)
 	g.move("op:" + g.cr.op_classes[0])
 	g.move("op:" + g.cr.op_classes[1])
@@ -42,7 +42,7 @@ func test_hq_crew_panel_has_no_stash_door() -> void:
 	holder.add_child(screen)
 	screen.setup(g)
 	assert_null(screen.find_child("Door_STASH", true, false), "no STASH door")
-	assert_not_null(screen.find_child("Door_RECRUIT", true, false), "RECRUIT stays")
+	assert_null(screen.find_child("Door_RECRUIT", true, false), "M11HQ (HQ9): no RECRUIT door; recruiting is a netrun-complete reward")
 	assert_not_null(screen.find_child("Door_ARCHIVE", true, false), "PNA1 NB2: the TALENTS door is the ARCHIVE")
 	var asked: Array = []
 	screen.tab_requested.connect(func(t: String) -> void: asked.append(t))

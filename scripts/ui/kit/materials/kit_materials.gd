@@ -52,6 +52,10 @@ const ALL: Dictionary = {
 	&"fx_page_turn": {"component": "FxPlayer", "tier": T2,
 		"shaders": ["res://shaders/kit/fx_page_turn.gdshader"],
 		"motions": []},
+	# FWB39: the talent wheel's ballpoint ink (TalentWheelView). Static shader (no clock).
+	&"talent_wheel_ink": {"component": "TalentWheelView", "tier": T0,
+		"shaders": ["res://shaders/kit/talent_wheel_ink.gdshader"],
+		"motions": []},
 }
 
 
