@@ -20115,3 +20115,15 @@ kit-shape stand-in.
 - **Ruled out (no change in the count):** emptying every `static var` Dictionary / Array of `scripts/city3d`; clearing the prefetch jobs' recordings and `out`; freeing the game root and running frames before quit (b_capture); fetching every outstanding warm-up request at exit (27 -> 17 at the title, 83 -> 77: within the loader-thread noise, not kept).
 - **Guard:** `tools/run_tests.py` already fails a shard on an "ObjectDB instances leaked at exit" line (it caught the probe), so the headless suite holds at 0. The windowed floor (title 17-27, capture pack ~80) is the engine's.
 - **Q (designer):** the only way to 0 windowed is warming the screens with synchronous `load()` (one hitch per screen, the PERF4 stall the threaded warm-up removed). Not done: it is a behavior change. A report upstream with the 3-leak repro is the other option.
+
+## 2026-12-11: Crew cap, gate start, combat backdrop order (designer)
+1. Crew cap: "Keep 6 (4 active + 2 benched)". roster_cap 6, active_max 4 stay; CREW n/6 on the screens is right (SMALL1 S5).
+2. Gate: "Start the gate (Machine is not quiet though, and I will ask for a pause in a couple hours)". Order on a busy
+   machine: the exported Windows build played end to end by the bot first, then one playtester batch, then the single
+   full suite last (rerun-alone verdicts if a shard times out under load). Everything stops at the designer's pause.
+3. Art lane: "No combat backdrop yet, need to resolve the cinematic zoom in, netrun street look, 3d modeled rooms, and
+   then we can talk about combat backdrop when we have something to show." Audit M7 (fights on black) waits behind those
+   three. Start now: the dense workshop weapon cards (S4) and the fight header / forecast legend in small caps (S6),
+   both with art-pass.
+4. Windowed exit leaks (LEAK1): left as they are (engine loader, exit only); a synchronous warm-up would bring back the
+   screen hitch.
