@@ -284,7 +284,7 @@ static func paint_texture(assign: Dictionary) -> Texture2D:
 
 static func _key(assign: Dictionary) -> String:
 	var ks: Array = assign.keys()
-	ks.sort()
+	IdSort.sort_ids(ks)
 	var parts: PackedStringArray = []
 	for k in ks:
 		parts.append("%s=%s" % [k, key_of(String(assign[k]))])

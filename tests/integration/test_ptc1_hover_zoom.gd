@@ -102,6 +102,9 @@ func test_a_click_on_a_site_launches_the_netrun() -> void:
 	var v := game.view as MapView
 	var id: String = _launchable(gs)
 	v.click_site(id)
+	# FWB36: the first street of a four-wedge campaign opens with the guided fight; SKIP goes on to the street.
+	assert_eq(gs.c.screen, BCampaignState.SCREEN_FIGHT, "the click starts the netrun: the guided first fight comes first")
+	assert_true(bool(gs.move(StreetSession.MOVE_SKIP)["ok"]))
 	assert_eq(gs.c.screen, BCampaignState.SCREEN_NETRUN, "the click selects the site and starts the netrun")
 
 
