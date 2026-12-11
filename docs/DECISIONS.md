@@ -6383,3 +6383,10 @@ sheet D:/rc_tmp/critic/nf36/sheet.png):
 - 1B: BOMB kind (SHAPED CHARGE) = NF36 option B, dynamite bundle with lit fuse and timer; baked into the workshop kit.
 - 2 not answered: default taken, designer to confirm: the GATE boom arm is lifted at an angle so it reads as a barrier
   (one connected piece kept).
+
+## 2026-12-11 Designer: gate sticker = NF35 lifted arm + a joining base
+Designer's words:
+> for the gate lift it, just add the base so its connected
+
+- GATE = the NF35 boom barrier with the arm lifted (housing, raised striped arm, far post), with a ground base joining
+  the housing and the post, so it is one connected sticker. Replaces the "default, designer to confirm" gate note above.
