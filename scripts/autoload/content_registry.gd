@@ -202,8 +202,11 @@ func _collect_resource_paths(root: String) -> PackedStringArray:
 		var full := root.path_join(name)
 		if dir.current_is_dir():
 			paths.append_array(_collect_resource_paths(full))
-		elif RESOURCE_EXTENSIONS.has(name.get_extension()):
-			paths.append(full)
+		else:
+			## An exported build lists a remapped resource as `<file>.tres.remap`: load it by its source name.
+			var listed: String = name.trim_suffix(".remap")
+			if RESOURCE_EXTENSIONS.has(listed.get_extension()):
+				paths.append(root.path_join(listed))
 		name = dir.get_next()
 	dir.list_dir_end()
 	paths.sort()

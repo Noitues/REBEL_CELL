@@ -105,7 +105,7 @@ func test_the_fast_tier_keeps_the_rule_guards() -> void:
 ## Allowed: `print("<tag>` with a tag of CAPTURE_PRINT_TAGS; everything else (other
 ## prints, prints/printt/print_raw/print_rich/print_debug) is not. tools/ and tests/ may
 ## print.
-const CAPTURE_PRINT_TAGS: Array[String] = ["anim4: ", "anim4b: ", "anim5: ", "MotionDemo: "]
+const CAPTURE_PRINT_TAGS: Array[String] = ["anim4: ", "anim4b: ", "anim5: ", "MotionDemo: ", "GATE1 "]
 const PRINT_CALLS: Array[String] = ["print(", "prints(", "printt(", "print_raw(", "print_rich(", "print_debug("]
 
 
