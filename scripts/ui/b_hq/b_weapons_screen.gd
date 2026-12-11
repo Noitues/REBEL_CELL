@@ -22,24 +22,17 @@ const CARD_GAP := Vector2(26, 16)
 const ROSTER := Rect2(800, 70, 470, 616)
 const ROW_H := 126.0
 const ROW_BUST := Vector2(70, 96)
-const BAR_STEPS := 6
 ## A sold offer stays on the board, faded to this alpha.
 const SOLD_ALPHA := 0.45
-## The card's foot the text keeps clear for the price tag and the need note (px).
-const TAG_CLEAR := 44.0
 ## The SOLD slip in place of a sold offer's BUY: its tilt (rad) and its text width (px).
 const SLIP_TILT := -0.03
 const SLIP_W := 260.0
-const BAR_CELL := Vector2(12, 8)
 ## The family filter row shows when the shown station stocks more weapons than this (A-152); its row costs FILTER_ROW px.
 const FILTER_OVER := 6
 const FILTER_ROW := 30.0
 const FAMILIES: Array[String] = ["AUTO", "HEAVY", "BLAST", "BUILD", "TECH"]
 const TILE := Vector2(46, 38)
 const LOCK_TILE := Vector2(34, 22)
-## CO2-b7: where a weapon card's price tag knot hangs (in from the right edge, up from the foot).
-const TAG_KNOT_IN := 96.0
-const TAG_KNOT_UP := 58.0
 
 ## View selections: the station, the picked offer (kind KIND_W / KIND_D and index; -1 = none) and the buyer.
 var station: String = ""
@@ -198,16 +191,9 @@ func _filters(p: Control) -> void:
 		x += b.get_combined_minimum_size().x + 6.0
 
 
-func _card(p: Control, it: Array, at: Vector2) -> void:
-	if FwWeaponCardModel.has_art(String(it[2])):
-		_sticker_card(p, it, at)
-	else:
-		_plain_card(p, it, at)
-
-
 ## WS1 (art NF34-NF36): the offer as a die-cut sticker in the shape of its kind (FwWeaponCard). The numbers come from the weapon / device content,
 ## the price is the market price the armory rolled, `need` = the price when the credits do not reach it (the rules' WHY_CREDITS "need"), else 0.
-func _sticker_card(p: Control, it: Array, at: Vector2) -> void:
+func _card(p: Control, it: Array, at: Vector2) -> void:
 	var k: String = it[2]
 	var is_w: bool = String(it[0]) == BCampaignArmory.KIND_W
 	var res: Resource = (gs.RK.weapons.get(k) as Resource) if is_w else (gs.RK.devices.get(k) as Resource)
@@ -227,121 +213,6 @@ func _sticker_card(p: Control, it: Array, at: Vector2) -> void:
 		index = ii
 		refresh())
 	p.add_child(card)
-
-
-## An offer the kit has no sticker for (orbit, pod: not stocked by the market): the old panel card.
-func _plain_card(p: Control, it: Array, at: Vector2) -> void:
-	var k: String = it[2]
-	var is_w: bool = String(it[0]) == BCampaignArmory.KIND_W
-	var on: bool = String(it[0]) == kind and int(it[1]) == index
-	var sold: bool = it[4]
-	var w: BWeaponData = gs.RK.weapons.get(k) if is_w else null
-	var family: String = (w.type_tags[0] if w != null and not w.type_tags.is_empty() else (tr("DEVICE") if not is_w else "")).to_upper()
-	var band_col: Color = _family_color(family)
-	var b := Button.new()
-	b.name = "Offer_%s_%d" % [it[0], it[1]]
-	b.position = at
-	b.size = CARD
-	var edge: Color = BHqLook.ACTIVE if on else BHqLook.CARD_EDGE
-	b.add_theme_stylebox_override("normal", BHqLook.box(BHqLook.CARD, edge, BHqLook.RING_PX if on else BHqLook.EDGE_PX))
-	b.add_theme_stylebox_override("hover", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, BHqLook.RING_PX))
-	b.add_theme_stylebox_override("pressed", BHqLook.box(BHqLook.CARD, BHqLook.ACTIVE, BHqLook.RING_PX))
-	var kk: String = it[0]
-	var ii: int = it[1]
-	b.pressed.connect(func() -> void:
-		kind = kk
-		index = ii
-		refresh())
-	if sold:
-		b.modulate = Color(Palette.NO_TINT, SOLD_ALPHA)
-	p.add_child(b)
-	var band := ColorRect.new()
-	band.color = band_col
-	band.position = Vector2(6, 6)
-	band.size = Vector2(CARD.x - 12.0, 74)
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(band)
-	var fam := BHqLook.text(family, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
-	fam.position = Vector2(12, 10)
-	b.add_child(fam)
-	var res0: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
-	var rar: String = String(res0.get("rarity")) if res0 != null and res0.get("rarity") != null else ""
-	var stl := BHqLook.text(BHqLook.stars(1) + ("  " + rar.to_upper() if rar != "" else ""), Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.INK)
-	stl.name = "Rarity"
-	stl.position = Vector2(CARD.x - 12.0 - stl.get_minimum_size().x, 8)
-	b.add_child(stl)
-	var pic: Control = BHqLook.icon(gs.RK, k, not is_w, Vector2(CARD.x - 20.0, 52), Palette.PAPER)
-	pic.name = "Pictogram"
-	pic.position = Vector2(10, 24)
-	b.add_child(pic)
-	var nm := BHqLook.text((weapon_name(k) if is_w else device_name(k)).to_upper(), Palette.display(), UiTheme.font_px(UiTheme.TITLE), Palette.TEXT_HI)
-	nm.position = Vector2(10, 84)
-	nm.size = Vector2(CARD.x - 20.0, 0)
-	nm.clip_text = true
-	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nm.size = Vector2(CARD.x - 20.0, 0)
-	b.add_child(nm)
-	var y: float = 116.0
-	if w != null:
-		for row in [[tr("DMG"), w.damage], [tr("SHOTS"), w.shots], [tr("REACH"), w.reach]]:
-			_bar(b, Vector2(10, y), String(row[0]), int(row[1]), band_col)
-			y += 16.0
-	var d: Resource = (w as Resource) if w != null else gs.RK.devices.get(k)
-	var full: String = TextDb.t(d, "text") if d != null else ""
-	var cpx: int = UiTheme.font_px(UiTheme.CAPTION)
-	var room: float = CARD.y - y - TAG_CLEAR - 2.0
-	var txt := BHqLook.text(FitText.whole_sentences(full, Palette.body(), cpx, CARD.x - 20.0,
-		maxi(1, int(room / maxf(Palette.body().get_height(cpx), 1.0)))), Palette.body(), cpx, Palette.TEXT_MID, true)
-	UiTip.note(b, full)
-	txt.position = Vector2(10, y + 2.0)
-	# CO2-b2: the whole text, wrapped (no "..."); it ends above the price tag
-	txt.size = Vector2(CARD.x - 20.0, CARD.y - y - TAG_CLEAR)
-	b.add_child(txt)
-	var price: int = it[3]
-	# CO2-b7: the price is a kraft tag (the kit's KraftTag) hung on the card's foot; SHORT (faded, no red) when the credits refuse it
-	var tag := KraftTag.new((tr("$%d") % price).to_upper(), absi(("%s_%d" % [it[0], it[1]]).hash()),
-		KraftTag.State.SOLD if sold else (KraftTag.State.SHORT if gs.c.credits < price else KraftTag.State.OK))
-	tag.name = "PriceTag_%s_%d" % [it[0], it[1]]
-	tag.position = at + Vector2(CARD.x - TAG_KNOT_IN, CARD.y - TAG_KNOT_UP) - tag.tie_point()
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(tag)
-	if not sold and gs.c.credits < price:
-		var strike := PencilNote.new(needs_words(price), Palette.PENCIL_THREAT, -0.08)
-		strike.position = at + Vector2(8, CARD.y - 30.0)
-		# CO2-b1 (A-210): the shortfall shows on the hovered or picked card only (the price tag is the standing state)
-		strike.visible = on
-		strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.mouse_entered.connect(func() -> void: strike.visible = true)
-		b.mouse_exited.connect(func() -> void: strike.visible = on)
-		p.add_child(strike)
-
-
-func _bar(parent: Control, at: Vector2, word: String, n: int, col: Color) -> void:
-	var l := BHqLook.text(word, Palette.mono(), UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_LO)
-	l.position = at + Vector2(0, -3)
-	parent.add_child(l)
-	var cells := Control.new()
-	cells.position = at + Vector2(56, 0)
-	cells.size = Vector2(BAR_STEPS * (BAR_CELL.x + 2.0) + 24.0, BAR_CELL.y)
-	cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cells.draw.connect(func() -> void:
-		for i in BAR_STEPS:
-			cells.draw_rect(Rect2(i * (BAR_CELL.x + 2.0), 0, BAR_CELL.x, BAR_CELL.y), col if i < n else Palette.DESK_METAL)
-		cells.draw_string(Palette.mono(), Vector2(BAR_STEPS * (BAR_CELL.x + 2.0) + 6.0, BAR_CELL.y + 1.0), "-" if n < 0 else str(n),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(UiTheme.CAPTION), Palette.TEXT_HI))
-	parent.add_child(cells)
-
-
-## A weapon family's band color (the raid look's role colors; unknown families: the net cyan).
-static func _family_color(f: String) -> Color:
-	match f:
-		"HEAVY": return Palette.ROUTE_ELITE
-		"TECH": return Palette.NEON_VIOLET
-		"BUILD": return Palette.RESIST_GOLD.darkened(0.25)
-		"BLAST": return Palette.CELL_PINK
-		"AUTO": return Palette.ROUTE_FIGHT.darkened(0.3)
-		"DEVICE": return Palette.CORP_SOLACE.darkened(0.35)
-	return BHqLook.cyan().darkened(0.3)
 
 
 func _roster(p: Control, S: Dictionary) -> void:

@@ -167,7 +167,7 @@ func _draw() -> void:
 	_badges(LO)
 	_price_tag(LO)
 	if need > 0:
-		_poor_strip()
+		_poor_strip(K)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -380,8 +380,6 @@ func _diagram(o: Vector2) -> void:
 	var fc: Color = FwKit.col(String((FwKit.json(FwWeaponCardModel.FAMILIES_REL)["colours"] as Dictionary)[family]))
 	var ink: Color = _c("ink")
 	var amb: Color = _c("amber")
-	## The kit's compositor writes these cells translucent into the tag (PIL RGBA), so the dark workshop shows through: drawn opaque over that dark.
-	var under: Color = _c("see_through")
 	var s: Dictionary = _spec
 	if s.is_empty():
 		return
@@ -395,9 +393,9 @@ func _diagram(o: Vector2) -> void:
 		cell.call(float(c[0]), float(c[1]), _c("road"), 0.5)
 	var reach: Array = s.get("reach", [])
 	for c: Array in reach:
-		cell.call(float(c[0]), float(c[1]), under.lerp(fc, float(D["reach_alpha"]) / 255.0), 0.0)
+		cell.call(float(c[0]), float(c[1]), Color(fc, float(D["reach_alpha"]) / 255.0), 0.0)
 	for c: Array in s.get("blast", []):
-		cell.call(float(c[0]), float(c[1]), under.lerp(amb, float(D["blast_alpha"]) / 255.0), 0.0)
+		cell.call(float(c[0]), float(c[1]), Color(amb, float(D["blast_alpha"]) / 255.0), 0.0)
 	if not reach.is_empty():
 		var x0: float = 99.0
 		var y0: float = 99.0
@@ -575,8 +573,9 @@ func _price_tag(LO: Dictionary) -> void:
 		float(Pr["rim"]))
 
 
-## The hazard strip "NEED n CREDITS": the kit's tile tiled over a bar, a yellow window, the words in Anton ink, tilted.
-func _poor_strip() -> void:
+## The hazard strip "NEED n CREDITS": the kit's tile tiled over a bar, a yellow window, the words in Anton ink, tilted. Its centre and angle
+## are the kind's own anchor (`kinds.K.strip` = [x, y, angle_deg counter-clockwise], card px), clear of banner, number and glyph.
+func _poor_strip(K: Dictionary) -> void:
 	var Po: Dictionary = cp()["poor"]
 	var ss: int = int(cp()["text_supersample"])
 	var f: Font = FwKit.font_for("Anton")
@@ -584,16 +583,17 @@ func _poor_strip() -> void:
 	var tw: float = f.get_string_size(need_text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(fpx * ss))).x / ss
 	var sw: float = tw + float(Po["strip_pad"])
 	var sh: float = float(Po["strip_h"])
-	var at: Array = Po["strip_at"]
+	var at: Array = K["strip"]
+	var ang: float = float(at[2])
 	var tile: Texture2D = _tex("hazard/png2x/tile.png")
-	_xf(Transform2D(deg_to_rad(-float(Po["strip_rot_deg"])), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
+	_xf(Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
 	var half := Vector2(sw, sh) * 0.5
 	if tile != null:
-		draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(deg_to_rad(-float(Po["strip_rot_deg"])), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))) * Transform2D(0.0, Vector2(0.5, 0.5), 0.0, -half))
+		draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))) * Transform2D(0.0, Vector2(0.5, 0.5), 0.0, -half))
 		draw_texture_rect(tile, Rect2(Vector2.ZERO, Vector2(sw, sh) * 2.0), true)
-	_xf(Transform2D(deg_to_rad(-float(Po["strip_rot_deg"])), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
+	_xf(Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
 	var ins: Array = Po["strip_inset"]
 	draw_rect(Rect2(-half + Vector2(float(ins[0]), float(ins[1])), Vector2(sw - float(ins[0]) - float(ins[2]), float(ins[3]) - float(ins[1]))), _c("hazard"))
 	draw_rect(Rect2(-half, Vector2(sw, sh)), _c("ink"), false, float(Po["strip_border"]))
 	_xf(Transform2D.IDENTITY)
-	_text("Anton", fpx, need_text, float(at[0]), float(at[1]) + 0.5, _c("ink"), 0.0, 0.0, float(Po["strip_rot_deg"]))
+	_text("Anton", fpx, need_text, float(at[0]), float(at[1]) + 0.5, _c("ink"), 0.0, 0.0, ang)
