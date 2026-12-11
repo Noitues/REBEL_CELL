@@ -20196,3 +20196,23 @@ Direction notes from the designer, same message (to be refined in later sheets):
    Godot.
 6. Three zoom levels on one city: city view, raid zoom into a real site, and netrun zoom into the SAME site, sharing the
    cinematic zoom code and the pre-tested site set whatever the campaign seed.
+
+## 2026-12-11: Raid breach, sheet 3 rulings (designer, raid design partner session)
+Planning only; spec in docs/design/raid_breach/BREACH_SPEC.md (draft).
+- Information: no perfect forecast. "Like Guildrun we know the stats of all the things, but doing the math and
+  simulation in your head is beyond. So you build perceived gains in stats and combos and watch the thing run out."
+  All stats shown; no outcome preview (keeps the forecast dev-only).
+- Netrun and site are one place: "By definition we netrun hack sites ... The netrun is the street lead up to the site
+  ending with the actual site being hacked." The standing rule "a netrun is one straight street" holds; the street ends
+  at the preset site, and the raid zooms on that same lot.
+- City generator rework for preset sites accepted: "Godot is going to be hit anyway, and the current city needed work
+  anyway."
+- Q1 "A": our pieces use the wheel's exact four types, ATTACK / DEFEND / HEAL / STATUS.
+- Q2 "A": each operative brings a small kit of its class's types, growing with level.
+- Q3 "A": an operative stands on a pad and changes pieces within its reach (class sets the type, talents change how).
+- Q4 "A": no strict counter cycle; each type does its job and the corp mix decides what is valuable.
+- Q5: re-place between waves. "Torn on this one. I would like waves to come from different paths and such. But then
+  finding one solution to it seems unlikely, which means HQ dmg is inevitable, which I dont love. So lets spec up option
+  B and adjust later if it isnt working."
+- Q6 "A": netrun street ends at the preset site; raid zooms on the same lot.
+- Q7 "A": no shop in the raid. "So instead of a shop we use netruns to grow the operatives by experience and talents."
