@@ -141,16 +141,11 @@ func _find_in_overlay(m: String) -> Button:
 ## SC1: recruit, weapons (STASH / armories, +SLOT, merges) and talents live on the HQ screens behind the map's CREW
 ## door (tabs RECRUIT / WEAPONS / TALENTS); the HQ upgrades behind `OpenHq`. Same doors as test_b_campaign_mouse.
 func _through_doors(v: Control, m: String) -> Button:
-	var door: Button = v.find_child("DoorCrew", true, false)
+	# M11HQ: the workshop is WEAPONS + DOSSIER; the map's MARKET door opens the WEAPONS tab (armory buys, city merges)
+	var door: Button = v.find_child("DoorMarket", true, false)
 	if door != null:
 		door.pressed.emit()
-		for t in ["Tab_RECRUIT", "Tab_WEAPONS", "Tab_TALENTS"]:
-			if not (game.overlay is BWorkshopScreen):
-				break
-			var tb: Button = game.overlay.find_child(t, true, false)
-			if tb == null:
-				break
-			tb.pressed.emit()
+		if game.overlay is BWorkshopScreen:
 			var b: Button = _find_in_overlay(m)
 			if b != null:
 				return b

@@ -69,8 +69,10 @@ const TALENT_FAMILY_PX := 12
 ## The talent families in page order (the kit's four; OTHER holds a talent with no tag), and the family of a wheel tag.
 const FAMILY_OTHER := "OTHER"
 const FAMILY_ORDER: Array[String] = ["ATTACK", "DEFEND", "HEAL", "STATUS", FAMILY_OTHER]
-const TAG_FAMILY := {"DAMAGE": "ATTACK", "SNIPE": "ATTACK", "BOMBARD": "ATTACK", "SHRED": "ATTACK", "BLOCK": "DEFEND", "SLOW": "DEFEND",
-	"MEND": "HEAL", "SUPPORT": "STATUS", "ECON": "STATUS", "KIT": "STATUS"}
+## The family of a wheel tag for a talent the kit does not draw (data: the kit folder's tag_family.json).
+const TAG_FAMILY_JSON := "res://assets/fw/kit/talent_wheel/tag_family.json"
+## The strings.csv key of the page's title (a label key, not a content id).
+const TITLE_KEY := "ARCHIVE"
 ## The spray's blobs: [offset x, offset y, radius] as shares of the art box, painted in the family's paint palette.
 const SPRAY_BLOBS: Array = [[0.0, 0.0, 0.46], [-0.12, -0.1, 0.34], [0.14, 0.12, 0.3]]
 const SPRAY_ALPHA := 0.9
@@ -107,7 +109,7 @@ func tab() -> String:
 
 
 func _title() -> String:
-	return tr("ARCHIVE")
+	return tr(TITLE_KEY)
 
 
 func _subtitle() -> String:
@@ -283,7 +285,18 @@ static func talent_family(id: String, tag: String = "") -> String:
 	if kit != "":
 		return kit
 	var t: String = tag if tag != "" else String(TalentWheel2.row(PerkArt.key_of(id)).get("tag", ""))
-	return String(TAG_FAMILY.get(t, FAMILY_OTHER))
+	return String(_tag_family().get(t, FAMILY_OTHER))
+
+
+static var _tag_family_cache: Dictionary = {}
+
+
+static func _tag_family() -> Dictionary:
+	if _tag_family_cache.is_empty():
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(TAG_FAMILY_JSON))
+		if j is Dictionary:
+			_tag_family_cache = (j as Dictionary).get("tags", {})
+	return _tag_family_cache
 
 
 ## M11HQ: the family's word on the page.
