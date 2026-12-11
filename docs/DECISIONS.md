@@ -6342,3 +6342,15 @@ sheets D:/rc_tmp/critic/nf31/sheet.png, nf29/sheet.png):
 - 2: render only (NF33): weapon / device cards as icon-shaped die-cut stickers like the combat cards (the outline is the
   weapon's silhouette, thick white rim, big number, tilted name), the grid diagram on a small taped paper tag. No red
   family colour (EXPLOSIVE moves off red); TECH vs AUTO must differ in silhouette.
+
+## 2026-12-11 Designer: weapon cards = NF33 silhouette stickers, refine then kit (NF34)
+Designer's words (answer to "Weapon cards: refine the silhouettes, then build the kit?", sheet D:/rc_tmp/critic/nf33/sheet.png):
+> Refine, then kit
+
+- Workshop weapon / device cards = NF33 die-cut silhouette stickers (fw1 7471f4d34): outline = the weapon's shape by
+  kind (~14 kinds + a small glyph per weapon), family colour + halftone, big DMG number, SHOTS / REACH badges, tilted name
+  banner, grid diagram on a taped paper tag, full text on hover; EXPLOSIVE = #ffd21f (no red); states hover / selected
+  (acid outline) / can't afford (grey + yellow hazard strip "NEED n CREDITS").
+- Refine before the kit: cleaner, more recognisable silhouettes (tesla coil, shotgun with stock, lane gun drum), no dark
+  rectangle slot panel behind the sticker, badge labels legible at 1x.
+- Then NF34 kit for the port covering every workshop weapon and device.
