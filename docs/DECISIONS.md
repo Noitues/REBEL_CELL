@@ -6365,3 +6365,12 @@ Designer's words (after the NF34 sheet D:/rc_tmp/critic/nf34/sheet.png, asked "S
   all the same rightward diagonal.
 - Devices: BARRICADE (WALL) stays. Thermite trap (BOMB) and the BOX devices (decoy, beacon, repair drone, gate, lure,
   sentry, tar) get their own, less boxy silhouettes.
+
+## 2026-12-11 Designer: weapon stickers, bomb redo, gate / lure one piece (NF36)
+Designer's words (after the NF35 sheet D:/rc_tmp/critic/nf35/sheet.png, asked "Send the weapon card kit to the game now?"):
+> Bomb pciture is bad, iterate more.
+> Gate and Lure pictures are not connected, it should be on cohesive sticker
+
+- Not sent to the port yet. BOMB kind (shaped charge) redone: several options on a sheet, designer picks.
+- GATE and LURE: one connected die-cut sticker each (no floating parts). Rule for all kinds: a sticker silhouette is one
+  connected shape; the kit check enforces it.
