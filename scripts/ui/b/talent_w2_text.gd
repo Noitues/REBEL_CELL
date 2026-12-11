@@ -4,9 +4,13 @@ extends RefCounted
 ## string goes through TextDb.ui with the row's own text as the fallback (the rows are imported content). A view helper: no state.
 
 
-## The sticker's name ("" for an id that is no wheel2 sticker).
+## The sticker's name ("" for an id that is no wheel2 sticker). FWB43 (art NF30): a CROSS-TRAINED copy shows its signature's name (the
+## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Holds ... at half strength").
 static func name_of(id: String) -> String:
 	var r: Dictionary = TalentWheel2.row(id)
+	var sig: String = TalentWheel2.cross_of(id)
+	if sig != "" and not TalentWheel2.row(sig).is_empty():
+		return name_of(sig)
 	return TextDb.ui("w2.%s.name" % id, String(r.get("display_name", id))) if not r.is_empty() else id
 
 

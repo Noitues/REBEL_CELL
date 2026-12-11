@@ -35,8 +35,11 @@ func test_every_talent_once_with_a_family_grouped() -> void:
 		last = fi
 	for id in d.gs.RK.talents:
 		assert_true(seen.has(String(id)), "the raid talent %s is listed" % id)
+	var keys: Dictionary = {}  # FWB43: 73 kit talents; most are raid talents (listed under their own id), the rest come from the kit
+	for id in seen:
+		keys[PerkArt.key_of(String(id))] = true
 	for key in TalentWheelLook.talents():
-		assert_true(seen.has("b_talent_" + key.to_lower()), "the kit talent %s is listed" % key)
+		assert_true(keys.has(key), "the kit talent %s is listed" % key)
 		assert_eq(BDossierScreen.talent_family("b_talent_" + key.to_lower()), TalentWheelLook.family_of(key), "%s keeps the kit's family" % key)
 
 

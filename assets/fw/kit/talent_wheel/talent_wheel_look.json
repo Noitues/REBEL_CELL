@@ -1,5 +1,5 @@
 {
- "version": "nf22",
+ "version": "nf30",
  "look": "B (graffiti tags on painted thin rings), NF21 C-blended spray (designer 2026-12-10)",
  "seed": 31,
  "units": "game px at 1x, origin = wheel centre, y down. Every png is 2x (1 game unit = 2 png px). A layer png carries x, y = its top-left corner in game units, w, h = png size in px; draw it at (x, y) with size (w / 2, h / 2).",
@@ -156,6 +156,441 @@
    "family": "STATUS",
    "why": "MARK moves to the next wedge (status)",
    "rule": "When you take a marked corp wedge, the MARK it still holds moves to the next corp wedge clockwise."
+  },
+  "AP": {
+   "name": "AP ROUNDS",
+   "family": "ATTACK",
+   "why": "hits ignore shields: more damage gets through",
+   "rule": "Your payload hits ignore shields, ADAPT and dampening on corp wedges.",
+   "kind": "MAJOR"
+  },
+  "BANK": {
+   "name": "BANKER",
+   "family": "HEAL",
+   "why": "credits after a run: economy",
+   "rule": "While benched: after any netrun or raid, gain 4 credits. Its bench assist also makes your next payload free.",
+   "kind": "MAJOR"
+  },
+  "COMBO": {
+   "name": "CHAIN RUNNER",
+   "family": "HEAL",
+   "why": "payload cost 1 less after a take: energy economy",
+   "rule": "After you take a wedge, your next payload this turn costs 1 less.",
+   "kind": "MAJOR",
+   "unsure": "cost cut: HEAL (energy economy) or STATUS (chain trick)"
+  },
+  "CQB": {
+   "name": "CLOSE QUARTERS",
+   "family": "ATTACK",
+   "why": "+2 damage to a touching wedge",
+   "rule": "Your payloads deal +2 to a corp wedge that touches one of your wedges.",
+   "kind": "SIGNATURE"
+  },
+  "CT_CQB": {
+   "name": "CLOSE QUARTERS",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (+2 damage to a touching wedge)",
+   "rule": "Holds CLOSE QUARTERS at half strength: Your payloads deal +1 to a corp wedge that touches one of your wedges.",
+   "kind": "MAJOR",
+   "cross_of": "CQB"
+  },
+  "CT_HAGGLE": {
+   "name": "HAGGLER",
+   "family": "HEAL",
+   "why": "CROSS-TRAINED: as its signature (buys cost less: economy)",
+   "rule": "Holds HAGGLER at half strength: Everything this runner buys on the street costs 1 credit less.",
+   "kind": "MAJOR",
+   "cross_of": "HAGGLE"
+  },
+  "CT_OVERSEER": {
+   "name": "OVERSEER",
+   "family": "HEAL",
+   "why": "CROSS-TRAINED: as its signature (first POWER payload costs 0: energy economy)",
+   "rule": "Holds OVERSEER at half strength: The first POWER payload you play in each fight costs 1 less.",
+   "kind": "MAJOR",
+   "unsure": "cost 0: HEAL (energy economy) or STATUS",
+   "cross_of": "OVERSEER"
+  },
+  "CT_RANGEFINDER": {
+   "name": "RANGE FINDER",
+   "family": "STATUS",
+   "why": "CROSS-TRAINED: as its signature (targeting reach: wheel trick, no damage of its own)",
+   "rule": "Holds RANGE FINDER at half strength: Your payloads can target a corp wedge within 2 of one of yours.",
+   "kind": "MAJOR",
+   "unsure": "targeting: STATUS or ATTACK (it enables damage)",
+   "cross_of": "RANGEFINDER"
+  },
+  "CT_SHRAPNEL": {
+   "name": "SHRAPNEL",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (neighbours take half)",
+   "rule": "Holds SHRAPNEL at half strength: When one of your delayed charges goes off, both neighbors of the target take a quarter of it.",
+   "kind": "MAJOR",
+   "cross_of": "SHRAPNEL"
+  },
+  "CT_STATIC": {
+   "name": "STATIC BURST",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (a disabled wedge also takes 2)",
+   "rule": "Holds STATIC BURST at half strength: A corp wedge you disable also takes 1 that ignores its shield.",
+   "kind": "MAJOR",
+   "cross_of": "STATIC"
+  },
+  "CT_SWARMTAC": {
+   "name": "SWARM TACTICS",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (hits every other MARKED wedge for 1)",
+   "rule": "Holds SWARM TACTICS at half strength: A payload that hits a MARKED wedge also hits every other MARKED wedge for 1.",
+   "kind": "MAJOR",
+   "cross_of": "SWARMTAC"
+  },
+  "CT_VETHANDS": {
+   "name": "VETERAN HANDS",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (+1 damage per upgrade)",
+   "rule": "Holds VETERAN HANDS at half strength: An upgraded payload deals +1 per upgrade it carries.",
+   "kind": "MAJOR",
+   "cross_of": "VETHANDS"
+  },
+  "CT_W_DEADSHOT": {
+   "name": "DEADSHOT",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (a hit that leaves a wedge low takes it)",
+   "rule": "Holds DEADSHOT at half strength: A payload hit that leaves a corp wedge at 1 integrity or less takes it.",
+   "kind": "MAJOR",
+   "cross_of": "W_DEADSHOT"
+  },
+  "CT_W_FOREMAN": {
+   "name": "FOREMAN",
+   "family": "DEFEND",
+   "why": "CROSS-TRAINED: as its signature (GUARD also covers the neighbours)",
+   "rule": "Holds FOREMAN at half strength: GUARD you place on a wedge also covers its two neighbors at a quarter.",
+   "kind": "MAJOR",
+   "cross_of": "W_FOREMAN"
+  },
+  "CT_W_GHOST": {
+   "name": "GHOST",
+   "family": "DEFEND",
+   "why": "CROSS-TRAINED: as its signature (a disabled wedge cannot counterattack: protection)",
+   "rule": "Holds GHOST at half strength: A disabled corp wedge cannot counterattack.",
+   "kind": "MAJOR",
+   "unsure": "no counterattack: DEFEND or STATUS",
+   "cross_of": "W_GHOST"
+  },
+  "CT_W_WRECK": {
+   "name": "WRECKER",
+   "family": "ATTACK",
+   "why": "CROSS-TRAINED: as its signature (first payload played twice: damage doubled (no netrun effect on a CROSS-TRAINED copy))",
+   "rule": "Holds WRECKER at half strength: No netrun effect (the first payload would be played once).",
+   "kind": "MAJOR",
+   "unsure": "plays the first payload twice: ATTACK or STATUS (trick)",
+   "cross_of": "W_WRECK"
+  },
+  "DMG": {
+   "name": "HOLLOW POINTS",
+   "family": "ATTACK",
+   "why": "+1 damage to a wedge already hurt",
+   "rule": "+1 damage to a wedge that already lost integrity this turn.",
+   "kind": "MINOR"
+  },
+  "EXEC": {
+   "name": "EXECUTIONER",
+   "family": "ATTACK",
+   "why": "a hit that leaves a wedge low takes it: kill damage",
+   "rule": "A payload hit that leaves a corp wedge at 2 integrity or less takes it. With DEADSHOT: 3 or less.",
+   "kind": "MAJOR"
+  },
+  "FORT": {
+   "name": "FORTIFIER",
+   "family": "DEFEND",
+   "why": "GUARD does not wear off: protection",
+   "rule": "GUARD on your beachhead wedge does not wear off at END TURN.",
+   "kind": "MAJOR"
+  },
+  "HAGGLE": {
+   "name": "HAGGLER",
+   "family": "HEAL",
+   "why": "buys cost less: economy",
+   "rule": "Everything this runner buys on the street costs 2 credits less: shops, removals, upgrades.",
+   "kind": "SIGNATURE"
+  },
+  "HEAD": {
+   "name": "HEADHUNTER",
+   "family": "HEAL",
+   "why": "a taken wedge pays credits: economy / recruit",
+   "rule": "The first wedge you take in each fight pays 3 credits.",
+   "kind": "MAJOR",
+   "unsure": "credits on a take: HEAL (economy) or ATTACK"
+  },
+  "HOLSTER": {
+   "name": "SECOND HOLSTER",
+   "family": "HEAL",
+   "why": "a payload always in the opening hand: hand economy",
+   "rule": "One payload you choose always starts in your opening hand.",
+   "kind": "MAJOR",
+   "unsure": "opening hand: HEAL (hand economy) or STATUS"
+  },
+  "LEARN": {
+   "name": "FAST LEARNER",
+   "family": "HEAL",
+   "why": "XP for the bench: growth economy",
+   "rule": "While benched: after any netrun or raid, each operative that took part gains 1 XP. Its bench assist also draws 1 payload.",
+   "kind": "MAJOR"
+  },
+  "MENDER": {
+   "name": "MENDER",
+   "family": "HEAL",
+   "why": "repairs /root integrity: heal",
+   "rule": "While benched: after any netrun or raid, repair 1 /root integrity of your choice. Its bench assist also mends 2 on your weakest wedge.",
+   "kind": "MAJOR"
+  },
+  "OVERRIDE": {
+   "name": "OVERRIDE",
+   "family": "ATTACK",
+   "why": "a wearing-off disable deals 3",
+   "rule": "When a disable wears off a corp wedge, that wedge takes 3.",
+   "kind": "MAJOR"
+  },
+  "OVERSEER": {
+   "name": "OVERSEER",
+   "family": "HEAL",
+   "why": "first POWER payload costs 0: energy economy",
+   "rule": "The first POWER payload you play in each fight costs 0.",
+   "kind": "SIGNATURE",
+   "unsure": "cost 0: HEAL (energy economy) or STATUS"
+  },
+  "PACK": {
+   "name": "PACK RAT",
+   "family": "HEAL",
+   "why": "a second payload reward: reward economy",
+   "rule": "A normal fight gives a second payload reward: a full offer again, newly rolled.",
+   "kind": "MAJOR"
+  },
+  "PIERCE": {
+   "name": "OVERPENETRATION",
+   "family": "ATTACK",
+   "why": "extra 1 damage to the wedge behind",
+   "rule": "Each payload hit also deals 1 to the next wedge behind the target.",
+   "kind": "MAJOR"
+  },
+  "QUICK": {
+   "name": "QUICK DRAW",
+   "family": "STATUS",
+   "why": "the pointer fires a wedge one more time: spin trick",
+   "rule": "A pointer that lands on one of your wedges fires it one more time.",
+   "kind": "MAJOR"
+  },
+  "RANGEFINDER": {
+   "name": "RANGE FINDER",
+   "family": "STATUS",
+   "why": "targeting reach: wheel trick, no damage of its own",
+   "rule": "Your payloads can target any corp wedge, not only ones next to yours.",
+   "kind": "SIGNATURE",
+   "unsure": "targeting: STATUS or ATTACK (it enables damage)"
+  },
+  "REACH": {
+   "name": "LONG ARM",
+   "family": "STATUS",
+   "why": "signature reaches one wedge further: wheel trick",
+   "rule": "The signature reaches one step further (one more wedge).",
+   "kind": "MINOR",
+   "unsure": "reach: STATUS or ATTACK"
+  },
+  "RESON": {
+   "name": "RESONANCE",
+   "family": "ATTACK",
+   "why": "area payload +1 per wedge hit",
+   "rule": "An area payload deals +1 for each wedge it hits beyond the first (up to +3).",
+   "kind": "MAJOR"
+  },
+  "SCOPE": {
+   "name": "LONG SHOT",
+   "family": "STATUS",
+   "why": "targeting one wedge further: wheel trick",
+   "rule": "Your payloads can target one wedge further.",
+   "kind": "MAJOR",
+   "unsure": "targeting: STATUS or ATTACK"
+  },
+  "SHOT": {
+   "name": "EXTRA MAG",
+   "family": "ATTACK",
+   "why": "the signature's number +1 (mostly damage)",
+   "rule": "The signature's number is +1.",
+   "kind": "MINOR",
+   "unsure": "feeds the signature number: ATTACK or the signature's own family"
+  },
+  "SHRAPNEL": {
+   "name": "SHRAPNEL",
+   "family": "ATTACK",
+   "why": "neighbours take half",
+   "rule": "When one of your delayed charges goes off, both neighbors of the target take half of it.",
+   "kind": "SIGNATURE"
+  },
+  "SIGNAL": {
+   "name": "SIGNAL BOOST",
+   "family": "STATUS",
+   "why": "disables last a turn longer: status",
+   "rule": "Disables you apply last one turn longer.",
+   "kind": "MINOR"
+  },
+  "SKEET": {
+   "name": "SKEET",
+   "family": "ATTACK",
+   "why": "+2 damage to TURRET and NODE",
+   "rule": "+2 damage to TURRET and NODE wedges.",
+   "kind": "MINOR"
+  },
+  "STAR": {
+   "name": "STAR POWER",
+   "family": "STATUS",
+   "why": "the signature's hit leaves EXPOSED",
+   "rule": "What the signature hits is left EXPOSED.",
+   "kind": "MINOR"
+  },
+  "STATIC": {
+   "name": "STATIC BURST",
+   "family": "ATTACK",
+   "why": "a disabled wedge also takes 2",
+   "rule": "A corp wedge you disable also takes 2 that ignores its shield.",
+   "kind": "SIGNATURE"
+  },
+  "SWARMTAC": {
+   "name": "SWARM TACTICS",
+   "family": "ATTACK",
+   "why": "hits every other MARKED wedge for 1",
+   "rule": "A payload that hits a MARKED wedge also hits every other MARKED wedge for 1.",
+   "kind": "SIGNATURE"
+  },
+  "TANK": {
+   "name": "TANK BUSTER",
+   "family": "ATTACK",
+   "why": "+2 damage to FIREWALL and shielded wedges",
+   "rule": "+2 damage to FIREWALL wedges and any wedge with a shield.",
+   "kind": "MINOR"
+  },
+  "TRAINER": {
+   "name": "TRAINER",
+   "family": "HEAL",
+   "why": "bench assists twice: bench economy",
+   "rule": "Each bench assist can be used twice in a fight instead of once.",
+   "kind": "MAJOR",
+   "unsure": "bench assist twice: HEAL or STATUS"
+  },
+  "VETHANDS": {
+   "name": "VETERAN HANDS",
+   "family": "ATTACK",
+   "why": "+1 damage per upgrade",
+   "rule": "An upgraded payload deals +1 per upgrade it carries.",
+   "kind": "SIGNATURE"
+  },
+  "W_ACID": {
+   "name": "ACID",
+   "family": "STATUS",
+   "why": "the signature's hit gives 1 VIRUS",
+   "rule": "What the signature hits gets 1 virus.",
+   "kind": "MINOR"
+  },
+  "W_DEADSHOT": {
+   "name": "DEADSHOT",
+   "family": "ATTACK",
+   "why": "a hit that leaves a wedge low takes it",
+   "rule": "A payload hit that leaves a corp wedge at 2 integrity or less takes it.",
+   "kind": "SIGNATURE"
+  },
+  "W_EDGE": {
+   "name": "EDGE",
+   "family": "ATTACK",
+   "why": "first hit each turn +1",
+   "rule": "Your first payload hit each turn deals +1.",
+   "kind": "MINOR"
+  },
+  "W_FOREMAN": {
+   "name": "FOREMAN",
+   "family": "DEFEND",
+   "why": "GUARD also covers the neighbours",
+   "rule": "GUARD you place on a wedge also covers its two neighbors at half.",
+   "kind": "SIGNATURE"
+  },
+  "W_FUSE": {
+   "name": "FUSE",
+   "family": "ATTACK",
+   "why": "delayed charges +1",
+   "rule": "Your delayed charges deal +1.",
+   "kind": "MINOR"
+  },
+  "W_GHOST": {
+   "name": "GHOST",
+   "family": "DEFEND",
+   "why": "a disabled wedge cannot counterattack: protection",
+   "rule": "A disabled corp wedge cannot counterattack.",
+   "kind": "SIGNATURE",
+   "unsure": "no counterattack: DEFEND or STATUS"
+  },
+  "W_PATCH": {
+   "name": "PATCH",
+   "family": "DEFEND",
+   "why": "GUARD +1",
+   "rule": "GUARD you place is +1.",
+   "kind": "MINOR"
+  },
+  "W_RELAY": {
+   "name": "RELAY",
+   "family": "HEAL",
+   "why": "draw +1 on turn 1: hand economy",
+   "rule": "Draw +1 on turn 1.",
+   "kind": "MINOR",
+   "unsure": "draw +1: HEAL (hand economy) or STATUS"
+  },
+  "W_RIG": {
+   "name": "RIG",
+   "family": "DEFEND",
+   "why": "start with +1 PLATING",
+   "rule": "Start each fight with +1 PLATING.",
+   "kind": "MINOR"
+  },
+  "W_SANDBAG": {
+   "name": "SANDBAG",
+   "family": "DEFEND",
+   "why": "keeps 1 GUARD each end of turn",
+   "rule": "Keep 1 GUARD on each wedge at END TURN.",
+   "kind": "MINOR"
+  },
+  "W_SPIKE": {
+   "name": "SPIKE",
+   "family": "STATUS",
+   "why": "the signature's hit leaves WEAKENED",
+   "rule": "What the signature hits is WEAKENED.",
+   "kind": "MINOR"
+  },
+  "W_TILL": {
+   "name": "TILL",
+   "family": "HEAL",
+   "why": "+1 credit per fight: economy",
+   "rule": "+1 credit for each fight won.",
+   "kind": "MINOR"
+  },
+  "W_TRACER": {
+   "name": "TRACER",
+   "family": "STATUS",
+   "why": "the signature's hit leaves MARKED",
+   "rule": "What the signature hits is left MARKED.",
+   "kind": "MINOR"
+  },
+  "W_TRIGGER": {
+   "name": "TRIGGER",
+   "family": "HEAL",
+   "why": "+1 energy on turn 1: energy economy",
+   "rule": "+1 energy on turn 1.",
+   "kind": "MINOR",
+   "unsure": "energy +1: HEAL (energy economy) or STATUS"
+  },
+  "W_WRECK": {
+   "name": "WRECKER",
+   "family": "ATTACK",
+   "why": "first payload played twice: damage doubled (no netrun effect on a CROSS-TRAINED copy)",
+   "rule": "On turn 1 of every fight, the first payload you play is played twice.",
+   "kind": "SIGNATURE",
+   "unsure": "plays the first payload twice: ATTACK or STATUS (trick)"
   }
  },
  "slots": [
@@ -10226,6 +10661,702 @@
      "r2_0": 351,
      "r2_1": 31,
      "r2_2": 800
+    },
+    "AP": {
+     "core": 537,
+     "r0_0": 584,
+     "r0_1": 995,
+     "r0_2": 0,
+     "r1_0": 650,
+     "r1_1": 34,
+     "r1_2": 527,
+     "r2_0": 104,
+     "r2_1": 869,
+     "r2_2": 201
+    },
+    "BANK": {
+     "core": 719,
+     "r0_0": 537,
+     "r0_1": 119,
+     "r0_2": 575,
+     "r1_0": 169,
+     "r1_1": 367,
+     "r1_2": 606,
+     "r2_0": 110,
+     "r2_1": 647,
+     "r2_2": 384
+    },
+    "COMBO": {
+     "core": 741,
+     "r0_0": 249,
+     "r0_1": 244,
+     "r0_2": 130,
+     "r1_0": 482,
+     "r1_1": 113,
+     "r1_2": 637,
+     "r2_0": 530,
+     "r2_1": 561,
+     "r2_2": 391
+    },
+    "CQB": {
+     "core": 730,
+     "r0_0": 820,
+     "r0_1": 268,
+     "r0_2": 961,
+     "r1_0": 193,
+     "r1_1": 400,
+     "r1_2": 929,
+     "r2_0": 8,
+     "r2_1": 887,
+     "r2_2": 981
+    },
+    "CT_CQB": {
+     "core": 705,
+     "r0_0": 883,
+     "r0_1": 846,
+     "r0_2": 185,
+     "r1_0": 923,
+     "r1_1": 454,
+     "r1_2": 556,
+     "r2_0": 305,
+     "r2_1": 351,
+     "r2_2": 495
+    },
+    "CT_HAGGLE": {
+     "core": 62,
+     "r0_0": 23,
+     "r0_1": 36,
+     "r0_2": 145,
+     "r1_0": 949,
+     "r1_1": 809,
+     "r1_2": 940,
+     "r2_0": 895,
+     "r2_1": 612,
+     "r2_2": 686
+    },
+    "CT_OVERSEER": {
+     "core": 63,
+     "r0_0": 530,
+     "r0_1": 718,
+     "r0_2": 95,
+     "r1_0": 406,
+     "r1_1": 420,
+     "r1_2": 652,
+     "r2_0": 24,
+     "r2_1": 445,
+     "r2_2": 482
+    },
+    "CT_RANGEFINDER": {
+     "core": 3,
+     "r0_0": 623,
+     "r0_1": 643,
+     "r0_2": 97,
+     "r1_0": 329,
+     "r1_1": 464,
+     "r1_2": 288,
+     "r2_0": 542,
+     "r2_1": 976,
+     "r2_2": 174
+    },
+    "CT_SHRAPNEL": {
+     "core": 136,
+     "r0_0": 775,
+     "r0_1": 430,
+     "r0_2": 819,
+     "r1_0": 219,
+     "r1_1": 134,
+     "r1_2": 470,
+     "r2_0": 615,
+     "r2_1": 788,
+     "r2_2": 669
+    },
+    "CT_STATIC": {
+     "core": 196,
+     "r0_0": 549,
+     "r0_1": 693,
+     "r0_2": 174,
+     "r1_0": 523,
+     "r1_1": 688,
+     "r1_2": 99,
+     "r2_0": 715,
+     "r2_1": 338,
+     "r2_2": 877
+    },
+    "CT_SWARMTAC": {
+     "core": 229,
+     "r0_0": 410,
+     "r0_1": 131,
+     "r0_2": 584,
+     "r1_0": 60,
+     "r1_1": 505,
+     "r1_2": 629,
+     "r2_0": 404,
+     "r2_1": 787,
+     "r2_2": 140
+    },
+    "CT_VETHANDS": {
+     "core": 922,
+     "r0_0": 313,
+     "r0_1": 438,
+     "r0_2": 363,
+     "r1_0": 99,
+     "r1_1": 550,
+     "r1_2": 802,
+     "r2_0": 949,
+     "r2_1": 283,
+     "r2_2": 380
+    },
+    "CT_W_DEADSHOT": {
+     "core": 687,
+     "r0_0": 566,
+     "r0_1": 517,
+     "r0_2": 975,
+     "r1_0": 608,
+     "r1_1": 924,
+     "r1_2": 87,
+     "r2_0": 782,
+     "r2_1": 417,
+     "r2_2": 477
+    },
+    "CT_W_FOREMAN": {
+     "core": 347,
+     "r0_0": 767,
+     "r0_1": 827,
+     "r0_2": 838,
+     "r1_0": 527,
+     "r1_1": 534,
+     "r1_2": 616,
+     "r2_0": 522,
+     "r2_1": 865,
+     "r2_2": 97
+    },
+    "CT_W_GHOST": {
+     "core": 619,
+     "r0_0": 73,
+     "r0_1": 690,
+     "r0_2": 955,
+     "r1_0": 326,
+     "r1_1": 927,
+     "r1_2": 374,
+     "r2_0": 500,
+     "r2_1": 278,
+     "r2_2": 881
+    },
+    "CT_W_WRECK": {
+     "core": 410,
+     "r0_0": 275,
+     "r0_1": 854,
+     "r0_2": 579,
+     "r1_0": 472,
+     "r1_1": 521,
+     "r1_2": 429,
+     "r2_0": 827,
+     "r2_1": 73,
+     "r2_2": 265
+    },
+    "DMG": {
+     "core": 966,
+     "r0_0": 562,
+     "r0_1": 397,
+     "r0_2": 503,
+     "r1_0": 213,
+     "r1_1": 787,
+     "r1_2": 941,
+     "r2_0": 86,
+     "r2_1": 253,
+     "r2_2": 390
+    },
+    "EXEC": {
+     "core": 228,
+     "r0_0": 346,
+     "r0_1": 506,
+     "r0_2": 74,
+     "r1_0": 184,
+     "r1_1": 871,
+     "r1_2": 264,
+     "r2_0": 264,
+     "r2_1": 24,
+     "r2_2": 99
+    },
+    "FORT": {
+     "core": 600,
+     "r0_0": 941,
+     "r0_1": 102,
+     "r0_2": 387,
+     "r1_0": 695,
+     "r1_1": 811,
+     "r1_2": 466,
+     "r2_0": 59,
+     "r2_1": 232,
+     "r2_2": 601
+    },
+    "HAGGLE": {
+     "core": 943,
+     "r0_0": 433,
+     "r0_1": 0,
+     "r0_2": 90,
+     "r1_0": 481,
+     "r1_1": 996,
+     "r1_2": 884,
+     "r2_0": 947,
+     "r2_1": 399,
+     "r2_2": 361
+    },
+    "HEAD": {
+     "core": 763,
+     "r0_0": 800,
+     "r0_1": 46,
+     "r0_2": 104,
+     "r1_0": 566,
+     "r1_1": 676,
+     "r1_2": 222,
+     "r2_0": 897,
+     "r2_1": 185,
+     "r2_2": 530
+    },
+    "HOLSTER": {
+     "core": 295,
+     "r0_0": 923,
+     "r0_1": 690,
+     "r0_2": 561,
+     "r1_0": 996,
+     "r1_1": 145,
+     "r1_2": 500,
+     "r2_0": 165,
+     "r2_1": 89,
+     "r2_2": 519
+    },
+    "LEARN": {
+     "core": 743,
+     "r0_0": 246,
+     "r0_1": 219,
+     "r0_2": 95,
+     "r1_0": 147,
+     "r1_1": 460,
+     "r1_2": 936,
+     "r2_0": 32,
+     "r2_1": 56,
+     "r2_2": 889
+    },
+    "MENDER": {
+     "core": 55,
+     "r0_0": 947,
+     "r0_1": 929,
+     "r0_2": 671,
+     "r1_0": 180,
+     "r1_1": 322,
+     "r1_2": 294,
+     "r2_0": 361,
+     "r2_1": 205,
+     "r2_2": 51
+    },
+    "OVERRIDE": {
+     "core": 280,
+     "r0_0": 310,
+     "r0_1": 507,
+     "r0_2": 217,
+     "r1_0": 596,
+     "r1_1": 455,
+     "r1_2": 634,
+     "r2_0": 667,
+     "r2_1": 194,
+     "r2_2": 600
+    },
+    "OVERSEER": {
+     "core": 663,
+     "r0_0": 643,
+     "r0_1": 628,
+     "r0_2": 981,
+     "r1_0": 261,
+     "r1_1": 300,
+     "r1_2": 865,
+     "r2_0": 299,
+     "r2_1": 521,
+     "r2_2": 611
+    },
+    "PACK": {
+     "core": 861,
+     "r0_0": 140,
+     "r0_1": 383,
+     "r0_2": 264,
+     "r1_0": 183,
+     "r1_1": 417,
+     "r1_2": 273,
+     "r2_0": 845,
+     "r2_1": 4,
+     "r2_2": 172
+    },
+    "PIERCE": {
+     "core": 152,
+     "r0_0": 59,
+     "r0_1": 682,
+     "r0_2": 886,
+     "r1_0": 617,
+     "r1_1": 127,
+     "r1_2": 25,
+     "r2_0": 248,
+     "r2_1": 569,
+     "r2_2": 435
+    },
+    "QUICK": {
+     "core": 111,
+     "r0_0": 745,
+     "r0_1": 560,
+     "r0_2": 4,
+     "r1_0": 64,
+     "r1_1": 150,
+     "r1_2": 7,
+     "r2_0": 589,
+     "r2_1": 374,
+     "r2_2": 861
+    },
+    "RANGEFINDER": {
+     "core": 849,
+     "r0_0": 687,
+     "r0_1": 561,
+     "r0_2": 46,
+     "r1_0": 756,
+     "r1_1": 638,
+     "r1_2": 388,
+     "r2_0": 10,
+     "r2_1": 343,
+     "r2_2": 476
+    },
+    "REACH": {
+     "core": 84,
+     "r0_0": 666,
+     "r0_1": 956,
+     "r0_2": 720,
+     "r1_0": 667,
+     "r1_1": 309,
+     "r1_2": 976,
+     "r2_0": 393,
+     "r2_1": 638,
+     "r2_2": 400
+    },
+    "RESON": {
+     "core": 788,
+     "r0_0": 215,
+     "r0_1": 173,
+     "r0_2": 165,
+     "r1_0": 443,
+     "r1_1": 138,
+     "r1_2": 60,
+     "r2_0": 900,
+     "r2_1": 849,
+     "r2_2": 865
+    },
+    "SCOPE": {
+     "core": 840,
+     "r0_0": 393,
+     "r0_1": 323,
+     "r0_2": 106,
+     "r1_0": 237,
+     "r1_1": 350,
+     "r1_2": 653,
+     "r2_0": 789,
+     "r2_1": 732,
+     "r2_2": 491
+    },
+    "SHOT": {
+     "core": 608,
+     "r0_0": 784,
+     "r0_1": 60,
+     "r0_2": 700,
+     "r1_0": 400,
+     "r1_1": 717,
+     "r1_2": 45,
+     "r2_0": 295,
+     "r2_1": 553,
+     "r2_2": 703
+    },
+    "SHRAPNEL": {
+     "core": 821,
+     "r0_0": 433,
+     "r0_1": 206,
+     "r0_2": 643,
+     "r1_0": 556,
+     "r1_1": 866,
+     "r1_2": 150,
+     "r2_0": 96,
+     "r2_1": 386,
+     "r2_2": 925
+    },
+    "SIGNAL": {
+     "core": 816,
+     "r0_0": 979,
+     "r0_1": 521,
+     "r0_2": 729,
+     "r1_0": 614,
+     "r1_1": 532,
+     "r1_2": 102,
+     "r2_0": 53,
+     "r2_1": 401,
+     "r2_2": 885
+    },
+    "SKEET": {
+     "core": 780,
+     "r0_0": 114,
+     "r0_1": 471,
+     "r0_2": 882,
+     "r1_0": 170,
+     "r1_1": 147,
+     "r1_2": 435,
+     "r2_0": 679,
+     "r2_1": 273,
+     "r2_2": 430
+    },
+    "STAR": {
+     "core": 83,
+     "r0_0": 75,
+     "r0_1": 563,
+     "r0_2": 101,
+     "r1_0": 263,
+     "r1_1": 365,
+     "r1_2": 533,
+     "r2_0": 276,
+     "r2_1": 621,
+     "r2_2": 40
+    },
+    "STATIC": {
+     "core": 779,
+     "r0_0": 328,
+     "r0_1": 768,
+     "r0_2": 36,
+     "r1_0": 160,
+     "r1_1": 94,
+     "r1_2": 57,
+     "r2_0": 681,
+     "r2_1": 102,
+     "r2_2": 954
+    },
+    "SWARMTAC": {
+     "core": 299,
+     "r0_0": 989,
+     "r0_1": 192,
+     "r0_2": 702,
+     "r1_0": 795,
+     "r1_1": 535,
+     "r1_2": 557,
+     "r2_0": 403,
+     "r2_1": 384,
+     "r2_2": 6
+    },
+    "TANK": {
+     "core": 760,
+     "r0_0": 687,
+     "r0_1": 58,
+     "r0_2": 77,
+     "r1_0": 663,
+     "r1_1": 21,
+     "r1_2": 269,
+     "r2_0": 168,
+     "r2_1": 733,
+     "r2_2": 51
+    },
+    "TRAINER": {
+     "core": 639,
+     "r0_0": 468,
+     "r0_1": 275,
+     "r0_2": 160,
+     "r1_0": 498,
+     "r1_1": 754,
+     "r1_2": 35,
+     "r2_0": 331,
+     "r2_1": 809,
+     "r2_2": 716
+    },
+    "VETHANDS": {
+     "core": 320,
+     "r0_0": 127,
+     "r0_1": 710,
+     "r0_2": 810,
+     "r1_0": 945,
+     "r1_1": 532,
+     "r1_2": 897,
+     "r2_0": 578,
+     "r2_1": 842,
+     "r2_2": 308
+    },
+    "W_ACID": {
+     "core": 582,
+     "r0_0": 392,
+     "r0_1": 744,
+     "r0_2": 96,
+     "r1_0": 593,
+     "r1_1": 545,
+     "r1_2": 789,
+     "r2_0": 271,
+     "r2_1": 922,
+     "r2_2": 678
+    },
+    "W_DEADSHOT": {
+     "core": 162,
+     "r0_0": 82,
+     "r0_1": 396,
+     "r0_2": 265,
+     "r1_0": 409,
+     "r1_1": 669,
+     "r1_2": 320,
+     "r2_0": 94,
+     "r2_1": 506,
+     "r2_2": 905
+    },
+    "W_EDGE": {
+     "core": 892,
+     "r0_0": 2,
+     "r0_1": 543,
+     "r0_2": 606,
+     "r1_0": 643,
+     "r1_1": 161,
+     "r1_2": 368,
+     "r2_0": 231,
+     "r2_1": 760,
+     "r2_2": 735
+    },
+    "W_FOREMAN": {
+     "core": 794,
+     "r0_0": 630,
+     "r0_1": 79,
+     "r0_2": 405,
+     "r1_0": 981,
+     "r1_1": 659,
+     "r1_2": 787,
+     "r2_0": 592,
+     "r2_1": 253,
+     "r2_2": 335
+    },
+    "W_FUSE": {
+     "core": 432,
+     "r0_0": 467,
+     "r0_1": 670,
+     "r0_2": 320,
+     "r1_0": 302,
+     "r1_1": 937,
+     "r1_2": 182,
+     "r2_0": 108,
+     "r2_1": 945,
+     "r2_2": 467
+    },
+    "W_GHOST": {
+     "core": 258,
+     "r0_0": 113,
+     "r0_1": 317,
+     "r0_2": 188,
+     "r1_0": 465,
+     "r1_1": 174,
+     "r1_2": 785,
+     "r2_0": 110,
+     "r2_1": 656,
+     "r2_2": 901
+    },
+    "W_PATCH": {
+     "core": 583,
+     "r0_0": 850,
+     "r0_1": 591,
+     "r0_2": 506,
+     "r1_0": 121,
+     "r1_1": 467,
+     "r1_2": 125,
+     "r2_0": 498,
+     "r2_1": 511,
+     "r2_2": 796
+    },
+    "W_RELAY": {
+     "core": 983,
+     "r0_0": 168,
+     "r0_1": 622,
+     "r0_2": 460,
+     "r1_0": 188,
+     "r1_1": 333,
+     "r1_2": 374,
+     "r2_0": 84,
+     "r2_1": 577,
+     "r2_2": 44
+    },
+    "W_RIG": {
+     "core": 838,
+     "r0_0": 38,
+     "r0_1": 710,
+     "r0_2": 790,
+     "r1_0": 688,
+     "r1_1": 165,
+     "r1_2": 730,
+     "r2_0": 642,
+     "r2_1": 266,
+     "r2_2": 386
+    },
+    "W_SANDBAG": {
+     "core": 417,
+     "r0_0": 824,
+     "r0_1": 538,
+     "r0_2": 293,
+     "r1_0": 927,
+     "r1_1": 625,
+     "r1_2": 174,
+     "r2_0": 219,
+     "r2_1": 714,
+     "r2_2": 237
+    },
+    "W_SPIKE": {
+     "core": 788,
+     "r0_0": 548,
+     "r0_1": 640,
+     "r0_2": 735,
+     "r1_0": 483,
+     "r1_1": 990,
+     "r1_2": 778,
+     "r2_0": 345,
+     "r2_1": 15,
+     "r2_2": 4
+    },
+    "W_TILL": {
+     "core": 324,
+     "r0_0": 69,
+     "r0_1": 530,
+     "r0_2": 635,
+     "r1_0": 532,
+     "r1_1": 818,
+     "r1_2": 27,
+     "r2_0": 596,
+     "r2_1": 87,
+     "r2_2": 814
+    },
+    "W_TRACER": {
+     "core": 683,
+     "r0_0": 615,
+     "r0_1": 196,
+     "r0_2": 301,
+     "r1_0": 776,
+     "r1_1": 695,
+     "r1_2": 62,
+     "r2_0": 267,
+     "r2_1": 962,
+     "r2_2": 725
+    },
+    "W_TRIGGER": {
+     "core": 794,
+     "r0_0": 447,
+     "r0_1": 212,
+     "r0_2": 688,
+     "r1_0": 66,
+     "r1_1": 631,
+     "r1_2": 820,
+     "r2_0": 397,
+     "r2_1": 498,
+     "r2_2": 906
+    },
+    "W_WRECK": {
+     "core": 848,
+     "r0_0": 25,
+     "r0_1": 80,
+     "r0_2": 556,
+     "r1_0": 209,
+     "r1_1": 603,
+     "r1_2": 10,
+     "r2_0": 78,
+     "r2_1": 258,
+     "r2_2": 359
     }
    }
   }
@@ -10714,6 +11845,760 @@
     "r0_0": 0.9216,
     "r0_1": 1.0,
     "r0_2": 0.9216
+   }
+  },
+  "AP": {
+   "x": -44.0,
+   "y": -50.5,
+   "w": 177,
+   "h": 207,
+   "png": "picto/AP.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 0.9216,
+    "r0_2": 0.8493
+   }
+  },
+  "BANK": {
+   "x": -42.5,
+   "y": -45.5,
+   "w": 173,
+   "h": 180,
+   "png": "picto/BANK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.96
+   }
+  },
+  "COMBO": {
+   "x": -53.5,
+   "y": -40.5,
+   "w": 218,
+   "h": 166,
+   "png": "picto/COMBO.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8847,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "CQB": {
+   "x": -52.5,
+   "y": -41.5,
+   "w": 212,
+   "h": 174,
+   "png": "picto/CQB.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 1.0,
+    "r0_2": 0.8493
+   }
+  },
+  "CT_CQB": {
+   "x": -54.0,
+   "y": -50.5,
+   "w": 224,
+   "h": 208,
+   "png": "picto/CT_CQB.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8493,
+    "r0_2": 0.7214
+   }
+  },
+  "CT_HAGGLE": {
+   "x": -53.5,
+   "y": -51.5,
+   "w": 212,
+   "h": 202,
+   "png": "picto/CT_HAGGLE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.9216,
+    "r0_2": 0.8493
+   }
+  },
+  "CT_OVERSEER": {
+   "x": -51.5,
+   "y": -46.0,
+   "w": 206,
+   "h": 182,
+   "png": "picto/CT_OVERSEER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.96,
+    "r0_2": 0.8154
+   }
+  },
+  "CT_RANGEFINDER": {
+   "x": -53.5,
+   "y": -53.5,
+   "w": 219,
+   "h": 212,
+   "png": "picto/CT_RANGEFINDER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8154,
+    "r0_2": 0.7828
+   }
+  },
+  "CT_SHRAPNEL": {
+   "x": -51.5,
+   "y": -51.5,
+   "w": 206,
+   "h": 210,
+   "png": "picto/CT_SHRAPNEL.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8493,
+    "r0_2": 0.7828
+   }
+  },
+  "CT_STATIC": {
+   "x": -52.5,
+   "y": -54.5,
+   "w": 206,
+   "h": 217,
+   "png": "picto/CT_STATIC.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8493,
+    "r0_2": 0.8154
+   }
+  },
+  "CT_SWARMTAC": {
+   "x": -50.5,
+   "y": -49.5,
+   "w": 208,
+   "h": 198,
+   "png": "picto/CT_SWARMTAC.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8847,
+    "r0_2": 0.8493
+   }
+  },
+  "CT_VETHANDS": {
+   "x": -53.5,
+   "y": -48.5,
+   "w": 216,
+   "h": 205,
+   "png": "picto/CT_VETHANDS.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8493,
+    "r0_2": 0.8154
+   }
+  },
+  "CT_W_DEADSHOT": {
+   "x": -47.5,
+   "y": -45.0,
+   "w": 192,
+   "h": 185,
+   "png": "picto/CT_W_DEADSHOT.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 1.0,
+    "r0_2": 0.8493
+   }
+  },
+  "CT_W_FOREMAN": {
+   "x": -52.5,
+   "y": -46.5,
+   "w": 217,
+   "h": 192,
+   "png": "picto/CT_W_FOREMAN.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.96,
+    "r0_2": 0.8493
+   }
+  },
+  "CT_W_GHOST": {
+   "x": -49.5,
+   "y": -50.5,
+   "w": 196,
+   "h": 204,
+   "png": "picto/CT_W_GHOST.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.9216,
+    "r0_2": 0.8154
+   }
+  },
+  "CT_W_WRECK": {
+   "x": -51.5,
+   "y": -53.5,
+   "w": 210,
+   "h": 212,
+   "png": "picto/CT_W_WRECK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8493,
+    "r0_2": 0.6648
+   }
+  },
+  "DMG": {
+   "x": -26.0,
+   "y": -49.5,
+   "w": 101,
+   "h": 200,
+   "png": "picto/DMG.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.9216,
+    "r0_2": 1.0
+   }
+  },
+  "EXEC": {
+   "x": -45.5,
+   "y": -53.0,
+   "w": 184,
+   "h": 209,
+   "png": "picto/EXEC.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8154,
+    "r0_1": 0.8154,
+    "r0_2": 1.0
+   }
+  },
+  "FORT": {
+   "x": -46.5,
+   "y": -44.5,
+   "w": 183,
+   "h": 177,
+   "png": "picto/FORT.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.9216
+   }
+  },
+  "HAGGLE": {
+   "x": -48.5,
+   "y": -43.5,
+   "w": 196,
+   "h": 172,
+   "png": "picto/HAGGLE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.7828,
+    "r0_1": 1.0,
+    "r0_2": 0.8493
+   }
+  },
+  "HEAD": {
+   "x": -45.5,
+   "y": -48.5,
+   "w": 190,
+   "h": 202,
+   "png": "picto/HEAD.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 0.8847,
+    "r0_2": 0.8493
+   }
+  },
+  "HOLSTER": {
+   "x": -50.0,
+   "y": -44.5,
+   "w": 201,
+   "h": 180,
+   "png": "picto/HOLSTER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.7828,
+    "r0_1": 1.0,
+    "r0_2": 0.7828
+   }
+  },
+  "LEARN": {
+   "x": -52.5,
+   "y": -45.5,
+   "w": 214,
+   "h": 178,
+   "png": "picto/LEARN.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8847,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "MENDER": {
+   "x": -48.0,
+   "y": -52.5,
+   "w": 193,
+   "h": 211,
+   "png": "picto/MENDER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 0.8493,
+    "r0_2": 1.0
+   }
+  },
+  "OVERRIDE": {
+   "x": -40.0,
+   "y": -51.5,
+   "w": 161,
+   "h": 207,
+   "png": "picto/OVERRIDE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8847,
+    "r0_2": 1.0
+   }
+  },
+  "OVERSEER": {
+   "x": -51.5,
+   "y": -33.5,
+   "w": 212,
+   "h": 130,
+   "png": "picto/OVERSEER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 1.0,
+    "r0_2": 0.96
+   }
+  },
+  "PACK": {
+   "x": -41.0,
+   "y": -51.0,
+   "w": 166,
+   "h": 207,
+   "png": "picto/PACK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 0.8847,
+    "r0_2": 0.96
+   }
+  },
+  "PIERCE": {
+   "x": -53.5,
+   "y": -45.5,
+   "w": 216,
+   "h": 184,
+   "png": "picto/PIERCE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.9216
+   }
+  },
+  "QUICK": {
+   "x": -51.0,
+   "y": -42.5,
+   "w": 207,
+   "h": 176,
+   "png": "picto/QUICK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 1.0,
+    "r0_2": 0.8154
+   }
+  },
+  "RANGEFINDER": {
+   "x": -56.5,
+   "y": -53.5,
+   "w": 222,
+   "h": 216,
+   "png": "picto/RANGEFINDER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 0.8493,
+    "r0_2": 0.9216
+   }
+  },
+  "REACH": {
+   "x": -52.5,
+   "y": -28.0,
+   "w": 208,
+   "h": 116,
+   "png": "picto/REACH.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 1.0,
+    "r0_2": 0.9216
+   }
+  },
+  "RESON": {
+   "x": -50.5,
+   "y": -52.0,
+   "w": 207,
+   "h": 205,
+   "png": "picto/RESON.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 0.9216,
+    "r0_2": 0.9216
+   }
+  },
+  "SCOPE": {
+   "x": -53.0,
+   "y": -36.0,
+   "w": 215,
+   "h": 139,
+   "png": "picto/SCOPE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "SHOT": {
+   "x": -43.5,
+   "y": -48.5,
+   "w": 172,
+   "h": 198,
+   "png": "picto/SHOT.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 0.8847,
+    "r0_2": 0.8493
+   }
+  },
+  "SHRAPNEL": {
+   "x": -46.5,
+   "y": -51.5,
+   "w": 190,
+   "h": 200,
+   "png": "picto/SHRAPNEL.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8847,
+    "r0_1": 0.9216,
+    "r0_2": 0.8847
+   }
+  },
+  "SIGNAL": {
+   "x": -42.5,
+   "y": -49.5,
+   "w": 171,
+   "h": 200,
+   "png": "picto/SIGNAL.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 0.96,
+    "r0_2": 0.96
+   }
+  },
+  "SKEET": {
+   "x": -49.5,
+   "y": -41.0,
+   "w": 198,
+   "h": 169,
+   "png": "picto/SKEET.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "STAR": {
+   "x": -49.5,
+   "y": -48.5,
+   "w": 195,
+   "h": 199,
+   "png": "picto/STAR.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 0.9216,
+    "r0_2": 0.9216
+   }
+  },
+  "STATIC": {
+   "x": -51.0,
+   "y": -51.5,
+   "w": 203,
+   "h": 204,
+   "png": "picto/STATIC.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 0.9216,
+    "r0_2": 0.9216
+   }
+  },
+  "SWARMTAC": {
+   "x": -45.5,
+   "y": -44.5,
+   "w": 187,
+   "h": 177,
+   "png": "picto/SWARMTAC.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.9216
+   }
+  },
+  "TANK": {
+   "x": -52.5,
+   "y": -35.0,
+   "w": 208,
+   "h": 139,
+   "png": "picto/TANK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8154,
+    "r0_1": 1.0,
+    "r0_2": 1.0
+   }
+  },
+  "TRAINER": {
+   "x": -52.5,
+   "y": -32.5,
+   "w": 210,
+   "h": 126,
+   "png": "picto/TRAINER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8493,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "VETHANDS": {
+   "x": -47.0,
+   "y": -44.5,
+   "w": 187,
+   "h": 180,
+   "png": "picto/VETHANDS.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8847,
+    "r0_1": 0.9216,
+    "r0_2": 0.8493
+   }
+  },
+  "W_ACID": {
+   "x": -41.5,
+   "y": -49.5,
+   "w": 162,
+   "h": 200,
+   "png": "picto/W_ACID.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.9216,
+    "r0_2": 1.0
+   }
+  },
+  "W_DEADSHOT": {
+   "x": -42.5,
+   "y": -39.0,
+   "w": 166,
+   "h": 154,
+   "png": "picto/W_DEADSHOT.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 1.0,
+    "r0_2": 1.0
+   }
+  },
+  "W_EDGE": {
+   "x": -54.5,
+   "y": -53.5,
+   "w": 217,
+   "h": 212,
+   "png": "picto/W_EDGE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.6648,
+    "r0_1": 0.8493,
+    "r0_2": 0.6648
+   }
+  },
+  "W_FOREMAN": {
+   "x": -51.5,
+   "y": -33.5,
+   "w": 216,
+   "h": 143,
+   "png": "picto/W_FOREMAN.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8847,
+    "r0_1": 1.0,
+    "r0_2": 0.8847
+   }
+  },
+  "W_FUSE": {
+   "x": -51.0,
+   "y": -51.5,
+   "w": 204,
+   "h": 206,
+   "png": "picto/W_FUSE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.7514,
+    "r0_1": 0.8847,
+    "r0_2": 1.0
+   }
+  },
+  "W_GHOST": {
+   "x": -41.5,
+   "y": -47.5,
+   "w": 166,
+   "h": 190,
+   "png": "picto/W_GHOST.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.9216,
+    "r0_2": 1.0
+   }
+  },
+  "W_PATCH": {
+   "x": -47.5,
+   "y": -48.5,
+   "w": 197,
+   "h": 196,
+   "png": "picto/W_PATCH.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8154,
+    "r0_1": 0.96,
+    "r0_2": 0.8154
+   }
+  },
+  "W_RELAY": {
+   "x": -45.5,
+   "y": -45.5,
+   "w": 184,
+   "h": 184,
+   "png": "picto/W_RELAY.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.9216,
+    "r0_1": 1.0,
+    "r0_2": 0.8493
+   }
+  },
+  "W_RIG": {
+   "x": -47.5,
+   "y": -48.5,
+   "w": 190,
+   "h": 194,
+   "png": "picto/W_RIG.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 1.0,
+    "r0_2": 0.96
+   }
+  },
+  "W_SANDBAG": {
+   "x": -52.0,
+   "y": -37.5,
+   "w": 211,
+   "h": 147,
+   "png": "picto/W_SANDBAG.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.96,
+    "r0_1": 1.0,
+    "r0_2": 0.9216
+   }
+  },
+  "W_SPIKE": {
+   "x": -39.5,
+   "y": -48.5,
+   "w": 163,
+   "h": 206,
+   "png": "picto/W_SPIKE.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8847,
+    "r0_2": 1.0
+   }
+  },
+  "W_TILL": {
+   "x": -48.0,
+   "y": -45.5,
+   "w": 193,
+   "h": 186,
+   "png": "picto/W_TILL.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 1.0,
+    "r0_2": 1.0
+   }
+  },
+  "W_TRACER": {
+   "x": -49.5,
+   "y": -47.5,
+   "w": 202,
+   "h": 192,
+   "png": "picto/W_TRACER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.8154,
+    "r0_1": 0.8493,
+    "r0_2": 1.0
+   }
+  },
+  "W_TRIGGER": {
+   "x": -52.5,
+   "y": -54.5,
+   "w": 211,
+   "h": 212,
+   "png": "picto/W_TRIGGER.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 0.6925,
+    "r0_1": 0.8493,
+    "r0_2": 0.6925
+   }
+  },
+  "W_WRECK": {
+   "x": -49.5,
+   "y": -54.5,
+   "w": 204,
+   "h": 216,
+   "png": "picto/W_WRECK.png",
+   "scale": {
+    "core": 0.7143,
+    "r0_0": 1.0,
+    "r0_1": 0.8847,
+    "r0_2": 0.6925
    }
   }
  },
@@ -12187,6 +14072,5690 @@
     "line_h_1x": 35.0,
     "png": "names/HANDOFF_r2_2.png"
    }
+  },
+  "AP": {
+   "r1_0": {
+    "x": 107.5,
+    "y": 2.5,
+    "w": 226,
+    "h": 371,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 35.39,
+    "Rv_game": 282.9,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 28.0,
+    "png": "names/AP_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": 6.0,
+    "w": 248,
+    "h": 351,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 35.39,
+    "Rv_game": 282.9,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 28.0,
+    "png": "names/AP_r1_1.png"
+   },
+   "r1_2": {
+    "x": -116.0,
+    "y": -220.0,
+    "w": 492,
+    "h": 149,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 35.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/AP_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.0,
+    "y": -213.0,
+    "w": 267,
+    "h": 377,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 38.3,
+    "Rv_game": 305.82,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/AP_r2_0.png"
+   },
+   "r2_1": {
+    "x": -128.5,
+    "y": 208.5,
+    "w": 502,
+    "h": 136,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 28.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/AP_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.5,
+    "y": -223.5,
+    "w": 249,
+    "h": 407,
+    "lines": [
+     "AP ROUNDS"
+    ],
+    "font_size_game": 38.78,
+    "Rv_game": 310.11,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/AP_r2_2.png"
+   }
+  },
+  "BANK": {
+   "r1_0": {
+    "x": 109.5,
+    "y": 20.5,
+    "w": 223,
+    "h": 311,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 41.21,
+    "Rv_game": 239.93,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/BANK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 16.0,
+    "w": 215,
+    "h": 326,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 41.47,
+    "Rv_game": 241.36,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/BANK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -96.5,
+    "y": -219.5,
+    "w": 380,
+    "h": 120,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 26.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/BANK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 153.0,
+    "y": -210.0,
+    "w": 238,
+    "h": 351,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 264.28,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/BANK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -93.0,
+    "y": 223.5,
+    "w": 384,
+    "h": 106,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 20.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/BANK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -270.0,
+    "y": -206.5,
+    "w": 245,
+    "h": 339,
+    "lines": [
+     "BANKER"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 266.43,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/BANK_r2_2.png"
+   }
+  },
+  "COMBO": {
+   "r1_0": {
+    "x": 103.5,
+    "y": 3.5,
+    "w": 237,
+    "h": 365,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 27.57,
+    "Rv_game": 290.78,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/COMBO_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 1.5,
+    "w": 234,
+    "h": 374,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 27.57,
+    "Rv_game": 290.78,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/COMBO_r1_1.png"
+   },
+   "r1_2": {
+    "x": -152.0,
+    "y": -219.5,
+    "w": 616,
+    "h": 199,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 47.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/COMBO_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.5,
+    "y": -225.0,
+    "w": 281,
+    "h": 433,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 32.89,
+    "Rv_game": 346.64,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 26.5,
+    "png": "names/COMBO_r2_0.png"
+   },
+   "r2_1": {
+    "x": -163.0,
+    "y": 193.0,
+    "w": 664,
+    "h": 169,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 37.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/COMBO_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.0,
+    "y": -228.0,
+    "w": 286,
+    "h": 439,
+    "lines": [
+     "CHAIN RUNNER"
+    ],
+    "font_size_game": 33.09,
+    "Rv_game": 348.79,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 26.5,
+    "png": "names/COMBO_r2_2.png"
+   }
+  },
+  "CQB": {
+   "r1_0": {
+    "x": 96.5,
+    "y": -10.0,
+    "w": 251,
+    "h": 407,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 26.08,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 21.5,
+    "png": "names/CQB_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": -8.5,
+    "w": 262,
+    "h": 399,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 26.06,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/CQB_r1_1.png"
+   },
+   "r1_2": {
+    "x": -164.5,
+    "y": -218.5,
+    "w": 680,
+    "h": 211,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 42.45,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 35.5,
+    "png": "names/CQB_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.5,
+    "y": -226.0,
+    "w": 282,
+    "h": 433,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 28.42,
+    "Rv_game": 350.22,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 23.5,
+    "png": "names/CQB_r2_0.png"
+   },
+   "r2_1": {
+    "x": -177.5,
+    "y": 175.5,
+    "w": 703,
+    "h": 204,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 43.28,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 41.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CQB_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -232.0,
+    "w": 272,
+    "h": 448,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 28.42,
+    "Rv_game": 350.22,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/CQB_r2_2.png"
+   }
+  },
+  "CT_CQB": {
+   "r1_0": {
+    "x": 95.0,
+    "y": -9.5,
+    "w": 253,
+    "h": 406,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 23.61,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9996,
+    "line_h_1x": 19.5,
+    "png": "names/CT_CQB_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": -9.0,
+    "w": 261,
+    "h": 399,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 23.6,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 19.5,
+    "png": "names/CT_CQB_r1_1.png"
+   },
+   "r1_2": {
+    "x": -167.5,
+    "y": -217.5,
+    "w": 683,
+    "h": 209,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 38.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 32.0,
+    "png": "names/CT_CQB_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.0,
+    "y": -229.0,
+    "w": 282,
+    "h": 441,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 25.94,
+    "Rv_game": 353.09,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 21.5,
+    "png": "names/CT_CQB_r2_0.png"
+   },
+   "r2_1": {
+    "x": -194.0,
+    "y": 161.5,
+    "w": 771,
+    "h": 232,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 43.8,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 46.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_CQB_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -234.0,
+    "w": 278,
+    "h": 459,
+    "lines": [
+     "CLOSE QUARTERS"
+    ],
+    "font_size_game": 26.43,
+    "Rv_game": 360.25,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 22.0,
+    "png": "names/CT_CQB_r2_2.png"
+   }
+  },
+  "CT_HAGGLE": {
+   "r1_0": {
+    "x": 105.5,
+    "y": 10.0,
+    "w": 232,
+    "h": 342,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 271.44,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/CT_HAGGLE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 6.5,
+    "w": 228,
+    "h": 358,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 33.7,
+    "Rv_game": 273.59,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 27.5,
+    "png": "names/CT_HAGGLE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -125.5,
+    "y": -219.0,
+    "w": 501,
+    "h": 152,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 36.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_HAGGLE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 144.5,
+    "y": -219.5,
+    "w": 262,
+    "h": 401,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 312.98,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_HAGGLE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -128.5,
+    "y": 210.5,
+    "w": 527,
+    "h": 130,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 28.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_HAGGLE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -219.0,
+    "w": 273,
+    "h": 401,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 39.02,
+    "Rv_game": 316.56,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_HAGGLE_r2_2.png"
+   }
+  },
+  "CT_OVERSEER": {
+   "r1_0": {
+    "x": 104.5,
+    "y": 9.0,
+    "w": 235,
+    "h": 346,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 32.89,
+    "Rv_game": 274.3,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/CT_OVERSEER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 5.5,
+    "w": 228,
+    "h": 361,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 33.09,
+    "Rv_game": 276.45,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/CT_OVERSEER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -127.5,
+    "y": -219.5,
+    "w": 510,
+    "h": 156,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 37.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_OVERSEER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 142.5,
+    "y": -222.0,
+    "w": 268,
+    "h": 411,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 320.86,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 31.0,
+    "png": "names/CT_OVERSEER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -130.0,
+    "y": 210.5,
+    "w": 532,
+    "h": 133,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 29.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_OVERSEER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -219.5,
+    "w": 273,
+    "h": 403,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 38.07,
+    "Rv_game": 318.71,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_OVERSEER_r2_2.png"
+   }
+  },
+  "CT_RANGEFINDER": {
+   "r1_0": {
+    "x": 99.0,
+    "y": -0.5,
+    "w": 247,
+    "h": 378,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 26.05,
+    "Rv_game": 302.24,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.5,
+    "png": "names/CT_RANGEFINDER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": -3.0,
+    "w": 241,
+    "h": 388,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 26.06,
+    "Rv_game": 302.24,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.5,
+    "png": "names/CT_RANGEFINDER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -168.0,
+    "y": -219.0,
+    "w": 673,
+    "h": 222,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 44.96,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_RANGEFINDER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 136.5,
+    "y": -229.0,
+    "w": 283,
+    "h": 444,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 30.39,
+    "Rv_game": 352.37,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 24.0,
+    "png": "names/CT_RANGEFINDER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -174.0,
+    "y": 183.5,
+    "w": 710,
+    "h": 185,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 40.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_RANGEFINDER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -228.0,
+    "w": 288,
+    "h": 442,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 30.39,
+    "Rv_game": 352.37,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 24.0,
+    "png": "names/CT_RANGEFINDER_r2_2.png"
+   }
+  },
+  "CT_SHRAPNEL": {
+   "r1_0": {
+    "x": 100.5,
+    "y": 4.0,
+    "w": 243,
+    "h": 365,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 34.33,
+    "Rv_game": 290.78,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 27.5,
+    "png": "names/CT_SHRAPNEL_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.0,
+    "y": 0.5,
+    "w": 234,
+    "h": 377,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 34.33,
+    "Rv_game": 290.78,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 27.5,
+    "png": "names/CT_SHRAPNEL_r1_1.png"
+   },
+   "r1_2": {
+    "x": -131.0,
+    "y": -218.5,
+    "w": 514,
+    "h": 154,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 38.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_SHRAPNEL_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.0,
+    "y": -221.5,
+    "w": 264,
+    "h": 409,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 320.14,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 30.0,
+    "png": "names/CT_SHRAPNEL_r2_0.png"
+   },
+   "r2_1": {
+    "x": -134.0,
+    "y": 208.5,
+    "w": 546,
+    "h": 138,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 30.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_SHRAPNEL_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -220.5,
+    "w": 280,
+    "h": 413,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 39.02,
+    "Rv_game": 330.88,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9992,
+    "line_h_1x": 31.0,
+    "png": "names/CT_SHRAPNEL_r2_2.png"
+   }
+  },
+  "CT_STATIC": {
+   "r1_0": {
+    "x": 98.5,
+    "y": -4.5,
+    "w": 245,
+    "h": 387,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 26.91,
+    "Rv_game": 304.38,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 21.5,
+    "png": "names/CT_STATIC_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -7.0,
+    "w": 261,
+    "h": 392,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 315.13,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 22.0,
+    "png": "names/CT_STATIC_r1_1.png"
+   },
+   "r1_2": {
+    "x": -166.5,
+    "y": -219.5,
+    "w": 683,
+    "h": 210,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 51.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_STATIC_r1_2.png"
+   },
+   "r2_0": {
+    "x": 138.0,
+    "y": -227.5,
+    "w": 282,
+    "h": 434,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 30.77,
+    "Rv_game": 347.36,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 24.0,
+    "png": "names/CT_STATIC_r2_0.png"
+   },
+   "r2_1": {
+    "x": -172.0,
+    "y": 179.5,
+    "w": 677,
+    "h": 193,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 40.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_STATIC_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -230.5,
+    "w": 268,
+    "h": 441,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 30.39,
+    "Rv_game": 343.06,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 24.0,
+    "png": "names/CT_STATIC_r2_2.png"
+   }
+  },
+  "CT_SWARMTAC": {
+   "r1_0": {
+    "x": 95.0,
+    "y": -9.5,
+    "w": 254,
+    "h": 406,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 24.5,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9996,
+    "line_h_1x": 19.5,
+    "png": "names/CT_SWARMTAC_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": -9.0,
+    "w": 261,
+    "h": 400,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 24.48,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 19.5,
+    "png": "names/CT_SWARMTAC_r1_1.png"
+   },
+   "r1_2": {
+    "x": -167.5,
+    "y": -217.0,
+    "w": 684,
+    "h": 208,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 39.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 31.5,
+    "png": "names/CT_SWARMTAC_r1_2.png"
+   },
+   "r2_0": {
+    "x": 136.5,
+    "y": -229.5,
+    "w": 284,
+    "h": 443,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 27.07,
+    "Rv_game": 355.23,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 21.5,
+    "png": "names/CT_SWARMTAC_r2_0.png"
+   },
+   "r2_1": {
+    "x": -191.5,
+    "y": 164.0,
+    "w": 761,
+    "h": 222,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 45.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_SWARMTAC_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.0,
+    "y": -234.5,
+    "w": 281,
+    "h": 463,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 27.74,
+    "Rv_game": 363.83,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 22.0,
+    "png": "names/CT_SWARMTAC_r2_2.png"
+   }
+  },
+  "CT_VETHANDS": {
+   "r1_0": {
+    "x": 97.5,
+    "y": -6.5,
+    "w": 248,
+    "h": 395,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 24.98,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.0,
+    "png": "names/CT_VETHANDS_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -9.0,
+    "w": 262,
+    "h": 400,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 25.78,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.0,
+    "png": "names/CT_VETHANDS_r1_1.png"
+   },
+   "r1_2": {
+    "x": -168.0,
+    "y": -218.0,
+    "w": 686,
+    "h": 210,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 41.92,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 33.5,
+    "png": "names/CT_VETHANDS_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.5,
+    "y": -227.5,
+    "w": 280,
+    "h": 434,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 348.07,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/CT_VETHANDS_r2_0.png"
+   },
+   "r2_1": {
+    "x": -186.0,
+    "y": 169.0,
+    "w": 738,
+    "h": 215,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 44.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_VETHANDS_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -232.5,
+    "w": 277,
+    "h": 452,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 28.42,
+    "Rv_game": 354.52,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.0,
+    "png": "names/CT_VETHANDS_r2_2.png"
+   }
+  },
+  "CT_W_DEADSHOT": {
+   "r1_0": {
+    "x": 102.5,
+    "y": 2.0,
+    "w": 237,
+    "h": 365,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 33.72,
+    "Rv_game": 284.33,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/CT_W_DEADSHOT_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.0,
+    "y": 1.0,
+    "w": 251,
+    "h": 364,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 34.54,
+    "Rv_game": 291.49,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 27.5,
+    "png": "names/CT_W_DEADSHOT_r1_1.png"
+   },
+   "r1_2": {
+    "x": -131.5,
+    "y": -219.0,
+    "w": 541,
+    "h": 150,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 38.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_DEADSHOT_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.0,
+    "y": -221.5,
+    "w": 269,
+    "h": 404,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 320.14,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 30.0,
+    "png": "names/CT_W_DEADSHOT_r2_0.png"
+   },
+   "r2_1": {
+    "x": -134.5,
+    "y": 203.5,
+    "w": 526,
+    "h": 147,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 30.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_DEADSHOT_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -227.0,
+    "w": 258,
+    "h": 420,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 38.09,
+    "Rv_game": 321.57,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 30.0,
+    "png": "names/CT_W_DEADSHOT_r2_2.png"
+   }
+  },
+  "CT_W_FOREMAN": {
+   "r1_0": {
+    "x": 102.5,
+    "y": 4.0,
+    "w": 235,
+    "h": 361,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 34.12,
+    "Rv_game": 282.18,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 27.5,
+    "png": "names/CT_W_FOREMAN_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 1.0,
+    "w": 246,
+    "h": 367,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 35.17,
+    "Rv_game": 290.78,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 28.0,
+    "png": "names/CT_W_FOREMAN_r1_1.png"
+   },
+   "r1_2": {
+    "x": -127.0,
+    "y": -218.5,
+    "w": 517,
+    "h": 143,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 37.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_FOREMAN_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.5,
+    "y": -221.0,
+    "w": 267,
+    "h": 400,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 318.71,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_W_FOREMAN_r2_0.png"
+   },
+   "r2_1": {
+    "x": -128.0,
+    "y": 209.0,
+    "w": 509,
+    "h": 137,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 44.33,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 28.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_FOREMAN_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -223.0,
+    "w": 259,
+    "h": 409,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 38.3,
+    "Rv_game": 316.56,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_W_FOREMAN_r2_2.png"
+   }
+  },
+  "CT_W_GHOST": {
+   "r1_0": {
+    "x": 108.5,
+    "y": 11.5,
+    "w": 223,
+    "h": 332,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 41.47,
+    "Rv_game": 253.53,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/CT_W_GHOST_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 10.5,
+    "w": 238,
+    "h": 329,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 42.75,
+    "Rv_game": 260.7,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9992,
+    "line_h_1x": 34.0,
+    "png": "names/CT_W_GHOST_r1_1.png"
+   },
+   "r1_2": {
+    "x": -98.5,
+    "y": -219.0,
+    "w": 407,
+    "h": 114,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 27.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_GHOST_r1_2.png"
+   },
+   "r2_0": {
+    "x": 151.5,
+    "y": -211.5,
+    "w": 249,
+    "h": 356,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 279.32,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9996,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_GHOST_r2_0.png"
+   },
+   "r2_1": {
+    "x": -99.5,
+    "y": 219.0,
+    "w": 390,
+    "h": 115,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 21.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_GHOST_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.0,
+    "y": -217.0,
+    "w": 232,
+    "h": 371,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 277.17,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_GHOST_r2_2.png"
+   }
+  },
+  "CT_W_WRECK": {
+   "r1_0": {
+    "x": 106.0,
+    "y": 10.5,
+    "w": 231,
+    "h": 340,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 33.09,
+    "Rv_game": 268.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/CT_W_WRECK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 4.0,
+    "w": 233,
+    "h": 367,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 34.54,
+    "Rv_game": 280.75,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 27.5,
+    "png": "names/CT_W_WRECK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -127.0,
+    "y": -219.0,
+    "w": 507,
+    "h": 154,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 37.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_WRECK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 144.0,
+    "y": -220.5,
+    "w": 264,
+    "h": 404,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 38.78,
+    "Rv_game": 315.13,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/CT_W_WRECK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -129.0,
+    "y": 211.0,
+    "w": 527,
+    "h": 132,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 28.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/CT_W_WRECK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.0,
+    "y": -222.0,
+    "w": 279,
+    "h": 412,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 39.98,
+    "Rv_game": 324.44,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 32.0,
+    "png": "names/CT_W_WRECK_r2_2.png"
+   }
+  },
+  "DMG": {
+   "r1_0": {
+    "x": 97.5,
+    "y": -6.5,
+    "w": 248,
+    "h": 400,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 25.82,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 20.5,
+    "png": "names/DMG_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -4.0,
+    "w": 258,
+    "h": 385,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 25.82,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.5,
+    "png": "names/DMG_r1_1.png"
+   },
+   "r1_2": {
+    "x": -168.0,
+    "y": -218.0,
+    "w": 685,
+    "h": 218,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 43.36,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/DMG_r1_2.png"
+   },
+   "r2_0": {
+    "x": 134.5,
+    "y": -228.5,
+    "w": 287,
+    "h": 437,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 28.96,
+    "Rv_game": 349.5,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.0,
+    "png": "names/DMG_r2_0.png"
+   },
+   "r2_1": {
+    "x": -186.0,
+    "y": 173.0,
+    "w": 730,
+    "h": 207,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 43.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/DMG_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.0,
+    "y": -233.5,
+    "w": 279,
+    "h": 458,
+    "lines": [
+     "HOLLOW POINTS"
+    ],
+    "font_size_game": 29.66,
+    "Rv_game": 358.1,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 23.5,
+    "png": "names/DMG_r2_2.png"
+   }
+  },
+  "EXEC": {
+   "r1_0": {
+    "x": 101.5,
+    "y": 3.5,
+    "w": 243,
+    "h": 370,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 29.84,
+    "Rv_game": 291.49,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 24.0,
+    "png": "names/EXEC_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 3.5,
+    "w": 234,
+    "h": 369,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 29.3,
+    "Rv_game": 286.48,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/EXEC_r1_1.png"
+   },
+   "r1_2": {
+    "x": -146.5,
+    "y": -218.5,
+    "w": 586,
+    "h": 182,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 44.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/EXEC_r1_2.png"
+   },
+   "r2_0": {
+    "x": 136.0,
+    "y": -226.5,
+    "w": 283,
+    "h": 432,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 34.96,
+    "Rv_game": 340.91,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9996,
+    "line_h_1x": 28.0,
+    "png": "names/EXEC_r2_0.png"
+   },
+   "r2_1": {
+    "x": -153.5,
+    "y": 200.0,
+    "w": 620,
+    "h": 154,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 34.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/EXEC_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -228.5,
+    "w": 291,
+    "h": 443,
+    "lines": [
+     "EXECUTIONER"
+    ],
+    "font_size_game": 36.04,
+    "Rv_game": 351.65,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.999,
+    "line_h_1x": 29.0,
+    "png": "names/EXEC_r2_2.png"
+   }
+  },
+  "FORT": {
+   "r1_0": {
+    "x": 107.0,
+    "y": 12.0,
+    "w": 229,
+    "h": 340,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 34.74,
+    "Rv_game": 265.71,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 28.0,
+    "png": "names/FORT_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 8.5,
+    "w": 228,
+    "h": 354,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 35.39,
+    "Rv_game": 270.72,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 28.0,
+    "png": "names/FORT_r1_1.png"
+   },
+   "r1_2": {
+    "x": -118.0,
+    "y": -219.5,
+    "w": 472,
+    "h": 144,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 34.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/FORT_r1_2.png"
+   },
+   "r2_0": {
+    "x": 142.5,
+    "y": -218.5,
+    "w": 267,
+    "h": 397,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 40.71,
+    "Rv_game": 310.11,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/FORT_r2_0.png"
+   },
+   "r2_1": {
+    "x": -121.5,
+    "y": 215.5,
+    "w": 494,
+    "h": 123,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 26.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/FORT_r2_1.png"
+   },
+   "r2_2": {
+    "x": -273.0,
+    "y": -220.5,
+    "w": 274,
+    "h": 406,
+    "lines": [
+     "FORTIFIER"
+    ],
+    "font_size_game": 41.97,
+    "Rv_game": 320.86,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 34.0,
+    "png": "names/FORT_r2_2.png"
+   }
+  },
+  "HAGGLE": {
+   "r1_0": {
+    "x": 107.0,
+    "y": 14.5,
+    "w": 230,
+    "h": 337,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 260.7,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 30.0,
+    "png": "names/HAGGLE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.5,
+    "y": 13.0,
+    "w": 225,
+    "h": 342,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 38.09,
+    "Rv_game": 262.84,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 30.0,
+    "png": "names/HAGGLE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -107.5,
+    "y": -219.0,
+    "w": 432,
+    "h": 133,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 31.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/HAGGLE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.0,
+    "y": -217.5,
+    "w": 266,
+    "h": 389,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 43.8,
+    "Rv_game": 300.8,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.999,
+    "line_h_1x": 35.0,
+    "png": "names/HAGGLE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -113.0,
+    "y": 217.5,
+    "w": 459,
+    "h": 117,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 24.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/HAGGLE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -273.5,
+    "y": -215.0,
+    "w": 266,
+    "h": 383,
+    "lines": [
+     "HAGGLER"
+    ],
+    "font_size_game": 43.53,
+    "Rv_game": 299.37,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 35.0,
+    "png": "names/HAGGLE_r2_2.png"
+   }
+  },
+  "HEAD": {
+   "r1_0": {
+    "x": 102.5,
+    "y": 6.0,
+    "w": 240,
+    "h": 363,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 30.95,
+    "Rv_game": 283.61,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 25.0,
+    "png": "names/HEAD_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.5,
+    "y": 6.5,
+    "w": 233,
+    "h": 361,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 30.58,
+    "Rv_game": 281.47,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 24.0,
+    "png": "names/HEAD_r1_1.png"
+   },
+   "r1_2": {
+    "x": -139.5,
+    "y": -219.5,
+    "w": 557,
+    "h": 172,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 41.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/HEAD_r1_2.png"
+   },
+   "r2_0": {
+    "x": 136.0,
+    "y": -226.5,
+    "w": 284,
+    "h": 430,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 36.71,
+    "Rv_game": 338.05,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 29.0,
+    "png": "names/HEAD_r2_0.png"
+   },
+   "r2_1": {
+    "x": -146.0,
+    "y": 203.0,
+    "w": 589,
+    "h": 146,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 32.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/HEAD_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.5,
+    "y": -226.0,
+    "w": 288,
+    "h": 432,
+    "lines": [
+     "HEADHUNTER"
+    ],
+    "font_size_game": 37.15,
+    "Rv_game": 340.91,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.999,
+    "line_h_1x": 30.0,
+    "png": "names/HEAD_r2_2.png"
+   }
+  },
+  "HOLSTER": {
+   "r1_0": {
+    "x": 97.0,
+    "y": -3.5,
+    "w": 253,
+    "h": 393,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 25.65,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.999,
+    "line_h_1x": 20.5,
+    "png": "names/HOLSTER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.0,
+    "y": -3.0,
+    "w": 243,
+    "h": 388,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 24.9,
+    "Rv_game": 302.24,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.0,
+    "png": "names/HOLSTER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -168.0,
+    "y": -218.5,
+    "w": 674,
+    "h": 221,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 43.08,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 34.5,
+    "png": "names/HOLSTER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 134.0,
+    "y": -230.0,
+    "w": 288,
+    "h": 449,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 29.3,
+    "Rv_game": 355.95,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/HOLSTER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -185.0,
+    "y": 177.5,
+    "w": 748,
+    "h": 199,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 43.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/HOLSTER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.5,
+    "y": -231.5,
+    "w": 296,
+    "h": 458,
+    "lines": [
+     "SECOND HOLSTER"
+    ],
+    "font_size_game": 30.2,
+    "Rv_game": 366.69,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 24.0,
+    "png": "names/HOLSTER_r2_2.png"
+   }
+  },
+  "LEARN": {
+   "r1_0": {
+    "x": 102.0,
+    "y": 3.5,
+    "w": 240,
+    "h": 368,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 28.09,
+    "Rv_game": 290.06,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/LEARN_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.5,
+    "y": 2.5,
+    "w": 234,
+    "h": 371,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 287.91,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/LEARN_r1_1.png"
+   },
+   "r1_2": {
+    "x": -153.0,
+    "y": -218.5,
+    "w": 613,
+    "h": 193,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 46.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/LEARN_r1_2.png"
+   },
+   "r2_0": {
+    "x": 135.5,
+    "y": -227.5,
+    "w": 285,
+    "h": 438,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 346.64,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 26.5,
+    "png": "names/LEARN_r2_0.png"
+   },
+   "r2_1": {
+    "x": -162.0,
+    "y": 194.5,
+    "w": 657,
+    "h": 164,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 36.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/LEARN_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.0,
+    "y": -227.0,
+    "w": 285,
+    "h": 434,
+    "lines": [
+     "FAST LEARNER"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 345.92,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 26.5,
+    "png": "names/LEARN_r2_2.png"
+   }
+  },
+  "MENDER": {
+   "r1_0": {
+    "x": 114.5,
+    "y": 20.5,
+    "w": 213,
+    "h": 315,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 41.21,
+    "Rv_game": 239.93,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/MENDER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.5,
+    "y": 19.0,
+    "w": 215,
+    "h": 320,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 41.47,
+    "Rv_game": 242.07,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 33.0,
+    "png": "names/MENDER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -89.5,
+    "y": -219.5,
+    "w": 366,
+    "h": 121,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 26.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/MENDER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 150.5,
+    "y": -205.0,
+    "w": 243,
+    "h": 341,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 264.28,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/MENDER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -97.5,
+    "y": 223.5,
+    "w": 394,
+    "h": 106,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 20.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/MENDER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -270.0,
+    "y": -206.0,
+    "w": 244,
+    "h": 343,
+    "lines": [
+     "MENDER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 264.99,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/MENDER_r2_2.png"
+   }
+  },
+  "OVERRIDE": {
+   "r1_0": {
+    "x": 110.0,
+    "y": 7.5,
+    "w": 222,
+    "h": 352,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 269.29,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 31.0,
+    "png": "names/OVERRIDE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.5,
+    "y": 10.5,
+    "w": 238,
+    "h": 342,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 38.3,
+    "Rv_game": 267.14,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/OVERRIDE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -104.5,
+    "y": -219.0,
+    "w": 439,
+    "h": 127,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 31.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/OVERRIDE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 146.0,
+    "y": -210.0,
+    "w": 260,
+    "h": 364,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 42.23,
+    "Rv_game": 295.07,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/OVERRIDE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -113.0,
+    "y": 216.0,
+    "w": 451,
+    "h": 123,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 24.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/OVERRIDE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -272.5,
+    "y": -221.0,
+    "w": 256,
+    "h": 397,
+    "lines": [
+     "OVERRIDE"
+    ],
+    "font_size_game": 43.27,
+    "Rv_game": 302.95,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 35.0,
+    "png": "names/OVERRIDE_r2_2.png"
+   }
+  },
+  "OVERSEER": {
+   "r1_0": {
+    "x": 111.5,
+    "y": 13.0,
+    "w": 222,
+    "h": 338,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 37.15,
+    "Rv_game": 263.56,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 30.0,
+    "png": "names/OVERSEER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 11.5,
+    "w": 225,
+    "h": 345,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 37.15,
+    "Rv_game": 263.56,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 30.0,
+    "png": "names/OVERSEER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -104.5,
+    "y": -219.5,
+    "w": 427,
+    "h": 135,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 44.06,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 31.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/OVERSEER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 145.5,
+    "y": -210.0,
+    "w": 259,
+    "h": 372,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 41.97,
+    "Rv_game": 297.22,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/OVERSEER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -115.0,
+    "y": 217.5,
+    "w": 467,
+    "h": 121,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 25.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/OVERSEER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.5,
+    "y": -214.5,
+    "w": 260,
+    "h": 381,
+    "lines": [
+     "OVERSEER"
+    ],
+    "font_size_game": 41.97,
+    "Rv_game": 298.65,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/OVERSEER_r2_2.png"
+   }
+  },
+  "PACK": {
+   "r1_0": {
+    "x": 109.0,
+    "y": 9.0,
+    "w": 221,
+    "h": 348,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 36.95,
+    "Rv_game": 261.41,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 29.0,
+    "png": "names/PACK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 9.5,
+    "w": 243,
+    "h": 334,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 267.86,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 30.0,
+    "png": "names/PACK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -108.5,
+    "y": -218.5,
+    "w": 455,
+    "h": 133,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 31.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/PACK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 144.0,
+    "y": -214.0,
+    "w": 265,
+    "h": 371,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 41.73,
+    "Rv_game": 295.07,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 33.0,
+    "png": "names/PACK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -116.0,
+    "y": 213.0,
+    "w": 449,
+    "h": 125,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 25.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/PACK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.5,
+    "y": -220.0,
+    "w": 238,
+    "h": 387,
+    "lines": [
+     "PACK RAT"
+    ],
+    "font_size_game": 40.96,
+    "Rv_game": 290.06,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 33.0,
+    "png": "names/PACK_r2_2.png"
+   }
+  },
+  "PIERCE": {
+   "r1_0": {
+    "x": 100.5,
+    "y": -5.5,
+    "w": 240,
+    "h": 394,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 23.07,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 18.5,
+    "png": "names/PIERCE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -8.0,
+    "w": 259,
+    "h": 400,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 23.77,
+    "Rv_game": 321.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 19.0,
+    "png": "names/PIERCE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -162.0,
+    "y": -216.5,
+    "w": 667,
+    "h": 210,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 38.7,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 31.5,
+    "png": "names/PIERCE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 133.0,
+    "y": -228.0,
+    "w": 292,
+    "h": 444,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 26.91,
+    "Rv_game": 363.11,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 21.5,
+    "png": "names/PIERCE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -198.5,
+    "y": 162.5,
+    "w": 786,
+    "h": 228,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 47.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/PIERCE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.5,
+    "y": -235.0,
+    "w": 287,
+    "h": 468,
+    "lines": [
+     "OVERPENETRATION"
+    ],
+    "font_size_game": 27.4,
+    "Rv_game": 370.27,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 22.0,
+    "png": "names/PIERCE_r2_2.png"
+   }
+  },
+  "QUICK": {
+   "r1_0": {
+    "x": 105.0,
+    "y": 0.0,
+    "w": 231,
+    "h": 377,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 31.33,
+    "Rv_game": 292.92,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.0,
+    "png": "names/QUICK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -1.5,
+    "w": 254,
+    "h": 374,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 32.3,
+    "Rv_game": 302.24,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 26.5,
+    "png": "names/QUICK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -133.0,
+    "y": -218.5,
+    "w": 553,
+    "h": 163,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 43.8,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 41.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/QUICK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 139.5,
+    "y": -220.0,
+    "w": 278,
+    "h": 407,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 35.39,
+    "Rv_game": 331.6,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 29.0,
+    "png": "names/QUICK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -145.0,
+    "y": 200.5,
+    "w": 567,
+    "h": 149,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 44.33,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 32.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/QUICK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -226.5,
+    "w": 263,
+    "h": 425,
+    "lines": [
+     "QUICK DRAW"
+    ],
+    "font_size_game": 35.39,
+    "Rv_game": 330.88,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 29.0,
+    "png": "names/QUICK_r2_2.png"
+   }
+  },
+  "RANGEFINDER": {
+   "r1_0": {
+    "x": 103.5,
+    "y": 4.0,
+    "w": 237,
+    "h": 368,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 289.34,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 22.0,
+    "png": "names/RANGEFINDER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 1.5,
+    "w": 241,
+    "h": 377,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 28.42,
+    "Rv_game": 295.07,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 23.0,
+    "png": "names/RANGEFINDER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -152.5,
+    "y": -218.5,
+    "w": 617,
+    "h": 196,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 47.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/RANGEFINDER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 136.0,
+    "y": -223.5,
+    "w": 282,
+    "h": 425,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 32.71,
+    "Rv_game": 339.48,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.0,
+    "png": "names/RANGEFINDER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -163.0,
+    "y": 194.5,
+    "w": 657,
+    "h": 164,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 36.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/RANGEFINDER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -227.0,
+    "w": 286,
+    "h": 436,
+    "lines": [
+     "RANGE FINDER"
+    ],
+    "font_size_game": 33.3,
+    "Rv_game": 345.92,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 26.5,
+    "png": "names/RANGEFINDER_r2_2.png"
+   }
+  },
+  "REACH": {
+   "r1_0": {
+    "x": 105.0,
+    "y": 7.0,
+    "w": 230,
+    "h": 355,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 35.17,
+    "Rv_game": 272.87,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 28.0,
+    "png": "names/REACH_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 6.5,
+    "w": 241,
+    "h": 355,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 36.04,
+    "Rv_game": 280.03,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 29.0,
+    "png": "names/REACH_r1_1.png"
+   },
+   "r1_2": {
+    "x": -118.5,
+    "y": -219.0,
+    "w": 483,
+    "h": 141,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 44.33,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 34.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/REACH_r1_2.png"
+   },
+   "r2_0": {
+    "x": 142.0,
+    "y": -219.0,
+    "w": 268,
+    "h": 392,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 39.98,
+    "Rv_game": 310.11,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 32.0,
+    "png": "names/REACH_r2_0.png"
+   },
+   "r2_1": {
+    "x": -124.5,
+    "y": 212.5,
+    "w": 494,
+    "h": 126,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 27.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/REACH_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.5,
+    "y": -223.0,
+    "w": 268,
+    "h": 411,
+    "lines": [
+     "LONG ARM"
+    ],
+    "font_size_game": 40.96,
+    "Rv_game": 317.99,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 33.0,
+    "png": "names/REACH_r2_2.png"
+   }
+  },
+  "RESON": {
+   "r1_0": {
+    "x": 105.0,
+    "y": 3.5,
+    "w": 232,
+    "h": 368,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 34.12,
+    "Rv_game": 282.18,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 27.5,
+    "png": "names/RESON_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": 4.5,
+    "w": 249,
+    "h": 363,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 34.76,
+    "Rv_game": 287.2,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 27.5,
+    "png": "names/RESON_r1_1.png"
+   },
+   "r1_2": {
+    "x": -126.0,
+    "y": -219.0,
+    "w": 520,
+    "h": 153,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 37.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/RESON_r1_2.png"
+   },
+   "r2_0": {
+    "x": 140.0,
+    "y": -218.0,
+    "w": 275,
+    "h": 397,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 318.71,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 31.0,
+    "png": "names/RESON_r2_0.png"
+   },
+   "r2_1": {
+    "x": -133.0,
+    "y": 208.0,
+    "w": 528,
+    "h": 137,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 29.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/RESON_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -224.5,
+    "w": 267,
+    "h": 415,
+    "lines": [
+     "RESONANCE"
+    ],
+    "font_size_game": 38.78,
+    "Rv_game": 320.14,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/RESON_r2_2.png"
+   }
+  },
+  "SCOPE": {
+   "r1_0": {
+    "x": 104.0,
+    "y": 4.5,
+    "w": 232,
+    "h": 363,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 33.72,
+    "Rv_game": 277.88,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/SCOPE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": 5.0,
+    "w": 249,
+    "h": 353,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 34.54,
+    "Rv_game": 284.33,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 27.5,
+    "png": "names/SCOPE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -128.0,
+    "y": -218.5,
+    "w": 530,
+    "h": 153,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 37.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SCOPE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 141.5,
+    "y": -220.0,
+    "w": 271,
+    "h": 396,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 38.09,
+    "Rv_game": 313.69,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 30.0,
+    "png": "names/SCOPE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -134.0,
+    "y": 205.0,
+    "w": 519,
+    "h": 143,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 29.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SCOPE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -275.0,
+    "y": -226.5,
+    "w": 259,
+    "h": 420,
+    "lines": [
+     "LONG SHOT"
+    ],
+    "font_size_game": 39.02,
+    "Rv_game": 320.86,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/SCOPE_r2_2.png"
+   }
+  },
+  "SHOT": {
+   "r1_0": {
+    "x": 102.5,
+    "y": 5.0,
+    "w": 233,
+    "h": 364,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 284.33,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 26.5,
+    "png": "names/SHOT_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": 2.0,
+    "w": 239,
+    "h": 367,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 34.33,
+    "Rv_game": 291.49,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 27.5,
+    "png": "names/SHOT_r1_1.png"
+   },
+   "r1_2": {
+    "x": -132.0,
+    "y": -219.0,
+    "w": 522,
+    "h": 157,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 38.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SHOT_r1_2.png"
+   },
+   "r2_0": {
+    "x": 138.5,
+    "y": -224.0,
+    "w": 277,
+    "h": 418,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 38.78,
+    "Rv_game": 328.73,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 31.0,
+    "png": "names/SHOT_r2_0.png"
+   },
+   "r2_1": {
+    "x": -136.5,
+    "y": 209.0,
+    "w": 545,
+    "h": 135,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 30.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SHOT_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -221.5,
+    "w": 268,
+    "h": 414,
+    "lines": [
+     "EXTRA MAG"
+    ],
+    "font_size_game": 38.78,
+    "Rv_game": 328.73,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 31.0,
+    "png": "names/SHOT_r2_2.png"
+   }
+  },
+  "SHRAPNEL": {
+   "r1_0": {
+    "x": 106.0,
+    "y": 12.5,
+    "w": 229,
+    "h": 341,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 36.71,
+    "Rv_game": 265.71,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 29.0,
+    "png": "names/SHRAPNEL_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 7.0,
+    "w": 226,
+    "h": 356,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 37.62,
+    "Rv_game": 272.15,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 30.0,
+    "png": "names/SHRAPNEL_r1_1.png"
+   },
+   "r1_2": {
+    "x": -114.5,
+    "y": -218.5,
+    "w": 444,
+    "h": 134,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 32.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SHRAPNEL_r1_2.png"
+   },
+   "r2_0": {
+    "x": 142.5,
+    "y": -218.5,
+    "w": 264,
+    "h": 395,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 42.49,
+    "Rv_game": 307.25,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 34.0,
+    "png": "names/SHRAPNEL_r2_0.png"
+   },
+   "r2_1": {
+    "x": -118.5,
+    "y": 217.5,
+    "w": 480,
+    "h": 119,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 25.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SHRAPNEL_r2_1.png"
+   },
+   "r2_2": {
+    "x": -272.5,
+    "y": -215.0,
+    "w": 266,
+    "h": 386,
+    "lines": [
+     "SHRAPNEL"
+    ],
+    "font_size_game": 42.75,
+    "Rv_game": 308.68,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/SHRAPNEL_r2_2.png"
+   }
+  },
+  "SIGNAL": {
+   "r1_0": {
+    "x": 99.5,
+    "y": -2.5,
+    "w": 243,
+    "h": 386,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 298.65,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 22.0,
+    "png": "names/SIGNAL_r1_0.png"
+   },
+   "r1_1": {
+    "x": -222.0,
+    "y": -4.0,
+    "w": 258,
+    "h": 382,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 28.6,
+    "Rv_game": 305.82,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9992,
+    "line_h_1x": 23.0,
+    "png": "names/SIGNAL_r1_1.png"
+   },
+   "r1_2": {
+    "x": -160.0,
+    "y": -218.5,
+    "w": 656,
+    "h": 201,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 49.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SIGNAL_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.5,
+    "y": -225.0,
+    "w": 281,
+    "h": 422,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 31.53,
+    "Rv_game": 337.33,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 25.0,
+    "png": "names/SIGNAL_r2_0.png"
+   },
+   "r2_1": {
+    "x": -166.5,
+    "y": 186.0,
+    "w": 649,
+    "h": 181,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 37.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SIGNAL_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -232.5,
+    "w": 271,
+    "h": 446,
+    "lines": [
+     "SIGNAL BOOST"
+    ],
+    "font_size_game": 32.5,
+    "Rv_game": 347.36,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 26.0,
+    "png": "names/SIGNAL_r2_2.png"
+   }
+  },
+  "SKEET": {
+   "r1_0": {
+    "x": 117.0,
+    "y": 24.5,
+    "w": 197,
+    "h": 293,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 212.71,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r1_0.png"
+   },
+   "r1_1": {
+    "x": -216.5,
+    "y": 27.0,
+    "w": 214,
+    "h": 269,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 211.28,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r1_1.png"
+   },
+   "r1_2": {
+    "x": -78.0,
+    "y": -219.5,
+    "w": 323,
+    "h": 106,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 21.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r1_2.png"
+   },
+   "r2_0": {
+    "x": 164.5,
+    "y": -194.0,
+    "w": 210,
+    "h": 272,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r2_0.png"
+   },
+   "r2_1": {
+    "x": -77.0,
+    "y": 225.0,
+    "w": 303,
+    "h": 104,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 16.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r2_1.png"
+   },
+   "r2_2": {
+    "x": -263.0,
+    "y": -201.0,
+    "w": 186,
+    "h": 296,
+    "lines": [
+     "SKEET"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SKEET_r2_2.png"
+   }
+  },
+  "STAR": {
+   "r1_0": {
+    "x": 102.5,
+    "y": 6.0,
+    "w": 240,
+    "h": 361,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 30.95,
+    "Rv_game": 282.9,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 25.0,
+    "png": "names/STAR_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.0,
+    "y": 3.0,
+    "w": 236,
+    "h": 370,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 31.14,
+    "Rv_game": 284.33,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 25.0,
+    "png": "names/STAR_r1_1.png"
+   },
+   "r1_2": {
+    "x": -139.5,
+    "y": -219.5,
+    "w": 558,
+    "h": 171,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 41.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/STAR_r1_2.png"
+   },
+   "r2_0": {
+    "x": 138.5,
+    "y": -223.5,
+    "w": 276,
+    "h": 419,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 36.04,
+    "Rv_game": 329.45,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 29.0,
+    "png": "names/STAR_r2_0.png"
+   },
+   "r2_1": {
+    "x": -142.5,
+    "y": 205.5,
+    "w": 578,
+    "h": 142,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 44.33,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 31.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/STAR_r2_1.png"
+   },
+   "r2_2": {
+    "x": -273.5,
+    "y": -223.0,
+    "w": 277,
+    "h": 417,
+    "lines": [
+     "STAR POWER"
+    ],
+    "font_size_game": 36.26,
+    "Rv_game": 331.6,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 29.0,
+    "png": "names/STAR_r2_2.png"
+   }
+  },
+  "STATIC": {
+   "r1_0": {
+    "x": 100.5,
+    "y": -0.5,
+    "w": 240,
+    "h": 378,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 29.12,
+    "Rv_game": 292.92,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/STATIC_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.5,
+    "y": -2.5,
+    "w": 256,
+    "h": 375,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 29.85,
+    "Rv_game": 300.8,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 23.5,
+    "png": "names/STATIC_r1_1.png"
+   },
+   "r1_2": {
+    "x": -152.5,
+    "y": -219.0,
+    "w": 625,
+    "h": 187,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 45.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/STATIC_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.5,
+    "y": -225.5,
+    "w": 282,
+    "h": 423,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 337.33,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 26.5,
+    "png": "names/STATIC_r2_0.png"
+   },
+   "r2_1": {
+    "x": -158.0,
+    "y": 191.5,
+    "w": 613,
+    "h": 170,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 35.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/STATIC_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -230.0,
+    "w": 264,
+    "h": 435,
+    "lines": [
+     "STATIC BURST"
+    ],
+    "font_size_game": 33.51,
+    "Rv_game": 337.33,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 26.5,
+    "png": "names/STATIC_r2_2.png"
+   }
+  },
+  "SWARMTAC": {
+   "r1_0": {
+    "x": 96.5,
+    "y": -6.5,
+    "w": 249,
+    "h": 398,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 26.21,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 20.5,
+    "png": "names/SWARMTAC_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": -5.5,
+    "w": 257,
+    "h": 388,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 26.21,
+    "Rv_game": 311.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 20.5,
+    "png": "names/SWARMTAC_r1_1.png"
+   },
+   "r1_2": {
+    "x": -168.0,
+    "y": -218.0,
+    "w": 687,
+    "h": 216,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 43.99,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 52.5,
+    "fit": 1.0,
+    "line_h_1x": 35.0,
+    "png": "names/SWARMTAC_r1_2.png"
+   },
+   "r2_0": {
+    "x": 137.0,
+    "y": -226.0,
+    "w": 281,
+    "h": 427,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 28.77,
+    "Rv_game": 341.63,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.0,
+    "png": "names/SWARMTAC_r2_0.png"
+   },
+   "r2_1": {
+    "x": -183.0,
+    "y": 174.5,
+    "w": 719,
+    "h": 205,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 42.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/SWARMTAC_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -231.5,
+    "w": 273,
+    "h": 446,
+    "lines": [
+     "SWARM TACTICS"
+    ],
+    "font_size_game": 29.48,
+    "Rv_game": 350.22,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/SWARMTAC_r2_2.png"
+   }
+  },
+  "TANK": {
+   "r1_0": {
+    "x": 99.5,
+    "y": 4.0,
+    "w": 246,
+    "h": 362,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 29.66,
+    "Rv_game": 288.63,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/TANK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -219.0,
+    "y": 0.5,
+    "w": 237,
+    "h": 377,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 29.85,
+    "Rv_game": 290.06,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 23.5,
+    "png": "names/TANK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -152.0,
+    "y": -220.0,
+    "w": 600,
+    "h": 186,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 44.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/TANK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 141.5,
+    "y": -227.5,
+    "w": 271,
+    "h": 430,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 34.33,
+    "Rv_game": 333.75,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 27.5,
+    "png": "names/TANK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -148.5,
+    "y": 196.0,
+    "w": 611,
+    "h": 162,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 34.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/TANK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.0,
+    "y": -227.0,
+    "w": 288,
+    "h": 432,
+    "lines": [
+     "TANK BUSTER"
+    ],
+    "font_size_game": 35.61,
+    "Rv_game": 346.64,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 28.0,
+    "png": "names/TANK_r2_2.png"
+   }
+  },
+  "TRAINER": {
+   "r1_0": {
+    "x": 107.0,
+    "y": 18.5,
+    "w": 229,
+    "h": 312,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 39.73,
+    "Rv_game": 246.37,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 32.0,
+    "png": "names/TRAINER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -217.5,
+    "y": 13.5,
+    "w": 217,
+    "h": 335,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 40.23,
+    "Rv_game": 248.52,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9996,
+    "line_h_1x": 32.0,
+    "png": "names/TRAINER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -102.5,
+    "y": -219.5,
+    "w": 402,
+    "h": 124,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 28.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/TRAINER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 152.5,
+    "y": -215.5,
+    "w": 243,
+    "h": 372,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 280.03,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9999,
+    "line_h_1x": 36.0,
+    "png": "names/TRAINER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -95.5,
+    "y": 221.0,
+    "w": 400,
+    "h": 111,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 21.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/TRAINER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.5,
+    "y": -210.5,
+    "w": 254,
+    "h": 354,
+    "lines": [
+     "TRAINER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 280.03,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/TRAINER_r2_2.png"
+   }
+  },
+  "VETHANDS": {
+   "r1_0": {
+    "x": 96.5,
+    "y": -3.5,
+    "w": 248,
+    "h": 386,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 26.91,
+    "Rv_game": 302.95,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 21.5,
+    "png": "names/VETHANDS_r1_0.png"
+   },
+   "r1_1": {
+    "x": -222.0,
+    "y": -7.5,
+    "w": 260,
+    "h": 393,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 27.91,
+    "Rv_game": 313.69,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 22.0,
+    "png": "names/VETHANDS_r1_1.png"
+   },
+   "r1_2": {
+    "x": -169.5,
+    "y": -219.0,
+    "w": 683,
+    "h": 208,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 50.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/VETHANDS_r1_2.png"
+   },
+   "r2_0": {
+    "x": 138.0,
+    "y": -229.0,
+    "w": 279,
+    "h": 433,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 30.39,
+    "Rv_game": 341.63,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 24.0,
+    "png": "names/VETHANDS_r2_0.png"
+   },
+   "r2_1": {
+    "x": -170.5,
+    "y": 182.0,
+    "w": 675,
+    "h": 188,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 39.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/VETHANDS_r2_1.png"
+   },
+   "r2_2": {
+    "x": -276.0,
+    "y": -230.0,
+    "w": 273,
+    "h": 439,
+    "lines": [
+     "VETERAN HANDS"
+    ],
+    "font_size_game": 30.58,
+    "Rv_game": 343.77,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 24.0,
+    "png": "names/VETHANDS_r2_2.png"
+   }
+  },
+  "W_ACID": {
+   "r1_0": {
+    "x": 135.0,
+    "y": 45.5,
+    "w": 146,
+    "h": 226,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 47.21,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 76.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r1_0.png"
+   },
+   "r1_1": {
+    "x": -211.5,
+    "y": 48.5,
+    "w": 160,
+    "h": 204,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 76.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r1_1.png"
+   },
+   "r1_2": {
+    "x": -55.0,
+    "y": -219.5,
+    "w": 229,
+    "h": 96,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 16.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r1_2.png"
+   },
+   "r2_0": {
+    "x": 175.0,
+    "y": -174.5,
+    "w": 164,
+    "h": 205,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 72.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r2_0.png"
+   },
+   "r2_1": {
+    "x": -60.5,
+    "y": 233.0,
+    "w": 241,
+    "h": 89,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 12.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r2_1.png"
+   },
+   "r2_2": {
+    "x": -256.0,
+    "y": -177.5,
+    "w": 152,
+    "h": 219,
+    "lines": [
+     "ACID"
+    ],
+    "font_size_game": 47.21,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 72.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_ACID_r2_2.png"
+   }
+  },
+  "W_DEADSHOT": {
+   "r1_0": {
+    "x": 103.0,
+    "y": 7.0,
+    "w": 234,
+    "h": 355,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 37.18,
+    "Rv_game": 268.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 29.0,
+    "png": "names/W_DEADSHOT_r1_0.png"
+   },
+   "r1_1": {
+    "x": -221.0,
+    "y": 7.0,
+    "w": 246,
+    "h": 343,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 273.59,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 30.0,
+    "png": "names/W_DEADSHOT_r1_1.png"
+   },
+   "r1_2": {
+    "x": -117.5,
+    "y": -219.0,
+    "w": 478,
+    "h": 138,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 32.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_DEADSHOT_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.0,
+    "y": -220.5,
+    "w": 269,
+    "h": 389,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 41.73,
+    "Rv_game": 301.52,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9992,
+    "line_h_1x": 33.0,
+    "png": "names/W_DEADSHOT_r2_0.png"
+   },
+   "r2_1": {
+    "x": -119.0,
+    "y": 212.5,
+    "w": 460,
+    "h": 130,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 25.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_DEADSHOT_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -223.0,
+    "w": 250,
+    "h": 400,
+    "lines": [
+     "DEADSHOT"
+    ],
+    "font_size_game": 41.73,
+    "Rv_game": 301.52,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 33.0,
+    "png": "names/W_DEADSHOT_r2_2.png"
+   }
+  },
+  "W_EDGE": {
+   "r1_0": {
+    "x": 125.5,
+    "y": 37.0,
+    "w": 175,
+    "h": 250,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 47.21,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 77.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -212.5,
+    "y": 41.0,
+    "w": 184,
+    "h": 235,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 77.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -63.0,
+    "y": -219.0,
+    "w": 264,
+    "h": 96,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 17.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 172.0,
+    "y": -185.0,
+    "w": 186,
+    "h": 237,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 47.21,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 73.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -65.5,
+    "y": 230.0,
+    "w": 261,
+    "h": 95,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 13.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -259.0,
+    "y": -189.0,
+    "w": 173,
+    "h": 250,
+    "lines": [
+     "EDGE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 73.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_EDGE_r2_2.png"
+   }
+  },
+  "W_FOREMAN": {
+   "r1_0": {
+    "x": 105.5,
+    "y": 7.5,
+    "w": 229,
+    "h": 353,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 38.54,
+    "Rv_game": 270.01,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9995,
+    "line_h_1x": 31.0,
+    "png": "names/W_FOREMAN_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.0,
+    "y": 9.5,
+    "w": 237,
+    "h": 339,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 38.3,
+    "Rv_game": 268.57,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/W_FOREMAN_r1_1.png"
+   },
+   "r1_2": {
+    "x": -111.0,
+    "y": -219.0,
+    "w": 454,
+    "h": 133,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 32.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FOREMAN_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.5,
+    "y": -217.0,
+    "w": 267,
+    "h": 381,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 43.27,
+    "Rv_game": 303.67,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 35.0,
+    "png": "names/W_FOREMAN_r2_0.png"
+   },
+   "r2_1": {
+    "x": -112.5,
+    "y": 216.5,
+    "w": 444,
+    "h": 120,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 24.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FOREMAN_r2_1.png"
+   },
+   "r2_2": {
+    "x": -271.5,
+    "y": -220.0,
+    "w": 248,
+    "h": 394,
+    "lines": [
+     "FOREMAN"
+    ],
+    "font_size_game": 43.27,
+    "Rv_game": 303.67,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 35.0,
+    "png": "names/W_FOREMAN_r2_2.png"
+   }
+  },
+  "W_FUSE": {
+   "r1_0": {
+    "x": 128.5,
+    "y": 40.5,
+    "w": 167,
+    "h": 237,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 76.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -212.0,
+    "y": 43.5,
+    "w": 179,
+    "h": 226,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 76.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -59.0,
+    "y": -218.5,
+    "w": 247,
+    "h": 95,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 16.5,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 174.5,
+    "y": -181.5,
+    "w": 179,
+    "h": 225,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 73.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -61.5,
+    "y": 230.0,
+    "w": 247,
+    "h": 95,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 13.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -256.5,
+    "y": -185.5,
+    "w": 162,
+    "h": 235,
+    "lines": [
+     "FUSE"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 72.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_FUSE_r2_2.png"
+   }
+  },
+  "W_GHOST": {
+   "r1_0": {
+    "x": 122.0,
+    "y": 22.0,
+    "w": 189,
+    "h": 300,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 221.3,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r1_0.png"
+   },
+   "r1_1": {
+    "x": -217.0,
+    "y": 25.0,
+    "w": 220,
+    "h": 280,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 46.02,
+    "Rv_game": 224.17,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r1_1.png"
+   },
+   "r1_2": {
+    "x": -76.5,
+    "y": -219.5,
+    "w": 327,
+    "h": 106,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 22.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r1_2.png"
+   },
+   "r2_0": {
+    "x": 163.0,
+    "y": -189.5,
+    "w": 215,
+    "h": 272,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 77.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r2_0.png"
+   },
+   "r2_1": {
+    "x": -81.0,
+    "y": 225.0,
+    "w": 318,
+    "h": 105,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 17.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r2_1.png"
+   },
+   "r2_2": {
+    "x": -262.0,
+    "y": -203.0,
+    "w": 188,
+    "h": 306,
+    "lines": [
+     "GHOST"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 77.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_GHOST_r2_2.png"
+   }
+  },
+  "W_PATCH": {
+   "r1_0": {
+    "x": 121.5,
+    "y": 29.5,
+    "w": 189,
+    "h": 281,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 204.12,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r1_0.png"
+   },
+   "r1_1": {
+    "x": -216.5,
+    "y": 29.5,
+    "w": 206,
+    "h": 276,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 208.41,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r1_1.png"
+   },
+   "r1_2": {
+    "x": -73.0,
+    "y": -219.0,
+    "w": 301,
+    "h": 104,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 20.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r1_2.png"
+   },
+   "r2_0": {
+    "x": 163.5,
+    "y": -191.5,
+    "w": 210,
+    "h": 270,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r2_0.png"
+   },
+   "r2_1": {
+    "x": -77.0,
+    "y": 227.0,
+    "w": 303,
+    "h": 101,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 16.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r2_1.png"
+   },
+   "r2_2": {
+    "x": -263.0,
+    "y": -195.5,
+    "w": 195,
+    "h": 283,
+    "lines": [
+     "PATCH"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_PATCH_r2_2.png"
+   }
+  },
+  "W_RELAY": {
+   "r1_0": {
+    "x": 124.0,
+    "y": 30.0,
+    "w": 180,
+    "h": 274,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 79.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r1_0.png"
+   },
+   "r1_1": {
+    "x": -214.5,
+    "y": 33.5,
+    "w": 203,
+    "h": 247,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r1_1.png"
+   },
+   "r1_2": {
+    "x": -69.5,
+    "y": -219.5,
+    "w": 296,
+    "h": 102,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 20.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r1_2.png"
+   },
+   "r2_0": {
+    "x": 167.0,
+    "y": -187.5,
+    "w": 203,
+    "h": 251,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 44.6,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 75.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r2_0.png"
+   },
+   "r2_1": {
+    "x": -74.0,
+    "y": 226.5,
+    "w": 290,
+    "h": 101,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 15.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r2_1.png"
+   },
+   "r2_2": {
+    "x": -262.5,
+    "y": -197.0,
+    "w": 178,
+    "h": 283,
+    "lines": [
+     "RELAY"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 75.7,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RELAY_r2_2.png"
+   }
+  },
+  "W_RIG": {
+   "r1_0": {
+    "x": 139.5,
+    "y": 57.5,
+    "w": 128,
+    "h": 183,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 72.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r1_0.png"
+   },
+   "r1_1": {
+    "x": -208.0,
+    "y": 57.0,
+    "w": 141,
+    "h": 174,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 72.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r1_1.png"
+   },
+   "r1_2": {
+    "x": -45.0,
+    "y": -220.0,
+    "w": 186,
+    "h": 90,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 12.9,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r1_2.png"
+   },
+   "r2_0": {
+    "x": 182.5,
+    "y": -169.0,
+    "w": 145,
+    "h": 176,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 70.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r2_0.png"
+   },
+   "r2_1": {
+    "x": -49.0,
+    "y": 233.5,
+    "w": 198,
+    "h": 87,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 10.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r2_1.png"
+   },
+   "r2_2": {
+    "x": -253.5,
+    "y": -167.5,
+    "w": 136,
+    "h": 179,
+    "lines": [
+     "RIG"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 70.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_RIG_r2_2.png"
+   }
+  },
+  "W_SANDBAG": {
+   "r1_0": {
+    "x": 107.5,
+    "y": 14.0,
+    "w": 219,
+    "h": 335,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 38.57,
+    "Rv_game": 257.83,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 30.0,
+    "png": "names/W_SANDBAG_r1_0.png"
+   },
+   "r1_1": {
+    "x": -220.5,
+    "y": 9.5,
+    "w": 225,
+    "h": 339,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 39.51,
+    "Rv_game": 263.56,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9998,
+    "line_h_1x": 31.0,
+    "png": "names/W_SANDBAG_r1_1.png"
+   },
+   "r1_2": {
+    "x": -108.5,
+    "y": -218.5,
+    "w": 425,
+    "h": 130,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 46.02,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 30.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SANDBAG_r1_2.png"
+   },
+   "r2_0": {
+    "x": 143.5,
+    "y": -217.0,
+    "w": 263,
+    "h": 385,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 44.92,
+    "Rv_game": 300.09,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.999,
+    "line_h_1x": 35.0,
+    "png": "names/W_SANDBAG_r2_0.png"
+   },
+   "r2_1": {
+    "x": -110.0,
+    "y": 220.0,
+    "w": 442,
+    "h": 114,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 46.02,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 24.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SANDBAG_r2_1.png"
+   },
+   "r2_2": {
+    "x": -273.0,
+    "y": -215.0,
+    "w": 257,
+    "h": 385,
+    "lines": [
+     "SANDBAG"
+    ],
+    "font_size_game": 45.73,
+    "Rv_game": 305.1,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9992,
+    "line_h_1x": 36.0,
+    "png": "names/W_SANDBAG_r2_2.png"
+   }
+  },
+  "W_SPIKE": {
+   "r1_0": {
+    "x": 118.5,
+    "y": 28.0,
+    "w": 194,
+    "h": 282,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 205.55,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r1_0.png"
+   },
+   "r1_1": {
+    "x": -216.5,
+    "y": 28.5,
+    "w": 208,
+    "h": 277,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 206.98,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r1_1.png"
+   },
+   "r1_2": {
+    "x": -76.0,
+    "y": -220.0,
+    "w": 311,
+    "h": 106,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 20.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r1_2.png"
+   },
+   "r2_0": {
+    "x": 165.0,
+    "y": -193.0,
+    "w": 205,
+    "h": 271,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r2_0.png"
+   },
+   "r2_1": {
+    "x": -74.5,
+    "y": 227.5,
+    "w": 299,
+    "h": 99,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 16.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r2_1.png"
+   },
+   "r2_2": {
+    "x": -262.5,
+    "y": -196.5,
+    "w": 193,
+    "h": 283,
+    "lines": [
+     "SPIKE"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 76.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_SPIKE_r2_2.png"
+   }
+  },
+  "W_TILL": {
+   "r1_0": {
+    "x": 127.0,
+    "y": 50.5,
+    "w": 169,
+    "h": 202,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 75.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r1_0.png"
+   },
+   "r1_1": {
+    "x": -209.0,
+    "y": 44.0,
+    "w": 152,
+    "h": 225,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 199.36,
+    "flip": true,
+    "end_deg": 75.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r1_1.png"
+   },
+   "r1_2": {
+    "x": -59.5,
+    "y": -219.5,
+    "w": 228,
+    "h": 93,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 15.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r1_2.png"
+   },
+   "r2_0": {
+    "x": 179.5,
+    "y": -184.0,
+    "w": 157,
+    "h": 229,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.91,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 72.3,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r2_0.png"
+   },
+   "r2_1": {
+    "x": -54.5,
+    "y": 232.0,
+    "w": 230,
+    "h": 91,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.61,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 12.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r2_1.png"
+   },
+   "r2_2": {
+    "x": -260.0,
+    "y": -172.5,
+    "w": 170,
+    "h": 193,
+    "lines": [
+     "TILL"
+    ],
+    "font_size_game": 46.31,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 72.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TILL_r2_2.png"
+   }
+  },
+  "W_TRACER": {
+   "r1_0": {
+    "x": 108.5,
+    "y": 22.5,
+    "w": 226,
+    "h": 301,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 43.8,
+    "Rv_game": 236.35,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 35.0,
+    "png": "names/W_TRACER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -216.5,
+    "y": 19.0,
+    "w": 207,
+    "h": 316,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 43.02,
+    "Rv_game": 232.76,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 34.0,
+    "png": "names/W_TRACER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -91.0,
+    "y": -219.0,
+    "w": 356,
+    "h": 114,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 24.6,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRACER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 161.0,
+    "y": -206.0,
+    "w": 217,
+    "h": 327,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 78.8,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRACER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -83.5,
+    "y": 224.5,
+    "w": 351,
+    "h": 104,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 19.0,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRACER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -268.0,
+    "y": -200.5,
+    "w": 230,
+    "h": 309,
+    "lines": [
+     "TRACER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 255.36,
+    "flip": false,
+    "end_deg": 79.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRACER_r2_2.png"
+   }
+  },
+  "W_TRIGGER": {
+   "r1_0": {
+    "x": 105.5,
+    "y": 16.5,
+    "w": 232,
+    "h": 320,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 39.02,
+    "Rv_game": 252.82,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/W_TRIGGER_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 12.5,
+    "w": 219,
+    "h": 338,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 39.02,
+    "Rv_game": 252.82,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 1.0,
+    "line_h_1x": 31.0,
+    "png": "names/W_TRIGGER_r1_1.png"
+   },
+   "r1_2": {
+    "x": -107.0,
+    "y": -219.5,
+    "w": 419,
+    "h": 128,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 29.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRIGGER_r1_2.png"
+   },
+   "r2_0": {
+    "x": 149.5,
+    "y": -219.0,
+    "w": 252,
+    "h": 387,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 45.16,
+    "Rv_game": 292.92,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRIGGER_r2_0.png"
+   },
+   "r2_1": {
+    "x": -100.5,
+    "y": 219.0,
+    "w": 421,
+    "h": 113,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 23.1,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRIGGER_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.0,
+    "y": -214.5,
+    "w": 266,
+    "h": 371,
+    "lines": [
+     "TRIGGER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 294.36,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9994,
+    "line_h_1x": 36.0,
+    "png": "names/W_TRIGGER_r2_2.png"
+   }
+  },
+  "W_WRECK": {
+   "r1_0": {
+    "x": 107.5,
+    "y": 14.0,
+    "w": 229,
+    "h": 333,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 260.7,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 30.0,
+    "png": "names/W_WRECK_r1_0.png"
+   },
+   "r1_1": {
+    "x": -218.0,
+    "y": 12.5,
+    "w": 222,
+    "h": 341,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 37.85,
+    "Rv_game": 260.7,
+    "flip": true,
+    "end_deg": 80.0,
+    "fit": 0.9997,
+    "line_h_1x": 30.0,
+    "png": "names/W_WRECK_r1_1.png"
+   },
+   "r1_2": {
+    "x": -108.5,
+    "y": -219.0,
+    "w": 435,
+    "h": 134,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 45.44,
+    "Rv_game": 199.36,
+    "flip": false,
+    "end_deg": 31.4,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_WRECK_r1_2.png"
+   },
+   "r2_0": {
+    "x": 144.5,
+    "y": -218.0,
+    "w": 263,
+    "h": 391,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 43.8,
+    "Rv_game": 302.24,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9991,
+    "line_h_1x": 35.0,
+    "png": "names/W_WRECK_r2_0.png"
+   },
+   "r2_1": {
+    "x": -111.0,
+    "y": 218.5,
+    "w": 451,
+    "h": 115,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 44.88,
+    "Rv_game": 255.36,
+    "flip": true,
+    "end_deg": 24.2,
+    "fit": 1.0,
+    "line_h_1x": 36.0,
+    "png": "names/W_WRECK_r2_1.png"
+   },
+   "r2_2": {
+    "x": -274.5,
+    "y": -216.5,
+    "w": 270,
+    "h": 388,
+    "lines": [
+     "WRECKER"
+    ],
+    "font_size_game": 44.08,
+    "Rv_game": 303.67,
+    "flip": false,
+    "end_deg": 80.0,
+    "fit": 0.9993,
+    "line_h_1x": 35.0,
+    "png": "names/W_WRECK_r2_2.png"
+   }
   }
  },
  "layouts": {
@@ -12208,6 +19777,18 @@
    "r1_0": "DEEP",
    "r2_1": "BADW",
    "r2_2": "AFTER"
+  },
+  "golden_nine_new": {
+   "core": "W_TRIGGER",
+   "r0_0": "W_EDGE",
+   "r0_1": "W_PATCH",
+   "r0_2": "W_TRACER",
+   "r1_0": "CT_CQB",
+   "r1_1": "CT_W_FOREMAN",
+   "r1_2": "BANK",
+   "r2_0": "CT_RANGEFINDER",
+   "r2_1": "MENDER",
+   "r2_2": "DEEP"
   }
  },
  "flecks": {
@@ -12515,5 +20096,13 @@
    "family": "DEFEND",
    "hue": 0
   }
- }
+ },
+ "nf30_changes": [
+  "talents: +58 entries (46 own + 12 cross-trained 'CT_<signature id>'); families as proposed in NF25 (designer 2026-12-11 '3A'); each has name, family, why, rule, kind; 'unsure' (judgement-call note) on 17; cross-trained ones also 'cross_of' (the signature id)",
+  "pictos: +58 entries (picto/<ID>.png); W_TRIGGER, W_TRACER, W_EDGE, W_PATCH are the NF30 redraws; the 12 CT_ pictos are the signature's picto with a half-disc badge",
+  "names: +348 entries (names/<ID>_<slot>.png, 6 thin slots each). Cross-trained names are the signature name, no 'XT': the first line starts with the half-disc badge (ring with the right half filled, same mark as on the picto); names[CT_*][slot].lines holds the text only, without the badge",
+  "drips_rule.clash.rank: +58 talents (crc32(slot + talent) % 997)",
+  "layouts / layouts_clash: + golden_nine_new (9 of the new talents, four families, 3 cross-trained); golden/golden.json: + nine_new (reproduction check, no NF21 reference)",
+  "unchanged: every file of the 15 NF22 talents, fills, flecks, ink, drips atlas, slots, golden all_filled / half_empty, compose_wheel22"
+ ]
 }
