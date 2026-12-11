@@ -20021,3 +20021,10 @@ Brief M4FIX.
 Designer: "Keep it". The MENDER bench talent (BENCH_REPAIR via after_netrun) still heals HQ integrity when a netrun is
 claimed. This is the one netrun-side change to HQ integrity, a heal from a designed talent; netrun damage never reaches HQ
 (M4 ruling above).
+
+## 2026-12-10: Talent wheel look picked (designer via art-pass 71d2b2b8, NF18 "1B 2A")
+The wheel is a blue ballpoint drawing on the notebook page, and empty slots are ink only. A filled slot is sprayed in its
+combat family color (ATTACK / DEFEND / HEAL / STATUS). Lobes and core get a black stencil picto; thin rings get a graffiti
+name tag. Each talent's family follows the table on the NF18 sheet (D:/rc_tmp/critic/nf18/sheet.png, Look B). This
+replaces the FWB35 fit_b clip. The port waits for the NF19 kit sha (layers, talent_wheel_look.json, golden composites,
+README section), then ports it in one slice.
