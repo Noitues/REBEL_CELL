@@ -66,9 +66,9 @@ class GateProfiles(unittest.TestCase):
         flow = gate.make_plan("flow", args(at="title"))
         self.assertTrue(all(r["start"] == "title" for r in flow["testers"]))
         flow = gate.make_plan("flow", args())
-        self.assertTrue(all(r["start"] == "route v2_to_netrun" for r in flow["testers"]))  # S10: v2 is the only game
+        self.assertTrue(all(r["start"] == "route " + games.route_name("to_netrun", games.DEFAULT_GAME) for r in flow["testers"]))  # dry run: the default game's name; no b_ route is recorded, a real run falls back to the title
         bal = gate.make_plan("balance", args())
-        self.assertEqual(bal["testers"][0]["start"], "route v2_to_netrun")  # S10: no v2 save library, a save: start plays the netrun route
+        self.assertEqual(bal["testers"][0]["start"], "route " + games.route_name("to_netrun", games.DEFAULT_GAME))  # S10: no v2 save library, a save: start plays the netrun route
 
     def test_caps_and_budget(self) -> None:
         for name in gate.PROFILES:
@@ -206,9 +206,9 @@ class MixAndStarts(unittest.TestCase):
         t = {"tier": "intermediate", "persona": "", "focus": "raids"}
         self.assertEqual(run_batch.start_for(t, None, {"intermediate": "title"}), ("", ""))
         # S10: v2 is the only game, so route names carry the v2_ prefix and a save: start plays the netrun route.
-        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "route:to_netrun"}), ("v2_to_netrun", ""))
-        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "save:heat>=25"}), ("v2_to_netrun", ""))
-        self.assertEqual(run_batch.start_for(t, None, {"keyboard_only": "title", "default": "route:x"}), ("v2_x", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "route:to_netrun"}, "v2"), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"intermediate": "save:heat>=25"}, "v2"), ("v2_to_netrun", ""))
+        self.assertEqual(run_batch.start_for(t, None, {"keyboard_only": "title", "default": "route:x"}, "v2"), ("v2_x", ""))
 
     def test_limits(self) -> None:
         self.assertEqual(run_batch.parse_limits("expert=30:3.0,novice=40:1"), {"expert": (30, 3.0), "novice": (40, 1.0)})
@@ -220,9 +220,9 @@ class GameV2(unittest.TestCase):
     def roster(self) -> dict:
         return json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
 
-    def test_v2_is_the_only_game(self) -> None:
-        self.assertEqual(games.DEFAULT_GAME, "v2")
-        self.assertEqual(list(games.GAMES), ["v2"])
+    def test_b_is_the_default_game_and_v2_is_kept(self) -> None:
+        self.assertEqual(games.DEFAULT_GAME, "b")
+        self.assertEqual(sorted(games.GAMES), ["b", "v2"])
         with self.assertRaises(SystemExit):
             games.check(games.V1_GAME)
 
@@ -277,7 +277,7 @@ class GameV2(unittest.TestCase):
         self.assertIn("Adjuster", text)
         self.assertIn("INFECTED", text)
         default = roll_testers.brief_text("PB-T", "h", persona, focus, ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0)
-        self.assertIn("game-v2 @ aaaaaaaa", default, "S10: v2 is the default game")
+        self.assertIn("campaign-b @ aaaaaaaa", default, "PTB1: Campaign B is the default game")
 
     def test_v2_template_keeps_the_summary_keys(self) -> None:
         keys = lambda p: [l.split(":")[0] for l in p.read_text(encoding="utf-8").split("SUMMARY", 1)[1].splitlines() if ":" in l]
@@ -298,6 +298,52 @@ class GameV2(unittest.TestCase):
         self.assertIn("FIGHT won|lost turns=N hp_lost=N,", v2)
         self.assertNotIn("Shift+Z", v2, "GA1: the tester's rules name no keys")
         self.assertIn("Shift+Z", games.rules_text(harness.RAW_RULES, "v2"), "the raw (probe) rules keep the fight's keys")
+
+
+class GameB(unittest.TestCase):
+    """PTB1: --game b (Campaign B, the default): roster overlay, brief, template, rules text, playbook."""
+
+    def roster(self) -> dict:
+        return json.loads(roll_testers.ROSTER.read_text(encoding="utf-8"))
+
+    def test_b_roster_names_no_v2_words_and_every_profile_mix_resolves(self) -> None:
+        b = games.apply_roster(self.roster(), "b")
+        ids = [f["id"] for f in b["focuses"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertNotIn("wheel_combat", ids)
+        self.assertIn("four_wedge", ids)
+        text = json.dumps(b["focuses"]) + json.dumps(b["tiers"])
+        for word in ("Tide", "Adjuster", "INFECTED", "DOSE", "SET step", "Schematics", "Server Rack", "Firmware", "Daemon", "netrun", "Cycles"):
+            self.assertNotIn(word, text, word)
+        roll_testers.parse_mix("novice=1", b)
+        self.assertNotIn("keyboard_only", [p["id"] for p in b["personas"]])
+
+    def test_brief_template_playbook_and_start(self) -> None:
+        raw = self.roster()
+        b = games.apply_roster(raw, "b")
+        persona = dict(b["personas"][0], tutorial="skip")
+        text = roll_testers.brief_text("PB-T", "h", persona, b["focuses"][-1], ["q"], "a" * 40, Path("s"), Path("r.md"), 1.0, "b",
+                                       games.vocabulary(raw, "b"))
+        self.assertIn("campaign-b @ aaaaaaaa", text)
+        self.assertIn("CLAUDE_PLAYTEST_FEEDBACK_B.md", text)
+        self.assertIn("SKIP move", text)
+        self.assertNotIn("TUTORIAL on the title", text)
+        self.assertTrue(games.template_path("b").exists())
+        self.assertTrue(games.playbook_path("b").exists())
+        keys = lambda p: [l.split(":")[0] for l in p.read_text(encoding="utf-8").split("SUMMARY", 1)[1].splitlines() if ":" in l]
+        self.assertEqual(keys(games.template_path("b")), keys(games.TEMPLATES / "CLAUDE_PLAYTEST_FEEDBACK.md"))
+        self.assertEqual(games.game_args("b"), [])
+        novice = {"tier": "novice", "persona": "", "focus": "raids"}
+        self.assertEqual(run_batch.start_for(novice, "0" * 40, None, "b"), ("", ""))  # no recorded route: the title
+
+    def test_rules_text_for_b_explains_the_game_in_plain_words(self) -> None:
+        text = games.rules_text(harness.RULES, "b")
+        for word in ("four wedges", "SEND IT", "forecast", "STREET", "MAINFRAME", "six operatives", "separate integrity", "BRIEF", "PLAYBACK"):
+            self.assertIn(word, text, word)
+        self.assertNotIn("Perfect", text)
+        self.assertIn("the move `menu`", text)
+        self.assertNotIn("the move `pause`", text)
+        self.assertNotIn("Shift+Z", text, "GA1: the tester's rules name no keys")
 
 
 class GameMoves(unittest.TestCase):

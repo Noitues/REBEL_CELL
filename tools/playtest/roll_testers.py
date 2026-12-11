@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import random
 import subprocess
 import sys
@@ -32,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import games  # noqa: E402
 
 ROOT =Path(__file__).resolve().parent.parent.parent
-BUILD = ROOT / ".claude" / "worktrees" / "playtest-build"
+BUILD = Path(os.environ["REBEL_PLAYTEST_BUILD"]) if os.environ.get("REBEL_PLAYTEST_BUILD") else ROOT / ".claude" / "worktrees" / "playtest-build"  # PTB1: same switch as harness.py
 SESSIONS = ROOT / ".playtest_sessions"
 REPORTS = ROOT / "docs" / "playtest" / "claude"
 ROSTER = ROOT / "tools" / "playtest" / "personas.json"
@@ -118,6 +119,8 @@ def brief_text(batch: str, handle: str, persona: dict, focus: dict, quirks: list
                 "Skip the tutorial: go straight to NEW CAMPAIGN (you may open it later if you are lost).")
     if not games.GAMES[game].get("has_tutorial", True):
         tutorial = "This build has no tutorial: start with NEW CAMPAIGN and learn the game by playing it."
+    elif "tutorial_take" in games.GAMES[game]:  # PTB1: Campaign B's guidance is the first fight, not a title entry
+        tutorial = "Start with NEW CAMPAIGN. " + games.GAMES[game]["tutorial_take" if persona["tutorial"] == "take" else "tutorial_skip"]
     tier = persona["tier"]
     template = games.template_path(game)
     build_name = games.GAMES[game]["build_name"]
@@ -197,7 +200,7 @@ def main() -> int:
     ap.add_argument("--build", metavar="REF", help="point the shared game copy at REF and import it first")
     ap.add_argument("--godot", default="godot")
     ap.add_argument("--game", default=games.DEFAULT_GAME, choices=sorted(games.GAMES),
-                    help="which game the batch targets: main (default) or v2 (point --build at game-v2); sets the roster "
+                    help="which game the batch targets: b (Campaign B, default) or v2 (point --build at game-v2); sets the roster "
                          "overlay, vocabulary, report template and route names (tools/playtest/games.py)")
     a = ap.parse_args()
 
