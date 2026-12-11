@@ -20127,3 +20127,9 @@ kit-shape stand-in.
    both with art-pass.
 4. Windowed exit leaks (LEAK1): left as they are (engine loader, exit only); a synchronous warm-up would bring back the
    screen hitch.
+
+## 2026-12-11: Four-wedge fight header direction C (designer via art-pass 80060a37, NF28)
+Designer: "1C". The fight header becomes the enemy name in big Anton on the wall (no plate; shrink rule 44 px to fit
+340 px), a calendar tab for the turn, a ring with the corp wedge count, and the signature on hazard tape. The SEND IT
+legend becomes wordless and is always on. This replaces the small-caps header and the text legend (audit S6). The port
+does it in FWB42, after the gate step running now. Weapon cards (S4, NF26): direction A restyled, kit pending.
