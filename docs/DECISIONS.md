@@ -6225,3 +6225,14 @@ sheet D:/rc_tmp/critic/nf18/sheet.png):
   RETOOL, STEADY, WARM BARREL. The core takes the family of the talent in it.
 - Accepted as is: names on the lower-right and upper-left thin slots read upward at about 60 degrees.
 - Replaces the NF14 B zoom-and-crop fill (FWB35). Next: NF19 kit for the port; the look is locked only once rebuilt in Godot.
+
+## 2026-12-10 Designer: talent wheel spray needs hue variation (NF20)
+Designer's words (after FWB39 parity sheet D:/rc_tmp/fwb39/parity_sheet.png, asked "Lock this look and bring the rest of the wheel into it?"):
+> can we make the paint splatter look have some hue variation to give it more punk rock vibes?  Looks a little bland
+
+- Not locked yet. Target state: each filled slot's spray mixes several hues instead of one flat family colour, using the
+  family's own four WHUE hues (PAINT_RECIPE section 3), so it reads punk / layered while the family still reads at 1x.
+- Not: random off-palette colours that break the family read; anything that hurts name or picto legibility; changes to
+  ink, stencil or graffiti name style (accepted in 1B).
+- Next: NF20 variants sheet (A two-tone drift, B layered blotches, C B + off-family neon flecks); designer picks, then the
+  kit (NF19) is regenerated and the port re-runs FWB39.
