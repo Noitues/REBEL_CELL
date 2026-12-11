@@ -6260,3 +6260,14 @@ Designer's words (answer to "Lock blended C and rebuild the game kit with it?", 
 - Speck density and picto cut-line contrast stay as rendered (not asked to change).
 - Next: NF22 rebuilds the talent_wheel kit with this paint; port re-runs FWB39 against the new golden. Final lock after the
   Godot rebuild (A-202). The remaining wheel talents and tray / ghost / lit-target stickers are still open.
+
+## 2026-12-10 Designer (relayed): NULL wedge look for netrun combat (NF23)
+Source: four-wedge session local_a9626180, branch claude/four-wedge-proto-abf076 @ 6c93edc77, DECISIONS "2026-12-10 —
+Four-wedge v28: racks made harder; the NULL wedge and a forced HEAL (designer)". Designer's words there:
+> a special attack for this that causes one player wedge to be a null wedge for a turn. It acts like the other wedge changing, just makes it a disabled type ... lavender and gray with a circle-slash disable icon. It is not a status that can be cleansed. Only way to counter it is to change the wedge type again.
+
+- Art: NULL = fifth wedge type beside ATTACK, DEFEND, HEAL, STATUS, same kit format (paint hues, ink category icon,
+  mist). For one turn it replaces the wedge's type colour and icon. Lavender + gray, circle-slash icon, reads "off" at a
+  glance. No red (reserved). Not a status sticker.
+- Prototype placeholder: fill #8f86ad at 42%, icon #c9bfe8.
+- Not ruled: a "changed by the corp" mark on a forced HEAL wedge (DIALYSIS LOOP); not built until asked.
