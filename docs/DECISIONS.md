@@ -20169,3 +20169,30 @@ it: family color with halftone, a big DMG number, SHOTS / REACH badges, a tilted
 tag, and "?" for the full text. States: hover lifts, selected gets an acid rim, can't afford goes grey with a "NEED n
 CREDITS" hazard strip. The price shown is the market price from the rules. The port does it in WS1, queued with the other
 look slices after the gate.
+
+## 2026-12-11: Raid simplification, sheet 2 rulings and direction (designer, raid design partner session)
+Design talk only; nothing is built until the designer turns from planning to building. Raid sheet 2 answers:
+- Q1 "A": a raid is a breach of ONE telegraphed site. No march across the city and no separate HQ stop: an overrun site
+  leaks "forensic intel" (the corp pulls logs from our hardware), and that is the Rebel Cell HQ integrity loss. Designer:
+  "the corp gather intel does Rebel Cell integrity loss. Which feels thematic."
+- Q2 (when-do triggers): "No need to keep, let's work on iterating this new design, and maybe we arrive back at this
+  approach." Cut for now, not ruled out.
+- Q3 "A, but want to build B as a higher campaign difficulty lever to use so players are challenged": the default corp
+  is an authored strike profile per Heat mark, shown in advance. Corp adaptation to the player's last raid ("patch
+  notes") is built as a higher-difficulty lever only. This narrows the 2026-11-12 ruling "the corp never scales off the
+  player build" to the default difficulty.
+- Q4 "A": raid units and the player's pieces share the combat wheel's effect vocabulary (one rulebook).
+- Q5: "No mock up yet, lets continue to iterate in planning mode before we turn and build."
+Direction notes from the designer, same message (to be refined in later sheets):
+1. Weapons and loadout simplify to 4 types only, like the wheel wedges: "Just Attack, Defend, Utility/Heal, Status
+   Effect". Operatives come back as buffs that alter how those 4 types behave ("i.e. Defense will deal damage back").
+2. The when-do triggers were one way to express those operative buffs; not required.
+3. Corp units also reduce to the same 4 types; "some uniques, but even those should be blends of the 4 types", and only
+   bosses may break the restriction (bosses maybe at Heat 100, open).
+4. Raid board = a small intersection / city block around the site.
+5. Preset sites: the city generator places a fixed set of pre-built site layouts (about a dozen) through the city; the
+   HQ-to-HQ network is built from a subset of those candidates. Each layout varies only in flavor, words, colors,
+   rotation and mirroring, so every raid and netrun site is tested in the web prototypes first and plays the same in
+   Godot.
+6. Three zoom levels on one city: city view, raid zoom into a real site, and netrun zoom into the SAME site, sharing the
+   cinematic zoom code and the pre-tested site set whatever the campaign seed.
