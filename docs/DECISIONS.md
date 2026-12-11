@@ -6283,3 +6283,15 @@ stickers, or hides them?", sheet D:/rc_tmp/critic/nf23/sheet.png):
   zz is drawn (as for a jammed wedge).
 - Next: NF24 puts look A into the port kit (refs/), with the same icon variants as the four types; relay to the
   four-wedge session and the port.
+
+## 2026-12-11 Designer: talent wheel look proven in Godot; bring the rest of the wheel into it (NF25)
+Port FWB41 (port-campaign-b 0457d5aab, parity D:/rc_tmp/fwb41/parity_sheet.png) rebuilt NF22 inside the bands; the
+NF21 C-blended talent wheel look is now locked (A-202). NULL wedge kit merged at 81609a60a (FWB40).
+Designer's words (answer to "Bring the other wheel talents and the stickers into this look now?"):
+> Yes, do the rest
+
+- Scope: every talent that can sit on the talent wheel but is not one of the 15 in the NF19/NF22 kit (family, stencil
+  picto, graffiti names, fills already per family), plus the tray / ghost (drag preview) / lit-target (drop highlight)
+  stickers of the talent wheel screen, in the ink + spray + stencil + graffiti look.
+- Families of the new talents: proposed by the 2A rules (damage = ATTACK, block = DEFEND, heal / recruit / economy =
+  HEAL, statuses / spin / wheel tricks = STATUS), shown to the designer before the kit.
