@@ -20169,3 +20169,12 @@ it: family color with halftone, a big DMG number, SHOTS / REACH badges, a tilted
 tag, and "?" for the full text. States: hover lifts, selected gets an acid rim, can't afford goes grey with a "NEED n
 CREDITS" hazard strip. The price shown is the market price from the rules. The port does it in WS1, queued with the other
 look slices after the gate.
+
+## 2026-12-11: Raid design refinement session; four-wedge verdict (designer)
+- Designer: "In working with the combat, I came up with the current 4-wedge approach and it is vastly better than before."
+- The designer asked for a separate session to refine and simplify the raid design through questions and answers. It
+  starts from a summary of the current raid flow and the historical raid designs, then suggests improvements. Session
+  "Raid design: refine and simplify" (raid-design). Raid rulings from it land in DECISIONS; the port follows once they
+  are made.
+- Gate step 2: the playtester smoke (PTB1-SMOKE2, 1 novice, $0.20) ran end to end on Campaign B. Batch PB-B-001
+  (2 novice, 2 intermediate, 1 expert, $40 cap, 2 at a time, muted) started.
