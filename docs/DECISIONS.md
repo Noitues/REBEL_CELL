@@ -20200,3 +20200,9 @@ tab, corp ring, signature tape) and `FwFightLegend` (4 wordless rows) replace th
 - Cross-trained copies (12, `cross_of`): the kit names them as their signature, with the half-disc badge baked into the picto and the first tag line. `TalentW2Text.name_of` returns the signature's name for a copy (no "CROSS-TRAINED:" prefix, no "XT"); the copy's rule line still says "Holds ... at half strength". The DOSSIER already lists kit-only copies under the kit name; raid talents keep their content names (SHARP EDGE on the page, EDGE on the baked tag: unchanged).
 - The old sticker + icon path on the wheel (`_sticker`, `_core`) stays: non-w2 wheels and a missing kit still use it, and the archive keeps `PerkArt` / `TalentStickerKit` as the picto fallback for talents without a kit picto (none now). Tests: `test_fwb39_talent_wheel_look` (73 talents each with family, picto, six tags; no XT; copies show the signature name; nine_new composes with the rule clash), dossier test lists the kit talents by key.
 - Parity (`fwb39_wheel` capture, windowed, wheel disc): vs kit composite all filled 0.19 / p99 1.7, half empty 0.09 / 1.0, nine_new 0.18 / 1.3; vs NF21 render all filled 3.62 / 64.3 (band 4.53 / 76.7), half empty 9.38 / 80.3 (band 11.30 / 98.4); blurred inside. Sheet D:/rc_tmp/fwb43/parity_sheet.png, nine_new D:/rc_tmp/fwb43/nine_new.png.
+
+## 2026-12-11: Talent names and the copy badge (designer via art-pass, NF37 pending)
+Designer: "Yes, fix both". Every baked talent name on the wheel's thin-ring tags and in the tray becomes the full content
+name (SHARP EDGE, not EDGE). The cross-trained copy badge moves after the name as a small separate sticker; as a half-disc
+before the name it read as a letter O ("ORANGE FINDER"). FWB44 ports NF32 as it is; NF37 then swaps the names / ui name
+pngs and the json and adds a badge anchor per slot. The port picks it up when art-pass sends the sha.
