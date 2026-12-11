@@ -493,6 +493,10 @@
 			"seconds": 8.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_ws1_weapon_cards.gd": {
+			"seconds": 13.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb42_fight_header.gd": {
 			"seconds": 3.0,
 			"tier": "fast"
