@@ -113,7 +113,7 @@ func _card(o: BOperativeState, slot: int) -> Control:
 	card.add_child(band)
 	var plate := PanelContainer.new()
 	plate.name = "NamePlate"
-	plate.add_theme_stylebox_override("panel", BRecruitScreen._tag_box())
+	plate.add_theme_stylebox_override("panel", _tag_box())
 	plate.position = Vector2(inset, inset + look.bust_height - 36.0)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(BHqLook.text(o.cs.to_upper(), Palette.display(), PLATE_PX, Palette.INK))
@@ -379,3 +379,13 @@ func _trait_word(k: String) -> String:
 	if d == null:
 		d = gs.RK.traits.get(k)
 	return TextDb.t(d, "display_name") if d != null else k
+
+
+## The name tag's paper, with room round the lettering.
+static func _tag_box() -> StyleBoxFlat:
+	var sb: StyleBoxFlat = BHqLook.box(Palette.PAPER, Palette.INK, 1.0, 2)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_top = 1.0
+	sb.content_margin_bottom = 2.0
+	return sb

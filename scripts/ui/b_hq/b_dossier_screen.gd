@@ -61,6 +61,20 @@ const CELL_CHIP := Vector2(196.0, 212.0)
 const PHOTO_W := 140.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(124.0, 52.0)
+## M11HQ (HQ8): a talent's cell (the wheel kit's look: family spray, stencil picto, name in pen), its spray / picto box, the pen sizes.
+const CELL_TALENT := Vector2(150.0, 142.0)
+const TALENT_ART := 84.0
+const TALENT_NAME_PX := 15
+const TALENT_FAMILY_PX := 12
+## The talent families in page order (the kit's four; OTHER holds a talent with no tag), and the family of a wheel tag.
+const FAMILY_OTHER := "OTHER"
+const FAMILY_ORDER: Array[String] = ["ATTACK", "DEFEND", "HEAL", "STATUS", FAMILY_OTHER]
+const TAG_FAMILY := {"DAMAGE": "ATTACK", "SNIPE": "ATTACK", "BOMBARD": "ATTACK", "SHRED": "ATTACK", "BLOCK": "DEFEND", "SLOW": "DEFEND",
+	"MEND": "HEAL", "SUPPORT": "STATUS", "ECON": "STATUS", "KIT": "STATUS"}
+## The spray's blobs: [offset x, offset y, radius] as shares of the art box, painted in the family's paint palette.
+const SPRAY_BLOBS: Array = [[0.0, 0.0, 0.46], [-0.12, -0.1, 0.34], [0.14, 0.12, 0.3]]
+const SPRAY_ALPHA := 0.9
+const SPRAY_DRIP := Vector2(0.06, 0.16)
 const CHIP_DIE := 92.0
 const RULE_W := 210.0
 const RULE_PAD := 12.0
@@ -211,8 +225,24 @@ func rows(k: String) -> Array:
 		KIND_TALENTS:
 			for id in _sorted(gs.RK.talents):
 				var t: BTalentData = gs.RK.talents[id]
-				out.append({"id": id, "name": TextDb.t(t, "display_name"),
+				var tag: String = TalentWheel.tag_of(String(id), gs.RK)
+				var fam: String = talent_family(String(id), tag)
+				out.append({"id": id, "name": TextDb.t(t, "display_name"), "family": fam, "tag": tag,
 					"kind": class_word(t.class_id).to_upper() if t.class_id != "" else tr("ANY CLASS"), "text": TextDb.t(t, "text")})
+			# the wheel kit's own talents (AFTERSHOCK, BAD WIRING ...) that no raid talent file carries: name, family and rule from the kit
+			var have: Dictionary = {}
+			for r0 in out:
+				have[PerkArt.key_of(String(r0["id"]))] = true
+			for key in TalentWheelLook.talents():
+				if have.has(key):
+					continue
+				var kt: Dictionary = (TalentWheelLook.data()["talents"] as Dictionary)[key]
+				out.append({"id": "b_talent_" + key.to_lower(), "name": String(kt.get("name", key)), "family": TalentWheelLook.family_of(key),
+					"kind": tr("ANY CLASS"), "text": String(kt.get("rule", ""))})
+			out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				var fa: int = FAMILY_ORDER.find(String(a["family"]))
+				var fb: int = FAMILY_ORDER.find(String(b["family"]))
+				return fa < fb if fa != fb else IdSort.less(String(a["id"]), String(b["id"])))
 		KIND_WEAPONS:
 			for id in _sorted(gs.RK.weapons):
 				var w: BWeaponData = gs.RK.weapons[id]
@@ -247,6 +277,31 @@ func rows(k: String) -> Array:
 	return out
 
 
+## M11HQ: the family of talent `id` (the kit's, else its wheel tag's, else OTHER); `tag` is its content tag.
+static func talent_family(id: String, tag: String = "") -> String:
+	var kit: String = TalentWheelLook.family_of(id)
+	if kit != "":
+		return kit
+	var t: String = tag if tag != "" else String(TalentWheel2.row(PerkArt.key_of(id)).get("tag", ""))
+	return String(TAG_FAMILY.get(t, FAMILY_OTHER))
+
+
+## M11HQ: the family's word on the page.
+static func family_word(fam: String) -> String:
+	match fam:
+		"ATTACK": return TranslationServer.translate("ATTACK")
+		"DEFEND": return TranslationServer.translate("DEFEND")
+		"HEAL": return TranslationServer.translate("HEAL")
+		"STATUS": return TranslationServer.translate("STATUS")
+	return TranslationServer.translate("OTHER")
+
+
+## M11HQ: the spray colour of a family: the kit's paint palette, its middle tone (a neutral grey for OTHER).
+static func family_color(fam: String) -> Color:
+	var pal: Array = ((TalentWheelLook.data().get("families", {}) as Dictionary).get(fam, {}) as Dictionary).get("paint_pal", []) as Array
+	return Color(String(pal[1])) if pal.size() > 1 else Palette.TEXT_LO
+
+
 static func _sorted(d: Dictionary) -> Array:
 	var keys: Array = d.keys()
 	IdSort.sort_ids(keys)
@@ -262,6 +317,8 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 			return CELL_CHIP
 		KIND_OPERATIVES:
 			return CELL_PHOTO
+		KIND_TALENTS:
+			return CELL_TALENT
 	return CELL_POST
 
 
@@ -486,6 +543,8 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			var chip: Control = NotebookPieces.implant_big(m, CHIP_DIE, idx)
 			chip.position = Vector2(2.0, 2.0)
 			cell.add_child(chip)
+		KIND_TALENTS:
+			cell.add_child(_talent_cell(r, c))
 		_:
 			cell.add_child(_post(r, c, idx, tilt))
 	var st: int = status_of(kind, String(r["id"]))
@@ -509,6 +568,56 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 	if kind == KIND_IMPLANTS:
 		cell.move_child(hit, 0)  # PNC1 (2.6): behind the post-its, so a "1/2" flip arrow takes its own press
 	return cell
+
+
+## M11HQ (HQ8): a talent in the wheel kit's look: the family's spray with its drip, the stencil picto (a talent with no kit art keeps its perk
+## sticker), the name in pen and the family under it. The rule is the hover post-it (`_show_rule`), never printed here.
+func _talent_cell(r: Dictionary, c: Vector2) -> Control:
+	var id: String = String(r["id"])
+	var fam: String = String(r["family"])
+	var holder := Control.new()
+	holder.name = "Talent_" + id
+	holder.set_meta("family", fam)
+	holder.size = c
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := Control.new()
+	art.name = "Art"
+	art.size = Vector2(TALENT_ART, TALENT_ART)
+	art.position = Vector2((c.x - TALENT_ART) * 0.5, 2.0)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col: Color = family_color(fam)
+	var key: String = PerkArt.key_of(id)
+	var motif: String = TalentPictograms.key_of(String(r.get("tag", "")))
+	var picto: Texture2D = null
+	if TalentWheelLook.has(id):
+		var pm: Dictionary = (TalentWheelLook.data().get("pictos", {}) as Dictionary).get(key, {}) as Dictionary
+		picto = TalentWheelLook.texture(String(pm.get("png", ""))) if pm.has("png") else null
+	art.draw.connect(func() -> void:
+		var mid: Vector2 = art.size * 0.5
+		for b in SPRAY_BLOBS:
+			art.draw_circle(mid + Vector2(float(b[0]), float(b[1])) * art.size.x, float(b[2]) * art.size.x, Color(col, SPRAY_ALPHA))
+		art.draw_rect(Rect2(mid + Vector2(SPRAY_DRIP.x * art.size.x, art.size.y * 0.3), Vector2(3.0, SPRAY_DRIP.y * art.size.y)), Color(col, SPRAY_ALPHA))
+		var box := Rect2(art.size * 0.12, art.size * 0.76)
+		if picto != null:
+			var k: float = minf(box.size.x / picto.get_width(), box.size.y / picto.get_height())
+			var sz: Vector2 = Vector2(picto.get_width(), picto.get_height()) * k
+			art.draw_texture_rect(picto, Rect2(box.position + (box.size - sz) * 0.5, sz), false)
+		elif not PerkArt.draw(art, id, box):
+			TalentStickerKit.icon(art, motif, box, col, 1.0))
+	holder.add_child(art)
+	# one line: the name shrinks (never below the family word's size) until it fits the cell's width
+	var npx: int = TALENT_NAME_PX
+	var nword: String = String(r["name"]).to_upper()
+	while npx > TALENT_FAMILY_PX and Palette.hand().get_string_size(nword, HORIZONTAL_ALIGNMENT_LEFT, -1, npx).x > c.x - 8.0:
+		npx -= 1
+	var nm: Label = NotebookPieces.pen(nword, npx)
+	nm.position = Vector2(c.x * 0.5 - nm.size.x * 0.5, TALENT_ART + 6.0)
+	holder.add_child(nm)
+	var fw: Label = NotebookPieces.pen(family_word(fam), TALENT_FAMILY_PX, c.x - 8.0, col.darkened(0.25))
+	fw.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fw.position = Vector2(4.0, nm.position.y + nm.size.y + 1.0)
+	holder.add_child(fw)
+	return holder
 
 
 ## A post-it for a talent, weapon or trait: the name, then its kind line in pen; the pastel follows the class or rarity.

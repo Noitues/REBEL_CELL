@@ -65,19 +65,8 @@ func _at(m: String, nth: int = 0) -> int:
 
 
 func _run() -> void:
-	# Recruit: the golden's first hire, on the map
 	var g: BCampaignSession = Golden.replay(FILE, [], _at("recruit:"))["session"]
 	await _show(g)
-	game.open_workshop(BWorkshopScreen.TAB_RECRUIT)
-	g.c.credits = maxi(g.c.credits, 40)
-	(game.overlay as BWorkshopScreen).refresh()
-	await _shot("01_recruit")
-	g.c.credits = 0
-	(game.overlay as BWorkshopScreen).refresh()
-	await _shot("02_recruit_cant_afford")
-	g.c.rcand_on = false
-	(game.overlay as BWorkshopScreen).refresh()
-	await _shot("03_recruit_no_offer")
 	# Weapons: the STASH at HQ, a weapon picked; can't afford; bought (sold card, the locker / slot)
 	g = Golden.replay(FILE, [], _at("recruit:", 1))["session"]
 	await _show(g)

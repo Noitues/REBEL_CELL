@@ -11,7 +11,7 @@ extends BView
 ## (`g.city.route_polyline(path)`) as a line on the city. Golden mode (no city): the site grid as a diagram.
 
 ## SC1 (B-107): the doors of the map page (CREW / MARKET / DEFENSE) open the HQ screens over the map; recruit, the city
-## armory, the city merges and talents live on those screens (BRecruitScreen, BWeaponsScreen, BTalentsScreen), the HQ
+## armory, the city merges and talents live on those screens (BWeaponsScreen, BTalentsScreen), the HQ
 ## upgrades behind DEFENSE (BHqScreen). After a won netrun the advance choice is two stickers on the map: STAY over the
 ## operative's station, GO over the site just taken (keys S / G); GO alone is left out when the rules would refuse it.
 
@@ -311,7 +311,7 @@ func _doors() -> void:
 	_tabs.add_theme_constant_override("separation", UiTheme.SP_XS)
 	add_child(_tabs)
 	var raid_on: bool = not c.rctx.is_empty()
-	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], BWorkshopScreen.TAB_RECRUIT, BHqLook.cyan()],
+	var defs: Array = [["DoorCrew", tr("CREW"), "%d / %d" % [c.crew.size(), gs.roster_cap()], "", BHqLook.cyan()],
 		["DoorMarket", tr("MARKET"), "", BWorkshopScreen.TAB_WEAPONS, Palette.CELL_ACID],
 		["OpenHq", tr("DEFENSE"), tr("RAID PENDING") if raid_on else tr("NO RAID"), "", Palette.CELL_PINK]]
 	for d in defs:

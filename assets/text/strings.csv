@@ -38,13 +38,11 @@ $%d,$%d
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
 %s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
-%s . LV%d,%s . LV%d
 %s . LV%d . at %s,%s . LV%d . at %s
 %s CITY GRID   //   SEED %d   //   CAMPAIGN OVER,%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER
 %s FELL,%s FELL
 %s HAS,%s HAS
 %s HP,%s Integrity
-%s LV%d,%s LV%d
 %s ONLY,%s ONLY
 %s POST,%s POST
 %s R%d,%s R%d
@@ -66,7 +64,6 @@ $%d,$%d
 %s: talent,%s: talent
 (%+d AT SEND IT),(%+d AT SEND IT)
 (%+d THIS PLAY),(%+d THIS PLAY)
-+ %d talents any class can learn,+ %d talents any class can learn
 +$%d each patch,+$%d each patch
 +%d %s,+%d %s
 +%d >,+%d >
@@ -143,6 +140,7 @@ AT %s,AT %s
 AT HQ,AT HQ
 ATTACHMENT A,ATTACHMENT A
 ATTACHMENTS,ATTACHMENTS
+ATTACK,ATTACK
 AUTHORIZED,AUTHORIZED
 AUTOCLAVE  PHASE %d,AUTOCLAVE  PHASE %d
 AUTOCLAVE HOLDS. The retry raid on the HQ is coming.,AUTOCLAVE HOLDS. The retry raid on the HQ is coming.
@@ -1205,7 +1203,6 @@ C,C
 CACHE,CACHE
 CAMPAIGN OVER,CAMPAIGN OVER
 CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
-CAN LEARN,CAN LEARN
 CANCEL,CANCEL
 CANNOT UNDO,CANNOT UNDO
 CAPTURED,CAPTURED
@@ -1318,6 +1315,7 @@ Cycles,Cycles
 DAEMON,DAEMON
 DE-ORBITED,DE-ORBITED
 DECK,DECK
+DEFEND,DEFEND
 DEFENDS,DEFENDS
 DEFENSE,DEFENSE
 DEFLECT HEAT,DEFLECT HEAT
@@ -1338,7 +1336,6 @@ DISPATCH HAS YOUR CELL,DISPATCH HAS YOUR CELL
 DISPOSITION,DISPOSITION
 DISRUPTED %d ticks: robots can't act,DISRUPTED %d ticks: robots can't act
 DMG,DMG
-DMG %s . %s shots . reach %s,DMG %s . %s shots . reach %s
 DONE,DONE
 DOSSIER . %s . %s,DOSSIER . %s . %s
 DOWN,DOWN
@@ -1724,6 +1721,7 @@ HACK,HACK
 HACKER,HACKER
 HACKS EXTRACTED,HACKS EXTRACTED
 HAND,HAND
+HEAL,HEAL
 HEALTH FULL,INTEGRITY FULL
 HEAT,HEAT
 "HEAT  %s   (operative death, tier %d)","HEAT  %s   (operative death, tier %d)"
@@ -2303,7 +2301,6 @@ NEW OPERATIVE,NEW OPERATIVE
 NEW SEED,NEW SEED
 NEXT,NEXT
 NEXT TURN %d,NEXT TURN %d
-NO OFFER,NO OFFER
 NO RAID,NO RAID
 NO SIGNAL,NO SIGNAL
 NOT DOCKED,NOT DOCKED
@@ -2397,6 +2394,7 @@ OPTIONS,OPTIONS
 ORDER,ORDER
 ORDER $%d,ORDER $%d
 ORDERED,ORDERED
+OTHER,OTHER
 OUR CELL,OUR CELL
 OUR HQ,OUR HQ
 OURS,OURS
@@ -2515,7 +2513,6 @@ READY,READY
 READY . GOES,READY . GOES
 REBEL_CELL v%s // cell uplink,REBEL_CELL v%s // cell uplink
 RECLAIMED,RECLAIMED
-RECRUIT,RECRUIT
 RECYCLE BIN,RECYCLE BIN
 REDACTED,REDACTED
 REF HC-7718/CELL,REF HC-7718/CELL
@@ -2650,7 +2647,6 @@ SPIN %s THEN %s,SPIN %s THEN %s
 STAGED,STAGED
 STAR,STAR
 START,START
-STARTER WEAPON,STARTER WEAPON
 STARTING IMPLANT,STARTING IMPLANT
 STASH,STASH
 STATIONED,STATIONED
@@ -3122,7 +3118,6 @@ core,core
 corp gains,corp gains
 credits + raid assets banked,credits + raid assets banked
 credits stolen,credits stolen
-crew after hire,crew after hire
 crew_%s_%s,crew_%s_%s
 daemon,daemon
 depowered,depowered
@@ -3185,7 +3180,6 @@ next page,next page
 next seed %d,next seed %d
 next: pick one (numbered),next: pick one (numbered)
 no,no
-no class talents,no class talents
 no fight,no fight
 no fight: no Heat,no fight: no Heat
 no match,no match

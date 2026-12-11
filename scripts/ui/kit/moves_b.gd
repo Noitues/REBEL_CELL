@@ -134,7 +134,7 @@ static func _map(game: BGame) -> Dictionary:
 		moves.append(GameMoves.mv("open_hq", "HQ WORKSHOP (defense, repairs, lie low)", func(_a: Dictionary) -> String:
 			v.emit_signal("hq_requested")
 			return ""))
-		for tab in ["recruit", "weapons", "talents", "dossier"]:
+		for tab in ["weapons", "talents", "dossier"]:
 			moves.append(GameMoves.mv("open_" + tab, "HQ " + tab.to_upper(), func(_a: Dictionary) -> String:
 				v.emit_signal("workshop_requested", tab)
 				return ""))

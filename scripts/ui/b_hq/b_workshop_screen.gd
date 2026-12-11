@@ -12,17 +12,17 @@ extends Control
 signal intent(move: String)
 ## ESC: back to the map.
 signal closed()
-## A sibling tab was pressed (TAB_RECRUIT / TAB_WEAPONS / TAB_TALENTS): BGame opens that screen.
+## A sibling tab was pressed (TAB_WEAPONS / TAB_DOSSIER): BGame opens that screen.
 signal tab_requested(tab: String)
 ## The DEFENSE door was pressed: BGame opens the HQ upgrades screen (BHqScreen).
 signal defense_requested()
 
-const TAB_RECRUIT := "recruit"
 const TAB_WEAPONS := "weapons"
 const TAB_TALENTS := "talents"
 ## PTH1 HQ8: the DOSSIER (the HQ's TALENTS door): a screen of its own, not one of the sibling tabs.
 const TAB_DOSSIER := "dossier"
-const TABS: Array[String] = [TAB_RECRUIT, TAB_WEAPONS, TAB_TALENTS]
+## M11HQ: the sibling tabs are WEAPONS and the DOSSIER (the talents tab, its wall of talents and the recruit tab are gone).
+const TABS: Array[String] = [TAB_WEAPONS, TAB_DOSSIER]
 ## The frame at 1280 x 720 (the plates at 1920 x 1080 scaled by 2/3).
 const REF := Vector2(1280, 720)
 const HEAD_X := 424.0
@@ -202,9 +202,8 @@ func _build_head() -> void:
 
 static func _tab_word(id: String) -> String:
 	match id:
-		TAB_RECRUIT: return TranslationServer.translate("RECRUIT")
 		TAB_WEAPONS: return TranslationServer.translate("WEAPONS")
-	return TranslationServer.translate("TALENTS")
+	return TranslationServer.translate("ARCHIVE")
 
 
 ## The left door column over the dimmed map page (the page's CREW / MARKET / DEFENSE kept crisp, the active one lime).
@@ -230,7 +229,7 @@ func _build_doors() -> void:
 		GlassPanel.style_chip(b, edge, Palette.TEXT_HI, on)
 		b.add_theme_font_override("font", Palette.mono())
 		match id:
-			"crew": b.pressed.connect(func() -> void: tab_requested.emit(TAB_RECRUIT))
+			"crew": b.pressed.connect(func() -> void: defense_requested.emit())  # M11HQ: the crew lives on the HQ screen
 			"market": b.pressed.connect(func() -> void: tab_requested.emit(TAB_WEAPONS))
 			_: b.pressed.connect(func() -> void: defense_requested.emit())
 		_frame.add_child(b)

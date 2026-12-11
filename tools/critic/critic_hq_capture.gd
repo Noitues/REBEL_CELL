@@ -125,17 +125,8 @@ func _run() -> void:
 		return
 	var gs: BCampaignSession = game.gs
 	var c: BCampaignState = gs.c
-	# Recruit: a fresh pool, credits to spend
-	gs.refresh_rcand()
 	c.credits = maxi(c.credits, RICH)
 	game.refresh()
-	game.open_workshop(BWorkshopScreen.TAB_RECRUIT)
-	await _shot("recruit")
-	var pool_on: bool = c.rcand_on
-	c.rcand_on = false
-	_ws_refresh()
-	await _shot("recruit_no_offer")
-	c.rcand_on = pool_on
 	# Weapons: the STASH, a weapon bought (the sold card), then nothing to spend
 	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
 	await _shot("weapons")
@@ -152,7 +143,7 @@ func _run() -> void:
 	await _shot("weapons_cant_afford")
 	c.credits = maxi(c.credits, RICH)
 	# Talents on the map: the dossier
-	game.open_workshop(BWorkshopScreen.TAB_TALENTS)
+	game.open_workshop(BWorkshopScreen.TAB_DOSSIER)
 	await _shot("talents_dossier")
 	# DEFENSE: the HQ upgrades, whole and at damage stage 3
 	game.open_hq()

@@ -1,7 +1,7 @@
 class_name BHqScreen
 extends Control
 ## Campaign B HQ workshop (slice S8b; PORT_SPEC 4.3 "HQ", ART_CANDIDATES 3.6). SC1: the DEFENSE door's HQ upgrades;
-## recruit, weapons and talents have their own screens (BRecruitScreen, BWeaponsScreen, BTalentsScreen).
+## weapons and the dossier have their own screens (BWeaponsScreen, BDossierScreen).
 ## Shows HQ integrity (as damage to the place), the workshop (repair, inventory, depot, Vault, device stars, a weapon
 ## order), the city services (deflect heat, safety net, repair HQ x3, restation; the map sells nothing; deck removal /
 ## upgrade are the shop's) and the crew (class, level, station, traits, weapons, the slot buy, talent offers). Every
@@ -16,7 +16,7 @@ extends Control
 ## own tints, MAX on a starred device), WEAPON ORDER a page of weapon stickers (the picked operative's class first, paged by the arrows in its head),
 ## the star stepper and ORDER. CITY SERVICES are stickers with a red pen price (READY a pen check); CREW the operatives
 ## as polaroids (the round 39 portrait finish; the crew file as the polaroid's tooltip), the picked one lifted under
-## orange tape, their loadout chips, the picked file's weapon-slot row, and the RECRUIT / TALENTS doors. The
+## orange tape, their loadout chips, the picked file's weapon-slot row, and the ARCHIVE door. The
 ## HUD bar's MENU [ESC] is the way out (ESC closes; no second ESC here). Contract: docs/handoff/STATE_screens_s8b.md.
 ## HQ B9a2 port (critic alts/hq_cyber alt_B9a2, locked by A-200; A-198): every panel is one HqTiltFrame (same chamfer,
 ## the right-hand ones mirrored, the edge and rail in the panel's colour at one intensity) with the B8b board inside,
@@ -30,7 +30,7 @@ extends Control
 signal intent(move: String)
 ## The player leaves the HQ (the flow goes back to the map / the screen it came from).
 signal closed()
-## A door to a sibling screen was pressed (BWorkshopScreen.TAB_RECRUIT / TAB_TALENTS): BGame opens it.
+## A door to a sibling screen was pressed (BWorkshopScreen.TAB_DOSSIER): BGame opens it.
 signal tab_requested(tab: String)
 
 ## HQ B5 "Core Stage" (alt_B5): where each part stands, as shares of the stage (the screen inside its safe margin, laid
@@ -287,7 +287,7 @@ const BADGE_TILT := 12.0
 const PORTRAIT_RIM := 0.9
 const PORTRAIT_HAZE := 0.35
 const LOADOUT_CHIP := Vector2(40, 28)
-## The doors (RECRUIT / TALENTS): A8's chunky stickers, the word under each.
+## The doors (ARCHIVE): A8's chunky stickers, the word under each.
 ## B5 judge: smaller door chips in the crew's corner.
 const DOOR_TILE := Vector2(76, 58)
 const DOOR_STICKER := Vector2(72, 32)
@@ -2296,7 +2296,7 @@ func _service_sticker(pv: VBoxContainer, word: String, line: String, kind: Strin
 
 
 ## CREW: the operatives as polaroids (the picked one lifted under the orange tape), their class / trait and state, the
-## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the RECRUIT / TALENTS doors.
+## loadout chips, the picked file's own buys (the slot, restation, a talent pick), the ARCHIVE door.
 func _build_crew(col: VBoxContainer) -> void:
 	var c: BCampaignState = gs.c
 	var pv := _frame(col, "CREW", tr("Crew"), PLATE_YELLOW, "", SLATE_EDGE, "a", true)
@@ -2330,11 +2330,7 @@ func _build_crew(col: VBoxContainer) -> void:
 		_build_restation(inner, sel)
 		_build_talents(inner, sel)
 	# PNC1 (2.9): the ARCHIVE book left the crew panel for the foot of the screen (`_archive_book`)
-	if not gs.paired():  # PRS1 HQ9: RECRUIT leaves the HQ (recruits are a netrun-complete reward); the page's golden campaigns keep it
-		var doors := HBoxContainer.new()
-		doors.add_theme_constant_override("separation", UiTheme.SP_XS)
-		pv.add_child(doors)
-		doors.add_child(_door(tr("RECRUIT"), BWorkshopScreen.TAB_RECRUIT, StatIcon.PLUS, Palette.ROUTE_ELITE, ""))
+	# M11HQ (HQ9): no RECRUIT door anywhere: recruiting is a netrun-complete reward (nreward)
 
 
 ## PNC1 (2.9): the ARCHIVE as a closed notebook parked at the bottom of the screen like the other books (only its top shows: the black
