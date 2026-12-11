@@ -20047,3 +20047,7 @@ README section), then ports it in one slice.
 - **Talents page.** Each talent is a cell in the wheel kit's look: the family's spray (kit `paint_pal`), the stencil picto (kit pictos; else the perk sticker; else the tag pictogram), the name in pen at 15 px and the family word under it; rows are grouped ATTACK / DEFEND / HEAL / STATUS / OTHER (kit family for the 15 kit talents, else the wheel tag's family: DAMAGE SNIPE BOMBARD SHRED = ATTACK, BLOCK SLOW = DEFEND, MEND = HEAL, SUPPORT ECON KIT = STATUS, no tag = OTHER). The rule text shows only in the hover post-it. The 15 kit talents (fw-only: AFTERSHOCK ...) have no raid talent file, so the page appends them from the kit json (name, family, rule) as `b_talent_<key>`; they read ??? until the archive marks them (the archive's own rule).
 - Tests: `test_m11hq_dossier_talents` (every talent once with a family, grouped, kit family kept, no clipped / cut label, rule on hover only), `test_sc1_hq_screens` (no RECRUIT tab or door, CREW leads to the HQ, one DOSSIER). Capture: `tools/b_capture/b_m11hq_capture.tscn`.
 - Q for the designer: the 15 wheel-kit talents (AFTERSHOCK, BAD WIRING ...) are not raid talents; confirm they belong in the dossier's talents page (listed so the kit art shows), or restrict the page to the raid talents.
+
+## 2026-12-10: Talent wheel talents stay in the archive (designer)
+Designer: "Yes, keep them". The archive's TALENTS page lists the raid talents and the 15 talent wheel (NF19 kit) talents.
+The wheel talents read ??? until the archive marks them, like the rest (M11HQ).
