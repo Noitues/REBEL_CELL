@@ -60,7 +60,8 @@ static func _all(path: String) -> Array:
 		return out
 	var names: Array = Array(d.get_files())
 	IdSort.sort_ids(names)
-	for fn in names:
-		if String(fn).ends_with(".tres"):
+	for f in names:
+		var fn: String = String(f).trim_suffix(".remap")  # an exported build lists x.tres.remap
+		if fn.ends_with(".tres"):
 			out.append(load(path + "/" + fn))
 	return out

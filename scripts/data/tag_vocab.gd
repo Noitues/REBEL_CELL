@@ -124,8 +124,9 @@ static func check_all(content_root: String = CONTENT_ROOT) -> PackedStringArray:
 	for d in dirs:
 		var files: Array[String] = []
 		for f in DirAccess.get_files_at(d):
-			if f.get_extension() == "tres":
-				files.append(f)
+			var fn: String = f.trim_suffix(".remap")  # an exported build lists x.tres.remap
+			if fn.get_extension() == "tres":
+				files.append(fn)
 		IdSort.sort_ids(files)
 		for f in files:
 			var res: Resource = ResourceLoader.load(d.path_join(f), "", ResourceLoader.CACHE_MODE_IGNORE)
