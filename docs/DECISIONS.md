@@ -20016,3 +20016,8 @@ Brief M4FIX.
 - **Fix (screens only, no rule moved).** `BGame.run_health` returns the operative's integrity on the fight's scale: live `fw.state.integrity / scale` in a fight, `integrity_in(street.hp)` on the street map, rooms and rewards, so the HUD number is the fight's OPERATIVE number everywhere in a netrun. In a netrun the HUD chip is labeled OPERATIVE and the HQ chip is not shown; the campaign map, HQ, raid, brief and end screens keep the HQ chip. Run health in the core stays in run units (saves and replays unchanged).
 - **Q (designer).** The bench talent MENDER (`BENCH_REPAIR`, paid by `after_netrun`) mends HQ integrity when a netrun is claimed. It is a heal, not damage, and a designed talent, so it was left; if "no netrun event changes HQ integrity" also covers it, it is a one-line content change (the `bench_pay` effect), save-affecting.
 - Tests: `test_m4fix_one_health` (HUD == fight integrity; a lost netrun fight leaves `hq_hp`), `test_hud1_one_bar` (OPERATIVE in a run with no HQ chip, HQ chip outside one).
+
+## 2026-12-10: MENDER keeps its HQ heal (designer)
+Designer: "Keep it". The MENDER bench talent (BENCH_REPAIR via after_netrun) still heals HQ integrity when a netrun is
+claimed. This is the one netrun-side change to HQ integrity, a heal from a designed talent; netrun damage never reaches HQ
+(M4 ruling above).
