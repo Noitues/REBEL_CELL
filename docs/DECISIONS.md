@@ -20133,3 +20133,8 @@ Designer: "1C". The fight header becomes the enemy name in big Anton on the wall
 340 px), a calendar tab for the turn, a ring with the corp wedge count, and the signature on hazard tape. The SEND IT
 legend becomes wordless and is always on. This replaces the small-caps header and the text legend (audit S6). The port
 does it in FWB42, after the gate step running now. Weapon cards (S4, NF26): direction A restyled, kit pending.
+
+## 2026-12-11: Talent wheel kit covers all 73 talents (designer "3A" via art-pass 49728a7f, NF30)
+Designer: "3A", families as proposed. Art-pass extended the talent wheel kit to every talent (58 new entries). The 12
+cross-trained copies show their signature's name with a half-disc copy badge, never "XT". The port re-imports it in
+FWB43, queued after GATE1 and FWB42. The tray, drag and highlight looks are still in design review.
