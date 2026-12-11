@@ -6295,3 +6295,14 @@ Designer's words (answer to "Bring the other wheel talents and the stickers into
   stickers of the talent wheel screen, in the ink + spray + stencil + graffiti look.
 - Families of the new talents: proposed by the 2A rules (damage = ATTACK, block = DEFEND, heal / recruit / economy =
   HEAL, statuses / spin / wheel tricks = STATUS), shown to the designer before the kit.
+
+## 2026-12-11 Designer (relayed from port DECISIONS 3530bcf51): weapon cards (S4), fight header (S6) to art-pass; no combat backdrop yet
+Designer's words (port session, logged in port-campaign-b DECISIONS "2026-12-11: Crew cap, gate start, combat backdrop order"):
+> We can start the weapon cards dense design resolution, and the fight header using small caps.
+> No combat backdrop yet, need to resolve the cinematic zoom in, netrun street look, 3d modeled rooms, and then we can talk about combat backdrop when we have something to show.
+
+- NF26 (audit S4): the HQ workshop weapon cards (WEAPONS screen) are dense text (D:/rc_tmp/alpha_audit/s2/shots/0049.png):
+  proposals that carry the weapon's rule with visuals, little text.
+- NF27 (audit S6): the four-wedge fight header ("RACK . TURN 3 . CORP WEDGES 6 / SIGNATURE ...") and the 4-line SEND IT
+  forecast legend are tiny small-caps text (D:/rc_tmp/fwb40/null_wedge.png): proposals that read at a glance.
+- Combat backdrop (audit M7, fights on black): waits until cinematic zoom-in, netrun street look and 3D rooms are resolved.
