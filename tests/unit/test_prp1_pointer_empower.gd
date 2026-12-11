@@ -151,7 +151,8 @@ func test_a_pointed_wedge_lost_between_activations_does_not_fire_again() -> void
 
 ## The golden of the rule: the first fixture fight, three END TURNs with no card played, under the shipped rule.
 ## RF1 re-pin (was a483b3e4...): SY14 (V58c) resolves the GLITCH junk steps to the next junk kind, a meant sync change (DECISIONS RF1).
-const GOLDEN_MD5 := "72b7a7e6b1888b34a37013f916b4a006"
+## SMALL1 re-pin (was 72b7a7e6...): SY35 CORPACT (corpAllAct 1, every corp wedge acts each END TURN) moves the fixture fight; bisected to the SY35 merge d33c384ef (DECISIONS 2026-12-02 SY35).
+const GOLDEN_MD5 := "d2a301274b4910431f5320e7e2b158bf"
 
 
 func test_golden_three_empty_end_turns() -> void:

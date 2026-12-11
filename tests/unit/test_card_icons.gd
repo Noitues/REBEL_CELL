@@ -9,6 +9,9 @@ const SMALL := 16
 ## Soft IoU at 16 px above which two icons count as twins. The generator holds them under 0.68 with a blur;
 ## this unblurred re-check is looser.
 const TWIN_IOU := 0.8
+## Cards whose pictogram is an art asset not drawn yet (SMALL1, 2026-12-10): they keep the kind silhouette, the look's own fallback.
+## FORM (the PAPERWORK junk card, SY36), TRIAGE. Drop an id from here when its icon lands: the test then asks for it.
+const NO_ICON_YET: Array[String] = ["FORM", "TRIAGE"]
 
 var look: CardIconLook = null
 var content: TakeoverContent = null
@@ -35,6 +38,9 @@ func test_every_card_has_its_own_icon() -> void:
 	assert_gt(protos.size(), 100, "the card content loaded")
 	var owner: Dictionary = {}
 	for p in protos:
+		if NO_ICON_YET.has(String(p)):
+			assert_false(CardIcons.has(look, String(p)), "card %s keeps the kind silhouette until its icon lands" % p)
+			continue
 		var id: String = look.icon_of(String(p))
 		assert_ne(id, "", "card %s has an icon" % p)
 		if id == "":

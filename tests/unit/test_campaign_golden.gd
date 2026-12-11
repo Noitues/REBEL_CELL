@@ -29,9 +29,19 @@ static func plain_rs(s: BRaidState) -> Dictionary:
 		(o as Dictionary).erase("deck")
 		(o as Dictionary).erase("use")
 		var w: Variant = (o as Dictionary).get("wheel")  # SY11: see page_rs
-		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+		if _lazy_wheel(w, Array((o as Dictionary).get("tal", []))):
 			(o as Dictionary).erase("wheel")
 	return d
+
+
+## SMALL1: the page gives a wheel lazily, so a record before the first level-up has none. The port's equal state: the adopted default
+## of the talents (SY11), or a wheel2 wheel with only its core and no sticker on a cell (a w2 operative, FWB14).
+static func _lazy_wheel(w: Variant, tal: Array) -> bool:
+	if not w is Dictionary:
+		return false
+	if (w as Dictionary) == TalentWheel.adopt(tal):
+		return true
+	return TalentWheel2.is_w2(w) and (w as Dictionary).get("seg", []).all(func(x: Variant) -> bool: return String(x) == "")
 
 
 ## Every top-level key that differs (first difference of each), for a readable report.
@@ -57,7 +67,7 @@ static func no_decks(opt: Dictionary) -> Dictionary:
 		# level-up has none; the port adopts at op_record (TalentWheel.on needs the key). A wheel equal to the adopted default of
 		# the operative's talents is that same state, so both sides drop it; a wheel that differs from it still compares.
 		var w: Variant = (o as Dictionary).get("wheel")
-		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+		if _lazy_wheel(w, Array((o as Dictionary).get("tal", []))):
 			(o as Dictionary).erase("wheel")
 		# a bot record: the page's `last: null` is the port's absent key (nothing reads either)
 		if (o as Dictionary).get("last") == null:
@@ -75,7 +85,7 @@ static func page_rs(rec: Dictionary) -> Dictionary:
 		(o as Dictionary).erase("deck")
 		(o as Dictionary).erase("use")
 		var w: Variant = (o as Dictionary).get("wheel")  # SY11: as no_decks, the adopted default wheel is the page's lazy "no wheel yet"
-		if w is Dictionary and (w as Dictionary) == TalentWheel.adopt(Array((o as Dictionary).get("tal", []))):
+		if _lazy_wheel(w, Array((o as Dictionary).get("tal", []))):
 			(o as Dictionary).erase("wheel")
 	return d
 
