@@ -156,6 +156,7 @@ var _quit_dialog: ConfirmDialog = null
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	get_tree().node_added.connect(_on_node_added_sound)  # M1AUDIO: a press on any button of the game clicks
 	var bg := ColorRect.new()
 	bg.color = Palette.NIGHT_SKY
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -319,6 +320,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func show_title() -> void:
 	_drop_street_bg()
 	_set_view(TITLE_VIEW)
+	AudioEvents.music_for_screen(AudioEvents.TITLE_SCREEN)  # M1AUDIO
 	books.set_session(null)  # PHB1: no campaign, no books
 	fit_under_bar(_body, false)  # TITLE1: the title runs full bleed (no HUD bar over it)
 	view.call("setup", self)
@@ -427,7 +429,11 @@ func apply_intent(m: String) -> Dictionary:
 		return {"ok": false, "why": BCampaignSession.WHY_UNKNOWN}
 	BView.free_buried()
 	var screen_before: String = String(gs.c.screen)
+	var fw_before: FwStreetAdapter = gs.ss.fw if gs.ss != null else null
+	var owned_before: int = fw_before.state.owned("P") if fw_before != null else 0
+	var guided: bool = fw_before != null and not FwGuideModel.lines(fw_before.state, fw_before.content).is_empty()
 	var r: Dictionary = gs.move(m)
+	_play_move_sounds(m, r, screen_before, fw_before, owned_before, guided)
 	_msg.text = "" if bool(r["ok"]) else BWords.why(r)
 	refresh()
 	_log_action(screen_before, m, r)
@@ -435,6 +441,23 @@ func apply_intent(m: String) -> Dictionary:
 		save_game(true)  # SAVE2: every move is saved (a refused one is an input of the replay too): screen changes, fight / raid ends, reward picks, END TURN
 	applied.emit(m, r)
 	return r
+
+
+## M1AUDIO: every button added under this game plays the press click.
+func _on_node_added_sound(n: Node) -> void:
+	if n is BaseButton and is_ancestor_of(n):
+		(n as BaseButton).pressed.connect(AudioEvents.play.bind(&"ui_press"))
+
+
+## M1AUDIO: the sounds of one applied move (AudioEvents maps events to AudioDirector sounds; the rules never call it).
+func _play_move_sounds(m: String, r: Dictionary, screen_before: String, fw_before: FwStreetAdapter, owned_before: int, guided: bool) -> void:
+	var info: Dictionary = {"guided": guided}
+	if fw_before != null and bool(r["ok"]):
+		info["wedges_gain"] = fw_before.state.owned("P") - owned_before
+		info["fight_over"] = "" if not fw_before.is_over() else fw_before.outcome()
+	if screen_before == BCampaignState.SCREEN_RAID and m == "round" and bool(r["ok"]) and gs.raid != null:
+		info["site_lost"] = gs.raid.site_lost_now()
+	AudioEvents.play_all(AudioEvents.events_for(m, bool(r["ok"]), screen_before, String(gs.c.screen), info))
 
 
 ## The refusal line now shown ("" = none).
@@ -783,6 +806,7 @@ func refresh() -> void:
 		return
 	CityPlan.b_campaign_seed = gs.c.city_seed  # RC1: every view draws this campaign's own city (0 = golden mode: the default city)
 	var c: BCampaignState = gs.c
+	AudioEvents.music_for_screen(String(c.screen))  # M1AUDIO: one bed per screen context
 	_status.text = (tr("SEED %d") % c.seed) if dev_strip else ""
 	books.set_session(gs if c.screen != BCampaignState.SCREEN_END else null)
 	fill_hud(hud, gs)

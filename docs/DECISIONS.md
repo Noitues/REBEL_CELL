@@ -20051,3 +20051,10 @@ README section), then ports it in one slice.
 ## 2026-12-10: Talent wheel talents stay in the archive (designer)
 Designer: "Yes, keep them". The archive's TALENTS page lists the raid talents and the 15 talent wheel (NF19 kit) talents.
 The wheel talents read ??? until the archive marks them, like the rest (M11HQ).
+## 2026-12-10 M1AUDIO: Campaign B makes sound (alpha audit M1)
+The old game's procedural sounds are hooked up; no new assets. One mapping, `scripts/ui/kit/audio_events.gd` (AudioEvents): event -> AudioDirector sfx, screen -> music context. Views call it (BGame after each applied move, the four-wedge card pick, button presses under the game); rules never do.
+- Events -> sfx: ui_press click, ui_confirm latch, ui_refuse static, card_pick tick, card_play clack, send_it jack_in, wedge_taken latch, wedge_lost stutter, fight_won stamp, fight_lost alarm, guided_step click, raid_send jack_in, raid_fire tick (120 ms cap), site_lost alarm, raid_end stamp, reward_pick latch, map_move clack.
+- A refused move = ui_refuse; a legal four-wedge move = card_play / send_it (guided fight: guided_step) plus wedge_taken / wedge_lost from the player's wedge count and fight_won / fight_lost from the fight's outcome; a raid round = raid_send + one raid_fire (a per-shot sound is not hooked: the playback is frame-drawn) + site_lost when the stop fell.
+- Music, one bed per screen, no restart in the same context: title rebel_cell, ops / reward / safe / event / nreward / recruit / end hq, map grid, netrun netrun, fight combat, brief / raid / after raid.
+- Volume: the AUDIO tab's master slider had no effect (Settings only stored it); AudioDirector now sets the Master bus from it. Music and sfx sliders were already read; values persist through Settings as before.
+- Test: tests/unit/test_audio_events.gd (fast).
