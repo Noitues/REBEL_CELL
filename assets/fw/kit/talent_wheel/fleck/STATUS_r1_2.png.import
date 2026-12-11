@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxbodnqvr4488"
-path="res://.godot/imported/nf18_render_half_empty.png-d2e9dc1d46b920aede45676a6cb67122.ctex"
+uid="uid://kggvrsb6o6ep"
+path="res://.godot/imported/STATUS_r1_2.png-ca594ceac80029ca2868e2137a8c54ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fw/kit/talent_wheel/golden/nf18_render_half_empty.png"
-dest_files=["res://.godot/imported/nf18_render_half_empty.png-d2e9dc1d46b920aede45676a6cb67122.ctex"]
+source_file="res://assets/fw/kit/talent_wheel/fleck/STATUS_r1_2.png"
+dest_files=["res://.godot/imported/STATUS_r1_2.png-ca594ceac80029ca2868e2137a8c54ff.ctex"]
 
 [params]
 

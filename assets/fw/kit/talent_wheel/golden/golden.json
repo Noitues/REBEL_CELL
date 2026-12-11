@@ -1,5 +1,5 @@
 {
- "note": "kit composite (compose_wheel, kit files only) vs the NF18 render (D:/rc_tmp/critic/nf18/work/wheel_B<n>.png, fw1 3840afc02) and vs the same generator with family-keyed paint seeds (what the baked fills are made from). Per-pixel mean |diff| over RGB 0..255 inside the wheel disc.",
+ "note": "kit composite (compose_wheel22, kit files only) vs the NF21 render (D:/rc_tmp/critic/nf21/work/wheel_C21_<n>.png, fw1 87a0bbbd8, same seeds and layouts as the NF19 golden). Per-pixel mean |diff| over RGB 0..255 inside the wheel disc.",
  "layouts": {
   "all_filled": {
    "assign": {
@@ -14,23 +14,24 @@
     "r2_1": "WARM",
     "r2_2": "REDLINE"
    },
-   "vs_nf18_render": {
-    "mean": 3.753,
-    "p99": 56.0,
-    "blur_mean": 2.306,
-    "blur_p99": 18.0
+   "clash": {
+    "slot": "core",
+    "talent": "SHORTF",
+    "drip": 0,
+    "family": "HEAL",
+    "hue": 0
    },
-   "vs_family_seed_render": {
-    "mean": 3.753,
-    "p99": 56.0,
-    "blur_mean": 2.306,
-    "blur_p99": 18.0
+   "vs_nf21_render": {
+    "mean": 3.583,
+    "p99": 61.33,
+    "blur_mean": 2.339,
+    "blur_p99": 20.67
    },
    "band": {
-    "mean_max": 4.74,
-    "p99_max": 70.05,
-    "blur_mean_max": 2.93,
-    "blur_p99_max": 22.55
+    "mean_max": 4.53,
+    "p99_max": 76.71,
+    "blur_mean_max": 2.97,
+    "blur_p99_max": 25.89
    }
   },
   "half_empty": {
@@ -41,23 +42,24 @@
     "r2_1": "BADW",
     "r2_2": "AFTER"
    },
-   "vs_nf18_render": {
-    "mean": 6.274,
-    "p99": 53.67,
-    "blur_mean": 3.677,
-    "blur_p99": 26.0
+   "clash": {
+    "slot": "r2_1",
+    "talent": "BADW",
+    "drip": 0,
+    "family": "DEFEND",
+    "hue": 0
    },
-   "vs_family_seed_render": {
-    "mean": 2.315,
-    "p99": 23.67,
-    "blur_mean": 1.541,
-    "blur_p99": 12.33
+   "vs_nf21_render": {
+    "mean": 9.004,
+    "p99": 78.67,
+    "blur_mean": 5.95,
+    "blur_p99": 46.67
    },
    "band": {
-    "mean_max": 7.89,
-    "p99_max": 67.14,
-    "blur_mean_max": 4.65,
-    "blur_p99_max": 32.55
+    "mean_max": 11.3,
+    "p99_max": 98.39,
+    "blur_mean_max": 7.49,
+    "blur_p99_max": 58.39
    }
   }
  }
