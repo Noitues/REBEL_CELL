@@ -7,6 +7,10 @@ const CONFIG_PATH: String = "res://content/fourwedge/fw_config.tres"
 
 ## The elite enemy set (the export's enemies.json `elites`, v23): its own pool, never drawn for a normal fight.
 @export var elites: PackedStringArray = PackedStringArray()
+## v27: the street-end racks in engine order (rack.json `racks`, enemies of tier RACK; never drawn for a normal or elite fight) and the
+## multiplier that seeds their order (`FwRack.order`).
+@export var racks: PackedStringArray = PackedStringArray()
+@export var rack_mul: int = 0
 @export var wedges: int = 12
 @export var needles: PackedInt32Array = PackedInt32Array()
 @export var type_order: PackedStringArray = PackedStringArray()
@@ -108,6 +112,8 @@ func validate() -> PackedStringArray:
 	for n in needles:
 		if n < 0 or n >= wedges:
 			errors.append("config: needle %d outside the wheel." % n)
+	if racks.is_empty() or rack_mul <= 0:
+		errors.append("config: racks / rack_mul empty.")
 	if type_order.size() != 4:
 		errors.append("config: type_order needs 4 entries.")
 	if rar_c + rar_u + rar_r != 100:

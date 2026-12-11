@@ -28,5 +28,10 @@ tables = {
 "scar": {},
 "crash": {},
 "sedate": {},
-"lifesup": {}
+"lifesup": {},
+"isolation": {},
+"surgical": {},
+"dialysis": {},
+"defib": {},
+"sterile": {}
 }

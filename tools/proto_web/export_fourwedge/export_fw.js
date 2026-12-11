@@ -137,7 +137,7 @@ const strip = r => JSON.stringify([r.steps.map(st => { const d = st.digest.slice
 function proven(spec) { const a = record(spec); const sa = strip(a); return { rec: a, ok: spec.perks.filter(id => strip(record(Object.assign({}, spec, { perks: spec.perks.filter(x => x !== id) }))) !== sa) }; }
 const perkRecs = [], perkHave = {};
 /* perk fights are searched on the six enemies of v22 (the five newer elites are covered by the plain fights): several perks need a WARDEN fight to be proven */
-const PERK_EN = enemyIds.filter(e => FW.ENEMIES[e].tier !== "ELITE" || e === "warden");
+const PERK_EN = enemyIds.filter(e => FW.ENEMIES[e].tier !== "RACK" && (FW.ENEMIES[e].tier !== "ELITE" || e === "warden"));
 function bestOf(perks, fams, seeds, mode, extra) { let best = null;
   for (const family of fams) for (const policy of ["greedy", "cover"]) for (const cfg of [null, { amp: 3 }]) for (let seed = 1; seed <= seeds; seed++) {
     const spec = { family, deck: "stack", extra: extra || EXTRA, policy, seed, enemy: PERK_EN[(seed + famIds.indexOf(family)) % PERK_EN.length], mode, perks, holster: "NUDGE", enBonus: seed % 2 ? 2 : 0 }; if (cfg) spec.cfg = cfg;
@@ -188,6 +188,8 @@ const eliteRecs = [], eliteMiss = [];
   if (got) { got.cov = got.cov.concat("input:corpHpBonus", "input:enrageShift"); got.elite = 1; eliteRecs.push(got); } else eliteMiss.push("input:corpHpBonus+enrageShift"); }
 /* the guided first fight (v25): one fight per integrity mode; the greedy policy plays on after the four forced steps */
 const guideRecs = ["block", "core", ""].map((mode, n) => { const r = record({ family: ["virus", "chain", "block"][n], deck: "starter", policy: "greedy", seed: n + 1, enemy: FW.GUIDE.enemy, mode }); r.guide = 1; r.cov = r.cov.concat("input:guide"); return r; });
+{ const orders = {}; for (let sd = 1; sd <= 20; sd++) orders[sd] = FW.rackOrder(sd);
+  put("rack.json", { note: "The street-end racks (designer 2026-12-10 \"1: All, 2A\"; ENGINE_ORDER.md section M). racks: the set, in engine order (the enemies are in enemies.json, tier RACK). The set is shuffled once by the campaign seed (rule: section M point 2); street n (0-based) ends in order[n % racks.length]. orders: that order for seeds 1 to 20, as a check. Every number is a placeholder.", racks: FW.RACKS, multiplier: 69069, orders }); }
 put("guide.json", { note: "The guided first fight (designer 2026-12-10). Start it with newFight(enemy, seed, family): the deck given is ignored (deck below, then the family's signature card, drawn in this order, no shuffle before the first reshuffle), perks, holster and enBonus are ignored. steps = the forced moves in order: while one is left, canPlay allows only that card on that wedge (do = play: card k on slot i) and endTurn returns null unless the step is a send. pre = lines shown before the step, read one by one. after = lines with no forced move (t = the turn they show on; no t = until the fight ends). at = what the arrow points at (card, send, forecast, needle, taken, corp, defend, wheel). The count of steps done (gi) is in the digest, before the board. The fight gives no reward and its integrity is not banked (page rule; the port decides).", enemy: FW.GUIDE.enemy, deck: FW.GUIDE.deck, steps: FW.GUIDE.steps, after: FW.GUIDE.after });
 /* the HQ boss (v26): AUTOCLAVE with bench assists, at 0 / 3 / 5 sites held. Kept: one fight per held set, plus the first that reaches phase 3 and the first won, when the others did not */
 const bossRecs = [], bossMiss = [];

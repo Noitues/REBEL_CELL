@@ -4,7 +4,7 @@ extends GutTest
 ## lands it (MotionSkip) on the core's end state, and the fight reaches golden 01's end. Playback OFF (headless, no force) is
 ## test_fwb7_fight_flow, unchanged.
 
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_intake_starter_greedy_s1.json"
+const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_grown_cover_s1_core.json"
 const SCENE := "res://scenes/fw/fw_fight.tscn"
 
 var _f: Dictionary = {}

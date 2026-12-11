@@ -465,3 +465,26 @@ Data: `data/boss.json`. Every number is a placeholder.
    wedges, and the outcome is checked, as after a NOW card. A golden step `{"assist":[class, slot], "digest": ...}`.
 9. **Not in the engine (port side):** the Heat 100 retry raid after a lost boss fight, reading which sites are held,
    the map stickers, buying a used assist back at a shop.
+
+## M. The street-end racks (v27): what changed against v26
+
+Designer 2026-12-10 ("1: All, 2A": all five candidates, a seeded pick at campaign start). Data: `data/rack.json`,
+`data/enemies.json` (tier `RACK`). Every number is a placeholder. **No new rule, no new card, no new state:** the digest
+and the board row are unchanged, and a rack fight runs through sections A to J like any enemy.
+
+1. **The enemies** (tier `RACK`, 10 health per corp wedge, enrage from turn 6, 6 yours / 6 corp; not in `RUN`, not in
+   `ELITES`; `FW.RACKS` lists them in this order):
+   - `isolation` ISOLATION UNIT: signature JAM (every corp wedge under a needle adds it), walls at slots 3 and 9
+     (DEFEND, double health), 3 ATTACK, 1 HEAL.
+   - `surgical` SURGICAL SUITE: signature MARK, power PREDATOR, 4 ATTACK, 1 DEFEND, 1 STATUS (holds MARK cards).
+   - `dialysis` DIALYSIS LOOP: signature TOXIN, 3 ATTACK, 2 HEAL, 1 STATUS (holds TOXIN and VIRUS cards in turn).
+   - `defib` DEFIB BANK: signature VIRUS; a TIME BOMB on its ATTACK wedges at slots 1, 5, 9 in turn; every third turn
+     the wedge charged the turn before (slot 9) also holds TARGET ALL.
+   - `sterile` STERILE FIELD: signature CORRODE, power STERILE, one THORNS card on each DEFEND (slots 1, 7) every turn.
+2. **Which rack a street gets** (`rackOrder(seed)`, `rackOf(seed, street)`). At campaign start the set is shuffled once
+   by the campaign seed: `r = {rng: imul(max(1, floor(seed)), 69069) | 0}`; `a = RACKS`; for `i` from 4 down to 1:
+   `j = floor(rnd(r) * (i + 1))`, swap `a[i]` and `a[j]` (`rnd` is the engine's, section A). Street `n` (0-based, in the
+   port's own street order) ends in `a[n % 5]`. `data/rack.json` carries the order for seeds 1 to 20 as a check.
+3. **The prototype's run.** `runEnemies(family, elite, rack)` has a fourth fight when `rack` is a rack id;
+   `runFight` reads `run.rack`. Without it nothing changed (three fights).
+4. **Not in the engine (port side):** what a street is and its number, the rack's reward, anything the rack screen shows.

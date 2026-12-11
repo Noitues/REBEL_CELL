@@ -73,10 +73,14 @@ static func wants(netrun_fight: String, node_type: String) -> bool:
 
 ## The enemy of street node `n`: a plain fight by the seam table of its wheel; an elite or rack node (FWB18, designer 2026-12-09) from the
 ## elite table instead (`elites`, the export's list): sorted by id, one pick on the seeded stream `ELITE_STREAM` of the fight's seed
-## `street_seed` (the same seed, the same enemy). FWB22.
-static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0, elites: PackedStringArray = PackedStringArray()) -> String:
+## `street_seed` (the same seed, the same enemy). FWB22. FWB38 (engine v27): `rack` (not "") = the rack this street ends in (FwRack): the
+## street's final rack node plays it instead of an elite pick.
+static func enemy_for(n: StreetNodeState, seam: FwSeamConfigData, street_seed: int = 0, elites: PackedStringArray = PackedStringArray(),
+		rack: String = "") -> String:
 	if n.type == StreetNodeState.T_BOSS:
 		return seam.boss_enemy
+	if rack != "" and n.type == StreetNodeState.T_RACK:
+		return rack
 	if n.is_elite() and not elites.is_empty():
 		var ids: Array = Array(elites)
 		IdSort.sort_ids(ids)
@@ -223,12 +227,12 @@ static func seed_of(street_seed: int) -> int:
 ## `camp_seed` = the campaign seed (the signature of an operative that holds none is drafted from it).
 static func start(n: StreetNodeState, op: BOperativeState, hp: int, p_max: int, street_seed: int, imps: PackedStringArray,
 		seam: FwSeamConfigData, p_content: FwContent, banked_en: int = 0, bmap: FwCampaignMapData = null, camp_seed: int = 0,
-		held: PackedStringArray = PackedStringArray(), bench: PackedStringArray = PackedStringArray()) -> FwStreetAdapter:
+		held: PackedStringArray = PackedStringArray(), bench: PackedStringArray = PackedStringArray(), rack: String = "") -> FwStreetAdapter:
 	var a := FwStreetAdapter.new()
 	a.content = p_content
 	a.held_sites = held
 	a.bench = bench
-	a.enemy_id = enemy_for(n, seam, street_seed, p_content.cfg.elites)
+	a.enemy_id = enemy_for(n, seam, street_seed, p_content.cfg.elites, rack)
 	var lo: Dictionary = loadout(op, imps, banked_en, seam, p_content, bmap if bmap != null else FwCampaignMapData.shipped(), camp_seed)
 	a.family = String(lo["family"])
 	a.unhooked = lo["unhooked"]

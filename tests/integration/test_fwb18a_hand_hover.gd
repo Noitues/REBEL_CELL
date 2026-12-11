@@ -2,7 +2,7 @@ extends GutTest
 ## FWB18a flow test: hovering a hand card enlarges it (drawn over its neighbours, inside the frame), leaving restores it, and a pick
 ## still goes through while hovered.
 
-const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_intake_starter_greedy_s1.json"
+const GOLDEN_01 := "res://tools/proto_web/export_fourwedge/golden/01_virus_purge_grown_cover_s1_core.json"
 const SCENE := "res://scenes/fw/fw_fight.tscn"
 
 

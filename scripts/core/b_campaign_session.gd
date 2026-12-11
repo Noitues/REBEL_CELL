@@ -249,6 +249,8 @@ var draft_signature: bool = true
 ## says its own, a test leaves it off). `guided_done` = the one street that had it has started (a replay rebuilds both).
 var guided_first: bool = false
 var guided_done: bool = false
+## FWB38 (engine v27): the streets this campaign has started (a replay rebuilds it); the next street's number is this count.
+var streets_started: int = 0
 
 
 ## FWB14 (G2): gives every operative of a wheel2 campaign that holds no signature its drafted one (the crew, the candidates, the recruit
@@ -1397,6 +1399,8 @@ func start_street(o: BOperativeState) -> Dictionary:
 	ss.RK = RK
 	ss.netrun_fight = netrun_fight  # FWB9
 	ss.cell = cell  # SY31 (G4): the boss that pays a doctrine pick
+	ss.street_ord = streets_started  # FWB38: the street's number, for the rack it ends in
+	streets_started += 1
 	var snap: Dictionary = {"district": {"boss": d.boss, "reclaim": d.reclaim}, "heat": c.heat, "hacks": Array(c.hacks)}
 	var opt: Dictionary = StreetSession.gen_options(snap, K)
 	if not d.boss:

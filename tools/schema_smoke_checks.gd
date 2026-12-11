@@ -2056,7 +2056,7 @@ func _fwb1_fw_schemas() -> int:
 	var fails := 0
 	var c: FwContent = FwContent.load_dir("res://content/fourwedge/")
 	print("FWB1 shipped four-wedge config errors (expect 0): ", c.cfg.validate() if c.cfg != null else "missing")
-	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 13 or c.cards.size() != 87 or c.boss == null or c.boss.validate().size() != 0: return fails + 1   # FWB37: AUTOCLAVE (13 enemies) and fw_boss.tres
+	if c.cfg == null or c.cfg.validate().size() != 0 or c.enemies.size() != 18 or c.cards.size() != 87 or c.boss == null or c.boss.validate().size() != 0: return fails + 1   # FWB37: AUTOCLAVE and fw_boss.tres; FWB38: the five racks (18 enemies)
 	var bad: FwConfigData = c.cfg.duplicate(true)
 	bad.rar_c += 1
 	if not ",".join(bad.validate()).contains("rarity"): fails += 1
