@@ -10,6 +10,9 @@ const KIT_REL := "fight_header/"
 ## Text is drawn SUPERSAMPLE times larger and its label scaled back, so a track of 0.25 px is a whole glyph-spacing step and the glyphs stay sharp.
 const SUPERSAMPLE: int = 4
 const RING_MAX: int = 6
+## Godot sets Anton's baseline about this many em higher than the kit's compositor (PIL anchor "ls"): measured on the three golden captures,
+## the name and the tab number sat 2 px high at 44 / 38 px. The label's top is moved down by it.
+const ANTON_RISE_EM: float = 0.07
 const PLEX_FAMILY := "IBM Plex Sans"
 
 var _p: Dictionary = {}
@@ -186,7 +189,7 @@ func _text(txt: String, family: String, px: float, track: float, col: Color) -> 
 ## Ref px from the top of a label's box to its baseline.
 func _ascent(lb: Label) -> float:
 	var ls: LabelSettings = lb.label_settings
-	return ls.font.get_ascent(ls.font_size) / float(SUPERSAMPLE)
+	return (ls.font.get_ascent(ls.font_size) - ANTON_RISE_EM * float(ls.font_size)) / float(SUPERSAMPLE)
 
 
 func _cap_ratio() -> float:
@@ -254,7 +257,10 @@ func _show_name(rack: String) -> void:
 	var nm: Dictionary = _p["name"]
 	var fit: Dictionary = name_fit(rack)
 	var ls: LabelSettings = _name_label.label_settings
-	ls.font = FwKit.font_for("Anton", 400, int(round(float(fit["track"]) * SUPERSAMPLE)))
+	# Godot kerns the shaped line, the kit's sum of advances does not: the spacing is trimmed so the line is as wide as the kit measured it.
+	var shaped: float = FwKit.font_for("Anton").get_string_size(rack, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fit["size"]) * SUPERSAMPLE).x / float(SUPERSAMPLE)
+	var track: float = (float(fit["advance"]) - shaped) / float(maxi(rack.length() - 1, 1))
+	ls.font = FwKit.font_for("Anton", 400, int(round(track * SUPERSAMPLE)))
 	ls.font_size = int(fit["size"]) * SUPERSAMPLE
 	_name_label.text = rack
 	var base: float = float(nm["baseline_y"])

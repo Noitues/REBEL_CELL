@@ -20169,3 +20169,20 @@ it: family color with halftone, a big DMG number, SHOTS / REACH badges, a tilted
 tag, and "?" for the full text. States: hover lifts, selected gets an acid rim, can't afford goes grey with a "NEED n
 CREDITS" hazard strip. The price shown is the market price from the rules. The port does it in WS1, queued with the other
 look slices after the gate.
+
+## 2026-12-11 FWB42: four-wedge fight header C + wordless legend (art NF28, audit S6)
+Designer "1C". The kit (art-pass 80060a37, refs/fight_header) is imported as is into `assets/fw/kit/fight_header/`. `FwFightHeader` (name, calendar
+tab, corp ring, signature tape) and `FwFightLegend` (4 wordless rows) replace the enemy panel, the "NORMAL . TURN . CORP WEDGES / SIGNATURE" text and the
+4-line text legend in `FwFightView`; every position, size, colour and rule is read from `fight_header.json` (1280x720 reference frame, laid out x1.5 on the
+1920x1080 frame). The HUD keys `enemy_sub` / `enemy_sig` text became `turn`, `corp_wedges`, `enemy_sig` (the status word). Test: `test_fwb42_fight_header`.
+- Name: a Label (Anton, one line, LabelSettings cyan shadow = the glow). Text is drawn 4x and the label scaled back, so a 0.25 px track step exists
+  (FontVariation spacing is whole px). Godot kerns, the kit's sums do not: the name's spacing is trimmed so the line is as wide as the kit measured it.
+  Godot's Anton baseline sat 2 px high against PIL's: `ANTON_RISE_EM` 0.07 em moves the labels down (measured on the golden captures).
+- Legend arrows: drawn (a quadratic shaft, two barbs at 2.6 rad, dark under-stroke, round joints) with the wheel forecast arrow's geometry, not through
+  PencilSet (no write-on wax for a static legend). The shadow glow is a hard 3 px outline softened by alpha only; the compositor's gaussian is not reproduced.
+- Moved by the new header (smallest amount): the guide's SKIP GUIDE button (48,196 -> 48,300), the guide's left sticker (y 290 -> 366) and the bench assist
+  panel (y 196 -> 300), all under the tape (header box ends at frame y 285). The boss panel (y 268) and the legend box (ends y 264) do not collide.
+- Parity vs golden/ (1280x720, per-region mean abs diff, max over RGB): legend 4.3-4.5 (band 2; the golden base has no wheel glow, ours does), header
+  19-26 (band 8). Per element, after the offsets above, name / tab / ring / tape / legend sit within 1 px (dx 1, dy 0-1) of the golden except
+  PREVENTATIVE CARE's name end (kerning). The header misses are glyph anti-aliasing of the name and the tab / ring numbers and the tab's die-cut rim.
+  Sheet: `D:/rc_tmp/fwb42/parity_sheet.png`; captures `D:/rc_tmp/fwb42/cap/` (`tools/fw_lab/fw_header_capture`).
