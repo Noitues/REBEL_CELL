@@ -6187,3 +6187,14 @@ Designer's words (after the NF15 sheet D:/rc_tmp/critic/nf15/sheet.png):
   painted and stenciled on top of that ink (graffiti, paint splotches, spray, stencil, drips), matching DV8 and the slap stickers.
 - Explore how a talent is shown: icon, name, picture, or a scene of the action it takes. Ideas + mockups: brief NF16.
 - Not: the clean zoomed vector fill; a small die in a dark segment.
+
+## 2026-12-10 Designer: NF16 review, build out 1+2 and 1+6 (graffiti words fit the wedge)
+Designer's words (answer to "Which talent wheel idea should we build out?", sheet D:/rc_tmp/critic/nf16/sheet.png):
+> Build out in another look round 1+2 and 1+6 (ensure grafitti words are oriented to fit in yhe wedge)
+
+- Two looks for the next round (NF17), both on the blue ballpoint wheel:
+  - 1+2: SPRAY STENCIL (DV8 spray, black stencil picto) in the inner slots, STENCIL NAME sprayed along the thin rings.
+  - 1+6: SPRAY STENCIL in the inner slots, GRAFFITI TAG names (paint marker, drips) on the thin rings.
+- Graffiti words are oriented to fit their wedge: they follow the slot's own shape and direction and stay inside it,
+  never running across other slots (NF16 6 spilled across slots).
+- Not picked: 3 splat, 4 ink doodle, 5 action scene, 7 margin note.
