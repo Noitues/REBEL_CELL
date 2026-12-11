@@ -6329,3 +6329,16 @@ preview, 6 slot highlight"; sheets D:/rc_tmp/critic/nf27/sheet.png, nf26/sheet.p
 - 5: drag preview: a MAJOR drags its stencil cut-out (the picto stencil); a MINOR drags its tray sticker.
 - 6B: valid-slot highlight = highlighter wash, but loose: a quick scribble that goes a bit outside the slot lines, not
   a perfect fill. Next NF31: render tray / drag / highlight, then kit.
+
+## 2026-12-11 Designer: tray / drag / highlight build (NF32); weapon cards as silhouette stickers (NF33)
+Designer's words (answer to "1. Tray / drag / highlight: A fix the two flaws and build the kit (default) / B change
+first; 2. Weapon cards: A reshape as silhouette stickers with the diagram on a taped tag (default) / B V2 as is / C V1",
+sheets D:/rc_tmp/critic/nf31/sheet.png, nf29/sheet.png):
+> 1 default
+> 2 let's see your default change
+
+- 1A: NF31 tray / drag / highlight accepted with two fixes: the MAJOR taped stencil sticker overlaps the name sticker
+  (not just touching); MINOR tray names stay legible (CHAIN RUNNER too small). Then into the talent_wheel kit (NF32).
+- 2: render only (NF33): weapon / device cards as icon-shaped die-cut stickers like the combat cards (the outline is the
+  weapon's silhouette, thick white rim, big number, tilted name), the grid diagram on a small taped paper tag. No red
+  family colour (EXPLOSIVE moves off red); TECH vs AUTO must differ in silhouette.
