@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FwEnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fw_enemy_data.gd" id="1_fw"]
+
+[resource]
+script = ExtResource("1_fw")
+boss = ""
+display_name = "DEFIB BANK"
+enrage_from = 6
+guide = false
+id = &"fw_enemy_defib"
+layout_owner = PackedStringArray("P", "C", "P", "C", "P", "C", "P", "C", "P", "C", "P", "C")
+layout_type = PackedStringArray("ATTACK", "ATTACK", "DEFEND", "DEFEND", "HEAL", "ATTACK", "ATTACK", "STATUS", "STATUS", "ATTACK", "DEFEND", "HEAL")
+loop = [[[5, "BOMB"], [-1, "AMP"]], [[9, "BOMB"], [-1, "AMP"]], [[1, "BOMB"], [9, "ALL"], [-1, "AMP"]]]
+opening = [[], [[1, "BOMB"], [-1, "AMP"]]]
+power = ""
+power_text = ""
+proto_id = "defib"
+signature_status = "VIRUS"
+spins = PackedInt32Array(1, -2, 2, 3, -1)
+tier = "RACK"
+walls = PackedInt32Array()
+wedge_hp = 10

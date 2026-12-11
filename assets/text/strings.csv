@@ -1528,14 +1528,19 @@ FwCardData.fw_card_wildfire.display_name,WILDFIRE
 FwEnemyData.fw_enemy_autoclave.display_name,AUTOCLAVE
 FwEnemyData.fw_enemy_contra.display_name,CONTRAINDICATION
 FwEnemyData.fw_enemy_crash.display_name,CRASH CART
+FwEnemyData.fw_enemy_defib.display_name,DEFIB BANK
+FwEnemyData.fw_enemy_dialysis.display_name,DIALYSIS LOOP
 FwEnemyData.fw_enemy_firebreak.display_name,FIREBREAK
 FwEnemyData.fw_enemy_intake.display_name,INTAKE DAEMON
+FwEnemyData.fw_enemy_isolation.display_name,ISOLATION UNIT
 FwEnemyData.fw_enemy_lifesup.display_name,LIFE SUPPORT
 FwEnemyData.fw_enemy_purge.display_name,PURGE WARD
 FwEnemyData.fw_enemy_scar.display_name,SCAR TISSUE
 FwEnemyData.fw_enemy_sedate.display_name,SEDATION WARD
 FwEnemyData.fw_enemy_sepsis.display_name,SEPSIS CLUSTER
+FwEnemyData.fw_enemy_sterile.display_name,STERILE FIELD
 FwEnemyData.fw_enemy_strike.display_name,PREVENTATIVE CARE
+FwEnemyData.fw_enemy_surgical.display_name,SURGICAL SUITE
 FwEnemyData.fw_enemy_training.display_name,TRAINING WHEEL
 FwEnemyData.fw_enemy_warden.display_name,QUARANTINE WARDEN
 FwFamilyData.fw_family_block.display_name,REFLECT

@@ -52,7 +52,7 @@ var _data: Dictionary = {}
 ## Reads the export json files. False (with errors) when one is missing or unparsable.
 func load_export(dir: String) -> bool:
 	export_dir = dir if dir.ends_with("/") else dir + "/"
-	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques", "guide", "boss"]:
+	for name in ["cards", "statuses", "families", "targets", "enemies", "config", "rng", "export_info", "talents", "implants", "uniques", "guide", "boss", "rack"]:
 		var path: String = export_dir + "data/%s.json" % name
 		if not FileAccess.file_exists(path):
 			errors.append("missing %s" % path)
@@ -374,6 +374,28 @@ func _elites() -> PackedStringArray:
 	return out
 
 
+## v27: the street-end racks (rack.json `racks`, in engine order): each an enemy of tier RACK, no duplicates; the rack order's multiplier.
+func _racks() -> PackedStringArray:
+	var rk: Dictionary = _data["rack"]
+	var es: Dictionary = (_data["enemies"] as Dictionary)["enemies"]
+	var out := PackedStringArray()
+	if not rk.has("racks") or (rk["racks"] as Array).is_empty() or not rk.has("multiplier"):
+		errors.append("rack.json has no `racks` list or `multiplier`")
+		return out
+	for e in rk["racks"]:
+		var eid: String = String(e)
+		if not es.has(eid) or String(es[eid]["tier"]) != "RACK":
+			errors.append("racks: '%s' is not an enemy of tier RACK" % eid)
+		elif out.has(eid):
+			errors.append("racks: '%s' twice" % eid)
+		else:
+			out.append(eid)
+	for eid in es.keys():
+		if String(es[eid]["tier"]) == "RACK" and not out.has(String(eid)):
+			errors.append("enemy %s is of tier RACK and not in rack.json" % eid)
+	return out
+
+
 ## [[ [target, card], ... ], ...] -> same shape with "N" as FwEnemyData.NEEDLE_SLOT and slots as ints.
 static func _script(turns: Array) -> Array:
 	var out: Array = []
@@ -388,7 +410,7 @@ static func _script(turns: Array) -> Array:
 func _config() -> void:
 	var c: Dictionary = _data["config"]
 	var cfg: Dictionary = c["cfg"]
-	var f: Dictionary = {"elites": _elites(), "wedges": int(c["wedges"]), "needles": _pi(c["needles"]), "type_order": _ps(c["type_order"])}
+	var f: Dictionary = {"elites": _elites(), "racks": _racks(), "rack_mul": int((_data["rack"] as Dictionary).get("multiplier", 0)), "wedges": int(c["wedges"]), "needles": _pi(c["needles"]), "type_order": _ps(c["type_order"])}
 	for k in cfg.keys():
 		if k == "rar":
 			f["rar_c"] = int(cfg["rar"]["C"])

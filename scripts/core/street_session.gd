@@ -78,6 +78,8 @@ var netrun_fight: String = FwSeamConfigData.FIGHT_TAKEOVER
 var fw: FwStreetAdapter = null
 var fw_seam: FwSeamConfigData = null
 var fw_content: FwContent = null
+## FWB38: this street's number in its campaign, 0-based: the count of streets the campaign started before it (set by BCampaignSession.start_street).
+var street_ord: int = 0
 ## FWB36: the guided first fight is on screen (`fw` is it): it pays nothing, leaves the run alone, and SKIP or a finished fight goes on to the first room.
 var guided: bool = false
 ## SY31 (G4): the cell doctrine rules, for the boss that pays a doctrine pick instead of an implant (null = the layer is off).
@@ -356,8 +358,12 @@ func _start_fw(n: StreetNodeState) -> Dictionary:
 	var held := PackedStringArray()
 	if n.type == StreetNodeState.T_BOSS:
 		held = PackedStringArray(TakeoverBoss1.held_ids(c.sites, K, BCampaignSession.TIERS))
+	# FWB38 (engine v27): the street's final rack plays the rack its number picks (FwRack: the campaign seed's order, street_ord % 5)
+	var rack: String = ""
+	if n.type == StreetNodeState.T_RACK and n.layer == s.depth:
+		rack = FwRack.of_street(c.seed, street_ord, fw_content.cfg)
 	fw = FwStreetAdapter.start(n, op, s.hp, s.max_hp, seed, c.run_imps(op.id, K.lv("scope2") != 0), fw_seam, fw_content, s.skip_en, null, c.seed,
-		held, bench_classes(op))
+		held, bench_classes(op), rack)
 	s.skip_en = 0  # FWB12 (SY35 as on Takeover): the banked energy is spent by this fight (DEEP WELL -> en_bonus)
 	c.fight = null
 	fs = null
