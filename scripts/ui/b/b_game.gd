@@ -710,10 +710,11 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	var run: Dictionary = run_health(g) if in_run else {}
 	if not run.is_empty():
 		var op: BOperativeState = g.ss.runner()
-		items.append([TextDb.mark("RUN HP"), str(int(run["hp"])), "/%d" % int(run["max"]),
-			(TranslationServer.translate("%s: run health %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
+		items.append([TextDb.mark("OPERATIVE"), str(int(run["hp"])), "/%d" % int(run["max"]),
+			(TranslationServer.translate("%s: operative integrity %d / %d") % [op.cs if op != null else "?", int(run["hp"]), int(run["max"])]), "hp"])
 		caps.append([0, (op.cs if op != null else TranslationServer.translate("RUN")).to_upper(), TranslationServer.translate("The runner on this netrun.")])
-	items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
+	if run.is_empty():  # M4FIX: one health number per mode: a netrun shows only the operative's integrity, HQ integrity belongs to the map and raids
+		items.append([TextDb.mark("HQ"), str(c.hq_hp), "/%d" % c.hq_max, TranslationServer.translate("HQ integrity: at 0 the campaign is lost."), "home"])
 	var unb: int = c.street.unb_credits if c.street != null and in_run else 0
 	# RS1b pass 10 (judge raid_ig13: "CREDITS 0 beside RAID BUDGET 35 reads as a contradiction"): in a raid the bar's
 	# chip is the campaign's BANKED credits; the shelf's RAID BUDGET is the raid's own purse
@@ -729,16 +730,17 @@ static func fill_hud(bar: HudBar, g: BCampaignSession, in_run: bool = true) -> v
 	bar.set_stats(items, caps)
 
 
-## HUD1: the runner's health in a netrun ({hp, max}; live in a fight), {} outside a run.
+## HUD1 + M4FIX: the operative's integrity in a netrun ({hp, max}), {} outside a run. It is the fight's OPERATIVE number on the fight's
+## integrity scale: live in a fight, the run health carried to that scale (FwStreetAdapter.integrity_in) everywhere else in the netrun.
 static func run_health(g: BCampaignSession) -> Dictionary:
 	if g.c.street == null:
 		return {}
-	if g.ss != null and g.ss.fs != null and g.ss.fs.s != null:
-		return {"hp": g.ss.fs.s.rhp, "max": g.ss.fs.s.rhp_max}
-	return {"hp": g.c.street.hp, "max": g.c.street.max_hp}
+	if g.ss != null and g.ss.fw != null and g.ss.fw.state != null:
+		return {"hp": maxi(g.ss.fw.state.integrity, 0), "max": g.ss.fw.scale}
+	var scale: int = (g.ss.fw_seam.integrity_scale if g.ss != null and g.ss.fw_seam != null else FwSeamConfigData.shipped().integrity_scale)
+	return {"hp": FwStreetAdapter.integrity_in(g.c.street.hp, g.c.street.max_hp, scale), "max": scale}
 
 
-## FXW1: the HUD's last credits / crew / heat (and whose session they are), to see what changed on the next refresh.
 var _hud_prev: Dictionary = {}
 var _hud_prev_gs: int = 0
 
