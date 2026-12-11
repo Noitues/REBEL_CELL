@@ -2750,7 +2750,7 @@
    "id": "long",
    "src": "weapon",
    "name": "LONG RIFLE",
-   "kind": "RIFLE",
+   "kind": "SNIPER",
    "family": "SILENT",
    "tags": [
     "SILENT",
@@ -2955,7 +2955,7 @@
    "id": "marks",
    "src": "weapon",
    "name": "MARKSMAN RIFLE",
-   "kind": "RIFLE",
+   "kind": "SNIPER",
    "family": "HEAVY",
    "tags": [
     "HEAVY",
@@ -5029,7 +5029,7 @@
    "id": "therm",
    "src": "weapon",
    "name": "THERMITE TRAP",
-   "kind": "BOMB",
+   "kind": "THERMITE",
    "family": "BUILD",
    "tags": [
     "BUILD"
@@ -5535,7 +5535,7 @@
    "id": "beacon",
    "src": "device",
    "name": "BEACON",
-   "kind": "BOX",
+   "kind": "BEACON",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -5697,14 +5697,14 @@
     "texts": []
    },
    "glyph": "beacon",
-   "weak": "generic crate",
+   "weak": "",
    "flags": []
   },
   "decoy": {
    "id": "decoy",
    "src": "device",
    "name": "DECOY",
-   "kind": "BOX",
+   "kind": "DUMMY",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -5861,14 +5861,14 @@
     "texts": []
    },
    "glyph": "decoy",
-   "weak": "generic crate",
+   "weak": "",
    "flags": []
   },
   "drone": {
    "id": "drone",
    "src": "device",
    "name": "REPAIR DRONE",
-   "kind": "BOX",
+   "kind": "QUAD",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -6036,14 +6036,14 @@
     "texts": []
    },
    "glyph": "drone",
-   "weak": "generic crate (repair drone has no body)",
+   "weak": "",
    "flags": []
   },
   "gate": {
    "id": "gate",
    "src": "device",
    "name": "GATE",
-   "kind": "BOX",
+   "kind": "GATE",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -6126,14 +6126,14 @@
     "texts": []
    },
    "glyph": "gate",
-   "weak": "generic crate",
+   "weak": "",
    "flags": []
   },
   "lure": {
    "id": "lure",
    "src": "device",
    "name": "LURE",
-   "kind": "BOX",
+   "kind": "LURE",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -6295,7 +6295,7 @@
     "texts": []
    },
    "glyph": "lure",
-   "weak": "generic crate",
+   "weak": "",
    "flags": []
   },
   "mast": {
@@ -6632,7 +6632,7 @@
    "id": "sentry",
    "src": "device",
    "name": "SENTRY",
-   "kind": "BOX",
+   "kind": "TURRET",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -6792,7 +6792,7 @@
     "texts": []
    },
    "glyph": "sentry",
-   "weak": "turret has no kind (crate)",
+   "weak": "",
    "flags": []
   },
   "shock": {
@@ -6904,7 +6904,7 @@
    "id": "tar",
    "src": "device",
    "name": "TAR",
-   "kind": "BOX",
+   "kind": "BUCKET",
    "family": "DEVICE",
    "tags": [],
    "rarity": "",
@@ -7001,7 +7001,7 @@
     ]
    },
    "glyph": "tar",
-   "weak": "generic crate (no bucket)",
+   "weak": "",
    "flags": []
   }
  }

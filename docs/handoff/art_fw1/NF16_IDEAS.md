@@ -202,3 +202,8 @@ Sheet `D:/rc_tmp/critic/nf34/sheet.png` (NF33 | NF34 A states | NF34 B, the 14 k
 - 14 kinds, members: TOWER 3 (tesla, coil, mast), SHOTGUN 1, RIFLE 4, PISTOL 1, CANNON 3, EMITTER 8, TUBE 3, BLADE 2, GRENADE 1, BOMB 2, MINE 1, WALL 5, BOX 7, DRUMGUN 3. The content has 33 weapons + 11 devices = 44 (NF26's "45" was a miscount).
 - Near fits only (glyph carries the difference): drones, flamer, nail, lance, razor wire, shock fence, decoy, repair drone, gate, lure, tar, sentry, beacon, mast. EMITTER and BOX are crowded; a tank-and-nozzle kind (flamer) and a bucket / drum kind (tar) would help if the designer wants more.
 - Weak spots: guns fill only about 60 px of the 142 px zone (wide objects); price shown is the content cost except four prices read off the capture; the backdrop is a mock; glyphs lure and worm are weak.
+
+## NF35 (2026-12-11): weapon stickers, gun poses + device identity
+Sheet `D:/rc_tmp/critic/nf35/sheet.png` (silhouette rows before / after for guns and devices, 22 kinds, all 44 cards at 1x). README "NF35 changes". 22 kinds: guns SHOTGUN / PISTOL / RIFLE / SNIPER (new) / DRUMGUN / CANNON each in its own pose; devices BOMB (shaped charge), THERMITE, DUMMY, BEACON, QUAD, GATE, LURE, TURRET, BUCKET (new), WALL kept; BOX removed.
+- Still close: DUMMY / BUCKET (both upright with a round top, shape IoU 0.65), PISTOL / DRUMGUN and SHOTGUN / PISTOL (about 0.47, different axes), DRUMGUN / CANNON (0.45, both heavy with a round part); BEACON vs the TOWER mast card share an antenna idea. Pistol is the weakest read (small blob at 1x).
+- Ideas: pistol hand / gripped cue, a separate kind for flamer (tank) and the EMITTER crowd (8 members).

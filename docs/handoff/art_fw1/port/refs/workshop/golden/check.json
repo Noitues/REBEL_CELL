@@ -16,10 +16,10 @@
   },
   "SHOTGUN": {
    "body_bbox": [
-    12.0,
-    42.0,
-    164.5,
-    121.5
+    9.5,
+    30.5,
+    160.5,
+    114.5
    ],
    "members": [
     "shotgun"
@@ -28,37 +28,62 @@
   },
   "RIFLE": {
    "body_bbox": [
-    5.5,
-    45.0,
-    179.5,
-    117.0
+    7.5,
+    42.0,
+    173.5,
+    114.0
    ],
    "members": [
     "bountyg",
-    "long",
-    "marks",
     "rail"
+   ],
+   "zone_ok": true
+  },
+  "SNIPER": {
+   "body_bbox": [
+    5.0,
+    41.5,
+    171.0,
+    110.0
+   ],
+   "members": [
+    "long",
+    "marks"
    ],
    "zone_ok": true
   },
   "PISTOL": {
    "body_bbox": [
-    7.0,
-    34.0,
-    164.0,
-    122.5
+    26.0,
+    9.0,
+    125.5,
+    136.0
    ],
    "members": [
     "pistol"
    ],
    "zone_ok": true
   },
+  "DRUMGUN": {
+   "body_bbox": [
+    8.0,
+    19.5,
+    161.5,
+    127.5
+   ],
+   "members": [
+    "laneg",
+    "nail",
+    "smg"
+   ],
+   "zone_ok": true
+  },
   "CANNON": {
    "body_bbox": [
-    2.5,
-    36.0,
-    176.5,
-    124.0
+    14.0,
+    21.0,
+    166.5,
+    138.5
    ],
    "members": [
     "cross",
@@ -127,13 +152,24 @@
   },
   "BOMB": {
    "body_bbox": [
-    16.0,
-    4.0,
-    162.5,
-    132.5
+    22.0,
+    8.0,
+    156.5,
+    138.5
    ],
    "members": [
-    "charge",
+    "charge"
+   ],
+   "zone_ok": true
+  },
+  "THERMITE": {
+   "body_bbox": [
+    25.0,
+    9.5,
+    158.5,
+    140.5
+   ],
+   "members": [
     "therm"
    ],
    "zone_ok": true
@@ -166,35 +202,87 @@
    ],
    "zone_ok": true
   },
-  "BOX": {
+  "DUMMY": {
    "body_bbox": [
-    14.0,
-    22.0,
-    164.5,
-    138.5
+    38.0,
+    11.0,
+    140.5,
+    140.5
    ],
    "members": [
-    "beacon",
-    "decoy",
-    "drone",
-    "gate",
-    "lure",
-    "sentry",
-    "tar"
+    "decoy"
    ],
    "zone_ok": true
   },
-  "DRUMGUN": {
+  "BEACON": {
    "body_bbox": [
-    6.5,
-    41.5,
-    174.0,
-    126.0
+    43.0,
+    10.5,
+    135.5,
+    140.5
    ],
    "members": [
-    "laneg",
-    "nail",
-    "smg"
+    "beacon"
+   ],
+   "zone_ok": true
+  },
+  "QUAD": {
+   "body_bbox": [
+    2.0,
+    35.0,
+    176.5,
+    126.5
+   ],
+   "members": [
+    "drone"
+   ],
+   "zone_ok": true
+  },
+  "GATE": {
+   "body_bbox": [
+    8.0,
+    14.0,
+    170.5,
+    142.5
+   ],
+   "members": [
+    "gate"
+   ],
+   "zone_ok": true
+  },
+  "LURE": {
+   "body_bbox": [
+    7.5,
+    2.0,
+    141.5,
+    140.5
+   ],
+   "members": [
+    "lure"
+   ],
+   "zone_ok": true
+  },
+  "TURRET": {
+   "body_bbox": [
+    16.0,
+    20.0,
+    168.5,
+    140.5
+   ],
+   "members": [
+    "sentry"
+   ],
+   "zone_ok": true
+  },
+  "BUCKET": {
+   "body_bbox": [
+    28.0,
+    5.0,
+    164.5,
+    141.5
+   ],
+   "members": [
+    "tar"
    ],
    "zone_ok": true
   }
@@ -257,7 +345,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 0.9,
+   "bignum_pic_inside": 0.969,
    "text_covers_shape": 0.0
   },
   "bulwark": {
@@ -305,7 +393,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 1.0,
+   "bignum_pic_inside": 0.924,
    "text_covers_shape": 0.0
   },
   "cryo": {
@@ -377,7 +465,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 1.0,
+   "bignum_pic_inside": 0.924,
    "text_covers_shape": 0.0
   },
   "flamer": {
@@ -398,7 +486,7 @@
    "price_over_body": 0.0,
    "badges_over_body": 0,
    "chip_over_body": 0.0,
-   "q_over_body": 0.0,
+   "q_over_body": 0.02,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
    "text_covers_shape": 0.0
@@ -412,7 +500,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 1.0,
+   "bignum_pic_inside": 0.924,
    "text_covers_shape": 0.0
   },
   "gl": {
@@ -459,7 +547,7 @@
    "chip_over_body": 0.0,
    "q_over_body": 0.0,
    "num_inside": 1.0,
-   "glyph_inside": 0.959,
+   "glyph_inside": 1.0,
    "bignum_pic_inside": 1.0,
    "text_covers_shape": 0.0
   },
@@ -472,7 +560,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 0.9,
+   "bignum_pic_inside": 0.688,
    "text_covers_shape": 0.0
   },
   "lure": {
@@ -496,7 +584,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 0.9,
+   "bignum_pic_inside": 0.688,
    "text_covers_shape": 0.0
   },
   "mast": {
@@ -543,7 +631,7 @@
    "chip_over_body": 0.0,
    "q_over_body": 0.0,
    "num_inside": 1.0,
-   "glyph_inside": 0.959,
+   "glyph_inside": 1.0,
    "bignum_pic_inside": 1.0,
    "text_covers_shape": 0.0
   },
@@ -592,7 +680,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 0.9,
+   "bignum_pic_inside": 0.969,
    "text_covers_shape": 0.0
   },
   "sentry": {
@@ -628,7 +716,7 @@
    "q_over_body": 0.0,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
-   "bignum_pic_inside": 0.773,
+   "bignum_pic_inside": 0.629,
    "text_covers_shape": 0.0
   },
   "slick": {
@@ -651,7 +739,7 @@
    "chip_over_body": 0.0,
    "q_over_body": 0.0,
    "num_inside": 1.0,
-   "glyph_inside": 0.959,
+   "glyph_inside": 1.0,
    "bignum_pic_inside": 1.0,
    "text_covers_shape": 0.0
   },
@@ -668,7 +756,7 @@
    "text_covers_shape": 0.0
   },
   "tar": {
-   "banner_over_body": 0.0,
+   "banner_over_body": 0.01,
    "tag_over_body": 0.0,
    "price_over_body": 0.0,
    "badges_over_body": 0,
@@ -677,7 +765,7 @@
    "num_inside": 1.0,
    "glyph_inside": 1.0,
    "bignum_pic_inside": 1.0,
-   "text_covers_shape": 0.0
+   "text_covers_shape": 0.01
   },
   "tesla": {
    "banner_over_body": 0.0,
@@ -730,5 +818,5 @@
  "min_word_cap_px": 12.39,
  "badge_labels": "pictos (no words)",
  "n_cards": 44,
- "n_kinds": 14
+ "n_kinds": 22
 }
