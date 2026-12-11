@@ -90,7 +90,7 @@ func _layout(nm: String) -> Dictionary:
 
 func test_every_kit_talent_has_a_fleck_layer() -> void:
 	var look: Dictionary = TalentWheelLook.data()
-	assert_eq(String(look["version"]), "nf30")
+	assert_eq(String(look["version"]), "nf37")
 	for fam in (look["families"] as Dictionary):
 		for sid in TalentWheelLook.slot_ids():
 			var fk: Dictionary = look["flecks"][fam][sid]
@@ -187,7 +187,7 @@ func test_flecks_draw_after_all_fills() -> void:
 ## FWB43 (art NF30): every talent of the wheel (the content's wheel stickers) has a kit entry: a family, a picto (core, lobes) and six name tags.
 func test_every_wheel_talent_has_a_kit_entry() -> void:
 	var look: Dictionary = TalentWheelLook.data()
-	assert_eq(String(look["version"]), "nf30")
+	assert_eq(String(look["version"]), "nf37")
 	var n: int = 0
 	for id in TalentWheel2.cfg().w2_talents:
 		var k: String = TalentWheelLook.key_of(String(id))

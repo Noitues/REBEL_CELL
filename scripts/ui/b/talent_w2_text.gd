@@ -3,6 +3,9 @@ extends RefCounted
 ## PTT2: the words of a wheel2 sticker (TalentWheel2.row: display_name, text_netrun, text_raid) as the screens show them. Every
 ## string goes through TextDb.ui with the row's own text as the fallback (the rows are imported content). A view helper: no state.
 
+## The strings key of a talent's content name (BTalentData display_name, the archive / roster book reads it).
+const CONTENT_KEY: String = "BTalentData.b_talent_%s.display_name"
+
 
 ## The sticker's name ("" for an id that is no wheel2 sticker). FWB43 (art NF30): a CROSS-TRAINED copy shows its signature's name (the
 ## copy is told by the half-disc mark of its picto and name tag, and by its rule line "Holds ... at half strength").
@@ -11,7 +14,14 @@ static func name_of(id: String) -> String:
 	var sig: String = TalentWheel2.cross_of(id)
 	if sig != "" and not TalentWheel2.row(sig).is_empty():
 		return name_of(sig)
-	return TextDb.ui("w2.%s.name" % id, String(r.get("display_name", id))) if not r.is_empty() else id
+	if r.is_empty():
+		return id
+	# FWB45 (art NF37): one name everywhere = the content name (the archive's BTalentData display_name) when the talent has a content row,
+	# else the wheel2 string; the baked wheel tags and tray stickers carry the same words (assets/fw/kit/talent_wheel/content_names.json).
+	var ckey: String = CONTENT_KEY % id.to_lower()
+	if TextDb.has_message(ckey):
+		return TextDb.ui(ckey, id)
+	return TextDb.ui("w2.%s.name" % id, String(r.get("display_name", id)))
 
 
 ## The sticker's netrun line ("" when it has none).
