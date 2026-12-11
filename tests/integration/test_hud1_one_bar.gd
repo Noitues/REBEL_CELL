@@ -9,8 +9,8 @@ const Golden := preload("res://tests/unit/test_campaign_golden.gd")
 ## The golden campaign the screens are taken from, and how many of its moves are replayed (through the first raid).
 const GOLDEN := "01_seed2_won.json"
 const REPLAY_MOVES := 2150
-## The facts every screen shows (names as the bar's tags carry them); RUN HP joins while a netrun is on.
-const FACTS: Array[String] = ["HQ", "CREDITS", "CREW"]
+## The facts every screen shows (names as the bar's tags carry them); OPERATIVE replaces HQ while a netrun is on (M4FIX: one health number per mode).
+const FACTS: Array[String] = ["CREDITS", "CREW"]
 ## Nodes the screens used to build for the facts the bar now owns.
 const DUPLICATES: Array[String] = ["HqTape", "HeatChip", "HudTape"]
 
@@ -74,19 +74,21 @@ func _check(where: String) -> void:
 	assert_eq(bar.heat_gauge.heat, c.heat, "%s: Heat is the session's" % where)
 	for f in FACTS:
 		assert_false(_tag(bar, f).is_empty(), "%s: the bar carries %s" % [where, f])
-	assert_eq(String(_tag(bar, "HQ")[1]), str(c.hq_hp), "%s: HQ integrity" % where)
-	assert_eq(String(_tag(bar, "HQ")[2]), "/%d" % c.hq_max, "%s: HQ max" % where)
 	assert_eq(String(_tag(bar, "CREDITS")[1]), str(c.credits), "%s: banked credits" % where)
 	assert_eq(String(_tag(bar, "CREW")[1]), str(c.crew.size()), "%s: crew alive" % where)
 	assert_eq(String(_tag(bar, "CREW")[2]), "/%d" % game.gs.K.lv("crewPlaces"), "%s: crew places" % where)
 	if c.street != null and c.screen != BCampaignState.SCREEN_END:
-		var run: Array = _tag(bar, "RUN HP")
-		assert_false(run.is_empty(), "%s: a run shows RUN HP" % where)
+		var run: Array = _tag(bar, "OPERATIVE")
+		assert_false(run.is_empty(), "%s: a run shows the operative's integrity" % where)
+		assert_true(_tag(bar, "HQ").is_empty(), "%s: a netrun shows no HQ integrity" % where)
 		var want: Dictionary = BGame.run_health(game.gs)
 		assert_eq(String(run[1]), str(int(want["hp"])), "%s: run health" % where)
 		assert_eq(String(_tag(bar, "CREDITS")[2]), ("+%d" % c.street.unb_credits) if c.street.unb_credits > 0 else "", "%s: unbanked credits" % where)
 	else:
-		assert_true(_tag(bar, "RUN HP").is_empty(), "%s: no RUN block outside a run" % where)
+		assert_true(_tag(bar, "OPERATIVE").is_empty(), "%s: no operative block outside a run" % where)
+		assert_false(_tag(bar, "HQ").is_empty(), "%s: HQ integrity outside a run" % where)
+		assert_eq(String(_tag(bar, "HQ")[1]), str(c.hq_hp), "%s: HQ integrity" % where)
+		assert_eq(String(_tag(bar, "HQ")[2]), "/%d" % c.hq_max, "%s: HQ max" % where)
 	for d in DUPLICATES:
 		assert_null(game.find_child(d, true, false), "%s: no %s of the screen's own" % [where, d])
 
