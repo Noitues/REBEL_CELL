@@ -151,7 +151,7 @@ func _run() -> void:
 func _hq_shots() -> void:
 	game.open_hq()
 	await _shot("15_hq_disk_map", CITY_SETTLE)
-	for tab in ["recruit", "weapons", "talents"]:
+	for tab in ["weapons", "dossier"]:
 		game.open_workshop(tab)
 		await _shot("16_hq_" + tab, SETTLE)
 	game._close_overlay()

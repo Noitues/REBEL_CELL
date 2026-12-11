@@ -147,14 +147,14 @@ func _find_in_overlay(m: String) -> Button:
 	return _find(game.overlay, m)
 
 
-## SC1: recruit, weapons (STASH / armories, +SLOT, merges) and talents live on the HQ screens behind the map's CREW /
-## MARKET doors (sibling tabs RECRUIT / WEAPONS / TALENTS); the HQ upgrades behind DEFENSE (`OpenHq`, also on the
+## SC1: weapons (STASH / armories, +SLOT, merges) live on the HQ screen behind the map's MARKET door (sibling tabs WEAPONS /
+## DOSSIER; M11HQ: CREW opens the HQ crew panel, whose moves the OpenHq pass reaches); the HQ upgrades behind DEFENSE (`OpenHq`, also on the
 ## briefing and the aftermath). Opens each through its on-screen control until one shows `m`.
 func _through_doors(v: Control, m: String) -> Button:
-	var door: Button = v.find_child("DoorCrew", true, false)
+	var door: Button = v.find_child("DoorMarket", true, false)
 	if door != null:
 		door.pressed.emit()
-		for t in ["Tab_RECRUIT", "Tab_WEAPONS", "Tab_TALENTS"]:
+		for t in ["Tab_WEAPONS", "Tab_DOSSIER"]:
 			if not (game.overlay is BWorkshopScreen):
 				break
 			var tb: Button = game.overlay.find_child(t, true, false)
@@ -222,6 +222,8 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 		var n0: int = gs.inputs.size()
 		var kind: String = m.get_slice(":", 0) + ("@" if m.contains("@") else "")
 		var via_view: bool = true
+		if m.begins_with("recruit:"):
+			via_view = false  # M11HQ: recruiting is a netrun-complete reward; the page-rule golden's hire has no HQ control
 		if sc0 == BCampaignState.SCREEN_FIGHT and m != "continue" and not fight_start and fight_kinds.has(kind):
 			via_view = false
 		if via_view:
@@ -265,7 +267,7 @@ func test_a_whole_golden_campaign_by_the_on_screen_controls() -> void:
 		direct, str(screens), str(hops.keys())])
 	gut.p("dead ends: %s" % (", ".join(dead) if not dead.is_empty() else "none"))
 	gut.p("SC1: pressed on the HQ workshop screens %s, on the STAY / GO stickers %d" % [str(workshop_hits), sticker_hits])
-	assert_true(workshop_hits.has("recruit"), "the recruits are hired on the Recruit screen")
+	assert_false(workshop_hits.has("recruit"), "M11HQ: no HQ screen hires")
 	# (the golden buys its weapon slots at raid briefings, where the city armory is closed: those go through the DEFENSE
 	# door's HQ upgrades; test_sc1_hq_screens buys a slot on the Weapons screen)
 	assert_gt(sticker_hits, 0, "the advance is chosen with the STAY / GO stickers")

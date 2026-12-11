@@ -45,7 +45,7 @@ func test_dossier_lists_every_kind_from_the_data() -> void:
 	for k in BDossierScreen.KINDS:
 		assert_gt(d.entries(k).size(), 0, "%s has entries" % k)
 	assert_eq(d.entries(BDossierScreen.KIND_WEAPONS).size(), g.RK.weapons.size(), "every weapon")
-	assert_eq(d.entries(BDossierScreen.KIND_TALENTS).size(), g.RK.talents.size(), "every talent")
+	assert_eq(d.entries(BDossierScreen.KIND_TALENTS).size(), g.RK.talents.size() + _kit_only(g), "every talent (M11HQ: plus the wheel-kit talents no raid file carries)")
 	assert_eq(d.entries(BDossierScreen.KIND_IMPLANTS).size(), g.K.implants.size(), "every implant")
 	assert_eq(d.entries(BDossierScreen.KIND_OPERATIVES).size(), g.K.classes.size(), "classes")
 	assert_eq(d.entries(BDossierScreen.KIND_TRAITS).size(), g.RK.traits.size(), "traits")
@@ -65,3 +65,14 @@ func test_rain_knobs_reach_the_shader() -> void:
 	for k in look.shader_params():
 		assert_true(names.has(String(k)), "the look's %s is a shader uniform" % k)
 	assert_true(look.shader_params().has("rain_speed_max"))
+
+
+func _kit_only(g: BCampaignSession) -> int:
+	var have: Dictionary = {}
+	for id in g.RK.talents:
+		have[PerkArt.key_of(String(id))] = true
+	var n: int = 0
+	for key in TalentWheelLook.talents():
+		if not have.has(key):
+			n += 1
+	return n

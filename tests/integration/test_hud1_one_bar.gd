@@ -111,7 +111,7 @@ func test_the_bar_is_the_same_on_every_screen() -> void:
 		if String(k) == BCampaignState.SCREEN_MAP:
 			game.open_hq()
 			_check("hq (Disk Map)")
-			for tab in ["recruit", "weapons", "talents"]:
+			for tab in ["weapons", "dossier"]:
 				game.open_workshop(tab)
 				_check("hq " + tab)
 			game._close_overlay()

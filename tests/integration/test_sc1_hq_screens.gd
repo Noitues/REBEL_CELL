@@ -65,41 +65,29 @@ func _inside(c: Control, what: String) -> void:
 	assert_true(VIEW.encloses(c.get_global_rect()), "%s inside 1280 x 720: %s" % [what, str(c.get_global_rect())])
 
 
-func test_recruit_hires_or_says_why() -> void:
+func test_no_recruit_tab_or_empty_offer_from_the_hq() -> void:
+	# M11HQ (HQ9): recruiting reaches the player only as the netrun-complete reward; the HQ has no RECRUIT tab or door
 	_map_game(4)
-	var g: BCampaignSession = game.gs
-	var s := _door("DoorCrew") as BRecruitScreen
-	assert_not_null(s, "CREW opens the Recruit screen")
-	assert_eq(s.offers().size(), g.c.rcand.size(), "one card per offer")
-	var o: BOperativeState = s.picked_offer()
-	var m: String = "recruit:" + o.cls
-	assert_not_null(s.find_child("CellFile", true, false), "the CELL FILE of the picked recruit")
-	await get_tree().process_frame
-	_inside(_sticker(s, m), "HIRE")
-	var n0: int = g.c.crew.size()
-	if g.recruit_cost() > 0:
-		g.c.credits = 0
-		s.refresh()
-		_refused_like_preview(s, m, s.hire_why(o))
-		assert_true((game.overlay as BWorkshopScreen).note.contains(str(g.recruit_cost())), "the note says the price")
-		g.c.credits = 999
-		s = game.overlay as BRecruitScreen
-		s.refresh()
-	else:
-		gut.p("the hire is free while the crew is short of the crew places")
-		assert_true(s.find_child("Price_" + o.cls, true, false) != null, "the price tag (FREE)")
-	_sticker(s, m).pressed.emit()
-	assert_eq(g.c.crew.size(), n0 + 1, "the recruit joins the crew")
-	s = game.overlay as BRecruitScreen
-	assert_not_null(s, "the screen stays open after a hire")
-	assert_false(s.note_refused, "the note says it was done: %s" % s.note)
-	# no offer: the empty board
-	g.c.rcand_on = false
-	s.refresh()
-	assert_not_null(s.find_child("EmptyBoard", true, false), "no offer: the empty board")
-	assert_eq(s.buttons.keys().filter(func(k: String) -> bool: return k.begins_with("recruit:")).size(), 0, "no HIRE without an offer")
-	(s.buttons["close"] as Button).pressed.emit()
-	assert_null(game.overlay, "ESC closes the screen")
+	var crew: Button = game.view.find_child("DoorCrew", true, false)
+	assert_not_null(crew, "the map's CREW door")
+	crew.pressed.emit()
+	assert_true(game.overlay is BHqScreen, "CREW opens the HQ crew panel (sell / bench live there)")
+	assert_null(game.overlay.find_child("Door_RECRUIT", true, false), "no RECRUIT door on the HQ")
+	assert_eq(BWorkshopScreen.TABS, [BWorkshopScreen.TAB_WEAPONS, BWorkshopScreen.TAB_DOSSIER] as Array[String], "the workshop tabs: WEAPONS and the DOSSIER")
+	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
+	var ws := game.overlay as BWorkshopScreen
+	assert_null(ws.find_child("Tab_RECRUIT", true, false), "no RECRUIT tab")
+	assert_null(ws.find_child("Tab_TALENTS", true, false), "the TALENTS tab is the DOSSIER now")
+	var door: Button = ws.find_child("Door_CREW", true, false)
+	door.pressed.emit()
+	assert_true(game.overlay is BHqScreen, "the workshop's CREW door leads to the HQ too")
+	game.open_workshop("recruit")
+	assert_false(game.overlay.find_child("EmptyBoard", true, false) != null, "no empty-offer board from a stale tab id")
+	assert_null(game.overlay.find_child("EmptyStamp", true, false), "no NO OFFER stamp anywhere")
+	# the one DOSSIER: the HQ's ARCHIVE door and the workshop's DOSSIER tab open the same screen
+	game.open_workshop(BWorkshopScreen.TAB_WEAPONS)
+	(game.overlay.find_child("Tab_DOSSIER", true, false) as Button).pressed.emit()
+	assert_true(game.overlay is BDossierScreen, "the DOSSIER tab opens the archive book")
 
 
 func test_weapons_buy_sold_slot_and_merge_words() -> void:
