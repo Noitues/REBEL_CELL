@@ -6390,3 +6390,14 @@ Designer's words:
 
 - GATE = the NF35 boom barrier with the arm lifted (housing, raised striped arm, far post), with a ground base joining
   the housing and the post, so it is one connected sticker. Replaces the "default, designer to confirm" gate note above.
+
+## 2026-12-11 Designer: talent names, copy badge after the name, full content names (NF37)
+Port FWB43 (port-campaign-b 99d46c999, capture D:/rc_tmp/fwb43/nine_new.png) showed: the cross-trained half-disc badge
+before the name reads as a letter O ("ORANGE FINDER"); some wheel tags use a short name (EDGE) while the archive shows
+the content name (SHARP EDGE). Designer's words (answer to "Fix both naming problems with my defaults?"):
+> Yes, fix both
+
+- Copy badge: after the name, drawn as a small separate sticker so it never merges with the letters; on the thin-ring
+  tags and the tray stickers alike.
+- Names: every baked name (thin-ring tags, tray stickers) = the talent's player-facing content name, the same string the
+  archive shows; two lines where needed, never shrunk below the NF32 cap rule.
