@@ -6211,3 +6211,17 @@ Designer's words (answer to "Which look and colour should go to the kit?", sheet
 - Open question for the designer: which family each talent belongs to. The perk data has no family; NF18 proposes one per
   talent from what its rule does (deals damage = ATTACK, block / protection = DEFEND, heal / recruit / economy = HEAL,
   statuses / spin / wheel tricks = STATUS) and lists it on the sheet to confirm.
+
+## 2026-12-10 Designer: NF18 review, graffiti names, family table accepted (NF19 kit)
+Designer's words (answer to "1. Which name style? A stencil / B graffiti; 2. Are the talent families right? A as proposed / B move some",
+sheet D:/rc_tmp/critic/nf18/sheet.png):
+> 1B 2A
+
+- 1B: talent wheel = NF18 Look B. Blue ballpoint wheel on the notebook page; every filled slot sprayed in its combat family
+  colour (DV8 spray, speckle, drips past the ink line); inner slots and core carry the black stencil picto; thin rings carry
+  the name as a graffiti tag (Permanent Marker, pale family-tinted fill, thick dark outline, shadow). Empty slots = ink only.
+- 2A: family per talent as proposed (fw1 3840afc02 nf18 table): ATTACK = AFTERSHOCK, CHAIN BLAST, FAR EDGE, RED LINE,
+  SHORT FUSE; DEFEND = FRESH RECRUIT; HEAL = DEEP CUT, TRANSFUSION; STATUS = BAD WIRING, HANDOFF, NECROSIS, FIELD REFIT,
+  RETOOL, STEADY, WARM BARREL. The core takes the family of the talent in it.
+- Accepted as is: names on the lower-right and upper-left thin slots read upward at about 60 degrees.
+- Replaces the NF14 B zoom-and-crop fill (FWB35). Next: NF19 kit for the port; the look is locked only once rebuilt in Godot.
