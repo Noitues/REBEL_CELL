@@ -6249,3 +6249,14 @@ sheet D:/rc_tmp/critic/nf20/sheet.png):
   circular edges.
 - Not: back to one flat colour; losing the family read; changes to ink, stencil, graffiti names.
 - Next: NF21 render of C blended; then the NF19 kit is regenerated and the port re-runs FWB39.
+
+## 2026-12-10 Designer: talent wheel spray = NF21 C-blended, locked; rebuild kit (NF22)
+Designer's words (answer to "Lock blended C and rebuild the game kit with it?", sheet D:/rc_tmp/critic/nf21/sheet.png):
+> Lock, rebuild kit
+
+- Talent wheel look = NF19 Look B (ink wheel, stencil pictos, graffiti names) with NF21 C-blended spray (fw1 87a0bbbd8):
+  family hue 1 dominant, hues 2-4 as soft ragged spray clouds blended like the combat wedges (PAINT_RECIPE 3.1-3.3),
+  splat clusters + specks, off-family neon flecks over the ink line, one clash-colour drip per wheel.
+- Speck density and picto cut-line contrast stay as rendered (not asked to change).
+- Next: NF22 rebuilds the talent_wheel kit with this paint; port re-runs FWB39 against the new golden. Final lock after the
+  Godot rebuild (A-202). The remaining wheel talents and tray / ghost / lit-target stickers are still open.
