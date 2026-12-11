@@ -19990,3 +19990,9 @@ for now, does not import NF15, and starts no talent-wheel work until the designe
 - **Fight screen.** `FwBossModel` (reads of the core) feeds: a BENCH ASSIST panel (left column, one button per class, READY / USED, the rule's line on hover, the refusal's words), the wedge pick (the legal wedges outlined; a click on the wrong one gets the reason; ESC drops it), a boss panel (right column: phase, the barriers' clock positions, seal length, mend, where the next three outlines fall as the wheel stands, the five abilities with ON / OFF and the held site), and wheel marks on the overlay (barrier lines, outlined wedges dashed, SEALED n veil, CHARGE n). Words are TextDb literals equal to the export's English (checked); no new art (words). The wheel reads a sealed wedge as jammed.
 - **Test plumbing.** `BJumpDriver` / `BCampaignBot` take `fight` (the campaign's netrun fight; "" = shipped four-wedge). The Takeover-boss tests (test_bv1_boss_view, test_bossui1_boss_links, test_sy34_boss_camp) run on `FIGHT_TAKEOVER`; the bot's boss-loss move also works on a four-wedge fight (the retry-raid test now plays the four-wedge boss).
 - **Not here (as briefed):** the Heat 100 retry raid design, buying a used assist back, the rack. Every boss number stays a placeholder (the designer has not played it). Q: none.
+
+## 2026-12-10: Street-end racks in the campaign (port coordinator default, designer to confirm)
+Designer on the rack draft (four-wedge session, a608605ce): "1: All, 2A", all five racks, picked by a seeded order at
+campaign start. The export leaves the street number and the rack's reward to the port. Default: street n = the count of
+streets this campaign started before it (0-based, the guided fight not counted), and it ends in order[n % 5]. The rack keeps
+the reward and integrity rules the Takeover rack gives today. Brief FWB38.
