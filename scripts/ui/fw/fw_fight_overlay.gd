@@ -1,7 +1,7 @@
 class_name FwFightOverlay
 extends Control
 ## FWB7: the fight screen's drawn pieces over the wheel, in the 1920x1080 frame: the dashed outline on every wedge the picked card may
-## go on, the wedge under the mouse, the energy pips, the operative's heart and free-loss shields, and the legend's pen swatches.
+## go on, the wedge under the mouse, the energy pips, the operative's heart and free-loss shields,.
 ## A painter only: it is handed numbers and positions, and never reads or changes the fight.
 
 const DASH_PX := 14.0
@@ -35,8 +35,6 @@ var pips_at := Vector2(574, 962)
 var shields: int = 0
 var shields_at := Vector2(236, 960)
 var heart_at := Vector2(102, 956)
-## Legend swatches: [{from: Vector2, to: Vector2, colour: Color, arrow: bool}].
-var swatches: Array[Dictionary] = []
 ## FWB37: the boss marks (FwBossModel.marks): barrier boundaries (needle positions: boundary b sits between wedge positions b - 1 and b), the
 ## wheel positions outlined for the next seal, {position: turns left} of the sealed wedges, {position: damage} of the SAPPER charges.
 var bars: Array[int] = []
@@ -137,10 +135,3 @@ func _draw() -> void:
 		var o: Vector2 = shields_at + Vector2(i * (SHIELD_PX + 18.0), 0)
 		draw_colored_polygon(PackedVector2Array([o, o + Vector2(SHIELD_PX, 0), o + Vector2(SHIELD_PX, SHIELD_PX * 0.6),
 				o + Vector2(SHIELD_PX * 0.5, SHIELD_PX * 1.15), o + Vector2(0, SHIELD_PX * 0.6)]), corp)
-	for s: Dictionary in swatches:
-		var a: Vector2 = s["from"]
-		var b: Vector2 = s["to"]
-		draw_line(a, b, s["colour"] as Color, 5.0, true)
-		if bool(s.get("arrow", false)):
-			draw_line(b, b + Vector2(-10, -7), s["colour"] as Color, 3.0, true)
-			draw_line(b, b + Vector2(-10, 7), s["colour"] as Color, 3.0, true)

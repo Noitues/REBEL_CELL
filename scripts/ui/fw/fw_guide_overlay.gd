@@ -7,11 +7,11 @@ extends Control
 
 signal skip_pressed
 
-const STICKER_LEFT := Rect2(40, 290, 520, 140)
+const STICKER_LEFT := Rect2(40, 366, 520, 140)   ## FWB42: moved down 76 px, under SKIP
 const STICKER_RIGHT := Rect2(1380, 250, 500, 140)
 const STICKER_CARD := Rect2(40, 740, 600, 84)
 const STICKER_SEND := Rect2(1370, 790, 520, 84)
-const SKIP_RECT := Rect2(48, 196, 200, 46)
+const SKIP_RECT := Rect2(48, 300, 200, 46)   ## FWB42: moved down 104 px, under the new header's tape
 const LINE_FS: int = 24
 const SKIP_FS: int = 18
 const NEXT_MARK: String = "  >>"
