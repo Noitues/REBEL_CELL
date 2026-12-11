@@ -151,3 +151,11 @@ Source of rules: port-campaign-b `content/b/weapon/*.tres` + `content/b/device/*
 - B: round pip (filled, empty), paper sticker plate (3 fills: paper, yellow, orange), big-number sticker plate, glyphs: bolt, row, road tile, one-use pin, X block, brawler arrow; "?" disc.
 - C: grease-pen panel frame, stick figure (+ hat variant for BREACHER), gun box, enemy blob, road stroke, arrow, X mark, bolt zigzag, dashed reach ring; Permanent Marker caption; "?" disc.
 - Godot cost: A and B are drawn from a few data fields (reach shape, shots, dmg, keywords) by a view, no per-card art; C needs one hand-drawn strip per card (about 56 weapons + devices) or a generator like this one.
+
+## NF25 (2026-12-11): the rest of the talent wheel + tray / ghost / lit target
+Sheet: D:/rc_tmp/critic/nf25/sheet.png. Generator: fw1 tools/art_pipeline/fourwedge/nf25_* (data in nf25_data.py, rows from the port config w2_talents). Kit candidates (not in the kit refs): D:/rc_tmp/critic/nf25/kit/{picto,names,nf25_additions.json} (same format as talent_wheel_look.json pictos / names / talents).
+- 58 talents of the wheel2 pool are not kit talents: 46 own pictos (12 signatures, 34 majors/minors) + 12 CROSS-TRAINED (CT_<sig>: signature picto + half-disc badge, kit name "XT <signature>", font ~22 px vs 28+ for the 15). Proposed families (2A rules): ATTACK 25, DEFEND 8, HEAL 15, STATUS 10.
+- Unsure (energy / draw / cost / targeting = economy or trick?): COMBO, OVERSEER, HOLSTER, W_RELAY, W_TRIGGER, TRAINER, HEAD (HEAL vs STATUS / ATTACK); RANGEFINDER, SCOPE, REACH (STATUS vs ATTACK); SHOT, W_WRECK (ATTACK vs other); W_GHOST (DEFEND vs STATUS). Their CT copies follow.
+- Weak pictos to redo if kept: W_TRIGGER, W_TRACER, W_EDGE, W_PATCH.
+- Today (code read, port-campaign-b talent_wheel_view.gd): tray / ghost stay the old sticker kit (tag colour body, 0.5 / 0.8 of wheel, no name, ghost follows the mouse); lit = CELL_ACID polygon alpha 0.28 over the slot. The 58 have no kit art so they also draw as old stickers on the wheel.
+- Looks: tray A die-cut sprayed sticker (paper rim, ballpoint cut line) | B loose spray tag with drips; ghost A translucent spray + dashed ballpoint + 50% picto | B ink hatch + ballpoint picto on paper knockout; lit A pen re-trace thicker | B acid highlighter wash.
