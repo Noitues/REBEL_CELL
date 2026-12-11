@@ -20063,3 +20063,11 @@ The old game's procedural sounds are hooked up; no new assets. One mapping, `scr
 Designer: "Lock, rebuild kit". The talent wheel's spray is NF21 C-blended. Art-pass rebuilt the kit (NF22: new fills, a
 fleck layer, tinted drips, one clash-colored drip per wheel). The port re-imports it in FWB41 and redoes the FWB39 parity
 check. The other wheel talents and the tray / ghost / lit-target stickers keep the old look (still open on the art side).
+
+## 2026-12-10: All tool windows stay muted; raid report stays (designer)
+- Designer: "make sure all windows stay muted. I will confirm sound specifically." Every Godot window our tools open
+  stays silent: tools/run_windowed.py and tools/dev/lab_server.py pass `--audio-driver Dummy`, and a quiet window mutes the
+  Master bus (AudioDirector, Settings.quiet_window()). The M1AUDIO master slider only sets the bus volume, so it cannot
+  unmute. Tests run headless on the Dummy driver. No agent or session plays sound; the designer confirms the M1AUDIO sounds
+  in the playtest build.
+- Raid end (M9RAIDEND): "leave as is for now". The report page keeps its position over the pen marks.
