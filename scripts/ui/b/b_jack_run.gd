@@ -119,19 +119,22 @@ func jack_in(host: Control, site_id: String, map: Control, switch: Callable) -> 
 	var wipe_s: float = Motion.seconds_live(&"pcn1_wipe")
 	if map != null and is_instance_valid(map) and map.has_method("jack_wipe"):
 		map.call("jack_wipe", 0.0)
+		# weak refs: a lambda that captured a freed node logs "Lambda capture ... freed" when the map goes while the tween runs
+		var wmap: WeakRef = weakref(map)
 		await _tween(wipe_s, func(k: float) -> void:
-			if is_instance_valid(map):
-				map.call("jack_wipe", k)
+			var m: Object = wmap.get_ref()
+			if m != null:
+				m.call("jack_wipe", k)
 			_pulse_at(0.0, 1.0))
 		if is_instance_valid(map):
 			map.call("jack_wipe", 1.0)
 	# the pulse runs over the map for a quarter of the dive's seconds (landing on the node), then the switch starts the zoom
 	var dive_s: float = Motion.seconds_live(&"entry_dive")
 	var run_s: float = dive_s * Motion.amplitude(&"pcn1_pulse_share")
-	await _tween(run_s, func(k: float) -> void: _pulse_at(k, 1.0))
+	await _tween(run_s, _step_pulse_run)
 	_pulse_at(1.0, 1.0)
 	await switch.call()
-	await _tween(Motion.seconds_live(&"pcn1_pulse_fade"), func(k: float) -> void: _pulse_at(1.0, 1.0 - k))
+	await _tween(Motion.seconds_live(&"pcn1_pulse_fade"), _step_pulse_fade)
 	_done()
 
 
@@ -158,18 +161,22 @@ func jack_out(switch: Callable, get_map: Callable, instant: bool = false) -> voi
 		map.call("jack_chrome", 0.0)
 	if map != null and is_instance_valid(map) and map.has_method("jack_slap"):
 		map.call("jack_slap", 0.0)
+		var wmap: WeakRef = weakref(map)
+		var wfade: WeakRef = weakref(fade)
 		await _tween(maxf(Motion.seconds_live(&"pcn1_end_slap"), fade_s), func(k: float) -> void:
-			_fade_at(fade, k)
-			if is_instance_valid(map):
-				map.call("jack_slap", k)
+			_fade_at(wfade.get_ref() as TextureRect, k)
+			var m: Object = wmap.get_ref()
+			if m != null:
+				m.call("jack_slap", k)
 				if chrome:
-					map.call("jack_chrome", k))
+					m.call("jack_chrome", k))
 		if is_instance_valid(map):
 			map.call("jack_slap", 1.0)
 			if chrome:
 				map.call("jack_chrome", 1.0)
 	else:
-		await _tween(fade_s, func(k: float) -> void: _fade_at(fade, k))
+		var wfade2: WeakRef = weakref(fade)
+		await _tween(fade_s, func(k: float) -> void: _fade_at(wfade2.get_ref() as TextureRect, k))
 	if fade != null and is_instance_valid(fade):
 		fade.get_parent().queue_free()
 	_done()
@@ -216,6 +223,15 @@ func _make_pulse(host: Control, path: PackedVector2Array) -> void:
 	_pulse.set_path(local)
 
 
+## Tween steps as method callables (a self-only lambda logged "Lambda capture ... freed" when the node was freed mid-dive).
+func _step_pulse_run(k: float) -> void:
+	_pulse_at(k, 1.0)
+
+
+func _step_pulse_fade(k: float) -> void:
+	_pulse_at(1.0, 1.0 - k)
+
+
 func _pulse_at(run: float, fade: float) -> void:
 	if _pulse != null and is_instance_valid(_pulse):
 		_pulse.drive(run, fade)
@@ -228,6 +244,9 @@ func _tween(seconds: float, step: Callable) -> void:
 	var t: float = 0.0
 	while t < seconds and not _skip and is_inside_tree():
 		await get_tree().process_frame
+		# the run's node can leave the tree (and be freed) while the frame awaits: the step lambdas capture self, so never call them then
+		if _skip or not is_inside_tree():
+			return
 		t += get_process_delta_time()  # the game's clock (a fixed-fps capture films it at its true pace)
 		step.call(clampf(t / seconds, 0.0, 1.0))
 

@@ -1229,8 +1229,9 @@ func _jack_in(sc: Script) -> void:
 	jacking = true
 	if view != null and view.has_method("hold_city_build"):
 		view.call("hold_city_build", true)  # PERF6
-	var map0: Control = view
+	var wmap0: WeakRef = weakref(view)  # weak: a screen change while the dive plays frees the map (a captured freed node logs an error)
 	var sw := func() -> void:
+		var map0: Control = wmap0.get_ref() as Control
 		jacking = false
 		if view != null and is_instance_valid(view) and view.has_method("hold_city_build"):
 			view.call("hold_city_build", false)  # PERF6
@@ -1239,7 +1240,7 @@ func _jack_in(sc: Script) -> void:
 		if mcam != null and view.has_method("set_map_cam"):
 			view.call("set_map_cam", mcam)  # PZ1: the dive starts on the map's own live camera
 		(view as BView).refresh(gs)
-		if mcam != null and _kept_map == map0 and is_instance_valid(map0) and map0.get_parent() == null:
+		if mcam != null and map0 != null and _kept_map == map0 and map0.get_parent() == null:
 			_body.add_child(map0)  # PZ1: the map's picture over the dive's first stretch, then out of the tree again (map_released)
 			jack.map_over(map0, view, true)
 		var v: Control = view
