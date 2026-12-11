@@ -30,17 +30,20 @@ building. Pillar 3 holds: plan, then watch it resolve.
 - No strict counter cycle: each type does its job; the corp mix of each raid decides what is valuable.
 
 ## 4. Crew, kits and operatives
-- Each operative brings a small **kit** of pieces in its class's types; the kit grows with level. Sizes: OPEN.
+- Each operative brings a small **kit** of pieces in its class's types: 2 pieces at level 1, +1 at level 3, +1 at
+  level 5.
 - Each operative stands on a pad and **changes how pieces within its reach behave** (example: DEFEND hits back). Its
   class sets which type it changes; its talents change how.
 - Growth comes from netruns only: experience and talents. **No shop in the raid**; no in-raid credits.
-- Which operatives join a raid (all active, or only those stationed nearby): OPEN.
+- **All 4 active operatives** join every raid.
+- Credits are map-side only: recruiting, rerolling talents, repairing HQ.
+- **One-raid bonuses** (designer idea): "a bot with units or a temp buff for units". Shape: OPEN.
 
 ## 5. Information
 - Like Guildrun: every stat of every piece and unit is shown; nothing previews the outcome. The player builds
   perceived gains in stats and combos, then watches it play out.
-- Each wave's entry streets and unit mix are shown before it is placed against. How far ahead later waves are shown:
-  OPEN.
+- The next wave's entry streets and unit mix are shown exactly before it is placed against; later waves only as a
+  rough count.
 
 ## 6. Playout: plan, wave, re-place (option B, to adjust after play)
 1. **Brief**: the site, the approach streets, the corp's strike profile for this Heat mark.
@@ -49,12 +52,15 @@ building. Pillar 3 holds: plan, then watch it resolve.
 4. **Re-place**: the next wave's streets are shown; move pieces to answer it.
 5. Waves 2 and 3 repeat steps 3 and 4. Waves come from different streets, so one fixed answer does not hold all raid.
 - Why B: with waves from different paths, a single plan cannot cover everything and HQ damage would be inevitable.
-  Re-placing between waves keeps a clean defense possible. Re-place freedom and damage carry-over: OPEN.
+  Re-placing between waves keeps a clean defense possible.
+- Between waves any piece may move freely. Pieces keep their damage across waves; broken pieces are out for this raid
+  and back afterward.
 
 ## 7. Stakes
 - A corp unit that reaches the site **pulls intel** (forensic logs from our hardware): each costs **HQ integrity**,
   counted once. HQ integrity belongs to raids only; 0 loses the campaign.
-- Whether the site itself can fall: OPEN.
+- The site **falls** when the corp pulls intel a set number of times (about 5, a lever); it is then taken and must be
+  netrun again.
 - Operatives are not lost in a raid.
 
 ## 8. Corp variety and difficulty
@@ -68,5 +74,5 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods;
 when-do triggers (cut for now, may return as the way operative buffs are written).
 
 ## 10. Open list
-Site choice rule; kit sizes; who joins; later-wave visibility; re-place freedom; damage carry-over; site fall; Heat 100
-boss; what credits buy now; bot gunners; the boss retry raid.
+Site choice rule; one-raid bonuses (shape, cost); Heat 100 boss; the boss retry raid; waves per raid; board size
+(streets, pads); operative reach.

@@ -20216,3 +20216,16 @@ Planning only; spec in docs/design/raid_breach/BREACH_SPEC.md (draft).
   B and adjust later if it isnt working."
 - Q6 "A": netrun street ends at the preset site; raid zooms on the same lot.
 - Q7 "A": no shop in the raid. "So instead of a shop we use netruns to grow the operatives by experience and talents."
+
+## 2026-12-11: Raid breach, sheet 4 rulings (designer, raid design partner session)
+Designer: "1A 2A 3A 4A 5A 6A 7A, also maybe some one raid bonuses like a bot with units or a temp buff for units".
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
+- 1A: the next wave's streets and mix are shown exactly; later waves as a rough count only.
+- 2A: between waves, any piece may be moved freely.
+- 3A: pieces keep their damage across waves; broken pieces are out for this raid and back afterward.
+- 4A: the site falls when the corp pulls intel a set number of times (about 5, a lever); it is then taken and must be
+  netrun again.
+- 5A: all 4 active operatives join every raid.
+- 6A: kit size 2 pieces at level 1, +1 at level 3 and +1 at level 5.
+- 7A: credits are map-side only (recruiting, rerolling talents, repairing HQ).
+- New idea (direction): one-raid bonuses, "a bot with units or a temp buff for units". Shape asked in sheet 5.
