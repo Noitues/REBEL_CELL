@@ -6271,3 +6271,15 @@ Four-wedge v28: racks made harder; the NULL wedge and a forced HEAL (designer)".
   glance. No red (reserved). Not a status sticker.
 - Prototype placeholder: fill #8f86ad at 42%, icon #c9bfe8.
 - Not ruled: a "changed by the corp" mark on a forced HEAL wedge (DIALYSIS LOOP); not built until asked.
+
+## 2026-12-10 Designer: NULL wedge = NF23 look A, muted spray (NF24 kit)
+Designer's words (answer to "1. Which NULL look: A muted spray / B primer coat? 2. NULL wedge keeps hp ring and status
+stickers, or hides them?", sheet D:/rc_tmp/critic/nf23/sheet.png):
+> A, muted spray
+
+- 1A: NULL wedge = fw1 b47ed5244 nf23_kit/A: WHUE NULL #8f86ad #a59db9 #7f7c92 #9890b2, paint stack of PAINT_RECIPE with
+  8 blobs, 20 specks, half the drips, 60% under-splat; circle-slash stencil icon, ink #2e2a42; mist_NULL.
+- 2 not answered: default taken, designer to confirm: the NULL wedge keeps its hp ring and status stickers; no value /
+  zz is drawn (as for a jammed wedge).
+- Next: NF24 puts look A into the port kit (refs/), with the same icon variants as the four types; relay to the
+  four-wedge session and the port.
