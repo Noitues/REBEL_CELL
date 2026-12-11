@@ -1,6 +1,6 @@
 class_name TalentWheelLook
 extends RefCounted
-## FWB39 (art NF19, designer "NF18 review 1B 2A"): the talent wheel as a ballpoint drawing with sprayed family fills, drips, stencil pictos
+## FWB39 (art NF19, designer "NF18 review 1B 2A"), FWB41 (kit NF22, the locked NF21 C-blended spray): the talent wheel as a ballpoint drawing with sprayed family fills, drips, stencil pictos
 ## and graffiti name tags. Read-only kit in `assets/fw/kit/talent_wheel/` (talent_wheel_look.json + png layers, read through
 ## FwKit.load_png so it works inside a .pck). Everything the kit says (family per talent, slots, placements) comes from the json.
 ## The paint layers of one assignment {slot id: talent id} are composed once into a 1216 px image (png px, wheel centre at 608);
@@ -15,6 +15,8 @@ const PNG_PER_GAME := 2.0
 const GAME_PER_REF := 1.12
 ## The most composed assignments kept.
 const CACHE_MAX := 6
+## Drip colour factor (kit: sampled fill and hue colours alike are x0.93).
+const DRIP_FACTOR := 0.93
 
 static var _look: Dictionary = {}
 static var _imgs: Dictionary = {}
@@ -95,6 +97,8 @@ static func drawable(id: String, slot_id: String) -> bool:
 	var fam: String = family_of(k)
 	if fam == "" or not ((data().get("fills", {}) as Dictionary).get(fam, {}) as Dictionary).has(slot_id):
 		return false
+	if not ((data().get("flecks", {}) as Dictionary).get(fam, {}) as Dictionary).has(slot_id):
+		return false
 	if String(slot(slot_id).get("kind", "")) == "thin":
 		return ((data().get("names", {}) as Dictionary).get(k, {}) as Dictionary).has(slot_id)
 	return ((data().get("pictos", {}) as Dictionary).get(k, {}) as Dictionary).has("png")
@@ -137,8 +141,43 @@ static func _put(canvas: Image, layer: Image, game_x: float, game_y: float) -> v
 		Vector2i(roundi(CANVAS * 0.5 + game_x * PNG_PER_GAME), roundi(CANVAS * 0.5 + game_y * PNG_PER_GAME)))
 
 
-## One drip stamp (kit rule `drips_rule`): the atlas cell stretched in x, tinted by the fill above the spawn point.
-static func _drip(canvas: Image, atlas: Image, fill: Image, fm: Dictionary, d: Dictionary) -> void:
+## The colour of hue `k` of `family` times the drip factor (NF22 `tint` k > 0, and the clash drip with k = 0).
+static func hue_colour(family: String, k: int) -> Vector3:
+	var hues: Array = ((data().get("families", {}) as Dictionary).get(family, {}) as Dictionary).get("hues", [])
+	var h: String = String(hues[k]).trim_prefix("#")
+	var c := Vector3(h.substr(0, 2).hex_to_int(), h.substr(2, 2).hex_to_int(), h.substr(4, 2).hex_to_int()) / 255.0
+	return c * DRIP_FACTOR
+
+
+## The one clash drip of a wheel (NF22 `drips_rule.clash`): over the drawable filled slots the lowest `rank[talent][slot]` (ties: the earlier
+## slot in draw order) gets its first drip in hue 0 of the family two places on in `family_cycle`.
+## Returns {slot, talent, drip, family, hue} or {} for an empty wheel.
+static func clash_pick(assign: Dictionary) -> Dictionary:
+	var cl: Dictionary = (data().get("drips_rule", {}) as Dictionary).get("clash", {})
+	var rank: Dictionary = cl.get("rank", {})
+	var best: Dictionary = {}
+	var best_rank: int = 0
+	for sid in slot_ids():
+		if not assign.has(sid) or not drawable(String(assign[sid]), sid):
+			continue
+		var tid: String = key_of(String(assign[sid]))
+		var r: int = int((rank.get(tid, {}) as Dictionary).get(sid, 0))
+		if best.is_empty() or r < best_rank:
+			best_rank = r
+			best = {"slot": sid, "talent": tid}
+	if best.is_empty():
+		return {}
+	var cyc: Array = cl["family_cycle"]
+	var fam: String = family_of(String(best["talent"]))
+	best["drip"] = 0
+	best["hue"] = int(cl["hue"])
+	best["family"] = String(cyc[(cyc.find(fam) + 2) % cyc.size()])
+	return best
+
+
+## One drip stamp (kit rule `drips_rule`): the atlas cell stretched in x. `colour` (RGB 0..1, already x0.93) when `use_colour`, else the
+## fill above the spawn point sampled.
+static func _drip(canvas: Image, atlas: Image, fill: Image, fm: Dictionary, d: Dictionary, use_colour: bool, colour: Vector3) -> void:
 	var rule: Dictionary = data()["drips_rule"]
 	var cell: Dictionary = (rule["atlas_cells"] as Array)[int(d["variant"])]
 	var anchor: Array = rule["anchor_px"]
@@ -154,8 +193,10 @@ static func _drip(canvas: Image, atlas: Image, fill: Image, fm: Dictionary, d: D
 			acc += Vector3(p.r, p.g, p.b) * p.a
 			wsum += p.a
 	var tint := Vector3(0.5, 0.5, 0.5)
-	if wsum > 0.0:
-		tint = acc / wsum * 0.93
+	if use_colour:
+		tint = colour
+	elif wsum > 0.0:
+		tint = acc / wsum * DRIP_FACTOR
 	var s: float = float(d["width"]) * PNG_PER_GAME / float(rule["nominal_width_px"])
 	var cw: int = int(cell["w"])
 	var ch: int = int(cell["h"])
@@ -173,7 +214,7 @@ static func _drip(canvas: Image, atlas: Image, fill: Image, fm: Dictionary, d: D
 
 
 ## The paint of `assign` ({slot id: talent id}; an empty slot is simply absent) composed in the kit's layer order (slot order: fill, drips,
-## picto or name), straight alpha, CANVAS px square, wheel centre at half. A slot whose talent has no kit art is skipped.
+## picto or name; NF22: all fills and drips first, then every fleck layer, then the pictos and names), straight alpha, CANVAS px square, wheel centre at half. A slot whose talent has no kit art is skipped.
 static func compose(assign: Dictionary) -> Image:
 	var key: String = _key(assign)
 	if _composed.has(key):
@@ -181,16 +222,35 @@ static func compose(assign: Dictionary) -> Image:
 	var look: Dictionary = data()
 	var canvas: Image = Image.create(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
 	var atlas: Image = _img(String(look["drips_rule"]["atlas"]["png"]))
-	for sid in slot_ids():
+	var clash: Dictionary = clash_pick(assign)
+	for sid in slot_ids():		# pass 1: fill + drips
+		if not assign.has(sid) or not drawable(String(assign[sid]), sid):
+			continue
+		var tid: String = key_of(String(assign[sid]))
+		var fam: String = family_of(tid)
+		var fm: Dictionary = look["fills"][fam][sid]
+		var fill: Image = _img(String(fm["png"]))
+		_put(canvas, fill, float(fm["x"]), float(fm["y"]))
+		var drips: Array = slot(sid)["drips"]
+		for i in drips.size():
+			var d: Dictionary = drips[i]
+			var k: int = int(d.get("tint", 0))
+			var use_colour: bool = k > 0
+			var colour: Vector3 = hue_colour(fam, k) if use_colour else Vector3.ZERO
+			if not clash.is_empty() and String(clash["slot"]) == sid and i == int(clash["drip"]):
+				use_colour = true
+				colour = hue_colour(String(clash["family"]), int(clash["hue"]))
+			_drip(canvas, atlas, fill, fm, d, use_colour, colour)
+	for sid in slot_ids():		# pass 2 (NF22): the off-family fleck splatter, over every neighbour and the ink line
+		if not assign.has(sid) or not drawable(String(assign[sid]), sid):
+			continue
+		var fk: Dictionary = look["flecks"][family_of(String(assign[sid]))][sid]
+		_put(canvas, _img(String(fk["png"])), float(fk["x"]), float(fk["y"]))
+	for sid in slot_ids():		# pass 3: picto or name
 		if not assign.has(sid) or not drawable(String(assign[sid]), sid):
 			continue
 		var tid: String = key_of(String(assign[sid]))
 		var row: Dictionary = slot(sid)
-		var fm: Dictionary = look["fills"][family_of(tid)][sid]
-		var fill: Image = _img(String(fm["png"]))
-		_put(canvas, fill, float(fm["x"]), float(fm["y"]))
-		for d in (row["drips"] as Array):
-			_drip(canvas, atlas, fill, fm, d)
 		if String(row["kind"]) == "thin":
 			var nm: Dictionary = look["names"][tid][sid]
 			_put(canvas, _img(String(nm["png"])), float(nm["x"]), float(nm["y"]))

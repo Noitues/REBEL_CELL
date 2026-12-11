@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bngmdcegj27a1"
-path="res://.godot/imported/nf18_render_all_filled.png-232920dc42620cb9d5c7dc6fa35f6fb3.ctex"
+uid="uid://bmo1x8dgwcf0s"
+path="res://.godot/imported/DEFEND_r1_1.png-a1e44639cc904feca913ae574092223c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fw/kit/talent_wheel/golden/nf18_render_all_filled.png"
-dest_files=["res://.godot/imported/nf18_render_all_filled.png-232920dc42620cb9d5c7dc6fa35f6fb3.ctex"]
+source_file="res://assets/fw/kit/talent_wheel/fleck/DEFEND_r1_1.png"
+dest_files=["res://.godot/imported/DEFEND_r1_1.png-a1e44639cc904feca913ae574092223c.ctex"]
 
 [params]
 

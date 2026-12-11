@@ -81,3 +81,104 @@ func _all_clear(im: Image, box: Rect2i) -> bool:
 			if im.get_pixel(x, y).a > 0.0:
 				return false
 	return true
+
+
+## FWB41 (kit NF22): the kit's two golden layouts.
+func _layout(nm: String) -> Dictionary:
+	return (TalentWheelLook.data()["layouts"] as Dictionary)[nm]
+
+
+func test_every_kit_talent_has_a_fleck_layer() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	assert_eq(String(look["version"]), "nf22")
+	for fam in (look["families"] as Dictionary):
+		for sid in TalentWheelLook.slot_ids():
+			var fk: Dictionary = look["flecks"][fam][sid]
+			assert_true(FileAccess.file_exists(TalentWheelLook.DIR + String(fk["png"])), "fleck png %s" % fk["png"])
+	assert_eq((look["layer_order"] as Array).size(), 5, "the kit lists five layer steps")
+
+
+## The clash drip: lowest rank[talent][slot] over the filled slots (ties: slot order), first drip, hue 0 of the family two on.
+func test_clash_pick_matches_the_rule_all_filled_and_half_empty() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	var cl: Dictionary = (look["drips_rule"] as Dictionary)["clash"]
+	var cyc: Array = cl["family_cycle"]
+	for nm in ["golden_all_filled", "golden_half_empty"]:
+		var assign: Dictionary = _layout(nm)
+		var want_slot: String = ""
+		var want_rank: int = 1 << 30
+		for sid in TalentWheelLook.slot_ids():  # draw order = tie order, strict < keeps the earlier slot
+			if assign.has(sid) and int(cl["rank"][assign[sid]][sid]) < want_rank:
+				want_rank = int(cl["rank"][assign[sid]][sid])
+				want_slot = sid
+		var pick: Dictionary = TalentWheelLook.clash_pick(assign)
+		assert_eq(String(pick["slot"]), want_slot, "%s clash slot" % nm)
+		assert_eq(int(pick["drip"]), 0)
+		var fam: String = TalentWheelLook.family_of(String(assign[want_slot]))
+		assert_eq(String(pick["family"]), String(cyc[(cyc.find(fam) + 2) % 4]), "%s clash family" % nm)
+		assert_eq(int(pick["hue"]), int(cl["hue"]))
+		var kit: Dictionary = (look["layouts_clash"] as Dictionary)[nm]  # the kit's own answer
+		assert_eq(String(pick["slot"]), String(kit["slot"]))
+		assert_eq(String(pick["talent"]), String(kit["talent"]))
+		assert_eq(String(pick["family"]), String(kit["family"]))
+	assert_true(TalentWheelLook.clash_pick({}).is_empty(), "an empty wheel has no clash drip")
+	var fams: Dictionary = {"ATTACK": "HEAL", "DEFEND": "STATUS", "HEAL": "ATTACK", "STATUS": "DEFEND"}
+	for f in fams:
+		var t: String = ""
+		for k in TalentWheelLook.talents():
+			if TalentWheelLook.family_of(k) == f:
+				t = k
+				break
+		assert_eq(String(TalentWheelLook.clash_pick({"core": t})["family"]), String(fams[f]), "%s clashes with %s" % [f, fams[f]])
+
+
+func test_drip_tint_maps_to_the_family_hue() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	for fam in (look["families"] as Dictionary):
+		for k in 4:
+			var c: Color = Color.html(String(look["families"][fam]["hues"][k]))
+			var v: Vector3 = TalentWheelLook.hue_colour(fam, k)
+			assert_almost_eq(v.x, c.r * 0.93, 0.0001)
+			assert_almost_eq(v.y, c.g * 0.93, 0.0001)
+			assert_almost_eq(v.z, c.b * 0.93, 0.0001)
+	for s in (look["slots"] as Array):
+		for d in (s["drips"] as Array):
+			assert_between(int(d["tint"]), 0, 3, "tint is 0..3")
+
+
+## Fleck layers come after every fill (a fleck lies over its neighbour's paint), before the pictos and names.
+func test_flecks_draw_after_all_fills() -> void:
+	var look: Dictionary = TalentWheelLook.data()
+	var assign: Dictionary = _layout("golden_all_filled")
+	var img: Image = TalentWheelLook.compose(assign)
+	var half: int = TalentWheelLook.CANVAS / 2
+	var order: Array[String] = TalentWheelLook.slot_ids()
+	var hits: int = 0
+	var same: int = 0
+	for a in order:
+		var fk: Dictionary = look["flecks"][TalentWheelLook.family_of(String(assign[a]))][a]
+		var fim: Image = FwKit.load_png(TalentWheelLook.DIR + String(fk["png"]))
+		if fim.get_format() != Image.FORMAT_RGBA8:
+			fim.convert(Image.FORMAT_RGBA8)
+		var ox: int = roundi(half + float(fk["x"]) * 2.0)
+		var oy: int = roundi(half + float(fk["y"]) * 2.0)
+		for b in order.slice(order.find(a) + 1):  # a later slot's fill would cover the fleck in a one-pass draw
+			var fm: Dictionary = look["fills"][TalentWheelLook.family_of(String(assign[b]))][b]
+			var bim: Image = FwKit.load_png(TalentWheelLook.DIR + String(fm["png"]))
+			var bx: int = roundi(half + float(fm["x"]) * 2.0)
+			var by: int = roundi(half + float(fm["y"]) * 2.0)
+			for y in range(0, fim.get_height()):
+				for x in range(0, fim.get_width()):
+					var fc: Color = fim.get_pixel(x, y)
+					var px: int = ox + x
+					var py: int = oy + y
+					if fc.a < 0.9 or px < bx or py < by or px - bx >= bim.get_width() or py - by >= bim.get_height():
+						continue
+					if bim.get_pixel(px - bx, py - by).a < 0.3:
+						continue
+					hits += 1
+					var got: Color = img.get_pixel(px, py)
+					if absf(got.r - fc.r) < 0.02 and absf(got.g - fc.g) < 0.02 and absf(got.b - fc.b) < 0.02:
+						same += 1
+	assert_gt(hits, 0, "some fleck pixels lie over a later slot's fill")
+	assert_gt(float(same) / float(maxi(hits, 1)), 0.4, "they show the fleck colour (the rest is under a picto, name or drip)")
