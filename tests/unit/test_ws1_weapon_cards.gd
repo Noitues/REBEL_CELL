@@ -1,10 +1,7 @@
 extends GutTest
 ## WS1 (art NF34-NF36): the workshop weapon / device sticker cards. Every weapon and device of the game's content resolves to a kit kind and glyph (or is
-## on the known list without kit art), the face's numbers are read from the content (content wins over the kit's table), the price on the card is the
+## has no kit art: none, since NF38 added orbit and pod), the face's numbers are read from the content (content wins over the kit's table), the price on the card is the
 ## market price, the can't-afford state follows the credits, and no word on a face is cut.
-
-## Content ids the kit has no sticker for (reserve weapons the market never stocks): they keep the plain panel card.
-const NO_KIT_ART: Array[String] = ["orbit", "pod"]
 
 var _k: RaidContent = null
 
@@ -29,8 +26,10 @@ func test_every_weapon_and_device_resolves_to_a_kind_and_glyph() -> void:
 				missing.append(pid.to_lower())
 	assert_gt(seen, 40, "the content's weapons and devices were checked")
 	missing.sort()
-	assert_eq(missing, NO_KIT_ART, "only the reserve weapons have no kit sticker")
-	assert_eq(FwWeaponCardModel.kit_ids().size(), 44, "the kit lists 33 weapons and 11 devices")
+	assert_eq(missing, [] as Array[String], "every weapon and device id has a kit sticker (WS2: orbit and pod too)")
+	assert_eq(FwWeaponCardModel.kit_ids().size(), 46, "the kit lists 35 weapons and 11 devices")
+	assert_eq(FwWeaponCardModel.kind_of("orbit"), "STRIKE")
+	assert_eq(FwWeaponCardModel.kind_of("pod"), "POD")
 
 
 func test_numbers_come_from_the_content_not_the_kit_table() -> void:
@@ -174,3 +173,103 @@ func test_the_weapons_screen_draws_sticker_cards() -> void:
 	for n in s.find_children("Offer_*", "FwWeaponCard", true, false):
 		assert_false((n as FwWeaponCard).shown()["poor"], "%s affordable with 999 credits" % n.name)
 	BView.free_buried()
+
+
+# --- WS2 (art NF38): the can't-afford strip sits at its kind's anchor, clear of the banner, the number, the glyph and the number picto --------
+
+## An oriented rect (centre, half extents, angle in the kit's counter-clockwise degrees, y down) and a disc; true when they overlap.
+func _obb(c: Vector2, h: Vector2, deg: float) -> Dictionary:
+	return {"c": c, "h": h, "a": deg_to_rad(deg)}
+
+
+func _to_local(r: Dictionary, p: Vector2) -> Vector2:
+	var d: Vector2 = p - (r["c"] as Vector2)
+	var co: float = cos(float(r["a"]))
+	var si: float = sin(float(r["a"]))
+	return Vector2(d.x * co - d.y * si, d.x * si + d.y * co)
+
+
+func _obb_hits_disc(r: Dictionary, c: Vector2, rad: float) -> bool:
+	var l: Vector2 = _to_local(r, c)
+	var h: Vector2 = r["h"]
+	var q := Vector2(maxf(absf(l.x) - h.x, 0.0), maxf(absf(l.y) - h.y, 0.0))
+	return q.length() < rad
+
+
+func _corners(r: Dictionary) -> Array[Vector2]:
+	var co: float = cos(float(r["a"]))
+	var si: float = sin(float(r["a"]))
+	var h: Vector2 = r["h"]
+	var out: Array[Vector2] = []
+	for sg: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var d: Vector2 = Vector2(sg.x * h.x, sg.y * h.y)
+		out.append((r["c"] as Vector2) + Vector2(d.x * co + d.y * si, -d.x * si + d.y * co))
+	return out
+
+
+func _obb_hits_obb(a: Dictionary, b: Dictionary) -> bool:
+	for r: Dictionary in [a, b]:
+		var co: float = cos(float(r["a"]))
+		var si: float = sin(float(r["a"]))
+		for axis: Vector2 in [Vector2(co, -si), Vector2(si, co)]:
+			var lo_a: float = INF
+			var hi_a: float = -INF
+			for p in _corners(a):
+				lo_a = minf(lo_a, p.dot(axis))
+				hi_a = maxf(hi_a, p.dot(axis))
+			var lo_b: float = INF
+			var hi_b: float = -INF
+			for p in _corners(b):
+				lo_b = minf(lo_b, p.dot(axis))
+				hi_b = maxf(hi_b, p.dot(axis))
+			if hi_a <= lo_b or hi_b <= lo_a:
+				return false
+	return true
+
+
+func test_every_kind_has_a_strip_anchor_and_it_clears_the_face_on_every_card() -> void:
+	var P: Dictionary = FwWeaponCard.cp()
+	var ss: int = int(P["text_supersample"])
+	var anton: Font = FwKit.font_for("Anton")
+	var kj: Dictionary = FwKit.json(FwWeaponCardModel.KINDS_REL)
+	var lo: Dictionary = kj["layout"]
+	var B: Dictionary = P["banner"]
+	var BN: Dictionary = P["bignum"]
+	var GL: Dictionary = P["glyph"]
+	var checked: int = 0
+	for id in FwWeaponCardModel.kit_ids():
+		var e: Dictionary = FwWeaponCardModel.entry(id)
+		var K: Dictionary = (kj["kinds"] as Dictionary)[String(e["kind"])]
+		assert_true(K.has("strip") and (K["strip"] as Array).size() == 3, "%s: kind %s has a strip anchor [x, y, angle]" % [id, e["kind"]])
+		var st: Array = K["strip"]
+		var need_up: String = (TranslationServer.translate("Need %d Credits") % int(e["price"])).to_upper()
+		var sw: float = anton.get_string_size(need_up, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(float(P["poor"]["font_px"]) * ss))).x / ss + float(P["poor"]["strip_pad"])
+		var strip: Dictionary = _obb(Vector2(float(st[0]), float(st[1])), Vector2(sw, float(P["poor"]["strip_h"])) * 0.5, float(st[2]))
+		# the big number: the ink box round the anchor (cap height = 2 * ink_mid_em)
+		var res: Resource = (_k.weapons.get(id.to_upper()) as Resource) if _k.weapons.has(id.to_upper()) else (_k.devices.get(id.to_upper()) as Resource)
+		var nums: Array[Dictionary] = FwWeaponCardModel.numbers(id, res, _k.cfg)
+		var n: Array = K["num"]
+		var grow: float = float(BN["rim"]) + float(BN["ink"])
+		if not nums.is_empty():
+			var ns: float = float(n[2])
+			var nw: float = anton.get_string_size(str(int(nums[0]["v"])), HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(ns * ss))).x / ss
+			var num_box: Dictionary = _obb(Vector2(float(n[0]), float(n[1])), Vector2(nw * 0.5 + grow, float(P["fonts"]["Anton"]["ink_mid_em"]) * ns + grow), 0.0)
+			assert_false(_obb_hits_obb(strip, num_box), "%s: the strip clears the number" % id)
+			var npc: Array = K.get("npic", [null, null])
+			var px: float = float(n[0]) + ns * float(BN["picto_dx_em"]) if npc[0] == null else float(n[0]) + float(npc[0])
+			var py: float = float(n[1]) + ns * float(BN["picto_dy_em"]) if npc[0] == null else float(n[1]) + float(npc[1])
+			assert_false(_obb_hits_disc(strip, Vector2(px, py), float(BN["picto_r"]) + float(BN["disc_w"])), "%s: the strip clears the number picto" % id)
+		var g: Array = K["glyph"]
+		assert_false(_obb_hits_disc(strip, Vector2(float(g[0]), float(g[1])), float(g[2]) + float(GL["disc_extra"]) + float(GL["disc_w"])), "%s: the strip clears the glyph" % id)
+		var title: String = TextDb.t(res, "display_name").to_upper()
+		var bpx: float = float(B["font_px"])
+		var bw: float = anton.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(bpx * ss))).x / ss
+		if bw > float(B["max_w"]):
+			bpx = bpx * float(B["max_w"]) / bw
+			bw = float(B["max_w"])
+		var bg: float = float(B["rim"]) + float(B["ink"])
+		var bb: Array = lo["banner"]
+		var ban: Dictionary = _obb(Vector2(float(bb[0]), float(bb[1])), Vector2(bw * 0.5 + bg, float(P["fonts"]["Anton"]["ink_mid_em"]) * bpx + bg), float(bb[2]))
+		assert_false(_obb_hits_obb(strip, ban), "%s: the strip clears the name banner" % id)
+		checked += 1
+	assert_eq(checked, 46)

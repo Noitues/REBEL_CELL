@@ -92,7 +92,12 @@
     171.5,
     140.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    116,
+    0
+   ]
   },
   "SHOTGUN": {
    "npic": [
@@ -131,7 +136,12 @@
     160.5,
     114.5
    ],
-   "tone_parts": 3
+   "tone_parts": 3,
+   "strip": [
+    89,
+    100,
+    0
+   ]
   },
   "RIFLE": {
    "npic": [
@@ -170,7 +180,12 @@
     173.5,
     114.0
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    89,
+    100,
+    0
+   ]
   },
   "SNIPER": {
    "npic": [
@@ -209,7 +224,12 @@
     171.0,
     110.0
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    104,
+    10
+   ]
   },
   "PISTOL": {
    "npic": [
@@ -248,7 +268,12 @@
     125.5,
     136.0
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    123,
+    63,
+    -10
+   ]
   },
   "DRUMGUN": {
    "npic": [
@@ -287,7 +312,12 @@
     161.5,
     127.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    125,
+    0
+   ]
   },
   "CANNON": {
    "npic": [
@@ -326,7 +356,12 @@
     166.5,
     138.5
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    87,
+    109,
+    -10
+   ]
   },
   "EMITTER": {
    "npic": [
@@ -365,7 +400,12 @@
     180.5,
     120.5
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    89,
+    110,
+    0
+   ]
   },
   "TUBE": {
    "npic": [
@@ -404,7 +444,12 @@
     177.0,
     138.5
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    115,
+    118,
+    10
+   ]
   },
   "BLADE": {
    "npic": [
@@ -443,7 +488,12 @@
     186.5,
     124.5
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    89,
+    115,
+    10
+   ]
   },
   "GRENADE": {
    "npic": [
@@ -482,7 +532,12 @@
     146.5,
     140.0
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    93,
+    49,
+    -6
+   ]
   },
   "BOMB": {
    "npic": [
@@ -521,7 +576,12 @@
     164.5,
     138.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    105,
+    123,
+    0
+   ]
   },
   "THERMITE": {
    "npic": [
@@ -560,7 +620,12 @@
     158.5,
     140.5
    ],
-   "tone_parts": 3
+   "tone_parts": 3,
+   "strip": [
+    93,
+    110,
+    10
+   ]
   },
   "MINE": {
    "npic": [
@@ -599,7 +664,12 @@
     152.0,
     138.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    122,
+    0
+   ]
   },
   "WALL": {
    "npic": [
@@ -638,7 +708,12 @@
     168.5,
     140.5
    ],
-   "tone_parts": 0
+   "tone_parts": 0,
+   "strip": [
+    89,
+    112,
+    6
+   ]
   },
   "DUMMY": {
    "npic": [
@@ -677,7 +752,12 @@
     140.5,
     140.5
    ],
-   "tone_parts": 0
+   "tone_parts": 0,
+   "strip": [
+    89,
+    115,
+    0
+   ]
   },
   "BEACON": {
    "npic": [
@@ -716,7 +796,12 @@
     135.5,
     140.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    91,
+    98,
+    -6
+   ]
   },
   "QUAD": {
    "npic": [
@@ -755,7 +840,12 @@
     176.5,
     126.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    87,
+    108,
+    -6
+   ]
   },
   "GATE": {
    "npic": [
@@ -794,7 +884,12 @@
     170.5,
     142.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    100,
+    6
+   ]
   },
   "LURE": {
    "npic": [
@@ -833,7 +928,12 @@
     137.5,
     140.5
    ],
-   "tone_parts": 2
+   "tone_parts": 2,
+   "strip": [
+    89,
+    100,
+    0
+   ]
   },
   "TURRET": {
    "npic": [
@@ -872,7 +972,12 @@
     168.5,
     140.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    91,
+    122,
+    6
+   ]
   },
   "BUCKET": {
    "npic": [
@@ -911,7 +1016,101 @@
     164.5,
     141.5
    ],
-   "tone_parts": 1
+   "tone_parts": 1,
+   "strip": [
+    89,
+    59,
+    -6
+   ]
+  },
+  "STRIKE": {
+   "npic": [
+    null,
+    null
+   ],
+   "num": [
+    89,
+    100,
+    30
+   ],
+   "glyph": [
+    89,
+    124,
+    8
+   ],
+   "chip": [
+    5,
+    3
+   ],
+   "q": [
+    163,
+    12
+   ],
+   "keep": [
+    [
+     24,
+     6,
+     154,
+     140
+    ]
+   ],
+   "body_bbox": [
+    26.0,
+    8.0,
+    152.5,
+    140.5
+   ],
+   "tone_parts": 2,
+   "strip": [
+    89,
+    68,
+    0
+   ]
+  },
+  "POD": {
+   "npic": [
+    null,
+    null
+   ],
+   "num": [
+    74.2,
+    62.8,
+    30
+   ],
+   "glyph": [
+    47.5,
+    75.8,
+    8
+   ],
+   "chip": [
+    5,
+    3
+   ],
+   "q": [
+    163,
+    12
+   ],
+   "keep": [
+    [
+     16,
+     17,
+     143,
+     129
+    ]
+   ],
+   "body_bbox": [
+    17.5,
+    18.5,
+    141.0,
+    127.5
+   ],
+   "tone_parts": 2,
+   "strip": [
+    89,
+    100,
+    6
+   ]
   }
- }
+ },
+ "strip_note": "NF38: kinds.<K>.strip = [x, y, angle_deg]: centre (card px) and rotation (counter-clockwise, as the golden) of the can't-afford hazard strip, one anchor per kind, clear of the banner, the big number, the glyph disc and the number picto of every card of that kind; the strip is the hazard tile, 'NEED n CREDITS' Anton 14 ink, height 22, width = text + 18"
 }

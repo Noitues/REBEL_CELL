@@ -1,20 +1,20 @@
 extends Node
-## WS1 capture: the workshop weapon cards for the parity sheet. Part A: the kit's golden cards (8 at rest) and the six frame cards (selected, rest,
+## WS1 / WS2 capture: the workshop weapon cards for the parity sheet. Part A: the kit's golden cards (8 at rest) and the six frame cards (selected, rest,
 ## hover, poor) rendered one by one on a transparent 202x252 viewport, the kit's prices on them (the kit's compositor draws its own), the numbers from
 ## the game's content. Part B: the real WEAPONS screen at 1280x720 (HQ market, the shown offers at the campaign's prices, one credit short of the dearest).
 ## Run through tools/run_windowed.py, never a bare windowed godot (muted):
-##   python tools/run_windowed.py --log <log> -- --resolution 1280x720 res://tools/fw_lab/ws1_cards_capture.tscn -- --out=D:/rc_tmp/ws1/cap
+##   python tools/run_windowed.py --log <log> -- --resolution 1280x720 res://tools/fw_lab/ws1_cards_capture.tscn -- --out=D:/rc_tmp/ws2/cap
 
 const SCENE := "res://scenes/b/b_game.tscn"
 const SEED := 4
 const SETTLE := 6
 const SCREEN_SETTLE := 40
 ## [id, state] of the kit's golden cards, and of its frame_workshop.png slots 0..5.
-const GOLDEN: Array = [["tesla", "rest"], ["shotgun", "rest"], ["laneg", "rest"], ["mine", "rest"], ["barricade", "rest"], ["pistol", "rest"],
-	["mortar", "rest"], ["cryo", "rest"]]
+## WS2: every golden of the NF38 kit (21, orbit and pod included) is read from assets/fw/kit/workshop/golden/.
+const GOLDEN_DIR := "res://assets/fw/kit/workshop/golden"
 const FRAME: Array = [["tesla", "selected"], ["shotgun", "rest"], ["laneg", "rest"], ["mine", "hover"], ["barricade", "rest"], ["pistol", "poor"]]
 ## Every kit id at rest, for the all-ids sheet.
-var out_dir: String = "D:/rc_tmp/ws1/cap"
+var out_dir: String = "D:/rc_tmp/ws2/cap"
 var _k: RaidContent = null
 
 
@@ -55,8 +55,12 @@ func _shoot(c: FwWeaponCard, path: String) -> void:
 
 
 func _run() -> void:
-	for g: Array in GOLDEN:
-		await _shoot(_card(String(g[0]), String(g[1])), "%s/card_%s_%s.png" % [out_dir, g[0], g[1]])
+	for f in DirAccess.get_files_at(GOLDEN_DIR):
+		if f.begins_with("card_") and f.ends_with("_rest.png"):
+			var gid: String = f.trim_prefix("card_").trim_suffix("_rest.png")
+			await _shoot(_card(gid, "rest"), "%s/card_%s_rest.png" % [out_dir, gid])
+	for id in ["tesla", "orbit", "pod", "mine", "pistol"]:
+		await _shoot(_card(id, "poor"), "%s/poor_%s.png" % [out_dir, id])
 	for i in FRAME.size():
 		var f: Array = FRAME[i]
 		await _shoot(_card(String(f[0]), String(f[1])), "%s/frame_%d_%s_%s.png" % [out_dir, i, f[0], f[1]])

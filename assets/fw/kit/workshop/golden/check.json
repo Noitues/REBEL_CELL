@@ -285,6 +285,30 @@
     "tar"
    ],
    "zone_ok": true
+  },
+  "STRIKE": {
+   "body_bbox": [
+    26.0,
+    8.0,
+    152.5,
+    140.5
+   ],
+   "members": [
+    "orbit"
+   ],
+   "zone_ok": true
+  },
+  "POD": {
+   "body_bbox": [
+    17.5,
+    18.5,
+    141.0,
+    127.5
+   ],
+   "members": [
+    "pod"
+   ],
+   "zone_ok": true
   }
  },
  "cards": {
@@ -635,6 +659,18 @@
    "bignum_pic_inside": 1.0,
    "text_covers_shape": 0.0
   },
+  "orbit": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.019,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
   "pistol": {
    "banner_over_body": 0.0,
    "tag_over_body": 0.0,
@@ -645,6 +681,18 @@
    "num_inside": 1.0,
    "glyph_inside": 1.0,
    "bignum_pic_inside": 1.0,
+   "text_covers_shape": 0.0
+  },
+  "pod": {
+   "banner_over_body": 0.0,
+   "tag_over_body": 0.0,
+   "price_over_body": 0.0,
+   "badges_over_body": 0.0,
+   "chip_over_body": 0.0,
+   "q_over_body": 0.0,
+   "num_inside": 1.0,
+   "glyph_inside": 1.0,
+   "bignum_pic_inside": 0.992,
    "text_covers_shape": 0.0
   },
   "prism": {
@@ -817,8 +865,8 @@
  },
  "min_word_cap_px": 12.39,
  "badge_labels": "pictos (no words)",
- "n_cards": 44,
- "n_kinds": 22,
+ "n_cards": 46,
+ "n_kinds": 24,
  "connected": {
   "TOWER": {
    "sticker": 1,
@@ -905,6 +953,14 @@
    "body_1px": 1
   },
   "BUCKET": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "STRIKE": {
+   "sticker": 1,
+   "body_1px": 1
+  },
+  "POD": {
    "sticker": 1,
    "body_1px": 1
   }
