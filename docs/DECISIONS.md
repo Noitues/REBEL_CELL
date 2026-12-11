@@ -6198,3 +6198,16 @@ Designer's words (answer to "Which talent wheel idea should we build out?", shee
 - Graffiti words are oriented to fit their wedge: they follow the slot's own shape and direction and stay inside it,
   never running across other slots (NF16 6 spilled across slots).
 - Not picked: 3 splat, 4 ink doodle, 5 action scene, 7 margin note.
+
+## 2026-12-10 Designer: NF17 review, names on a painted background, coloured by combat family (NF18)
+Designer's words (answer to "Which look and colour should go to the kit?", sheet D:/rc_tmp/critic/nf17/sheet.png):
+> I want to see the words on a painted background like 1. Going to be colored by family, same families as the combat wedges
+
+- Thin-ring talent slots are painted like idea 1 (DV8 spray filling the slot, speckle, drips past the ink line), with the
+  name on that paint, not on bare paper. Shown for both name styles (A stencil, B graffiti) since no style was picked.
+- Colour = family, the same four families as the combat wedges: ATTACK, DEFEND, HEAL, STATUS, with their wedge spray
+  hues (PAINT_RECIPE WHUE: ATTACK #ff2a5f, DEFEND #1fe0ff, HEAL #34f5a0, STATUS #b052ff, plus their accent hues).
+  Replaces options (a) violet and (b) per-talent multicolour.
+- Open question for the designer: which family each talent belongs to. The perk data has no family; NF18 proposes one per
+  talent from what its rule does (deals damage = ATTACK, block / protection = DEFEND, heal / recruit / economy = HEAL,
+  statuses / spin / wheel tricks = STATUS) and lists it on the sheet to confirm.
