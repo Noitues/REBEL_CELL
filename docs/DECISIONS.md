@@ -6236,3 +6236,16 @@ Designer's words (after FWB39 parity sheet D:/rc_tmp/fwb39/parity_sheet.png, ask
   ink, stencil or graffiti name style (accepted in 1B).
 - Next: NF20 variants sheet (A two-tone drift, B layered blotches, C B + off-family neon flecks); designer picks, then the
   kit (NF19) is regenerated and the port re-runs FWB39.
+
+## 2026-12-10 Designer: NF20 review, spray version C with wedge-style blending (NF21)
+Designer's words (answer to "Which spray version should the talent wheel use? A two-tone fade / B blotches / C loud",
+sheet D:/rc_tmp/critic/nf20/sheet.png):
+> Yes I like C, but needs better blending, its reads clearly as circles of color on top of other colors.  Somethign similar to the paint splotch appraoch on the combat wedges.
+
+- Talent wheel spray = NF20 C (family WHUE hues mixed per slot, off-family neon flecks over the ink line, one clash drip
+  per wheel).
+- Fix: the second / third hues must not read as round discs laid on the base coat. Blend them the way the combat wedge
+  paint splotches do (PAINT_RECIPE.md): soft, irregular, overlapping spray clouds that melt into each other, no hard
+  circular edges.
+- Not: back to one flat colour; losing the family read; changes to ink, stencil, graffiti names.
+- Next: NF21 render of C blended; then the NF19 kit is regenerated and the port re-runs FWB39.
