@@ -6354,3 +6354,14 @@ Designer's words (answer to "Weapon cards: refine the silhouettes, then build th
 - Refine before the kit: cleaner, more recognisable silhouettes (tesla coil, shotgun with stock, lane gun drum), no dark
   rectangle slot panel behind the sticker, badge labels legible at 1x.
 - Then NF34 kit for the port covering every workshop weapon and device.
+
+## 2026-12-11 Designer: weapon stickers, gun poses and device identity (NF35)
+Designer's words (after the NF34 sheet D:/rc_tmp/critic/nf34/sheet.png, asked "Send the weapon card kit to the game now?"):
+> For the guns (shotgun, pistol, AR), can we find different direcitons/orientations so that they each can be identified at a glance based on that.  As it stands, the difference between shotgun and AR and Sniper are nearly the same in sihlouette and direction and orientation.
+> Thermite trap, Decoy, and Barricade icon types are all quite similar as they are all boxy.  Can we find a little more identity?  Barricade I think is good, so keep that.
+
+- Not sent to the port yet. Guns: each gun kind (shotgun, pistol, rifle / AR, sniper / long rifle, SMG / drum gun ...)
+  gets its own pose (angle, facing, upright / diagonal / held) and silhouette so it is known at a glance; today they are
+  all the same rightward diagonal.
+- Devices: BARRICADE (WALL) stays. Thermite trap (BOMB) and the BOX devices (decoy, beacon, repair drone, gate, lure,
+  sentry, tar) get their own, less boxy silhouettes.
