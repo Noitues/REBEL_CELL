@@ -153,8 +153,8 @@
   "BOMB": {
    "body_bbox": [
     22.0,
-    8.0,
-    156.5,
+    -1.0,
+    164.5,
     138.5
    ],
    "members": [
@@ -240,10 +240,10 @@
   },
   "GATE": {
    "body_bbox": [
-    6.0,
-    24.0,
-    172.5,
-    140.5
+    8.0,
+    14.0,
+    170.5,
+    142.5
    ],
    "members": [
     "gate"
@@ -486,7 +486,7 @@
    "price_over_body": 0.0,
    "badges_over_body": 0,
    "chip_over_body": 0.0,
-   "q_over_body": 0.0,
+   "q_over_body": 0.02,
    "num_inside": 1.0,
    "glyph_inside": 1.0,
    "text_covers_shape": 0.0
