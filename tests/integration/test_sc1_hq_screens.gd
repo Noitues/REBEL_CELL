@@ -102,8 +102,10 @@ func test_weapons_buy_sold_slot_and_merge_words() -> void:
 	assert_not_null(chip, "the STASH chip")
 	assert_eq(chip.text, tr("STASH"), "the HQ station's stock is the STASH (designer 2026-11-16)")
 	assert_eq(s.kind, BCampaignArmory.KIND_W, "a weapon offer is picked first")
-	assert_not_null(s.find_child("Pictogram", true, false), "A-152: each card has its pictogram")
-	assert_not_null(s.find_child("Rarity", true, false), "A-152: each card has its star / rarity line")
+	var sticker: FwWeaponCard = s.find_child("Offer_*", true, false) as FwWeaponCard
+	assert_not_null(sticker, "WS1: each offer is a die-cut sticker card (kind silhouette, glyph, family chip with its rarity pips)")
+	assert_ne(String(sticker.shown()["kind"]), "", "WS1: the sticker has its kit kind")
+	assert_gt(int(sticker.shown()["pips"]), 0, "WS1: the chip carries the rarity pips")
 	assert_false(BHqLook.missing_glyphs(g.RK).has("weapon:RAIL"), "RAIL has a pictogram in the raid look's set")
 	assert_eq(BHqLook.missing_glyphs(g.RK), [] as Array[String], "SC3b (art/glyphs-hq): every weapon and device has its pictogram")
 	var o: BOperativeState = s.buyer_op(S)

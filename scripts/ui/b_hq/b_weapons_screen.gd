@@ -16,8 +16,9 @@ const CHIP_Y := 82.0
 const TAB_PX := 17.0
 const FILTER_PX := 13.0
 const CARDS := Rect2(160, 118, 630, 520)
-const CARD := Vector2(196, 250)
-const CARD_GAP := Vector2(14, 16)
+## WS1: the sticker card is 178 x 228 (FwWeaponCard draws it inside a 12 px margin); three to a row.
+const CARD := Vector2(178, 228)
+const CARD_GAP := Vector2(26, 16)
 const ROSTER := Rect2(800, 70, 470, 616)
 const ROW_H := 126.0
 const ROW_BUST := Vector2(70, 96)
@@ -198,6 +199,38 @@ func _filters(p: Control) -> void:
 
 
 func _card(p: Control, it: Array, at: Vector2) -> void:
+	if FwWeaponCardModel.has_art(String(it[2])):
+		_sticker_card(p, it, at)
+	else:
+		_plain_card(p, it, at)
+
+
+## WS1 (art NF34-NF36): the offer as a die-cut sticker in the shape of its kind (FwWeaponCard). The numbers come from the weapon / device content,
+## the price is the market price the armory rolled, `need` = the price when the credits do not reach it (the rules' WHY_CREDITS "need"), else 0.
+func _sticker_card(p: Control, it: Array, at: Vector2) -> void:
+	var k: String = it[2]
+	var is_w: bool = String(it[0]) == BCampaignArmory.KIND_W
+	var res: Resource = (gs.RK.weapons.get(k) as Resource) if is_w else (gs.RK.devices.get(k) as Resource)
+	var price: int = int(it[3])
+	var sold: bool = bool(it[4])
+	var card := FwWeaponCard.new()
+	card.name = "Offer_%s_%d" % [it[0], it[1]]
+	card.setup(k, res, gs.RK.cfg, weapon_name(k) if is_w else device_name(k), price, price if gs.c.credits < price and not sold else 0,
+		String(it[0]) == kind and int(it[1]) == index, TextDb.t(res, "text") if res != null else "")
+	card.position = at - Vector2(card.card_rect().position)
+	if sold:
+		card.modulate = Color(Palette.NO_TINT, SOLD_ALPHA)
+	var kk: String = it[0]
+	var ii: int = it[1]
+	card.pressed.connect(func() -> void:
+		kind = kk
+		index = ii
+		refresh())
+	p.add_child(card)
+
+
+## An offer the kit has no sticker for (orbit, pod: not stocked by the market): the old panel card.
+func _plain_card(p: Control, it: Array, at: Vector2) -> void:
 	var k: String = it[2]
 	var is_w: bool = String(it[0]) == BCampaignArmory.KIND_W
 	var on: bool = String(it[0]) == kind and int(it[1]) == index
