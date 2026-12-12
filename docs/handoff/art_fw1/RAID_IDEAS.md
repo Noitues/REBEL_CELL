@@ -137,3 +137,29 @@ satellite stickers (open question: whether a blend should show only one). One fa
 one frame, the 5th a big red SITE FALLS slot; red pen line from it to the intel spot kept. Cell markup: pen reach and
 rings, spray on uncovered road, taped polaroid pads on perches, sprayed LEAKED over a dim printed stamp, sprayed X and
 CLOSED on the boss road. Godot needs: sticker textures with a baked rim, a pen/spray decal shader for roads, layer alpha per phase.
+
+## R6 (raid_r6; raid on the REAL city; fw1 tools/art_pipeline/raid/raid_r6_looks.py + raid_r6_lib.py + raid_r6_sheet.py; sheet D:/rc_tmp/critic/raid_r6/sheet.png)
+Brief: designer 2026-12-12 (shrink icons, quieter route, xcom-like looks, action camera, overhead planning). Base = the port's shots in
+D:/rc_tmp/raidcity (planning overhead, execution 3/4, action A / B). Overlays are built from the json (lot-grid homography fitted on the
+open-lot polygons, per-lot roof quads for roof cells, block-prism silhouettes to hide ground overlays behind the site buildings) and, on the
+action shots, a pinhole ground plus a depth-plane occlusion mask. Routes follow the VISIBLE streets (anchors picked on the frame, mapped
+to ground through the homography), because the json roads are lot squares and the drawn streets differ. Limits: on the two wide shots only
+the site block's own buildings occlude; neighbours do not (Godot decals get this for free).
+Execution (each: wide + action close-up):
+- X1 projected: thin dashed corp route lines at low alpha, only the next ~1.7 cells bright; 20-25 px sticker stacks with 4 px HP pips on
+  the roofs; small corp plates (type chips + pips) on a stalk over a capsule pawn; cover as a faint pink ground tile decal; intel as thin
+  double rings + small flags. Godot: ground decals along road cells, Label3D / billboard plates, one fall meter Control.
+- X2 in-world light: no route lines at all; a soft cyan road-surface glow ahead of each unit; stacks as tilted die-cut stickers on roof edges;
+  the hit is a red spray splat + sprayed LEAKED warped onto the building facade (perspective quad). Godot: additive glow decal that follows the
+  unit, facade decal with a spray shader.
+- X3 minimal HUD: one tiny diamond marker per unit and the single fall meter; the hit is carried by the action camera (impact lines, chroma
+  split, red vignette). Quietest, but the player cannot read stack types or routes from the wide shot.
+Action camera storyboard (SB1-SB4), notes: 1 WIDE idle (camera target bracket on the next intel spot). 2 PUSH IN: trigger = a unit starts
+a pull at an intel spot; 0.7 s ease-in framed on unit + spot (action B style, perch height 28 deg); thin progress arc over the unit.
+3 PULL BEAT: hold 1.3 s, intel slips fly, LEAKED sprays on the wall, fall meter ticks, 2 px chroma + small shake. 4 PULL BACK: 0.9 s ease out
+to the wide shot; the pulled spot stays crossed, the route glow continues. Also triggers worth a push: a stack breaking, the boss entering.
+Planning on the overhead: P1 tactics grid = clean white perch tiles with "+" on the roofs, the candidate perch bright with its reach as clean
+ground tiles on the road, thick cyan arrow routes with chevrons, type stickers on occupied roofs, next-wave units + threat plates at the road
+entries, a "?" W3 entry, a bottom-left stack tray. P2 = the cell's torn kraft zine page framing the right and bottom over the same overhead:
+plan and HQ slips taped on, grease-pen ring on the candidate perch and intel spots, pen arrows, red hatch on the uncovered stretch, tray on
+the bottom strip. Open: whether P2's page should stay in the planning phase only (execution wants the city bare).
