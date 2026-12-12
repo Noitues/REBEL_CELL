@@ -930,7 +930,7 @@ func _bare(move: String, words: String, size: Vector2) -> Button:
 
 
 ## A die-cut sticker (white edge, keyline, the bevelled field in `tint`) with a pictogram, `size`; `foil` swaps the edge
-## for the gold MAX foil, `picked` adds the lime keyline and glow.
+## for the gold MAX foil, `picked` is the lift (the caller's scale and tilt): no keyline, no glow (KVG4).
 func _sticker(size: Vector2, tint: Color, icon: Control, foil: bool = false, picked: bool = false) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = size
@@ -946,9 +946,6 @@ func _sticker(size: Vector2, tint: Color, icon: Control, foil: bool = false, pic
 		var e := StyleBoxFlat.new()
 		e.bg_color = MAX_FOIL if foil else Palette.STICKER_DIE_CUT
 		e.set_corner_radius_all(STICKER_CORNER)
-		if picked:
-			e.shadow_color = Color(PICKED, GLOW_ALPHA * 1.5)
-			e.shadow_size = GLOW_A
 		c.draw_style_box(e, r)
 		if foil:
 			# the MAX foil's diagonal stripes (the keyline and face cover the inside)
@@ -992,14 +989,7 @@ func _sticker(size: Vector2, tint: Color, icon: Control, foil: bool = false, pic
 			c.draw_colored_polygon(poly, Color(Palette.PAPER, SHEEN_A))
 		# the rim light along the face's head
 		c.draw_line(face.position + Vector2(STICKER_CORNER - 3.0, 0.5), Vector2(face.end.x - STICKER_CORNER + 3.0, face.position.y + 0.5),
-			Color(tint.lightened(0.6), RIM_A), 1.0, true)
-		if picked:
-			var p := StyleBoxFlat.new()
-			p.draw_center = false
-			p.border_color = PICKED
-			p.set_border_width_all(2)
-			p.set_corner_radius_all(STICKER_CORNER)
-			c.draw_style_box(p, r.grow(1.0)))
+			Color(tint.lightened(0.6), RIM_A), 1.0, true))
 	if icon != null:
 		icon.position = (size - icon.custom_minimum_size) * 0.5
 		c.add_child(icon)

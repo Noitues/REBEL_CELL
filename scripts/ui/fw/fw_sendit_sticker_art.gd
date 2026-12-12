@@ -6,7 +6,7 @@ extends RefCounted
 ## The stamp is the kit's stamp3: a torn red ring (FwTornRing, wvTornP) around the stamp glyph (atlas shape_01, -12 deg), with the word
 ## in stencil caps under it; ring radius, stroke and glyph scale keep the kit's ratios (mid_sendit placements). Same key = same shapes.
 
-const SLAB := Vector2(78.0, 28.0)           ## the coloured slab, px at 1x
+const SLAB := Vector2(98.0, 28.0)           ## the coloured slab, px at 1x
 const CORNER_R := 7.0
 const CORNER_STEPS := 4
 const WOBBLE_PX := 1.1                      ## hand-cut wobble of the paper edge
@@ -17,6 +17,9 @@ const GLOSS_ALPHA := 0.2
 const GLOSS_H := 0.34                       ## the gloss band, share of the slab height
 const WORD_PX := 19
 const WORD_SPACING := 1
+const ICON_PX := 22.0                       ## KVG4: the wheel's own type icon left of the word (kit refs/icons wedge_<TYPE>_ink)
+const ICON_GAP := 5.0
+const ICONS := {"block_sticker": "wedge_DEFEND_ink", "heal_sticker": "wedge_HEAL_ink"}   ## BLOCK = shield, PATCH = plus
 const STAMP_R := 40.0                       ## ring radius px (kit: 39 to 54)
 const STAMP_STROKE_K := 0.1316              ## ring stroke / radius (kit 7.09 / 53.857)
 const STAMP_GLYPH_K := 0.01505              ## glyph scale / ring radius (kit 0.8105 / 53.857)
@@ -57,7 +60,8 @@ static func paper_poly(rng: FwRng8, slab: Vector2 = SLAB) -> PackedVector2Array:
 
 
 ## One sticker at `p`: shadow, paper margin, slab in `col`, gloss band, stencil `word` in `ink`. `sc` and `alpha` come from the timeline.
-static func draw_sticker(ci: CanvasItem, p: Vector2, word: String, col: Color, paper: Color, ink: Color, sc: float, alpha: float, rng: FwRng8) -> void:
+static func draw_sticker(ci: CanvasItem, p: Vector2, word: String, col: Color, paper: Color, ink: Color, sc: float, alpha: float, rng: FwRng8,
+		icon: String = "") -> void:
 	var tilt: float = tilt_deg(rng)
 	var paper_pts: PackedVector2Array = paper_poly(rng)
 	var slab_pts: PackedVector2Array = rounded_poly(SLAB * 0.5, CORNER_R, WOBBLE_PX * 0.5, rng)
@@ -72,7 +76,12 @@ static func draw_sticker(ci: CanvasItem, p: Vector2, word: String, col: Color, p
 	ci.draw_rect(Rect2(-SLAB.x * 0.5 + CORNER_R * 0.5, -SLAB.y * 0.5 + 2.0, SLAB.x - CORNER_R, gh), Color(FwKit.WHITE, GLOSS_ALPHA * alpha))
 	var font: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
 	var w: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, WORD_PX).x
-	ci.draw_string(font, Vector2(-w * 0.5, WORD_PX * 0.34), word, HORIZONTAL_ALIGNMENT_LEFT, -1, WORD_PX, Color(ink, alpha))
+	var tex: Texture2D = FwKit.icon(icon) if icon != "" else null
+	var x0: float = -w * 0.5
+	if tex != null:   # icon + gap + word, centred together; the icon is already the kit's ink colour
+		x0 += (ICON_PX + ICON_GAP) * 0.5
+		ci.draw_texture_rect(tex, Rect2(Vector2(x0 - ICON_GAP - ICON_PX, -ICON_PX * 0.5), Vector2(ICON_PX, ICON_PX)), false, Color(FwKit.WHITE, alpha))
+	ci.draw_string(font, Vector2(x0, WORD_PX * 0.34), word, HORIZONTAL_ALIGNMENT_LEFT, -1, WORD_PX, Color(ink, alpha))
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

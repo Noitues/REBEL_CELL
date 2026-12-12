@@ -293,7 +293,7 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 			var word: String = TextDb.mark("BLOCK") if name_ == "block_sticker" else TextDb.mark("PATCH")
 			for j: int in on:
 				FwSenditStickerArt.draw_sticker(self, _pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)), word, FwKit.type_colour(str(st["type"])),
-						Color(String(_wv["paper"])), Color(String(_wv["ink"])), float(v["scale"]), float(v["alpha"]), FwSenditStickerArt.rng_for(st, j, "sticker"))
+						Color(String(_wv["paper"])), Color(String(_wv["ink"])), float(v["scale"]), float(v["alpha"]), FwSenditStickerArt.rng_for(st, j, "sticker"), FwSenditStickerArt.ICONS[name_])
 		"number_change":
 			var ra: float = float(FwWheelSvg.glyphs()["RA"]["hp"])
 			for j: int in _changed(int(st["ev"])):

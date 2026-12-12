@@ -5,7 +5,7 @@ extends Button
 ## white, GO lime). A tail runs from the slab's edge to the site's badge (`tail_to`, in this control's px) and never
 ## covers it. Under the slab sits a small dark chip with the hand-lettered subline ("hold our HQ" / "move up"). The
 ## control's rect is the slab and border only (tests and clicks read it), so the tail and subline are drawn outside it.
-## Hover lifts it with the kit's acid glow. View only: the scene decides what a press means.
+## Hover lifts it (shadow only: no glow, no outline, KVG4). View only: the scene decides what a press means.
 
 ## Tokens (canvas px at the 1280 x 720 base).
 const LETTER_STEP := UiTheme.HEADING
@@ -18,8 +18,7 @@ const SHADOW_OFF := Vector2(3, 4)
 const TAIL_HALF := 7.0
 const SUB_GAP := 4.0
 const SUB_PAD := Vector2(6, 2)
-const GLOW_GROW := 3.0
-const GLOW_ALPHA := 0.45
+const HOT_LIFT := 4.0                      ## KVG4: hover lifts the sticker this far; its shadow stays put and deepens
 
 var ink: Color = Palette.TEXT_HI
 var tilt: float = 0.0
@@ -71,14 +70,13 @@ func subline_rect() -> Rect2:
 
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
-	draw_set_transform(c, deg_to_rad(tilt), Vector2.ONE)
+	var up: float = HOT_LIFT if _hot and not disabled else 0.0
+	draw_set_transform(c + Vector2(0.0, -up), deg_to_rad(tilt), Vector2.ONE)
 	var outer := Rect2(-c, size)
 	var slab: Rect2 = outer.grow(-BORDER)
 	if tail_to != Vector2.INF:
 		_tail(outer, tail_to - c)
-	if _hot and not disabled:
-		_round(outer.grow(GLOW_GROW), Color(Palette.CELL_ACID, GLOW_ALPHA))
-	_round(Rect2(outer.position + SHADOW_OFF, outer.size), Palette.SHADOW)
+	_round(Rect2(outer.position + SHADOW_OFF + Vector2(0.0, up), outer.size), Palette.SHADOW)
 	_round(outer.grow(RIM), Palette.INK)
 	_round(outer, Palette.STICKER_DIE_CUT)
 	_round(slab, Palette.VINYL_INK)

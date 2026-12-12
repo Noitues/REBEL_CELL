@@ -1,10 +1,9 @@
 class_name FwWeaponCard
 extends Control
 ## WS1 (art NF34 / NF35 / NF36, designer 2026-12-11 "Send it now"): one workshop weapon / device as a die-cut sticker in the shape of its kind (no
-## panel). Layers, bottom to top, as the kit's compositor (export_nf34.py, constants in workshop/card_compose.json): shadow (rest | lifted), acid glow
-## (selected), rim, family fill (colour + halftone + highlight, clipped by the kind's mask), detail, glyph disc, big number with its picto, family
+## panel). Layers, bottom to top, as the kit's compositor (export_nf34.py, constants in workshop/card_compose.json): shadow (rest | lifted), rim, family fill (colour + halftone + highlight, clipped by the kind's mask), detail, glyph disc, big number with its picto, family
 ## chip with rarity pips and the "?" disc, the tilted name banner, the paper tag with the grid diagram and two tapes, two badge plates, the price tag.
-## States: rest; hover = lifted 7 px; selected = lifted with the acid glow; can't afford = grey body and the hazard strip "NEED n CREDITS".
+## States: rest; hover = lifted 7 px; selected = lifted with its shadow (no glow, no outline: KVG4); can't afford = grey body and the hazard strip "NEED n CREDITS".
 ## View only (Call Down): the screen gives it what to show; a click emits `pressed` (Signal Up). The node is the kit's 202 x 252 layer (card 178 x 228
 ## in a 12 px margin) at 1 px per card px; the 2x pngs are drawn at half size.
 
@@ -152,8 +151,6 @@ func _draw() -> void:
 	var lay := Rect2(Vector2.ZERO, custom_minimum_size)
 	_xf(Transform2D.IDENTITY)
 	draw_texture_rect(_tex("kinds/png2x/%s_%s.png" % [kind, "shadow_lift" if lift else "shadow"]), lay, false)
-	if selected:
-		draw_texture_rect(_tex("kinds/png2x/%s_glow.png" % kind), lay, false, _c("acid"))
 	draw_texture_rect(_tex("kinds/png2x/%s_rim.png" % kind), lay, false)
 	var fill: Texture2D = _fill()
 	if fill != null:

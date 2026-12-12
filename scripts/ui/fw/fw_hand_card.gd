@@ -2,13 +2,19 @@ class_name FwHandCard
 extends Control
 ## FWB7: one card in the fight's HAND. A card with kit art shows its baked face (FwCardView.baked_texture); a card without (most of
 ## the phase-1 set) shows a plain placeholder face: name, cost, readings, on paper with a kind-coloured rim. A click emits `pressed`
-## (Signal Up); the card never plays itself. Dimmed when it cannot be played this turn, lifted when picked.
+## (Signal Up); the card never plays itself. KVG4: a card that cannot be played this turn is the kit's wvMute grey (saturate 0.2, no
+## fade); picked and hovered cards are lifted with a drop shadow and NO outline or rim (designer 2026-12-11, standing rule).
 
 signal pressed(index: int)
 
 const CARD_PX := 136.0
 const PICK_LIFT_PX := 22.0
-const DIM_ALPHA := 0.42
+const MUTE_GREY := 0.8                      ## wvMute is feColorMatrix saturate 0.2: the mix toward luminance is 1 - 0.2
+const MUTE_DIM := 0.0                       ## no darkening: the kit's mute only drains the colour
+const MUTE_SHADER := preload("res://shaders/card_grey.gdshader")
+const SHADOW_OFFSET := Vector2(3.0, 6.0)    ## the lift's drop shadow (the stickers' own offset, scaled to the card)
+const SHADOW_ALPHA := 0.38
+const SHADOW_STEPS := 5                     ## corner segments of the shadow's rounded shape
 const RIM_PX := 5.0
 const CORNER_PX := 14.0
 const NAME_FS := 17
@@ -49,11 +55,42 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	custom_minimum_size = Vector2(CARD_PX, CARD_PX + PICK_LIFT_PX)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	modulate.a = 1.0 if is_playable or is_picked else DIM_ALPHA
+	modulate.a = 1.0
+	material = _mute_material() if not (is_playable or is_picked) else null
 	if not mouse_entered.is_connected(_on_mouse_entered):
 		mouse_entered.connect(_on_mouse_entered)
 		mouse_exited.connect(_on_mouse_exited)
 	queue_redraw()
+
+
+func _mute_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = MUTE_SHADER
+	m.set_shader_parameter("grey", MUTE_GREY)
+	m.set_shader_parameter("dim", MUTE_DIM)
+	return m
+
+
+## True when the card is drawn in the kit's mute grey.
+func is_muted() -> bool:
+	return material != null
+
+
+## A rounded rectangle as a polygon (the drop shadow's shape).
+static func rounded_rect_poly(r: Rect2, radius: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var cs: Array[Vector2] = [Vector2(r.end.x - radius, r.position.y + radius), Vector2(r.end.x - radius, r.end.y - radius),
+			Vector2(r.position.x + radius, r.end.y - radius), Vector2(r.position.x + radius, r.position.y + radius)]
+	for c in 4:
+		for k in SHADOW_STEPS + 1:
+			var a: float = deg_to_rad(-90.0 + 90.0 * (c + float(k) / SHADOW_STEPS))
+			out.append(cs[c] + Vector2(cos(a), sin(a)) * radius)
+	return out
+
+
+## True when the card is lifted off the row (picked or hovered): it draws a drop shadow and nothing round its edge.
+func is_lifted() -> bool:
+	return is_picked or is_hovered
 
 
 ## True when the card shows the placeholder face (no kit art yet).
@@ -111,6 +148,9 @@ func _draw() -> void:
 	if is_hovered:
 		var e: Rect2 = hover_rect(r)
 		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
+	if is_lifted():
+		var sh := rounded_rect_poly(Rect2(r.position + SHADOW_OFFSET, r.size), CORNER_PX)
+		draw_colored_polygon(sh, Color(FwKit.BLACK, SHADOW_ALPHA))
 	if face != null:
 		if is_hovered:   # the baked face is transparent: a plate keeps the cards behind it from showing through
 			var pl := StyleBoxFlat.new()
@@ -122,20 +162,6 @@ func _draw() -> void:
 		_draw_placeholder(r, wv)
 	var mono: Font = FwKit.font_for("IBM Plex Mono", 700)
 	draw_string(mono, r.position + Vector2(6, -4 + KEY_FS), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, KEY_FS, Color(String(wv["dim"])))
-	if is_picked:
-		var sb := StyleBoxFlat.new()
-		sb.draw_center = false
-		sb.set_border_width_all(4)
-		sb.border_color = Color(String(wv["you"]))
-		sb.set_corner_radius_all(int(CORNER_PX))
-		draw_style_box(sb, r.grow(4))
-	elif is_hovered:
-		var hb := StyleBoxFlat.new()
-		hb.draw_center = false
-		hb.set_border_width_all(2)
-		hb.border_color = Color(String(wv["paper"]))
-		hb.set_corner_radius_all(int(CORNER_PX))
-		draw_style_box(hb, r.grow(2))
 
 
 func _draw_placeholder(r: Rect2, wv: Dictionary) -> void:
