@@ -20386,3 +20386,5 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
 - Designer "C": keep the sidearm at 1, make Heat 50 harder instead. Adding units swung it too hard (one extra unit in
   wave 2: best bot 75 -> 33 %), so Heat 50 unit HP per wave goes 1 / 1.15 / 1.05 -> 1.3 / 1.5 / 1.4. Best bot / re-placing
   bot clean holds now 67/61, 63/51, 64/46, 67/51 % at Heat 25/50/75/100; falls 4-17 %.
+- Raid look approved by the designer via art-pass (488e3f525: "A. This look is finally where I want it"); plates
+  BPC_50_{plan,exec,action} are now BREACH_SPEC section 0. Road width (plates 2 cells, rules 1) asked of the designer.

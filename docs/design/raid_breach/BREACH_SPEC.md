@@ -8,6 +8,13 @@ confirm; **OPEN** = not ruled yet.
 It replaces today's port raid (a route of stops, docking sockets, an in-raid shop, rounds per stop). Pillar 3 holds:
 plan, then watch it resolve. The same move as the four-wedge combat: four types, few pieces, one small board.
 
+## 0. Approved look (designer via art-pass 488e3f525: "A. This look is finally where I want it")
+Plates: `D:/rc_art/art-pass/docs/concepts/raid_breach_r9/BPC_50_{plan,exec,action}.png` (see APPROVED_PLATES on the
+art-pass branch), built on real-city captures. The real night city at 50 % under blueprint lines in each building's own
+color; ground, painted cell grid, the site block and labels in the BP1 blue, the site block lit and the rest dimmed;
+type stickers per cell, grease-pen reach, red chevron routes, unit plates, splats, LEAKED, a fall meter. The browser
+prototype stays a rules testbed (its placeholder look is not a target). OPEN: road width (plates 2 cells, rules 1).
+
 ## 1. One place: the site
 - The city generator places pre-built **site layouts** (a library of 18 block templates, section 9) through the
   city. The HQ-to-HQ network is built from a subset of them. A layout changes only flavor, words, colors, rotation and
