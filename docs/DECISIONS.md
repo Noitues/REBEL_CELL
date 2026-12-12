@@ -20254,3 +20254,22 @@ Designer: "Send it". In boss fights the panel right of the wheel becomes a stole
 the seal clocks (NOW / THEN / AFTER) and the five abilities, with rebel grease circles on the current phase and clock.
 An ability switched off by a held tier 3 site is a black redaction bar all fight. Later phases stay redacted until the
 boss reaches them, and once lifted they stay lifted. The port does it in FWB46 (AUTOCLAVE only, Solace scope).
+
+## 2026-12-11 FWB46: boss phase panel as a stolen, partly redacted corp document (art NF40-NF41)
+Designer "Send it". The kit (art-pass c30d853a, refs/boss_doc: paper, letterhead, tapes, fold, 9-slice bar, clocks, 21 icons, goldens, `boss_doc.json`) is
+imported as is into `assets/fw/kit/boss_doc/`. `FwBossDoc` replaces FWB37's text boss panel in `FwFightView` (paper 332x408 at 938,179, turned 0.8 degrees;
+x1.5 on the 1920x1080 frame; clear of the wheel disc, the NF28 legend and SEND IT, tested). Every position, size, colour, font and rule is read from
+`boss_doc.json`. Solace / AUTOCLAVE only: the other corps' icon lists load by slot order but are not wired or tested beyond loading.
+- `FwBossModel.boss_panel` got additive numeric keys (`phase`, `bars` as clock numbers, `life`, `mend` (0 before phase 2), `plan_rows`): the document needs
+  numbers, not the translated sentences. The old `lines` / `plan` / `title` stay. The boss name comes from the HUD's `enemy_name`.
+- Bar rules (the kit's): an ability a held site switched off is a black bar over icon and name with an empty box, the whole fight; boxes 2 / 3 and the mend
+  line are barred until the boss reaches the phase (the phase only grows, so a lifted bar stays lifted); the clocks and seal length are never barred; grease
+  circles on the live phase box and the NOW clock. The ability rows (`Abil_<id>`) stay as hover areas with the rule line as tooltip and the site as meta.
+- Words on the paper go through TextDb (`FIG 1/2/3`, `SEAL`, `MEND` added to strings.csv; `NOW` / `THEN` / `AFTER` existed). The old panel's `ABILITIES (A HELD
+  SITE ...)`, `OFF (SITE %s HELD)` and `WHERE THE SEALS FALL ...` lines are gone. `test_fwb37_boss` reads the held site from the row's meta now, not label text.
+- Text is drawn 4x and the label scaled back (the header's way), baseline = cap middle + half the kit's cap ratio (Share Tech Mono 0.7, Plex 0.7); the paper uses
+  linear filtering with mipmaps. Rules (ColorRect) on the turned paper are not anti-aliased.
+- Parity vs golden/ (AUTOCLAVE p1 all on, p2 LONG SEALS off; the kit's panel states handed to the view; paper interior 946..1262 x 190..580): mean abs diff 10.3
+  grey levels (4.3-4.4 % of pixels differ by > 60: glyph anti-aliasing, the golden base has no wheel glow), best shift (0, 0), every black bar corner within 1 px
+  of the golden's. Sheet `D:/rc_tmp/fwb46/parity_sheet.png`; captures `autoclave_p1.png`, `held_site.png`, `held_site_p2.png`, `parity_p1.png`, `parity_p2.png`
+  (`tools/fw_lab/fw_boss_doc_capture`). Test: `test_fwb46_boss_doc`.

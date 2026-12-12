@@ -23,12 +23,10 @@ const OPERATIVE_RECT := Rect2(48, 868, 308, 124)
 const SEND_RECT := Rect2(1468, 892, 350, 136)
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
-## FWB37 (engine v26): the bench assist panel (left column under the enemy) and the boss panel (right column under the legend).
+## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
 const ASSIST_RECT := Rect2(48, 300, 380, 330)   ## FWB42: moved down 104 px, under the new header's tape
-const BOSS_RECT := Rect2(1500, 268, 372, 540)
 const ASSIST_BTN_H := 52
 const ASSIST_BTN_FONT := 28
-const ABILITY_FONT := 15
 const PANEL_BORDER := 4
 
 var frame: Control = null
@@ -55,8 +53,8 @@ var reason_label: Label = null
 var assist_panel: PanelContainer = null
 var assist_box: VBoxContainer = null
 var assist_buttons: Dictionary = {}
-var boss_panel: PanelContainer = null
-var boss_abil_box: VBoxContainer = null
+var boss_panel: FwBossDoc = null
+var boss_abil_box: Control = null
 var _labels: Dictionary = {}
 var _hand: Array[Dictionary] = []
 var _faces: Dictionary = {}   ## card id -> Texture2D (kit art) or null (placeholder)
@@ -218,24 +216,14 @@ func _build_boss_panels(paper: Color, dim: Color, you: Color, corp: Color, plate
 	assist_panel.add_child(assist_box)
 	_label("AssistTitle", assist_box, 26, you, "Anton").text = TextDb.mark("BENCH ASSIST")
 	_label("AssistHint", assist_box, 14, dim)
-	boss_panel = _panel(BOSS_RECT, corp, plate)
+	boss_panel = FwBossDoc.new()
 	boss_panel.name = "BossPanel"
-	boss_panel.visible = false
-	var bv := VBoxContainer.new()
-	bv.add_theme_constant_override("separation", 6)
-	boss_panel.add_child(bv)
-	_label("BossTitle", bv, 30, paper, "Bungee")
-	for k in 3:
-		_label("BossLine%d" % k, bv, 15, paper)
-	_label("BossPlanTitle", bv, 13, dim, "IBM Plex Mono", 700).text = TextDb.mark("WHERE THE SEALS FALL (CLOCK, AS THE WHEEL STANDS)")
-	_label("BossPlan", bv, 15, paper)
-	_label("BossAbilTitle", bv, 13, dim, "IBM Plex Mono", 700).text = TextDb.mark("ABILITIES (A HELD SITE SWITCHES ONE OFF)")
-	boss_abil_box = VBoxContainer.new()
-	boss_abil_box.add_theme_constant_override("separation", 4)
-	bv.add_child(boss_abil_box)
-	for l: Label in [_labels["AssistHint"], _labels["BossPlanTitle"], _labels["BossPlan"]]:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(BOSS_RECT.size.x - 44.0 if l != _labels["AssistHint"] else ASSIST_RECT.size.x - 44.0, 0.0)
+	frame.add_child(boss_panel)
+	boss_panel.setup(FRAME.x)
+	boss_abil_box = boss_panel.abil_box()
+	var hint: Label = _labels["AssistHint"]
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(ASSIST_RECT.size.x - 44.0, 0.0)
 
 
 ## FWB37: the assist buttons ([FwBossModel.assist_rows]); `picked` = the class waiting for its wedge ("" = none).
@@ -281,30 +269,9 @@ func _show_assists(rows: Array, picked: String) -> void:
 	hint.text = TextDb.mark("Press one, then the wedge it goes on.") if picked == "" else FwBossModel.line_of(picked)
 
 
-## FWB37: the boss panel ({} hides it): phase, the rules in force, where the seals fall, the five abilities.
-func _show_boss(p: Dictionary) -> void:
-	boss_panel.visible = not p.is_empty()
-	if p.is_empty():
-		return
-	(_labels["BossTitle"] as Label).text = String(p["title"])
-	var lines: Array = p["lines"]
-	for k in 3:
-		(_labels["BossLine%d" % k] as Label).text = String(lines[k]) if k < lines.size() else ""
-	(_labels["BossPlan"] as Label).text = String(p["plan"])
-	for c in boss_abil_box.get_children():
-		c.queue_free()
-	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
-	for a: Dictionary in p["abilities"]:
-		var l := Label.new()
-		l.name = "Abil_" + String(a["id"])
-		var on: bool = bool(a["on"])
-		l.text = "%s   %s" % [String(a["name"]), TextDb.mark("ON") if on else (TextDb.mark("OFF  (SITE %s HELD)") % String(a["site"]))]
-		l.tooltip_text = String(a["line"])
-		l.mouse_filter = Control.MOUSE_FILTER_PASS
-		l.add_theme_font_override("font", FwKit.font_for("IBM Plex Mono", 600))
-		l.add_theme_font_size_override("font_size", ABILITY_FONT)
-		l.add_theme_color_override("font_color", Color(String(wv["paper"])) if on else Color(String(wv["dim"])))
-		boss_abil_box.add_child(l)
+## FWB46: the boss panel ({} hides it): the stolen document (phase boxes, barrier and seal clocks, seal length, mend, the five abilities).
+func _show_boss(p: Dictionary, boss_name: String) -> void:
+	boss_panel.show_panel(p, boss_name)
 
 
 ## Call Down: draws the wheel model (FwWheelModel.from_fight); the generated layers and pen re-bake only what changed.
@@ -361,7 +328,7 @@ func show_hud(d: Dictionary) -> void:
 	overlay.sealed = mk.get("sealed", {})
 	overlay.charge = mk.get("charge", {})
 	_show_assists(d.get("assists", []), String(d.get("assist_picked", "")))
-	_show_boss(d.get("boss", {}))
+	_show_boss(d.get("boss", {}), String(d.get("enemy_name", "")))
 	reason_label.text = String(d.get("reason", ""))
 	var outcome: String = String(d.get("outcome", ""))
 	_outcome = outcome
