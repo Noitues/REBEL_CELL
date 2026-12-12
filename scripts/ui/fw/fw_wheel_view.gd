@@ -26,6 +26,9 @@ var _bakes: Dictionary = {}   ## wedge index -> FwWedgePaint bake
 var _drips: Array[Dictionary] = []
 var _wedge_cache: Dictionary = {}   ## wedge index -> {key, bake, under, drips}; the bake-on-change rule (FwWedgePaint.bake_count)
 var _under: Array[Dictionary] = []   ## own-seed under-splat discs of the ours wedges
+var _spray: FwSprayStage = null   ## KVG3: the cell's numbers and icons through the f14 stencil (layer_source "gen" only)
+var _spray_reg: Dictionary = {}
+var _spray_crisp_rel: String = ""   ## the ink layer without the sprayed groups ("" = no spray: the plain wedge_ink draws)
 var _centre: Vector2 = Vector2(960, 468)
 var _r0: float = 146.0
 var _r1: float = 372.0
@@ -55,6 +58,7 @@ func build_model(model: Dictionary, p_name: String = "live") -> bool:
 
 func _build_from_state() -> bool:
 	_generate_layers()
+	_setup_spray()
 	var g: Dictionary = state.get("geometry", {})
 	_centre = Vector2(float(g.get("cx", 960)), float(g.get("cy", 468)))
 	_r0 = float(g.get("R0", 146))
@@ -105,7 +109,33 @@ func _generate_layers() -> void:
 		# full.svg is not drawn; the knock halos read the kit's (a still) or the generated pen group (a live model)
 		if role != "full" and role != "forecast_pen":
 			FwKit.generated[prefix + role + ".svg"] = layers[role]
+	# KVG3: the ours wedges' icons and value numbers are f14 spray groups; they leave the crisp ink layer for the stencil stage
+	_spray_reg = FwSpraySplit.register(prefix + "wedge_ink", String(layers["wedge_ink"]))
 	FwKit.prune_generated(prefix)
+
+
+## KVG3: (re)points the spray stage at the generated spray documents; no stage and the crisp ink layer when nothing is sprayed.
+func _setup_spray() -> void:
+	_spray_crisp_rel = ""
+	if not FwSprayStage.enabled or layer_source != "gen" or _spray_reg.is_empty() or int(_spray_reg["count"]) == 0:
+		if _spray != null:
+			_spray.set_docs([])
+		return
+	_spray_crisp_rel = String(_spray_reg["crisp"])
+	if _spray == null:
+		_spray = FwSprayStage.new()
+		add_child(_spray)
+		_spray.setup(Vector2i(1920, 1080), Vector2.ZERO, FwSprayStage.WHEEL_UNIT_PX, FwSprayStage.CELL_OVERSPRAY)
+		_spray.rendered.connect(queue_redraw)
+	var by_variant: Array = []
+	for r in _spray_reg["spray"] as Array:
+		by_variant.append([r])
+	_spray.set_docs(by_variant)
+
+
+func _ready() -> void:
+	if _spray != null:
+		_spray.refresh()
 
 
 func _assemble_wedges() -> void:
@@ -272,6 +302,11 @@ func _draw() -> void:
 	for role in ["wedge_ink", "hub", "wedge_st", "needles"]:
 		if role == "needles":
 			draw_set_transform_matrix(Transform2D.IDENTITY)
+		if role == "wedge_ink" and _spray_crisp_rel != "" and _spray != null and _spray.is_ready():
+			_draw_layer("wedge_ink_crisp")
+			FwSvgText.draw_role(self, still_name, "wedge_ink_crisp")
+			draw_texture(_spray.texture(), Vector2.ZERO)
+			continue
 		_draw_layer(role)
 		FwSvgText.draw_role(self, still_name, role)
 
