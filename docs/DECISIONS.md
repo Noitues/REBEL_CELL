@@ -20347,3 +20347,8 @@ Replaces the placeholder circle splat / white circle flash (fw_sendit_player.gd)
 - Acid rim / glow removed from: FwWeaponCard selected glow (selected = lift), BAdvanceSticker hover glow (now a 4 px lift), HQ sticker `picked` keyline + glow (the caller's lift / tilt stays). Left: keyboard focus ring on the HQ sticker (not a selection state), the slot-highlight scribble, ink rims that are part of a sticker's art.
 - SEND IT BLOCK / PATCH stickers carry kit icons `wedge_DEFEND_ink` / `wedge_HEAL_ink` left of the word (slab 78 -> 98 px wide to hold them).
 - Capture: D:/rc_tmp/kvg4/cap (sticker, hand). Hover and a muted card are covered by test_kvg4_hand_states, not captured (no mouse in the capture; the golden turn had no unplayable card).
+
+## 2026-12-11 KVG5 (level-up talent pick on the NF32 tray stickers)
+- Offer tiles (TalentOfferTile) draw each sticker of an entry with TalentWheelUiItem (MAJOR = name sticker + taped picto, MINOR = one sticker), flowing in rows at 0.36 local px per kit png px; chosen / hover = lift + the kit drag shadow, no outline or rim; names = content names (TalentW2Text.name_of). A talent the kit lacks falls back to its pen-text name.
+- The card is taped paper: a drawn paper rect with a drop shadow and the kit tray tape on the top corners (no StyleBoxFlat). DETAIL_H 170 to 110 so the taller sticker tiles keep CONFIRM / LATER inside the 1280 x 720 viewport (the detail text scrolls).
+- Needs art: none.

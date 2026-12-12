@@ -1545,6 +1545,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_kvg5_talent_pick_stickers.gd": {
+			"seconds": 4.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_ptt2b_wheel_view.gd": {
 			"seconds": 6.0,
 			"tier": "fast"

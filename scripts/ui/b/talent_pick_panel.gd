@@ -14,11 +14,14 @@ const CARD_W2 := Vector2(1040.0, 650.0)
 const PAD := 18.0
 const LIST_W := 230.0
 const LIST_W_W2 := 320.0
-const TILE_PX := 15
 const DETAIL_PX := 11
-const DETAIL_H := 170.0
+const DETAIL_H := 110.0
 const SCRIM_A := 0.62
-const EDGE := 3.0
+const LOCK_PAD_SPACES := 3  ## every verb of the panel can grey out: blank room at the end of its word for the lock badge on the corner
+const PAPER_SHADOW := 8.0
+const PAPER_SHADOW_A := 0.5
+const TAPE_K := 0.5  ## the kit tape png is 2x game px
+const TAPE_DEG := 6.0
 
 var content: RaidContent = null
 var rec: Dictionary = {}
@@ -81,7 +84,7 @@ func select(i: int) -> void:
 	choice = i
 	wheel.begin_place(entries()[i])
 	for n in _tiles.size():
-		(_tiles[n] as Control).add_theme_stylebox_override("panel", _tile_box(n == choice))
+		(_tiles[n] as TalentOfferTile).on = n == choice
 	if _detail != null:
 		_detail.text = detail_text(i)
 	_sync()
@@ -135,12 +138,10 @@ func _build() -> void:
 	card.name = "Card"
 	card.custom_minimum_size = _card()
 	card.size = _card()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Palette.PAPER
-	sb.set_border_width_all(int(EDGE))
-	sb.border_color = Palette.INK
+	var sb := StyleBoxEmpty.new()
 	sb.set_content_margin_all(PAD)
 	card.add_theme_stylebox_override("panel", sb)
+	card.draw.connect(_draw_paper.bind(card))
 	var mid := CenterContainer.new()
 	mid.name = "Centre"
 	mid.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -179,11 +180,11 @@ func _build() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(sp)
-	var in_order: VerbSticker = BVerb.sticker(tr("IN ORDER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+	var in_order: VerbSticker = BVerb.sticker(_padded(tr("IN ORDER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	in_order.name = "InOrderSticker"
 	in_order.pressed.connect(func() -> void: wheel.place_in_order())
 	left.add_child(in_order)
-	_confirm = BVerb.sticker(tr("CONFIRM"), VerbSticker.Fill.YELLOW, 16.0, 0.0)
+	_confirm = BVerb.sticker(_padded(tr("CONFIRM")), VerbSticker.Fill.YELLOW, 16.0, 0.0)
 	_confirm.name = "ConfirmSticker"
 	_confirm.pressed.connect(func() -> void:
 		var m: String = move_text()
@@ -191,11 +192,11 @@ func _build() -> void:
 			intent.emit(m))
 	left.add_child(_confirm)
 	if skip_move() != "":  # SY17: a sheet for a full ring may be thrown away (the whole offer; the wheel stays as it is)
-		var discard: VerbSticker = BVerb.sticker(tr("DISCARD"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+		var discard: VerbSticker = BVerb.sticker(_padded(tr("DISCARD")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 		discard.name = "DiscardSticker"
 		discard.pressed.connect(func() -> void: intent.emit(skip_move()))
 		left.add_child(discard)
-	var later: VerbSticker = BVerb.sticker(tr("LATER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+	var later: VerbSticker = BVerb.sticker(_padded(tr("LATER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	later.name = "LaterSticker"
 	later.pressed.connect(func() -> void: closed.emit())
 	left.add_child(later)
@@ -218,36 +219,34 @@ func _sync() -> void:
 
 ## One offer entry as a paper tile: the names of its stickers (the sheet's MAJOR, then its MINORs). Click chooses it.
 func _tile(i: int, e: Dictionary) -> Control:
-	var tile := PanelContainer.new()
-	tile.name = "Offer_%d" % i
-	tile.mouse_filter = Control.MOUSE_FILTER_STOP
+	var ids: PackedStringArray = PackedStringArray()
 	var names: PackedStringArray = PackedStringArray()
 	for id in TalentWheel.stickers(e):
-		names.append(_name(String(id)).to_upper())
-	var lab := Label.new()
-	lab.text = "\n".join(names)
-	lab.add_theme_font_override("font", Palette.hand())
-	lab.add_theme_font_size_override("font_size", TILE_PX)
-	lab.add_theme_color_override("font_color", Palette.INK)
-	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.add_child(lab)
-	tile.add_theme_stylebox_override("panel", _tile_box(false))
-	tile.gui_input.connect(func(ev: InputEvent) -> void:
-		var mb := ev as InputEventMouseButton
-		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			select(i))
+		ids.append(String(id))
+		names.append(_name(String(id)))
+	var tile: TalentOfferTile = TalentOfferTile.new().setup(ids, names, _list_w())
+	tile.name = "Offer_%d" % i
+	tile.mouse_filter = Control.MOUSE_FILTER_STOP
+	tile.chosen.connect(func() -> void: select(i))
 	# right-click on a tile looks up its MAJOR / signature
 	ArchiveLookup.tag(tile, ArchiveLookup.TALENTS, String(e["k"]))
 	return tile
 
 
-func _tile_box(on: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Palette.CELL_ACID, 0.55) if on else Color(Palette.PAPER.darkened(0.04))
-	sb.set_border_width_all(int(EDGE) if on else 1)
-	sb.border_color = Palette.INK
-	sb.set_content_margin_all(8.0)
-	return sb
+## KVG5: the card is taped paper: a drop shadow, the paper, the kit's tape strips across the top corners (no outline, no rim).
+func _draw_paper(card: Control) -> void:
+	var r := Rect2(Vector2.ZERO, card.size)
+	card.draw_rect(Rect2(r.position + Vector2(PAPER_SHADOW, PAPER_SHADOW), r.size), Color(Palette.SHADOW, PAPER_SHADOW_A))
+	card.draw_rect(r, Palette.PAPER)
+	var tp: Texture2D = TalentWheelUi.texture("tray/tape.png") if TalentWheelUi.on() else null
+	if tp == null:
+		return
+	var ts: Vector2 = tp.get_size() * TAPE_K
+	for sgn in [-1.0, 1.0]:
+		var c := Vector2(r.size.x * (0.5 + 0.5 * sgn) - sgn * ts.x * 0.15, ts.y * 0.2)
+		card.draw_set_transform(c, deg_to_rad(TAPE_DEG) * -sgn, Vector2(TAPE_K, TAPE_K))
+		card.draw_texture(tp, -tp.get_size() * 0.5)
+	card.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _name(id: String) -> String:
@@ -262,3 +261,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
 		accept_event()
 		closed.emit()
+
+
+## A verb's word with room at its end, so the disabled lock badge never lies over a letter.
+func _padded(word: String) -> String:
+	return word + " ".repeat(LOCK_PAD_SPACES)
