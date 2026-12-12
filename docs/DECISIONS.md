@@ -20388,3 +20388,7 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   bot clean holds now 67/61, 63/51, 64/46, 67/51 % at Heat 25/50/75/100; falls 4-17 %.
 - Raid look approved by the designer via art-pass (488e3f525: "A. This look is finally where I want it"); plates
   BPC_50_{plan,exec,action} are now BREACH_SPEC section 0. Road width (plates 2 cells, rules 1) asked of the designer.
+- Road width: designer "B": roads are two real lanes. Units may walk either lane; a DEFEND blocks only its own lane,
+  so sealing a road takes two DEFEND stacks. My reading (to confirm in play): a unit walks its route's lane and, when
+  the next cell is walled and the cell beside it in the other lane is open, it steps across (a lane change on the same
+  road, not a reroute). Alleys stay one lane.

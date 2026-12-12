@@ -13,7 +13,10 @@ Plates: `D:/rc_art/art-pass/docs/concepts/raid_breach_r9/BPC_50_{plan,exec,actio
 art-pass branch), built on real-city captures. The real night city at 50 % under blueprint lines in each building's own
 color; ground, painted cell grid, the site block and labels in the BP1 blue, the site block lit and the rest dimmed;
 type stickers per cell, grease-pen reach, red chevron routes, unit plates, splats, LEAKED, a fall meter. The browser
-prototype stays a rules testbed (its placeholder look is not a target). OPEN: road width (plates 2 cells, rules 1).
+prototype stays a rules testbed (its placeholder look is not a target).
+**Roads are two lanes** (designer 2026-12-12, "B"): units walk their route's lane and step into the other lane when
+the next cell is walled and the cell beside it is open (same road, not a reroute); a DEFEND blocks only its own
+lane, so sealing a road takes two DEFEND stacks. Alleys stay one lane.
 
 ## 1. One place: the site
 - The city generator places pre-built **site layouts** (a library of 18 block templates, section 9) through the
