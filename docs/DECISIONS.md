@@ -20396,3 +20396,6 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   road. Rebalanced by heatMult only (1.0 / 0.9 / 2.05 / 3.5 at Heat 25/50/75/100; Heat 50 also has its per-wave
   1.3-1.5). Best bot clean holds / falls: 68/20, 67/5, 63/10, 66/4 %. Open for the designer: Heat 25 falls stay ~20 %
   because one defender cannot seal a two-lane road.
+- Heat 25 lone defender: designer "Leaning toward C. Either focus on getting second operative or buy the bot." Kept
+  hard: no free bot, waves keep two lanes; the answer is a second defender (a bigger roster before the first raid) or
+  buying the bot. The ~20 % Heat 25 falls stay as the lesson.
