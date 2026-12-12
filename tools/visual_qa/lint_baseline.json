@@ -11,9 +11,6 @@
 		"res://scripts/ui/fw/fw_drip_pass.gd": {
 			"color": 1
 		},
-		"res://scripts/ui/fw/fw_fight_view.gd": {
-			"font_override": 1
-		},
 		"res://scripts/ui/fw/fw_knock_halo.gd": {
 			"color": 1
 		},

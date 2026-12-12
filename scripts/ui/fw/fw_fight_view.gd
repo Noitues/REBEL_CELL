@@ -19,8 +19,7 @@ signal playback_finished
 const FRAME := Vector2(1920, 1080)
 const HAND_AT := Vector2(704, 878)
 const HAND_GAP := 12
-const OPERATIVE_RECT := Rect2(48, 868, 308, 124)
-const SEND_RECT := Rect2(1468, 892, 350, 136)
+const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's sticker (1640, 960), as wide as its tilted quad
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
@@ -28,6 +27,8 @@ const ASSIST_RECT := Rect2(48, 300, 380, 330)   ## FWB42: moved down 104 px, und
 const ASSIST_BTN_H := 52
 const ASSIST_BTN_FONT := 28
 const PANEL_BORDER := 4
+const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
+const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
 
 var frame: Control = null
 ## FWB42: the fight header (name, turn tab, corp ring, signature tape) and the wordless SEND IT legend.
@@ -42,7 +43,7 @@ var player: FwSenditPlayer = null
 ## The last show_hud's outcome: the end panel waits for the playback to land.
 var _outcome: String = ""
 var hand_box: HBoxContainer = null
-var send_button: Button = null
+var send_button: FwSendSticker = null
 ## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
 var end_button: Button = null
 var end_panel: PanelContainer = null
@@ -127,6 +128,38 @@ func _label(key: String, parent: Node, fs: int, colour: Color, family: String = 
 	return l
 
 
+## FWB47: a label for one of the plate's texts (a kit row: family, weight, size, spacing, at = baseline point, anchor, fill, optional stroke).
+## Drawn at 2x and scaled back so a fractional letter spacing and the baseline land where the svg has them.
+func _plate_text(key: String, parent: Node, row: Dictionary) -> Label:
+	var l := Label.new()
+	l.name = key
+	if row.is_empty():
+		parent.add_child(l)
+		_labels[key] = l
+		return l
+	var px: int = int(row["size"])
+	var fv: Font = FwFightUi.font(String(row["family"]), int(row["weight"]), roundi(float(row["spacing"]) * PLATE_TEXT_SS))
+	l.add_theme_font_override("font", fv)
+	l.add_theme_font_size_override("font_size", px * PLATE_TEXT_SS)
+	l.add_theme_color_override("font_color", FwKit.col(String(row["fill"])))
+	if row.has("stroke"):
+		l.add_theme_color_override("font_outline_color", FwKit.col(String(row["stroke"])))
+		l.add_theme_constant_override("outline_size", roundi(float(row["stroke_w"]) * PLATE_TEXT_SS))
+	l.scale = Vector2.ONE / float(PLATE_TEXT_SS)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var at: Vector2 = FwFightUi.vec(row["at"])
+	var top: float = at.y - fv.get_ascent(px * PLATE_TEXT_SS) / float(PLATE_TEXT_SS)
+	if String(row["anchor"]) == "middle":
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(PLATE_TEXT_BOX * PLATE_TEXT_SS, 0.0)
+		l.position = Vector2(at.x - PLATE_TEXT_BOX * 0.5, top)
+	else:
+		l.position = Vector2(at.x, top)
+	parent.add_child(l)
+	_labels[key] = l
+	return l
+
+
 func _build_panels() -> void:
 	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
 	var paper := Color(String(wv["paper"]))
@@ -139,17 +172,21 @@ func _build_panels() -> void:
 	frame.add_child(header)
 	header.setup(FRAME.x)
 	header.show_state("", 1, 1, "")
-	var op: PanelContainer = _panel(OPERATIVE_RECT, paper, plate)
-	var ov := VBoxContainer.new()
-	op.add_child(ov)
-	_label("OperativeTitle", ov, 26, you, "Anton").text = TextDb.mark("OPERATIVE")
-	_label("Integrity", frame, 52, paper, "Anton", 400, Vector2(140, 922))
-	_label("FreeLosses", frame, 13, dim, "IBM Plex Mono", 700, Vector2(232, 926)).text = TextDb.mark("FREE LOSSES")
-	_label("HandTitle", frame, 26, you, "Anton", 400, Vector2(578, 884)).text = TextDb.mark("HAND")
-	_label("Energy", frame, 15, dim, "IBM Plex Mono", 700, Vector2(556, 990))
-	overlay.heart_at = Vector2(102, 956)
-	overlay.shields_at = Vector2(236, 950)
-	overlay.pips_at = Vector2(574, 962)
+	var ui: Dictionary = FwFightUi.data()
+	var op: Dictionary = ui.get("operative", {})
+	var en: Dictionary = ui.get("energy", {})
+	var plate_node := FwOperativePlate.new()   ## FWB47: the plate's torn-paper OPERATIVE panel; its texts are labels at the plate's baselines
+	plate_node.name = "OperativePlate"
+	plate_node.size = FRAME
+	frame.add_child(plate_node)
+	_plate_text("OperativeTitle", frame, op.get("title", {})).text = TextDb.mark("OPERATIVE")
+	_plate_text("Integrity", frame, op.get("value", {}))
+	_plate_text("FreeLosses", frame, op.get("free", {})).text = TextDb.mark("FREE LOSSES")
+	_plate_text("HandTitle", frame, en.get("hand", {})).text = TextDb.mark("HAND")
+	_plate_text("Energy", frame, en.get("label", {}))
+	overlay.heart_at = FwFightUi.vec(op.get("heart", {}).get("at", [102, 952]))
+	overlay.shields_at = FwFightUi.vec(op.get("shield", {}).get("at", [236, 960]))
+	overlay.shield_step = float(op.get("shield", {}).get("step", 52.0))
 	legend = FwFightLegend.new()
 	legend.name = "Legend"
 	frame.add_child(legend)
@@ -164,24 +201,11 @@ func _build_panels() -> void:
 	reason_label = _label("Reason", frame, 20, Color(String(wv["bad"])), "IBM Plex Mono", 700, Vector2(0, REASON_Y))
 	reason_label.size = Vector2(FRAME.x, 30)
 	reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	send_button = Button.new()
+	send_button = FwSendSticker.new()
 	send_button.name = "SendIt"
 	send_button.text = TextDb.mark("SEND IT")
 	send_button.position = SEND_RECT.position
 	send_button.size = SEND_RECT.size
-	send_button.focus_mode = Control.FOCUS_NONE
-	send_button.add_theme_font_override("font", FwKit.font_for("Big Shoulders Stencil Display", 900))
-	send_button.add_theme_font_size_override("font_size", 72)
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = you if st != "disabled" else dim
-		if st == "hover":
-			sb.bg_color = you.lightened(0.15)
-		sb.border_color = paper
-		sb.set_border_width_all(8)
-		send_button.add_theme_stylebox_override(st, sb)
-	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
-		send_button.add_theme_color_override(c, Color(String(wv["ink"])))
 	send_button.pressed.connect(func() -> void: send_it_pressed.emit())
 	frame.add_child(send_button)
 	end_panel = _panel(END_RECT, you, plate)

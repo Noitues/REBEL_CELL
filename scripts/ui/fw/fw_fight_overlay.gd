@@ -9,11 +9,6 @@ const OUTLINE_PX := 4.0
 const HOVER_ALPHA := 0.16
 const ARC_STEPS := 10
 const HALF_DEG := 15.0
-const PIP_R := 15.0
-const PIP_GAP := 36.0
-const PIP_RING_PX := 3.0
-const SHIELD_PX := 34.0
-const HEART_R := 15.0
 ## FWB37 (engine v26): the boss marks. A barrier is a heavy radial line (and its tag) on the boundary between two wedge positions; an outlined wedge
 ## (sealed when the turn ends) wears a heavy dashed outline, a sealed one a dark veil with its turns left, a SAPPER charge a tag.
 const BAR_PX := 7.0
@@ -31,10 +26,11 @@ var legal_pos: Array[int] = []
 var hover_pos: int = -1
 var energy: int = 0
 var energy_max: int = 0
-var pips_at := Vector2(574, 962)
 var shields: int = 0
+## FWB47: the plate's heart and first free-loss shield (frame px; set from the kit), and the shield step.
 var shields_at := Vector2(236, 960)
-var heart_at := Vector2(102, 956)
+var heart_at := Vector2(102, 952)
+var shield_step: float = 52.0
 ## FWB37: the boss marks (FwBossModel.marks): barrier boundaries (needle positions: boundary b sits between wedge positions b - 1 and b), the
 ## wheel positions outlined for the next seal, {position: turns left} of the sealed wedges, {position: damage} of the SAPPER charges.
 var bars: Array[int] = []
@@ -119,19 +115,7 @@ func _draw() -> void:
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:
 			draw_dashed_line(pts[i], pts[i + 1], you, OUTLINE_PX, DASH_PX)
-	for i in energy_max:
-		var c: Vector2 = pips_at + Vector2(i * PIP_GAP, 0)
-		if i < energy:
-			draw_circle(c, PIP_R, you)
-		else:
-			draw_arc(c, PIP_R, 0.0, TAU, 32, you, PIP_RING_PX)
-	var bad := Color(String(wv["bad"]))
-	draw_circle(heart_at + Vector2(-HEART_R * 0.55, 0), HEART_R * 0.75, bad)
-	draw_circle(heart_at + Vector2(HEART_R * 0.55, 0), HEART_R * 0.75, bad)
-	draw_colored_polygon(PackedVector2Array([heart_at + Vector2(-HEART_R * 1.25, HEART_R * 0.25), heart_at + Vector2(HEART_R * 1.25,
-			HEART_R * 0.25), heart_at + Vector2(0, HEART_R * 1.6)]), bad)
-	var corp := Color(String(wv["corp"]))
+	FwFightUi.draw_pips(self, energy, energy_max)
+	FwFightUi.draw_heart(self, heart_at)
 	for i in shields:
-		var o: Vector2 = shields_at + Vector2(i * (SHIELD_PX + 18.0), 0)
-		draw_colored_polygon(PackedVector2Array([o, o + Vector2(SHIELD_PX, 0), o + Vector2(SHIELD_PX, SHIELD_PX * 0.6),
-				o + Vector2(SHIELD_PX * 0.5, SHIELD_PX * 1.15), o + Vector2(0, SHIELD_PX * 0.6)]), corp)
+		FwFightUi.draw_shield(self, shields_at + Vector2(float(i) * shield_step, 0.0))
