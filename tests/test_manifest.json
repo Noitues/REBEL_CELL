@@ -593,6 +593,10 @@
 			"seconds": 3.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_stfx6_slam_only.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_stfx2_every_sticker.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

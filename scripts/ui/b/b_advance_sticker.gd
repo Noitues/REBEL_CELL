@@ -50,6 +50,7 @@ func _init(p_text: String = "", p_ink: Color = Palette.TEXT_HI, p_tilt: float = 
 	mouse_exited.connect(func() -> void: _hot = false; _fx_hover(false); queue_redraw())
 	button_down.connect(func() -> void: if fx != null and not disabled: fx.set_lifted(true))
 	button_up.connect(func() -> void: if fx != null: fx.set_lifted(false))
+	pressed.connect(func() -> void: if fx != null and not disabled: fx.slam())   # STFX6: it stays on screen: slam only, no dissolve
 	_fit()
 
 

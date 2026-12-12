@@ -8,6 +8,8 @@ extends Control
 ## game state; `dissolved` tells the host the run is over. All numbers come from content/config/sticker_fx.json (StickerFxCfg).
 
 signal dissolved
+## STFX6: a sticker that stays on screen finished its slam (it is at rest again, nothing dissolved).
+signal slammed
 
 const PEEL_SHADER := preload("res://shaders/ui/sticker_peel.gdshader")
 const DISSOLVE_SHADER := preload("res://shaders/ui/sticker_dissolve.gdshader")
@@ -15,6 +17,9 @@ const INK := Palette.INK   ## the kit shadow ink (22, 20, 30)
 const SHADOW_TAPS := 9
 ## STFX5: frames the painted snapshot waits before it is read back (the viewport renders it a frame or two later; an early read is junk).
 const SNAP_FRAMES := 2
+## STFX6: the snapshot is painted at the host's on-screen scale (rounded up, never under 1, never over this): a 1x snapshot shown
+## larger lost a small chip's thin shapes (a four-point star read as a plus).
+const SNAP_SCALE_MAX := 4.0
 ## A code-drawn sticker is painted into a transparent viewport this many px larger on every side (its drop shadow, its tape).
 const PAINT_MARGIN := 16.0
 
@@ -35,6 +40,7 @@ var _painter: Callable = Callable()  ## func(ci: CanvasItem, origin: Vector2): p
 var _face := Rect2()                 ## the sticker's own rect (the corner is picked over it)
 var hides_host: bool = true          ## false: the host keeps drawing its own plate and skips the art while this shows
 var _vp: SubViewport = null
+var _snap_k: float = 1.0             ## the snapshot's texels per local px
 var _snap_frame: int = -1            ## the frame the snapshot was asked for (it is drawn the next one)
 
 
@@ -157,17 +163,26 @@ func _drop_bakes() -> void:
 func _ensure_snapshot() -> void:
 	if not _painter.is_valid() or _vp != null or DisplayServer.get_name() == "headless":
 		return
+	_snap_k = snap_scale(_host.get_screen_transform() if _host != null and _host.is_inside_tree() else Transform2D.IDENTITY)
 	_vp = SubViewport.new()
-	_vp.size = Vector2i(_rect.size.ceil())
+	_vp.size = Vector2i((_rect.size * _snap_k).ceil())
 	_vp.transparent_bg = true
 	_vp.disable_3d = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var proxy := Node2D.new()
+	proxy.scale = Vector2(_snap_k, _snap_k)
 	proxy.draw.connect(func() -> void: _painter.call(proxy, -_rect.position))
 	_vp.add_child(proxy)
 	add_child(_vp)
 	_tex = _vp.get_texture()
 	_snap_frame = Engine.get_frames_drawn()
+
+
+## STFX6: the snapshot's texels per local px for a host drawn under `screen` (its screen transform): the larger axis scale, rounded
+## up, within 1..SNAP_SCALE_MAX. Pure.
+static func snap_scale(screen: Transform2D) -> float:
+	var s: Vector2 = screen.get_scale().abs()
+	return clampf(ceilf(maxf(s.x, s.y) - 0.001), 1.0, SNAP_SCALE_MAX)
 
 
 func _snapshot_ready() -> bool:
@@ -225,6 +240,17 @@ func execute() -> bool:
 	return true
 
 
+## STFX6: execute for a sticker that STAYS on screen after use (title verbs, sticker buttons): the slam (fall, squash, rebound,
+## dust) and no dissolve; it is at rest again after 220 ms and `slammed` fires. Consumed stickers use `execute()`.
+func slam() -> bool:
+	_ensure_snapshot()
+	state.reduce_motion = Settings.reduce_motion
+	if not state.execute(true):
+		return false
+	_wake()
+	return true
+
+
 ## STFX5: a driver (the SEND IT playback) sets the run itself: slam clock `ms` since the slap and the dissolve progress `q` (0..1).
 ## Deterministic: the same arguments give the same frame. Nothing steps; the fx never takes a press.
 func scrub(ms: float, dissolve_q: float) -> void:
@@ -242,19 +268,21 @@ func motion_running() -> bool:
 ## MotionSkip: the press lands the end state at once.
 func complete_motion() -> void:
 	var was_slam: bool = state.phase == StickerFxState.Phase.SLAM
+	var stays: bool = state.persistent
 	state.land()
 	_refresh()
 	if was_slam:
-		_finish()
+		_finish(stays)
 
 
 func _wake() -> void:
 	state.reduce_motion = Settings.reduce_motion
 	if DisplayServer.get_name() == "headless":
+		var stays: bool = state.persistent
 		state.land()   # headless never waits
 		_refresh()
-		if state.phase == StickerFxState.Phase.DONE:
-			_finish()
+		if state.phase == StickerFxState.Phase.DONE or (stays and state.phase == StickerFxState.Phase.REST):
+			_finish(stays)
 		return
 	set_process(true)
 	_refresh()
@@ -262,18 +290,22 @@ func _wake() -> void:
 
 func _process(delta: float) -> void:
 	var was_slam: bool = state.phase == StickerFxState.Phase.SLAM
+	var stays: bool = state.persistent
 	if has_art():
 		state.step(delta * 1000.0)
 	_refresh()
-	if was_slam and state.phase == StickerFxState.Phase.DONE:
-		_finish()
+	if was_slam and (state.phase == StickerFxState.Phase.DONE or (stays and state.phase == StickerFxState.Phase.REST)):
+		_finish(stays)
 	if not state.is_animating() and not (_painter.is_valid() and _vp != null and not has_art()):
 		set_process(false)
 
 
-func _finish() -> void:
+func _finish(stays: bool = false) -> void:
 	set_process(false)
-	dissolved.emit()
+	if stays:
+		slammed.emit()
+	else:
+		dissolved.emit()
 
 
 func _refresh() -> void:

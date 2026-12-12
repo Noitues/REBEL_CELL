@@ -1024,15 +1024,29 @@ func set_state(s: State) -> void:
 var fx: StickerFx = null
 
 
-func _fx_state(s: State) -> void:
-	if (s == State.REST and fx == null) or DisplayServer.get_name() == "headless":
-		return   # (a headless viewport has no texture to peel)
+## STFX6: a press on a sticker that stays on screen (a title verb): the slam (fall, squash, rebound, dust) and no dissolve.
+## Returns false when there is no overlay to slam (headless, not sized yet).
+func slam() -> bool:
+	if DisplayServer.get_name() == "headless" or not _fx_make():
+		return false
+	return fx.slam()
+
+
+func _fx_make() -> bool:
 	if fx == null:
 		if _vp == null or size.x < 1.0:
-			return
+			return false
 		fx = StickerFx.attach(self)
 		fx.set_texture(_vp.get_texture(), Rect2(Vector2.ZERO, Vector2(_vp.size)))
 		fx.visibility_changed.connect(_fx_shown)
+	return true
+
+
+func _fx_state(s: State) -> void:
+	if (s == State.REST and fx == null) or DisplayServer.get_name() == "headless":
+		return   # (a headless viewport has no texture to peel)
+	if not _fx_make():
+		return
 	fx.set_disabled(s == State.DISABLED)
 	match s:
 		State.HOVER:

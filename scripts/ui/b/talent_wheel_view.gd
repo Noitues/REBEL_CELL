@@ -857,7 +857,7 @@ func _sync_hl(lit: Array[int]) -> void:
 	var cells: Array[int] = []
 	if on:
 		cells.assign(lit)
-	cells.sort()
+	IdSort.sort_ids(cells)
 	_hl_node.visible = on
 	if cells != _hl_cells:
 		_hl_cells = cells
