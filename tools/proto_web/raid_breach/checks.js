@@ -663,6 +663,46 @@ check('R3 item 4: the recap totals equal the wave log (in, killed, pulled per ro
   ok(waves > 100 && brokeN > 0, 'waves ' + waves + ' breaks ' + brokeN);
 });
 
+// ---------------------------------------------------------------- R4 retreat clock and FIXER kit
+check('R4 item 1: the retreat clock is a lever per Heat and wave; at 0 every unit still on the board falls back with no pull', function () {
+  for (const h of HEATS) { const t = Sim.LEVERS.retreatTicks[h]; ok(t && t.length === 3 && t.every(function (v) { return v > 0 && v === Math.floor(v); }), 'retreatTicks for Heat ' + h); }
+  ok(Sim.LEVERS.maxTicks === undefined, 'the hidden maxTicks limit is gone');
+  const old = Sim.LEVERS.retreatTicks[25].slice();
+  try {
+    Sim.LEVERS.retreatTicks[25] = [3, 3, 3];
+    const S = scen('square', 25, []);   // nothing defends: only the clock can end the wave early
+    const n = Sim.wavePlan(S, 0).length, hq = S.hq, pulls = S.pulls;
+    ok(Sim.retreatTicks(25, 0) === 3, 'retreatTicks() reads the lever');
+    const r = run(S);
+    ok(r.ticks === 3 && r.clockMax === 3, 'the wave ends at the clock, not before (ticks ' + r.ticks + ')');
+    ok(r.pulls === 0 && S.pulls === pulls && S.hq === hq, 'a retreat is no pull and costs no HQ');
+    ok(r.heldOff === n && r.recap.roads.reduce(function (a, q) { return a + q.heldOff; }, 0) === n, 'every unit is held off (' + n + ')');
+    ok(r.frames[r.frames.length - 1].clock === 0 && r.frames[0].clock === 2 && r.frames[0].clockMax === 3, 'frames carry the countdown');
+    ok(r.frames[r.frames.length - 1].ev.some(function (e) { return e.k === 'retreat'; }), 'the last frame carries the retreat events');
+    ok(r.log.some(function (l) { return /held off by the clock/.test(l); }), 'log says held off by the clock');
+    // killed or pulled units are not "held off"; a wave that ends early (all dead) never fires the clock
+    Sim.LEVERS.retreatTicks[25] = [60, 60, 60];
+    const S2 = scen('square', 25, [{ pieces: { ATTACK: 4 }, cell: [1, 2], perch: [1, 1], cls: 'GUNNER', lv: 3 }]);
+    const r2 = run(S2);
+    ok(r2.heldOff === 0 || r2.ticks <= 60, 'no held-off count without the clock firing');
+    if (r2.ticks < 60) ok(r2.heldOff === 0, 'an early finish is not a retreat');
+  } finally { Sim.LEVERS.retreatTicks[25] = old; }
+  // the clock ending a wave never changes the raid verdict by itself: a raid with only retreats holds with 0 pulls
+  const S3 = Sim.newRaid({ heat: 25, layout: 'square', seed: 4 });
+  const old2 = Sim.LEVERS.retreatTicks[25].slice();
+  try { Sim.LEVERS.retreatTicks[25] = [2, 2, 2]; for (let w = 0; w < 3; w++) { Sim.playWave(S3, false); Sim.endWave(S3); } } finally { Sim.LEVERS.retreatTicks[25] = old2; }
+  ok(S3.phase === 'over' && S3.result.held && S3.result.pulls === 0, 'a raid held off by the clock every wave is held with 0 pulls');
+});
+check('R4 item 3: FIXER kit is HEAL + DEFEND at levels 1-2 and adds ATTACK at level 3 (other classes unchanged)', function () {
+  const k = function (cls, lv) { return JSON.stringify(Object.keys(Sim.kitFor(cls, lv)).sort().map(function (t) { return t + Sim.kitFor(cls, lv)[t]; })); };
+  ok(k('FIXER', 1) === '["DEFEND1","HEAL1"]' && k('FIXER', 2) === k('FIXER', 1), 'FIXER 1-2: HEAL 1 + DEFEND 1, got ' + k('FIXER', 1));
+  ok(k('FIXER', 3) === '["ATTACK1","DEFEND1","HEAL1"]' && k('FIXER', 5) === k('FIXER', 3), 'FIXER 3: + ATTACK, got ' + k('FIXER', 3));
+  ok(k('GUNNER', 1) === '["ATTACK2"]' && k('GUNNER', 3) === '["ATTACK3"]', 'GUNNER unchanged');
+  ok(k('SAPPER', 3) === '["ATTACK1","DEFEND2"]' && k('HACKER', 3) === '["ATTACK1","STATUS2"]', 'SAPPER / HACKER unchanged');
+  const S = Sim.newRaid({ heat: 25, layout: 'square', seed: 1 });
+  for (const o of S.crew) if (o.cls === 'FIXER') ok(!o.kit.ATTACK || o.lv >= 3, 'a raid FIXER below level 3 has no ATTACK');
+});
+
 // ---------------------------------------------------------------- 10 page smoke (DOM-free)
 check('page smoke: index.html script runs against a stub DOM and a full raid at each Heat plays by clicks', function () {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -698,7 +738,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
       }
     }
   }
-  const played = [], seen = { thr: 0, flash: 0, num: 0, pull: 0, bars: 0, hq: 0, clear: 0, esc: 0 };
+  const played = [], seen = { clock: 0, thr: 0, flash: 0, num: 0, pull: 0, bars: 0, hq: 0, clear: 0, esc: 0 };
   for (const heat of HEATS) for (const layout of LAYS) {
     el('heat').value = String(heat); el('layout').value = layout; el('seed').value = '3';
     U.newRaid();
@@ -707,6 +747,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     U.applyText('bonus bot'); U.applyText('bonus boost ATTACK');
     for (const op of S.crew) { let n = 0; while (Sim.pendingTalents(op) > 0 && n++ < 3) ok(U.applyText('talent ' + op.id + ' ' + Sim.talentOptions(op)[0]), 'talent button'); }
     noBad('start');
+    ok(/data-clock="\d+"/.test(el('wave').innerHTML) && /falls back after <b>\d+<\/b> ticks/.test(el('wave').innerHTML), 'the retreat clock shows in the next-wave panel');
     for (let w = 0; w < 3 && U.state().phase !== 'over'; w++) {
       el('fast').checked = (w !== 1);      // wave 2 plays the tick animation
       placeByClicks(U.state());
@@ -717,7 +758,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
       U.cell(0, 0); sb.__breach.describe(3, 3); sb.__breach.describe(2, 2);
       U.send();
       let guard = 0; while (U.busy() && guard++ < 500) { const f = timers.shift(); if (!f) break; f(); noBad('anim'); const b = el('board').innerHTML;
-        if (/class="fh"/.test(b)) seen.flash++; if (/class="fl"/.test(b)) seen.num++; if (/class="pb"/.test(b)) seen.pull++; if (/hqlive/.test(el('status').innerHTML)) seen.hq++; }
+        if (/class="fh"/.test(b)) seen.flash++; if (/class="fl"/.test(b)) seen.num++; if (/class="pb"/.test(b)) seen.pull++; if (/data-clock-board=/.test(b)) seen.clock++; if (/hqlive/.test(el('status').innerHTML)) seen.hq++; }
       ok(!U.busy(), 'animation never ended');
       noBad('wave ' + (w + 1));
     }
@@ -725,7 +766,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     played.push(heat + '/' + layout + ':' + S.result.pulls);
   }
   ok(errors.length === 0, 'console errors: ' + errors.join('; '));
-  ok(seen.thr > 0 && seen.flash > 0 && seen.num > 0 && seen.pull > 0 && seen.hq > 0 && seen.clear > 0 && seen.esc > 0, 'playback features seen: ' + JSON.stringify(seen));
+  ok(seen.clock > 0 && seen.thr > 0 && seen.flash > 0 && seen.num > 0 && seen.pull > 0 && seen.hq > 0 && seen.clear > 0 && seen.esc > 0, 'playback features seen: ' + JSON.stringify(seen));
   // R3 page items: per-road numbers, recap, scrub, no spoiler, own threat tint
   {
     el('heat').value = '100'; el('layout').value = 'square'; el('seed').value = '2'; el('credits').value = '7'; el('fast').checked = false; el('x2').checked = false; U.newRaid();
@@ -738,14 +779,17 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     ok(!t.some(function (s) { return /7a5636|3d4651|454b55/i.test(s.fill + (s.stroke || '')); }), 'threat tint never uses the roof / road colors');
     ok(t[1].stroke && t[2].stroke === '#ff2a2a' && /^url\(#thr3\)$/.test(t[2].fill) && /id="thr3"/.test(el('board').innerHTML), 'level 3 tint = red outline + hatch');
     // no spoiler: play the wave by timers, never any result text before the last frame
-    const before = U.state().pulls; U.send();
+    const before = U.state().pulls, oldClock = Sim.LEVERS.retreatTicks[100][0]; Sim.LEVERS.retreatTicks[100][0] = 9; U.send();
     ok(U.busy(), 'wave plays');
-    let n = 0, spoil = 0;
+    let n = 0, spoil = 0, red = 0, okc = 0;
     while (U.busy() && n++ < 600) {
+      { const b = el('board').innerHTML; if (/class="clockred"/.test(b)) red++; else if (/class="clockok"/.test(b)) okc++; ok(!/data-clock-board/.test(b) || /falls back in \d+|FALLS BACK/.test(b), 'countdown text on the board'); }
       const s = el('status').innerHTML + el('crew').innerHTML;
       if (/RAID OVER|the site fell|held, no pulls|campaign lost/.test(s)) spoil++;
       const f = timers.shift(); if (!f) break; f();
     }
+    Sim.LEVERS.retreatTicks[100][0] = oldClock;
+    ok(red > 0 && okc > 0, 'the playback countdown shows, and is red in the last 5 ticks (red ' + red + ', ok ' + okc + ')');
     ok(spoil === 0, 'result text appeared before the playback ended (' + spoil + ' ticks)');
     ok(!U.busy(), 'playback ended');
     const rc = U.recap(), st = U.state();
@@ -753,6 +797,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     ok(new RegExp('pulled <b>' + rc.pulled.length + '</b>').test(el('recap').innerHTML) && st.pulls - before === rc.pulled.length, 'recap pulled total = pulls of the wave');
     ok(rc.broke.every(function (b) { return el('recap').innerHTML.indexOf('data-recap-broke="' + b.stack + '"') >= 0; }), 'every broken stack listed');
     if (rc.pulled.length) ok(U.pulledShown() && /data-pulled=/.test(el('board').innerHTML), 'pulled units highlighted with their path');
+    ok(/data-recap-clock="\d+"/.test(el('recap').innerHTML) && /held off by the clock: <b[^>]*>\d+<\/b>/.test(el('recap').innerHTML), 'the recap says held off by the clock: N');
     ok(/type="range"/.test(el('recap').innerHTML), 'scrub slider');
     const nf = U.replay().frames.length;
     ok(U.scrubTo(0) && U.scrubbing() && /tick 1 of/.test(el('scrublab').textContent) && !/data-threat=/.test(el('board').innerHTML), 'scrub to the first frame shows that tick, not the plan');

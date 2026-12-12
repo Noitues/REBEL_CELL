@@ -8,7 +8,9 @@
 
   // ------------------------------------------------------------------ levers
   const LEVERS = {
-    hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 45,
+    hqMax: 20, pullsToFall: 5, waves: 3,
+    // Retreat clock: ticks per Heat and wave; at 0 every corp unit still on the board falls back (held off, no pull).
+    retreatTicks: { 25: [28, 30, 34], 50: [28, 30, 34], 75: [28, 30, 34], 100: [28, 30, 34] },
     stackBaseHp: 6, stackHpPerPiece: 2,
     playMs: 450, playMsFast: 225,   // page playback: milliseconds per tick, default and 2x
     brokenReturnPct: 50,   // a broken stack comes back at the next wave break with this % of its max HP
@@ -44,7 +46,7 @@
   const CLASSES = {
     GUNNER: { main: 'ATTACK', kit: { ATTACK: 2 }, l3: 'ATTACK', talents: ['reach', 'mark'] },
     SAPPER: { main: 'DEFEND', kit: { DEFEND: 1, ATTACK: 1 }, l3: 'DEFEND', talents: ['wall', 'thorns'] },
-    FIXER: { main: 'HEAL', kit: { HEAL: 1, ATTACK: 1 }, l3: 'DEFEND', talents: ['cure', 'heal'] },
+    FIXER: { main: 'HEAL', kit: { HEAL: 1, DEFEND: 1 }, l3: 'ATTACK', talents: ['cure', 'heal'] },
     // HACKER talents come in tiers: the level-2 pick is VIRUS or TOXIN (replaces JAM), the level-4 pick is EXPOSED or
     // WEAKENED (applied on top). Other classes pick any of their two at either level.
     HACKER: { main: 'STATUS', kit: { STATUS: 1, ATTACK: 1 }, l3: 'STATUS', talents: ['virus', 'toxin', 'exposed', 'weakened'],
@@ -411,6 +413,9 @@
   }
   function stN(ent, name) { return ent.st[name] ? ent.st[name].n : 0; }
 
+  /** Retreat clock of a wave: ticks until every corp unit still on the board falls back. */
+  function retreatTicks(heat, wave) { return LEVERS.retreatTicks[heat][wave]; }
+
   /** Play the wave about to be sent. Mutates S. Returns {log, frames, pulls}. */
   function playWave(S, withFrames, pre) {
     computeEff(S);
@@ -424,6 +429,7 @@
     if (pre) pre(units, stacks);
     const log = [], frames = [], dmgBy = {}, broke = [];
     let tick = 0, pullsThis = 0, evs = [];
+    const clockMax = retreatTicks(S.heat, S.wave);
     // per-tick board events for the page playback (hit flashes, floating numbers, bursts); only recorded when frames are wanted
     function EV(o) { if (withFrames) evs.push(o); }
     // damage dealt to corp units, credited to the class of the stack that caused it (for the Monte Carlo tables)
@@ -468,11 +474,11 @@
       frames.push({ t: tick, units: units.filter(function (u) { return u.in && !u.dead && !u.pulled; }).map(function (u) {
         return { id: u.id, kind: u.kind, x: pos(u)[0], y: pos(u)[1], hp: u.hp, maxHp: u.maxHp, st: Object.keys(u.st).join(',') }; }),
         stacks: stacks.map(function (s) { return { id: s.id, hp: s.hp, maxHp: s.maxHp, wall: s.wall, wallMax: s.eff.wallMax, out: s.out }; }),
-        pulls: S.pulls, hq: S.hq, ev: evs });
+        pulls: S.pulls, hq: S.hq, clock: Math.max(0, clockMax - tick), clockMax: clockMax, ev: evs });
       evs = [];
     }
 
-    while (tick < LEVERS.maxTicks) {
+    while (tick < clockMax) {
       tick++;
       // 1 status ticks
       for (const ent of liveUnits().concat(liveStacks())) {
@@ -601,14 +607,15 @@
       if (S.pulls >= LEVERS.pullsToFall || S.hq <= 0) break;
       if (!left) break;
     }
-    if (tick >= LEVERS.maxTicks && !(S.pulls >= LEVERS.pullsToFall)) {
+    if (tick >= clockMax && !(S.pulls >= LEVERS.pullsToFall) && !(S.hq <= 0)) {
       // A defense that holds until the wave's time runs out has won: the blocked units fall back (no pull).
-      for (const u of units) if (!u.dead && !u.pulled) { u.retreated = true; log.push('t' + tick + ' ' + u.id + ' held off, falls back'); }
+      for (const u of units) if (!u.dead && !u.pulled) { u.retreated = true; log.push('t' + tick + ' ' + u.id + ' held off by the clock, falls back'); EV({ k: 'retreat', tg: u.id, at: pos(u).slice() }); }
+      if (withFrames && frames.length) frames[frames.length - 1].ev = frames[frames.length - 1].ev.concat(evs);
     }
     for (const s of stacks) { s.st = {}; s.wall = 0; }
     S.hash = hashLog(S.hash, log);
     const recap = makeRecap(S.wave, units, broke);
-    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy, recap: recap };
+    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy, recap: recap, clockMax: clockMax, heldOff: units.filter(function (u) { return u.retreated; }).length };
   }
 
   /** Post-wave recap data: per road in / killed / pulled / left (the raid ended first), the stacks that broke and what
@@ -846,7 +853,7 @@
   }
 
   function resetBoards() { for (const k of Object.keys(boardCache)) delete boardCache[k]; for (const k of Object.keys(pathCache)) delete pathCache[k]; for (const k of Object.keys(infoCache)) delete infoCache[k]; }
-  return { resetBoards: resetBoards, LEVERS: LEVERS, UNITS: UNITS, CLASSES: CLASSES, HEATS: HEATS, TYPES: TYPES, STATUSES: STATUSES,
+  return { resetBoards: resetBoards, retreatTicks: retreatTicks, kitFor: kitFor, LEVERS: LEVERS, UNITS: UNITS, CLASSES: CLASSES, HEATS: HEATS, TYPES: TYPES, STATUSES: STATUSES,
     mulberry32: mulberry32, clone: clone, cheb: cheb, key: key, board: board, routePath: routePath, routeLegal: routeLegal,
     stepOk: stepOk, newRaid: newRaid, legalMoves: legalMoves, applyMove: applyMove, wavePlan: wavePlan, waveCount: waveCount,
     carLegalAt: carLegalAt, renderBoard: renderBoard, computeEff: computeEff, playWave: playWave, endWave: endWave,

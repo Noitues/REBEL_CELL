@@ -214,6 +214,11 @@
         }
       }
     }
+    if (fnow && fnow.clockMax) {
+      const c = fnow.clock, red = c <= 5, col = red ? '#ff4d4d' : '#4fe0c0';
+      out.push('<g data-clock-board="' + c + '" class="' + (red ? 'clockred' : 'clockok') + '" pointer-events="none"><rect x="6" y="6" width="150" height="22" rx="4" fill="#000c" stroke="' + col + '" stroke-width="1.5"/>' + bar(10, 10, 80, 6, c / fnow.clockMax, col) +
+        '<text x="96" y="17" font-size="11" font-weight="800" fill="' + col + '">' + (c > 0 ? 'falls back in ' + c : 'FALLS BACK') + '</text><text x="10" y="25" font-size="8" fill="#9aa4b2">retreat clock</text></g>');
+    }
     $('board').innerHTML = out.join('');
   }
   // a bar: track plus fill; the fill goes amber under half and red under a quarter when hpColor is set
@@ -266,6 +271,8 @@
       const ws = Sim.waveSummary(S), ks = Sim.stackSummary(S);
       w.push('<div class="sum">incoming: <b>' + ws.n + '</b> units, total HP <b>' + ws.hp + '</b>, damage per tick <b>' + ws.dmg + '</b></div>' +
         '<div class="sum">your stacks: damage per tick <b>' + ks.dmg + '</b>, walls <b>' + ks.walls + '</b>, HP <b>' + ks.hp + '</b> <small>(' + ks.placed + ' placed)</small></div>');
+      const ck = Sim.retreatTicks(S.heat, S.wave);
+      w.push('<div class="sum" data-clock="' + ck + '">retreat clock: the corp falls back after <b>' + ck + '</b> ticks <small>(units still on the board then are held off, no pull)</small></div>');
       for (const q of Sim.roadStats(S, S.wave)) {
         w.push('<div class="sum" data-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: <b>' + q.units + '</b> unit' + (q.units > 1 ? 's' : '') + ', total HP <b>' + q.hp + '</b>, damage per tick <b>' + q.dmg + '</b><br>' +
           (q.covering.length ? 'your stacks covering it (' + q.covering.join(', ') + '): damage per tick <b>' + q.coverDmg + '</b>, walls <b>' + q.coverWalls + '</b>' : '<b class="bad">nothing covers this road</b>') + '</div>');
@@ -336,7 +343,7 @@
     anim = { frames: r.frames, i: 0, frame: r.frames[0], ms: ms, pre: pre, token: token, finish: finish };
     const step = function () {
       if (!anim || anim.token !== token) return;
-      anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t; $('hqlive').innerHTML = hqText(anim.frame.hq, anim.frame.pulls);
+      anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t + ', corp falls back in ' + anim.frame.clock; $('hqlive').innerHTML = hqText(anim.frame.hq, anim.frame.pulls);
       anim.i++;
       if (anim.i >= anim.frames.length) { setTimeout(function () { if (anim && anim.token === token) finish(); }, ms); return; }
       setTimeout(step, ms);
@@ -353,12 +360,13 @@
     box.style.display = '';
     $('recaptitle').textContent = 'Wave ' + (recap.wave + 1) + ' recap';
     const h = [];
-    let tin = 0, tk = 0, tp = 0, tl = 0;
+    let tin = 0, tk = 0, tp = 0, tl = 0, th = 0;
     for (const q of recap.roads) {
-      tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left;
+      th += q.heldOff || 0; tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left;
       h.push('<div class="sum" data-recap-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: in <b>' + q.in + '</b>, killed <b>' + q.killed + '</b>, pulled <b class="' + (q.pulled ? 'bad' : 'good') + '">' + q.pulled + '</b>' + (q.heldOff ? ', held off <b class="good">' + q.heldOff + '</b>' : '') + (q.left ? ', still coming <b>' + q.left + '</b>' : '') + '</div>');
     }
     h.push('<div class="sum" data-recap-total="1">total: in <b>' + tin + '</b>, killed <b>' + tk + '</b>, pulled <b>' + tp + '</b>' + (tl ? ', unfinished ' + tl : '') + '</div>');
+    h.push('<div class="sum" data-recap-clock="' + th + '">held off by the clock: <b class="' + (th ? 'good' : '') + '">' + th + '</b></div>');
     if (recap.broke.length) for (const b of recap.broke) h.push('<div class="sum bad" data-recap-broke="' + esc(b.stack) + '">stack ' + esc(b.stack) + ' broke at tick ' + b.tick + ': ' + (b.byId ? esc(b.byName) + ' ' + b.byId + ' (road ' + b.road + ')' : esc(b.byName)) + '</div>');
     else h.push('<div class="sum good">no stack broke</div>');
     if (showPulled && recap.pulled.length) h.push('<small>The units that pulled are drawn on the board with their path until you start placing.</small>');
@@ -372,7 +380,7 @@
     scrub = { frames: replay.frames, i: Math.max(0, Math.min(n - 1, Math.round(Number(i)))) };
     const f = frameNow(), last = replay.frames[n - 1].t;
     drawBoard();
-    $('hqlive').innerHTML = hqText(f.hq, f.pulls); $('msg').textContent = 'tick ' + f.t;
+    $('hqlive').innerHTML = hqText(f.hq, f.pulls); $('msg').textContent = 'tick ' + f.t + ', corp falls back in ' + f.clock;
     const lab = $('scrublab'); if (lab) lab.textContent = 'tick ' + f.t + ' of ' + last;
     const rg = $('scrubrange'); if (rg) rg.value = scrub.i;
     return true;

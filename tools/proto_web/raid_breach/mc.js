@@ -41,21 +41,22 @@ function runOne(i) {
   const rng = Sim.mulberry32(seed * 31 + heat);
   const pk = packages(CREDITS), pkg = pk[Math.floor(rng() * pk.length)];
   const S = Sim.newRaid({ heat: heat, layout: layout, seed: seed, credits: CREDITS });
-  const hq0 = S.hq, dmg = {}, usage = {};
+  const hq0 = S.hq, dmg = {}, usage = {}; let heldOff = 0;
   // damage per class: wrap playWave through applyMove's send by reading the result of each wave
   const orig = Sim.playWave;
-  Sim.playWave = function (T, f, pre) { const r = orig(T, f, pre); for (const c of Object.keys(r.dmg)) dmg[c] = (dmg[c] || 0) + r.dmg[c]; return r; };
+  Sim.playWave = function (T, f, pre) { const r = orig(T, f, pre); for (const c of Object.keys(r.dmg)) dmg[c] = (dmg[c] || 0) + r.dmg[c]; heldOff += r.heldOff; return r; };
   try { Bots.playRaid(S, bot, rng, usage, { pkg: pkg }); } finally { Sim.playWave = orig; }
   return { heat: heat, layout: layout, bot: bot, pkg: pkg, held: !!S.result.held, fell: !!S.result.fell, pulls: S.result.pulls,
-    hqLoss: hq0 - S.hq, dmg: dmg, usage: usage, wp: S.wavePulls.slice() };
+    hqLoss: hq0 - S.hq, heldOff: heldOff, dmg: dmg, usage: usage, wp: S.wavePulls.slice() };
 }
 
 function aggregate(recs) {
   const A = {};
   for (const r of recs) {
-    const h = A[r.heat] = A[r.heat] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], wp: [0, 0, 0], dmg: {}, bonus: {}, bots: {}, usage: {} };
+    const h = A[r.heat] = A[r.heat] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], wp: [0, 0, 0], dmg: {}, bonus: {}, bots: {}, usage: {}, heldOff: 0 };
     const rows = [h, h.bots[r.bot] = h.bots[r.bot] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], wp: [0, 0, 0] }];
     for (const x of rows) { x.n++; if (r.held) x.held++; if (r.fell) x.fell++; x.pulls += r.pulls; x.hq += r.hqLoss; x.hist[Math.min(5, r.pulls)]++; for (let w = 0; w < 3; w++) x.wp[w] += r.wp[w] || 0; }
+    h.heldOff += r.heldOff;
     for (const c of Object.keys(r.dmg)) h.dmg[c] = (h.dmg[c] || 0) + r.dmg[c];
     for (const b of BONUS) {
       const t = h.bonus[b] = h.bonus[b] || { withN: 0, withH: 0, noN: 0, noH: 0 };
@@ -85,6 +86,7 @@ function report(A) {
     row('all', h);
     const tot = CLASSES.reduce(function (a, c) { return a + (h.dmg[c] || 0); }, 0);
     console.log('damage share  ' + CLASSES.filter(function (c) { return h.dmg[c]; }).map(function (c) { return c + ' ' + pct(h.dmg[c], tot); }).join('  '));
+    console.log('units held off by the clock per raid  ' + (h.heldOff / h.n).toFixed(2));
     console.log('held %  with / without a bonus   ' + BONUS.map(function (b) { const t = h.bonus[b]; return b + ' ' + pct(t.withH, t.withN) + ' / ' + pct(t.noH, t.noN); }).join('   '));
     const sh = LAYS.filter(function (l) { return h.usage[l]; }).map(function (l) { return l + ' ' + (100 * top3(h.usage[l])).toFixed(0) + '%'; });
     console.log('top-3 perch share (of all defender placements)   ' + sh.join('  '));
@@ -113,7 +115,7 @@ function setPath(path, v) {
 const t0 = Date.now();
 const sweep = arg('sweep');
 if (sweep) {
-  const eqi = sweep.indexOf('='), lever = sweep.slice(0, eqi), vals = sweep.slice(eqi + 1).split(',').map(Number);
+  const eqi = sweep.indexOf('='), lever = sweep.slice(0, eqi), vals = sweep.slice(eqi + 1).split(',').map(function (x) { return x.indexOf('/') >= 0 ? x.split('/').map(Number) : Number(x); });  // a/b/c = an array lever (retreatTicks.25=22/24/26)
   console.log('sweep ' + lever + ' over ' + vals.join(', ') + ' (' + N + ' raids per value, credits ' + CREDITS + ', bots ' + BOTS.join(',') + ')');
   console.log(pad(lever, 14) + HEATS.map(function (h) { return lpad('H' + h + ' held%', 12) + lpad('pulls', 8); }).join('') + lpad('fell% all', 11));
   for (const v of vals) {
