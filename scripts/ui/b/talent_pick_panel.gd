@@ -17,6 +17,7 @@ const LIST_W_W2 := 320.0
 const DETAIL_PX := 11
 const DETAIL_H := 110.0
 const SCRIM_A := 0.62
+const LOCK_PAD_SPACES := 3  ## CONFIRM is greyed until the placement is whole: blank room at its end for the lock badge on the corner
 const PAPER_SHADOW := 8.0
 const PAPER_SHADOW_A := 0.5
 const TAPE_K := 0.5  ## the kit tape png is 2x game px
@@ -183,7 +184,7 @@ func _build() -> void:
 	in_order.name = "InOrderSticker"
 	in_order.pressed.connect(func() -> void: wheel.place_in_order())
 	left.add_child(in_order)
-	_confirm = BVerb.sticker(tr("CONFIRM"), VerbSticker.Fill.YELLOW, 16.0, 0.0)
+	_confirm = BVerb.sticker(tr("CONFIRM") + " ".repeat(LOCK_PAD_SPACES), VerbSticker.Fill.YELLOW, 16.0, 0.0)
 	_confirm.name = "ConfirmSticker"
 	_confirm.pressed.connect(func() -> void:
 		var m: String = move_text()
