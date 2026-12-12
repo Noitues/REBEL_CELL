@@ -20421,3 +20421,10 @@ pages doing the page turn effect. Plates are corporate things? For other things 
    bits when they are lost or removed. Pending: whether "plates" (the HUD glass bar and panels, the terminal chip and the
    settings chip) count as corp-side pieces.
 The raid look goes from the designer straight to art-pass.
+
+## 2026-12-12: Rarity ring readability; plates shown before a call (designer)
+- Rarity ring: "ok with it, but need to find better way to show it, orange on pink washes out completely. Maybe caution
+  hashing or some other effect." The ring stays printed inside the die-cut rim. Art-pass designs a treatment that reads on
+  every sticker color (caution hashing or another effect); the port follows its kit.
+- Plates: "show me each plate and I will make a call". The port captures every NOT_STICKER plate / panel / chip / tag in
+  context on one labeled sheet. Until the designer's call, they stay as they are.
