@@ -51,6 +51,10 @@ var data: Dictionary = {}
 var _beam_ci: Control = null
 ## Netrun E (A-186): the wax pen (links, the current room's circle and arrow, the walked X).
 var _pen: PencilSet = null
+## STFX5: room id -> the StickerFx of its sticker texture (the hovered room's sticker peels, a picked one lifts). The state rings,
+## links and ticks are marks and stay put; only the texture inside the ring is the sticker.
+var _fx: Dictionary = {}
+var _fx_active: Dictionary = {}
 
 
 func _init() -> void:
@@ -75,9 +79,78 @@ func _init() -> void:
 ## Shows marks `d` (marks_of's result plus `ticks`: clear_ticks' result); {} clears.
 func show_marks(d: Dictionary) -> void:
 	data = d
+	_sync_fx()
 	queue_redraw()
 	_beam_ci.queue_redraw()
 	_lay_pen()
+
+
+## STFX5: the sticker texture's rect of room `rm` (what `_sticker` draws it in).
+func _tex_rect(cfg: CityConfig, rm: Dictionary) -> Rect2:
+	var st: StringName = rm["state"]
+	var px: float = float(rm.get("px", sticker_px(cfg, rm["rect"], st)))
+	var c: Vector2 = rm.get("at", sticker_at(cfg, rm["rect"], st))
+	return Rect2(c - Vector2(px, px) * 0.5, Vector2(px, px))
+
+
+## STFX5: whether room `rm` draws a sticker texture of its own (not cut off, not named by the stage's plate).
+func _has_tex(rm: Dictionary) -> bool:
+	if rm["state"] == NetrunStreetInk.STATE_CUT or (bool(data.get("stage", false)) and plated(rm)):
+		return false
+	var kind: String = String(rm["kind"])
+	return RouteOverlay.sticker_art(StreetNodeState.T_RACK if kind == StreetNodeState.T_BOSS else kind, false) != null
+
+
+## STFX5: one StickerFx per hovered room (peel on hover enter, back on exit). A room the pointer leaves keeps its fx until the
+## peel is back to rest; `_process` frees it and redraws the plain texture then.
+func _sync_fx() -> void:
+	var cfg: CityConfig = CityView3D.CONFIG
+	var hovered: Dictionary = {}
+	for rm: Dictionary in data.get("rooms", []):
+		if rm["state"] != NetrunStreetInk.STATE_HOVERED or not _has_tex(rm):
+			continue
+		var id: int = int(rm["id"])
+		hovered[id] = true
+		var kind: String = String(rm["kind"])
+		var tex: Texture2D = RouteOverlay.sticker_art(StreetNodeState.T_RACK if kind == StreetNodeState.T_BOSS else kind, false)
+		var fx: StickerFx = _fx.get(id) as StickerFx
+		var fresh: bool = fx == null
+		if fresh:
+			fx = StickerFx.new()
+			add_child(fx)
+			_fx[id] = fx
+		fx.set_texture(tex, _tex_rect(cfg, rm))
+		if fresh:
+			fx.hover_enter(get_local_mouse_position())
+	for id: int in _fx.keys():
+		if not hovered.has(id):
+			var gone: StickerFx = _fx[id] as StickerFx
+			gone.set_lifted(false)
+			gone.hover_exit()
+	set_process(not _fx.is_empty())
+
+
+## STFX5: a room was picked (pressed): its sticker lifts.
+func lift_room(id: int) -> void:
+	var fx: StickerFx = _fx.get(id) as StickerFx
+	if fx != null:
+		fx.set_lifted(true)
+
+
+func _process(_delta: float) -> void:
+	var now: Dictionary = {}
+	for id: int in _fx.keys():
+		var fx: StickerFx = _fx[id] as StickerFx
+		var live: bool = fx.state.is_active() or fx.state.is_animating()
+		now[id] = live
+		if not live and not fx.state.hovered:
+			fx.queue_free()
+			_fx.erase(id)
+	if now != _fx_active:
+		_fx_active = now
+		queue_redraw()
+	if _fx.is_empty():
+		set_process(false)
 
 
 ## Netrun E (A-186 3, 4): lays the wax pen for the marks shown: each drawn link a pen stroke in its state's ink (ahead dashed,
@@ -1187,7 +1260,8 @@ func _sticker(cfg: CityConfig, rm: Dictionary) -> void:
 	draw_arc(c, rr, 0.0, TAU, RING_SEGS, NetrunStreetInk.NEXT if hov else NetrunStreetInk.color_of(st), w, true)
 	if hov:
 		draw_arc(c, px * 0.5 + w * HOVER_RING_AT, 0.0, TAU, RING_SEGS, NetrunStreetInk.HOVERED, w, true)
-	if tex != null:
+	var in_fx: bool = _fx.has(int(rm.get("id", -1))) and (_fx[int(rm.get("id", -1))] as StickerFx).state.is_active()
+	if tex != null and not in_fx:
 		var a: float = cfg.zr_b4_cut_sticker_a if cut else 1.0
 		draw_texture_rect(tex, Rect2(c - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(Palette.NO_TINT, a))
 	if cut:

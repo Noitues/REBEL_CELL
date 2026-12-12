@@ -2022,6 +2022,8 @@ func _web_input(e: InputEvent) -> void:
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		var id: int = _room_at(mb.position)
 		if id >= 0:
+			if marks != null:
+				marks.lift_room(id)   # STFX5: the picked room's sticker lifts
 			click_room(id)
 
 

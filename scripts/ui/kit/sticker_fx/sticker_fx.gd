@@ -13,6 +13,8 @@ const PEEL_SHADER := preload("res://shaders/ui/sticker_peel.gdshader")
 const DISSOLVE_SHADER := preload("res://shaders/ui/sticker_dissolve.gdshader")
 const INK := Palette.INK   ## the kit shadow ink (22, 20, 30)
 const SHADOW_TAPS := 9
+## STFX5: frames the painted snapshot waits before it is read back (the viewport renders it a frame or two later; an early read is junk).
+const SNAP_FRAMES := 2
 ## A code-drawn sticker is painted into a transparent viewport this many px larger on every side (its drop shadow, its tape).
 const PAINT_MARGIN := 16.0
 
@@ -140,7 +142,7 @@ func invalidate() -> void:
 func has_art() -> bool:
 	if _rect.size.x <= 1.0 or _rect.size.y <= 1.0:
 		return false
-	if _painter.is_valid() and not _snapshot_ready():
+	if _painter.is_valid() and (not _snapshot_ready() or _image() == null):
 		return false
 	return _tex != null
 
@@ -169,7 +171,7 @@ func _ensure_snapshot() -> void:
 
 
 func _snapshot_ready() -> bool:
-	return _vp != null and _tex != null and Engine.get_frames_drawn() > _snap_frame
+	return _vp != null and _tex != null and Engine.get_frames_drawn() > _snap_frame + SNAP_FRAMES
 
 
 ## The pointer entered the sticker at `local` (this control's space): latches the peel corner.
@@ -223,6 +225,15 @@ func execute() -> bool:
 	return true
 
 
+## STFX5: a driver (the SEND IT playback) sets the run itself: slam clock `ms` since the slap and the dissolve progress `q` (0..1).
+## Deterministic: the same arguments give the same frame. Nothing steps; the fx never takes a press.
+func scrub(ms: float, dissolve_q: float) -> void:
+	_ensure_snapshot()
+	state.reduce_motion = Settings.reduce_motion
+	state.scrub(ms, dissolve_q)
+	_refresh()
+
+
 ## MotionSkip: a motion is running while the slam plays.
 func motion_running() -> bool:
 	return state.phase == StickerFxState.Phase.SLAM
@@ -256,7 +267,7 @@ func _process(delta: float) -> void:
 	_refresh()
 	if was_slam and state.phase == StickerFxState.Phase.DONE:
 		_finish()
-	if not state.is_animating() and not (_painter.is_valid() and not _snapshot_ready() and _vp != null):
+	if not state.is_animating() and not (_painter.is_valid() and _vp != null and not has_art()):
 		set_process(false)
 
 
@@ -305,7 +316,7 @@ func _refresh() -> void:
 			m.set_shader_parameter("corner_sign", corner)
 			m.set_shader_parameter("piece_min", rec["piece_min"])
 			m.set_shader_parameter("peel", peel_v)
-			_peel_params(m)
+			_peel_params(m, float(rec["piece_min"]))
 	if use_dissolve and _image() != null:
 		if _shard_mesh == null:
 			_shard_mesh = StickerBits.bake(_image())
@@ -318,11 +329,11 @@ func _refresh() -> void:
 	_dust.queue_redraw()
 
 
-func _peel_params(m: ShaderMaterial) -> void:
+func _peel_params(m: ShaderMaterial, piece_min: float = 0.0) -> void:
 	var p: Dictionary = StickerFxCfg.section("peel")
 	var back: Dictionary = p.get("back", {}) as Dictionary
 	var paper: Array = back.get("paper", [244, 242, 236]) as Array
-	m.set_shader_parameter("depth_share", float(p.get("depth_share", 0.24)))
+	m.set_shader_parameter("depth_share", StickerFxCfg.fold_share(piece_min))
 	m.set_shader_parameter("radius_share", float(p.get("radius_share", 0.055)))
 	m.set_shader_parameter("view_lift_k", float(p.get("view_lift_k", 0.55)))
 	m.set_shader_parameter("paper", Vector3(float(paper[0]), float(paper[1]), float(paper[2])) / 255.0)
@@ -356,6 +367,8 @@ func _image() -> Image:
 		var raw: Image = _tex.get_image()
 		if raw == null or raw.is_empty():
 			return null
+		if _painter.is_valid() and raw.get_used_rect().size == Vector2i.ZERO:
+			return null   # STFX5: the viewport has not rendered the painted sticker yet (a blank grab would bake no peel): look again next frame
 		_img = raw
 		if _img.is_compressed():
 			_img.decompress()
