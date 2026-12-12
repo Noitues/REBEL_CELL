@@ -56,14 +56,22 @@ const FOOT_H := 40.0
 const CELL_PHOTO := Vector2(180.0, 290.0)
 const CELL_STICKER := Vector2(150.0, 140.0)
 const CELL_POST := Vector2(140.0, 88.0)
+## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
+const CELL_WEAPON := Vector2(150.0, 192.0)
+const WEAPON_SCALE := 0.62
+const WEAPON_TAPE_W := 46.0
+const WEAPON_TAPE_TILT := -4.0
+const WEAPON_NOTE := Vector2(134.0, 42.0)
+const WEAPON_NOTE_TILT := 3.0
+const WEAPON_NOTE_PX := 13
 const CELL_CHIP := Vector2(196.0, 212.0)
 ## The photo's width, the sticker's box, the post-it's size inside its cell, the chip's die (px), the rule post-it's width.
 const PHOTO_W := 140.0
 const STICKER_BOX := Vector2(132.0, 96.0)  # PNC1 (2.5): the fight hand's sticker box (BFightView.CARD) at 1.12, so the die-cut is not stretched
 const POST_SIZE := Vector2(124.0, 52.0)
 ## M11HQ (HQ8): a talent's cell (the wheel kit's look: family spray, stencil picto, name in pen), its spray / picto box, the pen sizes.
-const CELL_TALENT := Vector2(150.0, 142.0)
-const TALENT_ART := 84.0
+const CELL_TALENT := Vector2(150.0, 152.0)
+const TALENT_ART := 100.0
 const TALENT_NAME_PX := 15
 const TALENT_FAMILY_PX := 12
 ## The talent families in page order (the kit's four; OTHER holds a talent with no tag), and the family of a wheel tag.
@@ -73,10 +81,6 @@ const FAMILY_ORDER: Array[String] = ["ATTACK", "DEFEND", "HEAL", "STATUS", FAMIL
 const TAG_FAMILY_JSON := "res://assets/fw/kit/talent_wheel/tag_family.json"
 ## The strings.csv key of the page's title (a label key, not a content id).
 const TITLE_KEY := "ARCHIVE"
-## The spray's blobs: [offset x, offset y, radius] as shares of the art box, painted in the family's paint palette.
-const SPRAY_BLOBS: Array = [[0.0, 0.0, 0.46], [-0.12, -0.1, 0.34], [0.14, 0.12, 0.3]]
-const SPRAY_ALPHA := 0.9
-const SPRAY_DRIP := Vector2(0.06, 0.16)
 const CHIP_DIE := 92.0
 const RULE_W := 210.0
 const RULE_PAD := 12.0
@@ -332,6 +336,8 @@ static func cell_of(k: String, r: Dictionary = {}) -> Vector2:
 			return CELL_PHOTO
 		KIND_TALENTS:
 			return CELL_TALENT
+		KIND_WEAPONS:
+			return CELL_WEAPON
 	return CELL_POST
 
 
@@ -407,7 +413,18 @@ func _turned(ev: StringName, dir: int, change: Callable) -> void:
 ## Lays entry `i` (of the whole kind) as the one whose rule shows.
 func pick(i: int) -> void:
 	picked = i
+	_lift_sticker()
 	_show_rule()
+
+
+## KVG6: the picked weapon's sticker is drawn lifted (hover / select = lift + shadow), the others laid flat.
+func _lift_sticker() -> void:
+	if _book == null or kind != KIND_WEAPONS:
+		return
+	for st: Node in _book.find_children("Sticker", "FwWeaponCard", true, false):
+		var cell: Node = st.get_parent().get_parent()
+		(st as FwWeaponCard).selected = cell != null and cell.name == "Entry_%d" % picked
+		(st as FwWeaponCard).queue_redraw()
 
 
 func _build_page(p: Control) -> void:
@@ -558,6 +575,8 @@ func _entry(r: Dictionary, idx: int, origin: Vector2, c: Vector2) -> Control:
 			cell.add_child(chip)
 		KIND_TALENTS:
 			cell.add_child(_talent_cell(r, c))
+		KIND_WEAPONS:
+			cell.add_child(_weapon_cell(r, c, idx, tilt))
 		_:
 			cell.add_child(_post(r, c, idx, tilt))
 	var st: int = status_of(kind, String(r["id"]))
@@ -599,24 +618,21 @@ func _talent_cell(r: Dictionary, c: Vector2) -> Control:
 	art.position = Vector2((c.x - TALENT_ART) * 0.5, 2.0)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col: Color = family_color(fam)
-	var key: String = PerkArt.key_of(id)
+	var paint: Texture2D = TalentWheelLook.core_paint_texture(fam)
+	var pic: Dictionary = TalentWheelLook.core_picto(id) if TalentWheelLook.has(id) else {}
 	var motif: String = TalentPictograms.key_of(String(r.get("tag", "")))
-	var picto: Texture2D = null
-	if TalentWheelLook.has(id):
-		var pm: Dictionary = (TalentWheelLook.data().get("pictos", {}) as Dictionary).get(key, {}) as Dictionary
-		picto = TalentWheelLook.texture(String(pm.get("png", ""))) if pm.has("png") else null
 	art.draw.connect(func() -> void:
-		var mid: Vector2 = art.size * 0.5
-		for b in SPRAY_BLOBS:
-			art.draw_circle(mid + Vector2(float(b[0]), float(b[1])) * art.size.x, float(b[2]) * art.size.x, Color(col, SPRAY_ALPHA))
-		art.draw_rect(Rect2(mid + Vector2(SPRAY_DRIP.x * art.size.x, art.size.y * 0.3), Vector2(3.0, SPRAY_DRIP.y * art.size.y)), Color(col, SPRAY_ALPHA))
-		var box := Rect2(art.size * 0.12, art.size * 0.76)
-		if picto != null:
-			var k: float = minf(box.size.x / picto.get_width(), box.size.y / picto.get_height())
-			var sz: Vector2 = Vector2(picto.get_width(), picto.get_height()) * k
-			art.draw_texture_rect(picto, Rect2(box.position + (box.size - sz) * 0.5, sz), false)
-		elif not PerkArt.draw(art, id, box):
-			TalentStickerKit.icon(art, motif, box, col, 1.0))
+		# KVG6: the kit's own family fill with its drips (the wheel's core paint), then the kit picto in the wheel's place
+		var k: float = art.size.x / (TalentWheelLook.CORE_CROP * 2.0)
+		if paint != null:
+			art.draw_texture_rect(paint, Rect2(Vector2.ZERO, art.size), false)
+		if not pic.is_empty():
+			var rc: Rect2 = pic["rect"]
+			art.draw_texture_rect(pic["tex"], Rect2((rc.position + Vector2.ONE * TalentWheelLook.CORE_CROP) * k, rc.size * k), false)
+		else:
+			var box := Rect2(art.size * 0.2, art.size * 0.6)
+			if not PerkArt.draw(art, id, box):
+				TalentStickerKit.icon(art, motif, box, col, 1.0))
 	holder.add_child(art)
 	# one line: the name shrinks (never below the family word's size) until it fits the cell's width
 	var npx: int = TALENT_NAME_PX
@@ -630,6 +646,37 @@ func _talent_cell(r: Dictionary, c: Vector2) -> Control:
 	fw.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fw.position = Vector2(4.0, nm.position.y + nm.size.y + 1.0)
 	holder.add_child(fw)
+	return holder
+
+
+## KVG6: a weapon as its NF34-38 die-cut sticker (FwWeaponCard, no price) scaled down and taped on the page; the post-it stays for the handwritten note
+## (rarity and numbers in pen). A weapon the kit has no art for keeps the plain post-it.
+func _weapon_cell(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
+	var id: String = String(r["id"])
+	var res: Resource = gs.RK.weapons.get(id) as Resource
+	if res == null or not FwWeaponCardModel.has_art(id):
+		return _post(r, c, idx, tilt)
+	var holder := Control.new()
+	holder.name = "Weapon_" + id
+	holder.size = c
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card := FwWeaponCard.new()
+	card.name = "Sticker"
+	card.show_price = false
+	card.setup(id, res, gs.RK.cfg, String(r["name"]), 0, 0, idx == picked)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.focus_mode = Control.FOCUS_NONE
+	card.scale = Vector2.ONE * WEAPON_SCALE
+	var cr: Rect2 = card.card_rect()
+	var top: Vector2 = Vector2((c.x - cr.size.x * WEAPON_SCALE) * 0.5, 8.0)
+	card.position = top - cr.position * WEAPON_SCALE
+	holder.add_child(card)
+	var tp: ColorRect = NotebookPieces.tape(WEAPON_TAPE_W, WEAPON_TAPE_TILT)
+	tp.position = Vector2((c.x - WEAPON_TAPE_W) * 0.5, top.y - tp.size.y * 0.5)
+	holder.add_child(tp)
+	var note: Control = NotebookPieces.post_it(String(r["kind"]), WEAPON_NOTE, idx, WEAPON_NOTE_TILT, WEAPON_NOTE_PX)
+	note.position = Vector2((c.x - WEAPON_NOTE.x) * 0.5, top.y + cr.size.y * WEAPON_SCALE - 6.0)
+	holder.add_child(note)
 	return holder
 
 
