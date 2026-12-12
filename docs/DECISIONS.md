@@ -6452,3 +6452,35 @@ Designer's words (answer to "Port those stickers and audit every kit piece again
 - Port: SEND IT, OPERATIVE panel, energy pips from the kit's UI layer (combat plate idle.png), capture vs plate.
 - Audit (read-only): every art kit piece vs what Godot draws, per screen; list never-ported / placeholder / regressed.
 - APPROVED_PLATES: combat row added (idle.png, TO CONFIRM), with the parts superseded by NF28 / NF41.
+
+## 2026-12-11 Orchestrator decisions on the kit-vs-game audit (designer delegated)
+Designer's words (after art-pass docs/handoff/art_fw1/AUDIT_KIT_VS_GAME_2026-12-11.md):
+> I want you to make a decision for each item and whether it should be ported, compromised blend with current, or rejected.  We want a cohesive look but something unique and awesome. Each theme of the corporate and netrunner should be maintained.
+
+Theme rule used for every item: the cell / netrunner side = hand-made zine (spray paint, stencil, stickers, tape, grease
+pen); the corp side = clean, clinical, printed (crisp vector, flat fills, cyan lines, stamps, documents). A piece takes
+the look of the side it belongs to; shared UI takes the cell's look (the player's notebook).
+
+1. SEND IT hit art (splat clusters, glows, dim, white outlines, sparks, rings): PORT. The turn is the core moment
+   (pillar 1). Our hits = the kit's spray splats + drips; corp hits = the kit's clean scan / flash arcs and white
+   outlines (corp side stays crisp). Live, from PAINT_RECIPE §3 rules with the port's seeds (not the stills).
+2. BLOCK / PATCH stickers, TAKEN / LOST stamps: PORT. BLOCK / PATCH = slapped die-cut stickers (cell). TAKEN / LOST =
+   the corp's red ink stamp (BIO2 stamp + torn ring): a stamp is the corp's mark.
+3. Spray stencil on text: BLEND. Only on the cell's side: numbers / icons on OUR wedges and on the player's cards get the
+   f14 spray (patchy, rough edge, light overspray); corp wedges, corp chips and all small numbers (< 24 px) stay crisp
+   for reading. Overspray at half the kit's strength so numbers read at 1x.
+4. Hand cards: BLEND. Unplayable = the kit's wvMute grey (clear at a glance) instead of alpha 0.42; no torn edges. Hover /
+   picked use the weapon-sticker states (lift + shadow; picked = acid #D4FF00 rim on the die-cut), so cards, weapons and
+   talents share one selection language. No StyleBoxFlat box.
+5. Level-up talent pick tiles: PORT the NF32 tray stickers (same sticker as the talent tray), offer card on taped paper.
+6. Implants without art (50 of 64): ART FIRST, then port. Keep the letter chip until then; NF42 makes the 50 with the
+   NF13 recipe.
+7. Archive WEAPONS post-its: BLEND. The archive is the cell's notebook: the weapon sticker (NF34-38, scaled down) stuck
+   on the page with a bit of tape, the post-it kept only for the handwritten note. One weapon look everywhere.
+8. Archive TALENTS procedural spray: PORT the kit fill + drips (same as the wheel).
+9. Pieces with no art (guide overlay + SKIP GUIDE, bench assist panel, boss wheel marks / BARRIER tags / sealed veil,
+   fight end panel + NEW FIGHT, workshop roster slots / locker): ART FIRST, themed: guide = cell grease-pen notes and
+   arrows on tape; bench assist = operative stickers; BARRIER / seal marks = corp (crisp cyan lines, hazard print, the
+   boss document's style); end panel = NF5 end stamp language; roster slots = notebook pockets. Not started; proposed as
+   art rounds.
+Rejected: none. NF14 talent_fill stays retired.
