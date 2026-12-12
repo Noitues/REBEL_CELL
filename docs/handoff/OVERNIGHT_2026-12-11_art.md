@@ -44,3 +44,13 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
   dissolve out; netrun room stickers and clickable title words peel; small stickers get min_fold_px ~18; kraft tag, CRT
   plate, guide note, notebook cover clutter stay non-stickers.
 - STFX5 merged (597169385); kit mirrors min_fold_px / min_fold_cap and "persistent stickers: slam only" (6a43c04ad).
+- STFX6 merged (bf3f53c55): slam-only state, implant peel glyph fix. Port art queue empty.
+- Raid session (local_ba493e29) not running since 04:36, no critic verdict; told the port coordinator. Raid art not
+  started. Idle-time polish: NF46 weak picto redraw (brief 174a55ad2).
+- NF46 done (de8753eda): 7 implant pictos + HAIR TRIGGER redrawn, checks pass; merged in the port (d79aa6a25).
+- Raid session resumed by the port coordinator; RAID_R1 waits on its verdict.
+- Raid fun critic round 3: POSITIVE, 7/10 (borderline; judged from 5 of 11 screenshots). Prototype
+  https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw. RAID_R1 started (4 concepts); a fresh judge scores each round.
+- RAID_R1 done (fw1 6200b304f, art-pass c7608c254, D:/rc_tmp/critic/raid_r1/sheet.png). Critic: A war room 7 (best),
+  B blueprint 7, C street art 5, D collage 7. R2 = A + grafts (B corp ink + LEAKED stamp, D focus polaroid, C hazard
+  road paint) + 3 fixes (physical stakes, contrast, one pinned recap).
