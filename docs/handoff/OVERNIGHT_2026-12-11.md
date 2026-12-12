@@ -26,3 +26,4 @@ Decisions: take the default, log "OVERNIGHT default, designer to confirm" in DEC
 
 ## Heartbeat
 - 21:22 overnight start: PTFIX1 running (5 playtest bugs). Queue KVG1-6 -> IMP1, then art-pass NF45 (SEND IT mottle + shadows, ShareTechMono for Oxanium), NF43 (sticker peel/lift/slam/dissolve), NF44 (guide/assist/boss marks/end panel/roster art) as they land. Art-pass overnight plan: art-pass 51125b6c docs/handoff/OVERNIGHT_2026-12-11_art.md. Raid session: fix + balance round, then up to 3 fun critics.
+- 23:00 merged PTFIX1 (7260c4cea), KVG1 hit art (45f8b187d), KVG2 stickers/stamp (b4066f80c); KVG3 spray stencil running. Art asks: BLOCK/PATCH icon (KVG2, word only now).
