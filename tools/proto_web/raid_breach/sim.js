@@ -8,7 +8,7 @@
 
   // ------------------------------------------------------------------ levers
   const LEVERS = {
-    hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 80,
+    hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 45,
     stackBaseHp: 6, stackHpPerPiece: 2,
     playMs: 450, playMsFast: 225,   // page playback: milliseconds per tick, default and 2x
     brokenReturnPct: 50,   // a broken stack comes back at the next wave break with this % of its max HP
@@ -602,7 +602,8 @@
       if (!left) break;
     }
     if (tick >= LEVERS.maxTicks && !(S.pulls >= LEVERS.pullsToFall)) {
-      for (const u of units) if (!u.dead && !u.pulled) { u.pulled = true; S.pulls++; pullsThis++; S.hq = Math.max(0, S.hq - 1); log.push('t' + tick + ' ' + u.id + ' timeout, pulls intel'); }
+      // A defense that holds until the wave's time runs out has won: the blocked units fall back (no pull).
+      for (const u of units) if (!u.dead && !u.pulled) { u.retreated = true; log.push('t' + tick + ' ' + u.id + ' held off, falls back'); }
     }
     for (const s of stacks) { s.st = {}; s.wall = 0; }
     S.hash = hashLog(S.hash, log);
@@ -617,9 +618,9 @@
     for (const u of units) byId[u.id] = u;
     for (const u of units) {
       let r = roads.find(function (q) { return q.road === u.road; });
-      if (!r) { r = { road: u.road, in: 0, killed: 0, pulled: 0, left: 0 }; roads.push(r); order.push(u.road); }
+      if (!r) { r = { road: u.road, in: 0, killed: 0, pulled: 0, left: 0, heldOff: 0 }; roads.push(r); order.push(u.road); }
       r.in++;
-      if (u.pulled) r.pulled++; else if (u.dead) r.killed++; else r.left++;
+      if (u.pulled) r.pulled++; else if (u.dead) r.killed++; else if (u.retreated) r.heldOff++; else r.left++;
     }
     return { wave: wave, roads: roads,
       broke: broke.map(function (b) {

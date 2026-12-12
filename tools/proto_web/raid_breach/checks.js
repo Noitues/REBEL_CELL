@@ -648,7 +648,7 @@ check('R3 item 4: the recap totals equal the wave log (in, killed, pulled per ro
       const n = Sim.waveCount(S, S.wave), r = Sim.applyMove(S, 'send', true), rc = r.recap;
       ok(rc && S.lastRecap === rc && rc.wave === S.wave - 1, 'recap present');
       let tin = 0, tk = 0, tp = 0, tl = 0;
-      for (const q of rc.roads) { tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left; ok(q.in === q.killed + q.pulled + q.left, 'road row adds up'); }
+      for (const q of rc.roads) { tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left; ok(q.in === q.killed + q.pulled + q.left + (q.heldOff || 0), 'road row adds up'); }
       const killed = {}, brokeIds = [];
       r.log.forEach(function (ln) { let m = /(u\d+)( \w)? destroyed/.exec(ln); if (m) killed[m[1]] = 1; m = /(\S+) BROKEN/.exec(ln); if (m) brokeIds.push(m[1]); });
       ok(tin === n, 'in ' + tin + ' vs ' + n);

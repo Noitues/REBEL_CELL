@@ -356,7 +356,7 @@
     let tin = 0, tk = 0, tp = 0, tl = 0;
     for (const q of recap.roads) {
       tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left;
-      h.push('<div class="sum" data-recap-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: in <b>' + q.in + '</b>, killed <b>' + q.killed + '</b>, pulled <b class="' + (q.pulled ? 'bad' : 'good') + '">' + q.pulled + '</b>' + (q.left ? ', still coming <b>' + q.left + '</b>' : '') + '</div>');
+      h.push('<div class="sum" data-recap-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: in <b>' + q.in + '</b>, killed <b>' + q.killed + '</b>, pulled <b class="' + (q.pulled ? 'bad' : 'good') + '">' + q.pulled + '</b>' + (q.heldOff ? ', held off <b class="good">' + q.heldOff + '</b>' : '') + (q.left ? ', still coming <b>' + q.left + '</b>' : '') + '</div>');
     }
     h.push('<div class="sum" data-recap-total="1">total: in <b>' + tin + '</b>, killed <b>' + tk + '</b>, pulled <b>' + tp + '</b>' + (tl ? ', unfinished ' + tl : '') + '</div>');
     if (recap.broke.length) for (const b of recap.broke) h.push('<div class="sum bad" data-recap-broke="' + esc(b.stack) + '">stack ' + esc(b.stack) + ' broke at tick ' + b.tick + ': ' + (b.byId ? esc(b.byName) + ' ' + b.byId + ' (road ' + b.road + ')' : esc(b.byName)) + '</div>');

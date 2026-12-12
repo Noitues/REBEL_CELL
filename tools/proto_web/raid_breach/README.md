@@ -26,7 +26,7 @@ numbers: `docs/design/raid_breach/PROTO_BRIEF.md`. Plain JS, no npm. No Godot, n
 - Help (sit-out operative) and the one-raid +1 apply to stacks that already have that type. Level 5 x1.5 (round up) is
   applied to each type value after additive bonuses.
 - Shield / Medic / Jammer do small chip damage to a blocking wall (`wallBreakDmg`) so a wall can never stall a wave
-  forever; Shield also hits stacks for 1. A wave stops at `maxTicks`; leftover units then count as pulls.
+  forever; Shield also hits stacks for 1. A wave stops at `maxTicks` (45); units still blocked then fall back (held off, no pull).
 - Walls refill at the start of each wave (stack HP stays damaged). A stack's statuses reset between waves.
 - Status sources (every status is reachable in a raid): our STATUS applies JAM; HACKER talent level 2 = VIRUS or TOXIN instead of JAM, level 4 = EXPOSED or WEAKENED applied on top; MARK = GUNNER talent; THORNS = SAPPER; corp Jammer JAM (HAYWIRE from Heat 75), corp Shield also puts CORRODE on the wall it hits from Heat 75, Boss CORRODE.
 - A roof is a perch only if a legal stack cell is within reach (no trap perches; the overpass-only roofs are gone).
