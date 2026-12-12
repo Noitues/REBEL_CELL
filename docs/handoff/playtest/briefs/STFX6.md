@@ -18,3 +18,14 @@ verb click (slam, stays), a sticker button press, and the implant chip rest + pe
 (tools/run_windowed.py only, muted), every file on disk.
 Stop when: 90 min or 120k context, or the coordinator says pause -> commit, HANDOFF.
 Report: the RESULT block of common.md, <= 10 lines, head sha, the bug's cause, capture paths.
+
+Also (fast tier 2026-12-12 at 15fb60c91, 3287 tests, 3 failing, each fails alone too; all from tonight's merges):
+4. test_no_bare_id_sort: bare .sort() in scripts/ui/b/talent_wheel_view.gd (cells.sort()) and a scripts/ui/fw/fw_we*.gd file
+   (FwWeaponCard) -> IdSort.sort_ids, or a documented non-id sort key.
+5. test_fwb47_fight_stickers :: test_send_it_bake_is_yellow_with_a_cream_rim_and_a_torn_edge: FWB48 replaced the SEND IT
+   bake with the kit's layers; update the test to the NF45 layers (as FWB48 did for the other FWB47 test) or fix the code
+   if the layers lost the yellow / cream rim / torn edge.
+6. test_m11hq_dossier_talents :: test_talent_cells_are_readable_and_nothing_is_clipped: engine error "Invalid access to
+   property or key 'off' on a base object of type 'Dictionary'" (KVG6 core_paint / core_picto or STFX on the dossier
+   talents); fix the cause.
+Done also requires these three passing via `python tools/run_tests.py --select <name>`.
