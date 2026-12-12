@@ -6409,3 +6409,14 @@ After the WS2 capture (port-campaign-b e7508ec54), asked "Next art job: the boss
 - Target: the boss fight's right-hand panel ("PHASE 1 OF 3 / BARRIERS AT 3 . 9 O'CLOCK / A SEAL LASTS 2 TURNS / WHERE
   THE SEALS FALL ... / ABILITIES ... ON", capture D:/rc_tmp/fwb42/cap/autoclave.png) is a block of small-caps text.
   Directions sheet (NF39) in the fight header C language; information carried by visuals, no walls of text.
+
+## 2026-12-11 Designer: boss phase panel = stolen, partially redacted corporate document (NF40)
+Designer's words (answer to "Which boss panel direction: B on the wheel / A clock picture / C calendar card?", sheet
+D:/rc_tmp/critic/nf39/sheet.png):
+> can we try a partially redacted stolen corporate document with the option C diagrams but not stickers since its a corporate document
+
+- Boss panel = a stolen corporate document (memo / spec sheet of the boss rack), partially redacted (black bars),
+  carrying NF39 C's diagrams (phase, barrier clock, the three seal-schedule clocks), printed in the corp's document style.
+- Abilities: no stickers (it is a corporate document): printed entries in the document's own style; a switched-off
+  ability shown in document language.
+- Not: stickers on the document; a wall of text. Render first (NF40), designer picks before any kit.
