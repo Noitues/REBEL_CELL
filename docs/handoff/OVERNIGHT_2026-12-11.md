@@ -1,5 +1,44 @@
 # Overnight 2026-12-11 -> morning 12-12 (port coordinator)
 
+## MORNING REPORT (04:30, read first)
+
+**Open first:**
+- Breach raid prototype v4: https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw (raid design session; its own report and
+  5 overnight defaults are in that session and its DECISIONS).
+- Playtest build `D:/rc_tmp/fwmerge/wt` (port head 225d525d6): every art-pass kit sent so far is in.
+- Captures worth a look: `D:/rc_tmp/fwb46/held_site.png` (boss document), `D:/rc_tmp/ws2/weapons_screen.png` (weapon
+  stickers), `D:/rc_tmp/kvg5/cap/talent_pick_sel0.png` (talent pick), `D:/rc_tmp/stfx6/sheet_title.png` (sticker slam),
+  `D:/rc_tmp/stfx1/hand_card.gif` (peel / lift / slam / dissolve), `D:/rc_tmp/fwb48/parity_sheet.png` (SEND IT vs plate).
+
+**Your three goals:**
+1. Synced art pass: DONE. 17 slices merged overnight, in order: FWB47 SEND IT / OPERATIVE / energy stickers, PTFIX1 the 5
+   playtest bugs, KVG1-6 (live hit art, BLOCK / PATCH stickers + corp stamp, spray stencil on the cell's numbers, hand card
+   states, talent pick, archive pages), IMP1 stickers for all 63 implants, NF44P (guide tape, bench assist sheet, boss
+   marks), STFX1-6 (every sticker peels on hover, lifts on select, slams and dissolves when used; stickers that stay
+   slam only; no outlines anywhere; 37 non-stickers exempted with reasons, reviewed by art-pass), FWB48 (sprayed SEND IT
+   letters, soft shadows), NF46 picto redraws. Fast tier at 15fb60c91: 3287 tests, 3 red, fixed in STFX6.
+2. Working, good raid: the Breach prototype works (47/47 checks, Monte Carlo balance). Fun critic 5 -> 6 -> 7/10, round 3
+   positive but borderline (it looked at 5 of 11 screenshots). Its open gaps are yours: stakes feel low (held with 2 of 5
+   pulls; fall threshold 3-4?), placement is mostly "cover the roads" with rarely a trade-off, information is detail-heavy.
+3. Raid art idea rounds: STARTED after the favorable verdict (art-pass RAID_R1, critic-moderated, ideas / plates only).
+   Results land in art-pass's mailbox / morning summary.
+
+**Not done / caveats:**
+- The raid session stopped once on a shell permission prompt only you can approve; it resumed later.
+- Nothing played end to end in a real campaign since the art pass: worth a 15-minute fight + HQ + raid-free run.
+
+**Defaults taken overnight (answer `1A 2A ...`; no answer = the default stands):**
+1. "Favorable" for the raid critic = a positive verdict and at least 7/10. A (default): keep. B: you set the bar.
+2. Stickers that stay on screen after use (title verbs, sticker buttons) slam but do not dissolve. A: keep. B: dissolve
+   too.
+3. The reward sticker's rarity ring stays, printed inside the die-cut rim. A: keep. B: show rarity another way.
+4. 37 UI pieces are not stickers (plates, tags, notebooks, tape, documents) and do not peel (table in DECISIONS
+   "2026-12-12 STFX4"). A: keep. B: you name ones that should peel.
+
+**Recommended next:** play the Breach prototype first and rule on the critic's three gaps (stakes, trade-offs, info
+load), since the raid art rounds and any Godot port of the Breach build on that. Then a short hands-on pass of the port
+build to judge the new sticker feel (peel / lift / slam) and the audio. The alpha gate's last step is your hands-on pass.
+
 Designer: "Heading to bed. Want to wake to a synced art pass, working good raid, and if a fun critic of the raid pass comes
 back favorable (or after 3 rounds is favorable) then see if you can start some art idea rounds (moderated by critic rounds)
 for how to best visually represent the raid aspect in our game style. We have tokens to use up, so exercise it over night"
