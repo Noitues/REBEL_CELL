@@ -12576,16 +12576,16 @@
    }
   },
   "W_TRIGGER": {
-   "x": -52.5,
-   "y": -54.5,
-   "w": 211,
-   "h": 212,
+   "x": -60.5,
+   "y": -55.0,
+   "w": 234,
+   "h": 217,
    "png": "picto/W_TRIGGER.png",
    "scale": {
-    "core": 0.7143,
-    "r0_0": 0.6925,
-    "r0_1": 0.8493,
-    "r0_2": 0.6925
+    "core": 0.6857,
+    "r0_0": 0.6648,
+    "r0_1": 0.8154,
+    "r0_2": 0.6382
    }
   },
   "W_WRECK": {
@@ -20542,5 +20542,6 @@
   "copy badge (12 cross-trained, CT_*): moved from before the first letter to AFTER the last line. A small separate die-cut sticker (white rim, dark edge, shadow, dark ring with the right half filled), 1.32 x the cap height wide, overlapping the last letter by 10 % of its diameter. On the thin rings it is baked into names/<ID>_<slot>.png on the same arc as the letters (the png is drawn as before, nothing else to draw); names.CT_*.<slot>.badge = {x, y (game px, wheel centre origin), rot_deg (reading direction, clockwise, y down), d_game} is its anchor (information, for a runtime path). The tray png carries it too: tray.names.CT_*.badge_sticker (centre relative to the png anchor, d, png px); the sticker size counts text + badge",
   "thin-ring fit: unchanged machinery (arc raised until no letter is steeper than 80 deg, size shrunk 3 % a step until letters + badge are inside the slot eroded by 8 px, two lines only if >= 1.15 x larger); new floor font_size_game >= 20 (NF19 names ran 23.1..47.2; the longest, CLOSE QUARTERS + badge on r1_1, is 21.4)",
   "unchanged: every other png, fills, flecks, ink, pictos, slots, drips, golden all_filled / half_empty / drag / highlight frames. golden composite_nine_new recomposed (W_TRIGGER -> HAIR TRIGGER, W_EDGE -> SHARP EDGE, W_PATCH -> PATCH KIT and three copies with the badge after the name)"
- ]
+ ],
+ "nf46_changes": "NF46: W_TRIGGER (HAIR TRIGGER) picto redrawn as a lean pistol silhouette with an open trigger-guard window and a thin trigger (was a block at core size); picto/W_TRIGGER.png, pictos.W_TRIGGER (bbox, scale), golden composite_nine_new recomposed"
 }

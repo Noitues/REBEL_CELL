@@ -267,3 +267,6 @@ Sheet `D:/rc_tmp/critic/nf44/sheet.png`. Kit refs `fight_guide`, `bench_assist`,
 ## NF45
 - Shadow for the SEND IT sticker could be a baked soft + hard pair so the slam (NF43) can swap to a tighter contact shadow without a runtime blur.
 - Energy pips as three stickers could peel one by one on spend, reusing sticker_fx.json peel; the ring png has no outline by design.
+
+## NF46
+- Pictos could carry a tiny rule glyph (a +1 or a lock) as a corner mark on the chip so two similar pictos (PARALLAX, GYRO STABILIZER) stay apart without the name; one shared mark set, baked as another layer.
