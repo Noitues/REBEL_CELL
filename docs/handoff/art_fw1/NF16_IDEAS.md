@@ -243,3 +243,8 @@ Sheet `D:/rc_tmp/critic/nf40/sheet.png` (NF39 C | A | B, states, icon row). Code
 - Words on the panel: 16 real words (SOLACE, AUTOCLAVE, SEAL, MEND, NOW, THEN, AFTER, five ability names, OFFLINE) plus codes (RS-7A, FIG 1-3, A1-A5, clock numbers).
 - Icons: 20 thin-line printed icons (all 4 bosses x 5, plus PAPERWORK) in nf40_icons.py; the 15 for BLOOM / WARD / CONSENT are on the sheet. Weak: BUD +1 and SHIELDED (buds) small at 1x; RINSE and SEDATION are the least clear.
 - Kit would need: a Control "document" (paper, letterhead, FIG blocks) with a data model of per-line `revealed` flags (phase reached, ability first fired) and `off`; bar nodes that hide a line and animate lifting; 20 icon textures or a line-icon draw function; 4 clock draws (barrier, NOW / THEN / AFTER); stamp + grease-strike overlay; look A / B as a shader (toner, scan bands) on the same page; rotation and tape / clip props. Panel text from FwBossModel.boss_panel; reveal state needs a new per-fight set in the boss model.
+
+## NF41 boss document panel as a kit (2026-12-11)
+Sheet `D:/rc_tmp/critic/nf41/sheet.png`. Kit `docs/handoff/art_fw1/port/refs/boss_doc/`, README "NF41". Look A, 332 x 408 at (938,179), labels cap >= 10 px, off ability = black bar, no stamp / strike.
+- Fit: 1.5x NF40 would be 357 x 519, taller than the free column (176..595); the doc is 1.4x wide, 1.18x tall by tightening the rows, so type grew instead.
+- Weak spots: the mend bar is a big black slab in phase 1 (x 178..324); FIG 1 / 2 / 3 labels are small grey furniture; the NOW grease ring touches the NOW label; BLOOM / WARD / CONSENT ability ids are not in the model yet.
