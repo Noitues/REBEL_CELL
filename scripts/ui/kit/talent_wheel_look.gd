@@ -289,3 +289,63 @@ static func _key(assign: Dictionary) -> String:
 	for k in ks:
 		parts.append("%s=%s" % [k, key_of(String(assign[k]))])
 	return ",".join(parts)
+
+
+## KVG6: half the side (game px) of the square cut round the wheel centre for one talent's own paint (the core fill is 158 game px wide, its drips hang below).
+const CORE_CROP := 84.0
+static var _core_paints: Dictionary = {}
+
+
+## KVG6: the core slot's family fill with its drips (no picto, no fleck) cut to a (2 x CORE_CROP) game px square about the centre, for a talent drawn alone
+## (the archive's talents page). `family` is a kit family; any other (OTHER) gets the STATUS fill in grey. Cached by family.
+static func core_paint(family: String) -> Image:
+	if _core_paints.has(family):
+		return _core_paints[family]
+	var look: Dictionary = data()
+	var fam: String = family if (look.get("fills", {}) as Dictionary).has(family) else "STATUS"
+	var out: Image = null
+	if (look.get("fills", {}) as Dictionary).has(fam):
+		var fm: Dictionary = look["fills"][fam]["core"]
+		var fill: Image = _img(String(fm["png"]))
+		var canvas: Image = Image.create(CANVAS, CANVAS, false, Image.FORMAT_RGBA8)
+		_put(canvas, fill, float(fm["x"]), float(fm["y"]))
+		var atlas: Image = _img(String(look["drips_rule"]["atlas"]["png"]))
+		for d: Dictionary in slot("core")["drips"]:
+			var k: int = int(d.get("tint", 0))
+			_drip(canvas, atlas, fill, fm, d, k > 0, hue_colour(fam, k) if k > 0 else Vector3.ZERO)
+		var half: int = roundi(CORE_CROP * PNG_PER_GAME)
+		var c: int = CANVAS / 2
+		out = canvas.get_region(Rect2i(c - half, c - half, half * 2, half * 2))
+		if fam != family:
+			out.convert(Image.FORMAT_LA8)
+			out.convert(Image.FORMAT_RGBA8)
+	_core_paints[family] = out
+	return out
+
+
+## KVG6: `core_paint` as a texture (mipmapped), null when the kit is missing.
+static func core_paint_texture(family: String) -> Texture2D:
+	var key: String = "core_paint:" + family
+	if not _textures.has(key):
+		var im: Image = core_paint(family)
+		var t: ImageTexture = null
+		if im != null:
+			var c: Image = im.duplicate()
+			c.generate_mipmaps()
+			t = ImageTexture.create_from_image(c)
+		_textures[key] = t
+	return _textures[key]
+
+
+## KVG6: the kit picto of talent `id` for the core slot as {tex, rect}, rect in game px from the cut's centre; {} when the kit has none.
+static func core_picto(id: String) -> Dictionary:
+	var pm: Dictionary = (data().get("pictos", {}) as Dictionary).get(key_of(id), {}) as Dictionary
+	if not pm.has("png"):
+		return {}
+	var tex: Texture2D = texture(String(pm["png"]))
+	if tex == null:
+		return {}
+	var f: float = float((pm.get("scale", {}) as Dictionary).get("core", 1.0))
+	var cen: Array = slot("core")["picto"]["centre"]
+	var at := Vector2(float(cen[0]) + f * float(pm["x"]), float(cen[1]) + f * float(pm["y"]))
+	return {"tex": tex, "rect": Rect2(at, Vector2(tex.get_width(), tex.get_height()) * f / PNG_PER_GAME)}

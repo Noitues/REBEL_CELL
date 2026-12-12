@@ -32,6 +32,8 @@ var family_text: String = ""
 var need_text: String = ""
 var price_text: String = ""
 var help_text: String = ""
+## KVG6: false in the archive, where the card has no price (the price tag is not drawn).
+var show_price: bool = true
 
 static var _cp: Dictionary = {}
 static var _fill_cache: Dictionary = {}
@@ -162,7 +164,8 @@ func _draw() -> void:
 	_banner(LO)
 	_paper_tag(LO)
 	_badges(LO)
-	_price_tag(LO)
+	if show_price:
+		_price_tag(LO)
 	if need > 0:
 		_poor_strip(K)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
