@@ -35,10 +35,17 @@ func _ready() -> void:
 	var player: FwSenditPlayer = _screen.view.player
 	player.set_process(false)
 	var shots: Array[Image] = []
-	for n in TIMES.size():
-		player.t = TIMES[n]
+	var times: Array[float] = TIMES
+	if String(args.get("times", "")) != "":   ## --times=1.2,3.4: other frames (KVG2: a BLOCK / PATCH sticker, a TAKEN / LOST stamp)
+		times = []
+		for tx: String in String(args["times"]).split(","):
+			times.append(tx.to_float())
+	for n in times.size():
+		player.t = times[n]
 		player._apply()
-		shots.append(await _shot(dir, "%02d_t%s" % [n + 1, str(TIMES[n]).replace(".", "_")]))
+		shots.append(await _shot(dir, "%02d_t%s" % [n + 1, str(times[n]).replace(".", "_")]))
+	for st: Dictionary in ctl.playback.timeline.steps:
+		print("fw_sendit_capture: step ", st["kind"], " ", st.get("type", ""), " t0 ", st["t0"], " t1 ", st["t1"])
 	player.complete_motion()
 	_strip(dir, shots)
 	print("fw_sendit_capture: total ", ctl.playback.timeline.total, " steps ", ctl.playback.timeline.steps.size())
