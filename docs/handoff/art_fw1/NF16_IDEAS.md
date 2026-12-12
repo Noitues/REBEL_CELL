@@ -258,3 +258,8 @@ Sheet `D:/rc_tmp/critic/nf41/sheet.png`. Kit `docs/handoff/art_fw1/port/refs/bos
 - Composite card textures (a combat card is 5-8 separate die-cut pieces in one png) peel only the piece nearest the corner. If the whole card should lift its corner, peel the card plate (the largest component) instead: set `anchor` / `piece_min` from the biggest component; one-line change in the bake.
 - Dissolve could tint a share of the shards with the sticker's family colour (hot additive flash on the first 80 ms) for the "executed" feel; kept out because the brief says the sticker's own pixels.
 - A 3D-ish lift (perspective skew with the drag velocity) is a free upgrade in the peel shader's vertex stage; the 2D tilt shipped.
+
+## NF44 art for the no-art fight / HQ pieces (2026-12-11)
+Sheet `D:/rc_tmp/critic/nf44/sheet.png`. Kit refs `fight_guide`, `bench_assist`, `boss_marks` (README "NF44"); fight end and roster slots are proposals.
+- Weak spots: barrier tag at cap >= 10 px is bigger than today's 10 px tag; the tape fibre streaks read strong at 2x; end button is Anton with bridges, not the real stencil face; roster sleeves keep today's tile image (LOCKER label clipped); locker strip, SAPPER CHARGE tag and dashed outline not redrawn.
+- Ideas: assist plate hint under each plate (tooltip text) as a grease note; sealed wedge turns left as tally marks instead of a number; DEFEAT end = corp coats with a printed "FILED" stamp.

@@ -1,0 +1,27 @@
+{
+ "labels": [
+  {
+   "text": "Play AMP on your ATTACK",
+   "font": "PermanentMarker-Regular.ttf",
+   "px": 17,
+   "cap_px": 12.66,
+   "w": 227.4
+  },
+  {
+   "text": "wedge.",
+   "font": "PermanentMarker-Regular.ttf",
+   "px": 17,
+   "cap_px": 12.66,
+   "w": 55.5
+  },
+  {
+   "text": "SKIP GUIDE",
+   "font": "Anton-Regular.ttf",
+   "px": 12,
+   "cap_px": 10.32,
+   "w": 57.8
+  }
+ ],
+ "base": "guided.png with guide painted out",
+ "note": "recomposed by export_nf44.py from kit files only"
+}

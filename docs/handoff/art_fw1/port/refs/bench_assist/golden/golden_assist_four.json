@@ -1,0 +1,48 @@
+{
+ "labels": [
+  {
+   "text": "BENCH ASSIST",
+   "font": "PermanentMarker-Regular.ttf",
+   "px": 16,
+   "cap_px": 11.92,
+   "w": 115.0
+  },
+  {
+   "text": "Press one, then the wedge it goes on.",
+   "font": "IBMPlexSansCondensed-Medium.ttf",
+   "px": 13,
+   "cap_px": 9.1,
+   "w": 204.0
+  },
+  {
+   "text": "GUNNER",
+   "font": "Anton-Regular.ttf",
+   "px": 19,
+   "cap_px": 16.34,
+   "w": 58.0
+  },
+  {
+   "text": "SAPPER",
+   "font": "Anton-Regular.ttf",
+   "px": 19,
+   "cap_px": 16.34,
+   "w": 57.0
+  },
+  {
+   "text": "HACKER",
+   "font": "Anton-Regular.ttf",
+   "px": 19,
+   "cap_px": 16.34,
+   "w": 57.5
+  },
+  {
+   "text": "FIXER",
+   "font": "Anton-Regular.ttf",
+   "px": 19,
+   "cap_px": 16.34,
+   "w": 41.2
+  }
+ ],
+ "base": "guided.png with guide painted out",
+ "note": "recomposed by export_nf44.py from kit files only"
+}
