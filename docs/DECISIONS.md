@@ -20392,3 +20392,7 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   so sealing a road takes two DEFEND stacks. My reading (to confirm in play): a unit walks its route's lane and, when
   the next cell is walled and the cell beside it in the other lane is open, it steps across (a lane change on the same
   road, not a reroute). Alleys stay one lane.
+- Built (BR6, 38fd6b8a7): 14x14 layouts, two-lane roads, lane change shown as a LANE arrow, two DEFEND stacks seal a
+  road. Rebalanced by heatMult only (1.0 / 0.9 / 2.05 / 3.5 at Heat 25/50/75/100; Heat 50 also has its per-wave
+  1.3-1.5). Best bot clean holds / falls: 68/20, 67/5, 63/10, 66/4 %. Open for the designer: Heat 25 falls stay ~20 %
+  because one defender cannot seal a two-lane road.
