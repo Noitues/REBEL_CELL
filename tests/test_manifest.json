@@ -577,6 +577,10 @@
 			"seconds": 2.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_kvg4_hand_states.gd": {
+			"seconds": 2.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_kvg2_sticker_art.gd": {
 			"seconds": 2.0,
 			"tier": "fast"
