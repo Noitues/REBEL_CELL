@@ -262,7 +262,7 @@ check('talents: reach, MARK, wall, thorns, cure, heal, virus (HACKER tiers) chan
   S.crew[0].talents = ['reach']; ok(Sim.opReach(S.crew[0]) === 2, 'reach talent');
   S.crew[0].talents = ['mark']; Sim.computeEff(S); ok(S.stacks[0].eff.mark === 1, 'mark talent');
   S = scen('square', 25, [{ cls: 'SAPPER', lv: 2, pieces: { DEFEND: 1 }, cell: [1, 2], perch: [1, 1] }]);
-  S.crew[0].talents = ['wall']; Sim.computeEff(S); ok(S.stacks[0].eff.wallMax === 6 + 3, 'wall talent');
+  S.crew[0].talents = ['wall']; Sim.computeEff(S); ok(S.stacks[0].eff.wallMax === Sim.LEVERS.wallPerDefend + Sim.LEVERS.wallTalent, 'wall talent');
   S.crew[0].talents = ['thorns']; Sim.computeEff(S); ok(S.stacks[0].eff.thorns === 2, 'thorns talent');
   S = scen('square', 25, [{ cls: 'HACKER', lv: 2, pieces: { STATUS: 1 }, cell: [1, 2], perch: [1, 1] }]);
   S.crew[0].talents = ['virus']; Sim.computeEff(S);

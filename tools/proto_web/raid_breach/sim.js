@@ -15,7 +15,7 @@
     playMs: 450, playMsFast: 225,   // page playback: milliseconds per tick, default and 2x
     brokenReturnPct: 50,   // a broken stack comes back at the next wave break with this % of its max HP
     attackDmg: 3,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
-    wallPerDefend: 6, wallRegen: 1, healPerValue: 2,
+    wallPerDefend: 12, wallRegen: 1, healPerValue: 2,
     statusInterval: 3, hackerInterval: 2, statusDur: 3, jamMax: 3,
     level5Mult: 1.5, helpBonus: 1,
     perchReach: 1,
