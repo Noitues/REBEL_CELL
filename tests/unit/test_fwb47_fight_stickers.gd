@@ -12,7 +12,7 @@ func _open() -> FwFightView:
 	_screen.bound = false
 	add_child_autofree(_screen)
 	await get_tree().process_frame
-	_screen.start(FwFightController.start("training", 3, "virus", "block", PackedStringArray(), null, {}))
+	_screen.start(FwFightController.start("intake", 3, "virus", "block", PackedStringArray(), null, {}))  ## a normal fight: in the guided "training" fight SEND IT is disabled on forced card steps (PTFIX1 B2)
 	await get_tree().process_frame
 	return _screen.view
 
