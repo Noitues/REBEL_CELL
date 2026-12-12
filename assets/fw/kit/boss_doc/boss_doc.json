@@ -1,0 +1,545 @@
+{
+ "version": "nf41",
+ "look": "NF40 look A (crisp printed memo, two tapes, folded corner) at ~1.4x, every label cap height >= 10 game px; a switched-off ability line is a black bar for the whole fight (no stamp, no grease strike).",
+ "canvas": [
+  1280,
+  720
+ ],
+ "units": "game px at 1x, doc-local (origin = top left of the paper); @2x pngs = same layout, double pixels; Godot owns layout, these are the reference positions (+-2 px, +-4 % size, +-1 deg).",
+ "panel": {
+  "rect": [
+   938,
+   179,
+   332,
+   408
+  ],
+  "rot_deg_ccw": -0.8,
+  "pivot": "centre of the paper",
+  "clear_of": {
+   "wheel_disc": [
+    640,
+    310,
+    252
+   ],
+   "legend": [
+    1020,
+    36,
+    1270,
+    176
+   ],
+   "send_it": [
+    980,
+    595,
+    1212,
+    685
+   ]
+  },
+  "note": "x 938..1270, y 179..587 (paper, before the -0.8 deg turn; tape tops at y ~179, shadow to ~593): right of the wheel (nearest paper edge 305 px from the wheel centre, wheel radius 252), under the legend box (176), above SEND IT (595)."
+ },
+ "fonts": {
+  "mono": "assets/fonts/ShareTechMono-Regular.ttf",
+  "plex": "assets/fonts/IBMPlexSansCondensed-Medium.ttf"
+ },
+ "cap_min_px": 10.0,
+ "cap_ratio": {
+  "mono": 0.7,
+  "plex": 0.7
+ },
+ "colours": {
+  "ink": [
+   22,
+   26,
+   38
+  ],
+  "grey": [
+   104,
+   110,
+   124
+  ],
+  "white": [
+   246,
+   245,
+   240
+  ],
+  "paper": [
+   236,
+   234,
+   226
+  ],
+  "rule": [
+   205,
+   208,
+   214
+  ],
+  "cyan": [
+   34,
+   211,
+   238
+  ],
+  "orange": [
+   255,
+   176,
+   32
+  ],
+  "bar": [
+   6,
+   6,
+   8
+  ]
+ },
+ "bar_9slice": {
+  "file": "bar",
+  "size": [
+   32,
+   32
+  ],
+  "margin": 8,
+  "note": "stretch to any rect; black only; draw 1.5 px past the printed box on each side"
+ },
+ "layout": {
+  "paper": {
+   "file": "paper",
+   "size": [
+    332,
+    408
+   ],
+   "fold": {
+    "file": "fold",
+    "at": [
+     308,
+     384
+    ]
+   },
+   "shadow": {
+    "file": "shadow",
+    "pad": 14,
+    "offset": [
+     1.5,
+     2.5
+    ]
+   }
+  },
+  "letterhead": {
+   "file": "letterhead",
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    332,
+    40
+   ]
+  },
+  "tape": [
+   {
+    "file": "tape_0",
+    "centre": [
+     142,
+     9
+    ],
+    "deg": -6
+   },
+   {
+    "file": "tape_1",
+    "centre": [
+     201,
+     9
+    ],
+    "deg": 5
+   }
+  ],
+  "title": {
+   "font": "plex",
+   "px": 26,
+   "x": 12,
+   "cy": 59,
+   "max_w": 178,
+   "min_px": 15,
+   "colour": "ink",
+   "bind": "boss_name"
+  },
+  "phase": {
+   "files": {
+    "open": "phase_open",
+    "cur": "phase_cur",
+    "barred": "phase_barred"
+   },
+   "x0": 200,
+   "step": 40,
+   "y": 44,
+   "size": 30,
+   "digit": {
+    "font": "mono",
+    "px": 22,
+    "colour_cur": "white",
+    "colour_open": "ink",
+    "cy_off": 15
+   },
+   "dim_line": {
+    "file": "dim_line",
+    "at": [
+     200,
+     78
+    ]
+   },
+   "fig": {
+    "text": "FIG 1",
+    "font": "mono",
+    "px": 15,
+    "colour": "grey",
+    "anchor": "r",
+    "x": 191,
+    "cy": 83
+   }
+  },
+  "rules": [
+   {
+    "id": "r_fig2",
+    "y": 94,
+    "x0": 10,
+    "x1": 322,
+    "w": 0.8,
+    "colour": "grey",
+    "gap": [
+     282,
+     322
+    ]
+   },
+   {
+    "id": "r_fig3",
+    "y": 196,
+    "x0": 10,
+    "x1": 322,
+    "w": 0.8,
+    "colour": "grey",
+    "gap": [
+     282,
+     322
+    ]
+   },
+   {
+    "id": "r_abil",
+    "y": 280,
+    "x0": 8,
+    "x1": 324,
+    "w": 1.6,
+    "colour": "ink",
+    "gap": null
+   }
+  ],
+  "figs": [
+   {
+    "text": "FIG 2",
+    "x": 302,
+    "cy": 94
+   },
+   {
+    "text": "FIG 3",
+    "x": 302,
+    "cy": 196
+   }
+  ],
+  "fig_style": {
+   "font": "mono",
+   "px": 15,
+   "colour": "grey",
+   "anchor": "c"
+  },
+  "barrier": {
+   "face": "clock_face_big",
+   "seg": "clock_seg_big",
+   "centre": [
+    62,
+    142
+   ],
+   "r": 28,
+   "canvas": 76,
+   "callout": {
+    "r": 40,
+    "font": "mono",
+    "px": 15,
+    "colour": "ink"
+   },
+   "bind": "bars (clock numbers, 12 = 0)"
+  },
+  "seal": {
+   "label": {
+    "text": "SEAL",
+    "x": 134,
+    "cy": 128,
+    "font": "mono",
+    "px": 15,
+    "colour": "grey"
+   },
+   "pie": {
+    "file": "seal_pie",
+    "centre": [
+     193,
+     128
+    ]
+   },
+   "boxes": {
+    "file": "life_box",
+    "x0": 216,
+    "step": 34,
+    "cy": 128,
+    "digit": {
+     "text": "1",
+     "font": "mono",
+     "px": 22,
+     "cy_off": 3.5
+    },
+    "max": 3
+   },
+   "bind": "life = b.life[ph-1] + (0 if LONG off else 1): number of boxes"
+  },
+  "mend": {
+   "label": {
+    "text": "MEND",
+    "x": 134,
+    "cy": 170,
+    "font": "mono",
+    "px": 15,
+    "colour": "grey"
+   },
+   "icon": {
+    "file": "icons/autoclave_mend",
+    "centre": [
+     193,
+     170
+    ]
+   },
+   "boxes": {
+    "file": "life_box",
+    "x0": 216,
+    "step": 34,
+    "cy": 170,
+    "digit": {
+     "text": "1",
+     "font": "mono",
+     "px": 22,
+     "cy_off": 3.5
+    },
+    "max": 3
+   },
+   "bar": [
+    178,
+    152,
+    324,
+    188
+   ],
+   "bind": "boxes = b.mend * (1 if MEND off else 2); line exists only when ph >= 2"
+  },
+  "plan": {
+   "rows": [
+    "NOW",
+    "THEN",
+    "AFTER"
+   ],
+   "cx": [
+    56,
+    166,
+    276
+   ],
+   "label_cy": 211,
+   "label": {
+    "font": "mono",
+    "px": 15,
+    "colour": "ink"
+   },
+   "clock_cy": 247,
+   "face": "clock_face_small",
+   "seg": "clock_seg_small",
+   "r": 23,
+   "canvas": 66,
+   "mark_r": 0.58,
+   "marks": [
+    "mark_solid",
+    "mark_ring",
+    "mark_dashed"
+   ],
+   "arrow": {
+    "file": "arrow",
+    "dx": 29,
+    "cy": 247
+   },
+   "bind": "FwBossModel.boss_panel.plan rows 0 / 1 / 2: clock numbers (12 = 0); NOW has a solid mark, THEN a ring, AFTER a dashed ring; the three clocks show the same barrier segments"
+  },
+  "abilities": {
+   "y0": 294,
+   "pitch": 24,
+   "icon_x": 24,
+   "name_x": 46,
+   "name": {
+    "font": "mono",
+    "px": 16,
+    "colour": "ink"
+   },
+   "check": {
+    "file": "check",
+    "tick": "tick",
+    "x": 288
+   },
+   "row_rule": {
+    "x0": 8,
+    "x1": 324,
+    "dy": 12,
+    "colour": "rule",
+    "w": 0.6
+   },
+   "bar": {
+    "x0": 40,
+    "x1": 276,
+    "half_h": 10
+   },
+   "count": 5
+  },
+  "grease": {
+   "phase": {
+    "file": "grease_phase",
+    "on": "live phase box centre"
+   },
+   "clock": {
+    "file": "grease_clock",
+    "on": "NOW clock centre"
+   }
+  }
+ },
+ "icons": [
+  {
+   "boss": "AUTOCLAVE",
+   "slot": "SECOND",
+   "file": "icons/autoclave_second"
+  },
+  {
+   "boss": "AUTOCLAVE",
+   "slot": "LONG",
+   "file": "icons/autoclave_long"
+  },
+  {
+   "boss": "AUTOCLAVE",
+   "slot": "REGROW",
+   "file": "icons/autoclave_regrow"
+  },
+  {
+   "boss": "AUTOCLAVE",
+   "slot": "MEND",
+   "file": "icons/autoclave_mend"
+  },
+  {
+   "boss": "AUTOCLAVE",
+   "slot": "DEFUSE",
+   "file": "icons/autoclave_defuse"
+  },
+  {
+   "boss": "BLOOM",
+   "slot": "BUD +1",
+   "file": "icons/bloom_bud_plus1"
+  },
+  {
+   "boss": "BLOOM",
+   "slot": "FULL HEAL",
+   "file": "icons/bloom_full_heal"
+  },
+  {
+   "boss": "BLOOM",
+   "slot": "SHORT REST",
+   "file": "icons/bloom_short_rest"
+  },
+  {
+   "boss": "BLOOM",
+   "slot": "SHIELDED",
+   "file": "icons/bloom_shielded"
+  },
+  {
+   "boss": "BLOOM",
+   "slot": "DEEP REACH",
+   "file": "icons/bloom_deep_reach"
+  },
+  {
+   "boss": "WARD",
+   "slot": "PATIENT +1",
+   "file": "icons/ward_patient_plus1"
+  },
+  {
+   "boss": "WARD",
+   "slot": "WIDE SPREAD",
+   "file": "icons/ward_wide_spread"
+  },
+  {
+   "boss": "WARD",
+   "slot": "FEWER TRIAGE",
+   "file": "icons/ward_fewer_triage"
+  },
+  {
+   "boss": "WARD",
+   "slot": "SHIELDED",
+   "file": "icons/ward_shielded"
+  },
+  {
+   "boss": "WARD",
+   "slot": "READMISSION",
+   "file": "icons/ward_readmission"
+  },
+  {
+   "boss": "CONSENT",
+   "slot": "SHORT HAND",
+   "file": "icons/consent_short_hand"
+  },
+  {
+   "boss": "CONSENT",
+   "slot": "COPAY",
+   "file": "icons/consent_copay"
+  },
+  {
+   "boss": "CONSENT",
+   "slot": "SEDATION",
+   "file": "icons/consent_sedation"
+  },
+  {
+   "boss": "CONSENT",
+   "slot": "RINSE",
+   "file": "icons/consent_rinse"
+  },
+  {
+   "boss": "CONSENT",
+   "slot": "RESTRAINT",
+   "file": "icons/consent_restraint"
+  },
+  {
+   "boss": "PAPERWORK",
+   "slot": "PAPERWORK",
+   "file": "icons/paperwork"
+  }
+ ],
+ "ability_ids": {
+  "AUTOCLAVE": [
+   "SECOND",
+   "LONG",
+   "REGROW",
+   "MEND",
+   "DEFUSE"
+  ],
+  "note": "the four-wedge model today names only AUTOCLAVE's five (FwBossModel.ABILITIES); BLOOM / WARD / CONSENT use slot order 0..4 of their icon lists until the model names them"
+ },
+ "bind": {
+  "boss_name": "title text; shrink so the advance <= title.max_w, never below title.min_px (cap 10)",
+  "phase": "FwBossModel.boss_panel.title 'PHASE n OF 3' -> n; box i (1-based) is cur when i == n, open when i < n, barred when i > n",
+  "bars": "FwBoss.bars(s, c) as clock numbers (0 -> 12); one cyan segment per bar on the barrier clock and on all three small clocks",
+  "seal_length": "boss_panel.lines[1] 'A SEAL LASTS n TURNS' -> n life boxes",
+  "mend": "boss_panel.lines[2] 'SEALED CORP WEDGES MEND n A TURN' (present only from phase 2) -> n boxes",
+  "plan": "boss_panel.plan rows 0 / 1 / 2 -> marks on the NOW / THEN / AFTER clock at clock numbers",
+  "abilities": "boss_panel.abilities[i]: on -> icon + name + ticked box; not on (a held site switched it off) -> empty box + black bar over icon and name, the whole fight"
+ },
+ "bar_rules": {
+  "barred_until": "phase 2 box, phase 3 box and the mend line are barred until the boss reaches that phase; a lifted bar stays lifted (phase only grows)",
+  "never_barred": [
+   "barrier clock",
+   "seal length",
+   "NOW / THEN / AFTER clocks"
+  ],
+  "off_ability": "ability.on == false: bar over the line for the whole fight; no stamp, no grease strike",
+  "rebel_marks": "orange grease circle on the live phase box and on the NOW clock only"
+ },
+ "words": "SOLACE, RS-7A, the boss name, FIG 1 / 2 / 3, SEAL, MEND, NOW, THEN, AFTER, the five ability names; digits are clock numbers, phase numbers and box counts"
+}

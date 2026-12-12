@@ -501,6 +501,10 @@
 			"seconds": 13.0,
 			"tier": "fast"
 		},
+		"res://tests/unit/test_fwb46_boss_doc.gd": {
+			"seconds": 3.0,
+			"tier": "fast"
+		},
 		"res://tests/unit/test_fwb42_fight_header.gd": {
 			"seconds": 3.0,
 			"tier": "fast"

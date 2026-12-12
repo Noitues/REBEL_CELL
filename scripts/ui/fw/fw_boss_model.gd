@@ -53,7 +53,7 @@ static func slot_at(s: FwState, c: FwContent, pos: int) -> int:
 	return -1
 
 
-## The boss panel of fight `s`: {} outside a boss fight, else {title, lines: [String], plan: String, abilities: [{id, name, on, line, site}]}.
+## The boss panel of fight `s`: {} outside a boss fight, else {title, lines: [String], plan: String, abilities: [{id, name, on, line, site}], phase, bars: [clock numbers], life, mend (0 before phase 2), plan_rows: [[clock numbers]]}.
 static func boss_panel(s: FwState, c: FwContent) -> Dictionary:
 	if s.bz.is_empty() or c.boss == null:
 		return {}
@@ -70,18 +70,27 @@ static func boss_panel(s: FwState, c: FwContent) -> Dictionary:
 		lines.append(TextDb.mark("SEALED CORP WEDGES MEND %d A TURN") % (int(b["mend"]) * (1 if off.has("MEND") else 2)))
 	var plan: Array = FwBoss.boss_plan(s, c, PLAN_ROWS)
 	var rows := PackedStringArray()
+	var plan_clock: Array = []
+	var bar_clock: Array[int] = []
+	for bar in FwBoss.bars(s, c):
+		bar_clock.append(_clock(bar))
 	for r in range(plan.size()):
 		var at := PackedStringArray()
+		var nums: Array[int] = []
 		for slot in plan[r]:
 			at.append(str(_clock(s.pos(int(slot), c.cfg))))
+			nums.append(_clock(s.pos(int(slot), c.cfg)))
 		rows.append("%s  %s" % [_plan_label(r), " · ".join(at)])
+		plan_clock.append(nums)
 	var abil: Array[Dictionary] = []
 	var site_of: Dictionary = {}
 	for site in (b["sites"] as Dictionary).keys():
 		site_of[String((b["sites"] as Dictionary)[site])] = String(site)
 	for id in ABILITIES:
 		abil.append({"id": id, "name": ability_name(id), "on": not off.has(id), "line": ability_line(id), "site": String(site_of.get(id, ""))})
-	return {"title": TextDb.mark("PHASE %d OF 3") % ph, "lines": lines, "plan": "\n".join(rows), "abilities": abil}
+	# FWB46: the same numbers as numbers, for the boss document (phase, barrier clock numbers, seal length, mend boxes, plan rows).
+	return {"title": TextDb.mark("PHASE %d OF 3") % ph, "lines": lines, "plan": "\n".join(rows), "abilities": abil,
+		"phase": ph, "bars": bar_clock, "life": life, "mend": (int(b["mend"]) * (1 if off.has("MEND") else 2)) if ph >= 2 else 0, "plan_rows": plan_clock}
 
 
 static func _plan_label(row: int) -> String:
