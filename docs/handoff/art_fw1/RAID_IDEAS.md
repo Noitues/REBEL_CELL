@@ -163,3 +163,21 @@ ground tiles on the road, thick cyan arrow routes with chevrons, type stickers o
 entries, a "?" W3 entry, a bottom-left stack tray. P2 = the cell's torn kraft zine page framing the right and bottom over the same overhead:
 plan and HQ slips taped on, grease-pen ring on the candidate perch and intel spots, pen arrows, red hatch on the uncovered stretch, tray on
 the bottom strip. Open: whether P2's page should stay in the planning phase only (execution wants the city bare).
+
+## R7 - the corp's blueprint of the real city, a painted grid, big effects (raid_r7)
+Designer: R6 too subtle; "the blueprint view works better than the real renders, blend the two". Frames D:/rc_tmp/critic/raid_r7
+(sheet.png; BPx_plan, BPx_exec, BP1_action), code fw1 tools/art_pipeline/raid/raid_r7_{base,looks,sheet}.py.
+- Base: the capture's depth is saturated (65535), so surrounding building edges are extracted from the render's ink lines and
+  gradients (numpy); the site block is redrawn as vector boxes from json block_prisms (exact). Outside the board is dimmed.
+- Grid (all looks): cell = half a lot. Roads (ground lots within 2 of the block, homography) get checker tint + bright cell
+  lines, ring 1 full, ring 2 faint; roofs get a translucent deck on the json roof planes with perch corner ticks; A-L / 1-10
+  edge coordinates, hazard corners. Roads are 2 cells wide here (spec says ~1 cell; flag for the designer).
+- Effects: stacks = type stickers filling a cell; reach = lime grease-pen hatched cells (roads and roofs); corp routes =
+  red cells with white chevrons per cell (grid lines on top); next wave = big unit plates at road entries; hit = big spray
+  splat + number; intel pull = LEAKED sprayed word + blast rays on the spot cell + fall meter.
+- BP1 dark-blue line (shipped planner palette). BP2 white print (R1 B palette). BP3 blend: night render ~36% under BP1 lines,
+  the block at 62% real; uses BP1's palette (cyan on dark keeps the neon read).
+- Limits: roads are not occluded by neighbouring towers in the 3/4 shot (no usable depth); the roof deck floats on the json
+  roof plane above the vector prisms; action close-up grids the ground only (stack drawn on the roof edge by screen position).
+- My read: BP1 is the crispest and clearest at 1x; BP3 is the 3D-plus-plan blend the designer asked for; BP2 reads cleanest in
+  print but washes out the focus dim.
