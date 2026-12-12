@@ -28,6 +28,9 @@ KVG4 Hand cards: unplayable = the kit's wvMute grey (not alpha 0.42), no torn ed
 NO outline or rim (designer 2026-12-11 "i hate the acid green outline for stickers", standing rule). No StyleBoxFlat. Also
 remove the selected acid rim from the workshop weapon stickers (FwWeaponCard, WS1 / WS2): selected = lift + shadow. Grep
 for any other #D4FF00 / acid rim on a sticker and remove it (the slot-highlight scribble is not a sticker and stays).
+Plus (art-pass answer to KVG2): the slapped BLOCK / PATCH stickers (FwSenditStickerArt) get the wheel's own type icon left
+of the word, in the sticker's ink color: BLOCK = refs/icons wedge_DEFEND_ink (shield), PATCH = wedge_HEAL_ink (plus); svg /
+png1x / png2x in the kit; one icon language, no new art.
 KVG5 Level-up talent pick (scripts/ui/.../talent_pick_panel.gd): offer tiles use the NF32 tray stickers; the card sits on
 taped paper.
 KVG6 Archive: WEAPONS uses the NF34-38 sticker scaled down and taped on the page, the post-it kept only for the handwritten
