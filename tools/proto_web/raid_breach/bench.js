@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Balance tables: per Heat x layout x bot. Fixed seeds. Usage: node bench.js [--seeds n] [--bots random,greedy,smart] [--heat 25] [--layout square]
+// Balance tables: per Heat x layout x bot. Fixed seeds. Usage: node bench.js [--seeds n] [--bots random,greedy,planner,smart] [--heat 25] [--layout square]
 const Sim = require('./sim.js');
 const Bots = require('./bots.js');
 function arg(name, def) { const i = process.argv.indexOf('--' + name); return i >= 0 ? process.argv[i + 1] : def; }
 const N = Number(arg('seeds', 30));
-const bots = arg('bots', 'random,greedy,smart').split(',');
+const bots = arg('bots', 'random,greedy,planner,smart').split(',');
 const heats = arg('heat') ? [Number(arg('heat'))] : [25, 50, 75, 100];
 const layouts = arg('layout') ? [arg('layout')] : Sim.layouts.ORDER;
 

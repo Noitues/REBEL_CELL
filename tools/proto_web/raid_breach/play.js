@@ -5,6 +5,7 @@
 //   node play.js moves <state.json> [word]   every legal move, numbered (optional filter word, e.g. perch, stack, bonus)
 //   node play.js do <state.json> <move number | move text>
 //   node play.js stats                  every unit / class / status stat
+//   node play.js roads --heat 50 --layout L --seed 2   DEV: the roads each of the 3 waves will use (the player only sees the next wave)
 const fs = require('fs');
 const path = require('path');
 const Sim = require('./sim.js');
@@ -67,11 +68,12 @@ function stats() {
   out.push(' ATTACK: value hits per tick, each ' + LV.attackDmg + ' damage, on the unit nearest its intel spot within 1 cell (armor: each hit -armor, min 1)');
   out.push(' DEFEND: wall ' + LV.wallPerDefend + ' per value on its cell, +' + LV.wallRegen + '/tick; units must break it; no DEFEND = no block; walls refill each wave');
   out.push(' HEAL: ' + LV.healPerValue + ' HP per value per tick to the most damaged own stack within 1');
-  out.push(' STATUS: every ' + LV.statusInterval + ' ticks, JAM on a unit within 1');
+  out.push(' STATUS: every ' + LV.statusInterval + ' ticks, JAM on a unit within 1 (HACKER talents change the status)');
   out.push('CLASSES (buff on stacks within the perch reach of 1; level 1 kit; level 3 adds a piece and a second stack; level 5 values x' + LV.level5Mult + ' rounded up):');
   for (const c of Object.keys(Sim.CLASSES)) out.push(' ' + c + ' main ' + Sim.CLASSES[c].main + ', kit ' + JSON.stringify(Sim.CLASSES[c].kit) + ' +1 ' + Sim.CLASSES[c].l3 + ', talents ' + Sim.CLASSES[c].talents.join(' / '));
   out.push(' GUNNER: ATTACK +1; talents reach+1 / ATTACK applies MARK 1.  SAPPER: DEFEND gets THORNS 1; wall +3 / THORNS +1.');
-  out.push(' FIXER: HEAL +1 and heals walls; HEAL also removes JAM / HEAL +1.  HACKER: STATUS every ' + LV.hackerInterval + ' ticks; VIRUS 1 instead of JAM / hits 2 units.');
+  out.push(' FIXER: HEAL +1 and heals walls; HEAL also removes JAM / HEAL +1.  HACKER: STATUS every ' + LV.hackerInterval + ' ticks; level-2 talent VIRUS or TOXIN instead of JAM, level-4 talent EXPOSED or WEAKENED applied on top.');
+  out.push('CORP STATUS SOURCES: Jammer JAM (HAYWIRE from Heat ' + LV.jammerHaywireHeat + '); Shield also puts CORRODE on the wall it hits from Heat ' + LV.shieldCorrodeHeat + '; Boss CORRODE. Each wave draws ' + JSON.stringify(LV.roadsPerWave) + ' road(s) (Heat: roads) from the layout.');
   out.push('STATUSES: JAM skip next action. MARK next hit +n. EXPOSED +n on every damage. WEAKENED -n damage dealt. VIRUS n damage each tick, no healing. TOXIN next heal becomes damage. CORRODE DEFEND cannot rebuild. HAYWIRE hits the nearest thing, either side. THORNS attackers take damage.');
   out.push('Order each tick: status ticks, units enter (1 per tick per entry), our stacks act, corp acts, corp moves (a wall in the next cell is attacked instead), a unit on its intel spot pulls intel and leaves.');
   return out.join('\n');
@@ -92,6 +94,16 @@ function summary(r, S) {
 function main(argv) {
   const cmd = argv[0], f = argv[1];
   if (cmd === 'stats') { console.log(stats()); return 0; }
+  if (cmd === 'roads') {
+    const S = Sim.newRaid({ heat: Number(arg(argv, 'heat', 50)), layout: arg(argv, 'layout', 'L'), seed: Number(arg(argv, 'seed', 1)) });
+    console.log('heat ' + S.heat + ' layout ' + S.layout + ' seed ' + S.seed + ': roads per wave');
+    for (let w = 0; w < LV.waves; w++) {
+      const seen = {};
+      console.log(' wave ' + (w + 1) + ': roads ' + S.roads[w].join(' + '));
+      for (const u of Sim.wavePlan(S, w)) { const k = u.road + u.cls; if (seen[k]) continue; seen[k] = 1; const e = u.path[0], t = u.path[u.path.length - 1]; console.log('    road ' + u.road + ' (' + u.cls + '): enters ' + cellText(e) + ' -> intel ' + cellText(t) + ', ' + u.path.length + ' cells'); }
+    }
+    return 0;
+  }
   if (!cmd || !f) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 8).join('\n')); return 1; }
   if (cmd === 'new') {
     const heat = Number(arg(argv, 'heat')), layout = arg(argv, 'layout');
