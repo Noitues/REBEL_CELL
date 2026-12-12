@@ -24,8 +24,10 @@ fw_sendit_player.gd:286-366.
 KVG3 Spray stencil (f14, PAINT_RECIPE §4) on the cell's side only: numbers and icons on OUR wedges and on the player's
 cards, overspray at half strength. Corp wedges, corp chips and any number under 24 px stay crisp. Readability first: the
 playtest's top complaint was the forecast (PB-B-001 C1); no number may get harder to read (show a before / after crop).
-KVG4 Hand cards: unplayable = the kit's wvMute grey (not alpha 0.42), no torn edges; hover / picked use the weapon-sticker
-states (lift + shadow; picked = acid #D4FF00 rim on the die-cut). No StyleBoxFlat.
+KVG4 Hand cards: unplayable = the kit's wvMute grey (not alpha 0.42), no torn edges; hover / picked = lift + shadow with
+NO outline or rim (designer 2026-12-11 "i hate the acid green outline for stickers", standing rule). No StyleBoxFlat. Also
+remove the selected acid rim from the workshop weapon stickers (FwWeaponCard, WS1 / WS2): selected = lift + shadow. Grep
+for any other #D4FF00 / acid rim on a sticker and remove it (the slot-highlight scribble is not a sticker and stays).
 KVG5 Level-up talent pick (scripts/ui/.../talent_pick_panel.gd): offer tiles use the NF32 tray stickers; the card sits on
 taped paper.
 KVG6 Archive: WEAPONS uses the NF34-38 sticker scaled down and taped on the page, the post-it kept only for the handwritten

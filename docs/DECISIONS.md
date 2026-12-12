@@ -20301,3 +20301,13 @@ other session if need be." PB-B-001 bugs B1 (street view without rooms), B2 (SEN
 B3 (loss screen reads as a win) and B5 (two seeds in the pause menu) go to PTFIX1; none touches the raid. B4 (credits 0 in
 the top bar vs 20 in the workshop) waits for the raid design session's answer on whether the Breach redefines those
 credits. Clarity and design items (C1-C9, D1-D4) stay with the designer.
+
+## 2026-12-11: Sticker interaction, no acid outline (designer via art-pass c73e3cb2, standing rule)
+Designer: "i hate the acid green outline for stickers ... I eant stickers on hover to peel back a corner, on select and
+move to lift, and then execute drop has it slam down and dissolve into bits. Throughout and with every sticker."
+- No sticker gets an outline or rim state anywhere: the hand cards (KVG4), the workshop weapon stickers (WS1 / WS2
+  selected rim removed in KVG4) and SEND IT plus every sticker button (FWB47).
+- Until art kit NF43 (sticker_fx.json + shader, shared by every sticker) lands, hover and select = lift + shadow. When it
+  lands, peel on hover, lift on select and move, slam and dissolve on drop go onto every sticker in one slice.
+- The slot-highlight scribble is not a sticker and stays.
+- Unplayable hand cards keep the kit's wvMute grey.

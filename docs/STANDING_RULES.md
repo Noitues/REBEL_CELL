@@ -18,6 +18,8 @@ new or compacted session starts with them. Keep it under ~60 lines: a ruling tha
 - No black circles, pretty much anywhere; no black grease pen (designer 2026-11-25). Credit costs: red grease pen with a $ ($0, never FREE); sticker RAM cost: cobalt number.
 - Hide or flatten every obstacle between the camera and the subject.
 - Mixed media: stickers for static things and buttons (stickers never go holo); grease pen for paths and marks.
+- Every sticker, everywhere (designer 2026-12-11): hover = a corner peels back; select / move = it lifts; execute /
+  drop = it slams down and dissolves into bits. Never an acid-green (or any) outline on a sticker.
 - No people anywhere in art. No walls of text: the visuals carry the information.
 - A picture is not a hand-off: a look is locked only after it is rebuilt from Godot tools (A-202). Port contract: `docs/process/PORT_CONTRACT.md`.
 
