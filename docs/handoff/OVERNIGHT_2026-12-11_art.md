@@ -54,3 +54,7 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
 - RAID_R1 done (fw1 6200b304f, art-pass c7608c254, D:/rc_tmp/critic/raid_r1/sheet.png). Critic: A war room 7 (best),
   B blueprint 7, C street art 5, D collage 7. R2 = A + grafts (B corp ink + LEAKED stamp, D focus polaroid, C hazard
   road paint) + 3 fixes (physical stakes, contrast, one pinned recap).
+- RAID_R2 done (fw1 91b61ceac, art-pass 231ecec94, D:/rc_tmp/critic/raid_r2/sheet.png): A1 meter on panel, A2 meter
+  pinned on the map, A3 strong blueprint ground. Stand-in block still (real city captures are another projection).
+- Critic R2: A1 7, A2 7 (best, stakes 8 / unique 8), A3 6. No rise over R1 (7): stall count 1 of 2. R3 = A2 + fixes
+  (placement, contrast, 1x load) plus one bold variant R3b (block seen through a torn zine page).
