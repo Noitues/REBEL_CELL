@@ -199,8 +199,6 @@ func _draw() -> void:
 	var rr := Rect2(Vector2.ZERO, size)
 	var off := disabled or (host != null and host.disabled)
 	var left := rr.size.y * TAG_LEFT_K
-	if _hot and not off:
-		draw_rect(rr.grow(3), Color(Palette.CELL_ACID, 0.55))
 	# the string it hangs on (shop.tag_on)
 	draw_line(Vector2(left * 0.25, rr.size.y * 0.5), Vector2(-left * 0.3, -rr.size.y * 0.6), Color(Palette.PAPER, 0.85), 1.2 * s, true)
 	MainframeArt.draw_h3(self, "tag_short" if off else "tag", rr, TAG_LEFT_PX, TAG_RIGHT_PX)

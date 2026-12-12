@@ -231,7 +231,6 @@ func _draw_sticker() -> void:
 			ci.draw_polyline(ring, ink, RARITY_RING_PX * scale_k, true)
 	_draw_rarity_tag(ci, rar, nb, body, scale_k)
 	# PTH1 RW9 (CB10 / CB11): the same dog-ear as the fight hand: the mouse on it folds the corner, a pick opens it (peeled)
-	StickerCorner.draw(ci, shape, StickerCorner.share(look, _hot, 1.0 if selected else 0.0), look.die_cut, look.keyline)
 	var icons: CardIconLook = CardIconLook.shared()
 	CardIcons.draw(ci, icons, k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share, Palette.NO_TINT)
 	var disp: Font = Palette.display()

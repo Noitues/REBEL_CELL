@@ -446,7 +446,7 @@ func _build_carry(s: TakeoverState) -> void:
 	face.size = CARD
 	face.custom_minimum_size = CARD
 	face.texture_filter = CardIcons.MIP_FILTER
-	face.draw.connect(func() -> void: _program_sticker(face, CARD * 0.5, CARD, c, hi, 0.0, look.held_lift, StickerCorner.share(look, true, _peel_t)))
+	face.draw.connect(func() -> void: _program_sticker(face, CARD * 0.5, CARD, c, hi, 0.0, look.held_lift, 0.0))
 	_carry_face = face
 	_cost_pen(face, c, CARD, 0.0)
 	_ghost = DragGhost.new(face)
@@ -944,7 +944,7 @@ func _draw_face(face: Control, hi: int, c: TakeoverCardState, live: bool) -> voi
 		return  # PTS1 CB26: the peeled sticker leaves a bare page (the ghost carries it)
 	var bob: float = 0.0  # PTS1 CB9: stickers at rest do not float
 	var lift: float = look.held_lift * 0.5 if live and hi == _card_hot else 0.0
-	var curl: float = StickerCorner.share(look, live and hi == _card_hot and fs.why_not(c).is_empty(), 0.0)  # PTH1 CB10: hover dog-ears the corner
+	var curl: float = 0.0  # STFX1: no dog-ear; the hover peel is the StickerFx's
 	_program_sticker(face, size * 0.5 + Vector2(0, bob - lift), size, c, hi, _tilt(hi * 7 + 3), lift, curl, live)
 	# PRT1 item 2 (no tooltips): a refused sticker under the pointer says why in one short pencil word at its foot
 	if live and hi == _card_hot and not _never_playable(c):  # PT5b: junk that can never be played has no pencil note
@@ -997,7 +997,6 @@ func _program_sticker(ci: CanvasItem, at: Vector2, size: Vector2, c: TakeoverCar
 	ci.draw_rect(kr, look.keyline)
 	ci.draw_rect(kr, white, false, 1.0)
 	ci.draw_string(Palette.mono(), kr.position + Vector2(4, 14), str(hi + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, look.key_px, white)
-	StickerCorner.draw(ci, shape, curl, look.die_cut, look.keyline)  # PTH1 CB10 / CB11: the one dog-ear (hover, peel)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

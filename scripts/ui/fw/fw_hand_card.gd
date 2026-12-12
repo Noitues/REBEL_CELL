@@ -4,6 +4,7 @@ extends Control
 ## the phase-1 set) shows a plain placeholder face: name, cost, readings, on paper with a kind-coloured rim. A click emits `pressed`
 ## (Signal Up); the card never plays itself. KVG4: a card that cannot be played this turn is the kit's wvMute grey (saturate 0.2, no
 ## fade); picked and hovered cards are lifted with a drop shadow and NO outline or rim (designer 2026-12-11, standing rule).
+## STFX1: the card wears a StickerFx (art NF43): hover peels a corner, a picked card lifts, a played one slams and dissolves (`play_dissolve`).
 
 signal pressed(index: int)
 
@@ -38,6 +39,7 @@ var is_picked: bool = false
 var is_playable: bool = true
 var face: Texture2D = null
 var is_hovered: bool = false
+var fx: StickerFx = null            ## STFX1: the peel / lift / slam / dissolve overlay (it draws the card while it has anything to show)
 
 
 ## Sets the card's data; `tex` = its kit face, null for the placeholder.
@@ -57,6 +59,11 @@ func setup(p_index: int, p_id: String, p_name: String, p_cost: int, p_kind: Stri
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	modulate.a = 1.0
 	material = _mute_material() if not (is_playable or is_picked) else null
+	if fx == null:
+		fx = StickerFx.attach(self)
+		fx.hides_host = false   # the hovered card keeps its own plate behind the baked face
+		fx.visibility_changed.connect(queue_redraw)
+	_sync_fx()
 	if not mouse_entered.is_connected(_on_mouse_entered):
 		mouse_entered.connect(_on_mouse_entered)
 		mouse_exited.connect(_on_mouse_exited)
@@ -104,12 +111,48 @@ func set_hovered(on: bool) -> void:
 		return
 	is_hovered = on
 	z_index = HOVER_Z if on else 0
+	_sync_fx()
+	if fx != null:
+		if on:
+			fx.hover_enter(get_local_mouse_position())
+		else:
+			fx.hover_exit()
 	queue_redraw()
 
 
 ## After the row is rebuilt under a resting mouse: takes the hover if the mouse is over this card.
 func sync_hover() -> void:
 	set_hovered(is_inside_tree() and Rect2(Vector2.ZERO, size).has_point(get_local_mouse_position()))
+
+
+## STFX1: the fx's art, rect, lift and disabled state follow the card (a card without kit art paints its placeholder into the fx).
+func _sync_fx() -> void:
+	if fx == null:
+		return
+	var top: float = 0.0 if is_picked else PICK_LIFT_PX
+	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	var e: Rect2 = hover_rect(r) if is_hovered else r
+	if face != null:
+		fx.set_texture(face, e)
+	else:
+		fx.set_painter(_paint_placeholder, e, 0.0)
+	fx.set_disabled(not (is_playable or is_picked))
+	fx.set_lifted(is_picked)
+
+
+## STFX1: paints the placeholder face into the fx's snapshot (the host's (0, 0) at `origin`).
+func _paint_placeholder(ci: CanvasItem, origin: Vector2) -> void:
+	var top: float = 0.0 if is_picked else PICK_LIFT_PX
+	var r := Rect2(Vector2(0, top), Vector2(CARD_PX, CARD_PX))
+	var e: Rect2 = hover_rect(r) if is_hovered else r
+	ci.draw_set_transform(origin + e.position - r.position * (HOVER_SCALE if is_hovered else 1.0), 0.0,
+			Vector2.ONE * (HOVER_SCALE if is_hovered else 1.0))
+	_draw_placeholder(r, FwWheelSvg.glyphs()["WV"], ci)
+
+
+## STFX1: the played card slams and dissolves; `dissolved` is the fx's.
+func play_dissolve() -> bool:
+	return fx != null and fx.execute()
 
 
 func _on_mouse_entered() -> void:
@@ -148,7 +191,8 @@ func _draw() -> void:
 	if is_hovered:
 		var e: Rect2 = hover_rect(r)
 		draw_set_transform(e.position - r.position * HOVER_SCALE, 0.0, Vector2(HOVER_SCALE, HOVER_SCALE))
-	if is_lifted():
+	var fx_draws: bool = fx != null and fx.visible   # STFX1: the fx draws the card and its shadow while it has anything to show
+	if is_lifted() and not fx_draws:
 		var sh := rounded_rect_poly(Rect2(r.position + SHADOW_OFFSET, r.size), CORNER_PX)
 		draw_colored_polygon(sh, Color(FwKit.BLACK, SHADOW_ALPHA))
 	if face != null:
@@ -157,38 +201,45 @@ func _draw() -> void:
 			pl.bg_color = Color(String(wv["plate"]))
 			pl.set_corner_radius_all(int(CORNER_PX))
 			draw_style_box(pl, r)
-		draw_texture_rect(face, r, false)
-	else:
+		if not fx_draws:
+			draw_texture_rect(face, r, false)
+	elif not fx_draws:
 		_draw_placeholder(r, wv)
 	var mono: Font = FwKit.font_for("IBM Plex Mono", 700)
 	draw_string(mono, r.position + Vector2(6, -4 + KEY_FS), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, KEY_FS, Color(String(wv["dim"])))
 
 
-func _draw_placeholder(r: Rect2, wv: Dictionary) -> void:
+func _draw_placeholder(r: Rect2, wv: Dictionary, ci: CanvasItem = null) -> void:
+	if ci == null:
+		ci = self
 	var rim: Color = Color(String(wv["you"]))
 	match kind:
 		"KIND_NOW":
 			rim = Color(String(wv["corp"]))
 		"KIND_POWER":
 			rim = Color(String(wv["bad"]))
+	# STFX1 (no outline or rim on a sticker): the kind's colour is a filled band on the plate, not a border.
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(String(wv["plate2"]))
-	sb.border_color = rim
-	sb.set_border_width_all(int(RIM_PX))
 	sb.set_corner_radius_all(int(CORNER_PX))
-	draw_style_box(sb, r)
+	ci.draw_style_box(sb, r)
+	var band := StyleBoxFlat.new()
+	band.bg_color = rim
+	band.corner_radius_top_left = int(CORNER_PX)
+	band.corner_radius_top_right = int(CORNER_PX)
+	ci.draw_style_box(band, Rect2(r.position, Vector2(r.size.x, RIM_PX * 2.0)))
 	var title: Font = FwKit.font_for("Bungee")
 	var mono: Font = FwKit.font_for("IBM Plex Mono", 600)
 	var paper := Color(String(wv["paper"]))
-	draw_string(title, Vector2(r.position.x, r.get_center().y + NAME_FS * 0.35), display_name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
+	ci.draw_string(title, Vector2(r.position.x, r.get_center().y + NAME_FS * 0.35), display_name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x,
 			NAME_FS, paper)
 	var uniq := PackedStringArray()
 	for rd: String in readings:
 		if rd != "" and not uniq.has(rd):
 			uniq.append(rd)
 	var line: String = " ".join(uniq)
-	draw_string(mono, Vector2(r.position.x, r.end.y - 18), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, SMALL_FS, Color(String(wv["dim"])))
+	ci.draw_string(mono, Vector2(r.position.x, r.end.y - 18), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, SMALL_FS, Color(String(wv["dim"])))
 	var cp := Vector2(r.end.x - COST_R - 8, r.position.y + COST_R + 8)
-	draw_circle(cp, COST_R, rim)
-	draw_string(mono, cp + Vector2(-COST_R, SMALL_FS * 0.4), str(cost), HORIZONTAL_ALIGNMENT_CENTER, COST_R * 2, SMALL_FS + 2,
+	ci.draw_circle(cp, COST_R, rim)
+	ci.draw_string(mono, cp + Vector2(-COST_R, SMALL_FS * 0.4), str(cost), HORIZONTAL_ALIGNMENT_CENTER, COST_R * 2, SMALL_FS + 2,
 			Color(String(wv["ink"])))
