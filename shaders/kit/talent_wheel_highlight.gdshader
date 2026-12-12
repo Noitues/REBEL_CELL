@@ -10,6 +10,7 @@ uniform sampler2D streak : filter_linear, repeat_enable;
 uniform vec3 acid = vec3(0.8314, 1.0, 0.0);
 uniform float edge_slope = 0.18;
 uniform float hw_scale = 64.0;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 void fragment() {
 	float e = abs(COLOR.r * 2.0 - 1.0);

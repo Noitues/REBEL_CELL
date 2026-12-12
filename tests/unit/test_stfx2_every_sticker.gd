@@ -8,14 +8,17 @@ const CONVERTED: Array[String] = [
 	"res://scripts/ui/kit/sticker_button.gd", "res://scripts/ui/b/b_advance_sticker.gd", "res://scripts/ui/b/talent_wheel_view.gd",
 ]
 
+## STFX3: verb / holo / vinyl stickers wear the kit peel through the VinylSticker they hold (its own fold, grow and lift are gone).
+const VIA_VINYL: Array[String] = ["res://scripts/ui/kit/chrome/verb_sticker.gd", "res://scripts/ui/kit/holo_sticker.gd", "res://scripts/ui/campaign_end/vinyl_button.gd"]
+
 ## Sticker-like scripts not yet on the fx (the STFX2 hand-back lists them); the rest are the screens' own plates, tags, notebooks and canvases.
 const OPEN: Array[String] = [
 	"b_fight_cine", "b_fight_play", "b_icon_row", "b_street_cine", "hand_page", "netrun_b4_marks", "shop_c2_roll", "shop_c2_strip",
-	"talent_offer_tile", "talent_pick_panel", "root_doctrine_layer", "b_reward_sticker", "deck_pocket", "vinyl_button", "fw_card_view",
-	"fw_nf44_text", "fw_sendit_player", "buy_button", "choice_sticker", "closed_notebook", "dog_ear_tab", "glass_panel", "holo_sticker",
+	"talent_pick_panel", "root_doctrine_layer", "deck_pocket", "fw_card_view",
+	"fw_nf44_text", "fw_sendit_player", "buy_button", "closed_notebook", "dog_ear_tab", "glass_panel",
 	"hud_bar", "hud_name_sticker", "kit_state", "kraft_tag", "nudge_arrow", "segment_mark", "send_it_sticker", "settings_icon_chip",
-	"shop_item", "site_marker", "site_marker_view", "sticker_sheet", "terminal_chip", "zine_card", "hold_ring", "verb_sticker",
-	"fx_draw_kit", "fx_sticker_slap", "system_word_sticker", "title_sticker_canvas", "vinyl_sticker", "nb_index_tab", "nb_tab_dock",
+	"shop_item", "site_marker", "site_marker_view", "sticker_sheet", "terminal_chip", "zine_card", "hold_ring",
+	"fx_draw_kit", "fx_sticker_slap", "system_word_sticker", "title_sticker_canvas", "nb_index_tab", "nb_tab_dock",
 	"notebook_cover", "raid_crew_look", "raid_facts_look", "sticker_fx",
 ]
 
@@ -37,7 +40,7 @@ func test_every_sticker_script_has_the_fx_or_is_on_the_open_list() -> void:
 		var head: String = "\n".join(t.split("\n").slice(0, 14)).to_lower()
 		if not (head.contains("sticker") and t.contains("func _draw") and t.contains("class_name")):
 			continue
-		if t.contains("StickerFx") or OPEN.has(p.get_file().get_basename()):
+		if t.contains("StickerFx") or (VIA_VINYL.has(p) and t.contains("VinylSticker")) or OPEN.has(p.get_file().get_basename()):
 			continue
 		stray.append(p)
 	assert_eq(stray, [] as Array[String], "a new sticker needs a StickerFx (hover peel, lift, slam + dissolve; never an outline)")
@@ -48,6 +51,18 @@ func test_converted_classes_attach_the_fx_and_keep_no_lift_of_their_own() -> voi
 		var t: String = FileAccess.get_file_as_string(p)
 		assert_true(t.contains("StickerFx"), "%s wears a StickerFx" % p)
 		assert_false(t.contains("HOT_LIFT") or t.contains("lift_px\"]"), "%s keeps no lift of its own" % p)
+
+
+func test_the_vinyl_sticker_peels_on_hover_with_no_fold_of_its_own() -> void:
+	var v := VinylSticker.new()
+	v.text = "LEAVE"
+	v.shape = VinylSticker.Shape.WORD
+	v.size = Vector2(120, 48)
+	add_child_autofree(v)
+	v.set_state(VinylSticker.State.HOVER)
+	assert_eq(v.peel_back, 0.0, "no shader fold on hover")
+	assert_eq(v.scale, Vector2.ONE, "no grow on hover")
+	v.set_state(VinylSticker.State.REST)
 
 
 func test_weapon_card_wears_the_fx_and_selection_lifts_it() -> void:

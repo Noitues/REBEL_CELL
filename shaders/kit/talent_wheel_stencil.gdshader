@@ -27,6 +27,7 @@ uniform vec2 sh_off = vec2(8.0, 6.0);
 uniform float sh_sigma = 4.0;
 uniform float sh_alpha = 0.38;
 uniform float on = 0.0;
+#include "res://shaders/lib/rc_common.gdshaderinc"
 
 varying vec2 lp;
 

@@ -22,6 +22,8 @@ const COMPACT_W := 110.0
 ## EV1: the rarities that get a frame ring (common, starter and junk have the tag only), the ring's width and the tag's smallest text px.
 const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
 const RARITY_RING_PX := 3.0
+## STFX3: how far inside the body's edge (the die-cut's white rim lies outside it) the ring is printed.
+const RARITY_INSET_PX := 2.0
 ## FWB15b: a four-wedge card id has no BCardData; the sticker then shows the kit card face (the same baked face as the fight hand) inside
 ## the sticker's own tilt, shadow, selection loop and cost pen. The face's share of the sticker body (its paper border is part of the face).
 const FW_FACE_SHARE := 1.25
@@ -50,6 +52,9 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	_paint.size = p_size
 	_paint.draw.connect(_draw_sticker)
 	add_child(_paint)
+	fx = StickerFx.attach(self)
+	fx.set_painter(_paint_at, Rect2((p_size - p_size * BODY_SHARE) * 0.5, p_size * BODY_SHARE), BODY_MARGIN)
+	fx.visibility_changed.connect(_paint.queue_redraw)
 	# PTS1 RW13: the cost is a circled grease-pen number over the sticker's corner, never printed on its face
 	var dl: DefaceLook = DefaceLook.shared()
 	var corner: Vector2 = -p_size * BODY_SHARE * 0.5 + Vector2.ONE * dl.cost_dot_px * 0.4
@@ -58,6 +63,12 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	mouse_entered.connect(func() -> void: _set_hot(true))
 	mouse_exited.connect(func() -> void: _set_hot(false))
 	return self
+
+
+## STFX3: the sticker's overlay (hover peels a corner, a pick lifts it, a play slams and dissolves it).
+var fx: StickerFx = null
+## The snapshot's margin round the body (the tilt, the die-cut rim and the shadow).
+const BODY_MARGIN := 28.0
 
 
 func _ready() -> void:
@@ -71,6 +82,8 @@ func _bake_fw_face() -> void:
 	if tex == null or not is_inside_tree():
 		return
 	fw_face = tex
+	if fx != null:
+		fx.invalidate()
 	if _paint != null:
 		_paint.queue_redraw()
 
@@ -78,6 +91,8 @@ func _bake_fw_face() -> void:
 ## Re-reads `selected` (the page set it) and redraws.
 func set_selected(on: bool) -> void:
 	selected = on
+	if fx != null:
+		fx.set_lifted(on)
 	if _paint != null:
 		_paint.queue_redraw()
 
@@ -135,7 +150,7 @@ func rarity_word() -> String:
 
 
 ## The corner tag: the rarity word on its ink, at the body's upper left.
-func _draw_rarity_tag(ci: Control, rar: String, nb: NotebookLook, body: Vector2, scale_k: float) -> void:
+func _draw_rarity_tag(ci: CanvasItem, rar: String, nb: NotebookLook, body: Vector2, scale_k: float) -> void:
 	if size.x < COMPACT_W * 0.5:
 		return
 	var f: Font = Palette.mono()
@@ -149,6 +164,11 @@ func _draw_rarity_tag(ci: Control, rar: String, nb: NotebookLook, body: Vector2,
 
 func _set_hot(on: bool) -> void:
 	_hot = on
+	if fx != null:
+		if on:
+			fx.hover_enter(get_local_mouse_position())
+		else:
+			fx.hover_exit()
 	if _paint != null:
 		_paint.queue_redraw()
 
@@ -176,19 +196,26 @@ func _plate_text() -> String:
 
 
 func _draw_sticker() -> void:
+	if fx != null and fx.visible:
+		return   # the StickerFx shows the sticker (peeled, lifted, dissolving)
+	_paint_at(_paint, Vector2.ZERO)
+
+
+## STFX3: paints the sticker at rest onto `ci` (the paint layer, or the StickerFx's snapshot) with this control's (0, 0) at `origin`.
+## Hover is a peel and a pick a lift (StickerFx), never a lift of its own; the rarity ring is printed art on the body.
+func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	var look: DefaceLook = DefaceLook.shared()
 	var nb: NotebookLook = NotebookLook.shared()
-	var lift: float = nb.sticker_lift_px if selected else (nb.sticker_lift_px * 0.4 if _hot else 0.0)
+	var lift: float = 0.0
 	var body: Vector2 = size * BODY_SHARE
 	var shape: PackedVector2Array = DefaceDraw.silhouette(look.kind_shape(d.kind if d != null else ""), body)
-	var ci: Control = _paint
 	var scale_k: float = clampf(size.x / 180.0, 0.4, 1.0)  # a mini sticker keeps its border in proportion
 	var border: float = look.die_cut_for(look.name_px) * nb.sticker_border_k * scale_k
 	var outline: Array = Geometry2D.offset_polygon(shape, border, Geometry2D.JOIN_ROUND)
 	# r3: the soft shadow the vinyl lays on the paper (it grows and falls away as the sticker lifts)
 	var pick_k: float = nb.sticker_pick_scale if selected else 1.0  # r4: the pick reads first
 	var turn: float = deg_to_rad(tilt_deg() + (nb.sticker_pick_tilt if selected else 0.0))
-	ci.draw_set_transform(size * 0.5, turn, Vector2.ONE * pick_k)
+	ci.draw_set_transform(origin + size * 0.5, turn, Vector2.ONE * pick_k)
 	var sh_off: Vector2 = nb.sticker_shadow_offset * scale_k + Vector2(0, lift * 0.5)
 	var n_sh: int = maxi(1, nb.sticker_shadow_passes)
 	for i in (0 if fw_data != null else n_sh):   # FWB15b: a kit face carries its own die-cut shadow
@@ -200,7 +227,7 @@ func _draw_sticker() -> void:
 			for v in p:
 				moved.append(v + sh_off)
 			ci.draw_colored_polygon(moved, sc)
-	ci.draw_set_transform(size * 0.5 + Vector2(0, -lift), turn, Vector2.ONE * pick_k)
+	ci.draw_set_transform(origin + size * 0.5, turn, Vector2.ONE * pick_k)
 	if fw_data != null:   # FWB15b: the kit face stands in for the silhouette, icon, name and plate (it carries its own paper die-cut)
 		if fw_face != null:
 			var side_px: float = minf(body.x, body.y) * FW_FACE_SHARE
@@ -221,11 +248,13 @@ func _draw_sticker() -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
-	# EV1 (C8): the card's rarity as a frame (uncommon and up: a pen-weight ring in the rarity's ink round the die-cut) and a corner tag
+	# STFX3: the card's rarity ring is printed art INSIDE the die-cut rim, on the body (it peels and dissolves with the sticker); nothing
+	# hugs the outer edge. Uncommon and up; the corner tag below says the word.
 	var rar: String = rarity_word()
 	if RARITY_FRAMED.has(rar):
 		var ink: Color = nb.rarity_ink(rar)
-		for p in outline:
+		var inset: float = (RARITY_RING_PX * 0.5 + RARITY_INSET_PX) * scale_k
+		for p in Geometry2D.offset_polygon(shape, -inset, Geometry2D.JOIN_ROUND):
 			var ring: PackedVector2Array = p
 			ring.append(p[0])
 			ci.draw_polyline(ring, ink, RARITY_RING_PX * scale_k, true)

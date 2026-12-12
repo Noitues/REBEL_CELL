@@ -45,17 +45,28 @@ func is_lit() -> bool:
 
 
 func _draw() -> void:
+	if fx != null and fx.visible:
+		return   # the StickerFx shows the plate (peeled)
+	_paint(self, Vector2.ZERO)
+
+
+## STFX3: the sticker's overlay (hover peels a corner of the plate; no lit plate, no outline).
+var fx: StickerFx = null
+const FX_MARGIN_PX := 44.0
+
+
+## Paints the plate and its number at rest onto `ci` with this control's (0, 0) at `origin`.
+func _paint(ci: CanvasItem, origin: Vector2) -> void:
 	var b := get_parent() as Button
 	var off := b != null and b.disabled
-	var hot := is_lit()
-	var r := Rect2(Vector2.ZERO, size)
+	var r := Rect2(origin, size)
 	var k := r.size.y / ART_BODY_H
 	var art := r.grow_individual(ART_PAD.x * k, ART_PAD.y * k, ART_PAD.z * k, ART_PAD.w * k)
-	MainframeArt.draw_h3(self, "plate_hover" if hot else "plate", art, ART_LEFT, ART_RIGHT, Color(Palette.NO_TINT, 0.55) if off else Palette.NO_TINT)
+	MainframeArt.draw_h3(ci, "plate", art, ART_LEFT, ART_RIGHT, Color(Palette.NO_TINT, 0.55) if off else Palette.NO_TINT)
 	var f := Palette.display()
 	var fs := roundi(WORDS_PX * 1.4 * minf(text_scale, WORDS_MAX_SCALE))
 	var tab := Rect2(Vector2.ZERO, Vector2(TAB_W * minf(text_scale, WORDS_MAX_SCALE), r.size.y))
-	HighContrast.draw_text(self, f, Vector2(tab.position.x, tab.get_center().y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), str(number), HORIZONTAL_ALIGNMENT_CENTER, tab.size.x, fs, Palette.INK)
+	HighContrast.draw_text(ci, f, Vector2(tab.position.x, tab.get_center().y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), str(number), HORIZONTAL_ALIGNMENT_CENTER, tab.size.x, fs, Palette.INK)
 
 
 func _notification(what: int) -> void:
@@ -69,6 +80,15 @@ func _notification(what: int) -> void:
 
 func _set_hot(on: bool) -> void:
 	_hot = on
+	if fx == null:
+		fx = StickerFx.attach(self)
+		fx.visibility_changed.connect(queue_redraw)
+		fx.set_painter(_paint, Rect2(Vector2.ZERO, size), FX_MARGIN_PX)
+	fx.set_rect(Rect2(Vector2.ZERO, size).grow(FX_MARGIN_PX))
+	if on and is_lit():
+		fx.hover_enter(get_local_mouse_position())
+	else:
+		fx.hover_exit()
 	queue_redraw()
 
 

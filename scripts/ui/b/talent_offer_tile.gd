@@ -8,18 +8,22 @@ signal chosen
 const PAD := 8.0
 const GAP := 4.0
 const K := 0.36  ## local px per kit png px (2x game px at 0.5; smaller so a whole offer sits in the list)
-const LIFT_CHOSEN := 5.0
-const LIFT_HOVER := 2.0
 const IDLE_SHADOW_SCALE := 0.45  ## idle shadow = the kit's drag shadow at this share of its offset and blur
 const FALLBACK_PX := 15
+const STICKER_MARGIN_PX := 12.0
 
 var ids: PackedStringArray = PackedStringArray()
 var names: PackedStringArray = PackedStringArray()
 var on: bool = false:
 	set(v):
 		on = v
+		_fx_sync()
 		queue_redraw()
-var _hover: bool = false
+var _hover: bool = false:
+	set(v):
+		_hover = v
+		_fx_sync()
+var _fx: Array[StickerFx] = []  ## STFX3: one overlay per sticker (hover peels it, the chosen entry lifts)
 var _pos: Array[Rect2] = []  ## per sticker: its box in local px
 
 
@@ -52,6 +56,31 @@ func setup(p_ids: PackedStringArray, p_names: PackedStringArray, width: float) -
 	return self
 
 
+## STFX3: the stickers wear the kit fx: made when the tile is first hovered or chosen.
+func _fx_sync() -> void:
+	if (_hover or on) and _fx.is_empty():
+		for i in ids.size():
+			if not TalentWheelUi.has(ids[i]):
+				_fx.append(null)
+				continue
+			var fx: StickerFx = StickerFx.attach(self)
+			fx.hides_host = false
+			fx.visibility_changed.connect(queue_redraw)
+			var id: String = ids[i]
+			var at: Vector2 = _pos[i].get_center()
+			var spec: Dictionary = _shadow_spec(false)
+			fx.set_painter(func(ci: CanvasItem, origin: Vector2) -> void: TalentWheelUiItem.draw(ci, id, origin + at, K, 0.0, spec), _pos[i], STICKER_MARGIN_PX)
+			_fx.append(fx)
+	for fx in _fx:
+		if fx == null:
+			continue
+		fx.set_lifted(on)
+		if _hover:
+			fx.hover_enter(get_local_mouse_position())
+		else:
+			fx.hover_exit()
+
+
 func _gui_input(ev: InputEvent) -> void:
 	var mb := ev as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -69,10 +98,11 @@ func _shadow_spec(lifted: bool) -> Dictionary:
 
 
 func _draw() -> void:
-	var lifted: bool = on or _hover
-	var lift: float = LIFT_CHOSEN if on else (LIFT_HOVER if _hover else 0.0)
-	var spec: Dictionary = _shadow_spec(lifted)
+	var lift: float = 0.0   # STFX3: the lift is the kit's (StickerFx)
+	var spec: Dictionary = _shadow_spec(false)
 	for i in ids.size():
+		if i < _fx.size() and _fx[i] != null and _fx[i].visible:
+			continue
 		var rc: Rect2 = _pos[i]
 		var at: Vector2 = rc.get_center() - Vector2(0.0, lift)
 		if not (TalentWheelUi.has(ids[i]) and TalentWheelUiItem.draw(self, ids[i], at, K, 0.0, spec)):
