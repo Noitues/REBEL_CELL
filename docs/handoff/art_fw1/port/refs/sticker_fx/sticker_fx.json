@@ -6,8 +6,10 @@
  "peel": {
   "corner_rule": "the corner is picked on hover ENTER and latched until hover EXIT: the TOP-RIGHT corner when the cursor entered in the right half of the sticker's rect, the TOP-LEFT corner when it entered in the left half. Keyboard / pad focus: always top-right (what StickerCorner draws today). Never a bottom corner (hand cards overlap along their bottom, the shop shelf and the tray clip it).",
   "corners": ["tr", "tl"],
-  "depth_share": 0.38,
-  "depth_note": "fold line distance from the corner measured along the 45 degree diagonal into the sticker: 0.38 of min(w, h) of the die-cut piece the anchor sits on (connected opaque component of the alpha) at full peel",
+  "body_min_area_share": 0.25,
+  "body_note": "a multi-piece sticker (combat card, weapon sticker with tag and price) peels as ONE: the BODY is every connected opaque piece of the alpha with area >= 25 % of the largest (flattened into one mask); the corner anchor is the body pixel nearest the latched rect corner and the peel is sized to the body bbox. Small detached bits (chevron, cost number, chips) whose centroid is inside the body bbox and not beyond the anchor (fold distance t >= 0) ride along whole (flap or body by their centroid's fold distance); the others stay put. A bit never peels alone.",
+  "depth_share": 0.24,
+  "depth_note": "fold line distance from the corner measured along the 45 degree diagonal into the sticker: 0.24 of min(w, h) of the body bbox at full peel",
   "radius_share": 0.055,
   "radius_note": "curl cylinder radius; the sheet rolls over it (theta = u / R up to pi), then lies back flat over the body at height 2R",
   "view_lift_k": 0.55,

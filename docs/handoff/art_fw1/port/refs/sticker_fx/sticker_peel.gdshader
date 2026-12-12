@@ -11,9 +11,12 @@ uniform int pass_mode = 0;
 uniform vec2 rect_size = vec2(100.0);   // px of the sticker rect
 uniform vec2 anchor_px = vec2(100.0, 0.0); // opaque pixel nearest the latched corner (baked at import)
 uniform float corner_sign = -1.0;       // -1 = top-right (fold direction heads left-down), +1 = top-left
-uniform float piece_min = 100.0;        // min(w, h) of the die-cut component at the anchor (baked at import)
+uniform float piece_min = 100.0;        // min(w, h) of the BODY bbox (big pieces flattened; baked at import)
+// Riding bits (small pieces inside the body bbox, centroid fold distance >= 0) must peel WHOLE: bake a per-vertex
+// COLOR.r = the piece's centroid fold distance t_c (px) for them (the body: -1 = use own t) and use it in vertex() for the
+// `t < s` test only (mapping still uses the vertex's own t). Bits beyond the anchor (t_c < 0) are not in the flap mesh.
 uniform float peel : hint_range(0.0, 1.0) = 0.0;
-uniform float depth_share = 0.38;
+uniform float depth_share = 0.24;
 uniform float radius_share = 0.055;
 uniform float view_lift_k = 0.55;
 uniform vec3 paper : source_color = vec3(0.957, 0.949, 0.925);
@@ -32,10 +35,11 @@ void vertex() {
 	vec2 d = normalize(vec2(corner_sign, 1.0));
 	vec2 pe = vec2(-d.y, d.x);
 	float t = dot(p - anchor_px, d);
+	float t_sel = COLOR.r >= 0.0 ? COLOR.r : t; // riding bit: its centroid t decides flap vs body
 	float v = dot(p - anchor_px, pe);
 	float s = peel * depth_share * piece_min;
 	float R = radius_share * piece_min;
-	v_flap = (t < s && peel > 0.0001) ? 1.0 : 0.0;
+	v_flap = (t_sel < s && peel > 0.0001) ? 1.0 : 0.0;
 	v_theta = 0.0;
 	v_flat = 0.0;
 	if (v_flap > 0.5) {
