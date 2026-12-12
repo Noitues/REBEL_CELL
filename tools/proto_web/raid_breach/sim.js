@@ -22,8 +22,10 @@
     mark: 1, virus: 1, toxin: 1, exposed: 1, weakened: 1, thornsBase: 1, wallTalent: 3, thornsTalent: 1,
     shieldCorrodeHeat: 75,   // from this Heat the Shield also puts CORRODE on the wall it hits
     jammerHaywireHeat: 75,   // from this Heat the Jammer applies HAYWIRE instead of JAM
+    multiSpotHeat: 50,     // from this Heat each wave's routes end at 2 or more different intel spots
     roadsPerWave: { 25: 1, 50: 2, 75: 2, 100: 2 },   // roads (approach lanes) each wave draws from the layout's pool
     heatMult: { 25: 1.0, 50: 1.2, 75: 1.4, 100: 1.6 },
+    waveMult: { 25: [1, 1, 1.1], 50: [1, 1.15, 1.05], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
     crewLevels: { 25: [1, 2], 50: [3, 3], 75: [2, 4], 100: [3, 5] }
   };
@@ -51,8 +53,8 @@
   const CLASS_ORDER = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER'];
   // Authored strike profile per Heat mark: roads used, and the 3 waves (unit letters, spawn order).
   const HEATS = {
-    25: { waves: ['BBB', 'BBBB', 'BBBBBS'] },
-    50: { waves: ['BBBM', 'BBBJS', 'BBBBMJ'] },
+    25: { waves: ['BBBB', 'BBBBB', 'BBBBBB'] },
+    50: { waves: ['BBBM', 'BBBM', 'BBBBMJ'] },
     75: { waves: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'] },
     100: { waves: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
   };
@@ -215,8 +217,20 @@
   function addOp(S, op) {
     S.crew.push(op);
     const k = op.kit;
-    S.stacks.push(mkStack(op.id, 0, clone(k)));
-    if (op.lv >= 3) S.stacks.push(mkStack(op.id, 1, {}));
+    const sp = defaultSplit(op);
+    S.stacks.push(mkStack(op.id, 0, sp[0]));
+    S.stacks.push(mkStack(op.id, 1, sp[1]));
+  }
+  /** Level 3+ kits start SPLIT into two stacks (the player may merge back); lower levels have one stack and an empty B.
+   *  The pieces are dealt in turn (main type first), so both stacks do something. */
+  function defaultSplit(op) {
+    const k = op.kit, a = {}, b = {};
+    if (op.lv < 3 || op.cls === 'BOT') return [clone(k), {}];
+    const main = CLASSES[op.cls].main, list = [];
+    const order = TYPES.slice().sort(function (x, y) { return (y === main ? 1 : 0) - (x === main ? 1 : 0) || (k[y] || 0) - (k[x] || 0) || TYPES.indexOf(x) - TYPES.indexOf(y); });
+    for (const t of order) for (let i = 0; i < (k[t] || 0); i++) list.push(t);
+    list.forEach(function (t, i) { const d = i % 2 ? b : a; d[t] = (d[t] || 0) + 1; });
+    return [a, b];
   }
   /** New raid. opts: heat, layout, seed, credits, hq. Crew rolled from the seed. */
   function newRaid(opts) {
@@ -229,7 +243,7 @@
     const n = LEVERS.defenders[heat], lr = LEVERS.crewLevels[heat];
     const S = { v: 1, seed: seed, heat: heat, layout: layout, hq: opts.hq == null ? LEVERS.hqMax : opts.hq, pulls: 0,
       wave: 0, phase: 'plan', result: null, credits: opts.credits == null ? LEVERS.creditsDefault : opts.credits,
-      bought: { bot: false, boost: null, car: false }, car: null, closed: null, shifted: false,
+      bought: { bot: false, boost: null, car: false }, car: null, closed: null, shifted: false, wavePulls: [],
       crew: [], stacks: [], sit: null, hash: 2166136261, roads: waveRoads(layout, heat, seed) };
     for (let i = 0; i <= n; i++) {
       const cls = order[i % 4], lv = lr[0] + Math.floor(rng() * (lr[1] - lr[0] + 1));
@@ -250,12 +264,30 @@
       if (cur.length === k) { sets.push(cur.slice()); return; }
       for (let i = start; i < ids.length; i++) { cur.push(ids[i]); rec(i + 1, cur); cur.pop(); }
     })(0, []);
-    const out = [];
+    const out = [], H = HEATS[heat];
+    // from LEVERS.multiSpotHeat a wave's units must end at two or more DIFFERENT intel spots, so one choke point never covers it
+    function endSpots(set, w) {
+      const ends = {};
+      for (let i = 0; i < H.waves[w].length; i++) {
+        const U = UNITS[H.waves[w][i]], road = set[i % set.length];
+        const closed = H.closeAfterWave != null && w >= H.closeAfterWave && road === L.closeRoute;
+        const p = routePath(layoutId, road, U.cls, closed ? 'detour' : 'base', H.moveIntelAfterWave != null && w >= H.moveIntelAfterWave);
+        if (p) ends[key(p[p.length - 1])] = 1;
+      }
+      return Object.keys(ends).length;
+    }
     for (let w = 0; w < LEVERS.waves; w++) {
       let cand = sets.filter(function (s) { return !out.length || s.join() !== out[w - 1].slice().sort().join(); });
+      if (heat >= LEVERS.multiSpotHeat) {
+        const two = function (s) { return endSpots(s, w) >= 2 || endSpots(s.slice().reverse(), w) >= 2; };   // the order decides which units take which road
+        let c3 = cand.filter(two);
+        if (!c3.length) c3 = sets.filter(two);   // repeating the previous wave's roads beats one choke point
+        if (c3.length) cand = c3;
+      }
       if (HEATS[heat].closeAfterWave === w) { const c2 = cand.filter(function (s) { return s.includes(L.closeRoute); }); if (c2.length) cand = c2; }
       const pickS = cand[Math.floor(rng() * cand.length)].slice();
       for (let i = pickS.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = pickS[i]; pickS[i] = pickS[j]; pickS[j] = t; }
+      if (heat >= LEVERS.multiSpotHeat && endSpots(pickS, w) < 2 && endSpots(pickS.slice().reverse(), w) >= 2) pickS.reverse();
       out.push(pickS);
     }
     return out;
@@ -277,7 +309,7 @@
   // ------------------------------------------------------------------ waves
   function wavePlan(S, w) {
     const H = HEATS[S.heat], str = H.waves[w], roads = S.roads[w];
-    const mult = LEVERS.heatMult[S.heat], units = [], perEntry = {};
+    const mult = LEVERS.heatMult[S.heat] * LEVERS.waveMult[S.heat][w], units = [], perEntry = {};
     for (let i = 0; i < str.length; i++) {
       const kind = str[i], U = UNITS[kind], road = roads[i % roads.length];
       const detoured = routeDetoured(S, road, U.cls);
@@ -385,12 +417,12 @@
     const units = wavePlan(S, S.wave).map(function (u) {
       const U = UNITS[u.kind];
       return { id: u.id, kind: u.kind, def: U, path: u.path, i: 0, hp: u.hp, maxHp: u.hp, spawn: u.spawn, in: false, dead: false,
-        pulled: false, st: {}, mv: 0, cd: 0, skip: false };
+        road: u.road, pulled: false, st: {}, mv: 0, cd: 0, skip: false };
     });
     const stacks = S.stacks.filter(function (s) { return !s.out && s.cell; });
     for (const s of stacks) { s.wall = s.eff.wallMax; s.st = {}; s.timer = 0; }
     if (pre) pre(units, stacks);
-    const log = [], frames = [], dmgBy = {};
+    const log = [], frames = [], dmgBy = {}, broke = [];
     let tick = 0, pullsThis = 0, evs = [];
     // per-tick board events for the page playback (hit flashes, floating numbers, bursts); only recorded when frames are wanted
     function EV(o) { if (withFrames) evs.push(o); }
@@ -424,7 +456,7 @@
       E(who + ' hits ' + s.id + ' ' + (base) + ' wall ' + s.wall + ' hp ' + Math.max(0, s.hp));
       if (src && s.eff.thorns > 0 && !src.dead) { src.hp -= s.eff.thorns; credit(s.id, s.eff.thorns); EV({ k: 'hit', side: 'corp', tg: src.id, at: pos(src).slice(), n: s.eff.thorns, thorns: 1 }); E(s.id + ' thorns ' + s.eff.thorns + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
       if (src && stN(s, 'THORNS') > 0 && !src.dead) { src.hp -= stN(s, 'THORNS'); credit(s.id, stN(s, 'THORNS')); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
-      if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); EV({ k: 'broke', tg: s.id, at: s.cell.slice() }); }
+      if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); broke.push({ stack: s.id, tick: tick, by: who }); EV({ k: 'broke', tg: s.id, at: s.cell.slice() }); }
     }
     function dmgOf(att, base) { return Math.max(1, base - stN(att, 'WEAKENED')); }
     function unitsNear(c, n) {
@@ -447,7 +479,7 @@
         const v = stN(ent, 'VIRUS');
         if (v > 0) {
           ent.hp -= v; E(ent.id + ' VIRUS ' + v); EV({ k: 'hit', side: ent.def ? 'corp' : 'ours', tg: ent.id, at: (ent.def ? pos(ent) : ent.cell).slice(), n: v, virus: 1 });
-          if (ent.hp <= 0) { if (ent.def) { ent.dead = true; E(ent.id + ' destroyed'); } else { ent.out = true; ent.wall = 0; E(ent.id + ' BROKEN'); } }
+          if (ent.hp <= 0) { if (ent.def) { ent.dead = true; E(ent.id + ' destroyed'); } else { ent.out = true; ent.wall = 0; E(ent.id + ' BROKEN'); broke.push({ stack: ent.id, tick: tick, by: 'VIRUS' }); } }
         }
         for (const nm of STATUS_TIMED) if (ent.st[nm]) { ent.st[nm].t--; if (ent.st[nm].t <= 0) delete ent.st[nm]; }
       }
@@ -574,7 +606,53 @@
     }
     for (const s of stacks) { s.st = {}; s.wall = 0; }
     S.hash = hashLog(S.hash, log);
-    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy };
+    const recap = makeRecap(S.wave, units, broke);
+    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy, recap: recap };
+  }
+
+  /** Post-wave recap data: per road in / killed / pulled / left (the raid ended first), the stacks that broke and what
+   *  broke them (a unit id and kind, or VIRUS), and the units that pulled with their paths (for the board highlight). */
+  function makeRecap(wave, units, broke) {
+    const byId = {}, roads = [], order = [];
+    for (const u of units) byId[u.id] = u;
+    for (const u of units) {
+      let r = roads.find(function (q) { return q.road === u.road; });
+      if (!r) { r = { road: u.road, in: 0, killed: 0, pulled: 0, left: 0 }; roads.push(r); order.push(u.road); }
+      r.in++;
+      if (u.pulled) r.pulled++; else if (u.dead) r.killed++; else r.left++;
+    }
+    return { wave: wave, roads: roads,
+      broke: broke.map(function (b) {
+        const m = /^(u\d+)/.exec(b.by), src = m ? byId[m[1]] : null;
+        return { stack: b.stack, tick: b.tick, by: b.by, byId: src ? src.id : null, byKind: src ? src.kind : null, byName: src ? src.def.name : b.by === 'VIRUS' ? 'VIRUS' : b.by,
+          road: src ? src.road : null };
+      }),
+      pulled: units.filter(function (u) { return u.pulled; }).map(function (u) { return { id: u.id, kind: u.kind, road: u.road, path: u.path.map(function (c) { return c.slice(); }) }; }) };
+  }
+  /** Per-road numbers of a wave (stats, no outcome): incoming units, total HP, damage per tick, and what the placed stacks
+   *  covering the road add (a stack covers a road when it stands on or beside a cell of a route on it): damage per tick, walls. */
+  function roadStats(S, w) {
+    w = w == null ? S.wave : w;
+    computeEff(S);
+    const plan = wavePlan(S, w), out = [];
+    for (const u of plan) {
+      let r = out.find(function (q) { return q.road === u.road; });
+      if (!r) { r = { road: u.road, units: 0, hp: 0, dmg: 0, cells: {}, ends: {}, covering: [], coverDmg: 0, coverWalls: 0 }; out.push(r); }
+      r.units++; r.hp += u.hp; r.dmg += UNITS[u.kind].dmg;
+      for (const c of u.path) r.cells[key(c)] = 1;
+      r.ends[key(u.path[u.path.length - 1])] = 1;
+    }
+    for (const r of out) {
+      for (const s of S.stacks) {
+        if (!s.cell || s.out) continue;
+        let near = false;
+        for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (r.cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) { near = true; break; }
+        if (!near) continue;
+        r.covering.push(s.id); r.coverDmg += s.eff.v.ATTACK * LEVERS.attackDmg; r.coverWalls += s.eff.wallMax;
+      }
+      delete r.cells;
+    }
+    return out;
   }
 
   function endWave(S) {
@@ -682,8 +760,9 @@
       S.car = m.cell;
     } else if (m.kind === 'send') {
       const r = playWave(S, withFrames);
+      S.wavePulls.push(r.pulls); S.lastRecap = r.recap;
       endWave(S);
-      return { ok: true, log: r.log, frames: r.frames, pulls: r.pulls, ticks: r.ticks, sent: true };
+      return { ok: true, log: r.log, frames: r.frames, pulls: r.pulls, ticks: r.ticks, sent: true, recap: r.recap };
     }
     return { ok: true, log: [] };
   }
@@ -696,13 +775,13 @@
 
   // ------------------------------------------------------------------ stats shown to the player (corp included)
   /** Every stat of a corp unit kind at a Heat, as numbers plus one status line. */
-  function unitStats(kind, heat) {
+  function unitStats(kind, heat, w) {
     const D = UNITS[kind], st = [];
     if (D.heal) st.push('heals ' + D.heal + ' every ' + D.healEvery + ' tick' + (D.healEvery > 1 ? 's' : ''));
     if (D.statusEvery) st.push((kind === 'J' && heat >= LEVERS.jammerHaywireHeat ? 'HAYWIRE' : D.status) + ' every ' + D.statusEvery + ' ticks');
     if (kind === 'S' && heat >= LEVERS.shieldCorrodeHeat) st.push('CORRODE on the wall it hits');
     if (D.dmg === 0) st.push('chips a blocking wall ' + LEVERS.wallBreakDmg);
-    return { name: D.name, hp: Math.ceil(D.hp * LEVERS.heatMult[heat]), dmg: D.dmg, armor: D.armor, moveEvery: D.moveEvery, cls: D.cls, status: st.join('; ') || 'none' };
+    return { name: D.name, hp: Math.ceil(D.hp * LEVERS.heatMult[heat] * LEVERS.waveMult[heat][w || 0]), dmg: D.dmg, armor: D.armor, moveEvery: D.moveEvery, cls: D.cls, status: st.join('; ') || 'none' };
   }
   /** Incoming wave totals: units, total HP, damage per tick (sum of the units' damage). No outcome is predicted. */
   function waveSummary(S, w) {
@@ -773,5 +852,5 @@
     applyStatus: applyStatus, opById: opById, pendingTalents: pendingTalents, opReach: opReach, sumPieces: sumPieces,
     splitOptions: splitOptions, hashLog: hashLog, layouts: LAY, spots: spots, endsAtFirstSpot: endsAtFirstSpot,
     waveRoads: waveRoads, talentOptions: talentOptions, unitStats: unitStats, waveSummary: waveSummary,
-    stackSummary: stackSummary, threat: threat, threatBucket: threatBucket };
+    stackSummary: stackSummary, roadStats: roadStats, threat: threat, threatBucket: threatBucket };
 });

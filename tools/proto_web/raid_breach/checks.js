@@ -301,7 +301,7 @@ check('re-place keeps damage; a broken stack stays out during its wave and canno
 });
 check('5 pulls in one raid end it: the site falls and HQ pays one per pull', function () {
   const S = scen('square', 25, []);
-  Sim.applyMove(S, 'send'); ok(S.pulls === 3 && S.phase === 'plan' && S.hq === 17, 'wave 1: 3 pulls, got ' + S.pulls);
+  Sim.applyMove(S, 'send'); ok(S.pulls === 4 && S.phase === 'plan' && S.hq === 16, 'wave 1: 4 pulls, got ' + S.pulls);
   Sim.applyMove(S, 'send');
   ok(S.pulls === 5 && S.phase === 'over' && S.result.fell && !S.result.held, 'site should fall at 5, pulls ' + S.pulls);
   ok(S.hq === 15, 'HQ 20 - 5 = 15, got ' + S.hq);
@@ -453,7 +453,7 @@ check('item 4b: corp Shield puts CORRODE on the wall it hits from Heat 75 (not b
 });
 check('item 4c: the Jammer applies HAYWIRE instead of JAM from Heat 75 (JAM before)', function () {
   const wall = [{ pieces: { DEFEND: 2 }, cell: [3, 2] }];
-  const at = function (heat) { const S = scen('square', heat, wall); S.wave = 1; return Sim.playWave(S, true, only(['J'])); };
+  const at = function (heat) { const S = scen('square', heat, wall); S.wave = 2; return Sim.playWave(S, true, only(['J'])); };
   ok(at(75).log.some(function (l) { return /u\d+ HAYWIRE on o1a/.test(l); }), 'Heat 75 Jammer never applied HAYWIRE');
   ok(!at(75).log.some(function (l) { return /u\d+ JAM on o1a/.test(l); }), 'Heat 75 Jammer must not apply JAM');
   ok(at(50).log.some(function (l) { return /u\d+ JAM on o1a/.test(l); }), 'Heat 50 Jammer applies JAM');
@@ -523,7 +523,7 @@ check('a wave never starts with nothing to place: after every wave break at ever
   ok(waves > 100, 'too few waves played: ' + waves);
   console.log('        (' + waves + ' wave breaks checked, ' + broke + ' waves with a broken stack)');
 });
-check('Heat 25 wave 3 has 6 units (one road per wave stays); other waves unchanged', function () {
+check('Heat 25 waves are 4 / 5 / 6 units (one road per wave stays)', function () {
   ok(Sim.HEATS[25].waves[2].length === 6, 'wave 3 length ' + Sim.HEATS[25].waves[2].length);
   ok(Sim.LEVERS.roadsPerWave[25] === 1, 'one road per wave at Heat 25');
   for (const l of LAYS) { const S = Sim.newRaid({ heat: 25, layout: l, seed: 4 }); ok(S.roads.every(function (r) { return r.length === 1; }), 'one road per wave ' + l); S.wave = 2; ok(Sim.wavePlan(S, 2).length === 6, 'wave plan 6'); }
@@ -573,6 +573,94 @@ check('wave frames carry board events: hits with a number and a position, pulls,
   ok(pulls === r.pulls && r.frames[r.frames.length - 1].hq === S.hq, 'pull events and final HQ match the result');
   const plain = Sim.playWave(scen('square', 25, [{ pieces: { DEFEND: 1, ATTACK: 1 }, cell: [1, 2] }]), false);
   ok(JSON.stringify(plain.log) === JSON.stringify(r.log), 'events change nothing about the rules');
+});
+
+// ---------------------------------------------------------------- R3 items
+check('R3 item 1a: level 3+ kits start SPLIT in two stacks (both do something, pieces sum to the kit); merging back gives one stack', function () {
+  let split = 0, lo = 0;
+  for (const h of HEATS) for (const l of LAYS) for (const seed of [1, 2, 3, 4, 5]) {
+    const S = Sim.newRaid({ heat: h, layout: l, seed: seed });
+    for (const op of S.crew) {
+      const mine = S.stacks.filter(function (s) { return s.op === op.id; });
+      const tot = {}; mine.forEach(function (s) { for (const t of Sim.TYPES) tot[t] = (tot[t] || 0) + (s.pieces[t] || 0); });
+      for (const t of Sim.TYPES) ok((tot[t] || 0) === (op.kit[t] || 0), 'pieces of ' + op.id + ' sum to the kit (' + t + ')');
+      const live = mine.filter(function (s) { return Sim.sumPieces(s.pieces) > 0; });
+      if (op.lv >= 3) { ok(live.length === 2, op.cls + ' L' + op.lv + ' starts with ' + live.length + ' stack(s)'); split++; }
+      else { ok(live.length === 1, 'low level has one stack'); lo++; }
+    }
+    const op = S.crew.find(function (o) { return o.lv >= 3; });
+    if (op) {
+      const m = Sim.legalMoves(S, 'split').filter(function (q) { return q.kind === 'split' && q.op === op.id && Sim.sumPieces(q.pieces) === 0; })[0];
+      ok(m, 'a merge-back move exists');
+      ok(Sim.applyMove(S, m.text).ok, 'merge applies');
+      ok(S.stacks.filter(function (s) { return s.op === op.id && Sim.sumPieces(s.pieces) > 0; }).length === 1, 'merged to one stack');
+    }
+  }
+  ok(split > 20 && lo > 5, 'both cases seen ' + split + '/' + lo);
+});
+check('R3 item 1b: from Heat 50 every wave\'s units end at 2 or more DIFFERENT intel spots (closure and moved spot included); Heat 25 keeps one road', function () {
+  let waves = 0;
+  for (const h of [50, 75, 100]) for (const l of LAYS) for (let seed = 1; seed <= 25; seed++) {
+    const S = Sim.newRaid({ heat: h, layout: l, seed: seed }), H = Sim.HEATS[h];
+    for (let w = 0; w < 3; w++) {
+      S.wave = w;
+      S.closed = H.closeAfterWave != null && w >= H.closeAfterWave ? Sim.board(l).layout.closeRoute : null;
+      S.shifted = H.moveIntelAfterWave != null && w >= H.moveIntelAfterWave;
+      const ends = {}; Sim.wavePlan(S, w).forEach(function (u) { ends[key(u.path[u.path.length - 1])] = 1; });
+      ok(Object.keys(ends).length >= 2, h + '/' + l + ' seed ' + seed + ' wave ' + (w + 1) + ' ends at ' + Object.keys(ends).join(' '));
+      waves++;
+    }
+  }
+  ok(waves === 3 * 4 * 25 * 3, 'waves checked ' + waves);
+});
+check('R3 item 2: the raid keeps pulls per wave (sum = total pulls), and the retuned waves rise to wave 3 (unit HP x waveMult)', function () {
+  for (const h of HEATS) {
+    const S = Sim.newRaid({ heat: h, layout: 'square', seed: 3 }); Bots.playRaid(S, 'greedy', Sim.mulberry32(3));
+    ok(S.wavePulls.length >= 1 && S.wavePulls.reduce(function (a, b) { return a + b; }, 0) === S.pulls, 'wavePulls ' + S.wavePulls + ' vs ' + S.pulls);
+    ok(Sim.LEVERS.waveMult[h].length === 3, 'waveMult has one entry per wave');
+    const T = Sim.newRaid({ heat: h, layout: 'square', seed: 3 });
+    const hp = [0, 1, 2].map(function (w) { return Sim.waveSummary(T, w).hp; });
+    ok(hp[2] >= hp[0], 'wave 3 carries at least the HP of wave 1 at Heat ' + h + ': ' + hp);
+  }
+});
+check('R3 item 3: per-road numbers equal the wave plan (units, HP, damage), and cover the stacks that stand on or beside the road', function () {
+  for (const h of HEATS) for (const l of LAYS) {
+    const S = Sim.newRaid({ heat: h, layout: l, seed: 5 });
+    Bots.greedyBrief(S); Bots.greedyPlace(S, false);
+    const rs = Sim.roadStats(S, 0), ws = Sim.waveSummary(S, 0);
+    ok(rs.reduce(function (a, r) { return a + r.units; }, 0) === ws.n && rs.reduce(function (a, r) { return a + r.hp; }, 0) === ws.hp && rs.reduce(function (a, r) { return a + r.dmg; }, 0) === ws.dmg, 'road totals = wave totals ' + h + '/' + l);
+    for (const r of rs) {
+      const cells = {}; Sim.wavePlan(S, 0).filter(function (u) { return u.road === r.road; }).forEach(function (u) { u.path.forEach(function (c) { cells[key(c)] = 1; }); });
+      const cov = S.stacks.filter(function (s) { if (!s.cell || s.out) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) return true; return false; });
+      ok(cov.length === r.covering.length, 'covering stacks of road ' + r.road + ': ' + cov.length + ' vs ' + r.covering.length);
+      ok(r.coverDmg === cov.reduce(function (a, s) { return a + s.eff.v.ATTACK * Sim.LEVERS.attackDmg; }, 0) && r.coverWalls === cov.reduce(function (a, s) { return a + s.eff.wallMax; }, 0), 'cover numbers');
+    }
+  }
+  const E = Sim.newRaid({ heat: 50, layout: 'square', seed: 5 });
+  ok(Sim.roadStats(E, 0).every(function (r) { return r.covering.length === 0 && r.coverDmg === 0; }), 'nothing placed: nothing covers any road');
+});
+check('R3 item 4: the recap totals equal the wave log (in, killed, pulled per road; broken stacks and who broke them)', function () {
+  let waves = 0, brokeN = 0;
+  for (const h of HEATS) for (const l of LAYS) for (const seed of [1, 2, 3]) for (const bot of ['random', 'planner']) {
+    const S = Sim.newRaid({ heat: h, layout: l, seed: seed }), rng = Sim.mulberry32(seed);
+    while (S.phase !== 'over') {
+      if (bot === 'random') Bots.randomPlan(S, rng); else Bots.plannerPlan(S);
+      const n = Sim.waveCount(S, S.wave), r = Sim.applyMove(S, 'send', true), rc = r.recap;
+      ok(rc && S.lastRecap === rc && rc.wave === S.wave - 1, 'recap present');
+      let tin = 0, tk = 0, tp = 0, tl = 0;
+      for (const q of rc.roads) { tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left; ok(q.in === q.killed + q.pulled + q.left, 'road row adds up'); }
+      const killed = {}, brokeIds = [];
+      r.log.forEach(function (ln) { let m = /(u\d+)( \w)? destroyed/.exec(ln); if (m) killed[m[1]] = 1; m = /(\S+) BROKEN/.exec(ln); if (m) brokeIds.push(m[1]); });
+      ok(tin === n, 'in ' + tin + ' vs ' + n);
+      ok(tp === r.pulls && rc.pulled.length === r.pulls, 'pulled ' + tp + ' vs ' + r.pulls);
+      ok(tk === Object.keys(killed).length - rc.pulled.filter(function (p) { return killed[p.id]; }).length, 'killed ' + tk + ' vs log ' + Object.keys(killed).length);
+      ok(rc.broke.map(function (b) { return b.stack; }).join() === brokeIds.join(), 'broken stacks ' + rc.broke.map(function (b) { return b.stack; }) + ' vs log ' + brokeIds);
+      for (const b of rc.broke) { ok(b.byName && (b.byId || b.by === 'VIRUS' || /haywire/.test(b.by)) , 'who broke ' + b.stack + ' ' + JSON.stringify(b)); brokeN++; }
+      for (const p of rc.pulled) ok(Sim.layouts.LAYOUTS[l] && p.path.length > 1 && Sim.board(l).ch(p.path[p.path.length - 1]) !== '', 'pulled path');
+      waves++;
+    }
+  }
+  ok(waves > 100 && brokeN > 0, 'waves ' + waves + ' breaks ' + brokeN);
 });
 
 // ---------------------------------------------------------------- 10 page smoke (DOM-free)
@@ -638,6 +726,51 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
   }
   ok(errors.length === 0, 'console errors: ' + errors.join('; '));
   ok(seen.thr > 0 && seen.flash > 0 && seen.num > 0 && seen.pull > 0 && seen.hq > 0 && seen.clear > 0 && seen.esc > 0, 'playback features seen: ' + JSON.stringify(seen));
+  // R3 page items: per-road numbers, recap, scrub, no spoiler, own threat tint
+  {
+    el('heat').value = '100'; el('layout').value = 'square'; el('seed').value = '2'; el('credits').value = '7'; el('fast').checked = false; el('x2').checked = false; U.newRaid();
+    ok(/data-road=/.test(el('wave').innerHTML) && /nothing covers this road/.test(el('wave').innerHTML) && /damage per tick/.test(el('wave').innerHTML), 'per-road numbers, uncovered roads say so');
+    ok(!/hidden/.test(el('recapbox').style.display || '') && el('recapbox').style.display === 'none', 'no recap before the first wave');
+    placeByClicks(U.state());
+    ok(/your stacks covering it/.test(el('wave').innerHTML), 'a placed stack shows up as covering a road');
+    ok(/data-threat=/.test(el('board').innerHTML), 'threat tint drawn');
+    const t = [1, 2, 3].map(function (b) { return U.threatStyle(b); });
+    ok(!t.some(function (s) { return /7a5636|3d4651|454b55/i.test(s.fill + (s.stroke || '')); }), 'threat tint never uses the roof / road colors');
+    ok(t[1].stroke && t[2].stroke === '#ff2a2a' && /^url\(#thr3\)$/.test(t[2].fill) && /id="thr3"/.test(el('board').innerHTML), 'level 3 tint = red outline + hatch');
+    // no spoiler: play the wave by timers, never any result text before the last frame
+    const before = U.state().pulls; U.send();
+    ok(U.busy(), 'wave plays');
+    let n = 0, spoil = 0;
+    while (U.busy() && n++ < 600) {
+      const s = el('status').innerHTML + el('crew').innerHTML;
+      if (/RAID OVER|the site fell|held, no pulls|campaign lost/.test(s)) spoil++;
+      const f = timers.shift(); if (!f) break; f();
+    }
+    ok(spoil === 0, 'result text appeared before the playback ended (' + spoil + ' ticks)');
+    ok(!U.busy(), 'playback ended');
+    const rc = U.recap(), st = U.state();
+    ok(rc && el('recapbox').style.display === '' && /data-recap-total/.test(el('recap').innerHTML), 'recap card after the wave');
+    ok(new RegExp('pulled <b>' + rc.pulled.length + '</b>').test(el('recap').innerHTML) && st.pulls - before === rc.pulled.length, 'recap pulled total = pulls of the wave');
+    ok(rc.broke.every(function (b) { return el('recap').innerHTML.indexOf('data-recap-broke="' + b.stack + '"') >= 0; }), 'every broken stack listed');
+    if (rc.pulled.length) ok(U.pulledShown() && /data-pulled=/.test(el('board').innerHTML), 'pulled units highlighted with their path');
+    ok(/type="range"/.test(el('recap').innerHTML), 'scrub slider');
+    const nf = U.replay().frames.length;
+    ok(U.scrubTo(0) && U.scrubbing() && /tick 1 of/.test(el('scrublab').textContent) && !/data-threat=/.test(el('board').innerHTML), 'scrub to the first frame shows that tick, not the plan');
+    ok(U.scrubStep(1) && /tick 2 of/.test(el('scrublab').textContent), 'step forward');
+    ok(U.scrubTo(nf + 5) && el('scrubrange').value === nf - 1, 'scrub clamps to the last frame');
+    const pre = JSON.stringify(Sim.clone(U.state()).hash); U.scrubTo(1); ok(JSON.stringify(Sim.clone(U.state()).hash) === pre, 'scrub leaves the rules untouched');
+    U.scrubOff(); ok(!U.scrubbing(), 'back to planning');
+    if (U.state().phase !== 'over') {
+      U.scrubTo(0); const sel0 = U.state().crew[0].id; U.selectOp(sel0);
+      const c = Sim.legalMoves(U.state()).find(function (q) { return q.kind === 'perch' && q.op === sel0; });
+      U.cell(c.cell[0], c.cell[1]);
+      ok(!U.scrubbing() && !U.pulledShown(), 'the first placement ends the replay view and the pulled highlight');
+    }
+    // skip to the end shows the result only then
+    el('heat').value = '100'; el('seed').value = '9'; U.newRaid(); U.send();
+    ok(U.busy() && !/RAID OVER/.test(el('status').innerHTML), 'no result while playing'); U.skip();
+    ok(!U.busy() && /RAID OVER/.test(el('status').innerHTML), 'result after skipping to the end');
+  }
   // car placement path by click
   el('heat').value = '25'; el('layout').value = 'square'; el('credits').value = '7'; U.newRaid();
   U.applyText('bonus car'); sb.document.getElementById('bonuses').innerHTML;

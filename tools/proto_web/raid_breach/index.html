@@ -41,6 +41,7 @@
   .sum { font-size:13px; margin:2px 0; } .sum b { color:var(--ink); }
   .bad { color:var(--hot); } .good { color:var(--ok); }
   small { color:var(--dim); }
+  .scrub { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .scrub input[type=range] { flex:1 1 140px; padding:0; }
 </style>
 </head>
 <body>
@@ -55,15 +56,16 @@
 </header>
 <main>
   <div id="boardwrap"><svg id="board" viewBox="0 0 552 552"></svg>
-    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Press Escape to deselect. Hover anything for its stats. Orange tint on the road = how many of the next wave's units walk through that cell. Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
-    <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span><span><i style="background:#ff9a3c33;border-color:#ff9a3c"></i>threat: 1-2 units</span><span><i style="background:#ff9a3c77;border-color:#ff9a3c"></i>3-4</span><span><i style="background:#ff5a3ccc;border-color:#ff5a3c"></i>5+ (hover a cell for its count)</span></div></div>
+    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Press Escape to deselect. Hover anything for its stats. Road tint = how many of the next wave's units walk through that cell (amber, then orange with an outline, then a red hatched outline). Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
+    <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span><span><i style="background:#ffc40055;border-color:#ffc400"></i>threat: 1-2 units</span><span><i style="background:#ff8a0099;border-color:#ff8a00"></i>3-4</span><span><i style="background:repeating-linear-gradient(45deg,#ff2a2a 0 2px,#ff2a2a44 2px 5px);border-color:#ff2a2a"></i>5+ (hover a cell for its count)</span></div></div>
   </div>
   <div id="side">
     <div class="box" id="status"></div>
     <div class="box" id="bonuses"></div>
     <div class="box"><h2>Defenders</h2><div id="crew"></div></div>
     <div class="box"><h2>Next wave</h2><div id="wave"></div></div>
-    <div class="box"><button class="go" id="send">Send wave</button> <label><input type="checkbox" id="x2"> 2x speed</label> <label><input type="checkbox" id="fast"> instant playback</label></div>
+    <div class="box" id="recapbox" style="display:none"><h2 id="recaptitle">Last wave</h2><div id="recap"></div></div>
+    <div class="box"><button class="go" id="send">Send wave</button> <button id="skip" disabled>Skip to the end</button> <label><input type="checkbox" id="x2"> 2x speed</label> <label><input type="checkbox" id="fast"> instant playback</label></div>
     <div class="box"><h2>Hover</h2><div id="info">-</div></div>
     <div class="box"><h2>Log</h2><div id="log"></div></div>
   </div>
@@ -75,7 +77,12 @@
   'use strict';
   const Sim = window.BreachSim, LV = Sim.LEVERS, CS = 46, TS = 12;
   const $ = function (id) { return document.getElementById(id); };
-  let S = null, sel = { op: null, stack: null, car: false }, anim = null, logLines = [], hover = null;
+  let S = null, sel = { op: null, stack: null, car: false }, anim = null, scrub = null, replay = null, recap = null, showPulled = false, logLines = [], hover = null;
+  // the frame on the board: the playing tick, else the scrubbed one (after a wave), else none
+  function frameNow() { return anim ? anim.frame : (scrub ? scrub.frames[scrub.i] : null); }
+  function planning() { return !!S && S.phase !== 'over' && !anim && !scrub; }
+  // threat tint: its own scale (amber, orange with an outline, red with an outline and hatch); the roofs keep their own browns
+  const THREAT = [null, { fill: '#ffc40050', stroke: null, sw: 0 }, { fill: '#ff8a0088', stroke: '#ff8a00', sw: 2 }, { fill: 'url(#thr3)', stroke: '#ff2a2a', sw: 3 }];
   const TCOL = { ATTACK: '#ffb454', DEFEND: '#6ab7ff', HEAL: '#7dffa0', STATUS: '#d59bff' };
   const TL = { ATTACK: 'A', DEFEND: 'D', HEAL: 'H', STATUS: 'S' };
   const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2', D: '#7fd0ff', E: '#ffa970', F: '#c9a6ff', G: '#b8ff7a', H: '#ff7a7a' };
@@ -89,12 +96,13 @@
   }
   function newRaid() {
     S = Sim.newRaid({ heat: Number($('heat').value), layout: $('layout').value, seed: Number($('seed').value) || 1, credits: Number($('credits').value) });
-    sel = { op: null, stack: null, car: false }; anim = null; logLines = ['New raid: heat ' + S.heat + ', ' + S.layout + ', seed ' + S.seed + '.'];
+    sel = { op: null, stack: null, car: false }; anim = null; scrub = null; replay = null; recap = null; showPulled = false; logLines = ['New raid: heat ' + S.heat + ', ' + S.layout + ', seed ' + S.seed + '.'];
     $('msg').textContent = ''; render();
   }
   function legal() { return Sim.legalMoves(S); }
   function find(pred) { return legal().find(pred); }
-  function doMove(m) { const r = Sim.applyMove(S, m.text); if (!r.ok) $('msg').textContent = r.error; else $('msg').textContent = ''; return r; }
+  // the first move after a wave (a placement, a bonus, a talent) ends the replay view and the highlight of the units that pulled
+  function doMove(m) { const r = Sim.applyMove(S, m.text); if (!r.ok) $('msg').textContent = r.error; else { $('msg').textContent = ''; scrub = null; showPulled = false; } return r; }
 
   // ---------------------------------------------------------------- board
   function stackAt(c) { return S.stacks.find(function (s) { return s.cell && eq(s.cell, c); }); }
@@ -113,10 +121,11 @@
   function drawBoard() {
     const B = Sim.board(S.layout), hl = highlights(), out = [], live = Sim.spots(S.layout, S.shifted);
     Sim.computeEff(S);
-    const th = (S.phase !== 'over' && !anim) ? Sim.threat(S) : {};
+    const th = planning() ? Sim.threat(S) : {};
     function isSpot(x, y) { return live.some(function (p) { return p[0] === x && p[1] === y; }); }
     out.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="context-stroke"/></marker>' +
       '<pattern id="lot" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#000"/><path d="M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6" stroke="#2c2c2c" stroke-width="1.5"/></pattern>' +
+      '<pattern id="thr3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ff2a2a44"/><rect width="3" height="8" fill="#ff2a2acc"/></pattern>' +
       '<pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#6e7f99"/><rect width="5" height="10" fill="#c9d6ea"/></pattern></defs>');
     for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
       const k = B.ch([x, y]), px = x * CS, py = y * CS;
@@ -135,14 +144,14 @@
       if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#9aa7bb" font-size="11" pointer-events="none">in</text>');
       const hk = x + ',' + y;
       const tb = Sim.threatBucket(th[hk] || 0);
-      if (tb > 0) out.push('<rect data-threat="' + th[hk] + '" x="' + (px + 1) + '" y="' + (py + 1) + '" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="' + ['', '#ff9a3c33', '#ff9a3c77', '#ff5a3ccc'][tb] + '" pointer-events="none"/>');
+      if (tb > 0) { const ts = THREAT[tb]; out.push('<rect data-threat="' + th[hk] + '" x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="' + ts.fill + '" stroke="' + (ts.stroke || 'none') + '" stroke-width="' + ts.sw + '" pointer-events="none"/>'); }
       if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c033" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
       if (hl.stack[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff9a3c33" stroke="#ff9a3c" stroke-width="2" pointer-events="none"/>');
       if (hl.car[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
     }
     // routes (grease pen), exact for the next wave; the target spot glows in the route's color
     const glows = [], lines = [];
-    if (S.phase !== 'over' && !anim) {
+    if (planning()) {
       const seen = {}, rds = S.roads[S.wave];
       for (const u of Sim.wavePlan(S, S.wave)) {
         const sk = u.road + u.cls + u.detoured + key(u.path[u.path.length - 1]); if (seen[sk]) continue; seen[sk] = 1;
@@ -161,6 +170,13 @@
         '<rect x="' + (cx - 4) + '" y="' + (cy - 6) + '" width="8" height="12" fill="none" stroke="#e7d2ff" stroke-width="1.5"/><path d="M' + (cx - 2) + ' ' + (cy - 1) + ' h4 M' + (cx - 2) + ' ' + (cy + 2) + ' h4" stroke="#e7d2ff" stroke-width="1.2"/></g>');
     }
     for (const l of lines) out.push(l);
+    // units that pulled in the last wave: their path and end spot, until the next placement starts
+    if (showPulled && recap && !anim && !scrub) for (const p of recap.pulled) {
+      const pts = p.path.map(function (c) { return (c[0] * CS + CS / 2) + ',' + (c[1] * CS + CS / 2); }).join(' '), e = p.path[p.path.length - 1];
+      out.push('<polyline data-pulled="' + p.id + '" points="' + pts + '" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7" opacity=".95" pointer-events="none"/>' +
+        '<g data-pulled-unit="' + p.id + '" pointer-events="none"><path d="M' + (e[0] * CS + CS / 2) + ' ' + (e[1] * CS + CS / 2 - 17) + ' l17 17 l-17 17 l-17 -17z" fill="#c78bff55" stroke="#ffffff" stroke-width="3"/>' +
+        '<text x="' + (e[0] * CS + CS / 2) + '" y="' + (e[1] * CS + CS / 2 + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">' + p.kind + '</text></g>');
+    }
     // defenders and stacks
     for (const o of S.crew) if (o.perch) {
       const px = o.perch[0] * CS + CS / 2, py = o.perch[1] * CS + CS / 2, i = opIndex(o.id);
@@ -171,14 +187,15 @@
     for (const s of S.stacks) if (s.cell) out.push(stackGlyph(s));
     if (S.car) out.push('<g pointer-events="none"><text x="' + (S.car[0] * CS + CS / 2) + '" y="' + (S.car[1] * CS + CS / 2 + 6) + '" text-anchor="middle" font-size="22">&#x1F525;</text></g>');
     // animated units: HP bar on each (green, amber, red), then this tick's events (hit flash, floating number, pull burst, kill, break)
-    if (anim && anim.frame) {
-      for (const u of anim.frame.units) {
+    const fnow = frameNow();
+    if (fnow) {
+      for (const u of fnow.units) {
         const px = u.x * CS + CS / 2, py = u.y * CS + CS / 2, w = Math.max(0, Math.min(1, u.hp / u.maxHp));
         out.push('<g pointer-events="none"><path d="M' + px + ' ' + (py - 15) + ' l15 15 l-15 15 l-15 -15z" fill="#4a3a0a" stroke="#ffc94a" stroke-width="2"/>' +
           '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#ffc94a">' + u.kind + '</text>' + bar(px - 15, py + 15, 30, 4, w, '#ffc94a') + '</g>');
       }
-      const tk = 'style="--tk:' + anim.ms + 'ms"', cnt = {};
-      for (const e of anim.frame.ev || []) {
+      const tk = 'style="--tk:' + (anim ? anim.ms : LV.playMs) + 'ms"', cnt = {};
+      for (const e of fnow.ev || []) {
         const cx = e.at[0] * CS + CS / 2, cy = e.at[1] * CS + CS / 2, ck = e.at[0] + ',' + e.at[1], j = (cnt[ck] = (cnt[ck] || 0) + 1) - 1;
         if (e.k === 'hit') {
           const col = e.side === 'ours' ? '#ff4d4d' : '#ffffff';
@@ -205,7 +222,7 @@
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#111" stroke="#000" stroke-width=".6"/><rect x="' + x + '" y="' + y + '" width="' + (w * f) + '" height="' + h + '" fill="' + col + '"/>';
   }
   function stackGlyph(s) {
-    const fr = anim && anim.frame ? anim.frame.stacks.find(function (q) { return q.id === s.id; }) : null;
+    const fr0 = frameNow(), fr = fr0 ? fr0.stacks.find(function (q) { return q.id === s.id; }) : null;
     const hp = fr ? fr.hp : s.hp, wmax = fr ? fr.wallMax : (s.eff ? s.eff.wallMax : 0), wall = fr ? fr.wall : wmax, out = fr ? fr.out : s.out;
     const px = s.cell[0] * CS, py = s.cell[1] * CS, i = opIndex(s.op), f = Math.max(0, hp) / s.maxHp;
     const lab = Object.keys(s.pieces).filter(function (t) { return s.pieces[t]; }).map(function (t) { return TL[t] + s.pieces[t]; }).join('');
@@ -220,12 +237,14 @@
   // ---------------------------------------------------------------- panel
   function pieceText(p) { return Object.keys(p).filter(function (t) { return p[t]; }).map(function (t) { return '<span class="tag" style="color:' + TCOL[t] + '">' + t + ' x' + p[t] + '</span>'; }).join('') || '<small>empty</small>'; }
   function hqText(hq, pulls) { return '<b>HQ ' + hq + '/' + LV.hqMax + '</b> &nbsp; pulls <b class="' + (pulls ? 'bad' : 'good') + '">' + pulls + '/' + LV.pullsToFall + '</b>'; }
+  // while a wave plays the panel shows the stacks as they were when it was sent (no spoiler)
+  function shown(s) { return anim && anim.pre.stacks[s.id] ? anim.pre.stacks[s.id] : s; }
   function drawPanel() {
-    const r = S.result;
-    $('status').innerHTML = '<span id="hqlive">' + hqText(S.hq, S.pulls) + '</span> &nbsp; credits ' + S.credits + ' &nbsp; ' +
-      (S.phase === 'over' ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
+    const r = S.result, V = anim ? anim.pre : { wave: S.wave, hq: S.hq, pulls: S.pulls, closed: S.closed, shifted: S.shifted }, over = S.phase === 'over' && !anim;
+    $('status').innerHTML = '<span id="hqlive">' + hqText(V.hq, V.pulls) + '</span> &nbsp; credits ' + S.credits + ' &nbsp; ' +
+      (over ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : anim ? 'wave ' + (V.wave + 1) + '/' + LV.waves + ' playing' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
       (S.sit ? '<br><small>Sit-out ' + S.sit.cls + ' L' + S.sit.lv + ' helps: stacks with ' + Sim.CLASSES[S.sit.cls].main + ' get +' + LV.helpBonus + '.</small>' : '') +
-      (S.closed ? '<br><small class="bad">Boss closed road ' + S.closed + ': its routes are redrawn.</small>' : '') + (S.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
+      (V.closed ? '<br><small class="bad">Boss closed road ' + V.closed + ': its routes are redrawn.</small>' : '') + (V.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
     const bon = [];
     if (S.wave === 0 && S.phase !== 'over') for (const m of legal()) if (m.kind === 'bonus') bon.push('<button data-move="' + esc(m.text) + '">' + esc(m.text.replace('bonus ', 'Buy ')) + ' (' + (m.what === 'bot' ? LV.botCost : m.what === 'car' ? LV.carCost : LV.boostCost) + ')</button>');
     const b = S.bought;
@@ -237,25 +256,31 @@
       let h = '<div class="op' + (sel.op === o.id ? ' sel' : '') + '" data-op="' + o.id + '"><b>' + (o.id === 'bot' ? 'BOT' : o.cls + ' ' + (opIndex(o.id) + 1)) + '</b> L' + o.lv + ' &nbsp;<small>perch ' + (o.perch ? key(o.perch) : 'not placed') + ', reach ' + Sim.opReach(o) + (o.talents.length ? ', talents: ' + o.talents.join(', ') : '') + '</small>';
       if (pend > 0 && S.wave === 0) h += '<br>' + Sim.talentOptions(o).map(function (t) { return '<button data-move="talent ' + o.id + ' ' + t + '">talent: ' + t + '</button>'; }).join(' ');
       if (o.lv >= 3 && S.wave === 0) h += '<br><select data-split="' + o.id + '"><option value="">kit: one stack</option>' + Sim.splitOptions(o).map(function (p) { const t = Object.keys(p).map(function (q) { return q + '=' + p[q]; }).join(','); return '<option value="' + t + '">stack B gets ' + t + '</option>'; }).join('') + '</select>';
-      for (const s of S.stacks) if (s.op === o.id && Sim.sumPieces(s.pieces)) h += '<div class="stk' + (sel.stack === s.id ? ' sel' : '') + '" data-stack="' + s.id + '">' + (s.slot ? 'stack B' : 'stack A') + ' ' + pieceText(s.pieces) + ' HP ' + s.hp + '/' + s.maxHp + (s.out ? ' <b class="bad">BROKEN</b>' : '') + ' <small>' + (s.cell ? 'at ' + key(s.cell) : 'not placed') + '</small></div>';
+      for (const s of S.stacks) if (s.op === o.id && Sim.sumPieces(s.pieces)) h += '<div class="stk' + (sel.stack === s.id ? ' sel' : '') + '" data-stack="' + s.id + '">' + (s.slot ? 'stack B' : 'stack A') + ' ' + pieceText(s.pieces) + ' HP ' + shown(s).hp + '/' + s.maxHp + (shown(s).out ? ' <b class="bad">BROKEN</b>' : '') + ' <small>' + (s.cell ? 'at ' + key(s.cell) : 'not placed') + '</small></div>';
       crew.push(h + '</div>');
     }
     $('crew').innerHTML = crew.join('');
     const w = [];
-    if (S.phase !== 'over') {
+    if (anim) w.push('<small>wave ' + (anim.pre.wave + 1) + ' is playing; the recap follows the last tick.</small>');
+    else if (S.phase !== 'over') {
       const ws = Sim.waveSummary(S), ks = Sim.stackSummary(S);
       w.push('<div class="sum">incoming: <b>' + ws.n + '</b> units, total HP <b>' + ws.hp + '</b>, damage per tick <b>' + ws.dmg + '</b></div>' +
         '<div class="sum">your stacks: damage per tick <b>' + ks.dmg + '</b>, walls <b>' + ks.walls + '</b>, HP <b>' + ks.hp + '</b> <small>(' + ks.placed + ' placed)</small></div>');
+      for (const q of Sim.roadStats(S, S.wave)) {
+        w.push('<div class="sum" data-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: <b>' + q.units + '</b> unit' + (q.units > 1 ? 's' : '') + ', total HP <b>' + q.hp + '</b>, damage per tick <b>' + q.dmg + '</b><br>' +
+          (q.covering.length ? 'your stacks covering it (' + q.covering.join(', ') + '): damage per tick <b>' + q.coverDmg + '</b>, walls <b>' + q.coverWalls + '</b>' : '<b class="bad">nothing covers this road</b>') + '</div>');
+      }
       for (const u of Sim.wavePlan(S, S.wave)) {
-        const st = Sim.unitStats(u.kind, S.heat);
+        const st = Sim.unitStats(u.kind, S.heat, S.wave);
         w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + st.name + ' HP ' + u.hp + ', damage ' + st.dmg + '/tick, speed 1 cell per ' + st.moveEvery + ' tick' + (st.moveEvery > 1 ? 's' : '') + ', armor ' + st.armor + ', status: ' + esc(st.status) +
           ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
       }
       for (let k = S.wave + 1; k < LV.waves; k++) w.push('<small>wave ' + (k + 1) + ': about ' + Sim.waveCount(S, k) + ' units (shown exactly when it is next)</small>');
     }
     $('wave').innerHTML = w.join('<br>') || '<small>-</small>';
+    drawRecap();
     $('log').textContent = logLines.slice(-60).join('\n'); $('log').scrollTop = 1e6;
-    $('send').disabled = S.phase === 'over' || !!anim;
+    $('send').disabled = S.phase === 'over' || !!anim; $('skip').disabled = !anim;
   }
   function render() { drawBoard(); drawPanel(); }
 
@@ -292,40 +317,79 @@
 
   function send() {
     if (!S || S.phase === 'over' || anim) return;
-    const wn = S.wave + 1, r = Sim.applyMove(S, 'send', true);
+    const wn = S.wave + 1, pre = { wave: S.wave, hq: S.hq, pulls: S.pulls, closed: S.closed, shifted: S.shifted, stacks: {} };
+    for (const s of S.stacks) pre.stacks[s.id] = { hp: s.hp, out: s.out };
+    scrub = null; showPulled = false; recap = null; replay = null;
+    const r = Sim.applyMove(S, 'send', true);
     if (!r.ok) { $('msg').textContent = r.error; return; }
     logLines.push('--- wave ' + wn + ' ---');
     const finish = function () {
-      anim = null;
+      anim = null; replay = { frames: r.frames, wn: wn }; recap = r.recap; showPulled = true;
       logLines = logLines.concat(r.log.filter(function (l) { return /destroyed|BROKEN|PULLS|timeout/.test(l); }));
       logLines.push('wave ' + wn + ': ' + r.pulls + ' pull(s). Total ' + S.pulls + ', HQ ' + S.hq + '.');
       if (S.phase === 'over') logLines.push('RAID OVER: ' + (S.result.fell ? 'site fell' : S.result.held ? 'held, no pulls' : 'held with ' + S.result.pulls + ' pull(s)'));
       if (S.phase !== 'over' && S.returned && S.returned.length) logLines.push('back at ' + LV.brokenReturnPct + '% HP: ' + S.returned.join(', '));
-      sel.stack = null; render();
+      $('msg').textContent = ''; sel.stack = null; render();
     };
     if ($('fast').checked || !r.frames.length) { finish(); return; }
-    const ms = $('x2').checked ? LV.playMsFast : LV.playMs;
-    anim = { frames: r.frames, i: 0, frame: r.frames[0], ms: ms };
+    const ms = $('x2').checked ? LV.playMsFast : LV.playMs, token = {};
+    anim = { frames: r.frames, i: 0, frame: r.frames[0], ms: ms, pre: pre, token: token, finish: finish };
     const step = function () {
-      if (!anim) return;
+      if (!anim || anim.token !== token) return;
       anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t; $('hqlive').innerHTML = hqText(anim.frame.hq, anim.frame.pulls);
       anim.i++;
-      if (anim.i >= anim.frames.length) { setTimeout(function () { $('msg').textContent = ''; finish(); }, ms); return; }
+      if (anim.i >= anim.frames.length) { setTimeout(function () { if (anim && anim.token === token) finish(); }, ms); return; }
       setTimeout(step, ms);
     };
     drawPanel(); step();
   }
+  /** Skip to the end of the playing wave (the result shows only now). */
+  function skip() { if (anim) anim.finish(); }
+
+  // ---------------------------------------------------------------- recap card and replay scrub (rules untouched: it replays recorded frames)
+  function drawRecap() {
+    const box = $('recapbox');
+    if (!recap || anim) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    $('recaptitle').textContent = 'Wave ' + (recap.wave + 1) + ' recap';
+    const h = [];
+    let tin = 0, tk = 0, tp = 0, tl = 0;
+    for (const q of recap.roads) {
+      tin += q.in; tk += q.killed; tp += q.pulled; tl += q.left;
+      h.push('<div class="sum" data-recap-road="' + q.road + '"><b style="color:' + rcol(q.road) + '">road ' + q.road + '</b>: in <b>' + q.in + '</b>, killed <b>' + q.killed + '</b>, pulled <b class="' + (q.pulled ? 'bad' : 'good') + '">' + q.pulled + '</b>' + (q.left ? ', still coming <b>' + q.left + '</b>' : '') + '</div>');
+    }
+    h.push('<div class="sum" data-recap-total="1">total: in <b>' + tin + '</b>, killed <b>' + tk + '</b>, pulled <b>' + tp + '</b>' + (tl ? ', unfinished ' + tl : '') + '</div>');
+    if (recap.broke.length) for (const b of recap.broke) h.push('<div class="sum bad" data-recap-broke="' + esc(b.stack) + '">stack ' + esc(b.stack) + ' broke at tick ' + b.tick + ': ' + (b.byId ? esc(b.byName) + ' ' + b.byId + ' (road ' + b.road + ')' : esc(b.byName)) + '</div>');
+    else h.push('<div class="sum good">no stack broke</div>');
+    if (showPulled && recap.pulled.length) h.push('<small>The units that pulled are drawn on the board with their path until you start placing.</small>');
+    const n = replay ? replay.frames.length : 0, cur = scrub ? scrub.i : n - 1, last = n ? replay.frames[n - 1].t : 0;
+    if (n) h.push('<div class="scrub"><input id="scrubrange" type="range" min="0" max="' + (n - 1) + '" value="' + cur + '" data-scrub="1"> <button data-step="-1">&#9664; step</button> <button data-step="1">step &#9654;</button> <span id="scrublab">' + (scrub ? 'tick ' + replay.frames[cur].t + ' of ' + last : 'replay: drag or step') + '</span>' + ' <button data-scrub-off="1">back to planning</button>' + '</div>');
+    $('recap').innerHTML = h.join('');
+  }
+  function scrubTo(i) {
+    if (!replay || anim || !replay.frames.length) return false;
+    const n = replay.frames.length;
+    scrub = { frames: replay.frames, i: Math.max(0, Math.min(n - 1, Math.round(Number(i)))) };
+    const f = frameNow(), last = replay.frames[n - 1].t;
+    drawBoard();
+    $('hqlive').innerHTML = hqText(f.hq, f.pulls); $('msg').textContent = 'tick ' + f.t;
+    const lab = $('scrublab'); if (lab) lab.textContent = 'tick ' + f.t + ' of ' + last;
+    const rg = $('scrubrange'); if (rg) rg.value = scrub.i;
+    return true;
+  }
+  function scrubStep(d) { return replay ? scrubTo((scrub ? scrub.i : replay.frames.length - 1) + d) : false; }
+  function scrubOff() { scrub = null; $('msg').textContent = ''; render(); }
 
   function describe(x, y) {
     const B = Sim.board(S.layout), c = [x, y], k = B.ch(c), out = [];
     const names = { '.': 'road', I: 'intel spot (the first unit to reach it pulls intel)', E: 'entry road', ':': 'alley (only single-type corp units; our stacks may stand here)', '=': 'overpass (units stay on it until its ends; no stack can stand here)', '#': 'central-block roof', o: 'facing-block roof', ' ': 'open lot (nothing)' };
     const isLive = Sim.spots(S.layout, S.shifted).some(function (p) { return eq(p, c); });
     out.push('(' + x + ',' + y + ') ' + (isLive ? names.I : k === 'I' ? 'road (the boss moved this intel spot)' : names[k]) + (B.perches.some(function (p) { return eq(p, c); }) ? ', PERCH' : ''));
-    if (S.phase !== 'over' && !anim) { const tn = Sim.threat(S)[key(c)] || 0; if (tn) out.push('next wave: ' + tn + ' unit' + (tn > 1 ? 's' : '') + ' walk through this cell'); }
+    if (planning()) { const tn = Sim.threat(S)[key(c)] || 0; if (tn) out.push('next wave: ' + tn + ' unit' + (tn > 1 ? 's' : '') + ' walk through this cell'); }
     const st = stackAt(c), op = opAt(c);
     if (op) out.push('defender ' + op.cls + ' L' + op.lv + ': buffs stacks within reach ' + Sim.opReach(op));
     if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
-    if (anim && anim.frame) for (const u of anim.frame.units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + '/tick, speed 1 cell per ' + U.moveEvery + ' tick(s)' + (u.st ? ', status ' + u.st : '')); }
+    if (frameNow()) for (const u of frameNow().units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + '/tick, speed 1 cell per ' + U.moveEvery + ' tick(s)' + (u.st ? ', status ' + u.st : '')); }
     return out.join('<br>');
   }
 
@@ -333,6 +397,9 @@
     fillLayouts();
     $('newbtn').addEventListener('click', newRaid);
     $('send').addEventListener('click', send);
+    $('skip').addEventListener('click', skip);
+    $('recap').addEventListener('input', function (e) { const t = e.target; if (t && t.getAttribute && t.getAttribute('data-scrub') != null) scrubTo(Number(t.value)); });
+    $('recap').addEventListener('click', function (e) { const t = e.target; if (!t || !t.getAttribute) return; const d = t.getAttribute('data-step'); if (d != null) scrubStep(Number(d)); else if (t.getAttribute('data-scrub-off') != null) scrubOff(); });
     $('credits').addEventListener('input', function () { $('creditsv').textContent = $('credits').value; });
     $('board').addEventListener('click', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null) onCell(Number(t), Number(e.target.getAttribute('data-y'))); });
     $('board').addEventListener('mouseover', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null && S) $('info').innerHTML = describe(Number(t), Number(e.target.getAttribute('data-y'))); });
@@ -356,7 +423,9 @@
     newRaid();
   }
   window.__breach = { state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send, deselect: deselect,
-    newRaid: newRaid, sel: function () { return sel; }, busy: function () { return !!anim; }, describe: describe };
+    newRaid: newRaid, sel: function () { return sel; }, busy: function () { return !!anim; }, describe: describe,
+    skip: skip, scrubTo: scrubTo, scrubStep: scrubStep, scrubOff: scrubOff, scrubbing: function () { return !!scrub; }, recap: function () { return recap; }, replay: function () { return replay; },
+    pulledShown: function () { return showPulled; }, threatStyle: function (b) { return THREAT[b]; } };
   wire();
 })();
 </script>

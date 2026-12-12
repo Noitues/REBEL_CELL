@@ -47,15 +47,15 @@ function runOne(i) {
   Sim.playWave = function (T, f, pre) { const r = orig(T, f, pre); for (const c of Object.keys(r.dmg)) dmg[c] = (dmg[c] || 0) + r.dmg[c]; return r; };
   try { Bots.playRaid(S, bot, rng, usage, { pkg: pkg }); } finally { Sim.playWave = orig; }
   return { heat: heat, layout: layout, bot: bot, pkg: pkg, held: !!S.result.held, fell: !!S.result.fell, pulls: S.result.pulls,
-    hqLoss: hq0 - S.hq, dmg: dmg, usage: usage };
+    hqLoss: hq0 - S.hq, dmg: dmg, usage: usage, wp: S.wavePulls.slice() };
 }
 
 function aggregate(recs) {
   const A = {};
   for (const r of recs) {
-    const h = A[r.heat] = A[r.heat] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], dmg: {}, bonus: {}, bots: {}, usage: {} };
-    const rows = [h, h.bots[r.bot] = h.bots[r.bot] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0] }];
-    for (const x of rows) { x.n++; if (r.held) x.held++; if (r.fell) x.fell++; x.pulls += r.pulls; x.hq += r.hqLoss; x.hist[Math.min(5, r.pulls)]++; }
+    const h = A[r.heat] = A[r.heat] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], wp: [0, 0, 0], dmg: {}, bonus: {}, bots: {}, usage: {} };
+    const rows = [h, h.bots[r.bot] = h.bots[r.bot] || { n: 0, held: 0, fell: 0, pulls: 0, hq: 0, hist: [0, 0, 0, 0, 0, 0], wp: [0, 0, 0] }];
+    for (const x of rows) { x.n++; if (r.held) x.held++; if (r.fell) x.fell++; x.pulls += r.pulls; x.hq += r.hqLoss; x.hist[Math.min(5, r.pulls)]++; for (let w = 0; w < 3; w++) x.wp[w] += r.wp[w] || 0; }
     for (const c of Object.keys(r.dmg)) h.dmg[c] = (h.dmg[c] || 0) + r.dmg[c];
     for (const b of BONUS) {
       const t = h.bonus[b] = h.bonus[b] || { withN: 0, withH: 0, noN: 0, noH: 0 };
@@ -76,10 +76,10 @@ function report(A) {
   for (const heat of HEATS) {
     const h = A[heat]; if (!h) continue;
     console.log('== Heat ' + heat + ' (' + h.n + ' raids) ==');
-    console.log(pad('bot', 9) + lpad('n', 5) + lpad('held%', 7) + '   pulls 0/1/2/3/4/5+          ' + lpad('HQ loss', 8) + lpad('fell%', 7));
+    console.log(pad('bot', 9) + lpad('n', 5) + lpad('held%', 7) + '   pulls 0/1/2/3/4/5+          ' + lpad('HQ loss', 8) + lpad('fell%', 7) + '   pulls per wave 1/2/3');
     const row = function (name, x) {
       console.log(pad(name, 9) + lpad(x.n, 5) + lpad((100 * x.held / x.n).toFixed(0), 7) + '   ' + pad(x.hist.map(function (c) { return (100 * c / x.n).toFixed(0); }).join('/') + ' %', 26) +
-        lpad((x.hq / x.n).toFixed(2), 8) + lpad((100 * x.fell / x.n).toFixed(0), 7));
+        lpad((x.hq / x.n).toFixed(2), 8) + lpad((100 * x.fell / x.n).toFixed(0), 7) + '   ' + x.wp.map(function (v) { return (v / x.n).toFixed(2); }).join(' / '));
     };
     for (const b of BOTS) if (h.bots[b]) row(b, h.bots[b]);
     row('all', h);

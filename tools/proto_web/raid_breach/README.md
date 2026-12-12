@@ -34,3 +34,4 @@ numbers: `docs/design/raid_breach/PROTO_BRIEF.md`. Plain JS, no npm. No Godot, n
   and reach its units from there; the far-west roofs have no stack cell in reach and are not perches.
 - Raid credits default 7 (bot 4 + boost 3). At 6 the smart bot holds noticeably less (see DECISIONS-style note in the
   hand-back): credits are the strongest single balance lever.
+- R3 (BR4): level 3+ kits start split in two stacks (merge back with the kit selector); from Heat 50 each wave's units end at 2+ different intel spots (LEVERS.multiSpotHeat); wave HP x LEVERS.waveMult per Heat shapes the wave 1/2/3 pulls (node mc.js prints pulls per wave; smart targets 0.1-0.3 / 0.3-0.8 / 0.6-1.5, falls under 15 percent); the page shows per-road numbers, a post-wave recap with the pulled units drawn, a replay scrub, no result text until the playback ends (or Skip), and its own amber-to-red threat tint.
