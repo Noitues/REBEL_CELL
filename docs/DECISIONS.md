@@ -6512,3 +6512,8 @@ tag, hatch veil, SEALED tag); proposals only for the fight end panel and roster 
 - Fight end font: no download; Anton stands in for Big Shoulders Stencil until the designer rules.
 - A sticker's own paper die-cut rim and drop shadow are its body, not an outline; the "no outline" rule bans added
   outlines / glows / selection rims.
+
+## 2026-12-12 OVERNIGHT default, designer to confirm: reward sticker rarity ring
+Port asked (STFX1, port-campaign-b ac60e1364) whether the reward sticker's rarity ring breaks "no outline on a sticker".
+Default: rarity stays a ring, printed on the sticker body inside the white die-cut rim (part of the sticker's art; it
+peels / dissolves with it); never drawn outside or around the rim, never a glow.

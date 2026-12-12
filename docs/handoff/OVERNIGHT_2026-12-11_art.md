@@ -19,3 +19,20 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
 
 ## Heartbeat
 - 2026-12-11 night: plan written; NF43 fix, NF44, NF45 running; waiting on the raid critic.
+- NF42 implants (67e3bed4) and NF44 guide / bench assist / boss marks (dd4c670d) sent to the port; NF44 defaults at e2b98756.
+- NF43 sticker fx (a5318944, multi-piece peel fixed) sent to the port.
+- NF45 fight UI assets (37f0f9c66: SEND IT spray letters, gaussian shadows, ShareTechMono labels) sent. All open kits sent; waiting on the raid critic.
+- Port landed KVG1 live SEND IT hits (45f8b187d) and KVG2 BLOCK / PATCH stickers + TAKEN / LOST stamps (b4066f80c);
+  BLOCK / PATCH icons = the wheel's DEFEND / HEAL icons (no new art). Asked the port to confirm KVG sits on FWB47
+  (the strips still show the flat OPERATIVE box). Confirmed: built on FWB47; the strip scale hid the sticker.
+- KVG3 spray stencil, cell side only (0c7460b4a): checked D:/rc_tmp/kvg3/readability.png, numbers stay readable,
+  spray is subtle (half strength); heal "1" slightly ghosted at its foot (minor).
+- All six audit items merged: KVG4 hand states, no acid rims, BLOCK / PATCH icons (6bb471e3a); KVG5 talent pick tray
+  stickers (766345659); KVG6 archive weapon stickers + talent fill (63acf97d1). Archive tape: told the port to use the
+  cell masking tape (talent tray tape), not the dark strip that read as a redaction bar.
+- IMP1 implant stickers merged (4deb54700): all 63 implants have a sticker in the archive / notebook; archive weapon tape
+  switched to the cream masking tape.
+- NF44P merged (f73b5584a): guide tape + SKIP sticker, bench assist sheet (rules' order kept), corp BARRIER / SEALED
+  marks; capture D:/rc_tmp/nf44p/boss_assist.png shows the whole boss fight in the new look.
+- STFX1 sticker fx merged (ac60e1364): hand cards, sticker buttons, SEND IT peel / lift / slam / dissolve; outlines,
+  glows and dog-ears removed. STFX2 (weapons, talents, implants, other stickers) follows. Rarity ring default logged.
