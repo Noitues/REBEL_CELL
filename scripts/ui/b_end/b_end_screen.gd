@@ -1,7 +1,7 @@
 class_name BEndScreen
 extends Control
 ## Campaign B end screen, look B7 "Threat Assessment" (SC8b; designer pick 2026-11-17; spec `end2/PORT_NOTE.md`). The screen is
-## the corporation's document about the Cell, on its desk. LOSE: the pristine assessment (verdict THREAT NEUTRALIZED, CASE
+## the corporation's document about the Cell, on its desk. LOSE: the pristine assessment (verdict CAMPAIGN LOST, CASE
 ## CLOSED, the stamp INCURSION REPELLED per end kind). WIN: the same document with the same fields, defaced by the Cell
 ## (the `Deface` container: strike, marks, stickers; art supplies the look, the seam here is placeholders from Palette tokens).
 ## One `_build_*` per field of the form; each registers the anchors the deface reads. Every figure is read from the session.
@@ -172,7 +172,7 @@ func is_won() -> bool:
 
 ## The verdict word: the corporation's own (LOSE), which the Cell strikes (WIN).
 func verdict_word() -> String:
-	return tr("THREAT: LOW / CONTAINED") if is_won() else tr("THREAT NEUTRALIZED")
+	return tr("THREAT: LOW / CONTAINED") if is_won() else tr("CAMPAIGN LOST")
 
 
 ## The cause line: won, or lost and how (end_kind: boss = the HQ assault failed, cell = no runner left, hq = HQ fell).
@@ -536,7 +536,7 @@ func _build_headline(won: bool) -> void:
 	var c := _content(sheet)
 	var f := Palette.body_medium()
 	var px: int = _fit_px(f, verdict_word(), VERDICT_W, VERDICT_MAX)
-	verdict_label = _lbl(c, verdict_word(), VERDICT_POS, px, f, Palette.END_STAMP_SOLACE)
+	verdict_label = _lbl(c, verdict_word(), VERDICT_POS, px, f, Palette.END_STAMP_SOLACE if won else Palette.END_TYPE_INK)  # PTFIX1 B3: a loss is not inked the win green (the end screens use no red)
 	verdict_label.name = "Verdict"
 	anchors["verdict"] = verdict_label
 	_lbl(c, tr("CAUSE"), Vector2(38, CAUSE_Y + 14), 18, Palette.body(), Palette.END_TYPE_SOFT)

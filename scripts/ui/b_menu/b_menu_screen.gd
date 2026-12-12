@@ -134,12 +134,12 @@ func refresh() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", UiTheme.SP_S)
 	v.add_child(h)
-	var sl := Chrome.caps_label(tr("NEW SEED"), UiTheme.BODY, Palette.TEXT_MID)  # CO2-b6: the header chip is the running seed, this is the next one
+	var sl := Chrome.caps_label(tr("SEED"), UiTheme.BODY, Palette.TEXT_MID)  # PTFIX1 B5: one seed, the campaign's (the header chip and this field read the same number)
 	h.add_child(sl)
 	seed_box = SpinBox.new()
 	seed_box.min_value = 1
 	seed_box.max_value = SEED_MAX
-	seed_box.value = gs.c.seed + 1 if gs != null else 1
+	seed_box.value = gs.c.seed if gs != null else 1
 	seed_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(seed_box)
 	_row(v, "new", tr("NEW CAMPAIGN"), func() -> void: new_campaign.emit(int(seed_box.value)))

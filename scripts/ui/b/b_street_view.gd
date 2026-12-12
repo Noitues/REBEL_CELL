@@ -1851,6 +1851,11 @@ func depart() -> bool:
 	return cine.skipped
 
 
+## PTFIX1 B1: the street is arriving: the dive plays, or it has landed and the entry beats that open the rooms have not finished.
+func arriving() -> bool:
+	return zooming() or (motion != null and (motion.mode == CityZoomMotion.Mode.LANDED or motion.kind == CityZoomMotion.K_ENTRY))
+
+
 ## True while the zoom from the city view to the street plays (the rooms show when it lands).
 func zooming() -> bool:
 	return zoom != null and is_instance_valid(zoom) and zoom.playing

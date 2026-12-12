@@ -4,11 +4,11 @@ keys,en
 #,#
 #%s-%d closed,#%s-%d closed
 $%d,$%d
+$%d each,$%d each
 %d + %d ?,%d + %d ?
 %d / %d,%d / %d
 %d CREDITS,%d CREDITS
 %d CREW ALIVE,%d CREW ALIVE
-%d Credits,%d Credits
 %d ENTRIES,%d ENTRIES
 %d GUARD on your wedge,%d GUARD on your wedge
 %d PAYLOADS,%d STICKERS
@@ -34,7 +34,6 @@ $%d,$%d
 %s  //  SECURITY OPS  //  INTRUSION TRACE,%s  //  SECURITY OPS  //  INTRUSION TRACE
 %s  LAYER %d OF %d,%s  LAYER %d OF %d
 "%s  wedge %d, %s","%s  wedge %d, %s"
-%s  ·  TURN %d  ·  CORP WEDGES %d,%s  ·  TURN %d  ·  CORP WEDGES %d
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
 %s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
@@ -1201,6 +1200,7 @@ Borderless,Borderless
 Bring at most %d credits.,Bring at most %d credits.
 C,C
 CACHE,CACHE
+CAMPAIGN LOST,CAMPAIGN LOST
 CAMPAIGN OVER,CAMPAIGN OVER
 CAMPAIGN OVER: %s,CAMPAIGN OVER: %s
 CANCEL,CANCEL
@@ -1335,7 +1335,6 @@ DISPATCH // ECHO 00,DISPATCH // ECHO 00
 DISPATCH HAS YOUR CELL,DISPATCH HAS YOUR CELL
 DISPOSITION,DISPOSITION
 DISRUPTED %d ticks: robots can't act,DISRUPTED %d ticks: robots can't act
-DMG,DMG
 DONE,DONE
 DOSSIER . %s . %s,DOSSIER . %s . %s
 DOWN,DOWN
@@ -2304,7 +2303,6 @@ NEW CAMPAIGN,NEW CAMPAIGN
 NEW FIGHT,NEW FIGHT
 NEW IMPLANT,NEW IMPLANT
 NEW OPERATIVE,NEW OPERATIVE
-NEW SEED,NEW SEED
 NEXT,NEXT
 NEXT TURN %d,NEXT TURN %d
 NO RAID,NO RAID
@@ -2317,6 +2315,7 @@ NOTE + PURSUE,NOTE + PURSUE
 NOTICED,NOTICED
 NOW,NOW
 NULL,NULL
+"NULL this turn: the corp disabled it, it does nothing. A mode card on it ends this.","NULL this turn: the corp disabled it, it does nothing. A mode card on it ends this."
 Need %d Credits,Need %d Credits
 Needs %d RAM.,Needs %d RAM.
 Needs %d credits (you have %d).,Needs %d credits (you have %d).
@@ -2619,7 +2618,6 @@ SELL %s,SELL %s
 SELL +%d,SELL +%d
 SEND,SEND
 SEND IT,SEND IT
-SEND IT FORECAST,SEND IT FORECAST
 SEND IT.,SEND IT.
 SERVER RACK,SERVER RACK
 SERVER RACK  >  BANK,SERVER RACK  >  BANK
@@ -2630,11 +2628,9 @@ SHIELD,SHIELD
 SHIM,SHIM
 SHLD,SHLD
 SHOP,SHOP
-SHOTS,SHOTS
 SHOWING ALL LINKS,SHOWING ALL LINKS
 SIGNAL DE-ORBITED,SIGNAL DE-ORBITED
 SILENT,SILENT
-SIGNATURE %s,SIGNATURE %s
 SIT OUT (BENCH),SIT OUT (BENCH)
 SITE,SITE
 SITE CLAIMED,SITE CLAIMED
@@ -2903,7 +2899,6 @@ THEN,THEN
 THEN +%d  wedges %s,THEN +%d  wedges %s
 THIS PAGE,THIS PAGE
 THREAT ASSESSMENT,THREAT ASSESSMENT
-THREAT NEUTRALIZED,THREAT NEUTRALIZED
 THREAT: LOW / CONTAINED,THREAT: LOW / CONTAINED
 TIER %d,TIER %d
 TIER DOWN,TIER DOWN
@@ -2962,6 +2957,7 @@ The assault on the corp HQ street failed at Heat %d. No appeal is offered.,The a
 "The campaign against %s ends here, with everything in it:","The campaign against %s ends here, with everything in it:"
 The cell HQ was overrun. No appeal is offered.,The cell HQ was overrun. No appeal is offered.
 The city armory is closed.,The city armory is closed.
+The corp changed it to %s this turn (a mode card on it ends this).,The corp changed it to %s this turn (a mode card on it ends this).
 The crew is full.,The crew is full.
 The deck is at its minimum.,The deck is at its minimum.
 The depot is at its largest.,The depot is at its largest.
@@ -3122,7 +3118,6 @@ cool,cool
 copy %d of %d,copy %d of %d
 core,core
 "corp HQ street, at closure","corp HQ street, at closure"
-corp gains,corp gains
 credits + raid assets banked,credits + raid assets banked
 credits stolen,credits stolen
 crew_%s_%s,crew_%s_%s
@@ -3158,8 +3153,6 @@ heat,heat
 heat obj.,heat obj.
 heat raised,heat raised
 held %d,held %d
-helps: block / heal it gets,helps: block / heal it gets
-hits (arrow lands on each wedge),hits (arrow lands on each wedge)
 hold %s,hold %s
 hold the door if they get through,hold the door if they get through
 holds the site,holds the site
@@ -3492,7 +3485,6 @@ x%d carried,x%d carried
 x2,x2
 yes,yes
 you %d/%d,you %d/%d
-you gain,you gain
 you were always a copy. the original sends its regards.,you were always a copy. the original sends its regards.
 yours,yours
 {nudge_switch},{nudge_switch}

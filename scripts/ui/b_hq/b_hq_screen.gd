@@ -1627,7 +1627,7 @@ func _doctrine_pick(col: Control) -> void:
 
 func _build_workshop(col: VBoxContainer) -> void:
 	var pv := _frame(col, "WORKSHOP", tr("WORKSHOP"), PLATE_YELLOW, "", SLATE_EDGE, "a")
-	_head_pen(pv.get_child(0) as HBoxContainer, tr("%d Credits") % gs.ws_cost("dev"))
+	_head_pen(pv.get_child(0) as HBoxContainer, BHqWhy.tr_fmt(TextDb.mark("$%d each"), [gs.ws_cost("dev")]))  # PTFIX1 B4: a device price, never worded like the wallet ("20 Credits" read as a second balance beside the bar
 	# hq_ig5: one grid of DEVICE_COLS_MIN columns that fill the panel (round 5: NEXT RAID is its own card by the crew)
 	var grid := GridContainer.new()
 	grid.name = "DeviceGrid"
