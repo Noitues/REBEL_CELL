@@ -6580,3 +6580,16 @@ Designer's words (answer to "1. Raid BP1-50 / BP2-50; 2. Rarity send P-A / fix c
 - Rarity: P-A not committed yet; render it on real reward card stickers (real art and silhouettes) first (NF49).
 - Raid (RAID_R9): (a) BP1-50 with the blueprint lines tinted by each building's actual colour from the real render
   instead of one blue; (b) BP1 at 75 % real city; (c) BP2 at 75 % real city. Road width: not answered, stays 2 cells.
+
+## 2026-12-12 Designer: raid look = RAID_R9 (a), blueprint in building colours over the real city at 50 %
+Designer's words (answer to "Which raid base should the next rounds build on: (a) building colours / (b) BP1 at 75 % /
+R8 BP1-50?", sheet D:/rc_tmp/critic/raid_r9/sheet.png):
+> A. This look is finally where I want it
+
+- Raid look target = RAID_R9 (a) "BP1-50 COLOUR" (fw1 11ad6f048 raid_r9_looks.py; frames D:/rc_tmp/critic/raid_r9/
+  BPC_50_{plan,exec,action}.png; art-pass RAID_IDEAS.md R9): the real night city at 50 % under blueprint lines drawn in
+  each building's own colour; ground, grid, site block and labels in the BP1 blue; painted cell grid on roads and roofs;
+  the site block lit, the rest dimmed; big effects (type stickers per cell, lime grease-pen reach, red chevron routes,
+  unit plates at road entries, spray splats, LEAKED blast, fall meter). Planning near-overhead, execution 3/4, action cam.
+- Added to docs/APPROVED_PLATES.md as the raid plate (approved as a look target; locked only once rebuilt in Godot, A-202).
+- Open, not ruled: road width (2 cells today; the spec says ~1).
