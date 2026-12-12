@@ -6543,3 +6543,13 @@ should the next round build on?"):
   so the player understands the board; our effects (stacks, reach, routes, hits, pulls) much more obvious than R6,
   while the real 3D city stays visible (focus: the site block lit, the surrounding city dimmed).
 - Not: R6's tiny overlays; R1-R5's UI-over-a-map density.
+
+## 2026-12-12 Designer: blueprint beats the real-city renders; blend the two (RAID_R7 redirected)
+Designer's words (while RAID_R7 was running):
+> Honestly the blueprint view you had of the city works better than any of those real coty renders. Maybe something blending the two concepts?
+
+- Reading (two blueprint looks exist; both get a variant): the city drawn as a blueprint, blended with the real 3D city
+  geometry: (1) the dark-blue line blueprint of the shipped raid planner (port-campaign-b raid view, capture
+  D:/rc_tmp/raidux1b/planner.png) and (2) R1 B's white printed corp plan (D:/rc_tmp/critic/raid_r1/B_plan.png). The real
+  block's shapes come from the captures (depth / mask / outlines); the painted grid and obvious effects (RAID_R7) stay.
+- The blueprint is the corp's document (corp theme); our marks on it are the cell's (spray, stickers, grease pen).
