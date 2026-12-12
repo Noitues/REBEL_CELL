@@ -181,3 +181,18 @@ Designer: R6 too subtle; "the blueprint view works better than the real renders,
   roof plane above the vector prisms; action close-up grids the ground only (stack drawn on the roof edge by screen position).
 - My read: BP1 is the crispest and clearest at 1x; BP3 is the 3D-plus-plan blend the designer asked for; BP2 reads cleanest in
   print but washes out the focus dim.
+
+## R8 - blueprint x real city at ~50 % (raid_r8)
+Designer: "BP1 with about half the real city colour and detail blended in. Same but with the white plan as well". Sheet
+D:/rc_tmp/critic/raid_r8/sheet.png (BP1_50 / BP2_50 plan, exec, action; R7 BP1 reference; BP1 35/65 exec bracket); code fw1
+tools/art_pipeline/raid/raid_r8_{looks,sheet}.py (imports raid_r7_looks: grid, focus, effects unchanged).
+- BP1-50: R7 BP1 base (block vectors + focus dim) x 0.5 + the real night render (lifted x1.12 + 6) x 0.5, then the plan's
+  edge lines re-laid at 55 % so the plan still reads. Roof deck alpha 212 -> 120 so real roofs show. Windows, signs, neon read.
+- BP2-50: R7 BP2 paper x 0.5 + the real render under a light wash (colour kept 90 %, pulled 80 % toward white), navy plan
+  lines re-laid at 60 %. Deck alpha 215 -> 130. Reads as a tinted plan; colour is subtle, the focus dim is weaker than BP1.
+- Bracket (BP1 exec, real weight 35 / 50 / 65 %): 35 is still a plan with colour hints, 65 starts to lose the lines in busy
+  blocks; 50 is the pick. 
+- Roads stay 2 cells wide: a road is one lot wide and the cell is half a lot (roofs need that), so 1-cell roads would need a
+  lot-sized cell on roads only, which breaks the roof/road cell alignment. Not done; designer call.
+- My read: BP1-50 is the stronger frame (neon pops against the dark plan, the grid stays crisp); BP2-50 is calmer but the
+  grid and real colour compete less clearly.
