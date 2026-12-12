@@ -6532,3 +6532,14 @@ Designer's words:
 - Execution camera: may move, zoom and frame the action (action cam beats).
 - Planning: a mostly overhead view of the block for placement.
 - Not a pick yet: the designer chooses after seeing RAID_R6 on a real city block.
+
+## 2026-12-12 Designer: RAID_R6 rejected; a painted grid and much more obvious effects (RAID_R7)
+Designer's words (after the RAID_R6 sheet D:/rc_tmp/critic/raid_r6/sheet.png, asked "Which execution and planning looks
+should the next round build on?"):
+> None of those look good. Need some semblence of a grid painted on so we can understand, need to make our new effects much more obvious.
+
+- R6 X1-X3, P1-P2 all rejected as they are.
+- Target: a visible grid painted on the site block's roads and roofs (the board's cells), in planning and execution,
+  so the player understands the board; our effects (stacks, reach, routes, hits, pulls) much more obvious than R6,
+  while the real 3D city stays visible (focus: the site block lit, the surrounding city dimmed).
+- Not: R6's tiny overlays; R1-R5's UI-over-a-map density.
