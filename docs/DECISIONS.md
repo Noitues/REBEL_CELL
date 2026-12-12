@@ -6560,3 +6560,14 @@ Designer's words (relayed verbatim by the port, after D:/rc_tmp/stfx3/sheet_stfx
 
 - Confirms the overnight default: the rarity ring is printed inside the sticker's die-cut rim and peels / dissolves with it.
 - New: the ring must read on every sticker body colour; caution hashing or another high-contrast treatment. NF47 kit.
+
+## 2026-12-12 Designer: rarity hash pattern per tier; raid blueprint at ~50% real city (NF48, RAID_R8)
+Designer's words (answer to "1. raid BP1 / BP2 / BP3; 2. rarity R1 / R2 / R3 / R1 hash + tab", sheets
+D:/rc_tmp/critic/raid_r7/sheet.png, D:/rc_tmp/critic/nf47/sheet.png):
+> Can you try different patterns of caution hash for each rarity level so both color and pattern indicate?
+> For the raid look, show me the BP1 with about half the real city color and detail blended in. Same but with the white plan as well
+
+- Rarity ring: caution hashing (R1) with a different hash PATTERN per tier, plus the tier colour, so tier reads by both
+  (NF48).
+- Raid: two blends at ~50% real city colour + detail: BP1 dark-blue blueprint x real city, and BP2 white plan x real city
+  (RAID_R8). Grid, focus and big effects as R7.
