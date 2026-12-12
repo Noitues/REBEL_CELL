@@ -8,6 +8,13 @@ extends Control
 ## the element list (ids, slots, bboxes) the test and the report read. Views never change state: this one only draws.
 
 const BAKE_SETTLE_FRAMES := 3
+## KVG3: the cell's spray stencil on the card's icons and big digits. The card's filter user space is about half a px (card root scale
+## .62 x sticker scale); a number under SPRAY_MIN_PX at the hand's display size stays crisp (designer: nothing under 24 px is sprayed).
+const SPRAY_ROLES: Array[String] = ["icons", "numbers"]
+const SPRAY_UNIT_PX := 0.62
+const SPRAY_MIN_PX := 24.0
+const SPRAY_PATCH_GAIN := 0.35   ## the card digits are smaller than the wheel numbers: a gentler patchy opacity
+const BAKE_SPRAY_WAIT := 30
 
 static var _baked: Dictionary = {}   ## card id -> ImageTexture (FW3: a card is drawn once, then shown as one texture)
 
@@ -15,6 +22,8 @@ var card_id: String = ""
 var layout: Dictionary = {}
 var _elements: Array = []
 var _layers: Dictionary = {}   ## card layers.json
+var _spray: FwSprayStage = null
+var _spray_roles: Dictionary = {}   ## role -> crisp rel (the role's SVG without its f14 groups) for the roles the stencil takes
 
 
 ## Reads the card from the kit. Returns false when the id is not in cards_layout.json or has no kit layers.
@@ -29,8 +38,62 @@ func build(p_id: String) -> bool:
 		return false
 	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
 	size = Vector2(cell, cell)
+	_setup_spray(cell)
 	queue_redraw()
 	return true
+
+
+## True once the stencil layer is rendered (or the card has none): the baked texture is complete.
+func spray_ready() -> bool:
+	return _spray == null or _spray.is_ready()
+
+
+func _setup_spray(cell: float) -> void:
+	_spray_roles.clear()
+	if not FwSprayStage.enabled:
+		return
+	var by_variant: Array = [[], [], []]
+	var shown: float = FwHandCard.CARD_PX / cell
+	for role: String in SPRAY_ROLES:
+		var rel: String = "vector/%s/%s.svg" % [card_id, role]
+		var raw: String = FwKit.kit_text(rel)
+		if not raw.contains(FwSpraySplit.FILTER_MARK) or raw.contains("<pattern"):
+			continue
+		var reg: Dictionary = FwSpraySplit.register("vector/%s/%s" % [card_id, role], raw)
+		var biggest: float = 0.0
+		var texts: int = 0
+		for r in reg["spray"] as Array:
+			if String(r) == "":
+				continue
+			for it: Dictionary in FwSvgText.items_at(String(r)):
+				texts += 1
+				biggest = maxf(biggest, float(it["size"]) * (it["xf"] as Transform2D).get_scale().y * shown)
+		if texts > 0 and biggest < SPRAY_MIN_PX:
+			continue   # a small number: crisp
+		_spray_roles[role] = String(reg["crisp"])
+		for v in FwSpraySplit.VARIANTS:
+			if String((reg["spray"] as Array)[v]) != "":
+				(by_variant[v] as Array).append(String((reg["spray"] as Array)[v]))
+	if _spray_roles.is_empty():
+		return
+	if _spray == null:
+		_spray = FwSprayStage.new()
+		add_child(_spray)
+		_spray.setup(Vector2i(int(cell), int(cell)), Vector2.ZERO, SPRAY_UNIT_PX, FwSprayStage.CELL_OVERSPRAY, SPRAY_PATCH_GAIN)
+		_spray.rendered.connect(queue_redraw)
+	_spray.set_docs(by_variant)
+
+
+func _ready() -> void:
+	if _spray != null:
+		_spray.refresh()
+
+
+## The rel a role draws from: its crisp part once the stencil layer is rendered, else the whole role.
+func _role_rel(role: String) -> String:
+	if _spray_roles.has(role) and _spray != null and _spray.is_ready():
+		return String(_spray_roles[role])
+	return "vector/%s/%s.svg" % [card_id, role]
 
 
 ## The layout element of a kind (first match), empty when none.
@@ -58,10 +121,13 @@ func _draw() -> void:
 		var role: String = order[i]
 		if order.rfind(role) != i:
 			continue
-		var tex: Texture2D = FwKit.card_layer(card_id, role)
+		var rel: String = _role_rel(role)
+		var tex: Texture2D = FwKit.svg_texture(rel) if _spray_roles.has(role) and rel != "vector/%s/%s.svg" % [card_id, role] else FwKit.card_layer(card_id, role)
 		if tex != null:
 			draw_texture(tex, Vector2.ZERO)
-		FwSvgText.draw_items(self, FwSvgText.items_at("vector/%s/%s.svg" % [card_id, role]))
+		FwSvgText.draw_items(self, FwSvgText.items_at(rel))
+	if _spray != null and _spray.is_ready():
+		draw_texture(_spray.texture(), Vector2.ZERO)
 
 
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
@@ -76,9 +142,15 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	var sv := SubViewport.new()
 	sv.size = Vector2i(view.size)
 	sv.transparent_bg = true
-	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(sv)
 	sv.add_child(view)
+	for i in BAKE_SPRAY_WAIT:   # KVG3: the stencil layer renders first (a nested viewport), then the card samples it
+		if view.spray_ready() or DisplayServer.get_name() == "headless" or not is_instance_valid(host) or not host.is_inside_tree():
+			break
+		await host.get_tree().process_frame
+	if is_instance_valid(sv):
+		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in BAKE_SETTLE_FRAMES:
 		if not is_instance_valid(host) or not host.is_inside_tree():  # FWB32: the fight scene left while the card baked (a fast capture / jack-out)
 			if is_instance_valid(sv):
