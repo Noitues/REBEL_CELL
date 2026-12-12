@@ -43,3 +43,4 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
 - STFX4 merged (15fb60c91): 9 converted, 37 NOT_STICKER, 2 RAID_PENDING. My calls (STFX5): BLOCK / PATCH slam in +
   dissolve out; netrun room stickers and clickable title words peel; small stickers get min_fold_px ~18; kraft tag, CRT
   plate, guide note, notebook cover clutter stay non-stickers.
+- STFX5 merged (597169385); kit mirrors min_fold_px / min_fold_cap and "persistent stickers: slam only" (6a43c04ad).
