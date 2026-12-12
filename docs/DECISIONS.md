@@ -6517,3 +6517,18 @@ tag, hatch veil, SEALED tag); proposals only for the fight end panel and roster 
 Port asked (STFX1, port-campaign-b ac60e1364) whether the reward sticker's rarity ring breaks "no outline on a sticker".
 Default: rarity stays a ring, printed on the sticker body inside the white die-cut rim (part of the sticker's art; it
 peels / dissolves with it); never drawn outside or around the rim, never a glow.
+
+## 2026-12-12 Designer: raid look needs (before picking a direction) (RAID_R6)
+After the overnight raid rounds (art-pass docs/handoff/OVERNIGHT_2026-12-11_art.md, R1-R5, best R3b torn zine page 8/10).
+Designer's words:
+> So before I make a call let me emphasize what we need to see:
+> 1. During execution: need to clearly see the 3d city the raid is happening on. So lets shrink yhe icon sizes or find alternatives to visualize it. The route is very loud, and we can reduce the loudness of it. See xcom or other xcom like games for concepts.  Show me some xcom style looks
+> 2. Execution: camera can move to zoom and frame the action better
+> 3. Planning: can we see this view? Thinking we have a mostly overhead look to better visualize the strategic placement
+
+- Execution (watch phase): the real 3D city is the hero; icons small or replaced by in-world cues; routes quiet.
+  Reference: the tactics-genre convention (XCOM-like games): ground-projected thin overlays, small floating unit plates,
+  subtle path lines, action camera. Genre conventions only; our own art, nothing copied from a specific game.
+- Execution camera: may move, zoom and frame the action (action cam beats).
+- Planning: a mostly overhead view of the block for placement.
+- Not a pick yet: the designer chooses after seeing RAID_R6 on a real city block.
