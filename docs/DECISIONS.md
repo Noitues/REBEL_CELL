@@ -20375,3 +20375,7 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
 - Then "A": every wave has a VISIBLE retreat clock (hold for N ticks and the remaining corp units fall back, no
   pull), shown on the board and in the next-wave numbers; the FIXER returns to HEAL + DEFEND (a self-healing wall
   that stalls until the clock runs out). Clock length is a lever, tuned with mc.js.
+- Built (BR5, 781ce2903 + 4acd1b26e): clock 28 / 30 / 34 ticks per wave (its length barely moves hold rates; it only
+  decides when a stall ends). Default, designer to confirm: wall 12 per DEFEND piece (was 6; a lone FIXER wall broke in
+  one tick). Best bot clean holds about 63 / 61 / 50 / 52 % at Heat 25/50/75/100, falls about 10 %. Open: at Heat 25 a
+  level-1/2 FIXER has no ATTACK, so a lone FIXER relies on the wall and the clock.
