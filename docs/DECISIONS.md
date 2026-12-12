@@ -6553,3 +6553,10 @@ Designer's words (while RAID_R7 was running):
   D:/rc_tmp/raidux1b/planner.png) and (2) R1 B's white printed corp plan (D:/rc_tmp/critic/raid_r1/B_plan.png). The real
   block's shapes come from the captures (depth / mask / outlines); the painted grid and obvious effects (RAID_R7) stay.
 - The blueprint is the corp's document (corp theme); our marks on it are the cell's (spray, stickers, grease pen).
+
+## 2026-12-12 Designer (relayed, port DECISIONS "Rarity ring readability"): rarity ring needs a stronger treatment (NF47)
+Designer's words (relayed verbatim by the port, after D:/rc_tmp/stfx3/sheet_stfx3.png, ACID RAIN):
+> Rarity ring: ok with it, but need to find better way to show it, orange on pink washes out completely. Maybe caution hashing or some other effect.
+
+- Confirms the overnight default: the rarity ring is printed inside the sticker's die-cut rim and peels / dissolves with it.
+- New: the ring must read on every sticker body colour; caution hashing or another high-contrast treatment. NF47 kit.
