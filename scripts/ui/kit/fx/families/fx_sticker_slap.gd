@@ -159,7 +159,6 @@ static func _draw_body(ci: CanvasItem, d: FxEffectData, b: Dictionary, ctx: Dict
 	ci.draw_set_transform(pos, rot, sc)
 	ci.draw_colored_polygon(die, d.color_2)
 	ci.draw_colored_polygon(poly, fill)
-	ci.draw_polyline(poly + PackedVector2Array([poly[0]]), Palette.INK, 2.0, true)
 	_label(ci, ctx, size, 1.0)
 	var corner: float = b["corner"]
 	if corner > 0.0:

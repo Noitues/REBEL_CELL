@@ -184,6 +184,15 @@ func refit() -> void:
 		host.queue_redraw()  # its text keeps clear of the sticker's height (H24 S10)
 
 
+## STFX4: not a sticker (a CRT plate / a kraft price tag): StickerButton's peel is off.
+func _fx_hover(_on: bool) -> void:
+	pass
+
+
+func _fx_lift(_on: bool) -> void:
+	pass
+
+
 func _press_host() -> void:
 	if host != null and not host.disabled:
 		host.pressed.emit()

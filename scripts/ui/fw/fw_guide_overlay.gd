@@ -38,6 +38,7 @@ var _shaft: Line2D = null
 var _head: TextureRect = null
 var _lift: Array[Control] = []
 var _skip_lift: Array[Control] = []
+var skip_fx: StickerFx = null   ## STFX4: the SKIP GUIDE sticker's peel
 var _tip_for: Callable = Callable()
 
 
@@ -54,8 +55,6 @@ func _ready() -> void:
 	skip_button.position = SKIP_RECT.position
 	skip_button.size = SKIP_RECT.size
 	skip_button.pressed.connect(func() -> void: skip_pressed.emit())
-	skip_button.mouse_entered.connect(func() -> void: _hover(_skip_lift, true))
-	skip_button.mouse_exited.connect(func() -> void: _hover(_skip_lift, false))
 	add_child(skip_button)
 	_build_skip()
 	_shaft = Line2D.new()
@@ -117,6 +116,8 @@ func _build_skip() -> void:
 	tx.position = Vector2(0.0, float(cen[1]) - tx.height() * 0.5)
 	bn.add_child(tx)
 	_skip_lift = [bn, shadow]
+	# STFX4: the SKIP GUIDE sticker is a die-cut sticker: hover peels a corner (no lift of its own)
+	skip_fx = FwNf44.wear_sticker(skip_button, Rect2(shadow.position * FwNf44.K, shadow.size * FwNf44.K))
 
 
 ## Hides the sticker, the arrow and SKIP (the fight is over, or it is not guided).

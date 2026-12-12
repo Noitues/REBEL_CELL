@@ -146,7 +146,7 @@ func _build() -> void:
 		var at: Vector2 = cell_origin(i)
 		var st := BRewardSticker.new().setup(String(e["k"]), int(e["up"]), e["d"] as BCardData, look.sheet_sticker_box)
 		st.name = "Sticker_%s" % String(e["k"])
-		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		st.mouse_filter = Control.MOUSE_FILTER_PASS  # STFX4: a sheet sticker peels under the pointer
 		st.position = at
 		_body.add_child(st)
 		var tx: float = look.sheet_sticker_box.x + TEXT_GAP

@@ -359,13 +359,11 @@ func _show_assists(rows: Array, picked: String) -> void:
 			bn.add_child(tl)
 		if not used and not bool(r["any"]):
 			bn.modulate = Color(FwKit.WHITE, 0.55)
-		var pair: Array[Control] = [bn, shadow]
-		var lifted: Callable = func(on: bool) -> void:
-			FwNf44.set_lifted(pair[0], pair[1], (on and not b.disabled) or cls == _assist_picked)
-		b.mouse_entered.connect(lifted.bind(true))
-		b.mouse_exited.connect(lifted.bind(false))
+		# STFX4: an assist sticker peels on hover, lifts while picked (the kit fx; no lift of its own); a used one stays flat
+		var afx: StickerFx = FwNf44.wear_sticker(b, Rect2(shadow.position, shadow.size))
+		afx.set_disabled(b.disabled)
 		if cls == picked:
-			FwNf44.set_lifted(bn, shadow, true)
+			afx.set_lifted(true)
 		b.pressed.connect(func() -> void:
 			if not is_playing():
 				assist_picked.emit(cls))

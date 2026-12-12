@@ -26,6 +26,7 @@ func setup(key: String, field: Color, line: String, tip: String, ink: Color, px:
 	_icon.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icon)
+	(_icon as _IconDraw).wear(self)  # STFX4: the round tag sticker peels when the row is hovered
 	_line = Label.new()
 	_line.text = line
 	_line.add_theme_font_override("font", Palette.mono())
@@ -63,11 +64,22 @@ class _IconDraw extends Control:
 	var key: String = TalentPictograms.NEUTRAL
 	var field: Color = Palette.INK
 
+	var fx: StickerFx = null
+
+	## STFX4: the row takes the mouse (the icon ignores it); hovering the row peels the sticker.
+	func wear(row: Control) -> void:
+		fx = StickerFx.wear(self, _paint, row)
+
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		draw_circle(r.get_center(), size.x * 0.5, Palette.INK)
-		draw_circle(r.get_center(), size.x * 0.5 - 1.5, field)
-		TalentStickerKit.icon(self, key, r.grow(-size.x * 0.2), field)
+		_paint(self, Vector2.ZERO)
+
+	## The round die-cut tag sticker (a paper rim, no ink outline) at rest onto `ci`, this control's (0, 0) at `origin`.
+	func _paint(ci: CanvasItem, origin: Vector2) -> void:
+		var r := Rect2(origin, size)
+		ci.draw_circle(r.get_center() + Vector2(1.0, 1.5), size.x * 0.5, Palette.SHADOW)
+		ci.draw_circle(r.get_center(), size.x * 0.5, Palette.PAPER)
+		ci.draw_circle(r.get_center(), size.x * 0.5 - 1.5, field)
+		TalentStickerKit.icon(ci, key, r.grow(-size.x * 0.2), field)
 
 
 class _PipDraw extends Control:
