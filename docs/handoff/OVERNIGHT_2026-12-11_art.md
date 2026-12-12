@@ -1,7 +1,40 @@
 # Overnight 2026-12-11 -> 12-12, art lane (art-pass, session local_ee8b6ba4)
 
 ## MORNING REPORT
-(filled in at the end of the night)
+**Open first:** D:/rc_tmp/critic/raid_r5/sheet.png (raid look: R3b | R4 | R5), D:/rc_tmp/critic/raid_r3/sheet.png (R3b,
+the best-scored, 8/10), D:/rc_tmp/nf44p/boss_assist.png (a boss fight with all of last night's art in the game).
+
+**1. Synced art pass: DONE.** Every kit is merged on port-campaign-b (newest first):
+NF46 weak pictos (d79aa6a25); STFX1-6 sticker peel / lift / slam / dissolve on every sticker, outlines gone (ac60e1364 ..
+bf3f53c55); FWB48 SEND IT spray letters + shadows (1263cc7b0); NF44P guide tape, bench assist sheet, corp barrier
+marks (f73b5584a); IMP1 all 63 implant stickers (4deb54700); KVG1-6 audit items: live SEND IT hits, BLOCK / PATCH
+stickers + TAKEN / LOST stamp, cell-side spray stencil, hand-card states, talent pick tray stickers, archive stickers
+(45f8b187d .. 63acf97d1); FWB47 SEND IT / OPERATIVE / energy stickers (56e51dd73).
+
+**2. Raid art idea rounds: 5 rounds, critic stalled -> stopped.** Started after the raid's fun critic came back 7/10.
+Fresh judge per round (best of round): R1 7 (A war room) · R2 7 (A2 meter pinned on the map) · **R3 8 (R3b: the block
+seen through a torn hole in a taped zine page)** · R4 7 · R5 7. Ideas only, no port work. Notes: docs/handoff/art_fw1/RAID_IDEAS.md.
+What the critics agreed on across rounds: the torn zine page frame (one object, the cell's planning wall) is the
+strongest idea; the stakes work best as one countdown meter with a SITE FALLS slot + LEAKED stamp; stacks read best as
+the wheel's type icons on white-rim stickers (R5); the screen is still too busy at 1x, and the stand-in block (no real
+city render tonight) makes everything read as "UI over a map".
+
+**3 alternative directions (stop rule), for you to pick:**
+- **A. Real block first (my recommendation).** Capture the real Godot city block at the raid zoom (one windowed Godot)
+  and redo R3b's frame + R5's type stickers + one chunked countdown bar on it; most of the "UI over a map" feel is the
+  stand-in.
+- **B. Split by phase.** Planning = the cell's taped zine page (R3b, all the markup); resolve = a clean cinematic of the
+  corp block with almost no overlay (hits, LEAKED, the countdown). Moves the info load out of the watch phase.
+- **C. Paint it in the world, sparingly.** Our stacks as spray stencils on the real roofs and pen arrows on the roads
+  (R1's C idea, which was too messy at full density), with only the countdown and recap on paper. Most diegetic.
+
+**3. Defaults I took overnight (DECISIONS, "OVERNIGHT default, designer to confirm"):** Oxanium labels -> ShareTechMono
+(no download); NF44: bench sheet 246 px, BARRIER tags cap >= 10 px, end panel font Anton, a sticker's own rim + shadow
+is not an outline; reward rarity ring printed inside the sticker rim; persistent stickers (title verbs, buttons) slam
+without dissolving; small stickers peel at least 18 px.
+Still proposals for you: fight end panel and roster slots (D:/rc_tmp/critic/nf44/sheet.png).
+
+**Recommendation:** pick a raid direction (A, B or C); A needs one windowed Godot capture of a real site block.
 
 ## Plan
 Goal: the designer's overnight words (port plan, port-campaign-b docs/handoff/OVERNIGHT_2026-12-11.md): "Want to wake to a
@@ -66,3 +99,7 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
 - Critic R4: 7 (read 6, style 7, stakes 8, unique 7, clutter 5): below R3b's 8, stall count 1 of 2. R5 = one layer at
   a time, type stickers for stacks, one big fall meter, next-wave units on their routes, hand-made cell markup. If R5
   does not beat 8 -> stop, write 3 alternative directions.
+- RAID_R5 done (fw1 dce378a2c, art-pass a6bc64ac3, D:/rc_tmp/critic/raid_r5/sheet.png): layer per mode, type stickers,
+  one fall meter, hand-made markup.
+- Critic R5: 7 (read 7, style 8, stakes 7; better than R4, about equal to R3b). Two rounds without beating 8 -> raid
+  loop stopped; 3 alternative directions in the morning report.
