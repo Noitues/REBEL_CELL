@@ -18,7 +18,7 @@ const LAYS = Sim.layouts.ORDER, HEATS = [25, 50, 75, 100];
 // ---------------------------------------------------------------- scenario helpers
 function scen(layout, heat, stacksSpec) {
   const S = Sim.newRaid({ heat: heat || 25, layout: layout || 'square', seed: 1 });
-  S.sit = null; S.crew = []; S.stacks = [];
+  S.sit = null; S.crew = []; S.stacks = []; S.roads = [['A'], ['A'], ['A']];   // scenarios pin road A (entry 0,2 on square/L/alley)
   (stacksSpec || []).forEach(function (sp, i) {
     const id = 'o' + (i + 1);
     S.crew.push({ id: id, cls: sp.cls || 'GUNNER', lv: sp.lv || 1, talents: [], perch: sp.perch || null, kit: sp.pieces });
@@ -87,6 +87,8 @@ check('perch derivation: roof cells 8-adjacent to a road/alley/overpass cell, no
     for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
       const c = [x, y]; let want = false;
       if (B.isRoof(c)) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && B.isWalk([x + dx, y + dy])) want = true;
+      // item 5: only if at least one legal stack cell is within reach
+      if (want && !B.stackCells.some(function (s) { return cheb(s, c) <= Sim.LEVERS.perchReach; })) want = false;
       const got = B.perches.some(function (p) { return eq(p, c); });
       ok(want === got, 'perch mismatch ' + l + ' ' + key(c));
     }
@@ -98,13 +100,14 @@ check('perch derivation: roof cells 8-adjacent to a road/alley/overpass cell, no
   const L = Sim.board('L');
   ok(!L.perches.some(function (p) { return eq(p, [7, 4]); }), 'open lot is never a perch');
   ok(Sim.board('alley').perches.some(function (p) { return eq(p, [4, 5]); }), 'roof beside an alley is a perch');
-  ok(Sim.board('overpass').perches.some(function (p) { return eq(p, [0, 4]); }), 'roof beside the overpass is a perch');
+  ok(!Sim.board('overpass').perches.some(function (p) { return eq(p, [0, 4]); }), 'a roof beside only the overpass has no stack cell in reach: not a perch');
+  ok(Sim.board('overpass').perches.some(function (p) { return eq(p, [0, 8]); }), 'a roof beside the ramp road is a perch');
 });
 
 // ---------------------------------------------------------------- 4 alleys
 check('alley rule: single-type corp units may use it, the Tank may not, the boss ignores the rule', function () {
   const B = Sim.board('alley');
-  const A = Sim.routePath('alley', 'A', 'small', 'base', false);
+  const A = Sim.routePath('alley', 'G', 'small', 'base', false);
   ok(A.some(function (c) { return B.ch(c) === ':'; }), 'small unit route should use the alley');
   for (const r of B.layout.routes) for (const m of ['base', 'detour']) ok(!Sim.routePath('alley', r.id, 'big', m, false).some(function (c) { return B.ch(c) === ':'; }), 'Tank route enters an alley');
   ok(!Sim.stepOk(B, [5, 2], [5, 3], 'big'), 'big unit may not step into the alley');
@@ -170,7 +173,7 @@ check('overpass rule: units stay on it until its end; no stack on it; roofs besi
     }
   }
   const S = Sim.newRaid({ heat: 25, layout: 'overpass', seed: 1 });
-  Sim.applyMove(S, 'perch o1 0,4');
+  Sim.applyMove(S, 'perch o1 3,3');
   ok(!Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && B.ch(m.cell) === '='; }), 'a stack was offered on the overpass');
   ok(B.stackCells.every(function (c) { return B.ch(c) !== '='; }), 'stack cells include overpass');
   const T = scen('overpass', 25, [{ pieces: { ATTACK: 1 }, cell: [2, 4], perch: [3, 4] }]);
@@ -251,7 +254,7 @@ check('class buffs and stack numbers: GUNNER ATTACK +1, level 5 x1.5 rounded up,
   S.sit = { id: 'sit', cls: 'GUNNER', lv: 1 }; Sim.computeEff(S);
   ok(S.stacks[0].eff.v.ATTACK === 3, 'sit-out GUNNER +1 ATTACK');
 });
-check('talents: reach, MARK, wall, thorns, cure, heal, virus, double change the numbers', function () {
+check('talents: reach, MARK, wall, thorns, cure, heal, virus (HACKER tiers) change the numbers', function () {
   let S = scen('square', 25, [{ cls: 'GUNNER', lv: 2, pieces: { ATTACK: 2 }, cell: [1, 3], perch: [0, 3] }]);
   Sim.computeEff(S); ok(S.stacks[0].cell && Sim.opReach(S.crew[0]) === 1, 'base reach');
   S.crew[0].talents = ['reach']; ok(Sim.opReach(S.crew[0]) === 2, 'reach talent');
@@ -260,8 +263,8 @@ check('talents: reach, MARK, wall, thorns, cure, heal, virus, double change the 
   S.crew[0].talents = ['wall']; Sim.computeEff(S); ok(S.stacks[0].eff.wallMax === 6 + 3, 'wall talent');
   S.crew[0].talents = ['thorns']; Sim.computeEff(S); ok(S.stacks[0].eff.thorns === 2, 'thorns talent');
   S = scen('square', 25, [{ cls: 'HACKER', lv: 2, pieces: { STATUS: 1 }, cell: [1, 2], perch: [1, 1] }]);
-  S.crew[0].talents = ['virus', 'double']; Sim.computeEff(S);
-  ok(S.stacks[0].eff.statusKind === 'VIRUS' && S.stacks[0].eff.targets === 2 && S.stacks[0].eff.interval === 2, 'hacker talents');
+  S.crew[0].talents = ['virus']; Sim.computeEff(S);
+  ok(S.stacks[0].eff.kinds.join() === 'VIRUS' && S.stacks[0].eff.interval === 2, 'hacker talents');
   S = scen('square', 25, [{ cls: 'FIXER', lv: 2, pieces: { HEAL: 1 }, cell: [1, 2], perch: [1, 1] }]);
   S.crew[0].talents = ['heal', 'cure']; Sim.computeEff(S);
   ok(S.stacks[0].eff.v.HEAL === 3 && S.stacks[0].eff.cure && S.stacks[0].eff.healsWalls, 'fixer talents');
@@ -312,7 +315,7 @@ check('a held raid: strong defense takes 0 pulls and every wave plays (smart bot
 });
 check('Heat 100: boss closes a road after wave 1, moves an intel spot after wave 2, boss in wave 3', function () {
   for (const l of LAYS) {
-    const S = scen(l, 100, []); S.crew = []; S.stacks = [];
+    const S = scen(l, 100, []); S.crew = []; S.stacks = []; S.roads = Sim.waveRoads(l, 100, 1);
     ok(!S.closed && !S.shifted, 'nothing changed at start');
     const before = Sim.wavePlan(S, 1).map(function (u) { return JSON.stringify(u.path); }).join('|');
     S.hq = 99; Sim.playWave(S); S.pulls = 0; Sim.endWave(S);
@@ -323,6 +326,164 @@ check('Heat 100: boss closes a road after wave 1, moves an intel spot after wave
     ok(S.shifted, 'intel moved after wave 2 on ' + l);
     ok(Sim.wavePlan(S, 2).some(function (u) { return u.kind === 'X'; }), 'boss in wave 3');
   }
+});
+
+// ---------------------------------------------------------------- BR2 fix list (FIX_R1 items 1 to 5, 7)
+const cp = require('child_process'), os = require('os');
+const POOLS = {}; for (const l of LAYS) POOLS[l] = Sim.layouts.LAYOUTS[l].routes.map(function (r) { return r.id; });
+function only(kinds) { return function (units) { units.forEach(function (u) { if (kinds.indexOf(u.kind) < 0) u.dead = true; }); }; }
+
+check('item 1: waves change roads: 1 road at Heat 25, 1 or 2 later, each wave differs from the previous, seeded, from the layout pool', function () {
+  const seenFirst = {};
+  for (const l of LAYS) for (const heat of HEATS) for (let seed = 1; seed <= 40; seed++) {
+    const S = Sim.newRaid({ heat: heat, layout: l, seed: seed });
+    ok(S.roads.length === 3, 'a road set per wave');
+    S.roads.forEach(function (rs, w) {
+      ok(rs.length >= 1 && rs.length <= 2, 'roads per wave 1 or 2: ' + rs);
+      if (heat === 25) ok(rs.length === 1, 'Heat 25 uses one road');
+      ok(new Set(rs).size === rs.length && rs.every(function (r) { return POOLS[l].indexOf(r) >= 0; }), 'roads from the pool ' + rs);
+      if (w > 0) ok(rs.slice().sort().join() !== S.roads[w - 1].slice().sort().join(), 'wave ' + (w + 1) + ' uses the same roads as wave ' + w + ' ' + [l, heat, seed]);
+    });
+    if (heat === 100) ok(S.roads[1].indexOf(Sim.layouts.LAYOUTS[l].closeRoute) >= 0, 'the road the boss closes is used in wave 2');
+    const again = Sim.newRaid({ heat: heat, layout: l, seed: seed });
+    ok(JSON.stringify(again.roads) === JSON.stringify(S.roads) && JSON.stringify(Sim.waveRoads(l, heat, seed)) === JSON.stringify(S.roads), 'roads are deterministic from the seed');
+    seenFirst[l + heat + S.roads[0].join()] = 1;
+    // the shown routes of wave w are on exactly those roads
+    for (let w = 0; w < 3; w++) ok(Sim.wavePlan(S, w).every(function (u) { return S.roads[w].indexOf(u.road) >= 0; }), 'unit road not from the wave roads');
+  }
+  ok(Object.keys(seenFirst).length > LAYS.length * HEATS.length * 2, 'different seeds draw different roads');
+  // the L / Heat 50 / seed 2 listing of the fix list: re-placing now matters (consecutive waves differ in intel spot sets)
+  const S = Sim.newRaid({ heat: 50, layout: 'L', seed: 2 });
+  const spotsOf = function (w) { return Sim.wavePlan(S, w).map(function (u) { return key(u.path[u.path.length - 1]); }).sort().filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|'); };
+  ok(spotsOf(0) !== spotsOf(1) || S.roads[0].join() !== S.roads[1].join(), 'consecutive waves differ');
+});
+check('item 2: every route ends at the FIRST intel spot it reaches (every layout, class, base/detour, boss-shifted), and units pull there', function () {
+  for (const l of LAYS) {
+    const B = Sim.board(l);
+    for (const r of B.layout.routes) for (const cls of ['small', 'big', 'boss']) for (const m of ['base', 'detour']) for (const sh of [false, true]) {
+      const p = Sim.routePath(l, r.id, cls, m, sh);
+      ok(Sim.endsAtFirstSpot(l, p, sh), 'route crosses an intel spot before its end ' + [l, r.id, cls, m, sh] + ' ' + p.map(key).join(' '));
+    }
+  }
+  // played: with no defenders, every unit pulls exactly at the end cell of its shown route
+  for (const l of LAYS) for (const heat of [25, 100]) {
+    const S = Sim.newRaid({ heat: heat, layout: l, seed: 5 }); S.crew = []; S.stacks = []; S.sit = null; S.hq = 99;
+    const plan = Sim.wavePlan(S, 0), r = Sim.playWave(S);
+    let pulled = 0;   // the wave stops at the fifth pull, so later units may never get there
+    for (const u of plan) {
+      const line = r.log.find(function (q) { return q.indexOf(u.id + ' ' + u.kind + ' PULLS INTEL') >= 0; });
+      if (!line) continue;
+      pulled++;
+      ok(line.indexOf(' at ' + key(u.path[u.path.length - 1]) + ' ') >= 0, 'unit did not pull at its route end ' + [l, heat, u.id]);
+    }
+    ok(pulled >= 3, 'too few units pulled ' + pulled);
+  }
+});
+check('item 3: every layout is a clean 12 x 12 grid (every row one width, only legend characters)', function () {
+  for (const l of LAYS) {
+    const rows = Sim.layouts.LAYOUTS[l].rows;
+    ok(rows.length === 12, l + ' has ' + rows.length + ' rows');
+    rows.forEach(function (r, i) { ok(r.length === 12, l + ' row ' + i + ' is ' + r.length + ' wide: "' + r + '"'); ok(/^[.:#o IE=]+$/.test(r), l + ' row ' + i + ' has a stray character'); });
+    const B = Sim.board(l); ok(B.w === 12 && B.h === 12, 'board size');
+  }
+});
+check('item 3b: play.js show prints no undefined / NaN on every layout x Heat (new, and after a played wave)', function () {
+  const f = path.join(os.tmpdir(), 'breach_chk_' + process.pid + '.json');
+  try {
+    for (const l of LAYS) for (const heat of HEATS) {
+      let out = cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'new', f, '--heat', String(heat), '--layout', l, '--seed', '2'], { encoding: 'utf8' });
+      ok(!/undefined|NaN/.test(out), 'new prints undefined/NaN ' + l + ' ' + heat);
+      out = cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'show', f], { encoding: 'utf8' });
+      ok(!/undefined|NaN/.test(out), 'show prints undefined/NaN ' + l + ' ' + heat);
+      cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'do', f, 'send'], { encoding: 'utf8' });
+      out = cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'show', f], { encoding: 'utf8' });
+      ok(!/undefined|NaN/.test(out), 'show after a wave prints undefined/NaN ' + l + ' ' + heat);
+      out.split('\n').filter(function (q) { return /^ ?\d+  /.test(q); }).forEach(function (q) { ok(q.length === 28, 'board row is not 12 cells wide: "' + q + '"'); });
+    }
+  } finally { try { fs.unlinkSync(f); } catch (e) { /* none */ } }
+});
+check('item 5: a roof is a perch only if a legal stack cell is within its reach (no trap perches)', function () {
+  for (const l of LAYS) {
+    const B = Sim.board(l);
+    for (const p of B.perches) {
+      ok(B.stackCells.some(function (c) { return cheb(c, p) <= Sim.LEVERS.perchReach; }), 'perch without a stack cell in reach ' + l + ' ' + key(p));
+      const S = Sim.newRaid({ heat: 25, layout: l, seed: 1 });
+      ok(Sim.applyMove(S, 'perch o1 ' + key(p)).ok, 'perch not placeable');
+      ok(Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && m.stack === 'o1a'; }), 'no stack cell offered from perch ' + l + ' ' + key(p));
+    }
+  }
+  const O = Sim.board('overpass');
+  for (let y = 0; y < 8; y++) ok(!O.perches.some(function (p) { return eq(p, [0, y]); }), 'overpass-only roof (0,' + y + ') must not be a perch');
+});
+check('item 4a: HACKER talents: level 2 = VIRUS or TOXIN, level 4 = EXPOSED or WEAKENED (tiers), each applies its status', function () {
+  const S = Sim.newRaid({ heat: 25, layout: 'square', seed: 1 });
+  const h = { id: 'o1', cls: 'HACKER', lv: 4, talents: [], perch: null, kit: { STATUS: 1, ATTACK: 1 } };
+  ok(Sim.talentOptions(h).join() === 'virus,toxin', 'first pick offers VIRUS / TOXIN, got ' + Sim.talentOptions(h));
+  h.talents = ['toxin']; ok(Sim.talentOptions(h).join() === 'exposed,weakened', 'second pick offers EXPOSED / WEAKENED, got ' + Sim.talentOptions(h));
+  ok(Sim.CLASSES.HACKER.talents.indexOf('double') < 0, 'the old double talent is gone');
+  // a level-2 hacker offers only the first tier through legalMoves
+  const T = scen('square', 25, [{ cls: 'HACKER', lv: 2, pieces: { STATUS: 1, ATTACK: 1 }, cell: [1, 2], perch: [1, 1] }]);
+  T.wave = 0;
+  ok(Sim.legalMoves(T).filter(function (m) { return m.kind === 'talent'; }).map(function (m) { return m.talent; }).join() === 'virus,toxin', 'legal talent moves for a level-2 hacker');
+  const kinds = [[['virus'], 'VIRUS'], [['toxin'], 'TOXIN'], [['virus', 'exposed'], 'VIRUS,EXPOSED'], [['toxin', 'weakened'], 'TOXIN,WEAKENED'], [['exposed'], 'JAM,EXPOSED']];
+  for (const kc of kinds) {
+    const W = scen('square', 25, [{ cls: 'HACKER', lv: 4, pieces: { STATUS: 1 }, cell: [1, 2], perch: [1, 1] }]);
+    W.crew[0].talents = kc[0]; Sim.computeEff(W);
+    ok(W.stacks[0].eff.kinds.join() === kc[1], 'talents ' + kc[0] + ' give ' + W.stacks[0].eff.kinds);
+    const r = Sim.playWave(W);
+    for (const k of kc[1].split(',')) ok(r.log.some(function (l) { return l.indexOf('o1a ' + k + ' on u') >= 0; }), kc[0] + ': the stack never applied ' + k);
+  }
+  // TOXIN on a corp unit turns the Medic's heal into damage (the Medic is unit u5 of the Heat 50 wave 1)
+  const M = scen('square', 50, []);
+  const r = Sim.playWave(M, true, function (u) { u.forEach(function (x) { if (x.kind === 'M') x.spawn = 1; else if (x.id === 'u1') { x.hp -= 3; x.st.TOXIN = { n: 1 }; } else x.dead = true; }); });
+  ok(r.log.some(function (l) { return /toxin heal hurts/.test(l); }), 'a TOXIN unit healed instead of being hurt');
+  // EXPOSED / WEAKENED effects are covered by their own status checks above
+});
+check('item 4b: corp Shield puts CORRODE on the wall it hits from Heat 75 (not before)', function () {
+  const wall = [{ pieces: { DEFEND: 1 }, cell: [3, 2] }];
+  const at = function (heat) { const S = scen('square', heat, wall); S.wave = heat === 50 ? 1 : 0; S.wave = heat === 75 ? 2 : S.wave; return Sim.playWave(S, true, only(['S'])); };
+  ok(at(75).log.some(function (l) { return /u\d+ CORRODE on o1a/.test(l); }), 'Heat 75 Shield never corroded the wall');
+  ok(at(100).log.some(function (l) { return /u\d+ CORRODE on o1a/.test(l); }), 'Heat 100 Shield never corroded the wall');
+  ok(!at(50).log.some(function (l) { return /CORRODE/.test(l); }), 'Heat 50 Shield must not corrode');
+  const r = at(75);
+  const f = r.frames, wall0 = Sim.LEVERS.wallPerDefend;
+  ok(f.some(function (fr) { return fr.stacks[0].wall < wall0; }), 'the wall was hit');
+});
+check('item 4c: the Jammer applies HAYWIRE instead of JAM from Heat 75 (JAM before)', function () {
+  const wall = [{ pieces: { DEFEND: 2 }, cell: [3, 2] }];
+  const at = function (heat) { const S = scen('square', heat, wall); S.wave = 1; return Sim.playWave(S, true, only(['J'])); };
+  ok(at(75).log.some(function (l) { return /u\d+ HAYWIRE on o1a/.test(l); }), 'Heat 75 Jammer never applied HAYWIRE');
+  ok(!at(75).log.some(function (l) { return /u\d+ JAM on o1a/.test(l); }), 'Heat 75 Jammer must not apply JAM');
+  ok(at(50).log.some(function (l) { return /u\d+ JAM on o1a/.test(l); }), 'Heat 50 Jammer applies JAM');
+  ok(!at(50).log.some(function (l) { return /HAYWIRE/.test(l); }), 'Heat 50 Jammer must not apply HAYWIRE');
+});
+check('item 4d: the Boss still applies CORRODE; every status has a source in a normal raid', function () {
+  const S = scen('square', 100, [{ pieces: { DEFEND: 2 }, cell: [3, 2] }]); S.wave = 2;
+  ok(Sim.playWave(S, true, only(['X'])).log.some(function (l) { return /u\d+ CORRODE on o1a/.test(l); }), 'Boss never applied CORRODE');
+  // sources: JAM (Jammer, Hacker), MARK (Gunner talent), EXPOSED / WEAKENED / VIRUS / TOXIN (Hacker talents), CORRODE (Shield, Boss),
+  // HAYWIRE (Jammer from Heat 75), THORNS (Sapper buff)
+  const src = { JAM: 'Jammer / HACKER', MARK: 'GUNNER mark', EXPOSED: 'HACKER L4', WEAKENED: 'HACKER L4', VIRUS: 'HACKER L2', TOXIN: 'HACKER L2', CORRODE: 'Shield / Boss', HAYWIRE: 'Jammer H75', THORNS: 'SAPPER' };
+  for (const st of Sim.STATUSES) ok(src[st], 'status ' + st + ' has no source');
+  ok(Sim.CLASSES.GUNNER.talents.indexOf('mark') >= 0 && Sim.CLASSES.SAPPER.talents.indexOf('thorns') >= 0, 'GUNNER mark / SAPPER thorns talents');
+});
+check('item 7: mc.js runs (a small batch, and a sweep) and prints the per-Heat tables', function () {
+  let out = cp.execFileSync(process.execPath, [path.join(__dirname, 'mc.js'), '--n', '32', '--iters', '2'], { encoding: 'utf8' });
+  for (const w of ['== Heat 25', '== Heat 100', 'held%', 'pulls 0/1/2/3/4/5+', 'HQ loss', 'fell%', 'damage share', 'with / without a bonus', 'top-3 perch share', 'mc: 32 raids']) ok(out.indexOf(w) >= 0, 'mc output lacks "' + w + '"');
+  ok(!/undefined|NaN/.test(out), 'mc prints undefined/NaN');
+  const again = cp.execFileSync(process.execPath, [path.join(__dirname, 'mc.js'), '--n', '32', '--iters', '2'], { encoding: 'utf8' });
+  ok(out.replace(/in [\d.]+ s/, '') === again.replace(/in [\d.]+ s/, ''), 'mc is not deterministic');
+  out = cp.execFileSync(process.execPath, [path.join(__dirname, 'mc.js'), '--n', '16', '--iters', '2', '--sweep', 'wallPerDefend=4,6', '--credits', '4'], { encoding: 'utf8' });
+  ok(/sweep wallPerDefend over 4, 6/.test(out) && /^4 /m.test(out) && /^6 /m.test(out), 'sweep table');
+});
+check('planner bot re-places each wave (positions can change between waves), greedy keeps its placement', function () {
+  let changed = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const S = Sim.newRaid({ heat: 50, layout: 'L', seed: seed });
+    Bots.plannerPlan(S, {}); const a = JSON.stringify(S.stacks.map(function (s) { return s.cell; }));
+    Sim.applyMove(S, 'send'); if (S.phase === 'over') continue;
+    Bots.plannerPlan(S, {}); if (a !== JSON.stringify(S.stacks.map(function (s) { return s.cell; }))) changed++;
+  }
+  ok(changed > 0, 'planner never moved a stack between waves');
 });
 
 // ---------------------------------------------------------------- 10 page smoke (DOM-free)
@@ -367,7 +528,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     let S = U.state();
     ok(S.heat === heat && S.layout === layout, 'new raid ignored the selectors');
     U.applyText('bonus bot'); U.applyText('bonus boost ATTACK');
-    for (const op of S.crew) { let n = 0; while (Sim.pendingTalents(op) > 0 && n++ < 3) ok(U.applyText('talent ' + op.id + ' ' + Sim.CLASSES[op.cls].talents[0]), 'talent button'); }
+    for (const op of S.crew) { let n = 0; while (Sim.pendingTalents(op) > 0 && n++ < 3) ok(U.applyText('talent ' + op.id + ' ' + Sim.talentOptions(op)[0]), 'talent button'); }
     noBad('start');
     for (let w = 0; w < 3 && U.state().phase !== 'over'; w++) {
       el('fast').checked = (w !== 1);      // wave 2 plays the tick animation

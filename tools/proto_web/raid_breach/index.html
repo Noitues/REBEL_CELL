@@ -16,9 +16,13 @@
   button { cursor:pointer; } button:hover { border-color:var(--ours); } button:disabled { opacity:.4; cursor:default; }
   button.go { background:#14513f; border-color:var(--ours); font-weight:600; padding:8px 18px; }
   main { display:flex; flex-wrap:wrap; gap:16px; padding:16px; align-items:flex-start; }
-  #boardwrap { flex:0 0 auto; }
-  #board { width:min(92vw, 640px); height:auto; background:#06101b; border:1px solid var(--line); border-radius:6px; display:block; }
+  #boardwrap { flex:1 1 360px; min-width:0; }
+  /* the board scales to fit the viewport (width and height); the panel sits beside it from 1100 px up */
+  #board { width:min(100%, calc(100vh - 150px)); min-width:300px; height:auto; background:#06101b; border:1px solid var(--line); border-radius:6px; display:block; }
   #side { flex:1 1 360px; min-width:300px; max-width:560px; display:flex; flex-direction:column; gap:10px; }
+  @media (min-width:1100px) { main { flex-wrap:nowrap; } #boardwrap { flex:1 1 auto; } #side { flex:0 0 420px; max-width:420px; } }
+  .key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--dim); margin-top:6px; }
+  .key i { display:inline-block; width:14px; height:14px; vertical-align:-3px; margin-right:4px; border:1px solid #000; }
   .box { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
   .box h2 { margin:0 0 6px; font-size:12px; letter-spacing:.1em; color:var(--dim); text-transform:uppercase; }
   .op { border:1px solid var(--line); border-radius:5px; padding:6px 8px; margin-bottom:6px; cursor:pointer; }
@@ -44,7 +48,8 @@
 </header>
 <main>
   <div id="boardwrap"><svg id="board" viewBox="0 0 552 552"></svg>
-    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Hover anything for its stats. Corp routes are drawn as arrows and are exact for the next wave.</small></div>
+    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Hover anything for its stats. Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
+    <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span></div></div>
   </div>
   <div id="side">
     <div class="box" id="status"></div>
@@ -66,7 +71,8 @@
   let S = null, sel = { op: null, stack: null, car: false }, anim = null, logLines = [], hover = null;
   const TCOL = { ATTACK: '#ffb454', DEFEND: '#6ab7ff', HEAL: '#7dffa0', STATUS: '#d59bff' };
   const TL = { ATTACK: 'A', DEFEND: 'D', HEAL: 'H', STATUS: 'S' };
-  const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2' };
+  const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2', D: '#7fd0ff', E: '#ffa970', F: '#c9a6ff', G: '#b8ff7a', H: '#ff7a7a' };
+  function rcol(id) { return RCOL[id] || '#ffffff'; }
   function key(c) { return c[0] + ',' + c[1]; }
   function eq(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -98,40 +104,52 @@
     return h;
   }
   function drawBoard() {
-    const B = Sim.board(S.layout), hl = highlights(), out = [];
+    const B = Sim.board(S.layout), hl = highlights(), out = [], live = Sim.spots(S.layout, S.shifted);
+    function isSpot(x, y) { return live.some(function (p) { return p[0] === x && p[1] === y; }); }
     out.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="context-stroke"/></marker>' +
-      '<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" stroke="#173050" stroke-width="1"/></pattern></defs>');
+      '<pattern id="lot" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#000"/><path d="M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6" stroke="#2c2c2c" stroke-width="1.5"/></pattern>' +
+      '<pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#6e7f99"/><rect width="5" height="10" fill="#c9d6ea"/></pattern></defs>');
     for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
       const k = B.ch([x, y]), px = x * CS, py = y * CS;
-      let fill = '#08121f', stroke = '#12273f';
-      if (k === '.' || k === 'I' || k === 'E') fill = '#1b3150';
-      else if (k === ':') fill = '#243d63';
-      else if (k === '=') fill = '#2d4a74';
-      else if (k === '#') fill = '#0f2036';
-      else if (k === 'o') fill = '#0b1a2c';
+      // road asphalt, alley (narrower, darker), overpass (raised, striped), central roof (warm), facing roofs (cool grey), open lot (black hatch)
+      let fill = '#000', stroke = '#10151c';
+      if (k === '.' || k === 'I' || k === 'E') { fill = '#454b55'; stroke = '#3a404a'; }
+      else if (k === ':') { fill = '#454b55'; stroke = '#3a404a'; }
+      else if (k === '=') { fill = '#8d9bb3'; stroke = '#c9d6ea'; }
+      else if (k === '#') { fill = '#7a5636'; stroke = '#5c3f26'; }
+      else if (k === 'o') { fill = '#3d4651'; stroke = '#2f3740'; }
+      else if (k === ' ') { fill = 'url(#lot)'; stroke = '#101010'; }
       out.push('<rect data-x="' + x + '" data-y="' + y + '" x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="' + fill + '" stroke="' + stroke + '"/>');
-      if (k === '#' || k === 'o') out.push('<rect x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="url(#hatch)" pointer-events="none"/>');
-      if (k === ':') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#4d6f9c" font-size="11" pointer-events="none">alley</text>');
-      if (k === '=') out.push('<rect x="' + (px + 3) + '" y="' + (py + 3) + '" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#6f95c8" stroke-dasharray="3 3" pointer-events="none"/>');
-      if (k === 'I') out.push('<path d="M' + (px + CS / 2) + ' ' + (py + 6) + ' l10 ' + (CS / 2 - 6) + ' l-10 ' + (CS / 2 - 6) + ' l-10 -' + (CS / 2 - 6) + 'z" fill="none" stroke="#c78bff" stroke-width="2" pointer-events="none"/>' +
-        '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#c78bff" font-size="11" font-weight="700" pointer-events="none">INTEL</text>');
-      if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#6f95c8" font-size="11" pointer-events="none">in</text>');
-      if (B.perches.some(function (p) { return p[0] === x && p[1] === y; })) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="none" stroke="#2f6d8f" stroke-dasharray="2 4" pointer-events="none"/>');
+      if (k === ':') out.push('<rect x="' + (px + 12) + '" y="' + (py + 2) + '" width="' + (CS - 24) + '" height="' + (CS - 4) + '" fill="#23272e" stroke="#15181d" pointer-events="none"/>' +
+        '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 3) + '" text-anchor="middle" fill="#7d8796" font-size="8" pointer-events="none">alley</text>');
+      if (k === '=') out.push('<rect x="' + (px + 4) + '" y="' + (py + 1) + '" width="' + (CS - 8) + '" height="' + (CS - 2) + '" fill="url(#stripe)" stroke="#e8f0ff" stroke-width="1.5" pointer-events="none"/>');
+      if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#9aa7bb" font-size="11" pointer-events="none">in</text>');
       const hk = x + ',' + y;
-      if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c022" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
+      if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c033" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
       if (hl.stack[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff9a3c33" stroke="#ff9a3c" stroke-width="2" pointer-events="none"/>');
       if (hl.car[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
     }
-    // routes (grease pen), exact for the next wave
+    // routes (grease pen), exact for the next wave; the target spot glows in the route's color
+    const glows = [], lines = [];
     if (S.phase !== 'over' && !anim) {
-      const seen = {};
+      const seen = {}, rds = S.roads[S.wave];
       for (const u of Sim.wavePlan(S, S.wave)) {
-        const sk = u.road + u.cls + u.detoured; if (seen[sk]) continue; seen[sk] = 1;
-        const off = (u.road === 'A' ? -4 : u.road === 'B' ? 0 : 4) + (u.cls === 'big' ? 5 : 0);
+        const sk = u.road + u.cls + u.detoured + key(u.path[u.path.length - 1]); if (seen[sk]) continue; seen[sk] = 1;
+        const ri = rds.indexOf(u.road), off = (rds.length > 1 ? (ri ? 4 : -4) : 0) + (u.cls === 'big' ? 5 : 0);
         const pts = u.path.map(function (c) { return (c[0] * CS + CS / 2 + off) + ',' + (c[1] * CS + CS / 2 + off); }).join(' ');
-        out.push('<polyline points="' + pts + '" fill="none" stroke="' + RCOL[u.road] + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (u.cls === 'big' ? '2 6' : '10 4') + '" opacity=".85" marker-end="url(#ar)" pointer-events="none"/>');
+        lines.push('<polyline points="' + pts + '" fill="none" stroke="' + rcol(u.road) + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (u.cls === 'big' ? '2 6' : '10 4') + '" opacity=".9" marker-end="url(#ar)" pointer-events="none"/>');
+        const e = u.path[u.path.length - 1];
+        glows.push('<circle cx="' + (e[0] * CS + CS / 2) + '" cy="' + (e[1] * CS + CS / 2) + '" r="21" fill="' + rcol(u.road) + '" fill-opacity=".28" stroke="' + rcol(u.road) + '" stroke-width="3" pointer-events="none"/>');
       }
     }
+    for (const g of glows) out.push(g);
+    // intel spots: one icon (a diamond holding a small file mark)
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) if (isSpot(x, y)) {
+      const cx = x * CS + CS / 2, cy = y * CS + CS / 2;
+      out.push('<g pointer-events="none"><path d="M' + cx + ' ' + (cy - 13) + ' L' + (cx + 13) + ' ' + cy + ' L' + cx + ' ' + (cy + 13) + ' L' + (cx - 13) + ' ' + cy + 'z" fill="#2a1747" stroke="#c78bff" stroke-width="2.5"/>' +
+        '<rect x="' + (cx - 4) + '" y="' + (cy - 6) + '" width="8" height="12" fill="none" stroke="#e7d2ff" stroke-width="1.5"/><path d="M' + (cx - 2) + ' ' + (cy - 1) + ' h4 M' + (cx - 2) + ' ' + (cy + 2) + ' h4" stroke="#e7d2ff" stroke-width="1.2"/></g>');
+    }
+    for (const l of lines) out.push(l);
     // defenders and stacks
     for (const o of S.crew) if (o.perch) {
       const px = o.perch[0] * CS + CS / 2, py = o.perch[1] * CS + CS / 2, i = opIndex(o.id);
@@ -169,7 +187,7 @@
     $('status').innerHTML = '<b>HQ ' + S.hq + '/' + LV.hqMax + '</b> &nbsp; pulls <b class="' + (S.pulls ? 'bad' : 'good') + '">' + S.pulls + '/' + LV.pullsToFall + '</b> &nbsp; credits ' + S.credits + ' &nbsp; ' +
       (S.phase === 'over' ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
       (S.sit ? '<br><small>Sit-out ' + S.sit.cls + ' L' + S.sit.lv + ' helps: stacks with ' + Sim.CLASSES[S.sit.cls].main + ' get +' + LV.helpBonus + '.</small>' : '') +
-      (S.closed ? '<br><small class="bad">Boss closed road ' + S.closed + ': its routes are redrawn.</small>' : '') + (S.shifted ? '<br><small class="bad">Boss moved the intel spots.</small>' : '');
+      (S.closed ? '<br><small class="bad">Boss closed road ' + S.closed + ': its routes are redrawn.</small>' : '') + (S.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
     const bon = [];
     if (S.wave === 0 && S.phase !== 'over') for (const m of legal()) if (m.kind === 'bonus') bon.push('<button data-move="' + esc(m.text) + '">' + esc(m.text.replace('bonus ', 'Buy ')) + ' (' + (m.what === 'bot' ? LV.botCost : m.what === 'car' ? LV.carCost : LV.boostCost) + ')</button>');
     const b = S.bought;
@@ -179,7 +197,7 @@
     for (const o of S.crew) {
       const pend = Sim.pendingTalents(o);
       let h = '<div class="op' + (sel.op === o.id ? ' sel' : '') + '" data-op="' + o.id + '"><b>' + (o.id === 'bot' ? 'BOT' : o.cls + ' ' + (opIndex(o.id) + 1)) + '</b> L' + o.lv + ' &nbsp;<small>perch ' + (o.perch ? key(o.perch) : 'not placed') + ', reach ' + Sim.opReach(o) + (o.talents.length ? ', talents: ' + o.talents.join(', ') : '') + '</small>';
-      if (pend > 0 && S.wave === 0) h += '<br>' + Sim.CLASSES[o.cls].talents.map(function (t) { return '<button data-move="talent ' + o.id + ' ' + t + '">talent: ' + t + '</button>'; }).join(' ');
+      if (pend > 0 && S.wave === 0) h += '<br>' + Sim.talentOptions(o).map(function (t) { return '<button data-move="talent ' + o.id + ' ' + t + '">talent: ' + t + '</button>'; }).join(' ');
       if (o.lv >= 3 && S.wave === 0) h += '<br><select data-split="' + o.id + '"><option value="">kit: one stack</option>' + Sim.splitOptions(o).map(function (p) { const t = Object.keys(p).map(function (q) { return q + '=' + p[q]; }).join(','); return '<option value="' + t + '">stack B gets ' + t + '</option>'; }).join('') + '</select>';
       for (const s of S.stacks) if (s.op === o.id && Sim.sumPieces(s.pieces)) h += '<div class="stk' + (sel.stack === s.id ? ' sel' : '') + '" data-stack="' + s.id + '">' + (s.slot ? 'stack B' : 'stack A') + ' ' + pieceText(s.pieces) + ' HP ' + s.hp + '/' + s.maxHp + (s.out ? ' <b class="bad">BROKEN</b>' : '') + ' <small>' + (s.cell ? 'at ' + key(s.cell) : 'not placed') + '</small></div>';
       crew.push(h + '</div>');
@@ -187,7 +205,7 @@
     $('crew').innerHTML = crew.join('');
     const w = [];
     if (S.phase !== 'over') {
-      for (const u of Sim.wavePlan(S, S.wave)) w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + Sim.UNITS[u.kind].name + ' HP ' + u.hp + ' &nbsp;<small>road ' + u.road + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
+      for (const u of Sim.wavePlan(S, S.wave)) w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + Sim.UNITS[u.kind].name + ' HP ' + u.hp + ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
       for (let k = S.wave + 1; k < LV.waves; k++) w.push('<small>wave ' + (k + 1) + ': about ' + Sim.waveCount(S, k) + ' units (shown exactly when it is next)</small>');
     }
     $('wave').innerHTML = w.join('<br>') || '<small>-</small>';
@@ -245,8 +263,9 @@
 
   function describe(x, y) {
     const B = Sim.board(S.layout), c = [x, y], k = B.ch(c), out = [];
-    const names = { '.': 'road', I: 'intel spot (a unit that reaches it pulls intel)', E: 'entry road', ':': 'alley (only single-type corp units; our stacks may stand here)', '=': 'overpass (units stay on it until its ends; no stack can stand here)', '#': 'central-block roof', o: 'facing-block roof', ' ': 'open lot (nothing)' };
-    out.push('(' + x + ',' + y + ') ' + names[k] + (B.perches.some(function (p) { return eq(p, c); }) ? ', PERCH' : ''));
+    const names = { '.': 'road', I: 'intel spot (the first unit to reach it pulls intel)', E: 'entry road', ':': 'alley (only single-type corp units; our stacks may stand here)', '=': 'overpass (units stay on it until its ends; no stack can stand here)', '#': 'central-block roof', o: 'facing-block roof', ' ': 'open lot (nothing)' };
+    const isLive = Sim.spots(S.layout, S.shifted).some(function (p) { return eq(p, c); });
+    out.push('(' + x + ',' + y + ') ' + (isLive ? names.I : k === 'I' ? 'road (the boss moved this intel spot)' : names[k]) + (B.perches.some(function (p) { return eq(p, c); }) ? ', PERCH' : ''));
     const st = stackAt(c), op = opAt(c);
     if (op) out.push('defender ' + op.cls + ' L' + op.lv + ': buffs stacks within reach ' + Sim.opReach(op));
     if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
