@@ -437,8 +437,8 @@
    "stroke_w": 7.0
   },
   "free": {
-   "family": "Oxanium",
-   "weight": 700,
+   "family": "ShareTechMono",
+   "weight": 400,
    "size": 11,
    "spacing": 1.0,
    "at": [
@@ -507,8 +507,8 @@
    "fill": "#ffb21f"
   },
   "label": {
-   "family": "Oxanium",
-   "weight": 700,
+   "family": "ShareTechMono",
+   "weight": 400,
    "size": 14,
    "spacing": 1.0,
    "at": [

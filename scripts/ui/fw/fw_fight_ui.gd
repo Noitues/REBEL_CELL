@@ -8,7 +8,9 @@ extends RefCounted
 const JSON_REL := "fight_ui/fight_ui.json"
 const PAD := 14
 const AA_PX := 1.0
-const SHADOW_RAMP_K := 2.5   ## a gaussian edge of sigma s climbs from 0 to 1 over about 2.5 s: the linear ramp that stands in for it
+const NF45 := "fight_ui/nf45/"   ## FWB48: the art-pass kit refs/fight_ui (NF45): png layers (@2x) + its json
+const NF45_JSON := "fight_ui/nf45/fight_ui_nf45.json"
+const MONO_FAMILY := "ShareTechMono"   ## the Oxanium replacement (art-pass overnight default)
 const BEZIER_STEPS := 14
 
 static var _cache: Dictionary = {}
@@ -29,7 +31,7 @@ static func points(a: Array) -> PackedVector2Array:
 
 ## A kit font with `spacing` px between glyphs. FwKit.font_for wraps a FontVariation in another one (which drops the weight axis), so this copies it.
 static func font(family: String, weight: int, spacing: int) -> Font:
-	var f: Font = FwKit.font_for(family, weight)
+	var f: Font = FwKit.font("ShareTechMono-Regular") if family == MONO_FAMILY else FwKit.font_for(family, weight)
 	if spacing == 0 or f == null:
 		return f
 	var key: String = "font:%s:%d:%d" % [family, weight, spacing]
@@ -133,17 +135,23 @@ static func draw_shield(ci: CanvasItem, at: Vector2) -> void:
 		ci.draw_colored_polygon(out, ink)
 
 
-## The energy pips: `have` filled of `total`, rings in the plate's pip style.
+## The energy pips: `have` filled of `total`, the kit's ring png (r 13, stroke 3.4) over the kit's gaussian shadow.
 static func draw_pips(ci: CanvasItem, have: int, total: int) -> void:
 	var e: Dictionary = data().get("energy", {})
 	if e.is_empty():
 		return
 	var col: Color = FwKit.col(String(e["color"]))
 	var at: Vector2 = vec(e["at"])
+	var ring: Texture2D = nf_tex("energy_pip_ring")
+	var rr: Rect2 = nf_rect("energy_pip")
+	var ctr: Vector2 = vec(nf45().get("stickers", {}).get("energy_pip", {}).get("placement", {}).get("ring_png_centre", [610, 962]))
 	for i in total:
 		var c: Vector2 = at + Vector2(float(i) * float(e["gap"]), 0.0)
+		draw_pip_shadow(ci, c)
 		if i < have:
-			ci.draw_circle(c, float(e["r"]), col)
+			ci.draw_circle(c, float(e["r"]) + float(e["w"]) * 0.5, col)
+		elif ring != null:
+			ci.draw_texture_rect(ring, Rect2(rr.position + (c - ctr), rr.size), false)
 		else:
 			ci.draw_arc(c, float(e["r"]), 0.0, TAU, 32, col, float(e["w"]), true)
 
@@ -178,64 +186,44 @@ static func _bounds(q: PackedVector2Array, extra: float) -> Rect2i:
 	return Rect2i(Vector2i(floori(r.position.x), floori(r.position.y)), Vector2i(ceili(r.size.x), ceili(r.size.y)))
 
 
-## The soft drop shadow of a quad as a black texture (not yet offset): {"tex", "off"} (off = the texture's top-left in the quad's space).
-static func shadow_tex(q: PackedVector2Array, drop: Dictionary) -> Dictionary:
-	var blur: float = float(drop["blur"])
-	var rb: Rect2i = _bounds(q, float(PAD) + blur * SHADOW_RAMP_K * 2.0)
-	var img := Image.create(rb.size.x, rb.size.y, false, Image.FORMAT_RGBA8)
-	for y in rb.size.y:
-		for x in rb.size.x:
-			var d: float = quad_dist(q, Vector2(rb.position) + Vector2(x + 0.5, y + 0.5))
-			var a: float = clampf(0.5 - d / (blur * SHADOW_RAMP_K), 0.0, 1.0) * float(drop["alpha"])
-			if a > 0.0:
-				img.set_pixel(x, y, Color(FwKit.BLACK, a))
-	return {"tex": ImageTexture.create_from_image(img), "off": Vector2(rb.position)}
+## FWB48: the kit's NF45 json (stickers.<name>.rect = [x, y, w, h] in frame px).
+static func nf45() -> Dictionary:
+	return FwKit.json(NF45_JSON)
 
 
-## The SEND IT sticker, baked once: {"shadow": Texture2D, "shadow_off": Vector2, "body": Texture2D, "off": Vector2} in the sticker's own space
-## (origin = its centre, unrotated). The body is the cream paper rim, the yellow torn quad (read through the kit's displacement map at its
-## frame position) and the spray dots clipped to the quad.
+## FWB48: one NF45 layer png at 2x ("send_it_body", ...); drawn into its 1x rect.
+static func nf_tex(layer: String) -> Texture2D:
+	return FwKit.texture("%s%s@2x.png" % [NF45, layer])
+
+
+## FWB48: a sticker's layer rect (frame px).
+static func nf_rect(sticker: String) -> Rect2:
+	var r: Array = nf45().get("stickers", {}).get(sticker, {}).get("rect", [0, 0, 0, 0])
+	return Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+
+
+## FWB48: the kit's gaussian drop shadow (dx 1.5, dy 3, std 2, opacity 0.6, baked into the png) of a pip ring centred on frame point `c`.
+static func draw_pip_shadow(ci: CanvasItem, c: Vector2) -> void:
+	var t: Texture2D = nf_tex("energy_pip_shadow")
+	if t == null:
+		return
+	var r: Rect2 = nf_rect("energy_pip")
+	var ctr: Vector2 = vec(nf45()["stickers"]["energy_pip"]["placement"]["ring_png_centre"])
+	ci.draw_texture_rect(t, Rect2(r.position + (c - ctr), r.size), false)
+
+
+## FWB48: the SEND IT sticker from the kit layers, in the sticker's own space (origin = its centre, unrotated):
+## {"shadow", "body", "letters": Texture2D (2x), "rect": Rect2 (1x size, the three layers share it)}. The shadow png carries the drop
+## (dx 1.5, dy 3, std 2, opacity .6); the letters carry the f14_sp1 spray mottle.
 static func send_look() -> Dictionary:
 	if _cache.has("send"):
 		return _cache["send"]
 	var s: Dictionary = data().get("send", {})
-	if s.is_empty():
+	if s.is_empty() or nf45().is_empty():
 		return {}
-	var rim: PackedVector2Array = points(s["shadow_quad"])
-	var quad: PackedVector2Array = points(s["quad"])
-	var tn: Dictionary = s["torn"]
-	var tscale: float = float(tn["scale"])
-	var map: Dictionary = FwKit.pixels(String(tn["map"]))
-	var at: Vector2 = vec(s["at"])
-	var rb: Rect2i = _bounds(rim, float(PAD) + tscale)
-	var img := Image.create(rb.size.x, rb.size.y, false, Image.FORMAT_RGBA8)
-	var rim_col: Color = FwKit.col(String(s["shadow_fill"]))
-	var fill: Color = FwKit.col(String(s["fill"]))
-	for y in rb.size.y:
-		for x in rb.size.x:
-			var p: Vector2 = Vector2(rb.position) + Vector2(x + 0.5, y + 0.5)
-			var px: Color = Color(rim_col, clampf(0.5 - quad_dist(rim, p) / AA_PX, 0.0, 1.0))
-			var fx: int = int(at.x + p.x)
-			var fy: int = int(at.y + p.y)
-			var pd := Vector2(p.x + tscale * (FwWedgePaint._px(map, fx, fy, 0) - 0.5), p.y + tscale * (FwWedgePaint._px(map, fx, fy, 1) - 0.5))
-			var a: float = clampf(0.5 - quad_dist(quad, pd) / AA_PX, 0.0, 1.0)
-			if a > 0.0:
-				px = _over(px, Color(fill, a))
-			if px.a > 0.0:
-				img.set_pixel(x, y, px)
-	for d: Variant in s["dots"]:
-		var dot: Array = d
-		var c := Vector2(float(dot[0]), float(dot[1]))
-		var r: float = float(dot[2])
-		var col: Color = FwKit.col(String(dot[3]))
-		for y in range(maxi(floori(c.y - r - 1.0) - rb.position.y, 0), mini(ceili(c.y + r + 1.0) - rb.position.y, rb.size.y)):
-			for x in range(maxi(floori(c.x - r - 1.0) - rb.position.x, 0), mini(ceili(c.x + r + 1.0) - rb.position.x, rb.size.x)):
-				var p: Vector2 = Vector2(rb.position) + Vector2(x + 0.5, y + 0.5)
-				var a: float = clampf(0.5 - (p.distance_to(c) - r) / AA_PX, 0.0, 1.0) * float(dot[4]) * clampf(0.5 - quad_dist(quad, p) / AA_PX, 0.0, 1.0)
-				if a > 0.0:
-					img.set_pixel(x, y, _over(img.get_pixel(x, y), Color(col, a)))
-	var sh: Dictionary = shadow_tex(rim, s["drop"])
-	_cache["send"] = {"shadow": sh["tex"], "shadow_off": sh["off"], "body": ImageTexture.create_from_image(img), "off": Vector2(rb.position)}
+	var r: Rect2 = nf_rect("send_it")
+	var rect := Rect2(r.position - vec(s["at"]), r.size)
+	_cache["send"] = {"shadow": nf_tex("send_it_shadow"), "body": nf_tex("send_it_body"), "letters": nf_tex("send_it_lettering"), "rect": rect}
 	return _cache["send"]
 
 
@@ -261,6 +249,5 @@ static func operative_look() -> Dictionary:
 				px = _over(px, Color(dark, a))
 			if px.a > 0.0:
 				img.set_pixel(x, y, px)
-	var sh: Dictionary = shadow_tex(rim, o["drop"])
-	_cache["op"] = {"shadow": sh["tex"], "shadow_off": sh["off"], "body": ImageTexture.create_from_image(img), "off": Vector2(rb.position)}
+	_cache["op"] = {"shadow": nf_tex("operative_shadow"), "shadow_rect": nf_rect("operative"), "body": ImageTexture.create_from_image(img), "off": Vector2(rb.position)}
 	return _cache["op"]

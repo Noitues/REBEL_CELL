@@ -15,7 +15,7 @@ func _ready() -> void:
 	screen.bound = false
 	add_child(screen)
 	await get_tree().process_frame
-	screen.start(FwFightController.start("training", 3, "virus", "block", PackedStringArray(), null, {}))
+	screen.start(FwFightController.start("intake", 3, "virus", "block", PackedStringArray(), null, {}))
 	var v: FwFightView = screen.view
 	v.show_hud({"enemy_name": "INTAKE DAEMON", "integrity": 5, "shields": 2, "energy": 0, "energy_max": 3, "hand": []})
 	await _shot(dir, "idle")
