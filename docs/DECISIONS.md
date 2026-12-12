@@ -20273,3 +20273,9 @@ x1.5 on the 1920x1080 frame; clear of the wheel disc, the NF28 legend and SEND I
   grey levels (4.3-4.4 % of pixels differ by > 60: glyph anti-aliasing, the golden base has no wheel glow), best shift (0, 0), every black bar corner within 1 px
   of the golden's. Sheet `D:/rc_tmp/fwb46/parity_sheet.png`; captures `autoclave_p1.png`, `held_site.png`, `held_site_p2.png`, `parity_p1.png`, `parity_p2.png`
   (`tools/fw_lab/fw_boss_doc_capture`). Test: `test_fwb46_boss_doc`.
+
+## 2026-12-11: SEND IT, OPERATIVE and energy back to the plate's stickers (designer via art-pass a5803569)
+Designer: "When did Send It button change to the crappy orange and black? Used to be a super stylized sticker." then "Yes,
+both" (port the stickers; art-pass audits every kit piece against what Godot draws). The fight view has drawn SEND IT as a
+flat button since FWB7, and the OPERATIVE panel and energy pips are flat too. FWB47 brings back the combat plate's
+torn-paper stickers (refs/wheel/idle.png, now in APPROVED_PLATES), keeping every button state in the sticker language.
