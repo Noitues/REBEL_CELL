@@ -20331,3 +20331,15 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
   around it. Etc. no specific line of sight type rules, just rules per height type for range, routing, and targetting".
   Each height type gets its own short rule for range, routing and targeting; no line-of-sight math.
 - Q6 "A": no NULL type in raids; four types only.
+
+## 2026-12-11: Raid breach, sheet 11 rulings: roster targets, sit-out, heights, prototype (designer)
+- 1 "A": roster targets 2 / 3 / 4 / 5 at the Heat 25 / 50 / 75 / 100 raids, so 1 / 2 / 3 / 4 defenders; the first raid
+  is kept small (one road, small waves).
+- 2 "A": the operative who just ran the netrun always sits the raid out.
+- 3: "Could be a passive but can also be active bonuses. Do not design netrun combats here, another session has handled
+  that. Focus on raid only." The sit-out operative's raid help may be passive or an active bonus; help toward netruns
+  is out of this session's scope.
+- 4 "A": height rules as proposed (overpass, skybridge, sunken plaza, podium and tower; spec section 12).
+- 5 "A. Run a set of playtesters through it to refine and balance it. I dont want to playtest a half baked error filled
+  build.": write the browser prototype brief, build it in tools/proto_web, and run Claude playtesters through it to
+  refine and balance it before the designer plays.
