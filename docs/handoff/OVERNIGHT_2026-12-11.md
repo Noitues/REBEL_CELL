@@ -30,3 +30,4 @@ Decisions: take the default, log "OVERNIGHT default, designer to confirm" in DEC
 - 23:35 merged KVG3 spray stencil (0c7460b4a), KVG4 hand states / no rims / BLOCK-PATCH icons (6bb471e3a); KVG5 talent pick running.
 - 00:25 merged KVG5 talent pick (766345659), KVG6 archive pages (63acf97d1), IMP1 implant stickers + archive masking tape (4deb54700); NF44P running; then STFX1 (NF43 sticker fx), FWB48 (NF45).
 - 01:53 merged NF44P (f73b5584a) + fwb47 test fix (a0ca5da66), STFX1 sticker fx kit (ac60e1364), FWB48 fight UI finish (1263cc7b0), STFX2 (4d7ff2cbb); STFX3 running (finish the sticker fx).
+- 02:44 merged STFX3 (b9b9532f8), STFX4 (15fb60c91): sticker OPEN list empty; NOT_STICKER table sent to art-pass for review. Port queue empty; waiting on art-pass kits / reviews and the raid lane.
