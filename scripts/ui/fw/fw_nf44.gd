@@ -106,3 +106,49 @@ static func body_node(at: Vector2) -> Control:
 	c.position = at
 	c.set_meta("rest", at)
 	return c
+
+
+## STFX4: gives a button whose art is its own child nodes (PNG pieces, nine-patches, FwNf44Text) the kit sticker: hover peels a corner,
+## `set_lifted` lifts it. `face` is the sticker's rect in the button's space (the art's png, its paper rim included). The art is drawn once into
+## the fx's snapshot (`paint_tree`) and the nodes hide while the fx shows. The old body / shadow lift is not used with it.
+static func wear_sticker(btn: Button, face: Rect2) -> StickerFx:
+	var fx: StickerFx = StickerFx.attach(btn)
+	fx.hides_host = false
+	fx.set_painter(func(ci: CanvasItem, origin: Vector2) -> void: paint_tree(ci, btn, Transform2D(0.0, origin), Palette.NO_TINT), face)
+	fx.visibility_changed.connect(func() -> void:
+		for c in btn.get_children():
+			if c is CanvasItem and not c is StickerFx:
+				(c as CanvasItem).visible = not fx.visible)
+	btn.mouse_entered.connect(func() -> void: fx.hover_enter(btn.get_local_mouse_position()))
+	btn.mouse_exited.connect(fx.hover_exit)
+	return fx
+
+
+## Draws the children of `node` (not `node` itself) onto `ci` with their own transforms and modulates: TextureRect, NinePatchRect and FwNf44Text.
+static func paint_tree(ci: CanvasItem, node: Node, parent_xf: Transform2D, parent_mod: Color) -> void:
+	for ch in node.get_children():
+		var c := ch as Control
+		if c == null or c is StickerFx:
+			continue
+		var xf: Transform2D = parent_xf * c.get_transform()
+		var mod: Color = parent_mod * c.modulate
+		ci.draw_set_transform_matrix(xf)
+		if c is TextureRect:
+			var tr_: TextureRect = c as TextureRect
+			if tr_.texture != null:
+				ci.draw_texture_rect(tr_.texture, Rect2(Vector2.ZERO, tr_.size), false, mod)
+		elif c is NinePatchRect:
+			var np: NinePatchRect = c as NinePatchRect
+			if np.texture != null:
+				var sb := StyleBoxTexture.new()
+				sb.texture = np.texture
+				sb.texture_margin_left = float(np.patch_margin_left)
+				sb.texture_margin_top = float(np.patch_margin_top)
+				sb.texture_margin_right = float(np.patch_margin_right)
+				sb.texture_margin_bottom = float(np.patch_margin_bottom)
+				sb.modulate_color = mod
+				ci.draw_style_box(sb, Rect2(Vector2.ZERO, np.size))
+		elif c is FwNf44Text:
+			(c as FwNf44Text).paint(ci, mod)
+		paint_tree(ci, c, xf, mod)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)

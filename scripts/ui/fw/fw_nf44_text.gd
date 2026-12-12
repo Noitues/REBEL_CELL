@@ -70,3 +70,8 @@ func last_end() -> Vector2:
 
 func _draw() -> void:
 	para.draw(get_canvas_item(), Vector2.ZERO, _col)
+
+
+## STFX4: the block onto `ci` (the caller's transform holds this node's position and its 1 / SS scale), tinted by `mod`.
+func paint(ci: CanvasItem, mod: Color) -> void:
+	para.draw(ci.get_canvas_item(), Vector2.ZERO, _col * mod)

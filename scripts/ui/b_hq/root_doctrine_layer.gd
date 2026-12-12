@@ -20,8 +20,56 @@ var combos: Array[Dictionary] = []
 var hover_slot: int = -1
 
 
+## STFX4: one StickerFx per doctrine sticker (wedge index -> fx); the pointer over a wedge's die-cut peels it.
+var _fx: Dictionary = {}
+var _hot_wedge: int = -1
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and is_visible_in_tree():
+		_hover_at(get_local_mouse_position())
+
+
+## Peels the sticker under `p` (this control's space) and lets the last one go.
+func _hover_at(p: Vector2) -> void:
+	var hit: int = -1
+	for w in _sorted_wedges():
+		if _fx.has(w) and Geometry2D.is_point_in_polygon(p, sticker_polygon(int(w))):
+			hit = int(w)
+			break
+	if hit == _hot_wedge:
+		return
+	if _fx.has(_hot_wedge):
+		(_fx[_hot_wedge] as StickerFx).hover_exit()
+	_hot_wedge = hit
+	if _fx.has(hit):
+		(_fx[hit] as StickerFx).hover_enter(p)
+
+
+func _sync_fx() -> void:
+	for w in _fx.keys():
+		if not doc.has(w):
+			(_fx[w] as StickerFx).queue_free()
+			_fx.erase(w)
+	for w in _sorted_wedges():
+		var poly: PackedVector2Array = sticker_polygon(int(w))
+		if poly.is_empty():
+			continue
+		var bb := Rect2(poly[0], Vector2.ZERO)
+		for q in poly:
+			bb = bb.expand(q)
+		if not _fx.has(w):
+			var fx: StickerFx = StickerFx.attach(self)
+			fx.hides_host = false
+			fx.visibility_changed.connect(queue_redraw)
+			_fx[w] = fx
+		var fxw: StickerFx = _fx[w]
+		fxw.set_painter(_paint_wedge.bind(int(w)), bb)
+		fxw.invalidate()
 
 
 ## Call Down: the stickers, the cracked wedges and the active combos to draw.
@@ -30,6 +78,7 @@ func show_doctrine(p_doc: Dictionary, p_dmg: Array[int], p_combos: Array[Diction
 	dmg = p_dmg.duplicate()
 	combos = p_combos.duplicate(true)
 	hover_slot = p_slot
+	_sync_fx()
 	queue_redraw()
 
 
@@ -117,9 +166,24 @@ func _draw() -> void:
 		var d: BCellDoctrineData = BCellDoctrine.doc_of(String(doc[w]))
 		if d == null:
 			continue
+		if _fx.has(w) and (_fx[w] as StickerFx).visible:
+			continue  # the peeling sticker is the fx's
 		HqStickerKit.doctrine_wedge(self, c0, r0, r1, platter.wedge_deg(int(w)), span, String(doc[w]), tag_color(d.tags[0]), dmg.has(int(w)))
 	for cb in combos:
 		_seam(cb, side)
+
+
+## STFX4: sticker `w` at rest onto `ci`, this control's (0, 0) at `origin`.
+func _paint_wedge(ci: CanvasItem, origin: Vector2, w: int) -> void:
+	if platter == null or platter.wedge_count() <= 0 or not doc.has(w):
+		return
+	var d: BCellDoctrineData = BCellDoctrine.doc_of(String(doc[w]))
+	if d == null:
+		return
+	var side: float = minf(size.x, size.y)
+	var span: float = 360.0 / float(platter.wedge_count())
+	HqStickerKit.doctrine_wedge(ci, origin + size * 0.5, platter.look.r_in * side * 0.5, platter.look.r_out * side * 0.5, platter.wedge_deg(w), span,
+		String(doc[w]), tag_color(d.tags[0]), dmg.has(w))
 
 
 ## HQ3: a combo on the border its two wedges share: each half in its own doctrine's colour with a paper-white core, inner to outer radius.

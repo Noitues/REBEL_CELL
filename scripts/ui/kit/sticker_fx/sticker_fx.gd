@@ -45,6 +45,19 @@ static func attach(host: Control) -> StickerFx:
 	return fx
 
 
+## STFX4: a code-drawn sticker in one call. `paint` is `func(ci: CanvasItem, origin: Vector2)`; the fx covers the host's own rect,
+## hover on `hover_from` (the host unless it ignores the mouse and a parent takes it) peels a corner, the host resizing repaints it.
+static func wear(host: Control, paint: Callable, hover_from: Control = null, hides: bool = true) -> StickerFx:
+	var fx: StickerFx = attach(host)
+	fx.hides_host = hides
+	fx.set_painter(paint, Rect2(Vector2.ZERO, host.size))
+	host.resized.connect(func() -> void: fx.set_painter(paint, Rect2(Vector2.ZERO, host.size)))
+	var src: Control = hover_from if hover_from != null else host
+	src.mouse_entered.connect(func() -> void: fx.hover_enter(host.get_local_mouse_position()))
+	src.mouse_exited.connect(fx.hover_exit)
+	return fx
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)

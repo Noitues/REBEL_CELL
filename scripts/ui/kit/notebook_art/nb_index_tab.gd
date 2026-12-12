@@ -15,6 +15,8 @@ var hot: bool = false:
 		queue_redraw()
 ## v1 left-edge flag, kept so callers still compile; v2 never mirrors (the text is always drawn upright).
 var mirrored: bool = false
+## STFX4: the die-cut sticker on the head peels on hover.
+var fx: StickerFx = null
 
 
 func _init(p_slot: int = 0) -> void:
@@ -25,6 +27,8 @@ func _init(p_slot: int = 0) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(func() -> void: hot = true)
 	mouse_exited.connect(func() -> void: hot = false)
+	fx = StickerFx.wear(self, _paint_sticker, null, false)
+	fx.visibility_changed.connect(queue_redraw)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -64,22 +68,35 @@ func _draw() -> void:
 	outline.append(head[0])
 	draw_polyline(outline, Palette.INK, 3.0 * k)
 	draw_rect(Rect2(Vector2(10.0 * k, top + 6.0 * k), Vector2(r.size.x - 20.0 * k, 3.0 * k)), Color(Palette.PAPER, 0.45))  # card sheen
-	# the die-cut sticker: white border, shadow, tilt, on the head
+	if fx == null or not fx.visible:
+		_paint_sticker(self, Vector2.ZERO)
+
+
+## The die-cut sticker's rect on the head (local px, before its tilt).
+func _sticker_rect() -> Rect2:
+	var k: float = NbTabSlide.UNIT
+	var top: float = size.y - NbTabSlide.PEEK
 	var pad: float = NbTabSlide.STICKER_PAD
-	var st := Rect2(Vector2(pad + 4.0 * k, top + pad + 2.0 * k), Vector2(r.size.x - 2.0 * pad - 8.0 * k, NbTabSlide.PEEK - 2.0 * pad - 8.0 * k))
+	return Rect2(Vector2(pad + 4.0 * k, top + pad + 2.0 * k), Vector2(size.x - 2.0 * pad - 8.0 * k, NbTabSlide.PEEK - 2.0 * pad - 8.0 * k))
+
+
+## STFX4: the die-cut sticker (a white paper rim, drop shadow, a little tilt; no outline) at rest onto `ci`, this control's (0, 0) at
+## `origin`. Hover peels it (StickerFx); the head's plate stays.
+func _paint_sticker(ci: CanvasItem, origin: Vector2) -> void:
+	var def: Dictionary = NbTabSlide.TABS[slot]
+	var k: float = NbTabSlide.UNIT
+	var st: Rect2 = _sticker_rect()
 	var tilt: float = deg_to_rad(NbTabSlide.STICKER_TILT_DEG)
-	draw_set_transform(st.get_center(), tilt)
+	ci.draw_set_transform(origin + st.get_center(), tilt)
 	var local := Rect2(-st.size * 0.5, st.size)
 	var shadow := StyleBoxFlat.new()
 	shadow.bg_color = Color(Palette.INK, 0.35)
 	shadow.set_corner_radius_all(roundi(12.0 * k))
-	draw_style_box(shadow, Rect2(local.position + Vector2(3.0, 4.0) * k, local.size))
+	ci.draw_style_box(shadow, Rect2(local.position + Vector2(3.0, 4.0) * k, local.size))
 	var cut := StyleBoxFlat.new()
 	cut.bg_color = Palette.PAPER
 	cut.set_corner_radius_all(roundi(12.0 * k))
-	cut.set_border_width_all(maxi(1, roundi(2.0 * k)))
-	cut.border_color = Palette.INK
-	draw_style_box(cut, local)
+	ci.draw_style_box(cut, local)
 	# the letter and the word side by side on the sticker (the head is too low for them stacked)
 	var font: Font = NotebookPieces.graffiti_font()
 	var key_px: int = NbTabSlide.KEY_PX
@@ -92,6 +109,6 @@ func _draw() -> void:
 		lp -= 1
 		ww = font.get_string_size(def["word"], HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
 	var x0: float = -(kw + gap + ww) * 0.5
-	draw_string(font, Vector2(x0, float(key_px) * 0.34), def["key"], HORIZONTAL_ALIGNMENT_LEFT, -1, key_px, Palette.INK)
-	draw_string(font, Vector2(x0 + kw + gap, float(lp) * 0.36), def["word"], HORIZONTAL_ALIGNMENT_LEFT, -1, lp, Palette.INK)
-	draw_set_transform(Vector2.ZERO, 0.0)
+	ci.draw_string(font, Vector2(x0, float(key_px) * 0.34), def["key"], HORIZONTAL_ALIGNMENT_LEFT, -1, key_px, Palette.INK)
+	ci.draw_string(font, Vector2(x0 + kw + gap, float(lp) * 0.36), def["word"], HORIZONTAL_ALIGNMENT_LEFT, -1, lp, Palette.INK)
+	ci.draw_set_transform(Vector2.ZERO, 0.0)

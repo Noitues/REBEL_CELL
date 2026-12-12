@@ -32,6 +32,15 @@ func parts() -> PackedStringArray:
 	return PackedStringArray([t.substr(0, cut), t.substr(cut + 1)])
 
 
+## STFX4: not a sticker (a CRT plate / a kraft price tag): StickerButton's peel is off.
+func _fx_hover(_on: bool) -> void:
+	pass
+
+
+func _fx_lift(_on: bool) -> void:
+	pass
+
+
 func _fit() -> void:
 	var s := Settings.text_scale
 	var p := parts()
