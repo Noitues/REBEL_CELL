@@ -6496,3 +6496,9 @@ Designer's words (answer to "Start the art for the implants and the no-art fight
   item 4 "picked = acid #D4FF00 rim". The NF32 slot highlight scribble (a slot, not a sticker) is unaffected.
 - Start all art-first items: NF42 implant stickers (50), NF43 sticker interaction kit (peel / lift / slam / dissolve,
   shared by every sticker), NF44 art for the no-art fight / HQ pieces.
+
+## 2026-12-11 OVERNIGHT default, designer to confirm: Oxanium labels use an in-repo font
+Asked "May I download the free Oxanium font ... or should those labels switch to one of the fonts we already have?"; no
+answer before the designer went to bed. Default: no download; the ui.svg labels set in Oxanium (FREE LOSSES, ENERGY n/m)
+use ShareTechMono from assets/fonts (closest squared tech face in the repo). The port's IBM Plex stand-in changes to it.
+Overnight plan (art lane): docs/handoff/OVERNIGHT_2026-12-11_art.md.
