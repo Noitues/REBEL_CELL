@@ -15,6 +15,7 @@
     playMs: 450, playMsFast: 225,   // page playback: milliseconds per tick, default and 2x
     brokenReturnPct: 50,   // a broken stack comes back at the next wave break with this % of its max HP
     attackDmg: 3,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
+    sidearmDmg: 1,         // designer 2026-12-12: a stack with no ATTACK piece still fires this per tick (0 = off)
     wallPerDefend: 12, wallRegen: 1, healPerValue: 2,
     statusInterval: 3, hackerInterval: 2, statusDur: 3, jamMax: 3,
     level5Mult: 1.5, helpBonus: 1,
@@ -511,6 +512,9 @@
             for (let k = 0; k < v.ATTACK && !t.dead; k++) hitUnit(t, dmgOf(s, LEVERS.attackDmg), s.id);
             if (s.eff.mark && !t.dead) applyStatus(t, 'MARK', s.eff.mark);
           }
+        } else if (LEVERS.sidearmDmg > 0) {
+          const t = unitsNear(s.cell, 1)[0];
+          if (t) hitUnit(t, dmgOf(s, LEVERS.sidearmDmg), s.id + '(sidearm)');
         }
         if (v.HEAL > 0) {
           const cands = liveStacks().filter(function (o) { return cheb(o.cell, s.cell) <= 1 && !stN(o, 'VIRUS'); })
@@ -656,7 +660,7 @@
         let near = false;
         for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (r.cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) { near = true; break; }
         if (!near) continue;
-        r.covering.push(s.id); r.coverDmg += s.eff.v.ATTACK * LEVERS.attackDmg; r.coverWalls += s.eff.wallMax;
+        r.covering.push(s.id); r.coverDmg += s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * LEVERS.attackDmg : LEVERS.sidearmDmg; r.coverWalls += s.eff.wallMax;
       }
       delete r.cells;
     }
@@ -800,7 +804,7 @@
   function stackSummary(S) {
     computeEff(S);
     const r = { dmg: 0, walls: 0, hp: 0, placed: 0 };
-    for (const s of S.stacks) if (s.cell && !s.out) { r.placed++; r.dmg += s.eff.v.ATTACK * LEVERS.attackDmg; r.walls += s.eff.wallMax; r.hp += s.hp; }
+    for (const s of S.stacks) if (s.cell && !s.out) { r.placed++; r.dmg += s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * LEVERS.attackDmg : LEVERS.sidearmDmg; r.walls += s.eff.wallMax; r.hp += s.hp; }
     return r;
   }
   /** Threat overlay: for each cell, how many units of the next wave walk through it (a unit counts once per cell). */

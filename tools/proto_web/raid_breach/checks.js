@@ -235,13 +235,16 @@ check('status HAYWIRE: the unit hits the nearest thing, either side', function (
   ok(r2.log.some(function (l) { return /o1a\(haywire\) hits (o2a|u1)/.test(l); }), 'haywire stack did not hit');
 });
 check('status THORNS: whatever hits it takes damage (stack with THORNS, and SAPPER buff)', function () {
-  const def = [{ pieces: { DEFEND: 1 }, cell: [1, 2] }];
-  const a = run(scen('square', 25, def)), b = run(scen('square', 25, def), function (u, s) { s[0].st.THORNS = { n: 2 }; });
-  ok(unitAt(a.frames[1], 'u1').hp === 6 && unitAt(b.frames[1], 'u1').hp === 4, 'thorns damage');
-  const sap = scen('square', 25, [{ cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [1, 2], perch: [3, 3] }]);
-  sap.crew[0].perch = [1, 1];
-  const c = run(sap);
-  ok(unitAt(c.frames[1], 'u1').hp === 5, 'sapper buff gives THORNS 1, hp ' + unitAt(c.frames[1], 'u1').hp);
+  const side = Sim.LEVERS.sidearmDmg; Sim.LEVERS.sidearmDmg = 0;   // isolate THORNS from the sidearm shot
+  try {
+    const def = [{ pieces: { DEFEND: 1 }, cell: [1, 2] }];
+    const a = run(scen('square', 25, def)), b = run(scen('square', 25, def), function (u, s) { s[0].st.THORNS = { n: 2 }; });
+    ok(unitAt(a.frames[1], 'u1').hp === 6 && unitAt(b.frames[1], 'u1').hp === 4, 'thorns damage');
+    const sap = scen('square', 25, [{ cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [1, 2], perch: [3, 3] }]);
+    sap.crew[0].perch = [1, 1];
+    const c = run(sap);
+    ok(unitAt(c.frames[1], 'u1').hp === 5, 'sapper buff gives THORNS 1, hp ' + unitAt(c.frames[1], 'u1').hp);
+  } finally { Sim.LEVERS.sidearmDmg = side; }
 });
 
 // ---------------------------------------------------------------- 8 stack / class rules
@@ -551,7 +554,7 @@ check('stats shown: unit stats, wave summary and stack summary match the rules; 
   ok(w.n === plan.length && w.hp === plan.reduce(function (a, u) { return a + u.hp; }, 0) && w.dmg === plan.reduce(function (a, u) { return a + Sim.UNITS[u.kind].dmg; }, 0), 'wave summary');
   Bots.greedyBrief(S); Bots.greedyPlace(S, false);
   const k = Sim.stackSummary(S); let dmg = 0, walls = 0, hp = 0;
-  for (const s of S.stacks) if (s.cell) { dmg += s.eff.v.ATTACK * Sim.LEVERS.attackDmg; walls += s.eff.wallMax; hp += s.hp; }
+  for (const s of S.stacks) if (s.cell) { dmg += s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * Sim.LEVERS.attackDmg : Sim.LEVERS.sidearmDmg; walls += s.eff.wallMax; hp += s.hp; }
   ok(k.dmg === dmg && k.walls === walls && k.hp === hp && k.dmg > 0, 'stack summary ' + JSON.stringify(k));
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   ok(!/will hold|will break|will fall|likely to hold|forecast/i.test(html), 'outcome preview text in the page');
@@ -633,7 +636,7 @@ check('R3 item 3: per-road numbers equal the wave plan (units, HP, damage), and 
       const cells = {}; Sim.wavePlan(S, 0).filter(function (u) { return u.road === r.road; }).forEach(function (u) { u.path.forEach(function (c) { cells[key(c)] = 1; }); });
       const cov = S.stacks.filter(function (s) { if (!s.cell || s.out) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) return true; return false; });
       ok(cov.length === r.covering.length, 'covering stacks of road ' + r.road + ': ' + cov.length + ' vs ' + r.covering.length);
-      ok(r.coverDmg === cov.reduce(function (a, s) { return a + s.eff.v.ATTACK * Sim.LEVERS.attackDmg; }, 0) && r.coverWalls === cov.reduce(function (a, s) { return a + s.eff.wallMax; }, 0), 'cover numbers');
+      ok(r.coverDmg === cov.reduce(function (a, s) { return a + (s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * Sim.LEVERS.attackDmg : Sim.LEVERS.sidearmDmg); }, 0) && r.coverWalls === cov.reduce(function (a, s) { return a + s.eff.wallMax; }, 0), 'cover numbers');
     }
   }
   const E = Sim.newRaid({ heat: 50, layout: 'square', seed: 5 });

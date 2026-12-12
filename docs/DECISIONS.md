@@ -20379,3 +20379,7 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   decides when a stall ends). Default, designer to confirm: wall 12 per DEFEND piece (was 6; a lone FIXER wall broke in
   one tick). Best bot clean holds about 63 / 61 / 50 / 52 % at Heat 25/50/75/100, falls about 10 %. Open: at Heat 25 a
   level-1/2 FIXER has no ATTACK, so a lone FIXER relies on the wall and the clock.
+- Designer: "Yes, tempted to give every crew at least a small attack so if they are alone they still do something".
+  Wall 12 kept. Built as lever `sidearmDmg` 1 (0 = off): a stack with no ATTACK piece still fires 1 damage per tick at
+  a unit in reach. Best bot clean holds 67 / 75 / 64 / 67 % at Heat 25/50/75/100 (falls 17 / 2 / 7 / 4 %); FIXER
+  damage share at Heat 25 0 -> 8 %.
