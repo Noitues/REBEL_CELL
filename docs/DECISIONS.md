@@ -20279,3 +20279,18 @@ Designer: "When did Send It button change to the crappy orange and black? Used t
 both" (port the stickers; art-pass audits every kit piece against what Godot draws). The fight view has drawn SEND IT as a
 flat button since FWB7, and the OPERATIVE panel and energy pips are flat too. FWB47 brings back the combat plate's
 torn-paper stickers (refs/wheel/idle.png, now in APPROVED_PLATES), keeping every button state in the sticker language.
+
+## 2026-12-11: Kit-vs-game audit port list (designer delegated to art-pass, 6201a65e)
+Designer: "I want you to make a decision for each item ... We want a cohesive look but something unique and awesome. Each
+theme of the corporate and netrunner should be maintained." The theme rule: the cell side is a hand-made zine (spray,
+stencil, stickers, tape, grease pen); the corp side is clean and printed (crisp vector, flat fills, cyan lines, stamps);
+shared UI takes the cell's look. The port does six items in order after FWB47 (brief KVG.md):
+1. SEND IT hit art, live.
+2. BLOCK / PATCH stickers and the TAKEN / LOST stamp.
+3. The spray stencil on the cell's numbers. It must not make the forecast harder to read: that was the playtest's top
+   complaint.
+4. Hand card states.
+5. The level-up talent pick.
+6. The archive pages.
+Art-first, not the port's yet: implant stickers for the 50 implants without art; art for the guide overlay, bench assist,
+boss barrier marks, end panel and roster slots.
