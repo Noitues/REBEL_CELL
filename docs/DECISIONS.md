@@ -20313,3 +20313,21 @@ Designer: "Looks right" on docs/design/raid_breach/BREACH_SPEC.md draft 2 (28ec0
 spots: the level path and re-place between waves stay [check in proto]; level 5 upgrades both stacks with no extra kit
 piece (supersedes sheet 4's "+1 at level 5"); BOT gunners as automatic filler are removed (bots only as a one-raid
 bonus). Still planning only; the open list (spec section 12) continues in sheet 10.
+
+## 2026-12-11: Raid breach, sheet 10 rulings: statuses, boss, roster, heights (designer, raid design partner session)
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
+- Q1: the wheel statuses map one-to-one into raids (table in spec section 3). "Your table is good. I think toxin and
+  corrode may not work as you have it. Lets test it first": TOXIN and CORRODE are [check in proto].
+- Q2 "C": the Heat 100 boss is both a big unit that blends all four types and ignores alleys, and one that changes the
+  board (closes a road, moves an intel spot between waves).
+- Q3 roster: "Roster grows over netruns as rewards and credit buys. So full roster is 6 currently, but takes a while,
+  so we should be sure to set rough targets for the 25/50/75/100 heat raids, say 2/3/4/6 maybe. So the netrun crew being
+  at 2 is not common. Thinking we shrink the roster to 5 so 4 defend and one set aside that just did the netrun. Raids
+  occur after netruns, so one can be set aside." Roster cap 5 (was 6). No fixed netrun crew: the operative who just ran
+  the netrun sits the raid out, the rest defend (at most 4). Supersedes sheet 7 Q2 (two fixed crews) and sheet 9 Q5.
+  Roster-size targets per Heat raid to confirm in sheet 11.
+- Q4: the help from the operative sitting out shows as an icon.
+- Q5: "We should have different type of heights. Say overpass just restricts route path but every roof can attack it
+  around it. Etc. no specific line of sight type rules, just rules per height type for range, routing, and targetting".
+  Each height type gets its own short rule for range, routing and targeting; no line-of-sight math.
+- Q6 "A": no NULL type in raids; four types only.

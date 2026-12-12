@@ -24,7 +24,8 @@ plan, then watch it resolve. The same move as the four-wedge combat: four types,
 - Target: the **front line** (the held site fewest network hops from corp HQ; ties: newest, then id), unless one site
   had 3 or more netrun launches since the last raid; then that site.
 - **3 waves** every raid; later Heat marks bring a harder mix.
-- **Heat 100** is a boss breach: one boss unit that breaks the four-type rule, plus a normal wave mix.
+- **Heat 100** is a boss breach: a big boss unit that blends all four types and ignores alleys, and also changes the
+  board (closes a road, moves an intel spot between waves), plus a normal wave mix.
 - The old retry raid after losing the HQ boss fight is gone; losing that fight costs HQ integrity.
 
 ## 3. The four types (one rulebook with the wheel)
@@ -34,7 +35,18 @@ plan, then watch it resolve. The same move as the four-wedge combat: four types,
 | DEFEND | blocks its cell; units must break through | shielded / tanky |
 | HEAL | repairs our stacks | repairs corp units |
 | STATUS | applies a wheel status (jam, etc.) | jams our stacks |
-- Statuses, icons and words are the four-wedge fight's own. Statuses never move units in a raid.
+- Statuses, icons and words are the four-wedge fight's own. Statuses never move units in a raid. No NULL type.
+  | Status | In a raid (same meaning as on the wheel) |
+  |---|---|
+  | JAM | the unit or stack skips its next action |
+  | MARK | the next hit on it deals +n |
+  | EXPOSED | it takes +n from every damage |
+  | WEAKENED | it deals less damage |
+  | VIRUS | damage every tick; it cannot be healed |
+  | TOXIN | the next heal on it becomes damage **[check in proto]** |
+  | CORRODE | DEFEND on it cannot rebuild **[check in proto]** |
+  | HAYWIRE | it hits the nearest unit or stack, either side |
+  | THORNS (good) | whatever hits it takes damage ("DEFEND hits back") |
 - Corp uniques are blends of the four; only bosses break the rule.
 - No counter cycle: each type does its job, and each raid's corp mix decides what is valuable.
 
@@ -66,11 +78,11 @@ Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Examp
 - DEFEND never reroutes: units break through it.
 
 ## 6. Crew
-- Roster 6: the **defend crew** (4 active) fights every raid; the **netrun crew** (the 2 others) runs the netruns.
-  Operatives move freely between the crews at HQ between raids.
-- **Crew help** is passive, one bonus each way: defenders help netruns, runners help raids. Its kind is set by the
-  helper's class and it grows with the helper's level (example: a defending GUNNER adds +1 to ATTACK wedges in
-  netruns; a running HACKER adds +1 to STATUS in raid stacks).
+- **Roster cap 5** (was 6). The roster grows over the campaign through netrun rewards and credit buys.
+- No fixed crews: a raid comes right after a netrun, so **the operative who just ran sits the raid out** and the rest
+  defend (at most 4). Rough roster targets per Heat raid: sheet 11.
+- **Help** is passive, one bonus each way, shown as an icon. Its kind is set by the helper's class and grows with its
+  level (example: the HACKER sitting a raid out adds +1 to STATUS in raid stacks). Netrun-side help: sheet 11.
 - Each defender stands on a perch. It **changes how stacks within its reach behave** (example: DEFEND hits back): its
   class sets which type, its talents set how. Reach: the 8 surrounding cells; talents or class abilities may extend it.
 - Each defender's **kit** is pieces of its class's types, placed as **one blended stack** in one cell within reach:
@@ -79,8 +91,8 @@ Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Examp
 ## 7. Growth
 - **Cell-wide experience**: the cell levels up as a whole; each cell level gives operative levels the player spends on
   any operative.
-- Netrun operatives grow through implants, cards, and spent levels (talents).
-- Defenders grow through spent levels only **[check in proto]**:
+- Every operative both netruns and defends. Its netrun side grows through implants, cards and talents; its raid kit
+  grows through spent levels only **[check in proto]**:
   | Level | Gain |
   |---|---|
   | 1 | one stack, kit of 2 pieces |
@@ -130,10 +142,16 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges and mo
 BOT gunners as automatic filler (bots return as a one-raid bonus); the boss retry raid; when-do triggers (cut for now;
 they may return as the way operative buffs are written).
 
-## 12. Open
-- Height and line-of-sight rules (skybridge, overpass, sunken plaza); diagonal streets in the city generator.
-- What the Heat 100 boss does.
+## 12. Height types (designer, sheet 10: a short rule per type for range, routing and targeting; no line of sight)
+Proposals for sheet 11:
+| Height type | Routing | Range / targeting |
+|---|---|---|
+| Overpass (elevated road) | units on it stay on it until its ends | every roof around it can hit units on it (designer's example) |
+| Skybridge (walkway over a road) | units pass under freely | a perch on the bridge reaches both sides of the road |
+| Sunken plaza (pit) | units enter only by its ramps | only cells on its rim reach units inside |
+| Podium and tower | normal | the tower roof perch gets +1 reach |
+
+## 13. Open
+- Diagonal streets in the city generator.
 - Numbers: unit stats, stack values, intel pulls before a site falls, bonus prices, cell level pace, help values.
-- Where the four-wedge statuses map onto raid behavior, one by one.
-- How the netrun crew of 2 fits today's netrun (one operative per run?) and what "runners help raids" looks like on
-  screen.
+- Roster targets per Heat raid; help toward netruns; the height rules above.
