@@ -20350,3 +20350,6 @@ cannot run the prototype (its guard hook allows only the Godot harness) and an h
 designer did not answer the guard question. OVERNIGHT default, designer to confirm: no agent playtesters tonight and
 no hook edit; I playtest through play.js and the page, the bench bots measure balance, one fix agent at a time.
 Plan: docs/handoff/OVERNIGHT_2026-12-11_breach.md.
+Designer, same night: "Since we want to run monte carlo, make fast version. This is onl a prototype. Then have a single
+tester for the UI aspect." Balance runs on a fast headless Monte Carlo of the sim; one UI tester judges the page from
+screenshots (read-only judge on captures I take).
