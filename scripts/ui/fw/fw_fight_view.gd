@@ -462,9 +462,13 @@ func _show_stamp() -> void:
 
 
 func _show_hand(hand: Array, picked: int) -> void:
+	var played: FwHandCard = _played_card(hand)
 	_hand.assign(hand)
 	for c in hand_box.get_children():
-		c.queue_free()
+		if c == played:
+			_dissolve_away(played)   # STFX2: the played card slams and dissolves over the row, which rebuilds without it
+		else:
+			c.queue_free()
 	for i in hand.size():
 		var row: Dictionary = hand[i]
 		var card := FwHandCard.new()
@@ -487,6 +491,36 @@ func _show_hand(hand: Array, picked: int) -> void:
 		var tex: Texture2D = await FwCardView.baked_texture(self, id)
 		_faces[id] = tex
 		_apply_face(id, tex)   # FWB20: always the hand shown NOW; a newer hand no longer drops the bakes still waiting
+
+
+## STFX2: the one card of the shown hand that is missing from `hand` (a play takes exactly one card out and changes nothing else); null otherwise
+## (a new turn's draw, a discard, a first show).
+func _played_card(hand: Array) -> FwHandCard:
+	var old: Array[FwHandCard] = hand_cards()
+	if old.size() != hand.size() + 1 or is_playing():
+		return null
+	var gone: FwHandCard = null
+	var j: int = 0
+	for c in old:
+		if j < hand.size() and String((hand[j] as Dictionary)["id"]) == c.card_id:
+			j += 1
+		elif gone == null:
+			gone = c
+		else:
+			return null
+	return gone if j == hand.size() else null
+
+
+## STFX2: `card` leaves the hand row and plays its slam + dissolve at its last place on this view, then goes (MotionSkip lands it at once;
+## headless it is gone at once).
+func _dissolve_away(card: FwHandCard) -> void:
+	card.reparent(self, true)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.fx.dissolved.connect(card.queue_free)
+	if not card.play_dissolve():
+		card.queue_free()
+	elif card.fx.state.phase == StickerFxState.Phase.DONE:
+		card.queue_free()
 
 
 ## FWB20: gives a baked face to every card of the current hand with that id. (A stale-hand `return` after the first await left the
