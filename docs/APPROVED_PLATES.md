@@ -16,5 +16,5 @@ a parity target.
 | Golden plate set | `docs/concepts/golden_plates/INDEX.md` (18 plates, 2026-10-18) | TO CONFIRM which rows still stand | parity | Cycles renders: list the unreachable features per plate |
 | Netrun street | | | | restarted as a lit 3D diorama (A-212) |
 | Raid planning | raid v5 holo planning board | TO CONFIRM (A-211) | | |
-| Combat | | | | |
+| Combat (four-wedge fight) | `docs/handoff/art_fw1/port/refs/wheel/idle.png` (+ the other 4 stills in refs/wheel; UI layer refs/vector/wheel/idle/ui.svg) | TO CONFIRM (designer 2026-12-11 asked for the stylized SEND IT sticker back) | parity | Superseded parts: header + legend = NF28 (refs/fight_header), boss panel = NF41 (refs/boss_doc), talent / weapon art per later kits. Still binding: SEND IT sticker, OPERATIVE panel, energy pips, wheel. |
 | Title / menus | | | | |

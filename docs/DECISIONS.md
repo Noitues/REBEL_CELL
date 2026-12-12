@@ -6436,3 +6436,19 @@ redraw 4 icons", sheet D:/rc_tmp/critic/nf40/sheet.png):
   printed from the start; black bars on ability lines mean "switched off by your held sites"; later phases (phase 2 / 3
   boxes, the mend line) stay barred until the boss reaches them.
 - 3A: enlarge ~1.5x, redraw BUD +1, SHIELDED, RINSE, SEDATION; then the kit (NF41).
+
+## 2026-12-11 Designer: SEND IT sticker missing in Godot; port the stickers and audit kit vs game
+Designer's words:
+> When did Send It button change to the crappy orange and black? Used to be a super stylized sticker. Or is this still not in godot? I am worried their are other regressions
+
+Finding (orchestrator): not a regression. port-campaign-b scripts/ui/fw/fw_fight_view.gd has drawn SEND IT as a flat
+StyleBoxFlat button (orange, white border, stencil font) since FWB7 (0d5e982b8, 2026-12-07); the kit's sticker
+(refs/wheel/idle.png, refs/vector/wheel/idle/ui.svg) was never ported. Same for the OPERATIVE panel and energy pips.
+Cause: combat had no row in docs/APPROVED_PLATES.md, so nothing compared the fight screen with its plate.
+
+Designer's words (answer to "Port those stickers and audit every kit piece against the game?"):
+> Yes, both
+
+- Port: SEND IT, OPERATIVE panel, energy pips from the kit's UI layer (combat plate idle.png), capture vs plate.
+- Audit (read-only): every art kit piece vs what Godot draws, per screen; list never-ported / placeholder / regressed.
+- APPROVED_PLATES: combat row added (idle.png, TO CONFIRM), with the parts superseded by NF28 / NF41.
