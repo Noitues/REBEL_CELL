@@ -19,11 +19,8 @@ var _pulse: float = 0.0
 const BODY_SHARE := 0.8
 ## A box narrower than this drops the type plate.
 const COMPACT_W := 110.0
-## EV1: the rarities that get a frame ring (common, starter and junk have the tag only), the ring's width and the tag's smallest text px.
+## EV1: the rarities that get the band (common, starter and junk have the tag only) and the tag's smallest text px.
 const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
-const RARITY_RING_PX := 3.0
-## STFX3: how far inside the body's edge (the die-cut's white rim lies outside it) the ring is printed.
-const RARITY_INSET_PX := 2.0
 ## FWB15b: a four-wedge card id has no BCardData; the sticker then shows the kit card face (the same baked face as the fight hand) inside
 ## the sticker's own tilt, shadow, selection loop and cost pen. The face's share of the sticker body (its paper border is part of the face).
 const FW_FACE_SHARE := 1.25
@@ -248,16 +245,11 @@ func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
-	# STFX3: the card's rarity ring is printed art INSIDE the die-cut rim, on the body (it peels and dissolves with the sticker); nothing
-	# hugs the outer edge. Uncommon and up; the corner tag below says the word.
+	# RAR1 (NF50): the rarity band is printed art on the body's own inset border (RarityBand), part of the sticker so it peels and
+	# dissolves with it; common has none. The corner tag below says the word.
 	var rar: String = rarity_word()
 	if RARITY_FRAMED.has(rar):
-		var ink: Color = nb.rarity_ink(rar)
-		var inset: float = (RARITY_RING_PX * 0.5 + RARITY_INSET_PX) * scale_k
-		for p in Geometry2D.offset_polygon(shape, -inset, Geometry2D.JOIN_ROUND):
-			var ring: PackedVector2Array = p
-			ring.append(p[0])
-			ci.draw_polyline(ring, ink, RARITY_RING_PX * scale_k, true)
+		RarityBand.draw(ci, d.kind if d != null else "", shape, body, scale_k, rar, -(size * 0.5 + Vector2.ONE * BODY_MARGIN))
 	_draw_rarity_tag(ci, rar, nb, body, scale_k)
 	# PTH1 RW9 (CB10 / CB11): the same dog-ear as the fight hand: the mouse on it folds the corner, a pick opens it (peeled)
 	var icons: CardIconLook = CardIconLook.shared()
