@@ -8,9 +8,6 @@ extends Control
 
 signal finished
 
-const STAMP_FONT_PX := 54
-const STICKER_FONT_PX := 18
-const STICKER_SIZE := Vector2(86, 32)
 const SPARKS := 12
 const SPARK_V_PX := 120.0
 const SPARK_GRAVITY_PX := 70.0
@@ -295,8 +292,8 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 				on.append(i)
 			var word: String = TextDb.mark("BLOCK") if name_ == "block_sticker" else TextDb.mark("PATCH")
 			for j: int in on:
-				_sticker(_pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)), word, FwKit.type_colour(str(st["type"])),
-						float(v["scale"]), float(v["alpha"]))
+				FwSenditStickerArt.draw_sticker(self, _pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)), word, FwKit.type_colour(str(st["type"])),
+						Color(String(_wv["paper"])), Color(String(_wv["ink"])), float(v["scale"]), float(v["alpha"]), FwSenditStickerArt.rng_for(st, j, "sticker"))
 		"number_change":
 			var ra: float = float(FwWheelSvg.glyphs()["RA"]["hp"])
 			for j: int in _changed(int(st["ev"])):
@@ -411,17 +408,8 @@ func _draw_stamp(st: Dictionary) -> void:
 	var j: int = int(st["wedge"])
 	var a: float = _angle(FwSenditPlayback.START, j)
 	var k: float = FwSenditTimeline.env(t, float(st["t0"]), float(st["t1"]), STAMP_ENV.x, STAMP_ENV.y)
-	var take: bool = String(st["kind"]) == "take"
-	var word: String = TextDb.mark("TAKEN") if take else TextDb.mark("LOST")
-	var col: Color = Color(String(_wv["you"] if take else _wv["bad"]))
-	var font: Font = FwKit.font_for("Big Shoulders Stencil Display", 900)
-	var p: Vector2 = _pt((_r0() + _r1()) * 0.5, a)
-	draw_set_transform(p, deg_to_rad(a + 90.0), Vector2.ONE * (1.25 - 0.25 * k))
-	var sz: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX)
-	draw_string_outline(font, Vector2(-sz.x * 0.5, sz.y * 0.3), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX, 6,
-			Color(Color(String(_wv["ink"])), k))
-	draw_string(font, Vector2(-sz.x * 0.5, sz.y * 0.3), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STAMP_FONT_PX, Color(col, k))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	var word: String = TextDb.mark("TAKEN") if String(st["kind"]) == "take" else TextDb.mark("LOST")
+	FwSenditStickerArt.draw_stamp(self, _pt((_r0() + _r1()) * 0.5, a), word, _red, deg_to_rad(a + 90.0), 1.25 - 0.25 * k, k, j)
 
 
 func _draw_ring(i: int, u: float, col: Color) -> void:
@@ -460,17 +448,6 @@ func _draw_spin_end(sp: Dictionary) -> void:
 		var dir: Vector2 = (to - from).normalized()
 		draw_polyline(PackedVector2Array([tip - dir.rotated(0.5) * ARROW_HEAD_PX, tip, tip - dir.rotated(-0.5) * ARROW_HEAD_PX]), corp,
 				RING_W * 1.6, true)
-
-
-func _sticker(p: Vector2, word: String, col: Color, sc: float, alpha: float) -> void:
-	var font: Font = FwKit.font_for("IBM Plex Mono", 700)
-	draw_set_transform(p, 0.0, Vector2.ONE * sc)
-	draw_rect(Rect2(-STICKER_SIZE * 0.5, STICKER_SIZE), Color(Color(String(_wv["paper"])), alpha))
-	draw_rect(Rect2(-STICKER_SIZE * 0.5 + Vector2(3, 3), STICKER_SIZE - Vector2(6, 6)), Color(col, alpha))
-	var sz: Vector2 = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, STICKER_FONT_PX)
-	draw_string(font, Vector2(-sz.x * 0.5, STICKER_FONT_PX * 0.35), word, HORIZONTAL_ALIGNMENT_LEFT, -1, STICKER_FONT_PX,
-			Color(Color(String(_wv["ink"])), alpha))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _arch(a: float, bt: float, corp: bool) -> Array[Vector2]:
