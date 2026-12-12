@@ -1,162 +1,139 @@
-# Raid: the Breach (DRAFT spec, planning only)
+# Raid: the Breach (spec draft 2, planning only)
 
-Status: design draft from the raid design partner session, 2026-12-11. Nothing here is built. Rulings are logged in
-`docs/DECISIONS.md` ("Raid simplification, sheet 2" and "Raid breach, sheet 3"); items marked OPEN await a sheet.
-It replaces the current port raid (route of stops, sockets, in-raid shop, rounds per stop) once the designer turns to
-building. Pillar 3 holds: plan, then watch it resolve.
+Status: clean read-through after raid sheets 2 to 9 (designer, 2026-12-11). Nothing here is built. Every ruling is in
+`docs/DECISIONS.md` under "Raid simplification, sheet 2" and "Raid breach, sheet 3" to "sheet 9". Marks used here:
+**[check in proto]** = ruled, but the designer wants to see it play; **[my reading]** = I joined two rulings, please
+confirm; **OPEN** = not ruled yet.
 
-## 1. One place: the preset site
-- The city generator places about a dozen pre-built **site layouts** through the city. The HQ-to-HQ network is built
-  from a subset of those candidates. A layout varies only in flavor, words, colors, rotation and mirroring.
+It replaces today's port raid (a route of stops, docking sockets, an in-raid shop, rounds per stop). Pillar 3 holds:
+plan, then watch it resolve. The same move as the four-wedge combat: four types, few pieces, one small board.
+
+## 1. One place: the site
+- The city generator places pre-built **site layouts** (a library of 18 block templates, section 9) through the
+  city. The HQ-to-HQ network is built from a subset of them. A layout changes only flavor, words, colors, rotation and
+  mirroring, so it plays the same whatever the campaign seed.
 - A **netrun** is the straight street leading up to a site, ending with the site itself being hacked.
-- A **raid** zooms on that same lot: one central city block holding the site's building, the roads around it, and
-  the rooftops our operatives stand on (section 12).
-- Three zoom levels on one city (city view, raid zoom, netrun zoom) share one cinematic zoom.
-- Every layout is built and tested in the web prototypes first, so it plays the same in Godot whatever the seed.
+- A **raid** zooms on that same site: one central city block holding the site's building, the roads around it, and the
+  roofs our operatives stand on.
+- One city, three zooms: city view, raid zoom, netrun zoom, sharing one cinematic zoom.
+- Every layout is built and tested in the web prototypes first.
 
 ## 2. What starts a raid
-- Heat marks (today 25 / 50 / 75 / 100) dispatch a corp **breach team** to ONE telegraphed site we hold.
-- There is no march across the city and no separate HQ stop.
-- Which site: the **front line**, the held site fewest network hops from corp HQ (ties: newest, then id), unless a
-  site had 3+ netrun launches since the last raid (then that one). Analysis in section 11.
+- Heat marks (25 / 50 / 75 / 100) each send a corp **breach team** to ONE site we hold. No march across the city, no
+  separate HQ stop.
+- Target: the **front line** (the held site fewest network hops from corp HQ; ties: newest, then id), unless one site
+  had 3 or more netrun launches since the last raid; then that site.
+- **3 waves** every raid; later Heat marks bring a harder mix.
 - **Heat 100** is a boss breach: one boss unit that breaks the four-type rule, plus a normal wave mix.
-- **3 waves** per raid at every Heat mark; later marks bring a harder mix.
-- The retry raid after losing the HQ boss fight is dropped; losing that fight costs HQ integrity.
+- The old retry raid after losing the HQ boss fight is gone; losing that fight costs HQ integrity.
 
 ## 3. The four types (one rulebook with the wheel)
-| Type | Our piece | Corp unit |
+| Type | Ours | Corp |
 |---|---|---|
-| ATTACK | hits units in reach | breaks our pieces |
-| DEFEND | blocks a street; units must break through | shielded / tanky |
-| HEAL | repairs our pieces | repairs corp units |
-| STATUS | applies a wheel status (jam, etc.) | jams our pieces |
-- Statuses, icons and words are the four-wedge combat's own.
-- Corp uniques are blends of the four. Only bosses break the restriction (Heat 100 boss: OPEN).
-- No strict counter cycle: each type does its job; the corp mix of each raid decides what is valuable.
+| ATTACK | hits units in reach | breaks our stacks |
+| DEFEND | blocks its cell; units must break through | shielded / tanky |
+| HEAL | repairs our stacks | repairs corp units |
+| STATUS | applies a wheel status (jam, etc.) | jams our stacks |
+- Statuses, icons and words are the four-wedge fight's own. Statuses never move units in a raid.
+- Corp uniques are blends of the four; only bosses break the rule.
+- No counter cycle: each type does its job, and each raid's corp mix decides what is valuable.
 
-## 4. Crew, kits and operatives
-- Each operative brings a small **kit** of pieces in its class's types: 2 pieces at level 1, +1 at level 3, +1 at
-  level 5.
-- Each operative stands on a pad and **changes how pieces within its reach behave** (example: DEFEND hits back). Its
-  class sets which type it changes; its talents change how.
-- **Cell-wide experience**: the cell levels up as a whole; each cell level gives operative levels the player spends on
-  any operative. Netrun operatives grow through implants, cards, and spent levels (talents). Defenders grow through
-  spent levels only (implant-like raid gear only if the raid power curve falls short). **No shop in the raid**.
-- Level 3 gives a defender its second stack (kit split freely between the two); level 5 upgrades both stacks, a big
-  spike that rewards focusing levels on one operative.
-- Crew help is passive: one bonus each way, not an active ability.
-- **Two crews**: the 4 active operatives are the defend crew (every raid); the 2 bench operatives are the netrun crew.
-  Each crew helps the other (defenders help in netruns, runners help in raids); the shape of that help is OPEN.
-- Each defender places its kit as **one blended stack** in one cell within reach; a later level adds a second stack.
-- Credits are map-side only: recruiting, rerolling talents, repairing HQ.
-- **One-raid bonuses**: a bot that brings basic pieces, or a temporary buff to one type. Bought with credits at the
-  briefing, and earned as netrun rewards ("favors") cashed in at a raid.
-- **Operative reach**: the 8 surrounding cells; talents or class abilities may extend it.
-
-## 5. Information
-- Like Guildrun: every stat of every piece and unit is shown; nothing previews the outcome. The player builds
-  perceived gains in stats and combos, then watches it play out.
-- The next wave's entry streets and unit mix are shown exactly before it is placed against; later waves only as a
-  rough count.
-
-## 6. Playout: plan, wave, re-place (option B, to adjust after play)
-1. **Brief**: the site, the approach streets, the corp's strike profile for this Heat mark.
-2. **Place**: put kit pieces on pads, operatives on their pads.
-3. **Wave 1** plays out hands-off on its entry streets.
-4. **Re-place**: the next wave's streets are shown; move pieces to answer it.
-5. Waves 2 and 3 repeat steps 3 and 4. Waves come from different streets, so one fixed answer does not hold all raid.
-- Why B: with waves from different paths, a single plan cannot cover everything and HQ damage would be inevitable.
-  Re-placing between waves keeps a clean defense possible.
-- Between waves any piece may move freely. Pieces keep their damage across waves; broken pieces are out for this raid
-  and back afterward.
-
-## 7. Stakes
-- A corp unit that reaches the site **pulls intel** (forensic logs from our hardware): each costs **HQ integrity**,
-  counted once. HQ integrity belongs to raids only; 0 loses the campaign.
-- The site **falls** when the corp pulls intel a set number of times (about 5, a lever); it is then taken and must be
-  netrun again.
-- Operatives are not lost in a raid.
-
-## 8. Corp variety and difficulty
-- Default: an **authored strike profile per Heat mark**, shown in advance.
-- Higher campaign difficulty lever: the corp **adapts to the player's last raid** ("patch notes": shielded breachers,
-  decoy-bypassing scouts, new entry streets). Default difficulty never scales off the player build.
-
-## 9. Removed from today's raid
-Route of stops and the 30 % leak carry; double-counted leaks; EVACUATE loophole; docking sockets and "not docked";
-supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods; most of the nine device kinds;
-when-do triggers (cut for now, may return as the way operative buffs are written).
-
-## 10. Open list
-Perches authored or every roof; alley rules (section 14) to confirm; what each level gives a defender; moving
-operatives between crews; passive help values; bonus prices; cell level pace.
-
-## 11. Site choice analysis (for the designer)
-All 4 active operatives join every raid, so the target site decides the board layout and what can be lost.
-- Loudest (most netruns launched since the last raid): the player steers raids by where they launch. Hard to read
-  ahead; invites launch-point juggling.
-- Newest: punishes expansion; predictable. In a war-crawl toward corp HQ it is usually the same site as the front line.
-- Front line (fewest hops to corp HQ): the guerrilla front, readable before you act. Claiming a site picks your next
-  battlefield, and layouts differ, so "which site do I take next" becomes a defense choice too. A lost site moves the
-  front back, a readable push-back. Risk: sites behind the front are never raided (safe rear); fine, since HQ integrity
-  still pays for every leak.
-Recommendation: front line.
-
-## 12. Board: one central block, roads around it (designer, sheet 6)
+## 4. The board
 Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Example, an L-shaped building:
 ```
-      |   |           |   |        = and | : road cells, about a quarter of a block side each (1x4 per side)
-  ====+===+===========+===+====    + : intersection; roads run on off the board both ways
+      |   |           |   |        = and | : road cells (a road side is about 1x4 cells)
+  ====+===+===========+===+====    + : intersection; roads run on off the board
       | R  #########  R   |        # : the building the site is in (no doors)
-  ====+    #########      +====    R : a rooftop an operative can stand on
-      |    ####.....      |        . : open corner of the lot (an L leaves it empty)
-      | R  ####.....      |
-  ====+===+===========+===+====    corp routes: drawn arrows along the roads, set and shown
+  ====+    #########      +====    R : roof cells beside a road: perches
+      |    ####.....      |        . : open corner of the lot (no roof, no perch)
+      | R  ####.....      |        corp routes: arrows along the roads, set and shown
+  ====+===+===========+===+====
       |   |           |   |
 ```
-- One central city block. Block shape, size and building types vary by layout: square, L, U, two buildings, an open
-  corner. Not every corner is a usable rooftop.
-- Cells are big and few: a road side between two intersections is about 1x4 cells.
-- Operatives stand on rooftops; only the 4 active operatives are placed.
-- No doors: the site is a building, not a room.
-- The corp enters along the roads. Routes are **set and shown**. Some planning options force a reroute (example: a
-  Burning Car), and the player sees the route change while planning. DEFEND never reroutes; units break through it.
-- **Blended stacks**: an operative's whole kit goes into one cell as a single stack that has all of its types (for
-  example ATTACK + DEFEND + STATUS). One stack at first, a second one at a later level.
-- **Perches**: corner or mid-street roofs, on the central block and on the blocks facing it across the road (a 4x4
-  block could offer 8 inner and 8 outer). Each layout marks which roofs are perches.
-- **Intel spots**: each route ends at a marked spot on the block where a unit pulls intel; a layout has several, so
-  different routes can end at different spots.
-- Roads on all sides; the corp uses 1 or 2 per wave. Reroute pieces come from one-raid bonuses and class signatures.
+- One central block; shape, size and building types vary by layout (square, L, U, two buildings, open corner...).
+- Big, few cells. Roads on all sides; the corp uses 1 or 2 roads per wave.
+- **Perches**: every roof cell beside a road or alley, on the central block and on the blocks facing it. Nothing is
+  authored; the buildings' shape decides.
+- **Intel spots**: 2 to 4 marked spots on the block; each route ends at one. No doors: the site is a building.
+- **Alleys** are special roads: only single-type corp units fit (blends such as the ATTACK+DEFEND tank stay on roads;
+  bosses ignore the rule). Our stacks may stand in alleys; reroute pieces may not. (Corner cases: section 10.)
 
-## 13. Layout library candidates (Gemini catalog, designer wants variety; review in sheet 8)
-| # | Template | Fits as is? |
-|---|---|---|
-| 1-4 | Square, long avenue (2x1), sliver (3x1), mega-block (2x2) | yes |
-| 5-8 | Alley split, cross-alley courtyard, T-alley dead end, Z-bend alley | yes, if an alley is just another road and intel spots may sit in it |
-| 13 | L-shaped wraparound (open corner) | yes |
-| 16 | Podium and tower (continuous roof track) | yes: many perches |
-| 18 | Canal / waterfront (3 roads) | yes, a small exception to "roads on all sides" |
-| 10-12 | Wedge, diagonal boulevard, 5-way pentagon | needs diagonal streets in the city generator |
-| 17 | Roundabout | needs curved one-way roads; its loop idea leaned on triggers |
-| 9, 14, 15 | Skybridge, overpass, sunken plaza | add line-of-sight and height rules (new rules) |
-Authoring per layout, as in the catalog: route graph (roads and alleys), stack cells, perches with reach, intel spots.
-Designer (sheet 8): all 18 go in the library, angled and height blocks included. 2 to 4 intel spots per layout; 6 to 12
-perches for now.
+## 5. Routes
+- Routes are **set and shown**: drawn arrows from the entry road to an intel spot, per unit kind.
+- **Reroute pieces** (example: a Burning Car) change a route during planning, and the player sees the new route before
+  committing. A reroute piece lights only where every unit keeps a legal route. They come from one-raid bonuses and
+  from class signatures.
+- DEFEND never reroutes: units break through it.
 
-## 14. Alleys analysis (designer asked: alleys only for some unit and defense types)
-Proposed rule, one line each, using the four types:
-- Corp: only **single-type** units fit an alley. Blends (uniques, the ATTACK+DEFEND tank) stay on roads. Bosses break
-  the rule, as bosses do.
-- Ours: stacks may stand in an alley; **reroute pieces** (Burning Car) may not.
-Corner cases and the fix for each:
-1. A reroute leaves a big unit no legal road (its only detour is an alley). Fix: a reroute piece lights only where
-   every unit on that road still has a legal route; the planning view shows the new route before you commit.
-2. A wave splits (small units take the alley, big ones the road), so arrival times differ. Fix: routes are authored
-   per wave and drawn per unit kind; this is a design tool, not a surprise.
-3. A status that moves units (the wheel's scramble) pushes a tank into an alley. Fix: statuses never move units in a
-   raid (same as "DEFEND never reroutes").
-4. A DEFEND stack in an alley: units break through it, as on roads; no reroute.
-5. An intel spot reachable only through an alley can only be hit by small units. Fine: a deliberate weak spot.
-6. If our stacks could not enter alleys, alleys would be a free lane for the corp. Hence stacks are allowed.
-Verdict: it works if the corp side is the single-type rule and the only thing barred on our side is rerouting.
+## 6. Crew
+- Roster 6: the **defend crew** (4 active) fights every raid; the **netrun crew** (the 2 others) runs the netruns.
+  Operatives move freely between the crews at HQ between raids.
+- **Crew help** is passive, one bonus each way: defenders help netruns, runners help raids. Its kind is set by the
+  helper's class and it grows with the helper's level (example: a defending GUNNER adds +1 to ATTACK wedges in
+  netruns; a running HACKER adds +1 to STATUS in raid stacks).
+- Each defender stands on a perch. It **changes how stacks within its reach behave** (example: DEFEND hits back): its
+  class sets which type, its talents set how. Reach: the 8 surrounding cells; talents or class abilities may extend it.
+- Each defender's **kit** is pieces of its class's types, placed as **one blended stack** in one cell within reach:
+  the stack has all of its pieces' types (for example ATTACK + DEFEND + STATUS).
+
+## 7. Growth
+- **Cell-wide experience**: the cell levels up as a whole; each cell level gives operative levels the player spends on
+  any operative.
+- Netrun operatives grow through implants, cards, and spent levels (talents).
+- Defenders grow through spent levels only **[check in proto]**:
+  | Level | Gain |
+  |---|---|
+  | 1 | one stack, kit of 2 pieces |
+  | 2 | a talent |
+  | 3 | a second stack, +1 kit piece; the kit splits freely between the two stacks |
+  | 4 | a talent |
+  | 5 | both stacks upgrade (a big spike that rewards focusing levels on one operative) |
+  **[my reading]** sheet 4 also gave +1 kit piece at level 5; sheet 9's level path has an upgrade there instead.
+  Raid gear like implants only if the raid power curve falls short.
+- Credits stay on the map: recruiting, rerolling talents, repairing HQ.
+- **One-raid bonuses**: a bot that brings basic pieces, or a temporary buff to one type (also reroute pieces). Bought
+  with credits at the briefing, or earned in netruns as "favors" cashed in at a raid.
+
+## 8. Playing a raid
+1. **Brief**: the site, the roads, the corp strike profile for this Heat mark; buy or cash in one-raid bonuses.
+2. **Place**: defenders on perches, their stacks in cells within reach, any reroute pieces.
+3. **Wave 1** plays out hands-off.
+4. **Re-place**: the next wave's roads and mix are shown exactly; move any stack or defender freely.
+5. Waves 2 and 3 repeat 3 and 4. **[check in proto]** (designer: "adjust later if it isnt working")
+- Information, like Guildrun: every stat is shown; nothing previews the outcome. Later waves show only a rough count.
+- Stacks keep their damage between waves; a broken stack is out for this raid and back afterward.
+- No shop and no credits inside the raid.
+
+## 9. Stakes and difficulty
+- A corp unit that reaches an intel spot **pulls intel** (forensic logs from our hardware): each costs **HQ
+  integrity**, once. HQ integrity belongs to raids; at 0 the campaign is lost.
+- The site **falls** after a set number of pulls (about 5, a lever); it is taken and must be netrun again.
+- Operatives are never lost in a raid.
+- Default corp: an **authored strike profile per Heat mark**, shown in advance. Higher campaign difficulty: the corp
+  **adapts to the player's last raid** ("patch notes"). Default difficulty never scales off the player's build.
+- **Layout library: all 18** (Gemini catalog). Fit our rules now: square, long avenue, sliver, mega-block, alley
+  split, cross-alley courtyard, T-alley, Z-bend alley, L wraparound, podium and tower, canal (3 roads). Need diagonal
+  streets in the city generator: wedge, diagonal boulevard, 5-way pentagon, roundabout. Need height and line-of-sight
+  rules: skybridge, overpass, sunken plaza.
+
+## 10. Alleys: corner cases
+1. A reroute would leave a big unit no legal road: the reroute piece does not light there.
+2. A wave splits (small units through the alley, big ones round the road): authored and drawn per unit kind.
+3. A status that would push a tank into an alley: statuses never move units.
+4. DEFEND in an alley: units break through, as on roads.
+5. An intel spot reachable only by alley: only small units hit it; a deliberate weak spot.
+6. Our stacks are allowed in alleys, or alleys would be a free lane for the corp.
+
+## 11. Removed from today's raid
+The route of stops and the 30 % leak carry; double-counted leaks; EVACUATE; docking sockets and "not docked";
+supporters at 25 %; the in-raid shop, credits, interest, resupply, merges and mods; most of the nine device kinds;
+BOT gunners as automatic filler (bots return as a one-raid bonus); the boss retry raid; when-do triggers (cut for now;
+they may return as the way operative buffs are written).
+
+## 12. Open
+- Height and line-of-sight rules (skybridge, overpass, sunken plaza); diagonal streets in the city generator.
+- What the Heat 100 boss does.
+- Numbers: unit stats, stack values, intel pulls before a site falls, bonus prices, cell level pace, help values.
+- Where the four-wedge statuses map onto raid behavior, one by one.
+- How the netrun crew of 2 fits today's netrun (one operative per run?) and what "runners help raids" looks like on
+  screen.

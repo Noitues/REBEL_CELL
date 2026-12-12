@@ -20295,3 +20295,15 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
 - 7 Alleys: "special roads only available to specific types of units and defenses. So we can't put a burning car but
   corporation can't also send its big Attack+ Defend tank either. This might make some awkward corner cases, so do an
   analysis on if this will work." Analysis in BREACH_SPEC.md section 14.
+
+## 2026-12-11: Raid breach, sheet 9 rulings: perches, alleys, levels, crews (designer, raid design partner session)
+Designer: "1. A 2. A 3. A 4. A, but let's see how this plays out in the prototype builds 5. A 6. A + B 7. A".
+Planning only; the clean spec is docs/design/raid_breach/BREACH_SPEC.md.
+- 1A: every roof cell beside a road or alley is a perch; nothing is authored (supersedes sheet 8's "6 to 12 marked").
+- 2A: only single-type corp units fit an alley; bosses ignore the rule.
+- 3A: our stacks may stand in alleys; reroute pieces (Burning Car) may not.
+- 4A, to be checked in the prototype: a defender's levels go level 2 a talent, level 3 the second stack plus a kit
+  piece, level 4 a talent, level 5 both stacks upgrade.
+- 5A: operatives move freely between the defend crew and the netrun crew at HQ between raids.
+- 6 "A + B": passive crew help is set by the helper's class and grows with the helper's level.
+- 7A: keep planning; next is a clean full read-through of the spec.
