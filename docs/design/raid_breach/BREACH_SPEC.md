@@ -9,15 +9,16 @@ building. Pillar 3 holds: plan, then watch it resolve.
 - The city generator places about a dozen pre-built **site layouts** through the city. The HQ-to-HQ network is built
   from a subset of those candidates. A layout varies only in flavor, words, colors, rotation and mirroring.
 - A **netrun** is the straight street leading up to a site, ending with the site itself being hacked.
-- A **raid** zooms on that same lot: the site, its 2 to 4 approach streets, and a few **pads** for our pieces.
+- A **raid** zooms on that same lot: one central city block holding the site's building, the roads around it, and
+  the rooftops our operatives stand on (section 12).
 - Three zoom levels on one city (city view, raid zoom, netrun zoom) share one cinematic zoom.
 - Every layout is built and tested in the web prototypes first, so it plays the same in Godot whatever the seed.
 
 ## 2. What starts a raid
 - Heat marks (today 25 / 50 / 75 / 100) dispatch a corp **breach team** to ONE telegraphed site we hold.
 - There is no march across the city and no separate HQ stop.
-- Which site: the **front line**, the held site fewest network hops from corp HQ (ties: newest, then id). Pending the
-  analysis in section 11.
+- Which site: the **front line**, the held site fewest network hops from corp HQ (ties: newest, then id), unless a
+  site had 3+ netrun launches since the last raid (then that one). Analysis in section 11.
 - **Heat 100** is a boss breach: one boss unit that breaks the four-type rule, plus a normal wave mix.
 - **3 waves** per raid at every Heat mark; later marks bring a harder mix.
 - The retry raid after losing the HQ boss fight is dropped; losing that fight costs HQ integrity.
@@ -80,7 +81,8 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods;
 when-do triggers (cut for now, may return as the way operative buffs are written).
 
 ## 10. Open list
-Board shape (section 12); doors; entries; whether units re-route; layout variety; bonus prices; piece cap vs cells.
+Bench meaning; stack rules; what "reaching the site" means without doors; cell scale; operative spots on layouts with
+fewer than 4 roofs; where reroute pieces come from; the first layout library; bonus prices.
 
 ## 11. Site choice analysis (for the designer)
 All 4 active operatives join every raid, so the target site decides the board layout and what can be lost.
@@ -93,16 +95,24 @@ All 4 active operatives join every raid, so the target site decides the board la
   still pays for every leak.
 Recommendation: front line.
 
-## 12. Board sketch: one block, four roads (designer's lean)
+## 12. Board: one central block, roads around it (designer, sheet 6)
+Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Example, an L-shaped building:
 ```
-  E . . . E      E = corner intersection; corp units enter here from off-board
-  . R D R .      . = street cell; our pieces go here (DEFEND blocks it, others do not)
-  . D # D .      R = block rooftop corner; one operative each (4 roofs = 4 active)
-  . R D R .      D = possible door; each layout opens 1 or 2
-  E . . . E      # = the site core
+      |   |           |   |        = and | : road cells, about a quarter of a block side each (1x4 per side)
+  ====+===+===========+===+====    + : intersection; roads run on off the board both ways
+      | R  #########  R   |        # : the building the site is in (no doors)
+  ====+    #########      +====    R : a rooftop an operative can stand on
+      |    ####.....      |        . : open corner of the lot (an L leaves it empty)
+      | R  ####.....      |
+  ====+===+===========+===+====    corp routes: drawn arrows along the roads, set and shown
+      |   |           |   |
 ```
-- An operative on a roof reaches 5 street cells (its corner and two each side) with the base 8-cell reach; edge
-  midpoints are shared by two operatives.
-- 16 street cells for 8 pieces (level 1 crew) up to 16 (level 5 crew): scarcity fades late. Levers: a cap on
-  pieces placed, or bigger layouts at later tiers.
-- Layout variety: which doors open, which corners are entries, and 1 or 2 closed cells (parked truck, works).
+- One central city block. Block shape, size and building types vary by layout: square, L, U, two buildings, an open
+  corner. Not every corner is a usable rooftop.
+- Cells are big and few: a road side between two intersections is about 1x4 cells.
+- Operatives stand on rooftops; only the 4 active operatives are placed.
+- No doors: the site is a building, not a room.
+- The corp enters along the roads. Routes are **set and shown**. Some planning options force a reroute (example: a
+  Burning Car), and the player sees the route change while planning. DEFEND never reroutes; units break through it.
+- Designer idea: **blended cells**: an operative's whole kit goes into one cell as a single stack that has all of its
+  types (for example ATTACK + DEFEND + STATUS). Rules asked in sheet 7.

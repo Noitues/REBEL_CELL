@@ -20243,3 +20243,21 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
   edges of those city blocks."
 - 7: operative reach "Should vary potentially. Start with neighboring 8 grid units, but maybe talents or class
   abilities extend further?" Base reach = the 8 surrounding cells; talents or class abilities may extend it.
+
+## 2026-12-11: Raid breach, sheet 6 rulings: the block board (designer, raid design partner session)
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md. Reference image (layout idea only, "tons of
+liberties and issues with the image itself"): docs/design/raid_breach/ref/designer_block_layout_2026-12-11.webp.
+- 1 "C": the corp hits the front line, unless one site had 3+ netrun launches since the last raid (then that one).
+- 2 Board: one central city block with roads around it, as in the image. Cells are bigger and fewer ("1x4 instead of
+  3x12 for example"). "There are no doors, its not a specific room, but a building the site is in. We can create
+  variety in the city block shape, size, and building types."
+- 3 "A": operatives stand on rooftops. "Not every corner needs to be an occupyable rooftop ... don't want to restrict
+  us to perfect squares, square blocks and buildings, and completely filled. Say a U shaped building, or L-shaped
+  leaving a corner open. All viable."
+- 4: no doors.
+- 5: the corp enters along the roads.
+- 6: "I prefer set and shown to the player routes. We may have options that force reroutes (e.g. Burning Car), but it
+  is done during planning we see the route change. Defends are not rerouting."
+- 7: "only the active can be placed, and the benched netrun. Restricts it to less. We can also consider blended grid
+  cell units, so if one operative has 3 things to place, its actually all 3 in one cell and has the Attack + Defend +
+  Status types". (Bench meaning and stack rules asked in sheet 7.)
