@@ -20343,3 +20343,10 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
 - 5 "A. Run a set of playtesters through it to refine and balance it. I dont want to playtest a half baked error filled
   build.": write the browser prototype brief, build it in tools/proto_web, and run Claude playtesters through it to
   refine and balance it before the designer plays.
+
+## 2026-12-11: Breach prototype overnight (designer)
+Designer: "Going to bed. Continue to playtest and refine and balance till morning or ready." The playtester agent type
+cannot run the prototype (its guard hook allows only the Godot harness) and an honor-rule tester was refused; the
+designer did not answer the guard question. OVERNIGHT default, designer to confirm: no agent playtesters tonight and
+no hook edit; I playtest through play.js and the page, the bench bots measure balance, one fix agent at a time.
+Plan: docs/handoff/OVERNIGHT_2026-12-11_breach.md.
