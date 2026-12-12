@@ -83,3 +83,26 @@ Variants (one real choice each).
 - A1: HQ + intel meter on the paper panel, blueprint layer medium (grid on roads, cyan routes).
 - A2: HQ + intel meter as a card pinned on the map beside the block (arrow to the site), panel holds only recap + wave card.
 - A3: A1 with the blueprint layer strong: grid over the whole ground, routes in white print with navy ink.
+
+## R3 (raid_r3, 2026-12-12): A2 refined (R3a) and one bold variant (R3b)
+Base A2 (critic R2: 7, stakes 8, unique 8; the pinned sheet ties cost to place). Generator fw1
+`tools/art_pipeline/raid/raid_r3_plates.py`; sheet `D:/rc_tmp/critic/raid_r3/sheet.png`. Both variants share the scene and fixes.
+1. Placement: the HQ / intel sheet sits on open dark ground lower right, no road, badge or perch under it. The meter reads
+   right to left toward the hazard X (4 pulls left in plan, 3 after the pull, big number plus "5th pull: site falls"). A pen
+   leader runs from the X cell to the intel spot (ring on the spot); on the block a ground crack at the pulled spot (small in
+   plan, a 7-line burst in resolve). Godot: sheet = Control anchored bottom right, leader = Line2D from the X cell node to the
+   intel spot's screen point; crack = ground decal.
+2. Contrast: block palette lifted (walk / roof tones +40 %, desat .78 instead of .5), darker falloff outside the site so the
+   block reads first. Routes cyan with a hazard (yellow / black) edge and navy chevrons. Uncovered road = red spray hatch on the
+   road surface plus ONE red plate with the threat number (letter chip + big number); covered stretches carry no tag. Road red
+   tint alpha 60 -> 125.
+3. Load at 1x: stack tokens 23-33 px on a dark pill; corp units get a 21 px pictogram badge on a stalk over the 3D marker;
+   recap cut to 3 icons (stopped, HQ delta, broken stacks; leaked count dropped as it equals the HQ delta); breach plan = two
+   rows of 31 px unit icons, W3 as "? ? ? ~8", no grid; the cover shield and the second polaroid removed. LEAKED slam, shake and
+   the torn slab stay (shake now only on the world, not the sheet text in R3b).
+Variants.
+- R3a: A2 + fixes, panel on the right, one polaroid for the focus perch.
+- R3b (bold): the 3D block is seen through a torn hole in a taped kraft zine page; the page holds the recap, plan and HQ meter
+  as pasted slips, a red pen line runs from the X cell over the page into the hole and ends on the intel spot; on resolve the
+  shake and vignette hit only the block, the stamp slams across the hole edge and cracks run through the page. Godot: page = a
+  TextureRect with a hole shader mask over the SubViewport that renders the city; hole rim + tape = sprites.
