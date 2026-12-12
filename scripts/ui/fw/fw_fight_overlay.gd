@@ -9,14 +9,15 @@ const OUTLINE_PX := 4.0
 const HOVER_ALPHA := 0.16
 const ARC_STEPS := 10
 const HALF_DEG := 15.0
-## FWB37 (engine v26): the boss marks. A barrier is a heavy radial line (and its tag) on the boundary between two wedge positions; an outlined wedge
-## (sealed when the turn ends) wears a heavy dashed outline, a sealed one a dark veil with its turns left, a SAPPER charge a tag.
-const BAR_PX := 7.0
-const BAR_OUT := 26.0
+## FWB37 (engine v26): the boss marks. A barrier is a rule (and its tag) on the boundary between two wedge positions; an outlined wedge
+## (sealed when the turn ends) wears a heavy dashed outline, a sealed one a dark hatched veil with its turns left, a SAPPER charge a tag.
+## NF44P (art NF44, corp side: crisp print): the barrier rule and tag, the hatch veil, the SEALED tag with its padlock come from the kit's boss_marks.
 const OUTLINE_BOSS_PX := 6.0
 const VEIL_ALPHA := 0.62
 const TAG_PX := 15
 const TAG_PAD := Vector2(6.0, 3.0)
+const MARKS := "boss_marks"
+const TEXT_GAP_PAD: float = 8.0   ## kit px kept right of a SEALED word inside its tag's body
 
 var centre := Vector2(960, 468)
 var r0: float = 146.0
@@ -63,15 +64,44 @@ func pos_at(p: Vector2, hub: bool = false) -> int:
 	return posmod(roundi((ang + 90.0) / 30.0), 12)
 
 
-## FWB37: the barriers, the outlined and sealed wedges and the charges.
+## The kit's boss_marks json.
+static func marks_data() -> Dictionary:
+	return FwNf44.data(MARKS)
+
+
+## A kit tag's text font: Share Tech Mono at the marks' tracking, drawn at SS times its size by `_mark_text`.
+static func _mark_font(track: float) -> Font:
+	return FwNf44.font("ShareTechMono-Regular", track * FwNf44Text.SS)
+
+
+## The size (kit px) of the SEALED tag for `word`: the kit's 94 x 32 tag, grown (the 9-slice stretches) when the word is wider than its body.
+static func seal_tag_size(word: String) -> Vector2:
+	var d: Dictionary = marks_data()["sealed"]["tag"]
+	var t: Dictionary = d["text"]
+	var base := Vector2(float(d["size"][0]), float(d["size"][1]))
+	var w: float = _mark_font(0.0).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(t["px"]) * FwNf44Text.SS).x / FwNf44Text.SS
+	var need: float = float(d["pad"]) * 2.0 + float(t["x_from_body_left"]) + w + TEXT_GAP_PAD
+	return Vector2(maxf(base.x, need), base.y)
+
+
+## FWB37 / NF44P: the barriers, the outlined and sealed wedges and the charges.
 func _draw_boss_marks(wv: Dictionary) -> void:
 	var corp := Color(String(wv["corp"]))
-	var paper := Color(String(wv["paper"]))
 	var ink := Color(String(wv["ink"]))
 	var font: Font = FwKit.font_for("IBM Plex Mono", 700)
+	var md: Dictionary = marks_data()
+	var hatch: Texture2D = FwNf44.tex(MARKS, "veil_hatch")
+	var hk: float = FwNf44.K
 	for p: int in sealed.keys():
-		draw_colored_polygon(sector(p), Color(ink, VEIL_ALPHA))
-		_tag(font, _mid(p, 0.5), TextDb.mark("SEALED %d") % int(sealed[p]), paper, corp)
+		var pts: PackedVector2Array = sector(p)
+		draw_colored_polygon(pts, Color(ink, VEIL_ALPHA))
+		if hatch != null:
+			var cen: Vector2 = _mid(p, 0.5)
+			var uv := PackedVector2Array()
+			var tile: float = float(md["sealed"]["veil"]["hatch"]["size"][0]) * hk
+			for q: Vector2 in pts:
+				uv.append((q - cen) / tile)
+			draw_colored_polygon(pts, FwKit.WHITE, uv, hatch)
 	for p: int in outlined:
 		var pts: PackedVector2Array = sector(p)
 		for i in pts.size() - 1:
@@ -79,9 +109,77 @@ func _draw_boss_marks(wv: Dictionary) -> void:
 	for p: int in charge.keys():
 		_tag(font, _mid(p, 0.88), TextDb.mark("CHARGE %d") % int(charge[p]), ink, you_colour(wv))
 	for b: int in bars:
-		var deg: float = -105.0 + 30.0 * b
-		draw_line(_at(r0 - 6.0, deg), _at(r1 + BAR_OUT, deg), corp, BAR_PX, true)
-		_tag(font, _at(r1 + BAR_OUT + 22.0, deg), TextDb.mark("BARRIER"), ink, corp)
+		_draw_barrier(b, md["barrier"], ink)
+	for p: int in sealed.keys():
+		_draw_seal_tag(_mid(p, 0.5), TextDb.mark("SEALED %d") % int(sealed[p]), md["sealed"]["tag"])
+
+
+## One barrier: a dark underlay (so the wheel's art under it does not show), the cyan rule tiled along the boundary, and the tag kept upright beyond the rim.
+func _draw_barrier(b: int, d: Dictionary, ink: Color) -> void:
+	var deg: float = -105.0 + 30.0 * b
+	var dir := Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg)))
+	var k: float = FwNf44.K
+	var rule: Dictionary = d["rule"]
+	var a: Vector2 = centre + dir * float(rule["from_r"]) * k
+	var z: Vector2 = centre + dir * float(rule["to_r"]) * k
+	var rt: Texture2D = FwNf44.tex(MARKS, "barrier_rule")
+	draw_line(a, z, Color(ink, 0.59), 13.0 * k, true)
+	if rt != null:
+		var len_px: float = (z - a).length() / (k * 0.5)
+		draw_set_transform(a, deg_to_rad(deg), Vector2(k * 0.5, k * 0.5))
+		draw_texture_rect(rt, Rect2(0.0, -rt.get_height() * 0.5, len_px, rt.get_height()), true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var tg: Dictionary = d["tag"]
+	var at: Vector2 = centre + dir * float(tg["centre_r"]) * k
+	var size: Vector2 = Vector2(float(tg["size"][0]), float(tg["size"][1]))
+	var tt: Texture2D = FwNf44.tex(MARKS, "barrier_tag")
+	_draw_tag_art(tt, tg["nine_slice_margin"], at, size)
+	var t: Dictionary = tg["text"]
+	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), TextDb.mark("BARRIER"), t, FwNf44.colour(t["colour"]))
+
+
+func _draw_seal_tag(at: Vector2, word: String, tg: Dictionary) -> void:
+	var size: Vector2 = seal_tag_size(word)
+	_draw_tag_art(FwNf44.tex(MARKS, "seal_tag"), tg["nine_slice_margin"], at, size)
+	var pl: Dictionary = tg["padlock"]
+	var pt: Texture2D = FwNf44.tex(MARKS, String(pl["file"]))
+	var k: float = FwNf44.K
+	if pt != null:
+		var p0: Vector2 = at - size * 0.5 * k + (Vector2(float(tg["pad"]), float(tg["pad"])) + Vector2(float(pl["at_body"][0]), float(pl["at_body"][1]))) * k
+		draw_texture_rect(pt, Rect2(p0, pt.get_size() * 0.5 * k), false)
+	var t: Dictionary = tg["text"]
+	_mark_text(at, size, float(tg["pad"]) + float(t["x_from_body_left"]), word, t, FwNf44.colour(t["colour"]))
+
+
+## A tag's png (kit px size, centred on `at` in frame px), stretched as a 9-slice (margins [l, t, r, b] kit px).
+func _draw_tag_art(t: Texture2D, m: Array, at: Vector2, size_kit: Vector2) -> void:
+	if t == null:
+		return
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	sb.texture_margin_left = float(m[0]) * 2.0
+	sb.texture_margin_top = float(m[1]) * 2.0
+	sb.texture_margin_right = float(m[2]) * 2.0
+	sb.texture_margin_bottom = float(m[3]) * 2.0
+	var k: float = FwNf44.K * 0.5
+	draw_set_transform(at - size_kit * 0.5 * FwNf44.K, 0.0, Vector2(k, k))
+	draw_style_box(sb, Rect2(Vector2.ZERO, size_kit * 2.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A tag's word, left edge `x_kit` from the tag's left, centred vertically on the tag's body, in frame px under a supersampled transform.
+func _mark_text(at: Vector2, size_kit: Vector2, x_kit: float, word: String, t: Dictionary, col: Color) -> void:
+	var ss: float = float(FwNf44Text.SS)
+	var px: int = int(t["px"])
+	var f: Font = _mark_font(float(t.get("tracking_px", 0.0)))
+	var k: float = FwNf44.K
+	var h: float = f.get_height(px * int(ss))
+	var base: float = f.get_ascent(px * int(ss))
+	var top_left: Vector2 = at - size_kit * 0.5 * k
+	var origin := Vector2(top_left.x + x_kit * k, at.y - (h * 0.5 / ss) * k)
+	draw_set_transform(origin, 0.0, Vector2(k / ss, k / ss))
+	draw_string(f, Vector2(0.0, base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px * int(ss), col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func you_colour(wv: Dictionary) -> Color:

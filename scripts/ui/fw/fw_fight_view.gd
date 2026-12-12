@@ -23,9 +23,7 @@ const SEND_RECT := Rect2(1457, 892, 366, 136)   ## FWB47: centred on the plate's
 const END_RECT := Rect2(710, 664, 500, 150)   ## FWB19: the sub line + button under the stamp (the stamp itself covers the wheel)
 const REASON_Y := 832.0
 ## FWB37 (engine v26): the bench assist panel (left column under the enemy); FWB46: the boss panel is the stolen document FwBossDoc (right column under the legend).
-const ASSIST_RECT := Rect2(48, 300, 380, 330)   ## FWB42: moved down 104 px, under the new header's tape
-const ASSIST_BTN_H := 52
-const ASSIST_BTN_FONT := 28
+const ASSIST_HINT_MIN_PX: float = 10.0   ## NF44P: the hint shrinks (down to this, kit px) rather than run past its room on the sheet
 const PANEL_BORDER := 4
 const PLATE_TEXT_SS := 2     ## FWB47: plate texts are laid out at 2x and scaled back
 const PLATE_TEXT_BOX := 300.0   ## frame px of a centred plate text's box
@@ -52,8 +50,9 @@ var end_panel: PanelContainer = null
 var end_stamp: FwEndStamp = null
 var reason_label: Label = null
 ## FWB37: the assist panel and its buttons ({class: Button}), the boss panel and its ability rows.
-var assist_panel: PanelContainer = null
-var assist_box: VBoxContainer = null
+var assist_panel: Control = null
+var assist_box: Control = null
+var assist_hint: FwNf44Text = null
 var assist_buttons: Dictionary = {}
 var boss_panel: FwBossDoc = null
 var boss_abil_box: Control = null
@@ -192,7 +191,7 @@ func _build_panels() -> void:
 	legend.name = "Legend"
 	frame.add_child(legend)
 	legend.setup(FRAME.x)
-	_build_boss_panels(paper, dim, you, corp, plate)
+	_build_boss_panels()
 	hand_box = HBoxContainer.new()
 	hand_box.name = "Hand"
 	hand_box.position = HAND_AT
@@ -232,66 +231,151 @@ func _build_panels() -> void:
 
 
 ## FWB37: the two panels of engine v26, hidden until a fight brings a bench / is a boss fight.
-func _build_boss_panels(paper: Color, dim: Color, you: Color, corp: Color, plate: Color) -> void:
-	assist_panel = _panel(ASSIST_RECT, you, plate)
-	assist_panel.name = "AssistPanel"
-	assist_panel.visible = false
-	assist_box = VBoxContainer.new()
-	assist_box.add_theme_constant_override("separation", 8)
-	assist_panel.add_child(assist_box)
-	_label("AssistTitle", assist_box, 26, you, "Anton").text = TextDb.mark("BENCH ASSIST")
-	_label("AssistHint", assist_box, 14, dim)
+func _build_boss_panels() -> void:
+	_build_assist_sheet()
 	boss_panel = FwBossDoc.new()
 	boss_panel.name = "BossPanel"
 	frame.add_child(boss_panel)
 	boss_panel.setup(FRAME.x)
 	boss_abil_box = boss_panel.abil_box()
-	var hint: Label = _labels["AssistHint"]
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(ASSIST_RECT.size.x - 44.0, 0.0)
 
 
-## FWB37: the assist buttons ([FwBossModel.assist_rows]); `picked` = the class waiting for its wedge ("" = none).
+## NF44P (art NF44): the bench assist as a taped graph-paper sheet (kit bench_assist): a tilted sheet and its shadow, two tapes, the title on a masking-tape strip
+## in marker, the hint, and one operative sticker per class below (built by _show_assists). Kit px under a node scaled by FwNf44.K.
+func _build_assist_sheet() -> void:
+	var d: Dictionary = FwNf44.data("bench_assist")
+	var pn: Dictionary = d["panel"]
+	var r: Rect2 = FwNf44.rect(pn["rect"])
+	assist_panel = Control.new()
+	assist_panel.name = "AssistPanel"
+	assist_panel.visible = false
+	assist_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	assist_panel.position = r.position * FwNf44.K + r.size * (FwNf44.K - 1.0) * 0.5   # the scale is about the centre
+	assist_panel.scale = Vector2(FwNf44.K, FwNf44.K)
+	assist_panel.size = r.size
+	assist_panel.pivot_offset = r.size * 0.5
+	assist_panel.rotation_degrees = -float(pn["sheet"]["tilt_deg_ccw"])
+	frame.add_child(assist_panel)
+	var sh: Dictionary = pn["sheet"]["shadow"]
+	var pad: float = float(sh["pad"])
+	var off: Array = sh["offset"]
+	assist_panel.add_child(FwNf44.image("bench_assist", "sheet_shadow", Vector2(-pad + float(off[0]), -pad + float(off[1]))))
+	assist_panel.add_child(FwNf44.image("bench_assist", "sheet", Vector2.ZERO))
+	for t: Dictionary in pn["tapes"]:
+		var tp: TextureRect = FwNf44.image("bench_assist", String(t["file"]), Vector2.ZERO)
+		var c: Array = t["centre"]
+		tp.pivot_offset = tp.size * 0.5
+		tp.position = Vector2(float(c[0]), float(c[1])) - tp.size * 0.5
+		tp.rotation_degrees = -float(t["deg"])
+		assist_panel.add_child(tp)
+	var ti: Dictionary = pn["title"]
+	var tr_: Rect2 = FwNf44.rect(ti["rect"])
+	var gn: Dictionary = FwNf44.data("fight_guide")["note_tape"]
+	assist_panel.add_child(FwNf44.nine("fight_guide", "note_tape", gn["nine_slice_margin"], tr_.size, tr_.position))
+	var tt := FwNf44Text.new()
+	tt.name = "AssistTitle"
+	tt.setup(TextDb.mark("BENCH ASSIST"), "PermanentMarker-Regular", float(ti["px"]), float(ti["px"]) * 0.7, FwNf44.colour(ti["colour"]), 0.0, 0.0)
+	tt.position = Vector2(tr_.position.x + (tr_.size.x - tt.line_w()) * 0.5, tr_.position.y + (tr_.size.y - tt.height()) * 0.5)
+	assist_panel.add_child(tt)
+	assist_hint = FwNf44Text.new()
+	assist_hint.name = "AssistHint"
+	assist_panel.add_child(assist_hint)
+	assist_box = Control.new()
+	assist_box.name = "AssistRows"
+	assist_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	assist_panel.add_child(assist_box)
+
+
+## The hint under the title: re-set on every show, shrunk until it fits its room on the sheet.
+func _set_assist_hint(text: String) -> void:
+	var h: Dictionary = FwNf44.data("bench_assist")["panel"]["hint"]
+	var hr: Rect2 = FwNf44.rect(h["rect"])
+	var pos: Vector2 = hr.position
+	assist_panel.remove_child(assist_hint)
+	assist_hint.free()
+	assist_hint = FwNf44Text.new()
+	assist_hint.name = "AssistHint"
+	assist_hint.setup(text, "IBMPlexSansCondensed-Medium", float(h["px"]), ASSIST_HINT_MIN_PX, FwNf44.colour(h["colour"]), hr.size.x, hr.size.y)
+	assist_hint.position = pos
+	assist_panel.add_child(assist_hint)
+	assist_panel.move_child(assist_hint, assist_box.get_index())
+
+
+## FWB37 / NF44P: the assist stickers ([FwBossModel.assist_rows]); `picked` = the class waiting for its wedge ("" = none). One orange operative sticker per class
+## (badge with the class picto, the name, uses left as tally marks); a used one is grey with no tally. The rules' refusal words stay on hover.
 func _show_assists(rows: Array, picked: String) -> void:
 	assist_panel.visible = not rows.is_empty()
 	for b in assist_buttons.values():
 		(b as Button).queue_free()
 	assist_buttons.clear()
-	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
-	var you := Color(String(wv["you"]))
-	var dim := Color(String(wv["dim"]))
-	var paper := Color(String(wv["paper"]))
-	var ink := Color(String(wv["ink"]))
-	for r: Dictionary in rows:
+	var d: Dictionary = FwNf44.data("bench_assist")
+	var rw: Dictionary = d["panel"]["rows"]
+	var pl: Dictionary = d["plate"]
+	var pad: float = float(pl["pad"])
+	var body: Vector2 = Vector2(float(d["panel"]["rows"]["plate_body"][0]), float(d["panel"]["rows"]["plate_body"][1]))
+	var nm: Dictionary = pl["name"]
+	var ty: Dictionary = pl["tally"]
+	var bc: Array = pl["badge_centre_in_body"]
+	for i in rows.size():
+		var r: Dictionary = rows[i]
 		var cls: String = String(r["cls"])
 		var left: int = int(r["left"])
+		var used: bool = left <= 0
 		var b := Button.new()
 		b.name = "Assist_" + cls
-		b.text = "%s   %s" % [FwBossModel.assist_name(cls), TextDb.mark("READY") if left > 0 else TextDb.mark("USED")]
-		b.custom_minimum_size = Vector2(0, ASSIST_BTN_H)
+		b.text = FwBossModel.assist_name(cls)
+		b.flat = true
+		b.clip_text = true
 		b.focus_mode = Control.FOCUS_NONE
-		b.disabled = left <= 0 or not bool(r["any"])
+		b.position = Vector2(float(rw["x"]), float(rw["first_y"]) + float(rw["pitch"]) * i)
+		b.size = body
+		b.disabled = used or not bool(r["any"])
 		b.tooltip_text = String(r["line"]) if String(r["why"]) == "" else "%s\n%s" % [String(r["line"]), FwBossModel.refusal_words(String(r["why"]))]
-		b.add_theme_font_override("font", FwKit.font_for("Big Shoulders Stencil Display", 900))
-		b.add_theme_font_size_override("font_size", ASSIST_BTN_FONT)
-		for st: String in ["normal", "hover", "pressed", "disabled"]:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = you if (cls == picked or st == "hover") else Color(you, 0.0)
-			if st == "disabled":
-				sb.bg_color = Color(dim, 0.25)
-			sb.border_color = paper if st != "disabled" else dim
-			sb.set_border_width_all(4)
-			b.add_theme_stylebox_override(st, sb)
-		for c: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(c, ink if (cls == picked or c == "font_hover_color") else paper)
-		b.add_theme_color_override("font_disabled_color", dim)
+		var empty := StyleBoxEmpty.new()
+		for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			b.add_theme_stylebox_override(st, empty)
+		var clear := Color(FwKit.WHITE, 0.0)
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_hover_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, clear)
+		var plate_name: String = "plate_used" if used else "plate_ready"
+		var at: Vector2 = Vector2(-pad, -pad)
+		var shadow: TextureRect = FwNf44.shadow_of("bench_assist", plate_name, at, 0.0)
+		b.add_child(shadow)
+		var bn: Control = FwNf44.body_node(Vector2.ZERO)
+		b.add_child(bn)
+		bn.add_child(FwNf44.image("bench_assist", plate_name, at))
+		var pk: Dictionary = d["pictos"][cls.to_lower()]
+		var pic: TextureRect = FwNf44.image("bench_assist", String(pk["used"] if used else pk["png"]), Vector2.ZERO)
+		pic.position = Vector2(float(bc[0]), float(bc[1])) - pic.size * 0.5
+		bn.add_child(pic)
+		var nt := FwNf44Text.new()
+		nt.name = "Name"
+		nt.setup(b.text, "Anton-Regular", float(nm["px"]), float(nm["px"]) * 0.7, FwNf44.colour(nm["colour_used"] if used else nm["colour_ready"]), 0.0, 0.0, float(nm["tracking_px"]))
+		nt.position = Vector2(float(nm["x_in_body"]), body.y * 0.5 - nt.height() * 0.5)
+		bn.add_child(nt)
+		if not used:
+			var tl: TextureRect = FwNf44.image("bench_assist", "tally_%d" % clampi(left, 1, 5), Vector2.ZERO)
+			tl.position = Vector2(float(ty["right_edge_in_body"]) - tl.size.x, (body.y - tl.size.y) * 0.5)
+			bn.add_child(tl)
+		if not used and not bool(r["any"]):
+			bn.modulate = Color(FwKit.WHITE, 0.55)
+		var pair: Array[Control] = [bn, shadow]
+		var lifted: Callable = func(on: bool) -> void:
+			FwNf44.set_lifted(pair[0], pair[1], (on and not b.disabled) or cls == _assist_picked)
+		b.mouse_entered.connect(lifted.bind(true))
+		b.mouse_exited.connect(lifted.bind(false))
+		if cls == picked:
+			FwNf44.set_lifted(bn, shadow, true)
 		b.pressed.connect(func() -> void:
 			if not is_playing():
 				assist_picked.emit(cls))
 		assist_box.add_child(b)
 		assist_buttons[cls] = b
-	var hint: Label = _labels["AssistHint"]
-	hint.text = TextDb.mark("Press one, then the wedge it goes on.") if picked == "" else FwBossModel.line_of(picked)
+	_assist_picked = picked
+	_set_assist_hint(TextDb.mark("Press one, then the wedge it goes on.") if picked == "" else FwBossModel.line_of(picked))
+
+
+var _assist_picked: String = ""
 
 
 ## FWB46: the boss panel ({} hides it): the stolen document (phase boxes, barrier and seal clocks, seal length, mend, the five abilities).
