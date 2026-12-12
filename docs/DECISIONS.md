@@ -20294,3 +20294,10 @@ shared UI takes the cell's look. The port does six items in order after FWB47 (b
 6. The archive pages.
 Art-first, not the port's yet: implant stickers for the 50 implants without art; art for the guide overlay, bench assist,
 boss barrier marks, end panel and roster slots.
+
+## 2026-12-11: Playtest bug triage (designer)
+Designer: "We are reworking the raid view, so only fix bugs that will not be impacted by the raid changes. Consult the
+other session if need be." PB-B-001 bugs B1 (street view without rooms), B2 (SEND IT missing from the guided move list),
+B3 (loss screen reads as a win) and B5 (two seeds in the pause menu) go to PTFIX1; none touches the raid. B4 (credits 0 in
+the top bar vs 20 in the workshop) waits for the raid design session's answer on whether the Breach redefines those
+credits. Clarity and design items (C1-C9, D1-D4) stay with the designer.
