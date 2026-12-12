@@ -74,6 +74,8 @@ var _mouse: Vector2 = Vector2.ZERO
 var _gfx: StickerFx = null        ## STFX2: the sticker in hand
 var _gfx_id: String = ""
 var _drop_ok: bool = false
+var _tray_fx: Dictionary = {}      ## STFX3: tray slot j -> its StickerFx (made at the first hover; the hover peel)
+var _last_stencil: Dictionary = {} ## STFX3: the MAJOR stencil card as last drawn in hand (a drop slams and dissolves it there)
 const GHOST_MARGIN_PX := 24.0   ## the painted ghost's room for its tilt and drop shadow
 ## FWB39 (art NF19): the sprayed paint and the ballpoint ink of the kit look sit on two nodes drawn behind this one (so the seams, tags and the
 ## sticker in hand stay on top). `_paint_tex` is the composed paint of the wheel as drawn.
@@ -243,6 +245,7 @@ func _relayout() -> void:
 
 
 func _rebuild_hits() -> void:
+	_tray_free()
 	for h in _hits:
 		h.queue_free()
 	_hits.clear()
@@ -268,6 +271,8 @@ func _rebuild_hits() -> void:
 			h.cell = TalentWheelHit.TRAY + j
 			h.poly = _tray_shape(j)
 			_add_hit(h, String(st[j]))
+			h.mouse_entered.connect(_tray_hover.bind(j, true))
+			h.mouse_exited.connect(_tray_hover.bind(j, false))
 
 
 func _add_hit(h: TalentWheelHit, id: String) -> void:
@@ -553,6 +558,9 @@ func _draw() -> void:
 		var st: Array = TalentWheel.stickers(entry)
 		for j in st.size():
 			if placed[j] == TalentWheelGeom.NONE and held != TalentWheelHit.TRAY + j:
+				var tfx: StickerFx = _tray_fx.get(j, null) as StickerFx
+				if tfx != null and is_instance_valid(tfx) and tfx.visible:
+					continue   # STFX3: the hover peel shows this one
 				var ring: int = _sring(j)
 				if _ui_on() and TalentWheelUiItem.draw(self, String(st[j]), _tray_at(j), _tray_k(), _tray_tilt(j)):
 					continue
@@ -911,6 +919,41 @@ func _ghost_fx(id: String, at: Vector2, k: float, tilt: float, shadow: Dictionar
 	return _gfx.visible
 
 
+## STFX3: a tray sticker under the pointer peels a corner back (the kit's hover); nothing in hand, and only while it is placeable.
+func _tray_hover(j: int, on: bool) -> void:
+	if not _ui_on() or j < 0 or j >= TalentWheel.stickers(entry).size():
+		return
+	if not on:
+		if _tray_fx.has(j) and is_instance_valid(_tray_fx[j]):
+			(_tray_fx[j] as StickerFx).hover_exit()
+		return
+	if held != TalentWheelGeom.NONE or placed[j] != TalentWheelGeom.NONE or mode != Mode.PLACE:
+		return
+	var id: String = _tray_id(j)
+	var sz: Vector2 = TalentWheelUiItem.item_size(id) * _tray_k()
+	if sz == Vector2.ZERO:
+		return
+	var at: Vector2 = _tray_at(j)
+	var face := Rect2(at - sz * 0.5, sz)
+	var fx: StickerFx = _tray_fx.get(j, null) as StickerFx
+	if fx == null or not is_instance_valid(fx):
+		fx = StickerFx.attach(self)
+		fx.hides_host = false
+		_tray_fx[j] = fx
+		fx.visibility_changed.connect(queue_redraw)
+		var k: float = _tray_k()
+		var tilt: float = _tray_tilt(j)
+		fx.set_painter(func(ci: CanvasItem, origin: Vector2) -> void: TalentWheelUiItem.draw(ci, id, origin + at, k, tilt), face, GHOST_MARGIN_PX)
+	fx.hover_enter(get_local_mouse_position())
+
+
+func _tray_free() -> void:
+	for j in _tray_fx:
+		if is_instance_valid(_tray_fx[j]):
+			(_tray_fx[j] as StickerFx).queue_free()
+	_tray_fx.clear()
+
+
 func _ghost_free() -> void:
 	if _gfx != null and is_instance_valid(_gfx):
 		_gfx.queue_free()
@@ -920,7 +963,11 @@ func _ghost_free() -> void:
 
 ## STFX2: the carry ended. `dropped` = it landed on a slot: slam + dissolve at its last place (the placed fill stays); else it just goes.
 func _ghost_end(dropped: bool) -> void:
+	var st: Dictionary = _last_stencil
+	_last_stencil = {}
 	if _gfx == null:
+		if dropped and not st.is_empty():
+			_stencil_slam(st)
 		return
 	var fx: StickerFx = _gfx
 	_gfx = null
@@ -930,6 +977,34 @@ func _ghost_end(dropped: bool) -> void:
 		if fx.state.phase == StickerFxState.Phase.DONE:
 			fx.queue_free()
 	else:
+		fx.queue_free()
+
+
+## STFX3: the MAJOR stencil card dropped on a slot: it slams and dissolves at its last place (the slot's fill stays). The card is drawn
+## whole (its picto stands in the hole as a dark mark); while it is carried the stencil shader shows the live preview.
+func _stencil_slam(st: Dictionary) -> void:
+	var csz: Vector2 = st["sz"]
+	var k: float = float(st["k"])
+	var c: Vector2 = st["c"]
+	var rot: float = float(st["rot"])
+	var card: Texture2D = st["card"]
+	var ticks: Texture2D = st["ticks"]
+	if card == null:
+		return
+	var half: Vector2 = csz * k * 0.5
+	var reach: float = half.length()
+	var face := Rect2(c - Vector2(reach, reach), Vector2(reach, reach) * 2.0)
+	var fx: StickerFx = StickerFx.attach(self)
+	fx.hides_host = false
+	fx.set_painter(func(ci: CanvasItem, origin: Vector2) -> void:
+		ci.draw_set_transform(origin + c, rot, Vector2.ONE)
+		ci.draw_texture_rect(card, Rect2(-half, csz * k), false)
+		if ticks != null:
+			ci.draw_texture_rect(ticks, Rect2(-half, csz * k), false)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE), face, GHOST_MARGIN_PX)
+	fx.set_lifted(true)
+	fx.dissolved.connect(fx.queue_free)
+	if not fx.execute() or fx.state.phase == StickerFxState.Phase.DONE:
 		fx.queue_free()
 
 
@@ -955,6 +1030,8 @@ func _stencil(id: String, mj: Dictionary) -> void:
 	mat.set_shader_parameter("card_sz", csz)
 	mat.set_shader_parameter("pic_o", csz * 0.5 + Vector2(float(ho[0]), float(ho[1])) + Vector2(float(pm["x"]), float(pm["y"])) * 2.0 * rel)
 	mat.set_shader_parameter("pic_sz", Vector2(float(pm["w"]), float(pm["h"])) * rel)
+	_last_stencil = {"id": id, "c": _mouse + Vector2(float(off[0]), float(off[1])) * k, "k": k, "rot": -deg_to_rad(float(mj["card_rot_deg"])), "sz": csz,
+		"card": TalentWheelUi.texture(String(sc["png"])), "ticks": TalentWheelUi.texture(String(sc["ticks"])), "picto": TalentWheelLook.texture(String(pm["png"]))}
 	var sh: Dictionary = mj["drop_shadow"]
 	mat.set_shader_parameter("sh_off", Vector2(float((sh["offset"] as Array)[0]), float((sh["offset"] as Array)[1])))
 	mat.set_shader_parameter("sh_sigma", float(sh["blur_sigma"]))

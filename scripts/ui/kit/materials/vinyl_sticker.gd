@@ -39,8 +39,8 @@ const BORDER_PX := 18.0
 ## verbs) to 0.27 (CANCEL at 28 px); `EDGE_SHARE` of the lettering keeps menu stickers at about 0.2.
 const EDGE_SHARE := 0.14
 const EDGE_MAX_PX := 8.0
-## Designer 2026-10-06 (B1d): hover is the PEEL-BACK only (A-219.2: no UI focus) (the lift, the grow and the corner curl,
-## HOVER_CURL); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to hover.
+## Designer 2026-10-06 (B1d): hover is the PEEL-BACK only (A-219.2: no UI focus) (the lift, the grow and the corner curl
+## are the kit peel's, STFX3); the holo-foil (`rainbow`) gloss belongs to the ONE scheduled sweep (StickerSweepQueue), never to hover.
 const KEYLINE_PX := 5.0
 ## draw_string_outline's size is the outline's whole width (both sides of the contour):
 ## a reach of r px out from the glyph takes an outline of r x this.
@@ -83,7 +83,6 @@ const PEEL_FADE_SHARE := 0.35
 ## Idle flutter low end (fold), hover's lift and curl, pressed's x squash, disabled's alpha.
 const FLUTTER_LOW := 0.08
 const HOVER_LIFT := 0.6
-const HOVER_CURL := 0.12
 ## The hover peel-back's entry (round 44 B_menus: a fixed 45 degree fold at the top-right corner) and the
 ## game's reference height its px are measured at (the 1080p concept board).
 const PEEL_BACK := &"sticker_peel_back"
@@ -369,6 +368,9 @@ func _holo() -> bool:
 func _rebuild() -> void:
 	if not _built:
 		return
+	if fx != null:  # the art changes: the overlay is made again at the next hover
+		fx.queue_free()
+		fx = null
 	_font = art_font()
 	_px = UiTheme.font_px(font_step)
 	var key := keyline()
@@ -657,6 +659,8 @@ func _draw_fill() -> void:
 
 
 func _draw() -> void:
+	if fx != null and fx.visible:
+		return   # STFX3: the StickerFx shows the sticker (peeled, lifted, dissolving)
 	draw_texture(_vp.get_texture(), Vector2.ZERO)
 
 
@@ -994,6 +998,7 @@ func _sweep_step(t: float) -> void:
 func set_state(s: State) -> void:
 	state = s
 	var id := PRESS if s == State.PRESSED else HOVER
+	_fx_state(s)
 	if not Motion.live(id) or s == State.DISABLED:
 		# (motion_running() is also true for the gloss sweep alone: _tween may be null then.)
 		if _tween != null and _tween.is_valid():
@@ -1014,12 +1019,40 @@ func set_state(s: State) -> void:
 		_end_state(id))
 
 
-func _state_values(s: State) -> Dictionary:
+## STFX3 (designer standing rule 2026-12-11): hover is the kit's peel and a press its lift (StickerFx), never a fold, a grow or a
+## lift of this sticker's own shader. The overlay is made at the first hover from the art's viewport texture.
+var fx: StickerFx = null
+
+
+func _fx_state(s: State) -> void:
+	if (s == State.REST and fx == null) or DisplayServer.get_name() == "headless":
+		return   # (a headless viewport has no texture to peel)
+	if fx == null:
+		if _vp == null or size.x < 1.0:
+			return
+		fx = StickerFx.attach(self)
+		fx.set_texture(_vp.get_texture(), Rect2(Vector2.ZERO, Vector2(_vp.size)))
+		fx.visibility_changed.connect(_fx_shown)
+	fx.set_disabled(s == State.DISABLED)
 	match s:
 		State.HOVER:
-			return {"scale": Vector2.ONE * Motion.amplitude(HOVER), "lift": HOVER_LIFT, "fold": rest_curl, "peel_back": 1.0}
+			fx.set_lifted(false)
+			fx.hover_enter(get_local_mouse_position())
 		State.PRESSED:
-			return {"scale": Vector2(PRESS_X, Motion.amplitude(PRESS)), "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
+			fx.set_lifted(true)
+		_:
+			fx.set_lifted(false)
+			fx.hover_exit()
+
+
+func _fx_shown() -> void:
+	queue_redraw()
+
+
+func _state_values(s: State) -> Dictionary:
+	match s:
+		State.PRESSED:
+			return {"scale": Vector2.ONE, "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
 	return {"scale": Vector2.ONE, "lift": 0.0, "fold": rest_curl, "peel_back": 0.0}
 
 
