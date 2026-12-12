@@ -95,12 +95,11 @@
     B.isGround = function (c) { const k = B.ch(c); return k === '.' || k === 'I' || k === 'E'; };
     B.isWalk = function (c) { const k = B.ch(c); return k === '.' || k === 'I' || k === 'E' || k === ':' || k === '='; };
     B.isRoof = function (c) { const k = B.ch(c); return k === '#' || k === 'o'; };
+    // overpass: the layout lists its ramps (a '=' end cell and the ground cell it steps down onto)
     B.overpassExit = function (c) {
       if (B.ch(c) !== '=') return null;
-      const ns = [];
-      for (const d of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const n = [c[0] + d[0], c[1] + d[1]]; if (B.ch(n) === '=') ns.push(n); }
-      if (ns.length !== 1) return null;
-      return [c[0] + (c[0] - ns[0][0]), c[1] + (c[1] - ns[0][1])];
+      for (const r of (L.ramps || [])) if (eq(r.from, c)) return r.to;
+      return null;
     };
     B.entries = []; B.intel = []; B.perches = []; B.stackCells = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -158,6 +157,38 @@
       path = path.concat(seg.slice(1));
     }
     return path;
+  }
+  // ---- lane change (R5): roads are two lanes wide; the other lane of a road is the cell beside, on the same surface
+  function surface(B, c) { const k = B.ch(c); return k === '=' ? '=' : (k === '.' || k === 'I' || k === 'E') ? 'g' : ''; }
+  function perpsOf(a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return [[-dy, dx], [dy, -dx]];
+  }
+  /** The route of a unit blocked at index i, moved one lane over: step to the cell beside it, then follow the route
+   *  shifted by the same offset (cells that are not road on the new lane are bridged back to the old route; the end
+   *  is always the original intel cell). Null if the other lane is not open: isOpen(cell) says no live wall there.
+   *  Both the cell beside the unit and the cell beside the walled one must be open, so two DEFEND stacks seal a road. */
+  function laneShiftPath(B, path, i, cls, isOpen) {
+    const p = path[i], nx = path[i + 1], sf = surface(B, p);
+    if (!sf || surface(B, nx) !== sf) return null;
+    for (const d of perpsOf(p, nx)) {
+      const q = [p[0] + d[0], p[1] + d[1]], nq = [nx[0] + d[0], nx[1] + d[1]];
+      if (surface(B, q) !== sf || surface(B, nq) !== sf || !isOpen(q) || !isOpen(nq)) continue;
+      if (!stepOk(B, p, q, cls) || !stepOk(B, q, nq, cls)) continue;
+      const out = path.slice(0, i + 1).concat([q]), end = path[path.length - 1];
+      let last = q, j = i + 1;
+      for (; j < path.length - 1; j++) {
+        const s = [path[j][0] + d[0], path[j][1] + d[1]];
+        if (surface(B, s) !== sf || !stepOk(B, last, s, cls) || Math.abs(last[0] - s[0]) + Math.abs(last[1] - s[1]) !== 1) break;
+        out.push(s); last = s;
+      }
+      // not shifted any further: bridge to the old route cell (or to the end), then follow it
+      const rest = j < path.length - 1 ? path[j] : end;
+      if (!eq(last, rest)) { const br = bfs(B, last, rest, cls); if (!br) return null; for (let k = 1; k < br.length; k++) out.push(br[k]); }
+      for (let k = j + 1; k < path.length; k++) out.push(path[k]);
+      return out;
+    }
+    return null;
   }
   function shiftedIntel(L, intel) { return eq(L.intelShift.from, intel) ? L.intelShift.to : intel; }
   /** The intel spots that are live: every 'I' cell, or with the boss's move applied. */
@@ -422,7 +453,7 @@
     computeEff(S);
     const units = wavePlan(S, S.wave).map(function (u) {
       const U = UNITS[u.kind];
-      return { id: u.id, kind: u.kind, def: U, path: u.path, i: 0, hp: u.hp, maxHp: u.hp, spawn: u.spawn, in: false, dead: false,
+      return { id: u.id, kind: u.kind, def: U, path: u.path.map(function (c) { return c.slice(); }), lanes: 0, i: 0, hp: u.hp, maxHp: u.hp, spawn: u.spawn, in: false, dead: false,
         road: u.road, pulled: false, st: {}, mv: 0, cd: 0, skip: false };
     });
     const stacks = S.stacks.filter(function (s) { return !s.out && s.cell; });
@@ -442,6 +473,8 @@
     }
     const E = function (t) { log.push('t' + tick + ' ' + t); };
 
+    const Bd = board(S.layout);
+    function walled(c) { return stacks.some(function (s) { return !s.out && eq(s.cell, c) && s.wall > 0; }); }
     function liveUnits() { return units.filter(function (u) { return u.in && !u.dead && !u.pulled; }); }
     function liveStacks() { return stacks.filter(function (s) { return !s.out; }); }
     function remaining(u) { return u.path.length - 1 - u.i; }
@@ -602,7 +635,14 @@
         u.mv++;
         if (u.mv < u.def.moveEvery) continue;
         const nx = u.path[u.i + 1];
-        if (liveStacks().some(function (s) { return eq(s.cell, nx) && s.wall > 0; })) { u.mv = u.def.moveEvery; continue; }
+        if (walled(nx)) {
+          // the next cell holds a live wall: step into the other lane of the same road if it is open, else wait and break the wall
+          const np = laneShiftPath(Bd, u.path, u.i, u.def.cls, function (c) { return !walled(c); });
+          if (!np) { u.mv = u.def.moveEvery; continue; }
+          const from = pos(u).slice(); u.path = np; u.lanes++; u.mv = 0; u.i++;
+          E(u.id + ' changes lane to ' + key(pos(u))); EV({ k: 'lane', tg: u.id, at: from, to: pos(u).slice() });
+          continue;
+        }
         u.i++; u.mv = 0;
         if (u.i === u.path.length - 1) { u.pulled = true; pullsThis++; S.pulls++; S.hq = Math.max(0, S.hq - 1); E(u.id + ' ' + u.kind + ' PULLS INTEL at ' + key(pos(u)) + ' (pulls ' + S.pulls + ')'); EV({ k: 'pull', tg: u.id, at: pos(u).slice() }); }
       }
@@ -859,7 +899,7 @@
   function resetBoards() { for (const k of Object.keys(boardCache)) delete boardCache[k]; for (const k of Object.keys(pathCache)) delete pathCache[k]; for (const k of Object.keys(infoCache)) delete infoCache[k]; }
   return { resetBoards: resetBoards, retreatTicks: retreatTicks, kitFor: kitFor, LEVERS: LEVERS, UNITS: UNITS, CLASSES: CLASSES, HEATS: HEATS, TYPES: TYPES, STATUSES: STATUSES,
     mulberry32: mulberry32, clone: clone, cheb: cheb, key: key, board: board, routePath: routePath, routeLegal: routeLegal,
-    stepOk: stepOk, newRaid: newRaid, legalMoves: legalMoves, applyMove: applyMove, wavePlan: wavePlan, waveCount: waveCount,
+    stepOk: stepOk, laneShiftPath: laneShiftPath, newRaid: newRaid, legalMoves: legalMoves, applyMove: applyMove, wavePlan: wavePlan, waveCount: waveCount,
     carLegalAt: carLegalAt, renderBoard: renderBoard, computeEff: computeEff, playWave: playWave, endWave: endWave,
     applyStatus: applyStatus, opById: opById, pendingTalents: pendingTalents, opReach: opReach, sumPieces: sumPieces,
     splitOptions: splitOptions, hashLog: hashLog, layouts: LAY, spots: spots, endsAtFirstSpot: endsAtFirstSpot,

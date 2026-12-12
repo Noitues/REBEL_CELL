@@ -94,14 +94,14 @@ check('perch derivation: roof cells 8-adjacent to a road/alley/overpass cell, no
     }
   }
   const sq = Sim.board('square');
-  ok(sq.perches.some(function (p) { return eq(p, [3, 3]); }), 'square corner roof should be a perch');
+  ok(sq.perches.some(function (p) { return eq(p, [4, 4]); }), 'square corner roof should be a perch');
   ok(!sq.perches.some(function (p) { return eq(p, [5, 5]); }), 'inner roof is not a perch');
   ok(!sq.perches.some(function (p) { return eq(p, [0, 5]); }), 'far facing roof is not a perch');
   const L = Sim.board('L');
   ok(!L.perches.some(function (p) { return eq(p, [7, 4]); }), 'open lot is never a perch');
-  ok(Sim.board('alley').perches.some(function (p) { return eq(p, [4, 5]); }), 'roof beside an alley is a perch');
-  ok(!Sim.board('overpass').perches.some(function (p) { return eq(p, [0, 4]); }), 'a roof beside only the overpass has no stack cell in reach: not a perch');
-  ok(Sim.board('overpass').perches.some(function (p) { return eq(p, [0, 8]); }), 'a roof beside the ramp road is a perch');
+  ok(Sim.board('alley').perches.some(function (p) { return eq(p, [5, 5]); }), 'roof beside an alley is a perch');
+  ok(Sim.board('overpass').perches.some(function (p) { return eq(p, [4, 4]); }), 'a roof beside the road next to the overpass is a perch');
+  ok(Sim.board('overpass').perches.every(function (p) { return Sim.board('overpass').ch(p) !== '='; }), 'the overpass itself is never a perch');
 });
 
 // ---------------------------------------------------------------- 4 alleys
@@ -110,8 +110,8 @@ check('alley rule: single-type corp units may use it, the Tank may not, the boss
   const A = Sim.routePath('alley', 'G', 'small', 'base', false);
   ok(A.some(function (c) { return B.ch(c) === ':'; }), 'small unit route should use the alley');
   for (const r of B.layout.routes) for (const m of ['base', 'detour']) ok(!Sim.routePath('alley', r.id, 'big', m, false).some(function (c) { return B.ch(c) === ':'; }), 'Tank route enters an alley');
-  ok(!Sim.stepOk(B, [5, 2], [5, 3], 'big'), 'big unit may not step into the alley');
-  ok(Sim.stepOk(B, [5, 2], [5, 3], 'small') && Sim.stepOk(B, [5, 2], [5, 3], 'boss'), 'small and boss may');
+  ok(!Sim.stepOk(B, [6, 3], [6, 4], 'big'), 'big unit may not step into the alley');
+  ok(Sim.stepOk(B, [6, 3], [6, 4], 'small') && Sim.stepOk(B, [6, 3], [6, 4], 'boss'), 'small and boss may');
   const S = Sim.newRaid({ heat: 75, layout: 'alley', seed: 1 });
   const plan = Sim.wavePlan(S, 2);
   ok(plan.some(function (u) { return u.kind === 'T'; }), 'tank in H75 wave 3');
@@ -120,9 +120,9 @@ check('alley rule: single-type corp units may use it, the Tank may not, the boss
 check('alley rule, our side: stacks may stand in alleys; a reroute piece may not', function () {
   const S = Sim.newRaid({ heat: 25, layout: 'alley', seed: 1, credits: 10 });
   const op = S.crew[0];
-  Sim.applyMove(S, 'perch o1 4,5');
-  ok(S.crew[0].perch && eq(S.crew[0].perch, [4, 5]), 'perch placed');
-  ok(Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && eq(m.cell, [5, 5]); }), 'stack in the alley is legal');
+  Sim.applyMove(S, 'perch o1 5,5');
+  ok(S.crew[0].perch && eq(S.crew[0].perch, [5, 5]), 'perch placed');
+  ok(Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && eq(m.cell, [6, 5]); }), 'stack in the alley is legal');
   Sim.applyMove(S, 'bonus car');
   ok(!Sim.legalMoves(S).some(function (m) { return m.kind === 'car' && Sim.board('alley').ch(m.cell) === ':'; }), 'car lit in an alley');
 });
@@ -275,12 +275,93 @@ check('talents: reach, MARK, wall, thorns, cure, heal, virus (HACKER tiers) chan
   ok(S.stacks[0].eff.v.HEAL === 3 && S.stacks[0].eff.cure && S.stacks[0].eff.healsWalls, 'fixer talents');
 });
 check('DEFEND wall blocks and must be broken; a stack with no DEFEND does not block', function () {
-  const w = run(scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [1, 2] }]));
+  // both lanes of the road walled (two DEFEND stacks seal it): the unit waits at the entry
+  const w = run(scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [1, 2] }, { pieces: { DEFEND: 1 }, cell: [1, 3] }]));
   const n = run(scen('square', 25, [{ pieces: { ATTACK: 1 }, cell: [1, 2] }]));
   const pos = function (r, t) { const u = unitAt(r.frames[t], 'u1'); return u ? u.x + ',' + u.y : 'gone'; };
-  ok(pos(w, 1) === '0,2' && pos(w, 2) === '0,2', 'walled unit should still be at the entry, is at ' + pos(w, 1) + ' ' + pos(w, 2));
+  ok(pos(w, 0) === '0,2' && pos(w, 1) === '0,2', 'walled unit should still be at the entry, is at ' + pos(w, 0) + ' ' + pos(w, 1));
+  ok(!w.log.some(function (q) { return /changes lane/.test(q); }), 'no lane change when both lanes are walled');
   ok(pos(n, 2) !== '0,2', 'ATTACK-only stack must not block');
-  ok(w.frames.some(function (f) { const u = unitAt(f, 'u1'); return u && u.x === 1 && u.y === 2; }), 'unit never got through once the wall broke');
+  // one wall in a single lane: a Breacher is never forced through it (see the lane-change checks)
+});
+
+// ---------------------------------------------------------------- R5 two-lane roads
+function laneScen(layout, cells, extra) {
+  // road A pinned; every stack is a DEFEND-only piece standing on the given cells
+  return scen(layout, 25, cells.map(function (c) { return { pieces: { DEFEND: 1 }, cell: c }; }));
+}
+check('R5 lane change: a unit whose lane is walled steps into the other lane when it is open, and walks on in that lane', function () {
+  const S = laneScen('square', [[1, 2]]);
+  const r = run(S);
+  ok(r.log.some(function (q) { return /u1 changes lane to 0,3/.test(q); }), 'u1 did not change lane at the entry: ' + r.log.slice(0, 8).join(' | '));
+  let at13 = false, at12 = false;
+  for (const f of r.frames) { const u = unitAt(f, 'u1'); if (!u) continue; if (u.x === 1 && u.y === 3) at13 = true; if (u.x === 1 && u.y === 2) at12 = true; }
+  ok(at13, 'u1 never walked on in the other lane');
+  ok(!at12 || r.frames.findIndex(function (f) { const u = unitAt(f, 'u1'); return u && u.x === 1 && u.y === 2; }) > r.frames.findIndex(function (f) { const u = unitAt(f, 'u1'); return u && u.x === 1 && u.y === 3; }), 'u1 stepped onto the walled cell');
+  // the lane change is shown in playback (an event) and the unit still pulls at its route end
+  ok(r.frames.some(function (f) { return f.ev.some(function (e) { return e.k === 'lane' && e.tg === 'u1'; }); }), 'no lane event in the playback frames');
+  ok(r.log.some(function (q) { return /PULLS INTEL at 6,3/.test(q); }) || r.pulls === 0, 'pull is at the route end');
+  ok(r.log.filter(function (q) { return /u1 .*PULLS/.test(q); }).every(function (q) { return /at 6,3/.test(q); }), 'u1 pulled away from its intel spot');
+});
+check('R5 lane change: same wall, same result twice (deterministic), and a DEFEND blocks only its own cell', function () {
+  const a = run(laneScen('square', [[1, 2]])), b = run(laneScen('square', [[1, 2]]));
+  ok(a.log.join('\n') === b.log.join('\n'), 'two runs differ');
+  const f = a.frames.find(function (q) { return unitAt(q, 'u1') && unitAt(q, 'u1').x === 1; });
+  ok(f && unitAt(f, 'u1').y === 3, 'u1 should be in the open lane at x=1');
+});
+check('R5 two DEFEND stacks seal a road (one per lane); a staggered pair does not, and the unit takes the lane that is open', function () {
+  const sealed = run(laneScen('square', [[2, 2], [2, 3]]));
+  ok(!sealed.log.some(function (q) { return /u1 changes lane/.test(q); }), 'a sealed road must not be bypassed');
+  ok(!sealed.frames.some(function (f) { const u = unitAt(f, 'u1'); return u && u.x >= 2 && f.stacks.some(function (s) { return s.wall > 0; }); }), 'u1 passed a live wall');
+  const stag = run(laneScen('square', [[2, 2], [4, 3]]));
+  ok(stag.log.some(function (q) { return /u1 changes lane to 1,3/.test(q); }), 'staggered walls: lane change at x=1 expected: ' + stag.log.slice(0, 10).join(' | '));
+});
+check('R5 lane change keeps the unit on its road: every step stays orthogonal and legal for its class, alleys only for units that may use them (all layouts, random play)', function () {
+  let lanes = 0;
+  for (const l of LAYS) for (const heat of [50, 100]) for (const seed of [1, 2, 3]) {
+    const S = Sim.newRaid({ heat: heat, layout: l, seed: seed });
+    Bots.playRaid(S, 'greedy', Sim.mulberry32(seed));
+    const T = Sim.newRaid({ heat: heat, layout: l, seed: seed }), B = Sim.board(l);
+    Bots.greedyBrief(T); Bots.greedyPlace(T, false);
+    for (let w = 0; w < 3 && T.phase !== 'over'; w++) {
+      const r = Sim.playWave(T, true);
+      const last = {};
+      for (const f of r.frames) for (const u of f.units) {
+        const cls = Sim.UNITS[u.kind].cls;
+        if (last[u.id]) {
+          const a = last[u.id];
+          ok(Math.abs(a[0] - u.x) + Math.abs(a[1] - u.y) <= 1, 'unit jumped ' + [l, heat, u.id]);
+          if (a[0] !== u.x || a[1] !== u.y) ok(Sim.stepOk(B, a, [u.x, u.y], cls), 'illegal step ' + [l, heat, u.id, a, u.x, u.y]);
+        }
+        last[u.id] = [u.x, u.y];
+      }
+      lanes += r.log.filter(function (q) { return /changes lane/.test(q); }).length;
+      Sim.endWave(T);
+    }
+  }
+  ok(lanes > 0, 'no lane change at all in the sample (greedy plays with walls)');
+});
+check('R5 every road is two lanes wide (alleys one): each route step on a road has a partner lane beside it, no route revisits a cell', function () {
+  for (const l of LAYS) {
+    const B = Sim.board(l);
+    for (const r of B.layout.routes) for (const cls of ['small', 'big']) for (const m of ['base', 'detour']) {
+      const p = Sim.routePath(l, r.id, cls, m, false);
+      ok(new Set(p.map(key)).size === p.length, 'route revisits a cell ' + [l, r.id, cls, m]);
+      for (let i = 0; i + 1 < p.length; i++) {
+        const a = p[i], b = p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+        if (B.ch(a) === ':' || B.ch(b) === ':') continue;
+        if (B.ch(a) === 'E' && (a[0] === 0 || a[0] === B.w - 1 || a[1] === 0 || a[1] === B.h - 1) && i === 0) { /* entry cell: partner lane exists too */ }
+        const partner = [[-dy, dx], [dy, -dx]].some(function (d) { const q = [a[0] + d[0], a[1] + d[1]]; const ca = B.ch(a), cq = B.ch(q); return (ca === '=') === (cq === '=') && B.isWalk(q) && cq !== ':' && cq !== ''; });
+        ok(partner, 'no other lane beside ' + [l, r.id, cls, m, key(a)]);
+      }
+    }
+    // every road cell sits in a 2-wide strip: no 3-wide road bodies, no 1-wide ground roads
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+      if (!B.isGround([x, y])) continue;
+      const h = (B.isGround([x - 1, y]) ? 1 : 0) + (B.isGround([x + 1, y]) ? 1 : 0), v = (B.isGround([x, y - 1]) ? 1 : 0) + (B.isGround([x, y + 1]) ? 1 : 0);
+      ok((h > 0 && (B.isGround([x, y - 1]) || B.isGround([x, y + 1]))) || (v > 0 && (B.isGround([x - 1, y]) || B.isGround([x + 1, y]))), 'a 1-wide ground road at ' + l + ' ' + x + ',' + y);
+    }
+  }
 });
 
 // ---------------------------------------------------------------- 9 stakes
@@ -384,12 +465,12 @@ check('item 2: every route ends at the FIRST intel spot it reaches (every layout
     ok(pulled >= 3, 'too few units pulled ' + pulled);
   }
 });
-check('item 3: every layout is a clean 12 x 12 grid (every row one width, only legend characters)', function () {
+check('item 3: every layout is a clean 14 x 14 grid (every row one width, only legend characters)', function () {
   for (const l of LAYS) {
     const rows = Sim.layouts.LAYOUTS[l].rows;
-    ok(rows.length === 12, l + ' has ' + rows.length + ' rows');
-    rows.forEach(function (r, i) { ok(r.length === 12, l + ' row ' + i + ' is ' + r.length + ' wide: "' + r + '"'); ok(/^[.:#o IE=]+$/.test(r), l + ' row ' + i + ' has a stray character'); });
-    const B = Sim.board(l); ok(B.w === 12 && B.h === 12, 'board size');
+    ok(rows.length === 14, l + ' has ' + rows.length + ' rows');
+    rows.forEach(function (r, i) { ok(r.length === 14, l + ' row ' + i + ' is ' + r.length + ' wide: "' + r + '"'); ok(/^[.:#o IE=]+$/.test(r), l + ' row ' + i + ' has a stray character'); });
+    const B = Sim.board(l); ok(B.w === 14 && B.h === 14, 'board size');
   }
 });
 check('item 3b: play.js show prints no undefined / NaN on every layout x Heat (new, and after a played wave)', function () {
@@ -403,7 +484,7 @@ check('item 3b: play.js show prints no undefined / NaN on every layout x Heat (n
       cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'do', f, 'send'], { encoding: 'utf8' });
       out = cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'show', f], { encoding: 'utf8' });
       ok(!/undefined|NaN/.test(out), 'show after a wave prints undefined/NaN ' + l + ' ' + heat);
-      out.split('\n').filter(function (q) { return /^ ?\d+  /.test(q); }).forEach(function (q) { ok(q.length === 28, 'board row is not 12 cells wide: "' + q + '"'); });
+      out.split('\n').filter(function (q) { return /^ ?\d+  /.test(q); }).forEach(function (q) { ok(q.length === 32, 'board row is not 14 cells wide: "' + q + '"'); });
     }
   } finally { try { fs.unlinkSync(f); } catch (e) { /* none */ } }
 });
