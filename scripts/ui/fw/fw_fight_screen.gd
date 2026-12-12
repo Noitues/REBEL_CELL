@@ -147,7 +147,7 @@ func hud_data() -> Dictionary:
 	return {"enemy_name": TextDb.t(e, "display_name") if e != null else s.enemy_id,
 		"turn": s.turn, "corp_wedges": s.owned("C"), "enemy_sig": sig,
 		"integrity": maxi(s.integrity, 0), "shields": s.integrity_shields, "energy": s.energy, "energy_max": c.cfg.energy, "hand": hand,
-		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(),
+		"picked": controller.picked, "legal_pos": legal, "reason": controller.reason, "outcome": controller.outcome(), "send_ok": FwGuide.allows_send(s, c),
 		"end_sub": TextDb.mark("Turn %d  ·  wedges %d : %d") % [s.turn, s.owned("P"), s.owned("C")],
 		"assists": FwBossModel.assist_rows(s, c), "assist_picked": picked_assist, "boss": FwBossModel.boss_panel(s, c), "marks": FwBossModel.marks(s, c)}
 

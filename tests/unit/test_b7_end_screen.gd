@@ -98,7 +98,8 @@ func test_each_way_to_lose_has_its_cause_and_stamp() -> void:
 	var stamps: Dictionary = {}
 	for k in ["boss", "cell", "hq"]:
 		var s := _mount(_lost(k))
-		assert_eq(s.verdict_word(), "THREAT NEUTRALIZED")
+		assert_eq(s.verdict_word(), "CAMPAIGN LOST")
+		assert_eq(s.verdict_label.get_theme_color("font_color"), Palette.END_TYPE_INK, "%s: a loss is not inked the win green" % k)
 		causes[s.headline()] = true
 		stamps[s.stamp_word()] = true
 		assert_not_null(s.filed_stamp, "%s: FILED lands between the cause and the territory" % k)

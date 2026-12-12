@@ -665,6 +665,14 @@
 			"seconds": 55.0,
 			"tier": "fast"
 		},
+		"res://tests/integration/test_ptfix1_one_wallet.gd": {
+			"seconds": 140.0,
+			"tier": "full"
+		},
+		"res://tests/integration/test_ptfix1_guided_moves.gd": {
+			"seconds": 30.0,
+			"tier": "full"
+		},
 		"res://tests/integration/test_fwerr1_fight_frames.gd": {
 			"seconds": 40.0,
 			"tier": "full"

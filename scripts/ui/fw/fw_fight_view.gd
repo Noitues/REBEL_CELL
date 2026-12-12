@@ -42,6 +42,7 @@ var overlay: FwFightOverlay = null
 var player: FwSenditPlayer = null
 ## The last show_hud's outcome: the end panel waits for the playback to land.
 var _outcome: String = ""
+var _send_ok: bool = true  ## PTFIX1 B2: false on a forced card step of the guided fight (SEND IT is not a legal press then)
 var hand_box: HBoxContainer = null
 var send_button: FwSendSticker = null
 ## The end panel's button (NEW FIGHT on the lab screen; FWB9: CONTINUE when a street run drives the fight).
@@ -329,7 +330,7 @@ func is_playing() -> bool:
 
 
 func _on_playback_finished() -> void:
-	send_button.disabled = _outcome != ""
+	send_button.disabled = _outcome != "" or not _send_ok
 	end_panel.visible = _outcome != ""
 	_show_stamp()
 	playback_finished.emit()
@@ -356,7 +357,8 @@ func show_hud(d: Dictionary) -> void:
 	reason_label.text = String(d.get("reason", ""))
 	var outcome: String = String(d.get("outcome", ""))
 	_outcome = outcome
-	send_button.disabled = outcome != "" or is_playing()
+	_send_ok = bool(d.get("send_ok", true))
+	send_button.disabled = outcome != "" or is_playing() or not _send_ok
 	end_panel.visible = outcome != "" and not is_playing()
 	_show_stamp()
 	(_labels["EndSub"] as Label).text = String(d.get("end_sub", ""))

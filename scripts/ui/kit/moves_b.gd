@@ -172,6 +172,10 @@ static func _street(game: BGame) -> Dictionary:
 	var c: BCampaignState = game.gs.c
 	var v: Control = game.view
 	var moves: Array = []
+	# PTFIX1 B1: the street's arrival (the dive from the city, then the entry beats that open the rooms) is still playing: the rooms are not
+	# on screen yet, so no room is listed (a tester's shot taken then showed only the dark facades the dive passes)
+	if v != null and is_instance_valid(v) and v.has_method("arriving") and bool(v.call("arriving")):
+		return {"screen": "street", "waiting": "the street is still arriving (the dive into the city)"}
 	for n in c.street.next_nodes():
 		var id: int = n.id
 		moves.append(GameMoves.mv("go:%d" % id, "GO to room %d (%s)" % [id, n.type], func(_a: Dictionary) -> String:

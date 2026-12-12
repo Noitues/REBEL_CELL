@@ -79,7 +79,7 @@ func test_new_campaign_restart_quit_and_resume() -> void:
 	var view := Rect2(Vector2.ZERO, VIEW)
 	for k in ["resume", "new", "save", "load", "quit", "restart"]:
 		assert_true(s.buttons.has(k) and view.encloses((s.buttons[k] as Button).get_global_rect()), "%s inside the screen" % k)
-	assert_eq(int(s.seed_box.value), g.c.seed + 1, "the seed shown")
+	assert_eq(int(s.seed_box.value), g.c.seed, "the field shows the campaign seed, as the header chip does")
 	s.seed_box.value = 4242
 	_press(s, "new")
 	assert_signal_emitted_with_parameters(s, "new_campaign", [4242])
