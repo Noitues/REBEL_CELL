@@ -61,3 +61,8 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
 - RAID_R3 done (fw1 1cf2c0dec, art-pass ca225b70d). Critic: R3a 7, R3b 8 (best: style / stakes / unique 8). Score up;
   stall count reset. R4 = R3b + fixes (map size, perch / reach / uncovered legibility, tidy layers, readable resolve)
   + a boss-breach frame.
+- RAID_R4 done (fw1 3dc41a559, art-pass e13529844, D:/rc_tmp/critic/raid_r4/sheet.png): bigger map, solid reach,
+  uncovered hatch vs entry threat plate, big pull chunk on the block, calmer resolve, boss frame.
+- Critic R4: 7 (read 6, style 7, stakes 8, unique 7, clutter 5): below R3b's 8, stall count 1 of 2. R5 = one layer at
+  a time, type stickers for stacks, one big fall meter, next-wave units on their routes, hand-made cell markup. If R5
+  does not beat 8 -> stop, write 3 alternative directions.
