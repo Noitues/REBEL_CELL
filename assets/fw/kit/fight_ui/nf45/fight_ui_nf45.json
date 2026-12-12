@@ -1,0 +1,280 @@
+{
+ "source": "refs/vector/wheel/idle/ui.svg",
+ "frame": [
+  1920,
+  1080
+ ],
+ "scales": [
+  1,
+  2
+ ],
+ "shadow": {
+  "dx": 1.5,
+  "dy": 3.0,
+  "std": 2.0,
+  "colour": "#000",
+  "opacity": 0.6
+ },
+ "f14": {
+  "id": "f14_sp1",
+  "region": {
+   "id": "f14_sp1",
+   "x": "-30%",
+   "y": "-30%",
+   "width": "160%",
+   "height": "160%",
+   "color-interpolation-filters": "sRGB"
+  },
+  "primitives": [
+   {
+    "op": "feTurbulence",
+    "type": "fractalNoise",
+    "baseFrequency": ".045",
+    "numOctaves": "2",
+    "seed": "10",
+    "result": "b"
+   },
+   {
+    "op": "feColorMatrix",
+    "in": "b",
+    "type": "matrix",
+    "values": "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.0 0 0 0 .56",
+    "result": "bm"
+   },
+   {
+    "op": "feComposite",
+    "in": "SourceGraphic",
+    "in2": "bm",
+    "operator": "arithmetic",
+    "k1": "1",
+    "k2": "0",
+    "k3": "0",
+    "k4": "0",
+    "result": "pv"
+   },
+   {
+    "op": "feTurbulence",
+    "type": "fractalNoise",
+    "baseFrequency": ".7",
+    "numOctaves": "1",
+    "seed": "12",
+    "result": "g"
+   },
+   {
+    "op": "feDisplacementMap",
+    "in": "pv",
+    "in2": "g",
+    "scale": "1.8",
+    "xChannelSelector": "R",
+    "yChannelSelector": "G",
+    "result": "rough"
+   },
+   {
+    "op": "feGaussianBlur",
+    "in": "rough",
+    "stdDeviation": ".45",
+    "result": "soft"
+   },
+   {
+    "op": "feMorphology",
+    "in": "SourceAlpha",
+    "operator": "dilate",
+    "radius": "2",
+    "result": "dil"
+   },
+   {
+    "op": "feGaussianBlur",
+    "in": "dil",
+    "stdDeviation": "3.5",
+    "result": "halo"
+   },
+   {
+    "op": "feTurbulence",
+    "type": "fractalNoise",
+    "baseFrequency": ".5",
+    "numOctaves": "1",
+    "seed": "22",
+    "result": "sp"
+   },
+   {
+    "op": "feColorMatrix",
+    "in": "sp",
+    "type": "matrix",
+    "values": "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 13 -8.3",
+    "result": "dots"
+   },
+   {
+    "op": "feComposite",
+    "in": "dots",
+    "in2": "halo",
+    "operator": "in",
+    "result": "spk"
+   },
+   {
+    "op": "feColorMatrix",
+    "in": "spk",
+    "type": "matrix",
+    "values": "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .42 0",
+    "result": "spk2"
+   },
+   {
+    "op": "feMerge"
+   }
+  ]
+ },
+ "fonts": {
+  "oxanium_replacement": "assets/fonts/ShareTechMono-Regular.ttf",
+  "anton": "assets/fonts/Anton-Regular.ttf",
+  "big_shoulders_stencil": "Google font Big Shoulders Stencil Display 900 (SEND IT; no local file)"
+ },
+ "stickers": {
+  "send_it": {
+   "rect": [
+    1457,
+    879,
+    379,
+    168
+   ],
+   "order": [
+    "shadow",
+    "body",
+    "lettering"
+   ],
+   "files": {
+    "shadow": {
+     "1": "send_it_shadow.png",
+     "2": "send_it_shadow@2x.png"
+    },
+    "body": {
+     "1": "send_it_body.png",
+     "2": "send_it_body@2x.png"
+    },
+    "lettering": {
+     "1": "send_it_lettering.png",
+     "2": "send_it_lettering@2x.png"
+    }
+   },
+   "placement": {
+    "transform": "translate(1640,960) rotate(-3)",
+    "lettering": {
+     "text": "SEND IT",
+     "font": "Big Shoulders Stencil Display",
+     "weight": 900,
+     "size": 74,
+     "letter_spacing": 4,
+     "x": 0,
+     "y": 26,
+     "anchor": "middle",
+     "ink": "#0b0a10",
+     "filter": "f14_sp1"
+    }
+   }
+  },
+  "operative": {
+   "rect": [
+    36,
+    858,
+    335,
+    154
+   ],
+   "order": [
+    "shadow",
+    "body"
+   ],
+   "files": {
+    "shadow": {
+     "1": "operative_shadow.png",
+     "2": "operative_shadow@2x.png"
+    },
+    "body": {
+     "1": "operative_body.png",
+     "2": "operative_body@2x.png"
+    }
+   },
+   "placement": {
+    "labels": [
+     {
+      "text": "OPERATIVE",
+      "font": "Anton",
+      "size": 22,
+      "x": 72,
+      "y": 908,
+      "ls": 1.5,
+      "colour": "#ffb21f"
+     },
+     {
+      "text": "FREE LOSSES",
+      "font": "ShareTechMono (was Oxanium 700)",
+      "size": 11,
+      "x": 212,
+      "y": 932,
+      "ls": 1,
+      "colour": "#7d8898"
+     }
+    ]
+   }
+  },
+  "energy_pip": {
+   "rect": [
+    557,
+    940,
+    105,
+    74
+   ],
+   "order": [
+    "shadow",
+    "ring",
+    "label"
+   ],
+   "files": {
+    "shadow": {
+     "1": "energy_pip_shadow.png",
+     "2": "energy_pip_shadow@2x.png"
+    },
+    "ring": {
+     "1": "energy_pip_ring.png",
+     "2": "energy_pip_ring@2x.png"
+    },
+    "label": {
+     "1": "energy_pip_label.png",
+     "2": "energy_pip_label@2x.png"
+    }
+   },
+   "placement": {
+    "ring_centres": [
+     [
+      574,
+      962
+     ],
+     [
+      610,
+      962
+     ],
+     [
+      646,
+      962
+     ]
+    ],
+    "ring_png_centre": [
+     610,
+     962
+    ],
+    "r": 13,
+    "stroke": "#ffb21f",
+    "stroke_w": 3.4,
+    "note": "ui.svg draws no shadow on the pips; the wvShadow recipe is applied by convention (same dx dy std opacity).",
+    "label": {
+     "text": "ENERGY 0 / 3",
+     "font": "ShareTechMono (was Oxanium 700)",
+     "size": 14,
+     "x": 610,
+     "y": 1006,
+     "anchor": "middle",
+     "ls": 1,
+     "colour": "#7d8898",
+     "file": "assets/fonts/ShareTechMono-Regular.ttf"
+    }
+   }
+  }
+ }
+}

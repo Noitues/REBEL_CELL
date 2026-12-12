@@ -12,6 +12,5 @@ func _draw() -> void:
 	var look: Dictionary = FwFightUi.operative_look()
 	if look.is_empty():
 		return
-	var drop := Vector2(float(FwFightUi.data()["operative"]["drop"]["dx"]), float(FwFightUi.data()["operative"]["drop"]["dy"]))
-	draw_texture(look["shadow"] as Texture2D, (look["shadow_off"] as Vector2) + drop)
+	draw_texture_rect(look["shadow"] as Texture2D, look["shadow_rect"] as Rect2, false)   ## FWB48: the kit's gaussian shadow
 	draw_texture(look["body"] as Texture2D, look["off"] as Vector2)

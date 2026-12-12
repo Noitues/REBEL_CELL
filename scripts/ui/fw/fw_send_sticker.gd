@@ -1,7 +1,6 @@
 class_name FwSendSticker
 extends Button
-## FWB47: SEND IT as the combat plate's sticker (art-pass a5803569 ui.svg): a tilted torn-paper yellow sticker with spray dots and stencil
-## letters, drawn by FwFightUi's bake. It is still a Button (pressed, hover, disabled, `text`, its rect is the hit area); only the look changes, in the
+## FWB47 / FWB48: SEND IT as the combat plate's sticker (art-pass NF45 kit layers: shadow, body, mottled letters), tilted -3 deg. It is still a Button (pressed, hover, disabled, `text`, its rect is the hit area); only the look changes, in the
 ## sticker language: lifts and grows on hover, presses down flat, dims its paper when disabled. Stickers never go holo. A painter: it changes no state.
 
 ## The room the snapshot keeps round the sticker for its tilt and drop shadow (px).
@@ -57,20 +56,13 @@ func _paint(ci: CanvasItem, origin: Vector2) -> void:
 	if look.is_empty():
 		return
 	var s: Dictionary = FwFightUi.data()["send"]
-	var lift: Dictionary = s["lift"]
-	var dy: float = 0.0
-	var sc: float = 1.0
-	var drop: Vector2 = Vector2(float(s["drop"]["dx"]), float(s["drop"]["dy"]))
 	var dim: float = 1.0
 	if disabled:
-		dim = float(lift["disabled_dim"])
+		dim = float((s["lift"] as Dictionary)["disabled_dim"])
 	var tint := Color(dim, dim, dim, 1.0)
-	ci.draw_set_transform(origin + size * 0.5, deg_to_rad(float(s["rot_deg"])), Vector2(sc, sc))
-	ci.draw_texture(look["shadow"] as Texture2D, (look["shadow_off"] as Vector2) + drop)
-	ci.draw_texture(look["body"] as Texture2D, (look["off"] as Vector2) + Vector2(0.0, dy), tint)
-	var t: Dictionary = s["text"]
-	var font: Font = FwFightUi.font(String(t["family"]), int(t["weight"]), int(t["spacing"]))
-	var px: int = int(t["size"])
-	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	ci.draw_string(font, Vector2(-w * 0.5, float(t["baseline"]) + dy), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(FwKit.col(String(t["fill"])), dim))
+	var rect: Rect2 = look["rect"]
+	ci.draw_set_transform(origin + size * 0.5, 0.0, Vector2.ONE)   ## the kit layers are rendered already tilted (-3 deg)
+	ci.draw_texture_rect(look["shadow"] as Texture2D, rect, false)   ## the kit's gaussian drop shadow
+	ci.draw_texture_rect(look["body"] as Texture2D, rect, false, tint)
+	ci.draw_texture_rect(look["letters"] as Texture2D, rect, false, tint)   ## the baked letters with the f14_sp1 mottle
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
