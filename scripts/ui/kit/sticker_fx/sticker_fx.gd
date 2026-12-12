@@ -223,6 +223,15 @@ func execute() -> bool:
 	return true
 
 
+## STFX5: a driver (the SEND IT playback) sets the run itself: slam clock `ms` since the slap and the dissolve progress `q` (0..1).
+## Deterministic: the same arguments give the same frame. Nothing steps; the fx never takes a press.
+func scrub(ms: float, dissolve_q: float) -> void:
+	_ensure_snapshot()
+	state.reduce_motion = Settings.reduce_motion
+	state.scrub(ms, dissolve_q)
+	_refresh()
+
+
 ## MotionSkip: a motion is running while the slam plays.
 func motion_running() -> bool:
 	return state.phase == StickerFxState.Phase.SLAM
@@ -305,7 +314,7 @@ func _refresh() -> void:
 			m.set_shader_parameter("corner_sign", corner)
 			m.set_shader_parameter("piece_min", rec["piece_min"])
 			m.set_shader_parameter("peel", peel_v)
-			_peel_params(m)
+			_peel_params(m, float(rec["piece_min"]))
 	if use_dissolve and _image() != null:
 		if _shard_mesh == null:
 			_shard_mesh = StickerBits.bake(_image())
@@ -318,11 +327,11 @@ func _refresh() -> void:
 	_dust.queue_redraw()
 
 
-func _peel_params(m: ShaderMaterial) -> void:
+func _peel_params(m: ShaderMaterial, piece_min: float = 0.0) -> void:
 	var p: Dictionary = StickerFxCfg.section("peel")
 	var back: Dictionary = p.get("back", {}) as Dictionary
 	var paper: Array = back.get("paper", [244, 242, 236]) as Array
-	m.set_shader_parameter("depth_share", float(p.get("depth_share", 0.24)))
+	m.set_shader_parameter("depth_share", StickerFxCfg.fold_share(piece_min))
 	m.set_shader_parameter("radius_share", float(p.get("radius_share", 0.055)))
 	m.set_shader_parameter("view_lift_k", float(p.get("view_lift_k", 0.55)))
 	m.set_shader_parameter("paper", Vector3(float(paper[0]), float(paper[1]), float(paper[2])) / 255.0)

@@ -21,6 +21,7 @@ var lifted: bool = false
 var peel: float = 0.0               ## 0..1, what the shader's `peel` takes
 var lift_k: float = 0.0             ## 0..1 (out-back may overshoot past 1)
 var slam_ms: float = -1.0           ## ms since execute(); < 0 = not slammed
+var q_override: float = -1.0        ## STFX5: >= 0 = a driver (the SEND IT playback) sets the dissolve progress itself
 var _peel_from: float = 0.0
 var _peel_to: float = 0.0
 var _peel_t: float = 1.0            ## ms into the current peel move
@@ -108,6 +109,13 @@ func execute() -> bool:
 	return true
 
 
+## STFX5: a driver scrubs the run: the slam clock `ms` and the dissolve progress `dissolve_q` (0..1) are given, nothing steps.
+func scrub(ms: float, dissolve_q: float) -> void:
+	slam_ms = maxf(ms, 0.0)
+	q_override = clampf(dissolve_q, 0.0, 1.0)
+	phase = Phase.DONE if q_override >= 1.0 else Phase.SLAM
+
+
 ## The sticker's run is over (dissolved): nothing of it is left to draw.
 func is_done() -> bool:
 	return phase == Phase.DONE
@@ -165,6 +173,8 @@ func q() -> float:
 	var d: Dictionary = StickerFxCfg.section("dissolve")
 	var t0: float = float(d.get("start_after_fall_ms", 130.0))
 	var dur: float = float(d.get("duration_ms", 520.0))
+	if q_override >= 0.0:
+		return clampf(q_override, 0.0, 1.0)
 	if reduce_motion:
 		return clampf(slam_ms / total_ms(), 0.0, 1.0)
 	return clampf((slam_ms - t0) / dur, 0.0, 1.0)

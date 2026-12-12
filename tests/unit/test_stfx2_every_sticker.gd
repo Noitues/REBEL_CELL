@@ -7,6 +7,7 @@ const CONVERTED: Array[String] = [
 	"res://scripts/ui/fw/fw_hand_card.gd", "res://scripts/ui/fw/fw_weapon_card.gd", "res://scripts/ui/fw/fw_send_sticker.gd",
 	"res://scripts/ui/kit/sticker_button.gd", "res://scripts/ui/b/b_advance_sticker.gd", "res://scripts/ui/b/talent_wheel_view.gd",
 	"res://scripts/ui/kit/hud_name_sticker.gd", "res://scripts/ui/b/b_icon_row.gd", "res://scripts/ui/kit/notebook_art/nb_index_tab.gd", "res://scripts/ui/b_hq/root_doctrine_layer.gd",
+	"res://scripts/ui/fw/fw_sendit_player.gd", "res://scripts/ui/b/netrun_b4_marks.gd",   # STFX5: BLOCK / PATCH slam + dissolve; the hovered room's sticker peels
 ]
 
 ## STFX3: verb / holo / vinyl stickers wear the kit peel through the VinylSticker they hold (its own fold, grow and lift are gone).
@@ -24,13 +25,11 @@ const NOT_STICKER: Array[String] = [
 	"b_fight_play",  # SEND IT playback driver (the slap itself is FxStickerSlap, a one-shot landing)
 	"b_street_cine",  # swap driver street <-> netrun plate; its room stickers are the netrun stickers
 	"hand_page",  # the notebook page the payload stickers sit on (the stickers are FwHandCard / BRewardSticker)
-	"netrun_b4_marks",  # route overlay on the projected street: state rings, links, ticks (A-169); art to review the room rings
 	"shop_c2_roll", "shop_c2_strip",  # the sticker roll's backing paper and the action strip: paper with tape
 	"talent_pick_panel",  # the level-up panel; its stickers are TalentOfferTile / TalentWheelView (fx)
 	"deck_pocket",  # a kraft library pocket glued into the page
 	"fw_card_view",  # FW2 lab card face from the SVG layers (the live card is FwHandCard)
 	"fw_nf44_text",  # text painter (the NF44 stickers wear the fx through FwNf44.wear_sticker)
-	"fw_sendit_player",  # SEND IT playback driver; BLOCK / PATCH land through FwSenditStickerArt / FxStickerSlap
 	"closed_notebook", "notebook_cover", "nb_tab_dock",  # the composition book and its dock (the cover clutter is one generated texture)
 	"dog_ear_tab",  # a folded page corner
 	"glass_panel",  # a StyleBox: the glass of the net
@@ -126,3 +125,34 @@ func test_a_played_hand_card_slams_and_dissolves() -> void:
 	add_child_autofree(d)
 	d.setup(1, "RANGE", "RANGE", 1, "KIND_NOW", PackedStringArray(), false, false, null)
 	assert_false(d.play_dissolve(), "a disabled card does not")
+
+
+# --- STFX5 ---------------------------------------------------------------------------------------------------------------
+
+func test_min_fold_makes_a_small_sticker_read_and_never_shrinks_a_big_one() -> void:
+	var recipe: float = float(StickerFxCfg.section("peel").get("depth_share", 0.24))
+	assert_eq(float(StickerFxCfg.section("peel").get("min_fold_px", 0.0)), 18.0, "min_fold_px = 18 at 1x")
+	assert_almost_eq(StickerFxCfg.fold_share(40.0) * 40.0, 12.0, 0.001, "a 40 px sticker: capped at 30 % of its shorter side")
+	assert_almost_eq(StickerFxCfg.fold_share(60.0) * 60.0, 18.0, 0.001, "a 60 px chip: the minimum 18 beats the recipe 14.4")
+	assert_almost_eq(StickerFxCfg.fold_share(80.0) * 80.0, recipe * 80.0, 0.001, "an 80 px sticker: the recipe fold is already larger")
+	assert_almost_eq(StickerFxCfg.fold_share(288.0), recipe, 0.0001, "a card keeps the recipe share")
+	assert_eq(StickerFxCfg.fold_share(0.0), recipe, "no size: the recipe")
+
+
+func test_the_scrubbed_slam_is_a_pure_function_of_the_clock() -> void:
+	var a := StickerFxState.new()
+	var b := StickerFxState.new()
+	a.scrub(150.0, 0.0)
+	b.scrub(150.0, 0.0)
+	assert_eq(a.pose(), b.pose(), "same clock, same pose")
+	assert_eq(a.phase, StickerFxState.Phase.SLAM)
+	assert_eq(a.q(), 0.0, "no dissolve before the driver says so")
+	a.scrub(400.0, 0.5)
+	assert_eq(a.q(), 0.5, "the driver's dissolve progress")
+	a.scrub(650.0, 1.0)
+	assert_true(a.is_done(), "dissolved")
+
+
+func test_the_sendit_player_builds_a_fx_per_block_sticker_and_clears_it() -> void:
+	var src: String = FileAccess.get_file_as_string("res://scripts/ui/fw/fw_sendit_player.gd")
+	assert_true(src.contains("StickerFx.new()") and src.contains("_clear_stickers()"), "the BLOCK / PATCH stickers wear a StickerFx and are cleared on land")

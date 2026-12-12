@@ -15,6 +15,8 @@ const SPARK_SPREAD := 0.55
 const SPRAY_AT := 14.0        ## the wind-up spray puff sits this far outside the inner rim
 const HIT_AT := 30.0          ## wv3.js hitXY: R0 + 30
 const STICKER_AT := 70.0
+const STICKER_PRE_S := 0.15     ## the sticker's fx is built this long before its slap (the snapshot takes a frame)
+const STICKER_TILT_ROOM := 6.0  ## px added round the slab + paper for the hand tilt
 const TRAVEL_W := 5.0
 const HEAD_R := 7.0
 const RING_W := 2.5
@@ -50,6 +52,7 @@ var _wv: Dictionary = {}
 var _geo: Dictionary = {}
 var _red: Color
 var _cyan: Color
+var _stickers: Dictionary = {}   ## STFX5: "wedge|t0|target" -> the StickerFx of one BLOCK / PATCH sticker (slam in, dissolve out)
 
 
 func _ready() -> void:
@@ -75,6 +78,7 @@ func start(pb: FwSenditPlayback, p_wheel: FwWheelView) -> void:
 	_board = -999
 	_running = true
 	_geo = (pb.models[FwSenditPlayback.START] as Dictionary).get("geometry", {})
+	_clear_stickers()
 	set_process(true)
 	_apply()
 
@@ -107,6 +111,7 @@ func complete_motion() -> void:
 	_apply()
 	_running = false
 	set_process(false)
+	_clear_stickers()
 	_rest()
 	queue_redraw()
 	finished.emit()
@@ -140,7 +145,73 @@ func _apply() -> void:
 		var spin_step: Dictionary = sp
 		wheel.drip_k = float(tl.sample(spin_step, "fresh_drips_grow", t)["grow_k"]) if not sp.is_empty() else 1.0
 	wheel.queue_redraw()
+	_sync_stickers(tl)
 	queue_redraw()
+
+
+## STFX5: every BLOCK / PATCH sticker is one StickerFx scrubbed from the timeline: it slams on at the contact and dissolves along the
+## timeline's own fade window (dissolve progress = 1 - the track's alpha). Same t = same frame; no RNG. Headless (no snapshot) the
+## old flat draw stays (`_sticker_fx_live`).
+func _sync_stickers(tl: FwSenditTimeline) -> void:
+	var live: Dictionary = {}
+	for st: Dictionary in tl.steps:
+		if String(st["kind"]) != "act":
+			continue
+		for tr: Dictionary in tl.tracks_of(st):
+			var nm: String = String(tr["name"])
+			if nm != "block_sticker" and nm != "heal_sticker":
+				continue
+			var a: float = float(tr["a"])
+			if t < a - STICKER_PRE_S or t > float(tr["b"]):
+				continue
+			var on: Array[int] = _targets(st)
+			if on.is_empty():
+				on.append(int(st["wedge"]))
+			for j: int in on:
+				var key: String = "%d|%d|%d" % [int(st["wedge"]), roundi(float(st["t0"]) * 1000.0), j]
+				live[key] = true
+				var fx: StickerFx = _stickers.get(key) as StickerFx
+				if fx == null:
+					fx = StickerFx.new()
+					add_child(fx)
+					fx.set_painter(_sticker_painter(st, j, nm), _sticker_face(j))
+					_stickers[key] = fx
+				var v: Dictionary = tl.sample(st, nm, t)
+				fx.scrub(maxf(t - a, 0.0) * 1000.0, 1.0 - float(v["alpha"]))
+				fx.visible = fx.visible and t >= a
+	for key: String in _stickers.keys():
+		if not live.has(key):
+			(_stickers[key] as StickerFx).queue_free()
+			_stickers.erase(key)
+
+
+func _clear_stickers() -> void:
+	for key: String in _stickers.keys():
+		(_stickers[key] as StickerFx).queue_free()
+	_stickers.clear()
+
+
+## The sticker's own rect (slab + die-cut + room for the tilt) about its place on the wheel.
+func _sticker_face(j: int) -> Rect2:
+	var half: Vector2 = FwSenditStickerArt.SLAB * 0.5 + Vector2.ONE * (FwKit.DIE_CUT_PX + STICKER_TILT_ROOM)
+	return Rect2(_pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)) - half, half * 2.0)
+
+
+func _sticker_painter(st: Dictionary, j: int, nm: String) -> Callable:
+	var face: Rect2 = _sticker_face(j)
+	var word: String = TextDb.mark("BLOCK") if nm == "block_sticker" else TextDb.mark("PATCH")
+	var col: Color = FwKit.type_colour(str(st["type"]))
+	var paper := Color(String(_wv["paper"]))
+	var ink := Color(String(_wv["ink"]))
+	var icon: String = String(FwSenditStickerArt.ICONS[nm])
+	return func(ci: CanvasItem, origin: Vector2) -> void:
+		FwSenditStickerArt.draw_sticker(ci, origin + face.get_center(), word, col, paper, ink, 1.0, 1.0, FwSenditStickerArt.rng_for(st, j, "sticker"), icon)
+
+
+## True while a sticker's StickerFx draws it (the flat draw is the headless / first-frame fallback).
+func _sticker_fx_live(st: Dictionary, j: int) -> bool:
+	var fx: StickerFx = _stickers.get("%d|%d|%d" % [int(st["wedge"]), roundi(float(st["t0"]) * 1000.0), j]) as StickerFx
+	return fx != null and DisplayServer.get_name() != "headless"
 
 
 func _rest() -> void:
@@ -292,6 +363,8 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 				on.append(i)
 			var word: String = TextDb.mark("BLOCK") if name_ == "block_sticker" else TextDb.mark("PATCH")
 			for j: int in on:
+				if _sticker_fx_live(st, j):
+					continue
 				FwSenditStickerArt.draw_sticker(self, _pt(_r0() + STICKER_AT, _angle(FwSenditPlayback.START, j)), word, FwKit.type_colour(str(st["type"])),
 						Color(String(_wv["paper"])), Color(String(_wv["ink"])), float(v["scale"]), float(v["alpha"]), FwSenditStickerArt.rng_for(st, j, "sticker"), FwSenditStickerArt.ICONS[name_])
 		"number_change":

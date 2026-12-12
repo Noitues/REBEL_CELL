@@ -31,6 +31,17 @@ static func section(name: String) -> Dictionary:
 	return data().get(name, {}) as Dictionary
 
 
+## STFX5: the peel's fold depth as a share of the body's shorter side `short` (px): fold = max(recipe fold, min(min_fold_px, 0.30 x short)),
+## so a small sticker (SKIP GUIDE, an implant chip) still reads. `short` <= 0: the recipe share alone.
+static func fold_share(short: float) -> float:
+	var p: Dictionary = section("peel")
+	var share: float = float(p.get("depth_share", 0.24))
+	if short <= 0.0:
+		return share
+	var fold: float = maxf(share * short, minf(float(p.get("min_fold_px", 0.0)), float(p.get("min_fold_cap", 0.30)) * short))
+	return fold / short
+
+
 ## The kit's shard hash: h(i, k) = fract(sin(i * 12.9898 + k * 78.233) * 43758.5453). Same as the shader and the python reference.
 static func hash_ik(i: int, k: int) -> float:
 	var v: float = sin(float(i) * 12.9898 + float(k) * 78.233) * 43758.5453
