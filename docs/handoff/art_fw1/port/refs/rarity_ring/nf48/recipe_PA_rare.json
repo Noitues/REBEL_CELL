@@ -1,0 +1,18 @@
+{
+ "set": "PA",
+ "tier": "rare",
+ "pattern": "dense_diag",
+ "tex_1x": "tex_PA_rare_1x.png",
+ "tex_2x": "tex_PA_rare_2x.png",
+ "coverage": 0.5,
+ "tint_on_ink": [
+  255,
+  200,
+  30
+ ],
+ "tint_on_paper": [
+  150,
+  100,
+  0
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "set": "PB",
+ "tier": "epic",
+ "pattern": "crosshatch",
+ "tex_1x": "tex_PB_epic_1x.png",
+ "tex_2x": "tex_PB_epic_2x.png",
+ "coverage": 0.484,
+ "tint_on_ink": [
+  190,
+  150,
+  255
+ ],
+ "tint_on_paper": [
+  107,
+  77,
+  199
+ ]
+}

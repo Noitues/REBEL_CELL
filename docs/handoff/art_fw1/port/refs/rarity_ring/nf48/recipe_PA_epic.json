@@ -1,0 +1,18 @@
+{
+ "set": "PA",
+ "tier": "epic",
+ "pattern": "chevron",
+ "tex_1x": "tex_PA_epic_1x.png",
+ "tex_2x": "tex_PA_epic_2x.png",
+ "coverage": 0.406,
+ "tint_on_ink": [
+  190,
+  150,
+  255
+ ],
+ "tint_on_paper": [
+  107,
+  77,
+  199
+ ]
+}

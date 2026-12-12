@@ -1,0 +1,18 @@
+{
+ "set": "PB",
+ "tier": "uncommon",
+ "pattern": "dots",
+ "tex_1x": "tex_PB_uncommon_1x.png",
+ "tex_2x": "tex_PB_uncommon_2x.png",
+ "coverage": 0.25,
+ "tint_on_ink": [
+  92,
+  225,
+  255
+ ],
+ "tint_on_paper": [
+  20,
+  130,
+  170
+ ]
+}

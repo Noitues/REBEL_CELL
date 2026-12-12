@@ -1,0 +1,18 @@
+{
+ "set": "PA",
+ "tier": "unique",
+ "pattern": "checker",
+ "tex_1x": "tex_PA_unique_1x.png",
+ "tex_2x": "tex_PA_unique_2x.png",
+ "coverage": 0.5,
+ "tint_on_ink": [
+  70,
+  235,
+  140
+ ],
+ "tint_on_paper": [
+  23,
+  128,
+  92
+ ]
+}

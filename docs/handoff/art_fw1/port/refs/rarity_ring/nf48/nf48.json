@@ -1,0 +1,41 @@
+{
+ "doc": "NF48 per-tier caution hash: white-alpha tileable mask, 32 px tile at 1x (64 at 2x), tint with the tier colour over the NF47 band, 1 px ink edge as NF47 R1. Pattern coordinates in 1x px.",
+ "tile_px": 32,
+ "default": "PA",
+ "sets": {
+  "PA": {
+   "uncommon": "sparse_diag",
+   "rare": "dense_diag",
+   "epic": "chevron",
+   "unique": "checker"
+  },
+  "PB": {
+   "uncommon": "dots",
+   "rare": "anti_diag",
+   "epic": "crosshatch",
+   "unique": "double_chevron"
+  }
+ },
+ "golden": [
+  [
+   "ATTACK",
+   "rare"
+  ],
+  [
+   "BLOCK",
+   "uncommon"
+  ],
+  [
+   "DRAW",
+   "epic"
+  ],
+  [
+   "DELAY",
+   "unique"
+  ],
+  [
+   "DARK_TEST",
+   "epic"
+  ]
+ ]
+}

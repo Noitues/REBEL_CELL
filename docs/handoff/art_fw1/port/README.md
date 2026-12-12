@@ -351,3 +351,12 @@ Rebuild: `python tools/art_pipeline/port_export/export_nf47.py kit`, check: `...
 - **Default R3, why**: the ink band gives every body >= 6:1 against the body (today's line: 1.02:1 rare on pink, 1.1 on blue); the tier line / hash is >= 4.1:1 on the ink; and the tab says the tier by count and shape, so it does not rely on hue alone. R1 reads loudest (caution hash) but tiers differ only by hue; R2 is the quietest.
 - Silhouette: the sheet uses a rounded square; for the real kind shapes the band is `offset_polygon(shape, -inset)` minus `offset_polygon(shape, -(inset + band))` (as the STFX3 ring already does with the line), the tab at the top-centre of the bounding box.
 - Not checked: a Godot render; the real kind silhouettes (shield, burst, bomb, wriggle, spin) were not drawn; tab and chevrons are 10 px tall at 1x.
+
+## NF48 rarity ring: a caution-hash pattern per tier (2026-12-12); `refs/rarity_ring/nf48/` (kit)
+Designer: different caution-hash patterns per rarity so colour and pattern both say the tier. Same band, ink/paper rule and tier colours as NF47 R1 (NF47 files kept).
+Rebuild: `python tools/art_pipeline/port_export/export_nf48.py kit`, check: `... check` (tiles, goldens +-1, contrast >= 3:1, tiers distinct as masks and in greyscale). Sheet: fw1 `tools/art_pipeline/stickers/nf48_sheet.py` -> `D:/rc_tmp/critic/nf48/sheet.png` (P-A | P-B, every body x tier 1x, 2x hard bodies, greyscale row).
+- **Kit**: `tex_<set>_<tier>_1x.png` / `_2x.png` (white alpha, 32 px tile at 1x, tiles in x and y, tint by tier colour, 1 px ink edge as R1), `recipe_<set>_<tier>.json`, `nf48.json` (set table + default), `golden/`.
+- **P-A (default)**: uncommon sparse single diagonal (25 % cover), rare dense diagonal (50 %), epic chevron / herringbone (41 %), unique 4 px checker (50 %).
+- **P-B**: uncommon dots, rare anti-diagonal, epic crosshatch, unique double chevron.
+- **Default P-A, why**: in greyscale at 1x the four read by structure alone (sparse vs dense stripe, V zigzag, checker) with the larger phase-independent pattern difference (min 0.44 vs 0.39); P-B's dots vanish on the side bands (dots sit on an 8 px grid, 6.5 px band) and its crosshatch vs double chevron blur at 1x. P-A rare = NF47 R1 stripes, so it is also the safest upgrade.
+- Not checked: Godot render; real kind silhouettes; chevron period (8 px) is wider than the 4.5 px stripe core so it reads as a zigzag, not whole Vs.
