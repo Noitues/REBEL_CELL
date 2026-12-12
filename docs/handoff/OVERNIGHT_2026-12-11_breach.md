@@ -28,3 +28,10 @@ unfavorable rounds, the top 3 gaps.
 - My play pass (H50 L seed 2): held 0 pulls with one naive placement; all 3 waves on the same roads; ASCII
   `undefined`; a route crosses a non-target intel spot. Designer added: fast Monte Carlo + one UI tester.
 - Fix agent BR2 started on FIX_R1.md (8 items incl. mc.js).
+- 03:35 BR2 had stopped at 21:36 uncommitted but complete (checks 36/36, mc 2000 raids 24.5 s); committed, merged,
+  precommit ok (base bc75a8571). Varied wave roads made raids far harder (smart 12-20 % at H50+).
+- 03:50 balance pass 1 (2c3d3b6df): ATTACK 3, FIXER kit HEAL+ATTACK, H50 softer waves + level-3 crews. Smart clean
+  holds H25 85 / H50 55 / H75 53 / H100 40 %, falls 7-14 %; random ~0 %.
+- 04:05 published https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw ; my mouse raid (H25): 1 defender's only stack
+  broke in wave 2, wave 3 had nothing to place -> site fell (a dead-raid moment). Fun critic round 1 running
+  (screens D:/rc_tmp/brcrit/r1).

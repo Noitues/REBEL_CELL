@@ -20353,3 +20353,8 @@ Plan: docs/handoff/OVERNIGHT_2026-12-11_breach.md.
 Designer, same night: "Since we want to run monte carlo, make fast version. This is onl a prototype. Then have a single
 tester for the UI aspect." Balance runs on a fast headless Monte Carlo of the sim; one UI tester judges the page from
 screenshots (read-only judge on captures I take).
+Overnight defaults, designer to confirm (prototype numbers only, BREACH_SPEC unchanged): balance pass 1 gives the
+FIXER kit HEAL + ATTACK (DEFEND at level 3) because a FIXER alone on a road could not kill (2 % damage share); ATTACK
+damage 3; softer Heat 50 waves with level-3 crews. Fun critic round 1 (5/10, NOT YET) -> FIX_R2: a broken stack
+returns at 50 % HP at the next wave break instead of staying out for the raid (the spec said "out for this raid");
+on-board combat feedback; corp stats and wave totals shown; a threat overlay while placing.
