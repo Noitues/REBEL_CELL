@@ -1,5 +1,36 @@
 # Overnight 2026-12-11 -> 12-12: Breach raid prototype (raid design partner session)
 
+## Morning report (read first)
+**Open:** https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw (v4). Locally: the `breach-proto` preview config, then
+`/raid_breach/index.html`. Pick Heat / layout / seed, New raid, click a defender, a lit roof, then lit road cells;
+Send wave. Branch claude/recursing-bhabha-971500 at 81c516f6f; checks 47/47; `node tools/proto_web/raid_breach/mc.js`.
+
+**Done vs plan**
+- Playtest + fix + balance: done in 4 rounds (BR2 fixes, balance pass 1, BR3 = FIX_R2, BR4 = FIX_R3) plus my own
+  rule fix (a wall that holds to the tick limit wins).
+- Fast Monte Carlo (your ask): done, 2000 raids in about 25 s, with per-wave pulls and lever sweeps.
+- Fun critic rounds (port coordinator's relay): R1 5/10, R2 6/10, R3 7/10 POSITIVE (borderline; the critic opened
+  only 5 of 11 screenshots). Port coordinator and art-pass were told; art-pass may start raid art idea rounds.
+- Agent playtesters: not run. The playtester agent type only runs the Godot harness and the workaround was refused;
+  the UI tester was a read-only judge on my captures instead.
+
+**Balance now (best bot / re-placing bot, clean holds; falls 6-14 %):** Heat 25 67/60, 50 59/48, 75 55/42,
+100 48/39 %. Random play about 0 %. Pulls rise wave 1 < 2 < 3 at every Heat.
+
+**Defaults taken (overnight, please confirm; all in DECISIONS):**
+1. A broken stack returns at 50 % HP at the next wave break (spec said "out for the raid"). Default A keep / B revert.
+2. FIXER level-1 kit is HEAL + ATTACK (DEFEND at level 3), because a FIXER alone could not kill. A keep / B revert.
+3. Level-3 defenders start with their kit split into two stacks. A keep / B start merged.
+4. From Heat 50 each wave aims at 2+ different intel spots. A keep / B one spot allowed.
+5. Units still blocked when a wave times out fall back with no pull. A keep / B count as pulls.
+
+**Open gaps from critic R3 (for a sheet with you):** stakes feel low (5 pulls to fall; try 3-4?); placement is
+mostly "cover the threatened roads", rarely a real trade-off; next-wave text is a wall of per-unit stats (icons +
+counts, recap pinned beside the board).
+
+**Recommend next:** you play it for 15 minutes at Heat 25 and Heat 50, then a short sheet on stakes (fall
+threshold) and one trade-off per wave; the four kit/stack defaults above can ride along.
+
 Designer, 2026-12-11 late: "Going to bed. Continue to playtest and refine and balance till morning or ready."
 
 Goal: a Breach raid prototype the designer can play without errors (pillar 3: plan, then watch it resolve).

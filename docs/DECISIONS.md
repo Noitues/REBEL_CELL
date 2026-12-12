@@ -20358,3 +20358,9 @@ FIXER kit HEAL + ATTACK (DEFEND at level 3) because a FIXER alone on a road coul
 damage 3; softer Heat 50 waves with level-3 crews. Fun critic round 1 (5/10, NOT YET) -> FIX_R2: a broken stack
 returns at 50 % HP at the next wave break instead of staying out for the raid (the spec said "out for this raid");
 on-board combat feedback; corp stats and wave totals shown; a threat overlay while placing.
+Fun critic round 2 (6/10) -> FIX_R3 defaults: level-3 kits start split in two stacks; from Heat 50 each wave aims at
+2+ intel spots; smoother wave ramp (wave 3 the peak); per-road numbers, post-wave recap, replay scrub; no result text
+before playback ends. My own play found a rule bug: units still blocked when a wave times out counted as pulls, so a
+holding wall lost the site; default: they fall back, no pull (maxTicks 45). Fun critic round 3: POSITIVE (borderline)
+7/10 (it opened 5 of 11 screenshots); port coordinator and art-pass told. Morning report:
+docs/handoff/OVERNIGHT_2026-12-11_breach.md.
