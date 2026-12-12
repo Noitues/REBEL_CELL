@@ -20248,3 +20248,9 @@ shows it for every offer; an id the kit has no art for keeps the old panel card 
 - orbit (STRIKE MARKER) and pod (MICRO-MISSILE POD) draw sticker cards (family EXPLOSIVE); every weapon and device id has a kind (46), so `BWeaponsScreen._plain_card`, its `_bar` / `_family_color` and the dispatcher are removed.
 - Tests: `test_ws1_weapon_cards` expects 46 ids with no fallback (orbit -> STRIKE, pod -> POD) and checks on all 46 cards that the strip rect (width = text + 18, height 22, rotated) clears the number ink box, the number picto, the glyph disc and the banner (same rects as the kit's check).
 - Parity (`tools/fw_lab/ws1_cards_capture`, windowed, muted): 21 goldens, mean abs diff 10.3 of 255 (7-13; WS1 was 13-21), the rest is PIL vs Godot anti-aliasing of the text. Sheet `D:/rc_tmp/ws2/parity_sheet.png` (golden | ours | diff x3), the WEAPONS screen with a can't-afford card `D:/rc_tmp/ws2/weapons_screen.png`.
+
+## 2026-12-11: Boss panel = stolen, partly redacted corp document (designer via art-pass c30d853a, NF40-NF41)
+Designer: "Send it". In boss fights the panel right of the wheel becomes a stolen Solace spec sheet. It shows the phases,
+the seal clocks (NOW / THEN / AFTER) and the five abilities, with rebel grease circles on the current phase and clock.
+An ability switched off by a held tier 3 site is a black redaction bar all fight. Later phases stay redacted until the
+boss reaches them, and once lifted they stay lifted. The port does it in FWB46 (AUTOCLAVE only, Solace scope).
