@@ -39,8 +39,11 @@ building. Pillar 3 holds: plan, then watch it resolve.
   level 5.
 - Each operative stands on a pad and **changes how pieces within its reach behave** (example: DEFEND hits back). Its
   class sets which type it changes; its talents change how.
-- Growth comes from netruns only: experience and talents. **No shop in the raid**; no in-raid credits.
-- **All 4 active operatives** join every raid.
+- Growth comes from experience and talents (sheet 3: from netruns). **No shop in the raid**; no in-raid credits.
+  OPEN since sheet 7: how the defend crew, who no longer netrun, gain experience.
+- **Two crews**: the 4 active operatives are the defend crew (every raid); the 2 bench operatives are the netrun crew.
+  Each crew helps the other (defenders help in netruns, runners help in raids); the shape of that help is OPEN.
+- Each defender places its kit as **one blended stack** in one cell within reach; a later level adds a second stack.
 - Credits are map-side only: recruiting, rerolling talents, repairing HQ.
 - **One-raid bonuses**: a bot that brings basic pieces, or a temporary buff to one type. Bought with credits at the
   briefing, and earned as netrun rewards ("favors") cashed in at a raid.
@@ -81,8 +84,8 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods;
 when-do triggers (cut for now, may return as the way operative buffs are written).
 
 ## 10. Open list
-Bench meaning; stack rules; what "reaching the site" means without doors; cell scale; operative spots on layouts with
-fewer than 4 roofs; where reroute pieces come from; the first layout library; bonus prices.
+How the defend crew gains experience; crew help shape; second-stack level and split; intel spots per layout; perch
+count; first library; alleys in routes; bonus prices.
 
 ## 11. Site choice analysis (for the designer)
 All 4 active operatives join every raid, so the target site decides the board layout and what can be lost.
@@ -114,5 +117,23 @@ Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Examp
 - No doors: the site is a building, not a room.
 - The corp enters along the roads. Routes are **set and shown**. Some planning options force a reroute (example: a
   Burning Car), and the player sees the route change while planning. DEFEND never reroutes; units break through it.
-- Designer idea: **blended cells**: an operative's whole kit goes into one cell as a single stack that has all of its
-  types (for example ATTACK + DEFEND + STATUS). Rules asked in sheet 7.
+- **Blended stacks**: an operative's whole kit goes into one cell as a single stack that has all of its types (for
+  example ATTACK + DEFEND + STATUS). One stack at first, a second one at a later level.
+- **Perches**: corner or mid-street roofs, on the central block and on the blocks facing it across the road (a 4x4
+  block could offer 8 inner and 8 outer). Each layout marks which roofs are perches.
+- **Intel spots**: each route ends at a marked spot on the block where a unit pulls intel; a layout has several, so
+  different routes can end at different spots.
+- Roads on all sides; the corp uses 1 or 2 per wave. Reroute pieces come from one-raid bonuses and class signatures.
+
+## 13. Layout library candidates (Gemini catalog, designer wants variety; review in sheet 8)
+| # | Template | Fits as is? |
+|---|---|---|
+| 1-4 | Square, long avenue (2x1), sliver (3x1), mega-block (2x2) | yes |
+| 5-8 | Alley split, cross-alley courtyard, T-alley dead end, Z-bend alley | yes, if an alley is just another road and intel spots may sit in it |
+| 13 | L-shaped wraparound (open corner) | yes |
+| 16 | Podium and tower (continuous roof track) | yes: many perches |
+| 18 | Canal / waterfront (3 roads) | yes, a small exception to "roads on all sides" |
+| 10-12 | Wedge, diagonal boulevard, 5-way pentagon | needs diagonal streets in the city generator |
+| 17 | Roundabout | needs curved one-way roads; its loop idea leaned on triggers |
+| 9, 14, 15 | Skybridge, overpass, sunken plaza | add line-of-sight and height rules (new rules) |
+Authoring per layout, as in the catalog: route graph (roads and alleys), stack cells, perches with reach, intel spots.

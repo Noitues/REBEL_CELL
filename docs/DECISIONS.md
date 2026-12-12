@@ -20261,3 +20261,20 @@ liberties and issues with the image itself"): docs/design/raid_breach/ref/design
 - 7: "only the active can be placed, and the benched netrun. Restricts it to less. We can also consider blended grid
   cell units, so if one operative has 3 things to place, its actually all 3 in one cell and has the Attack + Defend +
   Status types". (Bench meaning and stack rules asked in sheet 7.)
+
+## 2026-12-11: Raid breach, sheet 7 rulings (designer, raid design partner session)
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
+- 1 Stacks: "start with one stack, and then as they level up they gain a second stack". Each active operative places
+  its kit as one blended stack; a later level adds a second stack (level asked in sheet 8).
+- 2 "B. Netrun crew gets Defend crew help in netruns, and vis-versa": the 2 bench operatives are the netrun crew, the 4
+  active operatives are the defend crew, and each crew helps the other.
+- 3 "A. Let's have several "pull intel" spots so several different routes can each end at a different spot. Gives us
+  flexibility in design": each route ends at a marked intel spot on the block; a layout has several.
+- 4 Perches: "With intersections there are 4 corners to possibly have building roofs. Also intersection corners don't
+  need to be the restriction, can put mid street node cells on roofs as well. Say if the city block is 4x4 grid cell
+  size, then we could have 8 mid street roof tops on the inner roof tops and 8 more on the outer city block roof tops."
+  Perches can be corner or mid-street roofs, on the central block and on the blocks facing it across the road.
+- 5 "C": reroute pieces (Burning Car) come both as one-raid bonuses and as class signatures.
+- 6 "A": every layout has roads on all sides; the corp uses 1 or 2 per wave.
+- 7: layout library: "Generally want variety so our procedural city doesn't look same-y"; Gemini's 18 block templates
+  given as suggestions (catalog in BREACH_SPEC.md section 13).
