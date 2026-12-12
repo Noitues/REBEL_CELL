@@ -6420,3 +6420,19 @@ D:/rc_tmp/critic/nf39/sheet.png):
 - Abilities: no stickers (it is a corporate document): printed entries in the document's own style; a switched-off
   ability shown in document language.
 - Not: stickers on the document; a wall of text. Render first (NF40), designer picks before any kit.
+
+## 2026-12-11 Designer: boss document panel look A, larger; switched-off ability redacted (NF41 kit)
+Designer's words (answer to "1. A memo / B photocopy; 2. ability off: corp OFFLINE stamp / rebel strike; 3. enlarge +
+redraw 4 icons", sheet D:/rc_tmp/critic/nf40/sheet.png):
+> 1. A, and we can increase the size on the page to make it more readable
+> 2. Why is an ability offline?  If its a mid-fight thing, then agreed Grease pen, but if its a per-fight thing, then redact it.
+> 3. A
+
+- 1A: crisp printed memo, taped; larger on the page so it reads at 1x.
+- 2: checked in code (port-campaign-b scripts/core/four_wedge/fw_fight.gd, fight start): each tier-3 site the cell holds
+  switches one boss ability OFF for the whole fight; it never changes mid-fight. So per-fight: the switched-off ability
+  line is REDACTED (black bar), no stamp, no grease strike.
+- Reading taken to keep the two bar meanings apart (orchestrator, designer to confirm): the abilities that are ON are
+  printed from the start; black bars on ability lines mean "switched off by your held sites"; later phases (phase 2 / 3
+  boxes, the mend line) stay barred until the boss reaches them.
+- 3A: enlarge ~1.5x, redraw BUD +1, SHIELDED, RINSE, SEDATION; then the kit (NF41).
