@@ -35,3 +35,8 @@ unfavorable rounds, the top 3 gaps.
 - 04:05 published https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw ; my mouse raid (H25): 1 defender's only stack
   broke in wave 2, wave 3 had nothing to place -> site fell (a dead-raid moment). Fun critic round 1 running
   (screens D:/rc_tmp/brcrit/r1).
+- Critic R1: 5/10 NOT YET (dead raid after a break, thin trade-offs, no watch feedback) -> FIX_R2 -> BR3 merged
+  (checks 42/42; planner/smart H25 87/87, H50 21/48, H75 46/63, H100 31/49). Republished v2.
+- My H50 L mouse raid on v2: held with 3 pulls; hit numbers and HP bars read; my notes: the threat tint is the same
+  brown as the central roof; the header shows "RAID OVER: held" while wave 3 is still playing back (spoiler).
+  Critic R2 running (screens D:/rc_tmp/brcrit/r2).
