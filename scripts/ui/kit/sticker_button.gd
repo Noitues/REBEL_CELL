@@ -68,6 +68,7 @@ func _init(p_text: String = "", p_paper: Color = Palette.NOTE_YELLOW, p_tilt: fl
 	mouse_exited.connect(func() -> void: _hot = false; _fx_hover(false); queue_redraw())
 	button_down.connect(func() -> void: _fx_lift(true))
 	button_up.connect(func() -> void: _fx_lift(false))
+	pressed.connect(func() -> void: if fx != null and not disabled: fx.slam())   # STFX6: it stays on screen: slam only, no dissolve
 	KitState.track(self)  # ART-0 F (art pass W2, §6): the six states
 	_fit()
 

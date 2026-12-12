@@ -68,7 +68,7 @@ static func kit_ids() -> Array[String]:
 	var out: Array[String] = []
 	for k in (FwKit.json(CARDS_REL).get("cards", {}) as Dictionary).keys():
 		out.append(String(k))
-	out.sort()
+	IdSort.sort_ids(out)
 	return out
 
 

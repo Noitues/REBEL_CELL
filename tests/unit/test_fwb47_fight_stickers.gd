@@ -56,20 +56,26 @@ func test_send_it_is_a_sticker_button_with_its_signal_states_and_hit_area() -> v
 
 
 func test_send_it_bake_is_yellow_with_a_cream_rim_and_a_torn_edge() -> void:
+	# FWB48: the sticker is the NF45 kit's layers (body = yellow plate + cream paper rim, 2x png), not a baked quad.
 	var look: Dictionary = FwFightUi.send_look()
 	var img: Image = (look["body"] as Texture2D).get_image()
-	var off: Vector2 = look["off"]
-	var mid: Color = img.get_pixel(int(-off.x), int(-off.y))
+	var mid_y: int = img.get_height() / 2
+	var mid: Color = img.get_pixel(img.get_width() / 2, mid_y)
 	var yellow: Color = FwKit.col("#ffb21f")
 	assert_lt(absf(mid.r - yellow.r) + absf(mid.g - yellow.g), 0.35, "the middle is the plate's yellow (spray dots aside)")
-	var rim: Color = img.get_pixel(int(-off.x - 167.0), int(-off.y + 40.0))
+	var rim: Color = Color.TRANSPARENT
+	for x in img.get_width():
+		var c: Color = img.get_pixel(x, mid_y)
+		if c.a > 0.9:
+			rim = c   # the first opaque pixel of the middle row: the paper rim
+			break
 	assert_gt(rim.a, 0.9, "the paper rim is opaque")
 	assert_gt(rim.b, 0.5, "and cream")
 	var edge_rows: Dictionary = {}
-	for y in range(int(-off.y - 40.0), int(-off.y + 40.0)):
+	for y in range(mid_y - 80, mid_y + 80):
 		for x in img.get_width():
-			var c: Color = img.get_pixel(x, y)
-			if c.a > 0.9 and c.b < 0.3:   # the first yellow pixel of the row: the cream rim ends where the torn quad starts
+			var c2: Color = img.get_pixel(x, y)
+			if c2.a > 0.9 and c2.b < 0.3:   # the first yellow pixel of the row: the cream rim ends where the plate starts
 				edge_rows[x] = true
 				break
 	assert_gt(edge_rows.size(), 3, "the torn edge wobbles")

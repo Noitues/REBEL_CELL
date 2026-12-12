@@ -21,6 +21,7 @@ var lifted: bool = false
 var peel: float = 0.0               ## 0..1, what the shader's `peel` takes
 var lift_k: float = 0.0             ## 0..1 (out-back may overshoot past 1)
 var slam_ms: float = -1.0           ## ms since execute(); < 0 = not slammed
+var persistent: bool = false        ## STFX6: a sticker that stays on screen: the slam only (fall, squash, rebound, dust), no dissolve
 var q_override: float = -1.0        ## STFX5: >= 0 = a driver (the SEND IT playback) sets the dissolve progress itself
 var _peel_from: float = 0.0
 var _peel_to: float = 0.0
@@ -100,9 +101,11 @@ func refuse() -> void:
 
 
 ## Execute / drop: slam, then the dissolve. Returns false when there is nothing to execute (a disabled sticker).
-func execute() -> bool:
+## `stays` (STFX6): the sticker stays on screen after it is used (title verbs, sticker buttons): the slam only, then rest.
+func execute(stays: bool = false) -> bool:
 	if disabled or phase == Phase.SLAM or phase == Phase.DONE:
 		return false
+	persistent = stays
 	phase = Phase.SLAM
 	slam_ms = 0.0
 	_fade_ms = 0.0
@@ -138,6 +141,16 @@ func land() -> void:
 	peel = _peel_to
 	lift_k = _lift_to
 	if phase == Phase.SLAM:
+		_end_slam()
+
+
+## The slam's clock ran out: a consumed sticker is done (gone), a persistent one is back at rest.
+func _end_slam() -> void:
+	if persistent:
+		persistent = false
+		slam_ms = -1.0
+		phase = Phase.REST
+	else:
 		slam_ms = total_ms()
 		phase = Phase.DONE
 
@@ -155,12 +168,13 @@ func step(dt_ms: float) -> void:
 	if phase == Phase.SLAM:
 		slam_ms += dt_ms
 		if slam_ms >= total_ms():
-			slam_ms = total_ms()
-			phase = Phase.DONE
+			_end_slam()
 
 
 ## Total run of execute(): slam + dissolve (ms); reduce_motion: the 120 ms fade.
 func total_ms() -> float:
+	if persistent:
+		return float(StickerFxCfg.section("slam").get("total_ms", 220.0))
 	if reduce_motion:
 		return float(StickerFxCfg.section("reduce_motion").get("fade_ms", 120.0))
 	return float(StickerFxCfg.section("dissolve").get("total_with_slam_ms", 650.0))
@@ -168,7 +182,7 @@ func total_ms() -> float:
 
 ## Dissolve progress q (0..1) from the slam clock; 0 before the dissolve starts.
 func q() -> float:
-	if phase != Phase.SLAM and phase != Phase.DONE:
+	if (phase != Phase.SLAM and phase != Phase.DONE) or persistent:
 		return 0.0
 	var d: Dictionary = StickerFxCfg.section("dissolve")
 	var t0: float = float(d.get("start_after_fall_ms", 130.0))

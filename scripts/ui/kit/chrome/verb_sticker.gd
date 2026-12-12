@@ -226,6 +226,7 @@ func _ready() -> void:
 		vinyl.show_behind_parent = true  # sweep 5: the state marks (the lock badge) draw over the vinyl, not under its word
 		add_child(vinyl)
 		_fit()
+	pressed.connect(func() -> void: if vinyl != null: vinyl.slam())   # STFX6: a verb stays on screen: slam only, no dissolve
 	Settings.changed.connect(_refit_later)
 	resized.connect(_pivot)
 	_pivot()
