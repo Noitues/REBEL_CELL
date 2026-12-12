@@ -6608,3 +6608,11 @@ Designer's words (after D:/rc_tmp/critic/nf49/thick.png):
 - Band width = W1 (1.5x NF48's 6.48k, pattern scaled with it), on the sticker's own border, bursts included.
 - Next look: the caution tape without black: the pattern's dark ground replaced (e.g. tier colour + white, tier colour +
   paper cream, or two tones of the tier colour); contrast against every body colour still has to hold.
+
+## 2026-12-12 Designer: no-black caution tape = stripes on the body colour, thin black outline (NF49)
+Designer's words (after D:/rc_tmp/critic/nf49/noblack.png, N1-N4):
+> You misunderstood. Instead of black its just the sticker background color. Then outline the color with very thin black
+
+- N1-N4 not what was meant. Target: the W1 band has no separate ground: the pattern's dark parts are the sticker's own
+  body colour (the stripes sit directly on the body), and each tier-colour stripe / chevron / checker shape gets a very
+  thin black outline so it reads on any body.
