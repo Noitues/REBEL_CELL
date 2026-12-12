@@ -20409,3 +20409,15 @@ Replaces the placeholder circle splat / white circle flash (fw_sendit_player.gd)
 - Bug: the implant chip's resting star became a plus in the peel. Cause: the painted snapshot was always rendered at 1 texel per local px, then drawn at the host's on-screen scale; a small chip's thin four-point star (inner radius 20 %) lost its points in a low-res bitmap while the rest draw stayed vector. The snapshot now renders at the host's screen scale (`StickerFx.snap_scale`: rounded up, 1..4); the analysis image is still resized to 1x.
 - Reds: bare `.sort()` in talent_wheel_view (`cells`) and fw_weapon_card_model (`out`) -> IdSort.sort_ids; test_fwb47 SEND IT bake test reads the NF45 body layer (rim = first opaque pixel of the middle row); dossier talent cell: KVG6's 100 px art overflowed the 152 px cell by 0.5 px, CELL_TALENT 154. The reported "Invalid access ... 'off'" engine error did not reproduce at the base in the isolated test (only the cell-height failure did).
 - Tests: test_stfx6_slam_only. Captures: D:/rc_tmp/stfx6/ (tools/dev/stfx6_capture).
+
+## 2026-12-12: Designer answers to the overnight port defaults
+Designer: "1. No critic bar at all 2. Keep. 3. Can I see an example of the rarity ring? 4. Notebooks open and close with
+pages doing the page turn effect. Plates are corporate things? For other things we can dissolve into bits on loss".
+"I will address the art pass directly for the raid look."
+1. No critic bar: critic scores never gate work or decide "favorable"; they are input for the designer only.
+2. Stickers that stay on screen after use slam but do not dissolve (STFX6): kept.
+3. Rarity ring: an example was sent to the designer (D:/rc_tmp/stfx3/sheet_stfx3.png); ruling pending.
+4. Non-stickers: notebooks open and close with a page-turn effect on their pages. Other non-sticker pieces dissolve into
+   bits when they are lost or removed. Pending: whether "plates" (the HUD glass bar and panels, the terminal chip and the
+   settings chip) count as corp-side pieces.
+The raid look goes from the designer straight to art-pass.
