@@ -245,10 +245,10 @@ check('status THORNS: whatever hits it takes damage (stack with THORNS, and SAPP
 });
 
 // ---------------------------------------------------------------- 8 stack / class rules
-check('class buffs and stack numbers: GUNNER ATTACK +1, level 5 x1.5 rounded up, sit-out help +1, HP 4 + 2 per piece', function () {
+check('class buffs and stack numbers: GUNNER ATTACK +1, level 5 x1.5 rounded up, sit-out help +1, HP base + 2 per piece', function () {
   const S = scen('square', 25, [{ cls: 'GUNNER', lv: 1, pieces: { ATTACK: 2 }, cell: [1, 2], perch: [1, 1] }]);
   Sim.computeEff(S);
-  ok(S.stacks[0].eff.v.ATTACK === 3 && S.stacks[0].maxHp === 8, 'gunner buff / hp');
+  ok(S.stacks[0].eff.v.ATTACK === 3 && S.stacks[0].maxHp === Sim.LEVERS.stackBaseHp + 2 * Sim.LEVERS.stackHpPerPiece, 'gunner buff / hp');
   S.crew[0].lv = 5; Sim.computeEff(S);
   ok(S.stacks[0].eff.v.ATTACK === 5, 'level 5 -> ceil(3 x 1.5) = 5, got ' + S.stacks[0].eff.v.ATTACK);
   S.crew[0].lv = 1; S.sit = { id: 'sit', cls: 'FIXER', lv: 1 }; S.crew[0].perch = null; Sim.computeEff(S);
@@ -281,7 +281,7 @@ check('DEFEND wall blocks and must be broken; a stack with no DEFEND does not bl
 });
 
 // ---------------------------------------------------------------- 9 stakes
-check('re-place keeps damage; a broken stack is out for the raid', function () {
+check('re-place keeps damage; a broken stack stays out during its wave and cannot be placed', function () {
   const S = Sim.newRaid({ heat: 25, layout: 'square', seed: 2 });
   Bots.greedyBrief(S); Bots.greedyPlace(S, false);
   Sim.applyMove(S, 'send');
@@ -488,6 +488,93 @@ check('planner bot re-places each wave (positions can change between waves), gre
   ok(changed > 0, 'planner never moved a stack between waves');
 });
 
+// ---------------------------------------------------------------- 9b fix list R2: broken return, placeable stacks, threat, stats, playback
+check('a broken stack returns at the next wave break with brokenReturnPct of its max HP (no statuses, wall 0), raid goes on', function () {
+  const LV = Sim.LEVERS;
+  ok(LV.stackBaseHp === 6 && LV.brokenReturnPct === 50, 'levers: stackBaseHp 6, brokenReturnPct 50');
+  const T = scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [1, 2], hp: 1 }]);
+  T.roads = [['A'], ['A'], ['A']];
+  Sim.applyMove(T, 'send');
+  ok(T.phase === 'plan' && T.wave === 1, 'raid should go on');
+  const s = T.stacks[0];
+  ok(!s.out, 'broken stack should be back after the wave break');
+  ok(s.hp === Math.ceil(s.maxHp * LV.brokenReturnPct / 100) && s.hp > 1, 'returned HP is ' + LV.brokenReturnPct + '% of max, got ' + s.hp + '/' + s.maxHp);
+  ok(T.returned.indexOf(s.id) >= 0, 'S.returned lists it');
+  ok(Sim.legalMoves(T).some(function (m) { return m.kind === 'stack' && m.stack === s.id; }) || !T.crew[0].perch, 'the returned stack can be placed again');
+});
+check('a wave never starts with nothing to place: after every wave break at every Heat all stacks are in play (4 layouts x 4 Heats x 3 bots x 3 seeds)', function () {
+  const orig = Sim.applyMove; let waves = 0, broke = 0;
+  Sim.applyMove = function (S, m, f) {
+    const r = orig(S, m, f);
+    if (m === 'send' && S.phase !== 'over') {
+      waves++;
+      ok(S.stacks.every(function (q) { return !q.out; }), 'a stack is still out at the wave break');
+      ok(S.stacks.some(function (q) { return Sim.sumPieces(q.pieces) > 0; }), 'nothing to place');
+      ok(S.crew.length > 0 && Sim.legalMoves(S, 'perch').length > 0, 'no perch to place on');
+    }
+    if (r.log && r.log.some(function (l) { return /BROKEN/.test(l); })) broke++;
+    return r;
+  };
+  try {
+    for (const l of LAYS) for (const h of HEATS) for (const b of ['random', 'greedy', 'planner']) for (const seed of [1, 2, 3]) {
+      Bots.playRaid(Sim.newRaid({ heat: h, layout: l, seed: seed }), b, Sim.mulberry32(seed * 5 + h));
+    }
+  } finally { Sim.applyMove = orig; }
+  ok(waves > 100, 'too few waves played: ' + waves);
+  console.log('        (' + waves + ' wave breaks checked, ' + broke + ' waves with a broken stack)');
+});
+check('Heat 25 wave 3 has 6 units (one road per wave stays); other waves unchanged', function () {
+  ok(Sim.HEATS[25].waves[2].length === 6, 'wave 3 length ' + Sim.HEATS[25].waves[2].length);
+  ok(Sim.LEVERS.roadsPerWave[25] === 1, 'one road per wave at Heat 25');
+  for (const l of LAYS) { const S = Sim.newRaid({ heat: 25, layout: l, seed: 4 }); ok(S.roads.every(function (r) { return r.length === 1; }), 'one road per wave ' + l); S.wave = 2; ok(Sim.wavePlan(S, 2).length === 6, 'wave plan 6'); }
+});
+check('threat overlay counts equal the route counts of the next wave (every Heat, layout, wave; detours and boss closure included)', function () {
+  for (const l of LAYS) for (const h of HEATS) for (const seed of [1, 2]) {
+    const S = Sim.newRaid({ heat: h, layout: l, seed: seed });
+    for (let w = 0; w < 3; w++) {
+      S.wave = w; if (Sim.HEATS[h].closeAfterWave != null && w > Sim.HEATS[h].closeAfterWave) S.closed = Sim.board(l).layout.closeRoute;
+      const T = Sim.threat(S), plan = Sim.wavePlan(S, w), want = {};
+      for (const u of plan) { const seen = {}; for (const c of u.path) if (!seen[key(c)]) { seen[key(c)] = 1; want[key(c)] = (want[key(c)] || 0) + 1; } }
+      ok(JSON.stringify(Object.keys(T).sort()) === JSON.stringify(Object.keys(want).sort()), 'cell sets differ ' + [l, h, w]);
+      for (const k of Object.keys(want)) ok(T[k] === want[k], 'count at ' + k + ' ' + T[k] + ' vs ' + want[k]);
+      const entry = key(plan[0].path[0]); ok(T[entry] >= 1, 'entry cell has a count');
+    }
+  }
+  ok(Sim.threatBucket(0) === 0 && Sim.threatBucket(2) === 1 && Sim.threatBucket(4) === 2 && Sim.threatBucket(5) === 3 && Sim.threatBucket(9) === 3, 'buckets 0 / 1-2 / 3-4 / 5+');
+});
+check('stats shown: unit stats, wave summary and stack summary match the rules; no outcome words in the panel', function () {
+  const S = Sim.newRaid({ heat: 75, layout: 'square', seed: 2 }); const st = Sim.unitStats('S', 75);
+  ok(st.hp === Math.ceil(Sim.UNITS.S.hp * Sim.LEVERS.heatMult[75]) && st.armor === 1 && st.moveEvery === 2 && st.dmg === 1 && /CORRODE/.test(st.status), 'shield stats ' + JSON.stringify(st));
+  ok(/HAYWIRE/.test(Sim.unitStats('J', 75).status) && /JAM/.test(Sim.unitStats('J', 50).status), 'jammer status by Heat');
+  ok(/heals/.test(Sim.unitStats('M', 50).status), 'medic status');
+  const w = Sim.waveSummary(S, 0), plan = Sim.wavePlan(S, 0);
+  ok(w.n === plan.length && w.hp === plan.reduce(function (a, u) { return a + u.hp; }, 0) && w.dmg === plan.reduce(function (a, u) { return a + Sim.UNITS[u.kind].dmg; }, 0), 'wave summary');
+  Bots.greedyBrief(S); Bots.greedyPlace(S, false);
+  const k = Sim.stackSummary(S); let dmg = 0, walls = 0, hp = 0;
+  for (const s of S.stacks) if (s.cell) { dmg += s.eff.v.ATTACK * Sim.LEVERS.attackDmg; walls += s.eff.wallMax; hp += s.hp; }
+  ok(k.dmg === dmg && k.walls === walls && k.hp === hp && k.dmg > 0, 'stack summary ' + JSON.stringify(k));
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  ok(!/will hold|will break|will fall|likely to hold|forecast/i.test(html), 'outcome preview text in the page');
+});
+check('wave frames carry board events: hits with a number and a position, pulls, kills, breaks, HQ per tick, unit and stack HP', function () {
+  const S = scen('square', 25, [{ pieces: { DEFEND: 1, ATTACK: 1 }, cell: [1, 2] }]);
+  const r = run(S); let hits = 0, ours = 0, pulls = 0, kills = 0;
+  for (const f of r.frames) {
+    ok(typeof f.hq === 'number' && Array.isArray(f.ev), 'frame hq / ev');
+    for (const e of f.ev) {
+      ok(Array.isArray(e.at) && e.at.length === 2 && e.tg, 'event position and target ' + JSON.stringify(e));
+      if (e.k === 'hit') { hits++; ok(e.n > 0, 'hit number'); if (e.side === 'ours') ours++; }
+      if (e.k === 'pull') pulls++; if (e.k === 'kill') kills++;
+    }
+    for (const u of f.units) ok(u.maxHp > 0 && u.hp <= u.maxHp, 'unit HP bar data');
+    for (const s of f.stacks) ok(s.maxHp > 0 && s.wallMax >= 0, 'stack HP bar data');
+  }
+  ok(hits > 0 && ours > 0 && kills > 0, 'hits ' + hits + ' ours ' + ours + ' kills ' + kills);
+  ok(pulls === r.pulls && r.frames[r.frames.length - 1].hq === S.hq, 'pull events and final HQ match the result');
+  const plain = Sim.playWave(scen('square', 25, [{ pieces: { DEFEND: 1, ATTACK: 1 }, cell: [1, 2] }]), false);
+  ok(JSON.stringify(plain.log) === JSON.stringify(r.log), 'events change nothing about the rules');
+});
+
 // ---------------------------------------------------------------- 10 page smoke (DOM-free)
 check('page smoke: index.html script runs against a stub DOM and a full raid at each Heat plays by clicks', function () {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -523,7 +610,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
       }
     }
   }
-  const played = [];
+  const played = [], seen = { thr: 0, flash: 0, num: 0, pull: 0, bars: 0, hq: 0, clear: 0, esc: 0 };
   for (const heat of HEATS) for (const layout of LAYS) {
     el('heat').value = String(heat); el('layout').value = layout; el('seed').value = '3';
     U.newRaid();
@@ -535,9 +622,14 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     for (let w = 0; w < 3 && U.state().phase !== 'over'; w++) {
       el('fast').checked = (w !== 1);      // wave 2 plays the tick animation
       placeByClicks(U.state());
+      if (U.sel().op === null && U.sel().stack === null) seen.clear++;
+      ok(/data-threat=/.test(el('board').innerHTML) || U.state().phase === 'over', 'no threat overlay while placing');
+      if (/data-threat=/.test(el('board').innerHTML)) seen.thr++;
+      U.selectOp(U.state().crew[0].id); ok(U.sel().op === U.state().crew[0].id, 'select'); sb.__breach.deselect(); if (U.sel().op === null) seen.esc++;
       U.cell(0, 0); sb.__breach.describe(3, 3); sb.__breach.describe(2, 2);
       U.send();
-      let guard = 0; while (U.busy() && guard++ < 500) { const f = timers.shift(); if (!f) break; f(); noBad('anim'); }
+      let guard = 0; while (U.busy() && guard++ < 500) { const f = timers.shift(); if (!f) break; f(); noBad('anim'); const b = el('board').innerHTML;
+        if (/class="fh"/.test(b)) seen.flash++; if (/class="fl"/.test(b)) seen.num++; if (/class="pb"/.test(b)) seen.pull++; if (/hqlive/.test(el('status').innerHTML)) seen.hq++; }
       ok(!U.busy(), 'animation never ended');
       noBad('wave ' + (w + 1));
     }
@@ -545,6 +637,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     played.push(heat + '/' + layout + ':' + S.result.pulls);
   }
   ok(errors.length === 0, 'console errors: ' + errors.join('; '));
+  ok(seen.thr > 0 && seen.flash > 0 && seen.num > 0 && seen.pull > 0 && seen.hq > 0 && seen.clear > 0 && seen.esc > 0, 'playback features seen: ' + JSON.stringify(seen));
   // car placement path by click
   el('heat').value = '25'; el('layout').value = 'square'; el('credits').value = '7'; U.newRaid();
   U.applyText('bonus car'); sb.document.getElementById('bonuses').innerHTML;

@@ -18,7 +18,7 @@ function cellText(c) { return c ? c[0] + ',' + c[1] : '-'; }
 
 function stackLine(S, s) {
   const p = Object.keys(s.pieces).filter(function (t) { return s.pieces[t]; }).map(function (t) { return t + 'x' + s.pieces[t]; }).join(' ');
-  return s.id + ' [' + (p || 'empty') + '] at ' + cellText(s.cell) + '  HP ' + s.hp + '/' + s.maxHp + (s.out ? '  BROKEN (out for this raid)' : '');
+  return s.id + ' [' + (p || 'empty') + '] at ' + cellText(s.cell) + '  HP ' + s.hp + '/' + s.maxHp + (s.out ? '  BROKEN (returns at the next wave break with ' + LV.brokenReturnPct + '% HP)' : '');
 }
 
 function show(S) {

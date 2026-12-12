@@ -9,7 +9,9 @@
   // ------------------------------------------------------------------ levers
   const LEVERS = {
     hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 80,
-    stackBaseHp: 4, stackHpPerPiece: 2,
+    stackBaseHp: 6, stackHpPerPiece: 2,
+    playMs: 450, playMsFast: 225,   // page playback: milliseconds per tick, default and 2x
+    brokenReturnPct: 50,   // a broken stack comes back at the next wave break with this % of its max HP
     attackDmg: 3,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
     wallPerDefend: 6, wallRegen: 1, healPerValue: 2,
     statusInterval: 3, hackerInterval: 2, statusDur: 3, jamMax: 3,
@@ -49,7 +51,7 @@
   const CLASS_ORDER = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER'];
   // Authored strike profile per Heat mark: roads used, and the 3 waves (unit letters, spawn order).
   const HEATS = {
-    25: { waves: ['BBB', 'BBBB', 'BBBBS'] },
+    25: { waves: ['BBB', 'BBBB', 'BBBBBS'] },
     50: { waves: ['BBBM', 'BBBJS', 'BBBBMJ'] },
     75: { waves: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'] },
     100: { waves: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
@@ -389,7 +391,9 @@
     for (const s of stacks) { s.wall = s.eff.wallMax; s.st = {}; s.timer = 0; }
     if (pre) pre(units, stacks);
     const log = [], frames = [], dmgBy = {};
-    let tick = 0, pullsThis = 0;
+    let tick = 0, pullsThis = 0, evs = [];
+    // per-tick board events for the page playback (hit flashes, floating numbers, bursts); only recorded when frames are wanted
+    function EV(o) { if (withFrames) evs.push(o); }
     // damage dealt to corp units, credited to the class of the stack that caused it (for the Monte Carlo tables)
     function credit(who, d) {
       const st = stacks.find(function (q) { return who.indexOf(q.id) === 0; });
@@ -408,17 +412,19 @@
       d += stN(u, 'EXPOSED');
       d = Math.max(1, d - u.def.armor);
       u.hp -= d; E(who + ' hits ' + u.id + ' ' + d + ' (' + Math.max(0, u.hp) + ')'); credit(who, d);
-      if (u.hp <= 0 && !u.dead) { u.dead = true; E(u.id + ' ' + u.kind + ' destroyed'); }
+      EV({ k: 'hit', side: 'corp', tg: u.id, at: pos(u).slice(), n: d });
+      if (u.hp <= 0 && !u.dead) { u.dead = true; E(u.id + ' ' + u.kind + ' destroyed'); EV({ k: 'kill', tg: u.id, at: pos(u).slice() }); }
     }
     function hitStack(s, base, src, who) {
       let d = base + stN(s, 'MARK'); delete s.st.MARK;
       d += stN(s, 'EXPOSED');
-      const w = Math.min(s.wall, d); s.wall -= w; d -= w;
+      const w = Math.min(s.wall, d), tot = d; s.wall -= w; d -= w;
       s.hp -= d;
+      EV({ k: 'hit', side: 'ours', tg: s.id, at: s.cell.slice(), n: tot, wall: w });
       E(who + ' hits ' + s.id + ' ' + (base) + ' wall ' + s.wall + ' hp ' + Math.max(0, s.hp));
-      if (src && s.eff.thorns > 0 && !src.dead) { src.hp -= s.eff.thorns; credit(s.id, s.eff.thorns); E(s.id + ' thorns ' + s.eff.thorns + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
+      if (src && s.eff.thorns > 0 && !src.dead) { src.hp -= s.eff.thorns; credit(s.id, s.eff.thorns); EV({ k: 'hit', side: 'corp', tg: src.id, at: pos(src).slice(), n: s.eff.thorns, thorns: 1 }); E(s.id + ' thorns ' + s.eff.thorns + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
       if (src && stN(s, 'THORNS') > 0 && !src.dead) { src.hp -= stN(s, 'THORNS'); credit(s.id, stN(s, 'THORNS')); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
-      if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); }
+      if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); EV({ k: 'broke', tg: s.id, at: s.cell.slice() }); }
     }
     function dmgOf(att, base) { return Math.max(1, base - stN(att, 'WEAKENED')); }
     function unitsNear(c, n) {
@@ -430,7 +436,8 @@
       frames.push({ t: tick, units: units.filter(function (u) { return u.in && !u.dead && !u.pulled; }).map(function (u) {
         return { id: u.id, kind: u.kind, x: pos(u)[0], y: pos(u)[1], hp: u.hp, maxHp: u.maxHp, st: Object.keys(u.st).join(',') }; }),
         stacks: stacks.map(function (s) { return { id: s.id, hp: s.hp, maxHp: s.maxHp, wall: s.wall, wallMax: s.eff.wallMax, out: s.out }; }),
-        pulls: S.pulls });
+        pulls: S.pulls, hq: S.hq, ev: evs });
+      evs = [];
     }
 
     while (tick < LEVERS.maxTicks) {
@@ -439,7 +446,7 @@
       for (const ent of liveUnits().concat(liveStacks())) {
         const v = stN(ent, 'VIRUS');
         if (v > 0) {
-          ent.hp -= v; E(ent.id + ' VIRUS ' + v);
+          ent.hp -= v; E(ent.id + ' VIRUS ' + v); EV({ k: 'hit', side: ent.def ? 'corp' : 'ours', tg: ent.id, at: (ent.def ? pos(ent) : ent.cell).slice(), n: v, virus: 1 });
           if (ent.hp <= 0) { if (ent.def) { ent.dead = true; E(ent.id + ' destroyed'); } else { ent.out = true; ent.wall = 0; E(ent.id + ' BROKEN'); } }
         }
         for (const nm of STATUS_TIMED) if (ent.st[nm]) { ent.st[nm].t--; if (ent.st[nm].t <= 0) delete ent.st[nm]; }
@@ -478,7 +485,7 @@
             else {
               const room = o.maxHp - o.hp, a = Math.min(room, amt); o.hp += a;
               if (s.eff.healsWalls && amt - a > 0) o.wall = Math.min(o.eff.wallMax, o.wall + amt - a);
-              E(s.id + ' heals ' + o.id + ' ' + amt);
+              E(s.id + ' heals ' + o.id + ' ' + amt); EV({ k: 'heal', tg: o.id, at: o.cell.slice(), n: amt });
               if (s.eff.cure && o.st.JAM) { delete o.st.JAM; E(o.id + ' unjammed'); }
             }
           }
@@ -516,7 +523,7 @@
             .sort(function (a, b) { return (b.maxHp - b.hp) - (a.maxHp - a.hp) || (a.id < b.id ? -1 : 1); })[0];
           if (c) {
             if (c.st.TOXIN) { delete c.st.TOXIN; c.hp -= D.heal; E(u.id + ' toxin heal hurts ' + c.id); if (c.hp <= 0) { c.dead = true; E(c.id + ' destroyed'); } }
-            else { c.hp = Math.min(c.maxHp, c.hp + D.heal); E(u.id + ' heals ' + c.id + ' ' + D.heal); }
+            else { c.hp = Math.min(c.maxHp, c.hp + D.heal); E(u.id + ' heals ' + c.id + ' ' + D.heal); EV({ k: 'heal', tg: c.id, at: pos(c).slice(), n: D.heal }); }
           }
         }
         if (D.statusEvery) {
@@ -555,7 +562,7 @@
         const nx = u.path[u.i + 1];
         if (liveStacks().some(function (s) { return eq(s.cell, nx) && s.wall > 0; })) { u.mv = u.def.moveEvery; continue; }
         u.i++; u.mv = 0;
-        if (u.i === u.path.length - 1) { u.pulled = true; pullsThis++; S.pulls++; S.hq = Math.max(0, S.hq - 1); E(u.id + ' ' + u.kind + ' PULLS INTEL at ' + key(pos(u)) + ' (pulls ' + S.pulls + ')'); }
+        if (u.i === u.path.length - 1) { u.pulled = true; pullsThis++; S.pulls++; S.hq = Math.max(0, S.hq - 1); E(u.id + ' ' + u.kind + ' PULLS INTEL at ' + key(pos(u)) + ' (pulls ' + S.pulls + ')'); EV({ k: 'pull', tg: u.id, at: pos(u).slice() }); }
       }
       frame();
       const left = units.some(function (u) { return !u.dead && !u.pulled; });
@@ -573,6 +580,11 @@
   function endWave(S) {
     const H = HEATS[S.heat];
     S.wave++;
+    S.returned = [];
+    // a broken stack comes back at the wave break (not out for the raid): brokenReturnPct of its max HP, no statuses
+    for (const s of S.stacks) if (s.out) {
+      s.out = false; s.hp = Math.max(1, Math.ceil(s.maxHp * LEVERS.brokenReturnPct / 100)); s.wall = 0; s.st = {}; s.timer = 0; S.returned.push(s.id);
+    }
     if (S.pulls >= LEVERS.pullsToFall) { S.phase = 'over'; S.result = { held: false, fell: true, pulls: S.pulls, hq: S.hq }; return; }
     if (S.hq <= 0) { S.phase = 'over'; S.result = { held: false, fell: true, lost: true, pulls: S.pulls, hq: S.hq }; return; }
     if (S.wave >= LEVERS.waves) { S.phase = 'over'; S.result = { held: S.pulls === 0, fell: false, pulls: S.pulls, hq: S.hq }; return; }
@@ -682,6 +694,40 @@
     }
   }
 
+  // ------------------------------------------------------------------ stats shown to the player (corp included)
+  /** Every stat of a corp unit kind at a Heat, as numbers plus one status line. */
+  function unitStats(kind, heat) {
+    const D = UNITS[kind], st = [];
+    if (D.heal) st.push('heals ' + D.heal + ' every ' + D.healEvery + ' tick' + (D.healEvery > 1 ? 's' : ''));
+    if (D.statusEvery) st.push((kind === 'J' && heat >= LEVERS.jammerHaywireHeat ? 'HAYWIRE' : D.status) + ' every ' + D.statusEvery + ' ticks');
+    if (kind === 'S' && heat >= LEVERS.shieldCorrodeHeat) st.push('CORRODE on the wall it hits');
+    if (D.dmg === 0) st.push('chips a blocking wall ' + LEVERS.wallBreakDmg);
+    return { name: D.name, hp: Math.ceil(D.hp * LEVERS.heatMult[heat]), dmg: D.dmg, armor: D.armor, moveEvery: D.moveEvery, cls: D.cls, status: st.join('; ') || 'none' };
+  }
+  /** Incoming wave totals: units, total HP, damage per tick (sum of the units' damage). No outcome is predicted. */
+  function waveSummary(S, w) {
+    const u = wavePlan(S, w == null ? S.wave : w);
+    return { n: u.length, hp: u.reduce(function (a, q) { return a + q.hp; }, 0), dmg: u.reduce(function (a, q) { return a + UNITS[q.kind].dmg; }, 0) };
+  }
+  /** Our placed stacks: damage per tick (ATTACK value x hit damage), total wall, total HP. */
+  function stackSummary(S) {
+    computeEff(S);
+    const r = { dmg: 0, walls: 0, hp: 0, placed: 0 };
+    for (const s of S.stacks) if (s.cell && !s.out) { r.placed++; r.dmg += s.eff.v.ATTACK * LEVERS.attackDmg; r.walls += s.eff.wallMax; r.hp += s.hp; }
+    return r;
+  }
+  /** Threat overlay: for each cell, how many units of the next wave walk through it (a unit counts once per cell). */
+  function threat(S, w) {
+    const t = {};
+    for (const u of wavePlan(S, w == null ? S.wave : w)) {
+      const seen = {};
+      for (const c of u.path) { const k = key(c); if (!seen[k]) { seen[k] = 1; t[k] = (t[k] || 0) + 1; } }
+    }
+    return t;
+  }
+  /** Bucket of a threat count for the tint: 0 none, 1 = 1-2, 2 = 3-4, 3 = 5+. */
+  function threatBucket(n) { return n <= 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : 3; }
+
   // ------------------------------------------------------------------ text board (CLI)
   function renderBoard(S) {
     const B = board(S.layout), rows = [];
@@ -726,5 +772,6 @@
     carLegalAt: carLegalAt, renderBoard: renderBoard, computeEff: computeEff, playWave: playWave, endWave: endWave,
     applyStatus: applyStatus, opById: opById, pendingTalents: pendingTalents, opReach: opReach, sumPieces: sumPieces,
     splitOptions: splitOptions, hashLog: hashLog, layouts: LAY, spots: spots, endsAtFirstSpot: endsAtFirstSpot,
-    waveRoads: waveRoads, talentOptions: talentOptions };
+    waveRoads: waveRoads, talentOptions: talentOptions, unitStats: unitStats, waveSummary: waveSummary,
+    stackSummary: stackSummary, threat: threat, threatBucket: threatBucket };
 });

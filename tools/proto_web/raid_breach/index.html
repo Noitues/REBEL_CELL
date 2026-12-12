@@ -32,6 +32,13 @@
   .tag { display:inline-block; padding:0 5px; border-radius:3px; background:#17304d; color:var(--ink); font-size:12px; margin-right:3px; }
   #info { min-height:3.6em; color:var(--ink); }
   #log { max-height:170px; overflow:auto; font:12px/1.3 ui-monospace, Consolas, monospace; color:var(--dim); white-space:pre-wrap; }
+  .fh { animation:fh var(--tk,.45s) ease-out forwards; transform-box:fill-box; transform-origin:center; }
+  .fl { animation:flt var(--tk,.45s) ease-out forwards; }
+  .pb { animation:pb var(--tk,.45s) ease-out forwards; transform-box:fill-box; transform-origin:center; }
+  @keyframes fh { from { opacity:.95; transform:scale(.6); } to { opacity:0; transform:scale(1.25); } }
+  @keyframes flt { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-16px); } }
+  @keyframes pb { from { opacity:.95; transform:scale(.5); } to { opacity:0; transform:scale(2.4); } }
+  .sum { font-size:13px; margin:2px 0; } .sum b { color:var(--ink); }
   .bad { color:var(--hot); } .good { color:var(--ok); }
   small { color:var(--dim); }
 </style>
@@ -48,15 +55,15 @@
 </header>
 <main>
   <div id="boardwrap"><svg id="board" viewBox="0 0 552 552"></svg>
-    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Hover anything for its stats. Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
-    <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span></div></div>
+    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Press Escape to deselect. Hover anything for its stats. Orange tint on the road = how many of the next wave's units walk through that cell. Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
+    <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span><span><i style="background:#ff9a3c33;border-color:#ff9a3c"></i>threat: 1-2 units</span><span><i style="background:#ff9a3c77;border-color:#ff9a3c"></i>3-4</span><span><i style="background:#ff5a3ccc;border-color:#ff5a3c"></i>5+ (hover a cell for its count)</span></div></div>
   </div>
   <div id="side">
     <div class="box" id="status"></div>
     <div class="box" id="bonuses"></div>
     <div class="box"><h2>Defenders</h2><div id="crew"></div></div>
     <div class="box"><h2>Next wave</h2><div id="wave"></div></div>
-    <div class="box"><button class="go" id="send">Send wave</button> <label><input type="checkbox" id="fast"> instant playback</label></div>
+    <div class="box"><button class="go" id="send">Send wave</button> <label><input type="checkbox" id="x2"> 2x speed</label> <label><input type="checkbox" id="fast"> instant playback</label></div>
     <div class="box"><h2>Hover</h2><div id="info">-</div></div>
     <div class="box"><h2>Log</h2><div id="log"></div></div>
   </div>
@@ -105,6 +112,8 @@
   }
   function drawBoard() {
     const B = Sim.board(S.layout), hl = highlights(), out = [], live = Sim.spots(S.layout, S.shifted);
+    Sim.computeEff(S);
+    const th = (S.phase !== 'over' && !anim) ? Sim.threat(S) : {};
     function isSpot(x, y) { return live.some(function (p) { return p[0] === x && p[1] === y; }); }
     out.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="context-stroke"/></marker>' +
       '<pattern id="lot" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#000"/><path d="M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6" stroke="#2c2c2c" stroke-width="1.5"/></pattern>' +
@@ -125,6 +134,8 @@
       if (k === '=') out.push('<rect x="' + (px + 4) + '" y="' + (py + 1) + '" width="' + (CS - 8) + '" height="' + (CS - 2) + '" fill="url(#stripe)" stroke="#e8f0ff" stroke-width="1.5" pointer-events="none"/>');
       if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#9aa7bb" font-size="11" pointer-events="none">in</text>');
       const hk = x + ',' + y;
+      const tb = Sim.threatBucket(th[hk] || 0);
+      if (tb > 0) out.push('<rect data-threat="' + th[hk] + '" x="' + (px + 1) + '" y="' + (py + 1) + '" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="' + ['', '#ff9a3c33', '#ff9a3c77', '#ff5a3ccc'][tb] + '" pointer-events="none"/>');
       if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c033" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
       if (hl.stack[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff9a3c33" stroke="#ff9a3c" stroke-width="2" pointer-events="none"/>');
       if (hl.car[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
@@ -159,32 +170,59 @@
     }
     for (const s of S.stacks) if (s.cell) out.push(stackGlyph(s));
     if (S.car) out.push('<g pointer-events="none"><text x="' + (S.car[0] * CS + CS / 2) + '" y="' + (S.car[1] * CS + CS / 2 + 6) + '" text-anchor="middle" font-size="22">&#x1F525;</text></g>');
-    // animated units
-    if (anim && anim.frame) for (const u of anim.frame.units) {
-      const px = u.x * CS + CS / 2, py = u.y * CS + CS / 2, w = Math.max(0, Math.min(1, u.hp / u.maxHp));
-      out.push('<g pointer-events="none"><path d="M' + px + ' ' + (py - 15) + ' l15 15 l-15 15 l-15 -15z" fill="#4a3a0a" stroke="#ffc94a" stroke-width="2"/>' +
-        '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#ffc94a">' + u.kind + '</text>' +
-        '<rect x="' + (px - 14) + '" y="' + (py + 14) + '" width="28" height="3" fill="#2a2a2a"/><rect x="' + (px - 14) + '" y="' + (py + 14) + '" width="' + (28 * w) + '" height="3" fill="#ffc94a"/></g>');
+    // animated units: HP bar on each (green, amber, red), then this tick's events (hit flash, floating number, pull burst, kill, break)
+    if (anim && anim.frame) {
+      for (const u of anim.frame.units) {
+        const px = u.x * CS + CS / 2, py = u.y * CS + CS / 2, w = Math.max(0, Math.min(1, u.hp / u.maxHp));
+        out.push('<g pointer-events="none"><path d="M' + px + ' ' + (py - 15) + ' l15 15 l-15 15 l-15 -15z" fill="#4a3a0a" stroke="#ffc94a" stroke-width="2"/>' +
+          '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#ffc94a">' + u.kind + '</text>' + bar(px - 15, py + 15, 30, 4, w, '#ffc94a') + '</g>');
+      }
+      const tk = 'style="--tk:' + anim.ms + 'ms"', cnt = {};
+      for (const e of anim.frame.ev || []) {
+        const cx = e.at[0] * CS + CS / 2, cy = e.at[1] * CS + CS / 2, ck = e.at[0] + ',' + e.at[1], j = (cnt[ck] = (cnt[ck] || 0) + 1) - 1;
+        if (e.k === 'hit') {
+          const col = e.side === 'ours' ? '#ff4d4d' : '#ffffff';
+          out.push('<circle class="fh" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="19" fill="' + col + '" fill-opacity=".45" stroke="' + col + '" stroke-width="2" pointer-events="none"/>' +
+            '<text class="fl" ' + tk + ' x="' + (cx + (j % 2 ? 12 : -12)) + '" y="' + (cy - 8 - 8 * Math.floor(j / 2)) + '" text-anchor="middle" font-size="14" font-weight="800" fill="' + (e.side === 'ours' ? '#ff8a8a' : '#fff4c2') + '" stroke="#000" stroke-width=".6" pointer-events="none">-' + e.n + '</text>');
+        } else if (e.k === 'heal') {
+          out.push('<text class="fl" ' + tk + ' x="' + cx + '" y="' + (cy - 8 - 8 * j) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#7dffa0" stroke="#000" stroke-width=".5" pointer-events="none">+' + e.n + '</text>');
+        } else if (e.k === 'pull') {
+          out.push('<circle class="pb" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="20" fill="#c78bff" fill-opacity=".5" stroke="#e7d2ff" stroke-width="3" pointer-events="none"/>' +
+            '<text class="fl" ' + tk + ' x="' + cx + '" y="' + (cy - 14) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#e7d2ff" pointer-events="none">PULL, HQ -1</text>');
+        } else if (e.k === 'kill') {
+          out.push('<circle class="fh" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="17" fill="none" stroke="#ffc94a" stroke-width="3" pointer-events="none"/>');
+        } else if (e.k === 'broke') {
+          out.push('<circle class="pb" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="18" fill="#ff4d4d" fill-opacity=".4" stroke="#ff4d4d" stroke-width="3" pointer-events="none"/>' +
+            '<text class="fl" ' + tk + ' x="' + cx + '" y="' + (cy - 14) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#ff8a8a" pointer-events="none">BROKEN</text>');
+        }
+      }
     }
     $('board').innerHTML = out.join('');
   }
+  // a bar: track plus fill; the fill goes amber under half and red under a quarter when hpColor is set
+  function bar(x, y, w, h, f, col) {
+    f = Math.max(0, Math.min(1, f));
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#111" stroke="#000" stroke-width=".6"/><rect x="' + x + '" y="' + y + '" width="' + (w * f) + '" height="' + h + '" fill="' + col + '"/>';
+  }
   function stackGlyph(s) {
     const fr = anim && anim.frame ? anim.frame.stacks.find(function (q) { return q.id === s.id; }) : null;
-    const hp = fr ? fr.hp : s.hp, wall = fr ? fr.wall : 0, wmax = fr ? fr.wallMax : 0, out = fr ? fr.out : s.out;
-    const px = s.cell[0] * CS, py = s.cell[1] * CS, i = opIndex(s.op);
+    const hp = fr ? fr.hp : s.hp, wmax = fr ? fr.wallMax : (s.eff ? s.eff.wallMax : 0), wall = fr ? fr.wall : wmax, out = fr ? fr.out : s.out;
+    const px = s.cell[0] * CS, py = s.cell[1] * CS, i = opIndex(s.op), f = Math.max(0, hp) / s.maxHp;
     const lab = Object.keys(s.pieces).filter(function (t) { return s.pieces[t]; }).map(function (t) { return TL[t] + s.pieces[t]; }).join('');
-    let g = '<g pointer-events="none" opacity="' + (out ? 0.35 : 1) + '"><rect x="' + (px + 6) + '" y="' + (py + 8) + '" width="' + (CS - 12) + '" height="' + (CS - 16) + '" rx="6" fill="#16463d" stroke="#e8fff8" stroke-width="2" transform="rotate(-3 ' + (px + CS / 2) + ' ' + (py + CS / 2) + ')"/>' +
-      '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#e8fff8">' + (s.slot ? 'ABCDE'[i] : 'abcde'[i]) + ' ' + lab + '</text>' +
-      '<rect x="' + (px + 8) + '" y="' + (py + CS - 13) + '" width="' + (CS - 16) + '" height="3" fill="#222"/><rect x="' + (px + 8) + '" y="' + (py + CS - 13) + '" width="' + ((CS - 16) * Math.max(0, hp) / s.maxHp) + '" height="3" fill="#7dffa0"/>';
-    if (wmax > 0 && wall > 0) g += '<rect x="' + (px + 3) + '" y="' + (py + 3) + '" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#6ab7ff" stroke-width="' + (1 + 3 * wall / wmax) + '"/>';
+    let g = '<g pointer-events="none" opacity="' + (out ? 0.55 : 1) + '"><rect x="' + (px + 6) + '" y="' + (py + 6) + '" width="' + (CS - 12) + '" height="' + (CS - 22) + '" rx="6" fill="' + (out ? '#3a3f45' : '#16463d') + '" stroke="' + (out ? '#8a8f95' : '#e8fff8') + '" stroke-width="2" transform="rotate(-3 ' + (px + CS / 2) + ' ' + (py + CS / 2) + ')"/>' +
+      '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 - 3) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (out ? '#aaa' : '#e8fff8') + '">' + (s.slot ? 'ABCDE'[i] : 'abcde'[i]) + ' ' + lab + '</text>';
+    if (out) g += '<path d="M' + (px + 14) + ' ' + (py + 6) + ' l6 9 l-5 5 l7 8 M' + (px + 30) + ' ' + (py + 6) + ' l-5 8 l6 6" fill="none" stroke="#101418" stroke-width="2"/>';
+    if (wmax > 0) g += bar(px + 5, py + CS - 17, CS - 10, 3, wall / wmax, '#6ab7ff');
+    g += bar(px + 5, py + CS - 12, CS - 10, 4, f, out ? '#555' : f > 0.5 ? '#7dffa0' : f > 0.25 ? '#ffc94a' : '#ff4d4d');
     return g + '</g>';
   }
 
   // ---------------------------------------------------------------- panel
   function pieceText(p) { return Object.keys(p).filter(function (t) { return p[t]; }).map(function (t) { return '<span class="tag" style="color:' + TCOL[t] + '">' + t + ' x' + p[t] + '</span>'; }).join('') || '<small>empty</small>'; }
+  function hqText(hq, pulls) { return '<b>HQ ' + hq + '/' + LV.hqMax + '</b> &nbsp; pulls <b class="' + (pulls ? 'bad' : 'good') + '">' + pulls + '/' + LV.pullsToFall + '</b>'; }
   function drawPanel() {
     const r = S.result;
-    $('status').innerHTML = '<b>HQ ' + S.hq + '/' + LV.hqMax + '</b> &nbsp; pulls <b class="' + (S.pulls ? 'bad' : 'good') + '">' + S.pulls + '/' + LV.pullsToFall + '</b> &nbsp; credits ' + S.credits + ' &nbsp; ' +
+    $('status').innerHTML = '<span id="hqlive">' + hqText(S.hq, S.pulls) + '</span> &nbsp; credits ' + S.credits + ' &nbsp; ' +
       (S.phase === 'over' ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
       (S.sit ? '<br><small>Sit-out ' + S.sit.cls + ' L' + S.sit.lv + ' helps: stacks with ' + Sim.CLASSES[S.sit.cls].main + ' get +' + LV.helpBonus + '.</small>' : '') +
       (S.closed ? '<br><small class="bad">Boss closed road ' + S.closed + ': its routes are redrawn.</small>' : '') + (S.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
@@ -205,7 +243,14 @@
     $('crew').innerHTML = crew.join('');
     const w = [];
     if (S.phase !== 'over') {
-      for (const u of Sim.wavePlan(S, S.wave)) w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + Sim.UNITS[u.kind].name + ' HP ' + u.hp + ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
+      const ws = Sim.waveSummary(S), ks = Sim.stackSummary(S);
+      w.push('<div class="sum">incoming: <b>' + ws.n + '</b> units, total HP <b>' + ws.hp + '</b>, damage per tick <b>' + ws.dmg + '</b></div>' +
+        '<div class="sum">your stacks: damage per tick <b>' + ks.dmg + '</b>, walls <b>' + ks.walls + '</b>, HP <b>' + ks.hp + '</b> <small>(' + ks.placed + ' placed)</small></div>');
+      for (const u of Sim.wavePlan(S, S.wave)) {
+        const st = Sim.unitStats(u.kind, S.heat);
+        w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + st.name + ' HP ' + u.hp + ', damage ' + st.dmg + '/tick, speed 1 cell per ' + st.moveEvery + ' tick' + (st.moveEvery > 1 ? 's' : '') + ', armor ' + st.armor + ', status: ' + esc(st.status) +
+          ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
+      }
       for (let k = S.wave + 1; k < LV.waves; k++) w.push('<small>wave ' + (k + 1) + ': about ' + Sim.waveCount(S, k) + ' units (shown exactly when it is next)</small>');
     }
     $('wave').innerHTML = w.join('<br>') || '<small>-</small>';
@@ -226,14 +271,22 @@
     if (op) { sel.op = op.id; sel.stack = null; render(); return true; }
     return false;
   }
+  // after a placement click: move on to the defender's next unplaced stack; with none left the selection clears (perches stop glowing)
   function nextUnplaced() {
     sel.stack = null;
     const o = S.crew.find(function (q) { return q.id === sel.op; });
     if (!o || !o.perch) return;
     const s = S.stacks.find(function (q) { return q.op === o.id && !q.cell && !q.out && Sim.sumPieces(q.pieces); });
-    if (s) sel.stack = s.id;
+    if (s) sel.stack = s.id; else sel.op = null;
   }
-  function selectOp(id) { sel.op = id; sel.stack = null; sel.car = false; nextUnplaced(); render(); }
+  function deselect() { sel = { op: null, stack: null, car: false }; render(); }
+  function selectOp(id) {
+    sel.op = id; sel.stack = null; sel.car = false;
+    const o = S.crew.find(function (q) { return q.id === id; });
+    const s = o && o.perch ? S.stacks.find(function (q) { return q.op === o.id && !q.cell && !q.out && Sim.sumPieces(q.pieces); }) : null;
+    if (s) sel.stack = s.id;
+    render();
+  }
   function selectStack(id) { const s = S.stacks.find(function (q) { return q.id === id; }); sel.op = s.op; sel.stack = id; sel.car = false; render(); }
   function applyText(t) { const m = find(function (q) { return q.text === t; }); if (!m) { $('msg').textContent = 'not legal: ' + t; return false; } doMove(m); if (m.kind === 'car') sel.car = false; sel.stack = null; render(); return true; }
 
@@ -247,16 +300,18 @@
       logLines = logLines.concat(r.log.filter(function (l) { return /destroyed|BROKEN|PULLS|timeout/.test(l); }));
       logLines.push('wave ' + wn + ': ' + r.pulls + ' pull(s). Total ' + S.pulls + ', HQ ' + S.hq + '.');
       if (S.phase === 'over') logLines.push('RAID OVER: ' + (S.result.fell ? 'site fell' : S.result.held ? 'held, no pulls' : 'held with ' + S.result.pulls + ' pull(s)'));
+      if (S.phase !== 'over' && S.returned && S.returned.length) logLines.push('back at ' + LV.brokenReturnPct + '% HP: ' + S.returned.join(', '));
       sel.stack = null; render();
     };
     if ($('fast').checked || !r.frames.length) { finish(); return; }
-    anim = { frames: r.frames, i: 0, frame: r.frames[0] };
+    const ms = $('x2').checked ? LV.playMsFast : LV.playMs;
+    anim = { frames: r.frames, i: 0, frame: r.frames[0], ms: ms };
     const step = function () {
       if (!anim) return;
-      anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t;
+      anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t; $('hqlive').innerHTML = hqText(anim.frame.hq, anim.frame.pulls);
       anim.i++;
-      if (anim.i >= anim.frames.length) { setTimeout(function () { $('msg').textContent = ''; finish(); }, 450); return; }
-      setTimeout(step, 320);
+      if (anim.i >= anim.frames.length) { setTimeout(function () { $('msg').textContent = ''; finish(); }, ms); return; }
+      setTimeout(step, ms);
     };
     drawPanel(); step();
   }
@@ -266,10 +321,11 @@
     const names = { '.': 'road', I: 'intel spot (the first unit to reach it pulls intel)', E: 'entry road', ':': 'alley (only single-type corp units; our stacks may stand here)', '=': 'overpass (units stay on it until its ends; no stack can stand here)', '#': 'central-block roof', o: 'facing-block roof', ' ': 'open lot (nothing)' };
     const isLive = Sim.spots(S.layout, S.shifted).some(function (p) { return eq(p, c); });
     out.push('(' + x + ',' + y + ') ' + (isLive ? names.I : k === 'I' ? 'road (the boss moved this intel spot)' : names[k]) + (B.perches.some(function (p) { return eq(p, c); }) ? ', PERCH' : ''));
+    if (S.phase !== 'over' && !anim) { const tn = Sim.threat(S)[key(c)] || 0; if (tn) out.push('next wave: ' + tn + ' unit' + (tn > 1 ? 's' : '') + ' walk through this cell'); }
     const st = stackAt(c), op = opAt(c);
     if (op) out.push('defender ' + op.cls + ' L' + op.lv + ': buffs stacks within reach ' + Sim.opReach(op));
     if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
-    if (anim && anim.frame) for (const u of anim.frame.units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + (u.st ? ', status ' + u.st : '')); }
+    if (anim && anim.frame) for (const u of anim.frame.units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + '/tick, speed 1 cell per ' + U.moveEvery + ' tick(s)' + (u.st ? ', status ' + u.st : '')); }
     return out.join('<br>');
   }
 
@@ -296,9 +352,10 @@
       if (t.getAttribute('data-move')) { applyText(t.getAttribute('data-move')); return; }
       if (t.id === 'carbtn') { sel.car = !sel.car; sel.stack = null; render(); }
     });
+    if (document.addEventListener) document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape') deselect(); });
     newRaid();
   }
-  window.__breach = { state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send,
+  window.__breach = { state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send, deselect: deselect,
     newRaid: newRaid, sel: function () { return sel; }, busy: function () { return !!anim; }, describe: describe };
   wire();
 })();
