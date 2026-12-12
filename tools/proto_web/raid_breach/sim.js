@@ -1,0 +1,643 @@
+// Breach raid prototype: the rules. Pure, deterministic, no DOM. UMD: Node require() and a browser <script>.
+// Every number is in LEVERS / UNITS / CLASSES / HEATS below.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./layouts.js'));
+  else root.BreachSim = factory(root.BreachLayouts);
+})(this, function (LAY) {
+  'use strict';
+
+  // ------------------------------------------------------------------ levers
+  const LEVERS = {
+    hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 80,
+    stackBaseHp: 4, stackHpPerPiece: 2,
+    attackDmg: 2,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
+    wallPerDefend: 6, wallRegen: 1, healPerValue: 2,
+    statusInterval: 3, hackerInterval: 2, statusDur: 3, jamMax: 3,
+    level5Mult: 1.5, helpBonus: 1,
+    perchReach: 1,
+    creditsDefault: 7, botCost: 4, boostCost: 3, carCost: 3, boostAmount: 1,
+    wallBreakDmg: 1,       // Medic / Jammer (no attack) chip a blocking wall for this much (prevents dead stalls)
+    mark: 1, virus: 1, thornsBase: 1, wallTalent: 3, thornsTalent: 1,
+    heatMult: { 25: 1.0, 50: 1.2, 75: 1.4, 100: 1.6 },
+    defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
+    crewLevels: { 25: [1, 2], 50: [2, 3], 75: [2, 4], 100: [3, 5] }
+  };
+  const TYPES = ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'];
+  // Corp units. cls: 'small' may use alleys, 'big' may not, 'boss' ignores the alley rule.
+  const UNITS = {
+    B: { name: 'Breacher', types: ['ATTACK'], hp: 6, dmg: 2, armor: 0, moveEvery: 1, cls: 'small' },
+    S: { name: 'Shield', types: ['DEFEND'], hp: 12, dmg: 1, armor: 1, moveEvery: 2, cls: 'small' },
+    M: { name: 'Medic drone', types: ['HEAL'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, cls: 'small', heal: 2, healEvery: 1 },
+    J: { name: 'Jammer', types: ['STATUS'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, cls: 'small', statusEvery: 3, status: 'JAM' },
+    T: { name: 'Tank', types: ['ATTACK', 'DEFEND'], hp: 18, dmg: 3, armor: 1, moveEvery: 2, cls: 'big' },
+    X: { name: 'Boss', types: ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'], hp: 60, dmg: 3, armor: 1, moveEvery: 2, cls: 'boss',
+         heal: 2, healEvery: 2, statusEvery: 3, status: 'CORRODE' }
+  };
+  // Operative classes: kit per level, buff on stacks in reach, the two talents (pick 1 of 2 at level 2 and again at 4).
+  const CLASSES = {
+    GUNNER: { main: 'ATTACK', kit: { ATTACK: 2 }, l3: 'ATTACK', talents: ['reach', 'mark'] },
+    SAPPER: { main: 'DEFEND', kit: { DEFEND: 1, ATTACK: 1 }, l3: 'DEFEND', talents: ['wall', 'thorns'] },
+    FIXER: { main: 'HEAL', kit: { HEAL: 1, DEFEND: 1 }, l3: 'HEAL', talents: ['cure', 'heal'] },
+    HACKER: { main: 'STATUS', kit: { STATUS: 1, ATTACK: 1 }, l3: 'STATUS', talents: ['virus', 'double'] }
+  };
+  const CLASS_ORDER = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER'];
+  // Authored strike profile per Heat mark: roads used, and the 3 waves (unit letters, spawn order).
+  const HEATS = {
+    25: { roads: ['A'], waves: ['BBB', 'BBBB', 'BBBBS'] },
+    50: { roads: ['A', 'B'], waves: ['BBBBM', 'BBBBJS', 'BBBBMJS'] },
+    75: { roads: ['A', 'B'], waves: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'] },
+    100: { roads: ['A', 'B', 'C'], waves: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'],
+           closeAfterWave: 1, moveIntelAfterWave: 2 }
+  };
+  const STATUS_TIMED = ['EXPOSED', 'WEAKENED', 'VIRUS', 'CORRODE', 'HAYWIRE'];
+  const STATUSES = ['JAM', 'MARK', 'EXPOSED', 'WEAKENED', 'VIRUS', 'TOXIN', 'CORRODE', 'HAYWIRE', 'THORNS'];
+
+  // ------------------------------------------------------------------ small helpers
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function cheb(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); }
+  function eq(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
+  function key(c) { return c[0] + ',' + c[1]; }
+  function hashLog(h, lines) {
+    for (const l of lines) for (let i = 0; i < l.length; i++) { h ^= l.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function sumPieces(p) { let n = 0; for (const t of TYPES) n += p[t] || 0; return n; }
+
+  // ------------------------------------------------------------------ board
+  const boardCache = {};
+  function board(layoutId) {
+    if (boardCache[layoutId]) return boardCache[layoutId];
+    const L = LAY.LAYOUTS[layoutId];
+    if (!L) throw new Error('unknown layout ' + layoutId);
+    const h = L.rows.length, w = L.rows[0].length;
+    const B = { id: layoutId, layout: L, w: w, h: h };
+    B.ch = function (c) { return (c[0] < 0 || c[1] < 0 || c[0] >= w || c[1] >= h) ? '' : L.rows[c[1]][c[0]]; };
+    B.isGround = function (c) { const k = B.ch(c); return k === '.' || k === 'I' || k === 'E'; };
+    B.isWalk = function (c) { const k = B.ch(c); return k === '.' || k === 'I' || k === 'E' || k === ':' || k === '='; };
+    B.isRoof = function (c) { const k = B.ch(c); return k === '#' || k === 'o'; };
+    B.overpassExit = function (c) {
+      if (B.ch(c) !== '=') return null;
+      const ns = [];
+      for (const d of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const n = [c[0] + d[0], c[1] + d[1]]; if (B.ch(n) === '=') ns.push(n); }
+      if (ns.length !== 1) return null;
+      return [c[0] + (c[0] - ns[0][0]), c[1] + (c[1] - ns[0][1])];
+    };
+    B.entries = []; B.intel = []; B.perches = []; B.stackCells = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = [x, y], k = B.ch(c);
+      if (k === 'E') B.entries.push(c);
+      if (k === 'I') B.intel.push(c);
+      if (B.isGround(c) && k !== 'E' || k === ':') B.stackCells.push(c);
+      if (B.isRoof(c)) {
+        let adj = false;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && B.isWalk([x + dx, y + dy])) adj = true;
+        if (adj) B.perches.push(c);
+      }
+    }
+    boardCache[layoutId] = B;
+    return B;
+  }
+  // may a unit of class cls step a -> b
+  function stepOk(B, a, b, cls) {
+    if (!B.isWalk(a) || !B.isWalk(b)) return false;
+    const ca = B.ch(a), cb = B.ch(b);
+    if ((ca === ':' || cb === ':') && cls === 'big') return false;
+    const oa = ca === '=', ob = cb === '=';
+    if (oa && ob) return true;
+    if (!oa && !ob) return true;
+    const e = oa ? a : b, g = oa ? b : a, x = B.overpassExit(e);
+    return !!x && eq(x, g);
+  }
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  function bfs(B, a, b, cls) {
+    const prev = {}; prev[key(a)] = null;
+    const q = [a];
+    for (let qi = 0; qi < q.length; qi++) {
+      const c = q[qi];
+      if (eq(c, b)) break;
+      for (const d of DIRS) {
+        const n = [c[0] + d[0], c[1] + d[1]];
+        if (key(n) in prev || !stepOk(B, c, n, cls)) continue;
+        prev[key(n)] = c; q.push(n);
+      }
+    }
+    if (!(key(b) in prev)) return null;
+    const out = []; let c = b;
+    while (c) { out.unshift(c); c = prev[key(c)]; }
+    return out;
+  }
+  function buildPath(B, entry, via, intel, cls) {
+    const pts = [entry].concat(via || [], [intel]);
+    let path = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const seg = bfs(B, pts[i - 1], pts[i], cls);
+      if (!seg) return null;
+      path = path.concat(seg.slice(1));
+    }
+    return path;
+  }
+  function shiftedIntel(L, intel) {
+    for (const p of L.intelShift) if (eq(p[0], intel)) return p[1];
+    return intel;
+  }
+  // route of road id for a class; mode 'base' | 'detour'; shifted = boss moved the intel spot
+  function routePath(layoutId, roadId, cls, mode, shifted) {
+    const B = board(layoutId), L = B.layout;
+    const r = L.routes.find(function (q) { return q.id === roadId; });
+    if (!r) return null;
+    let via = r.via;
+    if (mode === 'detour') via = (cls !== 'big' && r.detour.small) ? r.detour.small : r.detour.via;
+    else if (cls !== 'big' && r.small) via = r.small.via;
+    const intel = shifted ? shiftedIntel(L, r.intel) : r.intel;
+    return buildPath(B, r.entry, via, intel, cls);
+  }
+  // shape check used by checks.js: every step legal for the class, orthogonal, entry on the edge, ends on an intel cell
+  function routeLegal(layoutId, path, cls) {
+    const B = board(layoutId);
+    if (!path || path.length < 2) return false;
+    const e = path[0];
+    if (!(e[0] === 0 || e[1] === 0 || e[0] === B.w - 1 || e[1] === B.h - 1)) return false;
+    for (let i = 1; i < path.length; i++) {
+      if (Math.abs(path[i][0] - path[i - 1][0]) + Math.abs(path[i][1] - path[i - 1][1]) !== 1) return false;
+      if (!stepOk(B, path[i - 1], path[i], cls)) return false;
+    }
+    const last = path[path.length - 1];
+    const kinds = B.ch(last);
+    return kinds === 'I' || B.layout.intelShift.some(function (p) { return eq(p[1], last); });
+  }
+
+  // ------------------------------------------------------------------ raid state
+  function kitFor(cls, lv) {
+    const C = CLASSES[cls], k = {};
+    for (const t of Object.keys(C.kit)) k[t] = C.kit[t];
+    if (lv >= 3) k[C.l3] = (k[C.l3] || 0) + 1;
+    return k;
+  }
+  function mkStack(opId, slot, pieces) {
+    const n = sumPieces(pieces), mh = LEVERS.stackBaseHp + LEVERS.stackHpPerPiece * n;
+    return { id: opId + (slot ? 'b' : 'a'), op: opId, slot: slot, pieces: pieces, cell: null, hp: mh, maxHp: mh, wall: 0, out: false, st: {}, timer: 0 };
+  }
+  function addOp(S, op) {
+    S.crew.push(op);
+    const k = op.kit;
+    S.stacks.push(mkStack(op.id, 0, clone(k)));
+    if (op.lv >= 3) S.stacks.push(mkStack(op.id, 1, {}));
+  }
+  /** New raid. opts: heat, layout, seed, credits, hq. Crew rolled from the seed. */
+  function newRaid(opts) {
+    const heat = opts.heat, layout = opts.layout, seed = opts.seed == null ? 1 : opts.seed;
+    if (!HEATS[heat]) throw new Error('heat must be 25, 50, 75 or 100');
+    board(layout);
+    const rng = mulberry32(seed * 7919 + heat);
+    const order = CLASS_ORDER.slice();
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+    const n = LEVERS.defenders[heat], lr = LEVERS.crewLevels[heat];
+    const S = { v: 1, seed: seed, heat: heat, layout: layout, hq: opts.hq == null ? LEVERS.hqMax : opts.hq, pulls: 0,
+      wave: 0, phase: 'plan', result: null, credits: opts.credits == null ? LEVERS.creditsDefault : opts.credits,
+      bought: { bot: false, boost: null, car: false }, car: null, closed: null, shifted: false,
+      crew: [], stacks: [], sit: null, hash: 2166136261, waves: [] };
+    for (let i = 0; i <= n; i++) {
+      const cls = order[i % 4], lv = lr[0] + Math.floor(rng() * (lr[1] - lr[0] + 1));
+      const op = { id: i < n ? 'o' + (i + 1) : 'sit', cls: cls, lv: lv, talents: [], perch: null, kit: kitFor(cls, lv) };
+      if (i < n) addOp(S, op); else S.sit = { id: 'sit', cls: cls, lv: lv };
+    }
+    return S;
+  }
+  function opById(S, id) { return S.crew.find(function (o) { return o.id === id; }); }
+  function pendingTalents(op) {
+    const total = op.lv >= 4 ? 2 : (op.lv >= 2 ? 1 : 0);
+    return op.cls === 'BOT' ? 0 : total - op.talents.length;
+  }
+  function talentCount(op, name) { return op.talents.filter(function (t) { return t === name; }).length; }
+  function opReach(op) { return LEVERS.perchReach + (op.cls === 'GUNNER' ? talentCount(op, 'reach') : 0); }
+
+  // ------------------------------------------------------------------ waves
+  function wavePlan(S, w) {
+    const H = HEATS[S.heat], str = H.waves[w], B = board(S.layout);
+    const mult = LEVERS.heatMult[S.heat], units = [], perEntry = {};
+    for (let i = 0; i < str.length; i++) {
+      const kind = str[i], U = UNITS[kind], road = H.roads[i % H.roads.length];
+      const detoured = routeDetoured(S, road, U.cls);
+      const path = routePath(S.layout, road, U.cls, detoured ? 'detour' : 'base', S.shifted);
+      const ek = key(path[0]); perEntry[ek] = (perEntry[ek] || 0) + 1;
+      units.push({ id: 'u' + (i + 1), kind: kind, road: road, cls: U.cls, path: path, detoured: detoured,
+        spawn: perEntry[ek], hp: Math.ceil(U.hp * mult) });
+    }
+    return units;
+  }
+  function waveCount(S, w) { return HEATS[S.heat].waves[w].length; }
+  // does the reroute (closed road, or car) put this road on its detour for this class?
+  function routeDetoured(S, road, cls) {
+    if (S.closed === road) return true;
+    if (!S.car) return false;
+    const base = routePath(S.layout, road, cls, 'base', S.shifted);
+    if (!base || !base.some(function (c) { return eq(c, S.car); })) return false;
+    const det = routePath(S.layout, road, cls, 'detour', S.shifted);
+    return carLegalFor(det, S.car);
+  }
+  function carLegalFor(det, car) { return !!det && !det.some(function (c) { return eq(c, car); }); }
+  // a Burning Car on cell c is legal for wave w only where every unit on a road through c keeps a legal detour
+  function carLegalAt(S, c, w) {
+    const B = board(S.layout), k = B.ch(c);
+    if (k !== '.' && k !== 'I') return false;
+    const H = HEATS[S.heat], str = H.waves[w];
+    let affected = 0;
+    for (let i = 0; i < str.length; i++) {
+      const U = UNITS[str[i]], road = H.roads[i % H.roads.length];
+      if (S.closed === road) continue;
+      const base = routePath(S.layout, road, U.cls, 'base', S.shifted);
+      if (!base.some(function (q) { return eq(q, c); })) continue;
+      affected++;
+      const det = routePath(S.layout, road, U.cls, 'detour', S.shifted);
+      if (!carLegalFor(det, c) || !routeLegal(S.layout, det, U.cls)) return false;
+    }
+    return affected > 0;
+  }
+
+  // ------------------------------------------------------------------ effective stack stats
+  function computeEff(S) {
+    const sitMain = S.sit ? CLASSES[S.sit.cls].main : null;
+    for (const s of S.stacks) {
+      const op = opById(S, s.op);
+      const bonus = { ATTACK: 0, DEFEND: 0, HEAL: 0, STATUS: 0 };
+      const e = { thorns: 0, wallBonus: 0, interval: LEVERS.statusInterval, mark: 0, statusKind: 'JAM', targets: 1,
+        healsWalls: false, cure: false };
+      if (s.cell) for (const o of S.crew) {
+        if (!o.perch || o.cls === 'BOT') continue;
+        if (cheb(o.perch, s.cell) > opReach(o)) continue;
+        if (o.cls === 'GUNNER') { if (s.pieces.ATTACK) bonus.ATTACK += 1; if (talentCount(o, 'mark') && s.pieces.ATTACK) e.mark = LEVERS.mark; }
+        if (o.cls === 'SAPPER' && s.pieces.DEFEND) {
+          e.thorns += LEVERS.thornsBase + LEVERS.thornsTalent * talentCount(o, 'thorns');
+          e.wallBonus += LEVERS.wallTalent * talentCount(o, 'wall');
+        }
+        if (o.cls === 'FIXER' && s.pieces.HEAL) {
+          bonus.HEAL += 1 + talentCount(o, 'heal'); e.healsWalls = true; if (talentCount(o, 'cure')) e.cure = true;
+        }
+        if (o.cls === 'HACKER' && s.pieces.STATUS) {
+          e.interval = LEVERS.hackerInterval;
+          if (talentCount(o, 'virus')) e.statusKind = 'VIRUS';
+          if (talentCount(o, 'double')) e.targets = 2;
+        }
+      }
+      if (sitMain) bonus[sitMain] += 1;
+      if (S.bought.boost) bonus[S.bought.boost] += LEVERS.boostAmount;
+      const v = {};
+      for (const t of TYPES) {
+        let n = s.pieces[t] || 0;
+        if (n > 0) { n += bonus[t]; if (op && op.lv >= 5) n = Math.ceil(n * LEVERS.level5Mult); } else n = 0;
+        v[t] = n;
+      }
+      e.v = v;
+      e.wallMax = v.DEFEND > 0 ? LEVERS.wallPerDefend * v.DEFEND + e.wallBonus : 0;
+      s.eff = e;
+    }
+  }
+
+  // ------------------------------------------------------------------ the wave
+  function applyStatus(ent, name, n, dur) {
+    if (!STATUSES.includes(name)) throw new Error('unknown status ' + name);
+    const cur = ent.st[name];
+    if (name === 'JAM') ent.st.JAM = { n: Math.min(LEVERS.jamMax, (cur ? cur.n : 0) + n) };
+    else if (name === 'MARK') ent.st.MARK = { n: (cur ? cur.n : 0) + n };
+    else if (name === 'TOXIN' || name === 'THORNS') ent.st[name] = { n: Math.max(cur ? cur.n : 0, n) };
+    else ent.st[name] = { n: Math.max(cur ? cur.n : 0, n), t: dur || LEVERS.statusDur };
+  }
+  function stN(ent, name) { return ent.st[name] ? ent.st[name].n : 0; }
+
+  /** Play the wave about to be sent. Mutates S. Returns {log, frames, pulls}. */
+  function playWave(S, withFrames, pre) {
+    computeEff(S);
+    const units = wavePlan(S, S.wave).map(function (u) {
+      const U = UNITS[u.kind];
+      return { id: u.id, kind: u.kind, def: U, path: u.path, i: 0, hp: u.hp, maxHp: u.hp, spawn: u.spawn, in: false, dead: false,
+        pulled: false, st: {}, mv: 0, cd: 0, skip: false };
+    });
+    const stacks = S.stacks.filter(function (s) { return !s.out && s.cell; });
+    for (const s of stacks) { s.wall = s.eff.wallMax; s.st = {}; s.timer = 0; }
+    if (pre) pre(units, stacks);
+    const log = [], frames = [];
+    let tick = 0, pullsThis = 0;
+    const E = function (t) { log.push('t' + tick + ' ' + t); };
+
+    function liveUnits() { return units.filter(function (u) { return u.in && !u.dead && !u.pulled; }); }
+    function liveStacks() { return stacks.filter(function (s) { return !s.out; }); }
+    function remaining(u) { return u.path.length - 1 - u.i; }
+    function pos(u) { return u.path[u.i]; }
+    function hitUnit(u, base, who) {
+      let d = base + stN(u, 'MARK'); delete u.st.MARK;
+      d += stN(u, 'EXPOSED');
+      d = Math.max(1, d - u.def.armor);
+      u.hp -= d; E(who + ' hits ' + u.id + ' ' + d + ' (' + Math.max(0, u.hp) + ')');
+      if (u.hp <= 0 && !u.dead) { u.dead = true; E(u.id + ' ' + u.kind + ' destroyed'); }
+    }
+    function hitStack(s, base, src, who) {
+      let d = base + stN(s, 'MARK'); delete s.st.MARK;
+      d += stN(s, 'EXPOSED');
+      const w = Math.min(s.wall, d); s.wall -= w; d -= w;
+      s.hp -= d;
+      E(who + ' hits ' + s.id + ' ' + (base) + ' wall ' + s.wall + ' hp ' + Math.max(0, s.hp));
+      if (src && s.eff.thorns > 0 && !src.dead) { src.hp -= s.eff.thorns; E(s.id + ' thorns ' + s.eff.thorns + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
+      if (src && stN(s, 'THORNS') > 0 && !src.dead) { src.hp -= stN(s, 'THORNS'); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
+      if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); }
+    }
+    function dmgOf(att, base) { return Math.max(1, base - stN(att, 'WEAKENED')); }
+    function unitsNear(c, n) {
+      return liveUnits().filter(function (u) { return cheb(pos(u), c) <= 1; })
+        .sort(function (a, b) { return remaining(a) - remaining(b) || (a.id < b.id ? -1 : 1); }).slice(0, n);
+    }
+    function frame() {
+      if (!withFrames) return;
+      frames.push({ t: tick, units: units.filter(function (u) { return u.in && !u.dead && !u.pulled; }).map(function (u) {
+        return { id: u.id, kind: u.kind, x: pos(u)[0], y: pos(u)[1], hp: u.hp, maxHp: u.maxHp, st: Object.keys(u.st).join(',') }; }),
+        stacks: stacks.map(function (s) { return { id: s.id, hp: s.hp, maxHp: s.maxHp, wall: s.wall, wallMax: s.eff.wallMax, out: s.out }; }),
+        pulls: S.pulls });
+    }
+
+    while (tick < LEVERS.maxTicks) {
+      tick++;
+      // 1 status ticks
+      for (const ent of liveUnits().concat(liveStacks())) {
+        const v = stN(ent, 'VIRUS');
+        if (v > 0) {
+          ent.hp -= v; E(ent.id + ' VIRUS ' + v);
+          if (ent.hp <= 0) { if (ent.def) { ent.dead = true; E(ent.id + ' destroyed'); } else { ent.out = true; ent.wall = 0; E(ent.id + ' BROKEN'); } }
+        }
+        for (const nm of STATUS_TIMED) if (ent.st[nm]) { ent.st[nm].t--; if (ent.st[nm].t <= 0) delete ent.st[nm]; }
+      }
+      // 2 spawns
+      for (const u of units) if (!u.in && !u.dead && u.spawn === tick) { u.in = true; u.fresh = true; E(u.id + ' ' + u.kind + ' enters ' + key(pos(u))); }
+      // 3 our stacks act
+      for (const s of stacks) {
+        if (s.out) continue;
+        if (s.st.JAM && s.st.JAM.n > 0) { s.st.JAM.n--; if (s.st.JAM.n <= 0) delete s.st.JAM; E(s.id + ' jammed, skips'); continue; }
+        if (s.wall < s.eff.wallMax && !s.st.CORRODE) s.wall = Math.min(s.eff.wallMax, s.wall + LEVERS.wallRegen);
+        if (s.st.HAYWIRE) {
+          const ents = [];
+          for (const u of liveUnits()) if (cheb(pos(u), s.cell) <= 1) ents.push({ d: cheb(pos(u), s.cell), u: u, id: u.id });
+          for (const o of liveStacks()) if (o !== s && cheb(o.cell, s.cell) <= 1) ents.push({ d: cheb(o.cell, s.cell), s: o, id: o.id });
+          ents.sort(function (a, b) { return a.d - b.d || (a.id < b.id ? -1 : 1); });
+          if (ents.length) { const t = ents[0]; if (t.u) hitUnit(t.u, dmgOf(s, LEVERS.attackDmg), s.id + '(haywire)'); else hitStack(t.s, dmgOf(s, LEVERS.attackDmg), null, s.id + '(haywire)'); }
+          continue;
+        }
+        const v = s.eff.v;
+        if (v.ATTACK > 0) {
+          const t = unitsNear(s.cell, 1)[0];
+          if (t) {
+            for (let k = 0; k < v.ATTACK && !t.dead; k++) hitUnit(t, dmgOf(s, LEVERS.attackDmg), s.id);
+            if (s.eff.mark && !t.dead) applyStatus(t, 'MARK', s.eff.mark);
+          }
+        }
+        if (v.HEAL > 0) {
+          const cands = liveStacks().filter(function (o) { return cheb(o.cell, s.cell) <= 1 && !stN(o, 'VIRUS'); })
+            .map(function (o) { return { o: o, def: (o.maxHp - o.hp) + (s.eff.healsWalls ? (o.eff.wallMax - o.wall) : 0) }; })
+            .filter(function (c) { return c.def > 0; })
+            .sort(function (a, b) { return b.def - a.def || (a.o.id < b.o.id ? -1 : 1); });
+          if (cands.length) {
+            const o = cands[0].o, amt = LEVERS.healPerValue * v.HEAL;
+            if (o.st.TOXIN) { delete o.st.TOXIN; hitStack(o, amt, null, s.id + '(toxin)'); }
+            else {
+              const room = o.maxHp - o.hp, a = Math.min(room, amt); o.hp += a;
+              if (s.eff.healsWalls && amt - a > 0) o.wall = Math.min(o.eff.wallMax, o.wall + amt - a);
+              E(s.id + ' heals ' + o.id + ' ' + amt);
+              if (s.eff.cure && o.st.JAM) { delete o.st.JAM; E(o.id + ' unjammed'); }
+            }
+          }
+        }
+        if (v.STATUS > 0) {
+          s.timer++;
+          if (s.timer >= s.eff.interval) {
+            s.timer = 0;
+            for (const t of unitsNear(s.cell, s.eff.targets)) {
+              const kind = s.eff.statusKind;
+              applyStatus(t, kind, kind === 'VIRUS' ? LEVERS.virus : v.STATUS, LEVERS.statusDur);
+              E(s.id + ' ' + kind + ' on ' + t.id);
+            }
+          }
+        }
+      }
+      // 4 corp units act
+      for (const u of liveUnits()) {
+        u.skip = false;
+        if (u.dead || u.fresh) continue;
+        if (u.st.JAM && u.st.JAM.n > 0) { u.st.JAM.n--; if (u.st.JAM.n <= 0) delete u.st.JAM; u.skip = true; E(u.id + ' jammed, skips'); continue; }
+        const D = u.def, p = pos(u);
+        if (u.st.HAYWIRE) {
+          const ents = [];
+          for (const o of liveUnits()) if (o !== u && cheb(pos(o), p) <= 1) ents.push({ d: cheb(pos(o), p), u: o, id: o.id });
+          for (const o of liveStacks()) if (cheb(o.cell, p) <= 1) ents.push({ d: cheb(o.cell, p), s: o, id: o.id });
+          ents.sort(function (a, b) { return a.d - b.d || (a.id < b.id ? -1 : 1); });
+          if (ents.length) { const t = ents[0], dm = dmgOf(u, Math.max(1, D.dmg)); if (t.u) hitUnit(t.u, dm, u.id + '(haywire)'); else hitStack(t.s, dm, u, u.id + '(haywire)'); }
+          continue;
+        }
+        if (D.heal && ((tick + u.cd) % D.healEvery === 0)) {
+          const c = liveUnits().filter(function (o) { return cheb(pos(o), p) <= 1 && o.hp < o.maxHp && !stN(o, 'VIRUS'); })
+            .sort(function (a, b) { return (b.maxHp - b.hp) - (a.maxHp - a.hp) || (a.id < b.id ? -1 : 1); })[0];
+          if (c) {
+            if (c.st.TOXIN) { delete c.st.TOXIN; c.hp -= D.heal; E(u.id + ' toxin heal hurts ' + c.id); if (c.hp <= 0) { c.dead = true; E(c.id + ' destroyed'); } }
+            else { c.hp = Math.min(c.maxHp, c.hp + D.heal); E(u.id + ' heals ' + c.id + ' ' + D.heal); }
+          }
+        }
+        if (D.statusEvery) {
+          u.timer = (u.timer || 0) + 1;
+          if (u.timer >= D.statusEvery) {
+            const near = liveStacks().filter(function (s) { return cheb(s.cell, p) <= 1; })
+              .sort(function (a, b) { return (b.eff.v.ATTACK - a.eff.v.ATTACK) || (a.id < b.id ? -1 : 1); })[0];
+            if (near) { u.timer = 0; applyStatus(near, D.status, 1, LEVERS.statusDur); E(u.id + ' ' + D.status + ' on ' + near.id); }
+          }
+        }
+        // attack: a blocking wall first, else the weakest stack in reach
+        const next = u.path[u.i + 1];
+        let blocker = null;
+        if (next) blocker = liveStacks().find(function (s) { return eq(s.cell, next) && s.wall > 0; }) || null;
+        const dm = D.dmg > 0 ? D.dmg : (blocker ? LEVERS.wallBreakDmg : 0);
+        if (dm > 0) {
+          let tgt = blocker;
+          if (!tgt) tgt = liveStacks().filter(function (s) { return cheb(s.cell, p) <= 1; })
+            .sort(function (a, b) { return (a.hp + a.wall) - (b.hp + b.wall) || (a.id < b.id ? -1 : 1); })[0];
+          if (tgt && (D.dmg > 0 || blocker)) hitStack(tgt, dmgOf(u, dm), u, u.id);
+        }
+      }
+      // 5 corp units move; arrival at the intel spot pulls
+      for (const u of liveUnits()) {
+        if (u.fresh) { u.fresh = false; continue; }
+        if (u.skip || u.dead) continue;
+        u.mv++;
+        if (u.mv < u.def.moveEvery) continue;
+        const nx = u.path[u.i + 1];
+        if (liveStacks().some(function (s) { return eq(s.cell, nx) && s.wall > 0; })) { u.mv = u.def.moveEvery; continue; }
+        u.i++; u.mv = 0;
+        if (u.i === u.path.length - 1) { u.pulled = true; pullsThis++; S.pulls++; S.hq = Math.max(0, S.hq - 1); E(u.id + ' ' + u.kind + ' PULLS INTEL at ' + key(pos(u)) + ' (pulls ' + S.pulls + ')'); }
+      }
+      frame();
+      const left = units.some(function (u) { return !u.dead && !u.pulled; });
+      if (S.pulls >= LEVERS.pullsToFall || S.hq <= 0) break;
+      if (!left) break;
+    }
+    if (tick >= LEVERS.maxTicks && !(S.pulls >= LEVERS.pullsToFall)) {
+      for (const u of units) if (!u.dead && !u.pulled) { u.pulled = true; S.pulls++; pullsThis++; S.hq = Math.max(0, S.hq - 1); log.push('t' + tick + ' ' + u.id + ' timeout, pulls intel'); }
+    }
+    for (const s of stacks) { s.st = {}; s.wall = 0; }
+    S.hash = hashLog(S.hash, log);
+    return { log: log, frames: frames, pulls: pullsThis, ticks: tick };
+  }
+
+  function endWave(S) {
+    const H = HEATS[S.heat];
+    S.wave++;
+    if (S.pulls >= LEVERS.pullsToFall) { S.phase = 'over'; S.result = { held: false, fell: true, pulls: S.pulls, hq: S.hq }; return; }
+    if (S.hq <= 0) { S.phase = 'over'; S.result = { held: false, fell: true, lost: true, pulls: S.pulls, hq: S.hq }; return; }
+    if (S.wave >= LEVERS.waves) { S.phase = 'over'; S.result = { held: S.pulls === 0, fell: false, pulls: S.pulls, hq: S.hq }; return; }
+    if (H.closeAfterWave && S.wave === H.closeAfterWave) S.closed = board(S.layout).layout.closeRoute;
+    if (H.moveIntelAfterWave && S.wave === H.moveIntelAfterWave) S.shifted = true;
+  }
+
+  // ------------------------------------------------------------------ moves
+  function stackReachCells(S, op) {
+    const B = board(S.layout), out = [];
+    if (!op.perch) return out;
+    const r = opReach(op);
+    for (const c of B.stackCells) if (cheb(c, op.perch) <= r) out.push(c);
+    return out;
+  }
+  function occupiedStack(S, c, exceptId) { return S.stacks.some(function (s) { return s.cell && eq(s.cell, c) && s.id !== exceptId; }); }
+  function splitOptions(op) {
+    const ts = TYPES.filter(function (t) { return op.kit[t]; });
+    const res = [];
+    (function rec(i, cur) {
+      if (i === ts.length) { res.push(cur.slice()); return; }
+      for (let n = 0; n <= op.kit[ts[i]]; n++) { cur.push(n); rec(i + 1, cur); cur.pop(); }
+    })(0, []);
+    const total = ts.reduce(function (a, t) { return a + op.kit[t]; }, 0);
+    return res.filter(function (c) { const s = c.reduce(function (a, b) { return a + b; }, 0); return s < total; })
+      .map(function (c) { const p = {}; ts.forEach(function (t, i) { p[t] = c[i]; }); return p; });
+  }
+  function splitText(p) { return Object.keys(p).map(function (t) { return t + '=' + p[t]; }).join(','); }
+
+  /** Every legal move: [{text, kind, ...}] in a fixed order. */
+  function legalMoves(S) {
+    const M = [];
+    if (S.phase === 'over') return M;
+    const B = board(S.layout);
+    if (S.wave === 0) {
+      if (!S.bought.bot && S.credits >= LEVERS.botCost) M.push({ kind: 'bonus', what: 'bot', text: 'bonus bot' });
+      if (!S.bought.boost && S.credits >= LEVERS.boostCost) for (const t of TYPES) M.push({ kind: 'bonus', what: 'boost', type: t, text: 'bonus boost ' + t });
+      if (!S.bought.car && S.credits >= LEVERS.carCost) M.push({ kind: 'bonus', what: 'car', text: 'bonus car' });
+      for (const op of S.crew) if (pendingTalents(op) > 0) for (const t of CLASSES[op.cls].talents) M.push({ kind: 'talent', op: op.id, talent: t, text: 'talent ' + op.id + ' ' + t });
+      for (const op of S.crew) if (op.lv >= 3) for (const p of splitOptions(op)) M.push({ kind: 'split', op: op.id, pieces: p, text: 'split ' + op.id + ' ' + splitText(p) });
+    }
+    for (const op of S.crew) for (const c of B.perches) {
+      if (S.crew.some(function (o) { return o.perch && eq(o.perch, c) && o.id !== op.id; })) continue;
+      if (op.perch && eq(op.perch, c)) continue;
+      M.push({ kind: 'perch', op: op.id, cell: c, text: 'perch ' + op.id + ' ' + key(c) });
+    }
+    for (const op of S.crew) {
+      if (!op.perch) continue;
+      const cells = stackReachCells(S, op);
+      for (const s of S.stacks) {
+        if (s.op !== op.id || s.out || !sumPieces(s.pieces)) continue;
+        for (const c of cells) {
+          if (occupiedStack(S, c, s.id) || (s.cell && eq(s.cell, c))) continue;
+          M.push({ kind: 'stack', stack: s.id, cell: c, text: 'stack ' + s.id + ' ' + key(c) });
+        }
+      }
+    }
+    if (S.bought.car) {
+      for (const c of B.stackCells) if (B.ch(c) !== ':' && !(S.car && eq(S.car, c)) && carLegalAt(S, c, S.wave)) M.push({ kind: 'car', cell: c, text: 'car ' + key(c) });
+      if (S.car) M.push({ kind: 'car', cell: null, text: 'car off' });
+    }
+    M.push({ kind: 'send', text: 'send' });
+    return M;
+  }
+
+  /** Apply a move given as its text or its index in legalMoves(). Returns {ok, error?, log?, frames?}. */
+  function applyMove(S, move, withFrames) {
+    const M = legalMoves(S);
+    let m = null;
+    if (typeof move === 'number' || /^\d+$/.test(String(move))) m = M[Number(move) - 1];
+    else m = M.find(function (q) { return q.text === String(move).trim(); });
+    if (!m) return { ok: false, error: 'not a legal move: ' + move };
+    if (m.kind === 'bonus') {
+      if (m.what === 'bot') {
+        S.credits -= LEVERS.botCost; S.bought.bot = true;
+        addOp(S, { id: 'bot', cls: 'BOT', lv: 1, talents: [], perch: null, kit: { ATTACK: 1, DEFEND: 1 } });
+      } else if (m.what === 'boost') { S.credits -= LEVERS.boostCost; S.bought.boost = m.type; }
+      else { S.credits -= LEVERS.carCost; S.bought.car = true; }
+    } else if (m.kind === 'talent') {
+      const op = opById(S, m.op); op.talents.push(m.talent);
+      unplaceOutOfReach(S, op);
+    } else if (m.kind === 'split') {
+      const op = opById(S, m.op), a = S.stacks.find(function (s) { return s.id === op.id + 'a'; }), b = S.stacks.find(function (s) { return s.id === op.id + 'b'; });
+      const pa = {}, pb = {};
+      for (const t of TYPES) if (op.kit[t]) { pb[t] = m.pieces[t] || 0; pa[t] = op.kit[t] - pb[t]; }
+      const na = mkStack(op.id, 0, pa), nb = mkStack(op.id, 1, pb);
+      Object.assign(a, na); Object.assign(b, nb);
+    } else if (m.kind === 'perch') {
+      const op = opById(S, m.op); op.perch = m.cell; unplaceOutOfReach(S, op);
+    } else if (m.kind === 'stack') {
+      S.stacks.find(function (s) { return s.id === m.stack; }).cell = m.cell;
+    } else if (m.kind === 'car') {
+      S.car = m.cell;
+    } else if (m.kind === 'send') {
+      const r = playWave(S, withFrames);
+      endWave(S);
+      return { ok: true, log: r.log, frames: r.frames, pulls: r.pulls, ticks: r.ticks, sent: true };
+    }
+    return { ok: true, log: [] };
+  }
+  function unplaceOutOfReach(S, op) {
+    for (const s of S.stacks) {
+      if (s.op !== op.id || !s.cell) continue;
+      if (!op.perch || cheb(op.perch, s.cell) > opReach(op)) s.cell = null;
+    }
+  }
+
+  // ------------------------------------------------------------------ text board (CLI)
+  function renderBoard(S) {
+    const B = board(S.layout), rows = [];
+    const arrows = {};
+    if (S.phase !== 'over') {
+      for (const u of wavePlan(S, S.wave)) for (let i = 0; i + 1 < u.path.length; i++) {
+        const a = u.path[i], b = u.path[i + 1], ch = b[0] > a[0] ? '>' : b[0] < a[0] ? '<' : b[1] > a[1] ? 'v' : '^';
+        if (!arrows[key(a)]) arrows[key(a)] = ch;
+      }
+    }
+    const letters = 'abcdefghij';
+    let head = '    ';
+    for (let x = 0; x < B.w; x++) head += (x % 10) + ' ';
+    rows.push(head);
+    for (let y = 0; y < B.h; y++) {
+      let line = (y < 10 ? ' ' : '') + y + '  ';
+      for (let x = 0; x < B.w; x++) {
+        const c = [x, y], k = B.ch(c);
+        let g = k;
+        if (k === '.' && arrows[key(c)]) g = arrows[key(c)];
+        if (k === '=' && arrows[key(c)]) g = arrows[key(c)] === 'v' ? 'V' : arrows[key(c)] === '^' ? 'Z' : arrows[key(c)];
+        if (k === ':' && arrows[key(c)]) g = arrows[key(c)] === 'v' ? 'u' : arrows[key(c)] === '^' ? 'n' : ':';
+        if (B.isRoof(c) && B.perches.some(function (p) { return eq(p, c); })) g = k === '#' ? '+' : '*';
+        const op = S.crew.find(function (o) { return o.perch && eq(o.perch, c); });
+        if (op) g = op.id === 'bot' ? 'B' : op.id[1];
+        const st = S.stacks.find(function (s) { return s.cell && eq(s.cell, c); });
+        if (st) { const idx = S.crew.findIndex(function (o) { return o.id === st.op; }); g = st.out ? 'x' : (st.slot ? letters[idx].toUpperCase() : letters[idx]); }
+        if (S.car && eq(S.car, c)) g = '@';
+        line += g + ' ';
+      }
+      rows.push(line);
+    }
+    return rows.join('\n');
+  }
+
+  return { LEVERS: LEVERS, UNITS: UNITS, CLASSES: CLASSES, HEATS: HEATS, TYPES: TYPES, STATUSES: STATUSES,
+    mulberry32: mulberry32, clone: clone, cheb: cheb, key: key, board: board, routePath: routePath, routeLegal: routeLegal,
+    stepOk: stepOk, newRaid: newRaid, legalMoves: legalMoves, applyMove: applyMove, wavePlan: wavePlan, waveCount: waveCount,
+    carLegalAt: carLegalAt, renderBoard: renderBoard, computeEff: computeEff, playWave: playWave, endWave: endWave,
+    applyStatus: applyStatus, opById: opById, pendingTalents: pendingTalents, opReach: opReach, sumPieces: sumPieces,
+    splitOptions: splitOptions, hashLog: hashLog, layouts: LAY };
+});

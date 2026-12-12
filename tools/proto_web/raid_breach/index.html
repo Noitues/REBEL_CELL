@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breach raid prototype</title>
+<style>
+  :root { --bg:#08121f; --panel:#0d1c2e; --line:#1f3d5f; --road:#1b3150; --roof:#0f2036; --ink:#cfe6ff; --dim:#7f9bb8;
+          --ours:#4fe0c0; --corp:#ffc94a; --intel:#c78bff; --hot:#ff9a3c; --ok:#7dffa0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.35 system-ui, Segoe UI, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:16px; margin:0 12px 0 0; letter-spacing:.08em; }
+  label { color:var(--dim); font-size:12px; }
+  select, input, button { background:#0a1829; color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:4px 8px; font:inherit; }
+  button { cursor:pointer; } button:hover { border-color:var(--ours); } button:disabled { opacity:.4; cursor:default; }
+  button.go { background:#14513f; border-color:var(--ours); font-weight:600; padding:8px 18px; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:16px; align-items:flex-start; }
+  #boardwrap { flex:0 0 auto; }
+  #board { width:min(92vw, 640px); height:auto; background:#06101b; border:1px solid var(--line); border-radius:6px; display:block; }
+  #side { flex:1 1 360px; min-width:300px; max-width:560px; display:flex; flex-direction:column; gap:10px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .box h2 { margin:0 0 6px; font-size:12px; letter-spacing:.1em; color:var(--dim); text-transform:uppercase; }
+  .op { border:1px solid var(--line); border-radius:5px; padding:6px 8px; margin-bottom:6px; cursor:pointer; }
+  .op.sel { border-color:var(--ours); background:#0f2a2e; }
+  .stk { margin:3px 0 0 10px; padding:2px 6px; border-radius:4px; border:1px dashed var(--line); }
+  .stk.sel { border-color:var(--hot); }
+  .tag { display:inline-block; padding:0 5px; border-radius:3px; background:#17304d; color:var(--ink); font-size:12px; margin-right:3px; }
+  #info { min-height:3.6em; color:var(--ink); }
+  #log { max-height:170px; overflow:auto; font:12px/1.3 ui-monospace, Consolas, monospace; color:var(--dim); white-space:pre-wrap; }
+  .bad { color:var(--hot); } .good { color:var(--ok); }
+  small { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>BREACH</h1>
+  <label>Heat <select id="heat"><option>25</option><option>50</option><option>75</option><option>100</option></select></label>
+  <label>Layout <select id="layout"></select></label>
+  <label>Seed <input id="seed" type="number" value="1" style="width:70px"></label>
+  <label>Raid credits <input id="credits" type="range" min="0" max="10" value="7"> <span id="creditsv">7</span></label>
+  <button id="newbtn">New raid</button>
+  <small id="msg"></small>
+</header>
+<main>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 552 552"></svg>
+    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Hover anything for its stats. Corp routes are drawn as arrows and are exact for the next wave.</small></div>
+  </div>
+  <div id="side">
+    <div class="box" id="status"></div>
+    <div class="box" id="bonuses"></div>
+    <div class="box"><h2>Defenders</h2><div id="crew"></div></div>
+    <div class="box"><h2>Next wave</h2><div id="wave"></div></div>
+    <div class="box"><button class="go" id="send">Send wave</button> <label><input type="checkbox" id="fast"> instant playback</label></div>
+    <div class="box"><h2>Hover</h2><div id="info">-</div></div>
+    <div class="box"><h2>Log</h2><div id="log"></div></div>
+  </div>
+</main>
+<script src="layouts.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Sim = window.BreachSim, LV = Sim.LEVERS, CS = 46, TS = 12;
+  const $ = function (id) { return document.getElementById(id); };
+  let S = null, sel = { op: null, stack: null, car: false }, anim = null, logLines = [], hover = null;
+  const TCOL = { ATTACK: '#ffb454', DEFEND: '#6ab7ff', HEAL: '#7dffa0', STATUS: '#d59bff' };
+  const TL = { ATTACK: 'A', DEFEND: 'D', HEAL: 'H', STATUS: 'S' };
+  const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2' };
+  function key(c) { return c[0] + ',' + c[1]; }
+  function eq(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function fillLayouts() {
+    $('layout').innerHTML = Sim.layouts.ORDER.map(function (id) { return '<option value="' + id + '">' + Sim.layouts.LAYOUTS[id].name + '</option>'; }).join('');
+  }
+  function newRaid() {
+    S = Sim.newRaid({ heat: Number($('heat').value), layout: $('layout').value, seed: Number($('seed').value) || 1, credits: Number($('credits').value) });
+    sel = { op: null, stack: null, car: false }; anim = null; logLines = ['New raid: heat ' + S.heat + ', ' + S.layout + ', seed ' + S.seed + '.'];
+    $('msg').textContent = ''; render();
+  }
+  function legal() { return Sim.legalMoves(S); }
+  function find(pred) { return legal().find(pred); }
+  function doMove(m) { const r = Sim.applyMove(S, m.text); if (!r.ok) $('msg').textContent = r.error; else $('msg').textContent = ''; return r; }
+
+  // ---------------------------------------------------------------- board
+  function stackAt(c) { return S.stacks.find(function (s) { return s.cell && eq(s.cell, c); }); }
+  function opAt(c) { return S.crew.find(function (o) { return o.perch && eq(o.perch, c); }); }
+  function opIndex(id) { return S.crew.findIndex(function (o) { return o.id === id; }); }
+  function highlights() {
+    const h = { perch: {}, stack: {}, car: {} };
+    if (S.phase === 'over' || anim) return h;
+    for (const m of legal()) {
+      if (m.kind === 'perch' && sel.op === m.op && !sel.stack) h.perch[key(m.cell)] = 1;
+      if (m.kind === 'stack' && sel.stack === m.stack) h.stack[key(m.cell)] = 1;
+      if (m.kind === 'car' && sel.car && m.cell) h.car[key(m.cell)] = 1;
+    }
+    return h;
+  }
+  function drawBoard() {
+    const B = Sim.board(S.layout), hl = highlights(), out = [];
+    out.push('<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="context-stroke"/></marker>' +
+      '<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" stroke="#173050" stroke-width="1"/></pattern></defs>');
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+      const k = B.ch([x, y]), px = x * CS, py = y * CS;
+      let fill = '#08121f', stroke = '#12273f';
+      if (k === '.' || k === 'I' || k === 'E') fill = '#1b3150';
+      else if (k === ':') fill = '#243d63';
+      else if (k === '=') fill = '#2d4a74';
+      else if (k === '#') fill = '#0f2036';
+      else if (k === 'o') fill = '#0b1a2c';
+      out.push('<rect data-x="' + x + '" data-y="' + y + '" x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="' + fill + '" stroke="' + stroke + '"/>');
+      if (k === '#' || k === 'o') out.push('<rect x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="url(#hatch)" pointer-events="none"/>');
+      if (k === ':') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#4d6f9c" font-size="11" pointer-events="none">alley</text>');
+      if (k === '=') out.push('<rect x="' + (px + 3) + '" y="' + (py + 3) + '" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#6f95c8" stroke-dasharray="3 3" pointer-events="none"/>');
+      if (k === 'I') out.push('<path d="M' + (px + CS / 2) + ' ' + (py + 6) + ' l10 ' + (CS / 2 - 6) + ' l-10 ' + (CS / 2 - 6) + ' l-10 -' + (CS / 2 - 6) + 'z" fill="none" stroke="#c78bff" stroke-width="2" pointer-events="none"/>' +
+        '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#c78bff" font-size="11" font-weight="700" pointer-events="none">INTEL</text>');
+      if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#6f95c8" font-size="11" pointer-events="none">in</text>');
+      if (B.perches.some(function (p) { return p[0] === x && p[1] === y; })) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="none" stroke="#2f6d8f" stroke-dasharray="2 4" pointer-events="none"/>');
+      const hk = x + ',' + y;
+      if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c022" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
+      if (hl.stack[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff9a3c33" stroke="#ff9a3c" stroke-width="2" pointer-events="none"/>');
+      if (hl.car[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
+    }
+    // routes (grease pen), exact for the next wave
+    if (S.phase !== 'over' && !anim) {
+      const seen = {};
+      for (const u of Sim.wavePlan(S, S.wave)) {
+        const sk = u.road + u.cls + u.detoured; if (seen[sk]) continue; seen[sk] = 1;
+        const off = (u.road === 'A' ? -4 : u.road === 'B' ? 0 : 4) + (u.cls === 'big' ? 5 : 0);
+        const pts = u.path.map(function (c) { return (c[0] * CS + CS / 2 + off) + ',' + (c[1] * CS + CS / 2 + off); }).join(' ');
+        out.push('<polyline points="' + pts + '" fill="none" stroke="' + RCOL[u.road] + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (u.cls === 'big' ? '2 6' : '10 4') + '" opacity=".85" marker-end="url(#ar)" pointer-events="none"/>');
+      }
+    }
+    // defenders and stacks
+    for (const o of S.crew) if (o.perch) {
+      const px = o.perch[0] * CS + CS / 2, py = o.perch[1] * CS + CS / 2, i = opIndex(o.id);
+      out.push('<g pointer-events="none"><circle cx="' + px + '" cy="' + py + '" r="15" fill="#10413a" stroke="' + (sel.op === o.id ? '#fff' : '#4fe0c0') + '" stroke-width="3"/>' +
+        '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#4fe0c0">' + (o.id === 'bot' ? 'BOT' : o.cls[0] + (i + 1)) + '</text></g>');
+      for (const s of S.stacks) if (s.op === o.id && s.cell && !s.out) out.push('<line x1="' + px + '" y1="' + py + '" x2="' + (s.cell[0] * CS + CS / 2) + '" y2="' + (s.cell[1] * CS + CS / 2) + '" stroke="#4fe0c055" stroke-width="2" pointer-events="none"/>');
+    }
+    for (const s of S.stacks) if (s.cell) out.push(stackGlyph(s));
+    if (S.car) out.push('<g pointer-events="none"><text x="' + (S.car[0] * CS + CS / 2) + '" y="' + (S.car[1] * CS + CS / 2 + 6) + '" text-anchor="middle" font-size="22">&#x1F525;</text></g>');
+    // animated units
+    if (anim && anim.frame) for (const u of anim.frame.units) {
+      const px = u.x * CS + CS / 2, py = u.y * CS + CS / 2, w = Math.max(0, Math.min(1, u.hp / u.maxHp));
+      out.push('<g pointer-events="none"><path d="M' + px + ' ' + (py - 15) + ' l15 15 l-15 15 l-15 -15z" fill="#4a3a0a" stroke="#ffc94a" stroke-width="2"/>' +
+        '<text x="' + px + '" y="' + (py + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#ffc94a">' + u.kind + '</text>' +
+        '<rect x="' + (px - 14) + '" y="' + (py + 14) + '" width="28" height="3" fill="#2a2a2a"/><rect x="' + (px - 14) + '" y="' + (py + 14) + '" width="' + (28 * w) + '" height="3" fill="#ffc94a"/></g>');
+    }
+    $('board').innerHTML = out.join('');
+  }
+  function stackGlyph(s) {
+    const fr = anim && anim.frame ? anim.frame.stacks.find(function (q) { return q.id === s.id; }) : null;
+    const hp = fr ? fr.hp : s.hp, wall = fr ? fr.wall : 0, wmax = fr ? fr.wallMax : 0, out = fr ? fr.out : s.out;
+    const px = s.cell[0] * CS, py = s.cell[1] * CS, i = opIndex(s.op);
+    const lab = Object.keys(s.pieces).filter(function (t) { return s.pieces[t]; }).map(function (t) { return TL[t] + s.pieces[t]; }).join('');
+    let g = '<g pointer-events="none" opacity="' + (out ? 0.35 : 1) + '"><rect x="' + (px + 6) + '" y="' + (py + 8) + '" width="' + (CS - 12) + '" height="' + (CS - 16) + '" rx="6" fill="#16463d" stroke="#e8fff8" stroke-width="2" transform="rotate(-3 ' + (px + CS / 2) + ' ' + (py + CS / 2) + ')"/>' +
+      '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#e8fff8">' + (s.slot ? 'ABCDE'[i] : 'abcde'[i]) + ' ' + lab + '</text>' +
+      '<rect x="' + (px + 8) + '" y="' + (py + CS - 13) + '" width="' + (CS - 16) + '" height="3" fill="#222"/><rect x="' + (px + 8) + '" y="' + (py + CS - 13) + '" width="' + ((CS - 16) * Math.max(0, hp) / s.maxHp) + '" height="3" fill="#7dffa0"/>';
+    if (wmax > 0 && wall > 0) g += '<rect x="' + (px + 3) + '" y="' + (py + 3) + '" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#6ab7ff" stroke-width="' + (1 + 3 * wall / wmax) + '"/>';
+    return g + '</g>';
+  }
+
+  // ---------------------------------------------------------------- panel
+  function pieceText(p) { return Object.keys(p).filter(function (t) { return p[t]; }).map(function (t) { return '<span class="tag" style="color:' + TCOL[t] + '">' + t + ' x' + p[t] + '</span>'; }).join('') || '<small>empty</small>'; }
+  function drawPanel() {
+    const r = S.result;
+    $('status').innerHTML = '<b>HQ ' + S.hq + '/' + LV.hqMax + '</b> &nbsp; pulls <b class="' + (S.pulls ? 'bad' : 'good') + '">' + S.pulls + '/' + LV.pullsToFall + '</b> &nbsp; credits ' + S.credits + ' &nbsp; ' +
+      (S.phase === 'over' ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
+      (S.sit ? '<br><small>Sit-out ' + S.sit.cls + ' L' + S.sit.lv + ' helps: stacks with ' + Sim.CLASSES[S.sit.cls].main + ' get +' + LV.helpBonus + '.</small>' : '') +
+      (S.closed ? '<br><small class="bad">Boss closed road ' + S.closed + ': its routes are redrawn.</small>' : '') + (S.shifted ? '<br><small class="bad">Boss moved the intel spots.</small>' : '');
+    const bon = [];
+    if (S.wave === 0 && S.phase !== 'over') for (const m of legal()) if (m.kind === 'bonus') bon.push('<button data-move="' + esc(m.text) + '">' + esc(m.text.replace('bonus ', 'Buy ')) + ' (' + (m.what === 'bot' ? LV.botCost : m.what === 'car' ? LV.carCost : LV.boostCost) + ')</button>');
+    const b = S.bought;
+    $('bonuses').innerHTML = '<h2>One-raid bonuses</h2>' + (bon.join(' ') || '<small>none to buy</small>') + '<br><small>bought: ' + [b.bot ? 'bot' : '', b.boost ? '+1 ' + b.boost : '', b.car ? 'Burning Car' : ''].filter(Boolean).join(', ') + '</small>' +
+      (b.car ? '<br><button id="carbtn" class="' + (sel.car ? 'on' : '') + '">' + (sel.car ? 'Cancel car placement' : 'Place Burning Car') + '</button>' + (S.car ? ' <button data-move="car off">Remove car</button>' : '') : '');
+    const crew = [];
+    for (const o of S.crew) {
+      const pend = Sim.pendingTalents(o);
+      let h = '<div class="op' + (sel.op === o.id ? ' sel' : '') + '" data-op="' + o.id + '"><b>' + (o.id === 'bot' ? 'BOT' : o.cls + ' ' + (opIndex(o.id) + 1)) + '</b> L' + o.lv + ' &nbsp;<small>perch ' + (o.perch ? key(o.perch) : 'not placed') + ', reach ' + Sim.opReach(o) + (o.talents.length ? ', talents: ' + o.talents.join(', ') : '') + '</small>';
+      if (pend > 0 && S.wave === 0) h += '<br>' + Sim.CLASSES[o.cls].talents.map(function (t) { return '<button data-move="talent ' + o.id + ' ' + t + '">talent: ' + t + '</button>'; }).join(' ');
+      if (o.lv >= 3 && S.wave === 0) h += '<br><select data-split="' + o.id + '"><option value="">kit: one stack</option>' + Sim.splitOptions(o).map(function (p) { const t = Object.keys(p).map(function (q) { return q + '=' + p[q]; }).join(','); return '<option value="' + t + '">stack B gets ' + t + '</option>'; }).join('') + '</select>';
+      for (const s of S.stacks) if (s.op === o.id && Sim.sumPieces(s.pieces)) h += '<div class="stk' + (sel.stack === s.id ? ' sel' : '') + '" data-stack="' + s.id + '">' + (s.slot ? 'stack B' : 'stack A') + ' ' + pieceText(s.pieces) + ' HP ' + s.hp + '/' + s.maxHp + (s.out ? ' <b class="bad">BROKEN</b>' : '') + ' <small>' + (s.cell ? 'at ' + key(s.cell) : 'not placed') + '</small></div>';
+      crew.push(h + '</div>');
+    }
+    $('crew').innerHTML = crew.join('');
+    const w = [];
+    if (S.phase !== 'over') {
+      for (const u of Sim.wavePlan(S, S.wave)) w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + Sim.UNITS[u.kind].name + ' HP ' + u.hp + ' &nbsp;<small>road ' + u.road + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
+      for (let k = S.wave + 1; k < LV.waves; k++) w.push('<small>wave ' + (k + 1) + ': about ' + Sim.waveCount(S, k) + ' units (shown exactly when it is next)</small>');
+    }
+    $('wave').innerHTML = w.join('<br>') || '<small>-</small>';
+    $('log').textContent = logLines.slice(-60).join('\n'); $('log').scrollTop = 1e6;
+    $('send').disabled = S.phase === 'over' || !!anim;
+  }
+  function render() { drawBoard(); drawPanel(); }
+
+  // ---------------------------------------------------------------- input
+  function onCell(x, y) {
+    if (!S || anim || S.phase === 'over') return false;
+    const c = [x, y];
+    if (sel.car) { const m = find(function (q) { return q.kind === 'car' && q.cell && eq(q.cell, c); }); if (m) { doMove(m); sel.car = false; render(); return true; } }
+    if (sel.stack) { const m = find(function (q) { return q.kind === 'stack' && q.stack === sel.stack && eq(q.cell, c); }); if (m) { doMove(m); nextUnplaced(); render(); return true; } }
+    if (sel.op) { const m = find(function (q) { return q.kind === 'perch' && q.op === sel.op && eq(q.cell, c); }); if (m) { doMove(m); sel.stack = null; nextUnplaced(); render(); return true; } }
+    const st = stackAt(c), op = opAt(c);
+    if (st) { sel.op = st.op; sel.stack = st.id; render(); return true; }
+    if (op) { sel.op = op.id; sel.stack = null; render(); return true; }
+    return false;
+  }
+  function nextUnplaced() {
+    sel.stack = null;
+    const o = S.crew.find(function (q) { return q.id === sel.op; });
+    if (!o || !o.perch) return;
+    const s = S.stacks.find(function (q) { return q.op === o.id && !q.cell && !q.out && Sim.sumPieces(q.pieces); });
+    if (s) sel.stack = s.id;
+  }
+  function selectOp(id) { sel.op = id; sel.stack = null; sel.car = false; nextUnplaced(); render(); }
+  function selectStack(id) { const s = S.stacks.find(function (q) { return q.id === id; }); sel.op = s.op; sel.stack = id; sel.car = false; render(); }
+  function applyText(t) { const m = find(function (q) { return q.text === t; }); if (!m) { $('msg').textContent = 'not legal: ' + t; return false; } doMove(m); if (m.kind === 'car') sel.car = false; sel.stack = null; render(); return true; }
+
+  function send() {
+    if (!S || S.phase === 'over' || anim) return;
+    const wn = S.wave + 1, r = Sim.applyMove(S, 'send', true);
+    if (!r.ok) { $('msg').textContent = r.error; return; }
+    logLines.push('--- wave ' + wn + ' ---');
+    const finish = function () {
+      anim = null;
+      logLines = logLines.concat(r.log.filter(function (l) { return /destroyed|BROKEN|PULLS|timeout/.test(l); }));
+      logLines.push('wave ' + wn + ': ' + r.pulls + ' pull(s). Total ' + S.pulls + ', HQ ' + S.hq + '.');
+      if (S.phase === 'over') logLines.push('RAID OVER: ' + (S.result.fell ? 'site fell' : S.result.held ? 'held, no pulls' : 'held with ' + S.result.pulls + ' pull(s)'));
+      sel.stack = null; render();
+    };
+    if ($('fast').checked || !r.frames.length) { finish(); return; }
+    anim = { frames: r.frames, i: 0, frame: r.frames[0] };
+    const step = function () {
+      if (!anim) return;
+      anim.frame = anim.frames[anim.i]; drawBoard(); $('msg').textContent = 'tick ' + anim.frame.t;
+      anim.i++;
+      if (anim.i >= anim.frames.length) { setTimeout(function () { $('msg').textContent = ''; finish(); }, 450); return; }
+      setTimeout(step, 320);
+    };
+    drawPanel(); step();
+  }
+
+  function describe(x, y) {
+    const B = Sim.board(S.layout), c = [x, y], k = B.ch(c), out = [];
+    const names = { '.': 'road', I: 'intel spot (a unit that reaches it pulls intel)', E: 'entry road', ':': 'alley (only single-type corp units; our stacks may stand here)', '=': 'overpass (units stay on it until its ends; no stack can stand here)', '#': 'central-block roof', o: 'facing-block roof', ' ': 'open lot (nothing)' };
+    out.push('(' + x + ',' + y + ') ' + names[k] + (B.perches.some(function (p) { return eq(p, c); }) ? ', PERCH' : ''));
+    const st = stackAt(c), op = opAt(c);
+    if (op) out.push('defender ' + op.cls + ' L' + op.lv + ': buffs stacks within reach ' + Sim.opReach(op));
+    if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
+    if (anim && anim.frame) for (const u of anim.frame.units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + (u.st ? ', status ' + u.st : '')); }
+    return out.join('<br>');
+  }
+
+  function wire() {
+    fillLayouts();
+    $('newbtn').addEventListener('click', newRaid);
+    $('send').addEventListener('click', send);
+    $('credits').addEventListener('input', function () { $('creditsv').textContent = $('credits').value; });
+    $('board').addEventListener('click', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null) onCell(Number(t), Number(e.target.getAttribute('data-y'))); });
+    $('board').addEventListener('mouseover', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null && S) $('info').innerHTML = describe(Number(t), Number(e.target.getAttribute('data-y'))); });
+    $('crew').addEventListener('click', function (e) {
+      const t = e.target; if (!t || !t.closest) return;
+      if (t.getAttribute('data-move')) { applyText(t.getAttribute('data-move')); return; }
+      if (t.tagName === 'SELECT') return;
+      const st = t.closest('[data-stack]'); if (st) { selectStack(st.getAttribute('data-stack')); return; }
+      const op = t.closest('[data-op]'); if (op) selectOp(op.getAttribute('data-op'));
+    });
+    $('crew').addEventListener('change', function (e) {
+      const t = e.target; if (!t || !t.getAttribute || !t.getAttribute('data-split') || !t.value) return;
+      applyText('split ' + t.getAttribute('data-split') + ' ' + t.value);
+    });
+    $('bonuses').addEventListener('click', function (e) {
+      const t = e.target; if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-move')) { applyText(t.getAttribute('data-move')); return; }
+      if (t.id === 'carbtn') { sel.car = !sel.car; sel.stack = null; render(); }
+    });
+    newRaid();
+  }
+  window.__breach = { state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send,
+    newRaid: newRaid, sel: function () { return sel; }, busy: function () { return !!anim; }, describe: describe };
+  wire();
+})();
+</script>
+</body>
+</html>
