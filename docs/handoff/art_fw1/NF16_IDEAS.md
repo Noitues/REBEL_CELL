@@ -212,3 +212,24 @@ Sheet `D:/rc_tmp/critic/nf35/sheet.png` (silhouette rows before / after for guns
 Sheet `D:/rc_tmp/critic/nf36/sheet.png`. README "NF36 changes". Gate (boom barrier on a rail) and lure (horn on a pole) are one connected sticker; connected rule added to the check for all 22 kinds (5 failed before, 0 now).
 - Bomb options (shape IoU vs GRENADE / THERMITE / MINE): A breach charge 0.54 / 0.40 / 0.60, B dynamite + timer 0.59 / 0.41 / 0.58, C cone + spike 0.46 / 0.37 / 0.49, D satchel 0.60 / 0.45 / 0.60 (NF35 squat charge 0.56 / 0.44 / 0.60). C is the most distinct; B reads as the combat TIME BOMB; D is close to a basket / bag. Designer picks, then BOMB gets that option in the kit.
 - Weak: filled silhouettes of blobby kinds always overlap about 0.5 to 0.6 on this measure (grenade vs mine is similar), so the numbers separate C from the rest only.
+
+## NF39 boss phase panel (2026-12-11)
+Source: port-campaign-b scripts/ui/fw/fw_boss_model.gd (boss_panel), fw_fight_view.gd (BossPlanTitle / BossAbilTitle), tag_vocab boss_ability_rows.
+Panel lines: PHASE n OF 3 (changes at each phase turn); BARRIERS AT x . y O'CLOCK (second barrier on from turn 1 with SECOND, else from phase 3; third at phase 3 "late");
+A SEAL LASTS n TURNS (1 base, +1 while LONG is on); from phase 2 also SEALED CORP WEDGES MEND n A TURN (n doubles with MEND on); WHERE THE SEALS FALL (rows
+SEALING NOW / THEN / AFTER = clock positions, change every turn); ABILITIES x5 ON/OFF (a held tier-3 site switches one off, A3..E3 by row).
+Bosses with abilities (5 each, one per held site): AUTOCLAVE (the only one the fw panel reads today), THE BLOOM, THE WARD, INFORMED CONSENT (+ PAPERWORK, no site, never switched off).
+Sheet: D:/rc_tmp/critic/nf39/sheet.png (today | A | B | C, 2x panel on, 2x panel with LONG SEALS off); frames frame_X.png / frame_X_off.png. Code: fw1 tools/art_pipeline/fourwedge/nf39_lib.py, nf39_sheet.py.
+
+- A: pips + tape tab (digit), clock-face picto with cyan barrier bars on the rim and seal marks 1/2/3 (solid / ring / dashed = now / then / after), seal-length chips (one calendar chip per turn),
+  5 ability stickers. Off: sticker greyed, struck through, small orange flag, chip count drops. Moves off the panel: all sentences; barrier clock and schedule go into the clock picto (stay on the panel).
+- B: schedule drawn ON the wheel (numbered grease marks at the clock positions, r 222 from the centre); panel keeps tab, pips, seal chips and stickers (about 1/3 of today's height).
+  Moves: schedule -> wheel; barrier clock -> wheel's existing BARRIER tags (no new mark); seal length -> chips. Risk: marks sit on wedge art / jam labels; needs a z-order below the cards, above the labels.
+- C: taped index card per phase, flipped like a calendar (stack peeks below; phase change = page flip): big digit, barrier clock, three mini clocks now -> then -> after, stickers, chips.
+  Moves: nothing leaves the card; the schedule becomes three pictures. Biggest footprint, most "on-brand" sticker look, paper is the brightest object on the screen (check vs the wheel).
+- Needs (all): ability sticker per ability, 2 states (on / off + flag). Drawn: SECOND BARRIER (ring with two bars), LONG SEALS (clock +1), REGROWTH (sprout), FAST MENDING (plaster + chevrons), DEFUSING BARRIER (bomb, bar across fuse).
+  Still to draw: BLOOM: ONE MORE BUD (bud + plus), FULL HEAL (full mass bar), SHORT REST (zzz with 2), SHIELDED BUDS (bud in shield), DEEP REACH (arrow through two segments);
+  WARD: ONE MORE PATIENT (person plus), WIDE SPREAD (virus with two arrows), FEWER TRIAGE (card minus), SHIELDED PATIENTS (person in shield), READMISSION (door with return arrow);
+  CONSENT: SHORT HAND (hand minus one card), COPAY (coin on card), SEDATION (sleeping wedge), RINSE (drop over status), RESTRAINT (strap), PAPERWORK (clipboard, no off state).
+  Shared: pip set (3), calendar chip, sealed-wedge picto, mend picto (phase 2+), barrier bar, 3 seal marks, held flag, strike stroke. Hover/tooltip keeps the ability name (text lives there, not on the panel).
+- Not done: phases 2/3 frames (second/third barrier, mend line); other bosses' panels (only the AUTOCLAVE reads the panel today).
