@@ -20450,3 +20450,16 @@ await; an abandoned bake switches its viewport off and frees it; the readback on
 Designer: "Lets table the plate decision till raid design is wrapped". The plates sheets (D:/rc_tmp/plates1/plates_sheet.png,
 plates_sheet_notebook.png) wait until the raid design is wrapped; the pieces stay as they are, with no peel, no dissolve and
 no page turn yet.
+## 2026-12-12 RAR1 (rarity ring = NF50 patterned band; designer "Yes lock and build into kit")
+Replaces the STFX3 3 px polyline ring. `RarityBand` (scripts/ui/b_reward/rarity_band.gd) bakes, once per kind shape, box size and tier (cached), an image of
+the band: contour = body polygon offset in by inset (2 base px) minus offset in by inset + band (9.72 base px = 9.25 % of the body's min side), times k = box.x / 180;
+the kit tile of the tier (uncommon sparse diagonal, rare dense diagonal, epic chevron, unique checker) tiled in screen space and clipped to the band, tinted the tier
+color, with a 1 k px black outline baked from the CLIPPED stripes (dilate, clipped to band offset +1 k), outline under the stripes. No ground, no edge line, common /
+starter / junk have no band. Numbers read from the imported kit recipe `assets/ui/rarity_ring/nf50/nf50.json` (+ `tex_<tier>_2x.png`; the `out_` tiles are not
+imported, the bake rule is exact). Drawn in `_paint_at` after the bevel, so it is part of the StickerFx snapshot (peels / dissolves with the sticker).
+Removed RARITY_RING_PX and RARITY_INSET_PX. Raster: even-odd scanline fills at 2x (rasteriser, not Geometry2D clip), so holes and spike tips close exactly.
+Anchor: the kit's golden composer tiles from the canvas corner (box + 28 px margin), not from the box centre as its README says; the golden matched only with that
+anchor, so the band uses the sticker-local point -(box/2 + BODY_MARGIN): fixed per sticker, does not swim with tilt or pick. Parity vs the 32 kit goldens (band
+clip region, tools/b_capture/rar1_parity.gd): mean abs diff 17.75/255, 73.5 % of band px within 24/255 (the rest is edge antialiasing and my die-cut's keyline /
+shadow differing from the kit's composer). Capture: tools/b_capture/rar1_capture.gd. Note: a four-wedge loot offer draws kit card faces (no band); the band shows on
+the Takeover sticker path (d != null). No epic card ships in content (capture uses a copy). Test: tests/unit/test_rar1_rarity_band.gd.
