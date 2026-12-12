@@ -20352,3 +20352,9 @@ Replaces the placeholder circle splat / white circle flash (fw_sendit_player.gd)
 - Offer tiles (TalentOfferTile) draw each sticker of an entry with TalentWheelUiItem (MAJOR = name sticker + taped picto, MINOR = one sticker), flowing in rows at 0.36 local px per kit png px; chosen / hover = lift + the kit drag shadow, no outline or rim; names = content names (TalentW2Text.name_of). A talent the kit lacks falls back to its pen-text name.
 - The card is taped paper: a drawn paper rect with a drop shadow and the kit tray tape on the top corners (no StyleBoxFlat). DETAIL_H 170 to 110 so the taller sticker tiles keep CONFIRM / LATER inside the 1280 x 720 viewport (the detail text scrolls).
 - Needs art: none.
+
+## 2026-12-11 IMP1 (implant stickers for all 63 implants, art NF42)
+- Imported the 49 new png2x stickers (`assets/ui/perks/perk_I_*.png`, now 63), the kit's `layers.json` and `perks_nf42.json` as is. PerkArt resolves a `b_implant_*` id through the map's `game_id` first, the 14 older ones by the I_ prefix.
+- The letter-chip fallback is gone (NotebookChip `_draw` / `paint`, NotebookPieces.implant_big): every implant has a sticker, test_imp1_implant_art checks all 63 ids. No outline or rim is added by the game; hover = lift + shadow as before (until NF43).
+- Archive WEAPONS page: the dark tape strip is replaced by the cell's masking tape (tray/tape.png), one strip over a top corner, at the 0.62 sticker scale.
+- Needs art: none.

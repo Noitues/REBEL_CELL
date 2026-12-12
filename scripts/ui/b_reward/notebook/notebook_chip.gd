@@ -49,8 +49,7 @@ func _draw() -> void:
 		# where it sat: a grey felt-tip ring on the page
 		NotebookInk.circle(self, d.get_center(), d.size * 0.5 * RING_GROW, L.grey_pen, L.mark_px * 0.7, 1.0, absi(implant_name.hash()) % 1000, L)
 		d.position.y -= LIFT_PX
-	if perk_id == "" or not PerkArt.draw(self, perk_id, d):
-		BShopLook.draw_die(self, d, implant_name.substr(0, 1).to_upper(), lifted, Palette.NO_TINT)
+	PerkArt.draw(self, perk_id, d)  # IMP1: every implant has its sticker (no letter chip)
 	# the rarity tag (kraft, tilted) at the die's right shoulder
 	if rarity != "":
 		var f: Font = Palette.hand()
@@ -78,8 +77,7 @@ static func paint(ci: CanvasItem, r: Rect2, letter: String, rarity: String, lit:
 	sb.bg_color = L.chip_shadow
 	sb.set_corner_radius_all(roundi(r.size.x * SHADOW_ROUND))
 	ci.draw_style_box(sb, Rect2(r.position + r.size * SHADOW_OFFSET, r.size * SHADOW_SHARE))
-	if perk_id == "" or not PerkArt.draw(ci, perk_id, r):
-		BShopLook.draw_die(ci, r, letter, lit, Palette.NO_TINT)
+	PerkArt.draw(ci, perk_id, r)  # IMP1: every implant has its sticker (no letter chip)
 	var y: float = r.end.y + L.mark_px * 2.0
 	NotebookInk.stroke(ci, Vector2(r.position.x + r.size.x * TICK_FROM, y), Vector2(r.position.x + r.size.x * TICK_TO, y),
 		L.rarity_ink(rarity), L.mark_px, absi(letter.hash() + rarity.hash()) % 1000, L)

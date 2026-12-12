@@ -11,17 +11,33 @@ const IMPLANT_PREFIX := "I_"
 const CONTENT_IMPLANT := "B_IMPLANT_"
 const CONTENT_TALENT := "B_TALENT_"
 
+const MAP_PATH := DIR + "perks_nf42.json"  ## IMP1 (art NF42): the 49 later implants, each row's `game_id` -> its sticker id
+
 static var _cache: Dictionary = {}
+static var _game_ids: Dictionary = {}
 
 
 ## The perks_v24.json key of a content id (`b_implant_deadman` -> `I_DEADMAN`, `b_talent_refit` -> `REFIT`; a key stays as it is).
 static func key_of(id: String) -> String:
+	var mapped: String = String(_nf42_map().get(id, ""))
+	if mapped != "":
+		return mapped
 	var u: String = id.to_upper()
 	if u.begins_with(CONTENT_IMPLANT):
 		return IMPLANT_PREFIX + u.trim_prefix(CONTENT_IMPLANT)
 	if u.begins_with(CONTENT_TALENT):
 		return u.trim_prefix(CONTENT_TALENT)
 	return u
+
+
+## IMP1: `game_id` (b_implant_*) -> sticker id (I_*) of perks_nf42.json; empty if the file is missing.
+static func _nf42_map() -> Dictionary:
+	if _game_ids.is_empty() and FileAccess.file_exists(MAP_PATH):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(MAP_PATH))
+		if j is Dictionary:
+			for row in (j as Dictionary).get("perks", []):
+				_game_ids[String(row.get("game_id", ""))] = String(row.get("id", ""))
+	return _game_ids
 
 
 ## The sticker texture of `id` (a talent or implant), null when there is no art for it.
