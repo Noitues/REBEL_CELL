@@ -1,0 +1,33 @@
+{
+  "doc": "NF47 rarity ring: printed inside the die-cut rim of a reward sticker, part of the sticker art (peels / dissolves with it). Units = px at 1x; the sticker body is 144 px (card 180 x BODY_SHARE 0.8). Every png has @2x.",
+  "body_px": 144,
+  "corner_share": 0.10,
+  "rim_px": 4.8,
+  "inset_px": 2.0,
+  "band_share": 0.045,
+  "treatments": {
+    "R1": "caution hash: ink band, diagonal stripes in the tier colour (hash_1x.png tiled, 45 deg)",
+    "R2": "contrast band: ink band + bright tier line (dark bodies: paper band + dark tier line)",
+    "R3": "R2 band + tier marks on a tab at the top centre (default)"
+  },
+  "default": "R3",
+  "hash": {"angle_deg": 45, "pitch_px": 8, "duty": 0.5, "edge_px": 1.0, "tex_1x": "hash_1x.png", "tex_2x": "hash_2x.png", "doc": "white alpha mask, tiles in x and y (16 px at 1x = 2 periods). stripe on where ((x + y) mod pitch) < duty * pitch"},
+  "line_share": 0.42,
+  "ink": [11, 11, 16],
+  "paper": [251, 248, 242],
+  "dark_body_luminance": 0.10,
+  "min_contrast": 3.0,
+  "tiers": ["uncommon", "rare", "epic", "unique"],
+  "tier_colour_on_ink": {"uncommon": [92, 225, 255], "rare": [255, 200, 30], "epic": [190, 150, 255], "unique": [70, 235, 140]},
+  "tier_colour_on_paper": {"uncommon": [20, 130, 170], "rare": [150, 100, 0], "epic": [107, 77, 199], "unique": [23, 128, 92]},
+  "today_ink": {"uncommon": [20, 130, 170], "rare": [190, 130, 0], "epic": [107, 77, 199], "unique": [23, 128, 92]},
+  "today_ring_px": 3.0,
+  "marks": {"uncommon": ["chevron", 1], "rare": ["chevron", 2], "epic": ["chevron", 3], "unique": ["star", 3], "tab_w_px": 38.0, "tab_h_px": 12.0, "pitch_px": 11.0, "chevron_w_px": 6.4, "chevron_h_px": 3.6, "chevron_stroke_px": 1.6, "star_r_px": 3.6},
+  "bodies": {
+    "ATTACK": [255, 61, 168], "BLOCK": [92, 148, 244], "CHAIN": [76, 217, 100], "DELAY": [154, 160, 170],
+    "DISABLE": [176, 124, 255], "DRAW": [255, 226, 0], "MARK": [255, 106, 61], "POS": [180, 172, 252], "POWER": [255, 154, 46],
+    "DARK_TEST": [30, 32, 48]
+  },
+  "doc_bodies": "kind colours of port-campaign-b content/config/deface_look.tres (kind_colors; ENERGY = DRAW, FIRE / SPLASH = ATTACK, VIRUS = CHAIN); DARK_TEST is synthetic (no shipped body is dark) to exercise the luminance rule",
+  "golden": [["ATTACK", "rare"], ["BLOCK", "uncommon"], ["DRAW", "epic"], ["DELAY", "unique"], ["POWER", "rare"], ["DARK_TEST", "epic"]]
+}

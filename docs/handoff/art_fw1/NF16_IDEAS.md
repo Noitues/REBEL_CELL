@@ -270,3 +270,7 @@ Sheet `D:/rc_tmp/critic/nf44/sheet.png`. Kit refs `fight_guide`, `bench_assist`,
 
 ## NF46
 - Pictos could carry a tiny rule glyph (a +1 or a lock) as a corner mark on the chip so two similar pictos (PARALLAX, GYRO STABILIZER) stay apart without the name; one shared mark set, baked as another layer.
+
+## NF47
+- Tier marks could also go on the selected-card loop and the deck list rows (same chevron / star set) so rarity reads without colour everywhere.
+- A kind-shape band (shield, burst) needs the corner tab placed on the silhouette's top-most straight run; the burst / wriggle shapes may need the tab at a flat spot instead of the centre.
