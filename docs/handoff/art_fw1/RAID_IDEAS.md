@@ -56,3 +56,30 @@ camera crop, torn-edge mask shader), a pen-line renderer in screen space between
 - The red threat tint and the hazard hatch compete when a road is both; in C and A the hatch wins, in B the pen circle does.
 - All four show wave 2 re-place (the moment with the most choices). The first placement (wave 1) is the same minus the pulled folder and the idle stacks.
 - Boss breach (Heat 100) is only the skull tick here; a boss unit and a closed road are not drawn yet (R2).
+
+## R2 (raid_r2, 2026-12-12): concept A + grafts, three variants
+Script: fw1 `tools/art_pipeline/raid/raid_r2_plates.py` (imports raid_r1_*). Sheet: D:/rc_tmp/critic/raid_r2/sheet.png.
+Base image: the R1 PIL stand-in block (dark city, same data). The real city captures (e.g. port_b city_now.png) are a different
+projection and block, so a registered base was not possible without Godot; Godot would swap the stand-in for the real 3D block.
+
+Grafts. B: corp side in blueprint ink (cyan route fill with navy edge/chevrons, cyan dimension ticks and grid on the ground,
+ring-stamp threat numbers, CONFIDENTIAL stamp on the corp wave card, LEAKED stamp on a pull; no black bars). D: numbered
+polaroids only for the perches in focus (hovered perch 2 always, the candidate perch while placing), one coloured string each.
+C: uncovered road stretches get bright hazard hatch painted on the road surface (full road width, alpha 235).
+
+Fixes.
+1. Stakes: the HQ card carries 5 intel slabs as a torn meter (1st already torn, last = hazard "site falls"). On the pull
+   (resolve): slab 2 rips, the torn half falls away, cracks run across the paper, the integrity bar loses 8 with the red
+   segments, a large -8 and the HQ number go red, the world frame shakes (doubled, chroma-split) and a LEAKED stamp slams
+   with an impact burst. Godot: shake = camera offset decay 0.25 s, stamp = scale 1.6 -> 1.0 ease-out + shockwave ring, slab =
+   a polygon clip with a jagged edge and a falling shard sprite.
+2. Contrast: routes 0.66 cells wide (was .46) with 4 px chevrons; bold perch reach fill (alpha 105 + 2 px edge); a road tag per
+   road (letter, ring-stamp threat, cover shield); stack tokens 17-25 px, one shape per type (burst / shield / plus / hex, family
+   colours, sticker with drop shadow, no outline), blends are 2-3 shapes side by side, hp as a short bar.
+3. Clutter: wave strip and the unlabelled alley box removed; one pinned recap (W1 result in plan, W2 tally in resolve) and one
+   corp wave card with the next wave's units at 28 px pictos per road; W3 stays "?" and "~8" only (no invented data).
+
+Variants (one real choice each).
+- A1: HQ + intel meter on the paper panel, blueprint layer medium (grid on roads, cyan routes).
+- A2: HQ + intel meter as a card pinned on the map beside the block (arrow to the site), panel holds only recap + wave card.
+- A3: A1 with the blueprint layer strong: grid over the whole ground, routes in white print with navy ink.
