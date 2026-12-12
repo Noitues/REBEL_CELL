@@ -20445,3 +20445,8 @@ viewport and view with it, so the next call hit a freed object ("Nonexistent fun
 in 1 plates1 run nor in the stress runs, so a native fault in the readback of such a half-dead bake is the probable result of the same race.
 Fix: `_bake_alive(host, sv, view)` (Variant args, so a freed object is a false and not an argument error) is checked before every use after each
 await; an abandoned bake switches its viewport off and frees it; the readback only runs when everything is alive. Guard: tests/unit/test_crash1_bake_guard.gd.
+
+## 2026-12-12: Plates decision tabled (designer)
+Designer: "Lets table the plate decision till raid design is wrapped". The plates sheets (D:/rc_tmp/plates1/plates_sheet.png,
+plates_sheet_notebook.png) wait until the raid design is wrapped; the pieces stay as they are, with no peel, no dissolve and
+no page turn yet.
