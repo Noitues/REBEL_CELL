@@ -6502,3 +6502,13 @@ Asked "May I download the free Oxanium font ... or should those labels switch to
 answer before the designer went to bed. Default: no download; the ui.svg labels set in Oxanium (FREE LOSSES, ENERGY n/m)
 use ShareTechMono from assets/fonts (closest squared tech face in the repo). The port's IBM Plex stand-in changes to it.
 Overnight plan (art lane): docs/handoff/OVERNIGHT_2026-12-11_art.md.
+
+## 2026-12-11 OVERNIGHT defaults, designer to confirm: NF44 open points
+NF44 (art-pass dd4c670d, sheet D:/rc_tmp/critic/nf44/sheet.png): kit for fight guide + SKIP (cell tape note, grease arrow,
+sticker), bench assist (graph-paper sheet, operative stickers, tally marks), boss marks (corp cyan rule, hazard BARRIER
+tag, hatch veil, SEALED tag); proposals only for the fight end panel and roster slots (morning review).
+- Bench assist sheet grows 220 -> 246 px tall: accepted.
+- BARRIER / SEALED tags keep the NF41 cap >= 10 px rule (bigger than today's tag): accepted, legibility first.
+- Fight end font: no download; Anton stands in for Big Shoulders Stencil until the designer rules.
+- A sticker's own paper die-cut rim and drop shadow are its body, not an outline; the "no outline" rule bans added
+  outlines / glows / selection rims.
