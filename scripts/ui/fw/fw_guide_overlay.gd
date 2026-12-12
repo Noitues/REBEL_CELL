@@ -11,19 +11,12 @@ const STICKER_LEFT := Rect2(40, 366, 520, 140)   ## FWB42: moved down 76 px, und
 const STICKER_RIGHT := Rect2(1380, 250, 500, 140)
 const STICKER_CARD := Rect2(40, 740, 600, 84)
 const STICKER_SEND := Rect2(1370, 790, 520, 84)
-const SKIP_RECT := Rect2(48, 300, 200, 46)   ## FWB42: moved down 104 px, under the new header's tape
-const LINE_FS: int = 24
-const SKIP_FS: int = 18
+const SKIP_RECT := Rect2(48, 300, 204, 51)   ## NF44P: the skip plate's body (136 x 34 kit px x 1.5), at the kit's (32, 200)
 const NEXT_MARK: String = "  >>"
-const STROKE_PX: float = 6.0
-const PULSE_PX: float = 11.0
-const HEAD_LEN: float = 34.0
-const HEAD_DEG: float = 28.0
-const STOP_SHORT: float = 22.0
-const BOW: float = 0.12
 const SHAFT_POINTS: int = 20
-const BORDER_PX: int = 4
-const WOBBLE_PX: float = 2.5
+const MIN_PX: float = 11.0
+const SKIP_PAD: float = 8.0
+const MARK_DROP: float = 0.3   ## the ">>" mark sits this fraction of the text size below the baseline's centre
 
 var sticker: Button = null
 var skip_button: Button = null
@@ -33,48 +26,97 @@ var more: bool = false
 var tip: Vector2 = Vector2.ZERO
 var from_rect: Rect2 = STICKER_LEFT
 var pulsing: bool = false
+## The sticker's lines' text block (for the clip test): its size in kit px and the room it had.
+var text_node: FwNf44Text = null
+var text_room: float = 0.0
 var _seq: Array[Dictionary] = []
 var _idx: int = 0
 var _key: String = ""
-var _ink: Color = Palette.NO_TINT
-var _bad: Color = Palette.NO_TINT
+var _art: Control = null
+var _skip_art: Control = null
+var _shaft: Line2D = null
+var _head: TextureRect = null
+var _lift: Array[Control] = []
+var _skip_lift: Array[Control] = []
+var _tip_for: Callable = Callable()
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var wv: Dictionary = FwWheelSvg.glyphs()["WV"]
-	_ink = Color(String(wv["you"]))
-	_bad = Color(String(wv["bad"]))
-	var paper := Color(String(wv["paper"]))
-	var plate := Color(String(wv["plate"]))
-	sticker = Button.new()
-	sticker.name = "Sticker"
-	sticker.focus_mode = Control.FOCUS_NONE
-	sticker.add_theme_font_override("font", FwKit.font_for("IBM Plex Mono", 700))
-	sticker.add_theme_font_size_override("font_size", LINE_FS)
+	sticker = _clear_button("Sticker")
 	sticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = plate
-		sb.border_color = _ink
-		sb.set_border_width_all(BORDER_PX)
-		sb.set_content_margin_all(12)
-		sticker.add_theme_stylebox_override(st, sb)
-	for col: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
-		sticker.add_theme_color_override(col, paper)
 	sticker.pressed.connect(_on_sticker)
+	sticker.mouse_entered.connect(func() -> void: _hover(_lift, true))
+	sticker.mouse_exited.connect(func() -> void: _hover(_lift, false))
 	add_child(sticker)
-	skip_button = Button.new()
-	skip_button.name = "Skip"
+	skip_button = _clear_button("Skip")
 	skip_button.text = TextDb.mark("SKIP GUIDE")
-	skip_button.focus_mode = Control.FOCUS_NONE
 	skip_button.position = SKIP_RECT.position
 	skip_button.size = SKIP_RECT.size
-	skip_button.add_theme_font_override("font", FwKit.font_for("IBM Plex Mono", 700))
-	skip_button.add_theme_font_size_override("font_size", SKIP_FS)
 	skip_button.pressed.connect(func() -> void: skip_pressed.emit())
+	skip_button.mouse_entered.connect(func() -> void: _hover(_skip_lift, true))
+	skip_button.mouse_exited.connect(func() -> void: _hover(_skip_lift, false))
 	add_child(skip_button)
+	_build_skip()
+	_shaft = Line2D.new()
+	_shaft.name = "Shaft"
+	_shaft.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_shaft.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_shaft.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_shaft.joint_mode = Line2D.LINE_JOINT_ROUND
+	_shaft.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_shaft.end_cap_mode = Line2D.LINE_CAP_NONE
+	add_child(_shaft)
+	_head = FwNf44.image("fight_guide", "arrow_head", Vector2.ZERO)
+	_head.name = "Head"
+	add_child(_head)
 	hide_all()
+
+
+## A button that only keeps the hit area, the label and the signals: the kit's art is drawn by its child (no outline, no box).
+func _clear_button(n: String) -> Button:
+	var b := Button.new()
+	b.name = n
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_text = true
+	var clear := Color(FwKit.WHITE, 0.0)
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, clear)
+	var empty := StyleBoxEmpty.new()
+	for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, empty)
+	return b
+
+
+func _hover(pair: Array[Control], on: bool) -> void:
+	if pair.size() == 2:
+		FwNf44.set_lifted(pair[0], pair[1], on)
+
+
+## The SKIP GUIDE sticker: the kit's skip plate (a blank sticker, its paper rim and shadow in the png) and the word in Anton.
+func _build_skip() -> void:
+	var d: Dictionary = FwNf44.data("fight_guide")["skip"]
+	var body: Rect2 = FwNf44.rect(d["body_rect_in_png"])
+	_skip_art = Control.new()
+	_skip_art.name = "Art"
+	_skip_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skip_art.scale = Vector2(FwNf44.K, FwNf44.K)
+	skip_button.add_child(_skip_art)
+	var at: Vector2 = -body.position
+	var shadow: TextureRect = FwNf44.shadow_of("fight_guide", "skip_plate", at, 0.0)
+	_skip_art.add_child(shadow)
+	var bn: Control = FwNf44.body_node(Vector2.ZERO)
+	_skip_art.add_child(bn)
+	bn.add_child(FwNf44.image("fight_guide", "skip_plate", at))
+	var t: Dictionary = d["text"]
+	var tx := FwNf44Text.new()
+	tx.name = "Word"
+	tx.setup(skip_button.text, "Anton-Regular", float(t["px"]), float(t["px"]), FwNf44.colour(t["colour"]), body.size.x, 0.0, float(t["tracking_px"]), 0.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var cen: Array = t["centre_in_body"]
+	tx.position = Vector2(0.0, float(cen[1]) - tx.height() * 0.5)
+	bn.add_child(tx)
+	_skip_lift = [bn, shadow]
 
 
 ## Hides the sticker, the arrow and SKIP (the fight is over, or it is not guided).
@@ -85,7 +127,8 @@ func hide_all() -> void:
 	if sticker != null:
 		sticker.visible = false
 		skip_button.visible = false
-	queue_redraw()
+		_shaft.visible = false
+		_head.visible = false
 
 
 ## Call Down: shows the moment. `seq` = FwGuideModel.lines; `key` = FwGuideModel.key (a new key starts at the first line); `tip_for` = Callable(at) -> frame point.
@@ -103,9 +146,6 @@ func show_moment(seq: Array[Dictionary], key: String, tip_for: Callable) -> void
 	_tip_for = tip_for
 
 
-var _tip_for: Callable = Callable()
-
-
 func _apply(tip_for: Callable) -> void:
 	var row: Dictionary = _seq[_idx]
 	var at: String = String(row["at"])
@@ -118,7 +158,56 @@ func _apply(tip_for: Callable) -> void:
 	sticker.size = from_rect.size
 	sticker.visible = true
 	skip_button.visible = true
-	queue_redraw()
+	_build_sticker()
+	_refresh_arrow()
+
+
+## The note tape (shadow, tape, the line in marker, the ">>" mark when another line follows) in kit px, scaled up into the sticker's rect.
+func _build_sticker() -> void:
+	if _art != null:
+		sticker.remove_child(_art)
+		_art.free()
+	var d: Dictionary = FwNf44.data("fight_guide")
+	var nt: Dictionary = d["note_tape"]
+	var sh: Dictionary = nt["shadow"]
+	var rk: Vector2 = from_rect.size / FwNf44.K
+	_art = Control.new()
+	_art.name = "Art"
+	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_art.scale = Vector2(FwNf44.K, FwNf44.K)
+	_art.size = rk
+	_art.pivot_offset = rk * 0.5
+	_art.position = rk * (FwNf44.K - 1.0) * 0.5   # a scale about the centre keeps the centre: put it where the scaled rect's centre is
+	_art.rotation_degrees = -float(nt["tilt_deg_ccw"])
+	sticker.add_child(_art)
+	var pad: float = float(sh["pad"])
+	var off: Array = sh["offset"]
+	var shadow: NinePatchRect = FwNf44.nine("fight_guide", "note_shadow", sh["nine_slice_margin"], rk + Vector2(pad, pad) * 2.0, Vector2(-pad + float(off[0]), -pad + float(off[1])))
+	shadow.set_meta("rest", shadow.position)
+	shadow.set_meta("alpha", 1.0)
+	shadow.set_meta("alpha_lift", 1.0)
+	_art.add_child(shadow)
+	var bn: Control = FwNf44.body_node(Vector2.ZERO)
+	_art.add_child(bn)
+	bn.add_child(FwNf44.nine("fight_guide", "note_tape", nt["nine_slice_margin"], rk, Vector2.ZERO))
+	var t: Dictionary = nt["text"]
+	var inset: Array = t["inset"]
+	var mark_w: float = float(t["next_mark"]["size"][0])
+	var room: float = rk.y - float(inset[1]) * 2.0
+	var tx := FwNf44Text.new()
+	tx.name = "Line"
+	tx.setup(line, "PermanentMarker-Regular", float(t["px"]), MIN_PX, FwNf44.colour(t["colour"]), rk.x - float(inset[0]) * 2.0, room, 0.0, mark_w if more else 0.0)
+	tx.position = Vector2(float(inset[0]), float(inset[1]))
+	bn.add_child(tx)
+	text_node = tx
+	text_room = room
+	if more:
+		var end: Vector2 = tx.last_end()
+		var mk: TextureRect = FwNf44.image("fight_guide", "next_mark", Vector2.ZERO)
+		mk.position = Vector2(float(inset[0]) + end.x + 4.0, float(inset[1]) + end.y - mk.size.y * (1.0 - MARK_DROP))
+		bn.add_child(mk)
+	_lift = [bn, shadow]
+	_hover(_lift, false)
 
 
 ## The sticker's room for target `at`: near the hand for a card, over the SEND IT button for the send, under the legend for the forecast, left of the wheel for the rest.
@@ -140,10 +229,10 @@ func _on_sticker() -> void:
 		_apply(_tip_for)
 
 
-## A refused move: the arrow pulses (heavier, red) until the moment changes.
+## A refused move: the arrow pulses (the hot pen, heavier and red) until the moment changes.
 func pulse() -> void:
 	pulsing = true
-	queue_redraw()
+	_refresh_arrow()
 
 
 ## The arrow's start: the sticker's edge point facing the tip.
@@ -159,35 +248,49 @@ func start_point() -> Vector2:
 
 ## The shaft's points: a bowed stroke from the sticker to just short of the tip, with a seeded wobble (the wax is not a ruler).
 func shaft() -> PackedVector2Array:
+	var g: Dictionary = FwNf44.data("fight_guide")["arrow"]
+	var stop_short: float = float(g["stop_short_px"]) * FwNf44.K
+	var bow_k: float = float(g["bow"])
 	var a: Vector2 = start_point()
 	var d: Vector2 = tip - a
 	var len: float = d.length()
 	var pts := PackedVector2Array()
-	if len < STOP_SHORT * 2.0:
+	if len < stop_short * 2.0:
 		return pts
-	var b: Vector2 = a + d * ((len - STOP_SHORT) / len)
+	var b: Vector2 = a + d * ((len - stop_short) / len)
 	var n: Vector2 = Vector2(-d.y, d.x).normalized()
 	for k in SHAFT_POINTS + 1:
 		var t: float = float(k) / SHAFT_POINTS
-		var bow: float = sin(t * PI) * len * BOW
+		var bow: float = sin(t * PI) * len * bow_k
 		var wob: float = sin(t * 17.0 + len) * WOBBLE_PX
 		pts.append(a.lerp(b, t) + n * (bow + wob))
 	return pts
 
 
-func _draw() -> void:
-	if line == "":
-		return
+const WOBBLE_PX: float = 2.5
+
+
+## The grease-pen arrow: the shaft texture tiled along the polyline, the head turned to its last segment (the hot pair while a refusal pulses).
+func _refresh_arrow() -> void:
 	var pts: PackedVector2Array = shaft()
-	if pts.size() < 2:
+	_shaft.visible = pts.size() >= 2 and line != ""
+	_head.visible = _shaft.visible
+	if not _shaft.visible:
 		return
-	var col: Color = _bad if pulsing else _ink
-	var w: float = PULSE_PX if pulsing else STROKE_PX
-	draw_polyline(pts, col, w, true)
+	var g: Dictionary = FwNf44.data("fight_guide")["arrow"]
+	var sd: Dictionary = g["shaft_hot"] if pulsing else g["shaft"]
+	var hd: Dictionary = g["head_hot"] if pulsing else g["head"]
+	_shaft.texture = FwNf44.tex("fight_guide", String(sd["file"]))
+	_shaft.width = float(sd["size"][1]) * FwNf44.K
+	_shaft.points = pts
+	var ht: Texture2D = FwNf44.tex("fight_guide", String(hd["file"]))
+	_head.texture = ht
+	var tip_kit: Vector2 = Vector2(float(hd["tip"][0]), float(hd["tip"][1]))
+	_head.size = Vector2(float(hd["size"][0]), float(hd["size"][1])) * FwNf44.K
+	_head.pivot_offset = tip_kit * FwNf44.K
 	var end: Vector2 = pts[pts.size() - 1]
-	var back: Vector2 = (pts[pts.size() - 2] - end).normalized()
-	for sgn in [-1.0, 1.0]:
-		draw_line(end, end + back.rotated(deg_to_rad(HEAD_DEG) * sgn) * HEAD_LEN, col, w, true)
+	_head.position = end - tip_kit * FwNf44.K
+	_head.rotation = (end - pts[pts.size() - 2]).angle()
 
 
 ## Every line of tools/proto_web/export_fourwedge/data/guide.json as a code literal, so the text export puts it in strings.csv (the key is the English);
