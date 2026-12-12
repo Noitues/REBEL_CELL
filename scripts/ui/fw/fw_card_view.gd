@@ -130,6 +130,20 @@ func _draw() -> void:
 		draw_texture(_spray.texture(), Vector2.ZERO)
 
 
+## CRASH1: true while the bake's host, viewport and view are all alive and in the tree (any of them can be freed during an await).
+static func _bake_alive(host: Variant, sv: Variant, view: Variant) -> bool:
+	return is_instance_valid(host) and host.is_inside_tree() and is_instance_valid(sv) and sv.is_inside_tree() \
+			and not sv.is_queued_for_deletion() and is_instance_valid(view)
+
+
+## CRASH1: frees an abandoned bake's viewport (a no-op once it is gone).
+static func _bake_drop(sv: Variant) -> void:
+	if is_instance_valid(sv):
+		sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		if not sv.is_queued_for_deletion():
+			sv.queue_free()
+
+
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
 static func baked_texture(host: Node, p_id: String) -> Texture2D:
@@ -145,19 +159,23 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	host.add_child(sv)
 	sv.add_child(view)
+	var tree: SceneTree = host.get_tree()
 	for i in BAKE_SPRAY_WAIT:   # KVG3: the stencil layer renders first (a nested viewport), then the card samples it
-		if view.spray_ready() or DisplayServer.get_name() == "headless" or not is_instance_valid(host) or not host.is_inside_tree():
+		# CRASH1: the host (and with it the viewport and the view) can be freed during any await: look at them only while they are alive.
+		if not _bake_alive(host, sv, view) or view.spray_ready() or DisplayServer.get_name() == "headless":
 			break
-		await host.get_tree().process_frame
-	if is_instance_valid(sv):
-		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await tree.process_frame
+	if not _bake_alive(host, sv, view):
+		_bake_drop(sv)
+		return null
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in BAKE_SETTLE_FRAMES:
-		if not is_instance_valid(host) or not host.is_inside_tree():  # FWB32: the fight scene left while the card baked (a fast capture / jack-out)
-			if is_instance_valid(sv):
-				sv.queue_free()  # POLISH1: the host left and took the viewport with it
+		await tree.process_frame
+		if not _bake_alive(host, sv, view):  # FWB32: the fight scene left while the card baked (a fast capture / jack-out)
+			_bake_drop(sv)
 			return null
-		await host.get_tree().process_frame
-	if not is_instance_valid(sv) or not sv.is_inside_tree():
+	if not _bake_alive(host, sv, view):
+		_bake_drop(sv)
 		return null
 	if DisplayServer.get_name() == "headless":
 		# FWERR1: the dummy renderer has no texture behind a viewport, so get_image() prints "Parameter t is null" every call;

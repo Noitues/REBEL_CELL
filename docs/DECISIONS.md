@@ -20436,3 +20436,12 @@ raidcity_capture.gd). The look: the real night city at 50% under blueprint lines
 cell grid, the site block and labels in the BP1 blue; the site lit and the rest dimmed; big effects (type stickers per
 cell, grease-pen reach, red chevron routes, unit plates, splats, LEAKED, a fall meter). Not ported yet: the Breach is not
 in Godot. Open: road width (2 cells in the plates, about 1 in the Breach spec), with the raid design session.
+
+## 2026-12-12 CRASH1: FwCardView.baked_texture touched freed objects when its host left mid-bake
+The bake awaits frames (stencil wait, then 3 settle frames) with its SubViewport and view under `host`. The spray wait called
+`view.spray_ready()` before checking that the host was alive: a fight view freed during the wait (a fast jack-out, a hand rebuilt) freed the
+viewport and view with it, so the next call hit a freed object ("Nonexistent function 'spray_ready' in base 'previously freed'", 156-187 errors per
+45-round windowed stress, tools/dev/crash1_stress.tscn). That is the only fault found; the PLATES1 signal 11 (twice, logs gone) did not reproduce
+in 1 plates1 run nor in the stress runs, so a native fault in the readback of such a half-dead bake is the probable result of the same race.
+Fix: `_bake_alive(host, sv, view)` (Variant args, so a freed object is a false and not an argument error) is checked before every use after each
+await; an abandoned bake switches its viewport off and frees it; the readback only runs when everything is alive. Guard: tests/unit/test_crash1_bake_guard.gd.
