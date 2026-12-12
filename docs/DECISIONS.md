@@ -6616,3 +6616,14 @@ Designer's words (after D:/rc_tmp/critic/nf49/noblack.png, N1-N4):
 - N1-N4 not what was meant. Target: the W1 band has no separate ground: the pattern's dark parts are the sticker's own
   body colour (the stripes sit directly on the body), and each tier-colour stripe / chevron / checker shape gets a very
   thin black outline so it reads on any body.
+
+## 2026-12-12 Designer: rarity ring locked (NF50 kit)
+Designer's words (answer to "Lock this rarity look (1 px outline, no edge line) and send it to the game?", sheet
+D:/rc_tmp/critic/nf49/bodystripe.png):
+> Yes lock and build into kit
+
+- Reward sticker rarity = a W1 band (1.5x NF48's 6.48k) on the sticker's own inset border (bursts included, closes at
+  spike tips), no ground (the body colour shows), the NF48 P-A pattern per tier (uncommon sparse diagonal, rare dense
+  diagonal, epic chevron, unique checker) in the tier colour, scaled 1.5x, each shape outlined with 1.0 px (x k) black;
+  no inner-edge line. Generator fw1 eba27944d nf49_bodystripe.py / nf49_cards.py.
+- Supersedes NF47 R3 / NF48 band-with-ink-ground for the port. Next: NF50 kit, then the port.
