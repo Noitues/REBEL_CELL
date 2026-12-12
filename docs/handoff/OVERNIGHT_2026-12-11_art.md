@@ -36,3 +36,10 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
   marks; capture D:/rc_tmp/nf44p/boss_assist.png shows the whole boss fight in the new look.
 - STFX1 sticker fx merged (ac60e1364): hand cards, sticker buttons, SEND IT peel / lift / slam / dissolve; outlines,
   glows and dog-ears removed. STFX2 (weapons, talents, implants, other stickers) follows. Rarity ring default logged.
+- FWB48 merged (1263cc7b0): SEND IT spray letters, ShareTechMono labels, gaussian shadows. Parity vs plate: SEND IT
+  21.7 -> 6.7, OPERATIVE 9.8 -> 9.5, energy 22.2 -> 10.8.
+- STFX2 (4d7ff2cbb) + STFX3 (b9b9532f8): sticker fx on weapons, talents, rewards, shop, choice, vinyl family; rarity
+  ring inside the rim. STFX4 running with a NOT_STICKER exemption list (port DECISIONS "2026-12-12 STFX4") to review.
+- STFX4 merged (15fb60c91): 9 converted, 37 NOT_STICKER, 2 RAID_PENDING. My calls (STFX5): BLOCK / PATCH slam in +
+  dissolve out; netrun room stickers and clickable title words peel; small stickers get min_fold_px ~18; kraft tag, CRT
+  plate, guide note, notebook cover clutter stay non-stickers.

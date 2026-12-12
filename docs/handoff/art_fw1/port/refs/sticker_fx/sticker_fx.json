@@ -10,6 +10,8 @@
   "body_note": "a multi-piece sticker (combat card, weapon sticker with tag and price) peels as ONE: the BODY is every connected opaque piece of the alpha with area >= 25 % of the largest (flattened into one mask); the corner anchor is the body pixel nearest the latched rect corner and the peel is sized to the body bbox. Small detached bits (chevron, cost number, chips) whose centroid is inside the body bbox and not beyond the anchor (fold distance t >= 0) ride along whole (flap or body by their centroid's fold distance); the others stay put. A bit never peels alone.",
   "depth_share": 0.24,
   "depth_note": "fold line distance from the corner measured along the 45 degree diagonal into the sticker: 0.24 of min(w, h) of the body bbox at full peel",
+  "min_fold_px": 18,
+  "min_fold_note": "small stickers: the full-peel fold distance is max(depth_share x min(w, h), min(min_fold_px, 0.30 x min(w, h))) game px at 1x, so SKIP GUIDE and implant chips show a readable peel (STFX4 review, 2026-12-12)",
   "radius_share": 0.055,
   "radius_note": "curl cylinder radius; the sheet rolls over it (theta = u / R up to pi), then lies back flat over the body at height 2R",
   "view_lift_k": 0.55,
