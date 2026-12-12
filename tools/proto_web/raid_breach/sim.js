@@ -28,7 +28,7 @@
     multiSpotHeat: 50,     // from this Heat each wave's routes end at 2 or more different intel spots
     roadsPerWave: { 25: 1, 50: 2, 75: 2, 100: 2 },   // roads (approach lanes) each wave draws from the layout's pool
     heatMult: { 25: 1.0, 50: 1.2, 75: 1.4, 100: 1.6 },
-    waveMult: { 25: [1, 1, 1.1], 50: [1, 1.15, 1.05], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
+    waveMult: { 25: [1, 1, 1.1], 50: [1.3, 1.5, 1.4], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
     crewLevels: { 25: [1, 2], 50: [3, 3], 75: [2, 4], 100: [3, 5] }
   };

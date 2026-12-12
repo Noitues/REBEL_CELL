@@ -20383,3 +20383,6 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   Wall 12 kept. Built as lever `sidearmDmg` 1 (0 = off): a stack with no ATTACK piece still fires 1 damage per tick at
   a unit in reach. Best bot clean holds 67 / 75 / 64 / 67 % at Heat 25/50/75/100 (falls 17 / 2 / 7 / 4 %); FIXER
   damage share at Heat 25 0 -> 8 %.
+- Designer "C": keep the sidearm at 1, make Heat 50 harder instead. Adding units swung it too hard (one extra unit in
+  wave 2: best bot 75 -> 33 %), so Heat 50 unit HP per wave goes 1 / 1.15 / 1.05 -> 1.3 / 1.5 / 1.4. Best bot / re-placing
+  bot clean holds now 67/61, 63/51, 64/46, 67/51 % at Heat 25/50/75/100; falls 4-17 %.
