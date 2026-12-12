@@ -32,3 +32,4 @@ Decisions: take the default, log "OVERNIGHT default, designer to confirm" in DEC
 - 01:53 merged NF44P (f73b5584a) + fwb47 test fix (a0ca5da66), STFX1 sticker fx kit (ac60e1364), FWB48 fight UI finish (1263cc7b0), STFX2 (4d7ff2cbb); STFX3 running (finish the sticker fx).
 - 02:44 merged STFX3 (b9b9532f8), STFX4 (15fb60c91): sticker OPEN list empty; NOT_STICKER table sent to art-pass for review. Port queue empty; waiting on art-pass kits / reviews and the raid lane.
 - 03:17 merged STFX5 (597169385). Fast tier at 15fb60c91: 3287 tests, 3 failing (bare sort, FWB47 bake test after FWB48, dossier talents engine error), all in STFX6 (slam-only + implant glyph bug) running now. Playtest build at b7c3adcbd.
+- 03:32 merged STFX6 (bf3f53c55): slam-only, implant snapshot fix, the 3 fast reds. Port queue empty; playtest build at bf3f53c55.
