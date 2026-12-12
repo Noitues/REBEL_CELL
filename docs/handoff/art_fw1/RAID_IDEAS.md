@@ -106,3 +106,24 @@ Variants.
   as pasted slips, a red pen line runs from the X cell over the page into the hole and ends on the intel spot; on resolve the
   shake and vignette hit only the block, the stamp slams across the hole edge and cracks run through the page. Godot: page = a
   TextureRect with a hole shader mask over the SubViewport that renders the city; hole rim + tape = sprites.
+
+## R4 (raid_r4, base R3b; fw1 tools/art_pipeline/raid/raid_r4_plates.py; sheet D:/rc_tmp/critic/raid_r4/sheet.png)
+Critic R3: R3b 8 (style 8, stakes 8, unique 8; read 6, clutter 6). R4 keeps the torn-page idea and fixes read and clutter.
+1. Map size. Page margin gone on the top and left: the hole bleeds off those edges (page only frames the right and bottom), iso
+   scale 40x28 -> 44x31, so the block, perches and routes are about 15 % bigger and fill the view. Godot: the city SubViewport
+   fills the screen, the page is a right/bottom overlay with a torn-edge mask.
+2. Legibility. Perch markers: solid hex pad with white corner brackets and a "+" disc (empty), pylons 1.35x. Intel spots: double
+   ground ring, a big page flag on a stalk (red and crossed when pulled). Reach is a solid footprint (alpha 165, 3 px edge in the
+   defender's tag colour). "No stack covers this road" = red/dark hatch printed on the road surface; the threat number is a
+   separate white plate with a red rim at the road's ENTRY (letter chip + number), so hatch = no cover, plate = how hard.
+3. Layers and stakes. Stack tokens hang from their cell on a stalk and are pushed sideways onto roofs (none sits on a road or its
+   route). W3 line and CONFIDENTIAL dropped (plan card ends with "NEXT ? ? ?"). The pull cost sits on the block, bottom left on
+   open ground, with a pen line to the intel spot and on to the sheet's X cell: "ONE PULL", HQ bar with a big jagged red chunk,
+   "-8" at 64 px, five slots with the 5th cracked. Resolve: chroma split 3 px -> 2 px, ghost blend .3 -> .12, vignette .45 -> .12,
+   no red spray blob (ring burst plus a short bit stream), so stacks, routes and the recap stay readable; LEAKED stamp kept, moved
+   onto empty roofs right of the action.
+Boss frame (Heat 100, plan only). HUD: three wave pips done/done/3, skull flame lit. Route A closed: full-width red hatch, two
+white/red barrier bars, a big X disc and a CLOSED sign on a white plate. The boss unit comes down route B: a tall charcoal tower
+on the road with a spiked crown disc and skull on a stalk; plate "B 30" at the entry. Plan card becomes BREACH BOSS (dark red
+header): skull badge, NF41, "A CLOSED", ROAD SEALED stamp. Godot: closed road = a decal + prop pair on that road's cells; boss =
+the unit rig scaled up with the same stalk badge.
