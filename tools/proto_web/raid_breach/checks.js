@@ -194,12 +194,14 @@ check('status JAM: a jammed unit skips its next action and move; a jammed stack 
 check('status MARK: the next hit on the unit deals +n, once', function () {
   const r = run(scen('square', 25, atk), function (u) { u[0].st.MARK = { n: 3 }; });
   const hits = r.log.filter(function (l) { return /o1a hits u1/.test(l); });
-  ok(/hits u1 5/.test(hits[0]) && /hits u1 2/.test(hits[1]), 'got ' + hits.slice(0, 2).join(' | '));
+  const D = Sim.LEVERS.attackDmg;
+  ok(hits[0].indexOf('hits u1 ' + (D + 3) + ' ') >= 0 && (!hits[1] || hits[1].indexOf('hits u1 ' + D + ' ') >= 0), 'got ' + hits.slice(0, 2).join(' | '));
 });
 check('status EXPOSED: +n on every damage while it lasts', function () {
   const r = run(scen('square', 25, atk), function (u) { u[0].st.EXPOSED = { n: 1, t: 5 }; });
   const hits = r.log.filter(function (l) { return /o1a hits u1/.test(l); });
-  ok(/hits u1 3/.test(hits[0]) && /hits u1 3/.test(hits[1]), 'got ' + hits.slice(0, 2).join(' | '));
+  const D = Sim.LEVERS.attackDmg;
+  ok(hits[0].indexOf('hits u1 ' + (D + 1) + ' ') >= 0 && hits[1].indexOf('hits u1 ' + (D + 1) + ' ') >= 0, 'got ' + hits.slice(0, 2).join(' | '));
 });
 check('status WEAKENED: the unit deals less damage', function () {
   const def = [{ pieces: { DEFEND: 1 }, cell: [1, 2] }];

@@ -10,7 +10,7 @@
   const LEVERS = {
     hqMax: 20, pullsToFall: 5, waves: 3, maxTicks: 80,
     stackBaseHp: 4, stackHpPerPiece: 2,
-    attackDmg: 2,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
+    attackDmg: 3,          // damage of one ATTACK hit; a stack makes (ATTACK value) hits per tick
     wallPerDefend: 6, wallRegen: 1, healPerValue: 2,
     statusInterval: 3, hackerInterval: 2, statusDur: 3, jamMax: 3,
     level5Mult: 1.5, helpBonus: 1,
@@ -23,7 +23,7 @@
     roadsPerWave: { 25: 1, 50: 2, 75: 2, 100: 2 },   // roads (approach lanes) each wave draws from the layout's pool
     heatMult: { 25: 1.0, 50: 1.2, 75: 1.4, 100: 1.6 },
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
-    crewLevels: { 25: [1, 2], 50: [2, 3], 75: [2, 4], 100: [3, 5] }
+    crewLevels: { 25: [1, 2], 50: [3, 3], 75: [2, 4], 100: [3, 5] }
   };
   const TYPES = ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'];
   // Corp units. cls: 'small' may use alleys, 'big' may not, 'boss' ignores the alley rule.
@@ -40,7 +40,7 @@
   const CLASSES = {
     GUNNER: { main: 'ATTACK', kit: { ATTACK: 2 }, l3: 'ATTACK', talents: ['reach', 'mark'] },
     SAPPER: { main: 'DEFEND', kit: { DEFEND: 1, ATTACK: 1 }, l3: 'DEFEND', talents: ['wall', 'thorns'] },
-    FIXER: { main: 'HEAL', kit: { HEAL: 1, DEFEND: 1 }, l3: 'HEAL', talents: ['cure', 'heal'] },
+    FIXER: { main: 'HEAL', kit: { HEAL: 1, ATTACK: 1 }, l3: 'DEFEND', talents: ['cure', 'heal'] },
     // HACKER talents come in tiers: the level-2 pick is VIRUS or TOXIN (replaces JAM), the level-4 pick is EXPOSED or
     // WEAKENED (applied on top). Other classes pick any of their two at either level.
     HACKER: { main: 'STATUS', kit: { STATUS: 1, ATTACK: 1 }, l3: 'STATUS', talents: ['virus', 'toxin', 'exposed', 'weakened'],
@@ -50,7 +50,7 @@
   // Authored strike profile per Heat mark: roads used, and the 3 waves (unit letters, spawn order).
   const HEATS = {
     25: { waves: ['BBB', 'BBBB', 'BBBBS'] },
-    50: { waves: ['BBBBM', 'BBBBJS', 'BBBBMJS'] },
+    50: { waves: ['BBBM', 'BBBJS', 'BBBBMJ'] },
     75: { waves: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'] },
     100: { waves: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
   };
