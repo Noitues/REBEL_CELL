@@ -20428,3 +20428,11 @@ The raid look goes from the designer straight to art-pass.
   every sticker color (caution hashing or another effect); the port follows its kit.
 - Plates: "show me each plate and I will make a call". The port captures every NOT_STICKER plate / panel / chip / tag in
   context on one labeled sheet. Until the designer's call, they stay as they are.
+
+## 2026-12-12: Raid look approved (designer via art-pass 488e3f525)
+Designer: "A. This look is finally where I want it". Plates: art-pass docs/concepts/raid_breach_r9/
+BPC_50_{plan,exec,action}.png (in art-pass APPROVED_PLATES), built on the port's real-city captures (tools/b_capture/
+raidcity_capture.gd). The look: the real night city at 50% under blueprint lines in each building's own color; ground, the
+cell grid, the site block and labels in the BP1 blue; the site lit and the rest dimmed; big effects (type stickers per
+cell, grease-pen reach, red chevron routes, unit plates, splats, LEAKED, a fall meter). Not ported yet: the Breach is not
+in Godot. Open: road width (2 cells in the plates, about 1 in the Breach spec), with the raid design session.
