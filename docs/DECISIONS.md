@@ -20364,3 +20364,11 @@ before playback ends. My own play found a rule bug: units still blocked when a w
 holding wall lost the site; default: they fall back, no pull (maxTicks 45). Fun critic round 3: POSITIVE (borderline)
 7/10 (it opened 5 of 11 screenshots); port coordinator and art-pass told. Morning report:
 docs/handoff/OVERNIGHT_2026-12-11_breach.md.
+
+## 2026-12-12: Breach overnight defaults, designer answers
+- 1 "Ok": a broken stack returns at 50 % HP at the next wave break (BREACH_SPEC section 8 updated).
+- 2 (FIXER kit HEAL + ATTACK): "Maybe we consider a timer where we hold long enough for the corporation to retreat.
+  Then the defend + heal is useful for that approach." Direction: a hold-out timer per wave; shape asked next.
+- 3 "Ok": level-3 defenders start with their kit split into two stacks.
+- 4 "Ok": from Heat 50 each wave aims at 2+ different intel spots.
+- 5: asked "What does 'with no pull' mean?" (answered: blocked units leave without stealing intel); tied to 2.
