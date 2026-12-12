@@ -248,3 +248,8 @@ Sheet `D:/rc_tmp/critic/nf40/sheet.png` (NF39 C | A | B, states, icon row). Code
 Sheet `D:/rc_tmp/critic/nf41/sheet.png`. Kit `docs/handoff/art_fw1/port/refs/boss_doc/`, README "NF41". Look A, 332 x 408 at (938,179), labels cap >= 10 px, off ability = black bar, no stamp / strike.
 - Fit: 1.5x NF40 would be 357 x 519, taller than the free column (176..595); the doc is 1.4x wide, 1.18x tall by tightening the rows, so type grew instead.
 - Weak spots: the mend bar is a big black slab in phase 1 (x 178..324); FIG 1 / 2 / 3 labels are small grey furniture; the NOW grease ring touches the NOW label; BLOOM / WARD / CONSENT ability ids are not in the model yet.
+
+## NF42 ideas (implant stickers)
+- Family tint: the 49 + 14 are all one green; the notebook could tint the chip body by `build` / `family` (BLOCK, VIRUS, DRAW ...) so a build reads from the page. Needs a colour rule from the designer.
+- The 7 weak pictos (README NF42) are good candidates for a second pass once the chip is seen in the notebook at real size.
+- The brief said 64 implants; content has 63 (`b_implant_data` is a script). If a 64th is planned, add a row to `nf42_perks.py` and rerun.

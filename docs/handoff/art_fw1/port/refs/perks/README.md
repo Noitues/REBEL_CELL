@@ -32,3 +32,10 @@ scale capped at the NF14 B scale, `anchor_px` = the spot in the segment (nearest
 `key_part`, `x_a` (scale / A scale) and `weak` (true where 1.3x was not reachable). The other nine talents and ring 0 / core are byte-equal to NF14.
 Still under 1.3x A (the named part is as tall as the 45 px band): STEADY / REFIT on the top and bottom bands (x1.05-1.24), RETOOL r1_1 / r2_0 (x1.0-1.07), BADW r1_2 / r2_1 / r2_2 (x1.16-1.23).
 Sheet: `D:/rc_tmp/critic/nf15/sheet.png` (`python tools/art_pipeline/port_export/export_nf14.py --only fill,sheet_nf15`, ~2 min).
+
+## NF42 changes - 49 more implant stickers (designer 2026-12-11)
+
+port-campaign-b has 63 `b_implant_*` content files (the brief said 64: the 64th grep hit is the script `b_implant_data.gd`); NF13 covered 14, the other 49 now have a sticker, so every implant id has `png1x/perk_I_<PROTO>.png`, `png2x/`, `svg/` (PROTO = the `proto_id`, e.g. ACIDTIP; the game id is `b_implant_<proto lower>`; `layers.json` carries `game_id` on the new rows).
+Same recipe as NF13 (`nf13_perks.sticker_svg`: 64 px die, chip with pins, green body, white picto with ink outline, no name); the pictos are in fw1 `tools/art_pipeline/fourwedge/nf42_perks.py` -> `perks_nf42.json` (copied here; same row format as `perks_v24.json`, 49 rows, source `nf42_implants_src.json`).
+Exporter `tools/art_pipeline/port_export/export_nf42.py` (appends to `layers.json`, checks that all 63 have a file, writes `D:/rc_tmp/critic/nf42/sheet.png`).
+Weak at 64 px (read the 2x or the name): GYRO STABILIZER (reads as a planet), SNARE, PARALLAX (two rings, no clear object), CHAIN REACTOR, MOMENTUM CELL, SHAPED CHARGES, OVERCLOCKED CORTEX (brain + bolt).
