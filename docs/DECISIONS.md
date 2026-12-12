@@ -20372,3 +20372,6 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
 - 3 "Ok": level-3 defenders start with their kit split into two stacks.
 - 4 "Ok": from Heat 50 each wave aims at 2+ different intel spots.
 - 5: asked "What does 'with no pull' mean?" (answered: blocked units leave without stealing intel); tied to 2.
+- Then "A": every wave has a VISIBLE retreat clock (hold for N ticks and the remaining corp units fall back, no
+  pull), shown on the board and in the next-wave numbers; the FIXER returns to HEAL + DEFEND (a self-healing wall
+  that stalls until the clock runs out). Clock length is a lever, tuned with mc.js.

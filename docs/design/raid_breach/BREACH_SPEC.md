@@ -113,6 +113,8 @@ Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Examp
 4. **Re-place**: the next wave's roads and mix are shown exactly; move any stack or defender freely.
 5. Waves 2 and 3 repeat 3 and 4. **[check in proto]** (designer: "adjust later if it isnt working")
 - Information, like Guildrun: every stat is shown; nothing previews the outcome. Later waves show only a rough count.
+- **Retreat clock** (designer 2026-12-12): each wave shows a countdown; when it runs out, corp units still on the
+  board fall back without pulling. Holding long enough is a win, so DEFEND + HEAL stalls are a real plan.
 - Stacks keep their damage between waves; a broken stack returns at the next wave break at 50 % HP (OVERNIGHT
   default after fun critic round 1, designer to confirm; was "out for this raid").
 - No shop and no credits inside the raid.
