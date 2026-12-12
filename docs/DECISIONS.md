@@ -6484,3 +6484,15 @@ the look of the side it belongs to; shared UI takes the cell's look (the player'
    boss document's style); end panel = NF5 end stamp language; roster slots = notebook pockets. Not started; proposed as
    art rounds.
 Rejected: none. NF14 talent_fill stays retired.
+
+## 2026-12-11 Designer: sticker interaction for every sticker; no acid outline; start the art-first items
+Designer's words (answer to "Start the art for the implants and the no-art fight pieces now?"):
+> Start all with one caveat: i hate the acid green outline for stickers. Record that. I eant stickers on hover to peel back a corner, on select and move to lift, and then execute drop has it slam down and dissolve into bits. Throughout and with every sticker.
+
+- Standing rule (added to docs/STANDING_RULES.md, Look): every sticker, everywhere: hover = a corner peels back;
+  select / move = lifts (shadow grows); execute / drop = slams down and dissolves into bits. No acid-green or other
+  outline on a sticker.
+- Supersedes: NF34 weapon sticker "selected = acid rim", NF31/NF32 nothing (drag already lifts), and the audit decision
+  item 4 "picked = acid #D4FF00 rim". The NF32 slot highlight scribble (a slot, not a sticker) is unaffected.
+- Start all art-first items: NF42 implant stickers (50), NF43 sticker interaction kit (peel / lift / slam / dissolve,
+  shared by every sticker), NF44 art for the no-art fight / HQ pieces.

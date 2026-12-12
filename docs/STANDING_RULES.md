@@ -16,6 +16,8 @@ new or compacted session starts with them. Keep it under ~60 lines: a ruling tha
 - One real 3D city everywhere (campaign map, netrun, raid); nothing faked or painted over it. A netrun is one straight street.
 - Hide or flatten every obstacle between the camera and the subject.
 - Mixed media: stickers for static things and buttons (stickers never go holo); grease pen for paths and marks.
+- Every sticker, everywhere (designer 2026-12-11): hover = a corner peels back; select / move = it lifts; execute /
+  drop = it slams down and dissolves into bits. Never an acid-green (or any) outline on a sticker.
 - No people models in the city (decoration). People, hands and faces in icons / card art are allowed (designer
   2026-12-05); operative portraits are on pause. No walls of text: the visuals carry the information.
 - A picture is not a hand-off: a look is locked only after it is rebuilt from Godot tools (A-202). Port contract: `docs/process/PORT_CONTRACT.md`.
