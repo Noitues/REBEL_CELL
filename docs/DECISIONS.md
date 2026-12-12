@@ -6593,3 +6593,10 @@ R8 BP1-50?", sheet D:/rc_tmp/critic/raid_r9/sheet.png):
   unit plates at road entries, spray splats, LEAKED blast, fall meter). Planning near-overhead, execution 3/4, action cam.
 - Added to docs/APPROVED_PLATES.md as the raid plate (approved as a look target; locked only once rebuilt in Godot, A-202).
 - Open, not ruled: road width (2 cells today; the spec says ~1).
+
+## 2026-12-12 Designer: rarity band stays on the border, thicker (NF49)
+Designer's words (after D:/rc_tmp/critic/nf49/burst.png, V1 / V2 inner-body bands on burst stickers):
+> The new spiky approach looks bad. Lets keep to the border. Lets thicken that border. Show me thicker border for spiky and the rest
+
+- Inner-body band (V1 / V2) rejected. The P-A caution band follows the sticker's own border (inset contour inside the
+  white rim) on every shape, burst included; make it thicker. Show thicker widths on spiky and all other shapes.
