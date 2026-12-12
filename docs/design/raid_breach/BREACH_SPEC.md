@@ -39,8 +39,12 @@ building. Pillar 3 holds: plan, then watch it resolve.
   level 5.
 - Each operative stands on a pad and **changes how pieces within its reach behave** (example: DEFEND hits back). Its
   class sets which type it changes; its talents change how.
-- Growth comes from experience and talents (sheet 3: from netruns). **No shop in the raid**; no in-raid credits.
-  OPEN since sheet 7: how the defend crew, who no longer netrun, gain experience.
+- **Cell-wide experience**: the cell levels up as a whole; each cell level gives operative levels the player spends on
+  any operative. Netrun operatives grow through implants, cards, and spent levels (talents). Defenders grow through
+  spent levels only (implant-like raid gear only if the raid power curve falls short). **No shop in the raid**.
+- Level 3 gives a defender its second stack (kit split freely between the two); level 5 upgrades both stacks, a big
+  spike that rewards focusing levels on one operative.
+- Crew help is passive: one bonus each way, not an active ability.
 - **Two crews**: the 4 active operatives are the defend crew (every raid); the 2 bench operatives are the netrun crew.
   Each crew helps the other (defenders help in netruns, runners help in raids); the shape of that help is OPEN.
 - Each defender places its kit as **one blended stack** in one cell within reach; a later level adds a second stack.
@@ -84,8 +88,8 @@ supporters at 25 %; the in-raid shop, credits, interest, resupply, merges, mods;
 when-do triggers (cut for now, may return as the way operative buffs are written).
 
 ## 10. Open list
-How the defend crew gains experience; crew help shape; second-stack level and split; intel spots per layout; perch
-count; first library; alleys in routes; bonus prices.
+Perches authored or every roof; alley rules (section 14) to confirm; what each level gives a defender; moving
+operatives between crews; passive help values; bonus prices; cell level pace.
 
 ## 11. Site choice analysis (for the designer)
 All 4 active operatives join every raid, so the target site decides the board layout and what can be lost.
@@ -137,3 +141,22 @@ Reference (layout idea only): `ref/designer_block_layout_2026-12-11.webp`. Examp
 | 17 | Roundabout | needs curved one-way roads; its loop idea leaned on triggers |
 | 9, 14, 15 | Skybridge, overpass, sunken plaza | add line-of-sight and height rules (new rules) |
 Authoring per layout, as in the catalog: route graph (roads and alleys), stack cells, perches with reach, intel spots.
+Designer (sheet 8): all 18 go in the library, angled and height blocks included. 2 to 4 intel spots per layout; 6 to 12
+perches for now.
+
+## 14. Alleys analysis (designer asked: alleys only for some unit and defense types)
+Proposed rule, one line each, using the four types:
+- Corp: only **single-type** units fit an alley. Blends (uniques, the ATTACK+DEFEND tank) stay on roads. Bosses break
+  the rule, as bosses do.
+- Ours: stacks may stand in an alley; **reroute pieces** (Burning Car) may not.
+Corner cases and the fix for each:
+1. A reroute leaves a big unit no legal road (its only detour is an alley). Fix: a reroute piece lights only where
+   every unit on that road still has a legal route; the planning view shows the new route before you commit.
+2. A wave splits (small units take the alley, big ones the road), so arrival times differ. Fix: routes are authored
+   per wave and drawn per unit kind; this is a design tool, not a surprise.
+3. A status that moves units (the wheel's scramble) pushes a tank into an alley. Fix: statuses never move units in a
+   raid (same as "DEFEND never reroutes").
+4. A DEFEND stack in an alley: units break through it, as on roads; no reroute.
+5. An intel spot reachable only through an alley can only be hit by small units. Fine: a deliberate weak spot.
+6. If our stacks could not enter alleys, alleys would be a free lane for the corp. Hence stacks are allowed.
+Verdict: it works if the corp side is the single-type rule and the only thing barred on our side is rerouting.

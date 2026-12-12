@@ -20278,3 +20278,20 @@ Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
 - 6 "A": every layout has roads on all sides; the corp uses 1 or 2 per wave.
 - 7: layout library: "Generally want variety so our procedural city doesn't look same-y"; Gemini's 18 block templates
   given as suggestions (catalog in BREACH_SPEC.md section 13).
+
+## 2026-12-11: Raid breach, sheet 8 rulings: cell experience, crew help, library (designer, raid design partner session)
+Planning only; folded into docs/design/raid_breach/BREACH_SPEC.md.
+- 1 Growth: "we have a Cell-wide experience gain, and each level we get operative levels we can choose to spend on any of
+  our operatives. Then netrun operatives only gain power through implants, cards, and if we apply levels to them to gain
+  talents. Raid operatives gain through applied levels only. We may want to consider something like implants if we find
+  we aren't gaining the raid power curve we want."
+- 2 "A and that could look like B instead of active use abilities": one help each way between the crews, as a passive
+  bonus rather than an active ability.
+- 3 "I think A, so when we level up the stacks at level 5 it levels both up and its a huge spike. Reinforces focusing
+  gains on one operative.": second stack at level 3, kit split freely between the two; level 5 upgrades both stacks.
+- 4 "A": 2 to 4 intel spots per layout; each wave's routes end at shown spots.
+- 5 "A, but wonder why its not just B": 6 to 12 marked perches for now; every-roof-is-a-perch asked again in sheet 9.
+- 6 "B": all 18 block templates in the library (diagonal streets and height rules included).
+- 7 Alleys: "special roads only available to specific types of units and defenses. So we can't put a burning car but
+  corporation can't also send its big Attack+ Defend tank either. This might make some awkward corner cases, so do an
+  analysis on if this will work." Analysis in BREACH_SPEC.md section 14.
