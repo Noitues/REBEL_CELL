@@ -120,10 +120,6 @@ func _draw() -> void:
 		HqStickerKit.doctrine_wedge(self, c0, r0, r1, platter.wedge_deg(int(w)), span, String(doc[w]), tag_color(d.tags[0]), dmg.has(int(w)))
 	for cb in combos:
 		_seam(cb, side)
-	if hover_slot >= 0:
-		var ring: PackedVector2Array = HqStickerKit.sector(c0, r0, r1, platter.wedge_deg(hover_slot), span, HqStickerKit.W_ARC_STEPS)
-		ring.append(ring[0])
-		draw_polyline(ring, Palette.CELL_ACID, side * HOVER_W, true)
 
 
 ## HQ3: a combo on the border its two wedges share: each half in its own doctrine's colour with a paper-white core, inner to outer radius.

@@ -77,7 +77,6 @@ func _draw() -> void:
 	if tail_to != Vector2.INF:
 		_tail(outer, tail_to - c)
 	_round(Rect2(outer.position + SHADOW_OFF + Vector2(0.0, up), outer.size), Palette.SHADOW)
-	_round(outer.grow(RIM), Palette.INK)
 	_round(outer, Palette.STICKER_DIE_CUT)
 	_round(slab, Palette.VINYL_INK)
 	var f: Font = Palette.display()
@@ -90,7 +89,6 @@ func _draw() -> void:
 	if sr.has_area():
 		var hf: Font = Palette.hand()
 		var hp: int = UiTheme.font_px(SUB_STEP)
-		draw_rect(sr.grow(RIM), Palette.INK)
 		draw_rect(sr, Palette.VINYL_INK)
 		draw_string(hf, sr.position + Vector2(SUB_PAD.x, SUB_PAD.y + hf.get_ascent(hp)), subline, HORIZONTAL_ALIGNMENT_LEFT, -1, hp, Palette.TEXT_HI)
 
@@ -102,8 +100,6 @@ func _tail(outer: Rect2, to: Vector2) -> void:
 		clampf(d.y * outer.size.y, -outer.size.y * 0.5, outer.size.y * 0.5) * 0.8)
 	var n: Vector2 = d.orthogonal() * TAIL_HALF
 	var tri := PackedVector2Array([edge + n, to, edge - n])
-	for e in Geometry2D.offset_polygon(tri, RIM, Geometry2D.JOIN_ROUND):
-		draw_colored_polygon(e, Palette.INK)
 	draw_colored_polygon(tri, Palette.STICKER_DIE_CUT)
 
 

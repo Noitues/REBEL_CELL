@@ -64,13 +64,8 @@ func _marks(v: Control) -> Dictionary:
 
 # ---- CB10 / CB11: the dog-ear (the one kit piece)
 
-func test_a_hovered_sticker_dog_ears_and_a_pick_opens_the_fold() -> void:
-	var look: DefaceLook = DefaceLook.shared()
-	assert_eq(StickerCorner.share(look, false, 0.0), 0.0, "at rest the corner is flat")
-	assert_eq(StickerCorner.share(look, true, 0.0), look.hover_curl, "hover folds the corner a little")
-	assert_eq(StickerCorner.share(look, true, 1.0), look.peel_curl, "a pick opens the fold to the peel")
-	assert_gt(look.peel_curl, look.hover_curl)
-	assert_between(StickerCorner.share(look, true, 0.5), look.hover_curl, look.peel_curl, "the peel opens it from the hover's fold")
+func test_the_dog_ear_is_gone_the_stickerfx_peel_replaces_it() -> void:
+	assert_false(FileAccess.file_exists("res://scripts/ui/kit/sticker_corner.gd"), "STFX1: StickerCorner is replaced by StickerFx")
 
 
 func test_a_carried_sticker_peels_from_its_hover_fold() -> void:

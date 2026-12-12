@@ -52,8 +52,6 @@ func _draw() -> void:
 	var k := r.size.y / ART_BODY_H
 	var art := r.grow_individual(ART_PAD.x * k, ART_PAD.y * k, ART_PAD.z * k, ART_PAD.w * k)
 	MainframeArt.draw_h3(self, "plate_hover" if hot else "plate", art, ART_LEFT, ART_RIGHT, Color(Palette.NO_TINT, 0.55) if off else Palette.NO_TINT)
-	if hot:
-		draw_rect(r.grow(3), Palette.CELL_ACID, false, 2.0)
 	var f := Palette.display()
 	var fs := roundi(WORDS_PX * 1.4 * minf(text_scale, WORDS_MAX_SCALE))
 	var tab := Rect2(Vector2.ZERO, Vector2(TAB_W * minf(text_scale, WORDS_MAX_SCALE), r.size.y))
