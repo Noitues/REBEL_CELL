@@ -206,6 +206,11 @@
         } else if (e.k === 'pull') {
           out.push('<circle class="pb" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="20" fill="#c78bff" fill-opacity=".5" stroke="#e7d2ff" stroke-width="3" pointer-events="none"/>' +
             '<text class="fl" ' + tk + ' x="' + cx + '" y="' + (cy - 14) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#e7d2ff" pointer-events="none">PULL, HQ -1</text>');
+        } else if (e.k === 'lane') {
+          // R5: the unit steps into the other lane of its road (shown as a short arrow and a LANE tag)
+          const tx = e.to[0] * CS + CS / 2, ty = e.to[1] * CS + CS / 2;
+          out.push('<line class="fh" ' + tk + ' x1="' + cx + '" y1="' + cy + '" x2="' + tx + '" y2="' + ty + '" stroke="#4fe0c0" stroke-width="4" pointer-events="none"/>' +
+            '<text class="fl" ' + tk + ' x="' + tx + '" y="' + (ty - 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#4fe0c0" pointer-events="none">LANE</text>');
         } else if (e.k === 'kill') {
           out.push('<circle class="fh" ' + tk + ' cx="' + cx + '" cy="' + cy + '" r="17" fill="none" stroke="#ffc94a" stroke-width="3" pointer-events="none"/>');
         } else if (e.k === 'broke') {

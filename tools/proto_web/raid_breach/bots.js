@@ -74,11 +74,11 @@
     const p = s.pieces;
     return (p.ATTACK || 0) * cov + (p.DEFEND ? 3 * (W.onRoute[key(c)] || 0) * cov / 4 : 0) + (p.STATUS || 0) * cov * 0.6 + (p.HEAL || 0) * 0.5;
   }
-  function greedyPlace(S, onlyUnplaced) {
+  function greedyPlace(S, onlyUnplaced, skip) {
     const B = Sim.board(S.layout), W = weights(S);
     for (const op of S.crew) {
       const mine = S.stacks.filter(function (s) { return s.op === op.id && !s.out && Sim.sumPieces(s.pieces); });
-      if (!mine.length) continue;
+      if (!mine.length || (skip && skip[op.id])) continue;
       if (onlyUnplaced && op.perch && mine.every(function (s) { return s.cell; })) continue;
       let best = null;
       const taken0 = {};
@@ -126,6 +126,69 @@
     const broken = T.stacks.filter(function (s) { return s.out; }).length;
     return -1000 * (T.pulls - S.pulls) - 40 * broken + (hp1 - hp0) * 1.5 + hp1 * 0.3;
   }
+  // ---- seal (R5): a DEFEND blocks only its own cell, so two DEFEND stacks, one per lane of a road, stop the wave.
+  // The planner tries every such pair on a sample of the route cells (fresh placement + greedy for the rest) and keeps it when the rollout says so.
+  function lanePairs(S) {
+    const B = Sim.board(S.layout), seen = {}, pairs = [];
+    for (const u of Sim.wavePlan(S, S.wave)) for (let i = 1; i + 2 < u.path.length; i++) {
+      const a = u.path[i], b = u.path[i + 1];
+      if (B.ch(a) !== '.' && B.ch(a) !== 'I') continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      for (const d of [[-dy, dx], [dy, -dx]]) {
+        const q = [a[0] + d[0], a[1] + d[1]];
+        if (B.ch(q) !== '.' && B.ch(q) !== 'I') continue;
+        const k = [key(a), key(q)].sort().join('|');
+        if (seen[k]) continue;
+        seen[k] = 1; pairs.push([a, q]);
+      }
+    }
+    return pairs;
+  }
+  function perchFor(T, op, cells, taken) {
+    return Sim.board(T.layout).perches.find(function (p) {
+      return !taken[key(p)] && !T.crew.some(function (o) { return o.perch && cheb(o.perch, p) === 0; }) && cells.every(function (c) { return cheb(p, c) <= Sim.opReach(op); });
+    });
+  }
+  function trySeal(S) {
+    const defs = S.stacks.filter(function (s) { return !s.out && s.pieces.DEFEND > 0; });
+    if (defs.length < 2) return null;
+    const all = lanePairs(S), step = Math.max(1, Math.floor(all.length / 8)), W = weights(S);
+    let best = null;
+    for (let pi = 0; pi < all.length; pi += step) {
+      const pr = all[pi];
+      for (let i = 0; i < defs.length; i++) for (let j = 0; j < defs.length; j++) {
+        if (i === j) continue;
+        const T = Sim.clone(S);
+        for (const o of T.crew) o.perch = null;
+        for (const q of T.stacks) q.cell = null;
+        const s1 = T.stacks.find(function (q) { return q.id === defs[i].id; }), s2 = T.stacks.find(function (q) { return q.id === defs[j].id; });
+        const o1 = Sim.opById(T, s1.op), o2 = Sim.opById(T, s2.op);
+        let p1 = perchFor(T, o1, [pr[0]], {});
+        if (!p1) continue;
+        o1.perch = p1; s1.cell = pr[0];
+        let p2 = o2 === o1 ? (cheb(p1, pr[1]) <= Sim.opReach(o2) ? p1 : null) : perchFor(T, o2, [pr[1]], {});
+        if (!p2) continue;
+        o2.perch = p2; s2.cell = pr[1];
+        const skip = {}; skip[o1.id] = 1; skip[o2.id] = 1;
+        // the sealing operatives' other stacks stand in their perch reach, best cell first
+        for (const o of [o1, o2]) for (const q of T.stacks) if (q.op === o.id && !q.out && !q.cell && Sim.sumPieces(q.pieces)) {
+          const cs = Sim.legalMoves(T, 'stack').filter(function (m) { return m.kind === 'stack' && m.stack === q.id; })
+            .sort(function (a, b) { return cellScore(W, b.cell, q) - cellScore(W, a.cell, q); });
+          if (cs.length) Sim.applyMove(T, cs[0].text);
+        }
+        greedyPlace(T, false, skip);
+        const sc = score(T);
+        if (!best || sc > best.sc) best = { sc: sc, T: T };
+      }
+    }
+    return best;
+  }
+  function sealPlan(S) {
+    const b = trySeal(S);
+    if (!b) return;
+    if (b.sc > score(S)) { S.crew = b.T.crew; S.stacks = b.T.stacks; }
+  }
+
   // the Burning Car: try a few lit cells (and none) against a greedy placement, keep the best by rollout
   function placeCar(S) {
     if (!S.bought.car) return;
@@ -173,6 +236,7 @@
     if (S.wave === 0) { greedyBrief(S, opts); splitKits(S); }
     placeCar(S);
     greedyPlace(S, false);          // the re-place step: every defender and stack is placed again for THIS wave's routes
+    sealPlan(S);                    // R5: or two DEFEND stacks across both lanes of a road, when the rollout likes it more
   }
   function smartPlan(S, rng, iters, opts) {
     plannerPlan(S, opts);
