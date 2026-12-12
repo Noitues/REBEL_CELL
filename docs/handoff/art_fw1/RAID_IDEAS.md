@@ -196,3 +196,12 @@ tools/art_pipeline/raid/raid_r8_{looks,sheet}.py (imports raid_r7_looks: grid, f
   lot-sized cell on roads only, which breaks the roof/road cell alignment. Not done; designer call.
 - My read: BP1-50 is the stronger frame (neon pops against the dark plan, the grid stays crisp); BP2-50 is calmer but the
   grid and real colour compete less clearly.
+
+## R9 - building-colour blueprint and 75 % blends (designer 2026-12-12, NF49)
+
+Code: fw1 `tools/art_pipeline/raid/raid_r9_looks.py`, `raid_r9_sheet.py` (on top of raid_r8 / r7). Sheet: `D:/rc_tmp/critic/raid_r9/sheet.png`; 9 frames `BPC_50 / BP1_75 / BP2_75` x `_plan / _exec / _action` in the same folder. Grid, focus and effects unchanged from R8.
+
+- (a) BPC_50 = BP1 at 50 % real city, blueprint line colour from each building's real colour. Sampling: per pixel, a brightness x saturation weighted blur of the real render (sigma 5 px, 70 %) blended with a wide one (sigma 26, 30 %), so lit facades and neon define each building's hue; then normalised to full brightness, saturation x1.35, floor 70 per channel (lines stay bright). Kept blue: ground, roof fills, ground/roof grid, site block prisms, deck, labels. Result: purple/magenta/yellow/orange cityscape lines; reads as the real city's palette drawn as plan.
+- (b) BP1_75 = BP1 with the real city at 75 %. Still blue-lined; buildings clearly the real render, plan only a light overlay.
+- (c) BP2_75 = BP2 with the real city at 75 % under the light wash; grey-lilac, plan reads mostly through the grid and block.
+- Note: at 75 % the BP2 city loses most of the paper feel; BP1_75 keeps more identity.
