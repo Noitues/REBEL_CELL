@@ -15,7 +15,6 @@ const SPARKS := 12
 const SPARK_V_PX := 120.0
 const SPARK_GRAVITY_PX := 70.0
 const SPARK_SPREAD := 0.55
-const SPLAT_R_PX := 24.0
 const SPRAY_AT := 14.0        ## the wind-up spray puff sits this far outside the inner rim
 const HIT_AT := 30.0          ## wv3.js hitXY: R0 + 30
 const STICKER_AT := 70.0
@@ -32,6 +31,18 @@ const ARROW_HEAD_PX := 14.0
 const TICK_PX := 10.0
 const SECTOR_STEPS := 12
 const DEG_PER_SLOT := 30.0
+const DIM_INK := "#05070b"    ## sendit_lighting dim ink (FwSenditFx.DIM_INK)
+const DIM_HALF_DEG := 15.4
+const DIM_TAIL_S := 0.3
+const GLOW_REACH_K := 2.2
+const GLOW_GAIN := 0.9
+const OUTLINE_W := 2.0        ## OUTLINES.md: wedge outlines are 2 to 5 px, alpha .65 to 1
+const OUTLINE_ALPHA := 0.8
+const FLASH_RING_W := 3.0
+const FLASH_RING_ALPHA := 0.83
+const DRIP_W := 5.0
+const DRIP_END_R := 4.4
+const SPARK_W := 1.4
 
 var playback: FwSenditPlayback = null
 var wheel: FwWheelView = null
@@ -211,6 +222,7 @@ func _draw() -> void:
 	if not _running or playback == null:
 		return
 	var tl: FwSenditTimeline = playback.timeline
+	_draw_dim(tl)
 	for st: Dictionary in tl.steps:
 		var kind: String = String(st["kind"])
 		if kind == "spin":
@@ -224,6 +236,7 @@ func _draw() -> void:
 				for tr: Dictionary in tl.tracks_of(st):
 					if t >= float(tr["a"]) and t <= float(tr["b"]):
 						_draw_track(st, String(tr["name"]), tl.sample(st, String(tr["name"]), t))
+				_draw_corp_flake(st)
 			"take", "loss":
 				if t <= t1:
 					_draw_stamp(st)
@@ -254,10 +267,8 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 					draw_polyline(cut, col, TRAVEL_W, true)
 					draw_circle(cut[cut.size() - 1], HEAD_R, col)
 		"hit_flash":
-			if not ours:
-				for j: int in _targets(st):
-					draw_circle(_pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j)), float(v["radius"]),
-							Color(FwKit.WHITE, 0.5 * maxf(0.0, float(v["alpha"]))))
+			for j: int in _targets(st):
+				_draw_hit_flash(st, j, ours, v)
 		"chromatic_shake":
 			for j: int in _targets(st):
 				if String(_wedge(FwSenditPlayback.START, j).get("side", "")) != "ours":
@@ -277,10 +288,7 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 					draw_line(hp + d * pr * 0.6, tip, Color(Color(String(_wv["paper"])), float(v["fade"])), RING_W, true)
 		"splat":
 			for j: int in _targets(st):
-				var sp: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
-				var c2 := Color(col, float(v["alpha"]))
-				draw_circle(sp, SPLAT_R_PX * float(v["scale"]), c2)
-				draw_line(sp, sp + Vector2(0.0, float(v["drip_len_px"])), c2, SPLAT_R_PX * 0.25, true)
+				_draw_splat(st, j, v)
 		"block_sticker", "heal_sticker":
 			var on: Array[int] = _targets(st)
 			if on.is_empty():
@@ -299,6 +307,104 @@ func _draw_track(st: Dictionary, name_: String, v: Dictionary) -> void:
 					var w: float = float(v["radius"]) * 1.4
 					draw_line(p - Vector2(w, 0.0), p - Vector2(w, 0.0) + Vector2(2.0 * w * float(v["u"]) * 2.0, 0.0),
 							Color(FwKit.WHITE, 0.9), RING_W * 2.0, true)
+
+
+## sendit_lighting dim: the wedges an attack beat does not involve darken while it plays (the strongest beat wins).
+func _draw_dim(tl: FwSenditTimeline) -> void:
+	var by_wedge: Dictionary = {}
+	for st: Dictionary in tl.steps:
+		if String(st["kind"]) != "act" or String(st.get("type", "")) != FwResolver.ATTACK:
+			continue
+		var k: float = FwSenditHitArt.dim_k(t, float(st["tw"]), float(st["contact"]) + DIM_TAIL_S)
+		if k <= 0.0:
+			continue
+		var involved: Array[int] = [int(st["wedge"])]
+		involved.append_array(_targets(st))
+		for i in _wedge_count():
+			if not involved.has(i):
+				by_wedge[i] = maxf(float(by_wedge.get(i, 0.0)), k)
+	var ink := Color(DIM_INK)
+	for i: int in by_wedge:
+		draw_colored_polygon(_sector_poly(_angle(FwSenditPlayback.START, i), DIM_HALF_DEG, _r0() - 3.0, _r1() + 6.0), Color(ink, float(by_wedge[i])))
+
+
+func _wedge_count() -> int:
+	return ((playback.models[FwSenditPlayback.START] as Dictionary).get("wedges", []) as Array).size()
+
+
+func _sector_poly(a: float, half: float, r_in: float, r_out: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in SECTOR_STEPS + 1:
+		out.append(_pt(r_out, a - half + 2.0 * half * q / SECTOR_STEPS))
+	for q in SECTOR_STEPS + 1:
+		out.append(_pt(r_in, a + half - 2.0 * half * q / SECTOR_STEPS))
+	return out
+
+
+func _glow(p: Vector2, reach: float, col: Color, gain: float) -> void:
+	for d: Dictionary in FwSenditHitArt.glow_discs(reach, gain):
+		draw_circle(p, float(d["r"]), Color(col, float(d["a"])))
+
+
+## The hit flash on target wedge j. Ours: a coloured spray glow. Corp: the clean look, a thin white wedge outline, a flash ring and a glow.
+func _draw_hit_flash(st: Dictionary, j: int, ours: bool, v: Dictionary) -> void:
+	var a: float = maxf(0.0, float(v["alpha"]))
+	var p: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
+	var r: float = float(v["radius"])
+	if ours:
+		_glow(p, r * GLOW_REACH_K, _side_col(st["side"]), a * GLOW_GAIN)
+		return
+	_glow(p, r * GLOW_REACH_K, Color(FwKit.WHITE), a * GLOW_GAIN)
+	var poly: PackedVector2Array = _sector_poly(_angle(FwSenditPlayback.START, j), DEG_PER_SLOT * 0.5, _r0() - 3.0, _r1() + 6.0)
+	poly.append(poly[0])
+	draw_polyline(poly, Color(FwKit.WHITE, OUTLINE_ALPHA * a), OUTLINE_W, true)
+	draw_arc(p, r, 0.0, TAU, 40, Color(FwKit.WHITE, FLASH_RING_ALPHA * a), FLASH_RING_W, true)
+
+
+## Our ATTACK contact on target wedge j: a spray blob, a splat cluster and a drip in the type hues (recipe 3.4), popping in and fading.
+func _draw_splat(st: Dictionary, j: int, v: Dictionary) -> void:
+	var p: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
+	var hues: Array = FwSenditHitArt.hues(String(st["type"]))
+	var al: float = float(v["alpha"])
+	var sc: float = float(v["scale"])
+	var rng: FwRng8 = FwSenditHitArt.rng_for(st, j, "splat")
+	var hue0: Color = Color(str(hues[0]))
+	var poly: PackedVector2Array = FwSenditHitArt.blob(rng)
+	var pts := PackedVector2Array()
+	for q: Vector2 in poly:
+		pts.append(p + q * sc)
+	draw_colored_polygon(pts, Color(hue0, al))
+	for d: Dictionary in FwSenditHitArt.cluster(rng, hues):
+		draw_circle(p + (d["pos"] as Vector2) * sc, float(d["r"]) * sc, Color(d["col"] as Color, float(d["a"]) * al))
+	var dl: float = float(v["drip_len_px"])
+	if dl > 0.0:
+		var top: Vector2 = p + FwSenditHitArt.SPLAT_PAD_PX
+		var col: Color = Color(hue0, al)
+		draw_line(top, top + Vector2(0.0, dl), col, DRIP_W, true)
+		draw_circle(top + Vector2(0.0, dl), DRIP_END_R, col)
+
+
+## A corp ATTACK on our wedge: a paint flake flung off it and four white sparks (recipe 3.4).
+func _draw_corp_flake(st: Dictionary) -> void:
+	if String(st["kind"]) != "act" or String(st.get("type", "")) != FwResolver.ATTACK or String(st["side"]) == FwResolver.P:
+		return
+	var u: float = t - float(st["contact"])
+	if u < 0.0 or u > FwSenditHitArt.FLAKE_S:
+		return
+	for j: int in _targets(st):
+		var w: Dictionary = _wedge(FwSenditPlayback.START, j)
+		if String(w.get("side", "")) != "ours":
+			continue
+		var p: Vector2 = _pt(_r0() + HIT_AT, _angle(FwSenditPlayback.START, j))
+		var fl: Dictionary = FwSenditHitArt.flake(FwSenditHitArt.rng_for(st, j, "flake"), u)
+		var hue0: Color = Color(str(FwSenditHitArt.hues(String(w.get("type", "ATTACK")))[0]), float(fl["alpha"]))
+		var xf := Transform2D(float(fl["rot"]), p + (fl["pos"] as Vector2))
+		var poly := PackedVector2Array()
+		for q: Vector2 in FwSenditHitArt.FLAKE_POLY:
+			poly.append(xf * q)
+		draw_colored_polygon(poly, hue0)
+		for sp: Dictionary in FwSenditHitArt.hit_sparks(FwSenditHitArt.rng_for(st, j, "spark"), u):
+			draw_line(p + (sp["from"] as Vector2), p + (sp["to"] as Vector2), Color(FwKit.WHITE, 0.9), SPARK_W, true)
 
 
 func _draw_stamp(st: Dictionary) -> void:
