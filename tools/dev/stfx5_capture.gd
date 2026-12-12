@@ -33,6 +33,16 @@ func _find_fx(n: Node) -> StickerFx:
 	return null
 
 
+func _find_vinyl(n: Node) -> VinylSticker:
+	for c in n.get_children():
+		if c is VinylSticker:
+			return c as VinylSticker
+		var r: VinylSticker = _find_vinyl(c)
+		if r != null:
+			return r
+	return null
+
+
 func _hover(fx: StickerFx, at: Vector2) -> void:
 	fx.hover_enter(at)
 	await _settle(4)
@@ -96,18 +106,18 @@ func _run() -> void:
 		await _frame(String(step[0]))
 	stage.queue_free()
 	# Title: the BREACH verb (a clickable menu word) hovered.
-	var v := VerbSticker.new("BREACH", VerbSticker.Fill.PINK, 64.0, -2.0, "title_breach")
+	var v := VerbSticker.new("BREACH", VerbSticker.Fill.PINK, 64.0, -2.0, "breach")
 	v.position = Vector2(500, 380)
 	bg.add_child(v)
 	await _settle(8)
 	await _frame("title_00_rest")
-	var vv: StickerFx = _find_fx(v)
-	if vv == null:
-		for c in v.get_children():
-			vv = _find_fx(c)
-			if vv != null:
-				break
-	if vv != null:
-		await _hover(vv, Vector2(v.size.x * 0.8, 6))
+	var vin: VinylSticker = v.vinyl
+	if vin != null:
+		vin.set_state(VinylSticker.State.HOVER)
+		await _settle(6)
+		if vin.fx != null:
+			vin.fx.set_process(false)
+			vin.fx.state.step(200.0)
+			vin.fx.call("_refresh")
 	await _frame("title_01_hover_peel")
 	get_tree().quit()

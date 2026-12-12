@@ -13,6 +13,8 @@ const PEEL_SHADER := preload("res://shaders/ui/sticker_peel.gdshader")
 const DISSOLVE_SHADER := preload("res://shaders/ui/sticker_dissolve.gdshader")
 const INK := Palette.INK   ## the kit shadow ink (22, 20, 30)
 const SHADOW_TAPS := 9
+## STFX5: frames the painted snapshot waits before it is read back (the viewport renders it a frame or two later; an early read is junk).
+const SNAP_FRAMES := 2
 ## A code-drawn sticker is painted into a transparent viewport this many px larger on every side (its drop shadow, its tape).
 const PAINT_MARGIN := 16.0
 
@@ -140,7 +142,7 @@ func invalidate() -> void:
 func has_art() -> bool:
 	if _rect.size.x <= 1.0 or _rect.size.y <= 1.0:
 		return false
-	if _painter.is_valid() and not _snapshot_ready():
+	if _painter.is_valid() and (not _snapshot_ready() or _image() == null):
 		return false
 	return _tex != null
 
@@ -169,7 +171,7 @@ func _ensure_snapshot() -> void:
 
 
 func _snapshot_ready() -> bool:
-	return _vp != null and _tex != null and Engine.get_frames_drawn() > _snap_frame
+	return _vp != null and _tex != null and Engine.get_frames_drawn() > _snap_frame + SNAP_FRAMES
 
 
 ## The pointer entered the sticker at `local` (this control's space): latches the peel corner.
@@ -265,7 +267,7 @@ func _process(delta: float) -> void:
 	_refresh()
 	if was_slam and state.phase == StickerFxState.Phase.DONE:
 		_finish()
-	if not state.is_animating() and not (_painter.is_valid() and not _snapshot_ready() and _vp != null):
+	if not state.is_animating() and not (_painter.is_valid() and _vp != null and not has_art()):
 		set_process(false)
 
 
@@ -365,6 +367,8 @@ func _image() -> Image:
 		var raw: Image = _tex.get_image()
 		if raw == null or raw.is_empty():
 			return null
+		if _painter.is_valid() and raw.get_used_rect().size == Vector2i.ZERO:
+			return null   # STFX5: the viewport has not rendered the painted sticker yet (a blank grab would bake no peel): look again next frame
 		_img = raw
 		if _img.is_compressed():
 			_img.decompress()
