@@ -20307,3 +20307,9 @@ Planning only; the clean spec is docs/design/raid_breach/BREACH_SPEC.md.
 - 5A: operatives move freely between the defend crew and the netrun crew at HQ between raids.
 - 6 "A + B": passive crew help is set by the helper's class and grows with the helper's level.
 - 7A: keep planning; next is a clean full read-through of the spec.
+
+## 2026-12-11: Raid breach spec draft 2 approved as the read-through (designer)
+Designer: "Looks right" on docs/design/raid_breach/BREACH_SPEC.md draft 2 (28ec09eca), including the four marked
+spots: the level path and re-place between waves stay [check in proto]; level 5 upgrades both stacks with no extra kit
+piece (supersedes sheet 4's "+1 at level 5"); BOT gunners as automatic filler are removed (bots only as a one-raid
+bonus). Still planning only; the open list (spec section 12) continues in sheet 10.
