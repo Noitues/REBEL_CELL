@@ -58,3 +58,6 @@ Decisions: defaults logged "OVERNIGHT default, designer to confirm" in DECISIONS
   pinned on the map, A3 strong blueprint ground. Stand-in block still (real city captures are another projection).
 - Critic R2: A1 7, A2 7 (best, stakes 8 / unique 8), A3 6. No rise over R1 (7): stall count 1 of 2. R3 = A2 + fixes
   (placement, contrast, 1x load) plus one bold variant R3b (block seen through a torn zine page).
+- RAID_R3 done (fw1 1cf2c0dec, art-pass ca225b70d). Critic: R3a 7, R3b 8 (best: style / stakes / unique 8). Score up;
+  stall count reset. R4 = R3b + fixes (map size, perch / reach / uncovered legibility, tidy layers, readable resolve)
+  + a boss-breach frame.
