@@ -16,8 +16,7 @@ Items (most visible first; one commit per group):
 5. verb / holo / vinyl sticker HOVER_CURL -> the kit peel.
 6. Wedge hover feedback: STFX1 removed the ring; wedges are not stickers, so give them the existing non-sticker hover (a
    subtle brightness or the slot-highlight scribble rule), no outline.
-7. Rarity ring (b_reward_sticker draw_polyline): it carries rarity, so keep it, but as part of the sticker's own art
-   (printed rim color), not an outline drawn around it. Note it in DECISIONS for art-pass to confirm.
+7. Rarity ring (b_reward_sticker draw_polyline): art-pass confirmed (overnight default, designer to confirm): keep it as printed art INSIDE the sticker's die-cut rim, on the sticker body, peeling and dissolving with it; if it is drawn outside or around the white rim today, move it in; nothing glows or hugs the outer edge.
 8. A test that walks every class using a sticker and asserts it has a StickerFx and draws no outline (so a new sticker
    without fx fails).
 9. DECISIONS "2026-12-12 STFX2".
