@@ -59,8 +59,9 @@ const CELL_POST := Vector2(140.0, 88.0)
 ## KVG6: a weapon's cell: the NF34-38 sticker scaled down and taped on the page, the post-it kept for the handwritten note.
 const CELL_WEAPON := Vector2(150.0, 192.0)
 const WEAPON_SCALE := 0.62
-const WEAPON_TAPE_W := 46.0
-const WEAPON_TAPE_TILT := -4.0
+const WEAPON_TAPE_TEX := "tray/tape.png"  ## the cell's masking tape (FWB44)
+const WEAPON_TAPE_DEG := -14.0
+const WEAPON_TAPE_INSET := Vector2(0.06, 0.0)
 const WEAPON_NOTE := Vector2(134.0, 42.0)
 const WEAPON_NOTE_TILT := 3.0
 const WEAPON_NOTE_PX := 13
@@ -671,9 +672,18 @@ func _weapon_cell(r: Dictionary, c: Vector2, idx: int, tilt: float) -> Control:
 	var top: Vector2 = Vector2((c.x - cr.size.x * WEAPON_SCALE) * 0.5, 8.0)
 	card.position = top - cr.position * WEAPON_SCALE
 	holder.add_child(card)
-	var tp: ColorRect = NotebookPieces.tape(WEAPON_TAPE_W, WEAPON_TAPE_TILT)
-	tp.position = Vector2((c.x - WEAPON_TAPE_W) * 0.5, top.y - tp.size.y * 0.5)
-	holder.add_child(tp)
+	var tex: Texture2D = TalentWheelUi.texture(WEAPON_TAPE_TEX) if TalentWheelUi.on() else null
+	if tex != null:  # the cell's masking tape (cream, translucent), one strip across a top corner of the sticker
+		var tp := TextureRect.new()
+		tp.name = "Tape"
+		tp.texture = tex
+		tp.stretch_mode = TextureRect.STRETCH_SCALE
+		tp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tp.size = tex.get_size() * WEAPON_SCALE
+		tp.pivot_offset = tp.size * 0.5
+		tp.rotation_degrees = WEAPON_TAPE_DEG
+		tp.position = top + Vector2(WEAPON_TAPE_INSET.x * cr.size.x * WEAPON_SCALE, 0.0) - tp.size * 0.5
+		holder.add_child(tp)
 	var note: Control = NotebookPieces.post_it(String(r["kind"]), WEAPON_NOTE, idx, WEAPON_NOTE_TILT, WEAPON_NOTE_PX)
 	note.position = Vector2((c.x - WEAPON_NOTE.x) * 0.5, top.y + cr.size.y * WEAPON_SCALE - 6.0)
 	holder.add_child(note)
