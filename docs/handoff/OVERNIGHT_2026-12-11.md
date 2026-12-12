@@ -34,3 +34,4 @@ Decisions: take the default, log "OVERNIGHT default, designer to confirm" in DEC
 - 03:17 merged STFX5 (597169385). Fast tier at 15fb60c91: 3287 tests, 3 failing (bare sort, FWB47 bake test after FWB48, dossier talents engine error), all in STFX6 (slam-only + implant glyph bug) running now. Playtest build at b7c3adcbd.
 - 03:32 merged STFX6 (bf3f53c55): slam-only, implant snapshot fix, the 3 fast reds. Port queue empty; playtest build at bf3f53c55.
 - 03:33 raid design session found idle (last 04:36, heartbeat at 'BR2 started on FIX_R1'); nudged to resume BR2 -> fun critics. Raid art rounds (RAID_R1, art-pass ea8ccb33) wait on a favorable verdict. Art-pass on NF46 (picto redraws).
+- 03:45 NF46 picto redraws merged (d79aa6a25). Raid session resumed: BR2 fixes + balance pass 1 (2c3d3b6df), Breach prototype https://claude.ai/artifact/7zk1iv8nfummvHQfkL64dw, fun critic round 1 running.
