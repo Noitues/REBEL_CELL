@@ -263,3 +263,7 @@ Sheet `D:/rc_tmp/critic/nf41/sheet.png`. Kit `docs/handoff/art_fw1/port/refs/bos
 Sheet `D:/rc_tmp/critic/nf44/sheet.png`. Kit refs `fight_guide`, `bench_assist`, `boss_marks` (README "NF44"); fight end and roster slots are proposals.
 - Weak spots: barrier tag at cap >= 10 px is bigger than today's 10 px tag; the tape fibre streaks read strong at 2x; end button is Anton with bridges, not the real stencil face; roster sleeves keep today's tile image (LOCKER label clipped); locker strip, SAPPER CHARGE tag and dashed outline not redrawn.
 - Ideas: assist plate hint under each plate (tooltip text) as a grease note; sealed wedge turns left as tally marks instead of a number; DEFEAT end = corp coats with a printed "FILED" stamp.
+
+## NF45
+- Shadow for the SEND IT sticker could be a baked soft + hard pair so the slam (NF43) can swap to a tighter contact shadow without a runtime blur.
+- Energy pips as three stickers could peel one by one on spend, reusing sticker_fx.json peel; the ring png has no outline by design.
