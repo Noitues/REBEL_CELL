@@ -6571,3 +6571,12 @@ D:/rc_tmp/critic/raid_r7/sheet.png, D:/rc_tmp/critic/nf47/sheet.png):
   (NF48).
 - Raid: two blends at ~50% real city colour + detail: BP1 dark-blue blueprint x real city, and BP2 white plan x real city
   (RAID_R8). Grid, focus and big effects as R7.
+
+## 2026-12-12 Designer: P-A on real cards first; raid blueprint in building colours + 75 % blends (NF49, RAID_R9)
+Designer's words (answer to "1. Raid BP1-50 / BP2-50; 2. Rarity send P-A / fix chevron / P-B; 3. road width"):
+> Lets see P-A on some real cards before we commit it
+> Lets see BP1-50 but change the blueprint color to the actual building color. Then also show me a BP1-50 at 75 city blend and BP2-50 at 75 perectn coty blend
+
+- Rarity: P-A not committed yet; render it on real reward card stickers (real art and silhouettes) first (NF49).
+- Raid (RAID_R9): (a) BP1-50 with the blueprint lines tinted by each building's actual colour from the real render
+  instead of one blue; (b) BP1 at 75 % real city; (c) BP2 at 75 % real city. Road width: not answered, stays 2 cells.
