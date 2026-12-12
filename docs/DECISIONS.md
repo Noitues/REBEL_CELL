@@ -20314,3 +20314,13 @@ move to lift, and then execute drop has it slam down and dissolve into bits. Thr
 ## 2026-12-11 FWB47 result: SEND IT, OPERATIVE and energy as the combat plate's stickers (art-pass a5803569 ui.svg)
 The plate's geometry (quads, spray dots, heart / shield / fist paths, text rows, pips) is transcribed into `assets/fw/kit/fight_ui/fight_ui.json`; `FwFightUi` draws it. `FwSendSticker` (a Button: `pressed`, `disabled`, `text`; hit rect 366x136 centred on the sticker, wider than the old 350 so the tilted quad is all hittable) draws the tilted cream rim + yellow torn quad (the kit's `tornp_disp_2` map, as FwTornRing does) + 40 spray dots + stencil letters. States, no outline or rim in any state (designer standing rule): hover = lift 4 px, 1.03x, longer shadow; pressed = down 2.5 px, short shadow; disabled = dimmed paper and letters. `FwOperativePlate` bakes the torn-paper OPERATIVE panel; heart, free-loss shields (with fists) and pips are drawn by `FwFightOverlay` through `FwFightUi`; the five texts stay Labels at the plate's baselines (drawn 2x, scaled back, for fractional letter spacing). A filled energy pip = the plate's ring filled (the plate shows only 0 / 3). Test `test_fwb47_fight_stickers`. Parity (1280x720 capture upscaled to the plate's 1920x1080, mean abs diff of max RGB): SEND IT 21.7, OPERATIVE 9.8, energy 22.2 (the energy crop also holds the guided-fight arrow). Sheet D:/rc_tmp/fwb47/parity_sheet.png.
 Not drawn as is: (1) the SEND IT letters' `f14_sp1` spray mottle (feTurbulence mask + displacement + morphology): letters are solid ink. (2) Oxanium (FREE LOSSES, ENERGY n / m) is not in assets/fonts: the kit fallback (IBM Plex Sans Condensed) is used. (3) feDropShadow is a linear-ramp soft copy, not a gaussian.
+
+## 2026-12-11: Overnight run (designer)
+Designer: "Heading to bed. Want to wake to a synced art pass, working good raid, and if a fun critic of the raid pass comes
+back favorable (or after 3 rounds is favorable) then see if you can start some art idea rounds (moderated by critic rounds)
+for how to best visually represent the raid aspect in our game style. We have tokens to use up, so exercise it over night".
+Plan: docs/handoff/OVERNIGHT_2026-12-11.md.
+- The port keeps the art queue moving (PTFIX1, KVG1-6, IMP1).
+- The raid design session makes the Breach prototype work and runs up to 3 fresh fun-critic rounds.
+- Art-pass runs critic-moderated raid art idea rounds once the critic is favorable.
+OVERNIGHT default, designer to confirm: "favorable" = a positive overall fun verdict and at least 7/10.

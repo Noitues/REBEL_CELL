@@ -1,0 +1,27 @@
+# Overnight 2026-12-11 -> morning 12-12 (port coordinator)
+
+Designer: "Heading to bed. Want to wake to a synced art pass, working good raid, and if a fun critic of the raid pass comes
+back favorable (or after 3 rounds is favorable) then see if you can start some art idea rounds (moderated by critic rounds)
+for how to best visually represent the raid aspect in our game style. We have tokens to use up, so exercise it over night"
+
+Goal: wake to (1) the art pass synced into the port build, (2) a working, good raid (the Breach browser prototype),
+(3) if the raid's fun critic is favorable (now or within 3 critic -> fix rounds), critic-moderated art idea rounds for
+the raid's look in our zine style.
+Deliverables at morning:
+- port: playtest build D:/rc_tmp/fwmerge/wt with every art kit sent so far; this file's MORNING REPORT.
+- raid: the Breach prototype artifact link + critic scores per round (raid design session).
+- raid art: art-pass's idea round sheets + critic verdicts, if step 3 opened.
+Lanes:
+- Port (this session): PTFIX1 -> KVG1..KVG6 -> IMP1, one agent at a time; any new art-pass kit joins the queue.
+- Raid design session (local_ba493e29, its own overnight plan docs/handoff/OVERNIGHT_2026-12-11_breach.md): make the
+  Breach work, then run a fresh "fun" critic (judge, screenshots, no prior reviews); score < favorable -> fix -> new critic,
+  at most 3 rounds. "Favorable" = the critic's overall fun verdict is positive and its score is at least 7/10.
+- Art-pass (local_ee8b6ba4, owns the raid look): when the raid session reports favorable (or after round 3, if favorable),
+  run raid art idea rounds: 3-4 concepts of how the raid reads in our style (cell = hand-made zine; corp = clean printed),
+  each round judged by a fresh critic, keep the best, iterate. Ideas only (plates / sheets), no port work.
+Out of scope: new mechanics beyond the Breach spec, other corps, porting the Breach to Godot, pushing / merging to main.
+Stop rules: a critic stuck for 2 rounds (score not up >= 1) -> stop that loop, write 3 alternative directions; any limit
+(memory, disk, refusal) -> stop that lane and report; every Godot window muted; solvers only via run_solver.py.
+Decisions: take the default, log "OVERNIGHT default, designer to confirm" in DECISIONS.
+
+## Heartbeat
