@@ -6600,3 +6600,11 @@ Designer's words (after D:/rc_tmp/critic/nf49/burst.png, V1 / V2 inner-body band
 
 - Inner-body band (V1 / V2) rejected. The P-A caution band follows the sticker's own border (inset contour inside the
   white rim) on every shape, burst included; make it thicker. Show thicker widths on spiky and all other shapes.
+
+## 2026-12-12 Designer: rarity band width W1; try it without black
+Designer's words (after D:/rc_tmp/critic/nf49/thick.png):
+> W1 for sure. But can we see with no black in yhe caution tape?
+
+- Band width = W1 (1.5x NF48's 6.48k, pattern scaled with it), on the sticker's own border, bursts included.
+- Next look: the caution tape without black: the pattern's dark ground replaced (e.g. tier colour + white, tier colour +
+  paper cream, or two tones of the tier colour); contrast against every body colour still has to hold.
