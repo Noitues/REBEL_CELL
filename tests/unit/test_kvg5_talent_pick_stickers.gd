@@ -48,10 +48,12 @@ func test_no_verb_sticker_word_is_covered_by_the_lock_badge() -> void:
 	var found: int = 0
 	for n in p.find_children("*", "VerbSticker", true, false):
 		var s: VerbSticker = n as VerbSticker
-		if s.vinyl == null or not s.disabled:
+		if s.vinyl == null:
 			continue
 		found += 1
+		s.disabled = true  # every verb of the panel may grey out: its lock badge must clear the word
 		var v: VinylSticker = s.vinyl
+		await get_tree().process_frame
 		var body := Rect2(v.position + v.body_rect.position, v.body_rect.size)
 		var badge: Vector2 = VerbSticker.lock_badge_at(body, func(y_rel: float) -> float: return VerbSticker.rounded_right_edge(body, v.corner_radius, y_rel))
 		var badge_left: float = badge.x - KitState.BADGE_R - 1.0
@@ -59,4 +61,4 @@ func test_no_verb_sticker_word_is_covered_by_the_lock_badge() -> void:
 		var space_w: float = VinylSticker.art_font().get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.font_px(v.font_step)).x + VinylSticker.TRACK_PX
 		var word_end: float = body.end.x - v.edge() - v.keyline() - float(blank) * space_w
 		assert_gte(badge_left, word_end - 0.5, "%s: the lock badge clears the last letter (%s vs %s)" % [s.name, badge_left, word_end])
-	assert_gt(found, 0, "CONFIRM is greyed while nothing is placed")
+	assert_gte(found, 3, "IN ORDER, CONFIRM and LATER are all checked")

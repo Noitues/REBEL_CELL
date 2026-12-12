@@ -43,5 +43,8 @@ func _run() -> void:
 		p.select(pick)
 		for f in 6:
 			await get_tree().process_frame
+		for n in p.find_children("*", "VinylSticker", true, false):  # land the scheduled gloss sweep (a transient frame, not part of the layout)
+			(n as VinylSticker).complete_motion()
+		await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/talent_pick_sel%d.png" % [out, pick])
 	get_tree().quit()

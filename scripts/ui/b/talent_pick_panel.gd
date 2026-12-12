@@ -17,7 +17,7 @@ const LIST_W_W2 := 320.0
 const DETAIL_PX := 11
 const DETAIL_H := 110.0
 const SCRIM_A := 0.62
-const LOCK_PAD_SPACES := 3  ## CONFIRM is greyed until the placement is whole: blank room at its end for the lock badge on the corner
+const LOCK_PAD_SPACES := 3  ## every verb of the panel can grey out: blank room at the end of its word for the lock badge on the corner
 const PAPER_SHADOW := 8.0
 const PAPER_SHADOW_A := 0.5
 const TAPE_K := 0.5  ## the kit tape png is 2x game px
@@ -180,11 +180,11 @@ func _build() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(sp)
-	var in_order: VerbSticker = BVerb.sticker(tr("IN ORDER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+	var in_order: VerbSticker = BVerb.sticker(_padded(tr("IN ORDER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	in_order.name = "InOrderSticker"
 	in_order.pressed.connect(func() -> void: wheel.place_in_order())
 	left.add_child(in_order)
-	_confirm = BVerb.sticker(tr("CONFIRM") + " ".repeat(LOCK_PAD_SPACES), VerbSticker.Fill.YELLOW, 16.0, 0.0)
+	_confirm = BVerb.sticker(_padded(tr("CONFIRM")), VerbSticker.Fill.YELLOW, 16.0, 0.0)
 	_confirm.name = "ConfirmSticker"
 	_confirm.pressed.connect(func() -> void:
 		var m: String = move_text()
@@ -192,11 +192,11 @@ func _build() -> void:
 			intent.emit(m))
 	left.add_child(_confirm)
 	if skip_move() != "":  # SY17: a sheet for a full ring may be thrown away (the whole offer; the wheel stays as it is)
-		var discard: VerbSticker = BVerb.sticker(tr("DISCARD"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+		var discard: VerbSticker = BVerb.sticker(_padded(tr("DISCARD")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 		discard.name = "DiscardSticker"
 		discard.pressed.connect(func() -> void: intent.emit(skip_move()))
 		left.add_child(discard)
-	var later: VerbSticker = BVerb.sticker(tr("LATER"), VerbSticker.Fill.WHITE, 14.0, 0.0)
+	var later: VerbSticker = BVerb.sticker(_padded(tr("LATER")), VerbSticker.Fill.WHITE, 14.0, 0.0)
 	later.name = "LaterSticker"
 	later.pressed.connect(func() -> void: closed.emit())
 	left.add_child(later)
@@ -261,3 +261,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE:
 		accept_event()
 		closed.emit()
+
+
+## A verb's word with room at its end, so the disabled lock badge never lies over a letter.
+func _padded(word: String) -> String:
+	return word + " ".repeat(LOCK_PAD_SPACES)
