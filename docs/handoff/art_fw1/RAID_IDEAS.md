@@ -127,3 +127,13 @@ white/red barrier bars, a big X disc and a CLOSED sign on a white plate. The bos
 on the road with a spiked crown disc and skull on a stalk; plate "B 30" at the entry. Plan card becomes BREACH BOSS (dark red
 header): skull badge, NF41, "A CLOSED", ROAD SEALED stamp. Godot: closed road = a decal + prop pair on that road's cells; boss =
 the unit rig scaled up with the same stalk badge.
+
+## R5 (raid_r5; fw1 tools/art_pipeline/raid/raid_r5_plates.py; sheet D:/rc_tmp/critic/raid_r5/sheet.png)
+Base R4. One layer pops per view: plan = routes + the corp's queued units (large discs at the road entry) + the threat
+plate sitting on its road; perch reach footprints fade (grease-pen outline, only the candidate perch stays white).
+Resolve = stacks and hit units pop, routes and plates fade. Stacks are the wheel's own type icons (kit refs/icons
+wedge_<TYPE>_type.png) as white die-cut stickers, no outline; a blended stack = big sticker of its first type plus small
+satellite stickers (open question: whether a blend should show only one). One fall meter: HQ bar and the 5 intel slots in
+one frame, the 5th a big red SITE FALLS slot; red pen line from it to the intel spot kept. Cell markup: pen reach and
+rings, spray on uncovered road, taped polaroid pads on perches, sprayed LEAKED over a dim printed stamp, sprayed X and
+CLOSED on the boss road. Godot needs: sticker textures with a baked rim, a pen/spray decal shader for roads, layer alpha per phase.
