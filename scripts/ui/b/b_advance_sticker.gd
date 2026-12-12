@@ -5,7 +5,8 @@ extends Button
 ## white, GO lime). A tail runs from the slab's edge to the site's badge (`tail_to`, in this control's px) and never
 ## covers it. Under the slab sits a small dark chip with the hand-lettered subline ("hold our HQ" / "move up"). The
 ## control's rect is the slab and border only (tests and clicks read it), so the tail and subline are drawn outside it.
-## Hover lifts it (shadow only: no glow, no outline, KVG4). View only: the scene decides what a press means.
+## STFX2: the slab wears a StickerFx (hover peels a corner, a press lifts it, no outline); the tail and the subline stay the control's own.
+## View only: the scene decides what a press means.
 
 ## Tokens (canvas px at the 1280 x 720 base).
 const LETTER_STEP := UiTheme.HEADING
@@ -18,7 +19,7 @@ const SHADOW_OFF := Vector2(3, 4)
 const TAIL_HALF := 7.0
 const SUB_GAP := 4.0
 const SUB_PAD := Vector2(6, 2)
-const HOT_LIFT := 4.0                      ## KVG4: hover lifts the sticker this far; its shadow stays put and deepens
+const FX_MARGIN := 16.0                    ## the painted slab's room for its tilt and drop shadow
 
 var ink: Color = Palette.TEXT_HI
 var tilt: float = 0.0
@@ -29,6 +30,7 @@ var tail_to: Vector2 = Vector2.INF:
 		tail_to = v
 		queue_redraw()
 var _hot: bool = false
+var fx: StickerFx = null
 
 
 func _init(p_text: String = "", p_ink: Color = Palette.TEXT_HI, p_tilt: float = 0.0, p_subline: String = "") -> void:
@@ -44,9 +46,34 @@ func _init(p_text: String = "", p_ink: Color = Palette.TEXT_HI, p_tilt: float = 
 		add_theme_stylebox_override(box, StyleBoxEmpty.new())
 	for key in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
 		add_theme_color_override(key, Palette.CLEAR)  # the sticker draws its own lettering
-	mouse_entered.connect(func() -> void: _hot = true; queue_redraw())
-	mouse_exited.connect(func() -> void: _hot = false; queue_redraw())
+	mouse_entered.connect(func() -> void: _hot = true; _fx_hover(true); queue_redraw())
+	mouse_exited.connect(func() -> void: _hot = false; _fx_hover(false); queue_redraw())
+	button_down.connect(func() -> void: if fx != null and not disabled: fx.set_lifted(true))
+	button_up.connect(func() -> void: if fx != null: fx.set_lifted(false))
 	_fit()
+
+
+func _ready() -> void:
+	fx = StickerFx.attach(self)
+	fx.hides_host = false   # the tail and the subline are the control's own and stay while the slab is the fx's
+	fx.visibility_changed.connect(queue_redraw)
+	_fx_sync()
+	resized.connect(_fx_sync)
+
+
+func _fx_sync() -> void:
+	if fx != null:
+		fx.set_painter(_paint_slab, Rect2(Vector2.ZERO, size), FX_MARGIN)
+		fx.set_disabled(disabled)
+
+
+func _fx_hover(on: bool) -> void:
+	if fx == null or disabled:
+		return
+	if on:
+		fx.hover_enter(get_local_mouse_position())
+	else:
+		fx.hover_exit()
 
 
 func _fit() -> void:
@@ -56,6 +83,8 @@ func _fit() -> void:
 	custom_minimum_size = w + (PAD + Vector2(BORDER, BORDER)) * 2.0
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
+	if fx != null:
+		fx.invalidate()
 
 
 ## The subline chip's rect (this control's px) under the slab; empty without a subline.
@@ -70,20 +99,11 @@ func subline_rect() -> Rect2:
 
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
-	var up: float = HOT_LIFT if _hot and not disabled else 0.0
-	draw_set_transform(c + Vector2(0.0, -up), deg_to_rad(tilt), Vector2.ONE)
-	var outer := Rect2(-c, size)
-	var slab: Rect2 = outer.grow(-BORDER)
 	if tail_to != Vector2.INF:
-		_tail(outer, tail_to - c)
-	_round(Rect2(outer.position + SHADOW_OFF + Vector2(0.0, up), outer.size), Palette.SHADOW)
-	_round(outer, Palette.STICKER_DIE_CUT)
-	_round(slab, Palette.VINYL_INK)
-	var f: Font = Palette.display()
-	var px: int = UiTheme.font_px(LETTER_STEP)
-	var tw: float = f.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string(f, Vector2(-tw * 0.5, (f.get_ascent(px) - f.get_descent(px)) * 0.5), tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px,
-		ink if not disabled else Palette.DISABLED)
+		draw_set_transform(c, deg_to_rad(tilt), Vector2.ONE)
+		_tail(Rect2(-c, size), tail_to - c)
+	if fx == null or not fx.visible:
+		_paint_slab(self, Vector2.ZERO)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var sr: Rect2 = subline_rect()
 	if sr.has_area():
@@ -91,6 +111,24 @@ func _draw() -> void:
 		var hp: int = UiTheme.font_px(SUB_STEP)
 		draw_rect(sr, Palette.VINYL_INK)
 		draw_string(hf, sr.position + Vector2(SUB_PAD.x, SUB_PAD.y + hf.get_ascent(hp)), subline, HORIZONTAL_ALIGNMENT_LEFT, -1, hp, Palette.TEXT_HI)
+
+
+## STFX2: the slab (shadow, die-cut border, dark face, lettering) at rest on `ci`, this control's (0, 0) at `origin`. Hover is the peel and a
+## press the lift (StickerFx); no outline or glow.
+func _paint_slab(ci: CanvasItem, origin: Vector2) -> void:
+	var c: Vector2 = size * 0.5
+	ci.draw_set_transform(origin + c, deg_to_rad(tilt), Vector2.ONE)
+	var outer := Rect2(-c, size)
+	var slab: Rect2 = outer.grow(-BORDER)
+	_round(ci, Rect2(outer.position + SHADOW_OFF, outer.size), Palette.SHADOW)
+	_round(ci, outer, Palette.STICKER_DIE_CUT)
+	_round(ci, slab, Palette.VINYL_INK)
+	var f: Font = Palette.display()
+	var px: int = UiTheme.font_px(LETTER_STEP)
+	var tw: float = f.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	ci.draw_string(f, Vector2(-tw * 0.5, (f.get_ascent(px) - f.get_descent(px)) * 0.5), tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px,
+		ink if not disabled else Palette.DISABLED)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The tail: a white wedge with an ink rim from the slab's edge facing `to` (centre-relative px) to `to`.
@@ -103,9 +141,9 @@ func _tail(outer: Rect2, to: Vector2) -> void:
 	draw_colored_polygon(tri, Palette.STICKER_DIE_CUT)
 
 
-func _round(r: Rect2, col: Color) -> void:
+func _round(ci: CanvasItem, r: Rect2, col: Color) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
 	sb.set_corner_radius_all(CORNER)
 	sb.anti_aliasing = true
-	draw_style_box(sb, r)
+	ci.draw_style_box(sb, r)

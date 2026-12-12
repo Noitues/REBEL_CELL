@@ -71,6 +71,10 @@ var _press_at: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _armed: bool = false
 var _mouse: Vector2 = Vector2.ZERO
+var _gfx: StickerFx = null        ## STFX2: the sticker in hand
+var _gfx_id: String = ""
+var _drop_ok: bool = false
+const GHOST_MARGIN_PX := 24.0   ## the painted ghost's room for its tilt and drop shadow
 ## FWB39 (art NF19): the sprayed paint and the ballpoint ink of the kit look sit on two nodes drawn behind this one (so the seams, tags and the
 ## sticker in hand stay on top). `_paint_tex` is the composed paint of the wheel as drawn.
 var _paint_node: Control = null
@@ -214,6 +218,8 @@ func talent_at(c: int) -> String:
 
 
 func _clear_hold() -> void:
+	_ghost_end(_drop_ok)
+	_drop_ok = false
 	held = TalentWheelGeom.NONE
 	_pressed = false
 	_dragging = false
@@ -416,6 +422,7 @@ func _drop(from: int, to: int) -> void:
 		placed[j] = to
 	else:
 		return
+	_drop_ok = to < TalentWheelHit.TRAY   # STFX2: the sticker in hand slams onto the wheel and dissolves
 	_relayout()
 	placement_changed.emit()
 
@@ -878,8 +885,52 @@ func _ghost_kit(id: String) -> void:
 	var mn: Dictionary = drag["minor"]
 	var off: Array = mn["offset_from_slot_centroid"]
 	var k: float = _png_k()
-	TalentWheelUiItem.draw(self, id, _mouse + Vector2(float(off[0]), float(off[1])) * k, k * float(mn["scale"]),
-		-deg_to_rad(float(mn["rot_deg"])), mn["drop_shadow"])
+	var at: Vector2 = _mouse + Vector2(float(off[0]), float(off[1])) * k
+	var tilt: float = -deg_to_rad(float(mn["rot_deg"]))
+	if _ghost_fx(id, at, k * float(mn["scale"]), tilt, mn["drop_shadow"]):
+		return   # the StickerFx draws it lifted
+	TalentWheelUiItem.draw(self, id, at, k * float(mn["scale"]), tilt, mn["drop_shadow"])
+
+
+## STFX2: the MINOR sticker in hand is a StickerFx (lifted while carried); a drop onto a slot slams and dissolves it (`_ghost_end`). One fx
+## per carry. True once its snapshot shows (the view draws the sticker itself until then, and headless always).
+func _ghost_fx(id: String, at: Vector2, k: float, tilt: float, shadow: Dictionary) -> bool:
+	var sz: Vector2 = TalentWheelUiItem.item_size(id) * k
+	if sz == Vector2.ZERO:
+		return false
+	var face := Rect2(at - sz * 0.5, sz)
+	if _gfx == null or _gfx_id != id:
+		_ghost_free()
+		_gfx = StickerFx.attach(self)
+		_gfx.hides_host = false
+		_gfx_id = id
+		var c: Vector2 = at
+		_gfx.set_painter(func(ci: CanvasItem, origin: Vector2) -> void: TalentWheelUiItem.draw(ci, id, origin + c, k, tilt, shadow), face, GHOST_MARGIN_PX)
+		_gfx.set_lifted(true)
+	_gfx.set_rect(face.grow(GHOST_MARGIN_PX))
+	return _gfx.visible
+
+
+func _ghost_free() -> void:
+	if _gfx != null and is_instance_valid(_gfx):
+		_gfx.queue_free()
+	_gfx = null
+	_gfx_id = ""
+
+
+## STFX2: the carry ended. `dropped` = it landed on a slot: slam + dissolve at its last place (the placed fill stays); else it just goes.
+func _ghost_end(dropped: bool) -> void:
+	if _gfx == null:
+		return
+	var fx: StickerFx = _gfx
+	_gfx = null
+	_gfx_id = ""
+	if dropped and fx.visible and fx.execute():
+		fx.dissolved.connect(fx.queue_free)
+		if fx.state.phase == StickerFxState.Phase.DONE:
+			fx.queue_free()
+	else:
+		fx.queue_free()
 
 
 ## The stencil card: the shader cuts the picto's holes; the target slot's family fill shows through them at the preview alpha.

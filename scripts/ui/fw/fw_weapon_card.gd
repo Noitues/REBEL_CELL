@@ -3,7 +3,7 @@ extends Control
 ## WS1 (art NF34 / NF35 / NF36, designer 2026-12-11 "Send it now"): one workshop weapon / device as a die-cut sticker in the shape of its kind (no
 ## panel). Layers, bottom to top, as the kit's compositor (export_nf34.py, constants in workshop/card_compose.json): shadow (rest | lifted), rim, family fill (colour + halftone + highlight, clipped by the kind's mask), detail, glyph disc, big number with its picto, family
 ## chip with rarity pips and the "?" disc, the tilted name banner, the paper tag with the grid diagram and two tapes, two badge plates, the price tag.
-## States: rest; hover = lifted 7 px; selected = lifted with its shadow (no glow, no outline: KVG4); can't afford = grey body and the hazard strip "NEED n CREDITS".
+## States: rest; hover = the kit peel (StickerFx); selected = the kit lift (StickerFx) (no glow, no outline: KVG4); can't afford = grey body and the hazard strip "NEED n CREDITS".
 ## View only (Call Down): the screen gives it what to show; a click emits `pressed` (Signal Up). The node is the kit's 202 x 252 layer (card 178 x 228
 ## in a 12 px margin) at 1 px per card px; the 2x pngs are drawn at half size.
 
@@ -25,7 +25,11 @@ var numbers: Array[Dictionary] = []
 var price: int = 0
 ## Credits short of buying it: 0 = affordable. > 0 draws the grey body and the hazard strip "NEED n CREDITS".
 var need: int = 0
-var selected: bool = false
+var selected: bool = false:
+	set(v):
+		selected = v
+		if fx != null:
+			fx.set_lifted(v)
 var hovered: bool = false
 var rarity_pips: int = 0
 var family_text: String = ""
@@ -86,10 +90,34 @@ func setup(p_id: String, res: Resource, cfg: BRaidConfigData, p_title: String, p
 	if not mouse_entered.is_connected(_on_enter):
 		mouse_entered.connect(_on_enter)
 		mouse_exited.connect(_on_exit)
-		focus_entered.connect(queue_redraw)
-		focus_exited.connect(queue_redraw)
+		focus_entered.connect(_on_focus.bind(true))
+		focus_exited.connect(_on_focus.bind(false))
 	if help_text != "":
 		UiTip.note(self, help_text)
+	if fx == null:
+		fx = StickerFx.attach(self)
+		fx.visibility_changed.connect(queue_redraw)
+	fx.set_painter(_paint, card_rect(), _mg_px())
+	fx.set_disabled(false)
+	fx.set_lifted(selected)
+	fx.invalidate()
+	queue_redraw()
+
+
+## STFX2: the sticker's overlay (hover peels a corner, a selected card lifts, the kit's numbers).
+var fx: StickerFx = null
+
+
+func _mg_px() -> float:
+	return float((FwKit.json(FwWeaponCardModel.KINDS_REL) as Dictionary)["margin"])
+
+
+func _on_focus(on: bool) -> void:
+	if fx != null:
+		if on:
+			fx.focus_enter()
+		else:
+			fx.focus_exit()
 	queue_redraw()
 
 
@@ -113,11 +141,15 @@ func shown() -> Dictionary:
 
 func _on_enter() -> void:
 	hovered = true
+	if fx != null:
+		fx.hover_enter(get_local_mouse_position())
 	queue_redraw()
 
 
 func _on_exit() -> void:
 	hovered = false
+	if fx != null:
+		fx.hover_exit()
 	queue_redraw()
 
 
@@ -136,28 +168,35 @@ func _has_point(p: Vector2) -> bool:
 
 # --- drawing -------------------------------------------------------------------------------------------------------------------------------
 
-var _lift := Vector2.ZERO
+var _lift := Vector2.ZERO   ## where this node's (0, 0) lands on the canvas being painted (STFX2: the lift itself is the StickerFx's)
 var _cur := Transform2D.IDENTITY
+var _ci: CanvasItem = null  ## the canvas being painted: this node, or the StickerFx's snapshot
 var _mg: float = 12.0
 
 
 func _draw() -> void:
+	_paint(self, Vector2.ZERO)
+
+
+## STFX2: paints the sticker at rest onto `ci` (this node, or the StickerFx's snapshot) with this node's (0, 0) at `origin`. Hover is the
+## kit's peel, select the kit's lift (StickerFx); no 7 px lift of its own, no glow, no outline.
+func _paint(ci: CanvasItem, origin: Vector2) -> void:
+	_ci = ci
 	if kind == "":
 		return
 	var P: Dictionary = cp()
 	_mg = float((FwKit.json(FwWeaponCardModel.KINDS_REL) as Dictionary)["margin"])
-	var lift: bool = is_lifted()
-	_lift = Vector2(0.0, -float(P["lift_px"])) if lift else Vector2.ZERO
+	_lift = origin
 	var K: Dictionary = (FwKit.json(FwWeaponCardModel.KINDS_REL)["kinds"] as Dictionary)[kind]
 	var LO: Dictionary = FwKit.json(FwWeaponCardModel.KINDS_REL)["layout"]
 	var lay := Rect2(Vector2.ZERO, custom_minimum_size)
 	_xf(Transform2D.IDENTITY)
-	draw_texture_rect(_tex("kinds/png2x/%s_%s.png" % [kind, "shadow_lift" if lift else "shadow"]), lay, false)
-	draw_texture_rect(_tex("kinds/png2x/%s_rim.png" % kind), lay, false)
+	_ci.draw_texture_rect(_tex("kinds/png2x/%s_%s.png" % [kind, "shadow"]), lay, false)
+	_ci.draw_texture_rect(_tex("kinds/png2x/%s_rim.png" % kind), lay, false)
 	var fill: Texture2D = _fill()
 	if fill != null:
-		draw_texture_rect(fill, lay, false)
-	draw_texture_rect(_tex("kinds/png2x/%s_detail.png" % kind), lay, false)
+		_ci.draw_texture_rect(fill, lay, false)
+	_ci.draw_texture_rect(_tex("kinds/png2x/%s_detail.png" % kind), lay, false)
 	_glyph(K)
 	_big_number(K)
 	_chip_and_q(K)
@@ -168,12 +207,13 @@ func _draw() -> void:
 		_price_tag(LO)
 	if need > 0:
 		_poor_strip(K)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_ci = self
 
 
 func _xf(t: Transform2D) -> void:
 	_cur = Transform2D(0.0, _lift) * t
-	draw_set_transform_matrix(_cur)
+	_ci.draw_set_transform_matrix(_cur)
 
 
 ## The family fill clipped by the kind's mask: colour, halftone dots (30 % toward ink), highlight. Grey-violet when it can't be bought.
@@ -228,7 +268,7 @@ func _box(r: Rect2, fill: Color, border: Variant = null, bw: float = 0.0, radius
 	if bw > 0.0 and border != null:
 		sb.border_color = border
 		sb.set_border_width_all(maxi(1, int(round(bw))))
-	draw_style_box(sb, r)
+	_ci.draw_style_box(sb, r)
 
 
 func _disc(c: Vector2, r: float, fill: Color, border: Variant = null, bw: float = 0.0) -> void:
@@ -245,7 +285,7 @@ func _glyph(K: Dictionary) -> void:
 	var e: Dictionary = FwWeaponCardModel.entry(card_id)
 	var t: Texture2D = _tex("glyphs/png2x/%s.png" % String(e.get("glyph", "")))
 	if t != null:
-		draw_texture_rect(t, Rect2(_at(float(g[0]), float(g[1])) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
+		_ci.draw_texture_rect(t, Rect2(_at(float(g[0]), float(g[1])) - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
 
 
 ## Text at card px (cx, cy) centred on the ink (`ink_mid`) or the font's middle, rim (paper) + ink outline + fill, rotated `deg` (kit sense: anticlockwise
@@ -266,7 +306,7 @@ func _text(font_name: String, px: float, txt: String, cx: float, cy: float, fill
 		_stroke(f, pos, txt, fs, (rim + ink) * ss, pap)
 	if ink > 0.0:
 		_stroke(f, pos, txt, fs, ink * ss, _c("ink"))
-	draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, fill)
+	_ci.draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, fill)
 	_xf(Transform2D.IDENTITY)
 	return w / ss
 
@@ -278,7 +318,7 @@ func _stroke(f: Font, pos: Vector2, txt: String, fs: int, r: float, col: Color) 
 	for ring in rings:
 		for i in STROKE_DIRS:
 			var a: float = TAU * float(i) / float(STROKE_DIRS)
-			draw_string(f, pos + Vector2(cos(a), sin(a)) * ring, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+			_ci.draw_string(f, pos + Vector2(cos(a), sin(a)) * ring, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _big_number(K: Dictionary) -> void:
@@ -302,7 +342,7 @@ func _big_number(K: Dictionary) -> void:
 	var t: Texture2D = _tex("pictos/png2x/%s.png" % String(numbers[0]["pic"]))
 	if t != null:
 		var s: float = 2.0 * r * float(B["picto_ratio"])
-		draw_texture_rect(t, Rect2(_at(px, py) - Vector2(s, s) * 0.5, Vector2(s, s)), false)
+		_ci.draw_texture_rect(t, Rect2(_at(px, py) - Vector2(s, s) * 0.5, Vector2(s, s)), false)
 
 
 func _chip_and_q(K: Dictionary) -> void:
@@ -355,17 +395,17 @@ func _paper_tag(LO: Dictionary) -> void:
 	var paper: Texture2D = _tex("tag/png2x/paper.png")
 	var sh: Dictionary = cp()["shadow"]
 	_xf(Transform2D(rot, Vector2.ONE, 0.0, ctr + Vector2(float(sh["dx"]), float(sh["dy"]))))
-	draw_texture_rect(paper, Rect2(-half, Vector2(tw, th)), false, Color(FwKit.BLACK, float(sh["alpha"])))
+	_ci.draw_texture_rect(paper, Rect2(-half, Vector2(tw, th)), false, Color(FwKit.BLACK, float(sh["alpha"])))
 	_xf(Transform2D(rot, Vector2.ONE, 0.0, ctr))
-	draw_texture_rect(paper, Rect2(-half, Vector2(tw, th)), false)
+	_ci.draw_texture_rect(paper, Rect2(-half, Vector2(tw, th)), false)
 	_diagram(-half)
 	var tape: Texture2D = _tex("tag/png2x/tape.png")
 	for tp: Array in T["tape_at"]:
 		var at := Vector2(float(tp[0]), float(tp[1])) - half
 		var ts: Vector2 = tape.get_size() * 0.5
-		draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(rot, Vector2.ONE, 0.0, ctr) * Transform2D(deg_to_rad(-float(T["tape_deg"])),
+		_ci.draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(rot, Vector2.ONE, 0.0, ctr) * Transform2D(deg_to_rad(-float(T["tape_deg"])),
 			Vector2.ONE, 0.0, at))
-		draw_texture_rect(tape, Rect2(-ts * 0.5, ts), false)
+		_ci.draw_texture_rect(tape, Rect2(-ts * 0.5, ts), false)
 	_xf(Transform2D.IDENTITY)
 
 
@@ -385,10 +425,10 @@ func _diagram(o: Vector2) -> void:
 		return
 	var ctr := func(k: float, r: float) -> Vector2: return o + Vector2(X0 + k * gc + gc * 0.5, Y0 + r * gc + gc * 0.5)
 	var cell := func(k: float, r: float, col: Color, inset: float) -> void:
-		draw_rect(Rect2(o + Vector2(X0 + k * gc + inset, Y0 + r * gc + inset), Vector2(gc - 2.0 * inset, gc - 2.0 * inset)), col)
+		_ci.draw_rect(Rect2(o + Vector2(X0 + k * gc + inset, Y0 + r * gc + inset), Vector2(gc - 2.0 * inset, gc - 2.0 * inset)), col)
 	for r in GRID_ROWS:
 		for k in GRID_COLS:
-			draw_rect(Rect2(o + Vector2(X0 + k * gc, Y0 + r * gc), Vector2(gc, gc)), _c("grid_line"), false, float(D["grid_w"]))
+			_ci.draw_rect(Rect2(o + Vector2(X0 + k * gc, Y0 + r * gc), Vector2(gc, gc)), _c("grid_line"), false, float(D["grid_w"]))
 	for c: Array in s.get("roads", []):
 		cell.call(float(c[0]), float(c[1]), _c("road"), 0.5)
 	var reach: Array = s.get("reach", [])
@@ -406,24 +446,24 @@ func _diagram(o: Vector2) -> void:
 			y0 = minf(y0, float(c[1]))
 			x1 = maxf(x1, float(c[0]))
 			y1 = maxf(y1, float(c[1]))
-		draw_rect(Rect2(o + Vector2(X0 + x0 * gc, Y0 + y0 * gc), Vector2((x1 - x0 + 1.0) * gc, (y1 - y0 + 1.0) * gc)), ink, false, float(D["box_w"]))
+		_ci.draw_rect(Rect2(o + Vector2(X0 + x0 * gc, Y0 + y0 * gc), Vector2((x1 - x0 + 1.0) * gc, (y1 - y0 + 1.0) * gc)), ink, false, float(D["box_w"]))
 	var gun: Variant = s.get("gun")
 	if int(s.get("aura", 0)) != 0:
 		var g: Array = gun if gun != null else [3, 2]
 		for rr in [1, 2]:
-			draw_arc(ctr.call(float(g[0]), float(g[1])), rr * gc, 0.0, TAU, 48, Color(fc, float(D["aura_alpha"]) / 255.0), float(D["aura_w"]), true)
+			_ci.draw_arc(ctr.call(float(g[0]), float(g[1])), rr * gc, 0.0, TAU, 48, Color(fc, float(D["aura_alpha"]) / 255.0), float(D["aura_w"]), true)
 	for a: Array in s.get("arcs", []):
 		var p0: Vector2 = ctr.call(float(a[0][0]), float(a[0][1]))
 		var p1: Vector2 = ctr.call(float(a[1][0]), float(a[1][1]))
 		var mid: Vector2 = (p0 + p1) * 0.5
-		draw_polyline(PackedVector2Array([p0, mid + Vector2(-1.5, -3.0), mid + Vector2(1.5, 3.0), p1]), amb, float(D["arc_w"]), true)
+		_ci.draw_polyline(PackedVector2Array([p0, mid + Vector2(-1.5, -3.0), mid + Vector2(1.5, 3.0), p1]), amb, float(D["arc_w"]), true)
 	var walls: Array = s.get("walls", [])
 	var wh: float = float(D["wall_half"])
 	for w: Array in walls:
 		var p: Vector2 = ctr.call(float(w[0]), float(w[1]))
 		_box(Rect2(p - Vector2(wh, wh), Vector2(wh, wh) * 2.0), _c("wall"), ink, float(D["wall_line"]), 0.0)
-		draw_line(p - Vector2(wh, 0), p + Vector2(wh, 0), ink, float(D["wall_cross"]))
-		draw_line(p - Vector2(0, wh), p, ink, float(D["wall_cross"]))
+		_ci.draw_line(p - Vector2(wh, 0), p + Vector2(wh, 0), ink, float(D["wall_cross"]))
+		_ci.draw_line(p - Vector2(0, wh), p, ink, float(D["wall_cross"]))
 	if gun != null:
 		var p: Vector2 = ctr.call(float(gun[0]), float(gun[1]))
 		var gh: float = float(D["gun_half"])
@@ -433,8 +473,8 @@ func _diagram(o: Vector2) -> void:
 		var p: Vector2 = ctr.call(float(e[0]), float(e[1]))
 		if not walls.is_empty() and gun == null:
 			var d: float = float(D["enemy_cross"])
-			draw_line(p + Vector2(-d, -d), p + Vector2(d, d), ink, float(D["enemy_cross_w"]), true)
-			draw_line(p + Vector2(-d, d), p + Vector2(d, -d), ink, float(D["enemy_cross_w"]), true)
+			_ci.draw_line(p + Vector2(-d, -d), p + Vector2(d, d), ink, float(D["enemy_cross_w"]), true)
+			_ci.draw_line(p + Vector2(-d, d), p + Vector2(d, -d), ink, float(D["enemy_cross_w"]), true)
 		else:
 			_disc(p, float(D["enemy_r"]), _c("red"), ink, float(D["enemy_w"]))
 	var shot: Variant = s.get("shot")
@@ -444,17 +484,17 @@ func _diagram(o: Vector2) -> void:
 		var t0: Vector2 = ctr.call(float(to[0]), float(to[1]))
 		match String((shot as Dictionary)["t"]):
 			"cone":
-				draw_colored_polygon(PackedVector2Array([g0, t0 + Vector2(-3, -3), t0 + Vector2(3, 4)]), Color(amb, float(D["cone_alpha"]) / 255.0))
+				_ci.draw_colored_polygon(PackedVector2Array([g0, t0 + Vector2(-3, -3), t0 + Vector2(3, 4)]), Color(amb, float(D["cone_alpha"]) / 255.0))
 			"ticks":
 				for q in 3:
 					_disc(g0 + (t0 - g0) * (0.3 + q * 0.2), float(D["tick_r"]), amb)
 			"pierce":
-				draw_line(g0, t0 + Vector2(float(D["pierce_dx"]), 0.0), amb, float(D["pierce_w"]), true)
+				_ci.draw_line(g0, t0 + Vector2(float(D["pierce_dx"]), 0.0), amb, float(D["pierce_w"]), true)
 			"ramp":
 				for q in 4:
-					draw_rect(Rect2(g0 + Vector2(6.0 + q * 3.4, 4.0 - q * 1.6 - 1.5), Vector2(2.4, 1.5 + q * 1.6)), amb)
+					_ci.draw_rect(Rect2(g0 + Vector2(6.0 + q * 3.4, 4.0 - q * 1.6 - 1.5), Vector2(2.4, 1.5 + q * 1.6)), amb)
 			"blast":
-				draw_line(g0, t0, amb, float(D["blast_w"]), true)
+				_ci.draw_line(g0, t0, amb, float(D["blast_w"]), true)
 	for m: Dictionary in s.get("marks", []):
 		_mark(ctr.call(float((m["cell"] as Array)[0]), float((m["cell"] as Array)[1])), String(m["m"]), ink, amb)
 	for tx: Dictionary in s.get("texts", []):
@@ -471,54 +511,54 @@ func _mark(p: Vector2, t: String, ink: Color, amb: Color) -> void:
 		"snow":
 			for a in 3:
 				var d: float = a * PI / 3.0
-				draw_line(p + Vector2(cos(d), sin(d)) * 4.0, p - Vector2(cos(d), sin(d)) * 4.0, _c("snow"), 1.0, true)
+				_ci.draw_line(p + Vector2(cos(d), sin(d)) * 4.0, p - Vector2(cos(d), sin(d)) * 4.0, _c("snow"), 1.0, true)
 		"plug":
-			draw_rect(Rect2(x - 3, y - 4.4, 6, 3.4), ink)
-			draw_line(Vector2(x, y - 1), Vector2(x, y + 4), ink, 1.2)
+			_ci.draw_rect(Rect2(x - 3, y - 4.4, 6, 3.4), ink)
+			_ci.draw_line(Vector2(x, y - 1), Vector2(x, y + 4), ink, 1.2)
 		"chip":
-			draw_rect(Rect2(x - 3.5, y - 3.5, 7, 7), ink, false, 1.1)
+			_ci.draw_rect(Rect2(x - 3.5, y - 3.5, 7, 7), ink, false, 1.1)
 			_disc(p, 1.0, ink)
 		"shield":
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 4, y - 4), Vector2(x + 4, y - 4), Vector2(x + 4, y), Vector2(x, y + 5), Vector2(x - 4, y)]),
+			_ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 4, y - 4), Vector2(x + 4, y - 4), Vector2(x + 4, y), Vector2(x, y + 5), Vector2(x - 4, y)]),
 				_c("shield"))
 		"cross", "x":
 			var d2: float = 4.0 if t == "cross" else 3.5
 			var w2: float = 1.2 if t == "cross" else 1.3
-			draw_line(p + Vector2(-d2, -d2), p + Vector2(d2, d2), ink, w2, true)
-			draw_line(p + Vector2(-d2, d2), p + Vector2(d2, -d2), ink, w2, true)
+			_ci.draw_line(p + Vector2(-d2, -d2), p + Vector2(d2, d2), ink, w2, true)
+			_ci.draw_line(p + Vector2(-d2, d2), p + Vector2(d2, -d2), ink, w2, true)
 		"gate":
-			draw_line(Vector2(x, y + 4), p, ink, 1.2)
-			draw_line(p, Vector2(x - 4, y - 4), ink, 1.2)
-			draw_line(p, Vector2(x + 4, y - 4), ink, 1.2)
+			_ci.draw_line(Vector2(x, y + 4), p, ink, 1.2)
+			_ci.draw_line(p, Vector2(x - 4, y - 4), ink, 1.2)
+			_ci.draw_line(p, Vector2(x + 4, y - 4), ink, 1.2)
 		"big":
 			_disc(p, 4.4, _c("red"), ink, 0.9)
 		"coin":
 			_disc(p + Vector2(3, -3), 2.4, _c("yellow"), ink, 0.7)
 		"snail":
 			_disc(p + Vector2(0, 1), 3.2, _c("snail"), ink, 0.8)
-			draw_line(Vector2(x - 4, y + 4), Vector2(x + 4, y + 4), ink, 1.0)
+			_ci.draw_line(Vector2(x - 4, y + 4), Vector2(x + 4, y + 4), ink, 1.0)
 		"worm":
-			draw_polyline(PackedVector2Array([Vector2(x - 4, y + 2), Vector2(x - 1, y - 2), Vector2(x + 1, y + 2), Vector2(x + 4, y - 2)]), _c("worm"), 1.6, true)
+			_ci.draw_polyline(PackedVector2Array([Vector2(x - 4, y + 2), Vector2(x - 1, y - 2), Vector2(x + 1, y + 2), Vector2(x + 4, y - 2)]), _c("worm"), 1.6, true)
 		"flame":
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y - 5), Vector2(x + 3.4, y), Vector2(x + 2.4, y + 4), Vector2(x - 2.4, y + 4), Vector2(x - 3.4, y)]),
+			_ci.draw_colored_polygon(PackedVector2Array([Vector2(x, y - 5), Vector2(x + 3.4, y), Vector2(x + 2.4, y + 4), Vector2(x - 2.4, y + 4), Vector2(x - 3.4, y)]),
 				_c("flame"))
 		"spikes":
 			for q in [-3, 0, 3]:
-				draw_colored_polygon(PackedVector2Array([Vector2(x + q - 1.4, y + 4), Vector2(x + q + 1.4, y + 4), Vector2(x + q, y - 4)]), ink)
+				_ci.draw_colored_polygon(PackedVector2Array([Vector2(x + q - 1.4, y + 4), Vector2(x + q + 1.4, y + 4), Vector2(x + q, y - 4)]), ink)
 		"wave":
 			for rr in [3.0, 6.0]:
-				draw_arc(p, rr, 0.0, TAU, 32, ink, 0.8, true)
+				_ci.draw_arc(p, rr, 0.0, TAU, 32, ink, 0.8, true)
 		"bolt":
-			draw_colored_polygon(PackedVector2Array([Vector2(x + 1, y - 5), Vector2(x - 3, y + 1), Vector2(x, y + 1), Vector2(x - 1, y + 5), Vector2(x + 3, y - 1),
+			_ci.draw_colored_polygon(PackedVector2Array([Vector2(x + 1, y - 5), Vector2(x - 3, y + 1), Vector2(x, y + 1), Vector2(x - 1, y + 5), Vector2(x + 3, y - 1),
 				Vector2(x, y - 1)]), amb)
 		"tar":
 			var pts := PackedVector2Array()
 			for i in 20:
 				pts.append(Vector2(x + 4.4 * cos(i * TAU / 20.0), y + 1.0 + 3.0 * sin(i * TAU / 20.0)))
-			draw_colored_polygon(pts, ink)
+			_ci.draw_colored_polygon(pts, ink)
 		"drone":
 			_disc(p, 2.4, ink)
-			draw_line(Vector2(x - 4, y), Vector2(x + 4, y), ink, 0.9)
+			_ci.draw_line(Vector2(x - 4, y), Vector2(x + 4, y), ink, 0.9)
 
 
 func _diagram_text(p: Vector2, txt: String, px: float, hot: bool, rim: float) -> void:
@@ -528,11 +568,11 @@ func _diagram_text(p: Vector2, txt: String, px: float, hot: bool, rim: float) ->
 	var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var up: float = float((cp()["fonts"] as Dictionary)["Permanent Marker"]["mid_em"]) * fs
 	# the tag's frame is the current draw transform: this string is drawn under it, scaled down by the supersample
-	draw_set_transform_matrix(_cur * Transform2D(0.0, Vector2(1.0 / ss, 1.0 / ss), 0.0, p))
+	_ci.draw_set_transform_matrix(_cur * Transform2D(0.0, Vector2(1.0 / ss, 1.0 / ss), 0.0, p))
 	if hot:
 		_stroke(f, Vector2(-w * 0.5, up), txt, fs, rim * ss, _c("ink"))
-	draw_string(f, Vector2(-w * 0.5, up), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _c("white") if hot else _c("ink"))
-	draw_set_transform_matrix(_cur)
+	_ci.draw_string(f, Vector2(-w * 0.5, up), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _c("white") if hot else _c("ink"))
+	_ci.draw_set_transform_matrix(_cur)
 
 
 func _badges(LO: Dictionary) -> void:
@@ -557,7 +597,7 @@ func _badges(LO: Dictionary) -> void:
 		var t: Texture2D = _tex("pictos/png2x/%s.png" % String(rest[i]["pic"]))
 		var ps: float = float(Bd["picto_px"])
 		if t != null:
-			draw_texture_rect(t, Rect2(_at(x + float(Bd["picto_dx"]), y + (h - ps) * 0.5), Vector2(ps, ps)), false, _c("white"))
+			_ci.draw_texture_rect(t, Rect2(_at(x + float(Bd["picto_dx"]), y + (h - ps) * 0.5), Vector2(ps, ps)), false, _c("white"))
 		_text("Anton", float(Bd["num_font_px"]), str(int(rest[i]["v"])), x + float(Bd["num_dx"]), y + h * 0.5 + float(Bd["num_dy"]), _c("white"), 0.0,
 			float(Bd["num_rim"]))
 
@@ -568,7 +608,7 @@ func _price_tag(LO: Dictionary) -> void:
 	_xf(Transform2D.IDENTITY)
 	var t: Texture2D = _tex("price/png2x/tag.png")
 	if t != null:
-		draw_texture_rect(t, Rect2(_at(float(pp[0]), float(pp[1])), t.get_size() * 0.5), false)
+		_ci.draw_texture_rect(t, Rect2(_at(float(pp[0]), float(pp[1])), t.get_size() * 0.5), false)
 	_text("Permanent Marker", float(Pr["font_px"]), price_text, float(pp[0]) + float(Pr["dx"]), float(pp[1]) + float(Pr["dy"]), _c("red"), 0.0,
 		float(Pr["rim"]))
 
@@ -589,11 +629,11 @@ func _poor_strip(K: Dictionary) -> void:
 	_xf(Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
 	var half := Vector2(sw, sh) * 0.5
 	if tile != null:
-		draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))) * Transform2D(0.0, Vector2(0.5, 0.5), 0.0, -half))
-		draw_texture_rect(tile, Rect2(Vector2.ZERO, Vector2(sw, sh) * 2.0), true)
+		_ci.draw_set_transform_matrix(Transform2D(0.0, _lift) * Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))) * Transform2D(0.0, Vector2(0.5, 0.5), 0.0, -half))
+		_ci.draw_texture_rect(tile, Rect2(Vector2.ZERO, Vector2(sw, sh) * 2.0), true)
 	_xf(Transform2D(deg_to_rad(-ang), Vector2.ONE, 0.0, _at(float(at[0]), float(at[1]))))
 	var ins: Array = Po["strip_inset"]
-	draw_rect(Rect2(-half + Vector2(float(ins[0]), float(ins[1])), Vector2(sw - float(ins[0]) - float(ins[2]), float(ins[3]) - float(ins[1]))), _c("hazard"))
-	draw_rect(Rect2(-half, Vector2(sw, sh)), _c("ink"), false, float(Po["strip_border"]))
+	_ci.draw_rect(Rect2(-half + Vector2(float(ins[0]), float(ins[1])), Vector2(sw - float(ins[0]) - float(ins[2]), float(ins[3]) - float(ins[1]))), _c("hazard"))
+	_ci.draw_rect(Rect2(-half, Vector2(sw, sh)), _c("ink"), false, float(Po["strip_border"]))
 	_xf(Transform2D.IDENTITY)
 	_text("Anton", fpx, need_text, float(at[0]), float(at[1]) + 0.5, _c("ink"), 0.0, 0.0, ang)
