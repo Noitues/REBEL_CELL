@@ -253,3 +253,8 @@ Sheet `D:/rc_tmp/critic/nf41/sheet.png`. Kit `docs/handoff/art_fw1/port/refs/bos
 - Family tint: the 49 + 14 are all one green; the notebook could tint the chip body by `build` / `family` (BLOCK, VIRUS, DRAW ...) so a build reads from the page. Needs a colour rule from the designer.
 - The 7 weak pictos (README NF42) are good candidates for a second pass once the chip is seen in the notebook at real size.
 - The brief said 64 implants; content has 63 (`b_implant_data` is a script). If a 64th is planned, add a row to `nf42_perks.py` and rerun.
+
+## NF43 ideas (sticker interaction)
+- Composite card textures (a combat card is 5-8 separate die-cut pieces in one png) peel only the piece nearest the corner. If the whole card should lift its corner, peel the card plate (the largest component) instead: set `anchor` / `piece_min` from the biggest component; one-line change in the bake.
+- Dissolve could tint a share of the shards with the sticker's family colour (hot additive flash on the first 80 ms) for the "executed" feel; kept out because the brief says the sticker's own pixels.
+- A 3D-ish lift (perspective skew with the drag velocity) is a free upgrade in the peel shader's vertex stage; the 2D tilt shipped.
