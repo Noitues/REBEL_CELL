@@ -20463,3 +20463,16 @@ board with funnel tools, and placement freedom.
 - Designer: "Ok, mock up this mashup": mock H (Street Gauntlet v2) added; queue D (building), E, H, F, G.
 - All eight mocks built and published (A-H, folders tools/proto_web/raid_mock_*); my pick when asked: H, with A as
   the fallback. Common finding: in C, E, F, G, H a perfect-play bot loses no intel, so top play is not tense yet.
+- Designer played the mocks (2026-12-13). Didn't work: "B started with all units so far away that couldnt get in
+  position in time"; "A round 1 was perfectly solvable, then subsequent waves were triaging"; "C is a no. Fun as a
+  mobile game, but too abstract for our game"; D "I didnt really understand what was happening"; E "I also didnt
+  really get how it was meant to work"; "F and H are basically the same. And F is more interesting than H. If we make
+  it like a create your own tower defense path at F scale, then we know that is a fun mechanic because other games
+  exist." Direction: build-your-own-path tower defense (mazing) at mock F's scale.
+- Designer idea 1: "What if raids taking a site is inevitable, and we are looking to stall long enough to scrub any
+  evidence that traces back to us... If they reach our site before the timer, then we lose the remaining integrity."
+- Designer idea 2: a pasted list of ten out-of-the-box ideas (bandwidth tug-of-war, signal-to-noise trace, hardware
+  relay, packet rerouting, proxy hijack, asymmetric fog, kill-switch wipe, overclock burnout, spoofed IFF, neural
+  blackout), asking which are viable. My read: noise trace, kill-switch wipe and spoofed IFF fit the stall-and-scrub
+  raid; overclock as a card; bandwidth only as a planning budget; the rest need live control, a second player or a
+  netrun, so no. Sheet 13 asked before building mock I.
