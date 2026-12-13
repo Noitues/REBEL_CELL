@@ -1241,6 +1241,13 @@ func _reward_sticker(pg: Control, key: String, at: Vector2) -> BRewardSticker:
 	return st
 
 
+## RAR4 slot cap A: a sticker's rarity halo fades to nothing at the midline between it and its neighbour (half the row's step) and bleeds
+## freely up, down and past the row's end slots.
+func _cap_row(row: Array[BRewardSticker], step: float) -> void:
+	for i in row.size():
+		row[i].set_rarity_cap(step * 0.5 if i > 0 else -1.0, step * 0.5 if i < row.size() - 1 else -1.0)
+
+
 ## The x of a row of `n` boxes of width `w` at `step`, centred on the right page.
 func _row_x(n: int, step: float, w: float) -> float:
 	return BNotebookLook.RIGHT_X + (BNotebookLook.RIGHT_W - (float(maxi(0, n - 1)) * step + w)) * 0.5
@@ -1300,6 +1307,7 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 	var n: int = o.cards.size()
 	var step: float = _row_step(n, STICKER_SIZE.x)
 	var x: float = _row_x(n, step, STICKER_SIZE.x)
+	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = o.cards[i]
 		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, ROW_Y))
@@ -1307,6 +1315,8 @@ func _build_cards_row(pg: Control, o: StreetOfferState) -> float:
 		st.set_selected(sel_card == key)
 		st.pressed.connect(func() -> void: toggle_move("card:" + key))
 		items["card:" + key] = st
+		row.append(st)
+	_cap_row(row, step)
 	return ROW_Y + STICKER_SIZE.y
 
 
@@ -1399,6 +1409,7 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 	var n: int = opts.size()
 	var step: float = _row_step(n, STICKER_SIZE.x)
 	var x: float = _row_x(n, step, STICKER_SIZE.x)
+	var row: Array[BRewardSticker] = []
 	for i in n:
 		var key: String = String(opts[i])
 		var st: BRewardSticker = _reward_sticker(pg, key, Vector2(x + float(i) * step, y))
@@ -1406,6 +1417,8 @@ func _build_uniq_row(pg: Control, o: StreetOfferState, y: float) -> float:
 		st.set_selected(sel_uq == key)
 		st.pressed.connect(func() -> void: toggle_move("uniq:" + key))
 		items["uniq:" + key] = st
+		row.append(st)
+	_cap_row(row, step)
 	return y + STICKER_SIZE.y
 
 
