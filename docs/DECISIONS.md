@@ -20412,3 +20412,21 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
   create funnels. The strategy is very very low."
 Designer feel overrides the bot numbers (best bot 63-68 % clean holds); next: a sheet on counters, the limit, a bigger
 board with funnel tools, and placement freedom.
+
+## 2026-12-12: Raid sheet 12 rulings: counters, bigger board, funnels, range (designer)
+- 1 "A": a visible counter cycle: each type deals double to the one it beats and half to the one before it; counter
+  icon on every unit and stack. DEFEND beats ATTACK, ATTACK beats HEAL, HEAL beats STATUS, STATUS beats DEFEND.
+  (Supersedes sheet 3 Q4 "no strict counter cycle".)
+- 2 "B": keep the site-fall limit of 5 pulls.
+- 3 "A but also add alleys of C": the board is the site block plus the ring of 8 blocks around it (longer routes,
+  several entries, side streets), with alleys cut through blocks.
+- 4 "A": DEFEND stays a wall units break; plus 2-3 placeable route tools that reroute live during planning (roadblock
+  closes a cell, Burning Car closes and damages, slow zone).
+- 5 "A, but also our ranges may be too narrow. Just the 8 cells around might be too tight. Maybe default to range 2,
+  and add some build variety to increase range or decrease for more power. It is difficult to understand range of our
+  current stacks, operatives and enemies.": stacks go on any road or alley cell; the operative's buff reaches stacks
+  near its roof; default range 2 (operative buff and stack attack); build options trade range for power; ranges of
+  stacks, operatives and enemies must be visible.
+- 6 "B": keep 1-2 blended stacks per operative.
+- 7 "A": build synergies across operatives (e.g. two SAPPERs' walls stacking, GUNNER beside HACKER: MARK + ATTACK),
+  matched by authored waves that grow much stronger per Heat.

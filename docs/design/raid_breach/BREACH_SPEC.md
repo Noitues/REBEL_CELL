@@ -18,6 +18,19 @@ prototype stays a rules testbed (its placeholder look is not a target).
 the next cell is walled and the cell beside it is open (same road, not a reroute); a DEFEND blocks only its own
 lane, so sealing a road takes two DEFEND stacks. Alleys stay one lane.
 
+## 0b. Draft 3 changes (raid sheet 12, designer 2026-12-12; these override older lines below)
+- **Counters**: DEFEND beats ATTACK, ATTACK beats HEAL, HEAL beats STATUS, STATUS beats DEFEND. Double damage to the
+  type you beat, half to the type that beats you; counter icons on every unit and stack.
+- **Board**: the site block plus the ring of 8 blocks around it, two-lane roads, alleys cut through blocks; longer
+  routes, several entries. Site falls at 5 pulls (kept).
+- **Funnel tools**: roadblock (closes a cell), Burning Car (closes and damages), slow zone; placed during planning and
+  routes recompute live, shown. DEFEND stacks never reroute.
+- **Placement**: stacks on any road or alley cell; the operative's buff reaches stacks within its range of its roof.
+  Default range 2 for operative buffs and stack attacks; build options trade range for power. Ranges of stacks,
+  operatives and enemies are shown (rings on hover / select).
+- **Stacks**: 1-2 blended stacks per operative (kept).
+- **Builds**: synergies across operatives, matched by authored waves that grow much stronger per Heat.
+
 ## 1. One place: the site
 - The city generator places pre-built **site layouts** (a library of 18 block templates, section 9) through the
   city. The HQ-to-HQ network is built from a subset of them. A layout changes only flavor, words, colors, rotation and
