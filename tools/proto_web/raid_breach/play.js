@@ -32,8 +32,8 @@ function show(S) {
   out.push('');
   out.push(Sim.renderBoard(S));
   out.push('Legend: > < ^ v corp route arrows (next wave)   I intel spot   E entry   = overpass (V/Z arrows)   : alley (u/n arrows)');
-  out.push('  # central roof  o facing roof  + * perch (roof beside a road/alley/overpass)  1-4 defender on its perch  B bot perch');
-  out.push('  a b c d lowercase = stack A of defender 1..4, UPPERCASE = stack B   x broken stack   @ Burning Car (reroute)');
+  out.push('  # central roof  o facing roof  + * perch (any roof beside a road/alley/overpass; a stack may stand on ANY road or alley cell)  1-4 defender on its perch  B bot perch');
+  out.push('  a b c d lowercase = stack A of defender 1..4, UPPERCASE = stack B   x broken stack   @ Burning Car  % roadblock  ~ slow zone (funnel tools: tool roadblock|car|slow x,y  and  tool off x,y)');
   out.push('');
   out.push('CREW (defenders; the sit-out is the operative who just ran):');
   for (const o of S.crew) {
@@ -43,15 +43,16 @@ function show(S) {
   }
   if (S.sit) out.push(' sit-out ' + S.sit.cls + ' L' + S.sit.lv + ': help, every stack with a ' + Sim.CLASSES[S.sit.cls].main + ' piece gets +' + LV.helpBonus + ' ' + Sim.CLASSES[S.sit.cls].main);
   const b = S.bought;
-  out.push(' one-raid bonuses: bot ' + (b.bot ? 'bought' : 'no') + ', boost ' + (b.boost ? '+' + LV.boostAmount + ' ' + b.boost : 'no') + ', car ' + (b.car ? 'bought' + (S.car ? ' at ' + cellText(S.car) : ' (not placed)') : 'no'));
-  if (S.closed) out.push(' BOSS: road ' + S.closed + ' is closed, its routes are redrawn on the detour');
+  out.push(' one-raid bonuses: bot ' + (b.bot ? 'bought' : 'no') + ', boost ' + (b.boost ? '+' + LV.boostAmount + ' ' + b.boost : 'no') + ', car ' + (b.car ? 'bought' : 'no') + ', roadblock ' + (b.roadblock ? 'bought' : 'no') + ', slow ' + (b.slow ? 'bought' : 'no'));
+  const stock = Sim.toolStock(S); out.push(' funnel tools (stock: roadblock ' + stock.roadblock + ', car ' + stock.car + ', slow ' + stock.slow + '): ' + (S.tools.map(function (t) { return t.kind + ' at ' + cellText(t.cell); }).join(', ') || 'none placed'));
+  if (S.closed) out.push(' BOSS: a road is closed (' + S.closed.map(cellText).join(' ') + '), routes are redrawn');
   if (S.shifted) out.push(' BOSS: intel spots moved, routes end at the new spots');
   if (S.phase !== 'over') {
     out.push('');
     out.push('NEXT WAVE ' + (S.wave + 1) + ' (exact):');
     for (const u of Sim.wavePlan(S, S.wave)) {
       const U = Sim.UNITS[u.kind];
-      out.push(' ' + u.id + ' ' + u.kind + ' ' + U.name + ' HP ' + u.hp + '  road ' + u.road + (u.detoured ? ' (detour)' : '') + '  enters tick ' + u.spawn + '  route ' + u.path.length + ' cells: ' + u.path.map(cellText).join(' '));
+      out.push(' ' + u.id + ' ' + u.kind + ' ' + U.name + ' HP ' + u.hp + '  road ' + u.road + '  enters tick ' + u.spawn + '  route ' + u.path.length + ' cells: ' + u.path.map(cellText).join(' '));
     }
     for (let w = S.wave + 1; w < LV.waves; w++) out.push('LATER wave ' + (w + 1) + ': about ' + Sim.waveCount(S, w) + ' units (routes and mix shown when it is next)');
   }
@@ -69,7 +70,7 @@ function stats() {
   out.push(' DEFEND: wall ' + LV.wallPerDefend + ' per value on its cell, +' + LV.wallRegen + '/tick; units must break it; no DEFEND = no block; walls refill each wave');
   out.push(' HEAL: ' + LV.healPerValue + ' HP per value per tick to the most damaged own stack within 1');
   out.push(' STATUS: every ' + LV.statusInterval + ' ticks, JAM on a unit within 1 (HACKER talents change the status)');
-  out.push('CLASSES (buff on stacks within the perch reach of 1; level 1 kit; level 3 adds a piece and a second stack; level 5 values x' + LV.level5Mult + ' rounded up):');
+  out.push('CLASSES (buff on stacks within 2 cells of the roof (buffRange); stacks reach 2 cells (stackRange); level 1 kit; level 3 adds a piece and a second stack; level 5 values x' + LV.level5Mult + ' rounded up):');
   for (const c of Object.keys(Sim.CLASSES)) out.push(' ' + c + ' main ' + Sim.CLASSES[c].main + ', kit ' + JSON.stringify(Sim.CLASSES[c].kit) + ' +1 ' + Sim.CLASSES[c].l3 + ', talents ' + Sim.CLASSES[c].talents.join(' / '));
   out.push(' GUNNER: ATTACK +1; talents reach+1 / ATTACK applies MARK 1.  SAPPER: DEFEND gets THORNS 1; wall +3 / THORNS +1.');
   out.push(' FIXER: HEAL +1 and heals walls; HEAL also removes JAM / HEAL +1.  HACKER: STATUS every ' + LV.hackerInterval + ' ticks; level-2 talent VIRUS or TOXIN instead of JAM, level-4 talent EXPOSED or WEAKENED applied on top.');
@@ -99,7 +100,7 @@ function main(argv) {
     console.log('heat ' + S.heat + ' layout ' + S.layout + ' seed ' + S.seed + ': roads per wave');
     for (let w = 0; w < LV.waves; w++) {
       const seen = {};
-      console.log(' wave ' + (w + 1) + ': roads ' + S.roads[w].join(' + '));
+      console.log(' wave ' + (w + 1) + ': roads ' + S.roads[w].map(function (r) { return r.id; }).join(' + '));
       for (const u of Sim.wavePlan(S, w)) { const k = u.road + u.cls; if (seen[k]) continue; seen[k] = 1; const e = u.path[0], t = u.path[u.path.length - 1]; console.log('    road ' + u.road + ' (' + u.cls + '): enters ' + cellText(e) + ' -> intel ' + cellText(t) + ', ' + u.path.length + ' cells'); }
     }
     return 0;

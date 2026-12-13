@@ -56,7 +56,7 @@
 </header>
 <main>
   <div id="boardwrap"><svg id="board" viewBox="0 0 552 552"></svg>
-    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then a lit road cell for each of its stacks. Press Escape to deselect. Hover anything for its stats. Road tint = how many of the next wave's units walk through that cell (amber, then orange with an outline, then a red hatched outline). Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
+    <div class="box" style="margin-top:8px"><small>Click a defender, then a lit roof cell (perch), then ANY road or alley cell for each of its stacks (a defender buffs stacks within 2 cells of its roof; a stack reaches 2 cells). Funnel tools: press a tool button, click a lit road cell; routes redraw at once. Press Escape to deselect. Hover a stack, defender or corp unit for its range ring. Road tint = how many of the next wave's units walk through that cell (amber, then orange with an outline, then a red hatched outline). Corp routes are drawn as arrows, each ending in a glow in its color at the intel spot it pulls; they are exact for the next wave.</small>
     <div class="key"><span><i style="background:#454b55"></i>road</span><span><i style="background:#23272e"></i>alley</span><span><i style="background:#6e7f99;background-image:repeating-linear-gradient(45deg,#c9d6ea 0 3px,#6e7f99 3px 7px)"></i>overpass</span><span><i style="background:#7a5636"></i>central block roof</span><span><i style="background:#3d4651"></i>facing roof</span><span><i style="background:#000"></i>open lot</span><span style="color:#c78bff">&#9670; intel spot</span><span><i style="background:#ffc40055;border-color:#ffc400"></i>threat: 1-2 units</span><span><i style="background:#ff8a0099;border-color:#ff8a00"></i>3-4</span><span><i style="background:repeating-linear-gradient(45deg,#ff2a2a 0 2px,#ff2a2a44 2px 5px);border-color:#ff2a2a"></i>5+ (hover a cell for its count)</span></div></div>
   </div>
   <div id="side">
@@ -70,6 +70,7 @@
     <div class="box"><h2>Log</h2><div id="log"></div></div>
   </div>
 </main>
+<script src="lab_layouts.js"></script>
 <script src="layouts.js"></script>
 <script src="sim.js"></script>
 <script>
@@ -77,7 +78,7 @@
   'use strict';
   const Sim = window.BreachSim, LV = Sim.LEVERS, CS = 46, TS = 12;
   const $ = function (id) { return document.getElementById(id); };
-  let S = null, sel = { op: null, stack: null, car: false }, anim = null, scrub = null, replay = null, recap = null, showPulled = false, logLines = [], hover = null;
+  let S = null, sel = { op: null, stack: null, tool: null }, anim = null, scrub = null, replay = null, recap = null, showPulled = false, logLines = [], hover = null;
   // the frame on the board: the playing tick, else the scrubbed one (after a wave), else none
   function frameNow() { return anim ? anim.frame : (scrub ? scrub.frames[scrub.i] : null); }
   function planning() { return !!S && S.phase !== 'over' && !anim && !scrub; }
@@ -85,7 +86,7 @@
   const THREAT = [null, { fill: '#ffc40050', stroke: null, sw: 0 }, { fill: '#ff8a0088', stroke: '#ff8a00', sw: 2 }, { fill: 'url(#thr3)', stroke: '#ff2a2a', sw: 3 }];
   const TCOL = { ATTACK: '#ffb454', DEFEND: '#6ab7ff', HEAL: '#7dffa0', STATUS: '#d59bff' };
   const TL = { ATTACK: 'A', DEFEND: 'D', HEAL: 'H', STATUS: 'S' };
-  const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2', D: '#7fd0ff', E: '#ffa970', F: '#c9a6ff', G: '#b8ff7a', H: '#ff7a7a' };
+  const RCOL = { A: '#ffe066', B: '#ff9ad5', C: '#9affd2', D: '#7fd0ff', E: '#ffa970', F: '#c9a6ff', G: '#b8ff7a', H: '#ff7a7a', I: '#ffd0a0', J: '#a0e0ff', K: '#e0a0ff' };
   function rcol(id) { return RCOL[id] || '#ffffff'; }
   function key(c) { return c[0] + ',' + c[1]; }
   function eq(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
@@ -96,27 +97,48 @@
   }
   function newRaid() {
     S = Sim.newRaid({ heat: Number($('heat').value), layout: $('layout').value, seed: Number($('seed').value) || 1, credits: Number($('credits').value) });
-    sel = { op: null, stack: null, car: false }; anim = null; scrub = null; replay = null; recap = null; showPulled = false; logLines = ['New raid: heat ' + S.heat + ', ' + S.layout + ', seed ' + S.seed + '.'];
+    sel = { op: null, stack: null, tool: null }; anim = null; scrub = null; replay = null; recap = null; showPulled = false; logLines = ['New raid: heat ' + S.heat + ', ' + S.layout + ', seed ' + S.seed + '.'];
     $('msg').textContent = ''; render();
   }
-  function legal() { return Sim.legalMoves(S); }
-  function find(pred) { return legal().find(pred); }
   // the first move after a wave (a placement, a bonus, a talent) ends the replay view and the highlight of the units that pulled
-  function doMove(m) { const r = Sim.applyMove(S, m.text); if (!r.ok) $('msg').textContent = r.error; else { $('msg').textContent = ''; scrub = null; showPulled = false; } return r; }
+  function doText(t) { const r = Sim.applyMove(S, t); if (!r.ok) $("msg").textContent = r.error; else { $("msg").textContent = ""; scrub = null; showPulled = false; } return r; }
 
   // ---------------------------------------------------------------- board
   function stackAt(c) { return S.stacks.find(function (s) { return s.cell && eq(s.cell, c); }); }
   function opAt(c) { return S.crew.find(function (o) { return o.perch && eq(o.perch, c); }); }
   function opIndex(id) { return S.crew.findIndex(function (o) { return o.id === id; }); }
+  // lit cells for the current selection (R6: perches = any roof beside a road, stacks = any free road / alley cell, tools = cells that keep every route open)
   function highlights() {
-    const h = { perch: {}, stack: {}, car: {} };
+    const h = { perch: {}, stack: {}, tool: {} };
     if (S.phase === 'over' || anim) return h;
-    for (const m of legal()) {
-      if (m.kind === 'perch' && sel.op === m.op && !sel.stack) h.perch[key(m.cell)] = 1;
-      if (m.kind === 'stack' && sel.stack === m.stack) h.stack[key(m.cell)] = 1;
-      if (m.kind === 'car' && sel.car && m.cell) h.car[key(m.cell)] = 1;
-    }
+    const B = Sim.board(S.layout);
+    if (sel.op && !sel.stack) for (const c of B.perches) if (Sim.perchLegalAt(S, sel.op, c)) h.perch[key(c)] = 1;
+    if (sel.stack) for (const c of B.stackCells) if (Sim.stackLegalAt(S, sel.stack, c)) h.stack[key(c)] = 1;
+    if (sel.tool) for (const c of B.stackCells) if (Sim.toolLegalAt(S, sel.tool, c)) h.tool[key(c)] = 1;
     return h;
+  }
+  // range rings (R6): a stack's attack / heal / status range, a defender's buff range around its roof, a corp unit's attack range;
+  // the selected stack / defender always shows its ring, the hovered one too; a selected stack also previews what it would cover at the hovered cell
+  function rangeRings() {
+    const out = [], B = Sim.board(S.layout);
+    if (!S || S.phase === 'over') return out;
+    Sim.computeEff(S);
+    const add = function (kind, c, r, id) { out.push({ kind: kind, c: c, r: r, id: id }); };
+    const ent = function (c) {
+      const st = stackAt(c), op = opAt(c);
+      if (st) add('stack', st.cell, st.eff.range, st.id);
+      if (op) add('buff', op.perch, Sim.opReach(op), op.id);
+      const fr = frameNow();
+      if (fr) for (const u of fr.units) if (u.x === c[0] && u.y === c[1]) add('corp', [u.x, u.y], Sim.UNITS[u.kind].range, u.id);
+    };
+    if (sel.stack) { const st = S.stacks.find(function (q) { return q.id === sel.stack; }); if (st && st.cell) add('stack', st.cell, st.eff.range, st.id); }
+    if (sel.op) { const o = S.crew.find(function (q) { return q.id === sel.op; }); if (o && o.perch) add('buff', o.perch, Sim.opReach(o), o.id); }
+    if (hover) {
+      ent(hover);
+      if (sel.stack && Sim.stackLegalAt(S, sel.stack, hover)) { const st = S.stacks.find(function (q) { return q.id === sel.stack; }); add('cover', hover, st.eff.range, st.id); }
+      if (sel.op && !sel.stack && Sim.perchLegalAt(S, sel.op, hover)) add('buff', hover, Sim.opReach(S.crew.find(function (q) { return q.id === sel.op; })), sel.op);
+    }
+    return out;
   }
   function drawBoard() {
     const B = Sim.board(S.layout), hl = highlights(), out = [], live = Sim.spots(S.layout, S.shifted);
@@ -147,7 +169,7 @@
       if (tb > 0) { const ts = THREAT[tb]; out.push('<rect data-threat="' + th[hk] + '" x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="' + ts.fill + '" stroke="' + (ts.stroke || 'none') + '" stroke-width="' + ts.sw + '" pointer-events="none"/>'); }
       if (hl.perch[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#4fe0c033" stroke="#4fe0c0" stroke-width="2" pointer-events="none"/>');
       if (hl.stack[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff9a3c33" stroke="#ff9a3c" stroke-width="2" pointer-events="none"/>');
-      if (hl.car[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
+      if (hl.tool[hk]) out.push('<rect x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ffe06633" stroke="#ffe066" stroke-width="2" pointer-events="none"/>');
     }
     // routes (grease pen), exact for the next wave; the target spot glows in the route's color
     const glows = [], lines = [];
@@ -155,9 +177,9 @@
       const seen = {}, rds = S.roads[S.wave];
       for (const u of Sim.wavePlan(S, S.wave)) {
         const sk = u.road + u.cls + u.detoured + key(u.path[u.path.length - 1]); if (seen[sk]) continue; seen[sk] = 1;
-        const ri = rds.indexOf(u.road), off = (rds.length > 1 ? (ri ? 4 : -4) : 0) + (u.cls === 'big' ? 5 : 0);
+        const ri = rds.findIndex(function (r) { return r.id === u.road; }), off = (rds.length > 1 ? (ri - (rds.length - 1) / 2) * 4 : 0) + (u.cls === 'big' ? 5 : 0);
         const pts = u.path.map(function (c) { return (c[0] * CS + CS / 2 + off) + ',' + (c[1] * CS + CS / 2 + off); }).join(' ');
-        lines.push('<polyline points="' + pts + '" fill="none" stroke="' + rcol(u.road) + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (u.cls === 'big' ? '2 6' : '10 4') + '" opacity=".9" marker-end="url(#ar)" pointer-events="none"/>');
+        lines.push('<polyline data-route="' + u.id + '" points="' + pts + '" fill="none" stroke="' + rcol(u.road) + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (u.cls === 'big' ? '2 6' : '10 4') + '" opacity=".9" marker-end="url(#ar)" pointer-events="none"/>');
         const e = u.path[u.path.length - 1];
         glows.push('<circle cx="' + (e[0] * CS + CS / 2) + '" cy="' + (e[1] * CS + CS / 2) + '" r="21" fill="' + rcol(u.road) + '" fill-opacity=".28" stroke="' + rcol(u.road) + '" stroke-width="3" pointer-events="none"/>');
       }
@@ -185,7 +207,14 @@
       for (const s of S.stacks) if (s.op === o.id && s.cell && !s.out) out.push('<line x1="' + px + '" y1="' + py + '" x2="' + (s.cell[0] * CS + CS / 2) + '" y2="' + (s.cell[1] * CS + CS / 2) + '" stroke="#4fe0c055" stroke-width="2" pointer-events="none"/>');
     }
     for (const s of S.stacks) if (s.cell) out.push(stackGlyph(s));
-    if (S.car) out.push('<g pointer-events="none"><text x="' + (S.car[0] * CS + CS / 2) + '" y="' + (S.car[1] * CS + CS / 2 + 6) + '" text-anchor="middle" font-size="22">&#x1F525;</text></g>');
+    // funnel tools: roadblock = hatched bar on both lanes, Burning Car = flame, slow zone = tinted area; the boss's closed road likewise
+    for (const t of S.tools) for (const c of t.cells) {
+      const px = c[0] * CS, py = c[1] * CS;
+      if (t.kind === 'slow') out.push('<rect data-tool="slow" x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="#6ab7ff30" stroke="#6ab7ff" stroke-dasharray="3 4" pointer-events="none"/>');
+      else if (t.kind === 'roadblock') out.push('<rect data-tool="roadblock" x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="url(#thr3)" stroke="#ffb454" stroke-width="3" pointer-events="none"/>');
+      else out.push('<rect data-tool="car" x="' + (px + 2) + '" y="' + (py + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#3a1d00" stroke="#ff9a3c" stroke-width="3" pointer-events="none"/><text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 8) + '" text-anchor="middle" font-size="24" pointer-events="none">&#x1F525;</text>');
+    }
+    for (const c of (S.closed || [])) out.push('<rect data-tool="closed" x="' + (c[0] * CS + 2) + '" y="' + (c[1] * CS + 2) + '" width="' + (CS - 4) + '" height="' + (CS - 4) + '" fill="#ff2a2a55" stroke="#ff2a2a" stroke-width="3" pointer-events="none"/>');
     // animated units: HP bar on each (green, amber, red), then this tick's events (hit flash, floating number, pull burst, kill, break)
     const fnow = frameNow();
     if (fnow) {
@@ -224,6 +253,14 @@
       out.push('<g data-clock-board="' + c + '" class="' + (red ? 'clockred' : 'clockok') + '" pointer-events="none"><rect x="6" y="6" width="150" height="22" rx="4" fill="#000c" stroke="' + col + '" stroke-width="1.5"/>' + bar(10, 10, 80, 6, c / fnow.clockMax, col) +
         '<text x="96" y="17" font-size="11" font-weight="800" fill="' + col + '">' + (c > 0 ? 'falls back in ' + c : 'FALLS BACK') + '</text><text x="10" y="25" font-size="8" fill="#9aa4b2">retreat clock</text></g>');
     }
+    // range rings (square in cells: Chebyshev range); the covered cells of a stack about to be placed are filled
+    const RING = { stack: '#ff9a3c', buff: '#4fe0c0', corp: '#ffc94a', cover: '#ff9a3c' };
+    for (const g of rangeRings()) {
+      const x0 = Math.max(0, g.c[0] - g.r), y0 = Math.max(0, g.c[1] - g.r), x1 = Math.min(B.w - 1, g.c[0] + g.r), y1 = Math.min(B.h - 1, g.c[1] + g.r);
+      out.push('<rect data-range="' + g.kind + '" data-r="' + g.r + '" data-id="' + g.id + '" x="' + (x0 * CS + 1) + '" y="' + (y0 * CS + 1) + '" width="' + ((x1 - x0 + 1) * CS - 2) + '" height="' + ((y1 - y0 + 1) * CS - 2) +
+        '" fill="' + (g.kind === 'cover' ? RING.cover + '22' : 'none') + '" stroke="' + RING[g.kind] + '" stroke-width="3" stroke-dasharray="' + (g.kind === 'corp' ? '2 5' : '9 5') + '" pointer-events="none"/>');
+    }
+    if ($('board').setAttribute) $('board').setAttribute('viewBox', '0 0 ' + (B.w * CS) + ' ' + (B.h * CS));
     $('board').innerHTML = out.join('');
   }
   // a bar: track plus fill; the fill goes amber under half and red under a quarter when hpColor is set
@@ -254,12 +291,18 @@
     $('status').innerHTML = '<span id="hqlive">' + hqText(V.hq, V.pulls) + '</span> &nbsp; credits ' + S.credits + ' &nbsp; ' +
       (over ? '<b class="' + (r.fell ? 'bad' : 'good') + '">RAID OVER: ' + (r.lost ? 'HQ at 0, campaign lost' : r.fell ? 'the site fell' : r.held ? 'held, no pulls' : 'held with ' + r.pulls + ' pull(s)') + '</b>' : anim ? 'wave ' + (V.wave + 1) + '/' + LV.waves + ' playing' : 'wave ' + (S.wave + 1) + '/' + LV.waves + (S.wave ? ' (re-place; damage stays)' : ' (briefing)')) +
       (S.sit ? '<br><small>Sit-out ' + S.sit.cls + ' L' + S.sit.lv + ' helps: stacks with ' + Sim.CLASSES[S.sit.cls].main + ' get +' + LV.helpBonus + '.</small>' : '') +
-      (V.closed ? '<br><small class="bad">Boss closed road ' + V.closed + ': its routes are redrawn.</small>' : '') + (V.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
+      (V.closed ? '<br><small class="bad">Boss closed a road (both lanes): routes are redrawn.</small>' : '') + (V.shifted ? '<br><small class="bad">Boss moved an intel spot.</small>' : '');
     const bon = [];
-    if (S.wave === 0 && S.phase !== 'over') for (const m of legal()) if (m.kind === 'bonus') bon.push('<button data-move="' + esc(m.text) + '">' + esc(m.text.replace('bonus ', 'Buy ')) + ' (' + (m.what === 'bot' ? LV.botCost : m.what === 'car' ? LV.carCost : LV.boostCost) + ')</button>');
-    const b = S.bought;
-    $('bonuses').innerHTML = '<h2>One-raid bonuses</h2>' + (bon.join(' ') || '<small>none to buy</small>') + '<br><small>bought: ' + [b.bot ? 'bot' : '', b.boost ? '+1 ' + b.boost : '', b.car ? 'Burning Car' : ''].filter(Boolean).join(', ') + '</small>' +
-      (b.car ? '<br><button id="carbtn" class="' + (sel.car ? 'on' : '') + '">' + (sel.car ? 'Cancel car placement' : 'Place Burning Car') + '</button>' + (S.car ? ' <button data-move="car off">Remove car</button>' : '') : '');
+    if (S.wave === 0 && S.phase !== 'over') for (const m of Sim.legalMoves(S, 'bonus')) if (m.kind === 'bonus') bon.push('<button data-move="' + esc(m.text) + '">' + esc(m.text.replace('bonus ', 'Buy ')) + ' (' + (m.what === 'bot' ? LV.botCost : m.what === 'boost' ? LV.boostCost : LV.toolCosts[m.what]) + ')</button>');
+    const b = S.bought, stock = Sim.toolStock(S), TN = { roadblock: 'Roadblock', car: 'Burning Car', slow: 'Slow zone' };
+    const tb = [];
+    if (S.phase !== 'over') for (const k of ['roadblock', 'car', 'slow']) {
+      const left = Sim.toolsLeft(S, k);
+      if (stock[k] > 0) tb.push('<button data-tool="' + k + '" class="' + (sel.tool === k ? 'on' : '') + '"' + (left > 0 || sel.tool === k ? '' : ' disabled') + '>' + (sel.tool === k ? 'Cancel ' : 'Place ') + TN[k] + ' (' + left + '/' + stock[k] + ')</button>');
+    }
+    for (const t of S.tools) tb.push('<button data-move="tool off ' + key(t.cell) + '">Remove ' + TN[t.kind] + ' ' + key(t.cell) + '</button>');
+    $('bonuses').innerHTML = '<h2>One-raid bonuses</h2>' + (bon.join(' ') || '<small>none to buy</small>') + '<br><small>bought: ' + [b.bot ? 'bot' : '', b.boost ? '+1 ' + b.boost : '', b.car ? 'Burning Car' : '', b.roadblock ? 'Roadblock' : '', b.slow ? 'Slow zone' : ''].filter(Boolean).join(', ') + '</small>' +
+      '<h2 style="margin-top:8px">Funnel tools</h2><small>free: a Sapper brings a Roadblock, a Gunner a Burning Car, a Hacker a Slow zone. A tool is lit only where every unit keeps a path; routes redraw when you place one.</small><br>' + (tb.join(' ') || '<small>no tools</small>');
     const crew = [];
     for (const o of S.crew) {
       const pend = Sim.pendingTalents(o);
@@ -285,7 +328,7 @@
       for (const u of Sim.wavePlan(S, S.wave)) {
         const st = Sim.unitStats(u.kind, S.heat, S.wave);
         w.push('<span class="tag" style="color:#ffc94a">' + u.kind + '</span>' + st.name + ' HP ' + u.hp + ', damage ' + st.dmg + '/tick, speed 1 cell per ' + st.moveEvery + ' tick' + (st.moveEvery > 1 ? 's' : '') + ', armor ' + st.armor + ', status: ' + esc(st.status) +
-          ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + (u.detoured ? ' detour' : '') + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
+          ' &nbsp;<small><b style="color:' + rcol(u.road) + '">road ' + u.road + '</b>' + ', ' + u.path.length + ' cells, enters tick ' + u.spawn + '</small>');
       }
       for (let k = S.wave + 1; k < LV.waves; k++) w.push('<small>wave ' + (k + 1) + ': about ' + Sim.waveCount(S, k) + ' units (shown exactly when it is next)</small>');
     }
@@ -300,9 +343,10 @@
   function onCell(x, y) {
     if (!S || anim || S.phase === 'over') return false;
     const c = [x, y];
-    if (sel.car) { const m = find(function (q) { return q.kind === 'car' && q.cell && eq(q.cell, c); }); if (m) { doMove(m); sel.car = false; render(); return true; } }
-    if (sel.stack) { const m = find(function (q) { return q.kind === 'stack' && q.stack === sel.stack && eq(q.cell, c); }); if (m) { doMove(m); nextUnplaced(); render(); return true; } }
-    if (sel.op) { const m = find(function (q) { return q.kind === 'perch' && q.op === sel.op && eq(q.cell, c); }); if (m) { doMove(m); sel.stack = null; nextUnplaced(); render(); return true; } }
+    if (sel.tool) { if (doText('tool ' + sel.tool + ' ' + key(c)).ok) { if (Sim.toolsLeft(S, sel.tool) <= 0) sel.tool = null; render(); return true; } }
+    if (sel.stack && Sim.stackLegalAt(S, sel.stack, c)) { doText('stack ' + sel.stack + ' ' + key(c)); nextUnplaced(); render(); return true; }
+    if (sel.op && Sim.perchLegalAt(S, sel.op, c)) { doText('perch ' + sel.op + ' ' + key(c)); sel.stack = null; nextUnplaced(); render(); return true; }
+    if (!sel.stack && !sel.op && !sel.tool && S.tools.some(function (t) { return t.cells.some(function (q) { return eq(q, c); }); })) { doText('tool off ' + key(c)); render(); return true; }
     const st = stackAt(c), op = opAt(c);
     if (st) { sel.op = st.op; sel.stack = st.id; render(); return true; }
     if (op) { sel.op = op.id; sel.stack = null; render(); return true; }
@@ -312,20 +356,28 @@
   function nextUnplaced() {
     sel.stack = null;
     const o = S.crew.find(function (q) { return q.id === sel.op; });
-    if (!o || !o.perch) return;
+    if (!o) return;
     const s = S.stacks.find(function (q) { return q.op === o.id && !q.cell && !q.out && Sim.sumPieces(q.pieces); });
-    if (s) sel.stack = s.id; else sel.op = null;
+    if (s) sel.stack = s.id; else if (o.perch) sel.op = null;
   }
-  function deselect() { sel = { op: null, stack: null, car: false }; render(); }
+  function deselect() { sel = { op: null, stack: null, tool: null }; render(); }
+  function selectTool(k) { sel.tool = k; sel.op = null; sel.stack = null; render(); }
+  // hovering redraws the board only when the set of range rings changes
+  let ringKey = '';
+  function setHover(c) {
+    hover = c;
+    const k = JSON.stringify(rangeRings().map(function (g) { return [g.kind, g.id, g.c, g.r]; }));
+    if (k !== ringKey) { ringKey = k; drawBoard(); }
+  }
   function selectOp(id) {
-    sel.op = id; sel.stack = null; sel.car = false;
+    sel.op = id; sel.stack = null; sel.tool = null;
     const o = S.crew.find(function (q) { return q.id === id; });
     const s = o && o.perch ? S.stacks.find(function (q) { return q.op === o.id && !q.cell && !q.out && Sim.sumPieces(q.pieces); }) : null;
     if (s) sel.stack = s.id;
     render();
   }
-  function selectStack(id) { const s = S.stacks.find(function (q) { return q.id === id; }); sel.op = s.op; sel.stack = id; sel.car = false; render(); }
-  function applyText(t) { const m = find(function (q) { return q.text === t; }); if (!m) { $('msg').textContent = 'not legal: ' + t; return false; } doMove(m); if (m.kind === 'car') sel.car = false; sel.stack = null; render(); return true; }
+  function selectStack(id) { const s = S.stacks.find(function (q) { return q.id === id; }); sel.op = s.op; sel.stack = id; sel.tool = null; render(); }
+  function applyText(t) { const r = doText(t); if (!r.ok) return false; if (/^tool/.test(t)) sel.tool = null; sel.stack = null; render(); return true; }
 
   function send() {
     if (!S || S.phase === 'over' || anim) return;
@@ -401,8 +453,8 @@
     if (planning()) { const tn = Sim.threat(S)[key(c)] || 0; if (tn) out.push('next wave: ' + tn + ' unit' + (tn > 1 ? 's' : '') + ' walk through this cell'); }
     const st = stackAt(c), op = opAt(c);
     if (op) out.push('defender ' + op.cls + ' L' + op.lv + ': buffs stacks within reach ' + Sim.opReach(op));
-    if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
-    if (frameNow()) for (const u of frameNow().units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + '/tick, speed 1 cell per ' + U.moveEvery + ' tick(s)' + (u.st ? ', status ' + u.st : '')); }
+    if (st) { Sim.computeEff(S); const v = st.eff.v; out.push('stack ' + st.id + ' HP ' + st.hp + '/' + st.maxHp + ', range ' + st.eff.range + ', values ATTACK ' + v.ATTACK + ' DEFEND ' + v.DEFEND + ' HEAL ' + v.HEAL + ' STATUS ' + v.STATUS + (st.eff.wallMax ? ', wall ' + st.eff.wallMax : '') + (st.eff.thorns ? ', thorns ' + st.eff.thorns : '')); }
+    if (frameNow()) for (const u of frameNow().units) if (u.x === x && u.y === y) { const U = Sim.UNITS[u.kind]; out.push(U.name + ' ' + u.id + ' HP ' + u.hp + '/' + u.maxHp + ', armor ' + U.armor + ', damage ' + U.dmg + '/tick, range ' + U.range + ', speed 1 cell per ' + U.moveEvery + ' tick(s)' + (u.st ? ', status ' + u.st : '')); }
     return out.join('<br>');
   }
 
@@ -415,7 +467,7 @@
     $('recap').addEventListener('click', function (e) { const t = e.target; if (!t || !t.getAttribute) return; const d = t.getAttribute('data-step'); if (d != null) scrubStep(Number(d)); else if (t.getAttribute('data-scrub-off') != null) scrubOff(); });
     $('credits').addEventListener('input', function () { $('creditsv').textContent = $('credits').value; });
     $('board').addEventListener('click', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null) onCell(Number(t), Number(e.target.getAttribute('data-y'))); });
-    $('board').addEventListener('mouseover', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null && S) $('info').innerHTML = describe(Number(t), Number(e.target.getAttribute('data-y'))); });
+    $('board').addEventListener('mouseover', function (e) { const t = e.target && e.target.getAttribute && e.target.getAttribute('data-x'); if (t != null && S) { $('info').innerHTML = describe(Number(t), Number(e.target.getAttribute('data-y'))); setHover([Number(t), Number(e.target.getAttribute('data-y'))]); } });
     $('crew').addEventListener('click', function (e) {
       const t = e.target; if (!t || !t.closest) return;
       if (t.getAttribute('data-move')) { applyText(t.getAttribute('data-move')); return; }
@@ -430,15 +482,15 @@
     $('bonuses').addEventListener('click', function (e) {
       const t = e.target; if (!t || !t.getAttribute) return;
       if (t.getAttribute('data-move')) { applyText(t.getAttribute('data-move')); return; }
-      if (t.id === 'carbtn') { sel.car = !sel.car; sel.stack = null; render(); }
+      const tk = t.getAttribute('data-tool'); if (tk) { selectTool(sel.tool === tk ? null : tk); }
     });
     if (document.addEventListener) document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape') deselect(); });
     newRaid();
   }
-  window.__breach = { state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send, deselect: deselect,
+  window.__breach = { hover: function (x, y) { setHover([x, y]); }, ranges: rangeRings, selectTool: selectTool, tools: function () { return S.tools; }, state: function () { return S; }, cell: onCell, selectOp: selectOp, selectStack: selectStack, applyText: applyText, send: send, deselect: deselect,
     newRaid: newRaid, sel: function () { return sel; }, busy: function () { return !!anim; }, describe: describe,
     skip: skip, scrubTo: scrubTo, scrubStep: scrubStep, scrubOff: scrubOff, scrubbing: function () { return !!scrub; }, recap: function () { return recap; }, replay: function () { return replay; },
-    pulledShown: function () { return showPulled; }, threatStyle: function (b) { return THREAT[b]; } };
+    frame: frameNow, pulledShown: function () { return showPulled; }, threatStyle: function (b) { return THREAT[b]; } };
   wire();
 })();
 </script>

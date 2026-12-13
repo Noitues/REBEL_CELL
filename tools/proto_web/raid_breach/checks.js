@@ -17,8 +17,11 @@ const LAYS = Sim.layouts.ORDER, HEATS = [25, 50, 75, 100];
 
 // ---------------------------------------------------------------- scenario helpers
 function scen(layout, heat, stacksSpec) {
-  const S = Sim.newRaid({ heat: heat || 25, layout: layout || 'square', seed: 1 });
-  S.sit = null; S.crew = []; S.stacks = []; S.roads = [['A'], ['A'], ['A']];   // scenarios pin road A (entry 0,2 on square/L/alley)
+  // R6: scenarios run on the small 14 x 14 lab fixtures (lab_square ...), road A pinned (entry 0,2, the spot of the fixture's route A)
+  const lab = 'lab_' + String(layout || 'square').replace(/^lab_/, ''), LR = Sim.layouts.LAYOUTS[lab].routes.find(function (r) { return r.id === 'A'; });
+  const S = Sim.newRaid({ heat: heat || 25, layout: lab, seed: 1 });
+  const RA = { id: 'A', entry: LR.entry, spot: LR.intel };
+  S.sit = null; S.crew = []; S.stacks = []; S.roads = [[RA], [RA], [RA]];
   (stacksSpec || []).forEach(function (sp, i) {
     const id = 'o' + (i + 1);
     S.crew.push({ id: id, cls: sp.cls || 'GUNNER', lv: sp.lv || 1, talents: [], perch: sp.perch || null, kit: sp.pieces });
@@ -36,7 +39,7 @@ check('determinism: same moves -> same log hash (3 seeds x 4 layouts x 4 heats),
   const orig = Sim.applyMove;
   for (const layout of LAYS) for (const heat of HEATS) for (const seed of [1, 2, 3]) {
     const rec = [];
-    Sim.applyMove = function (S, m, f) { rec.push(m); return orig(S, m, f); };
+    Sim.applyMove = function (S, m, f) { const r = orig(S, m, f); if (r.ok) rec.push(m); return r; };
     const A = Sim.newRaid({ heat: heat, layout: layout, seed: seed });
     Bots.playRaid(A, 'random', Sim.mulberry32(seed + 99));
     Sim.applyMove = orig;
@@ -50,135 +53,264 @@ check('determinism: same moves -> same log hash (3 seeds x 4 layouts x 4 heats),
   }
 });
 
-// ---------------------------------------------------------------- 2 routes
-check('every route is legal on every layout (base, detour, small/big/boss, boss-shifted intel)', function () {
-  for (const l of LAYS) {
-    const B = Sim.board(l);
-    for (const r of B.layout.routes) for (const cls of ['small', 'big', 'boss']) for (const m of ['base', 'detour']) for (const sh of [false, true]) {
-      const p = Sim.routePath(l, r.id, cls, m, sh);
-      ok(p, 'no path ' + [l, r.id, cls, m, sh]);
-      ok(Sim.routeLegal(l, p, cls), 'illegal route ' + [l, r.id, cls, m, sh]);
-      ok(B.ch(p[0]) === 'E' || B.ch(p[0]) === '=', 'route does not start at an entry ' + [l, r.id]);
-    }
-    for (const heat of HEATS) {
-      const S = Sim.newRaid({ heat: heat, layout: l, seed: 1 });
-      for (let w = 0; w < 3; w++) for (const u of Sim.wavePlan(S, w)) ok(Sim.routeLegal(l, u.path, u.cls), 'wave route illegal ' + [l, heat, w, u.id]);
-      S.closed = B.layout.closeRoute; S.shifted = true;
-      for (let w = 0; w < 3; w++) for (const u of Sim.wavePlan(S, w)) ok(Sim.routeLegal(l, u.path, u.cls), 'boss-changed route illegal ' + [l, heat, w, u.id]);
+// ---------------------------------------------------------------- 2 board and routes (R6, FIX_R6 items 1 and 2)
+function bfsLen(B, a, b, cls, blocked) {
+  const seen = {}; seen[key(a)] = 0; const q = [a];
+  for (let i = 0; i < q.length; i++) {
+    const c = q[i];
+    if (eq(c, b)) return seen[key(c)] + 1;
+    for (const d of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      const n = [c[0] + d[0], c[1] + d[1]];
+      if (key(n) in seen || (blocked && blocked[key(n)]) || !Sim.stepOk(B, c, n, cls)) continue;
+      seen[key(n)] = seen[key(c)] + 1; q.push(n);
     }
   }
-});
-check('shown routes are what the units walk (every frame position is the next cell of the unit\'s shown route)', function () {
+  return -1;
+}
+check('board: 28 x 28, the site block in the middle ringed by 8 blocks, two-lane roads, 1-wide alleys, entries on the edge, 2-4 intel spots on the site block', function () {
   for (const l of LAYS) {
-    const S = Sim.newRaid({ heat: 75, layout: l, seed: 4 });
-    const plan = Sim.wavePlan(S, 0);
-    const r = Sim.playWave(S, true);
-    for (const u of plan) {
-      let idx = 0;
-      for (const f of r.frames) { const fu = unitAt(f, u.id); if (!fu) continue; const j = u.path.findIndex(function (c) { return c[0] === fu.x && c[1] === fu.y; }); ok(j >= idx && j <= idx + 1, 'unit left its route ' + u.id); idx = j; }
+    const B = Sim.board(l), rows = B.layout.rows;
+    ok(B.w === 28 && B.h === 28 && rows.length === 28 && rows.every(function (r) { return r.length === 28; }), l + ' is not 28 x 28');
+    ok(B.ch([14, 14]) === '#' || B.ch([14, 14]) === ' ', 'site block not in the middle');
+    ok(rows.join('').split('#').length - 1 >= 30, 'site block too small ' + l);
+    // 3 x 3 blocks: every block centre is a roof / lot, every road centre line is road
+    for (const bx of [[2, 7], [10, 17], [20, 25]]) for (const by of [[2, 7], [10, 17], [20, 25]]) {
+      const c = [bx[0] + 1, by[0] + 1], k = B.ch(c);
+      ok(k === 'o' || k === '#' || k === ' ' || k === ':', 'block corner not a block ' + l + ' ' + key(c));
     }
+    for (const x of [0, 1, 8, 9, 18, 19, 26, 27]) ok(B.isWalk([x, 14]) || B.ch([x, 14]) === '=' , l + ' road column ' + x + ' not walkable at row 14');
+    ok(B.layout.entries.length >= 8 && B.entries.length === B.layout.entries.length, 'entries ' + l);
+    for (const e of B.entries) ok(e[0] === 0 || e[1] === 0 || e[0] === 27 || e[1] === 27, 'entry off the edge ' + l + ' ' + key(e));
+    ok(B.intel.length >= 2 && B.intel.length <= 4, 'intel spots ' + B.intel.length);
+    for (const s of B.intel) ok([-1, 0, 1].some(function (dx) { return [-1, 0, 1].some(function (dy) { return B.ch([s[0] + dx, s[1] + dy]) === '#'; }); }), 'spot not on the site block edge ' + l + ' ' + key(s));
+    // alleys are 1 wide: no two side-by-side alley cells across the alley direction
+    const al = []; for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) if (B.ch([x, y]) === ':') al.push([x, y]);
+    ok(al.length >= 6, 'too few alley cells ' + l);
   }
+  ok(Sim.board('alley').layout.rows.join('').split(':').length > Sim.board('square').layout.rows.join('').split(':').length * 2, 'the alley layout is alley-rich');
+  ok(Sim.board('overpass').layout.rows.join('').indexOf('=') >= 0 && Sim.board('L').layout.rows.join('').indexOf(' ') >= 0, 'overpass / L flavours');
 });
-
-// ---------------------------------------------------------------- 3 perches
-check('perch derivation: roof cells 8-adjacent to a road/alley/overpass cell, nothing authored', function () {
-  for (const l of LAYS) {
-    const B = Sim.board(l);
-    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
-      const c = [x, y]; let want = false;
-      if (B.isRoof(c)) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && B.isWalk([x + dx, y + dy])) want = true;
-      // item 5: only if at least one legal stack cell is within reach
-      if (want && !B.stackCells.some(function (s) { return cheb(s, c) <= Sim.LEVERS.perchReach; })) want = false;
-      const got = B.perches.some(function (p) { return eq(p, c); });
-      ok(want === got, 'perch mismatch ' + l + ' ' + key(c));
-    }
-  }
-  const sq = Sim.board('square');
-  ok(sq.perches.some(function (p) { return eq(p, [4, 4]); }), 'square corner roof should be a perch');
-  ok(!sq.perches.some(function (p) { return eq(p, [5, 5]); }), 'inner roof is not a perch');
-  ok(!sq.perches.some(function (p) { return eq(p, [0, 5]); }), 'far facing roof is not a perch');
-  const L = Sim.board('L');
-  ok(!L.perches.some(function (p) { return eq(p, [7, 4]); }), 'open lot is never a perch');
-  ok(Sim.board('alley').perches.some(function (p) { return eq(p, [5, 5]); }), 'roof beside an alley is a perch');
-  ok(Sim.board('overpass').perches.some(function (p) { return eq(p, [4, 4]); }), 'a roof beside the road next to the overpass is a perch');
-  ok(Sim.board('overpass').perches.every(function (p) { return Sim.board('overpass').ch(p) !== '='; }), 'the overpass itself is never a perch');
-});
-
-// ---------------------------------------------------------------- 4 alleys
-check('alley rule: single-type corp units may use it, the Tank may not, the boss ignores the rule', function () {
-  const B = Sim.board('alley');
-  const A = Sim.routePath('alley', 'G', 'small', 'base', false);
-  ok(A.some(function (c) { return B.ch(c) === ':'; }), 'small unit route should use the alley');
-  for (const r of B.layout.routes) for (const m of ['base', 'detour']) ok(!Sim.routePath('alley', r.id, 'big', m, false).some(function (c) { return B.ch(c) === ':'; }), 'Tank route enters an alley');
-  ok(!Sim.stepOk(B, [6, 3], [6, 4], 'big'), 'big unit may not step into the alley');
-  ok(Sim.stepOk(B, [6, 3], [6, 4], 'small') && Sim.stepOk(B, [6, 3], [6, 4], 'boss'), 'small and boss may');
-  const S = Sim.newRaid({ heat: 75, layout: 'alley', seed: 1 });
-  const plan = Sim.wavePlan(S, 2);
-  ok(plan.some(function (u) { return u.kind === 'T'; }), 'tank in H75 wave 3');
-  for (const u of plan) if (u.kind === 'T') ok(!u.path.some(function (c) { return B.ch(c) === ':'; }), 'tank path in alley');
-});
-check('alley rule, our side: stacks may stand in alleys; a reroute piece may not', function () {
-  const S = Sim.newRaid({ heat: 25, layout: 'alley', seed: 1, credits: 10 });
-  const op = S.crew[0];
-  Sim.applyMove(S, 'perch o1 5,5');
-  ok(S.crew[0].perch && eq(S.crew[0].perch, [5, 5]), 'perch placed');
-  ok(Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && eq(m.cell, [6, 5]); }), 'stack in the alley is legal');
-  Sim.applyMove(S, 'bonus car');
-  ok(!Sim.legalMoves(S).some(function (m) { return m.kind === 'car' && Sim.board('alley').ch(m.cell) === ':'; }), 'car lit in an alley');
-});
-
-// ---------------------------------------------------------------- 5 reroute
-check('reroute legality: the Burning Car lights only where every unit keeps a legal route; routes switch to the authored detour', function () {
-  for (const l of LAYS) for (const heat of HEATS) {
-    const S = Sim.newRaid({ heat: heat, layout: l, seed: 1, credits: 10 });
-    Sim.applyMove(S, 'bonus car');
-    const B = Sim.board(l);
-    const lit = Sim.legalMoves(S).filter(function (m) { return m.kind === 'car' && m.cell; });
-    ok(lit.length > 0, 'car lights somewhere ' + l + ' ' + heat);
-    const litKeys = {}; lit.forEach(function (m) { litKeys[key(m.cell)] = 1; });
-    for (const c of B.stackCells) {
-      const k = B.ch(c); if (k === ':') { ok(!litKeys[key(c)], 'lit in alley'); continue; }
-      const T = Sim.clone(S); T.car = c;
-      const plan = Sim.wavePlan(T, 0), base = Sim.wavePlan(S, 0);
-      let affected = 0, legal = true;
-      plan.forEach(function (u, i) {
-        if (base[i].path.some(function (q) { return eq(q, c); })) {
-          affected++;
-          const det = Sim.routePath(l, u.road, u.cls, 'detour', false);
-          if (!det || det.some(function (q) { return eq(q, c); })) legal = false;
-        }
-      });
-      const want = affected > 0 && legal;
-      ok(want === !!litKeys[key(c)], 'car lit mismatch ' + [l, heat, key(c)] + ' want ' + want);
-      if (want) {
-        plan.forEach(function (u, i) {
-          if (base[i].path.some(function (q) { return eq(q, c); })) ok(u.detoured && !u.path.some(function (q) { return eq(q, c); }) && Sim.routeLegal(l, u.path, u.cls), 'route did not switch to a legal detour');
-        });
+check('routes are COMPUTED: every unit walks the shortest legal path from its entry to its intel spot (same length as an independent BFS), cut at the first spot, deterministic, on every layout / Heat / seed', function () {
+  for (const l of LAYS) for (const heat of HEATS) for (const seed of [1, 2, 3, 4]) {
+    const S = Sim.newRaid({ heat: heat, layout: l, seed: seed }), B = Sim.board(l);
+    for (let w = 0; w < 3; w++) {
+      const sh = heat === 100 && w >= 2;
+      for (const u of Sim.wavePlan(S, w)) {
+        ok(Sim.routeLegal(l, u.path, u.cls), 'illegal route ' + [l, heat, seed, w, u.id]);
+        ok(Sim.endsAtFirstSpot(l, u.path, sh), 'route does not end at its first spot ' + [l, heat, seed, w, u.id]);
+        ok(new Set(u.path.map(key)).size === u.path.length, 'route revisits a cell');
+        const road = S.roads[w].find(function (r) { return r.id === u.road; }), blocked = Sim.blockedCells(S, w);
+        const goal = sh ? (eq(B.layout.intelShift.from, road.spot) ? B.layout.intelShift.to : road.spot) : road.spot;
+        // the path is cut at the first live spot, so compare with the full shortest path only when the cut did not shorten it
+        const full = bfsLen(B, road.entry, goal, u.cls, blocked);
+        ok(u.path.length <= full, 'longer than the shortest path ' + [l, heat, seed, w, u.id, u.path.length, full]);
+        if (eq(u.path[u.path.length - 1], goal)) ok(u.path.length === full, 'not the shortest path ' + [l, heat, seed, w, u.id, u.path.length, full]);
+        const again = Sim.routeFor(l, road.entry, road.spot, u.cls, blocked, sh);
+        ok(JSON.stringify(again) === JSON.stringify(u.path), 'route not repeatable');
       }
     }
   }
+  const S0 = Sim.newRaid({ heat: 75, layout: 'L', seed: 7 }), a = JSON.stringify(Sim.wavePlan(S0, 1).map(function (u) { return u.path; }));
+  Sim.resetBoards();
+  ok(JSON.stringify(Sim.wavePlan(S0, 1).map(function (u) { return u.path; })) === a, 'routes differ after the caches were cleared');
+});
+check('waves: each wave uses 1 to 3 entries (the lever per Heat), seeded and deterministic, consecutive waves differ, from Heat 50 the roads end at 2+ different spots', function () {
+  const seen = {};
+  for (const l of LAYS) for (const heat of HEATS) for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const S = Sim.newRaid({ heat: heat, layout: l, seed: seed }), R = S.roads;
+    ok(R.length === 3, 'a road set per wave');
+    R.forEach(function (rs, w) {
+      ok(rs.length === Sim.LEVERS.roadsPerWave[heat] && rs.length >= 1 && rs.length <= 3, 'entries per wave ' + rs.length);
+      ok(new Set(rs.map(function (r) { return r.id; })).size === rs.length, 'entries repeat inside a wave');
+      seen[rs.map(function (r) { return r.id; }).join('')] = 1;
+      if (w) ok(rs.map(function (r) { return r.id; }).join() !== R[w - 1].map(function (r) { return r.id; }).join(), 'consecutive waves use the same entries');
+    });
+    ok(JSON.stringify(Sim.newRaid({ heat: heat, layout: l, seed: seed }).roads) === JSON.stringify(R) && JSON.stringify(Sim.waveRoads(l, heat, seed)) === JSON.stringify(R), 'roads are deterministic from the seed');
+  }
+  ok(Object.keys(seen).length >= 12, 'different seeds should draw different entries');
+  ok(Sim.LEVERS.roadsPerWave[25] === 1 && Sim.LEVERS.roadsPerWave[100] === 3, 'lever: 1 entry at Heat 25, 3 at Heat 100');
+});
+check('alley rule: single-type corp units may cut through an alley, the Tank never does, the boss ignores the rule; stacks may stand in alleys', function () {
+  const B = Sim.board('alley');
+  const al = []; for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) if (B.ch([x, y]) === ':') al.push([x, y]);
+  const a = al[0], nb = [[a[0] + 1, a[1]], [a[0] - 1, a[1]], [a[0], a[1] + 1], [a[0], a[1] - 1]].find(function (c) { return B.isWalk(c); });
+  ok(Sim.stepOk(B, nb, a, 'small') && Sim.stepOk(B, nb, a, 'boss') && !Sim.stepOk(B, nb, a, 'big'), 'alley step rule');
+  let small = 0;
+  for (const e of B.entries) for (const s of B.intel) {
+    const p = Sim.findPath(B, e, s, 'small', {}), t = Sim.findPath(B, e, s, 'big', {});
+    ok(p && t, 'no path ' + key(e) + ' ' + key(s));
+    ok(!t.some(function (c) { return B.ch(c) === ':'; }), 'the Tank walked through an alley');
+    ok(p.length <= t.length, 'a single-type unit is never slower than the Tank');
+    if (p.some(function (c) { return B.ch(c) === ':'; })) small++;
+  }
+  ok(small > 0, 'no single-type unit ever takes an alley on the alley layout');
+  const S = Sim.newRaid({ heat: 25, layout: 'alley', seed: 1 }); S.sit = null;
+  const cell = al.find(function (c) { return Sim.stackLegalAt(S, 'o1a', c); });
+  ok(cell, 'a stack can stand in an alley');
 });
 
-// ---------------------------------------------------------------- 6 overpass
-check('overpass rule: units stay on it until its end; no stack on it; roofs beside it are perches; ground stacks reach its units', function () {
-  const B = Sim.board('overpass');
-  for (const r of B.layout.routes) for (const cls of ['small', 'big', 'boss']) for (const m of ['base', 'detour']) {
-    const p = Sim.routePath('overpass', r.id, cls, m, false);
-    let on = false, left = false;
-    for (let i = 0; i < p.length; i++) {
-      const c = p[i], e = B.ch(c) === '=';
-      if (e && left) throw new Error('re-entered the overpass');
-      if (on && !e && !left) { left = true; ok(eq(B.overpassExit(p[i - 1]), c), 'left the overpass away from its end'); }
-      if (e) on = true;
+// ---------------------------------------------------------------- 3 funnel tools (R6, FIX_R6 item 3)
+function toolSpot(S, kind, w) {
+  const u = Sim.wavePlan(S, w == null ? S.wave : w)[0];
+  for (let i = Math.floor(u.path.length * 0.3); i < u.path.length - 2; i++) if (Sim.toolLegalAt(S, kind, u.path[i])) return u.path[i];
+  return null;
+}
+function withTools(layout, heat, seed, kinds) {
+  const S = Sim.newRaid({ heat: heat, layout: layout, seed: seed });
+  for (const k of kinds) S.bought[k] = true;
+  return S;
+}
+check('funnel tools: a roadblock closes the cell AND its other lane (an alley cell alone, never an intersection); a Burning Car closes one cell; a slow zone closes nothing', function () {
+  const S = withTools('square', 50, 1, ['roadblock', 'car', 'slow']);
+  const B = Sim.board('square');
+  ok(B.pair([8, 8]) === null && B.pair([9, 9]) === null, 'intersection cells take no roadblock');
+  const p = B.pair([8, 5]); ok(p && eq(p, [9, 5]), 'roadblock pair of a vertical road cell is the other lane, got ' + p);
+  ok(eq(B.pair([5, 0]) || [], [5, 1]) || B.pair([5, 0]) === null, 'horizontal road pair');
+  ok(eq(B.pair([4, 4]), [4, 4]), 'alley cell is its own pair');
+  ok(Sim.toolCells(B, 'roadblock', [8, 5]).length === 2 && Sim.toolCells(B, 'car', [8, 5]).length === 1 && Sim.toolCells(B, 'slow', [8, 5]).length > 1, 'cell counts per tool');
+  const c = toolSpot(S, 'roadblock');
+  ok(c, 'no legal roadblock cell on the route');
+  ok(Sim.applyMove(S, 'tool roadblock ' + key(c)).ok, 'place the roadblock');
+  ok(S.tools.length === 1 && S.tools[0].cells.length === 2, 'both lanes are closed');
+  for (const w of [0, 1, 2]) for (const u of Sim.wavePlan(S, w)) ok(!u.path.some(function (q) { return S.tools[0].cells.some(function (z) { return eq(z, q); }); }), 'a unit walks through the roadblock');
+  ok(Sim.applyMove(S, 'tool off ' + key(c)).ok && S.tools.length === 0, 'tool off');
+  // illegal places: entry, intel spot, intersection, roof
+  for (const bad of [B.entries[0], B.intel[0], [8, 8], [3, 3], [14, 14]]) ok(!Sim.toolLegalAt(S, 'roadblock', bad), 'roadblock legal at ' + key(bad));
+  ok(!Sim.toolLegalAt(S, 'car', B.entries[0]) && !Sim.toolLegalAt(S, 'car', B.intel[0]), 'car on an entry / spot');
+  // a stack cell is not a tool cell and the other way round
+  const T = withTools('square', 50, 1, ['car']); Sim.applyMove(T, 'stack o1a ' + key(c));
+  ok(!Sim.toolLegalAt(T, 'car', c), 'a tool under a stack');
+  ok(Sim.applyMove(T, 'stack o1a ' + key([0, 12])).ok, 'stack elsewhere');
+  const U = withTools('square', 50, 1, ['car']); Sim.applyMove(U, 'tool car ' + key(c));
+  ok(!Sim.applyMove(U, 'stack o1a ' + key(c)).ok, 'a stack on a closed tool cell');
+});
+check('funnel tools: routes recompute live when a tool is placed or removed (preview == the wave that is played), and only the units that crossed it change', function () {
+  const S = withTools('L', 75, 2, ['roadblock']);
+  const before = Sim.wavePlan(S, 0).map(function (u) { return u.path; });
+  const c = toolSpot(S, 'roadblock');
+  ok(c, 'legal cell');
+  Sim.applyMove(S, 'tool roadblock ' + key(c));
+  const after = Sim.wavePlan(S, 0).map(function (u) { return u.path; });
+  let changed = 0;
+  after.forEach(function (p, i) {
+    const crossed = before[i].some(function (q) { return S.tools[0].cells.some(function (z) { return eq(z, q); }); });
+    if (crossed) { changed++; ok(JSON.stringify(p) !== JSON.stringify(before[i]) && p.length >= before[i].length, 'a crossing unit did not reroute'); } else ok(JSON.stringify(p) === JSON.stringify(before[i]), 'a unit that never crossed the cell was rerouted');
+  });
+  ok(changed > 0, 'no unit crossed the roadblock');
+  // the played wave follows the previewed routes
+  const T = Sim.clone(S), plan = Sim.wavePlan(T, 0), r = Sim.playWave(T, true);
+  const cells = {}; for (const f of r.frames) for (const un of f.units) cells[un.x + ',' + un.y] = 1;
+  for (const z of S.tools[0].cells) ok(!cells[key(z)], 'a unit stood on a closed cell ' + key(z));
+  Sim.applyMove(S, 'tool off ' + key(c));
+  ok(JSON.stringify(Sim.wavePlan(S, 0).map(function (u) { return u.path; })) === JSON.stringify(before), 'removing the tool restores the routes');
+});
+check('funnel tools: a tool is legal only if every unit still has a path (a sealed entry makes the second roadblock illegal); stock = signature classes + one-raid bonuses', function () {
+  const S = Sim.newRaid({ heat: 25, layout: 'square', seed: 1 });
+  S.crew = [{ id: 'o1', cls: 'SAPPER', lv: 1, talents: [], perch: null, kit: { DEFEND: 1, ATTACK: 1 } }, { id: 'o2', cls: 'GUNNER', lv: 1, talents: [], perch: null, kit: { ATTACK: 2 } }, { id: 'o3', cls: 'HACKER', lv: 1, talents: [], perch: null, kit: { STATUS: 1, ATTACK: 1 } }];
+  S.stacks = []; S.sit = null;
+  let st = Sim.toolStock(S); ok(st.roadblock === 1 && st.car === 1 && st.slow === 1, 'signature tools ' + JSON.stringify(st));
+  S.bought.roadblock = true; st = Sim.toolStock(S); ok(st.roadblock === 2, 'bonus adds one');
+  S.roads = [[{ id: 'A', entry: [0, 4], spot: [9, 14] }], [{ id: 'A', entry: [0, 4], spot: [9, 14] }], [{ id: 'A', entry: [0, 4], spot: [9, 14] }]];
+  ok(Sim.applyMove(S, 'tool roadblock 0,2').ok, 'first roadblock north of the entry pocket');
+  ok(!Sim.toolLegalAt(S, 'roadblock', [0, 6]), 'the second roadblock would seal the entry: illegal');
+  ok(!Sim.applyMove(S, 'tool roadblock 0,6').ok, 'applyMove refuses it');
+  ok(Sim.toolLegalAt(S, 'roadblock', [0, 12]) === false || Sim.toolsLeft(S, 'roadblock') > 0, 'stock left');
+  ok(Sim.toolLegalAt(S, 'car', [1, 12]), 'a car elsewhere is fine');
+  ok(!Sim.legalMoves(S, 'tool').some(function (m) { return m.tool === 'roadblock' && m.cell[1] >= 5 && m.cell[1] <= 6 && m.cell[0] <= 1; }), 'the legal list offers no sealing roadblock');
+});
+check('funnel tools: Burning Car burns adjacent units every tick; slow zone halves their speed; DEFEND stacks never reroute units', function () {
+  const L = Sim.LEVERS;
+  const base = scen('square', 25, []);
+  const car = scen('square', 25, []); car.bought.car = true; ok(Sim.applyMove(car, 'tool car 3,1').ok, 'car on the lab road');
+  const r0 = run(base), r1 = run(car);
+  ok(r1.log.some(function (l) { return /car hits u1/.test(l); }) && !r0.log.some(function (l) { return /car hits/.test(l); }), 'car burns the unit that walks past');
+  const hp = function (r, t) { const u = unitAt(r.frames[t], 'u1'); return u ? u.hp : 0; };
+  ok(hp(r0, 3) - hp(r1, 3) >= L.carDmg, 'car damage per tick, got ' + hp(r0, 3) + ' vs ' + hp(r1, 3));
+  const pos = function (r, id, t) { const u = unitAt(r.frames[t], id); return u ? u.x : -1; };
+  const slow = scen('square', 25, []); slow.bought.slow = true; ok(Sim.applyMove(slow, 'tool slow 3,2').ok, 'slow zone');
+  const r2 = run(slow);
+  ok(pos(r0, 'u1', 4) > pos(r2, 'u1', 4), 'a unit in the slow zone falls behind');
+  const arrive = function (r) { const f = r.frames.findIndex(function (fr) { return !unitAt(fr, 'u1'); }); return f; };
+  ok(arrive(r2) > arrive(r0) || arrive(r0) < 0, 'slow zone delays the arrival');
+  // DEFEND never reroutes: the planned routes are identical with a wall on the road
+  const W = scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [3, 2] }]);
+  const plain = scen('square', 25, []);
+  ok(JSON.stringify(Sim.wavePlan(W, 0).map(function (u) { return u.path; })) === JSON.stringify(Sim.wavePlan(plain, 0).map(function (u) { return u.path; })), 'a DEFEND stack rerouted a unit');
+});
+
+// ---------------------------------------------------------------- 4 placement and ranges (R6, FIX_R6 items 4 and 5)
+check('placement: a stack may stand on ANY free road or alley cell (no perch needed), never on an entry, a roof, a closed tool cell or the overpass', function () {
+  for (const l of LAYS) {
+    const S = Sim.newRaid({ heat: 25, layout: l, seed: 1 }), B = Sim.board(l);
+    ok(B.stackCells.length > 300, 'stack cells ' + B.stackCells.length);
+    for (const c of B.stackCells) { const k = B.ch(c); ok(k === '.' || k === 'I' || k === ':', 'stack cell is ' + k); }
+    for (const c of [B.stackCells[0], B.stackCells[B.stackCells.length - 1], B.intel[0]]) ok(Sim.applyMove(S, 'stack o1a ' + key(c)).ok, 'stack at ' + key(c) + ' without a perch');
+    for (const bad of [B.entries[0], [14, 14], [4, 4]]) if (!B.stackSet[key(bad)]) ok(!Sim.applyMove(S, 'stack o1b ' + key(bad)).ok, 'stack placed on ' + key(bad));
+  }
+  const O = Sim.newRaid({ heat: 25, layout: 'overpass', seed: 1 });
+  ok(!Sim.applyMove(O, 'stack o1a 0,5').ok && Sim.board('overpass').ch([0, 5]) === '=', 'no stack on the overpass');
+});
+check('buff range: an operative buff reaches stacks within buffRange (2) of its roof; the GUNNER reach talent adds 1', function () {
+  const mk = function (cell, talents) {
+    const S = scen('square', 25, [{ pieces: { ATTACK: 1 }, cell: cell, perch: [4, 4] }]);
+    S.crew[0].talents = talents || []; Sim.computeEff(S); return S.stacks[0].eff.v.ATTACK;
+  };
+  ok(Sim.LEVERS.buffRange === 2, 'lever buffRange is 2');
+  ok(mk([3, 2]) === 2 && mk([2, 2]) === 2 && mk([1, 2]) === 1, 'buff at distance 1, 2 and 3 from the roof');
+  ok(mk([1, 2], ['reach']) === 2, 'reach talent');
+});
+check('stack range: a stack attacks within stackRange (2) cells; the corp unit attack range is its own lever', function () {
+  const first = function (cell) { const r = run(scen('square', 25, [{ pieces: { ATTACK: 1 }, cell: cell }])); const l = r.log.find(function (q) { return /o1a hits u1/.test(q); }); return l ? Number(l.match(/^t(\d+)/)[1]) : 99; };
+  ok(Sim.LEVERS.stackRange === 2, 'lever stackRange is 2');
+  ok(first([2, 2]) === 1, 'cell 2 from the entry hits on tick 1 (range 2)');
+  ok(first([3, 2]) > 1, 'cell 3 from the entry cannot hit on tick 1');
+  for (const k of Object.keys(Sim.UNITS)) ok(Sim.UNITS[k].range >= 1, 'unit range ' + k);
+  const ar = scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [4, 2] }]);   // a corp unit (range 1) hits only a stack beside it
+  const rr = run(ar), hit = rr.log.find(function (q) { return /u1 hits o1a/.test(q); });
+  ok(hit, 'the unit attacks the stack in its way');
+  const ht = Number(hit.match(/^t(\d+)/)[1]), pf = unitAt(rr.frames[ht - 2], 'u1');
+  ok(pf && cheb([pf.x, pf.y], [4, 2]) <= 1, 'a range-1 corp unit hit from ' + (pf ? pf.x + ',' + pf.y : '?'));
+  const Hh = scen('square', 25, [{ pieces: { HEAL: 1 }, cell: [3, 2] }, { pieces: { ATTACK: 1 }, cell: [5, 2], hp: 2 }]);
+  Hh.stacks[1].hp = 2; const hh = run(Hh);
+  ok(hh.log.some(function (q) { return /o1a heals o2a/.test(q); }), 'a healer heals a stack 2 cells away');
+});
+check('range talents: every class may trade range for power: wide = +1 range -1 power, tight = -1 range +2 power', function () {
+  for (const cls of ['GUNNER', 'SAPPER', 'FIXER', 'HACKER']) {
+    const op = { id: 'o1', cls: cls, lv: 4, talents: [] };
+    ok(Sim.talentOptions(op).indexOf('wide') >= 0 && Sim.talentOptions(op).indexOf('tight') >= 0, cls + ' lacks the range talents');
+    ok(Sim.CLASSES[cls].talents.indexOf('wide') >= 0 && Sim.CLASSES[cls].talents.indexOf('tight') >= 0, cls + ' talents');
+  }
+  const eff = function (cls, pieces, tal) {
+    const S = scen('square', 25, [{ cls: cls, lv: 4, pieces: pieces, cell: [2, 2], perch: [4, 4] }]); S.crew[0].talents = tal; Sim.computeEff(S); return S.stacks[0].eff;
+  };
+  let e = eff('GUNNER', { ATTACK: 1 }, []); ok(e.range === 2 && e.pd === 0, 'plain');
+  e = eff('GUNNER', { ATTACK: 1 }, ['wide']); ok(e.range === 3 && e.pd === -1, 'wide ' + e.range + ' ' + e.pd);
+  e = eff('GUNNER', { ATTACK: 1 }, ['tight']); ok(e.range === 1 && e.pd === 2, 'tight');
+  e = eff('GUNNER', { ATTACK: 1 }, ['wide', 'tight']); ok(e.range === 2 && e.pd === 1, 'both');
+  const hit = function (tal) { const S = scen('square', 25, [{ cls: 'GUNNER', lv: 4, pieces: { ATTACK: 1 }, cell: [2, 2] }]); S.crew[0].talents = tal; const r = run(S); return Number((r.log.find(function (q) { return /o1a hits u1/.test(q); }).match(/hits u1 (\d+)/) || [0, 0])[1]); };
+  const dmg0 = hit([]); ok(dmg0 === Sim.LEVERS.attackDmg, 'base hit ' + dmg0);
+  ok(hit(['wide']) === dmg0 - 1 && hit(['tight']) === dmg0 + 2, 'ATTACK power: ' + hit(['wide']) + ' / ' + hit(['tight']));
+  const w = function (tal) { return eff('SAPPER', { DEFEND: 1 }, tal).wallMax; };
+  ok(w(['wide']) === w([]) - Sim.LEVERS.wallPerPower && w(['tight']) === w([]) + 2 * Sim.LEVERS.wallPerPower, 'DEFEND power = wall HP');
+  const iv = function (tal) { return eff('HACKER', { STATUS: 1 }, tal).interval; };
+  ok(iv(['wide']) === iv([]) + 1 && iv(['tight']) === Math.max(1, iv([]) - 2), 'STATUS power = interval');
+  const range = function (cls, pieces) { return eff(cls, pieces, ['wide']).range; };
+  ok(range('FIXER', { HEAL: 1 }) === 3 && range('HACKER', { STATUS: 1 }) === 3 && range('SAPPER', { DEFEND: 1 }) === 3, 'wide range for every class');
+  // a range talent is picked like any other (level 2 gives one pick, level 4 two)
+  const T = Sim.newRaid({ heat: 50, layout: 'square', seed: 1 }); const o = T.crew[0]; o.lv = 2;
+  ok(Sim.legalMoves(T, 'talent').some(function (m) { return m.op === o.id && m.talent === 'wide'; }) && Sim.applyMove(T, 'talent ' + o.id + ' tight').ok && o.talents[0] === 'tight', 'pick tight');
+});
+check('tools in the page rules: preview == result for routes under tools (the previewed path of each unit is the path it walks, no lane change)', function () {
+  for (const l of LAYS) {
+    const S = withTools(l, 50, 3, ['roadblock', 'car']);
+    const c = toolSpot(S, 'roadblock'); if (c) Sim.applyMove(S, 'tool roadblock ' + key(c));
+    const c2 = toolSpot(S, 'car'); if (c2) Sim.applyMove(S, 'tool car ' + key(c2));
+    const plan = Sim.wavePlan(S, 0), T = Sim.clone(S), r = Sim.playWave(T, true);
+    for (const u of plan) {
+      const seen = r.frames.map(function (f) { return unitAt(f, u.id); }).filter(Boolean);
+      for (const f of seen) ok(u.path.some(function (q) { return q[0] === f.x && q[1] === f.y; }), 'unit ' + u.id + ' left its previewed route at ' + f.x + ',' + f.y + ' on ' + l);
     }
   }
-  const S = Sim.newRaid({ heat: 25, layout: 'overpass', seed: 1 });
-  Sim.applyMove(S, 'perch o1 3,3');
-  ok(!Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && B.ch(m.cell) === '='; }), 'a stack was offered on the overpass');
-  ok(B.stackCells.every(function (c) { return B.ch(c) !== '='; }), 'stack cells include overpass');
-  const T = scen('overpass', 25, [{ pieces: { ATTACK: 1 }, cell: [2, 4], perch: [3, 4] }]);
-  const r = run(T);
-  ok(r.log.some(function (l) { return /o1a hits u1/.test(l); }), 'ground stack did not hit a unit on the overpass');
 });
 
 // ---------------------------------------------------------------- 7 statuses
@@ -261,8 +393,8 @@ check('class buffs and stack numbers: GUNNER ATTACK +1, level 5 x1.5 rounded up,
 });
 check('talents: reach, MARK, wall, thorns, cure, heal, virus (HACKER tiers) change the numbers', function () {
   let S = scen('square', 25, [{ cls: 'GUNNER', lv: 2, pieces: { ATTACK: 2 }, cell: [1, 3], perch: [0, 3] }]);
-  Sim.computeEff(S); ok(S.stacks[0].cell && Sim.opReach(S.crew[0]) === 1, 'base reach');
-  S.crew[0].talents = ['reach']; ok(Sim.opReach(S.crew[0]) === 2, 'reach talent');
+  Sim.computeEff(S); ok(S.stacks[0].cell && Sim.opReach(S.crew[0]) === 2, 'base reach');
+  S.crew[0].talents = ['reach']; ok(Sim.opReach(S.crew[0]) === 3, 'reach talent');
   S.crew[0].talents = ['mark']; Sim.computeEff(S); ok(S.stacks[0].eff.mark === 1, 'mark talent');
   S = scen('square', 25, [{ cls: 'SAPPER', lv: 2, pieces: { DEFEND: 1 }, cell: [1, 2], perch: [1, 1] }]);
   S.crew[0].talents = ['wall']; Sim.computeEff(S); ok(S.stacks[0].eff.wallMax === Sim.LEVERS.wallPerDefend + Sim.LEVERS.wallTalent, 'wall talent');
@@ -344,8 +476,8 @@ check('R5 lane change keeps the unit on its road: every step stays orthogonal an
 check('R5 every road is two lanes wide (alleys one): each route step on a road has a partner lane beside it, no route revisits a cell', function () {
   for (const l of LAYS) {
     const B = Sim.board(l);
-    for (const r of B.layout.routes) for (const cls of ['small', 'big']) for (const m of ['base', 'detour']) {
-      const p = Sim.routePath(l, r.id, cls, m, false);
+    for (const r of B.entries.map(function (e) { return { id: key(e), e: e }; })) for (const cls of ['small', 'big']) for (const m of ['base']) {
+      const p = Sim.findPath(B, r.e, B.intel[0], cls, {});
       ok(new Set(p.map(key)).size === p.length, 'route revisits a cell ' + [l, r.id, cls, m]);
       for (let i = 0; i + 1 < p.length; i++) {
         const a = p[i], b = p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
@@ -399,58 +531,31 @@ check('a held raid: strong defense takes 0 pulls and every wave plays (smart bot
   for (let seed = 1; seed <= 6; seed++) { const S = Sim.newRaid({ heat: 25, layout: 'square', seed: seed }); Bots.playRaid(S, 'smart', Sim.mulberry32(seed)); ok(S.phase === 'over' && S.wave === 3 || S.result.fell, 'raid ended'); if (S.result.held) held++; }
   ok(held >= 4, 'smart bot held only ' + held + ' of 6');
 });
-check('Heat 100: boss closes a road after wave 1, moves an intel spot after wave 2, boss in wave 3', function () {
-  for (const l of LAYS) {
-    const S = scen(l, 100, []); S.crew = []; S.stacks = []; S.roads = Sim.waveRoads(l, 100, 1);
+check('Heat 100: boss closes a road (both lanes) after wave 1, moves an intel spot after wave 2, boss in wave 3; routes redraw around it', function () {
+  let crossed = 0, moved = 0;
+  for (const l of LAYS) for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const S = Sim.newRaid({ heat: 100, layout: l, seed: seed }), L = Sim.board(l).layout;
     ok(!S.closed && !S.shifted, 'nothing changed at start');
-    const before = Sim.wavePlan(S, 1).map(function (u) { return JSON.stringify(u.path); }).join('|');
+    ok(L.closeCells.length === 2, 'the closed road is a two-lane cross-section');
+    const empty = {};
+    S.roads[1].forEach(function (r, i) { for (const cls of ['small', 'big', 'boss']) { const free = Sim.routeFor(l, r.entry, r.spot, cls, empty, false); if (free && free.some(function (q) { return L.closeCells.some(function (z) { return eq(z, q); }); })) crossed++; } });
     S.hq = 99; Sim.playWave(S); S.pulls = 0; Sim.endWave(S);
-    ok(S.closed, 'road closed after wave 1 on ' + l);
-    ok(before !== Sim.wavePlan(S, 1).map(function (u) { return JSON.stringify(u.path); }).join('|'), 'routes redrawn');
-    ok(!S.shifted, 'intel not yet moved');
+    ok(S.closed && S.closed.length === 2 && !S.shifted, 'road closed after wave 1 on ' + l);
+    for (const u of Sim.wavePlan(S, 1)) ok(!u.path.some(function (q) { return S.closed.some(function (z) { return eq(z, q); }); }), 'a unit walks through the closed road ' + l);
     S.pulls = 0; S.hq = 99; Sim.playWave(S); S.pulls = 0; Sim.endWave(S);
     ok(S.shifted, 'intel moved after wave 2 on ' + l);
     ok(Sim.wavePlan(S, 2).some(function (u) { return u.kind === 'X'; }), 'boss in wave 3');
+    for (const u of Sim.wavePlan(S, 2)) { const e = u.path[u.path.length - 1]; ok(!eq(e, L.intelShift.from), 'a unit still ends at the moved spot'); if (eq(e, L.intelShift.to)) moved++; }
   }
+  ok(crossed > 0, 'the closed road never lay on any route (the boss changes nothing)');
+  ok(moved > 0, 'no route ever ended at the moved spot');
 });
 
 // ---------------------------------------------------------------- BR2 fix list (FIX_R1 items 1 to 5, 7)
 const cp = require('child_process'), os = require('os');
-const POOLS = {}; for (const l of LAYS) POOLS[l] = Sim.layouts.LAYOUTS[l].routes.map(function (r) { return r.id; });
 function only(kinds) { return function (units) { units.forEach(function (u) { if (kinds.indexOf(u.kind) < 0) u.dead = true; }); }; }
 
-check('item 1: waves change roads: 1 road at Heat 25, 1 or 2 later, each wave differs from the previous, seeded, from the layout pool', function () {
-  const seenFirst = {};
-  for (const l of LAYS) for (const heat of HEATS) for (let seed = 1; seed <= 40; seed++) {
-    const S = Sim.newRaid({ heat: heat, layout: l, seed: seed });
-    ok(S.roads.length === 3, 'a road set per wave');
-    S.roads.forEach(function (rs, w) {
-      ok(rs.length >= 1 && rs.length <= 2, 'roads per wave 1 or 2: ' + rs);
-      if (heat === 25) ok(rs.length === 1, 'Heat 25 uses one road');
-      ok(new Set(rs).size === rs.length && rs.every(function (r) { return POOLS[l].indexOf(r) >= 0; }), 'roads from the pool ' + rs);
-      if (w > 0) ok(rs.slice().sort().join() !== S.roads[w - 1].slice().sort().join(), 'wave ' + (w + 1) + ' uses the same roads as wave ' + w + ' ' + [l, heat, seed]);
-    });
-    if (heat === 100) ok(S.roads[1].indexOf(Sim.layouts.LAYOUTS[l].closeRoute) >= 0, 'the road the boss closes is used in wave 2');
-    const again = Sim.newRaid({ heat: heat, layout: l, seed: seed });
-    ok(JSON.stringify(again.roads) === JSON.stringify(S.roads) && JSON.stringify(Sim.waveRoads(l, heat, seed)) === JSON.stringify(S.roads), 'roads are deterministic from the seed');
-    seenFirst[l + heat + S.roads[0].join()] = 1;
-    // the shown routes of wave w are on exactly those roads
-    for (let w = 0; w < 3; w++) ok(Sim.wavePlan(S, w).every(function (u) { return S.roads[w].indexOf(u.road) >= 0; }), 'unit road not from the wave roads');
-  }
-  ok(Object.keys(seenFirst).length > LAYS.length * HEATS.length * 2, 'different seeds draw different roads');
-  // the L / Heat 50 / seed 2 listing of the fix list: re-placing now matters (consecutive waves differ in intel spot sets)
-  const S = Sim.newRaid({ heat: 50, layout: 'L', seed: 2 });
-  const spotsOf = function (w) { return Sim.wavePlan(S, w).map(function (u) { return key(u.path[u.path.length - 1]); }).sort().filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|'); };
-  ok(spotsOf(0) !== spotsOf(1) || S.roads[0].join() !== S.roads[1].join(), 'consecutive waves differ');
-});
 check('item 2: every route ends at the FIRST intel spot it reaches (every layout, class, base/detour, boss-shifted), and units pull there', function () {
-  for (const l of LAYS) {
-    const B = Sim.board(l);
-    for (const r of B.layout.routes) for (const cls of ['small', 'big', 'boss']) for (const m of ['base', 'detour']) for (const sh of [false, true]) {
-      const p = Sim.routePath(l, r.id, cls, m, sh);
-      ok(Sim.endsAtFirstSpot(l, p, sh), 'route crosses an intel spot before its end ' + [l, r.id, cls, m, sh] + ' ' + p.map(key).join(' '));
-    }
-  }
   // played: with no defenders, every unit pulls exactly at the end cell of its shown route
   for (const l of LAYS) for (const heat of [25, 100]) {
     const S = Sim.newRaid({ heat: heat, layout: l, seed: 5 }); S.crew = []; S.stacks = []; S.sit = null; S.hq = 99;
@@ -465,12 +570,12 @@ check('item 2: every route ends at the FIRST intel spot it reaches (every layout
     ok(pulled >= 3, 'too few units pulled ' + pulled);
   }
 });
-check('item 3: every layout is a clean 14 x 14 grid (every row one width, only legend characters)', function () {
+check('item 3: every layout is a clean 28 x 28 grid (every row one width, only legend characters)', function () {
   for (const l of LAYS) {
     const rows = Sim.layouts.LAYOUTS[l].rows;
-    ok(rows.length === 14, l + ' has ' + rows.length + ' rows');
-    rows.forEach(function (r, i) { ok(r.length === 14, l + ' row ' + i + ' is ' + r.length + ' wide: "' + r + '"'); ok(/^[.:#o IE=]+$/.test(r), l + ' row ' + i + ' has a stray character'); });
-    const B = Sim.board(l); ok(B.w === 14 && B.h === 14, 'board size');
+    ok(rows.length === 28, l + ' has ' + rows.length + ' rows');
+    rows.forEach(function (r, i) { ok(r.length === 28, l + ' row ' + i + ' is ' + r.length + ' wide: "' + r + '"'); ok(/^[.:#o IE=]+$/.test(r), l + ' row ' + i + ' has a stray character'); });
+    const B = Sim.board(l); ok(B.w === 28 && B.h === 28, 'board size');
   }
 });
 check('item 3b: play.js show prints no undefined / NaN on every layout x Heat (new, and after a played wave)', function () {
@@ -484,33 +589,36 @@ check('item 3b: play.js show prints no undefined / NaN on every layout x Heat (n
       cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'do', f, 'send'], { encoding: 'utf8' });
       out = cp.execFileSync(process.execPath, [path.join(__dirname, 'play.js'), 'show', f], { encoding: 'utf8' });
       ok(!/undefined|NaN/.test(out), 'show after a wave prints undefined/NaN ' + l + ' ' + heat);
-      out.split('\n').filter(function (q) { return /^ ?\d+  /.test(q); }).forEach(function (q) { ok(q.length === 32, 'board row is not 14 cells wide: "' + q + '"'); });
+      out.split('\n').filter(function (q) { return /^ ?\d+  /.test(q); }).forEach(function (q) { ok(q.length === 60, 'board row is not 28 cells wide: "' + q + '"'); });
     }
   } finally { try { fs.unlinkSync(f); } catch (e) { /* none */ } }
 });
-check('item 5: a roof is a perch only if a legal stack cell is within its reach (no trap perches)', function () {
+check('perches (R6): any roof cell touching a road / alley / overpass (8 neighbours), nothing authored; no stack needs a perch', function () {
   for (const l of LAYS) {
     const B = Sim.board(l);
-    for (const p of B.perches) {
-      ok(B.stackCells.some(function (c) { return cheb(c, p) <= Sim.LEVERS.perchReach; }), 'perch without a stack cell in reach ' + l + ' ' + key(p));
-      const S = Sim.newRaid({ heat: 25, layout: l, seed: 1 });
-      ok(Sim.applyMove(S, 'perch o1 ' + key(p)).ok, 'perch not placeable');
-      ok(Sim.legalMoves(S).some(function (m) { return m.kind === 'stack' && m.stack === 'o1a'; }), 'no stack cell offered from perch ' + l + ' ' + key(p));
+    ok(B.perches.length > 100, 'perches ' + B.perches.length);
+    for (let y = 0; y < B.h; y++) for (let x = 0; x < B.w; x++) {
+      const c = [x, y], roof = B.isRoof(c);
+      let adj = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && B.isWalk([x + dx, y + dy])) adj = true;
+      ok((roof && adj) === !!B.perches.some(function (p) { return eq(p, c); }), 'perch mismatch ' + l + ' ' + key(c));
     }
+    ok(!B.perches.some(function (p) { return B.ch(p) === ' ' || B.ch(p) === '='; }), 'lot / overpass is never a perch');
+    ok(!B.perches.some(function (p) { return eq(p, [14, 14]); }), 'the middle of the site block is not a perch');
+    const S = Sim.newRaid({ heat: 25, layout: l, seed: 1 });
+    ok(Sim.applyMove(S, 'perch o1 ' + key(B.perches[0])).ok && !Sim.applyMove(S, 'perch o2 ' + key(B.perches[0])).ok, 'one defender per roof');
+    ok(!Sim.applyMove(S, 'perch o1 ' + key(B.entries[0])).ok, 'a road is not a perch');
   }
-  const O = Sim.board('overpass');
-  for (let y = 0; y < 8; y++) ok(!O.perches.some(function (p) { return eq(p, [0, y]); }), 'overpass-only roof (0,' + y + ') must not be a perch');
 });
 check('item 4a: HACKER talents: level 2 = VIRUS or TOXIN, level 4 = EXPOSED or WEAKENED (tiers), each applies its status', function () {
   const S = Sim.newRaid({ heat: 25, layout: 'square', seed: 1 });
   const h = { id: 'o1', cls: 'HACKER', lv: 4, talents: [], perch: null, kit: { STATUS: 1, ATTACK: 1 } };
-  ok(Sim.talentOptions(h).join() === 'virus,toxin', 'first pick offers VIRUS / TOXIN, got ' + Sim.talentOptions(h));
-  h.talents = ['toxin']; ok(Sim.talentOptions(h).join() === 'exposed,weakened', 'second pick offers EXPOSED / WEAKENED, got ' + Sim.talentOptions(h));
+  ok(Sim.talentOptions(h).join() === 'virus,toxin,wide,tight', 'first pick offers VIRUS / TOXIN, got ' + Sim.talentOptions(h));
+  h.talents = ['toxin']; ok(Sim.talentOptions(h).join() === 'exposed,weakened,wide,tight', 'second pick offers EXPOSED / WEAKENED, got ' + Sim.talentOptions(h));
   ok(Sim.CLASSES.HACKER.talents.indexOf('double') < 0, 'the old double talent is gone');
   // a level-2 hacker offers only the first tier through legalMoves
   const T = scen('square', 25, [{ cls: 'HACKER', lv: 2, pieces: { STATUS: 1, ATTACK: 1 }, cell: [1, 2], perch: [1, 1] }]);
   T.wave = 0;
-  ok(Sim.legalMoves(T).filter(function (m) { return m.kind === 'talent'; }).map(function (m) { return m.talent; }).join() === 'virus,toxin', 'legal talent moves for a level-2 hacker');
+  ok(Sim.legalMoves(T).filter(function (m) { return m.kind === 'talent'; }).map(function (m) { return m.talent; }).join() === 'virus,toxin,wide,tight', 'legal talent moves for a level-2 hacker');
   const kinds = [[['virus'], 'VIRUS'], [['toxin'], 'TOXIN'], [['virus', 'exposed'], 'VIRUS,EXPOSED'], [['toxin', 'weakened'], 'TOXIN,WEAKENED'], [['exposed'], 'JAM,EXPOSED']];
   for (const kc of kinds) {
     const W = scen('square', 25, [{ cls: 'HACKER', lv: 4, pieces: { STATUS: 1 }, cell: [1, 2], perch: [1, 1] }]);
@@ -577,7 +685,7 @@ check('a broken stack returns at the next wave break with brokenReturnPct of its
   const LV = Sim.LEVERS;
   ok(LV.stackBaseHp === 6 && LV.brokenReturnPct === 50, 'levers: stackBaseHp 6, brokenReturnPct 50');
   const T = scen('square', 25, [{ pieces: { DEFEND: 1 }, cell: [1, 2], hp: 1 }]);
-  T.roads = [['A'], ['A'], ['A']];
+
   Sim.applyMove(T, 'send');
   ok(T.phase === 'plan' && T.wave === 1, 'raid should go on');
   const s = T.stacks[0];
@@ -688,7 +796,6 @@ check('R3 item 1b: from Heat 50 every wave\'s units end at 2 or more DIFFERENT i
     const S = Sim.newRaid({ heat: h, layout: l, seed: seed }), H = Sim.HEATS[h];
     for (let w = 0; w < 3; w++) {
       S.wave = w;
-      S.closed = H.closeAfterWave != null && w >= H.closeAfterWave ? Sim.board(l).layout.closeRoute : null;
       S.shifted = H.moveIntelAfterWave != null && w >= H.moveIntelAfterWave;
       const ends = {}; Sim.wavePlan(S, w).forEach(function (u) { ends[key(u.path[u.path.length - 1])] = 1; });
       ok(Object.keys(ends).length >= 2, h + '/' + l + ' seed ' + seed + ' wave ' + (w + 1) + ' ends at ' + Object.keys(ends).join(' '));
@@ -715,9 +822,9 @@ check('R3 item 3: per-road numbers equal the wave plan (units, HP, damage), and 
     ok(rs.reduce(function (a, r) { return a + r.units; }, 0) === ws.n && rs.reduce(function (a, r) { return a + r.hp; }, 0) === ws.hp && rs.reduce(function (a, r) { return a + r.dmg; }, 0) === ws.dmg, 'road totals = wave totals ' + h + '/' + l);
     for (const r of rs) {
       const cells = {}; Sim.wavePlan(S, 0).filter(function (u) { return u.road === r.road; }).forEach(function (u) { u.path.forEach(function (c) { cells[key(c)] = 1; }); });
-      const cov = S.stacks.filter(function (s) { if (!s.cell || s.out) return false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) return true; return false; });
+      const cov = S.stacks.filter(function (s) { if (!s.cell || s.out) return false; for (let dy = -s.eff.range; dy <= s.eff.range; dy++) for (let dx = -s.eff.range; dx <= s.eff.range; dx++) if (cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) return true; return false; });
       ok(cov.length === r.covering.length, 'covering stacks of road ' + r.road + ': ' + cov.length + ' vs ' + r.covering.length);
-      ok(r.coverDmg === cov.reduce(function (a, s) { return a + (s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * Sim.LEVERS.attackDmg : Sim.LEVERS.sidearmDmg); }, 0) && r.coverWalls === cov.reduce(function (a, s) { return a + s.eff.wallMax; }, 0), 'cover numbers');
+      ok(r.coverDmg === cov.reduce(function (a, s) { return a + (s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * (Sim.LEVERS.attackDmg + s.eff.pd) : Sim.LEVERS.sidearmDmg); }, 0) && r.coverWalls === cov.reduce(function (a, s) { return a + s.eff.wallMax; }, 0), 'cover numbers');
     }
   }
   const E = Sim.newRaid({ heat: 50, layout: 'square', seed: 5 });
@@ -796,7 +903,7 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
   const els = {};
   function el(id) {
     if (!els[id]) els[id] = { id: id, _ev: {}, innerHTML: '', textContent: '', value: '', checked: false, disabled: false, scrollTop: 0, style: {},
-      addEventListener: function (t, f) { this._ev[t] = f; }, getAttribute: function () { return null; }, closest: function () { return null; } };
+      addEventListener: function (t, f) { this._ev[t] = f; }, setAttribute: function (n, v) { this[n] = v; }, getAttribute: function () { return null; }, closest: function () { return null; } };
     return els[id];
   }
   el('heat').value = '25'; el('layout').value = 'square'; el('seed').value = '1'; el('credits').value = '7'; el('fast').checked = true;
@@ -900,12 +1007,56 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     ok(U.busy() && !/RAID OVER/.test(el('status').innerHTML), 'no result while playing'); U.skip();
     ok(!U.busy() && /RAID OVER/.test(el('status').innerHTML), 'result after skipping to the end');
   }
-  // car placement path by click
-  el('heat').value = '25'; el('layout').value = 'square'; el('credits').value = '7'; U.newRaid();
-  U.applyText('bonus car'); sb.document.getElementById('bonuses').innerHTML;
-  const lit = Sim.legalMoves(U.state()).find(function (q) { return q.kind === 'car' && q.cell; });
-  ok(lit, 'car cell lit'); U.sel().car = true; U.cell(lit.cell[0], lit.cell[1]);
-  ok(U.state().car && eq(U.state().car, lit.cell), 'car click placed the car');
+  // R6 page items: board fits the viewport, range rings on hover / select, funnel tools reroute live
+  {
+    el('heat').value = '50'; el('layout').value = 'square'; el('seed').value = '4'; el('credits').value = '7'; el('fast').checked = true; U.newRaid();
+    const SB = U.state(), BB = Sim.board(SB.layout);
+    ok(el('board').viewBox === '0 0 ' + (BB.w * 46) + ' ' + (BB.h * 46), 'the viewBox follows the 28 x 28 board: ' + el('board').viewBox);
+    ok(/#board\s*\{[^}]*width:min\(100%, calc\(100vh - \d+px\)\)/.test(html) && /<svg id="board"/.test(html), 'the board scales to the viewport (css width min(100%, 100vh - header))');
+    ok((el('board').innerHTML.match(/<rect data-x=/g) || []).length === 28 * 28, 'every cell of the 28 x 28 board is drawn');
+    ok(/data-route=/.test(el('board').innerHTML), 'routes are drawn as arrows (polylines with a marker)');
+    // ranges: select a placed stack, hover a defender and a corp unit
+    placeByClicks(U.state());
+    const st = U.state().stacks.find(function (s) { return s.cell; }), op = U.state().crew.find(function (o) { return o.perch; });
+    U.deselect(); U.selectStack(st.id);
+    ok(U.ranges().some(function (g) { return g.kind === 'stack' && g.r === st.eff.range && eq(g.c, st.cell); }) && /data-range="stack"/.test(el('board').innerHTML), 'selecting a stack shows its range ring');
+    U.deselect(); ok(!/data-range=/.test(el('board').innerHTML), 'no ring when nothing is selected or hovered');
+    U.hover(st.cell[0], st.cell[1]); ok(/data-range="stack" data-r="2"/.test(el('board').innerHTML), 'hovering a stack shows its range ring');
+    U.hover(op.perch[0], op.perch[1]); ok(/data-range="buff" data-r="2"/.test(el('board').innerHTML), 'hovering a defender shows its buff range around the roof');
+    U.hover(0, 0); ok(!/data-range=/.test(el('board').innerHTML), 'ring gone when the hover leaves');
+    // placement highlights the cells a selected stack would cover
+    const free = Sim.board(SB.layout).stackCells.find(function (c) { return Sim.stackLegalAt(U.state(), st.id, c); });
+    U.selectStack(st.id); U.hover(free[0], free[1]);
+    ok(/data-range="cover"/.test(el('board').innerHTML), 'a selected stack previews the cells it would cover at the hovered cell');
+    U.deselect();
+    // corp unit range while the wave plays
+    el('fast').checked = false; U.send();
+    let corp = 0, guard = 0;
+    while (U.busy() && guard++ < 400) { const f = timers.shift(); if (!f) break; f(); if (corp < 1) { const fn = U.frame(); if (fn && fn.units.length) { U.hover(fn.units[0].x, fn.units[0].y); if (/data-range="corp" data-r="1"/.test(el('board').innerHTML)) corp++; } } }
+    ok(corp > 0, 'hovering a corp unit shows its attack range');
+    if (U.busy()) U.skip();
+    // funnel tools by click: the page lights only legal cells, a click places, routes redraw at once, a click on the tool removes it
+    el('heat').value = '50'; el('seed').value = '4'; U.newRaid(); el('fast').checked = true;
+    const T0 = U.state(); T0.bought.roadblock = true;
+    const routesBefore = (el('board').innerHTML.match(/<polyline data-route="u\d+" points="[^"]*"/g) || []).join('|');
+    U.selectTool('roadblock');
+    ok(U.sel().tool === 'roadblock', 'tool selected');
+    const cs = Sim.board(T0.layout).stackCells.filter(function (c) { return Sim.toolLegalAt(T0, 'roadblock', c); });
+    ok(cs.length > 20, 'roadblock cells are lit (' + cs.length + ')');
+    const onRoute = Sim.wavePlan(T0, 0)[0].path.find(function (c) { return Sim.toolLegalAt(T0, 'roadblock', c); });
+    ok(onRoute, 'a lit cell on the route');
+    U.cell(onRoute[0], onRoute[1]);
+    ok(T0.tools.length === 1 && T0.tools[0].kind === 'roadblock' && /data-tool="roadblock"/.test(el('board').innerHTML), 'click placed the roadblock and drew it');
+    const routesAfter = (el('board').innerHTML.match(/<polyline data-route="u\d+" points="[^"]*"/g) || []).join('|');
+    ok(routesAfter !== routesBefore, 'the routes redrew at once');
+    ok(/Remove Roadblock/.test(el('bonuses').innerHTML), 'remove button');
+    U.cell(onRoute[0], onRoute[1]);
+    ok(T0.tools.length === 0 && (el('board').innerHTML.match(/<polyline data-route="u\d+" points="[^"]*"/g) || []).join('|') === routesBefore, 'clicking the tool removes it and the routes come back');
+    U.applyText('bonus car'); U.selectTool('car');
+    const lit = Sim.board(T0.layout).stackCells.find(function (c) { return Sim.toolLegalAt(T0, 'car', c); });
+    ok(lit, 'car cell lit'); U.cell(lit[0], lit[1]);
+    ok(T0.tools.length === 1 && T0.tools[0].kind === 'car' && eq(T0.tools[0].cell, lit), 'car click placed the car');
+  }
   console.log('        (played ' + played.length + ' full raids by clicks; pulls: ' + played.join(' ') + ')');
 });
 

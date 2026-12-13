@@ -2,7 +2,7 @@
 // Breach raid: Monte Carlo runner. N random raids (Heat x layout x seeded crew roll x bot x one-raid bonus package),
 // all deterministic from --seed0, in well under a minute. Tables per Heat; --sweep reruns per lever value.
 //   node mc.js [--n 2000] [--heat 25,50] [--layout square,L] [--bots random,greedy,planner,smart] [--credits 7]
-//              [--seed0 1000] [--iters 8] [--sweep lever=a,b,c]
+//              [--seed0 1000] [--iters 8] [--fast] [--sweep lever=a,b,c]
 // --iters  = hill-climb steps per wave for the smart bot (the rollout-heavy one); lower = faster.
 // --sweep  = rerun the whole batch per value of a lever: LEVERS key (wallPerDefend), a dotted path into LEVERS
 //            (heatMult.50), or into UNITS / CLASSES (UNITS.B.hp). One compact table: held % per Heat and mean pulls.
@@ -10,15 +10,16 @@ const Sim = require('./sim.js');
 const Bots = require('./bots.js');
 
 function arg(name, def) { const i = process.argv.indexOf('--' + name); return i >= 0 ? process.argv[i + 1] : def; }
-const N = Number(arg('n', 2000));
+const FAST = process.argv.indexOf('--fast') >= 0;   // R6: the 28 x 28 board makes the bots slower; --fast = fewer raids, no random bot, a short hill-climb
+const N = Number(arg('n', FAST ? 240 : 2000));
 const HEATS = arg('heat') ? arg('heat').split(',').map(Number) : [25, 50, 75, 100];
 const LAYS = arg('layout') ? arg('layout').split(',') : Sim.layouts.ORDER;
-const BOTS = arg('bots') ? arg('bots').split(',') : Bots.BOTS;
+const BOTS = arg('bots') ? arg('bots').split(',') : FAST ? ['greedy', 'planner', 'smart'] : Bots.BOTS;
 const CREDITS = Number(arg('credits', Sim.LEVERS.creditsDefault));
 const SEED0 = Number(arg('seed0', 1000));
-Sim.LEVERS.smartIters = Number(arg('iters', 8));
+Sim.LEVERS.smartIters = Number(arg('iters', FAST ? 2 : 8));
 const CLASSES = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER', 'BOT'];
-const BONUS = ['bot', 'boost', 'car'];
+const BONUS = ['bot', 'boost', 'car', 'roadblock', 'slow'];
 
 function pad(s, n) { s = String(s); return s.length >= n ? s : s + ' '.repeat(n - s.length); }
 function lpad(s, n) { s = String(s); return s.length >= n ? s : ' '.repeat(n - s.length) + s; }
@@ -26,9 +27,9 @@ function pct(a, b) { return b ? (100 * a / b).toFixed(0) + '%' : '-'; }
 
 // every one-raid bonus package the raid credits can pay for (fixed order, so the pick is seeded)
 function packages(credits) {
-  const cost = { bot: Sim.LEVERS.botCost, boost: Sim.LEVERS.boostCost, car: Sim.LEVERS.carCost }, out = [];
-  for (let m = 0; m < 8; m++) {
-    const p = { bot: !!(m & 1), boost: !!(m & 2), car: !!(m & 4) };
+  const cost = { bot: Sim.LEVERS.botCost, boost: Sim.LEVERS.boostCost, car: Sim.LEVERS.toolCosts.car, roadblock: Sim.LEVERS.toolCosts.roadblock, slow: Sim.LEVERS.toolCosts.slow }, out = [];
+  for (let m = 0; m < 32; m++) {
+    const p = { bot: !!(m & 1), boost: !!(m & 2), car: !!(m & 4), roadblock: !!(m & 8), slow: !!(m & 16) };
     let c = 0; for (const b of BONUS) if (p[b]) c += cost[b];
     if (c <= credits) out.push(p);
   }
