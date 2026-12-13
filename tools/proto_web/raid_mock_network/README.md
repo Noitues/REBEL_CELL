@@ -1,0 +1,9 @@
+# Raid Mock G: Street Network (Dorfromantik)
+
+Open `index.html` in a browser (no server needed). Check without a browser: `node check.js [--log]` (about 10 s). Balance table: `node bal.js [N] [t]`.
+
+1. A 9x9 district. Two corp entries (CORP A, CORP B) on the top edge, the site door at the bottom. The corp always takes the shortest legal street route, drawn live as a yellow line per entry (dashed cyan where small units take an alley the big ones cannot). The panel shows each route's length.
+2. Each wave you hold 3 tiles and place 2: click a card, rotate with R, click a cell (hover shows the tile and the route it would give). STRAIGHT, CORNER, T-JUNCTION, PLAZA (every unit loses a tick), ALLEY (small units only), DEAD END (no way through, closes a street), OVERPASS (straight through, no turning). Replacing an old tile is allowed. A placement that would leave an entry with no route is refused with the reason (red X). Undo is U.
+3. Four operatives stand on rooftops (cells with no tile) beside the network and act on units within 1 tile: GUNNER (ATTACK), SAPPER (DEFEND, hits 2), FIXER (HEAL, mends operatives), HACKER (STATUS, stuns). Click an operative, then a highlighted rooftop. They move freely between waves; units hit them back, and a downed operative is out for 2 waves.
+4. Press Run wave (Space). Every number appears on the board where it happened and in the log, with its counter (x2 / x0.5): DEFEND > ATTACK > HEAL > STATUS > DEFEND. A unit that stands 2 ticks at the site door takes 1 of 8 intel; 0 = the site falls. Hold through 3 waves; the network carries over between waves.
+5. The point is leading the path past the rooftops: close a street so both entries merge, line the long stretch with operatives, and keep a route open. New raid deals a new tile order (seed shown).
