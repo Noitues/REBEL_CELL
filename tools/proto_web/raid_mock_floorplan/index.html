@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Raid Mock C: Floor Plan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0e14;--blk:#141a24;--ink:#e8edf5;--dim:#8c97aa;--A:#ff9a3c;--D:#4aa8ff;--H:#4be08a;--S:#c77dff;--bad:#ff5a6a;--ok:#4be08a;--star:#ffd23c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,Segoe UI,sans-serif}
+header{display:flex;gap:22px;align-items:center;padding:10px 16px;background:var(--blk);border-bottom:1px solid #2a3344;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.pip{display:inline-block;width:22px;height:22px;margin-right:4px;border:2px solid var(--D);border-radius:4px;vertical-align:middle}
+.pip.off{background:#3a1e26;border-color:var(--bad)}.pip.on{background:var(--D)}
+main{display:grid;grid-template-columns:640px 1fr;gap:12px;padding:12px 16px}
+.panel{background:var(--blk);border-radius:8px;padding:10px;margin-bottom:10px}.panel h3{margin:0 0 6px;font-size:14px}
+button{background:#243049;color:var(--ink);border:1px solid #3a4a6a;border-radius:5px;padding:4px 10px;cursor:pointer;font:inherit}
+button:hover{background:#31416a}button.pri{background:#2d6cdf;border-color:#5b95ff;font-weight:700}button:disabled{opacity:.4;cursor:default}
+.tray{display:flex;flex-direction:column;gap:6px}
+.pc{border:2px solid #3a455b;border-radius:8px;padding:5px 8px;background:#0f141d;cursor:grab;user-select:none;font-size:12.5px}
+.pc.A{border-color:var(--A)}.pc.D{border-color:var(--D)}.pc.H{border-color:var(--H)}.pc.S{border-color:var(--S)}
+.pc.sel{box-shadow:0 0 0 3px #fff8}.pc.rest{opacity:.4;cursor:default}.pc.on{opacity:.45}
+.pc b{font-size:13px}.pc small{color:var(--dim);display:block}
+#log{height:300px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace}#log div{padding:1px 4px}
+#log .hit{color:#e8edf5}#log .heal{color:var(--H)}#log .ko{color:var(--bad)}#log .intel{color:var(--star);font-weight:700}#log .end{color:#9fc4ff;font-weight:700}
+.legend{font-size:12px;color:var(--dim)}.legend b{color:var(--ink)}.big{font-size:20px;font-weight:800}.ok{color:var(--ok)}.bad{color:var(--bad)}.note{font-size:12px;color:var(--dim)}
+svg text{font-family:system-ui,Segoe UI,sans-serif}
+.cellx{cursor:pointer}
+</style></head><body>
+<header><h1>RAID MOCK C: FLOOR PLAN</h1>
+<div>Wave <span id="wv" class="big"></span>/3</div><div>Site intel <span id="pips"></span> <span class="note">(each card that reaches the core room pulls 1; 0 = site falls)</span></div>
+<div class="legend">Counter x2 / x0.5: <b style="color:var(--D)">DEFEND</b> &gt; <b style="color:var(--A)">ATTACK</b> &gt; <b style="color:var(--H)">HEAL</b> &gt; <b style="color:var(--S)">STATUS</b> &gt; <b style="color:var(--D)">DEFEND</b></div>
+<button id="reset" onclick="newGame()">New raid</button></header>
+<main>
+<div class="panel" style="padding:4px"><svg id="board" viewBox="0 0 640 680" width="632"></svg></div>
+<div>
+<div class="panel" id="ctl"></div>
+<div class="panel"><h3>Pieces</h3><div class="tray" id="tray"></div></div>
+<div class="panel"><h3>Hit log</h3><div id="log"></div></div>
+</div></main>
+<script src="floorplan_sim.js"></script>
+<script>
+var S = FloorSim, CELL = 64, BX = 28, BY = 176, CW = 58, CH = 46;
+var raid, plan, sel, selRot, phase, w, timer, speed, lastDrop, drag, hover, msg, downCell;
+var TCOL = { A: '#ff9a3c', D: '#4aa8ff', H: '#4be08a', S: '#c77dff' };
+var TGL = { A: 'ATK', D: 'DEF', H: 'HEAL', S: 'STAT' };
+
+function el(id) { return document.getElementById(id); }
+function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+function newGame() {
+  raid = S.newRaid(); plan = {}; sel = null; selRot = 0; phase = 'plan'; w = null; speed = 260; lastDrop = 0; drag = false; hover = null; msg = '';
+  stopTimer(); render();
+}
+// ---------- planning handlers (all take plain ids / indexes, no captured loop variables) ----------
+function grab(id) {
+  if (phase !== 'plan' || raid.resting.indexOf(id) >= 0) return;
+  if (plan[id]) { selRot = plan[id].rot; delete plan[id]; }
+  else if (sel !== id) selRot = 0;
+  sel = id; drag = true; msg = ''; render();
+}
+function rotateSel() { if (phase !== 'plan' || !sel) return; selRot = (selRot + 1) % 4; msg = ''; render(); }
+function removeSel() { if (phase !== 'plan' || !sel) return; delete plan[sel]; sel = null; render(); }
+function tryPlace(x, y) {
+  if (phase !== 'plan' || !sel) return false;
+  var p = { x: x, y: y, rot: selRot }, why = S.whyNot(sel, p, plan);
+  if (why) { msg = sel + ' cannot go there: ' + why + '.'; render(); return false; }
+  plan[sel] = p; sel = null; msg = ''; render(); return true;
+}
+function cellDown(x, y) {                           // mouse down on a placed piece picks it up (and starts a drag)
+  if (phase !== 'plan' || sel) return;
+  var o = S.ownerAt(plan, x, y, null); if (!o) return;
+  grab(o); downCell = [x, y];
+}
+function drop(x, y) {
+  if (!drag) return; drag = false; lastDrop = Date.now();
+  if (downCell && downCell[0] === x && downCell[1] === y) { downCell = null; return; }   // a plain click: keep it picked up
+  downCell = null; tryPlace(x, y);
+}
+function cellClick(x, y) {
+  if (Date.now() - lastDrop < 60) return;           // the click that follows a drop / pick-up
+  if (phase === 'plan' && sel) tryPlace(x, y);
+}
+function hov(x, y) { hover = [x, y]; if (phase === 'plan' && sel) renderGhost(); }
+function leaveBoard() { hover = null; if (phase === 'plan') renderGhost(); }
+function startWatch() {
+  if (phase !== 'plan') return;
+  if (!Object.keys(plan).length) { msg = 'Place at least one piece first.'; render(); return; }
+  try { w = S.startWave(raid, plan); } catch (e) { msg = String(e.message || e); render(); return; }
+  phase = 'watch'; sel = null; msg = ''; el('log').innerHTML = ''; render(); runTimer();
+}
+function runTimer() { stopTimer(); timer = setInterval(tickOnce, speed); }
+function setSpeed(ms) { speed = ms; if (phase === 'watch' && w && !w.over) runTimer(); render(); }
+function tickOnce() {
+  if (phase !== 'watch' || !w) return;
+  var evs = S.step(w); appendLog(evs);
+  if (w.over) { stopTimer(); phase = raid.over ? 'done' : 'between'; }
+  render();
+}
+function skipWave() { if (phase !== 'watch' || !w) return; while (!w.over) appendLog(S.step(w)); stopTimer(); phase = raid.over ? 'done' : 'between'; render(); }
+function nextWave() {
+  if (phase !== 'between') return;
+  raid.resting.forEach(function (id) { delete plan[id]; });
+  w = null; phase = 'plan'; msg = ''; render();
+}
+function appendLog(evs) {
+  var box = el('log'), h = '';
+  for (var i = 0; i < evs.length; i++) h += '<div class="' + evs[i].kind + '">' + evs[i].text + '</div>';
+  box.innerHTML = (box.innerHTML || '') + h; box.scrollTop = 1e9;
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'r' || e.key === 'R') rotateSel(); });
+
+// ---------- drawing ----------
+function cellPos(x, y) { return [BX + x * CELL, BY + y * CELL]; }
+function ctr(x, y) { var p = cellPos(x, y); return [p[0] + CELL / 2, p[1] + CELL / 2]; }
+function pieceCtr(p) { return ctr(p.cells[0][0], p.cells[0][1]); }
+function doorGeom(i) { // queue origin and growth direction (front card nearest the door)
+  var e = S.DOORS[i].entry, c = cellPos(e[0], e[1]);
+  if (i === 0) return { x: c[0] + (CELL - CW) / 2, y: c[1] - 8 - CH, dx: 0, dy: -(CH + 4), bx: c[0], by: c[1] - 8, bw: CELL, bh: 8 };
+  if (i === 1) return { x: c[0] + CELL + 8, y: c[1] + (CELL - CH) / 2, dx: CW + 4, dy: 0, bx: c[0] + CELL, by: c[1], bw: 8, bh: CELL };
+  return { x: c[0] + (CELL - CW) / 2, y: c[1] + CELL + 8, dx: 0, dy: CH + 4, bx: c[0], by: c[1] + CELL, bw: CELL, bh: 8 };
+}
+function bar(x, y, wd, frac, col, h) { frac = Math.max(0, Math.min(1, frac)); return '<rect x="' + x + '" y="' + y + '" width="' + wd + '" height="' + h + '" fill="#2a1a1f"/><rect x="' + x + '" y="' + y + '" width="' + (wd * frac) + '" height="' + h + '" fill="' + col + '"/>'; }
+function cardSvg(c, x, y, front, ec, tag) {
+  var col = TCOL[c.type], s = '<g>';
+  s += '<rect x="' + x + '" y="' + y + '" width="' + CW + '" height="' + CH + '" rx="5" fill="#0f141d" stroke="' + col + '" stroke-width="' + (front ? 3 : 1.5) + '"/>';
+  s += '<text x="' + (x + 4) + '" y="' + (y + 12) + '" font-size="11" font-weight="700" fill="#e8edf5">' + c.name + '</text>';
+  s += '<text x="' + (x + CW - 4) + '" y="' + (y + 12) + '" font-size="9" text-anchor="end" fill="' + col + '">' + TGL[c.type] + '</text>';
+  s += '<text x="' + (x + 4) + '" y="' + (y + 24) + '" font-size="10" fill="#e8edf5">' + Math.max(0, c.hp) + '/' + c.max + ' HP  d' + c.dmg + '</text>';
+  s += bar(x + 4, y + 28, CW - 8, c.hp / c.max, '#4be08a', 5);
+  if (front) s += bar(x + 4, y + 36, CW - 8, ec ? c.cdc / ec : 0, '#ffd23c', 5);
+  else s += '<text x="' + (x + 4) + '" y="' + (y + 42) + '" font-size="8.5" fill="#8c97aa">' + (c.id === 'medic' ? 'heals front' : 'waiting') + '</text>';
+  if (front && c.delay > 0) s += '<text x="' + (x + CW - 4) + '" y="' + (y + 24) + '" font-size="10" text-anchor="end" fill="#9fe3ff">frozen ' + c.delay + '</text>';
+  return s + '</g>';
+}
+function floorSvg() {
+  var s = '', x, y;
+  for (y = 0; y < S.H; y++) for (x = 0; x < S.W; x++) {
+    var ch = S.GRID[y].charAt(x); if (ch === '.') continue;
+    var p = cellPos(x, y);
+    s += '<rect class="cellx" x="' + p[0] + '" y="' + p[1] + '" width="' + CELL + '" height="' + CELL + '" fill="' + (ch === 'C' ? '#3a2a12' : '#1b2331') + '" stroke="#2f3a50"' +
+      ' onmousedown="cellDown(' + x + ',' + y + ')" onmousemove="hov(' + x + ',' + y + ')" onmouseup="drop(' + x + ',' + y + ')" onclick="cellClick(' + x + ',' + y + ')"/>';
+    if (ch === 'C') s += '<text x="' + (p[0] + 32) + '" y="' + (p[1] + 28) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23c" pointer-events="none">CORE</text><text x="' + (p[0] + 32) + '" y="' + (p[1] + 42) + '" text-anchor="middle" font-size="9" fill="#a88a4a" pointer-events="none">intel</text>';
+  }
+  return s;
+}
+function doorsSvg(live) {
+  var s = '';
+  for (var i = 0; i < 3; i++) {
+    var g = doorGeom(i), d = S.DOORS[i], dr = live ? w.doors[i] : null;
+    s += '<rect x="' + g.bx + '" y="' + g.by + '" width="' + g.bw + '" height="' + g.bh + '" fill="#ff5a6a" opacity=".85" pointer-events="none"/>';
+    var lx = i === 1 ? g.x : g.x - 2, ly = i === 0 ? BY - 8 - 3 * (CH + 4) - 2 : i === 1 ? BY + 3 * CELL - 4 : BY + S.H * CELL + 8 + 3 * (CH + 4) + 12;
+    if (i === 1) { lx = BX + S.W * CELL + 10; ly = BY + 3 * CELL - 6; }
+    s += '<text x="' + lx + '" y="' + ly + '" font-size="11" font-weight="700" fill="#ff5a6a" pointer-events="none">' + d.name.toUpperCase() + '</text>';
+    var q = dr ? dr.queue : S.startWave(raid, {}).doors[i].queue, ec;
+    for (var k = 0; k < q.length && k < 4; k++) {
+      ec = (dr && k === 0) ? (dr.slowed ? Math.ceil(q[0].cd * 1.5) : q[0].cd) : 0;
+      s += cardSvg(q[k], g.x + g.dx * k, g.y + g.dy * k, k === 0, ec);
+    }
+    if (dr && q.length) { // breach bar on the entry cell edge
+      var e = d.entry, c = cellPos(e[0], e[1]), frac = dr.bar / (S.BREACH * 3);
+      s += bar(c[0] + 4, c[1] + CELL - 8, CELL - 8, frac, '#ff5a6a', 6);
+      s += '<text x="' + (c[0] + 32) + '" y="' + (c[1] + CELL - 12) + '" font-size="9" text-anchor="middle" fill="#fff" pointer-events="none">' + (dr.blocked ? 'BLOCKED: slow' : 'BREACH') + (dr.slowed ? ' / JAMMED' : '') + '</text>';
+    }
+  }
+  return s;
+}
+function piecesSvg(live) {
+  var s = '', ids = S.ORDER, i, k;
+  for (i = 0; i < ids.length; i++) {
+    var id = ids[i], p = live ? w.byId[id] : (plan[id] ? S.placed(id, plan[id]) : null); if (!p) continue;
+    var cells = p.cells, P = S.PIECES[id], col = TCOL[P.type], dead = live && !p.alive;
+    for (k = 0; k < cells.length; k++) {
+      var c = cellPos(cells[k][0], cells[k][1]);
+      s += '<rect x="' + (c[0] + 2) + '" y="' + (c[1] + 2) + '" width="' + (CELL - 4) + '" height="' + (CELL - 4) + '" rx="6" fill="' + col + '" fill-opacity="' + (dead ? .08 : .3) + '" stroke="' + col + '" stroke-width="2" pointer-events="none"/>';
+    }
+    var f = cellPos(cells[0][0], cells[0][1]);
+    s += '<text x="' + (f[0] + 6) + '" y="' + (f[1] + 16) + '" font-size="10.5" font-weight="800" fill="#fff" pointer-events="none">' + id + '</text>';
+    s += '<text x="' + (f[0] + 6) + '" y="' + (f[1] + 28) + '" font-size="9" fill="' + col + '" pointer-events="none">' + TGL[P.type] + (P.kind === 'gear' ? ' gear' : '') + '</text>';
+    if (live) {
+      s += '<text x="' + (f[0] + 6) + '" y="' + (f[1] + 40) + '" font-size="10" fill="#fff" pointer-events="none">' + Math.max(0, p.hp) + '/' + p.max + ' HP</text>';
+      s += bar(f[0] + 6, f[1] + 44, CELL - 14, p.hp / p.max, '#4be08a', 5);
+      if (p.cd > 0) s += bar(f[0] + 6, f[1] + 52, CELL - 14, p.alive ? p.cdc / S.effCd(p) : 0, '#ffd23c', 5);
+      if (dead) s += '<text x="' + (f[0] + 32) + '" y="' + (f[1] + 34) + '" font-size="22" text-anchor="middle" fill="#ff5a6a" pointer-events="none">X</text>';
+    }
+  }
+  return s;
+}
+function starsSvg() {
+  var s = '', L = S.links(live() ? w.plan : plan), i;
+  for (i = 0; i < L.length; i++) {
+    var l = L[i], a = ctr(l.c[0], l.c[1]), dx = S.DIRS[l.d][0], dy = S.DIRS[l.d][1];
+    var ex = a[0] + dx * CELL / 2, ey = a[1] + dy * CELL / 2;
+    if (l.active) {
+      s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + (a[0] + dx * CELL) + '" y2="' + (a[1] + dy * CELL) + '" stroke="#ffd23c" stroke-width="3" stroke-dasharray="5 3" pointer-events="none"/>';
+      s += '<text x="' + ex + '" y="' + (ey + 6) + '" font-size="20" text-anchor="middle" fill="#ffd23c" stroke="#000" stroke-width=".6" pointer-events="none">&#9733;</text>';
+      s += '<text x="' + (a[0] + dx * CELL) + '" y="' + (a[1] + dy * CELL + 24) + '" font-size="9.5" font-weight="700" text-anchor="middle" fill="#ffd23c" stroke="#000" stroke-width=".4" pointer-events="none">' + starLabel(l.fx) + '</text>';
+    } else {
+      s += '<text x="' + ex + '" y="' + (ey + 6) + '" font-size="17" text-anchor="middle" fill="#8a7a3a" pointer-events="none">&#9734;</text>';
+    }
+  }
+  return s;
+}
+function starLabel(fx) { return { dmg: '+1 dmg', hp: '+4 HP', regen: 'regen', haste: 'cd -1', armor: '-1 hit' }[fx]; }
+function live() { return !!(w && (phase === 'watch' || phase === 'between' || phase === 'done')); }
+function beamsAndFloats() {
+  if (!live()) return '';
+  var s = '', i, e, a, b, pos = {}, tk = w.tick;
+  for (i = 0; i < 3; i++) { var g = doorGeom(i); w.doors[i].queue.forEach(function (c, k) { pos['c' + c.uid] = [g.x + g.dx * k + CW / 2, g.y + g.dy * k + CH / 2]; }); }
+  function where(ref, door) {
+    if (pos[ref]) return pos[ref];
+    if (ref && ref.charAt(0) !== 'c' && w.byId[ref]) return pieceCtr(w.byId[ref]);
+    if (door !== undefined) { var g = doorGeom(door); return [g.x + CW / 2, g.y + CH / 2]; }
+    return null;
+  }
+  for (i = w.events.length - 1; i >= 0; i--) {
+    e = w.events[i]; if (e.t < tk - 2) break;
+    if (e.kind !== 'hit' && e.kind !== 'heal') continue;
+    var age = tk - e.t; a = where(e.src, e.door); b = where(e.dst, e.door); if (!b) continue;
+    if (a && age === 0 && e.kind === 'hit') s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (e.team === 'op' ? '#7fd1ff' : '#ff7a8a') + '" stroke-width="2.5" opacity=".8" pointer-events="none"/>';
+    var txt = (e.kind === 'heal' ? '+' : '-') + e.n + (e.mult === 2 ? ' x2' : e.mult === 0.5 ? ' x0.5' : '');
+    s += '<text x="' + b[0] + '" y="' + (b[1] - 6 - age * 12) + '" font-size="22" font-weight="900" text-anchor="middle" fill="' + (e.kind === 'heal' ? '#4be08a' : e.mult === 2 ? '#ffd23c' : '#fff') + '" stroke="#000" stroke-width="3" paint-order="stroke" opacity="' + (1 - age * .3) + '" pointer-events="none">' + txt + '</text>';
+  }
+  return s;
+}
+function ghostSvg() {
+  if (phase !== 'plan' || !sel || !hover) return '';
+  var p = { x: hover[0], y: hover[1], rot: selRot }, why = S.whyNot(sel, p, plan), pl = S.placed(sel, p), s = '', k;
+  for (k = 0; k < pl.cells.length; k++) { var c = cellPos(pl.cells[k][0], pl.cells[k][1]);
+    s += '<rect x="' + c[0] + '" y="' + c[1] + '" width="' + CELL + '" height="' + CELL + '" fill="' + (why ? '#ff5a6a' : '#ffffff') + '" opacity=".28" pointer-events="none"/>'; }
+  for (k = 0; k < pl.stars.length; k++) { var st = pl.stars[k], a = ctr(st.c[0], st.c[1]);
+    s += '<text x="' + (a[0] + S.DIRS[st.d][0] * CELL / 2) + '" y="' + (a[1] + S.DIRS[st.d][1] * CELL / 2 + 6) + '" font-size="18" text-anchor="middle" fill="#ffd23c" pointer-events="none">&#9733;</text>'; }
+  return s;
+}
+function renderGhost() { var g = el('ghost'); if (g) g.innerHTML = ghostSvg(); }
+function render() {
+  var lv = live();
+  el('board').innerHTML = floorSvg() + (lv ? '' : '') + piecesSvg(lv) + starsSvg() + doorsSvg(lv) + beamsAndFloats() + '<g id="ghost">' + ghostSvg() + '</g>';
+  el('wv').textContent = String(Math.min(raid.wave + (phase === 'watch' ? 1 : (phase === 'plan' ? 1 : 0)), 3) || 1);
+  var pips = ''; for (var i = 0; i < S.HQ_START; i++) pips += '<span class="pip ' + (i < raid.hq ? 'on' : 'off') + '"></span>';
+  el('pips').innerHTML = pips;
+  renderTray(); renderCtl();
+}
+function renderTray() {
+  var h = '';
+  for (var i = 0; i < S.ORDER.length; i++) {
+    var id = S.ORDER[i], P = S.PIECES[id], rest = raid.resting.indexOf(id) >= 0, st = P.stars.map(function (x) { return S.FX[x.fx]; }).join('; ');
+    var cls = 'pc ' + P.type + (sel === id ? ' sel' : '') + (rest ? ' rest' : '') + (plan[id] ? ' on' : '');
+    h += '<div class="' + cls + '" onmousedown="grab(\'' + id + '\')"><b>' + id + '</b> <span style="color:' + TCOL[P.type] + '">' + S.TYPE_NAME[P.type] + '</span> ' + P.kind + ' &middot; ' + P.cells.length + ' cell' + (P.cells.length > 1 ? 's' : '') +
+      ' &middot; ' + P.hp + ' HP' + (P.dmg ? ' &middot; dmg ' + P.dmg : '') + (P.cd ? ' &middot; every ' + P.cd + ' ticks' : '') + (rest ? ' &middot; <span class="bad">RESTING</span>' : '') + (plan[id] ? ' &middot; placed' : '') +
+      '<small>' + P.ability + '</small><small>&#9733; ' + (st ? 'star: ' + st : 'no star') + '</small></div>';
+  }
+  el('tray').innerHTML = h;
+}
+function renderCtl() {
+  var h = '';
+  if (phase === 'plan') {
+    h += '<h3>PLAN wave ' + (raid.wave + 1) + ': arrange the floor</h3><div class="note">Drag a piece onto the plan, or click a piece then a cell. R rotates. Stars (&#9733;) buff the piece they touch. Pieces standing on a door\'s entry cell slow the breach to a third. Corp cards shown at each door are this wave\'s queues.</div>';
+    h += '<div style="margin:6px 0"><button onclick="rotateSel()"' + (sel ? '' : ' disabled') + '>Rotate (R)</button> <button onclick="removeSel()"' + (sel ? '' : ' disabled') + '>Unplace</button> ' +
+      '<button class="pri" onclick="startWatch()">Start watch</button></div>';
+    h += '<div class="note">Selected: <b>' + (sel || 'none') + '</b>' + (sel ? ' (rotation ' + selRot * 90 + ' deg)' : '') + '</div>';
+    if (raid.resting.length) h += '<div class="bad">Resting this wave: ' + raid.resting.join(', ') + '</div>';
+    if (msg) h += '<div class="bad">' + msg + '</div>';
+  } else if (phase === 'watch') {
+    h += '<h3>WATCH wave ' + (raid.wave + 1) + ' &middot; tick ' + w.tick + '</h3><div class="note">Yellow bars = cooldown filling; green = HP; red = breach progress. Every hit shows its number.</div>' +
+      '<div style="margin:6px 0"><button onclick="setSpeed(520)">Slow</button> <button onclick="setSpeed(260)">Normal</button> <button onclick="setSpeed(70)">Fast</button> <button onclick="tickOnce()">Step</button> <button class="pri" onclick="skipWave()">Skip</button></div>';
+  } else if (phase === 'between') {
+    var hs = raid.history[raid.history.length - 1];
+    h += '<h3>Wave ' + hs.wave + ' done</h3><div>Intel lost this wave: <b class="' + (hs.intelLost ? 'bad' : 'ok') + '">' + hs.intelLost + '</b> &middot; ticks ' + hs.ticks + '</div><div>Knocked out (rest next wave): ' + (hs.ko.join(', ') || 'none') + '</div>' +
+      '<div style="margin:6px 0"><button class="pri" onclick="nextWave()">Rearrange for wave ' + (raid.wave + 1) + '</button></div>';
+  } else {
+    h += '<h3 class="' + (raid.won ? 'ok' : 'bad') + '">' + (raid.won ? 'SITE HELD' : 'SITE FALLS') + ' &middot; intel ' + raid.hq + '/' + S.HQ_START + '</h3><div class="note">' + raid.history.map(function (x) { return 'W' + x.wave + ': -' + x.intelLost; }).join(' &middot; ') + '</div><div style="margin:6px 0"><button class="pri" onclick="newGame()">New raid</button></div>';
+  }
+  el('ctl').innerHTML = h;
+}
+newGame();
+</script></body></html>
