@@ -43,7 +43,7 @@
     jammerHaywireHeat: 75,   // from this Heat the Jammer applies HAYWIRE instead of JAM
     multiSpotHeat: 50,     // from this Heat each wave's routes end at 2 or more different intel spots
     roadsPerWave: { 25: 1, 50: 2, 75: 2, 100: 3 },   // R6: entries (approach roads) each wave uses, 1 to 3, drawn from the layout's entries
-    heatMult: { 25: 3.3, 50: 2.6, 75: 5.8, 100: 5 },   // R7 (BR8): retuned for counters + synergies + the bigger waves, to the designer targets (smart bot, own bonuses: ~75 % held at Heat 25 / 50, ~60 % at 75 / 100). Was 1.0 / 0.9 / 2.05 / 3.5 (R5)
+    heatMult: { 25: 3.5, 50: 2.8, 75: 5.8, 100: 5.6 },   // R7 (BR8): retuned for counters + synergies + the bigger waves, to the designer targets (smart bot, own bonuses: ~75 % held at Heat 25 / 50, ~60 % at 75 / 100). Was 1.0 / 0.9 / 2.05 / 3.5 (R5)
     waveMult: { 25: [1, 1, 1.1], 50: [1.3, 1.5, 1.4], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
     soloNeedsAttack: true,   // R7: with one defender the FIXER (no ATTACK piece below level 3) sits out and the next class defends

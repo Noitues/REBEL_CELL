@@ -38,8 +38,10 @@ function packages(credits) {
 }
 
 function runOne(i) {
-  const heat = HEATS[i % HEATS.length], layout = LAYS[Math.floor(i / HEATS.length) % LAYS.length];
-  const bot = BOTS[Math.floor(i / (HEATS.length * LAYS.length)) % BOTS.length], seed = SEED0 + i;
+  // R7: the bots are PAIRED: raid j of every bot has the same Heat, layout, seed (crew roll) and package, so held % differences are the bot's
+  const per = Math.max(HEATS.length * LAYS.length, Math.floor(N / BOTS.length)), j = i % per;
+  const heat = HEATS[j % HEATS.length], layout = LAYS[Math.floor(j / HEATS.length) % LAYS.length];
+  const bot = BOTS[Math.min(BOTS.length - 1, Math.floor(i / per))], seed = SEED0 + j;
   const rng = Sim.mulberry32(seed * 31 + heat);
   const pk = packages(CREDITS), pkg = pk[Math.floor(rng() * pk.length)];
   const S = Sim.newRaid({ heat: heat, layout: layout, seed: seed, credits: CREDITS });
