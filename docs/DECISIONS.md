@@ -20436,3 +20436,12 @@ board with funnel tools, and placement freedom.
   COVER with link lines; counter-themed waves, heatMult 3.5 / 2.8 / 5.8 / 5.6, Heat 25 waves 5/6/7; retreat clock
   56/60/64 (longer routes). Best bot / planner clean holds 77/75, 73/68, 61/50, 58/45 %, falls 1-8 %. Prototype-only
   crew-roll default: a lone FIXER (no ATTACK below level 3) is not rolled as the single Heat 25 defender.
+
+## 2026-12-12: Designer played Breach v10: back to the drawing board (feedback, no ruling yet)
+- "Still hard. Cant beat heat 25. I still dont understand what I am doing, why damage is or isnt done. I dont know how
+  to fix this besides returning to the drawing board."
+- "Might just make it a tower defense, but i just dont want that."
+- "I really like the auto battler of guildrun, but maybe that idea just doesnt translate here."
+- "Could do something more like an Into the breach style but mixed with tower defense ... My worry with this, is it
+  becomes its own huge game, and now we have two 75 percent games glued together."
+- Asked for other ideas. The Breach grid prototype is on hold pending the new direction.
