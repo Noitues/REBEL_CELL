@@ -6636,3 +6636,12 @@ Port RAR2 (capture D:/rc_tmp/rar2/busy_edge.png) asked two calls:
 2. Zine faces (DRAIN): the emblems cover most of the band. Default: when less than 40 % of the band stays visible
    under the art layers, draw that face's band ABOVE the art (still clipped to the border band), so the tier shows; the
    art loses only its outer edge.
+
+## 2026-12-12 Designer: rim-ring rarity rejected; new concepts (NF51)
+Designer's words (after the RAR2 loot-face captures, D:/rc_tmp/rar2/busy_edge.png):
+> Oof the rarity looks super rough and bad. Lets do a different approach entirely instead of the rim ring. Give me new concepts for it
+
+- The rim band / ring approach for rarity (NF47-NF50, RAR1, RAR2) is rejected. The port holds further rarity work
+  (no RAR3); what is merged stays until a replacement is chosen.
+- NF51: new rarity concepts that do not use a ring along the sticker's rim. Rules that still hold: stickers never go
+  holo, no outline on a sticker, the tier must read at a glance on every body colour and every sticker shape.
