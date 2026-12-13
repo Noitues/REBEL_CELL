@@ -7,9 +7,15 @@ const Sim = require('./sim.js');
 const Bots = require('./bots.js');
 const key = Sim.key, cheb = Sim.cheb;
 const results = [];
+// R7 (BR8): these R1-R6 checks pin exact damage numbers of the pre-counter rules, so they run with the counter cycle switched off
+// (counterWin = counterLose = 1); the R7 checks below and every whole-raid check run with the real levers.
+const LEGACY_NUMBERS = ['status THORNS', 'DEFEND wall blocks', 'R5 lane change', 'R5 two DEFEND', 're-place keeps damage', 'a broken stack returns'];
 function check(name, fn) {
+  const L = Sim.LEVERS, w = L.counterWin, l = L.counterLose;
+  if (LEGACY_NUMBERS.some(function (p) { return name.indexOf(p) === 0; })) { L.counterWin = 1; L.counterLose = 1; }
   try { fn(); results.push([name, true, '']); console.log('PASS  ' + name); }
   catch (e) { results.push([name, false, e.message]); console.log('FAIL  ' + name + '\n        ' + e.message); }
+  L.counterWin = w; L.counterLose = l;
 }
 function ok(c, msg) { if (!c) throw new Error(msg || 'assertion failed'); }
 function eq(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
@@ -1057,7 +1063,135 @@ check('page smoke: index.html script runs against a stub DOM and a full raid at 
     ok(lit, 'car cell lit'); U.cell(lit[0], lit[1]);
     ok(T0.tools.length === 1 && T0.tools[0].kind === 'car' && eq(T0.tools[0].cell, lit), 'car click placed the car');
   }
+  // R7 page items (BR8): counter icons on stacks and units, per-road counter panel, synergy link lines
+  {
+    el('heat').value = '100'; el('layout').value = 'square'; el('seed').value = '5'; el('credits').value = '7'; el('fast').checked = true; U.newRaid();
+    const S7 = U.state();
+    ok(/data-counters="[A-Z]"/.test(el('wave').innerHTML) && /incoming types:/.test(el('wave').innerHTML) && /countered by:/.test(el('wave').innerHTML), 'the per-road panel shows the incoming types and which of your types counter them');
+    ok(/data-counter-type="(ATTACK|DEFEND|HEAL|STATUS)"/.test(el('wave').innerHTML), 'the panel names the countering types');
+    ok(/data-utype="[A-Z]+"[^>]*>[A-Z]+ \(weak to/.test(el('wave').innerHTML), 'every listed unit shows its type and what it is weak to');
+    // a gunner ATTACK stack beside a sapper DEFEND stack: COVER link line; a stack alone: icons only
+    const gs = S7.stacks.find(function (s) { const o = Sim.opById(S7, s.op); return o.cls === 'GUNNER' && s.pieces.ATTACK; }), ss = S7.stacks.find(function (s) { const o = Sim.opById(S7, s.op); return o.cls === 'SAPPER' && s.pieces.DEFEND; });
+    ok(gs && ss, 'heat 100 crew has a gunner ATTACK stack and a sapper DEFEND stack');
+    gs.cell = [10, 10]; ss.cell = [11, 11]; U.deselect();
+    const bh = el('board').innerHTML;
+    ok(/data-counter="stack /.test(bh) && /data-weak="[A-Z]+"/.test(bh) && /data-type="ATTACK"/.test(bh), 'counter icons drawn on the placed stacks (own types, and the type that counters them)');
+    ok(/data-syn="COVER" data-a="[^"]+" data-b="[^"]+"/.test(bh), 'a synergy link line is drawn between the two stacks while the synergy is active');
+    ok(/data-synergies="[1-9]/.test(el('wave').innerHTML) && /COVER/.test(el('wave').innerHTML), 'the panel lists the active synergy');
+    ss.cell = [20, 20]; U.deselect();
+    ok(!/data-syn="COVER"/.test(el('board').innerHTML), 'the link line goes when the stacks are apart');
+  }
   console.log('        (played ' + played.length + ' full raids by clicks; pulls: ' + played.join(' ') + ')');
+});
+
+// ---------------------------------------------------------------- R7 (BR8): counters, synergies, waves
+check('R7 item 1: the counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND: x2 to the type it beats, x0.5 to the type that beats it, blended targets take the best for the attacker, bosses neutral', function () {
+  const T = Sim.TYPES, L = Sim.LEVERS;
+  ok(L.counterWin === 2 && L.counterLose === 0.5, 'levers x2 / x0.5');
+  ok(Sim.BEATS.DEFEND === 'ATTACK' && Sim.BEATS.ATTACK === 'HEAL' && Sim.BEATS.HEAL === 'STATUS' && Sim.BEATS.STATUS === 'DEFEND', 'the cycle');
+  for (const a of T) {
+    ok(Sim.counterOf(Sim.BEATS[a]) === a, 'counterOf is the inverse of BEATS for ' + a);
+    ok(T.filter(function (b) { return Sim.BEATS[a] === b; }).length === 1 && T.filter(function (b) { return Sim.BEATS[b] === a; }).length === 1, a + ' beats one type and loses to one');
+    for (const b of T) {
+      const want = Sim.BEATS[a] === b ? 2 : Sim.BEATS[b] === a ? 0.5 : 1;
+      ok(Sim.counterMult(a, [b]) === want, a + ' on ' + b + ' = x' + want + ', got ' + Sim.counterMult(a, [b]));
+    }
+  }
+  ok(Sim.counterMult('ATTACK', ['ATTACK', 'DEFEND']) === 1, 'blended target: best for the attacker (ATTACK on ATTACK+DEFEND = x1, not x0.5)');
+  ok(Sim.counterMult('STATUS', ['ATTACK', 'DEFEND']) === 2, 'blended target: STATUS beats the DEFEND half, x2');
+  ok(Sim.counterMult('ATTACK', ['DEFEND', 'STATUS']) === 0.5 || Sim.counterMult('ATTACK', ['DEFEND', 'STATUS']) === 1, 'blended: never above the best');
+  ok(Sim.counterMult(null, ['ATTACK']) === 1 && Sim.counterMult('ATTACK', null) === 1, 'the boss is neutral as attacker and as target');
+  ok(Sim.scaleHit(1, 'ATTACK', ['DEFEND']) === 1 && Sim.scaleHit(3, 'ATTACK', ['DEFEND']) === 2 && Sim.scaleHit(3, 'DEFEND', ['ATTACK']) === 6, 'scaled damage is rounded, at least 1');
+  // the same numbers in the rules: an ATTACK stack hits a Medic (HEAL) for double and a Shield (DEFEND) for half; a Breacher hits a DEFEND stack for half
+  function withWave(str, fn) { const old = Sim.HEATS[25].waves[0]; Sim.HEATS[25].waves[0] = str; try { return fn(); } finally { Sim.HEATS[25].waves[0] = old; } }
+  const D = L.attackDmg;
+  const firstHit = function (r) { return Number((/o1a hits u1 (\d+) /.exec(r.log.find(function (l) { return /o1a hits u1 /.test(l); })) || [0, 0])[1]); };
+  const hm = withWave('M', function () { return firstHit(run(scen('square', 25, atk))); });
+  const hb = withWave('B', function () { return firstHit(run(scen('square', 25, atk))); });
+  const hs = withWave('S', function () { return firstHit(run(scen('square', 25, atk))); });
+  ok(hb === D, 'ATTACK on a Breacher = ' + D + ', got ' + hb);
+  ok(hm === D * 2, 'ATTACK on a Medic (HEAL) = x2 = ' + D * 2 + ', got ' + hm);
+  ok(hs === Math.max(1, Math.round(D * 0.5) - Sim.UNITS.S.armor), 'ATTACK on a Shield (DEFEND) = x0.5 before armor, got ' + hs);
+  ok(Sim.scaleHit(2, 'ATTACK', Sim.stackTypes({ pieces: { DEFEND: 1 } })) === 1 && Sim.scaleHit(2, 'ATTACK', Sim.stackTypes({ pieces: { ATTACK: 1 } })) === 2 && Sim.scaleHit(2, 'ATTACK', Sim.stackTypes({ pieces: { HEAL: 1 } })) === 4, 'a Breacher hit: DEFEND stack x0.5, ATTACK stack x1, HEAL stack x2');
+});
+check('R7 item 1b: preview == result: the per-road counters match the incoming types, and the counter icons carry the same table (every Heat, wave, layout)', function () {
+  for (const heat of HEATS) for (const layout of LAYS) {
+    const S = Sim.newRaid({ heat: heat, layout: layout, seed: 6 });
+    for (let w = 0; w < 3; w++) {
+      const rs = Sim.roadStats(S, w), plan = Sim.wavePlan(S, w);
+      for (const r of rs) {
+        const mix = { ATTACK: 0, DEFEND: 0, HEAL: 0, STATUS: 0 };
+        for (const u of plan) if (u.road === r.road && u.kind !== 'X') for (const t of Sim.UNITS[u.kind].types) mix[t]++;
+        for (const t of Sim.TYPES) {
+          ok(r.mix[t] === mix[t], 'mix ' + t + ' on road ' + r.road);
+          ok(r.counters[t].beats === mix[Sim.BEATS[t]] && r.counters[t].beaten === mix[Sim.counterOf(t)], 'counters of ' + t + ' on road ' + r.road + ' heat ' + heat + ' wave ' + w);
+        }
+      }
+    }
+  }
+});
+check('R7 item 2: five cross-operative synergies (WALLS, MARKSHOT, MEND, LONGSTATUS, COVER) are active only within synRange, change the numbers, and come with a link for the page', function () {
+  const L = Sim.LEVERS, R = L.synRange;
+  ok(Sim.SYN_IDS.length === 5 && Sim.SYN_IDS.every(function (id) { return Sim.SYN_INFO[id]; }), 'five synergies with a description each');
+  const links = function (S) { Sim.computeEff(S); return S.links.map(function (l) { return l.id; }); };
+  // WALLS: two SAPPER walls within range add synWallPct of the partner's wall max; apart nothing
+  const wall = function (x2) { return scen('square', 25, [{ cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [1, 2] }, { cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [x2, 2] }]); };
+  let S = wall(1 + R);
+  ok(links(S).join() === 'WALLS' && S.stacks[0].eff.wallMax === L.wallPerDefend + Math.round(L.wallPerDefend * L.synWallPct / 100) && S.stacks[1].eff.wallMax === S.stacks[0].eff.wallMax, 'WALLS +50% each, got ' + S.stacks[0].eff.wallMax);
+  S = wall(2 + R); ok(links(S).length === 0 && S.stacks[0].eff.wallMax === L.wallPerDefend, 'apart: no link, wall max unchanged');
+  const a = wall(1 + R); Sim.computeEff(a); ok(eq(a.links[0].from, [1, 2]) && eq(a.links[0].to, [1 + R, 2]) && a.links[0].a === 'o1a' && a.links[0].b === 'o2a', 'the link names both stacks and their cells (the page draws it)');
+  // MARKSHOT: a HACKER STATUS stack beside a GUNNER ATTACK stack: the status also applies MARK, the next ATTACK hit deals +synMark
+  const ms = function (x2) { return scen('square', 25, [{ cls: 'HACKER', pieces: { STATUS: 1 }, cell: [1, 2] }, { cls: 'GUNNER', pieces: { ATTACK: 1 }, cell: [x2, 2] }]); };
+  S = ms(2); ok(links(S).join() === 'MARKSHOT' && S.stacks[0].eff.synMark === L.synMark, 'MARKSHOT link and mark size');
+  const rm = run(ms(2)), r0 = run(ms(2 + R));
+  ok(rm.log.some(function (l) { return / MARK 2 on u\d+/.test(l); }) && !r0.log.some(function (l) { return / MARK 2 on u/.test(l); }), 'the status applies MARK only when the stacks are linked');
+  ok(rm.log.some(function (l) { return /o2a hits u\d+ 5 /.test(l); }), 'the ATTACK hit that consumes the MARK deals ' + (L.attackDmg + L.synMark) + ': ' + rm.log.filter(function (l) { return /o2a hits/.test(l); }).slice(0, 4).join(' | '));
+  // MEND: a FIXER HEAL stack beside any stack: its heals refill walls, the other stack's wall regrows synFixRegen more per tick
+  const md = function (x2) { return scen('square', 25, [{ cls: 'FIXER', pieces: { HEAL: 1 }, cell: [1, 2] }, { cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [x2, 2] }]); };
+  S = md(2); ok(links(S).join() === 'MEND' && S.stacks[1].eff.regenBonus === L.synFixRegen && S.stacks[0].eff.healsWalls === true, 'MEND link, regen bonus and healsWalls');
+  S = md(2 + R); ok(links(S).length === 0 && S.stacks[1].eff.regenBonus === 0, 'apart: nothing');
+  // LONGSTATUS: two HACKER STATUS stacks: timed statuses last longer
+  const ls = function (x2) { return scen('square', 25, [{ cls: 'HACKER', pieces: { STATUS: 1 }, cell: [1, 2] }, { cls: 'HACKER', pieces: { STATUS: 1 }, cell: [x2, 2] }]); };
+  S = ls(2); ok(links(S).join() === 'LONGSTATUS' && S.stacks[0].eff.durBonus === L.synDurBonus && S.stacks[1].eff.durBonus === L.synDurBonus, 'LONGSTATUS link and duration bonus');
+  S = ls(2 + R); ok(links(S).length === 0 && S.stacks[0].eff.durBonus === 0, 'apart: nothing');
+  // COVER: a GUNNER ATTACK stack beside a SAPPER wall: +synCover per hit while that wall is up
+  const cv = function (x2) { return scen('square', 25, [{ cls: 'GUNNER', pieces: { ATTACK: 1 }, cell: [1, 2] }, { cls: 'SAPPER', pieces: { DEFEND: 1 }, cell: [x2, 2] }]); };
+  S = cv(2); ok(links(S).join() === 'COVER' && S.stacks[0].eff.cover === true, 'COVER link');
+  const rc = run(cv(2)), rn = run(cv(2 + R));
+  const hit1 = function (r) { const l = r.log.find(function (q) { return /o1a hits u\d+ \d+ /.test(q); }); return l ? Number(/hits u\d+ (\d+) /.exec(l)[1]) : 0; };
+  ok(hit1(rc) === L.attackDmg + L.synCover && hit1(rn) === L.attackDmg, 'COVER adds ' + L.synCover + ' per hit only when linked: ' + hit1(rc) + ' vs ' + hit1(rn));
+  // not linked by the wrong classes or a broken / unplaced stack
+  S = scen('square', 25, [{ cls: 'GUNNER', pieces: { ATTACK: 1 }, cell: [1, 2] }, { cls: 'GUNNER', pieces: { ATTACK: 1 }, cell: [2, 2] }]); ok(links(S).length === 0, 'two gunners: no synergy');
+  S = cv(2); S.stacks[1].out = true; ok(links(S).length === 0, 'a broken stack gives no link');
+  // determinism: the same state gives the same links, and the links in the wave result equal the preview
+  S = ms(2); const pre = JSON.stringify(Sim.synLinks(S)); const res = Sim.playWave(Sim.clone(S), false); ok(pre === JSON.stringify(Sim.synLinks(S)) && JSON.stringify(res.links.map(function (l) { return l.id; })) === JSON.stringify(Sim.synLinks(S).map(function (l) { return l.id; })), 'preview links == the links the wave used');
+});
+check('R7 item 2b: the smart bot reaches synergies in real raids (it moves stacks beside each other when the rollout likes it), and a raid records which were active', function () {
+  Sim.LEVERS.smartIters = 2;
+  const seen = {}; let n = 0, held = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const S = Sim.newRaid({ heat: 75, layout: LAYS[seed % 4], seed: seed });
+    Bots.playRaid(S, 'smart', Sim.mulberry32(seed), {}, {});
+    n++; if (S.result.held) held++;
+    for (const k of Object.keys(S.synSeen || {})) { ok(Sim.SYN_IDS.indexOf(k) >= 0, 'unknown synergy ' + k); seen[k] = (seen[k] || 0) + 1; }
+  }
+  ok(Object.keys(seen).length >= 2, 'at least two different synergies were active over ' + n + ' smart raids at Heat 75: ' + JSON.stringify(seen));
+});
+check('R7 item 3: authored waves reward a counter and grow much stronger per Heat (total wave HP rises every Heat; HEAL-heavy waves for ATTACK builds, DEFEND-heavy for STATUS builds)', function () {
+  const tot = {};
+  for (const heat of HEATS) {
+    tot[heat] = 0;
+    for (let w = 0; w < 3; w++) {
+      const str = Sim.HEATS[heat].waves[w], mult = Sim.LEVERS.heatMult[heat] * Sim.LEVERS.waveMult[heat][w];
+      for (const k of str) tot[heat] += Math.ceil(Sim.UNITS[k].hp * mult);
+    }
+  }
+  ok(tot[50] > tot[25] * 1.2 && tot[75] > tot[50] * 1.2 && tot[100] > tot[75] * 1.2, 'total HP rises by 20% or more each Heat: ' + JSON.stringify(tot));
+  const count = function (heat, ch) { return Sim.HEATS[heat].waves.map(function (s) { return s.split(ch).length - 1; }); };
+  for (const heat of HEATS) ok(count(heat, 'M').some(function (n) { return n >= 2; }), 'Heat ' + heat + ' has a HEAL-heavy wave (2+ Medics: ATTACK builds burn them)');
+  for (const heat of [50, 75, 100]) ok(count(heat, 'S').some(function (n) { return n >= 2; }), 'Heat ' + heat + ' has a DEFEND-heavy wave (2+ Shields: STATUS builds crack them, ATTACK hits at half)');
+  for (const heat of [75, 100]) ok(count(heat, 'J').some(function (n) { return n >= 1; }), 'Heat ' + heat + ' has STATUS units (HEAL builds answer them)');
+  for (const heat of HEATS) ok(Sim.HEATS[heat].waves.every(function (s) { return s.length >= 4; }), 'waves are 4+ units');
 });
 
 const bad = results.filter(function (r) { return !r[1]; });

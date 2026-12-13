@@ -259,8 +259,40 @@
     greedyPlace(S, false);          // the re-place step: every defender and stack is placed again for THIS wave's routes
     sealPlan(S);                    // R5: or two DEFEND stacks across both lanes of a road, when the rollout likes it more
   }
+  // ---- synergies (R7): for each pair of stacks that WOULD form a synergy if they stood within synRange, try moving the second one
+  // beside the first (best route-coverage cells first, perch moved to keep its buff) and keep the move when the exact rollout likes it.
+  function potentialLinks(S) {
+    const keep = LV.synRange; LV.synRange = 99;
+    try { return Sim.synLinks(S); } finally { LV.synRange = keep; }
+  }
+  function synergyPlan(S, tries) {
+    const B = Sim.board(S.layout), W = weights(S);
+    let cur = score(S);
+    for (const L of potentialLinks(S)) {
+      if (Sim.synLinks(S).some(function (x) { return x.id === L.id && x.a === L.a && x.b === L.b; })) continue;
+      const p = S.stacks.find(function (q) { return q.id === L.a; });
+      for (const mover of [L.b, L.a]) {
+        const anchor = mover === L.b ? L.a : L.b;
+        const ps = S.stacks.find(function (q) { return q.id === anchor; });
+        const q0 = S.stacks.find(function (q) { return q.id === mover; });
+        if (!ps || !ps.cell || !q0) continue;
+        const cs = nearCells(B, ps.cell, LV.synRange).filter(function (c) { return Sim.stackLegalAt(S, mover, c); })
+          .sort(function (a, b) { return cellScore(W, b, q0) - cellScore(W, a, q0); }).slice(0, tries || 5);
+        let best = null;
+        for (const c of cs) {
+          const T = Sim.clone(S), op = Sim.opById(T, q0.op);
+          if (!op.perch || cheb(op.perch, c) > Sim.opReach(op)) { const pc = perchFor(T, op, [c]); if (pc) Sim.applyMove(T, 'perch ' + op.id + ' ' + cellText(pc)); }
+          Sim.applyMove(T, 'stack ' + mover + ' ' + cellText(c));
+          const sc = score(T);
+          if (sc > cur && (!best || sc > best.sc)) best = { sc: sc, T: T };
+        }
+        if (best) { cur = best.sc; S.crew = best.T.crew; S.stacks = best.T.stacks; break; }
+      }
+    }
+  }
   function smartPlan(S, rng, iters, opts) {
     plannerPlan(S, opts);
+    synergyPlan(S);
     let cur = score(S);
     for (let i = 0; i < iters; i++) {
       const T = randomRelocate(Sim.clone(S), rng), sc = score(T);
@@ -281,5 +313,5 @@
     return S;
   }
   return { playRaid: playRaid, greedyPlace: greedyPlace, greedyBrief: greedyBrief, randomPlan: randomPlan, smartPlan: smartPlan,
-    plannerPlan: plannerPlan, placeTools: placeTools, buyPackage: buyPackage, BOTS: ['random', 'greedy', 'planner', 'smart'] };
+    plannerPlan: plannerPlan, synergyPlan: synergyPlan, placeTools: placeTools, buyPackage: buyPackage, BOTS: ['random', 'greedy', 'planner', 'smart'] };
 });

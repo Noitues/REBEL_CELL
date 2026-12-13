@@ -27,6 +27,15 @@
     toolCosts: { roadblock: 2, car: 3, slow: 2 },   // one-raid bonus prices of the funnel tools
     carDmg: 2, slowFactor: 2, slowRadius: 1,        // Burning Car damage per tick to adjacent units; slow zone: units move every slowFactor-th tick, radius in cells
     signatureTool: { SAPPER: 'roadblock', GUNNER: 'car', HACKER: 'slow' },   // R6: a class in the crew brings one of this funnel tool for free
+    // R7 (BR8): counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND. A hit of the type that beats the target's type deals x counterWin, of the type
+    // that is beaten x counterLose; a blended target takes the best multiplier for the attacker among its types; bosses are neutral both ways.
+    counterWin: 2, counterLose: 0.5,
+    // R7 cross-operative synergies (stacks within synRange of one another, any operatives of the class named; a pair may be two stacks of one operative)
+    synRange: 2, synWallPct: 50,    // SAPPER walls: each wall max grows by this % of the partner's wall max
+    synMark: 2,                     // HACKER STATUS + GUNNER ATTACK: the status also applies MARK of this size, the ATTACK consumes it
+    synFixRegen: 2,                 // FIXER HEAL beside any stack: that stack's wall regrows this much more per tick (and the heal refills walls)
+    synDurBonus: 1,                 // HACKER STATUS beside another HACKER STATUS: timed statuses last this many ticks longer
+    synCover: 1,                    // GUNNER ATTACK within range of a live SAPPER wall: +this per hit
     creditsDefault: 7, botCost: 4, boostCost: 3, boostAmount: 1,
     wallBreakDmg: 1,       // Medic / Jammer (no attack) chip a blocking wall for this much (prevents dead stalls)
     mark: 1, virus: 1, toxin: 1, exposed: 1, weakened: 1, thornsBase: 1, wallTalent: 3, thornsTalent: 1,
@@ -37,17 +46,18 @@
     heatMult: { 25: 1.0, 50: 0.9, 75: 2.05, 100: 3.5 },   // R5 (BR6): retuned for two-lane roads (was 1.0 / 1.2 / 1.4 / 1.6)
     waveMult: { 25: [1, 1, 1.1], 50: [1.3, 1.5, 1.4], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
+    soloNeedsAttack: true,   // R7: with one defender the FIXER (no ATTACK piece below level 3) sits out and the next class defends
     crewLevels: { 25: [1, 2], 50: [3, 3], 75: [2, 4], 100: [3, 5] }
   };
   const TYPES = ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'];
   // Corp units. cls: 'small' may use alleys, 'big' may not, 'boss' ignores the alley rule.
   const UNITS = {
-    B: { name: 'Breacher', types: ['ATTACK'], hp: 6, dmg: 2, armor: 0, moveEvery: 1, range: 1, cls: 'small' },
-    S: { name: 'Shield', types: ['DEFEND'], hp: 12, dmg: 1, armor: 1, moveEvery: 2, range: 1, cls: 'small' },
-    M: { name: 'Medic drone', types: ['HEAL'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, range: 1, cls: 'small', heal: 2, healEvery: 1 },
-    J: { name: 'Jammer', types: ['STATUS'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, range: 1, cls: 'small', statusEvery: 3, status: 'JAM' },
-    T: { name: 'Tank', types: ['ATTACK', 'DEFEND'], hp: 18, dmg: 3, armor: 1, moveEvery: 2, range: 1, cls: 'big' },
-    X: { name: 'Boss', types: ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'], hp: 60, dmg: 3, armor: 1, moveEvery: 2, range: 1, cls: 'boss',
+    B: { name: 'Breacher', types: ['ATTACK'], hp: 6, dmg: 2, armor: 0, moveEvery: 1, range: 1, cls: 'small', hit: 'ATTACK' },
+    S: { name: 'Shield', types: ['DEFEND'], hp: 12, dmg: 1, armor: 1, moveEvery: 2, range: 1, cls: 'small', hit: 'DEFEND' },
+    M: { name: 'Medic drone', types: ['HEAL'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, range: 1, cls: 'small', hit: 'HEAL', heal: 2, healEvery: 1 },
+    J: { name: 'Jammer', types: ['STATUS'], hp: 5, dmg: 0, armor: 0, moveEvery: 1, range: 1, cls: 'small', hit: 'STATUS', statusEvery: 3, status: 'JAM' },
+    T: { name: 'Tank', types: ['ATTACK', 'DEFEND'], hp: 18, dmg: 3, armor: 1, moveEvery: 2, range: 1, cls: 'big', hit: 'ATTACK' },
+    X: { name: 'Boss', types: ['ATTACK', 'DEFEND', 'HEAL', 'STATUS'], hp: 60, dmg: 3, armor: 1, moveEvery: 2, range: 1, cls: 'boss', hit: null,
          heal: 2, healEvery: 2, statusEvery: 3, status: 'CORRODE' }
   };
   // Operative classes: kit per level, buff on stacks in reach, the two talents (pick 1 of 2 at level 2 and again at 4).
@@ -63,10 +73,12 @@
   const CLASS_ORDER = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER'];
   // Authored strike profile per Heat mark: roads used, and the 3 waves (unit letters, spawn order).
   const HEATS = {
-    25: { waves: ['BBBB', 'BBBBB', 'BBBBBB'] },
-    50: { waves: ['BBBM', 'BBBM', 'BBBBMJ'] },
-    75: { waves: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'] },
-    100: { waves: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
+    // R7: authored mixes that reward a counter. M (HEAL) units burn under ATTACK, S (DEFEND) units under STATUS (virus) and HEAL sidearms are
+    // worthless against them while ATTACK stacks hit them at half, J (STATUS) units crack walls and lose to HEAL, B (ATTACK) bounce off DEFEND walls.
+    25: { waves: ['BBBB', 'BBMMB', 'BBBBBB'] },
+    50: { waves: ['BBBMM', 'BBSSM', 'BBBBMJ'] },
+    75: { waves: ['BBBSSMM', 'BBSSSMJJ', 'BBBSSSMJT'] },
+    100: { waves: ['BBBBSSSMM', 'BBBSSSMMJJ', 'BBBTTSSSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
   };
   const STATUS_TIMED = ['EXPOSED', 'WEAKENED', 'VIRUS', 'CORRODE', 'HAYWIRE'];
   const STATUSES = ['JAM', 'MARK', 'EXPOSED', 'WEAKENED', 'VIRUS', 'TOXIN', 'CORRODE', 'HAYWIRE', 'THORNS'];
@@ -89,6 +101,27 @@
     return h >>> 0;
   }
   function sumPieces(p) { let n = 0; for (const t of TYPES) n += p[t] || 0; return n; }
+
+  // ---- counter cycle (R7): BEATS[a] = the type a beats; DEFEND > ATTACK > HEAL > STATUS > DEFEND
+  const BEATS = { DEFEND: 'ATTACK', ATTACK: 'HEAL', HEAL: 'STATUS', STATUS: 'DEFEND' };
+  /** The type that beats t (the counter to t). */
+  function counterOf(t) { return TYPES.find(function (a) { return BEATS[a] === t; }); }
+  /** Multiplier of one hit of type src on a target made of the types tgt (a blended target takes the best for the attacker).
+   *  src null (a boss's hit) or tgt null (the boss as a target) = neutral, 1. */
+  function counterMult(src, tgt) {
+    if (!src || !tgt || !tgt.length) return 1;
+    let best = 0;
+    for (const t of tgt) { const m = BEATS[src] === t ? LEVERS.counterWin : BEATS[t] === src ? LEVERS.counterLose : 1; if (m > best) best = m; }
+    return best;
+  }
+  /** Damage n of type src scaled by the counter multiplier (rounded, at least 1). */
+  function scaleHit(n, src, tgt) { const m = counterMult(src, tgt); return m === 1 ? n : Math.max(1, Math.round(n * m)); }
+  /** The types a stack is made of (pieces > 0). */
+  function stackTypes(s) { return TYPES.filter(function (t) { return (s.pieces[t] || 0) > 0; }); }
+  /** Type of the sidearm shot of a stack without ATTACK: its main piece type (DEFEND, HEAL, STATUS in that order). */
+  function sidearmType(s) { return ['DEFEND', 'HEAL', 'STATUS'].find(function (t) { return (s.pieces[t] || 0) > 0; }) || 'ATTACK'; }
+  /** The types of a corp unit as a target (a boss has none: neutral). */
+  function unitTypes(u) { return u.kind === 'X' ? null : u.def.types; }
 
   // ------------------------------------------------------------------ board
   const boardCache = {};
@@ -329,6 +362,9 @@
     const order = CLASS_ORDER.slice();
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
     const n = LEVERS.defenders[heat], lr = LEVERS.crewLevels[heat];
+    // R7 (BR8): a LONE defender must be able to hurt something. A level 1-2 FIXER (HEAL 1 + DEFEND 1, no ATTACK) alone could not kill a Breacher
+    // and fell in about 1 raid in 4 at Heat 25 whatever the player did (the bots' "falls" at Heat 25 were this, not placement): it sits out instead.
+    if (n === 1 && LEVERS.soloNeedsAttack && order[0] === 'FIXER') { order[0] = order[1]; order[1] = 'FIXER'; }
     const S = { v: 1, seed: seed, heat: heat, layout: layout, hq: opts.hq == null ? LEVERS.hqMax : opts.hq, pulls: 0,
       wave: 0, phase: 'plan', result: null, credits: opts.credits == null ? LEVERS.creditsDefault : opts.credits,
       bought: { bot: false, boost: null, car: false, roadblock: false, slow: false }, tools: [], closed: null, shifted: false, wavePulls: [],
@@ -536,9 +572,54 @@
       e.range = Math.max(1, rng); e.pd = pd;
       e.wallMax = v.DEFEND > 0 ? Math.max(1, LEVERS.wallPerDefend * v.DEFEND + e.wallBonus + LEVERS.wallPerPower * pd) : 0;
       if (v.STATUS > 0) e.interval = Math.max(1, e.interval - pd);
+      e.regenBonus = 0; e.synMark = 0; e.durBonus = 0; e.cover = false; e.links = [];
       s.eff = e;
     }
+    // R7 synergies: second pass, once every stack has its base stats
+    S.links = synLinks(S);
+    for (const L of S.links) {
+      const a = S.stacks.find(function (q) { return q.id === L.a; }), b = S.stacks.find(function (q) { return q.id === L.b; });
+      a.eff.links.push(L.id); b.eff.links.push(L.id);
+      if (L.id === 'WALLS') {
+        const wa = a.eff.wallMax, wb = b.eff.wallMax;
+        a.eff.wallMax += Math.round(wb * LEVERS.synWallPct / 100); b.eff.wallMax += Math.round(wa * LEVERS.synWallPct / 100);
+      } else if (L.id === 'MARKSHOT') a.eff.synMark = LEVERS.synMark;
+      else if (L.id === 'MEND') { a.eff.healsWalls = true; b.eff.regenBonus = LEVERS.synFixRegen; }
+      else if (L.id === 'LONGSTATUS') { a.eff.durBonus = LEVERS.synDurBonus; b.eff.durBonus = LEVERS.synDurBonus; }
+      else if (L.id === 'COVER') a.eff.cover = true;
+    }
   }
+  /** The five cross-operative synergies (R7). Two stacks within LEVERS.synRange of each other (Chebyshev, placed, not broken):
+   *  WALLS      two DEFEND stacks of SAPPERs: each wall max grows by synWallPct % of the partner's.
+   *  MARKSHOT   a HACKER STATUS stack beside a GUNNER ATTACK stack: the status also applies MARK (synMark), the ATTACK consumes it.
+   *  MEND       a FIXER HEAL stack beside any other stack: its heals refill walls; that stack's wall regrows synFixRegen more per tick.
+   *  LONGSTATUS two HACKER STATUS stacks: timed statuses last synDurBonus ticks longer.
+   *  COVER      a GUNNER ATTACK stack beside a SAPPER DEFEND stack with a live wall: +synCover damage per hit.
+   *  Returns [{id, a, b, from: [x,y], to: [x,y]}] in a fixed order (the page draws them as link lines). */
+  function synLinks(S) {
+    const out = [], P = S.stacks.filter(function (q) { return q.cell && !q.out && sumPieces(q.pieces) > 0; });
+    const cls = function (q) { const o = opById(S, q.op); return o ? o.cls : ''; };
+    const near = function (p, q) { return p !== q && cheb(p.cell, q.cell) <= LEVERS.synRange; };
+    const add = function (id, p, q) { out.push({ id: id, a: p.id, b: q.id, from: p.cell.slice(), to: q.cell.slice() }); };
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const p = P[i], q = P[j];
+      if (!near(p, q)) continue;
+      if (p.pieces.DEFEND && q.pieces.DEFEND && cls(p) === 'SAPPER' && cls(q) === 'SAPPER') add('WALLS', p, q);
+      if (p.pieces.STATUS && q.pieces.STATUS && cls(p) === 'HACKER' && cls(q) === 'HACKER') add('LONGSTATUS', p, q);
+    }
+    for (const p of P) for (const q of P) {
+      if (!near(p, q)) continue;
+      if (p.pieces.STATUS && cls(p) === 'HACKER' && q.pieces.ATTACK && cls(q) === 'GUNNER') add('MARKSHOT', p, q);   // a = the STATUS stack
+      if (p.pieces.HEAL && cls(p) === 'FIXER') add('MEND', p, q);                                                   // a = the HEAL stack
+      if (p.pieces.ATTACK && cls(p) === 'GUNNER' && q.pieces.DEFEND && cls(q) === 'SAPPER') add('COVER', p, q);      // a = the ATTACK stack
+    }
+    return out;
+  }
+  const SYN_IDS = ['WALLS', 'MARKSHOT', 'MEND', 'LONGSTATUS', 'COVER'];
+  const SYN_INFO = {
+    WALLS: 'two SAPPER walls: each wall max +50% of the partner\'s', MARKSHOT: 'HACKER status also MARKs; the GUNNER hit consumes it for +2',
+    MEND: 'FIXER heals refill walls, beside it a wall regrows +2 per tick', LONGSTATUS: 'two HACKER status stacks: statuses last +1 tick',
+    COVER: 'GUNNER beside a SAPPER wall: +1 damage per hit while the wall holds' };
 
   // ------------------------------------------------------------------ the wave
   function applyStatus(ent, name, n, dur) {
@@ -565,7 +646,9 @@
     const stacks = S.stacks.filter(function (s) { return !s.out && s.cell; });
     for (const s of stacks) { s.wall = s.eff.wallMax; s.st = {}; s.timer = 0; }
     if (pre) pre(units, stacks);
-    const log = [], frames = [], dmgBy = {}, broke = [];
+    const log = [], frames = [], dmgBy = {}, broke = [], synUsed = {};
+    S.synSeen = S.synSeen || {};
+    for (const L of S.links) S.synSeen[L.id] = (S.synSeen[L.id] || 0) + 1;   // links that were active when this wave started (counted per link)
     let tick = 0, pullsThis = 0, evs = [];
     const clockMax = retreatTicks(S.heat, S.wave);
     // per-tick board events for the page playback (hit flashes, floating numbers, bursts); only recorded when frames are wanted
@@ -585,23 +668,25 @@
     function liveStacks() { return stacks.filter(function (s) { return !s.out; }); }
     function remaining(u) { return u.path.length - 1 - u.i; }
     function pos(u) { return u.path[u.i]; }
-    function hitUnit(u, base, who) {
+    // type = the type the hit carries (default ATTACK; null = neutral, a boss's hit); the counter multiplier applies before armor
+    function hitUnit(u, base, who, type) {
       let d = base + stN(u, 'MARK'); delete u.st.MARK;
       d += stN(u, 'EXPOSED');
-      d = Math.max(1, d - u.def.armor);
+      d = Math.max(1, scaleHit(d, type === undefined ? 'ATTACK' : type, unitTypes(u)) - u.def.armor);
       u.hp -= d; E(who + ' hits ' + u.id + ' ' + d + ' (' + Math.max(0, u.hp) + ')'); credit(who, d);
       EV({ k: 'hit', side: 'corp', tg: u.id, at: pos(u).slice(), n: d });
       if (u.hp <= 0 && !u.dead) { u.dead = true; E(u.id + ' ' + u.kind + ' destroyed'); EV({ k: 'kill', tg: u.id, at: pos(u).slice() }); }
     }
-    function hitStack(s, base, src, who) {
+    function hitStack(s, base, src, who, type) {
       let d = base + stN(s, 'MARK'); delete s.st.MARK;
       d += stN(s, 'EXPOSED');
+      d = scaleHit(d, type === undefined ? 'ATTACK' : type, stackTypes(s));
       const w = Math.min(s.wall, d), tot = d; s.wall -= w; d -= w;
       s.hp -= d;
       EV({ k: 'hit', side: 'ours', tg: s.id, at: s.cell.slice(), n: tot, wall: w });
       E(who + ' hits ' + s.id + ' ' + (base) + ' wall ' + s.wall + ' hp ' + Math.max(0, s.hp));
-      if (src && s.eff.thorns > 0 && !src.dead) { src.hp -= s.eff.thorns; credit(s.id, s.eff.thorns); EV({ k: 'hit', side: 'corp', tg: src.id, at: pos(src).slice(), n: s.eff.thorns, thorns: 1 }); E(s.id + ' thorns ' + s.eff.thorns + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
-      if (src && stN(s, 'THORNS') > 0 && !src.dead) { src.hp -= stN(s, 'THORNS'); credit(s.id, stN(s, 'THORNS')); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
+      if (src && s.eff.thorns > 0 && !src.dead) { const th = scaleHit(s.eff.thorns, 'DEFEND', unitTypes(src)); src.hp -= th; credit(s.id, th); EV({ k: 'hit', side: 'corp', tg: src.id, at: pos(src).slice(), n: th, thorns: 1 }); E(s.id + ' thorns ' + th + ' on ' + src.id); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
+      if (src && stN(s, 'THORNS') > 0 && !src.dead) { const th2 = scaleHit(stN(s, 'THORNS'), 'DEFEND', unitTypes(src)); src.hp -= th2; credit(s.id, th2); if (src.hp <= 0) { src.dead = true; E(src.id + ' destroyed'); } }
       if (s.hp <= 0 && !s.out) { s.out = true; s.wall = 0; E(s.id + ' BROKEN'); broke.push({ stack: s.id, tick: tick, by: who }); EV({ k: 'broke', tg: s.id, at: s.cell.slice() }); }
     }
     function dmgOf(att, base) { return Math.max(1, base - stN(att, 'WEAKENED')); }
@@ -622,8 +707,8 @@
       tick++;
       // 1 status ticks
       for (const ent of liveUnits().concat(liveStacks())) {
-        const v = stN(ent, 'VIRUS');
-        if (v > 0) {
+        const v = scaleHit(stN(ent, 'VIRUS'), 'STATUS', ent.def ? unitTypes(ent) : stackTypes(ent));
+        if (stN(ent, 'VIRUS') > 0) {
           ent.hp -= v; E(ent.id + ' VIRUS ' + v); EV({ k: 'hit', side: ent.def ? 'corp' : 'ours', tg: ent.id, at: (ent.def ? pos(ent) : ent.cell).slice(), n: v, virus: 1 });
           if (ent.hp <= 0) { if (ent.def) { ent.dead = true; E(ent.id + ' destroyed'); } else { ent.out = true; ent.wall = 0; E(ent.id + ' BROKEN'); broke.push({ stack: ent.id, tick: tick, by: 'VIRUS' }); } }
         }
@@ -635,7 +720,7 @@
       for (const s of stacks) {
         if (s.out) continue;
         if (s.st.JAM && s.st.JAM.n > 0) { s.st.JAM.n--; if (s.st.JAM.n <= 0) delete s.st.JAM; E(s.id + ' jammed, skips'); continue; }
-        if (s.wall < s.eff.wallMax && !s.st.CORRODE) s.wall = Math.min(s.eff.wallMax, s.wall + LEVERS.wallRegen);
+        if (s.wall < s.eff.wallMax && !s.st.CORRODE) s.wall = Math.min(s.eff.wallMax, s.wall + LEVERS.wallRegen + s.eff.regenBonus);
         if (s.st.HAYWIRE) {
           const ents = [];
           for (const u of liveUnits()) if (cheb(pos(u), s.cell) <= 1) ents.push({ d: cheb(pos(u), s.cell), u: u, id: u.id });
@@ -648,12 +733,15 @@
         if (v.ATTACK > 0) {
           const t = unitsNear(s.cell, 1, s.eff.range)[0];
           if (t) {
-            for (let k = 0; k < v.ATTACK && !t.dead; k++) hitUnit(t, dmgOf(s, LEVERS.attackDmg + s.eff.pd), s.id);
+            // COVER synergy: a SAPPER wall with a live wall linked to this stack adds synCover per hit
+            const cov = s.eff.cover && S.links.some(function (L) { return L.id === 'COVER' && L.a === s.id && stacks.some(function (q) { return q.id === L.b && !q.out && q.wall > 0; }); }) ? LEVERS.synCover : 0;
+            if (cov) synUsed.COVER = (synUsed.COVER || 0) + 1;
+            for (let k = 0; k < v.ATTACK && !t.dead; k++) hitUnit(t, dmgOf(s, LEVERS.attackDmg + s.eff.pd + cov), s.id);
             if (s.eff.mark && !t.dead) applyStatus(t, 'MARK', s.eff.mark);
           }
         } else if (LEVERS.sidearmDmg > 0) {
           const t = unitsNear(s.cell, 1, s.eff.range)[0];
-          if (t) hitUnit(t, dmgOf(s, LEVERS.sidearmDmg), s.id + '(sidearm)');
+          if (t) hitUnit(t, dmgOf(s, LEVERS.sidearmDmg), s.id + '(sidearm)', sidearmType(s));
         }
         if (v.HEAL > 0) {
           const cands = liveStacks().filter(function (o) { return cheb(o.cell, s.cell) <= s.eff.range && !stN(o, 'VIRUS'); })
@@ -662,7 +750,7 @@
             .sort(function (a, b) { return b.def - a.def || (a.o.id < b.o.id ? -1 : 1); });
           if (cands.length) {
             const o = cands[0].o, amt = Math.max(1, LEVERS.healPerValue * v.HEAL + s.eff.pd);
-            if (o.st.TOXIN) { delete o.st.TOXIN; hitStack(o, amt, null, s.id + '(toxin)'); }
+            if (o.st.TOXIN) { delete o.st.TOXIN; hitStack(o, amt, null, s.id + '(toxin)', 'HEAL'); }
             else {
               const room = o.maxHp - o.hp, a = Math.min(room, amt); o.hp += a;
               if (s.eff.healsWalls && amt - a > 0) o.wall = Math.min(o.eff.wallMax, o.wall + amt - a);
@@ -678,9 +766,11 @@
             for (const t of unitsNear(s.cell, s.eff.targets, s.eff.range)) {
               for (const kind of (s.eff.kinds || ['JAM'])) {
                 const n = kind === 'JAM' ? v.STATUS : LEVERS[kind.toLowerCase()];
-                applyStatus(t, kind, n, LEVERS.statusDur);
+                applyStatus(t, kind, n, LEVERS.statusDur + s.eff.durBonus);
                 E(s.id + ' ' + kind + ' on ' + t.id);
               }
+              if (s.eff.synMark) { applyStatus(t, 'MARK', s.eff.synMark); E(s.id + ' MARK ' + s.eff.synMark + ' on ' + t.id); synUsed.MARKSHOT = (synUsed.MARKSHOT || 0) + 1; }
+              if (s.eff.durBonus) synUsed.LONGSTATUS = (synUsed.LONGSTATUS || 0) + 1;
             }
           }
         }
@@ -696,7 +786,7 @@
           for (const o of liveUnits()) if (o !== u && cheb(pos(o), p) <= 1) ents.push({ d: cheb(pos(o), p), u: o, id: o.id });
           for (const o of liveStacks()) if (cheb(o.cell, p) <= 1) ents.push({ d: cheb(o.cell, p), s: o, id: o.id });
           ents.sort(function (a, b) { return a.d - b.d || (a.id < b.id ? -1 : 1); });
-          if (ents.length) { const t = ents[0], dm = dmgOf(u, Math.max(1, D.dmg)); if (t.u) hitUnit(t.u, dm, u.id + '(haywire)'); else hitStack(t.s, dm, u, u.id + '(haywire)'); }
+          if (ents.length) { const t = ents[0], dm = dmgOf(u, Math.max(1, D.dmg)); if (t.u) hitUnit(t.u, dm, u.id + '(haywire)', D.hit); else hitStack(t.s, dm, u, u.id + '(haywire)', D.hit); }
           continue;
         }
         if (D.heal && ((tick + u.cd) % D.healEvery === 0)) {
@@ -726,7 +816,7 @@
           if (!tgt) tgt = liveStacks().filter(function (s) { return cheb(s.cell, p) <= D.range; })
             .sort(function (a, b) { return (a.hp + a.wall) - (b.hp + b.wall) || (a.id < b.id ? -1 : 1); })[0];
           if (tgt && (D.dmg > 0 || blocker)) {
-            hitStack(tgt, dmgOf(u, dm), u, u.id);
+            hitStack(tgt, dmgOf(u, dm), u, u.id, D.hit);
             // from the Heat lever on, the Shield corrodes the wall it hits: DEFEND cannot rebuild for a while
             if (u.kind === 'S' && S.heat >= LEVERS.shieldCorrodeHeat && tgt.eff.wallMax > 0 && !tgt.out) {
               applyStatus(tgt, 'CORRODE', 1, LEVERS.statusDur); E(u.id + ' CORRODE on ' + tgt.id);
@@ -769,7 +859,7 @@
     for (const s of stacks) { s.st = {}; s.wall = 0; }
     S.hash = hashLog(S.hash, log);
     const recap = makeRecap(S.wave, units, broke);
-    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy, recap: recap, clockMax: clockMax, heldOff: units.filter(function (u) { return u.retreated; }).length };
+    return { log: log, frames: frames, pulls: pullsThis, ticks: tick, dmg: dmgBy, synUsed: synUsed, links: S.links.map(function (L) { return { id: L.id, a: L.a, b: L.b, from: L.from, to: L.to }; }), recap: recap, clockMax: clockMax, heldOff: units.filter(function (u) { return u.retreated; }).length };
   }
 
   /** Post-wave recap data: per road in / killed / pulled / left (the raid ended first), the stacks that broke and what
@@ -801,15 +891,21 @@
       let r = out.find(function (q) { return q.road === u.road; });
       if (!r) { r = { road: u.road, units: 0, hp: 0, dmg: 0, cells: {}, ends: {}, covering: [], coverDmg: 0, coverWalls: 0 }; out.push(r); }
       r.units++; r.hp += u.hp; r.dmg += UNITS[u.kind].dmg;
+      if (!r.mix) r.mix = { ATTACK: 0, DEFEND: 0, HEAL: 0, STATUS: 0 };
+      if (u.kind !== 'X') for (const t of UNITS[u.kind].types) r.mix[t]++;
       for (const c of u.path) r.cells[key(c)] = 1;
       r.ends[key(u.path[u.path.length - 1])] = 1;
     }
     for (const r of out) {
+      // counters: for each of our types, the incoming type-slots it beats (x2 damage) and the ones that beat it (x0.5), and whether a placed stack covering the road has it
+      r.counters = {};
+      for (const t of TYPES) r.counters[t] = { beats: r.mix[BEATS[t]], beaten: r.mix[counterOf(t)], have: false };
       for (const s of S.stacks) {
         if (!s.cell || s.out) continue;
         let near = false; const rr = s.eff.range;
         for (let dy = -rr; dy <= rr && !near; dy++) for (let dx = -rr; dx <= rr; dx++) if (r.cells[(s.cell[0] + dx) + ',' + (s.cell[1] + dy)]) { near = true; break; }
         if (!near) continue;
+        for (const t of stackTypes(s)) r.counters[t].have = true;
         r.covering.push(s.id); r.coverDmg += s.eff.v.ATTACK > 0 ? s.eff.v.ATTACK * (LEVERS.attackDmg + s.eff.pd) : LEVERS.sidearmDmg; r.coverWalls += s.eff.wallMax;
       }
       delete r.cells;
@@ -1011,5 +1107,7 @@
     applyStatus: applyStatus, opById: opById, pendingTalents: pendingTalents, opReach: opReach, sumPieces: sumPieces,
     splitOptions: splitOptions, hashLog: hashLog, layouts: LAY, spots: spots, endsAtFirstSpot: endsAtFirstSpot,
     waveRoads: waveRoads, talentOptions: talentOptions, unitStats: unitStats, waveSummary: waveSummary,
+    BEATS: BEATS, counterOf: counterOf, counterMult: counterMult, scaleHit: scaleHit, stackTypes: stackTypes, unitTypes: unitTypes, sidearmType: sidearmType,
+    synLinks: synLinks, SYN_IDS: SYN_IDS, SYN_INFO: SYN_INFO,
     stackSummary: stackSummary, roadStats: roadStats, threat: threat, threatBucket: threatBucket };
 });

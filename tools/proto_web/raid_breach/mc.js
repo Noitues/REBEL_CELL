@@ -17,6 +17,7 @@ const LAYS = arg('layout') ? arg('layout').split(',') : Sim.layouts.ORDER;
 const BOTS = arg('bots') ? arg('bots').split(',') : FAST ? ['greedy', 'planner', 'smart'] : Bots.BOTS;
 const CREDITS = Number(arg('credits', Sim.LEVERS.creditsDefault));
 const SEED0 = Number(arg('seed0', 1000));
+const OWN = arg('pkg') === 'own';   // R7: --pkg own = every bot buys its own bonuses (bot + boost) instead of a random one-raid package: the "good build" reading
 Sim.LEVERS.smartIters = Number(arg('iters', FAST ? 2 : 8));
 const CLASSES = ['GUNNER', 'SAPPER', 'FIXER', 'HACKER', 'BOT'];
 const BONUS = ['bot', 'boost', 'car', 'roadblock', 'slow'];
@@ -46,9 +47,9 @@ function runOne(i) {
   // damage per class: wrap playWave through applyMove's send by reading the result of each wave
   const orig = Sim.playWave;
   Sim.playWave = function (T, f, pre) { const r = orig(T, f, pre); for (const c of Object.keys(r.dmg)) dmg[c] = (dmg[c] || 0) + r.dmg[c]; heldOff += r.heldOff; return r; };
-  try { Bots.playRaid(S, bot, rng, usage, { pkg: pkg }); } finally { Sim.playWave = orig; }
+  try { Bots.playRaid(S, bot, rng, usage, { pkg: OWN ? undefined : pkg }); } finally { Sim.playWave = orig; }
   return { heat: heat, layout: layout, bot: bot, pkg: pkg, held: !!S.result.held, fell: !!S.result.fell, pulls: S.result.pulls,
-    hqLoss: hq0 - S.hq, heldOff: heldOff, dmg: dmg, usage: usage, wp: S.wavePulls.slice() };
+    hqLoss: hq0 - S.hq, heldOff: heldOff, dmg: dmg, usage: usage, wp: S.wavePulls.slice(), syn: Object.keys(S.synSeen || {}) };
 }
 
 function aggregate(recs) {
@@ -63,6 +64,10 @@ function aggregate(recs) {
       const t = h.bonus[b] = h.bonus[b] || { withN: 0, withH: 0, noN: 0, noH: 0 };
       if (r.pkg[b]) { t.withN++; if (r.held) t.withH++; } else { t.noN++; if (r.held) t.noH++; }
     }
+    // synergies active at the start of some wave of the raid, per bot (R7): raids with it, and how many of those held
+    h.syn = h.syn || {}; h.syn[r.bot] = h.syn[r.bot] || { n: 0, held: 0 };
+    h.syn[r.bot].n++; if (r.held) h.syn[r.bot].held++;
+    for (const sid of r.syn) { const t = h.syn[r.bot][sid] = h.syn[r.bot][sid] || { act: 0, heldAct: 0 }; t.act++; if (r.held) t.heldAct++; }
     const u = h.usage[r.layout] = h.usage[r.layout] || {};
     for (const k of Object.keys(r.usage)) u[k] = (u[k] || 0) + r.usage[k];
   }
@@ -90,6 +95,10 @@ function report(A) {
     console.log('units held off by the clock per raid  ' + (h.heldOff / h.n).toFixed(2));
     console.log('held %  with / without a bonus   ' + BONUS.map(function (b) { const t = h.bonus[b]; return b + ' ' + pct(t.withH, t.withN) + ' / ' + pct(t.noH, t.noN); }).join('   '));
     const sh = LAYS.filter(function (l) { return h.usage[l]; }).map(function (l) { return l + ' ' + (100 * top3(h.usage[l])).toFixed(0) + '%'; });
+    for (const b of BOTS) {
+      const t = h.syn && h.syn[b]; if (!t) continue;
+      console.log('synergies active (raids with it / of those held)  ' + pad(b, 8) + Sim.SYN_IDS.map(function (id) { const x = t[id] || { act: 0, heldAct: 0 }; return id + ' ' + x.act + '/' + x.heldAct; }).join('  ') + '   (held ' + t.held + ' of ' + t.n + ')');
+    }
     console.log('top-3 perch share (of all defender placements)   ' + sh.join('  '));
     console.log('');
   }
