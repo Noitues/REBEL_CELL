@@ -124,6 +124,12 @@ The site always falls. You stall the corp long enough to scrub the evidence that
      stash credits are a separate number. Retune so best still loses at least 1 and wiping is a real choice (some
      deals better without it).
   3. A spoofed / blocked / slowed segment must read at a glance (icon + tint on the segment, not just the log).
+- **As built (cced1e6d0 + my click fix):** irregular district (river with 2 bridges, merged lots, dead ends, 2
+  alleys); hand 6 play 4; 55% of single placements move some unit's ETA; hover previews the exact ETA change.
+  Wipe = 3x scrub from the press, stash burned, no early end. Added lever LOSS_FLOOR 1: the corp arriving always
+  costs at least 1 evidence (otherwise an early wipe is a free perfect score). SCRUB_N 10. bal.js: random 7.3, greedy
+  3.8, smart 2.1 (wipes 58%), best 1.8 (wipes 50%). Click fix: hovering a street redrew the board between mouse down
+  and up, so clicks were lost; board handlers now fire on mouse down and the hover redraw waits 120 ms.
 
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and

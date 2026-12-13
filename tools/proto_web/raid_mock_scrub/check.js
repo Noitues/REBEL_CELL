@@ -126,14 +126,14 @@ const seg = (a, b) => S.segBetween(a, b);
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), code = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1];
   const els = {}; const keyHandlers = []; let intervals = 0, cleared = 0, timerFn = null;
   function mk() { return { innerHTML: '', textContent: '', className: '', style: {}, disabled: false, scrollTop: 0 }; }
-  const ctx = { document: { getElementById: id => els[id] || (els[id] = mk()), addEventListener: (t, f) => keyHandlers.push(f) }, setInterval: f => { intervals++; timerFn = f; return intervals; }, clearInterval: () => { cleared++; }, console: console, Date: Date };
+  const ctx = { document: { getElementById: id => els[id] || (els[id] = mk()), addEventListener: (t, f) => keyHandlers.push(f) }, setInterval: f => { intervals++; timerFn = f; return intervals; }, clearInterval: () => { cleared++; }, setTimeout: f => { f(); return 1; }, clearTimeout: () => {}, console: console, Date: Date };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, 'scrub_sim.js'), 'utf8'), ctx);
   let err = null;
   try {
     vm.runInContext(code, ctx); const run = s => vm.runInContext(s, ctx);
     const clickAll = () => { const seen = new Set(); let n = 0;
       const texts = [html.replace(/<script>[\s\S]*?<\/script>/, ''), ...Object.keys(els).map(k => els[k].innerHTML)];
-      texts.forEach(t => (t.match(/onclick="[^"]*"/g) || []).forEach(m => { const c = m.slice(9, -1).replace(/&amp;/g, '&'); if (seen.has(c)) return; seen.add(c); n++; run(c); }));
+      texts.forEach(t => (t.match(/on(?:click|mousedown)="[^"]*"/g) || []).forEach(m => { const c = m.slice(m.indexOf("\"") + 1, -1).replace(/&amp;/g, '&'); if (seen.has(c)) return; seen.add(c); n++; run(c); }));
       return n; };
     const used = new Set(); let buttons = 0, dead = 0;
     const scan = t => { (t.match(/on\w+="(?:event\.stopPropagation\(\);)?(\w+)\(/g) || []).forEach(m => used.add(m.replace(/^on\w+="(?:event\.stopPropagation\(\);)?/, '').replace(/\($/, '')));

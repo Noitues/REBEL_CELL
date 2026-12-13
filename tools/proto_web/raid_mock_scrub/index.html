@@ -84,7 +84,7 @@ function drawBoard() {
     if (bc0 < 3 && !GA.SEGBY['v' + br0 + '_' + (bc0 + 1)]) s += '<rect x="' + (PAD + bc0 * CELL + CELL - 16 - 2) + '" y="' + (PAD + br0 * CELL + 16) + '" width="36" height="' + bw + '" fill="#161c28"/>';
     if (br0 < 3 && !GA.SEGBY['h' + (br0 + 1) + '_' + bc0]) s += '<rect x="' + (PAD + bc0 * CELL + 16) + '" y="' + (PAD + br0 * CELL + CELL - 16 - 2) + '" width="' + bw + '" height="36" fill="#161c28"/>'; }
   for (bi = 0; bi < 16; bi++) { var br = Math.floor(bi / 4), bc = bi % 4, x = PAD + bc * CELL + 16, y = PAD + br * CELL + 16, op = opOn(bi), free = selOp && !op;
-    s += '<g onclick="blockClick(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (free ? '#ffd23c' : '#2a3448') + '"' + (free ? ' stroke-dasharray="6 3" stroke-width="2"' : '') + '/>';
+    s += '<g onmousedown="blockClick(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (free ? '#ffd23c' : '#2a3448') + '"' + (free ? ' stroke-dasharray="6 3" stroke-width="2"' : '') + '/>';
     if (op) s += '<text x="' + (x + bw / 2) + '" y="' + (y + 28) + '" text-anchor="middle" font-size="22" font-weight="700" fill="' + OCOL[GA.OPS[op].type] + '">' + op[0] + '</text><text x="' + (x + bw / 2) + '" y="' + (y + 44) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + op + '</text>';
     s += '</g>'; }
   GA.SEGS.forEach(function (sg) { var a = sg.a, b = sg.b, lab = segLabel(sg.id), st = raid.blocks[sg.id] ? '#7a3a1e' : (raid.spoofs[sg.id] ? '#4a3566' : (raid.slows[sg.id] ? '#6b5a1a' : (lab.extra > 0 ? '#4a4630' : '#39414f')));
@@ -107,10 +107,10 @@ function drawBoard() {
     s += '<g pointer-events="none"><rect x="' + (tx - 40) + '" y="' + (ty - 11) + '" width="80" height="' + (lab.text ? 24 : 14) + '" rx="3" fill="#0b0e14" fill-opacity="0.85" stroke="#e8c36a"/><text x="' + tx + '" y="' + (ty + 1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23c">' + (lab.extra > 0 ? '+' + lab.extra + ' ticks' : 'no delay') + '</text>' + (lab.text ? '<text x="' + tx + '" y="' + (ty + 11) + '" text-anchor="middle" font-size="9" fill="#cfd6e4">' + esc(lab.text) + '</text>' : '') + '</g>'; });
   // clickable segments (wide, transparent) with a preview of the highlighted card
   GA.SEGS.forEach(function (sg) { var ok = selCard !== null && planning && raid.hand[selCard] && raid.hand[selCard].kind !== 'BOMB' && !GA.why(raid, selCard, sg.id);
-    s += '<line x1="' + nx(sg.a) + '" y1="' + ny(sg.a) + '" x2="' + nx(sg.b) + '" y2="' + ny(sg.b) + '" stroke="' + (ok ? '#ffd23c' : '#000') + '" stroke-opacity="' + (ok ? 0.18 : 0.01) + '" stroke-width="26" onclick="segClick(\'' + sg.id + '\')" onmouseover="segHover(\'' + sg.id + '\')"/>'; });
+    s += '<line x1="' + nx(sg.a) + '" y1="' + ny(sg.a) + '" x2="' + nx(sg.b) + '" y2="' + ny(sg.b) + '" stroke="' + (ok ? '#ffd23c' : '#000') + '" stroke-opacity="' + (ok ? 0.18 : 0.01) + '" stroke-width="26" onmousedown="segClick(\'' + sg.id + '\')" onmouseover="segHover(\'' + sg.id + '\')"/>'; });
   if (pv.bad && hov) { var hm = segMid(hov); s += '<text x="' + hm.x + '" y="' + (hm.y + 9) + '" text-anchor="middle" font-size="30" fill="#ff5555" pointer-events="none">X</text>'; }
   GA.liveUnits(raid).forEach(function (u) { var p = unitXY(u), col = UCOL[u.type], off = ((u.id % 3) - 1) * 5, bomb = selCard !== null && raid.hand[selCard] && raid.hand[selCard].kind === 'BOMB';
-    s += '<g onclick="unitClick(' + u.id + ')"><circle cx="' + (p.x + off) + '" cy="' + (p.y + off) + '" r="10" fill="#0b0e14" stroke="' + (bomb ? '#ffd23c' : col) + '" stroke-width="3"/><text x="' + (p.x + off) + '" y="' + (p.y + off + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + u.type[0] + '</text>' + (u.stall ? '<text x="' + (p.x + off + 14) + '" y="' + (p.y + off - 8) + '" font-size="10" fill="#ff9d5c">wait ' + u.stall + '</text>' : '') + '</g>'; });
+    s += '<g onmousedown="unitClick(' + u.id + ')"><circle cx="' + (p.x + off) + '" cy="' + (p.y + off) + '" r="10" fill="#0b0e14" stroke="' + (bomb ? '#ffd23c' : col) + '" stroke-width="3"/><text x="' + (p.x + off) + '" y="' + (p.y + off + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + u.type[0] + '</text>' + (u.stall ? '<text x="' + (p.x + off + 14) + '" y="' + (p.y + off - 8) + '" font-size="10" fill="#ff9d5c">wait ' + u.stall + '</text>' : '') + '</g>'; });
   return s + '</svg>';
 }
 function opOn(bi) { for (var k in raid.ops) if (raid.ops[k] === bi) return k; return null; }
@@ -150,7 +150,9 @@ function cardClick(i) {
   var h = raid.hand[i]; if (!h || h.used) { say('That card is already played.', true); return render(); }
   selCard = selCard === i ? null : i; selOp = null; say(selCard === null ? '' : GA.CARDS[h.kind].name + ': ' + GA.CARDS[h.kind].rule + (h.kind === 'BOMB' ? ' Click a unit.' : ' Click a street segment.')); render();
 }
-function segHover(sg) { hov = sg; if (selCard !== null) render(); }
+var hovTimer = null;
+function segHover(sg) { if (hov === sg) return; hov = sg; if (selCard === null) return; if (hovTimer !== null) clearTimeout(hovTimer); hovTimer = setTimeout(function () { hovTimer = null; render(); }, 120); }
+document.addEventListener("mousedown", function () { if (hovTimer !== null) { clearTimeout(hovTimer); hovTimer = null; } }, true);
 function segClick(sg) {
   if (selCard === null) { var lab = segLabel(sg); say(sg + ': ' + (lab.text || 'a plain street') + (lab.extra > 0 ? ', +' + lab.extra + ' ticks for the corp.' : '.')); return render(); }
   var h = raid.hand[selCard]; if (h && h.kind === 'BOMB') { say('CAR BOMB targets a unit: click one of the corp markers.', true); return render(); }
