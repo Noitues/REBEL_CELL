@@ -131,6 +131,29 @@ The site always falls. You stall the corp long enough to scrub the evidence that
   3.8, smart 2.1 (wipes 58%), best 1.8 (wipes 50%). Click fix: hovering a street redrew the board between mouse down
   and up, so clicks were lost; board handlers now fire on mouse down and the hover redraw waits 120 ms.
 
+## Mock J: Program Table (`tools/proto_web/raid_mock_program/`) (designer idea 1, sheet 14, 2026-12-13)
+Goal as mock I, changed per the designer: the scrub wipes one evidence every N ticks automatically, no wipe button, no
+loss floor; when the first corp unit reaches the site, the unscrubbed evidence comes off integrity. No street cards
+(sheet 14 Q5 B): operatives are the whole toolkit. Reuse mock I's district, routes, unit types and noise meter.
+- **Table:** one row per operative (GUNNER, SAPPER, HACKER, FIXER), columns IF / THEN / ELSE, plus a second IF / THEN
+  line checked first. Cells hold icon chips with a short word, never sentences. Each operative has its own chip set
+  (its design). Free reprogramming at every pause (3 pauses, one per squad); operatives stand on rooftops and act on
+  the 4 streets around their block.
+- **Conditions (examples):** a SCOUT / BREACHER / PATROL on my streets; 2+ units on my streets; a block broken on my
+  streets; noise high; an ally acted on my streets this tick (the synergy hook); corp ETA under 10.
+- **Actions, never kills:** GUNNER suppress (half speed, loud) / pin (stop 2 ticks, louder); SAPPER drop a roadblock
+  (charges) / reinforce; HACKER spoof a street (nav closes it, scouts ignore) / jam a unit (stops, quiet) / patch a
+  hacked cell; FIXER rebuild a broken block / cool noise / patch.
+- **Synergy:** ally-triggered conditions chain operatives (HACKER jams, so GUNNER pins the jammed unit), and named
+  combos show when two actions hit one unit (pinned + spoofed = it reroutes the long way).
+- **Corp counter-hacks (the cyberspace raid):** at each pause the corp decker telegraphs its hacks for the next run
+  (random, then known): FREEZE a cell (cannot be edited this pause), SWAP a cell's action for a bad one, INVERT a
+  condition. HACKER and FIXER patches can undo them at a cost.
+- **Readability (fixes "I don't know what each operative is doing"):** during playback the cell that fired lights
+  up, and the effect shows on the street with its ticks; the log names the row and cell.
+- Builds (to show, not to build): more chips unlocked per operative, stronger chip ranks.
+- Bots: random / greedy / smart programs; targets: random loses 6+, smart 1-3, a good program can reach 0.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
