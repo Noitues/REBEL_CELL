@@ -3,8 +3,9 @@
 (function (root) {
   'use strict';
   var LEVERS = {
+    LOSS_FLOOR: 1,       // the site always falls: when a corp unit arrives at least this much evidence is lost, however much is scrubbed
     EVIDENCE: 10,        // evidence to scrub; unscrubbed evidence comes off integrity when the first corp unit reaches the site
-    SCRUB_N: 6,          // one evidence is scrubbed every N ticks while the corp walks
+    SCRUB_N: 10,         // one evidence is scrubbed every N ticks while the corp walks
     SEG_LEN: 8,          // progress needed to walk one street segment
     RATE: 2,             // progress per tick for a normal unit (so 4 ticks per segment)
     RATE_FAST: 3,        // extra fast units sent by noise
@@ -12,12 +13,10 @@
     BREAK_K: 6,          // BLOCK: ticks one normal unit needs to break it
     BREACH_MULT: 3,      // BREACHER breaks blocks this many times faster
     SAPPER_MULT: 1.5,    // blocks on a SAPPER's segments take this many times longer to break
-    WIPE_TICKS: 24,      // a cascade wipe needs this many ticks to complete
-    WIPE_COST: 1,        // the burned stash counts as this much lost integrity in the balance table
-    STASH_N: 4,          // once evidence is fully scrubbed, one stash credit is extracted every N ticks
-    STASH_MAX: 5,
+    WIPE_MULT: 3,        // from the press, the scrub runs this many times faster; the stash is burned (0 credits)
+    STASH_LO: 3, STASH_HI: 10, // the site's stash (credits), dealt per raid between these; kept unless you wipe. NOT part of the score
     SQUAD_AT: [0, 10, 20], // tick at which each squad appears (the raid pauses for you then)
-    DRAW: 4, PLAYS: 3,
+    DRAW: 6, PLAYS: 4,
     NOISE_BLOCK: 3, NOISE_BOMB: 5, NOISE_GUN: 1, // loud tools add noise
     NOISE_AT: [7, 15],   // at each threshold the corp sends one extra fast unit
     MAX_T: 400
@@ -41,21 +40,29 @@
     FIXER: { type: 'H', blurb: 'Rebuilds one broken block on the 4 streets around its block, once.' }
   };
   var OP_ORDER = ['GUNNER', 'SAPPER', 'HACKER', 'FIXER'];
-  var DECK = ['SPOOF', 'SPOOF', 'SPOOF', 'SPOOF', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'SLOW', 'SLOW', 'SLOW', 'BOMB'];
+  var DECK = ['SPOOF', 'SPOOF', 'SPOOF', 'SPOOF', 'SPOOF', 'SPOOF', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'SLOW', 'SLOW', 'SLOW', 'SLOW', 'SLOW', 'BOMB', 'BOMB'];
 
-  // ---- the street graph: 5x5 intersections (nodes 0..24, id = r*5+c), 40 segments, 16 blocks ----
-  var SEGS = [], SEGBY = {}, ADJ = [];
+  // ---- the street graph: an irregular district on a 5x5 intersection lattice (nodes 0..24, id = r*5+c), 16 blocks ----
+  // Only these streets exist (id:length; hN_M / vN_M are lattice streets, xA_B is an alley joining intersections A and B). Streets have
+  // uneven lengths, the river between block rows 1 and 2 leaves two bridges (v1_2, v1_4), blocks with no street between them are one big lot,
+  // and some intersections are dead ends. Streets never change; you change what is on them.
+  var DISTRICT = 'h0_1:8 h0_2:12 h1_0:8 h1_3:12 h2_0:10 h2_1:6 h2_2:10 h2_3:10 h3_3:6 h4_0:12 h4_1:10 h4_2:8 v0_0:12 v0_1:8 v0_2:12 v0_3:6 v1_2:8 v1_4:6 v2_1:10 v2_2:12 v2_3:12 v3_0:12 v3_2:10 v3_3:8 x4_8:6 x15_21:12';
+  var RIVER_ROW = 1, BRIDGES = ['v1_2', 'v1_4'];
+  var SEGS = [], SEGBY = {}, ADJ = [], ALLEYS = [];
   function nid(r, c) { return r * R + c; }
-  function addSeg(id, a, b) { var o = { id: id, a: a, b: b }; SEGS.push(o); SEGBY[id] = o; }
+  function addSeg(id, a, b, len) { var o = { id: id, a: a, b: b, len: len, alley: id.charAt(0) === 'x' }; SEGS.push(o); SEGBY[id] = o; ADJ[a].push({ to: b, seg: id }); ADJ[b].push({ to: a, seg: id }); if (o.alley) ALLEYS.push(id); }
   var r, c;
-  for (r = 0; r < R; r++) for (c = 0; c < R - 1; c++) addSeg('h' + r + '_' + c, nid(r, c), nid(r, c + 1));
-  for (r = 0; r < R - 1; r++) for (c = 0; c < R; c++) addSeg('v' + r + '_' + c, nid(r, c), nid(r + 1, c));
-  for (r = 0; r < R; r++) for (c = 0; c < R; c++) ADJ[nid(r, c)] = [r > 0 ? { to: nid(r - 1, c), seg: 'v' + (r - 1) + '_' + c } : null, c < R - 1 ? { to: nid(r, c + 1), seg: 'h' + r + '_' + c } : null,
-    r < R - 1 ? { to: nid(r + 1, c), seg: 'v' + r + '_' + c } : null, c > 0 ? { to: nid(r, c - 1), seg: 'h' + r + '_' + (c - 1) } : null].filter(Boolean);
+  for (r = 0; r < R; r++) for (c = 0; c < R; c++) ADJ[nid(r, c)] = [];
+  DISTRICT.split(' ').forEach(function (tok) {
+    var id = tok.split(':')[0], len = +tok.split(':')[1], m = /^([hvx])(\d+)_(\d+)$/.exec(id), p1 = +m[2], p2 = +m[3];
+    if (m[1] === 'h') addSeg(id, nid(p1, p2), nid(p1, p2 + 1), len); else if (m[1] === 'v') addSeg(id, nid(p1, p2), nid(p1 + 1, p2), len); else addSeg(id, p1, p2, len);
+  });
   var BLOCKSEGS = [], SEGBLOCKS = {};
   SEGS.forEach(function (sg) { SEGBLOCKS[sg.id] = []; });
-  for (r = 0; r < R - 1; r++) for (c = 0; c < R - 1; c++) { var bi = r * 4 + c, ss = ['h' + r + '_' + c, 'h' + (r + 1) + '_' + c, 'v' + r + '_' + c, 'v' + r + '_' + (c + 1)]; BLOCKSEGS[bi] = ss; ss.forEach(function (x) { SEGBLOCKS[x].push(bi); }); }
-  function segBetween(a, b) { var l = ADJ[a]; for (var i = 0; i < l.length; i++) if (l[i].to === b) return l[i].seg; return null; }
+  for (r = 0; r < R - 1; r++) for (c = 0; c < R - 1; c++) { var bi = r * 4 + c, ss = ['h' + r + '_' + c, 'h' + (r + 1) + '_' + c, 'v' + r + '_' + c, 'v' + r + '_' + (c + 1)].filter(function (x) { return !!SEGBY[x]; }); BLOCKSEGS[bi] = ss; ss.forEach(function (x) { SEGBLOCKS[x].push(bi); }); }
+  // alleys count as streets around the block their corners touch (so an operative can cover them)
+  ALLEYS.forEach(function (id) { var al = SEGBY[id], ra = Math.floor(al.a / R), ca = al.a % R, rb = Math.floor(al.b / R), cb = al.b % R, bi = Math.min(ra, rb) * 4 + Math.min(ca, cb); BLOCKSEGS[bi].push(id); SEGBLOCKS[id].push(bi); });
+  function segBetween(a, b) { var l = ADJ[a], best = null; for (var i = 0; i < l.length; i++) if (l[i].to === b && (best === null || SEGBY[l[i].seg].len < SEGBY[best].len)) best = l[i].seg; return best; }
   function nrc(n) { return { r: Math.floor(n / R), c: n % R }; }
 
   // ---- rng (LCG) ----
@@ -71,7 +78,7 @@
   function blockMax(s, seg) { return Math.ceil(L.BREAK_K * (covers(s, 'SAPPER', seg) ? L.SAPPER_MULT : 1)); }
   function blockRem(s, seg) { var b = s.blocks[seg]; return b ? Math.max(0, blockMax(s, seg) - b.dmg) : 0; }
   function fooled(s, seg, type) { return !!s.spoofs[seg] && (!UT[type].scout || covers(s, 'HACKER', seg)); }
-  function segLen(s, seg) { return L.SEG_LEN * (s.slows[seg] ? L.SLOW_MULT : 1); }
+  function segLen(s, seg) { return SEGBY[seg].len * (s.slows[seg] ? L.SLOW_MULT : 1); }
   function edgeCost(s, seg, type, honor) {
     if (honor && fooled(s, seg, type)) return Infinity;
     return segLen(s, seg) + Math.ceil(blockRem(s, seg) / utBreach(type)) * L.RATE;
@@ -97,8 +104,9 @@
   // ---- state ----
   function newRaid(seed) {
     var s = { seed: seed, rng: (seed * 2654435761) >>> 0, tick: 0, phase: 'plan', squadNext: 0, units: [], nextUid: 1, blocks: {}, spoofs: {}, slows: {}, ops: { GUNNER: null, SAPPER: null, HACKER: null, FIXER: null },
-      fixerUsed: false, rebuild: {}, deck: DECK.slice(), deckPos: 0, hand: [], plays: 0, snaps: [], noise: 0, noiseLvl: 0, wipeAt: null, arrival: null, arriver: null, result: null, log: [], bombs: 0 };
+      fixerUsed: false, rebuild: {}, deck: DECK.slice(), deckPos: 0, hand: [], plays: 0, snaps: [], noise: 0, noiseLvl: 0, pts: 0, wipeAt: null, stash: 0, arrival: null, arriver: null, result: null, log: [], bombs: 0 };
     for (var i = s.deck.length - 1; i > 0; i--) { var j = ri(s, i + 1), t = s.deck[i]; s.deck[i] = s.deck[j]; s.deck[j] = t; }
+    s.stash = L.STASH_LO + ri(s, L.STASH_HI - L.STASH_LO + 1);
     spawnSquad(s); return s;
   }
   function spawnUnit(s, type, node, squad) { var u = { id: s.nextUid++, type: type, squad: squad, node: node, seg: null, to: null, prog: 0, stall: 0, alive: true, atSite: false }; s.units.push(u); return u; }
@@ -158,26 +166,24 @@
   }
   function wipe(s) {
     if (s.phase === 'done') return 'The raid is over.'; if (s.wipeAt !== null) return 'The wipe is already running.';
-    s.wipeAt = s.tick; log(s, 'wipe', 'CASCADE WIPE started: ' + L.WIPE_TICKS + ' ticks. If the corp arrives first it fails.'); return '';
+    s.wipeAt = s.tick; log(s, 'wipe', 'CASCADE WIPE started: the scrub runs ' + L.WIPE_MULT + 'x faster from now, and the stash (' + s.stash + ' credits) is burned.'); return '';
   }
   function checkNoise(s) { while (s.noiseLvl < L.NOISE_AT.length && s.noise >= L.NOISE_AT[s.noiseLvl]) { var e = ENTRIES[ri(s, 3)]; spawnUnit(s, 'RUNNER', e, 0); s.noiseLvl++; log(s, 'noise', 'NOISE ' + s.noise + ' reaches ' + L.NOISE_AT[s.noiseLvl - 1] + ': the corp sends an extra fast RUNNER at entry ' + (ENTRIES.indexOf(e) + 1) + '.'); } }
 
   // ---- result ----
-  function scrubbed(t) { return Math.min(L.EVIDENCE, Math.floor(t / L.SCRUB_N)); }
-  function stashAt(t) { return Math.min(L.STASH_MAX, Math.max(0, Math.floor((t - L.EVIDENCE * L.SCRUB_N) / L.STASH_N))); }
+  /** Evidence scrubbed so far: scrub points accrue 1 per tick (WIPE_MULT per tick after a wipe), one evidence per SCRUB_N points. */
+  function scrubbed(s) { return Math.min(L.EVIDENCE, Math.floor(s.pts / L.SCRUB_N)); }
+  /** Score = evidence still unscrubbed when the first corp unit arrives. The stash is a separate number (0 if wiped). */
   function finish(s, kind) {
-    var t = s.tick, res = { kind: kind, tick: t, wiped: false, stash: 0, lost: 0 };
-    if (kind === 'arrive') { res.lost = L.EVIDENCE - scrubbed(t); res.stash = stashAt(t); }
-    else if (kind === 'wipe') { res.wiped = true; }
-    else { res.stash = stashAt(t); }
-    res.cost = res.lost + (res.wiped ? L.WIPE_COST : 0); s.result = res; s.phase = 'done';
-    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + t + '. ' + res.lost + ' evidence unscrubbed comes off integrity; stash extracted ' + res.stash + '.' : (kind === 'wipe' ? 'WIPE complete at tick ' + t + ': all evidence gone, no integrity loss, stash burned.' : 'No corp unit is left: the scrub finishes. Stash extracted ' + res.stash + '.'));
+    var res = { kind: kind, tick: s.tick, wiped: s.wipeAt !== null, stash: s.wipeAt !== null ? 0 : s.stash, lost: kind === 'arrive' ? Math.max(L.LOSS_FLOOR, L.EVIDENCE - scrubbed(s)) : 0 };
+    s.result = res; s.phase = 'done';
+    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + s.tick + '. ' + res.lost + ' evidence unscrubbed comes off integrity. Stash kept: ' + res.stash + (res.wiped ? ' (burned by the wipe)' : '') + '.' : 'No corp unit is left: the scrub finishes, no evidence lost. Stash kept: ' + res.stash + '.');
   }
 
   // ---- one tick ----
   function step(s) {
     if (s.phase !== 'run') return;
-    s.tick++; var fire = false, stalledNow = {};
+    s.tick++; s.pts += s.wipeAt !== null ? L.WIPE_MULT : 1; var fire = false, stalledNow = {};
     s.units.forEach(function (u) {
       if (!u.alive || u.atSite) return;
       if (u.seg === null) { var p = routeOf(s, u.node, u.type); u.seg = segBetween(u.node, p[1]); u.to = p[1]; u.prog = 0; u.stall = 0; }
@@ -194,15 +200,14 @@
       if (f !== null && !s.fixerUsed && BLOCKSEGS[f].indexOf(sg) >= 0) { s.fixerUsed = true; s.blocks[sg] = { dmg: 0 }; log(s, 'fix', 'FIXER rebuilds the block on ' + sg + ' (once).'); } });
     if (fire) { s.noise += L.NOISE_GUN; checkNoise(s); }
     if (s.arrival !== null) return finish(s, 'arrive');
-    if (s.wipeAt !== null && s.tick - s.wipeAt >= L.WIPE_TICKS) return finish(s, 'wipe');
     if (s.tick >= L.MAX_T) return finish(s, 'none');
     if (s.squadNext < L.SQUAD_AT.length && s.tick >= L.SQUAD_AT[s.squadNext]) return spawnSquad(s);
     if (!liveUnits(s).length && s.squadNext >= L.SQUAD_AT.length) return finish(s, 'none');
   }
   /** Leave the pause and run until the next squad appears or the raid ends. */
   function resume(s) { if (s.phase === 'plan') { s.phase = 'run'; s.snaps = []; } var g = 0; while (s.phase === 'run' && g++ < 2000) step(s); }
-  /** Predicted tick the first corp unit reaches the site if you play nothing more (null if none will). Ignores a running wipe. */
-  function eta(s) { var c = clone(s); c.wipeAt = null; resume(c); while (c.phase === 'plan') resume(c); return c.arrival; }
+  /** Predicted tick the first corp unit reaches the site if you play nothing more (null if none will). */
+  function eta(s) { var c = clone(s); resume(c); while (c.phase === 'plan') resume(c); return c.arrival; }
   /** The result if nothing more is played (wipe included). */
   function outcome(s) { var c = clone(s); while (c.phase !== 'done') resume(c); return c.result; }
   /** The raid played from a script: one entry per pause {ops:{OP:block}, plays:[[card,target]], wipe:bool}. */
@@ -217,14 +222,27 @@
     }
     return s;
   }
+  /** Ticks each corp unit needs to reach the site on its current belief-route (live units, plus the units of squads still to come). */
+  function unitTicks(s) {
+    var out = [];
+    liveUnits(s).forEach(function (u) { var from = u.seg !== null ? u.to : u.node, p = routeOf(s, from, u.type); out.push({ key: u.type + '#' + u.id, type: u.type, ticks: p ? routeTicks(s, p, u.type) + (u.seg !== null ? Math.ceil((segLen(s, u.seg) - u.prog) / utRate(u.type)) : 0) : null }); });
+    for (var j = s.squadNext; j < L.SQUAD_AT.length; j++) SQUAD_TYPES.forEach(function (t, k) { var e = ENTRIES[(j + k) % 3], p = routeOf(s, e, t); out.push({ key: t + '@' + (((j + k) % 3) + 1) + 's' + (j + 1), type: t, ticks: p ? routeTicks(s, p, t) : null }); });
+    return out;
+  }
+  /** What playing card i on target t would do: per-unit tick changes, the new first-arrival ETA and the evidence it would cost (null if refused). */
+  function preview(s, i, t) {
+    var c = clone(s); if (play(c, i, t) !== '') return null; var a = unitTicks(s), b = unitTicks(c), d = [];
+    a.forEach(function (x, k) { if (x.ticks !== b[k].ticks) d.push({ key: x.key, type: x.type, from: x.ticks, to: b[k].ticks }); });
+    var e0 = eta(s), e1 = eta(c); return { deltas: d, changed: d.length > 0 || e0 !== e1, eta0: e0, eta1: e1, lost0: outcome(s).lost, lost1: outcome(c).lost };
+  }
   function segInfo(s, sg) {
-    var base = Math.ceil(L.SEG_LEN / L.RATE), len = Math.ceil(segLen(s, sg) / L.RATE), extra = len - base + Math.ceil(blockRem(s, sg)), sup = covers(s, 'GUNNER', sg);
+    var base = Math.ceil(SEGBY[sg].len / L.RATE), len = Math.ceil(segLen(s, sg) / L.RATE), extra = len - base + Math.ceil(blockRem(s, sg)), sup = covers(s, 'GUNNER', sg);
     if (sup) extra += Math.ceil(segLen(s, sg) / Math.max(1, Math.floor(L.RATE / 2))) - len;
-    return { extra: extra, block: blockRem(s, sg), slow: !!s.slows[sg], spoof: !!s.spoofs[sg], sup: sup };
+    return { extra: extra, alley: SEGBY[sg].alley, block: blockRem(s, sg), slow: !!s.slows[sg], spoof: !!s.spoofs[sg], sup: sup };
   }
 
   var API = { LEVERS: LEVERS, R: R, SITE: SITE, ENTRIES: ENTRIES, TYPE_NAME: TYPE_NAME, UT: UT, SQUAD_TYPES: SQUAD_TYPES, CARDS: CARDS, OPS: OPS, OP_ORDER: OP_ORDER, SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS,
     nid: nid, nrc: nrc, segBetween: segBetween, newRaid: newRaid, clone: clone, undo: undo, why: why, targets: targets, play: play, assign: assign, wipe: wipe, step: step, resume: resume, eta: eta, outcome: outcome, route: route, routeOf: routeOf, routeTicks: routeTicks,
-    liveUnits: liveUnits, stranded: stranded, playScript: playScript, segInfo: segInfo, covers: covers, blockRem: blockRem, scrubbed: scrubbed, stashAt: stashAt, utRate: utRate, utBreach: utBreach, segLen: segLen, ri: ri, rnd: rnd };
+    liveUnits: liveUnits, stranded: stranded, playScript: playScript, segInfo: segInfo, unitTicks: unitTicks, preview: preview, ALLEYS: ALLEYS, RIVER_ROW: RIVER_ROW, BRIDGES: BRIDGES, covers: covers, blockRem: blockRem, scrubbed: scrubbed, utRate: utRate, utBreach: utBreach, segLen: segLen, ri: ri, rnd: rnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SC = API;
 })(typeof window !== 'undefined' ? window : this);
