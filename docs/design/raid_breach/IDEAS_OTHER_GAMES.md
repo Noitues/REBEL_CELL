@@ -173,3 +173,26 @@ Designer: "Mock all 3" (briefs in MOCKS.md as mocks C, D, E).
   from.
 - **Risk**: still a puzzle first; the Roadblock Maze lesson. **Answer**: mixed random hands each wave, path splits by
   unit size, and the carried-over network make each raid one chapter of a longer build rather than a solved board.
+
+## Street Gauntlet v2: theme fix (designer: "the theme of laying tiles doesn't work ... false intel so the path
+## reroutes, that's one thing, but changing a city block doesn't make sense")
+The real city never changes shape. You change how the corp USES it, and you take over buildings that are already
+there. Same mechanics, guerrilla actions instead of tiles.
+- **The streets are fixed**: the preset site's real street network (roads, alleys, gates, an overpass), as the city
+  generator built it. Nothing is laid.
+- **Street ops** set the state of an existing street segment:
+  - **Spoof** (false intel in the corp's nav): the corp routes as if the street were closed. Cheap, no physical
+    block, expires after the raid (the corp patches its maps). Corp scouts (STATUS units) ignore spoofs.
+  - **Block**: a barricade or a burning car; physically closed, units stop and break it (DEFEND).
+  - **Slow**: hacked traffic lights, a burst water main, a jammed tram crossing.
+  - **Open a shortcut**: unlock an alley gate, cut through a parking garage that already exists but is locked by
+    default. Opening routes is how you lead the path past your positions.
+  The corp's path is always its nav's shortest route given what it believes, drawn live.
+- **Positions** replace gauntlet tiles: occupy buildings beside the route: sniper roof (ATTACK), rigged storefront
+  (ATTACK burst), safe apartment (HEAL), antenna jammer (STATUS). Positions next to each other coordinate (crossfire,
+  kill box, blackout). Operatives man positions to empower them.
+- **Hand**: each wave you draw ops cards from your crew's decks (spoof, block, slow, open, occupy) and play 3.
+- **Persistence**: blocks and occupied positions stay at the site between raids (your cell's fortified
+  neighborhood); spoofs do not (the corp's maps get patched), so false intel is a fresh trick every raid.
+- **Art fit**: the real city is untouched; everything is an overlay (barricade props, fire, a red sticker for a
+  spoofed street, grease pen for the corp's believed route).

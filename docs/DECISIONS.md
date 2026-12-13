@@ -20456,3 +20456,7 @@ board with funnel tools, and placement freedom.
   plus ideas 11-15, in IDEAS_OTHER_GAMES.md.
 - Then: "Mock up both 7 and 8. Can you also give me a mash up of 7 and 8 in text form first?": mocks F (Gauntlet) and
   G (Street Network) queued after E; the mash-up "Street Gauntlet" written in IDEAS_OTHER_GAMES.md.
+- Designer on the mash-up: "Mash up isnt bad but the theme of laying tiles doesnt work. If i were to give false intel
+  so the path reroutes thats one thing, but changing a city block does make sense. How to resolve?" Proposed fix
+  (Street Gauntlet v2): the real streets never change; street ops set a segment's state (spoof via false intel,
+  block, slow, open an existing shortcut) and positions occupy existing buildings beside the route.
