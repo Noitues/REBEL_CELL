@@ -280,3 +280,6 @@ Sheet `D:/rc_tmp/critic/nf51/sheet.png` (7 concepts, 1x ACID RAIN + AEGIS, 2x TI
 - C1 corner pip sticker (dot / diamond / star / crown on an ink disc): reads by shape, rides peel/lift/slam, small (~10 px glyph at 1x). C5 tape (1 plain / 1 hazard / 2 printed / 3 gold flat) and C7 string tag (1-4 stars) also ride with the sticker and read by count + pattern; tape is the strongest at 1x, tag the smallest.
 - C3 spray halo and C2 backing paper are page-bound (stay when the sticker lifts, a slot keeps its rarity) and read by size / texture; the halo overlaps neighbours at the 112 px reward spacing. C4 stacked die-cuts read by layer count (3 vs 4 close at 1x). C6 grease tally is the cheapest and most zine, but thin on busy art.
 - Weak spots: loot-page composites use a paper-diff silhouette (small white speckle in C3); pip and tag glyphs not checked at the game's 1x on a real capture; no Godot port, no peel animation test.
+
+## NF52 (rarity spray halo, refined)
+C3 locked by the designer; one halo size and spray for all tiers, tier = colour (teal / indigo / maroon / ink black). Overlap: slot cap (A) chosen, no cap (B) shown. Kit `refs/rarity_halo/`, `export_nf52.py`. Open idea: a paper-white 1 px keyline round the halo on dark panels; per-card halo rotation for variety.
