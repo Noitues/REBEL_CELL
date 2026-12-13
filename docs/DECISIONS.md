@@ -6674,3 +6674,10 @@ Designer's words (answer to "Which palette goes to the game: P2 or P1?", sheet D
 - Rarity = NF52 spray halo, one size, colour only: uncommon dark blue (45,60,150), rare ochre (135,95,10), epic maroon
   (140,25,50), unique ink black (22,20,30). Slot cap A on the reward row; same halo behind loot card faces.
 - Replaces the NF50 rim band (RAR1 / RAR2) in the game.
+
+## 2026-12-12 Designer: drop the rarity corner word tags
+Designer's words (after the RAR4 captures D:/rc_tmp/rar4/reward_tiers.png, loot_offer.png):
+> Drop yhe corner word tags for rarity
+
+- The small corner word tags (UNCOMMON / RARE / EPIC / UNIQUE) on reward / offer stickers are removed; the spray halo's
+  colour alone shows the tier.
