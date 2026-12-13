@@ -20445,3 +20445,6 @@ board with funnel tools, and placement freedom.
 - "Could do something more like an Into the breach style but mixed with tower defense ... My worry with this, is it
   becomes its own huge game, and now we have two 75 percent games glued together."
 - Asked for other ideas. The Breach grid prototype is on hold pending the new direction.
+- Then: "A, B but more turns, and D give me 5 more ideas drawn from other games": build two tiny click mocks, A (road
+  lineups, Guildrun-style lineup fights on the approach roads) and B (Into the Breach-lite with more turns); write 5
+  more raid ideas drawn from other games. Briefs: docs/design/raid_breach/MOCKS.md.

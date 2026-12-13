@@ -1,0 +1,40 @@
+# Raid direction mocks (designer 2026-12-12: "A, B but more turns")
+
+Tiny click mocks to judge FEEL in about 5 minutes each: one raid, a fixed crew, no campaign, rough balance (winnable
+with thought, losable without). Plain JS, one folder each under `tools/proto_web/`, deterministic, no people in art
+(units are markers), US English. The point is readability: the player must always see why damage did or did not
+happen. Shared vocabulary: the four types ATTACK / DEFEND / HEAL / STATUS and the counter cycle DEFEND > ATTACK >
+HEAL > STATUS > DEFEND (x2 / x0.5), shown with icons. Fixed crew: GUNNER (ATTACK), SAPPER (DEFEND), FIXER (HEAL),
+HACKER (STATUS), each with a short readable kit.
+
+## Mock A: road lineups (`tools/proto_web/raid_mock_lineups/`)
+- The site sits where 3 approach roads meet (simple top-down sketch on a dark block background). Each wave, the corp
+  sends a column down each road, shown as a row of unit cards (type icon, HP, damage) in marching order.
+- **Plan**: assign your 4 operatives to roads and set their order (front to back) by clicking or dragging cards. A road
+  may get zero, one or several operatives. Each operative card shows HP, damage, type, and its one ability.
+- **Watch**: each road resolves as a Guildrun-style lineup fight, step by step: the front unit of each side trades
+  hits (big floating numbers, counter multiplier shown as "x2" / "x0.5"); when a front unit falls the next steps up;
+  a few abilities hit the back or buff the line (e.g. HACKER marks the enemy front, GUNNER deals +2 to marked units:
+  a visible same-road synergy). Play / step / skip.
+- **Result**: a road is held if your line survives; each corp unit left at the end of a lost road pulls intel (HQ -1;
+  5 pulls = site falls). Operatives knocked out on a road rest for the next wave.
+- 3 waves with different road mixes; re-assign between waves. A one-line log per hit; a recap per road.
+
+## Mock B: Into the Breach-lite (`tools/proto_web/raid_mock_tactics/`)
+- A small board: the site block and the streets around it, about 10x10 cells, 2-3 intel spots on the block edge.
+- **Turns**: 8 turns per raid (designer: more turns). Each turn: (1) corp units show their intent (move arrow and
+  attack target, drawn on the board), (2) you act with each operative once (move up to 2 cells, then one action), (3)
+  the corp executes its shown intents in a fixed order, (4) new units arrive at shown entries (telegraphed a turn
+  ahead).
+- **Actions** = the four types, one per operative (plus a weaker basic shot for all):
+  GUNNER ATTACK (3 damage in a straight line up to 3 cells), SAPPER DEFEND (drop a barricade on an empty cell: blocks
+  moves and absorbs one hit), HACKER STATUS (push a unit 1 cell or stun it so it skips its intent), FIXER HEAL
+  (repair a barricade or an operative, or cleanse a stun).
+- Pushing a unit into a barricade, another unit or a wall deals 1 damage (classic environment play); a stunned unit's
+  intent is crossed out.
+- A corp unit ending its move on an intel spot pulls intel (HQ -1, 5 pulls = site falls). Survive 8 turns to hold.
+- Show every intent and every hit with a number; undo of your own moves within a turn.
+
+## Done when (each mock)
+A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
+gets the same result twice; a README says how to play in 5 lines.
