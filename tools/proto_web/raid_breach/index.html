@@ -162,14 +162,15 @@
       const k = B.ch([x, y]), px = x * CS, py = y * CS;
       // road asphalt, alley (narrower, darker), overpass (raised, striped), central roof (warm), facing roofs (cool grey), open lot (black hatch)
       let fill = '#000', stroke = '#10151c';
-      if (k === '.' || k === 'I' || k === 'E') { fill = '#454b55'; stroke = '#3a404a'; }
-      else if (k === ':') { fill = '#454b55'; stroke = '#3a404a'; }
+      // blocks read as solid masses (stroke = fill, no cell seams); roads dark asphalt with faint cell lines
+      if (k === '.' || k === 'I' || k === 'E') { fill = '#23272e'; stroke = '#30353e'; }
+      else if (k === ':') { fill = '#15171b'; stroke = '#15171b'; }
       else if (k === '=') { fill = '#8d9bb3'; stroke = '#c9d6ea'; }
-      else if (k === '#') { fill = '#7a5636'; stroke = '#5c3f26'; }
-      else if (k === 'o') { fill = '#3d4651'; stroke = '#2f3740'; }
+      else if (k === '#') { fill = '#8a6038'; stroke = '#8a6038'; }
+      else if (k === 'o') { fill = '#3f5d80'; stroke = '#3f5d80'; }
       else if (k === ' ') { fill = 'url(#lot)'; stroke = '#101010'; }
       out.push('<rect data-x="' + x + '" data-y="' + y + '" x="' + px + '" y="' + py + '" width="' + CS + '" height="' + CS + '" fill="' + fill + '" stroke="' + stroke + '"/>');
-      if (k === ':') out.push('<rect x="' + (px + 12) + '" y="' + (py + 2) + '" width="' + (CS - 24) + '" height="' + (CS - 4) + '" fill="#23272e" stroke="#15181d" pointer-events="none"/>' +
+      if (k === ':') out.push('<rect x="' + (px + 12) + '" y="' + (py + 2) + '" width="' + (CS - 24) + '" height="' + (CS - 4) + '" fill="#0c0d10" stroke="#0c0d10" pointer-events="none"/>' +
         '<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 3) + '" text-anchor="middle" fill="#7d8796" font-size="8" pointer-events="none">alley</text>');
       if (k === '=') out.push('<rect x="' + (px + 4) + '" y="' + (py + 1) + '" width="' + (CS - 8) + '" height="' + (CS - 2) + '" fill="url(#stripe)" stroke="#e8f0ff" stroke-width="1.5" pointer-events="none"/>');
       if (k === 'E') out.push('<text x="' + (px + CS / 2) + '" y="' + (py + CS / 2 + 4) + '" text-anchor="middle" fill="#9aa7bb" font-size="11" pointer-events="none">in</text>');
