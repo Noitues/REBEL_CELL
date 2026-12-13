@@ -20399,3 +20399,16 @@ docs/handoff/OVERNIGHT_2026-12-11_breach.md.
 - Heat 25 lone defender: designer "Leaning toward C. Either focus on getting second operative or buy the bot." Kept
   hard: no free bot, waves keep two lanes; the answer is a second defender (a bigger roster before the first raid) or
   buying the bot. The ~20 % Heat 25 falls stay as the lesson.
+
+## 2026-12-12: Designer played the Breach prototype (v8): feedback
+- "I found raids quite difficult at each heat level. I think i didnt really get the rock paper scissors effect of the
+  4 unit types i was hoping for. And I want builds to feel like they can have broken synergies, that get matched by
+  very strong enemy waves." (Reopens sheet 3 Q4 "no strict counter cycle".)
+- Pull limit: "keep the 5, but actually wondering if we need the limit at all. Player has 20 HQ integrity for instance
+  and could potentially lose 12 of it on a bad raid, puts pressure on the rest of the campaign." (Asked in a sheet.)
+- Info load in the panel is fine for a prototype.
+- "Why cant we place in the side slots on the other side of the roads?"
+- "I think i want the raid size to be larger, so we have more room to actually try and reroute, slow, block, and
+  create funnels. The strategy is very very low."
+Designer feel overrides the bot numbers (best bot 63-68 % clean holds); next: a sheet on counters, the limit, a bigger
+board with funnel tools, and placement freedom.
