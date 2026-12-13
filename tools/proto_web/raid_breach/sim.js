@@ -43,7 +43,7 @@
     jammerHaywireHeat: 75,   // from this Heat the Jammer applies HAYWIRE instead of JAM
     multiSpotHeat: 50,     // from this Heat each wave's routes end at 2 or more different intel spots
     roadsPerWave: { 25: 1, 50: 2, 75: 2, 100: 3 },   // R6: entries (approach roads) each wave uses, 1 to 3, drawn from the layout's entries
-    heatMult: { 25: 1.0, 50: 0.9, 75: 2.05, 100: 3.5 },   // R5 (BR6): retuned for two-lane roads (was 1.0 / 1.2 / 1.4 / 1.6)
+    heatMult: { 25: 3.3, 50: 2.6, 75: 5.8, 100: 5 },   // R7 (BR8): retuned for counters + synergies + the bigger waves, to the designer targets (smart bot, own bonuses: ~75 % held at Heat 25 / 50, ~60 % at 75 / 100). Was 1.0 / 0.9 / 2.05 / 3.5 (R5)
     waveMult: { 25: [1, 1, 1.1], 50: [1.3, 1.5, 1.4], 75: [1, 1, 1], 100: [1, 1.1, 1.3] },   // unit HP x this per wave (wave 3 is the peak)
     defenders: { 25: 1, 50: 2, 75: 3, 100: 4 },
     soloNeedsAttack: true,   // R7: with one defender the FIXER (no ATTACK piece below level 3) sits out and the next class defends
@@ -75,8 +75,8 @@
   const HEATS = {
     // R7: authored mixes that reward a counter. M (HEAL) units burn under ATTACK, S (DEFEND) units under STATUS (virus) and HEAL sidearms are
     // worthless against them while ATTACK stacks hit them at half, J (STATUS) units crack walls and lose to HEAL, B (ATTACK) bounce off DEFEND walls.
-    25: { waves: ['BBBB', 'BBMMB', 'BBBBBB'] },
-    50: { waves: ['BBBMM', 'BBSSM', 'BBBBMJ'] },
+    25: { waves: ['BBBBB', 'BBBMMB', 'BBBBBBB'] },
+    50: { waves: ['BBBBMM', 'BBBSSM', 'BBBBBMJ'] },
     75: { waves: ['BBBSSMM', 'BBSSSMJJ', 'BBBSSSMJT'] },
     100: { waves: ['BBBBSSSMM', 'BBBSSSMMJJ', 'BBBTTSSSMJX'], closeAfterWave: 1, moveIntelAfterWave: 2 }
   };

@@ -10,12 +10,21 @@ const results = [];
 // R7 (BR8): these R1-R6 checks pin exact damage numbers of the pre-counter rules, so they run with the counter cycle switched off
 // (counterWin = counterLose = 1); the R7 checks below and every whole-raid check run with the real levers.
 const LEGACY_NUMBERS = ['status THORNS', 'DEFEND wall blocks', 'R5 lane change', 'R5 two DEFEND', 're-place keeps damage', 'a broken stack returns'];
+// The scenario fixtures (scen) pin exact HP and wave numbers of the R1-R6 game, so a scenario runs with the old heatMult and the old authored waves;
+// every check restores the live levers when it ends. Whole-raid checks never call scen and run on the real R7 numbers.
+const OLD_HEATMULT = { 25: 1.0, 50: 0.9, 75: 2.05, 100: 3.5 };
+const OLD_WAVES = { 25: ['BBBB', 'BBBBB', 'BBBBBB'], 50: ['BBBM', 'BBBM', 'BBBBMJ'], 75: ['BBBBBS', 'BBBBBSMJ', 'BBBBBSMJT'], 100: ['BBBBBBS', 'BBBBBBSMJ', 'BBBBBTSMJX'] };
+let legacyOn = false;
+function oldScenarioLevers() { if (legacyOn) return; legacyOn = true; for (const h of [25, 50, 75, 100]) { Sim.LEVERS.heatMult[h] = OLD_HEATMULT[h]; Sim.HEATS[h].waves = OLD_WAVES[h].slice(); } }
 function check(name, fn) {
-  const L = Sim.LEVERS, w = L.counterWin, l = L.counterLose;
+  legacyOn = false;
+  const L = Sim.LEVERS, w = L.counterWin, l = L.counterLose, hm = Object.assign({}, L.heatMult), wv = {};
+  for (const h of [25, 50, 75, 100]) wv[h] = Sim.HEATS[h].waves.slice();
   if (LEGACY_NUMBERS.some(function (p) { return name.indexOf(p) === 0; })) { L.counterWin = 1; L.counterLose = 1; }
   try { fn(); results.push([name, true, '']); console.log('PASS  ' + name); }
   catch (e) { results.push([name, false, e.message]); console.log('FAIL  ' + name + '\n        ' + e.message); }
-  L.counterWin = w; L.counterLose = l;
+  L.counterWin = w; L.counterLose = l; Object.assign(L.heatMult, hm);
+  for (const h of [25, 50, 75, 100]) Sim.HEATS[h].waves = wv[h];
 }
 function ok(c, msg) { if (!c) throw new Error(msg || 'assertion failed'); }
 function eq(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
@@ -24,6 +33,7 @@ const LAYS = Sim.layouts.ORDER, HEATS = [25, 50, 75, 100];
 // ---------------------------------------------------------------- scenario helpers
 function scen(layout, heat, stacksSpec) {
   // R6: scenarios run on the small 14 x 14 lab fixtures (lab_square ...), road A pinned (entry 0,2, the spot of the fixture's route A)
+  oldScenarioLevers();
   const lab = 'lab_' + String(layout || 'square').replace(/^lab_/, ''), LR = Sim.layouts.LAYOUTS[lab].routes.find(function (r) { return r.id === 'A'; });
   const S = Sim.newRaid({ heat: heat || 25, layout: lab, seed: 1 });
   const RA = { id: 'A', entry: LR.entry, spot: LR.intel };
@@ -721,10 +731,10 @@ check('a wave never starts with nothing to place: after every wave break at ever
   ok(waves > 100, 'too few waves played: ' + waves);
   console.log('        (' + waves + ' wave breaks checked, ' + broke + ' waves with a broken stack)');
 });
-check('Heat 25 waves are 4 / 5 / 6 units (one road per wave stays)', function () {
-  ok(Sim.HEATS[25].waves[2].length === 6, 'wave 3 length ' + Sim.HEATS[25].waves[2].length);
+check('Heat 25 waves are 5 / 6 / 7 units (one road per wave stays)', function () {
+  ok(Sim.HEATS[25].waves[2].length === 7, 'wave 3 length ' + Sim.HEATS[25].waves[2].length);
   ok(Sim.LEVERS.roadsPerWave[25] === 1, 'one road per wave at Heat 25');
-  for (const l of LAYS) { const S = Sim.newRaid({ heat: 25, layout: l, seed: 4 }); ok(S.roads.every(function (r) { return r.length === 1; }), 'one road per wave ' + l); S.wave = 2; ok(Sim.wavePlan(S, 2).length === 6, 'wave plan 6'); }
+  for (const l of LAYS) { const S = Sim.newRaid({ heat: 25, layout: l, seed: 4 }); ok(S.roads.every(function (r) { return r.length === 1; }), 'one road per wave ' + l); S.wave = 2; ok(Sim.wavePlan(S, 2).length === 7, 'wave plan 7'); }
 });
 check('threat overlay counts equal the route counts of the next wave (every Heat, layout, wave; detours and boss closure included)', function () {
   for (const l of LAYS) for (const h of HEATS) for (const seed of [1, 2]) {
@@ -1103,6 +1113,7 @@ check('R7 item 1: the counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND: x2
   ok(Sim.counterMult(null, ['ATTACK']) === 1 && Sim.counterMult('ATTACK', null) === 1, 'the boss is neutral as attacker and as target');
   ok(Sim.scaleHit(1, 'ATTACK', ['DEFEND']) === 1 && Sim.scaleHit(3, 'ATTACK', ['DEFEND']) === 2 && Sim.scaleHit(3, 'DEFEND', ['ATTACK']) === 6, 'scaled damage is rounded, at least 1');
   // the same numbers in the rules: an ATTACK stack hits a Medic (HEAL) for double and a Shield (DEFEND) for half; a Breacher hits a DEFEND stack for half
+  scen('square', 25, []);   // applies the scenario levers once, before the waves are overridden
   function withWave(str, fn) { const old = Sim.HEATS[25].waves[0]; Sim.HEATS[25].waves[0] = str; try { return fn(); } finally { Sim.HEATS[25].waves[0] = old; } }
   const D = L.attackDmg;
   const firstHit = function (r) { return Number((/o1a hits u1 (\d+) /.exec(r.log.find(function (l) { return /o1a hits u1 /.test(l); })) || [0, 0])[1]); };
