@@ -39,6 +39,28 @@
   "epic": "maroon",
   "unique": "ink black"
  },
+ "tier_rgb_alt_p2": {
+  "uncommon": [
+   45,
+   60,
+   150
+  ],
+  "rare": [
+   135,
+   95,
+   10
+  ],
+  "epic": [
+   140,
+   25,
+   50
+  ],
+  "unique": [
+   22,
+   20,
+   30
+  ]
+ },
  "tier_rgb_on_ink": {
   "uncommon": [
    30,

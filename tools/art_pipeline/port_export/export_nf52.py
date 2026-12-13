@@ -37,6 +37,8 @@ TIERS = ("uncommon", "rare", "epic", "unique")
 # tier colours: chosen clear of every sticker body hue (pink, blue, green, grey, lavender, yellow, orange-red, orange) and of the cream page; ladder light -> dark
 TIER_RGB = {"uncommon": (0, 168, 160), "rare": (45, 60, 150), "epic": (140, 25, 50), "unique": (22, 20, 30)}
 TIER_NAME = {"uncommon": "teal", "rare": "indigo", "epic": "maroon", "unique": "ink black"}
+# alternate P2 (dark genre ladder, designer 2026-12-12): blue < ochre < maroon < black; teal dropped. Not the shipped set until the designer picks.
+TIER_RGB_P2 = {"uncommon": (45, 60, 150), "rare": (135, 95, 10), "epic": (140, 25, 50), "unique": (22, 20, 30)}
 # only for a dark panel (none ships today): same four hues lifted so they still read on ink (11, 11, 16)
 TIER_RGB_ON_INK = {"uncommon": (30, 215, 200), "rare": (120, 130, 240), "epic": (235, 70, 100), "unique": (236, 232, 220)}
 PAPERS = [(218, 210, 190), (251, 248, 242)]
@@ -201,7 +203,7 @@ def kit():
     rec = {"doc": "NF52 rarity spray halo (designer 2026-12-12: C3, one size, the tier is the colour only). Page paint behind the sticker. Units 'base px' = px of the 148 x 108 reward sticker box at 1x.",
            "box": list(BOX), "canvas_base": list(CANVAS), "margin_base": MARGIN, "size_k": K,
            "size_rule": "ellipse radii = size_k x half the sticker box (w/2, h/2), centred on the sticker; the same for every tier; scale the texture by box / reference box; loot faces: box = silhouette bbox",
-           "tier_rgb": {t: list(TIER_RGB[t]) for t in TIERS}, "tier_names": TIER_NAME, "tier_rgb_on_ink": {t: list(TIER_RGB_ON_INK[t]) for t in TIERS},
+           "tier_rgb": {t: list(TIER_RGB[t]) for t in TIERS}, "tier_names": TIER_NAME, "tier_rgb_alt_p2": {t: list(TIER_RGB_P2[t]) for t in TIERS}, "tier_rgb_on_ink": {t: list(TIER_RGB_ON_INK[t]) for t in TIERS},
            "alpha": ALPHA, "variants": VARIANTS, "variant_rule": "variant = crc32(card id utf8) % 3; mirror x when (crc32 >> 8) & 1; never by tier",
            "seeds": SEEDS, "character": {"edge": "prob = clip((1.12 - d/wobble) / 0.3), d = radius / (size_k * half box); solid inside, speckled outer 0.3; grain = 1 base px random cells; blur 0.5 base px",
                                          "wobble": WOB, "drips": DRIPS, "dots": DOTS},
