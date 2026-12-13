@@ -20452,3 +20452,5 @@ board with funnel tools, and placement freedom.
   (Backpack floor plan, Bad North street hold, FTL building rooms). Round 2 write-ups in the same doc.
 - Then: "Mock all 3. Give me 5 more ideas": mocks C (Floor Plan), D (Street Hold), E (Building Under Siege) queued
   after mock B, one agent at a time (briefs in MOCKS.md); ideas 6-10 added to IDEAS_OTHER_GAMES.md.
+- Then: "7, 8 go another round. 5 more options": round 2 of Gauntlet (Loop Hero) and Street Network (Dorfromantik),
+  plus ideas 11-15, in IDEAS_OTHER_GAMES.md.

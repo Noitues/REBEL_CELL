@@ -94,3 +94,55 @@ Designer: "Mock all 3" (briefs in MOCKS.md as mocks C, D, E).
 10. **Darkest Dungeon -> rank fight in the breach corridor.** The breach funnels through one corridor: 4 ranks on each
     side. Skills can only be used from certain ranks and hit certain ranks; push / pull reshuffles positions. Fixes:
     one line, positional depth, readable. Risk: a deeper cousin of mock A; could replace it if A feels thin.
+
+---
+# Round 2 of 7 and 8 (designer: "7, 8 go another round")
+
+## 7. Gauntlet (Loop Hero)
+- **Board**: the corp's fixed approach route from its edge of the district to the site, 20-30 street tiles along
+  real streets, drawn as one marked path. Every tile beside it is a slot.
+- **Tiles** come from a hand drawn from your crew's decks, one tile type per wedge type: ambush (ATTACK: hits units
+  passing), barricade (DEFEND: units stop and break it), safehouse (HEAL: repairs touching tiles), jammer field
+  (STATUS: slows or stuns passers). Loop Hero adjacency combos: two ambushes side by side become a crossfire,
+  barricade + ambush a kill box, jammer + safehouse a blackout zone. Combos show as a merged tile.
+- **Risk / reward tiles** (Loop Hero's hook): an intel cache gives credits after the raid but draws an extra corp
+  squad; a rooftop relay boosts every tile in range but is itself a target.
+- **Operatives** each station on one tile to empower it (class buff), so who sits where still matters.
+- **Watch**: each wave walks the whole gauntlet; every tile shows its hit as a number when a unit passes; a unit
+  that reaches the end pulls intel. Between waves: draw new tiles, add or swap a few.
+- **Readable because**: one line, tiles act only on units passing them, every number on the tile it came from.
+- **Build growth**: tile decks grow from netruns (new tile kinds, combo upgrades), operatives level their tile buff.
+- **Risk**: little to do in the moment. **Answer**: the between-wave tile draws are the decisions; waves get longer
+  and stronger so the gauntlet must grow.
+
+## 8. Street Network (Dorfromantik / Carcassonne)
+- **Board**: a district grid of street tiles around the site, entries on the corp edge. The corp always takes the
+  shortest legal path to the site, drawn live as you place tiles.
+- **Tiles**: each wave draw 3, place 2 (or replace an old one): straight, corner, T, plaza (slow), alley (only small
+  units pass), barricade (dead end for big units), overpass (crosses another street).
+- **Operatives** sit on rooftops beside the network and hit units within 1 tile, so the puzzle is leading the path
+  past them, as long and as often as possible, while a path always exists.
+- **Persistent fortification**: the network you build at a site stays for the next raid there. The site becomes
+  yours over the campaign, a long-term investment and a reason to defend it.
+- **Watch**: units walk the drawn path; operatives fire as they pass; numbers on the board.
+- **Readable because**: the path is always one visible line, and fire only comes from rooftops beside it.
+- **Risk**: the old Roadblock Maze lesson ("decided before wave 1, many placements tie"). **Answer**: random but
+  visible tile draws each wave; mixed unit sizes that split on alleys and barricades; the network carries over, so
+  a raid is one chapter of a longer build.
+
+---
+# Five more options (11-15)
+11. **Frozen Synapse -> plan together, then watch 5 seconds.** You draw each operative's path and aim cones, the
+    corp's last known positions are shown, then both sides' plans run at once for a few seconds; repeat. Plan, then
+    watch, in short beats. Readable: lines of fire are cones you drew. Risk: enemy plans hidden.
+12. **Balatro -> the raid as a scoring hand.** Each wave has a threat number. You play your operatives' cards in
+    combos (pairs of types, a run around the counter cycle) to beat it; gear and talents are jokers with
+    multipliers. Broken builds are the point. Readable: one big number versus another. Risk: abstract, no map.
+13. **Wildfrost -> countdown timers on a two-row board.** Every unit shows a counter that ticks down each turn and
+    attacks at 0; you place operatives in front or back rows and use items to delay or speed counters. Readable:
+    every attack is announced by its number. Risk: a card battler beside the four-wedge card battler.
+14. **Puzzle Quest -> match type gems to fire operatives.** A gem board of the four types; matches charge the
+    operatives of that type, who fire at the breach team marching in. Readable, very tactile. Risk: a genre jump.
+15. **Reigns / FTL events -> the raid as story beats.** The raid is 4-6 event cards (the corp cuts the power, a van
+    hits the garage door); each offers choices that use an operative's type and level as a check, with known odds
+    and outcomes. Readable: one choice at a time. Risk: thin as a centerpiece; good as a lighter mode.
