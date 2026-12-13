@@ -73,6 +73,18 @@ HACKER (STATUS), each with a short readable kit.
   on rooftops beside the network hit units within 1 tile. Watch: units walk the path, operatives fire with numbers.
   3 waves; the network carries over between waves (and would between raids).
 
+## Mock H: Street Gauntlet v2 (`tools/proto_web/raid_mock_streetgauntlet/`) (Loop Hero + Dorfromantik, theme fix)
+- Rules: IDEAS_OTHER_GAMES.md "Street Gauntlet v2". A fixed district street network around the site (roads, 2-3
+  alleys with locked gates, one parking-garage cut-through, locked), corp entries on one edge. The corp path is its
+  nav's shortest route given what it believes, drawn live.
+- Each wave draw 4 ops cards, play 3: Spoof (nav treats a segment as closed; corp STATUS scouts ignore it; expires
+  after the raid), Block (barricade / burning car: physical, units break it), Slow (traffic lights), Open (unlock a
+  gate or the garage), Occupy (put a position in a building beside the route: sniper roof ATTACK, rigged storefront
+  ATTACK burst, safe apartment HEAL, antenna jammer STATUS). Adjacent positions coordinate (crossfire, kill box,
+  blackout). 4 operatives man positions to empower them.
+- Watch: units walk the drawn route; positions fire with numbers on themselves; a unit reaching the site pulls
+  intel. 3 waves; blocks and positions persist, spoofs are shown as expiring.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

@@ -20460,3 +20460,4 @@ board with funnel tools, and placement freedom.
   so the path reroutes thats one thing, but changing a city block does make sense. How to resolve?" Proposed fix
   (Street Gauntlet v2): the real streets never change; street ops set a segment's state (spoof via false intel,
   block, slow, open an existing shortcut) and positions occupy existing buildings beside the route.
+- Designer: "Ok, mock up this mashup": mock H (Street Gauntlet v2) added; queue D (building), E, H, F, G.
