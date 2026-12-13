@@ -20486,3 +20486,6 @@ board with funnel tools, and placement freedom.
   friendly-fire tool; power triangle (8) clashes with the 2026-11-12 ruling that the corp never scales off the
   player's build; logic gates (1), pipe routing (2), cyberware grid (4), dual-grid Sokoban (5), frequency match (6),
   territory flip (10) are too abstract or belong outside the raid.
+- Mock I (Scrub) built, fixed and published: https://claude.ai/artifact/HG6AgNtohcGsvevUxCg6cx (as built: MOCKS.md).
+  Default I set, for the designer to confirm: LOSS_FLOOR 1 (the corp arriving always costs at least 1 evidence) so
+  an early wipe is never a free perfect score.
