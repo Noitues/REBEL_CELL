@@ -13,14 +13,14 @@
  "size_rule": "ellipse radii = size_k x half the sticker box (w/2, h/2), centred on the sticker; the same for every tier; scale the texture by box / reference box; loot faces: box = silhouette bbox",
  "tier_rgb": {
   "uncommon": [
-   0,
-   168,
-   160
-  ],
-  "rare": [
    45,
    60,
    150
+  ],
+  "rare": [
+   135,
+   95,
+   10
   ],
   "epic": [
    140,
@@ -34,21 +34,21 @@
   ]
  },
  "tier_names": {
-  "uncommon": "teal",
-  "rare": "indigo",
+  "uncommon": "dark blue",
+  "rare": "dark ochre",
   "epic": "maroon",
   "unique": "ink black"
  },
- "tier_rgb_alt_p2": {
+ "tier_rgb_alt_p1": {
   "uncommon": [
+   0,
+   168,
+   160
+  ],
+  "rare": [
    45,
    60,
    150
-  ],
-  "rare": [
-   135,
-   95,
-   10
   ],
   "epic": [
    140,
