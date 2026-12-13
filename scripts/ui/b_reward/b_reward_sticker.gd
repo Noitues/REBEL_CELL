@@ -30,6 +30,23 @@ var fw_face: Texture2D = null
 const RARITY_TAG_MIN_PX := 10
 
 
+## RAR2: the NF50 tier of a kit card face (its rarity code; common and the dead card have none).
+const FW_TIERS: Dictionary = {"U": "uncommon", "R": "rare", "Q": "unique"}
+
+
+func fw_band_tier() -> String:
+	return String(FW_TIERS.get(fw_data.rarity, "")) if fw_data != null else ""
+
+
+## RAR2: the band's scale on the face texture: the sticker's border scale over the face's drawn scale (face px per base px).
+func fw_band_u() -> float:
+	if fw_data == null:
+		return 0.0
+	var drawn: float = minf(size.x, size.y) * BODY_SHARE * FW_FACE_SHARE   # same side as _paint_at (body is size * BODY_SHARE)
+	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
+	return clampf(size.x / 180.0, 0.4, 1.0) * cell / maxf(1.0, drawn)
+
+
 ## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
 func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardSticker:
 	k = key
@@ -75,7 +92,7 @@ func _ready() -> void:
 
 ## FWB15b: bakes the kit face of a four-wedge card (cached by id, shared with the fight hand) and redraws.
 func _bake_fw_face() -> void:
-	var tex: Texture2D = await FwCardView.baked_texture(self, k)
+	var tex: Texture2D = await FwCardView.baked_texture(self, k, fw_band_tier(), fw_band_u())
 	if tex == null or not is_inside_tree():
 		return
 	fw_face = tex

@@ -20463,3 +20463,14 @@ anchor, so the band uses the sticker-local point -(box/2 + BODY_MARGIN): fixed p
 clip region, tools/b_capture/rar1_parity.gd): mean abs diff 17.75/255, 73.5 % of band px within 24/255 (the rest is edge antialiasing and my die-cut's keyline /
 shadow differing from the kit's composer). Capture: tools/b_capture/rar1_capture.gd. Note: a four-wedge loot offer draws kit card faces (no band); the band shows on
 the Takeover sticker path (d != null). No epic card ships in content (capture uses a copy). Test: tests/unit/test_rar1_rarity_band.gd.
+
+## 2026-12-12 RAR2 (NF50 band on the loot card faces; art-pass rule, no new art)
+`RarityBand.bake_alpha(key, alpha, k, tier)` is the second host of the one rule: band = the face's own die-cut alpha eroded by inset minus eroded by inset + band
+(exact Euclidean distance transform on the 2x alpha, `inside_distance`), same tier tiles / colors / 1 px outline (shared `_paint_band` with the sticker path), tile origin
+= the face's 288 canvas corner. `k` = face px per base px = the sticker's border scale / the face's drawn scale (`BRewardSticker.fw_band_u`), so the band is the same
+screen width as on a Takeover sticker. Layered path: `FwCardView` (band_tier / band_u, `baked_texture(host, id, tier, u)`, cached per id + tier + scale) draws the band after the face's
+paper layer (sticker_body, else zine, else die_cut) and after the halftone printed on it (under the halftone the stripes were dulled), before art / numbers / title; a face with no paper
+layer (OVERCLOCK, PAYLOAD, RANGE, SPIKE) is the flat path: band on top of the finished face. The band is baked into the face texture, so it peels and dissolves with the sticker.
+Tiers: kit rarity U = uncommon, R = rare, Q = unique; C and J (GLITCH) none; the fight hand is untouched (no tier passed). Busy edge: on zine faces (DRAIN) the emblems cover
+the stripes; on ring-shaped faces (AMPLIFIER) the band follows the ring. Test: tests/unit/test_rar2_loot_face_band.gd. Capture: tools/b_capture/rar2_capture.gd (DRAIN / FORTIFY
+re-tiered in the capture only).

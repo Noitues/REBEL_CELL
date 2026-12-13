@@ -23,6 +23,10 @@ var layout: Dictionary = {}
 var _elements: Array = []
 var _layers: Dictionary = {}   ## card layers.json
 var _spray: FwSprayStage = null
+var _band_tex: ImageTexture = null
+## RAR2: the NF50 rarity band printed on this face (tier "" = none) and the face-px per base-px scale it is baked at.
+var band_tier: String = ""
+var band_u: float = 0.0
 var _spray_roles: Dictionary = {}   ## role -> crisp rel (the role's SVG without its f14 groups) for the roles the stencil takes
 
 
@@ -41,6 +45,62 @@ func build(p_id: String) -> bool:
 	_setup_spray(cell)
 	queue_redraw()
 	return true
+
+
+## RAR2: the role the band is drawn after: the face's paper (sticker_body, else zine, else the die-cut) and the halftone printed on it
+## (the body's own print, so the band is not dulled by the dots); "" = a face with none (flat: the band goes on top of everything). A role the stack revisits counts at its last visit, as in _draw.
+func band_after_role() -> String:
+	var roles: Array[String] = z_roles()
+	for r in ["sticker_body", "zine", "die_cut"]:
+		if roles.has(r):
+			return "halftone" if roles.has("halftone") and roles.find("halftone") > roles.find(r) else r
+	return ""
+
+
+## RAR2: the face's own die-cut silhouette as an alpha image: the die_cut layer (or the paper layer), else the union of every layer.
+func silhouette_image() -> Image:
+	var roles: Array[String] = z_roles()
+	var pick: Array[String] = []
+	for r in ["die_cut", "zine"]:
+		if roles.has(r):
+			pick.append(r)
+	if pick.is_empty():
+		pick = roles
+	var out: Image = null
+	for r in pick:
+		var tex: Texture2D = FwKit.card_layer(card_id, r)
+		var img: Image = tex.get_image() if tex != null else null
+		if img == null or img.is_empty():
+			continue
+		img = img.duplicate()
+		img.convert(Image.FORMAT_RGBA8)
+		if out == null:
+			out = img
+		else:
+			for y in mini(out.get_height(), img.get_height()):
+				for x in mini(out.get_width(), img.get_width()):
+					if img.get_pixel(x, y).a > out.get_pixel(x, y).a:
+						out.set_pixel(x, y, img.get_pixel(x, y))
+	return out
+
+
+## RAR2: the baked band image for this face (null without a tier, a band, or a silhouette).
+func band_image() -> Image:
+	if band_tier == "" or band_u <= 0.0:
+		return null
+	var sil: Image = silhouette_image()
+	if sil == null:
+		return null
+	return RarityBand.bake_alpha("fw:" + card_id, sil, band_u, band_tier)
+
+
+func _draw_band() -> void:
+	var img: Image = band_image()
+	if img == null:
+		return
+	if _band_tex == null:
+		_band_tex = ImageTexture.create_from_image(img)
+	draw_texture_rect(_band_tex, Rect2(Vector2.ZERO, Vector2(img.get_size()) / float(RarityBand.SS)), false)
 
 
 ## True once the stencil layer is rendered (or the card has none): the baked texture is complete.
@@ -117,6 +177,9 @@ func _draw() -> void:
 		return
 	# a role the stack revisits is drawn once, at its last visit (whole-layer stacking: the kit README's recompose note)
 	var order: Array[String] = z_roles()
+	var band_role: String = band_after_role() if band_tier != "" else ""
+	if band_tier != "" and band_role == "":
+		band_role = "@end"
 	for i in order.size():
 		var role: String = order[i]
 		if order.rfind(role) != i:
@@ -126,6 +189,10 @@ func _draw() -> void:
 		if tex != null:
 			draw_texture(tex, Vector2.ZERO)
 		FwSvgText.draw_items(self, FwSvgText.items_at(rel))
+		if role == band_role:
+			_draw_band()
+	if band_role == "@end":
+		_draw_band()
 	if _spray != null and _spray.is_ready():
 		draw_texture(_spray.texture(), Vector2.ZERO)
 
@@ -146,10 +213,18 @@ static func _bake_drop(sv: Variant) -> void:
 
 ## The card baked once to a texture (designer 2026-12-06: cards are baked per card, not redrawn per frame). Renders the view in a
 ## transparent SubViewport under `host`, reads it back and caches the ImageTexture by id. Null when the card is unknown.
-static func baked_texture(host: Node, p_id: String) -> Texture2D:
-	if _baked.has(p_id):
-		return _baked[p_id]
+## RAR2: `p_band_tier` (a RarityBand tier) prints the rarity band on the face at `p_band_u` face px per base px (cached per id, tier, scale).
+static func baked_texture(host: Node, p_id: String, p_band_tier: String = "", p_band_u: float = 0.0) -> Texture2D:
+	var ck: String = p_id
+	if RarityBand.has_band(p_band_tier) and p_band_u > 0.0:
+		ck = "%s|%s|%d" % [p_id, p_band_tier, int(round(p_band_u * 1000.0))]
+	else:
+		p_band_tier = ""
+	if _baked.has(ck):
+		return _baked[ck]
 	var view := FwCardView.new()
+	view.band_tier = p_band_tier
+	view.band_u = p_band_u
 	if not view.build(p_id):
 		view.free()
 		return null
@@ -187,5 +262,5 @@ static func baked_texture(host: Node, p_id: String) -> Texture2D:
 	if img == null or img.is_empty():
 		return null   # FWB7: no renderer (headless): nothing to read back, nothing cached; the hand shows the placeholder
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
-	_baked[p_id] = tex
+	_baked[ck] = tex
 	return tex

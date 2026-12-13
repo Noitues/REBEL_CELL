@@ -114,13 +114,127 @@ static func bake(key: String, shape: PackedVector2Array, body: Vector2, k: float
 	var ck: String = "%s|%d|%d|%s|%d|%d|%d" % [key, int(body.x), int(body.y), tier, int(round(k * 1000.0)), int(anchor_px.x * 100.0), int(anchor_px.y * 100.0)]
 	if _cache.has(ck):
 		return _cache[ck] as Image
-	var tile: Image = _tile(tier)
-	if tile == null:
-		return null
 	var w: int = int(ceil(body.x)) * SS
 	var h: int = int(ceil(body.y)) * SS
 	var band: PackedByteArray = band_mask(shape, body, k, 0.0)
 	var clip: PackedByteArray = band_mask(shape, body, k, outline_px(k))
+	var img: Image = _paint_band(band, clip, w, h, k, tier, anchor_px)
+	if img != null:
+		_cache[ck] = img
+	return img
+
+
+## Exact Euclidean distance (image px) of every set pixel of `mask` to the nearest clear pixel (0 for a clear one); the border of the
+## image counts as clear. Felzenszwalb's two-pass transform.
+static func inside_distance(mask: PackedByteArray, w: int, h: int) -> PackedFloat64Array:
+	var inf: float = 1.0e9
+	var g := PackedFloat64Array()
+	g.resize(w * h)
+	for y in h:
+		for x in w:
+			var edge: bool = x == 0 or y == 0 or x == w - 1 or y == h - 1
+			g[y * w + x] = 0.0 if mask[y * w + x] == 0 else (1.0 if edge else inf)
+	var n: int = maxi(w, h)
+	var f := PackedFloat64Array()
+	f.resize(n)
+	var d := PackedFloat64Array()
+	d.resize(n)
+	var v := PackedInt32Array()
+	v.resize(n)
+	var z := PackedFloat64Array()
+	z.resize(n + 1)
+	for pass_i in 2:
+		var lines: int = h if pass_i == 0 else w
+		var len_: int = w if pass_i == 0 else h
+		for l in lines:
+			for i in len_:
+				f[i] = g[(l * w + i) if pass_i == 0 else (i * w + l)]
+			var k: int = 0
+			v[0] = 0
+			z[0] = -inf
+			z[1] = inf
+			for q in range(1, len_):
+				var s: float = 0.0
+				while true:
+					var vk: int = v[k]
+					s = ((f[q] + float(q * q)) - (f[vk] + float(vk * vk))) / float(2 * q - 2 * vk)
+					if s <= z[k]:
+						k -= 1
+					else:
+						break
+				k += 1
+				v[k] = q
+				z[k] = s
+				z[k + 1] = inf
+			k = 0
+			for q in len_:
+				while z[k + 1] < float(q):
+					k += 1
+				var dq: float = float(q - v[k])
+				d[q] = dq * dq + f[v[k]]
+			for i in len_:
+				g[(l * w + i) if pass_i == 0 else (i * w + l)] = d[i]
+	for i in w * h:
+		g[i] = sqrt(g[i]) if mask[i] == 1 else 0.0
+	return g
+
+
+## The band masks of a die-cut given as an alpha image (RAR2: a card face's own silhouette), at SS x its size, for scale `k`
+## (image px per base px, 1 SS px = 1/SS): [band, clip, w, h]. A pixel is inside the offset(-r) contour when its distance to the
+## outside is at least r.
+static func alpha_masks(alpha: Image, k: float) -> Array:
+	var src: Image = alpha.duplicate()
+	src.convert(Image.FORMAT_RGBA8)
+	src.resize(src.get_width() * SS, src.get_height() * SS, Image.INTERPOLATE_BILINEAR)
+	var w: int = src.get_width()
+	var h: int = src.get_height()
+	var sil := PackedByteArray()
+	sil.resize(w * h)
+	for y in h:
+		for x in w:
+			if src.get_pixel(x, y).a > 0.5:
+				sil[y * w + x] = 1
+	var dist: PackedFloat64Array = inside_distance(sil, w, h)
+	var s: float = float(SS)
+	var outer_r: float = inset_px(k) * s
+	var inner_r: float = (inset_px(k) + band_px(k)) * s
+	var o: float = outline_px(k) * s
+	var band := PackedByteArray()
+	band.resize(w * h)
+	var clip := PackedByteArray()
+	clip.resize(w * h)
+	for i in w * h:
+		var dd: float = dist[i] - 0.5
+		if dd >= outer_r and dd < inner_r:
+			band[i] = 1
+		if dd >= outer_r - o and dd < inner_r + o:
+			clip[i] = 1
+	return [band, clip, w, h]
+
+
+## RAR2: the baked band of a card face from its silhouette `alpha` (the face's die-cut alpha, any size) at scale `k` (face px per base px
+## of the 180 px card). RGBA at SS x the alpha's size, or null for a tier without a band. The pattern tiles from the canvas corner (the
+## image's top-left), the same convention as the sticker path. `key` names the face (cache key with tier and scale).
+static func bake_alpha(key: String, alpha: Image, k: float, tier: String) -> Image:
+	if not has_band(tier):
+		return null
+	var ck: String = "a|%s|%s|%d|%d|%d" % [key, tier, int(round(k * 1000.0)), alpha.get_width(), alpha.get_height()]
+	if _cache.has(ck):
+		return _cache[ck] as Image
+	var m: Array = alpha_masks(alpha, k)
+	var w: int = int(m[2])
+	var h: int = int(m[3])
+	var img: Image = _paint_band(m[0], m[1], w, h, k, tier, -Vector2(float(w), float(h)) * 0.5 / float(SS))
+	if img != null:
+		_cache[ck] = img
+	return img
+
+
+## Tiles the tier pattern over `band` (tile origin at `anchor_px` from the image centre), outlines the clipped stripes in `clip`.
+static func _paint_band(band: PackedByteArray, clip: PackedByteArray, w: int, h: int, k: float, tier: String, anchor_px: Vector2) -> Image:
+	var tile: Image = _tile(tier)
+	if tile == null:
+		return null
 	var tw: int = tile.get_width()
 	var th: int = tile.get_height()
 	var tile_px: float = float(recipe().get("tile_base", 48)) * k * float(SS)  # tile size in image px
@@ -156,7 +270,6 @@ static func bake(key: String, shape: PackedVector2Array, body: Vector2, k: float
 				continue
 			var rgb: Color = (col * sa + ink * (oa * (1.0 - sa))) / a
 			img.set_pixel(x, y, Color(rgb.r, rgb.g, rgb.b, a))
-	_cache[ck] = img
 	return img
 
 
