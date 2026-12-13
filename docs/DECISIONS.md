@@ -20476,3 +20476,13 @@ board with funnel tools, and placement freedom.
   blackout), asking which are viable. My read: noise trace, kill-switch wipe and spoofed IFF fit the stall-and-scrub
   raid; overclock as a card; bandwidth only as a planning budget; the rest need live control, a second player or a
   netrun, so no. Sheet 13 asked before building mock I.
+- Sheet 13 (mock I "Scrub"), designer: "1. A 2. A 3. B. Generally no kills, maybe things like friendly fire, car bomb
+  etc might take a unit out. No direct fire by our units will kill. 4. A 5. A 6. A". So: unscrubbed evidence at first
+  arrival comes off integrity; roadblocks and false intel on fixed real streets at F scale; our units never kill by
+  direct fire (only rare tools like a car bomb or friendly fire remove a unit); noise meter in; wipe button in; IFF
+  spoof and overclock cards later. Brief: MOCKS.md "Mock I".
+- Designer pasted a second list of ten mash-ups. My read: timeline cards (3) and predictive rewind (9) fit the
+  deterministic plan-then-watch pillar and are next-round candidates; malware contagion (7) fits "no kills" as the
+  friendly-fire tool; power triangle (8) clashes with the 2026-11-12 ruling that the corp never scales off the
+  player's build; logic gates (1), pipe routing (2), cyberware grid (4), dual-grid Sokoban (5), frequency match (6),
+  territory flip (10) are too abstract or belong outside the raid.

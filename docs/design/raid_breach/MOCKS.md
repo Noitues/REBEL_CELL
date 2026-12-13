@@ -85,6 +85,36 @@ HACKER (STATUS), each with a short readable kit.
 - Watch: units walk the drawn route; positions fire with numbers on themselves; a unit reaching the site pulls
   intel. 3 waves; blocks and positions persist, spoofs are shown as expiring.
 
+## Mock I: Scrub (`tools/proto_web/raid_mock_scrub/`) (mazing tower defense, designer 2026-12-13, sheet 13)
+The site always falls. You stall the corp long enough to scrub the evidence that traces back to the cell.
+- **Board (F scale):** a 4x4-block district, i.e. a 5x5 grid of intersections joined by street segments (about 40),
+  corp entries on one edge, our site on the far edge. Streets never change; you change what is on them.
+- **Corp path:** each unit walks its nav's shortest route given what it believes, drawn live per unit (color by unit
+  type). A placement that leaves a unit no route at all is refused (red X, as in mock G).
+- **Scrub (scoring, sheet 13 Q1 A):** evidence 10 at start; one evidence is scrubbed every N ticks while the corp
+  walks. When the FIRST corp unit reaches the site the raid ends and every unscrubbed evidence comes off integrity.
+  Shown as a big bar with a "corp ETA" marker so the player always sees the margin. Tune N so that a perfect plan
+  still loses at least 1 evidence (top play must be tense), random plans lose most of it.
+- **No kills (Q3 B):** our operatives never shoot units dead. Only rare tools take a unit out: CAR BOMB (one-use card,
+  removes the unit on its segment, loud). Everything else stalls.
+- **Ops cards, draw 4 play 3 at each pause:** SPOOF (false intel: nav treats a segment as closed; SCOUT units ignore
+  it; quiet), BLOCK (roadblock / burning car: physical, units stop and break it in K ticks; loud), SLOW (traffic
+  lights: segment takes double time; quiet), CAR BOMB (rare, see above). Undo before Run.
+- **Operatives (4, on block rooftops, affect the 4 segments around their block):** GUNNER suppressing fire (units
+  there move at half speed; loud, never kills), SAPPER (blocks there take +50% to break), HACKER (spoofs there fool
+  scouts too), FIXER (rebuilds one broken block there once).
+- **Corp units:** PATROL (plain), SCOUT (sees through spoofs), BREACHER (breaks blocks 3x faster). Three squads
+  arrive staggered; the raid pauses when each squad appears so you can draw and play.
+- **Noise meter (Q4 A):** loud tools (block, car bomb, gunner fire) add noise; at each threshold the corp sends an
+  extra fast unit. Quiet tools add none. Loud vs quiet is the trade-off.
+- **Wipe button (Q5 A):** press any time: a cascade wipe runs for W ticks, then all remaining evidence is gone and
+  the raid ends with no integrity loss, but the site's stash (credits shown on the site) is burned. If the corp
+  arrives before the wipe completes, it fails and the normal loss applies. Without a wipe, once evidence is fully
+  scrubbed, the scrub moves on to extracting the stash (bonus credits).
+- **Later, not in this mock (Q6 A):** spoofed IFF (corp turrets hit their own) and overclock cards.
+- Bots for balance: random / greedy / smart; `bal.js` prints evidence lost per bot. Targets: random loses 6+,
+  smart loses 1-3, best found loses at least 1. Readability: every stall shows its ticks on the segment.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
