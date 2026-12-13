@@ -11,7 +11,7 @@ ok(S.mult('A', 'D') === 0.5 && S.mult('H', 'A') === 0.5 && S.mult('S', 'H') === 
 ok(S.mult('A', 'A') === 1 && S.mult('D', 'H') === 1, 'neutral pairs x1');
 
 // 2. fixed scripted raids (inputs fixed, no RNG)
-const GOOD = [ // thoughtful: counters on every road, found by exhaustive search (final intel 3/6)
+const GOOD = [ // thoughtful: counters on every road, found by exhaustive search (final intel 4/6 after the ease pass)
   [['SAPPER'], ['HACKER'], ['GUNNER', 'FIXER']],
   [['GUNNER', 'SAPPER'], ['FIXER'], []],
   [['SAPPER'], ['GUNNER', 'HACKER'], ['FIXER']]];
@@ -57,7 +57,7 @@ for (let t = 0; t < N; t++) {
   if (rd.won) wins++;
 }
 console.log('info random assignment win rate: ' + (100 * wins / N).toFixed(1) + '%');
-ok(wins / N < 0.05, 'random assignment rarely wins (<5%)');
+ok(wins / N < 0.25, 'random assignment usually loses (<25%; designer: raids were too hard, so thought should win comfortably)');
 
 // 6. the page script parses and refers to real files
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');

@@ -70,8 +70,11 @@ function card(u,o){o=o||{};var d=document.createElement('div');d.className='card
 function opDef(id){var o=S.OPS[id];return {id:id,name:id,type:o.type,hp:o.hp,max:o.hp,dmg:o.dmg,ability:o.ability,alive:true};}
 function foeDef(id,i){var u=S.UNITS[id];return {id:id,name:u.name,type:u.type,hp:u.hp,max:u.hp,dmg:u.dmg,ability:u.ability,alive:true};}
 function render(){
- document.getElementById('wv').textContent=Math.min(raid.wave+1,3);
- var p='';for(var i=0;i<S.HQ_START;i++)p+='<span class="pip '+(i<raid.hq?'on':'off')+'"></span>';document.getElementById('pips').innerHTML=p+' <b>'+Math.max(raid.hq,0)+'</b>';
+ // no spoiler: while a wave plays back, the header shows the wave and intel from before it
+ var watching=phase==='watch'&&lastRes&&evi<ev.length-1;
+ var hqShown=watching?raid.hq+(lastRes.pulls||0):raid.hq;
+ document.getElementById('wv').textContent=watching?Math.max(raid.wave,1):Math.min(raid.wave+1,3);
+ var p='';for(var i=0;i<S.HQ_START;i++)p+='<span class="pip '+(i<hqShown?'on':'off')+'"></span>';document.getElementById('pips').innerHTML=p+' <b>'+Math.max(hqShown,0)+'</b>';
  var R=document.getElementById('roads');R.innerHTML='';
  var w=S.WAVES[Math.min(raid.wave,2)];
  for(var r=0;r<3;r++){
@@ -89,16 +92,16 @@ function render(){
   var seenFront=false;
   for(var a=opsList.length-1;a>=0;a--){}
   var firstAliveO=opsList.findIndex(function(u){return u.alive!==false;}),firstAliveF=foes.findIndex(function(u){return u.alive!==false;});
-  for(var a=opsList.length-1;a>=0;a--){(function(a){var u=opsList[a];var c=card(u,{front:phase==='watch'&&a===firstAliveO});c.dataset.k='op'+a;
+  for(var a=opsList.length-1;a>=0;a--){(function(a,r){var u=opsList[a];var c=card(u,{front:phase==='watch'&&a===firstAliveO});c.dataset.k='op'+a;
     if(phase==='plan'){c.draggable=true;c.ondragstart=function(){drag=u.id;};c.ondragover=function(e){e.preventDefault();};c.ondrop=function(e){e.preventDefault();e.stopPropagation();if(drag)assign(drag,r,lines[r].indexOf(u.id));drag=null;};
       var b=document.createElement('div');b.className='btns';b.innerHTML='<button title="move toward the front">&#9654;</button><button title="move toward the back">&#9664;</button><button title="remove">x</button>';
       b.children[0].onclick=function(){move(r,a,-1);};b.children[1].onclick=function(){move(r,a,1);};b.children[2].onclick=function(){unassign(u.id);};c.appendChild(b);
       var fr=document.createElement('div');fr.className='note';fr.textContent=a===0?'FRONT':(a+1)+(a===1?'nd':a===2?'rd':'th');c.insertBefore(fr,c.firstChild);}
-    ours.appendChild(c);})(a);}
+    ours.appendChild(c);})(a,r);}
   if(!opsList.length){var e=document.createElement('div');e.className='note';e.style.alignSelf='center';e.textContent='(nobody here: drop operatives on this road)';ours.appendChild(e);}
   foes.forEach(function(u,i){var c=card(u,{front:phase==='watch'&&i===firstAliveF});c.dataset.k='foe'+i;theirs.appendChild(c);});
   lane.appendChild(ours);lane.appendChild(vs);lane.appendChild(theirs);rd.appendChild(lane);
-  if(phase==='plan'){rd.ondragover=function(e){e.preventDefault();rd.classList.add('dropok');};rd.ondragleave=function(){rd.classList.remove('dropok');};rd.ondrop=function(e){e.preventDefault();rd.classList.remove('dropok');if(drag)assign(drag,r);drag=null;};}
+  if(phase==='plan'){rd.dataset.road=r;rd.ondragover=function(e){e.preventDefault();this.classList.add('dropok');};rd.ondragleave=function(){this.classList.remove('dropok');};rd.ondrop=function(e){e.preventDefault();this.classList.remove('dropok');if(drag)assign(drag,+this.dataset.road);drag=null;};}
   if(done&&res)rd.insertAdjacentHTML('beforeend','<div class="note" style="margin-top:4px;color:'+(res.held?'var(--ok)':'var(--bad)')+'">'+res.recap+'</div>');
   R.appendChild(rd);}
  // control panel

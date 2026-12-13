@@ -19,9 +19,9 @@
     mortar: { id: 'mortar', name: 'Mortar', type: 'A', hp: 7, dmg: 3, ability: 'Shells your BACK unit for 2 each round' }
   };
   var WAVES = [
-    [['grunt', 'grunt'], ['shield', 'medic'], ['jammer', 'grunt']],
-    [['grunt', 'medic'], ['shield', 'jammer'], ['grunt', 'jammer']],
-    [['mortar', 'grunt'], ['grunt', 'medic', 'jammer'], ['shield', 'grunt']]
+    [['grunt', 'grunt'], ['shield', 'medic'], ['jammer']],
+    [['grunt', 'medic'], ['shield', 'jammer'], ['grunt']],
+    [['mortar', 'grunt'], ['grunt', 'medic'], ['shield', 'grunt']]
   ];
   var ROAD_NAMES = ['North Rd', 'East Rd', 'South Rd'];
 
