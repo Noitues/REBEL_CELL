@@ -20489,3 +20489,15 @@ board with funnel tools, and placement freedom.
 - Mock I (Scrub) built, fixed and published: https://claude.ai/artifact/HG6AgNtohcGsvevUxCg6cx (as built: MOCKS.md).
   Default I set, for the designer to confirm: LOSS_FLOOR 1 (the corp arriving always costs at least 1 evidence) so
   an early wipe is never a free perfect score.
+- Designer on mock I (2026-12-13): "I don't like Wipe. I think we should just automatically wipe data as our ticks
+  count down. remove it"; "I don't know exactly what each operative is doing for me yet"; "We don't have any
+  synergies between stationed operatives"; "Generally fixer seems underpowered"; on LOSS_FLOOR: "I don't think
+  at-least-1 loss makes sense... if you skipped at the start, you would likely lose all the evidence. We are trying
+  to buy time to wipe all the data over the ticks." (so: no wipe button, no loss floor; the scrub over the ticks is
+  the objective); asked how builds and power growth show; "Generally I am not wowed by this concept. With the move to
+  4-wedge netrun combat, I played it on my own several times because it was fun and challenging. This seems more
+  like make evidence number lost as small as you can, with little strategy." Mock I parked (fixes not applied).
+- Designer ideas: (1) an IF-THEN-ELSE program table per operative, freely reprogrammed in planning; corp counter-hacks
+  freeze or change parts of the logic, so the player adapts to a physical and a cyberspace raid; (2) bring the wheel
+  to the raid: each operative has a wheel spun each round that sets its power / effect, and the player repositions
+  operatives to make the most of their state. Sheet 14 asked.
