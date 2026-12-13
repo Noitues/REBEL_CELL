@@ -20501,3 +20501,11 @@ board with funnel tools, and placement freedom.
   freeze or change parts of the logic, so the player adapts to a physical and a cyberspace raid; (2) bring the wheel
   to the raid: each operative has a wheel spun each round that sets its power / effect, and the player repositions
   operatives to make the most of their state. Sheet 14 asked.
+- Sheet 14, designer: "1. C" (mock both ideas); "2. A" (keep the scrub, wiped over the ticks); on the wheel: "Issue
+  with this concept is its a new wheel that doesn't really have a tie into the netrun combat wheel... Ideally its
+  represented by the cards in the operatives deck. Like each family is one of the 4 wedge types, rarity adds wedge
+  strength, and then deck building gains a new layer. Not sure how cleanly that will work, read as a concept, and how
+  it all meshes."; "4. A" (spin at each pause, then reposition); "5. B. Let's start with B, and see if we dont' have
+  enough breadth" (no street cards); "6. A. Let's see if this actually works." (operatives on one street combine);
+  "7. See the #3 point" (builds come from the deck). Mock J (program table) briefed and building; mock K (operative
+  wheels) waits on the deck-to-wheel mapping (sheet 15).
