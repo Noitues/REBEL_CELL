@@ -59,6 +59,20 @@ HACKER (STATUS), each with a short readable kit.
 - Watch per wave: corp breaches doors, moves room to room toward the server core; every room shows door HP, units
   inside, system power. Between waves: repair and re-power. 3 waves.
 
+## Mock F: Gauntlet (`tools/proto_web/raid_mock_gauntlet/`) (Loop Hero)
+- A fixed marked route of about 24 street tiles from the corp edge to the site, slots beside it. A hand of tiles per
+  wave (draw 4, play 3): ambush (ATTACK), barricade (DEFEND, on the path: units stop and break it), safehouse (HEAL,
+  repairs touching tiles), jammer field (STATUS: slow / stun). Adjacency combos merge and show (crossfire, kill box,
+  blackout). One risk / reward tile (intel cache: +credits, +1 corp squad). 4 operatives station on tiles to empower
+  them. Watch: units walk tile by tile, every tile shows its numbers. 3 waves.
+
+## Mock G: Street Network (`tools/proto_web/raid_mock_network/`) (Dorfromantik)
+- A 9x9 district of street tiles around the site, corp entries on one edge. Each wave draw 3, place 2 (or replace):
+  straight, corner, T, plaza (slow), alley (small units only), dead end (blocks big units), overpass (crossing). The
+  corp path is always the shortest legal route, drawn live; a placement that leaves no path is refused. 4 operatives
+  on rooftops beside the network hit units within 1 tile. Watch: units walk the path, operatives fire with numbers.
+  3 waves; the network carries over between waves (and would between raids).
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

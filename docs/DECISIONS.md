@@ -20454,3 +20454,5 @@ board with funnel tools, and placement freedom.
   after mock B, one agent at a time (briefs in MOCKS.md); ideas 6-10 added to IDEAS_OTHER_GAMES.md.
 - Then: "7, 8 go another round. 5 more options": round 2 of Gauntlet (Loop Hero) and Street Network (Dorfromantik),
   plus ideas 11-15, in IDEAS_OTHER_GAMES.md.
+- Then: "Mock up both 7 and 8. Can you also give me a mash up of 7 and 8 in text form first?": mocks F (Gauntlet) and
+  G (Street Network) queued after E; the mash-up "Street Gauntlet" written in IDEAS_OTHER_GAMES.md.

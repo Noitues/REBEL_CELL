@@ -146,3 +146,30 @@ Designer: "Mock all 3" (briefs in MOCKS.md as mocks C, D, E).
 15. **Reigns / FTL events -> the raid as story beats.** The raid is 4-6 event cards (the corp cuts the power, a van
     hits the garage door); each offers choices that use an operative's type and level as a check, with known odds
     and outcomes. Readable: one choice at a time. Risk: thin as a centerpiece; good as a lighter mode.
+
+---
+# Mash-up of 7 + 8: Street Gauntlet (designer asked for it in text first)
+- **One line, two kinds of tiles.** The district around the site is a network of street tiles; the corp always takes
+  the shortest legal path to the site, drawn live (from 8). The slots beside that path take gauntlet tiles that act
+  on units passing (from 7).
+- **Each wave you draw a mixed hand** of 4: some street tiles (straight, corner, T, plaza, alley, overpass, dead end)
+  and some gauntlet tiles (ambush ATTACK, barricade DEFEND, safehouse HEAL, jammer STATUS). Play 3. The tension:
+  street tiles make the path longer and lead it past your strongest spots; gauntlet tiles arm it. You never have
+  enough of both.
+- **Combos** (from 7): touching gauntlet tiles merge (two ambushes = crossfire, barricade + ambush = kill box, jammer +
+  safehouse = blackout). A long straight beside a kill box is the dream; the corp's shortest-path rule fights you.
+- **Operatives** each station on one gauntlet tile to empower it (class buff); who sits where is the build's spine.
+- **Unit sizes split the path**: small units take alleys, big ones cannot pass dead ends, so one wave can walk two
+  lines; arming both is the strategy, choosing which to leave thin is the trade-off.
+- **Watch**: units walk the drawn line tile by tile; every gauntlet tile shows its hit as a number on itself; a unit
+  that reaches the site pulls intel (5 = the site falls).
+- **Persistence** (from 8): the network and the tiles stay at that site for the next raid there; damaged tiles need
+  repair (credits). Holding a site over the campaign means a site you have shaped.
+- **Risk / reward**: an intel cache tile pays credits but draws an extra squad; a rooftop relay boosts tiles near it
+  but is a target.
+- **Heat** lengthens and strengthens waves, so both the path and its arms must grow. Hard mode: the corp "patches"
+  against your strongest combo.
+- **Readable because**: one visible line, tiles act only on units next to them, every number on the tile it came
+  from.
+- **Risk**: still a puzzle first; the Roadblock Maze lesson. **Answer**: mixed random hands each wave, path splits by
+  unit size, and the carried-over network make each raid one chapter of a longer build rather than a solved board.
