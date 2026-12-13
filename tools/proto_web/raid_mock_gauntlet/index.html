@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Raid Mock F: Gauntlet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0e14;--blk:#141a24;--ink:#e8edf5;--dim:#8c97aa;--A:#ff9a3c;--D:#4aa8ff;--H:#4be08a;--S:#c77dff;--bad:#ff5a6a;--ok:#4be08a;--star:#ffd23c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,Segoe UI,sans-serif}
+header{display:flex;gap:20px;align-items:center;padding:10px 16px;background:var(--blk);border-bottom:1px solid #2a3344;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.pip{display:inline-block;width:16px;height:16px;margin-right:3px;border:2px solid var(--D);border-radius:4px;vertical-align:middle}
+.pip.off{background:#3a1e26;border-color:var(--bad)}.pip.on{background:var(--D)}
+main{display:grid;grid-template-columns:740px 1fr;gap:12px;padding:12px 16px}
+.panel{background:var(--blk);border-radius:8px;padding:10px;margin-bottom:10px}.panel h3{margin:0 0 6px;font-size:14px}
+button{background:#243049;color:var(--ink);border:1px solid #3a4a6a;border-radius:5px;padding:4px 10px;cursor:pointer;font:inherit}
+button:hover{background:#31416a}button.pri{background:#2d6cdf;border-color:#5b95ff;font-weight:700}button:disabled{opacity:.4;cursor:default}
+.card{border:2px solid #3a455b;border-radius:8px;padding:5px 8px;margin-bottom:6px;background:#0f141d;cursor:pointer;user-select:none;font-size:12.5px}
+.card.route{border-color:var(--star)}.card.A{border-color:var(--A)}.card.H{border-color:var(--H)}.card.S{border-color:var(--S)}.card.X{border-color:#ffd23c;border-style:dashed}
+.card.sel{box-shadow:0 0 0 3px #fff9}.card.used{opacity:.4;cursor:default}.card b{font-size:13px}.card small{color:var(--dim);display:block}
+.op{display:inline-block;border:2px solid #3a455b;border-radius:8px;padding:3px 7px;margin:0 4px 6px 0;cursor:pointer;font-size:12.5px;background:#0f141d}
+.op.A{border-color:var(--A)}.op.D{border-color:var(--D)}.op.H{border-color:var(--H)}.op.S{border-color:var(--S)}.op.sel{box-shadow:0 0 0 3px #fff9}.op.down{opacity:.45}
+#banner{padding:8px 12px;border-radius:8px;font-weight:800;font-size:16px;margin-bottom:8px;text-align:center}
+#banner.plan{background:#5b4300;border:2px solid var(--star);color:#fff1b8}#banner.run{background:#10301f;border:2px solid var(--ok);color:#b9f5d0}#banner.done{background:#243049;border:2px solid #9fc4ff}
+#log{height:230px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace}#log div{padding:1px 4px}
+#log .hit{color:#e8edf5}#log .heal{color:var(--H)}#log .kill{color:var(--star)}#log .posdown,#log .opdown{color:var(--bad)}#log .intel{color:var(--bad);font-weight:700}#log .end,#log .wave{color:#9fc4ff;font-weight:700}#log .land{color:#ff9a9a}#log .stun{color:var(--S)}#log .broke{color:#ffbd7a}#log .cache{color:var(--star)}
+.legend{font-size:12px;color:var(--dim)}.legend b{color:var(--ink)}.big{font-size:20px;font-weight:800}.note{font-size:12px;color:var(--dim)}.msg{color:var(--star);min-height:36px;font-size:13px}
+svg text{font-family:system-ui,Segoe UI,sans-serif}.hit{cursor:pointer}
+table.inc{border-collapse:collapse;font-size:12.5px;width:100%}table.inc td,table.inc th{padding:2px 6px;text-align:left;border-bottom:1px solid #243049}
+</style></head><body>
+<header><h1>RAID MOCK F: GAUNTLET</h1>
+<div>Wave <span id="waveEl" class="big"></span> &nbsp; Tick <span id="tickEl" class="big"></span> &nbsp; Seed <span id="seedEl"></span> &nbsp; Credits <span id="credEl" class="big"></span></div>
+<div>Site intel <span id="pips"></span> <span class="note">(a unit that finishes pulling at the site door takes 1; 0 = site falls)</span></div>
+<div class="legend">Counter x2 / x0.5: <b style="color:var(--D)">&#9632; DEFEND</b> &gt; <b style="color:var(--A)">&#9650; ATTACK</b> &gt; <b style="color:var(--H)">&#10010; HEAL</b> &gt; <b style="color:var(--S)">&#9670; STATUS</b> &gt; <b style="color:var(--D)">&#9632; DEFEND</b></div>
+<button id="reset" onclick="newGame()">New raid</button></header>
+<main>
+<div class="panel" style="padding:4px"><div id="banner"></div><svg id="board" viewBox="0 0 720 500" width="730"></svg>
+<div class="legend" style="padding:4px 8px">The <b style="color:#ffd23c">yellow snake</b> is the one fixed route, p0 (corp edge, top left) to p23 (site door, bottom left). The 12 slots beside it act only on units standing on the route tiles they touch (dotted lines). Touching tiles merge into combos: <b>CROSSFIRE</b> (2 ambushes), <b>KILL BOX</b> (ambush + a barricade holding a unit), <b>BLACKOUT</b> (jammer + safehouse).</div></div>
+<div>
+<div class="panel" id="ctl"></div>
+<div class="panel"><h3>Hand: play 3 of 4 (click a card, then a highlighted slot or route tile)</h3><div id="hand"></div></div>
+<div class="panel"><h3>Operatives (click one, then a tile or barricade)</h3><div id="ops"></div></div>
+<div class="panel"><h3>Corp this wave (all enter at p0)</h3><div id="inc"></div></div>
+<div class="panel"><h3>Log</h3><div id="log"></div></div>
+</div></main>
+<script src="gauntlet_sim.js"></script>
+<script>
+var ICON = { A: '▲', D: '■', H: '✦', S: '◆', '': '●' };
+var COL = { A: '#ff9a3c', D: '#4aa8ff', H: '#4be08a', S: '#c77dff', '': '#ffd23c' };
+var TN = GA.TYPE_NAME;
+var seed = 1, raid, selCard = null, selOp = null, msg = '', timer = null, speed = 400;
+function newGame() { stopTimer(); seed = raid ? seed + 1 : seed; raid = GA.newRaid(seed); selCard = null; selOp = null; msg = 'Place tiles beside the route and a barricade on it. Play 3 cards, put operatives on tiles, then press Run wave.'; render(); }
+function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+function startTimer() { stopTimer(); timer = setInterval(tickOnce, speed); }
+function settle() { if (raid.phase !== 'run') stopTimer(); }
+function goRun() { if (raid.phase !== 'plan') return; if (raid.plays < GA.PLAYS) { msg = 'You still have ' + (GA.PLAYS - raid.plays) + ' card plays left (press Run wave again to go anyway).'; if (!raid.warned) { raid.warned = true; render(); return; } } raid.warned = false; selCard = null; selOp = null; GA.startWave(raid); msg = ''; startTimer(); render(); }
+function tickOnce() { if (raid.phase !== 'run') return; GA.step(raid); settle(); render(); }
+function skipWave() { if (raid.phase === 'plan') { selCard = null; selOp = null; GA.startWave(raid); } var g = 0; while (raid.phase === 'run' && g++ < 400) GA.step(raid); settle(); render(); }
+function setSpeed(ms) { speed = ms; if (raid.phase === 'run') startTimer(); render(); }
+function undoPlay() { if (GA.undo(raid)) { selCard = null; msg = 'Last card taken back.'; } else msg = 'Nothing to take back.'; render(); }
+function cardClick(i) { if (raid.phase !== 'plan') { msg = 'Cards can only be played while planning, before the wave starts.'; render(); return; } var h = raid.hand[i]; if (!h || h.used) return;
+  selOp = null; selCard = selCard === i ? null : i; msg = selCard === null ? '' : GA.CARDS[h.kind].name + ': click a highlighted ' + (GA.CARDS[h.kind].route ? 'route tile' : 'slot') + ' on the map (Esc cancels).'; render(); }
+function target(t) { if (selCard === null) return false; var h = raid.hand[selCard]; var e = GA.play(raid, selCard, t); if (e) { msg = e; render(); return true; }
+  msg = GA.CARDS[h.kind].name + ' placed on ' + t + '. ' + GA.CARDS[h.kind].desc; selCard = null; render(); return true; }
+function slotClick(id) { if (raid.phase !== 'plan') return; if (selCard !== null) { target(id); return; }
+  if (selOp !== null) { var e = GA.assign(raid, selOp, 'tile:' + id); msg = e || (selOp + ' stands on ' + id + '.'); if (!e) selOp = null; render(); return; }
+  var p = raid.tiles[id], b = GA.slotOf(id); msg = id + ': ' + (p ? GA.TILES[p.kind].name + ' (' + p.hp + '/' + p.max + ' HP). ' : 'free slot. ') + 'Acts on route tiles ' + b.reach.map(function (i) { return 'p' + i; }).join(', ') + '.'; render(); }
+function pathClick(id) { if (raid.phase !== 'plan') return; if (selCard !== null) { target(id); return; }
+  if (selOp !== null) { var e = GA.assign(raid, selOp, 'blk:' + id); msg = e || (selOp + ' stands on the barricade at ' + id + '.'); if (!e) selOp = null; render(); return; }
+  msg = id + ': ' + (raid.blocks[id] ? 'barricade ' + raid.blocks[id].hp + '/' + raid.blocks[id].max + '. ' : 'open street. ') + 'Covered by ' + (GA.covering(raid, GA.pathId(id)).map(function (b) { return GA.TILES[raid.tiles[b.id].kind].short + '@' + b.id; }).join(', ') || 'no tile') + '.'; render(); }
+function opClick(op) { if (raid.phase !== 'plan') { msg = 'Operatives are placed while planning.'; render(); return; } if (raid.ops[op].down > 0) { msg = op + ' is knocked out this wave.'; render(); return; } selCard = null; selOp = selOp === op ? null : op; msg = selOp ? op + ': ' + GA.OPS[op].blurb + ' Click a highlighted target.' : ''; render(); }
+function opOff(op) { GA.assign(raid, op, null); selOp = null; msg = op + ' stands down.'; render(); }
+document.addEventListener('keydown', function (ev) { var k = ev.key;
+  if (k === 'Escape') { selCard = null; selOp = null; msg = ''; render(); } else if (k === ' ') { if (ev.preventDefault) ev.preventDefault(); if (raid.phase === 'plan') goRun(); }
+  else if (k === 'u' || k === 'U') undoPlay(); else if (k >= '1' && k <= '4') cardClick(+k - 1); });
+
+function tname(t) { return t ? '<span style="color:' + COL[t] + '">' + ICON[t] + ' ' + TN[t] + '</span>' : 'none'; }
+function legalSet() { var set = {}; if (raid.phase !== 'plan') return set; if (selCard !== null) GA.targets(raid, selCard).forEach(function (t) { set[t] = 1; }); else if (selOp !== null) GA.legalAssign(raid, selOp).forEach(function (t) { set[t.slice(t.indexOf(':') + 1)] = 1; }); return set; }
+function uxy(u) { var p = GA.PATH[u.idx], o = u.id % 4; return { x: p.x - 18 + o * 12, y: p.y + (o % 2 ? 4 : -2) }; }
+function drawBoard() {
+  var s = [], legal = legalSet(), P = GA.PATH, lastT = raid.phase === 'run' ? raid.tick - 1 : -1, last = raid.events.filter(function (e) { return e.wave === raid.wave + 1 && e.tick === lastT && e.num; });
+  // the route snake
+  for (var i = 0; i < P.length - 1; i++) s.push('<line x1="' + P[i].x + '" y1="' + P[i].y + '" x2="' + P[i + 1].x + '" y2="' + P[i + 1].y + '" stroke="#ffd23c" stroke-width="9" stroke-linecap="round" opacity=".55"/>');
+  // dotted reach lines from each placed tile
+  GA.SLOTS.forEach(function (b) { var p = raid.tiles[b.id]; if (!p || p.kind === 'cache') return; b.reach.forEach(function (i) { s.push('<line x1="' + b.x + '" y1="' + b.y + '" x2="' + P[i].x + '" y2="' + P[i].y + '" stroke="' + COL[p.type] + '" stroke-width="1.4" stroke-dasharray="2 5" opacity=".5"/>'); }); });
+  // route tiles (clickable)
+  P.forEach(function (t) { var lg = legal[t.id], bk = raid.blocks[t.id], man = GA.manned(raid, 'blk:' + t.id), edge = t.i === 0 ? '#ff9a3c' : (t.i === GA.END ? '#2d6cdf' : '#6f7d99');
+    s.push('<g class="hit" onclick="pathClick(\'' + t.id + '\')"><rect x="' + (t.x - 30) + '" y="' + (t.y - 15) + '" width="60" height="30" rx="5" fill="' + (bk ? '#7a3d00' : '#1b2332') + '" stroke="' + (lg ? '#ffffff' : edge) + '" stroke-width="' + (lg ? 4 : 2) + '"' + (lg ? ' stroke-dasharray="6 3"' : '') + '/>' +
+      '<text x="' + (t.x - 26) + '" y="' + (t.y - 5) + '" font-size="9" fill="#8c97aa">' + t.id + (t.i === 0 ? ' CORP EDGE' : (t.i === GA.END ? ' SITE DOOR' : '')) + '</text>' +
+      (bk ? '<text x="' + t.x + '" y="' + (t.y + 10) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">BARRICADE ' + Math.max(0, bk.hp) + '/' + bk.max + (man ? ' +' + man : '') + '</text>' : '') + '</g>'); });
+  // slots and their tiles
+  GA.SLOTS.forEach(function (b) { var p = raid.tiles[b.id], lg = legal[b.id], op = GA.opAtTile(raid, b.id), c = p ? COL[p.type] : '#3a455b';
+    s.push('<g class="hit" onclick="slotClick(\'' + b.id + '\')"><rect x="' + (b.x - 84) + '" y="' + (b.y - 25) + '" width="168" height="50" rx="6" fill="' + (p ? '#18202e' : '#10151e') + '" stroke="' + (lg ? '#ffffff' : c) + '" stroke-width="' + (lg ? 4 : 2) + '"' + (lg ? ' stroke-dasharray="6 3"' : '') + '/>' +
+      '<text x="' + (b.x - 80) + '" y="' + (b.y - 12) + '" font-size="9" fill="#8c97aa">slot ' + b.id + ' (touches p' + b.reach[0] + '..p' + b.reach[b.reach.length - 1] + ')</text>' +
+      (p ? '<text x="' + b.x + '" y="' + (b.y + 4) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + c + '">' + ICON[p.type] + ' ' + GA.TILES[p.kind].short + (op ? ' + ' + op : '') + '</text><text x="' + b.x + '" y="' + (b.y + 19) + '" text-anchor="middle" font-size="11" fill="#e8edf5">HP ' + Math.max(0, p.hp) + '/' + p.max + '</text>'
+        : '<text x="' + b.x + '" y="' + (b.y + 8) + '" text-anchor="middle" font-size="11" fill="#586174">free slot</text>') + '</g>'); });
+  // merged combo tiles
+  GA.SLOTS.forEach(function (b) { b.adj.forEach(function (a) { if (a < b.id) return; var p = raid.tiles[b.id], q = raid.tiles[a]; if (!p || !q) return; var o = GA.slotOf(a), lab = '', col = '#fff';
+    if (p.kind === 'ambush' && q.kind === 'ambush') { lab = 'CROSSFIRE +2'; col = COL.A; } else if ((p.kind === 'jam' && q.kind === 'safe') || (p.kind === 'safe' && q.kind === 'jam')) { lab = 'BLACKOUT'; col = COL.S; } else if (p.kind === 'safe' || q.kind === 'safe') { lab = 'MENDING'; col = COL.H; }
+    if (lab) s.push('<line x1="' + b.x + '" y1="' + b.y + '" x2="' + o.x + '" y2="' + o.y + '" stroke="' + col + '" stroke-width="10" opacity=".55" pointer-events="none"/><text x="' + ((b.x + o.x) / 2) + '" y="' + ((b.y + o.y) / 2 + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke" pointer-events="none">' + lab + '</text>'); }); });
+  GA.SLOTS.forEach(function (b) { var p = raid.tiles[b.id]; if (!p || p.kind !== 'ambush') return; b.reach.forEach(function (i) { if (raid.blocks['p' + i]) s.push('<line x1="' + b.x + '" y1="' + b.y + '" x2="' + P[i].x + '" y2="' + P[i].y + '" stroke="#fff" stroke-width="3" opacity=".7" pointer-events="none"/><text x="' + ((b.x + P[i].x) / 2 + 6) + '" y="' + ((b.y + P[i].y) / 2) + '" font-size="10" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke" pointer-events="none">KILL BOX +2</text>'); }); });
+  // units
+  GA.live(raid).forEach(function (u) { var p = uxy(u);
+    s.push('<g pointer-events="none"><circle cx="' + p.x + '" cy="' + p.y + '" r="9" fill="#0b0e14" stroke="' + COL[u.type] + '" stroke-width="' + (u.stun > 0 ? 4 : 2.5) + '"' + (u.stun > 0 ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="11" fill="' + COL[u.type] + '">' + ICON[u.type] + '</text>' +
+      '<text x="' + p.x + '" y="' + (p.y - 12) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + u.name + '#' + u.id + ' ' + u.hp + '/' + u.max + (u.stun > 0 ? ' STUN' : '') + (u.pull > 0 ? ' PULL' : '') + '</text></g>'); });
+  // numbers: drawn on the tile that dealt them (white-orange) or on the tile that took them (red)
+  var slot = {};
+  last.forEach(function (e) { var col = e.kind === 'heal' ? '#4be08a' : (e.by === 'tile' ? '#ffbd7a' : '#ff7a7a'), sign = e.kind === 'heal' ? '+' : '-', b = e.at ? GA.slotOf(e.at) : null, x, y;
+    if (e.by === 'unit' && e.path) { var pt = GA.PATH[GA.pathId(e.path)]; x = pt.x + 30; y = pt.y + 4; } else if (e.by === 'unit' && !b) { var uu = raid.units.filter(function (q) { return q.id === e.unit; })[0]; if (!uu) return; var pp = uxy(uu); x = pp.x + 12; y = pp.y + 14; }
+    else if (b) { slot[b.id] = (slot[b.id] || 0) + 1; x = b.x + 40; y = b.y - 14 + slot[b.id] * 11; } else return;
+    s.push('<text x="' + x + '" y="' + y + '" font-size="13" font-weight="800" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke" pointer-events="none">' + sign + e.num + '</text>'); });
+  s.push('<text x="14" y="30" font-size="11" font-weight="800" fill="#ff9a3c">CORP</text><text x="14" y="372" font-size="11" font-weight="800" fill="#2d6cdf">SITE</text>');
+  document.getElementById('board').innerHTML = s.join('');
+}
+function render() {
+  var r = raid, b = document.getElementById('banner');
+  document.getElementById('waveEl').textContent = Math.min(r.wave + 1, GA.NWAVES) + '/' + GA.NWAVES; document.getElementById('tickEl').textContent = r.phase === 'plan' ? 'planning' : r.tick; document.getElementById('seedEl').textContent = seed; document.getElementById('credEl').textContent = r.credits;
+  var pips = ''; for (var i = 0; i < GA.INTEL_START; i++) pips += '<span class="pip ' + (i < r.intel ? 'on' : 'off') + '"></span>'; document.getElementById('pips').innerHTML = pips;
+  if (r.phase === 'plan') { b.className = 'plan'; b.textContent = 'PLANNING WAVE ' + (r.wave + 1) + ': ' + (GA.PLAYS - r.plays) + ' card plays left. Nothing moves until you press Run wave.'; }
+  else if (r.phase === 'run') { b.className = 'run'; b.textContent = 'WAVE ' + (r.wave + 1) + ' IN PROGRESS: tick ' + r.tick; }
+  else { b.className = 'done'; b.textContent = r.won ? 'SITE HELD with ' + r.intel + '/' + GA.INTEL_START + ' intel left (killed ' + r.killed + ', tiles lost ' + r.lost + ', credits ' + r.credits + ')' : 'THE SITE FALLS: the corp pulled everything.'; }
+  var ctl = '<div class="msg" id="msg">' + msg + '</div>';
+  ctl += '<button class="pri" id="runbtn" onclick="goRun()"' + (r.phase === 'plan' ? '' : ' disabled') + '>Run wave (Space)</button> <button onclick="undoPlay()"' + (r.phase === 'plan' && r.snaps.length ? '' : ' disabled') + '>Undo card (U)</button> <button onclick="skipWave()"' + (r.phase === 'done' ? ' disabled' : '') + '>Skip to wave end</button> ';
+  ctl += 'Speed <button onclick="setSpeed(700)">slow</button> <button onclick="setSpeed(400)">normal</button> <button onclick="setSpeed(120)">fast</button>';
+  document.getElementById('ctl').innerHTML = ctl;
+  var h = ''; r.hand.forEach(function (c, i) { var d = GA.CARDS[c.kind], ty = d.route ? 'route' : (GA.TILES[c.kind].type || 'X'); h += '<div class="card ' + ty + (selCard === i ? ' sel' : '') + (c.used ? ' used' : '') + '" onclick="cardClick(' + i + ')"><b>' + (i + 1) + '. ' + d.name + '</b>' + (c.used ? ' (played)' : '') + '<small>' + d.desc + '</small></div>'; });
+  document.getElementById('hand').innerHTML = h;
+  var o = ''; GA.OP_ORDER.forEach(function (k) { var q = r.ops[k], d = GA.OPS[k], where = q.at ? (q.at.slice(0, 4) === 'tile' ? 'slot ' + q.at.slice(5) : 'barricade ' + q.at.slice(4)) : 'idle';
+    o += '<span class="op ' + d.type + (selOp === k ? ' sel' : '') + (q.down > 0 ? ' down' : '') + '" onclick="opClick(\'' + k + '\')"><b>' + ICON[d.type] + ' ' + k + '</b> ' + (q.down > 0 ? '(knocked out)' : '@ ' + where) + (q.at ? ' <a href="#" onclick="event.stopPropagation();opOff(\'' + k + '\');return false">[off]</a>' : '') + '<small style="display:block;color:#8c97aa">' + d.blurb + '</small></span>'; });
+  document.getElementById('ops').innerHTML = o;
+  var t = '<table class="inc"><tr><th>unit</th><th>type</th><th>HP</th><th>enters</th><th>best counter</th></tr>'; GA.incoming(r).forEach(function (u) { t += '<tr><td>' + u.name + (u.extra ? ' (cache squad)' : '') + '</td><td>' + tname(u.type) + '</td><td>' + u.hp + '</td><td>tick ' + u.t + '</td><td>' + tname(GA.counterOf(u.type)) + '</td></tr>'; });
+  document.getElementById('inc').innerHTML = t + '</table>';
+  var lg = r.events.slice(-60).map(function (e) { return '<div class="' + e.kind + '">W' + e.wave + ' t' + e.tick + ' ' + e.text + '</div>'; }).join(''); var le = document.getElementById('log'); le.innerHTML = lg; le.scrollTop = 99999;
+  drawBoard();
+}
+newGame();
+</script></body></html>
