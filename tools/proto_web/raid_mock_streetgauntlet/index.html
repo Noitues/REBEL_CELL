@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Raid Mock H: Street Gauntlet v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0e14;--blk:#141a24;--ink:#e8edf5;--dim:#8c97aa;--A:#ff9a3c;--D:#4aa8ff;--H:#4be08a;--S:#c77dff;--bad:#ff5a6a;--ok:#4be08a;--star:#ffd23c;--route:#ffd23c;--spoof:#ff4fd8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,Segoe UI,sans-serif}
+header{display:flex;gap:20px;align-items:center;padding:10px 16px;background:var(--blk);border-bottom:1px solid #2a3344;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.pip{display:inline-block;width:16px;height:16px;margin-right:3px;border:2px solid var(--D);border-radius:4px;vertical-align:middle}
+.pip.off{background:#3a1e26;border-color:var(--bad)}.pip.on{background:var(--D)}
+main{display:grid;grid-template-columns:740px 1fr;gap:12px;padding:12px 16px}
+.panel{background:var(--blk);border-radius:8px;padding:10px;margin-bottom:10px}.panel h3{margin:0 0 6px;font-size:14px}
+button{background:#243049;color:var(--ink);border:1px solid #3a4a6a;border-radius:5px;padding:4px 10px;cursor:pointer;font:inherit}
+button:hover{background:#31416a}button.pri{background:#2d6cdf;border-color:#5b95ff;font-weight:700}button:disabled{opacity:.4;cursor:default}
+.card{border:2px solid #3a455b;border-radius:8px;padding:5px 8px;margin-bottom:6px;background:#0f141d;cursor:pointer;user-select:none;font-size:12.5px}
+.card.street{border-color:var(--star)}.card.A{border-color:var(--A)}.card.H{border-color:var(--H)}.card.S{border-color:var(--S)}
+.card.sel{box-shadow:0 0 0 3px #fff9}.card.used{opacity:.4;cursor:default}.card b{font-size:13px}.card small{color:var(--dim);display:block}
+.op{display:inline-block;border:2px solid #3a455b;border-radius:8px;padding:3px 7px;margin:0 4px 6px 0;cursor:pointer;font-size:12.5px;background:#0f141d}
+.op.A{border-color:var(--A)}.op.D{border-color:var(--D)}.op.H{border-color:var(--H)}.op.S{border-color:var(--S)}.op.sel{box-shadow:0 0 0 3px #fff9}.op.down{opacity:.45}
+#banner{padding:8px 12px;border-radius:8px;font-weight:800;font-size:16px;margin-bottom:8px;text-align:center}
+#banner.plan{background:#5b4300;border:2px solid var(--star);color:#fff1b8}#banner.run{background:#10301f;border:2px solid var(--ok);color:#b9f5d0}#banner.done{background:#243049;border:2px solid #9fc4ff}
+#log{height:230px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace}#log div{padding:1px 4px}
+#log .hit{color:#e8edf5}#log .heal{color:var(--H)}#log .kill{color:var(--star)}#log .posdown,#log .opdown{color:var(--bad)}#log .intel{color:var(--bad);font-weight:700}#log .end,#log .wave{color:#9fc4ff;font-weight:700}#log .land{color:#ff9a9a}#log .rig{color:var(--A);font-weight:700}#log .spoof{color:var(--spoof)}#log .broke{color:#ffbd7a}
+.legend{font-size:12px;color:var(--dim)}.legend b{color:var(--ink)}.big{font-size:20px;font-weight:800}.note{font-size:12px;color:var(--dim)}.msg{color:var(--star);min-height:36px;font-size:13px}
+svg text{font-family:system-ui,Segoe UI,sans-serif}.hit{cursor:pointer}
+table.inc{border-collapse:collapse;font-size:12.5px;width:100%}table.inc td,table.inc th{padding:2px 6px;text-align:left;border-bottom:1px solid #243049}
+.rt{font-size:12.5px;margin-bottom:4px}.rt b{color:var(--route)}
+</style></head><body>
+<header><h1>RAID MOCK H: STREET GAUNTLET v2</h1>
+<div>Wave <span id="waveEl" class="big"></span> &nbsp; Tick <span id="tickEl" class="big"></span> &nbsp; Seed <span id="seedEl"></span></div>
+<div>Site intel <span id="pips"></span> <span class="note">(a corp unit that finishes pulling at the site door takes 1; 0 = site falls)</span></div>
+<div class="legend">Counter x2 / x0.5: <b style="color:var(--D)">&#9632; DEFEND</b> &gt; <b style="color:var(--A)">&#9650; ATTACK</b> &gt; <b style="color:var(--H)">&#10010; HEAL</b> &gt; <b style="color:var(--S)">&#9670; STATUS</b> &gt; <b style="color:var(--D)">&#9632; DEFEND</b> &nbsp;(barricades count as DEFEND)</div>
+<button id="reset" onclick="newGame()">New raid</button></header>
+<main>
+<div class="panel" style="padding:4px"><div id="banner"></div><svg id="board" viewBox="0 0 720 480" width="730"></svg>
+<div class="legend" style="padding:4px 8px"><b style="color:var(--route)">Yellow line</b> = the route the corp nav will take right now (redrawn as you play). <b style="color:#5fe3ff">Cyan dashes</b> = scout route (TECH ignores spoofs).
+ <b style="color:var(--spoof)">Pink X</b> = street you spoofed (corp thinks it is closed; fades after <span id="spw"></span> waves). Real streets never change.</div></div>
+<div>
+<div class="panel" id="ctl"></div>
+<div class="panel"><h3>Hand: play 3 of 4 (street op, then target on the map)</h3><div id="hand"></div></div>
+<div class="panel"><h3>Operatives (click one, then a position or barricade)</h3><div id="ops"></div></div>
+<div class="panel"><h3>Corp this wave</h3><div id="routes"></div><div id="inc"></div></div>
+<div class="panel"><h3>Log</h3><div id="log"></div></div>
+</div></main>
+<script src="gauntlet_sim.js"></script>
+<script>
+var ICON = { A: '▲', D: '■', H: '✦', S: '◆' };
+var COL = { A: '#ff9a3c', D: '#4aa8ff', H: '#4be08a', S: '#c77dff' };
+var TN = GT.TYPE_NAME;
+var seed = 1, raid, selCard = null, selOp = null, msg = '', timer = null, speed = 400;
+function node(id) { for (var i = 0; i < GT.NODES.length; i++) if (GT.NODES[i].id === id) return GT.NODES[i]; return null; }
+function mid(sg) { var a = node(sg.a), b = node(sg.b); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+function newGame() { stopTimer(); seed = raid ? seed + 1 : seed; raid = GT.newRaid(seed); selCard = null; selOp = null; msg = 'Spoof, block, slow or open streets and occupy buildings beside the route. Play 3 cards, then press Run wave.'; render(); }
+function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+function startTimer() { stopTimer(); timer = setInterval(tickOnce, speed); }
+function settle() { if (raid.phase !== 'run') stopTimer(); }
+function goRun() { if (raid.phase !== 'plan') return; if (raid.plays < GT.PLAYS) { msg = 'You still have ' + (GT.PLAYS - raid.plays) + ' card plays left (press Run wave again to go anyway).'; if (!raid.warned) { raid.warned = true; render(); return; } } raid.warned = false; selCard = null; selOp = null; GT.startWave(raid); msg = ''; startTimer(); render(); }
+function tickOnce() { if (raid.phase !== 'run') return; GT.step(raid); settle(); render(); }
+function skipWave() { if (raid.phase === 'plan') { selCard = null; selOp = null; GT.startWave(raid); } var g = 0; while (raid.phase === 'run' && g++ < 400) GT.step(raid); settle(); render(); }
+function setSpeed(ms) { speed = ms; if (raid.phase === 'run') startTimer(); render(); }
+function undoPlay() { if (GT.undo(raid)) { selCard = null; msg = 'Last card taken back.'; } else msg = 'Nothing to take back.'; render(); }
+function cardClick(i) { if (raid.phase !== 'plan') { msg = 'Cards can only be played while planning, before the wave starts.'; render(); return; } var h = raid.hand[i]; if (!h || h.used) return;
+  selOp = null; selCard = selCard === i ? null : i; msg = selCard === null ? '' : GT.CARDS[h.kind].name + ': click a highlighted ' + (GT.CARDS[h.kind].street ? 'street' : 'building') + ' on the map (Esc cancels).'; render(); }
+function played(h, t) { var c = h.kind; if (c === 'spoof') return 'Spoofed ' + GT.segOf(t).name + ': the corp nav now treats it as closed for ' + GT.SPOOF_WAVES + ' waves (scouts ignore it). Watch the yellow route move.';
+  if (c === 'block') return 'Barricade on ' + GT.segOf(t).name + ' (' + GT.BLOCK_HP + ' HP). The nav cannot see it: units walk in and stop to break it.'; if (c === 'slow') return 'Traffic lights hacked on ' + GT.segOf(t).name + ': +2 ticks to cross; the nav sees it and may route around.';
+  if (c === 'open') return GT.segOf(t).name + ' unlocked for everyone: watch where the yellow route goes now.'; return GT.PTYPES[GT.CARDS[c].pos].name + ' set up at ' + GT.bldgOf(t).name + '.'; }
+function target(t) { if (selCard === null) return false; var h = raid.hand[selCard]; var e = GT.play(raid, selCard, t); if (e) { msg = e; render(); return true; } msg = played(h, t); selCard = null; render(); return true; }
+function segClick(id) { if (raid.phase !== 'plan') return; if (selCard !== null) { target(id); return; } if (selOp !== null) { var e = GT.assign(raid, selOp, 'blk:' + id); msg = e || (selOp + ' is on the barricade at ' + GT.segOf(id).name + '.'); if (!e) selOp = null; render(); return; }
+  msg = GT.segOf(id).name + ': ' + (GT.covering(raid, id).map(function (b) { return GT.PTYPES[raid.pos[b.id].kind].short + '@' + b.name; }).join(', ') || 'no position covers it') + '.'; render(); }
+function bldgClick(id) { if (raid.phase !== 'plan') return; if (selCard !== null) { target(id); return; } if (selOp !== null) { var e = GT.assign(raid, selOp, 'pos:' + id); msg = e || (selOp + ' mans ' + GT.bldgOf(id).name + '.'); if (!e) selOp = null; render(); return; }
+  var b = GT.bldgOf(id), p = raid.pos[id]; msg = b.name + ': ' + (p ? GT.PTYPES[p.kind].name + ' (' + p.hp + '/' + p.max + ' HP). ' : 'free building. ') + 'Overlooks ' + b.reach.map(function (r) { return r === 'SITE' ? 'the site door' : GT.segOf(r).name; }).join(', ') + '.'; render(); }
+function opClick(op) { if (raid.phase !== 'plan') { msg = 'Operatives are placed while planning.'; render(); return; } if (raid.ops[op].down > 0) { msg = op + ' is knocked out this wave.'; render(); return; } selCard = null; selOp = selOp === op ? null : op; msg = selOp ? op + ': ' + GT.OPS[op].blurb + ' Click a highlighted target.' : ''; render(); }
+function opOff(op) { GT.assign(raid, op, null); selOp = null; msg = op + ' stands down.'; render(); }
+document.addEventListener('keydown', function (ev) { var k = ev.key;
+  if (k === 'Escape') { selCard = null; selOp = null; msg = ''; render(); } else if (k === ' ') { if (ev.preventDefault) ev.preventDefault(); if (raid.phase === 'plan') goRun(); }
+  else if (k === 'u' || k === 'U') undoPlay(); else if (k >= '1' && k <= '4') cardClick(+k - 1); });
+
+function tname(t) { return '<span style="color:' + COL[t] + '">' + ICON[t] + ' ' + TN[t] + '</span>'; }
+function legalSet() { var set = {}; if (raid.phase !== 'plan') return set; if (selCard !== null) GT.targets(raid, selCard).forEach(function (t) { set[t] = 1; }); else if (selOp !== null) GT.legalAssign(raid, selOp).forEach(function (t) { set[t.slice(4)] = 1; }); return set; }
+function unitXY(u) { if (u.seg) { var sg = GT.segOf(u.seg), to = node(u.seg2), fr = node(u.seg2 === sg.a ? sg.b : sg.a), t = Math.min(1, u.prog / GT.cost(raid, sg)); return { x: fr.x + (to.x - fr.x) * t, y: fr.y + (to.y - fr.y) * t }; }
+  var n = node(u.node), o = u.id % 5; return { x: n.x + (u.node === 'SITE' ? -22 + (o % 3) * 14 : 0), y: n.y + (u.node === 'SITE' ? -18 + Math.floor(o / 3) * 16 : 0) }; }
+function drawBoard() {
+  var s = [], legal = legalSet(), lastT = raid.phase === 'run' ? raid.tick - 1 : -1, last = raid.events.filter(function (e) { return e.wave === raid.wave + 1 && e.tick === lastT && e.num; });
+  GT.SEGS.forEach(function (g) { var a = node(g.a), b = node(g.b), dash = g.locked && !raid.opens[g.id], stroke = g.locked ? (raid.opens[g.id] ? '#6f86a8' : '#3a455b') : '#4a5670', w = g.locked ? 8 : 14;
+    s.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + stroke + '" stroke-width="' + w + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="4 7"' : '') + '/>');
+    if (raid.slows[g.id]) { var m = mid(g); s.push('<text x="' + (m.x + 18) + '" y="' + (m.y - 8) + '" font-size="11" fill="#ffd23c">SLOW +2</text>'); } });
+  // reach tethers from each position
+  GT.BLDGS.forEach(function (b) { var p = raid.pos[b.id]; if (!p) return; b.reach.forEach(function (r) { if (r === 'SITE') return; var m = mid(GT.segOf(r)); s.push('<line x1="' + b.x + '" y1="' + b.y + '" x2="' + m.x + '" y2="' + m.y + '" stroke="' + COL[p.type] + '" stroke-width="1.5" stroke-dasharray="2 5" opacity=".45"/>'); }); });
+  // corp routes
+  var drawn = {}, scoutDrawn = {}; var ents = []; GT.WAVES[Math.min(raid.wave, GT.NWAVES - 1)].forEach(function (x) { if (ents.indexOf(x.e) < 0) ents.push(x.e); });
+  ents.forEach(function (e) { var sc = GT.route(raid, e, true), rt = GT.route(raid, e, false); if (sc.join() !== rt.join()) sc.forEach(function (id) { if (!scoutDrawn[id] && rt.indexOf(id) < 0) { scoutDrawn[id] = 1; var g = GT.segOf(id), a = node(g.a), b = node(g.b); s.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#5fe3ff" stroke-width="3" stroke-dasharray="6 5"/>'); } });
+    rt.forEach(function (id) { if (drawn[id]) return; drawn[id] = 1; var g = GT.segOf(id), a = node(g.a), b = node(g.b); s.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#ffd23c" stroke-width="5" stroke-linecap="round" opacity=".9"/>'); }); });
+  GT.NODES.forEach(function (n) { s.push('<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (n.id === 'SITE' ? 18 : (n.id[0] === 'E' ? 12 : 7)) + '" fill="' + (n.id === 'SITE' ? '#2d6cdf' : (n.id[0] === 'E' ? '#ff9a3c' : '#2a3344')) + '" stroke="#9fc4ff" stroke-width="2"/>');
+    if (n.id === 'SITE') s.push('<text x="' + n.x + '" y="' + (n.y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">SITE</text>'); else if (n.id[0] === 'E') s.push('<text x="' + n.x + '" y="' + (n.y + 4) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#000">' + n.id + '</text>'); });
+  // spoof / block marks
+  raid.spoofs.forEach(function (p) { var g = GT.segOf(p.seg), m = mid(g); s.push('<g><line x1="' + (m.x - 11) + '" y1="' + (m.y - 11) + '" x2="' + (m.x + 11) + '" y2="' + (m.y + 11) + '" stroke="#ff4fd8" stroke-width="5"/><line x1="' + (m.x + 11) + '" y1="' + (m.y - 11) + '" x2="' + (m.x - 11) + '" y2="' + (m.y + 11) + '" stroke="#ff4fd8" stroke-width="5"/>' +
+    '<text x="' + m.x + '" y="' + (m.y + 26) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ff4fd8">FALSE: "CLOSED" (' + p.left + ' wave' + (p.left > 1 ? 's' : '') + ')</text></g>'); });
+  for (var k in raid.blocks) { var bk = raid.blocks[k], m2 = mid(GT.segOf(k)), man = GT.manned(raid, 'blk:' + k);
+    s.push('<rect x="' + (m2.x - 20) + '" y="' + (m2.y - 11) + '" width="40" height="22" rx="3" fill="#7a3d00" stroke="#ffb35c" stroke-width="2"/><text x="' + m2.x + '" y="' + (m2.y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + Math.max(0, bk.hp) + '/' + bk.max + '</text>' + (man ? '<text x="' + m2.x + '" y="' + (m2.y - 15) + '" text-anchor="middle" font-size="10" fill="#4aa8ff">' + man + '</text>' : '')); }
+  // buildings and positions
+  GT.BLDGS.forEach(function (b) { var p = raid.pos[b.id], lg = legal[b.id], op = GT.opAt(raid, b.id), c = p ? COL[p.type] : '#3a455b';
+    s.push('<g class="hit" onclick="bldgClick(\'' + b.id + '\')"><rect x="' + (b.x - 58) + '" y="' + (b.y - 24) + '" width="116" height="48" rx="6" fill="' + (p ? '#18202e' : '#10151e') + '" stroke="' + (lg ? '#ffffff' : c) + '" stroke-width="' + (lg ? 4 : 2) + '"' + (lg ? ' stroke-dasharray="6 3"' : '') + '/>' +
+      '<text x="' + b.x + '" y="' + (b.y - 10) + '" text-anchor="middle" font-size="10.5" fill="#8c97aa">' + b.name + '</text>' +
+      (p ? '<text x="' + b.x + '" y="' + (b.y + 5) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + c + '">' + ICON[p.type] + ' ' + GT.PTYPES[p.kind].short + (op ? ' + ' + op : '') + '</text><text x="' + b.x + '" y="' + (b.y + 19) + '" text-anchor="middle" font-size="11" fill="#e8edf5">HP ' + Math.max(0, p.hp) + '/' + p.max + (p.kind === 'rig' ? (p.fired ? ' (spent)' : ' (armed)') : '') + '</text>'
+        : '<text x="' + b.x + '" y="' + (b.y + 10) + '" text-anchor="middle" font-size="11" fill="#586174">free building</text>') + '</g>'); });
+  // coordination between touching positions
+  GT.BLDGS.forEach(function (b) { b.adj.forEach(function (a) { if (a < b.id) return; var p = raid.pos[b.id], q = raid.pos[a]; if (!p || !q) return; var o = GT.bldgOf(a), kinds = [p.kind, q.kind].sort().join('+'), lab = '';
+    if ((p.type === 'A' && q.type === 'A')) lab = 'CROSSFIRE +2'; else if ((p.kind === 'jam' && q.type === 'A') || (q.kind === 'jam' && p.type === 'A')) lab = 'KILL BOX +2 vs stunned'; else if (p.kind === 'jam' && q.kind === 'jam') lab = 'BLACKOUT'; else if (p.kind === 'safe' || q.kind === 'safe') lab = 'MENDING';
+    if (lab) s.push('<line x1="' + b.x + '" y1="' + b.y + '" x2="' + o.x + '" y2="' + o.y + '" stroke="#fff" stroke-width="2" opacity=".5"/><text x="' + ((b.x + o.x) / 2) + '" y="' + ((b.y + o.y) / 2 - 3) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + lab + '</text>'); }); });
+  // street hit areas (clickable) with highlight for legal targets
+  GT.SEGS.forEach(function (g) { var a = node(g.a), b = node(g.b), lg = legal[g.id], m = mid(g);
+    if (lg) s.push('<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 4" opacity=".9" pointer-events="none"/>');
+    s.push('<line class="hit" onclick="segClick(\'' + g.id + '\')" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="transparent" stroke-width="22"/>');
+    if (g.locked && !raid.opens[g.id]) s.push('<text x="' + m.x + '" y="' + (m.y - 8) + '" text-anchor="middle" font-size="10" fill="#8c97aa" pointer-events="none">' + (g.kind === 'garage' ? 'P garage: LOCKED' : 'gate: LOCKED') + '</text>');
+    else if (g.locked) s.push('<text x="' + m.x + '" y="' + (m.y - 8) + '" text-anchor="middle" font-size="10" fill="#ffd23c" pointer-events="none">OPEN</text>'); });
+  // units
+  raid.units.forEach(function (u) { if (u.dead || u.gone) return; var p = unitXY(u);
+    s.push('<g pointer-events="none"><circle cx="' + p.x + '" cy="' + p.y + '" r="10" fill="#0b0e14" stroke="' + COL[u.type] + '" stroke-width="' + (u.stun > 0 ? 4 : 2.5) + '"' + (u.stun > 0 ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="11" fill="' + COL[u.type] + '">' + ICON[u.type] + '</text>' +
+      '<text x="' + p.x + '" y="' + (p.y - 13) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + u.name + '#' + u.id + ' ' + u.hp + '/' + u.max + (u.stun > 0 ? ' STUNNED' : '') + (u.pull > 0 ? ' PULLING' : '') + '</text></g>'); });
+  // numbers: each one is drawn on whoever dealt it
+  var slot = {};
+  last.forEach(function (e) { var x, y, txt, col; if (e.by === 'pos' && e.at) { var b = GT.bldgOf(e.at); slot[e.at] = (slot[e.at] || 0) + 1; x = b.x + 50 - slot[e.at] * 0; y = b.y + 38 + slot[e.at] * 10; txt = (e.kind === 'heal' ? '+' : '-') + e.num; col = e.kind === 'heal' ? '#4be08a' : '#ffbd7a'; s.push('<text x="' + (b.x - 56) + '" y="' + (b.y + 34 + slot[e.at] * 10) + '" font-size="12" font-weight="800" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke" pointer-events="none">' + GT.bldgOf(e.at).name.split(' ')[0] + ' ' + txt + ' ' + (e.text.match(/(GRUNT|SHIELD|MEDIC|TECH|BRUTE)#\d+/) || [''])[0] + '</text>'); }
+    else if (e.by === 'unit') { var u = raid.units.filter(function (q) { return q.id === e.unit; })[0]; if (!u) return; var p = unitXY(u); s.push('<text x="' + (p.x + 12) + '" y="' + (p.y + 18) + '" font-size="12" font-weight="800" fill="#ff7a7a" stroke="#0b0e14" stroke-width="3" paint-order="stroke" pointer-events="none">' + (e.kind === 'heal' ? '+' : '-') + e.num + '</text>'); } });
+  document.getElementById('board').innerHTML = s.join('');
+}
+function render() {
+  var r = raid, b = document.getElementById('banner');
+  document.getElementById('waveEl').textContent = Math.min(r.wave + 1, GT.NWAVES) + '/' + GT.NWAVES; document.getElementById('tickEl').textContent = r.phase === 'plan' ? 'planning' : r.tick; document.getElementById('seedEl').textContent = seed; document.getElementById('spw').textContent = GT.SPOOF_WAVES;
+  var pips = ''; for (var i = 0; i < GT.INTEL_START; i++) pips += '<span class="pip ' + (i < r.intel ? 'on' : 'off') + '"></span>'; document.getElementById('pips').innerHTML = pips;
+  if (r.phase === 'plan') { b.className = 'plan'; b.textContent = 'PLANNING WAVE ' + (r.wave + 1) + ': ' + (GT.PLAYS - r.plays) + ' card plays left. Nothing moves until you press Run wave.'; }
+  else if (r.phase === 'run') { b.className = 'run'; b.textContent = 'WAVE ' + (r.wave + 1) + ' IN PROGRESS: tick ' + r.tick; }
+  else { b.className = 'done'; b.textContent = r.won ? 'SITE HELD with ' + r.intel + '/' + GT.INTEL_START + ' intel left (killed ' + r.killed + ', positions lost ' + r.lost + ')' : 'THE SITE FALLS: the corp pulled everything.'; }
+  var ctl = '<div class="msg" id="msg">' + msg + '</div>';
+  ctl += '<button class="pri" id="runbtn" onclick="goRun()"' + (r.phase === 'plan' ? '' : ' disabled') + '>Run wave (Space)</button> <button onclick="undoPlay()"' + (r.phase === 'plan' && r.snaps.length ? '' : ' disabled') + '>Undo card (U)</button> <button onclick="skipWave()"' + (r.phase === 'done' ? ' disabled' : '') + '>Skip to wave end</button> ';
+  ctl += 'Speed <button onclick="setSpeed(700)">slow</button> <button onclick="setSpeed(400)">normal</button> <button onclick="setSpeed(120)">fast</button>';
+  document.getElementById('ctl').innerHTML = ctl;
+  var h = ''; r.hand.forEach(function (c, i) { var d = GT.CARDS[c.kind], ty = d.street ? 'street' : GT.PTYPES[d.pos].type; h += '<div class="card ' + ty + (selCard === i ? ' sel' : '') + (c.used ? ' used' : '') + '" onclick="cardClick(' + i + ')"><b>' + (i + 1) + '. ' + d.name + '</b>' + (c.used ? ' (played)' : '') + '<small>' + d.desc + '</small></div>'; });
+  document.getElementById('hand').innerHTML = h;
+  var o = ''; GT.OP_ORDER.forEach(function (k) { var q = r.ops[k], d = GT.OPS[k], where = q.at ? (q.at.slice(0, 3) === 'pos' ? GT.bldgOf(q.at.slice(4)).name : 'barricade ' + GT.segOf(q.at.slice(4)).name) : 'idle';
+    o += '<span class="op ' + d.type + (selOp === k ? ' sel' : '') + (q.down > 0 ? ' down' : '') + '" onclick="opClick(\'' + k + '\')"><b>' + ICON[d.type] + ' ' + k + '</b> ' + (q.down > 0 ? '(knocked out)' : '@ ' + where) + (q.at ? ' <a href="#" onclick="event.stopPropagation();opOff(\'' + k + '\');return false">[off]</a>' : '') + '<small style="display:block;color:#8c97aa">' + d.blurb + '</small></span>'; });
+  document.getElementById('ops').innerHTML = o;
+  var rt = ''; var ents = []; GT.WAVES[Math.min(r.wave, GT.NWAVES - 1)].forEach(function (x) { if (ents.indexOf(x.e) < 0) ents.push(x.e); });
+  ents.forEach(function (e) { var ids = GT.route(r, e, false), sc = GT.route(r, e, true); rt += '<div class="rt"><b>' + e + ' route</b> (' + GT.routeTicks(r, ids) + ' ticks): ' + ids.map(function (id) { var cv = GT.covering(r, id); return GT.segOf(id).name + (cv.length ? ' [' + cv.map(function (b2) { return GT.PTYPES[r.pos[b2.id].kind].short; }).join('+') + ']' : ''); }).join(' &rarr; ') + (sc.join() !== ids.join() ? '<br><span style="color:#5fe3ff">scouts (TECH) take a different way: ' + GT.routeTicks(r, sc) + ' ticks</span>' : '') + '</div>'; });
+  document.getElementById('routes').innerHTML = rt;
+  var t = '<table class="inc"><tr><th>unit</th><th>type</th><th>HP</th><th>from</th><th>tick</th><th>best counter</th></tr>'; GT.incoming(Math.min(r.wave, GT.NWAVES - 1)).forEach(function (u) { t += '<tr><td>' + u.name + (u.scout ? ' (scout)' : '') + '</td><td>' + tname(u.type) + '</td><td>' + u.hp + '</td><td>' + u.entry + '</td><td>' + u.t + '</td><td>' + tname(GT.counterOf(u.type)) + '</td></tr>'; });
+  document.getElementById('inc').innerHTML = t + '</table>';
+  var lg = r.events.slice(-60).map(function (e) { return '<div class="' + e.kind + '">W' + e.wave + ' t' + e.tick + ' ' + e.text + '</div>'; }).join(''); var le = document.getElementById('log'); le.innerHTML = lg; le.scrollTop = 99999;
+  drawBoard();
+}
+newGame();
+</script></body></html>

@@ -1,0 +1,9 @@
+# Raid Mock H: Street Gauntlet v2
+
+Open `index.html` in a browser (no server needed). Check without a browser: `node check.js [--log]` (about a minute). Balance explorer: `node bal.js [N]`.
+
+1. The map is a fixed street network (north, main and south roads, cross streets, two locked alley gates, one locked parking garage). Streets never change shape. The corp enters at E1 / E2 and walks the yellow route to the SITE door; the route is its nav's shortest path given what it believes, redrawn live as you play cards (cyan dashes = TECH scouts, which ignore spoofs).
+2. Each wave you hold 4 cards (2 street ops, 2 positions) and play 3: click a card, then a highlighted street or building. Street ops: SPOOF (nav thinks a street is closed, pink X, lasts 2 waves), BLOCK (barricade, nav cannot see it, units stop and break it), SLOW (traffic lights, +2 ticks, nav sees it), OPEN (unlock a gate or the garage). OCCUPY puts a position in a building beside the route: SNIPER ROOF, RIGGED STOREFRONT (burst once when 2+ units are in reach), SAFE APARTMENT (mends), ANTENNA JAMMER (stuns). Touching positions coordinate (CROSSFIRE, KILL BOX, BLACKOUT, MENDING). Undo (U) takes a card back.
+3. Click an operative, then a position or barricade it can man (GUNNER: attackers, SAPPER: any position or barricade, FIXER: safe apartment, HACKER: jammer). Press Run wave (Space); units walk the route, positions fire with their numbers drawn on the building that dealt them, and the log gives every number with its counter (x2 / x0.5).
+4. A unit that stands at the site door for 2 ticks pulls 1 intel (of 8). 0 intel = the site falls. Barricades and positions stay between waves (positions mend a little); spoofs expire. Hold through 3 waves.
+5. Counter cycle: DEFEND > ATTACK > HEAL > STATUS > DEFEND (x2 / x0.5). Each raid number is a seed; New raid deals a new hand order.
