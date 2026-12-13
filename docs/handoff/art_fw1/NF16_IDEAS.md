@@ -274,3 +274,9 @@ Sheet `D:/rc_tmp/critic/nf44/sheet.png`. Kit refs `fight_guide`, `bench_assist`,
 ## NF47
 - Tier marks could also go on the selected-card loop and the deck list rows (same chevron / star set) so rarity reads without colour everywhere.
 - A kind-shape band (shield, burst) needs the corner tab placed on the silhouette's top-most straight run; the burst / wriggle shapes may need the tab at a flat spot instead of the centre.
+
+## NF51 (rarity without a rim ring, 2026-12-12)
+Sheet `D:/rc_tmp/critic/nf51/sheet.png` (7 concepts, 1x ACID RAIN + AEGIS, 2x TIME BOMB, reward-screen and loot-page composites; per concept `cN_all.png` = 7 real stickers x 4 tiers). Code fw1 `tools/art_pipeline/stickers/nf51_concepts.py`, `nf51_sheet.py`.
+- C1 corner pip sticker (dot / diamond / star / crown on an ink disc): reads by shape, rides peel/lift/slam, small (~10 px glyph at 1x). C5 tape (1 plain / 1 hazard / 2 printed / 3 gold flat) and C7 string tag (1-4 stars) also ride with the sticker and read by count + pattern; tape is the strongest at 1x, tag the smallest.
+- C3 spray halo and C2 backing paper are page-bound (stay when the sticker lifts, a slot keeps its rarity) and read by size / texture; the halo overlaps neighbours at the 112 px reward spacing. C4 stacked die-cuts read by layer count (3 vs 4 close at 1x). C6 grease tally is the cheapest and most zine, but thin on busy art.
+- Weak spots: loot-page composites use a paper-diff silhouette (small white speckle in C3); pip and tag glyphs not checked at the game's 1x on a real capture; no Godot port, no peel animation test.
