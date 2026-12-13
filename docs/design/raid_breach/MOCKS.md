@@ -114,6 +114,16 @@ The site always falls. You stall the corp long enough to scrub the evidence that
 - **Later, not in this mock (Q6 A):** spoofed IFF (corp turrets hit their own) and overclock cards.
 - Bots for balance: random / greedy / smart; `bal.js` prints evidence lost per bot. Targets: random loses 6+,
   smart loses 1-3, best found loses at least 1. Readability: every stall shows its ticks on the segment.
+- **Round 2 fixes (my browser pass of 7026e3c7b):**
+  1. Mazing does not bite: the open 5x5 grid has many equal shortest routes, so one spoof changes nothing (ETA t16 ->
+     t16) and 3 cards per pause cannot wall anything. Make the district irregular like a real one (some blocks merged
+     into big lots, a few dead ends, 2-3 alleys, one river or rail line with 2 crossings) so most single cards move
+     some unit's ETA, and raise placements: hand 6, play 4 at each pause. Show the ETA change on hover before placing.
+  2. Wipe dominates (smart wipes in 19 of 24 deals, and WIPE_COST mixes stash into evidence). New wipe: from the press,
+     the scrub runs 3x faster and the stash is burned (no extraction bonus). Score = evidence at first arrival only;
+     stash credits are a separate number. Retune so best still loses at least 1 and wiping is a real choice (some
+     deals better without it).
+  3. A spoofed / blocked / slowed segment must read at a glance (icon + tint on the segment, not just the log).
 
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
