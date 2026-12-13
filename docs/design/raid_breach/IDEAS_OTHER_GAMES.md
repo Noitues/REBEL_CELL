@@ -73,3 +73,24 @@ falling at 5. No people in art.
   raid a different building.
 
 Each could be a 5-minute click mock like A and B: one raid, fixed crew, rough balance.
+Designer: "Mock all 3" (briefs in MOCKS.md as mocks C, D, E).
+
+---
+# Five more ideas (designer asked again 2026-12-12)
+6. **Monster Train -> the breach climbs the building.** The site is 3-4 floors with the server core on top. Corp
+   squads enter at the ground floor and fight their way up one floor per round. You place operatives on floors
+   (limited room per floor) and play a few crew cards between rounds. Fixes: one fight per floor, front-to-back, very
+   readable; it is a deckbuilder genre hybrid people already love. Risk: close to Monster Train's own identity.
+7. **Loop Hero -> lay the gauntlet.** The corp's approach route to the site is fixed and shown. Between raids (or
+   between waves) you lay tiles along it: ambush point, trap, safehouse, decoy. Fights happen automatically where
+   units meet your tiles. Fixes: no placement during combat; the plan is the tile line. Risk: low moment-to-moment
+   agency.
+8. **Dorfromantik / Carcassonne -> lay street tiles.** Each wave you place 2-3 street tiles (barricaded street,
+   alley, plaza, overpass) on the district; the corp path is always the shortest line through the network, drawn
+   live. Fixes: routing is the whole game and the path is always visible. Risk: a puzzle more than a fight.
+9. **Dicey Dungeons -> dice into defenses.** Each wave every operative rolls its dice; you slot dice into defenses (a
+   turret needs a 5+, a wall takes any die and gains its value, a jammer needs a pair). Builds add dice faces and
+   rerolls. Fixes: every effect is a visible die in a visible slot. Risk: luck; answered by builds that bend the dice.
+10. **Darkest Dungeon -> rank fight in the breach corridor.** The breach funnels through one corridor: 4 ranks on each
+    side. Skills can only be used from certain ranks and hit certain ranks; push / pull reshuffles positions. Fixes:
+    one line, positional depth, readable. Risk: a deeper cousin of mock A; could replace it if A feels thin.

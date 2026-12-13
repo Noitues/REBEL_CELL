@@ -35,6 +35,30 @@ HACKER (STATUS), each with a short readable kit.
 - A corp unit ending its move on an intel spot pulls intel (HQ -1, 5 pulls = site falls). Survive 8 turns to hold.
 - Show every intent and every hit with a number; undo of your own moves within a turn.
 
+## Mock C: Floor Plan (`tools/proto_web/raid_mock_floorplan/`) (Backpack Battles)
+- The site building's floor plan as a grid (an L-shaped 6x5 grid with 3 breach doors on its edge). Pieces: 4 shaped
+  operatives (GUNNER 1x2, SAPPER 2x2, FIXER L, HACKER 1x1) and 3 gear pieces (turret 1x1, barricade 1x2, jammer 1x1).
+  Drag to place and rotate (R key or a button). Star slots on edges: a touching neighbor gets the buff (drawn).
+- Fight (watch): the corp queues at each door as cards; every piece acts on its own cooldown bar (bars fill on
+  screen); the front corp card at a door attacks the piece nearest that door; ranged pieces hit the nearest door's
+  front card. Counter cycle applies. A corp card that reaches the core room pulls intel. 3 waves, rearrange between.
+
+## Mock D: Street Hold (`tools/proto_web/raid_mock_streethold/`) (Bad North)
+- The site block and its streets, top-down, split into about 8 street segments. Vans land at telegraphed street ends
+  one beat ahead (icon shows the squad type). 4 squads (one per operative). Click a squad, click a segment: it walks
+  there. Squads in a segment fight automatically; a corp squad that reaches the site pulls intel.
+- Pacing: "command beats": the game runs a few seconds then pauses at each beat and each van landing for orders.
+  Strict counters with big effects. 1 raid of about 6 van landings.
+
+## Mock E: Building Under Siege (`tools/proto_web/raid_mock_siege/`) (FTL)
+- A side cross-section: 6 rooms (roof, upper floor, server core, lobby, garage, power room) with doors between them
+  and 3 breach points outside (lobby door, garage, roof). Systems: turret (ATTACK, lobby), door locks (DEFEND, every
+  door), med bay (HEAL, upper floor), jammer (STATUS, roof). 6 power bars to share; each system shows its bars.
+- Crew: drag operatives into rooms to man systems (GUNNER boosts turret, SAPPER repairs doors, FIXER the med bay,
+  HACKER the jammer); they fight corp units in their room.
+- Watch per wave: corp breaches doors, moves room to room toward the server core; every room shows door HP, units
+  inside, system power. Between waves: repair and re-power. 3 waves.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

@@ -20450,3 +20450,5 @@ board with funnel tools, and placement freedom.
   more raid ideas drawn from other games. Briefs: docs/design/raid_breach/MOCKS.md.
 - Ideas doc docs/design/raid_breach/IDEAS_OTHER_GAMES.md; designer: "I want to see 1, 3, and 4 go another round"
   (Backpack floor plan, Bad North street hold, FTL building rooms). Round 2 write-ups in the same doc.
+- Then: "Mock all 3. Give me 5 more ideas": mocks C (Floor Plan), D (Street Hold), E (Building Under Siege) queued
+  after mock B, one agent at a time (briefs in MOCKS.md); ideas 6-10 added to IDEAS_OTHER_GAMES.md.
