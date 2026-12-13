@@ -254,19 +254,19 @@ func rows(k: String) -> Array:
 			for id in _sorted(gs.RK.weapons):
 				var w: BWeaponData = gs.RK.weapons[id]
 				out.append({"id": id, "name": TextDb.t(w, "display_name"),
-					"kind": tr("%s . DMG %d . SHOTS %d . REACH %d") % [w.rarity.to_upper(), w.damage, w.shots, w.reach],
+					"kind": tr("DMG %d . SHOTS %d . REACH %d") % [w.damage, w.shots, w.reach],
 					"text": TextDb.t(w, "text"), "rarity": w.rarity})
 		KIND_STICKERS:
 			for id in _sorted(gs.K.cards):
 				var c: BCardData = gs.K.cards[id]
 				if c.junk:
 					continue
-				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": "%s . %s" % [c.kind.to_upper(), c.rarity.to_upper()],
+				out.append({"id": id, "name": TextDb.t(c, "display_name"), "kind": c.kind.to_upper(),
 					"text": TextDb.t(c, "text_base"), "rarity": c.rarity})
 		KIND_IMPLANTS:
 			for id in _sorted(gs.K.implants):
 				var m: BImplantData = gs.K.implants[id]
-				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": m.rarity.to_upper(), "text": TextDb.t(m, "text"),
+				out.append({"id": id, "name": TextDb.t(m, "display_name"), "kind": tr("IMPLANT"), "text": TextDb.t(m, "text"),
 					"rarity": m.rarity})
 		KIND_ENEMIES:
 			var protos: Dictionary = {}

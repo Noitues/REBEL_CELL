@@ -50,16 +50,6 @@ func _draw() -> void:
 		NotebookInk.circle(self, d.get_center(), d.size * 0.5 * RING_GROW, L.grey_pen, L.mark_px * 0.7, 1.0, absi(implant_name.hash()) % 1000, L)
 		d.position.y -= LIFT_PX
 	PerkArt.draw(self, perk_id, d)  # IMP1: every implant has its sticker (no letter chip)
-	# the rarity tag (kraft, tilted) at the die's right shoulder
-	if rarity != "":
-		var f: Font = Palette.hand()
-		var word: String = rarity.to_lower()
-		var tw: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, L.chip_tag_px).x
-		var at := Vector2(d.end.x - tw * 0.3, d.position.y + d.size.y * 0.55)
-		draw_set_transform(at, deg_to_rad(L.chip_tag_tilt), Vector2.ONE)
-		draw_rect(Rect2(Vector2(-3, -L.chip_tag_px), Vector2(tw + 6, L.chip_tag_px + 5)), L.kraft_light)
-		draw_string(f, Vector2(0, 0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, L.chip_tag_px, L.rarity_ink(rarity))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var nf: Font = Palette.hand()
 	var nm: String = implant_name.to_upper()
 	var nw: float = nf.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, L.label_px + 4).x
