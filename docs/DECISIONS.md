@@ -20430,3 +20430,9 @@ board with funnel tools, and placement freedom.
 - 6 "B": keep 1-2 blended stacks per operative.
 - 7 "A": build synergies across operatives (e.g. two SAPPERs' walls stacking, GUNNER beside HACKER: MARK + ATTACK),
   matched by authored waves that grow much stronger per Heat.
+- Built (BR7 763b97353, BR8 cb497858e; 64/64 checks): 28x28 board (site + ring of 8 blocks, two-lane roads, alleys),
+  computed routes, roadblock / Burning Car / slow zone with live reroute, stacks anywhere on roads, range 2 with
+  wide/tight talents, range rings; counter cycle x2 / x0.5 with icons; synergies WALLS, MARKSHOT, MEND, LONGSTATUS,
+  COVER with link lines; counter-themed waves, heatMult 3.5 / 2.8 / 5.8 / 5.6, Heat 25 waves 5/6/7; retreat clock
+  56/60/64 (longer routes). Best bot / planner clean holds 77/75, 73/68, 61/50, 58/45 %, falls 1-8 %. Prototype-only
+  crew-roll default: a lone FIXER (no ATTACK below level 3) is not rolled as the single Heat 25 defender.
