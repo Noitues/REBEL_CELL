@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Raid mock B: tactics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0d14;--panel:#141826;--line:#2a3150;--txt:#d7e0ff;--dim:#7d88b0;--cyan:#38e8ff;--mag:#ff4fd8;--amb:#ffc247;--grn:#52ff9a;--blue:#4f8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.35 Consolas,monospace}
+#app{display:flex;gap:14px;padding:12px;flex-wrap:wrap;align-items:flex-start}
+#board{position:relative;width:520px;height:520px;background:#10131f;border:1px solid var(--line)}
+.c{position:absolute;width:52px;height:52px;border:1px solid #1b2038;display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:default}
+.c.wall{background:#262b44}.c.block{background:#1b1f36}.c.spot{box-shadow:inset 0 0 0 2px var(--cyan)}
+.c.entry{background:repeating-linear-gradient(45deg,#2b1630,#2b1630 6px,#10131f 6px,#10131f 12px)}
+.c.reach{background:#17304a;cursor:pointer}.c.tgt{background:#4a1740;cursor:pointer;box-shadow:inset 0 0 0 2px var(--mag)}
+.c.atk{box-shadow:inset 0 0 0 3px #ff3b30}.c.sel{box-shadow:inset 0 0 0 3px var(--amb)}
+.tok{position:absolute;left:6px;top:6px;width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;font-size:12px;pointer-events:none}
+.op{background:#12394d;border:2px solid var(--cyan)}.op.done{opacity:.55}.op.down{display:none}
+.un{background:#4d1235;border:2px solid var(--mag)}.un.stun{border-style:dashed}
+.bar{background:#4d3a12;border:2px solid var(--amb)}
+.lbl{position:absolute;right:1px;bottom:0;font-size:12px;color:#fff;text-shadow:0 0 3px #000;pointer-events:none}
+.num{position:absolute;left:0;right:0;top:0;text-align:center;font-size:13px;color:#ff8a80;text-shadow:0 0 3px #000;pointer-events:none}
+.num.pv{color:#ffd0f4}.num.inc{color:#c9a0ff;top:auto;bottom:0;font-size:10px}
+svg{position:absolute;left:0;top:0;pointer-events:none}
+#side{width:340px}.box{background:var(--panel);border:1px solid var(--line);padding:8px;margin-bottom:8px}
+button{background:#1d2440;color:var(--txt);border:1px solid var(--line);padding:5px 9px;margin:2px;cursor:pointer;font:inherit}
+button:hover:not(:disabled){border-color:var(--cyan)}button:disabled{opacity:.35;cursor:default}button.on{border-color:var(--amb);color:var(--amb)}
+.opcard{display:flex;justify-content:space-between;padding:3px 5px;border:1px solid transparent;cursor:pointer}.opcard.sel{border-color:var(--amb)}.opcard.dead{opacity:.4}
+#log{height:170px;overflow:auto;font-size:12px;color:var(--dim)}#log div.n{color:var(--txt)}
+h1{font-size:15px;margin:0 0 6px}.dim{color:var(--dim)}.big{font-size:18px}
+#end{display:none;font-size:20px;text-align:center;padding:10px}#end.held{color:var(--grn)}#end.lost{color:#ff3b30}
+</style></head><body>
+<div id="app"><div id="board"></div>
+<div id="side">
+ <div class="box"><h1>BREACH: hold the site for 8 turns</h1>
+  <div class="big">Turn <span id="turn"></span>/8 &nbsp; HQ <span id="hq"></span></div>
+  <div class="dim">Magenta tokens are corp units. Arrow = where it moves; red cell with a number = what it hits; INTEL = a pull (HQ -1). Hatched cells = a unit arrives there next phase.</div></div>
+ <div class="box" id="ops"></div>
+ <div class="box"><div id="acts"></div>
+  <button id="undo">Undo (this turn)</button> <button id="endb">End turn</button> <button id="rst">New raid</button>
+  <div class="dim" id="hint"></div></div>
+ <div id="end" class="box"></div>
+ <div class="box"><div id="log"></div></div>
+</div></div>
+<script src="sim.js"></script>
+<script>
+(function(){
+var S=window.TacSim,C=S.CFG,CS=52,seed=1,g,sel=null,mode=null,tg=[];
+var $=function(i){return document.getElementById(i)};
+function px(c){return [c[0]*CS+CS/2,c[1]*CS+CS/2]}
+function newRaid(){seed=(Math.random()*1e6)|0;g=new S.Game(seed);sel='gunner';mode='move';render()}
+function kindsFor(id){return id==='hacker'?[['shot','Shot 1'],['push','Push'],['stun','Stun']]:[['shot','Shot 1'],['role',{gunner:'Attack 3',sapper:'Barricade',fixer:'Heal'}[id]]]}
+function select(id){var o=S.liveOp(g.s,id);if(!o)return;sel=id;mode='move';render()}
+function cellClick(x,y){
+  var s=g.s;if(s.over)return;
+  if(mode==='move'){var o=S.liveOp(s,sel);if(o&&g.do({c:'move',op:sel,cell:[x,y]})){mode=null}else{var oo=S.opAt(s,x,y);if(oo)select(oo.id);return}}
+  else if(mode){var t=tg.filter(function(q){return q.cell[0]===x&&q.cell[1]===y})[0];if(t){g.do({c:'act',op:sel,kind:mode,cell:[x,y]});mode=null}}
+  else{var p=S.opAt(s,x,y);if(p)select(p.id);return}
+  render();
+}
+function render(){
+  var s=g.s,b=$('board'),h='',x,y;
+  tg=(mode&&mode!=='move'&&sel)?S.targets(s,sel,mode):[];
+  var rc=(mode==='move'&&sel)?S.reach(s,sel):[];
+  var inc={};s.spawns.forEach(function(sp){if(sp.t===s.turn)inc[sp.cell[0]+','+sp.cell[1]]=sp.type});
+  var atk={},spots={};
+  s.units.forEach(function(u){var it=u.intent;if(!it||u.stunned)return;if(it.attack)atk[it.attack+'']=(atk[it.attack+'']||0)+it.dmg});
+  for(y=0;y<C.H;y++)for(x=0;x<C.W;x++){
+    var k=x+','+y,cl='c',inner='';
+    if(s.walls[k])cl+=(x>=C.BLOCK.x0&&x<=C.BLOCK.x1&&y>=C.BLOCK.y0&&y<=C.BLOCK.y1)?' block':' wall';
+    if(S.spotAt(x,y)>=0){cl+=' spot';inner+='<span class="lbl" style="color:#38e8ff">INTEL</span>'}
+    if(inc[k]){cl+=' entry';inner+='<span class="num inc">in: '+inc[k]+'</span>'}
+    if(rc.some(function(c){return c[0]===x&&c[1]===y}))cl+=' reach';
+    var t=tg.filter(function(q){return q.cell[0]===x&&q.cell[1]===y})[0];
+    if(t){cl+=' tgt';inner+='<span class="num pv">'+t.text+'</span>'}
+    if(atk[k+'']&&!t){cl+=' atk';inner+='<span class="num">-'+atk[k+'']+'</span>'}
+    if(sel&&S.opAt(s,x,y)&&S.opAt(s,x,y).id===sel)cl+=' sel';
+    h+='<div class="'+cl+'" data-x="'+x+'" data-y="'+y+'" style="left:'+x*CS+'px;top:'+y*CS+'px">'+inner+'</div>';
+  }
+  s.bars.forEach(function(q){h+='<div class="tok bar" style="left:'+(q.pos[0]*CS+6)+'px;top:'+(q.pos[1]*CS+6)+'px">WALL<b>'+q.hp+'</b></div>'});
+  s.units.forEach(function(u){h+='<div class="tok un'+(u.stunned?' stun':'')+'" style="left:'+(u.pos[0]*CS+6)+'px;top:'+(u.pos[1]*CS+6)+'px">'+C.UNITS[u.type].letter+'<b>'+u.hp+'hp</b>'+(u.stunned?'<span>STUN</span>':'')+'</div>'});
+  s.ops.forEach(function(o){if(o.down)return;h+='<div class="tok op'+(o.acted?' done':'')+'" style="left:'+(o.pos[0]*CS+6)+'px;top:'+(o.pos[1]*CS+6)+'px">'+C.OPS[o.id].name.slice(0,3)+'<b>'+o.hp+'hp</b></div>'});
+  // intent arrows
+  var sv='<svg width="520" height="520"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ff4fd8"/></marker></defs>';
+  s.units.forEach(function(u){var it=u.intent;if(!it)return;var a=px(u.pos);
+    var col=u.stunned?'#666':'#ff4fd8';
+    if(it.path.length){var e=px(it.to);sv+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="'+col+'" stroke-width="3" stroke-dasharray="6 3" marker-end="url(#ar)"/>'}
+    var from=it.path.length?px(it.to):a;
+    if(it.attack){var t2=px(it.attack);sv+='<line x1="'+from[0]+'" y1="'+from[1]+'" x2="'+t2[0]+'" y2="'+t2[1]+'" stroke="#ff3b30" stroke-width="3"/>'}
+    if(it.pull){var q=px(it.to);sv+='<text x="'+(q[0]-18)+'" y="'+(q[1]-18)+'" fill="#38e8ff" font-size="11">HQ-1</text>'}
+    if(u.stunned){sv+='<line x1="'+(a[0]-16)+'" y1="'+(a[1]-16)+'" x2="'+(a[0]+16)+'" y2="'+(a[1]+16)+'" stroke="#fff" stroke-width="3"/><line x1="'+(a[0]+16)+'" y1="'+(a[1]-16)+'" x2="'+(a[0]-16)+'" y2="'+(a[1]+16)+'" stroke="#fff" stroke-width="3"/>'}
+  });
+  sv+='</svg>';
+  b.innerHTML=h+sv;
+  Array.prototype.forEach.call(b.querySelectorAll('.c'),function(el){el.onclick=function(){cellClick(+el.dataset.x,+el.dataset.y)}});
+  $('turn').textContent=s.turn;$('hq').textContent=s.hq+'/'+C.HQ;
+  var oh='';s.ops.forEach(function(o){var d=C.OPS[o.id];oh+='<div class="opcard'+(o.id===sel?' sel':'')+(o.down?' dead':'')+'" data-id="'+o.id+'"><span>'+d.name+' <span class="dim">'+d.type+'</span></span><span>'+(o.down?'DOWN':o.hp+'/'+o.max+' hp')+(o.acted?' (done)':o.moved?' (moved)':'')+'</span></div>'});
+  $('ops').innerHTML=oh;
+  Array.prototype.forEach.call($('ops').querySelectorAll('.opcard'),function(el){el.onclick=function(){select(el.dataset.id)}});
+  var ah='',so=sel&&S.liveOp(s,sel);
+  if(so&&!s.over){ah='<button class="'+(mode==='move'?'on':'')+'" data-m="move"'+(so.moved||so.acted?' disabled':'')+'>Move (2)</button>';
+    kindsFor(sel).forEach(function(k){ah+='<button class="'+(mode===k[0]?'on':'')+'" data-m="'+k[0]+'"'+(so.acted?' disabled':'')+'>'+k[1]+'</button>'})}
+  $('acts').innerHTML=ah;
+  Array.prototype.forEach.call($('acts').querySelectorAll('button'),function(el){el.onclick=function(){mode=el.dataset.m;render()}});
+  $('undo').disabled=!g.hist.length;$('endb').disabled=!!s.over;
+  $('hint').textContent=s.over?'':(mode==='move'?'Blue cells: click to move, or pick an action.':mode?'Magenta cells: click a target; the number is the result.':'Pick an operative.');
+  var lg='';s.log.slice(-40).forEach(function(l){lg+='<div'+(l.indexOf('T'+s.turn+' ')===0?' class="n"':'')+'>'+l+'</div>'});
+  $('log').innerHTML=lg;$('log').scrollTop=1e6;
+  var e=$('end');e.style.display=s.over?'block':'none';e.className='box '+(s.over||'');e.textContent=s.over==='held'?'SITE HELD (HQ '+s.hq+'/'+C.HQ+')':'SITE FALLS';
+}
+$('undo').onclick=function(){if(g.undo()){mode='move';render()}};
+$('endb').onclick=function(){g.do({c:'end'});mode='move';render()};
+$('rst').onclick=newRaid;
+document.addEventListener('keydown',function(e){if(e.key==='z'&&g.undo()){mode='move';render()}if(e.key==='Enter'){g.do({c:'end'});mode='move';render()}});
+window.TacGame=function(){return g};
+newRaid();
+})();
+</script></body></html>
