@@ -26,7 +26,6 @@ const FW_FACE_SHARE := 1.25
 ## FWB15b: the four-wedge card behind `k` (null for a Takeover card) and its baked kit face (null until baked).
 var fw_data: FwCardData = null
 var fw_face: Texture2D = null
-const RARITY_TAG_MIN_PX := 10
 
 
 ## RAR4: the halo tier of a kit card face (its rarity code; common and the dead card have none).
@@ -194,19 +193,6 @@ func rarity_word() -> String:
 	return (d.rarity5 if d.rarity5 != "" else d.rarity).to_lower()
 
 
-## The corner tag: the rarity word on its ink, at the body's upper left.
-func _draw_rarity_tag(ci: CanvasItem, rar: String, nb: NotebookLook, body: Vector2, scale_k: float) -> void:
-	if size.x < COMPACT_W * 0.5:
-		return
-	var f: Font = Palette.mono()
-	var px: int = maxi(RARITY_TAG_MIN_PX, int(float(nb.chip_tag_px) * scale_k * 1.2))
-	var word: String = TranslationServer.translate(rar.to_upper())
-	var w: float = f.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 6.0
-	var r := Rect2(Vector2(-body.x * 0.5 + 2.0, body.y * 0.5 - float(px) - 6.0), Vector2(w, float(px) + 4.0))  # lower left: clear of the cost pen
-	ci.draw_rect(r, nb.rarity_ink(rar))
-	ci.draw_string(f, r.position + Vector2(3.0, float(px) + 1.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Palette.PAPER)
-
-
 func _set_hot(on: bool) -> void:
 	_hot = on
 	if fx != null:
@@ -293,8 +279,7 @@ func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
-	var rar: String = rarity_word()   # RAR4: the rarity colour is the page halo behind the sticker; the corner tag says the word
-	_draw_rarity_tag(ci, rar, nb, body, scale_k)
+	# RAR5: no corner word tag; the rarity is the page halo behind the sticker (RAR4)
 	# PTH1 RW9 (CB10 / CB11): the same dog-ear as the fight hand: the mouse on it folds the corner, a pick opens it (peeled)
 	var icons: CardIconLook = CardIconLook.shared()
 	CardIcons.draw(ci, icons, k, body * icons.hand_at, body.y * icons.hand_share, icons.hand_keyline_share, Palette.NO_TINT)

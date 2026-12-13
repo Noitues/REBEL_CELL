@@ -36,7 +36,7 @@ $%d each,$%d each
 "%s  wedge %d, %s","%s  wedge %d, %s"
 %s * + %s * > ** (%s),%s * + %s * > ** (%s)
 %s - press another key.,%s - press another key.
-%s . DMG %d . SHOTS %d . REACH %d,%s . DMG %d . SHOTS %d . REACH %d
+DMG %d . SHOTS %d . REACH %d,DMG %d . SHOTS %d . REACH %d
 %s . LV%d . at %s,%s . LV%d . at %s
 %s CITY GRID   //   SEED %d   //   CAMPAIGN OVER,%s CITY GRID   //   SEED %d   //   CAMPAIGN OVER
 %s FELL,%s FELL

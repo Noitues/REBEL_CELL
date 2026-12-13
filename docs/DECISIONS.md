@@ -20490,3 +20490,6 @@ paint, so it stays on lift; follows StickerFx for the slam puff and the dissolve
 states were prose only. Slot cap A: BRewardScreen._cap_row on the programs and unique rows (midline = step / 2, ramp 16 base px, free
 ends). Loot faces: box = the baked face's opaque bbox. Parity (tools/b_capture/rar4_parity, outside the sticker box, 32 goldens): mean abs
 diff 0.073/255, 99.93 % of px within 4.
+
+## 2026-12-12 RAR5 (no rarity corner word tags)
+Designer (via art-pass DECISIONS "drop the rarity corner word tags"): "Drop yhe corner word tags for rarity". The UNCOMMON / RARE / EPIC / UNIQUE word is no longer drawn on any sticker path: BRewardSticker's corner tag (`_draw_rarity_tag`) and NotebookChip's shoulder tag are removed, and the dossier's kind lines no longer print the rarity word (weapons: DMG/SHOTS/REACH; stickers: kind; implants: IMPLANT). The RAR4 spray halo color alone carries the tier. `BRewardSticker.rarity_word()` stays (it picks the halo tier). Test: test_rar5_no_rarity_word.
