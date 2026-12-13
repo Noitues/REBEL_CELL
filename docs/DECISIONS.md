@@ -6627,3 +6627,12 @@ D:/rc_tmp/critic/nf49/bodystripe.png):
   diagonal, epic chevron, unique checker) in the tier colour, scaled 1.5x, each shape outlined with 1.0 px (x k) black;
   no inner-edge line. Generator fw1 eba27944d nf49_bodystripe.py / nf49_cards.py.
 - Supersedes NF47 R3 / NF48 band-with-ink-ground for the port. Next: NF50 kit, then the port.
+
+## 2026-12-12 Orchestrator defaults, designer to confirm: rarity band on loot card faces (RAR2 follow-up)
+Port RAR2 (capture D:/rc_tmp/rar2/busy_edge.png) asked two calls:
+1. Ring-shaped faces (AMPLIFIER, SPREADING BRAND): the ring is thinner than inset + band, so the band fills the whole ring.
+   Default: cap the band at 40 % of the face's thinnest stroke (local thickness via distance transform; band =
+   min(W1 band, 0.4 x thinnest local width), inset scaled the same), so a strip of the face's own colour stays inside.
+2. Zine faces (DRAIN): the emblems cover most of the band. Default: when less than 40 % of the band stays visible
+   under the art layers, draw that face's band ABOVE the art (still clipped to the border band), so the tier shows; the
+   art loses only its outer edge.
