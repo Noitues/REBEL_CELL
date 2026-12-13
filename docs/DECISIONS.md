@@ -6645,3 +6645,14 @@ Designer's words (after the RAR2 loot-face captures, D:/rc_tmp/rar2/busy_edge.pn
   (no RAR3); what is merged stays until a replacement is chosen.
 - NF51: new rarity concepts that do not use a ring along the sticker's rim. Rules that still hold: stickers never go
   holo, no outline on a sticker, the tier must read at a glance on every body colour and every sticker shape.
+
+## 2026-12-12 Designer: rarity = C3 spray halo (NF52)
+Designer's words (answer to "Which rarity concept should be refined?", NF51 C1-C7, D:/rc_tmp/critic/nf51/c*_reward.png):
+> C3 for sure
+
+- Rarity = a tier-colour spray halo painted on the page behind the sticker (NF51 C3, fw1 3bc6b6e42 nf51_concepts.py):
+  bigger and wilder per tier (size 1.1 -> 1.6x the sticker, drips 0 / 0 / 1 / 3, stray dots 0 / 5 / 10 / 15).
+- Then (same turn): "I dont think it needs to grow in size, just be a color" -> the halo is the SAME size and shape
+  character on every tier; the tier is shown by the halo's colour only (no growth, no extra drips / dots per tier).
+- Next NF52: refine (fix the overlap with neighbours at reward spacing, tiers distinct by more than size, every body
+  colour, loot card faces, lift behaviour) and build the kit.
