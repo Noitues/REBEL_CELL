@@ -20474,3 +20474,9 @@ layer (OVERCLOCK, PAYLOAD, RANGE, SPIKE) is the flat path: band on top of the fi
 Tiers: kit rarity U = uncommon, R = rare, Q = unique; C and J (GLITCH) none; the fight hand is untouched (no tier passed). Busy edge: on zine faces (DRAIN) the emblems cover
 the stripes; on ring-shaped faces (AMPLIFIER) the band follows the ring. Test: tests/unit/test_rar2_loot_face_band.gd. Capture: tools/b_capture/rar2_capture.gd (DRAIN / FORTIFY
 re-tiered in the capture only).
+
+## 2026-12-12: Rim-ring rarity rejected (designer via art-pass, NF51)
+Designer: "Oof the rarity looks super rough and bad. Lets do a different approach entirely instead of the rim ring. Give
+me new concepts for it" (art-pass DECISIONS "rim-ring rarity rejected; new concepts (NF51)"). RAR3 (the band cap and the
+zine change) was stopped before merging. RAR1 / RAR2 stay merged as they are until the designer picks a replacement from
+NF51; then the port swaps in the new kit.
