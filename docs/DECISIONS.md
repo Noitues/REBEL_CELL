@@ -6656,3 +6656,13 @@ Designer's words (answer to "Which rarity concept should be refined?", NF51 C1-C
   character on every tier; the tier is shown by the halo's colour only (no growth, no extra drips / dots per tier).
 - Next NF52: refine (fix the overlap with neighbours at reward spacing, tiers distinct by more than size, every body
   colour, loot card faces, lift behaviour) and build the kit.
+
+## 2026-12-12 Designer: rarity halo palette, genre colour ladder vs our dark palette
+Designer's words (after D:/rc_tmp/critic/nf52/sheet.png, palette teal / indigo / maroon / ink black):
+> Typical rarity growth in volors stems from diablo games. Gray(junk), white(common), blue(magic), yellow(rare), green(set), orange (legendary), tan/gold (unique).
+> Or slay the spire: [...] Common (Grey) [...] Uncommon (Blue) [...] Rare (Gold/Yellow) [...] Special [...]
+> To be fair though, i like your black, maroon, and dark blue. Rest of the hacker colors are such bright neon, having darker pallete is nice change
+
+- Keep the dark palette (liked: black, maroon, dark blue). Proposal shown next (not ruled): a dark version of the genre
+  ladder so players read the order they already know: uncommon = dark blue, rare = dark gold / ochre, epic = maroon,
+  unique = ink black (teal dropped). Shown side by side with the NF52 palette.
