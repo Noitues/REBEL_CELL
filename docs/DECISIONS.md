@@ -20448,3 +20448,5 @@ board with funnel tools, and placement freedom.
 - Then: "A, B but more turns, and D give me 5 more ideas drawn from other games": build two tiny click mocks, A (road
   lineups, Guildrun-style lineup fights on the approach roads) and B (Into the Breach-lite with more turns); write 5
   more raid ideas drawn from other games. Briefs: docs/design/raid_breach/MOCKS.md.
+- Ideas doc docs/design/raid_breach/IDEAS_OTHER_GAMES.md; designer: "I want to see 1, 3, and 4 go another round"
+  (Backpack floor plan, Bad North street hold, FTL building rooms). Round 2 write-ups in the same doc.
