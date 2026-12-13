@@ -154,6 +154,27 @@ loss floor; when the first corp unit reaches the site, the unscrubbed evidence c
 - Builds (to show, not to build): more chips unlocked per operative, stronger chip ranks.
 - Bots: random / greedy / smart programs; targets: random loses 6+, smart 1-3, a good program can reach 0.
 
+## Mock K: Operative Wheels (`tools/proto_web/raid_mock_wheels/`) (designer idea 2, sheet 15 "A", 2026-12-13)
+Goal and district as mock J (auto scrub over the ticks, no wipe, no floor, no street cards, never kills).
+- **The deck is the wheel:** each operative's raid wheel is its netrun deck, one wedge per card, drawn as a pie with
+  card names. The family sets the effect; the class sets the wedge type and color (GUNNER ATTACK, SAPPER DEFEND,
+  HACKER STATUS, FIXER HEAL); rarity sets strength (common 1, uncommon 2, rare 3). Use the real family names from
+  `tools/proto_web/export_fourwedge/data/families.json` (three per class). Starter decks of 6 cards each.
+- **Raid effects per family (stalls only):** GUNNER: FOLLOW-UP pin a unit, then the next one too; HOT suppress that
+  grows each tick on the same street; AIM suppress the chosen unit type within 2 streets. SAPPER: VIRUS slow that
+  spreads to the units behind; DELAY a trap roadblock that drops when a unit arrives; BLAST rubble closes 2 adjacent
+  streets for a while (loud). HACKER: MARK all allies' effects on the marked unit doubled; JAM stop a unit N ticks;
+  HAYWIRE units on my streets turn on each other (the rare version can take a unit out: friendly fire). FIXER: REFLECT
+  roadblocks repair as they are hit; DRAIN cool noise per tick of stall dealt; REWIRE respin one ally's wheel.
+- **Each pause (3, one per squad):** all four wheels spin and land (seeded, shown before you act: random, then known);
+  then move operatives between rooftops (each acts on the 4 streets around its block) and Run.
+- **Synergy:** operatives covering the same street combine their landed wedges into named combos shown on the street
+  (MARK + anything doubled, JAM + FOLLOW-UP chain pin, VIRUS + HOT, DELAY + BLAST, ...).
+- **Deckbuilding layer (to show it):** after the raid, a draft: take 1 of 3 cards into an operative's deck or remove
+  one card, then "Raid again" on the same seed to feel the changed wheel. Thinning makes good wedges land more often.
+- Readability: the landed wedge's effect named on the operative and on its streets with its ticks; the log names the
+  card. Bots random / greedy / smart; targets: random loses 6+, smart 1-3, best reaches 0 in some deals.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

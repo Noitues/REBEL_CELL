@@ -20509,3 +20509,5 @@ board with funnel tools, and placement freedom.
   enough breadth" (no street cards); "6. A. Let's see if this actually works." (operatives on one street combine);
   "7. See the #3 point" (builds come from the deck). Mock J (program table) briefed and building; mock K (operative
   wheels) waits on the deck-to-wheel mapping (sheet 15).
+- Sheet 15, designer: "Mock A": the operative's deck is its raid wheel (one wedge per card, family = effect, class =
+  wedge type, rarity = strength; thinning and drafting change the wheel). Mock K briefed in MOCKS.md, built after J.
