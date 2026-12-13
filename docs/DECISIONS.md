@@ -20461,3 +20461,5 @@ board with funnel tools, and placement freedom.
   (Street Gauntlet v2): the real streets never change; street ops set a segment's state (spoof via false intel,
   block, slow, open an existing shortcut) and positions occupy existing buildings beside the route.
 - Designer: "Ok, mock up this mashup": mock H (Street Gauntlet v2) added; queue D (building), E, H, F, G.
+- All eight mocks built and published (A-H, folders tools/proto_web/raid_mock_*); my pick when asked: H, with A as
+  the fallback. Common finding: in C, E, F, G, H a perfect-play bot loses no intel, so top play is not tense yet.
