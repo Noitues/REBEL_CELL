@@ -6666,3 +6666,11 @@ Designer's words (after D:/rc_tmp/critic/nf52/sheet.png, palette teal / indigo /
 - Keep the dark palette (liked: black, maroon, dark blue). Proposal shown next (not ruled): a dark version of the genre
   ladder so players read the order they already know: uncommon = dark blue, rare = dark gold / ochre, epic = maroon,
   unique = ink black (teal dropped). Shown side by side with the NF52 palette.
+
+## 2026-12-12 Designer: rarity halo palette = P2 (dark genre ladder), locked for the port
+Designer's words (answer to "Which palette goes to the game: P2 or P1?", sheet D:/rc_tmp/critic/nf52/palette2.png):
+> P2
+
+- Rarity = NF52 spray halo, one size, colour only: uncommon dark blue (45,60,150), rare ochre (135,95,10), epic maroon
+  (140,25,50), unique ink black (22,20,30). Slot cap A on the reward row; same halo behind loot card faces.
+- Replaces the NF50 rim band (RAR1 / RAR2) in the game.
