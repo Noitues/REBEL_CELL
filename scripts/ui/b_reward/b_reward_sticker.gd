@@ -19,8 +19,7 @@ var _pulse: float = 0.0
 const BODY_SHARE := 0.8
 ## A box narrower than this drops the type plate.
 const COMPACT_W := 110.0
-## EV1: the rarities that get the band (common, starter and junk have the tag only) and the tag's smallest text px.
-const RARITY_FRAMED: PackedStringArray = ["uncommon", "rare", "epic", "unique"]
+## EV1: the tag's smallest text px (the rarity colour is the page halo, RarityHalo; common, starter and junk have the tag only).
 ## FWB15b: a four-wedge card id has no BCardData; the sticker then shows the kit card face (the same baked face as the fight hand) inside
 ## the sticker's own tilt, shadow, selection loop and cost pen. The face's share of the sticker body (its paper border is part of the face).
 const FW_FACE_SHARE := 1.25
@@ -30,21 +29,34 @@ var fw_face: Texture2D = null
 const RARITY_TAG_MIN_PX := 10
 
 
-## RAR2: the NF50 tier of a kit card face (its rarity code; common and the dead card have none).
+## RAR4: the halo tier of a kit card face (its rarity code; common and the dead card have none).
 const FW_TIERS: Dictionary = {"U": "uncommon", "R": "rare", "Q": "unique"}
+## RAR4: the page layer that paints the rarity halo behind the sticker (null without a tier).
+var halo_layer: RarityHaloLayer = null
 
 
-func fw_band_tier() -> String:
+func fw_halo_tier() -> String:
 	return String(FW_TIERS.get(fw_data.rarity, "")) if fw_data != null else ""
 
 
-## RAR2: the band's scale on the face texture: the sticker's border scale over the face's drawn scale (face px per base px).
-func fw_band_u() -> float:
-	if fw_data == null:
-		return 0.0
-	var drawn: float = minf(size.x, size.y) * BODY_SHARE * FW_FACE_SHARE   # same side as _paint_at (body is size * BODY_SHARE)
-	var cell: float = FwKit.f(["cards", "size", "card_cell_px_1x"], 288.0)
-	return clampf(size.x / 180.0, 0.4, 1.0) * cell / maxf(1.0, drawn)
+## RAR4: the halo's tier: a kit face's rarity code, else the card's rarity word; "" for a tier without a halo.
+func halo_tier() -> String:
+	var t: String = fw_halo_tier() if fw_data != null else rarity_word()
+	return t if RarityHalo.has_halo(t) else ""
+
+
+## RAR4: the sticker box the halo is sized by: the sticker's rect; a kit face: until its silhouette is known, the face's drawn square.
+func halo_box() -> Vector2:
+	if fw_data != null:
+		var side: float = minf(size.x, size.y) * BODY_SHARE * FW_FACE_SHARE
+		return Vector2(side, side)
+	return size
+
+
+## RAR4: slot cap A on the reward row: the distance to the neighbouring slot's midline on each side (page px; < 0 = free side).
+func set_rarity_cap(left: float, right: float) -> void:
+	if halo_layer != null:
+		halo_layer.set_cap(left, right)
 
 
 ## Builds the sticker of card `key` at upgrade `p_up` in a box of `p_size`.
@@ -60,6 +72,9 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if halo_tier() != "":   # RAR4: the halo is page paint, under the sticker's own paint
+		halo_layer = RarityHaloLayer.new().setup(halo_tier(), k, halo_box())
+		add_child(halo_layer)
 	_paint = Control.new()
 	_paint.name = "Paint"
 	_paint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,6 +84,8 @@ func setup(key: String, p_up: int, data: BCardData, p_size: Vector2) -> BRewardS
 	fx = StickerFx.attach(self)
 	fx.set_painter(_paint_at, Rect2((p_size - p_size * BODY_SHARE) * 0.5, p_size * BODY_SHARE), BODY_MARGIN)
 	fx.visibility_changed.connect(_paint.queue_redraw)
+	if halo_layer != null:
+		halo_layer.follow(fx)
 	# PTS1 RW13: the cost is a circled grease-pen number over the sticker's corner, never printed on its face
 	var dl: DefaceLook = DefaceLook.shared()
 	var corner: Vector2 = -p_size * BODY_SHARE * 0.5 + Vector2.ONE * dl.cost_dot_px * 0.4
@@ -92,14 +109,28 @@ func _ready() -> void:
 
 ## FWB15b: bakes the kit face of a four-wedge card (cached by id, shared with the fight hand) and redraws.
 func _bake_fw_face() -> void:
-	var tex: Texture2D = await FwCardView.baked_texture(self, k, fw_band_tier(), fw_band_u())
+	var tex: Texture2D = await FwCardView.baked_texture(self, k)
 	if tex == null or not is_inside_tree():
 		return
 	fw_face = tex
+	if halo_layer != null:   # RAR4: a loot face's halo is sized by its silhouette's bbox
+		halo_layer.set_box(_face_bbox(tex))
 	if fx != null:
 		fx.invalidate()
 	if _paint != null:
 		_paint.queue_redraw()
+
+
+## RAR4: the drawn bbox of a baked face's silhouette (px of this sticker): the texture's opaque rect scaled to the face's drawn side.
+func _face_bbox(tex: Texture2D) -> Vector2:
+	var drawn: Vector2 = halo_box()
+	var img: Image = tex.get_image() if tex != null else null
+	if img == null or img.is_empty():
+		return drawn
+	var r: Rect2i = img.get_used_rect()
+	if r.size.x <= 0 or r.size.y <= 0:
+		return drawn
+	return Vector2(float(r.size.x) / float(img.get_width()) * drawn.x, float(r.size.y) / float(img.get_height()) * drawn.y)
 
 
 ## Re-reads `selected` (the page set it) and redraws.
@@ -216,7 +247,7 @@ func _draw_sticker() -> void:
 
 
 ## STFX3: paints the sticker at rest onto `ci` (the paint layer, or the StickerFx's snapshot) with this control's (0, 0) at `origin`.
-## Hover is a peel and a pick a lift (StickerFx), never a lift of its own; the rarity ring is printed art on the body.
+## Hover is a peel and a pick a lift (StickerFx), never a lift of its own; the rarity halo is page paint (RarityHaloLayer).
 func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	var look: DefaceLook = DefaceLook.shared()
 	var nb: NotebookLook = NotebookLook.shared()
@@ -262,11 +293,7 @@ func _paint_at(ci: CanvasItem, origin: Vector2) -> void:
 	# r4: the bevel's light along the die-cut's top rim
 	for p in outline:
 		_rim(ci, p, nb.sticker_bevel)
-	# RAR1 (NF50): the rarity band is printed art on the body's own inset border (RarityBand), part of the sticker so it peels and
-	# dissolves with it; common has none. The corner tag below says the word.
-	var rar: String = rarity_word()
-	if RARITY_FRAMED.has(rar):
-		RarityBand.draw(ci, d.kind if d != null else "", shape, body, scale_k, rar, -(size * 0.5 + Vector2.ONE * BODY_MARGIN))
+	var rar: String = rarity_word()   # RAR4: the rarity colour is the page halo behind the sticker; the corner tag says the word
 	_draw_rarity_tag(ci, rar, nb, body, scale_k)
 	# PTH1 RW9 (CB10 / CB11): the same dog-ear as the fight hand: the mouse on it folds the corner, a pick opens it (peeled)
 	var icons: CardIconLook = CardIconLook.shared()

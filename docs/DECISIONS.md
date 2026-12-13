@@ -20480,3 +20480,13 @@ Designer: "Oof the rarity looks super rough and bad. Lets do a different approac
 me new concepts for it" (art-pass DECISIONS "rim-ring rarity rejected; new concepts (NF51)"). RAR3 (the band cap and the
 zine change) was stopped before merging. RAR1 / RAR2 stay merged as they are until the designer picks a replacement from
 NF51; then the port swaps in the new kit.
+
+## 2026-12-12 RAR4 (rarity = NF52 spray halo, replaces the NF50 rim band)
+Designer: C3, "just be a color" (P2 palette). Removed the NF50 band everywhere (RarityBand, assets/ui/rarity_ring, the FwCardView band
+layer and its tests/tools). Imported the NF52 kit as is (assets/ui/rarity_halo/nf52: nf52.json + 24 tier textures; masks and goldens not
+shipped). RarityHalo (recipe, crc32 variant + mirror, tier color, cap, pose) and RarityHaloLayer (page paint child behind the sticker's
+paint, so it stays on lift; follows StickerFx for the slam puff and the dissolve fade; MotionSkip lands it through the fx). Motion numbers
+(puff 1.08 / 0.7 over 3 frames at 60 fps, held to the slam's fall_ms; dissolve x0.4 at q 0.5) in content/config/rarity_halo.json: the kit
+states were prose only. Slot cap A: BRewardScreen._cap_row on the programs and unique rows (midline = step / 2, ramp 16 base px, free
+ends). Loot faces: box = the baked face's opaque bbox. Parity (tools/b_capture/rar4_parity, outside the sticker box, 32 goldens): mean abs
+diff 0.073/255, 99.93 % of px within 4.
