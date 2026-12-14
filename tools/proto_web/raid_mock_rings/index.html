@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock M: Concentric Wheels</title>
+<style>
+  body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
+  #wrap { display: flex; gap: 14px; padding: 10px; flex-wrap: wrap; align-items: flex-start; }
+  #left { width: 800px; max-width: 100%; } #right { width: 640px; max-width: 100%; }
+  #banner { padding: 8px 10px; font-weight: 700; border-radius: 4px; margin-bottom: 6px; }
+  #banner.setup { background: #2a2a14; color: #ffe08a; } #banner.plan { background: #17304a; color: #8fd0ff; } #banner.run { background: #4a2a12; color: #ffb066; } #banner.won { background: #123a22; color: #8fe0a8; } #banner.lost { background: #4a1818; color: #ff9d9d; }
+  #msg { min-height: 36px; color: #ffd23c; margin: 4px 0; } #msg.bad { color: #ff7a7a; }
+  #tip { min-height: 18px; color: #8b96ad; font-size: 12px; }
+  svg { display: block; } svg.board { background: #10141c; border: 1px solid #2c3446; }
+  button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 4px; padding: 5px 9px; margin: 2px 3px 2px 0; cursor: pointer; font: inherit; }
+  button:hover { background: #28344c; } button.sel { border-color: #ffd23c; color: #ffd23c; }
+  .chip { display: inline-block; border: 1px solid #3a4660; border-radius: 4px; padding: 2px 8px; margin: 2px 3px 2px 0; cursor: pointer; background: #1d2636; font-size: 12px; } .chip.sel { border-color: #ffd23c; color: #ffd23c; } .chip.dis { opacity: .45; cursor: default; }
+  .tchip { display: inline-block; border-radius: 3px; padding: 0 5px; margin: 0 2px; font-weight: 700; color: #0b0e14; font-size: 11px; }
+  h4 { margin: 8px 0 3px; color: #8fd0ff; } small { color: #8b96ad; }
+  #meters { margin: 4px 0 6px; } .meter { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 12px; } .meter b { width: 150px; } .meter .bar { flex: 1; height: 16px; background: #1b2232; border: 1px solid #2c3446; position: relative; } .meter .bar i { display: block; height: 100%; } .meter span { width: 70px; text-align: right; }
+  #wheelbox { background: #0e121a; border: 1px solid #2c3446; border-radius: 4px; padding: 4px; }
+  #readout { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .rd { flex: 1 1 190px; min-width: 190px; border: 1px solid #2c3446; border-radius: 4px; padding: 5px 7px; background: #0e121a; } .rd .big { font-size: 18px; font-weight: 700; } .rd .fam { color: #ffd23c; font-weight: 700; font-size: 15px; } .rd.off { opacity: .5; text-decoration: line-through; } .rd.core { border-color: #ff7a5c; flex-basis: 100%; }
+  #log { height: 190px; overflow: auto; background: #0e121a; border: 1px solid #2c3446; padding: 4px 6px; font: 11px/1.4 ui-monospace, Consolas, monospace; }
+  #log div.stall { color: #ff9d5c; } #log div.end { color: #ffd23c; font-weight: 700; } #log div.squad { color: #ffd23c; } #log div.break { color: #9fe28a; } #log div.spin { color: #8b96ad; } #log div.core { color: #ff7a5c; } #log div.van { color: #ffb347; }
+  #log div.fire { color: #8fd0ff; } #log div.combo { color: #ffd23c; font-weight: 700; } #log div.out { color: #ff7a7a; font-weight: 700; } #log div.virus { color: #6fe08a; } #log div.reroute { color: #ffd23c; } #log div.mark { color: #c58cff; } #log div.nudge { color: #6fe08a; }
+  #draft { margin-top: 6px; padding: 6px; border: 1px solid #5a4a8a; border-radius: 4px; background: #14102a; }
+  .dk { display: inline-block; vertical-align: top; width: 150px; margin: 2px 4px 6px 0; font-size: 12px; } .cd { padding: 1px 4px; margin: 1px 0; border-left: 3px solid #3a4660; background: #1a2232; font-size: 11px; cursor: pointer; } .cd.offer { background: #1d2c1d; border-left-color: #6fe08a; } .cd.R { font-weight: 700; }
+  #brief { border: 1px solid #4a3a1a; background: #18140a; border-radius: 4px; padding: 5px 8px; margin: 4px 0; font-size: 12px; }
+  #legend, #recap, #insts { font-size: 12px; margin-top: 6px; } #legend div { margin: 1px 0; } #legend b { color: #ffd23c; } #recap { color: #b8c4dc; }
+  @keyframes ringspin { from { transform: rotate(var(--from)); } to { transform: rotate(0deg); } }
+  .ring { transform-origin: 270px 270px; }
+</style></head><body>
+<div id="wrap">
+  <div id="left">
+    <div id="banner" class="setup"></div>
+    <div id="brief"></div>
+    <div id="meters"></div>
+    <div id="board"></div>
+    <div id="msg"></div><div id="tip"></div>
+    <div id="legend"></div>
+  </div>
+  <div id="right">
+    <div><button onclick="goRun()">Run (Space)</button><button onclick="undoPlay()">Undo (U)</button><button onclick="newGame()">New raid</button><button onclick="setSpeed(450)">Slow</button><button onclick="setSpeed(220)">Normal</button><button onclick="setSpeed(60)">Fast</button><button onclick="skipRun()">Skip to next pause</button></div>
+    <h4>The concentric wheel <small>(core ring in the middle, one ring per operative. The gold needle line reads one wedge per ring.)</small></h4>
+    <div id="wheelbox"><div id="wheel"></div></div>
+    <div id="nudges"></div>
+    <div id="readout"></div>
+    <h4>Installations</h4><div id="insts"></div>
+    <h4>Last run <small>(what each operative's ring did, after the fact)</small></h4><div id="recap"></div>
+    <h4>Log</h4><div id="log"></div>
+    <div id="draft"></div>
+  </div>
+</div>
+<script src="rings_sim.js"></script>
+<script>
+var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, selType = 'A', msg = '', msgBad = false, speed = 220, timer = null, tipTimer = null, planRoutes = null;
+var decks = null, draft = null, round = 0, anim = null, lastClicked = null;
+var UCOL = { PATROL: '#ffb347', SCOUT: '#5fe3ff', BREACHER: '#ff6b6b' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
+var TW = 270, RINGS = [[62, 102], [106, 146], [150, 190], [194, 234]], CORE_R = 54;
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function say(t, bad) { msg = t; msgBad = !!bad; }
+function bsize() { return PAD * 2 + CELL * (GA.R - 1); }
+function nx(n) { return PAD + (n % GA.R) * CELL; } function ny(n) { return PAD + Math.floor(n / GA.R) * CELL; }
+function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+function cloneDecks(d) { return JSON.parse(JSON.stringify(d)); }
+function newGame() { stopTimer(); seed = (seed % 12) + 1; decks = GA.starterDecks(); round = 0; draft = null; planRoutes = null; anim = null; raid = GA.newRaid(seed, decks); selInst = null; say('New raid, deal ' + seed + '. SETUP: pick a type, click ' + raid.n + ' rooftops (' + raid.n + ' = the sum of the four operative levels), then Start.'); render(); }
+function raidAgain() { if (!decks) return; stopTimer(); round++; draft = null; planRoutes = null; anim = null; raid = GA.newRaid(seed, decks); selInst = null; say('Raid again: the same deal ' + seed + ' with your changed rings. Place the installations, then Start.'); render(); }
+function segMid(sg) { var o = GA.SEGBY[sg]; return { x: (nx(o.a) + nx(o.b)) / 2, y: (ny(o.a) + ny(o.b)) / 2, vert: nx(o.a) === nx(o.b) }; }
+function unitXY(u) { if (u.seg === null) return { x: nx(u.node), y: ny(u.node) }; var t = Math.min(1, u.prog / GA.segLen(raid, u.seg)); return { x: nx(u.node) + (nx(u.to) - nx(u.node)) * t, y: ny(u.node) + (ny(u.to) - ny(u.node)) * t }; }
+function instAt(b) { for (var i = 0; i < raid.insts.length; i++) if (raid.ops[raid.insts[i]] === b) return raid.insts[i]; return null; }
+function typeShape(ct, x, y, r) {
+  var c = OCOL[ct], a = 'fill="' + c + '" stroke="#0b0e14" stroke-width="1"';
+  if (ct === 'A') return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + (y + r) + ' ' + (x - r) + ',' + (y + r) + '"/>';
+  if (ct === 'D') return '<rect ' + a + ' x="' + (x - r * 0.85) + '" y="' + (y - r * 0.85) + '" width="' + (r * 1.7) + '" height="' + (r * 1.7) + '"/>';
+  if (ct === 'H') return '<path ' + a + ' d="M' + (x - r * 0.35) + ',' + (y - r) + ' h' + (r * 0.7) + ' v' + (r * 0.65) + ' h' + (r * 0.65) + ' v' + (r * 0.7) + ' h' + (-r * 0.65) + ' v' + (r * 0.65) + ' h' + (-r * 0.7) + ' v' + (-r * 0.65) + ' h' + (-r * 0.65) + ' v' + (-r * 0.7) + ' h' + (r * 0.65) + ' z"/>';
+  return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + y + ' ' + x + ',' + (y + r) + ' ' + (x - r) + ',' + y + '"/>';
+}
+function tchip(ct) { return '<span class="tchip" style="background:' + OCOL[ct] + '">' + GA.TYPE_NAME[ct] + '</span>'; }
+function typeIcon(ct, sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" style="display:inline-block;vertical-align:middle">' + typeShape(ct, sz / 2, sz / 2, sz * 0.4) + '</svg>'; }
+
+// ---- meters: progress only ----
+function drawMeters() {
+  var EV = GA.evPer(), sc = GA.scrubbed(raid), h = '';
+  function bar(name, frac, col, txt) { return '<div class="meter"><b>' + name + '</b><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac))) + '%;background:' + col + '"></i></div><span>' + txt + '</span></div>'; }
+  h += bar('HOLD: scrub the evidence', sc / EV, '#2f9a62', sc + '/' + EV);
+  h += bar('ROUT: corp will', raid.will / LV.WILL, '#d9a441', Math.round(raid.will) + '/' + LV.WILL);
+  h += bar('UPLINK: command van on ' + raid.van.seg, raid.van.hp / raid.van.max, '#c0505a', Math.round(raid.van.hp) + '/' + raid.van.max);
+  h += '<small>Three ways to win: finish the scrub before anyone arrives (HOLD), drain the corp will to 0 with stalls (ROUT), or destroy the van (BURN THE UPLINK). Otherwise the first arrival at the site takes the unscrubbed evidence off integrity.</small>';
+  return h;
+}
+function drawBrief() {
+  var b = GA.briefing(raid.seed), h = '<b>Corp briefing</b> <small>(unit types per squad, known from the netrun before the raid; no routes)</small><br>';
+  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + ' ' + GA.TYPE_LETTERS.filter(function (t) { return q.counts[t] > 0; }).map(function (t) { return q.counts[t] + ' ' + tchip(t); }).join(' ') + ' &nbsp; '; });
+  h += '<br><small>Counter cycle DEFEND &gt; ATTACK &gt; HEAL &gt; STATUS &gt; DEFEND: a wedge of the type that beats a unit works x2 on it; of the type it beats, x0.5. The type is the installation\'s, set by the ring it sits on.</small>';
+  return h;
+}
+
+// ---- the concentric wheel ----
+function pt(r, a) { var rad = a * Math.PI / 180; return [TW + r * Math.sin(rad), TW - r * Math.cos(rad)]; }
+function arcPath(r0, r1, a0, a1) { var p = [pt(r1, a0), pt(r1, a1), pt(r0, a1), pt(r0, a0)]; return 'M' + p[0] + ' A' + r1 + ' ' + r1 + ' 0 0 1 ' + p[1] + ' L' + p[2] + ' A' + r0 + ' ' + r0 + ' 0 0 0 ' + p[3] + ' Z'; }
+function drawWheel() {
+  var s = '<svg width="100%" style="max-width:540px" viewBox="0 0 540 540" id="wsvg">', q, k, rec = raid.spins.length ? raid.spins[raid.spins.length - 1] : null;
+  s += '<circle cx="' + TW + '" cy="' + TW + '" r="240" fill="#0b0e14" stroke="#2c3446"/>';
+  GA.OPR.forEach(function (op, qi) {
+    var r0 = RINGS[qi][0], r1 = RINGS[qi][1], ty = raid.rt[op], rd = raid.pos[op] + raid.g, style = '';
+    if (anim && anim.kind === 'spin' && rec) style = ' style="animation:ringspin ' + (0.9 + 0.45 * rec.speed[op]) + 's cubic-bezier(.2,.7,.2,1);--from:' + (360 * rec.speed[op]) + 'deg"';
+    else if (anim && anim.kind === 'nudge') style = ' style="animation:ringspin .28s ease-out;--from:' + (anim.dir * 30) + 'deg"';
+    s += '<g class="ring"' + style + '>';
+    for (k = 0; k < 12; k++) {
+      var w = GA.slotWedge(raid, op, k), rel = ((k - rd) % 12 + 12) % 12, on = rel === 0, a0 = rel * 30 - 15, a1 = rel * 30 + 15, mid = pt((r0 + r1) / 2, rel * 30), op2 = on ? 1 : 0.28 + 0.05 * w.str;
+      s += '<path d="' + arcPath(r0, r1, a0, a1) + '" fill="' + OCOL[ty] + '" fill-opacity="' + (on ? 0.55 + 0.15 * w.str : op2 * 0.55) + '" stroke="' + (on ? '#ffd23c' : '#0b0e14') + '" stroke-width="' + (on ? 3 : 1) + '"><title>' + esc(op + ' ring, ' + w.card + ' (' + w.fam + ', strength ' + w.str + ')') + '</title></path>';
+      s += '<text x="' + mid[0].toFixed(1) + '" y="' + (mid[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="' + (on ? 10 : 8) + '" font-weight="' + (on ? 700 : 400) + '" fill="#fff" fill-opacity="' + (on ? 1 : 0.4) + '" pointer-events="none">' + esc(w.fam.replace('FOLLOW-UP', 'F-UP').slice(0, 5)) + (on ? ' ' + w.str : '') + '</text>';
+    }
+    s += '</g>';
+  });
+  var cr = raid.cpos + raid.g;
+  s += '<g class="ring"' + (anim && anim.kind === 'spin' && rec ? ' style="animation:ringspin ' + (0.9 + 0.45 * rec.cspeed) + 's cubic-bezier(.2,.7,.2,1);--from:' + (-360 * rec.cspeed) + 'deg"' : anim && anim.kind === 'nudge' ? ' style="animation:ringspin .28s ease-out;--from:' + (anim.dir * 30) + 'deg"' : '') + '>';
+  for (k = 0; k < 12; k++) { var rel = ((k - cr) % 12 + 12) % 12, on = rel === 0, nm = GA.CORE[k], mid = pt(CORE_R * 0.68, rel * 30);
+    s += '<path d="' + arcPath(8, CORE_R, rel * 30 - 15, rel * 30 + 15) + '" fill="#ff7a5c" fill-opacity="' + (on ? 0.7 : 0.14) + '" stroke="' + (on ? '#ffd23c' : '#0b0e14') + '" stroke-width="' + (on ? 3 : 1) + '"><title>' + esc('Corp core: ' + GA.coreLabel(nm)) + '</title></path><text x="' + mid[0].toFixed(1) + '" y="' + (mid[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="7" fill="#fff" fill-opacity="' + (on ? 1 : 0.4) + '" pointer-events="none">' + esc(GA.coreName(nm).slice(0, 4)) + '</text>'; }
+  s += '</g>';
+  s += '<line x1="' + TW + '" y1="' + TW + '" x2="' + TW + '" y2="' + (TW - 244) + '" stroke="#ffd23c" stroke-width="2" stroke-dasharray="5 3" pointer-events="none"/><polygon points="' + TW + ',' + (TW - 250) + ' ' + (TW - 7) + ',' + (TW - 262) + ' ' + (TW + 7) + ',' + (TW - 262) + '" fill="#ffd23c"/>';
+  GA.OPR.forEach(function (op, qi) { var y = TW - (RINGS[qi][0] + RINGS[qi][1]) / 2; s += '<g pointer-events="none"><rect x="' + (TW + 6) + '" y="' + (y - 8) + '" width="118" height="14" rx="3" fill="#0b0e14" fill-opacity="0.85" stroke="' + OCOL[raid.rt[op]] + '"/><text x="' + (TW + 10) + '" y="' + (y + 3) + '" font-size="10" font-weight="700" fill="' + OCOL[raid.rt[op]] + '">' + op + ' on ' + GA.TYPE_NAME[raid.rt[op]] + '</text></g>'; });
+  s += '<g pointer-events="none"><rect x="' + (TW + 6) + '" y="' + (TW - 64) + '" width="64" height="14" rx="3" fill="#0b0e14" fill-opacity="0.85" stroke="#ff7a5c"/><text x="' + (TW + 10) + '" y="' + (TW - 53) + '" font-size="10" font-weight="700" fill="#ff7a5c">CORP CORE</text></g>';
+  return s + '</svg>';
+}
+function drawNudges() {
+  var left = GA.nudgesLeft(raid), plan = raid.phase === 'plan', h = '';
+  h += '<button onclick="nudgeClick(-1)">&#9664; Nudge back (Left)</button><button onclick="nudgeClick(1)">Nudge on (Right) &#9654;</button> ';
+  h += plan ? '<b>Nudges left: ' + left + '</b> <small>(' + raid.nudgeBudget + ' this pause: ' + LV.NUDGES + ' + 1 for each AIM wedge on a line you land on). A nudge turns every ring and the core one slot together.</small>' : '<small>Nudges are used at a pause.</small>';
+  return h;
+}
+function drawReadout() {
+  var lr = GA.lineRead(raid), h = '';
+  GA.TYPE_LETTERS.forEach(function (t) {
+    var op = GA.ringOfType(raid, t), w = lr.rings[op].wedge, n = raid.insts.filter(function (i) { return raid.itype[i] === t && raid.ops[i] !== null; }).length, off = raid.hackType === t;
+    h += '<div class="rd' + (off ? ' off' : '') + '" style="border-color:' + OCOL[t] + '"><div class="big">' + typeIcon(t, 34) + ' ' + GA.TYPE_NAME[t] + (off ? ' OFFLINE' : '') + '</div><small>ring ' + op + ' &middot; ' + n + ' installation' + (n === 1 ? '' : 's') + '</small><div class="fam">' + esc(w.fam) + ' ' + w.str + '</div><small>' + esc(w.card) + ' (' + w.rar + '): ' + esc(GA.FAMILIES[w.fam].blurb) + '</small></div>';
+  });
+  var cn = GA.coreName(lr.core);
+  h += '<div class="rd core"><div class="big">CORP CORE: ' + esc(GA.coreLabel(lr.core)) + '</div><small>' + esc(GA.CORE_BLURB[cn]) + '. You choose a line: your four effects against this gain.</small></div>';
+  return h;
+}
+
+// ---- installations and type changes ----
+function drawInsts() {
+  var h = '', plan = raid.phase === 'plan', setup = raid.phase === 'setup';
+  if (setup) {
+    h += '<div>Type for the next rooftop: ' + GA.TYPE_LETTERS.map(function (t) { return '<span class="chip' + (selType === t ? ' sel' : '') + '" onmousedown="pickType(\'' + t + '\')" style="border-color:' + OCOL[t] + '">' + GA.TYPE_NAME[t] + '</span>'; }).join('') + '</div>';
+    h += '<div>' + GA.placed(raid).length + ' of ' + raid.n + ' placed. Click a rooftop to place; click a placed one to take it back. <button onclick="startClick()">Start the raid</button></div>';
+  } else {
+    h += '<div>' + raid.insts.map(function (i) { return '<span class="chip' + (selInst === i ? ' sel' : '') + '" onmousedown="selectInst(\'' + i + '\')" style="border-color:' + OCOL[raid.itype[i]] + '">' + i + ' ' + GA.TYPE_NAME[raid.itype[i]] + '</span>'; }).join('') + '</div>';
+    if (plan) h += '<div>Change the selected installation to: ' + GA.TYPE_LETTERS.map(function (t) { return '<span class="chip' + (raid.converted >= LV.TYPE_CHANGES ? ' dis' : '') + '" onmousedown="convertTo(\'' + t + '\')" style="border-color:' + OCOL[t] + '">' + GA.TYPE_NAME[t] + '</span>'; }).join('') + ' <small>(' + Math.max(0, LV.TYPE_CHANGES - raid.converted) + ' type change left this pause)</small></div>';
+  }
+  return h;
+}
+
+// ---- the board ----
+function routeLines() {
+  if (raid.phase === 'plan' && planRoutes && planRoutes.raid === raid && planRoutes.key === raid.squadNext) return planRoutes.lines;
+  var out = []; GA.liveUnits(raid).forEach(function (u) { var from = u.seg !== null ? u.to : u.node, p = GA.routeOf(raid, from, u.type, u.tg); if (!p) return; var off = ((u.id % 3) - 1) * 5, pts = p.map(function (n) { return (nx(n) + off) + ',' + (ny(n) + off); });
+    if (u.seg !== null) { var xy = unitXY(u); pts.unshift((xy.x + off) + ',' + (xy.y + off)); } out.push({ type: u.type, pts: pts.join(' ') }); });
+  if (raid.phase === 'plan') planRoutes = { raid: raid, key: raid.squadNext, lines: out };
+  return out;
+}
+function iconOf(kind, x, y) {
+  if (kind === 'hidden') return '<g pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="10" fill="#10261a" stroke="#6fe08a" stroke-width="2" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe08a">H</text></g>';
+  if (kind === 'block') return '<g pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="#ff6b3a" stroke="#fff" stroke-width="1.5"/><path d="M' + (x - 13) + ',' + (y + 8) + ' L' + (x - 3) + ',' + (y - 8) + ' M' + (x - 3) + ',' + (y + 8) + ' L' + (x + 7) + ',' + (y - 8) + ' M' + (x + 7) + ',' + (y + 8) + ' L' + (x + 13) + ',' + (y - 2) + '" stroke="#1a1a1a" stroke-width="3"/></g>';
+  return '<g pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="none" stroke="#7a8196" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="#9aa3b8">X</text></g>';
+}
+function drawBoard() {
+  var S = bsize(), s = '<svg class="board" width="100%" style="max-width:' + S + 'px" viewBox="0 0 ' + S + ' ' + S + '">', bi, NB = GA.NB, NC = GA.NBC, bw = CELL - 32;
+  if (GA.RIVER_ROW >= 0) { var ry = PAD + (GA.RIVER_ROW + 0.5) * CELL - 20; s += '<rect x="' + (PAD - 40) + '" y="' + ry + '" width="' + (CELL * NC + 80) + '" height="40" fill="#143a5a" fill-opacity="0.75"/><text x="' + (PAD - 36) + '" y="' + (ry + 25) + '" font-size="11" fill="#6fb7ff" pointer-events="none">RIVER (bridges only)</text>'; }
+  for (bi = 0; bi < NB; bi++) { var br0 = Math.floor(bi / NC), bc0 = bi % NC;
+    if (bc0 < NC - 1 && !GA.SEGBY['v' + br0 + '_' + (bc0 + 1)]) s += '<rect x="' + (PAD + bc0 * CELL + CELL - 16 - 2) + '" y="' + (PAD + br0 * CELL + 16) + '" width="36" height="' + bw + '" fill="#161c28"/>';
+    if (br0 < NC - 1 && !GA.SEGBY['h' + (br0 + 1) + '_' + bc0]) s += '<rect x="' + (PAD + bc0 * CELL + 16) + '" y="' + (PAD + br0 * CELL + CELL - 16 - 2) + '" width="' + bw + '" height="36" fill="#161c28"/>'; }
+  for (bi = 0; bi < NB; bi++) { var br = Math.floor(bi / NC), bc = bi % NC, x = PAD + bc * CELL + 16, y = PAD + br * CELL + 16, id = instAt(bi), setup = raid.phase === 'setup';
+    s += '<g onmousedown="blockClick(' + bi + ')" onmouseover="tipBlock(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (setup && !id ? '#ffd23c' : selInst && selInst === id ? '#ffd23c' : '#2a3448') + '"' + (setup && !id ? ' stroke-dasharray="6 3"' : '') + ' stroke-width="' + (selInst && selInst === id ? 3 : 1.5) + '"/>';
+    if (id) { var t = raid.itype[id], w = raid.landed[id], offl = raid.off[id]; s += typeShape(t, x + bw / 2, y + 24, 14) + '<text x="' + (x + bw / 2) + '" y="' + (y + 52) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + id + (offl ? ' OFFLINE' : '') + '</text>' + (w && raid.phase !== 'setup' ? '<text x="' + (x + bw / 2) + '" y="' + (y + 63) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w.fam.replace('FOLLOW-UP', 'F-UP')) + ' ' + w.str + '</text>' : ''); }
+    s += '</g>'; }
+  var fired = {}; raid.acts.forEach(function (a) { a.segs.forEach(function (sg) { (fired[sg] = fired[sg] || []).push(a); }); });
+  GA.SEGS.forEach(function (sg) { var a = sg.a, b = sg.b, st = raid.blocks[sg.id] ? '#7a3a1e' : '#39414f';
+    s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="' + st + '" stroke-width="' + (sg.alley ? 12 : 22) + '"/>';
+    if (sg.alley) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#566178" stroke-width="1" stroke-dasharray="3 3"/>';
+    raid.insts.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = ((q % 4) - 1.5) * 2.6; s += '<line class="band" x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + OCOL[raid.itype[o]] + '" stroke-width="12" stroke-opacity="0.4" stroke-linecap="round" pointer-events="none"/>'; } });
+    if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
+  for (bi = 0; bi < NB; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
+  GA.FRONTS[0].forEach(function (e, j) { s += '<text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ff7a5c">CORP ' + (j + 1) + '</text><circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="8" fill="#ff7a5c"/>'; });
+  GA.CACHES.forEach(function (c) { var hit = raid.cacheArr[c]; s += '<text x="' + nx(c) + '" y="' + (ny(c) + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '">OUR SITE' + (hit ? ' (REACHED)' : '') + '</text><rect x="' + (nx(c) - 9) + '" y="' + (ny(c) - 9) + '" width="18" height="18" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '"/>'; });
+  var vm = segMid(raid.van.seg); s += '<g pointer-events="none"><rect x="' + (vm.x - 26) + '" y="' + (vm.y - 13) + '" width="52" height="26" rx="4" fill="#3a1218" stroke="#ff5566" stroke-width="2"/><text x="' + vm.x + '" y="' + (vm.y - 1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ff8899">CORP VAN</text><text x="' + vm.x + '" y="' + (vm.y + 10) + '" text-anchor="middle" font-size="9" fill="#ffb3bd">' + Math.round(raid.van.hp) + ' hp</text></g>';
+  routeLines().forEach(function (l) { s += '<polyline points="' + l.pts + '" fill="none" stroke="' + UCOL[l.type] + '" stroke-width="4" stroke-opacity="0.85" stroke-linejoin="round" pointer-events="none"/>'; });
+  GA.SEGS.forEach(function (sg) { var inf = GA.segInfo(raid, sg.id), m = segMid(sg.id), icons = [], fl = fired[sg.id];
+    if (inf.hidden) icons.push('hidden'); if (raid.blocks[sg.id]) icons.push('block'); else if (inf.broken) icons.push('broken');
+    icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y + 20); });
+    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (inf.block) parts.push('BARRICADE ' + inf.block + 't' + (inf.hidden ? ' (hidden)' : '')); if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
+    if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
+    s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
+  if (raid.phase === 'plan') { var bq = {}; GA.overlaps(raid).forEach(function (o) { var m = segMid(o.seg), q = bq[o.seg] = (bq[o.seg] || 0) + 1, dy = (q - 1) * 15; s += '<g pointer-events="none" class="badge" transform="translate(' + m.x + ',' + m.y + ')' + (m.vert ? ' rotate(-90)' : '') + '"><rect x="-40" y="' + (-7 + dy) + '" width="80" height="14" rx="7" fill="#2a2208" stroke="#ffd23c" stroke-width="2"/><text x="0" y="' + (4 + dy) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd23c">' + esc(o.name) + '</text></g>'; }); }
+  GA.liveUnits(raid).forEach(function (u) { var xy = unitXY(u); s += '<g pointer-events="none"><title>' + u.type + ' #' + u.id + ' (' + GA.TYPE_NAME[u.ct] + ' unit)</title><circle cx="' + xy.x + '" cy="' + xy.y + '" r="12" fill="#10141c" stroke="' + UCOL[u.type] + '" stroke-width="3"/>' + typeShape(u.ct, xy.x, xy.y, 7) + '<text x="' + xy.x + '" y="' + (xy.y - 16) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + UCOL[u.type] + '">' + u.type.charAt(0) + u.id + (u.stop > 0 ? ' stop' + u.stop : '') + '</text></g>'; });
+  return s + '</svg>';
+}
+function drawLegend() { return '<b>Combos</b> <small>(two installations of different types on one street whose carried families are the pair)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_PAIRS[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join(''); }
+function drawRecap() {
+  if (!raid.recaps.length) return '<small>Nothing yet.</small>'; var r = raid.recaps[raid.recaps.length - 1];
+  return 'Run ending tick ' + r.tick + ': ' + GA.OPR.map(function (o) { var x = r.rec[o]; return '<b>' + o + '</b> stalled ' + x.stall + ' ticks' + (x.dbl ? ', x2 on ' + x.dbl + ' unit(s)' : '') + (x.half ? ', x0.5 on ' + x.half : '') + (x.combos.length ? ', combos ' + x.combos.join('+') : ''); }).join('; ') + '.';
+}
+function drawDraft() {
+  if (raid.phase !== 'done') return ''; var h = '<h4>Draft <small>(' + draft.actions + ' action' + (draft.actions === 1 ? '' : 's') + ' left: take 1 of 3 cards or remove a card; the ring repeats the deck over 12 slots, so thin decks repeat their best cards)</small></h4>';
+  GA.OPR.forEach(function (op) { h += '<div class="dk"><b>' + op + '</b> <small>(' + decks[op].length + ' cards)</small>' + decks[op].map(function (id, i) { return '<div class="cd ' + GA.CARDS[id].rar + '" onmousedown="removeCard(\'' + op + '\',' + i + ')" title="click to remove">' + id + ' ' + GA.CARDS[id].fam + ' ' + GA.CARDS[id].str + '</div>'; }).join('') + draft.offers[op].map(function (id) { return '<div class="cd offer ' + GA.CARDS[id].rar + '" onmousedown="takeCard(\'' + op + '\',\'' + id + '\')">+ ' + id + ' ' + GA.CARDS[id].fam + ' ' + GA.CARDS[id].str + '</div>'; }).join('') + '</div>'; });
+  h += '<div>' + draft.log.map(esc).join(' ') + '</div><div><button onclick="raidAgain()">Raid again (same deal, your rings)</button></div>'; return h + '<div>' + drawBrief() + '</div>';
+}
+function drawLog() { return raid.log.slice(-120).map(function (e) { return '<div class="' + e.kind + '">t' + e.tick + ' ' + esc(e.text) + '</div>'; }).join(''); }
+function render() {
+  var el = function (id) { return document.getElementById(id); }, ph = raid.phase, b = el('banner');
+  b.className = ph === 'done' ? (raid.result.win ? 'won' : 'lost') : ph;
+  b.textContent = ph === 'setup' ? 'SETUP: place ' + raid.n + ' installations (' + GA.placed(raid).length + ' placed)' : ph === 'plan' ? 'PAUSE ' + raid.squadNext + ' of ' + LV.SQUAD_AT.length + ': the rings spun and settled. Nudge the needle line, change one installation type, then Run.' : ph === 'run' ? 'RUNNING: tick ' + raid.tick : raid.result.win ? 'WON by ' + GA.WIN_KINDS[raid.result.kind] + ' at tick ' + raid.result.tick : 'The corp reached the site at tick ' + raid.result.tick + ': ' + raid.result.lost + ' evidence unscrubbed comes off integrity.';
+  el('brief').innerHTML = drawBrief(); el('meters').innerHTML = drawMeters(); el('board').innerHTML = drawBoard();
+  el('msg').textContent = msg; el('msg').className = msgBad ? 'bad' : ''; el('legend').innerHTML = drawLegend();
+  el('wheel').innerHTML = ph === 'setup' ? '<div style="padding:30px;color:#8b96ad">The rings spin at the first pause. First place the installations.</div>' : drawWheel(); anim = null;
+  el('nudges').innerHTML = drawNudges(); el('readout').innerHTML = ph === 'setup' ? '' : drawReadout(); el('insts').innerHTML = drawInsts(); el('recap').innerHTML = drawRecap();
+  el('log').innerHTML = drawLog(); el('log').scrollTop = 1e6; el('draft').innerHTML = drawDraft();
+}
+function renderRun() { var el = function (id) { return document.getElementById(id); }; el('banner').textContent = 'RUNNING: tick ' + raid.tick; el('meters').innerHTML = drawMeters(); el('board').innerHTML = drawBoard(); el('log').innerHTML = drawLog(); el('log').scrollTop = 1e6; }
+function afterAction() { render(); }
+
+// ---- handlers ----
+function pickType(t) { selType = t; say('Next installation: ' + GA.TYPE_NAME[t] + '.'); render(); }
+function blockClick(b) {
+  if (raid.phase === 'setup') { var id = instAt(b), r; r = id ? GA.unplace(raid, b) : GA.place(raid, b, selType); say(r || (id ? 'Took ' + id + ' back.' : 'Placed a ' + GA.TYPE_NAME[selType] + ' installation (' + GA.placed(raid).length + '/' + raid.n + ').'), !!r); render(); return; }
+  var i = instAt(b); if (i) { selInst = i; say(i + ' selected: pick a type below to change it (one change per pause). Installations stay where they stand.'); } else say('Installations were placed before the first pause and do not move.', true); render();
+}
+function selectInst(i) { selInst = i; say(i + ' selected.'); render(); }
+function convertTo(t) { if (!selInst) { say('Select an installation first (click it).', true); render(); return; } var r = GA.convert(raid, selInst, t); say(r || selInst + ' is now ' + GA.TYPE_NAME[t] + '.', !!r); render(); }
+function nudgeClick(d) { var r = GA.nudge(raid, d); say(r || 'The rings turned one slot together.', !!r); if (!r) anim = { kind: 'nudge', dir: d }; render(); }
+function startClick() { var r = GA.startRaid(raid); if (!r) { anim = { kind: 'spin' }; selInst = null; planRoutes = null; say('PAUSE 1: the rings spun (seeded) and settled; you can see the line before you act.'); } else say(r, true); render(); }
+function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements and nudges at a pause.', true); render(); return; } say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
+function tipBlock(b) {
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); t.textContent = i ? 'Rooftop ' + b + ': ' + i + ' (' + GA.TYPE_NAME[raid.itype[i]] + '), acts on the 4 streets around it.' : 'Rooftop ' + b + ': free; its zone is outlined.';
+    for (var k = 0; k < GA.NB; k++) { var z = document.getElementById('zg' + k); if (z) z.style.display = k === b ? 'block' : 'none'; } }, 120);
+}
+function tickOnce() { GA.step(raid); if (raid.phase !== 'run') { stopTimer(); if (raid.phase === 'done') { draft = GA.newDraft(raid.seed, round); say(raid.result.win ? 'Raid won by ' + GA.WIN_KINDS[raid.result.kind] + '.' : 'The corp reached the site.'); } else { anim = { kind: 'spin' }; planRoutes = null; say('PAUSE ' + raid.squadNext + ': a new squad. The rings spun; nudge, change a type, Run.'); } render(); } else renderRun(); }
+function goRun() {
+  if (raid.phase === 'setup') { say('Place the installations and press Start first.', true); render(); return; } if (raid.phase !== 'plan') return;
+  GA.begin(raid); say('Running...'); render(); stopTimer(); timer = setInterval(tickOnce, speed);
+}
+function setSpeed(ms) { speed = ms; if (timer !== null) { stopTimer(); timer = setInterval(tickOnce, speed); } }
+function skipRun() { if (raid.phase === 'plan') GA.begin(raid); var g = 0; while (raid.phase === 'run' && g++ < 3000) GA.step(raid); stopTimer(); if (raid.phase === 'done') draft = GA.newDraft(raid.seed, round); else if (raid.phase === 'plan') { anim = { kind: 'spin' }; planRoutes = null; } render(); }
+function takeCard(op, id) { var r = GA.draftTake(draft, decks, op, id); say(r || op + ' takes ' + id + ': its ring now repeats ' + decks[op].length + ' cards.', !!r); render(); }
+function removeCard(op, i) { var r = GA.draftRemove(draft, decks, op, i); say(r || 'Removed: the ring now repeats ' + decks[op].length + ' cards.', !!r); render(); }
+document.addEventListener('keydown', function (e) {
+  if (e.key === ' ') { if (e.preventDefault) e.preventDefault(); if (raid.phase === 'setup') startClick(); else goRun(); } else if (e.key === 'u' || e.key === 'U') undoPlay(); else if (e.key === 'ArrowLeft') nudgeClick(-1); else if (e.key === 'ArrowRight') nudgeClick(1);
+});
+newGame();
+</script></body></html>
