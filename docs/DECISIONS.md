@@ -20565,3 +20565,8 @@ board with funnel tools, and placement freedom.
   wedge on the needle line; the corp core wedge on the needle line is what the corp gains that round; installations =
   sum of operative levels (about 8); 1 type change per pause; V2's big district. Sheet 16's win paths (hold, rout,
   uplink) carried into mock M. Brief: MOCKS.md "Mock M".
+- Mock M (Concentric Wheels) built and published: https://claude.ai/artifact/Kevk2hqi25RqNhcCXfAAA5. Corp hacks,
+  respin tokens and LOCK / FREEZE / SCRAMBLE dropped (the core ring replaces them); REWIRE now speeds allies'
+  cooldowns on shared streets. bal.js (12 deals): random wins 0%, greedy 17%, smart 100% (HOLD 3, ROUT 6, UPLINK 3);
+  the nudge choice changes the outcome in 88% of pauses. The smart bot is an oracle with sim lookahead, so 100% is
+  an upper bound, not a human rate; the balance edge is steep (a 5% lever change drops HOLD wins to 0).
