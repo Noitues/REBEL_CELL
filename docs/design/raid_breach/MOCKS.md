@@ -175,6 +175,35 @@ Goal and district as mock J (auto scrub over the ticks, no wipe, no floor, no st
 - Readability: the landed wedge's effect named on the operative and on its streets with its ticks; the log names the
   card. Bots random / greedy / smart; targets: random loses 6+, smart 1-3, best reaches 0 in some deals.
 
+### Mock K round 2 (designer 2026-12-13: "better track"; "reliance on things you removed. There is no roadblock or
+barricade to enhance. Dont understand what on my street means, the synergies between operatives is low"; "less
+information... we dont see what happens with placements in relation to evidence saved"; "add the corp hacks on our
+wheels to do a variety of effects")
+1. **Effects stand on their own.** SAPPER is the barricade maker: every SAPPER wedge raises a barricade on the busiest
+   street of its zone, and its family adds the twist (VIRUS: units that break it leave slowed; DELAY: the nav cannot
+   see it; BLAST: two adjacent streets, loud). Every other effect acts on units, on SAPPER barricades or on allies.
+   No effect may depend on a tool that no longer exists.
+2. **Zones you can see.** An operative's zone = the 4 streets around its rooftop, drawn in its color whenever it is
+   placed; hovering an empty rooftop outlines the zone it would get (no numbers). Text says "zone", never "my
+   streets".
+3. **Synergy you can see and plan.** One combo per class pair (6), firing on a street in both zones when both act
+   there: GUNNER+SAPPER KILL BOX (units held at a barricade take double suppression), GUNNER+HACKER CHAIN PIN (a
+   jammed unit gets pinned on release), SAPPER+HACKER GHOST WALL (a spoofed barricade: the nav walks into it),
+   SAPPER+FIXER REGROW (the barricade rebuilds once), GUNNER+FIXER SILENCER (gunfire adds no noise), HACKER+FIXER
+   FIREWALL (corp hacks on either wheel are blocked). A legend lists the 6; overlapping zones show a combo badge
+   while planning (which combo, no numbers); the street flashes the combo name when it fires.
+4. **Less information.** Remove the corp ETA marker, the evidence-lost projection and every placement preview.
+   Routes show the corp's plan as of the pause start and do not redraw live while you place. After each run, a
+   recap per operative (ticks stalled, combos fired): information after, not before. The scrub bar shows progress
+   only.
+5. **Corp hacks on our wheels** (telegraphed one pause ahead, 1 at pause 1 rising to 3): CORRUPT (one wedge becomes
+   GLITCH, a dead wedge, for this raid), INJECT (adds a GLITCH wedge to a wheel), FORCE (the wheel lands on its
+   weakest wedge), LOCK (that operative cannot move this pause), SCRAMBLE (that wheel respins when you press Run, so
+   you place blind), FREEZE (the wheel does not spin: it keeps last pause's wedge). FIREWALL blocks them; each hack
+   shows as an icon on the wheel.
+6. Retune to the same targets; check.js covers each hack, each combo, zone drawing, and that no evidence or ETA
+   number is shown during planning.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

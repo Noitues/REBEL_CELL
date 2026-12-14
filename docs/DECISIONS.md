@@ -20518,3 +20518,10 @@ board with funnel tools, and placement freedom.
   the designer to confirm: the draft allows 2 actions (take or remove) per round, not 1; REWIRE respins the weakest
   ally wheel automatically; SCOUTs do not trip hidden DELAY traps. bal.js: random 6.3, greedy 6.3, smart 2.6 on
   starter decks vs 2.1 after a draft, best 2.1 (zero in 2 of 12 deals).
+- Asked my opinion, I recommended K with J's corp hacks moved onto the wheels. Designer: "I think the issue with K
+  right now is your reliance on things you removed. There is no roadblock or barricade to enhance. Dont understand
+  what on my street means, the synergies between operatives is low or maybe I just dont understand. I generally think
+  we are on a better track here. I think we need less information when we go to put into the game, so we dont see
+  what happens with placements in relation to evidence saved, and nothing says how much will be saved. Lets add the
+  corp hacks on our wheels to do a variety of effects." Round 2 brief in MOCKS.md (SAPPER builds barricades, visible
+  zones, 6 pair combos, no previews or projections, six corp hacks).
