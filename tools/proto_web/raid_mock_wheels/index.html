@@ -17,12 +17,14 @@
   .wh b { font-size: 13px; } .wh small { color: #8b96ad; display: block; min-height: 30px; } .wh .land { color: #ffd23c; font-size: 12px; min-height: 32px; }
   #log { height: 200px; overflow: auto; background: #0e121a; border: 1px solid #2c3446; padding: 4px 6px; font: 11px/1.4 ui-monospace, Consolas, monospace; }
   #log div.stall { color: #ff9d5c; } #log div.end { color: #ff7a7a; } #log div.squad { color: #ffd23c; } #log div.break { color: #9fe28a; } #log div.noise { color: #ff7a7a; } #log div.spin { color: #8b96ad; }
-  #log div.fire { color: #8fd0ff; } #log div.combo { color: #ffd23c; font-weight: 700; } #log div.out { color: #ff7a7a; font-weight: 700; } #log div.rewire { color: #c58cff; } #log div.trap { color: #6fe08a; } #log div.virus { color: #6fe08a; } #log div.reroute { color: #ffd23c; }
+  #log div.fire { color: #8fd0ff; } #log div.combo { color: #ffd23c; font-weight: 700; } #log div.out { color: #ff7a7a; font-weight: 700; } #log div.rewire { color: #c58cff; } #log div.virus { color: #6fe08a; } #log div.reroute { color: #ffd23c; } #log div.hack { color: #ff7a7a; } #log div.mark { color: #c58cff; }
   h4 { margin: 8px 0 3px; color: #8fd0ff; } small { color: #8b96ad; }
   #draft { margin-top: 6px; padding: 6px; border: 1px solid #5a4a8a; border-radius: 4px; background: #14102a; }
   .dk { display: inline-block; vertical-align: top; width: 128px; margin: 2px 4px 6px 0; font-size: 12px; }
   .cd { padding: 1px 4px; margin: 1px 0; border-left: 3px solid #3a4660; background: #1a2232; font-size: 11px; cursor: pointer; } .cd.offer { background: #1d2c1d; border-left-color: #6fe08a; }
   .cd.C { opacity: .8; } .cd.R { font-weight: 700; }
+  .hk { display: inline-block; background: #3a1010; color: #ff9d9d; border: 1px solid #ff5555; border-radius: 3px; font-size: 10px; padding: 0 4px; margin: 1px 0; } .hk.blk { background: #10301a; color: #8fe0a8; border-color: #6fe08a; text-decoration: line-through; }
+  #legend, #hacks, #recap { font-size: 12px; margin-top: 6px; } #legend div { margin: 1px 0; } #legend b { color: #ffd23c; } #recap { color: #b8c4dc; }
 </style></head><body>
 <div id="wrap">
   <div id="left">
@@ -30,20 +32,23 @@
     <div id="scrub"></div>
     <div id="board"></div>
     <div id="msg"></div><div id="tip"></div>
+    <div id="legend"></div>
   </div>
   <div id="right">
     <div><button onclick="goRun()">Run (Space)</button><button onclick="undoPlay()">Undo (U)</button><button onclick="newGame()">New raid</button><button onclick="setSpeed(450)">Slow</button><button onclick="setSpeed(220)">Normal</button><button onclick="setSpeed(60)">Fast</button><button onclick="skipRun()">Skip to next pause</button></div>
     <h4>Operative wheels <small>(each wheel is that operative's deck, one wedge per card. Click an operative, then a rooftop on the board. The gold wedge landed.)</small></h4>
     <div id="wheels"></div>
     <div id="picker"></div>
-    <h4>Corp routes <small>(ticks, stalls included)</small></h4><div id="info"></div>
+    <h4>Corp hacks on our wheels <small>(telegraphed one pause ahead; a FIREWALL blocks them)</small></h4><div id="hacks"></div>
+    <h4>Corp units</h4><div id="info"></div>
+    <h4>Last run <small>(what each operative did, after the fact)</small></h4><div id="recap"></div>
     <h4>Log</h4><div id="log"></div>
     <div id="draft"></div>
   </div>
 </div>
 <script src="wheels_sim.js"></script>
 <script>
-var CELL = 100, PAD = 60, GA = WH, LV = WH.LEVERS, raid = null, seed = 0, selOp = null, msg = '', msgBad = false, speed = 220, timer = null, tipTimer = null;
+var CELL = 100, PAD = 60, GA = WH, LV = WH.LEVERS, raid = null, seed = 0, selOp = null, msg = '', msgBad = false, speed = 220, timer = null, tipTimer = null, planRoutes = null, lastGhost = null;
 var decks = null, preDraft = null, draft = null, round = 0;
 var UCOL = { PATROL: '#ffb347', SCOUT: '#5fe3ff', BREACHER: '#ff6b6b', RUNNER: '#ffe14d' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -62,24 +67,27 @@ function unitXY(u) {
   if (u.seg === null) return { x: nx(u.node), y: ny(u.node) };
   var t = Math.min(1, u.prog / GA.segLen(raid, u.seg)); return { x: nx(u.node) + (nx(u.to) - nx(u.node)) * t, y: ny(u.node) + (ny(u.to) - ny(u.node)) * t };
 }
-function projection() { return raid.phase === 'done' ? null : GA.outcome(raid); }
 function drawScrub() {
-  var N = LV.SCRUB_N, EV = LV.EVIDENCE, W = 540, full = EV * N, x0 = 10, sc = GA.scrubbed(raid), s = '', pj = projection(), eta = raid.phase === 'done' ? null : GA.eta(raid);
+  var N = LV.SCRUB_N, EV = LV.EVIDENCE, W = 540, full = EV * N, x0 = 10, sc = GA.scrubbed(raid), s = '';
   var tx = function (t) { return x0 + Math.min(1, t / full) * W; };
-  s += '<svg width="560" height="96" viewBox="0 0 560 96"><text x="10" y="14" font-size="12" fill="#8fd0ff" font-weight="700">SCRUB: evidence ' + (EV - sc) + '/' + EV + ' left (auto: 1 per ' + N + ' ticks)</text>';
+  s += '<svg width="560" height="70" viewBox="0 0 560 70"><text x="10" y="14" font-size="12" fill="#8fd0ff" font-weight="700">SCRUB: evidence ' + (EV - sc) + '/' + EV + ' left (auto: 1 per ' + N + ' ticks)</text>';
   for (var i = 0; i < EV; i++) s += '<rect x="' + (x0 + i * W / EV + 1) + '" y="22" width="' + (W / EV - 2) + '" height="26" fill="' + (i < sc ? '#1f5a3a' : '#5a2a2a') + '" stroke="#2c3446"/><text x="' + (x0 + i * W / EV + W / EV / 2) + '" y="40" text-anchor="middle" font-size="11" fill="#d8dee9">' + (i < sc ? 'ok' : 'ev') + '</text>';
   s += '<rect x="' + x0 + '" y="50" width="' + (tx(raid.tick) - x0) + '" height="5" fill="#8fd0ff"/><text x="' + Math.max(24, tx(raid.tick)) + '" y="66" text-anchor="middle" font-size="10" fill="#8fd0ff">now t' + raid.tick + '</text>';
-  if (raid.phase !== 'done') {
-    if (eta !== null) s += '<polygon points="' + (tx(eta) - 6) + ',50 ' + (tx(eta) + 6) + ',50 ' + tx(eta) + ',60" fill="#ff5555"/><text x="' + Math.max(200, Math.min(tx(eta), 360)) + '" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#ff7a7a">CORP ETA t' + eta + ' (these wedges as they stand): you lose ' + pj.lost + ' evidence</text>';
-    else s += '<text x="280" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#6fe08a">no corp unit will arrive: the scrub finishes</text>';
-  }
   s += '<text x="550" y="14" text-anchor="end" font-size="11" fill="#ff9d5c">noise ' + raid.noise + ' (runner at ' + LV.NOISE_AT.join(' / ') + ')</text>';
   return s + '</svg>';
 }
 function iconOf(kind, x, y) {
-  if (kind === 'trap') return '<g class="ic-trap" pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="10" fill="#10261a" stroke="#6fe08a" stroke-width="2" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe08a">T</text></g>';
+  if (kind === 'hidden') return '<g class="ic-hidden" pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="10" fill="#10261a" stroke="#6fe08a" stroke-width="2" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe08a">H</text></g>';
   if (kind === 'block') return '<g class="ic-block" pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="#ff6b3a" stroke="#fff" stroke-width="1.5"/><path d="M' + (x - 13) + ',' + (y + 8) + ' L' + (x - 3) + ',' + (y - 8) + ' M' + (x - 3) + ',' + (y + 8) + ' L' + (x + 7) + ',' + (y - 8) + ' M' + (x + 7) + ',' + (y + 8) + ' L' + (x + 13) + ',' + (y - 2) + '" stroke="#1a1a1a" stroke-width="3"/></g>';
   return '<g class="ic-broken" pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="none" stroke="#7a8196" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="#9aa3b8">X</text></g>';
+}
+/** The corp's routes. During a pause they are the plan as of the pause start (cached): they do not redraw while you place. */
+function routeLines() {
+  if (raid.phase === 'plan' && planRoutes && planRoutes.raid === raid && planRoutes.key === raid.squadNext) return planRoutes.lines;
+  var out = []; GA.liveUnits(raid).forEach(function (u) { var from = u.seg !== null ? u.to : u.node, p = GA.routeOf(raid, from, u.type); if (!p) return; var off = ((u.id % 3) - 1) * 5, pts = p.map(function (n) { return (nx(n) + off) + ',' + (ny(n) + off); });
+    if (u.seg !== null) { var xy = unitXY(u); pts.unshift((xy.x + off) + ',' + (xy.y + off)); } out.push({ type: u.type, pts: pts.join(' ') }); });
+  if (raid.phase === 'plan') planRoutes = { raid: raid, key: raid.squadNext, lines: out };
+  return out;
 }
 function opOn(bi) { for (var k in raid.ops) if (raid.ops[k] === bi) return k; return null; }
 function drawBoard() {
@@ -91,61 +99,83 @@ function drawBoard() {
     if (br0 < 3 && !GA.SEGBY['h' + (br0 + 1) + '_' + bc0]) s += '<rect x="' + (PAD + bc0 * CELL + 16) + '" y="' + (PAD + br0 * CELL + CELL - 16 - 2) + '" width="' + bw + '" height="36" fill="#161c28"/>'; }
   for (bi = 0; bi < 16; bi++) { var br = Math.floor(bi / 4), bc = bi % 4, x = PAD + bc * CELL + 16, y = PAD + br * CELL + 16, op = opOn(bi), free = selOp && !op;
     s += '<g onmousedown="blockClick(' + bi + ')" onmouseover="tipBlock(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (free ? '#ffd23c' : '#2a3448') + '"' + (free ? ' stroke-dasharray="6 3" stroke-width="2"' : '') + '/>';
-    if (op) { var w = raid.landed[op]; s += '<text x="' + (x + bw / 2) + '" y="' + (y + 26) + '" text-anchor="middle" font-size="22" font-weight="700" fill="' + opColor(op) + '">' + op[0] + '</text><text x="' + (x + bw / 2) + '" y="' + (y + 40) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + op + '</text>' + (w ? '<text x="' + (x + bw / 2) + '" y="' + (y + 53) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w.card) + ' ' + w.str + '</text>' : ''); }
+    if (op) { var w = raid.landed[op]; s += '<text x="' + (x + bw / 2) + '" y="' + (y + 26) + '" text-anchor="middle" font-size="22" font-weight="700" fill="' + opColor(op) + '">' + op[0] + '</text><text x="' + (x + bw / 2) + '" y="' + (y + 40) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + op + '</text>' + (w && !w.glitch ? '<text x="' + (x + bw / 2) + '" y="' + (y + 53) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w.card) + ' ' + w.str + '</text>' : ''); }
     s += '</g>'; }
   var fired = {}; raid.acts.forEach(function (a) { a.segs.forEach(function (sg) { (fired[sg] = fired[sg] || []).push(a); }); });
   GA.SEGS.forEach(function (sg) { var a = sg.a, b = sg.b, inf = GA.segInfo(raid, sg.id), st = raid.blocks[sg.id] ? '#7a3a1e' : '#39414f';
     s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="' + st + '" stroke-width="' + (sg.alley ? 12 : 22) + '" stroke-linecap="butt"/>';
     if (sg.alley) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#566178" stroke-width="1" stroke-dasharray="3 3"/>';
-    GA.OP_ORDER.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = (q - 1.5) * 4; s += '<line x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + opColor(o) + '" stroke-width="2" stroke-opacity="0.55" pointer-events="none"/>'; } });
+    GA.OP_ORDER.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = (q - 1.5) * 4; s += '<line x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + opColor(o) + '" stroke-width="3" stroke-opacity="0.8" pointer-events="none"/>'; } });
     if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
+  for (bi = 0; bi < 16; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
   for (k = 0; k < 3; k++) { var e = GA.ENTRIES[k]; s += '<text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ff7a5c">CORP ' + (k + 1) + '</text><circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="8" fill="#ff7a5c"/>'; }
   s += '<text x="' + nx(GA.SITE) + '" y="' + (ny(GA.SITE) + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe08a">OUR SITE</text><rect x="' + (nx(GA.SITE) - 9) + '" y="' + (ny(GA.SITE) - 9) + '" width="18" height="18" fill="#6fe08a"/>';
-  GA.liveUnits(raid).forEach(function (u) { var from = u.seg !== null ? u.to : u.node, p = GA.routeOf(raid, from, u.type); if (!p) return; var off = ((u.id % 3) - 1) * 5, pts = p.map(function (n) { return (nx(n) + off) + ',' + (ny(n) + off); });
-    if (u.seg !== null) { var xy = unitXY(u); pts.unshift((xy.x + off) + ',' + (xy.y + off)); }
-    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + UCOL[u.type] + '" stroke-width="4" stroke-opacity="0.85" stroke-linejoin="round" pointer-events="none"/>'; });
+  routeLines().forEach(function (l) { s += '<polyline points="' + l.pts + '" fill="none" stroke="' + UCOL[l.type] + '" stroke-width="4" stroke-opacity="0.85" stroke-linejoin="round" pointer-events="none"/>'; });
   GA.SEGS.forEach(function (sg) { var inf = GA.segInfo(raid, sg.id), m = segMid(sg.id), icons = [], fl = fired[sg.id];
-    if (inf.trap) icons.push('trap'); if (raid.blocks[sg.id]) icons.push('block'); else if (inf.broken) icons.push('broken');
+    if (inf.hidden) icons.push('hidden'); if (raid.blocks[sg.id]) icons.push('block'); else if (inf.broken) icons.push('broken');
     icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y); });
-    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (inf.block) parts.push('BLOCK ' + inf.block + 't'); if (inf.trap) parts.push('TRAP (hidden)');
+    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (inf.block) parts.push('BARRICADE ' + inf.block + 't' + (inf.hidden ? ' (hidden)' : ''));
     if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
     if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
-    s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : q < (inf.block ? 1 : 0) + (inf.trap ? 1 : 0) ? '#ff9d5c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
+    s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : q < (inf.block ? 1 : 0) ? '#ff9d5c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
+  if (raid.phase === 'plan') { var bq = {}; GA.overlaps(raid).forEach(function (o) { var m = segMid(o.seg), q = bq[o.seg] = (bq[o.seg] || 0) + 1; s += '<g pointer-events="none" class="badge"><rect x="' + (m.x - 40) + '" y="' + (m.y - 8 + (q - 1) * 16) + '" width="80" height="14" rx="7" fill="#2a2208" stroke="#ffd23c" stroke-width="2"/><text x="' + m.x + '" y="' + (m.y + 3 + (q - 1) * 16) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd23c">' + esc(o.name) + '</text></g>'; }); }
   GA.liveUnits(raid).forEach(function (u) { var p = unitXY(u), col = UCOL[u.type], off = ((u.id % 3) - 1) * 5, tag = u.stop > 0 ? (u.pinned ? 'PIN ' : 'STOP ') + u.stop : (u.stall ? 'wait ' + u.stall : ''); if (u.mark > 0) tag += ' MARK'; if (u.virus && u.virus.t > 0) tag += ' VIRUS';
     s += '<g onmousedown="unitClick(' + u.id + ')"><circle cx="' + (p.x + off) + '" cy="' + (p.y + off) + '" r="10" fill="#0b0e14" stroke="' + col + '" stroke-width="3"' + (u.stop > 0 ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + (p.x + off) + '" y="' + (p.y + off + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + u.type[0] + '</text>' + (tag ? '<text x="' + (p.x + off + 14) + '" y="' + (p.y + off - 8) + '" font-size="10" fill="#ff9d5c">' + tag + '</text>' : '') + '</g>'; });
   return s + '</svg>';
 }
 /** One operative's wheel as a pie of card names; the landed wedge is outlined in gold. Color = class, opacity = rarity. */
 function pie(op) {
-  var deck = raid.decks[op], n = deck.length, w = raid.landed[op], cx = 70, cy = 70, r = 64, col = opColor(op), s = '<svg class="pie" width="140" height="140" viewBox="0 0 140 140">', i;
+  var wl = GA.wheelOf(raid, op), n = wl.length, w = raid.landed[op], cx = 70, cy = 70, r = 64, col = opColor(op), s = '<svg class="pie" width="140" height="140" viewBox="0 0 140 140">', i;
   if (!n) return s + '<text x="70" y="70" text-anchor="middle" font-size="11" fill="#8b96ad">empty wheel</text></svg>';
   var pt = function (a, rr) { return (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); };
   for (i = 0; i < n; i++) {
-    var c = GA.CARDS[deck[i]], a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = (a0 + a1) / 2, land = w && w.idx === i, op2 = c.rar === 'R' ? 0.9 : c.rar === 'U' ? 0.6 : 0.33;
+    var c = wl[i], a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = (a0 + a1) / 2, land = w && w.idx === i, op2 = c.glitch ? 0.5 : c.rar === 'R' ? 0.9 : c.rar === 'U' ? 0.6 : 0.33;
     var d = n === 1 ? 'M' + cx + ',' + (cy - r) + ' A' + r + ',' + r + ' 0 1 1 ' + (cx - 0.01) + ',' + (cy - r) + ' Z' : 'M' + cx + ',' + cy + ' L' + pt(a0, r) + ' A' + r + ',' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + pt(a1, r) + ' Z';
-    s += '<path d="' + d + '" fill="' + col + '" fill-opacity="' + (land ? 1 : op2) + '" stroke="' + (land ? '#ffd23c' : '#0b0e14') + '" stroke-width="' + (land ? 3 : 1) + '"/>';
+    s += '<path d="' + d + '" fill="' + (c.glitch ? '#4a4f5c' : col) + '" fill-opacity="' + (land ? 1 : op2) + '" stroke="' + (land ? '#ffd23c' : c.glitch ? '#ff5555' : '#0b0e14') + '" stroke-width="' + (land ? 3 : 1) + '"' + (c.glitch ? ' stroke-dasharray="3 2"' : '') + '/>';
     var deg = am * 180 / Math.PI, flip = Math.cos(am) < 0, lx = cx + (r * 0.58) * Math.cos(am), ly = cy + (r * 0.58) * Math.sin(am);
-    s += '<text transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ') rotate(' + (flip ? deg + 180 : deg).toFixed(1) + ')" text-anchor="middle" dominant-baseline="middle" font-size="' + (n > 8 ? 7 : 8) + '" font-weight="' + (land ? 700 : 600) + '" fill="' + (land ? '#10141c' : '#e8ecf4') + '" pointer-events="none">' + esc(c.id) + ' ' + c.str + '</text>';
+    s += '<text transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ') rotate(' + (flip ? deg + 180 : deg).toFixed(1) + ')" text-anchor="middle" dominant-baseline="middle" font-size="' + (n > 8 ? 7 : 8) + '" font-weight="' + (land ? 700 : 600) + '" fill="' + (land ? '#10141c' : c.glitch ? '#ff9d9d' : '#e8ecf4') + '" pointer-events="none">' + esc(c.card) + (c.glitch ? '' : ' ' + c.str) + '</text>';
   }
   if (w) { var aw = -Math.PI / 2 + (w.idx + 0.5) * 2 * Math.PI / n; s += '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#0b0e14" stroke="#ffd23c" stroke-width="2"/><line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + 8 * Math.cos(aw)).toFixed(1) + '" y2="' + (cy + 8 * Math.sin(aw)).toFixed(1) + '" stroke="#ffd23c" stroke-width="2"/>'; }
   return s + '</svg>';
 }
+/** Hack badges on a wheel: the hacks of this pause (struck when FIREWALL blocked them). */
+function hackBadges(op) {
+  var s = '', pk = raid.squadNext - 1;
+  raid.hackLog.forEach(function (h) { if (h.op !== op || h.pause !== pk) return; s += '<span class="hk' + (h.blocked ? ' blk' : '') + '" title="' + esc(GA.HACK_KINDS[h.kind]) + '">' + (h.blocked ? 'BLOCKED ' : 'HACK ') + h.kind + (h.note && !h.blocked ? ' (' + esc(h.note) + ')' : '') + '</span> '; });
+  return s;
+}
 function drawWheels() {
   var s = '';
   GA.OP_ORDER.forEach(function (op) {
-    var w = raid.landed[op], b = raid.ops[op], fam = w ? GA.FAMILIES[w.fam] : null;
-    s += '<div class="wh' + (selOp === op ? ' sel' : '') + '" onmousedown="opClick(\'' + op + '\')"><div style="display:flex;gap:6px"><div>' + pie(op) + '</div><div><b style="color:' + opColor(op) + '">' + op + '</b> <small style="display:inline">' + GA.TYPE_NAME[GA.OPS[op].type] + '</small><small>' + (b === null ? 'no rooftop yet' : 'rooftop r' + Math.floor(b / 4) + ' c' + (b % 4)) + ' | ' + raid.decks[op].length + ' wedges</small>';
-    s += (w ? '<div class="land">LANDED ' + esc(w.card) + ' (' + w.fam + ', ' + (w.rar === 'C' ? 'common' : w.rar === 'U' ? 'uncommon' : 'rare') + ', strength ' + w.str + ')' + (w.rewired ? ' [respun by ' + esc(w.rewired.by) + ']' : '') + '</div><small>' + esc(fam.blurb) + '</small>' : '<div class="land">nothing landed</div>') + '</div></div></div>';
+    var w = raid.landed[op], b = raid.ops[op], fam = w ? (GA.FAMILIES[w.fam] || { blurb: 'a dead wedge: the corp hacked this slot, nothing happens' }) : null;
+    s += '<div class="wh' + (selOp === op ? ' sel' : '') + '" onmousedown="opClick(\'' + op + '\')"><div style="display:flex;gap:6px"><div>' + pie(op) + '</div><div><b style="color:' + opColor(op) + '">' + op + '</b> <small style="display:inline">' + GA.TYPE_NAME[GA.OPS[op].type] + '</small><small>' + (b === null ? 'no rooftop yet' : 'rooftop r' + Math.floor(b / 4) + ' c' + (b % 4)) + ' | ' + GA.wheelOf(raid, op).length + ' wedges' + (raid.lock[op] === raid.squadNext ? ' | LOCKED this pause' : '') + '</small>' + hackBadges(op);
+    s += (w ? '<div class="land">LANDED ' + esc(w.card) + (w.glitch ? ' (dead wedge)' : ' (' + w.fam + ', ' + (w.rar === 'C' ? 'common' : w.rar === 'U' ? 'uncommon' : 'rare') + ', strength ' + w.str + ')') + (w.rewired ? ' [respun by ' + esc(w.rewired.by) + ']' : '') + '</div><small>' + esc(fam.blurb) + '</small>' : '<div class="land">nothing landed</div>') + '</div></div></div>';
   });
   return s;
 }
 function drawPicker() {
-  if (selOp === null) return '<small>Pick an operative (then a rooftop on the board). Each acts on the 4 streets around its block, with the wedge that landed.</small>';
+  if (selOp === null) return '<small>Pick an operative (then a rooftop on the board). Each acts on its zone (the streets around its block) with the wedge that landed.</small>';
   return '<b style="color:' + opColor(selOp) + '">' + selOp + '</b> <small>' + esc(GA.OPS[selOp].blurb) + ' Click a block rooftop on the board to stand it there.</small>';
 }
 function drawInfo() {
-  var s = ''; GA.SQUAD_TYPES.concat(['RUNNER']).forEach(function (t) { var p = GA.routeOf(raid, GA.ENTRIES[1], t); s += '<span style="color:' + UCOL[t] + '"><b>' + t + '</b></span> from CORP 2: ' + (p ? GA.routeTicks(raid, p, t) + ' ticks' : 'no route') + ' <small>(' + GA.UT[t].blurb + ')</small><br>'; });
-  return s + '<small>Squads appear at ticks ' + LV.SQUAD_AT.join(', ') + ' and the wheels spin then. Everything stalls; nobody dies except to a rare HAYWIRE.</small>';
+  var s = ''; GA.SQUAD_TYPES.concat(['RUNNER']).forEach(function (t) { s += '<span style="color:' + UCOL[t] + '"><b>' + t + '</b></span> <small>' + GA.UT[t].blurb + '</small><br>'; });
+  return s + '<small>Squads appear at ticks ' + LV.SQUAD_AT.join(', ') + ' and the wheels spin then. The lines on the board are the corp routes as of the pause start. Everything stalls; nobody dies except to a rare HAYWIRE.</small>';
+}
+function drawLegend() {
+  var s = '<b>Combos</b> <small>(two zones overlap on a street and both operatives act there; the badge on the street names it while you plan)</small>';
+  Object.keys(GA.COMBOS).forEach(function (k) { var p = GA.COMBO_PAIRS[k]; s += '<div><b>' + GA.COMBOS[k] + '</b> ' + p[0] + ' + ' + p[1] + ': ' + GA.COMBO_BLURB[k] + '</div>'; });
+  return s;
+}
+function drawHacks() {
+  var s = '', pk = raid.squadNext - 1;
+  var now = raid.hackLog.filter(function (h) { return h.pause === pk; });
+  s += '<div><b>This pause:</b> ' + (now.length ? now.map(function (h) { return '<span class="hk' + (h.blocked ? ' blk' : '') + '" title="' + esc(GA.HACK_KINDS[h.kind]) + '">' + (h.blocked ? 'BLOCKED ' : '') + h.kind + ' on ' + h.op + '</span>'; }).join(' ') : '<small>none</small>') + '</div>';
+  var nx2 = GA.incoming(raid); if (raid.phase !== 'done') s += '<div><b>Next pause (telegraphed):</b> ' + (nx2.length ? nx2.map(function (h) { return '<span class="hk" title="' + esc(GA.HACK_KINDS[h.kind]) + '">' + h.kind + ' on ' + h.op + '</span>'; }).join(' ') : '<small>none: this is the last squad</small>') + '</div>';
+  return s + '<small>' + Object.keys(GA.HACK_KINDS).map(function (k) { return k + ': ' + GA.HACK_KINDS[k]; }).join('; ') + '.</small>';
+}
+function drawRecap() {
+  var r = raid.recaps[raid.recaps.length - 1]; if (!r) return '<small>Nothing yet: it shows after the first run.</small>';
+  return 'To tick ' + r.tick + ': ' + GA.OP_ORDER.map(function (o) { var x = r.rec[o]; return '<span style="color:' + opColor(o) + '"><b>' + o + '</b></span> stalled ' + x.stall + ' ticks' + (x.combos.length ? ', combos: ' + esc(x.combos.join(', ')) : ', no combo'); }).join('<br>');
 }
 function drawDraft() {
   if (raid.phase !== 'done') return '';
@@ -166,7 +196,7 @@ function render() {
   else if (raid.phase === 'run') { b.className = 'run'; b.textContent = 'RUNNING, tick ' + raid.tick + '. The next squad (and the next spin) at tick ' + (raid.squadNext < LV.SQUAD_AT.length ? LV.SQUAD_AT[raid.squadNext] : 'never') + '.'; }
   else { var r = raid.result; b.className = 'done'; b.textContent = (r.kind === 'arrive' ? 'THE CORP ARRIVED at tick ' + r.tick + ': ' + r.lost + ' evidence unscrubbed comes off integrity.' : 'NO ONE ARRIVED: the scrub finished, no evidence lost.') + ' Draft below, then Raid again.'; }
   document.getElementById('scrub').innerHTML = drawScrub(); document.getElementById('board').innerHTML = drawBoard();
-  document.getElementById('wheels').innerHTML = drawWheels(); document.getElementById('picker').innerHTML = drawPicker(); document.getElementById('info').innerHTML = drawInfo();
+  document.getElementById('wheels').innerHTML = drawWheels(); document.getElementById('picker').innerHTML = drawPicker(); document.getElementById('info').innerHTML = drawInfo(); document.getElementById('legend').innerHTML = drawLegend(); document.getElementById('hacks').innerHTML = drawHacks(); document.getElementById('recap').innerHTML = drawRecap();
   document.getElementById('draft').innerHTML = drawDraft();
   var m = document.getElementById('msg'); m.className = msgBad ? 'bad' : ''; m.textContent = msg;
   var lg = document.getElementById('log'); lg.innerHTML = raid.log.slice(-150).map(function (e) { return '<div class="' + e.kind + '">t' + e.tick + ' ' + esc(e.text) + '</div>'; }).join(''); lg.scrollTop = 1e6;
@@ -176,23 +206,31 @@ function opClick(k) {
   selOp = selOp === k ? null : k; say(selOp ? k + ' selected: click a block rooftop to stand it there.' : ''); render();
 }
 function blockClick(bi) {
-  if (selOp) { var m = GA.assign(raid, selOp, bi); if (m) say(m, true); else { say(selOp + ' is on the rooftop of block ' + bi + '; it acts on the 4 streets around it (shown with its color) with the wedge that landed.'); selOp = null; } return render(); }
-  var o = opOn(bi); say(o ? o + ' stands here. ' + GA.OPS[o].blurb : 'An empty rooftop: operatives stand here and act on the 4 streets around the block.'); render();
+  if (selOp) { var m = GA.assign(raid, selOp, bi); if (m) say(m, true); else { say(selOp + ' is on the rooftop of block ' + bi + '; its zone (the streets around it) is drawn in its color; it acts there with the wedge that landed.'); selOp = null; } return render(); }
+  var o = opOn(bi); say(o ? o + ' stands here. ' + GA.OPS[o].blurb : 'An empty rooftop: operatives stand here and act on the zone around the block.'); render();
 }
 function unitClick(id) { var u = raid.units.filter(function (x) { return x.id === id; })[0]; say(u ? u.type + ' #' + id + ': ' + GA.UT[u.type].blurb + '.' : ''); render(); }
 function takeCard(op, id) { var m = draft ? GA.draftTake(draft, decks, op, id) : 'No draft yet.'; say(m || op + ' takes ' + id + ' into its wheel (' + decks[op].length + ' wedges).', !!m); render(); }
 function removeCard(op, i) { var m = draft ? GA.draftRemove(draft, decks, op, i) : 'No draft yet.'; say(m || 'Card removed: the ' + op + ' wheel has ' + decks[op].length + ' wedges, so the others land more often.', !!m); render(); }
 function resetDraft() { if (!preDraft) return; decks = cloneDecks(preDraft); draft = GA.newDraft(seed, round); say('Draft undone.'); render(); }
-function tipBlock(bi) { if (tipTimer !== null) clearTimeout(tipTimer); tipTimer = setTimeout(function () { tipTimer = null; var o = opOn(bi); document.getElementById('tip').textContent = o ? o + ': ' + GA.OPS[o].blurb : 'Rooftop ' + bi + ' (row ' + Math.floor(bi / 4) + ', col ' + (bi % 4) + '): ' + GA.BLOCKSEGS[bi].length + ' streets around it.'; }, 120); }
+function tipBlock(bi) {
+  if (tipTimer !== null) clearTimeout(tipTimer);
+  tipTimer = setTimeout(function () {
+    tipTimer = null; var o = opOn(bi);
+    document.getElementById('tip').textContent = o ? o + ': ' + GA.OPS[o].blurb : 'Rooftop ' + bi + ' (row ' + Math.floor(bi / 4) + ', col ' + (bi % 4) + '): its zone is the ' + GA.zoneOf(bi).length + ' streets around it (outlined).';
+    if (lastGhost !== null) document.getElementById('zg' + lastGhost).style.display = 'none';
+    lastGhost = null; if (!o) { document.getElementById('zg' + bi).style.display = 'block'; lastGhost = bi; }
+  }, 120);
+}
 function undoPlay() { if (GA.undo(raid)) say('Last placement taken back.'); else say('Nothing to undo.', true); selOp = null; render(); }
 function goRun() {
   if (raid.phase === 'done') { say('The raid is over. Draft, then Raid again.', true); return render(); }
   if (raid.phase === 'run') { say('Already running.', true); return render(); }
-  selOp = null; raid.phase = 'run'; raid.snaps = []; say('The corp moves; the wedges act.'); stopTimer(); timer = setInterval(tickOnce, speed); render();
+  selOp = null; GA.begin(raid); say('The corp moves; the wedges act.'); stopTimer(); timer = setInterval(tickOnce, speed); render();
 }
 function tickOnce() { if (raid.phase !== 'run') { stopTimer(); return render(); } GA.step(raid); if (raid.phase !== 'run') stopTimer(); render(); }
 function setSpeed(ms) { speed = ms; if (timer !== null) { stopTimer(); timer = setInterval(tickOnce, speed); } say('Speed ' + ms + ' ms per tick.'); render(); }
-function skipRun() { if (raid.phase === 'plan') { raid.phase = 'run'; raid.snaps = []; } GA.resume(raid); stopTimer(); render(); }
+function skipRun() { GA.resume(raid); stopTimer(); render(); }
 document.addEventListener('keydown', function (e) {
   var k = (e.key || '').toLowerCase();
   if (k === ' ') { if (e.preventDefault) e.preventDefault(); goRun(); } else if (k === 'u') undoPlay(); else if (k === 'escape') { selOp = null; say(''); render(); }
