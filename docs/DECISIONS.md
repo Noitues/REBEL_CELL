@@ -20511,3 +20511,6 @@ board with funnel tools, and placement freedom.
   wheels) waits on the deck-to-wheel mapping (sheet 15).
 - Sheet 15, designer: "Mock A": the operative's deck is its raid wheel (one wedge per card, family = effect, class =
   wedge type, rarity = strength; thinning and drafting change the wheel). Mock K briefed in MOCKS.md, built after J.
+- Mock J (Program Table) built and published: https://claude.ai/artifact/RLYpSHHJ22Zi84SypTmGTS. Defaults set, for
+  the designer to confirm: scouts always see through SPOOF (JAM is their counter); the corp's hacks for pauses 2 and 3
+  are shown one pause ahead (pause 1's are random). bal.js: random 6.8, greedy 3.5, smart 2.3, best 1.9 evidence lost.
