@@ -20570,3 +20570,11 @@ board with funnel tools, and placement freedom.
   cooldowns on shared streets. bal.js (12 deals): random wins 0%, greedy 17%, smart 100% (HOLD 3, ROUT 6, UPLINK 3);
   the nudge choice changes the outcome in 88% of pauses. The smart bot is an oracle with sim lookahead, so 100% is
   an upper bound, not a human rate; the balance edge is steep (a 5% lever change drops HOLD wins to 0).
+- Designer on mock M (2026-12-14): "on the right track, but haven't hit the final concept yet." (1) "The three win
+  types will be useful eventually, but my first couple playthroughs I accidentally won twice, and didn't realize."
+  (2) "Generally my strategy was force the wheel via nudges toward NOT Rush, Armor, or Hack, then hit run." (3)
+  "Wasn't really a reason NOT to group my installations in 2x2 areas around the bridge funnel areas." (4) The busy
+  wheel: "while Icons will improve it, its still a lot to attempt to digest for strategic choice." (5) "The random
+  spinning to set the initial phase was fine, but just the basic nudges didn't give a lot. Sure we can add other types
+  such as flips, ring swaps, etc, but I don't think it has the right concept core yet." Asked how to get to fun; my
+  answer and sheet 18 (reels with hold and nudge, jackpot lines, landed wedges that stack, placement pressure).
