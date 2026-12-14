@@ -20525,3 +20525,8 @@ board with funnel tools, and placement freedom.
   what happens with placements in relation to evidence saved, and nothing says how much will be saved. Lets add the
   corp hacks on our wheels to do a variety of effects." Round 2 brief in MOCKS.md (SAPPER builds barricades, visible
   zones, 6 pair combos, no previews or projections, six corp hacks).
+- My five extra ideas for K, designer: "1. No" (no pick-one-of-two spin); "2. Add it" (respin token); "3. Add it"
+  (corp units by type, counter cycle); "4. We will analyze power growth per operative and campaign. Potential for
+  that list." (operative XP is a candidate for the power-growth analysis, not built now); "5. Yes, but decks are built
+  during netruns. This can be a factor in those decisions if it is known during netruns" (the corp briefing of unit
+  types is known during the netrun before the raid). Mock K round 3 queued in MOCKS.md after round 2.

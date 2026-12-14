@@ -204,6 +204,17 @@ wheels to do a variety of effects")
 6. Retune to the same targets; check.js covers each hack, each combo, zone drawing, and that no evidence or ETA
    number is shown during planning.
 
+### Mock K round 3 (designer 2026-12-13, after round 2 lands)
+1. **Respin token:** one per operative per raid; spend it at a pause to respin that wheel (not allowed on a LOCKed
+   or FROZEN wheel; it does respin a FORCEd or CORRUPTed result).
+2. **Corp units by type (the counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND):** each corp unit carries a type
+   icon; a wedge of the type that beats it works double on it, a wedge of the type it beats works half. E.g. an
+   armored DEFEND unit shrugs off GUNNER suppression and falls to... the type that beats DEFEND. Shown on the unit and
+   in the recap.
+3. **Corp briefing:** before the raid, a card lists which unit types are coming per squad (not routes). In the real
+   game it is known during the netrun that precedes the raid, so the player drafts for it; the mock shows it on the
+   draft screen too.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
