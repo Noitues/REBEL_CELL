@@ -66,11 +66,11 @@ function projection() { return raid.phase === 'done' ? null : GA.outcome(raid); 
 function drawScrub() {
   var N = LV.SCRUB_N, EV = LV.EVIDENCE, W = 540, full = EV * N, x0 = 10, sc = GA.scrubbed(raid), s = '', pj = projection(), eta = raid.phase === 'done' ? null : GA.eta(raid);
   var tx = function (t) { return x0 + Math.min(1, t / full) * W; };
-  s += '<svg width="560" height="96" viewBox="0 0 560 96"><text x="10" y="14" font-size="12" fill="#8fd0ff" font-weight="700">SCRUB: evidence ' + (EV - sc) + '/' + EV + ' still on the street (1 scrubbed every ' + N + ' ticks, automatic)</text>';
+  s += '<svg width="560" height="96" viewBox="0 0 560 96"><text x="10" y="14" font-size="12" fill="#8fd0ff" font-weight="700">SCRUB: evidence ' + (EV - sc) + '/' + EV + ' left (auto: 1 per ' + N + ' ticks)</text>';
   for (var i = 0; i < EV; i++) s += '<rect x="' + (x0 + i * W / EV + 1) + '" y="22" width="' + (W / EV - 2) + '" height="26" fill="' + (i < sc ? '#1f5a3a' : '#5a2a2a') + '" stroke="#2c3446"/><text x="' + (x0 + i * W / EV + W / EV / 2) + '" y="40" text-anchor="middle" font-size="11" fill="#d8dee9">' + (i < sc ? 'ok' : 'ev') + '</text>';
-  s += '<rect x="' + x0 + '" y="50" width="' + (tx(raid.tick) - x0) + '" height="5" fill="#8fd0ff"/><text x="' + tx(raid.tick) + '" y="66" text-anchor="middle" font-size="10" fill="#8fd0ff">now t' + raid.tick + '</text>';
+  s += '<rect x="' + x0 + '" y="50" width="' + (tx(raid.tick) - x0) + '" height="5" fill="#8fd0ff"/><text x="' + Math.max(24, tx(raid.tick)) + '" y="66" text-anchor="middle" font-size="10" fill="#8fd0ff">now t' + raid.tick + '</text>';
   if (raid.phase !== 'done') {
-    if (eta !== null) s += '<polygon points="' + (tx(eta) - 6) + ',50 ' + (tx(eta) + 6) + ',50 ' + tx(eta) + ',60" fill="#ff5555"/><text x="' + Math.min(tx(eta), 440) + '" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#ff7a7a">CORP ETA t' + eta + ' (these wedges as they stand): you lose ' + pj.lost + ' evidence</text>';
+    if (eta !== null) s += '<polygon points="' + (tx(eta) - 6) + ',50 ' + (tx(eta) + 6) + ',50 ' + tx(eta) + ',60" fill="#ff5555"/><text x="' + Math.max(200, Math.min(tx(eta), 360)) + '" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#ff7a7a">CORP ETA t' + eta + ' (these wedges as they stand): you lose ' + pj.lost + ' evidence</text>';
     else s += '<text x="280" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#6fe08a">no corp unit will arrive: the scrub finishes</text>';
   }
   s += '<text x="550" y="14" text-anchor="end" font-size="11" fill="#ff9d5c">noise ' + raid.noise + ' (runner at ' + LV.NOISE_AT.join(' / ') + ')</text>';
