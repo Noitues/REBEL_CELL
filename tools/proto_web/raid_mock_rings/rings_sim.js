@@ -8,12 +8,12 @@
   'use strict';
   var LEVERS = {
     EVIDENCE: 10,        // evidence to scrub; unscrubbed evidence comes off integrity when the first corp unit reaches the site
-    SCRUB_N: 7,          // one evidence is scrubbed every N ticks, automatically (HOLD = all of it scrubbed before the first arrival)
+    SCRUB_N: 6.4,          // one evidence is scrubbed every N ticks, automatically (HOLD = all of it scrubbed before the first arrival)
     RATE: 2,             // progress per tick for a unit
     BREAK_K: 10,         // base block size
     BREACH_MULT: 3,      // BREACHER breaks barricades this many times faster
     SQUAD_AT: [0, 10, 20, 30], // tick at which each squad appears; the raid pauses then, the rings spin (4 pauses)
-    SQUAD_SIZE: 3,       // units per squad
+    SQUAD_SIZE: 4,       // units per squad
     STR: { C: 1, U: 2, R: 3 }, // rarity -> strength
     SLOW: [1, 0.4, 0.4, 0.3], // speed multiplier by strength: AIM and VIRUS
     PIN: [0, 6, 8, 10], PIN_CD: 2, PIN_CHAIN: 2,
@@ -32,8 +32,8 @@
     LEVEL0: 2,           // each operative starts at this level; installations = sum of levels (8)
     NUDGES: 2,           // nudges per pause, +1 for each AIM-family wedge on a needle line you land on
     TYPE_CHANGES: 1,     // installations that may change type per pause
-    WILL: 70, WILL_K: 1, // ROUT: the corp will meter; every unit-tick of stall dealt (stopped, held at a barricade, or slowed by x) takes WILL_K * x off
-    UPLINK_HP: 26, HACK_X: 2, // BURN THE UPLINK: van hit points; each installation whose zone touches the van hits it str per tick (HACKER families x HACK_X)
+    WILL: 330, WILL_K: 1, // ROUT: the corp will meter; every unit-tick of stall dealt (stopped, held at a barricade, or slowed by x) takes WILL_K * x off
+    UPLINK_HP: 132, HACK_X: 2, // BURN THE UPLINK: van hit points; each installation whose zone touches the van hits it str per tick (HACKER families x HACK_X)
     RUSH_X: 1.5, ARMOR_X: 0.5, EXTRA_UNITS: 1, // core gains: RUSH speed, ARMOR (our effects x this), REINFORCE (extra units)
     FORCE_HALF: 0.5,
     MAX_T: 400
