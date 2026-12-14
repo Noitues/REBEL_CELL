@@ -20514,3 +20514,7 @@ board with funnel tools, and placement freedom.
 - Mock J (Program Table) built and published: https://claude.ai/artifact/RLYpSHHJ22Zi84SypTmGTS. Defaults set, for
   the designer to confirm: scouts always see through SPOOF (JAM is their counter); the corp's hacks for pauses 2 and 3
   are shown one pause ahead (pause 1's are random). bal.js: random 6.8, greedy 3.5, smart 2.3, best 1.9 evidence lost.
+- Mock K (Operative Wheels) built and published: https://claude.ai/artifact/C7SCLYPtK5EYjuVNNMjcKz. Defaults set, for
+  the designer to confirm: the draft allows 2 actions (take or remove) per round, not 1; REWIRE respins the weakest
+  ally wheel automatically; SCOUTs do not trip hidden DELAY traps. bal.js: random 6.3, greedy 6.3, smart 2.6 on
+  starter decks vs 2.1 after a draft, best 2.1 (zero in 2 of 12 deals).
