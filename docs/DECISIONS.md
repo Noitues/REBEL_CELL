@@ -20530,3 +20530,7 @@ board with funnel tools, and placement freedom.
   that list." (operative XP is a candidate for the power-growth analysis, not built now); "5. Yes, but decks are built
   during netruns. This can be a factor in those decisions if it is known during netruns" (the corp briefing of unit
   types is known during the netrun before the raid). Mock K round 3 queued in MOCKS.md after round 2.
+- Mock K rounds 2 and 3 built, checked in the browser and republished at the same link
+  (https://claude.ai/artifact/C7SCLYPtK5EYjuVNNMjcKz). Known thin spots: the smart bot loses only 0.05-0.2 extra
+  evidence per corp hack (it re-plans); one corp unit type dominates each deal (lever DOM_SHARE 0.9), so a draft for
+  the briefing beats a blind draft only narrowly (2.17 vs 2.67). bal.js: random 6.4, greedy 5.6, smart 2.3, best 2.2.
