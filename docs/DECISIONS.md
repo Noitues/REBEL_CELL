@@ -20578,3 +20578,10 @@ board with funnel tools, and placement freedom.
   spinning to set the initial phase was fine, but just the basic nudges didn't give a lot. Sure we can add other types
   such as flips, ring swaps, etc, but I don't think it has the right concept core yet." Asked how to get to fun; my
   answer and sheet 18 (reels with hold and nudge, jackpot lines, landed wedges that stack, placement pressure).
+- Sheet 18, designer: "1. A 2. A 3. A 4. A 5. A 6. A" (reels with 3 rows; hold up to 2 then nudge, corp reel always
+  moves; jackpot lines; landed wedges stay and stack; entries change each pause and barricades reroute; win banners).
+  Also: "I am really liking the 'What lands, stays' concept. Makes me wonder if we make each raid like a mini-roguelike
+  run where you slowly get offered upgrades that persist for the raid, and you try to quickly build a synergy to
+  out-pace the corporate buffs"; "Your slot machine idea isn't bad to solve the wheel readability. Let's see how it
+  looks and feels. I don't know if the slot machine effects AND the roguelike builds need to coexist." Mock N
+  briefed; mock O (raid roguelike, no reels) queued after N to compare.

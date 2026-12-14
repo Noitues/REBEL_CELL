@@ -264,6 +264,36 @@ briefing, auto scrub, no noise, no planning previews, mousedown handlers, hover 
   random wins under 15%; smart wins 50-80%; each of the three paths is smart's win path in at least 15% of its wins
   (many ways to succeed); best-nudge vs worst-nudge choice changes the result in most pauses (the choice matters).
 
+## Mock N: Hold and Nudge (`tools/proto_web/raid_mock_reels/`) (sheet 18, all A, 2026-12-14)
+Start from `raid_mock_rings` (mock M): same district, decks, families, installation types, typed corp units, three
+win paths, briefing, draft, mousedown handlers, hover that never rebuilds the SVG.
+1. **Reels:** the four operative rings and the corp core shown as five vertical reels, 3 rows visible (the needle
+   row in the middle, one above, one below), big icon + word per cell; the operative and the installation type it
+   sits on head each reel. Rings still spin and swap types at each pause (seeded, then shown).
+2. **Hold and nudge:** each pause, hold up to 2 operative reels (click the reel head), then nudge (2 per pause, +1 per
+   AIM wedge on the needle row): each nudge moves every unheld reel one step up or down. The corp reel can never be
+   held and always moves.
+3. **Jackpot lines:** when two families on the needle row form a class pair, that combo fires for the round with a big
+   bonus (mock K's six combos, bigger); show the combo name across the row. Some rows are jackpots, some duds.
+4. **What lands, stays:** at Run, each landed wedge installs as a lasting upgrade on its installation type for the rest
+   of the raid, stacking to 3 per type (shown as pips on the type's card and on the map icons). The corp's landed
+   gains stack too (show a corp buff tray). 5 pauses so engines can build.
+5. **Placement pressure:** corp entries change each pause, telegraphed one pause ahead; DEFEND-family barricades
+   reroute units (the nav paths around them), so placement shapes paths; one corp core wedge, EMP, knocks out the
+   densest 2x2 cluster of installations for a round.
+6. **Wins as moments:** when HOLD, ROUT or UPLINK completes, the raid stops with a big banner naming it; meters pulse
+   when within 20% of done.
+- Bots: random / greedy / smart; report win rate by path, holds used, share of jackpot rows chosen, how spread the
+  smart bot's installations are (it should not always cluster). Targets: random wins under 15%, smart 50-90%, each
+  path at least 15% of smart wins, smart's best line differs from "least bad corp wedge" in most pauses.
+
+## Mock O (queued after N): Raid Roguelike (designer idea 2026-12-14)
+"Make each raid like a mini-roguelike run where you slowly get offered upgrades that persist for the raid, and you try
+to quickly build a synergy to out-pace the corporate buffs they are also gaining." Same map and win paths as N, no
+reels: at each pause pick 1 of 3 upgrade offers drawn from the operatives' decks (family + rarity), installed on an
+installation type, stacking; the corp gains a visible buff each pause. Built after N so the two can be compared ("I
+don't know if the slot machine effects AND the roguelike builds need to coexist").
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
