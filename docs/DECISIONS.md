@@ -20534,3 +20534,7 @@ board with funnel tools, and placement freedom.
   (https://claude.ai/artifact/C7SCLYPtK5EYjuVNNMjcKz). Known thin spots: the smart bot loses only 0.05-0.2 extra
   evidence per corp hack (it re-plans); one corp unit type dominates each deal (lever DOM_SHARE 0.9), so a draft for
   the briefing beats a blind draft only narrowly (2.17 vs 2.67). bal.js: random 6.4, greedy 5.6, smart 2.3, best 2.2.
+- Designer on mock K v2/v3: "I dont understand noise and its function"; "Overall does feel light, and maybe the
+  size/scale needs to be more. Can you self-iterate a few subdesigns for larger area, different number of simultaneous
+  raid paths, etc". Default I set: noise is cut from mock K (the designer can bring it back). Round 4 (five scale
+  variants with a picker and per-variant bot reports) briefed in MOCKS.md.

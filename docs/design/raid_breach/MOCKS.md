@@ -215,6 +215,23 @@ wheels to do a variety of effects")
    game it is known during the netrun that precedes the raid, so the player drafts for it; the mock shows it on the
    draft screen too.
 
+### Mock K round 4: scale variants (designer 2026-12-13: "I dont understand noise and its function"; "Overall does
+feel light, and maybe the size/scale needs to be more. Can you self-iterate a few subdesigns for larger area,
+different number of simultaneous raid paths, etc")
+- **Noise is cut** (my default; it was the only system the designer could not read). Loud / quiet labels go too.
+- **A variant picker** on the page (and a `--variant` flag in bal.js), all on the same rules:
+  - V1 Base: today's 4x4-block district, 3 entries, 3 pauses, 4 operatives.
+  - V2 Big district: 6x6 blocks with a river and 2 bridges, 4 entries, 4 pauses, 6 operatives (the full crew: two
+    more classes' worth, e.g. a second GUNNER and SAPPER with their own decks).
+  - V3 Two fronts: two corp entry sides at once (north and east), squads arrive on both together, 6 operatives.
+  - V4 Two caches: the evidence is split between the site and a safehouse on another corner, each with its own scrub;
+    the corp splits its squads between them; first arrival at a cache loses that cache's remaining evidence.
+  - V5 Long raid: V2's map with 6 pauses and more, smaller squads (a steady stream rather than three waves).
+- **Self-iterate:** for each variant, tune its levers with the bots, then report per variant: random / greedy /
+  smart / best evidence lost, the smart-minus-random gap (decision depth), distinct winning layouts found (how many
+  good answers), combos fired per raid, extra loss per corp hack, briefing gain. Each variant should reach: random 6+,
+  smart 1-3, best 0 in some deals, and a smart-minus-random gap at least as wide as V1's.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
