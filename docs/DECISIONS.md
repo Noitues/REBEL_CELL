@@ -20585,3 +20585,11 @@ board with funnel tools, and placement freedom.
   out-pace the corporate buffs"; "Your slot machine idea isn't bad to solve the wheel readability. Let's see how it
   looks and feels. I don't know if the slot machine effects AND the roguelike builds need to coexist." Mock N
   briefed; mock O (raid roguelike, no reels) queued after N to compare.
+- Mock N (Hold and Nudge) built and published: https://claude.ai/artifact/E99E5mrvhgWj6XT117a2qE. Jackpot = both
+  signature families of a combo on the needle row (for example FOLLOW-UP + BLAST = KILL BOX); about 60% of rows are
+  jackpots. bal.js (24 deals): random 0%, greedy 25%, smart 88% (HOLD 5, ROUT 10, UPLINK 6); smart holds in 50% of
+  pauses, picks a jackpot row in 70%, and its best row is not the least-bad corp wedge in 87%; installations spread
+  3.2 blocks apart with 3.1 of 8 in the densest 2x2. The pure sim oracle wins 100%, so the smart bot misses 40% of its
+  searches on purpose (bot-only lapse); the corp runs fast (RATE 8 vs 2 in mock M). My check: the jackpot band covered
+  the needle wedges, now a gold frame with a small tag. Open for the designer: corp SIGHT, ARMOR and RUSH buffs are
+  permanent once landed (default: keep, as "what lands, stays" applies to both sides).
