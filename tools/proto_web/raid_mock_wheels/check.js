@@ -6,7 +6,7 @@ const L = S.LEVERS;
 let fails = 0;
 function ok(c, m) { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; }
 const LOG = process.argv.indexOf('--log') >= 0;
-const digest = s => JSON.stringify([s.result, s.noise, s.tick, s.firedLog, s.spins.map(x => Object.keys(x.landed).map(k => x.landed[k] && x.landed[k].card)), s.log.map(e => e.tick + ':' + e.kind + ':' + e.text)]);
+const digest = s => JSON.stringify([s.result, s.scrubBonus, s.tick, s.firedLog, s.spins.map(x => Object.keys(x.landed).map(k => x.landed[k] && x.landed[k].card)), s.log.map(e => e.tick + ':' + e.kind + ':' + e.text)]);
 /** An empty street: no units, no squads coming. Wedges are forced by the test. */
 function arena() { const s = S.newRaid(1); s.units = []; s.squadNext = 99; s.nextUid = 1; s.phase = 'plan'; s.log = []; s.firedLog = []; s.landed = {}; return s; }
 /** A unit standing on a street (node a toward node b). */
@@ -68,7 +68,7 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
 // 5. each family's effect fires: one test per family
 { // FOLLOW-UP: pin a unit, then the next one too
   let s = arena(); S.assign(s, 'GUNNER', B14); S.force(s, 'GUNNER', 'FOLLOWUP'); const a = unit(s, 'PATROL', STREET, 4), b = unit(s, 'SCOUT', STREET, 1), c = unit(s, 'BREACHER', STREET, 0); run1(s);
-  ok(a.stop === L.PIN[1] - 1 && b.stop === L.PIN[1] - 1 && c.stop === 0 && a.pinned && b.pinned && s.noise === 2 * L.NOISE_PIN, 'FOLLOW-UP pins the nearest unit, then the next one too (' + a.stop + ' ticks each, the third waits), loud');
+  ok(a.stop === L.PIN[1] - 1 && b.stop === L.PIN[1] - 1 && c.stop === 0 && a.pinned && b.pinned , 'FOLLOW-UP pins the nearest unit, then the next one too (' + a.stop + ' ticks each, the third waits)');
   // HOT: suppress grows each tick on the same street
   s = arena(); S.assign(s, 'GUNNER', B14); S.force(s, 'GUNNER', 'HOT'); const h = unit(s, 'PATROL', STREET, 0), pos = []; for (let i = 0; i < 4; i++) { const p0 = h.prog; run1(s); pos.push(h.prog - p0); }
   ok(pos[0] < L.RATE && pos[1] < pos[0] && pos[2] < pos[1] && pos[3] < pos[2], 'HOT: the suppress grows each tick on the same street (steps ' + pos.map(x => x.toFixed(2)).join(', ') + ' per tick)');
@@ -77,7 +77,7 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   ok(p1.prog < 8 + L.RATE && p2.prog < L.RATE && sc.prog === L.RATE && far.prog === L.RATE, 'AIM slows the chosen type (PATROL: the one nearest the site) within 2 streets, not the SCOUT beside it nor a PATROL far away');
   // VIRUS: a barricade; units that break it leave slowed
   s = arena(); S.assign(s, 'SAPPER', B14); S.force(s, 'SAPPER', 'VIRUS'); const v1 = unit(s, 'PATROL', STREET, 0); run1(s);
-  const vseg = Object.keys(s.blocks)[0]; ok(Object.keys(s.blocks).length === 1 && s.blocks[vseg].max === L.VIRUS_WALL[1] && S.mine(s, 'SAPPER').indexOf(vseg) >= 0 && s.noise === 0, 'VIRUS raises one barricade on a street of its zone (' + vseg + ', ' + L.VIRUS_WALL[1] + ' ticks), quiet');
+  const vseg = Object.keys(s.blocks)[0]; ok(Object.keys(s.blocks).length === 1 && s.blocks[vseg].max === L.VIRUS_WALL[1] && S.mine(s, 'SAPPER').indexOf(vseg) >= 0 , 'VIRUS raises one barricade on a street of its zone (' + vseg + ', ' + L.VIRUS_WALL[1] + ' ticks)');
   { const t = arena(); S.assign(t, 'SAPPER', B14); S.force(t, 'SAPPER', 'VIRUS'); t.blocks[STREET] = { dmg: 0, max: 4, src: 'VIRUS', op: 'SAPPER', virus: 1 }; t.once['VSAPPER' + t.squadNext] = 1; const w = unit(t, 'PATROL', STREET, 10); const sp = unit(t, 'SCOUT', 'h4_1', 0); let n = 0; while (t.blocks[STREET] && n++ < 20) run1(t);
     ok(w.virus && w.virus.t > 0 && !sp.virus && logHas(t, /leaves the VIRUS barricade infected/), 'VIRUS: the unit that breaks the barricade leaves infected (slowed ' + L.VIRUS_TICKS + ' ticks), others are not'); const p0 = w.prog; runN(t, 1); ok(w.prog - p0 <= L.RATE * L.SLOW[1] + 1e-9, 'an infected unit walks at x' + L.SLOW[1] + ' speed'); }
   // DELAY: a hidden barricade: the corp nav does not see it, scouts do
@@ -87,19 +87,19 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
     ok(S.routeOf(t2, 17, 'PATROL').join() === '17,22' && S.routeOf(t2, 17, 'SCOUT').join() !== '17,22' && S.routeOf(t2, 17, 'PATROL').join() !== S.routeOf(t2, 17, 'SCOUT').join(), 'a SCOUT sees the hidden barricade and walks around it, a PATROL walks into it'); }
   // BLAST: rubble closes 2 adjacent streets, loud
   s = arena(); S.assign(s, 'SAPPER', B14); S.force(s, 'SAPPER', 'BLAST'); unit(s, 'PATROL', STREET, 0); run1(s); const bl = Object.keys(s.blocks);
-  ok(bl.length === 2 && S.adjacentSegs(bl[0]).indexOf(bl[1]) >= 0 && s.blocks[bl[0]].max === L.BLAST_TICKS[1] && s.noise === L.NOISE_BLOCK, 'BLAST: rubble closes two adjacent streets (' + bl.join(' + ') + ', ' + L.BLAST_TICKS[1] + ' ticks each), loud');
+  ok(bl.length === 2 && S.adjacentSegs(bl[0]).indexOf(bl[1]) >= 0 && s.blocks[bl[0]].max === L.BLAST_TICKS[1] , 'BLAST: rubble closes two adjacent streets (' + bl.join(' + ') + ', ' + L.BLAST_TICKS[1] + ' ticks each)');
   // MARK: allies' effects on the marked unit are doubled
   const pinStop = marked => { const t = arena(); S.assign(t, 'GUNNER', B13); S.force(t, 'GUNNER', 'FOLLOWUP'); const w = unit(t, 'PATROL', STREET, 0); if (marked) w.mark = 4; run1(t); return { t, w }; };
   const m0 = pinStop(false), m1 = pinStop(true); ok(m1.w.stop === 2 * L.PIN[1] - 1 && m0.w.stop === L.PIN[1] - 1 && logHas(m1.t, /MARK doubles FOLLOW-UP/), 'MARK: the allies\' pin on the marked unit lasts double (' + m1.w.stop + ' vs ' + m0.w.stop + ' ticks)');
   s = arena(); S.assign(s, 'HACKER', B14); S.force(s, 'HACKER', 'MARK'); const mk = unit(s, 'PATROL', STREET, 0); run1(s); ok(mk.mark > 0 && logHas(s, /MARK on PATROL/), 'a landed MARK marks the nearest unit on its streets (strength 1: one unit)');
   // JAM: stop a unit N ticks, quiet
-  s = arena(); S.assign(s, 'HACKER', B14); S.force(s, 'HACKER', 'JAM'); const j = unit(s, 'PATROL', STREET, 0); run1(s); ok(j.stop === L.JAM[1] - 1 && s.noise === 0 && j.jamStop === 1, 'JAM stops a unit ' + L.JAM[1] + ' ticks and is quiet');
+  s = arena(); S.assign(s, 'HACKER', B14); S.force(s, 'HACKER', 'JAM'); const j = unit(s, 'PATROL', STREET, 0); run1(s); ok(j.stop === L.JAM[1] - 1 && j.jamStop === 1, 'JAM stops a unit ' + L.JAM[1] + ' ticks');
   // REFLECT: a block repairs as it is hit
   const hit = card => { const t = arena(); if (card) { S.assign(t, 'FIXER', B14); S.force(t, 'FIXER', card); } t.blocks[STREET] = { dmg: 0, max: 20, src: 'X' }; unit(t, 'PATROL', STREET, 10); run1(t); return t.blocks[STREET].dmg; };
   ok(hit('REFLECT') < hit(null) && Math.abs(hit('REFLECT') - (1 - L.REFLECT_REC[1])) < 1e-9 && hit('BULWARK') < hit('REFLECT'), 'REFLECT: the block takes ' + hit('REFLECT') + ' of every 1 hit (rare BULWARK: ' + hit('BULWARK') + '); no wedge: ' + hit(null));
-  // DRAIN: cool noise per tick of stall dealt
-  s = arena(); S.assign(s, 'FIXER', B14); S.force(s, 'FIXER', 'DRAIN'); s.noise = 5; s.blocks[STREET] = { dmg: 0, max: 40, src: 'X' }; unit(s, 'PATROL', STREET, 10); unit(s, 'SCOUT', STREET, 10); runN(s, 4);
-  ok(s.noise < 5 && s.noise >= 1 && logHas(s, /DRAIN/), 'DRAIN: stall dealt on its streets cools the noise (5 -> ' + s.noise + ' in 4 ticks with 2 stalled units)');
+  // DRAIN: every tick of stall dealt in its zone scrubs evidence faster
+  s = arena(); S.assign(s, 'FIXER', B14); S.force(s, 'FIXER', 'DRAIN'); s.blocks[STREET] = { dmg: 0, max: 40, src: 'X' }; unit(s, 'PATROL', STREET, 10); unit(s, 'SCOUT', STREET, 10); runN(s, 4);
+  ok(Math.abs(s.scrubBonus - 4 * 2 * L.DRAIN_EV) < 1e-9 && logHas(s, /DRAIN/) && S.scrubbedAt(s, 100) >= S.scrubbedAt(arena(), 100), 'DRAIN: stall dealt on its streets speeds the scrub (bonus ' + s.scrubBonus.toFixed(2) + ' evidence in 4 ticks with 2 stalled units)');
   // REWIRE: respin one ally's wheel
   const rw = S.starterDecks(); rw.FIXER = ['MEDIC', 'TURRET', 'WALLMODE']; let changed = 0, tried = 0; for (let sd = 1; sd <= 24; sd++) { const t = S.newRaid(sd, rw); tried++; if (t.spins[0].rewire && t.spins[0].rewire.from !== t.spins[0].rewire.to && t.landed[t.spins[0].rewire.target].rewired) changed++; }
   const rwRaid = S.newRaid(2, rw); ok(changed > 0 && rwRaid.log.some(e => e.kind === 'rewire'), 'REWIRE respins one ally wheel at the spin (' + changed + ' of ' + tried + ' deals changed a landed wedge, logged: ' + (rwRaid.log.filter(e => e.kind === 'rewire')[0] || { text: '' }).text + ')');
@@ -126,9 +126,9 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   { const run = fx => { const t = mk(fx ? { SAPPER: B14, FIXER: B13 } : { SAPPER: B14 }, { SAPPER: 'VIRUS', FIXER: 'TURRET' }, t => bar(t, 4)); unit(t, 'PATROL', STREET, 10); runN(t, 4); return t; };
     const w = run(true), n = run(false); ok(w.blocks[STREET] && w.blocks[STREET].regrown && w.blocks[STREET].max === Math.ceil(4 * L.REGROW) && logHas(w, /COMBO REGROW/) && !n.blocks[STREET], 'REGROW: the broken barricade comes back once at ' + w.blocks[STREET].max + ' ticks; alone it stays broken');
     runN(w, 8); ok(!w.blocks[STREET] && w.log.filter(e => /COMBO REGROW/.test(e.text)).length === 1, 'REGROW happens once: the second break stays broken'); }
-  // SILENCER (GUNNER + FIXER): gunfire adds no noise
-  { const run = fx => { const t = mk(fx ? { GUNNER: B13, FIXER: B14 } : { GUNNER: B13 }, { GUNNER: 'HOT', FIXER: 'TURRET' }); unit(t, 'PATROL', STREET, 0); run1(t); return t; };
-    const w = run(true), n = run(false); ok(w.noise === 0 && n.noise === L.NOISE_GUN && logHas(w, /COMBO SILENCER/), 'SILENCER: the gunfire on a shared street adds no noise (' + w.noise + ' vs ' + n.noise + ')'); }
+  // COVER FIRE (GUNNER + FIXER): gunfire on a shared street is stronger
+  { const run = fx => { const t = mk(fx ? { GUNNER: B13, FIXER: B14 } : { GUNNER: B13 }, { GUNNER: 'FOLLOWUP', FIXER: 'TURRET' }); const a = unit(t, 'PATROL', STREET, 0); run1(t); return { t, a }; };
+    const w = run(true), n = run(false); ok(w.a.stop === Math.round(L.PIN[1] * L.COVER_MULT) - 1 && n.a.stop === L.PIN[1] - 1 && logHas(w.t, /COMBO COVER FIRE/) && !logHas(n.t, /COMBO COVER FIRE/), 'COVER FIRE: the pin on a shared street lasts ' + (w.a.stop + 1) + ' ticks instead of ' + (n.a.stop + 1)); }
   // a GLITCH wedge acts as nothing, and combos need both operatives to act
   { const t = mk({ GUNNER: B13, SAPPER: B14 }, { GUNNER: 'FOLLOWUP' }, t => bar(t)); t.landed.SAPPER = { idx: 0, n: 7, card: 'GLITCH', fam: 'GLITCH', cls: 'SAPPER', rar: '-', str: 0, glitch: true }; unit(t, 'PATROL', STREET, 10); run1(t);
     ok(!logHas(t, /COMBO KILL BOX/) && !S.comboOn(t, 'KILLBOX', STREET), 'a dead GLITCH wedge makes no combo'); ok(!S.comboOn(t, 'KILLBOX', STREET) && S.comboOn(mk({ GUNNER: B13, SAPPER: B14 }, { GUNNER: 'HOT', SAPPER: 'VIRUS' }), 'KILLBOX', STREET), 'a combo needs a live wedge on both sides and a street in both zones'); }
@@ -185,9 +185,8 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
     note(); for (let g = 0; g < 3 && s2.phase !== 'done'; g++) { S.resume(s2); note(); }
     b.squads.forEach(q => { S.SQUAD_TYPES.forEach((tp, k) => { if (!seen[q.squad] || seen[q.squad][tp] !== q.types[k]) { match = false; bad = 'deal ' + sd + ' squad ' + q.squad; } }); });
     if (/route|entry|node|seg/i.test(JSON.stringify(b))) noRoutes = false;
-    const ex = S.clone(s2); ex.units.filter(x => x.type === 'RUNNER').forEach((x, i) => { if (x.ct !== b.runners[i]) runnersOk = false; }); }
+  }
   ok(match, 'the briefing lists exactly the types of each squad as it appears (12 deals' + (bad ? ', first mismatch ' + bad : '') + ')'); ok(noRoutes, 'the briefing names unit types per squad and never routes or entries');
-  ok(runnersOk && S.briefing(3).runners.length === L.NOISE_AT.length, 'the noise runners\' types are in the briefing too and match the runners that arrive');
   ok(JSON.stringify(S.briefing(4)) === JSON.stringify(S.briefing(4)) && new Set([1, 2, 3, 4, 5, 6, 7, 8].map(sd => JSON.stringify(S.briefing(sd)))).size >= 6, 'the briefing is seeded by the deal (same deal, same card; different deals differ)');
   ok(S.briefWeight(1, 'HACKER') !== S.briefWeight(1, 'GUNNER') || S.dominant(1) === 'H', 'a drafting player can read which operative counters the briefed units'); }
 
@@ -195,9 +194,9 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
 { const texts = [], push = t => texts.push(String(t));
   Object.keys(S.FAMILIES).forEach(k => push(S.FAMILIES[k].blurb)); Object.keys(S.COMBO_BLURB).forEach(k => push(S.COMBO_BLURB[k])); Object.keys(S.HACK_KINDS).forEach(k => push(S.HACK_KINDS[k])); S.OP_ORDER.forEach(k => push(S.OPS[k].blurb)); Object.keys(S.UT).forEach(k => push(S.UT[k].blurb));
   for (let sd = 1; sd <= 12; sd++) S.playScript(sd, SCRIPT).log.forEach(e => push(e.text));
-  const bad = texts.filter(t => /roadblock|\btrap|my streets|\bprogram|\bstash|\bwipe|street card|\bchip/i.test(t));
+  const bad = texts.filter(t => /roadblock|\btrap|my streets|\bprogram|\bstash|\bwipe|street card|\bchip|noise|\bloud|quiet|runner/i.test(t));
   ok(bad.length === 0, 'no text or log line names a removed tool (roadblock, trap, program, stash, wipe, street cards, "my streets"): ' + texts.length + ' lines read' + (bad.length ? ', first bad: ' + bad[0] : ''));
-  const src = fs.readFileSync(path.join(__dirname, 'wheels_sim.js'), 'utf8'); ok(!/\btraps\b|TRAP_|PIN_COMBO|JAM_AIM|VIRUS_SPREAD|roadblock|my streets/i.test(src) && S.newRaid(1).traps === undefined, 'the sim has no trap state or lever left');
+  const src = fs.readFileSync(path.join(__dirname, 'wheels_sim.js'), 'utf8'); ok(!/\btraps\b|TRAP_|PIN_COMBO|JAM_AIM|VIRUS_SPREAD|roadblock|my streets|noise/i.test(src) && S.newRaid(1).traps === undefined, 'the sim has no trap state or lever left');
   const sapper = id => S.CARDS[id].cls === 'SAPPER'; const sap = ['VIRUS', 'DELAY', 'BLAST'].map(f => { const t = arena(); S.assign(t, 'SAPPER', B14); S.force(t, 'SAPPER', S.CARD_LIST.filter(c => c.fam === f)[0].id); unit(t, 'PATROL', STREET, 0); run1(t); return Object.keys(t.blocks).length; });
   ok(sap.join() === '1,1,2', 'every SAPPER wedge raises a barricade of its own (VIRUS 1, DELAY 1 hidden, BLAST 2 adjacent): ' + sap.join('/'));
   const gun = ['FOLLOWUP', 'HOT', 'AIM', 'MARK', 'JAM'].map(id => { const t = arena(); S.assign(t, S.CARDS[id].cls, B14); S.force(t, S.CARDS[id].cls, id); unit(t, 'PATROL', STREET, 0); run1(t); return Object.keys(t.blocks).length + (t.firedLog.length ? 0 : 99); });
@@ -217,7 +216,7 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   { let diff = 0; for (let sd = 1; sd <= 12; sd++) { const a = S.newRaid(sd, undefined, { hacks: H('SCRAMBLE', 'GUNNER') }), before = a.landed.GUNNER.card; S.begin(a); if (a.landed.GUNNER.card !== before) diff++; }
     ok(diff > 0, 'SCRAMBLE: the wheel respins when you press Run, so the wedge you saw is not the one that acts (' + diff + ' of 12 deals changed)'); }
   { const a = S.newRaid(4, undefined, { hacks: H('FREEZE', 'SAPPER', 1) }), c0 = a.landed.SAPPER.card; S.resume(a); ok(a.landed.SAPPER.card === c0 && S.newRaid(4, undefined, { hacks: [[], []] }).landed.SAPPER !== undefined, 'FREEZE: the wheel does not spin, it keeps last pause\'s wedge (' + c0 + ')'); }
-  { const g = arena(); S.assign(g, 'GUNNER', B14); g.landed.GUNNER = { idx: 6, n: 7, card: 'GLITCH', fam: 'GLITCH', cls: 'GUNNER', rar: '-', str: 0, glitch: true }; unit(g, 'PATROL', STREET, 0); runN(g, 3); ok(g.firedLog.length === 0 && g.noise === 0, 'a GLITCH wedge does nothing'); }
+  { const g = arena(); S.assign(g, 'GUNNER', B14); g.landed.GUNNER = { idx: 6, n: 7, card: 'GLITCH', fam: 'GLITCH', cls: 'GUNNER', rar: '-', str: 0, glitch: true }; unit(g, 'PATROL', STREET, 0); runN(g, 3); ok(g.firedLog.length === 0 && g.scrubBonus === 0, 'a GLITCH wedge does nothing'); }
   // each of the six changes the outcome in some test
   const SC = SCRIPT, base = sd => S.playScript(sd, SC, undefined, { hacks: [[], [], []] }), res = r => JSON.stringify(r.result) + JSON.stringify(r.landedFinal || '');
   S.HACK_ALL.forEach(kind => { let hit = null; for (let sd = 1; sd <= 12 && !hit; sd++) { const b = base(sd); S.OP_ORDER.forEach(op => { if (hit) return; const h = S.playScript(sd, SC, undefined, { hacks: H(kind, op, 1) }); if (Math.abs(h.result.tick - b.result.tick) >= 3) hit = { sd, op, a: b.result, b: h.result }; }); }
@@ -312,5 +311,7 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   ok(!err, 'page handlers ran with no errors');
 }
 
+require('./check_variants.js')({ S, ok, fs, path, vm, digest, logHas });
 if (LOG) S.playScript(3, SCRIPT).log.forEach(e => console.log('t' + e.tick + ' ' + e.text));
+S.setVariant('V1');
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall checks passed'); process.exit(fails ? 1 : 0);
