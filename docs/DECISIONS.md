@@ -20549,3 +20549,14 @@ board with funnel tools, and placement freedom.
   get to fun with this?" My proposal (sheet 16): raid turns built like netrun turns (a hand of cards from the
   operatives' decks, energy, many plays per pause) and several ways to win (hold until the scrub ends, rout the corp,
   burn its uplink) instead of only losing less.
+- Designer on sheet 16: "Your defaults." Then reconsidered: mixed feelings on cards with a raid and a netrun purpose,
+  "Dont want the full set of cards showing up. Still like the operative wheel as its deck of cards. Wondering if we
+  just need ways to make the decks strengths and synergies manifest. Agree the spin and deal with it sucks."
+  Spitballed the HQ health wheel as a global raid wheel; "Dont think we have found the solution yet." New concept:
+  concentric wheels, a corp core wheel in the center and rings of operative decks around it; the rings spin at
+  different speeds and swap places; each ring sits on an installation type (ATTACK / DEFEND / STATUS / HEAL), so class
+  is decoupled from installation type; nudge points then rotate all rings together, choosing which radial combo the
+  needle reads (our four effects plus what the corp gains). No operative placement: place N installations of any type
+  (N = sum of operative levels), limited type changes (about 1 per round); each installation type behaves per the
+  wedge its ring shows. Asked: "Is there variety and strategy to be had?" Mock L (hand of cards) not built; sheet 17
+  asked for mock M (concentric wheels).
