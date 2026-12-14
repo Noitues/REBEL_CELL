@@ -3,7 +3,8 @@
 <style>
   body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
   #wrap { display: flex; gap: 14px; padding: 10px; flex-wrap: wrap; align-items: flex-start; }
-  #left { width: 800px; max-width: 100%; } #right { width: 640px; max-width: 100%; }
+  #left { flex: 1 1 520px; max-width: 800px; } #right { flex: 1 1 420px; max-width: 640px; }
+  #board svg, #wheel svg { width: 100%; height: auto; }
   #banner { padding: 8px 10px; font-weight: 700; border-radius: 4px; margin-bottom: 6px; }
   #banner.setup { background: #2a2a14; color: #ffe08a; } #banner.plan { background: #17304a; color: #8fd0ff; } #banner.run { background: #4a2a12; color: #ffb066; } #banner.won { background: #123a22; color: #8fe0a8; } #banner.lost { background: #4a1818; color: #ff9d9d; }
   #msg { min-height: 36px; color: #ffd23c; margin: 4px 0; } #msg.bad { color: #ff7a7a; }
