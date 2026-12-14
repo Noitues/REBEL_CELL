@@ -20538,3 +20538,8 @@ board with funnel tools, and placement freedom.
   size/scale needs to be more. Can you self-iterate a few subdesigns for larger area, different number of simultaneous
   raid paths, etc". Default I set: noise is cut from mock K (the designer can bring it back). Round 4 (five scale
   variants with a picker and per-variant bot reports) briefed in MOCKS.md.
+- Mock K round 4 built and republished (same link): noise cut (DRAIN now speeds the scrub, SILENCER became COVER
+  FIRE), variants V1-V5 on a picker. Bot table (evidence lost, random / smart / best, gap = random - smart): V1 6.4 /
+  1.7 / 1.4 gap 4.8; V2 big 6.7 / 2.0 / 1.3 gap 4.7; V3 two fronts 6.8 / 3.0 / 1.2 gap 3.8; V4 two caches 6.8 / 2.3 /
+  2.3 gap 4.5; V5 long 6.3 / 3.0 / 2.7 gap 3.3 (V2-V5 on 3-6 deals only, rough). Finding: a bigger map does not make
+  the choices deeper by this measure; the lightness is more likely the per-pause decision (moving tokens) than size.
