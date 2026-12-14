@@ -294,6 +294,27 @@ reels: at each pause pick 1 of 3 upgrade offers drawn from the operatives' decks
 installation type, stacking; the corp gains a visible buff each pause. Built after N so the two can be compared ("I
 don't know if the slot machine effects AND the roguelike builds need to coexist").
 
+
+### Mock O build brief (2026-12-14, after mock N landed)
+Folder tools/proto_web/raid_mock_rogue/. Copy mock N's five files (rogue_sim.js, index.html, check.js, bal.js,
+README.md) and keep the SAME map, squads, entries one pause ahead, barricades rerouting, EMP on the densest 2x2, win
+paths (HOLD / ROUT / UPLINK), counter cycle, six combos with blurbs, win banners, "Last run" report and the no-preview
+rule. Change only:
+1. No reels, hold or nudge. Each pause shows 3 upgrade offers; pick 1. An offer = one family from an operative's deck
+   (GUNNER FOLLOW-UP/HOT/AIM, SAPPER VIRUS/DELAY/BLAST, HACKER MARK/JAM/HAYWIRE, FIXER REFLECT/DRAIN/REWIRE) with a
+   rarity C/U/R (R rarer, stronger), shown on the installation type it goes to (N's operative-to-type mapping).
+   Seeded RNG, ties by id.
+2. Picks persist for the raid and stack (cap 3 per family per type). A combo fires when both signature families are
+   owned on types whose installations cover a shared street. The point: build a synergy over 4-5 picks.
+3. One reroll per raid; or skip a pick for +1 installation type change.
+4. The corp gains one visible buff per pause from N's corp pool, announced one pause ahead; buffs stack.
+5. A build panel: owned upgrades per type with stacks; combos live or one piece away.
+Targets (bal.js, 24 deals, random / greedy / smart): random under 15%, smart 50-90%, each win path at least 15% of
+smart's wins, smart's pick differs from the highest-rarity offer in most pauses, installation spread reported; a
+documented bot-only lapse if an oracle wins 100%. check.js: same result twice from fixed inputs, stub-DOM smoke click
+of every handler, deterministic offers per seed, stack cap, combos only on a shared street, reroll single-use;
+onmousedown board handlers, hover never rebuilds the SVG. Wide screens: map and offer/build panel side by side.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
