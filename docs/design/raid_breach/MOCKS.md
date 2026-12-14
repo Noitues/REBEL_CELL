@@ -232,6 +232,38 @@ different number of simultaneous raid paths, etc")
   good answers), combos fired per raid, extra loss per corp hack, briefing gain. Each variant should reach: random 6+,
   smart 1-3, best 0 in some deals, and a smart-minus-random gap at least as wide as V1's.
 
+## Mock M: Concentric Wheels (`tools/proto_web/raid_mock_rings/`) (designer concept, sheets 16 + 17 all defaults, 2026-12-13)
+Start from `raid_mock_wheels` variant V2 (big district, 4 entries, typed corp units with the counter cycle, the
+briefing, auto scrub, no noise, no planning previews, mousedown handlers, hover that never rebuilds the SVG, zone bands).
+- **The wheel:** a corp core wheel in the center and four rings around it, one per active operative (crew of 4),
+  each ring = that operative's deck laid on 12 slots in deck order, repeating (a 6-card deck fills each card twice:
+  thin decks repeat their best cards). Real family names from `export_fourwedge/data/families.json`; rarity = strength.
+- **Rings sit on installation types:** each ring currently covers one of ATTACK / DEFEND / STATUS / HEAL (class no
+  longer fixes the type). Drawn as labeled rings around the core; a fixed needle line reads one wedge per ring + the core.
+- **Each pause (4 pauses):** the rings spin at different speeds and swap which type they sit on (seeded, then shown:
+  random, then known). Then NUDGES: 2 per pause, +1 for each AIM-family wedge on the needle line; a nudge turns ALL
+  rings one slot together (either way), so you choose which radial line to read. The needle readout shows big: the
+  four type effects and the corp gain.
+- **What a card does (Q1 A):** its family's single raid effect (reuse mock K's 12 family effects; SAPPER families still
+  raise barricades), carried by every installation of the type its ring sits on. Rarity sets strength; the counter
+  cycle vs the unit's type gives x2 / x0.5.
+- **Corp core ring:** 12 wedges of corp gains for the round the needle reads: REINFORCE (an extra unit), ARMOR (next
+  squad takes half), HACK (one installation type is offline this round), RUSH (faster this round), SIGHT (sees
+  through hidden barricades and spoofs), and a few quiet wedges. Choosing a line = our four effects vs this gain.
+- **Installations, no operative placement:** before pause 1, place N installations (N = sum of operative levels,
+  levels start at 2 each, so 8) on rooftops; each acts on the 4 streets around it (its zone band) with its type's
+  effect. One type change per pause (convert one installation).
+- **Three ways to win (sheet 16 Q2 A):** HOLD (the scrub finishes before the first arrival; zero loss), ROUT (a corp
+  will meter drops with every tick of stall dealt; at 0 the squads pull back), BURN THE UPLINK (a corp command van
+  parks on the map; installations whose zone touches it hit it each tick, HACKER families x2; destroyed = raid
+  called off). Otherwise the first arrival loses the unscrubbed evidence. Show all three meters.
+- **Combos:** mock K's six pair combos, firing where two installations of different types share a street and the
+  families they carry form that class pair.
+- **Draft after the raid** (keep from K): take 1 of 3 or remove a card for any operative, raid again on the same seed.
+- Bots: random / greedy / smart (smart searches nudges, placement and type changes). Report win rate by path. Targets:
+  random wins under 15%; smart wins 50-80%; each of the three paths is smart's win path in at least 15% of its wins
+  (many ways to succeed); best-nudge vs worst-nudge choice changes the result in most pauses (the choice matters).
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

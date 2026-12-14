@@ -20560,3 +20560,8 @@ board with funnel tools, and placement freedom.
   (N = sum of operative levels), limited type changes (about 1 per round); each installation type behaves per the
   wedge its ring shows. Asked: "Is there variety and strategy to be had?" Mock L (hand of cards) not built; sheet 17
   asked for mock M (concentric wheels).
+- Sheet 17, designer: "All your defaults": a card's family has one raid effect and its ring picks which installation
+  type carries it; rings spin at different speeds and swap types, then stop; 2 nudges per pause plus 1 per AIM-family
+  wedge on the needle line; the corp core wedge on the needle line is what the corp gains that round; installations =
+  sum of operative levels (about 8); 1 type change per pause; V2's big district. Sheet 16's win paths (hold, rout,
+  uplink) carried into mock M. Brief: MOCKS.md "Mock M".
