@@ -209,8 +209,8 @@ wheels to do a variety of effects")
    or FROZEN wheel; it does respin a FORCEd or CORRUPTed result).
 2. **Corp units by type (the counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND):** each corp unit carries a type
    icon; a wedge of the type that beats it works double on it, a wedge of the type it beats works half. E.g. an
-   armored DEFEND unit shrugs off GUNNER suppression and falls to... the type that beats DEFEND. Shown on the unit and
-   in the recap.
+   armored DEFEND unit shrugs off GUNNER (ATTACK) suppression and falls to HACKER (STATUS) jams. Shown on the unit
+   and in the recap.
 3. **Corp briefing:** before the raid, a card lists which unit types are coming per squad (not routes). In the real
    game it is known during the netrun that precedes the raid, so the player drafts for it; the mock shows it on the
    draft screen too.
