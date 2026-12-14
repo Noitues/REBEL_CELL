@@ -20543,3 +20543,9 @@ board with funnel tools, and placement freedom.
   1.7 / 1.4 gap 4.8; V2 big 6.7 / 2.0 / 1.3 gap 4.7; V3 two fronts 6.8 / 3.0 / 1.2 gap 3.8; V4 two caches 6.8 / 2.3 /
   2.3 gap 4.5; V5 long 6.3 / 3.0 / 2.7 gap 3.3 (V2-V5 on 3-6 deals only, rough). Finding: a bigger map does not make
   the choices deeper by this measure; the lightness is more likely the per-pause decision (moving tokens) than size.
+- Designer on the variants: "1. Bigger map is better"; "2. I am still not getting...fun out of it. I think the issue
+  is the lack of viable options to success, or rather to choose the least amount of bad to mitigate. In netrun combat,
+  i feel like there are many options per turn and likely can achieve success in many ways. Its fun"; "3. Now how do we
+  get to fun with this?" My proposal (sheet 16): raid turns built like netrun turns (a hand of cards from the
+  operatives' decks, energy, many plays per pause) and several ways to win (hold until the scrub ends, rout the corp,
+  burn its uplink) instead of only losing less.
