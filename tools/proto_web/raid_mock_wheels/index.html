@@ -24,11 +24,14 @@
   .cd { padding: 1px 4px; margin: 1px 0; border-left: 3px solid #3a4660; background: #1a2232; font-size: 11px; cursor: pointer; } .cd.offer { background: #1d2c1d; border-left-color: #6fe08a; }
   .cd.C { opacity: .8; } .cd.R { font-weight: 700; }
   .hk { display: inline-block; background: #3a1010; color: #ff9d9d; border: 1px solid #ff5555; border-radius: 3px; font-size: 10px; padding: 0 4px; margin: 1px 0; } .hk.blk { background: #10301a; color: #8fe0a8; border-color: #6fe08a; text-decoration: line-through; }
+  .whw { width: 276px; } .rs { margin: 1px 0 3px 2px; font-size: 11px; } .rbtn { display: inline-block; border: 1px solid #3a4660; border-radius: 3px; padding: 1px 7px; cursor: pointer; background: #1d2636; color: #ffd23c; } .rbtn.off { color: #6b7488; cursor: default; background: #141a26; } .rs small { margin-left: 4px; }
+  #brief { border: 1px solid #4a3a1a; background: #18140a; border-radius: 4px; padding: 5px 8px; margin: 4px 0; font-size: 12px; } #brief b.t, .tchip { display: inline-block; border-radius: 3px; padding: 0 5px; margin: 0 2px; font-weight: 700; color: #0b0e14; font-size: 11px; }
   #legend, #hacks, #recap { font-size: 12px; margin-top: 6px; } #legend div { margin: 1px 0; } #legend b { color: #ffd23c; } #recap { color: #b8c4dc; }
 </style></head><body>
 <div id="wrap">
   <div id="left">
     <div id="banner" class="plan"></div>
+    <div id="brief"></div>
     <div id="scrub"></div>
     <div id="board"></div>
     <div id="msg"></div><div id="tip"></div>
@@ -89,6 +92,15 @@ function routeLines() {
   if (raid.phase === 'plan') planRoutes = { raid: raid, key: raid.squadNext, lines: out };
   return out;
 }
+/** The corp type icon: ATTACK triangle, DEFEND square, HEAL cross, STATUS diamond, in the color of the operative type that carries it. */
+function typeShape(ct, x, y, r) {
+  var c = OCOL[ct], a = 'fill="' + c + '" stroke="#0b0e14" stroke-width="1"';
+  if (ct === 'A') return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + (y + r) + ' ' + (x - r) + ',' + (y + r) + '"/>';
+  if (ct === 'D') return '<rect ' + a + ' x="' + (x - r * 0.85) + '" y="' + (y - r * 0.85) + '" width="' + (r * 1.7) + '" height="' + (r * 1.7) + '"/>';
+  if (ct === 'H') return '<path ' + a + ' d="M' + (x - r * 0.35) + ',' + (y - r) + ' h' + (r * 0.7) + ' v' + (r * 0.65) + ' h' + (r * 0.65) + ' v' + (r * 0.7) + ' h' + (-r * 0.65) + ' v' + (r * 0.65) + ' h' + (-r * 0.7) + ' v' + (-r * 0.65) + ' h' + (-r * 0.65) + ' v' + (-r * 0.7) + ' h' + (r * 0.65) + ' z"/>';
+  return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + y + ' ' + x + ',' + (y + r) + ' ' + (x - r) + ',' + y + '"/>';
+}
+function tchip(ct) { return '<span class="tchip" style="background:' + OCOL[ct] + '">' + GA.TYPE_NAME[ct] + '</span>'; }
 function opOn(bi) { for (var k in raid.ops) if (raid.ops[k] === bi) return k; return null; }
 function drawBoard() {
   var S = PAD * 2 + CELL * 4, s = '<svg width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '">', bi, k, bw = CELL - 32;
@@ -105,7 +117,7 @@ function drawBoard() {
   GA.SEGS.forEach(function (sg) { var a = sg.a, b = sg.b, inf = GA.segInfo(raid, sg.id), st = raid.blocks[sg.id] ? '#7a3a1e' : '#39414f';
     s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="' + st + '" stroke-width="' + (sg.alley ? 12 : 22) + '" stroke-linecap="butt"/>';
     if (sg.alley) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#566178" stroke-width="1" stroke-dasharray="3 3"/>';
-    GA.OP_ORDER.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = (q - 1.5) * 4; s += '<line x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + opColor(o) + '" stroke-width="3" stroke-opacity="0.8" pointer-events="none"/>'; } });
+    GA.OP_ORDER.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = (q - 1.5) * 3; s += '<line class="band" x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + opColor(o) + '" stroke-width="12" stroke-opacity="0.4" stroke-linecap="round" pointer-events="none"/>'; } });
     if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
   for (bi = 0; bi < 16; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
   for (k = 0; k < 3; k++) { var e = GA.ENTRIES[k]; s += '<text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ff7a5c">CORP ' + (k + 1) + '</text><circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="8" fill="#ff7a5c"/>'; }
@@ -118,9 +130,9 @@ function drawBoard() {
     if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
     if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
     s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : q < (inf.block ? 1 : 0) ? '#ff9d5c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
-  if (raid.phase === 'plan') { var bq = {}; GA.overlaps(raid).forEach(function (o) { var m = segMid(o.seg), q = bq[o.seg] = (bq[o.seg] || 0) + 1; s += '<g pointer-events="none" class="badge"><rect x="' + (m.x - 40) + '" y="' + (m.y - 8 + (q - 1) * 16) + '" width="80" height="14" rx="7" fill="#2a2208" stroke="#ffd23c" stroke-width="2"/><text x="' + m.x + '" y="' + (m.y + 3 + (q - 1) * 16) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd23c">' + esc(o.name) + '</text></g>'; }); }
+  if (raid.phase === 'plan') { var bq = {}; GA.overlaps(raid).forEach(function (o) { var m = segMid(o.seg), q = bq[o.seg] = (bq[o.seg] || 0) + 1, dy = (q - 1) * 15 - 0; s += '<g pointer-events="none" class="badge" transform="translate(' + m.x + ',' + m.y + ')' + (m.vert ? ' rotate(-90)' : '') + '"><rect x="-40" y="' + (-7 + dy) + '" width="80" height="14" rx="7" fill="#2a2208" stroke="#ffd23c" stroke-width="2"/><text x="0" y="' + (4 + dy) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd23c">' + esc(o.name) + '</text></g>'; }); }
   GA.liveUnits(raid).forEach(function (u) { var p = unitXY(u), col = UCOL[u.type], off = ((u.id % 3) - 1) * 5, tag = u.stop > 0 ? (u.pinned ? 'PIN ' : 'STOP ') + u.stop : (u.stall ? 'wait ' + u.stall : ''); if (u.mark > 0) tag += ' MARK'; if (u.virus && u.virus.t > 0) tag += ' VIRUS';
-    s += '<g onmousedown="unitClick(' + u.id + ')"><circle cx="' + (p.x + off) + '" cy="' + (p.y + off) + '" r="10" fill="#0b0e14" stroke="' + col + '" stroke-width="3"' + (u.stop > 0 ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + (p.x + off) + '" y="' + (p.y + off + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + u.type[0] + '</text>' + (tag ? '<text x="' + (p.x + off + 14) + '" y="' + (p.y + off - 8) + '" font-size="10" fill="#ff9d5c">' + tag + '</text>' : '') + '</g>'; });
+    s += '<g onmousedown="unitClick(' + u.id + ')"><circle cx="' + (p.x + off) + '" cy="' + (p.y + off) + '" r="10" fill="#0b0e14" stroke="' + col + '" stroke-width="3"' + (u.stop > 0 ? ' stroke-dasharray="3 2"' : '') + '/><text x="' + (p.x + off) + '" y="' + (p.y + off + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + u.type[0] + '</text>' + (u.ct ? '<g><title>' + GA.TYPE_NAME[u.ct] + ' unit</title>' + typeShape(u.ct, p.x + off + 11, p.y + off - 11, 6) + '</g>' : '') + (tag ? '<text x="' + (p.x + off + 14) + '" y="' + (p.y + off - 8) + '" font-size="10" fill="#ff9d5c">' + tag + '</text>' : '') + '</g>'; });
   return s + '</svg>';
 }
 /** One operative's wheel as a pie of card names; the landed wedge is outlined in gold. Color = class, opacity = rarity. */
@@ -144,12 +156,18 @@ function hackBadges(op) {
   raid.hackLog.forEach(function (h) { if (h.op !== op || h.pause !== pk) return; s += '<span class="hk' + (h.blocked ? ' blk' : '') + '" title="' + esc(GA.HACK_KINDS[h.kind]) + '">' + (h.blocked ? 'BLOCKED ' : 'HACK ') + h.kind + (h.note && !h.blocked ? ' (' + esc(h.note) + ')' : '') + '</span> '; });
   return s;
 }
+/** The respin token of a wheel: one per operative per raid. A mousedown span (never a button), refused with the reason on a LOCKed or FROZEN wheel. */
+function respinRow(op) {
+  var why = GA.canRespin(raid, op), spent = !raid.token[op];
+  return '<div class="rs"><span class="rbtn' + (why ? ' off' : '') + '" onmousedown="respinWheel(\'' + op + '\')" title="' + esc(why || 'Respin this wheel once this raid') + '">' + (spent ? 'respin token spent' : 'Respin (1 token)') + '</span>' + (why && !spent && raid.phase === 'plan' ? '<small>' + (raid.frozen[op] === raid.squadNext ? 'FROZEN: no respin' : 'LOCKED: no respin') + '</small>' : '') + '</div>';
+}
+function respinWheel(op) { var m = GA.respin(raid, op); say(m || op + ' respins: the wheel landed ' + (raid.landed[op] ? raid.landed[op].card : 'nothing') + '. The token is spent for this raid.', !!m); render(); }
 function drawWheels() {
   var s = '';
   GA.OP_ORDER.forEach(function (op) {
     var w = raid.landed[op], b = raid.ops[op], fam = w ? (GA.FAMILIES[w.fam] || { blurb: 'a dead wedge: the corp hacked this slot, nothing happens' }) : null;
-    s += '<div class="wh' + (selOp === op ? ' sel' : '') + '" onmousedown="opClick(\'' + op + '\')"><div style="display:flex;gap:6px"><div>' + pie(op) + '</div><div><b style="color:' + opColor(op) + '">' + op + '</b> <small style="display:inline">' + GA.TYPE_NAME[GA.OPS[op].type] + '</small><small>' + (b === null ? 'no rooftop yet' : 'rooftop r' + Math.floor(b / 4) + ' c' + (b % 4)) + ' | ' + GA.wheelOf(raid, op).length + ' wedges' + (raid.lock[op] === raid.squadNext ? ' | LOCKED this pause' : '') + '</small>' + hackBadges(op);
-    s += (w ? '<div class="land">LANDED ' + esc(w.card) + (w.glitch ? ' (dead wedge)' : ' (' + w.fam + ', ' + (w.rar === 'C' ? 'common' : w.rar === 'U' ? 'uncommon' : 'rare') + ', strength ' + w.str + ')') + (w.rewired ? ' [respun by ' + esc(w.rewired.by) + ']' : '') + '</div><small>' + esc(fam.blurb) + '</small>' : '<div class="land">nothing landed</div>') + '</div></div></div>';
+    s += '<div class="whw"><div class="wh' + (selOp === op ? ' sel' : '') + '" onmousedown="opClick(\'' + op + '\')"><div style="display:flex;gap:6px"><div>' + pie(op) + '</div><div><b style="color:' + opColor(op) + '">' + op + '</b> <small style="display:inline">' + GA.TYPE_NAME[GA.OPS[op].type] + '</small><small>' + (b === null ? 'no rooftop yet' : 'rooftop r' + Math.floor(b / 4) + ' c' + (b % 4)) + ' | ' + GA.wheelOf(raid, op).length + ' wedges' + (raid.lock[op] === raid.squadNext ? ' | LOCKED this pause' : '') + '</small>' + hackBadges(op);
+    s += (w ? '<div class="land">LANDED ' + esc(w.card) + (w.glitch ? ' (dead wedge)' : ' (' + w.fam + ', ' + (w.rar === 'C' ? 'common' : w.rar === 'U' ? 'uncommon' : 'rare') + ', strength ' + w.str + ')') + (w.rewired ? ' [respun by ' + esc(w.rewired.by) + ']' : '') + '</div><small>' + esc(fam.blurb) + '</small>' : '<div class="land">nothing landed</div>') + '</div></div></div>' + respinRow(op) + '</div>';
   });
   return s;
 }
@@ -157,8 +175,17 @@ function drawPicker() {
   if (selOp === null) return '<small>Pick an operative (then a rooftop on the board). Each acts on its zone (the streets around its block) with the wedge that landed.</small>';
   return '<b style="color:' + opColor(selOp) + '">' + selOp + '</b> <small>' + esc(GA.OPS[selOp].blurb) + ' Click a block rooftop on the board to stand it there.</small>';
 }
+/** The corp briefing card: the unit types coming per squad (never routes or entries), and what each operative does against them. Known from the netrun before the raid. */
+function drawBrief() {
+  var b = GA.briefing(raid.seed), s = '<b>Corp briefing</b> <small>(from the netrun before the raid: the unit types in each squad)</small><br>';
+  b.squads.forEach(function (q) { s += 'Squad ' + q.squad + ' (tick ' + LV.SQUAD_AT[q.squad - 1] + '): ' + q.types.map(tchip).join('') + '<br>'; });
+  s += 'Extra noise runners: ' + b.runners.map(tchip).join('') + '<br><small>Counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND: a wedge of the type that beats a unit works x' + LV.COUNTER_X + ' on it, of the type it beats x' + LV.COUNTER_HALF + '. ';
+  s += GA.OP_ORDER.map(function (o) { var t = GA.OPS[o].type; return o + ' (' + GA.TYPE_NAME[t] + ') x' + LV.COUNTER_X + ' on ' + GA.TYPE_NAME[GA.BEATS[t]] + ', x' + LV.COUNTER_HALF + ' on ' + GA.TYPE_NAME[Object.keys(GA.BEATS).filter(function (k) { return GA.BEATS[k] === t; })[0]]; }).join('; ') + '.</small>';
+  return s;
+}
 function drawInfo() {
   var s = ''; GA.SQUAD_TYPES.concat(['RUNNER']).forEach(function (t) { s += '<span style="color:' + UCOL[t] + '"><b>' + t + '</b></span> <small>' + GA.UT[t].blurb + '</small><br>'; });
+  s += '<small>Each unit also carries a corp type icon (' + GA.TYPE_LETTERS.map(function (c) { return tchip(c); }).join('') + ') that sets how hard each wedge hits it.</small><br>';
   return s + '<small>Squads appear at ticks ' + LV.SQUAD_AT.join(', ') + ' and the wheels spin then. The lines on the board are the corp routes as of the pause start. Everything stalls; nobody dies except to a rare HAYWIRE.</small>';
 }
 function drawLegend() {
@@ -175,12 +202,12 @@ function drawHacks() {
 }
 function drawRecap() {
   var r = raid.recaps[raid.recaps.length - 1]; if (!r) return '<small>Nothing yet: it shows after the first run.</small>';
-  return 'To tick ' + r.tick + ': ' + GA.OP_ORDER.map(function (o) { var x = r.rec[o]; return '<span style="color:' + opColor(o) + '"><b>' + o + '</b></span> stalled ' + x.stall + ' ticks' + (x.combos.length ? ', combos: ' + esc(x.combos.join(', ')) : ', no combo'); }).join('<br>');
+  return 'To tick ' + r.tick + ': ' + GA.OP_ORDER.map(function (o) { var x = r.rec[o]; return '<span style="color:' + opColor(o) + '"><b>' + o + '</b></span> stalled ' + x.stall + ' ticks' + (x.dbl || x.half ? ' (counter: x' + LV.COUNTER_X + ' on ' + x.dbl + ' unit(s), x' + LV.COUNTER_HALF + ' on ' + x.half + ')' : '') + (x.combos.length ? ', combos: ' + esc(x.combos.join(', ')) : ', no combo'); }).join('<br>');
 }
 function drawDraft() {
   if (raid.phase !== 'done') return '';
   if (!draft) { preDraft = cloneDecks(decks); draft = GA.newDraft(seed, round); }
-  var s = '<h4 style="margin-top:0">Draft <small>(' + draft.actions + ' action(s) left: take 1 of 3 cards into a wheel, or remove one card. Thinning makes the good wedges land more often.)</small></h4>';
+  var s = '<div id="brief2" style="border:1px solid #4a3a1a;background:#18140a;border-radius:4px;padding:5px 8px;margin-bottom:6px;font-size:12px">' + drawBrief() + '</div><h4 style="margin-top:0">Draft <small>(' + draft.actions + ' action(s) left: take 1 of 3 cards into a wheel, or remove one card. Thinning makes the good wedges land more often.)</small></h4>';
   GA.OP_ORDER.forEach(function (op) {
     s += '<div class="dk"><b style="color:' + opColor(op) + '">' + op + '</b> <small>' + decks[op].length + ' wedges</small>';
     decks[op].forEach(function (id, i) { var c = GA.CARDS[id]; s += '<div class="cd ' + c.rar + '" onmousedown="removeCard(\'' + op + '\',' + i + ')" title="' + esc(c.fam + ': ' + GA.FAMILIES[c.fam].blurb + ' (click to remove)') + '">x ' + esc(id) + ' <small>' + c.fam + ' ' + c.str + '</small></div>'; });
@@ -195,7 +222,7 @@ function render() {
   if (raid.phase === 'plan') { b.className = 'plan'; b.textContent = 'PAUSED at tick ' + raid.tick + ': pause ' + raid.squadNext + ' of ' + LV.SQUAD_AT.length + '. The wheels have spun. Place your operatives, then Run.'; }
   else if (raid.phase === 'run') { b.className = 'run'; b.textContent = 'RUNNING, tick ' + raid.tick + '. The next squad (and the next spin) at tick ' + (raid.squadNext < LV.SQUAD_AT.length ? LV.SQUAD_AT[raid.squadNext] : 'never') + '.'; }
   else { var r = raid.result; b.className = 'done'; b.textContent = (r.kind === 'arrive' ? 'THE CORP ARRIVED at tick ' + r.tick + ': ' + r.lost + ' evidence unscrubbed comes off integrity.' : 'NO ONE ARRIVED: the scrub finished, no evidence lost.') + ' Draft below, then Raid again.'; }
-  document.getElementById('scrub').innerHTML = drawScrub(); document.getElementById('board').innerHTML = drawBoard();
+  document.getElementById('brief').innerHTML = drawBrief(); document.getElementById('scrub').innerHTML = drawScrub(); document.getElementById('board').innerHTML = drawBoard();
   document.getElementById('wheels').innerHTML = drawWheels(); document.getElementById('picker').innerHTML = drawPicker(); document.getElementById('info').innerHTML = drawInfo(); document.getElementById('legend').innerHTML = drawLegend(); document.getElementById('hacks').innerHTML = drawHacks(); document.getElementById('recap').innerHTML = drawRecap();
   document.getElementById('draft').innerHTML = drawDraft();
   var m = document.getElementById('msg'); m.className = msgBad ? 'bad' : ''; m.textContent = msg;

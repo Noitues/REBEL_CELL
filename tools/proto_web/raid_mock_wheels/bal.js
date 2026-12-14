@@ -25,11 +25,14 @@ function seedRoofs(s, rnd) {
 }
 function sweeps(s, rnd, n) { let any = false; for (let k = 0; k < n; k++) { let ch = false; (rnd ? shuffle(S.OP_ORDER, rnd) : S.OP_ORDER).forEach(op => { if (bestRoof(s, op)) ch = true; }); if (!ch) break; any = true; } return any; }
 
+/** The respin token: spend it on a dead or common wedge (never on a LOCKed or FROZEN wheel: the sim refuses). */
+function spendTokens(s) { S.OP_ORDER.forEach(op => { const w = s.landed[op]; if (w && (w.glitch || w.str <= RESPIN_BELOW) && !S.canRespin(s, op)) S.respin(s, op); }); }
+const RESPIN_BELOW = 1;
 const BOTS = {
   random(s, rnd) { const blocks = shuffle(Array.from({ length: 16 }, (_, i) => i), rnd); S.OP_ORDER.forEach((op, i) => S.assign(s, op, blocks[i])); },
   greedy(s) { seedRoofs(s); },                                  // the busiest rooftops, nothing smarter
-  smart(s) { seedRoofs(s); sweeps(s, null, 3); },               // busy rooftops, then each operative tries every rooftop until nothing improves
-  variant(s, rnd) { seedRoofs(s, rnd); sweeps(s, rnd, 3); }     // randomized start and order: the "best found" family
+  smart(s) { spendTokens(s); seedRoofs(s); sweeps(s, null, 3); },               // busy rooftops, then each operative tries every rooftop until nothing improves
+  variant(s, rnd) { spendTokens(s); seedRoofs(s, rnd); sweeps(s, rnd, 3); }     // randomized start and order: the "best found" family
 };
 function playBot(name, seed, variant, decks) {
   const s = S.newRaid(seed, decks), rnd = rngOf(seed * 7 + (variant || 0) * 131 + 1);
@@ -53,6 +56,27 @@ function draftDecks(trainSeeds, round) {
   return decks;
 }
 
+/** The draft the player makes for one deal: DRAFT_ROUNDS rounds of 'take 1 of the 3 offered cards' (the deal's real offers), each action picked by trial raids with the greedy bot on the given training deals.
+ *  A player who read the briefing trains on deals with the SAME dominant corp type as this deal's briefing; a blind player trains on deals of mixed types. Never the deal it is scored on. */
+const DRAFT_ROUNDS = 2, TRAIN_N = 4;
+function draftTrained(seed, trainSeeds) {
+  const decks = S.starterDecks(), score = d => trainSeeds.reduce((a, sd) => a + playBot('greedy', sd, 0, d).lost, 0);
+  for (let round = 0; round < DRAFT_ROUNDS; round++) {
+    const dr = S.newDraft(seed, round);
+    while (dr.actions > 0) {
+      let pick = null, bv = score(decks);
+      S.OP_ORDER.forEach(op => dr.offers[op].forEach(id => { const d = JSON.parse(JSON.stringify(decks)); d[op].push(id); const v = score(d); if (v < bv) { bv = v; pick = { op, id }; } }));
+      if (!pick) break; S.draftTake(dr, decks, pick.op, pick.id);
+    }
+  }
+  return decks;
+}
+function briefTable(N) {
+  const pool = []; for (let i = 100; i < 200; i++) pool.push(i);
+  const mixed = pool.slice(0, TRAIN_N), same = sd => pool.filter(x => S.dominant(x) === S.dominant(sd)).slice(0, TRAIN_N), seeds = [];
+  for (let i = 1; i <= N; i++) seeds.push(i);
+  return { blind: stats(seeds.map(sd => playBot('smart', sd, 0, draftTrained(sd, mixed)))), briefed: stats(seeds.map(sd => playBot('smart', sd, 0, draftTrained(sd, same(sd))))) };
+}
 function stats(rs) { const c = rs.map(r => r.lost), m = c.reduce((a, b) => a + b, 0) / c.length; return { mean: m, min: Math.min(...c), max: Math.max(...c), zeros: c.filter(x => x === 0).length }; }
 function table(N, tries) {
   const seeds = []; for (let i = 1; i <= N; i++) seeds.push(i);
@@ -71,9 +95,11 @@ function report(N, tries) {
   Object.keys(t).forEach(k => console.log(k.padEnd(7) + ' ' + f(t[k].mean).padStart(5) + ' ' + String(t[k].min).padStart(4) + ' ' + String(t[k].max).padStart(4) + ' ' + String(t[k].zeros).padStart(6)));
   console.log('smart bot, starter decks: mean ' + f(d.starter.mean) + ' (min ' + d.starter.min + ', max ' + d.starter.max + ', zero ' + d.starter.zeros + ')');
   console.log('smart bot, drafted decks: mean ' + f(d.drafted.mean) + ' (min ' + d.drafted.min + ', max ' + d.drafted.max + ', zero ' + d.drafted.zeros + ')  deck sizes ' + S.OP_ORDER.map(o => o + ' ' + d.decks[o].length).join(', ') + '; drafted: ' + S.OP_ORDER.map(o => o + ' [' + d.decks[o].join(' ') + ']').join(' '));
+  const bt = briefTable(N), okF = bt.briefed.mean < bt.blind.mean;
+  console.log('smart bot, deck drafted blind (trained on mixed types): mean ' + f(bt.blind.mean) + '; drafted for the briefing (trained on deals of the briefed type): mean ' + f(bt.briefed.mean));
   const okR = t.random.mean >= 6, okS = t.smart.mean >= 1 && t.smart.mean <= 3, okB = t.best.min === 0, okD = d.drafted.mean < d.starter.mean;
-  console.log('targets: random loses 6+ ' + (okR ? 'MET' : 'MISSED') + ' (' + f(t.random.mean) + '), smart loses 1-3 ' + (okS ? 'MET' : 'MISSED') + ' (' + f(t.smart.mean) + '), best found reaches 0 in some deals ' + (okB ? 'MET' : 'MISSED') + ' (' + t.best.zeros + ' of ' + N + '), drafted beats starter ' + (okD ? 'MET' : 'MISSED') + ' (' + f(d.drafted.mean) + ' vs ' + f(d.starter.mean) + ')');
-  return okR && okS && okB && okD;
+  console.log('targets: random loses 6+ ' + (okR ? 'MET' : 'MISSED') + ' (' + f(t.random.mean) + '), smart loses 1-3 ' + (okS ? 'MET' : 'MISSED') + ' (' + f(t.smart.mean) + '), best found reaches 0 in some deals ' + (okB ? 'MET' : 'MISSED') + ' (' + t.best.zeros + ' of ' + N + '), drafted beats starter ' + (okD ? 'MET' : 'MISSED') + ' (' + f(d.drafted.mean) + ' vs ' + f(d.starter.mean) + '), deck drafted for the briefing beats one drafted blind ' + (okF ? 'MET' : 'MISSED') + ' (' + f(bt.briefed.mean) + ' vs ' + f(bt.blind.mean) + ')');
+  return okR && okS && okB && okD && okF;
 }
-module.exports = { BOTS, playBot, best, table, deckTable, draftDecks, report, cost };
+module.exports = { draftTrained, briefTable, BOTS, playBot, best, table, deckTable, draftDecks, report, cost };
 if (require.main === module) { const ok = report(+process.argv[2] || 12, +process.argv[3] || 4); console.log(ok ? 'targets met' : 'targets NOT met'); process.exit(ok ? 0 : 1); }

@@ -135,6 +135,62 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   // the planning badges: overlapping zones name the combo, no numbers
   { const t = mk({ GUNNER: B13, SAPPER: B14, HACKER: 0 }, { GUNNER: 'HOT', SAPPER: 'VIRUS', HACKER: 'MARK' }), ov = S.overlaps(t); ok(ov.some(o => o.kind === 'KILLBOX' && o.seg === STREET) && ov.every(o => /^[A-Z ]+$/.test(o.name)), 'overlapping zones name their combo for the planning badge (' + ov.map(o => o.name + ' on ' + o.seg).join(', ') + ')'); } }
 
+
+// 6d. the respin token: one per operative per raid, spent at a pause
+{ const H = (kind, op, pause) => { const h = []; for (let i = 0; i < 3; i++) h.push(i === (pause || 0) ? [{ kind, op }] : []); return h; }, nohack = { noHacks: true };
+  const r0 = S.newRaid(2, undefined, nohack); ok(S.OP_ORDER.every(k => r0.token[k] === 1 && S.canRespin(r0, k) === ''), 'every operative starts the raid with one respin token');
+  let changed = 0; for (let sd = 1; sd <= 12; sd++) { const t2 = S.newRaid(sd, undefined, nohack), c0 = t2.landed.GUNNER.card; if (S.respin(t2, 'GUNNER') === '' && t2.token.GUNNER === 0 && t2.landed.GUNNER.card !== c0) changed++; }
+  ok(changed >= 4, 'respinning spends the token and lands a new wedge (' + changed + ' of 12 deals landed a different wedge)');
+  const a = S.newRaid(3, undefined, nohack); S.respin(a, 'SAPPER'); const m2 = S.respin(a, 'SAPPER'); ok(/spent/.test(m2) && a.token.SAPPER === 0 && a.token.GUNNER === 1, 'a second respin of the same wheel is refused (' + m2 + '), the other wheels keep their token');
+  S.resume(a); ok(a.phase === 'plan' && /spent/.test(S.respin(a, 'SAPPER')) && S.respin(a, 'GUNNER') === '', 'the token is per raid: it stays spent at the next pause');
+  const u = S.newRaid(3, undefined, nohack); S.assign(u, 'GUNNER', 5); S.respin(u, 'FIXER'); S.undo(u); ok(u.token.FIXER === 0, 'Undo does not give a spent token back');
+  const run = S.newRaid(3, undefined, nohack); S.begin(run); ok(/only respin at a pause/.test(S.respin(run, 'GUNNER')) && run.token.GUNNER === 1, 'no respin while the corp walks');
+  // LOCK and FREEZE refuse it
+  const lk = S.newRaid(3, undefined, { hacks: H('LOCK', 'FIXER', 1) }); S.resume(lk); const mL = S.respin(lk, 'FIXER'); ok(/LOCKED/.test(mL) && lk.token.FIXER === 1 && S.respin(lk, 'GUNNER') === '', 'a LOCKed wheel cannot respin (' + mL + ') and keeps its token; the others can');
+  const fz = S.newRaid(4, undefined, { hacks: H('FREEZE', 'SAPPER', 1) }); S.resume(fz); const mF = S.respin(fz, 'SAPPER'); ok(/FROZEN/.test(mF) && fz.token.SAPPER === 1, 'a FROZEN wheel cannot respin (' + mF + ')');
+  // it does respin a FORCEd or CORRUPTed result
+  const fo = S.newRaid(3, undefined, { hacks: H('FORCE', 'HACKER') }); const was = fo.landed.HACKER.half; ok(S.respin(fo, 'HACKER') === '' && was === true && !fo.landed.HACKER.half && fo.token.HACKER === 0, 'a respin replaces a FORCEd result (the fresh wedge is no longer halved)');
+  let cor = null; for (let sd = 1; sd <= 40 && !cor; sd++) { const c = S.newRaid(sd, undefined, { hacks: H('CORRUPT', 'GUNNER') }); if (c.landed.GUNNER.glitch) cor = c; }
+  ok(!!cor && S.respin(cor, 'GUNNER') === '' && cor.landed.GUNNER.glitch !== undefined, 'a respin is allowed on a CORRUPTed wheel (a dead wedge landed' + (cor ? ', now ' + cor.landed.GUNNER.card : '') + ')');
+  ok(a.log.some(e => e.kind === 'respin') && !/ETA|projected/.test(a.log.map(e => e.text).join(' ')), 'the respin is logged and says nothing about outcomes'); }
+
+// 6e. corp unit types and the counter cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND
+{ const T = { A: 'ATTACK', D: 'DEFEND', H: 'HEAL', S: 'STATUS' };
+  ok(S.counter('D', 'A') === L.COUNTER_X && S.counter('A', 'H') === L.COUNTER_X && S.counter('H', 'S') === L.COUNTER_X && S.counter('S', 'D') === L.COUNTER_X && S.counter('A', 'D') === L.COUNTER_HALF && S.counter('H', 'A') === L.COUNTER_HALF && S.counter('S', 'H') === L.COUNTER_HALF && S.counter('D', 'S') === L.COUNTER_HALF && S.counter('A', 'A') === 1 && S.counter('A', 'S') === 1 && S.counter('D', 'H') === 1 && L.COUNTER_X === 2 && L.COUNTER_HALF === 0.5, 'the cycle DEFEND > ATTACK > HEAL > STATUS > DEFEND: the type that beats a unit works x2, the type it beats x0.5, the rest x1');
+  const typed = (setup, wedges, ops, ct, seg, prog, type) => { const t2 = arena(); Object.keys(ops).forEach(k => S.assign(t2, k, ops[k])); Object.keys(wedges).forEach(k => S.force(t2, k, wedges[k])); t2.once['VSAPPER' + t2.squadNext] = 1; if (setup) setup(t2); const u2 = unit(t2, type || 'PATROL', seg || STREET, prog || 0); u2.ct = ct; return { t: t2, u: u2 }; };
+  // GUNNER (ATTACK): FOLLOW-UP pin 6 ticks: DEFEND shrugs it off (half), HEAL falls twice as hard, STATUS neutral
+  const pin = ct => typed(null, { GUNNER: 'FOLLOWUP' }, { GUNNER: B14 }, ct); const pd = pin('D'), ph = pin('H'), ps = pin('S'); run1(pd.t); run1(ph.t); run1(ps.t);
+  ok(pd.u.stop === L.PIN[1] * L.COUNTER_HALF - 1 && ph.u.stop === L.PIN[1] * L.COUNTER_X - 1 && ps.u.stop === L.PIN[1] - 1, 'GUNNER (ATTACK) pins a DEFEND unit for ' + (pd.u.stop + 1) + ' ticks (x0.5), a HEAL unit for ' + (ph.u.stop + 1) + ' (x2), a STATUS unit for ' + (ps.u.stop + 1));
+  // HACKER (STATUS): JAM stops a DEFEND unit twice as long, a HEAL unit half as long
+  const jam = ct => typed(null, { HACKER: 'JAM' }, { HACKER: B14 }, ct); const jd = jam('D'), jh = jam('H'); run1(jd.t); run1(jh.t);
+  ok(jd.u.stop === L.JAM[1] * L.COUNTER_X - 1 && jh.u.stop === Math.round(L.JAM[1] * L.COUNTER_HALF) - 1, 'HACKER (STATUS) jams a DEFEND unit for ' + (jd.u.stop + 1) + ' ticks (x2) and a HEAL unit for ' + (jh.u.stop + 1) + ' (x0.5)');
+  // GUNNER slow (AIM / HOT): scaled the same way
+  const aim = ct => typed(null, { GUNNER: 'AIM' }, { GUNNER: B14 }, ct, STREET, 0); const ad = aim('D'), ah = aim('H'); run1(ad.t); run1(ah.t);
+  ok(ad.u.prog > ah.u.prog && ad.u.prog > 0, 'the type counter also scales slows: AIM on a DEFEND unit leaves it further along (' + ad.u.prog.toFixed(2) + ') than on a HEAL unit (' + ah.u.prog.toFixed(2) + ')');
+  // SAPPER (DEFEND) barricades hold ATTACK units twice as long, STATUS units half as long
+  const wall = ct => { const r2 = typed(t2 => { t2.blocks[STREET] = { dmg: 0, max: 60, src: 'X', op: 'SAPPER' }; }, {}, {}, ct, STREET, 10); runN(r2.t, 4); return r2.t.blocks[STREET].dmg; };
+  const wa = wall('A'), wn = wall('H'), ws = wall('S'); ok(Math.abs(wn - 2 * wa) < 1e-9 && Math.abs(ws - 2 * wn) < 1e-9, 'SAPPER (DEFEND) barricades: an ATTACK unit does ' + wa + ' damage over 4 ticks (held x2), a HEAL unit ' + wn + ', a STATUS unit ' + ws + ' (x0.5)');
+  // the recap counts the counters, per operative
+  { const t2 = arena(); S.assign(t2, 'GUNNER', B14); S.force(t2, 'GUNNER', 'FOLLOWUP'); const a2 = unit(t2, 'PATROL', STREET, 0); a2.ct = 'H'; runN(t2, 2); S.closeSegment(t2); const rc = t2.recaps[t2.recaps.length - 1].rec.GUNNER; ok(rc.dbl === 1 && rc.half === 0, 'the recap counts units hit x2 / x0.5 per operative (GUNNER: ' + rc.dbl + ' / ' + rc.half + ')'); }
+  // a real raid: every unit carries a type, one type dominates the deal, deals differ
+  { const doms = new Set(); let allTyped = true, share = 0, tot = 0; for (let sd = 1; sd <= 12; sd++) { const b = S.briefing(sd); doms.add(S.dominant(sd)); const r2 = S.newRaid(sd); r2.units.forEach(x => { if (!x.ct) allTyped = false; }); b.squads.forEach(q => q.types.forEach(x => { tot++; if (x === S.dominant(sd)) share++; })); }
+    ok(allTyped && doms.size >= 3 && share / tot > 0.5 && share / tot < 1, 'every corp unit carries a type; each deal has a dominant type (' + [...doms].map(d => T[d]).join('/') + ' across 12 deals, ' + Math.round(100 * share / tot) + '% of units)'); }
+  // typed play: the counter matters in a whole raid (the dominant type decides how well a deck does)
+  { let a1 = 0, a2 = 0; const savedX = L.COUNTER_X, savedH = L.COUNTER_HALF; for (let sd = 1; sd <= 12; sd++) { a1 += S.playScript(sd, SCRIPT, undefined, { noHacks: true }).result.tick; } L.COUNTER_X = 1; L.COUNTER_HALF = 1; for (let sd = 1; sd <= 12; sd++) { a2 += S.playScript(sd, SCRIPT, undefined, { noHacks: true }).result.tick; } L.COUNTER_X = savedX; L.COUNTER_HALF = savedH;
+    ok(a1 !== a2, 'the counters change whole raids (total arrival ticks over 12 deals: ' + a1 + ' with counters, ' + a2 + ' without)'); } }
+
+// 6f. the corp briefing matches the squads
+{ let match = true, bad = '', noRoutes = true, runnersOk = true;
+  for (let sd = 1; sd <= 12; sd++) { const b = S.briefing(sd), s2 = S.newRaid(sd, undefined, { noHacks: true }), seen = {}; const note = () => s2.units.forEach(x => { if (x.squad > 0) (seen[x.squad] = seen[x.squad] || {})[x.type] = x.ct; });
+    note(); for (let g = 0; g < 3 && s2.phase !== 'done'; g++) { S.resume(s2); note(); }
+    b.squads.forEach(q => { S.SQUAD_TYPES.forEach((tp, k) => { if (!seen[q.squad] || seen[q.squad][tp] !== q.types[k]) { match = false; bad = 'deal ' + sd + ' squad ' + q.squad; } }); });
+    if (/route|entry|node|seg/i.test(JSON.stringify(b))) noRoutes = false;
+    const ex = S.clone(s2); ex.units.filter(x => x.type === 'RUNNER').forEach((x, i) => { if (x.ct !== b.runners[i]) runnersOk = false; }); }
+  ok(match, 'the briefing lists exactly the types of each squad as it appears (12 deals' + (bad ? ', first mismatch ' + bad : '') + ')'); ok(noRoutes, 'the briefing names unit types per squad and never routes or entries');
+  ok(runnersOk && S.briefing(3).runners.length === L.NOISE_AT.length, 'the noise runners\' types are in the briefing too and match the runners that arrive');
+  ok(JSON.stringify(S.briefing(4)) === JSON.stringify(S.briefing(4)) && new Set([1, 2, 3, 4, 5, 6, 7, 8].map(sd => JSON.stringify(S.briefing(sd)))).size >= 6, 'the briefing is seeded by the deal (same deal, same card; different deals differ)');
+  ok(S.briefWeight(1, 'HACKER') !== S.briefWeight(1, 'GUNNER') || S.dominant(1) === 'H', 'a drafting player can read which operative counters the briefed units'); }
+
 // 6b. every effect stands on its own: no tool of the old design is referenced anywhere
 { const texts = [], push = t => texts.push(String(t));
   Object.keys(S.FAMILIES).forEach(k => push(S.FAMILIES[k].blurb)); Object.keys(S.COMBO_BLURB).forEach(k => push(S.COMBO_BLURB[k])); Object.keys(S.HACK_KINDS).forEach(k => push(S.HACK_KINDS[k])); S.OP_ORDER.forEach(k => push(S.OPS[k].blurb)); Object.keys(S.UT).forEach(k => push(S.UT[k].blurb));
@@ -164,8 +220,8 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
   { const g = arena(); S.assign(g, 'GUNNER', B14); g.landed.GUNNER = { idx: 6, n: 7, card: 'GLITCH', fam: 'GLITCH', cls: 'GUNNER', rar: '-', str: 0, glitch: true }; unit(g, 'PATROL', STREET, 0); runN(g, 3); ok(g.firedLog.length === 0 && g.noise === 0, 'a GLITCH wedge does nothing'); }
   // each of the six changes the outcome in some test
   const SC = SCRIPT, base = sd => S.playScript(sd, SC, undefined, { hacks: [[], [], []] }), res = r => JSON.stringify(r.result) + JSON.stringify(r.landedFinal || '');
-  S.HACK_ALL.forEach(kind => { let hit = null; for (let sd = 1; sd <= 12 && !hit; sd++) { const b = base(sd); S.OP_ORDER.forEach(op => { if (hit) return; const h = S.playScript(sd, SC, undefined, { hacks: H(kind, op, 1) }); if (JSON.stringify(h.result) !== JSON.stringify(b.result)) hit = { sd, op, a: b.result, b: h.result }; }); }
-    ok(!!hit, 'the hack ' + kind + ' changes the outcome of a raid' + (hit ? ' (deal ' + hit.sd + ', on ' + hit.op + ': lost ' + hit.a.lost + ' at t' + hit.a.tick + ' -> lost ' + hit.b.lost + ' at t' + hit.b.tick + ')' : '')); });
+  S.HACK_ALL.forEach(kind => { let hit = null; for (let sd = 1; sd <= 12 && !hit; sd++) { const b = base(sd); S.OP_ORDER.forEach(op => { if (hit) return; const h = S.playScript(sd, SC, undefined, { hacks: H(kind, op, 1) }); if (Math.abs(h.result.tick - b.result.tick) >= 3) hit = { sd, op, a: b.result, b: h.result }; }); }
+    ok(!!hit, 'the hack ' + kind + ' is a felt setback: it moves the corp arrival by 3+ ticks in some raid' + (hit ? ' (deal ' + hit.sd + ', on ' + hit.op + ': lost ' + hit.a.lost + ' at t' + hit.a.tick + ' -> lost ' + hit.b.lost + ' at t' + hit.b.tick + ')' : '')); });
   // FIREWALL blocks hacks on the HACKER and FIXER wheels when their zones overlap
   { const pl = [{ ops: { HACKER: B13, FIXER: B14 } }, {}, {}], far = [{ ops: { HACKER: 0, FIXER: 15 } }, {}, {}];
     ['CORRUPT', 'INJECT', 'LOCK'].forEach(kind => { const w = S.playScript(3, pl, undefined, { hacks: H(kind, 'HACKER', 1) }), n = S.playScript(3, far, undefined, { hacks: H(kind, 'HACKER', 1) });
@@ -222,11 +278,18 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
     const before = els.board.innerHTML; run('tipBlock(3)'); ok(els.board.innerHTML === before && /Rooftop 3|stands|:/.test(els.tip.textContent) && timers >= 1 && els.zg3.style.display === 'block', 'hover only updates the tip text and shows a pre-drawn zone outline through a debounce timer, never rebuilding the board'); run('tipBlock(4)'); ok(els.zg3.style.display === 'none' && els.zg4.style.display === 'block', 'the hover outline follows the rooftop under the mouse');
     const lines0 = (els.board.innerHTML.match(/<polyline[^>]*>/g) || []).join('');
     run("opClick('GUNNER'); blockClick(6)"); ok(run('raid.ops.GUNNER') === 6, 'click an operative then a rooftop stands it there');
-    ok((els.board.innerHTML.match(/stroke="#ff7a5c" stroke-width="3" stroke-opacity="0.8"/g) || []).length === S.BLOCKSEGS[6].length, 'a placed operative\'s zone is drawn in its color (' + S.BLOCKSEGS[6].length + ' streets)');
+    ok((els.board.innerHTML.match(/class="band"[^>]*stroke="#ff7a5c" stroke-width="12" stroke-opacity="0.4"/g) || []).length === S.BLOCKSEGS[6].length, 'a placed operative\'s zone is a clear band in its color (' + S.BLOCKSEGS[6].length + ' streets, 12 wide at 40% opacity, thicker than the 4-wide route lines)');
+    { const bd2 = els.board.innerHTML, iBand = bd2.indexOf('class="band"'), iRoute = bd2.indexOf('<polyline'); ok(iBand >= 0 && iRoute > iBand && /stroke-width="4" stroke-opacity="0.85"/.test(bd2), 'the zone bands are drawn under the corp routes'); }
     run("opClick('SAPPER'); blockClick(6)"); ok(run('raid.ops.SAPPER') === null && /already on that rooftop/.test(run('msg')), 'a taken rooftop is refused with the reason');
     run('undoPlay()'); ok(run('raid.ops.GUNNER') === null, 'Undo takes the placement back');
     run("opClick('GUNNER'); blockClick(13); opClick('SAPPER'); blockClick(14)"); ok(/KILL BOX/.test(els.board.innerHTML) && /class="badge"/.test(els.board.innerHTML), 'overlapping zones show the combo badge on the street while planning');
+    { const bm = /class="badge" transform="translate\(([\d.]+),([\d.]+)\)( rotate\(-90\))?"/.exec(els.board.innerHTML), g = S.SEGBY[STREET], nxp = n => 60 + (n % 5) * 100, nyp = n => 60 + Math.floor(n / 5) * 100;
+      ok(!!bm && +bm[1] === (nxp(g.a) + nxp(g.b)) / 2 && +bm[2] === (nyp(g.a) + nyp(g.b)) / 2 && (nxp(g.a) === nxp(g.b)) === !!bm[3], 'the combo badge sits on the shared street itself (' + STREET + ' at ' + bm[1] + ',' + bm[2] + (bm[3] ? ', turned along the street' : '') + '), not over the rooftop labels'); }
     run("raid.blocks.v3_2 = { dmg: 0, max: 30, src: 'X', op: 'SAPPER' }; opClick('HACKER'); blockClick(9); render()"); ok((els.board.innerHTML.match(/<polyline[^>]*>/g) || []).join('') === lines0, 'the corp routes show the plan as of the pause start and do not redraw while you place');
+    ok(/Corp briefing/.test(els.brief.innerHTML) && S.briefing(run('raid.seed')).squads.every(q => els.brief.innerHTML.indexOf('Squad ' + q.squad + ' ') >= 0 && q.types.every(x => els.brief.innerHTML.indexOf(S.TYPE_NAME[x]) >= 0)) && !/route|entry/i.test(els.brief.innerHTML.replace(/<[^>]*>/g, '')), 'the start screen shows the corp briefing: the unit types of each squad, matching the squads, no routes');
+    ok(/DEFEND > ATTACK > HEAL > STATUS > DEFEND/.test(els.brief.innerHTML) && /x2/.test(els.brief.innerHTML) && /x0.5/.test(els.brief.innerHTML) && /<title>(ATTACK|DEFEND|HEAL|STATUS) unit<\/title>/.test(els.board.innerHTML), 'the counter cycle is on the card and every unit on the board carries its type icon');
+    ok(/respinWheel\('GUNNER'\)/.test(els.wheels.innerHTML) && /Respin \(1 token\)/.test(els.wheels.innerHTML) && !/onclick=/.test(els.wheels.innerHTML), 'each wheel shows a respin token (a mousedown handler, never an onclick)');
+    { const c0 = run('raid.landed.GUNNER.card'); run("respinWheel('GUNNER')"); ok(run('raid.token.GUNNER') === 0 && /token spent/.test(els.wheels.innerHTML) && /respin token spent/.test(els.wheels.innerHTML), 'clicking the respin spends the token and the wheel says so (' + c0 + ' -> ' + run('raid.landed.GUNNER.card') + ')'); run("respinWheel('GUNNER')"); ok(/spent/.test(run('msg')) && run('msgBad') === true, 'a second respin click is refused with the reason'); }
     run('undoPlay()'); run('undoPlay()'); run('undoPlay()'); run('render()');
     run('newGame()'); keyHandlers.forEach(f => f({ key: ' ', preventDefault() {} })); ok(run('raid.phase') === 'run' && intervals >= 1, 'Space starts the run');
     run("opClick('GUNNER')"); ok(/only move at a pause/.test(run('msg')), 'placements are refused while the corp walks, with the reason');
@@ -237,6 +300,7 @@ const SCRIPT = [{ ops: { GUNNER: 6, SAPPER: 9, HACKER: 5, FIXER: 10 } }, { ops: 
     ok(lit, 'during playback the street shows the landed effect');
     run('skipRun()'); run('skipRun()'); run('skipRun()'); ok(run('raid.phase') === 'done' && /ARRIVED|NO ONE/.test(els.banner.textContent) && els.log.innerHTML.length > 200 && /stalled \d+ ticks/.test(els.recap.innerHTML) && run('raid.recaps.length') === 3, 'a whole raid plays to the end by the page handlers (' + els.banner.textContent + ')');
     ok(/Draft/.test(els.draft.innerHTML) && /takeCard\(/.test(els.draft.innerHTML) && /removeCard\(/.test(els.draft.innerHTML) && /raidAgain\(/.test(els.draft.innerHTML), 'after the raid the draft screen offers cards, removal and "Raid again"');
+    ok(/Corp briefing/.test(els.draft.innerHTML) && S.briefing(run('raid.seed')).squads.every(q => els.draft.innerHTML.indexOf('Squad ' + q.squad + ' ') >= 0), 'the draft screen shows the corp briefing too, so the player drafts for it');
     const n0 = run('decks.GUNNER.length'), offer = run("draft.offers.GUNNER[0]"); run("takeCard('GUNNER','" + offer + "')"); ok(run('decks.GUNNER.length') === n0 + 1, 'taking a card by click changes the wheel');
     run("removeCard('SAPPER', 0)"); ok(run('decks.SAPPER.length') === 5, 'removing a card by click thins the wheel');
     run("takeCard('HACKER','" + run("draft.offers.HACKER[0]") + "')"); ok(/No draft action left/.test(run('msg')), 'the draft refuses a third action with the reason');
