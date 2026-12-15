@@ -20593,3 +20593,10 @@ board with funnel tools, and placement freedom.
   searches on purpose (bot-only lapse); the corp runs fast (RATE 8 vs 2 in mock M). My check: the jackpot band covered
   the needle wedges, now a gold frame with a small tag. Open for the designer: corp SIGHT, ARMOR and RUSH buffs are
   permanent once landed (default: keep, as "what lands, stays" applies to both sides).
+- Mock O (Raid Roguelike) built and published: https://claude.ai/artifact/RwcpLJNqJgsXqmh5HPy3wf. Same map and win
+  paths as N, no reels; each pause pick 1 of 3 upgrade offers (family + rarity, installed on the type its operative
+  sits on; seats swap each pause), one reroll per raid, or skip for +1 type change; picks stack to 3; a combo is live
+  on streets where installations owning both signature families act; the corp gains one announced buff per pause.
+  bal.js (24 deals, RATE 5): random 0%, greedy 4%, smart 67% (HOLD 3, ROUT 7, UPLINK 6); smart's pick is not the
+  highest-rarity offer in 55% of pauses. Weak spot: combos go live only 0.38 times per raid even for smart, so the
+  "build a synergy" part is thin. The build agent stalled at its browser check; I finished the check and published.
