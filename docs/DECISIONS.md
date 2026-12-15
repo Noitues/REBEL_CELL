@@ -20600,3 +20600,13 @@ board with funnel tools, and placement freedom.
   bal.js (24 deals, RATE 5): random 0%, greedy 4%, smart 67% (HOLD 3, ROUT 7, UPLINK 6); smart's pick is not the
   highest-rarity offer in 55% of pauses. Weak spot: combos go live only 0.38 times per raid even for smart, so the
   "build a synergy" part is thin. The build agent stalled at its browser check; I finished the check and published.
+- Designer on mocks N and O (2026-12-14): (1) "Both the new raids are very difficult. There is no stopping units, and
+  by the second pause one is behind the backline and its over as soon as I run it." (2) "The slot machine isn't it."
+  (3) "Raid roguelike feels better." (4) "We should allow unit moves." (5) "I think I might prefer if the
+  installations are actually tied to our operative classes." (6) "I think we also need to see the corporate path
+  prior to placing or else its really just put at the bridges and hope to get the right powers that will stop units
+  from getting past." Rulings taken: reels (mock N) dropped; the roguelike pick (mock O) is the base. Mock P briefed
+  from O: installations are operative classes (GUNNER / SAPPER / HACKER / FIXER); every squad's route is drawn before
+  setup; installations may move at a pause; SAPPER barricades hard-stop units until broken; the corp is gentler.
+  My defaults, open for the designer: "unit moves" = move up to 2 of our installations to any free rooftop per pause;
+  difficulty target = a first-time player holds the first two squads.

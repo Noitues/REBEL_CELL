@@ -315,6 +315,35 @@ documented bot-only lapse if an oracle wins 100%. check.js: same result twice fr
 of every handler, deterministic offers per seed, stack cap, combos only on a shared street, reroll single-use;
 onmousedown board handlers, hover never rebuilds the SVG. Wide screens: map and offer/build panel side by side.
 
+
+## Mock P: Class Installations (designer feedback on N and O, 2026-12-14)
+Base: mock O (tools/proto_web/raid_mock_rogue/). Folder tools/proto_web/raid_mock_class/ (class_sim.js, index.html,
+check.js, bal.js, README.md). Reels are dropped for good. Keep O's map, squads, win paths, counter cycle, combos,
+corp buffs announced a pause ahead, win banners, "Last run" report. Change:
+1. **Installations are operative classes.** Setup places GUNNER, SAPPER, HACKER and FIXER installations (count per
+   class = that operative's level; total about 8). Each class has a fixed job that always works, before upgrades:
+   - SAPPER: drops a barricade on one street it covers; units stop there until they break it (barricade HP). The
+     reliable hard stop the designer asked for.
+   - GUNNER: pins units on covered streets (short stop per hit, cooldown).
+   - HACKER: jams one unit at a time (long stop) or spoofs the route at a junction (unit takes the other branch).
+   - FIXER: speeds the scrub (HOLD) while no unit is within its zone; repairs adjacent barricades.
+   ATTACK / DEFEND / HEAL / STATUS types are gone from the player's side; the counter cycle stays on corp units (each
+   class beats one unit type x2, is weak x0.5 against another; show it on the briefing).
+2. **See the corp path first.** At setup every known squad's route is drawn (grease-pen line per squad, numbered),
+   plus entries. Routes are deterministic from entry + current barricades, so placing a barricade redraws routes
+   live during setup and at pauses. No ETA or outcome preview (the route is the information, not the result).
+3. **Moves.** At each pause move up to 2 installations to any free rooftop (click to pick up, click to drop;
+   undo). Upgrades stay on the installation's class, not its rooftop.
+4. **Roguelike picks** as in O: 1 of 3 offers per pause, each a family from that class's deck with rarity, stacking
+   to 3, one reroll per raid. Combos fire when installations of the two classes share a street.
+5. **Difficulty.** Gentler corp: target a new player holds squads 1 and 2; losses come from squads 4-5 and corp buffs.
+   A unit should never be past the backline before the first pause ends unless the player left its route bare.
+Targets (bal.js, 24 deals, random / greedy / smart): random under 15%, greedy 30-60%, smart 70-95%, each win path
+at least 15% of smart's wins, smart uses moves in most pauses, smart's pick differs from the highest-rarity offer in
+most pauses. check.js: same result twice from fixed inputs, stub-DOM smoke click of every handler, routes redraw
+when a barricade is placed or moved, move limit and undo hold, onmousedown board handlers, hover never rebuilds the
+SVG. Wide screens: map and side panel side by side.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
