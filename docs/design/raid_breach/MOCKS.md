@@ -344,6 +344,31 @@ most pauses. check.js: same result twice from fixed inputs, stub-DOM smoke click
 when a barricade is placed or moved, move limit and undo hold, onmousedown board handlers, hover never rebuilds the
 SVG. Wide screens: map and side panel side by side.
 
+
+### Mock P round 2: readable units and hits (designer 2026-12-14)
+Same folder (tools/proto_web/raid_mock_class/). The designer won and understood the flow, but could not tell what
+happens to corp units or how installations fight them; the counter build "didn't really result in something I could
+tell". Change:
+1. **Unit will.** Every corp unit has a will bar (its own number, shown as a ring or bar on the token). Our effects
+   drain it: each stall tick (walled, pinned, jammed, slowed) drains will; a counter hit drains x2, a resisted one
+   x0.5. At 0 will the unit BREAKS: it turns and walks back out (no kills, sheet 13), shown with a "BROKE" tag. The
+   corp will meter (ROUT) is the sum of the remaining unit will of all squads; breaking units is how ROUT happens.
+   Retune WILL levers so the screen-only bot band holds (greedy 40-70%).
+2. **Bigger tokens.** Unit tokens large enough to read: type shape and color, will ring, a status badge with a
+   countdown (WALLED 4, PINNED 2, JAMMED 6, SPOOFED, SLOWED), and a small "weak to GUNNER" pip in that class's color.
+3. **Every hit is drawn.** When an installation acts, a short grease-pen line from it to the unit and a floating
+   number ("-3 will"); counter hits show a gold "x2", resisted hits a grey "x0.5". Barricade HP shows as a bar on the
+   wall; a breaking wall cracks.
+4. **Counter you can see.** Hover a unit: its type, what beats it (x2) and what it resists (x0.5). Hover an
+   installation: units in its zone glow gold if it beats them, grey if they resist. The briefing lists each squad
+   with type pips colored by the class that beats them.
+5. **After the run.** "Last run" gives per class: will drained, of which from x2 counters, units broken, ticks stalled.
+6. Default speed Normal and a little slower than now, so the hits can be read.
+Targets: bal.js bands as before (greedy 40-70%, smart 70-95%, random under 15%), and a counter-built greedy variant
+(placement weighted toward the classes that beat the briefed squads) must win more than greedy does. check.js adds:
+will drains and x2 / x0.5 on the right pairs, a 0-will unit retreats and never reaches the site, the ROUT meter
+equals the sum of unit will, hit events exist for the view to draw.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

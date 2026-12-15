@@ -20621,3 +20621,12 @@ board with funnel tools, and placement freedom.
   README's "How to win" tips. My browser check: the tips layout (walls and gunners on the shared column, fixers at
   the site) won by ROUT at tick 29 with no moves; a layout far from the routes lost at tick 16. Open: HOLD is rare
   for the human proxy (2 of 13 wins); spoofed branches and hidden DELAY walls are not drawn on the routes.
+- Designer on mock P (2026-12-14): (1) "Ok I was able to win, and understand what was happening." (2) "I still don't
+  really understand what is happening with teh corporate units and attacks. Its just little icons, no idea if they
+  take damage, they are slowed down, or anything. Feels like maybe since we don't really do damage, we have a
+  will-power bar or something." (3) "I also don't really get how my installations are combatting the corp units
+  really. We have the rock-paper-scissors thing but leaning into that build didn't really result in something I
+  could tell." Taken: mock P round 2 (readability): every corp unit gets its own will bar that our installations
+  drain (no kills; a unit at 0 will breaks and retreats); the corp will meter becomes the sum of the units' will;
+  every hit is drawn (installation-to-unit line, floating number, gold x2 / grey x0.5 for the counter cycle); unit
+  status badges with countdowns (WALLED, PINNED, JAMMED, SPOOFED, SLOWED); the counter shown on the unit itself.
