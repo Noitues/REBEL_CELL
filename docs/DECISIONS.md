@@ -20630,3 +20630,11 @@ board with funnel tools, and placement freedom.
   drain (no kills; a unit at 0 will breaks and retreats); the corp will meter becomes the sum of the units' will;
   every hit is drawn (installation-to-unit line, floating number, gold x2 / grey x0.5 for the counter cycle); unit
   status badges with countdowns (WALLED, PINNED, JAMMED, SPOOFED, SLOWED); the counter shown on the unit itself.
+- Mock P round 2 republished (same link, https://claude.ai/artifact/DDLhm78qo95aZ35x3uCdDm): unit will (PATROL 8,
+  SCOUT 9, BREACHER 12) drained by stall ticks x2 / x1 / x0.5; a 0-will unit breaks and walks out; ROUT when the corp
+  will meter (all units, unspawned at full) falls to 55% of its start; hits drawn with "-N will" and gold x2 / grey
+  x0.5; status badges; corp nav now walks into walls more (NAV_WALL 0.1). bal.js (24 deals): random 4%, greedy 46%
+  (HOLD 9 / ROUT 0 / UPLINK 2), counter-built greedy 79%, smart 92%. My browser check: the tips layout won by HOLD
+  at tick 32; the after-run report showed HACKER drained 82 will, all from x2 counters, breaking 9 units. Open for the
+  designer: ROUT line at 55% (default) or count only units on the map; walls as hard stops on the route (default) or
+  detours.
