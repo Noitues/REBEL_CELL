@@ -51,7 +51,7 @@
       <div id="msg"></div><div id="tip"></div>
     </div>
     <div id="offercol">
-      <div><button class="big" onclick="goRun()">Run (Space)</button><button onclick="undoPlay()">Undo (U)</button><button onclick="newGame()">New raid</button><button onclick="setSpeed(450)">Slow</button><button onclick="setSpeed(220)">Normal</button><button onclick="setSpeed(60)">Fast</button><button onclick="skipRun()">Skip to next pause</button></div>
+      <div><button class="big" onclick="goRun()">Run (Space)</button><button onclick="undoPlay()">Undo (U)</button><button onclick="newGame()">New raid</button><button onclick="setSpeed(600)">Slow</button><button onclick="setSpeed(320)">Normal</button><button onclick="setSpeed(80)">Fast</button><button onclick="skipRun()">Skip to next pause</button></div>
       <div id="offers"></div>
       <div id="offerbtns"></div>
       <div id="tray"></div>
@@ -65,7 +65,7 @@
 </div>
 <script src="class_sim.js"></script>
 <script>
-var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, selType = 'SAPPER', msg = '', msgBad = false, speed = 220, timer = null, tipTimer = null, planRoutes = null;
+var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, selType = 'SAPPER', msg = '', msgBad = false, speed = 320, timer = null, tipTimer = null, planRoutes = null;
 var decks = null, draft = null, round = 0, anim = null;
 var UCOL = { PATROL: '#ffb347', SCOUT: '#5fe3ff', BREACHER: '#ff6b6b' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
 var RV = { W: 120, HEAD: 110, ROW: 100 };
@@ -87,6 +87,7 @@ function typeShape(ct, x, y, r) {
   return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + y + ' ' + x + ',' + (y + r) + ' ' + (x - r) + ',' + y + '"/>';
 }
 function counterText() { return GA.OPR.map(function (c) { var t = GA.CLASS_TYPE[c], weak = GA.TYPE_LETTERS.filter(function (u) { return GA.BEATS[u] === t; })[0]; return '<b style="color:' + OCOL[t] + '">' + c + '</b> x2 on ' + GA.TYPE_NAME[GA.BEATS[t]] + ' units, x0.5 on ' + GA.TYPE_NAME[weak]; }).join('; '); }
+function beaterType(ct) { return GA.CLASS_TYPE[GA.beaterClass(ct)]; }
 function tchip(ct) { return '<span class="tchip" style="background:' + OCOL[ct] + '">' + GA.TYPE_NAME[ct] + '</span>'; }
 function typeIcon(ct, sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" style="display:inline-block;vertical-align:middle">' + typeShape(ct, sz / 2, sz / 2, sz * 0.4) + '</svg>'; }
 function pips(t, n) { var h = '', k, st = raid.stack[t]; for (k = 0; k < LV.STACK_MAX; k++) h += '<span class="pip' + (k < st.length ? ' on' : '') + '" style="--c:' + OCOL[t] + '" title="' + (k < st.length ? esc(st[k].card + ' (' + st[k].fam + ' ' + st[k].str + ')') : 'empty upgrade slot') + '"></span>'; return h; }
@@ -96,14 +97,15 @@ function drawMeters() {
   var EV = GA.evPer(), sc = GA.scrubbed(raid), h = '';
   function bar(name, frac, col, txt, near) { return '<div class="meter' + (near && raid.phase !== 'done' ? ' pulse' : '') + '"><b>' + name + '</b><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac))) + '%;background:' + col + '"></i></div><span>' + txt + '</span></div>'; }
   h += bar('HOLD: scrub the evidence', sc / EV, '#2f9a62', sc + '/' + EV, sc / EV >= 0.8);
-  h += bar('ROUT: corp will', raid.will / LV.WILL, '#d9a441', Math.round(raid.will) + '/' + LV.WILL, raid.will / LV.WILL <= 0.2);
+  var line = raid.willMax * LV.ROUT_LEFT, remf = Math.max(0, (raid.will - line) / (raid.willMax - line));
+  h += bar('ROUT: corp will (all units, ROUT at ' + Math.round(line) + ')', remf, '#d9a441', Math.round(raid.will) + '/' + Math.round(raid.willMax), remf <= 0.2);
   h += bar('UPLINK: command van on ' + raid.van.seg, raid.van.hp / raid.van.max, '#c0505a', Math.round(raid.van.hp) + '/' + raid.van.max, raid.van.hp / raid.van.max <= 0.2);
   return h;
 }
 function drawBrief() {
   var b = GA.briefing(raid.seed), h = '<b>Corp briefing</b> <small>(unit types per squad, known from the netrun before the raid; the routes are drawn on the map and the entries one pause ahead)</small><br>';
-  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + ' ' + GA.TYPE_LETTERS.filter(function (t) { return q.counts[t] > 0; }).map(function (t) { return q.counts[t] + ' ' + tchip(t); }).join(' ') + ' &nbsp; '; });
-  h += '<br><small>Three ways to win: finish the scrub before anyone arrives (HOLD), drain the corp will to 0 with stalls (ROUT), or destroy the command van (BURN THE UPLINK). Otherwise the first arrival takes the unscrubbed evidence off integrity. Counter cycle on the corp units: ' + counterText() + '. (Corp unit types DEFEND &gt; ATTACK &gt; HEAL &gt; STATUS &gt; DEFEND.)</small>';
+  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + ' ' + GA.TYPE_LETTERS.filter(function (t) { return q.counts[t] > 0; }).map(function (t) { return q.counts[t] + ' ' + tchip(t) + '<span class="tchip" title="beaten x2 by ' + GA.beaterClass(t) + '" style="background:' + OCOL[beaterType(t)] + '">&lt; ' + GA.beaterClass(t) + '</span>'; }).join(' ') + ' &nbsp; '; });
+  h += '<br><small>Three ways to win: finish the scrub before anyone arrives (HOLD), break units until the corp will meter falls to its ROUT line (ROUT), or destroy the command van (BURN THE UPLINK). Otherwise the first arrival takes the unscrubbed evidence off integrity. Every unit has a WILL ring: each stall tick (walled, pinned, jammed, slowed) drains it, x2 from the class that beats its type, x0.5 from the class it resists; at 0 it BREAKS and walks back out. Counter cycle on the corp units: ' + counterText() + '. (Corp unit types DEFEND &gt; ATTACK &gt; HEAL &gt; STATUS &gt; DEFEND.)</small>';
   return h;
 }
 
@@ -189,6 +191,39 @@ function entryMarks() {
   nxt.forEach(function (e) { if (now.indexOf(e) >= 0) return; s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="9" fill="none" stroke="#ffd23c" stroke-width="3" stroke-dasharray="4 3"/><text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23c">NEXT PAUSE</text>'; });
   return s;
 }
+var STCOL = { BROKE: '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', STOPPED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', SPOOFED: '#6fe08a' };
+/** One corp unit: a big token (type shape and color), a will ring, a status badge with its countdown, and a pip of the class that beats it. */
+function unitToken(u) {
+  var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, circ = 2 * Math.PI * R, frac = Math.max(0, u.will / u.wmax), st = GA.unitStatus(raid, u), bt = beaterType(u.ct), bc = GA.beaterClass(u.ct), g = '';
+  g += '<g onmouseover="tipUnit(' + u.id + ')"' + (u.broke ? ' opacity="0.55"' : '') + '><title>' + u.type + ' #' + u.id + ' (' + GA.TYPE_NAME[u.ct] + ' unit), will ' + Math.ceil(u.will) + '/' + u.wmax + '; beaten x2 by ' + bc + ', resists ' + GA.resistClass(u.ct) + ' x0.5</title>';
+  g += '<circle id="ug' + u.id + '" cx="' + x + '" cy="' + y + '" r="27" fill="none" stroke-width="5" style="display:none"/>';
+  g += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#10141c" stroke="' + UCOL[u.type] + '" stroke-width="2"/>';
+  g += '<circle class="will" cx="' + x + '" cy="' + y + '" r="' + (R - 3) + '" fill="none" stroke="' + (frac > 0.5 ? '#6fe08a' : frac > 0.25 ? '#ffd23c' : '#ff6b6b') + '" stroke-width="4" stroke-dasharray="' + (2 * Math.PI * (R - 3) * frac).toFixed(1) + ' 999" transform="rotate(-90 ' + x + ' ' + y + ')"/>';
+  g += typeShape(u.ct, x, y, 9) + '<text x="' + x + '" y="' + (y - R - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + UCOL[u.type] + '">' + u.type.charAt(0) + u.id + ' ' + Math.ceil(u.will) + '</text>';
+  g += '<g><title>weak to ' + bc + '</title><circle cx="' + (x + R - 2) + '" cy="' + (y - R + 2) + '" r="8" fill="' + OCOL[bt] + '" stroke="#0b0e14" stroke-width="1.5"/><text x="' + (x + R - 2) + '" y="' + (y - R + 5.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#0b0e14">' + bc.charAt(0) + '</text></g>';
+  if (st) { var txt = st.kind + (st.n ? ' ' + st.n : ''), w = txt.length * 6.2 + 8; g += '<g><rect x="' + (x - w / 2) + '" y="' + (y + R + 2) + '" width="' + w + '" height="14" rx="3" fill="#0b0e14" stroke="' + STCOL[st.kind] + '" stroke-width="1.5"/><text x="' + x + '" y="' + (y + R + 12.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + STCOL[st.kind] + '">' + txt + '</text></g>'; }
+  return g + '</g>';
+}
+/** Every hit of the tick just run: a grease-pen line from the installation to the unit, a floating "-N will", gold "x2" for a counter, grey "x0.5" for a resisted hit. */
+function hitMarks() {
+  var s = '', NC = GA.NBC, bw = CELL - 32;
+  raid.hits.forEach(function (h, k) {
+    var u = raid.units.filter(function (x) { return x.id === h.uid; })[0], b = raid.ops[h.op]; if (!u || b === null || b === undefined) return;
+    var xy = unitXY(u), bx = PAD + (b % NC) * CELL + 16 + bw / 2, by = PAD + Math.floor(b / NC) * CELL + 16 + bw / 2, col = OCOL[GA.CLASS_TYPE[h.cls]], mx = (bx + xy.x) / 2 + (k % 2) * 8, my = (by + xy.y) / 2 - 6 - (k % 3) * 11, n = Math.round(h.drain * 10) / 10;
+    s += '<g class="hit" pointer-events="none"><line x1="' + bx + '" y1="' + by + '" x2="' + xy.x + '" y2="' + xy.y + '" stroke="' + col + '" stroke-width="3" stroke-dasharray="6 3" stroke-linecap="round" stroke-opacity="0.9"/>' +
+      '<text x="' + mx + '" y="' + my + '" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">-' + n + ' will</text>' +
+      (h.c > 1 ? '<text x="' + (mx + 40) + '" y="' + (my - 1) + '" text-anchor="start" font-size="16" font-weight="900" fill="#ffd23c" stroke="#0b0e14" stroke-width="3" paint-order="stroke">x2</text>' : h.c < 1 ? '<text x="' + (mx + 40) + '" y="' + (my - 1) + '" text-anchor="start" font-size="12" font-weight="800" fill="#9aa3b8" stroke="#0b0e14" stroke-width="3" paint-order="stroke">x0.5</text>' : '') + '</g>';
+  });
+  return s;
+}
+/** The hit points of a barricade as a bar under it, with cracks when it is half gone. */
+function wallBar(sg, m) {
+  var b = raid.blocks[sg]; if (!b) return ''; var rem = GA.blockRem(raid, sg), f = Math.max(0, Math.min(1, rem / b.max)), x = m.x, y = m.y + 20, h = '';
+  h += '<g class="wallbar" pointer-events="none"><rect x="' + (x - 17) + '" y="' + (y + 12) + '" width="34" height="6" fill="#0b0e14" stroke="#ff6b3a"/><rect x="' + (x - 16) + '" y="' + (y + 13) + '" width="' + (32 * f).toFixed(1) + '" height="4" fill="' + (f > 0.5 ? '#ff9a5c' : '#ff4b3a') + '"/><text x="' + (x + 21) + '" y="' + (y + 18) + '" font-size="9" fill="#ffb09c">' + rem + '/' + b.max + '</text>';
+  if (f <= 0.6) h += '<path d="M' + (x - 4) + ',' + (y - 8) + ' l4,6 l-5,5 l5,5" fill="none" stroke="#0b0e14" stroke-width="2"/>';
+  if (f <= 0.3) h += '<path d="M' + (x + 6) + ',' + (y - 8) + ' l-4,5 l6,4 l-3,6 M' + (x - 11) + ',' + (y - 6) + ' l4,5" fill="none" stroke="#0b0e14" stroke-width="2"/>';
+  return h + '</g>';
+}
 function drawBoard() {
   var S = bsize(), s = '<svg class="board" width="100%" style="max-width:' + S + 'px" viewBox="0 0 ' + S + ' ' + S + '">', bi, NB = GA.NB, NC = GA.NBC, bw = CELL - 32;
   if (GA.RIVER_ROW >= 0) { var ry = PAD + (GA.RIVER_ROW + 0.5) * CELL - 20; s += '<rect x="' + (PAD - 40) + '" y="' + ry + '" width="' + (CELL * NC + 80) + '" height="40" fill="#143a5a" fill-opacity="0.75"/><text x="' + (PAD - 36) + '" y="' + (ry + 25) + '" font-size="11" fill="#6fb7ff" pointer-events="none">RIVER (bridges only)</text>'; }
@@ -214,17 +249,20 @@ function drawBoard() {
   routeLines().forEach(function (l) { var col = SQCOL[(l.squad - 1) % SQCOL.length]; s += '<polyline class="route" points="' + l.pts + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"' + (l.from === 'entry' ? ' stroke-dasharray="9 6"' : '') + ' pointer-events="none"/><g pointer-events="none"><circle cx="' + l.sx + '" cy="' + (l.sy - 17) + '" r="9" fill="#0b0e14" stroke="' + col + '" stroke-width="2"/><text x="' + l.sx + '" y="' + (l.sy - 13) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + col + '">' + l.squad + '</text></g>'; });
   GA.SEGS.forEach(function (sg) { var inf = GA.segInfo(raid, sg.id), m = segMid(sg.id), icons = [], fl = fired[sg.id];
     if (inf.hidden) icons.push('hidden'); if (raid.blocks[sg.id]) icons.push('block'); else if (inf.broken) icons.push('broken');
-    icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y + 20); });
+    icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y + 20); }); s += wallBar(sg.id, m);
     var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (inf.block) parts.push('BARRICADE ' + inf.block + 't' + (inf.hidden ? ' (hidden)' : '')); if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
     if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
     s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
-  GA.liveUnits(raid).forEach(function (u) { var xy = unitXY(u); s += '<g pointer-events="none"><title>' + u.type + ' #' + u.id + ' (' + GA.TYPE_NAME[u.ct] + ' unit)</title><circle cx="' + xy.x + '" cy="' + xy.y + '" r="12" fill="#10141c" stroke="' + UCOL[u.type] + '" stroke-width="3"/>' + typeShape(u.ct, xy.x, xy.y, 7) + '<text x="' + xy.x + '" y="' + (xy.y - 16) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + UCOL[u.type] + '">' + u.type.charAt(0) + u.id + (u.stop > 0 ? ' stop' + u.stop : '') + '</text></g>'; });
+  raid.units.forEach(function (u) { if (u.out || u.atSite) return; s += unitToken(u); });
+  if (raid.phase === 'run') s += hitMarks();
   return s + '</svg>';
 }
-function drawLegend() { return '<b>Combos</b> <small>(live on every street covered by an installation whose class owns one signature family and an installation whose class owns the other)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join(''); }
+function drawLegend() { return '<b>Units</b> <small>(hover one: type, what beats it, what it resists)</small><div>Token: shape and color = corp type; the ring is its WILL (green, gold, red); the letter pip is the class that beats it x2; the badge is its status with a countdown (WALLED, PINNED, JAMMED, SLOWED, SPOOFED, BROKE). A dashed line from an installation to a unit is a hit: "-N will", gold x2 for a counter, grey x0.5 when resisted. At 0 will the unit BROKE and walks out (no kills).</div><b>Combos</b> <small>(live on every street covered by an installation whose class owns one signature family and an installation whose class owns the other)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join(''); }
 function drawRecap() {
   if (!raid.recaps.length) return '<small>Nothing yet.</small>'; var r = raid.recaps[raid.recaps.length - 1];
-  return 'Run ending tick ' + r.tick + ': ' + GA.OPR.map(function (o) { var x = r.rec[o]; return '<b>' + o + '</b> stalled ' + x.stall + ' ticks' + (x.dbl ? ', x2 on ' + x.dbl + ' unit(s)' : '') + (x.half ? ', x0.5 on ' + x.half : '') + (x.combos.length ? ', combos ' + x.combos.join('+') : ''); }).join('; ') + '.';
+  var line = function (rec) { return GA.OPR.map(function (o) { var x = rec[o]; return '<b style="color:' + OCOL[GA.CLASS_TYPE[o]] + '">' + o + '</b> drained ' + x.drain + ' will (' + x.x2 + ' of it from x2 counters), broke ' + x.broken + ' unit' + (x.broken === 1 ? '' : 's') + ', stalled units ' + x.ticks + ' ticks' + (x.combos.length ? ', combos ' + x.combos.join('+') : ''); }).join('<br>'); };
+  var tot = {}; GA.OPR.forEach(function (o) { var a = raid.rep[o]; tot[o] = { drain: Math.round(a.drain), x2: Math.round(a.x2), broken: a.broken, ticks: a.ticks, combos: [] }; });
+  return 'Run ending tick ' + r.tick + ':<br>' + line(r.rec) + '<br><b>Whole raid so far:</b><br>' + line(tot);
 }
 function drawDraft() {
   if (raid.phase !== 'done') return ''; var h = '<h4>Draft <small>(' + draft.actions + ' action' + (draft.actions === 1 ? '' : 's') + ' left: take 1 of 3 cards or remove a card; offers are drawn from the deck, so a thin deck offers its best families more often)</small></h4>';
@@ -270,10 +308,18 @@ function rerollClick() { var r = GA.reroll(raid); say(r || 'Three new offers. Th
 function skipClick() { var r = GA.skip(raid); say(r || 'Skipped: no upgrade, one extra move this pause.', !!r); render(); }
 function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; planRoutes = null; say('PAUSE 1: three upgrade offers are on the table. Pick one, move installations if you like.'); } else say(r, true); render(); }
 function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements, picks, moves and aims at a pause.', true); render(); return; } say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
+function glowZone(b) {
+  var zone = b === null ? [] : GA.zoneOf(b), i = b === null ? null : instAt(b), t = i ? raid.itype[i] : null;
+  raid.units.forEach(function (u) { var g = document.getElementById('ug' + u.id); if (!g) return; var c = t && u.seg !== null && zone.indexOf(u.seg) >= 0 ? GA.counter(t, u.ct) : 1; g.style.display = c === 1 ? 'none' : 'block'; if (c !== 1) g.style.stroke = c > 1 ? '#ffd23c' : '#9aa3b8'; });
+}
 function tipBlock(b) {
   if (tipTimer) clearTimeout(tipTimer);
-  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); t.textContent = i ? 'Rooftop ' + b + ': ' + i + ' (' + raid.cls[i] + '), acts on the 4 streets around it.' : 'Rooftop ' + b + ': free; its zone is outlined.';
-    for (var k = 0; k < GA.NB; k++) { var z = document.getElementById('zg' + k); if (z) z.style.display = k === b ? 'block' : 'none'; } }, 120);
+  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); t.textContent = i ? 'Rooftop ' + b + ': ' + i + ' (' + raid.cls[i] + '), acts on the 4 streets around it. Units in its zone glow gold where it beats them (x2), grey where they resist it (x0.5).' : 'Rooftop ' + b + ': free; its zone is outlined.';
+    for (var k = 0; k < GA.NB; k++) { var z = document.getElementById('zg' + k); if (z) z.style.display = k === b ? 'block' : 'none'; } glowZone(b); }, 120);
+}
+function tipUnit(id) {
+  var u = raid.units.filter(function (x) { return x.id === id; })[0], t = document.getElementById('tip'); if (!u) return;
+  t.textContent = u.type + ' #' + u.id + ', a ' + GA.TYPE_NAME[u.ct] + ' unit, will ' + Math.ceil(u.will) + '/' + u.wmax + '. Beaten x2 by ' + GA.beaterClass(u.ct) + '; resists ' + GA.resistClass(u.ct) + ' (x0.5).' + (u.broke ? ' BROKE: walking back out.' : '');
 }
 function endNote() { draft = GA.newDraft(raid.seed, round); say(raid.result.win ? 'Raid won by ' + GA.WIN_KINDS[raid.result.kind] + '.' : 'The corp reached the site.'); }
 function tickOnce() { GA.step(raid); if (raid.phase !== 'run') { stopTimer(); if (raid.phase === 'done') endNote(); else { planRoutes = null; say('PAUSE ' + raid.squadNext + ': a new squad and three new offers. Pick one (or skip), then Run.'); } render(); } else renderRun(); }
