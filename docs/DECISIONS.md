@@ -20610,3 +20610,7 @@ board with funnel tools, and placement freedom.
   setup; installations may move at a pause; SAPPER barricades hard-stop units until broken; the corp is gentler.
   My defaults, open for the designer: "unit moves" = move up to 2 of our installations to any free rooftop per pause;
   difficulty target = a first-time player holds the first two squads.
+- Designer (2026-12-14): "Yes, unit moves meant our installations." Asked how the bots won in N and O: the smart bot
+  is a sim oracle (it plays every option forward through the sim before choosing), so it sees outcomes a player cannot;
+  the no-lookahead greedy bot, the closest to a human, won 25% (N) and 4% (O). From mock P on, the win-rate band is
+  judged on the greedy bot; the smart oracle is only a ceiling.
