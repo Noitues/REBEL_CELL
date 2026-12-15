@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock P: Class Installations</title>
+<style>
+  body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
+  #wrap { padding: 10px; max-width: 1700px; margin: 0 auto; }
+  #main { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  #mapcol, #offercol { min-width: 0; }
+  @media (min-width: 1100px) { #main { flex-direction: row; align-items: flex-start; } #mapcol { flex: 1 1 52%; } #offercol { flex: 1 1 48%; } }
+  #board svg { width: 100%; height: auto; }
+  #banner { padding: 8px 10px; font-weight: 700; border-radius: 4px; margin-bottom: 6px; }
+  #banner.setup { background: #2a2a14; color: #ffe08a; } #banner.plan { background: #17304a; color: #8fd0ff; } #banner.run { background: #4a2a12; color: #ffb066; } #banner.won { background: #123a22; color: #8fe0a8; } #banner.lost { background: #4a1818; color: #ff9d9d; }
+  #moment { display: none; text-align: center; font: 800 40px/1.1 system-ui, sans-serif; letter-spacing: 2px; padding: 14px 8px; margin: 6px 0; border: 3px solid; border-radius: 8px; animation: pop .5s ease-out; }
+  #moment small { display: block; font: 600 14px/1.3 system-ui, sans-serif; letter-spacing: 0; margin-top: 4px; }
+  #moment.win { display: block; background: #0f3a22; color: #9af0b4; border-color: #5fe08a; } #moment.lose { display: block; background: #3f1414; color: #ff9d9d; border-color: #ff6b6b; }
+  @keyframes pop { from { transform: scale(.85); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+  #msg { min-height: 36px; color: #ffd23c; margin: 4px 0; } #msg.bad { color: #ff7a7a; }
+  #tip { min-height: 18px; color: #8b96ad; font-size: 12px; }
+  svg { display: block; } svg.board { background: #10141c; border: 1px solid #2c3446; }
+  button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 4px; padding: 5px 9px; margin: 2px 3px 2px 0; cursor: pointer; font: inherit; }
+  button:hover { background: #28344c; } button.sel { border-color: #ffd23c; color: #ffd23c; } button.big { font-size: 16px; font-weight: 700; padding: 8px 14px; }
+  .chip { display: inline-block; border: 1px solid #3a4660; border-radius: 4px; padding: 2px 8px; margin: 2px 3px 2px 0; cursor: pointer; background: #1d2636; font-size: 12px; } .chip.sel { border-color: #ffd23c; color: #ffd23c; } .chip.dis { opacity: .45; cursor: default; }
+  .tchip { display: inline-block; border-radius: 3px; padding: 0 5px; margin: 0 2px; font-weight: 700; color: #0b0e14; font-size: 11px; }
+  h4 { margin: 8px 0 3px; color: #8fd0ff; } small { color: #8b96ad; }
+  .meter { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 13px; } .meter b { width: 210px; flex: none; } .meter .bar { flex: 1; height: 12px; background: #1a2232; border-radius: 6px; overflow: hidden; } .meter .bar i { display: block; height: 100%; } .meter span { width: 64px; text-align: right; flex: none; }
+  .meter.pulse { animation: pulse .8s ease-in-out infinite; } .meter.pulse b { color: #ffd23c; }
+  @keyframes pulse { 0%, 100% { background: transparent; } 50% { background: rgba(255, 210, 60, .22); } }
+  #jack { min-height: 20px; margin: 4px 0; font-size: 13px; }
+  #cards { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .offer { flex: 1 1 170px; min-width: 160px; border: 3px solid #2c3446; border-radius: 6px; padding: 6px 8px; background: #0e121a; cursor: pointer; } .offer:hover { background: #16202e; } .offer .big { font-size: 22px; font-weight: 800; color: #fff; } .offer .rar { font-size: 11px; font-weight: 800; letter-spacing: 1px; } .offer .goes { margin: 3px 0; } .offer .warn { color: #ff7a7a; font-weight: 700; font-size: 12px; } .offer .combo { color: #ffd23c; font-size: 12px; margin-top: 3px; } .offer.cap { opacity: .5; } .offer.gone { opacity: .35; cursor: default; } .offer.taken { background: #1d2a14; cursor: default; }
+  button.dis { opacity: .5; }
+  #types { display: flex; flex-wrap: wrap; gap: 6px; } #types .tc { flex: 1 1 200px; }
+  .cbo { margin: 2px 0; padding: 2px 6px; border-left: 4px solid #3a4660; font-size: 12px; } .cbo.live { border-left-color: #ffd23c; background: rgba(255, 210, 60, .12); } .cbo.apart { border-left-color: #ff9d5c; } .cbo.one { border-left-color: #6fb7ff; }
+  #tray { margin: 6px 0; font-size: 13px; } .buff { display: inline-block; border: 1px solid #ff7a5c; color: #ffb09c; border-radius: 12px; padding: 1px 9px; margin: 2px 4px 2px 0; font-weight: 700; } .buff.hot { background: #3a1a14; }
+  #cards { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .tc { flex: 1 1 200px; min-width: 190px; border: 2px solid #2c3446; border-radius: 4px; padding: 5px 7px; background: #0e121a; } .tc .big { font-size: 17px; font-weight: 700; } .tc .fam { color: #ffd23c; font-weight: 700; font-size: 14px; } .tc.off { opacity: .55; } .tc.off .big { text-decoration: line-through; }
+  .pip { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #5a6680; margin-right: 4px; vertical-align: middle; } .pip.on { background: var(--c); border-color: var(--c); }
+  #log { height: 190px; overflow: auto; background: #0e121a; border: 1px solid #2c3446; padding: 4px 6px; font: 11px/1.4 ui-monospace, Consolas, monospace; }
+  #log div.stall { color: #ff9d5c; } #log div.end { color: #ffd23c; font-weight: 700; } #log div.squad { color: #ffd23c; } #log div.break { color: #9fe28a; } #log div.spin { color: #8b96ad; } #log div.core { color: #ff7a5c; } #log div.van { color: #ffb347; } #log div.land { color: #c9b6ff; }
+  #log div.fire { color: #8fd0ff; } #log div.combo { color: #ffd23c; font-weight: 700; } #log div.out { color: #ff7a7a; font-weight: 700; } #log div.virus { color: #6fe08a; } #log div.reroute { color: #ffd23c; } #log div.mark { color: #c58cff; } #log div.nudge { color: #6fe08a; }
+  #draft { margin-top: 6px; padding: 6px; border: 1px solid #5a4a8a; border-radius: 4px; background: #14102a; }
+  .dk { display: inline-block; vertical-align: top; width: 150px; margin: 2px 4px 6px 0; font-size: 12px; } .cd { padding: 1px 4px; margin: 1px 0; border-left: 3px solid #3a4660; background: #1a2232; font-size: 11px; cursor: pointer; } .cd.offer { background: #1d2c1d; border-left-color: #6fe08a; } .cd.R { font-weight: 700; }
+  #brief { border: 1px solid #4a3a1a; background: #18140a; border-radius: 4px; padding: 5px 8px; margin: 4px 0; font-size: 12px; }
+  #legend, #recap, #insts { font-size: 12px; margin-top: 6px; } #legend div { margin: 1px 0; } #legend b { color: #ffd23c; } #recap { color: #b8c4dc; }
+  #lower { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; } #lower > div { flex: 1 1 420px; min-width: 0; }
+</style></head><body>
+<div id="wrap">
+  <div id="banner" class="setup"></div>
+  <div id="moment"></div>
+  <div id="meters"></div>
+  <div id="main">
+    <div id="mapcol">
+      <div id="board"></div>
+      <div id="msg"></div><div id="tip"></div>
+    </div>
+    <div id="offercol">
+      <div><button class="big" onclick="goRun()">Run (Space)</button><button onclick="undoPlay()">Undo (U)</button><button onclick="newGame()">New raid</button><button onclick="setSpeed(450)">Slow</button><button onclick="setSpeed(220)">Normal</button><button onclick="setSpeed(60)">Fast</button><button onclick="skipRun()">Skip to next pause</button></div>
+      <div id="offers"></div>
+      <div id="offerbtns"></div>
+      <div id="tray"></div>
+      <div id="build"></div>
+    </div>
+  </div>
+  <div id="lower">
+    <div><div id="brief"></div><h4>Installations</h4><div id="insts"></div><div id="legend"></div></div>
+    <div><h4>Last run <small>(what each operative's upgrades did, after the fact)</small></h4><div id="recap"></div><h4>Log</h4><div id="log"></div><div id="draft"></div></div>
+  </div>
+</div>
+<script src="class_sim.js"></script>
+<script>
+var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, selType = 'SAPPER', msg = '', msgBad = false, speed = 220, timer = null, tipTimer = null, planRoutes = null;
+var decks = null, draft = null, round = 0, anim = null;
+var UCOL = { PATROL: '#ffb347', SCOUT: '#5fe3ff', BREACHER: '#ff6b6b' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
+var RV = { W: 120, HEAD: 110, ROW: 100 };
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function say(t, bad) { msg = t; msgBad = !!bad; }
+function bsize() { return PAD * 2 + CELL * (GA.R - 1); }
+function nx(n) { return PAD + (n % GA.R) * CELL; } function ny(n) { return PAD + Math.floor(n / GA.R) * CELL; }
+function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
+function newGame() { stopTimer(); seed = (seed % 12) + 1; decks = GA.starterDecks(); round = 0; draft = null; planRoutes = null; anim = null; raid = GA.newRaid(seed, decks); selInst = null; say('New raid, deal ' + seed + '. SETUP: the corp routes are drawn. Pick a class and click rooftops for the ' + raid.n + ' installations (a class has as many as its operative\'s level). A SAPPER walls the street you aim it at. Then Start.'); render(); }
+function raidAgain() { if (!decks) return; stopTimer(); round++; draft = null; planRoutes = null; anim = null; raid = GA.newRaid(seed, decks); selInst = null; say('Raid again: the same deal ' + seed + ' with your changed decks. Place the installations, then Start.'); render(); }
+function segMid(sg) { var o = GA.SEGBY[sg]; return { x: (nx(o.a) + nx(o.b)) / 2, y: (ny(o.a) + ny(o.b)) / 2, vert: nx(o.a) === nx(o.b) }; }
+function unitXY(u) { if (u.seg === null) return { x: nx(u.node), y: ny(u.node) }; var t = Math.min(1, u.prog / GA.segLen(raid, u.seg)); return { x: nx(u.node) + (nx(u.to) - nx(u.node)) * t, y: ny(u.node) + (ny(u.to) - ny(u.node)) * t }; }
+function instAt(b) { for (var i = 0; i < raid.insts.length; i++) if (raid.ops[raid.insts[i]] === b) return raid.insts[i]; return null; }
+function typeShape(ct, x, y, r) {
+  var c = OCOL[ct], a = 'fill="' + c + '" stroke="#0b0e14" stroke-width="1"';
+  if (ct === 'A') return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + (y + r) + ' ' + (x - r) + ',' + (y + r) + '"/>';
+  if (ct === 'D') return '<rect ' + a + ' x="' + (x - r * 0.85) + '" y="' + (y - r * 0.85) + '" width="' + (r * 1.7) + '" height="' + (r * 1.7) + '"/>';
+  if (ct === 'H') return '<path ' + a + ' d="M' + (x - r * 0.35) + ',' + (y - r) + ' h' + (r * 0.7) + ' v' + (r * 0.65) + ' h' + (r * 0.65) + ' v' + (r * 0.7) + ' h' + (-r * 0.65) + ' v' + (r * 0.65) + ' h' + (-r * 0.7) + ' v' + (-r * 0.65) + ' h' + (-r * 0.65) + ' v' + (-r * 0.7) + ' h' + (r * 0.65) + ' z"/>';
+  return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + y + ' ' + x + ',' + (y + r) + ' ' + (x - r) + ',' + y + '"/>';
+}
+function counterText() { return GA.OPR.map(function (c) { var t = GA.CLASS_TYPE[c], weak = GA.TYPE_LETTERS.filter(function (u) { return GA.BEATS[u] === t; })[0]; return '<b style="color:' + OCOL[t] + '">' + c + '</b> x2 on ' + GA.TYPE_NAME[GA.BEATS[t]] + ' units, x0.5 on ' + GA.TYPE_NAME[weak]; }).join('; '); }
+function tchip(ct) { return '<span class="tchip" style="background:' + OCOL[ct] + '">' + GA.TYPE_NAME[ct] + '</span>'; }
+function typeIcon(ct, sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" style="display:inline-block;vertical-align:middle">' + typeShape(ct, sz / 2, sz / 2, sz * 0.4) + '</svg>'; }
+function pips(t, n) { var h = '', k, st = raid.stack[t]; for (k = 0; k < LV.STACK_MAX; k++) h += '<span class="pip' + (k < st.length ? ' on' : '') + '" style="--c:' + OCOL[t] + '" title="' + (k < st.length ? esc(st[k].card + ' (' + st[k].fam + ' ' + st[k].str + ')') : 'empty upgrade slot') + '"></span>'; return h; }
+
+// ---- meters: progress only; they pulse within 20% of done ----
+function drawMeters() {
+  var EV = GA.evPer(), sc = GA.scrubbed(raid), h = '';
+  function bar(name, frac, col, txt, near) { return '<div class="meter' + (near && raid.phase !== 'done' ? ' pulse' : '') + '"><b>' + name + '</b><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac))) + '%;background:' + col + '"></i></div><span>' + txt + '</span></div>'; }
+  h += bar('HOLD: scrub the evidence', sc / EV, '#2f9a62', sc + '/' + EV, sc / EV >= 0.8);
+  h += bar('ROUT: corp will', raid.will / LV.WILL, '#d9a441', Math.round(raid.will) + '/' + LV.WILL, raid.will / LV.WILL <= 0.2);
+  h += bar('UPLINK: command van on ' + raid.van.seg, raid.van.hp / raid.van.max, '#c0505a', Math.round(raid.van.hp) + '/' + raid.van.max, raid.van.hp / raid.van.max <= 0.2);
+  return h;
+}
+function drawBrief() {
+  var b = GA.briefing(raid.seed), h = '<b>Corp briefing</b> <small>(unit types per squad, known from the netrun before the raid; the routes are drawn on the map and the entries one pause ahead)</small><br>';
+  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + ' ' + GA.TYPE_LETTERS.filter(function (t) { return q.counts[t] > 0; }).map(function (t) { return q.counts[t] + ' ' + tchip(t); }).join(' ') + ' &nbsp; '; });
+  h += '<br><small>Three ways to win: finish the scrub before anyone arrives (HOLD), drain the corp will to 0 with stalls (ROUT), or destroy the command van (BURN THE UPLINK). Otherwise the first arrival takes the unscrubbed evidence off integrity. Counter cycle on the corp units: ' + counterText() + '. (Corp unit types DEFEND &gt; ATTACK &gt; HEAL &gt; STATUS &gt; DEFEND.)</small>';
+  return h;
+}
+
+// ---- the offers, the build panel, the corp tray ----
+var RCOL = { C: '#9aa3b8', U: '#5cb0ff', R: '#ffd23c' }, RNAME = { C: 'COMMON', U: 'UNCOMMON', R: 'RARE' };
+function comboNote(o) {
+  var out = []; Object.keys(GA.COMBO_SIG).forEach(function (k) { var g = GA.COMBO_SIG[k], mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate) out.push(GA.COMBOS[k] + ' (needs ' + mate + (GA.TYPE_LETTERS.some(function (t) { return GA.hasFam(raid, t, mate); }) ? ', owned' : '') + ')'); });
+  return out.join('; ');
+}
+function drawOffers() {
+  if (raid.phase === 'setup') return '<div style="padding:24px;color:#8b96ad">Three upgrade offers appear at each pause. First place the installations.</div>';
+  var h = '<div id="cards">', plan = raid.phase === 'plan';
+  raid.offers.forEach(function (o, k) {
+    var n = GA.famCount(raid, o.type, o.fam), cap = n >= LV.FAM_CAP, w = raid.stack[o.type].filter(function (x) { return x.fam === o.fam; })[0], inst = raid.insts.filter(function (i) { return raid.itype[i] === o.type && raid.ops[i] !== null; }).length, taken = raid.pickedId === o.id, note = comboNote(o);
+    h += '<div class="offer' + (cap ? ' cap' : '') + (taken ? ' taken' : '') + (raid.decided && !taken ? ' gone' : '') + '" style="border-color:' + (taken ? '#ffd23c' : OCOL[o.type]) + '"' + (plan && !raid.decided ? ' onmousedown="pickOffer(\'' + o.id + '\')"' : '') + ' title="' + esc(GA.FAMILIES[o.fam].blurb) + '">' +
+      '<div class="rar" style="color:' + RCOL[o.rar] + '">' + RNAME[o.rar] + ' &middot; strength ' + o.str + ' &middot; key ' + (k + 1) + '</div><div class="big">' + esc(o.fam) + '</div><div><small>' + esc(o.card) + ' &middot; ' + o.op + '</small></div>' +
+      '<div class="goes">' + typeIcon(o.type, 22) + ' goes to <b style="color:' + OCOL[o.type] + '">' + GA.TYPE_CLASS[o.type] + '</b> <small>(' + inst + ' installation' + (inst === 1 ? '' : 's') + ')</small></div>' +
+      '<div><small>' + esc(GA.FAMILIES[o.fam].blurb) + '</small></div><div><small>' + (w ? 'stack here: ' + n + ' of ' + LV.FAM_CAP + ' (strength ' + w.str + ' now, ' + Math.min(LV.STR_MAX, w.str + o.str) + ' after)' : 'new on ' + GA.TYPE_CLASS[o.type] + ' (stack 0 of ' + LV.FAM_CAP + ')') + '</small></div>' +
+      (cap ? '<div class="warn">MAXED: ' + LV.FAM_CAP + ' deep already</div>' : '') + (note ? '<div class="combo">combo piece: ' + esc(note) + '</div>' : '') + (taken ? '<div class="warn" style="color:#ffd23c">TAKEN</div>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function drawOfferBtns() {
+  var plan = raid.phase === 'plan', rl = GA.rerollsLeft(raid);
+  if (!plan) return '<small>Offers are picked at a pause.</small>';
+  return '<button onclick="rerollClick()"' + (rl <= 0 || raid.decided ? ' class="dis"' : '') + '>Reroll the three offers (R) &middot; ' + rl + ' left this raid</button> <button onclick="skipClick()"' + (raid.decided ? ' class="dis"' : '') + '>Skip the pick (X): +' + LV.SKIP_MOVE + ' move</button> <b>' + (raid.decided ? (raid.pickedId ? 'Picked ' + raid.pickedId + '.' : 'Skipped.') : 'Pick 1 of ' + raid.offers.length + ' (keys 1 2 3).') + '</b> <small>Moves left this pause: ' + GA.movesLeft(raid) + '. An upgrade goes to every installation of its class, wherever it stands.</small>';
+}
+function drawTray() {
+  var names = ['REINFORCE', 'ARMOR', 'RUSH', 'SIGHT', 'EMP'], h = '<b>Corp buffs</b> <small>(one lands per pause, stays and stacks)</small> ', any = false;
+  names.forEach(function (n) { var c = raid.corpN[n] || 0; if (c) { any = true; h += '<span class="buff hot" title="' + esc(GA.CORE_BLURB[n]) + '">' + n + ' x' + c + '</span>'; } });
+  GA.TYPE_LETTERS.forEach(function (t) { var c = raid.hackN[t] || 0; if (c) { any = true; h += '<span class="buff hot" title="' + esc(GA.CORE_BLURB.HACK) + '">HACK ' + GA.TYPE_CLASS[t] + ' x' + c + '</span>'; } });
+  h += any ? '' : '<small>none yet</small>';
+  var setup = raid.phase === 'setup', i = setup ? 0 : raid.squadNext - 1, now = setup ? GA.buffAt(raid.spinSeed, 0) : (raid.phase === 'run' || raid.phase === 'done' ? null : raid.core), nxt = GA.buffAt(raid.spinSeed, i + 1);
+  if (raid.phase !== 'done') h += '<div>' + (now ? '<span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">' + (setup ? 'FIRST BUFF' : 'LANDS AT RUN') + ': ' + esc(GA.coreLabel(now)) + '</span> <small>' + esc(GA.CORE_BLURB[GA.coreName(now)]) + '</small> ' : '') + (nxt ? '<span class="buff" style="border-style:dashed;color:#ffd23c;border-color:#ffd23c">NEXT PAUSE: ' + esc(GA.coreLabel(nxt)) + '</span>' : '<small>(last pause)</small>') + '</div>';
+  return h;
+}
+function drawBuild() {
+  var h = '<h4>Build <small>(upgrades per class; one family stacks up to ' + LV.FAM_CAP + ' deep, strength adds up to ' + LV.STR_MAX + ')</small></h4><div id="types">';
+  GA.TYPE_LETTERS.forEach(function (t) {
+    var op = GA.ringOfType(raid, t), n = raid.insts.filter(function (i) { return raid.itype[i] === t && raid.ops[i] !== null; }).length, off = raid.hackType === t || raid.insts.some(function (i) { return raid.itype[i] === t && raid.off[i]; }), st = raid.stack[t];
+    h += '<div class="tc' + (off ? ' off' : '') + '" style="border-color:' + OCOL[t] + '"><div class="big">' + typeIcon(t, 26) + ' ' + GA.TYPE_CLASS[t] + (off ? ' OFFLINE' : '') + '</div><small>' + esc(GA.BASE_BLURB[GA.TYPE_CLASS[t]]) + ' &middot; ' + n + ' installation' + (n === 1 ? '' : 's') + '</small>' +
+      (st.length ? st.map(function (w) { var pp = ''; for (var k = 0; k < LV.FAM_CAP; k++) pp += '<span class="pip' + (k < w.n ? ' on' : '') + '" style="--c:' + OCOL[t] + '"></span>'; return '<div title="' + esc(GA.FAMILIES[w.fam].blurb) + '"><span class="fam">' + esc(w.fam) + '</span> ' + pp + ' <small>strength ' + w.str + ' (' + esc(w.card) + ')</small></div>'; }).join('') : '<div><small>no upgrades yet</small></div>') + '</div>';
+  });
+  h += '</div><h4>Combos <small>(live = both signature families owned on installations that share a street)</small></h4>';
+  Object.keys(GA.COMBOS).forEach(function (k) {
+    var c = GA.comboStatus(raid, k), txt = c.state === 'live' ? 'LIVE on ' + c.segs.length + ' street' + (c.segs.length === 1 ? '' : 's') : c.state === 'apart' ? 'both owned, but the installations do not touch (or are offline)' : c.state === 'one' ? 'one piece away: needs ' + c.need : 'needs ' + c.fams.join(' + ');
+    h += '<div class="cbo ' + c.state + '"><b>' + c.name + '</b> (' + c.fams.join(' + ') + '): <b>' + txt + '</b> <small>' + esc(GA.COMBO_BLURB[k]) + '</small></div>';
+  });
+  return h;
+}
+
+// ---- installations and type changes ----
+function drawInsts() {
+  var h = '', plan = raid.phase === 'plan', setup = raid.phase === 'setup';
+  if (setup) {
+    h += '<div>Class for the next rooftop: ' + GA.OPR.map(function (c) { var t = GA.CLASS_TYPE[c], left = raid.insts.filter(function (i) { return raid.cls[i] === c && raid.ops[i] === null; }).length; return '<span class="chip' + (selType === c ? ' sel' : '') + (left ? '' : ' dis') + '" onmousedown="pickType(\'' + c + '\')" style="border-color:' + OCOL[t] + '" title="' + esc(GA.BASE_BLURB[c]) + '">' + c + ' &middot; ' + left + ' left</span>'; }).join('') + '</div>';
+    h += '<div>' + GA.placed(raid).length + ' of ' + raid.n + ' placed. Click a rooftop to place; click a placed one to take it back. <button class="big" onclick="startClick()">Start the raid</button></div>';
+  }
+  h += '<div>' + raid.insts.filter(function (i) { return raid.ops[i] !== null; }).map(function (i) { return '<span class="chip' + (selInst === i ? ' sel' : '') + '" onmousedown="selectInst(\'' + i + '\')" style="border-color:' + OCOL[raid.itype[i]] + '">' + i + ' ' + raid.cls[i] + ' @' + raid.ops[i] + '</span>'; }).join('') + '</div>';
+  if (plan) h += '<div><small>Moves left this pause: ' + GA.movesLeft(raid) + '. Click an installation (here or on the map) to pick it up, then a free rooftop to drop it; Undo takes the move back.</small></div>';
+  if (selInst && raid.cls[selInst] === 'SAPPER' && raid.ops[selInst] !== null && (setup || plan)) h += '<div>Aim ' + selInst + '\'s barricade at: ' + GA.mine(raid, selInst).map(function (sg) { return '<span class="chip' + (GA.wallsOf(raid, selInst).indexOf(sg) >= 0 ? ' sel' : '') + '" onmousedown="segClick(\'' + sg + '\')">' + sg + '</span>'; }).join('') + ' <small>(or click the street on the map)</small></div>';
+  return h;
+}
+
+// ---- the board ----
+var SQCOL = ['#ffb347', '#5fe3ff', '#ff8cf0', '#a6ff6b', '#ffffff'];
+/** The grease-pencil routes: one numbered line per squad route (solid = a squad on the map, dashed = the squad that enters next). */
+function routeLines() {
+  return GA.squadRoutes(raid).map(function (r, q) {
+    var off = ((q % 3) - 1) * 4, pts = r.nodes.map(function (n) { return (nx(n) + off) + ',' + (ny(n) + off); }), sx = nx(r.nodes[0]) + off, sy = ny(r.nodes[0]) + off;
+    if (r.from === 'unit') { var u = raid.units.filter(function (x) { return x.id === r.uid; })[0]; if (u && u.seg !== null) { var xy = unitXY(u); sx = xy.x + off; sy = xy.y + off; pts.unshift(sx + ',' + sy); } }
+    return { squad: r.squad, from: r.from, pts: pts.join(' '), sx: sx, sy: sy };
+  });
+}
+function iconOf(kind, x, y) {
+  if (kind === 'hidden') return '<g pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="10" fill="#10261a" stroke="#6fe08a" stroke-width="2" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#6fe08a">H</text></g>';
+  if (kind === 'block') return '<g pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="#ff6b3a" stroke="#fff" stroke-width="1.5"/><path d="M' + (x - 13) + ',' + (y + 8) + ' L' + (x - 3) + ',' + (y - 8) + ' M' + (x - 3) + ',' + (y + 8) + ' L' + (x + 7) + ',' + (y - 8) + ' M' + (x + 7) + ',' + (y + 8) + ' L' + (x + 13) + ',' + (y - 2) + '" stroke="#1a1a1a" stroke-width="3"/></g>';
+  return '<g pointer-events="none"><rect x="' + (x - 13) + '" y="' + (y - 8) + '" width="26" height="16" fill="none" stroke="#7a8196" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="#9aa3b8">X</text></g>';
+}
+function entryMarks() {
+  var setup = raid.phase === 'setup', now = setup ? GA.entriesAt(raid.seed, 0) : raid.entries, nxt = GA.entriesAt(raid.seed, setup ? 1 : raid.squadNext), s = '';
+  now.forEach(function (e) { s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="9" fill="#ff7a5c"/><text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ff7a5c">' + (setup ? 'FIRST ENTRY' : 'ENTRY NOW') + '</text>'; });
+  nxt.forEach(function (e) { if (now.indexOf(e) >= 0) return; s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="9" fill="none" stroke="#ffd23c" stroke-width="3" stroke-dasharray="4 3"/><text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd23c">NEXT PAUSE</text>'; });
+  return s;
+}
+function drawBoard() {
+  var S = bsize(), s = '<svg class="board" width="100%" style="max-width:' + S + 'px" viewBox="0 0 ' + S + ' ' + S + '">', bi, NB = GA.NB, NC = GA.NBC, bw = CELL - 32;
+  if (GA.RIVER_ROW >= 0) { var ry = PAD + (GA.RIVER_ROW + 0.5) * CELL - 20; s += '<rect x="' + (PAD - 40) + '" y="' + ry + '" width="' + (CELL * NC + 80) + '" height="40" fill="#143a5a" fill-opacity="0.75"/><text x="' + (PAD - 36) + '" y="' + (ry + 25) + '" font-size="11" fill="#6fb7ff" pointer-events="none">RIVER (bridges only)</text>'; }
+  for (bi = 0; bi < NB; bi++) { var br0 = Math.floor(bi / NC), bc0 = bi % NC;
+    if (bc0 < NC - 1 && !GA.SEGBY['v' + br0 + '_' + (bc0 + 1)]) s += '<rect x="' + (PAD + bc0 * CELL + CELL - 16 - 2) + '" y="' + (PAD + br0 * CELL + 16) + '" width="36" height="' + bw + '" fill="#161c28"/>';
+    if (br0 < NC - 1 && !GA.SEGBY['h' + (br0 + 1) + '_' + bc0]) s += '<rect x="' + (PAD + bc0 * CELL + 16) + '" y="' + (PAD + br0 * CELL + CELL - 16 - 2) + '" width="' + bw + '" height="36" fill="#161c28"/>'; }
+  for (bi = 0; bi < NB; bi++) { var br = Math.floor(bi / NC), bc = bi % NC, x = PAD + bc * CELL + 16, y = PAD + br * CELL + 16, id = instAt(bi), setup = raid.phase === 'setup';
+    s += '<g onmousedown="blockClick(' + bi + ')" onmouseover="tipBlock(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (setup && !id ? '#ffd23c' : selInst && selInst === id ? '#ffd23c' : '#2a3448') + '"' + (setup && !id ? ' stroke-dasharray="6 3"' : '') + ' stroke-width="' + (selInst && selInst === id ? 3 : 1.5) + '"/>';
+    if (id) { var t = raid.itype[id], w = raid.landed[id], offl = raid.off[id] || (raid.phase === 'run' && !GA.acts(raid, id)), n = raid.owned[t].length, k;
+      s += typeShape(t, x + bw / 2, y + 26, 14) + '<text x="' + (x + bw / 2) + '" y="' + (y + 52) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + id + (offl ? ' OFFLINE' : '') + '</text>' + '<text x="' + (x + bw / 2) + '" y="' + (y + 63) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w ? w.fam.replace('FOLLOW-UP', 'F-UP') + ' ' + w.str : GA.BASEFAM[raid.cls[id]]) + '</text>';
+      for (k = 0; k < 5; k++) s += '<circle class="mpip" cx="' + (x + 12 + k * 13) + '" cy="' + (y + 8) + '" r="4.5" fill="' + (k < n ? OCOL[t] : 'none') + '" stroke="' + OCOL[t] + '" stroke-width="1.5"/>'; }
+    s += '</g>'; }
+  var fired = {}; raid.acts.forEach(function (a) { a.segs.forEach(function (sg) { (fired[sg] = fired[sg] || []).push(a); }); });
+  GA.SEGS.forEach(function (sg) { var a = sg.a, b = sg.b, st = raid.blocks[sg.id] ? '#7a3a1e' : '#39414f';
+    s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="' + st + '" stroke-width="' + (sg.alley ? 12 : 22) + '"/><line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="transparent" stroke-width="22" style="pointer-events:stroke" onmousedown="segClick(\'' + sg.id + '\')"/>';
+    if (sg.alley) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#566178" stroke-width="1" stroke-dasharray="3 3"/>';
+    raid.insts.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = ((q % 4) - 1.5) * 2.6; s += '<line class="band" x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + OCOL[raid.itype[o]] + '" stroke-width="12" stroke-opacity="0.4" stroke-linecap="round" pointer-events="none"/>'; } });
+    if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
+  for (bi = 0; bi < NB; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
+  s += entryMarks();
+  GA.CACHES.forEach(function (c) { var hit = raid.cacheArr[c]; s += '<text x="' + nx(c) + '" y="' + (ny(c) + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '">OUR SITE' + (hit ? ' (REACHED)' : '') + '</text><rect x="' + (nx(c) - 9) + '" y="' + (ny(c) - 9) + '" width="18" height="18" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '"/>'; });
+  var vm = segMid(raid.van.seg); s += '<g pointer-events="none"><rect x="' + (vm.x - 26) + '" y="' + (vm.y - 13) + '" width="52" height="26" rx="4" fill="#3a1218" stroke="#ff5566" stroke-width="2"/><text x="' + vm.x + '" y="' + (vm.y - 1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ff8899">CORP VAN</text><text x="' + vm.x + '" y="' + (vm.y + 10) + '" text-anchor="middle" font-size="9" fill="#ffb3bd">' + Math.round(raid.van.hp) + ' hp</text></g>';
+  routeLines().forEach(function (l) { var col = SQCOL[(l.squad - 1) % SQCOL.length]; s += '<polyline class="route" points="' + l.pts + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"' + (l.from === 'entry' ? ' stroke-dasharray="9 6"' : '') + ' pointer-events="none"/><g pointer-events="none"><circle cx="' + l.sx + '" cy="' + (l.sy - 17) + '" r="9" fill="#0b0e14" stroke="' + col + '" stroke-width="2"/><text x="' + l.sx + '" y="' + (l.sy - 13) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + col + '">' + l.squad + '</text></g>'; });
+  GA.SEGS.forEach(function (sg) { var inf = GA.segInfo(raid, sg.id), m = segMid(sg.id), icons = [], fl = fired[sg.id];
+    if (inf.hidden) icons.push('hidden'); if (raid.blocks[sg.id]) icons.push('block'); else if (inf.broken) icons.push('broken');
+    icons.forEach(function (ic, q) { s += iconOf(ic, m.x + (q - (icons.length - 1) / 2) * 30, m.y + 20); });
+    var parts = []; if (inf.combo) parts.push('COMBO ' + inf.combo); if (inf.block) parts.push('BARRICADE ' + inf.block + 't' + (inf.hidden ? ' (hidden)' : '')); if (fl) fl.forEach(function (f) { parts.push(f.op + ' ' + f.fam); });
+    if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
+    s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
+  GA.liveUnits(raid).forEach(function (u) { var xy = unitXY(u); s += '<g pointer-events="none"><title>' + u.type + ' #' + u.id + ' (' + GA.TYPE_NAME[u.ct] + ' unit)</title><circle cx="' + xy.x + '" cy="' + xy.y + '" r="12" fill="#10141c" stroke="' + UCOL[u.type] + '" stroke-width="3"/>' + typeShape(u.ct, xy.x, xy.y, 7) + '<text x="' + xy.x + '" y="' + (xy.y - 16) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + UCOL[u.type] + '">' + u.type.charAt(0) + u.id + (u.stop > 0 ? ' stop' + u.stop : '') + '</text></g>'; });
+  return s + '</svg>';
+}
+function drawLegend() { return '<b>Combos</b> <small>(live on every street covered by an installation whose class owns one signature family and an installation whose class owns the other)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join(''); }
+function drawRecap() {
+  if (!raid.recaps.length) return '<small>Nothing yet.</small>'; var r = raid.recaps[raid.recaps.length - 1];
+  return 'Run ending tick ' + r.tick + ': ' + GA.OPR.map(function (o) { var x = r.rec[o]; return '<b>' + o + '</b> stalled ' + x.stall + ' ticks' + (x.dbl ? ', x2 on ' + x.dbl + ' unit(s)' : '') + (x.half ? ', x0.5 on ' + x.half : '') + (x.combos.length ? ', combos ' + x.combos.join('+') : ''); }).join('; ') + '.';
+}
+function drawDraft() {
+  if (raid.phase !== 'done') return ''; var h = '<h4>Draft <small>(' + draft.actions + ' action' + (draft.actions === 1 ? '' : 's') + ' left: take 1 of 3 cards or remove a card; offers are drawn from the deck, so a thin deck offers its best families more often)</small></h4>';
+  GA.OPR.forEach(function (op) { h += '<div class="dk"><b>' + op + '</b> <small>(' + decks[op].length + ' cards)</small>' + decks[op].map(function (id, i) { return '<div class="cd ' + GA.CARDS[id].rar + '" onmousedown="removeCard(\'' + op + '\',' + i + ')" title="click to remove">' + id + ' ' + GA.CARDS[id].fam + ' ' + GA.CARDS[id].str + '</div>'; }).join('') + draft.offers[op].map(function (id) { return '<div class="cd offer ' + GA.CARDS[id].rar + '" onmousedown="takeCard(\'' + op + '\',\'' + id + '\')">+ ' + id + ' ' + GA.CARDS[id].fam + ' ' + GA.CARDS[id].str + '</div>'; }).join('') + '</div>'; });
+  h += '<div>' + draft.log.map(esc).join(' ') + '</div><div><button onclick="raidAgain()">Raid again (same deal, your decks)</button></div>'; return h + '<div>' + drawBrief() + '</div>';
+}
+function drawLog() { return raid.log.slice(-120).map(function (e) { return '<div class="' + e.kind + '">t' + e.tick + ' ' + esc(e.text) + '</div>'; }).join(''); }
+function drawMoment() {
+  var el = document.getElementById('moment'); if (raid.phase !== 'done') { el.className = ''; el.innerHTML = ''; return; }
+  var r = raid.result, name = GA.WIN_KINDS[r.kind];
+  if (r.win) { el.className = 'win'; el.innerHTML = esc(name) + '!<small>' + ({ hold: 'The scrub finished before the corp arrived. Zero loss.', rout: 'The corp will broke. The squads pulled back.', uplink: 'The command van burned. The raid was called off.' })[r.kind] + ' (tick ' + r.tick + ')</small>'; }
+  else { el.className = 'lose'; el.innerHTML = 'THE CORP REACHED THE SITE<small>' + r.lost + ' evidence still unscrubbed comes off integrity (tick ' + r.tick + ').</small>'; }
+}
+function render() {
+  var el = function (id) { return document.getElementById(id); }, ph = raid.phase, b = el('banner');
+  b.className = ph === 'done' ? (raid.result.win ? 'won' : 'lost') : ph;
+  b.textContent = ph === 'setup' ? 'SETUP: place ' + raid.n + ' installations (' + GA.placed(raid).length + ' placed); the corp routes are drawn' : ph === 'plan' ? 'PAUSE ' + raid.squadNext + ' of ' + LV.SQUAD_AT.length + ': pick 1 of ' + raid.offers.length + ' upgrade offers (or skip), move installations, then Run.' : ph === 'run' ? 'RUNNING: tick ' + raid.tick : raid.result.win ? 'WON by ' + GA.WIN_KINDS[raid.result.kind] + ' at tick ' + raid.result.tick : 'The corp reached the site at tick ' + raid.result.tick + ': ' + raid.result.lost + ' evidence unscrubbed comes off integrity.';
+  drawMoment(); el('brief').innerHTML = drawBrief(); el('meters').innerHTML = drawMeters(); el('board').innerHTML = drawBoard();
+  el('msg').textContent = msg; el('msg').className = msgBad ? 'bad' : ''; el('legend').innerHTML = drawLegend();
+  el('offers').innerHTML = drawOffers(); el('offerbtns').innerHTML = drawOfferBtns(); el('tray').innerHTML = drawTray(); el('build').innerHTML = ph === 'setup' ? '' : drawBuild();
+  el('insts').innerHTML = drawInsts(); el('recap').innerHTML = drawRecap();
+  el('log').innerHTML = drawLog(); el('log').scrollTop = 1e6; el('draft').innerHTML = drawDraft();
+}
+function renderRun() { var el = function (id) { return document.getElementById(id); }; el('banner').textContent = 'RUNNING: tick ' + raid.tick; el('meters').innerHTML = drawMeters(); el('board').innerHTML = drawBoard(); el('log').innerHTML = drawLog(); el('log').scrollTop = 1e6; }
+
+// ---- handlers ----
+function pickType(c) { selType = c; say('Next installation: ' + c + ' (' + GA.BASE_BLURB[c] + ').'); render(); }
+function blockClick(b) {
+  var id = instAt(b), r;
+  if (raid.phase === 'setup') { r = id ? GA.unplace(raid, b) : GA.place(raid, b, selType); if (!r && !id) { var nid = instAt(b); selInst = nid && raid.cls[nid] === 'SAPPER' ? nid : null; } say(r || (id ? 'Took ' + id + ' back.' : 'Placed a ' + selType + ' installation (' + GA.placed(raid).length + '/' + raid.n + ')' + (selInst ? '; click a street around it to aim its barricade.' : '.')), !!r); render(); return; }
+  if (raid.phase !== 'plan') { say('Installations move at a pause.', true); render(); return; }
+  if (id) { selInst = selInst === id ? null : id; say(selInst ? id + ' (' + raid.cls[id] + ') picked up: click a free rooftop to move it there (' + GA.movesLeft(raid) + ' moves left).' : 'Put down.'); render(); return; }
+  if (!selInst) { say('Click an installation first to pick it up, then a free rooftop.', true); render(); return; }
+  r = GA.move(raid, selInst, b); say(r || selInst + ' moved to rooftop ' + b + '. Its upgrades stay with the ' + raid.cls[selInst] + ' class.', !!r); if (!r) selInst = null; render();
+}
+function selectInst(i) { selInst = selInst === i ? null : i; say(selInst ? i + ' (' + raid.cls[i] + ') picked up' + (raid.phase === 'plan' ? ': click a free rooftop to move it.' : '.') : 'Put down.'); render(); }
+function segClick(sg) {
+  if (!selInst || raid.cls[selInst] !== 'SAPPER') { say('Pick a SAPPER installation first, then a street around it to aim its barricade.', true); render(); return; }
+  var r = GA.setWall(raid, selInst, sg); say(r || selInst + '\'s barricade is aimed at ' + sg + '; the corp routes redraw.', !!r); render();
+}
+function pickOffer(id) { var o = raid.offers.filter(function (x) { return x.id === id; })[0], r = GA.pick(raid, id); say(r || (o ? o.fam + ' (' + o.rar + ') installed on the ' + GA.TYPE_CLASS[o.type] + ' class for the rest of the raid.' : 'Picked.'), !!r); render(); }
+function rerollClick() { var r = GA.reroll(raid); say(r || 'Three new offers. The reroll is spent for this raid.', !!r); render(); }
+function skipClick() { var r = GA.skip(raid); say(r || 'Skipped: no upgrade, one extra move this pause.', !!r); render(); }
+function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; planRoutes = null; say('PAUSE 1: three upgrade offers are on the table. Pick one, move installations if you like.'); } else say(r, true); render(); }
+function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements, picks, moves and aims at a pause.', true); render(); return; } say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
+function tipBlock(b) {
+  if (tipTimer) clearTimeout(tipTimer);
+  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); t.textContent = i ? 'Rooftop ' + b + ': ' + i + ' (' + raid.cls[i] + '), acts on the 4 streets around it.' : 'Rooftop ' + b + ': free; its zone is outlined.';
+    for (var k = 0; k < GA.NB; k++) { var z = document.getElementById('zg' + k); if (z) z.style.display = k === b ? 'block' : 'none'; } }, 120);
+}
+function endNote() { draft = GA.newDraft(raid.seed, round); say(raid.result.win ? 'Raid won by ' + GA.WIN_KINDS[raid.result.kind] + '.' : 'The corp reached the site.'); }
+function tickOnce() { GA.step(raid); if (raid.phase !== 'run') { stopTimer(); if (raid.phase === 'done') endNote(); else { planRoutes = null; say('PAUSE ' + raid.squadNext + ': a new squad and three new offers. Pick one (or skip), then Run.'); } render(); } else renderRun(); }
+function goRun() {
+  if (raid.phase === 'setup') { say('Place the installations and press Start first.', true); render(); return; } if (raid.phase !== 'plan') return;
+  var r = GA.begin(raid); if (r) { say(r, true); render(); return; }
+  say('Running...'); render(); stopTimer(); timer = setInterval(tickOnce, speed);
+}
+function setSpeed(ms) { speed = ms; if (timer !== null) { stopTimer(); timer = setInterval(tickOnce, speed); } }
+function skipRun() {
+  if (raid.phase === 'plan') { if (!raid.decided) { say('Pick one of the offers (or skip) first.', true); render(); return; } GA.begin(raid); }
+  var g = 0; while (raid.phase === 'run' && g++ < 3000) GA.step(raid); stopTimer();
+  if (raid.phase === 'done') endNote(); else if (raid.phase === 'plan') planRoutes = null; render();
+}
+function takeCard(op, id) { var r = GA.draftTake(draft, decks, op, id); say(r || op + ' takes ' + id + ': its deck now offers from ' + decks[op].length + ' cards.', !!r); render(); }
+function removeCard(op, i) { var r = GA.draftRemove(draft, decks, op, i); say(r || 'Removed: the deck now offers from ' + decks[op].length + ' cards.', !!r); render(); }
+document.addEventListener('keydown', function (e) {
+  if (e.key === ' ') { if (e.preventDefault) e.preventDefault(); if (raid.phase === 'setup') startClick(); else goRun(); } else if (e.key === 'u' || e.key === 'U') undoPlay();
+  else if (e.key === 'r' || e.key === 'R') rerollClick(); else if (e.key === 'x' || e.key === 'X') skipClick();
+  else if ((e.key === '1' || e.key === '2' || e.key === '3') && raid.phase === 'plan' && raid.offers[+e.key - 1]) pickOffer(raid.offers[+e.key - 1].id);
+});
+newGame();
+</script></body></html>
