@@ -20614,3 +20614,10 @@ board with funnel tools, and placement freedom.
   is a sim oracle (it plays every option forward through the sim before choosing), so it sees outcomes a player cannot;
   the no-lookahead greedy bot, the closest to a human, won 25% (N) and 4% (O). From mock P on, the win-rate band is
   judged on the greedy bot; the smart oracle is only a ceiling.
+- Mock P (Class Installations) built and published: https://claude.ai/artifact/DDLhm78qo95aZ35x3uCdDm. Classes have
+  fixed jobs (SAPPER wall, GUNNER pin, HACKER jam / spoof, FIXER scrub + mend); routes drawn at setup and redrawn when
+  a wall moves; 2 moves per pause (skip a pick = +1 move); picks per class, stacking to 3. bal.js (24 deals): random
+  8%, greedy (screen-only human proxy) 54% (HOLD 2 / ROUT 5 / UPLINK 6), smart oracle 88%. Greedy's rules are the
+  README's "How to win" tips. My browser check: the tips layout (walls and gunners on the shared column, fixers at
+  the site) won by ROUT at tick 29 with no moves; a layout far from the routes lost at tick 16. Open: HOLD is rare
+  for the human proxy (2 of 13 wins); spoofed branches and hidden DELAY walls are not drawn on the routes.
