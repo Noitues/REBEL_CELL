@@ -404,6 +404,32 @@ LOCKDOWN class does not act, a DECOY route is never walked, OVERWATCH halves dra
 doubles wall damage), bonus rooftops change the numbers, layouts load and route. README: How to win tips per
 commander.
 
+### Mock P round 4: one win (burn the evidence), burn upgrades, power table (designer 2026-12-15)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-15 ("delaying till we burn all our
+evidence is the only win con. It should land without buffs with last wave sometime. Then buffs and such can speed it
+up."). Change:
+1. **One win.** The raid is won when the burn (scrub) of all evidence finishes before any corp unit reaches the site;
+   the first arrival before that is the loss (unburned evidence comes off integrity, as now). Remove ROUT everywhere
+   (ROUT_DRAIN, the rout meter, banners, report, bal, README). Will and breaking stay: a broken unit walks out, so it
+   never arrives; that is delay.
+2. **Burn clock lands in the last wave.** With no upgrades, no FIXER bonus and no bonus rooftops, the burn finishes
+   at the last wave's tick + SCRUB_LAND x (the average gap between waves) (lever SCRUB_LAND 0.5). Derive each
+   layout's burn rate from that, not by hand.
+3. **Every class can speed the burn.** Each class gets at least one upgrade family that pulls the burn earlier, tied
+   to its job (e.g. GUNNER: burn bonus while a unit is pinned; SAPPER: each standing wall adds burn; HACKER: burn per
+   jammed tick; FIXER: keeps its scrub, and DRAIN). Same card structure (rarity C/U/R = strength 1/2/3, stacks to 6),
+   added to the starter decks so they show up in offers. So an upgrade either buys time or shortens the clock.
+4. **Show the race.** The burn bar shows the projected finish tick at the current burn rate (the burn clock only,
+   never a prediction of the corp), with tick marks for every wave. It moves when an upgrade lands.
+5. **Power table in bal.js** (24 deals per layout x commander cell, printed): greedy and smart win% for: starting
+   installations only (no picks); picks; picks without combos; bonus rooftops off; operative levels all 1 / 2 / 3
+   (4 / 8 / 12 installations); starter decks vs a full 12-card deck per operative. Also the median burn finish tick
+   against the last wave's tick for no picks and for all picks.
+Targets: with picks, greedy 35-65% per cell overall band, smart 75-95%, random under 10%; no picks clearly below picks
+(greedy at most 25%); level 3 clearly above level 2. check.js adds: no ROUT anywhere, a win only by burn, the no-upgrade
+burn lands between the last wave's tick and the end of the raid, each class's burn family speeds the burn, the
+projected finish tick equals the real finish when nothing changes. README: the race explained, How to win tips.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

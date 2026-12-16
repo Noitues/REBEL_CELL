@@ -20674,3 +20674,12 @@ board with funnel tools, and placement freedom.
   (campaign: operative levels = installation count, operative decks = what can be offered; raid: one pick per pause,
   rarity 1/2/3 strength, stacks to 6, combos; board: free moves, bonus rooftops). Not yet measured: how much each
   layer adds; proposed as a round 4 bal table.
+- Designer 2026-12-15: "yes, build round 4. Eventually we need to turn this into a complete sim that builds new
+  content, balances all the content and becomes an input to a full campaign balance session that melds with the
+  netrun sim. After we progress for a while we will turn on the art pass to build the raid looks for in game. Before
+  we get there, can you engage critics that play very well to critique and give feedback. Summarize their feedback
+  and I will make decisions on each. Do this on round 4." Taken: build mock P round 4 (MOCKS.md); then expert
+  critics who play it well (they play through the sim's own moves in node, fresh each, no prior reviews) critique it;
+  their feedback is summarized as decision items for the designer. Direction logged (not started): the raid mock
+  grows into a content-generating, content-balancing sim that feeds a full campaign balance session with the netrun
+  sim; the art pass for the in-game raid look comes after.
