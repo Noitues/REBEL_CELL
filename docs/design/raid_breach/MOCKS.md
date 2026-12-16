@@ -369,6 +369,41 @@ Targets: bal.js bands as before (greedy 40-70%, smart 70-95%, random under 15%),
 will drains and x2 / x0.5 on the right pairs, a 0-will unit retreats and never reaches the site, the ROUT meter
 equals the sum of unit will, hit events exist for the view to draw.
 
+### Mock P round 3: free placement, commanders, layouts, bonus zones (designer 2026-12-15)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-15. Change:
+1. **Free placement.** At setup and at every pause the player may move any installation to any free rooftop, as
+   many times as they like (click to pick up, click to drop; undo). Remove MOVES, SKIP_MOVE, movesLeft and the SKIP
+   button; a pick is taken each pause, reroll stays. Routes redraw live as before.
+2. **No BURN THE UPLINK.** Remove the van, UPLINK_HP, HACK_X and the uplink win path everywhere (sim, view, report,
+   bal, README). Wins: HOLD and ROUT.
+3. **ROUT rule.** ROUT only once the last squad has spawned AND the drained share of the corp's total will is at
+   least ROUT_DRAIN[waves] (lever table {3: 0.70, 4: 0.80, 5: 0.85}). The will meter shows that line, and a "last
+   wave not in yet" lock until then. All units out (broken or gone) after the last spawn is still a ROUT.
+4. **Corp commanders replace corp buffs.** Remove the random buff pool. Each raid has one commander (seeded,
+   overridable by a picker at setup), shown on the briefing with a sticker icon, a name and its one rule, and drawn
+   on the map. Each rule is fixed and announced at the pause before it applies:
+   - LOCKDOWN: each pause names one installation class that is offline for the next wave (a different class each
+     pause, seeded rotation, shown greyed with a lock badge).
+   - DECOY: each pause draws one extra squad route that is false (same grease pen, unmarked); the false one is
+     revealed (crossed out) once the wave spawns.
+   - OVERWATCH: a helicopter watches a 2x2-block area; corp units inside take half will drain. Drawn as a dashed
+     square with a rotor sticker; it moves to a new seeded spot each pause (announced at the pause).
+   - SIEGE: corp units break barricades twice as fast; a wall shows "SIEGE x2" on its HP bar.
+   Levers per commander at the top of class_sim.js. Commanders never read the player's build (ruling 2026-11-12).
+5. **Three map layouts** (picker at setup, seeded default): RIVER (the current map, 5 waves), GRID (downtown blocks,
+   no river, 4 waves), PLAZA (a ring road round a square, 3 waves). Each layout sets its squad count and times, so
+   the ROUT table applies. Same tile look and route rules.
+6. **Bonus rooftops.** 2-3 seeded bonus rooftops per layout, drawn with a sticker: AMP (+BONUS_AMP will drained) and
+   OVERCLOCK (acts BONUS_SPEED faster: cooldowns and stall timers shorter). Levers BONUS_AMP 0.2, BONUS_SPEED 0.2.
+   Hover shows the bonus; the per-class report adds "from bonus".
+Targets (bal.js, 24 deals per layout x commander, so 12 cells): random under 15%; greedy (screen-only, it may not see
+which DECOY route is false) 30-70% in each cell; smart 70-95% overall; HOLD and ROUT each at least 20% of greedy's and
+smart's wins overall; print the 12-cell table. check.js adds: unlimited moves at setup and pauses, no uplink
+anywhere, ROUT refused before the last spawn and at the right share per wave count, each commander's rule (a
+LOCKDOWN class does not act, a DECOY route is never walked, OVERWATCH halves drain inside its square only, SIEGE
+doubles wall damage), bonus rooftops change the numbers, layouts load and route. README: How to win tips per
+commander.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

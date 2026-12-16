@@ -20638,3 +20638,20 @@ board with funnel tools, and placement freedom.
   at tick 32; the after-run report showed HACKER drained 82 will, all from x2 counters, breaking 9 units. Open for the
   designer: ROUT line at 55% (default) or count only units on the map; walls as hard stops on the route (default) or
   detours.
+- Designer on mock P round 2 (2026-12-15). Answers: (1) ROUT: "I want all waves to be encountered before we
+  consider ROUT, which means it should be at least 70% if 3 waves (over 2/3) or 80% if 4 waves (over 3/4) or 85% if
+  5 waves (over 4/5). That way clean early waves means final wave will break early, but if you don't have clean
+  waves you may have to fight through the hard last wave." Taken: ROUT only once the last squad has spawned AND at
+  least 70% / 80% / 85% of the corp's total will is drained for 3 / 4 / 5 waves (a lever table). (2) Walls as hard
+  stops: "Good with that" (kept). Playtest: (1) "I want free movement of installations all the time during a paused
+  planning (including the initial placement). We want this to be strategic." Taken: unlimited free moves at setup
+  and at every pause; the move limit and the skip-for-a-move rule are dropped (my default: SKIP is removed, a pick is
+  taken each pause; reroll stays). (2) "I don't like the BURN the uplink win condition, let's disable going
+  forward." Taken: BURN THE UPLINK removed; wins are HOLD and ROUT. (3) "The corporate buffs were not obvious ... I
+  would prefer something consistent based on the 'enemy commander type' ... like a netrun combat, you face an enemy
+  that has a set behavior." Examples given: disable a different installation type each round; one false path each
+  pause; a helicopter watching a 2x2 area where corp damage taken is halved. Taken: random corp buffs replaced by one
+  corp commander per raid with one fixed, stated behavior drawn on the map (mock P round 3, MOCKS.md). (4) "I would
+  like to see different map layout options." Taken: three layouts. (5) "some map bonuses locations might be fun,
+  like one zone does 10% more damage or acts 10% faster or something." Taken: bonus rooftop zones (my default +20%,
+  so it can be seen; a lever, asked on the next sheet).
