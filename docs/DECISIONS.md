@@ -20740,3 +20740,14 @@ Raid design session (local_675ea8e1 family). Sheet: docs/design/raid_breach/CRIT
 - **Spoof rework (fix A):** "Point of it is a maze creator mechanic with one corp counter that sees through it. I am thinking we make it exactly that, and is set up during paused planning." Proposal in BUILD_DIMENSIONS.md §5.
 - **Reroute log line (fix B):** designer asked what it means and why. Answer given: when a wall blocks a street the corp nav picks another road; C3 could not tell the wall had worked. Pending the designer's call on draw-only vs log.
 - **Direction (deeper discussion):** the raid is a timer where the site is always lost; we win by burning evidence before arrival. Delay via misdirection, meandering, slow / block, and demoralization ("our HP equivalent") must each carry winning builds; build dimensions should match other games' stats (crit, damage over time, attack speed, damage; Guildrun cited) plus new dimensions for our win condition.
+
+### 2026-12-16: Raid build dimensions: designer rulings (round 6 scope)
+Plan: docs/design/raid_breach/BUILD_DIMENSIONS.md (rulings block at the top).
+- **1 Morale rout: A.** A routed unit walks back toward its entry until it rallies; "(can share with the reverse mechanic)".
+- **2 Shared stats: A.** "We don't need our Raid system to be as complicated as Guildrun as its only half the game. I just want to ensure there is strategic depth to our game."
+- **3 Extra road burns: B.** Mazing only delays.
+- **4 Spoof: A.** False signs placed during a pause; NAV sees through them; the run-time aimed spoof is removed.
+- **5 REVERSE: B.** Folded into BREAK (the rout walk-back); "ok if you think a class can leverage that axis too".
+- **6 Pricing: A.** "want to ensure our hidden pricing scheme stays up to date as we play test so we can accurately gauge the cost of a new card based on the pieces it is built with. i.e. REVERSE for 3 ticks would have a REVERSE/Tick cost times 3 to set the internal cost of that design."
+- **7 Round 6 scope: B.** All archetypes at once.
+- **Reroute:** "Only draw." No log line.

@@ -5,7 +5,23 @@ before they get there ... Our job is to slow them down via misdirection, meander
 demoralization (our HP equivalent). ... make multiple builds and types capable in winning, and burning faster is not
 the only way."
 
-This is a plan only. Nothing here is built until the designer rules on the sheet at the end.
+## Rulings (designer, 2026-12-16): these override the sections below
+1. **Rout = walk back** toward the entry until the unit rallies, and it shares that mechanic with REVERSE.
+2. **One shared stat set**, kept small: "We don't need our Raid system to be as complicated as Guildrun as its only
+   half the game. I just want to ensure there is strategic depth."
+3. **No burn for extra road.** Drop §4.1: mazing only delays.
+4. **Spoof becomes a maze piece:** false signs placed at a pause, NAV sees through them, the run-time spoof goes.
+5. **REVERSE is not its own axis.** It folds into BREAK (a rout is the reverse), but a class may also trigger the
+   walk-back directly. That leaves six axes: MISDIRECT, SLOW, BLOCK, STOP, BREAK, BURN. ANCHORED folds into
+   DISCIPLINED.
+6. **Hidden pricing in ticks bought.** Designer: "want to ensure our hidden pricing scheme stays up to date as we play
+   test so we can accurately gauge the cost of a new card based on the pieces it is built with. i.e. REVERSE for 3
+   ticks would have a REVERSE/Tick cost times 3." Each primitive gets a unit cost (per tick, per HP, per % per tick,
+   and so on). An upgrade's internal cost is the sum of its pieces. The bench re-measures the unit costs.
+7. **Round 6 builds all archetypes at once.**
+8. **Reroutes are drawn on the map only**, with no log line.
+
+The original plan follows.
 
 ## 1. The frame: one clock and two ways to beat it
 
