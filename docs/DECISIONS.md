@@ -20727,3 +20727,16 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
 - Mock P round 5 critics run (2026-12-16): three fresh expert critics played round 5 through node_api.js; summary
   and a 7-item decision sheet in docs/design/raid_breach/CRITICS_P5.md (reviews in D:/rc_tmp/critics_p5/). Awaiting
   the designer's decisions.
+
+### 2026-12-16: Mock P round 5 critic sheet: designer answers
+Raid design session (local_675ea8e1 family). Sheet: docs/design/raid_breach/CRITICS_P5.md.
+- **1 Climax: A.** The final push launches at its tick or at 75% burned, whichever comes first, with a fixed 75% mark on the burn bar.
+- **2 Burn-first dominates: deferred.** Designer: "So you are saying that BURN upgrades are mandatory to win and should be required, then we have missed the point. Our goal is to make multiple builds and types capable in winning, and burning faster is not the only way." Asked for a build-dimensions plan first: docs/design/raid_breach/BUILD_DIMENSIONS.md (for review, not built).
+- **3 Combos: B.** Keep today's combos; "share a street" loosens to "share a junction".
+- **4 Capstones: A.** A family's 3rd pick changes the class's base action.
+- **5 Corp types: A, not fixed.** "Just a rule enforced to ensure mixed squads. I think we have a set of wave construction rules based on heat level, game difficulty level, mixed type, and whatever else makes sense. Becomes a balance lever."
+- **6 DECOY: reworked, not replaced.** "Decoy is meant to force player positioning based on imperfect data. Player should see more credible threats and attempt to mitigate. It should be one of the more punishing commanders as if you guess wrong your installations are not all useful, or need to try and create chokepoints leading to inefficient setup."
+- **7 Walls: A.** Wall damage carries over between pauses; only the FIXER repairs. (Designer asked whether it mattered: C3 saw a wall break at t30, return to 7/7 at the next pause and break again at t31; no critic measured it as a win-rate driver; it is a consequence / readability fix.)
+- **Spoof rework (fix A):** "Point of it is a maze creator mechanic with one corp counter that sees through it. I am thinking we make it exactly that, and is set up during paused planning." Proposal in BUILD_DIMENSIONS.md §5.
+- **Reroute log line (fix B):** designer asked what it means and why. Answer given: when a wall blocks a street the corp nav picks another road; C3 could not tell the wall had worked. Pending the designer's call on draw-only vs log.
+- **Direction (deeper discussion):** the raid is a timer where the site is always lost; we win by burning evidence before arrival. Delay via misdirection, meandering, slow / block, and demoralization ("our HP equivalent") must each carry winning builds; build dimensions should match other games' stats (crit, damage over time, attack speed, damage; Guildrun cited) plus new dimensions for our win condition.
