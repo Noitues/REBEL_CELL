@@ -8,7 +8,7 @@
   var LEVERS = {
     EVIDENCE: 10,        // evidence to burn; unburned evidence comes off integrity when the first corp unit reaches the site
     SCRUB_N: 0,          // tests only: > 0 forces the burn clock (ticks per evidence). 0 = derive it per layout from SCRUB_LAND
-    SCRUB_LAND: 0.5,     // with no upgrades and no FIXER scrub the burn finishes at the last wave's tick + SCRUB_LAND x the average gap between waves
+    SCRUB_LAND: 0.35,     // with no upgrades and no FIXER scrub the burn finishes at the last wave's tick + SCRUB_LAND x the average gap between waves
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: { // per layout: wave ticks (= pauses), and the corp power curve per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
       RIVER: { slack: -2.75, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
@@ -16,21 +16,22 @@
       PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] }
     },
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
-    WAVE: { heat: 1, difficulty: 1, minTypes: 2, fromSquad: 2, majShare: 0.4, otherShare: 0.2, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
+    WAVE: { heat: 1, difficulty: 1, minTypes: 2, fromSquad: 2, counterFrom: 2, majShare: 0.4, otherShare: 0.2, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, BREACHER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
-    SPRINT_RES: 0.5,     // SPRINTER: slows bite this share as hard
-    BREACH_MULT: 3,      // BREACHER breaks barricades this many times faster
-    HARD_IMMUNE: 4,      // HARDENED: after a stop ends it is immune to stops for this many ticks
-    DISC_ARMOR: 0.5,     // DISCIPLINED: share of morale damage it ignores; it also rallies DISC_RALLY x as fast and cannot be walked back directly (HAYWIRE)
-    DISC_RALLY: 0.5,
-    FORENSICS_CUT: 0.2,  // FORENSICS: every one on the map cuts the upgrade burn (everything but the clock) by this share (multiplied per unit)
-    RALLY_TICKS: 6,      // a routed unit walks back toward its entry this many ticks, then rallies
+    SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
+    BREACH_MULT: 9,      // BREACHER breaks barricades this many times faster
+    HARD_IMMUNE: 12,     // HARDENED: after a stop ends it is immune to stops for this many ticks
+    DISC_ARMOR: 0.9,     // DISCIPLINED: share of morale damage it ignores; it also rallies DISC_RALLY x as fast and cannot be walked back directly (HAYWIRE)
+    DISC_RALLY: 0.1,
+    FORENSICS_CUT: 0.35,  // FORENSICS: every one on the map cuts the upgrade burn (everything but the clock) by this share (multiplied per unit)
+    RALLY_TICKS: 9,      // a routed unit walks back toward its entry this many ticks, then rallies
     RALLY_MORALE: 0.6,   // and comes again with this share of its morale
     RALLY_GROW: 0.4, RALLY_CAP: 1.4, // every rally it comes back steadier: + RALLY_GROW of its morale per earlier rally, up to RALLY_CAP x (no endless rout loop)
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
-    SLOW_FLOOR: 0.25,    // slows never take a unit under this share of its speed
+    SLOW_FLOOR: 0.1,     // slows never take a unit under this share of its speed
     STOP_MAX: 12,        // stop ticks on one unit never pile above this
-    STOP_GRACE: 1,       // every unit walks this many ticks after a stop ends before it can be stopped again (no endless stop-lock; HARDENED: HARD_IMMUNE)
+    STOP_GRACE: 0,       // every unit walks this many ticks after a stop ends before it can be stopped again (HARDENED: HARD_IMMUNE)
+    STOP_STREET: 24,     // > 0: no unit takes more than this many stop ticks on one street (the budget resets on its next street): the no-endless-stop-lock rule. 0 = off
     PUSH_AT: 0.75,       // the FINAL PUSH launches at its tick or when this share of the evidence has burned, whichever comes first (a static mark on the burn bar)
     FIRST_ARRIVAL_MIN: 2, // no unit can reach the site before this pause (1-based)
     FINAL_SLACK: 4, NEAR_POOL: 4, ENTRIES_PER: 2,
@@ -45,16 +46,16 @@
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, FIX_REPAIR: 0.5, // FIXER: slows units on its streets by FIX_SLOW, burns FIX_SCRUB evidence per tick while no unit is on its streets, repairs barricades within one street that nobody is breaking
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (integer pieces CHAIN, COUNT, SIGN, AREA are floored); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
     FAM: {
-      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [1, 1.5], cd: 3 },
-      HOT: { OVER: [0.15, 0.3], RAMP: [0, 0.1] },
-      AIM: { MORALE: [1, 3.2], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
+      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [1, 1.5], cd: 2 },
+      HOT: { OVER: [0.4, 0.7], RAMP: [0, 0.2] },
+      AIM: { MORALE: [2, 4.5], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
       SMOKE: { BURN: [0, 4.375] },
       DELAY: { COUNT: [1, 0.5], WALL: [3, 3.75] },
       BLAST: { WALL: [1, 3.25], COUNT: [0, 0.625] },
       VIRUS: { SLOW: [1, 1.5], LINGER: [1, 1.25], AREA: [2, 0] },
       THERMITE: { BURN: [0, 2.5] },
       SIGNAL: { SIGN: [0.5, 0.4], AREA: [0, 0.5] },
-      JAM: { STOP: [2, 3.6], CHAIN: [1, 1.5], cd: 3 },
+      JAM: { STOP: [2, 3.6], CHAIN: [1, 1.5], cd: 2 },
       HAYWIRE: { REVERSE: [1, 3], CHAIN: [1, 1], cd: 4 },
       WIPE: { BURN: [0, 4.375] },
       CHILL: { SLOW: [1, 1.2], AREA: [1, 0.5], LINGER: [1, 0.75] },
@@ -92,8 +93,8 @@
   var COUNTERS = ['NAV', 'SPRINTER', 'BREACHER', 'HARDENED', 'DISCIPLINED', 'FORENSICS'];
   var COUNTER_OF = { MISDIRECT: 'NAV', SLOW: 'SPRINTER', BLOCK: 'BREACHER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', BURN: 'FORENSICS' };
   var KIND_AXIS = { NAV: 'MISDIRECT', SPRINTER: 'SLOW', BREACHER: 'BLOCK', HARDENED: 'STOP', DISCIPLINED: 'BREAK', FORENSICS: 'BURN' };
-  var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and hidden barricades; its squad follows it', SPRINTER: 'slows bite half as hard', BREACHER: 'breaks barricades 3x faster',
-    HARDENED: 'after a stop ends, immune to stops for 4 ticks', DISCIPLINED: 'morale armor, rallies fast, cannot be walked back directly', FORENSICS: 'while it is on the map the upgrade burn runs 20% slower' };
+  var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and hidden barricades; its squad follows it', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', BREACHER: 'breaks barricades ' + L.BREACH_MULT + 'x faster',
+    HARDENED: 'after a stop ends, immune to stops for ' + L.HARD_IMMUNE + ' ticks', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, rallies fast, cannot be walked back directly', FORENSICS: 'while it is on the map the upgrade burn runs ' + Math.round(L.FORENSICS_CUT * 100) + '% slower' };
   var KIND_TAG = { PATROL: 'P', NAV: 'N', SPRINTER: 'S', BREACHER: 'B', HARDENED: 'H', DISCIPLINED: 'D', FORENSICS: 'F' };
 
   // ---- tiny helpers ----
@@ -325,19 +326,19 @@
 
   // ---- wave construction rules ----
   var KINDC = {};
-  /** The unit kinds of squad i (0-based) for a deal: squad 1 is plain PATROLs; from squad WAVE.fromSquad a seeded majority counter kind (rotating; WAVE.majority forces it), a share of other counters, at least WAVE.minTypes kinds. Never reads the build. */
+  /** The unit kinds of squad i (0-based) for a deal: before squad WAVE.counterFrom plain PATROLs (a forced majority, the bench's "counter is the squad majority", fills every squad from squad 1); from there a seeded majority counter kind (rotating; WAVE.majority forces it as a strict majority of the squad), a share of other counters; from squad WAVE.fromSquad at least WAVE.minTypes kinds. Never reads the build. */
   function squadKinds(seed, i) {
     var W = L.WAVE, key = [CURNAME, seed, i, JSON.stringify(W), L.LAYOUTS[CURNAME].n.join()].join('|'); if (KINDC[key]) return KINDC[key].slice();
     var n = squadSize(i), out = [], k;
-    if (i + 1 < W.fromSquad) { for (k = 0; k < n; k++) out.push('PATROL'); KINDC[key] = out; return out.slice(); }
+    var cf = W.majority ? 1 : (W.counterFrom || W.fromSquad); if (i + 1 < cf) { for (k = 0; k < n; k++) out.push('PATROL'); KINDC[key] = out; return out.slice(); }
     var rot = COUNTERS.slice(); for (k = rot.length - 1; k > 0; k--) { var j = Math.floor(hrand(seed, 950, k, 1) * (k + 1)), t = rot[k]; rot[k] = rot[j]; rot[j] = t; }
-    var maj = W.majority || rot[(i - (W.fromSquad - 1)) % rot.length], nMaj = Math.max(1, Math.round(n * Math.min(1, (W.majority ? W.forcedShare : W.majShare) * W.heat))), nOth = Math.round(n * Math.min(1, W.otherShare * W.heat));
+    var maj = W.majority || rot[(i - (cf - 1)) % rot.length], nMaj = W.majority ? Math.min(n, Math.max(Math.floor(n / 2) + 1, Math.round(n * Math.min(1, W.forcedShare * W.heat)))) : Math.max(1, Math.round(n * Math.min(1, W.majShare * W.heat))), nOth = Math.round(n * Math.min(1, W.otherShare * W.heat));
     if (nMaj + nOth > n) nOth = Math.max(0, n - nMaj);
     for (k = 0; k < nMaj; k++) out.push(maj);
     var others = rot.filter(function (x) { return x !== maj; });
     for (k = 0; k < nOth; k++) { var o = others[Math.floor(hrand(seed, 960 + i, k, 2) * others.length)]; if (out.filter(function (x) { return x === o; }).length + 1 >= nMaj) o = others[(others.indexOf(o) + 1) % others.length]; out.push(o); }
     while (out.length < n) out.push('PATROL');
-    var kinds = {}; out.forEach(function (x) { kinds[x] = 1; }); if (Object.keys(kinds).length < W.minTypes && n >= W.minTypes) out[out.length - 1] = out[0] === 'PATROL' ? others[0] : 'PATROL';
+    var kinds = {}; out.forEach(function (x) { kinds[x] = 1; }); if (i + 1 >= W.fromSquad && Object.keys(kinds).length < W.minTypes && n >= W.minTypes) out[out.length - 1] = out[0] === 'PATROL' ? others[0] : 'PATROL';
     KINDC[key] = out; return out.slice();
   }
   /** The corp briefing (known before the raid): per squad the unit kinds coming. */
@@ -679,10 +680,11 @@
   function critMult(s, op, u, chance10) { var c = chance10 / 10; if (c <= 0) return 1; if (c > 1) return 1 + c; return hrand(s.seed, s.tick, hashId(op), u.id) < c ? 2 : 1; }
   function recHit(s, op, u, kind, amt) { s.hits.push({ tick: s.tick, op: op, cls: s.cls[op], uid: u.id, kind: kind, amt: r2(amt), seg: u.seg }); }
   function noteOnce(s, key, kind, text) { if (s.noted[key]) return; s.noted[key] = 1; log(s, kind, text); }
-  /** STOP piece: pin / jam a unit t ticks (HARDENED shrugs it off while immune; piles up to STOP_MAX). */
+  /** STOP piece: pin / jam a unit t ticks (HARDENED shrugs it off while immune; piles up to STOP_MAX; at most STOP_STREET stop ticks per unit per street). */
   function stopUnit(s, u, op, t, kind) {
     if (u.atSite || u.out || u.routed || u.immune > 0) return 0; t = t * vulnMult(s, u); if (t < 0.5) return 0; t = Math.round(t);
-    var before = u.stop; u.stop = Math.min(L.STOP_MAX, u.stop + t); u.stopKind = kind; u.stopBy = op; var got = u.stop - before; bump(s, s.cls[op], 'stop', got); recHit(s, op, u, kind, got); return got;
+    if (L.STOP_STREET > 0) { var sk = u.seg !== null ? u.seg : 'n' + u.node; if (u.stopSeg !== sk) { u.stopSeg = sk; u.stopUsed = 0; } t = Math.min(t, L.STOP_STREET - u.stopUsed); if (t <= 0) return 0; }
+    var before = u.stop; u.stop = Math.min(L.STOP_MAX, u.stop + t); if (L.STOP_STREET > 0) u.stopUsed += u.stop - before; u.stopKind = kind; u.stopBy = op; var got = u.stop - before; bump(s, s.cls[op], 'stop', got); recHit(s, op, u, kind, got); return got;
   }
   /** MORALE piece: morale damage (armor per hit, DISCIPLINED's share ignored); at 0 the unit routs. */
   function hitMorale(s, u, op, amt, kind) {

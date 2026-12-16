@@ -30,7 +30,7 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
 { const s = started(3, B8); go(s); for (let k = 0; k < 3; k++) S.step(s); const u = realOf(s).find(x => x.type !== 'DISCIPLINED' && x.seg !== null);
   const d0 = S.unitDist(s, u).len; S.hitMorale(s, u, 'G1', 999); ok(u.routed && u.rev > 0 && u.morale <= 0, 'a morale hit to 0 ROUTS the unit (rev ' + u.rev + ')');
   ok(S.unitStatus(s, u).kind === 'ROUTED', 'its status badge says ROUTED');
-  let t = 0; while (u.routed && t++ < 40) { S.step(s); if (s.phase !== 'run') break; }
+  let t = 0; while (u.routed && t++ < 40) { S.step(s); if (s.phase === 'plan') go(s); if (s.phase !== 'run') break; }
   ok(!u.routed && u.morale > 0 && Math.abs(u.morale - Math.round(u.mmax * L.RALLY_MORALE * 100) / 100) < 0.6, 'after walking back it rallies with ' + Math.round(100 * L.RALLY_MORALE) + '% morale (' + u.morale + '/' + u.mmax + ')');
   ok(t >= 1 && t <= L.RALLY_TICKS + 2, 'the walk-back lasts about RALLY_TICKS (' + t + ' ticks)');
   const s2 = started(3, B8); go(s2); for (let k = 0; k < 3; k++) S.step(s2); const v = realOf(s2).find(x => x.seg !== null && x.type !== 'DISCIPLINED'); const before = S.unitDist(s2, v).len; S.rout(s2, v, 'G1'); S.step(s2); S.step(s2);
@@ -45,6 +45,9 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   const before = S.speedMult(s, u); u.type = 'PATROL'; s.slowNow = {}; s.slowNow[u.id] = [{ f: 0.5, op: 'F1' }]; const pat = S.speedMult(s, u); u.type = 'SPRINTER'; const spr = S.speedMult(s, u); ok(Math.abs((1 - spr) - (1 - pat) * L.SPRINT_RES) < 1e-6, 'SPRINTER: a slow bites ' + Math.round(100 * L.SPRINT_RES) + '% as hard (patrol x' + pat + ', sprinter x' + spr + ')'); s.slowNow = {};
   ok(S.breachOf(s, 'BREACHER') === L.BREACH_MULT * S.breachOf(s, 'PATROL'), 'BREACHER breaks barricades ' + L.BREACH_MULT + 'x as fast');
   const f0 = S.forensicsMult(s); u.type = 'FORENSICS'; ok(Math.abs(S.forensicsMult(s) - f0 * (1 - L.FORENSICS_CUT)) < 1e-9, 'each FORENSICS on the map burns ' + Math.round(100 * L.FORENSICS_CUT) + '% slower');
+  { const s3 = started(3, B8); go(s3); S.step(s3); const w = realOf(s3).find(x => x.seg !== null); w.type = 'PATROL'; w.stop = 0; w.immune = 0; let tot = 0, g = 0; while (g++ < 40) { tot += S.stopUnit(s3, w, 'G1', 5, 'pin'); w.stop = 0; } const sk = w.seg;
+    ok(L.STOP_STREET > 0 && tot === L.STOP_STREET, 'no unit takes more than STOP_STREET (' + L.STOP_STREET + ') stop ticks on one street (took ' + tot + ' on ' + sk + ')');
+    w.seg = S.SEGS.find(x => x.id !== sk).id; ok(S.stopUnit(s3, w, 'G1', 5, 'pin') > 0, 'the stop budget resets on its next street'); }
   ok(S.COUNTERS.length === 6 && S.AXES.every(a => S.KIND_AXIS[S.COUNTER_OF[a]] === a), 'one counter kind per axis: ' + S.AXES.map(a => a + ' ' + S.COUNTER_OF[a]).join(', ')); }
 
 // 4. false signs: placed at setup / pause in reach, followed once, NAV ignores them (and sees hidden barricades)
@@ -68,6 +71,9 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   ok(mixed, 'from squad ' + L.WAVE.fromSquad + ' every squad mixes at least ' + L.WAVE.minTypes + ' kinds (6 deals, RIVER)');
   L.WAVE.majority = 'HARDENED'; const last = S.squadKinds(3, S.nWaves() - 1), share = last.filter(k => k === 'HARDENED').length / last.length; L.WAVE.majority = null;
   ok(share >= 0.4, 'a forced majority kind fills about ' + Math.round(100 * L.WAVE.forcedShare) + '% of a squad (' + Math.round(100 * share) + '% of the final push)');
+  L.WAVE.majority = 'SPRINTER'; const strict = ['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); for (let i = 0; i < S.nWaves(); i++) { const ks = S.squadKinds(3, i), m = ks.filter(k => k === 'SPRINTER').length; if (!(m > ks.length / 2 || (ks.length === 2 && i + 1 >= L.WAVE.fromSquad && m === 1))) return false; } return true; }); L.WAVE.majority = null; S.useLayout('RIVER');
+  ok(strict, 'a forced majority (the bench\'s "counter is the squad majority") is a strict majority of every squad from squad 1 (a 2-unit squad that must mix kinds keeps one)');
+  ok(L.WAVE.counterFrom >= 1 && S.squadKinds(3, 0).every(k => L.WAVE.counterFrom > 1 ? k === 'PATROL' : true), 'on neutral wave rules counters join from squad WAVE.counterFrom (' + L.WAVE.counterFrom + '); squad 1 before it is plain patrols');
   const a = S.newRaid(5, S.starterDecks(), { layout: 'GRID' }), b = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID' }); ok(JSON.stringify(S.briefing(a.seed)) === JSON.stringify(S.briefing(b.seed)), 'the corp squads are the same for any build (the wave rules never read the decks)');
   L.WAVE.heat = 2; const hot = S.squadKinds(3, 3).length; L.WAVE.heat = 1; ok(hot >= S.squadKinds(3, 3).length, 'wave rules (heat, difficulty, min types, shares, majority) are levers'); }
 

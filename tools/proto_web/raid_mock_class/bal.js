@@ -10,7 +10,8 @@
 // archetypes (one per axis-led build): Labyrinth (MISDIRECT), Glacier (SLOW), Fortress (BLOCK), Stasis (STOP), Terror (BREAK), Pyre (BURN). Each plays the greedy rules with its archetype decks (its classes draw only its families: a campaign-built deck)
 //   and picks its axis families first (stacking toward the capstone), then SUPPORT, then the strongest. "vs counter" = the same deals with that axis's counter kind as every squad's majority (WAVE.majority, a bench lever).
 // smart: an ORACLE (a ceiling, not a human): greedy setup, then at each pause it tries every pick / reroll with the sim as its oracle (two alternative futures), and a few moves.
-// Targets (designer 2026-12-16, round 6): each archetype 30-60% overall and within +-7 points of the archetype mean on neutral wave rules; each loses 20+ points when its counter is the squad majority; random under 10%; no-picks greedy under 10%; smart 75-95%; the BURN-led bot (Pyre) is not the best archetype.
+// Targets (designer 2026-12-16, round 6 balance pass, DECISIONS "Raid mock P round 6 balance targets"): smart's mean integrity lost per raid under 1.0 (unburned evidence at the first arrival; a win loses 0), with the share of raids losing more than 1 reported for every bot;
+//   the six archetypes' overall win rates within 20 points of each other (max - min; each build a niche); each loses MORE than 20 points when its counter is the squad majority; random under 10%; no-picks greedy under 10%; the BURN-led bot (Pyre) is not the best archetype.
 'use strict';
 const S = require('./class_sim.js');
 const L = S.LEVERS;
@@ -47,8 +48,8 @@ const STYLE = {
 const GREEDY_STYLE = { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'site' };
 const ARCH_STYLE = {
   Labyrinth: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'upstream', FIXER: 'site' }, Glacier: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'busy' },
-  Fortress: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'fixwall' }, Stasis: { SAPPER: 'busy', GUNNER: 'busy', HACKER: 'busy', FIXER: 'site' },
-  Terror: { SAPPER: 'busy', GUNNER: 'busy', HACKER: 'busy', FIXER: 'busy' }, Pyre: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'quiet' }
+  Fortress: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'fixwall' }, Stasis: { SAPPER: 'busy', GUNNER: 'site', HACKER: 'busy', FIXER: 'site' },
+  Terror: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'busy' }, Pyre: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'quiet' }
 };
 function placeAll(s, style) {
   CLASSES.forEach(c => { for (let k = 0; k < s.levels[c]; k++) { const ctx = { use: useBlock(s, useSeg(s)), jn: junctionScore(s) }, b = bestFree(s, x => STYLE[style[c]](s, x, ctx)); if (b !== null) S.place(s, b, c); } });
@@ -133,25 +134,25 @@ function play(name, seed, opts) {
   const last = S.nWaves() - 1;
   return { win: s.result.win, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, routs: s.routs, signs: s.signTakes, lastLoss: !s.result.win && s.squadNext - 1 === last, comboPauses: s.comboPauses, pauses: s.pausesRun, layout: s.layout, burn: S.burnProgress(s) };
 }
-function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)) }; }
+function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), over1: rs.filter(r => r.lost > 1).length / Math.max(1, n), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)) }; }
 const CELLS = []; S.LAYOUT_NAMES.forEach(l => S.COMMANDERS.forEach(c => CELLS.push({ layout: l, cmd: c, key: l + '/' + c })));
 function runBot(name, N, o, extra) { const all = [], by = {}; (o.cells ? CELLS.filter(c => o.cells.indexOf(c.key) >= 0) : CELLS).forEach(c => { for (let sd = 1; sd <= N; sd++) { const r = play(name, sd, Object.assign({ layout: c.layout, commander: c.cmd, bot: o }, extra || {})); all.push(r); (by[c.layout] = by[c.layout] || []).push(r); } }); const st = stats(all); st.byLayout = {}; Object.keys(by).forEach(k => { st.byLayout[k] = stats(by[k]).rate; }); return st; }
 function report(N, o) {
   const pc = x => (100 * x).toFixed(0) + '%', t0 = Date.now(), res = {};
   const bots = o.bots || ['random', 'greedy'].concat(S.ARCH_ORDER).concat(o.smart ? ['smart'] : []);
   console.log('Mock P round 6 balance: ' + N + ' deals per cell, ' + (o.cells ? o.cells.length : CELLS.length) + ' cells (layout x commander). Win % overall, vs counter majority, by layout.');
-  console.log('bot'.padEnd(11) + 'overall'.padStart(16) + 'vs counter'.padStart(18) + '  drop   RIVER  GRID  PLAZA   routs/raid signs/raid');
+  console.log('bot'.padEnd(11) + 'overall'.padStart(16) + 'vs counter'.padStart(18) + '  drop   RIVER  GRID  PLAZA   routs/raid signs/raid  integ.lost  >1 lost');
   bots.forEach(b => {
     const n = b === 'smart' ? (o.smart || 4) : N, st = runBot(b, n, o); res[b] = st; let cs = null;
     if (S.ARCHETYPES[b] && !o.noCounter) { cs = runBot(b, n, o, { majority: S.COUNTER_OF[S.ARCHETYPES[b].axis] }); res[b].counter = cs; }
-    console.log(b.padEnd(11) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(16) + (cs ? (pc(cs.rate) + ' (' + S.COUNTER_OF[S.ARCHETYPES[b].axis].slice(0, 5) + ')').padStart(18) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(6)) : ''.padStart(24)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(6)).join('') + st.routs.toFixed(1).padStart(10) + st.signs.toFixed(1).padStart(11));
+    console.log(b.padEnd(11) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(16) + (cs ? (pc(cs.rate) + ' (' + S.COUNTER_OF[S.ARCHETYPES[b].axis].slice(0, 5) + ')').padStart(18) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(6)) : ''.padStart(24)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(6)).join('') + st.routs.toFixed(1).padStart(10) + st.signs.toFixed(1).padStart(11) + st.lost.toFixed(2).padStart(12) + (pc(st.over1)).padStart(9));
   });
-  if (!o.bots || o.bots.indexOf('greedy') >= 0) { const np = runBot('greedy', N, o, { noPicks: true }); res.nopicks = np; console.log('greedy, no picks'.padEnd(27) + pc(np.rate) + ' (' + np.wins + '/' + np.n + ')'); }
+  if (!o.bots || o.bots.indexOf('greedy') >= 0) { const np = runBot('greedy', N, o, { noPicks: true }); res.nopicks = np; console.log('greedy, no picks'.padEnd(27) + pc(np.rate) + ' (' + np.wins + '/' + np.n + ')' + ''.padStart(36) + 'integrity lost ' + np.lost.toFixed(2) + ', >1 lost ' + pc(np.over1)); }
   const ar = S.ARCH_ORDER.filter(a => res[a]), mean = ar.reduce((a, k) => a + res[k].rate, 0) / Math.max(1, ar.length), t = {};
-  if (ar.length) { t.archBand = ar.every(a => res[a].rate >= 0.30 && res[a].rate <= 0.60); t.archEven = ar.every(a => Math.abs(res[a].rate - mean) <= 0.07); if (!o.noCounter) t.counterDrop = ar.every(a => res[a].counter && res[a].rate - res[a].counter.rate >= 0.20); if (res.Pyre && ar.length > 1) t.pyreNotBest = ar.some(a => a !== 'Pyre' && res[a].rate >= res.Pyre.rate); }
-  if (res.random) t.random = res.random.rate < 0.10; if (res.nopicks) t.noPicks = res.nopicks.rate < 0.10; if (res.smart) t.smart = res.smart.rate >= 0.75 && res.smart.rate <= 0.95;
+  if (ar.length) { if (ar.length > 1) t.archSpread = Math.max.apply(null, ar.map(a => res[a].rate)) - Math.min.apply(null, ar.map(a => res[a].rate)) <= 0.20 + 1e-9; if (!o.noCounter) t.counterDrop = ar.every(a => res[a].counter && res[a].rate - res[a].counter.rate > 0.20); if (res.Pyre && ar.length > 1) t.pyreNotBest = ar.some(a => a !== 'Pyre' && res[a].rate >= res.Pyre.rate); }
+  if (res.random) t.random = res.random.rate < 0.10; if (res.nopicks) t.noPicks = res.nopicks.rate < 0.10; if (res.smart) t.smart = res.smart.lost < 1.0;
   console.log('archetype mean ' + pc(mean) + ', spread ' + (ar.length ? (100 * (Math.max.apply(null, ar.map(a => res[a].rate)) - Math.min.apply(null, ar.map(a => res[a].rate)))).toFixed(0) : '-') + ' points; ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
-  const names = { archBand: 'each archetype 30-60%', archEven: 'each archetype within +-7 of the archetype mean', counterDrop: 'each archetype loses 20+ points vs its counter majority', pyreNotBest: 'Pyre (BURN) is not the best archetype', random: 'random under 10%', noPicks: 'no-picks greedy under 10%', smart: 'smart 75-95%' };
+  const names = { archSpread: 'archetypes within 20 points of each other (max - min)', counterDrop: 'each archetype loses more than 20 points vs its counter majority', pyreNotBest: 'Pyre (BURN) is not the best archetype', random: 'random under 10%', noPicks: 'no-picks greedy under 10%', smart: 'smart mean integrity lost under 1.0' };
   console.log('targets: ' + Object.keys(t).map(k => names[k] + ' ' + (t[k] ? 'MET' : 'MISSED')).join('; '));
   if (o.json) console.log('JSON ' + JSON.stringify({ N, res, t }));
   return Object.keys(t).every(k => t[k]);
@@ -190,8 +191,9 @@ function setStyle(a, st) { Object.assign(ARCH_STYLE[a], st); }
 module.exports = { setStyle, ARCH_STYLE, STYLE, BOTS, play, stats, runBot, report, actions, applyAct, costOf, CELLS, humanSetup, placeSigns, humanMoves, priceBench, margin, PROBES };
 if (require.main === module) {
   const raw = process.argv.slice(2); raw.forEach((x, i) => { if (x === '--lev') { const kv = raw[i + 1].split('='), path = kv[0].split('.'); let o = L; while (path.length > 1) o = o[path.shift()]; o[path[0]] = JSON.parse(kv[1]); } });
-  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse']);
+  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse', '--style']);
   const a = raw.filter((x, i) => !x.startsWith('--') && !skipv.has(raw[i - 1])), o = {};
+  raw.forEach((x, i) => { if (x === '--style') { const p = raw[i + 1].split(':'), st = {}; p[1].split(',').forEach(kv => { const q = kv.split('='); st[q[0]] = q[1]; }); setStyle(p[0], st); } }); // bench: --style Arch:CLASS=style,... overrides an archetype's placement styles
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');
   if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--json')) o.json = true;

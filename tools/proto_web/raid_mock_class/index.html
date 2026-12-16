@@ -83,7 +83,14 @@ function setLayout(name) { if (raid.phase !== 'setup') { say('The map is chosen 
 /** Setup picker: another corp commander (the placements stay). */
 function setCmd(name) { var r = GA.setCommander(raid, name); if (!r) cmdPick = name; say(r || 'Commander ' + name + ': ' + GA.CMD_INFO[name].rule, !!r); render(); }
 function segMid(sg) { var o = GA.SEGBY[sg]; return { x: (nx(o.a) + nx(o.b)) / 2, y: (ny(o.a) + ny(o.b)) / 2, vert: nx(o.a) === nx(o.b) }; }
-function unitXY(u) { if (u.seg === null) return { x: nx(u.node), y: ny(u.node) }; var t = Math.min(1, u.prog / GA.segLen(raid, u.seg)); return { x: nx(u.node) + (nx(u.to) - nx(u.node)) * t, y: ny(u.node) + (ny(u.to) - ny(u.node)) * t }; }
+function unitXY0(u) { if (u.seg === null) return { x: nx(u.node), y: ny(u.node) }; var t = Math.min(1, u.prog / GA.segLen(raid, u.seg)); return { x: nx(u.node) + (nx(u.to) - nx(u.node)) * t, y: ny(u.node) + (ny(u.to) - ny(u.node)) * t }; }
+var STAG = {};
+/** Units standing on one spot fan out side by side and their tags alternate rows, so no tag sits on another (or on an entry label). Drawing only. */
+function stagger() { STAG = {}; var g = {}; raid.units.forEach(function (u) { if (u.out || u.atSite) return; var p = unitXY0(u), k = Math.round(p.x / 10) + ',' + Math.round(p.y / 10); (g[k] = g[k] || []).push(u); });
+  Object.keys(g).forEach(function (k) { var l = g[k].sort(function (a, b) { return a.id - b.id; }), n = l.length; l.forEach(function (u, i) { STAG[u.id] = { dx: (i - (n - 1) / 2) * 42, row: n > 1 ? i % 2 : 0 }; }); }); }
+function unitXY(u) { var p = unitXY0(u), o = STAG[u.id]; return o ? { x: p.x + o.dx, y: p.y } : p; }
+/** Is a live unit standing within r of this point (its own spot, before the fan-out)? */
+function unitNear(x, y, r) { return raid.units.some(function (u) { if (u.out || u.atSite) return false; var p = unitXY0(u); return Math.abs(p.x - x) < r && Math.abs(p.y - y) < r; }); }
 function instAt(b) { for (var i = 0; i < raid.insts.length; i++) if (raid.ops[raid.insts[i]] === b) return raid.insts[i]; return null; }
 function typeShape(ct, x, y, r) {
   var c = OCOL[ct], a = 'fill="' + c + '" stroke="#0b0e14" stroke-width="1"';
@@ -214,7 +221,7 @@ function iconOf(kind, x, y) {
 function entryMarks() {
   var setup = raid.phase === 'setup', s = '', done = {}, nowSq = setup ? 1 : raid.squadNext;
   function mark(e, filled, label, fp) { var k = e + (filled ? 'f' : 'd'); if (done[k]) return; done[k] = 1; var col = fp ? '#ff3b6b' : filled ? '#ff7a5c' : '#ffd23c';
-    s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="' + (fp ? 11 : 9) + '"' + (filled ? ' fill="' + col + '"' : ' fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="4 3"') + '/><text x="' + nx(e) + '" y="' + (ny(e) - 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '">' + label + '</text>'; }
+    s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="' + (fp ? 11 : 9) + '"' + (filled ? ' fill="' + col + '"' : ' fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="4 3"') + '/><text x="' + nx(e) + '" y="' + (ny(e) - (unitNear(nx(e), ny(e), 30) ? 54 : 20)) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + label + '</text>'; }
   if (!setup) raid.entries.forEach(function (e) { var fp = GA.isFinalPush(raid.squadNext - 1); mark(e, true, fp ? 'FINAL PUSH (entry now)' : 'ENTRY NOW', fp); });
   GA.squadRoutes(raid).forEach(function (r) { if (r.from !== 'entry') return; var e = r.nodes[0], fp = GA.isFinalPush(r.squad - 1); if (setup && r.squad === 1) mark(e, true, fp ? 'FINAL PUSH' : 'FIRST ENTRY', fp); else mark(e, false, fp ? 'FINAL PUSH next' : 'NEXT PAUSE', fp); });
   return s;
@@ -222,15 +229,15 @@ function entryMarks() {
 var STCOL = { ROUTED: '#9aa3b8', 'WALKED BACK': '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', IMMUNE: '#e0e6f0' };
 /** One corp unit: a token in its kind's color with the kind letter, a MORALE ring, a status badge with its countdown (ROUTED = walking back, then it rallies), and its walking distance to the site. Ghost squads (DECOY) are drawn exactly alike. */
 function unitToken(u, dist, lead) {
-  var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, frac = Math.max(0, u.morale / u.mmax), st = GA.unitStatus(raid, u), col = UCOL[u.type], g = '';
+  var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, frac = Math.max(0, u.morale / u.mmax), st = GA.unitStatus(raid, u), col = UCOL[u.type], g = '', row = STAG[u.id] ? STAG[u.id].row : 0, up = row * 12, dn = row * 15;
   g += '<g class="unit" onmouseover="tipUnit(' + u.id + ')"><title>' + u.type + ' #' + u.id + ', morale ' + Math.ceil(u.morale) + '/' + u.mmax + ': ' + esc(GA.KIND_BLURB[u.type]) + '</title>';
   if (lead) g += '<circle cx="' + x + '" cy="' + y + '" r="32" fill="none" stroke="#ff5566" stroke-width="3" stroke-dasharray="6 4"/><text x="' + (x - 34) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" font-weight="800" fill="#ff9d9d" stroke="#0b0e14" stroke-width="3" paint-order="stroke">LEAD</text>';
-  if (dist) g += '<text x="' + x + '" y="' + (y + R + 28) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + distText(dist) + '</text>';
+  if (dist) g += '<text x="' + x + '" y="' + (y + R + 28 + dn) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + distText(dist) + '</text>';
   if (u.routed && u.seg !== null) { var bx = nx(u.node) - xy.x, by = ny(u.node) - xy.y, bl = Math.sqrt(bx * bx + by * by) || 1; g += '<line class="routmark" x1="' + x + '" y1="' + y + '" x2="' + (x + bx / bl * 34) + '" y2="' + (y + by / bl * 34) + '" stroke="#9aa3b8" stroke-width="4" stroke-dasharray="4 3" marker-end="url(#back)"/>'; }
   g += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#10141c" stroke="' + col + '" stroke-width="2"' + (u.routed ? ' stroke-dasharray="4 3"' : '') + '/>';
   g += '<circle class="morale" cx="' + x + '" cy="' + y + '" r="' + (R - 3) + '" fill="none" stroke="' + (frac > 0.5 ? '#6fe08a' : frac > 0.25 ? '#ffd23c' : '#ff6b6b') + '" stroke-width="4" stroke-dasharray="' + (2 * Math.PI * (R - 3) * frac).toFixed(1) + ' 999" transform="rotate(-90 ' + x + ' ' + y + ')"/>';
-  g += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + col + '">' + GA.KIND_TAG[u.type] + '</text><text x="' + x + '" y="' + (y - R - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '">' + u.type + ' ' + Math.ceil(u.morale) + '</text>';
-  if (st) { var txt = st.kind + (st.n ? ' ' + st.n : ''), w = txt.length * 6.2 + 8; g += '<g><rect x="' + (x - w / 2) + '" y="' + (y + R + 2) + '" width="' + w + '" height="14" rx="3" fill="#0b0e14" stroke="' + STCOL[st.kind] + '" stroke-width="1.5"/><text x="' + x + '" y="' + (y + R + 12.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + STCOL[st.kind] + '">' + txt + '</text></g>'; }
+  g += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + col + '">' + GA.KIND_TAG[u.type] + '</text><text x="' + x + '" y="' + (y - R - 5 - up) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + u.type + ' ' + Math.ceil(u.morale) + '</text>';
+  if (st) { var txt = st.kind + (st.n ? ' ' + st.n : ''), w = txt.length * 6.2 + 8; g += '<g><rect x="' + (x - w / 2) + '" y="' + (y + R + 2 + dn) + '" width="' + w + '" height="14" rx="3" fill="#0b0e14" stroke="' + STCOL[st.kind] + '" stroke-width="1.5"/><text x="' + x + '" y="' + (y + R + 12.5 + dn) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + STCOL[st.kind] + '">' + txt + '</text></g>'; }
   return g + '</g>';
 }
 /** Every hit of the tick just run: a grease-pen line from the installation to the unit and what it did (pin, jam, walk-back, morale, slow). */
@@ -281,7 +288,7 @@ function drawBoard() {
     if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
   s += signMarks();
   for (bi = 0; bi < NB; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
-  s += entryMarks();
+  stagger(); s += entryMarks();
   GA.CACHES.forEach(function (c) { var hit = raid.cacheArr[c]; s += '<text x="' + nx(c) + '" y="' + (ny(c) + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '">OUR SITE' + (hit ? ' (REACHED)' : '') + '</text><rect x="' + (nx(c) - 9) + '" y="' + (ny(c) - 9) + '" width="18" height="18" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '"/>'; });
   s += owSquare();
   routeLines().forEach(function (l) { var col = SQCOL[(l.squad - 1) % SQCOL.length]; s += '<polyline class="route" points="' + l.pts + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round"' + (l.from === 'entry' ? ' stroke-dasharray="9 6"' : '') + (l.fake ? ' stroke-opacity="0.35"' : '') + ' pointer-events="none"/>' + (l.fake ? '<g pointer-events="none"><line x1="' + (l.mx - 14) + '" y1="' + (l.my - 14) + '" x2="' + (l.mx + 14) + '" y2="' + (l.my + 14) + '" stroke="#ff5566" stroke-width="5"/><line x1="' + (l.mx + 14) + '" y1="' + (l.my - 14) + '" x2="' + (l.mx - 14) + '" y2="' + (l.my + 14) + '" stroke="#ff5566" stroke-width="5"/><text x="' + (l.mx + 18) + '" y="' + (l.my - 12) + '" font-size="11" font-weight="800" fill="#ff9d9d">FALSE</text></g>' : '') + '<g pointer-events="none"><circle cx="' + l.sx + '" cy="' + (l.sy - 17) + '" r="9" fill="#0b0e14" stroke="' + col + '" stroke-width="2"/><text x="' + l.sx + '" y="' + (l.sy - 13) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + col + '">' + l.squad + '</text></g>'; });
