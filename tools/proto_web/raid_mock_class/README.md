@@ -1,91 +1,109 @@
-# Raid Mock P: Class Installations (round 5: no predictions of our side, a corp clock, one offer per class)
+# Raid Mock P: Class Installations (round 6: build axes, morale, signs, priced pieces)
 
-Open `index.html` in a browser (no server). Check: `node check.js` (exit 0 = pass). Balance: `node bal.js [deals=24] [--only random|greedy|counter|smart] [--smart N] [--power] [--power-only] [--variants picks,nopicks,stack,spread,...] [--smart-power N] [--cells RIVER/LOCKDOWN,...] [--lapse P] [--stack-tip N] [--lev KEY=VALUE ...]` (deal counts are per cell: 3 layouts x 4 commanders = 12 cells; random and greedy take seconds, smart about 2 minutes at 6 per cell). All tuning numbers are `LEVERS` at the top of `class_sim.js`.
+Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
+`LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 6"; rulings:
+`docs/design/raid_breach/BUILD_DIMENSIONS.md`.
 
-Play in 5 lines: 1) pick a map and a corp commander, put the 8 installations on rooftops (the drawn corp routes show where they will walk; HACKERs and SAPPERs can be aimed); 2) Start; 3) at each pause take one of the 4 upgrade offers (one per class), move any installations anywhere (free), press Run; 4) watch the race: the burn bar must finish before any corp unit reaches the site; 5) after the raid draft cards for the next one.
+## How to play (5 lines)
+1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its barricade.
+2. Click a HACKER: its reachable junctions are ringed; click one, then a street there, to put up a false sign.
+3. Start. At every pause take 1 of 4 offers (one per class, keys 1 to 4), move installations, aim, re-sign: all free.
+4. Run (Space). Win = the burn of all the evidence finishes before any corp unit reaches the site.
+5. Read the map: morale rings, ROUTED units walking back, sign arrows, "N streets, M long" tags, the 75% mark on the burn bar.
 
-## Round 5 (what changed from round 4)
-1. **No predictions of our side.** The projected-finish mark and text are gone, and so is anything that shows what an upgrade does to the result. The burn bar shows the evidence burned, the current burn rate (the clock alone and what upgrades add right now) and the wave marks. Offers and upgrades show stats only, e.g. "THERMITE U: +0.02 burn per standing wall per tick". The barricade "N ticks to break" text is gone everywhere (the HP bar stays).
-2. **The corp side of the race (a distance, no clock).** The live unit with the fewest streets left to the site is outlined (LEAD) on the map, and every live unit carries a "N streets to site" tag. No arrival tick is shown or exposed for either side.
-3. **Four offers per pause, one per class** (GUNNER, SAPPER, HACKER, FIXER), each a random family from that operative's deck at a random rarity; the layout and the commander are mixed into the seed. The reroll stays (once per raid) and redraws all four. Keys 1 to 4 pick.
-4. **Stacking is steep.** The same family picked again on one class: effective strength = the picks' average strength x `STACK_CURVE` (x1 / x2.5 / x4.5 for 1 / 2 / 3 picks), capped at `STR_MAX` (14). The stat tables are linear in strength (the slow and reflect tables saturate). Picking the same family twice beats spreading. Combos are `COMBO_X` (2) times stronger than round 4.
-5. **A corp power curve per layout** (fixed, never reads the build): per wave `n` (units), `will` (multiplier) and `speed` (multiplier) in `LAYOUTS`, later squads clearly stronger.
-6. **The climax.** `FIRST_ARRIVAL_MIN` (2): no unit reaches the site before the second pause (far entries only early; a unit that gets near waits one street short of the site). The last squad is a **FINAL PUSH** from near entries (marked on the map and the timeline), timed so that its unhindered arrival is a few ticks before the no-upgrade burn finish (`LAYOUTS.*.slack`, `NEAR_POOL`).
-7. **Aimed spoof.** A HACKER aims its spoof at a street round its zone (select the HACKER, click a street, or the chips; click again or "no aim" to clear). A unit that reaches either end of that street while it is walking toward the site is sent down the aimed branch (once per unit and junction, at most `SPOOF_MAX` ticks of detour); the drawn routes redraw. There is no automatic spoof any more. Moving the HACKER clears its aim.
-8. **Fixes.** DECOY's false route starts from a marked entry. The log gives numbers for every burn gain (SMOKE, WIPE, DRAIN, MEND, THERMITE, SCORCH: the first gain of each source per pause, and a "BURN this wave" summary) and says where a spoof sent a unit. FIXER has a small base slow (`FIX_SLOW`, 0.8 of the speed on its streets). The legend explains PATROL / SCOUT / BREACHER.
+## Round 6: what changed
+- Six build axes, all live at once: MISDIRECT (longer road: signs, hidden barricades), SLOW, BLOCK, STOP, BREAK (morale
+  damage until a rout), BURN; SUPPORT families multiply the others. Six archetypes: Labyrinth (SIGNAL + DELAY), Glacier
+  (CHILL + VIRUS), Fortress (BLAST + REWIRE), Stasis (FOLLOW-UP + JAM), Terror (HOT + AIM + HAYWIRE), Pyre (the four burns).
+- Morale replaces will: at 0 a unit ROUTS, walks back toward its entry for `RALLY_TICKS`, then rallies with
+  `RALLY_MORALE` (+ `RALLY_GROW` per earlier rally, capped at `RALLY_CAP`) and comes again. HAYWIRE's REVERSE is the
+  direct walk-back (folded into the rout walk-back, per the rulings).
+- One small shared stat set (16 pieces, `PIECES`): every family is built from it; offers show stats only.
+- Hidden pricing: `LEVERS.PRICE` = ticks bought per unit of each piece; `price.js` sums a family's pieces; `node bal.js
+  --price [seeds]` re-measures each piece on the bench and flags any piece more than 15% off its lever.
+- Spoof is gone: false SIGNS are placed (and taken down) at setup and every pause, never while the corp walks. Each unit
+  takes a sign once. NAV squads ignore signs and see hidden DELAY barricades; a squad with a NAV follows it.
+- Corp counter kinds (never chosen from the build): NAV (MISDIRECT), SPRINTER (SLOW, slows bite `SPRINT_RES`),
+  BREACHER (BLOCK, `BREACH_MULT`x break), HARDENED (STOP, `HARD_IMMUNE` ticks of stop immunity after a stop),
+  DISCIPLINED (BREAK, `DISC_ARMOR` morale armor, fast rally, no direct walk-back), FORENSICS (BURN, upgrade burn
+  `FORENSICS_CUT` slower per one on the map).
+- Wave construction rules (`LEVERS.WAVE`): heat, difficulty, at least `minTypes` kinds per squad from squad `fromSquad`,
+  a rotating majority kind at `majShare`, other counters at `otherShare`; `majority` forces one kind (bench only) at
+  `forcedShare`.
+- Final push: the last squad launches at its tick or when the burn reaches `PUSH_AT` (75%, the static red mark on the
+  burn bar), whichever comes first.
+- Combos are live where the two installations' zones share a junction. The 3rd pick of a family is a CAPSTONE that
+  changes the class's base action (table below).
+- Barricade damage carries over between waves; only FIXERs repair; a LOCKDOWN-locked SAPPER's barricades drop.
+- DECOY: ghost squads (`DECOY_GHOSTS`) spawn with the real ones, drawn exactly alike, and vanish at their first junction.
+- Reroutes are drawn only (no log line); MEND noise trimmed; the LEAD unit and every unit tag rank by walking distance
+  ("2 streets, 18 long"); the pause summary lists every live unit by distance. No predictive indicators of our side: no
+  projected finish, no ticks-to-break, no upgrade-impact preview (check.js scans the page and the node state).
 
-## Round 4 (still true)
-1. **One win.** The raid is won when the burn of all the evidence finishes before any corp unit reaches the site. The first arrival before that is the loss (the unburned evidence comes off integrity). A unit whose will reaches 0 BREAKS and walks back out: breaking units is delay, not a win. If every unit is out the raid runs on until the burn finishes.
-2. **The burn lands in the last wave.** With no upgrades, no FIXER scrub and no bonus rooftops, the burn finishes at the last wave's tick + `SCRUB_LAND` (0.5) x the average gap between waves, derived per layout: RIVER 45 ticks (waves 0..40, gap 10), GRID 38.5 (waves 0..33, gap 11), PLAZA 30 (waves 0..24, gap 12).
-3. **Every class can speed the burn.** SMOKE (GUNNER: per pinned unit on its streets, `BURN_PIN`), THERMITE (SAPPER: per standing barricade, `BURN_WALL`), WIPE (HACKER: per jammed unit, `BURN_JAM`), SCORCH (FIXER: its quiet-street scrub x (1 + `SCORCH_X` x strength)), DRAIN (FIXER: stall dealt in its zone, `DRAIN_EV`). MEND is the FIXER's base quiet scrub plus its base slow. An upgrade either buys time or shortens the clock.
-4. **Power table** in `bal.js` (`node bal.js 24 --power`): see Balance below.
+## Families, pieces, capstones
+| class | family | axis | pieces | capstone (3rd pick) |
+|---|---|---|---|---|
+| GUNNER | FOLLOW-UP | STOP | STOP, CHAIN | the base pin hits every unit on the target's street |
+| GUNNER | HOT | BREAK | OVER, RAMP | the base shot leaves PANIC (morale loss per tick for a few ticks) |
+| GUNNER | AIM | BREAK | MORALE, CRIT, AREA | the base shot always crits (x2 morale) |
+| GUNNER | SMOKE | BURN | BURN | every base shot burns evidence |
+| SAPPER | DELAY | MISDIRECT | COUNT, WALL | the base barricade is hidden too |
+| SAPPER | BLAST | BLOCK | WALL, COUNT | a broken barricade regrows once at half size |
+| SAPPER | VIRUS | SLOW | SLOW, LINGER, AREA | a unit that breaks its barricade stays slowed for 6 ticks |
+| SAPPER | THERMITE | BURN | BURN | a broken barricade burns a lump of evidence |
+| HACKER | SIGNAL | MISDIRECT | SIGN, AREA | a unit that takes a false sign is jammed 2 ticks |
+| HACKER | JAM | STOP | STOP, CHAIN | the base jam hits two units |
+| HACKER | HAYWIRE | BREAK | REVERSE, CHAIN | the base jam ends with a walk-back of 3 ticks |
+| HACKER | WIPE | BURN | BURN | every base jam burns evidence |
+| FIXER | CHILL | SLOW | SLOW, AREA, LINGER | the base slow reaches one street further |
+| FIXER | MARK | SUPPORT | VULN | the marks reach one street further |
+| FIXER | REWIRE | SUPPORT | RATE | the base repair is x3 and works on barricades being broken |
+| FIXER | SCORCH | BURN | BURN | scrubs even while units are on its streets |
 
-## Everything from rounds 1 to 3 stays
-Free placement (setup and every pause, as often as you like; Undo), one corp commander per raid (LOCKDOWN, DECOY, OVERWATCH, SIEGE), three maps (RIVER 5 waves, GRID 4, PLAZA 3), bonus rooftops (AMP: +20% will drained; OVERCLOCK: cooldowns 20% shorter, a FIXER there scrubs 20% faster), the drawn corp routes with no ETA and no outcome, unit will bars (stall ticks drain it, x2 from the class that beats its type, x0.5 from the class it resists, at 0 the unit BREAKS and walks out), drawn hits with gold x2 and grey x0.5, status badges, the counter hover, combos on shared streets, the roguelike pick (1 of 4 each pause, one reroll per raid, stacks to 3), the draft after the raid, the per-class "Last run" report (now also "burned N evidence").
+A piece's amount = a + b x effective strength (`LEVERS.FAM[family][piece] = [a, b]`); effective strength = the picks'
+average strength x `STACK_CURVE` (1 / 2.5 / 4.5 for 1 / 2 / 3 picks), capped at `STR_MAX`. Combos: KILLBOX
+(FOLLOW-UP + BLAST), CHAINPIN (AIM + JAM), COVER (HOT + MARK), GHOST (DELAY + SIGNAL), REGROW (VIRUS + CHILL), FIREWALL
+(HAYWIRE + REWIRE).
 
-## The classes (fixed jobs, always on before any upgrade)
-GUNNER pins the most advanced unit on its streets (short stop, cooldown). SAPPER keeps one barricade up on a street it covers (click another street round it to aim it; units stop until they break it). HACKER jams one unit for a long stop, or spoofs units at an aimed junction onto the aimed branch. FIXER slows units on its streets a little, scrubs evidence while no unit is in its zone and repairs barricades nobody is breaking. Counter cycle on the corp units: each class beats one unit type x2 and is weak x0.5 against another (hover a unit or an installation).
-
-## How to win (tips; the greedy bot plays by these)
-1. The win is the burn. Delay buys time, burn upgrades shorten the clock: against RIVER the corp must be held for about 45 ticks, but every burn family you stack takes ticks off that.
-2. Barricade the choke: put each SAPPER beside the street the most drawn routes share and wall it. A wall that stands also feeds THERMITE.
-3. Gunners go on the streets those routes share (and on the barricades): a unit held at a wall is pinned there, and SMOKE burns for it.
-4. Hackers go at junctions where routes split or meet, so a spoof has a branch to use; a jammed unit feeds WIPE.
-5. Fixers go near the site: they scrub while the street is quiet (SCORCH multiplies it) and mend the last walls.
-6. At each pause move every installation no route passes onto the streets the next squad's drawn route uses (moves are free).
-7. Take a burn family of a class you have installations for; otherwise the offer that completes a combo; otherwise the strongest.
-8. Put a GUNNER or HACKER on a bonus rooftop near the shared streets (AMP for drain, OVERCLOCK for faster cooldowns).
-9. By commander:
-   - **LOCKDOWN:** the locked class is shown a pause ahead: do not spend the pick on it, and keep two classes covering the choke so one lock never opens it. A built FIREWALL shields all.
-   - **DECOY:** there is always one more drawn route than squad entries. Wall the streets the routes SHARE; the false one is crossed out once the wave is in.
-   - **OVERWATCH:** the square is shown for this pause and the next: do not drain inside it (half value); wall just outside it.
-   - **SIEGE:** walls fall twice as fast: build two walls on the same route, REFLECT / VIRUS upgrades on the SAPPER class, and pin units at the wall with GUNNERs.
+## Levers (all in `class_sim.js` LEVERS)
+Clock: `EVIDENCE`, `SCRUB_LAND`, `RATE`, `LAYOUTS` (waves, squad sizes `n`, `morale`, `armor`, `speed` per wave), `FINAL_SLACK`.
+Morale: `UNIT` (base morale per kind), `RALLY_TICKS`, `RALLY_MORALE`, `RALLY_GROW`, `RALLY_CAP`, `REV_GRACE`, `STOP_MAX`, `STOP_GRACE`, `SLOW_FLOOR`.
+Counters: `SPRINT_RES`, `BREACH_MULT`, `HARD_IMMUNE`, `DISC_ARMOR`, `DISC_RALLY`, `FORENSICS_CUT`; waves: `WAVE`.
+Push: `PUSH_AT`, `FIRST_ARRIVAL_MIN`. Base actions: `GUN_*`, `WALL_*`, `NAV_WALL`, `HACK_*`, `SIGN_N`, `SIGN_REACH`, `FIX_*`.
+Build: `FAM`, `CAP` (capstone numbers), `STACK_CURVE`, `STR`, `STR_MAX`, `FAM_CAP`, `COMBO_X`, `KILL_X`, `COVER_MULT`, `CHAIN_PIN`, `REGROW`.
+Prices: `PRICE`, `PRICE_REF`. Commanders: `CMD_MORALE`, `SIEGE_X`, `OW_SIZE`, `LOCK_FIRST`, `DECOY_GHOSTS`; bonus rooftops `BONUS_AMP`, `BONUS_SPEED`.
 
 ## Playing from node
-`node_api.js` is the API a critic plays through (no DOM, deterministic: the same options and moves give the same raid). Critics play only through it.
 ```js
 const { Game } = require('./node_api.js');
-const g = new Game({ seed: 3, layout: 'RIVER', commander: 'SIEGE' });  // layout RIVER|GRID|PLAZA, commander LOCKDOWN|DECOY|OVERWATCH|SIEGE (both optional, seeded default)
-g.state();     // everything the screen shows, as plain JSON (see below)
-g.map();       // static map: nodes, streets, rooftop blocks (id, row, col, streets round it, valid), site, entry pool
-g.legal();     // the legal moves now (grouped: one entry per kind / installation, with the blocks or streets allowed)
-g.apply({ type: 'place', cls: 'SAPPER', block: 14 });   // -> { ok, error, events (new log lines), state }; an illegal move changes nothing
-g.history();   // the move list so far; Game.replay(opts, moves) rebuilds the same raid
+const g = new Game({ seed: 3, layout: 'GRID' });
+g.legal();                       // place / move / aim / sign / unsign / start / pick / reroll / skip / run / undo
+g.apply({ type: 'sign', inst: 'H1', node: 23, seg: 'h3_2' });
+g.state();                       // everything the screen shows (no projection), incl. pauseSummary and leadUnit
+Game.replay({ seed: 3, layout: 'GRID' }, g.history());
 ```
-Moves (`Game.help()` prints them): `layout {name}` and `commander {name}` (setup), `place {cls, block}` and `unplace {block}` (setup), `move {inst, block}` (setup and every pause, free, any number), `aim {inst, seg}` (a SAPPER aims its barricade at a street round its rooftop), `spoof {inst, seg|null}` (a HACKER aims its spoof at a street round its rooftop: units that reach that junction on their way to the site take that branch; null clears the aim), `undo`, `start` (setup, needs every installation placed), `pick {offer}` (one of the 4 offers; a pick is taken each pause), `reroll` (once per raid), `skip` (only when no offer can be taken), `run` (leave the pause and run to the next pause or the end; needs the pick first). A raid is: place the 8 installations, `start`, then at each pause `pick`, any `move`s, `run`, until `state().phase === 'done'`.
 
-`state()` fields: `phase` (setup, plan, done), `tick`, `layout`, `waves`, `pause`; `burn` {evidence, progress, burned, ratePerTick, projectedFinish (the race: the burn clock only), waveTicks, lastWave, noUpgradeFinish}; `commander` {name, rule, now, offlineClass, overwatchSquare, next... one pause ahead}; `installations` [{id, cls, block, bonus, offline, zone, walls, cooldowns}]; `benchLeft`; `upgrades` per class [{family, rarity, strength, picks}]; `combosLive`; `barricades` [{street, hp, max}]; `units` [{id, streetsToSite, isLead, speed, squad, kind, corpType, weakTo, resists, node, street, progress, will, willMax, status}]; `routes` [{squad, nodes, crossedOut}] (the drawn grease-pen routes: a DECOY false route looks like a real one until its wave spawns, then `crossedOut`); `offers` [{id, family, rarity, strength, stat, statIfStacked, strengthIfStacked, forClass, takeable, burnFamily, blurb}]; `rerollsLeft`; `bonusRooftops`; `briefing` (unit types per squad and what beats them); `corpWillLeft`; `entriesNextSquad`; `result` {kind: 'burn' | 'arrive' (win, tick, lost)}; `log` (last 30 lines).
+## Bench
+`node bal.js 24` (archetype bots, greedy, random; each archetype also against its counter as squad majority),
+`node bal.js 6 --bots smart --smart 6 --no-counter` (the foresight bot), `node bal.js --price 12` (price bench),
+`node price.js [FAMILY ...]` (the hidden price table).
 
-## Balance (`node bal.js 24 --smart 6`, 24 deals per cell, 12 cells; smart 6 per cell)
-Main table: random 7% (21/288), greedy 41% (118/288), smart 89% (64/72). Greedy loses in the last wave in 113 of 170 losses (66%), takes combos live in 29% of its pauses, and no-picks greedy wins 9%. Greedy is screen-only (it cannot tell which DECOY route is false); it aims its spoofs by drawn-route score.
-
-| cell | random | greedy | smart (6) |
+## Round 6 bench numbers (`node bal.js 24`, 24 deals x 12 cells = 288 raids per bot)
+| bot | overall | vs counter majority | drop |
 |---|---|---|---|
-| RIVER/LOCKDOWN | 4% | 8% | 17% |
-| RIVER/DECOY | 13% | 29% | 100% |
-| RIVER/OVERWATCH | 4% | 21% | 100% |
-| RIVER/SIEGE | 13% | 33% | 100% |
-| GRID/LOCKDOWN | 8% | 29% | 100% |
-| GRID/DECOY | 21% | 67% | 83% |
-| GRID/OVERWATCH | 4% | 83% | 100% |
-| GRID/SIEGE | 8% | 67% | 100% |
-| PLAZA/LOCKDOWN | 0% | 38% | 83% |
-| PLAZA/DECOY | 0% | 38% | 83% |
-| PLAZA/OVERWATCH | 0% | 42% | 100% |
-| PLAZA/SIEGE | 13% | 38% | 100% |
+| Labyrinth | 43% | 20% (NAV) | 24 |
+| Glacier | 35% | 32% (SPRINTER) | 3 |
+| Fortress | 51% | 45% (BREACHER) | 6 |
+| Stasis | 16% | 16% (HARDENED) | 0 |
+| Terror | 36% | 32% (DISCIPLINED) | 3 |
+| Pyre | 41% | 29% (FORENSICS) | 12 |
+| greedy | 34% | | |
+| random | 1% | | |
+| greedy, no picks | 8% | | |
 
-Power table (`node bal.js 24 --power-only --smart-power 4`; median burn tick greedy R 44 / G 38 / P 30 against last waves 40 / 33 / 24):
-
-| variant | greedy | smart (4 per cell) | last-wave loss share | combo-live pauses |
-|---|---|---|---|---|
-| picks (base) | 41% | 88% | 66% | 29% |
-| no picks | 9% | 50% | 70% | 0% |
-| no combos | 38% | 88% | 67% | 0% |
-| levels all 1 | 22% | 60% | 46% | 25% |
-| levels all 3 | 50% | 94% | 78% | 31% |
-| always stack a family it owns | 41% | - | 67% | 28% |
-| never stack (spread) | 46% | - | 65% | 30% |
-
-Known miss: stacking does not beat spreading for greedy (41% vs 46%). The stacked picks happen (about 50 of 258 picks with the +8 tip) but the greedy bot's results hardly move with the stack curve or burn tables (checked up to x1/x4/x9), so the greedy outcome is decided by placement and delay, not by upgrade strength. Needs a designer call (a stronger base effect per stat, or a smarter bot).
-
-Levers: `STACK_CURVE`, `COMBO_X`, `FIX_SLOW`, `FIRST_ARRIVAL_MIN`, `NEAR_POOL`, `FINAL_SLACK` and `LAYOUTS.*.slack` (the final push's timing against the no-upgrade burn), `LAYOUTS.*.n / will / speed` (the corp curve), `SCRUB_LAND`, `BURN_PIN` / `BURN_WALL` / `BURN_JAM`, `SCORCH_X`, `FIX_SCRUB`, `DRAIN_EV`, `WILL_UNIT`, `RATE`, `CMD_WILL`, `LOCK_FIRST`, `BONUS_*`, `SIEGE_X`, `OW_*`, `SPOOF_MAX`.
+Targets met: Pyre not the best, random under 10%, no-picks greedy under 10%. Missed: Stasis under 30%; the spread is
+35 points (target within 7 of the mean); only Labyrinth loses 20+ points to its counter. Why (measured): most losses come
+from the final push (8 units from near entries); STOP is capped per unit (`STOP_MAX`, `STOP_GRACE`) and SLOW by
+`SLOW_FLOOR`, so the counter kinds blunt axes that were not deciding the raid anyway. Price bench: 11 of 16 pieces
+calibrated to the bench; STOP, CHAIN, AREA, WALL, COUNT measure 0 or below (saturated probes) and keep design values.

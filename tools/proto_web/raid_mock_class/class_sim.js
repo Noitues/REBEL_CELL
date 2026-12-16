@@ -45,19 +45,19 @@
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, FIX_REPAIR: 0.5, // FIXER: slows units on its streets by FIX_SLOW, burns FIX_SCRUB evidence per tick while no unit is on its streets, repairs barricades within one street that nobody is breaking
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (integer pieces CHAIN, COUNT, SIGN, AREA are floored); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
     FAM: {
-      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [0, 1], cd: 3 },
+      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [1, 1.5], cd: 3 },
       HOT: { OVER: [0.15, 0.3], RAMP: [0, 0.1] },
-      AIM: { MORALE: [1, 3.2], CRIT: [1, 1.25], AREA: [1, 0], cd: 2 },
+      AIM: { MORALE: [1, 3.2], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
       SMOKE: { BURN: [0, 4.375] },
       DELAY: { COUNT: [1, 0.5], WALL: [3, 3.75] },
       BLAST: { WALL: [1, 3.25], COUNT: [0, 0.625] },
-      VIRUS: { SLOW: [1, 1.5], LINGER: [1, 1.25], AREA: [1, 0] },
+      VIRUS: { SLOW: [1, 1.5], LINGER: [1, 1.25], AREA: [2, 0] },
       THERMITE: { BURN: [0, 2.5] },
       SIGNAL: { SIGN: [0.5, 0.4], AREA: [0, 0.5] },
-      JAM: { STOP: [2, 3.6], CHAIN: [0, 1], cd: 3 },
-      HAYWIRE: { REVERSE: [1, 3], CHAIN: [0, 0.5], cd: 4 },
+      JAM: { STOP: [2, 3.6], CHAIN: [1, 1.5], cd: 3 },
+      HAYWIRE: { REVERSE: [1, 3], CHAIN: [1, 1], cd: 4 },
       WIPE: { BURN: [0, 4.375] },
-      CHILL: { SLOW: [1, 1.2], AREA: [0, 0.375], LINGER: [1, 0.75] },
+      CHILL: { SLOW: [1, 1.2], AREA: [1, 0.5], LINGER: [1, 0.75] },
       MARK: { VULN: [1, 1.5] },
       REWIRE: { RATE: [1, 1.5] },
       SCORCH: { BURN: [0, 0.8] }
@@ -65,7 +65,7 @@
     // ---- capstones (the 3rd pick of a family changes the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 2, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per HP, per sign, per 0.01 burn per tick). price.js sums them; bal.js --price re-measures them. Never shown to the player.
-    PRICE: { STOP: 0.5, CHAIN: 2, MORALE: 0.4, OVER: 4, RAMP: 20, CRIT: 0.4, REVERSE: 0.8, SLOW: 1.2, LINGER: 0.5, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 4, VULN: 1, RATE: 1, BURN: 2 },
+    PRICE: { STOP: 0.5, CHAIN: 2, MORALE: 3.5, OVER: 13, RAMP: 25, CRIT: 4.6, REVERSE: 3.2, SLOW: 5.1, LINGER: 0.2, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 9.9, VULN: 0.4, RATE: 0.1, BURN: 0.8 }, // calibrated to `bal.js --price 12` (round 6) where the probe was not saturated; STOP, CHAIN, AREA, WALL, COUNT measured 0 or below (saturated by STOP_MAX, integer floors or the final push) and keep their design values
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     COMBO_X: 2, KILL_X: 1.5, COVER_MULT: 1.5, CHAIN_PIN: 3, REGROW: 0.5, // combos (live when the two installations' rooftops share a junction)
     CMD_MORALE: { LOCKDOWN: 0.8, DECOY: 1, OVERWATCH: 1, SIEGE: 1, NONE: 1 },
