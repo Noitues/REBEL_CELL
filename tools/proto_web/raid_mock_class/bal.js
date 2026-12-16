@@ -159,16 +159,16 @@ function report(N, o) {
 }
 
 // ---- the price bench: ticks bought per unit of each piece ----
-/** One probe per piece: the family that carries it, the class seat it needs, the reference strength and the delta added. */
+/** One probe per piece: the family that carries it, the delta added and (x) a probe strength other than PRICE_X where PRICE_X saturates the piece (STOP: a jam above STOP_MAX buys nothing more). */
 const PROBES = {
-  STOP: { fam: 'JAM', d: 2 }, CHAIN: { fam: 'FOLLOW-UP', d: 1 }, MORALE: { fam: 'AIM', d: 2 }, OVER: { fam: 'HOT', d: 0.3 }, RAMP: { fam: 'HOT', d: 0.1 }, CRIT: { fam: 'AIM', d: 3 },
+  STOP: { fam: 'JAM', d: 2, x: 2 }, CHAIN: { fam: 'FOLLOW-UP', d: 1 }, MORALE: { fam: 'AIM', d: 2 }, OVER: { fam: 'HOT', d: 0.3 }, RAMP: { fam: 'HOT', d: 0.1 }, CRIT: { fam: 'AIM', d: 3 },
   REVERSE: { fam: 'HAYWIRE', d: 2 }, SLOW: { fam: 'CHILL', d: 1 }, LINGER: { fam: 'CHILL', d: 2 }, AREA: { fam: 'CHILL', d: 1 }, WALL: { fam: 'BLAST', d: 4 }, COUNT: { fam: 'BLAST', d: 1 },
   SIGN: { fam: 'SIGNAL', d: 1 }, VULN: { fam: 'MARK', d: 2 }, RATE: { fam: 'REWIRE', d: 3 }, BURN: { fam: 'THERMITE', d: 1 }
 };
 const PRICE_BOARDS = ['RIVER', 'GRID', 'PLAZA'], PRICE_X = 4;
 /** The race margin of one measured raid: the mean arrival tick of the corp units minus the burn finish tick (the raid runs on until every unit has arrived). Bigger = more ticks bought. */
-function margin(layout, seed, fam, boost) {
-  const s = S.newRaid(seed, null, { layout, commander: 'NONE', bonus: [], noPicks: true, measure: true, grant: [{ fam, x: PRICE_X }], boost: boost ? { [fam]: boost } : null });
+function margin(layout, seed, fam, boost, x) {
+  const s = S.newRaid(seed, null, { layout, commander: 'NONE', bonus: [], noPicks: true, measure: true, grant: [{ fam, x: x || PRICE_X }], boost: boost ? { [fam]: boost } : null });
   humanSetup(s, GREEDY_STYLE); S.startRaid(s); let g = 0; while (s.phase !== 'done' && g++ < 50) { S.skip(s); placeSigns(s); S.resume(s); }
   return s.meanArrival - (s.burnDone === null ? L.MAX_T : s.burnDone);
 }
@@ -178,7 +178,7 @@ function priceBench(seeds) {
   const out = {}; let flags = 0;
   S.PIECES.forEach(p => {
     const pr = PROBES[p]; let tot = 0, n = 0;
-    PRICE_BOARDS.forEach(l => { for (let sd = 1; sd <= seeds; sd++) { tot += margin(l, sd, pr.fam, { [p]: pr.d }) - margin(l, sd, pr.fam, null); n++; } });
+    PRICE_BOARDS.forEach(l => { for (let sd = 1; sd <= seeds; sd++) { tot += margin(l, sd, pr.fam, { [p]: pr.d }, pr.x) - margin(l, sd, pr.fam, null, pr.x); n++; } });
     const meas = tot / n / pr.d, lev = L.PRICE[p], off = lev ? (meas - lev) / lev : 0, flag = Math.abs(off) > 0.15; if (flag) flags++;
     out[p] = { measured: +meas.toFixed(3), lever: lev, off: +off.toFixed(3), flag };
     console.log(p.padEnd(9) + S.PIECE_UNIT[p].padEnd(26) + pr.fam.padEnd(11) + String(pr.d).padStart(6) + meas.toFixed(2).padStart(10) + String(lev).padStart(8) + '   ' + (100 * off).toFixed(0).padStart(4) + '%' + (flag ? '  FLAG (more than 15% off)' : ''));

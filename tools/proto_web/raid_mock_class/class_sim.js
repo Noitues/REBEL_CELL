@@ -66,7 +66,7 @@
     // ---- capstones (the 3rd pick of a family changes the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 2, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per HP, per sign, per 0.01 burn per tick). price.js sums them; bal.js --price re-measures them. Never shown to the player.
-    PRICE: { STOP: 0.5, CHAIN: 2, MORALE: 3.5, OVER: 13, RAMP: 25, CRIT: 4.6, REVERSE: 3.2, SLOW: 5.1, LINGER: 0.2, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 9.9, VULN: 0.4, RATE: 0.1, BURN: 0.8 }, // calibrated to `bal.js --price 12` (round 6) where the probe was not saturated; STOP, CHAIN, AREA, WALL, COUNT measured 0 or below (saturated by STOP_MAX, integer floors or the final push) and keep their design values
+    PRICE: { STOP: 0.94, CHAIN: 2, MORALE: 3.84, OVER: 8.46, RAMP: 10.59, CRIT: 3.39, REVERSE: 5.76, SLOW: 12.11, LINGER: 0.49, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 8.31, VULN: 1.36, RATE: 0.96, BURN: 0.5 }, // calibrated to `bal.js --price 12` after the round 6 balance pass (STOP probed at strength 2, under STOP_MAX); CHAIN, AREA, WALL, COUNT still measure 0 or below (saturated probes: integer floors, the street stop budget, walls that only reroute) and keep their design values
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     COMBO_X: 2, KILL_X: 1.5, COVER_MULT: 1.5, CHAIN_PIN: 3, REGROW: 0.5, // combos (live when the two installations' rooftops share a junction)
     CMD_MORALE: { LOCKDOWN: 0.8, DECOY: 1, OVERWATCH: 1, SIEGE: 1, NONE: 1 },
