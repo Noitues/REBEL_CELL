@@ -20724,3 +20724,6 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
   toward the site, no cooldown, cleared when the HACKER moves; a unit too early waits one street short of the site.
   My browser check: GRID / OVERWATCH played to a loss at tick 35 in the final push with 9 of 10 burned; no console
   errors. Critics re-run on round 5 (designer: "run the critics again on round 5 once it's published").
+- Mock P round 5 critics run (2026-12-16): three fresh expert critics played round 5 through node_api.js; summary
+  and a 7-item decision sheet in docs/design/raid_breach/CRITICS_P5.md (reviews in D:/rc_tmp/critics_p5/). Awaiting
+  the designer's decisions.
