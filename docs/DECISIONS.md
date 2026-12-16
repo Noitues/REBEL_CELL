@@ -20664,3 +20664,13 @@ board with funnel tools, and placement freedom.
   taken; DECOY's false route is drawn from the pause before its wave and crossed out after it spawns; OVERWATCH and
   LOCKDOWN show the next pause dotted. My browser check: PLAZA / OVERWATCH played, no console errors; my untuned
   layout lost at tick 13.
+- Designer on mock P round 3 (2026-12-15): "generally we are making great progress and closer to the target. I like
+  the commander theme." On win paths: "I would need to some how slow and meander the enemies, but that isnt really
+  realistic. I think delaying till we burn all our evidence is the only win con. It should land without buffs with
+  last wave sometime. Then buffs and such can speed it up." Taken: one win condition, the scrub (burn the evidence)
+  finishing before a corp unit reaches the site; ROUT is dropped as a win (breaking units still stops them, so it
+  buys time). Base scrub tuned so that with no upgrades it finishes during the last wave; upgrades pull it earlier.
+  Also: "Reaching a final state I feel like, so want to understand the power growth for the raid." Answered in chat
+  (campaign: operative levels = installation count, operative decks = what can be offered; raid: one pick per pause,
+  rarity 1/2/3 strength, stacks to 6, combos; board: free moves, bonus rooftops). Not yet measured: how much each
+  layer adds; proposed as a round 4 bal table.
