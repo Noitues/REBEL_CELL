@@ -1,5 +1,6 @@
-// Balance bots for Mock P round 3 (Class Installations: free placement, commanders, layouts, bonus rooftops). They play through the sim's public API (no DOM).
-// Usage: node bal.js [deals=24] [--cells RIVER/LOCKDOWN,GRID/SIEGE,...] [--only random|greedy|counter|smart] [--smart N] [--json] [--lev KEY=VALUE ...] [--lapse P] [--sweeps N]
+// Balance bots for Mock P round 4 (Class Installations: one win, burn the evidence; burn upgrade families; power table). They play through the sim's public API (no DOM).
+// Usage: node bal.js [deals=24] [--cells RIVER/LOCKDOWN,GRID/SIEGE,...] [--only random|greedy|counter|smart] [--smart N] [--power] [--power-only] [--variants picks,nopicks,...] [--smart-power N] [--json] [--lev KEY=VALUE ...] [--lapse P] [--sweeps N]
+// --power prints the power table after the main table (variants: picks nopicks nocombos nobonus lv1 lv2 lv3 starter full); --power-only skips the main table.
 // Every (layout x commander) cell is played with `deals` deals: 3 layouts x 4 commanders = 12 cells.
 // random: random rooftops, a random pick / reroll each pause, random moves.
 // greedy: THE HUMAN PROXY. It uses only what the screen shows (the drawn routes, the entries, the commander's stated rule, the offers, its own build). It may not see which DECOY route is false (the sim shows it unmarked). No clone, no outcome, no lookahead. Its rules (also the README's "how to win" tips):
@@ -8,12 +9,12 @@
 //   3. Hackers stand at junctions where drawn routes split or meet, so the spoof has a branch to send a unit down.
 //   4. Fixers stand near the site, so they scrub while the street is quiet and mend the last barricades.
 //   5. At each pause move every installation that no drawn route reaches onto the streets the next squad's drawn route uses (moves are free).
-//   6. Take the offer that completes a combo (its mate family is already owned on a class that has an installation), else the strongest offer.
+//   6. Take the offer that completes a combo (its mate family is already owned on a class that has an installation), else a BURN family of a class it has installations of (the win is the burn finishing: SMOKE, THERMITE, WIPE, SCORCH, DRAIN), else the strongest offer.
 //   7. Commander tips: LOCKDOWN: take no upgrade for the class named offline; OVERWATCH: no tip needed (it never sees the square when it places); SIEGE: wall twice; DECOY: none (it cannot tell).
 //   Bonus rooftops: put a gunner or hacker on the free AMP / OVERCLOCK rooftop nearest its first choice.
 // counter: the same greedy bot with a counter-built crew: it reads the briefing (the corp type most units are) and puts 4 levels on the class that beats that type x2 (informational).
 // smart: an ORACLE (a ceiling, not a human): hill-climbs the layout with the sim as its oracle, then at each pause searches every pick / reroll and a sample of moves (free, unlimited).
-// Targets (designer 2026-12-15 + coordinator): random under 15%; greedy 30-70% in each cell; smart 70-95% overall; HOLD and ROUT each at least 20% of greedy's and of smart's wins overall.
+// Targets (designer 2026-12-15, round 4): random under 10%; greedy 35-65% overall; smart 75-95% overall; with no picks greedy at most 25%; level 3 clearly above level 2.
 'use strict';
 const S = require('./class_sim.js');
 const L = S.LEVERS;
@@ -27,11 +28,13 @@ function foresight(c) { let t = 0; ALT.forEach(a => { const d = S.clone(c); d.sp
 
 /** The picks / rerolls a player can take now. When nothing can be taken the pick is passed. */
 function actions(s) {
-  const out = []; s.offers.forEach((o, i) => { if (S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ kind: 'pick', i }); });
+  const out = []; if (s.noPicks) return [{ kind: 'skip' }]; s.offers.forEach((o, i) => { if (S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ kind: 'pick', i }); });
+  if (s.noPicks) return [{ kind: 'skip' }];
   if (S.rerollsLeft(s) > 0) for (let i = 0; i < L.OFFERS; i++) out.push({ kind: 'reroll', i });
   if (!out.length) out.push({ kind: 'skip' }); return out;
 }
 function applyAct(s, a) { if (a.kind === 'skip') { S.skip(s); return; } if (a.kind === 'reroll') S.reroll(s); const o = s.offers[a.i]; if (o && S.famCount(s, o.type, o.fam) < L.FAM_CAP) S.pick(s, o.id); else if (!s.decided) { const p = S.autoPick(s); if (p) S.pick(s, p.id); else S.skip(s); } }
+const BURN_TIP = 3; // a human sees that the burn is the win: a burn family of a class with installations beats a plain upgrade of the same rarity
 const CLASSES = ['SAPPER', 'GUNNER', 'HACKER', 'FIXER'];
 
 // ---- what the screen shows: street use by the drawn routes (a false DECOY route is drawn exactly like the real ones; a crossed-out one is ignored), per block ----
@@ -69,6 +72,7 @@ function humanMoves(s) {
 function offerValue(s, o) {
   const n = s.insts.filter(i => s.itype[i] === o.type && s.ops[i] !== null).length; if (!n || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1;
   let v = o.str; Object.keys(S.COMBO_PAIRS).forEach(k => { const g = S.COMBO_SIG[k], mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate && S.TYPE_LETTERS.some(t => S.hasFam(s, t, mate) && s.insts.some(i => s.itype[i] === t && s.ops[i] !== null))) v += 10; });
+  if (S.BURN_FAMS.indexOf(o.fam) >= 0) v += BURN_TIP;
   if (s.cmd === 'LOCKDOWN' && s.lock && S.CLASS_TYPE[s.lock] === o.type) v -= 5;
   return v;
 }
@@ -86,8 +90,9 @@ const BOTS = {
   greedy(s) {
     humanSetup(s); S.startRaid(s);
     while (s.phase !== 'done') {
+      if (s.noPicks) S.skip(s); else {
       let best = null; s.offers.forEach((o, i) => { const v = offerValue(s, o); if (!best || v > best.v) best = { v, i }; });
-      if (best && best.v > 0) applyAct(s, { kind: 'pick', i: best.i }); else applyAct(s, { kind: 'skip' });
+      if (best && best.v > 0) applyAct(s, { kind: 'pick', i: best.i }); else applyAct(s, { kind: 'skip' }); }
       const mv = humanMoves(s); mrec.greedy.pauses++; if (mv) mrec.greedy.movePauses++; mrec.greedy.moves += mv; S.resume(s);
     }
   },
@@ -125,15 +130,19 @@ function spread(s) {
   const ps = s.insts.map(i => [Math.floor(s.ops[i] / S.NBC), s.ops[i] % S.NBC]); let d = 0, n = 0; for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { d += Math.abs(ps[i][0] - ps[j][0]) + Math.abs(ps[i][1] - ps[j][1]); n++; }
   return { dist: d / n, dense: S.densest2x2(s).length };
 }
+/** One raid by one bot. opts: layout, commander, bonus ([] = none), levels, noPicks, noCombos, bot (bot options); decks = the operatives' decks. */
 function play(name, seed, variant, decks, opts) {
-  opts = opts || {}; if (name === 'counter') opts = Object.assign({}, opts, { levels: counterLevels(seed) });
+  opts = Object.assign({}, opts || {}); if (name === 'counter') opts.levels = counterLevels(seed);
   const s = S.newRaid(seed, decks, opts), rnd = rngOf(seed * 7 + (variant || 0) * 131 + 1); BOTS[name](s, rnd, opts.bot); const sp = spread(s);
-  return { win: s.result.win, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, arrival: s.arrival, combos: Object.keys(s.jackFired).reduce((a, k) => a + s.jackFired[k], 0), spoofs: s.spoofs || 0, broke: s.brokeN || 0, units: s.units.length, dist: sp.dist, dense: sp.dense, layout: s.layout, cmd: s.cmd };
+  // the burn finish: the real tick when the burn won; when the corp arrived first, the tick the burn would have finished at the rate it had (clock plus the average bonus so far)
+  const burnTick = s.result.win ? s.result.tick : Math.ceil(S.evPer() / (1 / S.scrubN() + s.scrubBonus / Math.max(1, s.result.tick)) - 1e-9);
+  return { win: s.result.win, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, burnTick, lastWave: S.waveAt(S.nWaves() - 1), arrival: s.arrival, combos: Object.keys(s.jackFired).reduce((a, k) => a + s.jackFired[k], 0), spoofs: s.spoofs || 0, broke: s.brokeN || 0, units: s.units.length, dist: sp.dist, dense: sp.dense, layout: s.layout, cmd: s.cmd };
 }
+const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 function stats(rs) {
-  const n = rs.length, w = rs.filter(r => r.win), by = {}; ['hold', 'rout'].forEach(k => { by[k] = w.filter(r => r.kind === k).length; }); const m = k => rs.reduce((a, r) => a + r[k], 0) / n;
+  const n = rs.length, w = rs.filter(r => r.win); const m = k => rs.reduce((a, r) => a + r[k], 0) / n;
   const arr = rs.filter(r => r.arrival !== null && r.arrival !== undefined).map(r => r.arrival);
-  return { n, wins: w.length, rate: w.length / n, by, lost: m('lost'), combos: m('combos'), spoofs: m('spoofs'), broke: m('broke'), units: m('units'), dist: m('dist'), dense: m('dense'), firstArr: arr.length ? Math.min.apply(null, arr) : null, arrN: arr.length, arrMean: arr.length ? arr.reduce((a, x) => a + x, 0) / arr.length : null };
+  return { n, wins: w.length, rate: w.length / n, lost: m('lost'), combos: m('combos'), spoofs: m('spoofs'), broke: m('broke'), units: m('units'), dist: m('dist'), dense: m('dense'), firstArr: arr.length ? Math.min.apply(null, arr) : null, arrN: arr.length, arrMean: arr.length ? arr.reduce((a, x) => a + x, 0) / arr.length : null, burnMed: median(rs.map(r => r.burnTick)), lastWave: rs.length ? rs[0].lastWave : null, byLayout: ['RIVER', 'GRID', 'PLAZA'].reduce((o, l) => { const x = rs.filter(r => r.layout === l); if (x.length) o[l] = { med: median(x.map(r => r.burnTick)), last: x[0].lastWave }; return o; }, {}) };
 }
 const CELLS = []; S.LAYOUT_NAMES.forEach(l => S.COMMANDERS.forEach(c => CELLS.push({ layout: l, cmd: c, key: l + '/' + c })));
 function metrics(N, o) {
@@ -141,7 +150,7 @@ function metrics(N, o) {
   bots.forEach(b => {
     if (only && only !== b) return; if (b === 'smart') Object.keys(rec).forEach(k => { rec[k] = 0; });
     const all = [], n = b === 'smart' && o.smart ? o.smart : N;
-    cells.forEach(c => { const rs = []; for (let sd = 1; sd <= n; sd++) rs.push(play(b, sd, 0, undefined, { layout: c.layout, commander: c.cmd, bot: o })); (m.cells[c.key] = m.cells[c.key] || {})[b] = stats(rs); all.push.apply(all, rs); });
+    cells.forEach(c => { const rs = []; for (let sd = 1; sd <= n; sd++) rs.push(play(b, sd, 0, o.decks, Object.assign({ layout: c.layout, commander: c.cmd, bot: o }, o.sim || {}))); (m.cells[c.key] = m.cells[c.key] || {})[b] = stats(rs); all.push.apply(all, rs); });
     m[b] = stats(all);
   });
   if (m.smart) m.rec = Object.assign({}, rec); m.mrec = JSON.parse(JSON.stringify(mrec)); m.cellKeys = cells.map(c => c.key);
@@ -149,32 +158,70 @@ function metrics(N, o) {
 }
 function targets(m) {
   const t = {}, ok = (x, lo, hi) => x >= lo && x <= hi;
-  if (m.random) t.random = m.random.rate < 0.15;
-  if (m.greedy) { t.greedyCells = m.cellKeys.every(k => ok(m.cells[k].greedy.rate, 0.3, 0.7)); t.greedyPaths = ['hold', 'rout'].every(k => m.greedy.by[k] / Math.max(1, m.greedy.wins) >= 0.2); }
-  if (m.smart) { t.smart = ok(m.smart.rate, 0.7, 0.95); t.smartPaths = ['hold', 'rout'].every(k => m.smart.by[k] / Math.max(1, m.smart.wins) >= 0.2); }
+  if (m.random) t.random = m.random.rate < 0.10;
+  if (m.greedy) { t.greedy = ok(m.greedy.rate, 0.35, 0.65); t.greedyCells = m.cellKeys.every(k => ok(m.cells[k].greedy.rate, 0.25, 0.75)); }
+  if (m.smart) t.smart = ok(m.smart.rate, 0.75, 0.95);
   if (m.rec && m.rec.pauses) { t.notHighest = m.rec.notHighest / m.rec.pauses > 0.5; t.moves = m.rec.movePauses / m.rec.pauses > 0.5; }
+  return t;
+}
+/** The power table: win% of greedy and smart per variant (24 deals per layout x commander cell), plus the median burn finish tick against the last wave's tick. */
+const VARIANTS = [
+  { key: 'picks', name: 'picks (the base game: levels 2, combos, bonus rooftops, starter decks)', sim: {} },
+  { key: 'nopicks', name: 'starting installations only (no picks)', sim: { noPicks: true } },
+  { key: 'nocombos', name: 'picks without combos', sim: { noCombos: true } },
+  { key: 'nobonus', name: 'bonus rooftops off', sim: { bonus: [] } },
+  { key: 'lv1', name: 'operative levels all 1 (4 installations)', sim: { levels: { GUNNER: 1, SAPPER: 1, HACKER: 1, FIXER: 1 } } },
+  { key: 'lv2', name: 'operative levels all 2 (8 installations)', sim: { levels: { GUNNER: 2, SAPPER: 2, HACKER: 2, FIXER: 2 } } },
+  { key: 'lv3', name: 'operative levels all 3 (12 installations)', sim: { levels: { GUNNER: 3, SAPPER: 3, HACKER: 3, FIXER: 3 } } },
+  { key: 'starter', name: 'starter decks (8 cards per operative)', sim: {} },
+  { key: 'full', name: 'full decks (12 cards per operative)', sim: {}, decks: S.fullDecks() }
+];
+function power(N, o) {
+  o = o || {}; const vs = o.variants ? VARIANTS.filter(v => o.variants.indexOf(v.key) >= 0) : VARIANTS, out = [];
+  vs.forEach(v => {
+    const row = { key: v.key, name: v.name };
+    ['greedy', 'smart'].forEach(b => { if (o.only && o.only !== b) return; const mm = metrics(N, Object.assign({}, o, { bots: [b], only: b, sim: v.sim, decks: v.decks, smart: o.smartPower || o.smart })); row[b] = mm[b]; row[b + 'Cells'] = mm.cells; row.cellKeys = mm.cellKeys; });
+    out.push(row);
+  });
+  return out;
+}
+function printPower(rows) {
+  const pc = x => (100 * x).toFixed(0) + '%';
+  console.log('\nPOWER TABLE (win rate, 24 deals per layout x commander cell unless noted; every number is a lever away)');
+  console.log('variant'.padEnd(78) + 'greedy'.padStart(8) + 'smart'.padStart(8) + '   burn median tick (greedy / smart) vs last wave (RIVER 40, GRID 33, PLAZA 20)');
+  rows.forEach(r => {
+    const by = b => r[b] ? ['RIVER', 'GRID', 'PLAZA'].map(l => r[b].byLayout[l] ? l[0] + ' ' + r[b].byLayout[l].med : '').join(' ') : '';
+    console.log(r.name.padEnd(78) + (r.greedy ? pc(r.greedy.rate) : '-').padStart(8) + (r.smart ? pc(r.smart.rate) : '-').padStart(8) + '   ' + by('greedy') + (r.smart ? ' / ' + by('smart') : ''));
+  });
+  const g = k => (rows.filter(r => r.key === k)[0] || {}).greedy, s = k => (rows.filter(r => r.key === k)[0] || {}).smart;
+  const L2 = g('lv2'), L3 = g('lv3'), NP = g('nopicks'), PK = g('picks');
+  const t = { noPicksLow: NP ? NP.rate <= 0.25 : undefined, picksAboveNoPicks: NP && PK ? PK.rate > NP.rate + 0.15 : undefined, lv3AboveLv2: L2 && L3 ? L3.rate > L2.rate + 0.05 : undefined };
+  console.log('power targets: ' + Object.keys(t).filter(k => t[k] !== undefined).map(k => k + ' ' + (t[k] ? 'MET' : 'MISSED')).join('; '));
   return t;
 }
 function report(N, o) {
   const pc = x => (100 * x).toFixed(0) + '%', f = x => x.toFixed(2), m = metrics(N, o), t = targets(m);
-  const row = (n, x) => n.padEnd(8) + 'win ' + pc(x.rate).padStart(4) + ' (' + x.wins + '/' + x.n + ')  HOLD ' + x.by.hold + '  ROUT ' + x.by.rout + '  evidence lost ' + f(x.lost) + '  combos/raid ' + f(x.combos) + '  spoofs/raid ' + f(x.spoofs) + '  units broken/raid ' + f(x.broke) + ' of ' + f(x.units) + '  first unit passes the backline: ' + (x.firstArr === null ? 'never' : 'earliest tick ' + x.firstArr + ', mean ' + f(x.arrMean) + ' over ' + x.arrN + ' raids');
-  console.log('Class Installations round 3 over ' + N + ' deals per cell, ' + m.cellKeys.length + ' cells (layout x commander).');
+  const row = (n, x) => n.padEnd(8) + 'win ' + pc(x.rate).padStart(4) + ' (' + x.wins + '/' + x.n + ')  evidence lost ' + f(x.lost) + '  combos/raid ' + f(x.combos) + '  spoofs/raid ' + f(x.spoofs) + '  units broken/raid ' + f(x.broke) + ' of ' + f(x.units) + '  first unit passes the backline: ' + (x.firstArr === null ? 'never' : 'earliest tick ' + x.firstArr + ', mean ' + f(x.arrMean) + ' over ' + x.arrN + ' raids');
+  console.log('Class Installations round 4 (one win: burn the evidence) over ' + N + ' deals per cell, ' + m.cellKeys.length + ' cells (layout x commander).');
   ['random', 'greedy', 'counter', 'smart'].forEach(b => { if (m[b]) console.log(row(b, m[b])); });
   const bots = ['random', 'greedy', 'counter', 'smart'].filter(b => m[b]);
-  console.log('\ncell                    ' + bots.map(b => b.padEnd(24)).join(''));
-  m.cellKeys.forEach(k => console.log(k.padEnd(24) + bots.map(b => { const x = m.cells[k][b]; return (pc(x.rate).padStart(4) + ' H' + x.by.hold + ' R' + x.by.rout + ' (' + x.wins + '/' + x.n + ')').padEnd(24); }).join('')));
+  console.log('\ncell                    ' + bots.map(b => b.padEnd(16)).join(''));
+  m.cellKeys.forEach(k => console.log(k.padEnd(24) + bots.map(b => { const x = m.cells[k][b]; return (pc(x.rate).padStart(4) + ' (' + x.wins + '/' + x.n + ')').padEnd(16); }).join('')));
   ['greedy', 'random'].forEach(b => { const r = m.mrec[b]; if (m[b] && r.pauses) console.log(b + ' moves: ' + r.moves + ' in ' + r.movePauses + ' of ' + r.pauses + ' pauses'); });
   if (m.rec && m.rec.pauses) { const r = m.rec; console.log('smart pauses: ' + r.pauses + ' decisions: ' + r.picks + ' picks, ' + r.skips + ' passes, ' + r.rerolls + ' rerolls; the pick is not the highest-rarity offer in ' + pc(r.notHighest / r.pauses) + ' of pauses; moves used in ' + pc(r.movePauses / r.pauses) + ' of pauses (' + r.moves + ' moves)'); }
-  console.log('targets: ' + [['random wins <15%', t.random], ['greedy 30-70% in every cell', t.greedyCells], ['greedy: HOLD and ROUT each >=20% of its wins', t.greedyPaths], ['smart oracle wins 70-95%', t.smart], ['smart: HOLD and ROUT each >=20% of its wins', t.smartPaths], ['smart pick differs from the highest-rarity offer in most pauses', t.notHighest], ['smart moves in most pauses', t.moves]].filter(x => x[1] !== undefined).map(x => x[0] + ' ' + (x[1] ? 'MET' : 'MISSED')).join('; '));
+  console.log('targets: ' + [['random wins <10%', t.random], ['greedy 35-65% overall', t.greedy], ['greedy 25-75% in every cell', t.greedyCells], ['smart oracle wins 75-95%', t.smart], ['smart pick differs from the highest-rarity offer in most pauses', t.notHighest], ['smart moves in most pauses', t.moves]].filter(x => x[1] !== undefined).map(x => x[0] + ' ' + (x[1] ? 'MET' : 'MISSED')).join('; '));
+  let okp = true; if (o.power) { const rows = power(N, o), tp = printPower(rows); okp = Object.keys(tp).every(k => tp[k] !== false); if (process.argv.includes('--json')) console.log('JSONPOWER ' + JSON.stringify(rows.map(r => ({ key: r.key, greedy: r.greedy && r.greedy.rate, smart: r.smart && r.smart.rate })))); }
   if (process.argv.includes('--json')) console.log('JSON ' + JSON.stringify({ N, m, t }));
-  return Object.keys(t).every(k => t[k]);
+  return Object.keys(t).every(k => t[k]) && okp;
 }
-module.exports = { BOTS, play, stats, metrics, report, actions, applyAct, costOf, targets, spread, CELLS };
+module.exports = { BOTS, play, stats, metrics, report, actions, applyAct, costOf, targets, spread, CELLS, power, VARIANTS };
 if (require.main === module) {
   const raw = process.argv.slice(2); raw.forEach((x, i) => { if (x === '--lev') { const kv = raw[i + 1].split('='); L[kv[0]] = JSON.parse(kv[1]); } });
-  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--only', '--sweeps', '--lapse', '--smart', '--cells']);
+  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--only', '--sweeps', '--lapse', '--smart', '--cells', '--variants', '--smart-power']);
   const a = raw.filter((x, i) => !x.startsWith('--') && !skipv.has(raw[i - 1])), o = {};
   if (val('--only')) o.only = val('--only'); if (val('--sweeps')) o.sweeps = +val('--sweeps'); if (val('--lapse')) o.lapse = +val('--lapse'); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(',');
+  if (val('--variants')) o.variants = val('--variants').split(','); if (val('--smart-power')) o.smartPower = +val('--smart-power'); if (raw.includes('--power')) o.power = true; if (raw.includes('--power-only')) { o.power = true; o.powerOnly = true; }
   if (o.only === 'counter') o.bots = ['counter'];
+  if (o.powerOnly) { const rows = power(+a[0] || 24, o); const tp = printPower(rows); process.exit(Object.keys(tp).every(k => tp[k] !== false) ? 0 : 1); }
   const ok = report(+a[0] || 24, o); console.log(ok ? 'targets met' : 'targets NOT met'); process.exit(ok ? 0 : 1);
 }
