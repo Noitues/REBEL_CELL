@@ -54,6 +54,37 @@ Moves (`Game.help()` prints them): `layout {name}` and `commander {name}` (setup
 `state()` fields: `phase` (setup, plan, done), `tick`, `layout`, `waves`, `pause`; `burn` {evidence, progress, burned, ratePerTick, projectedFinish (the race: the burn clock only), waveTicks, lastWave, noUpgradeFinish}; `commander` {name, rule, now, offlineClass, overwatchSquare, next... one pause ahead}; `installations` [{id, cls, block, bonus, offline, zone, walls, cooldowns}]; `benchLeft`; `upgrades` per class [{family, rarity, strength, picks}]; `combosLive`; `barricades` [{street, hp, max}]; `units` [{id, squad, kind, corpType, weakTo, resists, node, street, progress, will, willMax, status}]; `routes` [{squad, nodes, crossedOut}] (the drawn grease-pen routes: a DECOY false route looks like a real one until its wave spawns, then `crossedOut`); `offers` [{id, family, rarity, strength, forClass, takeable, burnFamily, blurb}]; `rerollsLeft`; `bonusRooftops`; `briefing` (unit types per squad and what beats them); `corpWillLeft`; `entriesNextSquad`; `result` {kind: 'burn' | 'arrive' (win, tick, lost)}; `log` (last 30 lines).
 
 ## Balance (`node bal.js 24 --power`, 24 deals per cell, 12 cells)
-BALANCE_TABLE
+Main table (`node bal.js 24`; smart at 24 deals per cell, about 3 minutes): random 10% (28/288), greedy 47% (136/288), smart 94% (271/288). Greedy is screen-only (it cannot tell which DECOY route is false) and takes a burn family of a class it has installations of before a plain upgrade.
+
+| cell | random | greedy | smart |
+|---|---|---|---|
+| RIVER/LOCKDOWN | 0% | 38% | 83% |
+| RIVER/DECOY | 8% | 33% | 96% |
+| RIVER/OVERWATCH | 8% | 54% | 100% |
+| RIVER/SIEGE | 8% | 42% | 100% |
+| GRID/LOCKDOWN | 13% | 46% | 96% |
+| GRID/DECOY | 17% | 50% | 100% |
+| GRID/OVERWATCH | 17% | 58% | 100% |
+| GRID/SIEGE | 17% | 58% | 96% |
+| PLAZA/LOCKDOWN | 4% | 38% | 79% |
+| PLAZA/DECOY | 8% | 42% | 92% |
+| PLAZA/OVERWATCH | 8% | 54% | 96% |
+| PLAZA/SIEGE | 8% | 54% | 92% |
+
+Power table (`node bal.js 24 --power-only --smart-power 6`: greedy 24 deals per cell, smart 6 per cell, so smart is noisier; median burn tick = the tick the burn finishes, or for a lost raid the tick it would have finished at the rate it had; last waves are RIVER 40, GRID 33, PLAZA 24):
+
+| variant | greedy | smart | median burn tick greedy (R / G / P) | smart (R / G / P) |
+|---|---|---|---|---|
+| picks (levels 2, combos, bonus rooftops, starter decks) | 47% | 90% | 36 / 33 / 27 | 36 / 32 / 26 |
+| starting installations only (no picks) | 19% | 65% | 42 / 36 / 29 | 42 / 36 / 29 |
+| picks without combos | 47% | 90% | 36 / 33 / 27 | 36 / 32 / 26 |
+| bonus rooftops off | 47% | 92% | 36 / 33 / 27 | 36 / 33 / 25.5 |
+| operative levels all 1 (4 installations) | 12% | 56% | 39 / 35 / 29 | 40 / 36 / 29.5 |
+| operative levels all 2 (8 installations) | 47% | 90% | 36 / 33 / 27 | 36 / 32 / 26 |
+| operative levels all 3 (12 installations) | 70% | 97% | 32 / 30.5 / 25.5 | 35.5 / 32 / 26.5 |
+| starter decks (8 cards per operative) | 47% | 90% | 36 / 33 / 27 | 36 / 32 / 26 |
+| full decks (12 cards per operative) | 48% | 90% | 36 / 33 / 27 | 36 / 36 / 29 |
+
+Reading it: levels are the biggest layer (12% / 47% / 70% greedy for 4 / 8 / 12 installations); picks add 28 points for greedy (19% to 47%) and 25 for smart; with no picks the burn lands around the last wave (RIVER 42 vs 40) and with picks it lands before it (RIVER 36). Combos, bonus rooftops and the full 12-card decks add almost nothing for greedy (it rarely builds a combo, 0.18 a raid); the full deck's extra cards are mostly plain upgrades.
 
 Levers: `SCRUB_LAND` 0.5 (the burn's last-wave landing, derived per layout via `scrubNOf`; `SCRUB_N` > 0 overrides it for tests only), `BURN_PIN` / `BURN_WALL` / `BURN_JAM` (per strength), `SCORCH_X`, `FIX_SCRUB`, `DRAIN_EV`, `WILL_UNIT`, `RATE`, `LAYOUTS` (wave times, squad sizes, unit will multiplier), `CMD_WILL`, `LOCK_FIRST`, `BONUS_AMP`, `BONUS_SPEED`, `BONUS_N`, `SIEGE_X`, `OW_HALF`, `OW_SIZE`.

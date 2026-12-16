@@ -20683,3 +20683,13 @@ board with funnel tools, and placement freedom.
   their feedback is summarized as decision items for the designer. Direction logged (not started): the raid mock
   grows into a content-generating, content-balancing sim that feeds a full campaign balance session with the netrun
   sim; the art pass for the in-game raid look comes after.
+
+## 2026-12-15: Raid mock P round 4 built (agent defaults, open for the designer)
+Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win: the burn of all the evidence finishes before any corp unit reaches the site; ROUT is gone. Interpretations, each a lever or a one-line change:
+- The burn clock per layout is derived: last wave tick + SCRUB_LAND (0.5) x average wave gap (RIVER 45, GRID 38.5, PLAZA 30 ticks). The base quiet-street scrub of a FIXER (FIX_SCRUB, cut 0.03 to 0.01 a tick) is a bonus on top of that clock, so with FIXERs placed the no-pick burn lands a little earlier (greedy median RIVER 42 vs last wave 40; with picks 36).
+- Burn families: SMOKE (GUNNER, per unit it has pinned), THERMITE (SAPPER, per standing wall), WIPE (HACKER, per jammed unit), SCORCH (FIXER, multiplies the quiet-street scrub); FIXER's DRAIN (existing) is its second burn family. Starter decks went from 6 to 8 cards (two of the class's burn family; FIXER: one SCORCH plus DRAIN, TOXIN already in). A "full" 12-card deck for the power table = the starter plus the highest-rarity class cards it lacks.
+- The projected finish tick is read at the burn rate of the present state (clock plus the burn families working right now), so wall-count and quiet-street upgrades move it the moment they land; pin and jam rates read what is pinned or jammed now. Burn clock only, never a prediction of the corp.
+- If every unit is out (broken or gone) the raid runs on until the burn finishes (a win). A timeout (MAX_T) is a non-win.
+- Retuned: FIX_SCRUB 0.03 to 0.01, WILL_UNIT 8/9/12 to 11/12/17, RATE 5 to 5.5, DRAIN_EV 0.02 to 0.03, PLAZA waves 0/10/20 to 0/12/24.
+- Numbers (24 deals x 12 cells): random 10%, greedy 47%, smart 94%; no picks greedy 19%; levels 1/2/3 greedy 12/47/70%.
+- node_api.js added: the API critics play through (README "Playing from node").

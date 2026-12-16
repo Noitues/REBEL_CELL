@@ -188,7 +188,7 @@ function power(N, o) {
 function printPower(rows) {
   const pc = x => (100 * x).toFixed(0) + '%';
   console.log('\nPOWER TABLE (win rate, 24 deals per layout x commander cell unless noted; every number is a lever away)');
-  console.log('variant'.padEnd(78) + 'greedy'.padStart(8) + 'smart'.padStart(8) + '   burn median tick (greedy / smart) vs last wave (RIVER 40, GRID 33, PLAZA 20)');
+  console.log('variant'.padEnd(78) + 'greedy'.padStart(8) + 'smart'.padStart(8) + '   burn median tick (greedy / smart) vs last wave (RIVER 40, GRID 33, PLAZA 24)');
   rows.forEach(r => {
     const by = b => r[b] ? ['RIVER', 'GRID', 'PLAZA'].map(l => r[b].byLayout[l] ? l[0] + ' ' + r[b].byLayout[l].med : '').join(' ') : '';
     console.log(r.name.padEnd(78) + (r.greedy ? pc(r.greedy.rate) : '-').padStart(8) + (r.smart ? pc(r.smart.rate) : '-').padStart(8) + '   ' + by('greedy') + (r.smart ? ' / ' + by('smart') : ''));
