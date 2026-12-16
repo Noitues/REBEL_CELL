@@ -99,10 +99,11 @@ Game.replay({ seed: 3, layout: 'GRID' }, g.history());
 | Terror | 36% | 32% (DISCIPLINED) | 3 |
 | Pyre | 41% | 29% (FORENSICS) | 12 |
 | greedy | 34% | | |
+| smart (foresight, 6 deals x 12 cells) | 67% | | |
 | random | 1% | | |
 | greedy, no picks | 8% | | |
 
-Targets met: Pyre not the best, random under 10%, no-picks greedy under 10%. Missed: Stasis under 30%; the spread is
+Targets met: Pyre not the best, random under 10%, no-picks greedy under 10%. Missed: smart 67% (target 75-95%); Stasis under 30%; the spread is
 35 points (target within 7 of the mean); only Labyrinth loses 20+ points to its counter. Why (measured): most losses come
 from the final push (8 units from near entries); STOP is capped per unit (`STOP_MAX`, `STOP_GRACE`) and SLOW by
 `SLOW_FLOOR`, so the counter kinds blunt axes that were not deciding the raid anyway. Price bench: 11 of 16 pieces
