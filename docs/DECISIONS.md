@@ -20696,3 +20696,19 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
 - Mock P round 4 critics run (2026-12-15): three fresh expert critics (tower defense, roguelike deckbuilder,
   autobattler) played round 4 through node_api.js only; summary and a 7-item decision sheet in
   docs/design/raid_breach/CRITICS_P4.md (reviews in D:/rc_tmp/critics_p4/). Awaiting the designer's decisions.
+- Designer on the round 4 critic sheet (2026-12-15, docs/design/raid_breach/CRITICS_P4.md): (1) "I think we remove
+  all predictive indicators instead. We only see stat upgrades, not their impact on the final result." Taken: the
+  projected-finish mark and any ghost or ETA of our burn are removed; upgrades show their stats only. (2) "A": the lead
+  unit's unhindered arrival tick on the timeline and a "N streets to site" tag per live unit (kept as chosen; it is a
+  raw clock of the unit, flagged on the next sheet against ruling 1). (3) "No i want random, but think we up the
+  offer to 4 and enforce one from each class. As for combos not happening, it sounds like we need to increase the
+  effect of the combos. And picks mattering I think we need bigger gains on stacking the same upgrade. Generally i
+  want the corporate power curve to grow faster and force the player to match it or lose." Taken: 4 offers per
+  pause, one per class, rarity still random; bigger combo effects; steeper same-family stacking; a faster-growing
+  corp curve across the waves (fixed, never reading the build). (4) "I like the lockdown. It forces shifting
+  strategies and flexible choices. B." Whole-class lock kept. (5) "A": the first arrival never before the second
+  pause; the last squad's final push from near entries, timed to meet the no-upgrade burn. (6) "B. I dont care if
+  our initial setup is good. Like an auto attler my next setup matters": pure free moves kept. (7) "A": the HACKER
+  aims its spoof branch. Fixes: "Ditch the ticks to break altogether" (the number goes; the wall's HP bar stays); the
+  other listed fixes go ahead (DECOY from a marked entry, numbers in the log, FIXER base slow, unit kinds in the
+  legend, offers mixed with layout and commander).

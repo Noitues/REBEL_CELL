@@ -430,6 +430,32 @@ Targets: with picks, greedy 35-65% per cell overall band, smart 75-95%, random u
 burn lands between the last wave's tick and the end of the raid, each class's burn family speeds the burn, the
 projected finish tick equals the real finish when nothing changes. README: the race explained, How to win tips.
 
+### Mock P round 5: no predictions, four offers, steeper stacks, faster corp (designer 2026-12-15)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-15 (critic sheet CRITICS_P4.md). Change:
+1. **No predictive indicators of our side.** Remove the projected-finish mark, its text, and anything that shows an
+   upgrade's effect on the result. The burn bar shows evidence burned and the current burn rate's stats only, with
+   wave marks. Offers and upgrades show their stats (e.g. "THERMITE R: +0.3 burn per standing wall per tick").
+   Remove the barricade "N ticks to break" text everywhere (the HP bar stays). Update the check.js no-preview test.
+2. **Corp side of the race.** Mark the lead live unit's unhindered arrival tick on the timeline (where it would
+   arrive if nothing stopped it from now) and outline that unit; every live unit carries a "N streets to site" tag.
+3. **Offers.** 4 offers per pause, one per class (GUNNER, SAPPER, HACKER, FIXER), each a random family from that
+   operative's deck with random rarity. Reroll stays (rerolls all four). Offers mix in layout and commander.
+4. **Picks matter by stacking.** Same-family stacks grow steeply (lever STACK_CURVE, default x1, x2.5, x4.5 for picks
+   1 / 2 / 3 of a family on a class); combos much stronger (lever COMBO_X, default about 2x their round 4 effect).
+5. **Corp power curve.** Later squads are clearly stronger (levers per wave: will x, count, speed), growing faster than
+   round 4, so a player who does not build upgrades loses the last waves. Fixed per layout, never reading the build.
+6. **Climax at the end.** Lever FIRST_ARRIVAL_MIN: no unit can reach the site before the second pause. The last squad is
+   a FINAL PUSH from the near entries (marked), timed so its unhindered arrival meets the no-upgrade burn.
+7. **Aimed spoof.** The HACKER aims its spoof at a junction branch round its zone (like the SAPPER aims a wall);
+   units reaching that junction take that branch. Automatic spoof removed.
+8. **Fixes.** DECOY's false route starts from a marked entry; the log gives numbers for every burn gain (SMOKE, WIPE,
+   DRAIN, MEND, THERMITE, SCORCH) and says where a spoof sent a unit; FIXER gets a small base slow on its streets
+   (lever FIX_SLOW) so its counter is real; the legend explains PATROL / SCOUT / BREACHER.
+Targets (bal.js, 24 deals x 12 cells): greedy 35-60% overall, smart 75-95%, random under 10%; no-picks greedy under
+10% (the corp curve outgrows a bare board); at least one loss in three comes in the last wave for greedy; combos live
+in at least a quarter of greedy's pauses; picking the same family twice beats spreading for greedy. check.js: no
+projection anywhere, 4 offers one per class, stack curve, aimed spoof, first arrival after pause 2, final push.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
