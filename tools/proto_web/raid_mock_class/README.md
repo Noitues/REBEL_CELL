@@ -1,28 +1,44 @@
-# Raid Mock P: Class Installations
+# Raid Mock P: Class Installations (round 3)
 
-Open `index.html` in a browser (no server). Check: `node check.js` (exit 0 = pass). Balance: `node bal.js [deals=12] [--only random|greedy|counter|smart] [--lapse P] [--lev KEY=VALUE ...]` (24 deals: random and greedy take seconds, smart about 40 s). All tuning numbers are `LEVERS` at the top of `class_sim.js`.
+Open `index.html` in a browser (no server). Check: `node check.js` (exit 0 = pass). Balance: `node bal.js [deals=24] [--only random|greedy|counter|smart] [--smart N] [--cells RIVER/LOCKDOWN,...] [--lapse P] [--lev KEY=VALUE ...]` (every deal count is per cell: 3 layouts x 4 commanders = 12 cells; random and greedy take seconds, smart about 6 minutes at 24). All tuning numbers are `LEVERS` at the top of `class_sim.js`.
 
-1. **Setup:** the corp routes are already drawn (a numbered grease-pencil line per squad route, squads 1 and 2; dashed = the squad that enters next). Pick a class and click rooftops: 2 GUNNER, 2 SAPPER, 2 HACKER, 2 FIXER (a class has as many installations as its operative's level). A SAPPER's barricade stands at once on a street of its zone; select it and click another street around it to aim it. The routes redraw as you build. Then Start.
-2. **Fixed jobs, always on:** GUNNER pins the most advanced unit on its streets (short stop, cooldown). SAPPER keeps one barricade up (units stop until they break it). HACKER jams one unit for a long stop, or spoofs a unit at a junction onto the other branch. FIXER scrubs evidence while no unit is in its zone and repairs barricades nobody is breaking. Upgrades add to these.
-3. **Each of the 5 pauses:** pick 1 of 3 upgrade offers (a family from an operative's deck, rarity C / U / R, it goes to that class and every installation of the class; keys 1 2 3), then optionally move up to 2 installations (click one, click a free rooftop; a skipped pick gives +1 move; Undo takes it back), then Run (Space). One reroll per raid (R). Picks stack up to 3 deep per family and class. A combo goes live on the streets two classes' installations share. The corp gains one visible buff per pause, announced a pause ahead.
-4. **Win three ways:** HOLD (finish the scrub first), ROUT (break units until the corp will meter falls to its ROUT line, 55% of its start), BURN THE UPLINK (installations touching the van's street destroy it). Each ends the raid with a big banner. Otherwise the first arrival costs the unscrubbed evidence. Afterwards draft and "Raid again" on the same deal.
-5. **No preview:** the routes are the information; there is no ETA and no outcome. Spoofs are not drawn (a surprise from your HACKERs).
+## Round 3: free placement, commanders, layouts, bonus rooftops
+1. **Free placement.** At setup and at every pause, move any installation to any free rooftop, as often as you like (click an installation to pick it up, click a free rooftop to drop it; Undo takes it back). No move limit and no SKIP: a pick is taken each pause (one reroll per raid stays). At setup, clicking a free rooftop places the chosen class; "Take the picked one back" returns one to the bench.
+2. **Two wins, no uplink.** HOLD (finish the scrub first) and ROUT. ROUT opens only after the LAST squad has spawned, and then needs the drained share of the corp's total will to reach `ROUT_DRAIN[waves]`: 70% for 3 waves, 80% for 4, 85% for 5. The meter shows that line and a "last wave not in yet" lock until then. If every unit is out (broken or gone) after the last spawn it is still a ROUT. BURN THE UPLINK is gone.
+3. **One corp commander per raid** (seeded, or pick one at setup), with a sticker, a name and one fixed rule, drawn on the map. It never reads the build:
+   - **LOCKDOWN** (padlock): each pause one installation class is offline for the wave (greyed, LOCKED badge; a rotation of the four classes, never the same twice in a row; the next pause's class is shown dotted). An offline SAPPER raises no new barricade (one already standing stays). The FIREWALL combo (HAYWIRE + REWIRE) shields from it. The first wave is never locked (`LOCK_FIRST`, set 0 for a lock from the very first wave).
+   - **DECOY** (crossed route): each pause one extra squad route is drawn for the next squad, exactly like the real ones. It is false: nobody walks it. Once its wave has spawned it is shown crossed out with FALSE.
+   - **OVERWATCH** (rotor): a helicopter watches a 2x2-block square, drawn as a dashed square. Corp units inside take half the will drain. It moves to a new seeded spot each pause; next pause's spot is shown dotted.
+   - **SIEGE** (ram): corp units break barricades twice as fast; a wall shows "SIEGE x2" on its hit point bar.
+4. **Three maps** (picker at setup, seeded default): **RIVER** (5 waves, the mock O map), **GRID** (4 waves, downtown blocks, no river) and **PLAZA** (3 waves, a ring road round a plaza square that takes no installation). Each layout has its own wave times, squad sizes, scrub rate and will multiplier (`LAYOUTS`).
+5. **Bonus rooftops** (2 to 3 per deal, seeded, drawn with a sticker, shown on hover): **AMP** (the installation there drains +20% will, `BONUS_AMP`) and **OVERCLOCK** (its cooldowns are 20% shorter, and a FIXER there scrubs and mends 20% faster, `BONUS_SPEED`). The per-class "Last run" report adds "will from bonus rooftops".
 
-## Round 2: readable units and hits
-- **Unit will.** Every corp unit has a will ring (PATROL 8, SCOUT 9, BREACHER 12). Each stall tick drains it: a pinned or jammed unit, a unit held at a barricade, a slowed unit. A counter hit drains x2, a resisted one x0.5. At 0 the unit BREAKS: it turns, walks back to its entry and leaves (no kills), tagged BROKE. The ROUT meter is the sum of all unit will (squads still to come included); the raid is won by ROUT when it falls to 55% of its start (lever ROUT_LEFT).
-- **Tokens.** Shape and color = corp type, will ring (green, gold, red) and number, a pip with the letter of the class that beats it, a status badge with a countdown (WALLED 4, PINNED 2, JAMMED 6, SLOWED, SPOOFED 3, BROKE).
-- **Hits.** Each tick a dashed line runs from the acting installation to the unit with a floating "-N will"; a counter hit adds a gold "x2", a resisted hit a grey "x0.5". A barricade shows its hit points as a bar and cracks as it breaks.
-- **Counters you can see.** Hover a unit (type, beaten x2 by, resists x0.5) or an installation (units in its zone glow gold if it beats them, grey if they resist it). The briefing lists each squad's types with a chip of the class that beats them.
-- **After the run.** "Last run" lists per class: will drained, of which from x2 counters, units broken, ticks stalled (that run and the raid so far). Default speed Normal is 320 ms a tick.
-- Corp nav counts a barricade at 10% of its break time (NAV_WALL) so units walk into walls instead of always detouring.
+Everything from rounds 1 and 2 stays: the corp routes are drawn from setup (no ETA, no outcome), unit will bars, drawn hits with gold x2 and grey x0.5, status badges, the counter hover, combos on shared streets, the roguelike pick (1 of 3, stacks to 3), the draft after the raid, the per-class report.
+
+## The classes (fixed jobs, always on before any upgrade)
+GUNNER pins the most advanced unit on its streets (short stop, cooldown). SAPPER keeps one barricade up on a street it covers (select it, click another street around it to aim it; units stop until they break it). HACKER jams one unit for a long stop, or spoofs a unit at a junction onto the other branch. FIXER scrubs evidence while no unit is in its zone and repairs barricades nobody is breaking. Upgrades add to these. Counter cycle on the corp units: each class beats one unit type x2 and is weak x0.5 against another (hover a unit or an installation).
 
 ## How to win (the greedy bot's rules, as tips)
 1. Barricade the choke: put each SAPPER beside the street the most drawn routes share and wall it.
 2. Gunners go on the streets those routes share (and on the barricades): a unit held at a wall is pinned there.
 3. Hackers go at junctions where routes split or meet, so a spoof has a branch to use.
 4. Fixers go near the site: they scrub while the street is quiet and mend the last walls.
-5. At each pause move any installation no route passes onto the streets the next squad's drawn route uses.
-6. Take the offer that completes a combo (its mate family is already owned by a class that has an installation); otherwise the strongest. Skip upgrades for a class the announced corp HACK is about to switch off.
+5. At each pause move every installation no route passes onto the streets the next squad's drawn route uses (moves are free: move as much as you like).
+6. Take the offer that completes a combo (its mate family is already owned by a class that has an installation); otherwise the strongest.
+7. Put a GUNNER or HACKER on a bonus rooftop near the shared streets (AMP for drain, OVERCLOCK for faster cooldowns).
+8. By commander:
+   - **LOCKDOWN:** the locked class is shown a pause ahead: do not spend the pick on it, and keep two classes covering the choke so one lock never opens it. A built FIREWALL shields all.
+   - **DECOY:** there is always one more drawn route than squad entries. Wall the streets the routes SHARE (the false one will not draw your SAPPER to a street nobody walks); the false one is crossed out once the wave is in, so use it to learn the corp's entries.
+   - **OVERWATCH:** the square is shown for this pause and the next: do not drain inside it (a pin or wall inside is worth half); wall just outside it and let units come out.
+   - **SIEGE:** walls fall twice as fast: build two walls on the same route, REFLECT / VIRUS upgrades on the SAPPER class, and pin units at the wall with GUNNERs.
 
-## Balance (24 deals)
-random 4% (HOLD 0, ROUT 1, UPLINK 0). greedy (human proxy, screen information only, no lookahead) 46% (HOLD 9, ROUT 0, UPLINK 2). counter-built greedy (same bot, levels 4 / 1 / 2 / 1 toward the class that beats the briefed dominant unit type) 79% (HOLD 4, ROUT 8, UPLINK 7). smart (an oracle that searches with the sim; a ceiling, 40% lapse knob `--lapse`) 92% (HOLD 12, ROUT 4, UPLINK 6); it moves installations in 64% of pauses and its pick is not the highest-rarity offer in 59% of pauses. Units broken per raid: random 1.8, greedy 4.2, counter 5.4, smart 5.8 (of about 13 units). Levers: SCRUB_N 3.8, WILL_UNIT 8 / 9 / 12, ROUT_LEFT 0.55, UPLINK_HP 70, NAV_WALL 0.1, WALL_HP 7, GUN_PIN 2, squads of 3 / 4 / 4 / 5 / 5 units.
+## Balance (`node bal.js 24`, 24 deals per cell, 12 cells)
+| bot | wins | HOLD / ROUT |
+|---|---|---|
+| random | 10% (30/288) | 19 / 11 |
+| greedy (screen only; cannot tell which DECOY route is false) | 47% (136/288) | 90 / 46 |
+| smart (oracle with foresight) | 94% (270/288) | 171 / 99 |
+
+Per cell, greedy: RIVER LOCKDOWN 33, DECOY 46, OVERWATCH 54, SIEGE 46; GRID 38, 63, 58, 63; PLAZA 38, 38, 50, 42. Smart: RIVER 79, 100, 100, 100; GRID 67, 100, 100, 100; PLAZA 83, 100, 96, 100. RIVER is almost all HOLD (5 waves, 85% ROUT line); GRID and PLAZA split between HOLD and ROUT.
+
+Levers: `LAYOUTS` (wave times, squad sizes, `scrub`, `will` per layout: RIVER 1.4 / 0.7, GRID 1.5 / 0.95, PLAZA 1.0 / 0.9), `CMD_WILL` (LOCKDOWN 0.8), `LOCK_FIRST` 1, `ROUT_DRAIN`, `BONUS_AMP`, `BONUS_SPEED`, `BONUS_N`, `SIEGE_X`, `OW_HALF`, `OW_SIZE`.
