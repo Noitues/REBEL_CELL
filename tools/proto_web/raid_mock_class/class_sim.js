@@ -16,7 +16,7 @@
     BREAK_K: 10,         // base block size
     BREACH_MULT: 3,      // BREACHER breaks barricades this many times faster
     LAYOUTS: { // per map layout: the number of waves = its pauses; tick at which each squad appears (the raid pauses then and four upgrade offers appear); the corp power curve per wave: units per squad (n), unit will multiplier (will), unit speed multiplier (speed). Fixed per layout, never reads the build.
-      RIVER: { slack: -2, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], will: [0.4, 0.5, 0.7, 1.3, 2.4], speed: [1, 1, 1.05, 1.1, 1.15] },
+      RIVER: { slack: -2.75, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], will: [0.4, 0.5, 0.7, 1.3, 2.4], speed: [1, 1, 1.05, 1.1, 1.15] },
       GRID: { slack: -3.5, at: [0, 11, 22, 33], n: [2, 3, 6, 8], will: [0.4, 0.6, 1.5, 3.0], speed: [1, 1, 1.08, 1.15] },
       PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], will: [0.4, 0.8, 1.9], speed: [1, 1.05, 1.15] }
     },
