@@ -20655,3 +20655,12 @@ board with funnel tools, and placement freedom.
   like to see different map layout options." Taken: three layouts. (5) "some map bonuses locations might be fun,
   like one zone does 10% more damage or acts 10% faster or something." Taken: bonus rooftop zones (my default +20%,
   so it can be seen; a lever, asked on the next sheet).
+- Mock P round 3 republished (same link, https://claude.ai/artifact/DDLhm78qo95aZ35x3uCdDm): free unlimited moves,
+  no uplink, ROUT after the last wave at 70/80/85% drained, commanders LOCKDOWN / DECOY / OVERWATCH / SIEGE, layouts
+  RIVER (5 waves) / GRID (4) / PLAZA (3), AMP and OVERCLOCK bonus rooftops (+20%). bal.js (24 deals x 12 cells):
+  random 10%, greedy 47% (HOLD 90 / ROUT 46; every cell 33-63%; RIVER greedy wins are all HOLD), smart 94% (100% in
+  7 of 12 cells). Agent defaults (open for the designer): wave 1 never locked by LOCKDOWN; an offline SAPPER's
+  standing wall stays; the HAYWIRE + REWIRE combo shields a class from LOCKDOWN; SKIP only when no offer can be
+  taken; DECOY's false route is drawn from the pause before its wave and crossed out after it spawns; OVERWATCH and
+  LOCKDOWN show the next pause dotted. My browser check: PLAZA / OVERWATCH played, no console errors; my untuned
+  layout lost at tick 13.
