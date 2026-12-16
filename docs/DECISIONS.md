@@ -20712,3 +20712,6 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
   aims its spoof branch. Fixes: "Ditch the ticks to break altogether" (the number goes; the wall's HP bar stays); the
   other listed fixes go ahead (DECOY from a marked entry, numbers in the log, FIXER base slow, unit kinds in the
   legend, offers mixed with layout and commander).
+- Designer 2026-12-15, on the lead unit's arrival tick (round 5 item 2) conflicting with "remove all predictive
+  indicators": "You are right. Remove those predictions as well." Taken: no arrival tick on the timeline; each live
+  unit keeps a "N streets to site" tag (a distance, not a time) and the nearest unit is outlined.
