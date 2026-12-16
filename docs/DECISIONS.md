@@ -20715,3 +20715,12 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
 - Designer 2026-12-15, on the lead unit's arrival tick (round 5 item 2) conflicting with "remove all predictive
   indicators": "You are right. Remove those predictions as well." Taken: no arrival tick on the timeline; each live
   unit keeps a "N streets to site" tag (a distance, not a time) and the nearest unit is outlined.
+- Mock P round 5 republished (same link): no predictions of either side (burn bar = burned, current rate, wave
+  marks; lead unit = fewest streets to site, outlined); 4 offers one per class; STACK_CURVE x1/x2.5/x4.5, COMBO_X 2;
+  per-wave corp curve (count, will, speed); FIRST_ARRIVAL_MIN 2; FINAL PUSH from the 4 nearest nodes; aimed HACKER
+  spoof; FIX_SLOW 0.8; numbers in the log. bal.js (24 deals x 12 cells): random 7%, greedy 41%, smart 89%; greedy
+  last-wave losses 66%; combos live in 29% of greedy pauses; no picks 9%. Missed: stacking twice does not beat
+  spreading for greedy (41% vs 46%); RIVER/LOCKDOWN greedy 8%, GRID/OVERWATCH 83%. Agent defaults: spoof only
+  toward the site, no cooldown, cleared when the HACKER moves; a unit too early waits one street short of the site.
+  My browser check: GRID / OVERWATCH played to a loss at tick 35 in the final push with 9 of 10 burned; no console
+  errors. Critics re-run on round 5 (designer: "run the critics again on round 5 once it's published").
