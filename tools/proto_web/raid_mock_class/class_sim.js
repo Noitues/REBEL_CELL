@@ -1,17 +1,25 @@
-// Mock P: Class Installations. Built from Mock O (raid roguelike): the same district, squads, entries one pause ahead, barricades that reroute, EMP on the densest 2x2, three win paths, counter cycle on the corp units, six combos, corp buffs a pause ahead. Changed: the installations are the four operative CLASSES (GUNNER, SAPPER, HACKER, FIXER), each with a fixed job that always works before any upgrade (pin, wall, jam or spoof, scrub and mend); the corp squads' routes are drawn from setup on (no ETA, no outcome); at each pause up to 2 installations move to a free rooftop; roguelike picks stack on the class. Pure deterministic sim (no DOM, no Math.random; seeded hash for every draw).
+// Mock P round 3: Class Installations. Built from Mock O (raid roguelike): the installations are the four operative CLASSES (GUNNER, SAPPER, HACKER, FIXER), each with a fixed job that always works before any upgrade (pin, wall, jam or spoof, scrub and mend); the corp squads' routes are drawn from setup on (no ETA, no outcome); installations move FREELY (any number of times) at setup and at every pause; one corp COMMANDER per raid (LOCKDOWN, DECOY, OVERWATCH, SIEGE) replaces the random corp buffs; three map LAYOUTS (RIVER 5 waves, GRID 4, PLAZA 3); bonus rooftops (AMP, OVERCLOCK). Two wins: HOLD and ROUT (ROUT only after the last squad has spawned and the drained share of the corp's will is high enough). Pure deterministic sim (no DOM, no Math.random; seeded hash for every draw).
 // UMD: node (require) and the page (global RG). Every tuning number is in LEVERS.
 // Each operative sits on an installation type for the pause (the seeded permutation of mock N); an offer from that operative goes to that type. Picks of one family on one type stack (cap FAM_CAP picks; the effect's strength is the sum of their strengths up to STR_MAX).
-// A combo is live on the streets where an installation of a type owning one signature family and an installation of a type owning the other both act. Win three ways: HOLD (the scrub finishes before the first arrival), ROUT (the corp will meter hits 0), BURN THE UPLINK (the command van is destroyed). Otherwise the first arrival costs the unscrubbed evidence.
+// A combo is live on the streets where an installation of a type owning one signature family and an installation of a type owning the other both act. Win two ways: HOLD (the scrub finishes before the first arrival) and ROUT (all waves are in and the drained share of the corp will reaches ROUT_DRAIN[waves]). Otherwise the first arrival costs the unscrubbed evidence.
 (function (root) {
   'use strict';
   var LEVERS = {
     EVIDENCE: 10,        // evidence to scrub; unscrubbed evidence comes off integrity when the first corp unit reaches the site
-    SCRUB_N: 3.8,          // one evidence is scrubbed every N ticks, automatically (HOLD = all of it scrubbed before the first arrival)
+    SCRUB_N: 3.8,          // one evidence is scrubbed every N ticks, automatically (HOLD = all of it scrubbed before the first arrival); each layout multiplies it (LAYOUTS.*.scrub)
     RATE: 5,             // progress per tick for a unit
     BREAK_K: 10,         // base block size
     BREACH_MULT: 3,      // BREACHER breaks barricades this many times faster
-    SQUAD_AT: [0, 10, 20, 30, 40], // tick at which each squad appears; the raid pauses then and three upgrade offers appear (5 pauses)
-    SQUAD_N: [3, 4, 4, 5, 5], // units per squad (a gentle start: squads 1 and 2 are small)
+    LAYOUTS: { // per map layout: the number of waves = its pauses; tick at which each squad appears (the raid pauses then and three upgrade offers appear); units per squad; scrub = multiplier on SCRUB_N; will = multiplier on unit will
+      RIVER: { at: [0, 10, 20, 30, 40], n: [3, 4, 4, 5, 5], scrub: 1.4, will: 0.7 },
+      GRID: { at: [0, 11, 22, 33], n: [3, 4, 5, 5], scrub: 1.5, will: 0.95 },
+      PLAZA: { at: [0, 10, 20], n: [4, 5, 6], scrub: 1.0, will: 0.9 }
+    },
+    CMD_WILL: { LOCKDOWN: 0.8, DECOY: 1, OVERWATCH: 1, SIEGE: 1 }, // corp unit will multiplier per commander (a tuning lever: a commander that is harder by its rule gets softer units)
+    ROUT_DRAIN: { 3: 0.70, 4: 0.80, 5: 0.85 }, // ROUT needs every wave spawned AND this share of the corp's total will drained, by wave count (designer 2026-12-15)
+    BONUS_AMP: 0.2, BONUS_SPEED: 0.2, BONUS_N: [2, 3], // bonus rooftops: AMP = the installation's will drain x(1 + BONUS_AMP); OVERCLOCK = its cooldowns recover BONUS_SPEED faster; 2 to 3 seeded per layout
+    LOCK_FIRST: 1,       // LOCKDOWN: the first pause (0-based) at which a class is switched off (1 = the first wave is never locked; 0 = locked from the very first wave)
+    SIEGE_X: 2, OW_HALF: 0.5, OW_SIZE: 2, // commanders: SIEGE units break barricades x SIEGE_X faster; OVERWATCH units inside its OW_SIZE x OW_SIZE block square take OW_HALF of the will drain
     STR: { C: 1, U: 2, R: 3 }, // rarity -> strength
     SLOW: [1, 0.4, 0.4, 0.3, 0.3, 0.25, 0.2], // speed multiplier by strength: AIM and VIRUS (strength 4 to 6 only come from stacking)
     PIN: [0, 6, 8, 10, 12, 14, 16], PIN_CD: 2, PIN_CHAIN: 2,
@@ -31,23 +39,24 @@
     OFFERS: 3,           // upgrade offers per pause (one per operative, three of the four)
     OFFER_W: { C: 6, U: 3, R: 1.5 }, // rarity roll of an offer (never below the drawn deck card's own rarity)
     REROLLS: 1,          // rerolls of the three offers per raid
-    MOVES: 2, SKIP_MOVE: 1, // installations that may move to a free rooftop per pause; skipping the pick gives this many extra moves that pause
     NAV_WALL: 0.1,       // the corp nav counts a barricade at this share of the ticks it takes to break (it walks into walls instead of always detouring: a wall is a hard stop)
     WALL_HP: 7,          // SAPPER base barricade (ticks to break); VIRUS / DELAY / BLAST upgrades change it
     GUN_PIN: 2, GUN_CD: 3, // GUNNER base pin (ticks per hit) and cooldown
     HACK_JAM: 6, HACK_CD: 4, SPOOF_CD: 5, SPOOF_MAX: 24, // HACKER base jam (ticks) and cooldown; the spoof sends a unit at a junction down the other branch when that detour costs at most SPOOF_MAX ticks more
     FIX_SCRUB: 0.03, FIX_REPAIR: 0.5, // FIXER: evidence scrubbed per tick while no unit stands in its zone; barricade damage repaired per tick on adjacent barricades nobody is breaking
-    UP_BASE: 1,          // every working installation whose zone touches the van hits it this much per tick (HACKER x HACK_X)
     STR_MAX: 6,          // an effect's strength is the sum of its stacked picks, up to this
-    WILL_UNIT: { PATROL: 8, SCOUT: 9, BREACHER: 12 }, WILL_TICK: 1, ROUT_LEFT: 0.55, // every corp unit has its own will; each stall tick (stopped, held at a barricade, slowed by x) drains WILL_TICK * x of it, x2 from a counter, x0.5 when resisted; at 0 the unit BREAKS and walks back out. ROUT = the corp will meter (the sum of all unit will, squads still to come included) is down to ROUT_LEFT of its start
-    UPLINK_HP: 70, HACK_X: 2, // BURN THE UPLINK: van hit points; each installation whose zone touches the van hits it str per tick (HACKER families x HACK_X)
-    RUSH_STEP: 0.12, ARMOR_STEP: 0.8, EXTRA_UNITS: 1, HACK_TICKS: 3, CORP_MAX: 3, // corp buffs now LAND and stack (max CORP_MAX): RUSH speed +step each, ARMOR our effects x step^n, REINFORCE an extra unit per landing, HACK a type offline this round and its first HACK_TICKS*n ticks of later rounds
+    WILL_UNIT: { PATROL: 8, SCOUT: 9, BREACHER: 12 }, WILL_TICK: 1, // every corp unit has its own will; each stall tick (stopped, held at a barricade, slowed by x) drains WILL_TICK * x of it, x2 from a counter, x0.5 when resisted; at 0 the unit BREAKS and walks back out. The corp will meter is the sum of all unit will, squads still to come included
     FAM_CAP: 3, ENTRIES_PER: 2, // picks of one family on one type (stack cap), corp entries per pause
     FORCE_HALF: 0.5,
     MAX_T: 400
   };
   var L = LEVERS;
-  var R = 7, SITE = 45, ENTRIES = [], FRONTS = [], CACHES = [45], NB = 36, NBC = 6, RIVER_ROW = 2, BRIDGES = [], VARIANT = 'M';
+  var R = 7, SITE = 45, ENTRIES = [], FRONTS = [], CACHES = [45], NB = 36, NBC = 6, RIVER_ROW = 2, BRIDGES = [], CURNAME = '';
+  var LAYOUT_NAMES = ['RIVER', 'GRID', 'PLAZA'];
+  /** Wave count, tick of wave i and its unit count in the current layout (the layout is the one of the raid being played). */
+  function nWaves() { return L.LAYOUTS[CURNAME].at.length; }
+  function waveAt(i) { return L.LAYOUTS[CURNAME].at[i]; }
+  function scrubN() { return L.SCRUB_N * L.LAYOUTS[CURNAME].scrub; }
   var UT = { PATROL: { rate: 'RATE', breach: 1, scout: false, blurb: 'plain walker' }, SCOUT: { rate: 'RATE', breach: 1, scout: true, blurb: 'sees hidden barricades' },
     BREACHER: { rate: 'RATE', breach: 'BREACH_MULT', scout: false, blurb: 'breaks barricades 3x faster' } };
   var SQUAD_TYPES = ['PATROL', 'SCOUT', 'BREACHER'];
@@ -65,11 +74,13 @@
   function unitCt(seed, i, k) { var d = dominant(seed); if (hrand(seed, 910 + i, k, 1) < L.DOM_SHARE) return d; var o = TYPE_LETTERS.filter(function (x) { return x !== d; }); return o[Math.floor(hrand(seed, 910 + i, k, 2) * 3)]; }
   /** The unit type of squad i's k-th unit: a steady cycle over PATROL, SCOUT, BREACHER. */
   function squadType(i, k) { return SQUAD_TYPES[(i * 2 + k) % SQUAD_TYPES.length]; }
-  function squadSize(i) { return L.SQUAD_N[Math.min(i, L.SQUAD_N.length - 1)]; }
+  /** The will of a corp unit of this type in this raid: the type's base, times the layout's and the commander's will multiplier (levers), rounded to a whole number. */
+  function unitWill(s, type) { return Math.max(1, Math.round(L.WILL_UNIT[type] * L.LAYOUTS[s.layout || CURNAME].will * (L.CMD_WILL[s.cmd] || 1))); }
+  function squadSize(i) { return L.LAYOUTS[CURNAME].n[Math.min(i, L.LAYOUTS[CURNAME].n.length - 1)]; }
   function squadTypes(i) { var o = []; for (var k = 0; k < squadSize(i); k++) o.push(squadType(i, k)); return o; }
   /** The corp briefing (known before the raid): per squad the corp types coming. No routes, no entries. */
   function briefing(seed) {
-    var out = { squads: [] }, i, k; for (i = 0; i < L.SQUAD_AT.length; i++) { var ts = []; for (k = 0; k < squadSize(i); k++) ts.push(unitCt(seed, i, k)); var cn = {}; TYPE_LETTERS.forEach(function (x) { cn[x] = ts.filter(function (y) { return y === x; }).length; }); out.squads.push({ squad: i + 1, types: ts, counts: cn }); }
+    var out = { squads: [] }, i, k; for (i = 0; i < nWaves(); i++) { var ts = []; for (k = 0; k < squadSize(i); k++) ts.push(unitCt(seed, i, k)); var cn = {}; TYPE_LETTERS.forEach(function (x) { cn[x] = ts.filter(function (y) { return y === x; }).length; }); out.squads.push({ squad: i + 1, types: ts, counts: cn }); }
     return out;
   }
   // ---- families (tools/proto_web/export_fourwedge/data/families.json): name -> class, with the raid effect in one line ----
@@ -129,14 +140,14 @@
   }
   function buildGraph(def) {
     var r, c, k;
-    R = def.R; NBC = R - 1; NB = NBC * NBC; RIVER_ROW = def.gen ? def.gen.riverRow : def.riverRow;
+    R = def.R; NBC = R - 1; NB = NBC * NBC; RIVER_ROW = def.gen ? def.gen.riverRow : -1;
     SEGS.length = 0; ALLEYS.length = 0; ADJ.length = 0; BLOCKSEGS.length = 0; for (k in SEGBY) delete SEGBY[k]; for (k in SEGBLOCKS) delete SEGBLOCKS[k];
     for (r = 0; r < R; r++) for (c = 0; c < R; c++) ADJ[nid(r, c)] = [];
-    (def.gen ? genDistrict(def.gen) : V1_DISTRICT).split(' ').forEach(function (tok) {
+    (def.gen ? genDistrict(def.gen) : plazaDistrict(def.plaza, def.R)).split(' ').forEach(function (tok) {
       var id = tok.split(':')[0], len = +tok.split(':')[1], m = /^([hvx])(\d+)_(\d+)$/.exec(id), p1 = +m[2], p2 = +m[3];
       if (m[1] === 'h') addSeg(id, nid(p1, p2), nid(p1, p2 + 1), len); else if (m[1] === 'v') addSeg(id, nid(p1, p2), nid(p1 + 1, p2), len); else addSeg(id, p1, p2, len);
     });
-    BRIDGES.length = 0; if (def.gen) def.gen.bridgeCols.forEach(function (bc) { BRIDGES.push('v' + def.gen.riverRow + '_' + bc); }); else def.bridges.forEach(function (x) { BRIDGES.push(x); });
+    BRIDGES.length = 0; if (def.gen && def.gen.riverRow >= 0) def.gen.bridgeCols.forEach(function (bc) { BRIDGES.push('v' + def.gen.riverRow + '_' + bc); });
     SEGS.forEach(function (sg) { SEGBLOCKS[sg.id] = []; });
     for (r = 0; r < R - 1; r++) for (c = 0; c < R - 1; c++) { var bi = r * NBC + c, ss = ['h' + r + '_' + c, 'h' + (r + 1) + '_' + c, 'v' + r + '_' + c, 'v' + r + '_' + (c + 1)].filter(function (x) { return !!SEGBY[x]; }); BLOCKSEGS[bi] = ss; ss.forEach(function (x) { SEGBLOCKS[x].push(bi); }); }
     ALLEYS.forEach(function (id) { var al = SEGBY[id], ra = Math.floor(al.a / R), ca = al.a % R, rb = Math.floor(al.b / R), cb = al.b % R, bi = Math.min(ra, rb) * NBC + Math.min(ca, cb); BLOCKSEGS[bi].push(id); SEGBLOCKS[id].push(bi); });
@@ -155,27 +166,74 @@
     x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; x = Math.imul(x, 3266489909) >>> 0; x ^= x >>> 16; return (x >>> 0) / 4294967296;
   }
   function log(s, kind, text) { s.log.push({ tick: s.tick, kind: kind, text: text }); }
-  var DEF = { R: 7, gen: { R: 7, seed: 2, riverRow: 2, bridgeCols: [2, 5], alleys: 3, drops: 6 }, fronts: [[0, 1, 2, 3, 4, 5, 6, 7, 13]], caches: [45] };
+  // ---- the three map layouts: RIVER (the mock O map, 5 waves), GRID (downtown blocks, no river, 4 waves), PLAZA (a ring road round a square, 3 waves) ----
+  var LAYOUT_DEFS = {
+    RIVER: { R: 7, gen: { R: 7, seed: 2, riverRow: 2, bridgeCols: [2, 5], alleys: 3, drops: 6 }, fronts: [[0, 1, 2, 3, 4, 5, 6, 7, 13]], caches: [45], title: 'RIVER', blurb: 'a river with two bridges, five waves' },
+    GRID: { R: 7, gen: { R: 7, seed: 5, riverRow: -1, bridgeCols: [], alleys: 4, drops: 9 }, fronts: [[0, 1, 2, 3, 4, 5, 6, 7, 13]], caches: [45], title: 'GRID', blurb: 'downtown blocks, no river, four waves' },
+    PLAZA: { R: 6, plaza: { seed: 3, lo: 2, hi: 3 }, fronts: [[0, 1, 2, 3, 4, 5, 6, 11]], caches: [33], title: 'PLAZA', blurb: 'a ring road round a square, three waves' }
+  };
+  /** The PLAZA district: the full lattice with the square in the middle left open (no street touches the interior nodes), so the streets form a ring round it. */
+  function plazaDistrict(g, Rn) {
+    var toks = [], r, c, inside = function (n) { var rr = Math.floor(n / Rn), cc = n % Rn; return rr >= g.lo && rr <= g.hi && cc >= g.lo && cc <= g.hi; };
+    function add(id, a, b) { if (inside(a) || inside(b)) return; toks.push(id + ':' + (6 + 2 * Math.floor(hrand(g.seed, 41, hashId(id), 0) * 4))); }
+    for (r = 0; r < Rn; r++) for (c = 0; c < Rn - 1; c++) add('h' + r + '_' + c, r * Rn + c, r * Rn + c + 1);
+    for (r = 0; r < Rn - 1; r++) for (c = 0; c < Rn; c++) add('v' + r + '_' + c, r * Rn + c, (r + 1) * Rn + c);
+    return toks.join(' ');
+  }
+  var DEF = LAYOUT_DEFS.RIVER;
   var OPR = ['GUNNER', 'SAPPER', 'HACKER', 'FIXER'];
   var OPS = { GUNNER: { cls: 'GUNNER', tag: 'G' }, SAPPER: { cls: 'SAPPER', tag: 'S' }, HACKER: { cls: 'HACKER', tag: 'H' }, FIXER: { cls: 'FIXER', tag: 'F' } };
   FAMILIES.AIM.blurb = 'suppress the chosen unit type (the closest one) within 2 streets of the zone';
-    // ---- the corp pool: wedges of corp buffs (one lands per pause; the quiet wedge is never drawn) ----
-  var CORE = ['REINFORCE', 'HACK:A', 'ARMOR', 'LULL', 'RUSH', 'HACK:S', 'SIGHT', 'REINFORCE', 'ARMOR', 'HACK:D', 'EMP', 'HACK:H'];
-  var CORE_BLURB = { REINFORCE: 'an extra corp unit joins now', ARMOR: 'our effects weaken for the rest of the raid (x0.8 each)', HACK: 'one class of installations is offline this round (and the start of later rounds)', RUSH: 'corp units move faster for the rest of the raid (+12% each)',
-    SIGHT: 'the corp sees through hidden barricades and spoofs from now on', LULL: 'a quiet wedge: nothing happens', EMP: 'knocks out the densest 2x2 cluster of installations this round' };
-  function coreName(w) { return w.indexOf('HACK:') === 0 ? 'HACK' : w; }
-  function coreType(w) { return w.indexOf('HACK:') === 0 ? w.charAt(5) : null; }
-  function coreLabel(w) { return coreName(w) === 'HACK' ? 'HACK ' + TYPE_CLASS[coreType(w)] : w; }
-  var WIN_KINDS = { hold: 'HOLD', rout: 'ROUT', uplink: 'BURN THE UPLINK' };
-  buildGraph(DEF);
+  var WIN_KINDS = { hold: 'HOLD', rout: 'ROUT' };
+  /** Make layout `name` the current one (graph, entries, site, wave table). A no-op when it already is. */
+  function useLayout(name) { if (!LAYOUT_DEFS[name]) name = 'RIVER'; if (CURNAME === name) return; CURNAME = name; buildGraph(LAYOUT_DEFS[name]); }
+  useLayout('RIVER');
   /** The corp entries of squad i (0-based): ENTRIES_PER nodes of the entry pool, seeded by the deal, never the same pair twice in a row. Known one pause ahead (the page shows the next ones). */
   function entriesAt(seed, i) {
-    if (i < 0 || i >= L.SQUAD_AT.length) return [];
+    if (i < 0 || i >= nWaves()) return [];
     var prev = i > 0 ? entriesAt(seed, i - 1).join() : '', salt, out;
     for (salt = 0; salt < 30; salt++) { var pool = FRONTS[0].slice(); out = []; for (var k = 0; k < L.ENTRIES_PER && pool.length; k++) out.push(pool.splice(Math.floor(hrand(seed, 300 + i, k + 10 * salt, 5) * pool.length), 1)[0]); out.sort(function (a, b) { return a - b; }); if (out.join() !== prev) break; }
     return out;
   }
   var BASE_L = JSON.parse(JSON.stringify(L));
+
+  // ---- the corp commander (one per raid, a fixed stated behavior, never reads the build), the bonus rooftops ----
+  var COMMANDERS = ['LOCKDOWN', 'DECOY', 'OVERWATCH', 'SIEGE'];
+  var CMD_INFO = {
+    LOCKDOWN: { sticker: 'padlock', rule: 'Each pause one installation class is switched off for the next wave (a different class each pause).' },
+    DECOY: { sticker: 'mask', rule: 'Each pause one extra squad route is drawn that is false: nobody walks it. It is crossed out once the wave spawns.' },
+    OVERWATCH: { sticker: 'rotor', rule: 'A helicopter watches a 2x2-block square; corp units inside take half the will drain. It moves to a new spot each pause.' },
+    SIEGE: { sticker: 'ram', rule: 'Corp units break barricades twice as fast.' }
+  };
+  var BONUS_INFO = { AMP: { sticker: 'amp', blurb: 'AMP: the installation on this rooftop drains' }, OVERCLOCK: { sticker: 'bolt', blurb: 'OVERCLOCK: the installation on this rooftop acts faster (its cooldowns are shorter)' } };
+  function commanderOf(seed) { return COMMANDERS[Math.floor(hrand(seed, 1200, 0, 0) * COMMANDERS.length)]; }
+  /** The class LOCKDOWN switches off during pause p (0-based): a seeded rotation, never the same class twice in a row. */
+  function lockClassAt(seed, p) { var a = OPR.slice(), i; for (i = 3; i > 0; i--) { var j = Math.floor(hrand(seed, 1210, i, 3) * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a[((p % 4) + 4) % 4]; }
+  /** The OVERWATCH square at pause p: the top-left block {r, c} of an OW_SIZE x OW_SIZE block square, seeded, a new spot each pause. */
+  function owSpotAt(seed, p) {
+    var span = NBC - L.OW_SIZE + 1, prev = p > 0 ? owSpotAt(seed, p - 1) : null, salt, o = { r: 0, c: 0 };
+    for (salt = 0; salt < 30; salt++) { o = { r: Math.floor(hrand(seed, 1220 + p, salt, 6) * span), c: Math.floor(hrand(seed, 1220 + p, salt, 7) * span) }; if (!prev || o.r !== prev.r || o.c !== prev.c) break; }
+    return o;
+  }
+  /** Is the unit inside the OVERWATCH square (its position in node units against the square)? */
+  function inOverwatch(s, u) {
+    if (!s.ow) return false; var a = nrc(u.node), pos = { r: a.r, c: a.c };
+    if (u.seg !== null && u.to !== null) { var b = nrc(u.to), t = Math.min(1, u.prog / segLen(s, u.seg)); pos.r = a.r + (b.r - a.r) * t; pos.c = a.c + (b.c - a.c) * t; }
+    return pos.r >= s.ow.r && pos.r <= s.ow.r + L.OW_SIZE && pos.c >= s.ow.c && pos.c <= s.ow.c + L.OW_SIZE;
+  }
+  function validBlock(b) { return b >= 0 && b < NB && BLOCKSEGS[b].length > 0; }
+  /** The bonus rooftops of a deal: BONUS_N[0]..BONUS_N[1] seeded blocks that have streets, kinds AMP, OVERCLOCK, then seeded. Returns {block: kind}. */
+  function bonusRooftops(seed) {
+    var ok = [], b, out = {}; for (b = 0; b < NB; b++) if (validBlock(b)) ok.push(b);
+    var n = L.BONUS_N[0] + Math.floor(hrand(seed, 1300, 1, 1) * (L.BONUS_N[1] - L.BONUS_N[0] + 1)), k;
+    for (k = 0; k < n && ok.length; k++) { var i = Math.floor(hrand(seed, 1301, k, 2) * ok.length), kind = k === 0 ? 'AMP' : k === 1 ? 'OVERCLOCK' : (hrand(seed, 1302, k, 3) < 0.5 ? 'AMP' : 'OVERCLOCK'); out[ok.splice(i, 1)[0]] = kind; }
+    return out;
+  }
+  /** The decoy route of wave w (0-based): a false entry of the pool that is none of the wave's true entries. Seeded. */
+  function decoyEntryAt(seed, w) { var tr = entriesAt(seed, w), pool = FRONTS[0].filter(function (e) { return tr.indexOf(e) < 0; }); return pool[Math.floor(hrand(seed, 1400 + w, 0, 8) * pool.length)]; }
+  function curPause(s) { return s.phase === 'setup' ? 0 : Math.max(0, s.squadNext - 1); }
+  function ensure(s) { if (s && s.layout) useLayout(s.layout); }
+  function breachOf(s, t) { return utBreach(t) * (s.cmd === 'SIEGE' ? L.SIEGE_X : 1); }
 
   // ---- installations, upgrades and combos ----
   var RANK = { C: 1, U: 2, R: 3 };
@@ -201,11 +259,9 @@
   function mine(s, op) { var b = s.ops[op]; return b === null || b === undefined ? [] : BLOCKSEGS[b]; }
   function zoneOf(b) { return BLOCKSEGS[b] || []; }
   function shared(s, a, b) { var za = mine(s, a), zb = mine(s, b); return za.filter(function (x) { return zb.indexOf(x) >= 0; }); }
-  function acts(s, op) { return s.ops[op] !== null && s.ops[op] !== undefined && !s.off[op] && !hackPart(s, op); }
-  /** An earlier core HACK on this type still bites the first HACK_TICKS * n ticks of each later round. */
-  function hackPart(s, op) { var n = s.hackN[s.itype[op]] || 0; return s.phase === 'run' && n > 0 && !s.jack.FIREWALL && (s.tick - s.roundT0) < L.HACK_TICKS * n; }
+  function acts(s, op) { return s.ops[op] !== null && s.ops[op] !== undefined && !s.off[op]; }
   function clsOf(s, op) { return s.landed[op] ? s.landed[op].cls : null; }
-  /** An installation is shielded from a core HACK or EMP while the FIREWALL combo is built (HAYWIRE and REWIRE on touching types). */
+  /** An installation is shielded from a LOCKDOWN while the FIREWALL combo is built (HAYWIRE and REWIRE on touching types). */
   function shielded(s, i) { return !!s.jack.FIREWALL; }
   /** The streets where combo `kind` is built: an installation whose type owns signature family 1 and an installation whose type owns family 2 (the same one if its type owns both) cover them. actingOnly: both must be working now (not offline). */
   function comboStreets(s, kind, actingOnly) {
@@ -225,13 +281,14 @@
     var key = s.tick + '/' + s.ver + '/' + s.phase, m = MEMO && MEMO.get(s); if (m && m.key === key) return m.v;
     var o = {}; Object.keys(COMBO_PAIRS).forEach(function (k) { var sg = comboStreets(s, k, true); if (sg.length) o[k] = sg; }); if (MEMO) MEMO.set(s, { key: key, v: o }); return o;
   }
-  /** Recompute what each installation carries (its type's best upgrade), the structural combos (the FIREWALL shield) and which installations the corp's buff of this pause takes offline. */
+  /** Recompute what each installation carries (its type's best upgrade), the structural combos (the FIREWALL shield) and what the commander does this pause: LOCKDOWN takes a class offline, OVERWATCH places its square. */
   function refresh(s) {
-    s.ver = (s.ver || 0) + 1; rebuild(s); s.landed = {}; s.off = {}; var cw = s.core, ct = coreType(cw); s.hackType = ct;
+    ensure(s); s.ver = (s.ver || 0) + 1; rebuild(s); s.landed = {}; s.off = {}; s.lock = null; s.ow = null;
     s.insts.forEach(function (i) { if (s.ops[i] === null) return; var st = s.stack[s.itype[i]]; s.landed[i] = st.length ? st[st.length - 1] : null; });
     s.jack = {}; Object.keys(COMBO_PAIRS).forEach(function (k) { if (comboStreets(s, k, false).length) s.jack[k] = 1; });
-    s.insts.forEach(function (i) { if (s.ops[i] !== null && ct && s.itype[i] === ct && !shielded(s, i)) s.off[i] = 1; });
-    if (coreName(cw) === 'EMP') densest2x2(s).forEach(function (i) { if (!shielded(s, i)) s.off[i] = 1; });
+    var p = curPause(s);
+    if (s.cmd === 'LOCKDOWN' && p >= L.LOCK_FIRST) { s.lock = lockClassAt(s.spinSeed, p); s.insts.forEach(function (i) { if (s.ops[i] !== null && s.cls[i] === s.lock && !shielded(s, i)) s.off[i] = 1; }); }
+    if (s.cmd === 'OVERWATCH') s.ow = owSpotAt(s.spinSeed, p);
     if (s.phase === 'setup' || s.phase === 'plan') plantWalls(s);
   }
   /** The placed installations in the densest 2x2 group of rooftops (ties: the first by block index); the corp EMP knocks them out. */
@@ -258,12 +315,12 @@
   // ---- barricades and routes ----
   function blockMax(s, seg) { var b = s.blocks[seg]; return b ? b.max : 0; }
   function blockRem(s, seg) { var b = s.blocks[seg]; return b ? Math.max(0, Math.ceil(b.max - b.dmg)) : 0; }
-  function ghosted(s, seg) { return !s.sight && !!s.blocks[seg] && comboOn(s, 'GHOST', seg); }
-  function navRem(s, seg, type) { var b = s.blocks[seg]; if (!b || ghosted(s, seg) || (b.hidden && !UT[type].scout && !s.sight)) return 0; return blockRem(s, seg); }
+  function ghosted(s, seg) { return !!s.blocks[seg] && comboOn(s, 'GHOST', seg); }
+  function navRem(s, seg, type) { var b = s.blocks[seg]; if (!b || ghosted(s, seg) || (b.hidden && !UT[type].scout)) return 0; return blockRem(s, seg); }
   function segLen(s, seg) { return SEGBY[seg].len; }
   function utRate(t) { return L[UT[t].rate]; }
   function utBreach(t) { var b = UT[t].breach; return typeof b === 'string' ? L[b] : b; }
-  function edgeCost(s, seg, type) { return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + Math.ceil(navRem(s, seg, type) / utBreach(type)) * L.RATE * L.NAV_WALL; }
+  function edgeCost(s, seg, type) { return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + Math.ceil(navRem(s, seg, type) / breachOf(s, type)) * L.RATE * L.NAV_WALL; }
   /** The corp's shortest route (array of nodes) from a node to a goal, or null. */
   function route(s, from, type, tg) {
     var goal = tg === undefined || tg === null ? CACHES[0] : tg, dist = [], prev = [], done = [], i;
@@ -279,38 +336,32 @@
     var p = [goal], x = goal; while (x !== from) { x = prev[x]; p.unshift(x); } return p;
   }
   function routeOf(s, from, type, tg) { return route(s, from, type, tg); }
-  function routeTicks(s, p, type) { var t = 0; for (var i = 0; i + 1 < p.length; i++) { var sg = segBetween(p[i], p[i + 1]); t += Math.ceil(segLen(s, sg) / utRate(type)) + Math.ceil(blockRem(s, sg) / utBreach(type)); } return t; }
-
-  // ---- the van (BURN THE UPLINK): a seeded mid-map street ----
-  function vanSeg(seed) {
-    var c = SEGS.filter(function (g) { var ra = Math.floor(g.a / R), rb = Math.floor(g.b / R); return !g.alley && ra >= 2 && rb >= 2 && ra <= 5 && rb <= 5 && g.a !== CACHES[0] && g.b !== CACHES[0]; }).map(function (g) { return g.id; }).sort();
-    return c[Math.floor(hrand(seed, 777, 1, 2) * c.length)];
-  }
+  function routeTicks(s, p, type) { var t = 0; for (var i = 0; i + 1 < p.length; i++) { var sg = segBetween(p[i], p[i + 1]); t += Math.ceil(segLen(s, sg) / utRate(type)) + Math.ceil(blockRem(s, sg) / breachOf(s, type)); } return t; }
 
   // ---- state ----
   /** Setup phase: place the installations (N = sum of operative levels). opts (tests): {levels: {GUNNER: 2, ...}}. */
   function newRaid(seed, decks, opts) {
-    opts = opts || {}; var levels = {}; OPR.forEach(function (k) { levels[k] = opts.levels && opts.levels[k] !== undefined ? opts.levels[k] : L.LEVEL0; });
+    opts = opts || {}; var lay = opts.layout || LAYOUT_NAMES[Math.floor(hrand(seed, 1100, 0, 0) * LAYOUT_NAMES.length)]; useLayout(lay); var levels = {}; OPR.forEach(function (k) { levels[k] = opts.levels && opts.levels[k] !== undefined ? opts.levels[k] : L.LEVEL0; });
     var n = totalLevels(levels), ids = instIds(levels), s = { seed: seed, spinSeed: seed, rng: (seed * 2654435761) >>> 0, tick: 0, phase: 'setup', squadNext: 0, units: [], nextUid: 1, blocks: {}, broken: {},
       levels: levels, n: n, insts: ids, ops: {}, itype: {}, decks: decks ? JSON.parse(JSON.stringify(decks)) : starterDecks(), landed: {}, off: {}, cd: {}, once: {},
-      rt: {}, offers: [], decided: false, pickedId: null, rerolls: 0, moved: 0, moveBonus: 0, cls: {}, wallTarget: {}, ban: null, owned: { A: [], D: [], H: [], S: [] }, wuidOf: {}, puid: 0, ver: 0, visited: {}, converted: 0, spins: [], core: 'LULL', hackType: null, armor: false, rush: false, sight: false,
-      van: { seg: vanSeg(seed), hp: L.UPLINK_HP, max: L.UPLINK_HP }, will: 0, willMax: 0, hits: [], rep: freshRep(), segRep: freshRep(), slowSrc: {}, snaps: [], arrival: null, arriver: null, scrubBonus: 0, cacheArr: {}, slow: {}, fired: [], firedLog: [], acts: [],
-      comboAt: {}, comboSeen: {}, comboFired: {}, removed: [], result: null, log: [], segRec: null, recaps: [], coreLog: [], stallTotal: 0, stack: { A: [], D: [], H: [], S: [] }, corpN: {}, hackN: {}, roundT0: 0, wuid: 0, jack: {}, jackFired: {}, curW: null, entries: [] };
+      rt: {}, offers: [], decided: false, pickedId: null, rerolls: 0, cls: {}, wallTarget: {}, ban: null, owned: { A: [], D: [], H: [], S: [] }, wuidOf: {}, puid: 0, ver: 0, visited: {}, converted: 0, spins: [], layout: lay, cmd: opts.commander || commanderOf(seed), bonus: null, lock: null, ow: null, will: 0, willMax: 0, hits: [], rep: freshRep(), segRep: freshRep(), slowSrc: {}, snaps: [], arrival: null, arriver: null, scrubBonus: 0, cacheArr: {}, slow: {}, fired: [], firedLog: [], acts: [],
+      comboAt: {}, comboSeen: {}, comboFired: {}, removed: [], result: null, log: [], segRec: null, recaps: [], stallTotal: 0, stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, wuid: 0, jack: {}, jackFired: {}, curW: null, entries: [] };
     OPR.forEach(function (c) { ids.filter(function (i) { return i.charAt(0) === OPS[c].tag; }).forEach(function (i) { s.cls[i] = c; s.itype[i] = CLASS_TYPE[c]; s.ops[i] = null; s.cd[i] = {}; }); });
-    s.willMax = 0; for (var qi = 0; qi < L.SQUAD_AT.length; qi++) squadTypes(qi).forEach(function (t) { s.willMax += L.WILL_UNIT[t]; }); s.will = s.willMax;
-    s.segRec = freshRec(); log(s, 'setup', 'SETUP: place ' + n + ' installations on rooftops: ' + OPR.map(function (c) { return levels[c] + ' ' + c; }).join(', ') + '. Then Start.');
+    s.bonus = opts.bonus ? (Array.isArray(opts.bonus) ? opts.bonus.reduce(function (a, x) { a[x.block] = x.kind; return a; }, {}) : opts.bonus) : bonusRooftops(seed);
+    s.willMax = 0; for (var qi = 0; qi < nWaves(); qi++) squadTypes(qi).forEach(function (t) { s.willMax += unitWill(s, t); }); s.will = s.willMax;
+    s.segRec = freshRec(); log(s, 'setup', 'SETUP (' + lay + ', ' + nWaves() + ' waves, commander ' + s.cmd + '): place ' + n + ' installations on rooftops: ' + OPR.map(function (c) { return levels[c] + ' ' + c; }).join(', ') + ', move them as often as you like. Then Start.'); refresh(s);
     return s;
   }
-  function freshRep() { var o = {}; OPR.forEach(function (k) { o[k] = { drain: 0, x2: 0, broken: 0, ticks: 0 }; }); return o; }
+  function freshRep() { var o = {}; OPR.forEach(function (k) { o[k] = { drain: 0, x2: 0, broken: 0, ticks: 0, bonus: 0 }; }); return o; }
   function freshRec() { var o = {}; OPR.forEach(function (k) { o[k] = { stall: 0, combos: [], dbl: {}, half: {} }; }); return o; }
-  function closeSegment(s) { var rec = {}; OPR.forEach(function (k) { var sr = s.segRep[k]; rec[k] = { stall: Math.round(s.segRec[k].stall), combos: s.segRec[k].combos.slice(), dbl: Object.keys(s.segRec[k].dbl).length, half: Object.keys(s.segRec[k].half).length, drain: Math.round(sr.drain), x2: Math.round(sr.x2), broken: sr.broken, ticks: sr.ticks }; }); s.recaps.push({ tick: s.tick, rec: rec }); s.segRec = freshRec(); s.segRep = freshRep(); }
-  function spawnUnit(s, type, node, squad, ct, tg, front) { var u = { id: s.nextUid++, type: type, ct: ct || null, squad: squad, tg: tg === undefined ? CACHES[0] : tg, front: front || 0, entry: node, node: node, seg: null, to: null, prog: 0, stall: 0, stop: 0, jamStop: 0, pinned: false, atSite: false, out: 0, mark: 0, virus: null, hot: 0, hotSeg: null, hotTick: -1, spoofed: {}, will: L.WILL_UNIT[type], wmax: L.WILL_UNIT[type], broke: 0, spoofTick: -99, stopBy: null, lastCls: null, slowT: -1 }; s.units.push(u); return u; }
+  function closeSegment(s) { var rec = {}; OPR.forEach(function (k) { var sr = s.segRep[k]; rec[k] = { stall: Math.round(s.segRec[k].stall), combos: s.segRec[k].combos.slice(), dbl: Object.keys(s.segRec[k].dbl).length, half: Object.keys(s.segRec[k].half).length, drain: Math.round(sr.drain), x2: Math.round(sr.x2), broken: sr.broken, ticks: sr.ticks, bonus: Math.round(sr.bonus * 10) / 10 }; }); s.recaps.push({ tick: s.tick, rec: rec }); s.segRec = freshRec(); s.segRep = freshRep(); }
+  function spawnUnit(s, type, node, squad, ct, tg, front) { var u = { id: s.nextUid++, type: type, ct: ct || null, squad: squad, tg: tg === undefined ? CACHES[0] : tg, front: front || 0, entry: node, node: node, seg: null, to: null, prog: 0, stall: 0, stop: 0, jamStop: 0, pinned: false, atSite: false, out: 0, mark: 0, virus: null, hot: 0, hotSeg: null, hotTick: -1, spoofed: {}, will: unitWill(s, type), wmax: unitWill(s, type), broke: 0, spoofTick: -99, stopBy: null, lastCls: null, slowT: -1 }; s.units.push(u); return u; }
   function spawnSquad(s) {
     if (s.squadNext > 0) closeSegment(s);
     var i = s.squadNext++;
     s.entries = entriesAt(s.entryAlt && i > s.entryKnown ? s.seed + s.entryAlt : s.seed, i); squadTypes(i).forEach(function (t, k) { spawnUnit(s, t, s.entries[k % s.entries.length], i + 1, unitCt(s.seed, i, k), CACHES[0], 0); });
     s.snaps = []; s.phase = 'plan'; s.converted = 0;
-    log(s, 'squad', 'PAUSE ' + (i + 1) + ': squad ' + (i + 1) + ' appears at the corp entries (' + squadTypes(i).map(function (t, k) { return t + '/' + TYPE_NAME[unitCt(s.seed, i, k)]; }).join(', ') + '). Three upgrade offers are on the table: pick one (or skip, or use the one reroll), move up to ' + movesLeft(s) + ' installations if you like, then Run. Next pause the corp enters at ' + (entriesAt(s.seed, i + 1).join(' and ') || 'nowhere (last squad)') + '.');
+    log(s, 'squad', 'PAUSE ' + (i + 1) + ': squad ' + (i + 1) + ' appears at the corp entries (' + squadTypes(i).map(function (t, k) { return t + '/' + TYPE_NAME[unitCt(s.seed, i, k)]; }).join(', ') + '). Three upgrade offers are on the table: pick one (or use the one reroll), move installations as often as you like, then Run. Next pause the corp enters at ' + (entriesAt(s.seed, i + 1).join(' and ') || 'nowhere (last squad)') + '.');
     spin(s, i);
   }
   function clone(s) { var c = JSON.parse(JSON.stringify(s, function (k, v) { return (k === 'snaps' || k === 'firedLog') ? undefined : v; })); c.snaps = []; c.log = []; c.firedLog = []; return c; }
@@ -319,17 +370,18 @@
   function undo(s) { if ((s.phase !== 'plan' && s.phase !== 'setup') || !s.snaps.length) return false; var keep = { log: s.log, spins: s.spins }, o = JSON.parse(s.snaps.pop()); for (var k in o) s[k] = o[k]; for (k in keep) s[k] = keep[k]; return true; }
   function liveUnits(s) { return s.units.filter(function (u) { return !u.atSite && !u.out && !u.broke; }); }
   /** The corp will meter: the remaining will of every unit still in the raid, plus the full will of the squads that have not entered yet. */
-  function willMeter(s) { var n = 0, i; s.units.forEach(function (u) { if (!u.out && !u.broke) n += u.will; }); for (i = s.squadNext; i < L.SQUAD_AT.length; i++) squadTypes(i).forEach(function (t) { n += L.WILL_UNIT[t]; }); return n; }
+  function willMeter(s) { var n = 0, i; s.units.forEach(function (u) { if (!u.out && !u.broke) n += u.will; }); for (i = s.squadNext; i < nWaves(); i++) squadTypes(i).forEach(function (t) { n += unitWill(s, t); }); return n; }
   /** The class of installation that beats corp unit type ct (x2) and the class it resists (x0.5). */
   function beaterClass(ct) { for (var k in BEATS) if (BEATS[k] === ct) return TYPE_CLASS[k]; return null; }
   function resistClass(ct) { return TYPE_CLASS[BEATS[ct]]; }
   function bump(s, cls, key, n) { s.rep[cls][key] += n; s.segRep[cls][key] += n; }
   /** One stall tick of one source on a unit: drain its will (amount already carries the x2 / x0.5), record the hit for the page, break it at 0. */
   function drain(s, u, op, amount, c) {
-    if (u.broke || u.out || amount <= 0) return; var cls = (op && s.cls[op]) || 'SAPPER', ev = null, k;
-    u.will = Math.max(0, u.will - amount); u.lastCls = cls; bump(s, cls, 'drain', amount); if (c > 1) bump(s, cls, 'x2', amount);
+    if (u.broke || u.out || amount <= 0) return; var cls = (op && s.cls[op]) || 'SAPPER', ev = null, k, ow = inOverwatch(s, u), bk = op && s.ops[op] !== undefined && s.ops[op] !== null ? s.bonus[s.ops[op]] : null, extra = 0;
+    if (ow) amount *= L.OW_HALF; if (bk === 'AMP') { extra = amount * L.BONUS_AMP; amount += extra; }
+    u.will = Math.max(0, u.will - amount); u.lastCls = cls; bump(s, cls, 'drain', amount); if (c > 1) bump(s, cls, 'x2', amount); if (extra) bump(s, cls, 'bonus', extra);
     for (k = 0; k < s.hits.length; k++) if (s.hits[k].op === op && s.hits[k].uid === u.id) ev = s.hits[k];
-    if (ev) ev.drain += amount; else { s.hits.push({ tick: s.tick, op: op, cls: cls, uid: u.id, drain: amount, c: c, seg: u.seg }); bump(s, cls, 'ticks', 1); }
+    if (ev) ev.drain += amount; else { s.hits.push({ tick: s.tick, op: op, cls: cls, uid: u.id, drain: amount, c: c, seg: u.seg, ow: ow, amp: bk === 'AMP' }); bump(s, cls, 'ticks', 1); }
     if (u.will <= 0) breakUnit(s, u);
   }
   /** At 0 will a unit breaks: it turns round on its street and walks back to where it came in (no kill). */
@@ -349,7 +401,7 @@
   function unitStatus(s, u) {
     if (u.broke) return { kind: 'BROKE', n: 0 };
     if (u.stop > 0) return { kind: u.jamStop ? 'JAMMED' : u.pinned ? 'PINNED' : 'STOPPED', n: u.stop };
-    if (u.seg !== null && s.blocks[u.seg] && u.prog >= segLen(s, u.seg)) return { kind: 'WALLED', n: Math.max(1, Math.ceil(blockRem(s, u.seg) / utBreach(u.type))) };
+    if (u.seg !== null && s.blocks[u.seg] && u.prog >= segLen(s, u.seg)) return { kind: 'WALLED', n: Math.max(1, Math.ceil(blockRem(s, u.seg) / breachOf(s, u.type))) };
     if (((s.slow || {})[u.id] || []).length || (u.virus && u.virus.t > 0)) return { kind: 'SLOWED', n: u.virus && u.virus.t > 0 ? u.virus.t : 0 };
     if (s.tick - u.spoofTick <= 3) return { kind: 'SPOOFED', n: 4 - (s.tick - u.spoofTick) };
     return null;
@@ -359,30 +411,24 @@
   // ---- setup ----
   /** Place one installation of a class on a free block rooftop (setup only). Returns '' or the refusal. */
   function place(s, b, cls) {
-    if (s.phase !== 'setup') return 'Installations are placed before the first pause (later they move).'; if (!(b >= 0 && b < NB)) return 'Pick a block rooftop.';
+    ensure(s); if (s.phase !== 'setup') return 'Installations are placed before the first pause (later they move).'; if (!validBlock(b)) return 'Pick a block rooftop that has streets round it.';
     if (OPR.indexOf(cls) < 0) return 'Pick a class.';
     for (var k in s.ops) if (s.ops[k] === b) return 'There is already an installation on that rooftop.';
     var id = s.insts.filter(function (i) { return s.cls[i] === cls && s.ops[i] === null; })[0]; if (!id) return 'All ' + s.levels[cls] + ' ' + cls + ' installations are placed (a class has as many as its operative\'s level).';
     snap(s); s.ops[id] = b; s.wallTarget[id] = null; refresh(s); return '';
   }
   /** Take the installation off a rooftop (setup only). */
-  function unplace(s, b) { if (s.phase !== 'setup') return 'Installations only come back at setup (later they move).'; var id = s.insts.filter(function (i) { return s.ops[i] === b; })[0]; if (!id) return 'Nothing there.'; snap(s); s.ops[id] = null; removeWalls(s, id); refresh(s); return ''; }
+  function unplace(s, b) { ensure(s); if (s.phase !== 'setup') return 'Installations only come back at setup (later they move).'; var id = s.insts.filter(function (i) { return s.ops[i] === b; })[0]; if (!id) return 'Nothing there.'; snap(s); s.ops[id] = null; removeWalls(s, id); refresh(s); return ''; }
   /** Leave setup: needs every installation placed. */
   function startRaid(s) {
-    if (s.phase !== 'setup') return 'Already started.'; var left = s.insts.filter(function (i) { return s.ops[i] === null; }).length; if (left) return 'Place ' + left + ' more installation' + (left > 1 ? 's' : '') + ' first.';
+    ensure(s); if (s.phase !== 'setup') return 'Already started.'; var left = s.insts.filter(function (i) { return s.ops[i] === null; }).length; if (left) return 'Place ' + left + ' more installation' + (left > 1 ? 's' : '') + ' first.';
     s.snaps = []; spawnSquad(s); return '';
   }
+  /** The corp commander can be changed at setup (the picker). Returns '' or the refusal. */
+  function setCommander(s, name) { if (s.phase !== 'setup') return 'The commander is chosen at setup.'; if (COMMANDERS.indexOf(name) < 0) return 'No such commander.'; s.cmd = name; refresh(s); return ''; }
 
-  // ---- the pause: the seats, the three offers, the corp buff ----
+  // ---- the pause: the three offers and the commander's rule ----
   function perm4(seed, pause, salt) { var a = TYPE_LETTERS.slice(), i; for (i = 3; i > 0; i--) { var j = Math.floor(hrand(seed, pause, 60 + i, salt) * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  var BUFF_POOL = CORE.filter(function (w) { return w !== 'LULL'; });
-  /** The corp buff that lands at pause i (0-based): one wedge of mock N's corp pool (the quiet wedge left out), seeded, never the same one twice in a row. Known one pause ahead. */
-  function buffAt(seed, i) {
-    if (i < 0 || i >= L.SQUAD_AT.length) return null;
-    var prev = i > 0 ? buffAt(seed, i - 1) : '', salt, w = BUFF_POOL[0];
-    for (salt = 0; salt < 30; salt++) { w = BUFF_POOL[Math.floor(hrand(seed, 800 + i, salt, 4) * BUFF_POOL.length)]; if (w !== prev) break; }
-    return w;
-  }
   /** The offers of pause `pause` (0..4), draw number rr (0 = the first, 1 = after the reroll): L.OFFERS operatives (a seeded subset), per operative one family from its deck with a rarity roll (never below the drawn card's own). Seeded by deal, pause and draw, never by what the player did. */
   function drawOffers(s, pause, rr) {
     var sd = s.spinSeed, ops = OPR.slice(), out = [], i, CUR = ['C', 'U', 'R'];
@@ -402,9 +448,14 @@
   function spin(s, pause) {
     var rec = { pause: pause, types: {}, offers: [], buff: '' };
     OPR.forEach(function (op) { s.rt[op] = CLASS_TYPE[op]; rec.types[op] = CLASS_TYPE[op]; });
-    s.decided = false; s.moved = 0; s.moveBonus = 0; s.core = buffAt(s.spinSeed, pause); s.offers = drawOffers(s, pause, 0);
-    refresh(s); rec.buff = s.core; rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card + ':' + o.type; }); s.spins.push(rec);
-    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.op + ', to the ' + TYPE_CLASS[o.type] + ' class)'; }).join(', ') + '. The corp buff of this pause: ' + coreLabel(s.core) + '.');
+    s.decided = false; s.offers = drawOffers(s, pause, 0);
+    refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card + ':' + o.type; }); s.spins.push(rec);
+    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.op + ', to the ' + TYPE_CLASS[o.type] + ' class)'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.');
+  }
+  /** What the commander does this pause, in words (for the log and the page). */
+  function cmdNote(s) {
+    if (s.cmd === 'LOCKDOWN') return s.lock + ' installations are offline for this wave'; if (s.cmd === 'OVERWATCH') return 'the helicopter watches the square at block row ' + s.ow.r + ', column ' + s.ow.c;
+    if (s.cmd === 'DECOY') return 'one of the drawn routes of the next squad is false'; return 'corp units break barricades x' + L.SIEGE_X + ' faster';
   }
   /** The offer that would be taken by default: the highest strength not at the stack cap, ties by id (bots' default policy and "Skip to next pause"). Null when none can be taken. */
   function autoPick(s) { var best = null; s.offers.forEach(function (o) { if (famCount(s, o.type, o.fam) >= L.FAM_CAP) return; if (!best || o.str > best.str) best = o; }); return best; }
@@ -421,10 +472,10 @@
     var c = CARDS[cardId], opn = op || OPR.filter(function (o) { return OPS[o].cls === c.cls; })[0];
     s.owned[type].push({ uid: ++s.puid, card: c.id, fam: c.fam, cls: c.cls, rar: c.rar, str: c.str, opn: opn, type: type, pause: Math.max(0, s.squadNext - 1) }); refresh(s);
   }
-  /** Skip the pick: no upgrade, but L.SKIP_MOVE extra installation moves this pause. */
+  /** Pass the pick. Only allowed when no offer on the table can be taken (every one is stacked to the cap); otherwise a pick is taken each pause. */
   function skip(s) {
-    if (s.phase !== 'plan') return 'Skipping is for the pause.'; if (s.decided) return 'You already chose this pause (Undo takes it back).';
-    snap(s); s.decided = true; s.pickedId = null; s.moveBonus += L.SKIP_MOVE; log(s, 'land', 'SKIP: no upgrade this pause, +' + L.SKIP_MOVE + ' installation move.'); return '';
+    if (s.phase !== 'plan') return 'Picks are for the pause.'; if (s.decided) return 'You already chose this pause (Undo takes it back).'; if (autoPick(s)) return 'Take one of the offers (a pick is taken each pause).';
+    snap(s); s.decided = true; s.pickedId = null; log(s, 'land', 'No offer can be taken (all stacked to the cap): nothing picked this pause.'); return '';
   }
   function rerollsLeft(s) { return L.REROLLS - s.rerolls; }
   /** Draw three new offers (once per raid). Returns '' or the refusal. */
@@ -433,14 +484,12 @@
     snap(s); s.rerolls++; s.offers = drawOffers(s, s.squadNext - 1, s.rerolls); s.spins[s.spins.length - 1].offers = s.offers.map(function (o) { return o.id + ':' + o.card + ':' + o.type; });
     log(s, 'nudge', 'REROLL: new offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.op + ', to ' + TYPE_CLASS[o.type] + ')'; }).join(', ') + '.'); return '';
   }
-  function movesLeft(s) { return Math.max(0, L.MOVES + s.moveBonus - s.moved); }
-  /** Move one installation to a free rooftop at a pause (L.MOVES per pause, one more after a skip). Its upgrades stay with its class; a SAPPER's barricade is rebuilt in its new zone. Returns '' or the refusal. */
+  /** Move one installation to a free rooftop, at setup and at every pause, as often as you like (free; Undo takes it back). Its upgrades stay with its class; a SAPPER's barricade is rebuilt in its new zone. Returns '' or the refusal. */
   function move(s, id, b) {
-    if (s.phase !== 'plan') return 'Installations move at a pause.'; if (!s.cls[id] || s.ops[id] === null) return 'Pick a placed installation.'; if (!(b >= 0 && b < NB)) return 'Pick a block rooftop.';
+    ensure(s); if (s.phase !== 'plan' && s.phase !== 'setup') return 'Installations move at setup and at a pause.'; if (!s.cls[id] || s.ops[id] === null) return 'Pick a placed installation.'; if (!validBlock(b)) return 'Pick a block rooftop that has streets round it.';
     if (s.ops[id] === b) return 'It already stands there.'; for (var k in s.ops) if (s.ops[k] === b) return 'There is already an installation on that rooftop.';
-    if (movesLeft(s) <= 0) return 'No move left this pause: spent.';
-    var from = s.ops[id]; snap(s); s.ops[id] = b; s.moved++; s.wallTarget[id] = null; removeWalls(s, id); refresh(s);
-    log(s, 'land', 'MOVE ' + id + ' (' + s.cls[id] + ') from rooftop ' + from + ' to ' + b + '.'); return '';
+    var from = s.ops[id]; snap(s); s.ops[id] = b; s.wallTarget[id] = null; removeWalls(s, id); refresh(s);
+    if (s.phase === 'plan') log(s, 'land', 'MOVE ' + id + ' (' + s.cls[id] + ') from rooftop ' + from + ' to ' + b + '.'); return '';
   }
   // ---- the SAPPER's wall ----
   function removeWalls(s, id) { Object.keys(s.blocks).forEach(function (sg) { if (s.blocks[sg].inst === id) delete s.blocks[sg]; }); }
@@ -458,7 +507,7 @@
   function plantWalls(s) {
     s.insts.forEach(function (id) {
       if (s.cls[id] !== 'SAPPER') return; if (s.ops[id] === null) { removeWalls(s, id); return; }
-      var have = wallsOf(s, id); if (have.some(function (sg) { return s.blocks[sg].dmg > 0; })) return;
+      var have = wallsOf(s, id); if (have.some(function (sg) { return s.blocks[sg].dmg > 0; })) return; if (s.off[id]) return; // an offline SAPPER (LOCKDOWN) raises no new barricade; one already standing stays
       removeWalls(s, id); var spec = wallSpec(s), tg = s.wallTarget[id]; if (!tg || mine(s, id).indexOf(tg) < 0 || s.blocks[tg]) tg = autoWall(s, id); if (!tg) return; s.wallTarget[id] = tg;
       var mk = function (sg) { var b = { dmg: 0, max: spec.hp, src: 'WALL', op: id, opn: 'SAPPER', type: 'D', inst: id, hidden: spec.hidden }; if (spec.virus) b.virus = spec.virus; s.blocks[sg] = b; delete s.broken[sg]; };
       mk(tg);
@@ -476,10 +525,15 @@
   function entSeed(s, i) { return s.entryAlt && i > s.entryKnown ? s.seed + s.entryAlt : s.seed; }
   /** The grease-pencil routes the corp nav walks from the entries and the barricades standing now: live units from where they are, plus the squad that enters at the next pause (at setup: squads 1 and 2). {squad, type, from, nodes}. No ETA and no outcome. */
   function squadRoutes(s) {
-    var out = [], seen = {}, i; if (s.phase === 'done') return out;
+    ensure(s); var out = [], seen = {}, i; if (s.phase === 'done') return out;
     liveUnits(s).forEach(function (u) { var from = u.seg !== null ? u.to : u.node, p = routeOf(s, from, u.type, u.tg); if (!p) return; var key = u.squad + ':' + u.type + ':' + p.join('-'); if (seen[key]) return; seen[key] = 1; out.push({ squad: u.squad, type: u.type, from: 'unit', nodes: p, uid: u.id }); });
     var last = s.phase === 'setup' ? 1 : s.squadNext;
-    for (i = s.phase === 'setup' ? 0 : s.squadNext; i <= last && i < L.SQUAD_AT.length; i++) entriesAt(entSeed(s, i), i).forEach(function (e) { var p = routeOf(s, e, 'PATROL', CACHES[0]); if (p) out.push({ squad: i + 1, type: 'PATROL', from: 'entry', nodes: p }); });
+    for (i = s.phase === 'setup' ? 0 : s.squadNext; i <= last && i < nWaves(); i++) entriesAt(entSeed(s, i), i).forEach(function (e) { var p = routeOf(s, e, 'PATROL', CACHES[0]); if (p) out.push({ squad: i + 1, type: 'PATROL', from: 'entry', nodes: p }); });
+    if (s.cmd === 'DECOY') { // the commander's false route: drawn exactly like the squad's real ones (no marking) until its wave has spawned, then shown crossed out for that one pause
+      var w = s.phase === 'setup' ? 0 : s.squadNext, rv = s.phase !== 'setup' && s.squadNext - 1 >= 0 && s.squadNext - 1 < nWaves() ? s.squadNext - 1 : -1;
+      if (w < nWaves()) { var de = decoyEntryAt(s.spinSeed, w), dp = routeOf(s, de, 'PATROL', CACHES[0]); if (dp) out.push({ squad: w + 1, type: 'PATROL', from: 'entry', nodes: dp }); }
+      if (rv >= 0) { var re = decoyEntryAt(s.spinSeed, rv), rp = routeOf(s, re, 'PATROL', CACHES[0]); if (rp) out.push({ squad: rv + 1, type: 'PATROL', from: 'entry', nodes: rp, fake: true }); }
+    }
     return out;
   }
   /** The HACKER's spoof: a unit about to enter a street of a HACKER's zone from a junction is sent down the other branch when that detour costs at most SPOOF_MAX ticks more. Returns the new route or null. */
@@ -492,20 +546,15 @@
     s.fired.push({ op: hk, fam: 'SPOOF', card: 'BASE', str: 0 }); s.firedLog.push({ tick: s.tick, op: hk, fam: 'SPOOF', card: 'BASE' }); s.acts.push({ op: hk, fam: 'SPOOF', segs: [nxt] });
     log(s, 'fire', label(s, hk) + ' [JACK] SPOOF: ' + u.type + ' #' + u.id + ' is sent down the other branch at node ' + u.node + ' instead of onto ' + nxt + '.'); return q;
   }
-  /** Test hook: put a corp buff on this pause. */
-  function forceCore(s, name) { if (CORE.indexOf(name) < 0) throw new Error('no core wedge ' + name); s.core = name; refresh(s); }
   /** Leave the pause: needs a pick or a skip. The corp's buff of this pause lands in its tray (and stacks); then the corp walks. Returns '' or the refusal. */
   function begin(s) {
-    if (s.phase !== 'plan') return ''; if (!s.decided) return 'Pick one of the three offers (or skip) before Run.'; refresh(s);
-    var cw = s.core, cn = coreName(cw), ct = coreType(cw), owned = [];
+    if (s.phase !== 'plan') return ''; if (!s.decided) return 'Pick one of the three offers before Run.'; refresh(s);
+    var owned = [];
     TYPE_LETTERS.forEach(function (t) { if (s.stack[t].length) owned.push(TYPE_CLASS[t] + ' ' + s.stack[t].map(function (w) { return w.fam + (w.n > 1 ? ' x' + w.n : '') + ' ' + w.str; }).join(', ')); });
     log(s, 'land', 'BUILD going into the run: ' + (owned.join('; ') || 'nothing yet') + '.');
     combosLive(s).forEach(function (j) { s.jackFired[j.kind] = (s.jackFired[j.kind] || 0) + 1; log(s, 'combo', 'COMBO LIVE ' + j.name + ' (' + j.fams.join(' + ') + ' on ' + j.segs.length + ' shared street' + (j.segs.length > 1 ? 's' : '') + '): ' + COMBO_BLURB[j.kind] + '.'); });
-    s.corpN[cn] = Math.min(L.CORP_MAX, (s.corpN[cn] || 0) + 1); if (cn === 'HACK') s.hackN[ct] = Math.min(L.CORP_MAX, (s.hackN[ct] || 0) + 1);
-    s.armor = (s.corpN.ARMOR || 0) > 0; s.rush = (s.corpN.RUSH || 0) > 0; s.sight = (s.corpN.SIGHT || 0) > 0; s.roundT0 = s.tick;
-    s.coreLog.push({ pause: s.squadNext - 1, wedge: cw, name: cn, type: ct, offline: Object.keys(s.off).length });
-    log(s, 'core', 'CORP BUFF lands: ' + coreLabel(cw) + ' (' + CORE_BLURB[cn] + ')' + (cn === 'HACK' || cn === 'EMP' ? '; offline: ' + (Object.keys(s.off).join(', ') || 'none') : '') + '.');
-    if (cn === 'REINFORCE') for (var e = 0; e < L.EXTRA_UNITS; e++) { var t2 = SQUAD_TYPES[(s.squadNext + e) % 3]; spawnUnit(s, t2, s.entries[e % s.entries.length], s.squadNext, dominant(s.seed), CACHES[0], 0); s.willMax += L.WILL_UNIT[t2]; log(s, 'core', 'REINFORCE: an extra ' + t2 + ' joins at the corp entries.'); }
+    s.roundT0 = s.tick; s.cmdLog = (s.cmdLog || []); s.cmdLog.push({ pause: s.squadNext - 1, cmd: s.cmd, lock: s.lock, ow: s.ow, offline: Object.keys(s.off).length });
+    log(s, 'core', 'COMMANDER ' + s.cmd + ': ' + CMD_INFO[s.cmd].rule + ' This run: ' + cmdNote(s) + (s.cmd === 'LOCKDOWN' ? ' (offline: ' + (Object.keys(s.off).join(', ') || 'none; FIREWALL shields them') + ')' : '') + '.');
     s.phase = 'run'; s.snaps = []; return '';
   }
   function minEta(s) { var best = null; liveUnits(s).forEach(function (u) { var t = unitEta(s, u); if (t !== null && (best === null || t < best)) best = t; }); return best; }
@@ -536,11 +585,10 @@
   function reach2(s, op) { var m = mine(s, op), out = m.slice(); m.forEach(function (sg) { adjacentSegs(sg).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }); return out; }
   /** SAPPER: the busiest street of its zone that has no barricade yet (a street used by nobody falls back to the first one). */
   function wallStreet(s, op) { var m = mine(s, op); return bestStreet(s, m, function (x) { return !s.blocks[x]; }, true) || m.slice().sort().filter(function (x) { return !s.blocks[x]; })[0] || null; }
-  function armorX(s) { return Math.pow(L.ARMOR_STEP, s.corpN.ARMOR || 0); }
-  /** The multiplier of an installation's wedge on a unit: the type counter (the installation's type vs the unit's type) times a FORCEd wedge's half times ARMOR. Counted for the recap. */
-  function tm(s, op, u, w) { var c = counter(s.itype[op], u.ct), o = w.opn; if (c > 1) s.segRec[o].dbl[u.id] = 1; else if (c < 1) s.segRec[o].half[u.id] = 1; return c * hw(w) * armorX(s); }
+    /** The multiplier of an installation's wedge on a unit: the type counter (the installation's type vs the unit's type) times a FORCEd wedge's half times ARMOR. Counted for the recap. */
+  function tm(s, op, u, w) { var c = counter(s.itype[op], u.ct), o = w.opn; if (c > 1) s.segRec[o].dbl[u.id] = 1; else if (c < 1) s.segRec[o].half[u.id] = 1; return c * hw(w); }
   /** What a barricade does to the unit that breaks it: x2 holds it twice as long (damage divided by the counter). */
-  function bf(s, u) { var b = s.blocks[u.seg]; if (!b || !b.opn) return 1; var c = counter(b.type, u.ct); if (c > 1) s.segRec[b.opn].dbl[u.id] = 1; else if (c < 1) s.segRec[b.opn].half[u.id] = 1; return c * armorX(s); }
+  function bf(s, u) { var b = s.blocks[u.seg]; if (!b || !b.opn) return 1; var c = counter(b.type, u.ct); if (c > 1) s.segRec[b.opn].dbl[u.id] = 1; else if (c < 1) s.segRec[b.opn].half[u.id] = 1; return c; }
   function raise(s, op, sg, max, src, extra) { var b = { dmg: 0, max: max, src: src, op: op, opn: (s.curW || s.landed[op]).opn, type: s.itype[op] }; for (var k in (extra || {})) b[k] = extra[k]; s.blocks[sg] = b; delete s.broken[sg]; credit(s, op, max); }
   var EFF = {};
   EFF['FOLLOW-UP'] = function (s, op, w, ctx) {
@@ -592,8 +640,8 @@
   };
   EFF.MEND = function (s, op, w) {
     var did = false, hold = {}; liveUnits(s).forEach(function (u) { if (u.seg !== null && u.prog >= segLen(s, u.seg)) hold[u.seg] = 1; });
-    reach2(s, op).forEach(function (sg) { var b = s.blocks[sg]; if (b && b.dmg > 0 && !hold[sg]) { var r = Math.min(b.dmg, L.FIX_REPAIR * armorX(s)); b.dmg -= r; credit(s, op, r); did = true; } });
-    if (onMine(s, op).length === 0) { s.scrubBonus += L.FIX_SCRUB * armorX(s); did = true; }
+    reach2(s, op).forEach(function (sg) { var b = s.blocks[sg]; if (b && b.dmg > 0 && !hold[sg]) { var r = Math.min(b.dmg, L.FIX_REPAIR * (s.bonus[s.ops[op]] === 'OVERCLOCK' ? 1 + L.BONUS_SPEED : 1)); b.dmg -= r; credit(s, op, r); did = true; } });
+    if (onMine(s, op).length === 0) { s.scrubBonus += L.FIX_SCRUB * (s.bonus[s.ops[op]] === 'OVERCLOCK' ? 1 + L.BONUS_SPEED : 1); did = true; }
     return did ? { segs: [], text: null, note: 'MEND: scrubs evidence while its streets are empty, repairs barricades nobody is breaking' } : null;
   };
   EFF.MARK = function (s, op, w, ctx) {
@@ -648,18 +696,14 @@
     comboFire(s, 'CHAINPIN', u.seg, 'C' + u.id + s.tick, 'the jammed ' + u.type + ' #' + u.id + ' is pinned the moment the jam ends (' + t + ' ticks).'); return true;
   }
   function evPer() { return L.EVIDENCE / CACHES.length; }
-  function scrubbedAt(s, tick) { return Math.min(evPer(), Math.floor(tick / L.SCRUB_N + s.scrubBonus + 1e-9)); }
+  function scrubbedAt(s, tick) { return Math.min(evPer(), Math.floor(tick / scrubN() + s.scrubBonus + 1e-9)); }
   function scrubbed(s) { return scrubbedAt(s, s.tick); }
   function finish(s, kind) {
     var res;
     if (kind === 'arrive') { var arr = Object.keys(s.cacheArr).map(function (k) { return s.cacheArr[k]; }), lost = arr.reduce(function (a, x) { return a + x.lost; }, 0); res = { kind: 'arrive', win: false, tick: s.tick, lost: lost }; }
     else res = { kind: kind, win: true, tick: s.tick, lost: 0 };
     s.result = res; s.phase = 'done'; closeSegment(s);
-    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick + '. ' + res.lost + ' evidence unscrubbed comes off integrity.' : 'WON by ' + WIN_KINDS[kind] + ' at tick ' + res.tick + ': ' + ({ hold: 'the scrub finished before the corp arrived.', rout: 'the corp will broke and the squads pulled back.', uplink: 'the command van burned and the raid was called off.' })[kind]);
-  }
-  function vanHit(s) {
-    var tot = 0, who = []; s.insts.forEach(function (op) { if (!acts(s, op) || mine(s, op).indexOf(s.van.seg) < 0) return; who.push(op); [baseWedge(s, op)].concat(s.stack[s.itype[op]]).forEach(function (w) { var d = (w.base ? L.UP_BASE : w.str) * (w.cls === 'HACKER' ? L.HACK_X : 1) * hw(w) * armorX(s); tot += d; s.curW = w; credit(s, op, d); s.curW = null; }); });
-    if (tot > 0) { s.van.hp = Math.max(0, s.van.hp - tot); if (!s.noted['van' + s.squadNext]) { s.noted['van' + s.squadNext] = 1; log(s, 'van', 'UPLINK: ' + who.join(', ') + ' hit the command van on ' + s.van.seg + ' (HACKER wedges x' + L.HACK_X + ').'); } s.acts.push({ op: who[0], fam: 'UPLINK', segs: [s.van.seg] }); }
+    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick + '. ' + res.lost + ' evidence unscrubbed comes off integrity.' : 'WON by ' + WIN_KINDS[kind] + ' at tick ' + res.tick + ': ' + ({ hold: 'the scrub finished before the corp arrived.', rout: 'the corp will broke and the squads pulled back.'})[kind]);
   }
   /** A slowed unit loses will for the slow it is under, once a tick per source, counter-weighted (a virus slow counts as the SAPPER's). */
   function slowDrain(s, u) {
@@ -667,30 +711,35 @@
     (s.slowSrc[u.id] || []).forEach(function (x) { if (u.broke) return; var e = slowOf(u, x.m), c = counter(s.itype[x.op], u.ct); drain(s, u, x.op, (1 - e) * L.WILL_TICK * c, c); });
     if (!u.broke && u.virus && u.virus.t > 0) { var c2 = counter('D', u.ct), e2 = slowOf(u, scaleSlow(L.SLOW[u.virus.n], c2)); drain(s, u, u.virus.op, (1 - e2) * L.WILL_TICK * c2, c2); }
   }
+  /** The drained share of the corp's total will (0..1), and the share ROUT needs for this layout's wave count. */
+  function drainedShare(s) { return s.willMax > 0 ? 1 - willMeter(s) / s.willMax : 0; }
+  function routNeed() { return L.ROUT_DRAIN[nWaves()] !== undefined ? L.ROUT_DRAIN[nWaves()] : 0.85; }
+  function routReady(s) { return drainedShare(s) + 1e-9 >= routNeed(); }
   function step(s) {
-    if (s.phase !== 'run') return;
+    ensure(s); if (s.phase !== 'run') return;
     s.tick++; s.fired = []; s.acts = []; s.slow = {}; s.slowSrc = {}; s.hits = [];
-    var stalledNow = {}, ctx = { thr: {} }, noted = s.noted = s.noted || {}, stallSum = 0, drainBy = {}, drains = [], refl = {}, rush = 1 + L.RUSH_STEP * (s.corpN.RUSH || 0);
+    var stalledNow = {}, ctx = { thr: {} }, noted = s.noted = s.noted || {}, stallSum = 0, drainBy = {}, drains = [], refl = {};
     var plan = function (u) { if (!u.atSite && !u.out && !u.broke && u.seg === null) { var p = routeOf(s, u.node, u.type, u.tg), sp = spoofRoute(s, u, p); if (sp) p = sp; u.seg = segBetween(u.node, p[1]); u.to = p[1]; u.prog = 0; u.stall = 0; } };
     s.units.forEach(function (u) { if (u.broke && !u.out) retreat(s, u); });
     s.units.forEach(plan);
     s.insts.forEach(function (op) {
       Object.keys(s.cd[op]).forEach(function (k) { if (s.cd[op][k] > 0) s.cd[op][k]--; });
+      var before = {}, oc = acts(s, op) && s.bonus[s.ops[op]] === 'OVERCLOCK'; Object.keys(s.cd[op]).forEach(function (k) { before[k] = s.cd[op][k]; });
       if (!acts(s, op)) return;
       [baseWedge(s, op)].concat(s.stack[s.itype[op]]).forEach(function (w) { s.curW = w; var res = EFF[w.fam](s, op, w, ctx); if (!res) return;
       s.fired.push({ op: op, fam: w.fam, card: w.card, str: w.str }); s.firedLog.push({ tick: s.tick, op: op, fam: w.fam, card: w.card }); s.acts.push({ op: op, fam: w.fam, segs: res.segs });
+      if (oc) Object.keys(s.cd[op]).forEach(function (k) { if (s.cd[op][k] > (before[k] || 0)) s.cd[op][k] = Math.max(1, Math.round(s.cd[op][k] * (1 - L.BONUS_SPEED))); });
       var nk = op + w.fam + pauseKey(s);
       if (res.text) log(s, 'fire', label(s, op) + ' [' + w.card + ', ' + w.fam + ' ' + w.str + '] ' + res.text + '.'); else if (res.note && !noted[nk]) { noted[nk] = 1; log(s, 'fire', label(s, op) + ' [' + w.card + ', ' + w.fam + ' ' + w.str + '] ' + res.note + '.'); }
       }); s.curW = null;
     });
     s.insts.forEach(function (op) {
       if (!acts(s, op)) return; s.stack[s.itype[op]].forEach(function (w) {
-      if (w.fam === 'REFLECT') mine(s, op).forEach(function (sg) { var rec = L.REFLECT_REC[w.str] * hw(w) * armorX(s); if (!refl[sg] || rec > refl[sg].rec) refl[sg] = { rec: rec, op: op, w: w }; });
+      if (w.fam === 'REFLECT') mine(s, op).forEach(function (sg) { var rec = L.REFLECT_REC[w.str] * hw(w); if (!refl[sg] || rec > refl[sg].rec) refl[sg] = { rec: rec, op: op, w: w }; });
       else if (w.fam === 'DRAIN') { var dk = op + '#' + w.uid; drains.push({ key: dk, op: op, w: w }); drainBy[dk] = {}; }
       });
     });
     var inDrain = function (u) { drains.forEach(function (d) { if (mine(s, d.op).indexOf(u.seg) >= 0) drainBy[d.key][u.id] = 1; }); };
-    vanHit(s);
     s.units.forEach(function (u) {
       plan(u); if (u.atSite || u.out || u.broke) return;
       if (u.mark > 0) u.mark--; if (u.virus && u.virus.t > 0) u.virus.t--; if (u.hotTick !== s.tick) { u.hot = 0; u.hotSeg = null; }
@@ -700,12 +749,12 @@
         var m = 1; (s.slow[u.id] || []).forEach(function (x) { m *= slowOf(u, x); });
         if (u.virus && u.virus.t > 0) { var vm = slowOf(u, scaleSlow(L.SLOW[u.virus.n], counter('D', u.ct))); m *= vm; credit(s, 'SAPPER', 1 - vm); }
         slowDrain(s, u); if (u.broke) return;
-        stallSum += Math.max(0, 1 - m); u.prog = Math.min(len, u.prog + utRate(u.type) * m * rush);
+        stallSum += Math.max(0, 1 - m); u.prog = Math.min(len, u.prog + utRate(u.type) * m);
       }
       if (u.prog >= len) {
         if (s.blocks[u.seg]) {
           var hm = 1; (s.slow[u.id] || []).forEach(function (x) { hm *= slowOf(u, x); });
-          stalledNow[u.seg] = (stalledNow[u.seg] || 0) + utBreach(u.type) * hm * rush / bf(s, u); u.stall++; stallSum += 1; inDrain(u); slowDrain(s, u); if (u.broke) return; var wb = s.blocks[u.seg], wc = counter('D', u.ct); drain(s, u, wb.inst || wb.op, L.WILL_TICK * wc, wc); if (u.broke) return;
+          stalledNow[u.seg] = (stalledNow[u.seg] || 0) + breachOf(s, u.type) * hm / bf(s, u); u.stall++; stallSum += 1; inDrain(u); slowDrain(s, u); if (u.broke) return; var wb = s.blocks[u.seg], wc = counter('D', u.ct); drain(s, u, wb.inst || wb.op, L.WILL_TICK * wc, wc); if (u.broke) return;
           if (u.stall === 1) { log(s, 'stall', u.type + ' #' + u.id + ' stops at the barricade on ' + u.seg + ' (' + blockRem(s, u.seg) + ' ticks to break).'); if (ghosted(s, u.seg)) comboFire(s, 'GHOST', u.seg, 'G' + u.seg + pauseKey(s), 'the barricade on ' + u.seg + ' is spoofed: the corp nav walked into it.'); }
         } else { u.node = u.to; u.seg = null; u.to = null; if (u.node === (u.tg === undefined ? CACHES[0] : u.tg)) { u.tg = u.node; u.atSite = true; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; }
           if (!s.cacheArr[u.tg]) s.cacheArr[u.tg] = { tick: s.tick, lost: evPer() - scrubbedAt(s, s.tick), by: u.type + ' #' + u.id }; } }
@@ -723,16 +772,15 @@
           if (b.virus) liveUnits(s).forEach(function (u) { if (u.seg === sg && u.prog >= segLen(s, sg)) { u.virus = { t: L.VIRUS_TICKS, n: b.virus, op: b.inst }; log(s, 'virus', u.type + ' #' + u.id + ' leaves the VIRUS barricade infected.'); } }); }
       }
     });
-    drains.forEach(function (d) { var op = d.op, dn = Object.keys(drainBy[d.key]).length, w = d.w; if (dn > 0) { s.scrubBonus += dn * w.str * hw(w) * armorX(s) * L.DRAIN_EV; s.fired.push({ op: op, fam: 'DRAIN', card: w.card, str: w.str }); s.firedLog.push({ tick: s.tick, op: op, fam: 'DRAIN', card: w.card }); s.acts.push({ op: op, fam: 'DRAIN', segs: [] });
+    drains.forEach(function (d) { var op = d.op, dn = Object.keys(drainBy[d.key]).length, w = d.w; if (dn > 0) { s.scrubBonus += dn * w.str * hw(w) * L.DRAIN_EV; s.fired.push({ op: op, fam: 'DRAIN', card: w.card, str: w.str }); s.firedLog.push({ tick: s.tick, op: op, fam: 'DRAIN', card: w.card }); s.acts.push({ op: op, fam: 'DRAIN', segs: [] });
       var nk2 = 'DRAIN' + op + pauseKey(s); if (!noted[nk2]) { noted[nk2] = 1; log(s, 'fire', label(s, op) + ' [' + w.card + ', DRAIN ' + w.str + '] every tick of stall dealt in its zone scrubs evidence faster.'); } } });
     s.stallTotal += stallSum; s.will = willMeter(s);
     if (scrubbed(s) >= L.EVIDENCE) return finish(s, 'hold');
     if (Object.keys(s.cacheArr).length >= CACHES.length) return finish(s, 'arrive');
-    if (s.van.hp <= 0) return finish(s, 'uplink');
-    if (s.will <= L.ROUT_LEFT * s.willMax) return finish(s, 'rout');
+    if (s.squadNext >= nWaves() && routReady(s)) return finish(s, 'rout');
     if (s.tick >= L.MAX_T) return finish(s, 'hold');
-    if (s.squadNext < L.SQUAD_AT.length && s.tick >= L.SQUAD_AT[s.squadNext]) return spawnSquad(s);
-    if (!liveUnits(s).length && s.squadNext >= L.SQUAD_AT.length) return finish(s, 'rout');
+    if (s.squadNext < nWaves() && s.tick >= waveAt(s.squadNext)) return spawnSquad(s);
+    if (!liveUnits(s).length && s.squadNext >= nWaves()) return finish(s, 'rout');
   }
   /** Leave the pause and run until the next squad appears or the raid ends. */
   function resume(s) { if (s.phase === 'plan') { if (!s.decided) { var a = autoPick(s); if (a) pick(s, a.id); else skip(s); } begin(s); } var g = 0; while (s.phase === 'run' && g++ < 2000) step(s); }
@@ -740,8 +788,8 @@
   function outcome(s) { var c = clone(s); if (c.phase === 'setup') { var r = startRaid(c); if (r) return null; } while (c.phase !== 'done') resume(c); return c.result; }
   /** The raid played from a script: {setup: [[block, class], ...], pauses: [{pick: 0..2 (offer index), skip: true, reroll: true, moves: [[id, block], ...], walls: [[id, seg], ...]}, ...]}. A pause with none of these takes the default pick. */
   function playScript(seed, script, decks, opts) {
-    var s = newRaid(seed, decks, opts), i = 0; (script.setup || []).forEach(function (x) { place(s, x[0], x[1]); }); startRaid(s);
-    while (s.phase !== 'done') { var st = (script.pauses || [])[i++] || {}; if (st.reroll) reroll(s); if (st.skip) skip(s); else if (st.pick !== undefined && s.offers[st.pick]) pick(s, s.offers[st.pick].id); (st.moves || []).forEach(function (m) { move(s, m[0], m[1]); }); (st.walls || []).forEach(function (m) { setWall(s, m[0], m[1]); }); resume(s); }
+    var s = newRaid(seed, decks, opts), i = 0; (script.setup || []).forEach(function (x) { place(s, x[0], x[1]); }); (script.setupMoves || []).forEach(function (m) { move(s, m[0], m[1]); }); startRaid(s);
+    while (s.phase !== 'done') { var st = (script.pauses || [])[i++] || {}; if (st.reroll) reroll(s); if (st.pick !== undefined && s.offers[st.pick]) pick(s, s.offers[st.pick].id); (st.moves || []).forEach(function (m) { move(s, m[0], m[1]); }); (st.walls || []).forEach(function (m) { setWall(s, m[0], m[1]); }); resume(s); }
     return s;
   }
   function segInfo(s, sg) { var b = s.blocks[sg]; return { block: blockRem(s, sg), hidden: !!(b && b.hidden), src: b ? b.src : '', broken: !!s.broken[sg], alley: SEGBY[sg].alley, combo: s.comboAt[sg] && s.tick - s.comboAt[sg].tick <= 2 ? s.comboAt[sg].name : '' }; }
@@ -767,13 +815,17 @@
   /** Chance that a drawn deck card is of a family (what thinning changes). */
   function odds(deck, fam) { var n = 0; deck.forEach(function (id) { if (CARDS[id].fam === fam) n++; }); return n / deck.length; }
 
-  var API = { LEVERS: L, BASE_L: BASE_L, R: R, SITE: SITE, NB: NB, NBC: NBC, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, RIVER_ROW: RIVER_ROW, BRIDGES: BRIDGES, OPR: OPR, OPS: OPS, UT: UT, SQUAD_TYPES: SQUAD_TYPES,
-    TYPE_NAME: TYPE_NAME, TYPE_LETTERS: TYPE_LETTERS, BEATS: BEATS, FAMILIES: FAMILIES, FAMILY_ORDER: FAMILY_ORDER, CARDS: CARDS, CARD_LIST: CARD_LIST, STARTER: STARTER, COMBOS: COMBOS, COMBO_PAIRS: COMBO_PAIRS, COMBO_BLURB: COMBO_BLURB, EFF: EFF, CORE: CORE, CORE_BLURB: CORE_BLURB, WIN_KINDS: WIN_KINDS,
-    SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS,
-    squadType: squadType, squadTypes: squadTypes, briefing: briefing, counter: counter, dominant: dominant, unitCt: unitCt, coreName: coreName, coreType: coreType, coreLabel: coreLabel,
-    totalLevels: totalLevels, starterDecks: starterDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move, movesLeft: movesLeft, setWall: setWall, wallsOf: wallsOf, plantWalls: plantWalls, squadRoutes: squadRoutes, spoofRoute: spoofRoute, baseWedge: baseWedge, squadSize: squadSize, CLASS_TYPE: CLASS_TYPE, TYPE_CLASS: TYPE_CLASS, BASEFAM: BASEFAM, BASE_BLURB: BASE_BLURB, spin: spin, entriesAt: entriesAt, buffAt: buffAt, drawOffers: drawOffers, autoPick: autoPick, pick: pick, skip: skip, reroll: reroll, rerollsLeft: rerollsLeft, give: give, famCount: famCount, hasFam: hasFam, rebuild: rebuild, combosLive: combosLive, liveCombos: liveCombos, comboStreets: comboStreets, comboStatus: comboStatus, densest2x2: densest2x2, COMBO_SIG: COMBO_SIG, RANK: RANK, begin: begin, step: step, resume: resume, outcome: outcome, playScript: playScript,
-    forceCore: forceCore, refresh: refresh, ringOfType: ringOfType, placed: placed, mine: mine, zoneOf: zoneOf, shared: shared, acts: acts, comboOn: comboOn, shielded: shielded, hackPart: hackPart,
+  var API = {
+    LEVERS: L, BASE_L: BASE_L, OPR: OPR, OPS: OPS, UT: UT, SQUAD_TYPES: SQUAD_TYPES, TYPE_NAME: TYPE_NAME, TYPE_LETTERS: TYPE_LETTERS, BEATS: BEATS, FAMILIES: FAMILIES, FAMILY_ORDER: FAMILY_ORDER, CARDS: CARDS, CARD_LIST: CARD_LIST, STARTER: STARTER, COMBOS: COMBOS, COMBO_PAIRS: COMBO_PAIRS, COMBO_BLURB: COMBO_BLURB, EFF: EFF, WIN_KINDS: WIN_KINDS,
+    SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, BRIDGES: BRIDGES,
+    LAYOUT_NAMES: LAYOUT_NAMES, LAYOUT_DEFS: LAYOUT_DEFS, COMMANDERS: COMMANDERS, CMD_INFO: CMD_INFO, BONUS_INFO: BONUS_INFO,
+    useLayout: useLayout, nWaves: nWaves, waveAt: waveAt, scrubN: scrubN, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntryAt: decoyEntryAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote, breachOf: breachOf, drainedShare: drainedShare, unitWill: unitWill, routNeed: routNeed, routReady: routReady, curPause: curPause,
+    squadType: squadType, squadTypes: squadTypes, briefing: briefing, counter: counter, dominant: dominant, unitCt: unitCt,
+    totalLevels: totalLevels, starterDecks: starterDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move, setWall: setWall, wallsOf: wallsOf, plantWalls: plantWalls, squadRoutes: squadRoutes, spoofRoute: spoofRoute, baseWedge: baseWedge, squadSize: squadSize, CLASS_TYPE: CLASS_TYPE, TYPE_CLASS: TYPE_CLASS, BASEFAM: BASEFAM, BASE_BLURB: BASE_BLURB, spin: spin, entriesAt: entriesAt, drawOffers: drawOffers, autoPick: autoPick, pick: pick, skip: skip, reroll: reroll, rerollsLeft: rerollsLeft, give: give, famCount: famCount, hasFam: hasFam, rebuild: rebuild, combosLive: combosLive, liveCombos: liveCombos, comboStreets: comboStreets, comboStatus: comboStatus, densest2x2: densest2x2, COMBO_SIG: COMBO_SIG, RANK: RANK, begin: begin, step: step, resume: resume, outcome: outcome, playScript: playScript,
+    refresh: refresh, ringOfType: ringOfType, placed: placed, mine: mine, zoneOf: zoneOf, shared: shared, acts: acts, comboOn: comboOn, shielded: shielded,
     route: route, routeOf: routeOf, routeTicks: routeTicks, liveUnits: liveUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, nid: nid, nrc: nrc, segInfo: segInfo, scrubbed: scrubbed, scrubbedAt: scrubbedAt, evPer: evPer, utRate: utRate, utBreach: utBreach, segLen: segLen, blockRem: blockRem, ghosted: ghosted,
-    willMeter: willMeter, beaterClass: beaterClass, resistClass: resistClass, unitStatus: unitStatus, minEta: minEta, unitEta: unitEta, unitTicks: function (s) { return liveUnits(s).map(function (u) { return { type: u.type, ticks: unitEta(s, u) }; }); }, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, vanSeg: vanSeg, onMine: onMine, closeSegment: closeSegment, genDistrict: genDistrict };
+    willMeter: willMeter, beaterClass: beaterClass, resistClass: resistClass, unitStatus: unitStatus, minEta: minEta, unitEta: unitEta, unitTicks: function (s) { return liveUnits(s).map(function (u) { return { type: u.type, ticks: unitEta(s, u) }; }); }, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, onMine: onMine, closeSegment: closeSegment, genDistrict: genDistrict };
+  // the layout-dependent numbers are live (they change when another layout becomes current)
+  ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;
 })(typeof window !== 'undefined' ? window : this);
