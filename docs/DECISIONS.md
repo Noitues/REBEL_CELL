@@ -20693,3 +20693,6 @@ Built per MOCKS.md "Mock P round 4" (tools/proto_web/raid_mock_class/). One win:
 - Retuned: FIX_SCRUB 0.03 to 0.01, WILL_UNIT 8/9/12 to 11/12/17, RATE 5 to 5.5, DRAIN_EV 0.02 to 0.03, PLAZA waves 0/10/20 to 0/12/24.
 - Numbers (24 deals x 12 cells): random 10%, greedy 47%, smart 94%; no picks greedy 19%; levels 1/2/3 greedy 12/47/70%.
 - node_api.js added: the API critics play through (README "Playing from node").
+- Mock P round 4 critics run (2026-12-15): three fresh expert critics (tower defense, roguelike deckbuilder,
+  autobattler) played round 4 through node_api.js only; summary and a 7-item decision sheet in
+  docs/design/raid_breach/CRITICS_P4.md (reviews in D:/rc_tmp/critics_p4/). Awaiting the designer's decisions.
