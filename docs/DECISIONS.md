@@ -20767,3 +20767,6 @@ Bench (bal.js 24 deals x 12 cells): Labyrinth 43% (NAV 20%), Glacier 35% (SPRINT
 
 ### 2026-12-16: Raid mock P round 6b (balance pass) on the artifact
 Merged 578d8c80e; artifact version 1797455447-52c0. All designer targets met on bal.js 24: archetypes 39-57% (spread 17), counter drops 26-34, smart 78% wins with 0.60 mean integrity lost per raid; no-picks greedy 9% (thin margin). Browser check: labels fan out, no console errors.
+
+### 2026-12-16: Raid mock P round 6b critics run
+Designer: "run the critics on round 6b". Three fresh critics (tower defense, deckbuilder, autobattler); fun 6 / 6 / 5. Summary and 7-item decision sheet: docs/design/raid_breach/CRITICS_P6.md. Reviews: D:/rc_tmp/critics_p6/c1|c2|c3/REVIEW.md.
