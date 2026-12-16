@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock P round 5: Class Installations</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock P round 6: Build Axes, Morale, Signs</title>
 <style>
   body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
   #wrap { padding: 10px; max-width: 1700px; margin: 0 auto; }
@@ -66,9 +66,9 @@
 </div>
 <script src="class_sim.js"></script>
 <script>
-var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, holding = null, layoutPick = null, cmdPick = null, selType = 'SAPPER', msg = '', msgBad = false, speed = 320, timer = null, tipTimer = null, planRoutes = null;
+var CELL = 100, PAD = 60, GA = RG, LV = RG.LEVERS, raid = null, seed = 0, selInst = null, holding = null, layoutPick = null, cmdPick = null, selType = 'SAPPER', msg = '', msgBad = false, speed = 320, timer = null, tipTimer = null, planRoutes = null, selNode = null;
 var decks = null, draft = null, round = 0, anim = null;
-var UCOL = { PATROL: '#ffb347', SCOUT: '#5fe3ff', BREACHER: '#ff6b6b' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
+var UCOL = { PATROL: '#ffb347', NAV: '#5fe3ff', SPRINTER: '#a6ff6b', BREACHER: '#ff6b6b', HARDENED: '#e0e6f0', DISCIPLINED: '#ff8cf0', FORENSICS: '#c9b6ff' }, OCOL = { A: '#ff7a5c', D: '#5cb0ff', H: '#6fe08a', S: '#c58cff' };
 var RV = { W: 120, HEAD: 110, ROW: 100 };
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function say(t, bad) { msg = t; msgBad = !!bad; }
@@ -76,7 +76,7 @@ function bsize() { return PAD * 2 + CELL * (GA.R - 1); }
 function nx(n) { return PAD + (n % GA.R) * CELL; } function ny(n) { return PAD + Math.floor(n / GA.R) * CELL; }
 function stopTimer() { if (timer !== null) { clearInterval(timer); timer = null; } }
 function mkRaid() { return GA.newRaid(seed, decks, { layout: layoutPick || undefined, commander: cmdPick || undefined }); }
-function newGame() { stopTimer(); seed = (seed % 12) + 1; decks = GA.starterDecks(); round = 0; draft = null; planRoutes = null; anim = null; layoutPick = null; cmdPick = null; raid = mkRaid(); selInst = null; holding = null; say('New raid, deal ' + seed + ': the ' + raid.layout + ' map, commander ' + raid.cmd + '. SETUP: the corp routes are drawn. Pick a class and click rooftops for the ' + raid.n + ' installations (a class has as many as its operative\'s level), and move them as often as you like. A SAPPER walls the street you aim it at. Then Start.'); render(); }
+function newGame() { stopTimer(); selNode = null; seed = (seed % 12) + 1; decks = GA.starterDecks(); round = 0; draft = null; planRoutes = null; anim = null; layoutPick = null; cmdPick = null; raid = mkRaid(); selInst = null; holding = null; say('New raid, deal ' + seed + ': the ' + raid.layout + ' map, commander ' + raid.cmd + '. SETUP: the corp routes are drawn. Pick a class and click rooftops for the ' + raid.n + ' installations (a class has as many as its operative\'s level), and move them as often as you like. A SAPPER walls the street you aim it at. Then Start.'); render(); }
 function raidAgain() { if (!decks) return; stopTimer(); round++; draft = null; planRoutes = null; anim = null; raid = mkRaid(); selInst = null; holding = null; say('Raid again: the same deal ' + seed + ' (' + raid.layout + ', ' + raid.cmd + ') with your changed decks. Place the installations, then Start.'); render(); }
 /** Setup picker: another map layout (starts the setup again on the same deal). */
 function setLayout(name) { if (raid.phase !== 'setup') { say('The map is chosen at setup.', true); render(); return; } layoutPick = name; cmdPick = raid.cmd; raid = mkRaid(); selInst = null; holding = null; say(name + ': ' + GA.LAYOUT_DEFS[name].blurb + '. Place the installations again.'); render(); }
@@ -92,25 +92,21 @@ function typeShape(ct, x, y, r) {
   if (ct === 'H') return '<path ' + a + ' d="M' + (x - r * 0.35) + ',' + (y - r) + ' h' + (r * 0.7) + ' v' + (r * 0.65) + ' h' + (r * 0.65) + ' v' + (r * 0.7) + ' h' + (-r * 0.65) + ' v' + (r * 0.65) + ' h' + (-r * 0.7) + ' v' + (-r * 0.65) + ' h' + (-r * 0.65) + ' v' + (-r * 0.7) + ' h' + (r * 0.65) + ' z"/>';
   return '<polygon ' + a + ' points="' + x + ',' + (y - r) + ' ' + (x + r) + ',' + y + ' ' + x + ',' + (y + r) + ' ' + (x - r) + ',' + y + '"/>';
 }
-function counterText() { return GA.OPR.map(function (c) { var t = GA.CLASS_TYPE[c], weak = GA.TYPE_LETTERS.filter(function (u) { return GA.BEATS[u] === t; })[0]; return '<b style="color:' + OCOL[t] + '">' + c + '</b> x2 on ' + GA.TYPE_NAME[GA.BEATS[t]] + ' units, x0.5 on ' + GA.TYPE_NAME[weak]; }).join('; '); }
-function beaterType(ct) { return GA.CLASS_TYPE[GA.beaterClass(ct)]; }
-function tchip(ct) { return '<span class="tchip" style="background:' + OCOL[ct] + '">' + GA.TYPE_NAME[ct] + '</span>'; }
+function tchip(k) { return '<span class="tchip" style="background:' + UCOL[k] + '" title="' + esc(GA.KIND_BLURB[k]) + '">' + k + '</span>'; }
 function typeIcon(ct, sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" style="display:inline-block;vertical-align:middle">' + typeShape(ct, sz / 2, sz / 2, sz * 0.4) + '</svg>'; }
-function pips(t, n) { var h = '', k, st = raid.stack[t]; for (k = 0; k < LV.STACK_MAX; k++) h += '<span class="pip' + (k < st.length ? ' on' : '') + '" style="--c:' + OCOL[t] + '" title="' + (k < st.length ? esc(st[k].card + ' (' + st[k].fam + ' ' + st[k].str + ')') : 'empty upgrade slot') + '"></span>'; return h; }
-
 // ---- meters: burn progress and stats only: no projection of either side (the corp side is only a distance in streets) ----
 function drawMeters() {
-  var EV = GA.evPer(), prog = GA.burnProgress(raid), waves = GA.waveTicks(), last = waves[waves.length - 1], h = '', lead = raid.phase === 'plan' || raid.phase === 'run' ? GA.leadUnit(raid) : null;
+  var EV = GA.evPer(), prog = GA.burnProgress(raid), waves = GA.waveTicks(), last = waves[waves.length - 1], h = '', live = raid.phase === 'plan' || raid.phase === 'run', lead = live ? GA.leadUnit(raid) : null;
   var span = Math.max(last, raid.tick) * 1.06 + 2, pos = function (t) { return Math.round(1000 * Math.min(1, t / span)) / 10; };
-  function bar(name, frac, col, txt, near) { return '<div class="meter' + (near && raid.phase !== 'done' ? ' pulse' : '') + '"><b>' + name + '</b><div class="bar" style="position:relative"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, frac))) + '%;background:' + col + '"></i></div><span>' + txt + '</span></div>'; }
-  h += bar('BURN: all the evidence', prog / EV, '#2f9a62', Math.floor(prog + 1e-9) + '/' + EV + ' burned', prog / EV >= 0.8);
-  // the race: wave marks, now, and the lead corp unit's unhindered arrival (a raw clock of the corp side). Nothing here predicts the burn.
+  // the burn bar: progress so far and the static 75% mark where the final push launches if it has not yet (no projection of when the burn ends)
+  var fr = Math.max(0, Math.min(1, prog / EV)), pm = Math.round(100 * LV.PUSH_AT);
+  h += '<div class="meter' + (fr >= 0.8 && raid.phase !== 'done' ? ' pulse' : '') + '"><b>BURN: all the evidence</b><div class="bar" style="position:relative;overflow:visible"><i style="width:' + Math.round(100 * fr) + '%;background:#2f9a62"></i><u class="pushmark" title="the final push launches when the burn reaches ' + pm + '% (or at its own tick, whichever comes first)" style="position:absolute;left:' + pm + '%;top:-4px;height:20px;border-left:3px solid #ff3b6b"></u><em style="position:absolute;left:' + pm + '%;top:-16px;font-size:10px;font-style:normal;color:#ff9d9d;transform:translateX(-50%);white-space:nowrap">' + pm + '% FINAL PUSH</em></div><span>' + Math.floor(prog + 1e-9) + '/' + EV + ' burned</span></div>';
   var tl = '<div class="timeline" title="ticks 0 to ' + Math.round(span) + '">';
-  waves.forEach(function (w, i) { tl += '<u class="wavemark" style="left:' + pos(w) + '%" title="wave ' + (i + 1) + ' spawns at tick ' + w + '"></u><em class="wavelab" style="left:' + pos(w) + '%">W' + (i + 1) + ' t' + w + (i === waves.length - 1 && waves.length > 1 ? ' FINAL PUSH' : '') + '</em>'; });
+  waves.forEach(function (w, i) { tl += '<u class="wavemark" style="left:' + pos(w) + '%" title="squad ' + (i + 1) + ' at tick ' + w + '"></u><em class="wavelab" style="left:' + pos(w) + '%">S' + (i + 1) + ' t' + w + (i === waves.length - 1 && waves.length > 1 ? ' FINAL PUSH (or at ' + pm + '% burned)' : '') + '</em>'; });
   if (raid.phase !== 'done') tl += '<u class="nowmark" style="left:' + pos(raid.tick) + '%" title="now: tick ' + raid.tick + '"></u>';
   tl += '</div>';
-  var rate = GA.burnRate(raid), clock = 1 / GA.scrubN();
-  h += '<div class="race">' + tl + '<small>' + (raid.phase === 'done' ? (raid.result.win ? 'Burn finished at tick ' + raid.result.tick + '.' : 'The corp arrived at tick ' + raid.result.tick + ' before the burn finished.') : 'Burn rate now: ' + (rate * 10).toFixed(2) + ' evidence per 10 ticks (the clock alone: ' + (clock * 10).toFixed(2) + '; the rest comes from upgrades working right now). ' + (lead ? 'Lead corp unit (outlined on the map, the fewest streets left): ' + lead.streets + ' street' + (lead.streets === 1 ? '' : 's') + ' to the site. ' : '') + 'Win = the burn finishes before any unit reaches the site.') + '</small></div>';
+  h += '<div class="race">' + tl + '<small>' + (raid.phase === 'done' ? (raid.result.win ? 'Burn finished at tick ' + raid.result.tick + '.' : 'The corp arrived at tick ' + raid.result.tick + ' before the burn finished.') : (lead ? 'LEAD corp unit (outlined on the map, shortest walk left): ' + distText(lead) + ' to the site. ' : '') + 'Win = the burn finishes before any unit reaches the site.' + (raid.pushAt !== null && raid.pushAt !== undefined ? ' The final push launched early at tick ' + raid.pushAt + ' (the burn passed ' + pm + '%).' : '')) + '</small></div>';
+  if (live) { var ps = GA.pauseSummary(raid); h += '<div id="summary" style="font-size:12px;margin:2px 0 4px"><b>Every live unit, nearest first:</b> ' + (ps.length ? ps.map(function (x) { return '<span class="chip" style="border-color:' + UCOL[x.kind] + '" onmouseover="tipUnit(' + x.uid + ')">' + x.kind.charAt(0) + x.uid + ' ' + (x.streets === null ? 'no road' : distText(x)) + (x.routed ? ' ROUTED' : '') + ' &middot; morale ' + Math.ceil(x.morale) + '/' + x.mmax + '</span>'; }).join('') : '<small>none on the map</small>') + '</div>'; }
   return h;
 }
 /** A small sticker icon for a commander or a bonus rooftop (shapes only, no people). */
@@ -130,28 +126,27 @@ function cmdCard() {
   return h + '</div>';
 }
 function drawBrief() {
-  var b = GA.briefing(raid.seed), h = cmdCard() + '<b>Corp briefing</b> <small>(unit types per squad, known from the netrun before the raid; the routes are drawn on the map and the entries one pause ahead)</small><br>';
-  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + ' ' + GA.TYPE_LETTERS.filter(function (t) { return q.counts[t] > 0; }).map(function (t) { return q.counts[t] + ' ' + tchip(t) + '<span class="tchip" title="beaten x2 by ' + GA.beaterClass(t) + '" style="background:' + OCOL[beaterType(t)] + '">&lt; ' + GA.beaterClass(t) + '</span>'; }).join(' ') + ' &nbsp; '; });
-  h += '<br><small>One win: the burn of all the evidence finishes before any corp unit reaches the site. The burn clock runs by itself (' + (10 / GA.scrubN()).toFixed(2) + ' evidence per 10 ticks on this map); delay buys time and burn upgrades (SMOKE, THERMITE, WIPE, SCORCH, DRAIN) add to it. No unit can reach the site before pause ' + LV.FIRST_ARRIVAL_MIN + '. The LAST squad is a FINAL PUSH from entries near the site (marked). The first arrival before the burn ends takes the unburned evidence off integrity. Every unit has a WILL ring: each stall tick (walled, pinned, jammed, slowed) drains it, x2 from the class that beats its type, x0.5 from the class it resists; at 0 it BREAKS and walks back out. Counter cycle on the corp units: ' + counterText() + '. (Corp unit types DEFEND &gt; ATTACK &gt; HEAL &gt; STATUS &gt; DEFEND.) Bonus rooftops: ' + Object.keys(raid.bonus).map(function (k) { return GA.BONUS_INFO[raid.bonus[k]].blurb.split(':')[0] + ' at rooftop ' + k; }).join(', ') + '.</small>';
+  var b = GA.briefing(raid.seed), h = cmdCard() + '<b>Corp briefing</b> <small>(unit kinds per squad, known from the netrun before the raid; the routes are drawn on the map and the entries one pause ahead)</small><br>';
+  b.squads.forEach(function (q) { h += 'Squad ' + q.squad + (q.finalPush ? ' (FINAL PUSH)' : '') + ': ' + GA.UNIT_KINDS.filter(function (k) { return q.counts[k] > 0; }).map(function (k) { return q.counts[k] + ' ' + tchip(k); }).join(' ') + ' &nbsp; '; });
+  h += '<br><small>One win: the burn of all the evidence finishes before any corp unit reaches the site. The burn clock runs by itself; delay buys time and burn upgrades (SMOKE, THERMITE, WIPE, SCORCH) add to it. No unit can reach the site before pause ' + LV.FIRST_ARRIVAL_MIN + '. The LAST squad is a FINAL PUSH from entries near the site: it launches at its own tick or when the burn reaches ' + Math.round(100 * LV.PUSH_AT) + '% (the red mark on the burn bar), whichever comes first. Every unit has MORALE (the ring on its token): at 0 it ROUTS, walks back toward its entry for ' + LV.RALLY_TICKS + ' ticks, then rallies and comes again. Counter kinds: ' + GA.COUNTERS.map(function (k) { return tchip(k) + ' counters ' + GA.KIND_AXIS[k]; }).join(', ') + '. Bonus rooftops: ' + Object.keys(raid.bonus).map(function (k) { return GA.BONUS_INFO[raid.bonus[k]].blurb.split(':')[0] + ' at rooftop ' + k; }).join(', ') + '.</small>';
   return h;
 }
-
 // ---- the offers, the build panel, the corp tray ----
 var RCOL = { C: '#9aa3b8', U: '#5cb0ff', R: '#ffd23c' }, RNAME = { C: 'COMMON', U: 'UNCOMMON', R: 'RARE' };
 function comboNote(o) {
-  var out = []; Object.keys(GA.COMBO_SIG).forEach(function (k) { var g = GA.COMBO_SIG[k], mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate) out.push(GA.COMBOS[k] + ' (needs ' + mate + (GA.TYPE_LETTERS.some(function (t) { return GA.hasFam(raid, t, mate); }) ? ', owned' : '') + ')'); });
+  var out = []; Object.keys(GA.COMBO_SIG).forEach(function (k) { var g = GA.COMBO_SIG[k], mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate) out.push(GA.COMBOS[k] + ' (needs ' + mate + (GA.TYPE_LETTERS.some(function (t) { return GA.hasFam(raid, t, mate); }) ? ', owned' : '') + '; live where the two zones share a junction)'); });
   return out.join('; ');
 }
 function drawOffers() {
   if (raid.phase === 'setup') return '<div style="padding:24px;color:#8b96ad">Four upgrade offers appear at each pause, one per class. First place the installations.</div>';
   var h = '<div id="cards">', plan = raid.phase === 'plan';
   raid.offers.forEach(function (o, k) {
-    var n = GA.famCount(raid, o.type, o.fam), cap = n >= LV.FAM_CAP, w = raid.stack[o.type].filter(function (x) { return x.fam === o.fam; })[0], inst = raid.insts.filter(function (i) { return raid.itype[i] === o.type && raid.ops[i] !== null; }).length, taken = raid.pickedId === o.id, note = comboNote(o), aft = GA.stackAfter(raid, o.type, o.fam, o.str);
+    var n = GA.famCount(raid, o.type, o.fam), cap = n >= LV.FAM_CAP, inst = raid.insts.filter(function (i) { return raid.itype[i] === o.type && raid.ops[i] !== null; }).length, taken = raid.pickedId === o.id, note = comboNote(o);
     h += '<div class="offer' + (cap ? ' cap' : '') + (taken ? ' taken' : '') + (raid.decided && !taken ? ' gone' : '') + '" style="border-color:' + (taken ? '#ffd23c' : OCOL[o.type]) + '"' + (plan && !raid.decided ? ' onmousedown="pickOffer(\'' + o.id + '\')"' : '') + ' title="' + esc(GA.FAMILIES[o.fam].blurb) + '">' +
-      '<div class="rar" style="color:' + RCOL[o.rar] + '">' + RNAME[o.rar] + ' &middot; strength ' + o.str + ' &middot; key ' + (k + 1) + '</div><div class="big">' + esc(o.fam) + '</div><div><small>' + esc(o.card) + ' &middot; ' + o.op + '</small></div>' +
+      '<div class="rar" style="color:' + RCOL[o.rar] + '">' + RNAME[o.rar] + ' &middot; strength ' + o.str + ' &middot; key ' + (k + 1) + '</div><div class="big">' + esc(o.fam) + '</div><div><small>' + esc(o.card) + ' &middot; axis ' + GA.FAMILIES[o.fam].axis + '</small></div>' +
       '<div class="goes">' + typeIcon(o.type, 22) + ' goes to <b style="color:' + OCOL[o.type] + '">' + GA.TYPE_CLASS[o.type] + '</b> <small>(' + inst + ' installation' + (inst === 1 ? '' : 's') + ')</small></div>' +
-      '<div><b>' + esc(o.fam + ' ' + o.rar + ': ' + GA.statText(o.fam, o.str)) + '</b></div>' +
-      '<div><small>' + (w ? 'stack here: ' + n + ' of ' + LV.FAM_CAP + ' picks, ' + esc(GA.statText(o.fam, w.str)) + ' (strength ' + w.str + '); with this pick (x' + LV.STACK_CURVE[Math.min(n + 1, LV.STACK_CURVE.length) - 1] + ' stack): ' + esc(GA.statText(o.fam, aft)) + ' (strength ' + aft + ')' : 'new on ' + GA.TYPE_CLASS[o.type] + ' (stack 0 of ' + LV.FAM_CAP + '); a family stacks x' + LV.STACK_CURVE.join(' / x') + ' for 1 / 2 / 3 picks') + '</small></div>' +
+      '<div><b>' + esc(GA.statText(o.fam, o.str)) + '</b></div>' +
+      '<div><small>' + n + ' of ' + LV.FAM_CAP + ' ' + esc(o.fam) + ' picks on ' + GA.TYPE_CLASS[o.type] + (n + 1 === LV.FAM_CAP ? '. The 3rd pick is the CAPSTONE: ' + esc(GA.CAPSTONE[o.fam]) : '') + '</small></div>' +
       (cap ? '<div class="warn">MAXED: ' + LV.FAM_CAP + ' deep already</div>' : '') + (note ? '<div class="combo">combo piece: ' + esc(note) + '</div>' : '') + (taken ? '<div class="warn" style="color:#ffd23c">TAKEN</div>' : '') + '</div>';
   });
   return h + '</div>';
@@ -162,28 +157,27 @@ function drawOfferBtns() {
   return '<button onclick="rerollClick()"' + (rl <= 0 || raid.decided ? ' class="dis"' : '') + '>Reroll the four offers (R) &middot; ' + rl + ' left this raid</button> <b>' + (raid.decided ? (raid.pickedId ? 'Picked ' + raid.pickedId + '.' : 'Nothing could be taken.') : 'Pick 1 of ' + raid.offers.length + ' (keys 1 2 3 4).') + '</b> <small>Moving installations is free, as often as you like. An upgrade goes to every installation of its class, wherever it stands.</small>';
 }
 function drawTray() {
-  var h = '<b>Corp commander ' + raid.cmd + '</b> ' + sticker(GA.CMD_INFO[raid.cmd].sticker, 22) + ' <small>' + esc(GA.CMD_INFO[raid.cmd].rule) + '</small> ', p = GA.curPause(raid), more = p + 1 < GA.nWaves(), now = raid.phase === 'run' || raid.phase === 'plan' || raid.phase === 'setup';
-  if (raid.cmd === 'LOCKDOWN') h += '<div>' + (raid.lock ? '<span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">OFFLINE THIS WAVE: ' + raid.lock + '</span>' : '<span class="buff" style="border-color:#6fe08a;color:#9af0b4">no class is locked this wave</span>') + (more && GA.lockClassAt(raid.spinSeed, p + 1) && p + 1 >= LV.LOCK_FIRST ? ' <span class="buff" style="border-style:dashed;color:#ffd23c;border-color:#ffd23c">NEXT PAUSE: ' + GA.lockClassAt(raid.spinSeed, p + 1) + '</span>' : '') + '</div>';
+  var h = '<b>Corp commander ' + raid.cmd + '</b> ' + sticker(GA.CMD_INFO[raid.cmd].sticker, 22) + ' <small>' + esc(GA.CMD_INFO[raid.cmd].rule) + '</small> ', p = GA.curPause(raid), more = p + 1 < GA.nWaves();
+  if (raid.cmd === 'LOCKDOWN') h += '<div>' + (raid.lock ? '<span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">OFFLINE THIS WAVE: ' + raid.lock + (raid.lock === 'SAPPER' ? ' (its barricades drop)' : '') + '</span>' : '<span class="buff" style="border-color:#6fe08a;color:#9af0b4">no class is locked this wave</span>') + (more && GA.lockClassAt(raid.spinSeed, p + 1) && p + 1 >= LV.LOCK_FIRST ? ' <span class="buff" style="border-style:dashed;color:#ffd23c;border-color:#ffd23c">NEXT PAUSE: ' + GA.lockClassAt(raid.spinSeed, p + 1) + '</span>' : '') + '</div>';
   else if (raid.cmd === 'OVERWATCH') h += '<div><span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">HELICOPTER at block row ' + raid.ow.r + ', col ' + raid.ow.c + '</span>' + (more ? ' <span class="buff" style="border-style:dashed;color:#ffd23c;border-color:#ffd23c">NEXT PAUSE: row ' + GA.owSpotAt(raid.spinSeed, p + 1).r + ', col ' + GA.owSpotAt(raid.spinSeed, p + 1).c + '</span>' : '') + '</div>';
-  else if (raid.cmd === 'DECOY') h += '<div><span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">One of the drawn routes is false</span> <small>(it is crossed out once its wave spawns)</small></div>';
+  else if (raid.cmd === 'DECOY') h += '<div><span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">Ghost squads walk with the real ones</span> <small>(drawn exactly alike; a ghost vanishes at its first junction)</small></div>';
   else h += '<div><span class="buff" style="border-color:#ff3b3b;color:#ff9d9d">SIEGE x' + LV.SIEGE_X + ': barricades fall twice as fast</span></div>';
   return h;
 }
 function drawBuild() {
-  var h = '<h4>Build <small>(upgrades per class; one family stacks up to ' + LV.FAM_CAP + ' deep: x' + LV.STACK_CURVE.join(' / x') + ' for 1 / 2 / 3 picks)</small></h4><div id="types">';
+  var h = '<h4>Build <small>(upgrades per class; one family stacks up to ' + LV.FAM_CAP + ' deep: x' + LV.STACK_CURVE.join(' / x') + ' for 1 / 2 / 3 picks; the 3rd pick is a CAPSTONE that changes the class\'s base action)</small></h4><div id="types">';
   GA.TYPE_LETTERS.forEach(function (t) {
-    var op = GA.ringOfType(raid, t), n = raid.insts.filter(function (i) { return raid.itype[i] === t && raid.ops[i] !== null; }).length, off = raid.hackType === t || raid.insts.some(function (i) { return raid.itype[i] === t && raid.off[i]; }), st = raid.stack[t];
+    var n = raid.insts.filter(function (i) { return raid.itype[i] === t && raid.ops[i] !== null; }).length, off = raid.insts.some(function (i) { return raid.itype[i] === t && raid.off[i]; }), st = raid.stack[t];
     h += '<div class="tc' + (off ? ' off' : '') + '" style="border-color:' + OCOL[t] + '"><div class="big">' + typeIcon(t, 26) + ' ' + GA.TYPE_CLASS[t] + (off ? ' OFFLINE' : '') + '</div><small>' + esc(GA.BASE_BLURB[GA.TYPE_CLASS[t]]) + ' &middot; ' + n + ' installation' + (n === 1 ? '' : 's') + '</small>' +
-      (st.length ? st.map(function (w) { var pp = ''; for (var k = 0; k < LV.FAM_CAP; k++) pp += '<span class="pip' + (k < w.n ? ' on' : '') + '" style="--c:' + OCOL[t] + '"></span>'; return '<div title="' + esc(GA.FAMILIES[w.fam].blurb) + '"><span class="fam">' + esc(w.fam) + '</span> ' + pp + ' <small>strength ' + w.str + ' (' + esc(w.card) + '): ' + esc(GA.statText(w.fam, w.str)) + '</small></div>'; }).join('') : '<div><small>no upgrades yet</small></div>') + '</div>';
+      (st.length ? st.map(function (w) { var pp = ''; for (var k = 0; k < LV.FAM_CAP; k++) pp += '<span class="pip' + (k < w.n ? ' on' : '') + '" style="--c:' + OCOL[t] + '"></span>'; return '<div title="' + esc(GA.FAMILIES[w.fam].blurb) + '"><span class="fam">' + esc(w.fam) + '</span> ' + pp + ' <small>' + GA.FAMILIES[w.fam].axis + ', strength ' + w.str + ' (' + esc(w.card) + '): ' + esc(GA.statText(w.fam, w.str)) + (w.n >= LV.FAM_CAP ? ' <b>CAPSTONE: ' + esc(GA.CAPSTONE[w.fam]) + '</b>' : '') + '</small></div>'; }).join('') : '<div><small>no upgrades yet</small></div>') + '</div>';
   });
-  h += '</div><h4>Combos <small>(live = both signature families owned on installations that share a street)</small></h4>';
+  h += '</div><h4>Combos <small>(live where an installation owning one signature family and one owning the other have zones that share a junction)</small></h4>';
   Object.keys(GA.COMBOS).forEach(function (k) {
-    var c = GA.comboStatus(raid, k), txt = c.state === 'live' ? 'LIVE on ' + c.segs.length + ' street' + (c.segs.length === 1 ? '' : 's') : c.state === 'apart' ? 'both owned, but the installations do not touch (or are offline)' : c.state === 'one' ? 'one piece away: needs ' + c.need : 'needs ' + c.fams.join(' + ');
+    var c = GA.comboStatus(raid, k), txt = c.state === 'live' ? 'LIVE on ' + c.segs.length + ' street' + (c.segs.length === 1 ? '' : 's') : c.state === 'apart' ? 'both owned, but the zones share no junction (or one is offline)' : c.state === 'one' ? 'one piece away: needs ' + c.need : 'needs ' + c.fams.join(' + ');
     h += '<div class="cbo ' + c.state + '"><b>' + c.name + '</b> (' + c.fams.join(' + ') + '): <b>' + txt + '</b> <small>' + esc(GA.COMBO_BLURB[k]) + '</small></div>';
   });
   return h;
 }
-
 // ---- installations and type changes ----
 function drawInsts() {
   var h = '', plan = raid.phase === 'plan', setup = raid.phase === 'setup';
@@ -192,20 +186,23 @@ function drawInsts() {
     h += '<div>' + GA.placed(raid).length + ' of ' + raid.n + ' placed. Click a free rooftop to place the chosen class; click a placed one to pick it up, then a free rooftop to move it (free, as often as you like). <button onclick="takeBack()">Take the picked one back</button> <button class="big" onclick="startClick()">Start the raid</button></div>';
   }
   h += '<div>' + raid.insts.filter(function (i) { return raid.ops[i] !== null; }).map(function (i) { return '<span class="chip' + (selInst === i ? ' sel' : '') + (raid.off[i] ? ' dis' : '') + '" onmousedown="selectInst(\'' + i + '\')" style="border-color:' + OCOL[raid.itype[i]] + '">' + i + ' ' + raid.cls[i] + ' @' + raid.ops[i] + (raid.off[i] ? ' LOCKED' : '') + (raid.bonus[raid.ops[i]] ? ' ' + raid.bonus[raid.ops[i]] : '') + '</span>'; }).join('') + '</div>';
-  if (plan) h += '<div><small>Moves are free and unlimited. Click an installation (here or on the map) to pick it up, then a free rooftop to drop it; Undo takes the last move back.</small></div>';
+  if (plan) h += '<div><small>Moves are free and unlimited. Click an installation (here or on the map) to pick it up, then a free rooftop to drop it; Undo takes the last move back. A moved SAPPER\'s barricade keeps its damage.</small></div>';
   if (selInst && raid.cls[selInst] === 'SAPPER' && raid.ops[selInst] !== null && (setup || plan)) h += '<div>Aim ' + selInst + '\'s barricade at: ' + GA.mine(raid, selInst).map(function (sg) { return '<span class="chip' + (GA.wallsOf(raid, selInst).indexOf(sg) >= 0 ? ' sel' : '') + '" onmousedown="segClick(\'' + sg + '\')">' + sg + '</span>'; }).join('') + ' <small>(or click the street on the map)</small></div>';
-  if (selInst && raid.cls[selInst] === 'HACKER' && raid.ops[selInst] !== null && (setup || plan)) h += '<div>Aim ' + selInst + '\'s spoof at: ' + GA.mine(raid, selInst).map(function (sg) { return '<span class="chip' + (raid.spoofAim[selInst] === sg ? ' sel' : '') + '" onmousedown="segClick(\'' + sg + '\')">' + sg + '</span>'; }).join('') + ' <span class="chip" onmousedown="spoofOff()">no aim</span> <small>(or click a street on the map; units that reach that street\'s junction take it. Aim it and the routes redraw)</small></div>';
+  if (selInst && raid.cls[selInst] === 'HACKER' && raid.ops[selInst] !== null && (setup || plan)) {
+    var mine = GA.signsOf(raid, selInst), cap = GA.signCap(raid, selInst);
+    h += '<div><b>' + selInst + ' false signs: ' + mine.length + ' of ' + cap + ' placed.</b> Junction: ' + GA.signNodes(raid, selInst).map(function (n) { return '<span class="chip' + (selNode === n ? ' sel' : '') + '" onmousedown="nodeClick(' + n + ')">' + n + (raid.signs[n] ? ' (sign)' : '') + '</span>'; }).join('') + ' <small>(or click a ringed junction on the map)</small></div>';
+    if (selNode !== null) h += '<div>Point the sign at ' + selNode + ' down: ' + GA.SEGS.filter(function (g) { return g.a === selNode || g.b === selNode; }).map(function (g) { return '<span class="chip' + (raid.signs[selNode] && raid.signs[selNode].seg === g.id ? ' sel' : '') + '" onmousedown="segClick(\'' + g.id + '\')">' + g.id + '</span>'; }).join('') + (raid.signs[selNode] ? ' <span class="chip" onmousedown="signOff(' + selNode + ')">take it down</span>' : '') + '</div>';
+    if (mine.length) h += '<div>Signs up: ' + mine.map(function (n) { return '<span class="chip" onmousedown="signOff(' + n + ')">' + n + ' &rarr; ' + raid.signs[n].seg + ' (take down)</span>'; }).join('') + '</div>';
+  }
   return h;
 }
-
 // ---- the board ----
 var SQCOL = ['#ffb347', '#5fe3ff', '#ff8cf0', '#a6ff6b', '#ffffff'];
-/** The grease-pencil routes: one numbered line per squad route (solid = a squad on the map, dashed = the squad that enters next). */
 function routeLines() {
   return GA.squadRoutes(raid).map(function (r, q) {
     var off = ((q % 3) - 1) * 4, pts = r.nodes.map(function (n) { return (nx(n) + off) + ',' + (ny(n) + off); }), sx = nx(r.nodes[0]) + off, sy = ny(r.nodes[0]) + off;
     if (r.from === 'unit') { var u = raid.units.filter(function (x) { return x.id === r.uid; })[0]; if (u && u.seg !== null) { var xy = unitXY(u); sx = xy.x + off; sy = xy.y + off; pts.unshift(sx + ',' + sy); } }
-    return { squad: r.squad, from: r.from, pts: pts.join(' '), sx: sx, sy: sy, fake: !!r.fake, mx: nx(r.nodes[Math.floor(r.nodes.length / 2)]) + off, my: ny(r.nodes[Math.floor(r.nodes.length / 2)]) + off };
+    return { squad: r.squad, from: r.from, pts: pts.join(' '), sx: sx, sy: sy };
   });
 }
 function iconOf(kind, x, y) {
@@ -222,30 +219,29 @@ function entryMarks() {
   GA.squadRoutes(raid).forEach(function (r) { if (r.from !== 'entry') return; var e = r.nodes[0], fp = GA.isFinalPush(r.squad - 1); if (setup && r.squad === 1) mark(e, true, fp ? 'FINAL PUSH' : 'FIRST ENTRY', fp); else mark(e, false, fp ? 'FINAL PUSH next' : 'NEXT PAUSE', fp); });
   return s;
 }
-var STCOL = { BROKE: '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', STOPPED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', SPOOFED: '#6fe08a' };
-/** One corp unit: a big token (type shape and color), a will ring, a status badge with its countdown, and a pip of the class that beats it. */
-function unitToken(u, info, lead) {
-  var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, circ = 2 * Math.PI * R, frac = Math.max(0, u.will / u.wmax), st = GA.unitStatus(raid, u), bt = beaterType(u.ct), bc = GA.beaterClass(u.ct), g = '';
-  g += '<g onmouseover="tipUnit(' + u.id + ')"' + (u.broke ? ' opacity="0.55"' : '') + '><title>' + u.type + ' #' + u.id + ' (' + GA.TYPE_NAME[u.ct] + ' unit), will ' + Math.ceil(u.will) + '/' + u.wmax + '; beaten x2 by ' + bc + ', resists ' + GA.resistClass(u.ct) + ' x0.5</title>';
+var STCOL = { ROUTED: '#9aa3b8', 'WALKED BACK': '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', IMMUNE: '#e0e6f0' };
+/** One corp unit: a token in its kind's color with the kind letter, a MORALE ring, a status badge with its countdown (ROUTED = walking back, then it rallies), and its walking distance to the site. Ghost squads (DECOY) are drawn exactly alike. */
+function unitToken(u, dist, lead) {
+  var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, frac = Math.max(0, u.morale / u.mmax), st = GA.unitStatus(raid, u), col = UCOL[u.type], g = '';
+  g += '<g class="unit" onmouseover="tipUnit(' + u.id + ')"><title>' + u.type + ' #' + u.id + ', morale ' + Math.ceil(u.morale) + '/' + u.mmax + ': ' + esc(GA.KIND_BLURB[u.type]) + '</title>';
   if (lead) g += '<circle cx="' + x + '" cy="' + y + '" r="32" fill="none" stroke="#ff5566" stroke-width="3" stroke-dasharray="6 4"/><text x="' + (x - 34) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" font-weight="800" fill="#ff9d9d" stroke="#0b0e14" stroke-width="3" paint-order="stroke">LEAD</text>';
-  if (info && !u.broke) g += '<text x="' + x + '" y="' + (y + R + 28) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + info.streets + ' street' + (info.streets === 1 ? '' : 's') + ' to site</text>';
-  g += '<circle id="ug' + u.id + '" cx="' + x + '" cy="' + y + '" r="27" fill="none" stroke-width="5" style="display:none"/>';
-  g += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#10141c" stroke="' + UCOL[u.type] + '" stroke-width="2"/>';
-  g += '<circle class="will" cx="' + x + '" cy="' + y + '" r="' + (R - 3) + '" fill="none" stroke="' + (frac > 0.5 ? '#6fe08a' : frac > 0.25 ? '#ffd23c' : '#ff6b6b') + '" stroke-width="4" stroke-dasharray="' + (2 * Math.PI * (R - 3) * frac).toFixed(1) + ' 999" transform="rotate(-90 ' + x + ' ' + y + ')"/>';
-  g += typeShape(u.ct, x, y, 9) + '<text x="' + x + '" y="' + (y - R - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + UCOL[u.type] + '">' + u.type.charAt(0) + u.id + ' ' + Math.ceil(u.will) + '</text>';
-  g += '<g><title>weak to ' + bc + '</title><circle cx="' + (x + R - 2) + '" cy="' + (y - R + 2) + '" r="8" fill="' + OCOL[bt] + '" stroke="#0b0e14" stroke-width="1.5"/><text x="' + (x + R - 2) + '" y="' + (y - R + 5.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#0b0e14">' + bc.charAt(0) + '</text></g>';
+  if (dist) g += '<text x="' + x + '" y="' + (y + R + 28) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + distText(dist) + '</text>';
+  if (u.routed && u.seg !== null) { var bx = nx(u.node) - xy.x, by = ny(u.node) - xy.y, bl = Math.sqrt(bx * bx + by * by) || 1; g += '<line class="routmark" x1="' + x + '" y1="' + y + '" x2="' + (x + bx / bl * 34) + '" y2="' + (y + by / bl * 34) + '" stroke="#9aa3b8" stroke-width="4" stroke-dasharray="4 3" marker-end="url(#back)"/>'; }
+  g += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#10141c" stroke="' + col + '" stroke-width="2"' + (u.routed ? ' stroke-dasharray="4 3"' : '') + '/>';
+  g += '<circle class="morale" cx="' + x + '" cy="' + y + '" r="' + (R - 3) + '" fill="none" stroke="' + (frac > 0.5 ? '#6fe08a' : frac > 0.25 ? '#ffd23c' : '#ff6b6b') + '" stroke-width="4" stroke-dasharray="' + (2 * Math.PI * (R - 3) * frac).toFixed(1) + ' 999" transform="rotate(-90 ' + x + ' ' + y + ')"/>';
+  g += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + col + '">' + GA.KIND_TAG[u.type] + '</text><text x="' + x + '" y="' + (y - R - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '">' + u.type + ' ' + Math.ceil(u.morale) + '</text>';
   if (st) { var txt = st.kind + (st.n ? ' ' + st.n : ''), w = txt.length * 6.2 + 8; g += '<g><rect x="' + (x - w / 2) + '" y="' + (y + R + 2) + '" width="' + w + '" height="14" rx="3" fill="#0b0e14" stroke="' + STCOL[st.kind] + '" stroke-width="1.5"/><text x="' + x + '" y="' + (y + R + 12.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + STCOL[st.kind] + '">' + txt + '</text></g>'; }
   return g + '</g>';
 }
-/** Every hit of the tick just run: a grease-pen line from the installation to the unit, a floating "-N will", gold "x2" for a counter, grey "x0.5" for a resisted hit. */
+/** Every hit of the tick just run: a grease-pen line from the installation to the unit and what it did (pin, jam, walk-back, morale, slow). */
 function hitMarks() {
-  var s = '', NC = GA.NBC, bw = CELL - 32;
+  var s = '', NC = GA.NBC, bw = CELL - 32, TXT = { pin: 'PIN ', jam: 'JAM ', reverse: 'WALK BACK ', slow: 'SLOW ' };
   raid.hits.forEach(function (h, k) {
     var u = raid.units.filter(function (x) { return x.id === h.uid; })[0], b = raid.ops[h.op]; if (!u || b === null || b === undefined) return;
-    var xy = unitXY(u), bx = PAD + (b % NC) * CELL + 16 + bw / 2, by = PAD + Math.floor(b / NC) * CELL + 16 + bw / 2, col = OCOL[GA.CLASS_TYPE[h.cls]], mx = (bx + xy.x) / 2 + (k % 2) * 8, my = (by + xy.y) / 2 - 6 - (k % 3) * 11, n = Math.round(h.drain * 10) / 10;
+    var xy = unitXY(u), bx = PAD + (b % NC) * CELL + 16 + bw / 2, by = PAD + Math.floor(b / NC) * CELL + 16 + bw / 2, col = OCOL[GA.CLASS_TYPE[h.cls]], mx = (bx + xy.x) / 2 + (k % 2) * 8, my = (by + xy.y) / 2 - 6 - (k % 3) * 11;
+    var t = TXT[h.kind] ? TXT[h.kind] + h.amt : '-' + h.amt + ' morale';
     s += '<g class="hit" pointer-events="none"><line x1="' + bx + '" y1="' + by + '" x2="' + xy.x + '" y2="' + xy.y + '" stroke="' + col + '" stroke-width="3" stroke-dasharray="6 3" stroke-linecap="round" stroke-opacity="0.9"/>' +
-      '<text x="' + mx + '" y="' + my + '" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">-' + n + ' will</text>' +
-      (h.ow ? '<text x="' + (mx - 30) + '" y="' + (my + 13) + '" font-size="10" font-weight="800" fill="#ff9d9d" stroke="#0b0e14" stroke-width="3" paint-order="stroke">OVERWATCH x0.5</text>' : '') + (h.amp ? '<text x="' + (mx - 30) + '" y="' + (my + 25) + '" font-size="10" font-weight="800" fill="#6fe0ff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">AMP +' + Math.round(100 * LV.BONUS_AMP) + '%</text>' : '') + (h.c > 1 ? '<text x="' + (mx + 40) + '" y="' + (my - 1) + '" text-anchor="start" font-size="16" font-weight="900" fill="#ffd23c" stroke="#0b0e14" stroke-width="3" paint-order="stroke">x2</text>' : h.c < 1 ? '<text x="' + (mx + 40) + '" y="' + (my - 1) + '" text-anchor="start" font-size="12" font-weight="800" fill="#9aa3b8" stroke="#0b0e14" stroke-width="3" paint-order="stroke">x0.5</text>' : '') + '</g>';
+      '<text x="' + mx + '" y="' + my + '" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + t + '</text></g>';
   });
   return s;
 }
@@ -263,7 +259,7 @@ function owSquare() {
   if (p + 1 < GA.nWaves()) h += sp(GA.owSpotAt(raid.spinSeed, p + 1), false); return h + sp(raid.ow, true);
 }
 function drawBoard() {
-  var S = bsize(), s = '<svg class="board" width="100%" style="max-width:' + S + 'px" viewBox="0 0 ' + S + ' ' + S + '">', bi, NB = GA.NB, NC = GA.NBC, bw = CELL - 32;
+  var S = bsize(), s = '<svg class="board" width="100%" style="max-width:' + S + 'px" viewBox="0 0 ' + S + ' ' + S + '"><defs><marker id="back" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#9aa3b8"/></marker></defs>', bi, NB = GA.NB, NC = GA.NBC, bw = CELL - 32;
   s += '<g pointer-events="none" transform="translate(6,4)">' + sticker(GA.CMD_INFO[raid.cmd].sticker, 30) + '<text x="36" y="14" font-size="12" font-weight="800" fill="#ff9d9d">COMMANDER: ' + raid.cmd + '</text><text x="36" y="27" font-size="10" fill="#b8c4dc">' + esc(raid.layout) + ', ' + GA.nWaves() + ' waves' + (raid.cmd === 'LOCKDOWN' && raid.lock ? ', ' + raid.lock + ' offline' : '') + '</text></g>';
   if (GA.RIVER_ROW >= 0) { var ry = PAD + (GA.RIVER_ROW + 0.5) * CELL - 20; s += '<rect x="' + (PAD - 40) + '" y="' + ry + '" width="' + (CELL * NC + 80) + '" height="40" fill="#143a5a" fill-opacity="0.75"/><text x="' + (PAD - 36) + '" y="' + (ry + 25) + '" font-size="11" fill="#6fb7ff" pointer-events="none">RIVER (bridges only)</text>'; }
   for (bi = 0; bi < NB; bi++) { var br0 = Math.floor(bi / NC), bc0 = bi % NC;
@@ -273,8 +269,8 @@ function drawBoard() {
     if (plaza) { s += '<g onmousedown="blockClick(' + bi + ')" onmouseover="tipBlock(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#0e1a14" stroke="#27402f" stroke-dasharray="2 4"/><text x="' + (x + bw / 2) + '" y="' + (y + bw / 2 + 3) + '" text-anchor="middle" font-size="10" fill="#4a6a58">PLAZA</text></g>'; continue; }
     s += '<g onmousedown="blockClick(' + bi + ')" onmouseover="tipBlock(' + bi + ')"><rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bw + '" fill="#161c28" fill-opacity="0.9" stroke="' + (setup && !id ? '#ffd23c' : selInst && selInst === id ? '#ffd23c' : bk ? '#6fe0ff' : '#2a3448') + '"' + (setup && !id ? ' stroke-dasharray="6 3"' : '') + ' stroke-width="' + (selInst && selInst === id ? 3 : bk ? 2.5 : 1.5) + '"/>';
     if (bk) s += '<g pointer-events="none" transform="translate(' + (x + bw - 26) + ',' + (y + bw - 26) + ')">' + sticker(GA.BONUS_INFO[bk].sticker, 24) + '</g><text pointer-events="none" x="' + (x + 4) + '" y="' + (y + bw - 5) + '" font-size="9" font-weight="800" fill="#6fe0ff">' + bk + '</text>';
-    if (id) { var t = raid.itype[id], w = raid.landed[id], offl = raid.off[id] || (raid.phase === 'run' && !GA.acts(raid, id)), n = raid.owned[t].length, k;
-      s += typeShape(t, x + bw / 2, y + 26, 14) + (offl && raid.lock === raid.cls[id] ? '<g pointer-events="none" transform="translate(' + (x + 2) + ',' + (y + 2) + ')">' + sticker('padlock', 22) + '</g>' : '') + '<text x="' + (x + bw / 2) + '" y="' + (y + 52) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + id + (offl ? (raid.lock === raid.cls[id] ? ' LOCKED' : ' OFFLINE') : '') + '</text>' + '<text x="' + (x + bw / 2) + '" y="' + (y + 63) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w ? w.fam.replace('FOLLOW-UP', 'F-UP') + ' ' + w.str : GA.BASEFAM[raid.cls[id]]) + '</text>';
+    if (id) { var t = raid.itype[id], w = raid.stack[t][0], offl = raid.off[id] || (raid.phase === 'run' && !GA.acts(raid, id)), n = raid.owned[t].length, k;
+      s += typeShape(t, x + bw / 2, y + 26, 14) + (offl && raid.lock === raid.cls[id] ? '<g pointer-events="none" transform="translate(' + (x + 2) + ',' + (y + 2) + ')">' + sticker('padlock', 22) + '</g>' : '') + '<text x="' + (x + bw / 2) + '" y="' + (y + 52) + '" text-anchor="middle" font-size="10" fill="#d8dee9">' + id + (offl ? (raid.lock === raid.cls[id] ? ' LOCKED' : ' OFFLINE') : '') + '</text>' + '<text x="' + (x + bw / 2) + '" y="' + (y + 63) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd23c">' + esc(w ? w.fam.replace('FOLLOW-UP', 'F-UP') + ' ' + w.str : raid.cls[id]) + '</text>';
       for (k = 0; k < 5; k++) s += '<circle class="mpip" cx="' + (x + 12 + k * 13) + '" cy="' + (y + 8) + '" r="4.5" fill="' + (k < n ? OCOL[t] : 'none') + '" stroke="' + OCOL[t] + '" stroke-width="1.5"/>'; }
     s += '</g>'; }
   var fired = {}; raid.acts.forEach(function (a) { a.segs.forEach(function (sg) { (fired[sg] = fired[sg] || []).push(a); }); });
@@ -283,7 +279,7 @@ function drawBoard() {
     if (sg.alley) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#566178" stroke-width="1" stroke-dasharray="3 3"/>';
     raid.insts.forEach(function (o, q) { if (GA.mine(raid, o).indexOf(sg.id) >= 0) { var off = ((q % 4) - 1.5) * 2.6; s += '<line class="band" x1="' + (nx(a) + off) + '" y1="' + (ny(a) + off) + '" x2="' + (nx(b) + off) + '" y2="' + (ny(b) + off) + '" stroke="' + OCOL[raid.itype[o]] + '" stroke-width="12" stroke-opacity="0.4" stroke-linecap="round" pointer-events="none"/>'; } });
     if (fired[sg.id]) s += '<line x1="' + nx(a) + '" y1="' + ny(a) + '" x2="' + nx(b) + '" y2="' + ny(b) + '" stroke="#ffd23c" stroke-width="6" stroke-opacity="0.6" pointer-events="none"/>'; });
-  raid.insts.forEach(function (h) { var g = raid.cls[h] === 'HACKER' && raid.ops[h] !== null ? raid.spoofAim[h] : null; if (!g || GA.mine(raid, h).indexOf(g) < 0) return; var o = GA.SEGBY[g], mx = (nx(o.a) + nx(o.b)) / 2, my = (ny(o.a) + ny(o.b)) / 2; s += '<g pointer-events="none"><line x1="' + nx(o.a) + '" y1="' + ny(o.a) + '" x2="' + nx(o.b) + '" y2="' + ny(o.b) + '" stroke="#c58cff" stroke-width="7" stroke-dasharray="3 9" stroke-linecap="round"/><rect x="' + (mx - 24) + '" y="' + (my - 9) + '" width="48" height="14" rx="3" fill="#0b0e14" stroke="#c58cff"/><text x="' + mx + '" y="' + (my + 2) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#c58cff">' + h + ' SPOOF</text></g>'; });
+  s += signMarks();
   for (bi = 0; bi < NB; bi++) { s += '<g id="zg' + bi + '" style="display:none" pointer-events="none">'; GA.zoneOf(bi).forEach(function (sid) { var g = GA.SEGBY[sid]; s += '<line x1="' + nx(g.a) + '" y1="' + ny(g.a) + '" x2="' + nx(g.b) + '" y2="' + ny(g.b) + '" stroke="#fff" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.9"/>'; }); s += '</g>'; }
   s += entryMarks();
   GA.CACHES.forEach(function (c) { var hit = raid.cacheArr[c]; s += '<text x="' + nx(c) + '" y="' + (ny(c) + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '">OUR SITE' + (hit ? ' (REACHED)' : '') + '</text><rect x="' + (nx(c) - 9) + '" y="' + (ny(c) - 9) + '" width="18" height="18" fill="' + (hit ? '#ff7a5c' : '#6fe08a') + '"/>'; });
@@ -296,16 +292,22 @@ function drawBoard() {
     if (!parts.length) return; var tx = m.vert ? m.x + 34 : m.x, ty = m.vert ? m.y : m.y - 22, h = 4 + parts.length * 11;
     s += '<g pointer-events="none"><rect x="' + (tx - 56) + '" y="' + (ty - 10) + '" width="112" height="' + h + '" rx="3" fill="#0b0e14" fill-opacity="0.88" stroke="#e8c36a"/>' + parts.map(function (t, q) { return '<text x="' + tx + '" y="' + (ty + 1 + q * 11) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (/COMBO/.test(t) ? '#ffd23c' : '#8fd0ff') + '">' + esc(t) + '</text>'; }).join('') + '</g>'; });
   var leadU = raid.phase === 'plan' || raid.phase === 'run' ? GA.leadUnit(raid) : null;
-  raid.units.forEach(function (u) { if (u.out || u.atSite) return; s += unitToken(u, u.broke ? null : GA.unhinderedInfo(raid, u), !!leadU && leadU.uid === u.id); });
+  raid.units.forEach(function (u) { if (u.out || u.atSite) return; s += unitToken(u, GA.unitDist(raid, u), !!leadU && leadU.uid === u.id); });
   if (raid.phase === 'run') s += hitMarks();
   return s + '</svg>';
 }
-function drawLegend() { return '<b>Unit kinds</b> <small>(the ring color on a token)</small>' + GA.SQUAD_TYPES.map(function (k) { return '<div><b style="color:' + UCOL[k] + '">' + k + '</b>: ' + esc(GA.UT[k].blurb) + '</div>'; }).join('') + '<b>Units</b> <small>(hover one: type, what beats it, what it resists)</small><div>The outlined LEAD unit is the one that would reach the site first if nothing stopped it from now; every unit shows how many streets it still has to walk. Token: shape and color = corp type; the ring is its WILL (green, gold, red); the letter pip is the class that beats it x2; the badge is its status with a countdown (WALLED, PINNED, JAMMED, SLOWED, SPOOFED, BROKE). A dashed line from an installation to a unit is a hit: "-N will", gold x2 for a counter, grey x0.5 when resisted. At 0 will the unit BROKE and walks out (no kills).</div><b>Combos</b> <small>(live on every street covered by an installation whose class owns one signature family and an installation whose class owns the other)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join(''); }
+function drawLegend() {
+  return '<b>Unit kinds</b> <small>(token color and letter; the squads mix kinds by the wave rules, and the corp never reads your build)</small>' + GA.UNIT_KINDS.map(function (k) { return '<div>' + tchip(k) + ' ' + esc(GA.KIND_BLURB[k]) + (GA.KIND_AXIS[k] ? ' <small>(counters ' + GA.KIND_AXIS[k] + ': ' + esc(GA.AXIS_VERB[GA.KIND_AXIS[k]]) + ')</small>' : '') + '</div>'; }).join('') +
+    '<b>Units</b><div>The ring is MORALE (green, gold, red). At 0 the unit ROUTS: a dashed ring and a grey arrow back; it walks back toward its entry, then rallies and comes again (DISCIPLINED cannot be walked back directly). The badge is its status with a countdown (PINNED, JAMMED, WALLED, SLOWED, ROUTED, WALKED BACK, IMMUNE). Under each unit: its walking distance to the site, "2 streets, 18 long". The outlined LEAD unit has the shortest walk left. A dashed line from an installation to a unit is a hit.</div>' +
+    '<b>Signs</b><div>A purple arrow at a junction is a HACKER\'s false sign: each unit takes a sign once and turns down that street. NAV squads ignore signs and see hidden barricades. Place and take down signs at setup and at every pause (pick a HACKER, click a ringed junction, then a street there).</div>' +
+    '<b>Barricades</b><div>Damage carries over between waves; only FIXERs repair. A LOCKDOWN-locked SAPPER\'s barricades drop. A DELAY barricade is hidden until a unit meets it.</div>' +
+    '<b>Final push</b><div>The red mark on the burn bar: the last squad launches when the burn reaches ' + Math.round(100 * LV.PUSH_AT) + '% or at its own tick, whichever comes first.</div>' +
+    '<b>DECOY ghosts</b><div>Under DECOY, ghost squads walk beside the real ones, drawn exactly alike; a ghost vanishes at its first junction.</div>' +
+    '<b>Combos</b> <small>(live where the two installations\' zones share a junction)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join('');
+}
 function drawRecap() {
-  if (!raid.recaps.length) return '<small>Nothing yet.</small>'; var r = raid.recaps[raid.recaps.length - 1];
-  var line = function (rec) { return GA.OPR.map(function (o) { var x = rec[o]; return '<b style="color:' + OCOL[GA.CLASS_TYPE[o]] + '">' + o + '</b> drained ' + x.drain + ' will (' + x.x2 + ' of it from x2 counters), broke ' + x.broken + ' unit' + (x.broken === 1 ? '' : 's') + ', stalled units ' + x.ticks + ' ticks' + (x.bonus ? ', ' + x.bonus + ' will from bonus rooftops' : '') + (x.burn ? ', burned ' + x.burn + ' evidence' : '') + (x.combos.length ? ', combos ' + x.combos.join('+') : ''); }).join('<br>'); };
-  var tot = {}; GA.OPR.forEach(function (o) { var a = raid.rep[o]; tot[o] = { drain: Math.round(a.drain), x2: Math.round(a.x2), broken: a.broken, ticks: a.ticks, bonus: Math.round(a.bonus * 10) / 10, burn: Math.round(a.burn * 100) / 100, combos: [] }; });
-  return 'Run ending tick ' + r.tick + ':<br>' + line(r.rec) + '<br><b>Whole raid so far:</b><br>' + line(tot);
+  if (raid.phase === 'setup') return '<small>Nothing yet.</small>';
+  return '<b>Whole raid so far:</b><br>' + GA.OPR.map(function (o) { var a = raid.rep[o], parts = Object.keys(a).filter(function (k) { return a[k]; }).map(function (k) { return k + ' ' + Math.round(a[k] * 10) / 10; }); return '<b style="color:' + OCOL[GA.CLASS_TYPE[o]] + '">' + o + '</b>: ' + (parts.length ? parts.join(', ') : 'nothing yet'); }).join('<br>') + '<br><small>(stop = ticks stood still, morale = morale removed, routs, rev = walk-back ticks, slow = slowed ticks, wall = barricade ticks, signs = signs taken, burn = evidence burned)</small>';
 }
 function drawDraft() {
   if (raid.phase !== 'done') return ''; var h = '<h4>Draft <small>(' + draft.actions + ' action' + (draft.actions === 1 ? '' : 's') + ' left: take 1 of 3 cards or remove a card; offers are drawn from the deck, so a thin deck offers its best families more often)</small></h4>';
@@ -331,41 +333,57 @@ function render() {
 }
 function renderRun() { var el = function (id) { return document.getElementById(id); }; el('banner').textContent = 'RUNNING: tick ' + raid.tick; el('meters').innerHTML = drawMeters(); el('board').innerHTML = drawBoard(); el('log').innerHTML = drawLog(); el('log').scrollTop = 1e6; }
 
+/** A walking distance as the screen says it: "2 streets, 18 long". */
+function distText(d) { return d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long'; }
+/** Junction click on the map: with a HACKER picked, choose the junction for its sign (then a street there to point it). */
+function nodeClick(n) {
+  if (!selInst || raid.cls[selInst] !== 'HACKER') { say('Pick a HACKER installation first: its reach is ringed, click a junction there for a false sign.', true); render(); return; }
+  if (raid.phase !== 'setup' && raid.phase !== 'plan') { say('Signs are placed at setup and at a pause.', true); render(); return; }
+  if (GA.signNodes(raid, selInst).indexOf(n) < 0) { say('That junction is out of ' + selInst + '\'s reach (' + GA.signReach(raid, selInst) + ' street' + (GA.signReach(raid, selInst) === 1 ? '' : 's') + ' from its rooftop).', true); render(); return; }
+  selNode = selNode === n ? null : n; say(selNode === null ? 'Junction released.' : 'Junction ' + n + ': now click a street at it to point the sign down (or a chip below). Each unit takes a sign once; NAV squads ignore signs.'); render();
+}
+function signOff(n) { var r = GA.clearSign(raid, n); if (!r && selNode === n) selNode = null; say(r || 'Sign at junction ' + n + ' taken down; the routes redraw.', !!r); render(); }
+/** The false signs: an arrow at the junction pointing down its street; with a HACKER picked, its reachable junctions are ringed (click one). */
+function signMarks() {
+  var s = ''; Object.keys(raid.signs).forEach(function (k) { var n = +k, g = GA.SEGBY[raid.signs[k].seg], o = g.a === n ? g.b : g.a, dx = nx(o) - nx(n), dy = ny(o) - ny(n), L2 = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L2, uy = dy / L2, x0 = nx(n) + ux * 12, y0 = ny(n) + uy * 12, x1 = nx(n) + ux * 40, y1 = ny(n) + uy * 40;
+    s += '<g class="sign" pointer-events="none"><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="#c58cff" stroke-width="6" stroke-linecap="round"/><polygon points="' + (x1 + ux * 10) + ',' + (y1 + uy * 10) + ' ' + (x1 - uy * 8) + ',' + (y1 + ux * 8) + ' ' + (x1 + uy * 8) + ',' + (y1 - ux * 8) + '" fill="#c58cff"/><rect x="' + (nx(n) - 22) + '" y="' + (ny(n) - 30) + '" width="44" height="13" rx="3" fill="#0b0e14" stroke="#c58cff"/><text x="' + nx(n) + '" y="' + (ny(n) - 20) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#c58cff">SIGN ' + raid.signs[k].inst + '</text></g>'; });
+  if (selInst && raid.cls[selInst] === 'HACKER' && raid.ops[selInst] !== null && (raid.phase === 'setup' || raid.phase === 'plan')) GA.signNodes(raid, selInst).forEach(function (n) { s += '<circle class="signspot" cx="' + nx(n) + '" cy="' + ny(n) + '" r="15" fill="' + (selNode === n ? '#c58cff' : 'transparent') + '" fill-opacity="0.35" stroke="#c58cff" stroke-width="3" stroke-dasharray="4 3" onmousedown="nodeClick(' + n + ')"/>'; });
+  return s;
+}
 // ---- handlers ----
 function pickType(c) { selType = c; holding = null; selInst = null; say('Next installation: ' + c + ' (' + GA.BASE_BLURB[c] + ').'); render(); }
 function blockClick(b) {
   if (raid.phase !== 'setup' && raid.phase !== 'plan') { say('Installations move at setup and at a pause.', true); render(); return; }
   if (!GA.validBlock(b)) { say('That block is the plaza: no street touches it, so nothing can stand there.', true); render(); return; }
   var id = instAt(b), r;
-  if (id) { holding = holding === id ? null : id; selInst = holding || ((raid.cls[id] === 'SAPPER' || raid.cls[id] === 'HACKER') && raid.phase === 'setup' ? id : null); say(holding ? id + ' (' + raid.cls[id] + ') picked up: click a free rooftop to move it there (free, as often as you like).' : 'Put down.'); render(); return; }
+  if (id) { selNode = null; holding = holding === id ? null : id; selInst = holding || ((raid.cls[id] === 'SAPPER' || raid.cls[id] === 'HACKER') && raid.phase === 'setup' ? id : null); say(holding ? id + ' (' + raid.cls[id] + ') picked up: click a free rooftop to move it there (free, as often as you like).' : 'Put down.'); render(); return; }
   if (holding) { r = GA.move(raid, holding, b); say(r || holding + ' moved to rooftop ' + b + '. Its upgrades stay with the ' + raid.cls[holding] + ' class.' + (raid.bonus[b] ? ' Bonus rooftop: ' + raid.bonus[b] + '.' : ''), !!r); if (!r) { holding = null; selInst = null; } render(); return; }
-  if (raid.phase === 'setup') { r = GA.place(raid, b, selType); if (!r) { var nid = instAt(b); selInst = nid && (raid.cls[nid] === 'SAPPER' || raid.cls[nid] === 'HACKER') ? nid : null; } say(r || 'Placed a ' + selType + ' installation (' + GA.placed(raid).length + '/' + raid.n + ')' + (selInst ? '; click a street around it to aim its ' + (raid.cls[selInst] === 'HACKER' ? 'spoof.' : 'barricade.') : '.') + (raid.bonus[b] ? ' Bonus rooftop: ' + raid.bonus[b] + '.' : ''), !!r); render(); return; }
+  if (raid.phase === 'setup') { r = GA.place(raid, b, selType); if (!r) { var nid = instAt(b); selInst = nid && (raid.cls[nid] === 'SAPPER' || raid.cls[nid] === 'HACKER') ? nid : null; } say(r || 'Placed a ' + selType + ' installation (' + GA.placed(raid).length + '/' + raid.n + ')' + (selInst ? (raid.cls[selInst] === 'HACKER' ? '; click a ringed junction for its false sign, then a street there.' : '; click a street around it to aim its barricade.') : '.') + (raid.bonus[b] ? ' Bonus rooftop: ' + raid.bonus[b] + '.' : ''), !!r); render(); return; }
   say('Click an installation first to pick it up, then a free rooftop.', true); render();
 }
 function takeBack() { if (raid.phase !== 'setup') { say('Installations come back at setup only.', true); render(); return; } if (!holding) { say('Pick up an installation first (click it).', true); render(); return; } var b = raid.ops[holding], r = GA.unplace(raid, b); if (!r) { holding = null; selInst = null; } say(r || 'Took it back.', !!r); render(); }
-function selectInst(i) { holding = holding === i ? null : i; selInst = holding; say(holding ? i + ' (' + raid.cls[i] + ') picked up: click a free rooftop to move it.' : 'Put down.'); render(); }
+function selectInst(i) { holding = holding === i ? null : i; selInst = holding; selNode = null; say(holding ? i + ' (' + raid.cls[i] + ') picked up: click a free rooftop to move it.' : 'Put down.'); render(); }
 function segClick(sg) {
-  if (!selInst || (raid.cls[selInst] !== 'SAPPER' && raid.cls[selInst] !== 'HACKER')) { say('Pick a SAPPER (barricade) or a HACKER (spoof) installation first, then a street around it to aim it.', true); render(); return; }
-  if (raid.cls[selInst] === 'HACKER') { var cur = raid.spoofAim[selInst] === sg, rh = GA.setSpoof(raid, selInst, cur ? null : sg); say(rh || (cur ? selInst + '\'s spoof is cleared.' : selInst + '\'s spoof is aimed at ' + sg + ': units that reach that street\'s junction take it; the corp routes redraw.'), !!rh); render(); return; }
+  if (selInst && raid.cls[selInst] === 'HACKER') {
+    if (selNode === null) { say('Pick a junction first (a ringed one on the map), then the street the sign points down.', true); render(); return; }
+    var rh = GA.setSign(raid, selInst, selNode, sg); say(rh || 'Sign at junction ' + selNode + ' points down ' + sg + '; the routes redraw.', !!rh); render(); return;
+  }
+  if (!selInst || raid.cls[selInst] !== 'SAPPER') { say('Pick a SAPPER (barricade) or a HACKER (false sign) installation first.', true); render(); return; }
   var r = GA.setWall(raid, selInst, sg); say(r || selInst + '\'s barricade is aimed at ' + sg + '; the corp routes redraw.', !!r); render();
 }
-function spoofOff() { if (!selInst || raid.cls[selInst] !== 'HACKER') { say('Pick a HACKER installation first.', true); render(); return; } var r = GA.setSpoof(raid, selInst, null); say(r || selInst + '\'s spoof is cleared.', !!r); render(); }
 function pickOffer(id) { var o = raid.offers.filter(function (x) { return x.id === id; })[0], r = GA.pick(raid, id); say(r || (o ? o.fam + ' (' + o.rar + ') installed on the ' + GA.TYPE_CLASS[o.type] + ' class for the rest of the raid.' : 'Picked.'), !!r); render(); }
 function rerollClick() { var r = GA.reroll(raid); say(r || 'Four new offers. The reroll is spent for this raid.', !!r); render(); }
-function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; planRoutes = null; holding = null; say('PAUSE 1: four upgrade offers (one per class) are on the table. Pick one, move installations freely.'); } else say(r, true); render(); }
-function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements, picks, moves and aims at a pause.', true); render(); return; } holding = null; say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
-function glowZone(b) {
-  var zone = b === null ? [] : GA.zoneOf(b), i = b === null ? null : instAt(b), t = i ? raid.itype[i] : null;
-  raid.units.forEach(function (u) { var g = document.getElementById('ug' + u.id); if (!g) return; var c = t && u.seg !== null && zone.indexOf(u.seg) >= 0 ? GA.counter(t, u.ct) : 1; g.style.display = c === 1 ? 'none' : 'block'; if (c !== 1) g.style.stroke = c > 1 ? '#ffd23c' : '#9aa3b8'; });
-}
+function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; selNode = null; planRoutes = null; holding = null; say('PAUSE 1: four upgrade offers (one per class) are on the table. Pick one, move installations freely.'); } else say(r, true); render(); }
+function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements, picks, moves, aims and signs at a pause.', true); render(); return; } holding = null; say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
+function glowZone(b) { }
 function tipBlock(b) {
   if (tipTimer) clearTimeout(tipTimer);
-  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); var bn = raid.bonus[b] ? ' BONUS ' + GA.BONUS_INFO[raid.bonus[b]].blurb + (raid.bonus[b] === 'AMP' ? ' +' + Math.round(100 * LV.BONUS_AMP) + '% will.' : ' (cooldowns ' + Math.round(100 * LV.BONUS_SPEED) + '% shorter, MEND ' + Math.round(100 * LV.BONUS_SPEED) + '% faster).') : ''; t.textContent = !GA.validBlock(b) ? 'Rooftop ' + b + ': the plaza, no street touches it.' : (i ? 'Rooftop ' + b + ': ' + i + ' (' + raid.cls[i] + '), acts on the 4 streets around it. Units in its zone glow gold where it beats them (x2), grey where they resist it (x0.5).' : 'Rooftop ' + b + ': free; its zone is outlined.') + bn;
+  tipTimer = setTimeout(function () { var i = instAt(b), t = document.getElementById('tip'); var bn = raid.bonus[b] ? ' BONUS ' + GA.BONUS_INFO[raid.bonus[b]].blurb + (raid.bonus[b] === 'AMP' ? ' +' + Math.round(100 * LV.BONUS_AMP) + '% will.' : ' (cooldowns ' + Math.round(100 * LV.BONUS_SPEED) + '% shorter, MEND ' + Math.round(100 * LV.BONUS_SPEED) + '% faster).') : ''; t.textContent = !GA.validBlock(b) ? 'Rooftop ' + b + ': the plaza, no street touches it.' : (i ? 'Rooftop ' + b + ': ' + i + ' (' + raid.cls[i] + '), acts on the 4 streets around it (outlined).' : 'Rooftop ' + b + ': free; its zone is outlined.') + bn;
     for (var k = 0; k < GA.NB; k++) { var z = document.getElementById('zg' + k); if (z) z.style.display = k === b ? 'block' : 'none'; } glowZone(b); }, 120);
 }
 function tipUnit(id) {
-  var u = raid.units.filter(function (x) { return x.id === id; })[0], t = document.getElementById('tip'); if (!u) return;
-  t.textContent = u.type + ' #' + u.id + ', a ' + GA.TYPE_NAME[u.ct] + ' unit, will ' + Math.ceil(u.will) + '/' + u.wmax + '. Beaten x2 by ' + GA.beaterClass(u.ct) + '; resists ' + GA.resistClass(u.ct) + ' (x0.5).' + (u.broke ? ' BROKE: walking back out.' : '');
+  var u = raid.units.filter(function (x) { return x.id === id; })[0], t = document.getElementById('tip'); if (!u) return; var d = GA.unitDist(raid, u);
+  t.textContent = u.type + ' #' + u.id + ' (squad ' + u.squad + '), morale ' + Math.ceil(u.morale) + '/' + u.mmax + ': ' + GA.KIND_BLURB[u.type] + '.' + (d ? ' ' + distText(d) + ' to the site.' : '') + (u.routed ? ' ROUTED: walking back, then it rallies.' : '');
 }
 function endNote() { draft = GA.newDraft(raid.seed, round); say(raid.result.win ? 'Raid won by ' + GA.WIN_KINDS[raid.result.kind] + '.' : 'The corp reached the site.'); }
 function tickOnce() { GA.step(raid); if (raid.phase !== 'run') { stopTimer(); if (raid.phase === 'done') endNote(); else { planRoutes = null; say('PAUSE ' + raid.squadNext + ': a new squad and four new offers. Pick one, then Run.'); } render(); } else renderRun(); }

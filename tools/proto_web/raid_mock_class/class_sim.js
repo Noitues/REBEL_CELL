@@ -45,19 +45,19 @@
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, FIX_REPAIR: 0.5, // FIXER: slows units on its streets by FIX_SLOW, burns FIX_SCRUB evidence per tick while no unit is on its streets, repairs barricades within one street that nobody is breaking
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (integer pieces CHAIN, COUNT, SIGN, AREA are floored); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
     FAM: {
-      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [0, 0.625], cd: 3 },
+      'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [0, 1], cd: 3 },
       HOT: { OVER: [0.15, 0.3], RAMP: [0, 0.1] },
-      AIM: { MORALE: [1, 2.7], CRIT: [1, 1.25], AREA: [1, 0], cd: 2 },
+      AIM: { MORALE: [1, 3.2], CRIT: [1, 1.25], AREA: [1, 0], cd: 2 },
       SMOKE: { BURN: [0, 4.375] },
       DELAY: { COUNT: [1, 0.5], WALL: [3, 3.75] },
-      BLAST: { WALL: [1, 3.75], COUNT: [0, 0.625] },
-      VIRUS: { SLOW: [1, 1.25], LINGER: [1, 1.25], AREA: [1, 0] },
+      BLAST: { WALL: [1, 3.25], COUNT: [0, 0.625] },
+      VIRUS: { SLOW: [1, 1.5], LINGER: [1, 1.25], AREA: [1, 0] },
       THERMITE: { BURN: [0, 2.5] },
-      SIGNAL: { SIGN: [0.5, 0.5], AREA: [0, 0.5] },
-      JAM: { STOP: [2, 3.6], CHAIN: [0, 0.5], cd: 3 },
-      HAYWIRE: { REVERSE: [1, 2.4], CHAIN: [0, 0.5], cd: 4 },
+      SIGNAL: { SIGN: [0.5, 0.4], AREA: [0, 0.5] },
+      JAM: { STOP: [2, 3.6], CHAIN: [0, 1], cd: 3 },
+      HAYWIRE: { REVERSE: [1, 3], CHAIN: [0, 0.5], cd: 4 },
       WIPE: { BURN: [0, 4.375] },
-      CHILL: { SLOW: [1, 1], AREA: [0, 0.375], LINGER: [1, 0.75] },
+      CHILL: { SLOW: [1, 1.2], AREA: [0, 0.375], LINGER: [1, 0.75] },
       MARK: { VULN: [1, 1.5] },
       REWIRE: { RATE: [1, 1.5] },
       SCORCH: { BURN: [0, 0.8] }
