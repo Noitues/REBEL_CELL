@@ -20770,3 +20770,13 @@ Merged 578d8c80e; artifact version 1797455447-52c0. All designer targets met on 
 
 ### 2026-12-16: Raid mock P round 6b critics run
 Designer: "run the critics on round 6b". Three fresh critics (tower defense, deckbuilder, autobattler); fun 6 / 6 / 5. Summary and 7-item decision sheet: docs/design/raid_breach/CRITICS_P6.md. Reviews: D:/rc_tmp/critics_p6/c1|c2|c3/REVIEW.md.
+
+### 2026-12-16: Mock P round 6b critic sheet: designer answers
+Sheet: docs/design/raid_breach/CRITICS_P6.md.
+- **1 Climax: B.** The final push mark moves to 85% burned.
+- **2 Signs:** designer asked for an explanation first ("I dont understand the Signs piece and what your suggestions meant"). Pending.
+- **3 Slow:** "We should reduce the effects of slow since we find it overpowering things. I think less for early upgrades and more at highest upgrades. Maybe we adjust stacking to be more duration increase not slow value." Slow is weaker overall; low upgrades weaker, top upgrades stronger; stacking slow mostly lengthens it (linger), not deepens it.
+- **4 Builds: A.** One of the 4 offers is always a "deepen" offer: a random family you already hold.
+- **5 LOCKDOWN:** "Hidden, but keep already constructed walls up." The rotation stays hidden; a locked SAPPER's walls already built stay standing (reverses the round 5 fix that dropped them).
+- **6 Counters:** designer asked what the reroll is ("Corporate powers or my own offer?"). Pending.
+- **7 Burn: A.** Burn pieces rise until one burn pick is worth about a pause of burning.
