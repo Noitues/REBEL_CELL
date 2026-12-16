@@ -456,6 +456,52 @@ Targets (bal.js, 24 deals x 12 cells): greedy 35-60% overall, smart 75-95%, rand
 in at least a quarter of greedy's pauses; picking the same family twice beats spreading for greedy. check.js: no
 projection anywhere, 4 offers one per class, stack curve, aimed spoof, first arrival after pause 2, final push.
 
+### Mock P round 6: build axes, morale, priced pieces (designer 2026-12-16)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-16 (sheet CRITICS_P5.md and
+BUILD_DIMENSIONS.md, whose rulings block overrides its body). Goal: several builds can win, and burning faster is
+not required. Change:
+1. **Six axes.** Every family / upgrade belongs to one axis: MISDIRECT (longer road), SLOW, BLOCK, STOP, BREAK
+   (morale) or BURN. Class leanings: GUNNER STOP + BREAK; SAPPER BLOCK + SLOW; HACKER MISDIRECT + STOP (+ a direct
+   walk-back); FIXER SLOW + support (rate, area, vulnerability). Each class keeps one BURN family.
+2. **Morale (BREAK).** Every corp unit has morale (later waves more, plus morale armor). Morale damage comes from
+   GUNNER fire and BREAK upgrades. At 0 morale a unit **routs**: it walks back toward its entry until it rallies
+   (lever: rally ticks, rally morale), then turns and comes again. It is never removed. The same walk-back is the
+   REVERSE piece that a HACKER upgrade can trigger directly for N ticks.
+3. **One small shared stat set** used on every axis (keep it small: the raid is half the game): power, rate
+   (cooldown), area (streets radius 0/1/2), duration / linger, crit (chance to double; over 100% raises the
+   multiplier), over-time (e.g. PANIC morale loss per tick), chain, count / capacity, vulnerability (MARK), ramp (HOT).
+   Upgrades are built from these pieces, not one-off code paths where avoidable.
+4. **Hidden pricing.** A lever table of unit costs per piece (e.g. REVERSE per tick, SLOW per 10% per tick, WALL per
+   HP, STOP per tick, MORALE per point, BURN per 0.01/tick, SIGN per placed sign). Every upgrade's internal cost =
+   sum of piece x amount, printed by a new `price.js` (table per upgrade per rarity / stack level). `bal.js --price`
+   re-measures the unit costs as "ticks bought" on 3 reference boards (ticks of arrival delay, or ticks of burn
+   saved, per unit of the piece) and prints the measured vs lever costs, flagging any piece more than 15% off. Never
+   shown to the player.
+5. **Spoof becomes a maze piece.** During a pause the HACKER places false signs on junctions within its reach; each
+   points one exit, and every unit reaching that junction takes it. Capacity (signs) and reach are stats. The
+   run-time aimed spoof is removed. New corp type **NAV** ignores signs and hidden (DELAY) walls, and its squad
+   follows it.
+6. **Corp counters and wave rules.** Types: NAV (MISDIRECT), SPRINTER (50% slow resistance), BREACHER (walls 3x faster),
+   HARDENED (stop immunity for N ticks after a stop), DISCIPLINED (morale armor, fast rally; also cannot be walked back
+   directly), FORENSICS (burn 20% slower while it is on the map). Fold or rename the old types. Squads are built by
+   **wave construction rules** (levers: heat, difficulty, minimum types per squad from squad 2 = 2, counter share,
+   majority rotation), never reading the player's build.
+7. **Round 5 sheet rulings.** Final push launches at its tick or at 75% burned, whichever first (a static 75% mark on
+   the bar). Combos stay as today but go live when the two zones share a junction. A family's 3rd pick is a capstone
+   that changes the class's base action (one per family, listed in README). Wall damage carries over between pauses;
+   only FIXERs repair. DECOY reworked: at each pause it shows extra **credible threats** (ghost squads with routes,
+   drawn exactly like real ones) beside the real squad; the player cannot tell which is real until a ghost reaches its
+   first junction and vanishes. It is meant to be one of the most punishing commanders.
+8. **Fixes.** Reroutes around walls are drawn on the map (route redraw), no log line; trim MEND log noise. LEAD and the
+   tags rank by walking distance ("2 streets, 18 long"). The pause summary lists every live unit by distance (stats
+   only). A locked SAPPER's walls drop. No predictive indicators of our side (round 5 rule stays).
+Targets (bal.js, 24 deals x 12 cells): one archetype bot per axis-led build (Labyrinth, Glacier, Fortress, Stasis,
+Terror, Pyre) plus greedy, smart and random. Each archetype bot 30-60% overall and within ±7 points of the others on
+neutral wave rules; each loses at least 20 points when its counter is the squad majority; random under 10%; no-picks
+greedy under 10%; smart 75-95%; the BURN-led bot is not the best archetype. check.js covers: morale rout walk-back and
+rally, signs + NAV, counters, wave rules (mixed squads), 75% push, carry-over walls, DECOY ghosts vanish, price.js
+sums pieces, no projection anywhere.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
