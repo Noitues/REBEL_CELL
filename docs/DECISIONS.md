@@ -20751,3 +20751,7 @@ Plan: docs/design/raid_breach/BUILD_DIMENSIONS.md (rulings block at the top).
 - **6 Pricing: A.** "want to ensure our hidden pricing scheme stays up to date as we play test so we can accurately gauge the cost of a new card based on the pieces it is built with. i.e. REVERSE for 3 ticks would have a REVERSE/Tick cost times 3 to set the internal cost of that design."
 - **7 Round 6 scope: B.** All archetypes at once.
 - **Reroute:** "Only draw." No log line.
+
+### 2026-12-16: Raid Mock P round 6 built and updated on the artifact
+Raid mock P round 6 (build axes, morale rout, false signs + NAV, counter kinds, wave rules, hidden piece pricing) merged (a4e7f3cec) and on the artifact (version 1797452440-ed1f). check.js 78 checks pass; browser check: signs place and redraw routes, no console errors.
+Bench (bal.js 24 deals x 12 cells): Labyrinth 43% (NAV 20%), Glacier 35% (SPRINTER 32%), Fortress 51% (BREACHER 45%), Stasis 16% (HARDENED 16%), Terror 36% (DISCIPLINED 32%), Pyre 41% (FORENSICS 29%); greedy 34%, smart 67%, random 1%, no-picks 8%. Missed: archetype spread (35 points, target 7), Stasis under 30%, counters bite only for Labyrinth, smart under 75%. Most losses come in the final push. Prices: 11 pieces within 15% of measured; STOP, CHAIN, AREA, WALL, COUNT probes saturate and keep design values.
