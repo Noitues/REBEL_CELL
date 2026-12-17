@@ -20837,3 +20837,7 @@ Designer: "1. A 2. A 3. A". NAV: only the NAV itself ignores signs. Outcome tier
 
 ### 2026-12-17: Raid mock P round 9 on the artifact
 Merged 93bbcacc5; artifact version 1797530965-9262. Bench (HEAT 2): archetypes 63-83% clean exit (spread 21), counter drops Labyrinth 63, Glacier 27, Trapper 27, Terror 24, Stasis 17, Pyre 5; smart 0.22 integrity lost; random 3%, no-picks 0%; deepen beats spread by 14 and loses under its counter; 97% of greedy losses in the last third, 45% from outpost spawns. Missed: Pyre counter (FORENSICS as one flat multiplier), Stasis counter, three archetypes under the rarity-only bot (67%), outposts on/off 8 points; only the integrity tier occurs at HEAT 2. Open for the designer: how FORENSICS counters burn under the simple-effects rule.
+
+### 2026-12-17: FORENSICS counter (designer)
+Designer: "A: per unit cut". Each FORENSICS on the map cuts the upgrade burn by 10% of its rate (x (1 - 0.1 per FORENSICS), never below 0.2; levers FORENSICS_CUT, FORENSICS_MIN).
+FORENSICS per-unit bench (bal.js 24, HEAT 2): Pyre 91% clean exits (was 81%), drop vs FORENSICS majority 37 (was 5); archetype spread 27; one check.js test (R7.7 THERMITE burn-finish probe) fails and goes to the round 10 build.

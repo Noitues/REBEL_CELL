@@ -30,7 +30,8 @@
     HARD_IMMUNE: 24,     // HARDENED: after a stop ends it is immune to stops for this many ticks
     DISC_ARMOR: 0.9,     // DISCIPLINED: share of morale damage it ignores; it also rallies DISC_RALLY x as fast and cannot be walked back directly (HAYWIRE)
     DISC_RALLY: 0.1,
-    FORENSICS_CUT: 0.5,  // FORENSICS: while at least one is on the map the upgrade burn (everything but the clock) runs x (1 - FORENSICS_CUT) (round 9: one multiplier, not per unit)
+    FORENSICS_CUT: 0.1,  // FORENSICS: each one on the map cuts the upgrade burn (everything but the clock) by this share of the base rate: x (1 - 0.1 per FORENSICS) (designer 2026-12-17)
+    FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the upgrade burn below this share
     RALLY_TICKS: 9,      // a routed unit walks back toward its entry this many ticks, then rallies
     RALLY_MORALE: 0.6,   // and comes again with this share of its morale
     RALLY_GROW: 0.4, RALLY_CAP: 1.4, // every rally it comes back steadier: + RALLY_GROW of its morale per earlier rally, up to RALLY_CAP x (no endless rout loop)
@@ -107,7 +108,7 @@
   var COUNTER_OF = { MISDIRECT: 'NAV', SLOW: 'SPRINTER', TRAP: 'SWEEPER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', BURN: 'FORENSICS' };
   var KIND_AXIS = { NAV: 'MISDIRECT', SPRINTER: 'SLOW', SWEEPER: 'TRAP', HARDENED: 'STOP', DISCIPLINED: 'BREAK', FORENSICS: 'BURN' };
   var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and detour traps (only itself)', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', SWEEPER: 'sets traps off without being frozen',
-    HARDENED: 'after a stop ends, immune to stops for ' + L.HARD_IMMUNE + ' ticks', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, rallies fast, cannot be walked back directly', FORENSICS: 'while it is on the map the upgrade burn runs x' + r2(1 - L.FORENSICS_CUT) };
+    HARDENED: 'after a stop ends, immune to stops for ' + L.HARD_IMMUNE + ' ticks', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, rallies fast, cannot be walked back directly', FORENSICS: 'each one on the map cuts the upgrade burn ' + Math.round(100 * L.FORENSICS_CUT) + '%' };
   var KIND_TAG = { PATROL: 'P', NAV: 'N', SPRINTER: 'S', SWEEPER: 'W', HARDENED: 'H', DISCIPLINED: 'D', FORENSICS: 'F' };
 
   // ---- tiny helpers ----
@@ -799,7 +800,7 @@
   /** Add a lump or a tick's rate to the burn (upgrade burn: FORENSICS cuts it). */
   function addBurn(s, cls, fam, n) { if (n <= 0) return; n *= forensicsMult(s); s.scrubBonus += n; bump(s, cls, 'burn', n); s.burnSeg[fam] = (s.burnSeg[fam] || 0) + n; }
   /** FORENSICS: while one is on the map the upgrade burn runs x (1 - FORENSICS_CUT). */
-  function forensicsMult(s) { return realUnits(s).some(function (u) { return u.type === 'FORENSICS'; }) ? 1 - L.FORENSICS_CUT : 1; }
+  function forensicsMult(s) { var n = realUnits(s).filter(function (u) { return u.type === 'FORENSICS'; }).length; return Math.max(L.FORENSICS_MIN, 1 - L.FORENSICS_CUT * n); }
   function eligible(u) { return u.stop <= 0 && u.rev <= 0 && !u.routed && u.immune <= 0; }
 
   function actGunner(s, op, ctx) {
