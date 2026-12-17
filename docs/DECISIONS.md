@@ -20812,3 +20812,6 @@ only its street, so its counter cannot bite; random wins 18% with ten picks a ra
 
 ### 2026-12-17: Raid mock P round 8 on the artifact
 Merged 0fdb351b5; artifact version 1797491777-6eea. 7-10 short waves, outposts, odds levers. Bench: archetypes 40-65% (spread 25), counter drops 10-51 (Labyrinth 10, Fortress 20 missed), smart 0.02 integrity lost, greedy 68%, random 18% (missed), no-picks 0%; 98-100% of losses now in the last third of waves. Outposts are taken but barely change results. Critics run next with the new brief (strategy not visuals, ceiling question, out-of-the-box ideas).
+
+### 2026-12-17: Raid mock P round 8 critics run
+Three fresh critics with the new brief (strategy not visuals, ceiling question, out-of-the-box ideas); fun 5 / 5 / 6. Summary, ceiling answers, 7-item decision sheet and 8 bold ideas: docs/design/raid_breach/CRITICS_P8.md. Reviews: D:/rc_tmp/critics_p8/c1|c2|c3/REVIEW.md.
