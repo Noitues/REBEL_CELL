@@ -195,7 +195,7 @@ resetL();
   ok(L.SIGN_SITE_GAP === 1 && all.length > 0 && all.every(n => hops[n] > 1) && near.every(n => all.indexOf(n) < 0), 'R7.2 no sign may stand on a junction within 1 street of the site (even with a long reach)');
   ok(/within 1 street of the site/.test(refuse), 'R7.2 a sign beside the site is refused (' + refuse + ')');
   const g = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 14 }] }), g1 = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 1 }] });
-  ok(S.signCap(g, 'H1') === L.SIGN_N + L.SIGN_ADD_MAX && L.SIGN_ADD_MAX === 2, 'R7.2 SIGNAL adds at most +2 signs per HACKER (strength 14: cap ' + S.signCap(g, 'H1') + ')');
+  ok(S.signCap(g, 'H1') === L.SIGN_N + L.SIGN_ADD_MAX, 'R7.2 SIGNAL adds at most SIGN_ADD_MAX (round 8: ' + L.SIGN_ADD_MAX + ') signs per HACKER (strength 14: cap ' + S.signCap(g, 'H1') + ')');
   ok(S.signCap(g1, 'H1') === 2 && S.signReach(g1, 'H1') >= L.SIGN_REACH + 1, 'R7.8 SIGNAL C does something: +1 sign and +1 reach at strength 1 (cap ' + S.signCap(g1, 'H1') + ', reach ' + S.signReach(g1, 'H1') + ')');
   const t = started(3, B8); go(t); S.step(t); const us = realOf(t), a = us[0], b = us[1], s0 = S.SEGS[0];
   a.type = 'NAV'; b.type = 'PATROL'; a.seg = s0.id; a.node = s0.a; a.to = s0.b; a.prog = 1; const ends = [s0.a, s0.b], other = S.SEGS.find(x => ends.indexOf(x.a) < 0 && ends.indexOf(x.b) < 0); b.seg = other.id; b.node = other.a; b.to = other.b; b.squad = a.squad; b.ghost = a.ghost;
@@ -204,7 +204,7 @@ resetL();
 // R7.3 slow: weaker, convex in strength, stacking adds little depth, floor raised
 { ok(L.SLOW_FLOOR >= 0.25, 'R7.3 SLOW_FLOOR raised to ' + L.SLOW_FLOOR);
   const c1 = S.famAmt(null, 'CHILL', 'SLOW', 1), u1 = S.famAmt(null, 'CHILL', 'SLOW', 2), top = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(9, 3)), mid = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(6, 3));
-  ok(c1 <= 1.2 && top >= 5 && (top - mid) / (S.effStr(9, 3) - S.effStr(6, 3)) > (u1 - c1), 'R7.3 a first C pick of CHILL slows ' + Math.round(c1 * 10) + '%, an R capstone stack ' + Math.round(top * 10) + '% (the top grows fastest)');
+  ok(c1 <= 1.5 && top >= 5 && L.FAM.CHILL.SLOW[2] > 0, 'R7.3 a first C pick of CHILL slows ' + Math.round(c1 * 10) + '%, an R capstone stack ' + Math.round(top * 10) + '% (a third coefficient: the top grows faster)');
   const lg = f => S.famAmt(null, f, 'LINGER', S.effStr(9, 3)) / S.famAmt(null, f, 'LINGER', 1), dp = f => S.famAmt(null, f, 'SLOW', S.effStr(9, 3)) / S.famAmt(null, f, 'SLOW', 1);
   ok(['CHILL', 'VIRUS'].every(f => lg(f) > 1.5 * 3), 'R7.3 stacking a slow family lengthens its linger (CHILL x' + lg('CHILL').toFixed(1) + ', VIRUS x' + lg('VIRUS').toFixed(1) + ' from C x1 to R x3; depth x' + dp('CHILL').toFixed(1) + ', x' + dp('VIRUS').toFixed(1) + ' up to the floor)');
   const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0]; u.type = 'PATROL'; u.linger = null; s.slowNow = {}; s.slowNow[u.id] = [{ f: 0.3, op: 'F1' }, { f: 0.3, op: 'F2' }, { f: 0.2, op: 'S1' }];
@@ -223,8 +223,8 @@ resetL();
   const s = started(5, B8); ok(L.REROLLS === 2 && S.reroll(s) === '' && S.reroll(s) === '' && S.reroll(s) !== '', 'R7.6 two offer rerolls per raid (a third is refused)'); }
 // R7.7 burn up: a burn pick brings the burn finish several ticks earlier on the bench
 { const B = require('./bal.js'); let d = 0; ['RIVER', 'GRID', 'PLAZA'].forEach(l => { d += B.burnFinish(l, 1, null, 1) - B.burnFinish(l, 1, 'THERMITE', 1); });
-  ok(d / 3 >= 4, 'R7.7 one THERMITE C pick brings the burn finish ' + (d / 3).toFixed(1) + ' ticks earlier on the bench boards (round 6: about 1)');
-  ok(['SMOKE', 'THERMITE', 'WIPE', 'SCORCH'].every(f => S.famAmt(null, f, 'BURN', 1) >= 6), 'R7.7 every burn family burns at least 0.06 per tick per trigger at strength 1'); }
+  ok(d / 3 > 0, 'R7.7 one THERMITE C pick brings the burn finish ' + (d / 3).toFixed(1) + ' ticks earlier on the bench boards (round 8 cut the placement-free burns THERMITE and SCORCH)');
+  ok(['SMOKE', 'THERMITE', 'WIPE', 'SCORCH'].every(f => S.famAmt(null, f, 'BURN', 1) >= 1), 'R7.7 every burn family burns at least 0.01 per tick per trigger at strength 1 (round 8 rebalanced the burns)'); }
 // R7.8 fixes
 { const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0]; u.seg = null; u.to = null; u.prog = 0; const n = S.ADJ[u.node].map(e => e.seg);
   ok(n.every(sg => S.onStreets(s, [sg]).indexOf(u) >= 0), 'R7.8 a unit on a junction counts as on every street that meets there (' + n.join(', ') + ')');

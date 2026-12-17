@@ -1,16 +1,52 @@
-# Raid Mock P: Class Installations (round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 7" (and round 6); rulings:
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 8" (and rounds 7, 6); rulings:
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its barricade.
 2. Click a HACKER: its reachable junctions are ringed (none within 1 street of the site); click one, then a street there, to put up a false sign.
-3. Start. At every pause take 1 of 4 offers (keys 1 to 4; once you hold a family one DEEPENS it), 2 rerolls per raid; move, aim, re-sign: all free.
+3. Start. 7-10 short waves (by map), a pause after each: take 1 of 4 offers (keys 1 to 4; once you hold a family one DEEPENS it), 2-3 rerolls per raid; move, aim, re-sign: all free.
 4. Run (Space). Win = the burn of all the evidence finishes before any corp unit reaches the site.
-5. Read the map: morale rings, ROUTED units walking back, sign arrows, "N streets, M long" tags, the NAV shield ring, the 85% mark on the burn bar.
+5. Read the map: morale rings, ROUTED units walking back, sign arrows, OUTPOST diamonds (red = taken: later squads enter there), "N streets, M long" tags, the NAV shield ring, the wave marks and the 85% mark on the burn bar.
+
+## Round 8: what changed (MOCKS.md "Mock P round 8", designer direction DECISIONS 2026-12-16 "more, shorter waves")
+1. **7-10 short waves** (`LAYOUTS`): RIVER 10, GRID 8, PLAZA 7, a pause and four offers after every wave. Each wave is a small
+   squad early (1-2 units, slow, low morale) and grows to the final push (8 units, fastest, steadiest). The bare burn clock is
+   derived so that it reaches the push mark exactly at the final push's own tick (`SCRUB_LAND` 0: finish = last tick / `PUSH_AT`).
+   Rerolls scale with the waves (`REROLLS` 2 + floor(waves x `REROLL_PER_WAVE` 0.1): RIVER 3, GRID and PLAZA 2).
+   Builds deepen past the capstone: a family stacks up to `FAM_CAP` 4 picks, the `CAP_AT` 3rd is the capstone, `STACK_CURVE`
+   [1, 2.5, 4.5, 6.5], so a good run holds about two capstones by the end (bench: 2.0 per raid, reach 100%).
+2. **Tension to the end.** Three new levers carry it:
+   - `WAVE_MARKS`: every wave launches at its tick or at its own burn mark (`PUSH_AT` x its tick / the final tick), whichever
+     comes first; at least `MIN_GAP` (2) ticks run between waves; the burn waits at the mark of a wave not yet launched (the
+     excess is lost). A fast burn brings the waves sooner instead of skipping them: every raid sees all its waves and its
+     final push. The marks are thin ticks on the burn bar (static, corp side only).
+   - `WAVE_ADVANCE`: a wave whose walk from the front would land after the bare finish (+ `FINAL_SLACK` + the layout `slack`)
+     enters at the `NEAR_POOL` nodes (at least `ADV_HOPS` 3 streets from the site) whose walk lands nearest it, as the final
+     push always did. Late waves and the final push enter nearer the site.
+   - Early waves are slow (speed 0.3-0.5 of a unit's pace) and light, so their long time on the map does not decide the raid;
+     the corp curve (count, morale, armor, speed) climbs to the final push.
+3. **Outposts** (`OUTPOST.on`, default on; nodes fixed per layout: RIVER 16 / 23 / 26, GRID 10 / 17 / 25, PLAZA 16 / 19).
+   A real corp unit walking to the site that reaches an outpost takes it (logged; it keeps walking). From the next wave the last
+   round(n x `OUTPOST.share` 0.34) units of each squad of `OUTPOST.minN` (2) or more enter at the taken outposts (in turn, from a
+   seeded start). Drawn as diamonds (green held, red taken) with the next squad's outpost routes; in the legend; in the node API
+   state (`outposts`, `nextSquadSpawns`). Never reads the build.
+4. **Offer odds** `RARITY_TILT` and `DUP_TILT` (both 0 = the round 7 draw exactly; check.js compares 480 draws with a copy of the
+   round 7 code): each rarity step weighs (1 + tilt)x more; a deck card of a family already held weighs (1 + tilt)x more.
+5. **Walls and the NAV.** `NAV_WALL` 0.1 -> 0.03 (units walk into barricades and must break them: BLOCK is a block) and new
+   `NAV_AVOID`: a unit a NAV shields counts a seen barricade at its full break time, so it walks round walls when that is
+   shorter (the NAV counters the maze: signs, hidden barricades).
+6. **Prices:** the price bench margin is now per unit (each unit's walk from its own spawn to the site, averaged, minus the burn
+   finish; `--mean` gives the round 7 whole-raid margin), so wave timing does not leak into the probes.
+Bench additions: wave thirds (early / mid / late) of the squad whose unit came in first, and of the wave running at the loss;
+capstones per raid; outposts taken and outpost spawns per raid; a greedy outposts-off control and a greedy small-tilt run.
+check.js section 15 covers every item. The bot greedy now also covers every drawn route with a GUNNER or HACKER at each pause
+(`coverRoutes`: watch, then adjust).
+
+<!-- R8 BENCH -->
 
 ## Round 7: what changed (MOCKS.md "Mock P round 7", designer answers DECISIONS 2026-12-16)
 1. **Final push at 85%** (`PUSH_AT` 0.85): its tick or the mark, whichever first.

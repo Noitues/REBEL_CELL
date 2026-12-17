@@ -11,17 +11,18 @@
     SCRUB_LAND: 0,       // round 8: with no upgrades and no FIXER scrub the burn finishes at the last wave's tick / PUSH_AT + SCRUB_LAND x the average gap between waves (0: the bare clock reaches the push mark exactly at the final push's own tick)
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: { // round 8: 7-10 short waves per layout (RIVER 10, GRID 8, PLAZA 7). Per layout: wave ticks (= pauses), and the corp power curve per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
-      RIVER: { slack: -2.75, at: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54], n: [1, 1, 2, 2, 2, 3, 3, 3, 4, 6], morale: [0.5, 0.55, 0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.6], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [1, 1, 1, 1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.15] },
-      GRID: { slack: -3.5, at: [0, 7, 14, 21, 28, 35, 42, 49], n: [1, 2, 2, 2, 3, 3, 4, 6], morale: [0.5, 0.6, 0.7, 0.8, 0.95, 1.1, 1.3, 1.6], armor: [0, 0, 0, 0.1, 0.2, 0.3, 0.45, 0.6], speed: [1, 1, 1, 1.03, 1.05, 1.08, 1.1, 1.15] },
-      PLAZA: { slack: -1.5, at: [0, 7, 14, 21, 28, 35, 42], n: [2, 2, 3, 3, 4, 4, 6], morale: [0.5, 0.6, 0.75, 0.9, 1.1, 1.3, 1.6], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [1, 1, 1.03, 1.05, 1.08, 1.1, 1.15] }
+      RIVER: { slack: -4.5, at: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54], n: [1, 2, 2, 3, 3, 3, 4, 5, 6, 9], morale: [0.6, 0.66, 0.8, 0.97, 1.15, 1.32, 1.57, 1.8, 2.1, 2.5], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [0.3, 0.34, 0.38, 0.43, 0.5, 0.58, 0.68, 0.8, 0.95, 1.1] },
+      GRID: { slack: -4.5, at: [0, 7, 14, 21, 28, 35, 42, 49], n: [1, 2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.72, 0.88, 1.05, 1.3, 1.6, 2.1], armor: [0, 0, 0, 0.1, 0.2, 0.3, 0.45, 0.6], speed: [0.32, 0.37, 0.43, 0.5, 0.6, 0.72, 0.88, 1.1] },
+      PLAZA: { slack: -4.5, at: [0, 7, 14, 21, 28, 35, 42], n: [2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.75, 0.95, 1.2, 1.5, 2.1], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [0.34, 0.4, 0.48, 0.58, 0.7, 0.88, 1.1] }
     },
     // ---- round 8: OUTPOSTS (on / off). Fixed junctions per layout between the entries and the site; a real corp unit walking toward the site that reaches one TAKES it (and keeps walking). From the next wave, share of each squad (rounded; none in a squad under minN) spawns at a taken outpost (taken outposts in turn, node order). Never reads the build.
     OUTPOST: { on: true, nodes: { RIVER: [16, 23, 26], GRID: [10, 17, 25], PLAZA: [16, 19] }, share: 0.34, minN: 2 },
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
-    WAVE: { heat: 1, difficulty: 1, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.2, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
+    WAVE: { heat: 1, difficulty: 1.45, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, BREACHER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
-    BREACH_MULT: 9,      // BREACHER breaks barricades this many times faster
+    BREACH_MULT: 30,      // BREACHER breaks barricades this many times faster
+    BREACH_WRECK: 0.95,     // round 8: a barricade a BREACHER breaks comes back at the next pause with this share of damage (0 = the plain WALL_REBUILD rule); only FIXERs repair it
     HARD_IMMUNE: 12,     // HARDENED: after a stop ends it is immune to stops for this many ticks
     DISC_ARMOR: 0.9,     // DISCIPLINED: share of morale damage it ignores; it also rallies DISC_RALLY x as fast and cannot be walked back directly (HAYWIRE)
     DISC_RALLY: 0.1,
@@ -41,37 +42,38 @@
     ADV_HOPS: 3,
     MIN_GAP: 2,          // round 8: at least this many ticks run between two waves (a mark passed early waits for it)
     FIRST_ARRIVAL_MIN: 2, // no unit can reach the site before this pause (1-based)
-    FINAL_SLACK: 4, NEAR_POOL: 4, ENTRIES_PER: 2,
-    STACK_CURVE: [1, 2.5, 4.5, 5.5, 6.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1 / 2 / 3 / 4 / 5 picks
-    STR_MAX: 14, FAM_CAP: 5, CAP_AT: 3, // effective strength cap; round 8: picks of one family on one class (FAM_CAP), the CAP_AT-th is the CAPSTONE (a long raid keeps deepening a build past its capstone)
+    FINAL_SLACK: 0, NEAR_POOL: 4, ENTRIES_PER: 2,
+    STACK_CURVE: [1, 2.5, 4.5, 6.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1 / 2 / 3 / 4 picks
+    STR_MAX: 14, FAM_CAP: 4, CAP_AT: 3, // effective strength cap; round 8: picks of one family on one class (FAM_CAP), the CAP_AT-th is the CAPSTONE (a long raid keeps deepening a build past its capstone)
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (pieces before any upgrade)
     GUN_PIN: 2, GUN_MORALE: 2, GUN_CD: 3,  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
     WALL_HP: 7, WALL_REBUILD: 0.5,          // SAPPER: one barricade (hit points = ticks to break for a plain unit). Damage carries over between pauses; a broken barricade comes back at the next pause at WALL_REBUILD of its hit points; only FIXERs repair
-    NAV_WALL: 0.1,                          // the corp nav counts a seen barricade at this share of its break ticks (it walks into walls: a wall is a hard stop)
-    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, SIGN_ADD_MAX: 2, SIGN_SITE_GAP: 1, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER; no sign on a junction within SIGN_SITE_GAP streets of the site
+    NAV_WALL: 0,                            // the corp nav counts a seen barricade at this share of its break ticks (round 8: 0, it walks into walls: a wall is a hard stop, never a free reroute onto an equal street)
+    NAV_AVOID: 1,                         // round 8: a unit a NAV shields counts a seen barricade at this share instead (a NAV reads the maze and walks round walls when that is shorter)
+    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, SIGN_ADD_MAX: 4, SIGN_SITE_GAP: 1, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER; no sign on a junction within SIGN_SITE_GAP streets of the site
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, FIX_REPAIR: 0.5, // FIXER: slows units on its streets by FIX_SLOW, burns FIX_SCRUB evidence per tick while no unit is on its streets, repairs barricades within one street that nobody is breaking
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given: the top of a stack grows faster) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
     FAM: {
       'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [1, 1.5], cd: 2 },
-      HOT: { OVER: [0.4, 0.7], RAMP: [0, 0.2] },
-      AIM: { MORALE: [2, 4.5], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
-      SMOKE: { BURN: [23, 11.7] },
-      DELAY: { COUNT: [1, 0.5], WALL: [3, 3.75] },
-      BLAST: { WALL: [1, 3.25], COUNT: [0.5, 0.25] },
-      VIRUS: { SLOW: [1, 0.2, 0.025], LINGER: [1, 1.25], AREA: [2, 0] },
-      THERMITE: { BURN: [4, 2] },
-      SIGNAL: { SIGN: [0.5, 0.4], AREA: [0, 0.5] },
-      JAM: { STOP: [2, 3.6], CHAIN: [1, 1.5], cd: 2 },
+      HOT: { OVER: [0.22, 0.45], RAMP: [0, 0.2] },
+      AIM: { MORALE: [1.2, 3.2], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
+      SMOKE: { BURN: [14, 7] },
+      DELAY: { COUNT: [1, 0.8], WALL: [5, 6] },
+      BLAST: { WALL: [5, 8], COUNT: [1, 0.4] },
+      VIRUS: { SLOW: [1.2, 0.35, 0.03], LINGER: [1, 1.25], AREA: [2, 0] },
+      THERMITE: { BURN: [1, 0.5] },
+      SIGNAL: { SIGN: [1, 0.5], AREA: [0, 0.5], STOP: [3, 1.2] }, // round 8: STOP = jam ticks on a unit that takes one of its signs (lost signal)
+      JAM: { STOP: [2.5, 4], CHAIN: [1, 1.5], cd: 2 },
       HAYWIRE: { REVERSE: [1, 3], CHAIN: [1, 1], cd: 4 },
       WIPE: { BURN: [5, 3] },
-      CHILL: { SLOW: [0.8, 0.15, 0.025], AREA: [0.5, 0.25], LINGER: [1, 1] },
+      CHILL: { SLOW: [1, 0.3, 0.03], AREA: [0.5, 0.25], LINGER: [1, 1] },
       MARK: { VULN: [2, 1.5], AREA: [0.5, 0.25] },
-      REWIRE: { RATE: [3, 2], AREA: [0.5, 0.25] },
-      SCORCH: { BURN: [5, 3] }
+      REWIRE: { RATE: [0.5, 0.4], AREA: [0.5, 0.25] },
+      SCORCH: { BURN: [1, 0.8] }
     },
     // ---- capstones (the 3rd pick of a family changes the class's base action): their numbers
-    CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 2, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
+    CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per HP, per sign, per 0.01 burn per tick). price.js sums them; bal.js --price re-measures them. Never shown to the player.
     PRICE: { STOP: 0.94, CHAIN: 2, MORALE: 3.84, OVER: 8.46, RAMP: 10.59, CRIT: 3.39, REVERSE: 5.76, SLOW: 12.11, LINGER: 0.49, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 8.31, VULN: 1.36, RATE: 0.96, BURN: 0.5 }, // calibrated to `bal.js --price 12` after the round 6 balance pass (STOP probed at strength 2, under STOP_MAX); CHAIN, AREA, WALL, COUNT still measure 0 or below (saturated probes: integer floors, the street stop budget, walls that only reroute) and keep their design values
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
@@ -270,7 +272,7 @@
   function ghosted(s, seg) { return !!s.blocks[seg] && comboOn(s, 'GHOST', seg); }
   /** Does the nav of this view see the barricade on seg (a hidden one only once revealed, or by a NAV squad)? */
   function seesWall(s, seg, view) { var b = s.blocks[seg]; if (!b) return false; if (view && view.nav) return true; if (b.hidden && !b.known) return false; if (ghosted(s, seg)) return false; return true; }
-  function edgeCost(s, seg, view) { var rem = seesWall(s, seg, view) ? blockRem(s, seg) : 0; return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + Math.ceil(rem / breachOf(s, view ? view.kind : 'PATROL')) * L.RATE * L.NAV_WALL; }
+  function edgeCost(s, seg, view) { var rem = seesWall(s, seg, view) ? blockRem(s, seg) : 0; return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + Math.ceil(rem / breachOf(s, view ? view.kind : 'PATROL')) * L.RATE * (view && view.nav ? L.NAV_AVOID : L.NAV_WALL); }
   /** The corp's shortest route (array of nodes) from a node to a goal on this board, or null. view = {kind, nav}. */
   var VERSEQ = 0;
   var RCACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
@@ -872,7 +874,7 @@
     var g = signFor(s, u.node, u.came, u.signed, view.nav);
     if (g) { u.signed[u.node] = 1; u.seg = g.seg; u.to = otherEnd(g.seg, u.node); u.noBack = { node: u.to, seg: g.seg }; s.signTakes++; bump(s, 'HACKER', 'signs', 1); if (!u.ghost) s.acts.push({ op: g.inst, fam: 'SIGN', segs: [g.seg] });
       noteOnce(s, 'SG' + u.id + ':' + u.node, 'fire', u.type + ' #' + u.id + ' follows the false sign at junction ' + u.node + ' down ' + g.seg + '.');
-      if (capOf(s, 'HACKER', 'SIGNAL')) stopUnit(s, u, g.inst, L.CAP.SIGNAL_STOP, 'jam'); }
+      var sgw = famOf(s, 'HACKER', 'SIGNAL'), sst = (sgw ? famAmt(s, 'SIGNAL', 'STOP', sgw.str) : 0) + (sgw && sgw.cap ? L.CAP.SIGNAL_STOP : 0); if (sst > 0) stopUnit(s, u, g.inst, sst, 'jam'); }
     else { u.seg = segBetween(u.node, p[1]); u.to = p[1]; u.noBack = null; }
     u.prog = 0;
   }
@@ -905,7 +907,7 @@
   function step(s) {
     ensure(s); if (s.phase !== 'run') return;
     s.tick++; s.fired = []; s.acts = []; s.hits = []; s.slowNow = {};
-    var ctx = { d: {} }, stalled = {}, wallUnits = {};
+    var ctx = { d: {} }, stalled = {}, wallUnits = {}, breachBy = {};
     prepass(s);
     // cooldowns recover (OVERCLOCK, REWIRE), then every working installation acts
     s.insts.forEach(function (op) { var dec = (s.bonus[s.ops[op]] === 'OVERCLOCK' && acts(s, op) ? 1 + L.BONUS_SPEED : 1) * (1 + (s.rateNow[op] || 0)); Object.keys(s.cd[op]).forEach(function (k) { if (s.cd[op][k] > 0) s.cd[op][k] = Math.max(0, s.cd[op][k] - dec); }); });
@@ -925,7 +927,7 @@
       if (u.prog >= len) {
         var b = s.blocks[u.seg];
         if (b) { if (b.hidden && !b.known && !viewOf(s, u).nav) { meetWall(s, u); if (u.prog < len) return; }
-          if (s.blocks[u.seg]) { stalled[u.seg] = (stalled[u.seg] || 0) + breachOf(s, u.type); (wallUnits[u.seg] = wallUnits[u.seg] || []).push(u); return; } }
+          if (s.blocks[u.seg]) { stalled[u.seg] = (stalled[u.seg] || 0) + breachOf(s, u.type); if (u.type === 'BREACHER') breachBy[u.seg] = 1; (wallUnits[u.seg] = wallUnits[u.seg] || []).push(u); return; } }
         if (u.to === CACHES[0] && s.tick <= arrMinTick()) return; // FIRST_ARRIVAL_MIN: waits one street short of the site
         arriveNode(s, u);
       }
@@ -936,7 +938,7 @@
       if (blockRem(s, sg) <= 0) {
         var bl = famOf(s, 'SAPPER', 'BLAST');
         if (!b.regrown && ((bl && bl.cap) || comboOn(s, 'REGROW', sg))) { b.regrown = 1; b.dmg = b.max * (1 - (bl && bl.cap ? L.CAP.BLAST_REGROW : L.REGROW)); if (!(bl && bl.cap)) comboFire(s, 'REGROW', sg, 'R' + sg + s.tick, 'the barricade on ' + sg + ' rebuilds once.'); else noteOnce(s, 'BR' + sg + s.tick, 'break', 'BLAST capstone: the barricade on ' + sg + ' regrows at half size.'); return; }
-        delete s.blocks[sg]; s.broken[sg] = s.tick; s.wear[b.inst] = Math.max(s.wear[b.inst] || 0, 1 - L.WALL_REBUILD); log(s, 'break', 'The barricade on ' + sg + ' is broken.');
+        delete s.blocks[sg]; s.broken[sg] = s.tick; s.wear[b.inst] = Math.max(s.wear[b.inst] || 0, 1 - L.WALL_REBUILD, breachBy[sg] ? Math.min(0.95, L.BREACH_WRECK) : 0); log(s, 'break', 'The barricade on ' + sg + ' is broken.');
         if (capOf(s, 'SAPPER', 'THERMITE')) addBurn(s, 'SAPPER', 'THERMITE', L.CAP.THERMITE_BURN);
         var vi = famOf(s, 'SAPPER', 'VIRUS'); if (vi && vi.cap) (wallUnits[sg] || []).forEach(function (u) { u.linger = { f: famAmt(s, 'VIRUS', 'SLOW', vi.str) / 10, t: L.CAP.VIRUS_T, op: b.inst }; });
       }
