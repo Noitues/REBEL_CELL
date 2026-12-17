@@ -20841,3 +20841,6 @@ Merged 93bbcacc5; artifact version 1797530965-9262. Bench (HEAT 2): archetypes 6
 ### 2026-12-17: FORENSICS counter (designer)
 Designer: "A: per unit cut". Each FORENSICS on the map cuts the upgrade burn by 10% of its rate (x (1 - 0.1 per FORENSICS), never below 0.2; levers FORENSICS_CUT, FORENSICS_MIN).
 FORENSICS per-unit bench (bal.js 24, HEAT 2): Pyre 91% clean exits (was 81%), drop vs FORENSICS majority 37 (was 5); archetype spread 27; one check.js test (R7.7 THERMITE burn-finish probe) fails and goes to the round 10 build.
+
+### 2026-12-17: Raid mock P round 9 critics run
+Designer: "can you run the critics on round 9?" Three fresh critics; fun 5 / 5 / 5. All three ceilings point at the same cap (early waves have no stake; first arrival ends the raid, so the tiers never pass integrity). Sheet: docs/design/raid_breach/CRITICS_P9.md. Reviews: D:/rc_tmp/critics_p9/c1|c2|c3/REVIEW.md.
