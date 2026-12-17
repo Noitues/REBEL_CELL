@@ -20834,3 +20834,6 @@ Sheet: docs/design/raid_breach/CRITICS_P8.md.
 
 ### 2026-12-17: NAV, outcome tiers, SAPPER (designer)
 Designer: "1. A 2. A 3. A". NAV: only the NAV itself ignores signs. Outcome tiers by unburned share at first arrival, stacking downward: 0 = clean exit; under 25% = integrity loss; 25%+ = next netrun more elites; 50%+ = next netrun starts at 75% health; 75%+ = an operative is lost; integrity loss = unburned evidence at every tier. SAPPER becomes the trapper (traps freeze the first unit for a set time, re-arm on a cooldown; upgrades add traps, freeze time or a slow field); BREACHER becomes SWEEPER. Round 9 spec: MOCKS.md "Mock P round 9".
+
+### 2026-12-17: Raid mock P round 9 on the artifact
+Merged 93bbcacc5; artifact version 1797530965-9262. Bench (HEAT 2): archetypes 63-83% clean exit (spread 21), counter drops Labyrinth 63, Glacier 27, Trapper 27, Terror 24, Stasis 17, Pyre 5; smart 0.22 integrity lost; random 3%, no-picks 0%; deepen beats spread by 14 and loses under its counter; 97% of greedy losses in the last third, 45% from outpost spawns. Missed: Pyre counter (FORENSICS as one flat multiplier), Stasis counter, three archetypes under the rarity-only bot (67%), outposts on/off 8 points; only the integrity tier occurs at HEAT 2. Open for the designer: how FORENSICS counters burn under the simple-effects rule.
