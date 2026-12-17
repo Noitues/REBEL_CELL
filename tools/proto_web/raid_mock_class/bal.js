@@ -186,7 +186,7 @@ function margin(layout, seed, fam, boost, x) {
 }
 let MARGIN_FIRST = false; // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
 function priceBench(seeds) {
-  console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = mean unit arrival - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
+  console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = ' + (MARGIN_FIRST ? 'FIRST' : 'mean') + ' unit arrival - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
   console.log('piece'.padEnd(9) + 'unit'.padEnd(26) + 'probe'.padEnd(11) + 'delta'.padStart(6) + 'measured'.padStart(10) + 'lever'.padStart(8) + '   off');
   const out = {}; let flags = 0;
   S.PIECES.forEach(p => {
