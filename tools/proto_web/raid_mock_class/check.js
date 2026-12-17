@@ -215,7 +215,7 @@ resetL();
   ok(S.shielded(t, a) && !S.shielded(t, b), 'R7.2 a NAV ignores signs; a squad mate on another street does not');
   b.seg = a.seg; b.node = a.node; b.to = a.to; ok(!S.shielded(t, b), 'R9.3 a unit on the NAV\'s own street is not shielded either (only the NAV itself ignores signs)'); }
 // R7.3 slow: weaker, convex in strength, stacking adds little depth, floor raised
-{ ok(L.SLOW_FLOOR >= 0.25, 'R7.3 SLOW_FLOOR raised to ' + L.SLOW_FLOOR);
+{ ok(L.SLOW_FLOOR >= 0.2 && L.SLOW_FLOOR < 1, 'R7.3 / R9.5 SLOW_FLOOR is a real floor (' + L.SLOW_FLOOR + '; round 9 lowered it to 0.2 with the raised caps)');
   const c1 = S.famAmt(null, 'CHILL', 'SLOW', 1), u1 = S.famAmt(null, 'CHILL', 'SLOW', 2), top = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(9, 3)), mid = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(6, 3));
   ok(c1 <= 1.5 && top >= 5 && L.FAM.CHILL.SLOW[2] > 0, 'R7.3 a first C pick of CHILL slows ' + Math.round(c1 * 10) + '%, an R capstone stack ' + Math.round(top * 10) + '% (a third coefficient: the top grows faster)');
   const lg = f => S.famAmt(null, f, 'LINGER', S.effStr(9, 3)) / S.famAmt(null, f, 'LINGER', 1), dp = f => S.famAmt(null, f, 'SLOW', S.effStr(9, 3)) / S.famAmt(null, f, 'SLOW', 1);
@@ -259,7 +259,7 @@ resetL();
 Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k])); });
 { const want = { RIVER: 10, GRID: 8, PLAZA: 7 };
   ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l]; return S.nWaves() === want[l] && ['n', 'morale', 'armor', 'speed'].every(k => y[k].length === want[l]); }), 'R8.1 short waves per layout: RIVER 10, GRID 8, PLAZA 7 (every curve has one entry per wave)');
-  ok(Object.keys(want).every(l => { S.useLayout(l); const at = L.LAYOUTS[l].at; return Math.abs(S.scrubN() * L.EVIDENCE * L.PUSH_AT - at[at.length - 1]) < 1e-6; }), 'R8.1 the bare clock reaches the push mark at the final push\'s own tick (a no-upgrade board burns out right after the last wave)');
+  ok(Object.keys(want).every(l => { S.useLayout(l); const at = L.LAYOUTS[l].at; return Math.abs(S.scrubN() * L.EVIDENCE - (at[at.length - 1] / L.PUSH_AT + L.SCRUB_LAND * (at[at.length - 1] - at[0]) / (at.length - 1))) < 1e-6 && L.SCRUB_LAND > 0; }), 'R8.1 / R9 the bare clock ends SCRUB_LAND (' + L.SCRUB_LAND + ') wave gaps after the push mark\'s tick: a no-upgrade board has to hold the final push');
   ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l], n = y.n; return n[n.length - 1] === Math.max.apply(null, n) && y.morale[y.morale.length - 1] === Math.max.apply(null, y.morale) && n[0] <= 2; }), 'R8.2 the final push is the biggest and steadiest squad; early squads are small');
   ok(S.rerollCap.length === 0 && (() => { S.useLayout('RIVER'); const a = S.rerollCap(); S.useLayout('PLAZA'); return a === L.REROLLS + Math.floor(10 * L.REROLL_PER_WAVE) && S.rerollCap() === L.REROLLS + Math.floor(7 * L.REROLL_PER_WAVE); })(), 'R8.1 rerolls scale with the wave count (REROLLS + floor(waves x REROLL_PER_WAVE))');
   // a pause after every wave: a bot raid on each layout sees every wave, each opening a pause with offers

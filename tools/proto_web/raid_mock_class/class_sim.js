@@ -9,12 +9,12 @@
   var LEVERS = {
     EVIDENCE: 10,        // evidence to burn; unburned evidence comes off integrity when the first corp unit reaches the site
     SCRUB_N: 0,          // tests only: > 0 forces the burn clock (ticks per evidence). 0 = derive it per layout from SCRUB_LAND
-    SCRUB_LAND: 0,       // round 8: with no upgrades and no FIXER scrub the burn finishes at the last wave's tick / PUSH_AT + SCRUB_LAND x the average gap between waves (0: the bare clock reaches the push mark exactly at the final push's own tick)
+    SCRUB_LAND: 1.5,     // round 9: 0 -> 1.5 (the bare burn ends 1.5 wave gaps after the push mark's tick: the final push must be held); round 8: with no upgrades and no FIXER scrub the burn finishes at the last wave's tick / PUSH_AT + SCRUB_LAND x the average gap between waves (0: the bare clock reaches the push mark exactly at the final push's own tick)
     RATE: 6.5,           // street length a unit walks per tick at speed 1
-    LAYOUTS: { // round 8: 7-10 short waves per layout (RIVER 10, GRID 8, PLAZA 7). Per layout: wave ticks (= pauses), and the corp power curve per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
-      RIVER: { slack: -4.5, at: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54], n: [1, 2, 2, 3, 3, 3, 4, 5, 6, 9], morale: [0.6, 0.66, 0.8, 0.97, 1.15, 1.32, 1.57, 1.8, 2.1, 2.5], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [0.3, 0.34, 0.38, 0.43, 0.5, 0.58, 0.68, 0.8, 0.95, 1.1] },
-      GRID: { slack: -4.5, at: [0, 7, 14, 21, 28, 35, 42, 49], n: [1, 2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.72, 0.88, 1.05, 1.3, 1.6, 2.1], armor: [0, 0, 0, 0.1, 0.2, 0.3, 0.45, 0.6], speed: [0.32, 0.37, 0.43, 0.5, 0.6, 0.72, 0.88, 1.1] },
-      PLAZA: { slack: -4.5, at: [0, 7, 14, 21, 28, 35, 42], n: [2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.75, 0.95, 1.2, 1.5, 2.1], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [0.34, 0.4, 0.48, 0.58, 0.7, 0.88, 1.1] }
+    LAYOUTS: { // round 8: 7-10 short waves per layout (RIVER 10, GRID 8, PLAZA 7). Round 9: with WAVE_ADVANCE gone every wave enters at the front, so the speed curve is steep: early squads crawl (their unhindered walk lands about when the bare burn ends; their stake is the OUTPOSTS they take), the final push is fast. Per layout: wave ticks (= pauses), and the corp power curve per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
+      RIVER: { at: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54], n: [1, 2, 2, 3, 3, 3, 4, 5, 6, 9], morale: [0.6, 0.66, 0.8, 0.97, 1.15, 1.32, 1.57, 1.8, 2.1, 2.5], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [0.15, 0.16, 0.18, 0.19, 0.22, 0.26, 0.32, 0.43, 0.67, 1.3] },
+      GRID: { at: [0, 7, 14, 21, 28, 35, 42, 49], n: [1, 2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.72, 0.88, 1.05, 1.3, 1.6, 2.1], armor: [0, 0, 0, 0.1, 0.2, 0.3, 0.45, 0.6], speed: [0.14, 0.155, 0.17, 0.2, 0.25, 0.33, 0.52, 1.3] },
+      PLAZA: { at: [0, 7, 14, 21, 28, 35, 42], n: [2, 2, 3, 3, 4, 5, 8], morale: [0.5, 0.6, 0.75, 0.95, 1.2, 1.5, 2.1], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [0.19, 0.21, 0.25, 0.3, 0.39, 0.6, 1.3] }
     },
     // ---- round 8: OUTPOSTS (on / off). Fixed junctions per layout between the entries and the site; a real corp unit walking toward the site that reaches one TAKES it (and keeps walking). From the next wave, share of each squad (rounded; none in a squad under minN) spawns at a taken outpost (taken outposts in turn, node order). Never reads the build.
     // round 9: every outpost is nearer the site than any entry (check.js); only the entries and TAKEN outposts spawn; wave i (0-based) sends round(n x min(shareMax, share + shareStep x i)) of a squad of minN or more out of the taken outposts (a larger share of each later squad)
@@ -27,15 +27,15 @@
     WAVE: { heat: 1, difficulty: 1.45, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, SWEEPER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
-    HARD_IMMUNE: 12,     // HARDENED: after a stop ends it is immune to stops for this many ticks
+    HARD_IMMUNE: 24,     // HARDENED: after a stop ends it is immune to stops for this many ticks
     DISC_ARMOR: 0.9,     // DISCIPLINED: share of morale damage it ignores; it also rallies DISC_RALLY x as fast and cannot be walked back directly (HAYWIRE)
     DISC_RALLY: 0.1,
-    FORENSICS_CUT: 0.35,  // FORENSICS: every one on the map cuts the upgrade burn (everything but the clock) by this share (multiplied per unit)
+    FORENSICS_CUT: 0.5,  // FORENSICS: while at least one is on the map the upgrade burn (everything but the clock) runs x (1 - FORENSICS_CUT) (round 9: one multiplier, not per unit)
     RALLY_TICKS: 9,      // a routed unit walks back toward its entry this many ticks, then rallies
     RALLY_MORALE: 0.6,   // and comes again with this share of its morale
     RALLY_GROW: 0.4, RALLY_CAP: 1.4, // every rally it comes back steadier: + RALLY_GROW of its morale per earlier rally, up to RALLY_CAP x (no endless rout loop)
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
-    SLOW_FLOOR: 0.3,     // slows never take a unit under this share of its speed
+    SLOW_FLOOR: 0.2,     // slows never take a unit under this share of its speed (round 9: 0.3 -> 0.2, caps raised)
     SLOW_STACK: 0.15,    // slows do not multiply: the strongest slow on a unit counts in full, every other source adds this share of its depth (stacking lengthens a slow through LINGER, it barely deepens it)
     STOP_MAX: 16,        // stop ticks on one unit never pile above this (round 9: 12 -> 16, caps raised and enforced; stat text shows the capped value)
     STOP_GRACE: 0,       // every unit walks this many ticks after a stop ends before it can be stopped again (HARDENED: HARD_IMMUNE)
@@ -45,35 +45,35 @@
     MIN_GAP: 2,          // round 8: at least this many ticks run between two waves (a mark passed early waits for it)
     FIRST_ARRIVAL_MIN: 2, // no unit can reach the site before this pause (1-based)
     ENTRIES_PER: 2,
-    STACK_CURVE: [1, 2.4, 4.4, 7, 10.2], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.4, +2, +2.6, +3.2): a later pick of a family is worth more than the first
-    STR_MAX: 30, FAM_CAP: 5, CAP_AT: 3, // effective strength cap; picks of one family on one class (FAM_CAP, never offered past it), the CAP_AT-th is the CAPSTONE
+    STACK_CURVE: [0.4, 1.6, 4, 8, 14], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.2, +2.4, +4, +6): a later pick of a family is worth more than the first, so depth beats breadth
+    STR_MAX: 45, FAM_CAP: 5, CAP_AT: 3, // effective strength cap; picks of one family on one class (FAM_CAP, never offered past it), the CAP_AT-th is the CAPSTONE
     DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, BURN: 0.02, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN +0.02 burn per tick, TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (pieces before any upgrade)
     GUN_PIN: 2, GUN_MORALE: 2, GUN_CD: 3,  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
     TRAP_N: 1, TRAP_FREEZE: 3, TRAP_CD: 6, TRAP_AT: 0.5, FREEZE_MAX: 16, // round 9 SAPPER: TRAP_N traps on streets round its rooftop (aimed, else the busiest); the first real unit to cross the middle (TRAP_AT) of a trapped street is FROZEN TRAP_FREEZE ticks, then the trap re-arms after TRAP_CD ticks. Traps re-arm at every pause. A freeze never passes FREEZE_MAX; the street stop budget still holds (nothing stops a unit for good)
     SWEEP: true,                            // round 9 SWEEPER (the TRAP counter): it sets traps off without being frozen
-    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, SIGN_ADD_MAX: 5, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER. Round 9: signs may stand next to the site (SIGN_SITE_GAP 0), never on the final push's spawn junctions (its entries and the outposts)
+    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER. Round 9: signs may stand next to the site (SIGN_SITE_GAP 0), never on the final push's spawn junctions (its entries and the outposts)
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, // FIXER: slows units on its streets by FIX_SLOW; burns FIX_SCRUB evidence per tick (round 9: always, a flat rate)
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks.
     // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN 0.01 evidence per tick (a flat rate while the class has an installation working)
-    FAM: {
-      'FOLLOW-UP': { STOP: [1, 1.6], CHAIN: [1, 0.4], cd: 2 },
-      HOT: { OVER: [0.2, 0.3] },
-      AIM: { MORALE: [1.2, 2.4], CRIT: [1, 1], AREA: [2, 0], cd: 2 },
-      SMOKE: { BURN: [0.4, 0.5] },
-      DELAY: { COUNT: [1, 0.35] },
-      BLAST: { FREEZE: [1, 1.2], COUNT: [0, 0.3] },
-      VIRUS: { SLOW: [1.2, 0.35, 0.02], LINGER: [1, 1], AREA: [1, 0] },
-      THERMITE: { BURN: [0.4, 0.5] },
-      SIGNAL: { SIGN: [1, 0.4], AREA: [0, 0.4], STOP: [2, 1] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
-      JAM: { STOP: [2, 1.6], CHAIN: [1, 0.4], cd: 2 },
-      HAYWIRE: { REVERSE: [1, 1.6], CHAIN: [1, 0.4], cd: 4 },
-      WIPE: { BURN: [0.4, 0.5] },
-      CHILL: { SLOW: [1, 0.3, 0.02], AREA: [0.5, 0.25], LINGER: [1, 0.8] },
-      MARK: { VULN: [1, 0.6], AREA: [0.5, 0.25] },
-      REWIRE: { RATE: [0.5, 0.5], AREA: [0.5, 0.25] },
-      SCORCH: { BURN: [0.4, 0.5] }
+    FAM: { // round 9: small first-pick intercepts, steeper slopes: with the rising STACK_CURVE a later pick of a family is worth more than the first
+      'FOLLOW-UP': { STOP: [0.5, 0.9], CHAIN: [0, 0.35], cd: 2 },
+      HOT: { OVER: [0, 0.35] },
+      AIM: { MORALE: [0.5, 2], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
+      SMOKE: { BURN: [0, 0.25] },
+      DELAY: { COUNT: [1, 0.5] },
+      BLAST: { FREEZE: [0, 1.2], COUNT: [0, 0.3] },
+      VIRUS: { SLOW: [0.5, 0.4, 0.02], LINGER: [0, 1.2], AREA: [1, 0] },
+      THERMITE: { BURN: [0, 0.25] },
+      SIGNAL: { SIGN: [1, 0.8], AREA: [1, 0.5], STOP: [2, 2] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
+      JAM: { STOP: [0.5, 1.1], CHAIN: [0, 0.35], cd: 2 },
+      HAYWIRE: { REVERSE: [0, 1.4], CHAIN: [0, 0.35], cd: 4 },
+      WIPE: { BURN: [0, 0.25] },
+      CHILL: { SLOW: [0.5, 0.35, 0.02], AREA: [0, 0.3], LINGER: [0, 1] },
+      MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
+      REWIRE: { RATE: [0, 0.6], AREA: [0, 0.3] },
+      SCORCH: { BURN: [0, 0.25] }
     },
     // ---- capstones (the CAP_AT-th pick of a family adds one effect to the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REARM: 3, MARK_AREA: 1, CHILL_AREA: 1, SCORCH_X: 3 },
@@ -157,7 +157,7 @@
   var PIECE_UNIT = { STOP: 'tick', CHAIN: 'extra unit', MORALE: 'point', OVER: 'morale per tick', CRIT: '10% crit', REVERSE: 'tick', SLOW: '10% slow', LINGER: 'tick', AREA: 'street of reach', FREEZE: 'freeze tick', COUNT: 'extra trap', SIGN: 'sign', VULN: '10% vulnerability', RATE: '10% rate', BURN: '0.01 evidence per tick' };
   /** The amount of one piece of a family at effective strength x (s.boost adds a bench delta). Integer pieces are floored. */
   function famAmt(s, fam, piece, x) { var d = L.FAM[fam][piece]; if (!d) return 0; var v = d[0] + d[1] * x + (d[2] || 0) * x * x + (s && s.boost && s.boost[fam] && s.boost[fam][piece] || 0);
-    if (INT_PIECES[piece]) { v = Math.max(x >= 1 ? 1 : 0, Math.floor(v + 1e-9)); // every integer piece is at least 1 from strength 1 (no dead pick)
+    if (INT_PIECES[piece]) { v = Math.max(x > 0 ? 1 : 0, Math.floor(v + 1e-9)); // every integer piece is at least 1 from strength 1 (no dead pick)
       return piece === 'SIGN' ? Math.min(v, L.SIGN_ADD_MAX) : piece === 'AREA' ? Math.min(v, 3) : v; }
     var cap = PIECE_CAP[piece]; return cap === undefined ? v : Math.min(v, cap()); } // round 9: the caps are enforced in the amount itself, so the stat text shows the capped value
   /** Round 9: the cap of each capped piece (the amount never reads past it). */
@@ -577,10 +577,10 @@
   /** Round 9: every piece reads as one addition or one multiplication. */
   var PIECE_WORD = { STOP: function (v) { return 'stop +' + r2(v) + ' ticks'; }, CHAIN: function (v) { return v > 0 ? '+' + v + ' unit' + (v > 1 ? 's' : '') + ' per use' : ''; }, MORALE: function (v) { return '+' + r2(v) + ' morale per shot'; }, OVER: function (v) { return '+' + r2(v) + ' morale per tick on its streets'; },
     CRIT: function (v) { return Math.round(v * 10) + '% chance of x2'; }, REVERSE: function (v) { return 'walk-back +' + r2(v) + ' ticks'; }, SLOW: function (v) { return 'slow +' + Math.round(v * 10) + '%'; }, LINGER: function (v) { return 'lingers +' + r2(v) + ' ticks'; }, AREA: function (v) { return 'reach +' + v; },
-    FREEZE: function (v) { return 'freeze +' + r2(v) + ' ticks'; }, COUNT: function (v) { return v > 0 ? '+' + v + ' trap' + (v > 1 ? 's' : '') : ''; }, SIGN: function (v) { return v > 0 ? '+' + v + ' sign' + (v > 1 ? 's' : '') : ''; }, VULN: function (v) { return 'x' + r2(1 + v / 10) + ' from every effect'; }, RATE: function (v) { return 'x' + r2(1 + v / 10) + ' action rate for allies'; }, BURN: function (v) { return '+' + r2(v / 100) + ' burn per tick'; } };
+    FREEZE: function (v) { return 'freeze +' + r2(v) + ' ticks'; }, COUNT: function (v) { return v > 0 ? '+' + v + ' trap' + (v > 1 ? 's' : '') : ''; }, SIGN: function (v) { return v > 0 ? '+' + v + ' sign' + (v > 1 ? 's' : '') : ''; }, VULN: function (v) { return 'x' + r2(1 + v / 10) + ' from every effect'; }, RATE: function (v) { return 'x' + r2(1 + v / 10) + ' action rate for allies'; }, BURN: function (v) { return '+' + (Math.round(v * 10) / 1000) + ' burn per tick'; } };
   /** The stat line of a family at effective strength x: what it does, in numbers, capped (never what that does to the result, never a stack projection). */
   function statText(fam, x, s) {
-    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return fam === 'SIGNAL' && p === 'STOP' ? (ps[p] > 0 ? 'a unit that takes a sign is jammed +' + r2(ps[p]) + ' ticks' : '') : fam === 'DELAY' && p === 'COUNT' ? '+' + ps[p] + ' detour trap' + (ps[p] > 1 ? 's' : '') : PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
+    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return fam === 'SIGNAL' && p === 'AREA' ? '' : fam === 'SIGNAL' && p === 'STOP' ? (ps[p] > 0 ? 'a unit that takes a sign is jammed +' + r2(ps[p]) + ' ticks' : '') : fam === 'DELAY' && p === 'COUNT' ? '+' + ps[p] + ' detour trap' + (ps[p] > 1 ? 's' : '') : PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
     if (famCd(fam)) parts.push('cooldown ' + famCd(fam));
     if (fam === 'SIGNAL') parts.push('sign reach +' + famAmt(s, fam, 'AREA', x));
     return parts.join(', ');
@@ -798,8 +798,8 @@
   }
   /** Add a lump or a tick's rate to the burn (upgrade burn: FORENSICS cuts it). */
   function addBurn(s, cls, fam, n) { if (n <= 0) return; n *= forensicsMult(s); s.scrubBonus += n; bump(s, cls, 'burn', n); s.burnSeg[fam] = (s.burnSeg[fam] || 0) + n; }
-  /** FORENSICS: every one on the map cuts the upgrade burn by FORENSICS_CUT (multiplied). */
-  function forensicsMult(s) { var k = realUnits(s).filter(function (u) { return u.type === 'FORENSICS'; }).length; return Math.pow(1 - L.FORENSICS_CUT, k); }
+  /** FORENSICS: while one is on the map the upgrade burn runs x (1 - FORENSICS_CUT). */
+  function forensicsMult(s) { return realUnits(s).some(function (u) { return u.type === 'FORENSICS'; }) ? 1 - L.FORENSICS_CUT : 1; }
   function eligible(u) { return u.stop <= 0 && u.rev <= 0 && !u.routed && u.immune <= 0; }
 
   function actGunner(s, op, ctx) {

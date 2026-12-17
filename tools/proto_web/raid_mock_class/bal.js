@@ -266,6 +266,6 @@ if (require.main === module) {
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (raw.includes('--famvalue')) { famValue(+a[0] || 6, val('--fams') ? val('--fams').split(',') : null); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');
-  if (val('--heat')) o.heat = +val('--heat'); if (raw.includes('--no-heat')) o.noHeat = true; if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--no-ctl')) o.noCtl = true; if (raw.includes('--squads')) o.squads = true; if (raw.includes('--json')) o.json = true;
+  if (val('--heat')) o.heat = +val('--heat'); if (raw.includes('--no-heat')) o.noHeat = true; if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--no-signs-ctl')) o.noSignsCtl = true; if (raw.includes('--no-ctl')) o.noCtl = true; if (raw.includes('--squads')) o.squads = true; if (raw.includes('--json')) o.json = true;
   const ok = report(+a[0] || 24, o); console.log(ok ? 'targets met' : 'targets NOT met'); process.exit(ok ? 0 : 1);
 }

@@ -1,16 +1,84 @@
-# Raid Mock P: Class Installations (round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 8" (and rounds 7, 6); rulings:
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 9" (and rounds 8, 7, 6); critics `CRITICS_P8.md`; rulings:
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
-1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its barricade.
-2. Click a HACKER: its reachable junctions are ringed (none within 1 street of the site); click one, then a street there, to put up a false sign.
-3. Start. 7-10 short waves (by map), a pause after each: take 1 of 4 offers (keys 1 to 4; once you hold a family one DEEPENS it), 2-3 rerolls per raid; move, aim, re-sign: all free.
-4. Run (Space). Win = the burn of all the evidence finishes before any corp unit reaches the site.
-5. Read the map: morale rings, ROUTED units walking back, sign arrows, OUTPOST diamonds (red = taken: later squads enter there), "N streets, M long" tags, the NAV shield ring, the wave marks and the 85% mark on the burn bar.
+1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
+2. Click a HACKER: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
+3. Start. 7-10 short waves (by map), a pause after each: take 1 of 4 offers (keys 1 to 4; a family you hold DEEPENS, up to 5 picks), 2-3 rerolls; move, aim, re-sign: all free.
+4. Run (Space). Raids are never won: you hold off the squads until the evidence burns. 0 unburned when a unit gets in = CLEAN EXIT; 25 / 50 / 75% unburned add penalties.
+5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, the tier marks on the burn bar.
+
+## Round 9: what changed (MOCKS.md "Mock P round 9", designer answers DECISIONS 2026-12-17)
+Governing rule (designer): "We dont want players to have to open a calculator to understand what each thing is doing.
+Either adds to a number, multiplies a number, or adds an effect. That is primarily all anything in the raid should do."
+And: "Raids are not won, ever. In that you dont save the site from capture. You are just desperately trying to hold off
+the forces till you leave clean."
+
+1. **Simple effects.** Every piece reads "+N x", "xN y" or "adds: z". RAMP (growing per tick) is gone; the burn is a flat
+   rate per tick ("Burn is just a value per tick rate. Some upgrade may increase that rate."): each burn family adds a
+   flat rate while its class has a working installation; the FIXER scrub is a flat rate per working FIXER; no
+   per-unit, per-wall or quiet-street formula is left. Capstones, combos and doctrines are all "adds:" or "xN".
+2. **Traps, not walls.** "Walls removed and folded into freeze and slow and never stops": the SAPPER lays TRAPS on
+   streets. The first unit to cross an armed trap is FROZEN for TRAP_FREEZE (3) ticks; the trap re-arms after TRAP_CD
+   (6). Upgrades add traps (BLAST, DELAY detour traps), freeze time (BLAST) or a slow field round its traps (VIRUS).
+   Nothing stops a unit for good, the site is never sealed. BREACHER is now SWEEPER (sets traps off without being
+   frozen); the Fortress archetype is now Trapper. SIEGE halves trap freezes; LOCKDOWN traps never re-arm.
+3. **Signs are the maze.** ("Signs force reroute giving us the maze effect", "The fun is constructing the maze and free
+   movement allows for that.") A sign may stand next to the site; never on the site, the final push's spawn junctions
+   (its entries) or the outposts. Only a NAV itself ignores signs (no street shield for its squad mates). Moving a
+   HACKER takes its signs down (logged); moves stay free.
+4. **Scary outposts.** ("Outpost spawning should scare the player.", "Outpost should always be closer than other entry
+   points.") WAVE_ADVANCE is gone: only the front entries and taken outposts spawn. Every outpost is nearer the site
+   than any entry (checked on the unhindered walk). The share of a squad that enters at taken outposts rises:
+   OUTPOST.share 0.2 + 0.06 per wave, at most 0.6.
+5. **Depth beats breadth unless countered.** ("Want depth to pay off more than breadth but only if not countered.")
+   STACK_CURVE [0.4, 1.6, 4, 8, 14] for 1..5 picks (steps +1.2, +2.4, +4, +6), FAM_CAP 5, STR_MAX 45, caps enforced
+   (STOP_MAX 16, FREEZE_MAX 16, SLOW_FLOOR 0.2, SIGN_ADD_MAX 8) and the stat text shows the capped value. A family at its
+   cap is never offered. DOCTRINES: holding a family in all 4 classes unlocks one cross-class doctrine for the axis with
+   the most picks (designer: "F isnt bad as our capstone or a sort of capstone for breadth builds"); each is weaker than
+   a depth capstone.
+6. **Outcome tiers** replace win / loss: 0 evidence unburned when a unit gets in (or the burn finishes first) = CLEAN
+   EXIT; under 25% = HQ integrity loss; 25%+ = also the next netrun has more elites; 50%+ = also the next netrun starts
+   at 75% health; 75%+ = also an operative is lost ("at 75 percent if the target is reached, we lost that HQ integrity
+   but also lose an operative and the other thresholds..."). The burn bar shows the 25 / 50 / 75 marks; the end screen
+   names the tier and the penalties; no "won" wording anywhere.
+7. **HEAT 1-4** scales the corp curve (squad size x0.75 / 1 / 1.25 / 1.5, morale x0.85 / 1 / 1.15 / 1.3, speed
+   x0.95 / 1 / 1.05 / 1.1). The bench reference is HEAT 2 ("one raid of about 4 in the campaign each getting harder").
+8. **Node API**: the capstone flag sits at CAP_AT (3); offers carry the card's own stat only (no stack result).
+
+Other levers moved: the wave speed curves are steep (early squads crawl; with WAVE_ADVANCE gone their stake is the
+outposts they take; the final push is fast); SCRUB_LAND 0 -> 1.5 (the bare burn ends 1.5 wave gaps after the push
+mark's tick, so a board must hold the final push); FORENSICS is one multiplier while any is on the map (cut 0.5), not
+per unit; HARD_IMMUNE 12 -> 24; every family's first-pick intercept is small and its slope steep.
+
+### Family effects (one line each, at strength 1; capstone at pick 3)
+- **FOLLOW-UP** (GUNNER, STOP): stop +1.4 ticks, +1 unit per use, cooldown 2; capstone (pick 3) adds: the base pin hits every unit on the target's street
+- **HOT** (GUNNER, BREAK): +0.35 morale per tick on its streets; capstone (pick 3) adds: the base shot leaves PANIC (0.6 morale per tick for 3 ticks)
+- **AIM** (GUNNER, BREAK): +2.5 morale per shot, 12% chance of x2, reach +2, cooldown 2; capstone (pick 3) adds: the base shot always crits (x2 morale)
+- **SMOKE** (GUNNER, BURN): +0.003 burn per tick; capstone (pick 3) adds: every base shot burns +0.03 evidence
+- **DELAY** (SAPPER, MISDIRECT): +1 detour trap; capstone (pick 3) adds: every trap of this class also turns the frozen unit back (a detour)
+- **BLAST** (SAPPER, TRAP): freeze +1.2 ticks, +1 trap; capstone (pick 3) adds: a trap freezes every unit on its street, not just the first
+- **VIRUS** (SAPPER, SLOW): slow +9%, lingers +1.2 ticks, reach +1; capstone (pick 3) adds: a unit a trap froze stays slowed 6 ticks after
+- **THERMITE** (SAPPER, BURN): +0.003 burn per tick; capstone (pick 3) adds: every trap that fires burns +0.15 evidence
+- **SIGNAL** (HACKER, MISDIRECT): a unit that takes a sign is jammed +4 ticks, +1 sign, sign reach +1; capstone (pick 3) adds: a unit that takes a false sign is jammed +4 ticks (lost signal)
+- **JAM** (HACKER, STOP): stop +1.6 ticks, +1 unit per use, cooldown 2; capstone (pick 3) adds: the base jam hits two units
+- **HAYWIRE** (HACKER, BREAK): +1 unit per use, walk-back +1.4 ticks, cooldown 4; capstone (pick 3) adds: the base jam ends with a walk-back of 3 ticks
+- **WIPE** (HACKER, BURN): +0.003 burn per tick; capstone (pick 3) adds: every base jam burns +0.03 evidence
+- **CHILL** (FIXER, SLOW): slow +9%, lingers +1 ticks, reach +1; capstone (pick 3) adds: the base slow reaches +1 street
+- **MARK** (FIXER, SUPPORT): reach +1, x1.11 from every effect; capstone (pick 3) adds: the marks reach +1 street
+- **REWIRE** (FIXER, SUPPORT): reach +1, x1.06 action rate for allies; capstone (pick 3) x3: traps in its reach re-arm 3 times as fast
+- **SCORCH** (FIXER, BURN): +0.003 burn per tick; capstone (pick 3) x3: the FIXER base scrub burns 3 times as much
+- doctrine STOP: +1 tick on every stop (pin, jam, freeze)
+- doctrine BREAK: +1.5 morale on every morale hit
+- doctrine SLOW: +10% on every slow
+- doctrine BURN: +0.02 burn per tick
+- doctrine TRAP: +1 trap for every SAPPER
+- doctrine MISDIRECT: +1 sign for every HACKER
+- doctrine SUPPORT: x1.1 action rate for every installation
 
 ## Round 8: what changed (MOCKS.md "Mock P round 8", designer direction DECISIONS 2026-12-16 "more, shorter waves")
 1. **7-10 short waves** (`LAYOUTS`): RIVER 10, GRID 8, PLAZA 7, a pause and four offers after every wave. Each wave is a small
