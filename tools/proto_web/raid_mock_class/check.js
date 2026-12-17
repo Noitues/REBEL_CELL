@@ -13,7 +13,7 @@ const L = S.LEVERS;
 const R7_STAGE = { LAYOUTS: {
   RIVER: { slack: -2.75, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
   GRID: { slack: -3.5, at: [0, 11, 22, 33], n: [2, 3, 6, 8], morale: [0.6, 0.9, 1.3, 1.7], armor: [0, 0.1, 0.3, 0.6], speed: [1, 1, 1.08, 1.15] },
-  PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, SCRUB_LAND: -0.3, REROLL_PER_WAVE: 0, WAVE_MARKS: false, WAVE_ADVANCE: false };
+  PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, SCRUB_LAND: -0.3, REROLL_PER_WAVE: 0, WAVE_MARKS: false, WAVE_ADVANCE: false, FAM_CAP: 3, CAP_AT: 3, STACK_CURVE: [1, 2.5, 4.5] };
 Object.keys(R7_STAGE).forEach(k => { L[k] = JSON.parse(JSON.stringify(R7_STAGE[k])); }); L.OUTPOST.on = false;
 const BASE = JSON.parse(JSON.stringify(L));
 let fails = 0;
@@ -171,6 +171,7 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
     ok(!/\bETA\b|would lose|if you run|preview|projected|forecast|will arrive|ticks? to break|burn rate now/i.test(planText), 'the planning page has no ETA, projection, ticks-to-break or upgrade preview');
     keyHandlers.forEach(f => f({ key: '1', preventDefault() {} })); ok(run('raid.decided') === true, 'a number key picks an offer');
     keyHandlers.forEach(f => f({ key: ' ', preventDefault() {} })); ok(run('raid.phase') === 'run' && intervals >= 1, 'Space starts the run');
+    ok(/OUTPOST/.test(els.board.innerHTML) && /<b>Outposts<\/b>/.test(els.legend.innerHTML) && /<b>Waves<\/b>/.test(els.legend.innerHTML) && /class="wmark"/.test(els.meters ? els.meters.innerHTML : Object.keys(els).map(k => els[k].innerHTML).join('')), 'R8.3 the page draws the outposts and the wave marks on the burn bar, and the legend explains outposts and waves');
     let hit = false, routSeen = false; for (let k = 0; k < 200 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan') { if (!run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('goRun()'); } run('tickOnce()'); if (/class="hit"/.test(els.board.innerHTML)) hit = true; if (/ROUTED/.test(els.board.innerHTML)) routSeen = true; }
     ok(hit, 'during playback hits are drawn from installation to unit' + (routSeen ? ' (a ROUTED unit seen)' : ''));
     for (let k = 0; k < 30 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan' && !run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('skipRun()'); }

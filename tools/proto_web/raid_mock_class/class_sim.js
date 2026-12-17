@@ -42,8 +42,8 @@
     MIN_GAP: 2,          // round 8: at least this many ticks run between two waves (a mark passed early waits for it)
     FIRST_ARRIVAL_MIN: 2, // no unit can reach the site before this pause (1-based)
     FINAL_SLACK: 4, NEAR_POOL: 4, ENTRIES_PER: 2,
-    STACK_CURVE: [1, 2.5, 4.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1 / 2 / 3 picks
-    STR_MAX: 14, FAM_CAP: 3,    // effective strength cap; picks of one family on one class (the 3rd is the CAPSTONE)
+    STACK_CURVE: [1, 2.5, 4.5, 5.5, 6.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1 / 2 / 3 / 4 / 5 picks
+    STR_MAX: 14, FAM_CAP: 5, CAP_AT: 3, // effective strength cap; round 8: picks of one family on one class (FAM_CAP), the CAP_AT-th is the CAPSTONE (a long raid keeps deepening a build past its capstone)
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (pieces before any upgrade)
     GUN_PIN: 2, GUN_MORALE: 2, GUN_CD: 3,  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
@@ -410,12 +410,12 @@
   function fullDecks() { var o = {}; OPR.forEach(function (k) { var d = STARTER[k].slice(), pool = CARD_LIST.filter(function (c) { return c.cls === k && d.indexOf(c.id) < 0; }).sort(function (a, b) { return RANK[b.rar] - RANK[a.rar] || (a.id < b.id ? -1 : 1); }); while (d.length < L.DECK_MAX && pool.length) d.push(pool.shift().id); o[k] = d; }); return o; }
   function starterDecks() { var o = {}; OPR.forEach(function (k) { o[k] = STARTER[k].slice(); }); return o; }
   function ringOfType(s, t) { return TYPE_CLASS[t]; }
-  /** The effective upgrades of every class, rebuilt from the picks: one entry per family, its strength from the stack (effStr), n = picks (n >= FAM_CAP is the capstone). */
+  /** The effective upgrades of every class, rebuilt from the picks: one entry per family, its strength from the stack (effStr), n = picks (n >= CAP_AT is the capstone). */
   function rebuild(s) {
     TYPE_LETTERS.forEach(function (t) {
       var by = {};
       s.owned[t].forEach(function (p) { var e = by[p.fam]; if (!e) e = by[p.fam] = { n: 0, sum: 0, best: p }; e.n++; e.sum += p.str; if (RANK[p.rar] >= RANK[e.best.rar]) e.best = p; });
-      s.stack[t] = FAMILY_ORDER.filter(function (f) { return !!by[f]; }).map(function (f) { var e = by[f]; return { card: e.best.card, fam: f, cls: FAMILIES[f].cls, axis: FAMILIES[f].axis, rar: e.best.rar, str: effStr(e.sum, e.n), n: e.n, cap: e.n >= L.FAM_CAP, type: t }; });
+      s.stack[t] = FAMILY_ORDER.filter(function (f) { return !!by[f]; }).map(function (f) { var e = by[f]; return { card: e.best.card, fam: f, cls: FAMILIES[f].cls, axis: FAMILIES[f].axis, rar: e.best.rar, str: effStr(e.sum, e.n), n: e.n, cap: e.n >= L.CAP_AT, type: t }; });
     });
   }
   function famOf(s, cls, fam) { var st = s.stack[CLASS_TYPE[cls]]; for (var i = 0; i < st.length; i++) if (st[i].fam === fam) return st[i]; return null; }
@@ -492,7 +492,7 @@
   }
   function spawnUnit(s, kind, node, squad, ghost) {
     var w = squad - 1, u = { id: s.nextUid++, type: kind, squad: squad, entry: node, node: node, seg: null, to: null, prog: 0, came: null, stop: 0, stopKind: null, stopBy: null, immune: 0, rev: 0, routed: false,
-      morale: unitMorale(s, kind, w), mmax: unitMorale(s, kind, w), armor: unitArmor(s, w), panic: null, linger: null, hotSeg: null, hotN: 0, signed: {}, noBack: null, atSite: false, out: 0, ghost: !!ghost, sp: speedOf(w), rallies: 0, jamRev: 0, chainPin: 0, revImmune: 0 };
+      morale: unitMorale(s, kind, w), mmax: unitMorale(s, kind, w), armor: unitArmor(s, w), panic: null, linger: null, hotSeg: null, hotN: 0, signed: {}, noBack: null, atSite: false, out: 0, ghost: !!ghost, spawnT: s.tick, sp: speedOf(w), rallies: 0, jamRev: 0, chainPin: 0, revImmune: 0 };
     s.units.push(u); return u;
   }
   function spawnSquad(s) {
@@ -946,7 +946,7 @@
     // WAVE_MARKS: the burn never runs past the mark of a wave that has not launched yet (it waits at the mark until the wave launches; the excess is lost), so every raid sees all its waves
     var pm = L.WAVE_MARKS && s.squadNext < nWaves() ? waveMark(s.squadNext) : null; if (pm !== null && s.tick / scrubN() + s.scrubBonus > pm * evPer()) { s.scrubBonus = pm * evPer() - s.tick / scrubN(); s.burnHeld = (s.burnHeld || 0) + 1; }
     var done = burnProgress(s) >= evPer() - 1e-9;
-    if (s.measure) { if (done && s.burnDone === null) s.burnDone = s.tick; if ((s.burnDone !== null && s.squadNext >= nWaves() && realUnits(s).length === 0) || s.tick >= L.MAX_T) { s.meanArrival = s.units.filter(function (u) { return !u.ghost; }).reduce(function (a, u) { return a + (u.atSite ? u.arrT : L.MAX_T); }, 0) / Math.max(1, s.units.filter(function (u) { return !u.ghost; }).length); s.result = { kind: 'measure', win: false, tick: s.tick, lost: 0 }; s.phase = 'done'; return; } }
+    if (s.measure) { if (done && s.burnDone === null) s.burnDone = s.tick; if ((s.burnDone !== null && s.squadNext >= nWaves() && realUnits(s).length === 0) || s.tick >= L.MAX_T) { s.meanArrival = s.units.filter(function (u) { return !u.ghost; }).reduce(function (a, u) { return a + (u.atSite ? u.arrT : L.MAX_T); }, 0) / Math.max(1, s.units.filter(function (u) { return !u.ghost; }).length); s.meanTransit = s.units.filter(function (u) { return !u.ghost; }).reduce(function (a, u) { return a + (u.atSite ? u.arrT : L.MAX_T) - u.spawnT; }, 0) / Math.max(1, s.units.filter(function (u) { return !u.ghost; }).length); s.result = { kind: 'measure', win: false, tick: s.tick, lost: 0 }; s.phase = 'done'; return; } }
     else {
       if (Object.keys(s.cacheArr).length >= CACHES.length) return finish(s, 'arrive'); // an arrival in the same tick as the last evidence burns is a loss (units walk before the burn ticks)
       if (done) return finish(s, 'burn');

@@ -203,11 +203,12 @@ function burnFinish(layout, seed, fam, x) { const s = measured(layout, seed, fam
 function margin(layout, seed, fam, boost, x) {
   const s = measured(layout, seed, fam, boost, x);
   const bd = s.burnDone === null ? L.MAX_T : s.burnDone;
-  return MARGIN_FIRST ? (s.firstArrival === null ? L.MAX_T : s.firstArrival) - bd : s.meanArrival - bd;
+  // round 8: the default margin is per unit (each unit's walk from its own spawn to the site, averaged) minus the burn finish: wave timing (WAVE_MARKS) moves the spawns, not the walks
+  return MARGIN_FIRST ? (s.firstArrival === null ? L.MAX_T : s.firstArrival) - bd : MARGIN_MEAN ? s.meanArrival - bd : s.meanTransit - bd;
 }
-let MARGIN_FIRST = false; const TILT = [0.25, 0.5]; // the small odds tilt the bench reports (RARITY_TILT, DUP_TILT) // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
+let MARGIN_FIRST = false, MARGIN_MEAN = false; // --mean: the round 7 whole-raid margin (mean arrival tick) const TILT = [0.25, 0.5]; // the small odds tilt the bench reports (RARITY_TILT, DUP_TILT) // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
 function priceBench(seeds) {
-  console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = ' + (MARGIN_FIRST ? 'FIRST' : 'mean') + ' unit arrival - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
+  console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = ' + (MARGIN_FIRST ? 'FIRST unit arrival' : MARGIN_MEAN ? 'mean unit arrival' : 'mean unit walk from its own spawn') + ' - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
   console.log('piece'.padEnd(9) + 'unit'.padEnd(26) + 'probe'.padEnd(11) + 'delta'.padStart(6) + 'measured'.padStart(10) + 'lever'.padStart(8) + '   off');
   const out = {}; let flags = 0;
   S.PIECES.forEach(p => {
@@ -237,7 +238,7 @@ if (require.main === module) {
   const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse', '--style', '--fams']);
   const a = raw.filter((x, i) => !x.startsWith('--') && !skipv.has(raw[i - 1])), o = {};
   raw.forEach((x, i) => { if (x === '--style') { const p = raw[i + 1].split(':'), st = {}; p[1].split(',').forEach(kv => { const q = kv.split('='); st[q[0]] = q[1]; }); setStyle(p[0], st); } }); // bench: --style Arch:CLASS=style,... overrides an archetype's placement styles
-  if (raw.includes('--first')) MARGIN_FIRST = true;
+  if (raw.includes('--first')) MARGIN_FIRST = true; if (raw.includes('--mean')) MARGIN_MEAN = true;
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (raw.includes('--famvalue')) { famValue(+a[0] || 6, val('--fams') ? val('--fams').split(',') : null); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');

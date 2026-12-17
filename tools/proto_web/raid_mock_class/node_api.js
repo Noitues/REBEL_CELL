@@ -18,7 +18,7 @@ const MOVE_HELP = {
   undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, pick or reroll of this pause)',
   start: '{type:"start"}  (setup: needs every installation placed; the first squad appears and the first pause begins)',
   pick: '{type:"pick", offer:"O1"|...|"O4"}  (a pick is taken at each pause, before run; once you hold a family one offer DEEPENS a family you hold (any class), the others are one per class)',
-  reroll: '{type:"reroll"}  (LEVERS.REROLLS per raid: four new offers)',
+  reroll: '{type:"reroll"}  (REROLLS + floor(waves x REROLL_PER_WAVE) per raid: four new offers)',
   skip: '{type:"skip"}  (only when no offer can be taken)',
   run: '{type:"run"}  (leave the pause and run until the next squad appears or the raid ends)'
 };
@@ -66,6 +66,9 @@ class Game {
       commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), barricades: walls, signs, units, unitsAtSite: atSite, routes, offers,
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
       entriesNextSquad: s.phase === 'setup' ? S.entriesAt(s.seed, 0) : (s.squadNext < S.nWaves() ? S.entriesAt(s.seed, s.squadNext) : []),
+      outposts: S.outpostNodes(s).map(n => ({ node: n, taken: !!s.outposts[n], by: s.outposts[n] ? s.outposts[n].by : null, tick: s.outposts[n] ? s.outposts[n].tick : null })),
+      nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.spawnPlan(s, n).map(p => ({ kind: p.kind, node: p.node, atOutpost: p.outpost })) : [])(s.phase === 'setup' ? 0 : s.squadNext),
+      waveMarks: S.waveTicks().map((w, i) => ({ squad: i + 1, tick: w, burnMark: S.waveMark(i) })),
       result: s.result ? Object.assign({}, s.result) : null, log: s.log.slice(-30).map(e => 't' + e.tick + ' ' + e.text)
     };
   }
