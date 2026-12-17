@@ -20798,3 +20798,14 @@ Designer: "have the critics not only give minor changes that would improve the s
 
 ### 2026-12-16: Raid mock P round 7 on the artifact (untuned)
 Merged feaa15c5d; artifact version 1797486990-577c. Rule items done; bench as it stands: archetypes 41-72% (spread 31), Glacier and Fortress counter drops 14 and 4, random and no-picks 18%, smart 0.19 integrity lost; final push causes about 1% of losses. Tuning moves to round 8 (spec in MOCKS.md).
+
+### 2026-12-17: Raid mock P round 8 built (rules agent): short waves, outposts, odds levers
+Built in tools/proto_web/raid_mock_class (README "Round 8: what changed" and "Round 8 bench"). Rules added behind levers to meet
+"tension rises to the end", each logged here because the spec did not name them: `WAVE_MARKS` (each wave launches at its tick or
+its burn mark; the burn waits at the mark of a wave not yet launched, so every raid sees all its waves), `WAVE_ADVANCE` (late
+waves enter nearer the site, like the final push), `NAV_WALL` 0 with `NAV_AVOID` 1 (units walk into barricades; only NAV-shielded
+units route round them), `BREACH_WRECK`, a SIGNAL STOP piece, `FAM_CAP` 4 with `CAP_AT` 3 (builds deepen past the capstone).
+Bench (`node bal.js 24`): archetypes 40-65% (spread 25: missed), counter drops 10-51 (Labyrinth 10 and Fortress 20: missed),
+random 18% (missed), no-picks 0%, smart 0.02 integrity lost (12 deals), greedy last-third losses 60%; outposts on vs off within
+noise. Open for the designer: Labyrinth's MISDIRECT is weak on a lattice (a sign costs about one street) and the NAV shields
+only its street, so its counter cannot bite; random wins 18% with ten picks a raid.

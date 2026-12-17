@@ -39,14 +39,69 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 5. **Walls and the NAV.** `NAV_WALL` 0.1 -> 0.03 (units walk into barricades and must break them: BLOCK is a block) and new
    `NAV_AVOID`: a unit a NAV shields counts a seen barricade at its full break time, so it walks round walls when that is
    shorter (the NAV counters the maze: signs, hidden barricades).
-6. **Prices:** the price bench margin is now per unit (each unit's walk from its own spawn to the site, averaged, minus the burn
+6. **Counters and pieces** (levers): `BREACH_MULT` 9 -> 30 and new `BREACH_WRECK` 0.95 (a barricade a BREACHER breaks comes back
+   almost broken; only FIXERs repair it); SIGNAL gains a STOP piece [3, 1.2] (a unit that takes its sign is jammed; capstone
+   +`CAP.SIGNAL_STOP` 4), `SIGN_ADD_MAX` 2 -> 4; walls up (BLAST WALL [5, 8], COUNT [1, 0.4]; DELAY WALL [5, 6], COUNT [1, 0.8]);
+   REWIRE RATE [3, 2] -> [0.5, 0.4] (support was carrying Fortress); slows up (CHILL [1, 0.3, 0.03], VIRUS [1.2, 0.35, 0.03]);
+   break down (HOT OVER [0.22, 0.45], AIM MORALE [1.2, 3.2]); JAM STOP [2.5, 4]; burns rebalanced for the longer raid:
+   SMOKE [14, 7], WIPE [5, 3], and the placement-free THERMITE [1, 0.5] and SCORCH [1, 0.8] cut hard (they won raids for the
+   random bot); corp: `WAVE.difficulty` 1.45, `WAVE.otherShare` 0.2 -> 0.1, `FINAL_SLACK` 0 with every layout `slack` -4.5.
+7. **Prices:** the price bench margin is now per unit (each unit's walk from its own spawn to the site, averaged, minus the burn
    finish; `--mean` gives the round 7 whole-raid margin), so wave timing does not leak into the probes.
 Bench additions: wave thirds (early / mid / late) of the squad whose unit came in first, and of the wave running at the loss;
 capstones per raid; outposts taken and outpost spawns per raid; a greedy outposts-off control and a greedy small-tilt run.
 check.js section 15 covers every item. The bot greedy now also covers every drawn route with a GUNNER or HACKER at each pause
 (`coverRoutes`: watch, then adjust).
 
-<!-- R8 BENCH -->
+## Round 8 bench (`node bal.js 24`, 24 deals x 12 cells = 288 raids per bot; smart: `node bal.js 12 --bots smart --smart 12 --no-counter`)
+| bot | overall | vs counter majority | drop | integrity lost / raid | capstone reach (caps / raid) | losses by wave thirds E / M / L (squad of the first unit in) |
+|---|---|---|---|---|---|---|
+| Labyrinth | 40% | 30% (NAV) | 10 | 0.72 | 100% (2.0) | 24 / 38 / 38 |
+| Glacier | 61% | 35% (SPRINTER) | 26 | 0.36 | 100% (2.0) | 11 / 29 / 61 |
+| Fortress | 65% | 45% (BREACHER) | 20 | 0.37 | 100% (2.0) | 22 / 40 / 38 |
+| Stasis | 64% | 18% (HARDENED) | 45 | 0.43 | 100% (2.0) | 17 / 54 / 29 |
+| Terror | 60% | 26% (DISCIPLINED) | 34 | 0.40 | 100% (2.0) | 4 / 12 / 83 |
+| Pyre | 65% | 14% (FORENSICS) | 51 | 0.28 | 100% (2.0) | 6 / 27 / 67 |
+| greedy | 68% | | | 0.34 | 100% (1.9) | 11 / 29 / 60 |
+| smart | 98% (141/144) | | | 0.02 | | 33 / 0 / 67 (3 losses) |
+| random | 18% | | | 1.99 | 34% (0.4) | 39 / 35 / 27 |
+| greedy, no picks | 0% (1/288) | | | 2.33 | | |
+| greedy, signs off (control) | 63% | | | 0.39 | | signs worth 6 points to greedy |
+| greedy, outposts off | 67% | | | 0.31 | | 11 / 25 / 64; greedy wins 2 points more with outposts on (noise) |
+| greedy, tilt RARITY 0.25 / DUP 0.5 | 68% | | | 0.32 | 100% (2.0) | |
+
+By the time of the loss (the wave running when the first unit came in) 98-100% of every archetype's losses fall in the last
+third of the waves (random 75%): no raid is decided in the early waves any more (round 7: S1 and S2 decided most raids).
+
+Against the designer targets: smart's integrity lost 0.02 (under 1.0: met); greedy's last-third share 60% (at least half:
+met; Glacier 61, Terror 83, Pyre 67, Fortress 38, Labyrinth 38, Stasis 29); Pyre 65% ties Fortress and sits under greedy, not
+strictly best but tied for best among the archetypes (borderline); no-picks greedy 0% (met); counter drops Glacier 26,
+Stasis 45, Terror 34, Pyre 51 (met), Fortress 20 (exactly at the line: missed, "more than 20"), Labyrinth 10 (missed);
+archetype spread 25 points (Labyrinth 40 to Fortress / Pyre 65: missed, target 20); random 18% (missed, target under 10).
+
+Why the misses (traced, not tuned away):
+- **Labyrinth** is the weak build and its counter barely bites. Its MISDIRECT pieces add little: on a lattice most streets have
+  an equal-length neighbor, so a false sign costs a unit about one street; hidden DELAY barricades now block every unit that
+  is not NAV-shielded (NAV_WALL 0), which is BLOCK value the NAV does not counter. The NAV shields only itself and its street
+  (designer ruling 6b), so a NAV majority still leaves units unshielded. Raising sign count, the sign jam (SIGNAL STOP) and
+  the capstone moved it 38-51% with the NAV drop stuck at 4-17 over eight bench rounds.
+- **Fortress vs BREACHER**: a barricade broken by one BREACHER is broken for the whole stack, and the rotating default squads
+  already carry BREACHERs, so the forced majority adds less than for other counters. `BREACH_MULT` 9 -> 30 and `BREACH_WRECK`
+  0.95 (a wall a BREACHER breaks comes back almost broken) took the drop from 1-10 to 20-23.
+- **random**: 10 picks per raid (RIVER) put even random builds at two-plus families each; blocking walls (NAV_WALL 0) on the
+  RIVER bridges hold units wherever random puts its SAPPERs. Raising corp morale (`WAVE.difficulty` 1 -> 1.45) moved random
+  19 -> 18 while the archetypes fell; morale is not what decides random's raids.
+- **Outposts** are taken in most raids (2.0-2.4 of 2-3 per raid, 5.7-8.1 outpost spawns) but change little: from mid-raid on
+  `WAVE_ADVANCE` already brings the late waves nearer the site than the outposts, so a unit entering at an outpost is not much
+  closer than its squad. A bigger `OUTPOST.share`, outposts nearer the site, or outposts with `WAVE_ADVANCE` off would give
+  them weight (not tried: the targets above came first).
+
+Price bench (`node bal.js --price 12`, per-unit margin): PRICE re-calibrated for STOP 1.12, MORALE 3.83, OVER 13.67, RAMP 37.19,
+CRIT 3.74, SLOW 1.35, SIGN 12.67, RATE 1.04, BURN 0.75 (each within 15% by construction at 12 seeds). Flagged, kept at design
+values (saturated or sign-flipping between 6 and 12 seeds): CHAIN (0.13 vs 2), REVERSE (0.47 vs 5.76), LINGER (0.04 vs 0.49),
+AREA (0.41 vs 3), WALL (-0.10 vs 0.4), COUNT (-0.75 vs 3), VULN (0.08 vs 1.36). Units already held behind 50+ HP walls, the
+street stop budget and integer floors make these probes measure near zero; a per-wave probe (ticks bought on one squad) is
+the next step.
 
 ## Round 7: what changed (MOCKS.md "Mock P round 7", designer answers DECISIONS 2026-12-16)
 1. **Final push at 85%** (`PUSH_AT` 0.85): its tick or the mark, whichever first.

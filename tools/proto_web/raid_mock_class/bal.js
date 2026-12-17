@@ -206,7 +206,8 @@ function margin(layout, seed, fam, boost, x) {
   // round 8: the default margin is per unit (each unit's walk from its own spawn to the site, averaged) minus the burn finish: wave timing (WAVE_MARKS) moves the spawns, not the walks
   return MARGIN_FIRST ? (s.firstArrival === null ? L.MAX_T : s.firstArrival) - bd : MARGIN_MEAN ? s.meanArrival - bd : s.meanTransit - bd;
 }
-let MARGIN_FIRST = false, MARGIN_MEAN = false; // --mean: the round 7 whole-raid margin (mean arrival tick) const TILT = [0.25, 0.5]; // the small odds tilt the bench reports (RARITY_TILT, DUP_TILT) // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
+const TILT = [0.25, 0.5]; // the small odds tilt the bench reports (RARITY_TILT, DUP_TILT)
+let MARGIN_FIRST = false, MARGIN_MEAN = false; // --mean: the round 7 whole-raid margin (mean arrival tick); --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
 function priceBench(seeds) {
   console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = ' + (MARGIN_FIRST ? 'FIRST unit arrival' : MARGIN_MEAN ? 'mean unit arrival' : 'mean unit walk from its own spawn') + ' - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
   console.log('piece'.padEnd(9) + 'unit'.padEnd(26) + 'probe'.padEnd(11) + 'delta'.padStart(6) + 'measured'.padStart(10) + 'lever'.padStart(8) + '   off');
