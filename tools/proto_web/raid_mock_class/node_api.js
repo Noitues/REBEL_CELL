@@ -1,4 +1,4 @@
-// Node API for Mock P round 6: a clean way to play a raid with no browser, for critics and bots.
+// Node API for Mock P round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
 // new Game({layout, commander, seed}) -> g.legal() lists the legal moves, g.apply(move) takes one, g.state() reads everything the screen shows.
 // Everything is deterministic: the same options and the same moves give the same raid. No DOM, no Math.random. See README "Playing from node".
 // The state shows only what the screen shows: no projected finish, no ticks-to-break, no upgrade-impact preview.
@@ -11,9 +11,9 @@ const MOVE_HELP = {
   commander: '{type:"commander", name:"LOCKDOWN"|"DECOY"|"OVERWATCH"|"SIEGE"}  (setup only)',
   place: '{type:"place", cls:"GUNNER"|"SAPPER"|"HACKER"|"FIXER", block:N}  (setup: put one unplaced installation of that class on a free rooftop)',
   unplace: '{type:"unplace", block:N}  (setup: take the installation off a rooftop)',
-  move: '{type:"move", inst:"G1", block:N}  (setup and every pause: any number, free; a SAPPER\'s barricades keep their damage)',
-  aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its barricade at one of the streets round its rooftop)',
-  sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never within SIGN_SITE_GAP streets of the site), pointing down one street there; each unit takes a sign once; a NAV ignores signs and shields units on its street)',
+  move: '{type:"move", inst:"G1", block:N}  (setup and every pause: any number, free; moving a HACKER takes its signs down (logged))',
+  aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its first trap at one of the streets round its rooftop)',
+  sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
   undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, pick or reroll of this pause)',
   start: '{type:"start"}  (setup: needs every installation placed; the first squad appears and the first pause begins)',
@@ -42,30 +42,31 @@ class Game {
   state() {
     const s = this.s; S.useLayout(s.layout);
     const live = s.phase === 'plan' || s.phase === 'run';
-    const burn = { evidence: S.evPer(), progress: +S.burnProgress(s).toFixed(3), share: +(S.burnProgress(s) / S.evPer()).toFixed(3), burned: S.scrubbed(s), finalPushMark: L.PUSH_AT, finalPushEarly: s.pushAt !== null && s.pushAt !== undefined ? s.pushAt : null, waveTicks: S.waveTicks() };
+    const burn = { evidence: S.evPer(), progress: +S.burnProgress(s).toFixed(3), share: +(S.burnProgress(s) / S.evPer()).toFixed(3), burned: S.scrubbed(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ unburned: x.at, burned: +(1 - x.at).toFixed(2), tier: x.key, penalty: x.text })), finalPushMark: L.PUSH_AT, finalPushEarly: s.pushAt !== null && s.pushAt !== undefined ? s.pushAt : null, waveTicks: S.waveTicks() };
     const lead = live ? S.leadUnit(s) : null;
     const leadText = lead ? { unit: lead.uid, streets: lead.streets, length: lead.len, text: lead.streets + ' street' + (lead.streets === 1 ? '' : 's') + ', ' + lead.len + ' long' } : null;
-    const walls = Object.keys(s.blocks).sort().map(sg => { const i = S.segInfo(s, sg); return { street: sg, inst: s.blocks[sg].inst, hp: i.block, max: i.max, hidden: i.hidden }; });
-    const stackOf = c => s.stack[S.CLASS_TYPE[c]].map(w => ({ family: w.fam, axis: S.FAMILIES[w.fam].axis, rarity: w.rar, strength: w.str, picks: w.n, card: w.card, blurb: S.FAMILIES[w.fam].blurb, stat: S.statText(w.fam, w.str), capstone: w.n >= L.FAM_CAP ? S.CAPSTONE[w.fam] : null }));
+    const traps = Object.keys(s.traps).sort().map(sg => { const i = S.segInfo(s, sg); return { street: sg, inst: i.inst, kind: i.trap, armed: i.armed, rearmIn: i.rearm }; });
+    const stackOf = c => s.stack[S.CLASS_TYPE[c]].map(w => ({ family: w.fam, axis: S.FAMILIES[w.fam].axis, rarity: w.rar, strength: w.str, picks: w.n, maxPicks: L.FAM_CAP, card: w.card, blurb: S.FAMILIES[w.fam].blurb, stat: S.statText(w.fam, w.str), capstone: w.n >= L.CAP_AT ? S.CAPSTONE[w.fam] : null }));
     const upgrades = {}; S.OPR.forEach(c => { upgrades[c] = stackOf(c); });
     const installations = s.insts.map(i => ({ id: i, cls: s.cls[i], block: s.ops[i], bonus: s.ops[i] === null ? null : (s.bonus[s.ops[i]] || null), offline: !!s.off[i], zone: s.ops[i] === null ? [] : S.mine(s, i).slice(),
       signs: s.cls[i] === 'HACKER' ? S.signsOf(s, i) : undefined, signCap: s.cls[i] === 'HACKER' ? S.signCap(s, i) : undefined }));
     const signs = Object.keys(s.signs).map(Number).sort((a, b) => a - b).map(n => ({ node: n, street: s.signs[n].seg, inst: s.signs[n].inst }));
     const units = s.units.filter(u => !u.out && !u.atSite).map(u => { const st = S.unitStatus(s, u), d = S.unitDist(s, u);
-      return { id: u.id, kind: u.type, squad: u.squad, node: u.node, street: u.seg, to: u.to, morale: +u.morale.toFixed(1), moraleMax: u.mmax, routed: !!u.routed, walkingBack: u.rev > 0 ? u.rev : 0, status: st ? st.kind : 'WALKING', unconfirmed: S.unconfirmed(s, u), navShield: u.type === 'NAV' ? 'shields its street' : (S.shielded(s, u) ? 'shielded by a NAV' : null),
+      return { id: u.id, kind: u.type, squad: u.squad, node: u.node, street: u.seg, to: u.to, morale: +u.morale.toFixed(1), moraleMax: u.mmax, routed: !!u.routed, walkingBack: u.rev > 0 ? u.rev : 0, status: st ? st.kind : 'WALKING', unconfirmed: S.unconfirmed(s, u), ignoresSigns: u.type === 'NAV', fromOutpost: !!u.fromOutpost,
         distance: d ? { streets: d.streets, length: d.len, text: d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long' } : null }; });
     const atSite = s.units.filter(u => u.atSite && !u.ghost).length;
     const routes = S.squadRoutes(s).map(r => ({ squad: r.squad, from: r.from, kind: r.kind, nodes: r.nodes.slice() }));
-    const offers = s.phase === 'plan' ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: S.statText(o.fam, o.str), deepen: !!o.deepen, picksOfFamily: S.famCount(s, o.type, o.fam), capstoneOnPick: S.famCount(s, o.type, o.fam) + 1 >= L.FAM_CAP ? S.CAPSTONE[o.fam] : null })) : [];
+    const offers = s.phase === 'plan' ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: S.statText(o.fam, o.str), deepen: !!o.deepen, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 9: the card's own stat only, never what the stack becomes
     const p = S.curPause(s), cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, now: S.cmdNote(s), offlineClass: s.lock, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
     const br = S.briefing(s.seed).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
     return {
-      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, waves: S.nWaves(), squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? p + 1 : null,
+      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? p + 1 : null,
       burn, leadUnit: leadText, pauseSummary: live ? S.pauseSummary(s).map(x => ({ unit: x.uid, kind: x.kind, squad: x.squad, streets: x.streets, length: x.len, morale: x.morale, moraleMax: x.mmax, routed: x.routed, unconfirmed: x.unconfirmed })) : [],
-      commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), barricades: walls, signs, units, unitsAtSite: atSite, routes, offers,
+      commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), traps, signs, noSignJunctions: S.noSignNodes(s), units, unitsAtSite: atSite, routes, offers,
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
       entriesNextSquad: s.phase === 'setup' ? S.entriesAt(s.seed, 0) : (s.squadNext < S.nWaves() ? S.entriesAt(s.seed, s.squadNext) : []),
+      outpostShareNextSquad: s.squadNext < S.nWaves() ? +S.outpostShare(s.phase === 'setup' ? 0 : s.squadNext).toFixed(2) : null,
       outposts: S.outpostNodes(s).map(n => ({ node: n, taken: !!s.outposts[n], by: s.outposts[n] ? s.outposts[n].by : null, tick: s.outposts[n] ? s.outposts[n].tick : null })),
       nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.spawnPlan(s, n).map(p => ({ kind: p.kind, node: p.node, atOutpost: p.outpost })) : [])(s.phase === 'setup' ? 0 : s.squadNext),
       waveMarks: S.waveTicks().map((w, i) => ({ squad: i + 1, tick: w, burnMark: S.waveMark(i) })),
@@ -105,7 +106,7 @@ class Game {
       case 'place': err = S.place(s, m.block, m.cls); break;
       case 'unplace': err = S.unplace(s, m.block); break;
       case 'move': err = S.move(s, m.inst, m.block); break;
-      case 'aim': err = S.setWall(s, m.inst, m.seg); break;
+      case 'aim': err = S.setTrap(s, m.inst, m.seg); break;
       case 'sign': err = S.setSign(s, m.inst, m.node, m.seg); break;
       case 'unsign': err = S.clearSign(s, m.node); break;
       case 'undo': err = S.undo(s) ? '' : 'Nothing to undo.'; break;
