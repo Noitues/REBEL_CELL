@@ -20815,3 +20815,19 @@ Merged 0fdb351b5; artifact version 1797491777-6eea. 7-10 short waves, outposts, 
 
 ### 2026-12-17: Raid mock P round 8 critics run
 Three fresh critics with the new brief (strategy not visuals, ceiling question, out-of-the-box ideas); fun 5 / 5 / 6. Summary, ceiling answers, 7-item decision sheet and 8 bold ideas: docs/design/raid_breach/CRITICS_P8.md. Reviews: D:/rc_tmp/critics_p8/c1|c2|c3/REVIEW.md.
+
+### 2026-12-17: Mock P round 8 critic sheet: designer answers and raid principles
+Sheet: docs/design/raid_breach/CRITICS_P8.md.
+- **1 Early stakes: B** (first arrival still ends the raid). "The outpost rules didnt solve this? Outpost spawning should scare the player."
+- **2 Depth: B.** "Want depth to pay off more than breadth but only if not countered." Later picks of a family worth more, caps raised.
+- **3 Mazing: A, partly.** "Signs force reroute giving us the maze effect. Walls removed and folded into freeze and slow and never stops but either freezes for a set duration or slows units down. Agree never sealing target. Outpost should always be closer than other entry points."
+- **4 Placement: C.** "The fun is constructing the maze and free movement allows for that."
+- **5 Burn:** "Everything should not have a complicated formula. Burn is just a value per tick rate. Some upgrade may increase that rate."
+- **6 NAV:** designer asked what the NAV shield is (pending explanation).
+- **Bold ideas:** "F isnt bad as our capstone or a sort of capstone for breadth builds" (doctrines). Others not taken.
+- **Fixes agreed, with changes:** don't offer families already maxed; moving a HACKER removes its signs (no carry-over); do NOT show what an upgrade stack becomes ("its part of player learning the game"); capstone flag and capped stat text fixed.
+- **Principles:**
+  - "Recall this is one raid of about 4 in the campaign each getting harder as it goes. Dont need elite choice as that naturally happens as we get to higher heat raids, enforce the caps."
+  - "We dont want players to have to open a calculator to understand what each thing is doing. Either adds to a number, multiplies a number, or adds an effect. That is primarily all anything in the raid should do."
+  - "Raids are not won, ever. In that you dont save the site from capture. You are just desperately trying to hold off the forces till you leave clean."
+  - Tiered burn meter (proposal under review): "at 75 percent if the target is reached, we lost that HQ integrity but also lose an operative and the other thresholds. 50 percent causes next netrun to start at 75 percent health, plus the lower thresholds. 25 percent next netrun comes with more elites."
