@@ -502,6 +502,36 @@ greedy under 10%; smart 75-95%; the BURN-led bot is not the best archetype. chec
 rally, signs + NAV, counters, wave rules (mixed squads), 75% push, carry-over walls, DECOY ghosts vanish, price.js
 sums pieces, no projection anywhere.
 
+### Mock P round 7: critic round 6b fixes (designer 2026-12-16)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-16 (sheet CRITICS_P6.md). Change:
+1. **Final push mark at 85% burned** (lever PUSH_AT 0.85), still "its tick or the mark, whichever first".
+2. **Signs.** Each HACKER keeps 1 base sign; no sign may stand on a junction within 1 street of the site; SIGNAL adds
+   at most +2 signs per HACKER (cap lever); NAV shields only itself and units on its street (not its whole squad), and
+   the shield is drawn.
+3. **Slow weaker, stacks lengthen it.** Slow is weaker overall; low-rarity / first picks weaker, the top level (R and
+   3rd pick) stronger. Stacking slow (same family or several sources) mostly adds duration / linger, not depth:
+   strongest slow counts in full, other sources add little depth. Raise SLOW_FLOOR (about 0.25+). Re-price SLOW and
+   LINGER with the bench.
+4. **Deepen offer.** Of the 4 offers, one is always a random family you already hold (seeded; it may be any class);
+   the other 3 stay one per class from the remaining classes. Before your first pick, all 4 are one per class.
+5. **LOCKDOWN stays hidden**, but a locked SAPPER's already built walls stay standing (revert the round 5 drop).
+6. **Counters from squad 1** in the neutral wave rules (lever counterFrom 1); **2 offer rerolls per raid** (lever).
+7. **Burn up:** raise the burn pieces until one burn pick is worth about one pause of burning (measure with the bench;
+   Pyre must not become the best archetype).
+8. **Fixes.**
+   - Blind spots: a unit on a junction counts as on every street that meets there; a unit crossing a street in one tick
+     can still be hit (sub-steps or a pass-through check).
+   - Every integer piece is at least 1 at strength 1 (SIGNAL C must do something).
+   - Trap families (HOT, HAYWIRE, SMOKE, SCORCH, REWIRE, MARK) move up to price parity via the price bench.
+   - Wrong text: "slow 145%"; barricade hp above its max; a tie logs the evidence left.
+   - Legend says installations shoot the unit nearest the site; a unit whose stop budget on a street is spent shows
+     "STOP SPENT"; DECOY ghosts read "unconfirmed" in the unit list.
+Targets (bal.js 24 deals x 12 cells, designer targets): smart mean integrity lost per raid under 1.0; archetypes
+within 20 points; each archetype drops more than 20 points against its counter majority; random and no-picks greedy
+under 10%; Pyre not the best. Also report: share of losses by squad (the final squad should cause a real share), a
+signs-off control (signs alone should be worth well under the 20-25 points they gave in 6b), and capstone reach rate
+for each archetype bot. check.js covers each numbered item.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

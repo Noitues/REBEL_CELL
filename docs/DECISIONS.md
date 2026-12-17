@@ -20780,3 +20780,6 @@ Sheet: docs/design/raid_breach/CRITICS_P6.md.
 - **5 LOCKDOWN:** "Hidden, but keep already constructed walls up." The rotation stays hidden; a locked SAPPER's walls already built stay standing (reverses the round 5 fix that dropped them).
 - **6 Counters:** designer asked what the reroll is ("Corporate powers or my own offer?"). Pending.
 - **7 Burn: A.** Burn pieces rise until one burn pick is worth about a pause of burning.
+
+### 2026-12-16: Mock P round 6b sheet: signs and counters
+Designer: "2A and 6A". Signs: 1 base sign per HACKER, none within 1 street of the site, SIGNAL adds at most +2, NAV shields only itself and its street. Counters: counter kinds may appear from squad 1, and 2 offer rerolls per raid (rerolls are for the player's own offers only). Round 7 spec: MOCKS.md "Mock P round 7".
