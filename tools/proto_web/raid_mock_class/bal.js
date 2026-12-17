@@ -82,7 +82,24 @@ function humanMoves(s, style) {
     const use = useBlock(s, useSeg(s)), cand = s.insts.filter(i => s.ops[i] !== null && !['site', 'quiet', 'fixwall'].includes(style[s.cls[i]])).map(i => ({ i, v: use[s.ops[i]] })).sort((x, y) => x.v - y.v || (x.i < y.i ? -1 : 1))[0];
     if (!cand) break; const to = bestFree(s, b => use[b] - b * 0.001); if (to !== null && use[to] > cand.v + 2) { S.move(s, cand.i, to); n++; } else break;
   }
-  placeSigns(s); return n;
+  n += coverRoutes(s, style); placeSigns(s); return n;
+}
+/** Round 8 (short waves: watch, then adjust): a drawn route that crosses no street of a GUNNER or HACKER gets one: the stopper whose rooftop the fewest drawn routes use (and that is not the only cover of another route) moves to the free rooftop on that route the most routes use. At most COVER_MOVES per pause; what the screen shows only. */
+const COVER_MOVES = 2;
+function coverRoutes(s, style) {
+  let n = 0;
+  for (let m = 0; m < COVER_MOVES; m++) {
+    const routes = shown(s).map(r => { const sg = new Set(); for (let k = 0; k + 1 < r.nodes.length; k++) sg.add(S.segBetween(r.nodes[k], r.nodes[k + 1])); return sg; });
+    const stoppers = s.insts.filter(i => s.ops[i] !== null && (s.cls[i] === 'GUNNER' || s.cls[i] === 'HACKER') && !['site', 'quiet', 'fixwall'].includes(style[s.cls[i]]));
+    const covers = i => routes.map((r, k) => S.mine(s, i).some(x => r.has(x)) ? k : -1).filter(k => k >= 0);
+    const bare = routes.findIndex(r => !s.insts.some(i => s.ops[i] !== null && (s.cls[i] === 'GUNNER' || s.cls[i] === 'HACKER') && S.mine(s, i).some(x => r.has(x))));
+    if (bare < 0) break;
+    const only = {}; routes.forEach((r, k) => { const c = stoppers.filter(i => covers(i).indexOf(k) >= 0); if (c.length === 1) only[c[0]] = 1; });
+    const use = useBlock(s, useSeg(s)), mover = stoppers.filter(i => !only[i]).sort((a, b) => use[s.ops[a]] - use[s.ops[b]] || (a < b ? -1 : 1))[0]; if (!mover) break;
+    const to = bestFree(s, b => (S.BLOCKSEGS[b].some(x => routes[bare].has(x)) ? 1000 : -1e9) + use[b]); if (to === null || !S.BLOCKSEGS[to].some(x => routes[bare].has(x))) break;
+    S.move(s, mover, to); n++;
+  }
+  return n;
 }
 function placedOf(s, type) { return s.insts.filter(i => s.itype[i] === type && s.ops[i] !== null).length; }
 function greedyValue(s, o) {
@@ -130,29 +147,33 @@ S.ARCH_ORDER.forEach(a => { BOTS[a] = s => runHuman(s, ARCH_STYLE[a], archValue(
 
 /** One raid by one bot. opts: layout, commander, bonus, levels, noPicks, noCombos, majority (WAVE.majority for this raid), bot. */
 function play(name, seed, opts) {
-  opts = Object.assign({}, opts || {}); const keepMaj = L.WAVE.majority; L.WAVE.majority = opts.majority || null; NO_SIGNS = !!opts.noSigns;
+  opts = Object.assign({}, opts || {}); const keepMaj = L.WAVE.majority, keepT = [L.RARITY_TILT, L.DUP_TILT]; L.WAVE.majority = opts.majority || null; NO_SIGNS = !!opts.noSigns; if (opts.tilt) { L.RARITY_TILT = opts.tilt[0]; L.DUP_TILT = opts.tilt[1]; }
   const decks = S.ARCHETYPES[name] ? S.archetypeDecks(name) : opts.decks;
-  const s = S.newRaid(seed, decks, opts), rnd = rngOf(seed * 7 + 1); BOTS[name](s, rnd, opts.bot); L.WAVE.majority = keepMaj; NO_SIGNS = false;
+  const s = S.newRaid(seed, decks, opts), rnd = rngOf(seed * 7 + 1); BOTS[name](s, rnd, opts.bot); L.WAVE.majority = keepMaj; NO_SIGNS = false; L.RARITY_TILT = keepT[0]; L.DUP_TILT = keepT[1];
   const last = S.nWaves() - 1, A = S.ARCHETYPES[name];
-  const cap = S.TYPE_LETTERS.some(t => s.stack[t].some(w => w.cap && (!A || A.fams.indexOf(w.fam) >= 0)));
-  return { win: s.result.win, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, routs: s.routs, signs: s.signTakes, lastLoss: !s.result.win && s.arriverSquad === last + 1, arrSquad: s.result.win ? 0 : (s.arriverSquad === last + 1 ? 'F' : (s.arriverSquad || 0)), cap, comboPauses: s.comboPauses, pauses: s.pausesRun, layout: s.layout, burn: S.burnProgress(s) };
+  const cap = S.TYPE_LETTERS.some(t => s.stack[t].some(w => w.cap && (!A || A.fams.indexOf(w.fam) >= 0))), caps = S.TYPE_LETTERS.reduce((a, t) => a + s.stack[t].filter(w => w.cap).length, 0), nw = S.nWaves();
+  const third = q => Math.min(2, Math.floor(3 * (q - 1) / nw)), aq = s.result.win ? 0 : (s.arriverSquad || 0);
+  return { win: s.result.win, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, routs: s.routs, signs: s.signTakes, lastLoss: !s.result.win && s.arriverSquad === last + 1, arrSquad: s.result.win ? 0 : (s.arriverSquad === last + 1 ? 'F' : (s.arriverSquad || 0)), cap, caps, third: aq ? third(aq) : -1, timeThird: aq ? third(s.squadNext) : -1, outTaken: Object.keys(s.outposts || {}).length, outSpawns: s.outpostSpawns || 0, comboPauses: s.comboPauses, pauses: s.pausesRun, layout: s.layout, burn: S.burnProgress(s) };
 }
-function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), over1: rs.filter(r => r.lost > 1).length / Math.max(1, n), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, bySquad: rs.reduce((o, r) => { if (!r.win && r.arrSquad) o[r.arrSquad] = (o[r.arrSquad] || 0) + 1; return o; }, {}), capReach: rs.filter(r => r.cap).length / Math.max(1, n), comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)) }; }
+function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), over1: rs.filter(r => r.lost > 1).length / Math.max(1, n), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, bySquad: rs.reduce((o, r) => { if (!r.win && r.arrSquad) o[r.arrSquad] = (o[r.arrSquad] || 0) + 1; return o; }, {}), capReach: rs.filter(r => r.cap).length / Math.max(1, n), caps: m('caps'), outTaken: m('outTaken'), outSpawns: m('outSpawns'), thirds: [0, 1, 2].map(k => rs.filter(r => r.third === k).length / Math.max(1, n - w)), timeThirds: [0, 1, 2].map(k => rs.filter(r => r.timeThird === k).length / Math.max(1, n - w)), comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)) }; }
 const CELLS = []; S.LAYOUT_NAMES.forEach(l => S.COMMANDERS.forEach(c => CELLS.push({ layout: l, cmd: c, key: l + '/' + c })));
 function runBot(name, N, o, extra) { const all = [], by = {}; (o.cells ? CELLS.filter(c => o.cells.indexOf(c.key) >= 0) : CELLS).forEach(c => { for (let sd = 1; sd <= N; sd++) { const r = play(name, sd, Object.assign({ layout: c.layout, commander: c.cmd, bot: o }, extra || {})); all.push(r); (by[c.layout] = by[c.layout] || []).push(r); } }); const st = stats(all); st.byLayout = {}; Object.keys(by).forEach(k => { st.byLayout[k] = stats(by[k]).rate; }); return st; }
+function thText(st) { return 'thirds E/M/L ' + st.thirds.map(x => Math.round(100 * x)).join('/') + ' (time ' + st.timeThirds.map(x => Math.round(100 * x)).join('/') + ')'; }
 function sqText(st) { const ks = Object.keys(st.bySquad).sort((a, b) => (a === 'F') - (b === 'F') || a - b), tot = ks.reduce((a, k) => a + st.bySquad[k], 0); return ks.map(k => (k === 'F' ? 'FINAL ' : 'S' + k + ' ') + Math.round(100 * st.bySquad[k] / Math.max(1, tot)) + '%').join(' '); }
 function report(N, o) {
   const pc = x => (100 * x).toFixed(0) + '%', t0 = Date.now(), res = {};
   const bots = o.bots || ['random', 'greedy'].concat(S.ARCH_ORDER).concat(o.smart ? ['smart'] : []);
-  console.log('Mock P round 7 balance: ' + N + ' deals per cell, ' + (o.cells ? o.cells.length : CELLS.length) + ' cells (layout x commander). Win % overall, vs counter majority, by layout.');
-  console.log('bot'.padEnd(11) + 'overall'.padStart(16) + 'vs counter'.padStart(18) + '  drop   RIVER  GRID  PLAZA   routs/raid signs/raid  integ.lost  >1 lost  capstone  losses by squad (first unit in)');
+  console.log('Mock P round 8 balance: ' + N + ' deals per cell, ' + (o.cells ? o.cells.length : CELLS.length) + ' cells (layout x commander). Win % overall, vs counter majority, by layout.');
+  console.log('bot'.padEnd(11) + 'overall'.padStart(16) + 'vs counter'.padStart(18) + '  drop   RIVER  GRID  PLAZA   routs/raid signs/raid  integ.lost  >1 lost  capstone caps  losses by wave thirds (squad of the first unit in; time = wave running)  outposts taken/spawns');
   bots.forEach(b => {
     const n = b === 'smart' ? (o.smart || 4) : N, st = runBot(b, n, o); res[b] = st; let cs = null;
     if (S.ARCHETYPES[b] && !o.noCounter) { cs = runBot(b, n, o, { majority: S.COUNTER_OF[S.ARCHETYPES[b].axis] }); res[b].counter = cs; }
-    console.log(b.padEnd(11) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(16) + (cs ? (pc(cs.rate) + ' (' + S.COUNTER_OF[S.ARCHETYPES[b].axis].slice(0, 5) + ')').padStart(18) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(6)) : ''.padStart(24)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(6)).join('') + st.routs.toFixed(1).padStart(10) + st.signs.toFixed(1).padStart(11) + st.lost.toFixed(2).padStart(12) + (pc(st.over1)).padStart(9) + pc(st.capReach).padStart(10) + '  ' + sqText(st));
+    console.log(b.padEnd(11) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(16) + (cs ? (pc(cs.rate) + ' (' + S.COUNTER_OF[S.ARCHETYPES[b].axis].slice(0, 5) + ')').padStart(18) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(6)) : ''.padStart(24)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(6)).join('') + st.routs.toFixed(1).padStart(10) + st.signs.toFixed(1).padStart(11) + st.lost.toFixed(2).padStart(12) + (pc(st.over1)).padStart(9) + pc(st.capReach).padStart(10) + st.caps.toFixed(1).padStart(5) + '  ' + thText(st) + '  outp ' + st.outTaken.toFixed(1) + '/' + st.outSpawns.toFixed(1) + (o.squads ? '  ' + sqText(st) : ''));
   });
   if (!o.bots || o.bots.indexOf('greedy') >= 0) { const np = runBot('greedy', N, o, { noPicks: true }); res.nopicks = np; console.log('greedy, no picks'.padEnd(27) + pc(np.rate) + ' (' + np.wins + '/' + np.n + ')' + ''.padStart(36) + 'integrity lost ' + np.lost.toFixed(2) + ', >1 lost ' + pc(np.over1));
-    if (!o.noSignsCtl) { const ns = runBot('greedy', N, o, { noSigns: true }); res.nosigns = ns; console.log('greedy, signs off (control)'.padEnd(27) + pc(ns.rate) + ' (' + ns.wins + '/' + ns.n + ')' + ''.padStart(36) + 'integrity lost ' + ns.lost.toFixed(2) + '; signs are worth ' + (100 * (res.greedy.rate - ns.rate)).toFixed(0) + ' points to greedy'); } }
+    if (!o.noSignsCtl) { const ns = runBot('greedy', N, o, { noSigns: true }); res.nosigns = ns; console.log('greedy, signs off (control)'.padEnd(27) + pc(ns.rate) + ' (' + ns.wins + '/' + ns.n + ')' + ''.padStart(36) + 'integrity lost ' + ns.lost.toFixed(2) + '; signs are worth ' + (100 * (res.greedy.rate - ns.rate)).toFixed(0) + ' points to greedy'); }
+    if (!o.noCtl) { const off = runBot('greedy', N, o, { outposts: false }); res.outpostsOff = off; console.log('greedy, outposts off'.padEnd(27) + pc(off.rate) + ' (' + off.wins + '/' + off.n + ')' + ''.padStart(36) + 'integrity lost ' + off.lost.toFixed(2) + ', ' + thText(off) + '; outposts cost greedy ' + (100 * (off.rate - res.greedy.rate)).toFixed(0) + ' points');
+      const tl = runBot('greedy', N, o, { tilt: TILT }); res.tilt = tl; console.log(('greedy, tilt ' + TILT.join('/')).padEnd(27) + pc(tl.rate) + ' (' + tl.wins + '/' + tl.n + ')' + ''.padStart(36) + 'integrity lost ' + tl.lost.toFixed(2) + ', capstone reach ' + pc(tl.capReach) + ', caps ' + tl.caps.toFixed(1) + ' (RARITY_TILT / DUP_TILT)'); } }
   const ar = S.ARCH_ORDER.filter(a => res[a]), mean = ar.reduce((a, k) => a + res[k].rate, 0) / Math.max(1, ar.length), t = {};
   if (ar.length) { if (ar.length > 1) t.archSpread = Math.max.apply(null, ar.map(a => res[a].rate)) - Math.min.apply(null, ar.map(a => res[a].rate)) <= 0.20 + 1e-9; if (!o.noCounter) t.counterDrop = ar.every(a => res[a].counter && res[a].rate - res[a].counter.rate > 0.20); if (res.Pyre && ar.length > 1) t.pyreNotBest = ar.some(a => a !== 'Pyre' && res[a].rate >= res.Pyre.rate); }
   if (res.random) t.random = res.random.rate < 0.10; if (res.nopicks) t.noPicks = res.nopicks.rate < 0.10; if (res.smart) t.smart = res.smart.lost < 1.0;
@@ -184,7 +205,7 @@ function margin(layout, seed, fam, boost, x) {
   const bd = s.burnDone === null ? L.MAX_T : s.burnDone;
   return MARGIN_FIRST ? (s.firstArrival === null ? L.MAX_T : s.firstArrival) - bd : s.meanArrival - bd;
 }
-let MARGIN_FIRST = false; // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
+let MARGIN_FIRST = false; const TILT = [0.25, 0.5]; // the small odds tilt the bench reports (RARITY_TILT, DUP_TILT) // --first: the race margin on the FIRST arrival (what decides a raid) instead of the mean arrival
 function priceBench(seeds) {
   console.log('PRICE BENCH: ticks bought per unit of each piece (race margin = ' + (MARGIN_FIRST ? 'FIRST' : 'mean') + ' unit arrival - burn finish), ' + PRICE_BOARDS.length + ' reference boards x ' + seeds + ' seeds, probe family at strength ' + PRICE_X + ', commander none, no picks.');
   console.log('piece'.padEnd(9) + 'unit'.padEnd(26) + 'probe'.padEnd(11) + 'delta'.padStart(6) + 'measured'.padStart(10) + 'lever'.padStart(8) + '   off');
@@ -210,7 +231,7 @@ function famValue(seeds, fams) {
   return out;
 }
 function setStyle(a, st) { Object.assign(ARCH_STYLE[a], st); }
-module.exports = { burnFinish, famValue, setStyle, ARCH_STYLE, STYLE, BOTS, play, stats, runBot, report, actions, applyAct, costOf, CELLS, humanSetup, placeSigns, humanMoves, priceBench, margin, PROBES };
+module.exports = { pickBy, greedyValue, archValue, burnFinish, famValue, setStyle, ARCH_STYLE, STYLE, BOTS, play, stats, runBot, report, actions, applyAct, costOf, CELLS, humanSetup, placeSigns, humanMoves, priceBench, margin, PROBES };
 if (require.main === module) {
   const raw = process.argv.slice(2); raw.forEach((x, i) => { if (x === '--lev') { const kv = raw[i + 1].split('='), path = kv[0].split('.'); let o = L; while (path.length > 1) o = o[path.shift()]; o[path[0]] = JSON.parse(kv[1]); } });
   const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse', '--style', '--fams']);
@@ -220,6 +241,6 @@ if (require.main === module) {
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (raw.includes('--famvalue')) { famValue(+a[0] || 6, val('--fams') ? val('--fams').split(',') : null); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');
-  if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--json')) o.json = true;
+  if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--no-ctl')) o.noCtl = true; if (raw.includes('--squads')) o.squads = true; if (raw.includes('--json')) o.json = true;
   const ok = report(+a[0] || 24, o); console.log(ok ? 'targets met' : 'targets NOT met'); process.exit(ok ? 0 : 1);
 }

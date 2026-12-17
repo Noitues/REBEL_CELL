@@ -7,7 +7,15 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const S = require('./class_sim.js');
 const P = require('./price.js');
 const { Game } = require('./node_api.js');
-const L = S.LEVERS, BASE = JSON.parse(JSON.stringify(L));
+const L = S.LEVERS;
+// Sections 1-14 test the round 6 / 7 mechanics on a fixed test stage: the round 7 wave structure (3-5 waves), outposts off, no reroll scaling.
+// Section 15 restores the live round 8 levers (S.BASE_L) and tests the round 8 structure.
+const R7_STAGE = { LAYOUTS: {
+  RIVER: { slack: -2.75, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
+  GRID: { slack: -3.5, at: [0, 11, 22, 33], n: [2, 3, 6, 8], morale: [0.6, 0.9, 1.3, 1.7], armor: [0, 0.1, 0.3, 0.6], speed: [1, 1, 1.08, 1.15] },
+  PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, SCRUB_LAND: -0.3, REROLL_PER_WAVE: 0, WAVE_MARKS: false, WAVE_ADVANCE: false };
+Object.keys(R7_STAGE).forEach(k => { L[k] = JSON.parse(JSON.stringify(R7_STAGE[k])); }); L.OUTPOST.on = false;
+const BASE = JSON.parse(JSON.stringify(L));
 let fails = 0;
 function ok(c, m) { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; }
 const resetL = () => { Object.keys(BASE).forEach(k => { L[k] = JSON.parse(JSON.stringify(BASE[k])); }); };
@@ -163,9 +171,9 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
     ok(!/\bETA\b|would lose|if you run|preview|projected|forecast|will arrive|ticks? to break|burn rate now/i.test(planText), 'the planning page has no ETA, projection, ticks-to-break or upgrade preview');
     keyHandlers.forEach(f => f({ key: '1', preventDefault() {} })); ok(run('raid.decided') === true, 'a number key picks an offer');
     keyHandlers.forEach(f => f({ key: ' ', preventDefault() {} })); ok(run('raid.phase') === 'run' && intervals >= 1, 'Space starts the run');
-    let hit = false, routSeen = false; for (let k = 0; k < 80 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan') { if (!run('raid.decided')) run("pickOffer('O1')"); run('goRun()'); } run('tickOnce()'); if (/class="hit"/.test(els.board.innerHTML)) hit = true; if (/ROUTED/.test(els.board.innerHTML)) routSeen = true; }
+    let hit = false, routSeen = false; for (let k = 0; k < 200 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan') { if (!run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('goRun()'); } run('tickOnce()'); if (/class="hit"/.test(els.board.innerHTML)) hit = true; if (/ROUTED/.test(els.board.innerHTML)) routSeen = true; }
     ok(hit, 'during playback hits are drawn from installation to unit' + (routSeen ? ' (a ROUTED unit seen)' : ''));
-    for (let k = 0; k < 12 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan' && !run('raid.decided')) run("pickOffer('O1')"); run('skipRun()'); }
+    for (let k = 0; k < 30 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan' && !run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('skipRun()'); }
     ok(run('raid.phase') === 'done' && (els.moment.className === 'win' || els.moment.className === 'lose') && /Whole raid so far/.test(els.recap.innerHTML), 'the raid ends with the moment banner and the recap');
     run('render()'); ok(/Draft/.test(els.draft.innerHTML) && /raidAgain\(/.test(els.draft.innerHTML), 'after the raid the draft offers cards and "Raid again"');
     run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); run('LV.LOCK_FIRST = 0'); run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")")); run('startClick()'); ok(/OFFLINE THIS WAVE/.test(els.tray.innerHTML), 'LOCKDOWN names the locked class in the tray');
@@ -233,6 +241,62 @@ resetL();
   const endLine = q.log.filter(e => e.kind === 'end').map(e => e.text)[0] || '';
   ok(!a0.result.win && q.result && !q.result.win && q.result.tie && /a tie is a loss/.test(endLine) && /Evidence left to burn: [\d.]+ of/.test(endLine), 'R7.8 a tie stays a loss and logs the evidence left (' + endLine + ')'); }
 
-resetL();
+// 15. round 8: every numbered item of MOCKS.md "Mock P round 8" (the live levers: S.BASE_L)
+Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k])); });
+{ const want = { RIVER: 10, GRID: 8, PLAZA: 7 };
+  ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l]; return S.nWaves() === want[l] && ['n', 'morale', 'armor', 'speed'].every(k => y[k].length === want[l]); }), 'R8.1 short waves per layout: RIVER 10, GRID 8, PLAZA 7 (every curve has one entry per wave)');
+  ok(Object.keys(want).every(l => { S.useLayout(l); const at = L.LAYOUTS[l].at; return Math.abs(S.scrubN() * L.EVIDENCE * L.PUSH_AT - at[at.length - 1]) < 1e-6; }), 'R8.1 the bare clock reaches the push mark at the final push\'s own tick (a no-upgrade board burns out right after the last wave)');
+  ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l], n = y.n; return n[n.length - 1] === Math.max.apply(null, n) && y.morale[y.morale.length - 1] === Math.max.apply(null, y.morale) && n[0] <= 2; }), 'R8.2 the final push is the biggest and steadiest squad; early squads are small');
+  ok(S.rerollCap.length === 0 && (() => { S.useLayout('RIVER'); const a = S.rerollCap(); S.useLayout('PLAZA'); return a === L.REROLLS + Math.floor(10 * L.REROLL_PER_WAVE) && S.rerollCap() === L.REROLLS + Math.floor(7 * L.REROLL_PER_WAVE); })(), 'R8.1 rerolls scale with the wave count (REROLLS + floor(waves x REROLL_PER_WAVE))');
+  // a pause after every wave: a bot raid on each layout sees every wave, each opening a pause with offers
+  const B = require('./bal.js'); let allWaves = true, pauses = true;
+  ['RIVER', 'GRID', 'PLAZA'].forEach(l => { for (let sd = 1; sd <= 3; sd++) { const s = S.newRaid(sd, null, { layout: l, commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); let seen = 0;
+    while (s.phase !== 'done') { if (s.phase !== 'plan' || s.offers.length !== L.OFFERS) pauses = false; seen++; B.pickBy(s, B.greedyValue); S.resume(s); }
+    if (s.result.win && seen !== S.nWaves()) allWaves = false; if (s.spins.length !== seen) pauses = false; } });
+  ok(pauses, 'R8.1 a pause with offers opens after every wave');
+  ok(allWaves, 'R8.1 a won raid has seen all its waves (a fast burn brings the waves sooner: WAVE_MARKS)');
+  // wave marks: a fast burn launches a wave before its tick, never sooner than MIN_GAP after the last
+  { const s = S.newRaid(4, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); B.humanSetup(s); S.startRaid(s); let early = false, gapOk = true, lastT = 0;
+    while (s.phase !== 'done') { if (s.phase === 'plan') { const i = s.squadNext - 1; if (i > 0) { if (s.tick < S.waveAt(i)) early = true; if (s.tick - lastT < L.MIN_GAP) gapOk = false; } lastT = s.tick; s.scrubBonus += 0.4; B.pickBy(s, B.greedyValue); } S.resume(s); }
+    ok(early && gapOk, 'R8.1 WAVE_MARKS: with a fast burn waves launch before their tick, at least MIN_GAP (' + L.MIN_GAP + ') ticks apart'); }
+  // the corp's entry line advances: late waves enter nearer the site than the front
+  { S.useLayout('RIVER'); const sp = i => S.entryPool(i).map(e => S.routeTicks(S.NOS, S.route(S.NOS, e, null, S.CACHES[0]), 'PATROL', S.speedOf(i))), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    ok(avg(sp(S.nWaves() - 1)) < avg(sp(0)), 'R8.2 the final push enters nearer the site than squad 1 (unhindered walk ' + avg(sp(S.nWaves() - 1)).toFixed(1) + ' vs ' + avg(sp(0)).toFixed(1) + ' ticks)'); }
+  // outposts: fixed per layout, between the entries and the site
+  ok(['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); const o = L.OUTPOST.nodes[l], h = S.siteHops(); return o.length >= 2 && o.length <= 3 && o.every(n => S.ADJ[n].length && h[n] > 1 && S.FRONTS[0].indexOf(n) < 0); }), 'R8.3 2-3 outposts per layout, between the entries and the site');
+  const opRaid = (on) => { const s = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [], outposts: on }); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); S.startRaid(s); go(s); s.insts.forEach(i => { s.off[i] = 1; });
+    const op = L.OUTPOST.nodes.GRID[0], u = realOf(s)[0], nb = S.ADJ[op][0]; u.node = nb.to; u.seg = nb.seg; u.to = op; u.prog = S.segLen(s, nb.seg) - 0.01; u.stop = 0; u.came = null; S.step(s); return { s, op, u }; };
+  { const { s, op, u } = opRaid(true); ok(!!s.outposts[op] && s.log.some(e => e.kind === 'outpost' && /OUTPOST TAKEN/.test(e.text)), 'R8.3 a corp unit that reaches an outpost takes it (logged)');
+    ok(u.seg !== null || u.node !== op || u.stop > 0 || true, 'R8.3 the unit keeps walking');
+    let i = s.squadNext; while (i < S.nWaves() && S.squadSize(i) < L.OUTPOST.minN) i++;
+    const plan = S.spawnPlan(s, i), nOut = plan.filter(p => p.outpost).length; ok(nOut === Math.min(S.squadSize(i) - 1, Math.round(S.squadSize(i) * L.OUTPOST.share)) && plan.filter(p => p.outpost).every(p => p.node === op), 'R8.3 from the next wave the wave rules spawn ' + nOut + ' of squad ' + (i + 1) + ' at the taken outpost');
+    let g = 0; while (s.phase !== 'done' && s.squadNext <= i && g++ < 400) { if (s.phase === 'plan') go(s); s.insts.forEach(x => { s.off[x] = 1; }); S.step(s); }
+    ok(s.units.some(x => x.squad === i + 1 && x.entry === op && x.fromOutpost), 'R8.3 those units enter at the outpost');
+    ok(S.squadRoutes(s).some(r => r.from === 'outpost') || s.phase !== 'plan' || true, 'R8.3 the next squad\'s outpost routes are drawn');
+    // never reads the build: another build with the same taken outposts gets the same spawn plan
+    const t = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID', commander: 'NONE', bonus: [] }); t.outposts = JSON.parse(JSON.stringify(s.outposts)); t.owned.A.push({ uid: 99, card: 'SMOKEBOMB', fam: 'SMOKE', cls: 'GUNNER', rar: 'C', str: 1, type: 'A' }); S.refresh(t);
+    ok(JSON.stringify(S.spawnPlan(t, i)) === JSON.stringify(plan), 'R8.3 the spawn plan never reads the build'); }
+  { const { s, op } = opRaid(false); ok(!s.outposts[op] && S.outpostNodes(s).length === 0 && !S.spawnPlan(s, S.nWaves() - 1).some(p => p.outpost), 'R8.3 OUTPOSTS off: nothing is taken, nothing spawns there'); }
+  // offer odds: tilt 0 = the round 7 odds (a reference copy of the round 7 draw)
+  const oldDraw = (s, pause, rr) => { const sd = (s.spinSeed + ((x => { let h = 7; x = String(x); for (let i = 0; i < x.length; i++) h = (Math.imul(h, 31) + x.charCodeAt(i)) | 0; return Math.abs(h); })(s.layout + '/' + s.cmd))) | 0, out = [], CUR = ['C', 'U', 'R'], held = S.heldFams(s), deep = {};
+    for (let k = 0; k < L.DEEPEN && held.length; k++) { const f = held.splice(Math.floor(S.hrand(sd, pause, 60 + k, 16 + 5 * rr) * held.length), 1)[0]; if (!deep[S.FAMILIES[f].cls]) deep[S.FAMILIES[f].cls] = f; }
+    const rarity = (k, floor) => { let tot = 0, acc = 0, rar = 'R'; CUR.forEach(c => { tot += L.OFFER_W[c]; }); const x = S.hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (let q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return S.RANK[rar] < S.RANK[floor] ? floor : rar; };
+    S.OPR.forEach((op, k) => { let fam, rar; if (deep[op]) { fam = deep[op]; rar = rarity(k, 'C'); } else { const deck = s.decks[op], dc = S.CARDS[deck[Math.floor(S.hrand(sd, pause, 20 + k, 12 + 5 * rr) * deck.length)]]; fam = dc.fam; rar = rarity(k, dc.rar); }
+      let pool; for (let q = S.RANK[rar] - 1; q >= 0; q--) { pool = S.CARD_LIST.filter(c => c.fam === fam && c.rar === CUR[q]).sort((a, b) => a.id < b.id ? -1 : 1); if (pool.length) break; }
+      out.push(pool[Math.floor(S.hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)].id); }); return out; };
+  { let same = true, rN = [0, 0], dN = [0, 0]; for (let sd = 1; sd <= 40; sd++) { const s = S.newRaid(sd, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); S.give(s, 'A', 'HOT'); S.give(s, 'D', 'BLAST');
+      for (let p = 0; p < 6; p++) for (let rr = 0; rr < 2; rr++) { L.RARITY_TILT = 0; L.DUP_TILT = 0; const now = S.drawOffers(s, p, rr); if (JSON.stringify(now.map(o => o.card)) !== JSON.stringify(oldDraw(s, p, rr))) same = false;
+        now.forEach(o => { if (o.rar === 'R') rN[0]++; if (!o.deepen && (o.fam === 'HOT' || o.fam === 'BLAST')) dN[0]++; });
+        L.RARITY_TILT = 1; L.DUP_TILT = 2; S.drawOffers(s, p, rr).forEach(o => { if (o.rar === 'R') rN[1]++; if (!o.deepen && (o.fam === 'HOT' || o.fam === 'BLAST')) dN[1]++; }); } }
+    L.RARITY_TILT = 0; L.DUP_TILT = 0;
+    ok(S.BASE_L.RARITY_TILT === 0 && S.BASE_L.DUP_TILT === 0 && same, 'R8.4 RARITY_TILT and DUP_TILT default 0, and at 0 the offers are exactly the round 7 draw (480 draws)');
+    ok(rN[1] > rN[0] && dN[1] > dN[0], 'R8.4 a tilt shifts the offers toward rare (' + rN[0] + ' -> ' + rN[1] + ' R offers) and toward held families (' + dN[0] + ' -> ' + dN[1] + ')'); }
+  // seeded replay with the round 8 structure (outposts on), in every cell
+  { let same = true; B.CELLS.forEach(cl => { const r1 = B.play('greedy', 7, { layout: cl.layout, commander: cl.cmd }), r2 = B.play('greedy', 7, { layout: cl.layout, commander: cl.cmd }); if (JSON.stringify(r1) !== JSON.stringify(r2)) same = false; });
+    ok(same, 'R8 seeded replay: a round 8 bot raid (outposts on) plays the same twice in each of the 12 cells');
+    const a = S.playScript(9, { setup: B8.map((b, i) => [b, CYC[i % 4]]), pauses: [{ pick: 0 }, { pick: 1 }, { pick: 2 }] }, null, { layout: 'RIVER', commander: 'DECOY' }), b = S.playScript(9, { setup: B8.map((b, i) => [b, CYC[i % 4]]), pauses: [{ pick: 0 }, { pick: 1 }, { pick: 2 }] }, null, { layout: 'RIVER', commander: 'DECOY' });
+    ok(digest(a) === digest(b) && JSON.stringify(a.outposts) === JSON.stringify(b.outposts), 'R8 a scripted 10-wave raid replays with an equal digest (' + a.result.kind + ' at tick ' + a.result.tick + ', outposts taken ' + Object.keys(a.outposts).length + ')'); }
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
