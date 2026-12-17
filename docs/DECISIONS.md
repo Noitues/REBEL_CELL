@@ -20792,3 +20792,6 @@ Designer, on the round 6b critic themes:
 - Decisions: "This fix above should help here."
 - Critics: "Yes ask the question" (each critic names what caps its score and the single structural change that would make it an 8). "Let's make sure it is judged based on the strategic potential, not the lack of visuals."
 - Round 7 (in build) keeps its rule fixes but skips deep tuning; balance targets are re-run in round 8.
+
+### 2026-12-16: Critic briefs ask for out-of-the-box ideas (designer)
+Designer: "have the critics not only give minor changes that would improve the score, but out of the box ideas that may work in their opinion. Like adding the outposts, that is an out of the box idea to address the lack of tension." Every raid critic brief now asks for 2-3 bold structural ideas (problem, how it plays, risk), plus the ceiling question and strategy-not-visuals judging.
