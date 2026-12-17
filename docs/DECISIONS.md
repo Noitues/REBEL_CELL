@@ -20783,3 +20783,12 @@ Sheet: docs/design/raid_breach/CRITICS_P6.md.
 
 ### 2026-12-16: Mock P round 6b sheet: signs and counters
 Designer: "2A and 6A". Signs: 1 base sign per HACKER, none within 1 street of the site, SIGNAL adds at most +2, NAV shields only itself and its street. Counters: counter kinds may appear from squad 1, and 2 offer rerolls per raid (rerolls are for the player's own offers only). Round 7 spec: MOCKS.md "Mock P round 7".
+
+### 2026-12-16: Raid direction: more, shorter waves; critics judge strategy (designer)
+Designer, on the round 6b critic themes:
+- Picks: "Feel like slot machine...that is any roguelike, you are subject to the rolls. We can look at tilting the odds toward rare and duplicates if we need to." Offer odds (rarity tilt, duplicate tilt) become levers.
+- Tension: "more waves and maybe some mini-bases that if taken gives new corp spawn points?" Proposal for round 8 behind a lever (on / off): outposts on the map; a corp unit that reaches one takes it, and later squads may spawn there (closer to the site).
+- Watching: "its an auto-battler at the core, not a tower defense. I think the key is smaller, shorter, and more waves. So yes you watch, but you watch short bursts then adjust. So something like keep our random draw and just adjust our power scales to scale over 7-10 rounds rather than the 3-5. More likely to hit several pinnacle build effects." Round 8: 7-10 short waves per raid, a pause after each, corp and player power curves stretched over them.
+- Decisions: "This fix above should help here."
+- Critics: "Yes ask the question" (each critic names what caps its score and the single structural change that would make it an 8). "Let's make sure it is judged based on the strategic potential, not the lack of visuals."
+- Round 7 (in build) keeps its rule fixes but skips deep tuning; balance targets are re-run in round 8.
