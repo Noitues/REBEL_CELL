@@ -113,7 +113,7 @@ function drawMeters() {
   if (raid.phase !== 'done') tl += '<u class="nowmark" style="left:' + pos(raid.tick) + '%" title="now: tick ' + raid.tick + '"></u>';
   tl += '</div>';
   h += '<div class="race">' + tl + '<small>' + (raid.phase === 'done' ? (raid.result.win ? 'Burn finished at tick ' + raid.result.tick + '.' : 'The corp arrived at tick ' + raid.result.tick + ' before the burn finished.') : (lead ? 'LEAD corp unit (outlined on the map, shortest walk left): ' + distText(lead) + ' to the site. ' : '') + 'Win = the burn finishes before any unit reaches the site.' + (raid.pushAt !== null && raid.pushAt !== undefined ? ' The final push launched early at tick ' + raid.pushAt + ' (the burn passed ' + pm + '%).' : '')) + '</small></div>';
-  if (live) { var ps = GA.pauseSummary(raid); h += '<div id="summary" style="font-size:12px;margin:2px 0 4px"><b>Every live unit, nearest first:</b> ' + (ps.length ? ps.map(function (x) { return '<span class="chip" style="border-color:' + UCOL[x.kind] + '" onmouseover="tipUnit(' + x.uid + ')">' + x.kind.charAt(0) + x.uid + ' ' + (x.streets === null ? 'no road' : distText(x)) + (x.routed ? ' ROUTED' : '') + ' &middot; morale ' + Math.ceil(x.morale) + '/' + x.mmax + '</span>'; }).join('') : '<small>none on the map</small>') + '</div>'; }
+  if (live) { var ps = GA.pauseSummary(raid); h += '<div id="summary" style="font-size:12px;margin:2px 0 4px"><b>Every live unit, nearest first:</b> ' + (ps.length ? ps.map(function (x) { return '<span class="chip" style="border-color:' + UCOL[x.kind] + '" onmouseover="tipUnit(' + x.uid + ')">' + x.kind.charAt(0) + x.uid + ' ' + (x.streets === null ? 'no road' : distText(x)) + (x.routed ? ' ROUTED' : '') + (x.unconfirmed ? ' unconfirmed' : '') + ' &middot; morale ' + Math.ceil(x.morale) + '/' + x.mmax + '</span>'; }).join('') : '<small>none on the map</small>') + '</div>'; }
   return h;
 }
 /** A small sticker icon for a commander or a bonus rooftop (shapes only, no people). */
@@ -145,12 +145,12 @@ function comboNote(o) {
   return out.join('; ');
 }
 function drawOffers() {
-  if (raid.phase === 'setup') return '<div style="padding:24px;color:#8b96ad">Four upgrade offers appear at each pause, one per class. First place the installations.</div>';
+  if (raid.phase === 'setup') return '<div style="padding:24px;color:#8b96ad">Four upgrade offers appear at each pause: one per class, and once you hold a family one of them DEEPENS a family you hold. First place the installations.</div>';
   var h = '<div id="cards">', plan = raid.phase === 'plan';
   raid.offers.forEach(function (o, k) {
     var n = GA.famCount(raid, o.type, o.fam), cap = n >= LV.FAM_CAP, inst = raid.insts.filter(function (i) { return raid.itype[i] === o.type && raid.ops[i] !== null; }).length, taken = raid.pickedId === o.id, note = comboNote(o);
     h += '<div class="offer' + (cap ? ' cap' : '') + (taken ? ' taken' : '') + (raid.decided && !taken ? ' gone' : '') + '" style="border-color:' + (taken ? '#ffd23c' : OCOL[o.type]) + '"' + (plan && !raid.decided ? ' onmousedown="pickOffer(\'' + o.id + '\')"' : '') + ' title="' + esc(GA.FAMILIES[o.fam].blurb) + '">' +
-      '<div class="rar" style="color:' + RCOL[o.rar] + '">' + RNAME[o.rar] + ' &middot; strength ' + o.str + ' &middot; key ' + (k + 1) + '</div><div class="big">' + esc(o.fam) + '</div><div><small>' + esc(o.card) + ' &middot; axis ' + GA.FAMILIES[o.fam].axis + '</small></div>' +
+      '<div class="rar" style="color:' + RCOL[o.rar] + '">' + RNAME[o.rar] + ' &middot; strength ' + o.str + ' &middot; key ' + (k + 1) + (o.deepen ? ' &middot; <b style="color:#ffd23c">DEEPEN</b>' : '') + '</div><div class="big">' + esc(o.fam) + '</div><div><small>' + esc(o.card) + ' &middot; axis ' + GA.FAMILIES[o.fam].axis + '</small></div>' +
       '<div class="goes">' + typeIcon(o.type, 22) + ' goes to <b style="color:' + OCOL[o.type] + '">' + GA.TYPE_CLASS[o.type] + '</b> <small>(' + inst + ' installation' + (inst === 1 ? '' : 's') + ')</small></div>' +
       '<div><b>' + esc(GA.statText(o.fam, o.str)) + '</b></div>' +
       '<div><small>' + n + ' of ' + LV.FAM_CAP + ' ' + esc(o.fam) + ' picks on ' + GA.TYPE_CLASS[o.type] + (n + 1 === LV.FAM_CAP ? '. The 3rd pick is the CAPSTONE: ' + esc(GA.CAPSTONE[o.fam]) : '') + '</small></div>' +
@@ -226,12 +226,13 @@ function entryMarks() {
   GA.squadRoutes(raid).forEach(function (r) { if (r.from !== 'entry') return; var e = r.nodes[0], fp = GA.isFinalPush(r.squad - 1); if (setup && r.squad === 1) mark(e, true, fp ? 'FINAL PUSH' : 'FIRST ENTRY', fp); else mark(e, false, fp ? 'FINAL PUSH next' : 'NEXT PAUSE', fp); });
   return s;
 }
-var STCOL = { ROUTED: '#9aa3b8', 'WALKED BACK': '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', IMMUNE: '#e0e6f0' };
+var STCOL = { 'STOP SPENT': '#8b96ad', ROUTED: '#9aa3b8', 'WALKED BACK': '#9aa3b8', JAMMED: '#c58cff', PINNED: '#ff7a5c', WALLED: '#5cb0ff', SLOWED: '#ffd23c', IMMUNE: '#e0e6f0' };
 /** One corp unit: a token in its kind's color with the kind letter, a MORALE ring, a status badge with its countdown (ROUTED = walking back, then it rallies), and its walking distance to the site. Ghost squads (DECOY) are drawn exactly alike. */
 function unitToken(u, dist, lead) {
   var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, frac = Math.max(0, u.morale / u.mmax), st = GA.unitStatus(raid, u), col = UCOL[u.type], g = '', row = STAG[u.id] ? STAG[u.id].row : 0, up = row * 12, dn = row * 15;
   g += '<g class="unit" onmouseover="tipUnit(' + u.id + ')"><title>' + u.type + ' #' + u.id + ', morale ' + Math.ceil(u.morale) + '/' + u.mmax + ': ' + esc(GA.KIND_BLURB[u.type]) + '</title>';
   if (lead) g += '<circle cx="' + x + '" cy="' + y + '" r="32" fill="none" stroke="#ff5566" stroke-width="3" stroke-dasharray="6 4"/><text x="' + (x - 34) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" font-weight="800" fill="#ff9d9d" stroke="#0b0e14" stroke-width="3" paint-order="stroke">LEAD</text>';
+  var nv = GA.navOf(raid, u); if (nv === u) g += '<circle class="navshield" cx="' + x + '" cy="' + y + '" r="27" fill="none" stroke="#5ce1ff" stroke-width="3"/><text x="' + (x + 29) + '" y="' + (y - 18) + '" font-size="9" font-weight="800" fill="#5ce1ff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">SHIELD</text>'; else if (nv) g += '<circle class="navshield" cx="' + x + '" cy="' + y + '" r="24" fill="none" stroke="#5ce1ff" stroke-width="2" stroke-dasharray="3 3"/>';
   if (dist) g += '<text x="' + x + '" y="' + (y + R + 28 + dn) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + distText(dist) + '</text>';
   if (u.routed && u.seg !== null) { var bx = nx(u.node) - xy.x, by = ny(u.node) - xy.y, bl = Math.sqrt(bx * bx + by * by) || 1; g += '<line class="routmark" x1="' + x + '" y1="' + y + '" x2="' + (x + bx / bl * 34) + '" y2="' + (y + by / bl * 34) + '" stroke="#9aa3b8" stroke-width="4" stroke-dasharray="4 3" marker-end="url(#back)"/>'; }
   g += '<circle cx="' + x + '" cy="' + y + '" r="' + R + '" fill="#10141c" stroke="' + col + '" stroke-width="2"' + (u.routed ? ' stroke-dasharray="4 3"' : '') + '/>';
@@ -305,11 +306,14 @@ function drawBoard() {
 }
 function drawLegend() {
   return '<b>Unit kinds</b> <small>(token color and letter; the squads mix kinds by the wave rules, and the corp never reads your build)</small>' + GA.UNIT_KINDS.map(function (k) { return '<div>' + tchip(k) + ' ' + esc(GA.KIND_BLURB[k]) + (GA.KIND_AXIS[k] ? ' <small>(counters ' + GA.KIND_AXIS[k] + ': ' + esc(GA.AXIS_VERB[GA.KIND_AXIS[k]]) + ')</small>' : '') + '</div>'; }).join('') +
-    '<b>Units</b><div>The ring is MORALE (green, gold, red). At 0 the unit ROUTS: a dashed ring and a grey arrow back; it walks back toward its entry, then rallies and comes again (DISCIPLINED cannot be walked back directly). The badge is its status with a countdown (PINNED, JAMMED, WALLED, SLOWED, ROUTED, WALKED BACK, IMMUNE). Under each unit: its walking distance to the site, "2 streets, 18 long". The outlined LEAD unit has the shortest walk left. A dashed line from an installation to a unit is a hit.</div>' +
-    '<b>Signs</b><div>A purple arrow at a junction is a HACKER\'s false sign: each unit takes a sign once and turns down that street. NAV squads ignore signs and see hidden barricades. Place and take down signs at setup and at every pause (pick a HACKER, click a ringed junction, then a street there).</div>' +
-    '<b>Barricades</b><div>Damage carries over between waves; only FIXERs repair. A LOCKDOWN-locked SAPPER\'s barricades drop. A DELAY barricade is hidden until a unit meets it.</div>' +
+    '<b>Units</b><div>The ring is MORALE (green, gold, red). At 0 the unit ROUTS: a dashed ring and a grey arrow back; it walks back toward its entry, then rallies and comes again (DISCIPLINED cannot be walked back directly). The badge is its status with a countdown (PINNED, JAMMED, WALLED, SLOWED, ROUTED, WALKED BACK, IMMUNE). STOP SPENT: the unit has taken its ' + LV.STOP_STREET + ' stop ticks on this street; no more stops hold it until its next street. A unit standing on a junction counts as on every street that meets there. Under each unit: its walking distance to the site, "2 streets, 18 long". The outlined LEAD unit has the shortest walk left. A dashed line from an installation to a unit is a hit.</div>' +
+    '<b>Installations</b><div>Each installation acts on the streets round its rooftop. GUNNER and HACKER shots go to the unit nearest the site (by walking distance) on those streets; units walking back come last.</div>' +
+    '<b>Slow</b><div>Slows do not multiply: the strongest slow on a unit counts in full, every other slow adds ' + Math.round(100 * LV.SLOW_STACK) + '% of its depth, and no unit drops under ' + Math.round(100 * LV.SLOW_FLOOR) + '% of its speed. Stacking a slow family mostly makes it linger longer.</div>' +
+    '<b>Signs</b><div>A purple arrow at a junction is a HACKER\'s false sign: each unit takes a sign once and turns down that street. Each HACKER has ' + LV.SIGN_N + ' sign (SIGNAL adds up to ' + LV.SIGN_ADD_MAX + ' more); no sign within ' + LV.SIGN_SITE_GAP + ' street of the site. A NAV ignores signs and sees hidden barricades, and shields the units on its own street (the cyan ring; shielded units wear a dashed one). Place and take down signs at setup and at every pause (pick a HACKER, click a ringed junction, then a street there).</div>' +
+    '<b>Barricades</b><div>Damage carries over between waves; only FIXERs repair. A LOCKDOWN-locked SAPPER builds nothing new, but its standing barricades stay up. A DELAY barricade is hidden until a unit meets it.</div>' +
     '<b>Final push</b><div>The red mark on the burn bar: the last squad launches when the burn reaches ' + Math.round(100 * LV.PUSH_AT) + '% or at its own tick, whichever comes first.</div>' +
-    '<b>DECOY ghosts</b><div>Under DECOY, ghost squads walk beside the real ones, drawn exactly alike; a ghost vanishes at its first junction.</div>' +
+    '<b>DECOY ghosts</b><div>Under DECOY, ghost squads walk beside the real ones, drawn exactly alike; a ghost vanishes at its first junction. Until a unit reaches its first junction the unit list marks it "unconfirmed" (real or ghost alike).</div>' +
+    '<b>Offers</b><div>Four offers each pause. Once you hold a family, one offer DEEPENS a family you hold (any class); the others are one per class. ' + LV.REROLLS + ' rerolls per raid.</div>' +
     '<b>Combos</b> <small>(live where the two installations\' zones share a junction)</small>' + Object.keys(GA.COMBOS).map(function (k) { return '<div><b>' + GA.COMBOS[k] + '</b> (' + GA.COMBO_SIG[k].join(' + ') + '): ' + GA.COMBO_BLURB[k] + '</div>'; }).join('');
 }
 function drawRecap() {
@@ -379,8 +383,8 @@ function segClick(sg) {
   var r = GA.setWall(raid, selInst, sg); say(r || selInst + '\'s barricade is aimed at ' + sg + '; the corp routes redraw.', !!r); render();
 }
 function pickOffer(id) { var o = raid.offers.filter(function (x) { return x.id === id; })[0], r = GA.pick(raid, id); say(r || (o ? o.fam + ' (' + o.rar + ') installed on the ' + GA.TYPE_CLASS[o.type] + ' class for the rest of the raid.' : 'Picked.'), !!r); render(); }
-function rerollClick() { var r = GA.reroll(raid); say(r || 'Four new offers. The reroll is spent for this raid.', !!r); render(); }
-function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; selNode = null; planRoutes = null; holding = null; say('PAUSE 1: four upgrade offers (one per class) are on the table. Pick one, move installations freely.'); } else say(r, true); render(); }
+function rerollClick() { var r = GA.reroll(raid); say(r || 'Four new offers. ' + GA.rerollsLeft(raid) + ' reroll' + (GA.rerollsLeft(raid) === 1 ? '' : 's') + ' left this raid.', !!r); render(); }
+function startClick() { var r = GA.startRaid(raid); if (!r) { selInst = null; selNode = null; planRoutes = null; holding = null; say('PAUSE 1: four upgrade offers are on the table (one per class; once you hold a family one offer deepens it). Pick one, move installations freely.'); } else say(r, true); render(); }
 function undoPlay() { if (raid.phase !== 'plan' && raid.phase !== 'setup') { say('Undo is for placements, picks, moves, aims and signs at a pause.', true); render(); return; } holding = null; say(GA.undo(raid) ? 'Undone.' : 'Nothing to undo.', false); render(); }
 function glowZone(b) { }
 function tipBlock(b) {

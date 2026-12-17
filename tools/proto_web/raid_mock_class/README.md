@@ -1,16 +1,71 @@
-# Raid Mock P: Class Installations (round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 6"; rulings:
-`docs/design/raid_breach/BUILD_DIMENSIONS.md`.
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 7" (and round 6); rulings:
+`docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its barricade.
-2. Click a HACKER: its reachable junctions are ringed; click one, then a street there, to put up a false sign.
-3. Start. At every pause take 1 of 4 offers (one per class, keys 1 to 4), move installations, aim, re-sign: all free.
+2. Click a HACKER: its reachable junctions are ringed (none within 1 street of the site); click one, then a street there, to put up a false sign.
+3. Start. At every pause take 1 of 4 offers (keys 1 to 4; once you hold a family one DEEPENS it), 2 rerolls per raid; move, aim, re-sign: all free.
 4. Run (Space). Win = the burn of all the evidence finishes before any corp unit reaches the site.
-5. Read the map: morale rings, ROUTED units walking back, sign arrows, "N streets, M long" tags, the 75% mark on the burn bar.
+5. Read the map: morale rings, ROUTED units walking back, sign arrows, "N streets, M long" tags, the NAV shield ring, the 85% mark on the burn bar.
+
+## Round 7: what changed (MOCKS.md "Mock P round 7", designer answers DECISIONS 2026-12-16)
+1. **Final push at 85%** (`PUSH_AT` 0.85): its tick or the mark, whichever first.
+2. **Signs:** 1 base sign per HACKER (`SIGN_N`); no sign on a junction within `SIGN_SITE_GAP` (1) street of the site (`siteHops`);
+   SIGNAL adds at most `SIGN_ADD_MAX` (2) signs. A NAV shields only itself and units on its own street (a unit on a junction is
+   on every street there; ghosts shield ghosts): shielded units ignore signs and see hidden barricades. Drawn as a cyan ring
+   (dashed on shielded units). Next-squad routes from an entry count as shielded only if a NAV enters there.
+3. **Slow:** slows no longer multiply. The strongest slow counts in full, every other source adds `SLOW_STACK` (15%) of its
+   depth; `SLOW_FLOOR` 0.1 -> 0.3. Family pieces may take a third coefficient (amount = a + b x + c x^2): CHILL SLOW
+   [0.8, 0.15, 0.025], VIRUS SLOW [1, 0.2, 0.025], so a first C pick slows about 10-12% and an R capstone stack reaches the
+   70% cap; LINGER grows faster than depth (CHILL LINGER [1, 1]). A SLOW amount never reads past the floor (no "slow 145%").
+4. **Deepen offer** (`DEEPEN` 1): once you hold a family, one of the 4 offers is a seeded random held family under
+   `FAM_CAP` (any class); the other 3 stay one per class from the remaining classes. Before the first pick: one per class.
+5. **LOCKDOWN** stays hidden; a locked SAPPER builds nothing new but its standing barricades stay up as they are.
+6. **Counters from squad 1** (`WAVE.counterFrom` 1); **2 rerolls** per raid (`REROLLS` 2).
+7. **Burn up:** SMOKE [23, 11.7], THERMITE [4, 2], WIPE [5, 3], SCORCH [5, 3] (were [0, 4.375], [0, 2.5], [0, 4.375], [0, 0.8]).
+   One C burn pick now brings the burn finish 6.6 to 8.3 ticks earlier on the bench (`node bal.js --famvalue 6 --first`;
+   one pause is about 11 ticks; round 6: 0.9 to 4.9).
+8. **Fixes:** a unit on a junction counts as on every street that meets there, so a unit crossing a short street in one
+   tick stands at one of its ends at every tick and can be hit (the stop budget at a junction counts on the street it came
+   by); every integer piece is at least 1 from strength 1 (SIGNAL C: +1 sign, +1 reach; BLAST COUNT now [0.5, 0.25]);
+   trap families: MARK gains AREA [0.5, 0.25] and VULN [2, 1.5], REWIRE RATE [3, 2] with AREA [0.5, 0.25] (reach 1 = sharing
+   a junction); wall hit points are whole numbers (never "12 of 11.25"); a tie logs "a tie is a loss" and the evidence left;
+   the legend says shots go to the unit nearest the site, explains STOP SPENT (new status), the slow rule, the sign limits
+   and the deepen offer; under DECOY every unit reads "unconfirmed" in the unit list until its first junction (real and ghost
+   alike, so the list does not give the ghosts away).
+Bench additions: `node bal.js` reports capstone reach and losses by squad (FINAL = the final push) per bot, and a greedy
+signs-off control; `--famvalue [seeds] [--fams A,B]` measures ticks bought per family pick (C x1 and R x3); `--first`
+measures the race on the first arrival instead of the mean arrival (bench and price bench).
+
+## Round 7 bench (`node bal.js 24`): balance NOT tuned this round
+The coordinator ruled mid-round that round 8 moves to 7-10 shorter waves, so the rule items were finished and tested and
+the numbers below are reported as they stand (targets not met; see the hand-back). PRICE levers were not re-calibrated:
+after the junction rule the price bench probes saturate (most pieces measure near 0 or below on either margin), so the
+calibration waits for the round 8 wave structure.
+
+| bot | overall | vs counter majority | drop | integrity lost / raid | capstone reach | losses by squad (first unit in) |
+|---|---|---|---|---|---|---|
+| Labyrinth | 49% | 23% (NAV) | 26 | 1.29 | 85% | S1 39%, S2 37%, S3 23%, final 1% |
+| Glacier | 41% | 28% (SPRINTER) | 14 | 1.59 | 84% | S1 43%, S2 40%, S3 16%, final 1% |
+| Fortress | 45% | 41% (BREACHER) | 4 | 1.46 | 84% | S1 40%, S2 38%, S3 21%, final 1% |
+| Stasis | 64% | 13% (HARDENED) | 51 | 1.01 | 89% | S1 44%, S2 45%, S3 10%, final 1% |
+| Terror | 72% | 45% (DISCIPLINED) | 27 | 0.88 | 88% | S1 43%, S2 41%, S3 13%, S4 3%, final 1% |
+| Pyre | 72% | 36% (FORENSICS) | 36 | 0.78 | 61% | S1 76%, S2 23%, S3 1% |
+| greedy | 64% | | | 0.98 | 73% | S1 46%, S2 35%, S3 19% |
+| smart (`--smart 24 --no-counter`) | 91% | | | 0.19 | 7% | S1 62%, S2 35%, final 4% |
+| random | 18% | | | 3.25 | 2% | S1 68%, S2 28%, S3 3%, final 1% |
+| greedy, no picks | 18% | | | 2.31 | | |
+| greedy, signs off (control) | 50% | | | 1.23 | | signs worth 14 points to greedy (6b: 20-25) |
+
+Against the designer targets: archetype spread 31 points (target 20: missed); counter drops 4 to 51 (Glacier 14 and Fortress 4
+under 20: missed); random 18% and no-picks greedy 18% (target under 10%: missed); Pyre ties Terror for best at 72% (not
+strictly below: borderline); smart under 1.0 integrity lost (met). The junction rule (no blind spots) and the burn rise made
+every bot stronger; the final push still causes about 1% of losses (squads 1 and 2 decide raids). These are the inputs for
+the round 8 wave structure, not tuned here.
 
 ## Round 6: what changed
 - Six build axes, all live at once: MISDIRECT (longer road: signs, hidden barricades), SLOW, BLOCK, STOP, BREAK (morale
