@@ -78,7 +78,7 @@
     // ---- capstones (the CAP_AT-th pick of a family adds one effect to the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REARM: 3, MARK_AREA: 1, CHILL_AREA: 1, SCORCH_X: 3 },
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per trap, per sign, per 0.01 burn per tick). price.js sums them; bal.js --price re-measures them. Never shown to the player.
-    PRICE: { STOP: 1.12, CHAIN: 2, MORALE: 3.83, OVER: 13.67, CRIT: 3.74, REVERSE: 5.76, SLOW: 1.35, LINGER: 0.49, AREA: 3, FREEZE: 1.5, COUNT: 3, SIGN: 12.67, VULN: 1.36, RATE: 1.04, BURN: 0.75 },
+    PRICE: { STOP: 5.14, CHAIN: 2, MORALE: 7.89, OVER: 50.91, CRIT: 2, REVERSE: 21.26, SLOW: 0.12, LINGER: 0.13, AREA: 3, FREEZE: 1.34, COUNT: 3, SIGN: 17.59, VULN: 0.92, RATE: 0.17, BURN: 2.33 }, // round 9: re-priced from `node bal.js --price 12` (ticks bought per unit at strength 4); CHAIN, AREA, COUNT measure 0 on the no-pick probe boards and keep their round 8 price
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     COMBO_X: 2, KILL_X: 1.5, COVER_MULT: 1.5, CHAIN_PIN: 3, REGROW: 2, // combos (live when the two installations' rooftops share a junction)
     CMD_MORALE: { LOCKDOWN: 0.8, DECOY: 1, OVERWATCH: 1, SIEGE: 1, NONE: 1 },

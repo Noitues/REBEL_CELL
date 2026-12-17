@@ -80,6 +80,46 @@ per unit; HARD_IMMUNE 12 -> 24; every family's first-pick intercept is small and
 - doctrine MISDIRECT: +1 sign for every HACKER
 - doctrine SUPPORT: x1.1 action rate for every installation
 
+## Round 9 bench (`node bal.js 24`, HEAT 2, 24 deals x 12 cells = 288 raids per bot; smart: `node bal.js 12 --bots smart --smart 12 --no-counter`)
+| bot | clean exit | vs counter majority (drop) | integrity lost | tiers C/I/E/H/O % | greedy-style losses E/M/L thirds | losses from outpost spawns |
+|---|---|---|---|---|---|---|
+| random | 3% | | 2.02 | 3/86/11/0/0 | 1/24/75 | 89% |
+| greedy | 73% | | 0.32 | 73/27/0/0/0 | 0/3/97 | 45% |
+| rarity only | 67% | | 0.40 | 67/33/0/0/0 | 0/1/99 | 40% |
+| deepen | 74% (61% under its counter majority) | | 0.32 | 74/26/0/0/0 | 0/1/99 | 49% |
+| spread | 60% (65% under deepen's counter majority) | | 0.49 | 60/40/0/0/0 | 0/0/100 | 53% |
+| Labyrinth | 63% | 1% NAV (63) | 0.49 | 63/37/0/0/0 | 0/3/97 | 44% |
+| Glacier | 83% | 57% SPRINTER (27) | 0.19 | 83/17/0/0/0 | 2/2/96 | 10% |
+| Trapper | 63% | 35% SWEEPER (27) | 0.49 | 63/38/0/0/0 | 0/1/99 | 31% |
+| Stasis | 81% | 64% HARDENED (17) | 0.24 | 81/19/0/0/0 | 0/6/94 | 43% |
+| Terror | 65% | 41% DISCIPLINED (24) | 0.49 | 65/35/0/0/0 | 0/3/97 | 40% |
+| Pyre | 81% | 77% FORENSICS (5) | 0.20 | 81/19/0/0/0 | 0/6/94 | 93% |
+| no picks | 0% | | 1.43 | 0/99/0/0/0 | | 65% |
+| signs off (greedy) | 44% (signs worth 29 points) | | 0.81 | | | |
+| outposts off (greedy) | 81% (outposts cost 8 points, 0.11 integrity) | | 0.21 | | | 0% |
+| greedy HEAT 1 / HEAT 4 | 85% / 59% | | 0.16 / 0.55 | 85/15 / 59/41 | | |
+| smart (12 deals) | 83% | | 0.22 | 83/17/0/0/0 | 0/0/100 | 54% |
+
+Targets MET: smart integrity under 1.0 (0.22); random 3% and no picks 0% (under 10%); deepen beats spread on neutral
+waves by 14 and loses to it under its counter majority (61 vs 65); 97% of greedy losses in the last third; 45% of
+greedy losses from outpost-spawned units. Targets MISSED, with causes:
+- Archetype spread 21 points (Glacier / Stasis / Pyre 81-83, Labyrinth / Trapper 63): a second run with Glacier's slows
+  cut gave Glacier 86 (noise is about 3 points at 288 raids); not closed.
+- Counter drops: Stasis 17 (the JAM and FOLLOW-UP capstones stop units before HARDENED's immunity starts; even
+  HARD_IMMUNE 40 kept Stasis at 63% countered) and Pyre 5 (FORENSICS is now one multiplier while any is on the map,
+  per the simple-effects rule; neutral squads carry a FORENSICS most of the raid, so a FORENSICS majority adds little.
+  A per-unit cut, or a FORENSICS effect that scales with how many reach the site, would restore the drop: designer call).
+- Archetypes beat rarity-only: Labyrinth 63, Trapper 63, Terror 65 vs rarity 67.
+- Outposts on vs off: 8 points (target 10). A faster share step (0.08) gave 6: within noise.
+- Tiers: at HEAT 2 nearly every loss is the first tier (integrity only); the Elites tier shows only for random and
+  HEAT 4 boards; Health and Operative tiers never occur in the bench.
+
+### Prices (`node bal.js --price 12`, ticks bought per unit at strength 4)
+Re-priced to the measured value: STOP 5.14, MORALE 7.89, OVER 50.91, CRIT 2, REVERSE 21.26, SLOW 0.12, LINGER 0.13,
+FREEZE 1.34, SIGN 17.59, VULN 0.92, RATE 0.17, BURN 2.33. FLAGGED: CHAIN, AREA, COUNT measure 0 on the no-pick probe
+boards (one extra unit, street or trap buys nothing there) and keep their round 8 price; SLOW, LINGER and RATE buy
+almost nothing at strength 4 (worth a designer look).
+
 ## Round 8: what changed (MOCKS.md "Mock P round 8", designer direction DECISIONS 2026-12-16 "more, shorter waves")
 1. **7-10 short waves** (`LAYOUTS`): RIVER 10, GRID 8, PLAZA 7, a pause and four offers after every wave. Each wave is a small
    squad early (1-2 units, slow, low morale) and grows to the final push (8 units, fastest, steadiest). The bare burn clock is
