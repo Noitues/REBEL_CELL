@@ -20831,3 +20831,6 @@ Sheet: docs/design/raid_breach/CRITICS_P8.md.
   - "We dont want players to have to open a calculator to understand what each thing is doing. Either adds to a number, multiplies a number, or adds an effect. That is primarily all anything in the raid should do."
   - "Raids are not won, ever. In that you dont save the site from capture. You are just desperately trying to hold off the forces till you leave clean."
   - Tiered burn meter (proposal under review): "at 75 percent if the target is reached, we lost that HQ integrity but also lose an operative and the other thresholds. 50 percent causes next netrun to start at 75 percent health, plus the lower thresholds. 25 percent next netrun comes with more elites."
+
+### 2026-12-17: NAV, outcome tiers, SAPPER (designer)
+Designer: "1. A 2. A 3. A". NAV: only the NAV itself ignores signs. Outcome tiers by unburned share at first arrival, stacking downward: 0 = clean exit; under 25% = integrity loss; 25%+ = next netrun more elites; 50%+ = next netrun starts at 75% health; 75%+ = an operative is lost; integrity loss = unburned evidence at every tier. SAPPER becomes the trapper (traps freeze the first unit for a set time, re-arm on a cooldown; upgrades add traps, freeze time or a slow field); BREACHER becomes SWEEPER. Round 9 spec: MOCKS.md "Mock P round 9".

@@ -560,6 +560,44 @@ waves"). Round 7 rules stay. Change:
 check.js covers each item (wave count per layout, pause after every wave, outpost capture and spawn, tilt levers at 0
 = old odds, replay determinism).
 
+### Mock P round 9: simple effects, traps not walls, scary outposts, outcome tiers (designer 2026-12-17)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-17 (sheet CRITICS_P8.md + principles).
+Principles that govern every change: every effect only **adds to a number, multiplies a number, or adds an effect**
+(no formulas a player needs a calculator for); raids are never won, you only leave clean; one raid of about 4 per
+campaign, harder with heat; caps are enforced and shown.
+1. **Simplify every effect.** Burn is a flat rate per tick; burn upgrades add to or multiply that rate. Remove every
+   per-unit / per-wall / per-condition formula (SMOKE per pinned unit, THERMITE per wall, DRAIN per stall, scrub only
+   when quiet, etc.). Audit all families against the principle; README lists each family's effect in one line of the
+   form "+N x", "xN y" or "adds: z".
+2. **Walls are gone; the SAPPER is the trapper.** It lays traps on streets: the first unit to cross is frozen for a
+   set time, then the trap re-arms after a cooldown. Upgrades add traps, freeze time, or a slow field. Nothing ever
+   stops a unit permanently: every stop is a freeze for a set duration or a slow; the site can never be sealed.
+   BREACHER becomes **SWEEPER** (sets traps off without being frozen). The Fortress archetype becomes **Trapper**.
+3. **Signs are the maze.** Signs force reroutes; they may stand next to the site except on the final push's spawn
+   streets (revises the 1-street gap). **NAV: only the NAV itself ignores signs** (no shield on other units). Moving a
+   HACKER removes its signs (said in the log). Free moves stay.
+4. **Scary outposts.** Remove WAVE_ADVANCE (late waves no longer enter nearer the site). Every outpost is closer to the
+   site than any entry. Only entries and taken outposts spawn; a larger share of each later squad comes out of taken
+   outposts (lever). Target: with outposts on, at least a third of greedy's losses come from outpost-spawned units, and
+   outposts on vs off is a clear difference.
+5. **Depth beats breadth unless countered.** Later picks of a family are worth more than the first (stack curve with
+   rising steps); caps raised and enforced, and stat text shows the capped value. Counters hit deep stacks hardest.
+   **Doctrines** (breadth capstone): holding a family in all 4 classes unlocks one cross-class doctrine (a simple
+   add / multiply / effect, weaker than a depth capstone). Never offer a family already at its cap.
+6. **Outcome tiers (no "won").** When the first corp unit reaches the site, the unburned share sets the tier; penalties
+   stack downward: 0 unburned = CLEAN EXIT; under 25% = integrity loss; 25%+ = + next netrun has more elites; 50%+ =
+   + next netrun starts at 75% health; 75%+ = + an operative is lost. Integrity loss = unburned evidence at every tier.
+   The burn bar shows the 25 / 50 / 75 marks (thresholds, not predictions); the end screen names the tier and its
+   penalties. Replace "WON" wording everywhere.
+7. **Heat lever.** HEAT 1-4 scales the corp curve (one raid per heat step in a campaign). Bench reference is HEAT 2;
+   also report HEAT 1 and 4.
+8. **Fixes.** node_api capstone flag uses CAP_AT; no stack-result display on offers (players learn it).
+Targets (`node bal.js 24`, HEAT 2): smart mean integrity lost under 1.0; archetypes (Labyrinth, Glacier, Trapper,
+Stasis, Terror, Pyre) within 20 points of clean-exit rate; each drops more than 20 against its counter majority;
+random and no-picks greedy under 10% clean exits; a deepen bot beats a spread bot by at least 10 points on neutral
+waves, and loses to it under its counter majority; at least half of greedy's losses in the last third; outposts as in
+item 4. Report the tier distribution per bot. Re-price the hidden PRICE levers. check.js covers each item.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
