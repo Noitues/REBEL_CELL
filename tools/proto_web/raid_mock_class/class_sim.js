@@ -75,7 +75,7 @@
     // ---- capstones (the 3rd pick of a family changes the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per HP, per sign, per 0.01 burn per tick). price.js sums them; bal.js --price re-measures them. Never shown to the player.
-    PRICE: { STOP: 0.94, CHAIN: 2, MORALE: 3.84, OVER: 8.46, RAMP: 10.59, CRIT: 3.39, REVERSE: 5.76, SLOW: 12.11, LINGER: 0.49, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 8.31, VULN: 1.36, RATE: 0.96, BURN: 0.5 }, // calibrated to `bal.js --price 12` after the round 6 balance pass (STOP probed at strength 2, under STOP_MAX); CHAIN, AREA, WALL, COUNT still measure 0 or below (saturated probes: integer floors, the street stop budget, walls that only reroute) and keep their design values
+    PRICE: { STOP: 1.12, CHAIN: 2, MORALE: 3.83, OVER: 13.67, RAMP: 37.19, CRIT: 3.74, REVERSE: 5.76, SLOW: 1.35, LINGER: 0.49, AREA: 3, WALL: 0.4, COUNT: 3, SIGN: 12.67, VULN: 1.36, RATE: 1.04, BURN: 0.75 }, // round 8: calibrated to `bal.js --price 12` (per-unit margin: each unit's walk from its own spawn - the burn finish); CHAIN, REVERSE, LINGER, AREA, WALL, COUNT, VULN measure near 0 or below or flip sign between 6 and 12 seeds (saturated probes: units already held behind 50+ HP walls, the street stop budget, integer floors) and keep their design values
     PRICE_REF: { C: 1, U: 2, R: 3 }, // reference strength per rarity for the price table
     COMBO_X: 2, KILL_X: 1.5, COVER_MULT: 1.5, CHAIN_PIN: 3, REGROW: 0.5, // combos (live when the two installations' rooftops share a junction)
     CMD_MORALE: { LOCKDOWN: 0.8, DECOY: 1, OVERWATCH: 1, SIEGE: 1, NONE: 1 },
@@ -564,7 +564,7 @@
     WALL: function (v) { return '+' + r2(v) + ' HP'; }, COUNT: function (v) { return v > 0 ? '+' + v + ' barricade' + (v > 1 ? 's' : '') : ''; }, SIGN: function (v) { return v > 0 ? '+' + v + ' sign' + (v > 1 ? 's' : '') : ''; }, VULN: function (v) { return '+' + Math.round(v * 10) + '% from every effect'; }, RATE: function (v) { return 'allies act ' + Math.round(v * 10) + '% faster'; }, BURN: function (v) { return '+' + r2(v / 100) + ' burn per tick'; } };
   /** The stat line of a family at effective strength x: what it does, in numbers (never what that does to the result). */
   function statText(fam, x, s) {
-    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
+    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return fam === 'SIGNAL' && p === 'STOP' ? (ps[p] > 0 ? 'a unit that takes a sign is jammed ' + r2(ps[p]) + ' ticks' : '') : PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
     if (famCd(fam)) parts.push('cooldown ' + famCd(fam));
     var per = { SMOKE: ' per pinned unit', THERMITE: ' per standing barricade', WIPE: ' per jammed unit', SCORCH: ' while its streets are quiet' }[fam]; if (per) parts[0] += per;
     if (fam === 'DELAY') parts.push('hidden'); if (fam === 'SIGNAL') parts.push('sign reach +' + famAmt(s, fam, 'AREA', x));

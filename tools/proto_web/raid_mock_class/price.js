@@ -15,10 +15,10 @@ function priceRow(fam, rar, n) {
   return { fam, cls: S.FAMILIES[fam].cls, axis: S.FAMILIES[fam].axis, rar, n, x, parts, total };
 }
 
-/** Every family x rarity (C/U/R) x stack (1, 2, 3 picks): the whole hidden table. */
+/** Every family x rarity (C/U/R) x stack (1 to FAM_CAP picks): the whole hidden table. */
 function priceTable(fams) {
   const out = [];
-  (fams && fams.length ? fams : S.FAMILY_ORDER).forEach(f => ['C', 'U', 'R'].forEach(r => [1, 2, 3].forEach(n => out.push(priceRow(f, r, n)))));
+  (fams && fams.length ? fams : S.FAMILY_ORDER).forEach(f => ['C', 'U', 'R'].forEach(r => Array.from({ length: L.FAM_CAP }, (_, i) => i + 1).forEach(n => out.push(priceRow(f, r, n)))));
   return out;
 }
 
@@ -26,7 +26,7 @@ if (require.main === module) {
   const args = process.argv.slice(2), fams = args.filter(a => !a.startsWith('--'));
   const rows = priceTable(fams);
   if (args.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); process.exit(0); }
-  console.log('HIDDEN PRICE TABLE (ticks bought; sum of PRICE[piece] x amount). Stack n = n picks of that rarity on one class (3 = capstone).');
+  console.log('HIDDEN PRICE TABLE (ticks bought; sum of PRICE[piece] x amount). Stack n = n picks of that rarity on one class (CAP_AT = capstone).');
   let last = '';
   rows.forEach(r => {
     if (r.fam !== last) { console.log('\n' + r.fam + ' (' + r.cls + ', ' + r.axis + ')'); last = r.fam; }
