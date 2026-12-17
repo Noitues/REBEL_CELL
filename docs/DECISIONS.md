@@ -20795,3 +20795,6 @@ Designer, on the round 6b critic themes:
 
 ### 2026-12-16: Critic briefs ask for out-of-the-box ideas (designer)
 Designer: "have the critics not only give minor changes that would improve the score, but out of the box ideas that may work in their opinion. Like adding the outposts, that is an out of the box idea to address the lack of tension." Every raid critic brief now asks for 2-3 bold structural ideas (problem, how it plays, risk), plus the ceiling question and strategy-not-visuals judging.
+
+### 2026-12-16: Raid mock P round 7 on the artifact (untuned)
+Merged feaa15c5d; artifact version 1797486990-577c. Rule items done; bench as it stands: archetypes 41-72% (spread 31), Glacier and Fortress counter drops 14 and 4, random and no-picks 18%, smart 0.19 integrity lost; final push causes about 1% of losses. Tuning moves to round 8 (spec in MOCKS.md).

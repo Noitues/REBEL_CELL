@@ -532,6 +532,34 @@ under 10%; Pyre not the best. Also report: share of losses by squad (the final s
 signs-off control (signs alone should be worth well under the 20-25 points they gave in 6b), and capstone reach rate
 for each archetype bot. check.js covers each numbered item.
 
+### Mock P round 8: many short waves, outposts, odds levers (designer 2026-12-16)
+Same folder (tools/proto_web/raid_mock_class/). Direction in DECISIONS 2026-12-16 ("Raid direction: more, shorter
+waves"). Round 7 rules stay. Change:
+1. **7-10 short waves per raid** (per layout: RIVER 10, GRID 8, PLAZA 7; levers), each a small squad, with a pause and
+   an offer after every wave: "you watch short bursts then adjust". Evidence and the clock are rescaled so a no-upgrade
+   board burns out around the last wave. The corp curve (count, morale, speed, counter share) and the player's power
+   (stack curve, rarity, capstones) are stretched across the waves, so a good run hits several pinnacle effects
+   (capstones) by the end. Keep the deepen offer and 2 rerolls (reroll count may scale with wave count; lever).
+2. **Tension rises to the end.** Losses must spread toward late waves: the last third of the waves should cause at
+   least half the losses for greedy. The final push (85% mark or its tick) is the strongest squad and spawns close
+   enough to matter. Early waves are light enough that a sensible setup holds them.
+3. **Outposts (lever OUTPOSTS on / off, default on).** 2-3 marked outposts per layout between the entries and the site.
+   A corp unit that reaches an outpost takes it (the unit keeps walking); from the next wave, the wave rules may spawn
+   some units at a taken outpost (closer to the site). The player can defend an outpost (installations near it, walls,
+   signs). Drawn and in the legend. Fixed per layout; never reads the build.
+4. **Offer odds levers.** RARITY_TILT and DUP_TILT (both 0 = today's odds): tilt offers toward higher rarity and toward
+   families already held. Default 0; bal.js reports results at a small tilt too.
+5. **Balance to the designer targets** on `node bal.js 24`: smart mean integrity lost per raid under 1.0; archetypes
+   within 20 points; every archetype drops more than 20 points against its counter majority (Glacier and Fortress
+   counters were too weak in round 7: 14 and 4); random and no-picks greedy under 10% (both 18% in round 7); Pyre not
+   the best. Round 7's power rise came from the junction rule (base shots stronger), the burn rise and the deepen
+   offer (capstone reach 84-89%); retune with that in mind. Report losses by wave (thirds), capstone reach, signs-off
+   control, outposts on vs off.
+6. **Prices.** Re-calibrate the hidden PRICE unit levers for the new structure; fix the probes that saturate (measure
+   per-wave ticks bought rather than whole-raid margins if needed). Flag pieces more than 15% off.
+check.js covers each item (wave count per layout, pause after every wave, outpost capture and spawn, tilt levers at 0
+= old odds, replay determinism).
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
