@@ -16,7 +16,7 @@
       PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] }
     },
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
-    WAVE: { heat: 1, difficulty: 1, minTypes: 2, fromSquad: 2, counterFrom: 2, majShare: 0.4, otherShare: 0.2, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
+    WAVE: { heat: 1, difficulty: 1, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.2, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, BREACHER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
     BREACH_MULT: 9,      // BREACHER breaks barricades this many times faster
@@ -28,11 +28,12 @@
     RALLY_MORALE: 0.6,   // and comes again with this share of its morale
     RALLY_GROW: 0.4, RALLY_CAP: 1.4, // every rally it comes back steadier: + RALLY_GROW of its morale per earlier rally, up to RALLY_CAP x (no endless rout loop)
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
-    SLOW_FLOOR: 0.1,     // slows never take a unit under this share of its speed
+    SLOW_FLOOR: 0.3,     // slows never take a unit under this share of its speed
+    SLOW_STACK: 0.15,    // slows do not multiply: the strongest slow on a unit counts in full, every other source adds this share of its depth (stacking lengthens a slow through LINGER, it barely deepens it)
     STOP_MAX: 12,        // stop ticks on one unit never pile above this
     STOP_GRACE: 0,       // every unit walks this many ticks after a stop ends before it can be stopped again (HARDENED: HARD_IMMUNE)
     STOP_STREET: 24,     // > 0: no unit takes more than this many stop ticks on one street (the budget resets on its next street): the no-endless-stop-lock rule. 0 = off
-    PUSH_AT: 0.75,       // the FINAL PUSH launches at its tick or when this share of the evidence has burned, whichever comes first (a static mark on the burn bar)
+    PUSH_AT: 0.85,       // the FINAL PUSH launches at its tick or when this share of the evidence has burned, whichever comes first (a static mark on the burn bar)
     FIRST_ARRIVAL_MIN: 2, // no unit can reach the site before this pause (1-based)
     FINAL_SLACK: 4, NEAR_POOL: 4, ENTRIES_PER: 2,
     STACK_CURVE: [1, 2.5, 4.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1 / 2 / 3 picks
@@ -42,26 +43,26 @@
     GUN_PIN: 2, GUN_MORALE: 2, GUN_CD: 3,  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
     WALL_HP: 7, WALL_REBUILD: 0.5,          // SAPPER: one barricade (hit points = ticks to break for a plain unit). Damage carries over between pauses; a broken barricade comes back at the next pause at WALL_REBUILD of its hit points; only FIXERs repair
     NAV_WALL: 0.1,                          // the corp nav counts a seen barricade at this share of its break ticks (it walks into walls: a wall is a hard stop)
-    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop
+    HACK_JAM: 5, HACK_CD: 4, SIGN_N: 1, SIGN_REACH: 1, SIGN_ADD_MAX: 2, SIGN_SITE_GAP: 1, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER; no sign on a junction within SIGN_SITE_GAP streets of the site
     FIX_SLOW: 0.2, FIX_SCRUB: 0.004, FIX_REPAIR: 0.5, // FIXER: slows units on its streets by FIX_SLOW, burns FIX_SCRUB evidence per tick while no unit is on its streets, repairs barricades within one street that nobody is breaking
-    // ---- upgrade families as pieces: amount at effective strength x = a + b * x (integer pieces CHAIN, COUNT, SIGN, AREA are floored); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
+    // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given: the top of a stack grows faster) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks. Units: STOP / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, RAMP morale per tick per tick on one street, CRIT chance in 10%, SLOW / VULN / RATE in 10%, WALL hit points, BURN 0.01 evidence per tick per trigger
     FAM: {
       'FOLLOW-UP': { STOP: [1, 2.4], CHAIN: [1, 1.5], cd: 2 },
       HOT: { OVER: [0.4, 0.7], RAMP: [0, 0.2] },
       AIM: { MORALE: [2, 4.5], CRIT: [1, 1.25], AREA: [2, 0], cd: 2 },
-      SMOKE: { BURN: [0, 4.375] },
+      SMOKE: { BURN: [23, 11.7] },
       DELAY: { COUNT: [1, 0.5], WALL: [3, 3.75] },
-      BLAST: { WALL: [1, 3.25], COUNT: [0, 0.625] },
-      VIRUS: { SLOW: [1, 1.5], LINGER: [1, 1.25], AREA: [2, 0] },
-      THERMITE: { BURN: [0, 2.5] },
+      BLAST: { WALL: [1, 3.25], COUNT: [0.5, 0.25] },
+      VIRUS: { SLOW: [1, 0.2, 0.025], LINGER: [1, 1.25], AREA: [2, 0] },
+      THERMITE: { BURN: [4, 2] },
       SIGNAL: { SIGN: [0.5, 0.4], AREA: [0, 0.5] },
       JAM: { STOP: [2, 3.6], CHAIN: [1, 1.5], cd: 2 },
       HAYWIRE: { REVERSE: [1, 3], CHAIN: [1, 1], cd: 4 },
-      WIPE: { BURN: [0, 4.375] },
-      CHILL: { SLOW: [1, 1.2], AREA: [1, 0.5], LINGER: [1, 0.75] },
-      MARK: { VULN: [1, 1.5] },
-      REWIRE: { RATE: [1, 1.5] },
-      SCORCH: { BURN: [0, 0.8] }
+      WIPE: { BURN: [5, 3] },
+      CHILL: { SLOW: [0.8, 0.15, 0.025], AREA: [0.5, 0.25], LINGER: [1, 1] },
+      MARK: { VULN: [2, 1.5], AREA: [0.5, 0.25] },
+      REWIRE: { RATE: [3, 2], AREA: [0.5, 0.25] },
+      SCORCH: { BURN: [5, 3] }
     },
     // ---- capstones (the 3rd pick of a family changes the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_BURN: 0.03, BLAST_REGROW: 0.5, VIRUS_T: 6, THERMITE_BURN: 0.15, SIGNAL_STOP: 2, HAY_REV: 3, WIPE_BURN: 0.03, REWIRE_REPAIR: 3, MARK_AREA: 1, CHILL_AREA: 1 },
@@ -74,7 +75,7 @@
     LOCK_FIRST: 1, SIEGE_X: 2, OW_HALF: 0.5, OW_SIZE: 2,
     DECOY_GHOSTS: 2,     // DECOY: extra credible threats per pause: ghost groups drawn exactly like the real squad's; a ghost vanishes at its first junction
     DECK_MIN: 3, DECK_MAX: 12, DRAFT_ACTIONS: 2, DRAFT_W: { C: 6, U: 3, R: 1.5 },
-    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 1,
+    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 2, DEEPEN: 1, // DEEPEN: offers per pause that are a random family you already hold (once you hold one); the rest stay one per class from the other classes
     MAX_T: 400
   };
   var L = LEVERS;
@@ -93,7 +94,7 @@
   var COUNTERS = ['NAV', 'SPRINTER', 'BREACHER', 'HARDENED', 'DISCIPLINED', 'FORENSICS'];
   var COUNTER_OF = { MISDIRECT: 'NAV', SLOW: 'SPRINTER', BLOCK: 'BREACHER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', BURN: 'FORENSICS' };
   var KIND_AXIS = { NAV: 'MISDIRECT', SPRINTER: 'SLOW', BREACHER: 'BLOCK', HARDENED: 'STOP', DISCIPLINED: 'BREAK', FORENSICS: 'BURN' };
-  var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and hidden barricades; its squad follows it', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', BREACHER: 'breaks barricades ' + L.BREACH_MULT + 'x faster',
+  var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and sees hidden barricades; it shields units on its own street (the shield ring)', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', BREACHER: 'breaks barricades ' + L.BREACH_MULT + 'x faster',
     HARDENED: 'after a stop ends, immune to stops for ' + L.HARD_IMMUNE + ' ticks', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, rallies fast, cannot be walked back directly', FORENSICS: 'while it is on the map the upgrade burn runs ' + Math.round(L.FORENSICS_CUT * 100) + '% slower' };
   var KIND_TAG = { PATROL: 'P', NAV: 'N', SPRINTER: 'S', BREACHER: 'B', HARDENED: 'H', DISCIPLINED: 'D', FORENSICS: 'F' };
 
@@ -125,8 +126,8 @@
     HAYWIRE: { cls: 'HACKER', axis: 'BREAK', blurb: 'walks units on its streets back toward their entry (the rout walk-back, without the morale)' },
     WIPE: { cls: 'HACKER', axis: 'BURN', blurb: 'evidence burns faster for every unit this class has jammed on its streets' },
     CHILL: { cls: 'FIXER', axis: 'SLOW', blurb: 'a slow field over its streets and beyond, lingering' },
-    MARK: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'units on its streets take more from every effect (vulnerability)' },
-    REWIRE: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'allies whose rooftop shares a junction with it act faster (rate)' },
+    MARK: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'units on its streets (and further with reach) take more from every effect (vulnerability)' },
+    REWIRE: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'allies whose rooftop is within its reach act faster (rate; reach 1 = sharing a junction)' },
     SCORCH: { cls: 'FIXER', axis: 'BURN', blurb: 'its quiet-street scrub burns more' }
   };
   var FAMILY_ORDER = ['FOLLOW-UP', 'HOT', 'AIM', 'SMOKE', 'DELAY', 'BLAST', 'VIRUS', 'THERMITE', 'SIGNAL', 'JAM', 'HAYWIRE', 'WIPE', 'CHILL', 'MARK', 'REWIRE', 'SCORCH'];
@@ -141,7 +142,10 @@
   var INT_PIECES = { CHAIN: 1, COUNT: 1, SIGN: 1, AREA: 1 };
   var PIECE_UNIT = { STOP: 'tick', CHAIN: 'extra unit', MORALE: 'point', OVER: 'morale per tick', RAMP: 'morale per tick per tick', CRIT: '10% crit', REVERSE: 'tick', SLOW: '10% slow', LINGER: 'tick', AREA: 'street of reach', WALL: 'hit point', COUNT: 'extra barricade', SIGN: 'sign', VULN: '10% vulnerability', RATE: '10% rate', BURN: '0.01 evidence per tick' };
   /** The amount of one piece of a family at effective strength x (s.boost adds a bench delta). Integer pieces are floored. */
-  function famAmt(s, fam, piece, x) { var d = L.FAM[fam][piece]; if (!d) return 0; var v = d[0] + d[1] * x + (s && s.boost && s.boost[fam] && s.boost[fam][piece] || 0); return INT_PIECES[piece] ? Math.floor(v + 1e-9) : v; }
+  function famAmt(s, fam, piece, x) { var d = L.FAM[fam][piece]; if (!d) return 0; var v = d[0] + d[1] * x + (d[2] || 0) * x * x + (s && s.boost && s.boost[fam] && s.boost[fam][piece] || 0);
+    if (INT_PIECES[piece]) return Math.max(x >= 1 ? 1 : 0, Math.floor(v + 1e-9)); // every integer piece is at least 1 from strength 1 (no dead pick)
+    if (piece === 'SLOW') return Math.min(v, (1 - L.SLOW_FLOOR) * 10); // a slow never reads deeper than the floor allows
+    return v; }
   /** All the pieces of a family at effective strength x: {piece: amount}. */
   function famPieces(fam, x, s) { var o = {}; PIECES.forEach(function (p) { if (L.FAM[fam][p]) o[p] = r2(famAmt(s, fam, p, x)); }); return o; }
   /** The internal (hidden) price of a family at effective strength x: the sum of its pieces times their unit prices. */
@@ -349,7 +353,7 @@
   // ---- commanders and bonus rooftops ----
   var COMMANDERS = ['LOCKDOWN', 'DECOY', 'OVERWATCH', 'SIEGE'];
   var CMD_INFO = {
-    LOCKDOWN: { sticker: 'padlock', rule: 'Each pause one installation class is switched off for the next wave (a different class each pause); a switched-off SAPPER\'s barricades drop.' },
+    LOCKDOWN: { sticker: 'padlock', rule: 'Each pause one installation class is switched off for the next wave (a different class each pause); a switched-off SAPPER builds nothing new, but its standing barricades stay up.' },
     DECOY: { sticker: 'mask', rule: 'Each pause extra credible threats appear beside the real squad: ghost groups drawn exactly like real ones. A ghost vanishes when it reaches its first junction.' },
     OVERWATCH: { sticker: 'rotor', rule: 'A helicopter watches a 2x2-block square; corp units inside take half the stops, walk-backs and morale damage. It moves each pause.' },
     SIEGE: { sticker: 'ram', rule: 'Corp units break barricades twice as fast.' },
@@ -476,7 +480,7 @@
     s.entries = entriesAt(entSeed(s, i), i); kinds.forEach(function (t, k) { spawnUnit(s, t, s.entries[k % s.entries.length], i + 1, false); });
     if (s.cmd === 'DECOY') decoyEntriesAt(s.spinSeed, i).forEach(function (e, g) { kinds.forEach(function (t, k) { if (k % s.entries.length === g % s.entries.length) spawnUnit(s, t, e, i + 1, true); }); });
     s.snaps = []; s.phase = 'plan';
-    log(s, 'squad', 'PAUSE ' + (i + 1) + ': squad ' + (i + 1) + (isFinalPush(i) ? ' (the FINAL PUSH)' : '') + ' appears (' + kinds.join(', ') + '). Four upgrade offers (one per class): pick one, move installations and place signs as you like, then Run.');
+    log(s, 'squad', 'PAUSE ' + (i + 1) + ': squad ' + (i + 1) + (isFinalPush(i) ? ' (the FINAL PUSH)' : '') + ' appears (' + kinds.join(', ') + '). Four upgrade offers (one deepens a family you hold once you hold one, the rest one per class): pick one, move installations and place signs as you like, then Run.');
     spin(s, i);
   }
   function entSeed(s, i) { return s.entryAlt && i > s.entryKnown ? s.seed + s.entryAlt : s.seed; }
@@ -486,7 +490,13 @@
   function liveUnits(s) { return s.units.filter(function (u) { return !u.atSite && !u.out; }); }
   function realUnits(s) { return s.units.filter(function (u) { return !u.atSite && !u.out && !u.ghost; }); }
   function squadNav(s, squad) { for (var i = 0; i < s.units.length; i++) { var u = s.units[i]; if (u.squad === squad && u.type === 'NAV' && !u.out && !u.atSite && !u.ghost) return true; } return false; }
-  function viewOf(s, u) { return { kind: u.type, nav: squadNav(s, u.squad) }; }
+  /** The streets a unit stands on: its street, or at a junction every street that meets there. */
+  function unitStreets(u) { return u.seg !== null ? [u.seg] : ADJ[u.node].map(function (e) { return e.seg; }); }
+  function shareStreet(a, b) { var sa = unitStreets(a), sb = unitStreets(b); for (var i = 0; i < sa.length; i++) if (sb.indexOf(sa[i]) >= 0) return true; return false; }
+  /** The NAV that shields a unit (itself, or a NAV on its street; ghosts shield ghosts only), or null. A shielded unit ignores false signs and sees hidden barricades. */
+  function navOf(s, u) { if (u.type === 'NAV') return u; for (var i = 0; i < s.units.length; i++) { var n = s.units[i]; if (n.type === 'NAV' && n !== u && !n.out && !n.atSite && !!n.ghost === !!u.ghost && shareStreet(n, u)) return n; } return null; }
+  function shielded(s, u) { return !!navOf(s, u); }
+  function viewOf(s, u) { return { kind: u.type, nav: shielded(s, u) }; }
 
   // ---- setup ----
   function place(s, b, cls) {
@@ -504,16 +514,20 @@
   function setCommander(s, name) { if (s.phase !== 'setup') return 'The commander is chosen at setup.'; if (COMMANDERS.indexOf(name) < 0 && name !== 'NONE') return 'No such commander.'; s.cmd = name; refresh(s); return ''; }
 
   // ---- the pause: offers and picks ----
+  /** The families this raid already holds that can still take a pick (under FAM_CAP), in family order. */
+  function heldFams(s) { var out = []; FAMILY_ORDER.forEach(function (f) { var t = CLASS_TYPE[FAMILIES[f].cls], n = famCount(s, t, f); if (n > 0 && n < L.FAM_CAP) out.push(f); }); return out; }
+  /** The offers of a pause (rr = reroll count). Before the first pick: one per class. After it: DEEPEN offers are a seeded random family you already hold (any class), and the others stay one per class from the remaining classes. Seeded; never reads the corp side. */
   function drawOffers(s, pause, rr) {
-    var sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'];
+    var sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'], held = heldFams(s), deep = {}, k;
+    for (k = 0; k < L.DEEPEN && held.length; k++) { var f = held.splice(Math.floor(hrand(sd, pause, 60 + k, 16 + 5 * rr) * held.length), 1)[0]; if (!deep[FAMILIES[f].cls]) deep[FAMILIES[f].cls] = f; }
+    function rarity(k, floor) { var tot = 0, acc = 0, rar = 'R', q, x; CUR.forEach(function (c) { tot += L.OFFER_W[c]; }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return RANK[rar] < RANK[floor] ? floor : rar; }
     OPR.forEach(function (op, k) {
-      var deck = s.decks[op], dc = CARDS[deck[Math.floor(hrand(sd, pause, 20 + k, 12 + 5 * rr) * deck.length)]], tot = 0, acc = 0, x, rar = 'R', q, pool, card;
-      CUR.forEach(function (c) { tot += L.OFFER_W[c]; }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot;
-      for (q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } }
-      if (RANK[rar] < RANK[dc.rar]) rar = dc.rar;
-      for (q = RANK[rar] - 1; q >= 0; q--) { pool = CARD_LIST.filter(function (c) { return c.fam === dc.fam && c.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (pool.length) break; }
+      var fam, rar, q, pool, card, isDeep = !!deep[op];
+      if (isDeep) { fam = deep[op]; rar = rarity(k, 'C'); }
+      else { var deck = s.decks[op], dc = CARDS[deck[Math.floor(hrand(sd, pause, 20 + k, 12 + 5 * rr) * deck.length)]]; fam = dc.fam; rar = rarity(k, dc.rar); }
+      for (q = RANK[rar] - 1; q >= 0; q--) { pool = CARD_LIST.filter(function (c) { return c.fam === fam && c.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (pool.length) break; }
       card = pool[Math.floor(hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)];
-      out.push({ id: 'O' + (k + 1), op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: CLASS_TYPE[op] });
+      out.push({ id: 'O' + (k + 1), op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: CLASS_TYPE[op], deepen: isDeep });
     });
     return out;
   }
@@ -530,7 +544,7 @@
     return parts.join(', ');
   }
   function spin(s, pause) { var rec = { pause: pause, offers: [], buff: '' }; s.decided = false; s.offers = drawOffers(s, pause, 0); refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card; }); s.spins.push(rec);
-    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.axis + ', to ' + o.op + ')'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.'); }
+    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.axis + ', to ' + o.op + (o.deepen ? ', DEEPEN' : '') + ')'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.'); }
   function cmdNote(s) {
     if (s.cmd === 'LOCKDOWN') return s.lock ? s.lock + ' installations are offline for this wave' + (s.shield ? ' (FIREWALL shields them)' : '') : 'no class is offline this wave'; if (s.cmd === 'OVERWATCH') return 'the helicopter watches the square at block row ' + s.ow.r + ', column ' + s.ow.c;
     if (s.cmd === 'DECOY') return 'some of the groups on the map are ghosts; each vanishes at its first junction'; if (s.cmd === 'NONE') return 'none'; return 'corp units break barricades x' + L.SIEGE_X + ' faster';
@@ -551,7 +565,7 @@
   }
   function rerollsLeft(s) { return L.REROLLS - s.rerolls; }
   function reroll(s) {
-    if (s.phase !== 'plan') return 'Rerolls are for the pause.'; if (s.decided) return 'You already chose this pause (Undo takes it back).'; if (rerollsLeft(s) <= 0) return 'The reroll is spent (one per raid).';
+    if (s.phase !== 'plan') return 'Rerolls are for the pause.'; if (s.decided) return 'You already chose this pause (Undo takes it back).'; if (rerollsLeft(s) <= 0) return 'The rerolls are spent (' + L.REROLLS + ' per raid).';
     snap(s); s.rerolls++; s.offers = drawOffers(s, s.squadNext - 1, s.rerolls); s.spins[s.spins.length - 1].offers = s.offers.map(function (o) { return o.id + ':' + o.card; });
     log(s, 'nudge', 'REROLL: four new offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.op + ')'; }).join(', ') + '.'); return '';
   }
@@ -572,14 +586,14 @@
   /** What one SAPPER raises: the base barricade (aimed or busiest free street of its zone), BLAST's extra ones on adjacent streets, DELAY's hidden ones on its zone. Hit points from the stack. */
   function wallSpec(s) {
     var bl = famOf(s, 'SAPPER', 'BLAST'), de = famOf(s, 'SAPPER', 'DELAY');
-    return { hp: L.WALL_HP + (bl ? famAmt(s, 'BLAST', 'WALL', bl.str) : 0), extra: bl ? famAmt(s, 'BLAST', 'COUNT', bl.str) : 0, hidden: de ? famAmt(s, 'DELAY', 'COUNT', de.str) : 0, hiddenHp: de ? Math.round(famAmt(s, 'DELAY', 'WALL', de.str)) + (bl ? famAmt(s, 'BLAST', 'WALL', bl.str) : 0) : 0, baseHidden: capOf(s, 'SAPPER', 'DELAY') };
+    return { hp: Math.round(L.WALL_HP + (bl ? famAmt(s, 'BLAST', 'WALL', bl.str) : 0)), extra: bl ? famAmt(s, 'BLAST', 'COUNT', bl.str) : 0, hidden: de ? famAmt(s, 'DELAY', 'COUNT', de.str) : 0, hiddenHp: de ? Math.round(famAmt(s, 'DELAY', 'WALL', de.str) + (bl ? famAmt(s, 'BLAST', 'WALL', bl.str) : 0)) : 0, baseHidden: capOf(s, 'SAPPER', 'DELAY') };
   }
-  /** Put every placed SAPPER's barricades on the map (setup and pauses). Damage carries over (each barricade keeps its damage share; a broken one comes back at WALL_REBUILD); an offline SAPPER's barricades drop. */
+  /** Put every placed SAPPER's barricades on the map (setup and pauses). Damage carries over (each barricade keeps its damage share; a broken one comes back at WALL_REBUILD); an offline (LOCKDOWN) SAPPER's standing barricades stay as they are. */
   function plantWalls(s) {
     var use = null;
     s.insts.forEach(function (id) {
       if (s.cls[id] !== 'SAPPER') return; if (s.ops[id] === null) { removeWalls(s, id); return; }
-      if (s.off[id]) { if (wallsOf(s, id).length) stashWear(s, id); removeWalls(s, id); return; }
+      if (s.off[id]) return; // LOCKDOWN: a locked SAPPER builds nothing new, but its standing barricades stay up (as they are)
       if (!use) use = routeUse(s);
       var spec = wallSpec(s), old = {}; wallsOf(s, id).forEach(function (sg) { old[sg] = s.blocks[sg]; }); removeWalls(s, id);
       var zone = mine(s, id), tg = s.wallTarget[id]; if (!tg || zone.indexOf(tg) < 0 || s.blocks[tg]) tg = autoWall(s, zone, use); if (!tg) return; s.wallTarget[id] = tg;
@@ -596,14 +610,17 @@
   }
 
   // ---- the HACKER's false signs (MISDIRECT) ----
-  function signCap(s, id) { var w = famOf(s, 'HACKER', 'SIGNAL'); return L.SIGN_N + (w ? famAmt(s, 'SIGNAL', 'SIGN', w.str) : 0); }
+  function signCap(s, id) { var w = famOf(s, 'HACKER', 'SIGNAL'); return L.SIGN_N + (w ? Math.min(L.SIGN_ADD_MAX, famAmt(s, 'SIGNAL', 'SIGN', w.str)) : 0); }
+  /** Streets from every junction to the site (hops, per layout). */
+  function siteHops() { var key = 'hops:' + CURNAME; if (AREA_C[key]) return AREA_C[key]; var d = [], q = [CACHES[0]], i; for (i = 0; i < R * R; i++) d[i] = Infinity; d[CACHES[0]] = 0; while (q.length) { var u = q.shift(); ADJ[u].forEach(function (e) { if (d[e.to] === Infinity) { d[e.to] = d[u] + 1; q.push(e.to); } }); } AREA_C[key] = d; return d; }
   function signReach(s, id) { var w = famOf(s, 'HACKER', 'SIGNAL'); return L.SIGN_REACH + (w ? famAmt(s, 'SIGNAL', 'AREA', w.str) : 0); }
   function signsOf(s, id) { return Object.keys(s.signs).filter(function (n) { return s.signs[n].inst === id; }).map(Number).sort(function (a, b) { return a - b; }); }
-  /** The junctions a HACKER may sign: within its reach, never the site. */
-  function signNodes(s, id) { if (s.cls[id] !== 'HACKER' || s.ops[id] === null) return []; return nodesWithin(s.ops[id], signReach(s, id)).filter(function (n) { return n !== CACHES[0] && ADJ[n].length > 1; }); }
-  /** Place a false sign (setup and pauses; free): at junction `node` within the HACKER's reach, pointing down street `seg` (a street at that junction). Every unit that reaches the junction takes it (once per unit), unless it came down that street or its squad has a NAV. Returns '' or the refusal. */
+  /** The junctions a HACKER may sign: within its reach, never the site nor a junction within SIGN_SITE_GAP streets of it. */
+  function signNodes(s, id) { if (s.cls[id] !== 'HACKER' || s.ops[id] === null) return []; var hops = siteHops(); return nodesWithin(s.ops[id], signReach(s, id)).filter(function (n) { return hops[n] > L.SIGN_SITE_GAP && ADJ[n].length > 1; }); }
+  /** Place a false sign (setup and pauses; free): at junction `node` within the HACKER's reach, pointing down street `seg` (a street at that junction). Every unit that reaches the junction takes it (once per unit), unless it came down that street or a NAV shields it (the NAV itself and units on its street). Returns '' or the refusal. */
   function setSign(s, id, node, seg) {
     if (s.phase !== 'setup' && s.phase !== 'plan') return 'Signs are placed at setup and at a pause.'; if (s.cls[id] !== 'HACKER' || s.ops[id] === null) return 'Pick a placed HACKER installation.';
+    if (signNodes(s, id).indexOf(node) < 0 && s.ops[id] !== null && siteHops()[node] <= L.SIGN_SITE_GAP) return 'No false sign within ' + L.SIGN_SITE_GAP + ' street' + (L.SIGN_SITE_GAP === 1 ? '' : 's') + ' of the site.';
     if (signNodes(s, id).indexOf(node) < 0) return 'That junction is out of the HACKER\'s reach (' + signReach(s, id) + ' street' + (signReach(s, id) === 1 ? '' : 's') + ' from its rooftop).';
     if (!SEGBY[seg] || otherEnd(seg, node) < 0) return 'The sign points down one of the streets at that junction.';
     if (s.signs[node] && s.signs[node].inst !== id) return 'Another HACKER\'s sign stands there.';
@@ -614,7 +631,7 @@
   function clearSignsOf(s, id) { signsOf(s, id).forEach(function (n) { delete s.signs[n]; }); }
   /** Drop signs that no longer fit (reach or capacity shrank, the HACKER moved). */
   function trimSigns(s) { s.insts.forEach(function (id) { if (s.cls[id] !== 'HACKER') return; var ok = signNodes(s, id), cap = signCap(s, id), n = 0; signsOf(s, id).forEach(function (nd) { if (ok.indexOf(nd) < 0 || n >= cap) delete s.signs[nd]; else n++; }); }); }
-  /** The sign a unit obeys at a junction, or null: a sign whose HACKER works, not yet taken by this unit, not pointing back down the street it came by, and the unit's squad has no NAV. */
+  /** The sign a unit obeys at a junction, or null: a sign whose HACKER works, not yet taken by this unit, not pointing back down the street it came by, and the unit is not shielded by a NAV. */
   function signFor(s, node, came, used, nav) { var g = s.signs[node]; if (!g || nav || (used && used[node]) || g.seg === came || !acts(s, g.inst)) return null; return g; }
 
   // ---- drawn routes ----
@@ -635,8 +652,9 @@
     liveUnits(s).forEach(function (u) { var from = u.seg !== null ? (u.rev > 0 ? u.node : u.to) : u.node, came = u.seg !== null && u.rev <= 0 ? u.seg : u.came, p = planPath(s, from, viewOf(s, u), CACHES[0], came, u.signed); if (!p) return; var key = u.squad + ':' + p.join('-'); if (seen[key]) return; seen[key] = 1; out.push({ squad: u.squad, kind: u.type, from: 'unit', nodes: p, uid: u.id }); });
     var first = s.phase === 'setup' ? 0 : s.squadNext, last = s.phase === 'setup' ? 1 : s.squadNext;
     for (i = first; i <= last && i < nWaves(); i++) {
-      var ks = squadKinds(s.seed, i), nav = ks.indexOf('NAV') >= 0, ents = entriesAt(entSeed(s, i), i).concat(s.cmd === 'DECOY' ? decoyEntriesAt(s.spinSeed, i) : []).sort(function (a, b) { return a - b; });
-      ents.forEach(function (e) { var p = planPath(s, e, { kind: 'PATROL', nav: nav }, CACHES[0], null, null); if (p) out.push({ squad: i + 1, kind: 'PATROL', from: 'entry', nodes: p }); });
+      var ks = squadKinds(s.seed, i), tr = entriesAt(entSeed(s, i), i), gh = s.cmd === 'DECOY' ? decoyEntriesAt(s.spinSeed, i) : [], ents = tr.concat(gh).sort(function (a, b) { return a - b; });
+      ents.forEach(function (e) { var ti = tr.indexOf(e), gi = gh.indexOf(e), nav = ks.some(function (t, k) { return t === 'NAV' && (ti >= 0 ? k % tr.length === ti : k % tr.length === gi % tr.length); }); // a NAV shields the units that enter with it
+        var p = planPath(s, e, { kind: 'PATROL', nav: nav }, CACHES[0], null, null); if (p) out.push({ squad: i + 1, kind: 'PATROL', from: 'entry', nodes: p }); });
     }
     return out;
   }
@@ -650,10 +668,13 @@
   /** The lead unit: the live unit with the shortest walking distance to the site (ties by id). {uid, streets, len}. */
   function leadUnit(s) { var best = null; liveUnits(s).forEach(function (u) { if (u.rev > 0) return; var d = unitDist(s, u); if (!d) return; if (!best || d.len < best.len || (d.len === best.len && u.id < best.uid)) best = { uid: u.id, streets: d.streets, len: d.len }; }); return best; }
   /** The pause summary: every unit on the map by walking distance to the site (stats only). */
-  function pauseSummary(s) { return liveUnits(s).map(function (u) { var d = unitDist(s, u); return { uid: u.id, kind: u.type, squad: u.squad, streets: d ? d.streets : null, len: d ? d.len : null, morale: r2(u.morale), mmax: u.mmax, routed: u.routed, rev: u.rev }; }).sort(function (a, b) { return (a.len === null ? 1e9 : a.len) - (b.len === null ? 1e9 : b.len) || a.uid - b.uid; }); }
+  function pauseSummary(s) { return liveUnits(s).map(function (u) { var d = unitDist(s, u); return { uid: u.id, kind: u.type, squad: u.squad, streets: d ? d.streets : null, len: d ? d.len : null, morale: r2(u.morale), mmax: u.mmax, routed: u.routed, rev: u.rev, unconfirmed: unconfirmed(s, u) }; }).sort(function (a, b) { return (a.len === null ? 1e9 : a.len) - (b.len === null ? 1e9 : b.len) || a.uid - b.uid; }); }
+  /** Under DECOY a unit is UNCONFIRMED until it reaches its first junction (a ghost vanishes there; a real unit is confirmed): real and ghost read the same. */
+  function unconfirmed(s, u) { return s.cmd === 'DECOY' && u.came === null && !u.out && !u.atSite; }
   function unitStatus(s, u) {
     if (u.routed) return { kind: 'ROUTED', n: u.rev }; if (u.rev > 0) return { kind: 'WALKED BACK', n: u.rev };
     if (u.stop > 0) return { kind: u.stopKind === 'jam' ? 'JAMMED' : 'PINNED', n: u.stop };
+    if (stopSpent(u)) return { kind: 'STOP SPENT', n: 0 };
     if (u.seg !== null && s.blocks[u.seg] && u.prog >= segLen(s, u.seg)) return { kind: 'WALLED', n: 0 };
     if (u.linger && u.linger.t > 0) return { kind: 'SLOWED', n: u.linger.t };
     if (u.immune > 0) return { kind: 'IMMUNE', n: u.immune };
@@ -680,10 +701,13 @@
   function critMult(s, op, u, chance10) { var c = chance10 / 10; if (c <= 0) return 1; if (c > 1) return 1 + c; return hrand(s.seed, s.tick, hashId(op), u.id) < c ? 2 : 1; }
   function recHit(s, op, u, kind, amt) { s.hits.push({ tick: s.tick, op: op, cls: s.cls[op], uid: u.id, kind: kind, amt: r2(amt), seg: u.seg }); }
   function noteOnce(s, key, kind, text) { if (s.noted[key]) return; s.noted[key] = 1; log(s, kind, text); }
+  /** The street a unit's stop budget counts on: its street, or at a junction the street it came by. */
+  function stopKey(u) { return u.seg !== null ? u.seg : (u.came || 'n' + u.node); }
+  function stopSpent(u) { return L.STOP_STREET > 0 && u.stopSeg === stopKey(u) && (u.stopUsed || 0) >= L.STOP_STREET; }
   /** STOP piece: pin / jam a unit t ticks (HARDENED shrugs it off while immune; piles up to STOP_MAX; at most STOP_STREET stop ticks per unit per street). */
   function stopUnit(s, u, op, t, kind) {
     if (u.atSite || u.out || u.routed || u.immune > 0) return 0; t = t * vulnMult(s, u); if (t < 0.5) return 0; t = Math.round(t);
-    if (L.STOP_STREET > 0) { var sk = u.seg !== null ? u.seg : 'n' + u.node; if (u.stopSeg !== sk) { u.stopSeg = sk; u.stopUsed = 0; } t = Math.min(t, L.STOP_STREET - u.stopUsed); if (t <= 0) return 0; }
+    if (L.STOP_STREET > 0) { var sk = stopKey(u); if (u.stopSeg !== sk) { u.stopSeg = sk; u.stopUsed = 0; } t = Math.min(t, L.STOP_STREET - u.stopUsed); if (t <= 0) return 0; }
     var before = u.stop; u.stop = Math.min(L.STOP_MAX, u.stop + t); if (L.STOP_STREET > 0) u.stopUsed += u.stop - before; u.stopKind = kind; u.stopBy = op; var got = u.stop - before; bump(s, s.cls[op], 'stop', got); recHit(s, op, u, kind, got); return got;
   }
   /** MORALE piece: morale damage (armor per hit, DISCIPLINED's share ignored); at 0 the unit routs. */
@@ -698,13 +722,16 @@
   function turnBack(s, u) { if (u.seg !== null && u.revDir !== true) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); } u.revDir = true; }
   /** SLOW piece: a slow of share f on the unit this tick (and lingering `linger` ticks after). */
   function slowUnit(s, u, op, f, linger) { if (u.atSite || u.out) return; f = Math.min(0.9, f * ((s.vulnNow && s.vulnNow[u.id]) || 1) * ampOf(s, op)); if (f <= 0) return; ((s.slowNow = s.slowNow || {})[u.id] = s.slowNow[u.id] || []).push({ f: f, op: op }); if (linger > 0 && (!u.linger || u.linger.f * u.linger.t <= f * linger)) u.linger = { f: f, t: Math.round(linger), op: op }; }
+  /** The speed share a unit walks at this tick: the strongest slow on it counts in full, every other source adds SLOW_STACK of its depth (slows do not multiply), never under SLOW_FLOOR. */
   function speedMult(s, u) {
-    var m = 1; ((s.slowNow && s.slowNow[u.id]) || []).forEach(function (x) { m *= 1 - x.f; });
-    if (u.linger && u.linger.t > 0 && !((s.slowNow && s.slowNow[u.id]) || []).some(function (x) { return x.op === u.linger.op; })) m *= 1 - u.linger.f;
-    m = Math.max(L.SLOW_FLOOR, m); if (u.type === 'SPRINTER') m = 1 - (1 - m) * L.SPRINT_RES; // SPRINTER: the whole slow bites SPRINT_RES as hard
+    var fs = ((s.slowNow && s.slowNow[u.id]) || []).map(function (x) { return x.f; });
+    if (u.linger && u.linger.t > 0 && !((s.slowNow && s.slowNow[u.id]) || []).some(function (x) { return x.op === u.linger.op; })) fs.push(u.linger.f);
+    fs.sort(function (a, b) { return b - a; }); var d = 0; fs.forEach(function (f, i) { d += i === 0 ? f : f * L.SLOW_STACK; });
+    var m = Math.max(L.SLOW_FLOOR, 1 - d); if (u.type === 'SPRINTER') m = 1 - (1 - m) * L.SPRINT_RES; // SPRINTER: the whole slow bites SPRINT_RES as hard
     return m;
   }
-  function onStreets(s, list) { return liveUnits(s).filter(function (u) { return u.seg !== null && list.indexOf(u.seg) >= 0; }); }
+  /** The live units on any of these streets. A unit at a junction counts as on every street that meets there (no blind spot: a unit that crosses a short street in one tick stands at one of its ends at every tick). */
+  function onStreets(s, list) { return liveUnits(s).filter(function (u) { if (u.seg !== null) return list.indexOf(u.seg) >= 0; var a = ADJ[u.node]; for (var i = 0; i < a.length; i++) if (list.indexOf(a[i].seg) >= 0) return true; return false; }); }
   /** Units ordered by walking distance to the site (nearest first; ties by id), those walking back last. */
   function byDist(s, ctx, us) { return us.slice().sort(function (a, b) { return dKey(s, ctx, a) - dKey(s, ctx, b) || a.id - b.id; }); }
   /** Walking distance to the site from every junction on this board (the nav's view, walls counted), one search per tick. */
@@ -713,7 +740,7 @@
     for (;;) { var u = -1, best = Infinity; for (i = 0; i < R * R; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; } if (u < 0) break; done[u] = true; for (var k = 0; k < ADJ[u].length; k++) { var e = ADJ[u][k], nd = dist[u] + edgeCost(s, e.seg, view); if (nd < dist[e.to]) dist[e.to] = nd; } }
     return dist;
   }
-  function dKey(s, ctx, u) { if (ctx.d[u.id] === undefined) { var nav = squadNav(s, u.squad), k = nav ? 'fn' : 'f', f = ctx[k] || (ctx[k] = distField(s, nav)), d = u.seg === null ? f[u.node] : (u.rev > 0 ? 5000 : (segLen(s, u.seg) - u.prog) + f[u.to]); ctx.d[u.id] = d + (u.rev > 0 ? 5000 : 0); } return ctx.d[u.id]; }
+  function dKey(s, ctx, u) { if (ctx.d[u.id] === undefined) { var nav = shielded(s, u), k = nav ? 'fn' : 'f', f = ctx[k] || (ctx[k] = distField(s, nav)), d = u.seg === null ? f[u.node] : (u.rev > 0 ? 5000 : (segLen(s, u.seg) - u.prog) + f[u.to]); ctx.d[u.id] = d + (u.rev > 0 ? 5000 : 0); } return ctx.d[u.id]; }
   function cdReady(s, op, key) { return (s.cd[op][key] || 0) <= 0; }
   function setCd(s, op, key, t) { s.cd[op][key] = t; }
   /** KILL BOX and COVER FIRE: the gunfire multiplier on a unit. */
@@ -772,8 +799,8 @@
     s.vulnNow = {}; s.rateNow = {};
     s.insts.forEach(function (f) {
       if (s.cls[f] !== 'FIXER' || !acts(s, f)) return; var mk = famOf(s, 'FIXER', 'MARK'), rw = famOf(s, 'FIXER', 'REWIRE');
-      if (mk) onStreets(s, within(s, f, mk.cap ? L.CAP.MARK_AREA : 0)).forEach(function (u) { s.vulnNow[u.id] = Math.max(s.vulnNow[u.id] || 1, 1 + famAmt(s, 'MARK', 'VULN', mk.str) / 10); });
-      if (rw) s.insts.forEach(function (j) { if (j !== f && acts(s, j) && sharedNodes(s, f, j).length) s.rateNow[j] = Math.max(s.rateNow[j] || 0, famAmt(s, 'REWIRE', 'RATE', rw.str) / 10); });
+      if (mk) onStreets(s, within(s, f, famAmt(s, 'MARK', 'AREA', mk.str) + (mk.cap ? L.CAP.MARK_AREA : 0))).forEach(function (u) { s.vulnNow[u.id] = Math.max(s.vulnNow[u.id] || 1, 1 + famAmt(s, 'MARK', 'VULN', mk.str) / 10); });
+      if (rw) { var near = nodesWithin(s.ops[f], famAmt(s, 'REWIRE', 'AREA', rw.str) - 1); s.insts.forEach(function (j) { if (j !== f && acts(s, j) && blockNodes(s.ops[j]).some(function (n) { return near.indexOf(n) >= 0; })) s.rateNow[j] = Math.max(s.rateNow[j] || 0, famAmt(s, 'REWIRE', 'RATE', rw.str) / 10); }); }
     });
   }
 
@@ -802,11 +829,11 @@
   }
   function finish(s, kind) {
     var res;
-    if (kind === 'arrive') { var arr = Object.keys(s.cacheArr).map(function (k) { return s.cacheArr[k]; }), lost = arr.reduce(function (a, x) { return a + x.lost; }, 0); res = { kind: 'arrive', win: false, tick: s.tick, lost: lost }; }
+    if (kind === 'arrive') { var arr = Object.keys(s.cacheArr).map(function (k) { return s.cacheArr[k]; }), lost = arr.reduce(function (a, x) { return a + x.lost; }, 0), left = r2(Math.max(0, evPer() - (arr.length ? arr[0].prog : burnProgress(s)))); res = { kind: 'arrive', win: false, tick: s.tick, lost: lost, left: left, tie: burnProgress(s) >= evPer() - 1e-9 }; }
     else if (kind === 'timeout') res = { kind: 'timeout', win: false, tick: s.tick, lost: evPer() - scrubbed(s) };
     else res = { kind: kind, win: true, tick: s.tick, lost: 0 };
     s.result = res; s.phase = 'done'; closeSegment(s);
-    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick + '. ' + res.lost + ' evidence unburned comes off integrity.' : kind === 'burn' ? 'WON by BURN at tick ' + res.tick + ': the burn finished before any corp unit reached the site.' : 'Time ran out.');
+    log(s, 'end', kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick + (res.tie ? ', the same tick the burn would finish: a tie is a loss' : '') + '. Evidence left to burn: ' + res.left + ' of ' + evPer() + '; ' + res.lost + ' whole evidence unburned comes off integrity.' : kind === 'burn' ? 'WON by BURN at tick ' + res.tick + ': the burn finished before any corp unit reached the site.' : 'Time ran out.');
   }
 
   // ---- one tick ----
@@ -830,7 +857,7 @@
   function arriveNode(s, u) {
     u.came = u.seg; u.node = u.to; u.seg = null; u.to = null;
     if (u.ghost) { u.out = s.tick; s.ghostsSeen++; noteOnce(s, 'GH' + u.squad + ':' + u.entry, 'out', 'A contact from node ' + u.entry + ' vanishes at junction ' + u.node + ': it was a DECOY ghost.'); return; }
-    if (u.node === CACHES[0]) { u.atSite = true; u.arrT = s.tick; if (s.firstArrival === null) s.firstArrival = s.tick; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; } if (!s.cacheArr[u.node]) s.cacheArr[u.node] = { tick: s.tick, lost: evPer() - scrubbedAt(s, s.tick), by: u.type + ' #' + u.id }; }
+    if (u.node === CACHES[0]) { u.atSite = true; u.arrT = s.tick; if (s.firstArrival === null) s.firstArrival = s.tick; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; s.arriverSquad = u.squad; } if (!s.cacheArr[u.node]) s.cacheArr[u.node] = { tick: s.tick, lost: evPer() - scrubbedAt(s, s.tick), prog: burnProgress(s), by: u.type + ' #' + u.id }; }
   }
   /** One tick of one unit walking back toward its entry (rout or HAYWIRE): barricades do not hold it; at its entry it waits. */
   function walkBack(s, u, m) {
@@ -937,7 +964,7 @@
     spin: spin, drawOffers: drawOffers, autoPick: autoPick, pick: pick, skip: skip, reroll: reroll, rerollsLeft: rerollsLeft, give: give, famCount: famCount, hasFam: hasFam, rebuild: rebuild, combosLive: combosLive, liveCombos: liveCombos, comboStreets: comboStreets, comboStatus: comboStatus, densest2x2: densest2x2,
     begin: begin, step: step, resume: resume, outcome: outcome, playScript: playScript, refresh: refresh, ringOfType: ringOfType, placed: placed, mine: mine, zoneOf: zoneOf, within: within, shared: shared, sharedNodes: sharedNodes, blockNodes: blockNodes, streetsWithin: streetsWithin, nodesWithin: nodesWithin, acts: acts, comboOn: comboOn,
     route: route, routeTicks: routeTicks, liveUnits: liveUnits, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, scrubbed: scrubbed, scrubbedAt: scrubbedAt, evPer: evPer, segLen: segLen, blockRem: blockRem, ghosted: ghosted, seesWall: seesWall,
-    unitStatus: unitStatus, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
+    unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout };
   ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;

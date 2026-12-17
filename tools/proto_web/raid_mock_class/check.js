@@ -1,5 +1,6 @@
-// Node check for Mock P round 6 (six build axes, morale and rout walk-back, false signs, corp counter kinds and wave rules,
-// the 75% final push, carry-over barricades, DECOY ghosts, hidden prices, the node API, the page through a stub DOM).
+// Node check for Mock P round 7 (round 6: six build axes, morale and rout walk-back, false signs, corp counter kinds and wave rules,
+// carry-over barricades, DECOY ghosts, hidden prices, the node API, the page through a stub DOM; round 7: the 85% push, sign limits and
+// the NAV street shield, the slow model, the deepen offer, LOCKDOWN walls kept, counters from squad 1 and 2 rerolls, burn up, the fixes).
 // Usage: node check.js   (exit 0 = pass). No browser needed.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -77,19 +78,21 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   const a = S.newRaid(5, S.starterDecks(), { layout: 'GRID' }), b = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID' }); ok(JSON.stringify(S.briefing(a.seed)) === JSON.stringify(S.briefing(b.seed)), 'the corp squads are the same for any build (the wave rules never read the decks)');
   L.WAVE.heat = 2; const hot = S.squadKinds(3, 3).length; L.WAVE.heat = 1; ok(hot >= S.squadKinds(3, 3).length, 'wave rules (heat, difficulty, min types, shares, majority) are levers'); }
 
-// 6. the final push launches at its tick or when the burn reaches 75%, whichever is first; the mark is static
+// 6. the final push launches at its tick or when the burn reaches PUSH_AT (85%), whichever is first; the mark is static
 { const s = started(4, B8, undefined, { layout: 'GRID' }); L.EVIDENCE = BASE.EVIDENCE; let k = 0; while (s.phase !== 'done' && k++ < 20) { s.units.forEach(u => { if (!u.ghost) u.out = 1; }); s.scrubBonus = (s.scrubBonus || 0) + 0.05 * S.evPer(); S.resume(s); }
   ok(s.pushAt !== null && s.pushAt !== undefined && s.pushAt < S.waveAt(S.nWaves() - 1), 'a fast burn launches the final push early at tick ' + s.pushAt + ' (its own tick ' + S.waveAt(S.nWaves() - 1) + ')');
   ok(s.log.some(e => /FINAL PUSH/.test(e.text)), 'the early push is logged');
-  ok(L.PUSH_AT === 0.75, 'the push mark is a static lever at 75% of the burn'); resetL(); }
+  ok(L.PUSH_AT === 0.85, 'R7.1 the push mark is a static lever at 85% of the burn'); resetL(); }
 
-// 7. barricade damage carries over; only FIXERs repair; a locked SAPPER's barricades drop
+// 7. barricade damage carries over; only FIXERs repair; a locked SAPPER's standing barricades stay up (R7.5)
 { const s = started(6, B8); const sp = 'S1', sg = S.wallsOf(s, sp)[0]; ok(!!sg && S.blockRem(s, sg) > 0, 'S1 has a barricade on ' + sg + ' (' + S.blockRem(s, sg) + ' HP)');
   s.blocks[sg].dmg = 3; const rem = S.blockRem(s, sg); L.FIX_REPAIR = 0;
   s.units.forEach(u => { u.out = 1; }); S.resume(s); ok(s.phase !== 'plan' || !s.blocks[sg] || S.blockRem(s, sg) <= rem, 'with no FIXER repair the damage carries to the next wave (' + rem + ' -> ' + (s.blocks[sg] ? S.blockRem(s, sg) : 'gone') + ')'); L.FIX_REPAIR = BASE.FIX_REPAIR; s.blocks[sg] && (s.blocks[sg].dmg = 3); const s4 = s; if (s4.phase === 'plan' && s4.blocks[sg]) { const r4 = S.blockRem(s4, sg); s4.units.forEach(u => { u.out = 1; }); S.resume(s4); ok(!s4.blocks[sg] || S.blockRem(s4, sg) >= r4, 'a FIXER near the barricade repairs it (' + r4 + ' -> ' + (s4.blocks[sg] ? S.blockRem(s4, sg) : 'gone') + ')'); }
   const s2 = started(6, B8), sg2 = S.wallsOf(s2, 'S1')[0]; s2.blocks[sg2].dmg = 3; const r0 = S.blockRem(s2, sg2), far = [0, 1, 2, 3, 4, 5].find(b => S.validBlock(b) && !Object.keys(s2.ops).some(i => s2.ops[i] === b)); S.move(s2, 'S1', far); S.move(s2, 'S1', 9); if (!s2.blocks[sg2]) S.setWall(s2, 'S1', sg2);
   ok(s2.blocks[sg2] && S.blockRem(s2, sg2) <= r0, 'a moved SAPPER\'s barricade keeps its damage (' + r0 + ' -> ' + (s2.blocks[sg2] ? S.blockRem(s2, sg2) : 'gone') + ')');
-  const s3 = started(6, B8); s3.off['S1'] = true; S.plantWalls(s3); ok(S.wallsOf(s3, 'S1').every(x => !s3.blocks[x] || s3.blocks[x].inst !== 'S1'), 'a locked SAPPER\'s barricades drop'); }
+  const s3 = started(6, B8), w3 = S.wallsOf(s3, 'S1'); w3.forEach(x => { s3.blocks[x].dmg = 2; }); const keep = JSON.stringify(w3.map(x => [x, s3.blocks[x].dmg, s3.blocks[x].max])); s3.off['S1'] = true; S.plantWalls(s3);
+  ok(w3.length > 0 && JSON.stringify(S.wallsOf(s3, 'S1').map(x => [x, s3.blocks[x].dmg, s3.blocks[x].max])) === keep, 'R7.5 a LOCKDOWN-locked SAPPER\'s standing barricades stay up, damage and all (' + w3.join(', ') + ')');
+  ok(/standing barricades stay up/.test(S.CMD_INFO.LOCKDOWN.rule), 'the LOCKDOWN rule text says the standing barricades stay up'); }
 
 // 8. DECOY ghost squads: drawn like real ones, vanish at their first junction, never reach the site
 { const s = started(2, B8, undefined, { commander: 'DECOY', layout: 'GRID' }); const g0 = s.units.filter(u => u.ghost);
@@ -142,13 +145,16 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
     const missing = [...used].filter(n => run('typeof ' + n) !== 'function'); ok(used.size >= 8 && missing.length === 0, 'every inline handler resolves to a function (' + used.size + (missing.length ? ', missing ' + missing : '') + ')');
     ok(/Corp briefing/.test(els.brief.innerHTML) && S.COUNTERS.every(k => els.brief.innerHTML.indexOf(k) >= 0) && /ROUTS/.test(els.brief.innerHTML), 'the briefing lists the squads by kind, the counter kinds and the morale rule');
     ok(S.UNIT_KINDS.every(k => els.legend.innerHTML.indexOf(k) >= 0) && /Signs/.test(els.legend.innerHTML) && /DECOY ghosts/.test(els.legend.innerHTML) && /Final push/.test(els.legend.innerHTML) && /MORALE/.test(els.legend.innerHTML), 'the legend explains every unit kind and counter, morale and rout walk-back, signs, ghosts and the 75% mark');
-    ok(/class="pushmark"/.test(els.meters.innerHTML) && /75% FINAL PUSH/.test(els.meters.innerHTML), 'the burn bar carries the static 75% final push mark');
+    ok(/class="pushmark"/.test(els.meters.innerHTML) && /85% FINAL PUSH/.test(els.meters.innerHTML), 'R7.1 the burn bar carries the static 85% final push mark');
+    ok(/nearest the site/.test(els.legend.innerHTML) && /STOP SPENT/.test(els.legend.innerHTML) && /unconfirmed/.test(els.legend.innerHTML) && /DEEPEN/.test(els.legend.innerHTML) && /shields the units on its own street/.test(els.legend.innerHTML) && /do not multiply/.test(els.legend.innerHTML), 'R7.8 the legend says: shots go to the unit nearest the site, STOP SPENT, DECOY "unconfirmed", the deepen offer, the NAV street shield, the slow rule');
     B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")"));
     run("selectInst('H1')"); ok(/class="signspot"/.test(els.board.innerHTML) && /false signs/.test(els.insts.innerHTML), 'with a HACKER picked its reachable junctions are ringed on the map and listed');
     const n0 = run('GA.signNodes(raid, "H1")[0]'); run('nodeClick(' + n0 + ')'); const sg0 = run('GA.SEGS.filter(function (g) { return g.a === ' + n0 + ' || g.b === ' + n0 + '; })[0].id'); run("segClick('" + sg0 + "')");
     ok(run('raid.signs[' + n0 + '] && raid.signs[' + n0 + '].seg') === sg0 && /class="sign"/.test(els.board.innerHTML), 'click a junction then a street: the sign stands and is drawn as an arrow');
     run('signOff(' + n0 + ')'); ok(!run('raid.signs[' + n0 + ']'), 'the sign comes down'); run('nodeClick(' + n0 + ')'); run("segClick('" + sg0 + "')");
     run('startClick()'); ok(run('raid.phase') === 'plan' && (els.offers.innerHTML.match(/class="offer/g) || []).length === 4, 'Start shows the four offers');
+    run('raid.units[0].__t = raid.units[0].type; raid.units[0].type = "NAV"'); const tok = run('unitToken(raid.units[0], null, false)'); run('raid.units[0].type = raid.units[0].__t; delete raid.units[0].__t'); ok(/class="navshield"/.test(tok) && /SHIELD/.test(tok), 'R7.2 a NAV\'s street shield is drawn on its token');
+    ok(/unconfirmed/.test(run('drawMeters()')), 'R7.8 DECOY units read "unconfirmed" in the unit list on the page');
     ok(!/with this pick|stack after|finish|earlier than/i.test(els.offers.innerHTML) && /strength \d/.test(els.offers.innerHTML), 'offers show stats only (no upgrade-impact preview)');
     ok(/Every live unit, nearest first/.test(els.meters.innerHTML) && /streets?, \d+ long/.test(els.meters.innerHTML), 'the pause summary lists every live unit by walking distance ("N streets, M long")');
     ok(/class="morale"/.test(els.board.innerHTML) && /streets?, \d+ long/.test(els.board.innerHTML) && />LEAD</.test(els.board.innerHTML), 'unit tokens carry a morale ring and a walking-distance tag; the lead unit is outlined');
@@ -169,6 +175,63 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   } catch (e) { err = e; console.log(e.stack); }
   ok(!err, 'page handlers ran with no errors');
 }
+
+// 14. round 7: every numbered item of MOCKS.md "Mock P round 7"
+resetL();
+// R7.2 signs: 1 base sign, none within SIGN_SITE_GAP streets of the site, SIGNAL adds at most SIGN_ADD_MAX, NAV shields only itself and its street
+{ const s = NR(3); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); const hops = S.siteHops();
+  ok(L.SIGN_N === 1 && S.signCap(s, 'H1') === 1, 'R7.2 each HACKER keeps 1 base sign');
+  const near = S.ADJ[S.CACHES[0]].map(e => e.to), all = []; L.SIGN_REACH = 6; s.insts.filter(i => s.cls[i] === 'HACKER').forEach(h => S.signNodes(s, h).forEach(n => all.push(n)));
+  const nn = near.find(n => S.ADJ[n].length > 1), refuse = S.setSign(s, 'H1', nn, S.ADJ[nn][0].seg); L.SIGN_REACH = BASE.SIGN_REACH;
+  ok(L.SIGN_SITE_GAP === 1 && all.length > 0 && all.every(n => hops[n] > 1) && near.every(n => all.indexOf(n) < 0), 'R7.2 no sign may stand on a junction within 1 street of the site (even with a long reach)');
+  ok(/within 1 street of the site/.test(refuse), 'R7.2 a sign beside the site is refused (' + refuse + ')');
+  const g = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 14 }] }), g1 = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 1 }] });
+  ok(S.signCap(g, 'H1') === L.SIGN_N + L.SIGN_ADD_MAX && L.SIGN_ADD_MAX === 2, 'R7.2 SIGNAL adds at most +2 signs per HACKER (strength 14: cap ' + S.signCap(g, 'H1') + ')');
+  ok(S.signCap(g1, 'H1') === 2 && S.signReach(g1, 'H1') >= L.SIGN_REACH + 1, 'R7.8 SIGNAL C does something: +1 sign and +1 reach at strength 1 (cap ' + S.signCap(g1, 'H1') + ', reach ' + S.signReach(g1, 'H1') + ')');
+  const t = started(3, B8); go(t); S.step(t); const us = realOf(t), a = us[0], b = us[1], s0 = S.SEGS[0];
+  a.type = 'NAV'; b.type = 'PATROL'; a.seg = s0.id; a.node = s0.a; a.to = s0.b; a.prog = 1; const ends = [s0.a, s0.b], other = S.SEGS.find(x => ends.indexOf(x.a) < 0 && ends.indexOf(x.b) < 0); b.seg = other.id; b.node = other.a; b.to = other.b; b.squad = a.squad; b.ghost = a.ghost;
+  ok(S.shielded(t, a) && !S.shielded(t, b), 'R7.2 a NAV shields itself; a squad mate on another street is not shielded');
+  b.seg = a.seg; b.node = a.node; b.to = a.to; ok(S.shielded(t, b), 'R7.2 a unit on the NAV\'s street is shielded (ignores signs, sees hidden barricades)'); }
+// R7.3 slow: weaker, convex in strength, stacking adds little depth, floor raised
+{ ok(L.SLOW_FLOOR >= 0.25, 'R7.3 SLOW_FLOOR raised to ' + L.SLOW_FLOOR);
+  const c1 = S.famAmt(null, 'CHILL', 'SLOW', 1), u1 = S.famAmt(null, 'CHILL', 'SLOW', 2), top = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(9, 3)), mid = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(6, 3));
+  ok(c1 <= 1.2 && top >= 5 && (top - mid) / (S.effStr(9, 3) - S.effStr(6, 3)) > (u1 - c1), 'R7.3 a first C pick of CHILL slows ' + Math.round(c1 * 10) + '%, an R capstone stack ' + Math.round(top * 10) + '% (the top grows fastest)');
+  const lg = f => S.famAmt(null, f, 'LINGER', S.effStr(9, 3)) / S.famAmt(null, f, 'LINGER', 1), dp = f => S.famAmt(null, f, 'SLOW', S.effStr(9, 3)) / S.famAmt(null, f, 'SLOW', 1);
+  ok(['CHILL', 'VIRUS'].every(f => lg(f) > 1.5 * 3), 'R7.3 stacking a slow family lengthens its linger (CHILL x' + lg('CHILL').toFixed(1) + ', VIRUS x' + lg('VIRUS').toFixed(1) + ' from C x1 to R x3; depth x' + dp('CHILL').toFixed(1) + ', x' + dp('VIRUS').toFixed(1) + ' up to the floor)');
+  const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0]; u.type = 'PATROL'; u.linger = null; s.slowNow = {}; s.slowNow[u.id] = [{ f: 0.3, op: 'F1' }, { f: 0.3, op: 'F2' }, { f: 0.2, op: 'S1' }];
+  const m = S.speedMult(s, u), want = 1 - 0.3 - L.SLOW_STACK * 0.5; ok(Math.abs(m - want) < 1e-9, 'R7.3 three slows (30%, 30%, 20%): the strongest counts in full, the others add ' + Math.round(100 * L.SLOW_STACK) + '% of theirs: speed x' + m.toFixed(3) + ' (multiplying gave x0.392)');
+  s.slowNow[u.id] = [{ f: 0.9, op: 'F1' }, { f: 0.9, op: 'F2' }]; ok(S.speedMult(s, u) === L.SLOW_FLOOR, 'R7.3 no stack goes under the floor'); s.slowNow = {};
+  ok(S.FAMILY_ORDER.every(f => [1, 2, 3, 4.5, 9, 13.5, 14].every(x => !/slow (\d+)%/.test(S.statText(f, x)) || +/slow (\d+)%/.exec(S.statText(f, x))[1] <= Math.round(100 * (1 - L.SLOW_FLOOR)))), 'R7.8 no slow text reads deeper than the floor allows (no "slow 145%")'); }
+// R7.4 the deepen offer
+{ const s = started(5, B8); ok(s.offers.length === 4 && new Set(s.offers.map(o => o.op)).size === 4 && s.offers.every(o => !o.deepen), 'R7.4 before the first pick the four offers are one per class');
+  S.pick(s, s.offers[0].id); s.units.forEach(u => { u.out = 1; }); S.resume(s); const held = S.heldFams(s), d = s.offers.filter(o => o.deepen), rest = s.offers.filter(o => !o.deepen);
+  ok(s.phase === 'plan' && d.length === 1 && held.indexOf(d[0].fam) >= 0 && rest.length === 3 && new Set(rest.map(o => o.op)).size === 3 && rest.every(o => o.op !== d[0].op), 'R7.4 after a pick one offer deepens a held family (' + (d[0] && d[0].fam) + ') and the other 3 are one per class from the remaining classes');
+  const s2 = started(5, B8); S.pick(s2, s2.offers[0].id); s2.units.forEach(u => { u.out = 1; }); S.resume(s2); ok(JSON.stringify(s2.offers) === JSON.stringify(s.offers), 'R7.4 the deepen offer is seeded (same deal, same offers)');
+  const s3 = started(5, B8, null, { grant: [{ fam: 'JAM', x: 1 }, { fam: 'CHILL', x: 1 }] }), fams = new Set(); for (let p = 0; p < 12; p++) S.drawOffers(s3, p, 0).filter(o => o.deepen).forEach(o => fams.add(o.fam));
+  ok(fams.has('JAM') && fams.has('CHILL') && [...fams].every(f => f === 'JAM' || f === 'CHILL'), 'R7.4 the deepen offer may be any held family of any class (' + [...fams].join(', ') + ')'); }
+// R7.6 counters from squad 1, two rerolls
+{ ok(L.WAVE.counterFrom === 1 && [1, 2, 3, 4, 5, 6].some(sd => S.squadKinds(sd, 0).some(k => k !== 'PATROL')), 'R7.6 counter kinds join from squad 1 on neutral wave rules');
+  const s = started(5, B8); ok(L.REROLLS === 2 && S.reroll(s) === '' && S.reroll(s) === '' && S.reroll(s) !== '', 'R7.6 two offer rerolls per raid (a third is refused)'); }
+// R7.7 burn up: a burn pick brings the burn finish several ticks earlier on the bench
+{ const B = require('./bal.js'); let d = 0; ['RIVER', 'GRID', 'PLAZA'].forEach(l => { d += B.burnFinish(l, 1, null, 1) - B.burnFinish(l, 1, 'THERMITE', 1); });
+  ok(d / 3 >= 4, 'R7.7 one THERMITE C pick brings the burn finish ' + (d / 3).toFixed(1) + ' ticks earlier on the bench boards (round 6: about 1)');
+  ok(['SMOKE', 'THERMITE', 'WIPE', 'SCORCH'].every(f => S.famAmt(null, f, 'BURN', 1) >= 6), 'R7.7 every burn family burns at least 0.06 per tick per trigger at strength 1'); }
+// R7.8 fixes
+{ const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0]; u.seg = null; u.to = null; u.prog = 0; const n = S.ADJ[u.node].map(e => e.seg);
+  ok(n.every(sg => S.onStreets(s, [sg]).indexOf(u) >= 0), 'R7.8 a unit on a junction counts as on every street that meets there (' + n.join(', ') + ')');
+  const t = started(3, B8), sg = S.SEGS.filter(x => x.len <= L.RATE && !x.alley).map(x => x.id).find(x => S.SEGBLOCKS[x].some(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b))), gb = S.SEGBLOCKS[sg].find(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b));
+  S.move(t, 'G1', gb); go(t); const end = S.SEGBY[sg].a; t.units.forEach(v => { v.out = 1; }); const v = t.units.find(x => !x.ghost); v.out = 0; v.node = end; v.seg = null; v.to = null; v.prog = 0; v.stop = 0; v.immune = 0; v.came = 'x'; t.cd.G1 = {};
+  S.step(t); ok(t.hits.some(h => h.op === 'G1' && h.uid === v.id), 'R7.8 a unit at the end of a ' + S.SEGBY[sg].len + '-long street (crossed in one tick) is hit by the GUNNER covering it');
+  const ints = S.FAMILY_ORDER.filter(f => ['CHAIN', 'COUNT', 'SIGN', 'AREA'].some(p => L.FAM[f][p])); ok(ints.every(f => ['CHAIN', 'COUNT', 'SIGN', 'AREA'].every(p => !L.FAM[f][p] || S.famAmt(null, f, p, 1) >= 1)), 'R7.8 every integer piece is at least 1 at strength 1 (' + ints.length + ' families)');
+  const w = S.newRaid(4, null, { layout: 'GRID', commander: 'NONE', bonus: [], grant: [{ fam: 'BLAST', x: 2.5 }] }); B8.forEach((b, i) => S.place(w, b, CYC[i % 4])); ok(Object.keys(w.blocks).length > 0 && Object.keys(w.blocks).every(k => S.blockRem(w, k) <= w.blocks[k].max && Number.isInteger(w.blocks[k].max)), 'R7.8 barricade hit points are whole and never read above their max');
+  const r = started(3, B8); go(r); S.step(r); const ru = realOf(r)[0]; for (let k = 0; k < L.STOP_STREET + 2; k++) { ru.stop = 0; ru.immune = 0; S.stopUnit(r, ru, 'G1', 5, 'pin'); } ru.stop = 0; ok(S.unitStatus(r, ru) && S.unitStatus(r, ru).kind === 'STOP SPENT', 'R7.8 a unit whose stop budget on its street is spent shows STOP SPENT');
+  const dq = started(2, B8, undefined, { commander: 'DECOY', layout: 'GRID' }), ps = S.pauseSummary(dq); ok(ps.length > 0 && ps.every(x => x.unconfirmed) && dq.units.some(x => x.ghost), 'R7.8 DECOY: every unit reads "unconfirmed" in the unit list until its first junction (ghosts and real alike)');
+  go(dq); let k = 0; while (dq.phase === 'run' && k++ < 12) S.step(dq); ok(S.pauseSummary(dq).some(x => !x.unconfirmed), 'R7.8 a real unit past its first junction is confirmed');
+  // a tie: find the first arrival with the burn held back, then replay with the burn finishing on that very tick
+  const run0 = () => { const q = started(3, B8, undefined, { commander: 'NONE' }); return q; }, hold = q => { let g = 0; while (q.phase !== 'done' && g++ < 400) { if (q.phase === 'plan') go(q); q.scrubBonus = -q.tick / S.scrubN(); S.step(q); } return q; };
+  const a0 = hold(run0()), T = a0.result.tick, q = run0(); let g = 0; while (q.phase !== 'done' && g++ < 400) { if (q.phase === 'plan') go(q); q.scrubBonus = q.tick + 1 >= T ? S.evPer() - T / S.scrubN() : -q.tick / S.scrubN(); S.step(q); }
+  const endLine = q.log.filter(e => e.kind === 'end').map(e => e.text)[0] || '';
+  ok(!a0.result.win && q.result && !q.result.win && q.result.tie && /a tie is a loss/.test(endLine) && /Evidence left to burn: [\d.]+ of/.test(endLine), 'R7.8 a tie stays a loss and logs the evidence left (' + endLine + ')'); }
 
 resetL();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
