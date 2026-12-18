@@ -20886,3 +20886,6 @@ Designer: "maybe we alter burn to be based on enemy morale. 100 percent is deter
 - A unit that takes an outpost escapes undeterred. A unit reaching the site ends the raid.
 - Clean exit the moment the deterred share reaches the target. Base target 100% (every unit); burn-family upgrades now lower the share needed ("-X% needed", floor lever); FORENSICS cuts that reduction 10% per unit on the map.
 - If the last wave ends short of the target, or a unit reaches the site, the tier comes from the share still needed (target minus deterred, over the target), on the same ladder.
+
+### 2026-12-17: Deterrence readings confirmed; name stays EVIDENCE BURN (designer)
+Readings 1 (outpost takers escape, never count) and 2 (last wave ending short sets a tier) confirmed: "1. Yes 2. Yes." Naming: "I dont want to call it deter, but still evidence burn." The meter keeps the BURN / evidence-burn name on the page, legend and levers; the rule (it fills as enemies rout) is unchanged.
