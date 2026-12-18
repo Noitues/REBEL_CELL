@@ -21041,3 +21041,6 @@ Open question for the designer:
 
 ### 2026-12-18: Round 12b on the artifact
 Merged f2d1564e2 plus title. Archetypes 61-74% clean, drops 22-31, all beat spread by 11+, early-leak operative loss 0.4%; integrity 0.82-1.05 except Labyrinth 1.20 (open: NAV leads two commander mixes; signs fixed).
+
+### 2026-12-18: Labyrinth integrity (designer)
+"A": accept 1.20 integrity for Labyrinth in round 12b; run three fresh critics on it.
