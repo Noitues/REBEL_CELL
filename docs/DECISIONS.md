@@ -20954,3 +20954,6 @@ Round 11 spec in MOCKS.md.
 
 ### 2026-12-17: Round 11 on the artifact
 Merged 4888a3ba1 plus a page-title fix. Archetypes 69-74% clean (Pyre retired), counter drops 21-54, integrity 0.63-0.88, random 5%, no picks 0%; each commander's favored mix runs its countered builds 14-24 points below its others; outpost push +1.2 to +1.7 units. Open (agent): one capped family already reaches BURN_MIN 0.65, LOCKDOWN hardest for all builds, signs now worth only 3 points to greedy.
+
+### 2026-12-18: Round 11 questions: designer answers
+"1A 2B 3B". 1 A: BURN_MIN 0.65 -> 0.5 and DEPTH_CUT 0.08 / 0.12 -> 0.06 / 0.09, so a second deep family still lowers the bar (round 11b). 2 B: LOCKDOWN stays the hard commander. 3 B: signs left as they are; the critics judge them.
