@@ -1,4 +1,4 @@
-// Balance bots for Mock P round 9 (outcome tiers: "clean" = CLEAN EXIT, the burn finished first; traps not walls; HEAT; deepen / spread / rarity-only bots). Round 7 (round 6: six axes, morale rout walk-back, false signs, corp counters, priced pieces). They play through the sim's public API (no DOM).
+// Balance bots for Mock P round 10 (each wave plays out fully; offer pool; tower hunters; "losses by wave third" = the wave whose unit got in). Round 9 (outcome tiers: "clean" = CLEAN EXIT, the burn finished first; traps not walls; HEAT; deepen / spread / rarity-only bots). Round 7 (round 6: six axes, morale rout walk-back, false signs, corp counters, priced pieces). They play through the sim's public API (no DOM).
 // Usage: node bal.js [deals=24] [--bots greedy,Labyrinth,...] [--cells RIVER/LOCKDOWN,...] [--smart N] [--no-counter] [--json] [--lev KEY=JSON ...]
 //        node bal.js --price [seeds=8]   re-measures the hidden piece prices in ticks bought on 3 reference boards and prints measured vs lever (flags > 15% off).
 // Every (layout x commander) cell is played with `deals` deals: 3 layouts x 4 commanders = 12 cells.
@@ -74,10 +74,17 @@ function placeSigns(s) {
     }
   });
 }
-function humanSetup(s, style) { placeAll(s, style || GREEDY_STYLE); S.refresh(s); placeSigns(s); }
-/** Moves are free: an installation that no drawn route reaches moves onto the best free street use. */
+function humanSetup(s, style) { placeAll(s, style || GREEDY_STYLE); S.refresh(s); coverGun(s); S.refresh(s); placeSigns(s); }
+/** Round 10 (watch a wave, then adjust; moves are free): at each pause every installation, class by class, moves to the rooftop its placement style scores best for the coming wave's drawn routes (its own rooftop counts as free; it moves only when the new one scores clearly better). */
+function replanAll(s, style) {
+  let n = 0;
+  CLASSES.forEach(c => s.insts.filter(i => s.cls[i] === c && s.ops[i] !== null).forEach(i => {
+    const ctx = { use: useBlock(s, useSeg(s)), jn: junctionScore(s) }, sc = b => STYLE[style[c]](s, b, ctx) + (s.bonus[b] ? 0.5 : 0), cur = s.ops[i], to = bestFree(s, b => STYLE[style[c]](s, b, ctx));
+    if (to !== null && to !== cur && sc(to) > sc(cur) + 3) { S.move(s, i, to); n++; } }));
+  return n;
+}
 function humanMoves(s, style) {
-  let n = 0; style = style || GREEDY_STYLE;
+  let n = 0; style = style || GREEDY_STYLE; n += replanAll(s, style);
   for (let m = 0; m < s.n; m++) {
     const use = useBlock(s, useSeg(s)), cand = s.insts.filter(i => s.ops[i] !== null && !['site', 'quiet', 'fixwall'].includes(style[s.cls[i]])).map(i => ({ i, v: use[s.ops[i]] })).sort((x, y) => x.v - y.v || (x.i < y.i ? -1 : 1))[0];
     if (!cand) break; const to = bestFree(s, b => use[b] - b * 0.001); if (to !== null && use[to] > cand.v + 2) { S.move(s, cand.i, to); n++; } else break;
@@ -85,9 +92,24 @@ function humanMoves(s, style) {
   n += coverRoutes(s, style); placeSigns(s); return n;
 }
 /** Round 8 (short waves: watch, then adjust): a drawn route that crosses no street of a GUNNER or HACKER gets one: the stopper whose rooftop the fewest drawn routes use (and that is not the only cover of another route) moves to the free rooftop on that route the most routes use. At most COVER_MOVES per pause; what the screen shows only. */
-const COVER_MOVES = 2;
-function coverRoutes(s, style) {
+const COVER_MOVES = 2, GUN_COVER_MOVES = 3;
+/** Round 10 (a wave plays out: every unit must be routed, and only gunfire routs): a drawn route that crosses no GUNNER street gets one: the GUNNER that is no route's only gunfire moves to the free rooftop on that route whose streets the most drawn routes cross. At most GUN_COVER_MOVES per pause; what the screen shows only. */
+function coverGun(s) {
   let n = 0;
+  for (let m = 0; m < GUN_COVER_MOVES; m++) {
+    const routes = shown(s).map(r => { const sg = new Set(); for (let k = 0; k + 1 < r.nodes.length; k++) sg.add(S.segBetween(r.nodes[k], r.nodes[k + 1])); return sg; });
+    const guns = s.insts.filter(i => s.ops[i] !== null && s.cls[i] === 'GUNNER'), covers = i => routes.map((r, k) => S.mine(s, i).some(x => r.has(x)) ? k : -1).filter(k => k >= 0);
+    const bare = routes.findIndex(r => r.size && !guns.some(i => S.mine(s, i).some(x => r.has(x)))); if (bare < 0) break;
+    const only = {}; routes.forEach((r, k) => { const c = guns.filter(i => covers(i).indexOf(k) >= 0); if (c.length === 1) only[c[0]] = 1; });
+    const mover = guns.filter(i => !only[i]).sort((a, b) => covers(a).length - covers(b).length || (a < b ? -1 : 1))[0]; if (!mover) break;
+    const hit = b => routes.filter(r => S.BLOCKSEGS[b].some(x => r.has(x))).length;
+    const to = bestFree(s, b => (S.BLOCKSEGS[b].some(x => routes[bare].has(x)) ? 1000 : -1e9) + hit(b) * 10 + siteNear(b)); if (to === null || !S.BLOCKSEGS[to].some(x => routes[bare].has(x))) break;
+    S.move(s, mover, to); n++;
+  }
+  return n;
+}
+function coverRoutes(s, style) {
+  let n = coverGun(s);
   for (let m = 0; m < COVER_MOVES; m++) {
     const routes = shown(s).map(r => { const sg = new Set(); for (let k = 0; k + 1 < r.nodes.length; k++) sg.add(S.segBetween(r.nodes[k], r.nodes[k + 1])); return sg; });
     const stoppers = s.insts.filter(i => s.ops[i] !== null && (s.cls[i] === 'GUNNER' || s.cls[i] === 'HACKER') && !['site', 'quiet', 'fixwall'].includes(style[s.cls[i]]));
@@ -115,7 +137,7 @@ function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o
 function deepenValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); return (n > 0 ? 100 + n * 10 : 0) + o.str; }
 function spreadValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam), cls = s.stack[o.type].length; return (n === 0 ? 100 + (cls === 0 ? 50 : 0) : 50 - n * 10) + o.str; }
 function pickBy(s, value) { if (s.noPicks) { S.skip(s); return; } let best = null; s.offers.forEach((o, i) => { const v = value(s, o); if (v >= 0 && (!best || v > best.v)) best = { v, i }; }); if (best) S.pick(s, s.offers[best.i].id); else if (S.skip(s)) { const a = S.autoPick(s); if (a) S.pick(s, a.id); } }
-function runHuman(s, style, value) { humanSetup(s, style); S.startRaid(s); while (s.phase !== 'done') { pickBy(s, value); humanMoves(s, style); S.resume(s); } }
+function runHuman(s, style, value) { humanSetup(s, style); S.startRaid(s); let g = 0; while (s.phase !== 'done' && g++ < 60) { if (s.phase === 'plan') { pickBy(s, value); humanMoves(s, style); } S.resume(s); } }
 
 // ---- the oracle ----
 const costOf = r => r.clean ? -10000 - (400 - r.tick) : r.lost * 1000 - r.tick;
@@ -124,7 +146,7 @@ function foresight(c) { let t = 0; ALT.forEach(a => { const d = S.clone(c); d.sp
 function actions(s) { const out = []; if (s.noPicks) return [{ kind: 'skip' }]; s.offers.forEach((o, i) => { if (S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ kind: 'pick', i }); }); if (S.rerollsLeft(s) > 0) for (let i = 0; i < L.OFFERS; i++) out.push({ kind: 'reroll', i }); if (!out.length) out.push({ kind: 'skip' }); return out; }
 function applyAct(s, a) { if (a.kind === 'skip') { S.skip(s); return; } if (a.kind === 'reroll') S.reroll(s); const o = s.offers[a.i]; if (o && S.famCount(s, o.type, o.fam) < L.FAM_CAP) S.pick(s, o.id); else if (!s.decided) { const p = S.autoPick(s); if (p) S.pick(s, p.id); else S.skip(s); } }
 function smart(s, rnd, o) {
-  humanSetup(s); S.startRaid(s);
+  humanSetup(s); S.startRaid(s); S.resume(s);
   while (s.phase !== 'done') {
     const cs = actions(s).map(a => { const d = S.clone(s); applyAct(d, a); humanMoves(d); return { a, v: foresight(d) }; });
     let best = null; cs.forEach(x => { if (!best || x.v < best.v) best = x; });
@@ -141,7 +163,7 @@ const BOTS = {
   random(s, rnd) {
     const blocks = shuffle(Array.from({ length: S.NB }, (_, i) => i).filter(b => S.validBlock(b)), rnd); let q = 0; CLASSES.forEach(c => { for (let k = 0; k < s.levels[c]; k++) S.place(s, blocks[q++], c); });
     const rs = () => s.insts.forEach(h => { if (s.cls[h] !== 'HACKER') return; const ns = S.signNodes(s, h); for (let k = 0; k < S.signCap(s, h) && ns.length; k++) { const n = ns[Math.floor(rnd() * ns.length)], e = S.ADJ[n][Math.floor(rnd() * S.ADJ[n].length)]; S.setSign(s, h, n, e.seg); } });
-    rs(); S.startRaid(s);
+    rs(); S.startRaid(s); S.resume(s);
     while (s.phase !== 'done') { const as = actions(s); applyAct(s, as[Math.floor(rnd() * as.length)]); for (let k = 0; k < 2; k++) if (rnd() < 0.5) S.move(s, s.insts[Math.floor(rnd() * s.n)], Math.floor(rnd() * S.NB)); rs(); S.resume(s); }
   },
   greedy(s) { runHuman(s, GREEDY_STYLE, greedyValue); },
@@ -154,17 +176,17 @@ S.ARCH_ORDER.forEach(a => { BOTS[a] = s => runHuman(s, ARCH_STYLE[a], archValue(
 
 /** One raid by one bot. opts: layout, commander, bonus, levels, noPicks, noCombos, majority (WAVE.majority for this raid), bot. */
 function play(name, seed, opts) {
-  opts = Object.assign({}, opts || {}); const keepMaj = L.WAVE.majority, keepT = [L.RARITY_TILT, L.DUP_TILT], keepH = L.HEAT; L.WAVE.majority = opts.majority || null; if (opts.heat) L.HEAT = opts.heat; NO_SIGNS = !!opts.noSigns; if (opts.tilt) { L.RARITY_TILT = opts.tilt[0]; L.DUP_TILT = opts.tilt[1]; }
+  opts = Object.assign({}, opts || {}); const keepMaj = L.WAVE.majority, keepT = [L.RARITY_TILT, L.DUP_TILT], keepH = L.HEAT, keepG = JSON.stringify(L.CAP_GUARANTEE); L.WAVE.majority = opts.majority || null; if (opts.guarantee) L.CAP_GUARANTEE = { half: true, last: true }; if (opts.heat) L.HEAT = opts.heat; NO_SIGNS = !!opts.noSigns; if (opts.tilt) { L.RARITY_TILT = opts.tilt[0]; L.DUP_TILT = opts.tilt[1]; }
   const decks = S.ARCHETYPES[name] ? S.archetypeDecks(name) : opts.decks;
-  const s = S.newRaid(seed, decks, opts), rnd = rngOf(seed * 7 + 1); BOTS[name](s, rnd, opts.bot); L.WAVE.majority = keepMaj; NO_SIGNS = false; L.RARITY_TILT = keepT[0]; L.DUP_TILT = keepT[1]; L.HEAT = keepH;
+  const s = S.newRaid(seed, decks, opts), rnd = rngOf(seed * 7 + 1); BOTS[name](s, rnd, opts.bot); L.WAVE.majority = keepMaj; NO_SIGNS = false; L.RARITY_TILT = keepT[0]; L.DUP_TILT = keepT[1]; L.HEAT = keepH; L.CAP_GUARANTEE = JSON.parse(keepG);
   const last = S.nWaves() - 1, A = S.ARCHETYPES[name];
   const cap = S.TYPE_LETTERS.some(t => s.stack[t].some(w => w.cap && (!A || A.fams.indexOf(w.fam) >= 0))), caps = S.TYPE_LETTERS.reduce((a, t) => a + s.stack[t].filter(w => w.cap).length, 0), nw = S.nWaves();
   const third = q => Math.min(2, Math.floor(3 * (q - 1) / nw)), aq = s.result.clean ? 0 : (s.arriverSquad || 0);
   const axisPicks = {}; S.TYPE_LETTERS.forEach(t => s.stack[t].forEach(w => { axisPicks[w.axis] = (axisPicks[w.axis] || 0) + w.n; }));
   const deepAxis = Object.keys(axisPicks).filter(a => a !== 'SUPPORT').sort((a, b) => axisPicks[b] - axisPicks[a] || (a < b ? -1 : 1))[0] || null, deepFam = S.TYPE_LETTERS.reduce((b, t) => s.stack[t].reduce((bb, w) => w.axis === 'SUPPORT' ? bb : !bb || w.n > bb.n || (w.n === bb.n && w.fam < bb.fam) ? w : bb, b), null);
-  return { win: s.result.clean, clean: s.result.clean, tier: s.result.tier, unburned: s.result.unburned, fromOutpost: !s.result.clean && !!s.arriverOutpost, doctrine: s.doctrine, deepAxis: deepFam ? deepFam.axis : deepAxis, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, routs: s.routs, signs: s.signTakes, lastLoss: !s.result.clean && s.arriverSquad === last + 1, arrSquad: s.result.clean ? 0 : (s.arriverSquad === last + 1 ? 'F' : (s.arriverSquad || 0)), cap, caps, third: aq ? third(aq) : -1, timeThird: aq ? third(s.squadNext) : -1, outTaken: Object.keys(s.outposts || {}).length, outSpawns: s.outpostSpawns || 0, comboPauses: s.comboPauses, pauses: s.pausesRun, layout: s.layout, burn: S.burnProgress(s) };
+  return { win: s.result.clean, clean: s.result.clean, tier: s.result.tier, unburned: s.result.unburned, fromOutpost: !s.result.clean && !!s.arriverOutpost, doctrine: s.doctrine, deepAxis: deepFam ? deepFam.axis : deepAxis, kind: s.result.kind, lost: s.result.lost, tick: s.result.tick, routs: s.routs, signs: s.signTakes, lastLoss: !s.result.clean && s.arriverSquad === last + 1, arrSquad: s.result.clean ? 0 : (s.arriverSquad === last + 1 ? 'F' : (s.arriverSquad || 0)), cap, caps, third: aq ? third(aq) : -1, timeThird: aq ? third(s.squadNext) : -1, outTaken: Object.keys(s.outposts || {}).length, outSpawns: s.outpostSpawns || 0, comboPauses: s.comboPauses, pauses: s.pausesRun, layout: s.layout, burn: S.burnProgress(s), hunts: s.hunts, offHunt: s.offTally.hunt, offLock: s.offTally.lock, held: s.waveEnds.length };
 }
-function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), over1: rs.filter(r => r.lost > 1).length / Math.max(1, n), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, bySquad: rs.reduce((o, r) => { if (!r.win && r.arrSquad) o[r.arrSquad] = (o[r.arrSquad] || 0) + 1; return o; }, {}), capReach: rs.filter(r => r.cap).length / Math.max(1, n), caps: m('caps'), outTaken: m('outTaken'), outSpawns: m('outSpawns'), thirds: [0, 1, 2].map(k => rs.filter(r => r.third === k).length / Math.max(1, n - w)), timeThirds: [0, 1, 2].map(k => rs.filter(r => r.timeThird === k).length / Math.max(1, n - w)), comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)), outLoss: rs.filter(r => r.fromOutpost).length / Math.max(1, n - w), tiers: ['CLEAN', 'INTEGRITY', 'ELITES', 'HEALTH', 'OPERATIVE'].map(k => rs.filter(r => r.tier === k).length / Math.max(1, n)), docs: rs.filter(r => r.doctrine).length / Math.max(1, n) }; }
+function stats(rs) { const n = rs.length, w = rs.filter(r => r.win).length, m = k => rs.reduce((a, r) => a + (r[k] || 0), 0) / Math.max(1, n); return { n, wins: w, rate: w / Math.max(1, n), routs: m('routs'), signs: m('signs'), lost: m('lost'), over1: rs.filter(r => r.lost > 1).length / Math.max(1, n), lastLoss: rs.filter(r => r.lastLoss).length, losses: n - w, bySquad: rs.reduce((o, r) => { if (!r.win && r.arrSquad) o[r.arrSquad] = (o[r.arrSquad] || 0) + 1; return o; }, {}), capReach: rs.filter(r => r.cap).length / Math.max(1, n), caps: m('caps'), outTaken: m('outTaken'), outSpawns: m('outSpawns'), thirds: [0, 1, 2].map(k => rs.filter(r => r.third === k).length / Math.max(1, n - w)), timeThirds: [0, 1, 2].map(k => rs.filter(r => r.timeThird === k).length / Math.max(1, n - w)), comboShare: rs.reduce((a, r) => a + r.comboPauses, 0) / Math.max(1, rs.reduce((a, r) => a + r.pauses, 0)), outLoss: rs.filter(r => r.fromOutpost).length / Math.max(1, n - w), tiers: ['CLEAN', 'INTEGRITY', 'ELITES', 'HEALTH', 'OPERATIVE'].map(k => rs.filter(r => r.tier === k).length / Math.max(1, n)), docs: rs.filter(r => r.doctrine).length / Math.max(1, n), hunts: m('hunts'), huntShare: rs.reduce((a, r) => a + r.offHunt, 0) / Math.max(1, rs.reduce((a, r) => a + r.offHunt + r.offLock, 0)), held: m('held') }; }
 const CELLS = []; S.LAYOUT_NAMES.forEach(l => S.COMMANDERS.forEach(c => CELLS.push({ layout: l, cmd: c, key: l + '/' + c })));
 function runBot(name, N, o, extra, perCell) { const all = [], by = {}; (o.cells ? CELLS.filter(c => o.cells.indexOf(c.key) >= 0) : CELLS).forEach(c => { for (let sd = 1; sd <= N; sd++) { const ex = Object.assign({ layout: c.layout, commander: c.cmd, bot: o, heat: o.heat }, extra || {}, perCell ? perCell(c, sd) : {}); if (ex.skip) continue; const r = play(name, sd, ex); r.key = c.key + '#' + sd; all.push(r); (by[c.layout] = by[c.layout] || []).push(r); } }); const st = stats(all); st.byLayout = {}; Object.keys(by).forEach(k => { st.byLayout[k] = stats(by[k]).rate; }); st.rows = all; return st; }
 const pc = x => (100 * x).toFixed(0) + '%';
@@ -172,12 +194,12 @@ function thText(st) { return 'E/M/L ' + st.thirds.map(x => Math.round(100 * x)).
 function tierText(st) { return 'C/I/E/H/O ' + st.tiers.map(x => Math.round(100 * x)).join('/'); }
 function sqText(st) { const ks = Object.keys(st.bySquad).sort((a, b) => (a === 'F') - (b === 'F') || a - b), tot = ks.reduce((a, k) => a + st.bySquad[k], 0); return ks.map(k => (k === 'F' ? 'FINAL ' : 'S' + k + ' ') + Math.round(100 * st.bySquad[k] / Math.max(1, tot)) + '%').join(' '); }
 function line(name, st, cs, cname) {
-  return name.padEnd(13) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(15) + (cs ? (pc(cs.rate) + ' (' + cname.slice(0, 5) + ')').padStart(13) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(5)) : ''.padStart(18)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(5)).join('') + st.lost.toFixed(2).padStart(7) + '  ' + tierText(st).padEnd(24) + thText(st).padEnd(32) + ' outpost-loss ' + pc(st.outLoss).padStart(4) + '  caps ' + st.caps.toFixed(1) + ' doc ' + pc(st.docs) + '  outp ' + st.outTaken.toFixed(1) + '/' + st.outSpawns.toFixed(1);
+  return name.padEnd(13) + (pc(st.rate) + ' (' + st.wins + '/' + st.n + ')').padStart(15) + (cs ? (pc(cs.rate) + ' (' + cname.slice(0, 5) + ')').padStart(13) + ((100 * (st.rate - cs.rate)).toFixed(0).padStart(5)) : ''.padStart(18)) + '  ' + ['RIVER', 'GRID', 'PLAZA'].map(l => (st.byLayout[l] !== undefined ? pc(st.byLayout[l]) : '-').padStart(5)).join('') + st.lost.toFixed(2).padStart(7) + '  ' + tierText(st).padEnd(24) + thText(st).padEnd(32) + ' outpost-loss ' + pc(st.outLoss).padStart(4) + '  cap-reach ' + pc(st.capReach) + ' caps ' + st.caps.toFixed(1) + ' doc ' + pc(st.docs) + '  outp ' + st.outTaken.toFixed(1) + '/' + st.outSpawns.toFixed(1) + '  held ' + st.held.toFixed(1) + '  hunts ' + st.hunts.toFixed(1) + ' (' + pc(st.huntShare) + ' of off)';
 }
 function report(N, o) {
   const t0 = Date.now(), res = {};
   const bots = o.bots || ['random', 'greedy', 'rarity', 'deepen', 'spread'].concat(S.ARCH_ORDER).concat(o.smart ? ['smart'] : []);
-  console.log('Mock P round 9 balance (HEAT ' + (o.heat || L.HEAT) + '): ' + N + ' deals per cell, ' + (o.cells ? o.cells.length : CELLS.length) + ' cells (layout x commander). Clean-exit % overall, vs counter majority, by layout; integrity lost per raid; tier shares (Clean / Integrity / Elites / Health / Operative); losses by wave thirds (squad of the first unit in; time = the wave running); share of losses caused by an outpost-spawned unit.');
+  console.log('Mock P round 10 balance (HEAT ' + (o.heat || L.HEAT) + '): ' + N + ' deals per cell, ' + (o.cells ? o.cells.length : CELLS.length) + ' cells (layout x commander). Clean-exit % overall, vs counter majority, by layout; integrity lost per raid; tier shares (Clean / Integrity / Elites / Health / Operative); losses by wave thirds (squad of the first unit in; time = the wave running); share of losses caused by an outpost-spawned unit.');
   console.log('bot'.padEnd(13) + 'clean'.padStart(15) + 'vs counter'.padStart(13) + ' drop  RIVER GRID PLAZA  lost  tiers');
   bots.forEach(b => {
     const n = b === 'smart' ? (o.smart || 4) : N, st = runBot(b, n, o); res[b] = st; let cs = null;
@@ -194,14 +216,17 @@ function report(N, o) {
   if (!o.bots || o.bots.indexOf('greedy') >= 0) { const np = runBot('greedy', N, o, { noPicks: true }); res.nopicks = np; console.log(line('no picks', np));
     if (!o.noSignsCtl) { const ns = runBot('greedy', N, o, { noSigns: true }); res.nosigns = ns; console.log(line('signs off', ns) + '  (signs are worth ' + (100 * (res.greedy.rate - ns.rate)).toFixed(0) + ' points to greedy)'); }
     if (!o.noCtl) { const off = runBot('greedy', N, o, { outposts: false }); res.outpostsOff = off; console.log(line('outposts off', off) + '  (outposts cost greedy ' + (100 * (off.rate - res.greedy.rate)).toFixed(0) + ' points, integrity ' + (res.greedy.lost - off.lost).toFixed(2) + ')');
-      if (!o.noHeat) [1, 4].forEach(h => { const hs = runBot('greedy', N, Object.assign({}, o, { heat: h })); res['heat' + h] = hs; console.log(line('greedy HEAT ' + h, hs)); }); } }
+      if (o.heatCtl) [1, 4].forEach(h => { const hs = runBot('greedy', N, Object.assign({}, o, { heat: h })); res['heat' + h] = hs; console.log(line('greedy HEAT ' + h, hs)); }); } }
+  if (!o.noGuarantee) { const gb = (o.bots || ['greedy'].concat(S.ARCH_ORDER)).filter(b => b === 'greedy' || S.ARCHETYPES[b]), gn = Math.max(2, Math.round(N / 2)); console.log('capstone reach (a capstone of the build\'s own families; greedy: any), pool only -> with the guarantee at the halfway and last pause (' + gn + ' deals per cell):');
+    gb.forEach(b => { const g = runBot(b, gn, o, { guarantee: true }); res[b].guar = { capReach: g.capReach, caps: g.caps, rate: g.rate }; console.log('  ' + b.padEnd(10) + pc(res[b].capReach).padStart(5) + ' (' + res[b].caps.toFixed(1) + ' caps) -> ' + pc(g.capReach).padStart(5) + ' (' + g.caps.toFixed(1) + ' caps), clean ' + pc(res[b].rate) + ' -> ' + pc(g.rate)); }); }
   const ar = S.ARCH_ORDER.filter(a => res[a]), mean = ar.reduce((a, k) => a + res[k].rate, 0) / Math.max(1, ar.length), t = {};
   if (ar.length) { if (ar.length > 1) t.archSpread = Math.max.apply(null, ar.map(a => res[a].rate)) - Math.min.apply(null, ar.map(a => res[a].rate)) <= 0.20 + 1e-9; if (!o.noCounter) t.counterDrop = ar.every(a => res[a].counter && res[a].rate - res[a].counter.rate > 0.20); if (res.rarity) t.beatRarity = ar.every(a => res[a].rate > res.rarity.rate); }
   if (res.random) t.random = res.random.rate < 0.10; if (res.nopicks) t.noPicks = res.nopicks.rate < 0.10; if (res.smart) t.smart = res.smart.lost < 1.0;
-  if (res.deepen && res.spread) t.deepen = res.deepen.rate - res.spread.rate >= 0.10 - 1e-9; if (res.deepenCounter) t.deepenCountered = res.deepenCounter.rate < res.spreadCounter.rate;
-  if (res.greedy) t.lastThird = res.greedy.thirds[2] >= 0.5; if (res.greedy && res.outpostsOff) { t.outpostLoss = res.greedy.outLoss >= 1 / 3 - 1e-9; t.outpostDiff = res.outpostsOff.rate - res.greedy.rate >= 0.10 - 1e-9; }
+  const info = {}; if (res.deepen && res.spread) info.deepen = res.deepen.rate - res.spread.rate >= 0.10 - 1e-9; if (res.deepenCounter) info.deepenCountered = res.deepenCounter.rate < res.spreadCounter.rate;
+  if (res.greedy) t.lastThird = res.greedy.thirds[2] >= 0.5; if (res.greedy && res.outpostsOff) { info.outpostLoss = res.greedy.outLoss >= 1 / 3 - 1e-9; info.outpostDiff = res.outpostsOff.rate - res.greedy.rate >= 0.10 - 1e-9; }
   console.log('archetype mean ' + pc(mean) + ', spread ' + (ar.length ? (100 * (Math.max.apply(null, ar.map(a => res[a].rate)) - Math.min.apply(null, ar.map(a => res[a].rate)))).toFixed(0) : '-') + ' points; ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
   const names = { archSpread: 'archetypes within 20 points', counterDrop: 'each archetype drops more than 20 vs its counter', beatRarity: 'every archetype beats rarity-only', random: 'random under 10%', noPicks: 'no-picks greedy under 10%', smart: 'smart integrity lost under 1.0', deepen: 'deepen beats spread by 10+ (neutral)', deepenCountered: 'deepen loses to spread under its counter', lastThird: 'half of greedy losses in the last third', outpostLoss: 'a third of greedy losses from outpost spawns', outpostDiff: 'outposts on vs off: 10+ points' };
+  console.log('reported (round 9 targets, not round 10): ' + Object.keys(info).map(k => names[k] + ' ' + (info[k] ? 'yes' : 'no')).join('; '));
   console.log('targets: ' + Object.keys(t).map(k => names[k] + ' ' + (t[k] ? 'MET' : 'MISSED')).join('; '));
   if (o.json) { Object.keys(res).forEach(k => { delete res[k].rows; if (res[k].counter) delete res[k].counter.rows; }); console.log('JSON ' + JSON.stringify({ N, res, t })); }
   return Object.keys(t).every(k => t[k]);
@@ -218,7 +243,7 @@ const PRICE_BOARDS = ['RIVER', 'GRID', 'PLAZA'], PRICE_X = 4;
 /** The race margin of one measured raid: the mean arrival tick of the corp units minus the burn finish tick (the raid runs on until every unit has arrived). Bigger = more ticks bought. */
 function measured(layout, seed, fam, boost, x) {
   const s = S.newRaid(seed, null, { layout, commander: 'NONE', bonus: [], noPicks: true, measure: true, grant: fam ? [{ fam, x: x || PRICE_X }] : [], boost: boost && fam ? { [fam]: boost } : null });
-  humanSetup(s, GREEDY_STYLE); S.startRaid(s); let g = 0; while (s.phase !== 'done' && g++ < 50) { S.skip(s); placeSigns(s); S.resume(s); }
+  humanSetup(s, GREEDY_STYLE); S.startRaid(s); let g = 0; while (s.phase !== 'done' && g++ < 50) { if (s.phase === 'plan') { S.skip(s); placeSigns(s); } S.resume(s); }
   return s;
 }
 /** The tick the burn finishes on a measured bench raid (a family granted at strength x, or none). */
@@ -266,6 +291,6 @@ if (require.main === module) {
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (raw.includes('--famvalue')) { famValue(+a[0] || 6, val('--fams') ? val('--fams').split(',') : null); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');
-  if (val('--heat')) o.heat = +val('--heat'); if (raw.includes('--no-heat')) o.noHeat = true; if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--no-signs-ctl')) o.noSignsCtl = true; if (raw.includes('--no-ctl')) o.noCtl = true; if (raw.includes('--squads')) o.squads = true; if (raw.includes('--json')) o.json = true;
+  if (val('--heat')) o.heat = +val('--heat'); if (raw.includes('--heat-ctl')) o.heatCtl = true; if (raw.includes('--no-guarantee')) o.noGuarantee = true; if (raw.includes('--no-counter')) o.noCounter = true; if (raw.includes('--no-signs-ctl')) o.noSignsCtl = true; if (raw.includes('--no-ctl')) o.noCtl = true; if (raw.includes('--squads')) o.squads = true; if (raw.includes('--json')) o.json = true;
   const ok = report(+a[0] || 24, o); console.log(ok ? 'targets met' : 'targets NOT met'); process.exit(ok ? 0 : 1);
 }
