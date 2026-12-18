@@ -20918,3 +20918,6 @@ The designer's answer B ("forcing a choice isn't a choice"). Rules: a new lever 
 Open questions for the designer (agent picks, all levers):
 - FORENSICS is now steep (each one on the map trims 60% of the upgrade cuts, floor 10%) because the base cut is never trimmed. Is a counter that only hits burn upgrades the intended read, or should FORENSICS also trim part of the base cut?
 - With burn picks optional, the non-Pyre archetypes take almost none (0.0-0.2 per raid) and still leave clean 66-76%. Is that the intended weight of burn (a Pyre build plus a minor option), or should a burn pick be a stronger side option for other builds?
+
+### 2026-12-17: Round 10e on the artifact
+Merged bdb43f8c4; artifact version 1797573207-3f89. BURN_BASE_CUT 0.15 (85% needed with no burn pick); burn steps now rise (first pick -2.2%, capstone total -17.5%), so stacking first burn picks is no longer a lock (step1burn bot 33% clean vs greedy 52%). Archetypes 64-76% clean, drops 31-61, integrity 0.57-0.98; no-burn-pick builds 66% clean. CRITICS_P10 item 1 (burn on depth) is partly met by 10e: a burn family's depth now pays; option A would still fold burn into every family.
