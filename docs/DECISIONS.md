@@ -21013,3 +21013,6 @@ Open questions for the designer:
   (not just its capstone)?
 - Q4: early waves: a leak in waves 1-3 is OPERATIVE LOST (2-5% of raids for every bot): keep the full ladder there, or
   soften the first waves' tier?
+
+### 2026-12-18: Round 12 on the artifact
+Merged b5b38dcec plus a pause-banner fix (relocations left). Archetypes 56-68% clean on the real pool; misses: rarity-only 63% beats every archetype but Terror, Glacier vs SPRINTER drop 17 and Terror vs DISCIPLINED 20, archetype integrity 1.31-1.66 (early-wave leaks cost an operative 2-5%). Relocations matter (frozen board -12 to -29 points); gunner share of routs 41-50% for trap/slow/stop builds (was 56-88%). Agent questions Q1-Q4 go to the designer.
