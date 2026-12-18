@@ -20975,3 +20975,6 @@ Merged 4888a3ba1 plus a page-title fix. Archetypes 69-74% clean (Pyre retired), 
 
 ### 2026-12-18: Round 11b on the artifact
 Merged 5714afab0 (BURN_BASE_CUT 0.08, NAV morale 13; designer values kept) plus a title fix. Archetypes 66-76% clean, counter drops 23-45, integrity 0.72-0.98; most clean exits back in the final push.
+
+### 2026-12-18: Critics on Mock P round 11b
+Fun 5 / 5.5 / 5 (identity and decisions up a point). All three: the gunner routs for every build; two: placement is solved because moves are free. Decision sheet: docs/design/raid_breach/CRITICS_P11.md (6 items, ideas a-e). Awaiting designer answers.
