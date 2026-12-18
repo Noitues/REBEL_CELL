@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -9,8 +9,52 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
 2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence; CLEAN EXIT the moment the burn reaches the NEEDED mark (100% minus your burn cuts). A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout, and every hunter that finishes its hunt and leaves, burns 1 / (every unit of the raid) of the evidence; CLEAN EXIT the moment the burn reaches the NEEDED mark (100% minus your burn cuts: only burn upgrades lower it). A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 10d: hunters burn, no FIXER base cut (designer answers 2026-12-17, DECISIONS "Mock P round 10c questions")
+
+1. **Hunters count as burned (answer 1 B).** A HUNTER that reaches its rooftop, switches the installation off and leaves
+   burns 1 / (every unit of the raid), like a rout (logged "it counts as burned"; DECOY ghosts never burn). Only outpost
+   takers escape uncounted.
+2. **No FIXER base cut (answer 2 B).** `FIX_CUT` and the SCORCH capstone's "x3 on the FIXER base cut" (`CAP.SCORCH_X`)
+   are gone; SCORCH's capstone now reads "-4% burn needed more", like the other three burn capstones. A board with no burn
+   picks needs 100% (every unit routed or hunted out): only upgrades (burn families, their capstones, the BURN doctrine)
+   lower the burn needed.
+3. **Rebalance (levers).** Burn families `FAM.SMOKE / THERMITE / WIPE / SCORCH.BURN` [0, 1.6] -> [15, 0.5] (a first pick
+   is -15% burn needed: the slack the outposts take); burn capstones `CAP.*_CUT` 0.05 -> 0.04; `DOCTRINE.BURN` 0.04 -> 0.01
+   (a doctrine stays weaker than a capstone); `BURN_MIN` 0.4 -> 0.5; `STACK_CURVE` [0.4, 1.6, 4, 8] -> [0.3, 1.6, 5, 9]
+   (depth over breadth: rarity-only had caught the archetypes); `FAM.SIGNAL.MORALE` [1.2, 0.7] -> [2, 1] and
+   `FAM.DELAY.COUNT` [1, 0.4] -> [1, 0.3] (MISDIRECT leans on its signs, so NAV counters it); `DISC_ARMOR` 0.6 -> 0.75
+   (DISCIPLINED counters BREAK); `WAVE.difficulty` 0.5 -> 0.45. **New piece:** `FAM.BLAST.MORALE` [0, 0.4] (each trap
+   freeze also takes that much morale: the TRAP build had no way to rout; it only adds to a number).
+4. **Bench bots (bal.js).** With no base cut a build that never takes a burn pick cannot leave clean while any outpost is
+   taken, so the human-proxy bots now read the NEEDED mark: while it stands above `BURN_WANT` 0.8 the archetype bots
+   (`ARCH_BURN` 200) and greedy (`GREEDY_BURN` +10) take a burn offer first; below it they play as before (archetypes
+   still avoid burn, -3). rarity-only, deepen, spread, random and smart are unchanged. Bench flags: `--arch-burn N`,
+   `--burn-want X`, `--greedy-burn N`.
+
+## Round 10d bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot; smart 96)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed |
+|---|---|---|---|---|---|---|---|---|---|
+| random | 2% | | | 1 / 2 / 3 | 6.61 | 2/6/24/31/37 | 21/48/32 | 26 / 39 / 31 | 86% |
+| greedy | 47% | | | 45 / 49 / 48 | 1.51 | 47/31/18/3/0 | 1/18/82 | 58 / 61 / 60 | 67% |
+| rarity-only | 45% | | | 50 / 49 / 36 | 1.60 | 45/30/20/4/0 | 1/10/89 | 68 / 69 / 69 | 78% |
+| Labyrinth | 71% | 43% (NAV) | 27 | 65 / 85 / 63 | 0.77 | 71/19/8/2/0 | 0/11/89 | 70 / 76 / 73 | 75% |
+| Glacier | 62% | 35% (SPRINTER) | 27 | 65 / 66 / 56 | 0.97 | 62/26/9/3/0 | 1/12/87 | 72 / 73 / 70 | 76% |
+| Trapper | 68% | 19% (SWEEPER) | 49 | 72 / 71 / 61 | 0.81 | 68/21/10/1/0 | 0/11/89 | 71 / 74 / 72 | 76% |
+| Stasis | 57% | 12% (HARDENED) | 44 | 54 / 55 / 60 | 1.22 | 57/29/10/4/0 | 1/10/90 | 68 / 70 / 72 | 76% |
+| Terror | 65% | 24% (DISCIPLINED) | 42 | 67 / 72 / 57 | 1.15 | 65/18/12/4/0 | 1/17/82 | 70 / 74 / 69 | 77% |
+| Pyre | 57% | 30% (FORENSICS) | 27 | 45 / 76 / 50 | 1.00 | 57/34/7/2/0 | 1/20/79 | 48 / 54 / 54 | 55% |
+| smart (oracle) | 85% | | | 88 / 88 / 81 | 0.43 | 85/8/4/1/1 | 7/21/71 | 62 / 69 / 68 | 66% |
+| no picks | 0% | | | 0 / 0 / 0 | 4.95 | 0/5/60/34/1 | 0/11/88 | 52 / 57 / 57 | 100% |
+
+Targets: archetypes within 20 points MET (57-71, spread 14); every counter drop over 20 MET (27-49); every archetype beats
+rarity-only (45) MET; random 2% and no-picks 0% MET; greedy losses 82% in the last third MET. Archetype integrity lost
+0.77-1.22 (accepted just over 1.0, designer 3A; the round 10c max was 1.31): over 1.0 for Stasis 1.22 and Terror 1.15
+only. Smart 0.43 (reported only). Every clean exit lands before the last wave wraps up; before the last wave even starts:
+Pyre 95%, greedy 54%, the other archetypes 7-14%.
 
 ## Round 10c: the evidence burns by routs (designer 2026-12-17, replaces the round 10b spec)
 
