@@ -45,11 +45,11 @@ const STYLE = {
   fixwall: (s, b, c) => sapperNear(s, b) * 25 + c.use[b] * 2,
   upstream: (s, b, c) => c.jn[b] * 6 + c.use[b] * 2 + rowOf(b) * -1.5
 };
-const GREEDY_STYLE = { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'site' };
+const GREEDY_STYLE = { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'site' };
 const ARCH_STYLE = {
-  Labyrinth: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'upstream', FIXER: 'site' }, Glacier: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'busy' },
-  Trapper: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'fixwall' }, Stasis: { SAPPER: 'busy', GUNNER: 'site', HACKER: 'busy', FIXER: 'site' },
-  Terror: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'busy' }, Pyre: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'junction', FIXER: 'quiet' }
+  Labyrinth: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'wall', FIXER: 'busy' }, Glacier: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'busy' },
+  Trapper: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'fixwall' }, Stasis: { SAPPER: 'busy', GUNNER: 'site', HACKER: 'busy', FIXER: 'site' },
+  Terror: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'busy' }, Pyre: { SAPPER: 'busy', GUNNER: 'wall', HACKER: 'busy', FIXER: 'quiet' }
 };
 function placeAll(s, style) {
   CLASSES.forEach(c => { for (let k = 0; k < s.levels[c]; k++) { const ctx = { use: useBlock(s, useSeg(s)), jn: junctionScore(s) }, b = bestFree(s, x => STYLE[style[c]](s, x, ctx)); if (b !== null) S.place(s, b, c); } });
