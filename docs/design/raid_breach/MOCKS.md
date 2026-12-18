@@ -598,6 +598,33 @@ random and no-picks greedy under 10% clean exits; a deepen bot beats a spread bo
 waves, and loses to it under its counter majority; at least half of greedy's losses in the last third; outposts as in
 item 4. Report the tier distribution per bot. Re-price the hidden PRICE levers. check.js covers each item.
 
+### Mock P round 10: waves play out, offer pool, hunters (designer 2026-12-17)
+Same folder (tools/proto_web/raid_mock_class/). Rulings in DECISIONS 2026-12-17 ("Mock P round 9 sheet: designer
+answers"). Round 9 principles stay (add / multiply / add an effect; never "won"; caps enforced).
+1. **Each wave plays out fully.** A wave runs until every one of its units has either routed home (morale 0: it walks
+   back to its entry and leaves the map for good; no rally) or reached an outpost (takes it, then leaves) or the site
+   (the raid ends; the unburned share sets the tier). Waves never overlap; the next wave starts only after the pause.
+   7-10 waves, so 6-9 pauses, each with an offer. Units no longer carry over between waves.
+2. **Ladder pacing.** The tier comes from the unburned share at the arrival, as now (100% unburned = every penalty).
+   Pace the burn so a no-upgrade board keeps the unburned share at 75% or more through wave 1 on every layout, and on
+   8+ wave layouts for several waves (about 3). Levers, checked by check.js.
+3. **Signs only from SIGNAL.** No base signs (SIGN_N 0); SIGNAL picks give them.
+4. **Offer pool.** Each class has a pool of options (every family's first step). An offer is a random draw from the
+   pools; taking an option removes it and adds that family's next step (stronger, up to its capstone) to the pool.
+   Remove the always-on deepen offer. Levers for a guaranteed capstone at the halfway pause and the last pause (default
+   OFF); bal.js reports capstone reach with them off and on.
+5. **Tower hunters.** New corp kind HUNTER in the wave rules' pool: it walks toward the nearest installation instead of
+   the site; on reaching its rooftop street it switches that installation off for 2 waves, then leaves. Drawn, in the
+   legend, never reads the build.
+6. **Fixes from CRITICS_P9.md:** offer text shows what this pick adds; never offer a pick whose stat is capped; HARDENED
+   immunity counts from the start of the first stop; SIEGE note text and the trap log after SIEGE; repair the R7.7
+   check; balance pass (raise Trapper and Terror, trim Glacier and Stasis, keep Pyre's counter drop above 20).
+Targets (`node bal.js 24`, HEAT 2): smart mean integrity lost under 1.0; archetypes within 20 points; each drops more
+than 20 vs its counter majority; random and no-picks under 10% clean; at least half of greedy's losses in the last third;
+committed builds beat a rarity-only drafter; report tier spread (the higher tiers should now occur for weak play and
+early losses), capstone reach (pool only, and with the guarantee), hunters' share of switched-off installations.
+check.js covers each item.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

@@ -20844,3 +20844,12 @@ FORENSICS per-unit bench (bal.js 24, HEAT 2): Pyre 91% clean exits (was 81%), dr
 
 ### 2026-12-17: Raid mock P round 9 critics run
 Designer: "can you run the critics on round 9?" Three fresh critics; fun 5 / 5 / 5. All three ceilings point at the same cap (early waves have no stake; first arrival ends the raid, so the tiers never pass integrity). Sheet: docs/design/raid_breach/CRITICS_P9.md. Reviews: D:/rc_tmp/critics_p9/c1|c2|c3/REVIEW.md.
+
+### 2026-12-17: Mock P round 9 sheet: designer answers
+Sheet: docs/design/raid_breach/CRITICS_P9.md.
+- **Waves (item 1):** "We should just let each wave fully play out (either return to base due to morale loss or reach the target/outpost), and only pause between. So now we are talking 7-10 waves with 6-9 pauses." Reading in use: a wave runs until every unit of it has either routed home (it leaves the map) or reached an outpost or the site; waves never overlap; a pause comes only between waves. Reaching the site still ends the raid (a loss sets the tier).
+- **Penalty ladder pacing:** "The penalty ladder starts full, meaning a loss in wave 1 should trigger all the penalties. With more than 4 waves, first wave should stay above the first penalty threshold, and with 8 or more waves it takes several before you drop below the lose an operative threshold." The burn is paced so the unburned share stays at 75%+ through wave 1 (more than 4 waves) and for several waves when there are 8+.
+- **2 Signs: B.** No base signs; signs come only from SIGNAL picks.
+- **3 Offers:** "Let's try a version where you randomly pull from the pool of options. An option taken, its removed from the pool and its next upgrade step is added. Then if we find that is too inconsistent at providing capstones, then we can add a guaranteed capstone at the half way point and last pause." The always-on deepen offer goes.
+- **Idea c (tower hunters):** "a fun idea to add to the corp enemy pool."
+- **Idea g (scars):** "Interested in the G idea. Could be the replacement for the penalty thresholds." Proposal to write; not built.
