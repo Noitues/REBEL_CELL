@@ -679,6 +679,28 @@ archetype beats rarity-only, random and no-picks under 10%, most greedy losses i
 under 1.0 where possible) plus: a build x commander table where each commander's favored mix visibly hurts the builds it
 counters (and others do better); report the outpost-push size and how often a clean exit comes before the last wave.
 
+### Mock P round 12: synergy capstones, committed placement, rout cascade (designer 2026-12-18)
+Same folder. Rulings in DECISIONS 2026-12-18 ("Mock P round 11b sheet (CRITICS_P11): designer answers").
+1. **Synergy capstones.** The gunner's big capstones (AIM, HOT; check others that are pure damage) give their bonus only on
+   units another class is holding (slowed, frozen, stopped, or on a sign this wave). Offer text says so.
+2. **Committed placement.** Setup: place freely. Each pause: up to `MOVES_PER_PAUSE` 2 relocations (a lever; the page
+   counts them down; new installations from picks are placed free). Bots and the smart bot obey it.
+3. **Offer tilt.** Each class's offer is drawn with extra weight (lever `OWN_TILT`) for families you already own; the
+   bench archetype bots draft from this real pool (no archetype-only decks), and the README says the numbers changed basis.
+4. **Escaped hunters leave the unit total** (they neither burn nor raise the bar).
+5. **Early waves.** Waves 1-3 bring more, weaker units (low morale, levers) so early routs build the burn and the first
+   pauses matter; the ladder pacing still holds (a wave 1 loss sets every penalty).
+6. **Persistent signs.** Signs stay between pauses and build up (each SIGNAL pick adds signs to place; a cap lever); a
+   NAV strips the signs it passes.
+7. **Rout cascade (idea a).** A routed unit walking home takes `CASCADE_MORALE` morale (lever) from each corp unit it
+   passes on its street; DISCIPLINED immune. Logged and drawn.
+8. Fix: offer text shows capstone effects (AIM step 3 hid "always crit").
+Targets (`node bal.js 24`, HEAT 2, real-pool archetypes): archetypes within 20 points and roughly 55-75% clean; each drops
+more than 20 vs its counter; every archetype beats rarity-only; random and no-picks under 10%; most greedy losses in the
+last third; archetype integrity under about 1.0; commander mixes still hurt their builds. Also report: the gunner's share
+of routs per build (should fall well below round 11b's 56-88%), cascade routs per raid, sign-follows per raid (round 11b:
+3.5), a "frozen board" control vs normal (how much the 2 moves matter), and early-wave routs.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

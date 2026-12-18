@@ -20978,3 +20978,14 @@ Merged 5714afab0 (BURN_BASE_CUT 0.08, NAV morale 13; designer values kept) plus 
 
 ### 2026-12-18: Critics on Mock P round 11b
 Fun 5 / 5.5 / 5 (identity and decisions up a point). All three: the gunner routs for every build; two: placement is solved because moves are free. Decision sheet: docs/design/raid_breach/CRITICS_P11.md (6 items, ideas a-e). Awaiting designer answers.
+
+### 2026-12-18: Mock P round 11b sheet (CRITICS_P11): designer answers
+"Your default options for 1-6. You keep suggesting idea A, I guess let's try it."
+- **1 A:** synergy capstones: the gunner's big capstones (AIM, HOT) give their bonus only on units another class is holding (slowed, frozen, stopped, on a sign).
+- **2 A:** place freely at setup, then relocate up to 2 installations per pause (revises free moves).
+- **3 A:** offer draws tilt toward families already owned; the bench archetypes draft from the real pool.
+- **4 A:** an escaped hunter leaves the unit total.
+- **5 A:** waves 1-3 get more, weaker (low-morale) units.
+- **6 A:** signs stay between pauses and build up over the raid; NAVs strip the signs they pass.
+- **Idea a (rout cascade): try it.** A routed unit walking home takes morale from corp units it passes (DISCIPLINED immune).
+Round 12 spec in MOCKS.md.
