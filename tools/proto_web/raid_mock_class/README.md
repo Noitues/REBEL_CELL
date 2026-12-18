@@ -1,16 +1,89 @@
-# Raid Mock P: Class Installations (round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 9" (and rounds 8, 7, 6); critics `CRITICS_P8.md`; rulings:
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 10" (and rounds 9, 8, 7, 6); critics `CRITICS_P9.md`; rulings:
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
-2. Click a HACKER: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
-3. Start. 7-10 short waves (by map), a pause after each: take 1 of 4 offers (keys 1 to 4; a family you hold DEEPENS, up to 5 picks), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space). Raids are never won: you hold off the squads until the evidence burns. 0 unburned when a unit gets in = CLEAN EXIT; 25 / 50 / 75% unburned add penalties.
-5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, the tier marks on the burn bar.
+2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
+3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
+4. Run (Space) the next wave. Raids are never won: you hold off the waves until the evidence burns or the last wave has played out (CLEAN EXIT). A unit at the site ends the raid: 75 / 50 / 25%+ unburned sets the penalty tier (100% unburned = every penalty).
+5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the tier marks on the burn bar and the wave track under it.
+
+## Round 10: what changed (MOCKS.md "Mock P round 10", designer answers DECISIONS 2026-12-17)
+
+Designer: "We should just let each wave fully play out (either return to base due to morale loss or reach the
+target/outpost), and only pause between." and "The penalty ladder starts full, meaning a loss in wave 1 should trigger
+all the penalties."
+
+1. **Waves play out.** Start runs wave 1 with no pause. A wave lasts until every unit has routed home (morale 0: it
+   walks back to its entry at `ROUT_SPEED` and leaves; no rally), taken an outpost (it leaves) or reached the site (the
+   raid ends). Waves never overlap; nothing carries over. RIVER 10, GRID 8, PLAZA 7 waves (9 / 7 / 6 pauses). The last
+   wave played out with no arrival is a CLEAN EXIT, like the burn finishing. The wave-mark and final-push levers
+   (`PUSH_AT`, `WAVE_MARKS`, `MIN_GAP`, `FIRST_ARRIVAL_MIN`, `SCRUB_LAND`, the rally levers, `DEEPEN`) are gone.
+2. **Ladder pacing.** Each layout has a bare burn `clock` (ticks for the bare burn of all the evidence: RIVER 480,
+   GRID 420, PLAZA 320) and `burnX`, the clock's rate per wave (x1 for the first waves, up to x3.6-4 in the last: a
+   flat rate per tick within a wave; FORENSICS does not cut it). On a no-upgrade board 95%+ is unburned after wave 1
+   and the median after wave 3 is 5% burned (check.js R10.2), so an early arrival sets every penalty.
+3. **No base signs** (`SIGN_N` 0): signs come only from SIGNAL picks. (A lever typo in round 10's first cut had hidden
+   `SIGN_ADD_MAX` / `SIGN_SITE_GAP` inside a comment; fixed, checked.)
+4. **Offer pool.** One offer per class, drawn from the class pool: every deck family at its next step. Taking an option
+   moves that family to its next step, up to its capstone (`FAM_CAP` = `CAP_AT` = 3); a step that adds nothing (capped)
+   is never offered. Rarity floor from a seeded deck card of that family; `DUP_TILT` weights the draw. The deepen
+   offer is gone. `CAP_GUARANTEE: { half, last }` (default OFF) offers the capstone of the deepest held family at the
+   halfway pause and the last pause; `bal.js` reports capstone reach with it off and on.
+5. **Tower hunters** (`HUNTER: { from: 2, every: 2, n: 1, waves: 2 }`, `UNIT.HUNTER` morale): in the wave rules from
+   wave 3, every second wave, one non-majority slot is a HUNTER (gold, T). It walks to the nearest working
+   installation's rooftop junction (Dijkstra from where it stands, ties by installation id), switches it off for that
+   wave and 2 more, and leaves. Its route is drawn at the pause; it reads only where installations stand.
+6. **Fixes from CRITICS_P9.** Offers say what the pick adds (`adds: ...`, the step, CAPSTONE); never a capped pick;
+   HARDENED immunity counts from the start of its stop; the SIEGE note reads "trap freezes on corp units last x0.5" and
+   the trap log prints the freeze each victim actually took plus "(SIEGE: x0.5)"; R7.7 repaired; the FOLLOW-UP capstone
+   spreads the pin only, as its text says (the shot had been spreading too).
+7. **Rule changes for the balance pass.** Every class can rout now (a wave only ends by routs): a trap freeze also takes
+   `TRAP_MORALE` 2 morale, a base jam `HACK_MORALE` 1.5; the base shot hits a stopped unit too (the pin lands only on a
+   walking one). Base stops lighter (`GUN_PIN` 1, `HACK_JAM` 3 every 6, `STOP_STREET` 12), `GUN_MORALE` 3,
+   `DISC_ARMOR` 0.5, `FORENSICS_CUT` 0.3 (a FORENSICS is on the map only in its own wave now), `WAVE.difficulty` 0.6,
+   flatter middle waves and a steep last third; family trims (FOLLOW-UP / JAM stop, HOT, AIM, HAYWIRE) and raises
+   (CHILL / VIRUS slow, BLAST, SIGNAL area).
+8. **Bench proxies.** The human proxy rebuilds its board at each pause (watch a wave, then adjust), puts a GUNNER on
+   any drawn route that has none, and seats HACKERs on busy streets (no base signs); Labyrinth uses wall-side hackers.
+
+## Round 10 bench (`node bal.js 24 --smart 8`, HEAT 2, 24 deals x 12 cells = 288 raids per bot; smart 96)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % |
+|---|---|---|---|---|---|---|---|
+| random | 0% | | | 0 / 1 / 0 | 7.17 | 0/3/13/43/41 | 23/58/19 |
+| greedy | 36% | | | 46 / 40 / 23 | 2.89 | 36/17/25/19/3 | 0/14/86 |
+| rarity-only | 33% | | | 44 / 34 / 21 | 2.95 | 33/19/25/20/3 | 0/12/88 |
+| Labyrinth | 57% | 20% (NAV) | 37 | 56 / 78 / 38 | 1.77 | 57/13/19/9/2 | 2/14/85 |
+| Glacier | 51% | 10% (SPRINTER) | 41 | 65 / 42 / 47 | 1.68 | 51/24/15/9/1 | 0/18/82 |
+| Trapper | 53% | 6% (SWEEPER) | 47 | 67 / 54 / 40 | 1.70 | 53/20/14/10/2 | 1/8/91 |
+| Stasis | 53% | 4% (HARDENED) | 49 | 50 / 50 / 59 | 1.49 | 53/27/15/4/1 | 0/11/89 |
+| Terror | 70% | 47% (DISCIPLINED) | 23 | 75 / 74 / 61 | 1.67 | 70/4/9/13/4 | 0/17/83 |
+| Pyre | 68% | 39% (FORENSICS) | 29 | 91 / 54 / 58 | 0.99 | 68/19/8/5/0 | 0/33/67 |
+| smart (oracle) | 68% | | | 72 / 72 / 59 | **1.28** | 68/14/10/6/2 | 6/13/81 |
+| no picks | 0% | | | 0 / 0 / 1 | 6.13 | 0/1/32/60/7 | 0/16/84 |
+
+Targets: archetypes within 20 points MET (51-70, spread 19); every drop vs its counter over 20 MET (23-49); every
+archetype beats rarity-only MET; random and no-picks under 10% MET; half of greedy's losses in the last third MET
+(86%); **smart integrity lost under 1.0 MISSED (1.28)**. Integrity lost counts the tier (clean 0 ... operative 4).
+
+Capstone reach (a capstone of the build's own families; greedy: any), pool only -> with `CAP_GUARANTEE` half + last:
+greedy 58% (0.7 caps) -> 92% (1.5); every archetype 99-100% either way (1.6-2.0 caps -> 1.7-2.2). Clean exits barely
+move with the guarantee (greedy 36 -> 41, archetypes -4 to +4), so the pool alone already delivers capstones to a
+committed build; the guarantee mostly helps an uncommitted drafter.
+
+Hunters: about 2 a raid; they cause 58-67% of the installations switched off (the rest is LOCKDOWN), every bot.
+Tier spread (greedy): clean 36, integrity 17, elites 25, health 19, operative 3.
+
+Why smart misses: the oracle (lapse 0.25, two-future foresight) is no stronger than the committed archetypes in this
+structure (a random pool draw caps what foresight can find; it commits to nothing: cap-reach 25%). Lowering the corp
+further lifts every bot together; the archetype spread and counter drops hold, but random and no-picks stay near 0, so
+there is room. Left for the designer: tune the corp down for an under-1.0 ceiling, or judge the ceiling on the
+archetypes (Pyre 0.99, Stasis 1.49).
 
 ## Round 9: what changed (MOCKS.md "Mock P round 9", designer answers DECISIONS 2026-12-17)
 Governing rule (designer): "We dont want players to have to open a calculator to understand what each thing is doing.

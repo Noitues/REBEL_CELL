@@ -20853,3 +20853,20 @@ Sheet: docs/design/raid_breach/CRITICS_P9.md.
 - **3 Offers:** "Let's try a version where you randomly pull from the pool of options. An option taken, its removed from the pool and its next upgrade step is added. Then if we find that is too inconsistent at providing capstones, then we can add a guaranteed capstone at the half way point and last pause." The always-on deepen offer goes.
 - **Idea c (tower hunters):** "a fun idea to add to the corp enemy pool."
 - **Idea g (scars):** "Interested in the G idea. Could be the replacement for the penalty thresholds." Proposal to write; not built.
+
+### 2026-12-17: Raid mock P round 10 built (agent; open questions for the designer)
+Built from MOCKS.md "Mock P round 10" on the designer's round 9 answers ("We should just let each wave fully play out ...
+and only pause between."; "The penalty ladder starts full ..."; signs 2B; the offer pool; tower hunters). Waves play out
+(routs walk home and leave, outposts absorb, no overlap, no carry-over, Start runs wave 1); RIVER 10 / GRID 8 / PLAZA 7
+waves; per-layout burn `clock` plus `burnX` (the clock quickens wave by wave; FORENSICS does not cut it); SIGN_N 0;
+offer pool with `CAP_GUARANTEE` (default off); HUNTER kind (from wave 3, every second wave, switches the nearest
+installation off for 2 waves); round 9 critic fixes. Bench (`node bal.js 24 --smart 8`): archetypes 51-70% clean (spread
+19), counter drops 23-49, greedy 36 vs rarity-only 33, random 0, no picks 0, greedy losses 86% in the last third;
+smart integrity lost 1.28 (target under 1.0 MISSED). Full table: tools/proto_web/raid_mock_class/README.md.
+Open questions for the designer (agent picks, all levers):
+- A wave ends only when every unit has routed, so every class now hits morale: a trap freeze also takes 2 morale
+  (`TRAP_MORALE`), a base jam 1.5 (`HACK_MORALE`), and the base shot hits stopped units. Keep, or route only by gunfire?
+- The bare burn quickens in later waves (`burnX` up to x3.6-4). Keep, or a flat clock?
+- `FAM_CAP` 3 (= the capstone step, so a family leaves the pool at its capstone), `FORENSICS_CUT` 0.1 -> 0.3 (a
+  FORENSICS is on the map only during its own wave now), `WAVE.difficulty` 0.6.
+- Smart's ceiling misses under 1.0 (1.28): tune the corp down for every bot, or judge the ceiling on the archetypes?
