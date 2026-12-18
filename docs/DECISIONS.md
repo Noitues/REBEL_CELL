@@ -20972,3 +20972,6 @@ Merged 4888a3ba1 plus a page-title fix. Archetypes 69-74% clean (Pyre retired), 
   archetypes 16-39%, greedy 17%. check.js adds R11b.
 - Reported, not tuned: signs are worth 5 points to greedy (3 in round 11); Labyrinth is the weakest archetype (66%) and its
   NAV drop (23) is the narrowest margin; three capped families reach the 50% floor.
+
+### 2026-12-18: Round 11b on the artifact
+Merged 5714afab0 (BURN_BASE_CUT 0.08, NAV morale 13; designer values kept) plus a title fix. Archetypes 66-76% clean, counter drops 23-45, integrity 0.72-0.98; most clean exits back in the final push.
