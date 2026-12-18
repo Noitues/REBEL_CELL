@@ -1,4 +1,4 @@
-// Mock P round 10c (designer 2026-12-17): "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel." No time burn: the DETER meter rises only when a corp unit routs (1 / every unit of the raid, known at raid start); DETER_TARGET (1.0 = every unit) minus the DETER cuts ("-X% needed", FORENSICS trims them) is the share needed; a CLEAN EXIT the moment it is reached; an arrival or the last wave ending short sets the tier from the share still needed.
+// Mock P round 10c (designer 2026-12-17): "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel." No time burn: the BURN meter rises only when a corp unit routs (1 / every unit of the raid, known at raid start); BURN_TARGET (1.0 = every unit) minus the burn cuts ("-X% burn needed", FORENSICS trims them) is the share needed; a CLEAN EXIT the moment it is reached; an arrival or the last wave ending short sets the tier from the share still needed.
 // Mock P round 10 (designer 2026-12-17): "We should just let each wave fully play out (either return to base due to morale loss or reach the target/outpost), and only pause between." A wave runs until every unit of it has routed home (it walks back to its entry and leaves for good; no rally), taken an outpost (then leaves) or reached the site (the raid ends; the unburned share sets the tier); the next wave starts after the pause. No base signs (SIGNAL gives them). The OFFER POOL replaces the deepen offer. TOWER HUNTERS join the wave rules.
 // Mock P round 9 (designer 2026-12-17): every effect only adds to a number, multiplies a number or adds an effect; walls are gone (the SAPPER lays TRAPS that freeze the first unit to cross, then re-arm); signs are the maze (only the NAV itself ignores them); outposts are nearer the site than any entry and spawn a growing share of later squads; depth beats breadth (rising stack steps, raised caps, DOCTRINES for breadth); OUTCOME TIERS replace winning (raids are never won: you leave clean or pay); HEAT 1-4 scales the corp.
 // Mock P round 6: build axes, morale, priced pieces. Built on round 5 (Class Installations): four operative CLASSES (GUNNER, SAPPER, HACKER, FIXER) placed freely on rooftops; corp squads walk a seeded district to the site; ONE win: the BURN of all the evidence finishes before any corp unit reaches the site.
@@ -10,9 +10,9 @@
   'use strict';
   var LEVERS = {
     EVIDENCE: 10,        // integrity scale: integrity lost = the share still needed x EVIDENCE (rounded up)
-    // round 10c DETERRENCE (designer 2026-12-17: "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel."): no time burn. The DETER meter rises only when a corp unit routs (morale 0): each adds 1 / (every real unit of the raid, known at raid start from the wave rules). A CLEAN EXIT the moment the deterred share reaches the share needed.
-    DETER_TARGET: 1.0,   // the share of the raid's units to rout at base (1.0 = every unit). The DETER families (SMOKE, THERMITE, WIPE, SCORCH), their capstones, the FIXER base and the doctrine cut it ("-X% needed")
-    DETER_MIN: 0.4,      // the share needed never drops under this
+    // round 10c EVIDENCE BURN by routs (designer 2026-12-17: "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel."): no time burn. The BURN meter rises only when a corp unit routs (morale 0): each adds 1 / (every real unit of the raid, known at raid start from the wave rules). A CLEAN EXIT the moment the deterred share reaches the share needed.
+    BURN_TARGET: 1.0,   // the share of the raid's units to rout at base (1.0 = every unit). The burn families (SMOKE, THERMITE, WIPE, SCORCH), their capstones, the FIXER base and the doctrine cut it ("-X% burn needed")
+    BURN_MIN: 0.4,      // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: { // round 10: each wave plays out fully (no wave ticks: the next wave starts after the pause). Waves per layout = the curves' length (RIVER 10, GRID 8, PLAZA 7). Per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
       RIVER: { n: [1, 1, 2, 2, 2, 2, 3, 4, 5, 7], morale: [0.3, 0.34, 0.38, 0.43, 0.48, 0.54, 0.62, 0.9, 1.15, 1.45], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.65, 0.72, 0.8, 0.9, 1.05] },
@@ -32,13 +32,13 @@
     // round 9: OUTCOME TIERS (raids are never won). When the first corp unit reaches the site, the share still needed (round 10c) sets the tier; penalties stack downward. 0 = CLEAN EXIT. Integrity loss = the unburned evidence at every tier.
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }],
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
-    WAVE: { heat: 1, difficulty: 0.6, /* round 10: 1.45 -> 0.6 (waves play out; the curve is in LAYOUTS) */ minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
+    WAVE: { heat: 1, difficulty: 0.5, /* round 10c: 0.6 -> 0.5 (a clean exit now needs the whole raid held) */ /* round 10: 1.45 -> 0.6 (waves play out; the curve is in LAYOUTS) */ minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, SWEEPER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
-    SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
+    SPRINT_RES: 0.15,    // SPRINTER: slows (and, round 10c, the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks counted from the START of its first stop (round 10 fix: a long stop no longer covers the whole window), and again from each later stop it takes
     DISC_ARMOR: 0.5,     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
-    FORENSICS_CUT: 0.1, /* round 10c: 0.3 -> 0.1 per unit (coordinator brief) */  // FORENSICS: each one on the map cuts the DETER cuts (the -X% needed) by this share: x (1 - 0.1 per FORENSICS) (designer 2026-12-17; round 10c)
-    FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the DETER cuts below this share
+    FORENSICS_CUT: 0.2, /* round 10c: 0.3 -> 0.2 per unit; it counts every FORENSICS not routed (0.1 measured a 6-point counter drop) */  // FORENSICS: each one not routed (on the map, or gone unrouted) cuts the burn cuts (the -X% burn needed) by this share: x (1 - 0.2 per FORENSICS) (designer 2026-12-17; round 10c)
+    FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the burn cuts below this share
     REV_MAX: 9,          // a walk-back (HAYWIRE) never lasts more than this many ticks
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
     SLOW_FLOOR: 0.2,     // slows never take a unit under this share of its speed (round 9: 0.3 -> 0.2, caps raised)
@@ -49,7 +49,7 @@
     ENTRIES_PER: 2,
     STACK_CURVE: [0.4, 1.6, 4, 8, 14], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.2, +2.4, +4, +6): a later pick of a family is worth more than the first, so depth beats breadth
     STR_MAX: 45, FAM_CAP: 3, CAP_AT: 3, // effective strength cap; picks of one family on one class (FAM_CAP, never offered past it), the CAP_AT-th is the CAPSTONE. Round 10: the offer pool runs a family "up to its capstone" (FAM_CAP 5 -> 3 = CAP_AT)
-    DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, BURN: 0.05, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN -5% needed (round 10c), TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
+    DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, BURN: 0.05, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN -5% burn needed (round 10c), TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (pieces before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // round 10: pin 2 -> 1 (waves play out: shorter stalls, shorter waves)  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
@@ -57,26 +57,26 @@
     TRAP_MORALE: 2, HACK_MORALE: 1.5, // round 10: a trap freeze and a base jam also hit morale (+N morale damage): every class can rout, since a wave plays out until its units rout home
     SWEEP: true,                            // round 9 SWEEPER (the TRAP counter): it sets traps off without being frozen
     HACK_JAM: 3, HACK_CD: 6, /* round 10: jam 5 every 4 -> 3 every 6 */ SIGN_N: 0, /* round 10 (designer 2B): no base signs; SIGNAL picks give them */ SIGN_REACH: 1, SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER. Round 9: signs may stand next to the site (SIGN_SITE_GAP 0), never on the final push's spawn junctions (its entries and the outposts)
-    FIX_SLOW: 0.2, FIX_CUT: 0.03, /* round 10c: the FIXER scrub is now a DETER cut */ // FIXER: slows units on its streets by FIX_SLOW; each FIXER installation cuts the share needed by FIX_CUT (-3% needed)
+    FIX_SLOW: 0.2, FIX_CUT: 0.15, /* round 10c: the FIXER scrub is now a burn cut */ // FIXER: slows units on its streets by FIX_SLOW; each FIXER installation cuts the share needed by FIX_CUT (-15% burn needed)
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks.
-    // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN -1% needed (round 10c DETER: a cut to the share of the raid's units that must rout)
+    // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN -1% burn needed (round 10c burn: a cut to the share of the raid's units that must rout)
     FAM: { // round 9: small first-pick intercepts, steeper slopes: with the rising STACK_CURVE a later pick of a family is worth more than the first
-      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], cd: 2 },
-      HOT: { OVER: [0, 0.15] },
+      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.25, 0.12], cd: 2 }, // round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
+      HOT: { OVER: [0, 0.12] },
       AIM: { MORALE: [0.5, 1.0], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
-      SMOKE: { BURN: [0, 2] },
+      SMOKE: { BURN: [0, 1.6] },
       DELAY: { COUNT: [1, 0.5] },
-      BLAST: { FREEZE: [0, 1.5], COUNT: [0, 0.7] },
-      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3] },
-      THERMITE: { BURN: [0, 2] },
-      SIGNAL: { SIGN: [1, 0.25], AREA: [1, 0.3], STOP: [1, 1] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
-      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], cd: 2 },
+      BLAST: { FREEZE: [0, 2.5], COUNT: [0, 0.9] },
+      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.09] }, // round 10c: OVER = morale per tick on the units its field slows
+      THERMITE: { BURN: [0, 1.6] },
+      SIGNAL: { SIGN: [1, 0.25], AREA: [1, 0.3], STOP: [1, 1], MORALE: [1, 0.6] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal); round 10c: MORALE = morale it loses there (the burn needs routs)
+      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.25, 0.12], cd: 2 }, // round 10c: MORALE per jam
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
-      WIPE: { BURN: [0, 2] },
-      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6] },
+      WIPE: { BURN: [0, 1.6] },
+      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.09] }, // round 10c: OVER per tick on the units it slows
       MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
       REWIRE: { RATE: [0, 0.6], AREA: [0, 0.3] },
-      SCORCH: { BURN: [0, 2] }
+      SCORCH: { BURN: [0, 1.6] }
     },
     // ---- capstones (the CAP_AT-th pick of a family adds one effect to the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_CUT: 0.05, VIRUS_T: 6, THERMITE_CUT: 0.05, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_CUT: 0.05, REWIRE_REARM: 3, MARK_AREA: 1, CHILL_AREA: 1, SCORCH_X: 3 },
@@ -100,13 +100,13 @@
   function r2(v) { return Math.round(v * 100) / 100; }
   // ---- axes, unit kinds, counters ----
   var AXES = ['MISDIRECT', 'SLOW', 'TRAP', 'STOP', 'BREAK', 'BURN'];
-  var AXIS_VERB = { MISDIRECT: 'longer road (signs, detour traps)', SLOW: 'units walk slower', TRAP: 'traps freeze the first unit to cross, then re-arm', STOP: 'units stand still', BREAK: 'morale damage until a unit routs (walks back)', BURN: 'fewer routs needed to leave clean (DETER: -% needed)', SUPPORT: 'multiplies the other axes (vulnerability, rate)' };
+  var AXIS_VERB = { MISDIRECT: 'longer road (signs, detour traps)', SLOW: 'units walk slower', TRAP: 'traps freeze the first unit to cross, then re-arm', STOP: 'units stand still', BREAK: 'morale damage until a unit routs (walks back)', BURN: 'fewer routs needed to leave clean (burn: -% burn needed)', SUPPORT: 'multiplies the other axes (vulnerability, rate)' };
   var UNIT_KINDS = ['PATROL', 'NAV', 'SPRINTER', 'SWEEPER', 'HARDENED', 'DISCIPLINED', 'FORENSICS', 'HUNTER'];
   var COUNTERS = ['NAV', 'SPRINTER', 'SWEEPER', 'HARDENED', 'DISCIPLINED', 'FORENSICS'];
   var COUNTER_OF = { MISDIRECT: 'NAV', SLOW: 'SPRINTER', TRAP: 'SWEEPER', STOP: 'HARDENED', BREAK: 'DISCIPLINED', BURN: 'FORENSICS' };
   var KIND_AXIS = { NAV: 'MISDIRECT', SPRINTER: 'SLOW', SWEEPER: 'TRAP', HARDENED: 'STOP', DISCIPLINED: 'BREAK', FORENSICS: 'BURN' };
   var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and detour traps (only itself)', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', SWEEPER: 'sets traps off without being frozen',
-    HARDENED: 'immune to stops for ' + L.HARD_IMMUNE + ' ticks from the start of each stop it takes', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, cannot be walked back directly', FORENSICS: 'each one on the map cuts your -% needed by ' + Math.round(100 * L.FORENSICS_CUT) + '%',
+    HARDENED: 'immune to stops for ' + L.HARD_IMMUNE + ' ticks from the start of each stop it takes', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage, cannot be walked back directly', FORENSICS: 'each one not routed (on the map or got away) cuts your -% burn needed by ' + Math.round(100 * L.FORENSICS_CUT) + '%',
     HUNTER: 'walks to the nearest working installation instead of the site; at its rooftop it switches it off for the rest of the wave and ' + L.HUNTER.waves + ' more, then leaves' };
   var KIND_TAG = { PATROL: 'P', NAV: 'N', SPRINTER: 'S', SWEEPER: 'W', HARDENED: 'H', DISCIPLINED: 'D', FORENSICS: 'F', HUNTER: 'T' };
 
@@ -127,31 +127,31 @@
     'FOLLOW-UP': { cls: 'GUNNER', axis: 'STOP', blurb: 'pins units on its streets' },
     HOT: { cls: 'GUNNER', axis: 'BREAK', blurb: 'morale loss every tick a unit is on its streets' },
     AIM: { cls: 'GUNNER', axis: 'BREAK', blurb: 'a heavy morale shot at the unit nearest the site within reach, can crit' },
-    SMOKE: { cls: 'GUNNER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% needed)' },
+    SMOKE: { cls: 'GUNNER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% burn needed)' },
     DELAY: { cls: 'SAPPER', axis: 'MISDIRECT', blurb: 'detour traps: the unit that sets one off turns back and takes another road' },
     BLAST: { cls: 'SAPPER', axis: 'TRAP', blurb: 'longer freezes, and more traps' },
     VIRUS: { cls: 'SAPPER', axis: 'SLOW', blurb: 'a slow field on and around its traps, lingering after units leave' },
-    THERMITE: { cls: 'SAPPER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% needed)' },
+    THERMITE: { cls: 'SAPPER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% burn needed)' },
     SIGNAL: { cls: 'HACKER', axis: 'MISDIRECT', blurb: 'more false signs, placed further out' },
     JAM: { cls: 'HACKER', axis: 'STOP', blurb: 'jams units on its streets' },
     HAYWIRE: { cls: 'HACKER', axis: 'BREAK', blurb: 'walks units on its streets back toward their entry (the rout walk-back, without the morale)' },
-    WIPE: { cls: 'HACKER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% needed)' },
+    WIPE: { cls: 'HACKER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% burn needed)' },
     CHILL: { cls: 'FIXER', axis: 'SLOW', blurb: 'a slow field over its streets and beyond, lingering' },
     MARK: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'units on its streets (and further with reach) take more from every effect (vulnerability)' },
     REWIRE: { cls: 'FIXER', axis: 'SUPPORT', blurb: 'allies whose rooftop is within its reach act faster (rate; reach 1 = sharing a junction)' },
-    SCORCH: { cls: 'FIXER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% needed)' }
+    SCORCH: { cls: 'FIXER', axis: 'BURN', blurb: 'fewer routs needed to leave clean (-% burn needed)' }
   };
   var FAMILY_ORDER = ['FOLLOW-UP', 'HOT', 'AIM', 'SMOKE', 'DELAY', 'BLAST', 'VIRUS', 'THERMITE', 'SIGNAL', 'JAM', 'HAYWIRE', 'WIPE', 'CHILL', 'MARK', 'REWIRE', 'SCORCH'];
   var BURN_FAMS = ['SMOKE', 'THERMITE', 'WIPE', 'SCORCH'];
   /** Round 9: one line per capstone, each adds one effect or multiplies one number. */
   var CAPSTONE = {
-    'FOLLOW-UP': 'adds: the base pin hits every unit on the target\'s street', HOT: 'adds: the base shot leaves PANIC (' + L.CAP.HOT_OVER + ' morale per tick for ' + L.CAP.HOT_T + ' ticks)', AIM: 'adds: the base shot always crits (x' + L.CAP.AIM_CRIT + ' morale)', SMOKE: '-' + Math.round(100 * L.CAP.SMOKE_CUT) + '% needed more (DETER capstone)',
-    DELAY: 'adds: every trap of this class also turns the frozen unit back (a detour)', BLAST: 'adds: a trap freezes every unit on its street, not just the first', VIRUS: 'adds: a unit a trap froze stays slowed ' + L.CAP.VIRUS_T + ' ticks after', THERMITE: '-' + Math.round(100 * L.CAP.THERMITE_CUT) + '% needed more (DETER capstone)',
-    SIGNAL: 'adds: a unit that takes a false sign is jammed +' + L.CAP.SIGNAL_STOP + ' ticks (lost signal)', JAM: 'adds: the base jam hits two units', HAYWIRE: 'adds: the base jam ends with a walk-back of ' + L.CAP.HAY_REV + ' ticks', WIPE: '-' + Math.round(100 * L.CAP.WIPE_CUT) + '% needed more (DETER capstone)',
-    CHILL: 'adds: the base slow reaches +1 street', MARK: 'adds: the marks reach +1 street', REWIRE: 'x' + L.CAP.REWIRE_REARM + ': traps in its reach re-arm ' + L.CAP.REWIRE_REARM + ' times as fast', SCORCH: 'x' + L.CAP.SCORCH_X + ': the FIXER base cut (-' + Math.round(100 * L.FIX_CUT) + '% needed per FIXER) counts ' + L.CAP.SCORCH_X + ' times'
+    'FOLLOW-UP': 'adds: the base pin hits every unit on the target\'s street', HOT: 'adds: the base shot leaves PANIC (' + L.CAP.HOT_OVER + ' morale per tick for ' + L.CAP.HOT_T + ' ticks)', AIM: 'adds: the base shot always crits (x' + L.CAP.AIM_CRIT + ' morale)', SMOKE: '-' + Math.round(100 * L.CAP.SMOKE_CUT) + '% burn needed more (burn capstone)',
+    DELAY: 'adds: every trap of this class also turns the frozen unit back (a detour)', BLAST: 'adds: a trap freezes every unit on its street, not just the first', VIRUS: 'adds: a unit a trap froze stays slowed ' + L.CAP.VIRUS_T + ' ticks after', THERMITE: '-' + Math.round(100 * L.CAP.THERMITE_CUT) + '% burn needed more (burn capstone)',
+    SIGNAL: 'adds: a unit that takes a false sign is jammed +' + L.CAP.SIGNAL_STOP + ' ticks (lost signal)', JAM: 'adds: the base jam hits two units', HAYWIRE: 'adds: the base jam ends with a walk-back of ' + L.CAP.HAY_REV + ' ticks', WIPE: '-' + Math.round(100 * L.CAP.WIPE_CUT) + '% burn needed more (burn capstone)',
+    CHILL: 'adds: the base slow reaches +1 street', MARK: 'adds: the marks reach +1 street', REWIRE: 'x' + L.CAP.REWIRE_REARM + ': traps in its reach re-arm ' + L.CAP.REWIRE_REARM + ' times as fast', SCORCH: 'x' + L.CAP.SCORCH_X + ': the FIXER base cut (-' + Math.round(100 * L.FIX_CUT) + '% burn needed per FIXER) counts ' + L.CAP.SCORCH_X + ' times'
   };
   /** Round 9 DOCTRINES (the breadth capstone): holding a family in all 4 classes unlocks the doctrine of the axis with the most picks. Each adds to a number or multiplies one, weaker than a depth capstone. */
-  var DOCTRINE_TEXT = { STOP: '+' + L.DOCTRINE.STOP + ' tick on every stop (pin, jam, freeze)', BREAK: '+' + L.DOCTRINE.BREAK + ' morale on every morale hit', SLOW: '+' + Math.round(L.DOCTRINE.SLOW * 10) + '% on every slow', BURN: '-' + Math.round(100 * L.DOCTRINE.BURN) + '% needed', TRAP: '+' + L.DOCTRINE.TRAP + ' trap for every SAPPER', MISDIRECT: '+' + L.DOCTRINE.MISDIRECT + ' sign for every HACKER', SUPPORT: 'x' + r2(1 + L.DOCTRINE.SUPPORT) + ' action rate for every installation' };
+  var DOCTRINE_TEXT = { STOP: '+' + L.DOCTRINE.STOP + ' tick on every stop (pin, jam, freeze)', BREAK: '+' + L.DOCTRINE.BREAK + ' morale on every morale hit', SLOW: '+' + Math.round(L.DOCTRINE.SLOW * 10) + '% on every slow', BURN: '-' + Math.round(100 * L.DOCTRINE.BURN) + '% burn needed', TRAP: '+' + L.DOCTRINE.TRAP + ' trap for every SAPPER', MISDIRECT: '+' + L.DOCTRINE.MISDIRECT + ' sign for every HACKER', SUPPORT: 'x' + r2(1 + L.DOCTRINE.SUPPORT) + ' action rate for every installation' };
   var PIECES = ['STOP', 'CHAIN', 'MORALE', 'OVER', 'CRIT', 'REVERSE', 'SLOW', 'LINGER', 'AREA', 'FREEZE', 'COUNT', 'SIGN', 'VULN', 'RATE', 'BURN'];
   var INT_PIECES = { CHAIN: 1, COUNT: 1, SIGN: 1, AREA: 1 };
   var PIECE_UNIT = { STOP: 'tick', CHAIN: 'extra unit', MORALE: 'point', OVER: 'morale per tick', CRIT: '10% crit', REVERSE: 'tick', SLOW: '10% slow', LINGER: 'tick', AREA: 'street of reach', FREEZE: 'freeze tick', COUNT: 'extra trap', SIGN: 'sign', VULN: '10% vulnerability', RATE: '10% rate', BURN: '1% less needed' };
@@ -267,8 +267,8 @@
   var OPS = { GUNNER: { cls: 'GUNNER', tag: 'G' }, SAPPER: { cls: 'SAPPER', tag: 'S' }, HACKER: { cls: 'HACKER', tag: 'H' }, FIXER: { cls: 'FIXER', tag: 'F' } };
   var CLASS_TYPE = { GUNNER: 'A', SAPPER: 'D', HACKER: 'S', FIXER: 'H' }, TYPE_CLASS = { A: 'GUNNER', D: 'SAPPER', S: 'HACKER', H: 'FIXER' }, TYPE_LETTERS = ['A', 'D', 'H', 'S'];
   var BASE_BLURB = { GUNNER: 'every ' + L.GUN_CD + ' ticks: a pin (' + L.GUN_PIN + ' ticks) and a morale shot (' + L.GUN_MORALE + ') at the unit nearest the site on its streets', SAPPER: 'one trap on a street round its rooftop: the first unit to cross is frozen ' + L.TRAP_FREEZE + ' ticks and loses ' + L.TRAP_MORALE + ' morale, then it re-arms after ' + L.TRAP_CD,
-    HACKER: 'jams the unit nearest the site on its streets (' + L.HACK_JAM + ' ticks and ' + L.HACK_MORALE + ' morale, every ' + L.HACK_CD + '); its false signs come from SIGNAL picks (on junctions within ' + L.SIGN_REACH + ' street of its rooftop, more with reach)', FIXER: 'slows units on its streets (' + Math.round(L.FIX_SLOW * 100) + '%) and cuts the share needed -' + Math.round(100 * L.FIX_CUT) + '% (DETER)' };
-  var END_KINDS = { deter: 'CLEAN EXIT' };
+    HACKER: 'jams the unit nearest the site on its streets (' + L.HACK_JAM + ' ticks and ' + L.HACK_MORALE + ' morale, every ' + L.HACK_CD + '); its false signs come from SIGNAL picks (on junctions within ' + L.SIGN_REACH + ' street of its rooftop, more with reach)', FIXER: 'slows units on its streets (' + Math.round(L.FIX_SLOW * 100) + '%) and cuts the burn needed -' + Math.round(100 * L.FIX_CUT) + '%' };
+  var END_KINDS = { burn: 'CLEAN EXIT' };
   function useLayout(name) { if (!LAYOUT_DEFS[name]) name = 'RIVER'; if (CURNAME === name) return; CURNAME = name; buildGraph(LAYOUT_DEFS[name]); }
   useLayout('RIVER');
 
@@ -483,7 +483,7 @@
     var n = totalLevels(levels), ids = instIds(levels), s = { seed: seed, spinSeed: seed, tick: 0, phase: 'setup', squadNext: 0, units: [], nextUid: 1, traps: {}, signs: {}, doctrine: null,
       levels: levels, n: n, insts: ids, ops: {}, itype: {}, decks: decks ? JSON.parse(JSON.stringify(decks)) : starterDecks(), off: {}, cd: {}, cls: {}, trapTarget: {},
       offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noCombos: !!opts.noCombos, cmd: opts.commander || commanderOf(seed),
-      bonus: null, lock: null, ow: null, shield: false, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, deterred: 0, deter0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
+      bonus: null, lock: null, ow: null, shield: false, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, burned: 0, burn0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
       comboAt: {}, comboSeen: {}, comboFired: {}, result: null, log: [], recaps: [], stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, entries: [], boost: opts.boost || null, measure: !!opts.measure, firstArrival: null, burnDone: null, pushAt: null, routs: 0, outposts: {}, outpostsOn: opts.outposts === undefined ? !!L.OUTPOST.on : !!opts.outposts, outpostSpawns: 0, trapsFired: 0, signTakes: 0, ghostsSeen: 0, pausesRun: 0, comboPauses: 0, vulnNow: {}, slowNow: {}, rateNow: {},
       hunted: {}, hunts: 0, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, guaranteed: 0 };
     s.unitsTotal = unitsTotal(s); // round 10c: known at raid start from the fixed wave rules
@@ -493,12 +493,12 @@
     log(s, 'setup', 'SETUP (' + lay + ', ' + nWaves() + ' waves, ' + (nWaves() - 1) + ' pauses, commander ' + s.cmd + '): place ' + n + ' installations on rooftops (' + OPR.map(function (c) { return levels[c] + ' ' + c; }).join(', ') + '); move them as often as you like. SAPPERs lay traps; signs come from SIGNAL picks. Start runs wave 1; every wave plays out fully, then a pause with offers.'); refresh(s);
     return s;
   }
-  function freshRep() { var o = {}; OPR.forEach(function (k) { o[k] = { stop: 0, morale: 0, routs: 0, rev: 0, slow: 0, freeze: 0, signs: 0, deter: 0 }; }); return o; }
+  function freshRep() { var o = {}; OPR.forEach(function (k) { o[k] = { stop: 0, morale: 0, routs: 0, rev: 0, slow: 0, freeze: 0, signs: 0, burn: 0 }; }); return o; }
   function bump(s, cls, key, n) { if (!cls || !s.rep[cls]) return; s.rep[cls][key] += n; s.segRep[cls][key] += n; }
   function closeSegment(s) {
     var rec = {};
-    log(s, 'burn', 'DETER this wave (ticks ' + s.roundT0 + ' to ' + s.tick + '): ' + (s.deterred - s.deter0) + ' unit' + (s.deterred - s.deter0 === 1 ? '' : 's') + ' routed; ' + s.deterred + ' of ' + s.unitsTotal + ' so far (' + Math.round(100 * deterShare(s)) + '%; ' + Math.round(100 * neededShare(s)) + '% needed to leave clean).');
-    s.deter0 = s.deterred; OPR.forEach(function (k) { var x = s.segRep[k]; rec[k] = {}; Object.keys(x).forEach(function (f) { rec[k][f] = r2(x[f]); }); }); s.recaps.push({ tick: s.tick, rec: rec }); s.segRep = freshRep();
+    log(s, 'burn', 'BURN this wave (ticks ' + s.roundT0 + ' to ' + s.tick + '): ' + (s.burned - s.burn0) + ' unit' + (s.burned - s.burn0 === 1 ? '' : 's') + ' routed; ' + s.burned + ' of ' + s.unitsTotal + ' so far (' + Math.round(100 * burnShare(s)) + '%; ' + Math.round(100 * neededShare(s)) + '% burn needed to leave clean).');
+    s.burn0 = s.burned; OPR.forEach(function (k) { var x = s.segRep[k]; rec[k] = {}; Object.keys(x).forEach(function (f) { rec[k][f] = r2(x[f]); }); }); s.recaps.push({ tick: s.tick, rec: rec }); s.segRep = freshRep();
   }
   function spawnUnit(s, kind, node, squad, ghost) {
     var w = squad - 1, u = { id: s.nextUid++, type: kind, squad: squad, entry: node, node: node, seg: null, to: null, prog: 0, came: null, stop: 0, stopKind: null, stopBy: null, immune: 0, rev: 0, routed: false,
@@ -512,16 +512,16 @@
     s.entries = entriesAt(entSeed(s, i), i); plan.forEach(function (p) { var u = spawnUnit(s, p.kind, p.node, i + 1, false); if (p.outpost) { u.fromOutpost = true; s.outpostSpawns++; } });
     var fromOut = plan.filter(function (p) { return p.outpost; }); if (fromOut.length) log(s, 'outpost', 'OUTPOST: ' + fromOut.length + ' unit' + (fromOut.length > 1 ? 's' : '') + ' of wave ' + (i + 1) + ' enter' + (fromOut.length > 1 ? '' : 's') + ' at the taken outpost' + (takenOutposts(s).length > 1 ? 's' : '') + ' (' + fromOut.map(function (p) { return p.kind + ' at ' + p.node; }).join(', ') + ').');
     if (s.cmd === 'DECOY') decoyEntriesAt(s.spinSeed, i).forEach(function (e, g) { kinds.forEach(function (t, k) { if (k % s.entries.length === g % s.entries.length) spawnUnit(s, t, e, i + 1, true); }); });
-    s.snaps = []; s.phase = 'run'; s.waveOpen = true; s.roundT0 = s.tick; s.deter0 = s.deterred;
+    s.snaps = []; s.phase = 'run'; s.waveOpen = true; s.roundT0 = s.tick; s.burn0 = s.burned;
     log(s, 'squad', 'WAVE ' + (i + 1) + ' of ' + nWaves() + (isFinalPush(i) ? ' (the FINAL PUSH)' : '') + ' comes on (' + kinds.join(', ') + '); it plays out until every unit has routed home, taken an outpost or reached the site.');
   }
   /** Round 10: every unit of the running wave is resolved: the pause opens (offers), or after the last wave the raid ends CLEAN (every wave held; the cell burns the rest in the quiet). */
   function endWave(s) {
-    s.waveOpen = false; s.units.forEach(function (u) { if (u.ghost && !u.out) u.out = s.tick; }); closeSegment(s); s.waveEnds.push(r2(deterShare(s)));
+    s.waveOpen = false; s.units.forEach(function (u) { if (u.ghost && !u.out) u.out = s.tick; }); closeSegment(s); s.waveEnds.push(r2(burnShare(s)));
     var i = s.squadNext - 1, gone = s.units.filter(function (u) { return u.squad === i + 1 && !u.ghost; }), home = gone.filter(function (u) { return u.home; }).length, op = gone.filter(function (u) { return u.tookOutpost; }).length, hu = gone.filter(function (u) { return u.hunted; }).length;
-    log(s, 'squad', 'WAVE ' + (i + 1) + ' HELD at tick ' + s.tick + ': ' + home + ' routed home' + (op ? ', ' + op + ' took an outpost' : '') + (hu ? ', ' + hu + ' hunter' + (hu > 1 ? 's' : '') + ' switched an installation off' : '') + '; ' + Math.round(100 * deterShare(s)) + '% deterred, ' + Math.round(100 * neededShare(s)) + '% needed.');
-    var bdone = deterDone(s); if (s.measure) { if (bdone && s.burnDone === null) s.burnDone = s.tick; if (s.squadNext >= nWaves()) return; }
-    else { if (bdone) return finish(s, 'deter'); if (s.squadNext >= nWaves()) return finish(s, 'held'); }
+    log(s, 'squad', 'WAVE ' + (i + 1) + ' HELD at tick ' + s.tick + ': ' + home + ' routed home' + (op ? ', ' + op + ' took an outpost' : '') + (hu ? ', ' + hu + ' hunter' + (hu > 1 ? 's' : '') + ' switched an installation off' : '') + '; ' + Math.round(100 * burnShare(s)) + '% burned, ' + Math.round(100 * neededShare(s)) + '% needed.');
+    var bdone = burnReached(s); if (s.measure) { if (bdone && s.burnDone === null) s.burnDone = s.tick; if (s.squadNext >= nWaves()) return; }
+    else { if (bdone) return finish(s, 'burn'); if (s.squadNext >= nWaves()) return finish(s, 'held'); }
     s.snaps = []; s.phase = 'plan';
     log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next (' + squadKinds(s.seed, s.squadNext).join(', ') + '). Four offers from the class pools: pick one, move installations and place signs as you like, then Run.');
     spin(s, s.squadNext - 1);
@@ -567,7 +567,7 @@
   }
   /** Round 10: the one-line text of what a pick adds ("adds: +0.28 morale per tick on its streets, ..."), never what the stack becomes. */
   function addsText(fam, adds) {
-    var parts = PIECES.filter(function (p) { return adds[p] !== undefined; }).map(function (p) { var v = adds[p]; return fam === 'SIGNAL' && p === 'AREA' ? 'sign reach +' + v : fam === 'SIGNAL' && p === 'STOP' ? 'a unit that takes a sign is jammed +' + v + ' ticks' : fam === 'DELAY' && p === 'COUNT' ? '+' + v + ' detour trap' + (v > 1 ? 's' : '') : PIECE_WORD[p](v); }).filter(function (t) { return t; });
+    var parts = PIECES.filter(function (p) { return adds[p] !== undefined; }).map(function (p) { var v = adds[p]; return fam === 'SIGNAL' && p === 'AREA' ? 'sign reach +' + v : fam === 'SIGNAL' && p === 'STOP' ? 'a unit that takes a sign is jammed +' + v + ' ticks' : (fam === 'FOLLOW-UP' || fam === 'JAM') && p === 'MORALE' ? '+' + v + ' morale per stop' : fam === 'SIGNAL' && p === 'MORALE' ? '+' + v + ' morale on a unit that takes a sign' : (fam === 'CHILL' || fam === 'VIRUS') && p === 'OVER' ? '+' + v + ' morale per tick on the units it slows' : fam === 'DELAY' && p === 'COUNT' ? '+' + v + ' detour trap' + (v > 1 ? 's' : '') : PIECE_WORD[p](v); }).filter(function (t) { return t; });
     return parts.length ? 'adds: ' + parts.join(', ') : 'adds: its next step';
   }
   /** Round 10 OFFER POOL: a class's pool holds each family of its deck once, at its next step (the first step until you take it; taking a step removes it and adds the family's next, stronger step, up to its capstone). A step whose stats are all capped is never in the pool. [{fam, step, cap}] in family order. */
@@ -602,10 +602,10 @@
   /** Round 9: every piece reads as one addition or one multiplication. */
   var PIECE_WORD = { STOP: function (v) { return 'stop +' + r2(v) + ' ticks'; }, CHAIN: function (v) { return v > 0 ? '+' + v + ' unit' + (v > 1 ? 's' : '') + ' per use' : ''; }, MORALE: function (v) { return '+' + r2(v) + ' morale per shot'; }, OVER: function (v) { return '+' + r2(v) + ' morale per tick on its streets'; },
     CRIT: function (v) { return Math.round(v * 10) + '% chance of x2'; }, REVERSE: function (v) { return 'walk-back +' + r2(v) + ' ticks'; }, SLOW: function (v) { return 'slow +' + Math.round(v * 10) + '%'; }, LINGER: function (v) { return 'lingers +' + r2(v) + ' ticks'; }, AREA: function (v) { return 'reach +' + v; },
-    FREEZE: function (v) { return 'freeze +' + r2(v) + ' ticks'; }, COUNT: function (v) { return v > 0 ? '+' + v + ' trap' + (v > 1 ? 's' : '') : ''; }, SIGN: function (v) { return v > 0 ? '+' + v + ' sign' + (v > 1 ? 's' : '') : ''; }, VULN: function (v) { return 'x' + r2(1 + v / 10) + ' from every effect'; }, RATE: function (v) { return 'x' + r2(1 + v / 10) + ' action rate for allies'; }, BURN: function (v) { return '-' + r2(v) + '% needed'; } };
+    FREEZE: function (v) { return 'freeze +' + r2(v) + ' ticks'; }, COUNT: function (v) { return v > 0 ? '+' + v + ' trap' + (v > 1 ? 's' : '') : ''; }, SIGN: function (v) { return v > 0 ? '+' + v + ' sign' + (v > 1 ? 's' : '') : ''; }, VULN: function (v) { return 'x' + r2(1 + v / 10) + ' from every effect'; }, RATE: function (v) { return 'x' + r2(1 + v / 10) + ' action rate for allies'; }, BURN: function (v) { return '-' + r2(v) + '% burn needed'; } };
   /** The stat line of a family at effective strength x: what it does, in numbers, capped (never what that does to the result, never a stack projection). */
   function statText(fam, x, s) {
-    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return fam === 'SIGNAL' && p === 'AREA' ? '' : fam === 'SIGNAL' && p === 'STOP' ? (ps[p] > 0 ? 'a unit that takes a sign is jammed +' + r2(ps[p]) + ' ticks' : '') : fam === 'DELAY' && p === 'COUNT' ? '+' + ps[p] + ' detour trap' + (ps[p] > 1 ? 's' : '') : PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
+    var ps = famPieces(fam, x, s), parts = PIECES.filter(function (p) { return ps[p] !== undefined; }).map(function (p) { return fam === 'SIGNAL' && p === 'AREA' ? '' : fam === 'SIGNAL' && p === 'STOP' ? (ps[p] > 0 ? 'a unit that takes a sign is jammed +' + r2(ps[p]) + ' ticks' : '') : (fam === 'FOLLOW-UP' || fam === 'JAM') && p === 'MORALE' ? '+' + r2(ps[p]) + ' morale per stop' : fam === 'SIGNAL' && p === 'MORALE' ? '+' + r2(ps[p]) + ' morale on a unit that takes a sign' : (fam === 'CHILL' || fam === 'VIRUS') && p === 'OVER' ? '+' + r2(ps[p]) + ' morale per tick on the units it slows' : fam === 'DELAY' && p === 'COUNT' ? '+' + ps[p] + ' detour trap' + (ps[p] > 1 ? 's' : '') : PIECE_WORD[p](ps[p]); }).filter(function (t) { return t; });
     if (famCd(fam)) parts.push('cooldown ' + famCd(fam));
     if (fam === 'SIGNAL') parts.push('sign reach +' + famAmt(s, fam, 'AREA', x));
     return parts.join(', ');
@@ -787,7 +787,7 @@
     u.morale = Math.max(0, u.morale - amt); bump(s, s.cls[op], 'morale', amt); recHit(s, op, u, kind || 'morale', amt); if (u.morale <= 0) rout(s, u, op); return amt;
   }
   /** Round 10: a unit at 0 morale ROUTS: it turns round and walks home to its entry (ROUT_SPEED x its speed; nothing holds it), then leaves the map for good. No rally. */
-  function rout(s, u, op) { u.routed = true; if (!u.ghost) s.deterred++; /* round 10c: a rout deters one unit of the raid */ u.stop = 0; u.panic = null; u.rev = 0; u.linger = null; turnBack(s, u); s.routs++; bump(s, s.cls[op], 'routs', 1); bump(s, s.cls[op], 'deter', 1); log(s, 'break', 'ROUT: ' + u.type + ' #' + u.id + ' has no morale left: it walks home to junction ' + u.entry + ' and leaves (' + (s.cls[op] || '?') + ').'); }
+  function rout(s, u, op) { u.routed = true; if (!u.ghost) s.burned++; /* round 10c: a rout burns one unit share of the evidence */ u.stop = 0; u.panic = null; u.rev = 0; u.linger = null; turnBack(s, u); s.routs++; bump(s, s.cls[op], 'routs', 1); bump(s, s.cls[op], 'burn', 1); log(s, 'break', 'ROUT: ' + u.type + ' #' + u.id + ' has no morale left: it walks home to junction ' + u.entry + ' and leaves (' + (s.cls[op] || '?') + ').'); }
   /** REVERSE piece (HAYWIRE): walk a unit back toward its entry for t ticks without touching its morale. DISCIPLINED cannot be walked back directly. */
   function reverseUnit(s, u, op, t) { if (u.atSite || u.out || u.routed || u.type === 'DISCIPLINED' || u.revImmune > 0) return 0; t = Math.round(t * vulnMult(s, u) * ampOf(s, op)); if (t < 1) return 0; if (u.rev <= 0) turnBack(s, u); u.rev = Math.max(u.rev, t); u.stop = 0; bump(s, s.cls[op], 'rev', t); recHit(s, op, u, 'reverse', t); return t; }
   function turnBack(s, u) { if (u.seg !== null && u.revDir !== true) { var t = u.node; u.node = u.to; u.to = t; u.prog = Math.max(0, segLen(s, u.seg) - u.prog); } u.revDir = true; }
@@ -821,8 +821,8 @@
     if (comboOn(s, 'COVER', u.seg)) { m *= L.COVER_MULT * L.COMBO_X; comboFire(s, 'COVER', u.seg, 'Q' + s.squadNext + u.seg, 'gunfire on ' + u.seg + ' is ' + (L.COVER_MULT * L.COMBO_X) + 'x as strong.'); }
     return m;
   }
-  /** FORENSICS: while one is on the map the DETER cuts count x (1 - FORENSICS_CUT) each (never under FORENSICS_MIN). */
-  function forensicsMult(s) { var n = realUnits(s).filter(function (u) { return u.type === 'FORENSICS'; }).length; return Math.max(L.FORENSICS_MIN, 1 - L.FORENSICS_CUT * n); }
+  /** FORENSICS (round 10c): every FORENSICS that has come on and not been routed (on the map, or gone unrouted: an outpost, the site) cuts the burn cuts x (1 - FORENSICS_CUT) each (never under FORENSICS_MIN). Rout it to lift its cut. */
+  function forensicsMult(s) { var n = s.units.filter(function (u) { return u.type === 'FORENSICS' && !u.ghost && !u.routed; }).length; return Math.max(L.FORENSICS_MIN, 1 - L.FORENSICS_CUT * n); }
   function eligible(u) { return u.stop <= 0 && u.rev <= 0 && !u.routed && u.immune <= 0; }
   /** Round 10: a unit the base shot can hit: any unit on its streets that is not routed or walking back. */
   function shootable(u) { return u.rev <= 0 && !u.routed; }
@@ -838,7 +838,7 @@
         setCd(s, op, 'BASE', L.GUN_CD); s.acts.push({ op: op, fam: 'PIN', segs: [t.seg] });
       }
     }
-    if (fu && cdReady(s, op, 'FU')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'FOLLOW-UP', 'CHAIN', fu.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'FOLLOW-UP', 'STOP', fu.str) * ampOf(s, op) * gunMult(s, u), 'pin'); }); setCd(s, op, 'FU', famCd('FOLLOW-UP')); s.acts.push({ op: op, fam: 'FOLLOW-UP', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'FU' + s.squadNext, 'fire', op + ' FOLLOW-UP: ' + statText('FOLLOW-UP', fu.str, s) + '.'); } }
+    if (fu && cdReady(s, op, 'FU')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'FOLLOW-UP', 'CHAIN', fu.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'FOLLOW-UP', 'STOP', fu.str) * ampOf(s, op) * gunMult(s, u), 'pin'); hitMorale(s, u, op, famAmt(s, 'FOLLOW-UP', 'MORALE', fu.str) * gunMult(s, u), 'pin'); }); setCd(s, op, 'FU', famCd('FOLLOW-UP')); s.acts.push({ op: op, fam: 'FOLLOW-UP', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'FU' + s.squadNext, 'fire', op + ' FOLLOW-UP: ' + statText('FOLLOW-UP', fu.str, s) + '.'); } }
     if (aim && cdReady(s, op, 'AIM')) { var a = byDist(s, ctx, onStreets(s, within(s, op, famAmt(s, 'AIM', 'AREA', aim.str))).filter(function (u) { return !u.routed && u.rev <= 0; }))[0];
       if (a) { var cm = critMult(s, op, a, famAmt(s, 'AIM', 'CRIT', aim.str)), dmg = hitMorale(s, a, op, famAmt(s, 'AIM', 'MORALE', aim.str) * cm * gunMult(s, a), cm > 1 ? 'crit' : 'shot'); setCd(s, op, 'AIM', famCd('AIM')); s.acts.push({ op: op, fam: 'AIM', segs: [a.seg] }); if (cm > 1 && dmg > 0) noteOnce(s, op + 'CR' + a.id, 'fire', op + ' AIM crits ' + a.type + ' #' + a.id + ' for ' + r2(dmg) + ' morale.'); } }
     if (hot) us.forEach(function (u) { if (u.routed) return; hitMorale(s, u, op, famAmt(s, 'HOT', 'OVER', hot.str) * gunMult(s, u), 'hot'); });
@@ -846,20 +846,20 @@
   function actSapper(s, op) {
     var vi = famOf(s, 'SAPPER', 'VIRUS'); if (!vi) return; var area = famAmt(s, 'VIRUS', 'AREA', vi.str), segs = [];
     trapsOf(s, op).forEach(function (sg) { [sg].concat(area > 0 ? adjacentSegs(sg) : []).forEach(function (x) { if (segs.indexOf(x) < 0) segs.push(x); }); });
-    onStreets(s, segs).forEach(function (u) { slowUnit(s, u, op, famAmt(s, 'VIRUS', 'SLOW', vi.str) / 10, famAmt(s, 'VIRUS', 'LINGER', vi.str)); bump(s, 'SAPPER', 'slow', 1); });
+    onStreets(s, segs).forEach(function (u) { slowUnit(s, u, op, famAmt(s, 'VIRUS', 'SLOW', vi.str) / 10, famAmt(s, 'VIRUS', 'LINGER', vi.str)); bump(s, 'SAPPER', 'slow', 1); hitMorale(s, u, op, famAmt(s, 'VIRUS', 'OVER', vi.str) * (u.type === 'SPRINTER' ? L.SPRINT_RES : 1), 'chill'); });
   }
   function actHacker(s, op, ctx) {
     var us = onStreets(s, mine(s, op)), jm = famOf(s, 'HACKER', 'JAM'), hw = famOf(s, 'HACKER', 'HAYWIRE'), wp = famOf(s, 'HACKER', 'WIPE');
     if (cdReady(s, op, 'BASE')) { var tg = byDist(s, ctx, us.filter(eligible)).slice(0, jm && jm.cap ? 2 : 1);
       if (tg.length) { tg.forEach(function (u) { hitMorale(s, u, op, L.HACK_MORALE, 'jam'); if (!u.routed && stopUnit(s, u, op, L.HACK_JAM * ampOf(s, op), 'jam') > 0) { if (hw && hw.cap) u.jamRev = L.CAP.HAY_REV; } }); setCd(s, op, 'BASE', L.HACK_CD); s.acts.push({ op: op, fam: 'JAM', segs: tg.map(function (u) { return u.seg; }) }); } }
-    if (jm && cdReady(s, op, 'JAM')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'JAM', 'CHAIN', jm.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'JAM', 'STOP', jm.str) * ampOf(s, op), 'jam'); }); setCd(s, op, 'JAM', famCd('JAM')); s.acts.push({ op: op, fam: 'JAM', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'JM' + s.squadNext, 'fire', op + ' JAM: ' + statText('JAM', jm.str, s) + '.'); } }
+    if (jm && cdReady(s, op, 'JAM')) { var c = byDist(s, ctx, us.filter(eligible)).slice(0, 1 + famAmt(s, 'JAM', 'CHAIN', jm.str)); if (c.length) { c.forEach(function (u) { stopUnit(s, u, op, famAmt(s, 'JAM', 'STOP', jm.str) * ampOf(s, op), 'jam'); hitMorale(s, u, op, famAmt(s, 'JAM', 'MORALE', jm.str), 'jam'); }); setCd(s, op, 'JAM', famCd('JAM')); s.acts.push({ op: op, fam: 'JAM', segs: c.map(function (u) { return u.seg; }) }); noteOnce(s, op + 'JM' + s.squadNext, 'fire', op + ' JAM: ' + statText('JAM', jm.str, s) + '.'); } }
     if (hw && cdReady(s, op, 'HAY')) { var h = byDist(s, ctx, us.filter(function (u) { return !u.routed && u.rev <= 0 && u.type !== 'DISCIPLINED'; })).slice(0, 1 + famAmt(s, 'HAYWIRE', 'CHAIN', hw.str)); if (h.length) { h.forEach(function (u) { var t = reverseUnit(s, u, op, famAmt(s, 'HAYWIRE', 'REVERSE', hw.str)); if (t) noteOnce(s, op + 'HW' + u.id + s.squadNext, 'fire', op + ' HAYWIRE walks ' + u.type + ' #' + u.id + ' back ' + t + ' ticks.'); }); setCd(s, op, 'HAY', famCd('HAYWIRE')); s.acts.push({ op: op, fam: 'HAYWIRE', segs: h.map(function (u) { return u.seg; }) }); } }
   }
   function actFixer(s, op) {
     var ch = famOf(s, 'FIXER', 'CHILL');
     var us = onStreets(s, within(s, op, ch && ch.cap ? L.CAP.CHILL_AREA : 0));
     us.forEach(function (u) { slowUnit(s, u, op, L.FIX_SLOW, 0); bump(s, 'FIXER', 'slow', 1); });
-    if (ch) { onStreets(s, within(s, op, famAmt(s, 'CHILL', 'AREA', ch.str))).forEach(function (u) { slowUnit(s, u, op, famAmt(s, 'CHILL', 'SLOW', ch.str) / 10, famAmt(s, 'CHILL', 'LINGER', ch.str)); bump(s, 'FIXER', 'slow', 1); }); }
+    if (ch) { onStreets(s, within(s, op, famAmt(s, 'CHILL', 'AREA', ch.str))).forEach(function (u) { slowUnit(s, u, op, famAmt(s, 'CHILL', 'SLOW', ch.str) / 10, famAmt(s, 'CHILL', 'LINGER', ch.str)); bump(s, 'FIXER', 'slow', 1); hitMorale(s, u, op, famAmt(s, 'CHILL', 'OVER', ch.str) * (u.type === 'SPRINTER' ? L.SPRINT_RES : 1), 'chill'); }); }
   }
   /** Prepass each tick: MARK vulnerability on units, REWIRE rate for allies sharing a junction. */
   function prepass(s) {
@@ -872,24 +872,24 @@
     if (s.doctrine === 'SUPPORT') s.insts.forEach(function (j) { s.rateNow[j] = (s.rateNow[j] || 0) + L.DOCTRINE.SUPPORT; });
   }
 
-  // ---- DETERRENCE (round 10c, designer 2026-12-17: "100 percent is deter all enemies. Upgrades help to reduce the number needed to repel."). No time burn: the DETER meter rises only when a corp unit routs ----
+  // ---- EVIDENCE BURN by routs (round 10c, designer 2026-12-17: "100 percent is deter all enemies. Upgrades help to reduce the number needed to repel."). No time burn: the BURN meter rises only when a corp unit routs ----
   function evPer() { return L.EVIDENCE / CACHES.length; }
   /** Every real corp unit of the raid, from the fixed wave rules (hunters included, DECOY ghosts not): known at raid start, never reads the build. */
   function unitsTotal(s) { var n = 0; for (var i = 0; i < nWaves(); i++) n += squadKinds(s.seed, i).length; return n; }
-  /** The deterred share: routed units over every unit of the raid. */
-  function deterShare(s) { return s.unitsTotal ? s.deterred / s.unitsTotal : 0; }
-  /** The cuts to the share needed, before the FORENSICS cut: each held DETER family (-X% needed), its capstone, the FIXER base per FIXER (SCORCH capstone x3), the doctrine. {source: share}. Reads only the build. */
-  function deterCuts(s) {
+  /** The burned share: routed units over every unit of the raid. */
+  function burnShare(s) { return s.unitsTotal ? s.burned / s.unitsTotal : 0; }
+  /** The cuts to the share needed, before the FORENSICS cut: each held burn family (-X% burn needed), its capstone, the FIXER base per FIXER (SCORCH capstone x3), the doctrine. {source: share}. Reads only the build. */
+  function burnCuts(s) {
     var out = {}; [['GUNNER', 'SMOKE'], ['SAPPER', 'THERMITE'], ['HACKER', 'WIPE'], ['FIXER', 'SCORCH']].forEach(function (p) { var w = famOf(s, p[0], p[1]); if (w) out[p[1]] = famAmt(s, p[1], 'BURN', w.str) / 100 + (w.cap && L.CAP[p[1] + '_CUT'] ? L.CAP[p[1] + '_CUT'] : 0); });
     var nf = s.levels.FIXER || 0; if (nf) out.FIXER = L.FIX_CUT * nf * (capOf(s, 'FIXER', 'SCORCH') ? L.CAP.SCORCH_X : 1);
     if (doc(s, 'BURN')) out.DOCTRINE = doc(s, 'BURN');
     return out;
   }
-  /** The share of the raid's units that must rout for a CLEAN EXIT: DETER_TARGET minus the cuts (x the FORENSICS cut), never under DETER_MIN. */
-  function neededShare(s) { var c = deterCuts(s), t = 0; Object.keys(c).forEach(function (k) { t += c[k]; }); return Math.max(L.DETER_MIN, L.DETER_TARGET - t * forensicsMult(s)); }
+  /** The share of the raid's units that must rout for a CLEAN EXIT: BURN_TARGET minus the cuts (x the FORENSICS cut), never under BURN_MIN. */
+  function neededShare(s) { var c = burnCuts(s), t = 0; Object.keys(c).forEach(function (k) { t += c[k]; }); return Math.max(L.BURN_MIN, L.BURN_TARGET - t * forensicsMult(s)); }
   /** The share still needed, of the needed share (0 = clean): it sets the tier. */
-  function shortShare(s) { var n = neededShare(s); return Math.max(0, n - deterShare(s)) / n; }
-  function deterDone(s) { return deterShare(s) >= neededShare(s) - 1e-9; }
+  function shortShare(s) { var n = neededShare(s); return Math.max(0, n - burnShare(s)) / n; }
+  function burnReached(s) { return burnShare(s) >= neededShare(s) - 1e-9; }
   /** Integrity lost for a share still needed (in evidence, rounded up). */
   function lostOf(short) { return Math.max(0, Math.ceil(L.EVIDENCE * short - 1e-9)); }
   /** Round 9 OUTCOME TIERS: the tier of the share still needed (0 = CLEAN EXIT); the penalties stack downward. */
@@ -899,16 +899,16 @@
     var top = L.TIERS[Math.min(i, L.TIERS.length - 1)]; for (var k = Math.min(i, L.TIERS.length - 1); k < L.TIERS.length; k++) pen.push(L.TIERS[k].text);
     return { key: top.key, name: top.key === 'INTEGRITY' ? 'INTEGRITY LOSS' : top.key === 'ELITES' ? 'ELITES' : top.key === 'HEALTH' ? 'WOUNDED' : 'OPERATIVE LOST', penalties: pen };
   }
-  /** The raid ends. kind: 'deter' (the deterred share reached the share needed), 'arrive' (a unit reached the site), 'held' (the last wave played out short of it), 'timeout'. */
+  /** The raid ends. kind: 'burn' (the burned share reached the share needed), 'arrive' (a unit reached the site), 'held' (the last wave played out short of it), 'timeout'. */
   function finish(s, kind) {
-    var a = kind === 'arrive' ? s.cacheArr[CACHES[0]] : null, sh = kind === 'deter' ? 0 : a ? a.short : shortShare(s), nd = a ? a.needed : neededShare(s), tr = tierOf(sh);
-    var res = { kind: tr.key === 'CLEAN' ? 'deter' : kind, clean: tr.key === 'CLEAN', tier: tr.key, tierName: tr.name, penalties: tr.penalties, short: r2(sh), unburned: r2(sh), needed: r2(nd), deterred: r2(deterShare(s)), routed: s.deterred, total: s.unitsTotal, tick: s.tick, lost: tr.key === 'CLEAN' ? 0 : lostOf(sh) };
+    var a = kind === 'arrive' ? s.cacheArr[CACHES[0]] : null, sh = kind === 'burn' ? 0 : a ? a.short : shortShare(s), nd = a ? a.needed : neededShare(s), tr = tierOf(sh);
+    var res = { kind: tr.key === 'CLEAN' ? 'burn' : kind, clean: tr.key === 'CLEAN', tier: tr.key, tierName: tr.name, penalties: tr.penalties, short: r2(sh), unburned: r2(sh), needed: r2(nd), burned: r2(burnShare(s)), routed: s.burned, total: s.unitsTotal, tick: s.tick, lost: tr.key === 'CLEAN' ? 0 : lostOf(sh) };
     res.wave = res.clean ? null : (s.arriverSquad || s.squadNext); res.wavesHeld = s.waveEnds.length;
     // when the clean exit came: the wave running (or just held), and whether it came before the last wave wrapped up
     res.cleanWave = res.clean ? s.squadNext : null; res.midWave = !!s.waveOpen; res.early = res.clean && (s.squadNext < nWaves() || !!s.waveOpen);
     s.result = res; s.phase = 'done'; if (s.waveOpen) closeSegment(s); s.waveOpen = false;
-    var nums = s.deterred + ' of ' + s.unitsTotal + ' units routed (' + Math.round(100 * deterShare(s)) + '%; ' + Math.round(100 * nd) + '% needed)';
-    log(s, 'end', res.clean ? 'CLEAN EXIT at tick ' + res.tick + ': ' + nums + (res.midWave ? ', in the middle of wave ' + s.squadNext : ', as wave ' + s.squadNext + ' was held') + (res.early ? ' (before the last wave wrapped up)' : '') + '. The corp is deterred; the cell leaves clean and the site is the corp\'s.'
+    var nums = s.burned + ' of ' + s.unitsTotal + ' units routed (' + Math.round(100 * burnShare(s)) + '%; ' + Math.round(100 * nd) + '% burn needed)';
+    log(s, 'end', res.clean ? 'CLEAN EXIT at tick ' + res.tick + ': ' + nums + (res.midWave ? ', in the middle of wave ' + s.squadNext : ', as wave ' + s.squadNext + ' was held') + (res.early ? ' (before the last wave wrapped up)' : '') + '. The evidence is burned; the cell leaves clean and the site is the corp\'s.'
       : (kind === 'arrive' ? 'The ' + s.arriver + ' reaches the site at tick ' + res.tick : kind === 'held' ? 'Every wave has played out' : 'Time ran out') + ': ' + nums + ', ' + Math.round(100 * sh) + '% of the needed share still to go: ' + res.tierName + '. Penalties: ' + res.penalties.join('; ') + ' (' + res.lost + ' integrity).');
   }
 
@@ -939,7 +939,7 @@
     var g = signFor(s, u.node, u.came, u.signed, view.nav);
     if (g) { u.signed[u.node] = 1; u.seg = g.seg; u.to = otherEnd(g.seg, u.node); u.noBack = { node: u.to, seg: g.seg }; s.signTakes++; bump(s, 'HACKER', 'signs', 1); if (!u.ghost) s.acts.push({ op: g.inst, fam: 'SIGN', segs: [g.seg] });
       noteOnce(s, 'SG' + u.id + ':' + u.node, 'fire', u.type + ' #' + u.id + ' follows the false sign at junction ' + u.node + ' down ' + g.seg + '.');
-      var sgw = famOf(s, 'HACKER', 'SIGNAL'), sst = (sgw ? famAmt(s, 'SIGNAL', 'STOP', sgw.str) : 0) + (sgw && sgw.cap ? L.CAP.SIGNAL_STOP : 0); if (sst > 0) stopUnit(s, u, g.inst, sst, 'jam'); }
+      var sgw = famOf(s, 'HACKER', 'SIGNAL'), sst = (sgw ? famAmt(s, 'SIGNAL', 'STOP', sgw.str) : 0) + (sgw && sgw.cap ? L.CAP.SIGNAL_STOP : 0); if (sst > 0) stopUnit(s, u, g.inst, sst, 'jam'); if (sgw) hitMorale(s, u, g.inst, famAmt(s, 'SIGNAL', 'MORALE', sgw.str), 'sign'); }
     else { u.seg = segBetween(u.node, p[1]); u.to = p[1]; u.noBack = null; }
     u.prog = 0;
   }
@@ -962,7 +962,7 @@
     if (u.ghost) { u.out = s.tick; s.ghostsSeen++; noteOnce(s, 'GH' + u.squad + ':' + u.entry, 'out', 'A contact from node ' + u.entry + ' vanishes at junction ' + u.node + ': it was a DECOY ghost.'); return; }
     if (s.outpostsOn && !u.routed && !s.outposts[u.node] && outpostNodes(s).indexOf(u.node) >= 0) { s.outposts[u.node] = { tick: s.tick, by: u.type + ' #' + u.id, squad: u.squad }; s.ver = ++VERSEQ; u.out = s.tick; u.tookOutpost = true; s.outpostLeft++; log(s, 'outpost', 'OUTPOST TAKEN: ' + u.type + ' #' + u.id + ' takes the outpost at junction ' + u.node + ' and leaves; from the next wave some corp units enter there.'); return; } // round 10: the unit takes it, then leaves
     if (u.type === 'HUNTER') { var ht = hunterTarget(s, u.node); if (ht && ht.d === 0) { hunt(s, u, ht.inst); return; } }
-    if (u.node === CACHES[0]) { u.atSite = true; u.arrT = s.tick; if (s.firstArrival === null) s.firstArrival = s.tick; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; s.arriverSquad = u.squad; s.arriverOutpost = !!u.fromOutpost; } if (!s.cacheArr[u.node]) s.cacheArr[u.node] = { tick: s.tick, short: shortShare(s), needed: neededShare(s), deterred: deterShare(s), by: u.type + ' #' + u.id }; }
+    if (u.node === CACHES[0]) { u.atSite = true; u.arrT = s.tick; if (s.firstArrival === null) s.firstArrival = s.tick; if (s.arrival === null) { s.arrival = s.tick; s.arriver = u.type + ' #' + u.id; s.arriverSquad = u.squad; s.arriverOutpost = !!u.fromOutpost; } if (!s.cacheArr[u.node]) s.cacheArr[u.node] = { tick: s.tick, short: shortShare(s), needed: neededShare(s), burned: burnShare(s), by: u.type + ' #' + u.id }; }
   }
   /** One tick of one unit walking back toward its entry (rout or HAYWIRE): barricades do not hold it; at its entry it waits. */
   function walkBack(s, u, m) {
@@ -1008,12 +1008,12 @@
       crossTrap(s, u, before); if (u.stop > 0) return;
       if (u.prog >= len) arriveNode(s, u);
     });
-    // round 10c: the raid ends (an arrival, the deterred share reaching the share needed, or time)
-    var done = deterDone(s);
+    // round 10c: the raid ends (an arrival, the burned share reaching the share needed, or time)
+    var done = burnReached(s);
     if (s.measure) { if (done && s.burnDone === null) s.burnDone = s.tick; if ((s.burnDone !== null && s.squadNext >= nWaves() && !s.waveOpen) || s.tick >= L.MAX_T) { s.meanArrival = s.units.filter(function (u) { return !u.ghost; }).reduce(function (a, u) { return a + (u.atSite ? u.arrT : L.MAX_T); }, 0) / Math.max(1, s.units.filter(function (u) { return !u.ghost; }).length); s.meanTransit = s.units.filter(function (u) { return !u.ghost; }).reduce(function (a, u) { return a + (u.atSite ? u.arrT : L.MAX_T) - u.spawnT; }, 0) / Math.max(1, s.units.filter(function (u) { return !u.ghost; }).length); s.result = { kind: 'measure', win: false, tick: s.tick, lost: 0 }; s.phase = 'done'; return; } }
     else {
-      if (Object.keys(s.cacheArr).length >= CACHES.length) return finish(s, 'arrive'); // round 10c: an arrival ends the raid; the share still needed at that moment sets the tier (0 = a CLEAN EXIT: the rout that deterred the corp came first)
-      if (done) return finish(s, 'deter');
+      if (Object.keys(s.cacheArr).length >= CACHES.length) return finish(s, 'arrive'); // round 10c: an arrival ends the raid; the share still needed at that moment sets the tier (0 = a CLEAN EXIT: the rout that finished the burn came first)
+      if (done) return finish(s, 'burn');
       if (s.tick >= L.MAX_T) return finish(s, 'timeout');
     }
     // round 10: the wave is resolved when no unit of it is left on the map (routed home, took an outpost, hunted, or at the site in a measured raid)
@@ -1048,11 +1048,11 @@
   var BASE_L = JSON.parse(JSON.stringify(L));
   var API = {
     LEVERS: L, BASE_L: BASE_L, OPR: OPR, OPS: OPS, TYPE_LETTERS: TYPE_LETTERS, CLASS_TYPE: CLASS_TYPE, TYPE_CLASS: TYPE_CLASS, FAMILIES: FAMILIES, FAMILY_ORDER: FAMILY_ORDER, BURN_FAMS: BURN_FAMS, CARDS: CARDS, CARD_LIST: CARD_LIST, STARTER: STARTER, FAM_FROM_R5: FAM_FROM_R5,
-    COMBOS: COMBOS, COMBO_PAIRS: COMBO_PAIRS, COMBO_SIG: COMBO_SIG, COMBO_BLURB: COMBO_BLURB, END_KINDS: END_KINDS, DOCTRINE_TEXT: DOCTRINE_TEXT, doctrineOf: doctrineOf, tierOf: tierOf, heatX: heatX, outpostShare: outpostShare, noSignNodes: noSignNodes, deterCuts: deterCuts, crossTrap: crossTrap, trapsOf: trapsOf, trapSpec: trapSpec, plantTraps: plantTraps, setTrap: setTrap, AXES: AXES, AXIS_VERB: AXIS_VERB, UNIT_KINDS: UNIT_KINDS, COUNTERS: COUNTERS, COUNTER_OF: COUNTER_OF, KIND_AXIS: KIND_AXIS, KIND_BLURB: KIND_BLURB, KIND_TAG: KIND_TAG,
+    COMBOS: COMBOS, COMBO_PAIRS: COMBO_PAIRS, COMBO_SIG: COMBO_SIG, COMBO_BLURB: COMBO_BLURB, END_KINDS: END_KINDS, DOCTRINE_TEXT: DOCTRINE_TEXT, doctrineOf: doctrineOf, tierOf: tierOf, heatX: heatX, outpostShare: outpostShare, noSignNodes: noSignNodes, burnCuts: burnCuts, crossTrap: crossTrap, trapsOf: trapsOf, trapSpec: trapSpec, plantTraps: plantTraps, setTrap: setTrap, AXES: AXES, AXIS_VERB: AXIS_VERB, UNIT_KINDS: UNIT_KINDS, COUNTERS: COUNTERS, COUNTER_OF: COUNTER_OF, KIND_AXIS: KIND_AXIS, KIND_BLURB: KIND_BLURB, KIND_TAG: KIND_TAG,
     CAPSTONE: CAPSTONE, PIECES: PIECES, PIECE_UNIT: PIECE_UNIT, ARCHETYPES: ARCHETYPES, ARCH_ORDER: ARCH_ORDER, BASE_BLURB: BASE_BLURB,
     SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, BRIDGES: BRIDGES,
     LAYOUT_NAMES: LAYOUT_NAMES, LAYOUT_DEFS: LAYOUT_DEFS, COMMANDERS: COMMANDERS, CMD_INFO: CMD_INFO, BONUS_INFO: BONUS_INFO, NOS: NOS, RANK: RANK,
-    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, deterShare: deterShare, neededShare: neededShare, shortShare: shortShare, deterDone: deterDone, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
+    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, burnShare: burnShare, neededShare: neededShare, shortShare: shortShare, burnReached: burnReached, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
     curPause: curPause, squadKinds: squadKinds, briefing: briefing, unitMorale: unitMorale, squadSize: squadSize, speedOf: speedOf,
     famAmt: famAmt, famPieces: famPieces, priceOf: priceOf, famCd: famCd, statText: statText, stackAfter: stackAfter, effStr: effStr, archetypeDecks: archetypeDecks, famOf: famOf, capOf: capOf,
     totalLevels: totalLevels, starterDecks: starterDecks, fullDecks: fullDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move,
