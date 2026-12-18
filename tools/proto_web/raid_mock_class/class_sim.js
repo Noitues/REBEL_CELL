@@ -36,7 +36,7 @@
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, SWEEPER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.15,    // SPRINTER: slows (and, round 10c, the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks counted from the START of its first stop (round 10 fix: a long stop no longer covers the whole window), and again from each later stop it takes
-    DISC_ARMOR: 0.5,     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
+    DISC_ARMOR: 0.6, /* round 10c: 0.5 -> 0.6 */     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
     FORENSICS_CUT: 0.2, /* round 10c: 0.3 -> 0.2 per unit; it counts every FORENSICS not routed (0.1 measured a 6-point counter drop) */  // FORENSICS: each one not routed (on the map, or gone unrouted) cuts the burn cuts (the -X% burn needed) by this share: x (1 - 0.2 per FORENSICS) (designer 2026-12-17; round 10c)
     FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the burn cuts below this share
     REV_MAX: 9,          // a walk-back (HAYWIRE) never lasts more than this many ticks
@@ -49,7 +49,7 @@
     ENTRIES_PER: 2,
     STACK_CURVE: [0.4, 1.6, 4, 8, 14], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.2, +2.4, +4, +6): a later pick of a family is worth more than the first, so depth beats breadth
     STR_MAX: 45, FAM_CAP: 3, CAP_AT: 3, // effective strength cap; picks of one family on one class (FAM_CAP, never offered past it), the CAP_AT-th is the CAPSTONE. Round 10: the offer pool runs a family "up to its capstone" (FAM_CAP 5 -> 3 = CAP_AT)
-    DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, BURN: 0.05, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN -5% burn needed (round 10c), TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
+    DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, BURN: 0.04, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN -4% burn needed (round 10c), TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (pieces before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // round 10: pin 2 -> 1 (waves play out: shorter stalls, shorter waves)  // GUNNER: every GUN_CD ticks it fires at the unit nearest the site on its streets: a pin of GUN_PIN ticks and GUN_MORALE morale
@@ -61,21 +61,21 @@
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks.
     // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN -1% burn needed (round 10c burn: a cut to the share of the raid's units that must rout)
     FAM: { // round 9: small first-pick intercepts, steeper slopes: with the rising STACK_CURVE a later pick of a family is worth more than the first
-      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.25, 0.12], cd: 2 }, // round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
+      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.3, 0.14], cd: 2 }, // round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
       HOT: { OVER: [0, 0.12] },
       AIM: { MORALE: [0.5, 1.0], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
       SMOKE: { BURN: [0, 1.6] },
-      DELAY: { COUNT: [1, 0.5] },
+      DELAY: { COUNT: [1, 0.4] },
       BLAST: { FREEZE: [0, 2.5], COUNT: [0, 0.9] },
-      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.09] }, // round 10c: OVER = morale per tick on the units its field slows
+      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.075] }, // round 10c: OVER = morale per tick on the units its field slows
       THERMITE: { BURN: [0, 1.6] },
-      SIGNAL: { SIGN: [1, 0.25], AREA: [1, 0.3], STOP: [1, 1], MORALE: [1, 0.6] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal); round 10c: MORALE = morale it loses there (the burn needs routs)
-      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.25, 0.12], cd: 2 }, // round 10c: MORALE per jam
+      SIGNAL: { SIGN: [1, 0.25], AREA: [1, 0.3], STOP: [1, 1], MORALE: [1.2, 0.7] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal); round 10c: MORALE = morale it loses there (the burn needs routs)
+      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.3, 0.14], cd: 2 }, // round 10c: MORALE per jam
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
       WIPE: { BURN: [0, 1.6] },
-      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.09] }, // round 10c: OVER per tick on the units it slows
+      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.075] }, // round 10c: OVER per tick on the units it slows
       MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
-      REWIRE: { RATE: [0, 0.6], AREA: [0, 0.3] },
+      REWIRE: { RATE: [0, 0.9], AREA: [0, 0.3] },
       SCORCH: { BURN: [0, 1.6] }
     },
     // ---- capstones (the CAP_AT-th pick of a family adds one effect to the class's base action): their numbers
