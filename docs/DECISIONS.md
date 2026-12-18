@@ -21016,3 +21016,6 @@ Open questions for the designer:
 
 ### 2026-12-18: Round 12 on the artifact
 Merged b5b38dcec plus a pause-banner fix (relocations left). Archetypes 56-68% clean on the real pool; misses: rarity-only 63% beats every archetype but Terror, Glacier vs SPRINTER drop 17 and Terror vs DISCIPLINED 20, archetype integrity 1.31-1.66 (early-wave leaks cost an operative 2-5%). Relocations matter (frozen board -12 to -29 points); gunner share of routs 41-50% for trap/slow/stop builds (was 56-88%). Agent questions Q1-Q4 go to the designer.
+
+### 2026-12-18: Round 12 questions: designer answers
+"Your defaults." 1 A: accept real-pool drafting; drop the "beats rarity-only" target; builds are judged against the spread bot. 2 A: nudge SPRINTER until it bites Glacier by more than 20 points (held morale stays very low). 3 A: the synergy rule stays on the AIM / HOT capstones only; Terror remains the pure attacker build. 4 A: a wave 1 loss still sets every penalty; early units get weaker so early leaks are rarer. Round 12b balance pass.
