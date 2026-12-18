@@ -20870,3 +20870,6 @@ Open questions for the designer (agent picks, all levers):
 - `FAM_CAP` 3 (= the capstone step, so a family leaves the pool at its capstone), `FORENSICS_CUT` 0.1 -> 0.3 (a
   FORENSICS is on the map only during its own wave now), `WAVE.difficulty` 0.6.
 - Smart's ceiling misses under 1.0 (1.28): tune the corp down for every bot, or judge the ceiling on the archetypes?
+
+### 2026-12-17: Raid mock P round 10 on the artifact
+Merged 32991d4b3 plus a page fix (wave track overlapped the burn bar labels); artifact version 1797558868-96fb. Bench (HEAT 2): archetypes 51-70% clean (spread 19), every counter drop 23-49, every archetype beats rarity-only (33%), random and no-picks 0%, 86% of greedy losses in the last third, all tiers now occur (greedy 36/17/25/19/3); smart 1.28 integrity lost (target under 1.0, missed). Capstone reach from the pool alone: archetypes 99-100%, greedy 58% (92% with the guarantee).
