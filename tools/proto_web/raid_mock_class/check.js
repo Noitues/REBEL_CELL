@@ -1,4 +1,4 @@
-// Node check for Mock P round 9 (section 16: simple effects, traps, signs, scary outposts, depth and doctrines, outcome tiers, HEAT, node API fixes; section 7: traps). Round 7 (round 6: six build axes, morale and rout walk-back, false signs, corp counter kinds and wave rules,
+// Node check for Mock P round 10 (section 17: waves play out, ladder pacing, no base signs, the offer pool, tower hunters, the round 9 fixes). Round 9 (section 16: simple effects, traps, signs, scary outposts, depth and doctrines, outcome tiers, HEAT, node API fixes; section 7: traps). Round 7 (round 6: six build axes, morale and rout walk-back, false signs, corp counter kinds and wave rules,
 // carry-over barricades, DECOY ghosts, hidden prices, the node API, the page through a stub DOM; round 7: the 85% push, sign limits and
 // the NAV street shield, the slow model, the deepen offer, LOCKDOWN walls kept, counters from squad 1 and 2 rerolls, burn up, the fixes).
 // Usage: node check.js   (exit 0 = pass). No browser needed.
@@ -83,11 +83,7 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   const a = S.newRaid(5, S.starterDecks(), { layout: 'GRID' }), b = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID' }); ok(JSON.stringify(S.briefing(a.seed)) === JSON.stringify(S.briefing(b.seed)), 'the corp squads are the same for any build (the wave rules never read the decks)');
   L.WAVE.heat = 2; const hot = S.squadKinds(3, 3).length; L.WAVE.heat = 1; ok(hot >= S.squadKinds(3, 3).length, 'wave rules (heat, difficulty, min types, shares, majority) are levers'); }
 
-// 6. the final push launches at its tick or when the burn reaches PUSH_AT (85%), whichever is first; the mark is static
-{ const s = started(4, B8, undefined, { layout: 'GRID' }); L.EVIDENCE = BASE.EVIDENCE; let k = 0; while (s.phase !== 'done' && k++ < 20) { s.units.forEach(u => { if (!u.ghost) u.out = 1; }); s.scrubBonus = (s.scrubBonus || 0) + 0.05 * S.evPer(); S.resume(s); }
-  ok(s.pushAt !== null && s.pushAt !== undefined && s.pushAt < S.waveAt(S.nWaves() - 1), 'a fast burn launches the final push early at tick ' + s.pushAt + ' (its own tick ' + S.waveAt(S.nWaves() - 1) + ')');
-  ok(s.log.some(e => /FINAL PUSH/.test(e.text)), 'the early push is logged');
-  ok(L.PUSH_AT === 0.85, 'R7.1 the push mark is a static lever at 85% of the burn'); resetL(); }
+// 6. (round 10: the final-push mark is gone; every wave plays out fully: section 17)
 
 // 7. R9.2 traps, not walls: the first unit to cross is frozen for a set time, the trap re-arms after a cooldown; a SWEEPER sets it off unfrozen; a DETOUR trap turns the unit back; nothing stops a unit for good
 /** A running raid with S1's first trap on street sg and one real unit u just short of its middle (every other installation off, the other units gone). */
@@ -137,13 +133,13 @@ function trapRig(seed, opts) {
   const g = new Game({ seed: 3, layout: 'GRID' }); B8.forEach((b, i) => g.apply({ type: 'place', cls: CYC[i % 4], block: b })); g.apply({ type: 'start' }); const st = JSON.stringify(g.state());
   ok(!/eta|finish(Tick|At)|project|forecast|ticksToBreak|statIfStacked|unhindered|ratePerTick/i.test(st), 'the node API state carries no projected finish, ticks-to-break or upgrade-impact preview'); }
 
-// 12. the node API: legal moves, signs, replay
-{ const g = new Game({ seed: 3, layout: 'GRID' }); B8.forEach((b, i) => g.apply({ type: 'place', cls: CYC[i % 4], block: b })); const sm = g.legal().find(m => m.type === 'sign');
+// 12. the node API: legal moves, signs, replay (signs tested with a one-sign cap: round 10 signs come from SIGNAL picks)
+{ L.SIGN_N = 1; const g = new Game({ seed: 3, layout: 'GRID' }); B8.forEach((b, i) => g.apply({ type: 'place', cls: CYC[i % 4], block: b })); const sm = g.legal().find(m => m.type === 'sign');
   ok(!!sm && sm.nodes.length > 0 && sm.streets[sm.nodes[0]].length >= 2, 'legal() lists the sign move with junctions in reach and their streets');
   const r = g.apply({ type: 'sign', inst: sm.inst, node: sm.nodes[0], seg: sm.streets[sm.nodes[0]][0] }); ok(r.ok && r.state.signs.length === 1, 'a sign move places a sign');
   g.apply({ type: 'start' }); let k = 0; while (!g.done && k++ < 20) { const l = g.legal(), p = l.find(m => m.type === 'pick') || l.find(m => m.type === 'skip'); if (p) g.apply(p.type === 'pick' ? { type: 'pick', offer: p.offer } : { type: 'skip' }); g.apply({ type: 'run' }); }
   const st = g.state(); ok(g.done && st.result && Array.isArray(st.pauseSummary), 'a raid plays to the end through the API');
-  const g2 = Game.replay({ seed: 3, layout: 'GRID' }, g.history()); ok(JSON.stringify(g2.state().result) === JSON.stringify(st.result), 'Game.replay of the move list gives the same raid'); }
+  const g2 = Game.replay({ seed: 3, layout: 'GRID' }, g.history()); ok(JSON.stringify(g2.state().result) === JSON.stringify(st.result), 'Game.replay of the move list gives the same raid'); L.SIGN_N = 0; }
 
 // 13. page smoke with a stub DOM: load index.html, click every handler, see the new pieces drawn
 {
@@ -154,7 +150,7 @@ function trapRig(seed, opts) {
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, 'class_sim.js'), 'utf8'), ctx);
   let err = null;
   try {
-    vm.runInContext(code, ctx); const run = s => vm.runInContext(s, ctx); run("setLayout('RIVER'); setCmd('DECOY')");
+    vm.runInContext(code, ctx); const run = s => vm.runInContext(s, ctx); run("setLayout('RIVER'); setCmd('DECOY'); GA.LEVERS.SIGN_N = 1");
     const seen = new Set(); let clicked = 0;
     const clickAll = () => { const texts = [html.replace(/<script>[\s\S]*?<\/script>/, ''), ...Object.keys(els).map(k => els[k].innerHTML)];
       texts.forEach(t => (t.match(/on(?:click|mousedown)="[^"]*"/g) || []).forEach(m => { const c = m.slice(m.indexOf('"') + 1, -1).replace(/&amp;/g, '&'); if (seen.has(c)) return; seen.add(c); clicked++; run(c); })); };
@@ -162,26 +158,28 @@ function trapRig(seed, opts) {
     scan(html); run('render()'); Object.keys(els).forEach(k => scan(els[k].innerHTML));
     const missing = [...used].filter(n => run('typeof ' + n) !== 'function'); ok(used.size >= 8 && missing.length === 0, 'every inline handler resolves to a function (' + used.size + (missing.length ? ', missing ' + missing : '') + ')');
     ok(/Corp briefing/.test(els.brief.innerHTML) && S.COUNTERS.every(k => els.brief.innerHTML.indexOf(k) >= 0) && /ROUTS/.test(els.brief.innerHTML), 'the briefing lists the squads by kind, the counter kinds and the morale rule');
-    ok(S.UNIT_KINDS.every(k => els.legend.innerHTML.indexOf(k) >= 0) && /Signs/.test(els.legend.innerHTML) && /DECOY ghosts/.test(els.legend.innerHTML) && /Final push/.test(els.legend.innerHTML) && /MORALE/.test(els.legend.innerHTML), 'the legend explains every unit kind and counter, morale and rout walk-back, signs, ghosts and the 75% mark');
-    ok(/class="pushmark"/.test(els.meters.innerHTML) && /85% FINAL PUSH/.test(els.meters.innerHTML), 'R7.1 the burn bar carries the static 85% final push mark');
-    ok(/nearest the site/.test(els.legend.innerHTML) && /STOP SPENT/.test(els.legend.innerHTML) && /unconfirmed/.test(els.legend.innerHTML) && /DEEPEN/.test(els.legend.innerHTML) && /Only a NAV itself ignores signs/.test(els.legend.innerHTML) && /do not multiply/.test(els.legend.innerHTML) && /<b>Traps<\/b>/.test(els.legend.innerHTML) && /<b>Outcome tiers<\/b>/.test(els.legend.innerHTML) && /<b>Doctrines<\/b>/.test(els.legend.innerHTML) && /<b>Outposts<\/b>/.test(els.legend.innerHTML), 'R7.8 / R9 the legend says: shots go to the unit nearest the site, STOP SPENT, DECOY "unconfirmed", the deepen offer, only the NAV ignores signs, the slow rule, traps, outcome tiers, doctrines, outposts');
+    ok(S.UNIT_KINDS.every(k => els.legend.innerHTML.indexOf(k) >= 0) && /Signs/.test(els.legend.innerHTML) && /DECOY ghosts/.test(els.legend.innerHTML) && /<b>Tower hunters<\/b>/.test(els.legend.innerHTML) && /<b>Offers<\/b>/.test(els.legend.innerHTML) && /plays out fully/.test(els.legend.innerHTML) && !/rallies/.test(els.legend.innerHTML) && /MORALE/.test(els.legend.innerHTML), 'R10 the legend explains every unit kind (the HUNTER too), morale and the rout home (no rally), signs, ghosts, wave resolution and the offer pool; the 75% mark');
+    ok(!/class="pushmark"/.test(els.meters.innerHTML) && /W1/.test(els.meters.innerHTML) && /class="tiermark"/.test(els.meters.innerHTML), 'R10.1 the burn bar carries the tier marks and the wave track (no final-push mark)');
+    ok(/nearest the site/.test(els.legend.innerHTML) && /STOP SPENT/.test(els.legend.innerHTML) && /unconfirmed/.test(els.legend.innerHTML) && /offer pool/.test(els.legend.innerHTML) && /Only a NAV itself ignores signs/.test(els.legend.innerHTML) && /do not multiply/.test(els.legend.innerHTML) && /<b>Traps<\/b>/.test(els.legend.innerHTML) && /<b>Outcome tiers<\/b>/.test(els.legend.innerHTML) && /<b>Doctrines<\/b>/.test(els.legend.innerHTML) && /<b>Outposts<\/b>/.test(els.legend.innerHTML), 'R7.8 / R9 the legend says: shots go to the unit nearest the site, STOP SPENT, DECOY "unconfirmed", the deepen offer, only the NAV ignores signs, the slow rule, traps, outcome tiers, doctrines, outposts');
     B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")"));
     run("selectInst('H1')"); ok(/class="signspot"/.test(els.board.innerHTML) && /false signs/.test(els.insts.innerHTML), 'with a HACKER picked its reachable junctions are ringed on the map and listed');
     const n0 = run('GA.signNodes(raid, "H1")[0]'); run('nodeClick(' + n0 + ')'); const sg0 = run('GA.SEGS.filter(function (g) { return g.a === ' + n0 + ' || g.b === ' + n0 + '; })[0].id'); run("segClick('" + sg0 + "')");
     ok(run('raid.signs[' + n0 + '] && raid.signs[' + n0 + '].seg') === sg0 && /class="sign"/.test(els.board.innerHTML), 'click a junction then a street: the sign stands and is drawn as an arrow');
     run('signOff(' + n0 + ')'); ok(!run('raid.signs[' + n0 + ']'), 'the sign comes down'); run('nodeClick(' + n0 + ')'); run("segClick('" + sg0 + "')");
-    run('startClick()'); ok(run('raid.phase') === 'plan' && (els.offers.innerHTML.match(/class="offer/g) || []).length === 4, 'Start shows the four offers');
+    run('startClick()'); const ph0 = run('raid.phase'); let gw = 0; while (run('raid.phase') === 'run' && gw++ < 500) run('tickOnce()');
+    ok(ph0 === 'run' && run('raid.phase') === 'plan' && run('raid.waveEnds.length') === 1 && (els.offers.innerHTML.match(/class="offer/g) || []).length === run('raid.offers.length') && run('raid.offers.length') >= 1, 'R10.1 Start runs wave 1 at once; when it has played out the first pause shows one offer per class with a pool');
     run('raid.units[0].__t = raid.units[0].type; raid.units[0].type = "NAV"'); const tok = run('unitToken(raid.units[0], null, false)'); run('raid.units[0].type = raid.units[0].__t; delete raid.units[0].__t'); ok(/class="navshield"/.test(tok) && /NO SIGNS/.test(tok), 'R9.3 a NAV token is ringed: it ignores signs (only itself)');
+    run("var __keep = raid; raid = GA.clone(raid); raid.decided = true; GA.begin(raid); for (var __i = 0; __i < 3; __i++) GA.step(raid); render()"); // round 10: no unit is live at a pause (each wave plays out): look three ticks into the next wave on a copy
     ok(/unconfirmed/.test(run('drawMeters()')), 'R7.8 DECOY units read "unconfirmed" in the unit list on the page');
-    ok(!/with this pick|stack after|finish|earlier than/i.test(els.offers.innerHTML) && /strength \d/.test(els.offers.innerHTML), 'offers show stats only (no upgrade-impact preview)');
+    ok(!/with this pick|stack after|finish|earlier than/i.test(els.offers.innerHTML) && /step \d of \d/.test(els.offers.innerHTML) && /adds:/.test(els.offers.innerHTML), 'R10.6 offers show the step and what this pick adds (no upgrade-impact preview)');
     ok(/Every live unit, nearest first/.test(els.meters.innerHTML) && /streets?, \d+ long/.test(els.meters.innerHTML), 'the pause summary lists every live unit by walking distance ("N streets, M long")');
-    ok(/class="morale"/.test(els.board.innerHTML) && /streets?, \d+ long/.test(els.board.innerHTML) && />LEAD</.test(els.board.innerHTML), 'unit tokens carry a morale ring and a walking-distance tag; the lead unit is outlined');
+    ok(/class="morale"/.test(els.board.innerHTML) && /streets?, \d+ long/.test(els.board.innerHTML) && />LEAD</.test(els.board.innerHTML), 'unit tokens carry a morale ring and a walking-distance tag; the lead unit is outlined'); run("raid = __keep; render()");
     ok(!/ghost/i.test(els.board.innerHTML), 'ghost units are drawn exactly like real ones (no ghost marker on the map)');
     const planText = [html.replace(/<script>[\s\S]*?<\/script>/, ''), ...Object.keys(els).filter(k => k !== 'tip').map(k => els[k].innerHTML + ' ' + els[k].textContent)].join(' ').replace(/<[^>]*>/g, ' ');
     ok(!/\bETA\b|would lose|if you run|preview|projected|forecast|will arrive|ticks? to break|burn rate now/i.test(planText), 'the planning page has no ETA, projection, ticks-to-break or upgrade preview');
     keyHandlers.forEach(f => f({ key: '1', preventDefault() {} })); ok(run('raid.decided') === true, 'a number key picks an offer');
     keyHandlers.forEach(f => f({ key: ' ', preventDefault() {} })); ok(run('raid.phase') === 'run' && intervals >= 1, 'Space starts the run');
-    ok(/OUTPOST/.test(els.board.innerHTML) && /<b>Outposts<\/b>/.test(els.legend.innerHTML) && /<b>Waves<\/b>/.test(els.legend.innerHTML) && /class="wmark"/.test(els.meters ? els.meters.innerHTML : Object.keys(els).map(k => els[k].innerHTML).join('')), 'R8.3 the page draws the outposts and the wave marks on the burn bar, and the legend explains outposts and waves');
+    ok(/OUTPOST/.test(els.board.innerHTML) && /<b>Outposts<\/b>/.test(els.legend.innerHTML) && /<b>Waves<\/b>/.test(els.legend.innerHTML) && /W1/.test(els.meters.innerHTML), 'R8.3 the page draws the outposts and the wave track, and the legend explains outposts and waves');
     let hit = false, routSeen = false; for (let k = 0; k < 200 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan') { if (!run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('goRun()'); } run('tickOnce()'); if (/class="hit"/.test(els.board.innerHTML)) hit = true; if (/ROUTED/.test(els.board.innerHTML)) routSeen = true; }
     ok(hit, 'during playback hits are drawn from installation to unit' + (routSeen ? ' (a ROUTED unit seen)' : ''));
     for (let k = 0; k < 30 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan' && !run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('skipRun()'); }
@@ -198,7 +196,7 @@ function trapRig(seed, opts) {
 // 14. round 7: every numbered item of MOCKS.md "Mock P round 7"
 resetL();
 // R7.2 signs: 1 base sign, none within SIGN_SITE_GAP streets of the site, SIGNAL adds at most SIGN_ADD_MAX, NAV shields only itself and its street
-{ const s = NR(3); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); const hops = S.siteHops();
+{ L.SIGN_N = 1;  const s = NR(3); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); const hops = S.siteHops();
   ok(L.SIGN_N === 1 && S.signCap(s, 'H1') === 1, 'R7.2 each HACKER keeps 1 base sign');
   const near = S.ADJ[S.CACHES[0]].map(e => e.to), all = []; L.SIGN_REACH = 6; s.insts.filter(i => s.cls[i] === 'HACKER').forEach(h => S.signNodes(s, h).forEach(n => all.push(n)));
   const nn = near.find(n => S.ADJ[n].length > 1), refuse = S.setSign(s, 'H1', nn, S.ADJ[nn][0].seg); L.SIGN_REACH = BASE.SIGN_REACH;
@@ -211,7 +209,7 @@ resetL();
   const t = started(3, B8); go(t); S.step(t); const us = realOf(t), a = us[0], b = us[1], s0 = S.SEGS[0];
   a.type = 'NAV'; b.type = 'PATROL'; a.seg = s0.id; a.node = s0.a; a.to = s0.b; a.prog = 1; const ends = [s0.a, s0.b], other = S.SEGS.find(x => ends.indexOf(x.a) < 0 && ends.indexOf(x.b) < 0); b.seg = other.id; b.node = other.a; b.to = other.b; b.squad = a.squad; b.ghost = a.ghost;
   ok(S.shielded(t, a) && !S.shielded(t, b), 'R7.2 a NAV ignores signs; a squad mate on another street does not');
-  b.seg = a.seg; b.node = a.node; b.to = a.to; ok(!S.shielded(t, b), 'R9.3 a unit on the NAV\'s own street is not shielded either (only the NAV itself ignores signs)'); }
+  b.seg = a.seg; b.node = a.node; b.to = a.to; ok(!S.shielded(t, b), 'R9.3 a unit on the NAV\'s own street is not shielded either (only the NAV itself ignores signs)'); L.SIGN_N = 0; }
 // R7.3 slow: weaker, convex in strength, stacking adds little depth, floor raised
 { ok(L.SLOW_FLOOR >= 0.2 && L.SLOW_FLOOR < 1, 'R7.3 / R9.5 SLOW_FLOOR is a real floor (' + L.SLOW_FLOOR + '; round 9 lowered it to 0.2 with the raised caps)');
   const c1 = S.famAmt(null, 'CHILL', 'SLOW', 1), u1 = S.famAmt(null, 'CHILL', 'SLOW', 2), top = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(9, 3)), mid = S.famAmt(null, 'CHILL', 'SLOW', S.effStr(6, 3));
@@ -222,16 +220,10 @@ resetL();
   const m = S.speedMult(s, u), want = 1 - 0.3 - L.SLOW_STACK * 0.5; ok(Math.abs(m - want) < 1e-9, 'R7.3 three slows (30%, 30%, 20%): the strongest counts in full, the others add ' + Math.round(100 * L.SLOW_STACK) + '% of theirs: speed x' + m.toFixed(3) + ' (multiplying gave x0.392)');
   s.slowNow[u.id] = [{ f: 0.9, op: 'F1' }, { f: 0.9, op: 'F2' }]; ok(S.speedMult(s, u) === L.SLOW_FLOOR, 'R7.3 no stack goes under the floor'); s.slowNow = {};
   ok(S.FAMILY_ORDER.every(f => [1, 2, 3, 4.5, 9, 13.5, 14].every(x => !/slow (\d+)%/.test(S.statText(f, x)) || +/slow (\d+)%/.exec(S.statText(f, x))[1] <= Math.round(100 * (1 - L.SLOW_FLOOR)))), 'R7.8 no slow text reads deeper than the floor allows (no "slow 145%")'); }
-// R7.4 the deepen offer
-{ const s = started(5, B8); ok(s.offers.length === 4 && new Set(s.offers.map(o => o.op)).size === 4 && s.offers.every(o => !o.deepen), 'R7.4 before the first pick the four offers are one per class');
-  S.pick(s, s.offers[0].id); s.units.forEach(u => { u.out = 1; }); S.resume(s); const held = S.heldFams(s), d = s.offers.filter(o => o.deepen), rest = s.offers.filter(o => !o.deepen);
-  ok(s.phase === 'plan' && d.length === 1 && held.indexOf(d[0].fam) >= 0 && rest.length === 3 && new Set(rest.map(o => o.op)).size === 3 && rest.every(o => o.op !== d[0].op), 'R7.4 after a pick one offer deepens a held family (' + (d[0] && d[0].fam) + ') and the other 3 are one per class from the remaining classes');
-  const s2 = started(5, B8); S.pick(s2, s2.offers[0].id); s2.units.forEach(u => { u.out = 1; }); S.resume(s2); ok(JSON.stringify(s2.offers) === JSON.stringify(s.offers), 'R7.4 the deepen offer is seeded (same deal, same offers)');
-  const s3 = started(5, B8, null, { grant: [{ fam: 'JAM', x: 1 }, { fam: 'CHILL', x: 1 }] }), fams = new Set(); for (let p = 0; p < 12; p++) S.drawOffers(s3, p, 0).filter(o => o.deepen).forEach(o => fams.add(o.fam));
-  ok(fams.has('JAM') && fams.has('CHILL') && [...fams].every(f => f === 'JAM' || f === 'CHILL'), 'R7.4 the deepen offer may be any held family of any class (' + [...fams].join(', ') + ')'); }
+// R7.4 (round 10: the deepen offer is gone; the offer pool replaces it: section 17)
 // R7.6 counters from squad 1, two rerolls
 { ok(L.WAVE.counterFrom === 1 && [1, 2, 3, 4, 5, 6].some(sd => S.squadKinds(sd, 0).some(k => k !== 'PATROL')), 'R7.6 counter kinds join from squad 1 on neutral wave rules');
-  const s = started(5, B8); ok(L.REROLLS === 2 && S.reroll(s) === '' && S.reroll(s) === '' && S.reroll(s) !== '', 'R7.6 two offer rerolls per raid (a third is refused)'); }
+  const s = started(5, B8); S.resume(s); ok(L.REROLLS === 2 && S.reroll(s) === '' && S.reroll(s) === '' && S.reroll(s) !== '', 'R7.6 two offer rerolls per raid (a third is refused)'); }
 // R7.7 burn up: a burn pick brings the burn finish several ticks earlier on the bench
 { const B = require('./bal.js'); let d = 0; ['RIVER', 'GRID', 'PLAZA'].forEach(l => { d += B.burnFinish(l, 1, null, 1) - B.burnFinish(l, 1, 'THERMITE', 1); });
   ok(d / 3 > 0, 'R7.7 one THERMITE C pick brings the burn finish ' + (d / 3).toFixed(1) + ' ticks earlier on the bench boards (round 8 cut the placement-free burns THERMITE and SCORCH)');
@@ -239,8 +231,8 @@ resetL();
 // R7.8 fixes
 { const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0]; u.seg = null; u.to = null; u.prog = 0; const n = S.ADJ[u.node].map(e => e.seg);
   ok(n.every(sg => S.onStreets(s, [sg]).indexOf(u) >= 0), 'R7.8 a unit on a junction counts as on every street that meets there (' + n.join(', ') + ')');
-  const t = started(3, B8), sg = S.SEGS.filter(x => x.len <= L.RATE && !x.alley).map(x => x.id).find(x => S.SEGBLOCKS[x].some(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b))), gb = S.SEGBLOCKS[sg].find(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b));
-  S.move(t, 'G1', gb); go(t); const end = S.SEGBY[sg].a; t.units.forEach(v => { v.out = 1; }); const v = t.units.find(x => !x.ghost); v.out = 0; v.node = end; v.seg = null; v.to = null; v.prog = 0; v.stop = 0; v.immune = 0; v.came = 'x'; t.cd.G1 = {};
+  const t = started(3, B8); S.resume(t); const sg = S.SEGS.filter(x => x.len <= L.RATE && !x.alley).map(x => x.id).find(x => S.SEGBLOCKS[x].some(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b))), gb = S.SEGBLOCKS[sg].find(b => S.validBlock(b) && !Object.keys(t.ops).some(i => t.ops[i] === b));
+  S.move(t, 'G1', gb); go(t); const end = S.SEGBY[sg].a; t.units.forEach(v => { v.out = 1; }); const v = t.units.find(x => !x.ghost); v.out = 0; v.routed = false; v.home = false; v.tookOutpost = false; v.rev = 0; v.morale = v.mmax; v.node = end; v.seg = null; v.to = null; v.prog = 0; v.stop = 0; v.immune = 0; v.came = 'x'; t.cd.G1 = {}; t.off = {}; t.hunted = {};
   S.step(t); ok(t.hits.some(h => h.op === 'G1' && h.uid === v.id), 'R7.8 a unit at the end of a ' + S.SEGBY[sg].len + '-long street (crossed in one tick) is hit by the GUNNER covering it');
   const ints = S.FAMILY_ORDER.filter(f => ['CHAIN', 'COUNT', 'SIGN', 'AREA'].some(p => L.FAM[f][p])); ok(ints.every(f => ['CHAIN', 'COUNT', 'SIGN', 'AREA'].every(p => !L.FAM[f][p] || S.famAmt(null, f, p, 1) >= 1)), 'R7.8 every integer piece is at least 1 at strength 1 (' + ints.length + ' families)');
   const w = S.newRaid(4, null, { layout: 'GRID', commander: 'NONE', bonus: [], grant: [{ fam: 'BLAST', x: 2.5 }] }); B8.forEach((b, i) => S.place(w, b, CYC[i % 4])); ok(S.trapsOf(w, 'S1').length === L.TRAP_N + S.famAmt(null, 'BLAST', 'COUNT', 2.5) && Number.isInteger(S.trapSpec(w).n), 'R9.2 BLAST adds whole traps (' + S.trapsOf(w, 'S1').join(', ') + ')');
@@ -257,20 +249,16 @@ resetL();
 Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k])); });
 { const want = { RIVER: 10, GRID: 8, PLAZA: 7 };
   ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l]; return S.nWaves() === want[l] && ['n', 'morale', 'armor', 'speed'].every(k => y[k].length === want[l]); }), 'R8.1 short waves per layout: RIVER 10, GRID 8, PLAZA 7 (every curve has one entry per wave)');
-  ok(Object.keys(want).every(l => { S.useLayout(l); const at = L.LAYOUTS[l].at; return Math.abs(S.scrubN() * L.EVIDENCE - (at[at.length - 1] / L.PUSH_AT + L.SCRUB_LAND * (at[at.length - 1] - at[0]) / (at.length - 1))) < 1e-6 && L.SCRUB_LAND > 0; }), 'R8.1 / R9 the bare clock ends SCRUB_LAND (' + L.SCRUB_LAND + ') wave gaps after the push mark\'s tick: a no-upgrade board has to hold the final push');
+  ok(Object.keys(want).every(l => { S.useLayout(l); return L.LAYOUTS[l].clock > 0 && Math.abs(S.scrubN() * L.EVIDENCE - L.LAYOUTS[l].clock) < 1e-6; }), 'R10.2 each layout has a bare burn clock (ticks for the bare burn of all the evidence): ' + Object.keys(want).map(l => l + ' ' + L.LAYOUTS[l].clock).join(', '));
   ok(Object.keys(want).every(l => { S.useLayout(l); const y = L.LAYOUTS[l], n = y.n; return n[n.length - 1] === Math.max.apply(null, n) && y.morale[y.morale.length - 1] === Math.max.apply(null, y.morale) && n[0] <= 2; }), 'R8.2 the final push is the biggest and steadiest squad; early squads are small');
   ok(S.rerollCap.length === 0 && (() => { S.useLayout('RIVER'); const a = S.rerollCap(); S.useLayout('PLAZA'); return a === L.REROLLS + Math.floor(10 * L.REROLL_PER_WAVE) && S.rerollCap() === L.REROLLS + Math.floor(7 * L.REROLL_PER_WAVE); })(), 'R8.1 rerolls scale with the wave count (REROLLS + floor(waves x REROLL_PER_WAVE))');
   // a pause after every wave: a bot raid on each layout sees every wave, each opening a pause with offers
   const B = require('./bal.js'); let allWaves = true, pauses = true;
-  ['RIVER', 'GRID', 'PLAZA'].forEach(l => { for (let sd = 1; sd <= 3; sd++) { const s = S.newRaid(sd, null, { layout: l, commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); let seen = 0;
-    while (s.phase !== 'done') { if (s.phase !== 'plan' || s.offers.length !== L.OFFERS) pauses = false; seen++; B.pickBy(s, B.greedyValue); S.resume(s); }
-    if (s.result.clean && seen !== S.nWaves()) allWaves = false; if (s.spins.length !== seen) pauses = false; } });
-  ok(pauses, 'R8.1 a pause with offers opens after every wave');
-  ok(allWaves, 'R8.1 a clean exit has seen all its waves (a fast burn brings the waves sooner: WAVE_MARKS)');
-  // wave marks: a fast burn launches a wave before its tick, never sooner than MIN_GAP after the last
-  { const s = S.newRaid(4, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); B.humanSetup(s); S.startRaid(s); let early = false, gapOk = true, lastT = 0;
-    while (s.phase !== 'done') { if (s.phase === 'plan') { const i = s.squadNext - 1; if (i > 0) { if (s.tick < S.waveAt(i)) early = true; if (s.tick - lastT < L.MIN_GAP) gapOk = false; } lastT = s.tick; s.scrubBonus += 0.4; B.pickBy(s, B.greedyValue); } S.resume(s); }
-    ok(early && gapOk, 'R8.1 WAVE_MARKS: with a fast burn waves launch before their tick, at least MIN_GAP (' + L.MIN_GAP + ') ticks apart'); }
+  ['RIVER', 'GRID', 'PLAZA'].forEach(l => { for (let sd = 1; sd <= 3; sd++) { const s = S.newRaid(sd, null, { layout: l, commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); S.resume(s); let seen = 0;
+    while (s.phase !== 'done') { if (s.phase !== 'plan' || s.offers.length < 1 || s.offers.length > L.OFFERS || new Set(s.offers.map(o => o.op)).size !== s.offers.length) pauses = false; seen++; B.pickBy(s, B.greedyValue); S.resume(s); }
+    if (s.result.kind === 'held' && (seen !== S.nWaves() - 1 || s.result.wavesHeld !== S.nWaves())) allWaves = false; if (!s.result.clean && s.result.wave !== seen + 1) allWaves = false; if (s.spins.length !== seen) pauses = false; } });
+  ok(pauses, 'R8.1 / R10.4 a pause opens after every wave but the last, with one offer per class that has a pool');
+  ok(allWaves, 'R10.1 every wave a raid sees plays out before the next: a raid held to the end saw N waves and N-1 pauses; a loss comes in the wave after its last pause');
   // round 9: WAVE_ADVANCE is gone: every wave, the final push too, enters at the front (and at taken outposts)
   ok(L.WAVE_ADVANCE === undefined && ['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); for (let i = 0; i < S.nWaves(); i++) if (!S.entryPool(i).every(e => S.FRONTS[0].indexOf(e) >= 0)) return false; return true; }), 'R9.4 WAVE_ADVANCE is gone: every wave, the final push too, enters at the front entries');
   // outposts: fixed per layout, between the entries and the site
@@ -278,7 +266,7 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
   const opRaid = (on) => { const s = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [], outposts: on }); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); S.startRaid(s); go(s); s.insts.forEach(i => { s.off[i] = 1; });
     const op = L.OUTPOST.nodes.GRID[0], u = realOf(s)[0], nb = S.ADJ[op][0]; u.node = nb.to; u.seg = nb.seg; u.to = op; u.prog = S.segLen(s, nb.seg) - 0.01; u.stop = 0; u.came = null; S.step(s); return { s, op, u }; };
   { const { s, op, u } = opRaid(true); ok(!!s.outposts[op] && s.log.some(e => e.kind === 'outpost' && /OUTPOST TAKEN/.test(e.text)), 'R8.3 a corp unit that reaches an outpost takes it (logged)');
-    ok(u.seg !== null || u.node !== op || u.stop > 0 || true, 'R8.3 the unit keeps walking');
+    ok(u.out && u.tookOutpost, 'R10.1 the unit that takes an outpost leaves the raid');
     let i = s.squadNext; while (i < S.nWaves() && S.squadSize(i) < L.OUTPOST.minN) i++;
     const plan = S.spawnPlan(s, i), nOut = plan.filter(p => p.outpost).length; ok(nOut === Math.min(S.squadSize(i) - 1, Math.round(S.squadSize(i) * S.outpostShare(i))) && plan.filter(p => p.outpost).every(p => p.node === op), 'R8.3 from the next wave the wave rules spawn ' + nOut + ' of squad ' + (i + 1) + ' at the taken outpost');
     let g = 0; while (s.phase !== 'done' && s.squadNext <= i && g++ < 400) { if (s.phase === 'plan') go(s); s.insts.forEach(x => { s.off[x] = 1; }); S.step(s); }
@@ -288,20 +276,6 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
     const t = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID', commander: 'NONE', bonus: [] }); t.outposts = JSON.parse(JSON.stringify(s.outposts)); t.owned.A.push({ uid: 99, card: 'SMOKEBOMB', fam: 'SMOKE', cls: 'GUNNER', rar: 'C', str: 1, type: 'A' }); S.refresh(t);
     ok(JSON.stringify(S.spawnPlan(t, i)) === JSON.stringify(plan), 'R8.3 the spawn plan never reads the build'); }
   { const { s, op } = opRaid(false); ok(!s.outposts[op] && S.outpostNodes(s).length === 0 && !S.spawnPlan(s, S.nWaves() - 1).some(p => p.outpost), 'R8.3 OUTPOSTS off: nothing is taken, nothing spawns there'); }
-  // offer odds: tilt 0 = the round 7 odds (a reference copy of the round 7 draw)
-  const oldDraw = (s, pause, rr) => { const sd = (s.spinSeed + ((x => { let h = 7; x = String(x); for (let i = 0; i < x.length; i++) h = (Math.imul(h, 31) + x.charCodeAt(i)) | 0; return Math.abs(h); })(s.layout + '/' + s.cmd))) | 0, out = [], CUR = ['C', 'U', 'R'], held = S.heldFams(s), deep = {};
-    for (let k = 0; k < L.DEEPEN && held.length; k++) { const f = held.splice(Math.floor(S.hrand(sd, pause, 60 + k, 16 + 5 * rr) * held.length), 1)[0]; if (!deep[S.FAMILIES[f].cls]) deep[S.FAMILIES[f].cls] = f; }
-    const rarity = (k, floor) => { let tot = 0, acc = 0, rar = 'R'; CUR.forEach(c => { tot += L.OFFER_W[c]; }); const x = S.hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (let q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return S.RANK[rar] < S.RANK[floor] ? floor : rar; };
-    S.OPR.forEach((op, k) => { let fam, rar; if (deep[op]) { fam = deep[op]; rar = rarity(k, 'C'); } else { const deck = s.decks[op], dc = S.CARDS[deck[Math.floor(S.hrand(sd, pause, 20 + k, 12 + 5 * rr) * deck.length)]]; fam = dc.fam; rar = rarity(k, dc.rar); }
-      let pool; for (let q = S.RANK[rar] - 1; q >= 0; q--) { pool = S.CARD_LIST.filter(c => c.fam === fam && c.rar === CUR[q]).sort((a, b) => a.id < b.id ? -1 : 1); if (pool.length) break; }
-      out.push(pool[Math.floor(S.hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)].id); }); return out; };
-  { let same = true, rN = [0, 0], dN = [0, 0]; for (let sd = 1; sd <= 40; sd++) { const s = S.newRaid(sd, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); S.give(s, 'A', 'HOT'); S.give(s, 'D', 'BLAST');
-      for (let p = 0; p < 6; p++) for (let rr = 0; rr < 2; rr++) { L.RARITY_TILT = 0; L.DUP_TILT = 0; const now = S.drawOffers(s, p, rr); if (JSON.stringify(now.map(o => o.card)) !== JSON.stringify(oldDraw(s, p, rr))) same = false;
-        now.forEach(o => { if (o.rar === 'R') rN[0]++; if (!o.deepen && (o.fam === 'HOT' || o.fam === 'BLAST')) dN[0]++; });
-        L.RARITY_TILT = 1; L.DUP_TILT = 2; S.drawOffers(s, p, rr).forEach(o => { if (o.rar === 'R') rN[1]++; if (!o.deepen && (o.fam === 'HOT' || o.fam === 'BLAST')) dN[1]++; }); } }
-    L.RARITY_TILT = 0; L.DUP_TILT = 0;
-    ok(S.BASE_L.RARITY_TILT === 0 && S.BASE_L.DUP_TILT === 0 && same, 'R8.4 RARITY_TILT and DUP_TILT default 0, and at 0 the offers are exactly the round 7 draw (480 draws)');
-    ok(rN[1] > rN[0] && dN[1] > dN[0], 'R8.4 a tilt shifts the offers toward rare (' + rN[0] + ' -> ' + rN[1] + ' R offers) and toward held families (' + dN[0] + ' -> ' + dN[1] + ')'); }
   // seeded replay with the round 8 structure (outposts on), in every cell
   { let same = true; B.CELLS.forEach(cl => { const r1 = B.play('greedy', 7, { layout: cl.layout, commander: cl.cmd }), r2 = B.play('greedy', 7, { layout: cl.layout, commander: cl.cmd }); if (JSON.stringify(r1) !== JSON.stringify(r2)) same = false; });
     ok(same, 'R8 seeded replay: a round 8 bot raid (outposts on) plays the same twice in each of the 12 cells');
@@ -323,16 +297,16 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
   ok(S.UNIT_KINDS.includes('SWEEPER') && !S.UNIT_KINDS.includes('BREACHER') && S.ARCHETYPES.Trapper && !S.ARCHETYPES.Fortress && S.AXES.includes('TRAP') && !S.AXES.includes('BLOCK'), 'R9.2 BREACHER is now SWEEPER, the BLOCK axis is TRAP, Fortress is now Trapper');
   ok(['FREEZE', 'COUNT'].every(p => L.FAM.BLAST[p]) && L.FAM.VIRUS.SLOW && L.FAM.DELAY.COUNT, 'R9.2 SAPPER upgrades add freeze time (BLAST), traps (BLAST, DELAY detour traps) or a slow field (VIRUS)');
   // R9.3 moving a HACKER removes its signs, said in the log
-  { const m = NR(3); B8.forEach((b, i) => S.place(m, b, CYC[i % 4])); const nd = S.signNodes(m, 'H1')[0]; S.setSign(m, 'H1', nd, S.ADJ[nd][0].seg); S.startRaid(m); const free = [...Array(S.NB).keys()].find(b => S.validBlock(b) && !Object.keys(m.ops).some(i => m.ops[i] === b));
-    const had = S.signsOf(m, 'H1').length; S.move(m, 'H1', free); ok(had > 0 && S.signsOf(m, 'H1').length === 0 && m.log.some(e => /takes its signs down/.test(e.text)), 'R9.3 moving a HACKER removes its signs and the log says so'); }
+  { L.SIGN_N = 1; const m = NR(3); B8.forEach((b, i) => S.place(m, b, CYC[i % 4])); S.startRaid(m); S.resume(m); const nd = S.signNodes(m, 'H1')[0]; S.setSign(m, 'H1', nd, S.ADJ[nd][0].seg); const free = [...Array(S.NB).keys()].find(b => S.validBlock(b) && !Object.keys(m.ops).some(i => m.ops[i] === b));
+    const had = S.signsOf(m, 'H1').length; S.move(m, 'H1', free); ok(had > 0 && S.signsOf(m, 'H1').length === 0 && m.log.some(e => /takes its signs down/.test(e.text)), 'R9.3 moving a HACKER removes its signs and the log says so'); L.SIGN_N = 0; }
   // R9.4 scary outposts: nearer than any entry; only entries and taken outposts spawn; a larger share of each later squad
   ok(['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); const ut = n => S.routeTicks(S.NOS, S.route(S.NOS, n, null, S.CACHES[0]), 'PATROL', 1), fr = Math.min.apply(null, S.FRONTS[0].map(ut)); return L.OUTPOST.nodes[l].every(n => ut(n) < fr); }), 'R9.4 every outpost is nearer the site than any entry (unhindered walk)');
   ok(S.outpostShare(0) < S.outpostShare(4) && S.outpostShare(4) < S.outpostShare(8) && S.outpostShare(50) === L.OUTPOST.shareMax, 'R9.4 a larger share of each later squad enters at the taken outposts (' + [0, 4, 8].map(i => S.outpostShare(i).toFixed(2)).join(' -> ') + ', at most ' + L.OUTPOST.shareMax + ')');
   { const q = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [] }); q.outposts[L.OUTPOST.nodes.GRID[1]] = { tick: 1 }; let okSp = true; for (let i = 0; i < S.nWaves(); i++) S.spawnPlan(q, i).forEach(p => { if (!(p.outpost ? p.node === L.OUTPOST.nodes.GRID[1] : S.FRONTS[0].indexOf(p.node) >= 0)) okSp = false; });
     ok(okSp, 'R9.4 only the entries and the taken outposts spawn'); }
   // R9.5 depth beats breadth: rising stack steps, raised caps enforced and shown, never offer a capped family, doctrines
-  const st = L.STACK_CURVE, steps = st.slice(1).map((v, i) => v - st[i]); ok(L.FAM_CAP > 4 && st.length >= L.FAM_CAP && steps.every((d, i) => i === 0 || d > steps[i - 1]) && steps[0] > 1, 'R9.5 later picks are worth more: the stack curve rises in growing steps (' + steps.map(d => d.toFixed(1)).join(', ') + '), up to ' + L.FAM_CAP + ' picks');
-  ok(S.famAmt(null, 'JAM', 'STOP', 30) === L.STOP_MAX && /stop \+16 ticks/.test(S.statText('JAM', 30)) && S.famAmt(null, 'CHILL', 'SLOW', 30) <= (1 - L.SLOW_FLOOR) * 10 + 1e-9 && S.famAmt(null, 'SIGNAL', 'SIGN', 30) === L.SIGN_ADD_MAX, 'R9.5 the caps are enforced and the stat text shows the capped value (' + S.statText('JAM', 30) + ')');
+  const st = L.STACK_CURVE, steps = st.slice(1).map((v, i) => v - st[i]); ok(L.FAM_CAP === L.CAP_AT && st.length >= L.FAM_CAP && steps.every((d, i) => i === 0 || d > steps[i - 1]) && steps[0] > 1, 'R9.5 / R10.4 later picks are worth more: the stack curve rises in growing steps (' + steps.map(d => d.toFixed(1)).join(', ') + '), up to ' + L.FAM_CAP + ' picks (the capstone step)');
+  ok(S.famAmt(null, 'JAM', 'STOP', 300) === L.STOP_MAX && /stop \+16 ticks/.test(S.statText('JAM', 300)) && S.famAmt(null, 'CHILL', 'SLOW', 30) <= (1 - L.SLOW_FLOOR) * 10 + 1e-9 && S.famAmt(null, 'SIGNAL', 'SIGN', 30) === L.SIGN_ADD_MAX, 'R9.5 the caps are enforced and the stat text shows the capped value (' + S.statText('JAM', 300) + ')');
   { const c = S.newRaid(2, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); for (let k = 0; k < L.FAM_CAP; k++) S.give(c, 'A', 'HOT'); let seen = false; for (let p = 0; p < 30; p++) for (let rr = 0; rr < 3; rr++) S.drawOffers(c, p, rr).forEach(o => { if (o.fam === 'HOT') seen = true; });
     ok(!seen, 'R9.5 a family already at its cap (' + L.FAM_CAP + ') is never offered (90 draws)'); }
   { const d = S.newRaid(2, null, { layout: 'RIVER', commander: 'NONE', bonus: [] }); S.give(d, 'A', 'SMOKEBOMB'); S.give(d, 'D', 'DELAY'); S.give(d, 'S', 'MARK'); ok(d.doctrine === null, 'R9.5 no doctrine before every class holds a family');
@@ -349,9 +323,68 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
   // R9.8 node API: the capstone flag at CAP_AT; offers carry the card's own stat only
   { const g = new Game({ seed: 3, layout: 'GRID' }); B8.forEach((b, i) => g.apply({ type: 'place', cls: CYC[i % 4], block: b })); g.apply({ type: 'start' }); S.give(g.s, 'A', 'HOT'); S.give(g.s, 'A', 'FIRENOW'); S.give(g.s, 'A', 'SALVO'); const up = g.state().upgrades.GUNNER.find(w => w.family === 'HOT');
     ok(up && up.picks === L.CAP_AT && up.capstone === S.CAPSTONE.HOT, 'R9.8 the node API flags the capstone at the CAP_AT-th pick (' + L.CAP_AT + ')');
-    ok(g.state().offers.every(o => o.capstoneOnPick === undefined && o.stackAfter === undefined && o.stat === S.statText(o.family, o.strength)), 'R9.8 offers show the card\'s own stat only (no stack result)'); }
+    ok(g.state().offers.every(o => o.capstoneOnPick === undefined && o.stackAfter === undefined && /^adds: /.test(o.stat) && o.step >= 1), 'R9.8 / R10.6 offers show what this pick adds, never the stack result'); }
   // seeded replay with traps
   { const r1 = B.play('Trapper', 5, { layout: 'PLAZA', commander: 'SIEGE' }), r2 = B.play('Trapper', 5, { layout: 'PLAZA', commander: 'SIEGE' }); ok(JSON.stringify(r1) === JSON.stringify(r2), 'R9 seeded replay: a Trapper raid plays the same twice (' + r1.tier + ')'); }
+}
+
+// 17. round 10: every numbered item of MOCKS.md "Mock P round 10" (live levers)
+{ const B = require('./bal.js');
+  // R10.1 each wave plays out fully: no overlap, no carry-over, routed units leave, outposts absorb, 7-10 waves
+  ok(['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); return S.nWaves() >= 7 && S.nWaves() <= 10; }), 'R10.1 7-10 waves a layout (' + ['RIVER', 'GRID', 'PLAZA'].map(l => { S.useLayout(l); return l + ' ' + S.nWaves(); }).join(', ') + '), so 6-9 pauses');
+  let overlap = false, carry = false, routedLeave = true, absorbed = 0, routs = 0, raids = 0;
+  ['RIVER', 'GRID', 'PLAZA'].forEach(l => { for (let sd = 1; sd <= 3; sd++) { const s = S.newRaid(sd, null, { layout: l, commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); raids++; let g = 0;
+    while (s.phase !== 'done' && g++ < 4000) { S.step(s); const live = s.units.filter(u => !u.ghost && !u.out && !u.atSite); if (new Set(live.map(u => u.squad)).size > 1) overlap = true;
+      if (s.phase === 'plan') { if (live.length) carry = true; B.pickBy(s, B.greedyValue); S.begin(s); } }
+    s.units.filter(u => !u.ghost && u.routed && !u.atSite).forEach(u => { routs++; if (!u.out || !u.home) routedLeave = false; }); absorbed += s.units.filter(u => u.tookOutpost && u.out).length; } });
+  ok(!overlap, 'R10.1 waves never overlap: no two waves have live units at once (' + raids + ' bot raids)');
+  ok(!carry, 'R10.1 no carry-over: every pause opens with no live corp unit on the map');
+  ok(routs > 0 && routedLeave, 'R10.1 every routed unit walked home to its entry and left (' + routs + ' routs, none rallied)');
+  ok(absorbed > 0, 'R10.1 a unit that takes an outpost leaves the raid (' + absorbed + ' such units)');
+  // R10.2 ladder pacing: on a no-upgrade board the unburned share stays at 75%+ through wave 1 everywhere, and for about 3 waves on 8+ wave layouts
+  { let w1 = true, w3 = [], ex = []; ['RIVER', 'GRID', 'PLAZA'].forEach(l => { for (let sd = 1; sd <= 6; sd++) { const s = S.newRaid(sd, null, { layout: l, commander: 'NONE', noPicks: true }); B.humanSetup(s); S.startRaid(s);
+      let g = 0; while (s.phase !== 'done' && g++ < 40) { if (s.phase === 'plan') S.skip(s); S.resume(s); } const sh = s.waveEnds; if (sh.length && sh[0] > 0.25) w1 = false; if (!sh.length && s.result && s.result.unburned < 0.75) w1 = false;
+      S.useLayout(l); if (S.nWaves() >= 8 && sh.length >= 3) w3.push(sh[2]); ex.push(l[0] + sd + ':' + sh.slice(0, 3).map(x => Math.round(100 * x)).join('/')); } });
+    const med = w3.sort((a, b) => a - b)[Math.floor(w3.length / 2)];
+    ok(w1, 'R10.2 no-upgrade board: 75%+ of the evidence is still unburned at the end of wave 1 on every layout (burned % after waves 1/2/3: ' + ex.slice(0, 6).join(' ') + ' ...)');
+    ok(w3.length > 0 && med <= 0.25, 'R10.2 on 8+ wave layouts it stays 75%+ unburned for about 3 waves (median burned after wave 3: ' + Math.round(100 * med) + '%)');
+    const tf = S.tierOf(1); ok(tf.key === L.TIERS[0].key && tf.penalties.length === L.TIERS.length, 'R10.2 the ladder starts full: an arrival with 100% unburned sets every penalty (' + tf.penalties.join(', ') + ')'); }
+  // R10.3 no base signs
+  { const s = S.newRaid(2, null, { layout: 'GRID', commander: 'NONE' }); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); ok(L.SIGN_N === 0 && S.signCap(s, 'H1') === 0 && S.setSign(s, 'H1', S.signNodes(s, 'H1')[0], S.ADJ[S.signNodes(s, 'H1')[0]][0].seg) !== '', 'R10.3 with no SIGNAL pick a HACKER has no signs to place');
+    S.give(s, 'S', S.CARD_LIST.find(c => c.fam === 'SIGNAL' && c.rar === 'C').id); ok(S.signCap(s, 'H1') >= 1, 'R10.3 a SIGNAL pick gives it signs (' + S.signCap(s, 'H1') + ')'); }
+  // R10.4 the offer pool
+  { const s = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE' }); const all = S.OPR.every(op => { const p = S.offerPool(s, op).map(o => o.fam); return p.length > 0 && p.every(f => S.FAMILIES[f].cls === op) && S.offerPool(s, op).every(o => o.step === 1); });
+    ok(all, 'R10.4 a fresh raid\'s offer pool per class holds every family of its deck at step 1');
+    const op = 'GUNNER', f0 = S.offerPool(s, op)[0].fam, card = S.CARD_LIST.find(c => c.fam === f0 && c.rar === 'C').id; S.give(s, S.CLASS_TYPE[op], card);
+    const p1 = S.offerPool(s, op); ok(p1.find(o => o.fam === f0).step === 2 && p1.filter(o => o.fam === f0).length === 1, 'R10.4 taking an option removes it from the pool and adds that family\'s next step (' + f0 + ' step 2)');
+    S.give(s, S.CLASS_TYPE[op], card); ok(S.offerPool(s, op).find(o => o.fam === f0).cap === true, 'R10.4 the step-' + L.CAP_AT + ' option is the capstone'); S.give(s, S.CLASS_TYPE[op], card);
+    ok(!S.offerPool(s, op).some(o => o.fam === f0), 'R10.4 after the capstone the family leaves the pool');
+    ok(L.CAP_GUARANTEE && L.CAP_GUARANTEE.half === false && L.CAP_GUARANTEE.last === false && L.DEEPEN === undefined, 'R10.4 the deepen offer is gone; the guaranteed-capstone levers exist and default OFF');
+    const s2 = S.newRaid(4, null, { layout: 'RIVER', commander: 'NONE' }), c2 = S.CARD_LIST.find(c => c.fam === 'HOT' && c.rar === 'C').id; S.give(s2, 'A', c2); S.give(s2, 'A', c2);
+    const off0 = S.drawOffers(s2, S.halfPause(), 0); L.CAP_GUARANTEE.half = true; const off1 = S.drawOffers(s2, S.halfPause(), 0), offL = S.drawOffers(s2, S.lastPause(), 0); L.CAP_GUARANTEE.last = true; const offL2 = S.drawOffers(s2, S.lastPause(), 0); L.CAP_GUARANTEE.half = false; L.CAP_GUARANTEE.last = false;
+    ok(!off0.some(o => o.guaranteed) && off1.some(o => o.guaranteed && o.fam === 'HOT' && o.step === L.CAP_AT) && !offL.some(o => o.guaranteed) && offL2.some(o => o.guaranteed), 'R10.4 with the lever on, the halfway pause (' + (S.halfPause() + 1) + ') / last pause (' + (S.lastPause() + 1) + ') offers the capstone of the deepest held family');
+    let capped = 0, nOff = 0; for (let sd = 1; sd <= 20; sd++) { const t = S.newRaid(sd, null, { layout: 'GRID', commander: 'NONE' }); for (let p = 0; p < 6; p++) { const os = S.drawOffers(t, p, 0); os.forEach(o => { nOff++; if (!o.guaranteed && o.step < L.CAP_AT && !/^adds: ./.test(o.addsText)) capped++; if (o.step > L.FAM_CAP) capped++; }); if (os.length) S.pick(t, os[0].id); } }
+    ok(capped === 0 && nOff > 0, 'R10.6 never an offer whose stat is capped: every offer adds something (' + nOff + ' offers)'); }
+  // R10.5 HUNTER
+  { S.useLayout('RIVER'); const has = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => S.squadKinds(3, i).filter(k => k === 'HUNTER').length);
+    ok(has.every((n, i) => n === (i >= L.HUNTER.from && (i - L.HUNTER.from) % L.HUNTER.every === 0 ? Math.min(L.HUNTER.n, S.squadSize(i) - 1) : 0) || (i >= L.HUNTER.from && (i - L.HUNTER.from) % L.HUNTER.every === 0 && n >= 1)), 'R10.5 HUNTERs are in the wave rules from wave ' + (L.HUNTER.from + 1) + ', every ' + L.HUNTER.every + ' waves (' + has.join(' ') + ')');
+    const a = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [] }), b = S.newRaid(5, S.archetypeDecks('Pyre'), { layout: 'GRID', commander: 'NONE', bonus: [] });
+    ok(JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(i => S.squadKinds(5, i))) === JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(i => S.squadKinds(5, i))) && JSON.stringify(S.spawnPlan(a, 3)) === JSON.stringify(S.spawnPlan(b, 3)), 'R10.5 the hunters (and the whole wave) never read the build: two builds get the same squads');
+    B8.forEach((x, i) => S.place(a, x, CYC[i % 4])); const from = S.entriesAt(a.seed, 2)[0], tg = S.hunterTarget(a, from), d = S.distFrom(a, from);
+    ok(!!tg && a.insts.every(i => S.blockNodes(a.ops[i]).every(n => d[n] >= tg.d)), 'R10.5 a hunter targets the nearest working installation (' + tg.inst + ' at ' + tg.d + ')');
+    const u = { id: 999, type: 'HUNTER', node: tg.node, squad: 3 }; a.squadNext = 3; S.hunt(a, u, tg.inst); S.refresh(a);
+    ok(a.off[tg.inst] && a.hunted[tg.inst] === 2 + L.HUNTER.waves && u.out !== undefined && a.log.some(e => /HUNTER/.test(e.text)), 'R10.5 at the rooftop it switches the installation off for ' + L.HUNTER.waves + ' waves, then leaves (logged)');
+    a.squadNext = 2 + L.HUNTER.waves + 2; a.phase = 'plan'; S.refresh(a); ok(!a.off[tg.inst], 'R10.5 the installation works again after those waves');
+    let drawn = false, offs = 0; for (let sd = 1; sd <= 6 && !drawn; sd++) { const s = S.newRaid(sd, null, { layout: 'RIVER', commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); let g = 0;
+      while (s.phase !== 'done' && g++ < 20) { if (s.phase === 'plan') { if (S.squadRoutes(s).some(r => r.kind === 'HUNTER')) drawn = true; B.pickBy(s, B.greedyValue); } S.resume(s); } offs += s.offTally.hunt; }
+    ok(drawn && offs > 0, 'R10.5 a coming hunter\'s route is drawn at the pause, and hunters switch installations off in bot raids (' + offs + ')'); }
+  // R10.6 fixes
+  { const s = S.newRaid(2, null, { layout: 'RIVER', commander: 'SIEGE' }); ok(/trap freezes on corp units last x0\.5/.test(S.cmdNote(s)), 'R10.6 the SIEGE note reads "' + S.cmdNote(s) + '"');
+    let logged = false; for (let sd = 1; sd <= 6 && !logged; sd++) { const r = S.newRaid(sd, null, { layout: 'RIVER', commander: 'SIEGE' }); B.humanSetup(r); S.startRaid(r); let g = 0; while (r.phase !== 'done' && g++ < 20) { if (r.phase === 'plan') B.pickBy(r, B.greedyValue); S.resume(r); } logged = r.log.some(e => /SIEGE: x0\.5/.test(e.text) && /freezes .* \d+ ticks/.test(e.text)); }
+    ok(logged, 'R10.6 under SIEGE the trap log names the freeze it actually landed (SIEGE: x0.5)'); }
+  // seeded replay of the round 10 structure
+  { let same = true; B.CELLS.forEach(cl => { const r1 = B.play('greedy', 11, { layout: cl.layout, commander: cl.cmd }), r2 = B.play('greedy', 11, { layout: cl.layout, commander: cl.cmd }); if (JSON.stringify(r1) !== JSON.stringify(r2)) same = false; });
+    ok(same, 'R10 seeded replay: a round 10 bot raid plays the same twice in each of the 12 cells'); }
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');

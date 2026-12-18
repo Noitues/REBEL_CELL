@@ -64,13 +64,13 @@
       SMOKE: { BURN: [0, 0.8] },
       DELAY: { COUNT: [1, 0.5] },
       BLAST: { FREEZE: [0, 1.5], COUNT: [0, 0.7] },
-      VIRUS: { SLOW: [1, 1.4, 0.03], LINGER: [0, 1.6], AREA: [1, 0.3] },
+      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 1.6], AREA: [1, 0.3] },
       THERMITE: { BURN: [0, 0.8] },
       SIGNAL: { SIGN: [1, 0.5], AREA: [1, 0.5], STOP: [1, 1] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
       JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], cd: 2 },
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
       WIPE: { BURN: [0, 0.8] },
-      CHILL: { SLOW: [1, 1.4, 0.03], AREA: [1, 0.4], LINGER: [0, 1] },
+      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1] },
       MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
       REWIRE: { RATE: [0, 0.6], AREA: [0, 0.3] },
       SCORCH: { BURN: [0, 0.8] }

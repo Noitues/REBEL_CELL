@@ -42,7 +42,7 @@ class Game {
   state() {
     const s = this.s; S.useLayout(s.layout);
     const live = s.phase === 'plan' || s.phase === 'run';
-    const burn = { evidence: S.evPer(), progress: +S.burnProgress(s).toFixed(3), share: +(S.burnProgress(s) / S.evPer()).toFixed(3), burned: S.scrubbed(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ unburned: x.at, burned: +(1 - x.at).toFixed(2), tier: x.key, penalty: x.text })), finalPushMark: L.PUSH_AT, finalPushEarly: s.pushAt !== null && s.pushAt !== undefined ? s.pushAt : null, waveTicks: S.waveTicks() };
+    const burn = { evidence: S.evPer(), progress: +S.burnProgress(s).toFixed(3), share: +(S.burnProgress(s) / S.evPer()).toFixed(3), burned: S.scrubbed(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ unburned: x.at, burned: +(1 - x.at).toFixed(2), tier: x.key, penalty: x.text })), waves: S.nWaves(), wavesHeld: s.waveEnds.length };
     const lead = live ? S.leadUnit(s) : null;
     const leadText = lead ? { unit: lead.uid, streets: lead.streets, length: lead.len, text: lead.streets + ' street' + (lead.streets === 1 ? '' : 's') + ', ' + lead.len + ' long' } : null;
     const traps = Object.keys(s.traps).sort().map(sg => { const i = S.segInfo(s, sg); return { street: sg, inst: i.inst, kind: i.trap, armed: i.armed, rearmIn: i.rearm }; });
