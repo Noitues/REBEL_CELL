@@ -20879,3 +20879,10 @@ Merged 32991d4b3 plus a page fix (wave track overlapped the burn bar labels); ar
 - **2 Burn pacing:** "Make base burn rate and burn amount such that its 100 percent divided by wave number. An increase in rate means you should win before the final wave wraps. If this becomes too powerful, then set the target at 120 or 150 perecnt which requires a burn rate upgrade or you lose." Reading: the per-wave `burnX` ramp goes; at base each held wave burns exactly 100%/N (N = the layout's wave count), so a no-upgrade board finishes the burn as the last wave ends; burn-rate upgrades finish it sooner. A `BURN_TARGET` lever (1.0 now; 1.2 or 1.5 if upgrades make it too easy) sets how much must burn, so above 1.0 a board needs burn upgrades to get out clean.
 - **3 Smart ceiling: A.** The "under 10% integrity" target is judged on the committed-build bots; smart stays as a reported number.
 - Round 10b spec in MOCKS.md.
+
+### 2026-12-17: Raid: the burn becomes deterrence (designer)
+Designer: "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel. That makes more sense than burn per tick rate." Supersedes the 1/N-per-wave burn of round 10b before it was built. Readings in use (my picks, flagged to the designer):
+- The meter fills only when a corp unit routes (morale 0); each unit is an equal share of the raid's total corp units (fixed at raid start; the corp never reads the build). No time-based burn at all.
+- A unit that takes an outpost escapes undeterred. A unit reaching the site ends the raid.
+- Clean exit the moment the deterred share reaches the target. Base target 100% (every unit); burn-family upgrades now lower the share needed ("-X% needed", floor lever); FORENSICS cuts that reduction 10% per unit on the map.
+- If the last wave ends short of the target, or a unit reaches the site, the tier comes from the share still needed (target minus deterred, over the target), on the same ladder.

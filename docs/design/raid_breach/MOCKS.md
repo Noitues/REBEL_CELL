@@ -644,6 +644,21 @@ Same folder. Rulings in DECISIONS 2026-12-17 ("Mock P round 10 questions: design
    Corp strength is the lever to retune, not the burn share.
 Page: the burn bar shows the per-wave marks (1/N ticks) and the target; legend text updated; README round 10b section.
 
+### Mock P round 10c: deterrence replaces the burn (designer 2026-12-17; supersedes 10b items 1-3)
+Ruling in DECISIONS 2026-12-17 ("Raid: the burn becomes deterrence").
+1. **No time burn.** Remove the tick burn, `burnX`, the layout `clock` and 10b's 1/N share. The meter ("DETER") rises
+   only when a corp unit routes: each unit adds 1 / (total corp units in the raid). Totals are known at raid start from
+   the fixed wave rules (hunters included).
+2. **Target.** Base `DETER_TARGET` 1.0 = every unit. The former burn family's picks lower the share needed (each says
+   "-X% needed"; floor lever `DETER_MIN`); THERMITE-style capstone in the same terms. FORENSICS cuts the reduction 10%
+   per unit on the map (floor 0.2), as before.
+3. **Endings.** Clean exit the moment deterred >= needed. A unit reaching the site, or the last wave ending short, ends
+   the raid with a tier from the share still needed ((needed - deterred) / needed) on the same ladder. Outpost takers
+   leave undeterred.
+4. **Rebalance** to the round 10 targets (archetype bots judge integrity; smart reported only). bal.js also reports how
+   often the clean exit comes before the last wave and the mean deterred share by layout.
+Page: the burn bar becomes the DETER bar with the needed mark and tier marks; legend and README updated.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
