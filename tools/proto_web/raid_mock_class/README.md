@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 12: synergy capstones, 2 relocations a pause, persistent signs, rout cascade, real-pool archetypes; round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -6,11 +6,98 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
-1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
-2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
-3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes; an outpost taker rejoins the final push); CLEAN EXIT the moment the burn reaches the NEEDED mark (92% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+1. Setup: pick a class chip, click rooftops to place the installations (free, as often as you like); click a SAPPER then a street to aim its trap. After Start, placement is committed: each pause relocates at most 2 installations (the count shows under the installations).
+2. Signs come only from SIGNAL picks and build up (each pick +2 or +3, up to 6 a HACKER); placed signs stay between pauses. Click a HACKER that has signs: its reachable junctions are ringed; click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down; a NAV strips every sign it passes (red STRIPPED cross).
+3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; relocate 2 installations; aim and re-sign freely. The GUNNER's AIM and HOT capstones work only on units another class is holding (slowed, frozen, stopped, or on a sign).
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes and leaves the unit total; an outpost taker rejoins the final push; a routed unit running home takes 1.5 morale from each corp unit it passes: the ROUT CASCADE); CLEAN EXIT the moment the burn reaches the NEEDED mark (96% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 12: synergy capstones, committed placement, rout cascade (designer 2026-12-18, DECISIONS "Mock P round 11b sheet (CRITICS_P11): designer answers")
+
+1. **Synergy capstones (1 A).** `SYNERGY_CAPS` ['AIM', 'HOT']: the AIM capstone's crit and the HOT capstone's PANIC land only
+   on a unit another class is holding: stopped or slowed by another class (this tick or the last), frozen by a trap, or it
+   took a false sign this wave (a pin by another GUNNER does not count). The other capstones are not pure damage and stay.
+2. **Committed placement (2 A).** Setup is free; each pause relocates at most `MOVES_PER_PAUSE` 2 installations (Undo gives
+   one back; aims and signs stay free). The page shows "RELOCATIONS: n of 2 left"; node state `relocations {left, perPause}`;
+   `legal()` drops moves at 0; the bots go gunfire-cover first, then their placement style. No pick adds an installation
+   in this mock, so "new installations are placed free" has nothing to act on.
+3. **Offer tilt (3 A).** `OWN_TILT` 4 (was `DUP_TILT` 0): a family you own weighs 5x in its class's draw. **The archetype bots
+   now draft from the real pool** (default decks; they reroll a pause with none of their families): every archetype number
+   below is on a new basis and does not compare with rounds 6-11b (`bal.js` keeps the old decks behind `archDecks`).
+4. **Escaped hunters leave the unit total (4 A)** (logged; `s.unitsTotal` drops by one).
+5. **Early waves (5 A).** `EARLY` {waves 3, n [2, 2, 3], morale [0.12, 0.15, 0.18]}: more, weaker units (morale 1). Measured:
+   n [3, 3, 4] handed out ~8 free routs a raid (random 10%, 20% of greedy's losses in waves 1-3, counter drops 0-19).
+6. **Persistent signs (6 A).** Each SIGNAL pick adds its SIGN piece at its own strength (`FAM.SIGNAL.SIGN` [2, 0.5]: C +2,
+   U/R +3) to every HACKER's signs, at most `SIGN_CAP` 6; placed signs stay up. A NAV strips the sign at each junction it
+   reaches (logged; a red STRIPPED cross; that sign is gone for the raid).
+7. **Rout cascade (idea a).** `CASCADE_MORALE` 1.5: a routed unit running home takes 1.5 morale (no armor) once from each
+   corp unit it passes (same street, same junction, or a junction its street ends at); DISCIPLINED immune; a unit it routs
+   is a CASCADE ROUT (logged, the street flashes CASCADE x n, credited to no class) and runs home too.
+8. **Fix:** an offer that completes a family shows "; CAPSTONE adds: ..." (AIM step 3 hid "always crits").
+9. **Rebalance (levers, `node bal.js 8` probes, D:/rc_tmp/r12/p_*.log):** `BURN_BASE_CUT` 0.08 -> 0.04 (96% with no picks;
+   two capped families 66%); `SPRINT_RES` 0.15 -> 0.05; `DISC_ARMOR` 0.7 -> 0.8 with `UNIT.DISCIPLINED` 11 -> 10; `UNIT.NAV`
+   13 -> 15, `SWEEPER` 12 -> 13, `SPRINTER` 9 -> 11. `BURN_MIN` 0.5 and `DEPTH_CUT` 0.06 / 0.09 kept (designer). With the real
+   pool the archetypes are less pure, so each counter had to bite harder.
+10. **check.js** adds R12.1-R12.8 (242 checks). Page fix: a page-title rename had overwritten the unit and outpost tooltips.
+
+## Round 12 bench (`node bal.js 24`, HEAT 2, 288 raids per bot, real-pool archetypes; log D:/rc_tmp/r12/bal24_final.log)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | depth cuts | no-cut clean | push | clean before the last wave starts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 7% | | | 14 / 5 / 3 | 6.14 | 7/9/19/35/30 | 28/42/30 | 35 / 41 / 38 | 89% | 1.2 | 0% (97) | +1.44 | 29% |
+| greedy | 65% | | | 81 / 63 / 50 | 1.51 | 65/14/11/7/3 | 15/24/62 | 66 / 70 / 62 | 74% | 3.6 | 0% (13) | +1.52 | 37% |
+| rarity-only | 63% | | | 75 / 69 / 45 | 1.65 | 63/13/12/9/3 | 15/23/62 | 73 / 76 / 66 | 81% | 2.6 | 0% (22) | +1.55 | 13% |
+| deepen | 73% | | | 86 / 75 / 58 | 1.27 | 73/8/8/7/3 | 19/27/53 | 65 / 71 / 63 | 73% | 3.8 | 0% (11) | +1.48 | 42% |
+| spread | 52% | | | 61 / 57 / 36 | 2.04 | 52/18/17/9/3 | 12/16/73 | 78 / 80 / 70 | 91% | 1.0 | 25% (102) | +1.60 | 0% |
+| Labyrinth | 56% | 32% (NAV) | 24 | 67 / 61 / 41 | 1.66 | 56/18/17/6/3 | 13/13/73 | 62 / 71 / 60 | 74% | 3.6 | (none) | +1.55 | 40% |
+| Glacier | 59% | 42% (SPRINTER) | 17 | 74 / 55 / 49 | 1.60 | 59/19/13/5/5 | 17/10/73 | 63 / 69 / 61 | 73% | 3.8 | (none) | +1.65 | 42% |
+| Trapper | 61% | 30% (SWEEPER) | 31 | 83 / 60 / 39 | 1.49 | 61/20/10/7/3 | 13/17/70 | 67 / 69 / 59 | 74% | 3.7 | (none) | +1.68 | 42% |
+| Stasis | 61% | 34% (HARDENED) | 27 | 71 / 64 / 50 | 1.31 | 61/20/13/4/2 | 4/22/75 | 63 / 72 / 68 | 74% | 3.7 | (none) | +1.75 | 33% |
+| Terror | 68% | 48% (DISCIPLINED) | 20 | 81 / 72 / 52 | 1.52 | 68/8/11/8/5 | 20/27/53 | 65 / 71 / 60 | 73% | 3.8 | (none) | +1.50 | 44% |
+| no picks | 0% | | | 0 / 0 / 0 | 5.07 | 0/5/66/24/5 | 8/15/77 | 52 / 55 / 51 | 96% | 0.0 | 0% (288) | +1.69 | 0% |
+
+Controls: signs off 62% (signs worth 2 points to greedy), outposts off 61% (outposts cost greedy -3 points).
+
+**Build x commander** (clean %, 72 raids a cell):
+
+| build | LOCKDOWN (HARDENED + DISCIPLINED) | DECOY (NAV + FORENSICS) | OVERWATCH (SPRINTER + NAV) | SIEGE (SWEEPER + SPRINTER) |
+|---|---|---|---|---|
+| greedy | 46 | 69 | 65 | 78 |
+| Labyrinth (NAV) | 49 | **51** | **46** | 79 |
+| Glacier (SPRINTER) | 50 | 69 | **46** | **72** |
+| Trapper (SWEEPER) | 44 | 72 | 65 | **61** |
+| Stasis (HARDENED) | **31** | 79 | 64 | 72 |
+| Terror (DISCIPLINED) | **29** | 76 | 85 | 83 |
+
+Bold = the builds its mix counters: below its other builds by LOCKDOWN 18 points, DECOY 23, OVERWATCH 25, SIEGE 12
+(residuals -14, -13, -12, -6). LOCKDOWN stays the hardest commander (greedy 46%).
+
+**Round 12 reports** (per raid): gunner share of routs / cascade routs / sign-follows / signs stripped / routs in waves 1-3:
+
+| bot | gunner routs | cascade | sign-follows | stripped | early routs |
+|---|---|---|---|---|---|
+| greedy | 65% | 0.50 | 0.5 | 0.2 | 5.5 |
+| rarity-only | 68% | 0.58 | 0.9 | 0.2 | 5.5 |
+| deepen | 65% | 0.50 | 0.4 | 0.1 | 5.5 |
+| Labyrinth | 41% | 0.51 | 4.5 | 1.2 | 5.4 |
+| Glacier | 49% | 0.67 | 0.0 | 0.0 | 5.2 |
+| Trapper | 50% | 0.51 | 0.1 | 0.0 | 5.3 |
+| Stasis | 45% | 1.01 | 0.1 | 0.0 | 5.2 |
+| Terror | 79% | 0.34 | 0.0 | 0.0 | 5.5 |
+
+Frozen board (no relocation after setup) vs 2 a pause: greedy 65 -> 47 (17 points), Labyrinth 56 -> 41 (15), Glacier
+59 -> 30 (30), Trapper 61 -> 35 (25), Stasis 61 -> 40 (22), Terror 68 -> 56 (12); the bots use 10-12 relocations a raid.
+Synergy capstone shots that landed on a held unit: greedy 10%, Terror 8%.
+
+Targets: archetypes within 20 points MET (56-68, spread 12) and in 55-75% MET; random 7% and no-picks 0% MET; greedy losses
+62% in the last third MET; each commander's mix hurts its builds MET. **MISSED:** counter drops over 20 (Labyrinth 24,
+Trapper 31, Stasis 27 met; Terror 20, Glacier 17 not); every archetype beats rarity-only (63%: only Terror does);
+archetype integrity under about 1.0 (1.31-1.66). Causes: with real-pool drafting and OWN_TILT the rarity bot also goes deep
+(2.6 depth cuts), and the generic engine (depth cuts, base shots, placement) carries most of every build's clean rate, so
+the build-specific axis (Glacier's slows above all) is worth few points and its counter takes few away; losses now run to
+deeper tiers (wave 1-3 losses are OPERATIVE LOST, 2-5% of raids). The gunner's share fell for the trap, slow and stop
+builds (41-50%, round 11b 56-88%) but not for greedy (65%) or Terror (79%). Open questions in DECISIONS 2026-12-18
+"Mock P round 12".
 
 ## Round 11b: the designer's lower floor, rebalanced (designer 2026-12-18, DECISIONS "Round 11 questions: designer answers")
 

@@ -20989,3 +20989,27 @@ Fun 5 / 5.5 / 5 (identity and decisions up a point). All three: the gunner routs
 - **6 A:** signs stay between pauses and build up over the raid; NAVs strip the signs they pass.
 - **Idea a (rout cascade): try it.** A routed unit walking home takes morale from corp units it passes (DISCIPLINED immune).
 Round 12 spec in MOCKS.md.
+
+### 2026-12-18: Mock P round 12 (synergy capstones, committed placement, rout cascade)
+Built per MOCKS.md "Mock P round 12" (tools/proto_web/raid_mock_class, README "Round 12"). Agent calls, all levers:
+`SYNERGY_CAPS` AIM + HOT (the only pure-damage gunner capstones; "held" = stopped or slowed by another class this tick or
+the last, trap-frozen, or took a sign this wave; another GUNNER's pin does not count); `MOVES_PER_PAUSE` 2 (aims and signs
+stay free; no pick adds an installation in this mock); `OWN_TILT` 4 (replaces DUP_TILT; archetype bots draft from the default
+decks and reroll for their families); `EARLY` waves 1-3 n [2, 2, 3] at morale x0.12-0.18 ([3, 3, 4] measured too generous);
+`SIGN_CAP` 6 with `FAM.SIGNAL.SIGN` per pick [2, 0.5] (stripped signs are lost for the raid); `CASCADE_MORALE` 1.5 (no armor,
+once per pair, cascade routs credited to no class); rebalance `BURN_BASE_CUT` 0.04, `SPRINT_RES` 0.05, `DISC_ARMOR` 0.8 with
+DISCIPLINED 10, NAV 15, SWEEPER 13, SPRINTER 11. `BURN_MIN` 0.5 and `DEPTH_CUT` 0.06 / 0.09 kept.
+Bench (`node bal.js 24`): archetypes 56-68%, random 7%, no picks 0%, greedy 62% of losses in the last third, every commander
+mix hurts its builds: MET. MISSED: Glacier vs SPRINTER drop 17 and Terror vs DISCIPLINED 20 (others 24-31); only Terror
+beats rarity-only (63%); archetype integrity 1.31-1.66. Gunner rout share: trap / slow / stop builds 41-50% (11b 56-88%),
+greedy 65%, Terror 79%.
+Open questions for the designer:
+- Q1: the real-pool bench flattens builds (rarity-only 63%, deepen 73% beat most archetypes): accept the new basis, or raise
+  OWN_TILT further / give archetype bots more rerolls? (OWN_TILT 6 probe: archetypes +0-3, rarity +4.)
+- Q2: Glacier's slows are worth few points now that only routs burn (its SPRINTER drop stays 15-20 whatever SPRINTER's
+  morale or slow resistance): should slows feed the burn more directly (e.g. more held morale on slowed units), or should
+  Glacier's counter change?
+- Q3: the gunner still lands 65% of greedy's routs and 79% of Terror's; extend the synergy rule to the AIM family's own shot
+  (not just its capstone)?
+- Q4: early waves: a leak in waves 1-3 is OPERATIVE LOST (2-5% of raids for every bot): keep the full ladder there, or
+  soften the first waves' tier?
