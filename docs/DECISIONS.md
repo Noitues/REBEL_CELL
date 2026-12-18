@@ -20931,3 +20931,23 @@ Merged bdb43f8c4; artifact version 1797573207-3f89. BURN_BASE_CUT 0.15 (85% need
 - **6 Placement depth: B.** Free moves stay.
 - **Ideas:** "No new ideas."
 Round 11 spec in MOCKS.md.
+
+### 2026-12-17: Raid mock P round 11 built (agent): burn on depth, commander mixes, outposts feed the push
+- Built to MOCKS.md "Mock P round 11" in `tools/proto_web/raid_mock_class/` (README "Round 11"). The four burn families,
+  the BURN piece and the BURN doctrine are gone; every family's step 2 cuts the burn needed 8% and its capstone 12% more
+  (`DEPTH_CUT`). **Pyre retires** (going deep in any family is the burn build; the deepen bot stands in); step1burn retires.
+- Finished hunters escape uncounted; outpost takers rejoin the final push at their outpost (a final-push taker walks on).
+- Commander mixes (`CMD_MIX`, fixed per commander): LOCKDOWN HARDENED + DISCIPLINED, DECOY NAV + FORENSICS, OVERWATCH
+  SPRINTER + NAV, SIEGE SWEEPER + SPRINTER; `CMD_LEAN` 0.85 of squads led by one of them at `CMD_SHARE` 0.6.
+- Held morale `HELD_MORALE` 0.05 per tick stopped or slowed (no armor, no doctrine).
+- Rebalance: `BURN_MIN` 0.5 -> 0.65, `DISC_ARMOR` 0.75 -> 0.7, SIGNAL / BLAST / FOLLOW-UP / JAM morale trims. Bench (24
+  deals, HEAT 2): archetypes 69-74%, counter drops 21-54, rarity-only 58%, greedy 55%, random 5%, no picks 0%, archetype
+  integrity 0.63-0.88; under each commander the builds its mix counters run 14-24 points below its other builds.
+- Open questions for the designer:
+  - **BURN_MIN 0.65 makes one capped family hit the floor** (85% - 8% - 12% = 65%): a second family's depth cuts buy
+    nothing on the bar (only their own effects). The spec's -8 / -12 were kept; the alternative is smaller cuts with a
+    lower floor (for example -5 / -8 with BURN_MIN 0.55). Default kept: 0.65.
+  - **LOCKDOWN is the hardest commander for every build** (greedy 36% vs 58-64% under the others) because DISCIPLINED
+    counters every build (routs are the only burn). Default kept; a lighter mix (HARDENED + FORENSICS) is the other choice.
+  - **Signs are worth only 3 points to greedy now** (critics measured 25-30 in round 10d): the lower bar leaves slack that
+    signs used to buy. Reported, not tuned.

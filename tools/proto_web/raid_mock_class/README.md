@@ -1,16 +1,91 @@
-# Raid Mock P: Class Installations (round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 10b" (rebuilt as round 10c by the designer's burn-by-routs ruling, DECISIONS 2026-12-17), "Mock P round 10" (and rounds 9, 8, 7, 6); critics `CRITICS_P9.md`; rulings:
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 11" (critics `CRITICS_P10.md`), "Mock P round 10b" (rebuilt as round 10c by the designer's burn-by-routs ruling, DECISIONS 2026-12-17), "Mock P round 10" (and rounds 9, 8, 7, 6); critics `CRITICS_P9.md`; rulings:
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
 2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space) the next wave. Raids are never won: every corp unit you rout, and every hunter that finishes its hunt and leaves, burns 1 / (every unit of the raid) of the evidence; CLEAN EXIT the moment the burn reaches the NEEDED mark (100% minus your burn cuts: only burn upgrades lower it). A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes; an outpost taker rejoins the final push); CLEAN EXIT the moment the burn reaches the NEEDED mark (85% at start; every family's step 2 and capstone lower it). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 11: burn on depth, commander mixes, outposts feed the push (designer 2026-12-17, DECISIONS "Mock P round 10d sheet (CRITICS_P10): designer answers")
+
+1. **Burn on depth (answer 1 A).** The SMOKE / THERMITE / WIPE / SCORCH families (their levers, cards, capstones, the BURN
+   piece and the BURN doctrine) are gone; every class now has three families. Every family's step 2 adds "-8% burn needed"
+   (`DEPTH_CUT.step2`) and its capstone "-12%" more (`DEPTH_CUT.cap`), on top of its own effect; the offer text says so
+   ("adds: ..., -8% burn needed"). The base cut (85% needed) stays. FORENSICS still trims only the upgrade cuts, so it
+   counters any deep build. **Pyre retires**: going deep in any family is the burn build now (the deepen bot stands in
+   for it); the step1burn probe retires with the burn families.
+2. **Hunters count only when routed (answer 2 A).** A HUNTER that finishes its hunt escapes uncounted (logged; `huntEscapes`).
+3. **Outpost takers rejoin the last wave (answer 3 A).** A unit that takes an outpost leaves and comes back in the FINAL
+   PUSH at that outpost (drawn there at the last pause; it stays one of the raid's units, so routing it there burns its
+   share). In the final push itself a taker takes the outpost and walks on. The wave track's last cell reads
+   "W10 PUSH 7 +2"; the node state has `finalPush {size, rejoin, text}`.
+4. **Commander mixes (answer 4 A).** `CMD_MIX`: LOCKDOWN HARDENED + DISCIPLINED, DECOY NAV + FORENSICS, OVERWATCH
+   SPRINTER + NAV, SIEGE SWEEPER + SPRINTER. With chance `CMD_LEAN` 0.85 a squad's majority is one of them (in turn), at
+   `CMD_SHARE` 0.6 of the squad; else the seeded rotation of the other counters. Fixed per commander, never the build.
+   Shown with the commander at setup (card and chip tooltips), in the tray and in the legend; `state().commander.favoredMix`.
+5. **Held units lose a little morale (answer 5 A, "make it very low").** `HELD_MORALE` 0.05 per tick a unit is stopped
+   or slowed (no armor, no doctrine; MARK / OVERWATCH scale it; a slowed SPRINTER loses 15% of it; DISCIPLINED ignores its
+   share). Per raid that is 1-6 morale over ~25 units: time builds still want an attacker.
+6. **Free moves stay (answer 6 B).** Fixes: `state().pause` now equals the log's PAUSE n; picked offers leave the table
+   (page and node state).
+7. **Rebalance (levers).** `BURN_MIN` 0.5 -> 0.65 (with four depth cuts an archetype reached the 50% floor: archetypes ran
+   76-94% clean, most of it before the last wave, and NAV / SPRINTER / SWEEPER barely bit); `DISC_ARMOR` 0.75 -> 0.7
+   (LOCKDOWN leans on DISCIPLINED); `FAM.SIGNAL.MORALE` [2, 1] -> [2.5, 1.2] (Labyrinth); `FAM.BLAST.MORALE` [0, 0.4] ->
+   [0, 0.3] (Trapper); `FAM.FOLLOW-UP / JAM.MORALE` [0.4, 0.2] -> [0.35, 0.17] (Stasis, which gained most from held morale).
+8. **check.js** adds R11.1 (families gone, depth cuts per family, offer text, BURN_MIN, retired bots), R11.2 (finished
+   hunters escape), R11.3 (rejoin, unit total, final-push takers walk on, drawn routes, node state), R11.4 (mix lean
+   82% of led squads, fixed per commander, never the build, page and node state), R11.5 (held morale, DISCIPLINED, seeded
+   replay, lever off) and R11.6 (pause number, offers clear).
+
+## Round 11 bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot; smart 96)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | depth cuts | no-cut clean | push | clean before the last wave starts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 5% | | | 11 / 2 / 2 | 6.41 | 5/7/21/28/38 | 17/41/41 | 30 / 35 / 30 | 80% | 0.8 | 1% (127) | +1.43 | 7% |
+| greedy | 55% | | | 63 / 58 / 45 | 1.33 | 55/24/16/4/0 | 0/9/91 | 63 / 64 / 63 | 69% | 3.0 | 0% (9) | +1.39 | 17% |
+| rarity-only | 58% | | | 73 / 60 / 41 | 1.33 | 58/22/14/5/0 | 0/11/89 | 69 / 68 / 66 | 74% | 1.9 | 17% (24) | +1.33 | 11% |
+| deepen | 63% | | | 69 / 66 / 54 | 1.14 | 63/19/15/3/0 | 0/12/88 | 64 / 65 / 64 | 68% | 3.4 | 0% (2) | +1.34 | 21% |
+| spread | 50% | | | 60 / 65 / 25 | 1.52 | 50/28/18/4/0 | 0/5/95 | 75 / 78 / 72 | 84% | 0.1 | 48% (256) | +1.44 | 0% |
+| Labyrinth | 69% | 48% (NAV) | 21 | 64 / 81 / 63 | 0.75 | 69/20/9/1/0 | 0/4/96 | 64 / 70 / 67 | 67% | 4.2 | (none) | +1.48 | 4% |
+| Glacier | 71% | 35% (SPRINTER) | 35 | 69 / 81 / 63 | 0.65 | 71/21/7/1/0 | 0/6/94 | 66 / 69 / 66 | 67% | 4.2 | (none) | +1.32 | 12% |
+| Trapper | 74% | 28% (SWEEPER) | 46 | 80 / 76 / 66 | 0.63 | 74/18/6/1/0 | 0/8/92 | 66 / 68 / 66 | 67% | 4.2 | (none) | +1.40 | 7% |
+| Stasis | 72% | 18% (HARDENED) | 54 | 75 / 69 / 72 | 0.88 | 72/15/10/1/1 | 0/11/89 | 65 / 66 / 67 | 67% | 4.1 | (none) | +1.69 | 13% |
+| Terror | 74% | 45% (DISCIPLINED) | 30 | 83 / 78 / 61 | 0.72 | 74/16/7/2/0 | 0/15/85 | 66 / 68 / 64 | 67% | 4.2 | (none) | +1.26 | 25% |
+| smart (oracle) | 91% | | | 94 / 91 / 88 | 0.29 | 91/6/1/2/0 | 0/22/78 | 69 / 73 / 73 | 70% | 2.1 | 33% (3) | +1.22 | 21% |
+| no picks | 0% | | | 0 / 0 / 0 | 4.93 | 0/2/65/32/1 | 0/11/89 | 45 / 49 / 47 | 85% | 0 | 0% (288) | +1.61 | 0% |
+
+"depth cuts" = family steps that cut the burn needed (a step 2 or a capstone; four = two families at their capstones);
+"push" = units that took an outpost and rejoined the final push, per raid. Controls: signs off 52% (signs worth 3 points
+to greedy), outposts off 63% (outposts cost greedy 7 points).
+
+**Build x commander** (clean %, neutral rows by commander; 72 raids a cell):
+
+| build | LOCKDOWN (HARDENED + DISCIPLINED) | DECOY (NAV + FORENSICS) | OVERWATCH (SPRINTER + NAV) | SIEGE (SWEEPER + SPRINTER) |
+|---|---|---|---|---|
+| greedy | 36 | 58 | 64 | 63 |
+| Labyrinth (NAV) | 54 | **65** | **67** | 90 |
+| Glacier (SPRINTER) | 67 | 86 | **53** | **78** |
+| Trapper (SWEEPER) | 63 | 78 | 82 | **74** |
+| Stasis (HARDENED) | **35** | 82 | 81 | 90 |
+| Terror (DISCIPLINED) | **40** | 85 | 85 | 88 |
+
+Bold = the builds that commander's mix counters. Under each commander they do worse than its other builds: LOCKDOWN 24
+points, DECOY 17, OVERWATCH 23, SIEGE 14 (two-way residuals, build strength and commander difficulty taken out: -15,
+-11, -12, -9). LOCKDOWN is the hardest commander for every build (greedy 36%): DISCIPLINED hits every build, since routs
+are the only burn.
+
+Targets: archetypes within 20 points MET (69-74, spread 5); every counter drop over 20 MET (21-54); every archetype beats
+rarity-only (58) MET; random 5% and no-picks 0% MET; greedy losses 91% in the last third MET; archetype integrity lost
+0.63-0.88, all under 1.0 MET; each commander's mix hurts the builds it counters MET (above). Smart 91% / 0.29 (reported
+only). Outpost push: +1.3-1.7 units per raid rejoin the final push. Every clean exit comes in the middle of a wave;
+before the last wave even starts: greedy 17%, archetypes 4-25% (Labyrinth 4, Trapper 7, Glacier 12, Stasis 13, Terror
+25), so most clean exits still come in the final push.
 
 ## Round 10e: the burn pick stays optional (designer 2026-12-17, DECISIONS "Burn pick stays optional: base cut")
 
