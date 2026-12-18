@@ -659,6 +659,26 @@ Ruling in DECISIONS 2026-12-17 ("Raid: the burn becomes deterrence").
    often the clean exit comes before the last wave and the mean deterred share by layout.
 Page: the burn bar becomes the DETER bar with the needed mark and tier marks; legend and README updated.
 
+### Mock P round 11: burn on depth, commander mixes, outposts feed the push (designer 2026-12-17)
+Same folder. Rulings in DECISIONS 2026-12-17 ("Mock P round 10d sheet (CRITICS_P10): designer answers").
+1. **Burn on depth.** Remove the SMOKE / THERMITE / WIPE / SCORCH families. Every remaining family's step 2 adds "-8%
+   burn needed" and its capstone "-12%" (levers), on top of its own effect. The base cut (85% needed) stays; FORENSICS
+   still trims only upgrade cuts, so it now counters any deep build. The Pyre archetype retires (or becomes "go deep in
+   one family"); say which in the README.
+2. **Hunters count only when routed.** One that finishes its hunt escapes uncounted, like an outpost taker.
+3. **Outpost takers rejoin the last wave.** Each unit that takes an outpost leaves and comes back in the final wave
+   (drawn there, counted in the raid's units). The page shows the final push growing.
+4. **Commander mixes.** Each of the 4 commanders has a favored counter mix (two counter types, levers) that its waves
+   lean on; shown with the commander at setup and in the legend, so the player can guess which builds should work.
+   The corp still never reads the build.
+5. **Held units lose a little morale.** A unit slowed or stopped loses a very small morale per tick held (lever, low):
+   time builds still want an attacker partner.
+6. Free moves stay. Fixes: `state().pause` matches the log's PAUSE n; offers disappear once picked.
+Targets (`node bal.js 24`, HEAT 2): as round 10e (archetypes within 20 points, each counter drop over 20, every
+archetype beats rarity-only, random and no-picks under 10%, most greedy losses in the last third, archetype integrity
+under 1.0 where possible) plus: a build x commander table where each commander's favored mix visibly hurts the builds it
+counters (and others do better); report the outpost-push size and how often a clean exit comes before the last wave.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

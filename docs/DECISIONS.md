@@ -20921,3 +20921,13 @@ Open questions for the designer (agent picks, all levers):
 
 ### 2026-12-17: Round 10e on the artifact
 Merged bdb43f8c4; artifact version 1797573207-3f89. BURN_BASE_CUT 0.15 (85% needed with no burn pick); burn steps now rise (first pick -2.2%, capstone total -17.5%), so stacking first burn picks is no longer a lock (step1burn bot 33% clean vs greedy 52%). Archetypes 64-76% clean, drops 31-61, integrity 0.57-0.98; no-burn-pick builds 66% clean. CRITICS_P10 item 1 (burn on depth) is partly met by 10e: a burn family's depth now pays; option A would still fold burn into every family.
+
+### 2026-12-17: Mock P round 10d sheet (CRITICS_P10): designer answers
+- **1 Burn on depth: A.** The four burn families go; each family's step 2 and capstone lower the burn needed.
+- **2 Finished hunters: A.** A hunter counts as burned only when routed; one that finishes its hunt escapes (reverses the round 10c answer 1 B).
+- **3 Outposts: A.** Units that take an outpost rejoin the last wave (the final push grows with every lost outpost).
+- **4 Readable opponent: A,** "but just tie it to the commander, which was the point of that. Let it have a favored mix and that allows player some idea of builds that should work against it." Each commander has a favored counter mix its waves lean on; no separate profile.
+- **5 Time builds: A,** "but make it very low. We prefer synergy to pair with an attacker." Held units lose a very small morale per tick held.
+- **6 Placement depth: B.** Free moves stay.
+- **Ideas:** "No new ideas."
+Round 11 spec in MOCKS.md.
