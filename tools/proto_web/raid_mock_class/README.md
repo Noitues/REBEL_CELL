@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 12: synergy capstones, 2 relocations a pause, persistent signs, rout cascade, real-pool archetypes; round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 12b: quieter early waves, sturdier counters, deeper capstones, bots that do not undo their moves; round 12: synergy capstones, 2 relocations a pause, persistent signs, rout cascade, real-pool archetypes; round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -11,6 +11,76 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; relocate 2 installations; aim and re-sign freely. The GUNNER's AIM and HOT capstones work only on units another class is holding (slowed, frozen, stopped, or on a sign).
 4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes and leaves the unit total; an outpost taker rejoins the final push; a routed unit running home takes 1.5 morale from each corp unit it passes: the ROUT CASCADE); CLEAN EXIT the moment the burn reaches the NEEDED mark (96% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 12b: balance pass (designer 2026-12-18, DECISIONS "Round 12 questions: designer answers": 1-4 A)
+
+1. **Targets (1 A).** The "every archetype beats rarity-only" target is dropped; every archetype must beat the spread bot by
+   5+ points. `bal.js` also checks archetype integrity lost (about 1.0 or less, read as <= 1.05) and the operative lost to a
+   wave 1-3 leak (under 1% of raids, all human bots).
+2. **Early waves weaker (4 A; a wave 1-3 leak still sets every penalty).** Early units already sit on the morale floor of 1,
+   and a slower early speed (0.3-0.4 probed) did not stop a leak: every early leak traced was a squad on a street no stopper
+   covered. Two causes, two levers: `EARLY.hunters` false (no HUNTER in waves 1-3: the wave 3 hunter spawned beside the
+   GUNNER it switched off) and `EARLY.lock` false (LOCKDOWN locks no class before wave 4; its rule text says so). `HUNTER.from`
+   3 was probed and dropped (it shifts every later hunter a wave; NAV / SPRINTER drops fell to 0 / 2 at 8 deals).
+3. **Bot fixes (human proxy, what the screen shows).** `botMove`: a bot never moves an installation back to the rooftop it
+   left this pause (round 12's cover rules could spend both relocations on a move and its undo, GUNNER 16 -> 4 -> 16, and
+   leave a wave 2 route bare). The gunfire and stopper cover rules skip installations the screen shows switched off
+   (LOCKDOWN's lock, a hunter). With 2: an operative is lost to a wave 1-3 leak in 0.4% of raids (round 12: 2-5%).
+4. **Counters (2 A, 3 A).** `UNIT.SPRINTER` 11 -> 14 (SPRINT_RES 0.05 and HELD_MORALE 0.05 kept; SPRINT_RES 0 measured no
+   better), `FAM.VIRUS.OVER` / `FAM.CHILL.OVER` 0.065 -> 0.08 (the slow fields' morale, which a SPRINTER takes at 5%): Glacier
+   drops 22. `UNIT.DISCIPLINED` 10 -> 11: Terror drops 23. `UNIT.NAV` 15 -> 18 with `FAM.DELAY.COUNT` [1, 0.3] -> [2, 0.5]
+   (more detour traps; signs untouched): Labyrinth drops 22. Synergy stays on the AIM / HOT capstones.
+5. **Depth over spread.** `STACK_CURVE` capstone step 5 -> 6 ([0.3, 1.6, 6, 11.5, 17.5]; entries past FAM_CAP 3 are unused):
+   deep builds +4-7 points, spread unchanged. `BURN_BASE_CUT` 0.05 / 0.06 probed: within noise, kept 0.04.
+6. **Fix:** `price.js` prices the SIGN piece per pick (each pick adds its own, at most SIGN_CAP: C x1-3 = 2 / 4 / 6 signs).
+7. **check.js** adds R12b.1-R12b.6 (no early hunters, no early lock, the fixed levers held, the counter levers, no undone
+   moves, SIGN priced per pick).
+
+## Round 12b bench (`node bal.js 24`, HEAT 2, 288 raids per bot; log D:/rc_tmp/r12b/bal24_final.log)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | depth cuts | no-cut clean | push | clean before the last wave starts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 8% |  |  | 15 / 4 / 4 | 5.76 | 8/10/23/38/22 | 26/40/34 | 37 / 44 / 41 | 89% | 1.3 | 0% (87) | +1.41 | 27% |
+| greedy | 73% |  |  | 79 / 74 / 65 | 0.97 | 73/13/11/4/0 | 4/23/73 | 66 / 73 / 70 | 73% | 3.7 | 0% (1) | +1.56 | 35% |
+| rarity-only | 64% |  |  | 72 / 72 / 49 | 1.18 | 64/20/11/4/0 | 3/15/83 | 72 / 79 / 75 | 80% | 2.7 | 0% (8) | +1.63 | 14% |
+| deepen | 78% |  |  | 85 / 80 / 68 | 0.69 | 78/12/8/2/0 | 5/17/78 | 66 / 73 / 71 | 72% | 4.0 | 0% (1) | +1.52 | 42% |
+| spread | 50% |  |  | 63 / 53 / 34 | 1.62 | 50/25/20/5/0 | 2/9/89 | 79 / 82 / 78 | 91% | 1.0 | 32% (95) | +1.68 | 0% |
+| Labyrinth | 61% | 39% (NAV) | 22 | 66 / 65 / 54 | 1.20 | 61/23/10/3/2 | 7/10/83 | 60 / 72 / 70 | 73% | 3.7 | 0% (5) | +1.58 | 41% |
+| Glacier | 63% | 42% (SPRINTER) | 22 | 78 / 56 / 55 | 1.05 | 63/24/9/3/1 | 5/11/84 | 64 / 70 / 67 | 71% | 4.0 | 0% (2) | +1.63 | 46% |
+| Trapper | 69% | 41% (SWEEPER) | 28 | 86 / 59 / 60 | 0.89 | 69/20/8/3/0 | 2/12/86 | 66 / 71 / 70 | 72% | 3.8 | 0% (1) | +1.73 | 43% |
+| Stasis | 72% | 41% (HARDENED) | 31 | 85 / 74 / 56 | 0.82 | 72/17/9/2/0 | 1/17/81 | 67 / 74 / 70 | 73% | 3.8 | 0% (1) | +1.73 | 35% |
+| Terror | 74% | 51% (DISCIPLINED) | 23 | 82 / 75 / 65 | 0.89 | 74/13/10/3/0 | 3/24/73 | 66 / 72 / 71 | 72% | 4.0 | 0% (1) | +1.47 | 45% |
+| no picks | 0% |  |  | 0 / 0 / 0 | 4.68 | 0/8/72/20/1 | 2/16/83 | 51 / 57 / 59 | 96% | 0.0 | 0% (288) | +1.78 | 0% |
+
+Controls: signs off 71% (signs worth 2 points to greedy), outposts off 74% (outposts cost greedy 1 point).
+
+**Build x commander** (clean %, 72 raids a cell):
+
+| build | LOCKDOWN (HARDENED + DISCIPLINED) | DECOY (NAV + FORENSICS) | OVERWATCH (SPRINTER + NAV) | SIEGE (SWEEPER + SPRINTER) |
+|---|---|---|---|---|
+| greedy | 49 | 78 | 74 | 90 |
+| Labyrinth (NAV) | 58 | **57** | **43** | 88 |
+| Glacier (SPRINTER) | 50 | 75 | **51** | **76** |
+| Trapper (SWEEPER) | 56 | 69 | 71 | **79** |
+| Stasis (HARDENED) | **44** | 83 | 76 | 83 |
+| Terror (DISCIPLINED) | **40** | 79 | 86 | 90 |
+
+Bold = the builds its mix counters: below its other builds by LOCKDOWN 12 points, DECOY 20, OVERWATCH 31, SIEGE 9
+(residuals -12, -9, -13, -4). LOCKDOWN stays the hardest commander (greedy 49%).
+
+**Early leaks** (human bots, neutral corp): a unit got in during waves 1-3 in 1.0% of raids; an operative lost to one in 0.4%
+(greedy 0.0, rarity 0.3, deepen 0.0, spread 0.3, Labyrinth 1.4, Glacier 0.7, Trapper 0.0, Stasis 0.3, Terror 0.3).
+Frozen board vs 2 relocations a pause: greedy 73 -> 52, Labyrinth 61 -> 51, Glacier 63 -> 43, Trapper 69 -> 41, Stasis
+72 -> 44, Terror 74 -> 56. Gunner share of routs: Labyrinth 41%, Glacier 45%, Trapper 49%, Stasis 44%, greedy 64%, Terror 79%.
+
+Targets: archetypes within 20 points MET (61-74, spread 13; roughly 55-75%); each drops more than 20 vs its counter MET
+(22-31); every archetype beats spread (50%) by 5+ MET (Labyrinth +11); random 8% and no-picks 0% MET; greedy losses 73% in
+the last third MET; each commander's mix hurts its builds MET; early-leak operative loss 0.4% MET. **MISSED:** archetype
+integrity about 1.0 or less: Trapper 0.89, Stasis 0.82, Terror 0.89, Glacier 1.05, **Labyrinth 1.20** (round 12: 1.31-1.66).
+Cause: Labyrinth is the build two commander mixes counter (NAV in DECOY and OVERWATCH: 57% / 43% there), and its axis cannot
+grow with depth under the fixed levers: signs are capped (SIGN_CAP 6) and untouched, so the deeper capstone step lifted every
+other archetype 4-7 points and Labyrinth none; its placement-style variants measured 50-58%. Open question in DECISIONS
+2026-12-18 "Mock P round 12b".
 
 ## Round 12: synergy capstones, committed placement, rout cascade (designer 2026-12-18, DECISIONS "Mock P round 11b sheet (CRITICS_P11): designer answers")
 

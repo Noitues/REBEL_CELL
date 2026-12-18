@@ -10,6 +10,7 @@ const S = require('./class_sim.js'), L = S.LEVERS;
 /** The pieces and price of one family at one rarity and stack size (n same-rarity picks). */
 function priceRow(fam, rar, n) {
   const x = S.effStr(L.STR[rar] * n, n), pieces = S.famPieces(fam, x);
+  if (pieces.SIGN !== undefined) pieces.SIGN = Math.min(L.SIGN_CAP, n * S.famAmt(null, fam, 'SIGN', L.STR[rar])); // round 12b: signs are earned per pick (each pick adds its own SIGN piece at its own strength, at most SIGN_CAP), not at the stack's strength
   const parts = Object.keys(pieces).map(p => ({ piece: p, amount: pieces[p], unit: S.PIECE_UNIT[p], price: L.PRICE[p] || 0, ticks: Math.round((L.PRICE[p] || 0) * pieces[p] * 100) / 100 }));
   const total = Math.round(parts.reduce((a, q) => a + q.ticks, 0) * 100) / 100;
   return { fam, cls: S.FAMILIES[fam].cls, axis: S.FAMILIES[fam].axis, rar, n, x, parts, total };

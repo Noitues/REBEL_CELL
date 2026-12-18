@@ -21019,3 +21019,22 @@ Merged b5b38dcec plus a pause-banner fix (relocations left). Archetypes 56-68% c
 
 ### 2026-12-18: Round 12 questions: designer answers
 "Your defaults." 1 A: accept real-pool drafting; drop the "beats rarity-only" target; builds are judged against the spread bot. 2 A: nudge SPRINTER until it bites Glacier by more than 20 points (held morale stays very low). 3 A: the synergy rule stays on the AIM / HOT capstones only; Terror remains the pure attacker build. 4 A: a wave 1 loss still sets every penalty; early units get weaker so early leaks are rarer. Round 12b balance pass.
+
+### 2026-12-18: Mock P round 12b (balance pass on the round 12 answers)
+Agent calls, all levers (tools/proto_web/raid_mock_class, README "Round 12b"). Targets per 1 A: rarity-only dropped, every
+archetype beats spread by 5+. Early waves (4 A): early units already sit on the morale floor of 1 and a slower early speed did
+not stop leaks (each traced leak was a squad on a street no stopper covered), so `EARLY.hunters` false (no HUNTER in waves 1-3)
+and `EARLY.lock` false (LOCKDOWN locks no class before wave 4; rule text updated); the human bots no longer move an
+installation back to the rooftop it left this pause and their cover rules skip switched-off installations (round 12 could
+spend both relocations on a move and its undo). Counters (2 A, 3 A): SPRINTER 11 -> 14 with VIRUS / CHILL OVER 0.065 -> 0.08,
+DISCIPLINED 10 -> 11, NAV 15 -> 18 with DELAY COUNT [1, 0.3] -> [2, 0.5]; STACK_CURVE capstone step 5 -> 6. Held: BURN_MIN 0.5,
+DEPTH_CUT 0.06 / 0.09, MOVES_PER_PAUSE 2, HELD_MORALE 0.05, SPRINT_RES 0.05, signs, synergy on AIM / HOT only, LOCKDOWN hardest
+(greedy 49%). price.js prices SIGN per pick.
+Bench (`node bal.js 24`): archetypes 61-74% (spread bot 50%), counter drops 22-31, random 8%, no picks 0%, greedy 73% of losses
+in the last third, every commander mix hurts its builds, an operative lost to a wave 1-3 leak in 0.4% of raids (round 12: 2-5%):
+MET. MISSED: archetype integrity lost (Trapper 0.89, Stasis 0.82, Terror 0.89, Glacier 1.05, Labyrinth 1.20; round 12 1.31-1.66).
+Open question for the designer:
+- Q1: Labyrinth's integrity loss stays 1.20: NAV leads two commander mixes (DECOY, OVERWATCH: Labyrinth 57% / 43% there) and
+  its axis does not grow with depth while signs are fixed (SIGN_CAP 6; the deeper capstone step lifted the other archetypes
+  4-7 points and Labyrinth none). Accept 1.2 for the misdirection build, take NAV out of one mix (e.g. OVERWATCH SPRINTER +
+  HARDENED), or let signs grow with depth (a SIGNAL capstone sign or a higher SIGN_CAP)?

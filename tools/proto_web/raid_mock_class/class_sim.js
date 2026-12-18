@@ -36,7 +36,7 @@
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }],
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
     WAVE: { heat: 1, difficulty: 0.45, /* round 10d: 0.5 -> 0.45 */ /* round 10c: 0.6 -> 0.5 (a clean exit now needs the whole raid held) */ /* round 10: 1.45 -> 0.6 (waves play out; the curve is in LAYOUTS) */ minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
-    UNIT: { PATROL: 10, NAV: 15, /* round 12: 13 -> 15, SWEEPER 12 -> 13, SPRINTER 9 -> 11, DISCIPLINED 11 -> 10 (with DISC_ARMOR 0.8): the real-pool archetypes are less pure, so each counter has to bite harder */ /* round 11b: 10 -> 13 (Labyrinth vs NAV dropped only 2 with the lower bar: misdirection buys time, the routs come from its traps and gunners, so the NAV also has to take longer to rout) */ SPRINTER: 11, SWEEPER: 13, HARDENED: 11, DISCIPLINED: 10, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
+    UNIT: { PATROL: 10, NAV: 18, /* round 12b: NAV 15 -> 18, SPRINTER 11 -> 14, DISCIPLINED 10 -> 11 (designer 2 A / 3 A: SPRINTER and DISCIPLINED bite Glacier and Terror by more than 20; NAV keeps Labyrinth's drop over 20 once DELAY lays more detour traps) */ /* round 12: 13 -> 15, SWEEPER 12 -> 13, SPRINTER 9 -> 11, DISCIPLINED 11 -> 10 (with DISC_ARMOR 0.8): the real-pool archetypes are less pure, so each counter has to bite harder */ /* round 11b: 10 -> 13 (Labyrinth vs NAV dropped only 2 with the lower bar: misdirection buys time, the routs come from its traps and gunners, so the NAV also has to take longer to rout) */ SPRINTER: 14, SWEEPER: 13, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.05,    /* round 12: 0.15 -> 0.05 */    // SPRINTER: slows (and, round 10c, the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks counted from the START of its first stop (round 10 fix: a long stop no longer covers the whole window), and again from each later stop it takes
     DISC_ARMOR: 0.8, /* round 12: 0.7 -> 0.8 (base morale 11 -> 10) */ /* round 10c: 0.5 -> 0.6; round 10d: 0.75; round 11: 0.7 (LOCKDOWN leans on DISCIPLINED: greedy 31% under it at 0.75) */     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
@@ -50,7 +50,7 @@
     STOP_GRACE: 0,       // every unit walks this many ticks after a stop ends before it can be stopped again (HARDENED: HARD_IMMUNE)
     STOP_STREET: 12,     // > 0: no unit takes more than this many stop ticks on one street (the budget resets on its next street): the no-endless-stop-lock rule. 0 = off
     ENTRIES_PER: 2,
-    STACK_CURVE: [0.3, 1.6, 5, 9, 14], /* round 10d: [0.4, 1.6, 4, 8] -> [0.3, 1.6, 5, 9] (depth over breadth; FAM_CAP 3 reads the first three) */ // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.2, +2.4, +4, +6): a later pick of a family is worth more than the first, so depth beats breadth
+    STACK_CURVE: [0.3, 1.6, 6, 11.5, 17.5], /* round 12b: the capstone step 5 -> 6 (entries 4-5 are past FAM_CAP 3 and unused; raised to keep the steps growing) (deep builds +4-7 points over spread; every archetype beats spread by 5+, lower integrity loss) */ /* round 10d: [0.4, 1.6, 4, 8] -> [0.3, 1.6, 5, 9] (depth over breadth; FAM_CAP 3 reads the first three) */ // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks. Round 9: rising steps (+1.2, +2.4, +4, +6): a later pick of a family is worth more than the first, so depth beats breadth
     STR_MAX: 45, FAM_CAP: 3, CAP_AT: 3, // effective strength cap; picks of one family on one class (FAM_CAP, never offered past it), the CAP_AT-th is the CAPSTONE. Round 10: the offer pool runs a family "up to its capstone" (FAM_CAP 5 -> 3 = CAP_AT)
     DOCTRINE: { STOP: 1, BREAK: 1.5, SLOW: 1, /* round 11: no BURN doctrine (no burn families) */ TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // round 9 (breadth capstone): holding a family in all 4 classes unlocks the DOCTRINE of the axis with the most picks (ties by AXES order): STOP +1 tick on every stop, BREAK +1.5 morale on every hit, SLOW +10% on every slow, BURN -4% burn needed (round 10c), TRAP +1 trap per SAPPER, MISDIRECT +1 sign per HACKER, SUPPORT allies act x1.1 as fast
     STR: { C: 1, U: 2, R: 3 },
@@ -67,13 +67,13 @@
       'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.35, 0.17], cd: 2 }, // round 11: MORALE [0.4, 0.2] -> [0.35, 0.17] (Stasis led once held units lose morale); round 10e: MORALE [0.3, 0.14] -> [0.4, 0.2] (Stasis was the weakest build with the forced burn pick gone); round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
       HOT: { OVER: [0, 0.12] },
       AIM: { MORALE: [0.5, 1.0], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
-      DELAY: { COUNT: [1, 0.3] }, // round 10d: [1, 0.4] -> [1, 0.3] (the MISDIRECT build leans on its signs, so NAV counters it)
+      DELAY: { COUNT: [2, 0.5] }, /* round 12b: [1, 0.3] -> [2, 0.5] (Labyrinth: signs are capped and fixed, so its detour traps carry the build; +3 points) */ // round 10d: [1, 0.4] -> [1, 0.3] (the MISDIRECT build leans on its signs, so NAV counters it)
       BLAST: { FREEZE: [0, 2.5], COUNT: [0, 0.9], MORALE: [0, 0.3] }, // round 11: MORALE [0, 0.4] -> [0, 0.3] (Trapper led at 76%); round 10d: MORALE = morale each trap freeze also takes (traps rout too: only routs burn)
-      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.065] }, // round 10e: OVER 0.075 -> 0.065 (Glacier led the archetypes with the base cut); round 10c: OVER = morale per tick on the units its field slows
+      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.08] }, /* round 12b: OVER 0.065 -> 0.08 (Glacier: the slow fields' morale, which a SPRINTER takes at SPRINT_RES) */ // round 10e: OVER 0.075 -> 0.065 (Glacier led the archetypes with the base cut); round 10c: OVER = morale per tick on the units its field slows
       SIGNAL: { SIGN: [2, 0.5], /* round 12: SIGN is per pick (signs build up), [1, 0.25] -> [2, 0.5]: C 2, U 3, R 3 */ AREA: [1, 0.3], STOP: [1, 1], MORALE: [2.5, 1.2] }, /* round 10d MORALE [1.2, 0.7] -> [2, 1]; round 11 [2.5, 1.2] (Labyrinth was the weakest build, 4 over rarity-only) */ // STOP = jam ticks on a unit that takes one of its signs (lost signal); round 10c: MORALE = morale it loses there (the burn needs routs)
       JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.35, 0.17], cd: 2 }, // round 11: [0.35, 0.17] (Stasis); round 10e: MORALE [0.3, 0.14] -> [0.4, 0.2] (Stasis); round 10c: MORALE per jam
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
-      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.065] }, // round 10e: OVER 0.075 -> 0.065 (Glacier); round 10c: OVER per tick on the units it slows
+      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.08] }, /* round 12b: OVER 0.065 -> 0.08 (as VIRUS) */ // round 10e: OVER 0.075 -> 0.065 (Glacier); round 10c: OVER per tick on the units it slows
       MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
       REWIRE: { RATE: [0, 0.9], AREA: [0, 0.3] }
     },
@@ -88,7 +88,7 @@
     // ---- round 12 (designer 2026-12-18, DECISIONS "Mock P round 11b sheet (CRITICS_P11): designer answers": 1-6 A and idea a) ----
     SYNERGY_CAPS: ['AIM', 'HOT'], // 1 A synergy capstones: these gunner capstones give their bonus only on a unit another class is holding (stopped or slowed by another class, frozen by a trap, or it took a false sign this wave)
     MOVES_PER_PAUSE: 2,  // 2 A committed placement: place freely at setup; each pause relocates at most this many installations (the page counts them down)
-    EARLY: { waves: 3, n: [2, 2, 3], morale: [0.12, 0.15, 0.18] }, /* measured: n [3, 3, 4] gave ~8 free routs a raid, random 10%, early losses 20% of greedy's and the counter drops 0-19 */ // 5 A: waves 1-3 bring more, weaker units (squad size before HEAT, and the morale multiplier, replace the layout's curve there)
+    EARLY: { waves: 3, n: [2, 2, 3], morale: [0.12, 0.15, 0.18], hunters: false, lock: false }, /* lock false = LOCKDOWN locks no class before wave 4 (a class offline in wave 2 or 3 left the other stoppers unable to cover a 2-3 unit squad); */ /* round 12b (designer 4 A: early units weaker, a wave 1-3 leak still sets every penalty): hunters false = no HUNTER in waves 1-3 (the wave 3 hunter spawned beside the GUNNER it switched off and the early squad walked in: most early leaks once the bots stopped undoing their own moves); later hunters keep their cadence (HUNTER.from 3 shifted every hunter a wave later and measured Labyrinth / Glacier counter drops 0 / 2) */ /* measured: n [3, 3, 4] gave ~8 free routs a raid, random 10%, early losses 20% of greedy's and the counter drops 0-19 */ // 5 A: waves 1-3 bring more, weaker units (squad size before HEAT, and the morale multiplier, replace the layout's curve there)
     SIGN_CAP: 6,         // 6 A persistent signs: signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece (at the pick's own strength) to every HACKER's signs to place, at most SIGN_CAP; a NAV strips the signs it passes (gone for the raid)
     CASCADE_MORALE: 1.5, // idea a ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes on its street (once per pair; no armor; DISCIPLINED immune); a unit it routs walks home too
     // ---- hidden pricing: ticks bought per unit of each piece (per tick, per point, per 10%, per trap, per sign, per 1% less needed). price.js sums them; bal.js --price re-measures them. Never shown to the player.
@@ -374,7 +374,7 @@
     while (out.length < n) out.push('PATROL');
     var kinds = {}; out.forEach(function (x) { kinds[x] = 1; }); if (i + 1 >= W.fromSquad && Object.keys(kinds).length < W.minTypes && n >= W.minTypes) out[out.length - 1] = out[0] === 'PATROL' ? others[0] : 'PATROL';
     // round 10 TOWER HUNTERS: from squad HUNTER.from, every HUNTER.every squads, HUNTER.n of the squad's non-majority units (last first) become HUNTERs
-    var H = L.HUNTER; if (H && H.n > 0 && i >= H.from && (i - H.from) % Math.max(1, H.every) === 0) { var hn = 0; for (k = out.length - 1; k >= 0 && hn < H.n; k--) if (out[k] !== maj || (!W.majority && out.length === 1)) { out[k] = 'HUNTER'; hn++; } }
+    var H = L.HUNTER, EH = L.EARLY && L.EARLY.hunters === false && i < L.EARLY.waves; /* round 12b: no hunter in the early waves */ if (H && H.n > 0 && !EH && i >= H.from && (i - H.from) % Math.max(1, H.every) === 0) { var hn = 0; for (k = out.length - 1; k >= 0 && hn < H.n; k--) if (out[k] !== maj || (!W.majority && out.length === 1)) { out[k] = 'HUNTER'; hn++; } }
     KINDC[key] = out; return out.slice();
   }
   /** The corp briefing (known before the raid): per squad the unit kinds coming. */
@@ -385,7 +385,7 @@
   // ---- commanders and bonus rooftops ----
   var COMMANDERS = ['LOCKDOWN', 'DECOY', 'OVERWATCH', 'SIEGE'];
   var CMD_INFO = {
-    LOCKDOWN: { sticker: 'padlock', rule: 'Each pause one installation class is switched off for the next wave (a different class each pause); a switched-off SAPPER lays nothing new, but its armed traps stay (they do not re-arm while it is off).' },
+    LOCKDOWN: { sticker: 'padlock', rule: 'From wave ' + (lockFirst() + 1) + ', each pause one installation class is switched off for the next wave (a different class each pause); a switched-off SAPPER lays nothing new, but its armed traps stay (they do not re-arm while it is off).' },
     DECOY: { sticker: 'mask', rule: 'Each pause extra credible threats appear beside the real squad: ghost groups drawn exactly like real ones. A ghost vanishes when it reaches its first junction.' },
     OVERWATCH: { sticker: 'rotor', rule: 'A helicopter watches a 2x2-block square; corp units inside take half the stops, walk-backs and morale damage. It moves each pause.' },
     SIEGE: { sticker: 'ram', rule: 'Trap freezes on corp units last x' + L.SIEGE_X + '.' },
@@ -479,11 +479,13 @@
   }
   function doc(s, axis) { return s.doctrine === axis ? L.DOCTRINE[axis] : 0; }
   /** Recompute what each class carries, the commander's rule for this pause, the barricades and the signs that stand. */
+  /** The first pause LOCKDOWN locks a class at: LOCK_FIRST, or (round 12b, EARLY.lock false) not before the wave after the early waves. */
+  function lockFirst() { var E = L.EARLY; return Math.max(L.LOCK_FIRST, E && E.lock === false ? E.waves : 0); }
   function refresh(s) {
     ensure(s); s.ver = ++VERSEQ; rebuild(s); s.off = {}; s.lock = null; s.ow = null;
     var p = curPause(s);
     s.shield = !s.noCombos && comboStreets(s, 'FIREWALL', false).length > 0;
-    if (s.cmd === 'LOCKDOWN' && p >= L.LOCK_FIRST) { s.lock = lockClassAt(s.spinSeed, p); if (!s.shield) s.insts.forEach(function (i) { if (s.ops[i] !== null && s.cls[i] === s.lock) s.off[i] = 1; }); }
+    if (s.cmd === 'LOCKDOWN' && p >= lockFirst()) { s.lock = lockClassAt(s.spinSeed, p); if (!s.shield) s.insts.forEach(function (i) { if (s.ops[i] !== null && s.cls[i] === s.lock) s.off[i] = 1; }); }
     Object.keys(s.hunted || {}).forEach(function (i) { if (p <= s.hunted[i]) s.off[i] = 1; }); // round 10: a hunted installation stays off through wave s.hunted[i]
     if (s.cmd === 'OVERWATCH') s.ow = owSpotAt(s.spinSeed, p);
     s.doctrine = doctrineOf(s);

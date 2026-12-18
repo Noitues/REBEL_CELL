@@ -186,8 +186,8 @@ function trapRig(seed, opts) {
     for (let k = 0; k < 30 && run('raid.phase') !== 'done'; k++) { if (run('raid.phase') === 'plan' && !run('raid.decided')) run("['O1','O2','O3','O4'].some(function (id) { pickOffer(id); return raid.decided; }) || GA.skip(raid)"); run('skipRun()'); }
     ok(run('raid.phase') === 'done' && (els.moment.className === 'win' || els.moment.className === 'lose') && /Whole raid so far/.test(els.recap.innerHTML), 'the raid ends with the moment banner and the recap');
     run('render()'); ok(/Draft/.test(els.draft.innerHTML) && /raidAgain\(/.test(els.draft.innerHTML), 'after the raid the draft offers cards and "Raid again"');
-    run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); run('LV.LOCK_FIRST = 0'); run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")")); run('startClick()'); ok(/OFFLINE THIS WAVE/.test(els.tray.innerHTML), 'LOCKDOWN names the locked class in the tray');
-    run('LV.LOCK_FIRST = ' + BASE.LOCK_FIRST);
+    run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); run('LV.LOCK_FIRST = 0'); run('LV.EARLY.lock = true'); run('newGame()'); run("setLayout('GRID'); setCmd('LOCKDOWN')"); B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")")); run('startClick()'); ok(/OFFLINE THIS WAVE/.test(els.tray.innerHTML), 'LOCKDOWN names the locked class in the tray');
+    run('LV.LOCK_FIRST = ' + BASE.LOCK_FIRST); run('LV.EARLY.lock = ' + BASE.EARLY.lock);
     run('newGame()'); run("setLayout('RIVER'); setCmd('DECOY')"); clickAll(); B8.forEach((b, i) => run("pickType('" + CYC[i % 4] + "'); blockClick(" + b + ")")); run('startClick()'); clickAll(); run("pickOffer('O1')"); run('skipRun()'); clickAll(); clickAll();
     ok(clicked >= 15, 'clicked every handler on the page without an exception (' + clicked + ' distinct clicks)');
   } catch (e) { err = e; console.log(e.stack); }
@@ -373,7 +373,8 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
     ok(capped === 0 && nOff > 0, 'R10.6 never an offer whose stat is capped: every offer adds something (' + nOff + ' offers)'); }
   // R10.5 HUNTER
   { S.useLayout('RIVER'); const has = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => S.squadKinds(3, i).filter(k => k === 'HUNTER').length);
-    ok(has.every((n, i) => n === (i >= L.HUNTER.from && (i - L.HUNTER.from) % L.HUNTER.every === 0 ? Math.min(L.HUNTER.n, S.squadSize(i) - 1) : 0) || (i >= L.HUNTER.from && (i - L.HUNTER.from) % L.HUNTER.every === 0 && n >= 1)), 'R10.5 HUNTERs are in the wave rules from wave ' + (L.HUNTER.from + 1) + ', every ' + L.HUNTER.every + ' waves (' + has.join(' ') + ')');
+    const hOn = i => i >= L.HUNTER.from && (i - L.HUNTER.from) % L.HUNTER.every === 0 && !(L.EARLY && L.EARLY.hunters === false && i < L.EARLY.waves); // round 12b: no hunter in the early waves
+    ok(has.every((n, i) => n === (hOn(i) ? Math.min(L.HUNTER.n, S.squadSize(i) - 1) : 0) || (hOn(i) && n >= 1)) && has.slice(0, L.EARLY.waves).every(n => n === 0), 'R10.5 / R12b.1 HUNTERs are in the wave rules from wave ' + (L.HUNTER.from + 1) + ', every ' + L.HUNTER.every + ' waves, none in the early waves 1-' + L.EARLY.waves + ' (' + has.join(' ') + ')');
     const a = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [] }), b = S.newRaid(5, S.archetypeDecks('Terror'), { layout: 'GRID', commander: 'NONE', bonus: [] });
     ok(JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(i => S.squadKinds(5, i))) === JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].map(i => S.squadKinds(5, i))) && JSON.stringify(S.spawnPlan(a, 3)) === JSON.stringify(S.spawnPlan(b, 3)), 'R10.5 the hunters (and the whole wave) never read the build: two builds get the same squads');
     B8.forEach((x, i) => S.place(a, x, CYC[i % 4])); const from = S.entriesAt(a.seed, 2)[0], tg = S.hunterTarget(a, from), d = S.distFrom(a, from);
@@ -495,6 +496,23 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
       ok(b.routed && s.burned === b0 + 1 && s.cascadeRouts === 1 && s.log.some(x => /CASCADE ROUT/.test(x.text)) && Object.keys(s.cascadeAt).length > 0 && S.OPR.every(c => s.rep[c].routs === 0), 'R12.7 a cascade rout burns, is logged and drawn (cascadeAt), and is credited to no class');
       const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'); ok(/CASCADE x/.test(html) && /Rout cascade/.test(html) && /Synergy capstones/.test(html) && /Relocations/.test(html), 'R12.7 the page draws CASCADE and the legend covers relocations, synergy capstones and the cascade');
       const r1 = B2.play('Terror', 6, { layout: 'PLAZA', commander: 'SIEGE' }), r2 = B2.play('Terror', 6, { layout: 'PLAZA', commander: 'SIEGE' }); ok(JSON.stringify(r1) === JSON.stringify(r2), 'R12 seeded replay: a round 12 bot raid (cascade ' + r1.cascade + ', relocations ' + r1.moves + ', escaped hunters ' + r1.escapes + ') plays the same twice'); }
+  }
+  // ---- round 12b (designer 2026-12-18, DECISIONS "Round 12 questions: designer answers") ----
+  { const B3 = require('./bal.js'), P = require('./price.js');
+    // R12b.1 (above, R10.5): no HUNTER in the early waves. R12b.2 LOCKDOWN locks no class in the early waves (EARLY.lock false), and from LOCK_FIRST with it on
+    const locks = on => { const keep = L.EARLY.lock; L.EARLY.lock = on; const s = started(2, B8, undefined, { layout: 'GRID', commander: 'LOCKDOWN' }), out = []; for (let k = 0; k < 20 && s.phase !== 'done'; k++) { if (s.phase === 'plan') { out[s.squadNext] = s.lock; S.skip(s); } S.resume(s); } L.EARLY.lock = keep; return out; };
+    const l0 = locks(false), l1 = locks(true);
+    ok(l0.slice(0, L.EARLY.waves).every(x => !x) && l0.slice(L.EARLY.waves).some(x => !!x) && l1.slice(L.LOCK_FIRST, L.EARLY.waves).every(x => !!x) && /From wave 4/.test(S.CMD_INFO.LOCKDOWN.rule), 'R12b.2 LOCKDOWN locks no class before wave ' + (L.EARLY.waves + 1) + ' (' + l0.map(x => x || '-').join(' ') + '; with EARLY.lock on: ' + l1.map(x => x || '-').join(' ') + ')');
+    // R12b.3 the levers the designer fixed are held
+    ok(L.BURN_MIN === 0.5 && L.DEPTH_CUT.step2 === 0.06 && L.DEPTH_CUT.cap === 0.09 && L.MOVES_PER_PAUSE === 2 && L.HELD_MORALE === 0.05 && L.SIGN_CAP === 6 && JSON.stringify(L.FAM.SIGNAL.SIGN) === '[2,0.5]' && JSON.stringify(L.SYNERGY_CAPS) === '["AIM","HOT"]' && L.CMD_MORALE.LOCKDOWN < 1, 'R12b.3 the fixed levers hold: BURN_MIN 0.5, DEPTH_CUT 0.06 / 0.09, 2 relocations a pause, HELD_MORALE 0.05, signs untouched, synergy on AIM / HOT only');
+    // R12b.4 the counters of the two answers bite: SPRINTER and DISCIPLINED sturdier than round 12 (11, 10), the slow fields' morale up
+    ok(L.UNIT.SPRINTER > 11 && L.UNIT.DISCIPLINED > 10 && L.FAM.VIRUS.OVER[1] > 0.065 && L.FAM.CHILL.OVER[1] > 0.065 && L.SPRINT_RES === 0.05, 'R12b.4 SPRINTER ' + L.UNIT.SPRINTER + ', DISCIPLINED ' + L.UNIT.DISCIPLINED + ', slow-field morale ' + L.FAM.CHILL.OVER[1] + ' a tick (a SPRINTER takes ' + L.SPRINT_RES + ' of it)');
+    // R12b.5 a human bot never moves an installation back to the rooftop it left this pause
+    { const s = started(2, B8, undefined, { layout: 'GRID', commander: 'NONE' }); go(s); for (let k = 0; k < 10 && s.phase !== 'plan'; k++) S.step(s); while (s.phase === 'run') S.step(s);
+      const i = s.insts.find(x => s.cls[x] === 'GUNNER'), from = s.ops[i], to = S.BLOCKSEGS.map((_, b) => b).find(b => S.validBlock(b) && !Object.keys(s.ops).some(k => s.ops[k] === b));
+      const e1 = B3.botMove(s, i, to), e2 = B3.botMove(s, i, from); ok(s.phase === 'plan' && e1 === '' && e2 === 'back' && s.ops[i] === to, 'R12b.5 the bots never undo their own relocation (' + s.phase + ': ' + from + ' -> ' + to + ', back refused: ' + e2 + ')'); }
+    // R12b.6 price.js prices the SIGN piece per pick (each pick adds its own, at most SIGN_CAP)
+    ok(['C', 'U', 'R'].every(r => [1, 2, 3].every(n => { const q = P.priceRow('SIGNAL', r, n).parts.find(x => x.piece === 'SIGN'); return q && q.amount === Math.min(L.SIGN_CAP, n * S.famAmt(null, 'SIGNAL', 'SIGN', L.STR[r])); })), 'R12b.6 price.js prices SIGN per pick: C x1..3 ' + [1, 2, 3].map(n => P.priceRow('SIGNAL', 'C', n).parts.find(x => x.piece === 'SIGN').amount).join(' / ') + ' signs');
   }
   // seeded replay of the round 10 structure
   { let same = true; B.CELLS.forEach(cl => { const r1 = B.play('greedy', 11, { layout: cl.layout, commander: cl.cmd }), r2 = B.play('greedy', 11, { layout: cl.layout, commander: cl.cmd }); if (JSON.stringify(r1) !== JSON.stringify(r2)) same = false; });
