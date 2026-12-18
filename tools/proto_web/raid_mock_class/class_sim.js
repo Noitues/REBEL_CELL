@@ -1,3 +1,4 @@
+// Mock P round 10e (designer 2026-12-17: "Raids should be punishing, but I guess forcing a choice is not a choice."): every board has a base cut (BURN_BASE_CUT 0.15: no burn picks = 85% needed; FORENSICS trims only the upgrade cuts); burn family steps flatter (a small first step, bigger later steps).
 // Mock P round 10c (designer 2026-12-17): "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel." No time burn: the BURN meter rises only when a corp unit routs (1 / every unit of the raid, known at raid start); BURN_TARGET (1.0 = every unit) minus the burn cuts ("-X% burn needed", FORENSICS trims them) is the share needed; a CLEAN EXIT the moment it is reached; an arrival or the last wave ending short sets the tier from the share still needed.
 // Mock P round 10 (designer 2026-12-17): "We should just let each wave fully play out (either return to base due to morale loss or reach the target/outpost), and only pause between." A wave runs until every unit of it has routed home (it walks back to its entry and leaves for good; no rally), taken an outpost (then leaves) or reached the site (the raid ends; the unburned share sets the tier); the next wave starts after the pause. No base signs (SIGNAL gives them). The OFFER POOL replaces the deepen offer. TOWER HUNTERS join the wave rules.
 // Mock P round 9 (designer 2026-12-17): every effect only adds to a number, multiplies a number or adds an effect; walls are gone (the SAPPER lays TRAPS that freeze the first unit to cross, then re-arm); signs are the maze (only the NAV itself ignores them); outposts are nearer the site than any entry and spawn a growing share of later squads; depth beats breadth (rising stack steps, raised caps, DOCTRINES for breadth); OUTCOME TIERS replace winning (raids are never won: you leave clean or pay); HEAT 1-4 scales the corp.
@@ -12,6 +13,7 @@
     EVIDENCE: 10,        // integrity scale: integrity lost = the share still needed x EVIDENCE (rounded up)
     // round 10c EVIDENCE BURN by routs (designer 2026-12-17: "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce the number needed to repel."): no time burn. The BURN meter rises only when a corp unit routs (morale 0): each adds 1 / (every real unit of the raid, known at raid start from the wave rules). A CLEAN EXIT the moment the deterred share reaches the share needed.
     BURN_TARGET: 1.0,   // the share of the raid's units to rout at base (1.0 = every unit). The burn families (SMOKE, THERMITE, WIPE, SCORCH), their capstones and the doctrine cut it (round 10d: no FIXER base cut) ("-X% burn needed")
+    BURN_BASE_CUT: 0.15, // round 10e (designer 2026-12-17 "forcing a choice isn't a choice"): every board starts with this cut to the share needed (a board with no burn picks needs BURN_TARGET - 0.15 = 85%); FORENSICS never trims it (it trims only the upgrade cuts)
     BURN_MIN: 0.5,      // the share needed never drops under this (round 10d: 0.4 -> 0.5)
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: { // round 10: each wave plays out fully (no wave ticks: the next wave starts after the pause). Waves per layout = the curves' length (RIVER 10, GRID 8, PLAZA 7). Per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
@@ -37,8 +39,8 @@
     SPRINT_RES: 0.15,    // SPRINTER: slows (and, round 10c, the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks counted from the START of its first stop (round 10 fix: a long stop no longer covers the whole window), and again from each later stop it takes
     DISC_ARMOR: 0.75, /* round 10c: 0.5 -> 0.6; round 10d: 0.75 */     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
-    FORENSICS_CUT: 0.2, /* round 10c: 0.3 -> 0.2 per unit; it counts every FORENSICS not routed (0.1 measured a 6-point counter drop) */  // FORENSICS: each one not routed (on the map, or gone unrouted) cuts the burn cuts (the -X% burn needed) by this share: x (1 - 0.2 per FORENSICS) (designer 2026-12-17; round 10c)
-    FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the burn cuts below this share
+    FORENSICS_CUT: 0.6, /* round 10e: 0.2 -> 0.6 (the base cut is never trimmed: 0.2 left Pyre unhurt, -4 vs FORENSICS; with the flatter burn steps 0.5 measured an 18-point drop, 0.6 with FORENSICS_MIN 0.1 a 32-point drop) */ /* round 10c: 0.3 -> 0.2 per unit; it counts every FORENSICS not routed (0.1 measured a 6-point counter drop) */  // FORENSICS: each one not routed (on the map, or gone unrouted) cuts the burn cuts (the -X% burn needed) by this share: x (1 - 0.2 per FORENSICS) (designer 2026-12-17; round 10c)
+    FORENSICS_MIN: 0.1,  // round 10e: 0.2 -> 0.1. The FORENSICS cut never takes the burn cuts below this share
     REV_MAX: 9,          // a walk-back (HAYWIRE) never lasts more than this many ticks
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
     SLOW_FLOOR: 0.2,     // slows never take a unit under this share of its speed (round 9: 0.3 -> 0.2, caps raised)
@@ -61,22 +63,22 @@
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks.
     // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN -1% burn needed (round 10c burn: a cut to the share of the raid's units that must rout)
     FAM: { // round 9: small first-pick intercepts, steeper slopes: with the rising STACK_CURVE a later pick of a family is worth more than the first
-      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.3, 0.14], cd: 2 }, // round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
+      'FOLLOW-UP': { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.4, 0.2], cd: 2 }, // round 10e: MORALE [0.3, 0.14] -> [0.4, 0.2] (Stasis was the weakest build with the forced burn pick gone); round 10c: MORALE = morale each of its stops also takes (a stalled unit loses heart: the burn needs routs)
       HOT: { OVER: [0, 0.12] },
       AIM: { MORALE: [0.5, 1.0], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
-      SMOKE: { BURN: [15, 0.5] /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
+      SMOKE: { BURN: [1.5, 2.4] /* round 10e: [15, 0.5] -> [1.5, 2.4] (flatter: a small first step, bigger later steps; the base cut buys the outpost slack) */ /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
       DELAY: { COUNT: [1, 0.3] }, // round 10d: [1, 0.4] -> [1, 0.3] (the MISDIRECT build leans on its signs, so NAV counters it)
       BLAST: { FREEZE: [0, 2.5], COUNT: [0, 0.9], MORALE: [0, 0.4] }, // round 10d: MORALE = morale each trap freeze also takes (traps rout too: only routs burn)
-      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.075] }, // round 10c: OVER = morale per tick on the units its field slows
-      THERMITE: { BURN: [15, 0.5] /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
+      VIRUS: { SLOW: [0.2, 1.2, 0.03], LINGER: [0, 2.2], AREA: [1, 0.3], OVER: [0, 0.065] }, // round 10e: OVER 0.075 -> 0.065 (Glacier led the archetypes with the base cut); round 10c: OVER = morale per tick on the units its field slows
+      THERMITE: { BURN: [1.5, 2.4] /* round 10e: [15, 0.5] -> [1.5, 2.4] (flatter: a small first step, bigger later steps; the base cut buys the outpost slack) */ /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
       SIGNAL: { SIGN: [1, 0.25], AREA: [1, 0.3], STOP: [1, 1], MORALE: [2, 1] }, /* round 10d MORALE [1.2, 0.7] -> [2, 1] */ // STOP = jam ticks on a unit that takes one of its signs (lost signal); round 10c: MORALE = morale it loses there (the burn needs routs)
-      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.3, 0.14], cd: 2 }, // round 10c: MORALE per jam
+      JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], MORALE: [0.4, 0.2], cd: 2 }, // round 10e: MORALE [0.3, 0.14] -> [0.4, 0.2] (Stasis); round 10c: MORALE per jam
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
-      WIPE: { BURN: [15, 0.5] /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
-      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.075] }, // round 10c: OVER per tick on the units it slows
+      WIPE: { BURN: [1.5, 2.4] /* round 10e: [15, 0.5] -> [1.5, 2.4] (flatter: a small first step, bigger later steps; the base cut buys the outpost slack) */ /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ },
+      CHILL: { SLOW: [0.2, 1.2, 0.03], AREA: [1, 0.4], LINGER: [0, 1.6], OVER: [0, 0.065] }, // round 10e: OVER 0.075 -> 0.065 (Glacier); round 10c: OVER per tick on the units it slows
       MARK: { VULN: [0.5, 0.6], AREA: [0, 0.3] },
       REWIRE: { RATE: [0, 0.9], AREA: [0, 0.3] },
-      SCORCH: { BURN: [15, 0.5] /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ }
+      SCORCH: { BURN: [1.5, 2.4] /* round 10e: [15, 0.5] -> [1.5, 2.4] (flatter: a small first step, bigger later steps; the base cut buys the outpost slack) */ /* round 10d: [0, 1.6] -> [15, 0.5] (no FIXER base cut: one pick buys the slack the outposts take) */ }
     },
     // ---- capstones (the CAP_AT-th pick of a family adds one effect to the class's base action): their numbers
     CAP: { HOT_OVER: 0.6, HOT_T: 3, AIM_CRIT: 2, SMOKE_CUT: 0.04, VIRUS_T: 6, THERMITE_CUT: 0.04, SIGNAL_STOP: 4, HAY_REV: 3, WIPE_CUT: 0.04, REWIRE_REARM: 3, MARK_AREA: 1, CHILL_AREA: 1, SCORCH_CUT: 0.04 } /* round 10d: the four burn capstones -5% -> -4% burn needed more (SCORCH's x3 on the FIXER base cut is gone with that cut) */,
@@ -884,8 +886,10 @@
     if (doc(s, 'BURN')) out.DOCTRINE = doc(s, 'BURN');
     return out;
   }
-  /** The share of the raid's units that must rout for a CLEAN EXIT: BURN_TARGET minus the cuts (x the FORENSICS cut), never under BURN_MIN. */
-  function neededShare(s) { var c = burnCuts(s), t = 0; Object.keys(c).forEach(function (k) { t += c[k]; }); return Math.max(L.BURN_MIN, L.BURN_TARGET - t * forensicsMult(s)); }
+  /** The share of the raid's units that must rout for a CLEAN EXIT: BURN_TARGET minus the base cut (round 10e) minus the upgrade cuts (x the FORENSICS cut), never under BURN_MIN. */
+  function neededShare(s) { var c = burnCuts(s), t = 0; Object.keys(c).forEach(function (k) { t += c[k]; }); return Math.max(L.BURN_MIN, baseNeeded() - t * forensicsMult(s)); }
+  /** Round 10e: the share needed on a board with no burn picks: BURN_TARGET minus the base cut every board has (FORENSICS never trims it). */
+  function baseNeeded() { return L.BURN_TARGET - (L.BURN_BASE_CUT || 0); }
   /** The share still needed, of the needed share (0 = clean): it sets the tier. */
   function shortShare(s) { var n = neededShare(s); return Math.max(0, n - burnShare(s)) / n; }
   function burnReached(s) { return burnShare(s) >= neededShare(s) - 1e-9; }
@@ -1051,7 +1055,7 @@
     CAPSTONE: CAPSTONE, PIECES: PIECES, PIECE_UNIT: PIECE_UNIT, ARCHETYPES: ARCHETYPES, ARCH_ORDER: ARCH_ORDER, BASE_BLURB: BASE_BLURB,
     SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, BRIDGES: BRIDGES,
     LAYOUT_NAMES: LAYOUT_NAMES, LAYOUT_DEFS: LAYOUT_DEFS, COMMANDERS: COMMANDERS, CMD_INFO: CMD_INFO, BONUS_INFO: BONUS_INFO, NOS: NOS, RANK: RANK,
-    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, burnShare: burnShare, neededShare: neededShare, shortShare: shortShare, burnReached: burnReached, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
+    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, burnShare: burnShare, neededShare: neededShare, baseNeeded: baseNeeded, shortShare: shortShare, burnReached: burnReached, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
     curPause: curPause, squadKinds: squadKinds, briefing: briefing, unitMorale: unitMorale, squadSize: squadSize, speedOf: speedOf,
     famAmt: famAmt, famPieces: famPieces, priceOf: priceOf, famCd: famCd, statText: statText, stackAfter: stackAfter, effStr: effStr, archetypeDecks: archetypeDecks, famOf: famOf, capOf: capOf,
     totalLevels: totalLevels, starterDecks: starterDecks, fullDecks: fullDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move,

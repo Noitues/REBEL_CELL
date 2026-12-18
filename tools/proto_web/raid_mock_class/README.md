@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -11,6 +11,58 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
 4. Run (Space) the next wave. Raids are never won: every corp unit you rout, and every hunter that finishes its hunt and leaves, burns 1 / (every unit of the raid) of the evidence; CLEAN EXIT the moment the burn reaches the NEEDED mark (100% minus your burn cuts: only burn upgrades lower it). A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 10e: the burn pick stays optional (designer 2026-12-17, DECISIONS "Burn pick stays optional: base cut")
+
+Designer: "Raids should be punishing, but I guess forcing a choice isn't a choice."
+
+1. **A base cut on every board.** New lever `BURN_BASE_CUT` 0.15: a board with no burn picks needs 85% (`BURN_TARGET`
+   1.0 - 0.15) of the raid's units routed or hunted out. FORENSICS never trims the base cut; it trims only the upgrade cuts
+   (burn families, capstones, doctrine). The page shows it plainly: the bar mark reads "BURN NEEDED 85%" at start, the setup
+   banner says "burn needed 85% (no burn pick needed: burn upgrades lower it more)", and the help and the legend give the
+   start share and the base cut. The node state adds `burn.baseNeeded` and `burn.baseCut`.
+2. **No forced burn pick in the bench bots.** The round 10d `ARCH_BURN` / `GREEDY_BURN` / `BURN_WANT` flags are gone. The
+   archetype and greedy bots value a burn offer only as their own weights say (Pyre's families are all burn, so Pyre still
+   takes them; the other archetypes still score an off-family burn pick 3 below their other off-family picks).
+3. **Flatter burn steps (critic round 10d: four step-1 burns were near a lock).** Burn families `FAM.SMOKE / THERMITE /
+   WIPE / SCORCH.BURN` [15, 0.5] -> [1.5, 2.4]: at C a first pick is -2.2%, the second adds -3.1%, the third -8.2% (plus
+   the -4% capstone). One family to its capstone (-17.5%) beats four first picks across the families (-8.9%). New probe bot
+   **step1burn** takes the first pick of every burn family it is offered, else plays greedy: 33% clean vs greedy 52%.
+4. **Rebalance (levers).** `FORENSICS_CUT` 0.2 -> 0.6 and `FORENSICS_MIN` 0.2 -> 0.1. The base cut is never trimmed and
+   the burn cuts come later in a stack, so at 0.2 Pyre lost nothing to FORENSICS (-4); 0.5 gave 18 and 0.6 gives 32.
+   `FAM.FOLLOW-UP / JAM.MORALE` [0.3, 0.14] -> [0.4, 0.2]: Stasis was the weakest build and had the worst integrity
+   (1.28) once the forced burn pick was gone. `FAM.CHILL / VIRUS.OVER` 0.075 -> 0.065: Glacier led at 78%.
+5. **Base cut value.** Measured at 12 deals per cell: 10% gave archetypes 37-65% (Stasis 37%, integrity 1.65); 20% gave
+   archetypes 63-83% with Pyre's counter drop only 13 and rarity-only 55%. 15% is the one value where every target can be
+   met with small family trims, and where most clean exits still come in the last wave (punishing raids).
+6. **check.js** adds R10e.1 (85% with no picks; FORENSICS trims only the upgrade cuts; the page shows the base cut),
+   R10e.2 (no bench bot is forced to a burn pick) and R10e.3 (burn steps rise; depth beats four first picks). R10.1 now
+   accepts a routed unit that is still walking home when the raid ends mid-wave (clean exits mid-wave are common now).
+
+## Round 10e bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot; smart 96)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | burn picks | no-burn-pick clean |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 1% | | | 1 / 1 / 1 | 6.52 | 1/6/27/31/34 | 20/47/33 | 27 / 39 / 31 | 82% | 1.1 | 0% (80) |
+| greedy | 52% | | | 47 / 60 / 49 | 1.50 | 52/28/16/4/0 | 1/13/86 | 68 / 72 / 70 | 78% | 1.5 | 52% (95) |
+| rarity-only | 47% | | | 46 / 49 / 45 | 1.58 | 47/31/18/4/0 | 1/10/90 | 69 / 70 / 70 | 79% | 1.8 | 31% (29) |
+| step1burn | 33% | | | 34 / 31 / 32 | 2.03 | 33/37/25/5/0 | 1/13/86 | 58 / 62 / 61 | 72% | 4.1 | 0% (1) |
+| Labyrinth | 67% | 36% (NAV) | 31 | 64 / 78 / 58 | 0.85 | 67/22/10/2/0 | 0/5/95 | 80 / 82 / 80 | 84% | 0.2 | 66% (240) |
+| Glacier | 66% | 26% (SPRINTER) | 40 | 67 / 77 / 54 | 0.77 | 66/26/6/1/0 | 0/4/96 | 80 / 83 / 81 | 85% | 0.1 | 66% (265) |
+| Trapper | 76% | 27% (SWEEPER) | 49 | 84 / 86 / 56 | 0.57 | 76/18/6/1/0 | 0/3/97 | 83 / 84 / 82 | 85% | 0.1 | 75% (265) |
+| Stasis | 68% | 7% (HARDENED) | 61 | 55 / 81 / 68 | 0.89 | 68/18/12/2/0 | 0/7/93 | 78 / 82 / 80 | 85% | 0.1 | 67% (265) |
+| Terror | 72% | 38% (DISCIPLINED) | 34 | 80 / 75 / 59 | 0.98 | 72/14/10/4/0 | 1/16/83 | 81 / 80 / 77 | 85% | 0.0 | 72% (288) |
+| Pyre | 64% | 32% (FORENSICS) | 32 | 43 / 80 / 69 | 0.85 | 64/27/8/1/0 | 1/24/75 | 48 / 53 / 51 | 52% | 5.8 | (none) |
+| smart (oracle) | 85% | | | 84 / 91 / 81 | 0.41 | 85/10/2/1/1 | 7/7/86 | 77 / 82 / 78 | 79% | 1.6 | 83% (18) |
+| no picks | 0% | | | 0 / 0 / 1 | 3.97 | 0/22/65/12/0 | 0/11/88 | 52 / 57 / 57 | 85% | 0 | 0% (288) |
+
+Targets: archetypes within 20 points MET (64-76, spread 12); every counter drop over 20 MET (31-61); every archetype beats
+rarity-only (47) MET; random 1% and no-picks 0% (1 of 288) MET; greedy losses 86% in the last third MET; archetype
+integrity lost 0.57-0.98, every one under 1.0 (round 10d max 1.22). **No-burn-pick builds** (greedy, rarity-only, deepen,
+spread and the archetypes, neutral corp): 66% clean (1012 of 1538 raids that ended with no burn pick), so a burn pick is
+optional. Taking every first burn pick (step1burn) is now 19 points below greedy, not a lock. Smart 85% / 0.41 (reported
+only). Every clean exit lands before the last wave wraps up; before the last wave even starts: Pyre 99%, deepen 18%,
+greedy 14%, the other archetypes 0-1%.
 
 ## Round 10d: hunters burn, no FIXER base cut (designer answers 2026-12-17, DECISIONS "Mock P round 10c questions")
 
