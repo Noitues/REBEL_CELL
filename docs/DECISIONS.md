@@ -20895,3 +20895,9 @@ Open questions for the designer (agent picks, all levers):
 - Hunters that finish their hunt and leave count as unburned (like outpost takers). Keep, or drop them from the total?
 - The FIXER base cut (-15% each) is what makes a no-burn-pick build able to leave clean at all (hunters and outposts leak 10-20% of the units). Keep it on the FIXER, or a flat base cut for every board?
 - The integrity target (under 1.0 on the archetype bots) is missed for four archetypes (1.09-1.31): a loss usually comes in the last third with 20-40% of the needed burn still to go. Accept, ease the integrity per share, or tune the corp down (which also lifts rarity-only above the weaker archetypes)?
+
+### 2026-12-17: Mock P round 10c questions: designer answers
+- **1 Hunters that finish a hunt: B.** They count as burned when they leave (only outpost takers escape uncounted).
+- **2 FIXER base cut: B.** Dropped; only upgrades (burn families, capstones, doctrine) lower the burn needed.
+- **3 Integrity just over 1.0 for four builds: A.** Accepted for now; the critics weigh in on round 10d.
+Round 10d = these two rule changes plus a rebalance to the round 10c targets, then three fresh critics.
