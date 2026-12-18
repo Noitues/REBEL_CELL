@@ -1,4 +1,4 @@
-// Node API for Mock P round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
+// Node API for Mock P round 11 (state.pause matches the log's PAUSE n; offers clear once picked; commander.favoredMix; finalPush.rejoin; offers carry burnCut) and round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
 // new Game({layout, commander, seed}) -> g.legal() lists the legal moves, g.apply(move) takes one, g.state() reads everything the screen shows.
 // Everything is deterministic: the same options and the same moves give the same raid. No DOM, no Math.random. See README "Playing from node".
 // The state shows only what the screen shows: no projected finish, no ticks-to-break, no upgrade-impact preview.
@@ -57,12 +57,12 @@ class Game {
         distance: d ? { streets: d.streets, length: d.len, text: d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long' } : null }; });
     const atSite = s.units.filter(u => u.atSite && !u.ghost).length;
     const routes = S.squadRoutes(s).map(r => ({ squad: r.squad, from: r.from, kind: r.kind, nodes: r.nodes.slice() }));
-    const offers = s.phase === 'plan' ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, step: o.step, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
-    const p = S.curPause(s), cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, now: S.cmdNote(s), offlineClass: s.lock, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
+    const offers = s.phase === 'plan' && !s.decided ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, burnCut: o.burnCut || 0, step: o.step, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
+    const cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, favoredMix: (L.CMD_MIX[s.cmd] || []).slice(), favoredText: S.cmdMixText(s.cmd), now: S.cmdNote(s), offlineClass: s.lock, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
-    const br = S.briefing(s.seed).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
+    const br = S.briefing(s.seed, s.cmd).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
     return {
-      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? p + 1 : null,
+      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* round 11 fix: the same number as the log's PAUSE n */
       burn, leadUnit: leadText, pauseSummary: live ? S.pauseSummary(s).map(x => ({ unit: x.uid, kind: x.kind, squad: x.squad, streets: x.streets, length: x.len, morale: x.morale, moraleMax: x.mmax, routed: x.routed, unconfirmed: x.unconfirmed })) : [],
       commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), traps, signs, noSignJunctions: S.noSignNodes(s), units, unitsAtSite: atSite, routes, offers,
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
@@ -70,6 +70,7 @@ class Game {
       outpostShareNextSquad: s.squadNext < S.nWaves() ? +S.outpostShare(s.phase === 'setup' ? 0 : s.squadNext).toFixed(2) : null,
       outposts: S.outpostNodes(s).map(n => ({ node: n, taken: !!s.outposts[n], by: s.outposts[n] ? s.outposts[n].by : null, tick: s.outposts[n] ? s.outposts[n].tick : null })),
       nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.spawnPlan(s, n).map(p => ({ kind: p.kind, node: p.node, atOutpost: p.outpost })) : [])(s.phase === 'setup' ? 0 : s.squadNext),
+      finalPush: { size: S.squadKinds(s.seed, S.nWaves() - 1, s.cmd).length, rejoin: (s.rejoin || []).map(r => ({ kind: r.kind, outpost: r.node, unit: r.uid })), text: 'the final push: ' + S.squadKinds(s.seed, S.nWaves() - 1, s.cmd).length + ' units' + ((s.rejoin || []).length ? ' +' + s.rejoin.length + ' that took an outpost' : '') },
       waveOpen: !!s.waveOpen, wavesHeld: s.waveEnds.length, hunted: Object.keys(s.hunted).map(i => ({ inst: i, offThroughPause: s.hunted[i] })),
       result: s.result ? Object.assign({}, s.result) : null, log: s.log.slice(-30).map(e => 't' + e.tick + ' ' + e.text)
     };
