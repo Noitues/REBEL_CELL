@@ -129,9 +129,14 @@ function greedyValue(s, o) {
   let v = o.str; const n = S.famCount(s, o.type, o.fam); if (n > 0) v += 4; if (n === 2) v += 3;
   Object.keys(S.COMBO_SIG).forEach(k => { const g = S.COMBO_SIG[k], mate = g[0] === o.fam ? g[1] : g[1] === o.fam ? g[0] : null; if (mate && S.TYPE_LETTERS.some(t => S.hasFam(s, t, mate))) v += 5; });
   if (s.cmd === 'LOCKDOWN' && s.lock && S.CLASS_TYPE[s.lock] === o.type) v -= 5;
+  if (S.FAMILIES[o.fam].axis === 'BURN' && burnWanted(s)) v += GREEDY_BURN; // round 10d
   return v;
 }
-function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str; if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 3; return o.str + n * 2 - (S.FAMILIES[o.fam].axis === 'BURN' ? 3 : 0); }; }
+function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str; if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 3; if (S.FAMILIES[o.fam].axis === 'BURN' && burnWanted(s)) return ARCH_BURN + o.str; return o.str + n * 2 - (S.FAMILIES[o.fam].axis === 'BURN' ? 3 : 0); }; }
+// round 10d (no FIXER base cut: only upgrades lower the burn needed): a human proxy reads the NEEDED mark on the bar; while it stands above BURN_WANT it takes a burn offer
+// (an archetype and greedy: over anything else). Bench: --arch-burn N, --burn-want X
+let ARCH_BURN = 200, BURN_WANT = 0.8, GREEDY_BURN = 10;
+const burnWanted = s => S.neededShare(s) > BURN_WANT + 1e-9;
 /** Round 9 bench bots. rarity-only: the rarest offer (ties: strength, then offer order), nothing else. deepen: a family it holds, the deepest first, else the strongest. spread: a family it does not hold, a class with none first, else the shallowest. */
 function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; return S.RANK[o.rar] * 10 + o.str; }
 function deepenValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); return (n > 0 ? 100 + n * 10 : 0) + o.str; }
@@ -284,10 +289,10 @@ function setStyle(a, st) { Object.assign(ARCH_STYLE[a], st); }
 module.exports = { pickBy, greedyValue, archValue, rarityValue, deepenValue, spreadValue, burnFinish, famValue, setStyle, ARCH_STYLE, STYLE, BOTS, play, stats, runBot, report, actions, applyAct, costOf, CELLS, humanSetup, placeSigns, humanMoves, priceBench, margin, PROBES };
 if (require.main === module) {
   const raw = process.argv.slice(2); raw.forEach((x, i) => { if (x === '--lev') { const kv = raw[i + 1].split('='), path = kv[0].split('.'); let o = L; while (path.length > 1) o = o[path.shift()]; o[path[0]] = JSON.parse(kv[1]); } });
-  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse', '--style', '--fams', '--heat']);
+  const val = k => { const i = raw.indexOf(k); return i >= 0 ? raw[i + 1] : undefined; }, skipv = new Set(['--lev', '--bots', '--smart', '--cells', '--lapse', '--style', '--fams', '--heat', '--arch-burn', '--burn-want', '--greedy-burn']);
   const a = raw.filter((x, i) => !x.startsWith('--') && !skipv.has(raw[i - 1])), o = {};
   raw.forEach((x, i) => { if (x === '--style') { const p = raw[i + 1].split(':'), st = {}; p[1].split(',').forEach(kv => { const q = kv.split('='); st[q[0]] = q[1]; }); setStyle(p[0], st); } }); // bench: --style Arch:CLASS=style,... overrides an archetype's placement styles
-  if (raw.includes('--first')) MARGIN_FIRST = true; if (raw.includes('--mean')) MARGIN_MEAN = true;
+  if (val('--arch-burn') !== undefined) ARCH_BURN = +val('--arch-burn'); if (val('--burn-want') !== undefined) BURN_WANT = +val('--burn-want'); if (val('--greedy-burn') !== undefined) GREEDY_BURN = +val('--greedy-burn'); if (raw.includes('--first')) MARGIN_FIRST = true; if (raw.includes('--mean')) MARGIN_MEAN = true;
   if (raw.includes('--price')) { priceBench(+a[0] || 8); process.exit(0); }
   if (raw.includes('--famvalue')) { famValue(+a[0] || 6, val('--fams') ? val('--fams').split(',') : null); process.exit(0); }
   if (val('--bots')) o.bots = val('--bots').split(','); if (val('--smart')) o.smart = +val('--smart'); if (val('--cells')) o.cells = val('--cells').split(','); if (val('--lapse')) o.lapse = +val('--lapse');
