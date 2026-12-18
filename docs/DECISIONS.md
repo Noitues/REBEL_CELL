@@ -20907,3 +20907,6 @@ The designer's round 10c answers (1 B, 2 B, 3 A). Rules: a HUNTER that finishes 
 Open questions for the designer (agent picks, all levers):
 - The bench bots now take a burn pick first while the burn needed is above 80% (otherwise a committed build can never leave clean once an outpost falls). Is "every build wants one burn pick" the intended read of answer 2 B, or should the base burn needed sit lower for every board?
 - TRAP had no rout source once routs carry the whole raid; BLAST gained a MORALE piece (+morale per trap freeze). Keep it on BLAST, or put it on the SAPPER base trap instead?
+
+### 2026-12-17: Burn pick stays optional: base cut (designer)
+Question: with no FIXER cut a board without a burn pick needs 100%, so the bots had to take a burn pick early. Answer B: "I think B. Raids should be punishing, but I guess forcing a choice isn't a choice." Every board gets a small base cut (a lever, about 85% needed) so a burn pick is optional; the bench bots stop forcing an early burn pick. Round 10e; merged after the round 10d critics finish.
