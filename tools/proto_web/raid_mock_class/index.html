@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock P round 10: Waves Play Out, Offer Pool, Hunters</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raid Mock P round 10c: Routs Burn the Evidence</title>
 <style>
   body { margin: 0; background: #0b0e14; color: #d8dee9; font: 14px/1.35 system-ui, sans-serif; }
   #wrap { padding: 10px; max-width: 1700px; margin: 0 auto; }
@@ -223,7 +223,7 @@ function entryMarks() {
     s += '<circle cx="' + nx(e) + '" cy="' + ny(e) + '" r="' + (fp ? 11 : 9) + '"' + (filled ? ' fill="' + col + '"' : ' fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="4 3"') + '/><text x="' + nx(e) + '" y="' + (ny(e) - (unitNear(nx(e), ny(e), 30) ? 54 : 20)) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + label + '</text>'; }
   if (!setup) raid.entries.forEach(function (e) { var fp = GA.isFinalPush(raid.squadNext - 1); mark(e, true, fp ? 'FINAL PUSH (entry now)' : 'ENTRY NOW', fp); });
   GA.outpostNodes(raid).forEach(function (o) { var tk = raid.outposts[o], x = nx(o), y = ny(o), col = tk ? '#ff3b6b' : '#7fe0a8';
-    s += '<rect x="' + (x - 9) + '" y="' + (y - 9) + '" width="18" height="18" transform="rotate(45 ' + x + ' ' + y + ')" fill="' + (tk ? col : 'none') + '" fill-opacity="0.35" stroke="' + col + '" stroke-width="3"><title>Raid Mock P round 10: Waves Play Out, Offer Pool, Hunters</title></rect><text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + (tk ? 'OUTPOST TAKEN' : 'OUTPOST') + '</text>'; });
+    s += '<rect x="' + (x - 9) + '" y="' + (y - 9) + '" width="18" height="18" transform="rotate(45 ' + x + ' ' + y + ')" fill="' + (tk ? col : 'none') + '" fill-opacity="0.35" stroke="' + col + '" stroke-width="3"><title>Raid Mock P round 10c: Routs Burn the Evidence</title></rect><text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + (tk ? 'OUTPOST TAKEN' : 'OUTPOST') + '</text>'; });
   GA.squadRoutes(raid).forEach(function (r) { if (r.from === 'outpost') { mark(r.nodes[0], false, 'NEXT PAUSE (outpost)', GA.isFinalPush(r.squad - 1)); return; } if (r.from !== 'entry') return; var e = r.nodes[0], fp = GA.isFinalPush(r.squad - 1); if (setup && r.squad === 1) mark(e, true, fp ? 'FINAL PUSH' : 'FIRST ENTRY', fp); else mark(e, false, fp ? 'FINAL PUSH next' : 'NEXT PAUSE', fp); });
   return s;
 }
@@ -231,7 +231,7 @@ var STCOL = { 'STOP SPENT': '#8b96ad', ROUTED: '#9aa3b8', 'WALKED BACK': '#9aa3b
 /** One corp unit: a token in its kind's color with the kind letter, a MORALE ring, a status badge with its countdown (ROUTED = walking home to its entry, then it leaves), and its walking distance to the site. Ghost squads (DECOY) are drawn exactly alike. */
 function unitToken(u, dist, lead) {
   var xy = unitXY(u), x = xy.x, y = xy.y, R = 19, frac = Math.max(0, u.morale / u.mmax), st = GA.unitStatus(raid, u), col = UCOL[u.type], g = '', row = STAG[u.id] ? STAG[u.id].row : 0, up = row * 12, dn = row * 15;
-  g += '<g class="unit" onmouseover="tipUnit(' + u.id + ')"><title>Raid Mock P round 10: Waves Play Out, Offer Pool, Hunters</title>';
+  g += '<g class="unit" onmouseover="tipUnit(' + u.id + ')"><title>Raid Mock P round 10c: Routs Burn the Evidence</title>';
   if (lead) g += '<circle cx="' + x + '" cy="' + y + '" r="32" fill="none" stroke="#ff5566" stroke-width="3" stroke-dasharray="6 4"/><text x="' + (x - 34) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" font-weight="800" fill="#ff9d9d" stroke="#0b0e14" stroke-width="3" paint-order="stroke">LEAD</text>';
   if (u.type === 'NAV') g += '<circle class="navshield" cx="' + x + '" cy="' + y + '" r="27" fill="none" stroke="#5ce1ff" stroke-width="3"/><text x="' + (x + 29) + '" y="' + (y - 18) + '" font-size="9" font-weight="800" fill="#5ce1ff" stroke="#0b0e14" stroke-width="3" paint-order="stroke">NO SIGNS</text>';
   if (dist) g += '<text x="' + x + '" y="' + (y + R + 28 + dn) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#b8c4dc" stroke="#0b0e14" stroke-width="3" paint-order="stroke">' + distText(dist) + '</text>';
