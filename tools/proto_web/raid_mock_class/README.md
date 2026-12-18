@@ -1,16 +1,66 @@
-# Raid Mock P: Class Installations (round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
-Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 10" (and rounds 9, 8, 7, 6); critics `CRITICS_P9.md`; rulings:
+Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md` "Mock P round 10b" (rebuilt as round 10c by the designer's burn-by-routs ruling, DECISIONS 2026-12-17), "Mock P round 10" (and rounds 9, 8, 7, 6); critics `CRITICS_P9.md`; rulings:
 `docs/design/raid_breach/BUILD_DIMENSIONS.md`, `docs/design/raid_breach/CRITICS_P6.md` with DECISIONS 2026-12-16.
 
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
 2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space) the next wave. Raids are never won: you hold off the waves until the evidence burns or the last wave has played out (CLEAN EXIT). A unit at the site ends the raid: 75 / 50 / 25%+ unburned sets the penalty tier (100% unburned = every penalty).
-5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the tier marks on the burn bar and the wave track under it.
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence; CLEAN EXIT the moment the burn reaches the NEEDED mark (100% minus your burn cuts). A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 10c: the evidence burns by routs (designer 2026-12-17, replaces the round 10b spec)
+
+Designer: "maybe we alter burn to be based on enemy morale. 100 percent is deter all enemies. Upgrades help to reduce
+the number needed to repel. That makes more sense than burn per tick rate." and "I dont want to call it deter, but still
+evidence burn." Round 10b (1/N per wave) was started and dropped for this.
+
+1. **No time burn.** The clock, `burnX` and every per-tick burn are gone. The EVIDENCE BURN bar rises only when a corp
+   unit routs (morale 0): each rout burns 1 / (every real unit of the raid), a total known at raid start from the fixed
+   wave rules (hunters included, DECOY ghosts not). Outpost takers and hunters that leave never count.
+2. **Burn needed.** `BURN_TARGET` 1.0 (every unit) minus the burn cuts, never under `BURN_MIN` 0.4: each burn family
+   (SMOKE, THERMITE, WIPE, SCORCH) reads "-X% burn needed" (`FAM.*.BURN`, 1% a unit), the SMOKE / THERMITE / WIPE
+   capstones "-5% burn needed more", SCORCH "x3" on the FIXER base cut, each FIXER installation -15% (`FIX_CUT`), the
+   BURN doctrine -4%. Every FORENSICS not routed (on the map, or got away) trims the cuts x0.8 (`FORENSICS_CUT` 0.2, floor
+   0.2); routing it lifts its trim. The bar shows the NEEDED mark and the tier marks under it.
+3. **Endings.** CLEAN EXIT the moment the burn reaches the share needed (mid-wave or at a wave's end). A unit at the site,
+   or the last wave ending short, sets the tier from the share of the needed burn still to go ((needed - burned) /
+   needed) on the same ladder; integrity lost = that share x 10, rounded up. A loss in waves 1-2 on 8+ wave maps is an
+   operative.
+4. **Rebalance (rule changes).** Routs now carry the whole raid, so the axes that only bought time get morale: FOLLOW-UP
+   and JAM stops take +morale per stop (`MORALE` [0.3, 0.14]), CHILL and VIRUS +0.075 x strength morale per tick on the
+   units they slow (`OVER`; a SPRINTER takes 15% of it, as with slows), a unit that takes a SIGNAL sign loses morale
+   (`MORALE` [1.2, 0.7]). Burn families -1.6% x strength, BLAST freeze 2.5 / traps 0.9 x strength, DELAY detour traps
+   [1, 0.4], REWIRE rate 0.9, HOT 0.12, `DISC_ARMOR` 0.6, `WAVE.difficulty` 0.5.
+
+## Round 10c bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot; smart 96)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed |
+|---|---|---|---|---|---|---|---|---|---|
+| random | 3% | | | 3 / 1 / 4 | 6.94 | 3/3/23/33/38 | 21/49/30 | 22 / 30 / 24 | 70% |
+| greedy | 49% | | | 43 / 58 / 46 | 1.68 | 49/24/23/5/0 | 0/11/89 | 57 / 62 / 58 | 67% |
+| rarity-only | 45% | | | 45 / 51 / 41 | 1.70 | 45/30/20/5/0 | 0/10/90 | 58 / 62 / 58 | 68% |
+| Labyrinth | 65% | 37% (NAV) | 28 | 51 / 89 / 55 | 1.09 | 65/19/14/2/1 | 1/4/95 | 64 / 71 / 64 | 71% |
+| Glacier | 58% | 25% (SPRINTER) | 32 | 57 / 67 / 49 | 1.12 | 58/27/14/1/0 | 0/4/96 | 66 / 69 / 65 | 72% |
+| Trapper | 55% | 15% (SWEEPER) | 40 | 56 / 76 / 33 | 1.31 | 55/25/17/2/0 | 0/2/98 | 65 / 69 / 62 | 72% |
+| Stasis | 62% | 9% (HARDENED) | 53 | 51 / 69 / 66 | 1.20 | 62/18/18/2/0 | 0/7/93 | 65 / 67 / 66 | 72% |
+| Terror | 72% | 47% (DISCIPLINED) | 26 | 77 / 78 / 61 | 0.96 | 72/14/11/3/1 | 0/13/88 | 69 / 70 / 64 | 72% |
+| Pyre | 69% | 38% (FORENSICS) | 32 | 66 / 79 / 64 | 0.80 | 69/22/5/3/0 | 0/30/70 | 39 / 43 / 43 | 43% |
+| smart (oracle) | 86% | | | 84 / 91 / 84 | 0.39 | 86/9/3/1/0 | 8/0/92 | 65 / 70 / 69 | 68% |
+| no picks | 0% | | | 0 / 0 / 0 | 4.17 | 0/23/61/16/0 | 0/11/89 | 43 / 48 / 46 | 72% |
+
+Targets: archetypes within 20 points MET (55-72, spread 17); every counter drop over 20 MET (26-53); every archetype
+beats rarity-only (45) MET; random 3% and no-picks 0% MET; greedy losses 89% in the last third MET. **Archetype
+integrity lost under 1.0 (designer 3A): MET for Terror 0.96 and Pyre 0.80, MISSED for Labyrinth 1.09, Glacier 1.12,
+Stasis 1.20, Trapper 1.31.** Smart 0.39 (reported only).
+
+When the clean exit comes (`node bal.js 8`): every clean exit lands before the last wave wraps up (the needed share,
+about 70%, is reached during the last wave). Before the last wave even starts: Pyre 100% (needed 43%), greedy 14%,
+Terror 3%, the other archetypes 0%. Short last waves (every wave held, burn short) are 0-5% of losses; the rest are
+arrivals.
 
 ## Round 10: what changed (MOCKS.md "Mock P round 10", designer answers DECISIONS 2026-12-17)
 
