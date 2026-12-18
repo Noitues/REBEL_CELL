@@ -20910,3 +20910,6 @@ Open questions for the designer (agent picks, all levers):
 
 ### 2026-12-17: Burn pick stays optional: base cut (designer)
 Question: with no FIXER cut a board without a burn pick needs 100%, so the bots had to take a burn pick early. Answer B: "I think B. Raids should be punishing, but I guess forcing a choice isn't a choice." Every board gets a small base cut (a lever, about 85% needed) so a burn pick is optional; the bench bots stop forcing an early burn pick. Round 10e; merged after the round 10d critics finish.
+
+### 2026-12-17: Critics on Mock P round 10d
+Three fresh critics (TD, deckbuilder, autobattler): fun 5 / 4 / 5. All three: burn picks are a tax (step 1 -15%, step 2 about -1%) and the ceiling change is burn cuts on family depth. Decision sheet: docs/design/raid_breach/CRITICS_P10.md (6 items, ideas a-g). Awaiting designer answers.
