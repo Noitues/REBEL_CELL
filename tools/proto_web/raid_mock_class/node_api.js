@@ -42,8 +42,8 @@ class Game {
   state() {
     const s = this.s; S.useLayout(s.layout);
     const live = s.phase === 'plan' || s.phase === 'run';
-    // round 10c: the evidence burn fills as corp units rout (each = 1 / every unit of the raid); needed = the share that must burn (BURN_TARGET minus the cuts); tier marks sit on the bar where that much of the needed share is still to go
-    const nd = S.neededShare(s); const burn = { routed: s.burned, units: s.unitsTotal, share: +S.burnShare(s).toFixed(3), needed: +nd.toFixed(3), stillNeeded: +S.shortShare(s).toFixed(3), cuts: S.burnCuts(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ stillNeeded: x.at, burned: +(nd * (1 - x.at)).toFixed(3), tier: x.key, penalty: x.text })), waves: S.nWaves(), wavesHeld: s.waveEnds.length };
+    // round 10c: the evidence burn fills as corp units rout (each = 1 / every unit of the raid); needed = the share that must burn (BURN_TARGET minus the base cut, round 10e, minus the upgrade cuts); tier marks sit on the bar where that much of the needed share is still to go
+    const nd = S.neededShare(s); const burn = { routed: s.burned, units: s.unitsTotal, share: +S.burnShare(s).toFixed(3), needed: +nd.toFixed(3), baseNeeded: +S.baseNeeded().toFixed(3), baseCut: L.BURN_BASE_CUT, stillNeeded: +S.shortShare(s).toFixed(3), cuts: S.burnCuts(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ stillNeeded: x.at, burned: +(nd * (1 - x.at)).toFixed(3), tier: x.key, penalty: x.text })), waves: S.nWaves(), wavesHeld: s.waveEnds.length };
     const lead = live ? S.leadUnit(s) : null;
     const leadText = lead ? { unit: lead.uid, streets: lead.streets, length: lead.len, text: lead.streets + ' street' + (lead.streets === 1 ? '' : 's') + ', ' + lead.len + ' long' } : null;
     const traps = Object.keys(s.traps).sort().map(sg => { const i = S.segInfo(s, sg); return { street: sg, inst: i.inst, kind: i.trap, armed: i.armed, rearmIn: i.rearm }; });
