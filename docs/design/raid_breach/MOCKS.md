@@ -625,6 +625,25 @@ committed builds beat a rarity-only drafter; report tier spread (the higher tier
 early losses), capstone reach (pool only, and with the guarantee), hunters' share of switched-off installations.
 check.js covers each item.
 
+### Mock P round 10b: burn = 1/N per wave, burn target (designer 2026-12-17)
+Same folder. Rulings in DECISIONS 2026-12-17 ("Mock P round 10 questions: designer answers").
+1. **Flat per-wave burn.** Remove the per-wave `burnX` ramp and the per-layout bare `clock`. At base, each wave burns
+   exactly `BURN_TARGET / N` of the evidence (N = the layout's wave count): it accrues over the wave as it runs (the bar
+   fills while units move) and is topped up to the exact share when the wave ends, so a held wave always adds 1/N at
+   base. Burn-rate upgrades add to or multiply that rate in plain terms (offer text says "+X% burn per wave" or
+   "burn x1.2"); FORENSICS still cuts only the upgrade part. The raid ends clean the moment the burned total reaches
+   `BURN_TARGET` (it can happen mid-wave).
+2. **`BURN_TARGET` lever,** default 1.0 (100%). The tier ladder reads the unburned share of the target. bal.js runs
+   the full table at 1.0 and also reports clean-exit rates at 1.2 and 1.5, so the designer can see whether 1.0 is too
+   easy. At 1.0 a no-upgrade board that holds every wave exits clean when the last wave ends.
+3. **Ladder check.** With 1/N per wave: on PLAZA (7) wave 1 leaves 86% unburned; on 8+ wave layouts a loss in waves 1-2
+   still costs an operative. check.js asserts the exact per-wave share at base and the target ending.
+4. **Rebalance** to the round 10 targets with this burn (archetypes within 20 points, each counter drop over 20, every
+   archetype beats rarity-only, random and no-picks under 10% clean, most greedy losses in the last third). The
+   under-10%-integrity target is judged on the archetype bots (designer: answer 3 A); smart is reported only.
+   Corp strength is the lever to retune, not the burn share.
+Page: the burn bar shows the per-wave marks (1/N ticks) and the target; legend text updated; README round 10b section.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

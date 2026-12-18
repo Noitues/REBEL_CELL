@@ -20873,3 +20873,9 @@ Open questions for the designer (agent picks, all levers):
 
 ### 2026-12-17: Raid mock P round 10 on the artifact
 Merged 32991d4b3 plus a page fix (wave track overlapped the burn bar labels); artifact version 1797558868-96fb. Bench (HEAT 2): archetypes 51-70% clean (spread 19), every counter drop 23-49, every archetype beats rarity-only (33%), random and no-picks 0%, 86% of greedy losses in the last third, all tiers now occur (greedy 36/17/25/19/3); smart 1.28 integrity lost (target under 1.0, missed). Capstone reach from the pool alone: archetypes 99-100%, greedy 58% (92% with the guarantee).
+
+### 2026-12-17: Mock P round 10 questions: designer answers
+- **1 Morale from every class: A (keep).** Traps (TRAP_MORALE) and jams (HACK_MORALE) take morale; the base shot hits stopped units.
+- **2 Burn pacing:** "Make base burn rate and burn amount such that its 100 percent divided by wave number. An increase in rate means you should win before the final wave wraps. If this becomes too powerful, then set the target at 120 or 150 perecnt which requires a burn rate upgrade or you lose." Reading: the per-wave `burnX` ramp goes; at base each held wave burns exactly 100%/N (N = the layout's wave count), so a no-upgrade board finishes the burn as the last wave ends; burn-rate upgrades finish it sooner. A `BURN_TARGET` lever (1.0 now; 1.2 or 1.5 if upgrades make it too easy) sets how much must burn, so above 1.0 a board needs burn upgrades to get out clean.
+- **3 Smart ceiling: A.** The "under 10% integrity" target is judged on the committed-build bots; smart stays as a reported number.
+- Round 10b spec in MOCKS.md.
