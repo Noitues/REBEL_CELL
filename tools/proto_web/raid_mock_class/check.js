@@ -13,7 +13,7 @@ const L = S.LEVERS;
 const R7_STAGE = { LAYOUTS: {
   RIVER: { slack: -2.75, clock: 420, n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
   GRID: { slack: -3.5, clock: 360, n: [2, 3, 6, 8], morale: [0.6, 0.9, 1.3, 1.7], armor: [0, 0.1, 0.3, 0.6], speed: [1, 1, 1.08, 1.15] },
-  PLAZA: { slack: -1.5, clock: 300, n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, REROLL_PER_WAVE: 0, FAM_CAP: 3, CAP_AT: 3, STACK_CURVE: [1, 2.5, 4.5] };
+  PLAZA: { slack: -1.5, clock: 300, n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, REROLL_PER_WAVE: 0, FAM_CAP: 3, CAP_AT: 3, STACK_CURVE: [1, 2.5, 4.5], EARLY: { waves: 0, n: [], morale: [] } }; // round 12: the test stage keeps its own early waves (EARLY off)
 Object.keys(R7_STAGE).forEach(k => { L[k] = JSON.parse(JSON.stringify(R7_STAGE[k])); }); L.OUTPOST.on = false;
 const BASE = JSON.parse(JSON.stringify(L));
 let fails = 0;
@@ -206,7 +206,7 @@ resetL();
   const fpn = fp.find(n => S.ADJ[n].length > 1), ref2 = fpn === undefined ? 'x final push' : S.setSign(s, 'H1', fpn, S.ADJ[fpn][0].seg); ok(/final push/.test(ref2) && (nn === undefined || no.indexOf(nn) >= 0 || refuse === '' || /reach/.test(refuse)), 'R9.3 a sign on a final push spawn junction is refused (' + ref2 + ')');
   const g = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 14 }] }), g1 = S.newRaid(3, null, { layout: 'RIVER', commander: 'NONE', bonus: [], grant: [{ fam: 'SIGNAL', x: 1 }] });
   ok(S.signCap(g, 'H1') <= L.SIGN_N + L.SIGN_ADD_MAX && S.famAmt(null, 'SIGNAL', 'SIGN', 100) === L.SIGN_ADD_MAX, 'R7.2 SIGNAL adds at most SIGN_ADD_MAX (round 8: ' + L.SIGN_ADD_MAX + ') signs per HACKER (strength 14: cap ' + S.signCap(g, 'H1') + ')');
-  ok(S.signCap(g1, 'H1') === 2 && S.signReach(g1, 'H1') >= L.SIGN_REACH + 1, 'R7.8 SIGNAL C does something: +1 sign and +1 reach at strength 1 (cap ' + S.signCap(g1, 'H1') + ', reach ' + S.signReach(g1, 'H1') + ')');
+  ok(S.signCap(g1, 'H1') === L.SIGN_N + S.famAmt(null, 'SIGNAL', 'SIGN', 1) && S.famAmt(null, 'SIGNAL', 'SIGN', 1) >= 1 && S.signReach(g1, 'H1') >= L.SIGN_REACH + 1, 'R7.8 / R12.6 SIGNAL C does something: +' + S.famAmt(null, 'SIGNAL', 'SIGN', 1) + ' signs (per pick, round 12) and +1 reach at strength 1 (cap ' + S.signCap(g1, 'H1') + ', reach ' + S.signReach(g1, 'H1') + ')');
   const t = started(3, B8); go(t); S.step(t); const us = realOf(t), a = us[0], b = us[1], s0 = S.SEGS[0];
   a.type = 'NAV'; b.type = 'PATROL'; a.seg = s0.id; a.node = s0.a; a.to = s0.b; a.prog = 1; const ends = [s0.a, s0.b], other = S.SEGS.find(x => ends.indexOf(x.a) < 0 && ends.indexOf(x.b) < 0); b.seg = other.id; b.node = other.a; b.to = other.b; b.squad = a.squad; b.ghost = a.ghost;
   ok(S.shielded(t, a) && !S.shielded(t, b), 'R7.2 a NAV ignores signs; a squad mate on another street does not');
@@ -267,7 +267,7 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
   // outposts: fixed per layout, between the entries and the site
   ok(['RIVER', 'GRID', 'PLAZA'].every(l => { S.useLayout(l); const o = L.OUTPOST.nodes[l], h = S.siteHops(); return o.length >= 2 && o.length <= 3 && o.every(n => S.ADJ[n].length && h[n] > 1 && S.FRONTS[0].indexOf(n) < 0); }), 'R8.3 2-3 outposts per layout, between the entries and the site');
   const opRaid = (on) => { const s = S.newRaid(5, null, { layout: 'GRID', commander: 'NONE', bonus: [], outposts: on }); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); S.startRaid(s); go(s); s.insts.forEach(i => { s.off[i] = 1; });
-    const op = L.OUTPOST.nodes.GRID[0], u = realOf(s)[0], nb = S.ADJ[op][0]; u.node = nb.to; u.seg = nb.seg; u.to = op; u.prog = S.segLen(s, nb.seg) - 0.01; u.stop = 0; u.came = null; S.step(s); return { s, op, u }; };
+    const op = L.OUTPOST.nodes.GRID[0], u = realOf(s)[0], nb = S.ADJ[op][0]; realOf(s).slice(1).forEach(x => { x.out = 1; }); /* round 12: wave 1 has more units now; only the taker stays */ u.node = nb.to; u.seg = nb.seg; u.to = op; u.prog = S.segLen(s, nb.seg) - 0.01; u.stop = 0; u.came = null; S.step(s); return { s, op, u }; };
   { const { s, op, u } = opRaid(true); ok(!!s.outposts[op] && s.log.some(e => e.kind === 'outpost' && /OUTPOST TAKEN/.test(e.text)), 'R8.3 a corp unit that reaches an outpost takes it (logged)');
     ok(u.out && u.tookOutpost, 'R10.1 the unit that takes an outpost leaves the raid');
     let i = s.squadNext; while (i < S.nWaves() && S.squadSize(i) < L.OUTPOST.minN) i++;

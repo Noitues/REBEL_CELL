@@ -1,4 +1,4 @@
-// Node API for Mock P round 11 (state.pause matches the log's PAUSE n; offers clear once picked; commander.favoredMix; finalPush.rejoin; offers carry burnCut) and round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
+// Node API for Mock P round 12 (state.relocations: the pause's relocations left of MOVES_PER_PAUSE; signsStripped / strippedAt; cascadeRouts; unitsTotal drops when a hunter escapes) and round 11 (state.pause matches the log's PAUSE n; offers clear once picked; commander.favoredMix; finalPush.rejoin; offers carry burnCut) and round 9 (traps, outcome tiers, doctrines, HEAT; round 6 base): a clean way to play a raid with no browser, for critics and bots.
 // new Game({layout, commander, seed}) -> g.legal() lists the legal moves, g.apply(move) takes one, g.state() reads everything the screen shows.
 // Everything is deterministic: the same options and the same moves give the same raid. No DOM, no Math.random. See README "Playing from node".
 // The state shows only what the screen shows: no projected finish, no ticks-to-break, no upgrade-impact preview.
@@ -11,7 +11,7 @@ const MOVE_HELP = {
   commander: '{type:"commander", name:"LOCKDOWN"|"DECOY"|"OVERWATCH"|"SIEGE"}  (setup only)',
   place: '{type:"place", cls:"GUNNER"|"SAPPER"|"HACKER"|"FIXER", block:N}  (setup: put one unplaced installation of that class on a free rooftop)',
   unplace: '{type:"unplace", block:N}  (setup: take the installation off a rooftop)',
-  move: '{type:"move", inst:"G1", block:N}  (setup and every pause: any number, free; moving a HACKER takes its signs down (logged))',
+  move: '{type:"move", inst:"G1", block:N}  (setup: any number, free; each pause: at most MOVES_PER_PAUSE (' + S.LEVERS.MOVES_PER_PAUSE + ') relocations, state.relocations.left; moving a HACKER takes its signs down (logged))',
   aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its first trap at one of the streets round its rooftop)',
   sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
@@ -62,7 +62,7 @@ class Game {
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
     const br = S.briefing(s.seed, s.cmd).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
     return {
-      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* round 11 fix: the same number as the log's PAUSE n */
+      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, relocations: { left: S.movesLeft(s), perPause: S.movesCap(s) }, signsStripped: s.signsStripped || 0, strippedAt: Object.keys(s.stripAt || {}).map(Number).sort((a, b) => a - b), cascadeRouts: s.cascadeRouts || 0, unitsTotal: s.unitsTotal, /* round 12 */ heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* round 11 fix: the same number as the log's PAUSE n */
       burn, leadUnit: leadText, pauseSummary: live ? S.pauseSummary(s).map(x => ({ unit: x.uid, kind: x.kind, squad: x.squad, streets: x.streets, length: x.len, morale: x.morale, moraleMax: x.mmax, routed: x.routed, unconfirmed: x.unconfirmed })) : [],
       commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), traps, signs, noSignJunctions: S.noSignNodes(s), units, unitsAtSite: atSite, routes, offers,
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
@@ -84,7 +84,7 @@ class Game {
       S.OPR.forEach(c => { if (s.insts.some(i => s.cls[i] === c && s.ops[i] === null) && free.length) out.push({ type: 'place', cls: c, blocks: free.slice() }); });
       const placedB = s.insts.filter(i => s.ops[i] !== null).map(i => s.ops[i]); if (placedB.length) out.push({ type: 'unplace', blocks: placedB });
     }
-    s.insts.forEach(i => { if (s.ops[i] !== null) out.push({ type: 'move', inst: i, from: s.ops[i], blocks: free.slice() }); if (s.cls[i] === 'SAPPER' && s.ops[i] !== null) out.push({ type: 'aim', inst: i, segs: S.mine(s, i).slice() }); });
+    s.insts.forEach(i => { if (s.ops[i] !== null && (s.phase !== 'plan' || s.movesLeft > 0)) out.push({ type: 'move', inst: i, from: s.ops[i], blocks: free.slice() }); if (s.cls[i] === 'SAPPER' && s.ops[i] !== null) out.push({ type: 'aim', inst: i, segs: S.mine(s, i).slice() }); });
     s.insts.forEach(i => { if (s.cls[i] === 'HACKER' && s.ops[i] !== null) out.push({ type: 'sign', inst: i, nodes: S.signNodes(s, i), streets: S.signNodes(s, i).reduce((o, n) => { o[n] = S.SEGS.filter(x => x.a === n || x.b === n).map(x => x.id); return o; }, {}), placed: S.signsOf(s, i), cap: S.signCap(s, i) }); });
     if (Object.keys(s.signs).length) out.push({ type: 'unsign', nodes: Object.keys(s.signs).map(Number) });
     if (s.snaps.length) out.push({ type: 'undo' });
