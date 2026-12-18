@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -9,8 +9,62 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 1. Setup: pick a class chip, click rooftops to place the installations; click a SAPPER then a street to aim its trap.
 2. Signs come only from SIGNAL picks. Click a HACKER that has signs: its reachable junctions are ringed (never the site, the entries or the outposts); click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down.
 3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; move, aim, re-sign: all free.
-4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes; an outpost taker rejoins the final push); CLEAN EXIT the moment the burn reaches the NEEDED mark (85% at start; every family's step 2 and capstone lower it). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes; an outpost taker rejoins the final push); CLEAN EXIT the moment the burn reaches the NEEDED mark (92% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
 5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+
+## Round 11b: the designer's lower floor, rebalanced (designer 2026-12-18, DECISIONS "Round 11 questions: designer answers")
+
+1. **Fixed by the designer (1 A):** `BURN_MIN` 0.5, `DEPTH_CUT` step 2 0.06 / capstone 0.09, so a second deep family
+   still lowers the bar. LOCKDOWN stays the hard commander (2 B); signs are left as they are (3 B).
+2. **Why a rebalance:** with those values alone (`node bal.js 24 --smart 8`) archetypes ran 81-86% clean (mean 84), 51-61%
+   of their clean exits came before the last wave started, and the counters collapsed (Labyrinth vs NAV drop 2, Glacier vs
+   SPRINTER 19).
+3. **Two levers.** `BURN_BASE_CUT` 0.15 -> 0.08: a board with no picks needs 92%, one capped family 77%, two 62% (above
+   the 50% floor; three capped families reach it). `UNIT.NAV` 10 -> 13: the NAV only ignores signs and detour turns, and
+   Labyrinth's routs come from its traps, gunners and held morale, so on a lower bar a NAV-heavy wave barely hurt it; a
+   sturdier NAV restores the counter (NAV 12 measured a 19-point drop, 13 a 22-23 point drop). Probes: base cut 0.05 /
+   0.10 with NAV 10 left the NAV drop at 17 / 5; SIGNAL morale up instead of NAV moved it 3 points.
+4. **check.js** adds R11b (the designer's values, one capped family 77% -> two 62% above the floor, the base cut and NAV
+   levers).
+
+## Round 11b bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot; smart 96; log D:/rc_tmp/r11/bal24c.log)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | depth cuts | no-cut clean | push | clean before the last wave starts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 4% | | | 10 / 1 / 1 | 6.90 | 4/6/13/35/41 | 18/43/39 | 29 / 34 / 29 | 88% | 0.8 | 1% (128) | +1.43 | 8% |
+| greedy | 47% | | | 61 / 51 / 28 | 1.73 | 47/25/23/6/0 | 0/8/92 | 63 / 66 / 64 | 74% | 3.0 | 0% (9) | +1.40 | 17% |
+| rarity-only | 46% | | | 61 / 52 / 24 | 1.79 | 46/27/20/6/0 | 0/8/92 | 72 / 72 / 68 | 82% | 1.9 | 4% (24) | +1.37 | 3% |
+| deepen | 59% | | | 72 / 61 / 45 | 1.37 | 59/17/18/5/0 | 0/10/90 | 62 / 67 / 66 | 71% | 3.4 | 0% (2) | +1.34 | 21% |
+| spread | 26% | | | 41 / 33 / 4 | 2.11 | 26/41/28/5/0 | 0/3/97 | 77 / 81 / 71 | 91% | 0.1 | 22% (256) | +1.45 | 0% |
+| Labyrinth | 66% | 43% (NAV) | 23 | 61 / 75 / 61 | 0.98 | 66/19/14/0/0 | 0/6/94 | 58 / 70 / 63 | 66% | 4.1 | (none) | +1.49 | 16% |
+| Glacier | 73% | 47% (SPRINTER) | 27 | 80 / 78 / 61 | 0.72 | 73/16/9/1/0 | 0/6/94 | 63 / 70 / 63 | 66% | 4.1 | (none) | +1.32 | 25% |
+| Trapper | 73% | 32% (SWEEPER) | 41 | 81 / 75 / 64 | 0.72 | 73/17/8/2/0 | 0/8/92 | 63 / 69 / 64 | 65% | 4.1 | (none) | +1.41 | 21% |
+| Stasis | 73% | 28% (HARDENED) | 45 | 79 / 68 / 73 | 0.87 | 73/13/11/2/1 | 0/12/88 | 62 / 67 / 65 | 66% | 4.0 | (none) | +1.69 | 24% |
+| Terror | 76% | 46% (DISCIPLINED) | 30 | 89 / 79 / 59 | 0.78 | 76/11/10/3/0 | 0/16/84 | 61 / 69 / 64 | 65% | 4.1 | (none) | +1.25 | 39% |
+| smart (oracle) | 81% | | | 94 / 81 / 69 | 0.55 | 81/11/4/3/0 | 0/11/89 | 72 / 77 / 78 | 77% | 2.3 | 25% (4) | +1.30 | 10% |
+| no picks | 0% | | | 0 / 0 / 0 | 5.40 | 0/0/58/41/1 | 0/13/88 | 45 / 49 / 46 | 92% | 0 | 0% (288) | +1.62 | 0% |
+
+Controls: signs off 42% (signs worth 5 points to greedy), outposts off 55% (outposts cost greedy 8 points).
+
+**Build x commander** (clean %, 72 raids a cell):
+
+| build | LOCKDOWN (HARDENED + DISCIPLINED) | DECOY (NAV + FORENSICS) | OVERWATCH (SPRINTER + NAV) | SIEGE (SWEEPER + SPRINTER) |
+|---|---|---|---|---|
+| greedy | 35 | 53 | 44 | 56 |
+| Labyrinth (NAV) | 57 | **49** | **67** | 92 |
+| Glacier (SPRINTER) | 69 | 85 | **57** | **82** |
+| Trapper (SWEEPER) | 65 | 74 | 81 | **74** |
+| Stasis (HARDENED) | **38** | 83 | 82 | 90 |
+| Terror (DISCIPLINED) | **49** | 83 | 83 | 88 |
+
+Bold = the builds that commander's mix counters: they run below its other builds by LOCKDOWN 21 points, DECOY 33,
+OVERWATCH 20, SIEGE 12 (two-way residuals -15, -20, -9, -8). LOCKDOWN stays the hardest commander (greedy 35%).
+
+Targets: archetypes within 20 points MET (66-76, spread 10, mean 72); every counter drop over 20 MET (23-45); every
+archetype beats rarity-only (46) MET; random 4% and no-picks 0% MET; greedy losses 92% in the last third MET; archetype
+integrity lost 0.72-0.98, all under 1.0 MET; each commander's mix hurts the builds it counters MET; clean exits before
+the last wave starts: archetypes 16-39% (round 11b before the rebalance: 45-61%), greedy 17%, so most clean exits come
+in the final push again. Smart 81% / 0.55 (reported only).
 
 ## Round 11: burn on depth, commander mixes, outposts feed the push (designer 2026-12-17, DECISIONS "Mock P round 10d sheet (CRITICS_P10): designer answers")
 

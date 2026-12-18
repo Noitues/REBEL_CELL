@@ -20957,3 +20957,18 @@ Merged 4888a3ba1 plus a page-title fix. Archetypes 69-74% clean (Pyre retired), 
 
 ### 2026-12-18: Round 11 questions: designer answers
 "1A 2B 3B". 1 A: BURN_MIN 0.65 -> 0.5 and DEPTH_CUT 0.08 / 0.12 -> 0.06 / 0.09, so a second deep family still lowers the bar (round 11b). 2 B: LOCKDOWN stays the hard commander. 3 B: signs left as they are; the critics judge them.
+
+### 2026-12-18: Raid mock P round 11b rebalance (agent): base cut 8%, sturdier NAVs
+- The designer's 1 A values are kept as given: `BURN_MIN` 0.5, `DEPTH_CUT` 0.06 / 0.09. With them alone (`node bal.js 24
+  --smart 8`) archetypes ran 81-86% clean (mean 84), 45-61% of their clean exits came before the last wave started, and
+  the counters collapsed: Labyrinth vs NAV drop 2, Glacier vs SPRINTER 19.
+- Lever changes (two): `BURN_BASE_CUT` 0.15 -> 0.08 (no picks need 92%, one capped family 77%, two 62%, above the floor);
+  `UNIT.NAV` 10 -> 13 (Labyrinth's routs come from its traps, gunners and held morale, so on a lower bar a NAV-heavy wave
+  barely hurt it; at 0.08 NAV 10 measured an 8-point drop, 12 gave 19, 13 gave 22-23). Nothing else moved: LOCKDOWN stays
+  the hard commander (2 B), signs untouched (3 B).
+- Bench (24 deals, HEAT 2; README "Round 11b bench"): archetypes 66-76% (mean 72, spread 10), counter drops 23-45,
+  rarity-only 46%, greedy 47% (92% of losses in the last third), random 4%, no picks 0%, archetype integrity 0.72-0.98;
+  each commander's mix runs its countered builds 12-33 points below its other builds; clean before the last wave starts:
+  archetypes 16-39%, greedy 17%. check.js adds R11b.
+- Reported, not tuned: signs are worth 5 points to greedy (3 in round 11); Labyrinth is the weakest archetype (66%) and its
+  NAV drop (23) is the narrowest margin; three capped families reach the 50% floor.
