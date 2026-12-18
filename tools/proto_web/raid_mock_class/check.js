@@ -11,9 +11,9 @@ const L = S.LEVERS;
 // Sections 1-14 test the round 6 / 7 mechanics on a fixed test stage: the round 7 wave structure (3-5 waves), outposts off, no reroll scaling.
 // Section 15 restores the live round 8 levers (S.BASE_L) and tests the round 8 structure.
 const R7_STAGE = { LAYOUTS: {
-  RIVER: { slack: -2.75, at: [0, 10, 20, 30, 40], n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
-  GRID: { slack: -3.5, at: [0, 11, 22, 33], n: [2, 3, 6, 8], morale: [0.6, 0.9, 1.3, 1.7], armor: [0, 0.1, 0.3, 0.6], speed: [1, 1, 1.08, 1.15] },
-  PLAZA: { slack: -1.5, at: [0, 12, 24], n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, SCRUB_LAND: -0.3, REROLL_PER_WAVE: 0, WAVE_MARKS: false, FAM_CAP: 3, CAP_AT: 3, STACK_CURVE: [1, 2.5, 4.5] };
+  RIVER: { slack: -2.75, clock: 420, n: [2, 3, 4, 6, 8], morale: [0.6, 0.8, 1.0, 1.3, 1.7], armor: [0, 0, 0.2, 0.4, 0.6], speed: [1, 1, 1.05, 1.1, 1.15] },
+  GRID: { slack: -3.5, clock: 360, n: [2, 3, 6, 8], morale: [0.6, 0.9, 1.3, 1.7], armor: [0, 0.1, 0.3, 0.6], speed: [1, 1, 1.08, 1.15] },
+  PLAZA: { slack: -1.5, clock: 300, n: [3, 4, 7], morale: [0.6, 1.0, 1.6], armor: [0, 0.2, 0.5], speed: [1, 1.05, 1.15] } }, REROLL_PER_WAVE: 0, FAM_CAP: 3, CAP_AT: 3, STACK_CURVE: [1, 2.5, 4.5] };
 Object.keys(R7_STAGE).forEach(k => { L[k] = JSON.parse(JSON.stringify(R7_STAGE[k])); }); L.OUTPOST.on = false;
 const BASE = JSON.parse(JSON.stringify(L));
 let fails = 0;
@@ -35,22 +35,20 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   ok(S.FAMILY_ORDER.every(f => typeof S.CAPSTONE[f] === 'string' && S.CAPSTONE[f].length > 10), 'every family has a capstone (its 3rd pick changes the class base action)');
   const PIECES_SMALL = S.PIECES.length; ok(PIECES_SMALL <= 16 && S.FAMILY_ORDER.every(f => Object.keys(L.FAM[f]).filter(k => k !== 'cd').every(p => S.PIECES.indexOf(p) >= 0)), 'every family is built from the one small shared stat set (' + PIECES_SMALL + ' pieces)'); }
 
-// 2. morale: a unit at 0 morale routs, walks back toward its entry, then rallies and comes again
-{ const s = started(3, B8); go(s); for (let k = 0; k < 3; k++) S.step(s); const u = realOf(s).find(x => x.type !== 'DISCIPLINED' && x.seg !== null);
-  const d0 = S.unitDist(s, u).len; S.hitMorale(s, u, 'G1', 999); ok(u.routed && u.rev > 0 && u.morale <= 0, 'a morale hit to 0 ROUTS the unit (rev ' + u.rev + ')');
+// 2. morale: a unit at 0 morale routs, walks home to its entry and leaves (round 10: no rally)
+{ const s = started(3, B8); for (let k = 0; k < 3; k++) S.step(s); const u = realOf(s).find(x => x.type !== 'DISCIPLINED' && x.seg !== null);
+  S.hitMorale(s, u, 'G1', 999); ok(u.routed && u.morale <= 0, 'a morale hit to 0 ROUTS the unit');
   ok(S.unitStatus(s, u).kind === 'ROUTED', 'its status badge says ROUTED');
-  let t = 0; while (u.routed && t++ < 40) { S.step(s); if (s.phase === 'plan') go(s); if (s.phase !== 'run') break; }
-  ok(!u.routed && u.morale > 0 && Math.abs(u.morale - Math.round(u.mmax * L.RALLY_MORALE * 100) / 100) < 0.6, 'after walking back it rallies with ' + Math.round(100 * L.RALLY_MORALE) + '% morale (' + u.morale + '/' + u.mmax + ')');
-  ok(t >= 1 && t <= L.RALLY_TICKS + 2, 'the walk-back lasts about RALLY_TICKS (' + t + ' ticks)');
-  const s2 = started(3, B8); go(s2); for (let k = 0; k < 3; k++) S.step(s2); const v = realOf(s2).find(x => x.seg !== null && x.type !== 'DISCIPLINED'); const before = S.unitDist(s2, v).len; S.rout(s2, v, 'G1'); S.step(s2); S.step(s2);
-  ok(S.unitDist(s2, v) === null || S.unitDist(s2, v).len > before, 'a routed unit is farther from the site after walking back (' + before + ' -> ' + (S.unitDist(s2, v) || {}).len + ')');
-  ok(s.log.some(e => /RALLY/.test(e.text)), 'the rally is logged'); }
+  let t = 0; while (!u.out && t++ < 200 && s.phase === 'run') S.step(s);
+  ok(u.out && u.home && u.routed, 'R10.1 a routed unit walks home to its entry and leaves the raid (' + t + ' ticks)');
+  ok(!s.log.some(e => /RALL/.test(e.text)) && L.RALLY_TICKS === undefined, 'R10.1 no unit rallies (no rally lever, no rally in the log)');
+  ok(s.log.some(e => /walks home/.test(e.text)), 'the rout home is logged'); }
 
 // 3. corp counter kinds
 { const s = started(3, B8); go(s); S.step(s); const u = realOf(s)[0];
   u.type = 'DISCIPLINED'; ok(S.reverseUnit(s, u, 'H2', 5) === 0 && u.rev === 0, 'DISCIPLINED cannot be walked back directly');
   const m0 = u.morale; S.hitMorale(s, u, 'G1', 2); ok(Math.abs((m0 - u.morale) - 2 * (1 - L.DISC_ARMOR)) < 0.06, 'DISCIPLINED morale armor cuts a 2 morale hit to ' + (m0 - u.morale).toFixed(2));
-  u.type = 'HARDENED'; u.stop = 0; u.immune = 0; S.stopUnit(s, u, 'G1', 2, 'pin'); while (u.stop > 0) S.step(s); ok(u.immune >= L.HARD_IMMUNE - 1, 'HARDENED is immune to stops for ' + L.HARD_IMMUNE + ' ticks after one ends (immune ' + u.immune + ')');
+  u.type = 'HARDENED'; u.stop = 0; u.immune = 0; const hg = S.stopUnit(s, u, 'G1', 2, 'pin'); ok(hg > 0 && u.immune === L.HARD_IMMUNE, 'R10.6 HARDENED immunity (' + L.HARD_IMMUNE + ' ticks) counts from the START of its first stop (immune ' + u.immune + ' as the ' + hg + '-tick stop lands)'); let hs = 0; while (u.stop > 0 && hs++ < 30) S.step(s); ok(u.immune <= L.HARD_IMMUNE - hg + 1 && u.immune >= L.HARD_IMMUNE - hg - 1, 'R10.6 when that stop ends HARDENED has ' + L.HARD_IMMUNE + ' less the stop left (immune ' + u.immune + ')');
   const before = S.speedMult(s, u); u.type = 'PATROL'; s.slowNow = {}; s.slowNow[u.id] = [{ f: 0.5, op: 'F1' }]; const pat = S.speedMult(s, u); u.type = 'SPRINTER'; const spr = S.speedMult(s, u); ok(Math.abs((1 - spr) - (1 - pat) * L.SPRINT_RES) < 1e-6, 'SPRINTER: a slow bites ' + Math.round(100 * L.SPRINT_RES) + '% as hard (patrol x' + pat + ', sprinter x' + spr + ')'); s.slowNow = {};
   ok(S.COUNTER_OF.TRAP === 'SWEEPER' && /without being frozen/.test(S.KIND_BLURB.SWEEPER), 'R9.2 the TRAP counter is the SWEEPER: it sets traps off without being frozen');
   const f0 = S.forensicsMult(s); u.type = 'FORENSICS'; ok(Math.abs(S.forensicsMult(s) - Math.max(L.FORENSICS_MIN, f0 - L.FORENSICS_CUT)) < 1e-9,'each FORENSICS on the map burns ' + Math.round(100 * L.FORENSICS_CUT) + '% slower');
@@ -59,8 +57,8 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
     w.seg = S.SEGS.find(x => x.id !== sk).id; ok(S.stopUnit(s3, w, 'G1', 5, 'pin') > 0, 'the stop budget resets on its next street'); }
   ok(S.COUNTERS.length === 6 && S.AXES.every(a => S.KIND_AXIS[S.COUNTER_OF[a]] === a), 'one counter kind per axis: ' + S.AXES.map(a => a + ' ' + S.COUNTER_OF[a]).join(', ')); }
 
-// 4. false signs: placed at setup / pause in reach, followed once, only the NAV itself ignores them
-{ const s = NR(3); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); const h = 'H1', nodes = S.signNodes(s, h);
+// 4. false signs: placed at setup / pause in reach, followed once, only the NAV itself ignores them (round 10: signs come from SIGNAL picks; the sign rules are tested with a one-sign cap)
+{ ok(L.SIGN_N === 0, 'R10.3 SIGN_N is 0: a HACKER has no base signs (signs come only from SIGNAL picks)'); L.SIGN_N = 1; const s = NR(3); B8.forEach((b, i) => S.place(s, b, CYC[i % 4])); const h = 'H1', nodes = S.signNodes(s, h);
   ok(nodes.length > 0 && S.setSign(s, h, 999, 'h0_0') !== '', 'a HACKER signs only junctions in its reach (' + nodes.length + ' junctions)');
   let placed = null; for (const n of nodes) { const segs = S.SEGS.filter(g => g.a === n || g.b === n).map(g => g.id); for (const sg of segs) { const pa = S.planPath(s, n, { kind: 'PATROL', nav: false }, S.CACHES[0], null, null); if (!pa) continue; if (pa.length > 1 && S.segBetween(pa[0], pa[1]) === sg) continue; if (!S.setSign(s, h, n, sg)) { placed = { n, sg }; break; } } if (placed) break; }
   ok(!!placed && s.signs[placed.n].seg === placed.sg, 'a sign stands at junction ' + (placed && placed.n) + ' pointing down ' + (placed && placed.sg));
@@ -72,7 +70,7 @@ const realOf = s => s.units.filter(u => !u.ghost && !u.out && !u.atSite);
   ok(S.clearSign(s, placed.n) === '' && !s.signs[placed.n], 'a sign is taken down at setup');
   S.setSign(s, h, placed.n, placed.sg); S.startRaid(s); go(s); ok(S.setSign(s, h, placed.n, placed.sg) !== '' && S.clearSign(s, placed.n) !== '', 'signs are not moved while the corp walks (run time)');
   ok(!S.setSpoof && !S.LEVERS.SPOOF_N, 'the run-time spoof is gone');
-  ok(S.navOf(s, { type: 'NAV' }) !== null && S.navOf(s, { type: 'PATROL' }) === null, 'R9.3 only the NAV itself ignores signs (no shield on other units)'); }
+  ok(S.navOf(s, { type: 'NAV' }) !== null && S.navOf(s, { type: 'PATROL' }) === null, 'R9.3 only the NAV itself ignores signs (no shield on other units)'); L.SIGN_N = 0; }
 
 // 5. wave construction: mixed squads, rules as levers, a forced majority, never reading the build
 { const mixed = [1, 2, 3, 4, 5, 6].every(sd => { S.useLayout('RIVER'); for (let i = L.WAVE.fromSquad - 1; i < S.nWaves(); i++) if (new Set(S.squadKinds(sd, i)).size < L.WAVE.minTypes) return false; return true; });

@@ -16,11 +16,11 @@ const MOVE_HELP = {
   sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
   undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, pick or reroll of this pause)',
-  start: '{type:"start"}  (setup: needs every installation placed; the first squad appears and the first pause begins)',
-  pick: '{type:"pick", offer:"O1"|...|"O4"}  (a pick is taken at each pause, before run; once you hold a family one offer DEEPENS a family you hold (any class), the others are one per class)',
+  start: '{type:"start"}  (setup: needs every installation placed; wave 1 comes on and plays out fully, then the first pause begins (round 10: no pause before wave 1))',
+  pick: '{type:"pick", offer:"O1"|...|"O4"}  (a pick is taken at each pause, before run; one offer per class, drawn from that class\'s offer pool: every family\'s next step (a family you take moves on to its next step, up to its capstone at step ' + S.LEVERS.FAM_CAP + '); never a pick whose stat is capped)',
   reroll: '{type:"reroll"}  (REROLLS + floor(waves x REROLL_PER_WAVE) per raid: four new offers)',
   skip: '{type:"skip"}  (only when no offer can be taken)',
-  run: '{type:"run"}  (leave the pause and run until the next squad appears or the raid ends)'
+  run: '{type:"run"}  (leave the pause: the next wave comes on and plays out fully (every unit routs home, takes an outpost or reaches the site), then the next pause, or the raid ends)'
 };
 
 class Game {
@@ -56,7 +56,7 @@ class Game {
         distance: d ? { streets: d.streets, length: d.len, text: d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long' } : null }; });
     const atSite = s.units.filter(u => u.atSite && !u.ghost).length;
     const routes = S.squadRoutes(s).map(r => ({ squad: r.squad, from: r.from, kind: r.kind, nodes: r.nodes.slice() }));
-    const offers = s.phase === 'plan' ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: S.statText(o.fam, o.str), deepen: !!o.deepen, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 9: the card's own stat only, never what the stack becomes
+    const offers = s.phase === 'plan' ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, step: o.step, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
     const p = S.curPause(s), cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, now: S.cmdNote(s), offlineClass: s.lock, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
     const br = S.briefing(s.seed).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
@@ -69,7 +69,7 @@ class Game {
       outpostShareNextSquad: s.squadNext < S.nWaves() ? +S.outpostShare(s.phase === 'setup' ? 0 : s.squadNext).toFixed(2) : null,
       outposts: S.outpostNodes(s).map(n => ({ node: n, taken: !!s.outposts[n], by: s.outposts[n] ? s.outposts[n].by : null, tick: s.outposts[n] ? s.outposts[n].tick : null })),
       nextSquadSpawns: s.phase === 'done' ? [] : (n => n < S.nWaves() ? S.spawnPlan(s, n).map(p => ({ kind: p.kind, node: p.node, atOutpost: p.outpost })) : [])(s.phase === 'setup' ? 0 : s.squadNext),
-      waveMarks: S.waveTicks().map((w, i) => ({ squad: i + 1, tick: w, burnMark: S.waveMark(i) })),
+      waveOpen: !!s.waveOpen, wavesHeld: s.waveEnds.length, hunted: Object.keys(s.hunted).map(i => ({ inst: i, offThroughPause: s.hunted[i] })),
       result: s.result ? Object.assign({}, s.result) : null, log: s.log.slice(-30).map(e => 't' + e.tick + ' ' + e.text)
     };
   }
@@ -110,7 +110,7 @@ class Game {
       case 'sign': err = S.setSign(s, m.inst, m.node, m.seg); break;
       case 'unsign': err = S.clearSign(s, m.node); break;
       case 'undo': err = S.undo(s) ? '' : 'Nothing to undo.'; break;
-      case 'start': err = S.startRaid(s); break;
+      case 'start': err = S.startRaid(s); if (!err) S.resume(s); break;
       case 'pick': err = S.pick(s, m.offer); break;
       case 'reroll': err = S.reroll(s); break;
       case 'skip': err = S.skip(s); break;
@@ -122,7 +122,7 @@ class Game {
     return { ok: !err, error: err, events, state: this.state() };
   }
   /** Run to the end with no further decisions (the default pick each pause), for a quick finish. Returns the result. */
-  finish() { const s = this.s; if (s.phase === 'setup') { const e = S.startRaid(s); if (e) return { ok: false, error: e }; } while (s.phase !== 'done') S.resume(s); return s.result; }
+  finish() { const s = this.s; if (s.phase === 'setup') { const e = S.startRaid(s); if (e) return { ok: false, error: e }; } let g = 0; while (s.phase !== 'done' && g++ < 100) { if (s.phase === 'plan' && !s.decided) { if (s.offers.length) S.pick(s, s.offers[0].id); else S.skip(s); } S.resume(s); } return s.result; }
   get done() { return this.s.phase === 'done'; }
   /** The move list so far (replay it with Game.replay for the same raid). */
   history() { return this.moves.slice(); }

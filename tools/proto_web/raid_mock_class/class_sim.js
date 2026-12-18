@@ -14,7 +14,7 @@
     LAYOUTS: { // round 10: each wave plays out fully (no wave ticks: the next wave starts after the pause). Waves per layout = the curves' length (RIVER 10, GRID 8, PLAZA 7). clock = ticks for the bare burn of all the evidence at x1; burnX = the bare burn rate per wave (x the clock rate: the cell's burn picks up as the raid goes on, a flat rate per tick within a wave) (ladder pacing: a no-upgrade board keeps 75%+ unburned through wave 1, and on 8+ wave layouts through about wave 3). Per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Fixed per layout, never reads the build.
       RIVER: { clock: 480, burnX: [1, 1, 1, 1.3, 1.6, 2, 2.5, 3, 3.5, 4], n: [1, 1, 2, 2, 2, 2, 3, 4, 5, 7], morale: [0.3, 0.34, 0.38, 0.43, 0.48, 0.54, 0.62, 0.9, 1.15, 1.45], armor: [0, 0, 0, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.65, 0.72, 0.8, 0.9, 1.05] },
       GRID: { clock: 420, burnX: [1, 1, 1, 1.4, 1.8, 2.3, 3, 3.6], n: [1, 1, 2, 2, 2, 3, 4, 6], morale: [0.3, 0.35, 0.4, 0.46, 0.53, 0.62, 0.95, 1.3], armor: [0, 0, 0, 0.1, 0.2, 0.3, 0.45, 0.6], speed: [0.45, 0.5, 0.53, 0.58, 0.64, 0.72, 0.82, 1.0] },
-      PLAZA: { clock: 360, burnX: [1, 1, 1.3, 1.7, 2.2, 2.9, 3.6], n: [1, 1, 2, 2, 3, 4, 6], morale: [0.3, 0.36, 0.43, 0.5, 0.6, 0.95, 1.3], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [0.45, 0.5, 0.56, 0.62, 0.7, 0.82, 1.0] }
+      PLAZA: { clock: 320, burnX: [1, 1, 1.3, 1.7, 2.2, 2.9, 3.6], n: [1, 1, 2, 2, 3, 3, 5], morale: [0.3, 0.36, 0.43, 0.5, 0.6, 0.95, 1.3], armor: [0, 0, 0.1, 0.2, 0.3, 0.4, 0.5], speed: [0.45, 0.5, 0.56, 0.62, 0.7, 0.82, 1.0] }
     },
     ROUT_SPEED: 1.5,     // round 10: a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good (no rally)
     // round 10 TOWER HUNTERS (the wave rules' pool; never read the build): from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks toward the nearest working installation instead of the site; on reaching a junction of its rooftop it switches that installation off for the rest of the wave and `waves` more waves, then leaves
@@ -29,12 +29,12 @@
     // round 9: OUTCOME TIERS (raids are never won). When the first corp unit reaches the site, the unburned share sets the tier; penalties stack downward. 0 unburned = CLEAN EXIT. Integrity loss = the unburned evidence at every tier.
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }],
     // ---- wave construction rules (never read the build): heat and difficulty scale the counter share and the morale; from squad FROM_SQUAD on every squad mixes at least MIN_TYPES kinds; one counter kind is the squad's majority, rotating by a seeded order (MAJORITY forces one: the bench only)
-    WAVE: { heat: 1, difficulty: 1.0, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
+    WAVE: { heat: 1, difficulty: 0.6, /* round 10: 1.45 -> 0.6 (waves play out; the curve is in LAYOUTS) */ minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // forcedShare: the majority share when MAJORITY is forced (the bench's "counter is the squad majority")
     UNIT: { PATROL: 10, NAV: 10, SPRINTER: 9, SWEEPER: 12, HARDENED: 11, DISCIPLINED: 11, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.15,    // SPRINTER: slows bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks counted from the START of its first stop (round 10 fix: a long stop no longer covers the whole window), and again from each later stop it takes
     DISC_ARMOR: 0.5,     // DISCIPLINED: share of morale damage it ignores (round 10: 0.9 -> 0.6, now that a rout is the way a unit leaves the map); it cannot be walked back directly (HAYWIRE)
-    FORENSICS_CUT: 0.1,  // FORENSICS: each one on the map cuts the upgrade burn (everything but the clock) by this share of the base rate: x (1 - 0.1 per FORENSICS) (designer 2026-12-17)
+    FORENSICS_CUT: 0.3, /* round 10: 0.1 -> 0.3 (a FORENSICS is on the map only in its own wave now) */  // FORENSICS: each one on the map cuts the upgrade burn (everything but the clock) by this share of the base rate: x (1 - 0.1 per FORENSICS) (designer 2026-12-17)
     FORENSICS_MIN: 0.2,  // the FORENSICS cut never takes the upgrade burn below this share
     REV_MAX: 9,          // a walk-back (HAYWIRE) never lasts more than this many ticks
     REV_GRACE: 3,        // after a direct walk-back (HAYWIRE) ends the unit walks this many ticks before it can be walked back again
@@ -53,7 +53,7 @@
     TRAP_N: 1, TRAP_FREEZE: 3, TRAP_CD: 6, TRAP_AT: 0.5, FREEZE_MAX: 16, // round 9 SAPPER: TRAP_N traps on streets round its rooftop (aimed, else the busiest); the first real unit to cross the middle (TRAP_AT) of a trapped street is FROZEN TRAP_FREEZE ticks, then the trap re-arms after TRAP_CD ticks. Traps re-arm at every pause. A freeze never passes FREEZE_MAX; the street stop budget still holds (nothing stops a unit for good)
     TRAP_MORALE: 2, HACK_MORALE: 1.5, // round 10: a trap freeze and a base jam also hit morale (+N morale damage): every class can rout, since a wave plays out until its units rout home
     SWEEP: true,                            // round 9 SWEEPER (the TRAP counter): it sets traps off without being frozen
-    HACK_JAM: 3, HACK_CD: 6, /* round 10: jam 5 every 4 -> 3 every 6 */ SIGN_N: 0, SIGN_REACH: 1, // round 10 (designer 2B): no base signs; SIGNAL picks give them SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER. Round 9: signs may stand next to the site (SIGN_SITE_GAP 0), never on the final push's spawn junctions (its entries and the outposts)
+    HACK_JAM: 3, HACK_CD: 6, /* round 10: jam 5 every 4 -> 3 every 6 */ SIGN_N: 0, /* round 10 (designer 2B): no base signs; SIGNAL picks give them */ SIGN_REACH: 1, SIGN_ADD_MAX: 8, SIGN_SITE_GAP: 0, // HACKER: jams the unit nearest the site on its streets for HACK_JAM ticks every HACK_CD; places SIGN_N false signs on junctions within SIGN_REACH streets of its rooftop; SIGNAL adds at most SIGN_ADD_MAX signs per HACKER. Round 9: signs may stand next to the site (SIGN_SITE_GAP 0), never on the final push's spawn junctions (its entries and the outposts)
     FIX_SLOW: 0.2, FIX_SCRUB: 0.002, /* round 10: 0.004 -> 0.002 (ladder pacing) */ // FIXER: slows units on its streets by FIX_SLOW; burns FIX_SCRUB evidence per tick (round 9: always, a flat rate)
     // ---- upgrade families as pieces: amount at effective strength x = a + b * x (+ c * x * x when a third number is given) (integer pieces CHAIN, COUNT, SIGN, AREA are floored, and at least 1 from strength 1); cd = cooldown in ticks.
     // Round 9: every piece only ADDS to a number or MULTIPLIES one (no per-unit, per-wall or per-condition formulas). Units: STOP / FREEZE / REVERSE / LINGER ticks, MORALE points, OVER morale per tick, CRIT chance in 10%, SLOW / VULN / RATE in 10%, COUNT traps, SIGN signs, BURN 0.01 evidence per tick (a flat rate while the class has an installation working)
@@ -62,11 +62,11 @@
       HOT: { OVER: [0, 0.15] },
       AIM: { MORALE: [0.5, 1.0], CRIT: [0, 1.2], AREA: [2, 0], cd: 2 },
       SMOKE: { BURN: [0, 0.8] },
-      DELAY: { COUNT: [1, 1.1] },
+      DELAY: { COUNT: [1, 0.5] },
       BLAST: { FREEZE: [0, 1.5], COUNT: [0, 0.7] },
       VIRUS: { SLOW: [1, 1.4, 0.03], LINGER: [0, 1.6], AREA: [1, 0.3] },
       THERMITE: { BURN: [0, 0.8] },
-      SIGNAL: { SIGN: [1, 1.2], AREA: [1, 0.5], STOP: [2, 3] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
+      SIGNAL: { SIGN: [1, 0.5], AREA: [1, 0.5], STOP: [1, 1] }, // STOP = jam ticks on a unit that takes one of its signs (lost signal)
       JAM: { STOP: [0.5, 0.15], CHAIN: [0, 0.35], cd: 2 },
       HAYWIRE: { REVERSE: [0, 0.5], CHAIN: [0, 0.35], cd: 4 },
       WIPE: { BURN: [0, 0.8] },
@@ -879,7 +879,6 @@
   function burnProgress(s) { return Math.min(evPer(), s.tick / scrubN() + s.scrubBonus); }
   function scrubbedAt(s, tick) { return Math.min(evPer(), Math.floor(tick / scrubN() + s.scrubBonus + 1e-9)); }
   function scrubbed(s) { return Math.min(evPer(), Math.floor(burnProgress(s) + 1e-9)); }
-  function waveTicks() { return L.LAYOUTS[CURNAME].at.slice(); }
   /** Round 9: every burn source is a flat rate per tick (no per-unit, per-trap or quiet-street formula), before the FORENSICS cut: each burn family while its class has an installation working, the FIXER scrub per working FIXER (SCORCH capstone x3), the BURN doctrine. {source: evidence per tick}. */
   function burnSources(s) {
     var out = {}, working = {}; s.insts.forEach(function (op) { if (acts(s, op)) working[s.cls[op]] = (working[s.cls[op]] || 0) + 1; });
@@ -1052,7 +1051,7 @@
     SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, BRIDGES: BRIDGES,
     LAYOUT_NAMES: LAYOUT_NAMES, LAYOUT_DEFS: LAYOUT_DEFS, COMMANDERS: COMMANDERS, CMD_INFO: CMD_INFO, BONUS_INFO: BONUS_INFO, NOS: NOS, RANK: RANK,
     useLayout: useLayout, nWaves: nWaves, scrubN: scrubN, clockX: clockX, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, scrubNOf: scrubNOf, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
-    burnRate: burnRate, burnProgress: burnProgress, waveTicks: waveTicks, curPause: curPause, squadKinds: squadKinds, briefing: briefing, unitMorale: unitMorale, squadSize: squadSize, speedOf: speedOf,
+    burnRate: burnRate, burnProgress: burnProgress, curPause: curPause, squadKinds: squadKinds, briefing: briefing, unitMorale: unitMorale, squadSize: squadSize, speedOf: speedOf,
     famAmt: famAmt, famPieces: famPieces, priceOf: priceOf, famCd: famCd, statText: statText, stackAfter: stackAfter, effStr: effStr, archetypeDecks: archetypeDecks, famOf: famOf, capOf: capOf,
     totalLevels: totalLevels, starterDecks: starterDecks, fullDecks: fullDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move,
     setSign: setSign, clearSign: clearSign, signsOf: signsOf, signCap: signCap, signReach: signReach, signNodes: signNodes, signFor: signFor, trimSigns: trimSigns,
