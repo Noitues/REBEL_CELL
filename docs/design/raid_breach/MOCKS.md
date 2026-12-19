@@ -761,6 +761,38 @@ at least 45% for every archetype; avoiding riders that counter your build beats 
 15-40% of the time; the best of three fixed exit policies (always leave at halfway, always hold, judge) is "judge", by
 mean value (integrity, tier and prizes; write the value table down as levers).
 
+### Mock P round 15: wrecks, held-first gunners, a rising climax (loop round 3, 2026-12-18, CRITICS_P14)
+Same folder. Calls and reasons in docs/design/raid_breach/CRITICS_P14.md; loop limits in LOOP.md.
+1. **Wrecks.** A street that reaches the burned cap becomes a WRECK (it stays one). At a pause, one relocation BLOCKS a wreck
+   (a large add to its length for corp routes, `WRECK_BLOCK`) or CLEARS it (its burned length drops to 0, which invites the
+   corp back). Never a seal: if every route crosses it, they cross it. Cap reachable in about 2 waves on a street you fight
+   on. Map, hover text, `state()` and `legal()` show wrecks and both moves, and the drawn routes update at once.
+2. **Gunners shoot held units first** (then nearest the site, ties by id). Move part of AIM's flat morale into a bonus on
+   held units, keeping the total about level for AIM paired with one upgraded holder and lower for AIM alone.
+3. **Exit ladder.** It opens for the last three pauses (`EXIT_LAST` 3) on every map. Late waves rise in danger and the final
+   push is the hardest. An arrival in a wave held after LEAVE was clean costs ELITES. HOLD offers two prizes, pick one.
+4. **Opening.** Waves 2 and 3 march on an outpost (the one drawn), not the site, with enough morale that an unguarded
+   outpost falls. Losing one has its current costs. Wave 1 is unchanged (a wave 1 loss still sets every penalty).
+5. **Keep one offer.** After picking, KEEP one untaken offer: it appears as a fifth offer at the next pause only. A rider on
+   it stays; a kept offer cannot be kept again.
+6. **Families.** Step 1 brings the family's verb at a weak size (the effect a player can see), steps 2-3 scale it. About half
+   of step 3's numbers move into the capstone effects, and each pair asks for a different board: one WIDE (reach, more
+   units, more streets), one TALL (one street or one unit, much harder). HAYWIRE deals morale from step 1. Effects stay adds,
+   multiplies or existing effects; both capstones keep the 9% cut.
+7. **Fully burned ends it.** When every unit of the raid's total has been routed the raid ends CLEAN at once with its prizes,
+   riders or not. An arrival's text says "one tier worse than leaving", never a made-up share.
+8. **Comments.** Remove round notes, bench numbers and designer quotes from comments in class_sim.js, node_api.js and
+   index.html (keep what explains the code); HISTORY.md keeps the history. No "round N" in the page's title or text.
+Tune on deals 1-24, then judge every target on deals 25-48 (`--from 25`, add it if missing); report both.
+Targets: archetypes within 20 points clean, about 50-75%; counter drops over 20; every archetype 5+ over spread; random and
+no-picks under 10%; LOCKDOWN at least 45% for every archetype; AIM-first leads by under 8; loss by arrival rises over the
+last four waves (about 8 / 14 / 20 / 28%) for the archetypes; leaving is the better choice (paired replay from the same
+pause) at 25-45% of open pauses, and the judging bot beats always-hold clearly; the held bonus lands on 25%+ of shots for
+AIM with an upgraded holder; swapping a capstone effect changes the ending's worth in 30%+ of paired raids for every family;
+blocking or clearing wrecks is worth 5+ points to greedy; keeping an offer is worth something; waves 2-3 take an outpost
+from a no-picks board at least 40% of the time.
+If targets conflict, put the rising climax, the live exit choice and the capstone difference first, and report the rest.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

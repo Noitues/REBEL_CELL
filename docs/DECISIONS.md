@@ -21096,3 +21096,6 @@ Merged and browser-checked (ladder, prize kept on LEAVE, rider, shield, second c
 misses on unseen deals: Trapper under LOCKDOWN 36% (target 45%), and held waves lost 12-13% by the judging bot (target
 15-40%; only bots that always hold reach 15-20%). AIM's morale slope fell 58%, not the 25% called, because AIM-first still
 led by over 8 points. Fixed on the page: last pause's pick showed as TAKEN at the next pause.
+
+### 2026-12-18: Loop round 14 scored 6.67 (best by 0.17); calls for round 15
+Critics 7 / 6.5 / 6.5. Calls (Claude, under the designer's loop mandate): burned streets become wrecks you block or clear, gunners shoot held units first, the exit ladder covers the last three pauses with a rising climax and a choice of two prizes, waves 2-3 fight for an outpost, one offer can be kept, capstone pairs that ask for different boards, a fully burned raid ends clean. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P14.md. To flag at the end: two critics in two rounds asked that one arrival should not end the raid.
