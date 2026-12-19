@@ -21071,3 +21071,22 @@ Open questions for the designer:
 
 ### 2026-12-18: Loop round 13 scored 6.5 (new best); calls for round 14
 Critics 6.5 / 7 / 6. Calls (Claude, under the designer's loop mandate): exit ladder from the halfway pause, AIM reach and slope cut with a stricter held rule, a LOCKDOWN shield, riders that counter their own offer and burn nothing, weaker tilt with a capstone choice, sturdier outpost spawns. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P13.md. To flag to the designer at the end: LEAVE before the bar is met is a voluntary exit at a penalty tier, new to the design.
+
+### 2026-12-18: Mock P round 14 built (exit ladder, SHIELD, axis riders, capstone choice); agent choices
+Spec: MOCKS.md "Mock P round 14". Rules in `tools/proto_web/raid_mock_class/README.md`, results in its new `HISTORY.md`. Where the
+spec left a choice (all levers, all open to the designer):
+- **Ladder.** The LEAVE / HOLD choice comes before the pick. The bar met before the halfway pause opens nothing early: LEAVE is clean
+  from the halfway pause on. "One tier worse" = the share LEAVE had + `ARRIVE_STEP` 0.25, or `ARRIVE_CLEAN` 0.2 (INTEGRITY LOSS) when
+  LEAVE was clean. Only routs in a wave make LEAVE clean, as before; a bar met once stays met. Prizes go by the waves still after
+  the held one, so RIVER's first two held waves are both SALVAGE and PLAZA starts at INTEL.
+- **SHIELD** does not bring back an installation a hunter switched off, and is not offered while FIREWALL is live.
+- **Riders.** 2 units, 3 on a capstone (were 1 and 2): now that their routs burn nothing, one unit was too cheap to weigh. SUPPORT
+  offers bring FORENSICS. They keep their extra status when they rejoin the final push from an outpost.
+- **Capstones.** The current effect is (1), the new one (2); AIM's +1 reach comes with both. The AIM bonus of (1) stays on held units.
+- **Value table** (`VALUE`, bots and bench only): -1 a point of integrity; INTEGRITY LOSS -3, ELITES -5, WOUNDED -7, OPERATIVE LOST
+  -12; SALVAGE 1, INTEL 2, CARD PICK 3, RARE CARD 5.
+- **Balance.** Flatter waves from the halfway pause on, with tougher counters, a lower difficulty (0.38 -> 0.255), a 90% start bar, 2
+  base traps a SAPPER, the doctrines halved (a scatter held one in every raid).
+- **AIM** was cut further than the spec: morale slope -58% (asked: about 25%), because AIM-first stayed over 8 points ahead.
+- **Not met on deals the tuning never saw** (`HISTORY.md`): Trapper under LOCKDOWN 36% (wanted 45%+; 49% on the tuning deals); the judge
+  bot loses 12-13% of held waves (wanted 15-40%; only bots that always hold reach it). LEAVE is hardly used before the last pause.

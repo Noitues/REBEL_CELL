@@ -10,7 +10,7 @@ What each round changed and its bench tables, newest first. The rules as they st
    unit at the site in a held wave counts as the share LEAVE had plus `ARRIVE_STEP` 0.25, one tier, or `ARRIVE_CLEAN` 0.2 when LEAVE
    was clean, and the banked prizes are lost. `HELD_SHARE` is gone. The last wave played out keeps every prize. The choice comes
    before the pick.
-2. **AIM.** Reach +2 -> +1 at steps 1-2 (+1 more at the capstone, either effect: `CAP.AIM_AREA`); morale slope 0.85 -> 0.42, crit
+2. **AIM.** Reach +2 -> +1 at steps 1-2 (+1 more at the capstone, either effect: `CAP.AIM_AREA`); morale [0.5, 0.85] -> [0.35, 0.36] (a 58% lower slope; the spec asked for about 25%), crit
    slope 1.2 -> 0.8. A hold counts for AIM and HOT only from a class with `HELD_NEEDS_STEP` 1 pick.
 3. **LOCKDOWN.** SHIELD: `SHIELD_COST` 1 relocation keeps one installation of the locked class on for the next wave, one a wave. No
    hunter in a wave that locks GUNNERs.
@@ -46,11 +46,99 @@ What each round changed and its bench tables, newest first. The rules as they st
 | Terror | 63% (180/288) | 25% (DISCI) | 38 | 90% / 51% / 47% | 1.76 | 63/11/10/12/4 |
 | no picks | 0% (0/288) | - | - | 0% / 0% / 0% | 7.16 | 0/3/11/41/45 |
 | signs off | 65% (188/288) | - | - | 78% / 56% / 61% | 1.60 | 65/11/8/12/3 |
+| outposts off | 61% (175/288) | - | - | 68% / 46% / 69% | 2.33 | 61/5/11/16/7 |
+| gate | 36% (103/288) | - | - | 56% / 21% / 30% | 3.73 | 36/11/14/26/12E/M/L |
+| fixed | 39% (112/288) | - | - | 15% / 40% / 63% | 4.15 | 39/6/9/24/23 |
+| fixedmove | 67% (194/288) | - | - | 76% / 60% / 66% | 1.79 | 67/7/8/10/7 |
 
 ```
 under the deepen bot's counter majority (per deal): deepen 48% (138/288), spread 18% (52/288); neutral: deepen 68%, spread 38%
-
+frozen board (no relocations after setup) vs 2 a pause:
+  greedy       67% -> frozen   22% (45 points the moves are worth; 9.9 relocations a raid)
+  Labyrinth    48% -> frozen   23% (26 points the moves are worth; 8.7 relocations a raid)
+  Glacier      51% -> frozen   20% (31 points the moves are worth; 8.7 relocations a raid)
+  Trapper      55% -> frozen   18% (37 points the moves are worth; 9.6 relocations a raid)
+  Stasis       65% -> frozen   28% (36 points the moves are worth; 9.8 relocations a raid)
+  Terror       63% -> frozen   31% (32 points the moves are worth; 9.2 relocations a raid)
+build x commander clean rate (favored mixes: LOCKDOWN HARDENED+DISCIPLINED, DECOY NAV+FORENSICS, OVERWATCH SPRINTER+NAV, SIEGE SWEEPER+SPRINTER):
+  build         LOCKDOWN      DECOY  OVERWATCH      SIEGE   counter
+  greedy             63%        67%        64%        74%   
+  Labyrinth          54%        38%        39%        63%   NAV
+  Glacier            53%        57%        46%        49%   SPRINTER
+  Trapper            49%        71%        50%        51%   SWEEPER
+  Stasis             54%        63%        67%        76%   HARDENED
+  Terror             57%        57%        67%        69%   DISCIPLINED
+  LOCKDOWN   favors HARDENED+DISCIPLINED  hits Stasis, Terror    :  -4 points below its other builds; residual -5 (build strength and commander difficulty taken out)
+  DECOY      favors NAV+FORENSICS         hits Labyrinth         :  24 points below its other builds; residual -11 (build strength and commander difficulty taken out)
+  OVERWATCH  favors SPRINTER+NAV          hits Labyrinth, Glacier:  19 points below its other builds; residual -5 (build strength and commander difficulty taken out)
+  SIEGE      favors SWEEPER+SPRINTER      hits Glacier, Trapper  :  19 points below its other builds; residual -8 (build strength and commander difficulty taken out)
+exit ladder, judge (greedy and the archetypes), by pause:
+  5 waves to go   LEAVE   0% (0, 0 of them clean)   HOLD 100% (576, 3% of them lost)
+  4 waves to go   LEAVE   0% (4, 0 of them clean)   HOLD 100% (1131, 7% of them lost)
+  3 waves to go   LEAVE   1% (10, 1 of them clean)   HOLD  99% (1607, 8% of them lost)
+  2 waves to go   LEAVE   6% (83, 36 of them clean)   HOLD  94% (1390, 15% of them lost)
+  1 waves to go   LEAVE  29% (337, 285 of them clean)   HOLD  71% (841, 19% of them lost)
+  by the burn share still to go:
+  0 (clean)       LEAVE  24% (322)   HOLD  76% (1043, 13% of them lost)
+  up to 10%       LEAVE  11% (55)   HOLD  89% (448, 14% of them lost)
+  11-25%          LEAVE   4% (36)   HOLD  96% (787, 15% of them lost)
+  26-50%          LEAVE   1% (21)   HOLD  99% (1998, 11% of them lost)
+  over 50%        LEAVE   0% (0)   HOLD 100% (1269, 6% of them lost)
+three fixed exit policies, mean value a raid (-1 a point of integrity; tier CLEAN -0, INTEGRITY -3, ELITES -5, HEALTH -7, OPERATIVE -12; prizes RARE CARD +5, CARD PICK +3, INTEL +2, SALVAGE +1):
+  build      leave at halfway      always hold (clean, held waves lost)        judge (clean, held waves lost)
+  greedy      -12.80            3.63 (66%, 9%)                   3.52 (67%, 8%)
+  Labyrinth   -12.47           -2.72 (35%, 20%)                  -1.06 (48%, 14%)
+  Glacier     -12.43           -2.26 (36%, 19%)                  -0.36 (51%, 13%)
+  Trapper     -12.45            0.23 (49%, 15%)                   0.73 (55%, 13%)
+  Stasis      -12.40            2.00 (55%, 13%)                   2.71 (65%, 9%)
+  Terror      -12.60            2.19 (58%, 11%)                   2.28 (63%, 9%)
+  archetypes  -12.47           -0.11 (47%, 15%)                   0.86 (56%, 12%)
+riders weighed -> ignored (clean; riders taken): greedy 67% (1.8) -> 59% (5.0), Labyrinth 48% (2.7) -> 39% (4.4), Glacier 51% (3.1) -> 44% (4.6), Trapper 55% (3.7) -> 50% (4.7), Stasis 65% (2.9) -> 58% (4.4), Terror 63% (1.7) -> 56% (4.4)
+  archetype mean: weighing riders is worth 6.8 points
+SHIELD under LOCKDOWN (used per raid; clean with it -> never used): greedy 3.28 63% -> 47%, Labyrinth 3.65 54% -> 47%, Glacier 3.56 53% -> 33%, Trapper 3.49 49% -> 31%, Stasis 3.24 54% -> 43%, Terror 2.86 57% -> 26%
+AIM-first 79% clean, value 5.58 (held-unit bonus on 6% of its shots); plans without AIM: first-HOT 73% (3.98), first-FOLLOW-UP 72% (4.06), first-VIRUS 71% (3.49), first-CHILL 66% (2.36), noAim 66% (2.27), Stasis-noAim 65% (2.74), first-MARK 61% (2.05), first-BLAST 60% (1.05), Trapper-noAim 55% (0.74), first-JAM 55% (-0.19), first-REWIRE 55% (0.96), first-SIGNAL 55% (0.10), Glacier-noAim 51% (-0.36), Terror-noAim 49% (-1.25), first-DELAY 49% (-1.11), Labyrinth-noAim 48% (-1.10), first-HAYWIRE 39% (-3.89); AIM-first leads the best by 5.9
+capstone effect (1) / (2), clean (value) of the plan that leads with the family:
+  FOLLOW-UP  67% (2.91)  /   72% (4.28)
+  HOT        60% (1.28)  /   73% (4.22)
+  AIM        78% (5.01)  /   81% (5.44)
+  DELAY      49% (-0.95)  /   51% (-0.25)
+  BLAST      59% (1.06)  /   63% (1.58)
+  VIRUS      71% (3.67)  /   74% (4.39)
+  SIGNAL     55% (-0.08)  /   56% (0.03)
+  JAM        56% (0.11)  /   63% (1.42)
+  HAYWIRE    38% (-4.23)  /   40% (-3.90)
+  CHILL      68% (2.98)  /   67% (2.79)
+  MARK       60% (2.08)  /   65% (3.11)
+  REWIRE     53% (0.37)  /   52% (0.17)
+archetype mean 56%, spread 17 points; 440 s
+reported (targets of earlier rounds): deepen beats spread by 10+ (neutral) yes; deepen loses to spread under its counter no; a third of greedy losses from outpost spawns no; outposts on vs off: 10+ points no; archetype integrity lost about 1.0 or less (<= 1.05) no; operative lost to a wave 1-3 leak under 1% of raids yes; deepen never beats the best named build of a commander no; the fixed board loses 10+ points to the same board with relocations yes; GUNNERs on the entrances 10+ points below greedy yes; half of greedy losses in the last third yes; under each commander the builds its mix counters do 5+ points worse than its other builds (and worse than their own norm) no
+targets: archetypes within 20 points MET; each archetype drops more than 20 vs its counter MET; every archetype beats spread by 5+ MET; random under 10% MET; no-picks greedy under 10% MET; judge is the best of the three fixed exit policies by mean value (archetype mean) MET; held waves lost 15-40% (archetypes that hold every wave) MET; avoiding riders that counter the build beats ignoring them by 5+ (archetype mean) MET; AIM-first beats the best plan without AIM by under 8 points MET; every archetype about 50-75% clean MET; every archetype at least 45% under LOCKDOWN MET
 ```
+
+### Checked on 24 deals the tuning never saw (deals 25-48, 288 raids per bot)
+
+Every lever, the bots' risk weights and their capstone picks were set on deals 1-24, the same deals as the table above, so this is
+the fairer reading.
+
+| build | clean | vs counter | drop | LOCKDOWN / DECOY / OVERWATCH / SIEGE | held waves lost, judge / always hold |
+|---|---|---|---|---|---|
+| Labyrinth | 48% | 24% | 24 | 67 / 39 / 31 / 57 | 15% / 20% |
+| Glacier | 54% | 27% | 27 | 53 / 57 / 50 / 56 | 13% / 20% |
+| Trapper | 52% | 28% | 23 | **36** / 58 / 54 / 58 | 15% / 17% |
+| Stasis | 62% | 40% | 22 | 49 / 67 / 58 / 74 | 10% / 13% |
+| Terror | 64% | 20% | 44 | 60 / 62 / 60 / 74 | 10% / 12% |
+
+Greedy 56% (67% on the tuning deals), spread 38%, random and no picks 0.3%. AIM-first 76% vs the best plan without AIM 70% (HOT-first).
+Weighing riders is worth 7.5 points. Mean value: judge 0.13, always hold -0.86, leave at halfway -12.46.
+
+- **Missed: LOCKDOWN at least 45% for every archetype.** Trapper is at 36% here and 49% on the tuning deals (72 raids each).
+- **Missed for the bots that play as intended: held waves lost 15-40% of the time.** The judge loses 12-13%, because it leaves before
+  the bad ones. The target line in `bal.js` reads the always-hold bots (15-16.5%), which only just reach it.
+- **LEAVE is rarely right before the last pause.** The judge leaves at 0-1% of the pauses with 3 or more waves to go, 6% with 2, 29% with 1.
+- **The exit comparison rests on `VALUE`,** a table the agent chose and the judge maximizes; the leave-at-halfway bot is far behind because
+  the bar is hardly ever met by then.
+  With milder penalties the order is the same (tuning deals; judge / hold / leave): tiers 1/2/4/8 give 2.07 / 1.34 / -9.47, tiers
+  2/4/6/12 give 1.19 / 0.38 / -11.47.
 
 ## Round 13: burned streets, the exit and the prize, riders (designer 2026-12-18, DECISIONS "Mock P round 12b sheet (CRITICS_P12)")
 
