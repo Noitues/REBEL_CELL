@@ -701,6 +701,34 @@ last third; archetype integrity under about 1.0; commander mixes still hurt thei
 of routs per build (should fall well below round 11b's 56-88%), cascade routs per raid, sign-follows per raid (round 11b:
 3.5), a "frozen board" control vs normal (how much the 2 moves matter), and early-wave routs.
 
+### Mock P round 13: the corp answers, stay for a prize, offers with riders (designer 2026-12-18, CRITICS_P12)
+Same folder. Rulings in DECISIONS 2026-12-18 ("Mock P round 12b sheet (CRITICS_P12)").
+1. **Burned streets.** Each street where a corp unit routs counts as longer (`BURNED_LEN`, critic tested +14; stacks to a
+   cap; may fade, levers) for the corp's routing from the next wave. Routes drift off a fixed kill zone. Drawn on the
+   map with its added length; the drawn routes already use it. It reads where routs happened, never the build.
+2. **The exit and the prize.** Reaching the needed burn no longer ends the raid by itself: the wave finishes, then the
+   pause offers **LEAVE CLEAN** or **HOLD ONE MORE WAVE** for the named prize shown (a small fixed list by wave, e.g.
+   salvage, intel, a card pick; values are levers; each held wave's prize is better). Holding puts the full risk back:
+   a unit at the site during a held wave sets a tier from a shown, fixed "held" share (lever; say it plainly on the
+   button) and forfeits the prizes banked this raid. Holding to the end of the final push banks everything and leaves
+   clean. A pick alone can never finish the raid: the bar must be met by routs in a wave.
+3. **Riders on strong offers.** Offers at step 2 or the capstone (and rare ones) may carry a visible rider that adds a
+   named unit to a named later wave ("+1 SPRINTER in wave 7"), drawn from the seed and the commander's favored mix,
+   never from the build. About half of the strong offers carry one (lever); rider units join the unit total. Steps
+   without a rider stay available so "clean but weaker" against "strong but dirty" is a real choice.
+4. **LOCKDOWN** shows the locked class for the next two waves.
+5. **AIM** crit chance on a unit nobody holds tops out at 50% (lever); on held units it is uncapped.
+6. **Loopholes:** Undo never refunds a Reroll; DECOY ghosts are marked nowhere in node state.
+7. **Bench speed:** bal.js gets `--jobs N` (default 4) that splits cells across child processes (`child_process.fork` of
+   the same file) with results identical to a single process; check.js proves one small table equal both ways.
+Bots: a drafter that weighs riders; a leave / hold policy (greedy leaves at once; smart holds when its last wave was
+safe); report prizes banked and the loss rate on held waves.
+Targets (`node bal.js 24`): as round 12b (archetypes within 20 points, about 55-75% clean, each counter drop over 20,
+every archetype beats spread by 5+, random and no-picks under 10%, early-leak operative loss under 1%), plus: "deepen
+anything" no longer beats the best named build for that commander; a fixed, never-moved good board loses at least 10
+points to the same board with relocations; "gunners on the entrances" falls at least 10 points below greedy; holding is
+sometimes right and sometimes wrong (held-wave loss rate between 10% and 40% for smart).
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

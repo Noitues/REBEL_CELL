@@ -21047,3 +21047,9 @@ Merged f2d1564e2 plus title. Archetypes 61-74% clean, drops 22-31, all beat spre
 
 ### 2026-12-18: Critics on Mock P round 12b
 Fun 6 / 5.5 / 6 (highest since round 6b). Convergent: the board is solved once (corp never answers it), the climax is skipped, the draft plays itself (deepen wins). Decision sheet: docs/design/raid_breach/CRITICS_P12.md (5 items, ideas a-d). Awaiting designer answers.
+
+### 2026-12-18: Mock P round 12b sheet (CRITICS_P12): defaults, and an autonomous critic loop (designer)
+"Your defaults, no new ideas. I want you to implement, critic, and iterate on their feedback till [either] you stall 3 rounds in a row or hit the target 8 score. You make a call on the choices, and take none of the out of the box ideas."
+- **1 A** burned streets; **2 A** meeting the bar opens the exit: leave clean or hold another wave for a named prize; **3 A** stronger offers carry a visible corp rider; **4 A** LOCKDOWN shows its next locked class two waves ahead; **5 A** AIM's crit chance on a unit nobody holds tops out at 50%.
+- **Loop:** docs/design/raid_breach/LOOP.md (score = mean fun of three fresh critics; stop at 8.0 or 3 rounds without a new best). I make the calls between rounds and log them.
+Round 13 spec in MOCKS.md.
