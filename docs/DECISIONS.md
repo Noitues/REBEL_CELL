@@ -21053,3 +21053,18 @@ Fun 6 / 5.5 / 6 (highest since round 6b). Convergent: the board is solved once (
 - **1 A** burned streets; **2 A** meeting the bar opens the exit: leave clean or hold another wave for a named prize; **3 A** stronger offers carry a visible corp rider; **4 A** LOCKDOWN shows its next locked class two waves ahead; **5 A** AIM's crit chance on a unit nobody holds tops out at 50%.
 - **Loop:** docs/design/raid_breach/LOOP.md (score = mean fun of three fresh critics; stop at 8.0 or 3 rounds without a new best). I make the calls between rounds and log them.
 Round 13 spec in MOCKS.md.
+
+### 2026-12-18: Mock P round 13 built (burned streets, exit and prize, riders)
+Spec MOCKS.md "Mock P round 13" (1-5 A, loopholes, bal.js --jobs). Choices where the spec left room, each a lever: a burned street
+counts 8 longer per rout, cap 24, no fade (the critic's 14 / 42 let entrance camping within 3-4 points of greedy, at 8 deals with the old bots); prizes SALVAGE <
+INTEL < CARD PICK < RARE CARD (final push); a unit in during a held wave = 50% still to go (WOUNDED) and forfeits banked prizes; only
+routs open the exit, never a pick; half of the offers at step 2+ or rare carry a rider from the commander's mix, 2 units on a capstone.
+Balance: WAVE.difficulty 0.38, HARDENED 12.5, SPRINTER 15.5, DISCIPLINED 12, AIM morale slope 0.85, CHILL / VIRUS OVER 0.1. The
+bench bots changed too: one relocation rule (best gain in cover of the drawn routes) replaces the per-style rules, and archetypes
+deepen off-axis picks, so round 13 numbers do not compare one to one with 12b.
+Bench (`node bal.js 24 --smart 8`): archetypes 61-72% (spread bot 55%), drops 22-31, integrity 0.89-1.00, random 7%, no picks 0%,
+early operative loss 0.1%, gate 55% vs greedy 71%, fixed board 55% vs 76% relocating: MET. MISSED: smart loses 0% of held waves
+(target 10-40%; holder 16%); deepen tops the named builds under DECOY (+3) and OVERWATCH (+5).
+Open questions for the designer:
+- Q1: the hold choice is rare (0.16 waves a raid): about 60% of clean exits come in the final push, with nothing left to hold.
+  Accept, or open the exit earlier (a lower starting bar)?

@@ -1,4 +1,4 @@
-# Raid Mock P: Class Installations (round 12b: quieter early waves, sturdier counters, deeper capstones, bots that do not undo their moves; round 12: synergy capstones, 2 relocations a pause, persistent signs, rout cascade, real-pool archetypes; round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
+# Raid Mock P: Class Installations (round 13: burned streets, the exit and the prize, riders; round 12b: quieter early waves, sturdier counters, deeper capstones, bots that do not undo their moves; round 12: synergy capstones, 2 relocations a pause, persistent signs, rout cascade, real-pool archetypes; round 11b: a 92% start bar, sturdier NAVs; round 11: burn on depth, commander mixes, outpost takers rejoin the final push; round 10e: the burn pick stays optional, a base cut on every board; round 10d: hunters burn, no FIXER base cut; round 10c: the evidence burns by routs; round 10: waves play out, offer pool, tower hunters; round 9: simple effects, traps, scary outposts, outcome tiers; round 8: many short waves, outposts, odds levers; round 7: critic round 6b fixes; round 6: build axes, morale, signs, priced pieces)
 
 Browser page `index.html` (open it directly; no server). Rules: `class_sim.js` (deterministic UMD sim, every number in
 `LEVERS` at the top). Node play: `node_api.js`. Bots and the balance bench: `bal.js`. Hidden prices: `price.js`.
@@ -8,9 +8,94 @@ Checks: `node check.js` (exit 0 = pass). Spec: `docs/design/raid_breach/MOCKS.md
 ## How to play (5 lines)
 1. Setup: pick a class chip, click rooftops to place the installations (free, as often as you like); click a SAPPER then a street to aim its trap. After Start, placement is committed: each pause relocates at most 2 installations (the count shows under the installations).
 2. Signs come only from SIGNAL picks and build up (each pick +2 or +3, up to 6 a HACKER); placed signs stay between pauses. Click a HACKER that has signs: its reachable junctions are ringed; click one, then a street there, to put up a false sign. Moving a HACKER takes its signs down; a NAV strips every sign it passes (red STRIPPED cross).
-3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls; relocate 2 installations; aim and re-sign freely. The GUNNER's AIM and HOT capstones work only on units another class is holding (slowed, frozen, stopped, or on a sign).
-4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes and leaves the unit total; an outpost taker rejoins the final push; a routed unit running home takes 1.5 morale from each corp unit it passes: the ROUT CASCADE); CLEAN EXIT the moment the burn reaches the NEEDED mark (96% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
-5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it.
+3. Start runs wave 1 at once. Each wave plays out fully (every unit routs home and leaves, takes an outpost and leaves, or reaches the site); 7-10 waves by map, a pause between waves: take 1 offer (one per class, from that class's pool: each family's next step, up to its capstone at step 3), 2-3 rerolls (Undo never refunds one); strong offers may carry a RIDER, a corp unit added to a named later wave; relocate 2 installations; aim and re-sign freely. The GUNNER's AIM and HOT capstones work only on units another class is holding (slowed, frozen, stopped, or on a sign).
+4. Run (Space) the next wave. Raids are never won: every corp unit you rout burns 1 / (every unit of the raid) of the evidence (a hunter that finishes its hunt escapes and leaves the unit total; an outpost taker rejoins the final push; a routed unit running home takes 1.5 morale from each corp unit it passes: the ROUT CASCADE); once the burn reaches the NEEDED mark the wave plays out and the pause opens the EXIT: LEAVE CLEAN, or HOLD ONE MORE WAVE for a named prize (96% at start; every family's step 2 lowers it 6% and its capstone 9% more, never under 50%). The commander's favored mix tells you which builds will struggle. A unit at the site, or the last wave ending short, ends the raid: 75 / 50 / 25%+ of the needed burn still to go sets the penalty tier.
+5. Read the map: FROZEN units on armed traps (re-arm countdown), sign arrows, OUTPOST diamonds (red = taken: a rising share of each squad enters there), the NAV's NO SIGNS ring, gold T HUNTERs walking to an installation (it is switched off for 2 waves), the NEEDED mark and the tier marks on the burn bar, and the wave track under it. An orange +N marks a BURNED street: routs happened there, and the corp counts it N longer.
+
+## Round 13: burned streets, the exit and the prize, riders (designer 2026-12-18, DECISIONS "Mock P round 12b sheet (CRITICS_P12)")
+
+1. **Burned streets (1 A).** Each street a corp unit routs on counts `BURNED.len` 8 longer for corp routing from the next wave,
+   stacking to `BURNED.cap` 24 (`BURNED.fade` 0 = no fade). Units still walk the real length. Ghosts burn nothing. It reads
+   where routs happened, never the build. Drawn on the map as a dashed street with +N. The critic's 14 (cap 42) was measured:
+   greedy -9 and entrance camping only 3-4 points behind greedy (8 deals, before the bot change in 9); 8 / 24 now gives 16.
+2. **The exit and the prize (2 A).** Routs that meet the bar no longer end the raid: the wave plays out, then the pause offers
+   LEAVE CLEAN or HOLD ONE MORE WAVE for that wave's prize (`PRIZES`: the final push a RARE CARD, then CARD PICK, INTEL, and
+   SALVAGE in every earlier wave). A unit at the site in a held wave counts as `HELD_SHARE` 50% still to go (WOUNDED) and
+   forfeits the banked prizes. Holding the final push banks everything. A pick can lower the bar, but only routs in a wave open
+   the exit. Run with no choice made leaves clean in bots and `finish()`; the page makes you choose (L / H).
+3. **Riders (3 A).** An offer at step 2 or deeper, or rare, carries a rider with chance `RIDER.share` 0.5: "+1 SPRINTER in wave
+   7", from the deal's seed and the commander's mix, never the build. A capstone's rider brings 2 (`RIDER.capN`). Riders join
+   their wave and the raid's unit total.
+4. **LOCKDOWN (4 A)** shows the coming lock and the next `LOCK_SHOW` 2.
+5. **AIM (5 A).** Its crit chance stops at `AIM_FREE_CRIT` 0.5 on a unit no other class is holding.
+6. **Loopholes.** Undo never refunds a Reroll. Under DECOY the node state and the page list every drawn entry, ghosts unmarked,
+   and unit numbers follow the junctions.
+7. **`bal.js --jobs N`** (default and most 4): child processes, the same table as `--jobs 1`.
+8. **Balance.** `WAVE.difficulty` 0.45 -> 0.38, `UNIT.HARDENED` 11 -> 12.5, `UNIT.SPRINTER` 14 -> 15.5, `UNIT.DISCIPLINED` 11 -> 12,
+   `FAM.AIM.MORALE` slope 1.0 -> 0.85, `FAM.CHILL.OVER` / `FAM.VIRUS.OVER` 0.08 -> 0.1.
+9. **Bots (these move the numbers as well as the rules do).** Relocations: every human bot now makes the move that most raises
+   its cover of the drawn routes (at least 8%, `coverScore`; a route no GUNNER covers costs 6); this replaces the style rules of
+   rounds 10-12b, which fell behind once the routes shift. An archetype deepens what it holds outside its axis (was: near
+   indifferent) and rerolls when its only family offer carries its counter as a rider. Greedy and the archetypes weigh riders;
+   deepen, rarity and spread ignore them. New: `gate`, `fixed`, `fixedmove`, `holder`; `smart` holds by the holder's rule (the last
+   wave took no outpost and came no closer than 3 streets).
+
+## Round 13 bench (`node bal.js 24 --smart 8`, HEAT 2, 288 raids per bot, smart 96; log D:/rc_tmp/p13/bal24_final.log)
+
+| bot | clean | vs counter | drop | RIVER / GRID / PLAZA | integrity lost | tiers C/I/E/H/O % | losses by wave third E/M/L % | burned share R / G / P | burn needed | depth cuts | no-cut clean | push | clean before the last wave starts |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random | 7% |  |  | 16 / 4 / 2 | 5.67 | 7/13/21/40/19 | 25/40/34 | 41 / 46 / 40 | 88% | 1.4 | 0% (85) | +1.48 | 14% |
+| greedy | 71% |  |  | 80 / 73 / 59 | 0.88 | 71/16/11/3/0 | 0/14/86 | 71 / 84 / 83 | 74% | 3.6 | 0% (1) | +1.60 | 36% |
+| rarity-only | 61% |  |  | 71 / 68 / 46 | 1.17 | 61/20/14/4/0 | 0/11/89 | 82 / 85 / 80 | 80% | 2.7 | 0% (3) | +1.62 | 11% |
+| deepen | 79% |  |  | 91 / 80 / 66 | 0.70 | 79/8/10/3/0 | 0/21/79 | 72 / 83 / 81 | 70% | 4.0 | 0% (0) | +1.53 | 41% |
+| spread | 55% |  |  | 65 / 57 / 42 | 1.35 | 55/26/17/2/0 | 0/5/95 | 87 / 87 / 83 | 90% | 1.1 | 36% (83) | +1.64 | 0% |
+| Labyrinth | 65% | 42% (NAV) | 23 | 68 / 68 / 59 | 0.89 | 65/24/10/0/0 | 1/6/93 | 68 / 82 / 80 | 72% | 3.9 | 0% (1) | +1.67 | 37% |
+| Glacier | 62% | 32% (SPRINTER) | 31 | 75 / 63 / 49 | 1.00 | 62/25/12/1/0 | 1/13/86 | 69 / 77 / 75 | 71% | 4.0 | 0% (1) | +1.57 | 41% |
+| Trapper | 61% | 38% (SWEEPER) | 23 | 78 / 63 / 44 | 0.99 | 61/26/10/2/0 | 0/12/88 | 69 / 79 / 75 | 71% | 3.9 | 0% (0) | +1.76 | 44% |
+| Stasis | 68% | 45% (HARDENED) | 22 | 81 / 72 / 50 | 0.97 | 68/17/11/3/0 | 0/18/82 | 72 / 81 / 76 | 72% | 3.9 | 0% (0) | +1.64 | 41% |
+| Terror | 72% | 49% (DISCIPLINED) | 24 | 78 / 76 / 63 | 0.94 | 72/11/13/3/0 | 1/25/74 | 70 / 81 / 81 | 70% | 4.0 | 0% (2) | +1.50 | 42% |
+| smart | 89% |  |  | 100 / 84 / 81 | 0.30 | 89/8/2/1/0 | 0/18/82 | 93 / 91 / 90 | 77% | 2.9 | 0% (0) | +1.27 | 5% |
+| no picks | 0% |  |  | 0 / 0 / 0 | 4.47 | 0/8/76/16/0 | 0/12/88 | 54 / 58 / 61 | 96% | 0.0 | 0% (288) | +1.82 | 0% |
+| gate | 55% |  |  | 72 / 49 / 43 | 1.44 | 55/23/17/5/0 | 3/23/74 | 69 / 74 / 73 | 74% | 3.4 | 0% (4) | +1.13 | 43% |
+| fixed | 55% |  |  | 39 / 64 / 63 | 2.16 | 55/9/19/11/6 | 13/32/55 | 49 / 78 / 80 | 74% | 3.5 | 0% (2) | +1.93 | 23% |
+| fixedmove | 76% |  |  | 84 / 76 / 67 | 0.75 | 76/12/10/2/0 | 0/13/87 | 70 / 84 / 82 | 70% | 4.0 | 0% (0) | +1.89 | 37% |
+| holder | 68% |  |  | 74 / 72 / 59 | 1.00 | 68/16/11/5/0 | 0/13/87 | 82 / 85 / 83 | 73% | 3.7 | 0% (1) | +1.60 | 15% |
+
+Controls: signs off 67% (signs worth 4 points to greedy), outposts off 69% (outposts cost greedy -2 points).
+
+**Build x commander** (clean %, 72 raids a cell):
+
+| build | LOCKDOWN (HARDENED + DISCIPLINED) | DECOY (NAV + FORENSICS) | OVERWATCH (SPRINTER + NAV) | SIEGE (SWEEPER + SPRINTER) |
+|---|---|---|---|---|
+| greedy | 57% | 72% | 74% | 81% |
+| Labyrinth | 63% | 58% | 50% | 89% |
+| Glacier | 65% | 78% | 39% | 67% |
+| Trapper | 54% | 69% | 67% | 56% |
+| Stasis | 39% | 78% | 68% | 86% |
+| Terror | 40% | 82% | 78% | 89% |
+
+**Round 13 per raid:**
+
+| bot | riders taken | riders that came on | burned streets at the end | added length | exits opened | clean exits in the final push |
+|---|---|---|---|---|---|---|
+| greedy | 1.65 | 1.39 | 11.9 | 140 | 71% | 64% |
+| deepen | 3.34 | 2.76 | 12.2 | 147 | 79% | 59% |
+| spread | 1.34 | 1.30 | 12.6 | 149 | 55% | 100% |
+| Labyrinth | 2.70 | 2.26 | 12.5 | 143 | 65% | 63% |
+| Glacier | 2.87 | 2.35 | 11.5 | 133 | 62% | 59% |
+| Trapper | 2.81 | 2.38 | 11.9 | 135 | 61% | 56% |
+| Stasis | 2.72 | 2.29 | 11.3 | 137 | 68% | 59% |
+| Terror | 2.73 | 2.21 | 12.0 | 144 | 72% | 58% |
+| smart | 1.95 | 1.89 | 13.3 | 164 | 89% | 95% |
+| holder | 1.71 | 1.55 | 12.3 | 145 | 71% | 85% |
+
+- Entrance camping (`gate`) 55% vs greedy 71%. One good board never moved 55%, with relocations 76%.
+- Holding: `holder` holds 0.16 waves a raid (about 46 in all) and loses 16% of them; `smart` 0.17 (about 16) and loses none.
+- Deepen vs the best named build: LOCKDOWN 63 vs 65 (Glacier), DECOY 85 vs 82 (Terror), OVERWATCH 83 vs 78 (Terror), SIEGE 85 vs
+  89 (Labyrinth).
+- **Missed:** smart's held-wave loss rate (0%, target 10-40%): its rule only holds after a wave that never came near, and most
+  exits open in the final push, so few waves are ever held. Deepen still tops the named builds under DECOY (+3) and OVERWATCH
+  (+5); a cell of 72 raids carries about 4-5 points of noise. Every other target is met.
 
 ## Round 12b: balance pass (designer 2026-12-18, DECISIONS "Round 12 questions: designer answers": 1-4 A)
 
@@ -833,18 +918,20 @@ Counters: `SPRINT_RES`, `BREACH_MULT`, `HARD_IMMUNE`, `DISC_ARMOR`, `DISC_RALLY`
 Push: `PUSH_AT`, `FIRST_ARRIVAL_MIN`. Base actions: `GUN_*`, `WALL_*`, `NAV_WALL`, `HACK_*`, `SIGN_N`, `SIGN_REACH`, `FIX_*`.
 Build: `FAM`, `CAP` (capstone numbers), `STACK_CURVE`, `STR`, `STR_MAX`, `FAM_CAP`, `COMBO_X`, `KILL_X`, `COVER_MULT`, `CHAIN_PIN`, `REGROW`.
 Prices: `PRICE`, `PRICE_REF`. Commanders: `CMD_MORALE`, `SIEGE_X`, `OW_SIZE`, `LOCK_FIRST`, `DECOY_GHOSTS`; bonus rooftops `BONUS_AMP`, `BONUS_SPEED`.
+Round 13: `BURNED`, `HELD_SHARE`, `PRIZES`, `RIDER`, `LOCK_SHOW`, `AIM_FREE_CRIT`.
 
 ## Playing from node
 ```js
 const { Game } = require('./node_api.js');
 const g = new Game({ seed: 3, layout: 'GRID' });
-g.legal();                       // place / move / aim / sign / unsign / start / pick / reroll / skip / run / undo
+g.legal();                       // place / move / aim / sign / unsign / start / pick / reroll / skip / leave / hold / run / undo
 g.apply({ type: 'sign', inst: 'H1', node: 23, seg: 'h3_2' });
 g.state();                       // everything the screen shows (no projection), incl. pauseSummary and leadUnit
 Game.replay({ seed: 3, layout: 'GRID' }, g.history());
 ```
 
 ## Bench
+`--jobs N` (1-4, default 4) splits the cells over child processes; the table is the same either way.
 `node bal.js 24` (archetype bots, greedy, random; each archetype also against its counter as squad majority),
 `node bal.js 6 --bots smart --smart 6 --no-counter` (the foresight bot), `node bal.js --price 12` (price bench),
 `node price.js [FAMILY ...]` (the hidden price table).
