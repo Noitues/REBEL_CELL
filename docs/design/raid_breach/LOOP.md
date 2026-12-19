@@ -23,3 +23,4 @@ recorded, never built. The critic brief never tells critics the target, the hist
 | 15 | 7 / 7.5 / 7 | 7.17 | 7.17 | 0 |
 | 16 | 7 / 6.5 / 7 | 6.83 | 7.17 | 1 |
 | 17 | 6.5 / 7 / 7.5 | 7.0 | 7.17 | 2 |
+| 18 | 8 / 6.5 / 6.5 | 7.0 | 7.17 | 3: loop ends |

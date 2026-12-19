@@ -21203,3 +21203,9 @@ Where the spec left a choice (all levers):
   LOCKDOWN 60%+ for all.
 - **Conflict seen while tuning:** stronger base kits (traps, jams, slows) did not make a lost SAPPER or FIXER cost more, but took the counters' bite away (drops near 0); steeper late
   waves brought LEAVE to 21% but put two archetypes under 50% and the RIVER final push at 231 ticks.
+
+### 2026-12-19: Loop on Raid Mock P ended after round 18 (third stall; best 7.17, round 15)
+Round 18 scored 8 / 6.5 / 6.5, mean 7.0. Six loop rounds (13-18) all landed between 6.5 and 7.17; the target was 8. No round 19.
+Findings and what caps the idea: docs/design/raid_breach/CRITICS_P18.md. Known fault left in: surplus burn raises the PLAIN
+prize to the HARD one, so the HARD wave is dead. Open for the designer: which direction next (a cost or sacrifice in the core),
+whether one arrival still ends the raid, whether LEAVE before the burn is met stays, and one purse of actions a pause.
