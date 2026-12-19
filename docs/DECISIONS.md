@@ -21221,3 +21221,21 @@ whether one arrival still ends the raid, whether LEAVE before the burn is met st
 - Theme, cohesion and strategic payoff come first. Ideas from other genres were asked for (5b).
 Claude's calls: built as Mock Q, Strike and Fade (spec in docs/design/raid_breach/MOCKS.md): turn-based, small, no critic loop; the
 designer's own play decides. It moves pillar 3 (DRAFT: "plan, then watch it resolve") toward playing during the raid, as 5a asks.
+
+### 2026-12-19: Mock Q, Strike and Fade, built (`tools/proto_web/raid_mock_strikefade/`): calls made while building (Claude; the designer has not ruled on these)
+Rules changed from the spec, each the simplest thing that kept the idea:
+- **False closures are capped, not refused.** A squad goes round one if that is at most 3 streets longer, otherwise it drives past. Uncapped, three closures
+  on a map with two bridges bought 15-19 turns, and the same closures were best every time. Nothing can seal, so no placement is refused.
+- **Deals vary the map.** The seed picks the two entries (of 4 pairs) and the site (of 3 spots), so one maze does not solve a map. The second column enters at the
+  upper side corners: from the middle of the map it stood 5 turns from the site.
+- **Quiet hits one squad (or one junction), loud hits everyone there.** With both hitting everyone, quiet only did as well as mixing.
+- **Evidence 1 quiet, 4 loud; one hit is worth 1-2 turns quiet, 3-4 loud.** A trick a squad has seen works at half (so a quiet one does nothing).
+- **A street can be blocked by a car once a raid, one at a time.** Without this a SAPPER on the one open bridge held every squad for ever.
+- **Braced.** A squad that was held cannot be stopped again until it takes a step (stops the same lock by GUNNER and HACKER).
+- **Patience.** Each squad chases for at most 4 turns a raid. Without a limit a bot led squads round in circles for 44 turns at no cost.
+- **Cold cells cannot be found; hot cells can, also on a squad's own junction.** LIE LOW cools a hot cell that no moving squad is after. Cells with no order lie low.
+- **Quiet heats a cell for 2 turns, loud for 3. Caught costs 10, not 15:** one slip late in a raid undid ten good turns.
+- **Five squads, six with the second column**, one squad of each special kind. Two analysts in one raid doubled almost every loud strike.
+- **Swap also cools both cells.** As a plain trade of places the bots never took it.
+- **Feel checks, 60 deals: all met;** look-ahead ends clean in exactly 50%, the edge of the 50-70% band.
+Plays: Swap, Decoy, All red, Wipe a scene, New coats (no cell is hot this turn), Spare sign, Bikes, New playbook.

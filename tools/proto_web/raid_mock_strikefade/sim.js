@@ -10,13 +10,13 @@
     ADDRESS_REACH: 1,                  // a squad this many streets from a false address checks it first, once
     CLOSURE_DETOUR: 3,                 // a squad goes round a false closure if that is at most this many streets longer; otherwise it drives past it
     MOVE: 2, FADE: 1,                  // streets a cell moves with MOVE, and after a strike
-    HOT: 3,                            // turns a cell stays hot after a strike
+    HOT: { quiet: 2, loud: 3 },        // turns a cell stays hot after a strike
     SIGHT: 3, CURFEW_SIGHT: 6,         // streets a squad sees along a straight line
     DRONE_NEAR: 2,                     // a drone also sees this far round corners and into alleys
     TRACE: 3,                          // a tracer this near a strike follows that cell without seeing it
     WALK: 1, CHASE: 2,                 // streets a squad covers in a turn, walking and chasing
     PATIENCE: 4,                       // turns a squad spends chasing in a raid; then it keeps to its route (it still identifies a hot cell it walks into)
-    CAUGHT: 15,                        // evidence when a cell is identified
+    CAUGHT: 10,                        // evidence when a cell is identified
     REACH: { GUNNER: 2, SAPPER: 2, HACKER: 2, FIXER: 3 }, // how far from the cell a strike lands, streets or alleys
     LEAVES: { quiet: 1, loud: 4 },     // evidence a strike leaves
     PIN: { quiet: 1, loud: 3 },        // GUNNER: turns pinned; quiet pins one squad, loud every squad on its junction
@@ -24,7 +24,7 @@
     DARK: { quiet: 1, loud: 2 },       // HACKER: turns of blackout; quiet one junction, loud its neighbors too
     CALL: { quiet: 1, loud: 3 },       // FIXER: how many streets away a call sends; quiet one squad, loud every squad on its junction
     WARY: 0.5,                         // a squad that has seen a trick before falls for this share of it
-    GROUPS: [{ at: 0, n: 2 }, { at: 5, n: 2 }, { at: 10, n: 2 }], // arrival turn and squads of each group
+    GROUPS: [{ at: 0, n: 2 }, { at: 5, n: 2 }, { at: 10, n: 1 }], // arrival turn and squads of each group
     EVENT_TURNS: [[4, 8], [11, 16]], WARN: 2, // each raid's two events fall in these turn windows, announced WARN turns ahead
     BRIDGE_SHUT: 5, CURFEW: 4, COLUMN: 1, // turns a bridge is shut, turns of curfew, squads in a second column
     PICKS: 3, DECOY: 2, WIPE: 6, RED: 1, RUN: 3, // plays: how many you take, decoy turns, most evidence a wipe removes, all-red turns, run streets
@@ -40,7 +40,7 @@
     ANALYST: 'Each strike scene it passes counts again as evidence.'
   };
   var PLAYS = {
-    SWAP: { name: 'Swap', text: 'Two cells trade places.' },
+    SWAP: { name: 'Swap', text: 'Two cells trade places, and both go cold.' },
     DECOY: { name: 'Decoy', text: 'A fake hot cell stands at any junction for ' + L.DECOY + ' turns.' },
     RED: { name: 'All red', text: 'Every moving squad stops for ' + L.RED + ' turn.' },
     WIPE: { name: 'Wipe a scene', text: 'Clears one strike scene and up to ' + L.WIPE + ' of its evidence.' },
@@ -385,7 +385,7 @@
     else if (c.cls === 'SAPPER') { at = m.hop[c.n][m.edges[t].a] <= m.hop[c.n][m.edges[t].b] ? m.edges[t].a : m.edges[t].b; s.fires = s.fires.filter(function (f) { return !f.fire; }); s.fires.push({ e: t, t: L.FIRE[v], fire: true }); s.used.push(t); }
     else { q = squad(s, t); at = q.n; s.squads.forEach(function (x) { if (x === q || loud && x.n === at && callSpots(s, x, true).indexOf(to) >= 0) hit.push(x); }); hit.forEach(function (x) { x.call = to; x.wary |= BIT.FIXER; }); }
     s.ev += L.LEAVES[v]; s.scenes.push({ n: at, ev: L.LEAVES[v], loud: !!loud });
-    c.n = fade; c.hot = s.coats ? 0 : L.HOT; c.trail = 0; if (c.hot) s.squads.forEach(function (x) { if (x.kind === 'TRACER' && m.hop[at][x.n] <= L.TRACE) c.trail |= 1 << x.id; }); c.acted = true; c.order = v;
+    c.n = fade; c.hot = s.coats ? 0 : L.HOT[v]; c.trail = 0; if (c.hot) s.squads.forEach(function (x) { if (x.kind === 'TRACER' && m.hop[at][x.n] <= L.TRACE) c.trail |= 1 << x.id; }); c.acted = true; c.order = v;
     if (s.log) say(s, cname(c) + ' strikes ' + v + (hit.length ? ': ' + hit.map(qname).join(', ') : '') + '. +' + L.LEAVES[v] + ' evidence.', 'cell'); return '';
   }
   /** One short sentence for a strike: what it does and the evidence it leaves. */
@@ -410,7 +410,7 @@
   function play(s, p, a, b) {
     var w = whyPlay(s, p, a, b), cs = s.cells, i, sc; if (w) return w;
     snap(s); s.plays.splice(s.plays.indexOf(p), 1); s.played = true;
-    if (p === 'SWAP') { i = cs[a].n; cs[a].n = cs[b].n; cs[b].n = i; }
+    if (p === 'SWAP') { i = cs[a].n; cs[a].n = cs[b].n; cs[b].n = i; [cs[a], cs[b]].forEach(function (c) { c.hot = 0; c.trail = 0; }); }
     if (p === 'DECOY') s.decoys.push({ n: a, t: L.DECOY });
     if (p === 'RED') s.squads.forEach(function (q) { if (!q.stop) { q.stop = L.RED; q.why = 'red'; } });
     if (p === 'WIPE') { sc = s.scenes.splice(a, 1)[0]; s.ev -= Math.min(L.WIPE, sc.ev); }

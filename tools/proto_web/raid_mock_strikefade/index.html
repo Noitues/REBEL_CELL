@@ -140,7 +140,7 @@ function step() {
   if (G.tgt === null) return S.targets(s, G.sel, G.mode === 'loud').length ? 'Click a target.' : 'No target in reach. Move closer.'; if (c.cls === 'FIXER' && G.to === null) return 'Click where the call sends it.'; return 'Click where the ' + S.cname(c) + ' fades to.';
 }
 function sideHtml() {
-  var s = G.s, m = S.mapOf(s), h = '', locked = G.busy ? ' disabled' : '';
+  var s = G.s, m = S.mapOf(s), h = '';
   h += '<div class="row"><select id="map" onchange="UI.map(this.value)">' + S.MAP_ORDER.map(function (k) { return '<option value="' + k + '"' + (k === G.map ? ' selected' : '') + '>' + S.MAPS[k].name + '</option>'; }).join('') + '</select> seed <input id="seed" value="' + G.seed + '" onchange="UI.seed(this.value)"> <button onmousedown="UI.again()">New raid</button> <button onmousedown="UI.same()">Same raid</button></div>';
   if (s.phase === 'plan') {
     h += '<h4>Quiet tricks: they leave no evidence. Click one on the board to take it back.</h4>';
@@ -161,7 +161,7 @@ function sideHtml() {
     h += ord('move', 'M', 'Move', 0, 'Go up to ' + L.MOVE + ' streets or alleys.') + ord('quiet', 'Q', 'Strike quiet', L.LEAVES.quiet, S.strikeText(c.cls, false)) + ord('loud', 'L', 'Strike loud', L.LEAVES.loud, S.strikeText(c.cls, true)) + ord('low', 'W', 'Lie low', 0, 'Stay put. A hot cell nobody is after goes cold. Cells with no order do this.');
     h += '<div class="note" style="min-height:20px">' + step() + '</div>';
     h += '<div class="row">' + s.plays.map(function (p) { return '<button class="' + (G.playing === p ? 'on' : '') + '" title="' + S.PLAYS[p].text + '"' + (s.played || G.busy ? ' disabled' : '') + ' onmousedown="UI.play(\'' + p + '\')">' + S.PLAYS[p].name + '</button>'; }).join('') + '<button onmousedown="UI.undo()"' + (s.undo.length && !G.busy ? '' : ' disabled') + '>Undo (Z)</button></div>';
-    h += '<button class="go" onmousedown="UI.end()"' + locked + '>END TURN (Space)</button>';
+    h += '<button class="go" onmousedown="UI.end()">END TURN (Space)</button>';
     h += '<h4>Squads, and turns to the site if left alone</h4>' + s.squads.map(function (x) { var w = Object.keys(S.BIT).filter(function (k) { return x.wary & S.BIT[k]; }).map(function (k) { return LETTER[k]; }); return '<div class="sq' + (G.sq === x.id ? ' on' : '') + '" title="' + S.KINDS[x.kind] + '" onmousedown="UI.squad(' + x.id + ')"><span>' + S.qname(x) + (w.length ? ' <small class="note">wary of ' + w.join(' ') + '</small>' : '') + (x.steady ? ' <small class="note">braced</small>' : '') + '</span><span>' + S.routeOf(s, x).turns + '</span></div>'; }).join('') + s.due.map(function (d) { return '<div class="sq note" title="' + S.KINDS[d.kind] + '"><span>' + S.qname(d) + ', arrives turn ' + (d.at + 1) + '</span><span></span></div>'; }).join('');
   }
   var k = S.squad(s, G.sq); if (k) h += '<div class="note">' + S.qname(k) + ': ' + S.KINDS[k.kind] + ' Will still chase for ' + plural(Math.max(0, L.PATIENCE - k.led), 'turn') + ' (pink dots).' + (k.steady ? ' Braced: cannot be stopped until it takes a step.' : '') + '</div>';
@@ -201,12 +201,12 @@ var UI = window.UI = {
   play: function (p) { if (G.busy) return; G.pa = null; if (p === 'RED' || p === 'COLD') { did(S.play(G.s, p)); return; } G.playing = G.playing === p ? null : p; tell('', step()); draw(); },
   playAt: function (a) { var p = G.playing; if ((p === 'SWAP' || p === 'RUN') && G.pa === null) { G.pa = a; tell('', step()); draw(); return; } did(p === 'SWAP' || p === 'RUN' ? S.play(G.s, p, G.pa, a) : S.play(G.s, p, a)); },
   undo: function () { if (G.busy) return; S.undo(G.s); G.mode = 'move'; G.tgt = G.to = G.playing = G.pa = null; tell('', 'Taken back.'); draw(); },
-  end: function () { if (G.busy || G.s.phase !== 'raid') return; G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s).slice(); G.sel = G.sel || 0; draw(); playNext(); },
+  end: function () { if (G.busy) { if (G.timer) clearTimeout(G.timer); G.queue = []; playNext(); return; } if (G.s.phase !== 'raid') return; G.view = S.clone(G.s); G.busy = true; G.queue = S.endTurn(G.s).slice(); G.sel = G.sel || 0; draw(); playNext(); },
   state: function () { return G; }
 };
 document.addEventListener('keydown', function (e) {
   if (e.target && e.target.tagName === 'INPUT') return; var k = e.key.toLowerCase();
-  if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.s.phase === 'raid') UI.end(); return; }
+  if (k === ' ' || k === 'enter') { e.preventDefault(); if (G.busy || G.s.phase === 'raid') UI.end(); return; }
   if (G.busy || G.s.phase !== 'raid') return; if (k >= '1' && k <= '4') UI.cell(+k - 1); else if (k === 'm') UI.mode('move'); else if (k === 'q') UI.mode('quiet'); else if (k === 'l') UI.mode('loud'); else if (k === 'w') UI.mode('low'); else if (k === 'z') UI.undo(); else if (k === 'escape') { G.mode = 'move'; G.tgt = G.to = G.playing = null; draw(); }
 });
 fresh(1, S.MAP_ORDER[0]);
