@@ -54,14 +54,14 @@
       HOT: { OVER: [0.3, 0.13] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
       DELAY: { COUNT: [2, 0.8] },
-      BLAST: { FREEZE: [0.6, 2], COUNT: [0, 0.8], MORALE: [0.3, 1.8] },
+      BLAST: { FREEZE: [0.8, 2.6], COUNT: [0.4, 0.8], MORALE: [0.5, 3] },
       VIRUS: { SLOW: [0.75, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
       SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1, 0.7], MORALE: [3, 0.9] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
       JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
       HAYWIRE: { REVERSE: [0.9, 0.6], MORALE: [0.6, 0.3], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
       CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.18] },
       MARK: { VULN: [0.9, 0.55], AREA: [0, 0.15] },
-      REWIRE: { RATE: [1, 1.7], AREA: [0, 0.15] }
+      REWIRE: { RATE: [1, 2.1], AREA: [0, 0.2] }
     },
     // ---- capstones: the CAP_AT-th pick of a family takes one of two effects, WIDE (CAP: reach, more units, more streets) or TALL (CAP2: one street or one unit, much harder)
     CAP: { HOT_AREA: 1, AIM_SHOTS: 2, AIM_AREA: 1, FU_AREA: 1, DELAY_TRAPS: 2, BLAST_AREA: 1, BLAST_TRAPS: 3, VIRUS_AREA: 2, SIGNAL_SIGNS: 6, JAM_UNITS: 3, JAM_AREA: 2, HAY_UNITS: 3, HAY_AREA: 1, CHILL_AREA: 2, MARK_AREA: 1, REWIRE_AREA: 2 },

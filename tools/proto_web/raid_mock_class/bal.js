@@ -136,7 +136,7 @@ function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (
 function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; return S.RANK[o.rar] * 10 + o.str; }
 function deepenValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); return (n > 0 ? 100 + n * 10 : 0) + o.str; }
 function spreadValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam), cls = s.stack[o.type].length; return (n === 0 ? 100 + (cls === 0 ? 50 : 0) : 50 - n * 10) + o.str; }
-/** Round 14: which of a capstone's two effects a bot takes: CAP_ALT by family, ARCH_ALT where an archetype wants the other (opts.alt forces 1 or 2: the bench's comparison). */
+/** Which of a capstone's two effects a bot takes: CAP_ALT by family, ARCH_ALT where an archetype wants the other (opts.alt forces 1 or 2: the bench's comparison). */
 const CAP_ALT = { 'FOLLOW-UP': 2, HOT: 1, AIM: 1, DELAY: 2, BLAST: 2, VIRUS: 1, SIGNAL: 2, JAM: 1, HAYWIRE: 1, CHILL: 1, MARK: 2, REWIRE: 2 }, ARCH_ALT = {};
 let ALT_FAM = {}, ALT_FORCE = 0, BOT_NOW = '';
 function capChoice(s, o) { if (!o || !o.capstone) return 0; return ALT_FORCE || ALT_FAM[o.fam] || (ARCH_ALT[BOT_NOW] || {})[o.fam] || CAP_ALT[o.fam]; }
@@ -387,7 +387,7 @@ async function report(N, o) {
 const PROBES = {
   STOP: { fam: 'JAM', d: 2, x: 2 }, CHAIN: { fam: 'FOLLOW-UP', d: 1 }, MORALE: { fam: 'AIM', d: 2 }, OVER: { fam: 'HOT', d: 0.3 }, CRIT: { fam: 'AIM', d: 3 },
   REVERSE: { fam: 'HAYWIRE', d: 2 }, SLOW: { fam: 'CHILL', d: 1 }, LINGER: { fam: 'CHILL', d: 2 }, AREA: { fam: 'CHILL', d: 1 }, FREEZE: { fam: 'BLAST', d: 2 }, COUNT: { fam: 'BLAST', d: 1 },
-  SIGN: { fam: 'SIGNAL', d: 1 }, VULN: { fam: 'MARK', d: 2 }, RATE: { fam: 'REWIRE', d: 3 }
+  HELD: { fam: 'AIM', d: 2 }, SIGN: { fam: 'SIGNAL', d: 1 }, VULN: { fam: 'MARK', d: 2 }, RATE: { fam: 'REWIRE', d: 3 }
 };
 const PRICE_BOARDS = ['RIVER', 'GRID', 'PLAZA'], PRICE_X = 4;
 /** The race margin of one measured raid: the mean arrival tick of the corp units minus the burn finish tick (the raid runs on until every unit has arrived). Bigger = more ticks bought. */

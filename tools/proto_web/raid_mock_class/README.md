@@ -66,7 +66,7 @@ prize 2, U undo, Space run.
   likely to come up as one you do not. 2 rerolls a raid (3 on RIVER), never refunded by Undo.
 - **Keep one offer.** After the pick, one untaken offer can wait: it is a fifth offer at the next pause only, its rider with it. A kept
   offer cannot be kept again.
-- Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it (x0.5 / 1.8 / 4.2 of the picks' average strength:
+- Step 1 already does what the family does, at a weak size; steps 2 and 3 scale it (x0.35 / 1.7 / 4.2 of the picks' average strength:
   common 1, uncommon 2, rare 3).
 - **The capstone is a choice of two effects**, WIDE (reach, more units, more streets) or TALL (one street or one unit, much harder).
   Both lower the bar by the same 9%.
@@ -77,19 +77,18 @@ prize 2, U undo, Space run.
 
 | family | class | axis | a first common pick | WIDE capstone | TALL capstone |
 |---|---|---|---|---|---|
-| FOLLOW-UP | GUNNER | STOP | stop +0.68 ticks, +1 unit per use, +0.44 morale per stop | adds: the base pin hits every unit on its streets and reaches +1 street | adds: the base pin (one unit) holds +5 ticks |
-| HOT | GUNNER | BREAK | +0.37 morale per tick on its streets | adds: its morale loss reaches +1 street | adds: the base shot leaves PANIC (8 morale per tick for 4 ticks), only on a held unit |
-| AIM | GUNNER | BREAK | +0.36 morale per shot, +0.45 more on a unit another class is holding, 4% chance of x2, reach +1 | adds: the base shot hits +2 units, and the AIM shot reaches +1 street | x6: the base shot always crits for 6 times the morale, only on a held unit |
+| FOLLOW-UP | GUNNER | STOP | stop +0.65 ticks, +1 unit per use, +0.41 morale per stop | adds: the base pin hits every unit on its streets and reaches +1 street | adds: the base pin (one unit) holds +5 ticks |
+| HOT | GUNNER | BREAK | +0.35 morale per tick on its streets | adds: its morale loss reaches +1 street | adds: the base shot leaves PANIC (8 morale per tick for 4 ticks), only on a held unit |
+| AIM | GUNNER | BREAK | +0.33 morale per shot, +0.41 more on a unit another class is holding, 3% chance of x2, reach +1 | adds: the base shot hits +2 units, and the AIM shot reaches +1 street | x6: the base shot always crits for 6 times the morale, only on a held unit |
 | DELAY | SAPPER | MISDIRECT | +2 detour traps | adds: +2 traps, and every trap of this class also turns the frozen unit back (a detour) | x3: its traps re-arm 3 times as fast, and the unit a trap turns back loses 18 morale |
-| BLAST | SAPPER | TRAP | +0.6 morale per freeze, freeze +1.4 ticks, +1 trap | adds: +3 traps, and a trap freezes every unit on its street and on the streets next to it | x3: its traps re-arm 3 times as fast, and the one unit a trap freezes loses 40 more morale |
-| VIRUS | SAPPER | SLOW | +0.04 morale per tick on the units it slows, slow +11%, lingers +1.1 ticks, reach +1 | adds: its field reaches +2 streets | x10: on the trapped streets themselves its field takes 10 times the morale per tick |
-| SIGNAL | HACKER | MISDIRECT | a unit that takes a sign is jammed +1.35 ticks, +3.45 morale on a unit that takes a sign, sign reach +1, +2 signs to place (signs stay up between pauses) | adds: +6 signs for every HACKER | adds: a unit that takes a false sign loses 45 more morale |
-| JAM | HACKER | STOP | stop +0.68 ticks, +1 unit per use, +0.44 morale per stop | adds: the base jam hits +3 units and reaches +2 streets | adds: the base jam (one unit) takes 36 more morale |
-| HAYWIRE | HACKER | BREAK | +1 unit per use, +0.75 morale on a unit it walks back, walk-back +1.2 ticks | adds: it walks back +3 units per use and reaches +1 street | adds: a unit it walks back loses 30 more morale |
-| CHILL | FIXER | SLOW | +0.06 morale per tick on the units it slows, slow +13%, lingers +0.8 ticks, reach +1 | adds: its field and the base slow reach +2 streets | x10: on the streets round its own rooftop its field takes 10 times the morale per tick |
-| MARK | FIXER | SUPPORT | reach +1, x1.12 from every effect | adds: the marks reach +1 street | adds: +150% vulnerability on the one marked unit nearest the site |
+| BLAST | SAPPER | TRAP | +1.55 morale per freeze, freeze +1.71 ticks, +1 trap | adds: +3 traps, and a trap freezes every unit on its street and on the streets next to it | x3: its traps re-arm 3 times as fast, and the one unit a trap freezes loses 40 more morale |
+| VIRUS | SAPPER | SLOW | +0.02 morale per tick on the units it slows, slow +10%, lingers +0.77 ticks, reach +1 | adds: its field reaches +2 streets | x10: on the trapped streets themselves its field takes 10 times the morale per tick |
+| SIGNAL | HACKER | MISDIRECT | a unit that takes a sign is jammed +1.24 ticks, +3.32 morale on a unit that takes a sign, sign reach +1, +2 signs to place (signs stay up between pauses) | adds: +6 signs for every HACKER | adds: a unit that takes a false sign loses 45 more morale |
+| JAM | HACKER | STOP | stop +0.65 ticks, +1 unit per use, +0.41 morale per stop | adds: the base jam hits +3 units and reaches +2 streets | adds: the base jam (one unit) takes 36 more morale |
+| HAYWIRE | HACKER | BREAK | +1 unit per use, +0.71 morale on a unit it walks back, walk-back +1.11 ticks | adds: it walks back +3 units per use and reaches +1 street | adds: a unit it walks back loses 30 more morale |
+| CHILL | FIXER | SLOW | +0.06 morale per tick on the units it slows, slow +11%, lingers +0.56 ticks, reach +1 | adds: its field and the base slow reach +2 streets | x10: on the streets round its own rooftop its field takes 10 times the morale per tick |
+| MARK | FIXER | SUPPORT | reach +1, x1.11 from every effect | adds: the marks reach +1 street | adds: +150% vulnerability on the one marked unit nearest the site |
 | REWIRE | FIXER | SUPPORT | reach +1, x1.17 action rate for allies | adds: its reach grows by 2 streets | adds: +100% action rate for the allies whose rooftop shares a junction with it |
-
 
 Combos (live where the two installations' streets share a junction): KILL BOX (FOLLOW-UP + BLAST) x3 gunfire on units a trap
 froze; CHAIN PIN (AIM + JAM) a jammed unit is pinned 6 ticks when the jam ends; GHOST TRAP (DELAY + SIGNAL) traps turn the
@@ -109,7 +108,7 @@ STOP HARDENED, BREAK DISCIPLINED, SUPPORT FORENSICS. Riders are extra: outside t
 | SPRINTER | slows bite 5% as hard (SLOW) |
 | SWEEPER | sets traps off without being frozen (TRAP) |
 | HARDENED | immune to stops for 24 ticks from the start of each stop (STOP) |
-| DISCIPLINED | ignores 80% of morale damage, cannot be walked back directly (BREAK) |
+| DISCIPLINED | ignores 81% of morale damage, cannot be walked back directly (BREAK) |
 | FORENSICS | not routed, it trims the depth cuts (depth) |
 | HUNTER | walks to the nearest working installation and switches it off for the wave and 2 more |
 
