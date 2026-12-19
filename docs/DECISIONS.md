@@ -21148,3 +21148,26 @@ are reached; COVER FIRE's balance is unmeasured because no archetype owns its pa
 
 ### 2026-12-19: Loop round 16 scored 6.83 (first stall; best 7.17); calls for round 17
 Critics 7 / 6.5 / 7. Calls (Claude, under the designer's loop mandate): two-stage fights (units break at half morale, go to ground and regroup; a hit takes at most half), one family step chosen at setup, fusions earlier at half strength, riders that burn when beaten, LEAVE one tier milder, HARD routs burn 1.5; the barricade and the kept offer are cut. Reasons and rejected proposals: docs/design/raid_breach/CRITICS_P16.md.
+
+### 2026-12-19: Mock P round 17 built; agent choices
+Two-stage fights, a first family at setup, riders that burn, a milder LEAVE, offer facts; the barricade, the kept offer and the guaranteed
+capstone are gone. Rules: `tools/proto_web/raid_mock_class/README.md`; numbers: `HISTORY.md`. Where the spec left a choice (all levers):
+- **Shaken units** (`SHAKE`). At half morale or less a unit runs (x1.5 speed) to the next junction and lies there 6 ticks. Untouchable from the moment
+  it is shaken, not only on the ground, or a fast board would still finish it on the same street. On the last street it runs back to the junction
+  behind: going on would end the raid. "Regroup" needs a junction; units that meet come on at the next tick, with no new stat.
+- **The hit cap** (`HIT_CAP` 0.5) covers every hit, traps and fusions too; damage per tick is free of it. AIM's TALL capstone lost its own
+  overkill rule (every hit spills now) and also works on a unit that has been shaken: the finisher. HOT's TALL panic jumps when its unit is shaken.
+- **Setup family** (`SETUP_FAMS`): one per class, the same four under every commander. **Fusion mates** of a family you own are now as likely
+  in the offers as the family itself (`OWN_TILT`), or few builds saw their pair by half way.
+- **Riders** come one at a time (two on a capstone, was 2 / 3) with half the morale of their kind (`RIDER.morale`). At full morale refusing every
+  rider was 2 points better than weighing them even with the bonus burn; at half morale it is 9 points worse (archetypes, deals 1-6).
+- **The raid's early end** counts the units routed, not the burn, so bonus burn cannot end a raid with units still to come.
+- **LEAVE** = the share still to go minus 0.25 (`LEAVE_STEP`); INTEGRITY LOSS keeps its tier at half the share (`LEAVE_HALF`).
+- **An arrival stays as it was**: one tier more than where you stood, but ELITES when you stood clean (`ARRIVE_CLEAN` 0.25). Open question for the
+  designer: at 0.1 a lost held wave would cost INTEGRITY LOSS when you stood clean (one tier, like every other case). On deals 1-4 (archetypes that
+  replay both choices at the exit) that moved INTEGRITY LOSS from 5% to 24% of endings and clean exits from 63% to 51%. Not adopted, because the spec says "as now".
+- **The curve.** PLAIN is now the map's own curve (x1; it was x2 on top of a flat curve, the jump before the exit); HARD is x2.1. Morale and speed climb
+  in steps from wave 4. The base cut went from 14% to 20%, the most that still lets two capped families reach the 50% floor without waste.
+- **First steps**: DELAY takes morale from a unit its trap turns back; HAYWIRE, MARK, REWIRE and BLAST start stronger; SIGNAL starts weaker and grows more.
+- **Bots.** The wave-risk weights were fitted again on held waves (the fights changed). The rider rule reads the rider's morale against the build. A new control
+  puts both GUNNERs on one street or on two streets of the same routes. The old-round bench reports are gone (`--caps` keeps the capstone comparison).

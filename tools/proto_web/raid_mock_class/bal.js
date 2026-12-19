@@ -129,7 +129,7 @@ function greedyValue(s, o) {
 }
 function archValue(name) { const A = S.ARCHETYPES[name]; return (s, o) => { if (S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); if (A.fams.indexOf(o.fam) >= 0) return 100 + n * 10 + o.str + (n < L.FUSION.step && !NO_FUSE && S.FUSION_ORDER.some(k => S.FUSIONS[k].fams.indexOf(o.fam) >= 0 && S.FUSIONS[k].fams.every(x => A.fams.indexOf(x) >= 0)) ? PAIR_W : 0) - riderCost(s, o, [A.axis]); if (S.FAMILIES[o.fam].axis === 'SUPPORT') return 20 + o.str + n * 10 - riderCost(s, o, [A.axis]); return Math.max(0, 12 + o.str + n * 10 - riderCost(s, o, [A.axis])); }; } /* outside its axis a build deepens what it already holds (n x 10, was 2-3): two capped families are worth more than a scatter, and the screen shows it */
 // a forced burn pick (ARCH_BURN / GREEDY_BURN / BURN_WANT) is gone; the base cut lets a board with no burn picks leave clean.
-/** Round 9 bench bots. rarity-only: the rarest offer (ties: strength, then offer order), nothing else. deepen: a family it holds, the deepest first, else the strongest. spread: a family it does not hold, a class with none first, else the shallowest. */
+/** The simple drafters. rarity-only: the rarest offer (ties: strength, then offer order), nothing else. deepen: a family it holds, the deepest first, else the strongest. spread: a family it does not hold, a class with none first, else the shallowest. */
 function rarityValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; return S.RANK[o.rar] * 10 + o.str; }
 function deepenValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam); return (n > 0 ? 100 + n * 10 : 0) + o.str; }
 function spreadValue(s, o) { if (!placedOf(s, o.type) || S.famCount(s, o.type, o.fam) >= L.FAM_CAP) return -1; const n = S.famCount(s, o.type, o.fam), cls = s.stack[o.type].length; return (n === 0 ? 100 + (cls === 0 ? 50 : 0) : 50 - n * 10) + o.str; }
@@ -143,7 +143,7 @@ const fused = value => (s, o) => (o.fusion ? FUSE_V - riderCost(s, o, topAxis(s)
 /** SETUP: the family shown that the bot values most (as if it were an offer). */
 function chooseSetup(s, value) { let best = null; s.setupFams.forEach(f => { const c = S.setupCard(f), v = value(s, { fam: f, cls: S.FAMILIES[f].cls, type: S.CLASS_TYPE[S.FAMILIES[f].cls], rar: 'C', str: c.str || 1, step: 1, rider: null }); if (!best || v > best.v) best = { f, v }; }); if (best) S.chooseFamily(s, best.f); }
 function pickBy(s, raw) { const value = fused(raw); if (s.noPicks) { S.skip(s); return; } let best = null; s.offers.forEach((o, i) => { const v = value(s, o); if (v >= 0 && (!best || v > best.v)) best = { v, i }; }); if (best) S.pick(s, s.offers[best.i].id, capChoice(s, s.offers[best.i])); else if (S.skip(s)) { const a = S.autoPick(s); if (a) S.pick(s, a.id, capChoice(s, a)); } }
-// ---- round 14: THE EXIT LADDER's policies ----
+// ---- THE EXIT LADDER's policies ----
 /** leave: LEAVE at the first chance. plain / hard: always hold that wave. hold: never leave, take the wave that looks better. judge: LEAVE, the PLAIN wave or the HARD wave, whichever looks best from what the screen shows. Each returns true when the raid is over. */
 function leaveHalf(s) { if (S.mustChoose(s)) S.leave(s); return s.phase === 'done'; }
 const always = v => s => { if (S.mustChoose(s)) S.hold(s, v); return s.phase === 'done'; };
@@ -263,7 +263,7 @@ const cellsOf = o => (o.cells ? CELLS.filter(c => o.cells.indexOf(c.key) >= 0) :
 /** The stats of a bot's rows, cell by cell in CELLS order (so one process and many give the same table). */
 function gather(cells, parts) { const all = [], by = {}; parts.forEach((rs, i) => rs.forEach(r => { all.push(r); (by[cells[i].layout] = by[cells[i].layout] || []).push(r); })); const st = stats(all); st.byLayout = {}; st.burnBy = {}; Object.keys(by).forEach(k => { const b = stats(by[k]); st.byLayout[k] = b.rate; st.burnBy[k] = b.burn; }); st.rows = all; return st; }
 function runBot(name, N, o, extra, map) { const cs = cellsOf(o); return gather(cs, cs.map(c => cellRows(name, N, o, extra, map, c))); }
-/** Round 13 --jobs: a pool of child processes (child_process.fork of this file with --worker); each task is one cell of one bot; the levers and styles of this process go with the pool. jobs 1 = this process. */
+/** --jobs: a pool of child processes (child_process.fork of this file with --worker); each task is one cell of one bot; the levers and styles of this process go with the pool. jobs 1 = this process. */
 function makePool(jobs) {
   if (jobs <= 1) return { run: (name, N, o, extra, map) => Promise.resolve(runBot(name, N, o, extra, map)), close() {} };
   const fork = require('child_process').fork, queue = [], kids = [], wait = {}; let id = 0;
