@@ -17,7 +17,6 @@
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
-    CAP_GUARANTEE: { half: false, last: false },   // bench lever: at the halfway / last pause one offer is the CAPSTONE of the held family nearest it
     OUTPOST: { on: true, nodes: { RIVER: [16, 23, 28], GRID: [10, 17, 25], PLAZA: [16, 19] }, from: 1, payFrom: 3, share: 0.2, shareStep: 0.06, shareMax: 0.6, minN: 2 }, // fixed junctions nearer the site than any entry. From wave `from` (0-based) a unit that reaches one takes it, leaves, and comes back in the final push's second beat; from the next wave round(n x min(shareMax, share + shareStep x i)) units of a squad of minN or more enter at the taken outposts. At every pause from the one after wave payFrom each standing outpost raises one offer by a rarity step
     OPENING: { waves: [1, 2] }, // these waves (0-based) march on one untaken outpost (seeded, the one drawn) instead of the site; once it falls, the rest of the wave that reach it leave the map for good (they stay in the raid's unit total)
     HEAT: 2, HEAT_X: { n: [0.75, 1, 1.25, 1.5], morale: [0.85, 1, 1.15, 1.3], speed: [0.95, 1, 1.05, 1.1] }, // the corp curve by raid heat 1-4
@@ -74,9 +73,8 @@
     EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 1.2, 1.3], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
     SIGN_CAP: 6,         // signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece to every HACKER's signs, at most this many (the capstone's are on top)
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
-    BURNED: { len: 12, cap: 24, fade: 0 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`; a street nobody routed on in a wave loses `fade`. Walking speed is unchanged
+    BURNED: { len: 12, cap: 24 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
     WRECK: { block: 60, cost: 1 }, // a street at the burned cap is a WRECK for good. At a pause `cost` relocation BLOCKS it (the corp's routing counts it `block` longer still) or CLEARS it (its burned length drops to 0, a block comes off)
-    BARRICADE: { len: 80, cost: 1 }, // the one BARRICADE: free to place and move at setup, `cost` relocations at a pause. The corp's routing counts its street `len` longer; units that walk it anyway walk its real length; nothing is sealed
     CHOICE: {            // the two waves HOLD offers at an exit pause, same number of units: morale multiplier, entries, the share of the squad its leading counter fills, the share other counters fill, a tower hunter or not
       plain: { name: 'PLAIN', morale: 2, entries: 1, lead: 0.25, other: 0, hunter: false },
       hard: { name: 'HARD', morale: 2.8, entries: 2, lead: 0.6, other: 0.25, hunter: true } },
@@ -104,8 +102,7 @@
     LOCK_FIRST: 1, SIEGE_X: 0.5, OW_HALF: 0.5, OW_SIZE: 2, // SIEGE: trap freezes last x SIEGE_X; OVERWATCH: inside its square effects count OW_HALF
     DECOY_GHOSTS: 2,     // DECOY: ghost groups per pause, drawn exactly like the real squad's; a ghost vanishes at its first junction
     DECK_MIN: 3, DECK_MAX: 12, DRAFT_ACTIONS: 2, DRAFT_W: { C: 6, U: 3, R: 1.5 },
-    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 2, REROLL_PER_WAVE: 0.1, RARITY_TILT: 0, OWN_TILT: 4.5, // rerolls per raid = REROLLS + floor(waves x REROLL_PER_WAVE). An option of a family you own weighs (1 + OWN_TILT)x in its class pool
-    KEEP: 1,             // after picking, one untaken offer can be KEPT: a fifth offer at the next pause only (0 = off)
+    LEVEL0: 2, OFFERS: 4, OFFER_W: { C: 6, U: 3, R: 1.5 }, REROLLS: 2, REROLL_PER_WAVE: 0.1, OWN_TILT: 4.5, // rerolls per raid = REROLLS + floor(waves x REROLL_PER_WAVE). An option of a family you own weighs (1 + OWN_TILT)x in its class pool
     MAX_T: 1500
   };
   var L = LEVERS;
@@ -308,14 +305,13 @@
   var NOS = { blocks: {}, signs: {}, ban: null, cmd: null, units: [] }; // an empty board: unhindered routes
   function segLen(s, seg) { return SEGBY[seg].len; }
   /** No walls; a street costs its length (a banned street is out). */
-  function edgeCost(s, seg) { return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + burnedLen(s, seg) + (s.wrecks && s.wrecks[seg] && s.wrecks[seg].blocked ? L.WRECK.block : 0) + (s.barricade && s.barricade === seg ? L.BARRICADE.len : 0); }
+  function edgeCost(s, seg) { return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + burnedLen(s, seg) + (s.wrecks && s.wrecks[seg] && s.wrecks[seg].blocked ? L.WRECK.block : 0); }
   /** BURNED STREETS: the length the corp's routing adds to a street where units routed in earlier waves. */
   function burnedLen(s, seg) { return (s.burnedSt && s.burnedSt[seg]) || 0; }
   /** The street a rout burns: the one the unit is on; at a junction the one it came by, else the one it was about to take. */
   function routStreet(s, u) { if (u.seg !== null) return u.seg; if (u.came) return u.came; var p = route(s, u.node, viewOf(s, u), goalOf(s, u)); return p && p.length > 1 ? segBetween(p[0], p[1]) : null; }
-  /** At the end of a wave the routs of that wave lengthen their streets for the corp (BURNED.len each, at most cap); the others fade. */
+  /** At the end of a wave the routs of that wave lengthen their streets for the corp (BURNED.len each, at most cap). */
   function burnStreets(s) { var B = L.BURNED, nw = s.burnedNew || {}; s.burnedNew = {}; if (!(B.len > 0)) return; var names = [], wr = [];
-    if (B.fade > 0) Object.keys(s.burnedSt).forEach(function (sg) { if (nw[sg]) return; s.burnedSt[sg] -= B.fade; if (s.burnedSt[sg] <= 0) delete s.burnedSt[sg]; });
     Object.keys(nw).sort().forEach(function (sg) { s.burnedSt[sg] = Math.min(B.cap, (s.burnedSt[sg] || 0) + B.len * nw[sg]); names.push(sg + ' +' + s.burnedSt[sg]); if (s.burnedSt[sg] >= B.cap && !s.wrecks[sg]) { s.wrecks[sg] = { blocked: false, wave: s.squadNext }; wr.push(sg); } });
     s.ver = ++VERSEQ; if (names.length) log(s, 'reroute', 'BURNED STREETS: the corp now counts ' + names.join(', ') + ' as longer (units routed there); its routes from the next wave take that into account.'); if (wr.length) log(s, 'reroute', 'WRECK: ' + wr.join(', ') + (wr.length > 1 ? ' are wrecks' : ' is a wreck') + ' now. At a pause ' + L.WRECK.cost + ' relocation BLOCKS a wreck (+' + L.WRECK.block + ' for the corp) or CLEARS it (its burned length drops to 0).'); }
   /** The wrecks a relocation can still change at this pause: {block: [streets], clear: [streets]} (empty with no relocation left). */
@@ -327,17 +323,11 @@
     snap(s); s.movesLeft -= L.WRECK.cost; s.wreckUses[how]++; if (how === 'block') s.wrecks[seg].blocked = true; else { s.wrecks[seg].blocked = false; delete s.burnedSt[seg]; } refresh(s);
     log(s, 'reroute', (how === 'block' ? 'BLOCKED ' + seg + ': the corp counts it ' + (burnedLen(s, seg) + L.WRECK.block) + ' longer and crosses it only when every other road is longer still' : 'CLEARED ' + seg + ': the corp counts its real length again') + ' (' + s.movesLeft + ' relocation' + (s.movesLeft === 1 ? '' : 's') + ' left).'); return '';
   }
-  /** THE BARRICADE: put it on a street, or move it there (free at setup, BARRICADE.cost relocations at a pause). Never a seal. */
-  function setBarricade(s, seg) {
-    ensure(s); if (s.phase !== 'setup' && s.phase !== 'plan') return 'The barricade moves at setup and at a pause.'; if (!SEGBY[seg]) return 'Pick a street.'; if (s.barricade === seg) return 'It already stands there.';
-    var c = s.phase === 'plan' ? L.BARRICADE.cost : 0; if (c && s.movesLeft < c) return 'Moving the barricade costs ' + c + ' relocation' + (c === 1 ? '' : 's') + ': none left this pause.';
-    var from = s.barricade; snap(s); s.barricade = seg; if (c) { s.movesLeft -= c; s.barMoves++; } refresh(s); if (c) log(s, 'reroute', 'BARRICADE ' + (from ? 'moved from ' + from + ' to ' : 'placed on ') + seg + ': the corp counts that street ' + L.BARRICADE.len + ' longer (' + s.movesLeft + ' relocation' + (s.movesLeft === 1 ? '' : 's') + ' left).'); return '';
-  }
-  /** Run fn on the board as it would stand after one street move (how: 'barricade' | 'block' | 'clear'), then put everything back. */
+  /** Run fn on the board as it would stand after one street move (how: 'block' | 'clear'), then put everything back. */
   function withStreet(s, how, seg, fn) {
-    var b = s.barricade, bs = s.burnedSt, wr = s.wrecks, v = s.ver, out; s.ver = ++VERSEQ;
-    if (how === 'barricade') s.barricade = seg; else { s.wrecks = Object.assign({}, wr); s.wrecks[seg] = { blocked: how === 'block', wave: wr[seg].wave }; if (how === 'clear') { s.burnedSt = Object.assign({}, bs); delete s.burnedSt[seg]; } }
-    out = fn(); s.barricade = b; s.burnedSt = bs; s.wrecks = wr; s.ver = v; return out;
+    var bs = s.burnedSt, wr = s.wrecks, v = s.ver, out; s.ver = ++VERSEQ;
+    s.wrecks = Object.assign({}, wr); s.wrecks[seg] = { blocked: how === 'block', wave: wr[seg].wave }; if (how === 'clear') { s.burnedSt = Object.assign({}, bs); delete s.burnedSt[seg]; }
+    out = fn(); s.burnedSt = bs; s.wrecks = wr; s.ver = v; return out;
   }
   /** The drawn routes' walking lengths, and what they would be after a street move: [{from, node, kind, now, then}] (the map's rule, not a forecast of the fight). */
   function routeLengths(s, how, seg) {
@@ -570,7 +560,7 @@
   }
   function fusionOffer(s, pause) {
     var id = fusionReady(s); if (!id) return []; s.fuseShown[id] = pause + 1; var g = FUSIONS[id].fams, f = FAMILIES[g[0]], rd = riderFor(s, pause, 0, 9 + FUSION_ORDER.indexOf(id), L.RIDER.minStep, 'R', f.axis, L.FUSION.rider);
-    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], step: 1, picks: 1, guaranteed: false, capstone: false, capEffects: null, rider: rd, riderText: riderText(rd), adds: {}, burnCut: 0, addsText: fusionText(id) }];
+    return [{ id: 'F1', fusion: id, fams: g.slice(), op: f.cls, fam: FUSIONS[id].name, axis: 'FUSION', cls: f.cls, rar: 'R', str: L.STR.R, card: id, type: CLASS_TYPE[f.cls], step: 1, capstone: false, capEffects: null, rider: rd, riderText: riderText(rd), adds: {}, burnCut: 0, addsText: fusionText(id) }];
   }
   function densest2x2(s) {
     var best = [], r, c; for (r = 0; r < NBC - 1; r++) for (c = 0; c < NBC - 1; c++) { var bl = [r * NBC + c, r * NBC + c + 1, (r + 1) * NBC + c, (r + 1) * NBC + c + 1], m = s.insts.filter(function (i) { return s.ops[i] !== null && bl.indexOf(s.ops[i]) >= 0; }); if (m.length > best.length) best = m; }
@@ -618,10 +608,10 @@
     opts = opts || {}; var lay = opts.layout || LAYOUT_NAMES[Math.floor(hrand(seed, 1100, 0, 0) * LAYOUT_NAMES.length)]; useLayout(lay); var levels = {}; OPR.forEach(function (k) { levels[k] = opts.levels && opts.levels[k] !== undefined ? opts.levels[k] : L.LEVEL0; });
     var n = totalLevels(levels), ids = instIds(levels), s = { seed: seed, spinSeed: seed, tick: 0, phase: 'setup', squadNext: 0, units: [], nextUid: 1, traps: {}, signs: {}, doctrine: null,
       levels: levels, n: n, insts: ids, ops: {}, itype: {}, decks: decks ? JSON.parse(JSON.stringify(decks)) : starterDecks(), off: {}, cd: {}, cls: {}, trapTarget: {},
-      offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noFusions: !!opts.noFusions, fusions: [], fuseShown: {}, fuseHits: {}, fuseAt: {}, barricade: null, barMoves: 0, vars: {}, look: null, routsAt: {}, beat: null, waveLen: [], follow: {}, oneMark: {}, tallRate: {}, raisedOffers: 0, cmd: opts.commander || commanderOf(seed),
+      offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noFusions: !!opts.noFusions, fusions: [], fuseShown: {}, fuseHits: {}, fuseAt: {}, vars: {}, look: null, routsAt: {}, beat: null, waveLen: [], follow: {}, oneMark: {}, tallRate: {}, raisedOffers: 0, cmd: opts.commander || commanderOf(seed),
       bonus: null, lock: null, ow: null, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, burned: 0, burn0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
       result: null, log: [], recaps: [], stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, entries: [], boost: opts.boost || null, measure: !!opts.measure, firstArrival: null, burnDone: null, pushAt: null, routs: 0, outposts: {}, outpostsOn: opts.outposts === undefined ? !!L.OUTPOST.on : !!opts.outposts, outpostSpawns: 0, trapsFired: 0, signTakes: 0, ghostsSeen: 0, pausesRun: 0, vulnNow: {}, slowNow: {}, rateNow: {},
-      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, wrecks: {}, wreckUses: { block: 0, clear: 0 }, openAt: null, stoodDown: 0, kept: null, keeps: 0, keptTaken: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, guaranteed: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
+      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, wrecks: {}, wreckUses: { block: 0, clear: 0 }, openAt: null, stoodDown: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
     s.unitsTotal = unitsTotal(s); // known at raid start from the fixed wave rules
     OPR.forEach(function (c) { ids.filter(function (i) { return i.charAt(0) === OPS[c].tag; }).forEach(function (i) { s.cls[i] = c; s.itype[i] = CLASS_TYPE[c]; s.ops[i] = null; s.cd[i] = {}; }); });
     s.bonus = opts.bonus ? (Array.isArray(opts.bonus) ? opts.bonus.reduce(function (a, x) { a[x.block] = x.kind; return a; }, {}) : opts.bonus) : bonusRooftops(seed);
@@ -678,7 +668,7 @@
       if (s.squadNext >= nWaves()) return finish(s, s.barMet ? 'burn' : 'held'); s.exitOpen = s.squadNext >= exitFrom();
     }
     s.snaps = []; s.phase = 'plan'; s.movesLeft = movesCap(s); // the relocations of this pause
-    log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next' + (s.squadNext >= exitFrom() ? ' (two waves to choose from)' : ' (' + waveKinds(s, s.squadNext).join(', ') + ')') + '. Pick one offer (an untaken one can be kept for the next pause), relocate up to ' + movesCap(s) + ' installation' + (movesCap(s) === 1 ? '' : 's') + ', aim traps and place signs, then Run.');
+    log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next' + (s.squadNext >= exitFrom() ? ' (two waves to choose from)' : ' (' + waveKinds(s, s.squadNext).join(', ') + ')') + '. Pick one offer, relocate up to ' + movesCap(s) + ' installation' + (movesCap(s) === 1 ? '' : 's') + ', aim traps and place signs, then Run.');
     spin(s, s.squadNext - 1); if (s.exitOpen) log(s, 'end', 'THE EXIT: ' + leaveText(s) + ' ' + holdText(s));
   }
   /** The prizes of wave i (0-based), [PLAIN, HARD], by how many waves come after it (the last entry repeats for earlier waves). */
@@ -740,12 +730,12 @@
   // ---- the pause: offers and picks ----
   /** The families this raid already holds that can still take a pick (under FAM_CAP), in family order. */
   function heldFams(s) { var out = []; FAMILY_ORDER.forEach(function (f) { var t = CLASS_TYPE[FAMILIES[f].cls], n = famCount(s, t, f); if (n > 0 && n < L.FAM_CAP) out.push(f); }); return out; }
-  /** What one more pick of a family at strength `str` (k picks: the guaranteed capstone fills several) adds, piece by piece: {piece: amount added} (only pieces that grow). */
-  function pickAdds(s, type, fam, str, k) {
-    var ps = s.owned[type].filter(function (p) { return p.fam === fam; }), sum = 0, n = ps.length; ps.forEach(function (p) { sum += p.str; }); k = k || 1;
-    var before = n ? famPieces(fam, effStr(sum, n), s) : null, after = famPieces(fam, effStr(sum + str * k, n + k), s), out = {};
+  /** What one more pick of a family at strength `str` adds, piece by piece: {piece: amount added} (only pieces that grow). */
+  function pickAdds(s, type, fam, str) {
+    var ps = s.owned[type].filter(function (p) { return p.fam === fam; }), sum = 0, n = ps.length; ps.forEach(function (p) { sum += p.str; });
+    var before = n ? famPieces(fam, effStr(sum, n), s) : null, after = famPieces(fam, effStr(sum + str, n + 1), s), out = {};
     Object.keys(after).forEach(function (p) { var d = r2(after[p] - (before ? before[p] : 0)); if (d > 1e-9) out[p] = d; });
-    if (fam === 'SIGNAL') { var sg = Math.min(L.SIGN_CAP - signsEarned(s), famAmt(s, 'SIGNAL', 'SIGN', str) * k); if (sg > 0) out.SIGN = sg; else delete out.SIGN; } // each SIGNAL pick adds its own signs (they build up, at most SIGN_CAP)
+    if (fam === 'SIGNAL') { var sg = Math.min(L.SIGN_CAP - signsEarned(s), famAmt(s, 'SIGNAL', 'SIGN', str)); if (sg > 0) out.SIGN = sg; else delete out.SIGN; } // each SIGNAL pick adds its own signs (they build up, at most SIGN_CAP)
     return out;
   }
   /** The burn-needed text a pick's depth cut adds ('' when none). */
@@ -762,27 +752,21 @@
     return FAMILY_ORDER.filter(function (f) { return fams.indexOf(f) >= 0; }).map(function (f) { var n = famCount(s, t, f); return { fam: f, step: n + 1, cap: n + 1 === L.CAP_AT }; })
       .filter(function (o) { return o.step <= L.FAM_CAP && (o.cap || depthAdd(o.step - 1) > 0 || Object.keys(pickAdds(s, t, o.fam, L.STR.C)).length > 0); }); // a step that cuts the burn needed always adds something
   }
-  /** The pause indexes (0-based) of the guaranteed capstone: the halfway pause and the last pause of the raid. */
-  function halfPause() { return Math.max(0, Math.ceil((nWaves() - 1) / 2) - 1); }
-  function lastPause() { return Math.max(0, nWaves() - 2); }
-  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (DUP_TILT: a held family weighs (1 + tilt)x more), its rarity drawn by OFFER_W (RARITY_TILT; never under a deck card of that family). With CAP_GUARANTEE on, at the halfway / last pause the held family nearest its capstone (most picks, then family order) is offered as its CAPSTONE instead of its class's draw. Seeded; never reads the corp side. */
-  function drawOffers(s, pause, rr, keptFam) {
-    var picks = [], sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'], G = L.CAP_GUARANTEE || {}, guar = null;
-    if ((G.half && pause === halfPause()) || (G.last && pause === lastPause())) FAMILY_ORDER.forEach(function (f) { var t = CLASS_TYPE[FAMILIES[f].cls], n = famCount(s, t, f); if (n > 0 && n < L.CAP_AT && (!guar || n > guar.n)) guar = { fam: f, n: n }; });
-    function rw(c) { return L.OFFER_W[c] * Math.pow(1 + (L.RARITY_TILT || 0), RANK[c] - 1); } // RARITY_TILT: each rarity step weighs (1 + tilt)x more (0 = even odds)
-    function rarity(k, floor) { var tot = 0, acc = 0, rar = 'R', q, x; CUR.forEach(function (c) { tot += rw(c); }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (q = 0; q < 3; q++) { acc += rw(CUR[q]); if (x < acc) { rar = CUR[q]; break; } } return RANK[rar] < RANK[floor] ? floor : rar; }
+  /** The offers of a pause (rr = reroll count): one per class, each a seeded draw from that class's OFFER POOL (a held family weighs (1 + OWN_TILT)x more), its rarity drawn by OFFER_W (never under a deck card of that family). Seeded; never reads the corp side. */
+  function drawOffers(s, pause, rr) {
+    var picks = [], sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0, out = [], CUR = ['C', 'U', 'R'];
+    function rarity(k, floor) { var tot = 0, acc = 0, rar = 'R', q, x; CUR.forEach(function (c) { tot += L.OFFER_W[c]; }); x = hrand(sd, pause, 30 + k, 13 + 5 * rr) * tot; for (q = 0; q < 3; q++) { acc += L.OFFER_W[CUR[q]]; if (x < acc) { rar = CUR[q]; break; } } return RANK[rar] < RANK[floor] ? floor : rar; }
     OPR.forEach(function (op, k) {
-      var fam, rar, q, pool, card, g = guar && FAMILIES[guar.fam].cls === op, step;
-      if (g) { fam = guar.fam; rar = rarity(k, 'C'); step = L.CAP_AT; }
-      else { var opts = offerPool(s, op).filter(function (o) { return o.fam !== keptFam; }); if (!opts.length) return; var ws = opts.map(function (o) { return o.step > 1 ? 1 + (L.OWN_TILT || 0) : 1; }), /* a family you own weighs (1 + OWN_TILT)x */ tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
-        fam = opts[i].fam; step = opts[i].step; var dk = (s.decks[op] || []).filter(function (id) { return CARDS[id] && CARDS[id].fam === fam; }).sort(), floor = dk.length ? CARDS[dk[Math.floor(hrand(sd, pause, 50 + k, 15 + 5 * rr) * dk.length)]].rar : 'C'; rar = rarity(k, floor); }
+      var fam, rar, q, pool, card, step;
+      var opts = offerPool(s, op); if (!opts.length) return; var ws = opts.map(function (o) { return o.step > 1 ? 1 + (L.OWN_TILT || 0) : 1; }), /* a family you own weighs (1 + OWN_TILT)x */ tot = ws.reduce(function (a, b) { return a + b; }, 0), x = hrand(sd, pause, 20 + k, 12 + 5 * rr) * tot, i = 0; while (i < opts.length - 1 && x >= ws[i]) { x -= ws[i]; i++; }
+        fam = opts[i].fam; step = opts[i].step; var dk = (s.decks[op] || []).filter(function (id) { return CARDS[id] && CARDS[id].fam === fam; }).sort(), floor = dk.length ? CARDS[dk[Math.floor(hrand(sd, pause, 50 + k, 15 + 5 * rr) * dk.length)]].rar : 'C'; rar = rarity(k, floor);
       for (q = RANK[rar] - 1; q >= 0; q--) { pool = CARD_LIST.filter(function (c) { return c.fam === fam && c.rar === CUR[q]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); if (pool.length) break; }
       card = pool[Math.floor(hrand(sd, pause, 40 + k, 14 + 5 * rr) * pool.length)];
-      picks.push({ op: op, card: card, rider: riderFor(s, pause, rr, k, step, card.rar, FAMILIES[card.fam].axis), g: !!g, k: k, up: 0 });
+      picks.push({ op: op, card: card, rider: riderFor(s, pause, rr, k, step, card.rar, FAMILIES[card.fam].axis), k: k, up: 0 });
     });
     // every standing outpost raises one offer by a rarity step (seeded; the rider is drawn before, from the offer as it was)
     var up = outpostPay(s); if (up) picks.filter(function (p) { return rarityUp(p.card); }).sort(function (a, b) { return hrand(sd, pause, 80 + a.k, 18 + 5 * rr) - hrand(sd, pause, 80 + b.k, 18 + 5 * rr) || a.k - b.k; }).slice(0, up).forEach(function (p) { p.card = rarityUp(p.card); p.up = 1; });
-    picks.forEach(function (p) { var o = makeOffer(s, 'O' + (out.length + 1), p.op, p.card, p.rider, p.g); o.raised = !!p.up; out.push(o); });
+    picks.forEach(function (p) { var o = makeOffer(s, 'O' + (out.length + 1), p.op, p.card, p.rider); o.raised = !!p.up; out.push(o); });
     return out;
   }
   /** The next rarity of a card's family (its first card by id), or null when there is none. */
@@ -791,20 +775,11 @@
   function outpostPay(s) { return s.squadNext < L.OUTPOST.payFrom ? 0 : outpostNodes(s).filter(function (n) { return !s.outposts[n]; }).length; }
   function riderText(rd) { return rd ? '+' + rd.n + ' ' + rd.kind + ' in wave ' + (rd.wave + 1) : ''; }
   /** One offer as the pause shows it: the card, its family's next step for this build, what it adds and its rider. */
-  function makeOffer(s, id, op, card, rd, guaranteed) {
-    var t = CLASS_TYPE[op], n = famCount(s, t, card.fam), np = guaranteed ? L.CAP_AT - n : 1, adds = pickAdds(s, t, card.fam, card.str, np), cap = n + np >= L.CAP_AT, cut = depthCut(n + np) - depthCut(n);
-    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + 1, picks: np, guaranteed: !!guaranteed, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd), adds: adds, burnCut: r2(cut),
-      addsText: addsText(card.fam, adds) + depthText(cut) + (cap ? '; CAPSTONE, choose one: (1) ' + capText(card.fam, 1) + '; (2) ' + capText(card.fam, 2) : '') + (guaranteed ? ' (the guaranteed capstone: ' + np + ' pick' + (np > 1 ? 's' : '') + ')' : '') };
+  function makeOffer(s, id, op, card, rd) {
+    var t = CLASS_TYPE[op], n = famCount(s, t, card.fam), adds = pickAdds(s, t, card.fam, card.str), cap = n + 1 >= L.CAP_AT, cut = depthCut(n + 1) - depthCut(n);
+    return { id: id, op: op, fam: card.fam, axis: FAMILIES[card.fam].axis, cls: card.cls, rar: card.rar, str: card.str, card: card.id, type: t, step: n + 1, capstone: cap, capEffects: cap ? [capText(card.fam, 1), capText(card.fam, 2)] : null, rider: rd, riderText: riderText(rd), adds: adds, burnCut: r2(cut),
+      addsText: addsText(card.fam, adds) + depthText(cut) + (cap ? '; CAPSTONE, choose one: (1) ' + capText(card.fam, 1) + '; (2) ' + capText(card.fam, 2) : '') };
   }
-  /** KEEP ONE OFFER: the untaken offers that can wait for the next pause ([] before the pick, once one is kept, or when no pause follows). A kept offer cannot be kept again. */
-  function keepable(s) { if (!L.KEEP || s.phase !== 'plan' || !s.decided || !s.pickedId || s.kept || s.squadNext >= nWaves() - 1) return []; return s.offers.filter(function (o) { return o.id !== s.pickedId && !o.kept && !o.fusion && famCount(s, o.type, o.fam) < L.FAM_CAP; }).map(function (o) { return o.id; }); }
-  /** KEEP an untaken offer: it is the fifth offer of the next pause, with its rider (Undo takes it back). */
-  function keep(s, id) {
-    if (s.phase !== 'plan' || !s.decided) return 'Pick first: then one untaken offer can be kept.'; if (s.kept) return 'You already keep ' + s.kept.fam + ' ' + s.kept.rar + ' (one a pause).'; if (keepable(s).indexOf(id) < 0) return 'That offer cannot be kept (the one you took, one kept before, or no pause follows).';
-    var o = s.offers.filter(function (x) { return x.id === id; })[0]; snap(s); s.kept = { id: id, op: o.op, card: o.card, fam: o.fam, rar: o.rar, rider: o.rider }; s.keeps++; log(s, 'land', 'KEPT ' + o.fam + ' ' + o.rar + (o.rider ? ' (with its RIDER ' + o.riderText + ')' : '') + ': it is a fifth offer at the next pause only.'); return '';
-  }
-  /** The kept offer as the new pause's fifth offer (its step recomputed), or none when its family is full. */
-  function keptOffer(s, k) { if (!k || famCount(s, CLASS_TYPE[k.op], k.fam) >= L.FAM_CAP) return []; var rd = k.rider ? { kind: k.rider.kind, n: k.rider.n, wave: Math.max(k.rider.wave, s.squadNext) } : null, o = makeOffer(s, 'K1', k.op, CARDS[k.card], rd, false); /* a rider whose wave has passed comes with the next one */ o.kept = true; return [o]; }
   /** RIDER of a strong offer (step RIDER.minStep or deeper, or rarity RIDER.rar), or null: seeded by the deal, the pause, the reroll and the class; its kind is the counter of the offer's own axis (RIDER.kind), its wave a later one that every raid plays (before the exit opens), else the next wave. It reads the offer only: never the board, the owned families or the commander. */
   function riderFor(s, pause, rr, k, step, rar, axis, share) {
     var C = L.RIDER; if (!C || !(C.share > 0) || (step < C.minStep && rar !== C.rar)) return null; var sd = (s.spinSeed + hashId(s.layout + '/' + s.cmd)) | 0; if (hrand(sd, pause, 60 + k, 16 + 5 * rr) >= (share === undefined ? C.share : share)) return null;
@@ -823,8 +798,8 @@
     if (fam === 'SIGNAL') parts.push('sign reach +' + famAmt(s, fam, 'AREA', x));
     return parts.join(', ');
   }
-  function spin(s, pause) { var rec = { pause: pause, offers: [], buff: '' }; s.decided = false; s.pickedId = null; var kp = s.kept; s.kept = null; s.offers = drawOffers(s, pause, 0, kp ? kp.fam : null).concat(keptOffer(s, kp), fusionOffer(s, pause)); s.raisedOffers += s.offers.filter(function (o) { return o.raised; }).length; refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card; }); s.spins.push(rec);
-    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return (o.kept ? 'KEPT ' : '') + o.fam + (o.fusion ? ' FUSION' : ' ' + o.rar + (o.raised ? ' (raised by an outpost)' : '') + ' step ' + o.step) + (o.rider ? ' [RIDER ' + o.riderText + ']' : '') + ' (' + o.axis + ', to ' + o.op + (o.guaranteed ? ', GUARANTEED CAPSTONE' : '') + ')'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.'); }
+  function spin(s, pause) { var rec = { pause: pause, offers: [], buff: '' }; s.decided = false; s.pickedId = null; s.offers = drawOffers(s, pause, 0).concat(fusionOffer(s, pause)); s.raisedOffers += s.offers.filter(function (o) { return o.raised; }).length; refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card; }); s.spins.push(rec);
+    log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + (o.fusion ? ' FUSION' : ' ' + o.rar + (o.raised ? ' (raised by an outpost)' : '') + ' step ' + o.step) + (o.rider ? ' [RIDER ' + o.riderText + ']' : '') + ' (' + o.axis + ', to ' + o.op + ')'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.'); }
   /** LOCKDOWN: the class locked in the coming wave and the LOCK_SHOW waves after it: [{wave (1-based), cls or null}]. */
   function lockPlan(s) { var out = [], p = curPause(s), k; if (s.cmd !== 'LOCKDOWN') return out; for (k = p; k <= p + L.LOCK_SHOW && k < nWaves(); k++) out.push({ wave: k + 1, cls: k >= lockFirst() ? lockClassAt(s.spinSeed, k) : null }); return out; }
   function cmdNote(s) {
@@ -840,7 +815,7 @@
       log(s, 'fusion', 'FUSION ' + o.fam + ' (' + o.fams.join(' + ') + '): ' + o.addsText + (o.rider ? '; RIDER ' + o.riderText + ' (extra: it burns nothing)' : '') + '.'); return '';
     }
     if (famCount(s, o.type, o.fam) >= L.FAM_CAP) return o.fam + ' is already stacked ' + L.FAM_CAP + ' deep on ' + TYPE_CLASS[o.type] + ': pick another offer.';
-    snap(s); for (var gk = 0; gk < (o.picks || 1); gk++) give(s, o.type, o.card, o.op, o.capstone ? (alt === 2 ? 2 : 1) : 0); if (o.guaranteed) s.guaranteed++; if (o.rider) for (gk = 0; gk < o.rider.n; gk++) { s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); } s.decided = true; s.pickedId = id; if (o.kept) s.keptTaken++; checkBar(s);
+    snap(s); give(s, o.type, o.card, o.op, o.capstone ? (alt === 2 ? 2 : 1) : 0); if (o.rider) for (var gk = 0; gk < o.rider.n; gk++) { s.riders.push({ kind: o.rider.kind, wave: o.rider.wave, offer: o.fam }); } s.decided = true; s.pickedId = id; checkBar(s);
     var w = s.stack[o.type].filter(function (x) { return x.fam === o.fam; })[0];
     log(s, 'land', 'PICK ' + o.card + ' (' + o.fam + ' ' + o.rar + ', ' + o.axis + ') installs on ' + TYPE_CLASS[o.type] + ': ' + w.n + ' of ' + L.FAM_CAP + ' stacked, strength ' + w.str + (w.cap && w.n === L.CAP_AT ? '; CAPSTONE: ' + capText(o.fam, w.alt) : '') + (o.burnCut ? '; -' + Math.round(100 * o.burnCut) + '% burn needed (depth), now ' + neededUnits(s) + ' of ' + s.unitsTotal + ' units' : '') + (o.rider ? '; RIDER ' + o.riderText + ' (extra: it is outside the raid\'s ' + s.unitsTotal + ' units and burns nothing)' : '') + (s.doctrine && s.docLogged !== s.doctrine ? (s.docLogged = s.doctrine, '; DOCTRINE ' + s.doctrine + ' unlocked (a family in all 4 classes): ' + DOCTRINE_TEXT[s.doctrine]) : '') + '.'); return '';
   }
@@ -854,7 +829,7 @@
   function rerollsLeft(s) { return rerollCap() - s.rerolls; }
   function reroll(s) {
     if (s.phase !== 'plan') return 'Rerolls are for the pause.'; if (mustChoose(s)) return CHOOSE; if (s.decided) return 'You already chose this pause (Undo takes it back).'; if (rerollsLeft(s) <= 0) return 'The rerolls are spent (' + rerollCap() + ' this raid).';
-    s.rerolls++; var stay = s.offers.filter(function (o) { return o.kept || o.fusion; }), kf = stay.filter(function (o) { return o.kept; })[0]; s.offers = drawOffers(s, s.squadNext - 1, s.rerolls, kf ? kf.fam : null).concat(stay); s.snaps = s.snaps.map(function (j) { var o = JSON.parse(j); o.rerolls = s.rerolls; o.offers = s.offers; o.fuseShown = s.fuseShown; return JSON.stringify(o); }); /* Undo never refunds a Reroll (the earlier undo steps keep the new offers and the count) */ s.spins[s.spins.length - 1].offers = s.offers.map(function (o) { return o.id + ':' + o.card; });
+    s.rerolls++; var stay = s.offers.filter(function (o) { return o.fusion; }); s.offers = drawOffers(s, s.squadNext - 1, s.rerolls).concat(stay); s.snaps = s.snaps.map(function (j) { var o = JSON.parse(j); o.rerolls = s.rerolls; o.offers = s.offers; o.fuseShown = s.fuseShown; return JSON.stringify(o); }); /* Undo never refunds a Reroll (the earlier undo steps keep the new offers and the count) */ s.spins[s.spins.length - 1].offers = s.offers.map(function (o) { return o.id + ':' + o.card; });
     log(s, 'nudge', 'REROLL: four new offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' (' + o.op + ')'; }).join(', ') + '.'); return '';
   }
   function move(s, id, b) {
@@ -1338,11 +1313,11 @@
   function outcome(s) { var c = clone(s); if (c.phase === 'setup') { var r = startRaid(c); if (r) return null; } while (c.phase !== 'done') resume(c); return c.result; }
   /** The raid played from a script: {setup: [[block, class], ...], signs: [[inst, node, seg]], pauses: [{pick: index, reroll, moves: [[id, block]], walls: [[id, seg]], signs: [[inst, node, seg]]}]}. */
   function playScript(seed, script, decks, opts) {
-    var s = newRaid(seed, decks, opts), i = 0; (script.setup || []).forEach(function (x) { place(s, x[0], x[1]); }); (script.signs || []).forEach(function (g) { setSign(s, g[0], g[1], g[2]); }); if (script.barricade) setBarricade(s, script.barricade); startRaid(s);
-    while (s.phase !== 'done') { var st = (script.pauses || [])[i++] || {}; if (mustChoose(s) && st.exit) { if (st.exit === 'leave') { leave(s); break; } hold(s, st.wave || 1); } if (st.barricade) setBarricade(s, st.barricade); if (st.reroll) reroll(s); if (st.pick !== undefined && s.offers[st.pick]) pick(s, s.offers[st.pick].id); (st.moves || []).forEach(function (m) { move(s, m[0], m[1]); }); (st.traps || st.walls || []).forEach(function (m) { setTrap(s, m[0], m[1]); }); (st.signs || []).forEach(function (g) { setSign(s, g[0], g[1], g[2]); }); resume(s); }
+    var s = newRaid(seed, decks, opts), i = 0; (script.setup || []).forEach(function (x) { place(s, x[0], x[1]); }); (script.signs || []).forEach(function (g) { setSign(s, g[0], g[1], g[2]); }); startRaid(s);
+    while (s.phase !== 'done') { var st = (script.pauses || [])[i++] || {}; if (mustChoose(s) && st.exit) { if (st.exit === 'leave') { leave(s); break; } hold(s, st.wave || 1); } if (st.reroll) reroll(s); if (st.pick !== undefined && s.offers[st.pick]) pick(s, s.offers[st.pick].id); (st.moves || []).forEach(function (m) { move(s, m[0], m[1]); }); (st.traps || st.walls || []).forEach(function (m) { setTrap(s, m[0], m[1]); }); (st.signs || []).forEach(function (g) { setSign(s, g[0], g[1], g[2]); }); resume(s); }
     return s;
   }
-  function segInfo(s, sg) { var tr = s.traps[sg]; return { trap: tr ? tr.kind : '', armed: !!(tr && tr.cd <= 0), rearm: tr ? Math.ceil(tr.cd) : 0, inst: tr ? tr.inst : '', alley: SEGBY[sg].alley, fusion: s.fuseAt[sg] && s.tick - s.fuseAt[sg].tick <= 2 ? s.fuseAt[sg].name : '', barricade: s.barricade === sg }; }
+  function segInfo(s, sg) { var tr = s.traps[sg]; return { trap: tr ? tr.kind : '', armed: !!(tr && tr.cd <= 0), rearm: tr ? Math.ceil(tr.cd) : 0, inst: tr ? tr.inst : '', alley: SEGBY[sg].alley, fusion: s.fuseAt[sg] && s.tick - s.fuseAt[sg].tick <= 2 ? s.fuseAt[sg].name : '' }; }
 
   // ---- the deckbuilding layer ----
   function newDraft(seed, round) {
@@ -1361,11 +1336,11 @@
   var BASE_L = JSON.parse(JSON.stringify(L));
   var API = {
     LEVERS: L, BASE_L: BASE_L, OPR: OPR, OPS: OPS, TYPE_LETTERS: TYPE_LETTERS, CLASS_TYPE: CLASS_TYPE, TYPE_CLASS: TYPE_CLASS, FAMILIES: FAMILIES, FAMILY_ORDER: FAMILY_ORDER, BURN_FAMS: BURN_FAMS, CARDS: CARDS, CARD_LIST: CARD_LIST, STARTER: STARTER, FAM_FROM_R5: FAM_FROM_R5,
-    FUSIONS: FUSIONS, FUSION_ORDER: FUSION_ORDER, fusionText: fusionText, fusionReady: fusionReady, liveFusions: liveFusions, meetStreets: meetStreets, fuseAmt: fuseAmt, setBarricade: setBarricade, withStreet: withStreet, routeLen: pathLen, decoyOf: decoyOf,  routeLengths: routeLengths, varOf: varOf, choiceOf: choiceOf, withWave: withWave, waveInfo: waveInfo, kindsOf: kindsOf, entriesOf: entriesOf, prizeOf: prizeOf, approachOf: approachOf, rarityUp: rarityUp, outpostPay: outpostPay, neededUnits: neededUnits, burnText: burnText, checkBar: checkBar, nextOnStreet: nextOnStreet, END_KINDS: END_KINDS, DOCTRINE_TEXT: DOCTRINE_TEXT, doctrineOf: doctrineOf, tierOf: tierOf, heatX: heatX, outpostShare: outpostShare, noSignNodes: noSignNodes, burnCuts: burnCuts, depthCut: depthCut, depthAdd: depthAdd, depthText: depthText, cmdMixText: cmdMixText, heldMorale: heldMorale, crossTrap: crossTrap, trapsOf: trapsOf, trapSpec: trapSpec, plantTraps: plantTraps, setTrap: setTrap, AXES: AXES, AXIS_VERB: AXIS_VERB, UNIT_KINDS: UNIT_KINDS, COUNTERS: COUNTERS, COUNTER_OF: COUNTER_OF, KIND_AXIS: KIND_AXIS, KIND_BLURB: KIND_BLURB, KIND_TAG: KIND_TAG,
+    FUSIONS: FUSIONS, FUSION_ORDER: FUSION_ORDER, fusionText: fusionText, fusionReady: fusionReady, liveFusions: liveFusions, meetStreets: meetStreets, fuseAmt: fuseAmt, withStreet: withStreet, routeLen: pathLen, decoyOf: decoyOf,  routeLengths: routeLengths, varOf: varOf, choiceOf: choiceOf, withWave: withWave, waveInfo: waveInfo, kindsOf: kindsOf, entriesOf: entriesOf, prizeOf: prizeOf, approachOf: approachOf, rarityUp: rarityUp, outpostPay: outpostPay, neededUnits: neededUnits, burnText: burnText, checkBar: checkBar, nextOnStreet: nextOnStreet, END_KINDS: END_KINDS, DOCTRINE_TEXT: DOCTRINE_TEXT, doctrineOf: doctrineOf, tierOf: tierOf, heatX: heatX, outpostShare: outpostShare, noSignNodes: noSignNodes, burnCuts: burnCuts, depthCut: depthCut, depthAdd: depthAdd, depthText: depthText, cmdMixText: cmdMixText, heldMorale: heldMorale, crossTrap: crossTrap, trapsOf: trapsOf, trapSpec: trapSpec, plantTraps: plantTraps, setTrap: setTrap, AXES: AXES, AXIS_VERB: AXIS_VERB, UNIT_KINDS: UNIT_KINDS, COUNTERS: COUNTERS, COUNTER_OF: COUNTER_OF, KIND_AXIS: KIND_AXIS, KIND_BLURB: KIND_BLURB, KIND_TAG: KIND_TAG,
     CAPSTONE: CAPSTONE, PIECES: PIECES, PIECE_UNIT: PIECE_UNIT, ARCHETYPES: ARCHETYPES, ARCH_ORDER: ARCH_ORDER, BASE_BLURB: BASE_BLURB,
     SEGS: SEGS, SEGBY: SEGBY, ADJ: ADJ, BLOCKSEGS: BLOCKSEGS, SEGBLOCKS: SEGBLOCKS, ALLEYS: ALLEYS, CACHES: CACHES, FRONTS: FRONTS, ENTRIES: ENTRIES, BRIDGES: BRIDGES,
     LAYOUT_NAMES: LAYOUT_NAMES, LAYOUT_DEFS: LAYOUT_DEFS, COMMANDERS: COMMANDERS, CMD_INFO: CMD_INFO, BONUS_INFO: BONUS_INFO, NOS: NOS, RANK: RANK,
-    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, burnShare: burnShare, neededShare: neededShare, baseNeeded: baseNeeded, shortShare: shortShare, burnReached: burnReached, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, halfPause: halfPause, lastPause: lastPause, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
+    useLayout: useLayout, nWaves: nWaves, unitsTotal: unitsTotal, burnShare: burnShare, neededShare: neededShare, baseNeeded: baseNeeded, shortShare: shortShare, burnReached: burnReached, lostOf: lostOf, offerPool: offerPool, pickAdds: pickAdds, addsText: addsText, startWave: startWave, endWave: endWave, walkHome: walkHome, hunterTarget: hunterTarget, goalOf: goalOf, distFrom: distFrom, hunt: hunt, commanderOf: commanderOf, lockClassAt: lockClassAt, owSpotAt: owSpotAt, inOverwatch: inOverwatch, decoyEntriesAt: decoyEntriesAt, bonusRooftops: bonusRooftops, validBlock: validBlock, setCommander: setCommander, cmdNote: cmdNote,
     curPause: curPause, squadKinds: squadKinds, briefing: briefing, unitMorale: unitMorale, squadSize: squadSize, speedOf: speedOf,
     famAmt: famAmt, famPieces: famPieces, priceOf: priceOf, famCd: famCd, statText: statText, stackAfter: stackAfter, effStr: effStr, archetypeDecks: archetypeDecks, famOf: famOf, capOf: capOf,
     totalLevels: totalLevels, starterDecks: starterDecks, fullDecks: fullDecks, newRaid: newRaid, clone: clone, undo: undo, place: place, unplace: unplace, startRaid: startRaid, move: move,
@@ -1376,7 +1351,7 @@
     route: route, routeTicks: routeTicks, liveUnits: liveUnits, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
-    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, wreckMoves: wreckMoves, wreckMove: wreckMove, keepable: keepable, keep: keep, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
+    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, wreckMoves: wreckMoves, wreckMove: wreckMove, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
   ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;
 })(typeof window !== 'undefined' ? window : this);
