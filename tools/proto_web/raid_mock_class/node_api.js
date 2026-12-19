@@ -15,12 +15,15 @@ const MOVE_HELP = {
   aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its first trap at one of the streets round its rooftop)',
   sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
-  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, shield, pick or hold of this pause; a reroll is never refunded)',
-  start: '{type:"start"}  (setup: needs every installation placed; wave 1 comes on and plays out fully, then the first pause begins (round 10: no pause before wave 1))',
-  pick: '{type:"pick", offer:"O1"|...|"O4", cap:1|2}  (cap only on a CAPSTONE offer, where it is required: which of its two effects you take (the offer lists both); a pick is taken at each pause, before run; one offer per class, drawn from that class\'s offer pool: every family\'s next step (a family you take moves on to its next step, up to its capstone at step ' + S.LEVERS.FAM_CAP + '); never a pick whose stat is capped)',
+  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, shield, block, clear, pick, keep or hold of this pause; a reroll is never refunded)',
+  start: '{type:"start"}  (setup: needs every installation placed; wave 1 comes on and plays out fully, then the first pause begins)',
+  pick: '{type:"pick", offer:"O1"|...|"O4"|"K1", cap:1|2}  (one pick a pause, before run. cap only on a CAPSTONE offer, where it is required: 1 = its WIDE effect, 2 = its TALL effect (the offer lists both). One offer per class, its family\'s next step, up to the capstone at step ' + S.LEVERS.FAM_CAP + '; K1 is the offer you kept at the last pause)',
+  keep: '{type:"keep", offer:"O2"}  (after the pick: one untaken offer waits; it is a fifth offer, K1, at the next pause only, its rider with it; a kept offer cannot be kept again)',
+  block: '{type:"block", street:"h2_3"}  (at a pause, ' + S.LEVERS.WRECK.cost + ' relocation: BLOCK a wreck, a street at the burned cap; the corp counts it ' + S.LEVERS.WRECK.block + ' longer still, never a seal)',
+  clear: '{type:"clear", street:"h2_3"}  (at a pause, ' + S.LEVERS.WRECK.cost + ' relocation: CLEAR a wreck; its burned length drops to 0 and a block comes off, which invites the corp back)',
   reroll: '{type:"reroll"}  (REROLLS + floor(waves x REROLL_PER_WAVE) per raid: four new offers)',
-  leave: '{type:"leave"}  (from the halfway pause on, at every pause, before anything else: the raid ends now at the tier state.exit.leave names (clean when the needed burn is met), banked prizes kept)',
-  hold: '{type:"hold"}  (from the halfway pause on: play the next wave for the prize state.exit.hold names; a unit at the site then costs one tier more than leaving would have, and the banked prizes; then pick and run as usual)',
+  leave: '{type:"leave"}  (at the last ' + S.LEVERS.EXIT_LAST + ' pauses, before anything else: the raid ends now at the tier state.exit.leave names (clean when the needed burn is met), banked prizes kept)',
+  hold: '{type:"hold", prize:1|2}  (at the last ' + S.LEVERS.EXIT_LAST + ' pauses: play the next wave for one of its two prizes (state.exit.hold lists both); a unit at the site then costs one tier more than leaving would have (ELITES when leaving was clean), and the banked prizes; then pick and run as usual)',
   shield: '{type:"shield", inst:"G1"}  (LOCKDOWN only, at a pause: costs ' + S.LEVERS.SHIELD_COST + ' relocation; that installation of the locked class keeps working through the next wave; at most one a wave)',
   skip: '{type:"skip"}  (only when no offer can be taken)',
   run: '{type:"run"}  (leave the pause: the next wave comes on and plays out fully (every unit routs home, takes an outpost or reaches the site), then the next pause, or the raid ends)'
@@ -45,12 +48,12 @@ class Game {
   state() {
     const s = this.s; S.useLayout(s.layout);
     const live = s.phase === 'plan' || s.phase === 'run';
-    // round 10c: the evidence burn fills as corp units rout (each = 1 / every unit of the raid); needed = the share that must burn (BURN_TARGET minus the base cut, round 10e, minus the upgrade cuts); tier marks sit on the bar where that much of the needed share is still to go
+    // the evidence burn fills as corp units rout (each = 1 / every unit of the raid); needed = the share that must burn (BURN_TARGET minus the base cut, , minus the upgrade cuts); tier marks sit on the bar where that much of the needed share is still to go
     const nd = S.neededShare(s); const burn = { routed: s.burned, units: s.unitsTotal, share: +S.burnShare(s).toFixed(3), needed: +nd.toFixed(3), baseNeeded: +S.baseNeeded().toFixed(3), baseCut: L.BURN_BASE_CUT, stillNeeded: +S.shortShare(s).toFixed(3), cuts: S.burnCuts(s), tierMarks: L.TIERS.filter(x => x.at > 0).map(x => ({ stillNeeded: x.at, burned: +(nd * (1 - x.at)).toFixed(3), tier: x.key, penalty: x.text })), waves: S.nWaves(), wavesHeld: s.waveEnds.length };
     const lead = live ? S.leadUnit(s) : null;
     const leadText = lead ? { unit: lead.uid, streets: lead.streets, length: lead.len, text: lead.streets + ' street' + (lead.streets === 1 ? '' : 's') + ', ' + lead.len + ' long' } : null;
     const traps = Object.keys(s.traps).sort().map(sg => { const i = S.segInfo(s, sg); return { street: sg, inst: i.inst, kind: i.trap, armed: i.armed, rearmIn: i.rearm }; });
-    const stackOf = c => s.stack[S.CLASS_TYPE[c]].map(w => ({ family: w.fam, axis: S.FAMILIES[w.fam].axis, rarity: w.rar, strength: w.str, picks: w.n, maxPicks: L.FAM_CAP, card: w.card, blurb: S.FAMILIES[w.fam].blurb, stat: S.statText(w.fam, w.str, null, w.cap), capstone: w.cap ? S.capText(w.fam, w.alt) : null, capstoneChoice: w.cap ? w.alt : null }));
+    const stackOf = c => s.stack[S.CLASS_TYPE[c]].map(w => ({ family: w.fam, axis: S.FAMILIES[w.fam].axis, rarity: w.rar, strength: w.str, picks: w.n, maxPicks: L.FAM_CAP, card: w.card, blurb: S.FAMILIES[w.fam].blurb, stat: S.statText(w.fam, w.str, null, w.cap), capstone: w.cap ? S.capText(w.fam, w.alt) : null, capstoneChoice: w.cap ? (w.alt === 2 ? 'TALL' : 'WIDE') : null }));
     const upgrades = {}; S.OPR.forEach(c => { upgrades[c] = stackOf(c); });
     const installations = s.insts.map(i => ({ id: i, cls: s.cls[i], block: s.ops[i], bonus: s.ops[i] === null ? null : (s.bonus[s.ops[i]] || null), offline: !!s.off[i], shielded: S.shielding(s, i), zone: s.ops[i] === null ? [] : S.mine(s, i).slice(),
       signs: s.cls[i] === 'HACKER' ? S.signsOf(s, i) : undefined, signCap: s.cls[i] === 'HACKER' ? S.signCap(s, i) : undefined }));
@@ -60,18 +63,21 @@ class Game {
         distance: d ? { streets: d.streets, length: d.len, text: d.streets + ' street' + (d.streets === 1 ? '' : 's') + ', ' + d.len + ' long' } : null }; });
     const atSite = s.units.filter(u => u.atSite && !u.ghost).length;
     const routes = S.squadRoutes(s).map(r => ({ squad: r.squad, from: r.from, kind: r.kind, nodes: r.nodes.slice() }));
-    const offers = s.phase === 'plan' && !s.decided ? s.offers.map(o => ({ id: o.id, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, burnCut: o.burnCut || 0, rider: o.rider ? { kind: o.rider.kind, wave: o.rider.wave + 1, n: o.rider.n, text: o.riderText /* extra units: outside the unit total, their routs burn nothing */ } : null, step: o.step, capstone: !!o.capstone, capstoneEffects: o.capstone ? o.capEffects.slice() : null, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // round 10: what this pick adds (never what the stack becomes)
+    const offers = s.phase === 'plan' && !s.decided ? s.offers.map(o => ({ id: o.id, kept: !!o.kept, family: o.fam, axis: S.FAMILIES[o.fam].axis, forClass: S.TYPE_CLASS[o.type], rarity: o.rar, strength: o.str, stat: o.addsText, burnCut: o.burnCut || 0, rider: o.rider ? { kind: o.rider.kind, wave: o.rider.wave + 1, n: o.rider.n, text: o.riderText /* extra units: outside the unit total, their routs burn nothing */ } : null, step: o.step, capstone: !!o.capstone, capstoneEffects: o.capstone ? o.capEffects.slice() : null, guaranteed: !!o.guaranteed, picksOfFamily: S.famCount(s, o.type, o.fam), maxPicks: L.FAM_CAP })) : []; // what this pick adds (never what the stack becomes)
     const cmd = { name: s.cmd, rule: S.CMD_INFO[s.cmd].rule, favoredMix: (L.CMD_MIX[s.cmd] || []).slice(), favoredText: S.cmdMixText(s.cmd), now: S.cmdNote(s), offlineClass: s.lock, nextLocks: S.lockPlan(s).slice(1), shield: s.cmd === 'LOCKDOWN' ? { cost: L.SHIELD_COST, canShield: S.shieldable(s), shielded: s.insts.filter(i => S.shielding(s, i)) } : null, offlineInstallations: Object.keys(s.off), overwatchSquare: s.ow ? { row: s.ow.r, col: s.ow.c, size: L.OW_SIZE } : null };
     const bonus = Object.keys(s.bonus).map(b => ({ block: +b, kind: s.bonus[b], blurb: S.BONUS_INFO[s.bonus[b]].blurb }));
     const br = S.briefing(s.seed, s.cmd).squads.map(q => ({ squad: q.squad, size: q.kinds.length, kinds: q.counts, riders: S.ridersAt(s, q.squad - 1), finalPush: q.finalPush, counters: Object.keys(q.counts).filter(k => S.KIND_AXIS[k]).map(k => k + ' counters ' + S.KIND_AXIS[k] + ' (' + S.KIND_BLURB[k] + ')') }));
     return {
-      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, relocations: { left: S.movesLeft(s), perPause: S.movesCap(s) }, signsStripped: s.signsStripped || 0, strippedAt: Object.keys(s.stripAt || {}).map(Number).sort((a, b) => a - b), cascadeRouts: s.cascadeRouts || 0, unitsTotal: s.unitsTotal, /* round 12 */ heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* round 11 fix: the same number as the log's PAUSE n */
+      phase: s.phase, tick: s.tick, seed: s.seed, layout: s.layout, relocations: { left: S.movesLeft(s), perPause: S.movesCap(s) }, signsStripped: s.signsStripped || 0, strippedAt: Object.keys(s.stripAt || {}).map(Number).sort((a, b) => a - b), cascadeRouts: s.cascadeRouts || 0, unitsTotal: s.unitsTotal, /* */ heat: L.HEAT, waves: S.nWaves(), doctrine: s.doctrine ? { axis: s.doctrine, effect: S.DOCTRINE_TEXT[s.doctrine] } : null, squadsSpawned: s.squadNext, pause: s.phase === 'plan' ? s.squadNext : null, /* the same number as the log's PAUSE n */
       burn, leadUnit: leadText, pauseSummary: live ? S.pauseSummary(s).map(x => ({ unit: x.uid, kind: x.kind, squad: x.squad, streets: x.streets, length: x.len, morale: x.morale, moraleMax: x.mmax, routed: x.routed, unconfirmed: x.unconfirmed })) : [],
       commander: cmd, installations, upgrades, combosLive: S.combosLive(s).map(c => ({ name: c.name, families: c.fams, streets: c.segs })), traps, signs, noSignJunctions: S.noSignNodes(s), units, unitsAtSite: atSite, routes, offers,
       exit: (open => ({ fromPause: S.exitFrom(), open, barMetInWave: s.barMet || null, mustChoose: S.mustChoose(s), holding: s.holding, heldWaves: s.heldWaves.slice(), banked: s.banked.map(p => p.key),
-        leave: open && !s.holding ? S.leaveText(s) : null, hold: open ? S.holdText(s) : null, leaveTier: open && !s.holding ? S.tierOf(S.leaveShare(s)).key : null, arrivalTier: open ? S.tierOf(S.arriveShare(s.holding ? s.holdBase : S.leaveShare(s))).key : null,
-        prizes: Array.from({ length: S.nWaves() - S.exitFrom() }, (_, k) => ({ wave: S.exitFrom() + k + 1, key: S.prizeOf(S.exitFrom() + k).key, text: S.prizeOf(S.exitFrom() + k).text })) }))(s.exitOpen && s.phase === 'plan'),
-      burnedStreets: Object.keys(s.burnedSt).sort().map(sg => ({ street: sg, added: s.burnedSt[sg] })), riders: s.riders.map(r => ({ kind: r.kind, wave: r.wave + 1 })),
+        leave: open && !s.holding ? S.leaveText(s) : null, hold: open ? (s.holding ? [S.holdText(s)] : [S.holdText(s, 1), S.holdText(s, 2)]) : null, arrivalText: open ? 'a unit at the site = ' + S.worseText(s.holding ? s.holdBase : S.leaveShare(s)) : null, leaveTier: open && !s.holding ? S.tierOf(S.leaveShare(s)).key : null, arrivalTier: open ? S.tierOf(S.arriveShare(s.holding ? s.holdBase : S.leaveShare(s))).key : null,
+        prizes: Array.from({ length: S.nWaves() - S.exitFrom() }, (_, k) => ({ wave: S.exitFrom() + k + 1, choices: S.prizesOf(S.exitFrom() + k).map(p => ({ key: p.key, text: p.text })) })) }))(s.exitOpen && s.phase === 'plan'),
+      burnedStreets: Object.keys(s.burnedSt).sort().map(sg => ({ street: sg, added: s.burnedSt[sg] })), burnedCap: L.BURNED.cap,
+      wrecks: Object.keys(s.wrecks).sort().map(sg => ({ street: sg, blocked: s.wrecks[sg].blocked, addedLength: S.edgeCost(s, sg) - S.segLen(s, sg), canBlock: S.wreckMoves(s).block.indexOf(sg) >= 0, canClear: S.wreckMoves(s).clear.indexOf(sg) >= 0 })), wreckCost: L.WRECK.cost, blockLength: L.WRECK.block,
+      kept: s.kept ? { family: s.kept.fam, rarity: s.kept.rar, rider: s.kept.rider ? { kind: s.kept.rider.kind, n: s.kept.rider.n, wave: s.kept.rider.wave + 1 } : null, atPause: s.squadNext + 1 } : null, canKeep: S.keepable(s),
+      nextWaveGoal: s.phase === 'done' || s.squadNext >= S.nWaves() ? null : (n => (n === null ? { site: S.CACHES[0] } : { outpost: n }))(S.marchOn(s, s.squadNext)), riders: s.riders.map(r => ({ kind: r.kind, wave: r.wave + 1 })),
       picked: s.decided, rerollsLeft: S.rerollsLeft(s), bonusRooftops: bonus, briefing: br,
       entriesNextSquad: s.squadNext < S.nWaves() ? S.entriesAt(s.seed, s.squadNext).concat(s.cmd === 'DECOY' ? S.decoyEntriesAt(s.spinSeed, s.squadNext) : []).sort((a, b) => a - b) : [],
       outpostShareNextSquad: s.squadNext < S.nWaves() ? +S.outpostShare(s.phase === 'setup' ? 0 : s.squadNext).toFixed(2) : null,
@@ -94,13 +100,15 @@ class Game {
     s.insts.forEach(i => { if (s.ops[i] !== null && (s.phase !== 'plan' || s.movesLeft > 0)) out.push({ type: 'move', inst: i, from: s.ops[i], blocks: free.slice() }); if (s.cls[i] === 'SAPPER' && s.ops[i] !== null) out.push({ type: 'aim', inst: i, segs: S.mine(s, i).slice() }); });
     s.insts.forEach(i => { if (s.cls[i] === 'HACKER' && s.ops[i] !== null) out.push({ type: 'sign', inst: i, nodes: S.signNodes(s, i), streets: S.signNodes(s, i).reduce((o, n) => { o[n] = S.SEGS.filter(x => x.a === n || x.b === n).map(x => x.id); return o; }, {}), placed: S.signsOf(s, i), cap: S.signCap(s, i) }); });
     if (S.shieldable(s).length) out.push({ type: 'shield', insts: S.shieldable(s), cost: L.SHIELD_COST });
+    { const wm = S.wreckMoves(s); if (wm.block.length) out.push({ type: 'block', streets: wm.block, cost: L.WRECK.cost }); if (wm.clear.length) out.push({ type: 'clear', streets: wm.clear, cost: L.WRECK.cost }); }
+    if (S.keepable(s).length) out.push({ type: 'keep', offers: S.keepable(s).map(id => { const o = s.offers.find(x => x.id === id); return { offer: id, family: o.fam, rarity: o.rar, forClass: S.TYPE_CLASS[o.type], step: o.step, stat: o.addsText, rider: o.riderText || null }; }) });
     if (Object.keys(s.signs).length) out.push({ type: 'unsign', nodes: Object.keys(s.signs).map(Number) });
     if (s.snaps.length) out.push({ type: 'undo' });
     if (s.phase === 'setup' && !s.insts.some(i => s.ops[i] === null)) out.push({ type: 'start' });
-    if (S.mustChoose(s)) { out.push({ type: 'leave', text: S.leaveText(s) }); out.push({ type: 'hold', text: S.holdText(s) }); }
+    if (S.mustChoose(s)) { out.push({ type: 'leave', text: S.leaveText(s) }); out.push({ type: 'hold', prize: [1, 2], text: [S.holdText(s, 1), S.holdText(s, 2)] }); }
     else if (s.phase === 'plan') {
       if (!s.decided) {
-        s.offers.forEach(o => { if (!s.noPicks && S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ type: 'pick', offer: o.id, family: o.fam, rarity: o.rar, forClass: S.TYPE_CLASS[o.type], cap: o.capstone ? [1, 2] : undefined, capstoneEffects: o.capstone ? o.capEffects.slice() : undefined }); });
+        s.offers.forEach(o => { if (!s.noPicks && S.famCount(s, o.type, o.fam) < L.FAM_CAP) out.push({ type: 'pick', offer: o.id, kept: o.kept ? true : undefined, family: o.fam, rarity: o.rar, forClass: S.TYPE_CLASS[o.type], cap: o.capstone ? [1, 2] : undefined, capstoneEffects: o.capstone ? o.capEffects.slice() : undefined }); });
         if (S.rerollsLeft(s) > 0 && !s.noPicks) out.push({ type: 'reroll' });
         if (!out.some(m => m.type === 'pick')) out.push({ type: 'skip' });
       }
@@ -127,8 +135,10 @@ class Game {
       case 'reroll': err = S.reroll(s); break;
       case 'skip': err = S.skip(s); break;
       case 'leave': err = S.leave(s); break;
-      case 'hold': err = S.hold(s); break;
-      case 'run': if (s.phase !== 'plan') err = 'Run is for a pause.'; else if (S.mustChoose(s)) err = 'LEAVE or HOLD first (the exit is open from the halfway pause on).'; else if (!s.decided) err = 'Pick one of the offers (or skip when none can be taken) before run.'; else S.resume(this.s); break;
+      case 'hold': err = S.mustChoose(s) && m.prize !== 1 && m.prize !== 2 ? 'HOLD offers two prizes: prize 1 (' + S.prizesOf(s.squadNext)[0].key + ') or prize 2 (' + S.prizesOf(s.squadNext)[1].key + ').' : S.hold(s, m.prize); break;
+      case 'keep': err = S.keep(s, m.offer); break;
+      case 'block': case 'clear': err = S.wreckMove(s, m.type, m.street); break;
+      case 'run': if (s.phase !== 'plan') err = 'Run is for a pause.'; else if (S.mustChoose(s)) err = 'LEAVE or HOLD first (the exit is open at the last ' + L.EXIT_LAST + ' pauses).'; else if (!s.decided) err = 'Pick one of the offers (or skip when none can be taken) before run.'; else S.resume(this.s); break;
       default: err = 'Unknown move type: ' + m.type + '. Legal types: ' + Object.keys(MOVE_HELP).join(', ') + '.';
     }
     const cur = this.s, events = cur.log.slice(this.seen).map(e => 't' + e.tick + ' ' + e.text); this.seen = cur.log.length;
