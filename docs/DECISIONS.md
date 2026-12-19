@@ -21239,3 +21239,8 @@ Rules changed from the spec, each the simplest thing that kept the idea:
 - **Swap also cools both cells.** As a plain trade of places the bots never took it.
 - **Feel checks, 60 deals: all met;** look-ahead ends clean in exactly 50%, the edge of the 50-70% band.
 Plays: Swap, Decoy, All red, Wipe a scene, New coats (no cell is hot this turn), Spare sign, Bikes, New playbook.
+
+### 2026-12-19: Designer picked Wrong Address as the second prototype (idea 5b-1), to compare with Strike and Fade
+Built as Mock R (spec in docs/design/raid_breach/MOCKS.md). Claude's calls: a cover-story rule (the corp hears truths and lies about six
+building traits, and searches whatever fits), a shown rule for which lead it throws out when the story breaks, distance as time, a
+rival to frame and friends to protect. Pacing is checked from the start, because Strike and Fade has about 20 quiet turns of 40.

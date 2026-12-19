@@ -934,6 +934,40 @@ look-ahead player ends clean in 50-70% of raids; random orders do worse than lyi
 mixing by 10+ points; every cell, leading a chase, and both quiet and loud are used in half of good raids; in half of all turns the
 best two order sets are close in value but different in kind.
 
+## Mock R: Wrong Address (`tools/proto_web/raid_mock_wrongaddress/`) (designer picked idea 5b-1, 2026-12-19)
+Hidden movement and deduction turned round: the corp is the detective, the player is the one it looks for. A small mock to judge feel,
+played side by side with Mock Q: about 10 minutes, turn-based, deterministic, no upgrades or draft, no critic loop.
+**One sentence:** the corp knows the district but not the building; you feed it a cover story, and the story must hold together
+longer than the evidence takes to burn.
+1. **Clock.** Evidence 100 burns 5 a turn, never faster. At 0 you vanish clean. The raid ends when a team searches your building; what is
+   left sets the penalty (Mock P's tiers). No leaving early, no prize, no win.
+2. **Board.** A top-down district of about 24 buildings on streets. One is yours. Each shows 6 traits as icons, 3 values each at most:
+   river bank, height, power draw, roof, use, lit at night. Traits are dealt by seed so several buildings always resemble yours.
+3. **Leads.** Each turn the corp follows one lead and shows the next 2: one trait it is about to learn about your hideout. You choose
+   what it hears: the TRUTH (free), or a LIE (any other value; leaves evidence). Each choice shows which buildings would
+   stay suspects. The suspect list is always drawn on the board: the corp has no hidden knowledge.
+4. **The cover story.** Suspects are the buildings that fit every lead heard. While one fits that is not yours, the corp believes you.
+5. **Teams.** Two teams drive the streets. With few enough suspects (about 6) each goes to its nearest and searches it for 2 turns. An empty
+   building is crossed off. So distance is time: the best wrong address is far away, and your own building can stay listed for a while.
+6. **The lie comes apart.** When no suspect is left, the corp knows a lead is false. It throws out the one lead whose removal brings back
+   the most suspects (ties: the newest). If that was your lie, the source is burned: it now gives the truth and cannot be faked
+   again. If it was a truth, it gets asked again and you answer again. The rule is shown, so good players build lies that make
+   the corp doubt a true lead.
+7. **One crew move a turn,** on top of the answer. Quiet ones leave little evidence, loud ones more: jam a light (a team loses a turn), an
+   anonymous tip (a team goes to a suspect of your choice), dress a building (change one trait of one building, so a new suspect
+   appears), move the source (swap the order of the next leads). Loud versions do about twice as much for three times the evidence.
+8. **Who gets hit.** Two buildings belong to a RIVAL corp: if a team searches one while at least 3 leads point at it, the corps feud and
+   both teams lose several turns (in the campaign the rival takes heat for you). Two are FRIENDS (a clinic, a noodle bar):
+   searched, they cost evidence and the campaign their help. The cheapest lie often points at a friend.
+9. **Complications.** Two a raid from: an informant (one true lead that cannot be faked, announced 2 turns ahead), an auditor (rechecks the
+   oldest lead), a third team, a blackout (one trait unreadable for 4 turns).
+10. No forecast of the player's side ("you will make it"). The corp's rules, its list, its routes and each order's evidence are facts and shown.
+**Feel checks (bots, 60 deals):** telling only the truth burns 30-40%; one-step greedy about 70%; a look-ahead player ends clean in 50-70% of
+raids; random lies do no better than the truth; a fixed habit (always lie, always lie on the first lead, always point at the
+farthest building) does worse than look-ahead by 15+ points; truth, lie and every crew move are used in half of good raids; in 60%+ of
+turns the best two choices are close in value but different in kind; no run of more than 3 turns where nothing needs deciding; a
+raid takes 12-22 turns.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.
