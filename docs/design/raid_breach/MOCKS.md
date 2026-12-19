@@ -995,6 +995,35 @@ farthest building) does worse than look-ahead by 15+ points; truth, lie and ever
 turns the best two choices are close in value but different in kind; no run of more than 3 turns where nothing needs deciding; a
 raid takes 12-22 turns.
 
+### Mock R round 2: the frame (designer 2026-12-19: "Yes, build it", option A; CRITICS_R1)
+Same folder. One more round; **dropped if keeping a story still loses to changing it freely** (check 1). Overrides the rules above where they differ.
+**One sentence:** pick the building that takes the fall, and build a case against it that holds together before the corp finds yours.
+1. **The frame.** Before turn 1 you pick the building to frame. Every lead the corp believes that fits it adds to its CASE, shown as a meter
+   on that building and on the six cards. You may move the frame once, at a cost; leads that also fit the new one carry over.
+2. **Two ways out, both clean:** all evidence burned, or the case complete: every trait backed, the corp sure of the frame. Then every team
+   storms the wrong address and you are gone. The site is still lost, as always; no other prize, except that a framed rival corp keeps the heat in
+   the campaign. A friend can be framed too: easier, because friends look like you, and it costs the campaign their help.
+3. **Support.** A lead starts with 1 support. The same answer again adds 1 and is free. Dressing or planting at the frame adds 1. A lead with
+   enough support is backed: never doubted again. So an early lie you keep feeding gets stronger than the truth.
+4. **The corp remembers.** A different answer about a trait it already heard is a contradiction: evidence, the lead falls back to 0 support, and
+   that trait is marked. A second contradiction on it burns the source (it tells the truth from then on).
+5. **Doubt.** When nothing fits, the lead with the least support goes (ties: newest), one a turn at most. The next two to fall are always shown, with
+   announced events counted in. A thrown-out truth is no free wait: the nearest team searches a building beside yours next.
+6. **Searching the frame too early breaks the case:** the teams lose turns in proportion to how many leads fitted it, the leads behind it fall to 1
+   support, and the building is crossed off. So keep other suspects alive to draw the teams while the case grows. A near-miss building costs the
+   corp little time, a good fit a lot.
+7. **Better questions.** The corp picks, from the three shown, the one that best splits its present list. The rule is on the page; you can steer it.
+8. **Four crew moves with different jobs:** DRESS (change a trait of a building), PLANT (add support to one lead at the frame), JAM (stop a team), HOLD BACK
+   (change which question comes next). No tip. Quiet and loud as before; no move is a plain repeat of another.
+9. **12-16 turns.** Faster burn or less evidence at the start, each trait asked about 2-3 times, the end is the case closing or the teams closing in;
+   no stretch where only jams are left.
+10. The penalty tiers keep their order, worded by size: at the mildest "HQ loses a little integrity". The word "lost" only for an operative.
+**Checks (60 deals, then 60 deals not tuned on):** (1) same search depth, a player that keeps its story beats one that flips freely and ignores the case by
+15+ clean points, and a bot that never adapts its frame or story does worse than both look-ahead bots; (2) both exits are used: 30-70% of clean raids
+each; (3) 12-16 turns, under 15% of turns with nothing to decide; (4) look-ahead clean in 50-70%, greedy 20+ points behind, truth only and random
+0-5%; (5) the best frame is not always the nearest look-alike, the farthest building or a rival: no fixed pick comes within 10 points of choosing;
+(6) removing any one crew move costs 5+ points, none more than 35; (7) 45%+ of turns have two close best choices of different kinds.
+
 ## Done when (each mock)
 A full raid plays start to end by mouse with no console errors; a node check script plays it with fixed inputs and
 gets the same result twice; a README says how to play in 5 lines.

@@ -21258,3 +21258,9 @@ danger.** Spec: MOCKS.md "Mock Q round 2".
 - **A checked trait cannot be dressed, a loud source move means the corp hears nothing today, a jam works once per team per search, tips go only to buildings on the list, teams leave a building that drops off it.**
 - **Friends differ from your building in 2 traits or fewer, rivals in 3 or more,** so cover stories endanger friends and framing a rival takes work.
 - **Feel checks on 60 tuned deals and 60 unseen ones:** met: truth only burns 32%, look-ahead clean 52% on both, random lies worse than truth, every move used, 84% of turns have close choices. Missed: greedy burns 82-85 (wanted about 70), a raid lasts 28 turns (wanted 12-22; burning 5 a turn makes a clean raid at least 20), "lie on the first lead" costs only a few points, one run of 5 dull turns.
+
+### 2026-12-19: Designer approved a second, last-chance round of Wrong Address ("Yes, build it")
+Asked after the critics (mean fun 5.8, CRITICS_R1.md) with options A / B / C; read as option A, the recommended one. You pick a building to frame,
+leads that fit it build a case, and **a complete frame ends the raid clean**: a second way out besides burning all evidence. The site is still always
+lost, so raids are still not won. The corp remembers: repeating a story strengthens it, contradicting it costs. Raids of 12-16 turns. **Dropped if
+keeping a story still loses to changing it freely.** Spec: MOCKS.md "Mock R round 2".
