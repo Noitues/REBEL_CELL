@@ -61,18 +61,18 @@ S.MAP_ORDER.forEach(k => {
   s = rig([[14, 'TRACER']], [34, 15, 29, 35]); S.doStrike(s, 1, S.targets(s, 1, false)[0], false, off(s, 1)); ok(s.cells[1].trail === 2 && S.quarry(s, s.squads[0]), 'a tracer follows the cell that struck near it');
   s = rig([[14, 'ANALYST']], [34, 29, 28, 35]); s.burnt.push({ n: S.walk(s, s.squads[0]).path[1], ev: 6 }); const e0 = S.total(s); S.endTurn(s); ok(S.total(s) === e0 - L.BURN + 6 && S.isBurnt(s, s.burnt[0].n) && !s.burnt[0].ev, 'an analyst on a burned place finds its evidence a second time, once'); }
 // preview = result, honest turn counts, undo, replay
-{ let same = true, undoOk = true, honest = true, turns = 0, r = 7; const rnd = n => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return (r >>> 8) % n; };
+{ let same = true, undoOk = true, honest = true, late = 0, idle = 0, turns = 0, r = 7; const rnd = n => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return (r >>> 8) % n; };
   for (let d = 1; d <= 24; d++) {
     const g = new Game({ seed: d, map: S.MAP_ORDER[d % 3] }), plan = x => { B.planMaze(x.s); B.dealPicks(d).forEach(p => S.pick(x.s, p)); }; plan(g); g.apply({ type: 'start' });
     while (g.s.phase === 'raid') {
       turns++; const b4 = key(g.s); let n = 0; for (let i = 0; i < 6; i++) { const l = g.legal().filter(m => m.type !== 'end' && m.type !== 'undo'); if (l.length) { const e = g.apply(l[rnd(l.length)]); if (e) { same = false; console.log(e); } n++; } }
       if (d % 2) { while (n--) g.apply({ type: 'undo' }); if (key(g.s) !== b4) undoOk = false; }
-      const it = S.intents(g.s), ids = g.s.squads.map(q => q.id); g.apply({ type: 'end' }); if (g.s.result && g.s.result.kind === 'clean') continue;
+      const it = S.intents(g.s), ids = g.s.squads.map(q => q.id); g.apply({ type: 'end' }); if (g.s.result && g.s.result.kind === 'clean') continue; if (g.s.result) { const on = Object.values(it), k = on.findIndex(x => x.arrives); on.slice(k + 1).forEach(x => { late++; if (x.mode === 'wait' && !g.s.fires.length) idle++; }); }
       const pr = S.project(g.s); ids.forEach(id => { const q = S.squad(g.s, id), p = it[id].path; if (q.n !== p[p.length - 1] && !g.s.result) same = false; if (!g.s.result && it[id].turns !== 1 + pr[id].turns && !S.warned(g.s).length && !g.s.fires.length) honest = false; });
     }
     const g2 = new Game({ seed: d, map: S.MAP_ORDER[d % 3] }); plan(g2); g.moves.forEach(m => g2.apply(m)); if (key(g2.s) !== key(g.s)) same = false;
   }
-  ok(same, 'the shown next steps are what happens, and the same moves give the same raid (24 raids, ' + turns + ' turns)'); ok(honest, 'turns to the site count the chase, search or call in progress'); ok(undoOk, 'undo takes back a whole turn of orders, tricks and file choices');
+  ok(late > 0 && !idle, 'the squads after the first to arrive show their own move too (' + late + ' seen)'); ok(same, 'the shown next steps are what happens, and the same moves give the same raid (24 raids, ' + turns + ' turns)'); ok(honest, 'turns to the site count the chase, search or call in progress'); ok(undoOk, 'undo takes back a whole turn of orders, tricks and file choices');
   const u = rig([[14]], [14, 29, 34, 35]); S.doMove(u, 0, 15); S.endTurn(u); ok(!S.undo(u), 'undo never crosses a turn'); }
 // what the page prints on targets and rings
 { let fit = true, sooner = 0, n = 0, rings = true;

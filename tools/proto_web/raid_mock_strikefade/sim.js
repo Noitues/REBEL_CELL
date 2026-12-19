@@ -352,20 +352,20 @@
       if (best) best.search = s.struck[j];
     } s.struck = [];
   }
-  /** END TURN: cells without an order lie low, the file burns, every squad moves in order of its id, cells out of sight cool, timers run, the next turn starts. Returns what happened in order, for the page to play (null when the state has no log: bots). */
-  function endTurn(s) {
-    if (s.phase !== 'raid') return []; var rec = s.log ? [] : null, i, c; s.undo = [];
+  /** END TURN: cells without an order lie low, the file burns, every squad moves in order of its id, cells out of sight cool, timers run, the next turn starts. Returns what happened in order, for the page to play (null when the state has no log: bots). show = only to show the next moves: the squads after the first to arrive move too. */
+  function endTurn(s, show) {
+    if (s.phase !== 'raid') return []; var rec = s.log || show ? [] : null, i, c; s.undo = [];
     for (i = 0; i < s.cells.length; i++) if (!s.cells[i].out && !s.cells[i].acted) lieLow(s, i);
     burn(s, L.BURN); if (rec) rec.push({ k: 'burn', ev: L.BURN, left: s.left.slice() }); if (total(s) <= 0) { finish(s, 'clean'); return rec; }
     var stay = keepers(s); sendSearches(s, stay);
-    for (i = 0; i < s.squads.length; i++) if (act(s, s.squads[i], rec, false, stay.indexOf(s.squads[i].id) >= 0)) { finish(s, 'arrive', s.squads[i]); return rec; }
+    for (i = 0; i < s.squads.length; i++) if (act(s, s.squads[i], rec, false, stay.indexOf(s.squads[i].id) >= 0)) { if (!show) { finish(s, 'arrive', s.squads[i]); return rec; } }
     for (i = 0; i < s.cells.length; i++) { c = s.cells[i]; if (c.hot && !c.out && !exposed(s, c) && !--c.hot) c.trail = 0; }
     for (i = s.decoys.length - 1; i >= 0; i--) if (--s.decoys[i].t <= 0) s.decoys.splice(i, 1);
     tickTimers(s); s.turn++; startTurn(s, rec); return rec;
   }
   /** What every squad will do at END TURN if no more orders are given, and turns: how many it needs to the site, with this turn's chase, search or call counted. Exact: it is the same code on a copy. */
   function intents(s) {
-    if (s.phase !== 'raid') return {}; var c = clone(s), out = {}, rec = endTurn(c), pr = project(c);
+    if (s.phase !== 'raid') return {}; var c = clone(s), out = {}, rec = endTurn(c, true), pr = project(c);
     s.squads.forEach(function (q) { var w = pr[q.id]; out[q.id] = { id: q.id, path: [q.n], mode: 'wait', cell: -2, catches: -1, adds: 0, arrives: false, goal: 'site', why: '', turns: 1 + w.turns, route: w.path, finds: q.kind === 'ANALYST' ? w.ev : 0 }; });
     rec.forEach(function (r) {
       var o = out[r.id]; if (!o) return;
