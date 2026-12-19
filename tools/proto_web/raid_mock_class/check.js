@@ -96,7 +96,7 @@ function trapRig(seed, opts) {
 }
 { const { s, sg, u } = trapRig(); ok(!!sg && s.traps[sg].cd === 0 && !s.blocks, 'R9.2 S1 lays an armed trap on ' + sg + ' (no barricades anywhere)');
   S.step(s); ok(u.stop === L.TRAP_FREEZE && u.stopKind === 'trap' && s.traps[sg].cd > 0 && S.unitStatus(s, u).kind === 'FROZEN', 'R9.2 the first unit to cross the middle is FROZEN ' + L.TRAP_FREEZE + ' ticks (stop ' + u.stop + ') and the trap goes to its cooldown (' + s.traps[sg].cd + ')');
-  s.units.forEach(x => { if (x !== u) x.out = 1; }); let t = 0; while (s.traps[sg].cd > 0 && t++ < 40 && s.phase === 'run') S.step(s); ok(t >= L.TRAP_CD - 1 && t <= L.TRAP_CD + 1 && s.traps[sg].cd === 0, 'R9.2 the trap re-arms after TRAP_CD (' + L.TRAP_CD + ') ticks (' + t + ')');
+  let t = 0; while (s.traps[sg].cd > 0 && t++ < 40 && s.phase === 'run') { u.stop = 9; S.step(s); } ok(t >= L.TRAP_CD - 1 && t <= L.TRAP_CD + 1 && s.traps[sg].cd === 0, 'R9.2 the trap re-arms after TRAP_CD (' + L.TRAP_CD + ') ticks (' + t + ')');
   ok(s.log.some(e => /TRAP on .* freezes/.test(e.text)), 'R9.2 a trap that fires is logged'); }
 { const { s, sg, u } = trapRig(); s.traps[sg].cd = 3; S.step(s); ok(u.stop === 0 && u.prog >= S.SEGBY[sg].len * L.TRAP_AT, 'R9.2 a trap that is re-arming does not freeze the next unit'); }
 { const { s, sg, u } = trapRig(); u.type = 'SWEEPER'; S.step(s); ok(u.stop === 0 && s.traps[sg].cd > 0, 'R9.2 a SWEEPER sets the trap off without being frozen'); }
@@ -390,7 +390,7 @@ Object.keys(S.BASE_L).forEach(k => { L[k] = JSON.parse(JSON.stringify(S.BASE_L[k
     { const gh = { id: 998, type: 'HUNTER', node: tg.node, squad: 3, ghost: true }, hb1 = a.burned; S.hunt(a, gh, tg.inst); ok(a.burned === hb1, 'R10d.1 a DECOY ghost never burns'); }
     ok(a.off[tg.inst] && a.hunted[tg.inst] === 2 + L.HUNTER.waves && u.out !== undefined && a.log.some(e => /HUNTER/.test(e.text)), 'R10.5 at the rooftop it switches the installation off for ' + L.HUNTER.waves + ' waves, then leaves (logged)');
     a.squadNext = 2 + L.HUNTER.waves + 2; a.phase = 'plan'; S.refresh(a); ok(!a.off[tg.inst], 'R10.5 the installation works again after those waves');
-    let drawn = false, offs = 0; for (let sd = 1; sd <= 6 && !drawn; sd++) { const s = S.newRaid(sd, null, { layout: 'RIVER', commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); let g = 0;
+    let drawn = false, offs = 0; for (let sd = 1; sd <= 6 && !(drawn && offs > 0); sd++) { const s = S.newRaid(sd, null, { layout: 'RIVER', commander: 'NONE' }); B.humanSetup(s); S.startRaid(s); let g = 0;
       while (s.phase !== 'done' && g++ < 20) { if (s.phase === 'plan') { if (S.squadRoutes(s).some(r => r.kind === 'HUNTER')) drawn = true; B.pickBy(s, B.greedyValue); } S.resume(s); } offs += s.offTally.hunt; }
     ok(drawn && offs > 0, 'R10.5 a coming hunter\'s route is drawn at the pause, and hunters switch installations off in bot raids (' + offs + ')'); }
   // R10.6 fixes

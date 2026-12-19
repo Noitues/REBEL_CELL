@@ -11,9 +11,9 @@
     BURN_MIN: 0.5,       // the share needed never drops under this
     RATE: 6.5,           // street length a unit walks per tick at speed 1
     LAYOUTS: {           // per wave: units per squad (n), morale multiplier (morale), flat morale armor per hit (armor), speed multiplier (speed). Waves per layout = the curves' length. Late waves rise in danger; the final push is the hardest
-      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.25, 1.42, 1.95, 2.05], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
-      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 1.0, 1.0, 1.4, 1.45], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
-      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.55, 1.08, 1.0, 1.15], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
+      RIVER: { n: [1, 1, 2, 2, 2, 4, 5, 5, 4, 4], morale: [0.3, 0.34, 0.38, 0.43, 0.55, 1.1, 1.25, 1.6, 2.3, 2.3], armor: [0, 0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.4, 0.45], speed: [0.45, 0.5, 0.52, 0.55, 0.6, 0.86, 0.86, 0.87, 0.88, 0.9] },
+      GRID: { n: [1, 1, 2, 2, 4, 5, 4, 4], morale: [0.3, 0.35, 0.4, 0.5, 1.0, 1.08, 1.45, 1.45], armor: [0, 0, 0, 0.1, 0.25, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.53, 0.6, 0.82, 0.84, 0.86, 0.88] },
+      PLAZA: { n: [1, 1, 2, 2, 4, 5, 3], morale: [0.3, 0.36, 0.43, 0.55, 1.12, 1.05, 1.15], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.8, 0.82, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
     HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
@@ -22,11 +22,11 @@
     OPENING: { waves: [1, 2] }, // these waves (0-based) march on one untaken outpost (seeded, the one drawn) instead of the site; once it falls, the rest of the wave that reach it leave the raid (and its unit total)
     HEAT: 2, HEAT_X: { n: [0.75, 1, 1.25, 1.5], morale: [0.85, 1, 1.15, 1.3], speed: [0.95, 1, 1.05, 1.1] }, // the corp curve by raid heat 1-4
     TIERS: [{ at: 0.75, key: 'OPERATIVE', text: 'an operative is lost' }, { at: 0.5, key: 'HEALTH', text: 'the next netrun starts at 75% health' }, { at: 0.25, key: 'ELITES', text: 'the next netrun has more elites' }, { at: 0, key: 'INTEGRITY', text: 'HQ integrity loss' }], // the share still needed when the raid ends sets the tier; penalties stack downward
-    WAVE: { heat: 1, difficulty: 0.245, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // squad mix: from squad fromSquad at least minTypes kinds; one counter kind leads (majShare), others fill in (otherShare). majority / forcedShare force a leader (bench only)
-    UNIT: { PATROL: 10, NAV: 28, SPRINTER: 24, SWEEPER: 21, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
+    WAVE: { heat: 1, difficulty: 0.215, minTypes: 2, fromSquad: 2, counterFrom: 1, majShare: 0.4, otherShare: 0.1, majority: null, forcedShare: 0.6 }, // squad mix: from squad fromSquad at least minTypes kinds; one counter kind leads (majShare), others fill in (otherShare). majority / forcedShare force a leader (bench only)
+    UNIT: { PATROL: 10, NAV: 28, SPRINTER: 25, SWEEPER: 24, HARDENED: 18.5, DISCIPLINED: 12, FORENSICS: 9, HUNTER: 8 }, // base morale per unit kind (times the layout's and commander's morale multipliers)
     SPRINT_RES: 0.05,    // SPRINTER: slows (and the morale CHILL / VIRUS take with them) bite this share as hard
     HARD_IMMUNE: 24,     // HARDENED: immune to stops for this many ticks from the start of each stop it takes
-    DISC_ARMOR: 0.8,     // DISCIPLINED: share of morale damage it ignores; it cannot be walked back directly
+    DISC_ARMOR: 0.81,     // DISCIPLINED: share of morale damage it ignores; it cannot be walked back directly
     FORENSICS_CUT: 0.6,  // each FORENSICS not routed (on the map, or gone unrouted) trims the upgrade cuts to the burn needed by this share
     FORENSICS_MIN: 0.1,  // never below this share of them
     REV_MAX: 9,          // a walk-back (HAYWIRE) never lasts more than this many ticks
@@ -37,9 +37,9 @@
     STOP_GRACE: 0,       // every unit walks this many ticks after a stop before it can be stopped again (HARDENED: HARD_IMMUNE)
     STOP_STREET: 12,     // no unit takes more than this many stop ticks on one street (the budget resets on its next street). 0 = off
     ENTRIES_PER: 2,
-    STACK_CURVE: [0.5, 1.8, 4.2, 12.5, 18.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks (FAM_CAP reads the first three)
+    STACK_CURVE: [0.35, 1.7, 4.2, 12.5, 18.5], // same-family stack on one class: effective strength = the picks' average strength x this for 1..5 picks (FAM_CAP reads the first three)
     STR_MAX: 45, FAM_CAP: 3, CAP_AT: 3, // effective strength cap; picks of one family on one class; the CAP_AT-th is the CAPSTONE
-    DOCTRINE: { STOP: 0.5, BREAK: 0.75, SLOW: 0.5, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.1 }, // holding a family in all 4 classes unlocks the doctrine of the axis with the most picks (ties by AXES order)
+    DOCTRINE: { STOP: 0.25, BREAK: 0.4, SLOW: 0.25, TRAP: 1, MISDIRECT: 1, SUPPORT: 0.05 }, // holding a family in all 4 classes unlocks the doctrine of the axis with the most picks (ties by AXES order)
     STR: { C: 1, U: 2, R: 3 },
     // ---- the classes' base actions (before any upgrade)
     GUN_PIN: 1, GUN_MORALE: 3, GUN_CD: 3, // GUNNER: every GUN_CD ticks one shot on its streets (held units first, then the nearest the site): a pin of GUN_PIN ticks and GUN_MORALE morale
@@ -54,14 +54,14 @@
       HOT: { OVER: [0.3, 0.13] },
       AIM: { MORALE: [0.25, 0.22], HELD: [0.3, 0.3], CRIT: [0, 0.8], AREA: [1, 0], cd: 2 }, // HELD = more morale on a unit another class is holding
       DELAY: { COUNT: [2, 0.8] },
-      BLAST: { FREEZE: [0.6, 1.6], COUNT: [0, 0.8], MORALE: [0.3, 0.6] },
-      VIRUS: { SLOW: [0.7, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
+      BLAST: { FREEZE: [0.6, 2], COUNT: [0, 0.8], MORALE: [0.3, 1.8] },
+      VIRUS: { SLOW: [0.75, 0.8, 0], LINGER: [0, 2.2], AREA: [1, 0], OVER: [0, 0.07] }, // OVER = morale per tick on the units its field slows
       SIGNAL: { SIGN: [2, 0.5], AREA: [1, 0.3], STOP: [1, 0.7], MORALE: [3, 0.9] }, // SIGN is per pick (signs build up); STOP and MORALE = on a unit that takes one of its signs
       JAM: { STOP: [0.6, 0.15], CHAIN: [0, 0.2], MORALE: [0.35, 0.17], cd: 2 },
       HAYWIRE: { REVERSE: [0.9, 0.6], MORALE: [0.6, 0.3], CHAIN: [0, 0.2], cd: 4 }, // MORALE = on each unit it walks back
-      CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.125] },
+      CHILL: { SLOW: [0.7, 1.15, 0.03], AREA: [1, 0.1], LINGER: [0, 1.6], OVER: [0, 0.18] },
       MARK: { VULN: [0.9, 0.55], AREA: [0, 0.15] },
-      REWIRE: { RATE: [1, 1.3], AREA: [0, 0.15] }
+      REWIRE: { RATE: [1, 1.7], AREA: [0, 0.15] }
     },
     // ---- capstones: the CAP_AT-th pick of a family takes one of two effects, WIDE (CAP: reach, more units, more streets) or TALL (CAP2: one street or one unit, much harder)
     CAP: { HOT_AREA: 1, AIM_SHOTS: 2, AIM_AREA: 1, FU_AREA: 1, DELAY_TRAPS: 2, BLAST_AREA: 1, BLAST_TRAPS: 3, VIRUS_AREA: 2, SIGNAL_SIGNS: 6, JAM_UNITS: 3, JAM_AREA: 2, HAY_UNITS: 3, HAY_AREA: 1, CHILL_AREA: 2, MARK_AREA: 1, REWIRE_AREA: 2 },
@@ -71,7 +71,7 @@
     HELD_MORALE: 0.05,   // a unit stopped or slowed loses this much morale per tick held (no armor, no doctrine)
     SYNERGY_CAPS: ['AIM', 'HOT'], // these gunner families' TALL effects work only on a unit another class is holding
     MOVES_PER_PAUSE: 2,  // relocations a pause (setup is free)
-    EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 0.95, 1.05], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
+    EARLY: { waves: 3, n: [3, 3, 3], morale: [0.12, 1.2, 1.3], hunters: false, lock: false }, // waves 1-3: squad size and morale in place of the layout's curve; no hunter and no LOCKDOWN lock in them
     SIGN_CAP: 6,         // signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece to every HACKER's signs, at most this many (the capstone's are on top)
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
     BURNED: { len: 12, cap: 24, fade: 0 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`; a street nobody routed on in a wave loses `fade`. Walking speed is unchanged

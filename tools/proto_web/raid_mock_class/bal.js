@@ -156,7 +156,7 @@ function riskFeatures(s, i) {
   const cover = shown(s).filter(r => r.kind !== 'HUNTER').map(r => { let v = 0; for (let k = 0; k + 1 < r.nodes.length; k++) { const sg = S.segBetween(r.nodes[k], r.nodes[k + 1]); s.insts.forEach(j => { if (!s.off[j] && S.BLOCKSEGS[s.ops[j]].indexOf(sg) >= 0) v += S.SEGBY[sg].len * (s.cls[j] === 'GUNNER' ? COVER_W : 1); }); } return v; });
   return { morale: pl.reduce((a, x) => a + S.unitMorale(s, x.kind, i) * (x.outpost ? L.OUTPOST_MORALE : 1) * (x.kind === 'DISCIPLINED' ? 3 : 1), 0) / 10, cover: cover.length ? Math.min.apply(null, cover) / 10 : 0, counter: pl.reduce((a, x) => a + (ax[S.KIND_AXIS[x.kind]] || 0) / Math.max(1, tot), 0), far: c === undefined || c === null ? 9 : c, hunter: pl.filter(x => x.kind === 'HUNTER').length, power: power / 10, late: i / S.nWaves() };
 }
-const RISK = { base: -2.24, morale: 0.14, cover: -0.29, counter: 0.7, far: -0.2, hunter: 0.31, power: -1.28, late: 2.77 };
+const RISK = { base: -2.75, morale: 0.17, cover: -0.31, counter: 0.67, far: -0.08, hunter: 0.36, power: -1.58, late: 2.96 };
 /** judge: for every number of waves still to hold, the odds it feels times what it would then leave with; HOLD when one of them beats leaving now. */
 function holdValue(s) {
   let alive = 1, sunk = 0, best = -1e9, bank = s.banked.reduce((a, p) => a + p.value, 0), nb = s.burned; const nd = S.neededShare(s);
