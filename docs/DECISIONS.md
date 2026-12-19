@@ -21249,3 +21249,12 @@ rival to frame and friends to protect. Pacing is checked from the start, because
 After the critics (mean fun 5.8, CRITICS_Q1.md): raids of 12-16 turns, hiding places that work once, evidence as named files burned in the order the
 player chooses, four different jobs for the cells, two maze tricks held back for the raid. **The idea is dropped if being hunted is still no
 danger.** Spec: MOCKS.md "Mock Q round 2".
+### 2026-12-19: Mock R, Wrong Address, built (`tools/proto_web/raid_mock_wrongaddress/`): calls made while building (Claude; the designer has not ruled on these)
+- **The corp keeps asking.** After the six first leads it asks again about unchecked traits, the longest ago first. With six leads only, 30 of 36 turns had no answer to pick.
+- **From the fourth question on a truth is checked** and never doubted again. Six checked: the corp is sure, teams drive twice as fast and need no search. This is the clock; without it a raid could be stalled for good and then died slowly.
+- **A lie costs 1, and 1 more each time that trait is asked again. A lie thrown out costs 6 evidence;** its source then tells the truth the next turn by itself. With cheap lies, random lying beat telling the truth.
+- **Other lie prices tried and dropped:** more per lie told (nobody lies twice), cheap when repeated (100% clean raids), dear only once checked. Also dropped: the corp forgetting its oldest lead (one more rule to learn, no better raids).
+- **Height and power have two values; each value is on at least 4 buildings.** Longer suspect lists, and no lie that points at nothing.
+- **A checked trait cannot be dressed, a loud source move means the corp hears nothing today, a jam works once per team per search, tips go only to buildings on the list, teams leave a building that drops off it.**
+- **Friends differ from your building in 2 traits or fewer, rivals in 3 or more,** so cover stories endanger friends and framing a rival takes work.
+- **Feel checks on 60 tuned deals and 60 unseen ones:** met: truth only burns 32%, look-ahead clean 52% on both, random lies worse than truth, every move used, 84% of turns have close choices. Missed: greedy burns 82-85 (wanted about 70), a raid lasts 28 turns (wanted 12-22; burning 5 a turn makes a clean raid at least 20), "lie on the first lead" costs only a few points, one run of 5 dull turns.
