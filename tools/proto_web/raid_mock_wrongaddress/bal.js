@@ -1,4 +1,4 @@
-// Bots and feel checks for Mock R. Usage: node bal.js [--deals 60] [--from 1] [--jobs 4] [--bots truth,lies,random,greedy,look,always,first,far] [--set JSON] [--detail 1]
+// Bots and feel checks for Mock R. Usage: node bal.js [--deals 60] [--from 1] [--jobs 4] [--bots truth,lies,random,greedy,look,always,first,far,stay] [--look depth,width] [--set JSON] [--detail 1]
 'use strict';
 const S = require('./sim.js'), L = S.LEVERS;
 const ALL = ['truth', 'lies', 'random', 'greedy', 'look', 'always', 'first', 'far', 'stay'];

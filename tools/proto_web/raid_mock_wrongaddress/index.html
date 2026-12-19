@@ -10,7 +10,7 @@
   .card { position: relative; background: #18202f; border: 2px solid #33405a; border-radius: 6px; padding: 4px 6px; height: 82px; overflow: hidden; font-size: 12.5px; } .card .tn { color: #93a2bf; font-size: 11.5px; white-space: nowrap; } .card .v { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 5px; line-height: 1.1; height: 30px; } .card svg { flex: none; } .card small { display: block; line-height: 16px; color: #a5b0c6; white-space: nowrap; }
   .card.none { border-style: dashed; opacity: .55; } .card.sealed { border-color: #cfd8ea; } .card.dark { opacity: .5; } .card.first { border-color: #ffc46b; } .card.toss { opacity: 1; animation: toss 1.1s ease-out; border-color: #ffc46b; } @keyframes toss { 0% { transform: none; background: #6a4c12; } 60% { transform: rotate(-4deg) translateY(6px); background: #6a4c12; } 100% { transform: none; } }
   .lie { position: absolute; right: 4px; top: 3px; background: #7a4cc0; color: #fff; border-radius: 3px; font-size: 10.5px; font-weight: 700; padding: 0 4px; }
-  #main { display: flex; gap: 12px; align-items: flex-start; } #left { flex: 1 1 440px; min-width: 0; max-width: 830px; } #side { flex: 0 0 290px; } @media (min-width: 1000px) { #side { flex-basis: 350px; } }
+  #main { display: grid; grid-template: "left side" auto "crew side" 1fr / minmax(0, 1fr) 290px; gap: 0 12px; } #left { grid-area: left; max-width: max(430px, min(830px, calc((100vh - 205px) * 1.25))); } #side { grid-area: side; } #crew { grid-area: crew; } @media (min-width: 1000px) { #main { grid-template: "left side" auto "left crew" 1fr / minmax(0, 1fr) 350px; } }
   #board svg { display: block; background: #1b2434; border-radius: 6px; user-select: none; } svg text { font-family: system-ui, sans-serif; pointer-events: none; } .hit { cursor: pointer; }
   button { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 5px; padding: 5px 8px; cursor: pointer; font: inherit; text-align: left; } button:hover { background: #2a3650; } button.on { border-color: #fff; background: #33456a; } button:disabled { opacity: .4; cursor: default; }
   .ans { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 2px 8px; width: 100%; margin: 4px 0; } .ans b { font-size: 14.5px; } .ans small { grid-column: 2 / 4; color: #a5b0c6; } .ans small b { font-size: inherit; } .ans svg { grid-row: 1 / 3; } .tagT { color: #9cf0a8; font-weight: 700; } .tagL { color: #d0a8ff; font-weight: 700; }
@@ -19,10 +19,10 @@
   h4 { margin: 9px 0 3px; color: #9db4d8; font-size: 13.5px; } .note { color: #a5b0c6; font-size: 12.5px; } small.note { font-size: 11.5px; } .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 3px 0; } .alert { background: #3d3214; border-radius: 4px; padding: 3px 8px; margin: 3px 0; color: #ffdf8e; font-size: 13px; }
   .pick { background: #16243c; border: 1px solid #5f7fb8; border-radius: 5px; padding: 5px 7px; margin: 4px 0; }
   #legend { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 6px; font-size: 12px; color: #a5b0c6; } #legend span { display: inline-flex; align-items: center; gap: 3px; }
-  #log { height: 92px; overflow: auto; background: #0e121a; border-radius: 4px; padding: 4px 8px; font-size: 12px; } #log .bad { color: #ff9c8f; } #log .cell { color: #d0a8ff; } #log .event { color: #ffdf8e; } #log .good { color: #9cf0a8; }
+  #log { margin-top: 6px; height: 92px; overflow: auto; background: #0e121a; border-radius: 4px; padding: 4px 8px; font-size: 12px; } #log .bad { color: #ff9c8f; } #log .cell { color: #d0a8ff; } #log .event { color: #ffdf8e; } #log .good { color: #9cf0a8; }
   input { background: #1d2636; color: #d8dee9; border: 1px solid #3a4660; border-radius: 4px; padding: 5px; font: inherit; width: 52px; }
 </style></head><body>
-<div id="wrap"><div id="top"></div><div id="tick"></div><div id="story"></div><div id="main"><div id="left"><div id="board"></div><div id="legend"></div></div><div id="side"></div></div></div>
+<div id="wrap"><div id="top"></div><div id="tick"></div><div id="story"></div><div id="main"><div id="left"><div id="board"></div><div id="legend"></div></div><div id="side"></div><div id="crew"></div></div></div>
 <script src="sim.js"></script>
 <script>
 'use strict';
@@ -112,23 +112,23 @@ function teamWords(q) { var b = G.s.b[q.target]; return 'Team ' + q.id + (q.stop
 // ---- the story: what the corp believes ----
 function pips(n) { var h = ''; for (var i = 0; i < L.CHECKED; i++) h += '<i style="display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:2px;background:' + (i < n ? '#cfd8ea' : '#3a4660') + '"></i>'; return h; }
 function storyHtml() {
-  var s = shown(), d = G.view ? null : S.doubt(s), td = G.view ? null : S.lead(s), fade = td && !s.leads.some(function (l) { return l.t === td.t; }) ? S.fading(s) : null;
+  var s = shown(), d = G.view ? null : S.doubt(s);
   return T.map(function (t, i) {
     var l = s.leads.find(function (x) { return x.t === i; }), dark = s.dark && s.dark.t === i, burnt = s.burned.indexOf(i) >= 0, toss = G.tossed === i ? ' toss' : '', top = '<div class="tn">' + t.name + '</div>';
-    if (!l) return '<div class="card none' + toss + '">' + top + '<div class="v">' + (toss ? 'Thrown out!' : burnt ? 'Source burned' : s.asked[i] ? 'Forgotten' : 'Not heard') + '</div><small>' + (burnt ? 'tells the truth next' : dark ? 'no power' : '&nbsp;') + '</small><small>' + pips(s.asked[i]) + '</small></div>';
+    if (!l) return '<div class="card none' + toss + '">' + top + '<div class="v">' + (toss ? 'Thrown out!' : burnt ? 'Source burned' : s.asked[i] ? 'Asks again' : 'Not heard') + '</div><small>' + (burnt ? 'tells the truth next' : dark ? 'no power' : '&nbsp;') + '</small><small>' + pips(s.asked[i]) + '</small></div>';
     var first = d && d.lead.t === i, back = G.view || s.phase !== 'raid' || l.sealed || dark ? -1 : S.suspects(s, l).length - S.suspects(s).length;
-    return '<div class="card' + (l.sealed ? ' sealed' : '') + (dark ? ' dark' : '') + (first ? ' first' : '') + toss + '" onmouseover="UI.card(' + i + ')" onmouseout="UI.card(null)" title="' + (l.sealed ? 'Checked: the corp never doubts or forgets it.' : first ? 'If nothing fits, the corp throws this lead out first: it brings back the most buildings (ties: the newest lead).' : 'Without this lead ' + plural(Math.max(0, back), 'more building') + ' would fit.') + '">' + top + '<div class="v">' + icon(i, l.v, 24) + '<span>' + cap(S.said(i, l.v)) + '</span></div><small>' + (dark ? 'no power: ' + plural(s.dark.left, 'turn') : l.sealed ? '&#128274; checked' : back < 0 ? '' : first ? '<b style="color:#ffc46b">doubted first (+' + back + ')</b>' : '+' + back + ' without it') + '</small><small>' + (l.sealed ? '' : pips(s.asked[i]) + (fade === l ? ' <b style="color:#9db4d8">fades today</b>' : '')) + '</small>' + (l.lie ? '<span class="lie">LIE</span>' : '') + '</div>';
+    return '<div class="card' + (l.sealed ? ' sealed' : '') + (dark ? ' dark' : '') + (first ? ' first' : '') + toss + '" onmouseover="UI.card(' + i + ')" onmouseout="UI.card(null)" title="' + (l.sealed ? 'Checked: the corp never doubts it.' : first ? 'If nothing fits, the corp throws this lead out first: it brings back the most buildings (ties: the newest lead).' : 'Without this lead ' + plural(Math.max(0, back), 'more building') + ' would fit.') + '">' + top + '<div class="v">' + icon(i, l.v, 24) + '<span>' + cap(S.said(i, l.v)) + '</span></div><small>' + (dark ? 'no power: ' + plural(s.dark.left, 'turn') : l.sealed ? '&#128274; checked' : back < 0 ? '' : first ? '<b style="color:#ffc46b">doubted first (+' + back + ')</b>' : '+' + back + ' without it') + '</small><small>' + (l.sealed ? '' : pips(s.asked[i])) + '</small>' + (l.lie ? '<span class="lie">LIE</span>' : '') + '</div>';
   }).join('');
 }
 
 // ---- the side panel ----
 function answersHtml(s) {
   var q = S.lead(s), h = '', tr, old; if (!q) return '<h4>No lead today</h4><div class="note">The corp hears nothing new this turn.</div>'; tr = S.truth(s, q.t); old = s.leads.find(function (l) { return l.t === q.t; });
-  h += '<h4>' + (q.again ? 'The corp asks again: ' : 'The corp asks: ') + T[q.t].name.toLowerCase() + '?</h4>' + (s.asked[q.t] + 1 >= L.CHECKED ? '<div class="note">Third time: it checks. The truth now stands for good.</div>' : '');
+  h += '<h4>' + (q.again ? 'The corp asks again: ' : 'The corp asks: ') + T[q.t].name.toLowerCase() + '?</h4>' + (s.asked[q.t] + 1 >= L.CHECKED ? '<div class="note">This time it checks: a truth stands for good.</div>' : '');
   T[q.t].vals.forEach(function (val, v) {
     var p = S.preview(s, v), home = p.list.indexOf(s.home) >= 0, lie = v !== tr, n = p.list.length;
     h += '<button class="ans' + ((s.ans === null ? tr : s.ans) === v ? ' on' : '') + '" onmouseover="UI.hover(' + v + ')" onmouseout="UI.hover(null)" onmousedown="UI.answer(' + v + ')">' + icon(q.t, v, 28) + '<b>' + cap(val) + '</b><span class="' + (lie ? 'tagL">LIE +' + S.lieCost(s, q.t) : 'tagT">TRUTH' + (s.asked[q.t] + 1 >= L.CHECKED ? ', checked' : '')) + '</span><small>' + (old && old.v === v ? 'Same as before. ' : '') +
-      (p.empty ? 'Nothing fits! Throws out ' + p.tossed.map(function (l) { return '"' + S.said(l.t, l.v) + '"' + (l.lie ? ' (lie, +' + L.CAUGHT + ')' : ' (true)'); }).join(', ') + '. ' : '') + plural(n, 'suspect') + (n > L.SUSPECT_LIMIT ? ', teams wait' : '') + (home ? ', <b style="color:#ffb08a">yours too</b>' : ', not yours') + '</small></button>';
+      (p.empty ? 'Nothing fits! Throws out ' + p.tossed.map(function (l) { return '"' + S.said(l.t, l.v) + '"' + (l.lie ? ' (lie, +' + L.CAUGHT + ')' : ' (true)'); }).join(', ') + '. ' : '') + plural(n, 'suspect') + (n > L.SUSPECT_LIMIT ? ', teams wait' : '') + (home ? ', <b style="color:#ffb08a">yours ' + (n > 1 ? 'too' : 'only') + '</b>' : ', not yours') + (S.sure(p.state) ? '. <b style="color:#ffb08a">Last lead checked: the corp is sure, no search needed!</b>' : '') + '</small></button>';
   });
   return h;
 }
@@ -151,8 +151,12 @@ function sideHtml() {
     S.warned(s).forEach(function (e) { h += '<div class="alert">' + (e.at === s.turn ? 'This turn' : 'In ' + plural(e.at - s.turn, 'turn')) + ': ' + S.eventText(e) + '.</div>'; });
     s.burned.forEach(function (t) { h += '<div class="alert">This turn a burned source tells the truth: ' + T[t].name.toLowerCase() + '.</div>'; });
     h += answersHtml(s); if (s.queue.length > 1) h += '<div class="row note">Next it asks: ' + s.queue.slice(1, L.SHOWN).map(function (q) { return T[q.t].name.toLowerCase() + (q.again ? ' (again)' : ''); }).join(', then ') + '</div>';
-    h += crewHtml(s) + '<button class="go" onmousedown="UI.end()">' + (G.busy ? 'SKIP (Space)' : 'END TURN (Space)') + '</button><div class="row"><button onmousedown="UI.undo()"' + (!G.busy && (s.undo || s.ans !== null) ? '' : ' disabled') + '>Undo (Z)</button></div>';
+    h += '<button class="go" onmousedown="UI.end()">' + (G.busy ? 'SKIP (Space)' : 'END TURN (Space)') + '</button><div class="row"><button onmousedown="UI.undo()"' + (!G.busy && (s.undo || s.ans !== null) ? '' : ' disabled') + '>Undo (Z)</button></div>';
   }
+  return h;
+}
+function paneHtml() {
+  var s = G.s, h = s.phase === 'done' && !G.busy ? '' : crewHtml(s);
   h += '<div id="log">' + s.log.slice(-60).reverse().map(function (l) { return '<div class="' + l.kind + '">' + l.turn + ': ' + esc(l.text) + '</div>'; }).join('') + '</div>';
   return h + '<div class="row">Seed <input id="seed" value="' + G.seed + '" onchange="UI.seed(this.value)"> <button onmousedown="UI.again()">New raid</button> <button onmousedown="UI.same()">Restart</button></div>';
 }
@@ -163,7 +167,7 @@ function legendHtml() {
 function topHtml() { var s = shown(), n = S.suspects(s).length; return '<div id="turn">Turn ' + (s.turn + 1) + '</div><div class="bar"><i style="width:' + Math.min(100, s.ev) + '%"></i><b>Evidence ' + s.ev + '</b><span>burns ' + L.BURN + ' a turn</span></div><div style="width:215px;font-size:13px">' + plural(n, 'suspect') + (n > L.SUSPECT_LIMIT ? ' (teams wait)' : '') + (S.sure(s) ? ' &middot; <b style="color:#ff9c8f">the corp is sure</b>' : ' &middot; ' + s.leads.filter(function (l) { return l.sealed; }).length + ' of 6 checked') + '</div>'; }
 function tickHtml() { $('tick').className = G.kind; $('tick').innerHTML = esc(G.msg); }
 function drawView() { $('top').innerHTML = topHtml(); tickHtml(); $('story').innerHTML = storyHtml(); $('board').innerHTML = boardSvg(); }
-function draw() { drawView(); $('side').innerHTML = sideHtml(); }
+function draw() { drawView(); $('side').innerHTML = sideHtml(); $('crew').innerHTML = paneHtml(); }
 
 // ---- the corp's turn, one step at a time ----
 var WAIT = { burn: 350, hear: 1200, toss: 2300, event: 1800, stop: 350, search: 500, move: 300, empty: 1200, feud: 2200, found: 1500, clean: 1200 };

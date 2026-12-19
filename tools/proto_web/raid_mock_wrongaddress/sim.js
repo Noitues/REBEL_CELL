@@ -5,19 +5,18 @@
   var LEVERS = {
     EVIDENCE: 100,            // at the start
     BURN: 5,                  // burned a turn, never faster
-    LIE: 1,                   // evidence the first lie through a source leaves
-    LIE_STEP: 1,              // each later lie through the same source leaves this much more
-    CAUGHT: 4,                // evidence added when the corp throws out a lie
+    LIE: 1,                   // evidence a lie leaves the first time the corp asks about a trait
+    LIE_STEP: 1,              // and this much more each further time it asks
+    CAUGHT: 6,                // evidence added when the corp throws out a lie
     SUSPECT_LIMIT: 6,         // teams drive only when this many suspects or fewer are left
-    SPEED: 4,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
+    SPEED: 5,                 // street steps a team drives a turn (next door on the same street = 2, the next street = 4)
     SEARCH: 2,                // turns a search takes after the team arrives
     SURE: 2,                  // once every lead is checked the corp is sure: teams drive this many times as fast and need no search
     CHANGES: 1,               // the deal: each building copies another and changes 1 to this many traits
     TEAMS: 2,
     COST: { jam: [1, 3], tip: [1, 2], dress: [1, 4], source: [2, 5] }, // evidence: [quiet, loud]
-    MEMORY: 4,                // the corp works with this many leads, plus the checked ones; a new one pushes out the oldest
-    CHECKED: 3,               // times the corp asks about a trait before it checks: a truth told then stands for good
-    JAM: [2, 4],              // turns a team loses: [quiet, loud]
+    CHECKED: 4,               // times the corp asks about a trait before it checks: a truth told then stands for good
+    JAM: [2, 5],              // turns a team loses: [quiet, loud]
     FEUD: 3,                  // turns every team loses when a rival building is searched
     FEUD_LEADS: 3,            // leads in force it takes to start the feud
     FRIEND: 8,                // evidence added when a friend's building is searched
@@ -86,7 +85,7 @@
         tr[0] = id % COLS < 3 ? 0 : 1; bs[id] = { id: id, tr: tr, kind: '', off: false, dressed: [] };
       });
       var corners = shuffle([jn(0, 0), jn(0, 7), jn(3, 0), jn(3, 7)], r), teams = []; for (i = 0; i < L.TEAMS; i++) teams.push(newTeam(i + 1, corners[i]));
-      s = { seed: seed, turn: 0, ev: L.EVIDENCE, phase: 'raid', bridges: br, b: bs, home: r(NB), teams: teams, spare: corners[L.TEAMS], leads: [], heard: 0, burned: [], last: [0, 0, 0, 0, 0, 0], lies: [0, 0, 0, 0, 0, 0], asked: [0, 0, 0, 0, 0, 0], queue: shuffle([0, 1, 2, 3, 4, 5], r).map(function (x) { return { t: x, locked: false, again: false }; }), dark: null, events: [], ans: null, crew: null, undo: null, result: null, log: [], rec: null };
+      s = { seed: seed, turn: 0, ev: L.EVIDENCE, phase: 'raid', bridges: br, b: bs, home: r(NB), teams: teams, spare: corners[L.TEAMS], leads: [], heard: 0, burned: [], last: [0, 0, 0, 0, 0, 0], asked: [0, 0, 0, 0, 0, 0], queue: shuffle([0, 1, 2, 3, 4, 5], r).map(function (x) { return { t: x, locked: false, again: false }; }), dark: null, events: [], ans: null, crew: null, undo: null, result: null, log: [], rec: null };
       var d = bs.map(function (b) { return b.id === s.home ? 99 : apart(b.tr, bs[s.home].tr); }), one = d.filter(function (x) { return x === 1; }).length, two = d.filter(function (x) { return x <= 2; }).length, twin = d.indexOf(0) >= 0;
       if (tries < 2000 && (twin || TRAITS.some(function (x, k) { return x.vals.some(function (y, v) { return bs.filter(function (b) { return b.tr[k] === v; }).length < L.EACH; }); }) || one < L.NEAR.one || two < L.NEAR.two || teams.some(function (q) { return net(s).dist[s.home][q.n] < L.HOME_AWAY; }))) continue;
       var near = order.filter(function (id) { return d[id] <= 2; }), far = order.filter(function (id) { return d[id] >= 3 && id !== s.home; });
@@ -101,7 +100,7 @@
     return { seed: s.seed, turn: s.turn, ev: s.ev, phase: s.phase, bridges: s.bridges, home: s.home, spare: s.spare, heard: s.heard, ans: s.ans, crew: s.crew, undo: null, result: s.result, rec: null,
       b: s.b.map(function (b) { return { id: b.id, tr: b.tr.slice(), kind: b.kind, off: b.off, dressed: b.dressed }; }),
       teams: s.teams.map(function (q) { return { id: q.id, n: q.n, target: q.target, search: q.search, tip: q.tip, stop: q.stop, jammed: q.jammed }; }),
-      burned: s.burned.slice(), last: s.last.slice(), lies: s.lies.slice(), asked: s.asked.slice(), leads: s.leads.map(function (l) { return { t: l.t, v: l.v, lie: l.lie, sealed: l.sealed, no: l.no }; }), queue: s.queue.slice(), dark: s.dark && { t: s.dark.t, left: s.dark.left },
+      burned: s.burned.slice(), last: s.last.slice(), asked: s.asked.slice(), leads: s.leads.map(function (l) { return { t: l.t, v: l.v, lie: l.lie, sealed: l.sealed, no: l.no }; }), queue: s.queue.slice(), dark: s.dark && { t: s.dark.t, left: s.dark.left },
       events: s.events.map(function (e) { return { kind: e.kind, at: e.at, arg: e.arg, done: e.done }; }), log: s.log && s.log.slice() };
   }
   function say(s, text, kind) { if (s.log) s.log.push({ turn: s.turn + 1, text: text, kind: kind || '' }); }
@@ -125,13 +124,11 @@
   /** Burned sources talk: their leads are checked and cannot be faked. */
   function talk(s) { var l = s.burned; s.burned = []; l.forEach(function (t) { if (!s.leads.some(function (x) { return x.t === t && x.sealed; })) seal(s, t); }); return l; }
   /** Evidence a lie about this trait would leave now. */
-  function lieCost(s, t) { return LEVERS.LIE + LEVERS.LIE_STEP * s.lies[t]; }
+  function lieCost(s, t) { return LEVERS.LIE + LEVERS.LIE_STEP * s.asked[t]; }
   /** With nothing new to ask, the corp asks again about what it has not checked, the longest ago first. */
   function fill(s) { TRAITS.map(function (x, t) { return t; }).filter(function (t) { return !checked(s, t) && s.burned.indexOf(t) < 0 && !s.queue.some(function (q) { return q.t === t; }); }).sort(function (a, b) { return s.last[a] - s.last[b] || a - b; }).forEach(function (t) { if (s.queue.length < LEVERS.SHOWN) s.queue.push({ t: t, locked: false, again: true }); }); }
-  /** The unchecked lead the next one pushes out, or null. */
-  function fading(s) { var l = s.leads.filter(function (x) { return !x.sealed; }).sort(function (a, b) { return a.no - b.no; }); return l.length >= LEVERS.MEMORY ? l[0] : null; }
-  /** The corp hears a lead: it replaces what that source said before. At the third asking a truth is checked. */
-  function hear(s, w) { var q = s.queue.shift(), lie = w.v !== truth(s, w.t); dropLead(s, s.leads.find(function (l) { return l.t === w.t; })); s.asked[w.t]++; if (lie) s.lies[w.t]++; s.leads.push({ t: w.t, v: w.v, lie: lie, sealed: !lie && (q.locked || s.asked[w.t] >= LEVERS.CHECKED), no: ++s.heard }); s.last[w.t] = s.heard; var l = s.leads.filter(function (x) { return !x.sealed; }).sort(function (a, b) { return a.no - b.no; }); while (l.length > LEVERS.MEMORY) dropLead(s, l.shift()); return lie; }
+  /** The corp hears a lead: it replaces what that source said before. From asking number CHECKED on a truth is checked. */
+  function hear(s, w) { var q = s.queue.shift(), lie = w.v !== truth(s, w.t); dropLead(s, s.leads.find(function (l) { return l.t === w.t; })); s.asked[w.t]++; s.leads.push({ t: w.t, v: w.v, lie: lie, sealed: !lie && (q.locked || s.asked[w.t] >= LEVERS.CHECKED), no: ++s.heard }); s.last[w.t] = s.heard; return lie; }
   function dropLead(s, l) { s.leads = s.leads.filter(function (x) { return x !== l; }); }
   /** While nothing fits, the corp throws out a lead. */
   function settle(s) {
@@ -255,6 +252,6 @@
     c.events.forEach(function (e) { if (!e.done && e.at === c.turn) happen(c, e); }); var b4 = c.leads.slice(); settle(c); o.tossed = b4.filter(function (l) { return c.leads.indexOf(l) < 0; }); o.list = suspects(c); o.limit = LEVERS.SUSPECT_LIMIT; aim(c);
     o.teams = c.teams.map(function (t) { return { id: t.id, target: t.target, path: t.target >= 0 ? route(c, t.n, t.target) : [t.n], stop: t.stop, search: t.search }; }); o.state = c; return o;
   }
-  root.WA = { LEVERS: LEVERS, TRAITS: TRAITS, CREW: CREW, CREW_ORDER: CREW_ORDER, EVENTS: EVENTS, NB: NB, COLS: COLS, ROWS: ROWS, newRaid: newRaid, clone: clone, net: net, door: door, jn: jn, route: route, apart: apart, fits: fits, suspects: suspects, doubt: doubt, lead: lead, truth: truth, word: word, said: said, answer: answer, cost: cost, whyNot: whyNot, crew: crew, undo: undo, warned: warned, eventText: eventText, aim: aim, settle: settle, endTurn: endTurn, preview: preview, team: team, seal: seal, crewText: crewText, fading: fading, sure: sure, speed: speed, checked: checked, lieCost: lieCost };
+  root.WA = { LEVERS: LEVERS, TRAITS: TRAITS, CREW: CREW, CREW_ORDER: CREW_ORDER, EVENTS: EVENTS, NB: NB, COLS: COLS, ROWS: ROWS, newRaid: newRaid, clone: clone, net: net, door: door, jn: jn, route: route, apart: apart, fits: fits, suspects: suspects, doubt: doubt, lead: lead, truth: truth, word: word, said: said, answer: answer, cost: cost, whyNot: whyNot, crew: crew, undo: undo, warned: warned, eventText: eventText, aim: aim, settle: settle, endTurn: endTurn, preview: preview, team: team, seal: seal, crewText: crewText, sure: sure, speed: speed, checked: checked, lieCost: lieCost };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.WA;
 })(typeof window !== 'undefined' ? window : {});
