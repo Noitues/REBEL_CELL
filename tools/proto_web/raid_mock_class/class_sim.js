@@ -16,7 +16,7 @@
       PLAZA: { n: [1, 1, 2, 3, 4, 4, 3], morale: [0.3, 0.36, 0.43, 1.6, 3.2, 5.7, 9.5], armor: [0, 0, 0.1, 0.2, 0.3, 0.35, 0.45], speed: [0.45, 0.5, 0.56, 0.64, 0.72, 0.79, 0.86] }
     },
     ROUT_SPEED: 1.5,     // a routed unit walks home to its entry at this multiple of its speed (slows do not hold it), then leaves the map for good
-    HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the nearest working installation, switches it off for the rest of the wave and `waves` more, then leaves
+    HUNTER: { from: 2, every: 2, n: 1, waves: 2 }, // from squad `from` (0-based), every `every` squads, n units of the squad (never its majority) are HUNTERs: a hunter walks to the working installation nearest the HOT STREET (hotStreet), switches it off for the rest of the wave and `waves` more, then leaves
     OUTPOST: { on: true, nodes: { RIVER: [16, 23, 28], GRID: [10, 17, 25], PLAZA: [16, 19] }, from: 1, payFrom: 3, share: 0.2, shareStep: 0.06, shareMax: 0.6, minN: 2 }, // fixed junctions nearer the site than any entry. From wave `from` (0-based) a unit that reaches one takes it, leaves, and comes back in the final push's second beat; from the next wave round(n x min(shareMax, share + shareStep x i)) units of a squad of minN or more enter at the taken outposts. At every pause from the one after wave payFrom each standing outpost raises one offer by a rarity step
     OPENING: { waves: [1, 2] }, // these waves (0-based) march on one untaken outpost (seeded, the one drawn) instead of the site; once it falls, the rest of the wave that reach it leave the map for good (they stay in the raid's unit total)
     HEAT: 2, HEAT_X: { n: [0.75, 1, 1.25, 1.5], morale: [0.85, 1, 1.15, 1.3], speed: [0.95, 1, 1.05, 1.1] }, // the corp curve by raid heat 1-4
@@ -79,7 +79,7 @@
     SIGN_CAP: 6,         // signs stay between pauses and build up: each SIGNAL pick adds its SIGN piece to every HACKER's signs, at most this many (the capstone's are on top)
     CASCADE_MORALE: 1.5, // ROUT CASCADE: a routed unit walking home takes this morale from each corp unit it passes (once per pair; no armor; DISCIPLINED immune)
     BURNED: { len: 12, cap: 24 }, // each unit that routs on a street adds `len` to the length the corp's routing counts for it from the next wave, at most `cap`. Walking speed is unchanged
-    WRECK: { block: 60, cost: 1 }, // a street at the burned cap is a WRECK for good. At a pause `cost` relocation BLOCKS it (the corp's routing counts it `block` longer still) or CLEARS it (its burned length drops to 0, a block comes off)
+    WORK: { perPause: 1, max: 2, block: 60, bait: 1 }, // STREET WORK: at setup and at each pause `perPause` streets may be worked. BLOCK: the corp's routing counts the street `block` longer. BAIT: it counts the street as `bait` long, burned or not. At most `max` works stand; a newer one removes the oldest
     CHOICE: {            // the two waves HOLD offers at an exit pause, same number of units: morale multiplier, entries, the share of the squad its leading counter fills, the share other counters fill, a tower hunter or not, the units one rout burns
       plain: { name: 'PLAIN', morale: 1, entries: 1, lead: 0.25, other: 0, hunter: false, burn: 1 },
       hard: { name: 'HARD', morale: 2.1, entries: 2, lead: 0.6, other: 0.25, hunter: true, burn: 1.5 } },
@@ -125,7 +125,7 @@
   var KIND_AXIS = { NAV: 'MISDIRECT', SPRINTER: 'SLOW', SWEEPER: 'TRAP', HARDENED: 'STOP', DISCIPLINED: 'BREAK', FORENSICS: 'DEPTH' };
   var KIND_BLURB = { PATROL: 'plain walker', NAV: 'ignores false signs and detour traps (only itself)', SPRINTER: 'slows bite only ' + Math.round(L.SPRINT_RES * 100) + '% as hard', SWEEPER: 'sets traps off without being frozen',
     HARDENED: 'immune to stops for ' + L.HARD_IMMUNE + ' ticks from the start of each stop it takes', DISCIPLINED: 'ignores ' + Math.round(L.DISC_ARMOR * 100) + '% of morale damage (' + Math.round(L.DISC_ARMOR * L.DISC_HELD * 100) + '% while another class holds it) and walks back half as long', FORENSICS: 'each one not routed (on the map or got away) cuts your -% burn needed by ' + Math.round(100 * L.FORENSICS_CUT) + '%',
-    HUNTER: 'walks to the nearest working installation instead of the site; at its rooftop it switches it off for the rest of the wave and ' + L.HUNTER.waves + ' more, then leaves' };
+    HUNTER: 'walks to the working installation nearest the street that routed the most units in the last wave; at its rooftop it switches it off for the rest of the wave and ' + L.HUNTER.waves + ' more, then leaves' };
   var KIND_TAG = { PATROL: 'P', NAV: 'N', SPRINTER: 'S', SWEEPER: 'W', HARDENED: 'H', DISCIPLINED: 'D', FORENSICS: 'F', HUNTER: 'T' };
 
   // ---- tiny helpers ----
@@ -314,64 +314,50 @@
   var NOS = { blocks: {}, signs: {}, ban: null, cmd: null, units: [] }; // an empty board: unhindered routes
   function segLen(s, seg) { return SEGBY[seg].len; }
   /** No walls; a street costs its length (a banned street is out). */
-  function edgeCost(s, seg) { return (s.ban === seg ? 100000 : 0) + segLen(s, seg) + burnedLen(s, seg) + (s.wrecks && s.wrecks[seg] && s.wrecks[seg].blocked ? L.WRECK.block : 0); }
+  function edgeCost(s, seg) { var w = workOn(s, seg); return (s.ban === seg ? 100000 : 0) + (w === 'bait' ? L.WORK.bait : segLen(s, seg) + burnedLen(s, seg) + (w === 'block' ? L.WORK.block : 0)); }
   /** BURNED STREETS: the length the corp's routing adds to a street where units routed in earlier waves. */
   function burnedLen(s, seg) { return (s.burnedSt && s.burnedSt[seg]) || 0; }
   /** The street a rout burns: the one the unit is on; at a junction the one it came by, else the one it was about to take. */
   function routStreet(s, u) { if (u.seg !== null) return u.seg; if (u.came) return u.came; var p = route(s, u.node, viewOf(s, u), goalOf(s, u)); return p && p.length > 1 ? segBetween(p[0], p[1]) : null; }
-  /** At the end of a wave the routs of that wave lengthen their streets for the corp (BURNED.len each, at most cap). */
-  function burnStreets(s) { var B = L.BURNED, nw = s.burnedNew || {}; s.burnedNew = {}; if (!(B.len > 0)) return; var names = [], wr = [];
-    Object.keys(nw).sort().forEach(function (sg) { s.burnedSt[sg] = Math.min(B.cap, (s.burnedSt[sg] || 0) + B.len * nw[sg]); names.push(sg + ' +' + s.burnedSt[sg]); if (s.burnedSt[sg] >= B.cap && !s.wrecks[sg]) { s.wrecks[sg] = { blocked: false, wave: s.squadNext }; wr.push(sg); } });
-    s.ver = ++VERSEQ; if (names.length) log(s, 'reroute', 'BURNED STREETS: the corp now counts ' + names.join(', ') + ' as longer (units routed there); its routes from the next wave take that into account.'); if (wr.length) log(s, 'reroute', 'WRECK: ' + wr.join(', ') + (wr.length > 1 ? ' are wrecks' : ' is a wreck') + ' now. At a pause ' + L.WRECK.cost + ' relocation BLOCKS a wreck (+' + L.WRECK.block + ' for the corp) or CLEARS it (its burned length drops to 0).'); }
-  /** The wrecks a relocation can still change at this pause: {block: [streets], clear: [streets]} (empty with no relocation left). */
-  function wreckMoves(s) { if (s.phase !== 'plan' || s.movesLeft < L.WRECK.cost) return { block: [], clear: [] }; var ws = Object.keys(s.wrecks).sort(); return { block: ws.filter(function (sg) { return !s.wrecks[sg].blocked; }), clear: ws.filter(function (sg) { return s.wrecks[sg].blocked || burnedLen(s, sg) > 0; }) }; }
-  /** BLOCK or CLEAR a wreck (how = 'block' | 'clear'): WRECK.cost relocations; never a seal, only a longer street in the corp's count. Undo takes it back. */
-  function wreckMove(s, how, seg) {
-    if (s.phase !== 'plan') return 'Wrecks are blocked and cleared at a pause.'; if (!s.wrecks[seg]) return 'That street is not a wreck (a street becomes one at +' + L.BURNED.cap + ' burned length).'; if (s.movesLeft < L.WRECK.cost) return 'This costs ' + L.WRECK.cost + ' relocation' + (L.WRECK.cost === 1 ? '' : 's') + ': none left this pause.';
-    if (wreckMoves(s)[how].indexOf(seg) < 0) return how === 'block' ? 'That wreck is already blocked.' : 'That wreck is already clear.';
-    snap(s); s.movesLeft -= L.WRECK.cost; s.wreckUses[how]++; if (how === 'block') s.wrecks[seg].blocked = true; else { s.wrecks[seg].blocked = false; delete s.burnedSt[seg]; } refresh(s);
-    log(s, 'reroute', (how === 'block' ? 'BLOCKED ' + seg + ': the corp counts it ' + (burnedLen(s, seg) + L.WRECK.block) + ' longer and crosses it only when every other road is longer still' : 'CLEARED ' + seg + ': the corp counts its real length again') + ' (' + s.movesLeft + ' relocation' + (s.movesLeft === 1 ? '' : 's') + ' left).'); return '';
+  /** At the end of a wave the routs of that wave lengthen their streets for the corp (BURNED.len each, at most cap), and the street with the most of them is the HOT STREET. */
+  function burnStreets(s) { var B = L.BURNED, nw = s.burnedNew || {}, names = [], hot = null; s.burnedNew = {};
+    Object.keys(nw).sort().forEach(function (sg) { if (!hot || nw[sg] > hot.routs) hot = { street: sg, routs: nw[sg] }; if (B.len > 0) { s.burnedSt[sg] = Math.min(B.cap, (s.burnedSt[sg] || 0) + B.len * nw[sg]); names.push(sg + ' +' + s.burnedSt[sg]); } }); s.hotStreet = hot;
+    s.ver = ++VERSEQ; if (names.length) log(s, 'reroute', 'BURNED STREETS: the corp now counts ' + names.join(', ') + ' as longer (units routed there); its routes from the next wave take that into account.'); if (hot) log(s, 'reroute', 'THE CORP GOES FOR ' + hot.street + ' next: it routed the most units in this wave (' + hot.routs + '). HUNTERs head for it, and a HARD wave enters nearest to it.'); }
+  // ---- street work ----
+  /** The work that stands on a street: 'block', 'bait' or null. */
+  function workOn(s, seg) { var ws = s.works; if (ws) for (var i = 0; i < ws.length; i++) if (ws[i].street === seg) return ws[i].how; return null; }
+  /** The works as they would stand with one more: a new one on the same street replaces the old one there; over WORK.max the oldest goes. */
+  function worksWith(s, how, seg) { var out = s.works.filter(function (w) { return w.street !== seg; }).concat([{ street: seg, how: how }]); while (out.length > L.WORK.max) out.shift(); return out; }
+  /** The streets that can be worked now: {block: [streets], bait: [streets]} (empty when this pause's work is done). */
+  function workMoves(s) { if ((s.phase !== 'plan' && s.phase !== 'setup') || s.workLeft <= 0) return { block: [], bait: [] }; var ids = SEGS.map(function (x) { return x.id; }).sort(), on = function (how) { return ids.filter(function (sg) { return workOn(s, sg) !== how; }); }; return { block: on('block'), bait: on('bait') }; }
+  /** STREET WORK: BLOCK or BAIT one street (how = 'block' | 'bait'). It never seals a street; it only changes the length the corp counts. Undo takes it back. */
+  function streetWork(s, how, seg) {
+    if (s.phase !== 'plan' && s.phase !== 'setup') return 'Streets are worked at setup and at a pause.'; if (how !== 'block' && how !== 'bait') return 'BLOCK or BAIT a street.'; if (!SEGBY[seg]) return 'No such street.'; if (s.workLeft <= 0) return 'One street work a pause: Undo takes this one back.'; if (workOn(s, seg) === how) return 'That street already has this work.';
+    snap(s); var old = s.works.map(function (w) { return w.street; }); s.works = worksWith(s, how, seg); s.workLeft--; s.workUses[how]++; var gone = old.filter(function (x) { return x !== seg && !workOn(s, x); }); refresh(s);
+    log(s, 'reroute', (how === 'block' ? 'BLOCK ' + seg + ': the corp counts it ' + L.WORK.block + ' longer. Units cross it only when every other road is longer' : 'BAIT ' + seg + ': the corp counts it as ' + L.WORK.bait + ' long, burned or not') + '.' + (gone.length ? ' The work on ' + gone.join(', ') + ' comes down (at most ' + L.WORK.max + ' stand).' : '')); return '';
   }
-  /** Run fn on the board as it would stand after one street move (how: 'block' | 'clear'), then put everything back. */
-  function withStreet(s, how, seg, fn) {
-    var bs = s.burnedSt, wr = s.wrecks, v = s.ver, out; s.ver = ++VERSEQ;
-    s.wrecks = Object.assign({}, wr); s.wrecks[seg] = { blocked: how === 'block', wave: wr[seg].wave }; if (how === 'clear') { s.burnedSt = Object.assign({}, bs); delete s.burnedSt[seg]; }
-    out = fn(); s.burnedSt = bs; s.wrecks = wr; s.ver = v; return out;
-  }
-  /** The drawn routes' walking lengths, and what they would be after a street move: [{from, node, kind, now, then}] (the map's rule, not a forecast of the fight). */
+  /** Run fn on the board as it would stand after one street work, then put everything back. */
+  function withStreet(s, how, seg, fn) { var ws = s.works, v = s.ver, out; s.ver = ++VERSEQ; s.works = worksWith(s, how, seg); out = fn(); s.works = ws; s.ver = v; return out; }
+  /** The drawn routes' walking lengths, and what they would be after a street work: [{from, node, kind, now, then}] (the map's rule, not a forecast of the fight). */
   function routeLengths(s, how, seg) {
     var now = squadRoutes(s), then = how ? withStreet(s, how, seg, function () { return squadRoutes(s); }) : now;
     return now.map(function (r, k) { return { from: r.from, node: r.nodes[0], kind: r.kind, now: pathLen(r.nodes), then: then[k] ? pathLen(then[k].nodes) : pathLen(r.nodes) }; });
   }
-  /** The corp's shortest route (array of nodes) from a node to a goal on this board, or null. view = {kind, nav}. */
   var VERSEQ = 0;
   var RCACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  /** route() with a per-board cache (key: build version, tick, phase; a revealed wall bumps the version). */
-  function route(s, from, view, tg) {
-    if (!RCACHE || s === NOS) return route0(s, from, view, tg);
-    var bk = s.ver + '/' + s.tick + '/' + s.phase + '/' + CURNAME, c = RCACHE.get(s); if (!c || c.bk !== bk) { c = { bk: bk, m: {} }; RCACHE.set(s, c); }
-    var k = from + ':' + (tg === undefined || tg === null ? CACHES[0] : tg) + ':' + (s.ban || ''); if (c.m[k] !== undefined) return c.m[k] ? c.m[k].slice() : null;
-    var p = route0(s, from, view, tg); c.m[k] = p ? p.slice() : null; return p;
-  }
-  var NOSC = {};
-  function route0(s, from, view, tg) {
-    if (s === NOS) { var nk = CURNAME + ':' + from + ':' + tg; if (NOSC[nk] === undefined) NOSC[nk] = route1(s, from, view, tg); return NOSC[nk] ? NOSC[nk].slice() : null; }
-    return route1(s, from, view, tg);
-  }
-  function route1(s, from, view, tg) {
-    var goal = tg === undefined || tg === null ? CACHES[0] : tg, dist = [], prev = [], done = [], i;
-    for (i = 0; i < R * R; i++) { dist[i] = Infinity; prev[i] = -1; done[i] = false; }
-    dist[from] = 0;
+  /** The corp's roads to one goal on this board: {next: the junction after each junction, real: the length walked from it}. One search per goal and board version; ties go to the lower junction id. No road to anywhere else leads through the site. */
+  function roads(s, goal, ban) {
+    var bk = s === NOS ? CURNAME : s.ver + '/' + CURNAME, c = RCACHE.get(s); if (!c || c.bk !== bk) { c = { bk: bk, m: {} }; RCACHE.set(s, c); } var key = goal + ':' + (ban || ''); if (c.m[key]) return c.m[key];
+    var n = R * R, dist = [], next = [], real = [], done = [], i, k; for (i = 0; i < n; i++) { dist[i] = Infinity; real[i] = Infinity; next[i] = -1; done[i] = false; } dist[goal] = 0; real[goal] = 0;
     for (;;) {
-      var u = -1, best = Infinity;
-      for (i = 0; i < R * R; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
-      if (u < 0) break; done[u] = true; if (u === goal) break; if (u === CACHES[0] && u !== from) continue; // no road to anywhere else leads through the site
-      for (var k = 0; k < ADJ[u].length; k++) { var e = ADJ[u][k], nd = dist[u] + edgeCost(s, e.seg); if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; } }
+      var u = -1, best = Infinity; for (i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; } if (u < 0) break; done[u] = true; if (u !== goal) real[u] = real[next[u]] + segLen(s, segBetween(u, next[u])); if (u === CACHES[0] && u !== goal) continue;
+      for (k = 0; k < ADJ[u].length; k++) { var e = ADJ[u][k], nd = dist[u] + edgeCost(s, e.seg) + (e.seg === ban ? 100000 : 0); if (!done[e.to] && (nd < dist[e.to] || (nd === dist[e.to] && u < next[e.to]))) { dist[e.to] = nd; next[e.to] = u; } }
     }
-    if (dist[goal] === Infinity) return null;
-    var p = [goal], x = goal; while (x !== from) { x = prev[x]; p.unshift(x); } return p;
+    return (c.m[key] = { next: next, real: real });
   }
-  function routeBan(s, from, view, tg, ban) { var keep = s.ban; s.ban = ban || null; var p = route(s, from, view, tg); s.ban = keep; return p; }
+  /** The corp's road from a junction to a goal (the site by default), or null. ban: a street it may not take now. */
+  function route(s, from, view, tg, ban) { var goal = tg === undefined || tg === null ? CACHES[0] : tg, nx = roads(s, goal, ban).next, p = [from], x = from; while (x !== goal) { x = nx[x]; if (x < 0) return null; p.push(x); } return p; }
+  function routeBan(s, from, view, tg, ban) { return route(s, from, view, tg, ban); }
   function pathLen(p) { var t = 0; for (var i = 0; i + 1 < p.length; i++) t += SEGBY[segBetween(p[i], p[i + 1])].len; return t; }
   function routeTicks(s, p, kind, sp) { var t = 0; for (var i = 0; i + 1 < p.length; i++) { var sg = segBetween(p[i], p[i + 1]); t += Math.ceil(segLen(s, sg) / (L.RATE * (sp || 1))); } return t; }
   function unhTicks(from, sp) { var p = route(NOS, from, null, CACHES[0]); return p ? routeTicks(NOS, p, 'PATROL', sp) : 9999; }
@@ -405,9 +391,11 @@
   function withWave(s, i, v, fn) { var k = s.look; s.look = { i: i, v: v }; var out = fn(); s.look = k; return out; }
   /** The unit kinds of wave i as this raid plays it. */
   function kindsOf(s, i) { return squadKinds(s.seed, i, s.cmd, varOf(s, i)); }
-  /** The entries of wave i as this raid plays it: the seeded pair; the PLAIN wave enters elsewhere, by its own seeded draw. */
+  /** The entries of wave i, the shortest walk to a street first (ties by junction id). */
+  function nearestEntries(i, seg) { var g = SEGBY[seg], a = roads(NOS, g.a).real, b = roads(NOS, g.b).real; return entryPool(i).sort(function (x, y) { return Math.min(a[x], b[x]) - Math.min(a[y], b[y]) || x - y; }); }
+  /** The entries of wave i as this raid plays it: the seeded pair; the HARD wave enters nearest the HOT STREET, the PLAIN wave elsewhere, by its own seeded draw. */
   function entriesOf(s, i) {
-    var sd = entSeed(s, i), e = entriesAt(sd, i), v = varOf(s, i); if (v !== 1) return v === 2 ? e.slice(0, L.CHOICE.hard.entries) : e;
+    var sd = entSeed(s, i), e = entriesAt(sd, i), v = varOf(s, i); if (v === 0) return e; e = s.hotStreet ? nearestEntries(i, s.hotStreet.street).slice(0, L.CHOICE.hard.entries).sort(function (a, b) { return a - b; }) : e.slice(0, L.CHOICE.hard.entries); if (v === 2) return e;
     var pool = entryPool(i).filter(function (x) { return e.indexOf(x) < 0; }), out = [], k; for (k = 0; k < L.CHOICE.plain.entries && pool.length; k++) out.push(pool.splice(Math.floor(hrand(sd, 340 + i, k, 5) * pool.length), 1)[0]); return out.sort(function (a, b) { return a - b; });
   }
   /** DECOY: the ghost groups' entries of wave i as this raid plays it. */
@@ -621,7 +609,7 @@
       offers: [], decided: false, pickedId: null, rerolls: 0, owned: { A: [], D: [], H: [], S: [] }, puid: 0, ver: 0, spins: [], layout: lay, noPicks: !!opts.noPicks, noFusions: !!opts.noFusions, fusions: [], fuseShown: {}, fuseHits: {}, fuseAt: {}, vars: {}, look: null, setupFams: [], setupFam: null, groundAt: {}, shakes: 0, regroups: 0, twoStreets: 0, riderRouts: 0, unitRouts: 0, entryHops: [], capPause: 0, routsAt: {}, beat: null, waveLen: [], follow: {}, oneMark: {}, tallRate: {}, raisedOffers: 0, cmd: opts.commander || commanderOf(seed),
       bonus: null, lock: null, ow: null, hits: [], rep: freshRep(), segRep: freshRep(), snaps: [], arrival: null, arriver: null, burned: 0, burn0: 0, unitsTotal: 0, cacheArr: {}, fired: [], acts: [], burnSeg: {}, noted: {},
       result: null, log: [], recaps: [], stack: { A: [], D: [], H: [], S: [] }, roundT0: 0, entries: [], boost: opts.boost || null, measure: !!opts.measure, firstArrival: null, burnDone: null, pushAt: null, routs: 0, outposts: {}, outpostsOn: opts.outposts === undefined ? !!L.OUTPOST.on : !!opts.outposts, outpostSpawns: 0, trapsFired: 0, signTakes: 0, ghostsSeen: 0, pausesRun: 0, vulnNow: {}, slowNow: {}, rateNow: {},
-      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, wrecks: {}, wreckUses: { block: 0, clear: 0 }, openAt: null, stoodDown: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
+      burnedSt: {}, burnedNew: {}, barMet: 0, metAt: 0, ready: {}, exitOpen: false, holding: false, holdBase: 0, exitLog: [], shieldOn: null, shieldsUsed: 0, works: [], workLeft: L.WORK.perPause, workUses: { block: 0, bait: 0 }, hotStreet: null, openAt: null, stoodDown: 0, aimShots: 0, aimPaired: 0, aimHeld: 0, heldWaves: [], banked: [], prizesLost: [], riders: [], closest: [], hunted: {}, hunts: 0, huntEscapes: 0, movesPer: opts.moves === undefined ? null : opts.moves, movesLeft: 0, movesMade: 0, cascadeRouts: 0, cascadeHits: 0, cascadeAt: {}, signLost: {}, signsStripped: 0, stripAt: {}, synHits: 0, synMiss: 0, routsByWave: [], slowPrev: {}, offTally: { lock: 0, hunt: 0 }, waveOpen: false, waveEnds: [], routedHome: 0, outpostLeft: 0, rejoin: [], rejoined: 0, heldLoss: 0 };
     s.unitsTotal = unitsTotal(s); // known at raid start from the fixed wave rules
     OPR.forEach(function (c) { ids.filter(function (i) { return i.charAt(0) === OPS[c].tag; }).forEach(function (i) { s.cls[i] = c; s.itype[i] = CLASS_TYPE[c]; s.ops[i] = null; s.cd[i] = {}; }); });
     s.bonus = opts.bonus ? (Array.isArray(opts.bonus) ? opts.bonus.reduce(function (a, x) { a[x.block] = x.kind; return a; }, {}) : opts.bonus) : bonusRooftops(seed);
@@ -677,8 +665,8 @@
       if (s.holding) { var pz = bankPrize(s, i); log(s, 'end', 'WAVE ' + (i + 1) + ' HELD for the prize: ' + pz.key + ' banked (' + pz.text + '). Banked so far: ' + s.banked.map(function (p) { return p.key; }).join(', ') + '.'); }
       if (s.squadNext >= nWaves()) return finish(s, s.barMet ? 'burn' : 'held'); s.exitOpen = s.squadNext >= exitFrom();
     }
-    s.snaps = []; s.phase = 'plan'; s.movesLeft = movesCap(s); // the relocations of this pause
-    log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next' + (s.squadNext >= exitFrom() ? ' (two waves to choose from)' : ' (' + waveKinds(s, s.squadNext).join(', ') + ')') + '. Pick one offer, relocate up to ' + movesCap(s) + ' installation' + (movesCap(s) === 1 ? '' : 's') + ', aim traps and place signs, then Run.');
+    s.snaps = []; s.phase = 'plan'; s.movesLeft = movesCap(s); s.workLeft = L.WORK.perPause; // the relocations of this pause
+    log(s, 'squad', 'PAUSE ' + s.squadNext + ' of ' + (nWaves() - 1) + ': wave ' + (s.squadNext + 1) + (isFinalPush(s.squadNext) ? ' (the FINAL PUSH)' : '') + ' is next' + (s.squadNext >= exitFrom() ? ' (two waves to choose from)' : ' (' + waveKinds(s, s.squadNext).join(', ') + ')') + '. Pick one offer, relocate up to ' + movesCap(s) + ' installation' + (movesCap(s) === 1 ? '' : 's') + ', work one street, aim traps and place signs, then Run.');
     spin(s, s.squadNext - 1); if (s.exitOpen) log(s, 'end', 'THE EXIT: ' + leaveText(s) + ' ' + holdText(s));
   }
   /** The prizes of wave i (0-based), [PLAIN, HARD], by how many waves come after it (the last entry repeats for earlier waves). */
@@ -914,18 +902,18 @@
   /** A NAV at a junction strips the false sign there (logged, drawn): the sign is gone for the raid. */
   function stripSign(s, u) { var g = s.signs[u.node]; if (!g) return; delete s.signs[u.node]; s.signLost[g.inst] = (s.signLost[g.inst] || 0) + 1; s.signsStripped++; s.stripAt[u.node] = s.tick; s.ver = ++VERSEQ;
     log(s, 'sign', 'NAV #' + u.id + ' strips the false sign at junction ' + u.node + ' (' + g.inst + ': ' + signCap(s, g.inst) + ' sign' + (signCap(s, g.inst) === 1 ? '' : 's') + ' left this raid).'); }
-  /** The junctions no sign may stand on: the site, and the final push's spawn junctions (its entries and every outpost). */
-  function noSignNodes(s) { var last = nWaves() - 1, out = [CACHES[0]].concat(withWave(s, last, 1, function () { return entriesOf(s, last); }), withWave(s, last, 2, function () { return entriesOf(s, last); }), outpostNodes(s)); return out.filter(function (x, k) { return out.indexOf(x) === k; }).sort(function (a, b) { return a - b; }); }
+  /** The junctions no sign may stand on: the site, the corp's entries and the outposts. */
+  function noSignNodes(s) { var out = [CACHES[0]].concat(entryPool(0), outpostNodes(s)); return out.filter(function (x, k) { return out.indexOf(x) === k; }).sort(function (a, b) { return a - b; }); }
   /** Streets from every junction to the site (hops, per layout). */
   function siteHops() { var key = 'hops:' + CURNAME; if (AREA_C[key]) return AREA_C[key]; var d = [], q = [CACHES[0]], i; for (i = 0; i < R * R; i++) d[i] = Infinity; d[CACHES[0]] = 0; while (q.length) { var u = q.shift(); ADJ[u].forEach(function (e) { if (d[e.to] === Infinity) { d[e.to] = d[u] + 1; q.push(e.to); } }); } AREA_C[key] = d; return d; }
   function signReach(s, id) { var w = famOf(s, 'HACKER', 'SIGNAL'); return L.SIGN_REACH + (w ? famAmt(s, 'SIGNAL', 'AREA', w.str) : 0); }
   function signsOf(s, id) { return Object.keys(s.signs).filter(function (n) { return s.signs[n].inst === id; }).map(Number).sort(function (a, b) { return a - b; }); }
-  /** The junctions a HACKER may sign: within its reach, never within SIGN_SITE_GAP streets of the site, never on the final push's spawn junctions. */
+  /** The junctions a HACKER may sign: within its reach, never within SIGN_SITE_GAP streets of the site, never on an entry or an outpost. */
   function signNodes(s, id) { if (s.cls[id] !== 'HACKER' || s.ops[id] === null) return []; var hops = siteHops(), no = noSignNodes(s); return nodesWithin(s.ops[id], signReach(s, id)).filter(function (n) { return hops[n] > L.SIGN_SITE_GAP && ADJ[n].length > 1 && no.indexOf(n) < 0; }); }
   /** Place a false sign (setup and pauses; free): at junction `node` within the HACKER's reach, pointing down street `seg` (a street at that junction). Every unit that reaches the junction takes it (once per unit), unless it came down that street or a NAV shields it (the NAV itself and units on its street). Returns '' or the refusal. */
   function setSign(s, id, node, seg) {
     if (s.phase !== 'setup' && s.phase !== 'plan') return 'Signs are placed at setup and at a pause.'; if (s.cls[id] !== 'HACKER' || s.ops[id] === null) return 'Pick a placed HACKER installation.';
-    if (node === CACHES[0]) return 'No false sign on the site.'; if (noSignNodes(s).indexOf(node) >= 0) return 'No false sign on the final push\'s spawn junctions (its entries and the outposts).';
+    if (node === CACHES[0]) return 'No false sign on the site.'; if (noSignNodes(s).indexOf(node) >= 0) return 'No false sign on an entry or an outpost.';
     if (signNodes(s, id).indexOf(node) < 0) return 'That junction is out of the HACKER\'s reach (' + signReach(s, id) + ' street' + (signReach(s, id) === 1 ? '' : 's') + ' from its rooftop).';
     if (!SEGBY[seg] || otherEnd(seg, node) < 0) return 'The sign points down one of the streets at that junction.';
     if (s.signs[node] && s.signs[node].inst !== id) return 'Another HACKER\'s sign stands there.';
@@ -1115,13 +1103,9 @@
   function onStreets(s, list) { return foes(s).filter(function (u) { if (u.seg !== null) return list.indexOf(u.seg) >= 0; var a = ADJ[u.node]; for (var i = 0; i < a.length; i++) if (list.indexOf(a[i].seg) >= 0) return true; return false; }); }
   /** Units ordered by walking distance to the site (nearest first; ties by id), those walking back last. */
   function byDist(s, ctx, us) { return us.slice().sort(function (a, b) { return dKey(s, ctx, a) - dKey(s, ctx, b) || a.id - b.id; }); }
-  /** Walking distance to the site from every junction on this board (the nav's view, walls counted), one search per tick. */
-  function distField(s, nav) { /* the road is chosen by the corp's cost (burned streets count longer), the distance returned is the real length walked */
-    var dist = [], real = [], done = [], i; for (i = 0; i < R * R; i++) { dist[i] = Infinity; real[i] = Infinity; done[i] = false; } dist[CACHES[0]] = 0; real[CACHES[0]] = 0; var view = { kind: 'PATROL', nav: nav };
-    for (;;) { var u = -1, best = Infinity; for (i = 0; i < R * R; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; } if (u < 0) break; done[u] = true; for (var k = 0; k < ADJ[u].length; k++) { var e = ADJ[u][k], nd = dist[u] + edgeCost(s, e.seg, view); if (nd < dist[e.to]) { dist[e.to] = nd; real[e.to] = real[u] + segLen(s, e.seg); } } }
-    return real;
-  }
-  function dKey(s, ctx, u) { if (ctx.d[u.id] === undefined) { var nav = shielded(s, u), k = nav ? 'fn' : 'f', f = ctx[k] || (ctx[k] = distField(s, nav)), d = u.seg === null ? f[u.node] : (u.rev > 0 ? 5000 : (segLen(s, u.seg) - u.prog) + f[u.to]); ctx.d[u.id] = d + (u.rev > 0 ? 5000 : 0); } return ctx.d[u.id]; }
+  /** Walking distance to the site from every junction on this board: the road is the corp's choice (burned streets count longer), the distance is the real length. */
+  function distField(s) { return roads(s, CACHES[0]).real; }
+  function dKey(s, ctx, u) { if (ctx.d[u.id] === undefined) { var f = ctx.f || (ctx.f = distField(s)), d = u.seg === null ? f[u.node] : (u.rev > 0 ? 5000 : (segLen(s, u.seg) - u.prog) + f[u.to]); ctx.d[u.id] = d + (u.rev > 0 ? 5000 : 0); } return ctx.d[u.id]; }
   function cdReady(s, op, key) { return (s.cd[op][key] || 0) <= 0; }
   function setCd(s, op, key, t) { s.cd[op][key] = t; }
   /** The gunfire multiplier on a unit: COVER FIRE on a marked one. */
@@ -1243,10 +1227,12 @@
     for (;;) { var u = -1, best = Infinity; for (i = 0; i < R * R; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; } if (u < 0) break; done[u] = true; for (var k = 0; k < ADJ[u].length; k++) { var e = ADJ[u][k], nd = dist[u] + edgeCost(s, e.seg); if (nd < dist[e.to]) dist[e.to] = nd; } }
     return dist;
   }
-  /** HUNTER: its target from a junction: the nearest working installation by walking distance to a junction of its rooftop (ties by installation id), {inst, node, d}, or null (none working). */
+  /** How far a rooftop is from a street: 0 = beside it, else 1 + the streets to walk from its ends to the rooftop's nearest junction. */
+  function streetToBlock(seg, b) { if (BLOCKSEGS[b].indexOf(seg) >= 0) return 0; for (var k = 0; k <= R * 2; k++) { var ns = blockNodes(b), g = streetsRound(seg, k); if (g.some(function (x) { return ns.indexOf(SEGBY[x].a) >= 0 || ns.indexOf(SEGBY[x].b) >= 0; })) return 1 + k; } return 99; }
+  /** HUNTER: its target, {inst, node, d}, or null: the working installation nearest the HOT STREET (with none yet: nearest the hunter), by the junction of its rooftop nearest the hunter (ties: the shorter walk, then installation id). */
   function hunterTarget(s, from) {
-    var d = distFrom(s, from), best = null;
-    s.insts.slice().sort().forEach(function (i) { if (!acts(s, i)) return; blockNodes(s.ops[i]).forEach(function (n) { if (d[n] < Infinity && (!best || d[n] < best.d)) best = { inst: i, node: n, d: d[n] }; }); });
+    var d = distFrom(s, from), best = null, hot = s.hotStreet && s.hotStreet.street;
+    s.insts.slice().sort().forEach(function (i) { if (!acts(s, i)) return; var h = hot ? streetToBlock(hot, s.ops[i]) : 0; blockNodes(s.ops[i]).forEach(function (n) { if (d[n] < Infinity && (!best || h < best.h || (h === best.h && d[n] < best.d))) best = { inst: i, node: n, d: d[n], h: h }; }); });
     return best;
   }
   /** Where a unit walks: the site, in the opening waves the outpost they march on, or (a HUNTER) the junction of its target's rooftop. */
@@ -1418,7 +1404,7 @@
     route: route, routeTicks: routeTicks, liveUnits: liveUnits, foes: foes, shake: shake, lose: lose, chooseFamily: chooseFamily, setupCard: setupCard, offerNote: offerNote, standShare: standShare, leaveOf: leaveOf, fusionFull: fusionFull, routBurn: routBurn, riderMorale: riderMorale, discRes: discRes, realUnits: realUnits, segBetween: segBetween, adjacentSegs: adjacentSegs, otherEnd: otherEnd, nid: nid, nrc: nrc, segInfo: segInfo, evPer: evPer, segLen: segLen,
     unitStatus: unitStatus, unconfirmed: unconfirmed, stopSpent: stopSpent, navOf: navOf, shielded: shielded, unitStreets: unitStreets, heldFams: heldFams, onStreets: onStreets, siteHops: siteHops, speedMult: speedMult, forensicsMult: forensicsMult, squadNav: squadNav, newDraft: newDraft, draftTake: draftTake, draftRemove: draftRemove, odds: odds, hrand: hrand, closeSegment: closeSegment, genDistrict: genDistrict,
     stopUnit: stopUnit, hitMorale: hitMorale, reverseUnit: reverseUnit, slowUnit: slowUnit, rout: rout,
-    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, wreckMoves: wreckMoves, wreckMove: wreckMove, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
+    movesCap: movesCap, movesLeft: movesLeft, signsEarned: signsEarned, stripSign: stripSign, cascade: cascade, passing: passing, heldByOther: heldByOther, burnedLen: burnedLen, drawnSpawns: drawnSpawns, burnStreets: burnStreets, routStreet: routStreet, ridersAt: ridersAt, waveKinds: waveKinds, riderFor: riderFor, prizesOf: prizesOf, marchOn: marchOn, workOn: workOn, workMoves: workMoves, streetWork: streetWork, nearestEntries: nearestEntries, roads: roads, heldFirst: heldFirst, streetsRound: streetsRound, worseText: worseText, leaveText: leaveText, holdText: holdText, exitFrom: exitFrom, leaveShare: leaveShare, arriveShare: arriveShare, shieldable: shieldable, shieldInst: shieldInst, shielding: shielding, CAPSTONE2: CAPSTONE2, capText: capText, capA: capA, capB: capB, stepped: stepped, mustChoose: mustChoose, leave: leave, hold: hold, lockPlan: lockPlan, edgeCost: edgeCost, synOK: synOK, SYN_TEXT: SYN_TEXT };
   ['R', 'SITE', 'NB', 'NBC', 'RIVER_ROW'].forEach(function (k) { Object.defineProperty(API, k, { enumerable: true, get: function () { return ({ R: R, SITE: SITE, NB: NB, NBC: NBC, RIVER_ROW: RIVER_ROW })[k]; } }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RG = API;
 })(typeof window !== 'undefined' ? window : this);

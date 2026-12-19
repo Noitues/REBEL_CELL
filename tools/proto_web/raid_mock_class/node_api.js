@@ -13,14 +13,14 @@ const MOVE_HELP = {
   unplace: '{type:"unplace", block:N}  (setup: take the installation off a rooftop)',
   move: '{type:"move", inst:"G1", block:N}  (setup: any number, free; each pause: at most MOVES_PER_PAUSE (' + S.LEVERS.MOVES_PER_PAUSE + ') relocations, state.relocations.left; moving a HACKER takes its signs down (logged))',
   aim: '{type:"aim", inst:"S1", seg:"h2_3"}  (a SAPPER aims its first trap at one of the streets round its rooftop)',
-  sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site or the final push\'s spawn junctions: its entries and the outposts), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
+  sign: '{type:"sign", inst:"H1", node:N, seg:"h2_3"}  (setup and every pause: a HACKER puts a false sign at a junction in its reach (never on the site, an entry or an outpost), pointing down one street there; each unit takes a sign once; only a NAV itself ignores signs)',
   unsign: '{type:"unsign", node:N}  (setup and every pause: take a sign down)',
-  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, shield, block, clear, pick or hold of this pause; a reroll is never refunded)',
+  undo: '{type:"undo"}  (takes back the last placement, move, aim, sign, shield, street work, pick or hold of this pause; a reroll is never refunded)',
   family: '{type:"family", name:"HOT"}  (setup: the first pick. Take one of the families in state.setupFamilies, one per class; its step 1 is installed. Choosing again swaps it. Needed before start)',
   start: '{type:"start"}  (setup: needs every installation placed and a family chosen; wave 1 comes on and plays out fully, then the first pause begins)',
   pick: '{type:"pick", offer:"O1"|...|"O4"|"F1", cap:1|2}  (one pick a pause, before run. cap only on a CAPSTONE offer, where it is required: 1 = its WIDE effect, 2 = its TALL effect (the offer lists both). One offer per class, its family\'s next step, up to the capstone at step ' + S.LEVERS.FAM_CAP + '; F1, when there is one, is a FUSION: a new effect that uses two classes, offered when one holds step 2 and the other step 1, at half strength until both hold step 2, at most ' + S.LEVERS.FUSION.max + ' a raid)',
-  block: '{type:"block", street:"h2_3"}  (at a pause, ' + S.LEVERS.WRECK.cost + ' relocation: BLOCK a wreck, a street at the burned cap; the corp counts it ' + S.LEVERS.WRECK.block + ' longer still, never a seal)',
-  clear: '{type:"clear", street:"h2_3"}  (at a pause, ' + S.LEVERS.WRECK.cost + ' relocation: CLEAR a wreck; its burned length drops to 0 and a block comes off, which invites the corp back)',
+  block: '{type:"block", street:"h2_3"}  (STREET WORK, one at setup and one at each pause, outside the relocations: the corp counts that street ' + S.LEVERS.WORK.block + ' longer, never a seal)',
+  bait: '{type:"bait", street:"h2_3"}  (the other STREET WORK: the corp counts that street as ' + S.LEVERS.WORK.bait + ' long, burned or not, so it prefers it. At most ' + S.LEVERS.WORK.max + ' works stand; a newer one removes the oldest)',
   reroll: '{type:"reroll"}  (REROLLS + floor(waves x REROLL_PER_WAVE) per raid: four new offers)',
   leave: '{type:"leave"}  (at the last ' + S.LEVERS.EXIT_LAST + ' pauses, before anything else: the raid ends now, one tier milder than you stand (clean when the needed burn is met); state.exit.leave names it; banked prizes kept)',
   hold: '{type:"hold", wave:1|2}  (at the last ' + S.LEVERS.EXIT_LAST + ' pauses: play the next wave as PLAIN (1) or HARD (2), for that wave\'s prize; state.exit.waves shows both with their units, morale, entries, routes and prize; a rout in a HARD wave burns ' + S.LEVERS.CHOICE.hard.burn + ' units; a unit at the site then costs one tier more than where you stood (ELITES when you stood clean), and the banked prizes; then pick and run as usual)',
@@ -77,8 +77,9 @@ class Game {
       exit: (open => ({ fromPause: S.exitFrom(), open, barMetInWave: s.barMet || null, mustChoose: S.mustChoose(s), holding: s.holding, heldWaves: s.heldWaves.slice(), banked: s.banked.map(p => p.key),
         leave: open && !s.holding ? S.leaveText(s) : null, waves: open && !s.holding ? [1, 2].map(v => waveOf(s, v)) : null, held: open && s.holding ? waveOf(s, S.varOf(s, s.squadNext)) : null, hold: open ? (s.holding ? [S.holdText(s)] : [S.holdText(s, 1), S.holdText(s, 2)]) : null, arrivalText: open ? 'a unit at the site = ' + S.worseText(s.holding ? s.holdBase : S.standShare(s)) : null, standTier: open ? S.tierOf(S.standShare(s)).key : null, leaveTier: open && !s.holding ? S.tierOf(S.leaveShare(s)).key : null, arrivalTier: open ? S.tierOf(S.arriveShare(s.holding ? s.holdBase : S.standShare(s))).key : null,
         prizes: Array.from({ length: S.nWaves() - S.exitFrom() }, (_, k) => ({ wave: S.exitFrom() + k + 1, plain: S.prizeOf(S.exitFrom() + k, 1), hard: S.prizeOf(S.exitFrom() + k, 2) })).map(p => ({ wave: p.wave, PLAIN: { key: p.plain.key, text: p.plain.text }, HARD: { key: p.hard.key, text: p.hard.text } })) }))(s.exitOpen && s.phase === 'plan'),
-      burnedStreets: Object.keys(s.burnedSt).sort().map(sg => ({ street: sg, added: s.burnedSt[sg] })), burnedCap: L.BURNED.cap,
-      wrecks: Object.keys(s.wrecks).sort().map(sg => ({ street: sg, blocked: s.wrecks[sg].blocked, addedLength: S.edgeCost(s, sg) - S.segLen(s, sg), canBlock: S.wreckMoves(s).block.indexOf(sg) >= 0, canClear: S.wreckMoves(s).clear.indexOf(sg) >= 0 })), wreckCost: L.WRECK.cost, blockLength: L.WRECK.block,
+      burnedStreets: Object.keys(s.burnedSt).sort().map(sg => ({ street: sg, added: s.burnedSt[sg], ignored: S.workOn(s, sg) === 'bait' })), burnedCap: L.BURNED.cap,
+      streetWork: { left: s.phase === 'plan' || s.phase === 'setup' ? s.workLeft : 0, perPause: L.WORK.perPause, max: L.WORK.max, works: s.works.map((w, i) => ({ street: w.street, how: w.how, countedLength: S.edgeCost(s, w.street), length: S.segLen(s, w.street), oldest: i === 0 && s.works.length >= L.WORK.max })) }, /* oldest: the next work removes it */
+      corpGoesFor: s.hotStreet ? { street: s.hotStreet.street, routs: s.hotStreet.routs, hardEntries: s.squadNext < S.nWaves() ? S.nearestEntries(s.squadNext, s.hotStreet.street).slice(0, L.CHOICE.hard.entries).sort((a, b) => a - b) : [] } : null, /* the street that routed the most units in the last wave: HUNTERs and the HARD wave go for it */
       nextWaveGoal: s.phase === 'done' || s.squadNext >= S.nWaves() ? null : (n => (n === null ? { site: S.CACHES[0] } : { outpost: n }))(S.marchOn(s, s.squadNext)), riders: s.riders.map(r => ({ kind: r.kind, wave: r.wave + 1 })), ridersRouted: s.riderRouts,
       setupFamilies: s.phase === 'setup' ? s.setupFams.map(f => ({ family: f, forClass: S.FAMILIES[f].cls, axis: S.FAMILIES[f].axis, blurb: S.FAMILIES[f].blurb, adds: S.statText(f, S.effStr(1, 1)) })) : [], setupFamily: s.setupFam,
       wentToGround: Object.keys(s.groundAt).map(n => ({ junction: +n, units: s.groundAt[n].n, tick: s.groundAt[n].tick })), /* this wave, or the last one at a pause */
@@ -92,7 +93,7 @@ class Game {
       result: s.result ? Object.assign({}, s.result) : null, log: s.log.slice(-30).map(e => 't' + e.tick + ' ' + e.text)
     };
   }
-  /** What a street move does to the drawn routes: how "block" | "clear" on a street -> [{from, entry, kind, before, after}] (walking lengths; the corp's routing rule, not a forecast of the fight). At an undecided exit pause, pass wave 1 or 2 to read that wave's routes. */
+  /** What a street work does to the drawn routes: how "block" | "bait" on a street -> [{from, entry, kind, before, after}] (walking lengths; the corp's routing rule, not a forecast of the fight). At an undecided exit pause, pass wave 1 or 2 to read that wave's routes. */
   routes(how, street, wave) { const s = this.s; S.useLayout(s.layout); const f = () => S.routeLengths(s, how, street).map(r => ({ from: r.from, entry: r.node, kind: r.kind, before: r.now, after: r.then })); return wave ? S.withWave(s, s.squadNext, wave, f) : f(); }
   /** The legal moves now, grouped (one entry per kind and installation, with the lists of blocks / streets / junctions you may use). Apply one with apply({type, ...fields}). */
   legal() {
@@ -106,7 +107,7 @@ class Game {
     s.insts.forEach(i => { if (s.ops[i] !== null && (s.phase !== 'plan' || s.movesLeft > 0)) out.push({ type: 'move', inst: i, from: s.ops[i], blocks: free.slice() }); if (s.cls[i] === 'SAPPER' && s.ops[i] !== null) out.push({ type: 'aim', inst: i, segs: S.mine(s, i).slice() }); });
     s.insts.forEach(i => { if (s.cls[i] === 'HACKER' && s.ops[i] !== null) out.push({ type: 'sign', inst: i, nodes: S.signNodes(s, i), streets: S.signNodes(s, i).reduce((o, n) => { o[n] = S.SEGS.filter(x => x.a === n || x.b === n).map(x => x.id); return o; }, {}), placed: S.signsOf(s, i), cap: S.signCap(s, i) }); });
     if (S.shieldable(s).length) out.push({ type: 'shield', insts: S.shieldable(s), cost: L.SHIELD_COST });
-    { const wm = S.wreckMoves(s); const ch = how => wm[how].map(sg => ({ street: sg, routes: this.routes(how, sg).filter(r => r.before !== r.after) })); if (wm.block.length) out.push({ type: 'block', streets: wm.block, cost: L.WRECK.cost, changes: ch('block') }); if (wm.clear.length) out.push({ type: 'clear', streets: wm.clear, cost: L.WRECK.cost, changes: ch('clear') }); }
+    { const wm = S.workMoves(s); ['block', 'bait'].forEach(how => { if (wm[how].length) out.push({ type: how, streets: wm[how], removes: s.works.length >= L.WORK.max ? s.works[0].street : null, changes: wm[how].map(sg => ({ street: sg, routes: this.routes(how, sg).filter(r => r.before !== r.after) })).filter(x => x.routes.length) }); }); } // changes: the drawn routes whose length changes (a street not listed may still swap a route for one as long)
     if (Object.keys(s.signs).length) out.push({ type: 'unsign', nodes: Object.keys(s.signs).map(Number) });
     if (s.snaps.length) out.push({ type: 'undo' });
     if (s.phase === 'setup' && s.setupFams.length) out.push({ type: 'family', names: s.setupFams.filter(f => f !== s.setupFam), chosen: s.setupFam });
@@ -143,7 +144,7 @@ class Game {
       case 'skip': err = S.skip(s); break;
       case 'leave': err = S.leave(s); break;
       case 'hold': err = S.mustChoose(s) && m.wave !== 1 && m.wave !== 2 ? 'HOLD offers two waves: wave 1 (PLAIN, ' + S.prizeOf(s.squadNext, 1).key + ') or wave 2 (HARD, ' + S.prizeOf(s.squadNext, 2).key + ').' : S.hold(s, m.wave); break;
-      case 'block': case 'clear': err = S.wreckMove(s, m.type, m.street); break;
+      case 'block': case 'bait': err = S.streetWork(s, m.type, m.street); break;
       case 'run': if (s.phase !== 'plan') err = 'Run is for a pause.'; else if (S.mustChoose(s)) err = 'LEAVE or HOLD first (the exit is open at the last ' + L.EXIT_LAST + ' pauses).'; else if (!s.decided) err = 'Pick one of the offers (or skip when none can be taken) before run.'; else S.resume(this.s); break;
       default: err = 'Unknown move type: ' + m.type + '. Legal types: ' + Object.keys(MOVE_HELP).join(', ') + '.';
     }
