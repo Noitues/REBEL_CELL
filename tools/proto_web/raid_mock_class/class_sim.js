@@ -733,7 +733,7 @@
     if (fam === 'SIGNAL') parts.push('sign reach +' + famAmt(s, fam, 'AREA', x));
     return parts.join(', ');
   }
-  function spin(s, pause) { var rec = { pause: pause, offers: [], buff: '' }; s.decided = false; s.offers = drawOffers(s, pause, 0); refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card; }); s.spins.push(rec);
+  function spin(s, pause) { var rec = { pause: pause, offers: [], buff: '' }; s.decided = false; s.pickedId = null; s.offers = drawOffers(s, pause, 0); refresh(s); rec.buff = s.cmd + (s.lock ? ':' + s.lock : '') + (s.ow ? ':' + s.ow.r + '_' + s.ow.c : ''); rec.offers = s.offers.map(function (o) { return o.id + ':' + o.card; }); s.spins.push(rec);
     log(s, 'spin', 'Offers: ' + s.offers.map(function (o) { return o.fam + ' ' + o.rar + ' step ' + o.step + (o.rider ? ' [RIDER ' + o.riderText + ']' : '') + ' (' + o.axis + ', to ' + o.op + (o.guaranteed ? ', GUARANTEED CAPSTONE' : '') + ')'; }).join(', ') + '. Commander ' + s.cmd + ': ' + cmdNote(s) + '.'); }
   /** Round 13 LOCKDOWN: the class locked in the coming wave and the LOCK_SHOW waves after it: [{wave (1-based), cls or null}]. */
   function lockPlan(s) { var out = [], p = curPause(s), k; if (s.cmd !== 'LOCKDOWN') return out; for (k = p; k <= p + L.LOCK_SHOW && k < nWaves(); k++) out.push({ wave: k + 1, cls: k >= lockFirst() ? lockClassAt(s.spinSeed, k) : null }); return out; }

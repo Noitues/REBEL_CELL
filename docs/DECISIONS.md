@@ -21090,3 +21090,9 @@ spec left a choice (all levers, all open to the designer):
 - **AIM** was cut further than the spec: morale slope -58% (asked: about 25%), because AIM-first stayed over 8 points ahead.
 - **Not met on deals the tuning never saw** (`HISTORY.md`): Trapper under LOCKDOWN 36% (wanted 45%+; 49% on the tuning deals); the judge
   bot loses 12-13% of held waves (wanted 15-40%; only bots that always hold reach it). LEAVE is hardly used before the last pause.
+
+### 2026-12-18: Mock P round 14 accepted for critics (Claude, loop mandate)
+Merged and browser-checked (ladder, prize kept on LEAVE, rider, shield, second capstone effect). Accepted with two known
+misses on unseen deals: Trapper under LOCKDOWN 36% (target 45%), and held waves lost 12-13% by the judging bot (target
+15-40%; only bots that always hold reach 15-20%). AIM's morale slope fell 58%, not the 25% called, because AIM-first still
+led by over 8 points. Fixed on the page: last pause's pick showed as TAKEN at the next pause.
